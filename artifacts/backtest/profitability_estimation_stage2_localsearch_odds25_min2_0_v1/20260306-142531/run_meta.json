@@ -1,0 +1,11 @@
+{
+  "run_name": "profitability_estimation_stage2_localsearch_odds25_min2_0_v1",
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-03-06T14:25:31.337555",
+  "finished_at": "2026-03-06T14:30:40.448292",
+  "config_path": "configs/backtest/profitability_estimation_stage2_localsearch_odds25_min2_0.toml",
+  "decision": "FAIL",
+  "reasons": [
+    "ROI不足: 1.018 < 1.030"
+  ]
+}

@@ -1,0 +1,84 @@
+---
+description: プロジェクト全般のルール（言語・文体・技術スタック・コード規約）
+alwaysApply: true
+---
+
+# 一般ルール
+
+## 回答の言語・文体
+
+- **回答は日本語**で行うこと（コード中のコメント・docstring も日本語可）
+- **文体は「である調」（常体）**で統一すること（「です・ます調」は使用しない）
+- ドキュメント（`.md`, `.mdc`）の作成・修正時も同様に日本語・である調とすること
+
+## プロジェクト概要
+
+- **同一 LAN 上の PostgreSQL から競馬データを取得し、ML（機械学習）による予測と LLM による補助予測を併用してレース予測・馬券購入戦略を立案するシステム**である
+- 競馬データ（JRA-VAN JV-Data）は別システムで PostgreSQL に格納済みであり、本システムはその DB をデータソースとして利用する
+- ML モデル（LightGBM 等）による定量予測を主軸とし、LLM によるレース分析・補助予測と組み合わせて馬券購入戦略を策定することを主目的とする
+- **Docker 上で動作**し、Web UI を通じてユーザーが操作する
+
+## 技術スタック
+
+- **言語**: Python 3.13
+- **パッケージ管理**: uv（`uv run` 経由でコマンド実行）
+- **コンテナ**: Docker / Docker Compose
+- **DB**: PostgreSQL（同一 LAN 上のリモート DB に接続）
+- **Web UI**: Next.js + shadcn/ui + TanStack Table + Tailwind CSS（フロントエンド）、FastAPI（バックエンド API）。詳細は `docs/architecture/webui-guide.md` を参照
+
+依存パッケージの詳細は `pyproject.toml` を正本とする。以下は AI がコード生成時に意識すべき主要パッケージである。
+
+- **structlog** — ログ出力（`print()` 禁止、ruff `T20` で検出）
+- **pydantic** — バリデーション・設定管理（`BaseSettings` + `python-dotenv` で `.env` 読込）
+- **icecream** — デバッグ出力（開発時のみ使用、コミット前に除去すること）
+- **pandas / numpy** — データ分析・特徴量エンジニアリング
+
+## OS・実行環境
+
+- **開発環境は WSL2（Linux）**である
+- **本番・実行環境は Docker コンテナ**である（`docker-compose.yml` で管理）
+- シェルコマンドは **bash** を前提とすること
+- PostgreSQL は同一 LAN 上の別ホストで稼働しており、ネットワーク経由で接続する
+
+## パッケージ管理・コマンド実行
+
+- パッケージの追加・削除は `uv add` / `uv remove` で行うこと
+- Python コマンドは **`uv run` 経由**で実行すること（`python` 直叩き禁止）
+- 定型タスクは **taskipy** 経由で実行すること（`uv run task <name>`）
+- タスク定義は `pyproject.toml` の `[tool.taskipy.tasks]` を正本とする
+- 品質サイクル（lint / format / typecheck / test）の詳細コマンドは `quality-cycle.mdc` を参照すること
+
+## ログ・デバッグの規約
+
+- **`print()` は禁止** — ruff の `T20` ルールで検出される。ログ出力には **structlog** を使うこと
+- デバッグ時の一時出力には **icecream**（`ic()`）を使用できるが、コミット前に除去すること
+- 設定値・環境変数のロードには **pydantic** の `BaseSettings` + **python-dotenv** を使うこと
+
+## コード規約
+
+- **型ヒント（Type Hints）を必ず付けること**（関数の引数・戻り値、クラス属性）
+- 命名規則: **snake_case**（変数・関数・モジュール）、**PascalCase**（クラス）
+- インポートの順序は ruff の isort ルールに従うこと
+- `Any` 型の使用は最小限とし、可能な限り具体的な型を使用すること
+- 未使用のインポート・変数は残さないこと（ruff が検出する）
+
+### 型ヒントの詳細規約
+
+- **標準 `typing` を使うこと** — Python 3.13 では `TypedDict`, `NotRequired`, `ReadOnly`, `TypeIs`, `Protocol`, `override` 等はすべて標準ライブラリで利用可能である。`typing_extensions` からのインポートは禁止する
+- **組み込み型を使うこと** — `typing.Dict`, `typing.List`, `typing.Tuple`, `typing.Optional` 等の旧スタイルは使用しない。`dict`, `list`, `tuple`, `X | None` を使うこと
+- **`dict[str, Any]` を安易に使わないこと** — 構造が決まっている辞書には `TypedDict` を定義して使用する。特にパーサー戻り値・ローダー入力・バッファ蓄積データなど、モジュール間の境界で受け渡す辞書は型を明示すること
+- **`override` デコレーターを使うこと** — 親クラスのメソッドをオーバーライドする場合は `from typing import override` を付けて、シグネチャ不一致を型チェッカーで検出できるようにすること
+- **`Protocol` でインターフェースを定義すること** — 複数の実装が同一のインターフェースを満たす場合（イテレーター、データソース等）は `Protocol` で型を定義し、構造的部分型として利用すること
+
+## ファイル構成の原則
+
+- ソースコードは `src/vanguard/` 配下に配置する（src layout）
+- テストは `tests/unit/`（ユニットテスト）と `tests/integration/`（結合テスト）に分離する
+- ドキュメントは `docs/` に配置する
+
+## 禁止事項
+
+- **英語での回答**（コード中の識別子・ライブラリ名を除く）
+- **`pip install` の使用**（`uv add` を使うこと）
+- **`python` 直叩き**（`uv run` を使うこと）
+- **不要なファイルの作成**（README.md 等のドキュメントを勝手に作成しないこと）

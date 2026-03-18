@@ -1,0 +1,28 @@
+{
+  "run_name": "meta_model_t503_proxy_long_best63_seed84_v1",
+  "started_at": "2026-03-09T13:09:51.958088",
+  "finished_at": "2026-03-09T13:09:53.779654",
+  "config_path": "configs/backtest/meta_model_t503_proxy_long_best63_seed84.toml",
+  "input_path": "artifacts/meta_dataset/t503_proxy_long_oof_2023_2025.csv",
+  "objective": "huber",
+  "metric": "l1",
+  "rows_scoped": 66110,
+  "n_features": 23,
+  "mean_mae": 0.49904340876632336,
+  "mean_pr_auc": 0.3264402683452418,
+  "best_scenario": {
+    "threshold": -0.789406157783374,
+    "slippage_rate": 0.03,
+    "trigger_mode": "race_top1",
+    "n_bets": 334,
+    "n_hits": 87,
+    "hit_rate": 0.26047904191616766,
+    "total_bet": 33400,
+    "total_return": 33872,
+    "total_profit": 472,
+    "roi": 1.0141317365269462,
+    "max_drawdown": -0.019720477620832608,
+    "sharpe_ratio": 0.5070653264673726,
+    "mean_pred_return": -0.760605642646179
+  }
+}

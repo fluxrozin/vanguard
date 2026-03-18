@@ -1,0 +1,9 @@
+{
+  "run_name": "profitability_estimation_stage2_regime_winter_focus_v1",
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-03-06T16:33:10.661592",
+  "finished_at": "2026-03-06T16:37:50.746425",
+  "config_path": "configs/backtest/profitability_estimation_stage2_regime_winter_focus.toml",
+  "decision": "PASS",
+  "reasons": []
+}

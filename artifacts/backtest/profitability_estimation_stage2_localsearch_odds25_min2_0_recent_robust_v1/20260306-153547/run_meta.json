@@ -1,0 +1,9 @@
+{
+  "run_name": "profitability_estimation_stage2_localsearch_odds25_min2_0_recent_robust_v1",
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-03-06T15:35:47.214812",
+  "finished_at": "2026-03-06T15:40:36.223705",
+  "config_path": "configs/backtest/profitability_estimation_stage2_localsearch_odds25_min2_0_recent_robust.toml",
+  "decision": "PASS",
+  "reasons": []
+}

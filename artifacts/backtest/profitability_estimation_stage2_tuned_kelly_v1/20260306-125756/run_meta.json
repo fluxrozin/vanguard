@@ -1,0 +1,13 @@
+{
+  "run_name": "profitability_estimation_stage2_tuned_kelly_v1",
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-03-06T12:57:56.605423",
+  "finished_at": "2026-03-06T13:03:05.230621",
+  "config_path": "configs/backtest/profitability_estimation_stage2_tuned_kelly.toml",
+  "decision": "FAIL",
+  "reasons": [
+    "ROI不足: 0.563 < 1.030",
+    "3%劣化時ROI不足: 0.548 < 1.000",
+    "DD超過: -358.3% < -20.0%"
+  ]
+}

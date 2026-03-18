@@ -1,0 +1,9 @@
+{
+  "run_name": "profitability_estimation_stage2_operation_winter_highev_v1",
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-03-06T18:00:45.666409",
+  "finished_at": "2026-03-06T18:05:41.765398",
+  "config_path": "configs/backtest/profitability_estimation_stage2_operation_winter_highev.toml",
+  "decision": "PASS",
+  "reasons": []
+}

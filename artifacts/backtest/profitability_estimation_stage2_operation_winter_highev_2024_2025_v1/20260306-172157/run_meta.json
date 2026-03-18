@@ -1,0 +1,12 @@
+{
+  "run_name": "profitability_estimation_stage2_operation_winter_highev_2024_2025_v1",
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-03-06T17:21:57.990628",
+  "finished_at": "2026-03-06T17:26:51.818274",
+  "config_path": "configs/backtest/profitability_estimation_stage2_operation_winter_highev_2024_2025.toml",
+  "decision": "FAIL",
+  "reasons": [
+    "ROI不足: 0.721 < 1.030",
+    "3%劣化時ROI不足: 0.704 < 1.000"
+  ]
+}

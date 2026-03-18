@@ -1,0 +1,19 @@
+{
+  "run_name": "profitability_estimation_stage2_operation_offseason_lowrisk_v1",
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-03-06T18:30:07.599459",
+  "finished_at": "2026-03-06T18:34:51.271705",
+  "config_path": "configs/backtest/profitability_estimation_stage2_operation_offseason_lowrisk.toml",
+  "decision": "PASS",
+  "reasons": [],
+  "regime_decision": {
+    "enabled": true,
+    "lookback_months": 3,
+    "regime_score": 46.09661645038332,
+    "suggested_mode": "neutral_hold",
+    "window_start": "2025-07-27",
+    "window_end": "2025-10-26",
+    "threshold_winter_highev_min_score": 70.0,
+    "threshold_neutral_min_score": 45.0
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "run_name": "meta_model_emb_seed_kb_training_brief_pca16_no_sc_s42_20260317170957",
+  "started_at": "2026-03-17T17:09:58.467052",
+  "finished_at": "2026-03-17T17:11:09.419458",
+  "config_path": "configs/backtest/meta_model_t503_weekly_operation_emb_pca_research.toml",
+  "input_path": "artifacts/meta_dataset/t503_proxy_long_oof_2023_2026w11.csv",
+  "objective": "huber",
+  "metric": "l1",
+  "rows_scoped": 116162,
+  "n_features": 46,
+  "mean_mae": 0.5580978409046258,
+  "mean_pr_auc": 0.30748680781141735,
+  "best_scenario": {
+    "threshold": -0.789406157783374,
+    "slippage_rate": 0.03,
+    "trigger_mode": "race_top1",
+    "n_bets": 480,
+    "n_hits": 97,
+    "hit_rate": 0.20208333333333334,
+    "total_bet": 24000,
+    "total_return": 18784,
+    "total_profit": -5216,
+    "roi": 0.7826666666666666,
+    "max_drawdown": -0.05452922940478521,
+    "sharpe_ratio": -6.1270725041155325,
+    "mean_pred_return": -0.7571506223941763,
+    "guardrail_blocked_races": 926,
+    "guardrail_triggered": true,
+    "guardrail_reasons": "daily_stop_consecutive_losses",
+    "manual_resume_required": true,
+    "deduped_count": 0,
+    "global_state_blocked_races": 0
+  },
+  "best_roi_proxy_corrected": 0.8826198923684833,
+  "operations": {
+    "correction_factor_reference": 1.1277085507263416,
+    "correction_factor_warn_drift_pct": 0.08,
+    "correction_factor_stop_drift_pct": 0.12,
+    "correction_factor_warn_consecutive_limit": 2,
+    "bet_size_scale": 0.5,
+    "daily_stop_loss_rate": -1.01,
+    "daily_stop_consecutive_losses": 6,
+    "phase2_unlock_window_weeks": 8,
+    "phase2_unlock_min_roi_proxy_corrected": 1.03,
+    "phase2_unlock_max_drawdown": -0.05,
+    "phase2_unlock_min_bets": 250,
+    "manual_resume_required": true,
+    "operation_mode": "execute",
+    "operation_lane": "t30",
+    "dedupe_mode": "none",
+    "reference_bets_path": null,
+    "stop_scope": "global",
+    "global_stop_state_path": null
+  },
+  "text_embedding": {
+    "enabled": true,
+    "target_column": "kb_training_brief",
+    "target_columns": [
+      "kb_training_brief"
+    ],
+    "n_components": 16,
+    "pca_prefix": "emb_pca",
+    "min_samples_for_pca": 200
+  },
+  "feature_control": {
+    "drop_prefixes": [
+      "sc_"
+    ],
+    "drop_columns": []
+  },
+  "operation_checks": {
+    "min_daily_loss_rate": -1.0,
+    "daily_stop_loss_rate_threshold": -1.01,
+    "daily_stop_triggered": false,
+    "max_consecutive_losses": 27,
+    "daily_stop_consecutive_losses_threshold": 6,
+    "losing_streak_triggered": true,
+    "guardrail_blocked_races": 926,
+    "guardrail_triggered": true,
+    "guardrail_reasons": "daily_stop_consecutive_losses",
+    "deduped_count": 0,
+    "global_state_blocked_races": 0,
+    "phase2_unlock_ready": false,
+    "phase2_unlock_window_weeks": 8,
+    "phase2_unlock_roi_proxy_corrected": 0.8826198923684833,
+    "phase2_unlock_min_roi_proxy_corrected": 1.03,
+    "phase2_unlock_max_drawdown": -0.05,
+    "phase2_unlock_min_bets": 250,
+    "manual_resume_required": true
+  }
+}

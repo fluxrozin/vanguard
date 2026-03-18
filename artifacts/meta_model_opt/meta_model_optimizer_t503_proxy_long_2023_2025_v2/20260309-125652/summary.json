@@ -1,0 +1,38 @@
+{
+  "run_name": "meta_model_optimizer_t503_proxy_long_2023_2025_v2",
+  "config_path": "configs/backtest/meta_model_optimizer_t503_proxy_long_2023_2025_v2.toml",
+  "input_path": "artifacts/meta_dataset/t503_proxy_long_oof_2023_2025.csv",
+  "best_trial": 63,
+  "best_value": 0.11540326036400406,
+  "best_params": {
+    "trigger_mode": "race_top1",
+    "threshold": -0.789406157783374,
+    "max_bets_per_race": 1,
+    "min_odds": 3.5,
+    "max_odds": 75.0,
+    "n_estimators": 742,
+    "learning_rate": 0.03455485537351089,
+    "max_depth": 2,
+    "num_leaves": 17,
+    "min_child_samples": 82,
+    "subsample": 0.9754309624729287,
+    "colsample_bytree": 0.7122890644247533,
+    "reg_alpha": 2.07391923377825,
+    "reg_lambda": 1.446985533110019
+  },
+  "best_user_attrs": {
+    "selection_score": 0.11540326036400406,
+    "penalty": 0.0,
+    "roi3_best": 0.9890882352941176,
+    "roi3_corrected_best": 1.115403260364004,
+    "best_roi": 0.9890882352941176,
+    "best_roi_corrected": 1.115403260364004,
+    "best_max_drawdown": -0.022988345799269467,
+    "best_n_bets": 340,
+    "best_slippage": 0.03,
+    "mean_pr_auc": 0.3262188759512654,
+    "mean_mae": 0.49896338278872815
+  },
+  "n_trials": 80,
+  "finished_at": "2026-03-09T13:02:31.996638"
+}

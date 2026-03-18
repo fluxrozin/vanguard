@@ -1,0 +1,51 @@
+{
+  "run_name": "correction_factor_2026w11_week_only",
+  "predictions_path": "artifacts/monitoring/mvp_weekly/2026w11_predictions_meta_week.csv",
+  "confirmed_odds_source": "artifacts/correction_factor/weekly/confirmed_source_2026w11_auto.csv",
+  "confirmed_odds_column": "odds_confirmed",
+  "threshold": -0.789406157783374,
+  "trigger_mode": "race_top1",
+  "trigger_topk": 1,
+  "trigger_daily_top_ratio": 0.05,
+  "max_bets_per_race": 1,
+  "slippage_rate": 0.03,
+  "roi_t30_overlap": 1.0664285714285715,
+  "roi_confirmed_overlap": 1.0664285714285715,
+  "correction_factor_point": 1.0,
+  "correction_factor_ci95": {
+    "lower": 1.0,
+    "upper": 1.0
+  },
+  "correction_factor_conservative": 1.0,
+  "correction_factor_clip": {
+    "min": 0.5,
+    "max": 1.5
+  },
+  "ratio_days_used": 2,
+  "roi_confirmed_long": null,
+  "roi_proxy_corrected": null,
+  "metrics_t30": {
+    "n_bets": 14,
+    "n_hits": 4,
+    "hit_rate": 0.2857142857142857,
+    "total_bet": 1400,
+    "total_return": 1493,
+    "total_profit": 93,
+    "roi": 1.0664285714285715,
+    "max_drawdown": 0.0,
+    "sharpe_ratio": 3.0865423420119105
+  },
+  "metrics_confirmed": {
+    "n_bets": 14,
+    "n_hits": 4,
+    "hit_rate": 0.2857142857142857,
+    "total_bet": 1400,
+    "total_return": 1493,
+    "total_profit": 93,
+    "roi": 1.0664285714285715,
+    "max_drawdown": 0.0,
+    "sharpe_ratio": 3.0865423420119105
+  },
+  "started_at": "2026-03-17T15:58:53.714737",
+  "finished_at": "2026-03-17T15:58:53.722177"
+}

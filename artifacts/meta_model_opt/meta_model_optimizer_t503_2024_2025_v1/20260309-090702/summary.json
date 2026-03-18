@@ -1,0 +1,33 @@
+{
+  "run_name": "meta_model_optimizer_t503_2024_2025_v1",
+  "config_path": "configs/backtest/meta_model_optimizer_t503_2024_2025.toml",
+  "input_path": "artifacts/meta_dataset/t503_enriched_2024_2025.csv",
+  "best_trial": 49,
+  "best_value": -1097.442641025641,
+  "best_params": {
+    "trigger_mode": "absolute",
+    "threshold": -0.734874253859025,
+    "n_estimators": 357,
+    "learning_rate": 0.04463718137743545,
+    "max_depth": 2,
+    "num_leaves": 22,
+    "min_child_samples": 241,
+    "subsample": 0.7468427703457248,
+    "colsample_bytree": 0.6279108375469742,
+    "reg_alpha": 2.470035685968654,
+    "reg_lambda": 1.2976273663912472
+  },
+  "best_user_attrs": {
+    "selection_score": 0.5573589743589743,
+    "penalty": 1098.0,
+    "roi3_best": 1.33,
+    "best_roi": 1.3711538461538462,
+    "best_max_drawdown": 0.0,
+    "best_n_bets": 52,
+    "best_slippage": 0.0,
+    "mean_pr_auc": 0.3323873758239377,
+    "mean_mae": 0.508663692031982
+  },
+  "n_trials": 50,
+  "finished_at": "2026-03-09T09:07:34.046553"
+}

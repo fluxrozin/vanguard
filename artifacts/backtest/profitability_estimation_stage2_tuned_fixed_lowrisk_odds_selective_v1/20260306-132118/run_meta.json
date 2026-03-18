@@ -1,0 +1,12 @@
+{
+  "run_name": "profitability_estimation_stage2_tuned_fixed_lowrisk_odds_selective_v1",
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-03-06T13:21:18.840229",
+  "finished_at": "2026-03-06T13:26:34.285969",
+  "config_path": "configs/backtest/profitability_estimation_stage2_tuned_fixed_lowrisk_odds_selective.toml",
+  "decision": "FAIL",
+  "reasons": [
+    "ROI不足: 0.969 < 1.030",
+    "3%劣化時ROI不足: 0.982 < 1.000"
+  ]
+}

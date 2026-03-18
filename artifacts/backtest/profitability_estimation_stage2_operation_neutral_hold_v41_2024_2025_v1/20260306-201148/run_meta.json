@@ -1,0 +1,22 @@
+{
+  "run_name": "profitability_estimation_stage2_operation_neutral_hold_v41_2024_2025_v1",
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-03-06T20:11:48.417602",
+  "finished_at": "2026-03-06T20:16:31.768300",
+  "config_path": "configs/backtest/profitability_estimation_stage2_operation_neutral_hold_v41_2024_2025.toml",
+  "decision": "FAIL",
+  "reasons": [
+    "ROI不足: 0.803 < 1.030",
+    "3%劣化時ROI不足: 0.805 < 1.000"
+  ],
+  "regime_decision": {
+    "enabled": true,
+    "lookback_months": 3,
+    "regime_score": 37.20368212701718,
+    "suggested_mode": "offseason_lowrisk",
+    "window_start": "2024-11-24",
+    "window_end": "2025-02-23",
+    "threshold_winter_highev_min_score": 70.0,
+    "threshold_neutral_min_score": 45.0
+  }
+}

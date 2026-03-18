@@ -1,0 +1,117 @@
+{
+  "generated_at": "2026-03-09T19:30:41.287280",
+  "config": {
+    "run": {
+      "output_dir": "artifacts/training_dataset_v0_2000_2025",
+      "chunk_months": 12,
+      "statement_timeout_ms": 300000,
+      "assertion_mode": "warn",
+      "parquet_engine": "pyarrow"
+    },
+    "period": {
+      "data_start": "2000-01-01",
+      "data_end": "2025-12-31",
+      "train_long_start": "2000-01-01",
+      "train_long_end": "2022-12-31",
+      "gate_recent_start": "2023-01-01",
+      "gate_recent_end": "2025-12-31"
+    },
+    "assertions": {
+      "min_train_rows": 10000,
+      "min_gate_rows": 1000,
+      "min_t30_coverage_rate": 0.15,
+      "max_feature_missing_rate": 0.2
+    }
+  },
+  "contract_columns": [
+    "race_id",
+    "horse_number",
+    "race_date",
+    "target_win",
+    "course_cd",
+    "track_cd",
+    "distance",
+    "starter_count",
+    "month",
+    "odds_t30",
+    "implied_prob",
+    "odds_rank_t30",
+    "pred_proba",
+    "pred_rank",
+    "base_pred_proba_rank",
+    "confidence_gap",
+    "base_ev",
+    "race_confidence_gap_max",
+    "race_implied_prob_std",
+    "race_odds_cv"
+  ],
+  "placeholder_columns": [
+    "pred_proba",
+    "pred_rank",
+    "base_pred_proba_rank",
+    "confidence_gap",
+    "base_ev",
+    "race_confidence_gap_max",
+    "race_implied_prob_std",
+    "race_odds_cv"
+  ],
+  "artifacts": {
+    "raw_extract": "artifacts/training_dataset_v0_2000_2025/raw_extract.parquet",
+    "validated": "artifacts/training_dataset_v0_2000_2025/validated.parquet",
+    "feature_v0": "artifacts/training_dataset_v0_2000_2025/feature_v0.parquet",
+    "train_long": "artifacts/training_dataset_v0_2000_2025/train_long.parquet",
+    "gate_recent": "artifacts/training_dataset_v0_2000_2025/gate_recent.parquet"
+  },
+  "meta": {
+    "rows_raw": 1256717,
+    "rows_validated": 1256717,
+    "rows_with_t30": 47497,
+    "rows_with_proxy_odds": 1209220,
+    "rows_feature_v0": 1256717,
+    "rows_train_long": 1115195,
+    "rows_gate_recent": 141522,
+    "t30_coverage_rate_raw": 0.0377945074348481,
+    "effective_odds_coverage_rate": 1.0,
+    "feature_missing_rate": 0.0,
+    "assertion_mode": "warn",
+    "assertion_violations": [
+      "T-30 カバレッジ不足: 0.038 < 0.150"
+    ]
+  },
+  "dtypes": {
+    "race_id": "str",
+    "horse_number": "int8",
+    "race_date": "datetime64[s]",
+    "target_win": "int8",
+    "course_cd": "str",
+    "track_cd": "str",
+    "distance": "int16",
+    "starter_count": "int8",
+    "month": "int8",
+    "odds_t30": "float32",
+    "implied_prob": "float32",
+    "odds_rank_t30": "float32",
+    "pred_proba": "float32",
+    "pred_rank": "float32",
+    "base_pred_proba_rank": "float32",
+    "confidence_gap": "float32",
+    "base_ev": "float32",
+    "race_confidence_gap_max": "float32",
+    "race_implied_prob_std": "float32",
+    "race_odds_cv": "float32"
+  },
+  "race_date_range": {
+    "all": {
+      "min": "2000-01-05",
+      "max": "2025-12-28"
+    },
+    "train_long": {
+      "min": "2000-01-05",
+      "max": "2022-12-28"
+    },
+    "gate_recent": {
+      "min": "2023-01-05",
+      "max": "2025-12-28"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "run_name": "profitability_estimation_stage2_operation_neutral_hold_v44_2024_2025_v1",
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-03-06T20:42:59.670763",
+  "finished_at": "2026-03-06T20:52:44.415574",
+  "config_path": "/home/aoki/projects/vanguard/configs/backtest/profitability_estimation_stage2_operation_neutral_hold_v44_2024_2025.toml",
+  "decision": "FAIL",
+  "reasons": [
+    "ROI不足: 0.876 < 1.030",
+    "3%劣化時ROI不足: 0.912 < 1.000"
+  ],
+  "estimated_live_alpha": 0.9,
+  "break_even_alpha": null,
+  "safety_margin_alpha": null,
+  "regime_decision": {
+    "enabled": true,
+    "lookback_months": 3,
+    "regime_score": 35.55606505467555,
+    "suggested_mode": "offseason_lowrisk",
+    "window_start": "2024-11-24",
+    "window_end": "2025-02-23",
+    "threshold_winter_highev_min_score": 70.0,
+    "threshold_neutral_min_score": 45.0
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "timestamp": "20260318-201803",
+  "single_path": "artifacts/feature_exploration/meta_single_column_screening/single_column_screening_20260318-193948.csv",
+  "group_path": "artifacts/feature_exploration/meta_group_screening/group_screening_20260318-200039.csv",
+  "output_csv_path": "artifacts/feature_exploration/decision_tables/feature_selection_decision_20260318-201803.csv",
+  "output_markdown_path": "artifacts/feature_exploration/decision_tables/feature_selection_decision_20260318-201803.md",
+  "counts": {
+    "採用維持(高)": 9,
+    "採用維持": 6,
+    "再検証": 1,
+    "切り離し候補": 1
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "run_name": "correction_factor_2024w51_week_shadow_wide_v2",
+  "predictions_path": "artifacts/monitoring/mvp_weekly/2024w51_predictions_meta_week.csv",
+  "confirmed_odds_source": "artifacts/correction_factor/weekly/confirmed_source_2024w51_auto_v2.csv",
+  "confirmed_odds_column": "odds_confirmed",
+  "threshold": -0.95,
+  "trigger_mode": "absolute",
+  "trigger_topk": 3,
+  "trigger_daily_top_ratio": 0.2,
+  "max_bets_per_race": 3,
+  "slippage_rate": 0.03,
+  "roi_t30_overlap": 0.8318181818181818,
+  "roi_confirmed_overlap": 0.8318181818181818,
+  "correction_factor_point": 1.0,
+  "correction_factor_ci95": {
+    "lower": 1.0,
+    "upper": 1.0
+  },
+  "correction_factor_conservative": 1.0,
+  "correction_factor_clip": {
+    "min": 0.5,
+    "max": 1.5
+  },
+  "ratio_days_used": 2,
+  "roi_confirmed_long": null,
+  "roi_proxy_corrected": null,
+  "metrics_t30": {
+    "n_bets": 132,
+    "n_hits": 19,
+    "hit_rate": 0.14393939393939395,
+    "total_bet": 13200,
+    "total_return": 10980,
+    "total_profit": -2220,
+    "roi": 0.8318181818181818,
+    "max_drawdown": 0.0,
+    "sharpe_ratio": -15.831179891814829
+  },
+  "metrics_confirmed": {
+    "n_bets": 132,
+    "n_hits": 19,
+    "hit_rate": 0.14393939393939395,
+    "total_bet": 13200,
+    "total_return": 10980,
+    "total_profit": -2220,
+    "roi": 0.8318181818181818,
+    "max_drawdown": 0.0,
+    "sharpe_ratio": -15.831179891814829
+  },
+  "confirmed_odds_source_breakdown": {
+    "predictions.odds_t30": 132
+  },
+  "proxy_confirmed_ratio": 1.0,
+  "slippage_band_audit": [
+    {
+      "run_date": "2026-03-17",
+      "run_name": "correction_factor_2024w51_week_shadow_wide_v2",
+      "band": "3.5-10",
+      "n_bets": 116,
+      "hit_rate": 0.14655172413793102,
+      "roi_t30_band": 0.7525,
+      "roi_confirmed_band": 0.7525,
+      "slippage_impact_band": 0.0,
+      "real_confirmed_bets": 0,
+      "proxy_confirmed_bets": 116,
+      "real_confirmed_ratio": 0.0,
+      "correction_factor_conservative": 1.0
+    },
+    {
+      "run_date": "2026-03-17",
+      "run_name": "correction_factor_2024w51_week_shadow_wide_v2",
+      "band": "10-30",
+      "n_bets": 16,
+      "hit_rate": 0.125,
+      "roi_t30_band": 1.40625,
+      "roi_confirmed_band": 1.40625,
+      "slippage_impact_band": 0.0,
+      "real_confirmed_bets": 0,
+      "proxy_confirmed_bets": 16,
+      "real_confirmed_ratio": 0.0,
+      "correction_factor_conservative": 1.0
+    },
+    {
+      "run_date": "2026-03-17",
+      "run_name": "correction_factor_2024w51_week_shadow_wide_v2",
+      "band": "30+",
+      "n_bets": 0,
+      "hit_rate": 0.0,
+      "roi_t30_band": 0.0,
+      "roi_confirmed_band": 0.0,
+      "slippage_impact_band": 0.0,
+      "real_confirmed_bets": 0,
+      "proxy_confirmed_bets": 0,
+      "real_confirmed_ratio": 0.0,
+      "correction_factor_conservative": 1.0
+    }
+  ],
+  "slippage_band_audit_path": "artifacts/correction_factor_shadow_v2/weekly/slippage_band_audit_20260317.csv",
+  "started_at": "2026-03-17T20:02:08.028882",
+  "finished_at": "2026-03-17T20:02:08.075978"
+}

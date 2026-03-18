@@ -1,0 +1,441 @@
+/* GitHub風 Markdown Preview Enhanced スタイル */
+/* 垂直リズムと8pxグリッドシステムに基づく洗練されたスペーシング */
+
+// ============================================
+// 変数定義
+// ============================================
+
+// カラーパレット（ライトモード）
+@color-text-primary: #24292e;
+@color-text-secondary: #6a737d;
+@color-bg-primary: #ffffff;
+@color-bg-secondary: #f6f8fa;
+@color-border: #dfe2e5;
+@color-border-light: #eaecef;
+@color-border-medium: #c6cbd1;
+@color-link: #0366d6;
+@color-link-hover: #0366d6;
+
+// カラーパレット（ダークモード）
+@color-dark-text-primary: #c9d1d9;
+@color-dark-text-secondary: #8b949e;
+@color-dark-bg-primary: #0d1117;
+@color-dark-bg-secondary: #161b22;
+@color-dark-border: #30363d;
+@color-dark-border-medium: #21262d;
+@color-dark-link: #58a6ff;
+
+// スペーシング（垂直リズム）
+@spacing-base: 1em;        // 16px - 基本リズム単位
+@spacing-small: 0.75em;    // 12px
+@spacing-medium: 1.5em;    // 24px
+@spacing-large: 2em;       // 32px
+@spacing-tiny: 0.25em;     // 4px
+
+// フォント
+@font-family-base: "Migu 1C", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+@font-family-mono: "Migu 1M", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+@font-size-base: 16px;
+@font-size-code: 85%;
+@line-height-base: 1.5;
+@line-height-heading: 1.25;
+@line-height-code: 1.45;
+@font-weight-normal: 400;
+@font-weight-semibold: 600;
+
+// サイズ
+@max-width-content: 980px;
+@padding-content: 45px;
+@border-radius-small: 3px;
+@border-radius-medium: 6px;
+@border-width-thin: 0.25em;
+
+// 見出しサイズ
+@font-size-h1: 1.75em;
+@font-size-h2: 1.375em;
+@font-size-h3: 1.25em;
+@font-size-h4: 1.125em;
+@font-size-h5: 1.0625em;
+@font-size-h6: 1em;
+
+// ============================================
+// ミックスイン
+// ============================================
+
+// 見出しの共通スタイル
+.heading-base() {
+  font-weight: @font-weight-semibold;
+  line-height: @line-height-heading;
+  color: @color-text-primary;
+  margin-top: @spacing-medium;
+  margin-bottom: @spacing-small;
+}
+
+// 最初の要素のマージンリセット
+.reset-first-margin() {
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+// コードの共通スタイル
+.code-base() {
+  font-size: @font-size-code;
+  font-family: @font-family-mono;
+}
+
+// ============================================
+// メインスタイル
+// ============================================
+
+.markdown-preview.markdown-preview {
+  font-family: @font-family-base;
+  font-size: @font-size-base;
+  line-height: @line-height-base;
+  color: @color-text-primary;
+  background-color: @color-bg-primary;
+  padding: @padding-content;
+  max-width: @max-width-content;
+  margin: 0 auto;
+
+  // ============================================
+  // 見出し
+  // ============================================
+
+  h1, h2, h3, h4, h5, h6 {
+    .heading-base();
+  }
+
+  // 最初の見出しは上マージンを0に
+  > h1:first-child,
+  > h2:first-child,
+  > h3:first-child,
+  > h4:first-child,
+  > h5:first-child,
+  > h6:first-child {
+    margin-top: 0;
+  }
+
+  // 見出しの後に続く要素の上マージンを調整
+  h1 + *, h2 + *, h3 + *, h4 + *, h5 + *, h6 + * {
+    margin-top: 0;
+  }
+
+  h1 {
+    font-size: @font-size-h1;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid @color-border-light;
+    margin-bottom: @spacing-small;
+  }
+
+  h2 {
+    font-size: @font-size-h2;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid @color-border-light;
+    margin-bottom: @spacing-small;
+  }
+
+  h3 {
+    font-size: @font-size-h3;
+  }
+
+  h4 {
+    font-size: @font-size-h4;
+  }
+
+  h5 {
+    font-size: @font-size-h5;
+  }
+
+  h6 {
+    font-size: @font-size-h6;
+    color: @color-text-secondary;
+  }
+
+  // ============================================
+  // 段落
+  // ============================================
+
+  p {
+    margin-top: 0;
+    margin-bottom: @spacing-base;
+  }
+
+  p + p {
+    margin-top: 0;
+  }
+
+  // ============================================
+  // リスト
+  // ============================================
+
+  ul, ol {
+    margin-top: 0;
+    margin-bottom: @spacing-base;
+    padding-left: @spacing-large;
+  }
+
+  li {
+    margin-top: @spacing-tiny;
+    margin-bottom: @spacing-tiny;
+    line-height: @line-height-base;
+
+    > p {
+      margin-top: @spacing-small;
+      margin-bottom: @spacing-small;
+
+      &:first-child {
+        margin-top: 0;
+      }
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    + li {
+      margin-top: @spacing-tiny;
+    }
+  }
+
+  // ============================================
+  // コード
+  // ============================================
+
+  code {
+    .code-base();
+    padding: 0.2em 0.4em;
+    margin: 0;
+    background-color: rgba(27, 31, 35, 0.05);
+    border-radius: @border-radius-small;
+  }
+
+  pre {
+    padding: @spacing-base;
+    overflow: auto;
+    .code-base();
+    line-height: @line-height-code;
+    background-color: @color-bg-secondary;
+    border-radius: @border-radius-medium;
+    margin-top: 0;
+    margin-bottom: @spacing-base;
+
+    code {
+      display: inline;
+      max-width: auto;
+      padding: 0;
+      margin: 0;
+      overflow: visible;
+      line-height: inherit;
+      word-wrap: normal;
+      background-color: transparent;
+      border: 0;
+    }
+  }
+
+  // ============================================
+  // 引用
+  // ============================================
+
+  blockquote {
+    padding: 0 @spacing-base;
+    color: @color-text-secondary;
+    border-left: @border-width-thin solid @color-border;
+    margin: 0 0 @spacing-base 0;
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    p {
+      margin-bottom: @spacing-small;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  // ============================================
+  // テーブル
+  // ============================================
+
+  table {
+    border-spacing: 0;
+    border-collapse: collapse;
+    margin-top: 0;
+    margin-bottom: @spacing-base;
+    width: 100%;
+    display: block;
+    overflow: auto;
+
+    th {
+      font-weight: @font-weight-semibold;
+      padding: 0.5em 0.8125em;
+      border: 1px solid @color-border;
+      background-color: @color-bg-secondary;
+    }
+
+    td {
+      padding: 0.5em 0.8125em;
+      border: 1px solid @color-border;
+    }
+
+    tr {
+      background-color: @color-bg-primary;
+      border-top: 1px solid @color-border-medium;
+
+      &:nth-child(2n) {
+        background-color: @color-bg-secondary;
+      }
+    }
+  }
+
+  // ============================================
+  // リンク
+  // ============================================
+
+  a {
+    color: @color-link;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  // ============================================
+  // 水平線
+  // ============================================
+
+  hr {
+    height: @border-width-thin;
+    padding: 0;
+    margin: @spacing-medium 0;
+    background-color: #e1e4e8;
+    border: 0;
+  }
+
+  // ============================================
+  // 画像
+  // ============================================
+
+  img {
+    max-width: 100%;
+    box-sizing: content-box;
+    background-color: @color-bg-primary;
+    border-style: none;
+    margin: @spacing-small 0;
+  }
+
+  // ============================================
+  // 強調
+  // ============================================
+
+  strong {
+    font-weight: @font-weight-semibold;
+  }
+
+  em {
+    font-style: italic;
+  }
+
+  // ============================================
+  // チェックボックス
+  // ============================================
+
+  input[type="checkbox"] {
+    margin: 0 0.2em 0.25em -1.6em;
+    vertical-align: middle;
+  }
+
+  // ============================================
+  // 定義リスト
+  // ============================================
+
+  dl {
+    margin-top: 0;
+    margin-bottom: @spacing-base;
+    padding: 0;
+  }
+
+  dt {
+    font-weight: @font-weight-semibold;
+    margin-top: @spacing-small;
+    margin-bottom: @spacing-tiny;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  dd {
+    margin-left: @spacing-large;
+    margin-bottom: @spacing-small;
+  }
+}
+
+// ============================================
+// ダークモード対応
+// ============================================
+
+@media (prefers-color-scheme: dark) {
+  .markdown-preview.markdown-preview {
+    color: @color-dark-text-primary;
+    background-color: @color-dark-bg-primary;
+
+    h1, h2, h3, h4, h5, h6 {
+      color: @color-dark-text-primary;
+    }
+
+    h1, h2 {
+      border-bottom-color: @color-dark-border;
+    }
+
+    code {
+      background-color: rgba(110, 118, 129, 0.4);
+    }
+
+    pre {
+      background-color: @color-dark-bg-secondary;
+    }
+
+    blockquote {
+      color: @color-dark-text-secondary;
+      border-left-color: @color-dark-border;
+    }
+
+    table {
+      th {
+        background-color: @color-dark-bg-secondary;
+        border-color: @color-dark-border;
+      }
+
+      td {
+        border-color: @color-dark-border;
+      }
+
+      tr {
+        background-color: @color-dark-bg-primary;
+        border-top-color: @color-dark-border-medium;
+
+        &:nth-child(2n) {
+          background-color: @color-dark-bg-secondary;
+        }
+      }
+    }
+
+    a {
+      color: @color-dark-link;
+    }
+
+    hr {
+      background-color: @color-dark-border-medium;
+    }
+  }
+}
+

@@ -1,0 +1,42 @@
+{
+  "run_name": "profitability_estimation_stage2_operation_neutral_hold_v57_text_sc_only_reopt_roi_proxy_linear_clip20_2024_2025_v1",
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-03-08T23:05:38.707365",
+  "finished_at": "2026-03-08T23:10:42.483820",
+  "config_path": "configs/backtest/profitability_estimation_stage2_operation_neutral_hold_v57_text_sc_only_reopt_roi_proxy_linear_clip20_2024_2025.toml",
+  "decision": "FAIL",
+  "reasons": [
+    "ROI不足: 0.583 < 1.030",
+    "3%劣化時ROI不足: 0.583 < 1.000"
+  ],
+  "estimated_live_alpha": 0.9,
+  "break_even_alpha": null,
+  "safety_margin_alpha": null,
+  "top_features": {
+    "log_odds": 647.6666666666666,
+    "implied_prob": 559.3333333333334,
+    "te_trainer_cd": 510.3333333333333,
+    "te_jockey_cd": 415.3333333333333,
+    "trainer_career_win_rate": 349.0,
+    "trainer_career_starts": 332.6666666666667,
+    "extra_eval_x_odds_rank": 283.0,
+    "jockey_year_starts": 261.0,
+    "body_weight": 249.33333333333334,
+    "consistency_3r": 249.33333333333334
+  },
+  "roi_proxy_weighting": {
+    "mode": "linear",
+    "max_odds_clip": 20.0,
+    "normalize_weights": true
+  },
+  "regime_decision": {
+    "enabled": true,
+    "lookback_months": 3,
+    "regime_score": 39.80559992891038,
+    "suggested_mode": "offseason_lowrisk",
+    "window_start": "2024-11-24",
+    "window_end": "2025-02-23",
+    "threshold_winter_highev_min_score": 70.0,
+    "threshold_neutral_min_score": 45.0
+  }
+}

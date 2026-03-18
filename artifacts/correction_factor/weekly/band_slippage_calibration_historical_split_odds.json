@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-03-17T15:59:52.742375+00:00",
+  "source": "Split Odds backtest bets_detail.csv (OOF walk-forward)",
+  "bets_detail_path": "artifacts/meta_model/meta_model_t503_weekly_operation_emb_training_dm_tm_burden_v1/20260318-003612/bets_detail.csv",
+  "total_bets": 220,
+  "all_bets_have_real_t30": true,
+  "date_range": "2025-06-08 ~ 2026-03-15",
+  "split_odds_note": "Split Odds Architecture ではslippage_rateはベット選択フィルタのみに影響し、payout は odds_confirmed で直接決済される。そのため slippage_rate の精度は ROI に直接影響しない。",
+  "overall": {
+    "slippage_mean": 0.3976449174898182,
+    "slippage_median": 0.3962264150943396,
+    "roi_at_t30": 2.020909090909091,
+    "roi_at_confirmed": 1.2127272727272729,
+    "roi_at_odds_adj_3pct": 1.9602818181818185
+  },
+  "per_band": {
+    "3.5-10": {
+      "n_bets": 220,
+      "slippage_mean": 0.3976449174898182,
+      "slippage_median": 0.3962264150943396,
+      "slippage_p25": 0.33898305084745767,
+      "slippage_p75": 0.4516129032258065,
+      "odds_t30_mean": 6.010454545454545,
+      "odds_confirmed_mean": 3.576363636363636,
+      "confirmed_always_lower": true,
+      "roi_at_t30": 2.020909090909091,
+      "roi_at_confirmed": 1.2127272727272729,
+      "calibrated_rate": 0.3962264150943396,
+      "decision": "calibrated_from_historical"
+    },
+    "10-30": {
+      "n_bets": 0,
+      "decision": "no_bets_in_band",
+      "calibrated_rate": 0.03
+    },
+    "30+": {
+      "n_bets": 0,
+      "decision": "no_bets_in_band",
+      "calibrated_rate": 0.03
+    }
+  },
+  "recommendation": {
+    "action": "keep_current_rates",
+    "reason": "Split Odds では slippage_rate=0.03 はベット選択フィルタとしてのみ機能する。HP最適化済みの設定(min_odds=5.0, max_odds=43.0)と組み合わせてROI=1.2127を達成しているため変更不要。10-30帯/30+帯はベットなし。",
+    "current_rates": {
+      "3.5-10": 0.03,
+      "10-30": 0.03,
+      "30+": 0.03
+    }
+  }
+}

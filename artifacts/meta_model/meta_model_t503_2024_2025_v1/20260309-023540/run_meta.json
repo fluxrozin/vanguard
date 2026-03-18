@@ -1,0 +1,28 @@
+{
+  "run_name": "meta_model_t503_2024_2025_v1",
+  "started_at": "2026-03-09T02:35:40.629417",
+  "finished_at": "2026-03-09T02:36:19.697693",
+  "config_path": "configs/backtest/meta_model_t503_2024_2025.toml",
+  "input_path": "artifacts/meta_dataset/t503_enriched_2024_2025.csv",
+  "objective": "huber",
+  "metric": "l1",
+  "rows_scoped": 7609,
+  "n_features": 19,
+  "mean_mae": 0.5099216626774551,
+  "mean_pr_auc": 0.3115692672663989,
+  "best_scenario": {
+    "threshold": -0.8,
+    "slippage_rate": 0.0,
+    "trigger_mode": "race_top1",
+    "n_bets": 36,
+    "n_hits": 12,
+    "hit_rate": 0.3333333333333333,
+    "total_bet": 3600,
+    "total_return": 3880,
+    "total_profit": 280,
+    "roi": 1.0777777777777777,
+    "max_drawdown": 0.0,
+    "sharpe_ratio": 0.0,
+    "mean_pred_return": -0.5744477159326085
+  }
+}

@@ -1,0 +1,70 @@
+[run]
+name = "profitability_estimation_stage1_previous_v1"
+mode = "odds_time_series_dependent"
+seed = 42
+prefer_minimal_dataset = false
+allow_fallback_minimal_dataset = false
+include_previous_features = true
+include_optional_joins = false
+include_discourse_features = false
+include_expanded_stats = false
+include_bloodline_features = false
+include_course_features = false
+db_retry_count = 3
+db_retry_wait_seconds = 5.0
+
+[period]
+train_start = "2025-01-01"
+train_end = "2025-09-30"
+test_start = "2025-10-01"
+test_end = "2026-03-01"
+fold_size_days = 30
+
+[model]
+calibration_method = "platt"
+include_odds = false
+tier2 = true
+
+[strategy]
+bet_types = ["win", "place"]
+ev_thresholds = [0.0, 0.02, 0.04, 0.06]
+odds_slippage_rates = [0.0, 0.01, 0.03, 0.05]
+max_bets_per_race = 2
+min_odds = 1.1
+max_odds = 80.0
+
+[staking]
+mode = "fixed"
+initial_bankroll = 100000
+fixed_bet_amount = 100
+kelly_fraction = 0.25
+race_allocation_mode = "ev_proportional"
+bet_type_budget_ratio = { win = 1.0 }
+max_bet_per_ticket = 1000
+max_bet_per_race = 3000
+max_bet_per_day = 30000
+
+[acceptance]
+min_roi = 1.03
+min_roi_under_slippage_3pct = 1.00
+max_drawdown = -0.20
+min_bets = 1000
+best_selection_roi_weight = 0.6
+best_selection_drawdown_weight = 0.3
+best_selection_bets_weight = 0.1
+enable_weight_sensitivity = true
+
+[acceptance.sensitivity_profiles.roi_focus]
+roi_weight = 0.80
+drawdown_weight = 0.15
+bets_weight = 0.05
+
+[acceptance.sensitivity_profiles.balanced]
+roi_weight = 0.50
+drawdown_weight = 0.30
+bets_weight = 0.20
+
+[acceptance.sensitivity_profiles.stability_focus]
+roi_weight = 0.35
+drawdown_weight = 0.55
+bets_weight = 0.10

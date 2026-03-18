@@ -1,0 +1,13 @@
+{
+  "run_name": "profitability_estimation_stage2_no_extra_v1",
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-03-06T12:33:04.556050",
+  "finished_at": "2026-03-06T12:39:11.891412",
+  "config_path": "configs/backtest/profitability_estimation_stage2_no_extra.toml",
+  "decision": "FAIL",
+  "reasons": [
+    "ROI不足: 0.566 < 1.030",
+    "3%劣化時ROI不足: 0.567 < 1.000",
+    "DD超過: -227.7% < -20.0%"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "week_label": "2026w11_week1",
+  "generated_at": "2026-03-09T15:46:46.993409",
+  "run_meta_path": "artifacts/meta_model/meta_model_t503_mvp_e2e_20260309_guardrail_relaxed_v1/20260309-153235/run_meta.json",
+  "correction_summary_path": "artifacts/correction_factor/correction_factor_mvp_b_week1_20260309/20260309-153315/summary.json",
+  "count_for_cg1": true,
+  "n_bets": 152,
+  "roi_proxy_corrected": 1.1123026315789473,
+  "max_drawdown": -0.010743415019098862,
+  "correction_factor_conservative": 1.0,
+  "cf_ref": 1.0,
+  "cf_drift_rate": 0.0,
+  "cf_drift_status": "ok",
+  "ratio_days_used": 27,
+  "operation_recommendation": {
+    "action": "continue",
+    "recommended_bet_size_scale": 1.0,
+    "reason": "cf_drift_status_ok"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "timestamp": "20260318-184757",
+  "config_path": "configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml",
+  "baseline": {
+    "core_columns": [
+      "pred_proba",
+      "odds_t30",
+      "base_ev"
+    ],
+    "run_dir": "artifacts/meta_model/meta_model_t503_weekly_operation_emb_training_dm_tm_burden_v1_singlecol_20260318-184757_baseline/20260318-184757",
+    "roi_proxy_corrected": 0.0,
+    "roi": 0.0,
+    "n_bets": 1,
+    "max_drawdown": 0.0,
+    "mean_mae": 0.5597351169270725,
+    "mean_pr_auc": 0.2910045419924542,
+    "n_features": 19
+  },
+  "candidate_count": 3,
+  "success_count": 3,
+  "failure_count": 0,
+  "result_csv_path": "artifacts/feature_exploration/meta_single_column_screening/single_column_screening_20260318-184757.csv",
+  "failures": []
+}

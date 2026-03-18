@@ -1,0 +1,55 @@
+[run]
+name = "meta_model_t503_weekly_w10_v1"
+seed = 42
+
+[data]
+input_path = "artifacts/meta_dataset/t503_proxy_long_oof_2023_2026w10.csv"
+target_column = "target_return"
+aux_target_column = "is_profitable_bet"
+odds_snapshot = "t6"
+
+[period]
+train_start = "2023-10-01"
+test_end = "2026-03-08"
+fold_size_days = 30
+min_train_days = 120
+
+[model]
+objective = "huber"
+metric = "l1"
+n_estimators = 742
+learning_rate = 0.03455485537351089
+max_depth = 2
+num_leaves = 17
+min_child_samples = 82
+min_child_weight = 0.001
+subsample = 0.9754309624729287
+colsample_bytree = 0.7122890644247533
+reg_alpha = 2.07391923377825
+reg_lambda = 1.446985533110019
+early_stopping_rounds = 100
+
+[strategy]
+thresholds = [-0.789406157783374]
+odds_slippage_rates = [0.03]
+max_bets_per_race = 1
+min_odds = 3.5
+max_odds = 75.0
+fixed_bet_amount = 100
+trigger_mode = "race_top1"
+trigger_topk = 1
+trigger_daily_top_ratio = 0.05
+
+[operations]
+correction_factor_reference = 1.1277085507263416
+correction_factor_warn_drift_pct = 0.08
+correction_factor_stop_drift_pct = 0.12
+correction_factor_warn_consecutive_limit = 2
+bet_size_scale = 0.5
+daily_stop_loss_rate = -1.01
+daily_stop_consecutive_losses = 6
+phase2_unlock_window_weeks = 8
+phase2_unlock_min_roi_proxy_corrected = 1.03
+phase2_unlock_max_drawdown = -0.05
+phase2_unlock_min_bets = 250
+manual_resume_required = true

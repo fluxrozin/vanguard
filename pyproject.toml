@@ -1,0 +1,185 @@
+[project]
+name = "vanguard"
+version = "0.1.0"
+description = "LLM system for racing prediction and strategic wagering optimization"
+readme = "README.md"
+authors = [
+    { name = "fluxrozin", email = "fluxrozin@gmail.com" }
+]
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "catboost>=1.2.8",
+    "fastapi>=0.131.0",
+    "icecream>=2.1.10",
+    "lightgbm>=4.6.0",
+    "numpy>=2.4.2",
+    "openpyxl>=3.1.5",
+    "optuna>=4.7.0",
+    "pandas>=3.0.0",
+    "psycopg2-binary>=2.9.11",
+    "pyarrow>=23.0.1",
+    "pydantic>=2.12.5",
+    "pydantic-settings>=2.13.0",
+    "python-dotenv>=1.2.1",
+    "scikit-learn>=1.8.0",
+    "scipy>=1.17.0",
+    "structlog>=25.5.0",
+    "uvicorn[standard]>=0.41.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.9.26,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "deptry>=0.24.0",
+    "dirty-equals>=0.11",
+    "duplifinder>=11.0.1",
+    "httpx>=0.28.1",
+    "ipdb>=0.13.13",
+    "ipython>=9.10.0",
+    "jsonschema>=4.26.0",
+    "mkdocs>=1.6.1",
+    "mkdocs-material>=9.7.1",
+    "mkdocstrings[python]>=1.0.3",
+    "pip-audit>=2.10.0",
+    "polyfactory>=3.2.0",
+    "pre-commit>=4.5.1",
+    "py-spy>=0.4.1",
+    "pydeps>=3.0.2",
+    "pytest>=9.0.2",
+    "pytest-cov>=7.0.0",
+    "pytest-mock>=3.15.1",
+    "pytest-randomly>=4.0.1",
+    "pytest-sugar>=1.1.1",
+    "pytest-timeout>=2.4.0",
+    "pytest-watcher>=0.6.3",
+    "pytest-xdist>=3.8.0",
+    "radon>=6.0.1",
+    "rich>=14.3.2",
+    "ruff>=0.15.1",
+    "taskipy>=1.14.1",
+    "ty>=0.0.17",
+]
+
+# ==============================================================================
+# ruff — Lint / Format
+# ==============================================================================
+
+[tool.ruff]
+target-version = "py313"
+src = ["src", "tests"]
+line-length = 120
+
+[tool.ruff.lint]
+select = [
+    "F",      # pyflakes
+    "E", "W", # pycodestyle
+    "I",      # isort
+    "N",      # pep8-naming
+    "UP",     # pyupgrade（旧 typing 記法の検出）
+    "B",      # flake8-bugbear
+    "A",      # flake8-builtins
+    "SIM",    # flake8-simplify
+    "T20",    # flake8-print（print 文の検出 → structlog / icecream を使うこと）
+    "PT",     # flake8-pytest-style
+    "RUF",    # ruff 固有ルール
+]
+unfixable = ["F841"]  # 未使用変数は手動で確認
+
+[tool.ruff.lint.isort]
+known-first-party = ["vanguard"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101"]  # テストでの assert 使用を許可
+
+# ==============================================================================
+# pytest
+# ==============================================================================
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "-n", "auto",
+    "--strict-markers",
+    "--timeout=30",
+    "-ra",
+    "--tb=short",
+]
+markers = [
+    "integration: 結合テスト（外部リソースに依存）",
+    "slow: 実行に時間のかかるテスト",
+]
+filterwarnings = [
+    "error",
+]
+
+# ==============================================================================
+# coverage
+# ==============================================================================
+
+[tool.coverage.run]
+source = ["src/vanguard"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+fail_under = 80
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.",
+]
+
+# ==============================================================================
+# taskipy — タスクランナー
+# ==============================================================================
+
+[tool.taskipy.tasks]
+lint = "ruff check ."
+"lint:fix" = "ruff check --fix ."
+format = "ruff format ."
+typecheck = "ty check ."
+test = "pytest"
+"test:cov" = "pytest -n 0 --cov --cov-report=term-missing"
+"test:watch" = "ptw"
+audit = "pip-audit"
+deps = "deptry ."
+duplicates = "duplifinder src/"
+complexity = "radon cc src/ -a -nb"
+docs = "mkdocs serve"
+"docs:build" = "mkdocs build"
+"web:lint" = "npm --prefix frontend run lint"
+"web:format:check" = "npm --prefix frontend run format:check"
+"web:typecheck" = "npm --prefix frontend run typecheck"
+"docs:lint" = "npm run lint:md"
+"docs:format:check" = "npm run format:text:check"
+"quality:backend" = "ruff check . && ruff format --check . && ty check . && pytest"
+"quality:web" = "npm --prefix frontend run lint && npm --prefix frontend run format:check && npm --prefix frontend run typecheck && npm run lint:md && npm run format:text:check"
+quality = "task quality:backend && task quality:web"
+dev = "uvicorn vanguard.main:app --reload --host 0.0.0.0 --port 8000"
+"analysis:text-leak-audit" = "uv run python -m vanguard.analysis.text_leak_auditor"
+"analysis:model-reopt" = "uv run python -m vanguard.analysis.model_reoptimizer"
+"analysis:build-meta-dataset" = "uv run python -m vanguard.analysis.build_meta_dataset"
+"analysis:meta-model-run" = "uv run python -m vanguard.analysis.meta_model_runner"
+"analysis:meta-model-opt" = "uv run python -m vanguard.analysis.meta_model_optimizer"
+"analysis:estimate-correction" = "uv run python -m vanguard.analysis.correction_factor_estimator"
+"analysis:build-training-dataset" = "uv run python -m vanguard.analysis.build_training_dataset"
+"analysis:mvp-weekly-summary" = "uv run python scripts/mvp_weekly_summary.py"
+"analysis:filter-weekly-predictions" = "uv run python scripts/filter_predictions_by_week.py"
+"analysis:build-confirmed-odds-source" = "uv run python scripts/build_confirmed_odds_source.py"
+"analysis:build-weekly-comparison-report" = "uv run python scripts/build_weekly_comparison_report.py"
+"analysis:calibrate-band-slippage" = "uv run python scripts/calibrate_band_slippage_rates.py"
+"analysis:run-weekly-pipeline" = "uv run python scripts/run_weekly_pipeline.py"
+"analysis:two-stage-sim" = "uv run python -m vanguard.analysis.two_stage_operation_simulator"
+"analysis:embedding-pca-sweep" = "uv run python scripts/run_embedding_pca_failfast_sweep.py"
+"analysis:embedding-seed-validation" = "uv run python scripts/run_embedding_seed_validation.py"
+
+# ==============================================================================
+# deptry — 未使用依存の検出
+# ==============================================================================
+
+[tool.deptry]
+extend_default_ignore = ["DEP003"]

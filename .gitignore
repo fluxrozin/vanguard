@@ -1,0 +1,34 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Node
+node_modules/
+.next/
+
+# Environment variables
+.env
+
+# Temporary docs
+docs_temp/
+
+# Old docs
+docs_old/
+
+# CatBoost
+catboost_info/
+
+# Generated analysis artifacts (large / reproducible)
+artifacts/**/*.csv
+artifacts/**/*.parquet
+artifacts/**/*.feather
+artifacts/**/*.pkl
+artifacts/**/*.pickle
+artifacts/**/*.joblib

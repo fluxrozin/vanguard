@@ -1,0 +1,100 @@
+{
+  "seeds": [
+    7,
+    42,
+    168
+  ],
+  "deltas": [
+    {
+      "seed": 7,
+      "baseline_logloss_cal": 0.215342,
+      "burden_logloss_cal": 0.215694,
+      "delta_logloss_cal": 0.000352,
+      "improved": false
+    },
+    {
+      "seed": 42,
+      "baseline_logloss_cal": 0.215333,
+      "burden_logloss_cal": 0.215309,
+      "delta_logloss_cal": -2.4e-05,
+      "improved": true
+    },
+    {
+      "seed": 168,
+      "baseline_logloss_cal": 0.216226,
+      "burden_logloss_cal": 0.215125,
+      "delta_logloss_cal": -0.001101,
+      "improved": true
+    }
+  ],
+  "n_improved": 2,
+  "all_improved": false,
+  "results": [
+    {
+      "scenario": "baseline",
+      "seed": 7,
+      "n_features": 58,
+      "avg_logloss": 0.220294,
+      "avg_logloss_cal": 0.215342,
+      "roi_proxy": 0.76976,
+      "n_bets": 6531,
+      "hit_rate": 0.3041,
+      "elapsed_sec": 29.9
+    },
+    {
+      "scenario": "burden_only",
+      "seed": 7,
+      "n_features": 60,
+      "avg_logloss": 0.21955,
+      "avg_logloss_cal": 0.215694,
+      "roi_proxy": 0.781243,
+      "n_bets": 6531,
+      "hit_rate": 0.3091,
+      "elapsed_sec": 28.1
+    },
+    {
+      "scenario": "baseline",
+      "seed": 42,
+      "n_features": 58,
+      "avg_logloss": 0.219794,
+      "avg_logloss_cal": 0.215333,
+      "roi_proxy": 0.794013,
+      "n_bets": 6531,
+      "hit_rate": 0.3119,
+      "elapsed_sec": 26.2
+    },
+    {
+      "scenario": "burden_only",
+      "seed": 42,
+      "n_features": 60,
+      "avg_logloss": 0.219856,
+      "avg_logloss_cal": 0.215309,
+      "roi_proxy": 0.78599,
+      "n_bets": 6531,
+      "hit_rate": 0.3102,
+      "elapsed_sec": 30.0
+    },
+    {
+      "scenario": "baseline",
+      "seed": 168,
+      "n_features": 58,
+      "avg_logloss": 0.220105,
+      "avg_logloss_cal": 0.216226,
+      "roi_proxy": 0.79314,
+      "n_bets": 6531,
+      "hit_rate": 0.3104,
+      "elapsed_sec": 27.1
+    },
+    {
+      "scenario": "burden_only",
+      "seed": 168,
+      "n_features": 60,
+      "avg_logloss": 0.219709,
+      "avg_logloss_cal": 0.215125,
+      "roi_proxy": 0.797902,
+      "n_bets": 6531,
+      "hit_rate": 0.3125,
+      "elapsed_sec": 29.9
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "input_rows": 124759,
+  "t30_source_rows": 56623,
+  "merged_rows": 124759,
+  "dropped_missing_t30": 0,
+  "dropped_invalid_odds": 0,
+  "output_rows": 124759,
+  "return_clip_max": 20.0,
+  "odds_source": "race_entries.odds_anomaly.snapshots.t6",
+  "odds_data_kbn": null,
+  "used_fallback_data_kbn": null,
+  "used_predictions_odds_fallback": true,
+  "fallback_reason": "forced_predictions_odds",
+  "odds_snapshot_key": "t6",
+  "secondary_odds_snapshot_key": null
+}

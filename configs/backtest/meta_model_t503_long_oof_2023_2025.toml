@@ -1,0 +1,40 @@
+[run]
+name = "meta_model_t503_long_oof_2023_2025_v1"
+seed = 42
+
+[data]
+input_path = "artifacts/meta_dataset/t503_enriched_long_oof_2023_2025.csv"
+target_column = "target_return"
+aux_target_column = "is_profitable_bet"
+
+[period]
+train_start = "2023-10-01"
+test_end = "2025-02-28"
+fold_size_days = 14
+min_train_days = 8
+
+[model]
+objective = "huber"
+metric = "l1"
+n_estimators = 600
+learning_rate = 0.03
+max_depth = 5
+num_leaves = 31
+min_child_samples = 80
+min_child_weight = 0.001
+subsample = 0.8
+colsample_bytree = 0.8
+reg_alpha = 1.0
+reg_lambda = 5.0
+early_stopping_rounds = 100
+
+[strategy]
+thresholds = [-0.95, -0.90, -0.85, -0.80]
+odds_slippage_rates = [0.00, 0.03]
+max_bets_per_race = 3
+min_odds = 1.1
+max_odds = 80.0
+fixed_bet_amount = 100
+trigger_mode = "absolute"
+trigger_topk = 1
+trigger_daily_top_ratio = 0.05

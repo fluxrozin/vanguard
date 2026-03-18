@@ -1,0 +1,16 @@
+node_modules
+frontend/node_modules
+frontend/.next
+.venv
+dist
+build
+coverage
+docs_old/
+docs_temp/
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py
+uv.lock

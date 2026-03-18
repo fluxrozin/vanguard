@@ -1,0 +1,37 @@
+{
+  "run_name": "profitability_estimation_stage2_operation_neutral_hold_v55_2023_2024_v1",
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-03-07T04:21:18.605874",
+  "finished_at": "2026-03-07T04:42:21.801164",
+  "config_path": "/tmp/baseline_freezer__afyepa2/profitability_estimation_stage2_operation_neutral_hold_v55_2023_2024.toml",
+  "decision": "FAIL",
+  "reasons": [
+    "ROI不足: 0.855 < 1.030",
+    "3%劣化時ROI不足: 0.852 < 1.000"
+  ],
+  "estimated_live_alpha": 0.9,
+  "break_even_alpha": null,
+  "safety_margin_alpha": null,
+  "top_features": {
+    "speed_trend_3r": 465.0,
+    "te_trainer_cd": 446.3333333333333,
+    "trainer_career_starts": 444.6666666666667,
+    "consistency_3r": 444.3333333333333,
+    "last3f_trend_3r": 438.0,
+    "trainer_career_win_rate": 432.0,
+    "interval_days": 404.3333333333333,
+    "jockey_year_starts": 400.0,
+    "jockey_course_edge": 398.3333333333333,
+    "best_speed_5r": 395.6666666666667
+  },
+  "regime_decision": {
+    "enabled": true,
+    "lookback_months": 3,
+    "regime_score": 46.25690124010137,
+    "suggested_mode": "neutral_hold",
+    "window_start": "2023-11-26",
+    "window_end": "2024-02-25",
+    "threshold_winter_highev_min_score": 70.0,
+    "threshold_neutral_min_score": 45.0
+  }
+}

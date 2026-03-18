@@ -1,0 +1,793 @@
+"""特徴量エンジニアリングモジュール.
+
+バックテスト用 DataFrame からモデル学習に使用する特徴量を生成する。
+
+Phase 2.6: オッズ関連特徴量(市場情報 → 残差モデル)
+Phase 2.7: 交互作用特徴量(騎手xコース、脚質xコース形態)
+Phase 2.8: Target Encoding(騎手/調教師)
+Phase 2.9: 条件マッチ拡張特徴量(馬場/距離/回り) + 血統 TE
+Tier 2: 1-3 脚質分類 / 2-1 複数走トレンド / 2-2 クラス変動 /
+        2-3 フィールド強度 / 2-4 コース物理特性
+"""
+
+from decimal import Decimal
+
+import numpy as np
+import pandas as pd
+import structlog
+
+logger = structlog.get_logger()
+
+# ---------------------------------------------------------------------------
+# 特徴量カラム定義
+# ---------------------------------------------------------------------------
+
+# race_entry_stats 由来(リーク防止済み)
+_HORSE_STATS_COLS = [
+    "horse_win_rate",
+    "horse_show_rate",
+    "horse_total_starts",
+    "horse_front_runner_prob",
+    "horse_course_show_rate",
+    "horse_course_starts",
+    "horse_race_count",
+]
+
+_JOCKEY_COLS = [
+    "jockey_career_win_rate",
+    "jockey_career_starts",
+    "jockey_year_win_rate",
+    "jockey_year_starts",
+    "jockey_course_win_rate",
+    "jockey_course_starts",
+]
+
+_TRAINER_COLS = [
+    "trainer_career_win_rate",
+    "trainer_career_starts",
+]
+
+# 前走データ(v_horse_previous_races 由来)
+_PREV_RACE_COLS = [
+    "prev_position",
+    "prev_last_3f",
+    "prev_speed_nishida",
+    "interval_days",
+]
+
+# レース条件
+_RACE_CONDITION_COLS = [
+    "distance",
+    "starter_count",
+    "bracket_number",
+    "horse_number",
+    "impost_weight",
+]
+
+# 馬の物理的特徴
+_PHYSICAL_COLS = [
+    "body_weight",
+    "signed_weight_diff",
+    "horse_age",
+]
+
+# DM 予想順位(事前予想であり市場データではない)
+_DM_COLS = [
+    "post_dm_rank",
+]
+
+# 談話評価(競馬ブック スクレイピング由来、事前情報)
+_DISCOURSE_COLS = [
+    "discourse_eval_ord",
+    "nk_stable_eval_ord",
+    "nk_training_eval_ord",
+    "extra_eval_composite",
+    "extra_eval_vs_market",
+    "extra_eval_x_odds_rank",
+]
+
+# Phase 3: race_comments_features 由来の構造化コメント特徴量
+_STRUCTURED_COMMENT_COLS = [
+    "sc_confidence",
+    "sc_prev_excuse",
+    "sc_prev_excuse_type_ord",
+    "sc_improvement",
+    "sc_fit_mention_ord",
+    "sc_equipment_change",
+    "sc_temperament_concern",
+    "sc_rest_context_ord",
+    "sc_gate_concern",
+    "sc_health_concern",
+    "sc_body_mention_ord",
+    "ta_overall_score",
+    "ta_fitness_trend_ord",
+    "ta_intensity_ord",
+    "ta_movement_score",
+    "ta_workmate_result_ord",
+    "ta_workmate_level_ord",
+    "ta_response_ord",
+    "ta_body_condition_ord",
+    "ta_temperament_ord",
+    "gap_confidence_vs_training",
+]
+
+# Phase 3: stable_comment 分離評価用(kb / nk 別)
+_KB_STRUCTURED_COMMENT_COLS = [
+    "kb_sc_confidence",
+    "kb_sc_prev_excuse",
+    "kb_sc_prev_excuse_type_ord",
+    "kb_sc_improvement",
+    "kb_sc_fit_mention_ord",
+    "kb_sc_equipment_change",
+    "kb_sc_temperament_concern",
+    "kb_sc_rest_context_ord",
+    "kb_sc_gate_concern",
+    "kb_sc_health_concern",
+    "kb_sc_body_mention_ord",
+]
+
+_NK_STRUCTURED_COMMENT_COLS = [
+    "nk_sc_confidence",
+    "nk_sc_prev_excuse",
+    "nk_sc_prev_excuse_type_ord",
+    "nk_sc_improvement",
+    "nk_sc_fit_mention_ord",
+    "nk_sc_equipment_change",
+    "nk_sc_temperament_concern",
+    "nk_sc_rest_context_ord",
+    "nk_sc_gate_concern",
+    "nk_sc_health_concern",
+    "nk_sc_body_mention_ord",
+]
+
+# Phase 2.6: オッズ関連特徴量(市場情報を直接投入 → 残差学習)
+_ODDS_COLS = [
+    "log_odds",
+    "popularity",
+    "implied_prob",
+    "odds_rank_ratio",
+]
+
+# Phase 2.7: 交互作用特徴量
+_INTERACTION_COLS = [
+    "jockey_course_edge",
+    "front_runner_short_straight",
+    "ability_vs_market",
+]
+
+# Phase 2.9: 条件マッチ拡張特徴量(race_entry_stats 330 カラムからの採掘)
+_EXPANDED_STATS_COLS = [
+    "horse_condition_show_rate",
+    "horse_condition_starts",
+    "horse_distance_show_rate",
+    "horse_distance_starts",
+    "horse_distance_win_rate",
+    "horse_turn_show_rate",
+    "horse_turn_starts",
+    "horse_total_prize_log",
+    "condition_vs_overall",
+    "distance_vs_overall",
+    "turn_vs_overall",
+]
+
+# ---------------------------------------------------------------------------
+# Tier 2: 追加特徴量(1-3 / 2-1 / 2-2 / 2-3 / 2-4)
+# ---------------------------------------------------------------------------
+
+# 1-3: 脚質分類(race_entry_stats の既存カラムから計算)
+_RUNNING_STYLE_COLS = [
+    "horse_stalker_prob",
+    "horse_closer_prob",
+]
+
+# 2-1: 複数走トレンド特徴量
+_MULTI_RACE_COLS = [
+    "speed_trend_3r",
+    "position_trend_3r",
+    "last3f_trend_3r",
+    "avg_speed_3r",
+    "best_speed_5r",
+    "consistency_3r",
+]
+
+# 2-2: クラス変動
+_CLASS_COLS = [
+    "class_change",
+]
+
+# 2-3: レース内展開予測 + フィールド強度
+_FIELD_COLS = [
+    "field_strength",
+    "relative_ability",
+    "pace_pressure",
+]
+
+# 2-4: コース物理特性
+_COURSE_PHYSICS_COLS = [
+    "straight_distance_norm",
+    "elevation_diff_norm",
+]
+
+# ---------------------------------------------------------------------------
+# DM/TM マイニング予測 + 物理負荷比率
+# ---------------------------------------------------------------------------
+
+_MINING_COLS = [
+    "dm_time_sec",
+    "dm_time_zscore",
+    "tm_score",
+    "tm_score_zscore",
+    "dm_time_error_range",
+]
+
+_BURDEN_COLS = [
+    "burden_ratio",
+    "weight_change_rate",
+]
+
+# Phase A: 条件適性 x サンプル信頼性 + 枠順展開クロス特徴量
+_CROSS_COLS = [
+    "condition_reliability",
+    "distance_reliability",
+    "front_inner_advantage",
+    "pace_front_runner",
+    "condition_x_confidence",
+    "bracket_position_ratio",
+]
+
+# Phase B: 種牡馬 PiT(Point-in-Time)産駒成績特徴量
+_SIRE_STATS_COLS = [
+    "sire_win_rate",
+    "sire_show_rate",
+    "sire_starts_log",
+    "sire_surface_win_rate",
+    "sire_distance_cat_win_rate",
+    "sire_surface_aptitude",
+    "sire_distance_aptitude",
+]
+
+# 全 Tier 2 カラムの統合
+_TIER2_COLS = _RUNNING_STYLE_COLS + _MULTI_RACE_COLS + _CLASS_COLS + _FIELD_COLS + _COURSE_PHYSICS_COLS
+
+# ---------------------------------------------------------------------------
+# エンコーディングマップ
+# ---------------------------------------------------------------------------
+
+# 談話評価エンコードマップ(◉=3, ◎=2, ○=1, △=0)
+_DISCOURSE_MAP: dict[str, int] = {
+    "◉": 3,
+    "◎": 2,
+    "○": 1,
+    "△": 0,
+}
+
+# netkeiba 厩舎評価(◎/○/△)の序数化
+_NK_STABLE_EVAL_MAP: dict[str, int] = {
+    "◎": 2,
+    "○": 1,
+    "△": 0,
+}
+
+# netkeiba 調教評価(A/B/C/D)の序数化
+_NK_TRAINING_EVAL_MAP: dict[str, int] = {
+    "A": 3,
+    "B": 2,
+    "C": 1,
+    "D": 0,
+}
+
+_SC_PREV_EXCUSE_TYPE_ORD: dict[str, int] = {
+    "pace": 1,
+    "position": 2,
+    "interference": 3,
+    "surface": 4,
+    "distance": 5,
+    "start": 6,
+    "condition": 7,
+    "other": 8,
+}
+
+_SC_FIT_MENTION_ORD: dict[str, int] = {
+    "none": 0,
+    "negative": -1,
+    "positive": 1,
+}
+
+_SC_REST_CONTEXT_ORD: dict[str, int] = {
+    "none": 0,
+    "fresh": 1,
+    "second_start": 2,
+    "short_interval": 3,
+}
+
+_SC_BODY_MENTION_ORD: dict[str, int] = {
+    "none": 0,
+    "negative": -1,
+    "positive": 1,
+}
+
+_TA_FITNESS_TREND_ORD: dict[str, int] = {
+    "declining": -1,
+    "stable": 0,
+    "improving": 1,
+}
+
+_TA_INTENSITY_ORD: dict[str, int] = {
+    "light": 1,
+    "moderate": 2,
+    "heavy": 3,
+}
+
+_TA_WORKMATE_RESULT_ORD: dict[str, int] = {
+    "behind": -1,
+    "even": 0,
+    "ahead": 1,
+}
+
+_TA_WORKMATE_LEVEL_ORD: dict[str, int] = {
+    "inferior": -1,
+    "equal": 0,
+    "superior": 1,
+}
+
+_TA_RESPONSE_ORD: dict[str, int] = {
+    "hard": -1,
+    "moderate": 0,
+    "light": 1,
+}
+
+_TA_BODY_CONDITION_ORD: dict[str, int] = {
+    "heavy": -1,
+    "normal": 0,
+    "tightened": 1,
+}
+
+_TA_TEMPERAMENT_ORD: dict[str, int] = {
+    "calm": 1,
+    "normal": 0,
+    "high": -1,
+}
+
+# グレードコード → 序数(昇順: L=新馬/未勝利 → A=G1)
+_GRADE_ORD: dict[str | None, int] = {
+    "L": 1,  # 新馬/未勝利
+    "H": 2,  # 1勝クラス
+    "G": 3,  # 2勝クラス
+    "F": 4,  # 3勝クラス
+    "E": 5,  # オープン
+    "D": 6,  # リステッド / OP特別
+    "C": 7,  # G3
+    "B": 8,  # G2
+    "A": 9,  # G1
+}
+
+# 直線が短い競馬場(course_cd)
+_SHORT_STRAIGHT_COURSES = {"02", "03", "07", "10"}  # 函館, 福島, 中京, 小倉
+
+# Phase 2.8: Target Encoding 用カテゴリ ID(デフォルト: jockey/trainer のみ)
+_TE_KEYS_BASE = ["jockey_cd", "trainer_cd"]
+# Phase 2.9: 血統追加版
+_TE_KEYS_EXPANDED = ["jockey_cd", "trainer_cd", "sire_cd", "dam_sire_cd"]
+
+TARGET_ENCODING_KEYS = _TE_KEYS_BASE
+"""Walk-Forward 内で Target Encoding する対象カラム."""
+
+
+def get_feature_columns(
+    *,
+    include_odds: bool = False,
+    expanded: bool = False,
+    tier2: bool = False,
+    include_structured_comment: bool = False,
+    include_structured_comment_split: bool = False,
+    include_mining: bool = False,
+    include_burden: bool = True,
+    include_cross: bool = False,
+    include_sire_stats: bool = False,
+) -> list[str]:
+    """モデルに使用する特徴量カラム名を返す.
+
+    Args:
+        include_odds: True の場合、オッズ関連特徴量を含む。
+        expanded: True の場合、条件マッチ拡張特徴量を含む
+            (Phase 2.9 で逆効果と判明、デフォルト False)。
+        tier2: True の場合、Tier 2 特徴量を含む
+            (1-3 脚質 / 2-1 トレンド / 2-2 クラス / 2-3 フィールド / 2-4 コース)。
+        include_structured_comment: True の場合、構造化コメント特徴量
+            (race_comments_features 由来)を含む。
+        include_structured_comment_split: True の場合、`kb_sc_*` / `nk_sc_*`
+            分離特徴量を含む。
+        include_mining: True の場合、DM/TM マイニング予測特徴量を含む。
+        include_burden: True の場合、物理負荷比率特徴量を含む(3-seed 検証済み)。
+        include_cross: True の場合、条件適性信頼性+枠順展開クロス特徴量を含む。
+        include_sire_stats: True の場合、種牡馬 PiT 産駒成績特徴量を含む。
+
+    Returns:
+        特徴量カラム名のリスト。Target Encoding カラムは含まない
+        (model.py で動的に追加される)。
+    """
+    cols = (
+        _HORSE_STATS_COLS
+        + _JOCKEY_COLS
+        + _TRAINER_COLS
+        + _PREV_RACE_COLS
+        + _RACE_CONDITION_COLS
+        + _PHYSICAL_COLS
+        + _DM_COLS
+        + _DISCOURSE_COLS
+        + _INTERACTION_COLS
+        + ["track_type", "track_condition_ord", "sex_encoded"]
+    )
+    if expanded:
+        cols = cols + _EXPANDED_STATS_COLS
+    if include_odds:
+        cols = cols + _ODDS_COLS
+    if tier2:
+        cols = cols + _TIER2_COLS
+    if include_structured_comment:
+        cols = cols + _STRUCTURED_COMMENT_COLS
+    if include_structured_comment_split:
+        cols = cols + _KB_STRUCTURED_COMMENT_COLS + _NK_STRUCTURED_COMMENT_COLS
+    if include_mining:
+        cols = cols + _MINING_COLS
+    if include_burden:
+        cols = cols + _BURDEN_COLS
+    if include_cross:
+        cols = cols + _CROSS_COLS
+    if include_sire_stats:
+        cols = cols + _SIRE_STATS_COLS
+    return cols
+
+
+def get_target_encoding_columns(*, expanded: bool = False) -> list[str]:
+    """Target Encoding で生成されるカラム名を返す."""
+    keys = _TE_KEYS_EXPANDED if expanded else _TE_KEYS_BASE
+    return [f"te_{key}" for key in keys]
+
+
+def get_target_encoding_keys(*, expanded: bool = False) -> list[str]:
+    """Target Encoding する対象カラム名を返す."""
+    return _TE_KEYS_EXPANDED if expanded else _TE_KEYS_BASE
+
+
+def build_features(df: pd.DataFrame) -> pd.DataFrame:
+    """バックテスト DataFrame からモデル用の特徴量を生成する.
+
+    Args:
+        df: build_backtest_dataframe() の出力。
+
+    Returns:
+        特徴量が追加された DataFrame(元の df は変更しない)。
+    """
+    out = df.copy()
+
+    # DB ドライバ由来で object 列に Decimal が混在することがあるため先に正規化する
+    object_cols = out.select_dtypes(include=["object"]).columns
+    for col in object_cols:
+        non_null = out[col].dropna()
+        if non_null.empty:
+            continue
+        if non_null.head(32).map(lambda v: isinstance(v, Decimal)).any():
+            out[col] = pd.to_numeric(out[col], errors="coerce")
+
+    # --- 基本エンコード ---
+    out["track_type"] = out["track_cd"].apply(_encode_track_type)
+    out["track_condition_ord"] = out["track_condition_cd"].map({"1": 0, "2": 1, "3": 2, "4": 3}).fillna(0).astype(int)
+    out["sex_encoded"] = out["horse_sex_cd"].map({"1": 0, "2": 1, "3": 2}).fillna(0).astype(int)
+
+    # 評価系3項目(競馬ブック談話 / netkeiba厩舎評価 / netkeiba調教評価)
+    if "discourse_evaluation" in out.columns:
+        out["discourse_eval_ord"] = out["discourse_evaluation"].map(_DISCOURSE_MAP).fillna(1).astype(int)
+    else:
+        out["discourse_eval_ord"] = 1
+
+    if "nk_stable_evaluation" in out.columns:
+        out["nk_stable_eval_ord"] = out["nk_stable_evaluation"].map(_NK_STABLE_EVAL_MAP).fillna(1).astype(int)
+    else:
+        out["nk_stable_eval_ord"] = 1
+
+    if "nk_training_evaluation" in out.columns:
+        out["nk_training_eval_ord"] = out["nk_training_evaluation"].map(_NK_TRAINING_EVAL_MAP).fillna(1).astype(int)
+    else:
+        out["nk_training_eval_ord"] = 1
+
+    # race_entries_extra 評価の合成指標(交互作用は odds/ability 作成後に計算)
+    out["extra_eval_composite"] = (
+        out["discourse_eval_ord"] * 0.4 + out["nk_stable_eval_ord"] * 0.3 + out["nk_training_eval_ord"] * 0.3
+    )
+
+    # --- Phase 3: 構造化コメント特徴量の序数化 ---
+    if "sc_prev_excuse_type" in out.columns:
+        out["sc_prev_excuse_type_ord"] = out["sc_prev_excuse_type"].map(_SC_PREV_EXCUSE_TYPE_ORD)
+    if "sc_fit_mention" in out.columns:
+        out["sc_fit_mention_ord"] = out["sc_fit_mention"].map(_SC_FIT_MENTION_ORD)
+    if "sc_rest_context" in out.columns:
+        out["sc_rest_context_ord"] = out["sc_rest_context"].map(_SC_REST_CONTEXT_ORD)
+    if "sc_body_mention" in out.columns:
+        out["sc_body_mention_ord"] = out["sc_body_mention"].map(_SC_BODY_MENTION_ORD)
+
+    if "ta_fitness_trend" in out.columns:
+        out["ta_fitness_trend_ord"] = out["ta_fitness_trend"].map(_TA_FITNESS_TREND_ORD)
+    if "ta_intensity" in out.columns:
+        out["ta_intensity_ord"] = out["ta_intensity"].map(_TA_INTENSITY_ORD)
+    if "ta_workmate_result" in out.columns:
+        out["ta_workmate_result_ord"] = out["ta_workmate_result"].map(_TA_WORKMATE_RESULT_ORD)
+    if "ta_workmate_level" in out.columns:
+        out["ta_workmate_level_ord"] = out["ta_workmate_level"].map(_TA_WORKMATE_LEVEL_ORD)
+    if "ta_response" in out.columns:
+        out["ta_response_ord"] = out["ta_response"].map(_TA_RESPONSE_ORD)
+    if "ta_body_condition" in out.columns:
+        out["ta_body_condition_ord"] = out["ta_body_condition"].map(_TA_BODY_CONDITION_ORD)
+    if "ta_temperament" in out.columns:
+        out["ta_temperament_ord"] = out["ta_temperament"].map(_TA_TEMPERAMENT_ORD)
+
+    if "sc_confidence" in out.columns and "ta_overall_score" in out.columns:
+        out["gap_confidence_vs_training"] = pd.to_numeric(out["sc_confidence"], errors="coerce") - pd.to_numeric(
+            out["ta_overall_score"], errors="coerce"
+        )
+
+    for prefix in ("kb_sc", "nk_sc"):
+        if f"{prefix}_prev_excuse_type" in out.columns:
+            out[f"{prefix}_prev_excuse_type_ord"] = out[f"{prefix}_prev_excuse_type"].map(_SC_PREV_EXCUSE_TYPE_ORD)
+        if f"{prefix}_fit_mention" in out.columns:
+            out[f"{prefix}_fit_mention_ord"] = out[f"{prefix}_fit_mention"].map(_SC_FIT_MENTION_ORD)
+        if f"{prefix}_rest_context" in out.columns:
+            out[f"{prefix}_rest_context_ord"] = out[f"{prefix}_rest_context"].map(_SC_REST_CONTEXT_ORD)
+        if f"{prefix}_body_mention" in out.columns:
+            out[f"{prefix}_body_mention_ord"] = out[f"{prefix}_body_mention"].map(_SC_BODY_MENTION_ORD)
+
+    # --- Phase 2.6: オッズ関連特徴量 ---
+    # DB 由来の Decimal 混在に備えて明示的に数値化する
+    out["odds"] = pd.to_numeric(out["odds"], errors="coerce")
+    odds_clipped = out["odds"].fillna(1.0).clip(lower=1.0)
+    out["log_odds"] = np.log1p(odds_clipped)
+    out["implied_prob"] = 1.0 / odds_clipped
+    out["odds_rank_ratio"] = out.groupby("race_id")["odds"].rank(pct=True)
+
+    # --- Phase 2.7: 交互作用特徴量 ---
+    out["jockey_course_edge"] = out["jockey_course_win_rate"] - out["jockey_career_win_rate"]
+    is_short = out["course_cd"].isin(_SHORT_STRAIGHT_COURSES).astype(float)
+    out["front_runner_short_straight"] = out["horse_front_runner_prob"] * is_short
+    out["ability_vs_market"] = out["horse_show_rate"] - out["implied_prob"]
+    out["extra_eval_vs_market"] = out["extra_eval_composite"] * out["ability_vs_market"]
+    out["extra_eval_x_odds_rank"] = out["extra_eval_composite"] * out["odds_rank_ratio"]
+
+    # --- Phase 2.9: 条件マッチ拡張特徴量 ---
+    # 賞金の対数変換(分布のスケール調整)
+    if "horse_total_prize" in out.columns:
+        out["horse_total_prize_log"] = np.log1p(out["horse_total_prize"].fillna(0).clip(lower=0))
+    else:
+        out["horse_total_prize_log"] = 0.0
+
+    # 条件別成績 vs 通算成績の差分(条件適性シグナル)
+    out["condition_vs_overall"] = out.get("horse_condition_show_rate", 0.0) - out["horse_show_rate"]
+    out["distance_vs_overall"] = out.get("horse_distance_show_rate", 0.0) - out["horse_show_rate"]
+    out["turn_vs_overall"] = out.get("horse_turn_show_rate", 0.0) - out["horse_show_rate"]
+
+    # --- Tier 2: 1-3 脚質分類 ---
+    race_count = out["horse_race_count"].clip(lower=1)
+    out["horse_stalker_prob"] = out.get("horse_running_style_stalker", 0) / race_count
+    out["horse_closer_prob"] = out.get("horse_running_style_closer", 0) / race_count
+
+    # --- Tier 2: 2-1 複数走トレンド特徴量 ---
+    # data_loader で結合済み。NaN はそのまま(LightGBM が処理)
+    for col in _MULTI_RACE_COLS:
+        if col not in out.columns:
+            out[col] = np.nan
+
+    # --- Tier 2: 2-2 クラス変動 ---
+    out["grade_ord"] = out["grade_cd"].map(_GRADE_ORD).fillna(0).astype(int)
+    out["prev_grade_ord"] = out.get("prev_grade_cd", pd.Series(dtype=object)).map(_GRADE_ORD).fillna(0).astype(int)
+    out["class_change"] = out["grade_ord"] - out["prev_grade_ord"]
+
+    # --- Tier 2: 2-3 フィールド強度 + 展開予測 ---
+    race_agg = out.groupby("race_id").agg(
+        _field_strength=("horse_win_rate", "mean"),
+        _n_front_runners=("horse_front_runner_prob", "sum"),
+    )
+    out = out.merge(race_agg, on="race_id", how="left")
+    out["field_strength"] = out["_field_strength"]
+    out["relative_ability"] = out["horse_win_rate"] - out["field_strength"]
+    out["pace_pressure"] = out["_n_front_runners"] / out["starter_count"].clip(lower=1)
+    out = out.drop(columns=["_field_strength", "_n_front_runners"])
+
+    # --- Tier 2: 2-4 コース物理特性 ---
+    # data_loader で courses テーブルから結合済み。正規化する。
+    if "straight_distance" in out.columns:
+        out["straight_distance_norm"] = out["straight_distance"].fillna(0) / 400.0
+    else:
+        out["straight_distance_norm"] = 0.0
+    if "elevation_diff" in out.columns:
+        out["elevation_diff_norm"] = out["elevation_diff"].fillna(0) / 3.0
+    else:
+        out["elevation_diff_norm"] = 0.0
+
+    # --- DM/TM マイニング予測のレース内 Z-score ---
+    if "dm_time_sec" in out.columns:
+        dm_stats = out.groupby("race_id")["dm_time_sec"].agg(["mean", "std"])
+        dm_stats.columns = ["_dm_mean", "_dm_std"]
+        out = out.merge(dm_stats, on="race_id", how="left")
+        dm_std_safe = out["_dm_std"].replace(0, np.nan)
+        out["dm_time_zscore"] = (out["dm_time_sec"] - out["_dm_mean"]) / dm_std_safe
+        out["dm_time_error_range"] = out.get("dm_error_plus_sec", 0.0) + out.get("dm_error_minus_sec", 0.0)
+        out = out.drop(columns=["_dm_mean", "_dm_std", "dm_error_plus_sec", "dm_error_minus_sec"], errors="ignore")
+    else:
+        out["dm_time_zscore"] = np.nan
+        out["dm_time_error_range"] = np.nan
+
+    if "tm_score" in out.columns:
+        tm_stats = out.groupby("race_id")["tm_score"].agg(["mean", "std"])
+        tm_stats.columns = ["_tm_mean", "_tm_std"]
+        out = out.merge(tm_stats, on="race_id", how="left")
+        tm_std_safe = out["_tm_std"].replace(0, np.nan)
+        out["tm_score_zscore"] = (out["tm_score"] - out["_tm_mean"]) / tm_std_safe
+        out = out.drop(columns=["_tm_mean", "_tm_std"])
+    else:
+        out["tm_score_zscore"] = np.nan
+
+    # --- 物理負荷比率 ---
+    bw = pd.to_numeric(out.get("body_weight", pd.Series(dtype=float)), errors="coerce")
+    bw_valid = bw.where((bw > 0) & (bw < 999))
+    iw = pd.to_numeric(out.get("impost_weight", pd.Series(dtype=float)), errors="coerce")
+    out["burden_ratio"] = iw / bw_valid
+
+    bw_prev = bw_valid - pd.to_numeric(out.get("signed_weight_diff", 0), errors="coerce")
+    bw_prev_safe = bw_prev.where(bw_prev > 0)
+    out["weight_change_rate"] = pd.to_numeric(out.get("signed_weight_diff", 0), errors="coerce") / bw_prev_safe
+
+    # --- Phase A: 条件適性信頼性 + 枠順展開クロス特徴量 ---
+    cond_rate = out.get("horse_condition_show_rate", pd.Series(0.0, index=out.index))
+    cond_starts = out.get("horse_condition_starts", pd.Series(0.0, index=out.index))
+    out["condition_reliability"] = cond_rate * cond_starts.clip(upper=10) / 10.0
+
+    dist_rate = out.get("horse_distance_show_rate", pd.Series(0.0, index=out.index))
+    dist_starts = out.get("horse_distance_starts", pd.Series(0.0, index=out.index))
+    out["distance_reliability"] = dist_rate * dist_starts.clip(upper=10) / 10.0
+
+    starters_safe = out["starter_count"].clip(lower=1)
+    out["front_inner_advantage"] = out["horse_front_runner_prob"] * (1.0 - out["bracket_number"] / starters_safe)
+    out["pace_front_runner"] = out["pace_pressure"] * out["horse_front_runner_prob"]
+
+    sc_conf = pd.to_numeric(out.get("sc_confidence", pd.Series(np.nan, index=out.index)), errors="coerce")
+    out["condition_x_confidence"] = cond_rate * sc_conf.fillna(0) / 5.0
+
+    out["bracket_position_ratio"] = out["bracket_number"] / starters_safe
+
+    # --- Phase B: 種牡馬 PiT 産駒成績特徴量 ---
+    if "cum_starts" in out.columns:
+        cum_starts = pd.to_numeric(out["cum_starts"], errors="coerce")
+        cum_starts_safe = cum_starts.clip(lower=1)
+
+        out["sire_win_rate"] = pd.to_numeric(out["cum_wins"], errors="coerce") / cum_starts_safe
+        out["sire_show_rate"] = pd.to_numeric(out["cum_shows"], errors="coerce") / cum_starts_safe
+        out["sire_starts_log"] = np.log1p(cum_starts.fillna(0))
+
+        track_cd_int = pd.to_numeric(out.get("track_cd", pd.Series(dtype=str)), errors="coerce").fillna(0)
+        is_turf = track_cd_int < 30
+        is_dirt = track_cd_int >= 50
+
+        turf_starts = pd.to_numeric(out["cum_turf_starts"], errors="coerce").clip(lower=1)
+        turf_wr = pd.to_numeric(out["cum_turf_wins"], errors="coerce") / turf_starts
+        dirt_starts = pd.to_numeric(out["cum_dirt_starts"], errors="coerce").clip(lower=1)
+        dirt_wr = pd.to_numeric(out["cum_dirt_wins"], errors="coerce") / dirt_starts
+        out["sire_surface_win_rate"] = np.where(is_turf, turf_wr, np.where(is_dirt, dirt_wr, out["sire_win_rate"]))
+
+        dist = pd.to_numeric(out.get("distance", pd.Series(dtype=float)), errors="coerce").fillna(0)
+        sprint_wr = pd.to_numeric(out["cum_sprint_wins"], errors="coerce") / pd.to_numeric(
+            out["cum_sprint_starts"], errors="coerce"
+        ).clip(lower=1)
+        mile_wr = pd.to_numeric(out["cum_mile_wins"], errors="coerce") / pd.to_numeric(
+            out["cum_mile_starts"], errors="coerce"
+        ).clip(lower=1)
+        middle_wr = pd.to_numeric(out["cum_middle_wins"], errors="coerce") / pd.to_numeric(
+            out["cum_middle_starts"], errors="coerce"
+        ).clip(lower=1)
+        long_wr = pd.to_numeric(out["cum_long_wins"], errors="coerce") / pd.to_numeric(
+            out["cum_long_starts"], errors="coerce"
+        ).clip(lower=1)
+        out["sire_distance_cat_win_rate"] = np.select(
+            [dist < 1400, (dist >= 1400) & (dist < 1800), (dist >= 1800) & (dist < 2200), dist >= 2200],
+            [sprint_wr, mile_wr, middle_wr, long_wr],
+            default=out["sire_win_rate"],
+        )
+
+        out["sire_surface_aptitude"] = out["sire_surface_win_rate"] - out["sire_win_rate"]
+        out["sire_distance_aptitude"] = out["sire_distance_cat_win_rate"] - out["sire_win_rate"]
+    else:
+        for col in _SIRE_STATS_COLS:
+            out[col] = np.nan
+
+    # --- ターゲット変数 ---
+    out["target_win"] = (out["post_final_position"] == 1).astype(int)
+    out["target_show"] = (out["post_final_position"] <= 3).astype(int)
+
+    # --- バリデーション ---
+    has_structured_comment = ("sc_confidence" in out.columns) or ("ta_overall_score" in out.columns)
+    has_structured_comment_split = ("kb_sc_confidence" in out.columns) or ("nk_sc_confidence" in out.columns)
+    has_mining = "dm_time_sec" in out.columns
+    has_burden = "burden_ratio" in out.columns
+    has_sire = "cum_starts" in out.columns
+    feature_cols = get_feature_columns(
+        expanded=True,
+        include_odds=True,
+        tier2=True,
+        include_structured_comment=has_structured_comment,
+        include_structured_comment_split=has_structured_comment_split,
+        include_mining=has_mining,
+        include_cross=True,
+        include_burden=has_burden,
+        include_sire_stats=has_sire,
+    )
+    present = [c for c in feature_cols if c in out.columns]
+    missing = [c for c in feature_cols if c not in out.columns]
+
+    if missing:
+        logger.warning("欠損特徴量", missing=missing)
+
+    for col in present:
+        out[col] = pd.to_numeric(out[col], errors="coerce")
+
+    n_rows = len(out)
+    n_features = len(present)
+    null_rate = out[present].isna().sum().sum() / (n_rows * n_features) if n_features > 0 else 0
+
+    logger.info(
+        "特徴量生成完了",
+        n_features=n_features,
+        n_rows=n_rows,
+        null_rate=f"{null_rate:.1%}",
+    )
+
+    return out
+
+
+def compute_target_encoding(
+    train_df: pd.DataFrame,
+    apply_df: pd.DataFrame,
+    target_col: str = "target_win",
+    smoothing: float = 20.0,
+) -> pd.DataFrame:
+    """Target Encoding を学習データから計算し、適用データに付与する.
+
+    リーク防止: train_df の統計のみを使い、apply_df に適用する。
+    スムージング: カテゴリの件数が少ない場合は全体平均に近づける。
+
+    te_value = (n * category_mean + smoothing * global_mean) / (n + smoothing)
+
+    Args:
+        train_df: 学習用 DataFrame(target_col を含む)。
+        apply_df: 適用先 DataFrame(target_col は不要)。
+        target_col: ターゲットカラム名。
+        smoothing: スムージング係数。大きいほど全体平均に近づく。
+
+    Returns:
+        te_ カラムが追加された apply_df のコピー。
+    """
+    keys = get_target_encoding_keys(expanded=False)
+    result = apply_df.copy()
+    global_mean = train_df[target_col].mean()
+
+    for key in keys:
+        col_name = f"te_{key}"
+        if key not in train_df.columns:
+            result[col_name] = global_mean
+            continue
+
+        stats = train_df.groupby(key)[target_col].agg(["mean", "count"])
+        te_map = (stats["count"] * stats["mean"] + smoothing * global_mean) / (stats["count"] + smoothing)
+        result[col_name] = result[key].map(te_map).fillna(global_mean)
+
+    return result
+
+
+def _encode_track_type(track_cd: str) -> int:
+    """track_cd を数値に変換する."""
+    try:
+        val = int(track_cd)
+    except (ValueError, TypeError):
+        return 0
+    if val < 30:
+        return 0  # 芝
+    if val < 50:
+        return 2  # 障害
+    return 1  # ダート
