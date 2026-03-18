@@ -1,0 +1,3 @@
+[model]
+calibration_method = "none"
+lgbm_params = { num_leaves = 30, max_depth = 7, min_child_samples = 142, min_child_weight = 3.48839242, learning_rate = 0.08084716, subsample = 0.98923319, colsample_bytree = 0.98141039, reg_alpha = 0.10313663, reg_lambda = 0.10795120, n_estimators = 893 }

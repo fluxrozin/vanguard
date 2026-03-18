@@ -1,0 +1,172 @@
+name: CD
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy-to-nas:
+    name: Deploy to NAS
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate deployment secrets
+        env:
+          NAS_HOST: ${{ secrets.NAS_HOST }}
+          NAS_PORT: ${{ secrets.NAS_PORT }}
+          NAS_USER: ${{ secrets.NAS_USER }}
+          NAS_PROJECT_PATH: ${{ secrets.NAS_PROJECT_PATH }}
+          NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
+          NAS_KNOWN_HOSTS: ${{ secrets.NAS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          required_vars=(NAS_HOST NAS_PORT NAS_USER NAS_PROJECT_PATH NAS_SSH_KEY NAS_KNOWN_HOSTS)
+          missing=0
+          for var_name in "${required_vars[@]}"; do
+            if [ -z "${!var_name}" ]; then
+              echo "::error::Required secret ${var_name} is not set."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+
+      - name: Setup SSH private key
+        env:
+          NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          # \n エスケープ文字列/CRLF 混在の両方を吸収して秘密鍵を復元する
+          printf "%b" "$NAS_SSH_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          if ! ssh-keygen -yf ~/.ssh/id_ed25519 > /dev/null 2>&1; then
+            echo "::error::NAS_SSH_KEY is invalid or malformed. Re-register the private key secret."
+            exit 1
+          fi
+
+      - name: Add NAS host key
+        env:
+          NAS_KNOWN_HOSTS: ${{ secrets.NAS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          touch ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          printf "%s\n" "$NAS_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+
+      - name: Verify SSH connectivity
+        env:
+          NAS_HOST: ${{ secrets.NAS_HOST }}
+          NAS_PORT: ${{ secrets.NAS_PORT }}
+          NAS_USER: ${{ secrets.NAS_USER }}
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=yes -p "${NAS_PORT}" "${NAS_USER}@${NAS_HOST}" "echo ok"
+
+      - name: Sync project files to NAS
+        env:
+          NAS_HOST: ${{ secrets.NAS_HOST }}
+          NAS_PORT: ${{ secrets.NAS_PORT }}
+          NAS_USER: ${{ secrets.NAS_USER }}
+          NAS_PROJECT_PATH: ${{ secrets.NAS_PROJECT_PATH }}
+        run: |
+          set -euo pipefail
+          tar \
+            --exclude='.git' \
+            --exclude='.venv' \
+            --exclude='node_modules' \
+            --exclude='frontend/node_modules' \
+            --exclude='frontend/.next' \
+            -czf - . | ssh -o BatchMode=yes -o ConnectTimeout=30 -o StrictHostKeyChecking=yes -p "${NAS_PORT}" \
+            "${NAS_USER}@${NAS_HOST}" "mkdir -p '${NAS_PROJECT_PATH}' && tar -xzf - -C '${NAS_PROJECT_PATH}'"
+
+      - name: Ensure .env on NAS
+        env:
+          NAS_HOST: ${{ secrets.NAS_HOST }}
+          NAS_PORT: ${{ secrets.NAS_PORT }}
+          NAS_USER: ${{ secrets.NAS_USER }}
+          NAS_PROJECT_PATH: ${{ secrets.NAS_PROJECT_PATH }}
+          NAS_ENV_FILE: ${{ secrets.NAS_ENV_FILE }}
+        run: |
+          set -euo pipefail
+          if ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=yes -p "${NAS_PORT}" \
+            "${NAS_USER}@${NAS_HOST}" "test -f '${NAS_PROJECT_PATH}/.env'"; then
+            echo ".env already exists on NAS."
+          else
+            if [ -z "${NAS_ENV_FILE:-}" ]; then
+              echo "::error::.env is missing on NAS. Set NAS_ENV_FILE secret with .env content."
+              exit 14
+            fi
+            printf "%b" "${NAS_ENV_FILE}" | tr -d '\r' | ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=yes -p "${NAS_PORT}" \
+              "${NAS_USER}@${NAS_HOST}" "umask 177 && cat > '${NAS_PROJECT_PATH}/.env'"
+            echo ".env was created on NAS from NAS_ENV_FILE secret."
+          fi
+
+      - name: Deploy application on NAS
+        env:
+          NAS_HOST: ${{ secrets.NAS_HOST }}
+          NAS_PORT: ${{ secrets.NAS_PORT }}
+          NAS_USER: ${{ secrets.NAS_USER }}
+          NAS_PROJECT_PATH: ${{ secrets.NAS_PROJECT_PATH }}
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -p "${NAS_PORT}" \
+            "${NAS_USER}@${NAS_HOST}" "bash -s -- '${NAS_PROJECT_PATH}'" <<'EOF'
+          set -euo pipefail
+          export PATH="/usr/local/bin:/usr/bin:/bin:${PATH}"
+          project_path="$1"
+          cd "${project_path}"
+
+          if command -v docker >/dev/null 2>&1; then
+            if docker compose version >/dev/null 2>&1; then
+              compose_cmd='docker compose'
+            else
+              echo "::error::docker is available, but 'docker compose' is not supported on NAS." >&2
+              exit 127
+            fi
+          elif command -v docker-compose >/dev/null 2>&1; then
+            compose_cmd='docker-compose'
+          else
+            echo "::error::docker command is not available on NAS PATH." >&2
+            echo "Checked PATH: ${PATH}" >&2
+            exit 127
+          fi
+
+          ${compose_cmd} up -d --build
+          ${compose_cmd} ps
+
+          ui_port="${VANGUARD_UI_PORT:-}"
+          if [ -z "${ui_port}" ] && [ -f ".env" ]; then
+            ui_port="$(awk -F'=' '/^VANGUARD_UI_PORT=/{print $2; exit}' .env)"
+          fi
+          ui_port="${ui_port:-8000}"
+          health_url="http://127.0.0.1:${ui_port}/api/races/dates"
+          max_attempts=15
+          sleep_seconds=2
+          attempt=1
+          while [ "${attempt}" -le "${max_attempts}" ]; do
+            if curl --fail --silent --show-error "${health_url}" > /dev/null; then
+              echo "Health check passed: ${health_url}"
+              exit 0
+            fi
+            echo "Health check failed (${attempt}/${max_attempts}). Retrying in ${sleep_seconds}s..."
+            sleep "${sleep_seconds}"
+            attempt=$((attempt + 1))
+          done
+
+          echo "::error::Health check failed after ${max_attempts} attempts: ${health_url}"
+          exit 56
+          EOF

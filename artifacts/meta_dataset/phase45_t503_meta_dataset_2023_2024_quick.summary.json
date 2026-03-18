@@ -1,0 +1,11 @@
+{
+  "input_rows": 29340,
+  "merged_rows": 29340,
+  "dropped_missing_t30": 0,
+  "dropped_invalid_odds": 0,
+  "output_rows": 29340,
+  "return_clip_max": 20.0,
+  "odds_data_kbn": "3",
+  "used_fallback_data_kbn": null,
+  "used_predictions_odds_fallback": true
+}

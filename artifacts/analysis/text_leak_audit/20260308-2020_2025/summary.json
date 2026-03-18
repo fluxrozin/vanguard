@@ -1,0 +1,9 @@
+{
+  "start_date": "2020-01-01",
+  "end_date": "2025-02-28",
+  "checked_at": "2026-03-08T02:06:29",
+  "strict_pass": false,
+  "total_latest_rows": 383258,
+  "total_latest_leak_rows": 383258,
+  "max_latest_lag_days": 2254
+}

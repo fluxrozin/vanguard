@@ -1,0 +1,29 @@
+"""FastAPI エントリーポイント."""
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from vanguard.api.routes.races import router as races_router
+
+app = FastAPI(
+    title="Vanguard API",
+    description="競馬予測・馬券戦略立案システムの API",
+    version="0.1.0",
+)
+
+# 開発環境では localhost / 127.0.0.1 / WSL の転送先 IP からのアクセスを許可する。
+_ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://10.255.255.254:3000",
+]
+
+app.add_middleware(
+    CORSMiddleware,  # type: ignore[arg-type]
+    allow_origins=_ALLOWED_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(races_router, prefix="/api")

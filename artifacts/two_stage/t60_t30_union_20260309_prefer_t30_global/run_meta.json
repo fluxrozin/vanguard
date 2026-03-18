@@ -1,0 +1,68 @@
+{
+  "generated_at": "2026-03-09T21:03:15.006629",
+  "inputs": {
+    "t60_bets_path": "artifacts/meta_model/meta_model_t503_2024_2025_t5_v3/20260309-205153/bets_detail.csv",
+    "t30_bets_path": "artifacts/meta_model/meta_model_t503_mvp_e2e_20260309_guardrail_relaxed_v1/20260309-201249/bets_detail.csv",
+    "t60_run_meta_path": "artifacts/meta_model/meta_model_t503_2024_2025_t5_v3/20260309-205153/run_meta.json",
+    "t30_run_meta_path": "artifacts/meta_model/meta_model_t503_mvp_e2e_20260309_guardrail_relaxed_v1/20260309-201249/run_meta.json"
+  },
+  "settings": {
+    "dedupe_mode": "prefer_t30",
+    "global_daily_stop_loss_rate": -0.03,
+    "global_daily_stop_consecutive_losses": 6,
+    "stop_scope": "global"
+  },
+  "lane_single": {
+    "t60_best_scenario": {
+      "threshold": -0.99,
+      "slippage_rate": 0.03,
+      "trigger_mode": "daily_top_ratio",
+      "n_bets": 144,
+      "n_hits": 31,
+      "hit_rate": 0.2152777777777778,
+      "total_bet": 14400,
+      "total_return": 15132,
+      "total_profit": 732,
+      "roi": 1.0508333333333333,
+      "max_drawdown": 0.0,
+      "sharpe_ratio": 0.0,
+      "mean_pred_return": -0.7613500296035198,
+      "guardrail_blocked_races": 0,
+      "guardrail_triggered": false,
+      "guardrail_reasons": "",
+      "manual_resume_required": true
+    },
+    "t30_best_scenario": {
+      "threshold": -0.789406157783374,
+      "slippage_rate": 0.03,
+      "trigger_mode": "race_top1",
+      "n_bets": 152,
+      "n_hits": 43,
+      "hit_rate": 0.28289473684210525,
+      "total_bet": 15200,
+      "total_return": 16907,
+      "total_profit": 1707,
+      "roi": 1.1123026315789473,
+      "max_drawdown": -0.010743415019098862,
+      "sharpe_ratio": 2.4346128471813566,
+      "mean_pred_return": -0.7615962377380238,
+      "guardrail_blocked_races": 188,
+      "guardrail_triggered": true,
+      "guardrail_reasons": "daily_stop_consecutive_losses",
+      "manual_resume_required": true
+    }
+  },
+  "combined_metrics": {
+    "n_bets": 103,
+    "n_hits": 33,
+    "hit_rate": 0.32038834951456313,
+    "total_bet": 10300,
+    "total_return": 13027,
+    "total_profit": 2727,
+    "roi": 1.264757281553398,
+    "max_drawdown": -0.006784918096345837,
+    "sharpe_ratio": 4.2917656923741685,
+    "deduped_count": 12,
+    "blocked_by_global_stop": 181
+  }
+}

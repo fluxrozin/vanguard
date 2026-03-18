@@ -1,0 +1,34 @@
+# Evidence ドキュメント構成
+
+## 目的
+
+`docs/analysis/evidence` の証跡をフェーズ単位で整理し、参照しやすくする。
+採否判断の正本は `docs/analysis/roadmap.md` である。
+
+## ディレクトリ構成
+
+- `prelude/`
+  - 初期計画・初回総合報告
+- `phase0/`
+  - 基準線固定
+- `phase1/`
+  - 戦略最適化
+- `phase2/`
+  - 敗北ドメイン分析・ガード検証
+- `phase3/`
+  - テキスト特徴量評価
+- `phase4/`
+  - モデル再最適化
+- `phase45/`
+  - 目的関数再設計、運用ガード、MVP暫定採用
+  - 動的スリッページ監査の実装・運用引継ぎ（E-21）
+  - DM/TM+burden Stage 2 統合（E-22）
+  - correction_factor_reference 再ベースライン化（E-23）
+- `phase5/`
+  - 二段運用統合シミュレーション
+
+## 運用ルール
+
+1. 新規証跡は該当フェーズ配下へ追加する。
+2. 正本（`roadmap.md` / `model-and-text-protocol.md` / `betting-strategy.md` / `operations-guide.md` / `docs/README.md`）から参照する際はフルパスで記載する。
+3. 証跡更新時は `docs/README.md` の整合を確認する。

@@ -1,0 +1,87 @@
+[run]
+name = "meta_model_optimizer_t503_proxy_long_2023_2025_t5_v1"
+seed = 42
+
+[data]
+input_path = "artifacts/meta_dataset/t503_proxy_long_oof_2023_2025_t5.csv"
+target_column = "target_return"
+aux_target_column = "is_profitable_bet"
+odds_snapshot = "t5"
+
+[period]
+train_start = "2023-10-01"
+test_end = "2025-02-23"
+fold_size_days = 30
+min_train_days = 120
+
+[search]
+trigger_modes = ["absolute", "race_top1", "race_topk", "daily_top_ratio"]
+threshold_min = -0.98
+threshold_max = -0.75
+daily_top_ratio_min = 0.05
+daily_top_ratio_max = 0.30
+trigger_topk_min = 1
+trigger_topk_max = 5
+max_depth_min = 2
+max_depth_max = 5
+num_leaves_min = 7
+num_leaves_max = 31
+min_child_samples_min = 50
+min_child_samples_max = 300
+learning_rate_min = 0.01
+learning_rate_max = 0.05
+reg_alpha_min = 1.0
+reg_alpha_max = 100.0
+reg_lambda_min = 1.0
+reg_lambda_max = 100.0
+subsample_min = 0.6
+subsample_max = 1.0
+colsample_bytree_min = 0.6
+colsample_bytree_max = 1.0
+n_estimators_min = 300
+n_estimators_max = 900
+max_bets_per_race_min = 1
+max_bets_per_race_max = 3
+daily_top_ratio_threshold_fixed = -0.99
+min_odds_min = 2.0
+min_odds_max = 5.0
+max_odds_min = 30.0
+max_odds_max = 100.0
+max_odds_gap_min = 5.0
+
+[strategy]
+odds_slippage_rates = [0.03]
+max_bets_per_race = 3
+min_odds = 1.1
+max_odds = 80.0
+fixed_bet_amount = 100
+
+[acceptance]
+min_roi_under_slippage_3pct = 1.0
+max_drawdown = -0.20
+min_bets = 150
+best_selection_roi_weight = 1.0
+best_selection_drawdown_weight = 0.0
+best_selection_bets_weight = 0.0
+roi_correction_factor = 1.1277085507263416
+use_corrected_roi_for_objective = true
+penalty_under_bets_base = 1200.0
+penalty_under_drawdown_base = 1500.0
+penalty_under_roi_base = 800.0
+penalty_under_bets_per_unit = 2.0
+penalty_under_drawdown_per_unit = 2000.0
+penalty_under_roi_per_unit = 1200.0
+correction_factor_warn_drift_pct = 0.08
+correction_factor_stop_drift_pct = 0.12
+correction_factor_warn_consecutive_limit = 2
+daily_stop_loss_rate = -0.03
+daily_stop_consecutive_losses = 6
+phase2_unlock_window_weeks = 8
+phase2_unlock_min_roi_proxy_corrected = 1.03
+phase2_unlock_max_drawdown = -0.05
+phase2_unlock_min_bets = 250
+manual_resume_required = true
+
+[optimize]
+trials = 20
+study_name = "meta_model_t503_proxy_long_2023_2025_t5_v1"

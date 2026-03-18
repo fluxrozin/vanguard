@@ -1,0 +1,41 @@
+{
+  "params": {
+    "w_win": 0.7548161709671377,
+    "w_show": 0.5386696766904905,
+    "w_wide": 0.1289708138575778,
+    "ev_threshold_win": 0.05919808552410148,
+    "ev_threshold_show": 0.06172222002012158,
+    "ev_threshold_wide": 0.05328012173991935,
+    "min_odds_win": 2.1063360988764126,
+    "max_odds_win": 13.320750399809937,
+    "min_odds_show": 1.1837924910253093,
+    "max_odds_show": 16.561020611346574,
+    "min_odds_wide": 1.9103762514469973,
+    "max_odds_wide": 17.295130602738627,
+    "fixed_bet_amount": 130,
+    "max_bet_per_race": 2200,
+    "max_bet_per_day": 38000,
+    "max_tickets_per_race_per_type": 4,
+    "odds_slippage_rate": 0.03,
+    "high_odds_threshold": 23.080469212506994,
+    "high_odds_decay": 0.8459128821003365,
+    "wide_pair_topk": 6,
+    "wide_odds_multiplier": 0.3504839789970293,
+    "enable_domain_decay_odds5to10_pop4to6": true,
+    "domain_decay_odds5to10_pop4to6": 0.4131400998662296,
+    "no_bet": {
+      "skip_if_odds_drop_gt": 0.27463854713176983,
+      "skip_if_volatility_gt": 0.2622501708808565,
+      "skip_if_feature_missing_rate_gt": 0.10367882064665186,
+      "min_race_ev": -0.007823414856076146,
+      "min_confidence_gap": 0.06635017691080558
+    }
+  },
+  "skip_rate": 0.42787954785010723,
+  "skip_by_reason": {
+    "min_confidence_gap": 1350,
+    "min_confidence_gap|min_race_ev": 273,
+    "min_race_ev": 173
+  },
+  "skipped_race_count": 1796
+}

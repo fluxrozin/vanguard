@@ -1,0 +1,8 @@
+{
+  "run_dir": "artifacts/backtest/profitability_estimation_stage2_operation_neutral_hold_v55_2023_2024_v1/20260306-231951",
+  "n_bets": 350,
+  "n_loss_days": 6,
+  "min_bets_per_bucket": 20,
+  "worst_k": 4,
+  "best_k": 2
+}

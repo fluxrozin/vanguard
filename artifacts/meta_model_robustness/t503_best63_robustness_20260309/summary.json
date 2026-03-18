@@ -1,0 +1,49 @@
+{
+  "correction_factor": 1.1277085507263416,
+  "n_seeds": 5,
+  "worst_seed_roi_corrected": 1.115403260364004,
+  "best_seed_roi_corrected": 1.159440917516496,
+  "all_seed_gate_passed": true,
+  "seed_rows": [
+    {
+      "seed": 7,
+      "run_dir": "artifacts/meta_model/meta_model_t503_proxy_long_best63_seed7_v1/20260309-130937",
+      "roi3": 1.0281388012618295,
+      "roi3_corrected": 1.159440917516496,
+      "max_drawdown": -0.022216600947350205,
+      "n_bets": 317
+    },
+    {
+      "seed": 21,
+      "run_dir": "artifacts/meta_model/meta_model_t503_proxy_long_best63_seed21_v1/20260309-130941",
+      "roi3": 1.0155454545454545,
+      "roi3_corrected": 1.1452392927421784,
+      "max_drawdown": -0.020407086442600735,
+      "n_bets": 330
+    },
+    {
+      "seed": 42,
+      "run_dir": "artifacts/meta_model/meta_model_t503_proxy_long_best63_seed42_v1/20260309-130949",
+      "roi3": 0.9890882352941176,
+      "roi3_corrected": 1.115403260364004,
+      "max_drawdown": -0.022988345799269467,
+      "n_bets": 340
+    },
+    {
+      "seed": 84,
+      "run_dir": "artifacts/meta_model/meta_model_t503_proxy_long_best63_seed84_v1/20260309-130951",
+      "roi3": 1.0141317365269462,
+      "roi3_corrected": 1.1436450308443906,
+      "max_drawdown": -0.019720477620832608,
+      "n_bets": 334
+    },
+    {
+      "seed": 168,
+      "run_dir": "artifacts/meta_model/meta_model_t503_proxy_long_best63_seed168_v1/20260309-130954",
+      "roi3": 1.0034848484848484,
+      "roi3_corrected": 1.1316384441606908,
+      "max_drawdown": -0.021096836716944564,
+      "n_bets": 330
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+[run]
+name = "meta_model_optimizer_t503_two_stage_t30_reopt_v2"
+seed = 42
+
+[data]
+input_path = "artifacts/meta_dataset/t503_proxy_long_oof_2023_2025.csv"
+target_column = "target_return"
+aux_target_column = "is_profitable_bet"
+odds_snapshot = "t6"
+
+[period]
+train_start = "2023-10-01"
+test_end = "2025-02-23"
+fold_size_days = 30
+min_train_days = 120
+
+[search]
+trigger_modes = ["absolute", "race_top1", "race_topk"]
+threshold_min = -0.78
+threshold_max = -0.70
+daily_top_ratio_min = 0.03
+daily_top_ratio_max = 0.12
+trigger_topk_min = 1
+trigger_topk_max = 2
+max_depth_min = 2
+max_depth_max = 4
+num_leaves_min = 7
+num_leaves_max = 24
+min_child_samples_min = 60
+min_child_samples_max = 260
+learning_rate_min = 0.01
+learning_rate_max = 0.05
+reg_alpha_min = 1.0
+reg_alpha_max = 120.0
+reg_lambda_min = 1.0
+reg_lambda_max = 120.0
+subsample_min = 0.6
+subsample_max = 1.0
+colsample_bytree_min = 0.6
+colsample_bytree_max = 1.0
+n_estimators_min = 350
+n_estimators_max = 950
+max_bets_per_race_min = 1
+max_bets_per_race_max = 1
+daily_top_ratio_threshold_fixed = -0.99
+min_odds_min = 4.0
+min_odds_max = 8.5
+max_odds_min = 18.0
+max_odds_max = 35.0
+max_odds_gap_min = 4.0
+
+[strategy]
+odds_slippage_rates = [0.03]
+max_bets_per_race = 1
+min_odds = 4.0
+max_odds = 40.0
+fixed_bet_amount = 100
+
+[acceptance]
+min_roi_under_slippage_3pct = 1.0
+max_drawdown = -0.20
+min_bets = 150
+best_selection_roi_weight = 0.97
+best_selection_drawdown_weight = 0.03
+best_selection_bets_weight = 0.00
+roi_correction_factor = 1.1277085507263416
+use_corrected_roi_for_objective = true
+penalty_under_bets_base = 5000.0
+penalty_under_drawdown_base = 1500.0
+penalty_under_roi_base = 1200.0
+penalty_under_bets_per_unit = 20.0
+penalty_under_drawdown_per_unit = 2000.0
+penalty_under_roi_per_unit = 1500.0
+correction_factor_warn_drift_pct = 0.08
+correction_factor_stop_drift_pct = 0.12
+correction_factor_warn_consecutive_limit = 2
+daily_stop_loss_rate = -1.01
+daily_stop_consecutive_losses = 6
+phase2_unlock_window_weeks = 8
+phase2_unlock_min_roi_proxy_corrected = 1.03
+phase2_unlock_max_drawdown = -0.05
+phase2_unlock_min_bets = 250
+manual_resume_required = true
+
+[two_stage]
+enabled = true
+t60_bets_path = "artifacts/meta_model/meta_model_t503_2024_2025_t5_v3_two_stage_t60/20260309-211243/bets_detail.csv"
+dedupe_mode = "prefer_t30"
+stop_scope = "t60_only"
+global_daily_stop_loss_rate = -0.03
+global_daily_stop_consecutive_losses = 6
+combined_min_roi_under_slippage_3pct = 1.0
+combined_max_drawdown = -0.20
+combined_min_bets = 150
+
+[optimize]
+trials = 80
+study_name = "meta_model_t503_two_stage_t30_reopt_v2"

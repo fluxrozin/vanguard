@@ -1,0 +1,17 @@
+{
+  "best_trial": 0,
+  "best_value": 0.21961564851061027,
+  "best_calibration_method": "platt",
+  "best_lgbm_params": {
+    "num_leaves": 44,
+    "max_depth": 4,
+    "min_child_samples": 48,
+    "learning_rate": 0.011430983876313222,
+    "subsample": 0.9464704583099741,
+    "colsample_bytree": 0.7207805082202461,
+    "reg_alpha": 1.3311216080736887,
+    "reg_lambda": 0.11364672700011173,
+    "n_estimators": 882
+  },
+  "n_trials": 1
+}

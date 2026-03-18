@@ -1,0 +1,15 @@
+{
+  "name": "vanguard",
+  "private": true,
+  "scripts": {
+    "lint:md": "markdownlint-cli2 \"**/*.md\" \"**/*.mdc\"",
+    "format:text": "prettier --write \"README.md\" \"docs/**/*.md\" \".github/**/*.{yml,yaml}\" \"*.json\" \".markdownlint-cli2.jsonc\"",
+    "format:text:check": "prettier --check \"README.md\" \"docs/**/*.md\" \".github/**/*.{yml,yaml}\" \"*.json\" \".markdownlint-cli2.jsonc\"",
+    "format:md": "npm run format:text",
+    "format:md:check": "npm run format:text:check"
+  },
+  "devDependencies": {
+    "markdownlint-cli2": "^0.21.0",
+    "prettier": "^3.5.3"
+  }
+}

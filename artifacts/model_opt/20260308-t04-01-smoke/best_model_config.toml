@@ -1,0 +1,3 @@
+[model]
+calibration_method = "platt"
+lgbm_params = { num_leaves = 44, max_depth = 4, min_child_samples = 48, learning_rate = 0.01143098, subsample = 0.94647046, colsample_bytree = 0.72078051, reg_alpha = 1.33112161, reg_lambda = 0.11364673, n_estimators = 882 }

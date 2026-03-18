@@ -1,0 +1,54 @@
+[run]
+name = "meta_model_t503_2024_2025_t5_v2"
+seed = 42
+
+[data]
+input_path = "artifacts/meta_dataset/t503_2024_2025_t5_minimal.csv"
+target_column = "target_return"
+aux_target_column = "is_profitable_bet"
+odds_snapshot = "t5"
+
+[period]
+train_start = "2024-07-20"
+test_end = "2025-02-23"
+fold_size_days = 30
+min_train_days = 120
+
+[model]
+objective = "huber"
+metric = "l1"
+n_estimators = 582
+learning_rate = 0.012147509716435422
+max_depth = 4
+num_leaves = 20
+min_child_samples = 279
+min_child_weight = 0.001
+subsample = 0.6835408017261143
+colsample_bytree = 0.8432439664513909
+reg_alpha = 2.9080500305583925
+reg_lambda = 73.3590066169593
+early_stopping_rounds = 100
+
+[strategy]
+thresholds = [-1.0421072358249108]
+odds_slippage_rates = [0.03]
+max_bets_per_race = 3
+min_odds = 1.5
+max_odds = 61.0
+fixed_bet_amount = 100
+trigger_mode = "race_topk"
+trigger_topk = 6
+trigger_daily_top_ratio = 0.05
+
+[operations]
+correction_factor_reference = 1.0
+correction_factor_warn_drift_pct = 0.08
+correction_factor_stop_drift_pct = 0.12
+correction_factor_warn_consecutive_limit = 2
+daily_stop_loss_rate = -0.03
+daily_stop_consecutive_losses = 8
+phase2_unlock_window_weeks = 8
+phase2_unlock_min_roi_proxy_corrected = 1.03
+phase2_unlock_max_drawdown = -0.05
+phase2_unlock_min_bets = 250
+manual_resume_required = true

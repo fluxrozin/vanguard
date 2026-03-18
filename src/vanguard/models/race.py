@@ -1,0 +1,135 @@
+"""レース・出馬表関連のドメインモデル."""
+
+import datetime
+
+from pydantic import BaseModel, Field
+
+COURSE_NAMES: dict[str, str] = {
+    "01": "札幌",
+    "02": "函館",
+    "03": "福島",
+    "04": "新潟",
+    "05": "東京",
+    "06": "中山",
+    "07": "中京",
+    "08": "京都",
+    "09": "阪神",
+    "10": "小倉",
+}
+
+TRACK_TYPES: dict[str, str] = {
+    "10": "芝",
+    "11": "芝",
+    "12": "芝",
+    "17": "芝",
+    "18": "芝",
+    "19": "芝",
+    "20": "芝",
+    "21": "芝",
+    "22": "芝",
+    "23": "芝",
+    "24": "芝",
+    "25": "芝",
+    "26": "芝",
+    "27": "芝",
+    "28": "芝",
+    "29": "芝",
+    "51": "ダ",
+    "52": "ダ",
+    "53": "ダ",
+    "54": "ダ",
+    "55": "ダ",
+    "56": "ダ",
+    "57": "ダ",
+    "58": "ダ",
+    "59": "ダ",
+}
+
+TRACK_CONDITION_NAMES: dict[str, str] = {
+    "0": "--",
+    "1": "良",
+    "2": "稍重",
+    "3": "重",
+    "4": "不良",
+}
+
+WEATHER_NAMES: dict[str, str] = {
+    "1": "晴",
+    "2": "曇",
+    "3": "雨",
+    "4": "小雨",
+    "5": "小雪",
+    "6": "雪",
+}
+
+GRADE_NAMES: dict[str, str] = {
+    "A": "G1",
+    "B": "G2",
+    "C": "G3",
+    "D": "重賞",
+    "E": "特別",
+    "F": "リステッド",
+}
+
+SEX_NAMES: dict[str, str] = {
+    "1": "牡",
+    "2": "牝",
+    "3": "セ",
+}
+
+
+class RaceDate(BaseModel):
+    """開催日."""
+
+    race_date: datetime.date
+
+
+class RaceSummary(BaseModel):
+    """レース一覧用のサマリー情報."""
+
+    race_id: str
+    race_name: str
+    race_number: int = Field(description="レース番号 (race_id 末尾 2 桁)")
+    course_cd: str = Field(description="競馬場コード")
+    course_name: str = Field(description="競馬場名")
+    start_time: str = Field(description="発走時刻")
+    track_type: str = Field(description="芝/ダ")
+    distance: int
+    track_condition: str = Field(description="馬場状態")
+    weather: str = Field(description="天気")
+    grade: str = Field(default="", description="グレード")
+    starter_count: int = Field(description="出走頭数")
+
+
+class RaceEntry(BaseModel):
+    """出馬表の 1 行 (1 頭分)."""
+
+    bracket_number: int = Field(description="枠番")
+    horse_number: int = Field(description="馬番")
+    horse_name: str = Field(description="馬名")
+    sex: str = Field(description="性別")
+    age: int = Field(description="馬齢")
+    jockey_name: str = Field(description="騎手名")
+    trainer_name: str = Field(description="調教師名")
+    impost_weight: float = Field(description="斤量")
+    body_weight: int | None = Field(default=None, description="馬体重 (kg)")
+    weight_diff: str = Field(default="", description="馬体重増減")
+    odds: float | None = Field(default=None, description="単勝オッズ")
+    popularity: int | None = Field(default=None, description="人気順")
+
+
+class RaceDetail(BaseModel):
+    """レース詳細 + 出馬表."""
+
+    race_id: str
+    race_name: str
+    race_number: int
+    race_date: datetime.date
+    course_name: str
+    track_type: str
+    distance: int
+    track_condition: str
+    weather: str
+    grade: str = ""
+    starter_count: int
+    entries: list[RaceEntry]

@@ -1,0 +1,72 @@
+{
+  "generated_at": "2026-03-09T21:13:13.572583",
+  "inputs": {
+    "t60_bets_path": "artifacts/meta_model/meta_model_t503_2024_2025_t5_v3_two_stage_t60/20260309-211243/bets_detail.csv",
+    "t30_bets_path": "artifacts/meta_model/meta_model_t503_mvp_e2e_20260309_guardrail_relaxed_two_stage_t30/20260309-211256/bets_detail.csv",
+    "t60_run_meta_path": "artifacts/meta_model/meta_model_t503_2024_2025_t5_v3_two_stage_t60/20260309-211243/run_meta.json",
+    "t30_run_meta_path": "artifacts/meta_model/meta_model_t503_mvp_e2e_20260309_guardrail_relaxed_two_stage_t30/20260309-211256/run_meta.json"
+  },
+  "settings": {
+    "dedupe_mode": "prefer_t30",
+    "global_daily_stop_loss_rate": -0.03,
+    "global_daily_stop_consecutive_losses": 6,
+    "stop_scope": "t60_only"
+  },
+  "lane_single": {
+    "t60_best_scenario": {
+      "threshold": -0.99,
+      "slippage_rate": 0.03,
+      "trigger_mode": "daily_top_ratio",
+      "n_bets": 144,
+      "n_hits": 31,
+      "hit_rate": 0.2152777777777778,
+      "total_bet": 14400,
+      "total_return": 15132,
+      "total_profit": 732,
+      "roi": 1.0508333333333333,
+      "max_drawdown": 0.0,
+      "sharpe_ratio": 0.0,
+      "mean_pred_return": -0.7613500296035198,
+      "guardrail_blocked_races": 0,
+      "guardrail_triggered": false,
+      "guardrail_reasons": "",
+      "manual_resume_required": true,
+      "deduped_count": 0,
+      "global_state_blocked_races": 0
+    },
+    "t30_best_scenario": {
+      "threshold": -0.789406157783374,
+      "slippage_rate": 0.03,
+      "trigger_mode": "race_top1",
+      "n_bets": 340,
+      "n_hits": 86,
+      "hit_rate": 0.2529411764705882,
+      "total_bet": 34000,
+      "total_return": 33629,
+      "total_profit": -371,
+      "roi": 0.9890882352941176,
+      "max_drawdown": -0.022988345799269467,
+      "sharpe_ratio": -0.38640777050315217,
+      "mean_pred_return": -0.7597847294468032,
+      "guardrail_blocked_races": 0,
+      "guardrail_triggered": false,
+      "guardrail_reasons": "",
+      "manual_resume_required": true,
+      "deduped_count": 12,
+      "global_state_blocked_races": 0
+    }
+  },
+  "combined_metrics": {
+    "n_bets": 341,
+    "n_hits": 86,
+    "hit_rate": 0.25219941348973607,
+    "total_bet": 34100,
+    "total_return": 33629,
+    "total_profit": -471,
+    "roi": 0.9861876832844575,
+    "max_drawdown": -0.022988345799269467,
+    "sharpe_ratio": -0.4922987413783837,
+    "deduped_count": 12,
+    "blocked_by_global_stop": 131
+  }
+}

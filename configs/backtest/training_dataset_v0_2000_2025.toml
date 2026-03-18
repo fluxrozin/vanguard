@@ -1,0 +1,20 @@
+[run]
+output_dir = "artifacts/training_dataset_v0_2000_2025"
+chunk_months = 12
+statement_timeout_ms = 300000
+assertion_mode = "warn"
+parquet_engine = "pyarrow"
+
+[period]
+data_start = "2000-01-01"
+data_end = "2025-12-31"
+train_long_start = "2000-01-01"
+train_long_end = "2022-12-31"
+gate_recent_start = "2023-01-01"
+gate_recent_end = "2025-12-31"
+
+[assertions]
+min_train_rows = 10000
+min_gate_rows = 1000
+min_t30_coverage_rate = 0.15
+max_feature_missing_rate = 0.20

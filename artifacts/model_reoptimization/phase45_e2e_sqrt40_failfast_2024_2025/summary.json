@@ -1,0 +1,25 @@
+{
+  "best_trial": 18,
+  "best_value": -510.5898178616611,
+  "best_calibration_method": "isotonic",
+  "best_lgbm_params": {
+    "num_leaves": 37,
+    "max_depth": 6,
+    "min_child_samples": 99,
+    "min_child_weight": 0.47165202386351446,
+    "learning_rate": 0.0533995088647784,
+    "subsample": 0.745503779141608,
+    "colsample_bytree": 0.7085082560910747,
+    "reg_alpha": 0.026080133988987245,
+    "reg_lambda": 21.75301595453652,
+    "n_estimators": 642
+  },
+  "roi_proxy_weighting": {
+    "mode": "sqrt",
+    "max_odds_clip": 40.0,
+    "normalize_weights": true
+  },
+  "objective_mode": "e2e",
+  "single_window": true,
+  "n_trials": 30
+}
