@@ -28,7 +28,8 @@
   3. 長期窓の参考ROIに `roi_proxy_corrected = roi_confirmed_long * correction_factor` を適用する。
 - ガード:
   - 補正係数はローリング更新し、急変時は下限側へクリップする。
-  - 採用判定は `roi_t30` 系のみを正本とし、`roi_proxy_corrected` は参考指標とする。
+  - 研究段階の採択判定は `roi_t30` 系を正本とする。
+  - 運用段階の Go/No-Go 判定は `roi_proxy_corrected`、`max_drawdown`、`n_bets` の運用ゲートを正本とする（`docs/analysis/operations-guide.md` 参照）。
 
 方針注記:
 
@@ -113,7 +114,7 @@
   2. 固定戦略で差し戻しシミュレーション
   3. `selection_score` 返却
 - 返却スコア:
-  - `betting-strategy.md` の基本式を使用する
+  - `betting-optimization-design.md` の基本式を使用する
 - 計算量対策:
   - Fail-Fast（初期検証）では pruning を無効化し、ROI 改善 trial の誤剪定を回避する
   - 本格探索段階で `trial.report()` + `MedianPruner` を段階導入する
@@ -219,7 +220,7 @@
 
 再探索を開始する前に、以下を満たさない設定は実行対象から除外する。
 
-1. `betting-strategy.md` の `6.3` と同一の執行ルールであること。
+1. `betting-optimization-design.md` の券種選抜ロジックと同一の執行ルールであること。
 2. テキスト特徴の扱いが本書 §13「T4.5-03同期ルール」と一致すること。
 3. `E-15` を参照し、`n_bets>=150` 未達の原因を「候補母集団不足」として扱うこと。
 4. 実行後に `roadmap.md` と `README.md` の証跡表（`E-15`）を更新し、結論文を一致させること。
@@ -464,15 +465,21 @@
 - 判定条件:
   - 本番反映は `2窓同時改善`、`seed再現`、`コスト控除後プラス` を満たす場合のみ許可する。
 
-### 12.1 採用結果（2026-03-17）
+### 12.1 採用結果（2026-03-18 更新）
 
 `kb_training_brief` の Embedding-PCA16 は、`T4.5-03` の最終最適化で採用ゲートを満たしたため、
 本番トラック（週次運用設定）へ昇格した。
+その後 E-22（DM/TM+burden Stage 2 統合）を経て、現行の本番設定は以下に移行済みである。
 
-- 採用設定:
+- 現行本番設定（2026-03-18〜）:
+  - `configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml`（`meta_model_t503_weekly_operation_emb_training_dm_tm_burden_v1`）
+  - `threshold = -0.754451197680808`
+  - `min_odds = 5.0`, `max_odds = 43.0`
+  - `correction_factor_reference = 1.0`
+  - 変更経緯: E-22 で DM/TM マイニング予測と物理負荷比率を Stage 2 に統合し、全ゲート Pass で本番昇格した。E-23 で Split Odds Architecture 導入により `correction_factor_reference = 1.0` に再ベースライン化した。
+- 旧設定（参考）:
   - `configs/backtest/meta_model_t503_weekly_operation_emb_training.toml`（`meta_model_t503_weekly_operation_emb_training_v2`）
-  - `threshold = -0.8564203281122159`
-  - `min_odds = 5.1`, `max_odds = 37.0`
+  - `threshold = -0.8564203281122159`、`min_odds = 5.1`、`max_odds = 37.0`
 - 採用根拠:
   - 全期間 `roi_proxy_corrected >= 1.00`、`n_bets >= 150`、`max_drawdown >= -0.20` を同時達成した。
   - `p20_weekly_bets` 制約を導入し、実運用妥当性を `weekly_bets_quantile_floor = 2.0` で固定した。
@@ -506,7 +513,7 @@
   1. `min_odds/max_odds` と閾値再設計で採用ゲートを満たしており、テキスト側の追加変更は寄与分離を壊すためである。
   2. seed差分・四半期差分でも `roi_corrected` が安定し、テキスト再調整の優先度は低い。
 - 開発者への注意:
-  - テキスト特徴を変更する場合は、必ず §6.15 と `betting-strategy.md` の `6.6` に同時反映し、固定戦略比較（A/B）を実施する。
+  - テキスト特徴を変更する場合は、必ず §6.15 と `betting-optimization-design.md` に同時反映し、固定戦略比較（A/B）を実施する。
   - 固定戦略比較なしで `sc_*` 列を追加・削除しないこと。
 
 ### 13.2 文書同期チェック（強化版）
@@ -514,7 +521,7 @@
 `T4.5-03` でテキスト特徴関連を更新する際は、以下を必須とする。
 
 1. 本書の §12.2/§12.3 と入力特徴の説明が一致すること。
-2. `betting-strategy.md` の `6.7/12.4` と執行判断の説明が矛盾しないこと。
+2. `betting-optimization-design.md` のガードレール定義と執行判断の説明が矛盾しないこと。
 3. `roadmap.md` と同じ採用ゲートおよび運用前チェック語彙（Go/Conditional Go/No-Go）で記述すること。
 4. 更新結果を `E-15` へ追記し、`README.md` の証跡表とID一致を保つこと。
 
@@ -645,7 +652,8 @@ MVP暫定候補Bは採用ゲート値を満たすが、実運用移行判定は 
 
 ### 15.5 運用SLO閾値の同期（初期固定値）
 
-レビューでは、`roadmap.md` §7 と同一値を必須参照とする。
+レビューでは、運用SLO閾値は `docs/analysis/operations-guide.md` を正本参照とする。
+`roadmap.md` §7 は原則記述として扱い、数値の一次管理先にはしない。
 
 - 補正係数ドリフト:
   - `>=8%` で `Conditional Go`
@@ -657,7 +665,8 @@ MVP暫定候補Bは採用ゲート値を満たすが、実運用移行判定は 
   - 直近8週 `max_drawdown>=-0.05`
   - 直近8週 `n_bets>=250`
 
-上記閾値と異なる値を使う場合、`roadmap.md` / 本書 / `betting-strategy.md` / `README.md` の同時改訂が完了するまで `Go` 判定を禁止する。
+上記閾値と異なる値を使う場合、`operations-guide.md` / 本書 / `betting-optimization-design.md` / `README.md` の同時改訂が完了するまで `Go` 判定を禁止する。
+また、券種最適化・UI表示契約に影響する変更は、`docs/architecture/betting-optimization-design.md` / `docs/architecture/api-contract.md` / `docs/architecture/webui-guide.md` も同時改訂すること。
 
 ### 15.6 実装反映ステータス（2026-03-09）
 

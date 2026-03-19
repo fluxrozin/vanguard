@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 
 def _load_module(module_name: str, file_path: Path):
@@ -15,6 +16,7 @@ def _load_module(module_name: str, file_path: Path):
         msg = f"モジュールをロードできない: {file_path}"
         raise RuntimeError(msg)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[module_name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -164,6 +166,202 @@ def test_slippage_band_monitoring_no_warn_on_high_ratio() -> None:
     assert result["real_confirmed_ratio_warn"] is False
 
 
+def test_extract_no_bet_monitoring_from_race_decision_csv(tmp_path: Path) -> None:
+    """race_decision.csv から見送り監査値を抽出できること."""
+    module = _load_module(
+        "mvp_weekly_summary_for_test_no_bet",
+        Path("scripts/mvp_weekly_summary.py"),
+    )
+    run_dir = tmp_path / "meta_run"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "run_meta.json").write_text("{}", encoding="utf-8")
+    pd.DataFrame(
+        [
+            {"race_date": "2026-03-14", "race_id": "R1", "decision": "NO_BET", "no_bet_reason": "no_candidate"},
+            {"race_date": "2026-03-14", "race_id": "R2", "decision": "NO_BET", "no_bet_reason": "max_bet_per_day"},
+            {"race_date": "2026-03-15", "race_id": "R3", "decision": "BET", "no_bet_reason": ""},
+            {"race_date": "2026-03-15", "race_id": "R4", "decision": "NO_BET", "no_bet_reason": "no_candidate"},
+        ]
+    ).to_csv(run_dir / "race_decision.csv", index=False)
+
+    result = module._extract_no_bet_monitoring(run_meta_path=run_dir / "run_meta.json")
+    assert int(result["total_races"]) == 4
+    assert int(result["no_bet_races"]) == 3
+    assert abs(float(result["no_bet_rate"]) - 0.75) < 1e-9
+    assert str(result["no_bet_reason_top"]) == "no_candidate"
+    assert int(result["consecutive_no_bet_races"]) == 2
+    assert result["no_bet_reason_distribution_by_bet_type"] == {"unknown": {"no_candidate": 2, "max_bet_per_day": 1}}
+
+
+def test_extract_no_bet_monitoring_parses_reason_by_bet_type(tmp_path: Path) -> None:
+    """bet_type:reason 形式を券種別分布として集計できること."""
+    module = _load_module(
+        "mvp_weekly_summary_for_test_no_bet_by_type",
+        Path("scripts/mvp_weekly_summary.py"),
+    )
+    run_dir = tmp_path / "meta_run_by_type"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "run_meta.json").write_text("{}", encoding="utf-8")
+    pd.DataFrame(
+        [
+            {
+                "race_date": "2026-03-14",
+                "race_id": "R1",
+                "decision": "NO_BET",
+                "no_bet_reason": "win:min_race_ev|wide:pair_unavailable",
+            },
+            {
+                "race_date": "2026-03-15",
+                "race_id": "R2",
+                "decision": "NO_BET",
+                "no_bet_reason": "show:min_confidence_gap",
+            },
+        ]
+    ).to_csv(run_dir / "race_decision.csv", index=False)
+
+    result = module._extract_no_bet_monitoring(run_meta_path=run_dir / "run_meta.json")
+    assert result["no_bet_races_by_bet_type"] == {"win": 1, "show": 1, "wide": 1}
+    assert result["no_bet_rate_by_bet_type"] == {"win": 0.5, "show": 0.5, "wide": 0.5}
+    assert result["no_bet_reason_distribution_by_bet_type"] == {
+        "win": {"min_race_ev": 1},
+        "wide": {"pair_unavailable": 1},
+        "show": {"min_confidence_gap": 1},
+    }
+
+
+def test_extract_no_bet_monitoring_returns_default_when_missing(tmp_path: Path) -> None:
+    """race_decision.csv がない場合はデフォルト監査値を返すこと."""
+    module = _load_module(
+        "mvp_weekly_summary_for_test_no_bet_default",
+        Path("scripts/mvp_weekly_summary.py"),
+    )
+    run_dir = tmp_path / "meta_run_missing"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "run_meta.json").write_text("{}", encoding="utf-8")
+
+    result = module._extract_no_bet_monitoring(run_meta_path=run_dir / "run_meta.json")
+    assert int(result["total_races"]) == 0
+    assert int(result["no_bet_races"]) == 0
+    assert float(result["no_bet_rate"]) == 0.0
+    assert result["no_bet_races_by_bet_type"] == {"win": 0, "show": 0, "wide": 0}
+    assert result["no_bet_rate_by_bet_type"] == {"win": 0.0, "show": 0.0, "wide": 0.0}
+    assert str(result["no_bet_reason_top"]) == ""
+    assert result["no_bet_reason_distribution_by_bet_type"] == {}
+    assert int(result["consecutive_no_bet_races"]) == 0
+
+
+def test_build_no_bet_recommendation_warns_on_streak() -> None:
+    """見送り率の連続超過で warn 判定になること."""
+    module = _load_module(
+        "mvp_weekly_summary_for_test_no_bet_warn",
+        Path("scripts/mvp_weekly_summary.py"),
+    )
+    entries_sorted = [
+        {"week_label": "2026w10", "no_bet_rate": 0.91},
+        {"week_label": "2026w11", "no_bet_rate": 0.90},
+        {"week_label": "2026w12", "no_bet_rate": 0.93},
+    ]
+    weekly_summary = {"consecutive_no_bet_races": 5}
+    result = module._build_no_bet_recommendation(entries_sorted=entries_sorted, weekly_summary=weekly_summary)
+    assert result["status"] == "warn"
+    assert result["reason"] == "no_bet_rate_warn_streak"
+
+
+def test_build_no_bet_recommendation_stops_on_high_streak() -> None:
+    """見送り率の高止まり連続で stop 判定になること."""
+    module = _load_module(
+        "mvp_weekly_summary_for_test_no_bet_stop",
+        Path("scripts/mvp_weekly_summary.py"),
+    )
+    entries_sorted = [
+        {"week_label": "2026w11", "no_bet_rate": 0.97},
+        {"week_label": "2026w12", "no_bet_rate": 0.96},
+    ]
+    weekly_summary = {"consecutive_no_bet_races": 20}
+    result = module._build_no_bet_recommendation(entries_sorted=entries_sorted, weekly_summary=weekly_summary)
+    assert result["status"] == "stop"
+    assert result["reason"] == "no_bet_rate_stop_streak"
+
+
+def test_merge_operation_recommendation_respects_no_bet_stop() -> None:
+    """cf が ok でも no_bet stop なら stop を返すこと."""
+    module = _load_module(
+        "mvp_weekly_summary_for_test_merge_recommendation",
+        Path("scripts/mvp_weekly_summary.py"),
+    )
+    merged = module._merge_operation_recommendation(
+        drift_recommendation={"action": "continue", "recommended_bet_size_scale": 1.0, "reason": "cf_drift_status_ok"},
+        rollback_recommendation={"status": "ok", "reason": "rollback_status_ok"},
+        no_bet_recommendation={"status": "stop", "reason": "no_bet_rate_stop_streak"},
+    )
+    assert merged["action"] == "stop"
+    assert float(merged["recommended_bet_size_scale"]) == 0.0
+
+
+def test_build_rollback_recommendation_uses_fast_r3_scope() -> None:
+    """rollback 判定は count_for_cg1=true の fast-r3 系列を優先すること."""
+    module = _load_module(
+        "mvp_weekly_summary_for_test_rollback_scope",
+        Path("scripts/mvp_weekly_summary.py"),
+    )
+    entries_sorted = [
+        {
+            "week_label": "2026w10-fast-r3",
+            "count_for_cg1": True,
+            "roi_proxy_corrected": 1.2,
+            "guardrail_triggered": True,
+        },
+        {
+            "week_label": "2026w11-fast-r2",
+            "count_for_cg1": False,
+            "roi_proxy_corrected": 0.8,
+            "guardrail_triggered": False,
+        },
+        {
+            "week_label": "2026w11-fast-r3",
+            "count_for_cg1": True,
+            "roi_proxy_corrected": 1.1,
+            "guardrail_triggered": True,
+        },
+    ]
+    result = module._build_rollback_recommendation(entries_sorted=entries_sorted)
+    assert result["status"] == "stop"
+    assert result["reason"] == "rollback_guardrail_streak"
+    assert int(result["consecutive_guardrail_weeks"]) == 2
+
+
+def test_build_no_bet_recommendation_warns_on_bet_type_streak() -> None:
+    """全体は閾値未満でも券種別高止まりで warn 判定になること."""
+    module = _load_module(
+        "mvp_weekly_summary_for_test_no_bet_warn_by_type",
+        Path("scripts/mvp_weekly_summary.py"),
+    )
+    entries_sorted = [
+        {
+            "week_label": "2026w10",
+            "no_bet_rate": 0.4,
+            "no_bet_rate_by_bet_type": {"win": 0.92, "show": 0.2, "wide": 0.3},
+        },
+        {
+            "week_label": "2026w11",
+            "no_bet_rate": 0.5,
+            "no_bet_rate_by_bet_type": {"win": 0.93, "show": 0.3, "wide": 0.2},
+        },
+        {
+            "week_label": "2026w12",
+            "no_bet_rate": 0.5,
+            "no_bet_rate_by_bet_type": {"win": 0.91, "show": 0.1, "wide": 0.2},
+        },
+    ]
+    result = module._build_no_bet_recommendation(
+        entries_sorted=entries_sorted,
+        weekly_summary={"consecutive_no_bet_races": 4},
+    )
+    assert result["status"] == "warn"
+    assert str(result["reason"]).startswith("no_bet_rate_warn_streak_by_bet_type:")
+    assert result["warn_bet_types"] == ["win"]
+
+
 def test_build_weekly_comparison_report_outputs_files(
     tmp_path: Path,
     monkeypatch,
@@ -176,11 +374,16 @@ def test_build_weekly_comparison_report_outputs_files(
     progress_path = tmp_path / "progress.json"
     output_csv = tmp_path / "weekly_comparison.csv"
     output_md = tmp_path / "weekly_comparison.md"
+    output_detail_csv = tmp_path / "no_bet_reason_by_type_detail.csv"
     progress_path.write_text(
         (
             '{"entries": ['
             '{"week_label":"2026w08","n_bets":10,"roi_proxy_corrected":1.1,"max_drawdown":-0.1,'
             '"cf_drift_status":"warn","cf_drift_rate":0.11,"cg1_count_eligible":false,'
+            '"no_bet_rate_by_bet_type":{"win":0.7,"show":0.4,"wide":0.2},'
+            '"no_bet_warn_bet_types":["win"],"no_bet_stop_bet_types":[],'
+            '"no_bet_rate":0.7,"no_bet_reason_top":"no_candidate","consecutive_no_bet_races":4,'
+            '"no_bet_monitoring":{"no_bet_reason_distribution_by_bet_type":{"win":{"min_race_ev":2},"wide":{"pair_unavailable":1}}},'
             '"traceability":{"data_range":{"data_range_start":"2026-02-21","data_range_end":"2026-02-22"}},'
             '"operation_recommendation":{"action":"shrink","recommended_bet_size_scale":0.5}},'
             '{"week_label":"note_ignore"}'
@@ -200,10 +403,271 @@ def test_build_weekly_comparison_report_outputs_files(
             str(output_csv),
             "--output-md-path",
             str(output_md),
+            "--output-no-bet-detail-csv-path",
+            str(output_detail_csv),
         ],
     )
     module.main()
 
     df = pd.read_csv(output_csv)
     assert list(df["week_label"]) == ["2026w08"]
+    assert abs(float(df.loc[0, "no_bet_rate"]) - 0.7) < 1e-9
+    assert str(df.loc[0, "no_bet_reason_top"]) == "no_candidate"
+    assert int(df.loc[0, "consecutive_no_bet_races"]) == 4
+    assert '"win": 0.7' in str(df.loc[0, "no_bet_rate_by_bet_type"])
+    assert "win" in str(df.loc[0, "no_bet_warn_bet_types"])
     assert output_md.exists()
+    detail_df = pd.read_csv(output_detail_csv)
+    assert len(detail_df) == 2
+    assert set(detail_df["bet_type"]) == {"win", "wide"}
+    assert set(detail_df["reason"]) == {"min_race_ev", "pair_unavailable"}
+
+
+def test_run_weekly_pipeline_extract_weekly_metrics_prefers_metrics_t30() -> None:
+    """run_weekly_pipeline の週次メトリクス抽出が metrics_t30 を優先すること."""
+    module = _load_module(
+        "run_weekly_pipeline_for_test_metrics",
+        Path("scripts/run_weekly_pipeline.py"),
+    )
+    run_meta = {
+        "best_scenario": {"n_bets": 99, "max_drawdown": -0.9},
+        "best_roi_proxy_corrected": 9.9,
+    }
+    correction_summary = {
+        "metrics_t30": {"n_bets": 15, "max_drawdown": -0.04, "roi": 1.1},
+        "roi_t30_overlap": 0.7,
+    }
+    n_bets, roi_proxy_corrected, max_drawdown = module._extract_weekly_metrics(
+        run_meta=run_meta,
+        correction_summary=correction_summary,
+        cf_ref=1.2,
+    )
+    assert n_bets == 15
+    assert roi_proxy_corrected == 1.1 * 1.2
+    assert max_drawdown == -0.04
+
+
+def test_run_weekly_pipeline_builds_shadow_comparison_report(tmp_path: Path, monkeypatch) -> None:
+    """shadow 比較レポートを CSV/Markdown で生成できること."""
+    module = _load_module(
+        "run_weekly_pipeline_for_test_shadow",
+        Path("scripts/run_weekly_pipeline.py"),
+    )
+    monkeypatch.chdir(tmp_path)
+    primary = module.WeeklyRunArtifacts(
+        variant_label="primary",
+        config_path=Path("configs/backtest/base.toml"),
+        run_name="base_run",
+        run_meta_path=Path("artifacts/meta_model/base/run_meta.json"),
+        predictions_week_path=Path("artifacts/monitoring/mvp_weekly/2026w12_predictions_meta_week.csv"),
+        confirmed_week_path=Path("artifacts/correction_factor/weekly/confirmed_source_2026w12_auto.csv"),
+        correction_summary_path=Path("artifacts/correction_factor/base/summary.json"),
+        n_bets=20,
+        roi_proxy_corrected=1.10,
+        max_drawdown=-0.05,
+    )
+    shadow = module.WeeklyRunArtifacts(
+        variant_label="shadow_drop_domain_guard",
+        config_path=Path("configs/backtest/shadow.toml"),
+        run_name="shadow_run",
+        run_meta_path=Path("artifacts/meta_model/shadow/run_meta.json"),
+        predictions_week_path=Path("artifacts/monitoring/mvp_weekly/2026w12_predictions_meta_week_shadow.csv"),
+        confirmed_week_path=Path("artifacts/correction_factor/weekly/confirmed_source_2026w12_auto_shadow.csv"),
+        correction_summary_path=Path("artifacts/correction_factor/shadow/summary.json"),
+        n_bets=22,
+        roi_proxy_corrected=1.03,
+        max_drawdown=-0.06,
+    )
+    out_csv, out_md = module._build_shadow_comparison_report(
+        week_label="2026w12",
+        runs=[primary, shadow],
+    )
+    assert out_csv.exists()
+    assert out_md.exists()
+    df = pd.read_csv(out_csv)
+    assert set(df["variant_label"]) == {"primary", "shadow_drop_domain_guard"}
+    shadow_row = df[df["variant_label"] == "shadow_drop_domain_guard"].iloc[0]
+    assert int(shadow_row["delta_n_bets_vs_primary"]) == 2
+
+
+def test_run_weekly_pipeline_assert_operation_not_stopped_allows_continue(tmp_path: Path) -> None:
+    """運用推奨が continue の場合は停止しないこと."""
+    module = _load_module(
+        "run_weekly_pipeline_for_test_operation_continue",
+        Path("scripts/run_weekly_pipeline.py"),
+    )
+    weekly_summary_path = tmp_path / "2026w11-fast-r3.json"
+    weekly_summary_path.write_text(
+        (
+            '{"operation_recommendation":{"action":"continue","reason":"cf_drift_status_ok"},'
+            '"rollback_status":"ok","rollback_reason":"rollback_status_ok"}'
+        ),
+        encoding="utf-8",
+    )
+    module._assert_operation_not_stopped(weekly_summary_path=weekly_summary_path)
+
+
+def test_run_weekly_pipeline_assert_operation_not_stopped_raises_on_stop(tmp_path: Path) -> None:
+    """運用推奨が stop の場合は RuntimeError を送出すること."""
+    module = _load_module(
+        "run_weekly_pipeline_for_test_operation_stop",
+        Path("scripts/run_weekly_pipeline.py"),
+    )
+    weekly_summary_path = tmp_path / "2026w11-fast-r3.json"
+    weekly_summary_path.write_text(
+        (
+            '{"operation_recommendation":{"action":"stop","reason":"rollback_guardrail_streak"},'
+            '"rollback_status":"stop","rollback_reason":"rollback_guardrail_streak"}'
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(RuntimeError) as exc_info:
+        module._assert_operation_not_stopped(weekly_summary_path=weekly_summary_path)
+    assert "運用推奨が stop のため停止" in str(exc_info.value)
+    assert "rollback_guardrail_streak" in str(exc_info.value)
+
+
+def test_build_shadow_weekly_comparison_report_outputs_summary(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    """複数週のshadow比較CSVから横断サマリを生成できること."""
+    module = _load_module(
+        "build_shadow_weekly_comparison_report_for_test",
+        Path("scripts/build_shadow_weekly_comparison_report.py"),
+    )
+    input_dir = tmp_path / "shadow_comparison"
+    input_dir.mkdir(parents=True, exist_ok=True)
+    week1 = pd.DataFrame(
+        [
+            {
+                "week_label": "2026w12",
+                "variant_label": "primary",
+                "is_primary": True,
+                "run_name": "base",
+                "config_path": "base.toml",
+                "n_bets": 10,
+                "roi_proxy_corrected": 1.10,
+                "max_drawdown": -0.05,
+                "delta_n_bets_vs_primary": 0,
+                "delta_roi_proxy_corrected_vs_primary": 0.0,
+                "delta_max_drawdown_vs_primary": 0.0,
+                "run_meta_path": "base_run_meta.json",
+                "correction_summary_path": "base_summary.json",
+            },
+            {
+                "week_label": "2026w12",
+                "variant_label": "shadow_drop_domain_guard",
+                "is_primary": False,
+                "run_name": "shadow",
+                "config_path": "shadow.toml",
+                "n_bets": 12,
+                "roi_proxy_corrected": 1.11,
+                "max_drawdown": -0.04,
+                "delta_n_bets_vs_primary": 2,
+                "delta_roi_proxy_corrected_vs_primary": 0.01,
+                "delta_max_drawdown_vs_primary": 0.01,
+                "run_meta_path": "shadow_run_meta.json",
+                "correction_summary_path": "shadow_summary.json",
+            },
+        ]
+    )
+    week2 = pd.DataFrame(
+        [
+            {
+                "week_label": "2026w13",
+                "variant_label": "primary",
+                "is_primary": True,
+                "run_name": "base",
+                "config_path": "base.toml",
+                "n_bets": 9,
+                "roi_proxy_corrected": 1.08,
+                "max_drawdown": -0.05,
+                "delta_n_bets_vs_primary": 0,
+                "delta_roi_proxy_corrected_vs_primary": 0.0,
+                "delta_max_drawdown_vs_primary": 0.0,
+                "run_meta_path": "base_run_meta.json",
+                "correction_summary_path": "base_summary.json",
+            },
+            {
+                "week_label": "2026w13",
+                "variant_label": "shadow_drop_domain_guard",
+                "is_primary": False,
+                "run_name": "shadow",
+                "config_path": "shadow.toml",
+                "n_bets": 10,
+                "roi_proxy_corrected": 1.07,
+                "max_drawdown": -0.06,
+                "delta_n_bets_vs_primary": 1,
+                "delta_roi_proxy_corrected_vs_primary": -0.01,
+                "delta_max_drawdown_vs_primary": -0.01,
+                "run_meta_path": "shadow_run_meta.json",
+                "correction_summary_path": "shadow_summary.json",
+            },
+        ]
+    )
+    week1.to_csv(input_dir / "2026w12_shadow_comparison.csv", index=False)
+    week2.to_csv(input_dir / "2026w13_shadow_comparison.csv", index=False)
+
+    out_summary_csv = tmp_path / "summary.csv"
+    out_summary_md = tmp_path / "summary.md"
+    out_detail_csv = tmp_path / "detail.csv"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "build_shadow_weekly_comparison_report.py",
+            "--input-dir",
+            str(input_dir),
+            "--output-summary-csv-path",
+            str(out_summary_csv),
+            "--output-summary-md-path",
+            str(out_summary_md),
+            "--output-detail-csv-path",
+            str(out_detail_csv),
+            "--min-weeks-for-decision",
+            "2",
+        ],
+    )
+    module.main()
+
+    summary_df = pd.read_csv(out_summary_csv)
+    assert len(summary_df) == 1
+    row = summary_df.iloc[0]
+    assert row["variant_label"] == "shadow_drop_domain_guard"
+    assert int(row["weeks_observed"]) == 2
+    assert out_summary_md.exists()
+    assert out_detail_csv.exists()
+
+
+def test_build_shadow_weekly_comparison_report_handles_empty_input(tmp_path: Path, monkeypatch) -> None:
+    """入力が空でも空レポートを生成して終了すること."""
+    module = _load_module(
+        "build_shadow_weekly_comparison_report_for_test_empty",
+        Path("scripts/build_shadow_weekly_comparison_report.py"),
+    )
+    input_dir = tmp_path / "shadow_comparison"
+    input_dir.mkdir(parents=True, exist_ok=True)
+    out_summary_csv = tmp_path / "summary.csv"
+    out_summary_md = tmp_path / "summary.md"
+    out_detail_csv = tmp_path / "detail.csv"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "build_shadow_weekly_comparison_report.py",
+            "--input-dir",
+            str(input_dir),
+            "--output-summary-csv-path",
+            str(out_summary_csv),
+            "--output-summary-md-path",
+            str(out_summary_md),
+            "--output-detail-csv-path",
+            str(out_detail_csv),
+        ],
+    )
+    module.main()
+
+    assert out_summary_csv.exists()
+    assert out_summary_md.exists()
+    assert out_detail_csv.exists()

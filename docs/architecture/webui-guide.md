@@ -11,7 +11,7 @@
 1. **日付選択** — 開催日を指定してレース一覧を取得する
 2. **レース選択** — 対象レースを選び出馬表を表示する
 3. **出馬表表示** — 枠番・馬番・馬名・騎手・オッズ等をテーブル形式で表示する
-4. **予測実行** — LLM によるレース分析・予測を実行し、結果をリアルタイム表示する
+4. **予測実行** — ML モデル（LightGBM メタモデル）による予測を実行し、結果を表示する。LLM による補助分析は将来的に併用する
 5. **馬券購入戦略表示** — 予測結果に基づく馬券購入戦略をカード形式で表示する
 
 #### 非機能要件
@@ -146,6 +146,7 @@ TanStack Table + shadcn/ui DataTable の組み合わせにより、出馬表に�
 ###### 3. LLM ストリーミングとの最適な相性
 
 Vercel AI SDK（`ai` パッケージ）により、LLM のストリーミング出力を最も少ないコードで実装できる。
+ただし、以下のコードは初期検討時の旧エンドポイント例であり、現行契約の正本は `docs/architecture/api-contract.md` とする。
 
 ```tsx
 // useChat フックによるストリーミング表示の例
@@ -479,7 +480,8 @@ npm run dev
 
 #### 9-3. 接続先設定
 
-Frontend から API へ接続するため、`NEXT_PUBLIC_API_URL` は `http://localhost:8000/api` を指すこと。
+Frontend から API へ接続するため、`NEXT_PUBLIC_API_URL` は
+`http://localhost:${VANGUARD_UI_PORT:-8000}/api`（本番では `https://api.keiba-lab.com/api`）を指すこと。
 
 ### §10. DSM リバースプロキシ設定（参考）
 
@@ -828,3 +830,198 @@ command="/usr/local/bin/deploy-vanguard.sh /volume1/docker/vanguard",no-agent-fo
 - `.env` は機密情報を含むためコミット対象外とする
 - 起動失敗時は再起動を繰り返す前にログを確認し、根本原因を切り分けること
 - 本手順は現行構成（`api` + `frontend` の 2 サービス）を前提とする
+
+---
+
+## Part 3: 画面設計・実運用導線（正本）
+
+本パートは、完成後の実運用で Web UI を主導線として使用するための画面仕様を固定する。
+実装が未着手の項目を含むが、ここで定義した導線・状態遷移・API 依存を実装の正本とする。
+
+### §14. 実運用ユーザーフロー（固定）
+
+利用者の基本導線は以下の 5 ステップである。
+
+1. カレンダーから日付を選択する
+2. 対象レースを選択する
+3. 出馬表を確認する
+4. 「予測実行」を押下する（押下時に最新データ取得を先行実行する）
+5. 購入馬券候補または見送り結果を表示する
+
+補足:
+
+- 4 の実行時に最新データ取得が失敗した場合でも、直近成功データ（last known good snapshot）で 5 を継続可能とする
+- 5 の結果には必ずデータ世代（`data_version` / `snapshot_at`）を表示する
+- 5 の結果が `NO_BET` の場合は、見送り理由を表示する
+- `NO_BET` の場合は `no_bet_reason_label_by_bet_type` と `no_bet_next_action_by_bet_type` を表示し、券種別の見送り理由と次アクションを確認可能にする
+- `NO_BET` でも `reference_tickets` がある場合は「参考候補(購入非推奨)」として表示できる
+- `reference_tickets` の順序は `expected_return_index` 降順、同値時は `confidence` 降順、さらに同値時は `horse_number` 昇順で固定する
+- 券種表示は UI 上で日本語（`単勝` / `複勝` / `ワイド`）に統一する
+- `tickets` / `reference_tickets` は `PredictionTicket` 契約（`horse_number_2`, `horse_name_2` を含む）を満たすこと
+- `bet_type=wide` かつ第2対象馬が存在する場合、UI は `A番 馬名A - B番 馬名B` 形式で表示すること
+
+### §15. 画面一覧と責務
+
+#### 15-1. 画面構成
+
+1. 画面 A: 開催日・レース選択
+   - 役割: 日付選択、レース一覧表示、レース遷移
+2. 画面 B: レース詳細・出馬表
+   - 役割: 出馬表確認、最新データ更新、予測実行
+3. 画面 C: 予測・馬券戦略表示
+   - 役割: 推奨馬券または見送り、根拠、注意事項、データ世代表示
+
+注記:
+
+- UI 実装上は B/C を同一画面内のパネルとして構成してよい
+- 画面分離か同一画面かは実装裁量とするが、責務分離は維持する
+
+#### 15-2. 主要コンポーネント
+
+- `DateSelector`: 開催日選択
+- `RaceList`: レース一覧
+- `RaceCardTable`: 出馬表
+- `DataRefreshPanel`（新設）: 最新データ取得ボタンと状態表示
+- `PredictionPanel`（新設）: 予測実行ボタン、進捗、結果表示
+- `StrategySummary`（新設）: 購入馬券サマリー
+
+### §16. UI 状態遷移（正本）
+
+#### 16-1. 画面状態
+
+- `S0`: 日付未選択
+- `S1`: 日付選択済み（レース一覧取得済み）
+- `S2`: レース選択済み（出馬表取得済み）
+- `S3`: 最新データ取得中
+- `S4`: 最新データ取得成功
+- `S5`: 最新データ取得失敗（直近成功データあり）
+- `S6`: 予測実行中
+- `S7`: 予測完了（購入候補あり）
+- `S9`: 予測完了（レース見送り）
+- `S8`: 予測失敗
+
+#### 16-2. 遷移ルール
+
+1. `S2/S4/S5 -> S3`: 利用者が「予測実行」を押下（内部で最新データ再同期を試行）
+2. `S3 -> S4`: 再同期成功
+3. `S3 -> S5`: 再同期失敗（`allow_fallback=true` の場合のみ継続）
+4. `S3/S4/S5 -> S6`: 同期完了後に予測を実行
+5. `S6 -> S7`: 予測成功
+6. `S6 -> S9`: `decision=NO_BET` の予測成功
+7. `S6 -> S8`: 予測失敗
+8. `S8 -> S6`: 再試行
+
+制約:
+
+- `S6` 中は二重送信を禁止する（予測ボタン disabled）
+- `S5` で予測実行した場合は、結果表示に「フォールバック実行」を明示する
+- `S9` では購入ボタンを表示しない
+
+### §17. ボタン仕様（固定）
+
+#### 17-1. 「最新のデータを取得」
+
+- 本ボタンは廃止する
+- 最新オッズ・出馬状態の再同期は「予測実行」押下時に内部実行する
+
+#### 17-2. 「予測実行」
+
+- 目的: 最新データ再同期を試行した上で予測と戦略生成を行う
+- 予測ソース優先順位:
+  1. `artifacts/meta_model/**/predictions_meta.csv` の最新生成物（`race_id` 一致時）
+  2. API 内のフォールバック推論（rule_based）
+- データ優先順位:
+  1. 押下時に取得した更新成功データ
+  2. 画面初期表示時に取得したデータ
+  3. 上記がなければ実行不可
+- 実行後表示:
+  - 推奨馬券（`decision=BET` の場合）
+  - 見送り表示と理由（`decision=NO_BET` の場合）
+  - 見送り時の参考候補（`reference_tickets`, 購入非推奨表示, `expected_return_index` 降順）
+  - ワイドは 2 頭組（`horse_number`, `horse_number_2`）で表示し、単頭表示を禁止する
+  - 全体見送りラベルと全体次アクション（`no_bet_reason_label`, `no_bet_next_action`）
+  - 券種別見送り理由と券種別次アクション（`no_bet_reason_label_by_bet_type`, `no_bet_next_action_by_bet_type`）
+  - 券種別ステータス（`no_bet_status_by_bet_type`, `WARN/STOP`）
+  - 予測参照元（`strategy_summary.source_path`。パイプラインCSVの追跡用）
+  - 戦略識別子と集計（`strategy_summary.strategy_name`, `strategy_summary.n_tickets`, `strategy_summary.total_recommended_bet`）
+  - 期待値指標
+  - 注意メッセージ（運用ガード）
+  - 使用データ世代
+
+### §18. API 依存マッピング（UI 観点）
+
+UI は以下 API 群に依存する。
+
+1. 既存:
+   - `GET /api/races/dates`
+   - `GET /api/races`
+   - `GET /api/races/{race_id}`
+2. 拡張（実装済み）:
+   - `POST /api/races/{race_id}/refresh`
+   - `POST /api/races/{race_id}/predict`
+   - `GET /api/jobs/{job_id}`
+   - `GET /api/races/{race_id}/prediction/latest`
+   - `GET /api/races/{race_id}/prediction/{prediction_version}`
+
+URL 復元規約:
+
+- レース詳細 URL に `pv=<prediction_version>` がある場合は、latest より優先して指定バージョンを取得する
+- 指定バージョンが存在しない場合は latest にフォールバックし、UI でその旨を表示する
+- `prediction_version` は URL の `pv` で管理し、画面本文には表示しない
+
+契約の詳細は `docs/architecture/api-contract.md` の拡張章を正本とする。
+また、予測モデル整合・バックテスト接続規約は同書 `§10.10` を正本とする。
+
+### §19. エラー表示・フォールバック方針
+
+1. レース一覧取得失敗:
+   - 日付変更を維持し、再試行 UI を表示する
+2. 最新データ取得失敗:
+   - 画面利用を継続し、予測は直近成功データで許可する
+3. 予測失敗:
+   - 実行 ID を保持し、再試行導線を表示する
+4. 非同期タイムアウト:
+   - `job_id` で継続監視可能とし、画面離脱後も復元可能にする
+5. レース見送り:
+   - 失敗扱いにしない
+   - `no_bet_reason` を表示し、データ世代を併記する
+   - `reference_tickets` が返る場合は「参考候補(購入非推奨)」として表示する
+   - `reference_tickets` / `tickets` の `wide` は 2 頭組表示を強制する
+   - `no_bet_reason_label` と `no_bet_next_action` を表示する
+   - `no_bet_reason_label_by_bet_type`, `no_bet_next_action_by_bet_type`, `no_bet_status_by_bet_type` を表示し、券種別の見送り要因・次アクション・運用状態（WARN/STOP）を明示する
+   - 券種名は `単勝` / `複勝` / `ワイド` の日本語表示に統一する
+
+### §20. 実運用 SLO（Web UI）
+
+最低限の運用目標を以下に固定する。
+
+1. 画面初期表示（一覧取得）: p95 3秒以内
+2. 出馬表表示: p95 2秒以内
+3. データ更新 API 成功率: 99.0%以上（週次）
+4. 予測完了時間: p95 10秒以内（同期実行時）
+5. 予測 API 失敗率: 1.0% 未満（週次）
+
+監視対象:
+
+- `refresh_success_rate`
+- `predict_success_rate`
+- `predict_latency_p95`
+- `fallback_predict_rate`
+- `no_bet_rate`
+- `no_bet_reason_distribution`
+- `no_bet_reason_distribution_by_bet_type`
+
+### §21. 実装完了判定（DoD）
+
+以下を満たした時点で UI 導線実装完了とする。
+
+1. §14 の 5 ステップが UI 上で完走可能
+2. 更新失敗時フォールバック実行が機能する
+3. 予測結果に `data_version` が表示される
+4. API 契約と UI 型定義が一致する
+5. 主要エラー 3 種（更新失敗/予測失敗/タイムアウト）の表示が確認済み
+6. `decision=NO_BET` の見送り表示と理由表示が確認済み
+7. 券種別見送り理由・次アクション・WARN/STOP（`no_bet_reason_label_by_bet_type`, `no_bet_next_action_by_bet_type`, `no_bet_status_by_bet_type`）の表示が確認済み
+8. 券種名が `単勝` / `複勝` / `ワイド` の日本語表示で統一されている
+9. ワイドが常に 2 頭組表示（`A番 馬名A - B番 馬名B`）で描画される
+10. `strategy_summary.strategy_name` / `n_tickets` / `total_recommended_bet` が表示される

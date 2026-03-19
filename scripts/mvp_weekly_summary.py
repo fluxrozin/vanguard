@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import collections
 import csv
 import json
 import re
@@ -271,6 +272,14 @@ def _extract_weekly_metrics(
 
 
 REAL_CONFIRMED_RATIO_WARN_THRESHOLD = 0.8
+NO_BET_WARN_RATE_THRESHOLD = 0.90
+NO_BET_WARN_STREAK_WEEKS = 3
+NO_BET_STOP_RATE_THRESHOLD = 0.95
+NO_BET_STOP_STREAK_WEEKS = 2
+NO_BET_WARN_CONSECUTIVE_RACES = 12
+NO_BET_BET_TYPES = ("win", "show", "wide")
+ROLLBACK_CONSECUTIVE_WEEKS = 2
+ROLLBACK_ROI_THRESHOLD = 1.0
 
 
 def _extract_slippage_band_monitoring(correction_summary: dict) -> dict[str, object] | None:
@@ -308,6 +317,345 @@ def _extract_slippage_band_monitoring(correction_summary: dict) -> dict[str, obj
     }
 
 
+def _extract_no_bet_monitoring(*, run_meta_path: Path) -> dict[str, object]:
+    """race_decision.csv から見送り監査値を抽出する."""
+    race_decision_path = run_meta_path.parent / "race_decision.csv"
+    if not race_decision_path.exists():
+        return {
+            "race_decision_path": str(race_decision_path),
+            "total_races": 0,
+            "no_bet_races": 0,
+            "no_bet_rate": 0.0,
+            "no_bet_races_by_bet_type": {bet_type: 0 for bet_type in NO_BET_BET_TYPES},
+            "no_bet_rate_by_bet_type": {bet_type: 0.0 for bet_type in NO_BET_BET_TYPES},
+            "no_bet_reason_top": "",
+            "no_bet_reason_distribution": {},
+            "no_bet_reason_distribution_by_bet_type": {},
+            "consecutive_no_bet_races": 0,
+        }
+
+    rows: list[dict[str, str]] = []
+    with race_decision_path.open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if isinstance(row, dict):
+                rows.append({k: str(v) if v is not None else "" for k, v in row.items()})
+
+    if not rows:
+        return {
+            "race_decision_path": str(race_decision_path),
+            "total_races": 0,
+            "no_bet_races": 0,
+            "no_bet_rate": 0.0,
+            "no_bet_races_by_bet_type": {bet_type: 0 for bet_type in NO_BET_BET_TYPES},
+            "no_bet_rate_by_bet_type": {bet_type: 0.0 for bet_type in NO_BET_BET_TYPES},
+            "no_bet_reason_top": "",
+            "no_bet_reason_distribution": {},
+            "no_bet_reason_distribution_by_bet_type": {},
+            "consecutive_no_bet_races": 0,
+        }
+
+    # race_date と race_id で安定順に並べ、連続見送りを算出する.
+    ordered_rows = sorted(rows, key=lambda r: (r.get("race_date", ""), r.get("race_id", "")))
+    total_races = len(ordered_rows)
+    no_bet_races = 0
+    current_streak = 0
+    max_streak = 0
+    reason_counter: collections.Counter[str] = collections.Counter()
+    reason_counter_by_bet_type: dict[str, collections.Counter[str]] = {}
+    no_bet_races_by_bet_type: collections.Counter[str] = collections.Counter()
+
+    for row in ordered_rows:
+        decision = row.get("decision", "").strip().upper()
+        is_no_bet = decision == "NO_BET"
+        if is_no_bet:
+            no_bet_races += 1
+            current_streak += 1
+            max_streak = max(max_streak, current_streak)
+            raw_reason = row.get("no_bet_reason", "").strip()
+            seen_bet_types: set[str] = set()
+            for token in raw_reason.split("|"):
+                reason = token.strip()
+                if reason:
+                    if ":" in reason:
+                        bet_type_raw, reason_raw = reason.split(":", 1)
+                        bet_type = bet_type_raw.strip().lower()
+                        reason_code = reason_raw.strip()
+                    else:
+                        bet_type = "unknown"
+                        reason_code = reason
+                    reason_counter[reason_code] += 1
+                    if bet_type not in reason_counter_by_bet_type:
+                        reason_counter_by_bet_type[bet_type] = collections.Counter()
+                    reason_counter_by_bet_type[bet_type][reason_code] += 1
+                    if bet_type in NO_BET_BET_TYPES:
+                        seen_bet_types.add(bet_type)
+            for bet_type in seen_bet_types:
+                no_bet_races_by_bet_type[bet_type] += 1
+        else:
+            current_streak = 0
+
+    no_bet_rate = float(no_bet_races / total_races) if total_races > 0 else 0.0
+    no_bet_races_by_bet_type_out = {
+        bet_type: int(no_bet_races_by_bet_type.get(bet_type, 0)) for bet_type in NO_BET_BET_TYPES
+    }
+    no_bet_rate_by_bet_type_out = {
+        bet_type: float(no_bet_races_by_bet_type_out[bet_type] / total_races) if total_races > 0 else 0.0
+        for bet_type in NO_BET_BET_TYPES
+    }
+    no_bet_reason_top = reason_counter.most_common(1)[0][0] if reason_counter else ""
+    reason_distribution_by_bet_type = {
+        bet_type: dict(counter) for bet_type, counter in reason_counter_by_bet_type.items()
+    }
+    return {
+        "race_decision_path": str(race_decision_path),
+        "total_races": int(total_races),
+        "no_bet_races": int(no_bet_races),
+        "no_bet_rate": float(no_bet_rate),
+        "no_bet_races_by_bet_type": no_bet_races_by_bet_type_out,
+        "no_bet_rate_by_bet_type": no_bet_rate_by_bet_type_out,
+        "no_bet_reason_top": no_bet_reason_top,
+        "no_bet_reason_distribution": dict(reason_counter),
+        "no_bet_reason_distribution_by_bet_type": reason_distribution_by_bet_type,
+        "consecutive_no_bet_races": int(max_streak),
+    }
+
+
+def _extract_guardrail_monitoring(*, run_meta_path: Path) -> dict[str, object]:
+    """scenario_summary.csv からガードレール発火状況を抽出する."""
+    scenario_summary_path = run_meta_path.parent / "scenario_summary.csv"
+    if not scenario_summary_path.exists():
+        return {
+            "scenario_summary_path": str(scenario_summary_path),
+            "guardrail_triggered": False,
+            "guardrail_reasons": "",
+            "guardrail_blocked_races": 0,
+        }
+
+    with scenario_summary_path.open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        first = next(reader, None)
+
+    if not isinstance(first, dict):
+        return {
+            "scenario_summary_path": str(scenario_summary_path),
+            "guardrail_triggered": False,
+            "guardrail_reasons": "",
+            "guardrail_blocked_races": 0,
+        }
+
+    triggered_raw = str(first.get("guardrail_triggered", "")).strip().lower()
+    triggered = triggered_raw in {"true", "1", "yes"}
+    reasons = str(first.get("guardrail_reasons", "")).strip()
+    blocked_races_raw = first.get("guardrail_blocked_races", 0)
+    try:
+        blocked_races = int(float(str(blocked_races_raw)))
+    except ValueError:
+        blocked_races = 0
+
+    return {
+        "scenario_summary_path": str(scenario_summary_path),
+        "guardrail_triggered": triggered,
+        "guardrail_reasons": reasons,
+        "guardrail_blocked_races": blocked_races,
+    }
+
+
+def _count_recent_threshold_streak(
+    *,
+    entries_sorted: list[dict[str, object]],
+    key: str,
+    threshold: float,
+) -> int:
+    streak = 0
+    for entry in reversed(entries_sorted):
+        value = float(entry.get(key, 0.0))
+        if value >= threshold:
+            streak += 1
+            continue
+        break
+    return streak
+
+
+def _count_recent_roi_below_streak(*, entries_sorted: list[dict[str, object]], threshold: float) -> int:
+    streak = 0
+    for entry in reversed(entries_sorted):
+        value = float(entry.get("roi_proxy_corrected", 0.0))
+        if value < threshold:
+            streak += 1
+            continue
+        break
+    return streak
+
+
+def _count_recent_guardrail_trigger_streak(*, entries_sorted: list[dict[str, object]]) -> int:
+    streak = 0
+    for entry in reversed(entries_sorted):
+        if bool(entry.get("guardrail_triggered", False)):
+            streak += 1
+            continue
+        break
+    return streak
+
+
+def _build_rollback_recommendation(*, entries_sorted: list[dict[str, object]]) -> dict[str, object]:
+    rollback_scope_entries = [
+        entry
+        for entry in entries_sorted
+        if bool(entry.get("count_for_cg1", False)) and "-fast-r3" in str(entry.get("week_label", ""))
+    ]
+    target_entries = rollback_scope_entries if rollback_scope_entries else entries_sorted
+
+    consecutive_roi_lt_1 = _count_recent_roi_below_streak(
+        entries_sorted=target_entries,
+        threshold=ROLLBACK_ROI_THRESHOLD,
+    )
+    consecutive_guardrail = _count_recent_guardrail_trigger_streak(entries_sorted=target_entries)
+
+    if consecutive_roi_lt_1 >= ROLLBACK_CONSECUTIVE_WEEKS and consecutive_guardrail >= ROLLBACK_CONSECUTIVE_WEEKS:
+        return {
+            "status": "stop",
+            "reason": "rollback_roi_streak_and_guardrail_streak",
+            "consecutive_roi_lt_1_weeks": int(consecutive_roi_lt_1),
+            "consecutive_guardrail_weeks": int(consecutive_guardrail),
+        }
+    if consecutive_roi_lt_1 >= ROLLBACK_CONSECUTIVE_WEEKS:
+        return {
+            "status": "stop",
+            "reason": "rollback_roi_streak",
+            "consecutive_roi_lt_1_weeks": int(consecutive_roi_lt_1),
+            "consecutive_guardrail_weeks": int(consecutive_guardrail),
+        }
+    if consecutive_guardrail >= ROLLBACK_CONSECUTIVE_WEEKS:
+        return {
+            "status": "stop",
+            "reason": "rollback_guardrail_streak",
+            "consecutive_roi_lt_1_weeks": int(consecutive_roi_lt_1),
+            "consecutive_guardrail_weeks": int(consecutive_guardrail),
+        }
+    return {
+        "status": "ok",
+        "reason": "rollback_status_ok",
+        "consecutive_roi_lt_1_weeks": int(consecutive_roi_lt_1),
+        "consecutive_guardrail_weeks": int(consecutive_guardrail),
+    }
+
+
+def _build_no_bet_recommendation(
+    *,
+    entries_sorted: list[dict[str, object]],
+    weekly_summary: dict[str, object],
+) -> dict[str, object]:
+    warn_streak_weeks = _count_recent_threshold_streak(
+        entries_sorted=entries_sorted,
+        key="no_bet_rate",
+        threshold=NO_BET_WARN_RATE_THRESHOLD,
+    )
+    stop_streak_weeks = _count_recent_threshold_streak(
+        entries_sorted=entries_sorted,
+        key="no_bet_rate",
+        threshold=NO_BET_STOP_RATE_THRESHOLD,
+    )
+    consecutive_no_bet_races = int(weekly_summary.get("consecutive_no_bet_races", 0))
+    stop_bet_types: list[str] = []
+    warn_bet_types: list[str] = []
+    warn_streak_weeks_by_bet_type: dict[str, int] = {}
+    stop_streak_weeks_by_bet_type: dict[str, int] = {}
+
+    for bet_type in NO_BET_BET_TYPES:
+        warn_streak = 0
+        stop_streak = 0
+        for entry in reversed(entries_sorted):
+            rate_map = entry.get("no_bet_rate_by_bet_type", {})
+            rate = float(rate_map.get(bet_type, 0.0)) if isinstance(rate_map, dict) else 0.0
+            if rate >= NO_BET_WARN_RATE_THRESHOLD:
+                warn_streak += 1
+            else:
+                break
+        for entry in reversed(entries_sorted):
+            rate_map = entry.get("no_bet_rate_by_bet_type", {})
+            rate = float(rate_map.get(bet_type, 0.0)) if isinstance(rate_map, dict) else 0.0
+            if rate >= NO_BET_STOP_RATE_THRESHOLD:
+                stop_streak += 1
+            else:
+                break
+        warn_streak_weeks_by_bet_type[bet_type] = int(warn_streak)
+        stop_streak_weeks_by_bet_type[bet_type] = int(stop_streak)
+        if stop_streak >= NO_BET_STOP_STREAK_WEEKS:
+            stop_bet_types.append(bet_type)
+        elif warn_streak >= NO_BET_WARN_STREAK_WEEKS:
+            warn_bet_types.append(bet_type)
+
+    status = "ok"
+    reason = "no_bet_status_ok"
+    if stop_streak_weeks >= NO_BET_STOP_STREAK_WEEKS:
+        status = "stop"
+        reason = "no_bet_rate_stop_streak"
+    elif stop_bet_types:
+        status = "stop"
+        reason = f"no_bet_rate_stop_streak_by_bet_type:{','.join(sorted(stop_bet_types))}"
+    elif warn_streak_weeks >= NO_BET_WARN_STREAK_WEEKS:
+        status = "warn"
+        reason = "no_bet_rate_warn_streak"
+    elif warn_bet_types:
+        status = "warn"
+        reason = f"no_bet_rate_warn_streak_by_bet_type:{','.join(sorted(warn_bet_types))}"
+    elif consecutive_no_bet_races >= NO_BET_WARN_CONSECUTIVE_RACES:
+        status = "warn"
+        reason = "consecutive_no_bet_races_warn"
+
+    return {
+        "status": status,
+        "reason": reason,
+        "warn_streak_weeks": int(warn_streak_weeks),
+        "stop_streak_weeks": int(stop_streak_weeks),
+        "warn_streak_weeks_by_bet_type": warn_streak_weeks_by_bet_type,
+        "stop_streak_weeks_by_bet_type": stop_streak_weeks_by_bet_type,
+        "warn_bet_types": sorted(warn_bet_types),
+        "stop_bet_types": sorted(stop_bet_types),
+    }
+
+
+def _merge_operation_recommendation(
+    *,
+    drift_recommendation: dict[str, object],
+    rollback_recommendation: dict[str, object],
+    no_bet_recommendation: dict[str, object],
+) -> dict[str, object]:
+    rollback_status = str(rollback_recommendation.get("status", "ok"))
+    rollback_reason = str(rollback_recommendation.get("reason", ""))
+    if rollback_status == "stop":
+        reasons = [x for x in [str(drift_recommendation.get("reason", "")), rollback_reason] if x]
+        return {
+            "action": "stop",
+            "recommended_bet_size_scale": 0.0,
+            "reason": "|".join(reasons),
+        }
+
+    drift_action = str(drift_recommendation.get("action", "continue"))
+    no_bet_status = str(no_bet_recommendation.get("status", "ok"))
+    no_bet_reason = str(no_bet_recommendation.get("reason", ""))
+
+    if drift_action == "stop" or no_bet_status == "stop":
+        reasons = [x for x in [str(drift_recommendation.get("reason", "")), no_bet_reason] if x]
+        return {
+            "action": "stop",
+            "recommended_bet_size_scale": 0.0,
+            "reason": "|".join(reasons),
+        }
+
+    if drift_action == "shrink" or no_bet_status == "warn":
+        reasons = [x for x in [str(drift_recommendation.get("reason", "")), no_bet_reason] if x]
+        scale = float(drift_recommendation.get("recommended_bet_size_scale", 0.5))
+        return {
+            "action": "shrink",
+            "recommended_bet_size_scale": scale,
+            "reason": "|".join(reasons),
+        }
+
+    return drift_recommendation
+
+
 def main() -> None:
     args = _parse_args()
     run_meta_path = Path(args.run_meta_path)
@@ -339,12 +687,14 @@ def main() -> None:
     )
 
     drift_status = _drift_status(drift_rate)
-    operation_recommendation = _build_operation_recommendation(
+    drift_recommendation = _build_operation_recommendation(
         drift_status=drift_status,
         warn_bet_size_scale=float(args.warn_bet_size_scale),
         stop_bet_size_scale=float(args.stop_bet_size_scale),
     )
     slippage_band_monitoring = _extract_slippage_band_monitoring(correction_summary)
+    no_bet_monitoring = _extract_no_bet_monitoring(run_meta_path=run_meta_path)
+    guardrail_monitoring = _extract_guardrail_monitoring(run_meta_path=run_meta_path)
 
     weekly_summary = {
         "week_label": args.week_label,
@@ -361,9 +711,16 @@ def main() -> None:
         "cf_drift_status": drift_status,
         "ratio_days_used": ratio_days_used,
         "traceability": traceability,
-        "operation_recommendation": operation_recommendation,
+        "operation_recommendation": drift_recommendation,
         "metrics_source": metrics_source,
         "slippage_band_monitoring": slippage_band_monitoring,
+        "no_bet_monitoring": no_bet_monitoring,
+        "guardrail_monitoring": guardrail_monitoring,
+        "guardrail_triggered": bool(guardrail_monitoring["guardrail_triggered"]),
+        "guardrail_reasons": str(guardrail_monitoring["guardrail_reasons"]),
+        "no_bet_rate": float(no_bet_monitoring["no_bet_rate"]),
+        "no_bet_reason_top": str(no_bet_monitoring["no_bet_reason_top"]),
+        "consecutive_no_bet_races": int(no_bet_monitoring["consecutive_no_bet_races"]),
     }
     eligible, reason = _is_cg1_count_eligible(weekly_summary)
     weekly_summary["cg1_count_eligible"] = eligible
@@ -375,6 +732,32 @@ def main() -> None:
     entries = [e for e in progress.get("entries", []) if e.get("week_label") != args.week_label]
     entries.append(weekly_summary)
     entries_sorted = sorted(entries, key=lambda e: str(e.get("week_label", "")))
+    no_bet_recommendation = _build_no_bet_recommendation(
+        entries_sorted=entries_sorted,
+        weekly_summary=weekly_summary,
+    )
+    rollback_recommendation = _build_rollback_recommendation(entries_sorted=entries_sorted)
+    weekly_summary["no_bet_status"] = no_bet_recommendation["status"]
+    weekly_summary["no_bet_status_reason"] = no_bet_recommendation["reason"]
+    weekly_summary["no_bet_warn_streak_weeks"] = no_bet_recommendation["warn_streak_weeks"]
+    weekly_summary["no_bet_stop_streak_weeks"] = no_bet_recommendation["stop_streak_weeks"]
+    weekly_summary["no_bet_warn_streak_weeks_by_bet_type"] = no_bet_recommendation["warn_streak_weeks_by_bet_type"]
+    weekly_summary["no_bet_stop_streak_weeks_by_bet_type"] = no_bet_recommendation["stop_streak_weeks_by_bet_type"]
+    weekly_summary["no_bet_warn_bet_types"] = no_bet_recommendation["warn_bet_types"]
+    weekly_summary["no_bet_stop_bet_types"] = no_bet_recommendation["stop_bet_types"]
+    weekly_summary["rollback_status"] = rollback_recommendation["status"]
+    weekly_summary["rollback_reason"] = rollback_recommendation["reason"]
+    weekly_summary["rollback_consecutive_roi_lt_1_weeks"] = rollback_recommendation["consecutive_roi_lt_1_weeks"]
+    weekly_summary["rollback_consecutive_guardrail_weeks"] = rollback_recommendation["consecutive_guardrail_weeks"]
+    weekly_summary["operation_recommendation"] = _merge_operation_recommendation(
+        drift_recommendation=drift_recommendation,
+        rollback_recommendation=rollback_recommendation,
+        no_bet_recommendation=no_bet_recommendation,
+    )
+    entries = [e for e in entries_sorted if e.get("week_label") != args.week_label]
+    entries.append(weekly_summary)
+    entries_sorted = sorted(entries, key=lambda e: str(e.get("week_label", "")))
+    weekly_path.write_text(json.dumps(weekly_summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
     cumulative_n_bets = sum(int(e["n_bets"]) for e in entries_sorted if bool(e.get("cg1_count_eligible")))
     progress_out = {
@@ -382,6 +765,13 @@ def main() -> None:
         "cg1_target_n_bets": 300,
         "cg1_cumulative_n_bets": cumulative_n_bets,
         "cg1_progress_rate": cumulative_n_bets / 300.0,
+        "latest_no_bet_rate": float(weekly_summary["no_bet_rate"]),
+        "latest_no_bet_reason_top": str(weekly_summary["no_bet_reason_top"]),
+        "latest_consecutive_no_bet_races": int(weekly_summary["consecutive_no_bet_races"]),
+        "latest_guardrail_triggered": bool(weekly_summary["guardrail_triggered"]),
+        "latest_guardrail_reasons": str(weekly_summary["guardrail_reasons"]),
+        "latest_rollback_status": str(weekly_summary["rollback_status"]),
+        "latest_rollback_reason": str(weekly_summary["rollback_reason"]),
         "entries": entries_sorted,
     }
     progress_path.write_text(json.dumps(progress_out, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -391,7 +781,9 @@ def main() -> None:
     print(f"cg1_cumulative_n_bets: {cumulative_n_bets}")  # noqa: T201
     print(f"latest_cf_drift_rate: {drift_rate:.4%}")  # noqa: T201
     print(f"latest_cf_drift_status: {drift_status}")  # noqa: T201
-    print(f"recommended_action: {operation_recommendation['action']}")  # noqa: T201
+    print(f"latest_no_bet_status: {weekly_summary['no_bet_status']}")  # noqa: T201
+    print(f"latest_rollback_status: {weekly_summary['rollback_status']}")  # noqa: T201
+    print(f"recommended_action: {weekly_summary['operation_recommendation']['action']}")  # noqa: T201
     if slippage_band_monitoring and slippage_band_monitoring.get("real_confirmed_ratio_warn"):
         ratio = slippage_band_monitoring["overall_real_confirmed_ratio"]
         print(f"WARNING: real_confirmed_ratio={ratio:.2%} < {REAL_CONFIRMED_RATIO_WARN_THRESHOLD:.0%}")  # noqa: T201

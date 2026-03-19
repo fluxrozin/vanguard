@@ -20,4 +20,11 @@ high_odds_threshold = 12.280299029031191
 high_odds_decay = 0.6480739541246698
 wide_pair_topk = 4
 wide_odds_multiplier = 0.4709042966264806
-no_bet = {"skip_if_odds_drop_gt": 0.0592217368386332, "skip_if_volatility_gt": 0.26334751689296393, "skip_if_feature_missing_rate_gt": 0.30107160929154464, "min_race_ev": -0.013822549850001278, "min_confidence_gap": 0.027864646423661144}
+no_bet = {skip_if_odds_drop_gt = 0.0592217368386332, skip_if_volatility_gt = 0.26334751689296393, skip_if_feature_missing_rate_gt = 0.30107160929154464, min_race_ev = -0.013822549850001278, min_confidence_gap = 0.027864646423661144}
+show_prob_multiplier = 2.555295002843137
+show_prob_cap = 0.9032593033429753
+show_odds_slope = 0.599253448792204
+show_odds_intercept = 0.8988574898937779
+cooccurrence_top3 = 1.0810015703736306
+cooccurrence_mid = 0.716278456966983
+cooccurrence_low = 0.8756625940909142

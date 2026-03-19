@@ -10,7 +10,8 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "types:generate:api": "openapi-typescript ../artifacts/openapi/openapi.json -o src/lib/types.generated.ts"
   },
   "dependencies": {
     "@tanstack/react-table": "^8.21.3",
@@ -32,6 +33,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9.39.3",
     "eslint-config-next": "^16.1.6",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.7.2",
     "shadcn": "^3.8.5",

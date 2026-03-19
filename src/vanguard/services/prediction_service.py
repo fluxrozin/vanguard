@@ -1,0 +1,931 @@
+"""予測実行 API 向けのアプリケーションサービス."""
+
+from __future__ import annotations
+
+import os
+import tomllib
+import uuid
+from datetime import UTC, date, datetime
+from itertools import combinations
+from pathlib import Path
+from threading import Lock
+
+import pandas as pd
+import structlog
+
+from vanguard.analysis.portfolio_simulator import PortfolioParams
+from vanguard.models.prediction import (
+    ALL_BET_TYPES,
+    ApiErrorDetail,
+    BetType,
+    JobStatusResponse,
+    LatestPredictionResponse,
+    NoBetReasonCode,
+    NoBetStatus,
+    PredictionDecision,
+    PredictionResultPayload,
+    PredictionStrategySummary,
+    PredictionTicket,
+    PredictRaceAccepted,
+    RefreshRaceResponse,
+    build_no_bet_next_action_by_bet_type,
+    build_no_bet_reason_label_by_bet_type,
+    build_no_bet_status_by_bet_type,
+    get_no_bet_next_action,
+    get_no_bet_reason_label,
+)
+from vanguard.models.race import RaceDetail, RaceEntry
+from vanguard.services.race_service import get_race_detail
+
+logger = structlog.get_logger()
+
+_jobs: dict[str, JobStatusResponse] = {}
+_latest_predictions: dict[str, LatestPredictionResponse] = {}
+_predictions_by_race: dict[str, dict[str, LatestPredictionResponse]] = {}
+_store_lock = Lock()
+_PIPELINE_REQUIRED_COLUMNS = ("race_id", "horse_number", "pred_proba", "odds_t30")
+_pipeline_predictions_cache: pd.DataFrame | None = None
+_pipeline_predictions_cache_path: Path | None = None
+_pipeline_predictions_cache_mtime_ns: int | None = None
+_daily_budget_usage_jpy: dict[str, int] = {}
+_portfolio_params_cache: PortfolioParams | None = None
+_PORTFOLIO_CONFIG_ENV_KEY = "VANGUARD_PORTFOLIO_CONFIG_PATH"
+_PORTFOLIO_CONFIG_DEFAULT_PATH = "artifacts/portfolio_opt/best_portfolio_config.toml"
+
+
+def _load_portfolio_params() -> PortfolioParams:
+    """最適化済みポートフォリオパラメータをロードする."""
+    global _portfolio_params_cache
+    if _portfolio_params_cache is not None:
+        return _portfolio_params_cache
+    config_path = Path(os.getenv(_PORTFOLIO_CONFIG_ENV_KEY, _PORTFOLIO_CONFIG_DEFAULT_PATH))
+    if config_path.exists():
+        raw = _parse_portfolio_config(config_path)
+        _portfolio_params_cache = PortfolioParams(**raw)
+        logger.info("ポートフォリオ設定をロード", path=str(config_path))
+    else:
+        _portfolio_params_cache = PortfolioParams()
+        logger.warning("ポートフォリオ設定が未検出のためデフォルト値を使用", path=str(config_path))
+    return _portfolio_params_cache
+
+
+def _parse_portfolio_config(config_path: Path) -> dict[str, object]:
+    """portfolio_optimizer が出力する設定ファイルを読み込む.
+
+    標準 TOML としてパースを試み、失敗した場合は JSON 値を含む
+    ``key = value`` 形式の行単位パーサーにフォールバックする。
+    """
+    import json
+
+    try:
+        with config_path.open("rb") as f:
+            return tomllib.load(f)
+    except tomllib.TOMLDecodeError:
+        pass
+    raw: dict[str, object] = {}
+    for line in config_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        value = value.strip()
+        try:
+            raw[key] = json.loads(value)
+        except json.JSONDecodeError:
+            raw[key] = value
+    return raw
+
+
+def _normalize_weights(params: PortfolioParams) -> dict[str, float]:
+    """券種重みを正規化する(portfolio_simulator と同一)."""
+    raw = {"win": max(params.w_win, 0.0), "show": max(params.w_show, 0.0), "wide": max(params.w_wide, 0.0)}
+    total = sum(raw.values())
+    if total <= 0:
+        return {"win": 1.0, "show": 0.0, "wide": 0.0}
+    return {k: v / total for k, v in raw.items()}
+
+
+def _ev_threshold_eri(params: PortfolioParams) -> dict[BetType, float]:
+    """EV閾値をERI形式(ev_adj + 1.0)に変換する."""
+    return {
+        "win": params.ev_threshold_win + 1.0,
+        "show": params.ev_threshold_show + 1.0,
+        "wide": params.ev_threshold_wide + 1.0,
+    }
+
+
+def _cooccurrence_factor(pop_i: float, pop_j: float, params: PortfolioParams) -> float:
+    """ワイドペア共起係数(portfolio_simulator と同一)."""
+    p1 = int(max(1, min(pop_i, 18)))
+    p2 = int(max(1, min(pop_j, 18)))
+    bucket = max(p1, p2)
+    if bucket <= 3:
+        return params.cooccurrence_top3
+    if bucket <= 8:
+        return params.cooccurrence_mid
+    return params.cooccurrence_low
+
+
+def _now_iso() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+def _build_data_version(*, race_id: str, snapshot_at: str) -> str:
+    return f"{snapshot_at}#{race_id}"
+
+
+def _clip(value: float, *, low: float, high: float) -> float:
+    return max(low, min(high, value))
+
+
+def _estimate_show_probability(win_probability: float, *, params: PortfolioParams) -> float:
+    """単勝確率から複勝確率を近似する(portfolio_simulator と同一式)."""
+    return min(params.show_prob_cap, win_probability * params.show_prob_multiplier)
+
+
+def _estimate_show_odds(win_odds: float, *, params: PortfolioParams) -> float:
+    """単勝オッズから複勝オッズを近似する(portfolio_simulator と同一式)."""
+    return max(1.1, win_odds * params.show_odds_slope + params.show_odds_intercept)
+
+
+def _estimate_wide_pair_probability(
+    show_p_1: float,
+    show_p_2: float,
+    *,
+    params: PortfolioParams,
+    popularity_1: float | None = None,
+    popularity_2: float | None = None,
+) -> float:
+    """ワイド的中確率を近似する(portfolio_simulator と同一式)."""
+    pop_1 = popularity_1 if popularity_1 is not None else 9.0
+    pop_2 = popularity_2 if popularity_2 is not None else 9.0
+    corr = _cooccurrence_factor(pop_1, pop_2, params)
+    return min(0.999, show_p_1 * show_p_2 * corr)
+
+
+def _estimate_wide_odds(win_odds_1: float, win_odds_2: float, *, params: PortfolioParams) -> float:
+    """ワイドオッズを近似する(portfolio_simulator と同一式)."""
+    return max(params.min_odds_wide, min(win_odds_1, win_odds_2) * params.wide_odds_multiplier)
+
+
+def _compute_kelly_bet_amount(p_hit: float, odds_adj: float, *, params: PortfolioParams) -> int:
+    """分数 Kelly でベット額を算出する (100円単位丸め, portfolio_simulator と同一)."""
+    b = odds_adj - 1.0
+    if b <= 0:
+        return 0
+    f_star = (p_hit * b - (1.0 - p_hit)) / b
+    f_exec = max(0.0, f_star) * params.kelly_fraction
+    raw = params.kelly_bankroll * f_exec
+    amount = int(raw // 100) * 100
+    return min(max(amount, 0), params.kelly_max_bet_per_ticket)
+
+
+def _compute_bet_amount(odds_adj: float, *, params: PortfolioParams, p_hit: float | None = None) -> int:
+    """購入額を算出する(portfolio_simulator と同一ロジック, 100円単位に丸め)."""
+    if params.staking_mode == "fractional_kelly" and p_hit is not None:
+        return _compute_kelly_bet_amount(p_hit, odds_adj, params=params)
+    base = params.fixed_bet_amount
+    if odds_adj >= params.high_odds_threshold:
+        base = int(base * params.high_odds_decay)
+    return max(100, (base // 100) * 100)
+
+
+def _parse_bool_env(name: str, *, default: bool = False) -> bool:
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _parse_int_env(name: str, *, default: int) -> int:
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    try:
+        return int(raw)
+    except ValueError:
+        logger.warning("数値環境変数の解析に失敗したためデフォルトを利用", name=name, raw=raw, default=default)
+        return default
+
+
+def _parse_csv_env(name: str) -> set[str]:
+    raw = os.getenv(name, "")
+    return {x.strip() for x in raw.split(",") if x.strip()}
+
+
+def _is_limited_release_mode() -> bool:
+    return _parse_bool_env("VANGUARD_LIMITED_RELEASE_MODE", default=False)
+
+
+def _is_show_wide_enabled_for_race(*, race_id: str) -> bool:
+    if not _is_limited_release_mode():
+        return True
+    allowed_race_ids = _parse_csv_env("VANGUARD_LIMITED_RELEASE_ALLOWED_RACE_IDS")
+    return race_id in allowed_race_ids
+
+
+def _limited_release_total_budget() -> int:
+    return _parse_int_env("VANGUARD_LIMITED_RELEASE_TOTAL_BUDGET", default=400)
+
+
+def _limited_release_per_race_budget() -> int:
+    return _parse_int_env("VANGUARD_LIMITED_RELEASE_PER_RACE_BUDGET", default=300)
+
+
+def _limited_release_per_day_budget() -> int:
+    return _parse_int_env("VANGUARD_LIMITED_RELEASE_PER_DAY_BUDGET", default=600)
+
+
+def _limited_release_max_tickets_by_type() -> dict[BetType, int]:
+    return {
+        "win": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_WIN_TICKETS", default=1),
+        "show": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_SHOW_TICKETS", default=1),
+        "wide": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_WIDE_TICKETS", default=1),
+    }
+
+
+def _effective_budget_limits(*, params: PortfolioParams, limited_release_mode: bool) -> tuple[int, int]:
+    if not limited_release_mode:
+        return max(params.max_bet_per_race, 0), max(params.max_bet_per_day, 0)
+    race_budget = min(_limited_release_total_budget(), _limited_release_per_race_budget())
+    day_budget = _limited_release_per_day_budget()
+    return max(race_budget, 0), max(day_budget, 0)
+
+
+def _apply_daily_budget_limit(*, race_date: date | None, tickets: list[PredictionTicket]) -> list[PredictionTicket]:
+    if not _is_limited_release_mode():
+        return tickets
+    if race_date is None:
+        return tickets
+    daily_budget_limit = max(_limited_release_per_day_budget(), 0)
+    race_day = race_date.isoformat()
+    with _store_lock:
+        used = _daily_budget_usage_jpy.get(race_day, 0)
+        remaining = max(daily_budget_limit - used, 0)
+        if remaining <= 0:
+            return []
+        accepted: list[PredictionTicket] = []
+        spending = 0
+        for ticket in tickets:
+            if spending + ticket.recommended_bet_unit > remaining:
+                continue
+            accepted.append(ticket)
+            spending += ticket.recommended_bet_unit
+        _daily_budget_usage_jpy[race_day] = used + spending
+    return accepted
+
+
+def _select_tickets_with_risk_control(
+    candidates: list[PredictionTicket],
+    *,
+    params: PortfolioParams,
+    total_budget_override: int | None = None,
+    max_tickets_by_type_override: dict[BetType, int] | None = None,
+) -> list[PredictionTicket]:
+    """券種重み・上限・予算で候補を選抜する(portfolio_simulator 準拠)."""
+    if not candidates:
+        return []
+    weights = _normalize_weights(params)
+    budget = params.max_bet_per_race if total_budget_override is None else total_budget_override
+    max_per_type = params.max_tickets_per_race_per_type
+    selected: list[PredictionTicket] = []
+    for bet_type in ALL_BET_TYPES:
+        type_candidates = [c for c in candidates if c.bet_type == bet_type]
+        if not type_candidates:
+            continue
+        w = weights.get(bet_type, 0.0)
+        type_cap = int(budget * w)
+        if type_cap <= 0:
+            continue
+        effective_max = max_per_type
+        if max_tickets_by_type_override:
+            effective_max = min(max_per_type, max_tickets_by_type_override.get(bet_type, max_per_type))
+        type_candidates.sort(key=lambda x: x.expected_return_index, reverse=True)
+        spending = 0
+        count = 0
+        for c in type_candidates:
+            if count >= effective_max:
+                break
+            if spending + c.recommended_bet_unit > type_cap:
+                continue
+            selected.append(c)
+            spending += c.recommended_bet_unit
+            count += 1
+    return selected
+
+
+def _build_ticket_candidates(
+    *,
+    race_id: str,
+    runners: list[tuple[int, str, float, float, float | None]],
+    reason_suffix: str,
+    params: PortfolioParams,
+) -> list[PredictionTicket]:
+    """券種別EVに基づいて候補チケット群を組み立てる(portfolio_simulator 準拠).
+
+    runners は (horse_number, horse_name, win_probability, win_odds, popularity) のタプルリストである。
+    """
+    if not runners:
+        return []
+
+    candidates: list[PredictionTicket] = []
+    sorted_runners = sorted(runners, key=lambda x: x[2], reverse=True)
+    top_for_single = sorted_runners[:5]
+    top_for_wide = sorted_runners[: params.wide_pair_topk]
+
+    for horse_number, horse_name, win_probability, win_odds, _pop in top_for_single:
+        if params.min_odds_win <= win_odds <= params.max_odds_win:
+            odds_adj = win_odds * (1.0 - params.odds_slippage_rate)
+            eri = win_probability * odds_adj
+            candidates.append(
+                PredictionTicket(
+                    race_id=race_id,
+                    horse_number=horse_number,
+                    horse_name=horse_name,
+                    bet_type="win",
+                    confidence=round(_clip(win_probability, low=0.0, high=1.0), 4),
+                    expected_return_index=round(eri, 4),
+                    recommended_bet_unit=_compute_bet_amount(
+                        odds_adj,
+                        params=params,
+                        p_hit=win_probability,
+                    ),
+                    reason=f"単勝EV={eri:.3f}(勝率x調整後オッズ)/{reason_suffix}",
+                )
+            )
+
+        show_odds_raw = _estimate_show_odds(win_odds, params=params)
+        if params.min_odds_show <= show_odds_raw <= params.max_odds_show:
+            show_probability = _estimate_show_probability(win_probability, params=params)
+            show_odds_adj = show_odds_raw * (1.0 - params.odds_slippage_rate)
+            show_eri = show_probability * show_odds_adj
+            candidates.append(
+                PredictionTicket(
+                    race_id=race_id,
+                    horse_number=horse_number,
+                    horse_name=horse_name,
+                    bet_type="show",
+                    confidence=round(_clip(show_probability, low=0.0, high=1.0), 4),
+                    expected_return_index=round(show_eri, 4),
+                    recommended_bet_unit=_compute_bet_amount(
+                        show_odds_adj,
+                        params=params,
+                        p_hit=show_probability,
+                    ),
+                    reason=f"複勝EV={show_eri:.3f}(推定複勝確率x調整後オッズ)/{reason_suffix}",
+                )
+            )
+
+    for (hn_1, name_1, wp_1, odds_1, pop_1), (hn_2, name_2, wp_2, odds_2, pop_2) in combinations(top_for_wide, 2):
+        wide_odds_raw = _estimate_wide_odds(odds_1, odds_2, params=params)
+        if wide_odds_raw > params.max_odds_wide:
+            continue
+        show_p_1 = _estimate_show_probability(wp_1, params=params)
+        show_p_2 = _estimate_show_probability(wp_2, params=params)
+        wide_probability = _estimate_wide_pair_probability(
+            show_p_1,
+            show_p_2,
+            params=params,
+            popularity_1=pop_1,
+            popularity_2=pop_2,
+        )
+        wide_odds_adj = wide_odds_raw * (1.0 - params.odds_slippage_rate)
+        wide_eri = wide_probability * wide_odds_adj
+        pair_label = f"{hn_1}-{hn_2}"
+        candidates.append(
+            PredictionTicket(
+                race_id=race_id,
+                horse_number=hn_1,
+                horse_name=name_1,
+                horse_number_2=hn_2,
+                horse_name_2=name_2,
+                bet_type="wide",
+                confidence=round(_clip(wide_probability, low=0.0, high=1.0), 4),
+                expected_return_index=round(wide_eri, 4),
+                recommended_bet_unit=_compute_bet_amount(
+                    wide_odds_adj,
+                    params=params,
+                    p_hit=wide_probability,
+                ),
+                reason=f"ワイド{pair_label} EV={wide_eri:.3f}(推定ペア確率x調整後オッズ)/{reason_suffix}",
+            )
+        )
+
+    return candidates
+
+
+def _resolve_pipeline_predictions_path() -> Path | None:
+    env_path = os.getenv("VANGUARD_PIPELINE_PREDICTIONS_PATH")
+    if env_path:
+        candidate = Path(env_path)
+        if candidate.exists():
+            return candidate
+        logger.warning("指定されたパイプライン予測CSVが存在しない", path=str(candidate))
+
+    candidates = sorted(
+        Path("artifacts/meta_model").glob("**/predictions_meta.csv"),
+        key=lambda p: p.stat().st_mtime_ns,
+    )
+    if not candidates:
+        return None
+    return candidates[-1]
+
+
+def _load_pipeline_predictions() -> pd.DataFrame | None:
+    global _pipeline_predictions_cache
+    global _pipeline_predictions_cache_mtime_ns
+    global _pipeline_predictions_cache_path
+
+    csv_path = _resolve_pipeline_predictions_path()
+    if csv_path is None:
+        return None
+
+    current_mtime_ns = csv_path.stat().st_mtime_ns
+    if (
+        _pipeline_predictions_cache is not None
+        and _pipeline_predictions_cache_path == csv_path
+        and _pipeline_predictions_cache_mtime_ns == current_mtime_ns
+    ):
+        return _pipeline_predictions_cache
+
+    loaded = pd.read_csv(csv_path, usecols=list(_PIPELINE_REQUIRED_COLUMNS))
+    missing = [col for col in _PIPELINE_REQUIRED_COLUMNS if col not in loaded.columns]
+    if missing:
+        logger.warning("パイプライン予測CSVの必須列が不足", path=str(csv_path), missing_columns=missing)
+        return None
+
+    loaded["race_id"] = loaded["race_id"].astype(str)
+    _pipeline_predictions_cache = loaded
+    _pipeline_predictions_cache_path = csv_path
+    _pipeline_predictions_cache_mtime_ns = current_mtime_ns
+    logger.info("パイプライン予測CSVを読み込み", path=str(csv_path), rows=len(loaded))
+    return loaded
+
+
+def _build_pipeline_candidates(
+    detail: RaceDetail, *, params: PortfolioParams
+) -> tuple[list[PredictionTicket], Path | None]:
+    dataset = _load_pipeline_predictions()
+    if dataset is None:
+        return [], None
+
+    race_id = detail.race_id
+    name_by_horse_number = {entry.horse_number: entry.horse_name for entry in detail.entries}
+    pop_by_horse_number: dict[int, float | None] = {
+        entry.horse_number: float(entry.popularity) if entry.popularity is not None else None
+        for entry in detail.entries
+    }
+    race_rows = dataset[dataset["race_id"] == str(race_id)].copy()
+    if race_rows.empty:
+        return [], None
+
+    race_rows = race_rows.dropna(subset=["horse_number", "pred_proba", "odds_t30"])
+    if race_rows.empty:
+        return [], None
+
+    race_rows["horse_number"] = race_rows["horse_number"].astype(int)
+    race_rows["pred_proba"] = race_rows["pred_proba"].astype(float)
+    race_rows["odds_t30"] = race_rows["odds_t30"].astype(float)
+    race_rows = race_rows[race_rows["odds_t30"] > 0]
+    if race_rows.empty:
+        return [], None
+
+    total_pred = float(race_rows["pred_proba"].sum())
+    if total_pred <= 0:
+        return [], _pipeline_predictions_cache_path
+
+    race_rows["win_probability"] = race_rows["pred_proba"] / total_pred
+    race_rows = race_rows.sort_values(["win_probability", "horse_number"], ascending=[False, True]).head(10)
+    runners: list[tuple[int, str, float, float, float | None]] = []
+    for row in race_rows.itertuples(index=False):
+        horse_number = int(row.horse_number)
+        runners.append(
+            (
+                horse_number,
+                name_by_horse_number.get(horse_number, f"{horse_number}番"),
+                float(row.win_probability),
+                float(row.odds_t30),
+                pop_by_horse_number.get(horse_number),
+            )
+        )
+
+    candidates = _build_ticket_candidates(
+        race_id=str(race_id),
+        runners=runners,
+        reason_suffix="predictions_meta.csv由来",
+        params=params,
+    )
+    return candidates, _pipeline_predictions_cache_path
+
+
+def refresh_race_data(*, race_id: str) -> RefreshRaceResponse:
+    """対象レースの最新データを再同期した結果を返す."""
+    detail = get_race_detail(race_id)
+    if detail is None:
+        msg = f"レースが見つからない: {race_id}"
+        raise ValueError(msg)
+
+    snapshot_at = detail.db_data_timestamp.isoformat() if detail.db_data_timestamp is not None else _now_iso()
+    updated_fields = _infer_updated_fields(detail)
+    response = RefreshRaceResponse(
+        race_id=race_id,
+        refresh_status="success",
+        data_version=_build_data_version(race_id=race_id, snapshot_at=snapshot_at),
+        snapshot_at=snapshot_at,
+        updated_fields=updated_fields,
+        warnings=[],
+    )
+    logger.info("最新データ再同期を完了", race_id=race_id, updated_fields=len(updated_fields))
+    return response
+
+
+def start_prediction_job(*, race_id: str, allow_fallback: bool) -> PredictRaceAccepted:
+    """予測ジョブを起動し、受理レスポンスを返す."""
+    detail = get_race_detail(race_id)
+    if detail is None:
+        msg = f"レースが見つからない: {race_id}"
+        raise ValueError(msg)
+
+    started_at = _now_iso()
+    data_version = _build_data_version(race_id=race_id, snapshot_at=started_at)
+    job_id = f"job_{uuid.uuid4().hex[:12]}"
+
+    with _store_lock:
+        _jobs[job_id] = JobStatusResponse(
+            job_id=job_id,
+            status="running",
+            progress_pct=10,
+            race_id=race_id,
+            started_at=started_at,
+        )
+
+    try:
+        payload = _build_prediction_payload(
+            detail=detail, data_version=data_version, snapshot_at=started_at, allow_fallback=allow_fallback
+        )
+        latest = LatestPredictionResponse(
+            race_id=payload.race_id,
+            prediction_version=payload.prediction_version,
+            generated_at=payload.generated_at,
+            data_version=payload.data_version,
+            snapshot_at=payload.snapshot_at,
+            fallback_used=payload.fallback_used,
+            decision=payload.decision,
+            no_bet_reason_code=payload.no_bet_reason_code,
+            no_bet_reason_label=payload.no_bet_reason_label,
+            no_bet_next_action=payload.no_bet_next_action,
+            no_bet_reason_code_by_bet_type=payload.no_bet_reason_code_by_bet_type,
+            no_bet_reason_label_by_bet_type=payload.no_bet_reason_label_by_bet_type,
+            no_bet_next_action_by_bet_type=payload.no_bet_next_action_by_bet_type,
+            no_bet_status_by_bet_type=payload.no_bet_status_by_bet_type,
+            no_bet_reason=payload.no_bet_reason,
+            tickets=payload.tickets,
+            reference_tickets=payload.reference_tickets,
+            strategy_summary=payload.strategy_summary,
+        )
+        with _store_lock:
+            _jobs[job_id] = JobStatusResponse(
+                job_id=job_id,
+                status="succeeded",
+                progress_pct=100,
+                race_id=race_id,
+                started_at=started_at,
+                finished_at=_now_iso(),
+                result=payload,
+                error=None,
+            )
+            _latest_predictions[race_id] = latest
+            race_predictions = _predictions_by_race.setdefault(race_id, {})
+            race_predictions[latest.prediction_version] = latest
+    except ValueError as exc:
+        logger.warning("予測ジョブが失敗", race_id=race_id, error=str(exc))
+        with _store_lock:
+            _jobs[job_id] = JobStatusResponse(
+                job_id=job_id,
+                status="failed",
+                progress_pct=100,
+                race_id=race_id,
+                started_at=started_at,
+                finished_at=_now_iso(),
+                result=None,
+                error=ApiErrorDetail(
+                    code="PREDICTION_FAILED",
+                    message=str(exc),
+                    details={"race_id": race_id},
+                ),
+            )
+
+    return PredictRaceAccepted(
+        job_id=job_id,
+        status="running",
+        race_id=race_id,
+        data_version=data_version,
+        snapshot_at=started_at,
+        fallback_used=False,
+    )
+
+
+def get_job_status(*, job_id: str) -> JobStatusResponse | None:
+    """ジョブ状態を返す."""
+    with _store_lock:
+        job = _jobs.get(job_id)
+    return job
+
+
+def get_latest_prediction(*, race_id: str) -> LatestPredictionResponse | None:
+    """対象レースの直近予測を返す."""
+    with _store_lock:
+        latest = _latest_predictions.get(race_id)
+    return latest
+
+
+def get_prediction_by_version(*, race_id: str, prediction_version: str) -> LatestPredictionResponse | None:
+    """対象レースの指定バージョン予測を返す."""
+    with _store_lock:
+        race_predictions = _predictions_by_race.get(race_id, {})
+        prediction = race_predictions.get(prediction_version)
+    return prediction
+
+
+def _infer_updated_fields(detail: RaceDetail) -> list[str]:
+    updated = ["entries", "odds", "popularity", "body_weight", "weight_diff"]
+    if any(entry.odds is not None for entry in detail.entries):
+        updated.append("odds_confirmed")
+    return updated
+
+
+def _build_prediction_payload(
+    *,
+    detail: RaceDetail,
+    data_version: str,
+    snapshot_at: str,
+    allow_fallback: bool,
+) -> PredictionResultPayload:
+    params = _load_portfolio_params()
+    fallback_used = False
+    show_wide_enabled = _is_show_wide_enabled_for_race(race_id=detail.race_id)
+    limited_release_mode = _is_limited_release_mode()
+    budget_per_race, budget_per_day = _effective_budget_limits(params=params, limited_release_mode=limited_release_mode)
+    ev_thresholds = _ev_threshold_eri(params)
+
+    if limited_release_mode:
+        max_tickets_override: dict[BetType, int] | None = _limited_release_max_tickets_by_type()
+        budget_override: int | None = min(_limited_release_total_budget(), _limited_release_per_race_budget())
+    else:
+        max_tickets_override = None
+        budget_override = None
+
+    pipeline_candidates, pipeline_source_path = _build_pipeline_candidates(detail, params=params)
+    if pipeline_candidates:
+        if not show_wide_enabled:
+            pipeline_candidates = [x for x in pipeline_candidates if x.bet_type == "win"]
+        executable_candidates = [x for x in pipeline_candidates if x.expected_return_index >= ev_thresholds[x.bet_type]]
+        tickets = _select_tickets_with_risk_control(
+            executable_candidates,
+            params=params,
+            total_budget_override=budget_override,
+            max_tickets_by_type_override=max_tickets_override,
+        )
+        tickets = _apply_daily_budget_limit(race_date=detail.race_date, tickets=tickets)
+        reference_candidates = [x for x in pipeline_candidates if x.expected_return_index < ev_thresholds[x.bet_type]]
+        total_bet = sum(x.recommended_bet_unit for x in tickets)
+
+        if tickets:
+            decision: PredictionDecision = "BET"
+            no_bet_reason_code: NoBetReasonCode | None = None
+            no_bet_reason_label: str | None = None
+            no_bet_next_action: str | None = None
+            no_bet_reason_code_by_bet_type: dict[BetType, NoBetReasonCode] | None = None
+            no_bet_reason_label_by_bet_type: dict[BetType, str] | None = None
+            no_bet_next_action_by_bet_type: dict[BetType, str] | None = None
+            no_bet_status_by_bet_type: dict[BetType, NoBetStatus] | None = None
+            no_bet_reason: str | None = None
+            reference_tickets: list[PredictionTicket] | None = None
+        else:
+            decision = "NO_BET"
+            no_bet_reason_code = "EV_BELOW_THRESHOLD"
+            no_bet_reason_label = get_no_bet_reason_label(no_bet_reason_code)
+            no_bet_next_action = get_no_bet_next_action(no_bet_reason_code)
+            no_bet_reason_code_by_bet_type = {
+                "win": "WIN_EV_BELOW_THRESHOLD",
+                "show": "SHOW_EV_BELOW_THRESHOLD",
+                "wide": "WIDE_EV_BELOW_THRESHOLD",
+            }
+            no_bet_reason_label_by_bet_type = build_no_bet_reason_label_by_bet_type(no_bet_reason_code_by_bet_type)
+            no_bet_next_action_by_bet_type = build_no_bet_next_action_by_bet_type(no_bet_reason_code_by_bet_type)
+            no_bet_status_by_bet_type = build_no_bet_status_by_bet_type(no_bet_reason_code_by_bet_type)
+            no_bet_reason = "期待値しきい値未達のため見送り"
+            reference_tickets = (
+                sorted(
+                    reference_candidates,
+                    key=lambda x: (-x.expected_return_index, -x.confidence, x.horse_number),
+                )
+                or None
+            )
+
+        summary = PredictionStrategySummary(
+            strategy_name="portfolio_opt_pipeline",
+            n_tickets=len(tickets),
+            total_recommended_bet=total_bet,
+            budget_per_race=budget_per_race,
+            budget_per_day=budget_per_day,
+            caution_message="本結果は参考情報であり、最終判断は利用者が行うこと",
+            source_path=str(pipeline_source_path) if pipeline_source_path is not None else None,
+        )
+        return PredictionResultPayload(
+            race_id=detail.race_id,
+            prediction_version=f"pred_{uuid.uuid4().hex[:8]}",
+            generated_at=_now_iso(),
+            data_version=data_version,
+            snapshot_at=snapshot_at,
+            fallback_used=fallback_used,
+            decision=decision,
+            no_bet_reason_code=no_bet_reason_code,
+            no_bet_reason_label=no_bet_reason_label,
+            no_bet_next_action=no_bet_next_action,
+            no_bet_reason_code_by_bet_type=no_bet_reason_code_by_bet_type,
+            no_bet_reason_label_by_bet_type=no_bet_reason_label_by_bet_type,
+            no_bet_next_action_by_bet_type=no_bet_next_action_by_bet_type,
+            no_bet_status_by_bet_type=no_bet_status_by_bet_type,
+            no_bet_reason=no_bet_reason,
+            tickets=tickets,
+            reference_tickets=reference_tickets,
+            strategy_summary=summary,
+        )
+
+    entries_with_odds = [x for x in detail.entries if x.odds is not None]
+    target_entries: list[RaceEntry]
+    if entries_with_odds:
+        target_entries = sorted(entries_with_odds, key=lambda x: x.odds or 9999.0)
+    else:
+        if not allow_fallback:
+            return _build_no_bet_payload(
+                detail=detail,
+                data_version=data_version,
+                snapshot_at=snapshot_at,
+                fallback_used=False,
+                reason_code="ODDS_UNAVAILABLE",
+                reason="オッズ情報が取得できないため見送り",
+                budget_per_race=budget_per_race,
+                budget_per_day=budget_per_day,
+            )
+        target_entries = list(detail.entries)
+        fallback_used = True
+    if not target_entries:
+        return _build_no_bet_payload(
+            detail=detail,
+            data_version=data_version,
+            snapshot_at=snapshot_at,
+            fallback_used=fallback_used,
+            reason_code="EMPTY_ENTRIES",
+            reason="出馬情報が存在しないため見送り",
+            budget_per_race=budget_per_race,
+            budget_per_day=budget_per_day,
+        )
+
+    runners: list[tuple[int, str, float, float, float | None]] = []
+    normalized = sorted(target_entries, key=lambda x: x.odds if x.odds is not None else 9999.0)[:10]
+    inv_sum = sum(1.0 / max((entry.odds if entry.odds is not None else 9999.0), 1.0) for entry in normalized)
+    if inv_sum <= 0:
+        inv_sum = float(len(normalized))
+    for entry in normalized:
+        odds = float(entry.odds if entry.odds is not None else 9999.0)
+        win_probability = (1.0 / max(odds, 1.0)) / inv_sum
+        pop = float(entry.popularity) if entry.popularity is not None else None
+        runners.append((entry.horse_number, entry.horse_name, win_probability, odds, pop))
+
+    all_candidates = _build_ticket_candidates(
+        race_id=detail.race_id,
+        runners=runners,
+        reason_suffix="当日オッズ近似由来",
+        params=params,
+    )
+    if not show_wide_enabled:
+        all_candidates = [x for x in all_candidates if x.bet_type == "win"]
+    executable_candidates = [x for x in all_candidates if x.expected_return_index >= ev_thresholds[x.bet_type]]
+    tickets = _select_tickets_with_risk_control(
+        executable_candidates,
+        params=params,
+        total_budget_override=budget_override,
+        max_tickets_by_type_override=max_tickets_override,
+    )
+    tickets = _apply_daily_budget_limit(race_date=detail.race_date, tickets=tickets)
+    reference_candidates = [x for x in all_candidates if x.expected_return_index < ev_thresholds[x.bet_type]]
+
+    total_bet = sum(x.recommended_bet_unit for x in tickets)
+    decision: PredictionDecision
+    no_bet_reason_code: NoBetReasonCode | None
+    no_bet_reason_label: str | None
+    no_bet_next_action: str | None
+    no_bet_reason_code_by_bet_type: dict[BetType, NoBetReasonCode] | None
+    no_bet_reason_label_by_bet_type: dict[BetType, str] | None
+    no_bet_next_action_by_bet_type: dict[BetType, str] | None
+    no_bet_status_by_bet_type: dict[BetType, NoBetStatus] | None
+    no_bet_reason: str | None
+    reference_tickets: list[PredictionTicket] | None
+    if tickets:
+        decision = "BET"
+        no_bet_reason_code = None
+        no_bet_reason_label = None
+        no_bet_next_action = None
+        no_bet_reason_code_by_bet_type = None
+        no_bet_reason_label_by_bet_type = None
+        no_bet_next_action_by_bet_type = None
+        no_bet_status_by_bet_type = None
+        no_bet_reason = None
+        reference_tickets = None
+    else:
+        decision = "NO_BET"
+        no_bet_reason_code = "EV_BELOW_THRESHOLD"
+        no_bet_reason_label = get_no_bet_reason_label(no_bet_reason_code)
+        no_bet_next_action = get_no_bet_next_action(no_bet_reason_code)
+        no_bet_reason_code_by_bet_type = {
+            "win": "WIN_EV_BELOW_THRESHOLD",
+            "show": "SHOW_EV_BELOW_THRESHOLD",
+            "wide": "WIDE_EV_BELOW_THRESHOLD",
+        }
+        no_bet_reason_label_by_bet_type = build_no_bet_reason_label_by_bet_type(no_bet_reason_code_by_bet_type)
+        no_bet_next_action_by_bet_type = build_no_bet_next_action_by_bet_type(no_bet_reason_code_by_bet_type)
+        no_bet_status_by_bet_type = build_no_bet_status_by_bet_type(no_bet_reason_code_by_bet_type)
+        no_bet_reason = "期待値しきい値未達のため見送り"
+        reference_tickets = (
+            sorted(
+                reference_candidates,
+                key=lambda x: (-x.expected_return_index, -x.confidence, x.horse_number),
+            )
+            or None
+        )
+    strategy_name = "portfolio_opt_limited" if limited_release_mode else "portfolio_opt_fallback"
+    summary = PredictionStrategySummary(
+        strategy_name=strategy_name,
+        n_tickets=len(tickets),
+        total_recommended_bet=total_bet,
+        budget_per_race=budget_per_race,
+        budget_per_day=budget_per_day,
+        caution_message="本結果は参考情報であり、最終判断は利用者が行うこと",
+        source_path=None,
+    )
+    return PredictionResultPayload(
+        race_id=detail.race_id,
+        prediction_version=f"pred_{uuid.uuid4().hex[:8]}",
+        generated_at=_now_iso(),
+        data_version=data_version,
+        snapshot_at=snapshot_at,
+        fallback_used=fallback_used,
+        decision=decision,
+        no_bet_reason_code=no_bet_reason_code,
+        no_bet_reason_label=no_bet_reason_label,
+        no_bet_next_action=no_bet_next_action,
+        no_bet_reason_code_by_bet_type=no_bet_reason_code_by_bet_type,
+        no_bet_reason_label_by_bet_type=no_bet_reason_label_by_bet_type,
+        no_bet_next_action_by_bet_type=no_bet_next_action_by_bet_type,
+        no_bet_status_by_bet_type=no_bet_status_by_bet_type,
+        no_bet_reason=no_bet_reason,
+        tickets=tickets,
+        reference_tickets=reference_tickets,
+        strategy_summary=summary,
+    )
+
+
+def _build_no_bet_payload(
+    *,
+    detail: RaceDetail,
+    data_version: str,
+    snapshot_at: str,
+    fallback_used: bool,
+    reason_code: NoBetReasonCode,
+    reason: str,
+    budget_per_race: int,
+    budget_per_day: int,
+) -> PredictionResultPayload:
+    reason_code_by_bet_type: dict[BetType, NoBetReasonCode] = {bet_type: reason_code for bet_type in ALL_BET_TYPES}
+    summary = PredictionStrategySummary(
+        strategy_name="portfolio_opt_nobet",
+        n_tickets=0,
+        total_recommended_bet=0,
+        budget_per_race=budget_per_race,
+        budget_per_day=budget_per_day,
+        caution_message="本結果は参考情報であり、最終判断は利用者が行うこと",
+        source_path=None,
+    )
+    return PredictionResultPayload(
+        race_id=detail.race_id,
+        prediction_version=f"pred_{uuid.uuid4().hex[:8]}",
+        generated_at=_now_iso(),
+        data_version=data_version,
+        snapshot_at=snapshot_at,
+        fallback_used=fallback_used,
+        decision="NO_BET",
+        no_bet_reason_code=reason_code,
+        no_bet_reason_label=get_no_bet_reason_label(reason_code),
+        no_bet_next_action=get_no_bet_next_action(reason_code),
+        no_bet_reason_code_by_bet_type=reason_code_by_bet_type,
+        no_bet_reason_label_by_bet_type=build_no_bet_reason_label_by_bet_type(reason_code_by_bet_type),
+        no_bet_next_action_by_bet_type=build_no_bet_next_action_by_bet_type(reason_code_by_bet_type),
+        no_bet_status_by_bet_type=build_no_bet_status_by_bet_type(reason_code_by_bet_type),
+        no_bet_reason=reason,
+        tickets=[],
+        reference_tickets=None,
+        strategy_summary=summary,
+    )

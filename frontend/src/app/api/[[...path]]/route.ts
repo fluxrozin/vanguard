@@ -9,9 +9,10 @@ type RouteContext = {
 
 export const dynamic = "force-dynamic";
 
-export async function GET(
+async function forwardRequest(
   request: Request,
   context: RouteContext,
+  method: "GET" | "POST",
 ): Promise<Response> {
   const { path } = await context.params;
   if (!path || path.length === 0) {
@@ -20,12 +21,18 @@ export async function GET(
 
   const query = new URL(request.url).search;
   const targetUrl = `${BACKEND_BASE}/${path.join("/")}${query}`;
+  const hasJsonBody = method === "POST";
+  const body = hasJsonBody ? await request.text() : undefined;
 
   try {
     const upstream = await fetch(targetUrl, {
-      method: "GET",
+      method,
       cache: "no-store",
-      headers: { accept: "application/json" },
+      headers: {
+        accept: "application/json",
+        ...(hasJsonBody ? { "content-type": "application/json" } : {}),
+      },
+      body,
     });
 
     const data = await upstream.arrayBuffer();
@@ -42,4 +49,18 @@ export async function GET(
       { status: 502 },
     );
   }
+}
+
+export async function GET(
+  request: Request,
+  context: RouteContext,
+): Promise<Response> {
+  return forwardRequest(request, context, "GET");
+}
+
+export async function POST(
+  request: Request,
+  context: RouteContext,
+): Promise<Response> {
+  return forwardRequest(request, context, "POST");
 }

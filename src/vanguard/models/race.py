@@ -133,3 +133,7 @@ class RaceDetail(BaseModel):
     grade: str = ""
     starter_count: int
     entries: list[RaceEntry]
+    db_data_timestamp: datetime.datetime | None = None
+    db_data_timestamp_min: datetime.datetime | None = None
+    db_data_timestamp_max: datetime.datetime | None = None
+    db_timestamp_source: str | None = None

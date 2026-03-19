@@ -81,7 +81,7 @@
 
 ## 8. 受入条件（CG-3完了条件）
 
-1. 本仕様が `roadmap.md` / `model-and-text-protocol.md` / `betting-strategy.md` / `docs/README.md` から参照可能であること。
+1. 本仕様が `roadmap.md` / `model-and-text-protocol.md` / `betting-optimization-design.md` / `docs/README.md` から参照可能であること。
 2. 監査CSVのスキーマが文書化され、次担当者が再現可能であること。
 3. 本仕様に反する運用（帯域未集計でのGo昇格）を禁止すること。
 
@@ -115,7 +115,7 @@
 
 ### 9.4 運用ルール
 
-1. v0 を変更する場合は `roadmap.md` / `model-and-text-protocol.md` / `betting-strategy.md` / `docs/README.md` を同時改訂する。
+1. v0 を変更する場合は `roadmap.md` / `model-and-text-protocol.md` / `betting-optimization-design.md` / `docs/README.md` を同時改訂する。
 2. 長期学習で改善しても、採用判定は近年窓ゲートを優先する。
 3. v0 外の研究特徴は研究トラックでのみ評価し、本番トラックへ直結しない。
 
