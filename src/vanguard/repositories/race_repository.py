@@ -23,6 +23,8 @@ class RaceDateRow(TypedDict):
 class RaceSummaryRow(TypedDict):
     race_id: str
     race_name: str
+    race_name_short_10: str | None
+    race_name_netkeiba: str | None
     course_cd: str
     track_cd: str
     distance: int
@@ -52,6 +54,8 @@ class RaceEntryRow(TypedDict):
 class RaceInfoRow(TypedDict):
     race_id: str
     race_name: str
+    race_name_short_10: str | None
+    race_name_netkeiba: str | None
     race_date: datetime.date
     course_cd: str
     track_cd: str
@@ -79,6 +83,8 @@ _SQL_RACES_BY_DATE = """
 SELECT
     r.race_id,
     COALESCE(r.race_name, '') AS race_name,
+    r.race_name_short_10,
+    r.race_name_netkeiba,
     r.course_cd,
     r.track_cd,
     r.distance,
@@ -108,6 +114,8 @@ _SQL_RACE_INFO = """
 SELECT
     r.race_id,
     COALESCE(r.race_name, '') AS race_name,
+    r.race_name_short_10,
+    r.race_name_netkeiba,
     r.race_date,
     r.course_cd,
     r.track_cd,
@@ -132,7 +140,7 @@ WHERE r.race_id = %s
 LIMIT 1
 """
 
-_SQL_RACE_ENTRIES = """
+_SQL_RACE_ENTRIES_LEGACY = """
 SELECT
     re.bracket_number,
     re.horse_number,
@@ -151,6 +159,64 @@ FROM race_entries re
 WHERE re.race_id = %s
   AND re.is_cancelled = false
   AND re.exception_cd = '0'
+ORDER BY re.horse_number
+"""
+
+_SQL_RACE_ENTRIES_WITH_DIVISION = """
+WITH entry_base AS (
+    SELECT
+        re.bracket_number,
+        re.horse_number,
+        re.horse_name,
+        re.horse_sex_cd,
+        re.horse_age,
+        re.jockey_name,
+        re.jockey_cd,
+        re.trainer_name,
+        re.trainer_cd,
+        re.impost_weight,
+        re.body_weight,
+        re.weight_diff,
+        re.weight_diff_sign,
+        re.odds,
+        re.popularity,
+        re.data_division
+    FROM race_entries re
+    WHERE re.race_id = %s
+      AND re.is_cancelled = false
+      AND re.exception_cd = '0'
+),
+preferred_division AS (
+    SELECT CASE
+        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '4') THEN '4'
+        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '5') THEN '5'
+        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '7') THEN '7'
+        ELSE NULL
+    END AS data_division
+)
+SELECT
+    re.bracket_number,
+    re.horse_number,
+    re.horse_name,
+    re.horse_sex_cd,
+    re.horse_age,
+    COALESCE(re.jockey_name, re.jockey_cd) AS jockey_name,
+    COALESCE(re.trainer_name, re.trainer_cd) AS trainer_name,
+    re.impost_weight,
+    re.body_weight,
+    re.weight_diff,
+    re.weight_diff_sign,
+    re.odds,
+    re.popularity
+FROM entry_base re
+CROSS JOIN preferred_division pd
+WHERE (
+    pd.data_division IS NOT NULL
+    AND re.data_division = pd.data_division
+) OR (
+    pd.data_division IS NULL
+    AND COALESCE(re.data_division, '') <> '1'
+)
 ORDER BY re.horse_number
 """
 
@@ -200,8 +266,77 @@ def fetch_race_entries(race_id: str) -> list[RaceEntryRow]:
     """指定レースの出馬表を取得する."""
     try:
         with get_connection() as conn, _dict_cursor(conn) as cur:
-            cur.execute(_SQL_RACE_ENTRIES, (race_id,))
+            if _has_column(conn, table_name="race_entries", column_name="data_division"):
+                cur.execute(_SQL_RACE_ENTRIES_WITH_DIVISION, (race_id,))
+            else:
+                cur.execute(_SQL_RACE_ENTRIES_LEGACY, (race_id,))
             return [dict(row) for row in cur.fetchall()]  # type: ignore[misc]
     except Exception as e:
         logger.error("出馬表の取得に失敗", error=str(e), race_id=race_id)
         raise QueryError(f"出馬表の取得に失敗: {e}") from e
+
+
+def _has_column(
+    conn: psycopg2.extensions.connection,
+    *,
+    table_name: str,
+    column_name: str,
+) -> bool:
+    sql = """
+    SELECT 1
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = %s
+      AND column_name = %s
+    LIMIT 1
+    """
+    with _dict_cursor(conn) as cur:
+        cur.execute(sql, (table_name, column_name))
+        return cur.fetchone() is not None
+
+
+def fetch_race_data_timestamp(
+    race_id: str,
+) -> tuple[datetime.datetime | None, datetime.datetime | None, str | None]:
+    """race_id に紐づく DB 最終更新時刻を返す.
+
+    返り値:
+        (min_timestamp, max_timestamp, source)
+        source は採用した列の識別子(例: race_entries.updated_at)である。
+        取得できない場合は (None, None, None) を返す。
+    """
+    candidate_specs = [
+        ("race_entries", "updated_at", True),
+        ("races", "updated_at", False),
+        ("race_entries", "created_at", True),
+        ("races", "created_at", False),
+    ]
+    try:
+        with get_connection() as conn:
+            for table_name, column_name, is_entry_table in candidate_specs:
+                if not _has_column(conn, table_name=table_name, column_name=column_name):
+                    continue
+                if is_entry_table:
+                    sql = f"""
+                    SELECT MIN({column_name}) AS min_ts, MAX({column_name}) AS max_ts
+                    FROM race_entries
+                    WHERE race_id = %s
+                    """
+                else:
+                    sql = f"""
+                    SELECT MIN({column_name}) AS min_ts, MAX({column_name}) AS max_ts
+                    FROM races
+                    WHERE race_id = %s
+                    """
+                with _dict_cursor(conn) as cur:
+                    cur.execute(sql, (race_id,))
+                    row = cur.fetchone()
+                min_ts = row.get("min_ts") if row else None
+                max_ts = row.get("max_ts") if row else None
+                if isinstance(min_ts, datetime.datetime) and isinstance(max_ts, datetime.datetime):
+                    # 優先順フォールバックで最初に取得できた列を返す。
+                    return min_ts, max_ts, f"{table_name}.{column_name}"
+            return None, None, None
+    except Exception as e:
+        logger.warning("DB最終更新時刻の取得に失敗したため省略", race_id=race_id, error=str(e))
+        return None, None, None

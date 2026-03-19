@@ -2,6 +2,7 @@
 
 import datetime
 import time
+import unicodedata
 from threading import Lock
 
 import structlog
@@ -19,6 +20,7 @@ from vanguard.models.race import (
     RaceSummary,
 )
 from vanguard.repositories.race_repository import (
+    fetch_race_data_timestamp,
     fetch_race_dates,
     fetch_race_entries,
     fetch_race_info,
@@ -53,10 +55,44 @@ def _resolve_track_type(track_cd: str) -> str:
     return TRACK_TYPES.get(track_cd, "芝" if int(track_cd) < 50 else "ダ")
 
 
-def _build_race_name(raw_name: str, race_number: int) -> str:
-    """レース名を構築する。名前が空なら 'N R' 形式にする."""
-    if raw_name:
-        return raw_name
+def _build_race_name(
+    raw_name: str,
+    race_number: int,
+    *,
+    race_name_short_10: str | None = None,
+    race_name_netkeiba: str | None = None,
+) -> str:
+    """レース名を構築する.
+
+    優先順:
+    1. race_name(17文字以上なら race_name_short_10 へフォールバック)
+    2. race_name_short_10
+    3. race_name_netkeiba
+    4. `N R` 形式
+    """
+
+    def _normalize_name(value: str | None) -> str:
+        if value is None:
+            return ""
+        # 全角英数は半角へ正規化する。
+        return unicodedata.normalize("NFKC", value).strip()
+
+    normalized_raw = _normalize_name(raw_name)
+    normalized_short = _normalize_name(race_name_short_10)
+    normalized_netkeiba = _normalize_name(race_name_netkeiba)
+
+    if normalized_raw:
+        if len(normalized_raw) <= 16:
+            return normalized_raw
+        if normalized_short:
+            return normalized_short
+        if normalized_netkeiba:
+            return normalized_netkeiba
+        return normalized_raw
+    if normalized_short:
+        return normalized_short
+    if normalized_netkeiba:
+        return normalized_netkeiba
     return f"{race_number}R"
 
 
@@ -89,7 +125,12 @@ def get_races_by_date(race_date: datetime.date) -> list[RaceSummary]:
         results.append(
             RaceSummary(
                 race_id=row["race_id"],
-                race_name=_build_race_name(row["race_name"] or "", race_number),
+                race_name=_build_race_name(
+                    row["race_name"] or "",
+                    race_number,
+                    race_name_short_10=row.get("race_name_short_10"),
+                    race_name_netkeiba=row.get("race_name_netkeiba"),
+                ),
                 race_number=race_number,
                 course_cd=row["course_cd"],
                 course_name=COURSE_NAMES.get(row["course_cd"], row["course_cd"]),
@@ -132,9 +173,15 @@ def get_race_detail(race_id: str) -> RaceDetail | None:
     ]
 
     race_number = _extract_race_number(info["race_id"])
+    db_data_timestamp_min, db_data_timestamp_max, db_timestamp_source = fetch_race_data_timestamp(race_id)
     return RaceDetail(
         race_id=info["race_id"],
-        race_name=_build_race_name(info["race_name"] or "", race_number),
+        race_name=_build_race_name(
+            info["race_name"] or "",
+            race_number,
+            race_name_short_10=info.get("race_name_short_10"),
+            race_name_netkeiba=info.get("race_name_netkeiba"),
+        ),
         race_number=race_number,
         race_date=info["race_date"],
         course_name=COURSE_NAMES.get(info["course_cd"], info["course_cd"]),
@@ -145,4 +192,8 @@ def get_race_detail(race_id: str) -> RaceDetail | None:
         grade=GRADE_NAMES.get(info.get("grade_cd") or "", ""),
         starter_count=info.get("starter_count") or 0,
         entries=entries,
+        db_data_timestamp=db_data_timestamp_max,
+        db_data_timestamp_min=db_data_timestamp_min,
+        db_data_timestamp_max=db_data_timestamp_max,
+        db_timestamp_source=db_timestamp_source,
     )

@@ -1,48 +1,40 @@
-export interface RaceDate {
-  race_date: string;
-}
+import type { components, paths } from "./types.generated";
 
-export interface RaceSummary {
-  race_id: string;
-  race_name: string;
-  race_number: number;
-  course_cd: string;
-  course_name: string;
-  start_time: string;
-  track_type: string;
-  distance: number;
-  track_condition: string;
-  weather: string;
-  grade: string;
-  starter_count: number;
-}
+type Schemas = components["schemas"];
+type ApiPaths = paths;
 
-export interface RaceEntry {
-  bracket_number: number;
-  horse_number: number;
-  horse_name: string;
-  sex: string;
-  age: number;
-  jockey_name: string;
-  trainer_name: string;
-  impost_weight: number;
-  body_weight: number | null;
-  weight_diff: string;
-  odds: number | null;
-  popularity: number | null;
-}
+type RaceDatesResponse =
+  ApiPaths["/api/races/dates"]["get"]["responses"][200]["content"]["application/json"];
+type RacesResponse =
+  ApiPaths["/api/races"]["get"]["responses"][200]["content"]["application/json"];
+type RaceDetailResponse =
+  ApiPaths["/api/races/{race_id}"]["get"]["responses"][200]["content"]["application/json"];
+type RefreshRaceResponse200 =
+  ApiPaths["/api/races/{race_id}/refresh"]["post"]["responses"][200]["content"]["application/json"];
+type PredictRaceRequestBody =
+  ApiPaths["/api/races/{race_id}/predict"]["post"]["requestBody"]["content"]["application/json"];
+type PredictRaceAccepted202 =
+  ApiPaths["/api/races/{race_id}/predict"]["post"]["responses"][202]["content"]["application/json"];
+type JobStatusResponse200 =
+  ApiPaths["/api/jobs/{job_id}"]["get"]["responses"][200]["content"]["application/json"];
+type LatestPredictionResponse200 =
+  ApiPaths["/api/races/{race_id}/prediction/latest"]["get"]["responses"][200]["content"]["application/json"];
+type PredictionByVersionResponse200 =
+  ApiPaths["/api/races/{race_id}/prediction/{prediction_version}"]["get"]["responses"][200]["content"]["application/json"];
 
-export interface RaceDetail {
-  race_id: string;
-  race_name: string;
-  race_number: number;
-  race_date: string;
-  course_name: string;
-  track_type: string;
-  distance: number;
-  track_condition: string;
-  weather: string;
-  grade: string;
-  starter_count: number;
-  entries: RaceEntry[];
-}
+export type RaceDate = RaceDatesResponse[number];
+export type RaceSummary = RacesResponse[number];
+export type RaceEntry = Schemas["RaceEntry"];
+export type RaceDetail = RaceDetailResponse;
+export type RefreshRaceResponse = RefreshRaceResponse200;
+export type PredictRaceRequest = PredictRaceRequestBody;
+export type PredictRaceRequestInput = Partial<PredictRaceRequest>;
+
+export type PredictRaceAccepted = PredictRaceAccepted202;
+export type PredictionTicket = Schemas["PredictionTicket"];
+export type PredictionStrategySummary = Schemas["PredictionStrategySummary"];
+export type PredictionResultPayload = Schemas["PredictionResultPayload"];
+export type ApiErrorDetail = Schemas["ApiErrorDetail"];
+export type JobStatusResponse = JobStatusResponse200;
+export type LatestPredictionResponse = LatestPredictionResponse200;
+export type PredictionByVersionResponse = PredictionByVersionResponse200;

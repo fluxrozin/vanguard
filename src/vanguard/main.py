@@ -3,6 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from vanguard.api.routes.predictions import router as predictions_router
 from vanguard.api.routes.races import router as races_router
 
 app = FastAPI(
@@ -27,3 +28,4 @@ app.add_middleware(
 )
 
 app.include_router(races_router, prefix="/api")
+app.include_router(predictions_router, prefix="/api")

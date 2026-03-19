@@ -13,7 +13,7 @@
 
 - `docs/analysis/roadmap.md`
 - `docs/analysis/model-and-text-protocol.md`
-- `docs/analysis/betting-strategy.md`
+- `docs/architecture/betting-optimization-design.md`
 - `docs/README.md`
 
 ### 2.2 設定ファイル

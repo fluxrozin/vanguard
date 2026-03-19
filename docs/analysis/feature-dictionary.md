@@ -291,4 +291,4 @@
 
 1. 特徴量を追加・削除した場合は `features.py` を正本として本書を更新すること。
 2. 既存カラム名の変更時は `model.py` と `profitability_runner.py` の設定互換を同時確認すること。
-3. 追加特徴は `analysis/evidence` に効果検証を残し、採用可否は `analysis/00` に反映すること。
+3. 追加特徴は `analysis/evidence` に効果検証を残し、採用可否は `docs/analysis/roadmap.md` と `docs/analysis/operations-guide.md` に反映すること。

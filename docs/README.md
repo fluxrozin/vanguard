@@ -5,24 +5,24 @@
 
 ## 1. 正本ドキュメント一覧
 
-### 1.1 分析プロトコル
+### 1.1 分析・運用プロトコル
 
 | ファイル                              | 内容                                         |
 | ------------------------------------- | -------------------------------------------- |
-| `analysis/roadmap.md`                 | 意思決定・フェーズ進捗・残タスク・採用ゲート |
+| `analysis/roadmap.md`                 | 統合計画の正本（M0〜M5、P0〜P3、採用ゲート） |
 | `analysis/model-and-text-protocol.md` | モデル選定・テキスト特徴量の運用規約         |
-| `analysis/betting-strategy.md`        | 戦略選定・執行制約・リスク制御               |
 | `analysis/feature-dictionary.md`      | 特徴量一覧（コード根拠付き）                 |
-| `analysis/operations-guide.md`        | 週次運用チェック・障害対応・根本改善計画     |
+| `analysis/operations-guide.md`        | 週次運用手順・停止復旧・計画実行手順         |
 
-### 1.2 アーキテクチャ
+### 1.2 システムアーキテクチャ
 
-| ファイル                               | 内容                                   |
-| -------------------------------------- | -------------------------------------- |
-| `architecture/system-design.md`        | システム全体設計・予測アルゴリズム仕様 |
-| `architecture/data-platform-design.md` | DB/ETL/データ契約の統合設計            |
-| `architecture/api-contract.md`         | API 契約（エンドポイント・入出力）     |
-| `architecture/webui-guide.md`          | WebUI 技術選定・運用手順・CI/CD        |
+| ファイル                                      | 内容                                   |
+| --------------------------------------------- | -------------------------------------- |
+| `architecture/system-design.md`               | システム全体設計・予測アルゴリズム仕様 |
+| `architecture/data-platform-design.md`        | DB/ETL/データ契約の統合設計            |
+| `architecture/api-contract.md`                | API 契約（現行 + WebUI実運用向け拡張） |
+| `architecture/webui-guide.md`                 | WebUI 技術選定・運用手順・画面設計     |
+| `architecture/betting-optimization-design.md` | 馬券購入最適化戦略の正本（戦略統合先） |
 
 ### 1.3 証跡
 
@@ -34,29 +34,29 @@
 
 1. `analysis/roadmap.md`
 2. `analysis/model-and-text-protocol.md`
-3. `analysis/betting-strategy.md`
+3. `architecture/betting-optimization-design.md`
 4. `analysis/feature-dictionary.md`
 5. `analysis/operations-guide.md`
 6. 必要な証跡ファイル
 
 ## 3. 開発者引継ぎショートカット
 
-次担当者は以下の順で確認すると、`T4.5-03` の現状を最短で再現できる。
+次担当者は以下の順で確認すると、現行計画（M0〜M5）を最短で再現できる。
 
 1. 意思決定と最終判定:
-   - `roadmap.md` の `2`（現在地）、`5`（残タスク）
+   - `roadmap.md` の `4`（計画体系）、`5`（優先度別バックログ）
 2. モデル選定詳細:
    - `model-and-text-protocol.md` の `6.13`, `6.14`, `6.15`
 3. 執行運用詳細:
-   - `betting-strategy.md` の `6.5`, `6.6`, `6.7`
+   - `betting-optimization-design.md` の `5A`（T-30 ロバスト最適化）、`16`（段階導入計画）
 4. テキスト連携ルール:
    - `model-and-text-protocol.md` の `13`（T4.5-03同期ルール）
 5. 運用前チェック判定:
    - `roadmap.md` の `7`
    - `model-and-text-protocol.md` の `12.2`, `12.3`, `12.4`
-   - `betting-strategy.md` の `6.7`, `6.8`, `12.4`, `12.5`
+   - `betting-optimization-design.md` の `5A.6`, `18`, `19`
 6. 受入運用手順:
-   - `operations-guide.md`
+   - `operations-guide.md` の Part 1〜Part 3
 7. 監査証跡:
    - `docs/analysis/evidence/phase45/t503-e2e-expansion-report.md`
    - `docs/analysis/evidence/phase45/operation-guardrail-integration-report.md`
@@ -120,7 +120,7 @@
 - オッズ時点の正本は `T-30 (snapshots.t6)` を維持する。
 - 採用ゲート閾値（`ROI/DD/bets`）は現行値を据え置く。
 - `T4.5-03` のテキスト特徴連携規約は `model-and-text-protocol.md` の「13. T4.5-03同期ルール」を正本とする。
-- 運用移行判定は `roadmap.md` / `model-and-text-protocol.md` / `betting-strategy.md` の三点同期を必須とする。
+- 運用移行判定は `roadmap.md` / `model-and-text-protocol.md` / `betting-optimization-design.md` の三点同期を必須とする。
 - `E-17` 運用中の判定ステータスは `Conditional Go` とし、フォワード件数蓄積と動的スリッページ設計完了まで `Go` へ昇格しない。
 - 動的スリッページの帯域仕様は `E-18` を正本とする。
 - 長期学習データ生成は `E-19` を正本参照とする。
@@ -129,7 +129,7 @@
 
 ## 6. 正本への証跡マージ方針
 
-主要正本（`roadmap.md`, `model-and-text-protocol.md`, `betting-strategy.md`）には、証跡本文の要約を以下の粒度で常設する。
+主要正本（`roadmap.md`, `model-and-text-protocol.md`, `betting-optimization-design.md`）には、証跡本文の要約を以下の粒度で常設する。
 
 1. **意思決定要約**: 各章末に `E-xx` と結論（1行）を記載する。
 2. **実行再現情報**: 主要コマンド・設定ファイル・成果物パスを記載する。
@@ -137,7 +137,7 @@
 
 更新ルール:
 
-- 証跡更新時は同時に `roadmap.md`、`model-and-text-protocol.md`、`betting-strategy.md` の証跡概要を更新する。
+- 証跡更新時は同時に `roadmap.md`、`model-and-text-protocol.md`、`betting-optimization-design.md` の証跡概要を更新する。
 - 設定変更を伴う運用ルール更新時は、`configs/backtest` と `src/vanguard/analysis/meta_model_*` の実装反映記録を正本へ追記する。
 
 ### 6.1 実装反映状況（2026-03-09）
@@ -147,7 +147,7 @@
 - 正本記録:
   - `roadmap.md` の `7`
   - `model-and-text-protocol.md` の `12.5`
-  - `betting-strategy.md` の `6.9`, `12.6`
+  - `betting-optimization-design.md` の `5A.7`, `14`
 - 設定:
   - `configs/backtest/meta_model_optimizer_t503_proxy_long_2023_2025_v2.toml`
   - `configs/backtest/meta_model_t503_proxy_long_best63_seed{7,21,42,84,168}.toml`
@@ -155,20 +155,36 @@
   - `src/vanguard/analysis/meta_model_optimizer.py`
   - `src/vanguard/analysis/meta_model_runner.py`
 
+### 6.2 実装反映状況（2026-03-18〜19）
+
+E-22〜E-26 による本番昇格と API 統合を反映済みである。
+
+- 現行本番設定:
+  - `configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml`
+- 変更内容:
+  - E-22: DM/TM+burden Stage 2 統合で本番昇格した
+  - E-23: Split Odds Architecture 導入により `correction_factor_reference = 1.0` に再ベースライン化した
+  - E-25: 種牡馬 PiT 産駒成績 7 特徴量を Stage 1 に採用した
+  - E-26: Stage 2 特徴量探索 Step1-4 を完了し、採用維持/再検証/切り離し候補を定量定義した
+  - `betting-optimization-design.md` §17: バックテスト・API 統合アーキテクチャを完了した
+  - `api-contract.md` §10.11: PortfolioParams 統合規約を制定した
+- 運用 SLO 閾値の正本:
+  - `operations-guide.md` §7 を一次参照とする
+
 ## 7. ドキュメントレビュー実施フロー
 
 コードを読まずにレビューする場合は、以下の順で実施する。
 
 1. `roadmap.md` で最終目的と採用判定を確認する。
 2. `model-and-text-protocol.md` でモデル判定根拠と再現性結果を確認する。
-3. `betting-strategy.md` で執行制約とリスク制御を確認する。
+3. `betting-optimization-design.md` で執行制約とリスク制御を確認する。
 4. `E-15`、`E-16`、`E-17` で数値根拠・運用ガード実装・監査出力を照合する。
 
 レビュー完了条件:
 
 - `ROI/DD/bets` の同時成立が文書上で確認できること。
 - seed差分・期間差分の再現性が記録されていること。
-- `roadmap.md` / `model-and-text-protocol.md` / `betting-strategy.md` の結論文に矛盾がないこと。
+- `roadmap.md` / `model-and-text-protocol.md` / `betting-optimization-design.md` の結論文に矛盾がないこと。
 - `Go / Conditional Go / No-Go` 判定が同一理由で記録されていること。
 - 補正係数再較正、執行制約段階開放、研究トラック分離の3論点が同期済みであること。
 - `8%/12%` 補正係数閾値、`-3%` 日次停止、`連敗6`、Phase2開始条件（8週 `roi>=1.03` / `max_drawdown>=-0.05` / `n_bets>=250`）が文書間で一致していること。
@@ -181,7 +197,7 @@
 1. 予測アルゴ仕様:
    - `architecture/system-design.md` に現行設定・主要閾値・成果物契約が記載されていること。
 2. API 契約:
-   - `architecture/api-contract.md` に現行エンドポイントの request/response/error が記載されていること。
+   - `architecture/api-contract.md` に現行エンドポイントと拡張契約（`refresh/predict/jobs`）が記載されていること。
 3. 運用ランブック:
    - `analysis/operations-guide.md` に障害分類、停止条件、復旧条件が記載されていること。
 4. 正本同期:

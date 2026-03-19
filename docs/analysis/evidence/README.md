@@ -24,11 +24,14 @@
   - 動的スリッページ監査の実装・運用引継ぎ（E-21）
   - DM/TM+burden Stage 2 統合（E-22）
   - correction_factor_reference 再ベースライン化（E-23）
+  - CatBoost アンサンブル検証（E-24）
+  - sire PiT 特徴量探索（E-25）
+  - 特徴量探索 Stage2 アブレーション（E-26）
 - `phase5/`
   - 二段運用統合シミュレーション
 
 ## 運用ルール
 
 1. 新規証跡は該当フェーズ配下へ追加する。
-2. 正本（`roadmap.md` / `model-and-text-protocol.md` / `betting-strategy.md` / `operations-guide.md` / `docs/README.md`）から参照する際はフルパスで記載する。
+2. 正本（`roadmap.md` / `model-and-text-protocol.md` / `operations-guide.md` / `docs/README.md` / `architecture/system-design.md` / `architecture/api-contract.md` / `architecture/betting-optimization-design.md`）から参照する際はフルパスで記載する。
 3. 証跡更新時は `docs/README.md` の整合を確認する。

@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 logger = structlog.get_logger()
 
 BetType = Literal["win", "show", "wide"]
+ALL_BET_TYPES: tuple[BetType, BetType, BetType] = ("win", "show", "wide")
 
 
 class NoBetConfig(BaseModel):
@@ -26,6 +27,9 @@ class NoBetConfig(BaseModel):
     skip_if_feature_missing_rate_gt: float = 0.30
     min_race_ev: float = 0.0
     min_confidence_gap: float = 0.03
+
+
+StakingMode = Literal["fixed", "fractional_kelly"]
 
 
 class PortfolioParams(BaseModel):
@@ -55,6 +59,21 @@ class PortfolioParams(BaseModel):
     enable_domain_decay_odds5to10_pop4to6: bool = False
     domain_decay_odds5to10_pop4to6: float = 1.0
     no_bet: NoBetConfig = Field(default_factory=NoBetConfig)
+
+    # --- Phase B: パラメトリック校正 ---
+    show_prob_multiplier: float = 2.1
+    show_prob_cap: float = 0.98
+    show_odds_slope: float = 0.42
+    show_odds_intercept: float = 0.70
+    cooccurrence_top3: float = 1.10
+    cooccurrence_mid: float = 0.95
+    cooccurrence_low: float = 0.80
+
+    # --- Phase B: 分数ケリー配分 ---
+    staking_mode: StakingMode = "fixed"
+    kelly_fraction: float = 0.25
+    kelly_bankroll: int = 100_000
+    kelly_max_bet_per_ticket: int = 1000
 
 
 @dataclass(frozen=True)
@@ -93,15 +112,15 @@ def _normalize_weights(params: PortfolioParams) -> dict[str, float]:
     return {k: v / total for k, v in raw.items()}
 
 
-def _cooccurrence_factor(pop_i: float, pop_j: float) -> float:
+def _cooccurrence_factor(pop_i: float, pop_j: float, params: PortfolioParams) -> float:
     p1 = int(max(1, min(pop_i, 18)))
     p2 = int(max(1, min(pop_j, 18)))
     bucket = max(p1, p2)
     if bucket <= 3:
-        return 1.10
+        return params.cooccurrence_top3
     if bucket <= 8:
-        return 0.95
-    return 0.80
+        return params.cooccurrence_mid
+    return params.cooccurrence_low
 
 
 def _compute_drawdown(daily_profit: pd.Series, *, initial_capital: float) -> float:
@@ -168,9 +187,8 @@ def _build_single_candidates(race_df: pd.DataFrame, params: PortfolioParams, *, 
         out = out[(out["odds_raw"] >= params.min_odds_win) & (out["odds_raw"] <= params.max_odds_win)]
         out["is_hit"] = (out["post_final_position"] == 1).astype(int)
     else:
-        # 複勝確率の近似: 単勝確率から単調変換で上方補正
-        out["p_hit"] = (out["pred_proba"] * 2.1).clip(upper=0.98)
-        out["odds_raw"] = (out["odds"] * 0.42 + 0.70).clip(lower=1.1)
+        out["p_hit"] = (out["pred_proba"] * params.show_prob_multiplier).clip(upper=params.show_prob_cap)
+        out["odds_raw"] = (out["odds"] * params.show_odds_slope + params.show_odds_intercept).clip(lower=1.1)
         out["ev_threshold"] = params.ev_threshold_show
         out = out[(out["odds_raw"] >= params.min_odds_show) & (out["odds_raw"] <= params.max_odds_show)]
         out["is_hit"] = (out["post_final_position"] <= 3).astype(int)
@@ -191,9 +209,9 @@ def _build_wide_candidates(race_df: pd.DataFrame, params: PortfolioParams) -> pd
             r_i = base.iloc[i]
             r_j = base.iloc[j]
             pair = f"{int(r_i['horse_number'])}-{int(r_j['horse_number'])}"
-            p_show_i = float(min(0.98, float(r_i["pred_proba"]) * 2.1))
-            p_show_j = float(min(0.98, float(r_j["pred_proba"]) * 2.1))
-            corr = _cooccurrence_factor(float(r_i["popularity"]), float(r_j["popularity"]))
+            p_show_i = float(min(params.show_prob_cap, float(r_i["pred_proba"]) * params.show_prob_multiplier))
+            p_show_j = float(min(params.show_prob_cap, float(r_j["pred_proba"]) * params.show_prob_multiplier))
+            corr = _cooccurrence_factor(float(r_i["popularity"]), float(r_j["popularity"]), params)
             p_joint = min(0.999, p_show_i * p_show_j * corr)
             odds_lb = max(
                 params.min_odds_wide,
@@ -256,6 +274,32 @@ def _race_no_bet_reasons(race_df: pd.DataFrame, race_candidates: pd.DataFrame, p
     return reasons
 
 
+def _format_no_bet_reason(
+    *,
+    reason_codes: list[str],
+    bet_types: list[BetType] | None = None,
+) -> str:
+    normalized_reasons = sorted(set(reason_codes or ["no_candidate"]))
+    target_types: list[BetType] = bet_types or list(ALL_BET_TYPES)
+    tokens: list[str] = []
+    for bet_type in target_types:
+        for reason in normalized_reasons:
+            tokens.append(f"{bet_type}:{reason}")
+    return "|".join(tokens)
+
+
+def _compute_kelly_bet_amount(p_hit: float, odds_adj: float, *, params: PortfolioParams) -> int:
+    """分数 Kelly でベット額を算出する (100円単位丸め)."""
+    b = odds_adj - 1.0
+    if b <= 0:
+        return 0
+    f_star = (p_hit * b - (1.0 - p_hit)) / b
+    f_exec = max(0.0, f_star) * params.kelly_fraction
+    raw = params.kelly_bankroll * f_exec
+    amount = int(raw // 100) * 100
+    return min(max(amount, 0), params.kelly_max_bet_per_ticket)
+
+
 def _select_tickets(race_candidates: pd.DataFrame, params: PortfolioParams) -> pd.DataFrame:
     if race_candidates.empty:
         return race_candidates
@@ -267,30 +311,35 @@ def _select_tickets(race_candidates: pd.DataFrame, params: PortfolioParams) -> p
         if type_cap <= 0:
             continue
         type_df = type_df.sort_values("ev_adj", ascending=False).head(params.max_tickets_per_race_per_type).copy()
-        base_amount = min(params.fixed_bet_amount, type_cap)
-        type_df["bet_amount"] = base_amount
-        if str(bet_type) in {"win", "show", "wide"}:
-            # 高オッズ帯はボラティリティを抑えるため減衰する
-            high_mask = type_df["odds_adj"] >= params.high_odds_threshold
-            type_df.loc[high_mask, "bet_amount"] = (
-                type_df.loc[high_mask, "bet_amount"] * params.high_odds_decay
-            ).astype(int)
-            type_df["bet_amount"] = type_df["bet_amount"].clip(lower=0).astype(int)
 
-            # 敗北ドメイン分析由来の減衰(odds 5-10 かつ popularity 4-6)
-            if (
-                params.enable_domain_decay_odds5to10_pop4to6
-                and 0.0 < params.domain_decay_odds5to10_pop4to6 < 1.0
-                and "odds" in type_df.columns
-                and "popularity" in type_df.columns
-            ):
-                dom_mask = type_df["odds"].between(5.0, 10.0, inclusive="left") & type_df["popularity"].between(
-                    4.0, 6.0, inclusive="both"
-                )
-                type_df.loc[dom_mask, "bet_amount"] = (
-                    type_df.loc[dom_mask, "bet_amount"] * params.domain_decay_odds5to10_pop4to6
+        if params.staking_mode == "fractional_kelly":
+            type_df["bet_amount"] = type_df.apply(
+                lambda row: _compute_kelly_bet_amount(float(row["p_hit"]), float(row["odds_adj"]), params=params),
+                axis=1,
+            )
+        else:
+            base_amount = min(params.fixed_bet_amount, type_cap)
+            type_df["bet_amount"] = base_amount
+            if str(bet_type) in {"win", "show", "wide"}:
+                high_mask = type_df["odds_adj"] >= params.high_odds_threshold
+                type_df.loc[high_mask, "bet_amount"] = (
+                    type_df.loc[high_mask, "bet_amount"] * params.high_odds_decay
                 ).astype(int)
                 type_df["bet_amount"] = type_df["bet_amount"].clip(lower=0).astype(int)
+
+                if (
+                    params.enable_domain_decay_odds5to10_pop4to6
+                    and 0.0 < params.domain_decay_odds5to10_pop4to6 < 1.0
+                    and "odds" in type_df.columns
+                    and "popularity" in type_df.columns
+                ):
+                    dom_mask = type_df["odds"].between(5.0, 10.0, inclusive="left") & type_df["popularity"].between(
+                        4.0, 6.0, inclusive="both"
+                    )
+                    type_df.loc[dom_mask, "bet_amount"] = (
+                        type_df.loc[dom_mask, "bet_amount"] * params.domain_decay_odds5to10_pop4to6
+                    ).astype(int)
+                    type_df["bet_amount"] = type_df["bet_amount"].clip(lower=0).astype(int)
         type_df = type_df[type_df["bet_amount"] > 0]
         if type_df.empty:
             continue
@@ -337,6 +386,12 @@ def simulate_window(window: str, predictions: pd.DataFrame, params: PortfolioPar
         )
 
         reasons = _race_no_bet_reasons(race_df, race_candidates, params)
+        candidate_types = (
+            sorted(set(str(x) for x in race_candidates["bet_type"].dropna().tolist()))
+            if not race_candidates.empty and "bet_type" in race_candidates.columns
+            else []
+        )
+        bet_types_for_reason: list[BetType] = [x for x in ALL_BET_TYPES if x in candidate_types] or list(ALL_BET_TYPES)
         if reasons or race_candidates.empty:
             decision_rows.append(
                 {
@@ -344,7 +399,10 @@ def simulate_window(window: str, predictions: pd.DataFrame, params: PortfolioPar
                     "race_id": race_id,
                     "race_date": race_date.date().isoformat(),
                     "decision": "NO_BET",
-                    "no_bet_reason": "|".join(sorted(set(reasons or ["no_candidate"]))),
+                    "no_bet_reason": _format_no_bet_reason(
+                        reason_codes=reasons,
+                        bet_types=bet_types_for_reason,
+                    ),
                 }
             )
             continue
@@ -357,7 +415,10 @@ def simulate_window(window: str, predictions: pd.DataFrame, params: PortfolioPar
                     "race_id": race_id,
                     "race_date": race_date.date().isoformat(),
                     "decision": "NO_BET",
-                    "no_bet_reason": "allocation_zero",
+                    "no_bet_reason": _format_no_bet_reason(
+                        reason_codes=["allocation_zero"],
+                        bet_types=bet_types_for_reason,
+                    ),
                 }
             )
             continue
@@ -371,7 +432,10 @@ def simulate_window(window: str, predictions: pd.DataFrame, params: PortfolioPar
                     "race_id": race_id,
                     "race_date": race_date.date().isoformat(),
                     "decision": "NO_BET",
-                    "no_bet_reason": "max_bet_per_day",
+                    "no_bet_reason": _format_no_bet_reason(
+                        reason_codes=["max_bet_per_day"],
+                        bet_types=bet_types_for_reason,
+                    ),
                 }
             )
             continue

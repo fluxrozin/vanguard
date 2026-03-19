@@ -1,0 +1,511 @@
+"""予測 API のユニットテスト."""
+
+from __future__ import annotations
+
+from datetime import date
+
+from fastapi.testclient import TestClient
+
+from vanguard.analysis.portfolio_simulator import PortfolioParams
+from vanguard.main import app
+from vanguard.models.race import RaceDetail, RaceEntry
+from vanguard.services import prediction_service
+
+
+def _sample_race_detail() -> RaceDetail:
+    return RaceDetail(
+        race_id="202605010811",
+        race_name="テストレース",
+        race_number=11,
+        race_date=date(2026, 5, 10),
+        course_name="東京",
+        track_type="芝",
+        distance=1600,
+        track_condition="良",
+        weather="晴",
+        grade="G1",
+        starter_count=3,
+        entries=[
+            RaceEntry(
+                bracket_number=1,
+                horse_number=1,
+                horse_name="テストホースA",
+                sex="牡",
+                age=4,
+                jockey_name="騎手A",
+                trainer_name="調教師A",
+                impost_weight=57.0,
+                body_weight=500,
+                weight_diff="+2",
+                odds=4.2,
+                popularity=2,
+            ),
+            RaceEntry(
+                bracket_number=2,
+                horse_number=2,
+                horse_name="テストホースB",
+                sex="牝",
+                age=4,
+                jockey_name="騎手B",
+                trainer_name="調教師B",
+                impost_weight=55.0,
+                body_weight=470,
+                weight_diff="-2",
+                odds=3.1,
+                popularity=1,
+            ),
+            RaceEntry(
+                bracket_number=3,
+                horse_number=3,
+                horse_name="テストホースC",
+                sex="牡",
+                age=5,
+                jockey_name="騎手C",
+                trainer_name="調教師C",
+                impost_weight=57.0,
+                body_weight=490,
+                weight_diff="0",
+                odds=8.5,
+                popularity=3,
+            ),
+        ],
+    )
+
+
+def _sample_no_bet_race_detail() -> RaceDetail:
+    return RaceDetail(
+        race_id="202605010812",
+        race_name="見送りテスト",
+        race_number=12,
+        race_date=date(2026, 5, 10),
+        course_name="東京",
+        track_type="芝",
+        distance=1600,
+        track_condition="良",
+        weather="晴",
+        grade="G2",
+        starter_count=3,
+        entries=[
+            RaceEntry(
+                bracket_number=1,
+                horse_number=1,
+                horse_name="見送りホースA",
+                sex="牡",
+                age=4,
+                jockey_name="騎手A",
+                trainer_name="調教師A",
+                impost_weight=57.0,
+                body_weight=500,
+                weight_diff="+2",
+                odds=2.1,
+                popularity=1,
+            ),
+            RaceEntry(
+                bracket_number=2,
+                horse_number=2,
+                horse_name="見送りホースB",
+                sex="牡",
+                age=4,
+                jockey_name="騎手B",
+                trainer_name="調教師B",
+                impost_weight=57.0,
+                body_weight=498,
+                weight_diff="+0",
+                odds=3.2,
+                popularity=2,
+            ),
+            RaceEntry(
+                bracket_number=3,
+                horse_number=3,
+                horse_name="見送りホースC",
+                sex="牝",
+                age=4,
+                jockey_name="騎手C",
+                trainer_name="調教師C",
+                impost_weight=55.0,
+                body_weight=470,
+                weight_diff="-2",
+                odds=4.5,
+                popularity=3,
+            ),
+        ],
+    )
+
+
+def _sample_no_odds_race_detail() -> RaceDetail:
+    return RaceDetail(
+        race_id="202605010813",
+        race_name="オッズ欠損テスト",
+        race_number=9,
+        race_date=date(2026, 5, 10),
+        course_name="東京",
+        track_type="芝",
+        distance=1400,
+        track_condition="良",
+        weather="晴",
+        grade="",
+        starter_count=2,
+        entries=[
+            RaceEntry(
+                bracket_number=1,
+                horse_number=1,
+                horse_name="NoOddsA",
+                sex="牡",
+                age=4,
+                jockey_name="騎手A",
+                trainer_name="調教師A",
+                impost_weight=57.0,
+                body_weight=500,
+                weight_diff="+2",
+                odds=None,
+                popularity=None,
+            ),
+            RaceEntry(
+                bracket_number=2,
+                horse_number=2,
+                horse_name="NoOddsB",
+                sex="牝",
+                age=4,
+                jockey_name="騎手B",
+                trainer_name="調教師B",
+                impost_weight=55.0,
+                body_weight=470,
+                weight_diff="-2",
+                odds=None,
+                popularity=None,
+            ),
+        ],
+    )
+
+
+def _sample_empty_entries_race_detail() -> RaceDetail:
+    return RaceDetail(
+        race_id="202605010814",
+        race_name="出馬なしテスト",
+        race_number=10,
+        race_date=date(2026, 5, 10),
+        course_name="東京",
+        track_type="芝",
+        distance=1800,
+        track_condition="良",
+        weather="晴",
+        grade="",
+        starter_count=0,
+        entries=[],
+    )
+
+
+def test_refresh_predict_and_latest_flow(monkeypatch) -> None:
+    """更新 -> 予測 -> latest 取得の導線が成立すること."""
+    monkeypatch.setattr(prediction_service, "_portfolio_params_cache", PortfolioParams())
+    monkeypatch.setattr(
+        prediction_service,
+        "get_race_detail",
+        lambda _race_id: _sample_race_detail(),
+    )
+    client = TestClient(app)
+    race_id = "202605010811"
+
+    refresh_res = client.post(f"/api/races/{race_id}/refresh", json={})
+    assert refresh_res.status_code == 200
+    refresh_body = refresh_res.json()
+    assert refresh_body["race_id"] == race_id
+    assert refresh_body["refresh_status"] == "success"
+    assert "data_version" in refresh_body
+
+    predict_res = client.post(
+        f"/api/races/{race_id}/predict",
+        json={"use_latest_data": True, "allow_fallback": True},
+    )
+    assert predict_res.status_code == 202
+    predict_body = predict_res.json()
+    job_id = str(predict_body["job_id"])
+    assert predict_body["race_id"] == race_id
+
+    job_res = client.get(f"/api/jobs/{job_id}")
+    assert job_res.status_code == 200
+    job_body = job_res.json()
+    assert job_body["status"] == "succeeded"
+    assert job_body["result"] is not None
+    assert job_body["result"]["decision"] == "BET"
+    assert job_body["result"]["no_bet_reason_code"] is None
+    assert job_body["result"]["no_bet_reason_label"] is None
+    assert job_body["result"]["no_bet_next_action"] is None
+    assert job_body["result"]["no_bet_reason_code_by_bet_type"] is None
+    assert job_body["result"]["no_bet_reason_label_by_bet_type"] is None
+    assert job_body["result"]["no_bet_next_action_by_bet_type"] is None
+    assert job_body["result"]["no_bet_status_by_bet_type"] is None
+    assert job_body["result"]["no_bet_reason"] is None
+    assert job_body["result"]["reference_tickets"] is None
+    assert len(job_body["result"]["tickets"]) >= 1
+    assert all(t["bet_type"] in {"win", "show", "wide"} for t in job_body["result"]["tickets"])
+    assert job_body["result"]["strategy_summary"]["budget_per_race"] == 2000
+    assert job_body["result"]["strategy_summary"]["budget_per_day"] == 30000
+    wide_tickets = [t for t in job_body["result"]["tickets"] if t["bet_type"] == "wide"]
+    assert all(t.get("horse_number_2") is not None for t in wide_tickets)
+
+    latest_res = client.get(f"/api/races/{race_id}/prediction/latest")
+    assert latest_res.status_code == 200
+    latest_body = latest_res.json()
+    assert latest_body["race_id"] == race_id
+    assert latest_body["decision"] == "BET"
+    assert latest_body["no_bet_reason_code"] is None
+    assert latest_body["no_bet_reason_label"] is None
+    assert latest_body["no_bet_next_action"] is None
+    assert latest_body["no_bet_reason_code_by_bet_type"] is None
+    assert latest_body["no_bet_reason_label_by_bet_type"] is None
+    assert latest_body["no_bet_next_action_by_bet_type"] is None
+    assert latest_body["no_bet_status_by_bet_type"] is None
+    assert latest_body["no_bet_reason"] is None
+    assert latest_body["reference_tickets"] is None
+    assert len(latest_body["tickets"]) >= 1
+
+    version_res = client.get(f"/api/races/{race_id}/prediction/{latest_body['prediction_version']}")
+    assert version_res.status_code == 200
+    version_body = version_res.json()
+    assert version_body["prediction_version"] == latest_body["prediction_version"]
+    assert version_body["race_id"] == race_id
+
+
+def test_predict_returns_no_bet_when_threshold_not_met(monkeypatch) -> None:
+    """期待値しきい値未達時に見送り結果を返すこと."""
+    monkeypatch.setattr(
+        prediction_service,
+        "_portfolio_params_cache",
+        PortfolioParams(ev_threshold_win=99.0, ev_threshold_show=99.0, ev_threshold_wide=99.0),
+    )
+    monkeypatch.setattr(
+        prediction_service,
+        "_load_pipeline_predictions",
+        lambda: None,
+    )
+    monkeypatch.setattr(
+        prediction_service,
+        "get_race_detail",
+        lambda _race_id: _sample_no_bet_race_detail(),
+    )
+    client = TestClient(app)
+    race_id = "202605010812"
+
+    predict_res = client.post(
+        f"/api/races/{race_id}/predict",
+        json={"use_latest_data": True, "allow_fallback": True},
+    )
+    assert predict_res.status_code == 202
+    job_id = str(predict_res.json()["job_id"])
+
+    job_res = client.get(f"/api/jobs/{job_id}")
+    assert job_res.status_code == 200
+    job_body = job_res.json()
+    assert job_body["status"] == "succeeded"
+    assert job_body["result"]["decision"] == "NO_BET"
+    assert job_body["result"]["no_bet_reason_code"] == "EV_BELOW_THRESHOLD"
+    assert job_body["result"]["no_bet_reason_label"] == "期待値しきい値未達"
+    assert job_body["result"]["no_bet_next_action"] == "現時点では優位性が弱いため、見送りを継続すること"
+    assert job_body["result"]["no_bet_reason_code_by_bet_type"] == {
+        "win": "WIN_EV_BELOW_THRESHOLD",
+        "show": "SHOW_EV_BELOW_THRESHOLD",
+        "wide": "WIDE_EV_BELOW_THRESHOLD",
+    }
+    assert job_body["result"]["no_bet_reason_label_by_bet_type"] == {
+        "win": "単勝の期待値しきい値未達",
+        "show": "複勝の期待値しきい値未達",
+        "wide": "ワイドの期待値しきい値未達",
+    }
+    assert job_body["result"]["no_bet_next_action_by_bet_type"] == {
+        "win": "単勝は見送り、他券種の更新後再評価を検討すること",
+        "show": "複勝は見送り、他券種の更新後再評価を検討すること",
+        "wide": "ワイドは見送り、相関条件の改善後に再評価すること",
+    }
+    assert job_body["result"]["no_bet_status_by_bet_type"] == {
+        "win": "warn",
+        "show": "warn",
+        "wide": "warn",
+    }
+    assert job_body["result"]["no_bet_reason"] == "期待値しきい値未達のため見送り"
+    assert job_body["result"]["tickets"] == []
+    assert len(job_body["result"]["reference_tickets"]) >= 1
+    assert job_body["result"]["strategy_summary"]["budget_per_race"] == 2000
+    assert job_body["result"]["strategy_summary"]["budget_per_day"] == 30000
+    assert all(t["bet_type"] in {"win", "show", "wide"} for t in job_body["result"]["reference_tickets"])
+
+
+def test_predict_returns_no_bet_when_odds_unavailable_and_fallback_disabled(monkeypatch) -> None:
+    """オッズ欠損かつフォールバック不可なら見送りになること."""
+    monkeypatch.setattr(prediction_service, "_portfolio_params_cache", PortfolioParams())
+    monkeypatch.setattr(
+        prediction_service,
+        "get_race_detail",
+        lambda _race_id: _sample_no_odds_race_detail(),
+    )
+    client = TestClient(app)
+    race_id = "202605010813"
+
+    predict_res = client.post(
+        f"/api/races/{race_id}/predict",
+        json={"use_latest_data": True, "allow_fallback": False},
+    )
+    assert predict_res.status_code == 202
+    job_id = str(predict_res.json()["job_id"])
+
+    job_res = client.get(f"/api/jobs/{job_id}")
+    assert job_res.status_code == 200
+    job_body = job_res.json()
+    assert job_body["status"] == "succeeded"
+    assert job_body["result"]["decision"] == "NO_BET"
+    assert job_body["result"]["no_bet_reason_code"] == "ODDS_UNAVAILABLE"
+    assert job_body["result"]["no_bet_reason_label"] == "オッズ未取得"
+    assert job_body["result"]["no_bet_next_action"] == "最新データを取得してから再予測すること"
+    assert job_body["result"]["no_bet_reason_code_by_bet_type"] == {
+        "win": "ODDS_UNAVAILABLE",
+        "show": "ODDS_UNAVAILABLE",
+        "wide": "ODDS_UNAVAILABLE",
+    }
+    assert job_body["result"]["no_bet_reason_label_by_bet_type"] == {
+        "win": "オッズ未取得",
+        "show": "オッズ未取得",
+        "wide": "オッズ未取得",
+    }
+    assert job_body["result"]["no_bet_next_action_by_bet_type"] == {
+        "win": "最新データを取得してから再予測すること",
+        "show": "最新データを取得してから再予測すること",
+        "wide": "最新データを取得してから再予測すること",
+    }
+    assert job_body["result"]["no_bet_status_by_bet_type"] == {
+        "win": "stop",
+        "show": "stop",
+        "wide": "stop",
+    }
+    assert job_body["result"]["no_bet_reason"] == "オッズ情報が取得できないため見送り"
+    assert job_body["result"]["tickets"] == []
+    assert job_body["result"]["reference_tickets"] is None
+
+
+def test_predict_returns_no_bet_when_entries_empty(monkeypatch) -> None:
+    """出馬情報なしの場合に見送りになること."""
+    monkeypatch.setattr(prediction_service, "_portfolio_params_cache", PortfolioParams())
+    monkeypatch.setattr(
+        prediction_service,
+        "get_race_detail",
+        lambda _race_id: _sample_empty_entries_race_detail(),
+    )
+    client = TestClient(app)
+    race_id = "202605010814"
+
+    predict_res = client.post(
+        f"/api/races/{race_id}/predict",
+        json={"use_latest_data": True, "allow_fallback": True},
+    )
+    assert predict_res.status_code == 202
+    job_id = str(predict_res.json()["job_id"])
+
+    job_res = client.get(f"/api/jobs/{job_id}")
+    assert job_res.status_code == 200
+    job_body = job_res.json()
+    assert job_body["status"] == "succeeded"
+    assert job_body["result"]["decision"] == "NO_BET"
+    assert job_body["result"]["no_bet_reason_code"] == "EMPTY_ENTRIES"
+    assert job_body["result"]["no_bet_reason_label"] == "出馬情報なし"
+    assert job_body["result"]["no_bet_next_action"] == "出馬情報の更新後に再予測すること"
+    assert job_body["result"]["no_bet_reason_code_by_bet_type"] == {
+        "win": "EMPTY_ENTRIES",
+        "show": "EMPTY_ENTRIES",
+        "wide": "EMPTY_ENTRIES",
+    }
+    assert job_body["result"]["no_bet_reason_label_by_bet_type"] == {
+        "win": "出馬情報なし",
+        "show": "出馬情報なし",
+        "wide": "出馬情報なし",
+    }
+    assert job_body["result"]["no_bet_next_action_by_bet_type"] == {
+        "win": "出馬情報の更新後に再予測すること",
+        "show": "出馬情報の更新後に再予測すること",
+        "wide": "出馬情報の更新後に再予測すること",
+    }
+    assert job_body["result"]["no_bet_status_by_bet_type"] == {
+        "win": "stop",
+        "show": "stop",
+        "wide": "stop",
+    }
+    assert job_body["result"]["no_bet_reason"] == "出馬情報が存在しないため見送り"
+    assert job_body["result"]["tickets"] == []
+    assert job_body["result"]["reference_tickets"] is None
+
+
+def test_prediction_endpoints_return_structured_not_found(monkeypatch) -> None:
+    """対象がない場合に構造化エラーを返すこと."""
+    monkeypatch.setattr(prediction_service, "_portfolio_params_cache", PortfolioParams())
+    monkeypatch.setattr(
+        prediction_service,
+        "get_race_detail",
+        lambda _race_id: None,
+    )
+    client = TestClient(app)
+    race_id = "not_found_race"
+
+    refresh_res = client.post(f"/api/races/{race_id}/refresh", json={})
+    assert refresh_res.status_code == 404
+    refresh_error = refresh_res.json()["detail"]
+    assert refresh_error["code"] == "RACE_NOT_FOUND"
+    assert refresh_error["details"]["race_id"] == race_id
+
+    predict_res = client.post(f"/api/races/{race_id}/predict", json={})
+    assert predict_res.status_code == 404
+    predict_error = predict_res.json()["detail"]
+    assert predict_error["code"] == "RACE_NOT_FOUND"
+    assert predict_error["details"]["race_id"] == race_id
+
+
+def test_prediction_by_version_returns_not_found(monkeypatch) -> None:
+    """存在しない予測バージョン指定時に 404 を返すこと."""
+    monkeypatch.setattr(prediction_service, "_portfolio_params_cache", PortfolioParams())
+    monkeypatch.setattr(
+        prediction_service,
+        "get_race_detail",
+        lambda _race_id: _sample_race_detail(),
+    )
+    client = TestClient(app)
+    race_id = "202605010811"
+
+    predict_res = client.post(
+        f"/api/races/{race_id}/predict",
+        json={"use_latest_data": True, "allow_fallback": True},
+    )
+    assert predict_res.status_code == 202
+
+    not_found_res = client.get(f"/api/races/{race_id}/prediction/pred_not_exists")
+    assert not_found_res.status_code == 404
+    detail = not_found_res.json()["detail"]
+    assert detail["code"] == "PREDICTION_NOT_FOUND"
+    assert detail["details"]["race_id"] == race_id
+    assert detail["details"]["prediction_version"] == "pred_not_exists"
+
+
+def test_predict_limited_release_disables_show_wide_outside_target(monkeypatch) -> None:
+    """限定開放モードで対象外レースは単勝のみになること."""
+    monkeypatch.setattr(prediction_service, "_portfolio_params_cache", PortfolioParams())
+    monkeypatch.setenv("VANGUARD_LIMITED_RELEASE_MODE", "1")
+    monkeypatch.setenv("VANGUARD_LIMITED_RELEASE_ALLOWED_RACE_IDS", "other_race_id")
+    prediction_service._daily_budget_usage_jpy.clear()
+    monkeypatch.setattr(
+        prediction_service,
+        "get_race_detail",
+        lambda _race_id: _sample_race_detail(),
+    )
+    client = TestClient(app)
+    race_id = "202605010811"
+
+    predict_res = client.post(
+        f"/api/races/{race_id}/predict",
+        json={"use_latest_data": True, "allow_fallback": True},
+    )
+    assert predict_res.status_code == 202
+    job_id = str(predict_res.json()["job_id"])
+    job_res = client.get(f"/api/jobs/{job_id}")
+    assert job_res.status_code == 200
+    body = job_res.json()
+    assert body["status"] == "succeeded"
+    tickets = body["result"]["tickets"] or []
+    references = body["result"]["reference_tickets"] or []
+    all_tickets = [*tickets, *references]
+    assert all(t["bet_type"] == "win" for t in all_tickets)

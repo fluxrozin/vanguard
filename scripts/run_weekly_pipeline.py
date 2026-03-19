@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import tomllib
 from dataclasses import dataclass
@@ -28,10 +29,30 @@ class WeeklyPipelineConfig:
     max_bets_per_race: int
 
 
+@dataclass(frozen=True)
+class WeeklyRunArtifacts:
+    variant_label: str
+    config_path: Path
+    run_name: str
+    run_meta_path: Path
+    predictions_week_path: Path
+    confirmed_week_path: Path
+    correction_summary_path: Path
+    n_bets: int
+    roi_proxy_corrected: float
+    max_drawdown: float
+
+
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="週次運用パイプラインを一括実行する")
     parser.add_argument("--week-label", required=True, help="週識別子 (例: 2026w10)")
     parser.add_argument("--run-config-path", required=True, help="meta_model_runner 用設定 TOML")
+    parser.add_argument(
+        "--shadow-config-path",
+        action="append",
+        default=[],
+        help=("A/B 比較用の shadow TOML。複数指定可。例: --shadow-config-path configs/backtest/meta_model_x.toml"),
+    )
     parser.add_argument(
         "--confirmed-odds-source",
         default=None,
@@ -39,6 +60,11 @@ def _parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--cf-ref", type=float, default=1.0, help="補正係数の基準値 (デフォルト 1.0)")
     parser.add_argument("--warn-bet-size-scale", type=float, default=0.5, help="warn 時の推奨縮小率")
+    parser.add_argument(
+        "--auto-rollback-config-path",
+        default=None,
+        help="operation_recommendation=stop 時に自動切替するロールバック用 TOML",
+    )
     parser.add_argument("--count-for-cg1", action="store_true", help="指定時のみ CG-1 累積へ加算する")
     parser.add_argument("--skip-comparison-report", action="store_true", help="指定時は週次比較レポート更新を行わない")
     return parser.parse_args()
@@ -53,6 +79,68 @@ def _run_command(command: list[str]) -> None:
         raise RuntimeError(msg)
     if result.stdout:
         logger.info("コマンド出力", stdout=result.stdout.strip())
+
+
+def _assert_operation_not_stopped(*, weekly_summary_path: Path) -> None:
+    """週次推奨アクションが stop の場合は例外を送出する."""
+    if not weekly_summary_path.exists():
+        msg = f"週次サマリが見つからない: {weekly_summary_path}"
+        raise FileNotFoundError(msg)
+
+    weekly_summary = json.loads(weekly_summary_path.read_text(encoding="utf-8"))
+    operation = weekly_summary.get("operation_recommendation", {})
+    if not isinstance(operation, dict):
+        operation = {}
+
+    action = str(operation.get("action", "continue"))
+    reason = str(operation.get("reason", ""))
+    rollback_status = str(weekly_summary.get("rollback_status", "unknown"))
+    rollback_reason = str(weekly_summary.get("rollback_reason", ""))
+    if action == "stop":
+        logger.error(
+            "運用推奨が stop のため週次パイプラインを停止",
+            weekly_summary_path=str(weekly_summary_path),
+            reason=reason,
+            rollback_status=rollback_status,
+            rollback_reason=rollback_reason,
+        )
+        msg = f"運用推奨が stop のため停止: reason={reason} rollback={rollback_status}:{rollback_reason}"
+        raise RuntimeError(msg)
+
+
+def _run_weekly_summary(
+    *,
+    week_label: str,
+    run_meta_path: Path,
+    correction_summary_path: Path,
+    predictions_week_path: Path,
+    cf_ref: float,
+    warn_bet_size_scale: float,
+    count_for_cg1: bool,
+) -> Path:
+    cmd = [
+        "uv",
+        "run",
+        "task",
+        "analysis:mvp-weekly-summary",
+        "--",
+        "--week-label",
+        week_label,
+        "--run-meta-path",
+        str(run_meta_path),
+        "--correction-summary-path",
+        str(correction_summary_path),
+        "--predictions-path",
+        str(predictions_week_path),
+        "--cf-ref",
+        str(float(cf_ref)),
+        "--warn-bet-size-scale",
+        str(float(warn_bet_size_scale)),
+    ]
+    if count_for_cg1:
+        cmd.append("--count-for-cg1")
+    _run_command(cmd)
+    return Path("artifacts/monitoring/mvp_weekly") / f"{week_label}.json"
 
 
 def _load_meta_runner_config(path: Path) -> WeeklyPipelineConfig:
@@ -85,9 +173,45 @@ def _latest_run_dir(root: Path) -> Path:
     return sorted(candidates)[-1]
 
 
-def main() -> None:
-    args = _parse_args()
-    run_config_path = Path(args.run_config_path)
+def _slugify_label(raw: str) -> str:
+    normalized = re.sub(r"[^0-9A-Za-z]+", "_", raw).strip("_")
+    return normalized.lower() or "variant"
+
+
+def _extract_weekly_metrics(
+    *, run_meta: dict[str, object], correction_summary: dict[str, object], cf_ref: float
+) -> tuple[int, float, float]:
+    best = run_meta.get("best_scenario", {})
+    if not isinstance(best, dict):
+        best = {}
+    n_bets = int(best.get("n_bets", 0))
+    max_drawdown = float(best.get("max_drawdown", 0.0))
+    roi_proxy_corrected = float(run_meta.get("best_roi_proxy_corrected", 0.0))
+
+    metrics_t30 = correction_summary.get("metrics_t30")
+    if isinstance(metrics_t30, dict):
+        if "n_bets" in metrics_t30:
+            n_bets = int(metrics_t30["n_bets"])
+        if "max_drawdown" in metrics_t30:
+            max_drawdown = float(metrics_t30["max_drawdown"])
+        if "roi" in metrics_t30:
+            roi_proxy_corrected = float(metrics_t30["roi"]) * float(cf_ref)
+            return n_bets, roi_proxy_corrected, max_drawdown
+
+    if "roi_t30_overlap" in correction_summary:
+        roi_proxy_corrected = float(correction_summary["roi_t30_overlap"]) * float(cf_ref)
+
+    return n_bets, roi_proxy_corrected, max_drawdown
+
+
+def _run_weekly_variant(
+    *,
+    week_label: str,
+    run_config_path: Path,
+    confirmed_odds_source: str | None,
+    cf_ref: float,
+    variant_label: str,
+) -> WeeklyRunArtifacts:
     weekly_cfg = _load_meta_runner_config(run_config_path)
 
     # 1) meta-model-run
@@ -110,7 +234,12 @@ def main() -> None:
         raise FileNotFoundError(msg)
 
     # 2) 週限定抽出
-    predictions_week_path = Path("artifacts/monitoring/mvp_weekly") / f"{args.week_label}_predictions_meta_week.csv"
+    if variant_label == "primary":
+        predictions_week_path = Path("artifacts/monitoring/mvp_weekly") / f"{week_label}_predictions_meta_week.csv"
+    else:
+        predictions_week_path = (
+            Path("artifacts/monitoring/mvp_weekly") / f"{week_label}_predictions_meta_week_{variant_label}.csv"
+        )
     _run_command(
         [
             "uv",
@@ -119,7 +248,7 @@ def main() -> None:
             "analysis:filter-weekly-predictions",
             "--",
             "--week-label",
-            args.week_label,
+            week_label,
             "--input-path",
             str(predictions_meta_path),
             "--output-path",
@@ -132,7 +261,12 @@ def main() -> None:
         raise ValueError(msg)
 
     # 3) 週次確定オッズソース生成
-    confirmed_week_path = Path("artifacts/correction_factor/weekly") / f"confirmed_source_{args.week_label}_auto.csv"
+    if variant_label == "primary":
+        confirmed_week_path = Path("artifacts/correction_factor/weekly") / f"confirmed_source_{week_label}_auto.csv"
+    else:
+        confirmed_week_path = (
+            Path("artifacts/correction_factor/weekly") / f"confirmed_source_{week_label}_auto_{variant_label}.csv"
+        )
     _run_command(
         [
             "uv",
@@ -145,15 +279,14 @@ def main() -> None:
             "--output-path",
             str(confirmed_week_path),
         ]
-        + (
-            ["--base-confirmed-odds-source", args.confirmed_odds_source]
-            if args.confirmed_odds_source
-            else ["--fetch-from-db"]
-        )
+        + (["--base-confirmed-odds-source", confirmed_odds_source] if confirmed_odds_source else ["--fetch-from-db"])
     )
 
     # 4) correction factor
-    correction_run_name = f"correction_factor_{args.week_label}_week_only"
+    if variant_label == "primary":
+        correction_run_name = f"correction_factor_{week_label}_week_only"
+    else:
+        correction_run_name = f"correction_factor_{week_label}_week_only_{variant_label}"
     _run_command(
         [
             "uv",
@@ -188,47 +321,20 @@ def main() -> None:
     correction_run_dir = _latest_run_dir(Path("artifacts/correction_factor") / correction_run_name)
     correction_summary_path = correction_run_dir / "summary.json"
 
-    # 5) weekly summary
-    cmd = [
-        "uv",
-        "run",
-        "task",
-        "analysis:mvp-weekly-summary",
-        "--",
-        "--week-label",
-        args.week_label,
-        "--run-meta-path",
-        str(run_meta_path),
-        "--correction-summary-path",
-        str(correction_summary_path),
-        "--predictions-path",
-        str(predictions_week_path),
-        "--cf-ref",
-        str(float(args.cf_ref)),
-        "--warn-bet-size-scale",
-        str(float(args.warn_bet_size_scale)),
-    ]
-    if args.count_for_cg1:
-        cmd.append("--count-for-cg1")
-    _run_command(cmd)
-
-    # 6) weekly comparison report
-    if not args.skip_comparison_report:
-        _run_command(
-            [
-                "uv",
-                "run",
-                "task",
-                "analysis:build-weekly-comparison-report",
-            ]
-        )
-
-    # 7) calibrate-band-slippage
     correction_summary = json.loads(correction_summary_path.read_text(encoding="utf-8"))
+    run_meta = json.loads(run_meta_path.read_text(encoding="utf-8"))
+    n_bets, roi_proxy_corrected, max_drawdown = _extract_weekly_metrics(
+        run_meta=run_meta,
+        correction_summary=correction_summary,
+        cf_ref=cf_ref,
+    )
+
+    # 5) calibrate-band-slippage
     slippage_audit_path_str = correction_summary.get("slippage_band_audit_path")
     if slippage_audit_path_str and Path(slippage_audit_path_str).exists():
+        suffix = "" if variant_label == "primary" else f"_{variant_label}"
         calibration_output = (
-            Path("artifacts/correction_factor/weekly") / f"band_slippage_calibration_{args.week_label}.json"
+            Path("artifacts/correction_factor/weekly") / f"band_slippage_calibration_{week_label}{suffix}.json"
         )
         _run_command(
             [
@@ -245,21 +351,177 @@ def main() -> None:
                 str(calibration_output),
             ]
         )
-        logger.info("帯域別スリッページキャリブレーション完了", output_path=str(calibration_output))
+        logger.info(
+            "帯域別スリッページキャリブレーション完了", output_path=str(calibration_output), variant=variant_label
+        )
     else:
         logger.warning(
             "slippage_band_audit_path が見つからないためキャリブレーションをスキップ",
             audit_path=slippage_audit_path_str,
+            variant=variant_label,
+        )
+
+    return WeeklyRunArtifacts(
+        variant_label=variant_label,
+        config_path=run_config_path,
+        run_name=weekly_cfg.run_name,
+        run_meta_path=run_meta_path,
+        predictions_week_path=predictions_week_path,
+        confirmed_week_path=confirmed_week_path,
+        correction_summary_path=correction_summary_path,
+        n_bets=n_bets,
+        roi_proxy_corrected=roi_proxy_corrected,
+        max_drawdown=max_drawdown,
+    )
+
+
+def _build_shadow_comparison_report(*, week_label: str, runs: list[WeeklyRunArtifacts]) -> tuple[Path, Path]:
+    output_dir = Path("artifacts/monitoring/mvp_weekly/shadow_comparison")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    out_csv = output_dir / f"{week_label}_shadow_comparison.csv"
+    out_md = output_dir / f"{week_label}_shadow_comparison.md"
+
+    base = runs[0]
+    rows: list[dict[str, object]] = []
+    for run in runs:
+        rows.append(
+            {
+                "week_label": week_label,
+                "variant_label": run.variant_label,
+                "is_primary": run.variant_label == "primary",
+                "run_name": run.run_name,
+                "config_path": str(run.config_path),
+                "n_bets": run.n_bets,
+                "roi_proxy_corrected": run.roi_proxy_corrected,
+                "max_drawdown": run.max_drawdown,
+                "delta_n_bets_vs_primary": run.n_bets - base.n_bets,
+                "delta_roi_proxy_corrected_vs_primary": run.roi_proxy_corrected - base.roi_proxy_corrected,
+                "delta_max_drawdown_vs_primary": run.max_drawdown - base.max_drawdown,
+                "run_meta_path": str(run.run_meta_path),
+                "correction_summary_path": str(run.correction_summary_path),
+            }
+        )
+    df = pd.DataFrame(rows).sort_values(["is_primary", "variant_label"], ascending=[False, True]).reset_index(drop=True)
+    df.to_csv(out_csv, index=False)
+
+    header = "| " + " | ".join(df.columns) + " |"
+    sep = "| " + " | ".join(["---"] * len(df.columns)) + " |"
+    body = ["| " + " | ".join(str(v) for v in row) + " |" for row in df.itertuples(index=False)]
+    out_md.write_text("# Weekly Shadow Comparison\n\n" + "\n".join([header, sep, *body]) + "\n", encoding="utf-8")
+    return out_csv, out_md
+
+
+def main() -> None:
+    args = _parse_args()
+    run_config_path = Path(args.run_config_path)
+    primary = _run_weekly_variant(
+        week_label=args.week_label,
+        run_config_path=run_config_path,
+        confirmed_odds_source=args.confirmed_odds_source,
+        cf_ref=float(args.cf_ref),
+        variant_label="primary",
+    )
+
+    # 5) weekly summary
+    weekly_summary_path = _run_weekly_summary(
+        week_label=args.week_label,
+        run_meta_path=primary.run_meta_path,
+        correction_summary_path=primary.correction_summary_path,
+        predictions_week_path=primary.predictions_week_path,
+        cf_ref=float(args.cf_ref),
+        warn_bet_size_scale=float(args.warn_bet_size_scale),
+        count_for_cg1=bool(args.count_for_cg1),
+    )
+    try:
+        _assert_operation_not_stopped(weekly_summary_path=weekly_summary_path)
+    except RuntimeError:
+        rollback_config_path_str = args.auto_rollback_config_path
+        if not rollback_config_path_str:
+            raise
+        rollback_config_path = Path(rollback_config_path_str)
+        logger.warning("自動ロールバックを開始", config_path=str(rollback_config_path), week_label=args.week_label)
+        rollback = _run_weekly_variant(
+            week_label=args.week_label,
+            run_config_path=rollback_config_path,
+            confirmed_odds_source=args.confirmed_odds_source,
+            cf_ref=float(args.cf_ref),
+            variant_label="rollback_auto",
+        )
+        rollback_week_label = f"{args.week_label}-rollback-auto"
+        rollback_weekly_summary_path = _run_weekly_summary(
+            week_label=rollback_week_label,
+            run_meta_path=rollback.run_meta_path,
+            correction_summary_path=rollback.correction_summary_path,
+            predictions_week_path=rollback.predictions_week_path,
+            cf_ref=float(args.cf_ref),
+            warn_bet_size_scale=float(args.warn_bet_size_scale),
+            count_for_cg1=False,
+        )
+        _assert_operation_not_stopped(weekly_summary_path=rollback_weekly_summary_path)
+        logger.info(
+            "自動ロールバック実行を完了",
+            rollback_week_label=rollback_week_label,
+            rollback_run_meta_path=str(rollback.run_meta_path),
+            rollback_correction_summary_path=str(rollback.correction_summary_path),
+        )
+
+    # 6) weekly comparison report
+    if not args.skip_comparison_report:
+        _run_command(
+            [
+                "uv",
+                "run",
+                "task",
+                "analysis:build-weekly-comparison-report",
+            ]
+        )
+
+    shadow_runs: list[WeeklyRunArtifacts] = []
+    for shadow_path in [Path(x) for x in args.shadow_config_path]:
+        label = f"shadow_{_slugify_label(shadow_path.stem)}"
+        logger.info("shadow実行を開始", config_path=str(shadow_path), variant_label=label)
+        shadow_runs.append(
+            _run_weekly_variant(
+                week_label=args.week_label,
+                run_config_path=shadow_path,
+                confirmed_odds_source=args.confirmed_odds_source,
+                cf_ref=float(args.cf_ref),
+                variant_label=label,
+            )
+        )
+
+    shadow_report_csv: Path | None = None
+    shadow_report_md: Path | None = None
+    if shadow_runs:
+        shadow_report_csv, shadow_report_md = _build_shadow_comparison_report(
+            week_label=args.week_label,
+            runs=[primary, *shadow_runs],
+        )
+        _run_command(
+            [
+                "uv",
+                "run",
+                "task",
+                "analysis:build-shadow-weekly-comparison-report",
+            ]
+        )
+        logger.info(
+            "shadow比較レポートを出力",
+            csv_path=str(shadow_report_csv),
+            md_path=str(shadow_report_md),
+            variants=len(shadow_runs) + 1,
         )
 
     logger.info(
         "週次パイプラインが完了",
         week_label=args.week_label,
-        run_meta_path=str(run_meta_path),
-        predictions_week_path=str(predictions_week_path),
-        confirmed_week_path=str(confirmed_week_path),
-        correction_summary_path=str(correction_summary_path),
+        run_meta_path=str(primary.run_meta_path),
+        predictions_week_path=str(primary.predictions_week_path),
+        confirmed_week_path=str(primary.confirmed_week_path),
+        correction_summary_path=str(primary.correction_summary_path),
         count_for_cg1=bool(args.count_for_cg1),
+        shadow_report_csv=str(shadow_report_csv) if shadow_report_csv else "",
+        shadow_report_md=str(shadow_report_md) if shadow_report_md else "",
     )
 
 

@@ -85,7 +85,7 @@ UI -> API -> Analysis -> Repository -> DB
 1. API はユースケース単位で公開する。
 2. 入出力は Pydantic で検証する。
 3. 破壊変更はバージョニングで管理する。
-4. 長時間処理は非同期実行（`run_id` 返却）を原則とする。
+4. 長時間処理は非同期実行（`job_id` 返却）を原則とする。
 5. エラーは `code/message/details` の統一形式とする。
 
 ## 9. データ設計方針
@@ -114,6 +114,7 @@ UI -> API -> Analysis -> Repository -> DB
 本章は方針レベルを扱う。DB/ETL/データ契約の詳細は以下を正本とする。
 
 1. `docs/architecture/data-platform-design.md`
+2. `docs/architecture/betting-optimization-design.md`
 
 ## 10. 予測アルゴリズムのアーキテクチャ（正本）
 
@@ -380,7 +381,7 @@ T-30オッズが長期で不足する場合、確定後オッズを代理使用�
 
 - `docs/analysis/roadmap.md`
 - `docs/analysis/model-and-text-protocol.md`
-- `docs/analysis/betting-strategy.md`
+- `docs/architecture/betting-optimization-design.md`
 - `docs/analysis/feature-dictionary.md`
 - `docs/README.md`
 
@@ -436,16 +437,21 @@ T-30オッズが長期で不足する場合、確定後オッズを代理使用�
 4. `run_weekly_pipeline.py` による週次監査更新
 5. `weekly_comparison.csv/.md` 更新
 
-週次運用の標準コマンド:
+週次運用の標準コマンド（`operations-guide.md` §4 を正本とする）:
 
 ```bash
-uv run python scripts/run_weekly_pipeline.py \
+uv run task analysis:run-weekly-pipeline -- \
   --week-label "<YYYYwWW>" \
   --run-config-path "configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml" \
-  --cf-ref 1.0
+  --confirmed-odds-source "<CONFIRMED_ODDS_SOURCE_PATH>" \
+  --count-for-cg1
 ```
 
-### 10.10 次段MVP実行計画（固定）
+### 10.10 次段MVP実行計画（完了・歴史記録）
+
+注記: 本節（§10.10〜§10.10.6）は MVP 検証時（2026-03-09）の記録である。
+現行の本番設定は §10.0 に記載の `meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml` に移行済みである。
+以下は再現性監査と意思決定の経緯を参照するために保持する。
 
 次段は「第2段メタモデルを含む E2E 評価を1本再現可能に通すこと」を
 最小到達目標とする。探索規模の拡大より、再現可能な成功系の確立を優先する。
@@ -573,7 +579,7 @@ uv run python -m vanguard.analysis.meta_model_runner \
 
 - `docs/analysis/roadmap.md`
 - `docs/analysis/model-and-text-protocol.md`
-- `docs/analysis/betting-strategy.md`
+- `docs/architecture/betting-optimization-design.md`
 - `docs/analysis/feature-dictionary.md`
 - `docs/README.md`
 - `docs/analysis/operations-guide.md`
@@ -586,3 +592,63 @@ uv run python -m vanguard.analysis.meta_model_runner \
 3. 採用ゲートが文書間で一致しているか
 4. 運用手順が再現可能か
 5. 予測アルゴリズム章の入出力契約が成果物と一致しているか
+
+## 15. Web UI 実運用設計（固定）
+
+### 15.1 運用導線
+
+完成後の実運用では、利用者は Web UI から以下の順で操作する。
+
+1. 日付選択
+2. レース選択
+3. 出馬表確認
+4. 任意で最新データ取得
+5. 予測実行と馬券候補確認
+
+この導線は `docs/architecture/webui-guide.md` Part 3 を正本とする。
+
+### 15.2 アプリケーション境界
+
+Web UI 主導運用では、API 境界を以下の 2 系統に分割する。
+
+1. 参照系（同期）
+   - `races/dates`, `races`, `races/{race_id}`
+2. 実行系（非同期）
+   - `races/{race_id}/refresh`, `races/{race_id}/predict`, `jobs/{job_id}`
+
+実行系はジョブ ID を返却し、UI はポーリングまたは SSE で状態追跡する。
+
+### 15.3 フォールバック設計
+
+最新データ更新が失敗しても、直近成功データで予測を継続可能とする。
+ただし、以下を必須とする。
+
+1. `fallback_used` を API 返却に含める
+2. UI 上でフォールバック実行を明示する
+3. `data_version` と `snapshot_at` を保存し、監査可能にする
+
+### 15.4 非機能要件（UI 実運用）
+
+Web UI 運用では最低限次を満たす。
+
+1. 予測実行中の二重送信防止
+2. タイムアウト時の再試行導線
+3. 画面再訪時の直近予測復元
+4. 主要メトリクス（成功率、遅延、フォールバック率）の週次監査
+5. 券種プロファイル（`win/show/wide` 以降の拡張）を UI と実行設定で一致させる
+6. 見送り監査は券種別指標（`no_bet_rate_by_bet_type`）まで取得し、停止判断に使えること
+
+### 15.5 計画同期ルール（再定義）
+
+Web UI 実運用設計は、`docs/analysis/roadmap.md` の M0〜M5 に同期する。
+
+1. M2: `win/show/wide` の UI 選択と結果表示
+2. M3: `馬連/馬単` の段階導入
+3. M4: 三連系は研究トラックとして分離表示
+4. M5: UI 単独で運用導線が閉じる状態を完成条件とする
+
+### 15.6 参照先
+
+1. 画面導線・状態遷移: `docs/architecture/webui-guide.md`
+2. 実行系 API 契約: `docs/architecture/api-contract.md` §10
+3. 週次監査運用: `docs/analysis/operations-guide.md`

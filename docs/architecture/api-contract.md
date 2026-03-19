@@ -36,11 +36,16 @@
 
 ### 4.3 CORS
 
-許可オリジンは実装値に従う。
+許可オリジンは環境別の実装値に従う。
 
-- `http://localhost:3000`
-- `http://127.0.0.1:3000`
-- `http://10.255.255.254:3000`
+- 開発環境:
+  - `http://localhost:3000`
+  - `http://127.0.0.1:3000`
+  - `http://10.255.255.254:3000`
+- 本番環境:
+  - `https://keiba-lab.com`
+
+環境切替時は、CORS 設定値と `docs/architecture/webui-guide.md` の公開先定義を同時に更新すること。
 
 ### 4.4 エラー
 
@@ -163,6 +168,15 @@
 2. 手書き型の一次正本化を禁止する
 3. UI 側の API モックは本契約と同一スキーマを満たすこと
 
+型同期の標準手順:
+
+1. OpenAPI 出力:
+   - `uv run task api:export-openapi -- --output-path artifacts/openapi/openapi.json`
+2. Frontend 型生成:
+   - `npm --prefix frontend run types:generate:api`
+3. 生成物:
+   - `frontend/src/lib/types.generated.ts`
+
 ## 8. 監査チェックリスト
 
 1. `/openapi.json` が起動環境で取得できるか
@@ -170,6 +184,7 @@
 3. `GET /api/races?date=YYYY-MM-DD` が 200 を返すか
 4. `GET /api/races/{race_id}` の 200/404 が仕様どおりか
 5. CORS 設定が許可オリジン一覧と一致するか
+6. `artifacts/openapi/openapi.json` と `frontend/src/lib/types.generated.ts` が最新生成物と一致するか
 
 ## 9. 変更管理ルール
 
@@ -184,4 +199,305 @@
 
 - `docs/architecture/system-design.md`
 - `docs/architecture/webui-guide.md`
+- `docs/architecture/betting-optimization-design.md`
+- `docs/analysis/roadmap.md`
+- `docs/architecture/betting-optimization-design.md`
 - `docs/README.md`
+
+## 10. 拡張契約（Web UI 実運用向け）
+
+本章は、画面導線
+（日付選択 -> レース選択 -> 出馬表確認 -> 任意更新 -> 予測実行）
+を成立させるための拡張 API 契約である。
+現行実装に未着手のものを含むため、ステータスを明示して管理する。
+
+### 10.1 ステータス定義
+
+- `implemented`: 実装済み
+- `planned`: 設計確定・未実装
+
+### 10.2 エンドポイント一覧（拡張）
+
+| Endpoint                                               | Method | Status      | 用途                           |
+| ------------------------------------------------------ | ------ | ----------- | ------------------------------ |
+| `/api/races/{race_id}/refresh`                         | `POST` | implemented | 最新オッズ・出馬状態の再同期   |
+| `/api/races/{race_id}/predict`                         | `POST` | implemented | 予測ジョブ起動                 |
+| `/api/jobs/{job_id}`                                   | `GET`  | implemented | 非同期ジョブ状態取得           |
+| `/api/races/{race_id}/prediction/latest`               | `GET`  | implemented | 直近予測結果取得（復元用）     |
+| `/api/races/{race_id}/prediction/{prediction_version}` | `GET`  | implemented | 指定予測結果取得（URL 復元用） |
+
+### 10.3 共通レスポンス型（拡張）
+
+#### 10.3.1 API エラー形式
+
+拡張 API のエラーは以下の統一形式を使用する。
+
+```json
+{
+  "code": "PREDICTION_TIMEOUT",
+  "message": "予測処理がタイムアウトした",
+  "details": {
+    "job_id": "job_20260318_001"
+  }
+}
+```
+
+#### 10.3.2 データ世代情報
+
+`refresh` および `predict` 系レスポンスは次を含むこと。
+
+- `data_version` (`string`)
+- `snapshot_at` (`string`, ISO 8601 datetime)
+- `source` (`string`, 例: `db_live`, `fallback_cached`)
+
+#### 10.3.3 レース判定状態（見送り機構）
+
+予測結果は、以下の判定状態を必須で持つこと。
+
+- `decision`:
+  - `BET`: 購入候補あり
+  - `NO_BET`: レース見送り
+  - `ERROR`: 判定不能（失敗）
+- `no_bet_reason_code` (`string | null`):
+  - `NO_BET` 時は必須
+  - 初期コード: `EV_BELOW_THRESHOLD`, `ODDS_UNAVAILABLE`, `EMPTY_ENTRIES`
+  - 券種別コード: `WIN_EV_BELOW_THRESHOLD`, `SHOW_EV_BELOW_THRESHOLD`, `WIDE_EV_BELOW_THRESHOLD`
+- `no_bet_reason_label` (`string | null`):
+  - `no_bet_reason_code` の表示ラベル
+- `no_bet_next_action` (`string | null`):
+  - `no_bet_reason_code` に対する推奨次アクション
+- `no_bet_reason_code_by_bet_type` (`object | null`):
+  - `NO_BET` 時は任意
+  - キー: `win`, `show`, `wide`
+  - 値: 当該券種の見送り理由コード
+- `no_bet_reason_label_by_bet_type` (`object | null`):
+  - `NO_BET` 時は任意
+  - キー: `win`, `show`, `wide`
+  - 値: 当該券種の見送り理由ラベル
+- `no_bet_next_action_by_bet_type` (`object | null`):
+  - `NO_BET` 時は任意
+  - キー: `win`, `show`, `wide`
+  - 値: 当該券種の推奨次アクション
+- `no_bet_status_by_bet_type` (`object | null`):
+  - `NO_BET` 時は任意
+  - キー: `win`, `show`, `wide`
+  - 値: `warn` または `stop`
+- `no_bet_reason` (`string | null`):
+  - `NO_BET` 時は必須
+  - `BET` 時は `null`
+- `tickets` (`array`):
+  - `NO_BET` 時は空配列を許可する
+- `reference_tickets` (`array | null`):
+  - `NO_BET` 時に参考候補を返す場合に使用する
+  - 表示用途に限定し、購入候補として扱わないこと
+  - 並び順は `expected_return_index` 降順、同値時は `confidence` 降順、さらに同値時は `horse_number` 昇順で固定する
+
+#### 10.3.4 `PredictionTicket` 契約
+
+`tickets` および `reference_tickets` の要素は `PredictionTicket` とし、以下を最低契約とする。
+
+- `race_id` (`string`)
+- `horse_number` (`integer`)
+- `horse_name` (`string`)
+- `horse_number_2` (`integer | null`)
+  - 組み合わせ券（現行は `wide`）の第2対象馬番
+  - 単勝/複勝は `null`
+- `horse_name_2` (`string | null`)
+  - 組み合わせ券（現行は `wide`）の第2対象馬名
+  - 単勝/複勝は `null`
+- `bet_type` (`"win" | "show" | "wide"`)
+- `confidence` (`number`, 0.0-1.0)
+- `expected_return_index` (`number`)
+- `recommended_bet_unit` (`integer`, 最小 100)
+- `reason` (`string`)
+
+表示契約:
+
+1. `bet_type=wide` かつ `horse_number_2` が存在する場合、UI は `A番 馬名A - B番 馬名B` 形式で表示すること。
+2. それ以外の券種は `A番 馬名A` 形式で表示すること。
+
+### 10.4 `POST /api/races/{race_id}/refresh`（implemented）
+
+対象レースの最新データを再同期する。
+
+- path:
+  - `race_id` (`string`, required)
+- request body:
+  - 空オブジェクト `{}` を許可
+- response: `200 OK`
+  - `race_id` (`string`)
+  - `refresh_status` (`"success" | "partial" | "failed"`)
+  - `data_version` (`string`)
+  - `snapshot_at` (`string`)
+  - `updated_fields` (`string[]`)
+  - `warnings` (`string[]`)
+
+例:
+
+```json
+{
+  "race_id": "202605010811",
+  "refresh_status": "success",
+  "data_version": "2026-03-18T10:20:00Z#202605010811",
+  "snapshot_at": "2026-03-18T10:20:00Z",
+  "updated_fields": ["odds", "popularity"],
+  "warnings": []
+}
+```
+
+### 10.5 `POST /api/races/{race_id}/predict`（implemented）
+
+予測処理を開始する。同期・非同期のどちらでもよいが、API 契約としては非同期を正本とする。
+
+- path:
+  - `race_id` (`string`, required)
+- request body:
+  - `use_latest_data` (`boolean`, default `true`)
+  - `allow_fallback` (`boolean`, default `true`)
+  - `idempotency_key` (`string | null`)
+- response: `202 Accepted`
+  - `job_id` (`string`)
+  - `status` (`"queued" | "running"`)
+  - `race_id` (`string`)
+  - `data_version` (`string`)
+  - `snapshot_at` (`string`)
+  - `fallback_used` (`boolean`)
+
+例:
+
+```json
+{
+  "job_id": "job_20260318_001",
+  "status": "queued",
+  "race_id": "202605010811",
+  "data_version": "2026-03-18T10:20:00Z#202605010811",
+  "snapshot_at": "2026-03-18T10:20:00Z",
+  "fallback_used": false
+}
+```
+
+### 10.6 `GET /api/jobs/{job_id}`（implemented）
+
+ジョブ状態を取得する。
+
+- path:
+  - `job_id` (`string`, required)
+- response: `200 OK`
+  - `job_id` (`string`)
+  - `status` (`"queued" | "running" | "succeeded" | "failed" | "canceled"`)
+  - `progress_pct` (`integer`, 0-100)
+  - `race_id` (`string`)
+  - `started_at` (`string | null`)
+  - `finished_at` (`string | null`)
+  - `result` (`object | null`)
+  - `error` (`object | null`, §10.3.1 準拠)
+
+`result` の最低契約:
+
+- `prediction_version` (`string`)
+- `decision` (`"BET" | "NO_BET" | "ERROR"`)
+- `no_bet_reason_code` (`string | null`)
+- `no_bet_reason_label` (`string | null`)
+- `no_bet_next_action` (`string | null`)
+- `no_bet_reason_code_by_bet_type` (`object | null`)
+- `no_bet_reason_label_by_bet_type` (`object | null`)
+- `no_bet_next_action_by_bet_type` (`object | null`)
+- `no_bet_status_by_bet_type` (`object | null`)
+- `no_bet_reason` (`string | null`)
+- `tickets` (`array`)
+- `reference_tickets` (`array | null`)
+- `strategy_summary` (`object`)
+  - `source_path` (`string | null`): 予測で参照した入力ソース（例: `predictions_meta.csv` のパス）
+- `tickets[*]` は `§10.3.4 PredictionTicket 契約` を満たすこと
+- `reference_tickets[*]` は `§10.3.4 PredictionTicket 契約` を満たすこと
+- `data_version` (`string`)
+- `snapshot_at` (`string`)
+
+### 10.7 `GET /api/races/{race_id}/prediction/latest`（implemented）
+
+直近の成功予測を取得する。画面再訪時の復元に使用する。
+
+- path:
+  - `race_id` (`string`, required)
+- response: `200 OK`
+  - `race_id` (`string`)
+  - `prediction_version` (`string`)
+  - `generated_at` (`string`)
+  - `data_version` (`string`)
+  - `snapshot_at` (`string`)
+  - `fallback_used` (`boolean`)
+  - `decision` (`"BET" | "NO_BET" | "ERROR"`)
+  - `no_bet_reason_code` (`string | null`)
+  - `no_bet_reason_label` (`string | null`)
+  - `no_bet_next_action` (`string | null`)
+  - `no_bet_reason_code_by_bet_type` (`object | null`)
+  - `no_bet_reason_label_by_bet_type` (`object | null`)
+  - `no_bet_next_action_by_bet_type` (`object | null`)
+  - `no_bet_status_by_bet_type` (`object | null`)
+  - `no_bet_reason` (`string | null`)
+  - `tickets` (`array`)
+  - `reference_tickets` (`array | null`)
+  - `strategy_summary` (`object`)
+    - `source_path` (`string | null`): 予測で参照した入力ソース（例: `predictions_meta.csv` のパス）
+  - `strategy_name` (`string`): 戦略識別子（例: `portfolio_opt_pipeline`, `portfolio_opt_fallback`, `portfolio_opt_limited`, `portfolio_opt_nobet`）
+  - `n_tickets` (`integer`): 採用点数
+  - `total_recommended_bet` (`integer`): 合計推奨投資額
+
+エラー:
+
+- `404 Not Found`: 直近予測が存在しない
+
+### 10.7.1 `GET /api/races/{race_id}/prediction/{prediction_version}`（implemented）
+
+指定した `prediction_version` の予測結果を取得する。URL の `pv` クエリ復元で利用する。
+
+- path:
+  - `race_id` (`string`, required)
+  - `prediction_version` (`string`, required)
+- response: `200 OK`
+  - レスポンス項目は `GET /api/races/{race_id}/prediction/latest` と同一
+
+エラー:
+
+- `404 Not Found`: 指定予測が存在しない
+
+### 10.8 UI フォールバック規約（契約）
+
+1. `refresh` 失敗時でも `predict` は `allow_fallback=true` で実行可能とする
+2. `predict` 成功レスポンスには `fallback_used` を含める
+3. UI は `fallback_used=true` を明示表示する
+4. 監査用に `data_version` を必須返却する
+
+### 10.9 見送り表示規約（契約）
+
+1. `decision=NO_BET` の場合、UI は「購入見送り」を明示表示する
+2. `decision=NO_BET` の場合、`no_bet_reason` を必ず表示する
+3. `decision=BET` の場合のみ `tickets` を購入候補として表示する
+4. `decision=NO_BET` で `reference_tickets` が返る場合は、「参考候補(購入非推奨)」としてのみ表示する
+
+### 10.10 予測モデル整合・バックテスト接続規約（拡張）
+
+本節は、API 契約と分析正本（`model-and-text-protocol.md` / `roadmap.md`）の整合要件を定める。
+
+1. 確率入力は `pred_proba` を一次正本とし、最適化層は再学習ではなく変換・校正に限定する。
+2. オッズ一次正本は `T-30` とし、欠損時は `NO_BET` または明示 fallback とする。
+3. バックテスト採用判定は `ROI/DD/bets` の同時成立を必須とする。
+4. 指標閾値・時点整合定義・校正方針を変更する場合は、以下を同時更新する。
+   - `docs/analysis/model-and-text-protocol.md`
+   - `docs/analysis/roadmap.md`
+   - `docs/architecture/betting-optimization-design.md`
+
+### 10.11 PortfolioParams 統合規約（2026-03-19 制定）
+
+1. API の購入戦略パラメータは `PortfolioParams`(`portfolio_simulator.py` 定義)を正本とする。
+2. パラメータは `best_portfolio_config.toml` から読み込む。ハードコード定数は禁止する。
+3. 環境変数 `VANGUARD_PORTFOLIO_CONFIG_PATH` でファイルパスを指定可能とする。
+4. ファイル未存在時は `PortfolioParams()` のデフォルト値にフォールバックする。
+5. 確率・オッズ推定式は `portfolio_simulator.py` と `prediction_service.py` で同一とする。
+6. 購入額は 100 円単位に切り捨て丸めする(JRA 規定)。最低保証は 100 円とする。
+7. 戦略識別子は `portfolio_opt_*` 名前空間を使用する。
+8. パラメータまたは推定式を変更した場合は、以下を同時更新する。
+   - `src/vanguard/analysis/portfolio_simulator.py`
+   - `src/vanguard/services/prediction_service.py`
+   - `docs/architecture/betting-optimization-design.md` §6, §8, §17
+   - `tests/unit/test_prediction_api.py`
