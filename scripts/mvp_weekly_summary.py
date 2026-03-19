@@ -45,6 +45,11 @@ def _parse_args() -> argparse.Namespace:
         default="artifacts/monitoring/mvp_weekly/progress.json",
         help="累積進捗ファイルパス",
     )
+    parser.add_argument(
+        "--metrics-by-bet-type-path",
+        default=None,
+        help="券種別メトリクス JSON パス (portfolio_simulator から生成)",
+    )
     return parser.parse_args()
 
 
@@ -696,6 +701,12 @@ def main() -> None:
     no_bet_monitoring = _extract_no_bet_monitoring(run_meta_path=run_meta_path)
     guardrail_monitoring = _extract_guardrail_monitoring(run_meta_path=run_meta_path)
 
+    metrics_by_bet_type: dict[str, object] = {}
+    if args.metrics_by_bet_type_path:
+        mbt_path = Path(args.metrics_by_bet_type_path)
+        if mbt_path.exists():
+            metrics_by_bet_type = _load_json(mbt_path)
+
     weekly_summary = {
         "week_label": args.week_label,
         "generated_at": datetime.now(UTC).isoformat(),
@@ -721,6 +732,7 @@ def main() -> None:
         "no_bet_rate": float(no_bet_monitoring["no_bet_rate"]),
         "no_bet_reason_top": str(no_bet_monitoring["no_bet_reason_top"]),
         "consecutive_no_bet_races": int(no_bet_monitoring["consecutive_no_bet_races"]),
+        "metrics_by_bet_type": metrics_by_bet_type,
     }
     eligible, reason = _is_cg1_count_eligible(weekly_summary)
     weekly_summary["cg1_count_eligible"] = eligible
@@ -760,6 +772,16 @@ def main() -> None:
     weekly_path.write_text(json.dumps(weekly_summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
     cumulative_n_bets = sum(int(e["n_bets"]) for e in entries_sorted if bool(e.get("cg1_count_eligible")))
+    latest_mbt = weekly_summary.get("metrics_by_bet_type", {})
+    latest_mbt_summary = {
+        bt: {
+            "n_bets": int(m.get("n_bets", 0)),
+            "roi": float(m.get("roi", 0.0)),
+            "hit_rate": float(m.get("hit_rate", 0.0)),
+        }
+        for bt, m in latest_mbt.items()
+        if isinstance(m, dict)
+    }
     progress_out = {
         "generated_at": datetime.now(UTC).isoformat(),
         "cg1_target_n_bets": 300,
@@ -772,6 +794,7 @@ def main() -> None:
         "latest_guardrail_reasons": str(weekly_summary["guardrail_reasons"]),
         "latest_rollback_status": str(weekly_summary["rollback_status"]),
         "latest_rollback_reason": str(weekly_summary["rollback_reason"]),
+        "latest_metrics_by_bet_type": latest_mbt_summary,
         "entries": entries_sorted,
     }
     progress_path.write_text(json.dumps(progress_out, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -784,6 +807,9 @@ def main() -> None:
     print(f"latest_no_bet_status: {weekly_summary['no_bet_status']}")  # noqa: T201
     print(f"latest_rollback_status: {weekly_summary['rollback_status']}")  # noqa: T201
     print(f"recommended_action: {weekly_summary['operation_recommendation']['action']}")  # noqa: T201
+    if latest_mbt_summary:
+        for bt, m in sorted(latest_mbt_summary.items()):
+            print(f"  {bt}: n_bets={m['n_bets']}, roi={m['roi']:.4f}, hit_rate={m['hit_rate']:.4f}")  # noqa: T201
     if slippage_band_monitoring and slippage_band_monitoring.get("real_confirmed_ratio_warn"):
         ratio = slippage_band_monitoring["overall_real_confirmed_ratio"]
         print(f"WARNING: real_confirmed_ratio={ratio:.2%} < {REAL_CONFIRMED_RATIO_WARN_THRESHOLD:.0%}")  # noqa: T201

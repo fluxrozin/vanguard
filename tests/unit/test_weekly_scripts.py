@@ -640,6 +640,176 @@ def test_build_shadow_weekly_comparison_report_outputs_summary(
     assert out_detail_csv.exists()
 
 
+def test_compute_metrics_by_bet_type_basic() -> None:
+    """券種別メトリクスが正しく計算されること."""
+    from vanguard.analysis.portfolio_simulator import compute_metrics_by_bet_type
+
+    tickets = pd.DataFrame(
+        [
+            {"bet_type": "win", "is_hit": 1, "bet_amount": 200, "payout": 500},
+            {"bet_type": "win", "is_hit": 0, "bet_amount": 200, "payout": 0},
+            {"bet_type": "show", "is_hit": 1, "bet_amount": 100, "payout": 150},
+            {"bet_type": "show", "is_hit": 1, "bet_amount": 100, "payout": 160},
+            {"bet_type": "wide", "is_hit": 0, "bet_amount": 100, "payout": 0},
+        ]
+    )
+    result = compute_metrics_by_bet_type(tickets)
+    assert set(result.keys()) == {"win", "show", "wide"}
+    assert result["win"]["n_bets"] == 2
+    assert result["win"]["n_hits"] == 1
+    assert abs(result["win"]["hit_rate"] - 0.5) < 1e-9
+    assert result["win"]["total_bet"] == 400
+    assert result["win"]["total_return"] == 500
+    assert abs(result["win"]["roi"] - 500 / 400) < 1e-9
+    assert result["show"]["n_bets"] == 2
+    assert result["show"]["n_hits"] == 2
+    assert abs(result["show"]["hit_rate"] - 1.0) < 1e-9
+    assert result["wide"]["n_bets"] == 1
+    assert result["wide"]["n_hits"] == 0
+
+
+def test_compute_metrics_by_bet_type_empty() -> None:
+    """空の tickets DataFrame で空 dict を返すこと."""
+    from vanguard.analysis.portfolio_simulator import compute_metrics_by_bet_type
+
+    result = compute_metrics_by_bet_type(pd.DataFrame())
+    assert result == {}
+
+
+def test_load_params_from_toml(tmp_path: Path) -> None:
+    """TOML からポートフォリオパラメータをロードできること."""
+    from vanguard.analysis.portfolio_simulator import load_params_from_toml
+
+    toml_path = tmp_path / "test_params.toml"
+    toml_path.write_text(
+        "w_win = 0.6\nw_show = 0.3\nw_wide = 0.1\nfixed_bet_amount = 300\n"
+        "no_bet = {skip_if_odds_drop_gt = 0.1, skip_if_volatility_gt = 0.2, "
+        "skip_if_feature_missing_rate_gt = 0.3, min_race_ev = 0.0, min_confidence_gap = 0.03}\n",
+        encoding="utf-8",
+    )
+    params = load_params_from_toml(toml_path)
+    assert abs(params.w_win - 0.6) < 1e-9
+    assert params.fixed_bet_amount == 300
+    assert abs(params.no_bet.skip_if_odds_drop_gt - 0.1) < 1e-9
+
+
+def test_flatten_metrics_by_bet_type_produces_correct_columns() -> None:
+    """券種別メトリクスが正しくフラット列に展開されること."""
+    module = _load_module(
+        "build_weekly_comparison_report_for_test_flatten",
+        Path("scripts/build_weekly_comparison_report.py"),
+    )
+    mbt = {
+        "win": {"n_bets": 10, "roi": 1.2, "hit_rate": 0.3},
+        "show": {"n_bets": 5, "roi": 0.9, "hit_rate": 0.6},
+    }
+    result = module._flatten_metrics_by_bet_type(mbt)
+    assert result["win_n_bets"] == 10
+    assert result["win_roi"] == 1.2
+    assert result["win_hit_rate"] == 0.3
+    assert result["show_n_bets"] == 5
+    assert result["wide_n_bets"] == ""
+    assert result["wide_roi"] == ""
+
+
+def test_flatten_metrics_by_bet_type_empty() -> None:
+    """空の metrics_by_bet_type でもフラット列を生成すること."""
+    module = _load_module(
+        "build_weekly_comparison_report_for_test_flatten_empty",
+        Path("scripts/build_weekly_comparison_report.py"),
+    )
+    result = module._flatten_metrics_by_bet_type({})
+    assert result["win_n_bets"] == ""
+    assert result["show_roi"] == ""
+    assert result["wide_hit_rate"] == ""
+
+
+def test_weekly_summary_includes_metrics_by_bet_type(tmp_path: Path, monkeypatch) -> None:
+    """mvp_weekly_summary に metrics_by_bet_type が含まれること."""
+    import json
+
+    module = _load_module(
+        "mvp_weekly_summary_for_test_mbt",
+        Path("scripts/mvp_weekly_summary.py"),
+    )
+    run_dir = tmp_path / "meta_run"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    run_meta_path = run_dir / "run_meta.json"
+    run_meta_path.write_text(
+        json.dumps(
+            {
+                "best_scenario": {"n_bets": 10, "max_drawdown": -0.05},
+                "best_roi_proxy_corrected": 1.1,
+            }
+        ),
+        encoding="utf-8",
+    )
+    correction_summary_path = tmp_path / "correction_summary.json"
+    correction_summary_path.write_text(
+        json.dumps(
+            {
+                "correction_factor_conservative": 1.0,
+                "ratio_days_used": 7,
+                "metrics_t30": {"n_bets": 10, "max_drawdown": -0.05, "roi": 1.1},
+            }
+        ),
+        encoding="utf-8",
+    )
+    mbt_path = tmp_path / "metrics_by_bet_type.json"
+    mbt_data = {
+        "win": {
+            "n_bets": 5,
+            "n_hits": 2,
+            "hit_rate": 0.4,
+            "total_bet": 1000,
+            "total_return": 1200,
+            "total_profit": 200,
+            "roi": 1.2,
+        },
+        "show": {
+            "n_bets": 3,
+            "n_hits": 2,
+            "hit_rate": 0.67,
+            "total_bet": 300,
+            "total_return": 350,
+            "total_profit": 50,
+            "roi": 1.17,
+        },
+    }
+    mbt_path.write_text(json.dumps(mbt_data), encoding="utf-8")
+    output_dir = tmp_path / "output"
+    progress_path = tmp_path / "progress.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "mvp_weekly_summary.py",
+            "--week-label",
+            "2026w12",
+            "--run-meta-path",
+            str(run_meta_path),
+            "--correction-summary-path",
+            str(correction_summary_path),
+            "--output-dir",
+            str(output_dir),
+            "--progress-path",
+            str(progress_path),
+            "--metrics-by-bet-type-path",
+            str(mbt_path),
+        ],
+    )
+    module.main()
+
+    weekly_out = json.loads((output_dir / "2026w12.json").read_text(encoding="utf-8"))
+    assert "metrics_by_bet_type" in weekly_out
+    assert weekly_out["metrics_by_bet_type"]["win"]["n_bets"] == 5
+    assert weekly_out["metrics_by_bet_type"]["show"]["roi"] == 1.17
+
+    progress_out = json.loads(progress_path.read_text(encoding="utf-8"))
+    assert "latest_metrics_by_bet_type" in progress_out
+    assert progress_out["latest_metrics_by_bet_type"]["win"]["n_bets"] == 5
+
+
 def test_build_shadow_weekly_comparison_report_handles_empty_input(tmp_path: Path, monkeypatch) -> None:
     """入力が空でも空レポートを生成して終了すること."""
     module = _load_module(

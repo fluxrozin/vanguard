@@ -26,6 +26,25 @@ def _parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+BET_TYPE_KEYS = ("win", "show", "wide")
+METRICS_KEYS = ("n_bets", "roi", "hit_rate")
+
+
+def _flatten_metrics_by_bet_type(mbt: object) -> dict[str, object]:
+    """metrics_by_bet_type を比較表のフラット列に展開する."""
+    flat: dict[str, object] = {}
+    if not isinstance(mbt, dict):
+        mbt = {}
+    for bt in BET_TYPE_KEYS:
+        m = mbt.get(bt, {})
+        if not isinstance(m, dict):
+            m = {}
+        for mk in METRICS_KEYS:
+            col = f"{bt}_{mk}"
+            flat[col] = m.get(mk, "")
+    return flat
+
+
 def main() -> None:
     args = _parse_args()
     progress_path = Path(args.progress_path)
@@ -92,6 +111,7 @@ def main() -> None:
                 "cg1_count_eligible": bool(e.get("cg1_count_eligible", False)),
                 "data_range_start": str(data_range.get("data_range_start", "")) if isinstance(data_range, dict) else "",
                 "data_range_end": str(data_range.get("data_range_end", "")) if isinstance(data_range, dict) else "",
+                **_flatten_metrics_by_bet_type(e.get("metrics_by_bet_type", {})),
             }
         )
         if isinstance(no_bet_monitoring, dict):

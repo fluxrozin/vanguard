@@ -13,6 +13,12 @@ from pathlib import Path
 import pandas as pd
 import structlog
 
+from vanguard.analysis.portfolio_simulator import (
+    compute_metrics_by_bet_type,
+    load_params_from_toml,
+    simulate_window,
+)
+
 logger = structlog.get_logger()
 
 
@@ -67,6 +73,16 @@ def _parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--count-for-cg1", action="store_true", help="指定時のみ CG-1 累積へ加算する")
     parser.add_argument("--skip-comparison-report", action="store_true", help="指定時は週次比較レポート更新を行わない")
+    parser.add_argument(
+        "--portfolio-config-path",
+        default="artifacts/portfolio_opt/best_portfolio_config.toml",
+        help="券種別メトリクス算出に使用する PortfolioParams 設定 TOML",
+    )
+    parser.add_argument(
+        "--skip-portfolio-audit",
+        action="store_true",
+        help="指定時は券種別ポートフォリオ監査をスキップする",
+    )
     return parser.parse_args()
 
 
@@ -117,6 +133,7 @@ def _run_weekly_summary(
     cf_ref: float,
     warn_bet_size_scale: float,
     count_for_cg1: bool,
+    metrics_by_bet_type_path: Path | None = None,
 ) -> Path:
     cmd = [
         "uv",
@@ -139,6 +156,8 @@ def _run_weekly_summary(
     ]
     if count_for_cg1:
         cmd.append("--count-for-cg1")
+    if metrics_by_bet_type_path is not None:
+        cmd.extend(["--metrics-by-bet-type-path", str(metrics_by_bet_type_path)])
     _run_command(cmd)
     return Path("artifacts/monitoring/mvp_weekly") / f"{week_label}.json"
 
@@ -375,6 +394,63 @@ def _run_weekly_variant(
     )
 
 
+def _run_portfolio_audit(
+    *,
+    week_label: str,
+    predictions_week_path: Path,
+    portfolio_config_path: Path,
+    variant_label: str = "primary",
+) -> Path | None:
+    """週次予測に対してポートフォリオシミュレーションを実行し、券種別メトリクスを生成する."""
+    if not portfolio_config_path.exists():
+        logger.warning("ポートフォリオ設定が見つからないため券種別監査をスキップ", path=str(portfolio_config_path))
+        return None
+
+    try:
+        params = load_params_from_toml(portfolio_config_path)
+    except Exception:
+        logger.warning(
+            "ポートフォリオ設定の読み込みに失敗したため券種別監査をスキップ",
+            path=str(portfolio_config_path),
+        )
+        return None
+
+    pred_df = pd.read_csv(predictions_week_path)
+    if pred_df.empty:
+        logger.warning("週次予測データが空のため券種別監査をスキップ")
+        return None
+
+    required_cols = {"race_id", "horse_number", "race_date", "pred_proba", "odds", "post_final_position"}
+    missing = required_cols - set(pred_df.columns)
+    if missing:
+        logger.warning("予測CSVに必須列が不足しているため券種別監査をスキップ", missing=list(missing))
+        return None
+
+    result = simulate_window(f"{week_label}_portfolio_audit", pred_df, params)
+    metrics_by_bet_type = compute_metrics_by_bet_type(result.tickets)
+
+    output_dir = Path("artifacts/monitoring/mvp_weekly")
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    suffix = "" if variant_label == "primary" else f"_{variant_label}"
+    metrics_path = output_dir / f"{week_label}{suffix}_metrics_by_bet_type.json"
+    metrics_path.write_text(json.dumps(metrics_by_bet_type, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    if not result.tickets.empty:
+        bets_path = output_dir / f"{week_label}{suffix}_portfolio_bets.csv"
+        result.tickets.to_csv(bets_path, index=False)
+        logger.info("券種別ベット明細を出力", path=str(bets_path), n_tickets=len(result.tickets))
+
+    logger.info(
+        "券種別メトリクスを出力",
+        path=str(metrics_path),
+        metrics_by_bet_type=metrics_by_bet_type,
+        n_bets_total=result.metrics.n_bets,
+        skip_rate=result.metrics.skip_rate,
+    )
+    return metrics_path
+
+
 def _build_shadow_comparison_report(*, week_label: str, runs: list[WeeklyRunArtifacts]) -> tuple[Path, Path]:
     output_dir = Path("artifacts/monitoring/mvp_weekly/shadow_comparison")
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -422,6 +498,15 @@ def main() -> None:
         variant_label="primary",
     )
 
+    # 4.5) portfolio audit (券種別メトリクス)
+    metrics_by_bet_type_path: Path | None = None
+    if not args.skip_portfolio_audit:
+        metrics_by_bet_type_path = _run_portfolio_audit(
+            week_label=args.week_label,
+            predictions_week_path=primary.predictions_week_path,
+            portfolio_config_path=Path(args.portfolio_config_path),
+        )
+
     # 5) weekly summary
     weekly_summary_path = _run_weekly_summary(
         week_label=args.week_label,
@@ -431,6 +516,7 @@ def main() -> None:
         cf_ref=float(args.cf_ref),
         warn_bet_size_scale=float(args.warn_bet_size_scale),
         count_for_cg1=bool(args.count_for_cg1),
+        metrics_by_bet_type_path=metrics_by_bet_type_path,
     )
     try:
         _assert_operation_not_stopped(weekly_summary_path=weekly_summary_path)
