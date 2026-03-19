@@ -555,6 +555,38 @@ def save_results(results: list[WindowSimulationResult], params: PortfolioParams,
     (output_dir / "run_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def compute_metrics_by_bet_type(tickets: pd.DataFrame) -> dict[str, dict[str, float | int]]:
+    """券種別メトリクスを計算する."""
+    if tickets.empty or "bet_type" not in tickets.columns:
+        return {}
+    result: dict[str, dict[str, float | int]] = {}
+    for bet_type, group in tickets.groupby("bet_type"):
+        n_bets = len(group)
+        n_hits = int(group["is_hit"].sum()) if "is_hit" in group.columns else 0
+        total_bet = int(group["bet_amount"].sum())
+        total_return = int(group["payout"].sum())
+        total_profit = total_return - total_bet
+        result[str(bet_type)] = {
+            "n_bets": n_bets,
+            "n_hits": n_hits,
+            "hit_rate": float(n_hits / n_bets) if n_bets > 0 else 0.0,
+            "total_bet": total_bet,
+            "total_return": total_return,
+            "total_profit": total_profit,
+            "roi": float(total_return / total_bet) if total_bet > 0 else 0.0,
+        }
+    return result
+
+
+def load_params_from_toml(path: Path) -> PortfolioParams:
+    """TOML 設定ファイルから PortfolioParams をロードする."""
+    import tomllib
+
+    with path.open("rb") as f:
+        data = tomllib.load(f)
+    return PortfolioParams(**data)
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="予測固定ポートフォリオシミュレータ")
     parser.add_argument(
