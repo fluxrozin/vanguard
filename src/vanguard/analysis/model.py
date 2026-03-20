@@ -26,6 +26,7 @@ from sklearn.metrics import log_loss
 
 from vanguard.analysis.features import (
     compute_target_encoding,
+    extract_target_encoding_maps,
     get_feature_columns,
     get_target_encoding_columns,
 )
@@ -62,6 +63,9 @@ RoiProxyWeightMode = Literal["none", "linear", "sqrt"]
 EnsembleMode = Literal["blend", "independent"]
 """アンサンブル時の出力モード。blend=加重平均、independent=個別カラム出力."""
 
+RankingAuxMode = Literal["none", "blend"]
+"""補助 Ranking の利用モード。blend=確率ブレンド."""
+
 
 @dataclass
 class FoldResult:
@@ -82,6 +86,18 @@ class FoldResult:
 
 
 @dataclass
+class ModelArtifacts:
+    """リアルタイム推論用に永続化するモデルアーティファクト."""
+
+    lgbm_model: lgb.LGBMClassifier  # ty: ignore[possibly-missing-attribute]
+    calibrator: IsotonicRegression | LogisticRegression | None
+    calibration_method: CalibrationMethod
+    te_maps: dict[str, pd.Series]
+    te_global_mean: float
+    feature_columns: list[str]
+
+
+@dataclass
 class WalkForwardResult:
     """Walk-Forward 全体の結果."""
 
@@ -92,10 +108,11 @@ class WalkForwardResult:
     feature_importances: dict[str, float]
     permutation_importances: dict[str, float] = field(default_factory=dict)
     shap_importances: dict[str, float] = field(default_factory=dict)
+    model_artifacts: ModelArtifacts | None = None
 
 
 def _compute_permutation_importance(
-    model: lgb.LGBMClassifier,
+    model: lgb.LGBMClassifier,  # ty: ignore[possibly-missing-attribute]
     x_test: pd.DataFrame,
     y_test: pd.Series,
     *,
@@ -126,7 +143,7 @@ def _compute_permutation_importance(
 
 
 def _compute_shap_importance(
-    model: lgb.LGBMClassifier,
+    model: lgb.LGBMClassifier,  # ty: ignore[possibly-missing-attribute]
     x_test: pd.DataFrame,
     *,
     feature_names: list[str],
@@ -148,7 +165,7 @@ def _compute_shap_importance(
     return dict(sorted(out.items(), key=lambda x: -x[1]))
 
 
-def _build_lgbm_classifier(params: dict[str, int | float] | None = None) -> lgb.LGBMClassifier:
+def _build_lgbm_classifier(params: dict[str, int | float] | None = None) -> lgb.LGBMClassifier:  # ty: ignore[possibly-missing-attribute]
     """LightGBM 分類器を生成する.
 
     Args:
@@ -172,12 +189,12 @@ def _build_lgbm_classifier(params: dict[str, int | float] | None = None) -> lgb.
     }
     if params:
         defaults.update(params)
-    return lgb.LGBMClassifier(**defaults)
+    return lgb.LGBMClassifier(**defaults)  # ty: ignore[possibly-missing-attribute]
 
 
-def _build_lgbm_ranker() -> lgb.LGBMRanker:
+def _build_lgbm_ranker() -> lgb.LGBMRanker:  # ty: ignore[possibly-missing-attribute]
     """LightGBM ランキング学習器(LambdaRank)を生成する."""
-    return lgb.LGBMRanker(
+    return lgb.LGBMRanker(  # ty: ignore[possibly-missing-attribute]
         objective="lambdarank",
         metric="ndcg",
         verbosity=-1,
@@ -258,6 +275,25 @@ def _split_train_calib(
     return train_df[fit_mask], train_df[calib_mask]
 
 
+def _fit_calibrator(
+    method: CalibrationMethod,
+    calib_pred: np.ndarray,
+    calib_y: np.ndarray,
+) -> IsotonicRegression | LogisticRegression | None:
+    """キャリブレーターを学習して返す."""
+    if method == "none":
+        return None
+    if method == "isotonic":
+        iso = IsotonicRegression(y_min=0.001, y_max=0.999, out_of_bounds="clip")
+        iso.fit(calib_pred, calib_y)
+        return iso
+    if method == "platt":
+        lr = LogisticRegression(C=1e10, solver="lbfgs", max_iter=1000)
+        lr.fit(calib_pred.reshape(-1, 1), calib_y)
+        return lr
+    return None
+
+
 def _apply_calibration(
     method: CalibrationMethod,
     calib_pred: np.ndarray,
@@ -324,6 +360,8 @@ def run_walk_forward(
     ensemble_lgbm_weight: float = 0.5,
     ensemble_mode: EnsembleMode = "blend",
     catboost_params: dict[str, int | float] | None = None,
+    ranking_aux_mode: RankingAuxMode = "none",
+    ranking_aux_weight: float = 0.0,
 ) -> WalkForwardResult:
     """Walk-Forward 検証を実行する(キャリブレーション補正付き).
 
@@ -353,6 +391,8 @@ def run_walk_forward(
         ensemble_lgbm_weight: アンサンブル時の LightGBM 重み(0-1)。CatBoost は 1 - weight。
         ensemble_mode: "blend" は加重平均、"independent" は pred_proba_lgb / pred_proba_cat を個別出力。
         catboost_params: CatBoost ハイパーパラメータの上書き。
+        ranking_aux_mode: 補助 Ranking の利用モード("none", "blend")。
+        ranking_aux_weight: ranking_aux_mode="blend" 時の重み(0-1)。0 は無効。
 
     Returns:
         WalkForwardResult(予測値・フォールド結果・特徴量重要度)。
@@ -380,6 +420,10 @@ def run_walk_forward(
     all_feature_cols = available_static + te_cols
 
     do_calibrate = calibration_method != "none"
+    if not 0.0 <= ranking_aux_weight <= 1.0:
+        msg = f"ranking_aux_weight は 0.0 以上 1.0 以下が必要: {ranking_aux_weight}"
+        raise ValueError(msg)
+    use_ranking_aux = ranking_aux_mode == "blend" and ranking_aux_weight > 0.0
 
     logger.info(
         "Walk-Forward 開始",
@@ -392,6 +436,8 @@ def run_walk_forward(
         ensemble=ensemble,
         ensemble_lgbm_weight=ensemble_lgbm_weight if ensemble else None,
         ensemble_mode=ensemble_mode if ensemble else None,
+        ranking_aux_mode=ranking_aux_mode,
+        ranking_aux_weight=ranking_aux_weight if use_ranking_aux else 0.0,
     )
 
     all_preds: list[pd.DataFrame] = []
@@ -399,6 +445,11 @@ def run_walk_forward(
     importance_accum: dict[str, float] = {c: 0.0 for c in all_feature_cols}
     permutation_accum: dict[str, float] = {}
     shap_accum: dict[str, float] = {}
+
+    last_lgbm_model: lgb.LGBMClassifier | None = None  # ty: ignore[possibly-missing-attribute]
+    last_calibrator: IsotonicRegression | LogisticRegression | None = None
+    last_te_maps: dict[str, pd.Series] = {}
+    last_te_global_mean: float = 0.0
 
     fold_id = 0
     test_start_idx = MIN_TRAIN_DAYS
@@ -458,6 +509,8 @@ def run_walk_forward(
         y_fit = fit_df[target_col]
         x_test = test_df[all_feature_cols]
         y_test = test_df[target_col]
+        ranking_pred_arr: np.ndarray | None = None
+        ranking_calib_arr: np.ndarray | None = None
 
         # LightGBM 学習
         train_started_at = time.perf_counter()
@@ -498,6 +551,41 @@ def run_walk_forward(
             )
         train_elapsed_sec = time.perf_counter() - train_started_at
 
+        # 補助 Ranking 学習(有効時のみ)
+        if use_ranking_aux:
+            rank_train_df = fit_df.sort_values(["race_id", "horse_number"])
+            rank_test_df = test_df.sort_values(["race_id", "horse_number"])
+            x_train_rank = rank_train_df[all_feature_cols]
+            y_train_rank = rank_train_df[target_col]
+            x_test_rank = rank_test_df[all_feature_cols]
+            y_test_rank = rank_test_df[target_col]
+            train_groups = rank_train_df.groupby("race_id", sort=False).size().to_numpy()
+            test_groups = rank_test_df.groupby("race_id", sort=False).size().to_numpy()
+
+            ranker = _build_lgbm_ranker()
+            ranker.fit(
+                x_train_rank,
+                y_train_rank,
+                group=train_groups,
+                eval_set=[(x_test_rank, y_test_rank)],
+                eval_group=[test_groups],
+                callbacks=[lgb.log_evaluation(period=0)],
+            )
+
+            rank_test_scores = ranker.predict(x_test_rank)
+            rank_test_probs = _softmax_by_race(rank_test_df["race_id"].to_numpy(), rank_test_scores)
+            ranking_pred_arr = (
+                pd.Series(rank_test_probs, index=rank_test_df.index).reindex(test_df.index).to_numpy(dtype=float)
+            )
+
+            if len(calib_df) > 0:
+                rank_calib_df = calib_df.sort_values(["race_id", "horse_number"])
+                rank_calib_scores = ranker.predict(rank_calib_df[all_feature_cols])
+                rank_calib_probs = _softmax_by_race(rank_calib_df["race_id"].to_numpy(), rank_calib_scores)
+                ranking_calib_arr = (
+                    pd.Series(rank_calib_probs, index=rank_calib_df.index).reindex(calib_df.index).to_numpy(dtype=float)
+                )
+
         # CatBoost 学習(アンサンブル時のみ)
         cb_model: cb.CatBoostClassifier | None = None
         if ensemble:
@@ -525,11 +613,15 @@ def run_walk_forward(
         if ensemble and cb_model is not None:
             cb_pred_arr = cb_model.predict_proba(x_test)[:, 1]
             if ensemble_mode == "blend":
-                pred_raw = ensemble_lgbm_weight * lgbm_pred + (1.0 - ensemble_lgbm_weight) * cb_pred_arr
+                pred_model_raw = ensemble_lgbm_weight * lgbm_pred + (1.0 - ensemble_lgbm_weight) * cb_pred_arr
             else:
-                pred_raw = lgbm_pred
+                pred_model_raw = lgbm_pred
         else:
-            pred_raw = lgbm_pred
+            pred_model_raw = lgbm_pred
+        if use_ranking_aux and ranking_pred_arr is not None:
+            pred_raw = (1.0 - ranking_aux_weight) * pred_model_raw + ranking_aux_weight * ranking_pred_arr
+        else:
+            pred_raw = pred_model_raw
         ll_raw = log_loss(y_test, pred_raw)
 
         # キャリブレーション(LightGBM ベース。blend 時はブレンド確率にキャリブレーション適用)
@@ -538,9 +630,13 @@ def run_walk_forward(
             lgbm_calib_pred = model.predict_proba(calib_df[all_feature_cols])[:, 1]
             if ensemble and cb_model is not None and ensemble_mode == "blend":
                 cb_calib_pred = cb_model.predict_proba(calib_df[all_feature_cols])[:, 1]
-                calib_pred = ensemble_lgbm_weight * lgbm_calib_pred + (1.0 - ensemble_lgbm_weight) * cb_calib_pred
+                calib_pred_model = ensemble_lgbm_weight * lgbm_calib_pred + (1.0 - ensemble_lgbm_weight) * cb_calib_pred
             else:
-                calib_pred = lgbm_calib_pred
+                calib_pred_model = lgbm_calib_pred
+            if use_ranking_aux and ranking_calib_arr is not None:
+                calib_pred = (1.0 - ranking_aux_weight) * calib_pred_model + ranking_aux_weight * ranking_calib_arr
+            else:
+                calib_pred = calib_pred_model
             pred_calibrated = _apply_calibration(
                 calibration_method,
                 calib_pred,
@@ -608,6 +704,9 @@ def run_walk_forward(
         pred_df = test_df[output_cols].copy()
         pred_df["pred_proba_raw"] = pred_raw
         pred_df["pred_proba"] = pred_calibrated
+        if use_ranking_aux and ranking_pred_arr is not None:
+            pred_df["pred_proba_model_raw"] = pred_model_raw
+            pred_df["pred_proba_rank_aux"] = ranking_pred_arr
         if ensemble and ensemble_mode == "independent" and cb_pred_arr is not None:
             pred_df["pred_proba_cat"] = cb_pred_calibrated if cb_pred_calibrated is not None else cb_pred_arr
 
@@ -628,6 +727,21 @@ def run_walk_forward(
             shap_importances=shap_importances,
         )
         fold_results.append(fr)
+
+        last_lgbm_model = model
+        last_te_maps, last_te_global_mean = extract_target_encoding_maps(full_train_df, target_col)
+        if do_calibrate and len(calib_df) > 0:
+            lgbm_calib_for_save = model.predict_proba(calib_df[all_feature_cols])[:, 1]
+            if ensemble and cb_model is not None and ensemble_mode == "blend":
+                cb_calib_for_save = cb_model.predict_proba(calib_df[all_feature_cols])[:, 1]
+                calib_for_save = (
+                    ensemble_lgbm_weight * lgbm_calib_for_save + (1.0 - ensemble_lgbm_weight) * cb_calib_for_save
+                )
+            else:
+                calib_for_save = lgbm_calib_for_save
+            last_calibrator = _fit_calibrator(calibration_method, calib_for_save, calib_df[target_col].values)
+        else:
+            last_calibrator = None
 
         fold_elapsed_sec = time.perf_counter() - fold_started_at
         logger.info(
@@ -675,6 +789,23 @@ def run_walk_forward(
         total_predictions=len(predictions),
     )
 
+    artifacts: ModelArtifacts | None = None
+    if use_ranking_aux:
+        logger.warning(
+            "ranking補助ブレンド有効時はモデルアーティファクト保存を無効化",
+            ranking_aux_mode=ranking_aux_mode,
+            ranking_aux_weight=ranking_aux_weight,
+        )
+    elif last_lgbm_model is not None:
+        artifacts = ModelArtifacts(
+            lgbm_model=last_lgbm_model,
+            calibrator=last_calibrator,
+            calibration_method=calibration_method,
+            te_maps=last_te_maps,
+            te_global_mean=last_te_global_mean,
+            feature_columns=all_feature_cols,
+        )
+
     return WalkForwardResult(
         predictions=predictions,
         fold_results=fold_results,
@@ -683,6 +814,7 @@ def run_walk_forward(
         feature_importances=sorted_importance,
         permutation_importances=sorted_permutation_importance,
         shap_importances=sorted_shap_importance,
+        model_artifacts=artifacts,
     )
 
 

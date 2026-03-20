@@ -77,6 +77,40 @@ def _build_cases() -> list[ValidationCase]:
     ]
 
 
+def _to_float(value: object, *, default: float = 0.0) -> float:
+    if isinstance(value, bool):
+        return float(value)
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        raw = value.strip()
+        if not raw:
+            return default
+        try:
+            return float(raw)
+        except ValueError:
+            return default
+    return default
+
+
+def _to_int(value: object, *, default: int = 0) -> int:
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        raw = value.strip()
+        if not raw:
+            return default
+        try:
+            return int(float(raw))
+        except ValueError:
+            return default
+    return default
+
+
 def _run_case(base_config: str, case: ValidationCase, seed: int) -> dict[str, object]:
     run_name = f"meta_model_emb_seed_{case.case_id}_s{seed}_{datetime.now().strftime('%Y%m%d%H%M%S')}"
     cmd = [
@@ -152,11 +186,11 @@ def main() -> None:
     for case in _build_cases():
         for seed in seeds:
             row = _run_case(args.config, case, seed)
-            row["delta_mean_mae"] = float(row["mean_mae"]) - base_mean_mae
-            row["delta_mean_pr_auc"] = float(row["mean_pr_auc"]) - base_mean_pr_auc
-            row["delta_n_bets"] = int(row["n_bets"]) - base_n_bets
-            row["delta_roi"] = float(row["roi"]) - base_roi
-            row["delta_roi_proxy_corrected"] = float(row["roi_proxy_corrected"]) - base_roi_proxy
+            row["delta_mean_mae"] = _to_float(row.get("mean_mae")) - base_mean_mae
+            row["delta_mean_pr_auc"] = _to_float(row.get("mean_pr_auc")) - base_mean_pr_auc
+            row["delta_n_bets"] = _to_int(row.get("n_bets")) - base_n_bets
+            row["delta_roi"] = _to_float(row.get("roi")) - base_roi
+            row["delta_roi_proxy_corrected"] = _to_float(row.get("roi_proxy_corrected")) - base_roi_proxy
             detail_rows.append(row)
 
     detail_df = pd.DataFrame(detail_rows)

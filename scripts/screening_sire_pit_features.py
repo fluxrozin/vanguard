@@ -168,8 +168,8 @@ def main() -> None:
     for scenario in scenarios:
         result = _run_scenario(
             feat_df,
-            name=scenario["name"],
-            include_sire_stats=scenario["include_sire_stats"],
+            name=str(scenario["name"]),
+            include_sire_stats=bool(scenario["include_sire_stats"]),
             fold_size_days=args.fold_size_days,
         )
         results.append(result)

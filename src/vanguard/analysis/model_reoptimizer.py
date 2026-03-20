@@ -1,7 +1,17 @@
-"""フェーズ4/4.5: LightGBM + calibration 再最適化ランナー.
+"""統合再最適化ランナー (Phase 5).
 
-- logloss モード: 2窓(2024-2025 / 2023-2024)で平均 logloss(calibrated) を最小化
-- e2e モード: Walk-Forward -> 戦略差し戻しを trial 内で実行し、selection_score を最大化
+特徴量フラグ・モデルハイパーパラメータ・戦略パラメータ・構造パラメータを
+単一の Optuna study で同時最適化する。
+
+探索空間(約 22 次元):
+- 特徴量フラグ: include_expanded, include_cross, include_sire_stats, include_mining, include_burden
+- モデル: calibration_method, lgbm_params(10個), roi_proxy_weight_mode, ranking_aux_weight
+- 戦略: min_odds, max_odds, max_bets_per_race
+- 構造: fold_size_days
+
+目的関数:
+- e2e モード: Walk-Forward → 戦略評価を trial 内で実行し selection_score を最大化
+- logloss モード: 2 窓平均 logloss(calibrated) を最小化
 """
 
 from __future__ import annotations
@@ -10,14 +20,20 @@ import argparse
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, TypedDict
 
 import optuna
 import pandas as pd
 import structlog
 
 from vanguard.analysis.features import build_features
-from vanguard.analysis.model import RoiProxyWeightMode, run_walk_forward
+from vanguard.analysis.model import (
+    CalibrationMethod,
+    RankingAuxMode,
+    RoiProxyWeightMode,
+    WalkForwardResult,
+    run_walk_forward,
+)
 from vanguard.analysis.profitability_runner import (
     AcceptanceConfig,
     BetType,
@@ -35,24 +51,60 @@ from vanguard.analysis.profitability_runner import (
 logger = structlog.get_logger()
 
 
+# ---------------------------------------------------------------------------
+# データクラス
+# ---------------------------------------------------------------------------
+
+
 @dataclass(frozen=True)
 class WindowPrepared:
+    """事前ロード済みの窓データ + trial 間で固定の設定."""
+
     name: str
     scoped_df: pd.DataFrame
-    fold_size_days: int
     include_odds: bool
     tier2: bool
     include_structured_comment: bool
     include_structured_comment_split: bool
-    roi_proxy_weight_mode: RoiProxyWeightMode
     roi_proxy_max_odds_clip: float
     roi_proxy_normalize_weights: bool
-    strategy: StrategyConfig
     staking: StakingConfig
     acceptance: AcceptanceConfig
+    ev_thresholds: list[float]
+    odds_slippage_rates: list[float]
+    bet_types: list[BetType]
+
+
+@dataclass(frozen=True)
+class TrialParams:
+    """1 trial 内で Optuna が決定するパラメータ群."""
+
+    calibration_method: CalibrationMethod
+    lgbm_params: dict[str, float | int]
+    roi_proxy_weight_mode: RoiProxyWeightMode
+    ranking_aux_mode: RankingAuxMode
+    ranking_aux_weight: float
+    include_expanded: bool
+    include_cross: bool
+    include_sire_stats: bool
+    include_mining: bool
+    include_burden: bool
+    min_odds: float
+    max_odds: float
+    max_bets_per_race: int
+    fold_size_days: int
+
+
+# ---------------------------------------------------------------------------
+# 窓データ準備
+# ---------------------------------------------------------------------------
 
 
 def _prepare_window(config_path: Path, label: str) -> WindowPrepared:
+    """設定ファイルからデータをロードし、trial 間共有の WindowPrepared を構築する.
+
+    データロード時は全特徴量フラグを ON にし、trial 側で使用/不使用を制御する。
+    """
     cfg = load_config(config_path)
     base_df = _build_base_dataframe_with_retry(cfg)
     base_df = _ensure_minimal_feature_columns(base_df)
@@ -64,25 +116,31 @@ def _prepare_window(config_path: Path, label: str) -> WindowPrepared:
         keep_features=cfg.model.structured_comment_keep_features,
     )
     scoped_df = _filter_period(feat_df, cfg.period)
-    logger.info("再最適化用窓データを準備", label=label, rows=len(scoped_df), n_features=len(scoped_df.columns))
+    logger.info("統合最適化用窓データを準備", label=label, rows=len(scoped_df), n_features=len(scoped_df.columns))
     return WindowPrepared(
         name=label,
         scoped_df=scoped_df,
-        fold_size_days=cfg.period.fold_size_days,
         include_odds=cfg.model.include_odds,
         tier2=cfg.model.tier2,
         include_structured_comment=cfg.model.include_structured_comment,
         include_structured_comment_split=cfg.model.include_structured_comment_split,
-        roi_proxy_weight_mode=cfg.model.roi_proxy_weight_mode,
         roi_proxy_max_odds_clip=cfg.model.roi_proxy_max_odds_clip,
         roi_proxy_normalize_weights=cfg.model.roi_proxy_normalize_weights,
-        strategy=cfg.strategy,
         staking=cfg.staking,
         acceptance=cfg.acceptance,
+        ev_thresholds=cfg.strategy.ev_thresholds,
+        odds_slippage_rates=cfg.strategy.odds_slippage_rates,
+        bet_types=cfg.strategy.bet_types,
     )
 
 
-def _params_from_trial(trial: optuna.Trial) -> tuple[str, dict[str, float | int]]:
+# ---------------------------------------------------------------------------
+# Trial パラメータ生成
+# ---------------------------------------------------------------------------
+
+
+def _params_from_trial(trial: optuna.Trial) -> TrialParams:
+    """Optuna trial から全最適化パラメータを生成する."""
     calibration_method = trial.suggest_categorical("calibration_method", ["isotonic", "platt", "none"])
     lgbm_params: dict[str, float | int] = {
         "num_leaves": trial.suggest_int("num_leaves", 15, 63),
@@ -96,17 +154,112 @@ def _params_from_trial(trial: optuna.Trial) -> tuple[str, dict[str, float | int]
         "reg_lambda": trial.suggest_float("reg_lambda", 0.1, 50.0, log=True),
         "n_estimators": trial.suggest_int("n_estimators", 300, 900),
     }
-    return calibration_method, lgbm_params
+
+    include_expanded = bool(trial.suggest_categorical("include_expanded", [True, False]))
+    include_cross = bool(trial.suggest_categorical("include_cross", [True, False]))
+    include_sire_stats = bool(trial.suggest_categorical("include_sire_stats", [True, False]))
+    include_mining = bool(trial.suggest_categorical("include_mining", [True, False]))
+    include_burden = bool(trial.suggest_categorical("include_burden", [True, False]))
+
+    roi_proxy_weight_mode = trial.suggest_categorical("roi_proxy_weight_mode", ["none", "linear", "sqrt"])
+
+    ranking_aux_weight = trial.suggest_float("ranking_aux_weight", 0.0, 0.3)
+    ranking_aux_mode: RankingAuxMode = "blend" if ranking_aux_weight > 0.01 else "none"
+
+    min_odds = trial.suggest_float("min_odds", 1.5, 5.0)
+    max_odds = trial.suggest_float("max_odds", 8.0, 30.0)
+    max_bets_per_race = trial.suggest_int("max_bets_per_race", 1, 3)
+
+    fold_size_days = trial.suggest_categorical("fold_size_days", [7, 14, 21, 30])
+
+    return TrialParams(
+        calibration_method=calibration_method,  # type: ignore[arg-type]
+        lgbm_params=lgbm_params,
+        roi_proxy_weight_mode=roi_proxy_weight_mode,  # type: ignore[arg-type]
+        ranking_aux_mode=ranking_aux_mode,
+        ranking_aux_weight=ranking_aux_weight,
+        include_expanded=include_expanded,
+        include_cross=include_cross,
+        include_sire_stats=include_sire_stats,
+        include_mining=include_mining,
+        include_burden=include_burden,
+        min_odds=min_odds,
+        max_odds=max_odds,
+        max_bets_per_race=max_bets_per_race,
+        fold_size_days=fold_size_days,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Walk-Forward 実行ヘルパー
+# ---------------------------------------------------------------------------
+
+
+def _run_wf(window: WindowPrepared, params: TrialParams) -> WalkForwardResult:
+    """WindowPrepared + TrialParams から Walk-Forward を実行する."""
+    return run_walk_forward(
+        window.scoped_df,
+        target_col="target_win",
+        fold_size_days=params.fold_size_days,
+        calibration_method=params.calibration_method,
+        include_odds=window.include_odds,
+        tier2=window.tier2,
+        include_structured_comment=window.include_structured_comment,
+        include_structured_comment_split=window.include_structured_comment_split,
+        include_expanded=params.include_expanded,
+        include_cross=params.include_cross,
+        include_sire_stats=params.include_sire_stats,
+        include_mining=params.include_mining,
+        include_burden=params.include_burden,
+        lgbm_params=params.lgbm_params,
+        roi_proxy_weight_mode=params.roi_proxy_weight_mode,
+        roi_proxy_max_odds_clip=window.roi_proxy_max_odds_clip,
+        roi_proxy_normalize_weights=window.roi_proxy_normalize_weights,
+        ranking_aux_mode=params.ranking_aux_mode,
+        ranking_aux_weight=params.ranking_aux_weight,
+    )
+
+
+# ---------------------------------------------------------------------------
+# 戦略評価
+# ---------------------------------------------------------------------------
+
+
+class _EvalResult(TypedDict):
+    objective: float
+    selection_score: float
+    roi3_best: float
+    best_roi: float
+    best_max_drawdown: float
+    best_n_bets: float
+    best_slippage: float
+    best_threshold: float
+    penalty: float
+    best_bet_type: str
 
 
 def _evaluate_selection_score(
     predictions: pd.DataFrame,
     *,
-    strategy: StrategyConfig,
-    staking: StakingConfig,
-    acceptance: AcceptanceConfig,
-) -> dict[str, float]:
-    """予測結果を固定戦略へ差し戻し、最良 selection_score を算出する."""
+    params: TrialParams,
+    window: WindowPrepared,
+) -> _EvalResult:
+    """予測結果を戦略へ差し戻し、最良 selection_score を算出する.
+
+    min_odds / max_odds / max_bets_per_race は trial パラメータから動的に注入し、
+    ev_thresholds / odds_slippage_rates / bet_types は窓設定の固定値を使う。
+    """
+    strategy = StrategyConfig(
+        bet_types=window.bet_types,
+        ev_thresholds=window.ev_thresholds,
+        odds_slippage_rates=window.odds_slippage_rates,
+        max_bets_per_race=params.max_bets_per_race,
+        min_odds=params.min_odds,
+        max_odds=params.max_odds,
+    )
+    acceptance = window.acceptance
+    staking = window.staking
+
     rows: list[dict[str, float]] = []
     best_score = -1e18
     best_roi = 0.0
@@ -115,6 +268,7 @@ def _evaluate_selection_score(
     best_slippage = 0.0
     best_threshold = 0.0
     best_bet_type = "win"
+
     for slippage in strategy.odds_slippage_rates:
         for threshold in strategy.ev_thresholds:
             for bet_type in strategy.bet_types:
@@ -172,20 +326,89 @@ def _evaluate_selection_score(
         "best_slippage": float(best_slippage),
         "best_threshold": float(best_threshold),
         "penalty": float(penalty),
-        "best_bet_type": float(1.0 if best_bet_type == "win" else 0.0),
+        "best_bet_type": best_bet_type,
     }
 
 
-def _write_best_toml(path: Path, *, calibration_method: str, lgbm_params: dict[str, float | int]) -> None:
+# ---------------------------------------------------------------------------
+# 成果物出力
+# ---------------------------------------------------------------------------
+
+
+def _write_best_toml(path: Path, *, best_params: dict[str, Any]) -> None:
+    """最良パラメータを TOML として書き出す."""
+    lgbm_items = ", ".join(
+        f"{k} = {v:.8f}" if isinstance(v, float) else f"{k} = {v}" for k, v in best_params["lgbm_params"].items()
+    )
     lines = [
         "[model]",
-        f'calibration_method = "{calibration_method}"',
-        "lgbm_params = { "
-        + ", ".join([f"{k} = {v:.8f}" if isinstance(v, float) else f"{k} = {v}" for k, v in lgbm_params.items()])
-        + " }",
+        f'calibration_method = "{best_params["calibration_method"]}"',
+        f"lgbm_params = {{ {lgbm_items} }}",
+        f'roi_proxy_weight_mode = "{best_params["roi_proxy_weight_mode"]}"',
+        f'ranking_aux_mode = "{best_params["ranking_aux_mode"]}"',
+        f"ranking_aux_weight = {best_params['ranking_aux_weight']:.6f}",
+        f"include_expanded = {str(best_params['include_expanded']).lower()}",
+        f"include_cross = {str(best_params['include_cross']).lower()}",
+        f"include_sire_stats = {str(best_params['include_sire_stats']).lower()}",
+        f"include_mining = {str(best_params['include_mining']).lower()}",
+        f"include_burden = {str(best_params['include_burden']).lower()}",
+        "",
+        "[strategy]",
+        f"min_odds = {best_params['min_odds']:.4f}",
+        f"max_odds = {best_params['max_odds']:.4f}",
+        f"max_bets_per_race = {best_params['max_bets_per_race']}",
+        "",
+        "[period]",
+        f"fold_size_days = {best_params['fold_size_days']}",
         "",
     ]
     path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def _build_best_params(study: optuna.Study) -> dict[str, Any]:
+    """best_trial から構造化された best_params を構築する."""
+    bp = dict(study.best_params)
+    int_lgbm_keys = {"num_leaves", "max_depth", "min_child_samples", "n_estimators"}
+    lgbm_keys = int_lgbm_keys | {
+        "min_child_weight",
+        "learning_rate",
+        "subsample",
+        "colsample_bytree",
+        "reg_alpha",
+        "reg_lambda",
+    }
+
+    lgbm_params: dict[str, float | int] = {}
+    for k in lgbm_keys:
+        if k in bp:
+            lgbm_params[k] = int(bp.pop(k)) if k in int_lgbm_keys else float(bp.pop(k))
+
+    calibration_method = str(bp.pop("calibration_method", "isotonic"))
+    roi_proxy_weight_mode = str(bp.pop("roi_proxy_weight_mode", "none"))
+    ranking_aux_weight = float(bp.pop("ranking_aux_weight", 0.0))
+    ranking_aux_mode = "blend" if ranking_aux_weight > 0.01 else "none"
+
+    return {
+        "calibration_method": calibration_method,
+        "lgbm_params": lgbm_params,
+        "roi_proxy_weight_mode": roi_proxy_weight_mode,
+        "ranking_aux_mode": ranking_aux_mode,
+        "ranking_aux_weight": ranking_aux_weight,
+        "include_expanded": bool(bp.pop("include_expanded", False)),
+        "include_cross": bool(bp.pop("include_cross", False)),
+        "include_sire_stats": bool(bp.pop("include_sire_stats", False)),
+        "include_mining": bool(bp.pop("include_mining", False)),
+        "include_burden": bool(bp.pop("include_burden", True)),
+        "min_odds": float(bp.pop("min_odds", 1.5)),
+        "max_odds": float(bp.pop("max_odds", 30.0)),
+        "max_bets_per_race": int(bp.pop("max_bets_per_race", 2)),
+        "fold_size_days": int(bp.pop("fold_size_days", 30)),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Optuna Study 実行
+# ---------------------------------------------------------------------------
 
 
 def run_study(
@@ -223,156 +446,100 @@ def run_study(
         study = optuna.create_study(study_name=study_name, direction=direction, sampler=sampler)
 
     def objective(trial: optuna.Trial) -> float:
-        calibration_method, lgbm_params = _params_from_trial(trial)
+        params = _params_from_trial(trial)
 
-        wf1 = run_walk_forward(
-            w1.scoped_df,
-            target_col="target_win",
-            fold_size_days=w1.fold_size_days,
-            calibration_method=calibration_method,  # type: ignore[arg-type]
-            include_odds=w1.include_odds,
-            tier2=w1.tier2,
-            include_structured_comment=w1.include_structured_comment,
-            include_structured_comment_split=w1.include_structured_comment_split,
-            lgbm_params=lgbm_params,
-            roi_proxy_weight_mode=w1.roi_proxy_weight_mode,
-            roi_proxy_max_odds_clip=w1.roi_proxy_max_odds_clip,
-            roi_proxy_normalize_weights=w1.roi_proxy_normalize_weights,
-        )
+        wf1 = _run_wf(w1, params)
+
         if objective_mode == "e2e":
-            eval1 = _evaluate_selection_score(
-                wf1.predictions,
-                strategy=w1.strategy,
-                staking=w1.staking,
-                acceptance=w1.acceptance,
-            )
+            eval1 = _evaluate_selection_score(wf1.predictions, params=params, window=w1)
             if single_window:
                 score = float(eval1["objective"])
-                trial.set_user_attr("selection_score_2024_2025", float(eval1["selection_score"]))
-                trial.set_user_attr("roi3_2024_2025", float(eval1["roi3_best"]))
-                trial.set_user_attr("max_drawdown_2024_2025", float(eval1["best_max_drawdown"]))
-                trial.set_user_attr("n_bets_2024_2025", float(eval1["best_n_bets"]))
-                trial.set_user_attr("penalty_2024_2025", float(eval1["penalty"]))
-                trial.set_user_attr("objective_score", score)
-                trial.set_user_attr("logloss_2024_2025", float(wf1.mean_logloss_calibrated))
+                trial.set_user_attr("selection_score_w1", float(eval1["selection_score"]))
+                trial.set_user_attr("roi3_w1", float(eval1["roi3_best"]))
+                trial.set_user_attr("max_drawdown_w1", float(eval1["best_max_drawdown"]))
+                trial.set_user_attr("n_bets_w1", float(eval1["best_n_bets"]))
+                trial.set_user_attr("penalty_w1", float(eval1["penalty"]))
+                trial.set_user_attr("logloss_w1", float(wf1.mean_logloss_calibrated))
             else:
                 if w2 is None:
                     msg = "single_window=False では第2窓設定が必要である"
                     raise ValueError(msg)
-                wf2 = run_walk_forward(
-                    w2.scoped_df,
-                    target_col="target_win",
-                    fold_size_days=w2.fold_size_days,
-                    calibration_method=calibration_method,  # type: ignore[arg-type]
-                    include_odds=w2.include_odds,
-                    tier2=w2.tier2,
-                    include_structured_comment=w2.include_structured_comment,
-                    include_structured_comment_split=w2.include_structured_comment_split,
-                    lgbm_params=lgbm_params,
-                    roi_proxy_weight_mode=w2.roi_proxy_weight_mode,
-                    roi_proxy_max_odds_clip=w2.roi_proxy_max_odds_clip,
-                    roi_proxy_normalize_weights=w2.roi_proxy_normalize_weights,
-                )
-                eval2 = _evaluate_selection_score(
-                    wf2.predictions,
-                    strategy=w2.strategy,
-                    staking=w2.staking,
-                    acceptance=w2.acceptance,
-                )
+                wf2 = _run_wf(w2, params)
+                eval2 = _evaluate_selection_score(wf2.predictions, params=params, window=w2)
                 score = float(0.6 * eval1["objective"] + 0.4 * eval2["objective"])
-                trial.set_user_attr("selection_score_2024_2025", float(eval1["selection_score"]))
-                trial.set_user_attr("selection_score_2023_2024", float(eval2["selection_score"]))
-                trial.set_user_attr("roi3_2024_2025", float(eval1["roi3_best"]))
-                trial.set_user_attr("roi3_2023_2024", float(eval2["roi3_best"]))
-                trial.set_user_attr("objective_score", score)
-                trial.set_user_attr("logloss_2024_2025", float(wf1.mean_logloss_calibrated))
-                trial.set_user_attr("logloss_2023_2024", float(wf2.mean_logloss_calibrated))
+                trial.set_user_attr("selection_score_w1", float(eval1["selection_score"]))
+                trial.set_user_attr("selection_score_w2", float(eval2["selection_score"]))
+                trial.set_user_attr("roi3_w1", float(eval1["roi3_best"]))
+                trial.set_user_attr("roi3_w2", float(eval2["roi3_best"]))
+                trial.set_user_attr("logloss_w1", float(wf1.mean_logloss_calibrated))
+                trial.set_user_attr("logloss_w2", float(wf2.mean_logloss_calibrated))
         else:
             if w2 is None:
                 msg = "logloss モードでは第2窓設定が必要である"
                 raise ValueError(msg)
-            wf2 = run_walk_forward(
-                w2.scoped_df,
-                target_col="target_win",
-                fold_size_days=w2.fold_size_days,
-                calibration_method=calibration_method,  # type: ignore[arg-type]
-                include_odds=w2.include_odds,
-                tier2=w2.tier2,
-                include_structured_comment=w2.include_structured_comment,
-                include_structured_comment_split=w2.include_structured_comment_split,
-                lgbm_params=lgbm_params,
-                roi_proxy_weight_mode=w2.roi_proxy_weight_mode,
-                roi_proxy_max_odds_clip=w2.roi_proxy_max_odds_clip,
-                roi_proxy_normalize_weights=w2.roi_proxy_normalize_weights,
-            )
+            wf2 = _run_wf(w2, params)
             ll1 = float(wf1.mean_logloss_calibrated)
             ll2 = float(wf2.mean_logloss_calibrated)
             score = 0.6 * ll1 + 0.4 * ll2 + 0.2 * abs(ll1 - ll2)
-            trial.set_user_attr("logloss_2024_2025", ll1)
-            trial.set_user_attr("logloss_2023_2024", ll2)
-            trial.set_user_attr("score", score)
+            trial.set_user_attr("logloss_w1", ll1)
+            trial.set_user_attr("logloss_w2", ll2)
 
-        trial.set_user_attr("roi_proxy_weight_mode", w1.roi_proxy_weight_mode)
-        trial.set_user_attr("roi_proxy_max_odds_clip", w1.roi_proxy_max_odds_clip)
-        trial.set_user_attr("roi_proxy_normalize_weights", w1.roi_proxy_normalize_weights)
+        trial.set_user_attr("ranking_aux_mode", params.ranking_aux_mode)
+        trial.set_user_attr("objective_score", float(score))
+
         logger.info(
-            "モデル再最適化 trial 完了",
+            "統合最適化 trial 完了",
             trial=trial.number,
-            calibration_method=calibration_method,
             objective_mode=objective_mode,
-            score=score,
+            score=round(score, 6),
+            fold_size_days=params.fold_size_days,
+            ranking_aux_weight=round(params.ranking_aux_weight, 4),
+            min_odds=round(params.min_odds, 2),
+            max_odds=round(params.max_odds, 2),
         )
         return float(score)
 
     timeout_seconds = timeout_minutes * 60 if timeout_minutes is not None else None
     study.optimize(objective, n_trials=n_trials, timeout=timeout_seconds, n_jobs=1)
 
+    # --- 結果出力 ---
     rows: list[dict[str, Any]] = []
     for t in study.trials:
         row: dict[str, Any] = {"trial": t.number, "value": t.value, "state": str(t.state), **t.params}
         row.update({f"attr_{k}": v for k, v in t.user_attrs.items()})
         rows.append(row)
-    pd.DataFrame(rows).to_csv(output_root / "model_trials.csv", index=False)
+    pd.DataFrame(rows).to_csv(output_root / "unified_trials.csv", index=False)
 
-    best_params = dict(study.best_params)
-    calibration_method = str(best_params.pop("calibration_method"))
-    typed_lgbm_params: dict[str, float | int] = {}
-    int_keys = {"num_leaves", "max_depth", "min_child_samples", "n_estimators"}
-    for k, v in best_params.items():
-        typed_lgbm_params[k] = int(v) if k in int_keys else float(v)
-    _write_best_toml(
-        output_root / "best_model_config.toml",
-        calibration_method=calibration_method,
-        lgbm_params=typed_lgbm_params,
-    )
+    best_params = _build_best_params(study)
+    _write_best_toml(output_root / "best_unified_config.toml", best_params=best_params)
 
-    summary = {
+    summary: dict[str, Any] = {
         "best_trial": int(study.best_trial.number),
         "best_value": float(study.best_value),
-        "best_calibration_method": calibration_method,
-        "best_lgbm_params": typed_lgbm_params,
-        "roi_proxy_weighting": {
-            "mode": w1.roi_proxy_weight_mode,
-            "max_odds_clip": w1.roi_proxy_max_odds_clip,
-            "normalize_weights": w1.roi_proxy_normalize_weights,
-        },
         "objective_mode": objective_mode,
         "single_window": single_window,
         "n_trials": len(study.trials),
+        "best_params": best_params,
+        "best_user_attrs": dict(study.best_trial.user_attrs),
     }
     (output_root / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-    logger.info("モデル再最適化が完了", output_root=str(output_root), best_trial=study.best_trial.number)
+    logger.info("統合最適化が完了", output_root=str(output_root), best_trial=study.best_trial.number)
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="LightGBM + calibration 再最適化")
+    parser = argparse.ArgumentParser(description="統合再最適化(特徴量 + モデル + 戦略)")
     parser.add_argument(
         "--config-2024-2025",
         type=Path,
         default=Path(
             "configs/backtest/profitability_estimation_stage2_operation_neutral_hold_v57_text_sc_only_2024_2025.toml"
         ),
-        help="2024-2025 窓の設定ファイル",
+        help="第1窓(2024-2025)の設定ファイル",
     )
     parser.add_argument(
         "--config-2023-2024",
@@ -380,25 +547,25 @@ def parse_args() -> argparse.Namespace:
         default=Path(
             "configs/backtest/profitability_estimation_stage2_operation_neutral_hold_v57_text_sc_only_2023_2024.toml"
         ),
-        help="2023-2024 窓の設定ファイル",
+        help="第2窓(2023-2024)の設定ファイル",
     )
-    parser.add_argument("--output-root", type=Path, default=Path("artifacts/model_opt"), help="成果物出力先")
-    parser.add_argument("--trials", type=int, default=20, help="試行回数")
+    parser.add_argument("--output-root", type=Path, default=Path("artifacts/unified_opt"), help="成果物出力先")
+    parser.add_argument("--trials", type=int, default=200, help="試行回数")
     parser.add_argument("--timeout-minutes", type=int, default=None, help="最適化タイムアウト(分)")
-    parser.add_argument("--study-name", type=str, default="model_reoptimization_phase4", help="Optuna study 名")
+    parser.add_argument("--study-name", type=str, default="unified_optimization_phase5", help="Optuna study 名")
     parser.add_argument("--storage", type=str, default=None, help="Optuna storage URL (例: sqlite:///...)")
     parser.add_argument("--seed", type=int, default=42, help="乱数シード")
     parser.add_argument(
         "--objective-mode",
         type=str,
         choices=["logloss", "e2e"],
-        default="logloss",
+        default="e2e",
         help="目的関数モード(logloss or e2e)",
     )
     parser.add_argument(
         "--single-window",
         action="store_true",
-        help="true の場合は第1窓のみで最適化する (主に e2e fail-fast 用)",
+        help="true の場合は第1窓のみで最適化する",
     )
     return parser.parse_args()
 

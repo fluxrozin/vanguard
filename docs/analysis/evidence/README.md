@@ -30,6 +30,18 @@
 - `phase5/`
   - 二段運用統合シミュレーション
 
+## 横断記録（M3）
+
+M3（馬連/馬単）の同期記録は、証跡ディレクトリ外の正本ドキュメントで管理する。
+
+- `E-27`: M3 実装と比較検証同期（2026-03-19）
+  - `docs/analysis/model-and-text-protocol.md` §16
+  - `docs/analysis/roadmap.md` §3.5
+- `E-28`: M3 再検証（校正+30trial+自動比較）（2026-03-20）
+  - `docs/analysis/model-and-text-protocol.md` §16.6
+  - `docs/analysis/roadmap.md` §3.6
+  - 成果物: `artifacts/portfolio_opt/m3_flow/`
+
 ## 運用ルール
 
 1. 新規証跡は該当フェーズ配下へ追加する。

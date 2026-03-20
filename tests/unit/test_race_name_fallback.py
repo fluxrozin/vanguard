@@ -49,7 +49,7 @@ def test_race_name_uses_netkeiba_when_raw_and_short_are_missing() -> None:
 
 def test_race_name_normalizes_fullwidth_alnum_to_halfwidth() -> None:
     """レース名の全角英数が半角へ正規化されること."""
-    fullwidth_name = "\uFF27\uFF11\u3000\uFF34\uFF25\uFF33\uFF34\uFF11\uFF12"
+    fullwidth_name = "\uff27\uff11\u3000\uff34\uff25\uff33\uff34\uff11\uff12"
     name = _build_race_name(
         fullwidth_name,
         11,

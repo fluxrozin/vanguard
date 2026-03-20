@@ -387,28 +387,119 @@ T-30オッズが長期で不足する場合、確定後オッズを代理使用�
 
 ### 10.8 実装モジュール対応表（関数/CLI単位）
 
-予測アルゴリズムに関わる主要実装と責務の対応を以下に固定する。  
+予測アルゴリズムに関わる主要実装と責務の対応を以下に固定する。
 本表は「設計変更時にどのコードを見ればよいか」を示す一次導線である。
 
-| レイヤ         | モジュール                                             | 主要エントリ                 | 責務                                     | 主な入出力                            |
-| -------------- | ------------------------------------------------------ | ---------------------------- | ---------------------------------------- | ------------------------------------- |
-| 第1段前処理    | `src/vanguard/analysis/data_loader.py`                 | `build_backtest_dataframe()` | 学習用基礎データの抽出・整形             | DB -> DataFrame                       |
-| 第1段特徴量    | `src/vanguard/analysis/features.py`                    | `build_features()`           | 第1段特徴量生成                          | DataFrame -> feature DataFrame        |
-| 第1段学習      | `src/vanguard/analysis/model.py`                       | `run_walk_forward()`         | Walk-Forward学習とOOF生成                | features -> OOF predictions           |
-| 第1段最適化    | `src/vanguard/analysis/model_reoptimizer.py`           | CLI (`python -m ...`)        | 第1段ハイパーパラメータ探索              | config -> best trial / artifacts      |
-| メタデータ構築 | `src/vanguard/analysis/build_meta_dataset.py`          | CLI (`python -m ...`)        | OOFとオッズ・文脈特徴の結合              | predictions + odds -> meta dataset    |
-| 長期学習データ | `src/vanguard/analysis/build_training_dataset.py`      | CLI (`python -m ...`)        | v0契約で `train_long/gate_recent` を生成 | DB -> parquet + dataset_meta.json     |
-| 補正係数推定   | `src/vanguard/analysis/correction_factor_estimator.py` | CLI (`python -m ...`)        | `roi_t30`/`roi_confirmed` 比較と係数推定 | overlap dataset -> correction factor  |
-| 第2段学習      | `src/vanguard/analysis/meta_model_runner.py`           | CLI (`python -m ...`)        | Huber回帰メタモデルのWalk-Forward評価    | meta dataset -> pred_return / metrics |
-| 第2段最適化    | `src/vanguard/analysis/meta_model_optimizer.py`        | CLI (`python -m ...`)        | モデル+執行トリガーのE2E同時探索         | config -> best params / run_meta      |
-| 執行評価       | `src/vanguard/analysis/portfolio_simulator.py`         | `simulate_*` 系              | BET判定後の財務指標評価                  | decision inputs -> ROI/DD/bets        |
-| 戦略探索       | `src/vanguard/analysis/portfolio_optimizer.py`         | CLI (`python -m ...`)        | 戦略パラメータ探索                       | config -> selection score             |
+| レイヤ         | モジュール                                             | 主要エントリ                     | 責務                                        | 主な入出力                            |
+| -------------- | ------------------------------------------------------ | -------------------------------- | ------------------------------------------- | ------------------------------------- |
+| 第1段前処理    | `src/vanguard/analysis/data_loader.py`                 | `build_backtest_dataframe()`     | 学習用基礎データの抽出・整形                | DB -> DataFrame                       |
+| 第1段特徴量    | `src/vanguard/analysis/features.py`                    | `build_features()`               | 第1段特徴量生成                             | DataFrame -> feature DataFrame        |
+| 第1段学習      | `src/vanguard/analysis/model.py`                       | `run_walk_forward()`             | Walk-Forward学習とOOF生成                   | features -> OOF predictions           |
+| 第1段最適化    | `src/vanguard/analysis/model_reoptimizer.py`           | CLI (`python -m ...`)            | 第1段ハイパーパラメータ探索                 | config -> best trial / artifacts      |
+| メタデータ構築 | `src/vanguard/analysis/build_meta_dataset.py`          | CLI (`python -m ...`)            | OOFとオッズ・文脈特徴の結合                 | predictions + odds -> meta dataset    |
+| 長期学習データ | `src/vanguard/analysis/build_training_dataset.py`      | CLI (`python -m ...`)            | v0契約で `train_long/gate_recent` を生成    | DB -> parquet + dataset_meta.json     |
+| 補正係数推定   | `src/vanguard/analysis/correction_factor_estimator.py` | CLI (`python -m ...`)            | `roi_t30`/`roi_confirmed` 比較と係数推定    | overlap dataset -> correction factor  |
+| 第2段学習      | `src/vanguard/analysis/meta_model_runner.py`           | CLI (`python -m ...`)            | Huber回帰メタモデルのWalk-Forward評価       | meta dataset -> pred_return / metrics |
+| 第2段最適化    | `src/vanguard/analysis/meta_model_optimizer.py`        | CLI (`python -m ...`)            | モデル+執行トリガーのE2E同時探索            | config -> best params / run_meta      |
+| 執行評価       | `src/vanguard/analysis/portfolio_simulator.py`         | `simulate_*` 系                  | BET判定後の財務指標評価                     | decision inputs -> ROI/DD/bets        |
+| 戦略探索       | `src/vanguard/analysis/portfolio_optimizer.py`         | CLI (`python -m ...`)            | 戦略パラメータ探索                          | config -> selection score             |
+| モデル保存     | `src/vanguard/analysis/profitability_runner.py`        | `save_model_artifacts()`         | リアルタイム推論用モデルの永続化            | WalkForwardResult -> joblib / json    |
+| RT特徴量生成   | `src/vanguard/services/realtime_features.py`           | `build_single_race_features()`   | 1レース分の特徴量をDBから生成               | race_id -> feature DataFrame          |
+| RT推論エンジン | `src/vanguard/services/inference_engine.py`            | `predict_race()`                 | 保存済みモデルでリアルタイム推論            | race_id -> (horse_number, prob) list  |
+| 予測サービス   | `src/vanguard/services/prediction_service.py`          | `_build_prediction_payload()`    | 3段階戦略と5券種で予測を生成しAPI応答を構築 | RaceDetail -> PredictionResultPayload |
+| RT用DBクエリ   | `src/vanguard/repositories/race_repository.py`         | `fetch_race_feature_data()` ほか | 1レース分の特徴量生データ取得               | race_id -> dict list                  |
+| 券種別校正     | `src/vanguard/analysis/bet_type_calibrator.py`         | `train_all()` / `predict_*()`    | 複勝確率・オッズ・ワイド共起の校正          | OOF -> calibrators -> artifacts       |
+| MILPソルバ     | `src/vanguard/analysis/milp_selector.py`               | `select_tickets_milp*()`         | PuLP+CBCで馬券選抜を厳密最適化              | candidates -> selected tickets        |
 
 補足:
 
 1. CLI実行パラメータは `configs/backtest/*.toml` を正本とする。
 2. 実行ごとの監査値は `run_meta.json` を一次参照とする。
 3. 章 `10.5` の時点整合ルールに反するI/O変更は禁止する。
+
+### 10.8.1 リアルタイム推論アーキテクチャ（2026-03-19 追加）
+
+#### 概要
+
+従来のバッチパイプライン（CSV 参照）に加え、保存済み Stage 1 LightGBM モデルを用いた
+リアルタイム推論経路を導入した。これにより、パイプライン CSV にないレースでも
+DB から特徴量を生成し、ML 予測を実行可能となった。
+
+#### データフロー
+
+```text
+[学習時（1回）]
+  profitability_runner
+    -> run_walk_forward() 最終fold
+    -> save_model_artifacts()
+    -> artifacts/models/
+         stage1_model.joblib
+         stage1_calibrator.joblib
+         stage1_te_maps.joblib
+         stage1_feature_columns.json
+
+[API リクエスト時]
+  POST /api/races/{race_id}/predict
+    -> prediction_service._build_prediction_payload()
+       1. パイプライン CSV 検索 (predictions_meta.csv)
+       2. CSV にない場合 -> リアルタイム推論:
+          a. realtime_features.build_single_race_features(race_id)
+             -> race_repository.fetch_race_feature_data()
+             -> race_repository.fetch_entry_stats_single()
+             -> race_repository.fetch_previous_races_single()
+             -> race_repository.fetch_discourse_eval_single()
+             -> features.build_features()
+          b. inference_engine.predict_race(race_id)
+             -> _load_engine() (キャッシュ付きモデルロード)
+             -> _apply_target_encoding()
+             -> model.predict_proba()
+             -> _apply_calibration()
+          c. prediction_service._build_realtime_candidates()
+       3. モデルも未保存の場合 -> オッズ近似フォールバック
+```
+
+#### モデルアーティファクト契約
+
+`artifacts/models/` に以下の 4 ファイルを保存する。
+
+| ファイル                      | 形式   | 内容                                  |
+| ----------------------------- | ------ | ------------------------------------- |
+| `stage1_model.joblib`         | joblib | LGBMClassifier（最終 fold 学習済み）  |
+| `stage1_calibrator.joblib`    | joblib | キャリブレータ + 手法名の dict        |
+| `stage1_te_maps.joblib`       | joblib | Target Encoding マッピング + 全体平均 |
+| `stage1_feature_columns.json` | JSON   | モデルが期待する特徴量カラム名リスト  |
+
+モデルの再生成は `profitability_runner` を実行することで行う。
+Docker コンテナからは `./artifacts:/app/artifacts:ro` マウント経由で参照する。
+
+#### 推論エンジン設計
+
+- スレッドセーフなシングルトンキャッシュにモデルを保持する
+- 初回リクエスト時に遅延ロードし、以降はキャッシュを再利用する
+- `invalidate_cache()` でモデル更新時にキャッシュを無効化可能である
+- モデル未保存時は `None` を返し、呼び出し元がフォールバック経路へ遷移する
+
+#### 予測ソース優先順位
+
+`prediction_service` は以下の 3 段階で予測ソースを選択する。
+
+| 優先度 | ソース               | 戦略識別子               | 条件                                   |
+| ------ | -------------------- | ------------------------ | -------------------------------------- |
+| 1      | パイプライン CSV     | `portfolio_opt_pipeline` | `predictions_meta.csv` に race_id あり |
+| 2      | リアルタイム ML 推論 | `portfolio_opt_realtime` | モデル保存済み + 特徴量生成成功        |
+| 3      | オッズ近似           | `portfolio_opt_fallback` | 上記いずれも利用不可時                 |
+
+#### 変更影響範囲
+
+本アーキテクチャの変更時は以下を同時更新すること。
+
+- `src/vanguard/services/inference_engine.py`
+- `src/vanguard/services/realtime_features.py`
+- `src/vanguard/analysis/model.py`（`ModelArtifacts` 定義）
+- `src/vanguard/analysis/profitability_runner.py`（`save_model_artifacts`）
+- `docs/architecture/system-design.md`（本節）
+- `docs/architecture/api-contract.md` §10.11
+- `docs/architecture/betting-optimization-design.md` §17.6
 
 ### 10.9 標準シーケンス（実行順）
 
@@ -635,7 +726,7 @@ Web UI 運用では最低限次を満たす。
 2. タイムアウト時の再試行導線
 3. 画面再訪時の直近予測復元
 4. 主要メトリクス（成功率、遅延、フォールバック率）の週次監査
-5. 券種プロファイル（`win/show/wide` 以降の拡張）を UI と実行設定で一致させる
+5. 券種プロファイル（`win/show/wide/quinella/exacta`）を UI と実行設定で一致させる
 6. 見送り監査は券種別指標（`no_bet_rate_by_bet_type`）まで取得し、停止判断に使えること
 
 ### 15.5 計画同期ルール（再定義）
@@ -643,7 +734,7 @@ Web UI 運用では最低限次を満たす。
 Web UI 実運用設計は、`docs/analysis/roadmap.md` の M0〜M5 に同期する。
 
 1. M2: `win/show/wide` の UI 選択と結果表示
-2. M3: `馬連/馬単` の段階導入
+2. M3: `quinella/exacta` を含む5券種の API 応答・見送り監査を段階導入
 3. M4: 三連系は研究トラックとして分離表示
 4. M5: UI 単独で運用導線が閉じる状態を完成条件とする
 

@@ -1,0 +1,199 @@
+"""リアルタイム ML 推論パイプラインのユニットテスト."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+
+from vanguard.analysis.features import extract_target_encoding_maps
+from vanguard.analysis.model import ModelArtifacts, _fit_calibrator
+from vanguard.analysis.profitability_runner import save_model_artifacts
+
+
+class TestExtractTargetEncodingMaps:
+    """extract_target_encoding_maps のテスト."""
+
+    def test_basic_extraction(self) -> None:
+        train_df = pd.DataFrame(
+            {
+                "jockey_cd": ["J1", "J1", "J2", "J2", "J2"],
+                "trainer_cd": ["T1", "T1", "T1", "T2", "T2"],
+                "target_win": [1, 0, 0, 1, 0],
+            }
+        )
+        maps, global_mean = extract_target_encoding_maps(train_df, "target_win")
+        assert "jockey_cd" in maps
+        assert "trainer_cd" in maps
+        assert abs(global_mean - 0.4) < 1e-9
+        assert isinstance(maps["jockey_cd"], pd.Series)
+        assert "J1" in maps["jockey_cd"].index
+        assert "J2" in maps["jockey_cd"].index
+
+    def test_empty_training_data(self) -> None:
+        train_df = pd.DataFrame(columns=["jockey_cd", "trainer_cd", "target_win"])
+        maps, _global_mean = extract_target_encoding_maps(train_df, "target_win")
+        assert len(maps) == 0 or all(m.empty for m in maps.values())
+
+
+class TestFitCalibrator:
+    """_fit_calibrator のテスト."""
+
+    def test_isotonic(self) -> None:
+        rng = np.random.default_rng(42)
+        calib_pred = rng.random(100)
+        calib_y = (calib_pred > 0.5).astype(float)
+        calibrator = _fit_calibrator("isotonic", calib_pred, calib_y)
+        assert calibrator is not None
+        result = calibrator.predict(np.array([0.3, 0.7]))
+        assert len(result) == 2
+
+    def test_platt(self) -> None:
+        rng = np.random.default_rng(42)
+        calib_pred = rng.random(100)
+        calib_y = (calib_pred > 0.5).astype(float)
+        calibrator = _fit_calibrator("platt", calib_pred, calib_y)
+        assert calibrator is not None
+        assert isinstance(calibrator, LogisticRegression)
+        result = calibrator.predict_proba(np.array([[0.3], [0.7]]))
+        assert result.shape == (2, 2)
+
+    def test_none_method(self) -> None:
+        calibrator = _fit_calibrator("none", np.array([0.5]), np.array([1.0]))
+        assert calibrator is None
+
+
+class TestSaveModelArtifacts:
+    """save_model_artifacts のテスト."""
+
+    def test_saves_all_files(self, tmp_path: Path) -> None:
+        import lightgbm as lgb
+
+        model = lgb.LGBMClassifier(n_estimators=5, verbosity=-1)  # ty: ignore[possibly-missing-attribute]
+        rng = np.random.default_rng(42)
+        x = pd.DataFrame(rng.random((50, 3)), columns=["f1", "f2", "f3"])
+        y = (rng.random(50) > 0.5).astype(int)
+        model.fit(x, y)
+
+        te_maps = {"jockey_cd": pd.Series([0.1, 0.2], index=["J1", "J2"])}
+        artifacts = ModelArtifacts(
+            lgbm_model=model,
+            calibrator=None,
+            calibration_method="none",
+            te_maps=te_maps,
+            te_global_mean=0.15,
+            feature_columns=["f1", "f2", "f3"],
+        )
+        out_dir = save_model_artifacts(artifacts, tmp_path / "models")
+        assert (out_dir / "stage1_model.joblib").exists()
+        assert (out_dir / "stage1_calibrator.joblib").exists()
+        assert (out_dir / "stage1_te_maps.joblib").exists()
+        assert (out_dir / "stage1_feature_columns.json").exists()
+
+        columns = json.loads((out_dir / "stage1_feature_columns.json").read_text())
+        assert columns == ["f1", "f2", "f3"]
+
+
+class TestInferenceEngine:
+    """inference_engine のテスト."""
+
+    def test_predict_race_returns_none_when_no_model(self, tmp_path: Path) -> None:
+        from vanguard.services.inference_engine import invalidate_cache, predict_race
+
+        invalidate_cache()
+        with patch("vanguard.services.inference_engine._resolve_models_dir", return_value=tmp_path):
+            result = predict_race("test_race_001")
+        assert result is None
+
+    def test_predict_race_with_mock_model(self, tmp_path: Path) -> None:
+        import joblib
+        import lightgbm as lgb
+
+        from vanguard.services.inference_engine import invalidate_cache, predict_race
+
+        invalidate_cache()
+
+        rng = np.random.default_rng(42)
+        model = lgb.LGBMClassifier(n_estimators=5, verbosity=-1)  # ty: ignore[possibly-missing-attribute]
+        x_train = pd.DataFrame(rng.random((50, 3)), columns=["f1", "f2", "f3"])
+        y_train = (rng.random(50) > 0.5).astype(int)
+        model.fit(x_train, y_train)
+
+        models_dir = tmp_path / "models"
+        models_dir.mkdir()
+        joblib.dump(model, models_dir / "stage1_model.joblib")
+        joblib.dump({"calibrator": None, "method": "none"}, models_dir / "stage1_calibrator.joblib")
+        joblib.dump({"te_maps": {}, "global_mean": 0.1}, models_dir / "stage1_te_maps.joblib")
+        (models_dir / "stage1_feature_columns.json").write_text(json.dumps(["f1", "f2", "f3"]))
+
+        mock_feat_df = pd.DataFrame(
+            {
+                "race_id": ["R1"] * 3,
+                "horse_number": [1, 2, 3],
+                "horse_cd": ["H1", "H2", "H3"],
+                "f1": rng.random(3),
+                "f2": rng.random(3),
+                "f3": rng.random(3),
+            }
+        )
+
+        with (
+            patch("vanguard.services.inference_engine._resolve_models_dir", return_value=models_dir),
+            patch("vanguard.services.inference_engine.build_single_race_features", return_value=mock_feat_df),
+        ):
+            result = predict_race("R1")
+
+        assert result is not None
+        assert len(result) == 3
+        for hn, prob in result:
+            assert isinstance(hn, int)
+            assert 0 <= prob <= 1
+
+
+class TestBuildRealtimeCandidates:
+    """prediction_service の _build_realtime_candidates のテスト."""
+
+    def test_returns_none_when_predict_returns_none(self) -> None:
+        from vanguard.analysis.portfolio_simulator import PortfolioParams
+        from vanguard.services.prediction_service import _build_realtime_candidates
+
+        detail = MagicMock()
+        detail.race_id = "R1"
+        detail.entries = []
+        params = PortfolioParams()
+
+        with patch("vanguard.services.prediction_service.ml_predict_race", return_value=None):
+            result = _build_realtime_candidates(detail, params=params)
+        assert result is None
+
+    def test_returns_candidates_with_predictions(self) -> None:
+        from vanguard.analysis.portfolio_simulator import PortfolioParams
+        from vanguard.services.prediction_service import _build_realtime_candidates
+
+        entry1 = MagicMock()
+        entry1.horse_number = 1
+        entry1.horse_name = "Horse1"
+        entry1.odds = 5.0
+        entry1.popularity = 1
+
+        entry2 = MagicMock()
+        entry2.horse_number = 2
+        entry2.horse_name = "Horse2"
+        entry2.odds = 10.0
+        entry2.popularity = 2
+
+        detail = MagicMock()
+        detail.race_id = "R1"
+        detail.entries = [entry1, entry2]
+        params = PortfolioParams()
+
+        predictions = [(1, 0.3), (2, 0.2)]
+        with patch("vanguard.services.prediction_service.ml_predict_race", return_value=predictions):
+            result = _build_realtime_candidates(detail, params=params)
+
+        assert result is not None
+        assert len(result) > 0

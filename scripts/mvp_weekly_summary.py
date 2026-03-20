@@ -57,6 +57,46 @@ def _load_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _as_str_object_dict(value: object) -> dict[str, object]:
+    if not isinstance(value, dict):
+        return {}
+    return {str(k): v for k, v in value.items()}
+
+
+def _to_float(value: object, *, default: float = 0.0) -> float:
+    if isinstance(value, bool):
+        return float(value)
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        raw = value.strip()
+        if not raw:
+            return default
+        try:
+            return float(raw)
+        except ValueError:
+            return default
+    return default
+
+
+def _to_int(value: object, *, default: int = 0) -> int:
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        raw = value.strip()
+        if not raw:
+            return default
+        try:
+            return int(float(raw))
+        except ValueError:
+            return default
+    return default
+
+
 def _drift_status(drift_rate: float) -> str:
     if drift_rate >= 0.12:
         return "stop"
@@ -202,8 +242,8 @@ def _is_cg1_count_eligible(weekly_summary: dict[str, object]) -> tuple[bool, str
     if not bool(weekly_summary.get("count_for_cg1", False)):
         return False, "count_for_cg1_false"
 
-    traceability = weekly_summary.get("traceability")
-    if not isinstance(traceability, dict):
+    traceability = _as_str_object_dict(weekly_summary.get("traceability"))
+    if not traceability:
         return False, "traceability_unavailable"
 
     aligned = traceability.get("latest_race_date_in_target_week")
@@ -252,25 +292,25 @@ def _extract_weekly_metrics(
     2) correction_summary.roi_t30_overlap + run_meta の n_bets/max_drawdown
     3) run_meta の best_scenario
     """
-    best = run_meta.get("best_scenario", {})
-    n_bets = int(best.get("n_bets", 0))
-    max_drawdown = float(best.get("max_drawdown", 0.0))
-    roi_proxy_corrected = float(run_meta.get("best_roi_proxy_corrected", 0.0))
+    best = _as_str_object_dict(run_meta.get("best_scenario", {}))
+    n_bets = _to_int(best.get("n_bets", 0))
+    max_drawdown = _to_float(best.get("max_drawdown", 0.0))
+    roi_proxy_corrected = _to_float(run_meta.get("best_roi_proxy_corrected", 0.0))
     source = "run_meta.best_scenario"
 
-    metrics_t30 = correction_summary.get("metrics_t30")
-    if isinstance(metrics_t30, dict):
+    metrics_t30 = _as_str_object_dict(correction_summary.get("metrics_t30"))
+    if metrics_t30:
         if "n_bets" in metrics_t30:
-            n_bets = int(metrics_t30["n_bets"])
+            n_bets = _to_int(metrics_t30["n_bets"])
         if "max_drawdown" in metrics_t30:
-            max_drawdown = float(metrics_t30["max_drawdown"])
+            max_drawdown = _to_float(metrics_t30["max_drawdown"])
         if "roi" in metrics_t30:
-            roi_proxy_corrected = float(metrics_t30["roi"]) * float(cf_ref)
+            roi_proxy_corrected = _to_float(metrics_t30["roi"]) * float(cf_ref)
             source = "correction_summary.metrics_t30"
             return n_bets, roi_proxy_corrected, max_drawdown, source
 
     if "roi_t30_overlap" in correction_summary:
-        roi_proxy_corrected = float(correction_summary["roi_t30_overlap"]) * float(cf_ref)
+        roi_proxy_corrected = _to_float(correction_summary["roi_t30_overlap"]) * float(cf_ref)
         source = "correction_summary.roi_t30_overlap"
 
     return n_bets, roi_proxy_corrected, max_drawdown, source
@@ -301,11 +341,11 @@ def _extract_slippage_band_monitoring(correction_summary: dict) -> dict[str, obj
     weighted_real_confirmed_sum = 0.0
     for row in valid_rows:
         band = str(row.get("band", "unknown"))
-        impact = float(row.get("slippage_impact_band", 0.0))
-        row_bets = int(row.get("n_bets", 0))
+        impact = _to_float(row.get("slippage_impact_band", 0.0))
+        row_bets = _to_int(row.get("n_bets", 0))
         n_bets_total += row_bets
         impacts.append((band, impact))
-        real_ratio = float(row.get("real_confirmed_ratio", 0.0))
+        real_ratio = _to_float(row.get("real_confirmed_ratio", 0.0))
         weighted_real_confirmed_sum += real_ratio * row_bets
 
     worst_band, worst_impact = min(impacts, key=lambda x: x[1])
@@ -474,7 +514,7 @@ def _count_recent_threshold_streak(
 ) -> int:
     streak = 0
     for entry in reversed(entries_sorted):
-        value = float(entry.get(key, 0.0))
+        value = _to_float(entry.get(key, 0.0))
         if value >= threshold:
             streak += 1
             continue
@@ -485,7 +525,7 @@ def _count_recent_threshold_streak(
 def _count_recent_roi_below_streak(*, entries_sorted: list[dict[str, object]], threshold: float) -> int:
     streak = 0
     for entry in reversed(entries_sorted):
-        value = float(entry.get("roi_proxy_corrected", 0.0))
+        value = _to_float(entry.get("roi_proxy_corrected", 0.0))
         if value < threshold:
             streak += 1
             continue
@@ -561,7 +601,7 @@ def _build_no_bet_recommendation(
         key="no_bet_rate",
         threshold=NO_BET_STOP_RATE_THRESHOLD,
     )
-    consecutive_no_bet_races = int(weekly_summary.get("consecutive_no_bet_races", 0))
+    consecutive_no_bet_races = _to_int(weekly_summary.get("consecutive_no_bet_races", 0))
     stop_bet_types: list[str] = []
     warn_bet_types: list[str] = []
     warn_streak_weeks_by_bet_type: dict[str, int] = {}
@@ -571,15 +611,15 @@ def _build_no_bet_recommendation(
         warn_streak = 0
         stop_streak = 0
         for entry in reversed(entries_sorted):
-            rate_map = entry.get("no_bet_rate_by_bet_type", {})
-            rate = float(rate_map.get(bet_type, 0.0)) if isinstance(rate_map, dict) else 0.0
+            rate_map = _as_str_object_dict(entry.get("no_bet_rate_by_bet_type", {}))
+            rate = _to_float(rate_map.get(bet_type, 0.0)) if rate_map else 0.0
             if rate >= NO_BET_WARN_RATE_THRESHOLD:
                 warn_streak += 1
             else:
                 break
         for entry in reversed(entries_sorted):
-            rate_map = entry.get("no_bet_rate_by_bet_type", {})
-            rate = float(rate_map.get(bet_type, 0.0)) if isinstance(rate_map, dict) else 0.0
+            rate_map = _as_str_object_dict(entry.get("no_bet_rate_by_bet_type", {}))
+            rate = _to_float(rate_map.get(bet_type, 0.0)) if rate_map else 0.0
             if rate >= NO_BET_STOP_RATE_THRESHOLD:
                 stop_streak += 1
             else:
@@ -651,7 +691,7 @@ def _merge_operation_recommendation(
 
     if drift_action == "shrink" or no_bet_status == "warn":
         reasons = [x for x in [str(drift_recommendation.get("reason", "")), no_bet_reason] if x]
-        scale = float(drift_recommendation.get("recommended_bet_size_scale", 0.5))
+        scale = _to_float(drift_recommendation.get("recommended_bet_size_scale", 0.5), default=0.5)
         return {
             "action": "shrink",
             "recommended_bet_size_scale": scale,
@@ -671,8 +711,8 @@ def main() -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     progress_path.parent.mkdir(parents=True, exist_ok=True)
 
-    run_meta = _load_json(run_meta_path)
-    correction_summary = _load_json(correction_summary_path)
+    run_meta = _as_str_object_dict(_load_json(run_meta_path))
+    correction_summary = _as_str_object_dict(_load_json(correction_summary_path))
     predictions_path_override = Path(args.predictions_path) if args.predictions_path else None
 
     n_bets, roi_proxy_corrected, max_drawdown, metrics_source = _extract_weekly_metrics(
@@ -680,8 +720,8 @@ def main() -> None:
         correction_summary=correction_summary,
         cf_ref=float(args.cf_ref),
     )
-    cf_value = float(correction_summary["correction_factor_conservative"])
-    ratio_days_used = int(correction_summary["ratio_days_used"])
+    cf_value = _to_float(correction_summary.get("correction_factor_conservative", 1.0), default=1.0)
+    ratio_days_used = _to_int(correction_summary.get("ratio_days_used", 0))
     drift_rate = abs(cf_value - float(args.cf_ref)) / float(args.cf_ref)
     traceability = _build_traceability(
         week_label=args.week_label,
@@ -727,11 +767,11 @@ def main() -> None:
         "slippage_band_monitoring": slippage_band_monitoring,
         "no_bet_monitoring": no_bet_monitoring,
         "guardrail_monitoring": guardrail_monitoring,
-        "guardrail_triggered": bool(guardrail_monitoring["guardrail_triggered"]),
-        "guardrail_reasons": str(guardrail_monitoring["guardrail_reasons"]),
-        "no_bet_rate": float(no_bet_monitoring["no_bet_rate"]),
-        "no_bet_reason_top": str(no_bet_monitoring["no_bet_reason_top"]),
-        "consecutive_no_bet_races": int(no_bet_monitoring["consecutive_no_bet_races"]),
+        "guardrail_triggered": bool(guardrail_monitoring.get("guardrail_triggered", False)),
+        "guardrail_reasons": str(guardrail_monitoring.get("guardrail_reasons", "")),
+        "no_bet_rate": _to_float(no_bet_monitoring.get("no_bet_rate", 0.0)),
+        "no_bet_reason_top": str(no_bet_monitoring.get("no_bet_reason_top", "")),
+        "consecutive_no_bet_races": _to_int(no_bet_monitoring.get("consecutive_no_bet_races", 0)),
         "metrics_by_bet_type": metrics_by_bet_type,
     }
     eligible, reason = _is_cg1_count_eligible(weekly_summary)
@@ -740,8 +780,17 @@ def main() -> None:
     weekly_path = output_dir / f"{args.week_label}.json"
     weekly_path.write_text(json.dumps(weekly_summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    progress = _load_json(progress_path) if progress_path.exists() else {"entries": []}
-    entries = [e for e in progress.get("entries", []) if e.get("week_label") != args.week_label]
+    progress = _as_str_object_dict(_load_json(progress_path)) if progress_path.exists() else {"entries": []}
+    raw_entries = progress.get("entries", [])
+    entries: list[dict[str, object]] = []
+    if isinstance(raw_entries, list):
+        for raw_entry in raw_entries:
+            entry = _as_str_object_dict(raw_entry)
+            if not entry:
+                continue
+            if str(entry.get("week_label")) == args.week_label:
+                continue
+            entries.append(entry)
     entries.append(weekly_summary)
     entries_sorted = sorted(entries, key=lambda e: str(e.get("week_label", "")))
     no_bet_recommendation = _build_no_bet_recommendation(
@@ -771,16 +820,18 @@ def main() -> None:
     entries_sorted = sorted(entries, key=lambda e: str(e.get("week_label", "")))
     weekly_path.write_text(json.dumps(weekly_summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    cumulative_n_bets = sum(int(e["n_bets"]) for e in entries_sorted if bool(e.get("cg1_count_eligible")))
-    latest_mbt = weekly_summary.get("metrics_by_bet_type", {})
+    cumulative_n_bets = sum(_to_int(e.get("n_bets", 0)) for e in entries_sorted if bool(e.get("cg1_count_eligible")))
+    latest_mbt = _as_str_object_dict(weekly_summary.get("metrics_by_bet_type", {}))
     latest_mbt_summary = {
-        bt: {
-            "n_bets": int(m.get("n_bets", 0)),
-            "roi": float(m.get("roi", 0.0)),
-            "hit_rate": float(m.get("hit_rate", 0.0)),
-        }
+        bt: (
+            {
+                "n_bets": _to_int(m_dict.get("n_bets", 0)),
+                "roi": _to_float(m_dict.get("roi", 0.0)),
+                "hit_rate": _to_float(m_dict.get("hit_rate", 0.0)),
+            }
+        )
         for bt, m in latest_mbt.items()
-        if isinstance(m, dict)
+        if (m_dict := _as_str_object_dict(m))
     }
     progress_out = {
         "generated_at": datetime.now(UTC).isoformat(),

@@ -7,6 +7,8 @@ services:
       - "127.0.0.1:${VANGUARD_UI_PORT:-8000}:8000"
     env_file:
       - .env
+    volumes:
+      - ./artifacts:/app/artifacts:ro
     restart: unless-stopped
 
   frontend:

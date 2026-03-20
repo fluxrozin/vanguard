@@ -780,6 +780,28 @@ def compute_target_encoding(
     return result
 
 
+def extract_target_encoding_maps(
+    train_df: pd.DataFrame,
+    target_col: str = "target_win",
+    smoothing: float = 20.0,
+) -> tuple[dict[str, pd.Series], float]:
+    """学習データから Target Encoding マッピングを抽出する (推論時に再利用するため).
+
+    Returns:
+        (カテゴリキー → スムージング済みマッピング の辞書, 全体平均) のタプル。
+    """
+    keys = get_target_encoding_keys(expanded=False)
+    global_mean = float(train_df[target_col].mean())
+    maps: dict[str, pd.Series] = {}
+    for key in keys:
+        if key not in train_df.columns:
+            continue
+        stats = train_df.groupby(key)[target_col].agg(["mean", "count"])
+        te_map = (stats["count"] * stats["mean"] + smoothing * global_mean) / (stats["count"] + smoothing)
+        maps[key] = te_map
+    return maps, global_mean
+
+
 def _encode_track_type(track_cd: str) -> int:
     """track_cd を数値に変換する."""
     try:

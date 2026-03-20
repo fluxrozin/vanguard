@@ -1,0 +1,7 @@
+{
+  "m3_calibration_dataset_path": "artifacts/portfolio_opt/m3_flow/m3_calibration_dataset.csv",
+  "legacy_dir": "artifacts/portfolio_opt/m3_flow/legacy_equiv",
+  "m3_opt_dir": "artifacts/portfolio_opt/m3_flow/m3_opt_30",
+  "comparison_csv": "artifacts/portfolio_opt/m3_flow/legacy_vs_m3_comparison.csv",
+  "comparison_md": "artifacts/portfolio_opt/m3_flow/legacy_vs_m3_comparison.md"
+}

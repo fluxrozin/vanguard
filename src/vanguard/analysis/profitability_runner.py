@@ -31,7 +31,14 @@ from vanguard.analysis.data_loader import (
     load_race_entries,
 )
 from vanguard.analysis.features import build_features
-from vanguard.analysis.model import CalibrationMethod, EnsembleMode, FoldResult, run_walk_forward
+from vanguard.analysis.model import (
+    CalibrationMethod,
+    EnsembleMode,
+    FoldResult,
+    ModelArtifacts,
+    RankingAuxMode,
+    run_walk_forward,
+)
 from vanguard.analysis.regime_metrics import RegimeMetrics, RegimeThresholds
 from vanguard.analysis.regime_metrics import run as run_regime_metrics
 from vanguard.exceptions import DbConnectionError
@@ -92,6 +99,8 @@ class ModelConfig(BaseModel):
     include_expanded: bool = False
     include_cross: bool = False
     include_sire_stats: bool = False
+    include_mining: bool = False
+    include_burden: bool = True
     lgbm_params: dict[str, float | int] = Field(default_factory=dict)
     roi_proxy_weight_mode: Literal["none", "linear", "sqrt"] = "none"
     roi_proxy_max_odds_clip: float = 30.0
@@ -104,6 +113,8 @@ class ModelConfig(BaseModel):
     ensemble_lgbm_weight: float = 0.5
     ensemble_mode: EnsembleMode = "blend"
     catboost_params: dict[str, float | int] = Field(default_factory=dict)
+    ranking_aux_mode: RankingAuxMode = "none"
+    ranking_aux_weight: float = 0.0
 
 
 class StrategyConfig(BaseModel):
@@ -915,6 +926,53 @@ def _build_metric_importance_by_fold_df(
     return pd.DataFrame(rows).sort_values(["fold_id", "importance"], ascending=[True, False]).reset_index(drop=True)
 
 
+def save_model_artifacts(artifacts: ModelArtifacts, output_dir: Path) -> Path:
+    """リアルタイム推論用のモデルアーティファクトを保存する.
+
+    保存ファイル:
+        - stage1_model.joblib: LightGBM モデル
+        - stage1_calibrator.joblib: キャリブレーター (Isotonic/Platt)
+        - stage1_te_maps.joblib: Target Encoding マッピング + 全体平均
+        - stage1_feature_columns.json: 特徴量カラムリスト
+    """
+    import joblib
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    model_path = output_dir / "stage1_model.joblib"
+    joblib.dump(artifacts.lgbm_model, model_path)
+    logger.info("LightGBM モデルを保存", path=str(model_path))
+
+    calibrator_path = output_dir / "stage1_calibrator.joblib"
+    joblib.dump(
+        {
+            "calibrator": artifacts.calibrator,
+            "method": artifacts.calibration_method,
+        },
+        calibrator_path,
+    )
+    logger.info("キャリブレーターを保存", path=str(calibrator_path), method=artifacts.calibration_method)
+
+    te_path = output_dir / "stage1_te_maps.joblib"
+    joblib.dump(
+        {
+            "te_maps": artifacts.te_maps,
+            "global_mean": artifacts.te_global_mean,
+        },
+        te_path,
+    )
+    logger.info("TE マッピングを保存", path=str(te_path), n_keys=len(artifacts.te_maps))
+
+    columns_path = output_dir / "stage1_feature_columns.json"
+    columns_path.write_text(
+        json.dumps(artifacts.feature_columns, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    logger.info("特徴量カラムリストを保存", path=str(columns_path), n_columns=len(artifacts.feature_columns))
+
+    return output_dir
+
+
 def run(config_path: Path, output_root: Path) -> Path:
     """利益見積もりバックテストを実行する."""
     cfg = load_config(config_path)
@@ -944,6 +1002,8 @@ def run(config_path: Path, output_root: Path) -> Path:
         include_expanded=cfg.model.include_expanded,
         include_cross=cfg.model.include_cross,
         include_sire_stats=cfg.model.include_sire_stats,
+        include_mining=cfg.model.include_mining,
+        include_burden=cfg.model.include_burden,
         importance_audit_enabled=cfg.model.importance_audit_enabled,
         importance_audit_top_n=cfg.model.importance_audit_top_n,
         permutation_n_repeats=cfg.model.permutation_n_repeats,
@@ -956,6 +1016,8 @@ def run(config_path: Path, output_root: Path) -> Path:
         ensemble_lgbm_weight=cfg.model.ensemble_lgbm_weight,
         ensemble_mode=cfg.model.ensemble_mode,
         catboost_params=(cfg.model.catboost_params if cfg.model.catboost_params else None),
+        ranking_aux_mode=cfg.model.ranking_aux_mode,
+        ranking_aux_weight=cfg.model.ranking_aux_weight,
     )
     predictions = wf.predictions.copy()
 
@@ -1046,6 +1108,12 @@ def run(config_path: Path, output_root: Path) -> Path:
         best_daily.to_csv(run_dir / "daily_summary.csv", index=False)
     predictions.to_csv(run_dir / "predictions.csv", index=False)
 
+    if wf.model_artifacts is not None:
+        models_dir = Path("artifacts/models")
+        save_model_artifacts(wf.model_artifacts, models_dir)
+        save_model_artifacts(wf.model_artifacts, run_dir / "models")
+        logger.info("モデルアーティファクトを保存完了", canonical=str(models_dir), run_copy=str(run_dir / "models"))
+
     regime_metrics: RegimeMetrics | None = None
     if cfg.regime.enabled and not best_bets.empty and not best_daily.empty:
         regime_metrics = run_regime_metrics(
@@ -1094,6 +1162,8 @@ def run(config_path: Path, output_root: Path) -> Path:
         f"- roi_proxy_weight_mode: `{cfg.model.roi_proxy_weight_mode}`",
         f"- roi_proxy_max_odds_clip: `{cfg.model.roi_proxy_max_odds_clip:.2f}`",
         f"- roi_proxy_normalize_weights: `{cfg.model.roi_proxy_normalize_weights}`",
+        f"- ranking_aux_mode: `{cfg.model.ranking_aux_mode}`",
+        f"- ranking_aux_weight: `{cfg.model.ranking_aux_weight:.3f}`",
         f"- roi_slippage_3pct: `{roi_3pct:.3f}`",
         f"- estimated_live_alpha: `{cfg.acceptance.estimated_live_alpha:.3f}`",
         (
@@ -1223,6 +1293,10 @@ def run(config_path: Path, output_root: Path) -> Path:
             "mode": cfg.model.roi_proxy_weight_mode,
             "max_odds_clip": cfg.model.roi_proxy_max_odds_clip,
             "normalize_weights": cfg.model.roi_proxy_normalize_weights,
+        },
+        "ranking_aux": {
+            "mode": cfg.model.ranking_aux_mode,
+            "weight": cfg.model.ranking_aux_weight,
         },
         "regime_decision": (
             {

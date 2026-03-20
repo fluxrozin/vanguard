@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -525,6 +526,108 @@ def test_run_weekly_pipeline_assert_operation_not_stopped_raises_on_stop(tmp_pat
         module._assert_operation_not_stopped(weekly_summary_path=weekly_summary_path)
     assert "運用推奨が stop のため停止" in str(exc_info.value)
     assert "rollback_guardrail_streak" in str(exc_info.value)
+
+
+def test_run_weekly_pipeline_syncs_metrics_by_bet_type_into_run_meta(tmp_path: Path) -> None:
+    """run_meta に券種別共通指標を同期できること."""
+    module = _load_module(
+        "run_weekly_pipeline_for_test_sync_metrics",
+        Path("scripts/run_weekly_pipeline.py"),
+    )
+    run_meta_path = tmp_path / "run_meta.json"
+    metrics_path = tmp_path / "metrics_by_bet_type.json"
+    run_meta_path.write_text(json.dumps({"run_name": "x"}, ensure_ascii=False), encoding="utf-8")
+    metrics_path.write_text(
+        json.dumps(
+            {
+                "win": {
+                    "n_bets": 5,
+                    "n_hits": 2,
+                    "hit_rate": 0.4,
+                    "total_bet": 500,
+                    "total_return": 620,
+                    "total_profit": 120,
+                    "roi": 1.24,
+                },
+                "show": {
+                    "n_bets": 3,
+                    "n_hits": 1,
+                    "hit_rate": 0.3333,
+                    "total_bet": 300,
+                    "total_return": 330,
+                    "total_profit": 30,
+                    "roi": 1.1,
+                },
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    module._sync_metrics_by_bet_type_into_run_meta(
+        run_meta_path=run_meta_path,
+        metrics_by_bet_type_path=metrics_path,
+    )
+    updated = json.loads(run_meta_path.read_text(encoding="utf-8"))
+    assert "metrics_by_bet_type" in updated
+    assert updated["metrics_by_bet_type"]["win"]["n_bets"] == 5
+    assert updated["metrics_by_bet_type"]["show"]["roi"] == 1.1
+    # 欠損券種も共通キーで補完されること
+    assert updated["metrics_by_bet_type"]["wide"]["n_bets"] == 0
+
+
+def test_run_weekly_pipeline_builds_stage2_feature_ab_decision(tmp_path: Path, monkeypatch) -> None:
+    """shadow 比較結果から Stage2 特徴量A/B判定を生成できること."""
+    module = _load_module(
+        "run_weekly_pipeline_for_test_stage2_ab",
+        Path("scripts/run_weekly_pipeline.py"),
+    )
+    monkeypatch.chdir(tmp_path)
+    primary = module.WeeklyRunArtifacts(
+        variant_label="primary",
+        config_path=Path("configs/backtest/base.toml"),
+        run_name="base_run",
+        run_meta_path=Path("artifacts/meta_model/base/run_meta.json"),
+        predictions_week_path=Path("artifacts/monitoring/mvp_weekly/2026w12_predictions_meta_week.csv"),
+        confirmed_week_path=Path("artifacts/correction_factor/weekly/confirmed_source_2026w12_auto.csv"),
+        correction_summary_path=Path("artifacts/correction_factor/base/summary.json"),
+        n_bets=20,
+        roi_proxy_corrected=1.10,
+        max_drawdown=-0.05,
+    )
+    shadow_domain = module.WeeklyRunArtifacts(
+        variant_label="shadow_drop_domain_guard",
+        config_path=Path("configs/backtest/meta_model_shadow_domain_guard.toml"),
+        run_name="shadow_domain",
+        run_meta_path=Path("artifacts/meta_model/shadow_domain/run_meta.json"),
+        predictions_week_path=Path("artifacts/monitoring/mvp_weekly/2026w12_predictions_meta_week_shadow_domain.csv"),
+        confirmed_week_path=Path("artifacts/correction_factor/weekly/confirmed_source_2026w12_auto_shadow_domain.csv"),
+        correction_summary_path=Path("artifacts/correction_factor/shadow_domain/summary.json"),
+        n_bets=22,
+        roi_proxy_corrected=1.12,
+        max_drawdown=-0.04,
+    )
+    summary_path = tmp_path / "artifacts/monitoring/mvp_weekly/shadow_comparison/summary.csv"
+    summary_path.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(
+        [
+            {
+                "variant_label": "shadow_drop_domain_guard",
+                "weeks_observed": 5,
+                "decision": "候補(維持可)",
+            }
+        ]
+    ).to_csv(summary_path, index=False)
+
+    decision_path = module._build_stage2_feature_ab_decision(
+        week_label="2026w12",
+        runs=[primary, shadow_domain],
+        summary_csv_path=summary_path,
+    )
+    assert decision_path is not None
+    payload = json.loads(decision_path.read_text(encoding="utf-8"))
+    assert payload["targets"]["domain_guard"]["final_status"] == "adopt_candidate"
+    assert payload["targets"]["domain_guard"]["cumulative_weeks_observed"] == 5
 
 
 def test_build_shadow_weekly_comparison_report_outputs_summary(

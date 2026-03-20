@@ -33,12 +33,10 @@ METRICS_KEYS = ("n_bets", "roi", "hit_rate")
 def _flatten_metrics_by_bet_type(mbt: object) -> dict[str, object]:
     """metrics_by_bet_type を比較表のフラット列に展開する."""
     flat: dict[str, object] = {}
-    if not isinstance(mbt, dict):
-        mbt = {}
+    mbt_dict = {str(k): v for k, v in mbt.items()} if isinstance(mbt, dict) else {}
     for bt in BET_TYPE_KEYS:
-        m = mbt.get(bt, {})
-        if not isinstance(m, dict):
-            m = {}
+        m_raw = mbt_dict.get(bt, {})
+        m = {str(k): v for k, v in m_raw.items()} if isinstance(m_raw, dict) else {}
         for mk in METRICS_KEYS:
             col = f"{bt}_{mk}"
             flat[col] = m.get(mk, "")

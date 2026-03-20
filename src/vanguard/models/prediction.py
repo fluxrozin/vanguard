@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-BetType = Literal["win", "show", "wide"]
+BetType = Literal["win", "show", "wide", "quinella", "exacta"]
 PredictionDecision = Literal["BET", "NO_BET", "ERROR"]
 NoBetStatus = Literal["warn", "stop"]
 NoBetReasonCode = Literal[
@@ -16,8 +16,10 @@ NoBetReasonCode = Literal[
     "WIN_EV_BELOW_THRESHOLD",
     "SHOW_EV_BELOW_THRESHOLD",
     "WIDE_EV_BELOW_THRESHOLD",
+    "QUINELLA_EV_BELOW_THRESHOLD",
+    "EXACTA_EV_BELOW_THRESHOLD",
 ]
-ALL_BET_TYPES: tuple[BetType, ...] = ("win", "show", "wide")
+ALL_BET_TYPES: tuple[BetType, ...] = ("win", "show", "wide", "quinella", "exacta")
 NO_BET_STOP_REASON_CODES: frozenset[NoBetReasonCode] = frozenset({"ODDS_UNAVAILABLE", "EMPTY_ENTRIES"})
 NO_BET_REASON_LABELS: dict[NoBetReasonCode, str] = {
     "EV_BELOW_THRESHOLD": "期待値しきい値未達",
@@ -26,6 +28,8 @@ NO_BET_REASON_LABELS: dict[NoBetReasonCode, str] = {
     "WIN_EV_BELOW_THRESHOLD": "単勝の期待値しきい値未達",
     "SHOW_EV_BELOW_THRESHOLD": "複勝の期待値しきい値未達",
     "WIDE_EV_BELOW_THRESHOLD": "ワイドの期待値しきい値未達",
+    "QUINELLA_EV_BELOW_THRESHOLD": "馬連の期待値しきい値未達",
+    "EXACTA_EV_BELOW_THRESHOLD": "馬単の期待値しきい値未達",
 }
 NO_BET_NEXT_ACTIONS: dict[NoBetReasonCode, str] = {
     "EV_BELOW_THRESHOLD": "現時点では優位性が弱いため、見送りを継続すること",
@@ -34,6 +38,8 @@ NO_BET_NEXT_ACTIONS: dict[NoBetReasonCode, str] = {
     "WIN_EV_BELOW_THRESHOLD": "単勝は見送り、他券種の更新後再評価を検討すること",
     "SHOW_EV_BELOW_THRESHOLD": "複勝は見送り、他券種の更新後再評価を検討すること",
     "WIDE_EV_BELOW_THRESHOLD": "ワイドは見送り、相関条件の改善後に再評価すること",
+    "QUINELLA_EV_BELOW_THRESHOLD": "馬連は見送り、他券種の更新後再評価を検討すること",
+    "EXACTA_EV_BELOW_THRESHOLD": "馬単は見送り、他券種の更新後再評価を検討すること",
 }
 
 
