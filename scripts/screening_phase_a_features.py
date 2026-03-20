@@ -170,9 +170,9 @@ def main() -> None:
     for scenario in scenarios:
         result = _run_scenario(
             feat_df,
-            name=scenario["name"],
-            include_expanded=scenario["include_expanded"],
-            include_cross=scenario["include_cross"],
+            name=str(scenario["name"]),
+            include_expanded=bool(scenario["include_expanded"]),
+            include_cross=bool(scenario["include_cross"]),
             fold_size_days=args.fold_size_days,
         )
         results.append(result)

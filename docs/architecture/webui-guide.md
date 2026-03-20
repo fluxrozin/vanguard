@@ -929,7 +929,8 @@ command="/usr/local/bin/deploy-vanguard.sh /volume1/docker/vanguard",no-agent-fo
 - 目的: 最新データ再同期を試行した上で予測と戦略生成を行う
 - 予測ソース優先順位:
   1. `artifacts/meta_model/**/predictions_meta.csv` の最新生成物（`race_id` 一致時）
-  2. API 内のフォールバック推論（rule_based）
+  2. 保存済み Stage 1 モデルによるリアルタイム ML 推論（`portfolio_opt_realtime`）
+  3. API 内のオッズ近似フォールバック（`portfolio_opt_fallback` / 限定開放時 `portfolio_opt_limited`）
 - データ優先順位:
   1. 押下時に取得した更新成功データ
   2. 画面初期表示時に取得したデータ

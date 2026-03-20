@@ -190,7 +190,7 @@ def run_walk_forward(
             fit_df = train_df
             calib_df = train_df
 
-        model = lgb.LGBMClassifier(**params)
+        model = lgb.LGBMClassifier(**params)  # ty: ignore[possibly-missing-attribute]
         model.fit(
             fit_df[all_cols],
             fit_df["target_win"],

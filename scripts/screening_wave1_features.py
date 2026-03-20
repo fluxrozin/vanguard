@@ -163,9 +163,9 @@ def main() -> None:
     for scenario in scenarios:
         result = _run_scenario(
             feat_df,
-            name=scenario["name"],
-            include_mining=scenario["include_mining"],
-            include_burden=scenario["include_burden"],
+            name=str(scenario["name"]),
+            include_mining=bool(scenario["include_mining"]),
+            include_burden=bool(scenario["include_burden"]),
             fold_size_days=args.fold_size_days,
         )
         results.append(result)

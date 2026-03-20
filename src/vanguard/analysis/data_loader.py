@@ -88,6 +88,24 @@ FROM payouts
 WHERE payout_type = 'place'
 """
 
+_SQL_PAYOUTS_WIDE = """
+SELECT
+    race_id,
+    horse_numbers,
+    payout_amount
+FROM payouts
+WHERE payout_type = 'wide'
+"""
+
+_SQL_PAYOUTS_BY_TYPES = """
+SELECT
+    race_id,
+    horse_numbers,
+    payout_amount
+FROM payouts
+WHERE payout_type = ANY(%s)
+"""
+
 _SQL_ENTRY_STATS = """
 WITH base AS (
     SELECT
@@ -850,6 +868,115 @@ def load_payouts(*, statement_timeout_ms: int | None = None) -> tuple[pd.DataFra
         place_df = _read_sql(_SQL_PAYOUTS_PLACE, conn)
     logger.info("払戻データをロード", win=len(win_df), place=len(place_df))
     return win_df, place_df
+
+
+def load_wide_payouts(*, statement_timeout_ms: int | None = None) -> pd.DataFrame:
+    """ワイド払戻データをロードする.
+
+    horse_numbers カラムから馬番ペアを展開して返す。
+
+    Returns:
+        race_id, horse_number_1, horse_number_2, payout_amount を含む DataFrame.
+    """
+    with get_connection(statement_timeout_ms=statement_timeout_ms) as conn:
+        df = _read_sql(_SQL_PAYOUTS_WIDE, conn)
+    logger.info("ワイド払戻データをロード", rows=len(df))
+    if df.empty:
+        return pd.DataFrame(columns=["race_id", "horse_number_1", "horse_number_2", "payout_amount"])
+
+    rows = []
+    for _, row in df.iterrows():
+        nums = row["horse_numbers"]
+        if isinstance(nums, str):
+            parts = [int(x.strip()) for x in nums.split("-") if x.strip().isdigit()]
+        elif isinstance(nums, (list, np.ndarray)):
+            parts = [int(x) for x in nums]
+        else:
+            continue
+        if len(parts) >= 2:
+            rows.append(
+                {
+                    "race_id": row["race_id"],
+                    "horse_number_1": min(parts[0], parts[1]),
+                    "horse_number_2": max(parts[0], parts[1]),
+                    "payout_amount": row["payout_amount"],
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def _expand_pair_payout_rows(
+    *,
+    payouts_df: pd.DataFrame,
+    order_sensitive: bool,
+) -> pd.DataFrame:
+    rows: list[dict[str, object]] = []
+    for _, row in payouts_df.iterrows():
+        nums = row["horse_numbers"]
+        if isinstance(nums, str):
+            parts = [int(x.strip()) for x in nums.split("-") if x.strip().isdigit()]
+        elif isinstance(nums, (list, np.ndarray)):
+            parts = [int(x) for x in nums]
+        else:
+            continue
+        if len(parts) < 2:
+            continue
+        first = parts[0]
+        second = parts[1]
+        if not order_sensitive:
+            first, second = min(first, second), max(first, second)
+        rows.append(
+            {
+                "race_id": row["race_id"],
+                "horse_number_1": first,
+                "horse_number_2": second,
+                "payout_amount": row["payout_amount"],
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def _load_pair_payouts_by_types(
+    *,
+    payout_types: tuple[str, ...],
+    order_sensitive: bool,
+    statement_timeout_ms: int | None = None,
+) -> pd.DataFrame:
+    with get_connection(statement_timeout_ms=statement_timeout_ms) as conn:
+        raw = _read_sql(_SQL_PAYOUTS_BY_TYPES, conn, params=(list(payout_types),))
+    if raw.empty:
+        return pd.DataFrame(columns=["race_id", "horse_number_1", "horse_number_2", "payout_amount"])
+    return _expand_pair_payout_rows(payouts_df=raw, order_sensitive=order_sensitive)
+
+
+def load_quinella_payouts(*, statement_timeout_ms: int | None = None) -> pd.DataFrame:
+    """馬連払戻データをロードする.
+
+    payout_type はデータソース差分に備え、複数候補を許容する。
+    """
+    payout_types = ("quinella", "umaren")
+    df = _load_pair_payouts_by_types(
+        payout_types=payout_types,
+        order_sensitive=False,
+        statement_timeout_ms=statement_timeout_ms,
+    )
+    logger.info("馬連払戻データをロード", rows=len(df), payout_types=list(payout_types))
+    return df
+
+
+def load_exacta_payouts(*, statement_timeout_ms: int | None = None) -> pd.DataFrame:
+    """馬単払戻データをロードする.
+
+    payout_type はデータソース差分に備え、複数候補を許容する。
+    """
+    payout_types = ("exacta", "umatan")
+    df = _load_pair_payouts_by_types(
+        payout_types=payout_types,
+        order_sensitive=True,
+        statement_timeout_ms=statement_timeout_ms,
+    )
+    logger.info("馬単払戻データをロード", rows=len(df), payout_types=list(payout_types))
+    return df
 
 
 def load_entry_stats(

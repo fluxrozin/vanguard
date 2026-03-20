@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pandas as pd
 import pytest
+from pytest_mock import MockerFixture
 
 from vanguard.analysis.portfolio_simulator import (
     PortfolioParams,
@@ -211,8 +212,9 @@ class TestStakingModeSwitch:
 class TestSimulatorServiceConsistency:
     """portfolio_simulator と prediction_service の推定式が一致すること."""
 
-    def test_show_probability_consistency(self) -> None:
+    def test_show_probability_consistency(self, mocker: MockerFixture) -> None:
         """複勝確率の推定式が simulator と service で一致すること."""
+        mocker.patch("vanguard.services.prediction_service.get_bet_type_calibrators", return_value=None)
         from vanguard.services.prediction_service import _estimate_show_probability
 
         params = PortfolioParams(show_prob_multiplier=2.5, show_prob_cap=0.95)
@@ -221,8 +223,9 @@ class TestSimulatorServiceConsistency:
         expected = min(params.show_prob_cap, win_p * params.show_prob_multiplier)
         assert service_result == pytest.approx(expected)
 
-    def test_show_odds_consistency(self) -> None:
+    def test_show_odds_consistency(self, mocker: MockerFixture) -> None:
         """複勝オッズの推定式が simulator と service で一致すること."""
+        mocker.patch("vanguard.services.prediction_service.get_bet_type_calibrators", return_value=None)
         from vanguard.services.prediction_service import _estimate_show_odds
 
         params = PortfolioParams(show_odds_slope=0.50, show_odds_intercept=0.80)
@@ -257,8 +260,9 @@ class TestSimulatorServiceConsistency:
             svc = service_kelly(p_hit, odds_adj, params=params)
             assert sim == svc, f"p={p_hit}, odds={odds_adj}"
 
-    def test_wide_probability_consistency(self) -> None:
+    def test_wide_probability_consistency(self, mocker: MockerFixture) -> None:
         """ワイド確率の推定式が simulator と service で一致すること."""
+        mocker.patch("vanguard.services.prediction_service.get_bet_type_calibrators", return_value=None)
         from vanguard.services.prediction_service import (
             _estimate_show_probability,
             _estimate_wide_pair_probability,

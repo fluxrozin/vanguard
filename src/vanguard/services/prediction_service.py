@@ -13,6 +13,16 @@ from threading import Lock
 import pandas as pd
 import structlog
 
+from vanguard.analysis.bet_type_calibrator import (
+    get_wide_cooccurrence,
+    predict_exacta_odds,
+    predict_exacta_probability,
+    predict_quinella_odds,
+    predict_quinella_probability,
+    predict_show_odds,
+    predict_show_probability,
+)
+from vanguard.analysis.milp_selector import select_tickets_milp_api
 from vanguard.analysis.portfolio_simulator import PortfolioParams
 from vanguard.models.prediction import (
     ALL_BET_TYPES,
@@ -35,6 +45,8 @@ from vanguard.models.prediction import (
     get_no_bet_reason_label,
 )
 from vanguard.models.race import RaceDetail, RaceEntry
+from vanguard.services.inference_engine import get_bet_type_calibrators
+from vanguard.services.inference_engine import predict_race as ml_predict_race
 from vanguard.services.race_service import get_race_detail
 
 logger = structlog.get_logger()
@@ -61,7 +73,7 @@ def _load_portfolio_params() -> PortfolioParams:
     config_path = Path(os.getenv(_PORTFOLIO_CONFIG_ENV_KEY, _PORTFOLIO_CONFIG_DEFAULT_PATH))
     if config_path.exists():
         raw = _parse_portfolio_config(config_path)
-        _portfolio_params_cache = PortfolioParams(**raw)
+        _portfolio_params_cache = PortfolioParams.model_validate(raw)
         logger.info("ポートフォリオ設定をロード", path=str(config_path))
     else:
         _portfolio_params_cache = PortfolioParams()
@@ -99,10 +111,16 @@ def _parse_portfolio_config(config_path: Path) -> dict[str, object]:
 
 def _normalize_weights(params: PortfolioParams) -> dict[str, float]:
     """券種重みを正規化する(portfolio_simulator と同一)."""
-    raw = {"win": max(params.w_win, 0.0), "show": max(params.w_show, 0.0), "wide": max(params.w_wide, 0.0)}
+    raw = {
+        "win": max(params.w_win, 0.0),
+        "show": max(params.w_show, 0.0),
+        "wide": max(params.w_wide, 0.0),
+        "quinella": max(params.w_quinella, 0.0),
+        "exacta": max(params.w_exacta, 0.0),
+    }
     total = sum(raw.values())
     if total <= 0:
-        return {"win": 1.0, "show": 0.0, "wide": 0.0}
+        return {"win": 1.0, "show": 0.0, "wide": 0.0, "quinella": 0.0, "exacta": 0.0}
     return {k: v / total for k, v in raw.items()}
 
 
@@ -112,6 +130,8 @@ def _ev_threshold_eri(params: PortfolioParams) -> dict[BetType, float]:
         "win": params.ev_threshold_win + 1.0,
         "show": params.ev_threshold_show + 1.0,
         "wide": params.ev_threshold_wide + 1.0,
+        "quinella": params.ev_threshold_quinella + 1.0,
+        "exacta": params.ev_threshold_exacta + 1.0,
     }
 
 
@@ -140,13 +160,27 @@ def _clip(value: float, *, low: float, high: float) -> float:
 
 
 def _estimate_show_probability(win_probability: float, *, params: PortfolioParams) -> float:
-    """単勝確率から複勝確率を近似する(portfolio_simulator と同一式)."""
-    return min(params.show_prob_cap, win_probability * params.show_prob_multiplier)
+    """校正モデルがあればそちらを使い、なければ線形近似にフォールバックする."""
+    calibrators = get_bet_type_calibrators()
+    result = predict_show_probability(
+        calibrators,
+        win_probability,
+        fallback_multiplier=params.show_prob_multiplier,
+        fallback_cap=params.show_prob_cap,
+    )
+    return float(result[0])
 
 
 def _estimate_show_odds(win_odds: float, *, params: PortfolioParams) -> float:
-    """単勝オッズから複勝オッズを近似する(portfolio_simulator と同一式)."""
-    return max(1.1, win_odds * params.show_odds_slope + params.show_odds_intercept)
+    """校正モデルがあればそちらを使い、なければ線形近似にフォールバックする."""
+    calibrators = get_bet_type_calibrators()
+    result = predict_show_odds(
+        calibrators,
+        win_odds,
+        fallback_slope=params.show_odds_slope,
+        fallback_intercept=params.show_odds_intercept,
+    )
+    return float(result[0])
 
 
 def _estimate_wide_pair_probability(
@@ -157,16 +191,74 @@ def _estimate_wide_pair_probability(
     popularity_1: float | None = None,
     popularity_2: float | None = None,
 ) -> float:
-    """ワイド的中確率を近似する(portfolio_simulator と同一式)."""
+    """校正モデルがあればそちらを使い、なければ線形近似にフォールバックする."""
     pop_1 = popularity_1 if popularity_1 is not None else 9.0
     pop_2 = popularity_2 if popularity_2 is not None else 9.0
-    corr = _cooccurrence_factor(pop_1, pop_2, params)
+    calibrators = get_bet_type_calibrators()
+    corr = get_wide_cooccurrence(
+        calibrators,
+        pop_1,
+        pop_2,
+        fallback_top3=params.cooccurrence_top3,
+        fallback_mid=params.cooccurrence_mid,
+        fallback_low=params.cooccurrence_low,
+    )
     return min(0.999, show_p_1 * show_p_2 * corr)
 
 
 def _estimate_wide_odds(win_odds_1: float, win_odds_2: float, *, params: PortfolioParams) -> float:
     """ワイドオッズを近似する(portfolio_simulator と同一式)."""
     return max(params.min_odds_wide, min(win_odds_1, win_odds_2) * params.wide_odds_multiplier)
+
+
+def _estimate_quinella_pair_probability(win_p_1: float, win_p_2: float, *, params: PortfolioParams) -> float:
+    """馬連の同時入線確率を推定する."""
+    calibrators = get_bet_type_calibrators()
+    raw = win_p_1 * win_p_2
+    result = predict_quinella_probability(
+        calibrators,
+        raw,
+        fallback_multiplier=params.quinella_prob_multiplier,
+        fallback_cap=0.999,
+    )
+    return float(result[0])
+
+
+def _estimate_quinella_odds(win_odds_1: float, win_odds_2: float, *, params: PortfolioParams) -> float:
+    """馬連オッズを推定する."""
+    calibrators = get_bet_type_calibrators()
+    base = min(win_odds_1, win_odds_2)
+    result = predict_quinella_odds(
+        calibrators,
+        base,
+        fallback_multiplier=params.quinella_odds_multiplier,
+    )
+    return max(params.min_odds_quinella, float(result[0]))
+
+
+def _estimate_exacta_pair_probability(win_p_1: float, win_p_2: float, *, params: PortfolioParams) -> float:
+    """馬単の順序付き同時入線確率を推定する."""
+    calibrators = get_bet_type_calibrators()
+    raw = win_p_1 * win_p_2
+    result = predict_exacta_probability(
+        calibrators,
+        raw,
+        fallback_multiplier=params.exacta_prob_multiplier,
+        fallback_cap=0.999,
+    )
+    return float(result[0])
+
+
+def _estimate_exacta_odds(win_odds_1: float, win_odds_2: float, *, params: PortfolioParams) -> float:
+    """馬単オッズを推定する."""
+    calibrators = get_bet_type_calibrators()
+    base = max(win_odds_1, win_odds_2)
+    result = predict_exacta_odds(
+        calibrators,
+        base,
+        fallback_multiplier=params.exacta_odds_multiplier,
+    )
+    return max(params.min_odds_exacta, float(result[0]))
 
 
 def _compute_kelly_bet_amount(p_hit: float, odds_adj: float, *, params: PortfolioParams) -> int:
@@ -242,6 +334,8 @@ def _limited_release_max_tickets_by_type() -> dict[BetType, int]:
         "win": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_WIN_TICKETS", default=1),
         "show": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_SHOW_TICKETS", default=1),
         "wide": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_WIDE_TICKETS", default=1),
+        "quinella": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_QUINELLA_TICKETS", default=0),
+        "exacta": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_EXACTA_TICKETS", default=0),
     }
 
 
@@ -332,7 +426,7 @@ def _build_ticket_candidates(
     candidates: list[PredictionTicket] = []
     sorted_runners = sorted(runners, key=lambda x: x[2], reverse=True)
     top_for_single = sorted_runners[:5]
-    top_for_wide = sorted_runners[: params.wide_pair_topk]
+    top_for_pair = sorted_runners[: max(params.wide_pair_topk, params.quinella_pair_topk)]
 
     for horse_number, horse_name, win_probability, win_odds, _pop in top_for_single:
         if params.min_odds_win <= win_odds <= params.max_odds_win:
@@ -377,7 +471,7 @@ def _build_ticket_candidates(
                 )
             )
 
-    for (hn_1, name_1, wp_1, odds_1, pop_1), (hn_2, name_2, wp_2, odds_2, pop_2) in combinations(top_for_wide, 2):
+    for (hn_1, name_1, wp_1, odds_1, pop_1), (hn_2, name_2, wp_2, odds_2, pop_2) in combinations(top_for_pair, 2):
         wide_odds_raw = _estimate_wide_odds(odds_1, odds_2, params=params)
         if wide_odds_raw > params.max_odds_wide:
             continue
@@ -412,7 +506,70 @@ def _build_ticket_candidates(
             )
         )
 
+    for (hn_1, name_1, wp_1, odds_1, _pop_1), (hn_2, name_2, wp_2, odds_2, _pop_2) in combinations(
+        top_for_pair[: params.quinella_pair_topk], 2
+    ):
+        pair_label = f"{hn_1}-{hn_2}"
+
+        quinella_odds_raw = _estimate_quinella_odds(odds_1, odds_2, params=params)
+        if params.min_odds_quinella <= quinella_odds_raw <= params.max_odds_quinella:
+            quinella_probability = _estimate_quinella_pair_probability(wp_1, wp_2, params=params)
+            quinella_odds_adj = quinella_odds_raw * (1.0 - params.odds_slippage_rate)
+            quinella_eri = quinella_probability * quinella_odds_adj
+            candidates.append(
+                PredictionTicket(
+                    race_id=race_id,
+                    horse_number=hn_1,
+                    horse_name=name_1,
+                    horse_number_2=hn_2,
+                    horse_name_2=name_2,
+                    bet_type="quinella",
+                    confidence=round(_clip(quinella_probability, low=0.0, high=1.0), 4),
+                    expected_return_index=round(quinella_eri, 4),
+                    recommended_bet_unit=_compute_bet_amount(
+                        quinella_odds_adj,
+                        params=params,
+                        p_hit=quinella_probability,
+                    ),
+                    reason=f"馬連{pair_label} EV={quinella_eri:.3f}(推定ペア確率x調整後オッズ)/{reason_suffix}",
+                )
+            )
+
+        exacta_odds_raw = _estimate_exacta_odds(odds_1, odds_2, params=params)
+        if params.min_odds_exacta <= exacta_odds_raw <= params.max_odds_exacta:
+            exacta_probability = _estimate_exacta_pair_probability(wp_1, wp_2, params=params)
+            exacta_odds_adj = exacta_odds_raw * (1.0 - params.odds_slippage_rate)
+            exacta_eri = exacta_probability * exacta_odds_adj
+            candidates.append(
+                PredictionTicket(
+                    race_id=race_id,
+                    horse_number=hn_1,
+                    horse_name=name_1,
+                    horse_number_2=hn_2,
+                    horse_name_2=name_2,
+                    bet_type="exacta",
+                    confidence=round(_clip(exacta_probability, low=0.0, high=1.0), 4),
+                    expected_return_index=round(exacta_eri, 4),
+                    recommended_bet_unit=_compute_bet_amount(
+                        exacta_odds_adj,
+                        params=params,
+                        p_hit=exacta_probability,
+                    ),
+                    reason=f"馬単{hn_1}->{hn_2} EV={exacta_eri:.3f}(推定順序確率x調整後オッズ)/{reason_suffix}",
+                )
+            )
+
     return candidates
+
+
+def _build_ev_below_threshold_reason_codes() -> dict[BetType, NoBetReasonCode]:
+    return {
+        "win": "WIN_EV_BELOW_THRESHOLD",
+        "show": "SHOW_EV_BELOW_THRESHOLD",
+        "wide": "WIDE_EV_BELOW_THRESHOLD",
+        "quinella": "QUINELLA_EV_BELOW_THRESHOLD",
+        "exacta": "EXACTA_EV_BELOW_THRESHOLD",
+    }
 
 
 def _resolve_pipeline_predictions_path() -> Path | None:
@@ -677,11 +834,20 @@ def _build_prediction_payload(
         budget_override = None
 
     pipeline_candidates, pipeline_source_path = _build_pipeline_candidates(detail, params=params)
+
+    if not pipeline_candidates:
+        realtime_result = _build_realtime_candidates(detail, params=params)
+        if realtime_result is not None:
+            pipeline_candidates = realtime_result
+            pipeline_source_path = None
+            fallback_used = False
+            logger.info("リアルタイム推論で候補を生成", race_id=detail.race_id, n_candidates=len(pipeline_candidates))
+
     if pipeline_candidates:
         if not show_wide_enabled:
             pipeline_candidates = [x for x in pipeline_candidates if x.bet_type == "win"]
         executable_candidates = [x for x in pipeline_candidates if x.expected_return_index >= ev_thresholds[x.bet_type]]
-        tickets = _select_tickets_with_risk_control(
+        tickets = select_tickets_milp_api(
             executable_candidates,
             params=params,
             total_budget_override=budget_override,
@@ -707,11 +873,7 @@ def _build_prediction_payload(
             no_bet_reason_code = "EV_BELOW_THRESHOLD"
             no_bet_reason_label = get_no_bet_reason_label(no_bet_reason_code)
             no_bet_next_action = get_no_bet_next_action(no_bet_reason_code)
-            no_bet_reason_code_by_bet_type = {
-                "win": "WIN_EV_BELOW_THRESHOLD",
-                "show": "SHOW_EV_BELOW_THRESHOLD",
-                "wide": "WIDE_EV_BELOW_THRESHOLD",
-            }
+            no_bet_reason_code_by_bet_type = _build_ev_below_threshold_reason_codes()
             no_bet_reason_label_by_bet_type = build_no_bet_reason_label_by_bet_type(no_bet_reason_code_by_bet_type)
             no_bet_next_action_by_bet_type = build_no_bet_next_action_by_bet_type(no_bet_reason_code_by_bet_type)
             no_bet_status_by_bet_type = build_no_bet_status_by_bet_type(no_bet_reason_code_by_bet_type)
@@ -724,8 +886,9 @@ def _build_prediction_payload(
                 or None
             )
 
+        strategy_name = "portfolio_opt_realtime" if pipeline_source_path is None else "portfolio_opt_pipeline"
         summary = PredictionStrategySummary(
-            strategy_name="portfolio_opt_pipeline",
+            strategy_name=strategy_name,
             n_tickets=len(tickets),
             total_recommended_bet=total_bet,
             budget_per_race=budget_per_race,
@@ -804,7 +967,7 @@ def _build_prediction_payload(
     if not show_wide_enabled:
         all_candidates = [x for x in all_candidates if x.bet_type == "win"]
     executable_candidates = [x for x in all_candidates if x.expected_return_index >= ev_thresholds[x.bet_type]]
-    tickets = _select_tickets_with_risk_control(
+    tickets = select_tickets_milp_api(
         executable_candidates,
         params=params,
         total_budget_override=budget_override,
@@ -840,11 +1003,7 @@ def _build_prediction_payload(
         no_bet_reason_code = "EV_BELOW_THRESHOLD"
         no_bet_reason_label = get_no_bet_reason_label(no_bet_reason_code)
         no_bet_next_action = get_no_bet_next_action(no_bet_reason_code)
-        no_bet_reason_code_by_bet_type = {
-            "win": "WIN_EV_BELOW_THRESHOLD",
-            "show": "SHOW_EV_BELOW_THRESHOLD",
-            "wide": "WIDE_EV_BELOW_THRESHOLD",
-        }
+        no_bet_reason_code_by_bet_type = _build_ev_below_threshold_reason_codes()
         no_bet_reason_label_by_bet_type = build_no_bet_reason_label_by_bet_type(no_bet_reason_code_by_bet_type)
         no_bet_next_action_by_bet_type = build_no_bet_next_action_by_bet_type(no_bet_reason_code_by_bet_type)
         no_bet_status_by_bet_type = build_no_bet_status_by_bet_type(no_bet_reason_code_by_bet_type)
@@ -885,6 +1044,58 @@ def _build_prediction_payload(
         tickets=tickets,
         reference_tickets=reference_tickets,
         strategy_summary=summary,
+    )
+
+
+def _build_realtime_candidates(detail: RaceDetail, *, params: PortfolioParams) -> list[PredictionTicket] | None:
+    """リアルタイム ML 推論でチケット候補を生成する.
+
+    モデルが未保存 or 推論失敗時は None を返す。
+    """
+    predictions = ml_predict_race(detail.race_id)
+    if predictions is None:
+        return None
+    if not predictions:
+        return None
+
+    name_by_hn = {entry.horse_number: entry.horse_name for entry in detail.entries}
+    pop_by_hn: dict[int, float | None] = {
+        entry.horse_number: float(entry.popularity) if entry.popularity is not None else None
+        for entry in detail.entries
+    }
+    odds_by_hn: dict[int, float] = {
+        entry.horse_number: float(entry.odds) if entry.odds is not None else 9999.0 for entry in detail.entries
+    }
+
+    total_pred = sum(p for _, p in predictions)
+    if total_pred <= 0:
+        return None
+
+    runners: list[tuple[int, str, float, float, float | None]] = []
+    sorted_preds = sorted(predictions, key=lambda x: x[1], reverse=True)[:10]
+    for horse_number, pred_proba in sorted_preds:
+        win_probability = pred_proba / total_pred
+        odds = odds_by_hn.get(horse_number, 9999.0)
+        if odds <= 0:
+            continue
+        runners.append(
+            (
+                horse_number,
+                name_by_hn.get(horse_number, f"{horse_number}番"),
+                win_probability,
+                odds,
+                pop_by_hn.get(horse_number),
+            )
+        )
+
+    if not runners:
+        return None
+
+    return _build_ticket_candidates(
+        race_id=detail.race_id,
+        runners=runners,
+        reason_suffix="リアルタイムML推論由来",
+        params=params,
     )
 
 

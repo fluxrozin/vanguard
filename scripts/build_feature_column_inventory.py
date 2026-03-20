@@ -135,17 +135,53 @@ def _classify_availability_timing(table_name: str, column_name: str) -> str:
     return "pre_race_available"
 
 
+def _to_int(value: object, *, default: int = 0) -> int:
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        raw = value.strip()
+        if not raw:
+            return default
+        try:
+            return int(float(raw))
+        except ValueError:
+            return default
+    return default
+
+
+def _to_float_or_none(value: object) -> float | None:
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        return float(value)
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        raw = value.strip()
+        if not raw:
+            return None
+        try:
+            return float(raw)
+        except ValueError:
+            return None
+    return None
+
+
 def _to_inventory_row(raw: tuple[object, ...]) -> InventoryRow:
     table_schema = str(raw[0])
     table_name = str(raw[1])
     column_name = str(raw[2])
-    ordinal_position = int(raw[3])
+    ordinal_position = _to_int(raw[3])
     data_type = str(raw[4])
     is_nullable = str(raw[5])
     relation_kind = _relation_kind_label(str(raw[6]))
-    estimated_row_count = int(raw[7] or 0)
+    estimated_row_count = _to_int(raw[7], default=0)
     null_frac_raw = raw[8]
-    null_frac = float(null_frac_raw) if null_frac_raw is not None else None
+    null_frac = _to_float_or_none(null_frac_raw)
     non_null_rate = None if null_frac is None else 1.0 - null_frac
 
     return InventoryRow(

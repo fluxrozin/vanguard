@@ -276,6 +276,288 @@ def fetch_race_entries(race_id: str) -> list[RaceEntryRow]:
         raise QueryError(f"出馬表の取得に失敗: {e}") from e
 
 
+_SQL_RACE_FEATURE_DATA = """
+SELECT
+    re.race_id,
+    re.horse_cd,
+    re.race_date,
+    re.course_cd,
+    re.track_cd,
+    re.distance,
+    re.track_condition_cd,
+    re.bracket_number,
+    re.horse_number,
+    re.horse_name,
+    re.horse_sex_cd,
+    re.horse_age,
+    re.jockey_cd,
+    re.trainer_cd,
+    re.impost_weight,
+    re.body_weight,
+    re.weight_diff,
+    re.weight_diff_sign,
+    re.interval_days,
+    re.odds,
+    re.popularity,
+    re.post_dm_rank,
+    r.starter_count,
+    r.grade_cd,
+    r.weather_cd
+FROM race_entries re
+JOIN races r ON re.race_id = r.race_id
+WHERE re.race_id = %s
+  AND re.is_cancelled = false
+  AND re.exception_cd = '0'
+  AND re.data_division = (
+      SELECT CASE
+          WHEN EXISTS (SELECT 1 FROM race_entries x WHERE x.race_id = %s AND x.data_division = '7') THEN '7'
+          WHEN EXISTS (SELECT 1 FROM race_entries x WHERE x.race_id = %s AND x.data_division = '4') THEN '4'
+          WHEN EXISTS (SELECT 1 FROM race_entries x WHERE x.race_id = %s AND x.data_division = '5') THEN '5'
+          ELSE '7'
+      END
+  )
+ORDER BY re.horse_number
+"""
+
+_SQL_ENTRY_STATS_SINGLE = """
+WITH base AS (
+    SELECT
+        res.race_id,
+        res.horse_cd,
+        COALESCE((res.horse_finish_total->>0)::int, 0)
+            + COALESCE((res.horse_finish_total->>1)::int, 0)
+            + COALESCE((res.horse_finish_total->>2)::int, 0)
+            + COALESCE((res.horse_finish_total->>3)::int, 0)
+            + COALESCE((res.horse_finish_total->>4)::int, 0)
+            + COALESCE((res.horse_finish_total->>5)::int, 0) AS horse_total_starts,
+        COALESCE((res.horse_finish_total->>0)::int, 0) AS horse_total_wins,
+        COALESCE((res.horse_finish_total->>0)::int, 0)
+            + COALESCE((res.horse_finish_total->>1)::int, 0)
+            + COALESCE((res.horse_finish_total->>2)::int, 0) AS horse_total_show,
+        COALESCE(res.horse_race_count, 0) AS horse_race_count,
+        COALESCE(res.horse_running_style_front, 0) AS horse_running_style_front,
+        COALESCE(res.horse_running_style_stalker, 0) AS horse_running_style_stalker,
+        COALESCE(res.horse_running_style_closer, 0) AS horse_running_style_closer,
+        COALESCE(res.horse_running_style_finisher, 0) AS horse_running_style_finisher,
+        COALESCE((res.jockey_career_finish_turf->>0)::int, 0)
+            + COALESCE((res.jockey_career_finish_turf->>1)::int, 0)
+            + COALESCE((res.jockey_career_finish_turf->>2)::int, 0)
+            + COALESCE((res.jockey_career_finish_turf->>3)::int, 0)
+            + COALESCE((res.jockey_career_finish_turf->>4)::int, 0)
+            + COALESCE((res.jockey_career_finish_turf->>5)::int, 0)
+            + COALESCE((res.jockey_career_finish_dirt->>0)::int, 0)
+            + COALESCE((res.jockey_career_finish_dirt->>1)::int, 0)
+            + COALESCE((res.jockey_career_finish_dirt->>2)::int, 0)
+            + COALESCE((res.jockey_career_finish_dirt->>3)::int, 0)
+            + COALESCE((res.jockey_career_finish_dirt->>4)::int, 0)
+            + COALESCE((res.jockey_career_finish_dirt->>5)::int, 0) AS jockey_career_starts,
+        COALESCE((res.jockey_career_finish_turf->>0)::int, 0)
+            + COALESCE((res.jockey_career_finish_dirt->>0)::int, 0) AS jockey_career_wins,
+        COALESCE((res.jockey_year_finish_turf->>0)::int, 0)
+            + COALESCE((res.jockey_year_finish_turf->>1)::int, 0)
+            + COALESCE((res.jockey_year_finish_turf->>2)::int, 0)
+            + COALESCE((res.jockey_year_finish_turf->>3)::int, 0)
+            + COALESCE((res.jockey_year_finish_turf->>4)::int, 0)
+            + COALESCE((res.jockey_year_finish_turf->>5)::int, 0)
+            + COALESCE((res.jockey_year_finish_dirt->>0)::int, 0)
+            + COALESCE((res.jockey_year_finish_dirt->>1)::int, 0)
+            + COALESCE((res.jockey_year_finish_dirt->>2)::int, 0)
+            + COALESCE((res.jockey_year_finish_dirt->>3)::int, 0)
+            + COALESCE((res.jockey_year_finish_dirt->>4)::int, 0)
+            + COALESCE((res.jockey_year_finish_dirt->>5)::int, 0) AS jockey_year_starts,
+        COALESCE((res.jockey_year_finish_turf->>0)::int, 0)
+            + COALESCE((res.jockey_year_finish_dirt->>0)::int, 0) AS jockey_year_wins,
+        COALESCE((res.trainer_career_finish_turf->>0)::int, 0)
+            + COALESCE((res.trainer_career_finish_turf->>1)::int, 0)
+            + COALESCE((res.trainer_career_finish_turf->>2)::int, 0)
+            + COALESCE((res.trainer_career_finish_turf->>3)::int, 0)
+            + COALESCE((res.trainer_career_finish_turf->>4)::int, 0)
+            + COALESCE((res.trainer_career_finish_turf->>5)::int, 0)
+            + COALESCE((res.trainer_career_finish_dirt->>0)::int, 0)
+            + COALESCE((res.trainer_career_finish_dirt->>1)::int, 0)
+            + COALESCE((res.trainer_career_finish_dirt->>2)::int, 0)
+            + COALESCE((res.trainer_career_finish_dirt->>3)::int, 0)
+            + COALESCE((res.trainer_career_finish_dirt->>4)::int, 0)
+            + COALESCE((res.trainer_career_finish_dirt->>5)::int, 0) AS trainer_career_starts,
+        COALESCE((res.trainer_career_finish_turf->>0)::int, 0)
+            + COALESCE((res.trainer_career_finish_dirt->>0)::int, 0) AS trainer_career_wins,
+        CASE
+            WHEN re.course_cd = '01' AND re.track_cd::int < 50 THEN res.horse_finish_sapporo_turf
+            WHEN re.course_cd = '01' AND re.track_cd::int >= 50 THEN res.horse_finish_sapporo_dirt
+            WHEN re.course_cd = '02' AND re.track_cd::int < 50 THEN res.horse_finish_hakodate_turf
+            WHEN re.course_cd = '02' AND re.track_cd::int >= 50 THEN res.horse_finish_hakodate_dirt
+            WHEN re.course_cd = '03' AND re.track_cd::int < 50 THEN res.horse_finish_fukushima_turf
+            WHEN re.course_cd = '03' AND re.track_cd::int >= 50 THEN res.horse_finish_fukushima_dirt
+            WHEN re.course_cd = '04' AND re.track_cd::int < 50 THEN res.horse_finish_niigata_turf
+            WHEN re.course_cd = '04' AND re.track_cd::int >= 50 THEN res.horse_finish_niigata_dirt
+            WHEN re.course_cd = '05' AND re.track_cd::int < 50 THEN res.horse_finish_tokyo_turf
+            WHEN re.course_cd = '05' AND re.track_cd::int >= 50 THEN res.horse_finish_tokyo_dirt
+            WHEN re.course_cd = '06' AND re.track_cd::int < 50 THEN res.horse_finish_nakayama_turf
+            WHEN re.course_cd = '06' AND re.track_cd::int >= 50 THEN res.horse_finish_nakayama_dirt
+            WHEN re.course_cd = '07' AND re.track_cd::int < 50 THEN res.horse_finish_chukyo_turf
+            WHEN re.course_cd = '07' AND re.track_cd::int >= 50 THEN res.horse_finish_chukyo_dirt
+            WHEN re.course_cd = '08' AND re.track_cd::int < 50 THEN res.horse_finish_kyoto_turf
+            WHEN re.course_cd = '08' AND re.track_cd::int >= 50 THEN res.horse_finish_kyoto_dirt
+            WHEN re.course_cd = '09' AND re.track_cd::int < 50 THEN res.horse_finish_hanshin_turf
+            WHEN re.course_cd = '09' AND re.track_cd::int >= 50 THEN res.horse_finish_hanshin_dirt
+            WHEN re.course_cd = '10' AND re.track_cd::int < 50 THEN res.horse_finish_kokura_turf
+            WHEN re.course_cd = '10' AND re.track_cd::int >= 50 THEN res.horse_finish_kokura_dirt
+        END AS _horse_course_finish,
+        CASE
+            WHEN re.course_cd = '01' AND re.track_cd::int < 50 THEN res.jockey_career_finish_sapporo_turf
+            WHEN re.course_cd = '01' AND re.track_cd::int >= 50 THEN res.jockey_career_finish_sapporo_dirt
+            WHEN re.course_cd = '02' AND re.track_cd::int < 50 THEN res.jockey_career_finish_hakodate_turf
+            WHEN re.course_cd = '02' AND re.track_cd::int >= 50 THEN res.jockey_career_finish_hakodate_dirt
+            WHEN re.course_cd = '03' AND re.track_cd::int < 50 THEN res.jockey_career_finish_fukushima_turf
+            WHEN re.course_cd = '03' AND re.track_cd::int >= 50 THEN res.jockey_career_finish_fukushima_dirt
+            WHEN re.course_cd = '04' AND re.track_cd::int < 50 THEN res.jockey_career_finish_niigata_turf
+            WHEN re.course_cd = '04' AND re.track_cd::int >= 50 THEN res.jockey_career_finish_niigata_dirt
+            WHEN re.course_cd = '05' AND re.track_cd::int < 50 THEN res.jockey_career_finish_tokyo_turf
+            WHEN re.course_cd = '05' AND re.track_cd::int >= 50 THEN res.jockey_career_finish_tokyo_dirt
+            WHEN re.course_cd = '06' AND re.track_cd::int < 50 THEN res.jockey_career_finish_nakayama_turf
+            WHEN re.course_cd = '06' AND re.track_cd::int >= 50 THEN res.jockey_career_finish_nakayama_dirt
+            WHEN re.course_cd = '07' AND re.track_cd::int < 50 THEN res.jockey_career_finish_chukyo_turf
+            WHEN re.course_cd = '07' AND re.track_cd::int >= 50 THEN res.jockey_career_finish_chukyo_dirt
+            WHEN re.course_cd = '08' AND re.track_cd::int < 50 THEN res.jockey_career_finish_kyoto_turf
+            WHEN re.course_cd = '08' AND re.track_cd::int >= 50 THEN res.jockey_career_finish_kyoto_dirt
+            WHEN re.course_cd = '09' AND re.track_cd::int < 50 THEN res.jockey_career_finish_hanshin_turf
+            WHEN re.course_cd = '09' AND re.track_cd::int >= 50 THEN res.jockey_career_finish_hanshin_dirt
+            WHEN re.course_cd = '10' AND re.track_cd::int < 50 THEN res.jockey_career_finish_kokura_turf
+            WHEN re.course_cd = '10' AND re.track_cd::int >= 50 THEN res.jockey_career_finish_kokura_dirt
+        END AS _jockey_course_finish
+    FROM race_entry_stats res
+    JOIN race_entries re ON res.race_id = re.race_id AND res.horse_cd = re.horse_cd
+    WHERE res.race_id = %s
+      AND re.is_cancelled = false
+      AND re.exception_cd = '0'
+)
+SELECT
+    race_id,
+    horse_cd,
+    horse_total_starts,
+    CASE WHEN horse_total_starts > 0 THEN horse_total_wins::float / horse_total_starts ELSE 0 END AS horse_win_rate,
+    CASE WHEN horse_total_starts > 0 THEN horse_total_show::float / horse_total_starts ELSE 0 END AS horse_show_rate,
+    horse_race_count,
+    horse_running_style_front,
+    horse_running_style_stalker,
+    horse_running_style_closer,
+    horse_running_style_finisher,
+    CASE WHEN horse_race_count > 0
+         THEN horse_running_style_front::float / horse_race_count ELSE 0 END AS horse_front_runner_prob,
+    jockey_career_starts,
+    jockey_career_wins,
+    CASE WHEN jockey_career_starts > 0
+         THEN jockey_career_wins::float / jockey_career_starts ELSE 0 END AS jockey_career_win_rate,
+    jockey_year_starts,
+    jockey_year_wins,
+    CASE WHEN jockey_year_starts > 0
+         THEN jockey_year_wins::float / jockey_year_starts ELSE 0 END AS jockey_year_win_rate,
+    trainer_career_starts,
+    trainer_career_wins,
+    CASE WHEN trainer_career_starts > 0
+         THEN trainer_career_wins::float / trainer_career_starts ELSE 0 END AS trainer_career_win_rate,
+    COALESCE((_horse_course_finish->>0)::int, 0) + COALESCE((_horse_course_finish->>1)::int, 0)
+        + COALESCE((_horse_course_finish->>2)::int, 0) + COALESCE((_horse_course_finish->>3)::int, 0)
+        + COALESCE((_horse_course_finish->>4)::int, 0) + COALESCE((_horse_course_finish->>5)::int, 0)
+        AS horse_course_starts,
+    CASE WHEN (COALESCE((_horse_course_finish->>0)::int, 0) + COALESCE((_horse_course_finish->>1)::int, 0)
+             + COALESCE((_horse_course_finish->>2)::int, 0) + COALESCE((_horse_course_finish->>3)::int, 0)
+             + COALESCE((_horse_course_finish->>4)::int, 0) + COALESCE((_horse_course_finish->>5)::int, 0)) > 0
+         THEN (COALESCE((_horse_course_finish->>0)::float, 0)
+             + COALESCE((_horse_course_finish->>1)::float, 0)
+             + COALESCE((_horse_course_finish->>2)::float, 0))
+             / (COALESCE((_horse_course_finish->>0)::int, 0) + COALESCE((_horse_course_finish->>1)::int, 0)
+                + COALESCE((_horse_course_finish->>2)::int, 0) + COALESCE((_horse_course_finish->>3)::int, 0)
+                + COALESCE((_horse_course_finish->>4)::int, 0) + COALESCE((_horse_course_finish->>5)::int, 0))::float
+         ELSE 0 END AS horse_course_show_rate,
+    COALESCE((_jockey_course_finish->>0)::int, 0) + COALESCE((_jockey_course_finish->>1)::int, 0)
+        + COALESCE((_jockey_course_finish->>2)::int, 0) + COALESCE((_jockey_course_finish->>3)::int, 0)
+        + COALESCE((_jockey_course_finish->>4)::int, 0) + COALESCE((_jockey_course_finish->>5)::int, 0)
+        AS jockey_course_starts,
+    CASE WHEN (COALESCE((_jockey_course_finish->>0)::int, 0) + COALESCE((_jockey_course_finish->>1)::int, 0)
+             + COALESCE((_jockey_course_finish->>2)::int, 0) + COALESCE((_jockey_course_finish->>3)::int, 0)
+             + COALESCE((_jockey_course_finish->>4)::int, 0) + COALESCE((_jockey_course_finish->>5)::int, 0)) > 0
+         THEN COALESCE((_jockey_course_finish->>0)::float, 0)
+             / (COALESCE((_jockey_course_finish->>0)::int, 0) + COALESCE((_jockey_course_finish->>1)::int, 0)
+                + COALESCE((_jockey_course_finish->>2)::int, 0) + COALESCE((_jockey_course_finish->>3)::int, 0)
+                + COALESCE((_jockey_course_finish->>4)::int, 0) + COALESCE((_jockey_course_finish->>5)::int, 0))::float
+         ELSE 0 END AS jockey_course_win_rate
+FROM base
+"""
+
+_SQL_PREVIOUS_RACES_SINGLE = """
+SELECT
+    vhp.horse_cd,
+    vhp.race_date AS target_race_date,
+    vhp.prev_final_position AS prev_position,
+    vhp.prev_last_3f_time AS prev_last_3f,
+    vhp.prev_speed_figure_nishida AS prev_speed_nishida,
+    vhp.prev_grade_cd,
+    ROW_NUMBER() OVER (
+        PARTITION BY vhp.horse_cd
+        ORDER BY vhp.prev_race_date DESC
+    ) AS prev_rank
+FROM v_horse_previous_races vhp
+WHERE vhp.horse_cd = ANY(%s)
+  AND vhp.race_date = %s
+"""
+
+_SQL_DISCOURSE_EVAL_SINGLE = """
+SELECT
+    ree.race_id,
+    ree.horse_number,
+    ree.discourse_evaluation,
+    ree.nk_stable_evaluation,
+    ree.nk_training_evaluation
+FROM race_entries_extra ree
+WHERE ree.race_id = %s
+"""
+
+
+def fetch_race_feature_data(race_id: str) -> list[dict[str, object]]:
+    """リアルタイム推論用に 1 レース分の出馬データを取得する."""
+    try:
+        with get_connection() as conn, _dict_cursor(conn) as cur:
+            cur.execute(_SQL_RACE_FEATURE_DATA, (race_id, race_id, race_id, race_id))
+            return [dict(row) for row in cur.fetchall()]
+    except Exception as e:
+        logger.error("推論用出馬データ取得に失敗", error=str(e), race_id=race_id)
+        raise QueryError(f"推論用出馬データ取得に失敗: {e}") from e
+
+
+def fetch_entry_stats_single(race_id: str) -> list[dict[str, object]]:
+    """リアルタイム推論用に 1 レース分の出走時点統計を取得する."""
+    try:
+        with get_connection() as conn, _dict_cursor(conn) as cur:
+            cur.execute(_SQL_ENTRY_STATS_SINGLE, (race_id,))
+            return [dict(row) for row in cur.fetchall()]
+    except Exception as e:
+        logger.error("推論用統計取得に失敗", error=str(e), race_id=race_id)
+        raise QueryError(f"推論用統計取得に失敗: {e}") from e
+
+
+def fetch_previous_races_single(horse_cds: list[str], race_date: datetime.date) -> list[dict[str, object]]:
+    """リアルタイム推論用に対象馬の前走データを取得する."""
+    try:
+        with get_connection() as conn, _dict_cursor(conn) as cur:
+            cur.execute(_SQL_PREVIOUS_RACES_SINGLE, (horse_cds, race_date))
+            return [dict(row) for row in cur.fetchall()]
+    except Exception as e:
+        logger.error("推論用前走データ取得に失敗", error=str(e))
+        raise QueryError(f"推論用前走データ取得に失敗: {e}") from e
+
+
+def fetch_discourse_eval_single(race_id: str) -> list[dict[str, object]]:
+    """リアルタイム推論用に 1 レース分の談話評価を取得する."""
+    try:
+        with get_connection() as conn, _dict_cursor(conn) as cur:
+            cur.execute(_SQL_DISCOURSE_EVAL_SINGLE, (race_id,))
+            return [dict(row) for row in cur.fetchall()]
+    except Exception as e:
+        logger.warning("推論用談話評価取得に失敗 (無視して継続)", error=str(e), race_id=race_id)
+        return []
+
+
 def _has_column(
     conn: psycopg2.extensions.connection,
     *,

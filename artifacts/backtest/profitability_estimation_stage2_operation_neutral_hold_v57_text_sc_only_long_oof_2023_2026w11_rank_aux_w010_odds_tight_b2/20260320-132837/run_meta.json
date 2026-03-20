@@ -1,0 +1,46 @@
+{
+  "run_name": "profitability_estimation_stage2_operation_neutral_hold_v57_text_sc_only_long_oof_2023_2026w11_rank_aux_w010_odds_tight_b2",
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-03-20T13:28:37.965095",
+  "finished_at": "2026-03-20T13:39:36.644205",
+  "config_path": "configs/backtest/profitability_estimation_stage2_operation_neutral_hold_v57_text_sc_only_long_oof_2023_2026w11_rank_aux_w010_odds_tight_b2.toml",
+  "decision": "FAIL",
+  "reasons": [
+    "ROI不足: 0.873 < 1.030",
+    "3%劣化時ROI不足: 0.855 < 1.000"
+  ],
+  "estimated_live_alpha": 0.9,
+  "break_even_alpha": null,
+  "safety_margin_alpha": null,
+  "top_features": {
+    "consistency_3r": 386.7,
+    "trainer_career_starts": 376.2,
+    "log_odds": 373.9,
+    "te_trainer_cd": 367.9,
+    "trainer_career_win_rate": 365.4,
+    "last3f_trend_3r": 364.0,
+    "sire_distance_aptitude": 362.3,
+    "speed_trend_3r": 359.1,
+    "avg_speed_3r": 351.4,
+    "weight_change_rate": 344.9
+  },
+  "roi_proxy_weighting": {
+    "mode": "none",
+    "max_odds_clip": 30.0,
+    "normalize_weights": true
+  },
+  "ranking_aux": {
+    "mode": "blend",
+    "weight": 0.1
+  },
+  "regime_decision": {
+    "enabled": true,
+    "lookback_months": 3,
+    "regime_score": 32.85204838945651,
+    "suggested_mode": "offseason_lowrisk",
+    "window_start": "2025-12-16",
+    "window_end": "2026-03-15",
+    "threshold_winter_highev_min_score": 70.0,
+    "threshold_neutral_min_score": 45.0
+  }
+}

@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-03-06T19:42:21.847944+00:00",
+  "generated_at": "2026-03-20T01:03:28.987252+00:00",
   "tolerance": 1e-06,
   "windows": {
     "2024_2025": {
-      "run_dir": "artifacts/backtest/profitability_estimation_stage2_operation_neutral_hold_v52_2024_2025_v1/20260307-034635",
+      "run_dir": "artifacts/backtest/profitability_estimation_stage2_operation_neutral_hold_v52_2024_2025_v1/20260307-035723",
       "best_roi": 0.9066666666666666,
       "roi_slippage_3pct": 0.9297805642633228,
       "best_max_drawdown": -0.0026296318515407,
@@ -11,7 +11,7 @@
       "best_n_bets": 285
     },
     "2023_2024": {
-      "run_dir": "artifacts/backtest/profitability_estimation_stage2_operation_neutral_hold_v55_2023_2024_v1/20260307-035709",
+      "run_dir": "artifacts/backtest/profitability_estimation_stage2_operation_neutral_hold_v55_2023_2024_v1/20260307-042118",
       "best_roi": 0.8554285714285714,
       "roi_slippage_3pct": 0.8517711171662126,
       "best_max_drawdown": -0.0039499243472138,
@@ -22,7 +22,12 @@
   "reproducibility": {
     "2024_2025": {
       "pass": true,
-      "checked_runs": 1,
+      "checked_runs": 0,
+      "artifact_consistency": {
+        "pass": true,
+        "row_count_match": true,
+        "max_numeric_diff": 0.0
+      },
       "max_diff": {
         "best_roi": 0.0,
         "roi_slippage_3pct": 0.0,
@@ -30,22 +35,16 @@
         "best_sharpe_ratio": 0.0,
         "best_n_bets": 0.0
       },
-      "runs": [
-        {
-          "run_dir": "artifacts/backtest/profitability_estimation_stage2_operation_neutral_hold_v52_2024_2025_v1/20260307-035723",
-          "diff": {
-            "best_roi": 0.0,
-            "roi_slippage_3pct": 0.0,
-            "best_max_drawdown": 0.0,
-            "best_sharpe_ratio": 0.0,
-            "best_n_bets": 0.0
-          }
-        }
-      ]
+      "runs": []
     },
     "2023_2024": {
       "pass": true,
-      "checked_runs": 1,
+      "checked_runs": 0,
+      "artifact_consistency": {
+        "pass": true,
+        "row_count_match": true,
+        "max_numeric_diff": 0.0
+      },
       "max_diff": {
         "best_roi": 0.0,
         "roi_slippage_3pct": 0.0,
@@ -53,18 +52,7 @@
         "best_sharpe_ratio": 0.0,
         "best_n_bets": 0.0
       },
-      "runs": [
-        {
-          "run_dir": "artifacts/backtest/profitability_estimation_stage2_operation_neutral_hold_v55_2023_2024_v1/20260307-042118",
-          "diff": {
-            "best_roi": 0.0,
-            "roi_slippage_3pct": 0.0,
-            "best_max_drawdown": 0.0,
-            "best_sharpe_ratio": 0.0,
-            "best_n_bets": 0.0
-          }
-        }
-      ]
+      "runs": []
     }
   }
 }

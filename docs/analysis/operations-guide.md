@@ -88,8 +88,8 @@ shadow 比較を行う場合は `--shadow-config-path` を付与する。
 
 見送り監査の必須集計:
 
-- `no_bet_reason_distribution_by_bet_type`（`win/show/wide`）
-- `no_bet_rate_by_bet_type`（`win/show/wide`）
+- `no_bet_reason_distribution_by_bet_type`（基本は `win/show/wide`、M3 検証時は `quinella/exacta` を含める）
+- `no_bet_rate_by_bet_type`（基本は `win/show/wide`、M3 検証時は `quinella/exacta` を含める）
 - `no_bet_warn_bet_types` / `no_bet_stop_bet_types`
 
 ## 8. インシデント分類
@@ -125,6 +125,69 @@ shadow 比較を行う場合は `--shadow-config-path` を付与する。
 2. 券種横断ポートフォリオ最適化を導入する
 3. Web UI の券種選択を実運用へ接続する
 
+#### O3 進捗ログ（2026-03-19）
+
+1. 実装完了:
+   - `prediction_service.py` / `portfolio_simulator.py` / `milp_selector.py` / `portfolio_optimizer.py` に
+     `quinella/exacta` を実装済みである。
+2. 比較実行:
+   - 成果物:
+     - `artifacts/portfolio_opt/m3_compare/legacy_equiv/`
+     - `artifacts/portfolio_opt/m3_compare/m3_enabled/`
+     - `artifacts/portfolio_opt/m3_compare/m3_opt_clean/`
+     - `artifacts/portfolio_opt/m3_compare/comparison_legacy_vs_m3_opt_clean.csv`
+3. 判定:
+   - `legacy` 比で `m3_opt_clean` は ROI/DD ともに劣後したため、採用ゲート未達である。
+   - 差分要約:
+     - `2024_2025`: `roi_slippage_3pct -0.5839`, `max_drawdown -0.0746`, `total_profit -1,081,029`
+     - `2023_2024`: `roi_slippage_3pct -0.3505`, `max_drawdown -0.0619`, `total_profit -716,055`
+4. 暫定運用:
+   - 本番運用では `w_quinella=0`, `w_exacta=0` を維持すること。
+   - M3 は研究トラックとして継続し、昇格判定まで本番配分へ混入しないこと。
+
+#### O3 進捗ログ（2026-03-20）
+
+1. 再検証フロー実装と実行:
+   - 実行コマンド:
+     - `uv run task analysis:run-m3-flow -- --jobs 4 --trials 30`
+   - 自動実行範囲:
+     - M3 校正データセット作成
+     - 馬連/馬単校正器追加
+     - 制約付き再最適化（30 trial）
+     - `legacy` 比較レポート自動生成
+2. 再検証成果物:
+   - `artifacts/portfolio_opt/m3_flow/m3_calibration_dataset.csv`
+   - `artifacts/portfolio_opt/m3_flow/m3_calibration_dataset_summary.json`
+   - `artifacts/portfolio_opt/m3_flow/legacy_equiv/`
+   - `artifacts/portfolio_opt/m3_flow/m3_opt_30/`
+   - `artifacts/portfolio_opt/m3_flow/legacy_vs_m3_comparison.csv`
+   - `artifacts/portfolio_opt/m3_flow/legacy_vs_m3_comparison.md`
+   - `artifacts/portfolio_opt/m3_flow/legacy_vs_m3_by_bet_type.json`
+3. 判定:
+   - 2 窓平均で `ROI` は `-0.1934`、`max_drawdown` は `-0.0634`、`skip_rate` は `+0.3020` であり、採用ゲート未達である。
+   - 利益差分合計は `-2,073,097` であり、研究トラック継続が妥当である。
+4. 運用決定:
+   - `No-Go` を継続し、`w_quinella=0`, `w_exacta=0` を維持すること。
+   - 次ラウンドは `no_bet_reason` と券種別寄与の自動分解を先行し、skip 率悪化の主因を除去すること。
+5. 運用参照成果物の同期:
+   - `artifacts/portfolio_opt/` の共通参照 CSV を `m3_flow/legacy_equiv` 基準で同期済みである。
+   - `best_portfolio_config.toml` は `legacy_equiv/run_meta.json` 由来で再生成し、M3 無効化方針と一致させた。
+   - 同期記録は `artifacts/portfolio_opt/sync_summary_from_m3_flow_legacy.txt` を一次参照とする。
+
+#### O3 暫定運用ルール（固定）
+
+1. 既定配分:
+   - `best_portfolio_config.toml` の M3 重みは `0` を基準とする。
+2. 検証実行:
+   - 比較は必ず同一期間で `legacy_equiv` と `m3_opt_*` の 2 系統を作成する。
+3. 昇格条件:
+   - 2窓同時に `ROI 非劣後` かつ `DD 非悪化` を満たした場合のみ昇格審査へ進む。
+4. 差戻し条件:
+   - いずれか一方の窓で `ROI 劣後` または `DD 悪化` の場合は研究継続とする。
+5. 監査必須:
+   - `m3_flow` 比較では `delta_skip_rate` を採用判定の必須指標とする。
+   - `exacta` 単券種 ROI が高くても、ポートフォリオ総合 `ROI/DD/skip_rate` を優先して判定する。
+
 ### O4（M4 同期）: 高分散券種研究
 
 1. 三連系を研究トラックで評価する
@@ -152,6 +215,8 @@ shadow 比較を行う場合は `--shadow-config-path` を付与する。
 - no_bet_reason_distribution_by_bet_type:
 - no_bet_warn_bet_types:
 - no_bet_stop_bet_types:
+- m3_compare_mode: (`off` | `enabled` | `optimized`)
+- m3_compare_path:
 - consecutive_no_bet_races:
 - roi_proxy_corrected:
 - max_drawdown:
@@ -169,7 +234,87 @@ shadow 比較を行う場合は `--shadow-config-path` を付与する。
 - O4 完了: 三連系の採否が証跡付きで判断される
 - O5 完了: UI 主導で運用導線が閉じる
 
-## 12. 変更管理
+## Part 4: リアルタイム推論運用（2026-03-19 追加）
+
+## 12. モデルアーティファクト管理
+
+### 12.1 保存先
+
+リアルタイム推論用のモデルアーティファクトは `artifacts/models/` に保存する。
+
+| ファイル                      | 内容                                  |
+| ----------------------------- | ------------------------------------- |
+| `stage1_model.joblib`         | LGBMClassifier（最終 fold 学習済み）  |
+| `stage1_calibrator.joblib`    | キャリブレータ + 手法名の dict        |
+| `stage1_te_maps.joblib`       | Target Encoding マッピング + 全体平均 |
+| `stage1_feature_columns.json` | モデルが期待する特徴量カラム名リスト  |
+
+### 12.2 モデル再生成手順
+
+モデルの再生成（再学習）は `profitability_runner` を実行することで行う。
+最終 fold の学習済みモデルが自動的に `artifacts/models/` に保存される。
+
+```bash
+uv run python -m vanguard.analysis.profitability_runner \
+  --config configs/backtest/profitability_estimation.toml \
+  --output-root artifacts/backtest
+```
+
+生成後の確認:
+
+```bash
+ls -la artifacts/models/
+```
+
+4 ファイルが存在することを確認すること。
+
+### 12.3 モデル更新時の運用
+
+1. 週次パイプラインでモデルを再学習した場合、`artifacts/models/` に新しいアーティファクトが上書き保存される
+2. API コンテナが稼働中の場合、次回リクエスト時にキャッシュが自動的に無効化されない。
+   コンテナを再起動するか、API 内部で `invalidate_cache()` を呼ぶ必要がある
+3. Docker 環境では `docker compose restart api` でモデル更新を反映する
+
+### 12.4 モデルが未保存の場合の動作
+
+`artifacts/models/stage1_model.joblib` が存在しない場合:
+
+- リアルタイム推論はスキップされる
+- パイプライン CSV に該当レースがあればそちらを使用する
+- いずれもない場合はオッズ近似フォールバックが動作する
+- API エラーにはならない（正常に `portfolio_opt_fallback` で応答する）
+
+## 13. リアルタイム推論のトラブルシューティング
+
+### 13.1 推論が動作しない場合
+
+確認順序:
+
+1. `artifacts/models/stage1_model.joblib` が存在するか
+2. Docker の `volumes` で `./artifacts:/app/artifacts:ro` がマウントされているか
+3. API ログに「推論モデルが未保存のためスキップ」が出力されていないか
+4. DB 接続が正常か（特徴量生成は DB アクセスを必要とする）
+
+### 13.2 予測品質の監査
+
+リアルタイム推論を使用した場合、`strategy_summary.strategy_name` は
+`portfolio_opt_realtime` となる。週次監査時に以下を確認すること:
+
+1. `portfolio_opt_realtime` と `portfolio_opt_pipeline` の件数分布
+2. リアルタイム推論由来の `BET/NO_BET` 比率
+3. パイプライン CSV 予測とリアルタイム推論の結果の大きな乖離がないか
+
+### 13.3 Docker デプロイ手順
+
+```bash
+docker compose build api
+docker compose up -d
+```
+
+`artifacts/` ディレクトリは読み取り専用（`:ro`）でマウントされるため、
+コンテナ内からモデルファイルが変更されることはない。
+
+## 14. 変更管理
 
 以下の変更時は同時更新を必須とする。
 
@@ -177,6 +322,7 @@ shadow 比較を行う場合は `--shadow-config-path` を付与する。
 2. 停止条件
 3. 券種導入順
 4. UI 運用導線
+5. モデルアーティファクトの保存形式・保存先
 
 同時更新先:
 
@@ -185,5 +331,4 @@ shadow 比較を行う場合は `--shadow-config-path` を付与する。
 - `docs/architecture/betting-optimization-design.md`
 - `docs/architecture/system-design.md`
 - `docs/architecture/api-contract.md`
-- `docs/architecture/betting-optimization-design.md`
 - `docs/README.md`

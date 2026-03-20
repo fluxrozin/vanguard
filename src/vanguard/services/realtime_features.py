@@ -1,0 +1,126 @@
+"""リアルタイム推論用の特徴量生成モジュール.
+
+1 レース分の DB データを取得し、バッチパイプライン (build_features) と
+互換性のある特徴量 DataFrame を生成する。
+"""
+
+from __future__ import annotations
+
+import pandas as pd
+import structlog
+
+from vanguard.analysis.features import build_features
+from vanguard.repositories.race_repository import (
+    fetch_discourse_eval_single,
+    fetch_entry_stats_single,
+    fetch_previous_races_single,
+    fetch_race_feature_data,
+)
+
+logger = structlog.get_logger()
+
+
+def build_single_race_features(race_id: str) -> pd.DataFrame | None:
+    """1 レース分の特徴量 DataFrame を生成する.
+
+    Args:
+        race_id: 対象レース ID。
+
+    Returns:
+        特徴量生成済み DataFrame。データが取得できない場合は None。
+    """
+    entries = fetch_race_feature_data(race_id)
+    if not entries:
+        logger.warning("出馬データが空のためスキップ", race_id=race_id)
+        return None
+
+    df = pd.DataFrame(entries)
+    if df.empty:
+        return None
+
+    df = _supplement_missing_columns(df)
+
+    stats_rows = fetch_entry_stats_single(race_id)
+    if stats_rows:
+        stats_df = pd.DataFrame(stats_rows)
+        df = df.merge(stats_df, on=["race_id", "horse_cd"], how="left", suffixes=("", "_stats"))
+        dup_cols = [c for c in df.columns if c.endswith("_stats")]
+        df = df.drop(columns=dup_cols, errors="ignore")
+
+    horse_cds = df["horse_cd"].dropna().unique().tolist()
+    race_date = df["race_date"].iloc[0]
+    if horse_cds:
+        prev_rows = fetch_previous_races_single(horse_cds, race_date)
+        if prev_rows:
+            prev_df = pd.DataFrame(prev_rows)
+            prev1 = prev_df[prev_df["prev_rank"] == 1].drop(columns=["prev_rank"])
+            df = df.merge(
+                prev1,
+                left_on=["horse_cd", "race_date"],
+                right_on=["horse_cd", "target_race_date"],
+                how="left",
+            )
+            df = df.drop(columns=["target_race_date"], errors="ignore")
+
+    discourse_rows = fetch_discourse_eval_single(race_id)
+    if discourse_rows:
+        discourse_df = pd.DataFrame(discourse_rows)
+        df = df.merge(discourse_df, on=["race_id", "horse_number"], how="left")
+
+    df["signed_weight_diff"] = df["weight_diff"].fillna(0).astype(float)
+    if "weight_diff_sign" in df.columns:
+        df.loc[df["weight_diff_sign"] == "-", "signed_weight_diff"] *= -1
+
+    if "post_final_position" not in df.columns:
+        df["post_final_position"] = 0
+
+    df = df.drop_duplicates(subset=["race_id", "horse_number"], keep="first")
+
+    feat_df = build_features(df)
+    logger.info(
+        "リアルタイム特徴量を生成",
+        race_id=race_id,
+        n_entries=len(feat_df),
+        n_features=len(feat_df.columns),
+    )
+    return feat_df
+
+
+def _supplement_missing_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """build_features が期待する必須列で欠損しているものを補完する."""
+    out = df.copy()
+    defaults: dict[str, float | int | str] = {
+        "horse_win_rate": 0.0,
+        "horse_show_rate": 0.0,
+        "horse_total_starts": 0,
+        "horse_front_runner_prob": 0.0,
+        "horse_course_show_rate": 0.0,
+        "horse_course_starts": 0,
+        "horse_race_count": 1,
+        "jockey_career_win_rate": 0.0,
+        "jockey_career_starts": 0,
+        "jockey_year_win_rate": 0.0,
+        "jockey_year_starts": 0,
+        "jockey_course_win_rate": 0.0,
+        "jockey_course_starts": 0,
+        "trainer_career_win_rate": 0.0,
+        "trainer_career_starts": 0,
+        "grade_cd": "",
+        "track_condition_cd": "0",
+        "horse_sex_cd": "0",
+        "course_cd": "00",
+        "track_cd": "00",
+    }
+    for col, default_value in defaults.items():
+        if col not in out.columns:
+            out[col] = default_value
+
+    if "starter_count" in out.columns:
+        race_size = out.groupby("race_id")["horse_number"].transform("count")
+        starter = out["starter_count"].fillna(race_size)
+        starter = starter.where(starter != 0, race_size)
+        out["starter_count"] = starter.fillna(18)
+    else:
+        out["starter_count"] = out.groupby("race_id")["horse_number"].transform("count")
+
+    return out

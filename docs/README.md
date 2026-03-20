@@ -111,6 +111,8 @@
 | E-24 | CatBoostアンサンブル検証と撤退       | 3方式すべてでStage 2 ROI悪化し、撤退を決定。                                                                       | `evidence/phase45/catboost-ensemble-experiment-20260318.md`        |
 | E-25 | 血統PiT特徴量探索とStage 1本番昇格   | 種牡馬PiT産駒成績7特徴量をStage 1に採用。`sire_distance_aptitude`がGain 6位。                                      | `evidence/phase45/sire-pit-feature-exploration-20260318.md`        |
 | E-26 | 特徴量探索Step1-4（Stage2）          | カラム棚卸、単列ablation、グループablation、採用判定テーブル生成を完了し、維持/再検証/切り離し候補を定量定義した。 | `evidence/phase45/feature-exploration-stage2-ablation-20260318.md` |
+| E-27 | M3（馬連/馬単）実装と比較検証同期    | M3実装は完了したが、`legacy` 比で ROI/DD 劣後のため本番昇格は `No-Go` とし研究継続へ固定した。                     | `analysis/model-and-text-protocol.md`                              |
+| E-28 | M3再検証（校正+30trial+自動比較）    | M3校正器拡張と30trial再最適化を実行したが、2窓平均で ROI/DD/skip が劣後し、`No-Go` 継続を確定した。                | `analysis/model-and-text-protocol.md`                              |
 
 ## 5. 統合ポリシー
 
@@ -170,6 +172,26 @@ E-22〜E-26 による本番昇格と API 統合を反映済みである。
   - `api-contract.md` §10.11: PortfolioParams 統合規約を制定した
 - 運用 SLO 閾値の正本:
   - `operations-guide.md` §7 を一次参照とする
+- M3 同期記録:
+  - `model-and-text-protocol.md` §16 に M3 実装完了・比較結果・暫定運用方針を追記済み
+  - `roadmap.md` §3.5 / `operations-guide.md` O3 / `betting-optimization-design.md` §16.4 と同一結論で同期済み
+
+### 6.3 実装反映状況（2026-03-20）
+
+E-28 による M3 再検証フローの実装と結果同期を反映済みである。
+
+- 実行コマンド:
+  - `uv run task analysis:run-m3-flow -- --jobs 4 --trials 30`
+- 追加実装:
+  - `analysis:run-m3-flow` タスクと `scripts/run_m3_calibration_optimization.py` を追加した
+  - 馬連/馬単の校正データセット生成、校正器保存、比較レポート自動生成を一体化した
+- 成果物:
+  - `artifacts/portfolio_opt/m3_flow/m3_calibration_dataset.csv`
+  - `artifacts/portfolio_opt/m3_flow/legacy_vs_m3_comparison.csv`
+  - `artifacts/portfolio_opt/m3_flow/legacy_vs_m3_comparison.md`
+  - `artifacts/portfolio_opt/m3_flow/legacy_vs_m3_by_bet_type.json`
+- 判定同期:
+  - `roadmap.md` §3.6 / `operations-guide.md` O3（2026-03-20） / `model-and-text-protocol.md` §16.6 を同時同期し、`No-Go` 継続を固定した
 
 ## 7. ドキュメントレビュー実施フロー
 

@@ -3,7 +3,7 @@
 ## 1. 文書の目的
 
 本書は、レース単位の購入候補を「券種別期待値」と「リスク制約」に基づいて最適化するための詳細設計を定義する正本である。  
-対象は Web UI から実行される予測 API であり、単勝・複勝・ワイドの候補生成、選抜、推奨投資額配分を一貫して説明可能にすることを目的とする。
+対象は Web UI から実行される予測 API であり、単勝・複勝・ワイド・馬連・馬単の候補生成、選抜、推奨投資額配分を一貫して説明可能にすることを目的とする。
 
 ## 2. 背景と課題
 
@@ -50,7 +50,7 @@
 
 レース `r` に対して、候補券集合 `T_r` を生成する。候補券 `t` の属性は以下である。
 
-- `bet_type(t)`: `win|show|wide`
+- `bet_type(t)`: `win|show|wide|quinella|exacta`
 - `p_t`: 券 `t` の的中確率
 - `o_t`: 券 `t` の想定オッズ（払戻倍率）
 - `eri_t = p_t * o_t`: 期待値指数
@@ -81,6 +81,8 @@
    - `sum_{t in win} x_t <= max_win_tickets`
    - `sum_{t in show} x_t <= max_show_tickets`
    - `sum_{t in wide} x_t <= max_wide_tickets`
+   - `sum_{t in quinella} x_t <= max_quinella_tickets`
+   - `sum_{t in exacta} x_t <= max_exacta_tickets`
 3. 券種別最小 EV 制約:
    - `eri_t >= threshold_{bet_type(t)}` を満たす候補のみ採用可能
 4. 採用時購入制約:
@@ -235,6 +237,36 @@ p_wide(i,j) = min(0.999, p_show_i * p_show_j * corr)
 - EV: `ev_adj = p_wide(i,j) * o_wide_adj(i,j) - 1.0`
 - 採用条件: `ev_adj >= ev_threshold_wide` かつ `o_wide(i,j) <= max_odds_wide`
 
+## 6.4 馬連（quinella）
+
+- ペア生成: 上位 `quinella_pair_topk` 頭から 2-combination を生成
+- ペア確率近似:
+  - `p_quinella(i,j) = min(0.999, p_win(i) * p_win(j) * quinella_prob_multiplier)`
+- オッズ近似:
+  - `o_quinella(i,j) = max(min_odds_quinella, min(o_win(i), o_win(j)) * quinella_odds_multiplier)`
+- 調整後オッズ:
+  - `o_quinella_adj(i,j) = o_quinella(i,j) * (1 - odds_slippage_rate)`
+- EV:
+  - `ev_adj = p_quinella(i,j) * o_quinella_adj(i,j) - 1.0`
+- 採用条件:
+  - `ev_adj >= ev_threshold_quinella`
+  - `min_odds_quinella <= o_quinella(i,j) <= max_odds_quinella`
+
+## 6.5 馬単（exacta）
+
+- ペア生成: 上位 `quinella_pair_topk` 頭から順序付き 2-combination を生成
+- 順序付き確率近似:
+  - `p_exacta(i->j) = min(0.999, p_win(i) * p_win(j) * exacta_prob_multiplier)`
+- オッズ近似:
+  - `o_exacta(i->j) = max(min_odds_exacta, max(o_win(i), o_win(j)) * exacta_odds_multiplier)`
+- 調整後オッズ:
+  - `o_exacta_adj(i->j) = o_exacta(i->j) * (1 - odds_slippage_rate)`
+- EV:
+  - `ev_adj = p_exacta(i->j) * o_exacta_adj(i->j) - 1.0`
+- 採用条件:
+  - `ev_adj >= ev_threshold_exacta`
+  - `min_odds_exacta <= o_exacta(i->j) <= max_odds_exacta`
+
 ## 7. 候補生成フロー
 
 1. レース入力整形:
@@ -246,11 +278,13 @@ p_wide(i,j) = min(0.999, p_show_i * p_show_j * corr)
    - 上位 `N_show` 頭を評価
 4. ワイド候補生成:
    - 上位 `N_wide` 頭の全ペア評価
-5. EV 閾値フィルタ:
+5. 馬連/馬単候補生成:
+   - 上位 `N_pair` 頭の 2-combination（馬単は順序付き）を評価
+6. EV 閾値フィルタ:
    - 券種別 threshold 未満を参考候補へ移送
-6. 最適化選抜:
+7. 最適化選抜:
    - 目的関数 + 制約で採用券と購入額を決定
-7. API レスポンス構築:
+8. API レスポンス構築:
    - `tickets`（採用）
    - `reference_tickets`（見送り）
 
@@ -274,7 +308,7 @@ amount = max(100, (base // 100) * 100)            # 100円単位丸め → 200 o
 券種間の購入額配分は重み比率で予算を分配する:
 
 ```text
-type_cap = max_bet_per_race * normalize(w_win, w_show, w_wide)[bet_type]
+type_cap = max_bet_per_race * normalize(w_win, w_show, w_wide, w_quinella, w_exacta)[bet_type]
 ```
 
 各券種の合計購入額が `type_cap` を超えない範囲で、EV 降順に候補を採用する。
@@ -317,8 +351,10 @@ Kelly モード時は `high_odds_decay` / `domain_decay` による減衰をス�
 
 ## 9.2 表示ルール
 
-- `wide` かつ `horse_number_2` が存在する場合:
+- `wide` または `quinella` かつ `horse_number_2` が存在する場合:
   - `A番 馬名A - B番 馬名B`
+- `exacta` かつ `horse_number_2` が存在する場合:
+  - `A番 馬名A -> B番 馬名B`
 - それ以外:
   - `A番 馬名A`
 
@@ -345,24 +381,34 @@ Kelly モード時は `high_odds_decay` / `domain_decay` による減衰をス�
 API(`prediction_service.py`)はこのファイルを起動時にロードし、バックテストと同一の戦略を使用する。
 ハードコード定数による分岐は廃止済みである。
 
-| パラメータ                        | 役割                   | 最適化済み値(参考)        | 旧ハードコード値      |
-| --------------------------------- | ---------------------- | ------------------------- | --------------------- |
-| `ev_threshold_win`                | 単勝 EV 閾値(ev_adj)   | `-0.019` (ERI=0.981)      | `1.05` (ERI)          |
-| `ev_threshold_show`               | 複勝 EV 閾値(ev_adj)   | `0.031` (ERI=1.031)       | `1.03` (ERI)          |
-| `ev_threshold_wide`               | ワイド EV 閾値(ev_adj) | `0.033` (ERI=1.033)       | `1.08` (ERI)          |
-| `max_tickets_per_race_per_type`   | 券種別最大点数         | `4`                       | `win=1,show=1,wide=2` |
-| `max_bet_per_race`                | レース当たり総予算     | `2200`                    | `1000`                |
-| `max_bet_per_day`                 | 日次総予算             | `49000`                   | なし                  |
-| `fixed_bet_amount`                | 基本購入額             | `230` (100円単位丸め→200) | ヒューリスティック    |
-| `odds_slippage_rate`              | オッズ滑り率           | `0.03` (3%)               | なし                  |
-| `min_odds_win` / `max_odds_win`   | 単勝オッズ採用範囲     | `1.52` / `10.64`          | なし                  |
-| `min_odds_show` / `max_odds_show` | 複勝オッズ採用範囲     | `1.40` / `17.20`          | なし                  |
-| `min_odds_wide` / `max_odds_wide` | ワイドオッズ採用範囲   | `1.39` / `14.89`          | なし                  |
-| `high_odds_threshold`             | 高オッズ減衰閾値       | `12.28`                   | なし                  |
-| `high_odds_decay`                 | 高オッズ時購入額減衰率 | `0.648`                   | なし                  |
-| `w_win` / `w_show` / `w_wide`     | 券種配分重み           | `0.456/0.509/0.430`       | なし                  |
-| `wide_pair_topk`                  | ワイドペア候補上位数   | `4`                       | `6` (ハードコード)    |
-| `wide_odds_multiplier`            | ワイドオッズ推定乗数   | `0.471`                   | 別計算式              |
+| パラメータ                                | 役割                   | 最適化済み値(参考)        | 旧ハードコード値      |
+| ----------------------------------------- | ---------------------- | ------------------------- | --------------------- |
+| `ev_threshold_win`                        | 単勝 EV 閾値(ev_adj)   | `-0.019` (ERI=0.981)      | `1.05` (ERI)          |
+| `ev_threshold_show`                       | 複勝 EV 閾値(ev_adj)   | `0.031` (ERI=1.031)       | `1.03` (ERI)          |
+| `ev_threshold_wide`                       | ワイド EV 閾値(ev_adj) | `0.033` (ERI=1.033)       | `1.08` (ERI)          |
+| `ev_threshold_quinella`                   | 馬連 EV 閾値(ev_adj)   | M3 探索で最適化           | なし                  |
+| `ev_threshold_exacta`                     | 馬単 EV 閾値(ev_adj)   | M3 探索で最適化           | なし                  |
+| `max_tickets_per_race_per_type`           | 券種別最大点数         | `4`                       | `win=1,show=1,wide=2` |
+| `max_bet_per_race`                        | レース当たり総予算     | `2200`                    | `1000`                |
+| `max_bet_per_day`                         | 日次総予算             | `49000`                   | なし                  |
+| `fixed_bet_amount`                        | 基本購入額             | `230` (100円単位丸め→200) | ヒューリスティック    |
+| `odds_slippage_rate`                      | オッズ滑り率           | `0.03` (3%)               | なし                  |
+| `min_odds_win` / `max_odds_win`           | 単勝オッズ採用範囲     | `1.52` / `10.64`          | なし                  |
+| `min_odds_show` / `max_odds_show`         | 複勝オッズ採用範囲     | `1.40` / `17.20`          | なし                  |
+| `min_odds_wide` / `max_odds_wide`         | ワイドオッズ採用範囲   | `1.39` / `14.89`          | なし                  |
+| `min_odds_quinella` / `max_odds_quinella` | 馬連オッズ採用範囲     | M3 探索で最適化           | なし                  |
+| `min_odds_exacta` / `max_odds_exacta`     | 馬単オッズ採用範囲     | M3 探索で最適化           | なし                  |
+| `high_odds_threshold`                     | 高オッズ減衰閾値       | `12.28`                   | なし                  |
+| `high_odds_decay`                         | 高オッズ時購入額減衰率 | `0.648`                   | なし                  |
+| `w_win` / `w_show` / `w_wide`             | 券種配分重み           | `0.456/0.509/0.430`       | なし                  |
+| `w_quinella` / `w_exacta`                 | M3 券種配分重み        | 実運用既定 `0/0`          | なし                  |
+| `wide_pair_topk`                          | ワイドペア候補上位数   | `4`                       | `6` (ハードコード)    |
+| `wide_odds_multiplier`                    | ワイドオッズ推定乗数   | `0.471`                   | 別計算式              |
+| `quinella_pair_topk`                      | 馬連/馬単候補上位数    | M3 探索で最適化           | なし                  |
+| `quinella_odds_multiplier`                | 馬連オッズ推定乗数     | M3 探索で最適化           | なし                  |
+| `exacta_odds_multiplier`                  | 馬単オッズ推定乗数     | M3 探索で最適化           | なし                  |
+| `quinella_prob_multiplier`                | 馬連確率近似係数       | M3 探索で最適化           | なし                  |
+| `exacta_prob_multiplier`                  | 馬単確率近似係数       | M3 探索で最適化           | なし                  |
 
 補足:
 
@@ -491,13 +537,119 @@ API(`prediction_service.py`)はこのファイルを起動時にロードし、�
 - 相関特徴の追加（`cooccurrence_top3/mid/low` をパラメータ化）
 - 分数ケリー配分へ拡張（`staking_mode = "fractional_kelly"` で切替可能）
 
-### 16.3 Phase C（中期）
+### 16.2.1 Phase RT: リアルタイム ML 推論（2026-03-19） — 完了
 
-- MILP ソルバ（OR-Tools/PuLP）による厳密最適化
-- 週次自動再校正
-- シナリオ別ロバスト最適化
+Phase B 完了後に実施した。パイプライン CSV に依存しない、オンデマンド推論経路の導入である。
 
-### 16.4 緊急ローンチ短期プロファイル（Fast Launch v1）
+実装内容:
+
+1. **モデル永続化**: `run_walk_forward()` 最終 fold の LightGBM モデル・キャリブレータ・
+   Target Encoding マッピング・特徴量カラムリストを `artifacts/models/` に `joblib`/`json` で保存
+2. **単一レース特徴量生成**: `realtime_features.py` を新規作成し、DB から 1 レース分の
+   出馬・統計・前走・談話評価データを取得、`build_features()` で特徴量化
+3. **推論エンジン**: `inference_engine.py` を新規作成し、モデルのキャッシュ付きロード・
+   Target Encoding 適用・キャリブレーション適用・`predict_proba()` 実行を一貫処理
+4. **3 段階戦略統合**: `prediction_service.py` を改修し、予測ソースの優先順位を
+   パイプライン CSV → リアルタイム ML → オッズ近似の 3 段階に変更
+5. **DB クエリ追加**: `race_repository.py` に 4 つの単一レース用 SQL クエリを追加
+6. **テスト**: `tests/unit/test_realtime_inference.py` に 10 テストケースを追加（全 PASSED）
+
+成果物:
+
+- `artifacts/models/stage1_model.joblib`
+- `artifacts/models/stage1_calibrator.joblib`
+- `artifacts/models/stage1_te_maps.joblib`
+- `artifacts/models/stage1_feature_columns.json`
+
+### 16.3 Phase C: 校正モデル・MILP ソルバ・ロバスト最適化（2026-03-19） — 完了
+
+Phase B の線形近似式 (`show_prob_multiplier` 等) を実績データベースの校正モデルに置き換え、
+MILP ソルバとロバスト最適化を導入した。
+
+実装内容:
+
+1. **券種別校正モデル** (`bet_type_calibrator.py`):
+   - 複勝確率校正: `IsotonicRegression(pred_proba -> target_show)` による単調マッピング
+   - 複勝オッズ校正: 単勝オッズビン化 + 分位点推定 (q20/q50/q80)
+   - ワイド共起係数: 校正済み複勝確率と実測ワイド的中率の比率から推定
+   - 保存先: `artifacts/models/show_prob_calibrator.joblib`, `show_odds_calibrator.joblib`, `wide_cooccurrence.json`
+2. **MILP ソルバ** (`milp_selector.py`):
+   - PuLP + CBC による厳密最適化 (ERI 最大化 + 予算・券種別制約)
+   - `portfolio_simulator` と `prediction_service` の貪欲選抜を置換
+   - PuLP 未インストール / ソルバ失敗時は貪欲法にフォールバック
+3. **ロバスト最適化**:
+   - `PortfolioParams` に `tau_win`, `tau_show`, `tau_wide`, `use_robust_ev` を追加
+   - 確率下限 (p_low = p_hit \* 0.85) + オッズ q20 でロバスト ERI を計算
+   - 採用条件: `eri_robust >= 1.0 + tau`
+4. **週次自動再校正**:
+   - `run_weekly_pipeline.py` に `_retrain_bet_type_calibrators()` ステップを追加
+   - 週次パイプライン実行時に OOF データで校正モデルを自動再学習
+5. **Optuna 再最適化対応**:
+   - 校正モデル存在時はフォールバックパラメータ探索をスキップ
+   - ロバスト EV パラメータ (tau) の探索を追加
+6. **ワイド払戻データ**: `data_loader.py` に `load_wide_payouts()` を追加
+7. **テスト**: `tests/unit/test_phase_c.py` に 23 テストケースを追加（全 PASSED）
+
+成果物:
+
+- `artifacts/models/show_prob_calibrator.joblib`
+- `artifacts/models/show_odds_calibrator.joblib`
+- `artifacts/models/wide_cooccurrence.json`
+
+### 16.4 Phase D: M3（馬連/馬単）実装と比較検証（2026-03-19） — 実装完了・採用未達
+
+実装内容:
+
+1. `prediction_service.py` / `portfolio_simulator.py` へ `quinella/exacta` 候補生成を追加した。
+2. `milp_selector.py` の券種制約ループを 5 券種へ拡張した。
+3. `portfolio_optimizer.py` の探索空間を M3 パラメータへ拡張した。
+4. `api-contract.md` / `system-design.md` / `operations-guide.md` の券種定義を同期した。
+
+比較検証:
+
+1. 旧相当:
+   - `artifacts/portfolio_opt/m3_compare/legacy_equiv/`
+2. M3 条件:
+   - `artifacts/portfolio_opt/m3_compare/m3_enabled/`
+   - `artifacts/portfolio_opt/m3_compare/m3_opt_clean/`
+3. 比較表:
+   - `artifacts/portfolio_opt/m3_compare/comparison_legacy_vs_m3_opt_clean.csv`
+   - `artifacts/portfolio_opt/m3_compare/comparison_by_bet_type_legacy_vs_m3_opt_clean.csv`
+4. 判定:
+   - 現時点では ROI/DD が `legacy` 比で劣後し、採用ゲート未達である。
+   - 本番既定は `w_quinella=0`, `w_exacta=0` を維持する。
+
+### 16.5 Phase D 追補: M3 校正+30trial 再検証（2026-03-20） — No-Go 継続
+
+実装内容:
+
+1. M3 一括フローを追加した。
+   - `scripts/run_m3_calibration_optimization.py`
+   - `pyproject.toml` タスク: `analysis:run-m3-flow`
+2. 馬連/馬単の校正器を追加した。
+   - 確率校正: `quinella_prob`, `exacta_prob`
+   - オッズ校正: `quinella_odds`, `exacta_odds`
+3. `portfolio_simulator.py` / `prediction_service.py` を校正器優先推定へ同期した。
+
+実行コマンド:
+
+- `uv run task analysis:run-m3-flow -- --jobs 4 --trials 30`
+
+比較成果物:
+
+1. `artifacts/portfolio_opt/m3_flow/legacy_equiv/`
+2. `artifacts/portfolio_opt/m3_flow/m3_opt_30/`
+3. `artifacts/portfolio_opt/m3_flow/legacy_vs_m3_comparison.csv`
+4. `artifacts/portfolio_opt/m3_flow/legacy_vs_m3_by_bet_type.json`
+
+判定:
+
+1. `legacy` 比の 2 窓平均で `ROI` は `-0.1934`、`max_drawdown` は `-0.0634`、`skip_rate` は `+0.3020` である。
+2. 利益差分合計は `-2,073,097` である。
+3. 採用ゲート未達のため、判定は `No-Go` 継続である。
+4. 本番配分は `w_quinella=0`, `w_exacta=0` を維持する。
+
+### 16.6 緊急ローンチ短期プロファイル（Fast Launch v1）
 
 開発時間不足時は、検証短縮ではなくリスク制限を強化した短期プロファイルで先行運用する。
 
@@ -565,23 +717,27 @@ PortfolioParams                  TOML key=value              PortfolioParams
 
 以下の関数は `portfolio_simulator.py` と `prediction_service.py` で同一の計算式を使用する。
 
-| 推定対象     | 関数名(simulator)          | 関数名(service)                   |
-| ------------ | -------------------------- | --------------------------------- |
-| 複勝確率     | `_build_single_candidates` | `_estimate_show_probability`      |
-| 複勝オッズ   | `_build_single_candidates` | `_estimate_show_odds`             |
-| ワイド確率   | `_build_wide_candidates`   | `_estimate_wide_pair_probability` |
-| ワイドオッズ | `_build_wide_candidates`   | `_estimate_wide_odds`             |
-| 共起係数     | `_cooccurrence_factor`     | `_cooccurrence_factor`            |
-| 購入額       | `_select_tickets`          | `_compute_bet_amount`             |
-| 重み正規化   | `_normalize_weights`       | `_normalize_weights`              |
+| 推定対象     | 関数名(simulator)                   | 関数名(service)                       |
+| ------------ | ----------------------------------- | ------------------------------------- |
+| 複勝確率     | `_build_single_candidates`          | `_estimate_show_probability`          |
+| 複勝オッズ   | `_build_single_candidates`          | `_estimate_show_odds`                 |
+| ワイド確率   | `_build_wide_candidates`            | `_estimate_wide_pair_probability`     |
+| ワイドオッズ | `_build_wide_candidates`            | `_estimate_wide_odds`                 |
+| 馬連確率     | `_build_quinella_exacta_candidates` | `_estimate_quinella_pair_probability` |
+| 馬連オッズ   | `_build_quinella_exacta_candidates` | `_estimate_quinella_odds`             |
+| 馬単確率     | `_build_quinella_exacta_candidates` | `_estimate_exacta_pair_probability`   |
+| 馬単オッズ   | `_build_quinella_exacta_candidates` | `_estimate_exacta_odds`               |
+| 共起係数     | `_cooccurrence_factor`              | `_cooccurrence_factor`                |
+| 購入額       | `_select_tickets`                   | `_compute_bet_amount`                 |
+| 重み正規化   | `_normalize_weights`                | `_normalize_weights`                  |
 
 式を変更する場合は、両ファイルを同時に更新し、ユニットテストで値の一致を検証すること。
 
 ### 17.5 券種選抜ロジック(重み配分方式)
 
 ```text
-weights = normalize(w_win, w_show, w_wide)
-for bet_type in [win, show, wide]:
+weights = normalize(w_win, w_show, w_wide, w_quinella, w_exacta)
+for bet_type in [win, show, wide, quinella, exacta]:
     type_cap = max_bet_per_race * weights[bet_type]
     candidates = filter(ev_adj >= threshold, odds in range)
     candidates = sort_by(ev_adj, desc)
@@ -596,12 +752,18 @@ for bet_type in [win, show, wide]:
 
 API レスポンスの `strategy_summary.strategy_name` は以下の値をとる。
 
-| 値                       | 意味                                         |
-| ------------------------ | -------------------------------------------- |
-| `portfolio_opt_pipeline` | パイプライン予測(predictions_meta.csv)使用時 |
-| `portfolio_opt_fallback` | 当日オッズからのフォールバック予測時         |
-| `portfolio_opt_limited`  | 限定開放モードでのフォールバック予測時       |
-| `portfolio_opt_nobet`    | 見送り(オッズ欠損、出馬なし等)時             |
+| 値                       | 意味                                          |
+| ------------------------ | --------------------------------------------- |
+| `portfolio_opt_pipeline` | パイプライン予測(predictions_meta.csv)使用時  |
+| `portfolio_opt_realtime` | リアルタイム ML 推論使用時（2026-03-19 追加） |
+| `portfolio_opt_fallback` | 当日オッズからのフォールバック予測時          |
+| `portfolio_opt_limited`  | 限定開放モードでのフォールバック予測時        |
+| `portfolio_opt_nobet`    | 見送り(オッズ欠損、出馬なし等)時              |
+
+`portfolio_opt_realtime` は、パイプライン CSV にレースが存在せず、かつ保存済み Stage 1
+LightGBM モデルが利用可能な場合に選択される。DB から 1 レース分の特徴量を生成し、
+モデルの `predict_proba()` を実行して予測確率を得る。
+詳細は `docs/architecture/system-design.md` §10.8.1 を参照すること。
 
 ### 17.7 廃止した旧定数
 

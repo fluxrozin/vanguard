@@ -6,17 +6,26 @@ import argparse
 import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 import numpy as np
 import pandas as pd
 import structlog
 from pydantic import BaseModel, Field
 
+if TYPE_CHECKING:
+    from vanguard.analysis.bet_type_calibrator import BetTypeCalibrators
+
 logger = structlog.get_logger()
 
-BetType = Literal["win", "show", "wide"]
-ALL_BET_TYPES: tuple[BetType, BetType, BetType] = ("win", "show", "wide")
+BetType = Literal["win", "show", "wide", "quinella", "exacta"]
+ALL_BET_TYPES: tuple[BetType, BetType, BetType, BetType, BetType] = (
+    "win",
+    "show",
+    "wide",
+    "quinella",
+    "exacta",
+)
 
 
 class NoBetConfig(BaseModel):
@@ -38,15 +47,23 @@ class PortfolioParams(BaseModel):
     w_win: float = 0.5
     w_show: float = 0.3
     w_wide: float = 0.2
+    w_quinella: float = 0.0
+    w_exacta: float = 0.0
     ev_threshold_win: float = 0.0
     ev_threshold_show: float = 0.0
     ev_threshold_wide: float = 0.0
+    ev_threshold_quinella: float = 0.0
+    ev_threshold_exacta: float = 0.0
     min_odds_win: float = 1.1
     max_odds_win: float = 80.0
     min_odds_show: float = 1.1
     max_odds_show: float = 20.0
     min_odds_wide: float = 1.1
     max_odds_wide: float = 40.0
+    min_odds_quinella: float = 1.1
+    max_odds_quinella: float = 80.0
+    min_odds_exacta: float = 1.1
+    max_odds_exacta: float = 120.0
     fixed_bet_amount: int = 100
     max_bet_per_race: int = 2000
     max_bet_per_day: int = 30000
@@ -56,6 +73,11 @@ class PortfolioParams(BaseModel):
     high_odds_decay: float = 0.6
     wide_pair_topk: int = 6
     wide_odds_multiplier: float = 0.6
+    quinella_pair_topk: int = 6
+    quinella_odds_multiplier: float = 1.2
+    exacta_odds_multiplier: float = 1.6
+    quinella_prob_multiplier: float = 7.0
+    exacta_prob_multiplier: float = 3.5
     enable_domain_decay_odds5to10_pop4to6: bool = False
     domain_decay_odds5to10_pop4to6: float = 1.0
     no_bet: NoBetConfig = Field(default_factory=NoBetConfig)
@@ -74,6 +96,14 @@ class PortfolioParams(BaseModel):
     kelly_fraction: float = 0.25
     kelly_bankroll: int = 100_000
     kelly_max_bet_per_ticket: int = 1000
+
+    # --- Phase C: ロバスト最適化 ---
+    tau_win: float = 0.0
+    tau_show: float = 0.0
+    tau_wide: float = 0.0
+    tau_quinella: float = 0.0
+    tau_exacta: float = 0.0
+    use_robust_ev: bool = False
 
 
 @dataclass(frozen=True)
@@ -105,10 +135,16 @@ class WindowSimulationResult:
 
 
 def _normalize_weights(params: PortfolioParams) -> dict[str, float]:
-    raw = {"win": max(params.w_win, 0.0), "show": max(params.w_show, 0.0), "wide": max(params.w_wide, 0.0)}
+    raw = {
+        "win": max(params.w_win, 0.0),
+        "show": max(params.w_show, 0.0),
+        "wide": max(params.w_wide, 0.0),
+        "quinella": max(params.w_quinella, 0.0),
+        "exacta": max(params.w_exacta, 0.0),
+    }
     total = sum(raw.values())
     if total <= 0:
-        return {"win": 1.0, "show": 0.0, "wide": 0.0}
+        return {"win": 1.0, "show": 0.0, "wide": 0.0, "quinella": 0.0, "exacta": 0.0}
     return {k: v / total for k, v in raw.items()}
 
 
@@ -172,7 +208,13 @@ def _prepare_predictions(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def _build_single_candidates(race_df: pd.DataFrame, params: PortfolioParams, *, bet_type: BetType) -> pd.DataFrame:
+def _build_single_candidates(
+    race_df: pd.DataFrame,
+    params: PortfolioParams,
+    *,
+    bet_type: BetType,
+    calibrators: BetTypeCalibrators | None = None,
+) -> pd.DataFrame:
     if bet_type not in {"win", "show"}:
         return pd.DataFrame()
     out = race_df[
@@ -187,8 +229,20 @@ def _build_single_candidates(race_df: pd.DataFrame, params: PortfolioParams, *, 
         out = out[(out["odds_raw"] >= params.min_odds_win) & (out["odds_raw"] <= params.max_odds_win)]
         out["is_hit"] = (out["post_final_position"] == 1).astype(int)
     else:
-        out["p_hit"] = (out["pred_proba"] * params.show_prob_multiplier).clip(upper=params.show_prob_cap)
-        out["odds_raw"] = (out["odds"] * params.show_odds_slope + params.show_odds_intercept).clip(lower=1.1)
+        from vanguard.analysis.bet_type_calibrator import predict_show_odds, predict_show_probability
+
+        out["p_hit"] = predict_show_probability(
+            calibrators,
+            out["pred_proba"].values,
+            fallback_multiplier=params.show_prob_multiplier,
+            fallback_cap=params.show_prob_cap,
+        )
+        out["odds_raw"] = predict_show_odds(
+            calibrators,
+            out["odds"].values,
+            fallback_slope=params.show_odds_slope,
+            fallback_intercept=params.show_odds_intercept,
+        )
         out["ev_threshold"] = params.ev_threshold_show
         out = out[(out["odds_raw"] >= params.min_odds_show) & (out["odds_raw"] <= params.max_odds_show)]
         out["is_hit"] = (out["post_final_position"] <= 3).astype(int)
@@ -196,22 +250,61 @@ def _build_single_candidates(race_df: pd.DataFrame, params: PortfolioParams, *, 
     out["odds_adj"] = out["odds_raw"] * (1.0 - params.odds_slippage_rate)
     out["ev_adj"] = out["p_hit"] * out["odds_adj"] - 1.0
     out = out[out["ev_adj"] >= out["ev_threshold"]].copy()
+
+    if params.use_robust_ev and bet_type != "win":
+        from vanguard.analysis.bet_type_calibrator import predict_show_odds as _pso
+
+        tau = params.tau_show
+        p_low = out["p_hit"] * 0.85
+        odds_q20 = _pso(calibrators, out["odds"].values, quantile="q20")
+        out["eri_robust"] = p_low * odds_q20
+        out = out[out["eri_robust"] >= 1.0 + tau].copy()
+
     return out
 
 
-def _build_wide_candidates(race_df: pd.DataFrame, params: PortfolioParams) -> pd.DataFrame:
+def _build_wide_candidates(
+    race_df: pd.DataFrame,
+    params: PortfolioParams,
+    *,
+    calibrators: BetTypeCalibrators | None = None,
+) -> pd.DataFrame:
     base = race_df.sort_values("pred_proba", ascending=False).head(params.wide_pair_topk).copy()
     if len(base) < 2:
         return pd.DataFrame()
+
+    from vanguard.analysis.bet_type_calibrator import get_wide_cooccurrence, predict_show_probability
+
     rows: list[dict[str, object]] = []
     for i in range(len(base)):
         for j in range(i + 1, len(base)):
             r_i = base.iloc[i]
             r_j = base.iloc[j]
             pair = f"{int(r_i['horse_number'])}-{int(r_j['horse_number'])}"
-            p_show_i = float(min(params.show_prob_cap, float(r_i["pred_proba"]) * params.show_prob_multiplier))
-            p_show_j = float(min(params.show_prob_cap, float(r_j["pred_proba"]) * params.show_prob_multiplier))
-            corr = _cooccurrence_factor(float(r_i["popularity"]), float(r_j["popularity"]), params)
+            p_show_i = float(
+                predict_show_probability(
+                    calibrators,
+                    float(r_i["pred_proba"]),
+                    fallback_multiplier=params.show_prob_multiplier,
+                    fallback_cap=params.show_prob_cap,
+                )[0]
+            )
+            p_show_j = float(
+                predict_show_probability(
+                    calibrators,
+                    float(r_j["pred_proba"]),
+                    fallback_multiplier=params.show_prob_multiplier,
+                    fallback_cap=params.show_prob_cap,
+                )[0]
+            )
+            corr = get_wide_cooccurrence(
+                calibrators,
+                float(r_i["popularity"]),
+                float(r_j["popularity"]),
+                fallback_top3=params.cooccurrence_top3,
+                fallback_mid=params.cooccurrence_mid,
+                fallback_low=params.cooccurrence_low,
+            )
             p_joint = min(0.999, p_show_i * p_show_j * corr)
             odds_lb = max(
                 params.min_odds_wide,
@@ -221,6 +314,11 @@ def _build_wide_candidates(race_df: pd.DataFrame, params: PortfolioParams) -> pd
             ev_adj = p_joint * odds_adj - 1.0
             if odds_lb > params.max_odds_wide or ev_adj < params.ev_threshold_wide:
                 continue
+            if params.use_robust_ev:
+                p_low = p_joint * 0.85
+                eri_robust = p_low * odds_adj
+                if eri_robust < 1.0 + params.tau_wide:
+                    continue
             rows.append(
                 {
                     "race_id": r_i["race_id"],
@@ -238,6 +336,153 @@ def _build_wide_candidates(race_df: pd.DataFrame, params: PortfolioParams) -> pd
                     "popularity": max(float(r_i["popularity"]), float(r_j["popularity"])),
                 }
             )
+    if not rows:
+        return pd.DataFrame()
+    return pd.DataFrame(rows)
+
+
+def _build_quinella_exacta_candidates(
+    race_df: pd.DataFrame,
+    params: PortfolioParams,
+    *,
+    calibrators: BetTypeCalibrators | None = None,
+) -> pd.DataFrame:
+    from vanguard.analysis.bet_type_calibrator import (
+        predict_exacta_odds,
+        predict_exacta_probability,
+        predict_quinella_odds,
+        predict_quinella_probability,
+    )
+
+    base = race_df.sort_values("pred_proba", ascending=False).head(params.quinella_pair_topk).copy()
+    if len(base) < 2:
+        return pd.DataFrame()
+
+    rows: list[dict[str, object]] = []
+    for i in range(len(base)):
+        for j in range(i + 1, len(base)):
+            r_i = base.iloc[i]
+            r_j = base.iloc[j]
+            horse_1 = int(r_i["horse_number"])
+            horse_2 = int(r_j["horse_number"])
+            pair = f"{horse_1}-{horse_2}"
+
+            p_win_1 = float(r_i["pred_proba"])
+            p_win_2 = float(r_j["pred_proba"])
+            p_pair = p_win_1 * p_win_2
+
+            quinella_prob = float(
+                predict_quinella_probability(
+                    calibrators,
+                    p_pair,
+                    fallback_multiplier=params.quinella_prob_multiplier,
+                    fallback_cap=0.999,
+                )[0]
+            )
+            quinella_base_odds = min(float(r_i["odds"]), float(r_j["odds"]))
+            quinella_odds_raw = max(
+                params.min_odds_quinella,
+                float(
+                    predict_quinella_odds(
+                        calibrators,
+                        quinella_base_odds,
+                        fallback_multiplier=params.quinella_odds_multiplier,
+                    )[0]
+                ),
+            )
+            quinella_odds_adj = quinella_odds_raw * (1.0 - params.odds_slippage_rate)
+            quinella_ev_adj = quinella_prob * quinella_odds_adj - 1.0
+            quinella_q20_odds_adj = float(
+                predict_quinella_odds(
+                    calibrators,
+                    quinella_base_odds,
+                    quantile="q20",
+                    fallback_multiplier=params.quinella_odds_multiplier,
+                )[0]
+            ) * (1.0 - params.odds_slippage_rate)
+            if (
+                quinella_odds_raw <= params.max_odds_quinella
+                and quinella_ev_adj >= params.ev_threshold_quinella
+                and (
+                    not params.use_robust_ev
+                    or quinella_prob * 0.85 * quinella_q20_odds_adj >= 1.0 + params.tau_quinella
+                )
+            ):
+                rows.append(
+                    {
+                        "race_id": r_i["race_id"],
+                        "race_date": r_i["race_date"],
+                        "bet_type": "quinella",
+                        "ticket_key": pair,
+                        "horse_number": horse_1,
+                        "horse_number_2": horse_2,
+                        "p_hit": quinella_prob,
+                        "odds_raw": quinella_odds_raw,
+                        "odds_adj": quinella_odds_adj,
+                        "ev_threshold": params.ev_threshold_quinella,
+                        "ev_adj": quinella_ev_adj,
+                        "is_hit": int(
+                            (int(r_i["post_final_position"]) <= 2) and (int(r_j["post_final_position"]) <= 2)
+                        ),
+                        "popularity": max(float(r_i["popularity"]), float(r_j["popularity"])),
+                    }
+                )
+
+            exacta_prob = float(
+                predict_exacta_probability(
+                    calibrators,
+                    p_pair,
+                    fallback_multiplier=params.exacta_prob_multiplier,
+                    fallback_cap=0.999,
+                )[0]
+            )
+            exacta_base_odds = max(float(r_i["odds"]), float(r_j["odds"]))
+            exacta_odds_raw = max(
+                params.min_odds_exacta,
+                float(
+                    predict_exacta_odds(
+                        calibrators,
+                        exacta_base_odds,
+                        fallback_multiplier=params.exacta_odds_multiplier,
+                    )[0]
+                ),
+            )
+            exacta_odds_adj = exacta_odds_raw * (1.0 - params.odds_slippage_rate)
+            exacta_ev_adj = exacta_prob * exacta_odds_adj - 1.0
+            exacta_q20_odds_adj = float(
+                predict_exacta_odds(
+                    calibrators,
+                    exacta_base_odds,
+                    quantile="q20",
+                    fallback_multiplier=params.exacta_odds_multiplier,
+                )[0]
+            ) * (1.0 - params.odds_slippage_rate)
+            if (
+                exacta_odds_raw <= params.max_odds_exacta
+                and exacta_ev_adj >= params.ev_threshold_exacta
+                and (not params.use_robust_ev or exacta_prob * 0.85 * exacta_q20_odds_adj >= 1.0 + params.tau_exacta)
+            ):
+                rows.append(
+                    {
+                        "race_id": r_i["race_id"],
+                        "race_date": r_i["race_date"],
+                        "bet_type": "exacta",
+                        "ticket_key": pair,
+                        "horse_number": horse_1,
+                        "horse_number_2": horse_2,
+                        "p_hit": exacta_prob,
+                        "odds_raw": exacta_odds_raw,
+                        "odds_adj": exacta_odds_adj,
+                        "ev_threshold": params.ev_threshold_exacta,
+                        "ev_adj": exacta_ev_adj,
+                        # 簡易近似: 上位確率馬順を着順順序の代理とする。
+                        "is_hit": int(
+                            (int(r_i["post_final_position"]) == 1) and (int(r_j["post_final_position"]) == 2)
+                        ),
+                        "popularity": max(float(r_i["popularity"]), float(r_j["popularity"])),
+                    }
+                )
+
     if not rows:
         return pd.DataFrame()
     return pd.DataFrame(rows)
@@ -280,7 +525,7 @@ def _format_no_bet_reason(
     bet_types: list[BetType] | None = None,
 ) -> str:
     normalized_reasons = sorted(set(reason_codes or ["no_candidate"]))
-    target_types: list[BetType] = bet_types or list(ALL_BET_TYPES)
+    target_types: list[BetType] = bet_types if bet_types else list(ALL_BET_TYPES)
     tokens: list[str] = []
     for bet_type in target_types:
         for reason in normalized_reasons:
@@ -320,7 +565,7 @@ def _select_tickets(race_candidates: pd.DataFrame, params: PortfolioParams) -> p
         else:
             base_amount = min(params.fixed_bet_amount, type_cap)
             type_df["bet_amount"] = base_amount
-            if str(bet_type) in {"win", "show", "wide"}:
+            if "odds_adj" in type_df.columns:
                 high_mask = type_df["odds_adj"] >= params.high_odds_threshold
                 type_df.loc[high_mask, "bet_amount"] = (
                     type_df.loc[high_mask, "bet_amount"] * params.high_odds_decay
@@ -364,7 +609,13 @@ def _settle_tickets(tickets: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def simulate_window(window: str, predictions: pd.DataFrame, params: PortfolioParams) -> WindowSimulationResult:
+def simulate_window(
+    window: str,
+    predictions: pd.DataFrame,
+    params: PortfolioParams,
+    *,
+    calibrators: BetTypeCalibrators | None = None,
+) -> WindowSimulationResult:
     df = _prepare_predictions(predictions)
     day_used: dict[pd.Timestamp, int] = {}
     all_tickets: list[pd.DataFrame] = []
@@ -375,9 +626,10 @@ def simulate_window(window: str, predictions: pd.DataFrame, params: PortfolioPar
         n_races += 1
         race_date = pd.Timestamp(race_df["race_date"].iloc[0]).normalize()
         candidates = [
-            _build_single_candidates(race_df, params, bet_type="win"),
-            _build_single_candidates(race_df, params, bet_type="show"),
-            _build_wide_candidates(race_df, params),
+            _build_single_candidates(race_df, params, bet_type="win", calibrators=calibrators),
+            _build_single_candidates(race_df, params, bet_type="show", calibrators=calibrators),
+            _build_wide_candidates(race_df, params, calibrators=calibrators),
+            _build_quinella_exacta_candidates(race_df, params, calibrators=calibrators),
         ]
         race_candidates = (
             pd.concat([c for c in candidates if not c.empty], ignore_index=True)
@@ -391,7 +643,14 @@ def simulate_window(window: str, predictions: pd.DataFrame, params: PortfolioPar
             if not race_candidates.empty and "bet_type" in race_candidates.columns
             else []
         )
-        bet_types_for_reason: list[BetType] = [x for x in ALL_BET_TYPES if x in candidate_types] or list(ALL_BET_TYPES)
+        bet_types_for_reason: list[BetType] = list(ALL_BET_TYPES)
+        if candidate_types:
+            selected_types: list[BetType] = []
+            for bet_type in ALL_BET_TYPES:
+                if bet_type in candidate_types:
+                    selected_types.append(bet_type)
+            if selected_types:
+                bet_types_for_reason = selected_types
         if reasons or race_candidates.empty:
             decision_rows.append(
                 {
@@ -407,7 +666,9 @@ def simulate_window(window: str, predictions: pd.DataFrame, params: PortfolioPar
             )
             continue
 
-        selected = _select_tickets(race_candidates, params)
+        from vanguard.analysis.milp_selector import select_tickets_milp
+
+        selected = select_tickets_milp(race_candidates, params)
         if selected.empty:
             decision_rows.append(
                 {
@@ -509,11 +770,16 @@ def simulate_window(window: str, predictions: pd.DataFrame, params: PortfolioPar
     )
 
 
-def simulate_windows(window_to_path: dict[str, Path], params: PortfolioParams) -> list[WindowSimulationResult]:
+def simulate_windows(
+    window_to_path: dict[str, Path],
+    params: PortfolioParams,
+    *,
+    calibrators: BetTypeCalibrators | None = None,
+) -> list[WindowSimulationResult]:
     results: list[WindowSimulationResult] = []
     for window, path in window_to_path.items():
         pred_df = pd.read_csv(path)
-        results.append(simulate_window(window, pred_df, params))
+        results.append(simulate_window(window, pred_df, params, calibrators=calibrators))
     return results
 
 

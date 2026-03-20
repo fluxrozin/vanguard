@@ -712,3 +712,86 @@ MVP暫定候補Bとして運用する期間は、テキスト特徴の本番反�
 1. 本番判定ロジック（`meta_model_runner.py`）で停止フラグが出力されるため、研究成果の本番反映時は停止条件との両立確認を必須とする。
 2. `run_meta.json` の `operation_checks` を一次参照とし、テキスト変更による停止発火率の悪化がないことを確認する。
 3. 研究トラックの評価レポートには、`guardrail_triggered` と `guardrail_reasons` を比較指標として含める。
+
+## 16. M3 同期記録（2026-03-19）
+
+本節は、券種拡張 M3（`quinella/exacta`）に関する「実装完了」と「採用未達」を、
+本プロトコルの判定語彙（Go/Conditional Go/No-Go）へ同期するための固定記録である。
+
+### 16.1 実装同期の確定事項
+
+1. 実装同期は完了済みである。
+   - `prediction_service.py` / `portfolio_simulator.py` / `milp_selector.py` / `portfolio_optimizer.py`
+     の 5 券種対応を反映済みである。
+2. API・システム設計との契約同期は完了済みである。
+   - `docs/architecture/api-contract.md`
+   - `docs/architecture/system-design.md`
+   - `docs/architecture/betting-optimization-design.md`
+3. 運用ガイドへの同期は完了済みである。
+   - `docs/analysis/operations-guide.md` の O3 進捗ログと暫定運用ルールへ反映済みである。
+
+### 16.2 比較検証の結果（同一データ）
+
+比較成果物は以下を一次参照とする。
+
+- `artifacts/portfolio_opt/m3_compare/comparison_summary.csv`
+- `artifacts/portfolio_opt/m3_compare/comparison_legacy_vs_m3_opt_clean.csv`
+- `artifacts/portfolio_opt/m3_compare/comparison_by_bet_type_legacy_vs_m3_opt_clean.csv`
+
+主要結果（`legacy` 比）:
+
+1. `m3_opt_clean`（M3 探索 8 trial）は 2 窓とも ROI が劣後した。
+2. `max_drawdown` も 2 窓とも悪化した。
+3. よって M3 は採用ゲート未達であり、現時点の判定は `No-Go` である。
+
+### 16.3 本プロトコル上の運用判定
+
+本書の判定ルール（ROI/DD/bets 同時成立、複数窓再現）に基づき、M3 の現時点判定を以下に固定する。
+
+1. 判定: `No-Go`（本番昇格不可）
+2. 本番運用:
+   - `w_quinella=0`, `w_exacta=0` を維持すること。
+3. 研究運用:
+   - M3 は研究トラックで継続し、本番配分へ混入しないこと。
+
+### 16.4 再審査条件（昇格条件）
+
+M3 の再審査は、以下の全条件を満たした場合のみ実施する。
+
+1. 2 窓同時に `ROI 非劣後` かつ `max_drawdown 非悪化` を満たすこと。
+2. `n_bets` 増加のみを根拠に採用しないこと。
+3. 比較結果を `roadmap.md` / `operations-guide.md` / `betting-optimization-design.md` と同時同期すること。
+
+### 16.5 次アクション（研究トラック）
+
+1. `quinella/exacta` の確率・オッズ近似の校正を追加し、近似誤差を縮小すること。
+2. M3 探索空間（重み、閾値、オッズ帯）の再設計を行うこと。
+3. `legacy` 対比の自動比較レポートを週次運用へ接続し、劣後時に自動差戻しできる状態を作ること。
+
+### 16.6 再検証実施結果（2026-03-20）
+
+16.5 の次アクションに対し、以下を実施済みである。
+
+1. 実施内容:
+   - M3 校正データセット作成
+   - 馬連/馬単校正器追加（確率・オッズ）
+   - 制約付き再最適化（30 trial）
+   - `legacy` 比較レポート自動生成
+2. 実行コマンド:
+   - `uv run task analysis:run-m3-flow -- --jobs 4 --trials 30`
+3. 成果物:
+   - `artifacts/portfolio_opt/m3_flow/m3_calibration_dataset.csv`
+   - `artifacts/portfolio_opt/m3_flow/m3_calibration_dataset_summary.json`
+   - `artifacts/portfolio_opt/m3_flow/legacy_equiv/`
+   - `artifacts/portfolio_opt/m3_flow/m3_opt_30/`
+   - `artifacts/portfolio_opt/m3_flow/legacy_vs_m3_comparison.csv`
+   - `artifacts/portfolio_opt/m3_flow/legacy_vs_m3_comparison.md`
+   - `artifacts/portfolio_opt/m3_flow/legacy_vs_m3_by_bet_type.json`
+4. 判定要約（`legacy` 比）:
+   - `2023_2024`: ROI `+0.0280` だが DD `-0.0150`、利益 `-813,343`、skip `+0.2875`
+   - `2024_2025`: ROI `-0.4149`、DD `-0.1117`、利益 `-1,259,754`、skip `+0.3165`
+   - 2 窓平均では ROI/DD/skip のすべてで非劣後条件を満たさない。
+5. 本プロトコル上の結論:
+   - 判定は継続して `No-Go` である。
+   - 本番は `w_quinella=0`, `w_exacta=0` を維持すること。
+   - 次ラウンドは、`no_bet_reason` と券種別寄与の自動分解を先行し、skip 率悪化要因の除去を最優先とする。

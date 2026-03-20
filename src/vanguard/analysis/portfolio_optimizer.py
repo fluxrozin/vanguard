@@ -11,6 +11,7 @@ import optuna
 import pandas as pd
 import structlog
 
+from vanguard.analysis.bet_type_calibrator import BetTypeCalibrators, load_calibrators
 from vanguard.analysis.portfolio_simulator import NoBetConfig, PortfolioParams, save_results, simulate_windows
 
 logger = structlog.get_logger()
@@ -48,20 +49,47 @@ def _objective_value(
     return roi - lambda_dd * dd_penalty + mu_sharpe * sharpe - nu_turnover * turnover - bets_penalty
 
 
-def _params_from_trial(trial: optuna.Trial) -> PortfolioParams:
+def _params_from_trial(trial: optuna.Trial, *, has_calibrators: bool = False) -> PortfolioParams:
+    show_prob_multiplier = 2.1
+    show_prob_cap = 0.98
+    show_odds_slope = 0.42
+    show_odds_intercept = 0.70
+    cooccurrence_top3 = 1.10
+    cooccurrence_mid = 0.95
+    cooccurrence_low = 0.80
+
+    if not has_calibrators:
+        show_prob_multiplier = trial.suggest_float("show_prob_multiplier", 1.5, 3.0)
+        show_prob_cap = trial.suggest_float("show_prob_cap", 0.90, 0.99)
+        show_odds_slope = trial.suggest_float("show_odds_slope", 0.25, 0.60)
+        show_odds_intercept = trial.suggest_float("show_odds_intercept", 0.3, 1.2)
+        cooccurrence_top3 = trial.suggest_float("cooccurrence_top3", 0.9, 1.3)
+        cooccurrence_mid = trial.suggest_float("cooccurrence_mid", 0.7, 1.1)
+        cooccurrence_low = trial.suggest_float("cooccurrence_low", 0.5, 1.0)
+
+    use_robust_ev = trial.suggest_categorical("use_robust_ev", [True, False]) if has_calibrators else False
+
     return PortfolioParams(
         w_win=trial.suggest_float("w_win", 0.2, 0.8),
         w_show=trial.suggest_float("w_show", 0.1, 0.6),
         w_wide=trial.suggest_float("w_wide", 0.0, 0.5),
+        w_quinella=trial.suggest_float("w_quinella", 0.0, 0.5),
+        w_exacta=trial.suggest_float("w_exacta", 0.0, 0.5),
         ev_threshold_win=trial.suggest_float("ev_threshold_win", -0.02, 0.10),
         ev_threshold_show=trial.suggest_float("ev_threshold_show", -0.02, 0.08),
         ev_threshold_wide=trial.suggest_float("ev_threshold_wide", -0.03, 0.12),
+        ev_threshold_quinella=trial.suggest_float("ev_threshold_quinella", -0.03, 0.12),
+        ev_threshold_exacta=trial.suggest_float("ev_threshold_exacta", -0.03, 0.15),
         min_odds_win=trial.suggest_float("min_odds_win", 1.1, 3.0),
         max_odds_win=trial.suggest_float("max_odds_win", 8.0, 30.0),
         min_odds_show=trial.suggest_float("min_odds_show", 1.1, 2.0),
         max_odds_show=trial.suggest_float("max_odds_show", 4.0, 18.0),
         min_odds_wide=trial.suggest_float("min_odds_wide", 1.1, 2.0),
         max_odds_wide=trial.suggest_float("max_odds_wide", 4.0, 25.0),
+        min_odds_quinella=trial.suggest_float("min_odds_quinella", 1.1, 3.0),
+        max_odds_quinella=trial.suggest_float("max_odds_quinella", 6.0, 60.0),
+        min_odds_exacta=trial.suggest_float("min_odds_exacta", 1.1, 3.0),
+        max_odds_exacta=trial.suggest_float("max_odds_exacta", 8.0, 80.0),
         fixed_bet_amount=trial.suggest_int("fixed_bet_amount", 50, 300, step=10),
         max_bet_per_race=trial.suggest_int("max_bet_per_race", 800, 5000, step=200),
         max_bet_per_day=trial.suggest_int("max_bet_per_day", 6000, 50000, step=1000),
@@ -70,6 +98,11 @@ def _params_from_trial(trial: optuna.Trial) -> PortfolioParams:
         high_odds_decay=trial.suggest_float("high_odds_decay", 0.3, 1.0),
         wide_pair_topk=trial.suggest_int("wide_pair_topk", 3, 8),
         wide_odds_multiplier=trial.suggest_float("wide_odds_multiplier", 0.3, 0.9),
+        quinella_pair_topk=trial.suggest_int("quinella_pair_topk", 3, 8),
+        quinella_odds_multiplier=trial.suggest_float("quinella_odds_multiplier", 0.6, 1.8),
+        exacta_odds_multiplier=trial.suggest_float("exacta_odds_multiplier", 0.8, 2.4),
+        quinella_prob_multiplier=trial.suggest_float("quinella_prob_multiplier", 3.0, 12.0),
+        exacta_prob_multiplier=trial.suggest_float("exacta_prob_multiplier", 1.5, 8.0),
         enable_domain_decay_odds5to10_pop4to6=True,
         domain_decay_odds5to10_pop4to6=trial.suggest_float("domain_decay_odds5to10_pop4to6", 0.3, 1.0),
         no_bet=NoBetConfig(
@@ -79,30 +112,44 @@ def _params_from_trial(trial: optuna.Trial) -> PortfolioParams:
             min_race_ev=trial.suggest_float("min_race_ev", -0.02, 0.10),
             min_confidence_gap=trial.suggest_float("min_confidence_gap", 0.0, 0.10),
         ),
-        show_prob_multiplier=trial.suggest_float("show_prob_multiplier", 1.5, 3.0),
-        show_prob_cap=trial.suggest_float("show_prob_cap", 0.90, 0.99),
-        show_odds_slope=trial.suggest_float("show_odds_slope", 0.25, 0.60),
-        show_odds_intercept=trial.suggest_float("show_odds_intercept", 0.3, 1.2),
-        cooccurrence_top3=trial.suggest_float("cooccurrence_top3", 0.9, 1.3),
-        cooccurrence_mid=trial.suggest_float("cooccurrence_mid", 0.7, 1.1),
-        cooccurrence_low=trial.suggest_float("cooccurrence_low", 0.5, 1.0),
+        show_prob_multiplier=show_prob_multiplier,
+        show_prob_cap=show_prob_cap,
+        show_odds_slope=show_odds_slope,
+        show_odds_intercept=show_odds_intercept,
+        cooccurrence_top3=cooccurrence_top3,
+        cooccurrence_mid=cooccurrence_mid,
+        cooccurrence_low=cooccurrence_low,
+        tau_win=trial.suggest_float("tau_win", 0.0, 0.05) if use_robust_ev else 0.0,
+        tau_show=trial.suggest_float("tau_show", 0.0, 0.05) if use_robust_ev else 0.0,
+        tau_wide=trial.suggest_float("tau_wide", 0.0, 0.05) if use_robust_ev else 0.0,
+        tau_quinella=trial.suggest_float("tau_quinella", 0.0, 0.05) if use_robust_ev else 0.0,
+        tau_exacta=trial.suggest_float("tau_exacta", 0.0, 0.05) if use_robust_ev else 0.0,
+        use_robust_ev=use_robust_ev,
     )
 
 
-def _params_from_dict(params: dict[str, int | float]) -> PortfolioParams:
+def _params_from_dict(params: dict[str, int | float | bool]) -> PortfolioParams:
     return PortfolioParams(
         w_win=float(params["w_win"]),
         w_show=float(params["w_show"]),
         w_wide=float(params["w_wide"]),
+        w_quinella=float(params.get("w_quinella", 0.0)),
+        w_exacta=float(params.get("w_exacta", 0.0)),
         ev_threshold_win=float(params["ev_threshold_win"]),
         ev_threshold_show=float(params["ev_threshold_show"]),
         ev_threshold_wide=float(params["ev_threshold_wide"]),
+        ev_threshold_quinella=float(params.get("ev_threshold_quinella", 0.0)),
+        ev_threshold_exacta=float(params.get("ev_threshold_exacta", 0.0)),
         min_odds_win=float(params["min_odds_win"]),
         max_odds_win=float(params["max_odds_win"]),
         min_odds_show=float(params["min_odds_show"]),
         max_odds_show=float(params["max_odds_show"]),
         min_odds_wide=float(params["min_odds_wide"]),
         max_odds_wide=float(params["max_odds_wide"]),
+        min_odds_quinella=float(params.get("min_odds_quinella", 1.1)),
+        max_odds_quinella=float(params.get("max_odds_quinella", 80.0)),
+        min_odds_exacta=float(params.get("min_odds_exacta", 1.1)),
+        max_odds_exacta=float(params.get("max_odds_exacta", 120.0)),
         fixed_bet_amount=int(params["fixed_bet_amount"]),
         max_bet_per_race=int(params["max_bet_per_race"]),
         max_bet_per_day=int(params["max_bet_per_day"]),
@@ -111,6 +158,11 @@ def _params_from_dict(params: dict[str, int | float]) -> PortfolioParams:
         high_odds_decay=float(params["high_odds_decay"]),
         wide_pair_topk=int(params["wide_pair_topk"]),
         wide_odds_multiplier=float(params["wide_odds_multiplier"]),
+        quinella_pair_topk=int(params.get("quinella_pair_topk", 6)),
+        quinella_odds_multiplier=float(params.get("quinella_odds_multiplier", 1.2)),
+        exacta_odds_multiplier=float(params.get("exacta_odds_multiplier", 1.6)),
+        quinella_prob_multiplier=float(params.get("quinella_prob_multiplier", 7.0)),
+        exacta_prob_multiplier=float(params.get("exacta_prob_multiplier", 3.5)),
         enable_domain_decay_odds5to10_pop4to6=bool(params.get("enable_domain_decay_odds5to10_pop4to6", True)),
         domain_decay_odds5to10_pop4to6=float(params.get("domain_decay_odds5to10_pop4to6", 1.0)),
         no_bet=NoBetConfig(
@@ -127,6 +179,12 @@ def _params_from_dict(params: dict[str, int | float]) -> PortfolioParams:
         cooccurrence_top3=float(params.get("cooccurrence_top3", 1.10)),
         cooccurrence_mid=float(params.get("cooccurrence_mid", 0.95)),
         cooccurrence_low=float(params.get("cooccurrence_low", 0.80)),
+        tau_win=float(params.get("tau_win", 0.0)),
+        tau_show=float(params.get("tau_show", 0.0)),
+        tau_wide=float(params.get("tau_wide", 0.0)),
+        tau_quinella=float(params.get("tau_quinella", 0.0)),
+        tau_exacta=float(params.get("tau_exacta", 0.0)),
+        use_robust_ev=bool(params.get("use_robust_ev", False)),
     )
 
 
@@ -142,6 +200,8 @@ def run_optimization(
     nu_turnover: float,
     dd_limit: float,
     min_bets: int,
+    models_dir: Path | None = None,
+    n_jobs: int = 1,
 ) -> None:
     output_root.mkdir(parents=True, exist_ok=True)
     study = optuna.create_study(
@@ -150,12 +210,22 @@ def run_optimization(
         sampler=optuna.samplers.TPESampler(seed=seed),
     )
 
+    calibrators: BetTypeCalibrators | None = None
+    effective_models_dir = models_dir or Path("artifacts/models")
+    if effective_models_dir.exists():
+        calibrators = load_calibrators(effective_models_dir)
+    has_calibrators = calibrators is not None
+    if has_calibrators:
+        logger.info("校正モデルをロードして最適化に使用", models_dir=str(effective_models_dir))
+    else:
+        logger.info("校正モデル未検出のためフォールバックパラメータを探索")
+
     window_to_path = {"2024_2025": input_2024, "2023_2024": input_2023}
     trial_rows: list[dict[str, object]] = []
 
     def objective(trial: optuna.Trial) -> float:
-        params = _params_from_trial(trial)
-        results = simulate_windows(window_to_path, params=params)
+        params = _params_from_trial(trial, has_calibrators=has_calibrators)
+        results = simulate_windows(window_to_path, params=params, calibrators=calibrators)
         metrics_df = pd.DataFrame([{"window": r.window, **asdict(r.metrics)} for r in results])
         score = _objective_value(
             metrics_df,
@@ -175,13 +245,13 @@ def run_optimization(
         trial_rows.append(row)
         return score
 
-    study.optimize(objective, n_trials=n_trials, n_jobs=1)
+    study.optimize(objective, n_trials=n_trials, n_jobs=max(1, n_jobs))
     trials_df = pd.DataFrame(trial_rows).sort_values("score", ascending=False)
     trials_df.to_csv(output_root / "portfolio_trials.csv", index=False)
 
     best = study.best_trial
-    best_params = _params_from_dict({k: v for k, v in best.params.items() if isinstance(v, (int, float))})
-    best_results = simulate_windows(window_to_path, params=best_params)
+    best_params = _params_from_dict({k: v for k, v in best.params.items() if isinstance(v, (int, float, bool))})
+    best_results = simulate_windows(window_to_path, params=best_params, calibrators=calibrators)
     save_results(best_results, params=best_params, output_dir=output_root)
     (output_root / "best_portfolio_config.toml").write_text(
         "# generated by portfolio_optimizer.py\n"
@@ -215,6 +285,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--nu-turnover", type=float, default=0.02, help="売買回転ペナルティ係数")
     parser.add_argument("--dd-limit", type=float, default=-0.20, help="DD下限制約")
     parser.add_argument("--min-bets", type=int, default=150, help="最低ベット件数")
+    parser.add_argument("--jobs", type=int, default=1, help="Optuna trial 並列数")
     return parser.parse_args()
 
 
@@ -231,6 +302,7 @@ def main() -> None:
         nu_turnover=args.nu_turnover,
         dd_limit=args.dd_limit,
         min_bets=args.min_bets,
+        n_jobs=args.jobs,
     )
 
 

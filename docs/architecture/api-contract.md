@@ -261,26 +261,31 @@
 - `no_bet_reason_code` (`string | null`):
   - `NO_BET` 時は必須
   - 初期コード: `EV_BELOW_THRESHOLD`, `ODDS_UNAVAILABLE`, `EMPTY_ENTRIES`
-  - 券種別コード: `WIN_EV_BELOW_THRESHOLD`, `SHOW_EV_BELOW_THRESHOLD`, `WIDE_EV_BELOW_THRESHOLD`
+  - 券種別コード:
+    - `WIN_EV_BELOW_THRESHOLD`
+    - `SHOW_EV_BELOW_THRESHOLD`
+    - `WIDE_EV_BELOW_THRESHOLD`
+    - `QUINELLA_EV_BELOW_THRESHOLD`
+    - `EXACTA_EV_BELOW_THRESHOLD`
 - `no_bet_reason_label` (`string | null`):
   - `no_bet_reason_code` の表示ラベル
 - `no_bet_next_action` (`string | null`):
   - `no_bet_reason_code` に対する推奨次アクション
 - `no_bet_reason_code_by_bet_type` (`object | null`):
   - `NO_BET` 時は任意
-  - キー: `win`, `show`, `wide`
+  - キー: `win`, `show`, `wide`, `quinella`, `exacta`
   - 値: 当該券種の見送り理由コード
 - `no_bet_reason_label_by_bet_type` (`object | null`):
   - `NO_BET` 時は任意
-  - キー: `win`, `show`, `wide`
+  - キー: `win`, `show`, `wide`, `quinella`, `exacta`
   - 値: 当該券種の見送り理由ラベル
 - `no_bet_next_action_by_bet_type` (`object | null`):
   - `NO_BET` 時は任意
-  - キー: `win`, `show`, `wide`
+  - キー: `win`, `show`, `wide`, `quinella`, `exacta`
   - 値: 当該券種の推奨次アクション
 - `no_bet_status_by_bet_type` (`object | null`):
   - `NO_BET` 時は任意
-  - キー: `win`, `show`, `wide`
+  - キー: `win`, `show`, `wide`, `quinella`, `exacta`
   - 値: `warn` または `stop`
 - `no_bet_reason` (`string | null`):
   - `NO_BET` 時は必須
@@ -300,12 +305,12 @@
 - `horse_number` (`integer`)
 - `horse_name` (`string`)
 - `horse_number_2` (`integer | null`)
-  - 組み合わせ券（現行は `wide`）の第2対象馬番
+  - 組み合わせ券（`wide` / `quinella` / `exacta`）の第2対象馬番
   - 単勝/複勝は `null`
 - `horse_name_2` (`string | null`)
-  - 組み合わせ券（現行は `wide`）の第2対象馬名
+  - 組み合わせ券（`wide` / `quinella` / `exacta`）の第2対象馬名
   - 単勝/複勝は `null`
-- `bet_type` (`"win" | "show" | "wide"`)
+- `bet_type` (`"win" | "show" | "wide" | "quinella" | "exacta"`)
 - `confidence` (`number`, 0.0-1.0)
 - `expected_return_index` (`number`)
 - `recommended_bet_unit` (`integer`, 最小 100)
@@ -313,8 +318,9 @@
 
 表示契約:
 
-1. `bet_type=wide` かつ `horse_number_2` が存在する場合、UI は `A番 馬名A - B番 馬名B` 形式で表示すること。
-2. それ以外の券種は `A番 馬名A` 形式で表示すること。
+1. `bet_type=wide` または `bet_type=quinella` かつ `horse_number_2` が存在する場合、UI は `A番 馬名A - B番 馬名B` 形式で表示すること。
+2. `bet_type=exacta` かつ `horse_number_2` が存在する場合、UI は `A番 馬名A -> B番 馬名B` 形式で表示すること。
+3. それ以外の券種は `A番 馬名A` 形式で表示すること。
 
 ### 10.4 `POST /api/races/{race_id}/refresh`（implemented）
 
@@ -501,3 +507,59 @@
    - `src/vanguard/services/prediction_service.py`
    - `docs/architecture/betting-optimization-design.md` §6, §8, §17
    - `tests/unit/test_prediction_api.py`
+
+### 10.12 リアルタイム ML 推論規約（2026-03-19 制定）
+
+#### 10.12.1 概要
+
+`POST /api/races/{race_id}/predict` は、以下の 3 段階で予測ソースを選択する。
+
+| 優先度 | ソース           | `strategy_name`          | 条件                                       |
+| ------ | ---------------- | ------------------------ | ------------------------------------------ |
+| 1      | パイプライン CSV | `portfolio_opt_pipeline` | `predictions_meta.csv` に `race_id` が存在 |
+| 2      | リアルタイム ML  | `portfolio_opt_realtime` | モデル保存済み + DB から特徴量生成に成功   |
+| 3      | オッズ近似       | `portfolio_opt_fallback` | 上記いずれも利用不可                       |
+
+#### 10.12.2 リアルタイム推論の入出力契約
+
+入力:
+
+- `race_id`（パスパラメータ）
+- DB 上に当該レースの出馬データが存在すること
+- `artifacts/models/stage1_model.joblib` が存在すること
+
+出力:
+
+- 通常の `PredictionResultPayload` と同一スキーマ
+- `strategy_summary.strategy_name = "portfolio_opt_realtime"`
+- `strategy_summary.source_path = null`（CSV 由来でないため）
+- `fallback_used = false`
+
+#### 10.12.3 エラー時の動作
+
+リアルタイム推論の各段階で失敗した場合の動作:
+
+| 失敗箇所       | 動作                                 |
+| -------------- | ------------------------------------ |
+| モデル未保存   | リアルタイム推論をスキップし次段階へ |
+| DB 接続失敗    | リアルタイム推論をスキップし次段階へ |
+| 特徴量生成失敗 | リアルタイム推論をスキップし次段階へ |
+| モデル推論失敗 | リアルタイム推論をスキップし次段階へ |
+
+いずれの場合も HTTP エラーにはならず、次の優先度のソースにフォールバックする。
+
+#### 10.12.4 モデル管理の環境変数
+
+| 環境変数              | デフォルト値       | 説明                           |
+| --------------------- | ------------------ | ------------------------------ |
+| `VANGUARD_MODELS_DIR` | `artifacts/models` | モデルアーティファクトの保存先 |
+
+#### 10.12.5 変更時の同時更新先
+
+リアルタイム推論のスキーマ・動作を変更した場合は以下を同時更新する。
+
+- `src/vanguard/services/inference_engine.py`
+- `src/vanguard/services/realtime_features.py`
+- `docs/architecture/system-design.md` §10.8.1
+- `docs/architecture/betting-optimization-design.md` §16.2.1, §17.6
+- `docs/analysis/operations-guide.md` Part 4

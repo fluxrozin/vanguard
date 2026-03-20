@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import numbers
 import re
 import subprocess
 import tomllib
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
@@ -20,6 +22,17 @@ from vanguard.analysis.portfolio_simulator import (
 )
 
 logger = structlog.get_logger()
+
+_BET_TYPES: tuple[str, str, str] = ("win", "show", "wide")
+_BET_TYPE_METRIC_KEYS: tuple[str, ...] = (
+    "n_bets",
+    "n_hits",
+    "hit_rate",
+    "total_bet",
+    "total_return",
+    "total_profit",
+    "roi",
+)
 
 
 @dataclass(frozen=True)
@@ -47,6 +60,231 @@ class WeeklyRunArtifacts:
     n_bets: int
     roi_proxy_corrected: float
     max_drawdown: float
+
+
+def _load_json_dict(path: Path) -> dict[str, object]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        msg = f"JSON が object 形式ではない: {path}"
+        raise ValueError(msg)
+    return data
+
+
+def _write_json_dict(path: Path, payload: dict[str, object]) -> None:
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _as_str_object_dict(value: object) -> dict[str, object]:
+    if not isinstance(value, dict):
+        return {}
+    return {str(k): v for k, v in value.items()}
+
+
+def _to_float(value: object, *, default: float = 0.0) -> float:
+    if isinstance(value, bool):
+        return float(value)
+    if isinstance(value, numbers.Real):
+        return float(value)
+    if isinstance(value, str):
+        raw = value.strip()
+        if not raw:
+            return default
+        try:
+            return float(raw)
+        except ValueError:
+            return default
+    return default
+
+
+def _to_int(value: object, *, default: int = 0) -> int:
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, numbers.Integral):
+        return int(value)
+    if isinstance(value, numbers.Real):
+        return int(value)
+    if isinstance(value, str):
+        raw = value.strip()
+        if not raw:
+            return default
+        try:
+            return int(float(raw))
+        except ValueError:
+            return default
+    return default
+
+
+def _normalize_metrics_by_bet_type(raw_metrics: dict[str, object]) -> dict[str, dict[str, float | int]]:
+    normalized: dict[str, dict[str, float | int]] = {}
+    for bet_type in _BET_TYPES:
+        value = raw_metrics.get(bet_type, {})
+        metric = _as_str_object_dict(value)
+        metric_out: dict[str, float | int] = {}
+        for key in _BET_TYPE_METRIC_KEYS:
+            raw = metric.get(key, 0)
+            if key in {"n_bets", "n_hits", "total_bet", "total_return", "total_profit"}:
+                metric_out[key] = _to_int(raw)
+            else:
+                metric_out[key] = _to_float(raw)
+        normalized[bet_type] = metric_out
+    return normalized
+
+
+def _sync_metrics_by_bet_type_into_run_meta(*, run_meta_path: Path, metrics_by_bet_type_path: Path) -> None:
+    """run_meta.json へ券種別共通指標を同期する."""
+    if not run_meta_path.exists() or not metrics_by_bet_type_path.exists():
+        logger.warning(
+            "run_meta への券種別指標同期をスキップ",
+            run_meta_path=str(run_meta_path),
+            metrics_by_bet_type_path=str(metrics_by_bet_type_path),
+        )
+        return
+    run_meta = _load_json_dict(run_meta_path)
+    metrics_raw = _load_json_dict(metrics_by_bet_type_path)
+    metrics_normalized = _normalize_metrics_by_bet_type(metrics_raw)
+    run_meta["metrics_by_bet_type"] = metrics_normalized
+    run_meta["metrics_by_bet_type_source_path"] = str(metrics_by_bet_type_path)
+    run_meta["metrics_by_bet_type_updated_at"] = datetime.now(UTC).isoformat()
+    _write_json_dict(run_meta_path, run_meta)
+    logger.info("run_meta へ券種別共通指標を同期", run_meta_path=str(run_meta_path))
+
+
+def _infer_stage2_ab_target(*, variant_label: str, config_path: Path) -> str | None:
+    haystack = f"{variant_label} {config_path.stem} {config_path.name}".lower()
+    if "domain_guard" in haystack:
+        return "domain_guard"
+    if "burden_ratio" in haystack or "burden" in haystack:
+        return "burden_ratio"
+    return None
+
+
+def _classify_weekly_ab_status(*, delta_roi: float, delta_n_bets: int, delta_max_drawdown: float) -> str:
+    if delta_roi >= 0.0 and delta_n_bets >= 0 and delta_max_drawdown >= 0.0:
+        return "adopt_candidate"
+    if delta_roi < 0.0 and delta_n_bets < 0:
+        return "reject_candidate"
+    return "revalidate"
+
+
+def _build_stage2_feature_ab_decision(
+    *,
+    week_label: str,
+    runs: list[WeeklyRunArtifacts],
+    summary_csv_path: Path | None = None,
+) -> Path | None:
+    """Stage2 特徴量 A/B 判定を週次アーティファクトとして出力する."""
+    if len(runs) < 2:
+        return None
+    primary = runs[0]
+    targets: dict[str, dict[str, object]] = {}
+    for run in runs[1:]:
+        target = _infer_stage2_ab_target(variant_label=run.variant_label, config_path=run.config_path)
+        if target is None:
+            continue
+        delta_roi = float(run.roi_proxy_corrected - primary.roi_proxy_corrected)
+        delta_n_bets = int(run.n_bets - primary.n_bets)
+        delta_max_dd = float(run.max_drawdown - primary.max_drawdown)
+        weekly_status = _classify_weekly_ab_status(
+            delta_roi=delta_roi,
+            delta_n_bets=delta_n_bets,
+            delta_max_drawdown=delta_max_dd,
+        )
+        existing = targets.get(target)
+        existing_delta = _to_float(existing.get("weekly_delta_roi_proxy_corrected_vs_primary")) if existing else None
+        if existing_delta is None or delta_roi > existing_delta:
+            targets[target] = {
+                "target_feature": target,
+                "variant_label": run.variant_label,
+                "config_path": str(run.config_path),
+                "weekly_status": weekly_status,
+                "weekly_delta_roi_proxy_corrected_vs_primary": delta_roi,
+                "weekly_delta_n_bets_vs_primary": delta_n_bets,
+                "weekly_delta_max_drawdown_vs_primary": delta_max_dd,
+                "cumulative_status": "pending",
+                "cumulative_weeks_observed": 0,
+            }
+
+    if not targets:
+        return None
+
+    if summary_csv_path is not None and summary_csv_path.exists():
+        summary_df = pd.read_csv(summary_csv_path)
+        for _target, payload in targets.items():
+            if "variant_label" not in summary_df.columns or "decision" not in summary_df.columns:
+                continue
+            variant_mask = summary_df["variant_label"].astype(str) == str(payload["variant_label"])
+            if not bool(variant_mask.any()):
+                continue
+            row = summary_df.loc[variant_mask].sort_values("weeks_observed", ascending=False).iloc[0]
+            decision = str(row.get("decision", "保留(週数不足)"))
+            weeks_observed = _to_int(row.get("weeks_observed", 0))
+            if decision == "候補(維持可)":
+                cumulative_status = "adopt_candidate"
+            elif decision == "候補(不利)":
+                cumulative_status = "reject_candidate"
+            else:
+                cumulative_status = "pending"
+            payload["cumulative_status"] = cumulative_status
+            payload["cumulative_weeks_observed"] = weeks_observed
+
+    for payload in targets.values():
+        cumulative_status = str(payload["cumulative_status"])
+        weekly_status = str(payload["weekly_status"])
+        payload["final_status"] = cumulative_status if cumulative_status != "pending" else weekly_status
+
+    decision = {
+        "week_label": week_label,
+        "generated_at": datetime.now(UTC).isoformat(),
+        "targets": targets,
+    }
+    output_dir = Path("artifacts/monitoring/mvp_weekly")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    latest_path = output_dir / "stage2_feature_ab_decision.json"
+    weekly_path = output_dir / f"{week_label}_stage2_feature_ab_decision.json"
+    _write_json_dict(latest_path, decision)
+    _write_json_dict(weekly_path, decision)
+    logger.info(
+        "Stage2特徴量A/B判定を出力",
+        latest_path=str(latest_path),
+        weekly_path=str(weekly_path),
+        targets=list(targets.keys()),
+    )
+    return latest_path
+
+
+def _append_stage2_feature_ab_decision_to_weekly_outputs(
+    *,
+    week_label: str,
+    decision_path: Path,
+    weekly_summary_path: Path,
+    progress_path: Path,
+) -> None:
+    if not decision_path.exists():
+        return
+    decision = _load_json_dict(decision_path)
+    decision_targets = _as_str_object_dict(decision.get("targets", {}))
+    if weekly_summary_path.exists():
+        weekly = _load_json_dict(weekly_summary_path)
+        weekly["stage2_feature_ab_decision"] = decision_targets
+        weekly["stage2_feature_ab_decision_path"] = str(decision_path)
+        _write_json_dict(weekly_summary_path, weekly)
+    if progress_path.exists():
+        progress = _load_json_dict(progress_path)
+        entries_raw = progress.get("entries", [])
+        entries: list[dict[str, object]] = []
+        if isinstance(entries_raw, list):
+            for entry in entries_raw:
+                normalized = _as_str_object_dict(entry)
+                if not normalized:
+                    continue
+                if str(normalized.get("week_label", "")) == week_label:
+                    normalized["stage2_feature_ab_decision"] = decision_targets
+                    normalized["stage2_feature_ab_decision_path"] = str(decision_path)
+                entries.append(normalized)
+            progress["entries"] = entries
+        progress["latest_stage2_feature_ab_decision"] = decision_targets
+        progress["latest_stage2_feature_ab_decision_path"] = str(decision_path)
+        _write_json_dict(progress_path, progress)
 
 
 def _parse_args() -> argparse.Namespace:
@@ -203,22 +441,24 @@ def _extract_weekly_metrics(
     best = run_meta.get("best_scenario", {})
     if not isinstance(best, dict):
         best = {}
-    n_bets = int(best.get("n_bets", 0))
-    max_drawdown = float(best.get("max_drawdown", 0.0))
-    roi_proxy_corrected = float(run_meta.get("best_roi_proxy_corrected", 0.0))
+    best_obj = _as_str_object_dict(best)
+    n_bets = _to_int(best_obj.get("n_bets", 0))
+    max_drawdown = _to_float(best_obj.get("max_drawdown", 0.0))
+    roi_proxy_corrected = _to_float(run_meta.get("best_roi_proxy_corrected", 0.0))
 
     metrics_t30 = correction_summary.get("metrics_t30")
-    if isinstance(metrics_t30, dict):
-        if "n_bets" in metrics_t30:
-            n_bets = int(metrics_t30["n_bets"])
-        if "max_drawdown" in metrics_t30:
-            max_drawdown = float(metrics_t30["max_drawdown"])
-        if "roi" in metrics_t30:
-            roi_proxy_corrected = float(metrics_t30["roi"]) * float(cf_ref)
+    metrics_t30_obj = _as_str_object_dict(metrics_t30)
+    if metrics_t30_obj:
+        if "n_bets" in metrics_t30_obj:
+            n_bets = _to_int(metrics_t30_obj["n_bets"])
+        if "max_drawdown" in metrics_t30_obj:
+            max_drawdown = _to_float(metrics_t30_obj["max_drawdown"])
+        if "roi" in metrics_t30_obj:
+            roi_proxy_corrected = _to_float(metrics_t30_obj["roi"]) * float(cf_ref)
             return n_bets, roi_proxy_corrected, max_drawdown
 
     if "roi_t30_overlap" in correction_summary:
-        roi_proxy_corrected = float(correction_summary["roi_t30_overlap"]) * float(cf_ref)
+        roi_proxy_corrected = _to_float(correction_summary["roi_t30_overlap"]) * float(cf_ref)
 
     return n_bets, roi_proxy_corrected, max_drawdown
 
@@ -394,6 +634,72 @@ def _run_weekly_variant(
     )
 
 
+def _retrain_bet_type_calibrators(predictions_week_path: Path) -> None:
+    """最新 OOF データで券種別校正モデルを再学習する."""
+    try:
+        pred_df = pd.read_csv(predictions_week_path)
+        if pred_df.empty:
+            logger.warning("予測データが空のため校正モデル再学習をスキップ")
+            return
+
+        required = {"pred_proba", "post_final_position", "odds"}
+        missing = required - set(pred_df.columns)
+        if missing:
+            logger.warning("校正モデル再学習に必要な列が不足", missing=list(missing))
+            return
+
+        from vanguard.analysis.bet_type_calibrator import (
+            build_m3_calibration_dataset,
+            save_calibrators,
+            train_all,
+        )
+        from vanguard.analysis.data_loader import load_exacta_payouts, load_quinella_payouts, load_wide_payouts
+
+        if "place_payout" not in pred_df.columns:
+            pred_df["place_payout"] = 0
+
+        try:
+            wide_payouts = load_wide_payouts()
+        except Exception:
+            logger.warning("ワイド払戻データのロードに失敗、デフォルト共起係数を使用", exc_info=True)
+            wide_payouts = None
+
+        try:
+            quinella_payouts = load_quinella_payouts()
+        except Exception:
+            logger.warning("馬連払戻データのロードに失敗、近似式を使用", exc_info=True)
+            quinella_payouts = None
+
+        try:
+            exacta_payouts = load_exacta_payouts()
+        except Exception:
+            logger.warning("馬単払戻データのロードに失敗、近似式を使用", exc_info=True)
+            exacta_payouts = None
+
+        m3_dataset = build_m3_calibration_dataset(
+            pred_df,
+            quinella_payouts=quinella_payouts,
+            exacta_payouts=exacta_payouts,
+        )
+        if not m3_dataset.empty:
+            m3_dataset_path = Path("artifacts/models/m3_calibration_dataset_latest.csv")
+            m3_dataset_path.parent.mkdir(parents=True, exist_ok=True)
+            m3_dataset.to_csv(m3_dataset_path, index=False)
+            logger.info("M3校正データセットを保存", path=str(m3_dataset_path), rows=len(m3_dataset))
+
+        calibrators = train_all(
+            pred_df,
+            wide_payouts=wide_payouts,
+            quinella_payouts=quinella_payouts,
+            exacta_payouts=exacta_payouts,
+        )
+        output_dir = Path("artifacts/models")
+        save_calibrators(calibrators, output_dir)
+        logger.info("券種別校正モデル再学習を完了", output_dir=str(output_dir))
+    except Exception:
+        logger.warning("校正モデル再学習で予期しないエラーが発生", exc_info=True)
+
+
 def _run_portfolio_audit(
     *,
     week_label: str,
@@ -506,6 +812,14 @@ def main() -> None:
             predictions_week_path=primary.predictions_week_path,
             portfolio_config_path=Path(args.portfolio_config_path),
         )
+    if metrics_by_bet_type_path is not None:
+        _sync_metrics_by_bet_type_into_run_meta(
+            run_meta_path=primary.run_meta_path,
+            metrics_by_bet_type_path=metrics_by_bet_type_path,
+        )
+
+    # 4.6) bet-type calibrator retrain
+    _retrain_bet_type_calibrators(primary.predictions_week_path)
 
     # 5) weekly summary
     weekly_summary_path = _run_weekly_summary(
@@ -578,6 +892,7 @@ def main() -> None:
 
     shadow_report_csv: Path | None = None
     shadow_report_md: Path | None = None
+    stage2_ab_decision_path: Path | None = None
     if shadow_runs:
         shadow_report_csv, shadow_report_md = _build_shadow_comparison_report(
             week_label=args.week_label,
@@ -597,6 +912,18 @@ def main() -> None:
             md_path=str(shadow_report_md),
             variants=len(shadow_runs) + 1,
         )
+        stage2_ab_decision_path = _build_stage2_feature_ab_decision(
+            week_label=args.week_label,
+            runs=[primary, *shadow_runs],
+            summary_csv_path=Path("artifacts/monitoring/mvp_weekly/shadow_comparison/summary.csv"),
+        )
+        if stage2_ab_decision_path is not None:
+            _append_stage2_feature_ab_decision_to_weekly_outputs(
+                week_label=args.week_label,
+                decision_path=stage2_ab_decision_path,
+                weekly_summary_path=weekly_summary_path,
+                progress_path=Path("artifacts/monitoring/mvp_weekly/progress.json"),
+            )
 
     logger.info(
         "週次パイプラインが完了",
@@ -608,6 +935,7 @@ def main() -> None:
         count_for_cg1=bool(args.count_for_cg1),
         shadow_report_csv=str(shadow_report_csv) if shadow_report_csv else "",
         shadow_report_md=str(shadow_report_md) if shadow_report_md else "",
+        stage2_feature_ab_decision_path=str(stage2_ab_decision_path) if stage2_ab_decision_path else "",
     )
 
 
