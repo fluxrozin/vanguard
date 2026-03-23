@@ -1018,6 +1018,7 @@ def run(config_path: Path, output_root: Path) -> Path:
         catboost_params=(cfg.model.catboost_params if cfg.model.catboost_params else None),
         ranking_aux_mode=cfg.model.ranking_aux_mode,
         ranking_aux_weight=cfg.model.ranking_aux_weight,
+        random_state=cfg.run.seed,
     )
     predictions = wf.predictions.copy()
 

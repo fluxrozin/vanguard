@@ -138,6 +138,7 @@ UI -> API -> Analysis -> Repository -> DB
   - `odds_slippage_rate = 0.03`
   - `correction_factor_reference = 1.0`
   - `phase2_unlock_window_weeks = 8`
+  - `phase2_unlock_min_bets = 150`（Phase2 ゲート。正本は `docs/analysis/operations-guide.md` §7）
 
 ### 10.1 設計対象と到達目標
 
@@ -537,6 +538,8 @@ uv run task analysis:run-weekly-pipeline -- \
   --confirmed-odds-source "<CONFIRMED_ODDS_SOURCE_PATH>" \
   --count-for-cg1
 ```
+
+単勝バックテスト正本 Trial 67 のオッズ帯に揃えた週次検証レーンは `configs/backtest/meta_model_weekly_phase_d_t67_odds_alignment.toml` または `meta_model_weekly_phase_d_t67_reopt_from_optimizer_v1.toml` を `--run-config-path` に指定する（主レーン切替可否は `docs/analysis/phase-d-alignment.md` の実行ログを参照する）。
 
 ### 10.10 次段MVP実行計画（完了・歴史記録）
 

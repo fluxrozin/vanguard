@@ -12,4 +12,3 @@
 - 許容差分: `1.0e-06`
 - 2024_2025: `pass=True` / checked_runs=0 / artifact_consistency_pass=True
 - 2023_2024: `pass=True` / checked_runs=0 / artifact_consistency_pass=True
-

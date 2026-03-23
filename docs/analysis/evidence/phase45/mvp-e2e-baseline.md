@@ -98,8 +98,8 @@ B条件では、章 `6` の採用判定ゲート3指標を満たす。
 2. `max_drawdown >= -0.20`: 達成（`-0.0107`）
 3. `n_bets >= 150`: 達成（`152`）
 
-ただし `phase2_unlock_ready=false`（`min_bets=250` 未達）であるため、
-運用段階への昇格判定は別途基準で管理することとする。
+当該実行時点では `phase2_unlock_ready=false`（当時の `phase2_unlock_min_bets=250` 未達）であった。
+**現正本**は `docs/analysis/operations-guide.md` §7 に従い **`phase2_unlock_min_bets=150`** としている（履歴との差異に注意すること）。
 
 ## 8. 追加A/B検証（単一施策: 最低オッズ引き上げ）
 

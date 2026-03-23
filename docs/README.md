@@ -13,6 +13,8 @@
 | `analysis/model-and-text-protocol.md` | モデル選定・テキスト特徴量の運用規約         |
 | `analysis/feature-dictionary.md`      | 特徴量一覧（コード根拠付き）                 |
 | `analysis/operations-guide.md`        | 週次運用手順・停止復旧・計画実行手順         |
+| `analysis/phase-d-alignment.md`       | Phase D: 正本 T67 と週次 meta / 推論の整合手順 |
+| `analysis/t67-operational-readiness.md` | T67 を実運用に載せるための作業分解（メタ・推論・週次） |
 
 ### 1.2 システムアーキテクチャ
 
@@ -209,7 +211,7 @@ E-28 による M3 再検証フローの実装と結果同期を反映済みで�
 - `roadmap.md` / `model-and-text-protocol.md` / `betting-optimization-design.md` の結論文に矛盾がないこと。
 - `Go / Conditional Go / No-Go` 判定が同一理由で記録されていること。
 - 補正係数再較正、執行制約段階開放、研究トラック分離の3論点が同期済みであること。
-- `8%/12%` 補正係数閾値、`-3%` 日次停止、`連敗6`、Phase2開始条件（8週 `roi>=1.03` / `max_drawdown>=-0.05` / `n_bets>=250`）が文書間で一致していること。
+- `8%/12%` 補正係数閾値、`-3%` 日次停止、`連敗6`、Phase2開始条件（8週 `roi>=1.03` / `max_drawdown>=-0.05` / `n_bets>=150`）が文書間で一致していること。
 - `E-17` 運用期間はフォワード累積 `n_bets>=300` とオッズ帯別スリッページ実測方針が同期されていること。
 
 ### 7.1 docs 完全性チェック

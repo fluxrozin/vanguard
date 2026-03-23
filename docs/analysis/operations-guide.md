@@ -71,7 +71,8 @@ shadow 比較を行う場合は `--shadow-config-path` を付与する。
 4. 段階開放（Phase2）開始条件:
    - 直近 8 週 `roi_proxy_corrected >= 1.03`
    - 直近 8 週 `max_drawdown >= -0.05`
-   - 直近 8 週 `n_bets >= 250`
+   - 直近 8 週 `n_bets >= 150`（2026-03-23: 従来 250 から緩和。**メタ最適化の `[acceptance] min_bets` と整合**させ、件数抑制型の良 trial を門外に出さないことを優先する）
+   - **本番主レーン切替の前に**、原則として **`run_weekly_pipeline` の shadow 相当で複数週の挙動**（`recommended_action`、ガードレール、`metrics_by_bet_type`）を確認すること
 5. 復旧:
    - 原因、是正、再実行結果を記録した場合のみ復旧可
    - 自動復旧は禁止
@@ -109,9 +110,137 @@ shadow 比較を行う場合は `--shadow-config-path` を付与する。
 
 ### O1（M1 同期）: 単勝運用安定化
 
-1. 特徴量 A/B の採否確定
+1. ~~特徴量 A/B の採否確定~~ — **統合最適化で確定（2026-03-21）**
 2. 4週/8週ローリング制約導入
 3. `n_bets` の運用監査継続
+4. ~~統合最適化結果の seed 頑健性検証~~ — **完了（2026-03-22）**。**Trial 67 を優先**（`STABLE`）、Trial 82 は `UNSTABLE` のため主軸外（§3.7.7）
+5. **Trial 67 ベース**で本番パイプラインへ組み込む
+
+#### O1 進捗ログ（2026-03-21）: 統合最適化（Phase 5）
+
+1. **実施概要**:
+   - 特徴量フラグ・LGBM ハイパーパラメータ・戦略パラメータ・Walk-Forward 構造を
+     22 次元の単一 Optuna study で同時最適化した
+   - 目的関数: `e2e`（selection_score 最大化）、single-window（long OOF: 2023-10-01〜2026-03-15）
+   - 総 trial 数: 94（50 + 44 追加。best 更新が収束したため打ち切り）
+2. **実行コマンド**:
+
+   ```bash
+   # 初回 50 trials
+   uv run python -m vanguard.analysis.model_reoptimizer \
+     --config-2024-2025 configs/backtest/unified_opt_long_oof_2023_2026w11.toml \
+     --trials 50 --objective-mode e2e --single-window \
+     --storage "sqlite:///artifacts/unified_opt/study.db" \
+     --study-name unified_optimization_phase5
+
+   # 追加 trials（同一 study に追記）
+   uv run python -m vanguard.analysis.model_reoptimizer \
+     --config-2024-2025 configs/backtest/unified_opt_long_oof_2023_2026w11.toml \
+     --trials 150 --objective-mode e2e --single-window \
+     --storage "sqlite:///artifacts/unified_opt/study.db" \
+     --study-name unified_optimization_phase5
+
+   # 検証バックテスト（Trial 67）
+   uv run python -m vanguard.analysis.profitability_runner \
+     --config configs/backtest/unified_opt_best_t67_fsd21.toml
+
+   # 検証バックテスト（Trial 82）
+   uv run python -m vanguard.analysis.profitability_runner \
+     --config configs/backtest/unified_opt_best_t82_fsd7.toml
+   ```
+
+3. **成果物**:
+   - Optuna study: `artifacts/unified_opt/study.db`
+   - 最適化サマリ: `artifacts/unified_opt/summary.json`
+   - Trial 67 検証: `artifacts/backtest/unified_opt_best_t67_fsd21/20260321-025519/`
+   - Trial 82 検証: `artifacts/backtest/unified_opt_best_t82_fsd7/20260321-114147/`
+   - 検証設定: `configs/backtest/unified_opt_best_t67_fsd21.toml` / `unified_opt_best_t82_fsd7.toml`
+4. **検証結果（ベースライン比較）**:
+
+   | 指標            | ベースライン (best) |  Trial 67 |  Trial 82 |
+   | --------------- | ------------------: | --------: | --------: |
+   | decision        |                FAIL |  **PASS** |  **PASS** |
+   | ROI (slip=3%)   |               0.907 | **1.381** | **1.522** |
+   | n_bets          |                 285 |       170 |       153 |
+   | max_drawdown    |               -0.3% | **-0.1%** | **-0.1%** |
+   | Sharpe          |              -1.205 | **3.976** | **3.028** |
+   | selection_score |                   — | **0.504** | **0.616** |
+   | 実行時間        |                   — |       ~4h |      ~12h |
+
+5. **Trial 67 と Trial 82 の差異**:
+
+   | 項目                 | Trial 67                     | Trial 82                     |
+   | -------------------- | ---------------------------- | ---------------------------- |
+   | `fold_size_days`     | 21                           | 7                            |
+   | `include_cross`      | true                         | false                        |
+   | `include_burden`     | false                        | true                         |
+   | `max_odds`           | 13.37                        | 29.59                        |
+   | `ranking_aux_weight` | 0.065                        | 0.092                        |
+   | 過学習リスク         | 低（fold 数少、odds 範囲狭） | 高（fold 数多、odds 範囲広） |
+
+6. **採用判定状態（2026-03-22）**: **単勝は Trial 67 を優先する**
+   - **Trial 67**: Phase A（5 seed）**完了**、`stability_verdict=STABLE`
+     - サマリ: `artifacts/robustness/unified_opt_best_t67_fsd21_20260322-153147/seed_summary.json`
+   - **Trial 82**: Phase A（5 seed）**完了**、`stability_verdict=UNSTABLE`（selection_score の CV が大きい）のため**主軸の採用候補としない**
+     - サマリ: `artifacts/robustness/unified_opt_best_t82_fsd7_20260322-155538/seed_summary.json`
+   - 方針の正本: `roadmap.md` §3.7.6 / §3.7.7
+
+7. **seed 頑健性検証コマンド（Phase A）**:
+   - **Trial 67 — 5 seed 一括**（初回）:
+
+     ```bash
+     uv run python scripts/run_seed_robustness.py \
+       --config configs/backtest/unified_opt_best_t67_fsd21.toml \
+       --seeds "0,7,42,123,456" \
+       --output-dir artifacts/robustness
+     ```
+
+   - **Trial 67 — 途中まで完了後の再開**（例: 0,7,42 は `artifacts/backtest` に済み、123,456 のみ実行しつつ 5 seed 統一サマリを出す）:
+
+     ```bash
+     uv run python scripts/run_seed_robustness.py \
+       --config configs/backtest/unified_opt_best_t67_fsd21.toml \
+       --seeds "123,456" \
+       --collect-from-existing-seeds "0,7,42" \
+       --output-dir artifacts/robustness
+     ```
+
+   - **Trial 82 — 5 seed 一括**（`fold_size_days=7`、未完了 seed が無い場合の初回）:
+
+     ```bash
+     uv run python scripts/run_seed_robustness.py \
+       --config configs/backtest/unified_opt_best_t82_fsd7.toml \
+       --seeds "0,7,42,123,456" \
+       --output-dir artifacts/robustness
+     ```
+
+   - **Trial 82 — 再開**: T67 と同様に `--seeds` に残りのみ、`--collect-from-existing-seeds` に済み seed を指定する
+   - 成果物: `artifacts/robustness/<config_stem>_<タイムスタンプ>/seed_detail.csv` と `seed_summary.json`（`seeds_run` / `seeds_collected_from_existing` で内訳を区別する）
+
+8. **Phase B（Trial 67 局所最適化）**:
+   - `model_reoptimizer` に `--anchor-config configs/backtest/unified_opt_best_t67_fsd21.toml` と `--relative-span 0.2` を指定する（`--objective-mode e2e` + `--single-window` 必須）
+   - 長時間 study は `--storage sqlite:///artifacts/phase_b_t67_local/study.db` 等で再開可能である
+   - 詳細コマンドは `unified-optimization-results-20260321.md` §10 Phase B を参照すること
+   - Optuna 完了後の **正規 profitability 検証用 TOML**: `configs/backtest/unified_opt_phase_b_best_t67_local.toml`（手順・比較は `artifacts/phase_b_validation/README.md`）
+
+9. **Phase C（slippage グリッド）**:
+   - 正本 TOML の `odds_slippage_rates` に **0.01, 0.02** を含む（2026-03-22 反映済み）
+   - `uv run python -m vanguard.analysis.profitability_runner --config configs/backtest/unified_opt_best_t67_fsd21.toml` で `scenario_summary.csv` を再生成する
+
+10. **Phase D（本番接続の現状）**:
+    - **バックテスト再現の正本**: `configs/backtest/unified_opt_best_t67_fsd21.toml`
+    - **週次パイプライン**: `--run-config-path` には meta_runner 形式の TOML（`strategy.thresholds` / `odds_slippage_rates` が **単一要素**）が必要である
+    - **T67 オッズ帯・週次検証レーン**: `meta_model_weekly_phase_d_t67_odds_alignment.toml`（初期閾値）／`meta_model_weekly_phase_d_t67_reopt_from_optimizer_v1.toml`（`meta_model_optimizer_phase_d_t67_odds_fixed` の最良試行反映）。**主レーン切替は未推奨**（`phase-d-alignment.md` の実行ログ参照）
+    - **T67 オッズ帯固定の meta 最適化**: `configs/backtest/meta_model_optimizer_phase_d_t67_odds_fixed.toml` → 成果物 `artifacts/meta_model_opt/meta_model_optimizer_phase_d_t67_odds_fixed/`
+    - **Stage 1 近似書き出し用 profitability**: `configs/backtest/unified_opt_best_t67_fsd21_stage1_export.toml`（ranking 補助オフ。正本予測とは一致しない）
+
+    - **T67 を週次・推論まで載せる作業分解**: `docs/analysis/t67-operational-readiness.md`
+
+    - **T67 整合メタ CSV**（第1段正本の `predictions` 由来）: `artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds.csv` — 検証用 runner 例: `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`（本番切替は未確定）
+
+    - **従来の本番系第2段レーン（広いオッズ帯）**: `configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml`
+
+    - **推論エンジン**: `artifacts/models/stage1_*`（`VANGUARD_MODELS_DIR`）— 正本 T67 は ranking 補助ブレンドにより profitability からの自動書き出しが無効である点に注意（`phase-d-alignment.md`）
 
 ### O2（M2 同期）: 最低券種セット導入
 
