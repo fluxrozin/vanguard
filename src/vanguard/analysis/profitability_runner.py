@@ -934,6 +934,8 @@ def save_model_artifacts(artifacts: ModelArtifacts, output_dir: Path) -> Path:
         - stage1_calibrator.joblib: キャリブレーター (Isotonic/Platt)
         - stage1_te_maps.joblib: Target Encoding マッピング + 全体平均
         - stage1_feature_columns.json: 特徴量カラムリスト
+        - stage1_ranker.joblib: 補助 LambdaRank (`ranking_aux_mode=blend` かつ非アンサンブル時のみ)
+        - stage1_ranking_aux.json: `ranking_aux_mode` / `ranking_aux_weight`
     """
     import joblib
 
@@ -969,6 +971,28 @@ def save_model_artifacts(artifacts: ModelArtifacts, output_dir: Path) -> Path:
         encoding="utf-8",
     )
     logger.info("特徴量カラムリストを保存", path=str(columns_path), n_columns=len(artifacts.feature_columns))
+
+    if artifacts.ranking_ranker is not None:
+        ranker_path = output_dir / "stage1_ranker.joblib"
+        joblib.dump(artifacts.ranking_ranker, ranker_path)
+        aux_path = output_dir / "stage1_ranking_aux.json"
+        aux_path.write_text(
+            json.dumps(
+                {
+                    "ranking_aux_mode": artifacts.ranking_aux_mode,
+                    "ranking_aux_weight": float(artifacts.ranking_aux_weight),
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        logger.info(
+            "補助 ranker を保存",
+            path=str(ranker_path),
+            ranking_aux_mode=artifacts.ranking_aux_mode,
+            ranking_aux_weight=float(artifacts.ranking_aux_weight),
+        )
 
     return output_dir
 

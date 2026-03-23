@@ -438,6 +438,7 @@ DB から特徴量を生成し、ML 予測を実行可能となった。
          stage1_calibrator.joblib
          stage1_te_maps.joblib
          stage1_feature_columns.json
+         (任意) stage1_ranker.joblib + stage1_ranking_aux.json  # ranking_aux blend かつ非アンサンブル時
 
 [API リクエスト時]
   POST /api/races/{race_id}/predict
@@ -453,7 +454,8 @@ DB から特徴量を生成し、ML 予測を実行可能となった。
           b. inference_engine.predict_race(race_id)
              -> _load_engine() (キャッシュ付きモデルロード)
              -> _apply_target_encoding()
-             -> model.predict_proba()
+             -> LGBM predict_proba()
+             -> (任意) LambdaRank スコアのレース内 softmax + ranking_aux 重みでブレンド
              -> _apply_calibration()
           c. prediction_service._build_realtime_candidates()
        3. モデルも未保存の場合 -> オッズ近似フォールバック
@@ -461,7 +463,7 @@ DB から特徴量を生成し、ML 予測を実行可能となった。
 
 #### モデルアーティファクト契約
 
-`artifacts/models/` に以下の 4 ファイルを保存する。
+`artifacts/models/` に **最低 4 ファイル**を保存する。`ranking_aux_mode=blend` かつ **CatBoost アンサンブル無効**の学習では **補助 ranker 2 ファイル**が追加される。
 
 | ファイル                      | 形式   | 内容                                  |
 | ----------------------------- | ------ | ------------------------------------- |
@@ -469,6 +471,8 @@ DB から特徴量を生成し、ML 予測を実行可能となった。
 | `stage1_calibrator.joblib`    | joblib | キャリブレータ + 手法名の dict        |
 | `stage1_te_maps.joblib`       | joblib | Target Encoding マッピング + 全体平均 |
 | `stage1_feature_columns.json` | JSON   | モデルが期待する特徴量カラム名リスト  |
+| `stage1_ranker.joblib`        | joblib | （任意）LGBMRanker（補助ブレンド用）  |
+| `stage1_ranking_aux.json`     | JSON   | （任意）`ranking_aux_mode` / `ranking_aux_weight` |
 
 モデルの再生成は `profitability_runner` を実行することで行う。
 Docker コンテナからは `./artifacts:/app/artifacts:ro` マウント経由で参照する。

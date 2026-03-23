@@ -18,6 +18,7 @@ import structlog
 
 from vanguard.analysis.bet_type_calibrator import BetTypeCalibrators, load_calibrators
 from vanguard.analysis.features import get_target_encoding_keys
+from vanguard.analysis.model import _softmax_by_race
 from vanguard.services.realtime_features import build_single_race_features
 
 logger = structlog.get_logger()
@@ -42,6 +43,9 @@ class _InferenceEngineState:
         te_maps: dict[str, pd.Series],
         te_global_mean: float,
         feature_columns: list[str],
+        ranking_ranker: Any | None = None,
+        ranking_aux_weight: float = 0.0,
+        ranking_aux_mode: str = "none",
     ) -> None:
         self.lgbm_model = lgbm_model
         self.calibrator = calibrator
@@ -49,6 +53,9 @@ class _InferenceEngineState:
         self.te_maps = te_maps
         self.te_global_mean = te_global_mean
         self.feature_columns = feature_columns
+        self.ranking_ranker = ranking_ranker
+        self.ranking_aux_weight = ranking_aux_weight
+        self.ranking_aux_mode = ranking_aux_mode
 
 
 def _resolve_models_dir() -> Path:
@@ -86,6 +93,29 @@ def _load_engine() -> _InferenceEngineState | None:
         if columns_path.exists():
             feature_columns = json.loads(columns_path.read_text(encoding="utf-8"))
 
+        ranking_ranker: Any | None = None
+        ranking_aux_weight = 0.0
+        ranking_aux_mode = "none"
+        aux_json_path = models_dir / "stage1_ranking_aux.json"
+        ranker_path = models_dir / "stage1_ranker.joblib"
+        if aux_json_path.exists() and ranker_path.exists():
+            try:
+                aux_payload = json.loads(aux_json_path.read_text(encoding="utf-8"))
+                ranking_aux_mode = str(aux_payload.get("ranking_aux_mode", "none"))
+                ranking_aux_weight = float(aux_payload.get("ranking_aux_weight", 0.0))
+                ranking_ranker = joblib.load(ranker_path)
+            except Exception:
+                logger.warning("補助 ranker の読込に失敗したため分類器のみ使用", exc_info=True)
+                ranking_ranker = None
+                ranking_aux_weight = 0.0
+                ranking_aux_mode = "none"
+        elif aux_json_path.exists() ^ ranker_path.exists():
+            logger.warning(
+                "stage1_ranking_aux.json と stage1_ranker.joblib の片方のみ存在するため補助ブレンドを無効化",
+                has_json=aux_json_path.exists(),
+                has_ranker=ranker_path.exists(),
+            )
+
         _cached_engine = _InferenceEngineState(
             lgbm_model=lgbm_model,
             calibrator=calibrator_data.get("calibrator"),
@@ -93,12 +123,17 @@ def _load_engine() -> _InferenceEngineState | None:
             te_maps=te_data.get("te_maps", {}),  # type: ignore[arg-type]
             te_global_mean=float(te_data.get("global_mean", 0.0)),  # type: ignore[arg-type]
             feature_columns=feature_columns,
+            ranking_ranker=ranking_ranker,
+            ranking_aux_weight=ranking_aux_weight,
+            ranking_aux_mode=ranking_aux_mode,
         )
+        rank_blend_on = ranking_ranker is not None and ranking_aux_mode == "blend" and ranking_aux_weight > 0.01
         logger.info(
             "推論エンジンをロード",
             model_path=str(model_path),
             n_features=len(feature_columns),
             calibration=_cached_engine.calibration_method,
+            ranking_aux_enabled=rank_blend_on,
         )
         return _cached_engine
 
@@ -154,10 +189,22 @@ def predict_race(race_id: str) -> list[tuple[int, float]] | None:
     x = feat_df[available_cols]
 
     try:
-        raw_proba = engine.lgbm_model.predict_proba(x)[:, 1]
+        raw_lgbm = engine.lgbm_model.predict_proba(x)[:, 1]
     except Exception:
         logger.warning("モデル推論に失敗", race_id=race_id, exc_info=True)
         return None
+
+    raw_proba = raw_lgbm
+    if engine.ranking_ranker is not None and engine.ranking_aux_mode == "blend" and engine.ranking_aux_weight > 0.01:
+        try:
+            rank_scores = engine.ranking_ranker.predict(x)
+            race_ids = feat_df["race_id"].astype(str).to_numpy()
+            rank_probs = _softmax_by_race(race_ids, np.asarray(rank_scores, dtype=np.float64))
+            w = float(engine.ranking_aux_weight)
+            raw_proba = (1.0 - w) * raw_lgbm + w * rank_probs
+        except Exception:
+            logger.warning("補助 rank ブレンドに失敗したため分類器のみ使用", race_id=race_id, exc_info=True)
+            raw_proba = raw_lgbm
 
     calibrated = _apply_calibration(raw_proba, engine)
 

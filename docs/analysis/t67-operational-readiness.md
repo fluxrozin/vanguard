@@ -16,7 +16,7 @@
 | profitability（T67） | **正本として優良**（seed STABLE、ゲート充足） |
 | メタデータセット | **T67 整合 CSV を 2026-03-23 に生成済み**（下記「実施済み」） |
 | メタ runner（Phase D の狭オッズ帯のみ・旧主系 CSV） | **ROI 1.0 未達**の局面あり（`phase-d-alignment.md`）。**T67 整合メタ CSV + burdon 再最適化レーン**は別途採用（合議 D1） |
-| `artifacts/models`（推論） | T67 は **ranking 補助ブレンド**のため profitability から **自動書き出し無効** |
+| `artifacts/models`（推論） | **非アンサンブル + ranking blend** の `profitability_runner` 完走で `stage1_*` + `stage1_ranker.joblib` を保存可能。推論は `inference_engine` がブレンド再現（`phase-d-alignment.md`） |
 
 ---
 
@@ -168,17 +168,14 @@ uv run python -m vanguard.analysis.build_meta_dataset \
 
 ### B-2. 本番同等（中期）
 
-次のいずれかが必要である（**2026-03-24 時点では未実装**。優先度はロードマップ M1 と並行して検討する）。
+- **案1（推論パス拡張）**: **実装済み（2026-03-24）** — `profitability_runner` が `stage1_ranker.joblib` と `stage1_ranking_aux.json` を保存し、`inference_engine.predict_race` が **非アンサンブル + `ranking_aux_mode=blend`** のときに `run_walk_forward` と同式でブレンドする。**CatBoost アンサンブル併用**の正本では引き続きバンドル非保存である。
+- **案2（蒸留・単一モデル化）**: 未着手。ブレンド後を 1 本の LGBM で近似する場合の検討用。
 
-- **案1（推論パス拡張）**: `inference_engine` と `realtime_features` で **LGBM + ranking 補助ブレンド**を `model.py` / `profitability_runner` と同一定義で再現する。
-- **案2（アーティファクト新設）**: ブレンド後スコアを直接出力するモデル（または蒸留モデル）を **単一 `stage1_model.joblib`** として保存・ロードする。
+**運用上の残タスク**:
 
-**案1 を選ぶ場合の実装チェックリスト（順不同・すべて要検証）**:
-
-1. 補助 ranking 用の学習済みモデルと **`ranking_aux_weight` / `ranking_aux_mode`** を正本 TOML と同期して永続化する。
-2. `inference_engine` の推論で、本番と同一式の **確率ブレンド**を適用する（export オフ設定との差分をテストで固定する）。
-3. `prediction_service` のソース選択・校正・券種別出力が **ブレンド後 `pred_proba`** を前提として破綻しないことを確認する。
-4. 同一入力に対し、参照用のオフライン `predictions.csv`（またはサンプルレース）との **許容差分**を回帰テストで固定する。
+1. ~~正本 `unified_opt_best_t67_fsd21.toml` で `profitability_runner` を完走し、`artifacts/models` に `stage1_ranker.joblib` 等を生成する~~ — **実施例**: `artifacts/backtest/unified_opt_best_t67_fsd21/<タイムスタンプ>/` および **`artifacts/models/`** へ同期済み（ローカル再実行時は上書きに注意）。デプロイではコンテナの `VANGUARD_MODELS_DIR` をこの一式に合わせる。
+2. `prediction_service` / Web UI で **同一レースのオフライン `predictions.csv` と数値一致**を許容差つきで検証する（回帰テスト化推奨）。
+3. アンサンブル有効の trial 系を推論に載せる場合は **別設計**（案2 または二モデル推論の拡張）が必要である。
 
 ---
 

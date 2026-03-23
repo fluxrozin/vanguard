@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import numbers
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -17,6 +19,18 @@ import structlog
 from vanguard.analysis.data_loader import load_odds_t30_snapshot, load_race_entries
 
 logger = structlog.get_logger()
+
+
+def _as_float_loose(val: object) -> float:
+    """JSON/集計 dict 由来の object を float へ正規化する."""
+    if isinstance(val, bool):
+        return float(int(val))
+    if isinstance(val, numbers.Real):
+        return float(val)
+    if isinstance(val, str):
+        return float(val)
+    msg = f"float に変換できない型: {type(val).__name__}"
+    raise TypeError(msg)
 
 
 def _parse_args() -> argparse.Namespace:
@@ -199,8 +213,8 @@ def _compute_actual_slippage(
                 "slippage = (odds_t30 - odds_confirmed) / odds_t30; "
                 "正値=確定オッズが低い(不利)、負値=確定オッズが高い(有利)"
             ),
-            "t67_range_safe": t67_br is not None and t67_br["slippage_mean"] <= 0.03,
-            "t82_range_safe": t82_br is not None and t82_br["slippage_mean"] <= 0.03,
+            "t67_range_safe": t67_br is not None and _as_float_loose(t67_br["slippage_mean"]) <= 0.03,
+            "t82_range_safe": t82_br is not None and _as_float_loose(t82_br["slippage_mean"]) <= 0.03,
             "conclusion": (
                 "低~中オッズ帯(3-10倍)は slippage 概ね 0%~+3%、"
                 "中~高オッズ帯(10倍以上)は確定オッズが T-30 より高い傾向があり、"
@@ -238,7 +252,14 @@ def main() -> None:
         db_timeout_ms=args.db_timeout_ms,
         output_dir=output_dir,
     )
-    logger.info("Phase C-2 完了: 実測 slippage", mean=slippage_result["slippage_distribution"]["mean"])
+    slip_dist_raw: object = slippage_result["slippage_distribution"]
+    if isinstance(slip_dist_raw, dict):
+        slip_dict = cast(dict[str, object], slip_dist_raw)
+        raw_mean = slip_dict.get("mean")
+        slip_mean = _as_float_loose(raw_mean) if raw_mean is not None else float("nan")
+    else:
+        slip_mean = float("nan")
+    logger.info("Phase C-2 完了: 実測 slippage", mean=slip_mean)
 
 
 if __name__ == "__main__":

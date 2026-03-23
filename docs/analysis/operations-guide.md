@@ -268,7 +268,7 @@ uv run task analysis:run-weekly-shadow-batch -- \
     - **第2段メタ主レーン（合議 D1）**: `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`
     - **旧主レーン（監査・shadow 用）**: `configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml`
 
-    - **推論エンジン**: `artifacts/models/stage1_*`（`VANGUARD_MODELS_DIR`）— 正本 T67 は ranking 補助ブレンドにより profitability からの自動書き出しが無効である点に注意（`phase-d-alignment.md`）
+    - **推論エンジン**: `artifacts/models/stage1_*` および **`stage1_ranker.joblib` / `stage1_ranking_aux.json`**（存在時、`inference_engine` が ranking ブレンドを再現）。正本 T67 は **CatBoost アンサンブル無効**のためバンドル保存対象である（`phase-d-alignment.md`）
 
 ### O2（M2 同期）: 最低券種セット導入
 

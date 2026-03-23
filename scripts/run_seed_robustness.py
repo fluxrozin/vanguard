@@ -208,8 +208,8 @@ def _build_summary(
         },
     }
 
-    roi_cv = float(summary["roi"]["cv"])  # type: ignore[index]
-    score_cv = float(summary["selection_score"]["cv"])  # type: ignore[index]
+    roi_cv = float(summary["roi"]["cv"])
+    score_cv = float(summary["selection_score"]["cv"])
     if roi_cv < 0.10 and score_cv < 0.10:
         summary["stability_verdict"] = "STABLE"
     elif roi_cv < 0.15 and score_cv < 0.15:
@@ -314,7 +314,7 @@ def main() -> None:
 
     ok_rows = sorted(
         (r for r in detail_rows if r.get("status") == "OK"),
-        key=lambda r: int(r["seed"]),  # type: ignore[arg-type]
+        key=lambda r: int(r["seed"]),
     )
     if len(ok_rows) >= 2:
         summary = _build_summary(
