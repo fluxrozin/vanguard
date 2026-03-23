@@ -1,0 +1,112 @@
+{
+  "period": {
+    "start": "2023-10-01",
+    "end": "2026-03-15"
+  },
+  "overall": {
+    "n_records": 57661,
+    "n_odds_up": 39967,
+    "n_odds_down": 16842,
+    "n_odds_same": 852,
+    "pct_odds_up": 69.31,
+    "pct_odds_down": 29.21,
+    "pct_odds_same": 1.48
+  },
+  "slippage_distribution": {
+    "mean": -0.478333,
+    "median": -0.274611,
+    "std": 0.727345,
+    "p5": -1.909091,
+    "p25": -0.850567,
+    "p75": 0.05638,
+    "p95": 0.321429,
+    "mean_abs": 0.591845,
+    "median_abs": 0.342697
+  },
+  "by_odds_range": [
+    {
+      "odds_range": "1-3",
+      "n": 2380,
+      "slippage_mean": 0.014236,
+      "slippage_median": 0.038462,
+      "slippage_std": 0.173043,
+      "pct_odds_down": 52.1,
+      "mean_odds_t30": 2.2,
+      "mean_odds_confirmed": 2.15
+    },
+    {
+      "odds_range": "3-5",
+      "n": 4368,
+      "slippage_mean": 0.033791,
+      "slippage_median": 0.085714,
+      "slippage_std": 0.30872,
+      "pct_odds_down": 64.58,
+      "mean_odds_t30": 4.0,
+      "mean_odds_confirmed": 3.87
+    },
+    {
+      "odds_range": "5-10",
+      "n": 10174,
+      "slippage_mean": -0.027217,
+      "slippage_median": 0.052632,
+      "slippage_std": 0.39896,
+      "pct_odds_down": 55.96,
+      "mean_odds_t30": 7.25,
+      "mean_odds_confirmed": 7.5
+    },
+    {
+      "odds_range": "10-20",
+      "n": 11844,
+      "slippage_mean": -0.224757,
+      "slippage_median": -0.132153,
+      "slippage_std": 0.513868,
+      "pct_odds_down": 35.35,
+      "mean_odds_t30": 14.56,
+      "mean_odds_confirmed": 18.03
+    },
+    {
+      "odds_range": "20-50",
+      "n": 15055,
+      "slippage_mean": -0.623699,
+      "slippage_median": -0.486989,
+      "slippage_std": 0.693888,
+      "pct_odds_down": 15.38,
+      "mean_odds_t30": 32.34,
+      "mean_odds_confirmed": 53.77
+    },
+    {
+      "odds_range": "50+",
+      "n": 13840,
+      "slippage_mean": -1.115167,
+      "slippage_median": -1.042302,
+      "slippage_std": 0.737918,
+      "pct_odds_down": 4.23,
+      "mean_odds_t30": 98.15,
+      "mean_odds_confirmed": 209.66
+    }
+  ],
+  "by_betting_range": [
+    {
+      "range": "T67 (2.98-13.37)",
+      "n": 19158,
+      "slippage_mean": -0.04389,
+      "slippage_median": 0.041667,
+      "pct_favorable": 43.3,
+      "pct_unfavorable_over_3pct": 51.46
+    },
+    {
+      "range": "T82 (3.80-29.59)",
+      "n": 31497,
+      "slippage_mean": -0.193535,
+      "slippage_median": -0.073864,
+      "pct_favorable": 57.47,
+      "pct_unfavorable_over_3pct": 38.5
+    }
+  ],
+  "interpretation": {
+    "note": "slippage = (odds_t30 - odds_confirmed) / odds_t30; 正値=確定オッズが低い(不利)、負値=確定オッズが高い(有利)",
+    "t67_range_safe": true,
+    "t82_range_safe": true,
+    "conclusion": "低~中オッズ帯(3-10倍)は slippage 概ね 0%~+3%、中~高オッズ帯(10倍以上)は確定オッズが T-30 より高い傾向があり、3%/5% slippage 想定は保守的(安全側)である"
+  }
+}

@@ -1,0 +1,77 @@
+# T67 正本の predictions から再構築した Split Odds メタデータセットを入力とする runner。
+# 第2段ハイパラ・執行帯域は本番 burdon 設定と同一（pred_proba 分布の差分効果を切り分ける）。
+
+[run]
+name = "meta_model_t67_fsd21_aligned_split_odds_burdon_lane_v1"
+seed = 42
+
+[data]
+input_path = "artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds.csv"
+target_column = "target_return"
+aux_target_column = "is_profitable_bet"
+odds_snapshot = "t6"
+
+[period]
+train_start = "2023-10-01"
+test_end = "2026-03-15"
+fold_size_days = 30
+min_train_days = 120
+
+[model]
+objective = "huber"
+metric = "l1"
+n_estimators = 1061
+learning_rate = 0.01952527340174031
+max_depth = 5
+num_leaves = 61
+min_child_samples = 128
+min_child_weight = 0.001
+subsample = 0.8298509160493217
+colsample_bytree = 0.751732524558071
+reg_alpha = 46.87224805955989
+reg_lambda = 16.776621726915295
+early_stopping_rounds = 100
+
+[strategy]
+thresholds = [-0.754451197680808]
+odds_slippage_rates = [0.03]
+max_bets_per_race = 1
+min_odds = 5.0
+max_odds = 43.0
+fixed_bet_amount = 100
+trigger_mode = "race_top1"
+trigger_topk = 1
+trigger_daily_top_ratio = 0.05
+
+[strategy.band_slippage_rates]
+"3.5-10" = 0.03
+"10-30" = 0.03
+"30+" = 0.03
+
+[operations]
+correction_factor_reference = 1.0
+correction_factor_warn_drift_pct = 0.08
+correction_factor_stop_drift_pct = 0.12
+correction_factor_warn_consecutive_limit = 2
+bet_size_scale = 1.0
+auto_apply_weekly_recommendation = true
+weekly_progress_path = "artifacts/monitoring/mvp_weekly/progress.json"
+daily_stop_loss_rate = -1.01
+daily_stop_consecutive_losses = 6
+phase2_unlock_window_weeks = 8
+phase2_unlock_min_roi_proxy_corrected = 1.03
+phase2_unlock_max_drawdown = -0.05
+phase2_unlock_min_bets = 150
+manual_resume_required = true
+
+[text_embedding]
+enabled = true
+target_column = "kb_training_brief"
+target_columns = ["kb_training_brief"]
+n_components = 16
+pca_prefix = "emb_pca"
+min_samples_for_pca = 200
+
+[feature_control]
+drop_prefixes = []
+drop_columns = []

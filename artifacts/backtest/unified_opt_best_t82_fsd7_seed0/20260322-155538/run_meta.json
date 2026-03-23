@@ -1,0 +1,46 @@
+{
+  "run_name": "unified_opt_best_t82_fsd7_seed0",
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-03-22T15:55:38.477452",
+  "finished_at": "2026-03-22T16:05:25.371604",
+  "config_path": "artifacts/robustness/unified_opt_best_t82_fsd7_20260322-155538/config_seed0.toml",
+  "decision": "FAIL",
+  "reasons": [
+    "3%劣化時ROI不足: 0.999 < 1.000",
+    "件数不足: 94 < 150"
+  ],
+  "estimated_live_alpha": 0.9,
+  "break_even_alpha": 0.969295352323838,
+  "safety_margin_alpha": 0.06929535232383799,
+  "top_features": {
+    "log_odds": 615.8095238095239,
+    "implied_prob": 575.8809523809524,
+    "te_trainer_cd": 248.38095238095238,
+    "extra_eval_vs_market": 169.5,
+    "extra_eval_x_odds_rank": 154.66666666666666,
+    "te_jockey_cd": 150.16666666666666,
+    "popularity": 118.23809523809524,
+    "interval_days": 112.71428571428571,
+    "trainer_career_starts": 96.23809523809524,
+    "turn_vs_overall": 93.38095238095238
+  },
+  "roi_proxy_weighting": {
+    "mode": "none",
+    "max_odds_clip": 30.0,
+    "normalize_weights": true
+  },
+  "ranking_aux": {
+    "mode": "blend",
+    "weight": 0.091936
+  },
+  "regime_decision": {
+    "enabled": true,
+    "lookback_months": 3,
+    "regime_score": 25.0,
+    "suggested_mode": "offseason_lowrisk",
+    "window_start": "2025-12-16",
+    "window_end": "2026-03-15",
+    "threshold_winter_highev_min_score": 70.0,
+    "threshold_neutral_min_score": 45.0
+  }
+}

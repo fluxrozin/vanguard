@@ -85,7 +85,7 @@ class OperationsConfig(BaseModel):
     phase2_unlock_window_weeks: int = 8
     phase2_unlock_min_roi_proxy_corrected: float = 1.03
     phase2_unlock_max_drawdown: float = -0.05
-    phase2_unlock_min_bets: int = 250
+    phase2_unlock_min_bets: int = 150
     manual_resume_required: bool = True
     operation_mode: Literal["execute", "preview"] = "execute"
     operation_lane: Literal["t60", "t30"] = "t30"

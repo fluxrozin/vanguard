@@ -38,7 +38,7 @@
 
 - 補正係数ドリフト: `warn=0.08`, `stop=0.12`, `warn_consecutive_limit=2`
 - 日次停止: `daily_stop_loss_rate=-0.03`, `daily_stop_consecutive_losses=6`
-- Phase2 開放条件: `window_weeks=8`, `min_roi_proxy_corrected=1.03`, `max_drawdown=-0.05`, `min_bets=250`
+- Phase2 開放条件（実装当時の記録）: `window_weeks=8`, `min_roi_proxy_corrected=1.03`, `max_drawdown=-0.05`, `min_bets=250` → **現正本は `operations-guide.md` §7（`min_bets=150`）**
 - 停止解除: `manual_resume_required=true`
 
 ### 3.2 最適化ロジック接続

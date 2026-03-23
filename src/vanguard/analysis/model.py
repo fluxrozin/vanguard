@@ -165,11 +165,16 @@ def _compute_shap_importance(
     return dict(sorted(out.items(), key=lambda x: -x[1]))
 
 
-def _build_lgbm_classifier(params: dict[str, int | float] | None = None) -> lgb.LGBMClassifier:  # ty: ignore[possibly-missing-attribute]
+def _build_lgbm_classifier(
+    params: dict[str, int | float] | None = None,
+    *,
+    random_state: int = _RANDOM_STATE,
+) -> lgb.LGBMClassifier:  # ty: ignore[possibly-missing-attribute]
     """LightGBM 分類器を生成する.
 
     Args:
         params: ハイパーパラメータの上書き辞書。None の場合はデフォルト値を使用する。
+        random_state: 乱数シード。
     """
     defaults: dict[str, Any] = {
         "objective": "binary",
@@ -184,7 +189,7 @@ def _build_lgbm_classifier(params: dict[str, int | float] | None = None) -> lgb.
         "colsample_bytree": _COLSAMPLE_BYTREE,
         "reg_alpha": _REG_ALPHA,
         "reg_lambda": _REG_LAMBDA,
-        "random_state": _RANDOM_STATE,
+        "random_state": random_state,
         "n_jobs": -1,
     }
     if params:
@@ -192,8 +197,12 @@ def _build_lgbm_classifier(params: dict[str, int | float] | None = None) -> lgb.
     return lgb.LGBMClassifier(**defaults)  # ty: ignore[possibly-missing-attribute]
 
 
-def _build_lgbm_ranker() -> lgb.LGBMRanker:  # ty: ignore[possibly-missing-attribute]
-    """LightGBM ランキング学習器(LambdaRank)を生成する."""
+def _build_lgbm_ranker(*, random_state: int = _RANDOM_STATE) -> lgb.LGBMRanker:  # ty: ignore[possibly-missing-attribute]
+    """LightGBM ランキング学習器(LambdaRank)を生成する.
+
+    Args:
+        random_state: 乱数シード。
+    """
     return lgb.LGBMRanker(  # ty: ignore[possibly-missing-attribute]
         objective="lambdarank",
         metric="ndcg",
@@ -207,7 +216,7 @@ def _build_lgbm_ranker() -> lgb.LGBMRanker:  # ty: ignore[possibly-missing-attri
         colsample_bytree=_COLSAMPLE_BYTREE,
         reg_alpha=_REG_ALPHA,
         reg_lambda=_REG_LAMBDA,
-        random_state=_RANDOM_STATE,
+        random_state=random_state,
         n_jobs=-1,
         label_gain=[0, 1],
     )
@@ -362,6 +371,7 @@ def run_walk_forward(
     catboost_params: dict[str, int | float] | None = None,
     ranking_aux_mode: RankingAuxMode = "none",
     ranking_aux_weight: float = 0.0,
+    random_state: int = _RANDOM_STATE,
 ) -> WalkForwardResult:
     """Walk-Forward 検証を実行する(キャリブレーション補正付き).
 
@@ -393,6 +403,7 @@ def run_walk_forward(
         catboost_params: CatBoost ハイパーパラメータの上書き。
         ranking_aux_mode: 補助 Ranking の利用モード("none", "blend")。
         ranking_aux_weight: ranking_aux_mode="blend" 時の重み(0-1)。0 は無効。
+        random_state: LightGBM の乱数シード(デフォルト 42)。
 
     Returns:
         WalkForwardResult(予測値・フォールド結果・特徴量重要度)。
@@ -533,7 +544,7 @@ def run_walk_forward(
             max_odds_clip=roi_proxy_max_odds_clip,
             normalize_weights=roi_proxy_normalize_weights,
         )
-        model = _build_lgbm_classifier(lgbm_params)
+        model = _build_lgbm_classifier(lgbm_params, random_state=random_state)
         if sample_weight is not None:
             model.fit(
                 x_fit,
@@ -562,7 +573,7 @@ def run_walk_forward(
             train_groups = rank_train_df.groupby("race_id", sort=False).size().to_numpy()
             test_groups = rank_test_df.groupby("race_id", sort=False).size().to_numpy()
 
-            ranker = _build_lgbm_ranker()
+            ranker = _build_lgbm_ranker(random_state=random_state)
             ranker.fit(
                 x_train_rank,
                 y_train_rank,
@@ -827,6 +838,8 @@ def run_walk_forward_ranking(
     df: pd.DataFrame,
     target_col: str = "target_win",
     fold_size_days: int = 5,
+    *,
+    random_state: int = _RANDOM_STATE,
 ) -> WalkForwardResult:
     """Walk-Forward 検証(LambdaRank 版)を実行する.
 
@@ -837,6 +850,7 @@ def run_walk_forward_ranking(
         df: build_features() で特徴量を生成済みの DataFrame。
         target_col: ターゲットカラム名。
         fold_size_days: テスト期間のレース日数。
+        random_state: LightGBM の乱数シード(デフォルト 42)。
 
     Returns:
         WalkForwardResult(予測値・フォールド結果・特徴量重要度)。
@@ -895,7 +909,7 @@ def run_walk_forward_ranking(
         test_groups = test_df.groupby("race_id").size().values
 
         # LambdaRank 学習
-        ranker = _build_lgbm_ranker()
+        ranker = _build_lgbm_ranker(random_state=random_state)
         ranker.fit(
             x_train,
             y_train,
@@ -1094,7 +1108,7 @@ def run_walk_forward_ensemble(
         y_test = test_df[target_col]
 
         # --- LightGBM ---
-        lgbm_model = _build_lgbm_classifier()
+        lgbm_model = _build_lgbm_classifier(random_state=_RANDOM_STATE)
         lgbm_model.fit(
             x_fit,
             y_fit,

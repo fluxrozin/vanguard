@@ -1,9 +1,13 @@
-"""統合再最適化ランナー (Phase 5).
+"""統合再最適化ランナー (Phase 5 / Phase B).
 
 特徴量フラグ・モデルハイパーパラメータ・戦略パラメータ・構造パラメータを
 単一の Optuna study で同時最適化する。
 
-探索空間(約 22 次元):
+Phase B: `--anchor-config` を指定すると、既存の profitability TOML (例: Trial 67) を中心に
+`--relative-span` (既定 0.2 = ±20%) で狭窄探索する。`--objective-mode e2e` と
+`--single-window` の併用が必須である。
+
+探索空間(約 22 次元、フル探索時):
 - 特徴量フラグ: include_expanded, include_cross, include_sire_stats, include_mining, include_burden
 - モデル: calibration_method, lgbm_params(10個), roi_proxy_weight_mode, ranking_aux_weight
 - 戦略: min_odds, max_odds, max_bets_per_race
@@ -37,6 +41,7 @@ from vanguard.analysis.model import (
 from vanguard.analysis.profitability_runner import (
     AcceptanceConfig,
     BetType,
+    ProfitabilityConfig,
     StakingConfig,
     StrategyConfig,
     _apply_structured_comment_ablation,
@@ -190,12 +195,116 @@ def _params_from_trial(trial: optuna.Trial) -> TrialParams:
     )
 
 
+def _narrow_linear(center: float, global_lo: float, global_hi: float, span: float) -> tuple[float, float]:
+    """中心値の ±span 範囲をグローバル上下限と交差させる."""
+    lo = max(global_lo, center * (1.0 - span))
+    hi = min(global_hi, center * (1.0 + span))
+    if lo > hi:
+        return center, center
+    return lo, hi
+
+
+def _narrow_int(center: int, global_lo: int, global_hi: int, span: float) -> tuple[int, int]:
+    lo = max(global_lo, round(center * (1.0 - span)))
+    hi = min(global_hi, round(center * (1.0 + span)))
+    if lo > hi:
+        v = int(center)
+        return max(global_lo, min(v, global_hi)), max(global_lo, min(v, global_hi))
+    return lo, hi
+
+
+def _params_from_trial_around_anchor(
+    trial: optuna.Trial,
+    anchor: ProfitabilityConfig,
+    *,
+    relative_span: float,
+) -> TrialParams:
+    """Trial 67 等のアンカー設定の周辺のみを探索する(Phase B 局所最適化).
+
+    特徴量フラグ・fold_size_days・calibration はアンカー固定(Optuna には単一候補で記録)。
+    LGBM 連続・整数・戦略の min/max_odds・ranking_aux_weight のみ狭窄探索する。
+    """
+    span = relative_span
+    m = anchor.model
+    s = anchor.strategy
+    p = anchor.period
+    lp = dict(m.lgbm_params)
+
+    calibration_method = trial.suggest_categorical("calibration_method", [str(m.calibration_method)])
+    roi_proxy_weight_mode = trial.suggest_categorical("roi_proxy_weight_mode", [str(m.roi_proxy_weight_mode)])
+
+    include_expanded = bool(trial.suggest_categorical("include_expanded", [m.include_expanded]))
+    include_cross = bool(trial.suggest_categorical("include_cross", [m.include_cross]))
+    include_sire_stats = bool(trial.suggest_categorical("include_sire_stats", [m.include_sire_stats]))
+    include_mining = bool(trial.suggest_categorical("include_mining", [m.include_mining]))
+    include_burden = bool(trial.suggest_categorical("include_burden", [m.include_burden]))
+
+    fold_size_days = int(
+        trial.suggest_categorical("fold_size_days", [int(p.fold_size_days)]),
+    )
+
+    nl_lo, nl_hi = _narrow_int(int(lp["num_leaves"]), 15, 63, span)
+    md_lo, md_hi = _narrow_int(int(lp["max_depth"]), 4, 8, span)
+    mcs_lo, mcs_hi = _narrow_int(int(lp["min_child_samples"]), 30, 150, span)
+    ne_lo, ne_hi = _narrow_int(int(lp["n_estimators"]), 300, 900, span)
+
+    mcw_lo, mcw_hi = _narrow_linear(float(lp["min_child_weight"]), 1e-3, 10.0, span)
+    lr_lo, lr_hi = _narrow_linear(float(lp["learning_rate"]), 0.01, 0.1, span)
+    ss_lo, ss_hi = _narrow_linear(float(lp["subsample"]), 0.6, 1.0, span)
+    cs_lo, cs_hi = _narrow_linear(float(lp["colsample_bytree"]), 0.3, 1.0, span)
+    ra_lo, ra_hi = _narrow_linear(float(lp["reg_alpha"]), 0.01, 10.0, span)
+    rl_lo, rl_hi = _narrow_linear(float(lp["reg_lambda"]), 0.1, 50.0, span)
+
+    lgbm_params: dict[str, float | int] = {
+        "num_leaves": trial.suggest_int("num_leaves", nl_lo, nl_hi),
+        "max_depth": trial.suggest_int("max_depth", md_lo, md_hi),
+        "min_child_samples": trial.suggest_int("min_child_samples", mcs_lo, mcs_hi),
+        "min_child_weight": trial.suggest_float("min_child_weight", mcw_lo, mcw_hi, log=True),
+        "learning_rate": trial.suggest_float("learning_rate", lr_lo, lr_hi, log=True),
+        "subsample": trial.suggest_float("subsample", ss_lo, ss_hi),
+        "colsample_bytree": trial.suggest_float("colsample_bytree", cs_lo, cs_hi),
+        "reg_alpha": trial.suggest_float("reg_alpha", ra_lo, ra_hi, log=True),
+        "reg_lambda": trial.suggest_float("reg_lambda", rl_lo, rl_hi),
+        "n_estimators": trial.suggest_int("n_estimators", ne_lo, ne_hi),
+    }
+
+    raw_w = float(m.ranking_aux_weight)
+    rw_lo, rw_hi = _narrow_linear(raw_w, 0.0, 0.3, span)
+    ranking_aux_weight = trial.suggest_float("ranking_aux_weight", rw_lo, rw_hi)
+    ranking_aux_mode: RankingAuxMode = "blend" if ranking_aux_weight > 0.01 else "none"
+
+    mo_lo, mo_hi = _narrow_linear(float(s.min_odds), 1.5, 5.0, span)
+    xo_lo, xo_hi = _narrow_linear(float(s.max_odds), 8.0, 30.0, span)
+    min_odds = trial.suggest_float("min_odds", mo_lo, mo_hi)
+    max_odds = trial.suggest_float("max_odds", xo_lo, xo_hi)
+
+    mb_lo, mb_hi = _narrow_int(int(s.max_bets_per_race), 1, 3, span)
+    max_bets_per_race = trial.suggest_int("max_bets_per_race", mb_lo, mb_hi)
+
+    return TrialParams(
+        calibration_method=calibration_method,  # type: ignore[arg-type]
+        lgbm_params=lgbm_params,
+        roi_proxy_weight_mode=roi_proxy_weight_mode,  # type: ignore[arg-type]
+        ranking_aux_mode=ranking_aux_mode,
+        ranking_aux_weight=ranking_aux_weight,
+        include_expanded=include_expanded,
+        include_cross=include_cross,
+        include_sire_stats=include_sire_stats,
+        include_mining=include_mining,
+        include_burden=include_burden,
+        min_odds=min_odds,
+        max_odds=max_odds,
+        max_bets_per_race=max_bets_per_race,
+        fold_size_days=fold_size_days,
+    )
+
+
 # ---------------------------------------------------------------------------
 # Walk-Forward 実行ヘルパー
 # ---------------------------------------------------------------------------
 
 
-def _run_wf(window: WindowPrepared, params: TrialParams) -> WalkForwardResult:
+def _run_wf(window: WindowPrepared, params: TrialParams, *, random_state: int = 42) -> WalkForwardResult:
     """WindowPrepared + TrialParams から Walk-Forward を実行する."""
     return run_walk_forward(
         window.scoped_df,
@@ -217,6 +326,7 @@ def _run_wf(window: WindowPrepared, params: TrialParams) -> WalkForwardResult:
         roi_proxy_normalize_weights=window.roi_proxy_normalize_weights,
         ranking_aux_mode=params.ranking_aux_mode,
         ranking_aux_weight=params.ranking_aux_weight,
+        random_state=random_state,
     )
 
 
@@ -423,9 +533,23 @@ def run_study(
     seed: int,
     objective_mode: Literal["logloss", "e2e"],
     single_window: bool,
+    anchor_config_path: Path | None = None,
+    relative_span: float = 0.2,
 ) -> None:
     output_root.mkdir(parents=True, exist_ok=True)
     optuna.logging.set_verbosity(optuna.logging.WARNING)
+
+    anchor_cfg: ProfitabilityConfig | None = None
+    if anchor_config_path is not None:
+        if objective_mode != "e2e" or not single_window:
+            msg = "アンカー局所探索は --objective-mode e2e と --single-window の組み合わせのみ対応する"
+            raise ValueError(msg)
+        anchor_cfg = load_config(anchor_config_path)
+        logger.info(
+            "アンカー局所探索を有効化",
+            anchor=str(anchor_config_path),
+            relative_span=relative_span,
+        )
 
     w1 = _prepare_window(config_2024_2025, "2024-2025")
     w2 = None
@@ -446,7 +570,10 @@ def run_study(
         study = optuna.create_study(study_name=study_name, direction=direction, sampler=sampler)
 
     def objective(trial: optuna.Trial) -> float:
-        params = _params_from_trial(trial)
+        if anchor_cfg is not None:
+            params = _params_from_trial_around_anchor(trial, anchor_cfg, relative_span=relative_span)
+        else:
+            params = _params_from_trial(trial)
 
         wf1 = _run_wf(w1, params)
 
@@ -567,6 +694,18 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="true の場合は第1窓のみで最適化する",
     )
+    parser.add_argument(
+        "--anchor-config",
+        type=Path,
+        default=None,
+        help="Phase B 局所探索: この profitability TOML を中心に ±relative-span で狭窄探索する",
+    )
+    parser.add_argument(
+        "--relative-span",
+        type=float,
+        default=0.2,
+        help="アンカーからの相対狭窄幅(例: 0.2 で中心の ±20%%)",
+    )
     return parser.parse_args()
 
 
@@ -583,6 +722,8 @@ def main() -> None:
         seed=args.seed,
         objective_mode=args.objective_mode,
         single_window=args.single_window,
+        anchor_config_path=args.anchor_config,
+        relative_span=float(args.relative_span),
     )
 
 

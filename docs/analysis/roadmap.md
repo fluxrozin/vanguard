@@ -25,13 +25,13 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 4. 安定性: seed差分、期間差分、券種差分で崩壊しないこと
 5. 運用性: Web UI から週次運用フローが完結できること
 
-## 3. 現在地（2026-03-19 更新）
+## 3. 現在地（2026-03-22 更新）
 
 ### 3.1 状態
 
 - 判定: `Conditional Go`
-- 理由: 予測・評価の基盤は成立し、リアルタイム推論経路も完成したが、
-  券種戦略は単勝中心であり、券種拡張の評価実績蓄積が未完である
+- 理由: 統合最適化（Phase 5）と Phase A（seed 頑健性）まで完了し、**単勝の運用候補は Trial 67 を優先する**方針で前進可能である。
+  一方で Trial 82 は seed 頑健性が `UNSTABLE` のため主軸から外し、券種拡張の評価実績蓄積も引き続き未完である
 
 ### 3.2 確定事項
 
@@ -42,13 +42,15 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 - Web UI の基本導線（日時選択 -> レース選択 -> データ更新 -> 予測）は継続する
 - リアルタイム ML 推論が稼働可能である（パイプライン CSV 非依存）
 
-### 3.3 直近の主要完了事項（2026-03-19）
+### 3.3 直近の主要完了事項（2026-03-22）
 
 1. **Phase B 完了**: 校正モデル導入（パラメトリック校正）、分数ケリー配分の実装
 2. **Optuna 最適化と本番適用**: `PortfolioParams` の最適化結果を `best_portfolio_config.toml` に反映
 3. **週次パイプラインへの券種別監査追加**: `no_bet_reason_distribution_by_bet_type` の出力
 4. **リアルタイム ML 推論（Phase RT）完了**: モデル永続化、推論エンジン、3 段階戦略統合、テスト
 5. **Phase C 完了**: データ駆動校正モデル (IsotonicRegression)、MILP ソルバ (PuLP+CBC)、ロバスト最適化 (tau パラメータ)、週次自動再校正
+6. **統合最適化（Phase 5）完了**: 22 次元 Optuna 同時最適化で初の PASS 達成（Trial 67: ROI 1.38 / Trial 82: ROI 1.52）。詳細は §3.7 を参照
+7. **Phase A（seed 頑健性）完了（2026-03-22）**: Trial 67 は `STABLE`、Trial 82 は `UNSTABLE`。運用候補は **Trial 67 優先**（§3.7.7 参照）
 
 ### 3.4 誤認防止メモ（達成済み）
 
@@ -149,6 +151,162 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
    - バックアップ:
      - `artifacts/portfolio_opt/_backup_before_sync/`
 
+### 3.7 統合最適化（Phase 5）の確定事項（2026-03-21）
+
+本節は、単勝モデルの特徴量フラグ・モデルハイパーパラメータ・戦略パラメータ・構造パラメータを
+同時最適化した「統合最適化（Phase 5）」の実行結果を固定記録する。
+詳細レポートは `docs/analysis/unified-optimization-results-20260321.md` を参照すること。
+
+#### 3.7.1 実施概要
+
+1. **目的**: 従来は個別に調整していた特徴量選択・LGBM ハイパーパラメータ・戦略パラメータ・
+   Walk-Forward 構造を、単一の Optuna study で同時最適化し、全体最適を探索する
+2. **探索空間（22 次元）**:
+   - 特徴量フラグ（5 次元）: `include_expanded`, `include_cross`, `include_sire_stats`, `include_mining`, `include_burden`
+   - LightGBM ハイパーパラメータ（10 次元）: `num_leaves`, `max_depth`, `min_child_samples`, `min_child_weight`,
+     `learning_rate`, `subsample`, `colsample_bytree`, `reg_alpha`, `reg_lambda`, `n_estimators`
+   - キャリブレーション（1 次元）: `calibration_method`（isotonic / platt / none）
+   - ROI Proxy 重み付け（1 次元）: `roi_proxy_weight_mode`（none / linear / sqrt）
+   - ランキング補助（1 次元）: `ranking_aux_weight`（0.0〜0.3、>0.01 で blend 有効）
+   - 戦略パラメータ（3 次元）: `min_odds`, `max_odds`, `max_bets_per_race`
+   - 構造パラメータ（1 次元）: `fold_size_days`（7 / 14 / 21 / 30）
+3. **最適化ツール**: `src/vanguard/analysis/model_reoptimizer.py`
+4. **ベース設定ファイル**: `configs/backtest/unified_opt_long_oof_2023_2026w11.toml`
+
+#### 3.7.2 実行条件
+
+- 目的関数: `e2e`（Walk-Forward → 戦略評価 → `selection_score` 最大化）
+- 窓構成: single-window（2023-10-01〜2026-03-15 の long OOF）
+- Optuna sampler: `TPESampler(seed=42)`
+- 永続化: `sqlite:///artifacts/unified_opt/study.db`
+- 総 trial 数: 94（初回 50 trial + 追加 44 trial、best 更新が収束したため打ち切り）
+- DB タイムアウト: 900,000 ms（15 分）
+
+#### 3.7.3 候補トライアル
+
+最適化の結果、以下の 2 候補が最上位となった。
+
+**Trial 67（`fold_size_days=21`、安定型）**:
+
+| カテゴリ | パラメータ              |         値 |
+| -------- | ----------------------- | ---------: |
+| 特徴量   | `include_expanded`      |     `true` |
+| 特徴量   | `include_cross`         |     `true` |
+| 特徴量   | `include_sire_stats`    |    `false` |
+| 特徴量   | `include_mining`        |    `false` |
+| 特徴量   | `include_burden`        |    `false` |
+| モデル   | `calibration_method`    |     `none` |
+| モデル   | `ranking_aux_mode`      |    `blend` |
+| モデル   | `ranking_aux_weight`    | `0.065210` |
+| モデル   | `roi_proxy_weight_mode` |     `none` |
+| LGBM     | `num_leaves`            |       `50` |
+| LGBM     | `max_depth`             |        `4` |
+| LGBM     | `min_child_samples`     |       `64` |
+| LGBM     | `min_child_weight`      |    `7.097` |
+| LGBM     | `learning_rate`         |  `0.01704` |
+| LGBM     | `subsample`             |    `0.838` |
+| LGBM     | `colsample_bytree`      |    `0.438` |
+| LGBM     | `reg_alpha`             |  `0.01303` |
+| LGBM     | `reg_lambda`            |   `48.550` |
+| LGBM     | `n_estimators`          |      `331` |
+| 戦略     | `min_odds`              |   `2.9776` |
+| 戦略     | `max_odds`              |  `13.3676` |
+| 戦略     | `max_bets_per_race`     |        `1` |
+| 構造     | `fold_size_days`        |       `21` |
+
+**Trial 82（`fold_size_days=7`、高スコア型）**:
+
+| カテゴリ | パラメータ              |         値 |
+| -------- | ----------------------- | ---------: |
+| 特徴量   | `include_expanded`      |     `true` |
+| 特徴量   | `include_cross`         |    `false` |
+| 特徴量   | `include_sire_stats`    |    `false` |
+| 特徴量   | `include_mining`        |    `false` |
+| 特徴量   | `include_burden`        |     `true` |
+| モデル   | `calibration_method`    |     `none` |
+| モデル   | `ranking_aux_mode`      |    `blend` |
+| モデル   | `ranking_aux_weight`    | `0.091936` |
+| モデル   | `roi_proxy_weight_mode` |     `none` |
+| LGBM     | `num_leaves`            |       `55` |
+| LGBM     | `max_depth`             |        `4` |
+| LGBM     | `min_child_samples`     |       `77` |
+| LGBM     | `min_child_weight`      |    `2.206` |
+| LGBM     | `learning_rate`         |  `0.01238` |
+| LGBM     | `subsample`             |    `0.795` |
+| LGBM     | `colsample_bytree`      |    `0.402` |
+| LGBM     | `reg_alpha`             |  `0.01661` |
+| LGBM     | `reg_lambda`            |   `34.279` |
+| LGBM     | `n_estimators`          |      `351` |
+| 戦略     | `min_odds`              |   `3.8042` |
+| 戦略     | `max_odds`              |  `29.5940` |
+| 戦略     | `max_bets_per_race`     |        `1` |
+| 構造     | `fold_size_days`        |        `7` |
+
+#### 3.7.4 検証バックテスト結果とベースライン比較
+
+フル検証バックテスト（`profitability_runner`、期間 2023-10-01〜2026-03-15）の結果:
+
+| 指標                 | ベースライン 2024-2025 | ベースライン 2023-2024 |  Trial 67 |  Trial 82 |
+| -------------------- | ---------------------: | ---------------------: | --------: | --------: |
+| decision             |                   FAIL |                   FAIL |  **PASS** |  **PASS** |
+| best_roi (slip=3%)   |                  0.907 |                  0.855 | **1.381** | **1.522** |
+| best_n_bets          |                    285 |                    350 |       170 |       153 |
+| best_max_drawdown    |                  -0.3% |                  -0.4% | **-0.1%** | **-0.1%** |
+| best_sharpe_ratio    |                 -1.205 |                 -2.516 | **3.976** | **3.028** |
+| best_selection_score |                      — |                      — | **0.504** | **0.616** |
+| best_ev_threshold    |                      — |                      — |      0.34 |      0.36 |
+| estimated_live_alpha |                      — |                      — |     0.900 |     0.900 |
+| break_even_alpha     |                      — |                      — |     0.992 |     0.993 |
+| safety_margin_alpha  |                      — |                      — |    +0.092 |    +0.093 |
+
+注記:
+
+- ベースラインは窓別（2024-2025 / 2023-2024）の評価であり、統合最適化は long OOF（2023-10-01〜2026-03-15）の単一窓評価である。直接比較は参考値とする
+- slippage=0% では両 Trial とも ROI < 1.0（n_bets が 3,000 超に膨張し選択精度が希薄化するため）。
+  slippage フィルタが高品質ベットの絞り込みに寄与する構造である
+
+#### 3.7.5 成果物一覧
+
+| 成果物                | パス                                                             |
+| --------------------- | ---------------------------------------------------------------- |
+| Optuna study DB       | `artifacts/unified_opt/study.db`                                 |
+| 最適化サマリ          | `artifacts/unified_opt/summary.json`                             |
+| 最適化 CSV            | `artifacts/unified_opt/unified_trials.csv`                       |
+| 最適パラメータ TOML   | `artifacts/unified_opt/best_unified_config.toml`                 |
+| Trial 67 検証設定     | `configs/backtest/unified_opt_best_t67_fsd21.toml`               |
+| Trial 82 検証設定     | `configs/backtest/unified_opt_best_t82_fsd7.toml`                |
+| Trial 67 バックテスト | `artifacts/backtest/unified_opt_best_t67_fsd21/20260321-025519/` |
+| Trial 82 バックテスト | `artifacts/backtest/unified_opt_best_t82_fsd7/20260321-114147/`  |
+| ベース設定            | `configs/backtest/unified_opt_long_oof_2023_2026w11.toml`        |
+| 最適化ランナー        | `src/vanguard/analysis/model_reoptimizer.py`                     |
+
+#### 3.7.6 暫定意思決定
+
+1. **単勝の運用候補は Trial 67 を優先する**（2026-03-22 確定）
+   - Trial 67: `fold_size_days=21`、`max_odds=13.4`。Phase A で `STABLE`（seed 5 本、§3.7.7）
+   - Trial 82: `fold_size_days=7`、`max_odds=29.6`。単発バックテストではスコアは高いが、Phase A で `UNSTABLE` のため**主軸の採用候補としない**（研究・比較用に設定と成果物は保持する）
+2. **seed 頑健性（Phase A）は完了した**
+   - `RunConfig.seed` を `run_walk_forward(..., random_state=...)` へ伝搬済みである
+   - 集計は `scripts/run_seed_robustness.py`、判定は ROI・selection_score の CV（スクリプト内閾値）を用いる
+3. **今後の計画（残フェーズ）**:
+   - ~~Phase A: seed 頑健性検証~~ — **完了（2026-03-22）**
+   - **Phase B: study 完了・profitability 正規検証済み** — 候補 TOML は `configs/backtest/unified_opt_phase_b_best_t67_local.toml`、手順は `artifacts/phase_b_validation/README.md`。正本は当面 `unified_opt_best_t67_fsd21.toml`（指標セル比較のため）
+   - **Phase C: グリッド拡張を反映** — `unified_opt_best_t67_fsd21.toml` の `odds_slippage_rates` に **1%・2%** を追加し、`profitability_runner` を再実行する（ログ: `artifacts/slippage_analysis/profitability_t67_slip_grid_20260322.log`）。§11 の実測分析は従来どおり有効である
+   - **Phase D: 検証レーン確立（2026-03-23）** — T67 オッズ帯の meta runner / optimizer / 再反映 runner、Stage1 近似用 profitability TOML を追加し、`phase-d-alignment.md` に実行ログを記録した。**メタ ROI は 1.0 未達のため週次主レーンは従来 burdon 設定を維持**。**正本 blend と同一の推論デプロイ**は未完了（`operations-guide.md` 参照）
+   - **T67 実運用詰め** — T67 整合メタ CSV を生成し、burdon 執行帯で meta ROI **1.22 台**まで改善（2026-03-23）。証跡 `evidence/t67-meta-dataset-realign-20260323.md`、手順 `t67-operational-readiness.md`
+
+#### 3.7.7 Phase A seed 頑健性結果（2026-03-22）
+
+| 項目 | Trial 67 (`unified_opt_best_t67_fsd21`) | Trial 82 (`unified_opt_best_t82_fsd7`) |
+| ---- | --------------------------------------- | --------------------------------------- |
+| seeds | 0, 7, 42, 123, 456 | 同左 |
+| `stability_verdict` | **STABLE** | **UNSTABLE** |
+| ROI 平均 / CV | 1.343 / **3.4%** | 1.308 / **10.9%** |
+| selection_score 平均 / CV | 0.463 / **7.9%** | 0.438 / **26.4%** |
+| 成果物（サマリ） | `artifacts/robustness/unified_opt_best_t67_fsd21_20260322-153147/seed_summary.json` | `artifacts/robustness/unified_opt_best_t82_fsd7_20260322-155538/seed_summary.json` |
+
+備考: Trial 82 は seed 42 で従来どおり高スコア、seed 456 でスコアが大きく落ちるなど **seed 依存が強い**。
+
 ## 4. 計画体系（全面再定義）
 
 本計画を「M0〜M5」の 6 フェーズで再定義する。  
@@ -166,11 +324,14 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 - 目的: 現行単勝ロジックを運用安定化し、過剰最適化を抑える
 - 主要タスク:
   1. 週次実行での `n_bets` 蓄積と監査
-  2. Stage 2 特徴量 A/B の最終採否確定
+  2. ~~Stage 2 特徴量 A/B の最終採否確定~~ — **統合最適化で確定（§3.7 参照）**
   3. ローリング制約を含む再最適化
+  4. ~~統合最適化結果の seed 頑健性検証（§3.7.6 Phase A）~~ — **完了（2026-03-22、§3.7.7）**
+  5. 安定性確認後の本番パイプラインへの組み込み（**Trial 67 ベース**）
 - DoD:
   - 8週ローリングで採用ゲートを維持する
   - 特徴量判定が「採用/除外」で固定される
+  - **採用候補（Trial 67）**で seed 頑健性が `STABLE` であること（`run_seed_robustness.py` の判定）
 
 ### M2: 最低券種セット運用（進行中）
 
@@ -252,9 +413,13 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 
 ### P1（M1/M2 を成立させる）
 
-1. Stage 2 特徴量 A/B（`burden_ratio`, `domain_guard`）を週次で確定する
+1. ~~Stage 2 特徴量 A/B（`burden_ratio`, `domain_guard`）を週次で確定する~~ — **統合最適化で確定（§3.7 参照）**
+   - Trial 67: `include_burden=false`, `include_cross=true`
+   - Trial 82: `include_burden=true`, `include_cross=false`
+   - **採用方針（2026-03-22）**: 単勝は **Trial 67 を優先**、Trial 82 は seed 頑健性 `UNSTABLE` のため主軸に用いない（§3.7.7）
 2. ローリング件数制約（4週/8週）を最適化に実装する
 3. `win/show/wide` の券種別評価式を `portfolio_*` に実装する
+4. ~~統合最適化の seed 頑健性検証を実行する（§3.7.6 Phase A）~~ — **完了（§3.7.7）**
 
 ### P2（券種拡張）
 
@@ -300,7 +465,7 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
    - 週次 DD が許容値を超える
    - 見送り率がしきい値を連続超過する
 4. 段階開放（Phase2）開始条件:
-   - 直近 8 週 `roi_proxy_corrected >= 1.03`、`max_drawdown >= -0.05`、`n_bets >= 250`
+   - 直近 8 週 `roi_proxy_corrected >= 1.03`、`max_drawdown >= -0.05`、`n_bets >= 150`（正本は `operations-guide.md` §7）
 5. 復旧:
    - 自動解除禁止
    - 原因、是正、再実行結果の記録を必須とする

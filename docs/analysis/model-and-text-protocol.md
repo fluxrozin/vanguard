@@ -663,7 +663,7 @@ MVP暫定候補Bは採用ゲート値を満たすが、実運用移行判定は 
 - 段階開放（Phase2）開始条件:
   - 直近8週 `roi_proxy_corrected>=1.03`
   - 直近8週 `max_drawdown>=-0.05`
-  - 直近8週 `n_bets>=250`
+  - 直近8週 `n_bets>=150`（`operations-guide.md` §7 に同じ）
 
 上記閾値と異なる値を使う場合、`operations-guide.md` / 本書 / `betting-optimization-design.md` / `README.md` の同時改訂が完了するまで `Go` 判定を禁止する。
 また、券種最適化・UI表示契約に影響する変更は、`docs/architecture/betting-optimization-design.md` / `docs/architecture/api-contract.md` / `docs/architecture/webui-guide.md` も同時改訂すること。
