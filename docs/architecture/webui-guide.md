@@ -430,6 +430,17 @@ docker compose down
 docker compose up -d --build
 ```
 
+#### 7-4. 週次メタモデル・補正パイプライン（CLI と Web UI の境界）
+
+Web UI は **当日の予測表示・戦略表示**が主である。**第2段メタモデルの週次再学習**、**補正係数推定**、**`mvp_weekly` 進捗**は **ホスト上の CLI**（`uv run task analysis:run-weekly-pipeline`）で実施する。手順・閾値・shadow の扱いの正本は **`docs/analysis/operations-guide.md`**（Part 1 週次標準運用）である。
+
+運用者向けメモ:
+
+- **shadow A/B**: `--shadow-config-path` を複数回指定可能
+- **合議後の多週監査**: `run-weekly-shadow-batch` では **primary** に `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`、**監査用 shadow** に旧主系 `meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml` を指定する（具体コマンドは `operations-guide.md` §4.1）
+- primary が週次 `stop` でも **監査目的で shadow まで続けたい**場合のみ `--continue-on-primary-stop` を付与する（**本番の無人週次では付与しない**）
+- **複数 ISO 週**の横断監査は `uv run task analysis:run-weekly-shadow-batch`（手順は `operations-guide.md` §4.1）
+
 ### §8. 障害時の切り分け
 
 #### 8-1. Frontend は開くがデータが出ない

@@ -17,9 +17,9 @@
 ## 3. 事前入力
 
 - `WEEK_LABEL`（例: `2026w12`）
-- `RUN_CONFIG_PATH`
+- `RUN_CONFIG_PATH` — **正本（合議 D1）**: `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`
 - `CONFIRMED_ODDS_SOURCE_PATH`（推奨。未指定時は DB 取得ルートへフォールバック）
-- `SHADOW_CONFIG_PATHS`（任意）
+- `SHADOW_CONFIG_PATHS`（任意）— **旧主レーン監査用の例**: `configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml`
 
 ## 4. 標準実行
 
@@ -34,6 +34,32 @@ uv run task analysis:run-weekly-pipeline -- \
 `--confirmed-odds-source` を省略する場合は、`run_weekly_pipeline.py` が DB 取得ルートを自動使用する。
 
 shadow 比較を行う場合は `--shadow-config-path` を付与する。
+
+primary の週次サマリが `operation_recommendation=stop` でも **同一プロセスで shadow まで進めたい**監査・A/B 用途では `--continue-on-primary-stop` を付与する（**本番の無人週次では付与しない**こと。`--auto-rollback-config-path` を指定した場合は従来どおりロールバックが優先される）。
+
+### 4.1. shadow 複数週監査（推奨）
+
+**単一週**（例: 直近の **2026w11** のみ）だけでは、週次のばらつき・`rollback_guardrail_streak` の文脈が読みにくい。主レーン切替や設定昇格の前には、**同一データ期間内で複数 ISO 週**を横断して primary / shadow の週次メトリクスを並べて確認することを推奨する。
+
+- **例（2026 年次・テスト終端 2026-03-15 付近）**: **2026w01〜2026w11** を対象とする（バッチ既定の `--week-to` も 11 とする。`predictions_meta` 上で当該週の行が存在することを前提とする。`week_label` は **2 桁週番号**であり、`2026w01` は有効だが `2026w1` は解釈に失敗する）。
+- **実行コスト（推奨スクリプト）**: `analysis:run-weekly-shadow-batch` は **variant ごとに `meta-model-run` を1回だけ**行い（既定は既存の最新 run を再利用）、各週はフィルタ・確定オッズ・補正のみを回す。多週監査ではこちらを正とする。
+- **週内 BET 0 件**: 当該 variant・週では `estimate-correction` が成立しないことがある。バッチは **`metrics_t30` 相当のスタブ**（`n_bets=0`）を `artifacts/monitoring/mvp_weekly/stubs/correction_summaries/` に書き、比較表の行として継続する。
+- **従来の週次パイプラインを週ごとに回す場合**: 週ごとに primary/shadow それぞれフル `meta-model-run` が走るため時間が線形に増える。必要なら `--continue-on-primary-stop` 等で対応する（§4）。
+
+```bash
+# 推奨: 2026w01〜w11（既定の week-to=11）。primary=T67 reopt、shadow=旧 T503 主系（監査用）。
+# 出力を既存 shadow_comparison から分離する場合は --comparison-output-dir を指定する。
+uv run task analysis:run-weekly-shadow-batch -- \
+  --run-config-path configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml \
+  --shadow-config-path configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml \
+  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_2023_2026w11.csv \
+  --iso-year 2026 --week-from 1 --week-to 11 \
+  --comparison-output-dir artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w01_w11
+```
+
+メタを必ず再学習する場合は `--refresh-meta` を付与する。集約結果の目安: 上記の場合 `.../runs/2026w01_w11/summary.md` および同ディレクトリ内の各週 `*_shadow_comparison.md`。`--comparison-output-dir` を省略した場合はルート `shadow_comparison/` に出力され、過去の週次 CSV と混在しうる。
+
+**週次 shadow 集約の「候補(維持可)」閾値（合議 D2）**: `analysis:build-shadow-weekly-comparison-report` の既定を **緩和**した。`roi_not_worse_rate` / `max_drawdown_not_worse_rate` の下限 **0.70**、`n_bets_not_worse_rate` の下限 **0.25**（従来はいずれも **0.75** 相当の厳しさだった）。上書きは `--adopt-min-roi-not-worse-rate` 等で行う。証跡: `docs/analysis/evidence/council-d1-d2-meta-lane-20260324.md`。
 
 ## 5. 実行後チェック
 
@@ -77,7 +103,7 @@ shadow 比較を行う場合は `--shadow-config-path` を付与する。
    - 原因、是正、再実行結果を記録した場合のみ復旧可
    - 自動復旧は禁止
 
-注記: 本番設定（`meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml`）の `[operations]` セクションでは `daily_stop_loss_rate = -1.01`（事実上無効化）としている場合がある。フォワード本番運用時は上記の設計値（`-0.03`）を適用すること。
+注記: 第2段メタ正本（`meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`）および旧主系 TOML の `[operations]` では `daily_stop_loss_rate = -1.01`（事実上無効化）としている場合がある。フォワード本番運用時は上記の設計値（`-0.03`）を適用すること。
 
 見送りしきい値（初期値）:
 
@@ -230,15 +256,15 @@ shadow 比較を行う場合は `--shadow-config-path` を付与する。
 10. **Phase D（本番接続の現状）**:
     - **バックテスト再現の正本**: `configs/backtest/unified_opt_best_t67_fsd21.toml`
     - **週次パイプライン**: `--run-config-path` には meta_runner 形式の TOML（`strategy.thresholds` / `odds_slippage_rates` が **単一要素**）が必要である
-    - **T67 オッズ帯・週次検証レーン**: `meta_model_weekly_phase_d_t67_odds_alignment.toml`（初期閾値）／`meta_model_weekly_phase_d_t67_reopt_from_optimizer_v1.toml`（`meta_model_optimizer_phase_d_t67_odds_fixed` の最良試行反映）。**主レーン切替は未推奨**（`phase-d-alignment.md` の実行ログ参照）
+    - **T67 オッズ帯・週次検証レーン**: `meta_model_weekly_phase_d_t67_odds_alignment.toml`（初期閾値）／`meta_model_weekly_phase_d_t67_reopt_from_optimizer_v1.toml`（`meta_model_optimizer_phase_d_t67_odds_fixed` の最良試行反映）。**主レーンは合議 D1 により** `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml` **を採用**（詳細は `docs/analysis/evidence/council-d1-d2-meta-lane-20260324.md`）
     - **T67 オッズ帯固定の meta 最適化**: `configs/backtest/meta_model_optimizer_phase_d_t67_odds_fixed.toml` → 成果物 `artifacts/meta_model_opt/meta_model_optimizer_phase_d_t67_odds_fixed/`
     - **Stage 1 近似書き出し用 profitability**: `configs/backtest/unified_opt_best_t67_fsd21_stage1_export.toml`（ranking 補助オフ。正本予測とは一致しない）
 
     - **T67 を週次・推論まで載せる作業分解**: `docs/analysis/t67-operational-readiness.md`
 
-    - **T67 整合メタ CSV**（第1段正本の `predictions` 由来）: `artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds.csv` — 検証用 runner 例: `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`（本番切替は未確定）
-
-    - **従来の本番系第2段レーン（広いオッズ帯）**: `configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml`
+    - **T67 整合メタ CSV**（第1段正本の `predictions` 由来）: `artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds.csv`
+    - **第2段メタ主レーン（合議 D1）**: `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`
+    - **旧主レーン（監査・shadow 用）**: `configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml`
 
     - **推論エンジン**: `artifacts/models/stage1_*`（`VANGUARD_MODELS_DIR`）— 正本 T67 は ranking 補助ブレンドにより profitability からの自動書き出しが無効である点に注意（`phase-d-alignment.md`）
 

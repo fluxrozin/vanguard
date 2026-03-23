@@ -15,7 +15,7 @@
 | --- | --- |
 | profitability（T67） | **正本として優良**（seed STABLE、ゲート充足） |
 | メタデータセット | **T67 整合 CSV を 2026-03-23 に生成済み**（下記「実施済み」） |
-| メタ runner（旧主系 CSV + T67 オッズ帯のみ） | **ROI 1.0 未達**（`phase-d-alignment.md`）— **pred_proba 由来が異なる**ことが主因だった |
+| メタ runner（Phase D の狭オッズ帯のみ・旧主系 CSV） | **ROI 1.0 未達**の局面あり（`phase-d-alignment.md`）。**T67 整合メタ CSV + burdon 再最適化レーン**は別途採用（合議 D1） |
 | `artifacts/models`（推論） | T67 は **ranking 補助ブレンド**のため profitability から **自動書き出し無効** |
 
 ---
@@ -51,12 +51,13 @@ uv run python -m vanguard.analysis.build_meta_dataset \
 - 最良 trial 13: **ROI（修正後）≈ 1.226**、`n_bets` 154（`min_bets` 150 は充足。当時の `phase2_unlock_min_bets` は 250 のため `phase2_unlock_ready` は false。**2026-03-23 以降は正本を 150 に緩和**したため、同一条件を **runner を再実行**すれば閾値上は `phase2_unlock_ready` になりうる。既存 `run_meta.json` は再現用タイムスタンプのままである）
 - 反映 runner: `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`
 - 再実行確認: `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1/20260323-161209/`（`best_roi_proxy_corrected` ≈ **1.221**）
+- **phase2 閾値 150 への緩和後**の `meta-model-run` 再生成: `.../20260323-175217/`（`phase2_unlock_min_bets=150`、`phase2_unlock_ready=true`）
 
 ### 次アクション（運用判断）
 
-1. **週次主レーンの `input_path` を本 CSV に切替**するか、shadow で A/B する（`run_weekly_pipeline` の `--shadow-config-path` に `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml` を指定する。`operations-guide.md` §7 に従い **複数週の shadow 確認を優先**する）。
-2. **phase2 閾値**は `operations-guide.md` §7 および `meta_model_runner` デフォルトで **`phase2_unlock_min_bets = 150`** とした（最適化 `[acceptance] min_bets` と整合）。**本番主レーン切替**は phase2 充足だけでなく週次・ガードの合議が前提である。
-3. ガードレール（`daily_stop_consecutive_losses`）は **まだ発火**しうるため、本番昇格前に `run_meta.json` の `guardrail_*` と週次 `mvp_weekly` を運用側で確認する。
+1. **週次主レーン**: **2026-03-24 合議（D1）**により `--run-config-path` 正本は **`meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`** とした。旧主系との差分監査は `run-weekly-shadow-batch` で **primary=T67 reopt / shadow=T503**（`operations-guide.md` §4.1）。
+2. **phase2 閾値**は `operations-guide.md` §7 および `meta_model_runner` デフォルトで **`phase2_unlock_min_bets = 150`** とした（最適化 `[acceptance] min_bets` と整合）。
+3. ガードレール（`daily_stop_consecutive_losses`）は **まだ発火**しうるため、週次 `mvp_weekly` と `run_meta.json` の `guardrail_*` を運用側で継続確認する。
 
 証跡の短報: `docs/analysis/evidence/t67-meta-dataset-realign-20260323.md`
 
@@ -94,9 +95,19 @@ uv run task analysis:run-weekly-pipeline -- \
 | **phase2** | 最良 trial の **`n_bets` 154** は、**緩和後の正本 `phase2_unlock_min_bets = 150`** を満たす。**古い `run_meta.json`（250 設定の実行分）は `phase2_unlock_ready: false` のまま**であるため、判定を更新するには **TOML 更新後に `meta-model-run` を再実行**する。 |
 | **全期間バックテスト側ガードレール** | reopt runner の `run_meta.json` では **`daily_stop_consecutive_losses` 等が依然発火**する記録がある（詳細は当該 `run_meta.json` を参照）。 |
 | **週次 primary** | 上記試行週（2026w11）では **`rollback_guardrail_streak` により運用推奨が stop** となった。 |
-| **本番 `input_path` / 主 `run-config-path` の T67 切替** | **phase2 閾値緩和のみでは自動昇格しない**。週次 shadow・ガード・運用合議を経て実施する（未実施のままなら従来どおり保留でよい）。 |
+| **本番 `input_path` / 主 `run-config-path` の T67 切替** | **2026-03-24 合議（D1）で採用済み**。証跡: `docs/analysis/evidence/council-d1-d2-meta-lane-20260324.md`。運用では週次・ガードの監視を継続する。 |
 
-**補足**: primary が `stop` の週でも shadow を同じプロセスで回したい場合は、`auto-rollback-config-path` の運用や `mvp_weekly` のガード条件見直しなど、**スクリプト側の挙動変更または運用フロー分離**が別タスクとなる。
+**補足**: primary が `stop` の週でも shadow を同じプロセスで回す場合は、`run_weekly_pipeline` に **`--continue-on-primary-stop`** を付与する（正本手順は `operations-guide.md` §4）。`--auto-rollback-config-path` 指定時はロールバックが優先される。
+
+#### 4. E2E 完走（`--continue-on-primary-stop` 適用後）
+
+同一コマンド（`2026w11`、当時は primary T503 burden・shadow T67 reopt、`--confirmed-odds-source` 指定、`--skip-comparison-report`）に **`--continue-on-primary-stop`** を付与したところ、primary が `recommended_action: stop` のまま **shadow まで同一実行で完走**した。
+
+- shadow 比較: `artifacts/monitoring/mvp_weekly/shadow_comparison/2026w11_shadow_comparison.md`（週次窓の `n_bets` / `roi_proxy_corrected` は補正サマリ由来であり、全期間バックテストの最良シナリオとは別物である）
+
+#### 5. 複数週の横断確認（推奨）
+
+**2026w11 のみ**ではなく、**2026w01〜2026w10**（＋必要なら **w11**）を対象に shadow / primary の週次挙動を並べるべきである。単週はサンプルが小さく、`stop` の有無も週によって揺れるためである。手順の正本は **`docs/analysis/operations-guide.md` §4.1** とする。実装は **`uv run task analysis:run-weekly-shadow-batch`**（`meta-model-run` は variant ごとに1回、週内 BET 0 件はスタブで継続）。**既定は `--week-to 11`**（2026w01〜w11）。過去の CSV と混ぜないよう **`--comparison-output-dir .../shadow_comparison/runs/<id>`** を推奨する。
 
 ---
 

@@ -491,6 +491,48 @@ def test_run_weekly_pipeline_builds_shadow_comparison_report(tmp_path: Path, mon
     assert int(shadow_row["delta_n_bets_vs_primary"]) == 2
 
 
+def test_run_weekly_pipeline_builds_shadow_comparison_report_custom_output_dir(tmp_path: Path, monkeypatch) -> None:
+    """_build_shadow_comparison_report の output_dir が反映されること."""
+    module = _load_module(
+        "run_weekly_pipeline_for_test_shadow_outdir",
+        Path("scripts/run_weekly_pipeline.py"),
+    )
+    monkeypatch.chdir(tmp_path)
+    primary = module.WeeklyRunArtifacts(
+        variant_label="primary",
+        config_path=Path("configs/backtest/base.toml"),
+        run_name="base_run",
+        run_meta_path=Path("artifacts/meta_model/base/run_meta.json"),
+        predictions_week_path=Path("artifacts/monitoring/mvp_weekly/2026w12_predictions_meta_week.csv"),
+        confirmed_week_path=Path("artifacts/correction_factor/weekly/confirmed_source_2026w12_auto.csv"),
+        correction_summary_path=Path("artifacts/correction_factor/base/summary.json"),
+        n_bets=20,
+        roi_proxy_corrected=1.10,
+        max_drawdown=-0.05,
+    )
+    shadow = module.WeeklyRunArtifacts(
+        variant_label="shadow_x",
+        config_path=Path("configs/backtest/shadow.toml"),
+        run_name="shadow_run",
+        run_meta_path=Path("artifacts/meta_model/shadow/run_meta.json"),
+        predictions_week_path=Path("artifacts/monitoring/mvp_weekly/2026w12_predictions_meta_week_shadow.csv"),
+        confirmed_week_path=Path("artifacts/correction_factor/weekly/confirmed_source_2026w12_auto_shadow.csv"),
+        correction_summary_path=Path("artifacts/correction_factor/shadow/summary.json"),
+        n_bets=22,
+        roi_proxy_corrected=1.03,
+        max_drawdown=-0.06,
+    )
+    out_dir = tmp_path / "shadow_runs" / "batch_a"
+    out_csv, out_md = module._build_shadow_comparison_report(
+        week_label="2026w12",
+        runs=[primary, shadow],
+        output_dir=out_dir,
+    )
+    assert out_csv.parent == out_dir
+    assert out_md.parent == out_dir
+    assert out_csv.name == "2026w12_shadow_comparison.csv"
+
+
 def test_run_weekly_pipeline_assert_operation_not_stopped_allows_continue(tmp_path: Path) -> None:
     """運用推奨が continue の場合は停止しないこと."""
     module = _load_module(
@@ -526,6 +568,44 @@ def test_run_weekly_pipeline_assert_operation_not_stopped_raises_on_stop(tmp_pat
         module._assert_operation_not_stopped(weekly_summary_path=weekly_summary_path)
     assert "運用推奨が stop のため停止" in str(exc_info.value)
     assert "rollback_guardrail_streak" in str(exc_info.value)
+
+
+def test_expand_iso_week_labels_basic() -> None:
+    """ISO 週ラベル展開が 2 桁ゼロ埋めであること."""
+    module = _load_module(
+        "run_weekly_shadow_batch_for_test_expand",
+        Path("scripts/run_weekly_shadow_batch.py"),
+    )
+    assert module.expand_iso_week_labels(iso_year=2026, week_from=1, week_to=3) == [
+        "2026w01",
+        "2026w02",
+        "2026w03",
+    ]
+    assert module.expand_iso_week_labels(iso_year=2025, week_from=52, week_to=52) == ["2025w52"]
+
+
+def test_run_weekly_pipeline_parse_args_continue_on_primary_stop() -> None:
+    """--continue-on-primary-stop が真として解釈されること."""
+    module = _load_module(
+        "run_weekly_pipeline_for_test_parse_continue",
+        Path("scripts/run_weekly_pipeline.py"),
+    )
+    argv = [
+        "run_weekly_pipeline.py",
+        "--week-label",
+        "2026w11",
+        "--run-config-path",
+        "configs/backtest/x.toml",
+        "--continue-on-primary-stop",
+    ]
+    old = sys.argv
+    try:
+        sys.argv = argv
+        args = module._parse_args()
+    finally:
+        sys.argv = old
+    assert args.continue_on_primary_stop is True
+    assert args.week_label == "2026w11"
 
 
 def test_run_weekly_pipeline_syncs_metrics_by_bet_type_into_run_meta(tmp_path: Path) -> None:
@@ -739,8 +819,87 @@ def test_build_shadow_weekly_comparison_report_outputs_summary(
     row = summary_df.iloc[0]
     assert row["variant_label"] == "shadow_drop_domain_guard"
     assert int(row["weeks_observed"]) == 2
+    # 合議 D2 後の既定閾値: roi/dd 非劣化週が 2 週中 1 週のみのため「候補(不利)」
+    assert row["decision"] == "候補(不利)"
     assert out_summary_md.exists()
     assert out_detail_csv.exists()
+
+
+def test_build_shadow_weekly_comparison_report_d2_thresholds_adopt_candidate(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    """合議 D2 の既定閾値で非劣化週が十分なら候補(維持可)になること."""
+    module = _load_module(
+        "build_shadow_weekly_comparison_report_for_test_d2",
+        Path("scripts/build_shadow_weekly_comparison_report.py"),
+    )
+    input_dir = tmp_path / "shadow_comparison_ok"
+    input_dir.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for wl in ("2026w12", "2026w13", "2026w14", "2026w15"):
+        rows.extend(
+            [
+                {
+                    "week_label": wl,
+                    "variant_label": "primary",
+                    "is_primary": True,
+                    "run_name": "base",
+                    "config_path": "base.toml",
+                    "n_bets": 10,
+                    "roi_proxy_corrected": 1.10,
+                    "max_drawdown": -0.05,
+                    "delta_n_bets_vs_primary": 0,
+                    "delta_roi_proxy_corrected_vs_primary": 0.0,
+                    "delta_max_drawdown_vs_primary": 0.0,
+                    "run_meta_path": "base.json",
+                    "correction_summary_path": "base_summary.json",
+                },
+                {
+                    "week_label": wl,
+                    "variant_label": "shadow_ok",
+                    "is_primary": False,
+                    "run_name": "shadow",
+                    "config_path": "shadow.toml",
+                    "n_bets": 11,
+                    "roi_proxy_corrected": 1.12,
+                    "max_drawdown": -0.04,
+                    "delta_n_bets_vs_primary": 1,
+                    "delta_roi_proxy_corrected_vs_primary": 0.02,
+                    "delta_max_drawdown_vs_primary": 0.01,
+                    "run_meta_path": "shadow.json",
+                    "correction_summary_path": "shadow_summary.json",
+                },
+            ]
+        )
+    pd.DataFrame(rows).to_csv(input_dir / "2026w12_shadow_comparison.csv", index=False)
+
+    out_summary_csv = tmp_path / "summary_ok.csv"
+    out_summary_md = tmp_path / "summary_ok.md"
+    out_detail_csv = tmp_path / "detail_ok.csv"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "build_shadow_weekly_comparison_report.py",
+            "--input-dir",
+            str(input_dir),
+            "--output-summary-csv-path",
+            str(out_summary_csv),
+            "--output-summary-md-path",
+            str(out_summary_md),
+            "--output-detail-csv-path",
+            str(out_detail_csv),
+            "--min-weeks-for-decision",
+            "4",
+        ],
+    )
+    module.main()
+
+    summary_df = pd.read_csv(out_summary_csv)
+    assert len(summary_df) == 1
+    assert summary_df.iloc[0]["variant_label"] == "shadow_ok"
+    assert summary_df.iloc[0]["decision"] == "候補(維持可)"
 
 
 def test_compute_metrics_by_bet_type_basic() -> None:

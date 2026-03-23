@@ -39,6 +39,24 @@ def _parse_args() -> argparse.Namespace:
         default=4,
         help="判定に必要な最低週数",
     )
+    parser.add_argument(
+        "--adopt-min-roi-not-worse-rate",
+        type=float,
+        default=0.70,
+        help="候補(維持可): roi 非劣化週の割合の下限 (合議 D2 緩和後の既定 0.70)",
+    )
+    parser.add_argument(
+        "--adopt-min-n-bets-not-worse-rate",
+        type=float,
+        default=0.25,
+        help="候補(維持可): n_bets 非劣化週の割合の下限 (合議 D2 緩和後の既定 0.25)",
+    )
+    parser.add_argument(
+        "--adopt-min-max-drawdown-not-worse-rate",
+        type=float,
+        default=0.70,
+        help="候補(維持可): max_drawdown 非劣化週の割合の下限 (合議 D2 緩和後の既定 0.70)",
+    )
     return parser.parse_args()
 
 
@@ -63,7 +81,14 @@ def _load_shadow_rows(input_dir: Path) -> pd.DataFrame:
     return out
 
 
-def _build_summary(detail_df: pd.DataFrame, *, min_weeks_for_decision: int) -> pd.DataFrame:
+def _build_summary(
+    detail_df: pd.DataFrame,
+    *,
+    min_weeks_for_decision: int,
+    adopt_min_roi_not_worse_rate: float,
+    adopt_min_n_bets_not_worse_rate: float,
+    adopt_min_max_drawdown_not_worse_rate: float,
+) -> pd.DataFrame:
     variant_df = detail_df[~detail_df["is_primary"]].copy()
     if variant_df.empty:
         return pd.DataFrame()
@@ -86,7 +111,11 @@ def _build_summary(detail_df: pd.DataFrame, *, min_weeks_for_decision: int) -> p
 
         if weeks_observed < min_weeks_for_decision:
             decision = "保留(週数不足)"
-        elif roi_not_worse_rate >= 0.75 and n_bets_not_worse_rate >= 0.75 and dd_not_worse_rate >= 0.75:
+        elif (
+            roi_not_worse_rate >= float(adopt_min_roi_not_worse_rate)
+            and n_bets_not_worse_rate >= float(adopt_min_n_bets_not_worse_rate)
+            and dd_not_worse_rate >= float(adopt_min_max_drawdown_not_worse_rate)
+        ):
             decision = "候補(維持可)"
         else:
             decision = "候補(不利)"
@@ -149,7 +178,13 @@ def main() -> None:
         return
 
     detail_df = detail_df.sort_values(["week_label", "variant_label"]).reset_index(drop=True)
-    summary_df = _build_summary(detail_df, min_weeks_for_decision=max(1, int(args.min_weeks_for_decision)))
+    summary_df = _build_summary(
+        detail_df,
+        min_weeks_for_decision=max(1, int(args.min_weeks_for_decision)),
+        adopt_min_roi_not_worse_rate=float(args.adopt_min_roi_not_worse_rate),
+        adopt_min_n_bets_not_worse_rate=float(args.adopt_min_n_bets_not_worse_rate),
+        adopt_min_max_drawdown_not_worse_rate=float(args.adopt_min_max_drawdown_not_worse_rate),
+    )
 
     detail_df.to_csv(out_detail_csv, index=False)
     summary_df.to_csv(out_summary_csv, index=False)

@@ -25,13 +25,14 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 4. 安定性: seed差分、期間差分、券種差分で崩壊しないこと
 5. 運用性: Web UI から週次運用フローが完結できること
 
-## 3. 現在地（2026-03-22 更新）
+## 3. 現在地（2026-03-24 更新）
 
 ### 3.1 状態
 
 - 判定: `Conditional Go`
 - 理由: 統合最適化（Phase 5）と Phase A（seed 頑健性）まで完了し、**単勝の運用候補は Trial 67 を優先する**方針で前進可能である。
   一方で Trial 82 は seed 頑健性が `UNSTABLE` のため主軸から外し、券種拡張の評価実績蓄積も引き続き未完である
+- **合議 D1/D2（2026-03-24）**: 第2段週次の主レーンを **`configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`** に切替（D1）。週次 shadow 横断集計の「候補(維持可)」閾値を緩和（D2: `build_shadow_weekly_comparison_report` の既定）。証跡は `docs/analysis/evidence/council-d1-d2-meta-lane-20260324.md`、手順の正本は `operations-guide.md` / `system-design.md` を参照する
 
 ### 3.2 確定事項
 
@@ -51,6 +52,7 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 5. **Phase C 完了**: データ駆動校正モデル (IsotonicRegression)、MILP ソルバ (PuLP+CBC)、ロバスト最適化 (tau パラメータ)、週次自動再校正
 6. **統合最適化（Phase 5）完了**: 22 次元 Optuna 同時最適化で初の PASS 達成（Trial 67: ROI 1.38 / Trial 82: ROI 1.52）。詳細は §3.7 を参照
 7. **Phase A（seed 頑健性）完了（2026-03-22）**: Trial 67 は `STABLE`、Trial 82 は `UNSTABLE`。運用候補は **Trial 67 優先**（§3.7.7 参照）
+8. **合議 D1/D2 反映（2026-03-24）**: 週次 `--run-config-path` 正本を T67 reopt メタに更新し、多週 shadow 監査の採否閾値を文書・スクリプト既定に反映した（§3.7.6 Phase D 項を参照）
 
 ### 3.4 誤認防止メモ（達成済み）
 
@@ -292,8 +294,8 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
    - ~~Phase A: seed 頑健性検証~~ — **完了（2026-03-22）**
    - **Phase B: study 完了・profitability 正規検証済み** — 候補 TOML は `configs/backtest/unified_opt_phase_b_best_t67_local.toml`、手順は `artifacts/phase_b_validation/README.md`。正本は当面 `unified_opt_best_t67_fsd21.toml`（指標セル比較のため）
    - **Phase C: グリッド拡張を反映** — `unified_opt_best_t67_fsd21.toml` の `odds_slippage_rates` に **1%・2%** を追加し、`profitability_runner` を再実行する（ログ: `artifacts/slippage_analysis/profitability_t67_slip_grid_20260322.log`）。§11 の実測分析は従来どおり有効である
-   - **Phase D: 検証レーン確立（2026-03-23）** — T67 オッズ帯の meta runner / optimizer / 再反映 runner、Stage1 近似用 profitability TOML を追加し、`phase-d-alignment.md` に実行ログを記録した。**メタ ROI は 1.0 未達のため週次主レーンは従来 burdon 設定を維持**。**正本 blend と同一の推論デプロイ**は未完了（`operations-guide.md` 参照）
-   - **T67 実運用詰め** — T67 整合メタ CSV を生成し、burdon 執行帯で meta ROI **1.22 台**まで改善（2026-03-23）。証跡 `evidence/t67-meta-dataset-realign-20260323.md`、手順 `t67-operational-readiness.md`
+   - **Phase D: 検証レーンと主レーン（2026-03-23〜）** — 狭オッズ帯の meta runner / optimizer / 再反映 runner と Stage1 近似用 profitability TOML を追加し、`phase-d-alignment.md` に実行ログを記録した。**狭帯レーン単体ではメタ ROI が採用ゲートを満たしにくい局面**があった一方、T67 整合メタ CSV と burdon レーン再最適化で主系に近い執行帯では改善した。**2026-03-24 合議（D1）**により週次主レーンは **`meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`** に更新した。旧主系 `meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml` は監査・週次 shadow 比較用として保持する。**正本 blend と同一の推論デプロイ**は未完了（`operations-guide.md` 参照）
+   - **T67 実運用詰め** — T67 整合メタ CSV を生成し、burdon 執行帯で meta ROI **1.22 台**まで改善（2026-03-23）。主レーン採用は合議 D1 で確定。証跡 `evidence/t67-meta-dataset-realign-20260323.md`、手順 `t67-operational-readiness.md`
 
 #### 3.7.7 Phase A seed 頑健性結果（2026-03-22）
 
@@ -327,7 +329,7 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
   2. ~~Stage 2 特徴量 A/B の最終採否確定~~ — **統合最適化で確定（§3.7 参照）**
   3. ローリング制約を含む再最適化
   4. ~~統合最適化結果の seed 頑健性検証（§3.7.6 Phase A）~~ — **完了（2026-03-22、§3.7.7）**
-  5. 安定性確認後の本番パイプラインへの組み込み（**Trial 67 ベース**）
+  5. 安定性確認後の本番パイプラインへの組み込み（**Trial 67 ベース**）— 第2段メタ主レーンは **2026-03-24 合議 D1**で T67 reopt TOML に更新済み。運用では週次監査・ガードの継続確認が残る
 - DoD:
   - 8週ローリングで採用ゲートを維持する
   - 特徴量判定が「採用/除外」で固定される

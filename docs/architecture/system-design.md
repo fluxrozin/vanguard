@@ -126,8 +126,8 @@ UI -> API -> Analysis -> Repository -> DB
 
 週次運用（T-30 本線）の正本設定は以下である。
 
-- 設定ファイル: `configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml`
-- 実行名: `meta_model_t503_weekly_operation_emb_training_dm_tm_burden_v1`
+- 設定ファイル: `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`（合議 D1。旧主レーン: `meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml`）
+- 実行名: `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1`
 - 主要固定値:
   - `objective = huber`
   - `threshold = -0.754451197680808`
@@ -373,7 +373,7 @@ T-30オッズが長期で不足する場合、確定後オッズを代理使用�
 
 以下を変更する場合は、本書を必ず更新する。
 
-1. `configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml` の主要値
+1. `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`（および監査用旧主系 TOML）の主要値
 2. 採用ゲート閾値
 3. Stage 2 の採用維持/再検証/切り離し分類
 4. 週次標準シーケンス
@@ -534,17 +534,17 @@ Docker コンテナからは `./artifacts:/app/artifacts:ro` マウント経由�
 ```bash
 uv run task analysis:run-weekly-pipeline -- \
   --week-label "<YYYYwWW>" \
-  --run-config-path "configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml" \
+  --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml" \
   --confirmed-odds-source "<CONFIRMED_ODDS_SOURCE_PATH>" \
   --count-for-cg1
 ```
 
-単勝バックテスト正本 Trial 67 のオッズ帯に揃えた週次検証レーンは `configs/backtest/meta_model_weekly_phase_d_t67_odds_alignment.toml` または `meta_model_weekly_phase_d_t67_reopt_from_optimizer_v1.toml` を `--run-config-path` に指定する（主レーン切替可否は `docs/analysis/phase-d-alignment.md` の実行ログを参照する）。
+単勝バックテスト正本 Trial 67 のオッズ帯に揃えた**研究用**週次レーンは `configs/backtest/meta_model_weekly_phase_d_t67_odds_alignment.toml` 等を参照する（`phase-d-alignment.md`）。
 
 ### 10.10 次段MVP実行計画（完了・歴史記録）
 
 注記: 本節（§10.10〜§10.10.6）は MVP 検証時（2026-03-09）の記録である。
-現行の本番設定は §10.0 に記載の `meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml` に移行済みである。
+§10.0 の第2段正本は **2026-03-24 合議**により `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml` に更新された（以前は `meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml`）。
 以下は再現性監査と意思決定の経緯を参照するために保持する。
 
 次段は「第2段メタモデルを含む E2E 評価を1本再現可能に通すこと」を
