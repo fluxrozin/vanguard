@@ -53,6 +53,7 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 6. **統合最適化（Phase 5）完了**: 22 次元 Optuna 同時最適化で初の PASS 達成（Trial 67: ROI 1.38 / Trial 82: ROI 1.52）。詳細は §3.7 を参照
 7. **Phase A（seed 頑健性）完了（2026-03-22）**: Trial 67 は `STABLE`、Trial 82 は `UNSTABLE`。運用候補は **Trial 67 優先**（§3.7.7 参照）
 8. **合議 D1/D2 反映（2026-03-24）**: 週次 `--run-config-path` 正本を T67 reopt メタに更新し、多週 shadow 監査の採否閾値を文書・スクリプト既定に反映した（§3.7.6 Phase D 項を参照）
+9. **Stage1 推論バンドル（ranking blend）**: `model.py` / `profitability_runner` / `inference_engine` で補助 LambdaRank の保存・推論時ブレンドを実装。`task typecheck` を scripts 由来の診断まで通過可能に整理（2026-03-24 前後）
 
 ### 3.4 誤認防止メモ（達成済み）
 
@@ -294,7 +295,7 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
    - ~~Phase A: seed 頑健性検証~~ — **完了（2026-03-22）**
    - **Phase B: study 完了・profitability 正規検証済み** — 候補 TOML は `configs/backtest/unified_opt_phase_b_best_t67_local.toml`、手順は `artifacts/phase_b_validation/README.md`。正本は当面 `unified_opt_best_t67_fsd21.toml`（指標セル比較のため）
    - **Phase C: グリッド拡張を反映** — `unified_opt_best_t67_fsd21.toml` の `odds_slippage_rates` に **1%・2%** を追加し、`profitability_runner` を再実行する（ログ: `artifacts/slippage_analysis/profitability_t67_slip_grid_20260322.log`）。§11 の実測分析は従来どおり有効である
-   - **Phase D: 検証レーンと主レーン（2026-03-23〜）** — 狭オッズ帯の meta runner / optimizer / 再反映 runner と Stage1 近似用 profitability TOML を追加し、`phase-d-alignment.md` に実行ログを記録した。**狭帯レーン単体ではメタ ROI が採用ゲートを満たしにくい局面**があった一方、T67 整合メタ CSV と burdon レーン再最適化で主系に近い執行帯では改善した。**2026-03-24 合議（D1）**により週次主レーンは **`meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`** に更新した。旧主系 `meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml` は監査・週次 shadow 比較用として保持する。**正本 blend と同一の推論デプロイ**は未完了（`operations-guide.md` 参照）
+   - **Phase D: 検証レーンと主レーン（2026-03-23〜）** — 狭オッズ帯の meta runner / optimizer / 再反映 runner と Stage1 近似用 profitability TOML を追加し、`phase-d-alignment.md` に実行ログを記録した。**狭帯レーン単体ではメタ ROI が採用ゲートを満たしにくい局面**があった一方、T67 整合メタ CSV と burdon レーン再最適化で主系に近い執行帯では改善した。**2026-03-24 合議（D1）**により週次主レーンは **`meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`** に更新した。旧主系 `meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml` は監査・週次 shadow 比較用として保持する。**第1段推論**: `profitability_runner`（非アンサンブル + `ranking_aux blend`）が **`stage1_ranker.joblib` / `stage1_ranking_aux.json` を含むバンドル**を `artifacts/models` に保存し、`inference_engine` が **walk-forward と同式のブレンド**を再現する（`phase-d-alignment.md` / `system-design.md` §10.8.1）。**残る検証**: 本番コンテナへのデプロイ実績、同一 `race_id` で **リアルタイム特徴量**と **バッチ `predictions.csv`** の数値一致（許容差）。**CatBoost アンサンブル + ranking 併用**の trial 系は引き続き推論バンドル非対象である。
    - **T67 実運用詰め** — T67 整合メタ CSV を生成し、burdon 執行帯で meta ROI **1.22 台**まで改善（2026-03-23）。主レーン採用は合議 D1 で確定。証跡 `evidence/t67-meta-dataset-realign-20260323.md`、手順 `t67-operational-readiness.md`
 
 #### 3.7.7 Phase A seed 頑健性結果（2026-03-22）
@@ -510,6 +511,7 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 同時更新先:
 
 - `docs/analysis/roadmap.md`（本書）
+- `docs/analysis/next-actions.md`（**P0/P1 の実作業キューに影響する変更をしたとき**）
 - `docs/analysis/model-and-text-protocol.md`
 - `docs/architecture/betting-optimization-design.md`
 - `docs/analysis/operations-guide.md`
@@ -518,6 +520,7 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 
 ## 10. 次担当への最短導線
 
+0. **`docs/analysis/next-actions.md`** を開き、P0〜P1 の実作業キューから着手する（コマンド・完了条件の一次参照）
 1. 本書 `4`（M0〜M5）と `5`（P0〜P3）を確認する
 2. `betting-optimization-design.md` の券種カタログと段階導入順を確認する
 3. `operations-guide.md` Part 3 の実行順と判定表で実行計画を確定する

@@ -381,6 +381,7 @@ T-30オッズが長期で不足する場合、確定後オッズを代理使用�
 同時更新先:
 
 - `docs/analysis/roadmap.md`
+- `docs/analysis/next-actions.md`（**実作業キューに影響するとき**）
 - `docs/analysis/model-and-text-protocol.md`
 - `docs/architecture/betting-optimization-design.md`
 - `docs/analysis/feature-dictionary.md`

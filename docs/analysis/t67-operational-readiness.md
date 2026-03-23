@@ -1,5 +1,7 @@
 # T67 を実運用で使えるように詰める（作業分解）
 
+**実行キュー（コマンド・完了条件）の一次参照は `docs/analysis/next-actions.md`。** 本書は経路別の背景と手順分解である。
+
 ## ゴール
 
 正本 `configs/backtest/unified_opt_best_t67_fsd21.toml`（Trial 67）を、**第1段バックテストだけでなく**、
