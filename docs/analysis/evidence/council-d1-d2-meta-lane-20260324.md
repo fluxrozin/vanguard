@@ -23,7 +23,7 @@
 
 ## 参照
 
-- 成績比較: `artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w01_w11/`
+- 成績比較（**ローカル再現**）: `operations-guide.md` §4.1 の `run-weekly-shadow-batch` で `--comparison-output-dir` を指定して生成する。リポジトリは `artifacts/monitoring/mvp_weekly/shadow_comparison/runs/` を **Git 追跡対象外**とする（`.gitignore`）。
 - 運用手順の正本: `docs/analysis/operations-guide.md`
 
 ## 反映後の再検証（2026-03-24）

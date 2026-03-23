@@ -41,6 +41,12 @@
 5. `analysis/operations-guide.md`
 6. 必要な証跡ファイル
 
+### 2.1 `artifacts/` と Git
+
+- ルート `.gitignore` は `artifacts/**/*.csv` 等の拡張子で**大型の再現可能ファイル**を除外する。
+- `run-weekly-shadow-batch` の `--comparison-output-dir` に渡す **`artifacts/monitoring/mvp_weekly/shadow_comparison/runs/` 配下**は、実行 ID ごとに増えるため **ディレクトリ単位でコミット対象外**とする（再現は `operations-guide.md` §4.1 のコマンドから行う）。
+- 意図的にバージョン管理する成果物のみ、パスを選んでコミットする。
+
 ## 3. 開発者引継ぎショートカット
 
 次担当者は以下の順で確認すると、現行計画（M0〜M5）を最短で再現できる。

@@ -32,3 +32,6 @@ artifacts/**/*.feather
 artifacts/**/*.pkl
 artifacts/**/*.pickle
 artifacts/**/*.joblib
+
+# 週次 shadow バッチの実行単位出力（`--comparison-output-dir`、再現は手順から行う）
+artifacts/monitoring/mvp_weekly/shadow_comparison/runs/
