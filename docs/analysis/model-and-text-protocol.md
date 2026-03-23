@@ -471,7 +471,11 @@
 本番トラック（週次運用設定）へ昇格した。
 その後 E-22（DM/TM+burden Stage 2 統合）を経て、現行の本番設定は以下に移行済みである。
 
-- 現行本番設定（2026-03-18〜）:
+- 現行本番設定（第2段・2026-03-24 合議 D1〜）:
+  - `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`（`meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1`）
+  - 第1段予測は T67 整合メタ CSV（`t67_fsd21_aligned_dm_tm_burden_split_odds.csv`）由来。閾値・帯域は当該 TOML を正とする。
+  - 変更経緯: T67 整合データセット再構築と burdon レーン再最適化のうえ、運用合議で主レーンを T67 reopt に採用した。証跡: `docs/analysis/evidence/council-d1-d2-meta-lane-20260324.md`。
+- 旧本番設定（監査・週次 shadow 用・2026-03-18〜2026-03-23）:
   - `configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml`（`meta_model_t503_weekly_operation_emb_training_dm_tm_burden_v1`）
   - `threshold = -0.754451197680808`
   - `min_odds = 5.0`, `max_odds = 43.0`

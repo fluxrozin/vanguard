@@ -19,7 +19,7 @@
 
 | ファイル | 役割 |
 | --- | --- |
-| `configs/backtest/meta_model_weekly_phase_d_t67_odds_alignment.toml` | 本番系 `meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml` と **同一の data / model / embedding / operations** を維持しつつ、`min_odds`・`max_odds` だけ **正本 T67**（2.9776〜13.3676）に合わせた週次用レーン |
+| `configs/backtest/meta_model_weekly_phase_d_t67_odds_alignment.toml` | 旧主系 `meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml` と **同一の data / model / embedding / operations** を維持しつつ、`min_odds`・`max_odds` だけ **正本 T67**（2.9776〜13.3676）に合わせた**研究用**週次レーン |
 
 `run.name` は `meta_model_weekly_phase_d_t67_odds_alignment_v1` である。
 成果物は `artifacts/meta_model/meta_model_weekly_phase_d_t67_odds_alignment_v1/<タイムスタンプ>/` に出力される。
@@ -52,10 +52,11 @@
 ### 解釈
 
 第2段は **長期代理メタデータセット上の target_return** を学習しており、第1段 **Trial 67 の単勝 profitability** とは目的指標が一致しない。
-T67 オッズ帯に `strategy` だけ合わせても、**メタ側の ROI プロキシが 1.0 を超えない**状態が続いている。
-したがって **週次パイプラインの主レーンは当面 `meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml` を維持**し、本ドキュメントの TOML は **研究・整合検証レーン**として扱う。
+**Phase D の狭オッズ帯レーン**（上表の TOML）だけでは、メタ runner 上の ROI プロキシが採用ゲートを満たしにくい局面があった。
 
-追加の打ち手の例: メタデータセット再構築（第1段予測の整合）、trial 数増、`acceptance` ペナルティ・探索域の見直し、第1段と第2段の目的の明示的キャリブレーション。
+**2026-03-24 合議（D1）**により、週次パイプラインの **主レーン**は **`meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`**（T67 整合メタ CSV + burdon レーン再最適化）へ切り替えた。旧主系 T503 burden は **監査・週次 shadow 比較**用として維持する。本ドキュメントの Phase D TOML は **研究・オッズ帯整合の履歴レーン**として引き続き参照する。
+
+追加の打ち手の例: trial 数増、`acceptance` ペナルティ・探索域の見直し、第1段と第2段の目的の明示的キャリブレーション。
 
 ## Stage 1 書き出し用 profitability 設定
 
@@ -81,7 +82,13 @@ uv run task analysis:run-weekly-pipeline -- \
 
 `--confirmed-odds-source` は運用ルールに従い指定する（`operations-guide.md` §4）。
 
-現行本番レーン（広いオッズ帯）を維持する場合は従来どおり次を用いる。
+現行本番レーン（合議 D1 後）は次を用いる。
+
+```bash
+--run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml"
+```
+
+旧主系（監査・A/B の一方側）として広いオッズ帯レーンを回す場合は次を用いる。
 
 ```bash
 --run-config-path "configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml"

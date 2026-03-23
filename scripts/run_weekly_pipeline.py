@@ -321,6 +321,14 @@ def _parse_args() -> argparse.Namespace:
         action="store_true",
         help="指定時は券種別ポートフォリオ監査をスキップする",
     )
+    parser.add_argument(
+        "--continue-on-primary-stop",
+        action="store_true",
+        help=(
+            "primary の operation_recommendation が stop のときでも中断せず、"
+            "週次比較レポート(未スキップ時)と shadow 実行を続行する(A/B 監査用)"
+        ),
+    )
     return parser.parse_args()
 
 
@@ -757,11 +765,16 @@ def _run_portfolio_audit(
     return metrics_path
 
 
-def _build_shadow_comparison_report(*, week_label: str, runs: list[WeeklyRunArtifacts]) -> tuple[Path, Path]:
-    output_dir = Path("artifacts/monitoring/mvp_weekly/shadow_comparison")
-    output_dir.mkdir(parents=True, exist_ok=True)
-    out_csv = output_dir / f"{week_label}_shadow_comparison.csv"
-    out_md = output_dir / f"{week_label}_shadow_comparison.md"
+def _build_shadow_comparison_report(
+    *,
+    week_label: str,
+    runs: list[WeeklyRunArtifacts],
+    output_dir: Path | None = None,
+) -> tuple[Path, Path]:
+    base_dir = output_dir if output_dir is not None else Path("artifacts/monitoring/mvp_weekly/shadow_comparison")
+    base_dir.mkdir(parents=True, exist_ok=True)
+    out_csv = base_dir / f"{week_label}_shadow_comparison.csv"
+    out_md = base_dir / f"{week_label}_shadow_comparison.md"
 
     base = runs[0]
     rows: list[dict[str, object]] = []
@@ -836,34 +849,40 @@ def main() -> None:
         _assert_operation_not_stopped(weekly_summary_path=weekly_summary_path)
     except RuntimeError:
         rollback_config_path_str = args.auto_rollback_config_path
-        if not rollback_config_path_str:
+        if rollback_config_path_str:
+            rollback_config_path = Path(rollback_config_path_str)
+            logger.warning("自動ロールバックを開始", config_path=str(rollback_config_path), week_label=args.week_label)
+            rollback = _run_weekly_variant(
+                week_label=args.week_label,
+                run_config_path=rollback_config_path,
+                confirmed_odds_source=args.confirmed_odds_source,
+                cf_ref=float(args.cf_ref),
+                variant_label="rollback_auto",
+            )
+            rollback_week_label = f"{args.week_label}-rollback-auto"
+            rollback_weekly_summary_path = _run_weekly_summary(
+                week_label=rollback_week_label,
+                run_meta_path=rollback.run_meta_path,
+                correction_summary_path=rollback.correction_summary_path,
+                predictions_week_path=rollback.predictions_week_path,
+                cf_ref=float(args.cf_ref),
+                warn_bet_size_scale=float(args.warn_bet_size_scale),
+                count_for_cg1=False,
+            )
+            _assert_operation_not_stopped(weekly_summary_path=rollback_weekly_summary_path)
+            logger.info(
+                "自動ロールバック実行を完了",
+                rollback_week_label=rollback_week_label,
+                rollback_run_meta_path=str(rollback.run_meta_path),
+                rollback_correction_summary_path=str(rollback.correction_summary_path),
+            )
+        elif bool(args.continue_on_primary_stop):
+            logger.warning(
+                "primary の週次推奨が stop であるが --continue-on-primary-stop により以降を続行する",
+                weekly_summary_path=str(weekly_summary_path),
+            )
+        else:
             raise
-        rollback_config_path = Path(rollback_config_path_str)
-        logger.warning("自動ロールバックを開始", config_path=str(rollback_config_path), week_label=args.week_label)
-        rollback = _run_weekly_variant(
-            week_label=args.week_label,
-            run_config_path=rollback_config_path,
-            confirmed_odds_source=args.confirmed_odds_source,
-            cf_ref=float(args.cf_ref),
-            variant_label="rollback_auto",
-        )
-        rollback_week_label = f"{args.week_label}-rollback-auto"
-        rollback_weekly_summary_path = _run_weekly_summary(
-            week_label=rollback_week_label,
-            run_meta_path=rollback.run_meta_path,
-            correction_summary_path=rollback.correction_summary_path,
-            predictions_week_path=rollback.predictions_week_path,
-            cf_ref=float(args.cf_ref),
-            warn_bet_size_scale=float(args.warn_bet_size_scale),
-            count_for_cg1=False,
-        )
-        _assert_operation_not_stopped(weekly_summary_path=rollback_weekly_summary_path)
-        logger.info(
-            "自動ロールバック実行を完了",
-            rollback_week_label=rollback_week_label,
-            rollback_run_meta_path=str(rollback.run_meta_path),
-            rollback_correction_summary_path=str(rollback.correction_summary_path),
-        )
 
     # 6) weekly comparison report
     if not args.skip_comparison_report:

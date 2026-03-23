@@ -74,9 +74,10 @@
 
 最重要成果物パス:
 
-- 本番設定（最新）: `configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml`
-- 最適化（最新）: `artifacts/meta_model_opt/meta_model_optimizer_t503_weekly_emb_training_pca16_dm_tm_burden_v1/20260317-221759`
-- 本番実行結果: `artifacts/meta_model/meta_model_t503_weekly_operation_emb_training_dm_tm_burden_v1/20260317-223637/`
+- 本番設定（第2段・合議 D1）: `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`
+- 旧主レーン（監査・週次 shadow 比較用）: `configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml`
+- 最適化（T503 系・参考）: `artifacts/meta_model_opt/meta_model_optimizer_t503_weekly_emb_training_pca16_dm_tm_burden_v1/20260317-221759`
+- 本番実行結果（T67 reopt・タイムスタンプは実行ごとに更新）: `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1/`
 - 代理データ（DM/TM+burden）: `artifacts/meta_dataset/t503_proxy_long_oof_2023_2026w11_dm_tm_burden.csv`
 - 長期学習データ: `artifacts/training_dataset_v0_2000_2025/`
 
