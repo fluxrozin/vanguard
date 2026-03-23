@@ -95,6 +95,9 @@ class ModelArtifacts:
     te_maps: dict[str, pd.Series]
     te_global_mean: float
     feature_columns: list[str]
+    ranking_ranker: lgb.LGBMRanker | None = None  # ty: ignore[possibly-missing-attribute]
+    ranking_aux_weight: float = 0.0
+    ranking_aux_mode: RankingAuxMode = "none"
 
 
 @dataclass
@@ -458,6 +461,7 @@ def run_walk_forward(
     shap_accum: dict[str, float] = {}
 
     last_lgbm_model: lgb.LGBMClassifier | None = None  # ty: ignore[possibly-missing-attribute]
+    last_ranker: lgb.LGBMRanker | None = None  # ty: ignore[possibly-missing-attribute]
     last_calibrator: IsotonicRegression | LogisticRegression | None = None
     last_te_maps: dict[str, pd.Series] = {}
     last_te_global_mean: float = 0.0
@@ -596,6 +600,8 @@ def run_walk_forward(
                 ranking_calib_arr = (
                     pd.Series(rank_calib_probs, index=rank_calib_df.index).reindex(calib_df.index).to_numpy(dtype=float)
                 )
+
+            last_ranker = ranker
 
         # CatBoost 学習(アンサンブル時のみ)
         cb_model: cb.CatBoostClassifier | None = None
@@ -801,21 +807,44 @@ def run_walk_forward(
     )
 
     artifacts: ModelArtifacts | None = None
-    if use_ranking_aux:
-        logger.warning(
-            "ranking補助ブレンド有効時はモデルアーティファクト保存を無効化",
-            ranking_aux_mode=ranking_aux_mode,
-            ranking_aux_weight=ranking_aux_weight,
-        )
-    elif last_lgbm_model is not None:
-        artifacts = ModelArtifacts(
-            lgbm_model=last_lgbm_model,
-            calibrator=last_calibrator,
-            calibration_method=calibration_method,
-            te_maps=last_te_maps,
-            te_global_mean=last_te_global_mean,
-            feature_columns=all_feature_cols,
-        )
+    if last_lgbm_model is not None:
+        if use_ranking_aux:
+            if ensemble:
+                logger.warning(
+                    "ranking補助と CatBoost アンサンブル併用時は推論用アーティファクトを保存しない",
+                    ranking_aux_mode=ranking_aux_mode,
+                )
+            elif last_ranker is not None:
+                artifacts = ModelArtifacts(
+                    lgbm_model=last_lgbm_model,
+                    calibrator=last_calibrator,
+                    calibration_method=calibration_method,
+                    te_maps=last_te_maps,
+                    te_global_mean=last_te_global_mean,
+                    feature_columns=all_feature_cols,
+                    ranking_ranker=last_ranker,
+                    ranking_aux_weight=ranking_aux_weight,
+                    ranking_aux_mode=ranking_aux_mode,
+                )
+                logger.info(
+                    "ranking補助込みの推論用アーティファクトを構築",
+                    ranking_aux_weight=ranking_aux_weight,
+                    ranking_aux_mode=ranking_aux_mode,
+                )
+            else:
+                logger.warning(
+                    "ranking補助が有効だが最終 fold の ranker が未取得のため推論用アーティファクトを保存しない",
+                    ranking_aux_mode=ranking_aux_mode,
+                )
+        else:
+            artifacts = ModelArtifacts(
+                lgbm_model=last_lgbm_model,
+                calibrator=last_calibrator,
+                calibration_method=calibration_method,
+                te_maps=last_te_maps,
+                te_global_mean=last_te_global_mean,
+                feature_columns=all_feature_cols,
+            )
 
     return WalkForwardResult(
         predictions=predictions,

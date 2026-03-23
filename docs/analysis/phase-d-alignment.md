@@ -98,9 +98,9 @@ uv run task analysis:run-weekly-pipeline -- \
 
 `inference_engine` は `VANGUARD_MODELS_DIR`（既定 `artifacts/models`）の `stage1_model.joblib` 等を参照する。
 
-- `profitability_runner` は **ranking 補助ブレンド有効時**、モデルアーティファクト保存を無効化する実装である（正本 T67 は `ranking_aux_mode = blend`）。
-- **近似用**の書き出し設定として `unified_opt_best_t67_fsd21_stage1_export.toml` を追加した（上記「Stage 1 書き出し」）。
-- 正本と **完全同一の予測**を推論に載せるには、ブレンド込みの推論パス実装または別エクスポート戦略が別途必要である。
+- `profitability_runner` は **`ranking_aux_mode=blend` かつ CatBoost アンサンブル無効**のとき、最終 fold の **分類器 + LambdaRank + `ranking_aux_weight`** を `artifacts/models` に保存する（`stage1_ranker.joblib` / `stage1_ranking_aux.json` を含む）。**アンサンブル併用時**は従来どおり推論バンドルは保存しない。
+- **近似用**の書き出し設定として `unified_opt_best_t67_fsd21_stage1_export.toml` を追加した（上記「Stage 1 書き出し」。ranking **オフ**のため正本とは不一致）。
+- **`inference_engine.predict_race`** は上記ファイルが存在するとき、`run_walk_forward` と同式の **レース内 softmax + 重み付きブレンド**を適用する。コンテナでは `VANGUARD_MODELS_DIR` を更新後に `invalidate_cache()` が必要な場合がある。
 
 詳細は `docs/architecture/system-design.md` の推論・パイプライン節および `webui-guide.md` を参照する。
 

@@ -8,6 +8,7 @@ from unittest.mock import MagicMock, patch
 
 import numpy as np
 import pandas as pd
+import pytest
 from sklearn.linear_model import LogisticRegression
 
 from vanguard.analysis.features import extract_target_encoding_maps
@@ -97,6 +98,40 @@ class TestSaveModelArtifacts:
         columns = json.loads((out_dir / "stage1_feature_columns.json").read_text())
         assert columns == ["f1", "f2", "f3"]
 
+    def test_saves_ranker_when_ranking_aux_bundle(self, tmp_path: Path) -> None:
+        import lightgbm as lgb
+
+        rng = np.random.default_rng(7)
+        x = pd.DataFrame(rng.random((60, 3)), columns=["f1", "f2", "f3"])
+        y = (rng.random(60) > 0.5).astype(int)
+        clf = lgb.LGBMClassifier(n_estimators=5, verbosity=-1)  # ty: ignore[possibly-missing-attribute]
+        clf.fit(x, y)
+
+        x_rank = pd.DataFrame(rng.random((12, 3)), columns=["f1", "f2", "f3"])
+        y_rank = np.array([1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0])
+        groups = np.array([3, 3, 2, 2, 2])
+        ranker = lgb.LGBMRanker(n_estimators=5, verbosity=-1, objective="lambdarank")  # ty: ignore[possibly-missing-attribute]
+        ranker.fit(x_rank, y_rank, group=groups)
+
+        te_maps = {"jockey_cd": pd.Series([0.1], index=["J1"])}
+        artifacts = ModelArtifacts(
+            lgbm_model=clf,
+            calibrator=None,
+            calibration_method="none",
+            te_maps=te_maps,
+            te_global_mean=0.1,
+            feature_columns=["f1", "f2", "f3"],
+            ranking_ranker=ranker,
+            ranking_aux_weight=0.2,
+            ranking_aux_mode="blend",
+        )
+        out_dir = save_model_artifacts(artifacts, tmp_path / "models2")
+        assert (out_dir / "stage1_ranker.joblib").exists()
+        assert (out_dir / "stage1_ranking_aux.json").exists()
+        aux = json.loads((out_dir / "stage1_ranking_aux.json").read_text(encoding="utf-8"))
+        assert aux["ranking_aux_mode"] == "blend"
+        assert abs(float(aux["ranking_aux_weight"]) - 0.2) < 1e-9
+
 
 class TestInferenceEngine:
     """inference_engine のテスト."""
@@ -152,6 +187,90 @@ class TestInferenceEngine:
         for hn, prob in result:
             assert isinstance(hn, int)
             assert 0 <= prob <= 1
+
+    def test_predict_race_applies_ranking_aux_blend(self, tmp_path: Path) -> None:
+        import joblib
+        import lightgbm as lgb
+
+        from vanguard.services.inference_engine import invalidate_cache, predict_race
+
+        invalidate_cache()
+        rng = np.random.default_rng(99)
+
+        x_train = pd.DataFrame(rng.random((80, 3)), columns=["f1", "f2", "f3"])
+        y_train = (rng.random(80) > 0.5).astype(int)
+        clf = lgb.LGBMClassifier(n_estimators=8, verbosity=-1)  # ty: ignore[possibly-missing-attribute]
+        clf.fit(x_train, y_train)
+
+        x_rank = x_train.iloc[:12].copy()
+        y_rank = np.array([1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0])
+        ranker = lgb.LGBMRanker(n_estimators=8, verbosity=-1, objective="lambdarank")  # ty: ignore[possibly-missing-attribute]
+        ranker.fit(x_rank, y_rank, group=np.array([3, 3, 2, 2, 2]))
+
+        models_dir = tmp_path / "models_rank"
+        models_dir.mkdir()
+        joblib.dump(clf, models_dir / "stage1_model.joblib")
+        joblib.dump({"calibrator": None, "method": "none"}, models_dir / "stage1_calibrator.joblib")
+        joblib.dump({"te_maps": {}, "global_mean": 0.1}, models_dir / "stage1_te_maps.joblib")
+        (models_dir / "stage1_feature_columns.json").write_text(json.dumps(["f1", "f2", "f3"]))
+        joblib.dump(ranker, models_dir / "stage1_ranker.joblib")
+        (models_dir / "stage1_ranking_aux.json").write_text(
+            json.dumps({"ranking_aux_mode": "blend", "ranking_aux_weight": 0.5}),
+            encoding="utf-8",
+        )
+
+        mock_feat_df = pd.DataFrame(
+            {
+                "race_id": ["R1"] * 3,
+                "horse_number": [1, 2, 3],
+                "horse_cd": ["H1", "H2", "H3"],
+                "f1": rng.random(3),
+                "f2": rng.random(3),
+                "f3": rng.random(3),
+            }
+        )
+
+        with (
+            patch("vanguard.services.inference_engine._resolve_models_dir", return_value=models_dir),
+            patch("vanguard.services.inference_engine.build_single_race_features", return_value=mock_feat_df),
+        ):
+            blended = predict_race("R1")
+
+        invalidate_cache()
+        (models_dir / "stage1_ranker.joblib").unlink()
+        (models_dir / "stage1_ranking_aux.json").unlink()
+
+        with (
+            patch("vanguard.services.inference_engine._resolve_models_dir", return_value=models_dir),
+            patch("vanguard.services.inference_engine.build_single_race_features", return_value=mock_feat_df),
+        ):
+            plain = predict_race("R1")
+
+        assert blended is not None
+        assert plain is not None
+        b_probs = np.array([p for _hn, p in blended])
+        p_probs = np.array([p for _hn, p in plain])
+        assert not np.allclose(b_probs, p_probs, rtol=1e-6, atol=1e-6)
+
+
+def test_ranking_blend_matches_saved_predictions_csv() -> None:
+    """`predictions.csv` の pred_proba が (1-w)*model + w*rank と一致すること (オフライン整合)."""
+    aux_path = Path("artifacts/models/stage1_ranking_aux.json")
+    if not aux_path.exists():
+        pytest.skip("artifacts/models/stage1_ranking_aux.json が無い")
+    aux = json.loads(aux_path.read_text(encoding="utf-8"))
+    w = float(aux["ranking_aux_weight"])
+    bt_root = Path("artifacts/backtest/unified_opt_best_t67_fsd21")
+    candidates = sorted(bt_root.glob("*/predictions.csv"))
+    if not candidates:
+        pytest.skip("artifacts/backtest/unified_opt_best_t67_fsd21/*/predictions.csv が無い")
+    need = {"pred_proba", "pred_proba_model_raw", "pred_proba_rank_aux"}
+    sample = pd.read_csv(candidates[-1], nrows=1)
+    if not need.issubset(sample.columns):
+        pytest.skip("predictions.csv に ranking 補助列が無い")
+    df = pd.read_csv(candidates[-1], usecols=sorted(need))
+    expected = (1.0 - w) * df["pred_proba_model_raw"] + w * df["pred_proba_rank_aux"]
+    np.testing.assert_allclose(expected.to_numpy(), df["pred_proba"].to_numpy(), rtol=1e-5, atol=1e-6)
 
 
 class TestBuildRealtimeCandidates:

@@ -102,7 +102,7 @@ def _to_int(value: object, *, default: int = 0) -> int:
     if isinstance(value, numbers.Integral):
         return int(value)
     if isinstance(value, numbers.Real):
-        return int(value)
+        return int(float(value))
     if isinstance(value, str):
         raw = value.strip()
         if not raw:
