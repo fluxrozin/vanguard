@@ -1,0 +1,128 @@
+# 次アクション（実作業キュー）
+
+## 1. 本書の位置づけ
+
+**ドキュメントを開いたあと、すぐ手を動かすための正本**である。  
+背景・判断理由は `roadmap.md`、手順の詳細は `operations-guide.md` 等に分離している。**作業の優先順位とコマンド**は本書を一次参照とする。
+
+- **更新ルール**: タスクを完了したら該当項のチェックを更新し、必要なら `roadmap.md` §3 の「現在地」へ要約を反映する。
+- **品質ゲート**: Python 変更後は `uv run task quality`（または `quality-cycle.mdc` の最小セット）を回す。
+
+---
+
+## 2. いま着手する（P0）
+
+以下は **前提が揃っていればその日のうちに実行可能**な項目である。
+
+### P0-1. 第1段モデルの本番（コンテナ）反映
+
+| 項目 | 内容 |
+| --- | --- |
+| 目的 | `inference_engine` が **ranking 補助ブレンド**込みで推論できるよう、`artifacts/models/` を実行環境に載せる。 |
+| 前提 | `stage1_model.joblib` / `stage1_ranker.joblib` / `stage1_ranking_aux.json` 等がローカルまたは CI 成果物に存在すること。無い場合は **P0-2 を先に実行**。 |
+| 手順 | 1) `docker-compose.yml` 等で `./artifacts` または models のみを API コンテナから読めるようにする。 2) コンテナ内で `VANGUARD_MODELS_DIR` がそのパスを指すことを確認する。 3) モデル差し替え後は API 再起動またはアプリ内で `invalidate_cache()` を呼ぶ（`system-design.md` §10.8.1）。 |
+| 完了条件 | `POST /api/races/{race_id}/predict`（または同等）で ML 経路が選ばれ、ログに ranking ブレンド有効が出る／エラーにならない。 |
+| 参照 | `docs/architecture/system-design.md` §10.8.1、`docs/analysis/phase-d-alignment.md` |
+
+### P0-2. 第1段バンドル再生成（profitability）
+
+| 項目 | 内容 |
+| --- | --- |
+| 目的 | 正本 T67 設定で walk-forward 完走し、`artifacts/models/` に **ranker 付きバンドル**を書き出す。 |
+| 前提 | LAN 上 PostgreSQL に接続可能（`profitability_runner` が DB を参照する）。 |
+| 手順 | リポジトリルートで実行する。 |
+
+```bash
+uv run python -m vanguard.analysis.profitability_runner \
+  --config configs/backtest/unified_opt_best_t67_fsd21.toml
+```
+
+| 完了条件 | ログに「補助 ranker を保存」相当が出る。`artifacts/models/stage1_ranking_aux.json` が存在する。 |
+| 参照 | `docs/analysis/t67-operational-readiness.md` トラック B |
+
+### P0-3. オフライン整合の確認（テスト）
+
+| 項目 | 内容 |
+| --- | --- |
+| 目的 | `predictions.csv` 上のブレンド式と設定重みが一致することを自動検証する。 |
+| 前提 | P0-2 相当の成果物と `artifacts/backtest/unified_opt_best_t67_fsd21/*/predictions.csv` が存在する。 |
+| 手順 | `uv run pytest tests/unit/test_realtime_inference.py -k ranking_blend_matches_saved_predictions_csv -q` |
+| 完了条件 | テストが **skip されず pass** する。成果物が無い環境では skip となるため、CI では別途アーティファクト載せか、本項は手動ゲートとする。 |
+| 参照 | `tests/unit/test_realtime_inference.py` |
+
+### P0-4. 同一レースの数値突合（バッチ vs リアルタイム）
+
+| 項目 | 内容 |
+| --- | --- |
+| 目的 | **バッチ `predictions.csv`** と **`predict_race`（DB 特徴量）** の `pred_proba` を同一 `race_id` で比較し、許容差を文書化する。 |
+| 前提 | P0-1 が可能な環境。特徴量パイプラインの差分を把握できる担当者がいる。 |
+| 手順 | 1) 最新 `predictions.csv` から `race_id` を1つ選ぶ。 2) 同レースで API または `predict_race` を実行する。 3) 馬番ごとの差分を記録し、差が大きい場合は `realtime_features` と `build_features` の差分調査に入る。 |
+| 完了条件 | 許容差（例: 絶対差 1e-4 など）を **本書または証跡に1行記録**する。 |
+| 参照 | `docs/analysis/phase-d-alignment.md`、`src/vanguard/services/realtime_features.py` |
+
+### P0-5. リポジトリ状態の整理
+
+| 項目 | 内容 |
+| --- | --- |
+| 目的 | 変更をレビュー可能な単位でコミットし、`.gitignore` 方針と整合させる。 |
+| 手順 | `git status`。`artifacts/` のうち **コミットしない**もの（`shadow_comparison/runs/` 等）は追跡から外す。ドキュメント・`configs/`・`src/` を中心にコミットする。 |
+| 完了条件 | 意図した差分のみが残り、コミットメッセージ規約（`.cursorrules`）に従う。 |
+| 参照 | `docs/README.md` §2.1 |
+
+### P0-6. 品質サイクル（変更がある場合）
+
+| 項目 | 内容 |
+| --- | --- |
+| 手順 | `uv run task quality`（時間がない場合は `uv run task lint`、`uv run task typecheck`、`uv run task test` の順）。 |
+| 完了条件 | いずれも成功する。 |
+| 参照 | `.cursor/rules/quality-cycle.mdc` |
+
+---
+
+## 3. 週次・監査（P1）
+
+運用カレンダーに沿って実施する。**詳細コマンドはすべて `operations-guide.md` を正とする。**
+
+| ID | 作業 | コマンド例（正本は operations-guide） | 完了条件の目安 |
+| --- | --- | --- | --- |
+| P1-1 | 週次パイプライン | `uv run task analysis:run-weekly-pipeline` + `--run-config-path` に T67 reopt TOML | `run_meta.json` / `mvp_weekly` 更新 |
+| P1-2 | 多週 shadow 監査 | `uv run task analysis:run-weekly-shadow-batch`（§4.1） | `--comparison-output-dir` 配下に `summary.md` |
+| P1-3 | メタ再学習が必要な週 | `uv run task analysis:meta-model-run -- --config <TOML>` | 新 `run_meta.json` で `phase2_unlock_ready` 等を確認 |
+| P1-4 | 合議・閾値の確認 | `build_shadow_weekly_comparison-report` の `decision` 列 | D2 閾値の解釈は `operations-guide.md` §4.1 |
+
+参照: `docs/analysis/operations-guide.md` Part 1、`docs/analysis/evidence/council-d1-d2-meta-lane-20260324.md`
+
+---
+
+## 4. 計画バックログ（P2・スプリント単位）
+
+**すぐ終わらない**が、ロードマップ上の次ブロックである。着手時は `roadmap.md` §4〜§5 と本書の ID をチケットにコピーする。
+
+| ID | 内容 | 参照 |
+| --- | --- | --- |
+| P2-1 | **M1**: ローリング制約を含む再最適化（8 週 SLO とセット） | `roadmap.md` M1 |
+| P2-2 | **Web UI**: 週次運用フローの UI 完結（現状 CLI 正本） | `roadmap.md` North Star、`webui-guide.md` |
+| P2-3 | **M3**: 馬連・馬単の採用ゲート再挑戦（skip 率分解など） | `roadmap.md` §3.5〜3.6 |
+| P2-4 | **推論**: CatBoost アンサンブル + ranking 併用 trial のバンドル設計 | `model.py` 保存条件、`phase-d-alignment.md` |
+
+---
+
+## 5. クイックコマンド索引
+
+| やりたいこと | コマンド |
+| --- | --- |
+| 型チェック | `uv run task typecheck` |
+| テスト | `uv run task test` |
+| メタ runner | `uv run task analysis:meta-model-run -- --config <path>` |
+| 週次 shadow バッチ | `uv run task analysis:run-weekly-shadow-batch -- ...` |
+| Markdown Lint | `uv run task docs:lint` |
+
+---
+
+## 6. 関連ドキュメント（読む順）
+
+1. **本書**（実作業キュー）— いま何をするか
+2. `roadmap.md` — なぜその優先度か、M0〜M5
+3. `operations-guide.md` — 週次・停止・コマンド詳細
+4. `t67-operational-readiness.md` — T67 メタ・推論の作業分解
+5. `system-design.md` §10 — アルゴリズム・推論契約

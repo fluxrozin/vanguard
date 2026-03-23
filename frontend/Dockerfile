@@ -21,8 +21,21 @@ RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
 COPY --from=builder /app/public ./public
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+# リポジトリ直下に別 lockfile があると standalone が `.next/standalone/frontend/` に出力されることがある
+COPY --from=builder /app/.next/standalone /opt/next-standalone
+COPY --from=builder /app/.next/static /opt/next-static
+RUN mkdir -p /app/.next/static \
+    && if [ -f /opt/next-standalone/server.js ]; then \
+         cp -a /opt/next-standalone/. /app/; \
+       elif [ -f /opt/next-standalone/frontend/server.js ]; then \
+         cp -a /opt/next-standalone/frontend/. /app/; \
+       else \
+         echo "next standalone: server.js が見つからない" >&2; \
+         find /opt/next-standalone -name server.js -print; \
+         exit 1; \
+       fi \
+    && cp -a /opt/next-static/. /app/.next/static/ \
+    && chown -R nextjs:nodejs /app
 
 USER nextjs
 

@@ -3,12 +3,15 @@
 本ディレクトリは Vanguard の設計・分析・運用に関する正本を集約する。
 詳細証跡は `docs/analysis/evidence/` に分離し、最終判断は正本へ集約する。
 
+**実作業に入るときは先に `analysis/next-actions.md` を開く。** 残タスク・コマンド・完了条件をキュー形式で固定している。
+
 ## 1. 正本ドキュメント一覧
 
 ### 1.1 分析・運用プロトコル
 
 | ファイル                              | 内容                                         |
 | ------------------------------------- | -------------------------------------------- |
+| `analysis/next-actions.md`            | **次に実行する実作業キュー**（優先度・コマンド・完了条件） |
 | `analysis/roadmap.md`                 | 統合計画の正本（M0〜M5、P0〜P3、採用ゲート） |
 | `analysis/model-and-text-protocol.md` | モデル選定・テキスト特徴量の運用規約         |
 | `analysis/feature-dictionary.md`      | 特徴量一覧（コード根拠付き）                 |
@@ -34,6 +37,7 @@
 
 ## 2. 推奨読了順
 
+0. **`analysis/next-actions.md`**（作業に直結する場合）
 1. `analysis/roadmap.md`
 2. `analysis/model-and-text-protocol.md`
 3. `architecture/betting-optimization-design.md`
@@ -51,6 +55,7 @@
 
 次担当者は以下の順で確認すると、現行計画（M0〜M5）を最短で再現できる。
 
+0. **すぐ手を動かす**: `analysis/next-actions.md` の P0〜P1
 1. 意思決定と最終判定:
    - `roadmap.md` の `4`（計画体系）、`5`（優先度別バックログ）
 2. モデル選定詳細:

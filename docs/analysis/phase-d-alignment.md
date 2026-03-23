@@ -1,5 +1,7 @@
 # Phase D: 週次パイプラインと正本 T67 の整合
 
+実行タスクのキューは **`docs/analysis/next-actions.md`**（P0〜P1）。本書は整合の経緯と技術制約である。
+
 ## 目的
 
 単勝バックテストの正本である `configs/backtest/unified_opt_best_t67_fsd21.toml`（Trial 67）と、
