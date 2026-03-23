@@ -61,6 +61,8 @@ uv run task analysis:run-weekly-shadow-batch -- \
 
 **週次 shadow 集約の「候補(維持可)」閾値（合議 D2）**: `analysis:build-shadow-weekly-comparison-report` の既定を **緩和**した。`roi_not_worse_rate` / `max_drawdown_not_worse_rate` の下限 **0.70**、`n_bets_not_worse_rate` の下限 **0.25**（従来はいずれも **0.75** 相当の厳しさだった）。上書きは `--adopt-min-roi-not-worse-rate` 等で行う。証跡: `docs/analysis/evidence/council-d1-d2-meta-lane-20260324.md`。
 
+**集約結果の解釈（主レーン T67 reopt と旧 T503 shadow）**: 多週バッチでは **primary を新主レーン（T67 reopt）**、**shadow を旧主系（T503 burden）** としたとき、集約で旧側が **`候補(不利)`** となることがある。これは各 ISO 週の **補正後メトリクス差分**に基づく相対判定であり、**全期間バックテストの `run_meta.json` やガードレール・週次 `mvp_weekly` の推奨アクションと同値ではない**。主レーン採否は合議・正本 TOMLで確定済みであり、本集約は **監査・退行検知**の補助と位置づける。再検証の記録例: `docs/analysis/evidence/council-d1-d2-meta-lane-20260324.md` の「反映後の再検証」。
+
 ## 5. 実行後チェック
 
 1. `run_meta.json` が生成されること

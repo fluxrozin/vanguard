@@ -168,10 +168,17 @@ uv run python -m vanguard.analysis.build_meta_dataset \
 
 ### B-2. 本番同等（中期）
 
-次のいずれかが必要である。
+次のいずれかが必要である（**2026-03-24 時点では未実装**。優先度はロードマップ M1 と並行して検討する）。
 
-- 推論経路で **LGBM + ranking 補助ブレンド**を再現する（`inference_engine` / 特徴量パイプライン拡張）。  
-- または **ブレンド済みスコアを保存・ロード**する形式のモデルアーティファクトを新設する。
+- **案1（推論パス拡張）**: `inference_engine` と `realtime_features` で **LGBM + ranking 補助ブレンド**を `model.py` / `profitability_runner` と同一定義で再現する。
+- **案2（アーティファクト新設）**: ブレンド後スコアを直接出力するモデル（または蒸留モデル）を **単一 `stage1_model.joblib`** として保存・ロードする。
+
+**案1 を選ぶ場合の実装チェックリスト（順不同・すべて要検証）**:
+
+1. 補助 ranking 用の学習済みモデルと **`ranking_aux_weight` / `ranking_aux_mode`** を正本 TOML と同期して永続化する。
+2. `inference_engine` の推論で、本番と同一式の **確率ブレンド**を適用する（export オフ設定との差分をテストで固定する）。
+3. `prediction_service` のソース選択・校正・券種別出力が **ブレンド後 `pred_proba`** を前提として破綻しないことを確認する。
+4. 同一入力に対し、参照用のオフライン `predictions.csv`（またはサンプルレース）との **許容差分**を回帰テストで固定する。
 
 ---
 
