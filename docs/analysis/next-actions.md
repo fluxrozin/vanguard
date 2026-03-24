@@ -14,13 +14,12 @@
 
 以下は **前提が揃っていればその日のうちに実行可能**な項目である。
 
-### P0-1. 第1段モデルの本番（コンテナ）反映
+### P0-1. 第1段モデルの本番（コンテナ）反映 — 完了（2026-03-24）
 
 | 項目     | 内容                                                                                                                                                                                                                                                                                   |
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 目的     | `inference_engine` が **ranking 補助ブレンド**込みで推論できるよう、`artifacts/models/` を実行環境に載せる。                                                                                                                                                                           |
-| 前提     | `stage1_model.joblib` / `stage1_ranker.joblib` / `stage1_ranking_aux.json` 等がローカルまたは CI 成果物に存在すること。無い場合は **P0-2 を先に実行**。                                                                                                                                |
-| 手順     | 1) `docker-compose.yml` 等で `./artifacts` または models のみを API コンテナから読めるようにする。 2) コンテナ内で `VANGUARD_MODELS_DIR` がそのパスを指すことを確認する。 3) モデル差し替え後は API 再起動またはアプリ内で `invalidate_cache()` を呼ぶ（`system-design.md` §10.8.1）。 |
+| 実施結果 | `VANGUARD_MODELS_DIR=/app/artifacts/models`、`./artifacts` マウント済み。API 再ビルド・再起動後に `POST /api/races/202307150312/predict` で ML 経路が選ばれ、ログに `ranking_aux_enabled=True` を確認した。                                                                                                                                       |
 | 完了条件 | `POST /api/races/{race_id}/predict`（または同等）で ML 経路が選ばれ、ログに ranking ブレンド有効が出る／エラーにならない。                                                                                                                                                             |
 | 参照     | `docs/architecture/system-design.md` §10.8.1、`docs/analysis/phase-d-alignment.md`                                                                                                                                                                                                     |
 
@@ -40,13 +39,12 @@ uv run python -m vanguard.analysis.profitability_runner \
 | 完了条件 | ログに「補助 ranker を保存」相当が出る。`artifacts/models/stage1_ranking_aux.json` が存在する。 |
 | 参照 | `docs/analysis/t67-operational-readiness.md` トラック B |
 
-### P0-3. オフライン整合の確認（テスト）
+### P0-3. オフライン整合の確認（テスト）— 完了（2026-03-24）
 
 | 項目     | 内容                                                                                                                                  |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | 目的     | `predictions.csv` 上のブレンド式と設定重みが一致することを自動検証する。                                                              |
-| 前提     | P0-2 相当の成果物と `artifacts/backtest/unified_opt_best_t67_fsd21/*/predictions.csv` が存在する。                                    |
-| 手順     | `uv run pytest tests/unit/test_realtime_inference.py -k ranking_blend_matches_saved_predictions_csv -q`                               |
+| 実施結果 | `uv run pytest tests/unit/test_realtime_inference.py -k ranking_blend_matches_saved_predictions_csv -q` が **pass** した。             |
 | 完了条件 | テストが **skip されず pass** する。成果物が無い環境では skip となるため、CI では別途アーティファクト載せか、本項は手動ゲートとする。 |
 | 参照     | `tests/unit/test_realtime_inference.py`                                                                                               |
 
