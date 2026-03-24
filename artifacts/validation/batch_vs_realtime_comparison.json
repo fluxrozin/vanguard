@@ -1,0 +1,107 @@
+{
+  "race_id": "202307150312",
+  "n_batch": 16,
+  "n_realtime": 16,
+  "max_abs_diff": 0.0703044348,
+  "tolerance_recommended": 0.01,
+  "within_1e_4": false,
+  "within_1e_3": false,
+  "diffs_sample": [
+    {
+      "horse_number": 1,
+      "batch": 0.0175966154,
+      "realtime": 0.0283536858,
+      "abs_diff": 0.0107570704
+    },
+    {
+      "horse_number": 2,
+      "batch": 0.0419348153,
+      "realtime": 0.0550213066,
+      "abs_diff": 0.0130864914
+    },
+    {
+      "horse_number": 3,
+      "batch": 0.0098048362,
+      "realtime": 0.0105888053,
+      "abs_diff": 0.0007839691
+    },
+    {
+      "horse_number": 4,
+      "batch": 0.0075048061,
+      "realtime": 0.0144699335,
+      "abs_diff": 0.0069651274
+    },
+    {
+      "horse_number": 5,
+      "batch": 0.0263379922,
+      "realtime": 0.0479497781,
+      "abs_diff": 0.0216117859
+    },
+    {
+      "horse_number": 6,
+      "batch": 0.1052951922,
+      "realtime": 0.1290491597,
+      "abs_diff": 0.0237539675
+    },
+    {
+      "horse_number": 7,
+      "batch": 0.0527427388,
+      "realtime": 0.0461772583,
+      "abs_diff": 0.0065654804
+    },
+    {
+      "horse_number": 8,
+      "batch": 0.005668625,
+      "realtime": 0.0031460775,
+      "abs_diff": 0.0025225475
+    },
+    {
+      "horse_number": 9,
+      "batch": 0.0063514878,
+      "realtime": 0.0030452506,
+      "abs_diff": 0.0033062371
+    },
+    {
+      "horse_number": 10,
+      "batch": 0.0571336753,
+      "realtime": 0.0413688382,
+      "abs_diff": 0.0157648371
+    },
+    {
+      "horse_number": 11,
+      "batch": 0.0107163949,
+      "realtime": 0.0096542059,
+      "abs_diff": 0.001062189
+    },
+    {
+      "horse_number": 12,
+      "batch": 0.3089383944,
+      "realtime": 0.2922467819,
+      "abs_diff": 0.0166916125
+    },
+    {
+      "horse_number": 13,
+      "batch": 0.0114490824,
+      "realtime": 0.0266872393,
+      "abs_diff": 0.0152381569
+    },
+    {
+      "horse_number": 14,
+      "batch": 0.008345331,
+      "realtime": 0.0033346483,
+      "abs_diff": 0.0050106828
+    },
+    {
+      "horse_number": 15,
+      "batch": 0.0791644027,
+      "realtime": 0.1494688375,
+      "abs_diff": 0.0703044348
+    },
+    {
+      "horse_number": 16,
+      "batch": 0.1812206705,
+      "realtime": 0.2503776892,
+      "abs_diff": 0.0691570187
+    }
+  ]
+}

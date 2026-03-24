@@ -489,13 +489,13 @@ _SQL_PREVIOUS_RACES_SINGLE = """
 SELECT
     vhp.horse_cd,
     vhp.race_date AS target_race_date,
-    vhp.prev_final_position AS prev_position,
-    vhp.prev_last_3f_time AS prev_last_3f,
-    vhp.prev_speed_figure_nishida AS prev_speed_nishida,
-    vhp.prev_grade_cd,
+    vhp.post_final_position AS prev_position,
+    vhp.post_last_3f_time AS prev_last_3f,
+    vhp.post_speed_figure_nishida AS prev_speed_nishida,
+    vhp.grade_cd AS prev_grade_cd,
     ROW_NUMBER() OVER (
         PARTITION BY vhp.horse_cd
-        ORDER BY vhp.prev_race_date DESC
+        ORDER BY vhp.race_date DESC
     ) AS prev_rank
 FROM v_horse_previous_races vhp
 WHERE vhp.horse_cd = ANY(%s)
