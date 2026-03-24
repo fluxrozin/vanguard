@@ -432,7 +432,7 @@ docker compose up -d --build
 
 #### 7-4. 週次メタモデル・補正パイプライン（CLI と Web UI の境界）
 
-Web UI は **当日の予測表示・戦略表示**が主である。**第2段メタモデルの週次再学習**、**補正係数推定**、**`mvp_weekly` 進捗**は **ホスト上の CLI**（`uv run task analysis:run-weekly-pipeline`）で実施する。手順・閾値・shadow の扱いの正本は **`docs/analysis/operations-guide.md`**（Part 1 週次標準運用）である。**週次を含む「いま実行する作業の並び」**は **`docs/analysis/next-actions.md` の P1** を参照する。
+Web UI は **当日の予測表示・戦略表示**が主である。**第2段メタモデルの週次再学習**、**補正係数推定**は **ホスト上の CLI**（`uv run task analysis:run-weekly-pipeline`）で実施する。**`mvp_weekly` 進捗の表示**は Web UI の `/monitoring` ページ（`GET /api/monitoring/weekly/progress`、`GET /api/monitoring/weekly/latest`）で行う。手順・閾値・shadow の扱いの正本は **`docs/analysis/operations-guide.md`**（Part 1 週次標準運用）である。**週次を含む「いま実行する作業の並び」**は **`docs/analysis/next-actions.md` の P1** を参照する。
 
 運用者向けメモ:
 

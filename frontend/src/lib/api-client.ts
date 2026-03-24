@@ -154,3 +154,27 @@ export function fetchPredictionByVersion(
     `/races/${raceId}/prediction/${encodeURIComponent(predictionVersion)}`,
   );
 }
+
+/** 週次運用進捗（progress.json 要約） */
+export interface WeeklyProgressSummary {
+  generated_at?: string;
+  cg1_target_n_bets?: number;
+  cg1_cumulative_n_bets?: number;
+  cg1_progress_rate?: number;
+  latest_no_bet_rate?: number;
+  latest_no_bet_reason_top?: string;
+  latest_consecutive_no_bet_races?: number;
+  latest_guardrail_triggered?: boolean;
+  latest_guardrail_reasons?: string;
+  latest_rollback_status?: string;
+  latest_rollback_reason?: string;
+}
+
+export function fetchWeeklyProgress(): Promise<WeeklyProgressSummary> {
+  return fetchJson<WeeklyProgressSummary>("/monitoring/weekly/progress");
+}
+
+/** 週次運用 latest は構造が可変のため Record で受け取る */
+export function fetchWeeklyLatest(): Promise<Record<string, unknown>> {
+  return fetchJson<Record<string, unknown>>("/monitoring/weekly/latest");
+}

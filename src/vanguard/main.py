@@ -3,6 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from vanguard.api.routes.monitoring import router as monitoring_router
 from vanguard.api.routes.predictions import router as predictions_router
 from vanguard.api.routes.races import router as races_router
 from vanguard.middleware.request_logging import RequestLoggingMiddleware
@@ -29,5 +30,6 @@ app.add_middleware(
 )
 app.add_middleware(RequestLoggingMiddleware)  # type: ignore[arg-type]
 
+app.include_router(monitoring_router, prefix="/api")
 app.include_router(races_router, prefix="/api")
 app.include_router(predictions_router, prefix="/api")
