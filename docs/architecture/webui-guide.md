@@ -468,6 +468,29 @@ Web UI は **当日の予測表示・戦略表示**が主である。**第2段�
 2. `.env` の必須項目（特に DB 関連）を確認する
 3. `docker compose up -d --build api` で再ビルド起動する
 
+#### 8-4. `/monitoring` など Next.js のページが 404 になる
+
+HTML ページ（`/`, `/race/...`, `/monitoring`）は **frontend コンテナ（既定ポート 3000）** が配信する。API（8000）にはこれらのルートが存在しない。
+
+確認順序:
+
+1. **公開 URL の向き先**: Cloudflare Tunnel やリバースプロキシの **サービス URL が `http://127.0.0.1:3000`（frontend）** であること。`8000`（api のみ）に向けていると `/monitoring` は 404 になる。
+2. **イメージの再ビルド**: ルート追加後は `docker compose up -d --build frontend` で frontend を再ビルドする。
+3. **パスの誤り**: ページの URL は **`/monitoring`**（先頭に `/api` を付けない）。データ取得は `NEXT_PUBLIC_API_URL` 経由で `/api/...` に飛ぶが、ページ本体は Next のパスである。
+
+#### 8-5. API サブドメイン（`api.keiba-lab.com`）と CORS
+
+`NEXT_PUBLIC_API_URL=https://api.keiba-lab.com/api` のように **フロントと API でホストを分ける**場合は次を行う。
+
+1. **Cloudflare Tunnel（公開ホスト名）**: Zero Trust の該当トンネルで **Public hostname** を追加する。
+   - **Subdomain**: `api`、**Domain**: `keiba-lab.com`（結果として `api.keiba-lab.com`）
+   - **Service**: `http://127.0.0.1:8000`（API コンテナがホストに公開しているポート）
+   - Cloudflare DNS に **`api` の CNAME**（トンネル向け）が自動または手動で存在することを確認する。
+2. **`.env`**: `VANGUARD_CORS_EXTRA_ORIGINS=https://keiba-lab.com` を設定する（フロントのオリジン）。複数ある場合はカンマ区切り。
+3. **`docker compose up -d --build api`** で API を再読み込みする。
+
+フロントを **`https://keiba-lab.com/api`** 経由だけにする場合は、トンネルは `keiba-lab.com` → 3000 のみでよく、`VANGUARD_CORS_EXTRA_ORIGINS` は不要である（ブラウザから API へのリクエストは同一オリジンになる）。
+
 ### §9. ローカル開発起動（補助手順）
 
 Docker を使わずに検証する場合のみ実施する。

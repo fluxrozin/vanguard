@@ -56,5 +56,26 @@ class AnalysisSettings(BaseSettings):
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
 
 
+class ApiSettings(BaseSettings):
+    """API サーバー周辺設定.
+
+    Attributes:
+        cors_extra_origins: CORS の allow_origins に追加するオリジン(カンマ区切り).
+            本番でフロントと API を別ホストにする場合に指定する。
+    """
+
+    cors_extra_origins: str = Field(
+        default="",
+        alias="VANGUARD_CORS_EXTRA_ORIGINS",
+    )
+
+    model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
+
+    def cors_allow_origins_extra(self) -> list[str]:
+        """カンマ区切りのオリジン文字列をリストにする."""
+        return [x.strip() for x in self.cors_extra_origins.split(",") if x.strip()]
+
+
 settings_db = DatabaseSettings()  # type: ignore[call-arg]
 settings_analysis = AnalysisSettings()
+settings_api = ApiSettings()
