@@ -52,7 +52,7 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 - Web UI の基本導線（日時選択 -> レース選択 -> データ更新 -> 予測）は継続する
 - リアルタイム ML 推論が稼働可能である（パイプライン CSV 非依存）
 
-### 3.3 直近の主要完了事項（2026-03-22）
+### 3.3 直近の主要完了事項（2026-03-24）
 
 1. **Phase B 完了**: 校正モデル導入（パラメトリック校正）、分数ケリー配分の実装
 2. **Optuna 最適化と本番適用**: `PortfolioParams` の最適化結果を `best_portfolio_config.toml` に反映
@@ -63,6 +63,7 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 7. **Phase A（seed 頑健性）完了（2026-03-22）**: Trial 67 は `STABLE`、Trial 82 は `UNSTABLE`。運用候補は **Trial 67 優先**（§3.7.7 参照）
 8. **合議 D1/D2 反映（2026-03-24）**: 週次 `--run-config-path` 正本を T67 reopt メタに更新し、多週 shadow 監査の採否閾値を文書・スクリプト既定に反映した（§3.7.6 Phase D 項を参照）
 9. **Stage1 推論バンドル（ranking blend）**: `model.py` / `profitability_runner` / `inference_engine` で補助 LambdaRank の保存・推論時ブレンドを実装。`task typecheck` を scripts 由来の診断まで通過可能に整理（2026-03-24 前後）
+10. **P1 週次・監査実施（2026-03-24）**: 週次パイプライン（2026w11）と多週 shadow 監査（2026w01〜w11）を実行。primary=T67 reopt、shadow=旧 T503。shadow  decision は「候補(不利)」。詳細は `next-actions.md` §3 を参照
 
 ### 3.4 誤認防止メモ（達成済み）
 

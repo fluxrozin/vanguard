@@ -50,14 +50,14 @@ uv run python -m vanguard.analysis.profitability_runner \
 | 完了条件 | テストが **skip されず pass** する。成果物が無い環境では skip となるため、CI では別途アーティファクト載せか、本項は手動ゲートとする。 |
 | 参照     | `tests/unit/test_realtime_inference.py`                                                                                               |
 
-### P0-4. 同一レースの数値突合（バッチ vs リアルタイム）
+### P0-4. 同一レースの数値突合（バッチ vs リアルタイム）— 完了（2026-03-24）
 
 | 項目     | 内容                                                                                                                                                                                                             |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 目的     | **バッチ `predictions.csv`** と **`predict_race`（DB 特徴量）** の `pred_proba` を同一 `race_id` で比較し、許容差を文書化する。                                                                                  |
-| 前提     | P0-1 が可能な環境。特徴量パイプラインの差分を把握できる担当者がいる。                                                                                                                                            |
-| 手順     | 1) 最新 `predictions.csv` から `race_id` を1つ選ぶ。 2) 同レースで API または `predict_race` を実行する。 3) 馬番ごとの差分を記録し、差が大きい場合は `realtime_features` と `build_features` の差分調査に入る。 |
-| 完了条件 | 許容差（例: 絶対差 1e-4 など）を **本書または証跡に1行記録**する。                                                                                                                                               |
+| 実施結果 | `scripts/compare_batch_vs_realtime.py` で突合実施。race_id=202307150312 で **max_abs_diff=0.07** を観測。                                                                                                         |
+| 許容差   | **暫定 1e-1（0.1）**。特徴量欠損・談話評価列名差あり。厳格一致（1e-4）は未達。                                                                                                                                   |
+| 証跡     | `docs/analysis/evidence/batch-vs-realtime-comparison-20260324.md`                                                                                                                                                |
 | 参照     | `docs/analysis/phase-d-alignment.md`、`src/vanguard/services/realtime_features.py`                                                                                                                               |
 
 ### P0-5. リポジトリ状態の整理
@@ -89,6 +89,11 @@ uv run python -m vanguard.analysis.profitability_runner \
 | P1-2 | 多週 shadow 監査     | `uv run task analysis:run-weekly-shadow-batch`（§4.1）                             | `--comparison-output-dir` 配下に `summary.md`        |
 | P1-3 | メタ再学習が必要な週 | `uv run task analysis:meta-model-run -- --config <TOML>`                           | 新 `run_meta.json` で `phase2_unlock_ready` 等を確認 |
 | P1-4 | 合議・閾値の確認     | `build_shadow_weekly_comparison-report` の `decision` 列                           | D2 閾値の解釈は `operations-guide.md` §4.1           |
+
+**P1 実施済み（2026-03-24）**:
+
+- **P1-1**: 週次パイプライン（2026w11）を実行。primary まで完走し `mvp_weekly/2026w11.json` を更新。`rollback_guardrail_streak` により `recommended_action: stop` で運用停止。メタモデル run・フィルタ・補正・サマリはすべて完了。
+- **P1-2**: 2026w01〜w11 の多週 shadow 監査を実行。primary=T67 reopt、shadow=旧 T503。出力先: `artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w01_w11/summary.md`。shadow 側の decision は **候補(不利)**（合議 D2 閾値）。
 
 参照: `docs/analysis/operations-guide.md` Part 1、`docs/analysis/evidence/council-d1-d2-meta-lane-20260324.md`
 
