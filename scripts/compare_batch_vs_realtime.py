@@ -73,7 +73,7 @@ def main() -> None:
     batch_dict = dict(zip(batch["horse_number"].astype(int), batch["pred_proba"].astype(float), strict=True))
 
     all_horses = sorted(set(batch_dict.keys()) | set(rt_dict.keys()))
-    diffs: list[dict[str, float | int]] = []
+    diffs: list[dict[str, float | int | None]] = []
     max_abs_diff = 0.0
     for hn in all_horses:
         b = batch_dict.get(hn)

@@ -16,12 +16,12 @@
 
 ### P0-1. 第1段モデルの本番（コンテナ）反映 — 完了（2026-03-24）
 
-| 項目     | 内容                                                                                                                                                                                                                                                                                   |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 目的     | `inference_engine` が **ranking 補助ブレンド**込みで推論できるよう、`artifacts/models/` を実行環境に載せる。                                                                                                                                                                           |
-| 実施結果 | `VANGUARD_MODELS_DIR=/app/artifacts/models`、`./artifacts` マウント済み。API 再ビルド・再起動後に `POST /api/races/202307150312/predict` で ML 経路が選ばれ、ログに `ranking_aux_enabled=True` を確認した。                                                                                                                                       |
-| 完了条件 | `POST /api/races/{race_id}/predict`（または同等）で ML 経路が選ばれ、ログに ranking ブレンド有効が出る／エラーにならない。                                                                                                                                                             |
-| 参照     | `docs/architecture/system-design.md` §10.8.1、`docs/analysis/phase-d-alignment.md`                                                                                                                                                                                                     |
+| 項目     | 内容                                                                                                                                                                                                        |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 目的     | `inference_engine` が **ranking 補助ブレンド**込みで推論できるよう、`artifacts/models/` を実行環境に載せる。                                                                                                |
+| 実施結果 | `VANGUARD_MODELS_DIR=/app/artifacts/models`、`./artifacts` マウント済み。API 再ビルド・再起動後に `POST /api/races/202307150312/predict` で ML 経路が選ばれ、ログに `ranking_aux_enabled=True` を確認した。 |
+| 完了条件 | `POST /api/races/{race_id}/predict`（または同等）で ML 経路が選ばれ、ログに ranking ブレンド有効が出る／エラーにならない。                                                                                  |
+| 参照     | `docs/architecture/system-design.md` §10.8.1、`docs/analysis/phase-d-alignment.md`                                                                                                                          |
 
 ### P0-2. 第1段バンドル再生成（profitability）
 
@@ -44,28 +44,28 @@ uv run python -m vanguard.analysis.profitability_runner \
 | 項目     | 内容                                                                                                                                  |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | 目的     | `predictions.csv` 上のブレンド式と設定重みが一致することを自動検証する。                                                              |
-| 実施結果 | `uv run pytest tests/unit/test_realtime_inference.py -k ranking_blend_matches_saved_predictions_csv -q` が **pass** した。             |
+| 実施結果 | `uv run pytest tests/unit/test_realtime_inference.py -k ranking_blend_matches_saved_predictions_csv -q` が **pass** した。            |
 | 完了条件 | テストが **skip されず pass** する。成果物が無い環境では skip となるため、CI では別途アーティファクト載せか、本項は手動ゲートとする。 |
 | 参照     | `tests/unit/test_realtime_inference.py`                                                                                               |
 
 ### P0-4. 同一レースの数値突合（バッチ vs リアルタイム）— 完了（2026-03-24）
 
-| 項目     | 内容                                                                                                                                                                                                             |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 目的     | **バッチ `predictions.csv`** と **`predict_race`（DB 特徴量）** の `pred_proba` を同一 `race_id` で比較し、許容差を文書化する。                                                                                  |
-| 実施結果 | `scripts/compare_batch_vs_realtime.py` で突合実施。race_id=202307150312 で **max_abs_diff=0.07** を観測。                                                                                                         |
-| 許容差   | **暫定 1e-1（0.1）**。特徴量欠損・談話評価列名差あり。厳格一致（1e-4）は未達。                                                                                                                                   |
-| 証跡     | `docs/analysis/evidence/batch-vs-realtime-comparison-20260324.md`                                                                                                                                                |
-| 参照     | `docs/analysis/phase-d-alignment.md`、`src/vanguard/services/realtime_features.py`                                                                                                                               |
+| 項目     | 内容                                                                                                                            |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| 目的     | **バッチ `predictions.csv`** と **`predict_race`（DB 特徴量）** の `pred_proba` を同一 `race_id` で比較し、許容差を文書化する。 |
+| 実施結果 | `scripts/compare_batch_vs_realtime.py` で突合実施。race_id=202307150312 で **max_abs_diff=0.07** を観測。                       |
+| 許容差   | **暫定 1e-1（0.1）**。特徴量欠損・談話評価列名差あり。厳格一致（1e-4）は未達。                                                  |
+| 証跡     | `docs/analysis/evidence/batch-vs-realtime-comparison-20260324.md`                                                               |
+| 参照     | `docs/analysis/phase-d-alignment.md`、`src/vanguard/services/realtime_features.py`                                              |
 
 ### P0-5. リポジトリ状態の整理 — 完了（2026-03-24）
 
-| 項目     | 内容                                                                                                                                                            |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 目的     | 変更をレビュー可能な単位でコミットし、`.gitignore` 方針と整合させる。                                                                                           |
-| 実施結果 | 作業ツリーはクリーン。`shadow_comparison/runs/` は `.gitignore` で除外済み。P0-4・P1 関連の変更は直前のコミット（9dd3144）に含まれる。                            |
-| 完了条件 | 意図した差分のみが残り、コミットメッセージ規約（`.cursorrules`）に従う。                                                                                        |
-| 参照     | `docs/README.md` §2.1                                                                                                                                           |
+| 項目     | 内容                                                                                                                                   |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| 目的     | 変更をレビュー可能な単位でコミットし、`.gitignore` 方針と整合させる。                                                                  |
+| 実施結果 | 作業ツリーはクリーン。`shadow_comparison/runs/` は `.gitignore` で除外済み。P0-4・P1 関連の変更は直前のコミット（9dd3144）に含まれる。 |
+| 完了条件 | 意図した差分のみが残り、コミットメッセージ規約（`.cursorrules`）に従う。                                                               |
+| 参照     | `docs/README.md` §2.1                                                                                                                  |
 
 ### P0-6. 品質サイクル（変更がある場合）
 
