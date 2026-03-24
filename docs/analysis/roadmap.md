@@ -34,7 +34,7 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 | **調教タイム系特徴量** | ETL 未対応のため。現行パイプラインでは投入しない。                                 | `evidence/phase45/sire-pit-feature-exploration-20260318.md`  |
 | **実ブローカ発注 API** | 本リポジトリのスコープ外。停止判定は執行判定レイヤーでの抑止までを完了範囲とする。 | `evidence/phase45/operation-guardrail-integration-report.md` |
 
-## 3. 現在地（2026-03-24 更新）
+## 3. 現在地（2026-03-25 更新）
 
 ### 3.1 状態
 
@@ -64,6 +64,7 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 8. **合議 D1/D2 反映（2026-03-24）**: 週次 `--run-config-path` 正本を T67 reopt メタに更新し、多週 shadow 監査の採否閾値を文書・スクリプト既定に反映した（§3.7.6 Phase D 項を参照）
 9. **Stage1 推論バンドル（ranking blend）**: `model.py` / `profitability_runner` / `inference_engine` で補助 LambdaRank の保存・推論時ブレンドを実装。`task typecheck` を scripts 由来の診断まで通過可能に整理（2026-03-24 前後）
 10. **P1 週次・監査実施（2026-03-24）**: 週次パイプライン（2026w11）と多週 shadow 監査（2026w01〜w11）を実行。primary=T67 reopt、shadow=旧 T503。shadow decision は「候補(不利)」。詳細は `next-actions.md` §3 を参照
+11. **P0-2 第1段バンドル再生成（2026-03-25）**: `unified_opt_best_t67_fsd21.toml` で `profitability_runner` を完走し、`artifacts/models/` の ranker 付きバンドル（`stage1_ranking_aux.json` 等）を更新した。ランは `artifacts/backtest/unified_opt_best_t67_fsd21/20260325-013423/`（`decision=PASS`）
 
 ### 3.4 誤認防止メモ（達成済み）
 
