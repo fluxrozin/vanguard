@@ -233,7 +233,7 @@ def _compute_actual_slippage(
         path=str(result_path),
     )
 
-    return result
+    return cast(dict[str, object], result)
 
 
 def main() -> None:

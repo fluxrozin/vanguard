@@ -397,10 +397,10 @@ slippage=5% でも ROI > 1.3 を維持しており、実運用での slippage �
 
 結果と採用方針:
 
-| Trial | `stability_verdict` | ROI CV | selection_score CV | 運用方針 |
-| ----- | ------------------- | ------ | ------------------ | -------- |
-| **67** | **STABLE** | 3.4% | 7.9% | **優先（主軸候補）** |
-| **82** | **UNSTABLE** | 10.9% | 26.4% | 主軸に用いない（比較・研究用に成果物は保持） |
+| Trial  | `stability_verdict` | ROI CV | selection_score CV | 運用方針                                     |
+| ------ | ------------------- | ------ | ------------------ | -------------------------------------------- |
+| **67** | **STABLE**          | 3.4%   | 7.9%               | **優先（主軸候補）**                         |
+| **82** | **UNSTABLE**        | 10.9%  | 26.4%              | 主軸に用いない（比較・研究用に成果物は保持） |
 
 成果物:
 
@@ -493,13 +493,13 @@ Phase C の主たる分析結果は本ドキュメントの「11. Phase C: Slipp
 #### T67（fold_size_days=21、min_odds=2.98、max_odds=13.37）
 
 | ev_threshold | slippage=0% ROI | slippage=3% ROI | slippage=5% ROI | 3%→5% 変化 |
-| ------------ | --------------- | --------------- | --------------- | ----------- |
-| 0.30         | 0.838           | 1.148           | 1.302           | +15.4pp     |
-| 0.32         | 0.852           | 1.236           | 1.375           | +13.9pp     |
-| 0.34         | 0.861           | **1.381**       | 1.330           | -5.1pp      |
-| 0.36         | 0.869           | 1.361           | 1.191           | -17.1pp     |
-| 0.38         | 0.883           | 1.310           | 1.155           | -15.5pp     |
-| 0.40         | 0.888           | 1.188           | 1.172           | -1.6pp      |
+| ------------ | --------------- | --------------- | --------------- | ---------- |
+| 0.30         | 0.838           | 1.148           | 1.302           | +15.4pp    |
+| 0.32         | 0.852           | 1.236           | 1.375           | +13.9pp    |
+| 0.34         | 0.861           | **1.381**       | 1.330           | -5.1pp     |
+| 0.36         | 0.869           | 1.361           | 1.191           | -17.1pp    |
+| 0.38         | 0.883           | 1.310           | 1.155           | -15.5pp    |
+| 0.40         | 0.888           | 1.188           | 1.172           | -1.6pp     |
 
 - **最適 ev_threshold は slippage 率に依存する**: 3% では 0.34 が最高 ROI、5% では 0.32 が最高 ROI
 - **3%→5% で ROI が上がるケースがある**: 低い ev_threshold（0.30〜0.32）では、slippage 増加により
@@ -509,13 +509,13 @@ Phase C の主たる分析結果は本ドキュメントの「11. Phase C: Slipp
 #### T82（fold_size_days=7、min_odds=3.80、max_odds=29.59）
 
 | ev_threshold | slippage=0% ROI | slippage=3% ROI | slippage=5% ROI | 3%→5% 変化 |
-| ------------ | --------------- | --------------- | --------------- | ----------- |
-| 0.30         | 0.825           | 1.157           | 1.261           | +10.4pp     |
-| 0.32         | 0.826           | 1.157           | 1.353           | +19.7pp     |
-| 0.34         | 0.829           | 1.293           | 1.349           | +5.6pp      |
-| 0.36         | 0.827           | **1.522**       | 1.504           | -1.8pp      |
-| 0.38         | 0.832           | 1.417           | 1.355           | -6.2pp      |
-| 0.40         | 0.837           | 1.452           | 1.469           | +1.7pp      |
+| ------------ | --------------- | --------------- | --------------- | ---------- |
+| 0.30         | 0.825           | 1.157           | 1.261           | +10.4pp    |
+| 0.32         | 0.826           | 1.157           | 1.353           | +19.7pp    |
+| 0.34         | 0.829           | 1.293           | 1.349           | +5.6pp     |
+| 0.36         | 0.827           | **1.522**       | 1.504           | -1.8pp     |
+| 0.38         | 0.832           | 1.417           | 1.355           | -6.2pp     |
+| 0.40         | 0.837           | 1.452           | 1.469           | +1.7pp     |
 
 - **T82 は slippage 変動への耐性が T67 より高い**: 最適 ev_threshold=0.36 で 3%→5% の ROI 低下は 1.8pp のみ
 - **T82 は幅広い ev_threshold で安定して高 ROI**: 0.34〜0.40 まですべて ROI > 1.29
@@ -531,11 +531,11 @@ Phase C の主たる分析結果は本ドキュメントの「11. Phase C: Slipp
 
 #### オッズ変動方向
 
-| 方向       | 件数   | 割合   |
-| ---------- | ------ | ------ |
+| 方向         | 件数   | 割合   |
+| ------------ | ------ | ------ |
 | 上昇（有利） | 39,967 | 69.31% |
 | 下降（不利） | 16,842 | 29.21% |
-| 変化なし   | 852    | 1.48%  |
+| 変化なし     | 852    | 1.48%  |
 
 全体の約 70% で確定オッズは T-30 より高くなる（ベッターに有利）。
 
@@ -581,14 +581,14 @@ Phase C の主たる分析結果は本ドキュメントの「11. Phase C: Slipp
 
 ### 11.5 成果物
 
-| 成果物                          | パス                                                    |
-| ------------------------------- | ------------------------------------------------------- |
-| slippage 感度ピボット           | `artifacts/slippage_analysis/slippage_sensitivity_pivot.csv` |
-| slippage 感度詳細               | `artifacts/slippage_analysis/slippage_sensitivity_detail.csv` |
-| 実測 slippage サマリ（JSON）    | `artifacts/slippage_analysis/actual_slippage_summary.json`   |
-| オッズ帯別実測 slippage（CSV）  | `artifacts/slippage_analysis/actual_slippage_by_odds_range.csv` |
-| ベッティングレンジ別（CSV）     | `artifacts/slippage_analysis/actual_slippage_by_betting_range.csv` |
-| 分析スクリプト                  | `scripts/analyze_slippage.py`                                |
+| 成果物                         | パス                                                               |
+| ------------------------------ | ------------------------------------------------------------------ |
+| slippage 感度ピボット          | `artifacts/slippage_analysis/slippage_sensitivity_pivot.csv`       |
+| slippage 感度詳細              | `artifacts/slippage_analysis/slippage_sensitivity_detail.csv`      |
+| 実測 slippage サマリ（JSON）   | `artifacts/slippage_analysis/actual_slippage_summary.json`         |
+| オッズ帯別実測 slippage（CSV） | `artifacts/slippage_analysis/actual_slippage_by_odds_range.csv`    |
+| ベッティングレンジ別（CSV）    | `artifacts/slippage_analysis/actual_slippage_by_betting_range.csv` |
+| 分析スクリプト                 | `scripts/analyze_slippage.py`                                      |
 
 ### 11.6 Phase C グリッド拡張（2026-03-22）
 

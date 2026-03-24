@@ -6,19 +6,19 @@
 
 正本 `configs/backtest/unified_opt_best_t67_fsd21.toml`（Trial 67）を、**第1段バックテストだけでなく**、
 
-1. **第2段メタモデル・週次パイプライン**の入力世界観と整合させる  
-2. **リアルタイム推論（API / Web UI）**で利用可能な成果物に近づける  
+1. **第2段メタモデル・週次パイプライン**の入力世界観と整合させる
+2. **リアルタイム推論（API / Web UI）**で利用可能な成果物に近づける
 
 まで段階的に接続する。
 
 現状の分断は次のとおりである。
 
-| 経路 | 状態 |
-| --- | --- |
-| profitability（T67） | **正本として優良**（seed STABLE、ゲート充足） |
-| メタデータセット | **T67 整合 CSV を 2026-03-23 に生成済み**（下記「実施済み」） |
-| メタ runner（Phase D の狭オッズ帯のみ・旧主系 CSV） | **ROI 1.0 未達**の局面あり（`phase-d-alignment.md`）。**T67 整合メタ CSV + burdon 再最適化レーン**は別途採用（合議 D1） |
-| `artifacts/models`（推論） | **非アンサンブル + ranking blend** の `profitability_runner` 完走で `stage1_*` + `stage1_ranker.joblib` を保存可能。推論は `inference_engine` がブレンド再現（`phase-d-alignment.md`） |
+| 経路                                                | 状態                                                                                                                                                                                   |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| profitability（T67）                                | **正本として優良**（seed STABLE、ゲート充足）                                                                                                                                          |
+| メタデータセット                                    | **T67 整合 CSV を 2026-03-23 に生成済み**（下記「実施済み」）                                                                                                                          |
+| メタ runner（Phase D の狭オッズ帯のみ・旧主系 CSV） | **ROI 1.0 未達**の局面あり（`phase-d-alignment.md`）。**T67 整合メタ CSV + burdon 再最適化レーン**は別途採用（合議 D1）                                                                |
+| `artifacts/models`（推論）                          | **非アンサンブル + ranking blend** の `profitability_runner` 完走で `stage1_*` + `stage1_ranker.joblib` を保存可能。推論は `inference_engine` がブレンド再現（`phase-d-alignment.md`） |
 
 ---
 
@@ -92,12 +92,12 @@ uv run task analysis:run-weekly-pipeline -- \
 
 #### 3. ガードレール・phase2 と本番切替（結論）
 
-| 観点 | 判断 |
-| --- | --- |
-| **phase2** | 最良 trial の **`n_bets` 154** は、**緩和後の正本 `phase2_unlock_min_bets = 150`** を満たす。**古い `run_meta.json`（250 設定の実行分）は `phase2_unlock_ready: false` のまま**であるため、判定を更新するには **TOML 更新後に `meta-model-run` を再実行**する。 |
-| **全期間バックテスト側ガードレール** | reopt runner の `run_meta.json` では **`daily_stop_consecutive_losses` 等が依然発火**する記録がある（詳細は当該 `run_meta.json` を参照）。 |
-| **週次 primary** | 上記試行週（2026w11）では **`rollback_guardrail_streak` により運用推奨が stop** となった。 |
-| **本番 `input_path` / 主 `run-config-path` の T67 切替** | **2026-03-24 合議（D1）で採用済み**。証跡: `docs/analysis/evidence/council-d1-d2-meta-lane-20260324.md`。運用では週次・ガードの監視を継続する。 |
+| 観点                                                     | 判断                                                                                                                                                                                                                                                            |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **phase2**                                               | 最良 trial の **`n_bets` 154** は、**緩和後の正本 `phase2_unlock_min_bets = 150`** を満たす。**古い `run_meta.json`（250 設定の実行分）は `phase2_unlock_ready: false` のまま**であるため、判定を更新するには **TOML 更新後に `meta-model-run` を再実行**する。 |
+| **全期間バックテスト側ガードレール**                     | reopt runner の `run_meta.json` では **`daily_stop_consecutive_losses` 等が依然発火**する記録がある（詳細は当該 `run_meta.json` を参照）。                                                                                                                      |
+| **週次 primary**                                         | 上記試行週（2026w11）では **`rollback_guardrail_streak` により運用推奨が stop** となった。                                                                                                                                                                      |
+| **本番 `input_path` / 主 `run-config-path` の T67 切替** | **2026-03-24 合議（D1）で採用済み**。証跡: `docs/analysis/evidence/council-d1-d2-meta-lane-20260324.md`。運用では週次・ガードの監視を継続する。                                                                                                                 |
 
 **補足**: primary が `stop` の週でも shadow を同じプロセスで回す場合は、`run_weekly_pipeline` に **`--continue-on-primary-stop`** を付与する（正本手順は `operations-guide.md` §4）。`--auto-rollback-config-path` 指定時はロールバックが優先される。
 
@@ -152,9 +152,9 @@ uv run python -m vanguard.analysis.build_meta_dataset \
 
 ### A-4. `meta_model_optimizer` → `meta_model_runner` → ゲート確認
 
-1. 本番執行帯（5〜43）固定の例: `configs/backtest/meta_model_optimizer_t67_fsd21_aligned_burdon_lane.toml`（済: 15 trial。増やす場合は `optimize.trials` を編集）。  
-2. T67 オッズ帯のみ固定の例（参考）: `meta_model_optimizer_phase_d_t67_odds_fixed.toml` は **旧 `input_path`** のままなので、T67 CSV に合わせる場合は `[data] input_path` を差し替える。  
-3. 最良設定を runner 用 TOML に反映する（例: `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`）。  
+1. 本番執行帯（5〜43）固定の例: `configs/backtest/meta_model_optimizer_t67_fsd21_aligned_burdon_lane.toml`（済: 15 trial。増やす場合は `optimize.trials` を編集）。
+2. T67 オッズ帯のみ固定の例（参考）: `meta_model_optimizer_phase_d_t67_odds_fixed.toml` は **旧 `input_path`** のままなので、T67 CSV に合わせる場合は `[data] input_path` を差し替える。
+3. 最良設定を runner 用 TOML に反映する（例: `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`）。
 4. 週次主レーンへ切り替えるかは **ガードレール・phase2・運用合議**で決める。
 
 ---
@@ -190,23 +190,23 @@ uv run python -m vanguard.analysis.build_meta_dataset \
 
 ## トラック D: ドキュメント・正本の同期
 
-- 採用したメタ CSV パス・runner TOML 名を `operations-guide.md` / `phase-d-alignment.md` / `unified-optimization-results-20260321.md` に反映する。  
+- 採用したメタ CSV パス・runner TOML 名を `operations-guide.md` / `phase-d-alignment.md` / `unified-optimization-results-20260321.md` に反映する。
 - 証跡は `docs/analysis/evidence/` に 1 枚まとめを置くと再現性が上がる。
 
 ---
 
 ## 推奨順序（短く）
 
-1. **A-1 → A-2 → A-3**（データの根を T67 に合わせる）— **2026-03-23 に実施済み**の例あり（冒頭「実施済み」）  
-2. **A-4**（メタ再学習・閾値）— **burdon 帯で 15 trial + runner 反映まで実施済み**。必要なら trial 増。  
-3. **B-1 または B-2**（推論）  
-4. **C**（週次）  
+1. **A-1 → A-2 → A-3**（データの根を T67 に合わせる）— **2026-03-23 に実施済み**の例あり（冒頭「実施済み」）
+2. **A-4**（メタ再学習・閾値）— **burdon 帯で 15 trial + runner 反映まで実施済み**。必要なら trial 増。
+3. **B-1 または B-2**（推論）
+4. **C**（週次）
 5. **D**（正本更新）
 
 ---
 
 ## 関連
 
-- `docs/analysis/phase-d-alignment.md` — Phase D 実行ログ（オッズ帯のみ寄せた限界）  
-- `docs/analysis/operations-guide.md` — 週次・確定オッズ  
+- `docs/analysis/phase-d-alignment.md` — Phase D 実行ログ（オッズ帯のみ寄せた限界）
+- `docs/analysis/operations-guide.md` — 週次・確定オッズ
 - `docs/architecture/webui-guide.md` — 推論・モデルパス

@@ -18,6 +18,9 @@ services:
       - "127.0.0.1:${VANGUARD_UI_PORT:-8000}:8000"
     env_file:
       - .env
+    environment:
+      # 第1段推論モデル（ranking blend 込）のパス。volumes で ./artifacts を /app/artifacts にマウント済み
+      - VANGUARD_MODELS_DIR=/app/artifacts/models
     volumes:
       - ./artifacts:/app/artifacts:ro
     restart: unless-stopped
