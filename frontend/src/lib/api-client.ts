@@ -18,14 +18,20 @@ const API_BASE =
 
 type ApiErrorResponseBody =
   | { detail?: ApiErrorDetail | string }
-  | { code?: string; message?: string; details?: Record<string, string | number | boolean | null> };
+  | {
+      code?: string;
+      message?: string;
+      details?: Record<string, string | number | boolean | null>;
+    };
 
 function isApiErrorDetail(value: unknown): value is ApiErrorDetail {
   if (!value || typeof value !== "object") {
     return false;
   }
   const candidate = value as Partial<ApiErrorDetail>;
-  return typeof candidate.code === "string" && typeof candidate.message === "string";
+  return (
+    typeof candidate.code === "string" && typeof candidate.message === "string"
+  );
 }
 
 export class ApiClientError extends Error {
@@ -57,7 +63,8 @@ async function parseApiClientError(res: Response): Promise<ApiClientError> {
 
   const detailCandidate = parsed && "detail" in parsed ? parsed.detail : parsed;
   const detail = isApiErrorDetail(detailCandidate) ? detailCandidate : null;
-  const message = detail?.message ?? `API error: ${res.status} ${res.statusText}`;
+  const message =
+    detail?.message ?? `API error: ${res.status} ${res.statusText}`;
   return new ApiClientError({
     status: res.status,
     statusText: res.statusText,
@@ -134,7 +141,9 @@ export function fetchJobStatus(jobId: string): Promise<JobStatusResponse> {
 export function fetchLatestPrediction(
   raceId: string,
 ): Promise<LatestPredictionResponse> {
-  return fetchJson<LatestPredictionResponse>(`/races/${raceId}/prediction/latest`);
+  return fetchJson<LatestPredictionResponse>(
+    `/races/${raceId}/prediction/latest`,
+  );
 }
 
 export function fetchPredictionByVersion(

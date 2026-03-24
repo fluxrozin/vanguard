@@ -16,6 +16,10 @@ node_modules/
 # Environment variables
 .env
 
+# Docker 実行時ログ（Vector がプロジェクトルートの logs/ に出力）
+logs/*
+!logs/.gitkeep
+
 # Temporary docs
 docs_temp/
 

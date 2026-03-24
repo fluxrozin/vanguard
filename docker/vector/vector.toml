@@ -1,0 +1,63 @@
+# Docker 各サービスの stdout/stderr を ./logs/*.log に書き出す（compose の json-file と同一ソース）。
+# log-collector コンテナは Vector が docker_logs から自動除外する。
+# com.docker.compose.project == "vanguard" のコンテナのみ対象（他プロジェクトのログを混ぜない）。
+
+[sources.docker_logs]
+type = "docker_logs"
+# vanguard プロジェクトのコンテナのみ対象（他プロジェクトのログを混ぜない）
+include_labels = ["com.docker.compose.project=vanguard"]
+
+[transforms.classify]
+type = "remap"
+inputs = ["docker_logs"]
+source = '''
+if !exists(.label) || !is_object(.label) {
+  .svc = "unknown"
+} else {
+  .svc = to_string(get(.label, ["com.docker.compose.service"]) ?? "unknown") ?? "unknown"
+}
+'''
+
+[transforms.api_only]
+type = "filter"
+inputs = ["classify"]
+condition = '.svc == "api"'
+
+[transforms.frontend_only]
+type = "filter"
+inputs = ["classify"]
+condition = '.svc == "frontend"'
+
+[transforms.cloudflared_only]
+type = "filter"
+inputs = ["classify"]
+condition = '.svc == "cloudflared"'
+
+[transforms.other_only]
+type = "filter"
+inputs = ["classify"]
+condition = '.svc != "api" && .svc != "frontend" && .svc != "cloudflared"'
+
+[sinks.api_file]
+type = "file"
+inputs = ["api_only"]
+path = "/logs/api.log"
+encoding.codec = "text"
+
+[sinks.frontend_file]
+type = "file"
+inputs = ["frontend_only"]
+path = "/logs/frontend.log"
+encoding.codec = "text"
+
+[sinks.cloudflared_file]
+type = "file"
+inputs = ["cloudflared_only"]
+path = "/logs/cloudflared.log"
+encoding.codec = "text"
+
+[sinks.other_file]
+type = "file"
+inputs = ["other_only"]
+path = "/logs/other.log"
+encoding.codec = "text"
