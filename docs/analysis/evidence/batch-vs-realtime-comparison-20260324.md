@@ -12,13 +12,13 @@
 
 ## 結果
 
-| 指標 | 値 |
-| --- | --- |
-| race_id | 202307150312 |
-| n_batch / n_realtime | 16 / 16 |
-| **max_abs_diff** | **0.0703** |
-| within 1e-4 | false |
-| within 1e-3 | false |
+| 指標                 | 値           |
+| -------------------- | ------------ |
+| race_id              | 202307150312 |
+| n_batch / n_realtime | 16 / 16      |
+| **max_abs_diff**     | **0.0703**   |
+| within 1e-4          | false        |
+| within 1e-3          | false        |
 
 ## 許容差の記録
 
