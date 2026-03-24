@@ -111,6 +111,8 @@ uv run python -m vanguard.analysis.profitability_runner \
 
 **P2-5 着手済み(2026-03-24)**: `tests/integration/test_batch_vs_realtime_regression.py` を追加。許容差 0.1、`@pytest.mark.integration`。DB/artifacts が揃う環境で `pytest -m integration` を実行すると検証される。
 
+**P2-2 Phase 1 着手済み(2026-03-24)**: 週次運用状況の読取専用 UI を追加。API: `GET /api/monitoring/weekly/progress`、`GET /api/monitoring/weekly/latest`。フロントエンド: `/monitoring` ページで CG1 進捗・直近推奨アクションを表示。パイプライン実行は引き続き CLI 正本。
+
 ---
 
 ## 5. 証跡連携バックログ（P3・研究・将来検討）
