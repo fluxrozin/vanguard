@@ -23,21 +23,22 @@
 | 完了条件 | `POST /api/races/{race_id}/predict`（または同等）で ML 経路が選ばれ、ログに ranking ブレンド有効が出る／エラーにならない。                                                                                  |
 | 参照     | `docs/architecture/system-design.md` §10.8.1、`docs/analysis/phase-d-alignment.md`                                                                                                                          |
 
-### P0-2. 第1段バンドル再生成（profitability）
+### P0-2. 第1段バンドル再生成（profitability）— 完了（2026-03-25）
 
-| 項目 | 内容                                                                                            |
-| ---- | ----------------------------------------------------------------------------------------------- |
-| 目的 | 正本 T67 設定で walk-forward 完走し、`artifacts/models/` に **ranker 付きバンドル**を書き出す。 |
-| 前提 | LAN 上 PostgreSQL に接続可能（`profitability_runner` が DB を参照する）。                       |
-| 手順 | リポジトリルートで実行する。                                                                    |
+| 項目     | 内容                                                                                                                                                                                                                         |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 目的     | 正本 T67 設定で walk-forward 完走し、`artifacts/models/` に **ranker 付きバンドル**を書き出す。                                                                                                                             |
+| 前提     | LAN 上 PostgreSQL に接続可能（`profitability_runner` が DB を参照する）。                                                                                                                                                    |
+| 手順     | リポジトリルートで実行する。                                                                                                                                                                                                 |
 
 ```bash
 uv run python -m vanguard.analysis.profitability_runner \
   --config configs/backtest/unified_opt_best_t67_fsd21.toml
 ```
 
-| 完了条件 | ログに「補助 ranker を保存」相当が出る。`artifacts/models/stage1_ranking_aux.json` が存在する。 |
-| 参照 | `docs/analysis/t67-operational-readiness.md` トラック B |
+| 実施結果 | `profitability_runner` 完走。ログに「補助 ranker を保存」を確認。`artifacts/models/stage1_ranking_aux.json` および `stage1_ranker.joblib` 等を更新。ラン出力: `artifacts/backtest/unified_opt_best_t67_fsd21/20260325-013423/`。`decision=PASS`。 |
+| 完了条件 | ログに「補助 ranker を保存」相当が出る。`artifacts/models/stage1_ranking_aux.json` が存在する。                                                                                                                              |
+| 参照     | `docs/analysis/t67-operational-readiness.md` トラック B                                                                                                                                                                      |
 
 ### P0-3. オフライン整合の確認（テスト）— 完了（2026-03-24）
 
