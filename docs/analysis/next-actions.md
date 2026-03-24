@@ -127,6 +127,8 @@ uv run python -m vanguard.analysis.profitability_runner \
 | P3-6 | アンサンブル有効 trial の推論バンドル（別設計が必要）                                                                                                                     | 同上 §運用上の残タスク                                            |
 | P3-7 | Web UI 未実装項目の実装状況確認・一覧化（`DataRefreshPanel`、`PredictionPanel`、`StrategySummary`、`no_bet_reason_label_by_bet_type` 表示、`reference_tickets` 表示など） | `webui-guide.md` Part 3                                           |
 
+**P3-7 完了(2026-03-24)**: `docs/analysis/evidence/webui-implementation-status-20260324.md` に一覧化。表示項目はほぼ実装済み。DataRefreshPanel/PredictionPanel/StrategySummary は未抽出だが機能は page 内にあり、リファクタ対象。
+
 **凍結項目**（スコープ外）: 調教タイム系特徴量、実ブローカ発注 API。`roadmap.md` §2.3 を参照する。
 
 ---
