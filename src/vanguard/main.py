@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from vanguard.api.routes.monitoring import router as monitoring_router
 from vanguard.api.routes.predictions import router as predictions_router
 from vanguard.api.routes.races import router as races_router
+from vanguard.config import settings_api
 from vanguard.middleware.request_logging import RequestLoggingMiddleware
 
 app = FastAPI(
@@ -15,11 +16,15 @@ app = FastAPI(
 )
 
 # 開発環境では localhost / 127.0.0.1 / WSL の転送先 IP からのアクセスを許可する。
-_ALLOWED_ORIGINS = [
+# 本番でフロントと API を別オリジンにする場合は VANGUARD_CORS_EXTRA_ORIGINS にフロントの URL を追加する。
+_DEFAULT_CORS_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     "http://10.255.255.254:3000",
 ]
+_ALLOWED_ORIGINS = list(
+    dict.fromkeys(_DEFAULT_CORS_ORIGINS + settings_api.cors_allow_origins_extra()),
+)
 
 app.add_middleware(
     CORSMiddleware,  # type: ignore[arg-type]

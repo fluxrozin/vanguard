@@ -36,14 +36,16 @@
 
 ### 4.3 CORS
 
-許可オリジンは環境別の実装値に従う。
+許可オリジンは `src/vanguard/main.py` の既定リストと、環境変数 **`VANGUARD_CORS_EXTRA_ORIGINS`**（カンマ区切り）の和集合である。
 
-- 開発環境:
+- 開発環境（常に含まれる）:
   - `http://localhost:3000`
   - `http://127.0.0.1:3000`
   - `http://10.255.255.254:3000`
-- 本番環境:
-  - `https://keiba-lab.com`
+- 本番フロントオリジン（API を別サブドメインにする場合）:
+  - `.env` に `VANGUARD_CORS_EXTRA_ORIGINS=https://keiba-lab.com` を設定する
+
+`NEXT_PUBLIC_API_URL` が `https://keiba-lab.com/api` のように **同一サイトのパス** の場合、ブラウザのオリジンは `https://keiba-lab.com` のままであるため、API を別ホストに切り替えたときだけ上記が必要である。
 
 環境切替時は、CORS 設定値と `docs/architecture/webui-guide.md` の公開先定義を同時に更新すること。
 
