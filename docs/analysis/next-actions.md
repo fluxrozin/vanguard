@@ -60,12 +60,12 @@ uv run python -m vanguard.analysis.profitability_runner \
 | 証跡     | `docs/analysis/evidence/batch-vs-realtime-comparison-20260324.md`                                                                                                                                                |
 | 参照     | `docs/analysis/phase-d-alignment.md`、`src/vanguard/services/realtime_features.py`                                                                                                                               |
 
-### P0-5. リポジトリ状態の整理
+### P0-5. リポジトリ状態の整理 — 完了（2026-03-24）
 
 | 項目     | 内容                                                                                                                                                            |
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 目的     | 変更をレビュー可能な単位でコミットし、`.gitignore` 方針と整合させる。                                                                                           |
-| 手順     | `git status`。`artifacts/` のうち **コミットしない**もの（`shadow_comparison/runs/` 等）は追跡から外す。ドキュメント・`configs/`・`src/` を中心にコミットする。 |
+| 実施結果 | 作業ツリーはクリーン。`shadow_comparison/runs/` は `.gitignore` で除外済み。P0-4・P1 関連の変更は直前のコミット（9dd3144）に含まれる。                            |
 | 完了条件 | 意図した差分のみが残り、コミットメッセージ規約（`.cursorrules`）に従う。                                                                                        |
 | 参照     | `docs/README.md` §2.1                                                                                                                                           |
 
