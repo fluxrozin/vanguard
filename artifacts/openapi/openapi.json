@@ -542,7 +542,9 @@
                   "EMPTY_ENTRIES",
                   "WIN_EV_BELOW_THRESHOLD",
                   "SHOW_EV_BELOW_THRESHOLD",
-                  "WIDE_EV_BELOW_THRESHOLD"
+                  "WIDE_EV_BELOW_THRESHOLD",
+                  "QUINELLA_EV_BELOW_THRESHOLD",
+                  "EXACTA_EV_BELOW_THRESHOLD"
                 ]
               },
               {
@@ -584,14 +586,18 @@
                     "EMPTY_ENTRIES",
                     "WIN_EV_BELOW_THRESHOLD",
                     "SHOW_EV_BELOW_THRESHOLD",
-                    "WIDE_EV_BELOW_THRESHOLD"
+                    "WIDE_EV_BELOW_THRESHOLD",
+                    "QUINELLA_EV_BELOW_THRESHOLD",
+                    "EXACTA_EV_BELOW_THRESHOLD"
                   ]
                 },
                 "propertyNames": {
                   "enum": [
                     "win",
                     "show",
-                    "wide"
+                    "wide",
+                    "quinella",
+                    "exacta"
                   ]
                 },
                 "type": "object"
@@ -612,7 +618,9 @@
                   "enum": [
                     "win",
                     "show",
-                    "wide"
+                    "wide",
+                    "quinella",
+                    "exacta"
                   ]
                 },
                 "type": "object"
@@ -633,7 +641,9 @@
                   "enum": [
                     "win",
                     "show",
-                    "wide"
+                    "wide",
+                    "quinella",
+                    "exacta"
                   ]
                 },
                 "type": "object"
@@ -658,7 +668,9 @@
                   "enum": [
                     "win",
                     "show",
-                    "wide"
+                    "wide",
+                    "quinella",
+                    "exacta"
                   ]
                 },
                 "type": "object"
@@ -836,7 +848,9 @@
                   "EMPTY_ENTRIES",
                   "WIN_EV_BELOW_THRESHOLD",
                   "SHOW_EV_BELOW_THRESHOLD",
-                  "WIDE_EV_BELOW_THRESHOLD"
+                  "WIDE_EV_BELOW_THRESHOLD",
+                  "QUINELLA_EV_BELOW_THRESHOLD",
+                  "EXACTA_EV_BELOW_THRESHOLD"
                 ]
               },
               {
@@ -878,14 +892,18 @@
                     "EMPTY_ENTRIES",
                     "WIN_EV_BELOW_THRESHOLD",
                     "SHOW_EV_BELOW_THRESHOLD",
-                    "WIDE_EV_BELOW_THRESHOLD"
+                    "WIDE_EV_BELOW_THRESHOLD",
+                    "QUINELLA_EV_BELOW_THRESHOLD",
+                    "EXACTA_EV_BELOW_THRESHOLD"
                   ]
                 },
                 "propertyNames": {
                   "enum": [
                     "win",
                     "show",
-                    "wide"
+                    "wide",
+                    "quinella",
+                    "exacta"
                   ]
                 },
                 "type": "object"
@@ -906,7 +924,9 @@
                   "enum": [
                     "win",
                     "show",
-                    "wide"
+                    "wide",
+                    "quinella",
+                    "exacta"
                   ]
                 },
                 "type": "object"
@@ -927,7 +947,9 @@
                   "enum": [
                     "win",
                     "show",
-                    "wide"
+                    "wide",
+                    "quinella",
+                    "exacta"
                   ]
                 },
                 "type": "object"
@@ -952,7 +974,9 @@
                   "enum": [
                     "win",
                     "show",
-                    "wide"
+                    "wide",
+                    "quinella",
+                    "exacta"
                   ]
                 },
                 "type": "object"
@@ -1028,6 +1052,18 @@
             "type": "integer",
             "title": "Total Recommended Bet"
           },
+          "budget_per_race": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Budget Per Race",
+            "description": "レース当たり予算上限(円)"
+          },
+          "budget_per_day": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Budget Per Day",
+            "description": "日次予算上限(円)"
+          },
           "caution_message": {
             "type": "string",
             "title": "Caution Message"
@@ -1049,6 +1085,8 @@
           "strategy_name",
           "n_tickets",
           "total_recommended_bet",
+          "budget_per_race",
+          "budget_per_day",
           "caution_message"
         ],
         "title": "PredictionStrategySummary",
@@ -1068,12 +1106,38 @@
             "type": "string",
             "title": "Horse Name"
           },
+          "horse_number_2": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horse Number 2",
+            "description": "組み合わせ券の2頭目馬番"
+          },
+          "horse_name_2": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horse Name 2",
+            "description": "組み合わせ券の2頭目馬名"
+          },
           "bet_type": {
             "type": "string",
             "enum": [
               "win",
               "show",
-              "wide"
+              "wide",
+              "quinella",
+              "exacta"
             ],
             "title": "Bet Type",
             "default": "win"

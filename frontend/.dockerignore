@@ -1,0 +1,9 @@
+# deps ステージの npm ci 結果を builder の COPY . . で上書きしない
+node_modules
+.next
+npm-debug.log*
+.git
+.gitignore
+*.md
+.env
+.env.*

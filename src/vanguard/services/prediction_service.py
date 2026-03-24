@@ -678,6 +678,7 @@ def _build_pipeline_candidates(
 
 def refresh_race_data(*, race_id: str) -> RefreshRaceResponse:
     """対象レースの最新データを再同期した結果を返す."""
+    logger.info("データ再同期を開始", race_id=race_id)
     detail = get_race_detail(race_id)
     if detail is None:
         msg = f"レースが見つからない: {race_id}"
@@ -717,6 +718,13 @@ def start_prediction_job(*, race_id: str, allow_fallback: bool) -> PredictRaceAc
             started_at=started_at,
         )
 
+    logger.info(
+        "予測ジョブを開始",
+        job_id=job_id,
+        race_id=race_id,
+        allow_fallback=allow_fallback,
+    )
+
     try:
         payload = _build_prediction_payload(
             detail=detail, data_version=data_version, snapshot_at=started_at, allow_fallback=allow_fallback
@@ -755,8 +763,23 @@ def start_prediction_job(*, race_id: str, allow_fallback: bool) -> PredictRaceAc
             _latest_predictions[race_id] = latest
             race_predictions = _predictions_by_race.setdefault(race_id, {})
             race_predictions[latest.prediction_version] = latest
+        logger.info(
+            "予測ジョブが正常完了",
+            job_id=job_id,
+            race_id=race_id,
+            prediction_version=payload.prediction_version,
+            decision=payload.decision,
+            n_tickets=len(payload.tickets),
+            fallback_used=payload.fallback_used,
+            strategy_name=payload.strategy_summary.strategy_name,
+        )
     except ValueError as exc:
-        logger.warning("予測ジョブが失敗", race_id=race_id, error=str(exc))
+        logger.warning(
+            "予測ジョブが失敗",
+            job_id=job_id,
+            race_id=race_id,
+            error=str(exc),
+        )
         with _store_lock:
             _jobs[job_id] = JobStatusResponse(
                 job_id=job_id,
@@ -772,6 +795,28 @@ def start_prediction_job(*, race_id: str, allow_fallback: bool) -> PredictRaceAc
                     details={"race_id": race_id},
                 ),
             )
+    except Exception:
+        logger.exception(
+            "予測ジョブが未処理例外で失敗",
+            job_id=job_id,
+            race_id=race_id,
+        )
+        with _store_lock:
+            _jobs[job_id] = JobStatusResponse(
+                job_id=job_id,
+                status="failed",
+                progress_pct=100,
+                race_id=race_id,
+                started_at=started_at,
+                finished_at=_now_iso(),
+                result=None,
+                error=ApiErrorDetail(
+                    code="INTERNAL_ERROR",
+                    message="予測処理中に内部エラーが発生した",
+                    details={"race_id": race_id},
+                ),
+            )
+        raise
 
     return PredictRaceAccepted(
         job_id=job_id,

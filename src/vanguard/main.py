@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from vanguard.api.routes.predictions import router as predictions_router
 from vanguard.api.routes.races import router as races_router
+from vanguard.middleware.request_logging import RequestLoggingMiddleware
 
 app = FastAPI(
     title="Vanguard API",
@@ -26,6 +27,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(RequestLoggingMiddleware)  # type: ignore[arg-type]
 
 app.include_router(races_router, prefix="/api")
 app.include_router(predictions_router, prefix="/api")

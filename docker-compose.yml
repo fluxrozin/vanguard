@@ -1,4 +1,15 @@
 services:
+  # 全 compose サービスのコンテナログを ./logs/*.log に複製（要 Docker ソケット読み取り）
+  log-collector:
+    image: timberio/vector:0.41.1-debian
+    restart: unless-stopped
+    user: "0:0"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./logs:/logs
+      - ./docker/vector/vector.toml:/etc/vector/vector.toml:ro
+    command: ["--config-toml", "/etc/vector/vector.toml"]
+
   api:
     build:
       context: .
@@ -31,4 +42,5 @@ services:
     network_mode: host
     environment:
       - TUNNEL_TOKEN=${TUNNEL_TOKEN}
-    command: tunnel --no-autoupdate run
+      - TUNNEL_TRANSPORT_PROTOCOL=http2
+    command: tunnel --no-autoupdate --protocol http2 run
