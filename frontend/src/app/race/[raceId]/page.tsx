@@ -80,6 +80,53 @@ function buildTicketKey(ticket: PredictionTicket): string {
   return `${ticket.race_id}-${ticket.bet_type}-${ticket.horse_number}-${secondNumber}`;
 }
 
+/** PAT（場外）で即入力しやすい買い方指示を生成する。軸馬→相手馬の形式。 */
+function formatPatInstruction(ticket: PredictionTicket): {
+  compact: string;
+  label: string;
+} {
+  const extended = ticket as ExtendedPredictionTicket;
+  const axis = ticket.horse_number;
+  const partner = extended.horse_number_2;
+
+  switch (ticket.bet_type) {
+    case "win":
+    case "show":
+      return {
+        compact: `${axis}番`,
+        label: `${getBetTypeLabel(ticket.bet_type)} ${axis}番`,
+      };
+    case "wide":
+    case "quinella":
+      if (partner != null) {
+        return {
+          compact: `${axis}番×${partner}番`,
+          label: `${getBetTypeLabel(ticket.bet_type)} 軸${axis}番→相手${partner}番`,
+        };
+      }
+      return {
+        compact: `${axis}番`,
+        label: `${getBetTypeLabel(ticket.bet_type)} ${axis}番`,
+      };
+    case "exacta":
+      if (partner != null) {
+        return {
+          compact: `${axis}番→${partner}番`,
+          label: `${getBetTypeLabel(ticket.bet_type)} ${axis}番→${partner}番（1着→2着）`,
+        };
+      }
+      return {
+        compact: `${axis}番`,
+        label: `${getBetTypeLabel(ticket.bet_type)} ${axis}番`,
+      };
+    default:
+      return {
+        compact: `${axis}番`,
+        label: `${getBetTypeLabel(ticket.bet_type)} ${axis}番`,
+      };
+  }
+}
+
 function formatJstTimestamp(value: string | null | undefined): string {
   if (!value) {
     return "--";
@@ -488,6 +535,54 @@ export default function RaceDetailPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
+            {/* PAT（場外）買い方指示エリア：即入力しやすい形式 */}
+            {(() => {
+              const ticketsToShow =
+                prediction.decision === "BET"
+                  ? prediction.tickets
+                  : (prediction.reference_tickets ?? []);
+              if (ticketsToShow.length === 0) return null;
+              const isReference = prediction.decision === "NO_BET";
+              return (
+                <div
+                  className={
+                    isReference
+                      ? "rounded-md border border-amber-200 bg-amber-50/60 p-3"
+                      : "rounded-md border-2 border-emerald-200 bg-emerald-50/80 p-3"
+                  }
+                >
+                  <p className="text-muted-foreground mb-2 text-xs font-semibold tracking-wide uppercase">
+                    {isReference
+                      ? "PAT買い方（参考・購入非推奨）"
+                      : "PAT買い方指示 ― 場外でそのまま入力"}
+                  </p>
+                  <div className="space-y-2 font-mono">
+                    {ticketsToShow.map((ticket) => {
+                      const { compact, label } = formatPatInstruction(ticket);
+                      return (
+                        <div
+                          key={`pat-${buildTicketKey(ticket)}`}
+                          className="flex flex-wrap items-baseline gap-2 rounded border bg-white/70 px-2 py-1.5"
+                        >
+                          <span className="text-foreground text-lg font-bold tracking-wide tabular-nums">
+                            {compact}
+                          </span>
+                          <span className="text-muted-foreground text-xs">
+                            {label}
+                          </span>
+                          <span className="ml-auto text-xs">
+                            {ticket.recommended_bet_unit}円
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="text-muted-foreground mt-1.5 text-[10px]">
+                    軸馬→相手馬の形式。場外 PAT で馬番をそのまま入力できる。
+                  </p>
+                </div>
+              );
+            })()}
             <div className="text-muted-foreground hidden space-y-1 sm:block">
               <p>
                 データ世代:{" "}

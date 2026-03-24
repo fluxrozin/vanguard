@@ -3,21 +3,21 @@
 本ディレクトリは Vanguard の設計・分析・運用に関する正本を集約する。
 詳細証跡は `docs/analysis/evidence/` に分離し、最終判断は正本へ集約する。
 
-**実作業に入るときは先に `analysis/next-actions.md` を開く。** 残タスク・コマンド・完了条件をキュー形式で固定している。
+**実作業に入るときは先に `analysis/next-actions.md` を開く。** 残タスク・コマンド・完了条件をキュー形式で固定している。**凍結項目**（調教タイム系、発注 API）は `roadmap.md` §2.3 を参照する。
 
 ## 1. 正本ドキュメント一覧
 
 ### 1.1 分析・運用プロトコル
 
-| ファイル                              | 内容                                         |
-| ------------------------------------- | -------------------------------------------- |
-| `analysis/next-actions.md`            | **次に実行する実作業キュー**（優先度・コマンド・完了条件） |
-| `analysis/roadmap.md`                 | 統合計画の正本（M0〜M5、P0〜P3、採用ゲート） |
-| `analysis/model-and-text-protocol.md` | モデル選定・テキスト特徴量の運用規約         |
-| `analysis/feature-dictionary.md`      | 特徴量一覧（コード根拠付き）                 |
-| `analysis/operations-guide.md`        | 週次運用手順・停止復旧・計画実行手順         |
-| `analysis/phase-d-alignment.md`       | Phase D: 正本 T67 と週次 meta / 推論の整合手順 |
-| `analysis/t67-operational-readiness.md` | T67 を実運用に載せるための作業分解（メタ・推論・週次） |
+| ファイル                                | 内容                                                       |
+| --------------------------------------- | ---------------------------------------------------------- |
+| `analysis/next-actions.md`              | **次に実行する実作業キュー**（優先度・コマンド・完了条件） |
+| `analysis/roadmap.md`                   | 統合計画の正本（M0〜M5、P0〜P3、採用ゲート）               |
+| `analysis/model-and-text-protocol.md`   | モデル選定・テキスト特徴量の運用規約                       |
+| `analysis/feature-dictionary.md`        | 特徴量一覧（コード根拠付き）                               |
+| `analysis/operations-guide.md`          | 週次運用手順・停止復旧・計画実行手順                       |
+| `analysis/phase-d-alignment.md`         | Phase D: 正本 T67 と週次 meta / 推論の整合手順             |
+| `analysis/t67-operational-readiness.md` | T67 を実運用に載せるための作業分解（メタ・推論・週次）     |
 
 ### 1.2 システムアーキテクチャ
 

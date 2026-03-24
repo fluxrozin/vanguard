@@ -466,13 +466,13 @@ DB から特徴量を生成し、ML 予測を実行可能となった。
 
 `artifacts/models/` に **最低 4 ファイル**を保存する。`ranking_aux_mode=blend` かつ **CatBoost アンサンブル無効**の学習では **補助 ranker 2 ファイル**が追加される。
 
-| ファイル                      | 形式   | 内容                                  |
-| ----------------------------- | ------ | ------------------------------------- |
-| `stage1_model.joblib`         | joblib | LGBMClassifier（最終 fold 学習済み）  |
-| `stage1_calibrator.joblib`    | joblib | キャリブレータ + 手法名の dict        |
-| `stage1_te_maps.joblib`       | joblib | Target Encoding マッピング + 全体平均 |
-| `stage1_feature_columns.json` | JSON   | モデルが期待する特徴量カラム名リスト  |
-| `stage1_ranker.joblib`        | joblib | （任意）LGBMRanker（補助ブレンド用）  |
+| ファイル                      | 形式   | 内容                                              |
+| ----------------------------- | ------ | ------------------------------------------------- |
+| `stage1_model.joblib`         | joblib | LGBMClassifier（最終 fold 学習済み）              |
+| `stage1_calibrator.joblib`    | joblib | キャリブレータ + 手法名の dict                    |
+| `stage1_te_maps.joblib`       | joblib | Target Encoding マッピング + 全体平均             |
+| `stage1_feature_columns.json` | JSON   | モデルが期待する特徴量カラム名リスト              |
+| `stage1_ranker.joblib`        | joblib | （任意）LGBMRanker（補助ブレンド用）              |
 | `stage1_ranking_aux.json`     | JSON   | （任意）`ranking_aux_mode` / `ranking_aux_weight` |
 
 モデルの再生成は `profitability_runner` を実行することで行う。

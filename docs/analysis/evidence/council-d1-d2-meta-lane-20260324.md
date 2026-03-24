@@ -2,10 +2,10 @@
 
 ## 決定事項
 
-| 項目 | 選択 | 内容 |
-| --- | --- | --- |
-| **D1 主レーン** | **B** | 週次 `run_weekly_pipeline` の **`--run-config-path` 正本**を **`configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`** とする。 |
-| **D2 週次 A/B ゲート** | **B** | `build_shadow_weekly_comparison_report` の「候補(維持可)」条件を **緩和**する（下記デフォルト）。 |
+| 項目                   | 選択  | 内容                                                                                                                                                |
+| ---------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **D1 主レーン**        | **B** | 週次 `run_weekly_pipeline` の **`--run-config-path` 正本**を **`configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`** とする。 |
+| **D2 週次 A/B ゲート** | **B** | `build_shadow_weekly_comparison_report` の「候補(維持可)」条件を **緩和**する（下記デフォルト）。                                                   |
 
 ## D2 の数値（コード正本）
 

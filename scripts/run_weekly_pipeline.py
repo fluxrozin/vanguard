@@ -11,6 +11,7 @@ import tomllib
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import cast
 
 import pandas as pd
 import structlog
@@ -241,8 +242,8 @@ def _build_stage2_feature_ab_decision(
     output_dir.mkdir(parents=True, exist_ok=True)
     latest_path = output_dir / "stage2_feature_ab_decision.json"
     weekly_path = output_dir / f"{week_label}_stage2_feature_ab_decision.json"
-    _write_json_dict(latest_path, decision)
-    _write_json_dict(weekly_path, decision)
+    _write_json_dict(latest_path, cast(dict[str, object], decision))
+    _write_json_dict(weekly_path, cast(dict[str, object], decision))
     logger.info(
         "Stage2特徴量A/B判定を出力",
         latest_path=str(latest_path),

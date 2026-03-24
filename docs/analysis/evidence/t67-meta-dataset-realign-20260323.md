@@ -11,11 +11,11 @@
 
 ## 結果サマリ
 
-| ステップ | 設定 / 成果物 | `best_roi_proxy_corrected` 目安 | n_bets | 備考 |
-| --- | --- | ---: | ---: | --- |
-| burdon HP 固定 runner | `meta_model_t67_fsd21_aligned_split_odds_burdon_lane.toml` | 1.121 | 265 | ガードレール発火 |
-| 15 trial 最適化 | `meta_model_optimizer_t67_fsd21_aligned_burdon_lane` | 1.226（optimizer 集計） | 154 | 当時 `phase2_unlock_min_bets=250` のため `phase2_unlock_ready` false（**2026-03-23 以降は正本 150**） |
-| 最適化反映 runner | `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml` | 1.221 | 154 | ガードレール発火継続。再実行で `run_meta` の phase2 表示が更新される |
+| ステップ              | 設定 / 成果物                                              | `best_roi_proxy_corrected` 目安 | n_bets | 備考                                                                                                  |
+| --------------------- | ---------------------------------------------------------- | ------------------------------: | -----: | ----------------------------------------------------------------------------------------------------- |
+| burdon HP 固定 runner | `meta_model_t67_fsd21_aligned_split_odds_burdon_lane.toml` |                           1.121 |    265 | ガードレール発火                                                                                      |
+| 15 trial 最適化       | `meta_model_optimizer_t67_fsd21_aligned_burdon_lane`       |         1.226（optimizer 集計） |    154 | 当時 `phase2_unlock_min_bets=250` のため `phase2_unlock_ready` false（**2026-03-23 以降は正本 150**） |
+| 最適化反映 runner     | `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`   |                           1.221 |    154 | ガードレール発火継続。再実行で `run_meta` の phase2 表示が更新される                                  |
 
 ## 結論
 
