@@ -7,6 +7,7 @@ import {
   fetchWeeklyProgress,
   type WeeklyProgressSummary,
 } from "@/lib/api-client";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -18,6 +19,39 @@ function formatRecommendation(action: string, reason?: string): string {
   };
   const label = labels[action] ?? action;
   return reason ? `${label}（${reason}）` : label;
+}
+
+function nextWeekLabel(weekLabel: string): string {
+  const m = weekLabel.match(/^(\d{4})w(\d{2})$/);
+  if (!m) return "2026w12";
+  const year = parseInt(m[1], 10);
+  const week = parseInt(m[2], 10);
+  if (week >= 52) return `${year + 1}w01`;
+  return `${year}w${String(week + 1).padStart(2, "0")}`;
+}
+
+function CopyCommandButton({ command }: { command: string }) {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(command);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      setCopied(false);
+    }
+  }, [command]);
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="xs"
+      onClick={handleCopy}
+      className="shrink-0"
+    >
+      {copied ? "コピー済" : "コピー"}
+    </Button>
+  );
 }
 
 export default function MonitoringPage() {
@@ -112,6 +146,11 @@ export default function MonitoringPage() {
         })
       : null;
 
+  const pipelineWeek =
+    latest && "week_label" in latest && typeof latest.week_label === "string"
+      ? nextWeekLabel(latest.week_label as string)
+      : "2026w12";
+
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
@@ -195,16 +234,56 @@ export default function MonitoringPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>補足</CardTitle>
+          <CardTitle>実行コマンド</CardTitle>
         </CardHeader>
-        <CardContent className="text-muted-foreground space-y-2 text-sm">
-          <p>
-            週次パイプライン・shadow 監査の実行は CLI を正本とする。手順は
+        <CardContent className="space-y-4 text-sm">
+          <p className="text-muted-foreground">
+            ホスト上で実行するコマンド。正本は
             <code className="bg-muted rounded px-1">
               docs/analysis/operations-guide.md
             </code>
-            を参照する。
+            。
           </p>
+          <div className="space-y-2">
+            <p className="font-medium">週次パイプライン（単週）</p>
+            <div className="flex flex-wrap items-start gap-2">
+              <pre className="bg-muted overflow-x-auto rounded p-3 text-xs">
+                {`uv run task analysis:run-weekly-pipeline -- \\
+  --week-label "${pipelineWeek}" \\
+  --run-config-path configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml \\
+  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_2023_${pipelineWeek}.csv \\
+  --count-for-cg1`}
+              </pre>
+              <CopyCommandButton
+                command={`uv run task analysis:run-weekly-pipeline -- \\
+  --week-label "${pipelineWeek}" \\
+  --run-config-path configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml \\
+  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_2023_${pipelineWeek}.csv \\
+  --count-for-cg1`}
+              />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <p className="font-medium">多週 shadow 監査（2026w01〜w11）</p>
+            <div className="flex flex-wrap items-start gap-2">
+              <pre className="bg-muted overflow-x-auto rounded p-3 text-xs">
+                {`uv run task analysis:run-weekly-shadow-batch -- \\
+  --run-config-path configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml \\
+  --shadow-config-path configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml \\
+  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_2023_2026w11.csv \\
+  --iso-year 2026 --week-from 1 --week-to 11 \\
+  --comparison-output-dir artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w01_w11`}
+              </pre>
+              <CopyCommandButton
+                command={`uv run task analysis:run-weekly-shadow-batch -- \\
+  --run-config-path configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml \\
+  --shadow-config-path configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml \\
+  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_2023_2026w11.csv \\
+  --iso-year 2026 --week-from 1 --week-to 11 \\
+  --comparison-output-dir artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w01_w11`}
+              />
+            </div>
+          </div>
         </CardContent>
       </Card>
     </div>

@@ -4,6 +4,8 @@ services:
     image: timberio/vector:0.41.1-debian
     restart: unless-stopped
     user: "0:0"
+    environment:
+      - TZ=Asia/Tokyo
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./logs:/logs
@@ -21,6 +23,8 @@ services:
     environment:
       # 第1段推論モデル（ranking blend 込）のパス。volumes で ./artifacts を /app/artifacts にマウント済み
       - VANGUARD_MODELS_DIR=/app/artifacts/models
+      # structlog / uvicorn のログ行時刻を JST に揃える（Vector の ./logs/*.log は message のみ出力）
+      - TZ=Asia/Tokyo
     volumes:
       - ./artifacts:/app/artifacts:ro
     restart: unless-stopped
@@ -34,6 +38,7 @@ services:
     environment:
       - INTERNAL_API_BASE=http://api:8000/api
       - NEXT_PUBLIC_API_URL=https://keiba-lab.com/api
+      - TZ=Asia/Tokyo
     depends_on:
       - api
     restart: unless-stopped
@@ -46,4 +51,5 @@ services:
     environment:
       - TUNNEL_TOKEN=${TUNNEL_TOKEN}
       - TUNNEL_TRANSPORT_PROTOCOL=http2
+      - TZ=Asia/Tokyo
     command: tunnel --no-autoupdate --protocol http2 run

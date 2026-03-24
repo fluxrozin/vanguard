@@ -1,5 +1,8 @@
 FROM python:3.13-slim
 
+# ログ時刻を JST に揃える（compose の TZ と整合。単体 docker run 時も有効）
+ENV TZ=Asia/Tokyo
+
 WORKDIR /app
 
 # LightGBM が実行時に libgomp.so.1（GNU OpenMP）を要求する
