@@ -40,33 +40,44 @@ def _parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def main() -> None:
-    args = _parse_args()
-    csv_path = args.predictions_csv
-    if not csv_path.exists():
-        msg = f"predictions.csv が存在しない: {csv_path}"
+def run_comparison(
+    *,
+    predictions_path: Path,
+    race_id: str | None = None,
+) -> dict:
+    """バッチ predictions とリアルタイム推論の pred_proba を突合し結果を返す.
+
+    Args:
+        predictions_path: バッチ predictions.csv のパス
+        race_id: 突合対象 race_id。None 時は CSV の先頭 race_id を使用
+
+    Returns:
+        突合結果の辞書(race_id, max_abs_diff, within_1e_4 等)
+    """
+    if not predictions_path.exists():
+        msg = f"predictions.csv が存在しない: {predictions_path}"
         raise FileNotFoundError(msg)
 
-    df = pd.read_csv(csv_path)
+    df = pd.read_csv(predictions_path)
     if "race_id" not in df.columns or "horse_number" not in df.columns or "pred_proba" not in df.columns:
         msg = "predictions.csv に race_id, horse_number, pred_proba が必要"
         raise ValueError(msg)
 
-    race_id = args.race_id or str(df["race_id"].iloc[0])
-    batch = df[df["race_id"].astype(str) == race_id][["horse_number", "pred_proba"]].copy()
+    rid = race_id or str(df["race_id"].iloc[0])
+    batch = df[df["race_id"].astype(str) == rid][["horse_number", "pred_proba"]].copy()
     if batch.empty:
-        msg = f"race_id={race_id} が predictions.csv に存在しない"
+        msg = f"race_id={rid} が predictions.csv に存在しない"
         raise ValueError(msg)
 
-    logger.info("リアルタイム推論を実行", race_id=race_id)
+    logger.info("リアルタイム推論を実行", race_id=rid)
     try:
-        realtime = predict_race(race_id)
+        realtime = predict_race(rid)
     except Exception:
         logger.exception("predict_race が失敗 (DB 接続不可の可能性)")
         raise
 
     if realtime is None:
-        msg = f"predict_race が None を返した (race_id={race_id})"
+        msg = f"predict_race が None を返した (race_id={rid})"
         raise RuntimeError(msg)
 
     rt_dict = {hn: prob for hn, prob in realtime}
@@ -94,8 +105,8 @@ def main() -> None:
 
     tolerance_candidate = 1e-4 if max_abs_diff < 1e-4 else 1e-3 if max_abs_diff < 1e-3 else 1e-2
 
-    result = {
-        "race_id": race_id,
+    return {
+        "race_id": rid,
         "n_batch": len(batch_dict),
         "n_realtime": len(rt_dict),
         "max_abs_diff": round(max_abs_diff, 10),
@@ -105,14 +116,18 @@ def main() -> None:
         "diffs_sample": diffs[:20],
     }
 
+
+def main() -> None:
+    args = _parse_args()
+    result = run_comparison(predictions_path=args.predictions_csv, race_id=args.race_id or None)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
     logger.info(
         "突合完了",
-        race_id=race_id,
-        max_abs_diff=max_abs_diff,
+        race_id=result["race_id"],
+        max_abs_diff=result["max_abs_diff"],
         within_1e_4=result["within_1e_4"],
-        tolerance_recommended=tolerance_candidate,
+        tolerance_recommended=result["tolerance_recommended"],
         output=str(args.output),
     )
 
