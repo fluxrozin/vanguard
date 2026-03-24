@@ -109,6 +109,8 @@ uv run python -m vanguard.analysis.profitability_runner \
 | P2-4 | **推論**: CatBoost アンサンブル + ranking 併用 trial のバンドル設計                                                   | `model.py` 保存条件、`phase-d-alignment.md`      |
 | P2-5 | **回帰テスト化**: バッチ `predictions.csv` とリアルタイム推論の数値突合を許容差付きで検証し、回帰テストとして固定する | `t67-operational-readiness.md` §運用上の残タスク |
 
+**P2-5 着手済み(2026-03-24)**: `tests/integration/test_batch_vs_realtime_regression.py` を追加。許容差 0.1、`@pytest.mark.integration`。DB/artifacts が揃う環境で `pytest -m integration` を実行すると検証される。
+
 ---
 
 ## 5. 証跡連携バックログ（P3・研究・将来検討）
