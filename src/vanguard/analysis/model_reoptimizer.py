@@ -7,6 +7,9 @@ Phase B: `--anchor-config` を指定すると、既存の profitability TOML (�
 `--relative-span` (既定 0.2 = ±20%) で狭窄探索する。`--objective-mode e2e` と
 `--single-window` の併用が必須である。
 
+M1 / P2-1: `--rolling-gate-weeks N` (e2e + single-window 時のみ) で、グリッド最良シナリオを固定したまま
+連続 N 週のカレンダスライド窓ごとに採用ゲートを検査し、違反にペナルティを課す。
+
 探索空間(約 22 次元、フル探索時):
 - 特徴量フラグ: include_expanded, include_cross, include_sire_stats, include_mining, include_burden
 - モデル: calibration_method, lgbm_params(10個), roi_proxy_weight_mode, ranking_aux_weight
@@ -24,7 +27,7 @@ import argparse
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal, TypedDict
+from typing import Any, Literal, TypedDict, cast
 
 import optuna
 import pandas as pd
@@ -49,6 +52,7 @@ from vanguard.analysis.profitability_runner import (
     _compute_selection_score,
     _ensure_minimal_feature_columns,
     _filter_period,
+    compute_rolling_acceptance_penalty,
     evaluate_scenario,
     load_config,
 )
@@ -345,6 +349,10 @@ class _EvalResult(TypedDict):
     best_slippage: float
     best_threshold: float
     penalty: float
+    rolling_penalty: float
+    rolling_n_windows: int
+    rolling_n_fail: int
+    rolling_min_bets_per_window: int
     best_bet_type: str
 
 
@@ -353,6 +361,7 @@ def _evaluate_selection_score(
     *,
     params: TrialParams,
     window: WindowPrepared,
+    rolling_gate_weeks: int | None = None,
 ) -> _EvalResult:
     """予測結果を戦略へ差し戻し、最良 selection_score を算出する.
 
@@ -425,7 +434,27 @@ def _evaluate_selection_score(
     if roi3 < acceptance.min_roi_under_slippage_3pct:
         penalty += 500.0 + float((acceptance.min_roi_under_slippage_3pct - roi3) * 500.0)
 
-    objective = best_score - penalty
+    rolling_penalty = 0.0
+    rolling_n_windows = 0
+    rolling_n_fail = 0
+    rolling_min_bets_per_window = 0
+    if rolling_gate_weeks is not None and rolling_gate_weeks > 0:
+        bt_final = cast(BetType, best_bet_type)
+        rolling_penalty, roll_report = compute_rolling_acceptance_penalty(
+            predictions,
+            bet_type=bt_final,
+            ev_threshold=float(best_threshold),
+            primary_slippage=float(best_slippage),
+            strategy=strategy,
+            staking=staking,
+            acceptance=acceptance,
+            window_weeks=int(rolling_gate_weeks),
+        )
+        rolling_n_windows = int(roll_report.n_windows)
+        rolling_n_fail = int(roll_report.n_fail)
+        rolling_min_bets_per_window = int(roll_report.min_bets_per_window)
+
+    objective = best_score - penalty - rolling_penalty
     return {
         "objective": float(objective),
         "selection_score": float(best_score),
@@ -436,6 +465,10 @@ def _evaluate_selection_score(
         "best_slippage": float(best_slippage),
         "best_threshold": float(best_threshold),
         "penalty": float(penalty),
+        "rolling_penalty": float(rolling_penalty),
+        "rolling_n_windows": rolling_n_windows,
+        "rolling_n_fail": rolling_n_fail,
+        "rolling_min_bets_per_window": rolling_min_bets_per_window,
         "best_bet_type": best_bet_type,
     }
 
@@ -535,9 +568,14 @@ def run_study(
     single_window: bool,
     anchor_config_path: Path | None = None,
     relative_span: float = 0.2,
+    rolling_gate_weeks: int = 0,
 ) -> None:
     output_root.mkdir(parents=True, exist_ok=True)
     optuna.logging.set_verbosity(optuna.logging.WARNING)
+
+    if rolling_gate_weeks > 0 and (objective_mode != "e2e" or not single_window):
+        msg = "ローリング採用ゲートは --objective-mode e2e と --single-window のときのみ指定できる"
+        raise ValueError(msg)
 
     anchor_cfg: ProfitabilityConfig | None = None
     if anchor_config_path is not None:
@@ -578,7 +616,13 @@ def run_study(
         wf1 = _run_wf(w1, params)
 
         if objective_mode == "e2e":
-            eval1 = _evaluate_selection_score(wf1.predictions, params=params, window=w1)
+            rolling_kw: int | None = int(rolling_gate_weeks) if rolling_gate_weeks > 0 else None
+            eval1 = _evaluate_selection_score(
+                wf1.predictions,
+                params=params,
+                window=w1,
+                rolling_gate_weeks=rolling_kw,
+            )
             if single_window:
                 score = float(eval1["objective"])
                 trial.set_user_attr("selection_score_w1", float(eval1["selection_score"]))
@@ -586,13 +630,25 @@ def run_study(
                 trial.set_user_attr("max_drawdown_w1", float(eval1["best_max_drawdown"]))
                 trial.set_user_attr("n_bets_w1", float(eval1["best_n_bets"]))
                 trial.set_user_attr("penalty_w1", float(eval1["penalty"]))
+                trial.set_user_attr("rolling_penalty_w1", float(eval1["rolling_penalty"]))
+                trial.set_user_attr("rolling_n_windows_w1", int(eval1["rolling_n_windows"]))
+                trial.set_user_attr("rolling_n_fail_w1", int(eval1["rolling_n_fail"]))
+                trial.set_user_attr(
+                    "rolling_min_bets_per_window_w1",
+                    int(eval1["rolling_min_bets_per_window"]),
+                )
                 trial.set_user_attr("logloss_w1", float(wf1.mean_logloss_calibrated))
             else:
                 if w2 is None:
                     msg = "single_window=False では第2窓設定が必要である"
                     raise ValueError(msg)
                 wf2 = _run_wf(w2, params)
-                eval2 = _evaluate_selection_score(wf2.predictions, params=params, window=w2)
+                eval2 = _evaluate_selection_score(
+                    wf2.predictions,
+                    params=params,
+                    window=w2,
+                    rolling_gate_weeks=None,
+                )
                 score = float(0.6 * eval1["objective"] + 0.4 * eval2["objective"])
                 trial.set_user_attr("selection_score_w1", float(eval1["selection_score"]))
                 trial.set_user_attr("selection_score_w2", float(eval2["selection_score"]))
@@ -645,6 +701,7 @@ def run_study(
         "best_value": float(study.best_value),
         "objective_mode": objective_mode,
         "single_window": single_window,
+        "rolling_gate_weeks": int(rolling_gate_weeks),
         "n_trials": len(study.trials),
         "best_params": best_params,
         "best_user_attrs": dict(study.best_trial.user_attrs),
@@ -706,6 +763,15 @@ def parse_args() -> argparse.Namespace:
         default=0.2,
         help="アンカーからの相対狭窄幅(例: 0.2 で中心の ±20%%)",
     )
+    parser.add_argument(
+        "--rolling-gate-weeks",
+        type=int,
+        default=0,
+        help=(
+            "e2e+single-window 時のみ有効。連続 N 週のカレンダスライド窓ごとに採用ゲートを検査し、"
+            "違反窓数に比例したペナルティを目的関数から減算する (0 で無効、M1 では 8 を推奨)"
+        ),
+    )
     return parser.parse_args()
 
 
@@ -724,6 +790,7 @@ def main() -> None:
         single_window=args.single_window,
         anchor_config_path=args.anchor_config,
         relative_span=float(args.relative_span),
+        rolling_gate_weeks=int(args.rolling_gate_weeks),
     )
 
 
