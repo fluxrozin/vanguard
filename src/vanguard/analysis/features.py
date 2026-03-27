@@ -698,8 +698,16 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
             out[col] = np.nan
 
     # --- ターゲット変数 ---
-    out["target_win"] = (out["post_final_position"] == 1).astype(int)
-    out["target_show"] = (out["post_final_position"] <= 3).astype(int)
+    # 直前まで列代入が多く DataFrame が断片化しているため、concat で一括結合し PerformanceWarning を避ける
+    _pos = out["post_final_position"]
+    _targets = pd.DataFrame(
+        {
+            "target_win": (_pos == 1).astype(int),
+            "target_show": (_pos <= 3).astype(int),
+        },
+        index=out.index,
+    )
+    out = pd.concat([out, _targets], axis=1)
 
     # --- バリデーション ---
     has_structured_comment = ("sc_confidence" in out.columns) or ("ta_overall_score" in out.columns)

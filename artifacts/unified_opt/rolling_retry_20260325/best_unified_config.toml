@@ -1,0 +1,19 @@
+[model]
+calibration_method = "platt"
+lgbm_params = { num_leaves = 44, min_child_weight = 0.00170740, reg_alpha = 0.01152799, min_child_samples = 48, reg_lambda = 41.47225000, max_depth = 4, subsample = 0.84044600, n_estimators = 800, colsample_bytree = 0.79565080, learning_rate = 0.07348118 }
+roi_proxy_weight_mode = "sqrt"
+ranking_aux_mode = "blend"
+ranking_aux_weight = 0.059902
+include_expanded = true
+include_cross = false
+include_sire_stats = true
+include_mining = false
+include_burden = false
+
+[strategy]
+min_odds = 3.2998
+max_odds = 21.0331
+max_bets_per_race = 1
+
+[period]
+fold_size_days = 30

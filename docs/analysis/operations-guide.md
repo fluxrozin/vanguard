@@ -141,7 +141,16 @@ uv run task analysis:run-weekly-shadow-batch -- \
 ### O1（M1 同期）: 単勝運用安定化
 
 1. ~~特徴量 A/B の採否確定~~ — **統合最適化で確定（2026-03-21）**
-2. 4週/8週ローリング制約導入
+2. 4週/8週ローリング制約導入 — **8 週ゲート（2026-03-25）**: 統合最適化は `model_reoptimizer` に `--rolling-gate-weeks 8`（`e2e` + `--single-window` 時のみ）。既存 `predictions.csv` の事後検証は次のとおり。
+
+   ```bash
+   uv run task analysis:check-rolling -- \
+     --config configs/backtest/unified_opt_best_t67_fsd21.toml \
+     --predictions artifacts/backtest/unified_opt_best_t67_fsd21/<RUN>/predictions.csv \
+     --window-weeks 8 --strict
+   ```
+
+   違反窓があると終了コード 1 となる。ローリング窓の件数下限は `[acceptance] rolling_min_bets` があればその固定値、なければ `min_bets * window_weeks / 評価期間週数` を四捨五入した比例値（疎な全期間戦略でも全期間 `min_bets` と密度整合）。4 週のみの運用ゲートは別途 §7 と整合させて判断する。
 3. `n_bets` の運用監査継続
 4. ~~統合最適化結果の seed 頑健性検証~~ — **完了（2026-03-22）**。**Trial 67 を優先**（`STABLE`）、Trial 82 は `UNSTABLE` のため主軸外（§3.7.7）
 5. **Trial 67 ベース**で本番パイプラインへ組み込む

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import time
 from dataclasses import asdict, dataclass
 from datetime import datetime
@@ -143,6 +144,7 @@ class AcceptanceConfig(BaseModel):
     min_roi_under_slippage_3pct: float = 1.00
     max_drawdown: float = -0.20
     min_bets: int = 1000
+    rolling_min_bets: int | None = None
     best_selection_roi_weight: float = 0.6
     best_selection_drawdown_weight: float = 0.3
     best_selection_bets_weight: float = 0.1
@@ -189,6 +191,18 @@ class ScenarioResult:
     max_drawdown: float
     sharpe_ratio: float = 0.0
     selection_score: float = 0.0
+
+
+@dataclass(frozen=True)
+class RollingAcceptanceReport:
+    """ローリングカレンダ週窓ごとの採用ゲート集計 (統合最適化 M1 用)."""
+
+    window_weeks: int
+    n_windows: int
+    n_pass: int
+    n_fail: int
+    min_bets_per_window: int
+    first_failure_reasons: tuple[str, ...]
 
 
 def load_config(path: Path) -> ProfitabilityConfig:
@@ -740,7 +754,11 @@ def _judge_acceptance(
     best: ScenarioResult,
     acceptance: AcceptanceConfig,
     roi_slippage_3pct: float,
+    *,
+    min_bets_floor: int | None = None,
 ) -> tuple[str, list[str]]:
+    """採用ゲート判定。``min_bets_floor`` を指定すると件数下限のみそれを用いる (ローリング窓用)."""
+    min_b = acceptance.min_bets if min_bets_floor is None else min_bets_floor
     reasons: list[str] = []
     if best.roi < acceptance.min_roi:
         reasons.append(f"ROI不足: {best.roi:.3f} < {acceptance.min_roi:.3f}")
@@ -748,9 +766,221 @@ def _judge_acceptance(
         reasons.append(f"3%劣化時ROI不足: {roi_slippage_3pct:.3f} < {acceptance.min_roi_under_slippage_3pct:.3f}")
     if best.max_drawdown < acceptance.max_drawdown:
         reasons.append(f"DD超過: {best.max_drawdown:.1%} < {acceptance.max_drawdown:.1%}")
-    if best.n_bets < acceptance.min_bets:
-        reasons.append(f"件数不足: {best.n_bets} < {acceptance.min_bets}")
+    if best.n_bets < min_b:
+        reasons.append(f"件数不足: {best.n_bets} < {min_b}")
     return ("PASS", []) if not reasons else ("FAIL", reasons)
+
+
+def _prediction_calendar_span_weeks(predictions: pd.DataFrame) -> int:
+    """``race_date`` の最小〜最大を含む月曜起点カレンダ週数 (少なくとも 1)."""
+    if predictions.empty:
+        return 1
+    rd = pd.to_datetime(predictions["race_date"], utc=False).dt.normalize()
+    first = pd.Timestamp(rd.min())
+    last = pd.Timestamp(rd.max())
+    first_monday = first - pd.to_timedelta(int(first.weekday()), unit="D")
+    span_days = (last - first_monday).days + 1
+    return max(1, math.ceil(span_days / 7.0))
+
+
+def resolve_rolling_min_bets_floor(
+    acceptance: AcceptanceConfig,
+    *,
+    window_weeks: int,
+    predictions: pd.DataFrame,
+) -> int:
+    """ローリング各窓の件数下限。``rolling_min_bets`` が無ければ ``min_bets`` を評価期間週数に比例させる."""
+    if acceptance.rolling_min_bets is not None:
+        return max(1, acceptance.rolling_min_bets)
+    span = _prediction_calendar_span_weeks(predictions)
+    return max(1, round(acceptance.min_bets * window_weeks / span))
+
+
+def _iter_sliding_calendar_week_bounds(
+    predictions: pd.DataFrame,
+    *,
+    window_weeks: int,
+) -> list[tuple[pd.Timestamp, pd.Timestamp]]:
+    """月曜始まりの連続 ``window_weeks`` 週ぶんの [開始, 終了] (終了は日付・その日を含む) を返す.
+
+    窓の終了日が ``race_date`` の最大日付を超えないものだけを列挙する (データ期間に収まる N 週ブロック)。
+    """
+    if predictions.empty or window_weeks < 1:
+        return []
+    rd = pd.to_datetime(predictions["race_date"], utc=False).dt.normalize()
+    first = pd.Timestamp(rd.min())
+    last = pd.Timestamp(rd.max())
+    first_monday = first - pd.to_timedelta(int(first.weekday()), unit="D")
+    window_span = pd.Timedelta(weeks=window_weeks) - pd.Timedelta(days=1)
+    step = pd.Timedelta(weeks=1)
+    last_valid_start = (last - window_span).normalize()
+    if last_valid_start < first_monday:
+        return []
+    out: list[tuple[pd.Timestamp, pd.Timestamp]] = []
+    w_start = first_monday.normalize()
+    while w_start <= last_valid_start:
+        w_end = (w_start + window_span).normalize()
+        out.append((w_start, w_end))
+        w_start = (w_start + step).normalize()
+    return out
+
+
+def compute_rolling_acceptance_penalty(
+    predictions: pd.DataFrame,
+    *,
+    bet_type: BetType,
+    ev_threshold: float,
+    primary_slippage: float,
+    strategy: StrategyConfig,
+    staking: StakingConfig,
+    acceptance: AcceptanceConfig,
+    window_weeks: int,
+    penalty_per_failed_window: float = 380.0,
+) -> tuple[float, RollingAcceptanceReport]:
+    """連続 ``window_weeks`` 週のカレンダスライド窓それぞれで採用ゲートを判定し、違反にペナルティを付ける.
+
+    各窓で ``evaluate_scenario`` を **選択済みの** ``bet_type`` / ``ev_threshold`` /
+    ``primary_slippage`` に固定して評価し、3% スリッページ時 ROI は ``_judge_acceptance`` に渡す。
+    窓の定義は `betting-optimization-design.md` §12.1 の「週次ローリング」と整合する月曜アンカーである。
+
+    件数ゲートは ``acceptance.rolling_min_bets`` があればその固定値、なければ
+    ``round(min_bets * window_weeks / 評価期間週数)`` で全期間 ``min_bets`` と密度整合させる。
+    """
+    min_bets_floor = resolve_rolling_min_bets_floor(
+        acceptance,
+        window_weeks=window_weeks,
+        predictions=predictions,
+    )
+    bounds = _iter_sliding_calendar_week_bounds(predictions, window_weeks=window_weeks)
+    if not bounds:
+        report = RollingAcceptanceReport(
+            window_weeks=window_weeks,
+            n_windows=0,
+            n_pass=0,
+            n_fail=0,
+            min_bets_per_window=min_bets_floor,
+            first_failure_reasons=(),
+        )
+        return 0.0, report
+
+    n_pass = 0
+    n_fail = 0
+    first_failure: tuple[str, ...] = ()
+    rd_all = pd.to_datetime(predictions["race_date"], utc=False).dt.normalize()
+
+    for w_start, w_end in bounds:
+        mask = (rd_all >= w_start) & (rd_all <= w_end)
+        sub = predictions.loc[mask].copy()
+        if sub.empty:
+            res_empty = ScenarioResult(
+                bet_type=bet_type,
+                slippage_rate=primary_slippage,
+                ev_threshold=ev_threshold,
+                n_bets=0,
+                n_hits=0,
+                hit_rate=0.0,
+                total_bet=0,
+                total_return=0,
+                total_profit=0,
+                roi=0.0,
+                max_drawdown=0.0,
+            )
+            _, reasons = _judge_acceptance(
+                res_empty,
+                acceptance,
+                roi_slippage_3pct=0.0,
+                min_bets_floor=min_bets_floor,
+            )
+            n_fail += 1
+            if not first_failure and reasons:
+                first_failure = tuple(reasons)
+            continue
+
+        res_main, _, _ = evaluate_scenario(
+            sub,
+            bet_type=bet_type,
+            ev_threshold=float(ev_threshold),
+            slippage_rate=float(primary_slippage),
+            strategy=strategy,
+            staking=staking,
+        )
+        res_3pct, _, _ = evaluate_scenario(
+            sub,
+            bet_type=bet_type,
+            ev_threshold=float(ev_threshold),
+            slippage_rate=0.03,
+            strategy=strategy,
+            staking=staking,
+        )
+        decision, reasons = _judge_acceptance(
+            res_main,
+            acceptance,
+            roi_slippage_3pct=float(res_3pct.roi),
+            min_bets_floor=min_bets_floor,
+        )
+        if decision == "PASS":
+            n_pass += 1
+        else:
+            n_fail += 1
+            if not first_failure and reasons:
+                first_failure = tuple(reasons)
+
+    penalty = float(n_fail) * float(penalty_per_failed_window)
+    report = RollingAcceptanceReport(
+        window_weeks=window_weeks,
+        n_windows=len(bounds),
+        n_pass=n_pass,
+        n_fail=n_fail,
+        min_bets_per_window=min_bets_floor,
+        first_failure_reasons=first_failure,
+    )
+    return penalty, report
+
+
+@dataclass(frozen=True)
+class BestSelectionPick:
+    """``selection_score`` 最大の戦略シナリオ (TOML グリッド上)."""
+
+    bet_type: str
+    ev_threshold: float
+    slippage_rate: float
+    selection_score: float
+    result: ScenarioResult
+
+
+def find_best_selection_scenario(
+    predictions: pd.DataFrame,
+    *,
+    strategy: StrategyConfig,
+    staking: StakingConfig,
+    acceptance: AcceptanceConfig,
+) -> BestSelectionPick | None:
+    """EV 閾値・スリッページ・券種のグリッド上で ``selection_score`` が最大のシナリオを返す."""
+    best_score = -1e18
+    best_pick: BestSelectionPick | None = None
+    for slippage in strategy.odds_slippage_rates:
+        for threshold in strategy.ev_thresholds:
+            for bet_type in strategy.bet_types:
+                bt: BetType = bet_type
+                result, _, _ = evaluate_scenario(
+                    predictions,
+                    bet_type=bt,
+                    ev_threshold=float(threshold),
+                    slippage_rate=float(slippage),
+                    strategy=strategy,
+                    staking=staking,
+                )
+                score = _compute_selection_score(result, acceptance)
+                if score > best_score:
+                    best_score = float(score)
+                    best_pick = BestSelectionPick(
+                        bet_type=str(bet_type),
+                        ev_threshold=float(threshold),
+                        slippage_rate=float(slippage),
+                        selection_score=float(score),
+                        result=result,
+                    )
+    return best_pick
 
 
 def _compute_selection_score(result: ScenarioResult, acceptance: AcceptanceConfig) -> float:

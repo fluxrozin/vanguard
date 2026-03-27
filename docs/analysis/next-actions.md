@@ -116,6 +116,8 @@ uv run python -m vanguard.analysis.profitability_runner \
 
 **P2-2 Phase 1.5 着手済み(2026-03-24)**: `/monitoring` に実行コマンドセクションを追加。週次パイプライン・多週 shadow 監査のコマンドを直近週から算出した次週で表示し、コピーボタンでクリップボードにコピー可能。
 
+**P2-1 着手済み(2026-03-25)**: ローリング採用ゲートを統合最適化に組み込んだ。`compute_rolling_acceptance_penalty`（`profitability_runner`）で月曜アンカーの連続 N 週窓ごとに `_judge_acceptance` を適用し、窓の件数下限は `[acceptance] rolling_min_bets` または `min_bets` の評価期間への比例。`model_reoptimizer` では `--rolling-gate-weeks N`（`e2e` + `--single-window`、既定 0）。事後検証: `uv run task analysis:check-rolling -- ...`。テスト: `tests/unit/test_rolling_acceptance.py`。DoD は `--rolling-gate-weeks 8` 付き study と `rolling_n_fail_w1=0` の確認が残る。
+
 ---
 
 ## 5. 証跡連携バックログ（P3・研究・将来検討）
