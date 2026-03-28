@@ -178,3 +178,44 @@ export function fetchWeeklyProgress(): Promise<WeeklyProgressSummary> {
 export function fetchWeeklyLatest(): Promise<Record<string, unknown>> {
   return fetchJson<Record<string, unknown>>("/monitoring/weekly/latest");
 }
+
+/** 週次パイプライン起動（要 API 側 VANGUARD_MONITORING_JOBS_ENABLED） */
+export interface WeeklyPipelineJobRequestBody {
+  week_label: string;
+  run_config_path: string;
+  confirmed_odds_source: string;
+  count_for_cg1: boolean;
+}
+
+export interface WeeklyPipelineJobAcceptedBody {
+  job_id: string;
+}
+
+export interface WeeklyPipelineMonitoringJobStatus {
+  job_id: string;
+  job_kind: "weekly_pipeline";
+  status: "running" | "succeeded" | "failed";
+  week_label: string;
+  started_at: string;
+  finished_at?: string | null;
+  exit_code?: number | null;
+  command: string[];
+  log_tail?: string | null;
+}
+
+export function startWeeklyPipelineJob(
+  body: WeeklyPipelineJobRequestBody,
+): Promise<WeeklyPipelineJobAcceptedBody> {
+  return postJson<WeeklyPipelineJobRequestBody, WeeklyPipelineJobAcceptedBody>(
+    "/monitoring/jobs/weekly-pipeline",
+    body,
+  );
+}
+
+export function fetchWeeklyPipelineJobStatus(
+  jobId: string,
+): Promise<WeeklyPipelineMonitoringJobStatus> {
+  return fetchJson<WeeklyPipelineMonitoringJobStatus>(
+    `/monitoring/jobs/${encodeURIComponent(jobId)}`,
+  );
+}

@@ -4,6 +4,96 @@
  */
 
 export interface paths {
+  "/api/monitoring/weekly/progress": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Weekly Progress
+     * @description 週次運用の進捗(progress.json)の要約を返す.
+     *
+     *     CG1 累積件数、直近推奨アクション、ガードレール状態を返す。
+     *     entries は省略し、直近の週次サマリは /weekly/latest で取得すること。
+     */
+    get: operations["get_weekly_progress_api_monitoring_weekly_progress_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/monitoring/weekly/latest": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Weekly Latest
+     * @description 最新週の週次サマリ({week_label}.json)を返す.
+     *
+     *     progress.json の entries から最新の week_label を特定し、
+     *     対応する {week_label}.json を読み込む. 該当ファイルが無い場合は progress の
+     *     最新エントリ情報のみ返す.
+     */
+    get: operations["get_weekly_latest_api_monitoring_weekly_latest_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/monitoring/jobs/weekly-pipeline": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Post Weekly Pipeline Job
+     * @description 週次パイプラインをホスト上で非同期起動する.
+     *
+     *     既定では無効である。`.env` に ``VANGUARD_MONITORING_JOBS_ENABLED=true`` を設定し、
+     *     API をリポジトリルートで起動した環境でのみ利用する。
+     */
+    post: operations["post_weekly_pipeline_job_api_monitoring_jobs_weekly_pipeline_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/monitoring/jobs/{job_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Monitoring Job
+     * @description 週次パイプラインジョブの状態を返す.
+     */
+    get: operations["get_monitoring_job_api_monitoring_jobs__job_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/races/dates": {
     parameters: {
       query?: never;
@@ -676,6 +766,74 @@ export interface components {
       /** Context */
       ctx?: Record<string, never>;
     };
+    /**
+     * WeeklyPipelineJobAccepted
+     * @description 週次パイプライン受理レスポンス.
+     */
+    WeeklyPipelineJobAccepted: {
+      /** Job Id */
+      job_id: string;
+    };
+    /**
+     * WeeklyPipelineJobRequest
+     * @description 週次パイプライン起動リクエスト.
+     */
+    WeeklyPipelineJobRequest: {
+      /**
+       * Week Label
+       * @description 週識別子（例: 2026w12）
+       */
+      week_label: string;
+      /**
+       * Run Config Path
+       * @description meta_model_runner 用 TOML（リポジトリ相対、configs/backtest/ 配下）
+       */
+      run_config_path: string;
+      /**
+       * Confirmed Odds Source
+       * @description 確定オッズ CSV（リポジトリ相対、artifacts/confirmed_odds/ 配下）
+       */
+      confirmed_odds_source: string;
+      /**
+       * Count For Cg1
+       * @description 指定時のみ CG-1 累積へ加算する
+       * @default true
+       */
+      count_for_cg1: boolean;
+    };
+    /**
+     * WeeklyPipelineJobStatusResponse
+     * @description 週次パイプラインジョブ状態.
+     */
+    WeeklyPipelineJobStatusResponse: {
+      /** Job Id */
+      job_id: string;
+      /**
+       * Job Kind
+       * @constant
+       */
+      job_kind: "weekly_pipeline";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "running" | "succeeded" | "failed";
+      /** Week Label */
+      week_label: string;
+      /** Started At */
+      started_at: string;
+      /** Finished At */
+      finished_at?: string | null;
+      /** Exit Code */
+      exit_code?: number | null;
+      /** Command */
+      command?: string[];
+      /**
+       * Log Tail
+       * @description 標準出力・標準エラー末尾（最大約 8KiB）
+       */
+      log_tail?: string | null;
+    };
   };
   responses: never;
   parameters: never;
@@ -685,6 +843,114 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  get_weekly_progress_api_monitoring_weekly_progress_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          };
+        };
+      };
+    };
+  };
+  get_weekly_latest_api_monitoring_weekly_latest_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          };
+        };
+      };
+    };
+  };
+  post_weekly_pipeline_job_api_monitoring_jobs_weekly_pipeline_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["WeeklyPipelineJobRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WeeklyPipelineJobAccepted"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_monitoring_job_api_monitoring_jobs__job_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        job_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WeeklyPipelineJobStatusResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   list_race_dates_api_races_dates_get: {
     parameters: {
       query?: never;

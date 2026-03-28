@@ -6,6 +6,139 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/monitoring/weekly/progress": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Get Weekly Progress",
+        "description": "週次運用の進捗(progress.json)の要約を返す.\n\nCG1 累積件数、直近推奨アクション、ガードレール状態を返す。\nentries は省略し、直近の週次サマリは /weekly/latest で取得すること。",
+        "operationId": "get_weekly_progress_api_monitoring_weekly_progress_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Weekly Progress Api Monitoring Weekly Progress Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/monitoring/weekly/latest": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Get Weekly Latest",
+        "description": "最新週の週次サマリ({week_label}.json)を返す.\n\nprogress.json の entries から最新の week_label を特定し、\n対応する {week_label}.json を読み込む. 該当ファイルが無い場合は progress の\n最新エントリ情報のみ返す.",
+        "operationId": "get_weekly_latest_api_monitoring_weekly_latest_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Weekly Latest Api Monitoring Weekly Latest Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/monitoring/jobs/weekly-pipeline": {
+      "post": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Post Weekly Pipeline Job",
+        "description": "週次パイプラインをホスト上で非同期起動する.\n\n既定では無効である。`.env` に ``VANGUARD_MONITORING_JOBS_ENABLED=true`` を設定し、\nAPI をリポジトリルートで起動した環境でのみ利用する。",
+        "operationId": "post_weekly_pipeline_job_api_monitoring_jobs_weekly_pipeline_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeeklyPipelineJobRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyPipelineJobAccepted"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/monitoring/jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Get Monitoring Job",
+        "description": "週次パイプラインジョブの状態を返す.",
+        "operationId": "get_monitoring_job_api_monitoring_jobs__job_id__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyPipelineJobStatusResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/races/dates": {
       "get": {
         "tags": [
@@ -1576,6 +1709,135 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WeeklyPipelineJobAccepted": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id"
+        ],
+        "title": "WeeklyPipelineJobAccepted",
+        "description": "週次パイプライン受理レスポンス."
+      },
+      "WeeklyPipelineJobRequest": {
+        "properties": {
+          "week_label": {
+            "type": "string",
+            "pattern": "^\\d{4}w\\d{2}$",
+            "title": "Week Label",
+            "description": "週識別子（例: 2026w12）"
+          },
+          "run_config_path": {
+            "type": "string",
+            "title": "Run Config Path",
+            "description": "meta_model_runner 用 TOML（リポジトリ相対、configs/backtest/ 配下）"
+          },
+          "confirmed_odds_source": {
+            "type": "string",
+            "title": "Confirmed Odds Source",
+            "description": "確定オッズ CSV（リポジトリ相対、artifacts/confirmed_odds/ 配下）"
+          },
+          "count_for_cg1": {
+            "type": "boolean",
+            "title": "Count For Cg1",
+            "description": "指定時のみ CG-1 累積へ加算する",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "week_label",
+          "run_config_path",
+          "confirmed_odds_source"
+        ],
+        "title": "WeeklyPipelineJobRequest",
+        "description": "週次パイプライン起動リクエスト."
+      },
+      "WeeklyPipelineJobStatusResponse": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "job_kind": {
+            "type": "string",
+            "const": "weekly_pipeline",
+            "title": "Job Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "succeeded",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "week_label": {
+            "type": "string",
+            "title": "Week Label"
+          },
+          "started_at": {
+            "type": "string",
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "exit_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exit Code"
+          },
+          "command": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Command"
+          },
+          "log_tail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Log Tail",
+            "description": "標準出力・標準エラー末尾（最大約 8KiB）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "job_kind",
+          "status",
+          "week_label",
+          "started_at"
+        ],
+        "title": "WeeklyPipelineJobStatusResponse",
+        "description": "週次パイプラインジョブ状態."
       }
     }
   }

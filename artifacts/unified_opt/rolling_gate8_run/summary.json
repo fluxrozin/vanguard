@@ -1,0 +1,49 @@
+{
+  "best_trial": 2,
+  "best_value": -39139.73336490721,
+  "objective_mode": "e2e",
+  "single_window": true,
+  "rolling_gate_weeks": 8,
+  "n_trials": 30,
+  "best_params": {
+    "calibration_method": "none",
+    "lgbm_params": {
+      "colsample_bytree": 0.3621899110264833,
+      "reg_lambda": 49.616447252013444,
+      "learning_rate": 0.017444298671218227,
+      "max_depth": 5,
+      "min_child_samples": 66,
+      "min_child_weight": 5.785574370036716,
+      "n_estimators": 379,
+      "num_leaves": 44,
+      "subsample": 0.7267658287467043,
+      "reg_alpha": 0.015318015492722405
+    },
+    "roi_proxy_weight_mode": "none",
+    "ranking_aux_mode": "blend",
+    "ranking_aux_weight": 0.060113545555118206,
+    "include_expanded": true,
+    "include_cross": true,
+    "include_sire_stats": false,
+    "include_mining": false,
+    "include_burden": false,
+    "min_odds": 2.4984113946661632,
+    "max_odds": 14.352701362081563,
+    "max_bets_per_race": 1,
+    "fold_size_days": 21
+  },
+  "best_user_attrs": {
+    "logloss_w1": 0.20595993800835857,
+    "max_drawdown_w1": -0.0024056180894511405,
+    "n_bets_w1": 346.0,
+    "objective_score": -39139.73336490721,
+    "penalty_w1": 0.0,
+    "ranking_aux_mode": "blend",
+    "roi3_w1": 1.085549132947977,
+    "rolling_min_bets_per_window_w1": 9,
+    "rolling_n_fail_w1": 103,
+    "rolling_n_windows_w1": 133,
+    "rolling_penalty_w1": 39140.0,
+    "selection_score_w1": 0.2666350927912932
+  }
+}
