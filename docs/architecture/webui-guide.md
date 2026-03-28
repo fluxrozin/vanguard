@@ -434,16 +434,7 @@ docker compose up -d --build
 
 Web UI は **当日の予測表示・戦略表示**が主である。**第2段メタモデルの週次再学習**、**補正係数推定**は **ホスト上の CLI**（`uv run task analysis:run-weekly-pipeline`）で実施する。**`mvp_weekly` 進捗の表示**は Web UI の `/monitoring` ページ（`GET /api/monitoring/weekly/progress`、`GET /api/monitoring/weekly/latest`）で行う。手順・閾値・shadow の扱いの正本は **`docs/analysis/operations-guide.md`**（Part 1 週次標準運用）である。**週次を含む「いま実行する作業の並び」**は **`docs/analysis/next-actions.md` の P1** を参照する。
 
-**API からの週次パイプライン起動 (Phase 2, 2026-03-28)**:
-
-`/monitoring` ページから週次パイプラインを起動できる（オプション機能）。
-
-- **API**: `POST /api/monitoring/jobs/weekly-pipeline` (202 Accepted)、`GET /api/monitoring/jobs/{job_id}`
-- **有効化**: `.env` に `VANGUARD_MONITORING_JOBS_ENABLED=true` を設定すること（既定 false）
-- **前提**: API コンテナの cwd がリポジトリルートであること（`uv run task` を実行するため）
-- **セキュリティ**: `run_config_path` は `configs/backtest/` 配下、`confirmed_odds_source` は `artifacts/confirmed_odds/` 配下のみ許可。`..` を含むパスは拒否する
-- **UI**: `/monitoring` ページに起動ボタンがあり、2 秒ポーリングでジョブ状態（status / exit_code / log_tail）を表示する
-- **注意**: 本機能は開発・運用補助用である。本番の無人実行には引き続き CLI を正本とすること
+**週次パイプラインは CLI で実行する**。Web UI からの起動機能は 2026-03-28 に削除した。NAS 上の Docker コンテナは Web UI 配信・予測 API 専用であり、DB 接続を伴う重い分析処理を実行する環境ではないためである。`/monitoring` ページは**閲覧専用**（進捗表示 + 実行コマンドのコピー）に徹する。
 
 運用者向けメモ:
 

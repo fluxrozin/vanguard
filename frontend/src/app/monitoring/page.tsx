@@ -1,14 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
-  ApiClientError,
   fetchWeeklyLatest,
-  fetchWeeklyPipelineJobStatus,
   fetchWeeklyProgress,
-  startWeeklyPipelineJob,
-  type WeeklyPipelineMonitoringJobStatus,
   type WeeklyProgressSummary,
 } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
@@ -63,12 +59,6 @@ export default function MonitoringPage() {
   const [latest, setLatest] = useState<Record<string, unknown> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [wpJobId, setWpJobId] = useState<string | null>(null);
-  const [wpJobStatus, setWpJobStatus] =
-    useState<WeeklyPipelineMonitoringJobStatus | null>(null);
-  const [wpBusy, setWpBusy] = useState(false);
-  const [wpUiError, setWpUiError] = useState<string | null>(null);
-  const wpPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -97,68 +87,6 @@ export default function MonitoringPage() {
     latest && "week_label" in latest && typeof latest.week_label === "string"
       ? nextWeekLabel(latest.week_label as string)
       : "2026w12";
-
-  useEffect(() => {
-    if (!wpJobId) {
-      return;
-    }
-    let cancelled = false;
-    const tick = async () => {
-      try {
-        const s = await fetchWeeklyPipelineJobStatus(wpJobId);
-        if (cancelled) return;
-        setWpJobStatus(s);
-        if (s.status !== "running" && wpPollRef.current != null) {
-          clearInterval(wpPollRef.current);
-          wpPollRef.current = null;
-        }
-      } catch {
-        if (!cancelled) {
-          setWpUiError("ジョブ状態の取得に失敗した");
-        }
-      }
-    };
-    wpPollRef.current = setInterval(() => void tick(), 2000);
-    void tick();
-    return () => {
-      cancelled = true;
-      if (wpPollRef.current != null) {
-        clearInterval(wpPollRef.current);
-        wpPollRef.current = null;
-      }
-    };
-  }, [wpJobId]);
-
-  const startWeeklyPipelineFromUi = useCallback(async () => {
-    setWpUiError(null);
-    setWpBusy(true);
-    try {
-      const acc = await startWeeklyPipelineJob({
-        week_label: pipelineWeek,
-        run_config_path:
-          "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml",
-        confirmed_odds_source: `artifacts/confirmed_odds/full_confirmed_odds_2023_${pipelineWeek}.csv`,
-        count_for_cg1: true,
-      });
-      setWpJobId(acc.job_id);
-      const initial = await fetchWeeklyPipelineJobStatus(acc.job_id);
-      setWpJobStatus(initial);
-    } catch (e) {
-      if (e instanceof ApiClientError && e.status === 403) {
-        setWpUiError(
-          "API がホストジョブを拒否した。.env に VANGUARD_MONITORING_JOBS_ENABLED=true を設定し、API をリポジトリルートで起動すること。",
-        );
-      } else if (e instanceof ApiClientError && e.status === 422) {
-        setWpUiError(e.message);
-      } else {
-        setWpUiError(
-          e instanceof Error ? e.message : "週次パイプラインの起動に失敗した",
-        );
-      }
-    } finally {
-      setWpBusy(false);
-    }
-  }, [pipelineWeek]);
 
   if (loading) {
     return (
@@ -301,50 +229,6 @@ export default function MonitoringPage() {
                 対象週: {latest.week_label}
               </p>
             )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>週次パイプライン（UI から実行・任意）</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3 text-sm">
-          <p className="text-muted-foreground">
-            既定では無効である。バックエンドの{" "}
-            <code className="bg-muted rounded px-1">
-              VANGUARD_MONITORING_JOBS_ENABLED=true
-            </code>{" "}
-            かつ API の cwd がリポジトリルートのとき、ホスト上で{" "}
-            <code className="bg-muted rounded px-1">uv run task</code>{" "}
-            相当を起動する。
-          </p>
-          <Button
-            type="button"
-            disabled={wpBusy}
-            onClick={() => void startWeeklyPipelineFromUi()}
-          >
-            {wpBusy
-              ? "起動要求中…"
-              : `週次パイプラインを起動（${pipelineWeek}）`}
-          </Button>
-          {wpUiError && <p className="text-destructive text-sm">{wpUiError}</p>}
-          {wpJobStatus && (
-            <div className="space-y-1">
-              <p className="font-medium">
-                状態: {wpJobStatus.status}
-                {wpJobStatus.exit_code != null &&
-                  `（exit ${wpJobStatus.exit_code}）`}
-              </p>
-              <p className="text-muted-foreground text-xs">
-                job_id: {wpJobStatus.job_id}
-              </p>
-              {wpJobStatus.log_tail && (
-                <pre className="bg-muted max-h-48 overflow-auto rounded p-2 text-xs">
-                  {wpJobStatus.log_tail}
-                </pre>
-              )}
-            </div>
-          )}
         </CardContent>
       </Card>
 
