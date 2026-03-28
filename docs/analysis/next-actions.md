@@ -102,13 +102,13 @@ uv run python -m vanguard.analysis.profitability_runner \
 
 **すぐ終わらない**が、ロードマップ上の次ブロックである。着手時は `roadmap.md` §4〜§5 と本書の ID をチケットにコピーする。
 
-| ID   | 内容                                                                                                                  | 参照                                             |
-| ---- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| P2-1 | **M1**: ローリング制約を含む再最適化（8 週 SLO とセット）                                                             | `roadmap.md` M1                                  |
-| P2-2 | **Web UI**: 週次運用フローの UI 完結（現状 CLI 正本）                                                                 | `roadmap.md` North Star、`webui-guide.md`        |
-| P2-3 | **M3**: 馬連・馬単の採用ゲート再挑戦（skip 率分解など）                                                               | `roadmap.md` §3.5〜3.6                           |
-| P2-4 | **推論**: CatBoost アンサンブル + ranking 併用 trial のバンドル設計                                                   | `model.py` 保存条件、`phase-d-alignment.md`      |
-| P2-5 | **回帰テスト化**: バッチ `predictions.csv` とリアルタイム推論の数値突合を許容差付きで検証し、回帰テストとして固定する | `t67-operational-readiness.md` §運用上の残タスク |
+| ID   | 内容                                                                                                                   | 参照                                             |
+| ---- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| P2-1 | **M1**: ~~ローリング制約を含む再最適化~~ → ローリング安定性 soft monitor（Sharpe / 平均 ROI 警告）に転換（2026-03-28） | `roadmap.md` M1                                  |
+| P2-2 | **Web UI**: 週次運用フローの UI 完結（現状 CLI 正本）                                                                  | `roadmap.md` North Star、`webui-guide.md`        |
+| P2-3 | **M3**: 馬連・馬単の採用ゲート再挑戦（skip 率分解など）                                                                | `roadmap.md` §3.5〜3.6                           |
+| P2-4 | **推論**: CatBoost アンサンブル + ranking 併用 trial のバンドル設計                                                    | `model.py` 保存条件、`phase-d-alignment.md`      |
+| P2-5 | **回帰テスト化**: バッチ `predictions.csv` とリアルタイム推論の数値突合を許容差付きで検証し、回帰テストとして固定する  | `t67-operational-readiness.md` §運用上の残タスク |
 
 **P2-5 着手済み(2026-03-24)**: `tests/integration/test_batch_vs_realtime_regression.py` を追加。許容差 0.1、`@pytest.mark.integration`。DB/artifacts が揃う環境で `pytest -m integration` を実行すると検証される。
 
@@ -131,7 +131,17 @@ uv run task analysis:model-reopt -- \
   --output-root artifacts/unified_opt/rolling_gate8_run
 ```
 
-事後検証（ベースライン T67 `predictions.csv` に対する 8 週 strict）でも `rolling_n_fail=111` で終了コード 1 を確認済み。**次のアクション候補**: (a) アンカーなし広域探索、(b) ゲート条件の緩和（窓件数下限・許容 fail 数）、(c) 4 週ゲートへのフォールバック。方針は `roadmap.md` M1 と同期して判断する。
+事後検証（ベースライン T67 `predictions.csv` に対する 8 週 strict）でも `rolling_n_fail=111` で終了コード 1 を確認済み。
+
+**P2-1 8 週ゲート広域探索(2026-03-28)**: アンカーなし広域探索（`--trials 200`、アンカーなし）を実行。167 trial 完了時点でプロセスが落ちた（OOM またはシステム要因）。**167 trial すべてでスコアが負（全 trial fail）**。近傍探索 30 trial と合わせて計 197 trial が全滅であり、8 週ローリング hard gate は現在のデータ密度で達成不可能と確定した。成果物: `artifacts/unified_opt/rolling_gate8_wide_run/`。
+
+**P2-1 方針転換(2026-03-28)**: 8 週ローリング hard gate を撤回し、以下の soft monitor に降格した。
+
+- **8 週ローリング Sharpe < 0.0** → 警告
+- **8 週ローリング平均 ROI < 0.85** → 警告
+- 警告 3 週連続 → 手動レビュー推奨（自動停止はしない）
+
+実装: `mvp_weekly_summary.py` に `_compute_rolling_stability()` を追加し、`progress.json` の各エントリに `rolling_stability` キーを出力する。M1 DoD は「seed 頑健性 STABLE + ローリング安定性モニタ稼働」に再定義した。詳細は `roadmap.md` M1 および `operations-guide.md` §7 を参照する。
 
 **P2-2 Phase 2 削除(2026-03-28)**: 週次パイプラインの API 起動機能を削除した。週次パイプラインは DB 接続・重い分析処理を伴うため開発機（WSL2）の CLI で実行するのが前提であり、NAS 上の Docker コンテナ（Web UI 配信・予測 API 専用）で動かす意味がない。UI は**閲覧専用**（進捗表示 + 実行コマンドのコピー）に徹する方針とした。削除対象: `src/vanguard/models/monitoring_job.py`、`src/vanguard/services/monitoring_job_service.py`、API ジョブエンドポイント（`POST /api/monitoring/jobs/weekly-pipeline`、`GET /api/monitoring/jobs/{job_id}`）、`ApiSettings.monitoring_jobs_enabled`、フロントエンドのジョブ起動 UI・ポーリングロジック、対応テスト 3 件。
 
