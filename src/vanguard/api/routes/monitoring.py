@@ -1,22 +1,10 @@
-"""週次運用状況の API エンドポイント."""
+"""週次運用状況の API エンドポイント (閲覧専用)."""
 
 import json
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, status
-
-from vanguard.models.monitoring_job import (
-    WeeklyPipelineJobAccepted,
-    WeeklyPipelineJobRequest,
-    WeeklyPipelineJobStatusResponse,
-)
-from vanguard.services.monitoring_job_service import (
-    MonitoringJobsDisabledError,
-    WeeklyPipelinePathError,
-    get_weekly_pipeline_job_status,
-    start_weekly_pipeline_job,
-)
+from fastapi import APIRouter, HTTPException
 
 router = APIRouter(prefix="/monitoring", tags=["monitoring"])
 
@@ -102,43 +90,3 @@ def get_weekly_latest() -> dict[str, Any]:
         "entry": latest_entry,
         "message": f"{week_label}.json が存在しないため progress のエントリを返す",
     }
-
-
-@router.post(
-    "/jobs/weekly-pipeline",
-    response_model=WeeklyPipelineJobAccepted,
-    status_code=status.HTTP_202_ACCEPTED,
-)
-def post_weekly_pipeline_job(body: WeeklyPipelineJobRequest) -> WeeklyPipelineJobAccepted:
-    """週次パイプラインをホスト上で非同期起動する.
-
-    既定では無効である。`.env` に ``VANGUARD_MONITORING_JOBS_ENABLED=true`` を設定し、
-    API をリポジトリルートで起動した環境でのみ利用する。
-    """
-    try:
-        return start_weekly_pipeline_job(body)
-    except MonitoringJobsDisabledError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail={
-                "code": "MONITORING_JOBS_DISABLED",
-                "message": str(exc),
-            },
-        ) from exc
-    except WeeklyPipelinePathError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail={
-                "code": "WEEKLY_PIPELINE_PATH_INVALID",
-                "message": str(exc),
-            },
-        ) from exc
-
-
-@router.get("/jobs/{job_id}", response_model=WeeklyPipelineJobStatusResponse)
-def get_monitoring_job(job_id: str) -> WeeklyPipelineJobStatusResponse:
-    """週次パイプラインジョブの状態を返す."""
-    st = get_weekly_pipeline_job_status(job_id)
-    if st is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="ジョブが見つからない")
-    return st

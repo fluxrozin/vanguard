@@ -62,17 +62,11 @@ class ApiSettings(BaseSettings):
     Attributes:
         cors_extra_origins: CORS の allow_origins に追加するオリジン(カンマ区切り).
             本番でフロントと API を別ホストにする場合に指定する。
-        monitoring_jobs_enabled: true のときのみ、週次パイプライン等のホスト subprocess を
-            API から起動できる (既定 false。悪用防止のため本番では原則無効とする)。
     """
 
     cors_extra_origins: str = Field(
         default="",
         alias="VANGUARD_CORS_EXTRA_ORIGINS",
-    )
-    monitoring_jobs_enabled: bool = Field(
-        default=False,
-        alias="VANGUARD_MONITORING_JOBS_ENABLED",
     )
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}

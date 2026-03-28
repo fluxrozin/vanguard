@@ -1,0 +1,442 @@
+2026-03-28 11:50:32 [info     ] バックテスト用 DataFrame の構築を開始
+2026-03-28 11:50:32 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-28 11:50:36 [debug    ] DB 接続を閉じた
+2026-03-28 11:50:36 [info     ] 出走馬データをロード                     end_date=2026-03-15 races=10215 rows=139568 start_date=2023-04-01
+2026-03-28 11:50:36 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-28 11:50:39 [debug    ] DB 接続を閉じた
+2026-03-28 11:50:39 [info     ] 払戻データをロード                      place=271763 win=90677
+2026-03-28 11:50:40 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-28 11:55:39 [debug    ] DB 接続を閉じた
+2026-03-28 11:55:39 [info     ] 出走時点統計をロード                     end_date=2026-03-15 rows=139568 start_date=2023-04-01
+2026-03-28 11:55:39 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-28 11:57:12 [debug    ] DB 接続を閉じた
+2026-03-28 11:57:12 [info     ] 前走データをロード                      rows=125004
+2026-03-28 11:57:12 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-28 11:57:20 [debug    ] DB 接続を閉じた
+2026-03-28 11:57:20 [info     ] 構造化コメント特徴量をロード                 end_date=2026-03-15 rows=139496 start_date=2023-04-01
+2026-03-28 11:57:20 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-28 11:59:19 [debug    ] DB 接続を閉じた
+2026-03-28 11:59:19 [info     ] 条件マッチ拡張統計をロード                  end_date=2026-03-15 rows=139568 start_date=2023-04-01
+2026-03-28 11:59:19 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-28 11:59:24 [debug    ] DB 接続を閉じた
+2026-03-28 11:59:24 [info     ] 血統コードをロード                      end_date=2026-03-15 rows=139568 start_date=2023-04-01
+2026-03-28 11:59:24 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-28 12:00:32 [debug    ] DB 接続を閉じた
+2026-03-28 12:00:32 [info     ] 種牡馬 PiT 月次累積成績をロード             rows=105838 unique_sires=2319
+2026-03-28 12:00:32 [info     ] 種牡馬 PiT 特徴量を結合                 coverage=0.9971 matched=np.int64(139165) total=139568
+2026-03-28 12:00:32 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-28 12:00:34 [debug    ] DB 接続を閉じた
+2026-03-28 12:00:34 [info     ] DM予測データをロード                    end_date=2026-03-15 rows=139568 start_date=2023-04-01
+2026-03-28 12:00:34 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-28 12:00:36 [debug    ] DB 接続を閉じた
+2026-03-28 12:00:36 [info     ] TM予測データをロード                    end_date=2026-03-15 rows=135573 start_date=2023-04-01
+2026-03-28 12:01:02 [info     ] 複数走トレンド特徴量を計算                  rows=125004
+2026-03-28 12:01:02 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-28 12:01:02 [debug    ] DB 接続を閉じた
+2026-03-28 12:01:02 [info     ] コース情報をロード                      rows=117
+2026-03-28 12:01:02 [info     ] バックテスト用 DataFrame 構築完了         columns=151 races=10215 rows=139568
+2026-03-28 12:01:04 [info     ] 特徴量生成完了                        n_features=132 n_rows=139568 null_rate=14.7%
+2026-03-28 12:01:05 [info     ] 構造化コメント列アブレーションを適用             custom_keep=[] dropped=47 kept=15 mode=sc_only
+2026-03-28 12:01:05 [info     ] 統合最適化用窓データを準備                  label=2024-2025 n_features=171 rows=139568
+2026-03-28 12:01:05 [info     ] Walk-Forward 開始                calibration=platt ensemble=False ensemble_lgbm_weight=None ensemble_mode=None fold_size=30 n_dates=320 n_static=87 n_te=2 ranking_aux_mode=blend ranking_aux_weight=0.05990213464750792 target=target_win
+2026-03-28 12:01:05 [info     ] Fold 開始                        fold_id=0 fold_seq=1 fold_total=10 progress_ratio=10.0% test_end='2023-10-15 00:00:00' test_start='2023-07-15 00:00:00' train_end='2023-07-09 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:01:06 [info     ] Fold 学習開始                      calibration=platt fold_id=0 n_features=89 n_test=11818 n_train=10996 roi_proxy_weight_mode=sqrt
+2026-03-28 12:01:10 [info     ] Fold 学習完了                      elapsed_sec=1.6 ensemble=False fold_id=0
+2026-03-28 12:01:10 [info     ] Fold 完了                        elapsed_sec=4.9 fold_id=0 fold_seq=1 fold_total=10 logloss_cal=0.2492 logloss_raw=0.2436 n_test=11818 n_train=13771 progress_ratio=10.0% test='2023-07-15 00:00:00~2023-10-15 00:00:00' train='2023-04-01 00:00:00~2023-07-09 00:00:00'
+2026-03-28 12:01:10 [info     ] Fold 開始                        fold_id=1 fold_seq=2 fold_total=10 progress_ratio=20.0% test_end='2024-01-28 00:00:00' test_start='2023-10-21 00:00:00' train_end='2023-10-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:01:10 [info     ] Fold 学習開始                      calibration=platt fold_id=1 n_features=89 n_test=13622 n_train=21533 roi_proxy_weight_mode=sqrt
+2026-03-28 12:01:14 [info     ] Fold 学習完了                      elapsed_sec=2.8 ensemble=False fold_id=1
+2026-03-28 12:01:14 [info     ] Fold 完了                        elapsed_sec=4.7 fold_id=1 fold_seq=2 fold_total=10 logloss_cal=0.2360 logloss_raw=0.2236 n_test=13622 n_train=25589 progress_ratio=20.0% test='2023-10-21 00:00:00~2024-01-28 00:00:00' train='2023-04-01 00:00:00~2023-10-15 00:00:00'
+2026-03-28 12:01:14 [info     ] Fold 開始                        fold_id=2 fold_seq=3 fold_total=10 progress_ratio=30.0% test_end='2024-05-12 00:00:00' test_start='2024-02-03 00:00:00' train_end='2024-01-28 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:01:14 [info     ] Fold 学習開始                      calibration=platt fold_id=2 n_features=89 n_test=14402 n_train=31119 roi_proxy_weight_mode=sqrt
+2026-03-28 12:01:22 [info     ] Fold 学習完了                      elapsed_sec=1.5 ensemble=False fold_id=2
+2026-03-28 12:01:22 [info     ] Fold 完了                        elapsed_sec=8.0 fold_id=2 fold_seq=3 fold_total=10 logloss_cal=0.2346 logloss_raw=0.2273 n_test=14402 n_train=39211 progress_ratio=30.0% test='2024-02-03 00:00:00~2024-05-12 00:00:00' train='2023-04-01 00:00:00~2024-01-28 00:00:00'
+2026-03-28 12:01:22 [info     ] Fold 開始                        fold_id=3 fold_seq=4 fold_total=10 progress_ratio=40.0% test_end='2024-08-25 00:00:00' test_start='2024-05-18 00:00:00' train_end='2024-05-12 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:01:22 [info     ] Fold 学習開始                      calibration=platt fold_id=3 n_features=89 n_test=13205 n_train=42129 roi_proxy_weight_mode=sqrt
+2026-03-28 12:01:30 [info     ] Fold 学習完了                      elapsed_sec=4.0 ensemble=False fold_id=3
+2026-03-28 12:01:31 [info     ] Fold 完了                        elapsed_sec=8.3 fold_id=3 fold_seq=4 fold_total=10 logloss_cal=0.2304 logloss_raw=0.2274 n_test=13205 n_train=53613 progress_ratio=40.0% test='2024-05-18 00:00:00~2024-08-25 00:00:00' train='2023-04-01 00:00:00~2024-05-12 00:00:00'
+2026-03-28 12:01:31 [info     ] Fold 開始                        fold_id=4 fold_seq=5 fold_total=10 progress_ratio=50.0% test_end='2024-12-01 00:00:00' test_start='2024-08-31 00:00:00' train_end='2024-08-25 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:01:31 [info     ] Fold 学習開始                      calibration=platt fold_id=4 n_features=89 n_test=11918 n_train=53613 roi_proxy_weight_mode=sqrt
+2026-03-28 12:01:38 [info     ] Fold 学習完了                      elapsed_sec=2.4 ensemble=False fold_id=4
+2026-03-28 12:01:38 [info     ] Fold 完了                        elapsed_sec=7.8 fold_id=4 fold_seq=5 fold_total=10 logloss_cal=0.2364 logloss_raw=0.2330 n_test=11918 n_train=66818 progress_ratio=50.0% test='2024-08-31 00:00:00~2024-12-01 00:00:00' train='2023-04-01 00:00:00~2024-08-25 00:00:00'
+2026-03-28 12:01:38 [info     ] Fold 開始                        fold_id=5 fold_seq=6 fold_total=10 progress_ratio=60.0% test_end='2025-03-15 00:00:00' test_start='2024-12-07 00:00:00' train_end='2024-12-01 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:01:39 [info     ] Fold 学習開始                      calibration=platt fold_id=5 n_features=89 n_test=13039 n_train=63925 roi_proxy_weight_mode=sqrt
+2026-03-28 12:02:09 [info     ] Fold 学習完了                      elapsed_sec=17.2 ensemble=False fold_id=5
+2026-03-28 12:02:09 [info     ] Fold 完了                        elapsed_sec=31.4 fold_id=5 fold_seq=6 fold_total=10 logloss_cal=0.2168 logloss_raw=0.2148 n_test=13039 n_train=78736 progress_ratio=60.0% test='2024-12-07 00:00:00~2025-03-15 00:00:00' train='2023-04-01 00:00:00~2024-12-01 00:00:00'
+2026-03-28 12:02:09 [info     ] Fold 開始                        fold_id=6 fold_seq=7 fold_total=10 progress_ratio=70.0% test_end='2025-06-28 00:00:00' test_start='2025-03-16 00:00:00' train_end='2025-03-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:02:09 [info     ] Fold 学習開始                      calibration=platt fold_id=6 n_features=89 n_test=14031 n_train=73268 roi_proxy_weight_mode=sqrt
+2026-03-28 12:02:22 [info     ] Fold 学習完了                      elapsed_sec=6.4 ensemble=False fold_id=6
+2026-03-28 12:02:23 [info     ] Fold 完了                        elapsed_sec=14.8 fold_id=6 fold_seq=7 fold_total=10 logloss_cal=0.2258 logloss_raw=0.2254 n_test=14031 n_train=91775 progress_ratio=70.0% test='2025-03-16 00:00:00~2025-06-28 00:00:00' train='2023-04-01 00:00:00~2025-03-15 00:00:00'
+2026-03-28 12:02:23 [info     ] Fold 開始                        fold_id=7 fold_seq=8 fold_total=10 progress_ratio=80.0% test_end='2025-10-05 00:00:00' test_start='2025-06-29 00:00:00' train_end='2025-06-28 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:02:23 [info     ] Fold 学習開始                      calibration=platt fold_id=7 n_features=89 n_test=12564 n_train=83767 roi_proxy_weight_mode=sqrt
+2026-03-28 12:02:43 [info     ] Fold 学習完了                      elapsed_sec=16.4 ensemble=False fold_id=7
+2026-03-28 12:02:44 [info     ] Fold 完了                        elapsed_sec=21.8 fold_id=7 fold_seq=8 fold_total=10 logloss_cal=0.2403 logloss_raw=0.2388 n_test=12564 n_train=105806 progress_ratio=80.0% test='2025-06-29 00:00:00~2025-10-05 00:00:00' train='2023-04-01 00:00:00~2025-06-28 00:00:00'
+2026-03-28 12:02:44 [info     ] Fold 開始                        fold_id=8 fold_seq=9 fold_total=10 progress_ratio=90.0% test_end='2026-01-11 00:00:00' test_start='2025-10-11 00:00:00' train_end='2025-10-05 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:02:44 [info     ] Fold 学習開始                      calibration=platt fold_id=8 n_features=89 n_test=12414 n_train=94620 roi_proxy_weight_mode=sqrt
+2026-03-28 12:02:55 [info     ] Fold 学習完了                      elapsed_sec=5.5 ensemble=False fold_id=8
+2026-03-28 12:02:55 [info     ] Fold 完了                        elapsed_sec=11.2 fold_id=8 fold_seq=9 fold_total=10 logloss_cal=0.2221 logloss_raw=0.2224 n_test=12414 n_train=118370 progress_ratio=90.0% test='2025-10-11 00:00:00~2026-01-11 00:00:00' train='2023-04-01 00:00:00~2025-10-05 00:00:00'
+2026-03-28 12:02:55 [info     ] Fold 開始                        fold_id=9 fold_seq=10 fold_total=10 progress_ratio=100.0% test_end='2026-03-15 00:00:00' test_start='2026-01-12 00:00:00' train_end='2026-01-11 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:02:55 [info     ] Fold 学習開始                      calibration=platt fold_id=9 n_features=89 n_test=8784 n_train=105806 roi_proxy_weight_mode=sqrt
+2026-03-28 12:03:07 [info     ] Fold 学習完了                      elapsed_sec=5.8 ensemble=False fold_id=9
+2026-03-28 12:03:07 [info     ] Fold 完了                        elapsed_sec=12.2 fold_id=9 fold_seq=10 fold_total=10 logloss_cal=0.2145 logloss_raw=0.2182 n_test=8784 n_train=130784 progress_ratio=100.0% test='2026-01-12 00:00:00~2026-03-15 00:00:00' train='2023-04-01 00:00:00~2026-01-11 00:00:00'
+2026-03-28 12:03:07 [info     ] Walk-Forward 完了                mean_logloss_calibrated=0.2306 mean_logloss_raw=0.2275 n_folds=10 total_predictions=125797
+2026-03-28 12:03:07 [info     ] ranking補助込みの推論用アーティファクトを構築     ranking_aux_mode=blend ranking_aux_weight=0.05990213464750792
+2026-03-28 12:03:13 [info     ] 統合最適化 trial 完了                 fold_size_days=30 max_odds=21.03 min_odds=3.3 objective_mode=e2e ranking_aux_weight=0.0599 score=-48882.825658 trial=0
+2026-03-28 12:03:13 [info     ] Walk-Forward 開始                calibration=isotonic ensemble=False ensemble_lgbm_weight=None ensemble_mode=None fold_size=30 n_dates=320 n_static=76 n_te=2 ranking_aux_mode=blend ranking_aux_weight=0.1166031869068446 target=target_win
+2026-03-28 12:03:13 [info     ] Fold 開始                        fold_id=0 fold_seq=1 fold_total=10 progress_ratio=10.0% test_end='2023-10-15 00:00:00' test_start='2023-07-15 00:00:00' train_end='2023-07-09 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:03:13 [info     ] Fold 学習開始                      calibration=isotonic fold_id=0 n_features=78 n_test=11818 n_train=10996 roi_proxy_weight_mode=sqrt
+2026-03-28 12:03:15 [info     ] Fold 学習完了                      elapsed_sec=0.8 ensemble=False fold_id=0
+2026-03-28 12:03:15 [info     ] Fold 完了                        elapsed_sec=2.1 fold_id=0 fold_seq=1 fold_total=10 logloss_cal=0.2327 logloss_raw=0.2331 n_test=11818 n_train=13771 progress_ratio=10.0% test='2023-07-15 00:00:00~2023-10-15 00:00:00' train='2023-04-01 00:00:00~2023-07-09 00:00:00'
+2026-03-28 12:03:15 [info     ] Fold 開始                        fold_id=1 fold_seq=2 fold_total=10 progress_ratio=20.0% test_end='2024-01-28 00:00:00' test_start='2023-10-21 00:00:00' train_end='2023-10-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:03:15 [info     ] Fold 学習開始                      calibration=isotonic fold_id=1 n_features=78 n_test=13622 n_train=21533 roi_proxy_weight_mode=sqrt
+2026-03-28 12:03:18 [info     ] Fold 学習完了                      elapsed_sec=1.1 ensemble=False fold_id=1
+2026-03-28 12:03:18 [info     ] Fold 完了                        elapsed_sec=3.5 fold_id=1 fold_seq=2 fold_total=10 logloss_cal=0.2204 logloss_raw=0.2185 n_test=13622 n_train=25589 progress_ratio=20.0% test='2023-10-21 00:00:00~2024-01-28 00:00:00' train='2023-04-01 00:00:00~2023-10-15 00:00:00'
+2026-03-28 12:03:18 [info     ] Fold 開始                        fold_id=2 fold_seq=3 fold_total=10 progress_ratio=30.0% test_end='2024-05-12 00:00:00' test_start='2024-02-03 00:00:00' train_end='2024-01-28 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:03:18 [info     ] Fold 学習開始                      calibration=isotonic fold_id=2 n_features=78 n_test=14402 n_train=31119 roi_proxy_weight_mode=sqrt
+2026-03-28 12:03:22 [info     ] Fold 学習完了                      elapsed_sec=2.4 ensemble=False fold_id=2
+2026-03-28 12:03:22 [info     ] Fold 完了                        elapsed_sec=4.1 fold_id=2 fold_seq=3 fold_total=10 logloss_cal=0.2199 logloss_raw=0.2218 n_test=14402 n_train=39211 progress_ratio=30.0% test='2024-02-03 00:00:00~2024-05-12 00:00:00' train='2023-04-01 00:00:00~2024-01-28 00:00:00'
+2026-03-28 12:03:22 [info     ] Fold 開始                        fold_id=3 fold_seq=4 fold_total=10 progress_ratio=40.0% test_end='2024-08-25 00:00:00' test_start='2024-05-18 00:00:00' train_end='2024-05-12 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:03:23 [info     ] Fold 学習開始                      calibration=isotonic fold_id=3 n_features=78 n_test=13205 n_train=42129 roi_proxy_weight_mode=sqrt
+2026-03-28 12:03:28 [info     ] Fold 学習完了                      elapsed_sec=3.3 ensemble=False fold_id=3
+2026-03-28 12:03:28 [info     ] Fold 完了                        elapsed_sec=5.7 fold_id=3 fold_seq=4 fold_total=10 logloss_cal=0.2215 logloss_raw=0.2262 n_test=13205 n_train=53613 progress_ratio=40.0% test='2024-05-18 00:00:00~2024-08-25 00:00:00' train='2023-04-01 00:00:00~2024-05-12 00:00:00'
+2026-03-28 12:03:28 [info     ] Fold 開始                        fold_id=4 fold_seq=5 fold_total=10 progress_ratio=50.0% test_end='2024-12-01 00:00:00' test_start='2024-08-31 00:00:00' train_end='2024-08-25 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:03:28 [info     ] Fold 学習開始                      calibration=isotonic fold_id=4 n_features=78 n_test=11918 n_train=53613 roi_proxy_weight_mode=sqrt
+2026-03-28 12:03:33 [info     ] Fold 学習完了                      elapsed_sec=2.1 ensemble=False fold_id=4
+2026-03-28 12:03:33 [info     ] Fold 完了                        elapsed_sec=5.1 fold_id=4 fold_seq=5 fold_total=10 logloss_cal=0.2267 logloss_raw=0.2315 n_test=11918 n_train=66818 progress_ratio=50.0% test='2024-08-31 00:00:00~2024-12-01 00:00:00' train='2023-04-01 00:00:00~2024-08-25 00:00:00'
+2026-03-28 12:03:33 [info     ] Fold 開始                        fold_id=5 fold_seq=6 fold_total=10 progress_ratio=60.0% test_end='2025-03-15 00:00:00' test_start='2024-12-07 00:00:00' train_end='2024-12-01 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:03:33 [info     ] Fold 学習開始                      calibration=isotonic fold_id=5 n_features=78 n_test=13039 n_train=63925 roi_proxy_weight_mode=sqrt
+2026-03-28 12:03:39 [info     ] Fold 学習完了                      elapsed_sec=1.4 ensemble=False fold_id=5
+2026-03-28 12:03:39 [info     ] Fold 完了                        elapsed_sec=6.0 fold_id=5 fold_seq=6 fold_total=10 logloss_cal=0.2070 logloss_raw=0.2138 n_test=13039 n_train=78736 progress_ratio=60.0% test='2024-12-07 00:00:00~2025-03-15 00:00:00' train='2023-04-01 00:00:00~2024-12-01 00:00:00'
+2026-03-28 12:03:39 [info     ] Fold 開始                        fold_id=6 fold_seq=7 fold_total=10 progress_ratio=70.0% test_end='2025-06-28 00:00:00' test_start='2025-03-16 00:00:00' train_end='2025-03-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:03:39 [info     ] Fold 学習開始                      calibration=isotonic fold_id=6 n_features=78 n_test=14031 n_train=73268 roi_proxy_weight_mode=sqrt
+2026-03-28 12:03:45 [info     ] Fold 学習完了                      elapsed_sec=3.1 ensemble=False fold_id=6
+2026-03-28 12:03:45 [info     ] Fold 完了                        elapsed_sec=6.9 fold_id=6 fold_seq=7 fold_total=10 logloss_cal=0.2145 logloss_raw=0.2214 n_test=14031 n_train=91775 progress_ratio=70.0% test='2025-03-16 00:00:00~2025-06-28 00:00:00' train='2023-04-01 00:00:00~2025-03-15 00:00:00'
+2026-03-28 12:03:45 [info     ] Fold 開始                        fold_id=7 fold_seq=8 fold_total=10 progress_ratio=80.0% test_end='2025-10-05 00:00:00' test_start='2025-06-29 00:00:00' train_end='2025-06-28 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:03:46 [info     ] Fold 学習開始                      calibration=isotonic fold_id=7 n_features=78 n_test=12564 n_train=83767 roi_proxy_weight_mode=sqrt
+2026-03-28 12:03:51 [info     ] Fold 学習完了                      elapsed_sec=1.8 ensemble=False fold_id=7
+2026-03-28 12:03:52 [info     ] Fold 完了                        elapsed_sec=6.1 fold_id=7 fold_seq=8 fold_total=10 logloss_cal=0.2252 logloss_raw=0.2351 n_test=12564 n_train=105806 progress_ratio=80.0% test='2025-06-29 00:00:00~2025-10-05 00:00:00' train='2023-04-01 00:00:00~2025-06-28 00:00:00'
+2026-03-28 12:03:52 [info     ] Fold 開始                        fold_id=8 fold_seq=9 fold_total=10 progress_ratio=90.0% test_end='2026-01-11 00:00:00' test_start='2025-10-11 00:00:00' train_end='2025-10-05 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:03:52 [info     ] Fold 学習開始                      calibration=isotonic fold_id=8 n_features=78 n_test=12414 n_train=94620 roi_proxy_weight_mode=sqrt
+2026-03-28 12:04:04 [info     ] Fold 学習完了                      elapsed_sec=5.0 ensemble=False fold_id=8
+2026-03-28 12:04:04 [info     ] Fold 完了                        elapsed_sec=12.4 fold_id=8 fold_seq=9 fold_total=10 logloss_cal=0.2107 logloss_raw=0.2204 n_test=12414 n_train=118370 progress_ratio=90.0% test='2025-10-11 00:00:00~2026-01-11 00:00:00' train='2023-04-01 00:00:00~2025-10-05 00:00:00'
+2026-03-28 12:04:04 [info     ] Fold 開始                        fold_id=9 fold_seq=10 fold_total=10 progress_ratio=100.0% test_end='2026-03-15 00:00:00' test_start='2026-01-12 00:00:00' train_end='2026-01-11 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:04:04 [info     ] Fold 学習開始                      calibration=isotonic fold_id=9 n_features=78 n_test=8784 n_train=105806 roi_proxy_weight_mode=sqrt
+2026-03-28 12:04:11 [info     ] Fold 学習完了                      elapsed_sec=1.9 ensemble=False fold_id=9
+2026-03-28 12:04:11 [info     ] Fold 完了                        elapsed_sec=7.8 fold_id=9 fold_seq=10 fold_total=10 logloss_cal=0.2060 logloss_raw=0.2179 n_test=8784 n_train=130784 progress_ratio=100.0% test='2026-01-12 00:00:00~2026-03-15 00:00:00' train='2023-04-01 00:00:00~2026-01-11 00:00:00'
+2026-03-28 12:04:11 [info     ] Walk-Forward 完了                mean_logloss_calibrated=0.2184 mean_logloss_raw=0.2240 n_folds=10 total_predictions=125797
+2026-03-28 12:04:11 [info     ] ranking補助込みの推論用アーティファクトを構築     ranking_aux_mode=blend ranking_aux_weight=0.1166031869068446
+2026-03-28 12:04:19 [info     ] 統合最適化 trial 完了                 fold_size_days=30 max_odds=26.23 min_odds=2.45 objective_mode=e2e ranking_aux_weight=0.1166 score=-46965.405099 trial=1
+2026-03-28 12:04:19 [info     ] Walk-Forward 開始                calibration=platt ensemble=False ensemble_lgbm_weight=None ensemble_mode=None fold_size=30 n_dates=320 n_static=82 n_te=2 ranking_aux_mode=blend ranking_aux_weight=0.2312901539863683 target=target_win
+2026-03-28 12:04:19 [info     ] Fold 開始                        fold_id=0 fold_seq=1 fold_total=10 progress_ratio=10.0% test_end='2023-10-15 00:00:00' test_start='2023-07-15 00:00:00' train_end='2023-07-09 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:04:19 [info     ] Fold 学習開始                      calibration=platt fold_id=0 n_features=84 n_test=11818 n_train=10996 roi_proxy_weight_mode=linear
+2026-03-28 12:04:22 [info     ] Fold 学習完了                      elapsed_sec=1.5 ensemble=False fold_id=0
+2026-03-28 12:04:22 [info     ] Fold 完了                        elapsed_sec=2.9 fold_id=0 fold_seq=1 fold_total=10 logloss_cal=0.2432 logloss_raw=0.2585 n_test=11818 n_train=13771 progress_ratio=10.0% test='2023-07-15 00:00:00~2023-10-15 00:00:00' train='2023-04-01 00:00:00~2023-07-09 00:00:00'
+2026-03-28 12:04:22 [info     ] Fold 開始                        fold_id=1 fold_seq=2 fold_total=10 progress_ratio=20.0% test_end='2024-01-28 00:00:00' test_start='2023-10-21 00:00:00' train_end='2023-10-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:04:22 [info     ] Fold 学習開始                      calibration=platt fold_id=1 n_features=84 n_test=13622 n_train=21533 roi_proxy_weight_mode=linear
+2026-03-28 12:04:26 [info     ] Fold 学習完了                      elapsed_sec=2.7 ensemble=False fold_id=1
+2026-03-28 12:04:26 [info     ] Fold 完了                        elapsed_sec=4.5 fold_id=1 fold_seq=2 fold_total=10 logloss_cal=0.2298 logloss_raw=0.2454 n_test=13622 n_train=25589 progress_ratio=20.0% test='2023-10-21 00:00:00~2024-01-28 00:00:00' train='2023-04-01 00:00:00~2023-10-15 00:00:00'
+2026-03-28 12:04:26 [info     ] Fold 開始                        fold_id=2 fold_seq=3 fold_total=10 progress_ratio=30.0% test_end='2024-05-12 00:00:00' test_start='2024-02-03 00:00:00' train_end='2024-01-28 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:04:26 [info     ] Fold 学習開始                      calibration=platt fold_id=2 n_features=84 n_test=14402 n_train=31119 roi_proxy_weight_mode=linear
+2026-03-28 12:04:30 [info     ] Fold 学習完了                      elapsed_sec=1.0 ensemble=False fold_id=2
+2026-03-28 12:04:30 [info     ] Fold 完了                        elapsed_sec=4.1 fold_id=2 fold_seq=3 fold_total=10 logloss_cal=0.2307 logloss_raw=0.2717 n_test=14402 n_train=39211 progress_ratio=30.0% test='2024-02-03 00:00:00~2024-05-12 00:00:00' train='2023-04-01 00:00:00~2024-01-28 00:00:00'
+2026-03-28 12:04:30 [info     ] Fold 開始                        fold_id=3 fold_seq=4 fold_total=10 progress_ratio=40.0% test_end='2024-08-25 00:00:00' test_start='2024-05-18 00:00:00' train_end='2024-05-12 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:04:30 [info     ] Fold 学習開始                      calibration=platt fold_id=3 n_features=84 n_test=13205 n_train=42129 roi_proxy_weight_mode=linear
+2026-03-28 12:04:34 [info     ] Fold 学習完了                      elapsed_sec=1.6 ensemble=False fold_id=3
+2026-03-28 12:04:34 [info     ] Fold 完了                        elapsed_sec=3.8 fold_id=3 fold_seq=4 fold_total=10 logloss_cal=0.2311 logloss_raw=0.2866 n_test=13205 n_train=53613 progress_ratio=40.0% test='2024-05-18 00:00:00~2024-08-25 00:00:00' train='2023-04-01 00:00:00~2024-05-12 00:00:00'
+2026-03-28 12:04:34 [info     ] Fold 開始                        fold_id=4 fold_seq=5 fold_total=10 progress_ratio=50.0% test_end='2024-12-01 00:00:00' test_start='2024-08-31 00:00:00' train_end='2024-08-25 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:04:34 [info     ] Fold 学習開始                      calibration=platt fold_id=4 n_features=84 n_test=11918 n_train=53613 roi_proxy_weight_mode=linear
+2026-03-28 12:04:39 [info     ] Fold 学習完了                      elapsed_sec=2.8 ensemble=False fold_id=4
+2026-03-28 12:04:40 [info     ] Fold 完了                        elapsed_sec=6.3 fold_id=4 fold_seq=5 fold_total=10 logloss_cal=0.2378 logloss_raw=0.3020 n_test=11918 n_train=66818 progress_ratio=50.0% test='2024-08-31 00:00:00~2024-12-01 00:00:00' train='2023-04-01 00:00:00~2024-08-25 00:00:00'
+2026-03-28 12:04:40 [info     ] Fold 開始                        fold_id=5 fold_seq=6 fold_total=10 progress_ratio=60.0% test_end='2025-03-15 00:00:00' test_start='2024-12-07 00:00:00' train_end='2024-12-01 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:04:40 [info     ] Fold 学習開始                      calibration=platt fold_id=5 n_features=84 n_test=13039 n_train=63925 roi_proxy_weight_mode=linear
+2026-03-28 12:04:47 [info     ] Fold 学習完了                      elapsed_sec=4.7 ensemble=False fold_id=5
+2026-03-28 12:04:47 [info     ] Fold 完了                        elapsed_sec=7.2 fold_id=5 fold_seq=6 fold_total=10 logloss_cal=0.2173 logloss_raw=0.2825 n_test=13039 n_train=78736 progress_ratio=60.0% test='2024-12-07 00:00:00~2025-03-15 00:00:00' train='2023-04-01 00:00:00~2024-12-01 00:00:00'
+2026-03-28 12:04:47 [info     ] Fold 開始                        fold_id=6 fold_seq=7 fold_total=10 progress_ratio=70.0% test_end='2025-06-28 00:00:00' test_start='2025-03-16 00:00:00' train_end='2025-03-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:04:47 [info     ] Fold 学習開始                      calibration=platt fold_id=6 n_features=84 n_test=14031 n_train=73268 roi_proxy_weight_mode=linear
+2026-03-28 12:04:53 [info     ] Fold 学習完了                      elapsed_sec=2.2 ensemble=False fold_id=6
+2026-03-28 12:04:54 [info     ] Fold 完了                        elapsed_sec=6.8 fold_id=6 fold_seq=7 fold_total=10 logloss_cal=0.2254 logloss_raw=0.3028 n_test=14031 n_train=91775 progress_ratio=70.0% test='2025-03-16 00:00:00~2025-06-28 00:00:00' train='2023-04-01 00:00:00~2025-03-15 00:00:00'
+2026-03-28 12:04:54 [info     ] Fold 開始                        fold_id=7 fold_seq=8 fold_total=10 progress_ratio=80.0% test_end='2025-10-05 00:00:00' test_start='2025-06-29 00:00:00' train_end='2025-06-28 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:04:54 [info     ] Fold 学習開始                      calibration=platt fold_id=7 n_features=84 n_test=12564 n_train=83767 roi_proxy_weight_mode=linear
+2026-03-28 12:05:01 [info     ] Fold 学習完了                      elapsed_sec=4.1 ensemble=False fold_id=7
+2026-03-28 12:05:02 [info     ] Fold 完了                        elapsed_sec=8.2 fold_id=7 fold_seq=8 fold_total=10 logloss_cal=0.2394 logloss_raw=0.3205 n_test=12564 n_train=105806 progress_ratio=80.0% test='2025-06-29 00:00:00~2025-10-05 00:00:00' train='2023-04-01 00:00:00~2025-06-28 00:00:00'
+2026-03-28 12:05:02 [info     ] Fold 開始                        fold_id=8 fold_seq=9 fold_total=10 progress_ratio=90.0% test_end='2026-01-11 00:00:00' test_start='2025-10-11 00:00:00' train_end='2025-10-05 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:05:02 [info     ] Fold 学習開始                      calibration=platt fold_id=8 n_features=84 n_test=12414 n_train=94620 roi_proxy_weight_mode=linear
+2026-03-28 12:05:10 [info     ] Fold 学習完了                      elapsed_sec=2.8 ensemble=False fold_id=8
+2026-03-28 12:05:11 [info     ] Fold 完了                        elapsed_sec=9.5 fold_id=8 fold_seq=9 fold_total=10 logloss_cal=0.2231 logloss_raw=0.3038 n_test=12414 n_train=118370 progress_ratio=90.0% test='2025-10-11 00:00:00~2026-01-11 00:00:00' train='2023-04-01 00:00:00~2025-10-05 00:00:00'
+2026-03-28 12:05:11 [info     ] Fold 開始                        fold_id=9 fold_seq=10 fold_total=10 progress_ratio=100.0% test_end='2026-03-15 00:00:00' test_start='2026-01-12 00:00:00' train_end='2026-01-11 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:05:11 [info     ] Fold 学習開始                      calibration=platt fold_id=9 n_features=84 n_test=8784 n_train=105806 roi_proxy_weight_mode=linear
+2026-03-28 12:05:20 [info     ] Fold 学習完了                      elapsed_sec=3.9 ensemble=False fold_id=9
+2026-03-28 12:05:21 [info     ] Fold 完了                        elapsed_sec=10.2 fold_id=9 fold_seq=10 fold_total=10 logloss_cal=0.2177 logloss_raw=0.3035 n_test=8784 n_train=130784 progress_ratio=100.0% test='2026-01-12 00:00:00~2026-03-15 00:00:00' train='2023-04-01 00:00:00~2026-01-11 00:00:00'
+2026-03-28 12:05:21 [info     ] Walk-Forward 完了                mean_logloss_calibrated=0.2296 mean_logloss_raw=0.2877 n_folds=10 total_predictions=125797
+2026-03-28 12:05:21 [info     ] ranking補助込みの推論用アーティファクトを構築     ranking_aux_mode=blend ranking_aux_weight=0.2312901539863683
+2026-03-28 12:05:31 [info     ] 統合最適化 trial 完了                 fold_size_days=30 max_odds=19.5 min_odds=3.23 objective_mode=e2e ranking_aux_weight=0.2313 score=-48859.12761 trial=2
+2026-03-28 12:05:31 [info     ] Walk-Forward 開始                calibration=none ensemble=False ensemble_lgbm_weight=None ensemble_mode=None fold_size=21 n_dates=320 n_static=85 n_te=2 ranking_aux_mode=none ranking_aux_weight=0.0 target=target_win
+2026-03-28 12:05:31 [info     ] Fold 開始                        fold_id=0 fold_seq=1 fold_total=14 progress_ratio=7.1% test_end='2023-09-18 00:00:00' test_start='2023-07-15 00:00:00' train_end='2023-07-09 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:05:31 [info     ] Fold 学習開始                      calibration=none fold_id=0 n_features=87 n_test=8691 n_train=13771 roi_proxy_weight_mode=sqrt
+2026-03-28 12:05:32 [info     ] Fold 学習完了                      elapsed_sec=1.3 ensemble=False fold_id=0
+2026-03-28 12:05:32 [info     ] Fold 完了                        elapsed_sec=1.3 fold_id=0 fold_seq=1 fold_total=14 logloss_cal=0.2390 logloss_raw=0.2390 n_test=8691 n_train=13771 progress_ratio=7.1% test='2023-07-15 00:00:00~2023-09-18 00:00:00' train='2023-04-01 00:00:00~2023-07-09 00:00:00'
+2026-03-28 12:05:32 [info     ] Fold 開始                        fold_id=1 fold_seq=2 fold_total=14 progress_ratio=14.3% test_end='2023-11-26 00:00:00' test_start='2023-09-23 00:00:00' train_end='2023-09-18 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:05:33 [info     ] Fold 学習開始                      calibration=none fold_id=1 n_features=87 n_test=8657 n_train=22462 roi_proxy_weight_mode=sqrt
+2026-03-28 12:05:34 [info     ] Fold 学習完了                      elapsed_sec=1.7 ensemble=False fold_id=1
+2026-03-28 12:05:34 [info     ] Fold 完了                        elapsed_sec=1.8 fold_id=1 fold_seq=2 fold_total=14 logloss_cal=0.2335 logloss_raw=0.2335 n_test=8657 n_train=22462 progress_ratio=14.3% test='2023-09-23 00:00:00~2023-11-26 00:00:00' train='2023-04-01 00:00:00~2023-09-18 00:00:00'
+2026-03-28 12:05:34 [info     ] Fold 開始                        fold_id=2 fold_seq=3 fold_total=14 progress_ratio=21.4% test_end='2024-02-10 00:00:00' test_start='2023-12-02 00:00:00' train_end='2023-11-26 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:05:34 [info     ] Fold 学習開始                      calibration=none fold_id=2 n_features=87 n_test=9518 n_train=31119 roi_proxy_weight_mode=sqrt
+2026-03-28 12:05:37 [info     ] Fold 学習完了                      elapsed_sec=3.3 ensemble=False fold_id=2
+2026-03-28 12:05:37 [info     ] Fold 完了                        elapsed_sec=3.3 fold_id=2 fold_seq=3 fold_total=14 logloss_cal=0.2245 logloss_raw=0.2245 n_test=9518 n_train=31119 progress_ratio=21.4% test='2023-12-02 00:00:00~2024-02-10 00:00:00' train='2023-04-01 00:00:00~2023-11-26 00:00:00'
+2026-03-28 12:05:37 [info     ] Fold 開始                        fold_id=3 fold_seq=4 fold_total=14 progress_ratio=28.6% test_end='2024-04-21 00:00:00' test_start='2024-02-11 00:00:00' train_end='2024-02-10 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:05:37 [info     ] Fold 学習開始                      calibration=none fold_id=3 n_features=87 n_test=10073 n_train=40637 roi_proxy_weight_mode=sqrt
+2026-03-28 12:05:43 [info     ] Fold 学習完了                      elapsed_sec=6.0 ensemble=False fold_id=3
+2026-03-28 12:05:43 [info     ] Fold 完了                        elapsed_sec=6.1 fold_id=3 fold_seq=4 fold_total=14 logloss_cal=0.2241 logloss_raw=0.2241 n_test=10073 n_train=40637 progress_ratio=28.6% test='2024-02-11 00:00:00~2024-04-21 00:00:00' train='2023-04-01 00:00:00~2024-02-10 00:00:00'
+2026-03-28 12:05:43 [info     ] Fold 開始                        fold_id=4 fold_seq=5 fold_total=14 progress_ratio=35.7% test_end='2024-07-06 00:00:00' test_start='2024-04-27 00:00:00' train_end='2024-04-21 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:05:43 [info     ] Fold 学習開始                      calibration=none fold_id=4 n_features=87 n_test=9565 n_train=50710 roi_proxy_weight_mode=sqrt
+2026-03-28 12:05:45 [info     ] Fold 学習完了                      elapsed_sec=1.9 ensemble=False fold_id=4
+2026-03-28 12:05:45 [info     ] Fold 完了                        elapsed_sec=2.0 fold_id=4 fold_seq=5 fold_total=14 logloss_cal=0.2319 logloss_raw=0.2319 n_test=9565 n_train=50710 progress_ratio=35.7% test='2024-04-27 00:00:00~2024-07-06 00:00:00' train='2023-04-01 00:00:00~2024-04-21 00:00:00'
+2026-03-28 12:05:45 [info     ] Fold 開始                        fold_id=5 fold_seq=6 fold_total=14 progress_ratio=42.9% test_end='2024-09-15 00:00:00' test_start='2024-07-07 00:00:00' train_end='2024-07-06 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:05:45 [info     ] Fold 学習開始                      calibration=none fold_id=5 n_features=87 n_test=8674 n_train=60275 roi_proxy_weight_mode=sqrt
+2026-03-28 12:05:48 [info     ] Fold 学習完了                      elapsed_sec=3.2 ensemble=False fold_id=5
+2026-03-28 12:05:48 [info     ] Fold 完了                        elapsed_sec=3.4 fold_id=5 fold_seq=6 fold_total=14 logloss_cal=0.2368 logloss_raw=0.2368 n_test=8674 n_train=60275 progress_ratio=42.9% test='2024-07-07 00:00:00~2024-09-15 00:00:00' train='2023-04-01 00:00:00~2024-07-06 00:00:00'
+2026-03-28 12:05:48 [info     ] Fold 開始                        fold_id=6 fold_seq=7 fold_total=14 progress_ratio=50.0% test_end='2024-11-23 00:00:00' test_start='2024-09-16 00:00:00' train_end='2024-09-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:05:48 [info     ] Fold 学習開始                      calibration=none fold_id=6 n_features=87 n_test=8456 n_train=68949 roi_proxy_weight_mode=sqrt
+2026-03-28 12:05:52 [info     ] Fold 学習完了                      elapsed_sec=3.4 ensemble=False fold_id=6
+2026-03-28 12:05:52 [info     ] Fold 完了                        elapsed_sec=3.5 fold_id=6 fold_seq=7 fold_total=14 logloss_cal=0.2365 logloss_raw=0.2365 n_test=8456 n_train=68949 progress_ratio=50.0% test='2024-09-16 00:00:00~2024-11-23 00:00:00' train='2023-04-01 00:00:00~2024-09-15 00:00:00'
+2026-03-28 12:05:52 [info     ] Fold 開始                        fold_id=7 fold_seq=8 fold_total=14 progress_ratio=57.1% test_end='2025-02-02 00:00:00' test_start='2024-11-24 00:00:00' train_end='2024-11-23 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:05:52 [info     ] Fold 学習開始                      calibration=none fold_id=7 n_features=87 n_test=9076 n_train=77405 roi_proxy_weight_mode=sqrt
+2026-03-28 12:05:59 [info     ] Fold 学習完了                      elapsed_sec=6.8 ensemble=False fold_id=7
+2026-03-28 12:05:59 [info     ] Fold 完了                        elapsed_sec=6.9 fold_id=7 fold_seq=8 fold_total=14 logloss_cal=0.2174 logloss_raw=0.2174 n_test=9076 n_train=77405 progress_ratio=57.1% test='2024-11-24 00:00:00~2025-02-02 00:00:00' train='2023-04-01 00:00:00~2024-11-23 00:00:00'
+2026-03-28 12:05:59 [info     ] Fold 開始                        fold_id=8 fold_seq=9 fold_total=14 progress_ratio=64.3% test_end='2025-04-13 00:00:00' test_start='2025-02-08 00:00:00' train_end='2025-02-02 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:05:59 [info     ] Fold 学習開始                      calibration=none fold_id=8 n_features=87 n_test=9490 n_train=86481 roi_proxy_weight_mode=sqrt
+2026-03-28 12:06:04 [info     ] Fold 学習完了                      elapsed_sec=5.6 ensemble=False fold_id=8
+2026-03-28 12:06:05 [info     ] Fold 完了                        elapsed_sec=5.8 fold_id=8 fold_seq=9 fold_total=14 logloss_cal=0.2235 logloss_raw=0.2235 n_test=9490 n_train=86481 progress_ratio=64.3% test='2025-02-08 00:00:00~2025-04-13 00:00:00' train='2023-04-01 00:00:00~2025-02-02 00:00:00'
+2026-03-28 12:06:05 [info     ] Fold 開始                        fold_id=9 fold_seq=10 fold_total=14 progress_ratio=71.4% test_end='2025-06-28 00:00:00' test_start='2025-04-19 00:00:00' train_end='2025-04-13 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:06:05 [info     ] Fold 学習開始                      calibration=none fold_id=9 n_features=87 n_test=9835 n_train=95971 roi_proxy_weight_mode=sqrt
+2026-03-28 12:06:10 [info     ] Fold 学習完了                      elapsed_sec=6.1 ensemble=False fold_id=9
+2026-03-28 12:06:10 [info     ] Fold 完了                        elapsed_sec=6.3 fold_id=9 fold_seq=10 fold_total=14 logloss_cal=0.2280 logloss_raw=0.2280 n_test=9835 n_train=95971 progress_ratio=71.4% test='2025-04-19 00:00:00~2025-06-28 00:00:00' train='2023-04-01 00:00:00~2025-04-13 00:00:00'
+2026-03-28 12:06:10 [info     ] Fold 開始                        fold_id=10 fold_seq=11 fold_total=14 progress_ratio=78.6% test_end='2025-09-07 00:00:00' test_start='2025-06-29 00:00:00' train_end='2025-06-28 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:06:10 [info     ] Fold 学習開始                      calibration=none fold_id=10 n_features=87 n_test=9686 n_train=105806 roi_proxy_weight_mode=sqrt
+2026-03-28 12:06:18 [info     ] Fold 学習完了                      elapsed_sec=7.7 ensemble=False fold_id=10
+2026-03-28 12:06:18 [info     ] Fold 完了                        elapsed_sec=7.9 fold_id=10 fold_seq=11 fold_total=14 logloss_cal=0.2424 logloss_raw=0.2424 n_test=9686 n_train=105806 progress_ratio=78.6% test='2025-06-29 00:00:00~2025-09-07 00:00:00' train='2023-04-01 00:00:00~2025-06-28 00:00:00'
+2026-03-28 12:06:18 [info     ] Fold 開始                        fold_id=11 fold_seq=12 fold_total=14 progress_ratio=85.7% test_end='2025-11-15 00:00:00' test_start='2025-09-13 00:00:00' train_end='2025-09-07 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:06:18 [info     ] Fold 学習開始                      calibration=none fold_id=11 n_features=87 n_test=7879 n_train=115492 roi_proxy_weight_mode=sqrt
+2026-03-28 12:06:25 [info     ] Fold 学習完了                      elapsed_sec=6.7 ensemble=False fold_id=11
+2026-03-28 12:06:25 [info     ] Fold 完了                        elapsed_sec=6.9 fold_id=11 fold_seq=12 fold_total=14 logloss_cal=0.2325 logloss_raw=0.2325 n_test=7879 n_train=115492 progress_ratio=85.7% test='2025-09-13 00:00:00~2025-11-15 00:00:00' train='2023-04-01 00:00:00~2025-09-07 00:00:00'
+2026-03-28 12:06:25 [info     ] Fold 開始                        fold_id=12 fold_seq=13 fold_total=14 progress_ratio=92.9% test_end='2026-01-18 00:00:00' test_start='2025-11-16 00:00:00' train_end='2025-11-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:06:25 [info     ] Fold 学習開始                      calibration=none fold_id=12 n_features=87 n_test=8463 n_train=123371 roi_proxy_weight_mode=sqrt
+2026-03-28 12:06:33 [info     ] Fold 学習完了                      elapsed_sec=7.6 ensemble=False fold_id=12
+2026-03-28 12:06:33 [info     ] Fold 完了                        elapsed_sec=7.8 fold_id=12 fold_seq=13 fold_total=14 logloss_cal=0.2191 logloss_raw=0.2191 n_test=8463 n_train=123371 progress_ratio=92.9% test='2025-11-16 00:00:00~2026-01-18 00:00:00' train='2023-04-01 00:00:00~2025-11-15 00:00:00'
+2026-03-28 12:06:33 [info     ] Fold 開始                        fold_id=13 fold_seq=14 fold_total=14 progress_ratio=100.0% test_end='2026-03-15 00:00:00' test_start='2026-01-24 00:00:00' train_end='2026-01-18 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:06:33 [info     ] Fold 学習開始                      calibration=none fold_id=13 n_features=87 n_test=7734 n_train=131834 roi_proxy_weight_mode=sqrt
+2026-03-28 12:06:39 [info     ] Fold 学習完了                      elapsed_sec=6.8 ensemble=False fold_id=13
+2026-03-28 12:06:39 [info     ] Fold 完了                        elapsed_sec=7.0 fold_id=13 fold_seq=14 fold_total=14 logloss_cal=0.2245 logloss_raw=0.2245 n_test=7734 n_train=131834 progress_ratio=100.0% test='2026-01-24 00:00:00~2026-03-15 00:00:00' train='2023-04-01 00:00:00~2026-01-18 00:00:00'
+2026-03-28 12:06:39 [info     ] Walk-Forward 完了                mean_logloss_calibrated=0.2296 mean_logloss_raw=0.2296 n_folds=14 total_predictions=125797
+2026-03-28 12:06:46 [info     ] 統合最適化 trial 完了                 fold_size_days=21 max_odds=17.18 min_odds=3.29 objective_mode=e2e ranking_aux_weight=0.0021 score=-47327.131687 trial=3
+2026-03-28 12:06:46 [info     ] Walk-Forward 開始                calibration=platt ensemble=False ensemble_lgbm_weight=None ensemble_mode=None fold_size=30 n_dates=320 n_static=77 n_te=2 ranking_aux_mode=blend ranking_aux_weight=0.1900589132282684 target=target_win
+2026-03-28 12:06:46 [info     ] Fold 開始                        fold_id=0 fold_seq=1 fold_total=10 progress_ratio=10.0% test_end='2023-10-15 00:00:00' test_start='2023-07-15 00:00:00' train_end='2023-07-09 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:06:47 [info     ] Fold 学習開始                      calibration=platt fold_id=0 n_features=79 n_test=11818 n_train=10996 roi_proxy_weight_mode=none
+2026-03-28 12:06:49 [info     ] Fold 学習完了                      elapsed_sec=2.0 ensemble=False fold_id=0
+2026-03-28 12:06:50 [info     ] Fold 完了                        elapsed_sec=3.1 fold_id=0 fold_seq=1 fold_total=10 logloss_cal=0.2328 logloss_raw=0.2238 n_test=11818 n_train=13771 progress_ratio=10.0% test='2023-07-15 00:00:00~2023-10-15 00:00:00' train='2023-04-01 00:00:00~2023-07-09 00:00:00'
+2026-03-28 12:06:50 [info     ] Fold 開始                        fold_id=1 fold_seq=2 fold_total=10 progress_ratio=20.0% test_end='2024-01-28 00:00:00' test_start='2023-10-21 00:00:00' train_end='2023-10-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:06:50 [info     ] Fold 学習開始                      calibration=platt fold_id=1 n_features=79 n_test=13622 n_train=21533 roi_proxy_weight_mode=none
+2026-03-28 12:06:52 [info     ] Fold 学習完了                      elapsed_sec=1.2 ensemble=False fold_id=1
+2026-03-28 12:06:52 [info     ] Fold 完了                        elapsed_sec=2.6 fold_id=1 fold_seq=2 fold_total=10 logloss_cal=0.2182 logloss_raw=0.2054 n_test=13622 n_train=25589 progress_ratio=20.0% test='2023-10-21 00:00:00~2024-01-28 00:00:00' train='2023-04-01 00:00:00~2023-10-15 00:00:00'
+2026-03-28 12:06:52 [info     ] Fold 開始                        fold_id=2 fold_seq=3 fold_total=10 progress_ratio=30.0% test_end='2024-05-12 00:00:00' test_start='2024-02-03 00:00:00' train_end='2024-01-28 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:06:52 [info     ] Fold 学習開始                      calibration=platt fold_id=2 n_features=79 n_test=14402 n_train=31119 roi_proxy_weight_mode=none
+2026-03-28 12:06:57 [info     ] Fold 学習完了                      elapsed_sec=2.8 ensemble=False fold_id=2
+2026-03-28 12:06:57 [info     ] Fold 完了                        elapsed_sec=4.9 fold_id=2 fold_seq=3 fold_total=10 logloss_cal=0.2179 logloss_raw=0.2072 n_test=14402 n_train=39211 progress_ratio=30.0% test='2024-02-03 00:00:00~2024-05-12 00:00:00' train='2023-04-01 00:00:00~2024-01-28 00:00:00'
+2026-03-28 12:06:57 [info     ] Fold 開始                        fold_id=3 fold_seq=4 fold_total=10 progress_ratio=40.0% test_end='2024-08-25 00:00:00' test_start='2024-05-18 00:00:00' train_end='2024-05-12 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:06:57 [info     ] Fold 学習開始                      calibration=platt fold_id=3 n_features=79 n_test=13205 n_train=42129 roi_proxy_weight_mode=none
+2026-03-28 12:07:04 [info     ] Fold 学習完了                      elapsed_sec=3.4 ensemble=False fold_id=3
+2026-03-28 12:07:04 [info     ] Fold 完了                        elapsed_sec=7.2 fold_id=3 fold_seq=4 fold_total=10 logloss_cal=0.2150 logloss_raw=0.2062 n_test=13205 n_train=53613 progress_ratio=40.0% test='2024-05-18 00:00:00~2024-08-25 00:00:00' train='2023-04-01 00:00:00~2024-05-12 00:00:00'
+2026-03-28 12:07:04 [info     ] Fold 開始                        fold_id=4 fold_seq=5 fold_total=10 progress_ratio=50.0% test_end='2024-12-01 00:00:00' test_start='2024-08-31 00:00:00' train_end='2024-08-25 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:07:04 [info     ] Fold 学習開始                      calibration=platt fold_id=4 n_features=79 n_test=11918 n_train=53613 roi_proxy_weight_mode=none
+2026-03-28 12:07:11 [info     ] Fold 学習完了                      elapsed_sec=2.3 ensemble=False fold_id=4
+2026-03-28 12:07:11 [info     ] Fold 完了                        elapsed_sec=7.5 fold_id=4 fold_seq=5 fold_total=10 logloss_cal=0.2226 logloss_raw=0.2128 n_test=11918 n_train=66818 progress_ratio=50.0% test='2024-08-31 00:00:00~2024-12-01 00:00:00' train='2023-04-01 00:00:00~2024-08-25 00:00:00'
+2026-03-28 12:07:11 [info     ] Fold 開始                        fold_id=5 fold_seq=6 fold_total=10 progress_ratio=60.0% test_end='2025-03-15 00:00:00' test_start='2024-12-07 00:00:00' train_end='2024-12-01 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:07:11 [info     ] Fold 学習開始                      calibration=platt fold_id=5 n_features=79 n_test=13039 n_train=63925 roi_proxy_weight_mode=none
+2026-03-28 12:07:18 [info     ] Fold 学習完了                      elapsed_sec=2.5 ensemble=False fold_id=5
+2026-03-28 12:07:18 [info     ] Fold 完了                        elapsed_sec=7.1 fold_id=5 fold_seq=6 fold_total=10 logloss_cal=0.2081 logloss_raw=0.1978 n_test=13039 n_train=78736 progress_ratio=60.0% test='2024-12-07 00:00:00~2025-03-15 00:00:00' train='2023-04-01 00:00:00~2024-12-01 00:00:00'
+2026-03-28 12:07:18 [info     ] Fold 開始                        fold_id=6 fold_seq=7 fold_total=10 progress_ratio=70.0% test_end='2025-06-28 00:00:00' test_start='2025-03-16 00:00:00' train_end='2025-03-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:07:18 [info     ] Fold 学習開始                      calibration=platt fold_id=6 n_features=79 n_test=14031 n_train=73268 roi_proxy_weight_mode=none
+2026-03-28 12:07:26 [info     ] Fold 学習完了                      elapsed_sec=4.5 ensemble=False fold_id=6
+2026-03-28 12:07:27 [info     ] Fold 完了                        elapsed_sec=8.9 fold_id=6 fold_seq=7 fold_total=10 logloss_cal=0.2116 logloss_raw=0.2024 n_test=14031 n_train=91775 progress_ratio=70.0% test='2025-03-16 00:00:00~2025-06-28 00:00:00' train='2023-04-01 00:00:00~2025-03-15 00:00:00'
+2026-03-28 12:07:27 [info     ] Fold 開始                        fold_id=7 fold_seq=8 fold_total=10 progress_ratio=80.0% test_end='2025-10-05 00:00:00' test_start='2025-06-29 00:00:00' train_end='2025-06-28 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:07:27 [info     ] Fold 学習開始                      calibration=platt fold_id=7 n_features=79 n_test=12564 n_train=83767 roi_proxy_weight_mode=none
+2026-03-28 12:07:33 [info     ] Fold 学習完了                      elapsed_sec=2.9 ensemble=False fold_id=7
+2026-03-28 12:07:34 [info     ] Fold 完了                        elapsed_sec=6.6 fold_id=7 fold_seq=8 fold_total=10 logloss_cal=0.2275 logloss_raw=0.2161 n_test=12564 n_train=105806 progress_ratio=80.0% test='2025-06-29 00:00:00~2025-10-05 00:00:00' train='2023-04-01 00:00:00~2025-06-28 00:00:00'
+2026-03-28 12:07:34 [info     ] Fold 開始                        fold_id=8 fold_seq=9 fold_total=10 progress_ratio=90.0% test_end='2026-01-11 00:00:00' test_start='2025-10-11 00:00:00' train_end='2025-10-05 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:07:34 [info     ] Fold 学習開始                      calibration=platt fold_id=8 n_features=79 n_test=12414 n_train=94620 roi_proxy_weight_mode=none
+2026-03-28 12:07:39 [info     ] Fold 学習完了                      elapsed_sec=3.3 ensemble=False fold_id=8
+2026-03-28 12:07:39 [info     ] Fold 完了                        elapsed_sec=6.6 fold_id=8 fold_seq=9 fold_total=10 logloss_cal=0.2141 logloss_raw=0.2035 n_test=12414 n_train=118370 progress_ratio=90.0% test='2025-10-11 00:00:00~2026-01-11 00:00:00' train='2023-04-01 00:00:00~2025-10-05 00:00:00'
+2026-03-28 12:07:39 [info     ] Fold 開始                        fold_id=9 fold_seq=10 fold_total=10 progress_ratio=100.0% test_end='2026-03-15 00:00:00' test_start='2026-01-12 00:00:00' train_end='2026-01-11 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:07:40 [info     ] Fold 学習開始                      calibration=platt fold_id=9 n_features=79 n_test=8784 n_train=105806 roi_proxy_weight_mode=none
+2026-03-28 12:07:49 [info     ] Fold 学習完了                      elapsed_sec=4.9 ensemble=False fold_id=9
+2026-03-28 12:07:49 [info     ] Fold 完了                        elapsed_sec=9.8 fold_id=9 fold_seq=10 fold_total=10 logloss_cal=0.2101 logloss_raw=0.2000 n_test=8784 n_train=130784 progress_ratio=100.0% test='2026-01-12 00:00:00~2026-03-15 00:00:00' train='2023-04-01 00:00:00~2026-01-11 00:00:00'
+2026-03-28 12:07:49 [info     ] Walk-Forward 完了                mean_logloss_calibrated=0.2178 mean_logloss_raw=0.2075 n_folds=10 total_predictions=125797
+2026-03-28 12:07:49 [info     ] ranking補助込みの推論用アーティファクトを構築     ranking_aux_mode=blend ranking_aux_weight=0.1900589132282684
+2026-03-28 12:07:52 [info     ] 統合最適化 trial 完了                 fold_size_days=30 max_odds=9.99 min_odds=3.38 objective_mode=e2e ranking_aux_weight=0.1901 score=-45761.264659 trial=4
+2026-03-28 12:07:52 [info     ] Walk-Forward 開始                calibration=isotonic ensemble=False ensemble_lgbm_weight=None ensemble_mode=None fold_size=30 n_dates=320 n_static=92 n_te=2 ranking_aux_mode=blend ranking_aux_weight=0.2177867036610718 target=target_win
+2026-03-28 12:07:52 [info     ] Fold 開始                        fold_id=0 fold_seq=1 fold_total=10 progress_ratio=10.0% test_end='2023-10-15 00:00:00' test_start='2023-07-15 00:00:00' train_end='2023-07-09 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:07:52 [info     ] Fold 学習開始                      calibration=isotonic fold_id=0 n_features=94 n_test=11818 n_train=10996 roi_proxy_weight_mode=none
+2026-03-28 12:07:58 [info     ] Fold 学習完了                      elapsed_sec=2.9 ensemble=False fold_id=0
+2026-03-28 12:07:58 [info     ] Fold 完了                        elapsed_sec=5.2 fold_id=0 fold_seq=1 fold_total=10 logloss_cal=0.2272 logloss_raw=0.2394 n_test=11818 n_train=13771 progress_ratio=10.0% test='2023-07-15 00:00:00~2023-10-15 00:00:00' train='2023-04-01 00:00:00~2023-07-09 00:00:00'
+2026-03-28 12:07:58 [info     ] Fold 開始                        fold_id=1 fold_seq=2 fold_total=10 progress_ratio=20.0% test_end='2024-01-28 00:00:00' test_start='2023-10-21 00:00:00' train_end='2023-10-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:07:58 [info     ] Fold 学習開始                      calibration=isotonic fold_id=1 n_features=94 n_test=13622 n_train=21533 roi_proxy_weight_mode=none
+2026-03-28 12:08:02 [info     ] Fold 学習完了                      elapsed_sec=3.0 ensemble=False fold_id=1
+2026-03-28 12:08:02 [info     ] Fold 完了                        elapsed_sec=4.4 fold_id=1 fold_seq=2 fold_total=10 logloss_cal=0.2108 logloss_raw=0.2119 n_test=13622 n_train=25589 progress_ratio=20.0% test='2023-10-21 00:00:00~2024-01-28 00:00:00' train='2023-04-01 00:00:00~2023-10-15 00:00:00'
+2026-03-28 12:08:02 [info     ] Fold 開始                        fold_id=2 fold_seq=3 fold_total=10 progress_ratio=30.0% test_end='2024-05-12 00:00:00' test_start='2024-02-03 00:00:00' train_end='2024-01-28 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:08:02 [info     ] Fold 学習開始                      calibration=isotonic fold_id=2 n_features=94 n_test=14402 n_train=31119 roi_proxy_weight_mode=none
+2026-03-28 12:08:06 [info     ] Fold 学習完了                      elapsed_sec=3.0 ensemble=False fold_id=2
+2026-03-28 12:08:06 [info     ] Fold 完了                        elapsed_sec=4.8 fold_id=2 fold_seq=3 fold_total=10 logloss_cal=0.2108 logloss_raw=0.2104 n_test=14402 n_train=39211 progress_ratio=30.0% test='2024-02-03 00:00:00~2024-05-12 00:00:00' train='2023-04-01 00:00:00~2024-01-28 00:00:00'
+2026-03-28 12:08:06 [info     ] Fold 開始                        fold_id=3 fold_seq=4 fold_total=10 progress_ratio=40.0% test_end='2024-08-25 00:00:00' test_start='2024-05-18 00:00:00' train_end='2024-05-12 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:08:06 [info     ] Fold 学習開始                      calibration=isotonic fold_id=3 n_features=94 n_test=13205 n_train=42129 roi_proxy_weight_mode=none
+2026-03-28 12:08:13 [info     ] Fold 学習完了                      elapsed_sec=3.9 ensemble=False fold_id=3
+2026-03-28 12:08:13 [info     ] Fold 完了                        elapsed_sec=7.2 fold_id=3 fold_seq=4 fold_total=10 logloss_cal=0.2088 logloss_raw=0.2083 n_test=13205 n_train=53613 progress_ratio=40.0% test='2024-05-18 00:00:00~2024-08-25 00:00:00' train='2023-04-01 00:00:00~2024-05-12 00:00:00'
+2026-03-28 12:08:13 [info     ] Fold 開始                        fold_id=4 fold_seq=5 fold_total=10 progress_ratio=50.0% test_end='2024-12-01 00:00:00' test_start='2024-08-31 00:00:00' train_end='2024-08-25 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:08:13 [info     ] Fold 学習開始                      calibration=isotonic fold_id=4 n_features=94 n_test=11918 n_train=53613 roi_proxy_weight_mode=none
+2026-03-28 12:08:21 [info     ] Fold 学習完了                      elapsed_sec=4.9 ensemble=False fold_id=4
+2026-03-28 12:08:21 [info     ] Fold 完了                        elapsed_sec=7.7 fold_id=4 fold_seq=5 fold_total=10 logloss_cal=0.2152 logloss_raw=0.2140 n_test=11918 n_train=66818 progress_ratio=50.0% test='2024-08-31 00:00:00~2024-12-01 00:00:00' train='2023-04-01 00:00:00~2024-08-25 00:00:00'
+2026-03-28 12:08:21 [info     ] Fold 開始                        fold_id=5 fold_seq=6 fold_total=10 progress_ratio=60.0% test_end='2025-03-15 00:00:00' test_start='2024-12-07 00:00:00' train_end='2024-12-01 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:08:21 [info     ] Fold 学習開始                      calibration=isotonic fold_id=5 n_features=94 n_test=13039 n_train=63925 roi_proxy_weight_mode=none
+2026-03-28 12:08:27 [info     ] Fold 学習完了                      elapsed_sec=3.3 ensemble=False fold_id=5
+2026-03-28 12:08:27 [info     ] Fold 完了                        elapsed_sec=6.1 fold_id=5 fold_seq=6 fold_total=10 logloss_cal=0.1996 logloss_raw=0.1987 n_test=13039 n_train=78736 progress_ratio=60.0% test='2024-12-07 00:00:00~2025-03-15 00:00:00' train='2023-04-01 00:00:00~2024-12-01 00:00:00'
+2026-03-28 12:08:27 [info     ] Fold 開始                        fold_id=6 fold_seq=7 fold_total=10 progress_ratio=70.0% test_end='2025-06-28 00:00:00' test_start='2025-03-16 00:00:00' train_end='2025-03-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:08:27 [info     ] Fold 学習開始                      calibration=isotonic fold_id=6 n_features=94 n_test=14031 n_train=73268 roi_proxy_weight_mode=none
+2026-03-28 12:08:34 [info     ] Fold 学習完了                      elapsed_sec=4.2 ensemble=False fold_id=6
+2026-03-28 12:08:34 [info     ] Fold 完了                        elapsed_sec=8.1 fold_id=6 fold_seq=7 fold_total=10 logloss_cal=0.2047 logloss_raw=0.2036 n_test=14031 n_train=91775 progress_ratio=70.0% test='2025-03-16 00:00:00~2025-06-28 00:00:00' train='2023-04-01 00:00:00~2025-03-15 00:00:00'
+2026-03-28 12:08:34 [info     ] Fold 開始                        fold_id=7 fold_seq=8 fold_total=10 progress_ratio=80.0% test_end='2025-10-05 00:00:00' test_start='2025-06-29 00:00:00' train_end='2025-06-28 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:08:34 [info     ] Fold 学習開始                      calibration=isotonic fold_id=7 n_features=94 n_test=12564 n_train=83767 roi_proxy_weight_mode=none
+2026-03-28 12:08:49 [info     ] Fold 学習完了                      elapsed_sec=7.3 ensemble=False fold_id=7
+2026-03-28 12:08:49 [info     ] Fold 完了                        elapsed_sec=14.8 fold_id=7 fold_seq=8 fold_total=10 logloss_cal=0.2193 logloss_raw=0.2169 n_test=12564 n_train=105806 progress_ratio=80.0% test='2025-06-29 00:00:00~2025-10-05 00:00:00' train='2023-04-01 00:00:00~2025-06-28 00:00:00'
+2026-03-28 12:08:49 [info     ] Fold 開始                        fold_id=8 fold_seq=9 fold_total=10 progress_ratio=90.0% test_end='2026-01-11 00:00:00' test_start='2025-10-11 00:00:00' train_end='2025-10-05 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:08:49 [info     ] Fold 学習開始                      calibration=isotonic fold_id=8 n_features=94 n_test=12414 n_train=94620 roi_proxy_weight_mode=none
+2026-03-28 12:09:01 [info     ] Fold 学習完了                      elapsed_sec=8.0 ensemble=False fold_id=8
+2026-03-28 12:09:01 [info     ] Fold 完了                        elapsed_sec=13.3 fold_id=8 fold_seq=9 fold_total=10 logloss_cal=0.2046 logloss_raw=0.2042 n_test=12414 n_train=118370 progress_ratio=90.0% test='2025-10-11 00:00:00~2026-01-11 00:00:00' train='2023-04-01 00:00:00~2025-10-05 00:00:00'
+2026-03-28 12:09:01 [info     ] Fold 開始                        fold_id=9 fold_seq=10 fold_total=10 progress_ratio=100.0% test_end='2026-03-15 00:00:00' test_start='2026-01-12 00:00:00' train_end='2026-01-11 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:09:02 [info     ] Fold 学習開始                      calibration=isotonic fold_id=9 n_features=94 n_test=8784 n_train=105806 roi_proxy_weight_mode=none
+2026-03-28 12:09:14 [info     ] Fold 学習完了                      elapsed_sec=6.0 ensemble=False fold_id=9
+2026-03-28 12:09:14 [info     ] Fold 完了                        elapsed_sec=12.4 fold_id=9 fold_seq=10 fold_total=10 logloss_cal=0.2005 logloss_raw=0.2001 n_test=8784 n_train=130784 progress_ratio=100.0% test='2026-01-12 00:00:00~2026-03-15 00:00:00' train='2023-04-01 00:00:00~2026-01-11 00:00:00'
+2026-03-28 12:09:14 [info     ] Walk-Forward 完了                mean_logloss_calibrated=0.2102 mean_logloss_raw=0.2107 n_folds=10 total_predictions=125797
+2026-03-28 12:09:14 [info     ] ranking補助込みの推論用アーティファクトを構築     ranking_aux_mode=blend ranking_aux_weight=0.2177867036610718
+2026-03-28 12:09:19 [info     ] 統合最適化 trial 完了                 fold_size_days=30 max_odds=27.52 min_odds=4.64 objective_mode=e2e ranking_aux_weight=0.2178 score=-45075.53357 trial=5
+2026-03-28 12:09:19 [info     ] Walk-Forward 開始                calibration=isotonic ensemble=False ensemble_lgbm_weight=None ensemble_mode=None fold_size=14 n_dates=320 n_static=98 n_te=2 ranking_aux_mode=blend ranking_aux_weight=0.23844339106249451 target=target_win
+2026-03-28 12:09:19 [info     ] Fold 開始                        fold_id=0 fold_seq=1 fold_total=21 progress_ratio=4.8% test_end='2023-08-27 00:00:00' test_start='2023-07-15 00:00:00' train_end='2023-07-09 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:09:19 [info     ] Fold 学習開始                      calibration=isotonic fold_id=0 n_features=100 n_test=6207 n_train=10996 roi_proxy_weight_mode=linear
+2026-03-28 12:09:22 [info     ] Fold 学習完了                      elapsed_sec=1.9 ensemble=False fold_id=0
+2026-03-28 12:09:22 [info     ] Fold 完了                        elapsed_sec=3.2 fold_id=0 fold_seq=1 fold_total=21 logloss_cal=0.2354 logloss_raw=0.2611 n_test=6207 n_train=13771 progress_ratio=4.8% test='2023-07-15 00:00:00~2023-08-27 00:00:00' train='2023-04-01 00:00:00~2023-07-09 00:00:00'
+2026-03-28 12:09:22 [info     ] Fold 開始                        fold_id=1 fold_seq=2 fold_total=21 progress_ratio=9.5% test_end='2023-10-09 00:00:00' test_start='2023-09-02 00:00:00' train_end='2023-08-27 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:09:23 [info     ] Fold 学習開始                      calibration=isotonic fold_id=1 n_features=100 n_test=4716 n_train=16343 roi_proxy_weight_mode=linear
+2026-03-28 12:09:25 [info     ] Fold 学習完了                      elapsed_sec=1.1 ensemble=False fold_id=1
+2026-03-28 12:09:25 [info     ] Fold 完了                        elapsed_sec=2.8 fold_id=1 fold_seq=2 fold_total=21 logloss_cal=0.2433 logloss_raw=0.2778 n_test=4716 n_train=19978 progress_ratio=9.5% test='2023-09-02 00:00:00~2023-10-09 00:00:00' train='2023-04-01 00:00:00~2023-08-27 00:00:00'
+2026-03-28 12:09:25 [info     ] Fold 開始                        fold_id=2 fold_seq=3 fold_total=21 progress_ratio=14.3% test_end='2023-11-26 00:00:00' test_start='2023-10-14 00:00:00' train_end='2023-10-09 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:09:25 [info     ] Fold 学習開始                      calibration=isotonic fold_id=2 n_features=100 n_test=6425 n_train=21251 roi_proxy_weight_mode=linear
+2026-03-28 12:09:29 [info     ] Fold 学習完了                      elapsed_sec=2.1 ensemble=False fold_id=2
+2026-03-28 12:09:29 [info     ] Fold 完了                        elapsed_sec=3.7 fold_id=2 fold_seq=3 fold_total=21 logloss_cal=0.2319 logloss_raw=0.2690 n_test=6425 n_train=24694 progress_ratio=14.3% test='2023-10-14 00:00:00~2023-11-26 00:00:00' train='2023-04-01 00:00:00~2023-10-09 00:00:00'
+2026-03-28 12:09:29 [info     ] Fold 開始                        fold_id=3 fold_seq=4 fold_total=21 progress_ratio=19.0% test_end='2024-01-14 00:00:00' test_start='2023-12-02 00:00:00' train_end='2023-11-26 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:09:29 [info     ] Fold 学習開始                      calibration=isotonic fold_id=3 n_features=100 n_test=6149 n_train=24694 roi_proxy_weight_mode=linear
+2026-03-28 12:09:33 [info     ] Fold 学習完了                      elapsed_sec=2.5 ensemble=False fold_id=3
+2026-03-28 12:09:34 [info     ] Fold 完了                        elapsed_sec=5.3 fold_id=3 fold_seq=4 fold_total=21 logloss_cal=0.2177 logloss_raw=0.2702 n_test=6149 n_train=31119 progress_ratio=19.0% test='2023-12-02 00:00:00~2024-01-14 00:00:00' train='2023-04-01 00:00:00~2023-11-26 00:00:00'
+2026-03-28 12:09:34 [info     ] Fold 開始                        fold_id=4 fold_seq=5 fold_total=21 progress_ratio=23.8% test_end='2024-03-03 00:00:00' test_start='2024-01-20 00:00:00' train_end='2024-01-14 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:09:34 [info     ] Fold 学習開始                      calibration=isotonic fold_id=4 n_features=100 n_test=6842 n_train=29892 roi_proxy_weight_mode=linear
+2026-03-28 12:09:38 [info     ] Fold 学習完了                      elapsed_sec=1.0 ensemble=False fold_id=4
+2026-03-28 12:09:38 [info     ] Fold 完了                        elapsed_sec=4.4 fold_id=4 fold_seq=5 fold_total=21 logloss_cal=0.2263 logloss_raw=0.2874 n_test=6842 n_train=37268 progress_ratio=23.8% test='2024-01-20 00:00:00~2024-03-03 00:00:00' train='2023-04-01 00:00:00~2024-01-14 00:00:00'
+2026-03-28 12:09:38 [info     ] Fold 開始                        fold_id=5 fold_seq=6 fold_total=21 progress_ratio=28.6% test_end='2024-04-21 00:00:00' test_start='2024-03-09 00:00:00' train_end='2024-03-03 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:09:38 [info     ] Fold 学習開始                      calibration=isotonic fold_id=5 n_features=100 n_test=6600 n_train=34799 roi_proxy_weight_mode=linear
+2026-03-28 12:09:43 [info     ] Fold 学習完了                      elapsed_sec=1.7 ensemble=False fold_id=5
+2026-03-28 12:09:43 [info     ] Fold 完了                        elapsed_sec=5.1 fold_id=5 fold_seq=6 fold_total=21 logloss_cal=0.2226 logloss_raw=0.2854 n_test=6600 n_train=44110 progress_ratio=28.6% test='2024-03-09 00:00:00~2024-04-21 00:00:00' train='2023-04-01 00:00:00~2024-03-03 00:00:00'
+2026-03-28 12:09:43 [info     ] Fold 開始                        fold_id=6 fold_seq=7 fold_total=21 progress_ratio=33.3% test_end='2024-06-09 00:00:00' test_start='2024-04-27 00:00:00' train_end='2024-04-21 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:09:43 [info     ] Fold 学習開始                      calibration=isotonic fold_id=6 n_features=100 n_test=6303 n_train=40149 roi_proxy_weight_mode=linear
+2026-03-28 12:09:49 [info     ] Fold 学習完了                      elapsed_sec=2.0 ensemble=False fold_id=6
+2026-03-28 12:09:49 [info     ] Fold 完了                        elapsed_sec=5.8 fold_id=6 fold_seq=7 fold_total=21 logloss_cal=0.2252 logloss_raw=0.2905 n_test=6303 n_train=50710 progress_ratio=33.3% test='2024-04-27 00:00:00~2024-06-09 00:00:00' train='2023-04-01 00:00:00~2024-04-21 00:00:00'
+2026-03-28 12:09:49 [info     ] Fold 開始                        fold_id=7 fold_seq=8 fold_total=21 progress_ratio=38.1% test_end='2024-07-28 00:00:00' test_start='2024-06-15 00:00:00' train_end='2024-06-09 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:09:49 [info     ] Fold 学習開始                      calibration=isotonic fold_id=7 n_features=100 n_test=6268 n_train=45552 roi_proxy_weight_mode=linear
+2026-03-28 12:09:53 [info     ] Fold 学習完了                      elapsed_sec=0.8 ensemble=False fold_id=7
+2026-03-28 12:09:53 [info     ] Fold 完了                        elapsed_sec=3.9 fold_id=7 fold_seq=8 fold_total=21 logloss_cal=0.2366 logloss_raw=0.3132 n_test=6268 n_train=57013 progress_ratio=38.1% test='2024-06-15 00:00:00~2024-07-28 00:00:00' train='2023-04-01 00:00:00~2024-06-09 00:00:00'
+2026-03-28 12:09:53 [info     ] Fold 開始                        fold_id=8 fold_seq=9 fold_total=21 progress_ratio=42.9% test_end='2024-09-15 00:00:00' test_start='2024-08-03 00:00:00' train_end='2024-07-28 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:09:53 [info     ] Fold 学習開始                      calibration=isotonic fold_id=8 n_features=100 n_test=5668 n_train=50710 roi_proxy_weight_mode=linear
+2026-03-28 12:09:58 [info     ] Fold 学習完了                      elapsed_sec=1.0 ensemble=False fold_id=8
+2026-03-28 12:09:58 [info     ] Fold 完了                        elapsed_sec=5.2 fold_id=8 fold_seq=9 fold_total=21 logloss_cal=0.2334 logloss_raw=0.3108 n_test=5668 n_train=63281 progress_ratio=42.9% test='2024-08-03 00:00:00~2024-09-15 00:00:00' train='2023-04-01 00:00:00~2024-07-28 00:00:00'
+2026-03-28 12:09:58 [info     ] Fold 開始                        fold_id=9 fold_seq=10 fold_total=21 progress_ratio=47.6% test_end='2024-10-27 00:00:00' test_start='2024-09-16 00:00:00' train_end='2024-09-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:09:58 [info     ] Fold 学習開始                      calibration=isotonic fold_id=9 n_features=100 n_test=5222 n_train=55669 roi_proxy_weight_mode=linear
+2026-03-28 12:10:03 [info     ] Fold 学習完了                      elapsed_sec=1.4 ensemble=False fold_id=9
+2026-03-28 12:10:03 [info     ] Fold 完了                        elapsed_sec=5.6 fold_id=9 fold_seq=10 fold_total=21 logloss_cal=0.2421 logloss_raw=0.3223 n_test=5222 n_train=68949 progress_ratio=47.6% test='2024-09-16 00:00:00~2024-10-27 00:00:00' train='2023-04-01 00:00:00~2024-09-15 00:00:00'
+2026-03-28 12:10:03 [info     ] Fold 開始                        fold_id=10 fold_seq=11 fold_total=21 progress_ratio=52.4% test_end='2024-12-15 00:00:00' test_start='2024-11-02 00:00:00' train_end='2024-10-27 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:10:03 [info     ] Fold 学習開始                      calibration=isotonic fold_id=10 n_features=100 n_test=6613 n_train=60736 roi_proxy_weight_mode=linear
+2026-03-28 12:10:08 [info     ] Fold 学習完了                      elapsed_sec=3.2 ensemble=False fold_id=10
+2026-03-28 12:10:08 [info     ] Fold 完了                        elapsed_sec=5.8 fold_id=10 fold_seq=11 fold_total=21 logloss_cal=0.2259 logloss_raw=0.3069 n_test=6613 n_train=74171 progress_ratio=52.4% test='2024-11-02 00:00:00~2024-12-15 00:00:00' train='2023-04-01 00:00:00~2024-10-27 00:00:00'
+2026-03-28 12:10:08 [info     ] Fold 開始                        fold_id=11 fold_seq=12 fold_total=21 progress_ratio=57.1% test_end='2025-02-02 00:00:00' test_start='2024-12-21 00:00:00' train_end='2024-12-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:10:09 [info     ] Fold 学習開始                      calibration=isotonic fold_id=11 n_features=100 n_test=5697 n_train=65861 roi_proxy_weight_mode=linear
+2026-03-28 12:10:16 [info     ] Fold 学習完了                      elapsed_sec=2.9 ensemble=False fold_id=11
+2026-03-28 12:10:16 [info     ] Fold 完了                        elapsed_sec=7.7 fold_id=11 fold_seq=12 fold_total=21 logloss_cal=0.2109 logloss_raw=0.2946 n_test=5697 n_train=80784 progress_ratio=57.1% test='2024-12-21 00:00:00~2025-02-02 00:00:00' train='2023-04-01 00:00:00~2024-12-15 00:00:00'
+2026-03-28 12:10:16 [info     ] Fold 開始                        fold_id=12 fold_seq=13 fold_total=21 progress_ratio=61.9% test_end='2025-03-22 00:00:00' test_start='2025-02-08 00:00:00' train_end='2025-02-02 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:10:16 [info     ] Fold 学習開始                      calibration=isotonic fold_id=12 n_features=100 n_test=6311 n_train=69856 roi_proxy_weight_mode=linear
+2026-03-28 12:10:23 [info     ] Fold 学習完了                      elapsed_sec=3.9 ensemble=False fold_id=12
+2026-03-28 12:10:23 [info     ] Fold 完了                        elapsed_sec=6.8 fold_id=12 fold_seq=13 fold_total=21 logloss_cal=0.2224 logloss_raw=0.3058 n_test=6311 n_train=86481 progress_ratio=61.9% test='2025-02-08 00:00:00~2025-03-22 00:00:00' train='2023-04-01 00:00:00~2025-02-02 00:00:00'
+2026-03-28 12:10:23 [info     ] Fold 開始                        fold_id=13 fold_seq=14 fold_total=21 progress_ratio=66.7% test_end='2025-05-10 00:00:00' test_start='2025-03-23 00:00:00' train_end='2025-03-22 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:10:23 [info     ] Fold 学習開始                      calibration=isotonic fold_id=13 n_features=100 n_test=6654 n_train=74171 roi_proxy_weight_mode=linear
+2026-03-28 12:10:29 [info     ] Fold 学習完了                      elapsed_sec=2.4 ensemble=False fold_id=13
+2026-03-28 12:10:29 [info     ] Fold 完了                        elapsed_sec=5.9 fold_id=13 fold_seq=14 fold_total=21 logloss_cal=0.2224 logloss_raw=0.3123 n_test=6654 n_train=92792 progress_ratio=66.7% test='2025-03-23 00:00:00~2025-05-10 00:00:00' train='2023-04-01 00:00:00~2025-03-22 00:00:00'
+2026-03-28 12:10:29 [info     ] Fold 開始                        fold_id=14 fold_seq=15 fold_total=21 progress_ratio=71.4% test_end='2025-06-28 00:00:00' test_start='2025-05-11 00:00:00' train_end='2025-05-10 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:10:29 [info     ] Fold 学習開始                      calibration=isotonic fold_id=14 n_features=100 n_test=6360 n_train=79210 roi_proxy_weight_mode=linear
+2026-03-28 12:10:38 [info     ] Fold 学習完了                      elapsed_sec=5.0 ensemble=False fold_id=14
+2026-03-28 12:10:38 [info     ] Fold 完了                        elapsed_sec=9.8 fold_id=14 fold_seq=15 fold_total=21 logloss_cal=0.2228 logloss_raw=0.3191 n_test=6360 n_train=99446 progress_ratio=71.4% test='2025-05-11 00:00:00~2025-06-28 00:00:00' train='2023-04-01 00:00:00~2025-05-10 00:00:00'
+2026-03-28 12:10:38 [info     ] Fold 開始                        fold_id=15 fold_seq=16 fold_total=21 progress_ratio=76.2% test_end='2025-08-16 00:00:00' test_start='2025-06-29 00:00:00' train_end='2025-06-28 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:10:38 [info     ] Fold 学習開始                      calibration=isotonic fold_id=15 n_features=100 n_test=6449 n_train=83767 roi_proxy_weight_mode=linear
+2026-03-28 12:10:46 [info     ] Fold 学習完了                      elapsed_sec=2.1 ensemble=False fold_id=15
+2026-03-28 12:10:46 [info     ] Fold 完了                        elapsed_sec=8.2 fold_id=15 fold_seq=16 fold_total=21 logloss_cal=0.2418 logloss_raw=0.3400 n_test=6449 n_train=105806 progress_ratio=76.2% test='2025-06-29 00:00:00~2025-08-16 00:00:00' train='2023-04-01 00:00:00~2025-06-28 00:00:00'
+2026-03-28 12:10:46 [info     ] Fold 開始                        fold_id=16 fold_seq=17 fold_total=21 progress_ratio=81.0% test_end='2025-09-28 00:00:00' test_start='2025-08-17 00:00:00' train_end='2025-08-16 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:10:46 [info     ] Fold 学習開始                      calibration=isotonic fold_id=16 n_features=100 n_test=5432 n_train=89037 roi_proxy_weight_mode=linear
+2026-03-28 12:10:55 [info     ] Fold 学習完了                      elapsed_sec=4.2 ensemble=False fold_id=16
+2026-03-28 12:10:55 [info     ] Fold 完了                        elapsed_sec=9.1 fold_id=16 fold_seq=17 fold_total=21 logloss_cal=0.2326 logloss_raw=0.3290 n_test=5432 n_train=112255 progress_ratio=81.0% test='2025-08-17 00:00:00~2025-09-28 00:00:00' train='2023-04-01 00:00:00~2025-08-16 00:00:00'
+2026-03-28 12:10:55 [info     ] Fold 開始                        fold_id=17 fold_seq=18 fold_total=21 progress_ratio=85.7% test_end='2025-11-15 00:00:00' test_start='2025-10-04 00:00:00' train_end='2025-09-28 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:10:55 [info     ] Fold 学習開始                      calibration=isotonic fold_id=17 n_features=100 n_test=5684 n_train=94288 roi_proxy_weight_mode=linear
+2026-03-28 12:11:05 [info     ] Fold 学習完了                      elapsed_sec=4.9 ensemble=False fold_id=17
+2026-03-28 12:11:05 [info     ] Fold 完了                        elapsed_sec=10.3 fold_id=17 fold_seq=18 fold_total=21 logloss_cal=0.2342 logloss_raw=0.3292 n_test=5684 n_train=117687 progress_ratio=85.7% test='2025-10-04 00:00:00~2025-11-15 00:00:00' train='2023-04-01 00:00:00~2025-09-28 00:00:00'
+2026-03-28 12:11:05 [info     ] Fold 開始                        fold_id=18 fold_seq=19 fold_total=21 progress_ratio=90.5% test_end='2025-12-28 00:00:00' test_start='2025-11-16 00:00:00' train_end='2025-11-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:11:05 [info     ] Fold 学習開始                      calibration=isotonic fold_id=18 n_features=100 n_test=6033 n_train=99446 roi_proxy_weight_mode=linear
+2026-03-28 12:11:12 [info     ] Fold 学習完了                      elapsed_sec=2.5 ensemble=False fold_id=18
+2026-03-28 12:11:12 [info     ] Fold 完了                        elapsed_sec=7.8 fold_id=18 fold_seq=19 fold_total=21 logloss_cal=0.2183 logloss_raw=0.3102 n_test=6033 n_train=123371 progress_ratio=90.5% test='2025-11-16 00:00:00~2025-12-28 00:00:00' train='2023-04-01 00:00:00~2025-11-15 00:00:00'
+2026-03-28 12:11:12 [info     ] Fold 開始                        fold_id=19 fold_seq=20 fold_total=21 progress_ratio=95.2% test_end='2026-02-10 00:00:00' test_start='2026-01-04 00:00:00' train_end='2025-12-28 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:11:13 [info     ] Fold 学習開始                      calibration=isotonic fold_id=19 n_features=100 n_test=5372 n_train=104352 roi_proxy_weight_mode=linear
+2026-03-28 12:11:22 [info     ] Fold 学習完了                      elapsed_sec=2.9 ensemble=False fold_id=19
+2026-03-28 12:11:22 [info     ] Fold 完了                        elapsed_sec=9.9 fold_id=19 fold_seq=20 fold_total=21 logloss_cal=0.2129 logloss_raw=0.3130 n_test=5372 n_train=129404 progress_ratio=95.2% test='2026-01-04 00:00:00~2026-02-10 00:00:00' train='2023-04-01 00:00:00~2025-12-28 00:00:00'
+2026-03-28 12:11:22 [info     ] Fold 開始                        fold_id=20 fold_seq=21 fold_total=21 progress_ratio=100.0% test_end='2026-03-15 00:00:00' test_start='2026-02-14 00:00:00' train_end='2026-02-10 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:11:23 [info     ] Fold 学習開始                      calibration=isotonic fold_id=20 n_features=100 n_test=4792 n_train=109495 roi_proxy_weight_mode=linear
+2026-03-28 12:11:31 [info     ] Fold 学習完了                      elapsed_sec=3.1 ensemble=False fold_id=20
+2026-03-28 12:11:31 [info     ] Fold 完了                        elapsed_sec=9.8 fold_id=20 fold_seq=21 fold_total=21 logloss_cal=0.2180 logloss_raw=0.3212 n_test=4792 n_train=134776 progress_ratio=100.0% test='2026-02-14 00:00:00~2026-03-15 00:00:00' train='2023-04-01 00:00:00~2026-02-10 00:00:00'
+2026-03-28 12:11:31 [info     ] Walk-Forward 完了                mean_logloss_calibrated=0.2275 mean_logloss_raw=0.3033 n_folds=21 total_predictions=125797
+2026-03-28 12:11:31 [info     ] ranking補助込みの推論用アーティファクトを構築     ranking_aux_mode=blend ranking_aux_weight=0.23844339106249451
+2026-03-28 12:11:41 [info     ] 統合最適化 trial 完了                 fold_size_days=14 max_odds=20.69 min_odds=3.26 objective_mode=e2e ranking_aux_weight=0.2384 score=-46191.462032 trial=6
+2026-03-28 12:11:41 [info     ] Walk-Forward 開始                calibration=none ensemble=False ensemble_lgbm_weight=None ensemble_mode=None fold_size=30 n_dates=320 n_static=80 n_te=2 ranking_aux_mode=blend ranking_aux_weight=0.26321192157838663 target=target_win
+2026-03-28 12:11:41 [info     ] Fold 開始                        fold_id=0 fold_seq=1 fold_total=10 progress_ratio=10.0% test_end='2023-10-15 00:00:00' test_start='2023-07-15 00:00:00' train_end='2023-07-09 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:11:42 [info     ] Fold 学習開始                      calibration=none fold_id=0 n_features=82 n_test=11818 n_train=13771 roi_proxy_weight_mode=none
+2026-03-28 12:11:46 [info     ] Fold 学習完了                      elapsed_sec=0.8 ensemble=False fold_id=0
+2026-03-28 12:11:46 [info     ] Fold 完了                        elapsed_sec=4.6 fold_id=0 fold_seq=1 fold_total=10 logloss_cal=0.2262 logloss_raw=0.2262 n_test=11818 n_train=13771 progress_ratio=10.0% test='2023-07-15 00:00:00~2023-10-15 00:00:00' train='2023-04-01 00:00:00~2023-07-09 00:00:00'
+2026-03-28 12:11:46 [info     ] Fold 開始                        fold_id=1 fold_seq=2 fold_total=10 progress_ratio=20.0% test_end='2024-01-28 00:00:00' test_start='2023-10-21 00:00:00' train_end='2023-10-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:11:46 [info     ] Fold 学習開始                      calibration=none fold_id=1 n_features=82 n_test=13622 n_train=25589 roi_proxy_weight_mode=none
+2026-03-28 12:11:52 [info     ] Fold 学習完了                      elapsed_sec=3.1 ensemble=False fold_id=1
+2026-03-28 12:11:52 [info     ] Fold 完了                        elapsed_sec=6.0 fold_id=1 fold_seq=2 fold_total=10 logloss_cal=0.2106 logloss_raw=0.2106 n_test=13622 n_train=25589 progress_ratio=20.0% test='2023-10-21 00:00:00~2024-01-28 00:00:00' train='2023-04-01 00:00:00~2023-10-15 00:00:00'
+2026-03-28 12:11:52 [info     ] Fold 開始                        fold_id=2 fold_seq=3 fold_total=10 progress_ratio=30.0% test_end='2024-05-12 00:00:00' test_start='2024-02-03 00:00:00' train_end='2024-01-28 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:11:52 [info     ] Fold 学習開始                      calibration=none fold_id=2 n_features=82 n_test=14402 n_train=39211 roi_proxy_weight_mode=none
+2026-03-28 12:11:58 [info     ] Fold 学習完了                      elapsed_sec=4.6 ensemble=False fold_id=2
+2026-03-28 12:11:58 [info     ] Fold 完了                        elapsed_sec=6.8 fold_id=2 fold_seq=3 fold_total=10 logloss_cal=0.2142 logloss_raw=0.2142 n_test=14402 n_train=39211 progress_ratio=30.0% test='2024-02-03 00:00:00~2024-05-12 00:00:00' train='2023-04-01 00:00:00~2024-01-28 00:00:00'
+2026-03-28 12:11:58 [info     ] Fold 開始                        fold_id=3 fold_seq=4 fold_total=10 progress_ratio=40.0% test_end='2024-08-25 00:00:00' test_start='2024-05-18 00:00:00' train_end='2024-05-12 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:11:58 [info     ] Fold 学習開始                      calibration=none fold_id=3 n_features=82 n_test=13205 n_train=53613 roi_proxy_weight_mode=none
+2026-03-28 12:12:08 [info     ] Fold 学習完了                      elapsed_sec=6.2 ensemble=False fold_id=3
+2026-03-28 12:12:08 [info     ] Fold 完了                        elapsed_sec=10.3 fold_id=3 fold_seq=4 fold_total=10 logloss_cal=0.2120 logloss_raw=0.2120 n_test=13205 n_train=53613 progress_ratio=40.0% test='2024-05-18 00:00:00~2024-08-25 00:00:00' train='2023-04-01 00:00:00~2024-05-12 00:00:00'
+2026-03-28 12:12:08 [info     ] Fold 開始                        fold_id=4 fold_seq=5 fold_total=10 progress_ratio=50.0% test_end='2024-12-01 00:00:00' test_start='2024-08-31 00:00:00' train_end='2024-08-25 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:12:08 [info     ] Fold 学習開始                      calibration=none fold_id=4 n_features=82 n_test=11918 n_train=66818 roi_proxy_weight_mode=none
+2026-03-28 12:12:17 [info     ] Fold 学習完了                      elapsed_sec=6.2 ensemble=False fold_id=4
+2026-03-28 12:12:17 [info     ] Fold 完了                        elapsed_sec=8.4 fold_id=4 fold_seq=5 fold_total=10 logloss_cal=0.2174 logloss_raw=0.2174 n_test=11918 n_train=66818 progress_ratio=50.0% test='2024-08-31 00:00:00~2024-12-01 00:00:00' train='2023-04-01 00:00:00~2024-08-25 00:00:00'
+2026-03-28 12:12:17 [info     ] Fold 開始                        fold_id=5 fold_seq=6 fold_total=10 progress_ratio=60.0% test_end='2025-03-15 00:00:00' test_start='2024-12-07 00:00:00' train_end='2024-12-01 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:12:17 [info     ] Fold 学習開始                      calibration=none fold_id=5 n_features=82 n_test=13039 n_train=78736 roi_proxy_weight_mode=none
+2026-03-28 12:12:28 [info     ] Fold 学習完了                      elapsed_sec=9.1 ensemble=False fold_id=5
+2026-03-28 12:12:28 [info     ] Fold 完了                        elapsed_sec=11.9 fold_id=5 fold_seq=6 fold_total=10 logloss_cal=0.2008 logloss_raw=0.2008 n_test=13039 n_train=78736 progress_ratio=60.0% test='2024-12-07 00:00:00~2025-03-15 00:00:00' train='2023-04-01 00:00:00~2024-12-01 00:00:00'
+2026-03-28 12:12:28 [info     ] Fold 開始                        fold_id=6 fold_seq=7 fold_total=10 progress_ratio=70.0% test_end='2025-06-28 00:00:00' test_start='2025-03-16 00:00:00' train_end='2025-03-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:12:28 [info     ] Fold 学習開始                      calibration=none fold_id=6 n_features=82 n_test=14031 n_train=91775 roi_proxy_weight_mode=none
+2026-03-28 12:12:39 [info     ] Fold 学習完了                      elapsed_sec=5.0 ensemble=False fold_id=6
+2026-03-28 12:12:39 [info     ] Fold 完了                        elapsed_sec=11.5 fold_id=6 fold_seq=7 fold_total=10 logloss_cal=0.2072 logloss_raw=0.2072 n_test=14031 n_train=91775 progress_ratio=70.0% test='2025-03-16 00:00:00~2025-06-28 00:00:00' train='2023-04-01 00:00:00~2025-03-15 00:00:00'
+2026-03-28 12:12:39 [info     ] Fold 開始                        fold_id=7 fold_seq=8 fold_total=10 progress_ratio=80.0% test_end='2025-10-05 00:00:00' test_start='2025-06-29 00:00:00' train_end='2025-06-28 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:12:39 [info     ] Fold 学習開始                      calibration=none fold_id=7 n_features=82 n_test=12564 n_train=105806 roi_proxy_weight_mode=none
+2026-03-28 12:12:52 [info     ] Fold 学習完了                      elapsed_sec=7.8 ensemble=False fold_id=7
+2026-03-28 12:12:52 [info     ] Fold 完了                        elapsed_sec=12.6 fold_id=7 fold_seq=8 fold_total=10 logloss_cal=0.2197 logloss_raw=0.2197 n_test=12564 n_train=105806 progress_ratio=80.0% test='2025-06-29 00:00:00~2025-10-05 00:00:00' train='2023-04-01 00:00:00~2025-06-28 00:00:00'
+2026-03-28 12:12:52 [info     ] Fold 開始                        fold_id=8 fold_seq=9 fold_total=10 progress_ratio=90.0% test_end='2026-01-11 00:00:00' test_start='2025-10-11 00:00:00' train_end='2025-10-05 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-28 12:12:52 [info     ] Fold 学習開始                      calibration=none fold_id=8 n_features=82 n_test=12414 n_train=118370 roi_proxy_weight_mode=none

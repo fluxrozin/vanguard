@@ -133,7 +133,7 @@ uv run task analysis:model-reopt -- \
 
 事後検証（ベースライン T67 `predictions.csv` に対する 8 週 strict）でも `rolling_n_fail=111` で終了コード 1 を確認済み。**次のアクション候補**: (a) アンカーなし広域探索、(b) ゲート条件の緩和（窓件数下限・許容 fail 数）、(c) 4 週ゲートへのフォールバック。方針は `roadmap.md` M1 と同期して判断する。
 
-**P2-2 Phase 2 着手済み(2026-03-28)**: 週次パイプラインの **API 起動**機能を追加した。`POST /api/monitoring/jobs/weekly-pipeline`（202 Accepted）で `uv run task analysis:run-weekly-pipeline` をバックグラウンド subprocess として起動し、`GET /api/monitoring/jobs/{job_id}` でジョブ状態（status / exit_code / log_tail）をポーリングできる。**既定では無効**であり、`.env` に `VANGUARD_MONITORING_JOBS_ENABLED=true` を設定した環境でのみ動作する。パス検証（`configs/backtest/` / `artifacts/confirmed_odds/` 配下のみ許可、`..` 禁止）によるセキュリティガードを実装している。フロントエンド `/monitoring` ページに起動ボタン・2 秒ポーリング・ログ末尾表示を追加した。テスト: `tests/unit/test_monitoring_api.py` に 403 / 422 / 起動成功の 3 件を追加。品質ゲート全パス。変更ファイル: `src/vanguard/config.py`、`src/vanguard/models/monitoring_job.py`（新規）、`src/vanguard/services/monitoring_job_service.py`（新規）、`src/vanguard/api/routes/monitoring.py`、`frontend/src/lib/api-client.ts`、`frontend/src/app/monitoring/page.tsx`、`tests/unit/test_monitoring_api.py`、`artifacts/openapi/openapi.json`、`frontend/src/lib/types.generated.ts`。
+**P2-2 Phase 2 削除(2026-03-28)**: 週次パイプラインの API 起動機能を削除した。週次パイプラインは DB 接続・重い分析処理を伴うため開発機（WSL2）の CLI で実行するのが前提であり、NAS 上の Docker コンテナ（Web UI 配信・予測 API 専用）で動かす意味がない。UI は**閲覧専用**（進捗表示 + 実行コマンドのコピー）に徹する方針とした。削除対象: `src/vanguard/models/monitoring_job.py`、`src/vanguard/services/monitoring_job_service.py`、API ジョブエンドポイント（`POST /api/monitoring/jobs/weekly-pipeline`、`GET /api/monitoring/jobs/{job_id}`）、`ApiSettings.monitoring_jobs_enabled`、フロントエンドのジョブ起動 UI・ポーリングロジック、対応テスト 3 件。
 
 ---
 
