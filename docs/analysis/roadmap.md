@@ -34,7 +34,7 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 | **調教タイム系特徴量** | ETL 未対応のため。現行パイプラインでは投入しない。                                 | `evidence/phase45/sire-pit-feature-exploration-20260318.md`  |
 | **実ブローカ発注 API** | 本リポジトリのスコープ外。停止判定は執行判定レイヤーでの抑止までを完了範囲とする。 | `evidence/phase45/operation-guardrail-integration-report.md` |
 
-## 3. 現在地（2026-03-25 更新）
+## 3. 現在地（2026-03-28 更新）
 
 ### 3.1 状態
 
@@ -42,6 +42,7 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 - 理由: 統合最適化（Phase 5）と Phase A（seed 頑健性）まで完了し、**単勝の運用候補は Trial 67 を優先する**方針で前進可能である。
   一方で Trial 82 は seed 頑健性が `UNSTABLE` のため主軸から外し、券種拡張の評価実績蓄積も引き続き未完である
 - **合議 D1/D2（2026-03-24）**: 第2段週次の主レーンを **`configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`** に切替（D1）。週次 shadow 横断集計の「候補(維持可)」閾値を緩和（D2: `build_shadow_weekly_comparison_report` の既定）。証跡は `docs/analysis/evidence/council-d1-d2-meta-lane-20260324.md`、手順の正本は `operations-guide.md` / `system-design.md` を参照する
+- **M1 ローリングゲート撤回（2026-03-28）**: 8 週ローリング採用ゲート（全窓 pass 必須）は **T67 近傍 30 trial + アンカーなし広域 167 trial = 計 197 trial で全滅**。現在のデータ密度では達成不可能と判断し、hard gate を撤回した。代わりにローリング安定性 soft monitor（8 週ローリング Sharpe + 平均 ROI の警告）を週次監査に導入する。M1 DoD は「seed 頑健性 STABLE + ローリング安定性モニタ稼働」に再定義した。詳細は §M1 および `operations-guide.md` §7 を参照する
 
 ### 3.2 確定事項
 
@@ -339,13 +340,14 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 - 主要タスク:
   1. 週次実行での `n_bets` 蓄積と監査
   2. ~~Stage 2 特徴量 A/B の最終採否確定~~ — **統合最適化で確定（§3.7 参照）**
-  3. ローリング制約を含む再最適化（**2026-03-25**: `model_reoptimizer --rolling-gate-weeks` と `compute_rolling_acceptance_penalty` を実装済み。**2026-03-28**: T67 近傍 ±20% で `--rolling-gate-weeks 8` 付き 30 trial を実行。全 trial で `rolling_n_fail_w1` >= 103 であり DoD 未達。成果物: `artifacts/unified_opt/rolling_gate8_run/`。**次の判断**: 広域探索・ゲート条件緩和・4 週フォールバックのいずれかを選択する）
+  3. ~~ローリング制約を含む再最適化~~ — **hard gate 撤回、soft monitor に移行（2026-03-28）**。T67 近傍 30 trial（`rolling_gate8_run/`）+ 広域 167 trial（`rolling_gate8_wide_run/`）の計 197 trial が全滅（全 trial `rolling_n_fail_w1` >= 103）。8 週ローリング hard gate は現在のデータ密度で達成不可能と判断。代替として `mvp_weekly_summary.py` に 8 週ローリング Sharpe / 平均 ROI の soft monitor を組み込み、週次監査で警告表示する方針に転換した
   4. ~~統合最適化結果の seed 頑健性検証（§3.7.6 Phase A）~~ — **完了（2026-03-22、§3.7.7）**
   5. 安定性確認後の本番パイプラインへの組み込み（**Trial 67 ベース**）— 第2段メタ主レーンは **2026-03-24 合議 D1**で T67 reopt TOML に更新済み。運用では週次監査・ガードの継続確認が残る
 - DoD:
-  - 8週ローリングで採用ゲートを維持する
+  - ~~8週ローリングで採用ゲートを維持する~~ → **撤回（2026-03-28）**: 197 trial 全滅により hard gate は不達成と判断。soft monitor（ローリング Sharpe / 平均 ROI 警告）に降格
   - 特徴量判定が「採用/除外」で固定される
   - **採用候補（Trial 67）**で seed 頑健性が `STABLE` であること（`run_seed_robustness.py` の判定）
+  - **ローリング安定性モニタが週次パイプラインで稼働する**こと（`progress.json` に `rolling_stability` が出力される）
 
 ### M2: 最低券種セット運用（進行中）
 

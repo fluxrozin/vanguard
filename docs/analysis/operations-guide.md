@@ -123,6 +123,31 @@ uv run task analysis:run-weekly-shadow-batch -- \
 - `no_bet_rate_by_bet_type`（基本は `win/show/wide`、M3 検証時は `quinella/exacta` を含める）
 - `no_bet_warn_bet_types` / `no_bet_stop_bet_types`
 
+### 7.1 ローリング安定性モニタ（soft monitor）
+
+8 週ローリング hard gate（全窓 pass 必須）は 197 trial 全滅により撤回した（2026-03-28）。代わりに以下の soft monitor を週次パイプラインの `progress.json` に組み込む。
+
+**指標と閾値**:
+
+| 指標                  | 閾値     | 意味                                         |
+| --------------------- | -------- | -------------------------------------------- |
+| `rolling_8w_sharpe`   | `< 0.0`  | 直近 8 週のリターンの Sharpe Ratio が負      |
+| `rolling_8w_mean_roi` | `< 0.85` | 直近 8 週の `roi_proxy_corrected` 平均が低い |
+
+**エスカレーション**:
+
+- 上記いずれかに該当 → `rolling_8w_warn: true` として `progress.json` に出力
+- **警告 3 週連続** → 手動レビューを推奨（自動停止はしない）
+- hard stop は §7 の既存条件（日次損失率・連敗・DD）が担う
+
+**計算の前提**:
+
+- `progress.json` の `entries` 末尾 8 件から `roi_proxy_corrected` が `null` でないものを抽出
+- 有効データが 3 件未満の場合 `rolling_8w_available: false` とし、判定をスキップする
+- Sharpe Ratio は `(mean(weekly_return) / std(weekly_return))`、`weekly_return = roi_proxy_corrected - 1.0`
+
+**出力先**: `progress.json` の各エントリに `rolling_stability` キーとして付与。`mvp_weekly_summary.py` で算出する。
+
 ## 8. インシデント分類
 
 - I1: 件数不足

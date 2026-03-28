@@ -543,6 +543,40 @@ def _count_recent_guardrail_trigger_streak(*, entries_sorted: list[dict[str, obj
     return streak
 
 
+def _compute_rolling_stability(
+    entries: list[dict[str, object]],
+    window: int = 8,
+    sharpe_warn: float = 0.0,
+    roi_warn: float = 0.85,
+) -> dict[str, object]:
+    """直近 window 週のローリング Sharpe / 平均 ROI を算出し、警告判定を返す."""
+    recent = [e for e in entries[-window:] if e.get("roi_proxy_corrected") is not None]
+    if len(recent) < 3:
+        return {"rolling_8w_available": False}
+
+    weekly_roi = [float(e["roi_proxy_corrected"]) for e in recent]  # type: ignore[arg-type]
+    weekly_returns = [r - 1.0 for r in weekly_roi]
+    mean_roi = sum(weekly_roi) / len(weekly_roi)
+    mean_ret = sum(weekly_returns) / len(weekly_returns)
+    std_ret = (sum((r - mean_ret) ** 2 for r in weekly_returns) / len(weekly_returns)) ** 0.5
+    sharpe = mean_ret / std_ret if std_ret > 0 else 0.0
+
+    reasons: list[str] = []
+    if sharpe < sharpe_warn:
+        reasons.append(f"rolling_sharpe={sharpe:.3f} < {sharpe_warn}")
+    if mean_roi < roi_warn:
+        reasons.append(f"rolling_mean_roi={mean_roi:.3f} < {roi_warn}")
+
+    return {
+        "rolling_8w_available": True,
+        "rolling_8w_n_weeks": len(recent),
+        "rolling_8w_mean_roi": round(mean_roi, 4),
+        "rolling_8w_sharpe": round(sharpe, 4),
+        "rolling_8w_warn": len(reasons) > 0,
+        "rolling_8w_warn_reasons": reasons,
+    }
+
+
 def _build_rollback_recommendation(*, entries_sorted: list[dict[str, object]]) -> dict[str, object]:
     rollback_scope_entries = [
         entry
@@ -833,6 +867,7 @@ def main() -> None:
         for bt, m in latest_mbt.items()
         if (m_dict := _as_str_object_dict(m))
     }
+    rolling_stability = _compute_rolling_stability(entries_sorted)
     progress_out = {
         "generated_at": datetime.now(UTC).isoformat(),
         "cg1_target_n_bets": 300,
@@ -846,6 +881,7 @@ def main() -> None:
         "latest_rollback_status": str(weekly_summary["rollback_status"]),
         "latest_rollback_reason": str(weekly_summary["rollback_reason"]),
         "latest_metrics_by_bet_type": latest_mbt_summary,
+        "rolling_stability": rolling_stability,
         "entries": entries_sorted,
     }
     progress_path.write_text(json.dumps(progress_out, ensure_ascii=False, indent=2), encoding="utf-8")
