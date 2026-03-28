@@ -25,11 +25,11 @@
 
 ### P0-2. 第1段バンドル再生成（profitability）— 完了（2026-03-25）
 
-| 項目     | 内容                                                                                                                                                                                                                         |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 目的     | 正本 T67 設定で walk-forward 完走し、`artifacts/models/` に **ranker 付きバンドル**を書き出す。                                                                                                                             |
-| 前提     | LAN 上 PostgreSQL に接続可能（`profitability_runner` が DB を参照する）。                                                                                                                                                    |
-| 手順     | リポジトリルートで実行する。                                                                                                                                                                                                 |
+| 項目 | 内容                                                                                            |
+| ---- | ----------------------------------------------------------------------------------------------- |
+| 目的 | 正本 T67 設定で walk-forward 完走し、`artifacts/models/` に **ranker 付きバンドル**を書き出す。 |
+| 前提 | LAN 上 PostgreSQL に接続可能（`profitability_runner` が DB を参照する）。                       |
+| 手順 | リポジトリルートで実行する。                                                                    |
 
 ```bash
 uv run python -m vanguard.analysis.profitability_runner \
@@ -37,8 +37,8 @@ uv run python -m vanguard.analysis.profitability_runner \
 ```
 
 | 実施結果 | `profitability_runner` 完走。ログに「補助 ranker を保存」を確認。`artifacts/models/stage1_ranking_aux.json` および `stage1_ranker.joblib` 等を更新。ラン出力: `artifacts/backtest/unified_opt_best_t67_fsd21/20260325-013423/`。`decision=PASS`。 |
-| 完了条件 | ログに「補助 ranker を保存」相当が出る。`artifacts/models/stage1_ranking_aux.json` が存在する。                                                                                                                              |
-| 参照     | `docs/analysis/t67-operational-readiness.md` トラック B                                                                                                                                                                      |
+| 完了条件 | ログに「補助 ranker を保存」相当が出る。`artifacts/models/stage1_ranking_aux.json` が存在する。 |
+| 参照 | `docs/analysis/t67-operational-readiness.md` トラック B |
 
 ### P0-3. オフライン整合の確認（テスト）— 完了（2026-03-24）
 
@@ -116,7 +116,24 @@ uv run python -m vanguard.analysis.profitability_runner \
 
 **P2-2 Phase 1.5 着手済み(2026-03-24)**: `/monitoring` に実行コマンドセクションを追加。週次パイプライン・多週 shadow 監査のコマンドを直近週から算出した次週で表示し、コピーボタンでクリップボードにコピー可能。
 
-**P2-1 着手済み(2026-03-25)**: ローリング採用ゲートを統合最適化に組み込んだ。`compute_rolling_acceptance_penalty`（`profitability_runner`）で月曜アンカーの連続 N 週窓ごとに `_judge_acceptance` を適用し、窓の件数下限は `[acceptance] rolling_min_bets` または `min_bets` の評価期間への比例。`model_reoptimizer` では `--rolling-gate-weeks N`（`e2e` + `--single-window`、既定 0）。事後検証: `uv run task analysis:check-rolling -- ...`。テスト: `tests/unit/test_rolling_acceptance.py`。DoD は `--rolling-gate-weeks 8` 付き study と `rolling_n_fail_w1=0` の確認が残る。
+**P2-1 着手済み(2026-03-25)**: ローリング採用ゲートを統合最適化に組み込んだ。`compute_rolling_acceptance_penalty`（`profitability_runner`）で月曜アンカーの連続 N 週窓ごとに `_judge_acceptance` を適用し、窓の件数下限は `[acceptance] rolling_min_bets` または `min_bets` の評価期間への比例。`model_reoptimizer` では `--rolling-gate-weeks N`（`e2e` + `--single-window`、既定 0）。事後検証: `uv run task analysis:check-rolling -- ...`。テスト: `tests/unit/test_rolling_acceptance.py`。
+
+**P2-1 8 週ゲート study 実行(2026-03-28)**: T67 近傍（`--anchor-config unified_opt_best_t67_fsd21.toml --relative-span 0.2`）で `--rolling-gate-weeks 8` 付き 30 trial を実行した。**全 trial で `rolling_n_fail_w1` >= 103（133 窓中）であり、DoD（`rolling_n_fail_w1=0`）は未達**。best trial（#2）: `n_bets=346`、`roi3=1.086`、`selection_score=0.267`、`rolling_n_fail=103`。T67 近傍 ±20% の探索ではローリング 8 週ゲートを満たすパラメータ領域が存在しないことを確認した。成果物: `artifacts/unified_opt/rolling_gate8_run/`（`summary.json`、`unified_trials.csv`、`best_unified_config.toml`）、`artifacts/unified_opt/study_rolling_gate8.db`。実行コマンド:
+
+```bash
+uv run task analysis:model-reopt -- \
+  --config-2024-2025 configs/backtest/unified_opt_long_oof_2023_2026w11.toml \
+  --objective-mode e2e --single-window --rolling-gate-weeks 8 \
+  --trials 30 --anchor-config configs/backtest/unified_opt_best_t67_fsd21.toml \
+  --relative-span 0.2 \
+  --storage "sqlite:///artifacts/unified_opt/study_rolling_gate8.db" \
+  --study-name unified_optimization_rolling_gate8 \
+  --output-root artifacts/unified_opt/rolling_gate8_run
+```
+
+事後検証（ベースライン T67 `predictions.csv` に対する 8 週 strict）でも `rolling_n_fail=111` で終了コード 1 を確認済み。**次のアクション候補**: (a) アンカーなし広域探索、(b) ゲート条件の緩和（窓件数下限・許容 fail 数）、(c) 4 週ゲートへのフォールバック。方針は `roadmap.md` M1 と同期して判断する。
+
+**P2-2 Phase 2 着手済み(2026-03-28)**: 週次パイプラインの **API 起動**機能を追加した。`POST /api/monitoring/jobs/weekly-pipeline`（202 Accepted）で `uv run task analysis:run-weekly-pipeline` をバックグラウンド subprocess として起動し、`GET /api/monitoring/jobs/{job_id}` でジョブ状態（status / exit_code / log_tail）をポーリングできる。**既定では無効**であり、`.env` に `VANGUARD_MONITORING_JOBS_ENABLED=true` を設定した環境でのみ動作する。パス検証（`configs/backtest/` / `artifacts/confirmed_odds/` 配下のみ許可、`..` 禁止）によるセキュリティガードを実装している。フロントエンド `/monitoring` ページに起動ボタン・2 秒ポーリング・ログ末尾表示を追加した。テスト: `tests/unit/test_monitoring_api.py` に 403 / 422 / 起動成功の 3 件を追加。品質ゲート全パス。変更ファイル: `src/vanguard/config.py`、`src/vanguard/models/monitoring_job.py`（新規）、`src/vanguard/services/monitoring_job_service.py`（新規）、`src/vanguard/api/routes/monitoring.py`、`frontend/src/lib/api-client.ts`、`frontend/src/app/monitoring/page.tsx`、`tests/unit/test_monitoring_api.py`、`artifacts/openapi/openapi.json`、`frontend/src/lib/types.generated.ts`。
 
 ---
 

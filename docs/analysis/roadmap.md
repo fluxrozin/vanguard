@@ -339,7 +339,7 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 - 主要タスク:
   1. 週次実行での `n_bets` 蓄積と監査
   2. ~~Stage 2 特徴量 A/B の最終採否確定~~ — **統合最適化で確定（§3.7 参照）**
-  3. ローリング制約を含む再最適化（**2026-03-25**: `model_reoptimizer --rolling-gate-weeks` と `compute_rolling_acceptance_penalty` を実装済み。**残**: 8 週ゲート付きで study を再実行し、最良 trial で `rolling_n_fail_w1=0` を確認する）
+  3. ローリング制約を含む再最適化（**2026-03-25**: `model_reoptimizer --rolling-gate-weeks` と `compute_rolling_acceptance_penalty` を実装済み。**2026-03-28**: T67 近傍 ±20% で `--rolling-gate-weeks 8` 付き 30 trial を実行。全 trial で `rolling_n_fail_w1` >= 103 であり DoD 未達。成果物: `artifacts/unified_opt/rolling_gate8_run/`。**次の判断**: 広域探索・ゲート条件緩和・4 週フォールバックのいずれかを選択する）
   4. ~~統合最適化結果の seed 頑健性検証（§3.7.6 Phase A）~~ — **完了（2026-03-22、§3.7.7）**
   5. 安定性確認後の本番パイプラインへの組み込み（**Trial 67 ベース**）— 第2段メタ主レーンは **2026-03-24 合議 D1**で T67 reopt TOML に更新済み。運用では週次監査・ガードの継続確認が残る
 - DoD:

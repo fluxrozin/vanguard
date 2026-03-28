@@ -151,6 +151,7 @@ uv run task analysis:run-weekly-shadow-batch -- \
    ```
 
    違反窓があると終了コード 1 となる。ローリング窓の件数下限は `[acceptance] rolling_min_bets` があればその固定値、なければ `min_bets * window_weeks / 評価期間週数` を四捨五入した比例値（疎な全期間戦略でも全期間 `min_bets` と密度整合）。4 週のみの運用ゲートは別途 §7 と整合させて判断する。
+
 3. `n_bets` の運用監査継続
 4. ~~統合最適化結果の seed 頑健性検証~~ — **完了（2026-03-22）**。**Trial 67 を優先**（`STABLE`）、Trial 82 は `UNSTABLE` のため主軸外（§3.7.7）
 5. **Trial 67 ベース**で本番パイプラインへ組み込む

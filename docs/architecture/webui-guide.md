@@ -352,7 +352,7 @@ cp .env.example .env
 - `DB_USER`
 - `DB_PASSWORD`
 - `VANGUARD_UI_PORT`（API 内部公開ポート。DSM リバースプロキシの転送先として利用）
-- `NEXT_PUBLIC_API_URL`（本番公開時は `https://api.keiba-lab.com/api`）
+- `NEXT_PUBLIC_API_URL`（本番公開時は `https://keiba-lab.com/api`）
 
 ### §5. 起動手順
 
@@ -366,7 +366,7 @@ docker compose up -d --build
 
 - Frontend（内部確認用）: `http://127.0.0.1:3000`
 - API（内部確認用）: `http://127.0.0.1:${VANGUARD_UI_PORT:-8000}`
-- 利用者向け公開先: `https://keiba-lab.com/`（Frontend）および `https://api.keiba-lab.com/`（API）
+- 利用者向け公開先: `https://keiba-lab.com/`（Frontend + API proxy 統合）
 
 #### 5-2. ログを確認する
 
@@ -433,6 +433,17 @@ docker compose up -d --build
 #### 7-4. 週次メタモデル・補正パイプライン（CLI と Web UI の境界）
 
 Web UI は **当日の予測表示・戦略表示**が主である。**第2段メタモデルの週次再学習**、**補正係数推定**は **ホスト上の CLI**（`uv run task analysis:run-weekly-pipeline`）で実施する。**`mvp_weekly` 進捗の表示**は Web UI の `/monitoring` ページ（`GET /api/monitoring/weekly/progress`、`GET /api/monitoring/weekly/latest`）で行う。手順・閾値・shadow の扱いの正本は **`docs/analysis/operations-guide.md`**（Part 1 週次標準運用）である。**週次を含む「いま実行する作業の並び」**は **`docs/analysis/next-actions.md` の P1** を参照する。
+
+**API からの週次パイプライン起動 (Phase 2, 2026-03-28)**:
+
+`/monitoring` ページから週次パイプラインを起動できる（オプション機能）。
+
+- **API**: `POST /api/monitoring/jobs/weekly-pipeline` (202 Accepted)、`GET /api/monitoring/jobs/{job_id}`
+- **有効化**: `.env` に `VANGUARD_MONITORING_JOBS_ENABLED=true` を設定すること（既定 false）
+- **前提**: API コンテナの cwd がリポジトリルートであること（`uv run task` を実行するため）
+- **セキュリティ**: `run_config_path` は `configs/backtest/` 配下、`confirmed_odds_source` は `artifacts/confirmed_odds/` 配下のみ許可。`..` を含むパスは拒否する
+- **UI**: `/monitoring` ページに起動ボタンがあり、2 秒ポーリングでジョブ状態（status / exit_code / log_tail）を表示する
+- **注意**: 本機能は開発・運用補助用である。本番の無人実行には引き続き CLI を正本とすること
 
 運用者向けメモ:
 
@@ -737,6 +748,36 @@ ssh -p 15722 -o BatchMode=yes deploy@ssh.keiba-lab.com "echo ok"
   - ISP の利用可能ポート範囲に含まれる番号かを再確認する
 - `Permission denied (publickey)` が出る:
   - 接続元に秘密鍵が存在するか、NAS 側 `~/.ssh/authorized_keys` に対応する公開鍵が登録されているか確認する
+
+### §11-A. Cloudflare Access による認証 (2026-03-28 設定済み)
+
+Web UI 全体に対して Cloudflare Access (Zero Trust) によるアクセス制御を設定している。コード変更は不要である。
+
+#### 構成
+
+- **保護対象**: `keiba-lab.com` (Tunnel 経由の全パス)
+- **認証方式**: One-time PIN (メール OTP)
+- **ポリシー**: 指定メールアドレスのみ Allow
+- **セッション期間**: 24 時間
+
+#### 設定場所
+
+Cloudflare One ダッシュボード → Access → Applications → `Vanguard Web` (Self-hosted)
+
+#### 動作
+
+- Tunnel 経由 (`https://keiba-lab.com/`) のアクセスには Cloudflare の認証画面が表示される
+- LAN 内の直接アクセス (`http://192.168.1.50:3000`) は認証なしで通る (Tunnel を経由しないため)
+- 認証セッションは Cookie で管理され、24 時間有効である
+- API proxy (`/api/...`) も同一ドメインであるため、認証済みセッションで透過する
+
+#### OTP トラブルシューティング
+
+「This One-Time Pin has already been used!」エラーが出る場合:
+
+- メールセキュリティツール (Safe Links 等) がメール内リンクを自動クリックし、PIN を消費している可能性がある
+- 対処: メール内のリンクを無視し、**6 桁の PIN のみを手入力**する
+- それでも解決しない場合は Google / GitHub ログインへの切り替えを検討する (Cloudflare One → Settings → Authentication から追加可能)
 
 ### §12. CI/CD 運用（GitHub Actions + NAS）
 
