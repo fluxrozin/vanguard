@@ -73,6 +73,9 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 14. **特徴量改善（Phase C 合成特徴量）（2026-03-30）**: 重要度 0 の 4 特徴量（`discourse_eval_ord`, `nk_stable_eval_ord`, `nk_training_eval_ord`, `extra_eval_composite`）をモデル特徴量リストから除外し、5 個の新合成特徴量（`weather_ord`, `running_style_ord`, `market_consensus`, `odds_deviation`, `weight_per_distance`）を追加。バックテストで **ROI 1.38 → 1.82（+32%）、Sharpe 3.98 → 10.95（+175%）**の劇的改善を確認。`running_style_ord`（重要度 2 位）、`odds_deviation`（5 位）、`market_consensus`（6 位）が上位に浮上
 15. **週次パイプライン 7 券種対応（2026-03-30）**: `run_weekly_pipeline.py` に trio/trifecta ペイアウトローダーを追加し、ポートフォリオ監査に校正器ロードを統合
 16. **Web UI 7 券種対応（2026-03-30）**: `bet-types.ts` に三連複/三連単ラベルを追加、チケット表示の 3 頭対応（`formatTicketSelection`, `buildTicketKey`, `formatPatInstruction`）、OpenAPI 型の再生成（`types.generated.ts` に `horse_number_3`/`horse_name_3`/7 値 `bet_type` union が反映）
+17. **P2-2 Phase 2 監視画面拡充（2026-03-30）**: 券種別指標カード（ROI/的中率/件数）を `/monitoring` に追加。`BetTypeMetrics` 型を API クライアントに追加
+18. **P2-5 回帰テスト強化（2026-03-30）**: predictions パスの動的解決（デプロイモデル feature_columns 照合）、HARD/SOFT 2 段階許容差（0.30/0.10）、合成特徴量ユニットテスト 7 件追加、リアルタイム推論パスのバグ修正（DB スキーマ追随 + 条件別成績 7 カラム補完）
+19. **P3-7 Web UI コンポーネントリファクタ（2026-03-30）**: レース詳細ページ `page.tsx`（791 行）を 3 ファイルに分割 — `page.tsx`（309 行）+ `prediction-result-card.tsx`（255 行）+ `format-utils.ts`（203 行）。PAT 指示・NO_BET 表示・戦略サマリをコンポーネント化
 
 ### 3.4 誤認防止メモ（達成済み）
 
