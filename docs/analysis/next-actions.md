@@ -25,14 +25,14 @@
 
 ### P0-2. 第1段バンドル再生成（profitability）— 完了（2026-03-25）
 
-| 項目     | 内容                                                                                                                                                                                                                                           |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 目的     | 正本 T67 設定で walk-forward 完走し、`artifacts/models/` に **ranker 付きバンドル**を書き出す。                                                                                                                                                |
-| 前提     | LAN 上 PostgreSQL に接続可能（`profitability_runner` が DB を参照する）。                                                                                                                                                                      |
-| 手順     | `uv run python -m vanguard.analysis.profitability_runner --config configs/backtest/unified_opt_best_t67_fsd21.toml`                                                                                                                            |
+| 項目     | 内容                                                                                                                                                                                                                                              |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 目的     | 正本 T67 設定で walk-forward 完走し、`artifacts/models/` に **ranker 付きバンドル**を書き出す。                                                                                                                                                   |
+| 前提     | LAN 上 PostgreSQL に接続可能（`profitability_runner` が DB を参照する）。                                                                                                                                                                         |
+| 手順     | `uv run python -m vanguard.analysis.profitability_runner --config configs/backtest/unified_opt_best_t67_fsd21.toml`                                                                                                                               |
 | 実施結果 | `profitability_runner` 完走。ログに「補助 ranker を保存」を確認。`artifacts/models/stage1_ranking_aux.json` および `stage1_ranker.joblib` 等を更新。ラン出力: `artifacts/backtest/unified_opt_best_t67_fsd21/20260325-013423/`。`decision=PASS`。 |
-| 完了条件 | ログに「補助 ranker を保存」相当が出る。`artifacts/models/stage1_ranking_aux.json` が存在する。                                                                                                                                                |
-| 参照     | `docs/analysis/t67-operational-readiness.md` トラック B                                                                                                                                                                                        |
+| 完了条件 | ログに「補助 ranker を保存」相当が出る。`artifacts/models/stage1_ranking_aux.json` が存在する。                                                                                                                                                   |
+| 参照     | `docs/analysis/t67-operational-readiness.md` トラック B                                                                                                                                                                                           |
 
 ### P0-3. オフライン整合の確認（テスト）— 完了（2026-03-24）
 

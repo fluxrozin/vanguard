@@ -506,7 +506,7 @@ _SQL_DISCOURSE_EVAL_SINGLE = """
 SELECT
     ree.race_id,
     ree.horse_number,
-    ree.discourse_evaluation,
+    ree.kb_discourse_evaluation AS discourse_evaluation,
     ree.nk_stable_evaluation,
     ree.nk_training_evaluation
 FROM race_entries_extra ree

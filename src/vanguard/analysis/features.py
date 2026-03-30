@@ -477,7 +477,7 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     out = df.copy()
 
     # DB ドライバ由来で object 列に Decimal が混在することがあるため先に正規化する
-    object_cols = out.select_dtypes(include=["object"]).columns
+    object_cols = out.select_dtypes(include=["object", "string"]).columns
     for col in object_cols:
         non_null = out[col].dropna()
         if non_null.empty:

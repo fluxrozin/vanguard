@@ -73,33 +73,33 @@
 
 ### 3.7 DM / discourse / interactions（評価・交互作用）
 
-| 特徴量                        | 意味                              | 主な由来/算出                                         |
-| ----------------------------- | --------------------------------- | ----------------------------------------------------- |
-| `post_dm_rank`                | 事前DM予想順位                    | `race_entries`/補助テーブル                           |
-| `discourse_eval_ord`          | ~~競馬ブック談話評価の序数化~~    | **モデル入力から除外（2026-03-30）**: 重要度 0。`build_features()` で算出は維持（派生元） |
-| `nk_stable_eval_ord`          | ~~netkeiba厩舎評価の序数化~~      | **モデル入力から除外（2026-03-30）**: 重要度 0。同上    |
-| `nk_training_eval_ord`        | ~~netkeiba調教評価の序数化~~      | **モデル入力から除外（2026-03-30）**: 重要度 0。同上  |
+| 特徴量                        | 意味                              | 主な由来/算出                                                                                                   |
+| ----------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `post_dm_rank`                | 事前DM予想順位                    | `race_entries`/補助テーブル                                                                                     |
+| `discourse_eval_ord`          | ~~競馬ブック談話評価の序数化~~    | **モデル入力から除外（2026-03-30）**: 重要度 0。`build_features()` で算出は維持（派生元）                       |
+| `nk_stable_eval_ord`          | ~~netkeiba厩舎評価の序数化~~      | **モデル入力から除外（2026-03-30）**: 重要度 0。同上                                                            |
+| `nk_training_eval_ord`        | ~~netkeiba調教評価の序数化~~      | **モデル入力から除外（2026-03-30）**: 重要度 0。同上                                                            |
 | `extra_eval_composite`        | ~~評価系3項目の合成スコア~~       | **モデル入力から除外（2026-03-30）**: 重要度 0。派生特徴量（`extra_eval_vs_market` 等）の中間値として算出は維持 |
-| `extra_eval_vs_market`        | 評価合成と市場評価のギャップ      | `extra_eval_composite` とオッズ系から生成             |
-| `extra_eval_x_odds_rank`      | 評価合成×オッズ順位の交互作用     | `build_features()` で生成                             |
-| `jockey_course_edge`          | 騎手コース適性の優位度            | 騎手成績とコース文脈の交互作用                        |
-| `front_runner_short_straight` | 先行脚質×短直線コースの適合度     | `horse_front_runner_prob` とコース種別の交互作用      |
-| `ability_vs_market`           | 能力推定と市場確率のギャップ      | 統計特徴と `implied_prob` の差分系                    |
-| `track_type`                  | 芝/ダート等のコース種別エンコード | `track_cd` から生成                                   |
-| `track_condition_ord`         | 馬場状態の序数化                  | `track_condition_cd` をマップ                         |
-| `sex_encoded`                 | 性別コードの数値化                | `horse_sex_cd` をマップ                               |
+| `extra_eval_vs_market`        | 評価合成と市場評価のギャップ      | `extra_eval_composite` とオッズ系から生成                                                                       |
+| `extra_eval_x_odds_rank`      | 評価合成×オッズ順位の交互作用     | `build_features()` で生成                                                                                       |
+| `jockey_course_edge`          | 騎手コース適性の優位度            | 騎手成績とコース文脈の交互作用                                                                                  |
+| `front_runner_short_straight` | 先行脚質×短直線コースの適合度     | `horse_front_runner_prob` とコース種別の交互作用                                                                |
+| `ability_vs_market`           | 能力推定と市場確率のギャップ      | 統計特徴と `implied_prob` の差分系                                                                              |
+| `track_type`                  | 芝/ダート等のコース種別エンコード | `track_cd` から生成                                                                                             |
+| `track_condition_ord`         | 馬場状態の序数化                  | `track_condition_cd` をマップ                                                                                   |
+| `sex_encoded`                 | 性別コードの数値化                | `horse_sex_cd` をマップ                                                                                         |
 
 ### 3.8 synthetic（合成特徴量、`include_synthetic=True`）— 2026-03-30 新設
 
 `get_feature_columns(include_synthetic=True)` で追加される合成特徴量群。DB の未使用高充填カラムから派生させたものであり、既存の DB 統計カラムへの依存がないため情報漏洩リスクが低い。
 
-| 特徴量               | 意味                                     | 主な由来/算出                                                                                               | 充填率の根拠                  |
-| -------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| `weather_ord`        | 天候コードの序数化（晴→良→…→大雨）       | `races.weather_cd` を `_WEATHER_ORD_MAP` でマップ                                                           | `weather_cd` 充填率 95%+      |
-| `running_style_ord`  | 脚質コードの序数化（逃→先→差→追→自在）   | `race_entries.running_style_type` を `_RUNNING_STYLE_ORD_MAP` でマップ                                      | `running_style_type` 充填率 92%+ |
-| `market_consensus`   | レース内インプライド確率の標準偏差        | `implied_prob` の race 内 `std()`。市場の合意度（低い=混戦、高い=本命集中）を数値化                         | `implied_prob` 由来（オッズ） |
-| `odds_deviation`     | 対数オッズのレース平均からの偏差          | `log_odds - mean(log_odds per race)`。レース文脈内での相対的なオッズ位置                                    | `log_odds` 由来（オッズ）     |
-| `weight_per_distance` | 斤量÷距離（負荷密度）                    | `impost_weight / distance`。長距離での斤量影響を正規化                                                      | 両カラムとも充填率 99%+       |
+| 特徴量                | 意味                                   | 主な由来/算出                                                                       | 充填率の根拠                     |
+| --------------------- | -------------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------- |
+| `weather_ord`         | 天候コードの序数化（晴→良→…→大雨）     | `races.weather_cd` を `_WEATHER_ORD_MAP` でマップ                                   | `weather_cd` 充填率 95%+         |
+| `running_style_ord`   | 脚質コードの序数化（逃→先→差→追→自在） | `race_entries.running_style_type` を `_RUNNING_STYLE_ORD_MAP` でマップ              | `running_style_type` 充填率 92%+ |
+| `market_consensus`    | レース内インプライド確率の標準偏差     | `implied_prob` の race 内 `std()`。市場の合意度（低い=混戦、高い=本命集中）を数値化 | `implied_prob` 由来（オッズ）    |
+| `odds_deviation`      | 対数オッズのレース平均からの偏差       | `log_odds - mean(log_odds per race)`。レース文脈内での相対的なオッズ位置            | `log_odds` 由来（オッズ）        |
+| `weight_per_distance` | 斤量÷距離（負荷密度）                  | `impost_weight / distance`。長距離での斤量影響を正規化                              | 両カラムとも充填率 99%+          |
 
 **モデル影響（2026-03-30 バックテスト）**: 追加前後で **ROI 1.38→1.82（+32%）、Sharpe 3.98→10.95（+175%）**を達成。重要度ランキングで `running_style_ord` が 2 位、`odds_deviation` が 5 位、`market_consensus` が 6 位に浮上した。
 

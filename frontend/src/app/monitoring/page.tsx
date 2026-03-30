@@ -5,9 +5,11 @@ import { useCallback, useEffect, useState } from "react";
 import {
   fetchWeeklyLatest,
   fetchWeeklyProgress,
+  type BetTypeMetrics,
   type RollingStability,
   type WeeklyProgressSummary,
 } from "@/lib/api-client";
+import { BET_TYPE_LABELS } from "@/lib/bet-types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -132,6 +134,94 @@ function RollingStabilityCard({
             ))}
           </div>
         )}
+      </CardContent>
+    </Card>
+  );
+}
+
+const BET_TYPE_ORDER = [
+  "win",
+  "show",
+  "wide",
+  "quinella",
+  "exacta",
+  "trio",
+  "trifecta",
+] as const;
+
+function BetTypeMetricsCard({
+  metrics,
+}: {
+  metrics: Record<string, BetTypeMetrics> | null | undefined;
+}) {
+  if (!metrics || Object.keys(metrics).length === 0) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>券種別指標（直近週）</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground text-sm">
+            データなし（券種別監査が実行されると表示される）
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const sortedKeys = BET_TYPE_ORDER.filter((k) => k in metrics);
+  const remaining = Object.keys(metrics)
+    .filter((k) => !sortedKeys.includes(k as (typeof BET_TYPE_ORDER)[number]))
+    .sort();
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>券種別指標（直近週）</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b text-left">
+                <th className="pr-4 pb-2 font-medium">券種</th>
+                <th className="pr-4 pb-2 text-right font-medium">件数</th>
+                <th className="pr-4 pb-2 text-right font-medium">ROI</th>
+                <th className="pb-2 text-right font-medium">的中率</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...sortedKeys, ...remaining].map((key) => {
+                const m = metrics[key];
+                if (!m) return null;
+                const label =
+                  BET_TYPE_LABELS[key as keyof typeof BET_TYPE_LABELS] ?? key;
+                const roiColor =
+                  m.roi >= 1.0
+                    ? "text-emerald-600"
+                    : m.roi >= 0.8
+                      ? "text-amber-600"
+                      : "text-red-600";
+                return (
+                  <tr key={key} className="border-b last:border-0">
+                    <td className="py-1.5 pr-4">{label}</td>
+                    <td className="py-1.5 pr-4 text-right tabular-nums">
+                      {m.n_bets}
+                    </td>
+                    <td
+                      className={`py-1.5 pr-4 text-right font-medium tabular-nums ${roiColor}`}
+                    >
+                      {m.roi.toFixed(4)}
+                    </td>
+                    <td className="py-1.5 text-right tabular-nums">
+                      {(m.hit_rate * 100).toFixed(1)}%
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </CardContent>
     </Card>
   );
@@ -316,6 +406,10 @@ export default function MonitoringPage() {
       </Card>
 
       <RollingStabilityCard stability={progress?.rolling_stability ?? null} />
+
+      <BetTypeMetricsCard
+        metrics={progress?.latest_metrics_by_bet_type ?? null}
+      />
 
       <Card>
         <CardHeader>
