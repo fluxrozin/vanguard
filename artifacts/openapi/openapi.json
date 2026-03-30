@@ -592,7 +592,9 @@
                   "SHOW_EV_BELOW_THRESHOLD",
                   "WIDE_EV_BELOW_THRESHOLD",
                   "QUINELLA_EV_BELOW_THRESHOLD",
-                  "EXACTA_EV_BELOW_THRESHOLD"
+                  "EXACTA_EV_BELOW_THRESHOLD",
+                  "TRIO_EV_BELOW_THRESHOLD",
+                  "TRIFECTA_EV_BELOW_THRESHOLD"
                 ]
               },
               {
@@ -636,7 +638,9 @@
                     "SHOW_EV_BELOW_THRESHOLD",
                     "WIDE_EV_BELOW_THRESHOLD",
                     "QUINELLA_EV_BELOW_THRESHOLD",
-                    "EXACTA_EV_BELOW_THRESHOLD"
+                    "EXACTA_EV_BELOW_THRESHOLD",
+                    "TRIO_EV_BELOW_THRESHOLD",
+                    "TRIFECTA_EV_BELOW_THRESHOLD"
                   ]
                 },
                 "propertyNames": {
@@ -645,7 +649,9 @@
                     "show",
                     "wide",
                     "quinella",
-                    "exacta"
+                    "exacta",
+                    "trio",
+                    "trifecta"
                   ]
                 },
                 "type": "object"
@@ -668,7 +674,9 @@
                     "show",
                     "wide",
                     "quinella",
-                    "exacta"
+                    "exacta",
+                    "trio",
+                    "trifecta"
                   ]
                 },
                 "type": "object"
@@ -691,7 +699,9 @@
                     "show",
                     "wide",
                     "quinella",
-                    "exacta"
+                    "exacta",
+                    "trio",
+                    "trifecta"
                   ]
                 },
                 "type": "object"
@@ -718,7 +728,9 @@
                     "show",
                     "wide",
                     "quinella",
-                    "exacta"
+                    "exacta",
+                    "trio",
+                    "trifecta"
                   ]
                 },
                 "type": "object"
@@ -898,7 +910,9 @@
                   "SHOW_EV_BELOW_THRESHOLD",
                   "WIDE_EV_BELOW_THRESHOLD",
                   "QUINELLA_EV_BELOW_THRESHOLD",
-                  "EXACTA_EV_BELOW_THRESHOLD"
+                  "EXACTA_EV_BELOW_THRESHOLD",
+                  "TRIO_EV_BELOW_THRESHOLD",
+                  "TRIFECTA_EV_BELOW_THRESHOLD"
                 ]
               },
               {
@@ -942,7 +956,9 @@
                     "SHOW_EV_BELOW_THRESHOLD",
                     "WIDE_EV_BELOW_THRESHOLD",
                     "QUINELLA_EV_BELOW_THRESHOLD",
-                    "EXACTA_EV_BELOW_THRESHOLD"
+                    "EXACTA_EV_BELOW_THRESHOLD",
+                    "TRIO_EV_BELOW_THRESHOLD",
+                    "TRIFECTA_EV_BELOW_THRESHOLD"
                   ]
                 },
                 "propertyNames": {
@@ -951,7 +967,9 @@
                     "show",
                     "wide",
                     "quinella",
-                    "exacta"
+                    "exacta",
+                    "trio",
+                    "trifecta"
                   ]
                 },
                 "type": "object"
@@ -974,7 +992,9 @@
                     "show",
                     "wide",
                     "quinella",
-                    "exacta"
+                    "exacta",
+                    "trio",
+                    "trifecta"
                   ]
                 },
                 "type": "object"
@@ -997,7 +1017,9 @@
                     "show",
                     "wide",
                     "quinella",
-                    "exacta"
+                    "exacta",
+                    "trio",
+                    "trifecta"
                   ]
                 },
                 "type": "object"
@@ -1024,7 +1046,9 @@
                     "show",
                     "wide",
                     "quinella",
-                    "exacta"
+                    "exacta",
+                    "trio",
+                    "trifecta"
                   ]
                 },
                 "type": "object"
@@ -1178,6 +1202,30 @@
             "title": "Horse Name 2",
             "description": "組み合わせ券の2頭目馬名"
           },
+          "horse_number_3": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horse Number 3",
+            "description": "三連系の3頭目馬番"
+          },
+          "horse_name_3": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horse Name 3",
+            "description": "三連系の3頭目馬名"
+          },
           "bet_type": {
             "type": "string",
             "enum": [
@@ -1185,7 +1233,9 @@
               "show",
               "wide",
               "quinella",
-              "exacta"
+              "exacta",
+              "trio",
+              "trifecta"
             ],
             "title": "Bet Type",
             "default": "win"

@@ -18,13 +18,15 @@ if TYPE_CHECKING:
 
 logger = structlog.get_logger()
 
-BetType = Literal["win", "show", "wide", "quinella", "exacta"]
-ALL_BET_TYPES: tuple[BetType, BetType, BetType, BetType, BetType] = (
+BetType = Literal["win", "show", "wide", "quinella", "exacta", "trio", "trifecta"]
+ALL_BET_TYPES: tuple[BetType, ...] = (
     "win",
     "show",
     "wide",
     "quinella",
     "exacta",
+    "trio",
+    "trifecta",
 )
 
 
@@ -49,11 +51,15 @@ class PortfolioParams(BaseModel):
     w_wide: float = 0.2
     w_quinella: float = 0.0
     w_exacta: float = 0.0
+    w_trio: float = 0.0
+    w_trifecta: float = 0.0
     ev_threshold_win: float = 0.0
     ev_threshold_show: float = 0.0
     ev_threshold_wide: float = 0.0
     ev_threshold_quinella: float = 0.0
     ev_threshold_exacta: float = 0.0
+    ev_threshold_trio: float = 0.0
+    ev_threshold_trifecta: float = 0.0
     min_odds_win: float = 1.1
     max_odds_win: float = 80.0
     min_odds_show: float = 1.1
@@ -64,6 +70,10 @@ class PortfolioParams(BaseModel):
     max_odds_quinella: float = 80.0
     min_odds_exacta: float = 1.1
     max_odds_exacta: float = 120.0
+    min_odds_trio: float = 5.0
+    max_odds_trio: float = 500.0
+    min_odds_trifecta: float = 10.0
+    max_odds_trifecta: float = 2000.0
     fixed_bet_amount: int = 100
     max_bet_per_race: int = 2000
     max_bet_per_day: int = 30000
@@ -78,6 +88,14 @@ class PortfolioParams(BaseModel):
     exacta_odds_multiplier: float = 1.6
     quinella_prob_multiplier: float = 7.0
     exacta_prob_multiplier: float = 3.5
+    trio_topk: int = 6
+    trio_odds_multiplier: float = 3.0
+    trio_prob_multiplier: float = 20.0
+    trifecta_topk: int = 6
+    trifecta_odds_multiplier: float = 5.0
+    trifecta_prob_multiplier: float = 10.0
+    odds_slippage_rate_trio: float = 0.05
+    odds_slippage_rate_trifecta: float = 0.08
     enable_domain_decay_odds5to10_pop4to6: bool = False
     domain_decay_odds5to10_pop4to6: float = 1.0
     no_bet: NoBetConfig = Field(default_factory=NoBetConfig)
@@ -103,6 +121,8 @@ class PortfolioParams(BaseModel):
     tau_wide: float = 0.0
     tau_quinella: float = 0.0
     tau_exacta: float = 0.0
+    tau_trio: float = 0.0
+    tau_trifecta: float = 0.0
     use_robust_ev: bool = False
 
 
@@ -141,10 +161,12 @@ def _normalize_weights(params: PortfolioParams) -> dict[str, float]:
         "wide": max(params.w_wide, 0.0),
         "quinella": max(params.w_quinella, 0.0),
         "exacta": max(params.w_exacta, 0.0),
+        "trio": max(params.w_trio, 0.0),
+        "trifecta": max(params.w_trifecta, 0.0),
     }
     total = sum(raw.values())
     if total <= 0:
-        return {"win": 1.0, "show": 0.0, "wide": 0.0, "quinella": 0.0, "exacta": 0.0}
+        return {bt: (1.0 if bt == "win" else 0.0) for bt in raw}
     return {k: v / total for k, v in raw.items()}
 
 
@@ -263,6 +285,17 @@ def _build_single_candidates(
     return out
 
 
+def _safe_pos(val: object) -> int:
+    """post_final_position を安全に int 変換する。NaN は 99 を返す。"""
+    try:
+        v = float(val)  # type: ignore[arg-type]
+        if np.isnan(v):
+            return 99
+        return int(v)
+    except (ValueError, TypeError):
+        return 99
+
+
 def _build_wide_candidates(
     race_df: pd.DataFrame,
     params: PortfolioParams,
@@ -332,7 +365,9 @@ def _build_wide_candidates(
                     "odds_adj": odds_adj,
                     "ev_threshold": params.ev_threshold_wide,
                     "ev_adj": ev_adj,
-                    "is_hit": int((int(r_i["post_final_position"]) <= 3) and (int(r_j["post_final_position"]) <= 3)),
+                    "is_hit": int(
+                        _safe_pos(r_i["post_final_position"]) <= 3 and _safe_pos(r_j["post_final_position"]) <= 3
+                    ),
                     "popularity": max(float(r_i["popularity"]), float(r_j["popularity"])),
                 }
             )
@@ -422,7 +457,7 @@ def _build_quinella_exacta_candidates(
                         "ev_threshold": params.ev_threshold_quinella,
                         "ev_adj": quinella_ev_adj,
                         "is_hit": int(
-                            (int(r_i["post_final_position"]) <= 2) and (int(r_j["post_final_position"]) <= 2)
+                            _safe_pos(r_i["post_final_position"]) <= 2 and _safe_pos(r_j["post_final_position"]) <= 2
                         ),
                         "popularity": max(float(r_i["popularity"]), float(r_j["popularity"])),
                     }
@@ -477,11 +512,156 @@ def _build_quinella_exacta_candidates(
                         "ev_adj": exacta_ev_adj,
                         # 簡易近似: 上位確率馬順を着順順序の代理とする。
                         "is_hit": int(
-                            (int(r_i["post_final_position"]) == 1) and (int(r_j["post_final_position"]) == 2)
+                            _safe_pos(r_i["post_final_position"]) == 1 and _safe_pos(r_j["post_final_position"]) == 2
                         ),
                         "popularity": max(float(r_i["popularity"]), float(r_j["popularity"])),
                     }
                 )
+
+    if not rows:
+        return pd.DataFrame()
+    return pd.DataFrame(rows)
+
+
+def _build_trio_trifecta_candidates(
+    race_df: pd.DataFrame,
+    params: PortfolioParams,
+    *,
+    calibrators: BetTypeCalibrators | None = None,
+) -> pd.DataFrame:
+    """三連複/三連単の候補を生成する.
+
+    pred_proba 上位 topk 頭から組合せ(trio)と順列(trifecta)を列挙し、
+    EV フィルタを通過した候補を返す。
+    """
+    from itertools import combinations, permutations
+
+    from vanguard.analysis.bet_type_calibrator import (
+        predict_trifecta_odds,
+        predict_trifecta_probability,
+        predict_trio_odds,
+        predict_trio_probability,
+    )
+
+    topk = max(params.trio_topk, params.trifecta_topk)
+    base = race_df.sort_values("pred_proba", ascending=False).head(topk).copy()
+    if len(base) < 3:
+        return pd.DataFrame()
+
+    records = base.to_dict("records")
+    rows: list[dict[str, object]] = []
+
+    for r_i, r_j, r_k in combinations(records, 3):
+        p_raw = float(r_i["pred_proba"]) * float(r_j["pred_proba"]) * float(r_k["pred_proba"])
+        h1, h2, h3 = int(r_i["horse_number"]), int(r_j["horse_number"]), int(r_k["horse_number"])
+        trio_key = tuple(sorted([h1, h2, h3]))
+
+        trio_prob = float(
+            predict_trio_probability(
+                calibrators,
+                p_raw,
+                fallback_multiplier=params.trio_prob_multiplier,
+                fallback_cap=0.999,
+            )[0]
+        )
+        trio_base_odds = min(float(r_i["odds"]), float(r_j["odds"]), float(r_k["odds"]))
+        trio_odds_raw = max(
+            params.min_odds_trio,
+            float(
+                predict_trio_odds(
+                    calibrators,
+                    trio_base_odds,
+                    fallback_multiplier=params.trio_odds_multiplier,
+                )[0]
+            ),
+        )
+        slippage_trio = params.odds_slippage_rate_trio
+        trio_odds_adj = trio_odds_raw * (1.0 - slippage_trio)
+        trio_ev_adj = trio_prob * trio_odds_adj - 1.0
+        pos_i = _safe_pos(r_i["post_final_position"])
+        pos_j = _safe_pos(r_j["post_final_position"])
+        pos_k = _safe_pos(r_k["post_final_position"])
+        trio_hit = int(pos_i <= 3 and pos_j <= 3 and pos_k <= 3)
+
+        if (
+            trio_odds_raw <= params.max_odds_trio
+            and trio_ev_adj >= params.ev_threshold_trio
+            and (not params.use_robust_ev or trio_prob * 0.85 * trio_odds_adj >= 1.0 + params.tau_trio)
+        ):
+            rows.append(
+                {
+                    "race_id": r_i["race_id"],
+                    "race_date": r_i["race_date"],
+                    "bet_type": "trio",
+                    "ticket_key": trio_key,
+                    "horse_number": h1,
+                    "horse_number_2": h2,
+                    "horse_number_3": h3,
+                    "p_hit": trio_prob,
+                    "odds_raw": trio_odds_raw,
+                    "odds_adj": trio_odds_adj,
+                    "ev_threshold": params.ev_threshold_trio,
+                    "ev_adj": trio_ev_adj,
+                    "is_hit": trio_hit,
+                    "popularity": max(float(r_i["popularity"]), float(r_j["popularity"]), float(r_k["popularity"])),
+                }
+            )
+
+    for r_i, r_j, r_k in permutations(records, 3):
+        h1, h2, h3 = int(r_i["horse_number"]), int(r_j["horse_number"]), int(r_k["horse_number"])
+        trifecta_key = (h1, h2, h3)
+        p_raw = float(r_i["pred_proba"]) * float(r_j["pred_proba"]) * float(r_k["pred_proba"])
+
+        trifecta_prob = float(
+            predict_trifecta_probability(
+                calibrators,
+                p_raw,
+                fallback_multiplier=params.trifecta_prob_multiplier,
+                fallback_cap=0.999,
+            )[0]
+        )
+        trifecta_base_odds = max(float(r_i["odds"]), float(r_j["odds"]), float(r_k["odds"]))
+        trifecta_odds_raw = max(
+            params.min_odds_trifecta,
+            float(
+                predict_trifecta_odds(
+                    calibrators,
+                    trifecta_base_odds,
+                    fallback_multiplier=params.trifecta_odds_multiplier,
+                )[0]
+            ),
+        )
+        slippage_trifecta = params.odds_slippage_rate_trifecta
+        trifecta_odds_adj = trifecta_odds_raw * (1.0 - slippage_trifecta)
+        trifecta_ev_adj = trifecta_prob * trifecta_odds_adj - 1.0
+        pos_i = _safe_pos(r_i["post_final_position"])
+        pos_j = _safe_pos(r_j["post_final_position"])
+        pos_k = _safe_pos(r_k["post_final_position"])
+        trifecta_hit = int(pos_i == 1 and pos_j == 2 and pos_k == 3)
+
+        if (
+            trifecta_odds_raw <= params.max_odds_trifecta
+            and trifecta_ev_adj >= params.ev_threshold_trifecta
+            and (not params.use_robust_ev or trifecta_prob * 0.85 * trifecta_odds_adj >= 1.0 + params.tau_trifecta)
+        ):
+            rows.append(
+                {
+                    "race_id": r_i["race_id"],
+                    "race_date": r_i["race_date"],
+                    "bet_type": "trifecta",
+                    "ticket_key": trifecta_key,
+                    "horse_number": h1,
+                    "horse_number_2": h2,
+                    "horse_number_3": h3,
+                    "p_hit": trifecta_prob,
+                    "odds_raw": trifecta_odds_raw,
+                    "odds_adj": trifecta_odds_adj,
+                    "ev_threshold": params.ev_threshold_trifecta,
+                    "ev_adj": trifecta_ev_adj,
+                    "is_hit": trifecta_hit,
+                    "popularity": max(float(r_i["popularity"]), float(r_j["popularity"]), float(r_k["popularity"])),
+                }
+            )
 
     if not rows:
         return pd.DataFrame()
@@ -630,6 +810,7 @@ def simulate_window(
             _build_single_candidates(race_df, params, bet_type="show", calibrators=calibrators),
             _build_wide_candidates(race_df, params, calibrators=calibrators),
             _build_quinella_exacta_candidates(race_df, params, calibrators=calibrators),
+            _build_trio_trifecta_candidates(race_df, params, calibrators=calibrators),
         ]
         race_candidates = (
             pd.concat([c for c in candidates if not c.empty], ignore_index=True)

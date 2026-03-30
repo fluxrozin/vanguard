@@ -14,7 +14,7 @@ def clear_cors_env(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.mark.usefixtures("clear_cors_env")
 def test_cors_allow_origins_extra_default() -> None:
-    s = ApiSettings()  # type: ignore[call-arg]
+    s = ApiSettings()
     assert s.cors_allow_origins_extra() == []
 
 
@@ -23,7 +23,7 @@ def test_cors_allow_origins_extra_parsed(monkeypatch: pytest.MonkeyPatch) -> Non
         "VANGUARD_CORS_EXTRA_ORIGINS",
         "https://keiba-lab.com, https://example.com ",
     )
-    s = ApiSettings()  # type: ignore[call-arg]
+    s = ApiSettings()
     assert s.cors_allow_origins_extra() == [
         "https://keiba-lab.com",
         "https://example.com",

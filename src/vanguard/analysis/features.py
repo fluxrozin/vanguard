@@ -78,10 +78,6 @@ _DM_COLS = [
 
 # 談話評価(競馬ブック スクレイピング由来、事前情報)
 _DISCOURSE_COLS = [
-    "discourse_eval_ord",
-    "nk_stable_eval_ord",
-    "nk_training_eval_ord",
-    "extra_eval_composite",
     "extra_eval_vs_market",
     "extra_eval_x_odds_rank",
 ]
@@ -246,6 +242,15 @@ _SIRE_STATS_COLS = [
     "sire_distance_aptitude",
 ]
 
+# Phase C: 合成特徴量(既存カラムの組み合わせから生成)
+_SYNTHETIC_COLS = [
+    "weather_ord",
+    "running_style_ord",
+    "market_consensus",
+    "weight_per_distance",
+    "odds_deviation",
+]
+
 # 全 Tier 2 カラムの統合
 _TIER2_COLS = _RUNNING_STYLE_COLS + _MULTI_RACE_COLS + _CLASS_COLS + _FIELD_COLS + _COURSE_PHYSICS_COLS
 
@@ -361,6 +366,12 @@ _GRADE_ORD: dict[str | None, int] = {
     "A": 9,  # G1
 }
 
+# 天候コード → 序数
+_WEATHER_ORD_MAP: dict[str, int] = {"1": 0, "2": 1, "3": 2, "4": 1}  # 晴=0, 曇/小雨=1, 雨=2
+
+# 脚質タイプ → 序数(1=逃げ, 2=先行, 3=差し, 4=追込)
+_RUNNING_STYLE_ORD_MAP: dict[str, int] = {"1": 0, "2": 1, "3": 2, "4": 3}
+
 # 直線が短い競馬場(course_cd)
 _SHORT_STRAIGHT_COURSES = {"02", "03", "07", "10"}  # 函館, 福島, 中京, 小倉
 
@@ -384,6 +395,7 @@ def get_feature_columns(
     include_burden: bool = True,
     include_cross: bool = False,
     include_sire_stats: bool = False,
+    include_synthetic: bool = False,
 ) -> list[str]:
     """モデルに使用する特徴量カラム名を返す.
 
@@ -401,6 +413,7 @@ def get_feature_columns(
         include_burden: True の場合、物理負荷比率特徴量を含む(3-seed 検証済み)。
         include_cross: True の場合、条件適性信頼性+枠順展開クロス特徴量を含む。
         include_sire_stats: True の場合、種牡馬 PiT 産駒成績特徴量を含む。
+        include_synthetic: True の場合、合成特徴量(天候/脚質/市場コンセンサス等)を含む。
 
     Returns:
         特徴量カラム名のリスト。Target Encoding カラムは含まない
@@ -436,6 +449,8 @@ def get_feature_columns(
         cols = cols + _CROSS_COLS
     if include_sire_stats:
         cols = cols + _SIRE_STATS_COLS
+    if include_synthetic:
+        cols = cols + _SYNTHETIC_COLS
     return cols
 
 
@@ -653,6 +668,30 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
 
     out["bracket_position_ratio"] = out["bracket_number"] / starters_safe
 
+    # --- Phase C: 合成特徴量 ---
+    if "weather_cd" in out.columns:
+        out["weather_ord"] = out["weather_cd"].map(_WEATHER_ORD_MAP).fillna(0).astype(int)
+    else:
+        out["weather_ord"] = 0
+
+    if "running_style_type" in out.columns:
+        out["running_style_ord"] = out["running_style_type"].map(_RUNNING_STYLE_ORD_MAP).fillna(0).astype(int)
+    else:
+        out["running_style_ord"] = 0
+
+    race_odds_std = out.groupby("race_id")["implied_prob"].std()
+    race_odds_std.name = "market_consensus"
+    out = out.merge(race_odds_std, on="race_id", how="left")
+
+    race_log_odds_mean = out.groupby("race_id")["log_odds"].mean()
+    race_log_odds_mean.name = "_race_log_odds_mean"
+    out = out.merge(race_log_odds_mean, on="race_id", how="left")
+    out["odds_deviation"] = out["log_odds"] - out["_race_log_odds_mean"]
+    out = out.drop(columns=["_race_log_odds_mean"])
+
+    dist_safe = out["distance"].clip(lower=100)
+    out["weight_per_distance"] = pd.to_numeric(out["impost_weight"], errors="coerce") / dist_safe * 1000
+
     # --- Phase B: 種牡馬 PiT 産駒成績特徴量 ---
     if "cum_starts" in out.columns:
         cum_starts = pd.to_numeric(out["cum_starts"], errors="coerce")
@@ -725,6 +764,7 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
         include_cross=True,
         include_burden=has_burden,
         include_sire_stats=has_sire,
+        include_synthetic=True,
     )
     present = [c for c in feature_cols if c in out.columns]
     missing = [c for c in feature_cols if c not in out.columns]

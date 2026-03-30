@@ -25,20 +25,14 @@
 
 ### P0-2. 第1段バンドル再生成（profitability）— 完了（2026-03-25）
 
-| 項目 | 内容                                                                                            |
-| ---- | ----------------------------------------------------------------------------------------------- |
-| 目的 | 正本 T67 設定で walk-forward 完走し、`artifacts/models/` に **ranker 付きバンドル**を書き出す。 |
-| 前提 | LAN 上 PostgreSQL に接続可能（`profitability_runner` が DB を参照する）。                       |
-| 手順 | リポジトリルートで実行する。                                                                    |
-
-```bash
-uv run python -m vanguard.analysis.profitability_runner \
-  --config configs/backtest/unified_opt_best_t67_fsd21.toml
-```
-
+| 項目     | 内容                                                                                                                                                                                                                                           |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 目的     | 正本 T67 設定で walk-forward 完走し、`artifacts/models/` に **ranker 付きバンドル**を書き出す。                                                                                                                                                |
+| 前提     | LAN 上 PostgreSQL に接続可能（`profitability_runner` が DB を参照する）。                                                                                                                                                                      |
+| 手順     | `uv run python -m vanguard.analysis.profitability_runner --config configs/backtest/unified_opt_best_t67_fsd21.toml`                                                                                                                            |
 | 実施結果 | `profitability_runner` 完走。ログに「補助 ranker を保存」を確認。`artifacts/models/stage1_ranking_aux.json` および `stage1_ranker.joblib` 等を更新。ラン出力: `artifacts/backtest/unified_opt_best_t67_fsd21/20260325-013423/`。`decision=PASS`。 |
-| 完了条件 | ログに「補助 ranker を保存」相当が出る。`artifacts/models/stage1_ranking_aux.json` が存在する。 |
-| 参照 | `docs/analysis/t67-operational-readiness.md` トラック B |
+| 完了条件 | ログに「補助 ranker を保存」相当が出る。`artifacts/models/stage1_ranking_aux.json` が存在する。                                                                                                                                                |
+| 参照     | `docs/analysis/t67-operational-readiness.md` トラック B                                                                                                                                                                                        |
 
 ### P0-3. オフライン整合の確認（テスト）— 完了（2026-03-24）
 
@@ -106,9 +100,23 @@ uv run python -m vanguard.analysis.profitability_runner \
 | ---- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
 | P2-1 | **M1**: ~~ローリング制約を含む再最適化~~ → ローリング安定性 soft monitor（Sharpe / 平均 ROI 警告）に転換（2026-03-28） | `roadmap.md` M1                                  |
 | P2-2 | **Web UI**: 週次運用フローの UI 完結（現状 CLI 正本）                                                                  | `roadmap.md` North Star、`webui-guide.md`        |
-| P2-3 | **M3**: 馬連・馬単の採用ゲート再挑戦（skip 率分解など）                                                                | `roadmap.md` §3.5〜3.6                           |
+| P2-3 | **M3**: 全 7 券種採用（EV ゲート + DD 30%）— Phase 1〜2 完了、Phase 3（合成特徴量 + 再最適化）進行中（2026-03-30）     | `roadmap.md` M3                                  |
 | P2-4 | **推論**: CatBoost アンサンブル + ranking 併用 trial のバンドル設計                                                    | `model.py` 保存条件、`phase-d-alignment.md`      |
 | P2-5 | **回帰テスト化**: バッチ `predictions.csv` とリアルタイム推論の数値突合を許容差付きで検証し、回帰テストとして固定する  | `t67-operational-readiness.md` §運用上の残タスク |
+
+**P2-3 Phase 1〜2 完了(2026-03-29)**:
+
+- **Phase 1（基盤構築）**: `BetType` を 7 種に拡張、`trio/trifecta` 候補生成（勝率積 + フォールバック倍率）、isotonic 校正インタフェース、MILP 対応、Optuna 探索空間拡張を実装。`max_drawdown` を `-0.30` に緩和
+- **Phase 2（校正・最適化）**: DB 接続して三連複/三連単の校正データセット生成・isotonic 校正器学習を実施。Optuna 100 trial（SQLite RDB storage でレジューム可能）+ 5 seed ロバスト検証を完走。全 seed ROI > 1.47、MaxDD > -0.30 を確認。最適設定を `best_portfolio_config.toml` に反映
+- **インフラ統合**: 週次パイプライン（`run_weekly_pipeline.py`）に trio/trifecta ペイアウトローダー・校正器ロードを追加。Web UI に三連複/三連単ラベル・3 頭チケット表示・PAT 操作説明を追加。OpenAPI 型を再生成
+
+**P2-3 Phase 3 進行中(2026-03-30)**:
+
+- **特徴量改善**: DB カラム充填率分析 → 重要度 0 の 4 特徴量除外（`discourse_eval_ord`, `nk_stable_eval_ord`, `nk_training_eval_ord`, `extra_eval_composite`）+ 5 合成特徴量追加（`weather_ord`, `running_style_ord`, `market_consensus`, `odds_deviation`, `weight_per_distance`）
+- **モデル再学習結果**: バックテストで **ROI 1.38→1.82（+32%）、Sharpe 3.98→10.95（+175%）**を確認。`running_style_ord` が重要度 2 位に浮上
+- **7 券種再最適化**: 新 OOF 予測による再最適化を `nohup` で実行中（`artifacts/portfolio_opt/m3_flow_7bt_synthetic/`、100 trial、約 12 trial 完了）。完了後に旧モデルとの比較判定を実施予定
+- 設定ファイル: `configs/backtest/unified_opt_t67_fsd21_synthetic.toml`（`include_synthetic = true`）
+- OOF 予測: `artifacts/baseline/oof_predictions_2024_2025_synthetic.csv` / `oof_predictions_2023_2024_synthetic.csv`
 
 **P2-5 着手済み(2026-03-24)**: `tests/integration/test_batch_vs_realtime_regression.py` を追加。許容差 0.1、`@pytest.mark.integration`。DB/artifacts が揃う環境で `pytest -m integration` を実行すると検証される。
 

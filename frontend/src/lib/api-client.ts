@@ -155,6 +155,16 @@ export function fetchPredictionByVersion(
   );
 }
 
+/** ローリング安定性モニタの結果 */
+export interface RollingStability {
+  rolling_8w_available: boolean;
+  rolling_8w_n_weeks?: number;
+  rolling_8w_mean_roi?: number;
+  rolling_8w_sharpe?: number;
+  rolling_8w_warn?: boolean;
+  rolling_8w_warn_reasons?: string[];
+}
+
 /** 週次運用進捗（progress.json 要約） */
 export interface WeeklyProgressSummary {
   generated_at?: string;
@@ -168,6 +178,7 @@ export interface WeeklyProgressSummary {
   latest_guardrail_reasons?: string;
   latest_rollback_status?: string;
   latest_rollback_reason?: string;
+  rolling_stability?: RollingStability | null;
 }
 
 export function fetchWeeklyProgress(): Promise<WeeklyProgressSummary> {

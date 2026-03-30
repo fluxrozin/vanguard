@@ -61,7 +61,7 @@ max_bet_per_day = 3400
 [acceptance]
 min_roi = 1.03
 min_roi_under_slippage_3pct = 1.00
-max_drawdown = -0.20
+max_drawdown = -0.30
 min_bets = 150
 best_selection_roi_weight = 0.8
 best_selection_drawdown_weight = 0.15

@@ -75,11 +75,15 @@ def _params_from_trial(trial: optuna.Trial, *, has_calibrators: bool = False) ->
         w_wide=trial.suggest_float("w_wide", 0.0, 0.5),
         w_quinella=trial.suggest_float("w_quinella", 0.0, 0.5),
         w_exacta=trial.suggest_float("w_exacta", 0.0, 0.5),
+        w_trio=trial.suggest_float("w_trio", 0.0, 0.4),
+        w_trifecta=trial.suggest_float("w_trifecta", 0.0, 0.3),
         ev_threshold_win=trial.suggest_float("ev_threshold_win", -0.02, 0.10),
         ev_threshold_show=trial.suggest_float("ev_threshold_show", -0.02, 0.08),
         ev_threshold_wide=trial.suggest_float("ev_threshold_wide", -0.03, 0.12),
         ev_threshold_quinella=trial.suggest_float("ev_threshold_quinella", -0.03, 0.12),
         ev_threshold_exacta=trial.suggest_float("ev_threshold_exacta", -0.03, 0.15),
+        ev_threshold_trio=trial.suggest_float("ev_threshold_trio", -0.05, 0.20),
+        ev_threshold_trifecta=trial.suggest_float("ev_threshold_trifecta", -0.05, 0.30),
         min_odds_win=trial.suggest_float("min_odds_win", 1.1, 3.0),
         max_odds_win=trial.suggest_float("max_odds_win", 8.0, 30.0),
         min_odds_show=trial.suggest_float("min_odds_show", 1.1, 2.0),
@@ -90,6 +94,10 @@ def _params_from_trial(trial: optuna.Trial, *, has_calibrators: bool = False) ->
         max_odds_quinella=trial.suggest_float("max_odds_quinella", 6.0, 60.0),
         min_odds_exacta=trial.suggest_float("min_odds_exacta", 1.1, 3.0),
         max_odds_exacta=trial.suggest_float("max_odds_exacta", 8.0, 80.0),
+        min_odds_trio=trial.suggest_float("min_odds_trio", 3.0, 10.0),
+        max_odds_trio=trial.suggest_float("max_odds_trio", 50.0, 500.0),
+        min_odds_trifecta=trial.suggest_float("min_odds_trifecta", 5.0, 20.0),
+        max_odds_trifecta=trial.suggest_float("max_odds_trifecta", 100.0, 2000.0),
         fixed_bet_amount=trial.suggest_int("fixed_bet_amount", 50, 300, step=10),
         max_bet_per_race=trial.suggest_int("max_bet_per_race", 800, 5000, step=200),
         max_bet_per_day=trial.suggest_int("max_bet_per_day", 6000, 50000, step=1000),
@@ -103,6 +111,14 @@ def _params_from_trial(trial: optuna.Trial, *, has_calibrators: bool = False) ->
         exacta_odds_multiplier=trial.suggest_float("exacta_odds_multiplier", 0.8, 2.4),
         quinella_prob_multiplier=trial.suggest_float("quinella_prob_multiplier", 3.0, 12.0),
         exacta_prob_multiplier=trial.suggest_float("exacta_prob_multiplier", 1.5, 8.0),
+        trio_topk=trial.suggest_int("trio_topk", 3, 8),
+        trio_odds_multiplier=trial.suggest_float("trio_odds_multiplier", 1.5, 6.0),
+        trio_prob_multiplier=trial.suggest_float("trio_prob_multiplier", 10.0, 40.0),
+        trifecta_topk=trial.suggest_int("trifecta_topk", 3, 8),
+        trifecta_odds_multiplier=trial.suggest_float("trifecta_odds_multiplier", 2.0, 10.0),
+        trifecta_prob_multiplier=trial.suggest_float("trifecta_prob_multiplier", 5.0, 20.0),
+        odds_slippage_rate_trio=trial.suggest_float("odds_slippage_rate_trio", 0.02, 0.10),
+        odds_slippage_rate_trifecta=trial.suggest_float("odds_slippage_rate_trifecta", 0.04, 0.15),
         enable_domain_decay_odds5to10_pop4to6=True,
         domain_decay_odds5to10_pop4to6=trial.suggest_float("domain_decay_odds5to10_pop4to6", 0.3, 1.0),
         no_bet=NoBetConfig(
@@ -124,6 +140,8 @@ def _params_from_trial(trial: optuna.Trial, *, has_calibrators: bool = False) ->
         tau_wide=trial.suggest_float("tau_wide", 0.0, 0.05) if use_robust_ev else 0.0,
         tau_quinella=trial.suggest_float("tau_quinella", 0.0, 0.05) if use_robust_ev else 0.0,
         tau_exacta=trial.suggest_float("tau_exacta", 0.0, 0.05) if use_robust_ev else 0.0,
+        tau_trio=trial.suggest_float("tau_trio", 0.0, 0.05) if use_robust_ev else 0.0,
+        tau_trifecta=trial.suggest_float("tau_trifecta", 0.0, 0.05) if use_robust_ev else 0.0,
         use_robust_ev=use_robust_ev,
     )
 
@@ -135,11 +153,15 @@ def _params_from_dict(params: dict[str, int | float | bool]) -> PortfolioParams:
         w_wide=float(params["w_wide"]),
         w_quinella=float(params.get("w_quinella", 0.0)),
         w_exacta=float(params.get("w_exacta", 0.0)),
+        w_trio=float(params.get("w_trio", 0.0)),
+        w_trifecta=float(params.get("w_trifecta", 0.0)),
         ev_threshold_win=float(params["ev_threshold_win"]),
         ev_threshold_show=float(params["ev_threshold_show"]),
         ev_threshold_wide=float(params["ev_threshold_wide"]),
         ev_threshold_quinella=float(params.get("ev_threshold_quinella", 0.0)),
         ev_threshold_exacta=float(params.get("ev_threshold_exacta", 0.0)),
+        ev_threshold_trio=float(params.get("ev_threshold_trio", 0.0)),
+        ev_threshold_trifecta=float(params.get("ev_threshold_trifecta", 0.0)),
         min_odds_win=float(params["min_odds_win"]),
         max_odds_win=float(params["max_odds_win"]),
         min_odds_show=float(params["min_odds_show"]),
@@ -150,6 +172,10 @@ def _params_from_dict(params: dict[str, int | float | bool]) -> PortfolioParams:
         max_odds_quinella=float(params.get("max_odds_quinella", 80.0)),
         min_odds_exacta=float(params.get("min_odds_exacta", 1.1)),
         max_odds_exacta=float(params.get("max_odds_exacta", 120.0)),
+        min_odds_trio=float(params.get("min_odds_trio", 5.0)),
+        max_odds_trio=float(params.get("max_odds_trio", 500.0)),
+        min_odds_trifecta=float(params.get("min_odds_trifecta", 10.0)),
+        max_odds_trifecta=float(params.get("max_odds_trifecta", 2000.0)),
         fixed_bet_amount=int(params["fixed_bet_amount"]),
         max_bet_per_race=int(params["max_bet_per_race"]),
         max_bet_per_day=int(params["max_bet_per_day"]),
@@ -163,6 +189,14 @@ def _params_from_dict(params: dict[str, int | float | bool]) -> PortfolioParams:
         exacta_odds_multiplier=float(params.get("exacta_odds_multiplier", 1.6)),
         quinella_prob_multiplier=float(params.get("quinella_prob_multiplier", 7.0)),
         exacta_prob_multiplier=float(params.get("exacta_prob_multiplier", 3.5)),
+        trio_topk=int(params.get("trio_topk", 6)),
+        trio_odds_multiplier=float(params.get("trio_odds_multiplier", 3.0)),
+        trio_prob_multiplier=float(params.get("trio_prob_multiplier", 20.0)),
+        trifecta_topk=int(params.get("trifecta_topk", 6)),
+        trifecta_odds_multiplier=float(params.get("trifecta_odds_multiplier", 5.0)),
+        trifecta_prob_multiplier=float(params.get("trifecta_prob_multiplier", 10.0)),
+        odds_slippage_rate_trio=float(params.get("odds_slippage_rate_trio", 0.05)),
+        odds_slippage_rate_trifecta=float(params.get("odds_slippage_rate_trifecta", 0.08)),
         enable_domain_decay_odds5to10_pop4to6=bool(params.get("enable_domain_decay_odds5to10_pop4to6", True)),
         domain_decay_odds5to10_pop4to6=float(params.get("domain_decay_odds5to10_pop4to6", 1.0)),
         no_bet=NoBetConfig(
@@ -184,8 +218,23 @@ def _params_from_dict(params: dict[str, int | float | bool]) -> PortfolioParams:
         tau_wide=float(params.get("tau_wide", 0.0)),
         tau_quinella=float(params.get("tau_quinella", 0.0)),
         tau_exacta=float(params.get("tau_exacta", 0.0)),
+        tau_trio=float(params.get("tau_trio", 0.0)),
+        tau_trifecta=float(params.get("tau_trifecta", 0.0)),
         use_robust_ev=bool(params.get("use_robust_ev", False)),
     )
+
+
+def _rebuild_trial_rows(study: optuna.Study) -> list[dict[str, object]]:
+    """完了済み trial から trial_rows を復元する(レジューム用)."""
+    rows: list[dict[str, object]] = []
+    for t in study.trials:
+        if t.state != optuna.trial.TrialState.COMPLETE:
+            continue
+        row: dict[str, object] = {"trial": t.number, "score": t.value, **t.params}
+        for key, val in t.user_attrs.items():
+            row[key] = val
+        rows.append(row)
+    return rows
 
 
 def run_optimization(
@@ -204,11 +253,23 @@ def run_optimization(
     n_jobs: int = 1,
 ) -> None:
     output_root.mkdir(parents=True, exist_ok=True)
+    db_path = output_root / "optuna_study.db"
+    storage = f"sqlite:///{db_path}"
     study = optuna.create_study(
         study_name="portfolio_opt_fixed_prediction",
+        storage=storage,
         direction="maximize",
         sampler=optuna.samplers.TPESampler(seed=seed),
+        load_if_exists=True,
     )
+
+    completed = len([t for t in study.trials if t.state == optuna.trial.TrialState.COMPLETE])
+    remaining = max(0, n_trials - completed)
+    if completed > 0:
+        logger.info("既存の完了済み trial を検出(レジューム)", completed=completed, remaining=remaining)
+    if remaining == 0:
+        logger.info("全 trial 完了済みのためスキップ", n_trials=n_trials)
+    trial_rows = _rebuild_trial_rows(study)
 
     calibrators: BetTypeCalibrators | None = None
     effective_models_dir = models_dir or Path("artifacts/models")
@@ -221,7 +282,6 @@ def run_optimization(
         logger.info("校正モデル未検出のためフォールバックパラメータを探索")
 
     window_to_path = {"2024_2025": input_2024, "2023_2024": input_2023}
-    trial_rows: list[dict[str, object]] = []
 
     def objective(trial: optuna.Trial) -> float:
         params = _params_from_trial(trial, has_calibrators=has_calibrators)
@@ -235,17 +295,22 @@ def run_optimization(
             dd_limit=dd_limit,
             min_bets=min_bets,
         )
-        row: dict[str, object] = {"trial": trial.number, "score": score, **trial.params}
         for _, metric_row in metrics_df.iterrows():
             window = str(metric_row["window"])
-            row[f"{window}_roi3"] = float(metric_row["roi_slippage_3pct"])
-            row[f"{window}_dd"] = float(metric_row["max_drawdown"])
-            row[f"{window}_sharpe"] = float(metric_row["sharpe_ratio"])
-            row[f"{window}_n_bets"] = int(metric_row["n_bets"])
+            trial.set_user_attr(f"{window}_roi3", float(metric_row["roi_slippage_3pct"]))
+            trial.set_user_attr(f"{window}_dd", float(metric_row["max_drawdown"]))
+            trial.set_user_attr(f"{window}_sharpe", float(metric_row["sharpe_ratio"]))
+            trial.set_user_attr(f"{window}_n_bets", int(metric_row["n_bets"]))
+        row: dict[str, object] = {"trial": trial.number, "score": score, **trial.params}
+        for key, val in trial.user_attrs.items():
+            row[key] = val
         trial_rows.append(row)
+        logger.info("trial 完了", trial=trial.number, score=round(score, 4), completed=completed + len(trial_rows))
         return score
 
-    study.optimize(objective, n_trials=n_trials, n_jobs=max(1, n_jobs))
+    if remaining > 0:
+        study.optimize(objective, n_trials=remaining, n_jobs=max(1, n_jobs))
+
     trials_df = pd.DataFrame(trial_rows).sort_values("score", ascending=False)
     trials_df.to_csv(output_root / "portfolio_trials.csv", index=False)
 

@@ -922,9 +922,10 @@ command="/usr/local/bin/deploy-vanguard.sh /volume1/docker/vanguard",no-agent-fo
 - `NO_BET` の場合は `no_bet_reason_label_by_bet_type` と `no_bet_next_action_by_bet_type` を表示し、券種別の見送り理由と次アクションを確認可能にする
 - `NO_BET` でも `reference_tickets` がある場合は「参考候補(購入非推奨)」として表示できる
 - `reference_tickets` の順序は `expected_return_index` 降順、同値時は `confidence` 降順、さらに同値時は `horse_number` 昇順で固定する
-- 券種表示は UI 上で日本語（`単勝` / `複勝` / `ワイド`）に統一する
-- `tickets` / `reference_tickets` は `PredictionTicket` 契約（`horse_number_2`, `horse_name_2` を含む）を満たすこと
-- `bet_type=wide` かつ第2対象馬が存在する場合、UI は `A番 馬名A - B番 馬名B` 形式で表示すること
+- 券種表示は UI 上で日本語に統一する。対応ラベル: `単勝` / `複勝` / `ワイド` / `馬連` / `馬単` / `三連複` / `三連単`（全 7 券種、2026-03-30 拡張）
+- `tickets` / `reference_tickets` は `PredictionTicket` 契約（`horse_number_2`, `horse_name_2`, `horse_number_3`, `horse_name_3` を含む）を満たすこと
+- 2 頭組券種（`wide`, `quinella`, `exacta`）は `A番 馬名A - B番 馬名B` 形式で表示すること
+- 3 頭組券種（`trio`, `trifecta`）は `A番 馬名A - B番 馬名B - C番 馬名C` 形式で表示すること
 
 ### §15. 画面一覧と責務
 
@@ -1053,10 +1054,11 @@ URL 復元規約:
    - 失敗扱いにしない
    - `no_bet_reason` を表示し、データ世代を併記する
    - `reference_tickets` が返る場合は「参考候補(購入非推奨)」として表示する
-   - `reference_tickets` / `tickets` の `wide` は 2 頭組表示を強制する
+   - `reference_tickets` / `tickets` の 2 頭組券種（`wide`, `quinella`, `exacta`）は 2 頭組表示を強制する
+   - `reference_tickets` / `tickets` の 3 頭組券種（`trio`, `trifecta`）は 3 頭組表示を強制する
    - `no_bet_reason_label` と `no_bet_next_action` を表示する
    - `no_bet_reason_label_by_bet_type`, `no_bet_next_action_by_bet_type`, `no_bet_status_by_bet_type` を表示し、券種別の見送り要因・次アクション・運用状態（WARN/STOP）を明示する
-   - 券種名は `単勝` / `複勝` / `ワイド` の日本語表示に統一する
+   - 券種名は `単勝` / `複勝` / `ワイド` / `馬連` / `馬単` / `三連複` / `三連単` の日本語表示に統一する（全 7 券種）
 
 ### §20. 実運用 SLO（Web UI）
 
@@ -1089,6 +1091,7 @@ URL 復元規約:
 5. 主要エラー 3 種（更新失敗/予測失敗/タイムアウト）の表示が確認済み
 6. `decision=NO_BET` の見送り表示と理由表示が確認済み
 7. 券種別見送り理由・次アクション・WARN/STOP（`no_bet_reason_label_by_bet_type`, `no_bet_next_action_by_bet_type`, `no_bet_status_by_bet_type`）の表示が確認済み
-8. 券種名が `単勝` / `複勝` / `ワイド` の日本語表示で統一されている
-9. ワイドが常に 2 頭組表示（`A番 馬名A - B番 馬名B`）で描画される
-10. `strategy_summary.strategy_name` / `n_tickets` / `total_recommended_bet` が表示される
+8. 券種名が `単勝` / `複勝` / `ワイド` / `馬連` / `馬単` / `三連複` / `三連単` の日本語表示で統一されている（全 7 券種）
+9. 2 頭組券種（`wide`, `quinella`, `exacta`）が常に 2 頭組表示で描画される
+10. 3 頭組券種（`trio`, `trifecta`）が常に 3 頭組表示で描画される
+11. `strategy_summary.strategy_name` / `n_tickets` / `total_recommended_bet` が表示される

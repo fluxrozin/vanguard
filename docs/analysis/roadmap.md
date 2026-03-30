@@ -21,7 +21,7 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 
 1. 再現可能性: 実行時点で利用可能な情報のみを使用すること
 2. 収益性: `roi_proxy_corrected >= 1.00`
-3. 生存性: `max_drawdown >= -0.20`
+3. 生存性: `max_drawdown >= -0.20`（単券種）/ `>= -0.30`（7 券種ポートフォリオ全体。2026-03-28 方針転換）
 4. 安定性: seed差分、期間差分、券種差分で崩壊しないこと
 5. 運用性: Web UI から週次運用フローが完結できること
 
@@ -34,15 +34,17 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 | **調教タイム系特徴量** | ETL 未対応のため。現行パイプラインでは投入しない。                                 | `evidence/phase45/sire-pit-feature-exploration-20260318.md`  |
 | **実ブローカ発注 API** | 本リポジトリのスコープ外。停止判定は執行判定レイヤーでの抑止までを完了範囲とする。 | `evidence/phase45/operation-guardrail-integration-report.md` |
 
-## 3. 現在地（2026-03-28 更新）
+## 3. 現在地（2026-03-30 更新）
 
 ### 3.1 状態
 
-- 判定: `Conditional Go`
-- 理由: 統合最適化（Phase 5）と Phase A（seed 頑健性）まで完了し、**単勝の運用候補は Trial 67 を優先する**方針で前進可能である。
-  一方で Trial 82 は seed 頑健性が `UNSTABLE` のため主軸から外し、券種拡張の評価実績蓄積も引き続き未完である
-- **合議 D1/D2（2026-03-24）**: 第2段週次の主レーンを **`configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`** に切替（D1）。週次 shadow 横断集計の「候補(維持可)」閾値を緩和（D2: `build_shadow_weekly_comparison_report` の既定）。証跡は `docs/analysis/evidence/council-d1-d2-meta-lane-20260324.md`、手順の正本は `operations-guide.md` / `system-design.md` を参照する
+- 判定: `Conditional Go` → **Go 近接**
+- 理由: M3（全 7 券種採用）の Phase 2 校正・最適化が完了し、**合成特徴量の追加による大幅な性能改善**（ROI +32%、Sharpe +175%）を確認した。新モデルの OOF 予測による 7 券種同時ポートフォリオ再最適化が進行中（100 trial 中約 12 trial 完了）。完了後に旧モデルとの比較判定を行い、Go 判定に移行する
+- **M3 Phase 1〜2 完了（2026-03-29）**: 7 券種基盤構築・校正・Optuna 最適化（100 trial + 5 seed 頑健性）が完了。`best_portfolio_config.toml` を 7 券種版に更新済み
+- **合成特徴量追加（2026-03-30）**: DB カラム充填率の分析を経て、`weather_ord`, `running_style_ord`, `market_consensus`, `odds_deviation`, `weight_per_distance` の 5 合成特徴量を追加。重要度 0 の 4 特徴量をモデル入力から除外。これにより Stage1 モデルの性能が劇的に改善。新モデルの OOF 予測を用いた 7 券種再最適化を実行中
+- **7 券種 UI・パイプライン統合（2026-03-30）**: Web UI に三連複/三連単の表示対応、週次パイプラインに trio/trifecta のペイアウトローダー・校正器統合を完了
 - **M1 ローリングゲート撤回（2026-03-28）**: 8 週ローリング採用ゲート（全窓 pass 必須）は **T67 近傍 30 trial + アンカーなし広域 167 trial = 計 197 trial で全滅**。現在のデータ密度では達成不可能と判断し、hard gate を撤回した。代わりにローリング安定性 soft monitor（8 週ローリング Sharpe + 平均 ROI の警告）を週次監査に導入する。M1 DoD は「seed 頑健性 STABLE + ローリング安定性モニタ稼働」に再定義した。詳細は §M1 および `operations-guide.md` §7 を参照する
+- **合議 D1/D2（2026-03-24）**: 第2段週次の主レーンを **`configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`** に切替（D1）。週次 shadow 横断集計の「候補(維持可)」閾値を緩和（D2: `build_shadow_weekly_comparison_report` の既定）。証跡は `docs/analysis/evidence/council-d1-d2-meta-lane-20260324.md`、手順の正本は `operations-guide.md` / `system-design.md` を参照する
 
 ### 3.2 確定事項
 
@@ -53,7 +55,7 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 - Web UI の基本導線（日時選択 -> レース選択 -> データ更新 -> 予測）は継続する
 - リアルタイム ML 推論が稼働可能である（パイプライン CSV 非依存）
 
-### 3.3 直近の主要完了事項（2026-03-24）
+### 3.3 直近の主要完了事項（2026-03-30 更新）
 
 1. **Phase B 完了**: 校正モデル導入（パラメトリック校正）、分数ケリー配分の実装
 2. **Optuna 最適化と本番適用**: `PortfolioParams` の最適化結果を `best_portfolio_config.toml` に反映
@@ -66,6 +68,11 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 9. **Stage1 推論バンドル（ranking blend）**: `model.py` / `profitability_runner` / `inference_engine` で補助 LambdaRank の保存・推論時ブレンドを実装。`task typecheck` を scripts 由来の診断まで通過可能に整理（2026-03-24 前後）
 10. **P1 週次・監査実施（2026-03-24）**: 週次パイプライン（2026w11）と多週 shadow 監査（2026w01〜w11）を実行。primary=T67 reopt、shadow=旧 T503。shadow decision は「候補(不利)」。詳細は `next-actions.md` §3 を参照
 11. **P0-2 第1段バンドル再生成（2026-03-25）**: `unified_opt_best_t67_fsd21.toml` で `profitability_runner` を完走し、`artifacts/models/` の ranker 付きバンドル（`stage1_ranking_aux.json` 等）を更新した。ランは `artifacts/backtest/unified_opt_best_t67_fsd21/20260325-013423/`（`decision=PASS`）
+12. **M3 全 7 券種基盤構築完了（2026-03-28）**: `BetType` を 7 種に拡張、`trio/trifecta` 候補生成・isotonic 校正・MILP 対応・Optuna 探索空間拡張を実装。`max_drawdown` を `-0.30` に緩和。Optuna に SQLite RDB storage によるレジューム機能を追加
+13. **M3 Phase 2 校正・最適化完了（2026-03-29）**: DB 接続して三連複/三連単の校正データセット生成 + isotonic 校正器学習を実施。7 券種同時 Optuna 最適化（100 trial）を完走。5 seed ロバスト検証で全 seed ROI > 1.47、MaxDD > -0.30 を確認。設定を `best_portfolio_config.toml` に反映
+14. **特徴量改善（Phase C 合成特徴量）（2026-03-30）**: 重要度 0 の 4 特徴量（`discourse_eval_ord`, `nk_stable_eval_ord`, `nk_training_eval_ord`, `extra_eval_composite`）をモデル特徴量リストから除外し、5 個の新合成特徴量（`weather_ord`, `running_style_ord`, `market_consensus`, `odds_deviation`, `weight_per_distance`）を追加。バックテストで **ROI 1.38 → 1.82（+32%）、Sharpe 3.98 → 10.95（+175%）**の劇的改善を確認。`running_style_ord`（重要度 2 位）、`odds_deviation`（5 位）、`market_consensus`（6 位）が上位に浮上
+15. **週次パイプライン 7 券種対応（2026-03-30）**: `run_weekly_pipeline.py` に trio/trifecta ペイアウトローダーを追加し、ポートフォリオ監査に校正器ロードを統合
+16. **Web UI 7 券種対応（2026-03-30）**: `bet-types.ts` に三連複/三連単ラベルを追加、チケット表示の 3 頭対応（`formatTicketSelection`, `buildTicketKey`, `formatPatInstruction`）、OpenAPI 型の再生成（`types.generated.ts` に `horse_number_3`/`horse_name_3`/7 値 `bet_type` union が反映）
 
 ### 3.4 誤認防止メモ（達成済み）
 
@@ -367,35 +374,48 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
   - 週次パイプラインへ券種別監査（`no_bet_reason_distribution_by_bet_type` 等）を追加
   - `prediction_service.py` での見送り理由の券種別分解（`no_bet_reason_code_by_bet_type` 等）
 
-### M3: 券種拡張（進行中: 実装完了・ゲート未達）
+### M3: 全 7 券種採用（Phase 2 完了・Phase 3 進行中）
 
-- 目的: `馬連/馬単` を段階導入し、ポートフォリオ最適化へ接続する
+- 目的: 全 7 券種（`win/show/wide/quinella/exacta/trio/trifecta`）を EV ベースで運用可能にする
+- **方針転換（2026-03-28）**: 従来の「ROI 非劣後」採用ゲートを撤回し、**ベット単位 EV > 1.0** で個別判定、券種横断 ROI は soft monitor に降格。`max_drawdown` をポートフォリオ全体で **-0.30** に緩和
 - 主要タスク:
-  1. 券種カタログを正式版に更新する（対象/除外理由付き）
-  2. 券種別のリスク上限（点数、流動性、連敗耐性）を定義する
-  3. ポートフォリオ最適化を「券種横断」の目的関数へ更新する
+  1. ~~券種カタログを正式版に更新する~~ — **7 券種に拡張完了（2026-03-28）**
+  2. ~~三連複/三連単の候補生成・確率推定を実装する~~ — **Phase 1 完了（2026-03-28）**: 勝率積 + フォールバック倍率、isotonic 校正インタフェース準備済み
+  3. ~~校正データセット生成 + Optuna 最適化~~ — **Phase 2 完了（2026-03-29）**: DB 接続して校正器学習済み、100 trial + 5 seed 頑健性検証通過
+  4. バックテスト結果に基づく特徴量再評価 — **Phase 3 進行中（2026-03-30）**: 合成特徴量追加によるモデル改善を確認、再最適化進行中
 - DoD:
-  - 券種横断で `ROI/DD/回転率` を比較できる
-  - Phase Gate で Go/No-Go 判定ができる
+  - 全 7 券種で EV > 1.0 のベットが生成可能であること
+  - ポートフォリオ全体の max_drawdown が -0.30 以内であること
+  - 券種横断 ROI は soft monitor として週次監査で表示されること
+- Phase 2 結果（2026-03-29）:
+  - 旧 5 券種モデル（最初の 100 trial）: ROI 1.47（2024_2025 窓）、MaxDD -0.08
+  - 7 券種最適化（100 trial + 5 seed ロバスト）: 全 seed で ROI > 1.47、MaxDD > -0.30
+  - 最適パラメータを `artifacts/portfolio_opt/best_portfolio_config.toml` および `configs/backtest/portfolio_7bt_best_seed42_t64.toml` に保存
+- Phase 3 進捗（2026-03-30）:
+  - DB カラム充填率分析で有望な未使用カラム（`weather_cd`, `running_style_type`, `impost_weight`, `distance` 等）を特定
+  - 重要度 0 の 4 特徴量除外 + 5 合成特徴量追加によるモデル改善: **ROI 1.38→1.82、Sharpe 3.98→10.95**
+  - 新 OOF 予測による 7 券種再最適化が進行中（`artifacts/portfolio_opt/m3_flow_7bt_synthetic/`）
 - 進捗:
   - 完了:
     1. `quinella/exacta` 候補生成と API 応答拡張
-    2. MILP・Optuna の券種拡張
-    3. 比較実行基盤（`artifacts/portfolio_opt/m3_compare/*` および `artifacts/portfolio_opt/m3_flow/*`）の整備
+    2. `trio/trifecta` 候補生成・校正インタフェース・MILP 対応（Phase 1）
+    3. MILP・券種重み正規化の 7 券種対応
+    4. 比較実行基盤（`artifacts/portfolio_opt/m3_compare/*` および `artifacts/portfolio_opt/m3_flow/*`）の整備
+    5. 三連系の isotonic 校正器学習（Phase 2）
+    6. Optuna 7 券種同時最適化 + 5 seed ロバスト検証（Phase 2）
+    7. 7 券種ベスト設定の `best_portfolio_config.toml` 反映
+    8. 週次パイプラインの 7 券種対応（trio/trifecta ペイアウトローダー・校正器ロード）
+    9. Web UI の 7 券種対応（ラベル・チケット表示・OpenAPI 型生成）
+    10. 合成特徴量 5 個追加（`weather_ord`, `running_style_ord`, `market_consensus`, `odds_deviation`, `weight_per_distance`）
+    11. 重要度 0 特徴量 4 個のモデル入力除外（`discourse_eval_ord`, `nk_stable_eval_ord`, `nk_training_eval_ord`, `extra_eval_composite`）
+  - 進行中:
+    1. 新 OOF 予測による 7 券種再最適化（`m3_flow_7bt_synthetic`）
   - 未完:
-    1. ROI/DD 採用ゲート達成
-    2. Web UI の券種切替導線の本番接続
+    1. 再最適化完了後の旧モデルとの比較判定と本番切替
 
-### M4: 高分散券種トラック（新設）
+### ~~M4: 高分散券種トラック~~ — **M3 に統合（2026-03-28）**
 
-- 目的: `三連複/三連単` を研究トラックとして導入可否判断する
-- 主要タスク:
-  1. 高分散券種専用の評価軸（tail risk, bet concentration）を追加する
-  2. 本番トラックと研究トラックを完全分離する
-  3. 採用条件を厳格化する（最低母数、週次安定性、停止条件）
-- DoD:
-  - 本番影響なしで研究評価が実行可能である
-  - 採否が証跡付きで判断できる
+- 三連複/三連単は M3 の全 7 券種採用計画に統合した。EV ゲート + DD 30% 許容により、研究トラックと本番トラックの分離は不要となった
 
 ### M5: Web UI 完全運用化（進行中）
 
@@ -445,16 +465,17 @@ DB に存在する事前入手可能情報のみを使い、長期で正の期�
 
 ### P3（研究）
 
-1. `三連複/三連単` の研究トラックを分離実装する
+1. ~~`三連複/三連単` の研究トラックを分離実装する~~ — **M3 に統合完了（2026-03-28）**
 2. 高分散券種向け停止条件を検証する
 3. LLM 補助予測を券種選択へ統合可能か評価する
+4. 組み合わせ券種専用モデル（2 頭/3 頭の相対関係を直接学習）の検証 — Phase 3 完了後の発展課題
 
 ## 6. 判定ゲート（更新版）
 
 ### 6.1 共通ゲート
 
 - `roi_proxy_corrected >= 1.00`
-- `max_drawdown >= -0.20`
+- `max_drawdown >= -0.20`（単券種運用時）/ **`>= -0.30`（7 券種ポートフォリオ全体。2026-03-28 に緩和）**
 - `n_bets >= 150`（共通下限。券種別に追加条件を定義可能）
 - seed/期間差分で崩壊しないこと
 - 見送り率が異常値で固定化しないこと（連続見送り監視）

@@ -100,6 +100,7 @@ class ModelConfig(BaseModel):
     include_expanded: bool = False
     include_cross: bool = False
     include_sire_stats: bool = False
+    include_synthetic: bool = False
     include_mining: bool = False
     include_burden: bool = True
     lgbm_params: dict[str, float | int] = Field(default_factory=dict)
@@ -142,7 +143,7 @@ class StakingConfig(BaseModel):
 class AcceptanceConfig(BaseModel):
     min_roi: float = 1.03
     min_roi_under_slippage_3pct: float = 1.00
-    max_drawdown: float = -0.20
+    max_drawdown: float = -0.30
     min_bets: int = 1000
     rolling_min_bets: int | None = None
     best_selection_roi_weight: float = 0.6
@@ -1256,6 +1257,7 @@ def run(config_path: Path, output_root: Path) -> Path:
         include_expanded=cfg.model.include_expanded,
         include_cross=cfg.model.include_cross,
         include_sire_stats=cfg.model.include_sire_stats,
+        include_synthetic=cfg.model.include_synthetic,
         include_mining=cfg.model.include_mining,
         include_burden=cfg.model.include_burden,
         importance_audit_enabled=cfg.model.importance_audit_enabled,

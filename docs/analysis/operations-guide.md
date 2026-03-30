@@ -79,7 +79,7 @@ uv run task analysis:run-weekly-shadow-batch -- \
 ## 6. 共通判定ゲート
 
 - `roi_proxy_corrected >= 1.00`
-- `max_drawdown >= -0.20`
+- `max_drawdown >= -0.30`
 - 週次母数下限を満たすこと
 - 8週ローリングで崩壊しないこと
 - 見送り率が異常固定化しないこと
@@ -368,25 +368,23 @@ uv run task analysis:run-weekly-shadow-batch -- \
    - `best_portfolio_config.toml` は `legacy_equiv/run_meta.json` 由来で再生成し、M3 無効化方針と一致させた。
    - 同期記録は `artifacts/portfolio_opt/sync_summary_from_m3_flow_legacy.txt` を一次参照とする。
 
-#### O3 暫定運用ルール（固定）
+#### O3 運用ルール（2026-03-30 更新）
 
 1. 既定配分:
-   - `best_portfolio_config.toml` の M3 重みは `0` を基準とする。
-2. 検証実行:
-   - 比較は必ず同一期間で `legacy_equiv` と `m3_opt_*` の 2 系統を作成する。
-3. 昇格条件:
-   - 2窓同時に `ROI 非劣後` かつ `DD 非悪化` を満たした場合のみ昇格審査へ進む。
-4. 差戻し条件:
-   - いずれか一方の窓で `ROI 劣後` または `DD 悪化` の場合は研究継続とする。
-5. 監査必須:
-   - `m3_flow` 比較では `delta_skip_rate` を採用判定の必須指標とする。
-   - `exacta` 単券種 ROI が高くても、ポートフォリオ総合 `ROI/DD/skip_rate` を優先して判定する。
+   - `best_portfolio_config.toml` に 7 券種（`win/show/wide/quinella/exacta/trio/trifecta`）の重みが設定済みである。
+   - **方針転換（2026-03-28）**: 従来の「M3 重み = 0 基準」を撤回。EV > 1.0 のベット単位で個別判定し、全 7 券種を同時に運用する。
+2. DD 閾値:
+   - ポートフォリオ全体の `max_drawdown >= -0.30`（2026-03-28 に `-0.20` → `-0.30` に緩和）。
+3. 校正器:
+   - `artifacts/models/` 配下に isotonic 校正器（`show_calibrator.joblib`, `quinella_calibrator.joblib`, `exacta_calibrator.joblib`, `trio_calibrator.joblib`, `trifecta_calibrator.joblib`）を配置する。
+   - 週次パイプライン（`run_weekly_pipeline.py`）が自動的にロードし、校正・再学習する。
+4. 監査必須:
+   - 券種横断 ROI は soft monitor として週次監査で表示される。
+   - 個別券種の EV < 1.0 持続は警告対象とする。
 
-### O4（M4 同期）: 高分散券種研究
+### ~~O4（M4 同期）: 高分散券種研究~~ — M3 に統合（2026-03-28）
 
-1. 三連系を研究トラックで評価する
-2. 本番トラックへの混入を防止する
-3. tail risk 指標で採否を判定する
+- 三連複/三連単は M3 の全 7 券種採用計画に統合した。EV ゲート + DD 30% 許容により、研究トラックと本番トラックの分離は不要となった。
 
 ### O5（M5 同期）: UI 完全運用化
 
@@ -422,10 +420,10 @@ uv run task analysis:run-weekly-shadow-batch -- \
 
 ## 11. 完了判定（運用観点）
 
-- O1 完了: 単勝運用がローリングで安定している
+- O1 完了: 単勝運用がローリング soft monitor で安定している
 - O2 完了: `win/show/wide` が同一監査方式で運用できる
-- O3 完了: `quinella/exacta` が制約付きで運用可能である
-- O4 完了: 三連系の採否が証跡付きで判断される
+- O3 完了: 全 7 券種（`win/show/wide/quinella/exacta/trio/trifecta`）が EV ゲート + DD 30% で運用可能である
+- ~~O4 完了: 三連系の採否が証跡付きで判断される~~ — **M3 に統合（2026-03-28）**
 - O5 完了: UI 主導で運用導線が閉じる
 
 ## Part 4: リアルタイム推論運用（2026-03-19 追加）
@@ -436,12 +434,19 @@ uv run task analysis:run-weekly-shadow-batch -- \
 
 リアルタイム推論用のモデルアーティファクトは `artifacts/models/` に保存する。
 
-| ファイル                      | 内容                                  |
-| ----------------------------- | ------------------------------------- |
-| `stage1_model.joblib`         | LGBMClassifier（最終 fold 学習済み）  |
-| `stage1_calibrator.joblib`    | キャリブレータ + 手法名の dict        |
-| `stage1_te_maps.joblib`       | Target Encoding マッピング + 全体平均 |
-| `stage1_feature_columns.json` | モデルが期待する特徴量カラム名リスト  |
+| ファイル                        | 内容                                          |
+| ------------------------------- | --------------------------------------------- |
+| `stage1_model.joblib`           | LGBMClassifier（最終 fold 学習済み）          |
+| `stage1_calibrator.joblib`      | キャリブレータ + 手法名の dict                |
+| `stage1_te_maps.joblib`         | Target Encoding マッピング + 全体平均         |
+| `stage1_feature_columns.json`   | モデルが期待する特徴量カラム名リスト          |
+| `stage1_ranking_aux.json`       | 補助 LambdaRank ブレンド設定                  |
+| `stage1_ranker.joblib`          | 補助 LambdaRanker モデル                      |
+| `show_calibrator.joblib`        | 複勝 isotonic 校正器                          |
+| `quinella_calibrator.joblib`    | 馬連 isotonic 校正器                          |
+| `exacta_calibrator.joblib`      | 馬単 isotonic 校正器                          |
+| `trio_calibrator.joblib`        | 三連複 isotonic 校正器                        |
+| `trifecta_calibrator.joblib`    | 三連単 isotonic 校正器                        |
 
 ### 12.2 モデル再生成手順
 

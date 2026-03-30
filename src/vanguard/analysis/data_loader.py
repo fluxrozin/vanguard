@@ -979,6 +979,75 @@ def load_exacta_payouts(*, statement_timeout_ms: int | None = None) -> pd.DataFr
     return df
 
 
+def _expand_triple_payout_rows(
+    *,
+    payouts_df: pd.DataFrame,
+    order_sensitive: bool,
+) -> pd.DataFrame:
+    """3 頭組の払戻行を展開する."""
+    rows: list[dict[str, object]] = []
+    for _, row in payouts_df.iterrows():
+        nums = row["horse_numbers"]
+        if isinstance(nums, str):
+            parts = [int(x.strip()) for x in nums.split("-") if x.strip().isdigit()]
+        elif isinstance(nums, (list, np.ndarray)):
+            parts = [int(x) for x in nums]
+        else:
+            continue
+        if len(parts) < 3:
+            continue
+        first, second, third = parts[0], parts[1], parts[2]
+        if not order_sensitive:
+            first, second, third = sorted([first, second, third])
+        rows.append(
+            {
+                "race_id": row["race_id"],
+                "horse_number_1": first,
+                "horse_number_2": second,
+                "horse_number_3": third,
+                "payout_amount": row["payout_amount"],
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def _load_triple_payouts_by_types(
+    *,
+    payout_types: tuple[str, ...],
+    order_sensitive: bool,
+    statement_timeout_ms: int | None = None,
+) -> pd.DataFrame:
+    with get_connection(statement_timeout_ms=statement_timeout_ms) as conn:
+        raw = _read_sql(_SQL_PAYOUTS_BY_TYPES, conn, params=(list(payout_types),))
+    if raw.empty:
+        return pd.DataFrame(columns=["race_id", "horse_number_1", "horse_number_2", "horse_number_3", "payout_amount"])
+    return _expand_triple_payout_rows(payouts_df=raw, order_sensitive=order_sensitive)
+
+
+def load_trio_payouts(*, statement_timeout_ms: int | None = None) -> pd.DataFrame:
+    """三連複払戻データをロードする."""
+    payout_types = ("trio", "sanrenpuku")
+    df = _load_triple_payouts_by_types(
+        payout_types=payout_types,
+        order_sensitive=False,
+        statement_timeout_ms=statement_timeout_ms,
+    )
+    logger.info("三連複払戻データをロード", rows=len(df), payout_types=list(payout_types))
+    return df
+
+
+def load_trifecta_payouts(*, statement_timeout_ms: int | None = None) -> pd.DataFrame:
+    """三連単払戻データをロードする."""
+    payout_types = ("trifecta", "sanrentan")
+    df = _load_triple_payouts_by_types(
+        payout_types=payout_types,
+        order_sensitive=True,
+        statement_timeout_ms=statement_timeout_ms,
+    )
+    logger.info("三連単払戻データをロード", rows=len(df), payout_types=list(payout_types))
+    return df
+
+
 def load_entry_stats(
     start_date: str | None = None,
     end_date: str | None = None,

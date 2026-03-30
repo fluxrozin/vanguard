@@ -211,7 +211,7 @@ def run_walk_forward(
             fit_df = train_df
             calib_df = train_df
 
-        model = lgb.LGBMClassifier(  # ty: ignore[possibly-missing-attribute]
+        model = lgb.LGBMClassifier(
             objective="binary",
             metric="binary_logloss",
             verbosity=-1,

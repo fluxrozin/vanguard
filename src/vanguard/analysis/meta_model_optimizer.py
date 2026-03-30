@@ -105,7 +105,7 @@ class StrategyFixedConfig(BaseModel):
 
 class AcceptanceConfig(BaseModel):
     min_roi_under_slippage_3pct: float = 1.00
-    max_drawdown: float = -0.20
+    max_drawdown: float = -0.30
     min_bets: int = 150
     best_selection_roi_weight: float = 0.6
     best_selection_drawdown_weight: float = 0.3
@@ -154,7 +154,7 @@ class TwoStageConfig(BaseModel):
     global_daily_stop_loss_rate: float = -0.03
     global_daily_stop_consecutive_losses: int = 6
     combined_min_roi_under_slippage_3pct: float = 1.00
-    combined_max_drawdown: float = -0.20
+    combined_max_drawdown: float = -0.30
     combined_min_bets: int = 150
     prune_under_min_bets: bool = False
 

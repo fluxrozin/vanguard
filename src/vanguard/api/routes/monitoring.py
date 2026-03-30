@@ -45,6 +45,7 @@ def get_weekly_progress() -> dict[str, Any]:
         "latest_guardrail_reasons": data.get("latest_guardrail_reasons"),
         "latest_rollback_status": data.get("latest_rollback_status"),
         "latest_rollback_reason": data.get("latest_rollback_reason"),
+        "rolling_stability": data.get("rolling_stability"),
     }
     return summary
 

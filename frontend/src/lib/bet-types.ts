@@ -1,10 +1,12 @@
-/** 券種コード → 日本語表示ラベル。quinella=馬連, exacta=馬単 */
+/** 券種コード → 日本語表示ラベル */
 export const BET_TYPE_LABELS: Record<string, string> = {
   win: "単勝",
   show: "複勝",
   wide: "ワイド",
   quinella: "馬連",
   exacta: "馬単",
+  trio: "三連複",
+  trifecta: "三連単",
 };
 
 /** 大文字小文字を無視したキー検索用マップ */

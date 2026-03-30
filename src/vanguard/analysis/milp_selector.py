@@ -108,7 +108,7 @@ def _solve_milp_dataframe(
     prob += pulp.lpSum(y[i] * 100 for i in idx) <= params.max_bet_per_race
 
     bet_types_col = candidates["bet_type"].tolist()
-    for bt in ("win", "show", "wide", "quinella", "exacta"):
+    for bt in ("win", "show", "wide", "quinella", "exacta", "trio", "trifecta"):
         bt_indices = [i for i in idx if bet_types_col[i] == bt]
         if not bt_indices:
             continue
@@ -166,7 +166,7 @@ def _solve_milp_tickets(
 
     prob += pulp.lpSum(x[i] * candidates[i].recommended_bet_unit for i in idx) <= budget
 
-    for bt in ("win", "show", "wide", "quinella", "exacta"):
+    for bt in ("win", "show", "wide", "quinella", "exacta", "trio", "trifecta"):
         bt_indices = [i for i in idx if candidates[i].bet_type == bt]
         if not bt_indices:
             continue

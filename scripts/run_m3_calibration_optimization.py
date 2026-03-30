@@ -9,8 +9,19 @@ from pathlib import Path
 import pandas as pd
 import structlog
 
-from vanguard.analysis.bet_type_calibrator import build_m3_calibration_dataset, save_calibrators, train_all
-from vanguard.analysis.data_loader import load_exacta_payouts, load_quinella_payouts, load_wide_payouts
+from vanguard.analysis.bet_type_calibrator import (
+    build_m3_calibration_dataset,
+    build_triple_calibration_dataset,
+    save_calibrators,
+    train_all,
+)
+from vanguard.analysis.data_loader import (
+    load_exacta_payouts,
+    load_quinella_payouts,
+    load_trifecta_payouts,
+    load_trio_payouts,
+    load_wide_payouts,
+)
 from vanguard.analysis.portfolio_optimizer import run_optimization
 from vanguard.analysis.portfolio_simulator import (
     PortfolioParams,
@@ -95,15 +106,19 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--lambda-dd", type=float, default=2.0, help="DDペナルティ係数")
     parser.add_argument("--mu-sharpe", type=float, default=0.15, help="Sharpe加点係数")
     parser.add_argument("--nu-turnover", type=float, default=0.02, help="回転率ペナルティ係数")
-    parser.add_argument("--dd-limit", type=float, default=-0.20, help="DD下限制約")
+    parser.add_argument("--dd-limit", type=float, default=-0.30, help="DD下限制約")
     parser.add_argument("--min-bets", type=int, default=150, help="最低ベット件数")
     return parser.parse_args()
 
 
-def _load_pair_payouts_with_fallback() -> tuple[pd.DataFrame | None, pd.DataFrame | None, pd.DataFrame | None]:
+def _load_payouts_with_fallback() -> tuple[
+    pd.DataFrame | None, pd.DataFrame | None, pd.DataFrame | None, pd.DataFrame | None, pd.DataFrame | None
+]:
     wide: pd.DataFrame | None
     quinella: pd.DataFrame | None
     exacta: pd.DataFrame | None
+    trio: pd.DataFrame | None
+    trifecta: pd.DataFrame | None
 
     try:
         wide = load_wide_payouts()
@@ -120,7 +135,17 @@ def _load_pair_payouts_with_fallback() -> tuple[pd.DataFrame | None, pd.DataFram
     except Exception:
         logger.warning("馬単払戻のロードに失敗したため近似式にフォールバック", exc_info=True)
         exacta = None
-    return wide, quinella, exacta
+    try:
+        trio = load_trio_payouts()
+    except Exception:
+        logger.warning("三連複払戻のロードに失敗したため近似式にフォールバック", exc_info=True)
+        trio = None
+    try:
+        trifecta = load_trifecta_payouts()
+    except Exception:
+        logger.warning("三連単払戻のロードに失敗したため近似式にフォールバック", exc_info=True)
+        trifecta = None
+    return wide, quinella, exacta, trio, trifecta
 
 
 def _build_and_save_calibrators(
@@ -133,7 +158,7 @@ def _build_and_save_calibrators(
     pred_2024 = pd.read_csv(input_2024)
     pred_2023 = pd.read_csv(input_2023)
     all_pred = pd.concat([pred_2024, pred_2023], ignore_index=True)
-    wide_payouts, quinella_payouts, exacta_payouts = _load_pair_payouts_with_fallback()
+    wide_payouts, quinella_payouts, exacta_payouts, trio_payouts, trifecta_payouts = _load_payouts_with_fallback()
 
     m3_dataset = build_m3_calibration_dataset(
         all_pred,
@@ -144,7 +169,7 @@ def _build_and_save_calibrators(
     dataset_path.parent.mkdir(parents=True, exist_ok=True)
     m3_dataset.to_csv(dataset_path, index=False)
 
-    summary = {
+    summary: dict[str, object] = {
         "rows": len(m3_dataset),
         "races": int(m3_dataset["race_id"].nunique()) if not m3_dataset.empty else 0,
         "quinella_hit_rate": float(m3_dataset["quinella_hit"].mean()) if not m3_dataset.empty else 0.0,
@@ -152,6 +177,26 @@ def _build_and_save_calibrators(
         "quinella_payout_nonzero": int((m3_dataset["quinella_payout"] > 0).sum()) if not m3_dataset.empty else 0,
         "exacta_payout_nonzero": int((m3_dataset["exacta_payout"] > 0).sum()) if not m3_dataset.empty else 0,
     }
+
+    triple_dataset = build_triple_calibration_dataset(
+        all_pred,
+        trio_payouts=trio_payouts,
+        trifecta_payouts=trifecta_payouts,
+    )
+    if not triple_dataset.empty:
+        triple_dataset_path = output_root / "triple_calibration_dataset.csv"
+        triple_dataset.to_csv(triple_dataset_path, index=False)
+        trio_rows = triple_dataset[triple_dataset["bet_type"] == "trio"]
+        trifecta_rows = triple_dataset[triple_dataset["bet_type"] == "trifecta"]
+        summary["triple_rows"] = len(triple_dataset)
+        summary["trio_hit_rate"] = float(trio_rows["trio_hit"].mean()) if not trio_rows.empty else 0.0
+        summary["trifecta_hit_rate"] = float(trifecta_rows["trifecta_hit"].mean()) if not trifecta_rows.empty else 0.0
+        summary["trio_payout_nonzero"] = int((trio_rows["trio_payout"] > 0).sum()) if not trio_rows.empty else 0
+        summary["trifecta_payout_nonzero"] = (
+            int((trifecta_rows["trifecta_payout"] > 0).sum()) if not trifecta_rows.empty else 0
+        )
+        logger.info("三連系校正データセットを保存", path=str(triple_dataset_path), rows=len(triple_dataset))
+
     (output_root / "m3_calibration_dataset_summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2),
         encoding="utf-8",
@@ -162,9 +207,11 @@ def _build_and_save_calibrators(
         wide_payouts=wide_payouts,
         quinella_payouts=quinella_payouts,
         exacta_payouts=exacta_payouts,
+        trio_payouts=trio_payouts,
+        trifecta_payouts=trifecta_payouts,
     )
     save_calibrators(calibrators, models_dir)
-    logger.info("M3校正データセットと校正器を更新", dataset_path=str(dataset_path), models_dir=str(models_dir))
+    logger.info("全券種校正データセットと校正器を更新", dataset_path=str(dataset_path), models_dir=str(models_dir))
     return dataset_path
 
 
@@ -172,6 +219,8 @@ def _legacy_equivalent_params(base_params: PortfolioParams) -> PortfolioParams:
     payload = base_params.model_dump()
     payload["w_quinella"] = 0.0
     payload["w_exacta"] = 0.0
+    payload["w_trio"] = 0.0
+    payload["w_trifecta"] = 0.0
     return PortfolioParams(**payload)
 
 
@@ -255,25 +304,38 @@ def _build_comparison_report(*, output_root: Path, legacy_dir: Path, m3_dir: Pat
     return csv_path, md_path
 
 
+def _calibrators_exist(models_dir: Path) -> bool:
+    """校正モデルが既に保存済みかどうかを判定する."""
+    required = ["show_prob_calibrator.joblib", "trio_prob_calibrator.joblib", "trifecta_prob_calibrator.joblib"]
+    return all((models_dir / f).exists() for f in required)
+
+
 def main() -> None:
     args = _parse_args()
     output_root = args.output_root
     output_root.mkdir(parents=True, exist_ok=True)
 
-    dataset_path = _build_and_save_calibrators(
-        input_2024=args.input_2024,
-        input_2023=args.input_2023,
-        output_root=output_root,
-        models_dir=args.models_dir,
-    )
+    if _calibrators_exist(args.models_dir):
+        dataset_path = output_root / "m3_calibration_dataset.csv"
+        logger.info("校正モデルが既に存在するためスキップ", models_dir=str(args.models_dir))
+    else:
+        dataset_path = _build_and_save_calibrators(
+            input_2024=args.input_2024,
+            input_2023=args.input_2023,
+            output_root=output_root,
+            models_dir=args.models_dir,
+        )
 
     legacy_dir = output_root / "legacy_equiv"
-    _run_legacy_compare(
-        input_2024=args.input_2024,
-        input_2023=args.input_2023,
-        base_config=args.base_config,
-        output_dir=legacy_dir,
-    )
+    if (legacy_dir / "portfolio_metrics.csv").exists():
+        logger.info("レガシー比較が既に存在するためスキップ", legacy_dir=str(legacy_dir))
+    else:
+        _run_legacy_compare(
+            input_2024=args.input_2024,
+            input_2023=args.input_2023,
+            base_config=args.base_config,
+            output_dir=legacy_dir,
+        )
 
     m3_opt_dir = output_root / "m3_opt_30"
     run_optimization(
