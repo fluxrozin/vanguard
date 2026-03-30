@@ -434,19 +434,19 @@ uv run task analysis:run-weekly-shadow-batch -- \
 
 リアルタイム推論用のモデルアーティファクトは `artifacts/models/` に保存する。
 
-| ファイル                        | 内容                                          |
-| ------------------------------- | --------------------------------------------- |
-| `stage1_model.joblib`           | LGBMClassifier（最終 fold 学習済み）          |
-| `stage1_calibrator.joblib`      | キャリブレータ + 手法名の dict                |
-| `stage1_te_maps.joblib`         | Target Encoding マッピング + 全体平均         |
-| `stage1_feature_columns.json`   | モデルが期待する特徴量カラム名リスト          |
-| `stage1_ranking_aux.json`       | 補助 LambdaRank ブレンド設定                  |
-| `stage1_ranker.joblib`          | 補助 LambdaRanker モデル                      |
-| `show_calibrator.joblib`        | 複勝 isotonic 校正器                          |
-| `quinella_calibrator.joblib`    | 馬連 isotonic 校正器                          |
-| `exacta_calibrator.joblib`      | 馬単 isotonic 校正器                          |
-| `trio_calibrator.joblib`        | 三連複 isotonic 校正器                        |
-| `trifecta_calibrator.joblib`    | 三連単 isotonic 校正器                        |
+| ファイル                      | 内容                                  |
+| ----------------------------- | ------------------------------------- |
+| `stage1_model.joblib`         | LGBMClassifier（最終 fold 学習済み）  |
+| `stage1_calibrator.joblib`    | キャリブレータ + 手法名の dict        |
+| `stage1_te_maps.joblib`       | Target Encoding マッピング + 全体平均 |
+| `stage1_feature_columns.json` | モデルが期待する特徴量カラム名リスト  |
+| `stage1_ranking_aux.json`     | 補助 LambdaRank ブレンド設定          |
+| `stage1_ranker.joblib`        | 補助 LambdaRanker モデル              |
+| `show_calibrator.joblib`      | 複勝 isotonic 校正器                  |
+| `quinella_calibrator.joblib`  | 馬連 isotonic 校正器                  |
+| `exacta_calibrator.joblib`    | 馬単 isotonic 校正器                  |
+| `trio_calibrator.joblib`      | 三連複 isotonic 校正器                |
+| `trifecta_calibrator.joblib`  | 三連単 isotonic 校正器                |
 
 ### 12.2 モデル再生成手順
 

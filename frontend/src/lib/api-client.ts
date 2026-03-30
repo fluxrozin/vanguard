@@ -165,6 +165,12 @@ export interface RollingStability {
   rolling_8w_warn_reasons?: string[];
 }
 
+export interface BetTypeMetrics {
+  n_bets: number;
+  roi: number;
+  hit_rate: number;
+}
+
 /** 週次運用進捗（progress.json 要約） */
 export interface WeeklyProgressSummary {
   generated_at?: string;
@@ -179,6 +185,7 @@ export interface WeeklyProgressSummary {
   latest_rollback_status?: string;
   latest_rollback_reason?: string;
   rolling_stability?: RollingStability | null;
+  latest_metrics_by_bet_type?: Record<string, BetTypeMetrics> | null;
 }
 
 export function fetchWeeklyProgress(): Promise<WeeklyProgressSummary> {
