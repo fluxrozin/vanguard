@@ -27,10 +27,6 @@
   "signed_weight_diff",
   "horse_age",
   "post_dm_rank",
-  "discourse_eval_ord",
-  "nk_stable_eval_ord",
-  "nk_training_eval_ord",
-  "extra_eval_composite",
   "extra_eval_vs_market",
   "extra_eval_x_odds_rank",
   "jockey_course_edge",
@@ -85,6 +81,11 @@
   "pace_front_runner",
   "condition_x_confidence",
   "bracket_position_ratio",
+  "weather_ord",
+  "running_style_ord",
+  "market_consensus",
+  "weight_per_distance",
+  "odds_deviation",
   "te_jockey_cd",
   "te_trainer_cd"
 ]

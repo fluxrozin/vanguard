@@ -1,0 +1,13 @@
+{
+  "rows": 510240,
+  "races": 9207,
+  "quinella_hit_rate": 0.03210253998118533,
+  "exacta_hit_rate": 0.01599639385387269,
+  "quinella_payout_nonzero": 8172,
+  "exacta_payout_nonzero": 8182,
+  "triple_rows": 3556182,
+  "trio_hit_rate": 0.014127229708715695,
+  "trifecta_hit_rate": 0.002335510387263644,
+  "trio_payout_nonzero": 7144,
+  "trifecta_payout_nonzero": 7169
+}

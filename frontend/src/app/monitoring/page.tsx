@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   fetchWeeklyLatest,
   fetchWeeklyProgress,
+  type RollingStability,
   type WeeklyProgressSummary,
 } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
@@ -51,6 +52,88 @@ function CopyCommandButton({ command }: { command: string }) {
     >
       {copied ? "コピー済" : "コピー"}
     </Button>
+  );
+}
+
+function RollingStabilityCard({
+  stability,
+}: {
+  stability: RollingStability | null;
+}) {
+  if (!stability) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>ローリング安定性（8 週）</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground text-sm">
+            データなし（次回の週次パイプライン実行後に表示される）
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!stability.rolling_8w_available) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>ローリング安定性（8 週）</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground text-sm">
+            有効データが 3 件未満のため算出不可
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const isWarn = stability.rolling_8w_warn === true;
+
+  return (
+    <Card className={isWarn ? "border-amber-500" : ""}>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          ローリング安定性（8 週）
+          {isWarn && (
+            <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+              警告
+            </span>
+          )}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        <div className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
+          <div>
+            <p className="text-muted-foreground">Sharpe Ratio</p>
+            <p className="text-lg font-semibold">
+              {stability.rolling_8w_sharpe?.toFixed(4) ?? "-"}
+            </p>
+          </div>
+          <div>
+            <p className="text-muted-foreground">平均 ROI</p>
+            <p className="text-lg font-semibold">
+              {stability.rolling_8w_mean_roi?.toFixed(4) ?? "-"}
+            </p>
+          </div>
+          <div>
+            <p className="text-muted-foreground">対象週数</p>
+            <p className="text-lg font-semibold">
+              {stability.rolling_8w_n_weeks ?? "-"}
+            </p>
+          </div>
+        </div>
+        {isWarn && stability.rolling_8w_warn_reasons && (
+          <div className="mt-2 rounded bg-amber-50 p-2 text-xs text-amber-800">
+            {stability.rolling_8w_warn_reasons.map((reason) => (
+              <p key={reason}>{reason}</p>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
@@ -231,6 +314,8 @@ export default function MonitoringPage() {
             )}
         </CardContent>
       </Card>
+
+      <RollingStabilityCard stability={progress?.rolling_stability ?? null} />
 
       <Card>
         <CardHeader>

@@ -47,6 +47,8 @@ function getNoBetStatusClass(status: NoBetStatus): string {
 type ExtendedPredictionTicket = PredictionTicket & {
   horse_number_2?: number | null;
   horse_name_2?: string | null;
+  horse_number_3?: number | null;
+  horse_name_3?: string | null;
 };
 
 type ExtendedPredictionStrategySummary =
@@ -64,11 +66,19 @@ function formatYen(value: number | null | undefined): string {
 
 function formatTicketSelection(ticket: PredictionTicket): string {
   const extended = ticket as ExtendedPredictionTicket;
-  if (
-    ticket.bet_type === "wide" &&
-    extended.horse_number_2 &&
-    extended.horse_name_2
-  ) {
+  const isPairBet =
+    ticket.bet_type === "wide" ||
+    ticket.bet_type === "quinella" ||
+    ticket.bet_type === "exacta";
+  const isTripleBet =
+    ticket.bet_type === "trio" || ticket.bet_type === "trifecta";
+
+  if (isTripleBet && extended.horse_number_2 && extended.horse_number_3) {
+    const n2 = `${extended.horse_number_2}番 ${extended.horse_name_2 ?? ""}`;
+    const n3 = `${extended.horse_number_3}番 ${extended.horse_name_3 ?? ""}`;
+    return `${ticket.horse_number}番 ${ticket.horse_name} - ${n2} - ${n3}`;
+  }
+  if (isPairBet && extended.horse_number_2 && extended.horse_name_2) {
     return `${ticket.horse_number}番 ${ticket.horse_name} - ${extended.horse_number_2}番 ${extended.horse_name_2}`;
   }
   return `${ticket.horse_number}番 ${ticket.horse_name}`;
@@ -76,8 +86,9 @@ function formatTicketSelection(ticket: PredictionTicket): string {
 
 function buildTicketKey(ticket: PredictionTicket): string {
   const extended = ticket as ExtendedPredictionTicket;
-  const secondNumber = extended.horse_number_2 ?? 0;
-  return `${ticket.race_id}-${ticket.bet_type}-${ticket.horse_number}-${secondNumber}`;
+  const n2 = extended.horse_number_2 ?? 0;
+  const n3 = extended.horse_number_3 ?? 0;
+  return `${ticket.race_id}-${ticket.bet_type}-${ticket.horse_number}-${n2}-${n3}`;
 }
 
 /** PAT（場外）で即入力しやすい買い方指示を生成する。軸馬→相手馬の形式。 */
@@ -112,13 +123,39 @@ function formatPatInstruction(ticket: PredictionTicket): {
       if (partner != null) {
         return {
           compact: `${axis}番→${partner}番`,
-          label: `${getBetTypeLabel(ticket.bet_type)} ${axis}番→${partner}番（1着→2着）`,
+          label: `${getBetTypeLabel(ticket.bet_type)} ${axis}番→${partner}番(1着→2着)`,
         };
       }
       return {
         compact: `${axis}番`,
         label: `${getBetTypeLabel(ticket.bet_type)} ${axis}番`,
       };
+    case "trio": {
+      const third = extended.horse_number_3;
+      if (partner != null && third != null) {
+        return {
+          compact: `${axis}×${partner}×${third}`,
+          label: `三連複 ${axis}-${partner}-${third}(順不同)`,
+        };
+      }
+      return {
+        compact: `${axis}番`,
+        label: `三連複 ${axis}番`,
+      };
+    }
+    case "trifecta": {
+      const third = extended.horse_number_3;
+      if (partner != null && third != null) {
+        return {
+          compact: `${axis}→${partner}→${third}`,
+          label: `三連単 ${axis}→${partner}→${third}(1着→2着→3着)`,
+        };
+      }
+      return {
+        compact: `${axis}番`,
+        label: `三連単 ${axis}番`,
+      };
+    }
     default:
       return {
         compact: `${axis}番`,

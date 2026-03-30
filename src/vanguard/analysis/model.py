@@ -12,7 +12,7 @@ Tier 3(B): キャリブレーション手法の比較(Isotonic / Platt / None)
 
 import time
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 import catboost as cb
 import lightgbm as lgb
@@ -89,13 +89,13 @@ class FoldResult:
 class ModelArtifacts:
     """リアルタイム推論用に永続化するモデルアーティファクト."""
 
-    lgbm_model: lgb.LGBMClassifier  # ty: ignore[possibly-missing-attribute]
+    lgbm_model: lgb.LGBMClassifier
     calibrator: IsotonicRegression | LogisticRegression | None
     calibration_method: CalibrationMethod
     te_maps: dict[str, pd.Series]
     te_global_mean: float
     feature_columns: list[str]
-    ranking_ranker: lgb.LGBMRanker | None = None  # ty: ignore[possibly-missing-attribute]
+    ranking_ranker: lgb.LGBMRanker | None = None
     ranking_aux_weight: float = 0.0
     ranking_aux_mode: RankingAuxMode = "none"
 
@@ -115,7 +115,7 @@ class WalkForwardResult:
 
 
 def _compute_permutation_importance(
-    model: lgb.LGBMClassifier,  # ty: ignore[possibly-missing-attribute]
+    model: lgb.LGBMClassifier,
     x_test: pd.DataFrame,
     y_test: pd.Series,
     *,
@@ -146,7 +146,7 @@ def _compute_permutation_importance(
 
 
 def _compute_shap_importance(
-    model: lgb.LGBMClassifier,  # ty: ignore[possibly-missing-attribute]
+    model: lgb.LGBMClassifier,
     x_test: pd.DataFrame,
     *,
     feature_names: list[str],
@@ -172,7 +172,7 @@ def _build_lgbm_classifier(
     params: dict[str, int | float] | None = None,
     *,
     random_state: int = _RANDOM_STATE,
-) -> lgb.LGBMClassifier:  # ty: ignore[possibly-missing-attribute]
+) -> lgb.LGBMClassifier:
     """LightGBM 分類器を生成する.
 
     Args:
@@ -197,16 +197,16 @@ def _build_lgbm_classifier(
     }
     if params:
         defaults.update(params)
-    return lgb.LGBMClassifier(**defaults)  # ty: ignore[possibly-missing-attribute]
+    return lgb.LGBMClassifier(**defaults)
 
 
-def _build_lgbm_ranker(*, random_state: int = _RANDOM_STATE) -> lgb.LGBMRanker:  # ty: ignore[possibly-missing-attribute]
+def _build_lgbm_ranker(*, random_state: int = _RANDOM_STATE) -> lgb.LGBMRanker:
     """LightGBM ランキング学習器(LambdaRank)を生成する.
 
     Args:
         random_state: 乱数シード。
     """
-    return lgb.LGBMRanker(  # ty: ignore[possibly-missing-attribute]
+    return lgb.LGBMRanker(
         objective="lambdarank",
         metric="ndcg",
         verbosity=-1,
@@ -360,6 +360,7 @@ def run_walk_forward(
     include_expanded: bool = False,
     include_cross: bool = False,
     include_sire_stats: bool = False,
+    include_synthetic: bool = False,
     importance_audit_enabled: bool = False,
     importance_audit_top_n: int = 20,
     permutation_n_repeats: int = 3,
@@ -392,6 +393,7 @@ def run_walk_forward(
         include_expanded: 条件マッチ拡張特徴量を含めるか(デフォルト False)。
         include_cross: 条件適性信頼性+枠順展開クロス特徴量を含めるか(デフォルト False)。
         include_sire_stats: 種牡馬 PiT 産駒成績特徴量を含めるか(デフォルト False)。
+        include_synthetic: 合成特徴量(天候/脚質/市場コンセンサス等)を含めるか(デフォルト False)。
         importance_audit_enabled: Permutation/SHAP 監査を実行するか。
         importance_audit_top_n: 監査対象特徴量数(各 fold の Gain 上位)。
         permutation_n_repeats: Permutation の繰り返し回数。
@@ -422,6 +424,7 @@ def run_walk_forward(
         include_burden=include_burden,
         include_cross=include_cross,
         include_sire_stats=include_sire_stats,
+        include_synthetic=include_synthetic,
     )
     te_cols = get_target_encoding_columns()
     available_static = [c for c in static_cols if c in df.columns]
@@ -460,8 +463,8 @@ def run_walk_forward(
     permutation_accum: dict[str, float] = {}
     shap_accum: dict[str, float] = {}
 
-    last_lgbm_model: lgb.LGBMClassifier | None = None  # ty: ignore[possibly-missing-attribute]
-    last_ranker: lgb.LGBMRanker | None = None  # ty: ignore[possibly-missing-attribute]
+    last_lgbm_model: lgb.LGBMClassifier | None = None
+    last_ranker: lgb.LGBMRanker | None = None
     last_calibrator: IsotonicRegression | LogisticRegression | None = None
     last_te_maps: dict[str, pd.Series] = {}
     last_te_global_mean: float = 0.0
@@ -1341,7 +1344,10 @@ def run_optuna_tuning(
     optuna.logging.set_verbosity(optuna.logging.WARNING)
 
     def objective(trial: optuna.Trial) -> float:
-        calib_method: str = trial.suggest_categorical("calibration_method", ["isotonic", "platt"])
+        calib_method = cast(
+            CalibrationMethod,
+            trial.suggest_categorical("calibration_method", ["isotonic", "platt"]),
+        )
 
         params: dict[str, int | float] = {
             "num_leaves": trial.suggest_int("num_leaves", 15, 63),
@@ -1359,7 +1365,7 @@ def run_optuna_tuning(
             df,
             target_col=target_col,
             fold_size_days=fold_size_days,
-            calibration_method=calib_method,  # type: ignore[arg-type]
+            calibration_method=calib_method,
             include_odds=False,
             tier2=tier2,
             lgbm_params=params,

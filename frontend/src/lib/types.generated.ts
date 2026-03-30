@@ -290,6 +290,8 @@ export interface components {
             | "WIDE_EV_BELOW_THRESHOLD"
             | "QUINELLA_EV_BELOW_THRESHOLD"
             | "EXACTA_EV_BELOW_THRESHOLD"
+            | "TRIO_EV_BELOW_THRESHOLD"
+            | "TRIFECTA_EV_BELOW_THRESHOLD"
           )
         | null;
       /** No Bet Reason Label */
@@ -306,7 +308,9 @@ export interface components {
           | "SHOW_EV_BELOW_THRESHOLD"
           | "WIDE_EV_BELOW_THRESHOLD"
           | "QUINELLA_EV_BELOW_THRESHOLD"
-          | "EXACTA_EV_BELOW_THRESHOLD";
+          | "EXACTA_EV_BELOW_THRESHOLD"
+          | "TRIO_EV_BELOW_THRESHOLD"
+          | "TRIFECTA_EV_BELOW_THRESHOLD";
       } | null;
       /** No Bet Reason Label By Bet Type */
       no_bet_reason_label_by_bet_type?: {
@@ -400,6 +404,8 @@ export interface components {
             | "WIDE_EV_BELOW_THRESHOLD"
             | "QUINELLA_EV_BELOW_THRESHOLD"
             | "EXACTA_EV_BELOW_THRESHOLD"
+            | "TRIO_EV_BELOW_THRESHOLD"
+            | "TRIFECTA_EV_BELOW_THRESHOLD"
           )
         | null;
       /** No Bet Reason Label */
@@ -416,7 +422,9 @@ export interface components {
           | "SHOW_EV_BELOW_THRESHOLD"
           | "WIDE_EV_BELOW_THRESHOLD"
           | "QUINELLA_EV_BELOW_THRESHOLD"
-          | "EXACTA_EV_BELOW_THRESHOLD";
+          | "EXACTA_EV_BELOW_THRESHOLD"
+          | "TRIO_EV_BELOW_THRESHOLD"
+          | "TRIFECTA_EV_BELOW_THRESHOLD";
       } | null;
       /** No Bet Reason Label By Bet Type */
       no_bet_reason_label_by_bet_type?: {
@@ -486,11 +494,28 @@ export interface components {
        */
       horse_name_2?: string | null;
       /**
+       * Horse Number 3
+       * @description 三連系の3頭目馬番
+       */
+      horse_number_3?: number | null;
+      /**
+       * Horse Name 3
+       * @description 三連系の3頭目馬名
+       */
+      horse_name_3?: string | null;
+      /**
        * Bet Type
        * @default win
        * @enum {string}
        */
-      bet_type: "win" | "show" | "wide" | "quinella" | "exacta";
+      bet_type:
+        | "win"
+        | "show"
+        | "wide"
+        | "quinella"
+        | "exacta"
+        | "trio"
+        | "trifecta";
       /** Confidence */
       confidence: number;
       /**

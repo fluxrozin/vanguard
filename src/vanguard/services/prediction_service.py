@@ -117,10 +117,12 @@ def _normalize_weights(params: PortfolioParams) -> dict[str, float]:
         "wide": max(params.w_wide, 0.0),
         "quinella": max(params.w_quinella, 0.0),
         "exacta": max(params.w_exacta, 0.0),
+        "trio": max(params.w_trio, 0.0),
+        "trifecta": max(params.w_trifecta, 0.0),
     }
     total = sum(raw.values())
     if total <= 0:
-        return {"win": 1.0, "show": 0.0, "wide": 0.0, "quinella": 0.0, "exacta": 0.0}
+        return {bt: (1.0 if bt == "win" else 0.0) for bt in raw}
     return {k: v / total for k, v in raw.items()}
 
 
@@ -132,6 +134,8 @@ def _ev_threshold_eri(params: PortfolioParams) -> dict[BetType, float]:
         "wide": params.ev_threshold_wide + 1.0,
         "quinella": params.ev_threshold_quinella + 1.0,
         "exacta": params.ev_threshold_exacta + 1.0,
+        "trio": params.ev_threshold_trio + 1.0,
+        "trifecta": params.ev_threshold_trifecta + 1.0,
     }
 
 
@@ -336,6 +340,8 @@ def _limited_release_max_tickets_by_type() -> dict[BetType, int]:
         "wide": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_WIDE_TICKETS", default=1),
         "quinella": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_QUINELLA_TICKETS", default=0),
         "exacta": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_EXACTA_TICKETS", default=0),
+        "trio": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_TRIO_TICKETS", default=0),
+        "trifecta": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_TRIFECTA_TICKETS", default=0),
     }
 
 
@@ -569,6 +575,8 @@ def _build_ev_below_threshold_reason_codes() -> dict[BetType, NoBetReasonCode]:
         "wide": "WIDE_EV_BELOW_THRESHOLD",
         "quinella": "QUINELLA_EV_BELOW_THRESHOLD",
         "exacta": "EXACTA_EV_BELOW_THRESHOLD",
+        "trio": "TRIO_EV_BELOW_THRESHOLD",
+        "trifecta": "TRIFECTA_EV_BELOW_THRESHOLD",
     }
 
 

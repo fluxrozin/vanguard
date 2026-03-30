@@ -662,7 +662,13 @@ def _retrain_bet_type_calibrators(predictions_week_path: Path) -> None:
             save_calibrators,
             train_all,
         )
-        from vanguard.analysis.data_loader import load_exacta_payouts, load_quinella_payouts, load_wide_payouts
+        from vanguard.analysis.data_loader import (
+            load_exacta_payouts,
+            load_quinella_payouts,
+            load_trifecta_payouts,
+            load_trio_payouts,
+            load_wide_payouts,
+        )
 
         if "place_payout" not in pred_df.columns:
             pred_df["place_payout"] = 0
@@ -685,6 +691,18 @@ def _retrain_bet_type_calibrators(predictions_week_path: Path) -> None:
             logger.warning("馬単払戻データのロードに失敗、近似式を使用", exc_info=True)
             exacta_payouts = None
 
+        try:
+            trio_payouts = load_trio_payouts()
+        except Exception:
+            logger.warning("三連複払戻データのロードに失敗、近似式を使用", exc_info=True)
+            trio_payouts = None
+
+        try:
+            trifecta_payouts = load_trifecta_payouts()
+        except Exception:
+            logger.warning("三連単払戻データのロードに失敗、近似式を使用", exc_info=True)
+            trifecta_payouts = None
+
         m3_dataset = build_m3_calibration_dataset(
             pred_df,
             quinella_payouts=quinella_payouts,
@@ -701,6 +719,8 @@ def _retrain_bet_type_calibrators(predictions_week_path: Path) -> None:
             wide_payouts=wide_payouts,
             quinella_payouts=quinella_payouts,
             exacta_payouts=exacta_payouts,
+            trio_payouts=trio_payouts,
+            trifecta_payouts=trifecta_payouts,
         )
         output_dir = Path("artifacts/models")
         save_calibrators(calibrators, output_dir)
@@ -741,7 +761,13 @@ def _run_portfolio_audit(
         logger.warning("予測CSVに必須列が不足しているため券種別監査をスキップ", missing=list(missing))
         return None
 
-    result = simulate_window(f"{week_label}_portfolio_audit", pred_df, params)
+    from vanguard.analysis.bet_type_calibrator import load_calibrators
+
+    calibrators = load_calibrators(Path("models"))
+    if calibrators is None:
+        calibrators = load_calibrators(Path("artifacts/models"))
+
+    result = simulate_window(f"{week_label}_portfolio_audit", pred_df, params, calibrators=calibrators)
     metrics_by_bet_type = compute_metrics_by_bet_type(result.tickets)
 
     output_dir = Path("artifacts/monitoring/mvp_weekly")

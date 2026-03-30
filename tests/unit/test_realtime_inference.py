@@ -74,7 +74,7 @@ class TestSaveModelArtifacts:
     def test_saves_all_files(self, tmp_path: Path) -> None:
         import lightgbm as lgb
 
-        model = lgb.LGBMClassifier(n_estimators=5, verbosity=-1)  # ty: ignore[possibly-missing-attribute]
+        model = lgb.LGBMClassifier(n_estimators=5, verbosity=-1)
         rng = np.random.default_rng(42)
         x = pd.DataFrame(rng.random((50, 3)), columns=["f1", "f2", "f3"])
         y = (rng.random(50) > 0.5).astype(int)
@@ -104,13 +104,13 @@ class TestSaveModelArtifacts:
         rng = np.random.default_rng(7)
         x = pd.DataFrame(rng.random((60, 3)), columns=["f1", "f2", "f3"])
         y = (rng.random(60) > 0.5).astype(int)
-        clf = lgb.LGBMClassifier(n_estimators=5, verbosity=-1)  # ty: ignore[possibly-missing-attribute]
+        clf = lgb.LGBMClassifier(n_estimators=5, verbosity=-1)
         clf.fit(x, y)
 
         x_rank = pd.DataFrame(rng.random((12, 3)), columns=["f1", "f2", "f3"])
         y_rank = np.array([1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0])
         groups = np.array([3, 3, 2, 2, 2])
-        ranker = lgb.LGBMRanker(n_estimators=5, verbosity=-1, objective="lambdarank")  # ty: ignore[possibly-missing-attribute]
+        ranker = lgb.LGBMRanker(n_estimators=5, verbosity=-1, objective="lambdarank")
         ranker.fit(x_rank, y_rank, group=groups)
 
         te_maps = {"jockey_cd": pd.Series([0.1], index=["J1"])}
@@ -153,7 +153,7 @@ class TestInferenceEngine:
         invalidate_cache()
 
         rng = np.random.default_rng(42)
-        model = lgb.LGBMClassifier(n_estimators=5, verbosity=-1)  # ty: ignore[possibly-missing-attribute]
+        model = lgb.LGBMClassifier(n_estimators=5, verbosity=-1)
         x_train = pd.DataFrame(rng.random((50, 3)), columns=["f1", "f2", "f3"])
         y_train = (rng.random(50) > 0.5).astype(int)
         model.fit(x_train, y_train)
@@ -199,12 +199,12 @@ class TestInferenceEngine:
 
         x_train = pd.DataFrame(rng.random((80, 3)), columns=["f1", "f2", "f3"])
         y_train = (rng.random(80) > 0.5).astype(int)
-        clf = lgb.LGBMClassifier(n_estimators=8, verbosity=-1)  # ty: ignore[possibly-missing-attribute]
+        clf = lgb.LGBMClassifier(n_estimators=8, verbosity=-1)
         clf.fit(x_train, y_train)
 
         x_rank = x_train.iloc[:12].copy()
         y_rank = np.array([1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0])
-        ranker = lgb.LGBMRanker(n_estimators=8, verbosity=-1, objective="lambdarank")  # ty: ignore[possibly-missing-attribute]
+        ranker = lgb.LGBMRanker(n_estimators=8, verbosity=-1, objective="lambdarank")
         ranker.fit(x_rank, y_rank, group=np.array([3, 3, 2, 2, 2]))
 
         models_dir = tmp_path / "models_rank"

@@ -459,7 +459,7 @@ def run_walk_forward_regression(
                 )
             fold_feature_cols = feature_cols + pca_feature_cols
 
-        model = lgb.LGBMRegressor(  # ty: ignore[possibly-missing-attribute]
+        model = lgb.LGBMRegressor(
             objective=model_cfg.objective,
             metric=model_cfg.metric,
             n_estimators=model_cfg.n_estimators,

@@ -150,7 +150,10 @@ def _prepare_window(config_path: Path, label: str) -> WindowPrepared:
 
 def _params_from_trial(trial: optuna.Trial) -> TrialParams:
     """Optuna trial から全最適化パラメータを生成する."""
-    calibration_method = trial.suggest_categorical("calibration_method", ["isotonic", "platt", "none"])
+    calibration_method = cast(
+        CalibrationMethod,
+        trial.suggest_categorical("calibration_method", ["isotonic", "platt", "none"]),
+    )
     lgbm_params: dict[str, float | int] = {
         "num_leaves": trial.suggest_int("num_leaves", 15, 63),
         "max_depth": trial.suggest_int("max_depth", 4, 8),
@@ -170,7 +173,10 @@ def _params_from_trial(trial: optuna.Trial) -> TrialParams:
     include_mining = bool(trial.suggest_categorical("include_mining", [True, False]))
     include_burden = bool(trial.suggest_categorical("include_burden", [True, False]))
 
-    roi_proxy_weight_mode = trial.suggest_categorical("roi_proxy_weight_mode", ["none", "linear", "sqrt"])
+    roi_proxy_weight_mode = cast(
+        RoiProxyWeightMode,
+        trial.suggest_categorical("roi_proxy_weight_mode", ["none", "linear", "sqrt"]),
+    )
 
     ranking_aux_weight = trial.suggest_float("ranking_aux_weight", 0.0, 0.3)
     ranking_aux_mode: RankingAuxMode = "blend" if ranking_aux_weight > 0.01 else "none"
@@ -182,9 +188,9 @@ def _params_from_trial(trial: optuna.Trial) -> TrialParams:
     fold_size_days = trial.suggest_categorical("fold_size_days", [7, 14, 21, 30])
 
     return TrialParams(
-        calibration_method=calibration_method,  # type: ignore[arg-type]
+        calibration_method=calibration_method,
         lgbm_params=lgbm_params,
-        roi_proxy_weight_mode=roi_proxy_weight_mode,  # type: ignore[arg-type]
+        roi_proxy_weight_mode=roi_proxy_weight_mode,
         ranking_aux_mode=ranking_aux_mode,
         ranking_aux_weight=ranking_aux_weight,
         include_expanded=include_expanded,
@@ -234,8 +240,14 @@ def _params_from_trial_around_anchor(
     p = anchor.period
     lp = dict(m.lgbm_params)
 
-    calibration_method = trial.suggest_categorical("calibration_method", [str(m.calibration_method)])
-    roi_proxy_weight_mode = trial.suggest_categorical("roi_proxy_weight_mode", [str(m.roi_proxy_weight_mode)])
+    calibration_method = cast(
+        CalibrationMethod,
+        trial.suggest_categorical("calibration_method", [str(m.calibration_method)]),
+    )
+    roi_proxy_weight_mode = cast(
+        RoiProxyWeightMode,
+        trial.suggest_categorical("roi_proxy_weight_mode", [str(m.roi_proxy_weight_mode)]),
+    )
 
     include_expanded = bool(trial.suggest_categorical("include_expanded", [m.include_expanded]))
     include_cross = bool(trial.suggest_categorical("include_cross", [m.include_cross]))
@@ -286,9 +298,9 @@ def _params_from_trial_around_anchor(
     max_bets_per_race = trial.suggest_int("max_bets_per_race", mb_lo, mb_hi)
 
     return TrialParams(
-        calibration_method=calibration_method,  # type: ignore[arg-type]
+        calibration_method=calibration_method,
         lgbm_params=lgbm_params,
-        roi_proxy_weight_mode=roi_proxy_weight_mode,  # type: ignore[arg-type]
+        roi_proxy_weight_mode=roi_proxy_weight_mode,
         ranking_aux_mode=ranking_aux_mode,
         ranking_aux_weight=ranking_aux_weight,
         include_expanded=include_expanded,

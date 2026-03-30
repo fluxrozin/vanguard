@@ -97,7 +97,7 @@ class FoldMetrics:
     importances: dict[str, float] = field(default_factory=dict)
 
 
-def _build_lgbm(params: dict[str, Any] | None = None) -> lgb.LGBMClassifier:  # ty: ignore[possibly-missing-attribute]
+def _build_lgbm(params: dict[str, Any] | None = None) -> lgb.LGBMClassifier:
     """デフォルトパラメータの LightGBM を生成する."""
     defaults: dict[str, Any] = {
         "objective": "binary",
@@ -117,7 +117,7 @@ def _build_lgbm(params: dict[str, Any] | None = None) -> lgb.LGBMClassifier:  # 
     }
     if params:
         defaults.update(params)
-    return lgb.LGBMClassifier(**defaults)  # ty: ignore[possibly-missing-attribute]
+    return lgb.LGBMClassifier(**defaults)
 
 
 def prepare_data() -> pd.DataFrame:

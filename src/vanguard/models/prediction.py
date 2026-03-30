@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-BetType = Literal["win", "show", "wide", "quinella", "exacta"]
+BetType = Literal["win", "show", "wide", "quinella", "exacta", "trio", "trifecta"]
 PredictionDecision = Literal["BET", "NO_BET", "ERROR"]
 NoBetStatus = Literal["warn", "stop"]
 NoBetReasonCode = Literal[
@@ -18,8 +18,10 @@ NoBetReasonCode = Literal[
     "WIDE_EV_BELOW_THRESHOLD",
     "QUINELLA_EV_BELOW_THRESHOLD",
     "EXACTA_EV_BELOW_THRESHOLD",
+    "TRIO_EV_BELOW_THRESHOLD",
+    "TRIFECTA_EV_BELOW_THRESHOLD",
 ]
-ALL_BET_TYPES: tuple[BetType, ...] = ("win", "show", "wide", "quinella", "exacta")
+ALL_BET_TYPES: tuple[BetType, ...] = ("win", "show", "wide", "quinella", "exacta", "trio", "trifecta")
 NO_BET_STOP_REASON_CODES: frozenset[NoBetReasonCode] = frozenset({"ODDS_UNAVAILABLE", "EMPTY_ENTRIES"})
 NO_BET_REASON_LABELS: dict[NoBetReasonCode, str] = {
     "EV_BELOW_THRESHOLD": "期待値しきい値未達",
@@ -30,6 +32,8 @@ NO_BET_REASON_LABELS: dict[NoBetReasonCode, str] = {
     "WIDE_EV_BELOW_THRESHOLD": "ワイドの期待値しきい値未達",
     "QUINELLA_EV_BELOW_THRESHOLD": "馬連の期待値しきい値未達",
     "EXACTA_EV_BELOW_THRESHOLD": "馬単の期待値しきい値未達",
+    "TRIO_EV_BELOW_THRESHOLD": "三連複の期待値しきい値未達",
+    "TRIFECTA_EV_BELOW_THRESHOLD": "三連単の期待値しきい値未達",
 }
 NO_BET_NEXT_ACTIONS: dict[NoBetReasonCode, str] = {
     "EV_BELOW_THRESHOLD": "現時点では優位性が弱いため、見送りを継続すること",
@@ -40,6 +44,8 @@ NO_BET_NEXT_ACTIONS: dict[NoBetReasonCode, str] = {
     "WIDE_EV_BELOW_THRESHOLD": "ワイドは見送り、相関条件の改善後に再評価すること",
     "QUINELLA_EV_BELOW_THRESHOLD": "馬連は見送り、他券種の更新後再評価を検討すること",
     "EXACTA_EV_BELOW_THRESHOLD": "馬単は見送り、他券種の更新後再評価を検討すること",
+    "TRIO_EV_BELOW_THRESHOLD": "三連複は見送り、他券種の更新後再評価を検討すること",
+    "TRIFECTA_EV_BELOW_THRESHOLD": "三連単は見送り、他券種の更新後再評価を検討すること",
 }
 
 
@@ -127,6 +133,8 @@ class PredictionTicket(BaseModel):
     horse_name: str
     horse_number_2: int | None = Field(default=None, description="組み合わせ券の2頭目馬番")
     horse_name_2: str | None = Field(default=None, description="組み合わせ券の2頭目馬名")
+    horse_number_3: int | None = Field(default=None, description="三連系の3頭目馬番")
+    horse_name_3: str | None = Field(default=None, description="三連系の3頭目馬名")
     bet_type: BetType = "win"
     confidence: float = Field(ge=0.0, le=1.0)
     expected_return_index: float = Field(description="相対期待値指標")

@@ -217,7 +217,7 @@ def run_walk_forward_with_early_eval(
             fit_df = train_df
             calib_df = train_df
 
-        model = lgb.LGBMClassifier(**LGBM_PARAMS)  # ty: ignore[possibly-missing-attribute]
+        model = lgb.LGBMClassifier(**LGBM_PARAMS)
         model.fit(
             fit_df[all_cols],
             fit_df["target_win"],
