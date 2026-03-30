@@ -118,7 +118,18 @@
 - 設定ファイル: `configs/backtest/unified_opt_t67_fsd21_synthetic.toml`（`include_synthetic = true`）
 - OOF 予測: `artifacts/baseline/oof_predictions_2024_2025_synthetic.csv` / `oof_predictions_2023_2024_synthetic.csv`
 
-**P2-5 着手済み(2026-03-24)**: `tests/integration/test_batch_vs_realtime_regression.py` を追加。許容差 0.1、`@pytest.mark.integration`。DB/artifacts が揃う環境で `pytest -m integration` を実行すると検証される。
+**P2-5 強化完了(2026-03-30)**:
+
+- predictions パスの動的解決（デプロイモデルの `feature_columns` と照合して一致するランを自動選択）
+- HARD/SOFT 2 段階許容差を導入（HARD 0.30 / SOFT 0.10）
+- 合成特徴量の計算検証ユニットテスト 7 件を追加（`tests/unit/test_synthetic_features.py`）
+- リアルタイム推論パスのバグ修正: `discourse_evaluation` → `kb_discourse_evaluation` DB スキーマ追随、条件別成績 7 カラムの補完追加
+- pandas 4 互換対応: `select_dtypes(include=["object", "string"])`
+
+**P2-2 Phase 2 完了(2026-03-30)**:
+
+- 券種別指標カード（`BetTypeMetricsCard`）を `/monitoring` に追加。7 券種の件数・ROI・的中率をテーブル形式で表示。ROI 値に応じたカラーリング（緑/黄/赤）
+- API クライアント型に `BetTypeMetrics` / `latest_metrics_by_bet_type` を追加
 
 **P2-2 Phase 1 着手済み(2026-03-24)**: 週次運用状況の読取専用 UI を追加。API: `GET /api/monitoring/weekly/progress`、`GET /api/monitoring/weekly/latest`。フロントエンド: `/monitoring` ページで CG1 進捗・直近推奨アクションを表示。パイプライン実行は引き続き CLI 正本。
 

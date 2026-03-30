@@ -9,8 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RaceCardTable } from "@/components/race-card-table";
+import { PredictionResultCard } from "@/components/prediction-result-card";
 import {
-  ApiClientError,
   fetchJobStatus,
   fetchLatestPrediction,
   fetchPredictionByVersion,
@@ -18,267 +18,18 @@ import {
   predictRace,
   refreshRaceData,
 } from "@/lib/api-client";
-import { getBetTypeLabel } from "@/lib/bet-types";
+import {
+  formatJstTimestamp,
+  formatDataVersionTimestamp,
+  formatLastUpdatedText,
+  getErrorMessage,
+  gradeColors,
+} from "@/lib/format-utils";
 import type {
   LatestPredictionResponse,
-  PredictionTicket,
   RaceDetail,
   RefreshRaceResponse,
 } from "@/lib/types";
-
-const gradeColors: Record<string, string> = {
-  G1: "bg-red-600 text-white",
-  G2: "bg-blue-600 text-white",
-  G3: "bg-green-600 text-white",
-};
-
-type NoBetStatus = "warn" | "stop";
-
-function getNoBetStatusLabel(status: NoBetStatus): string {
-  return status === "stop" ? "STOP" : "WARN";
-}
-
-function getNoBetStatusClass(status: NoBetStatus): string {
-  return status === "stop"
-    ? "bg-red-100 text-red-800 border-red-300"
-    : "bg-amber-100 text-amber-800 border-amber-300";
-}
-
-type ExtendedPredictionTicket = PredictionTicket & {
-  horse_number_2?: number | null;
-  horse_name_2?: string | null;
-  horse_number_3?: number | null;
-  horse_name_3?: string | null;
-};
-
-type ExtendedPredictionStrategySummary =
-  LatestPredictionResponse["strategy_summary"] & {
-    budget_per_race?: number;
-    budget_per_day?: number;
-  };
-
-function formatYen(value: number | null | undefined): string {
-  if (value === null || value === undefined || Number.isNaN(value)) {
-    return "--";
-  }
-  return `${new Intl.NumberFormat("ja-JP").format(value)}円`;
-}
-
-function formatTicketSelection(ticket: PredictionTicket): string {
-  const extended = ticket as ExtendedPredictionTicket;
-  const isPairBet =
-    ticket.bet_type === "wide" ||
-    ticket.bet_type === "quinella" ||
-    ticket.bet_type === "exacta";
-  const isTripleBet =
-    ticket.bet_type === "trio" || ticket.bet_type === "trifecta";
-
-  if (isTripleBet && extended.horse_number_2 && extended.horse_number_3) {
-    const n2 = `${extended.horse_number_2}番 ${extended.horse_name_2 ?? ""}`;
-    const n3 = `${extended.horse_number_3}番 ${extended.horse_name_3 ?? ""}`;
-    return `${ticket.horse_number}番 ${ticket.horse_name} - ${n2} - ${n3}`;
-  }
-  if (isPairBet && extended.horse_number_2 && extended.horse_name_2) {
-    return `${ticket.horse_number}番 ${ticket.horse_name} - ${extended.horse_number_2}番 ${extended.horse_name_2}`;
-  }
-  return `${ticket.horse_number}番 ${ticket.horse_name}`;
-}
-
-function buildTicketKey(ticket: PredictionTicket): string {
-  const extended = ticket as ExtendedPredictionTicket;
-  const n2 = extended.horse_number_2 ?? 0;
-  const n3 = extended.horse_number_3 ?? 0;
-  return `${ticket.race_id}-${ticket.bet_type}-${ticket.horse_number}-${n2}-${n3}`;
-}
-
-/** PAT（場外）で即入力しやすい買い方指示を生成する。軸馬→相手馬の形式。 */
-function formatPatInstruction(ticket: PredictionTicket): {
-  compact: string;
-  label: string;
-} {
-  const extended = ticket as ExtendedPredictionTicket;
-  const axis = ticket.horse_number;
-  const partner = extended.horse_number_2;
-
-  switch (ticket.bet_type) {
-    case "win":
-    case "show":
-      return {
-        compact: `${axis}番`,
-        label: `${getBetTypeLabel(ticket.bet_type)} ${axis}番`,
-      };
-    case "wide":
-    case "quinella":
-      if (partner != null) {
-        return {
-          compact: `${axis}番×${partner}番`,
-          label: `${getBetTypeLabel(ticket.bet_type)} 軸${axis}番→相手${partner}番`,
-        };
-      }
-      return {
-        compact: `${axis}番`,
-        label: `${getBetTypeLabel(ticket.bet_type)} ${axis}番`,
-      };
-    case "exacta":
-      if (partner != null) {
-        return {
-          compact: `${axis}番→${partner}番`,
-          label: `${getBetTypeLabel(ticket.bet_type)} ${axis}番→${partner}番(1着→2着)`,
-        };
-      }
-      return {
-        compact: `${axis}番`,
-        label: `${getBetTypeLabel(ticket.bet_type)} ${axis}番`,
-      };
-    case "trio": {
-      const third = extended.horse_number_3;
-      if (partner != null && third != null) {
-        return {
-          compact: `${axis}×${partner}×${third}`,
-          label: `三連複 ${axis}-${partner}-${third}(順不同)`,
-        };
-      }
-      return {
-        compact: `${axis}番`,
-        label: `三連複 ${axis}番`,
-      };
-    }
-    case "trifecta": {
-      const third = extended.horse_number_3;
-      if (partner != null && third != null) {
-        return {
-          compact: `${axis}→${partner}→${third}`,
-          label: `三連単 ${axis}→${partner}→${third}(1着→2着→3着)`,
-        };
-      }
-      return {
-        compact: `${axis}番`,
-        label: `三連単 ${axis}番`,
-      };
-    }
-    default:
-      return {
-        compact: `${axis}番`,
-        label: `${getBetTypeLabel(ticket.bet_type)} ${axis}番`,
-      };
-  }
-}
-
-function formatJstTimestamp(value: string | null | undefined): string {
-  if (!value) {
-    return "--";
-  }
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) {
-    return "--";
-  }
-  const formatter = new Intl.DateTimeFormat("ja-JP", {
-    timeZone: "Asia/Tokyo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  });
-  const parts = formatter.formatToParts(parsed);
-  const map = new Map(parts.map((part) => [part.type, part.value]));
-  const year = map.get("year") ?? "0000";
-  const month = map.get("month") ?? "00";
-  const day = map.get("day") ?? "00";
-  const hour = map.get("hour") ?? "00";
-  const minute = map.get("minute") ?? "00";
-  const second = map.get("second") ?? "00";
-  return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
-}
-
-function formatDataVersionTimestamp(value: string | null | undefined): string {
-  if (!value) {
-    return "--";
-  }
-  const [timestamp] = value.split("#");
-  return formatJstTimestamp(timestamp);
-}
-
-function formatJstDateAndTimeParts(
-  value: string | null | undefined,
-): { datePart: string; timePart: string } | null {
-  if (!value) {
-    return null;
-  }
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) {
-    return null;
-  }
-  const formatter = new Intl.DateTimeFormat("ja-JP", {
-    timeZone: "Asia/Tokyo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  });
-  const parts = formatter.formatToParts(parsed);
-  const map = new Map(parts.map((part) => [part.type, part.value]));
-  const year = map.get("year") ?? "0000";
-  const month = map.get("month") ?? "00";
-  const day = map.get("day") ?? "00";
-  const hour = map.get("hour") ?? "00";
-  const minute = map.get("minute") ?? "00";
-  const second = map.get("second") ?? "00";
-  return {
-    datePart: `${year}-${month}-${day}`,
-    timePart: `${hour}:${minute}:${second}`,
-  };
-}
-
-function isSameTimestamp(
-  lhs: string | null | undefined,
-  rhs: string | null | undefined,
-): boolean {
-  if (!lhs || !rhs) {
-    return false;
-  }
-  const l = new Date(lhs).getTime();
-  const r = new Date(rhs).getTime();
-  if (Number.isNaN(l) || Number.isNaN(r)) {
-    return false;
-  }
-  return l === r;
-}
-
-function formatLastUpdatedText(race: RaceDetail): string {
-  const maxTs = race.db_data_timestamp_max ?? race.db_data_timestamp;
-  const minTs = race.db_data_timestamp_min;
-  if (!maxTs) {
-    return "--";
-  }
-  if (!minTs || isSameTimestamp(minTs, maxTs)) {
-    return formatJstTimestamp(maxTs);
-  }
-  const minParts = formatJstDateAndTimeParts(minTs);
-  const maxParts = formatJstDateAndTimeParts(maxTs);
-  if (!minParts || !maxParts) {
-    return `${formatJstTimestamp(minTs)} ～ ${formatJstTimestamp(maxTs)}`;
-  }
-  if (minParts.datePart === maxParts.datePart) {
-    return `${minParts.datePart} ${minParts.timePart} ～ ${maxParts.timePart}`;
-  }
-  return `${minParts.datePart} ${minParts.timePart} ～ ${maxParts.datePart} ${maxParts.timePart}`;
-}
-
-function getErrorMessage(err: unknown, fallbackMessage: string): string {
-  if (err instanceof ApiClientError && err.detail) {
-    return `${err.detail.message} (${err.detail.code})`;
-  }
-  if (err instanceof Error) {
-    return err.message;
-  }
-  return fallbackMessage;
-}
 
 export default function RaceDetailPage() {
   const params = useParams<{ raceId: string }>();
@@ -289,14 +40,10 @@ export default function RaceDetailPage() {
   const backCourse = searchParams.get("course") ?? "";
   const predictionVersionFromUrl = searchParams.get("pv");
   const backHref = (() => {
-    const params = new URLSearchParams();
-    if (backDate) {
-      params.set("date", backDate);
-    }
-    if (backCourse) {
-      params.set("course", backCourse);
-    }
-    const query = params.toString();
+    const p = new URLSearchParams();
+    if (backDate) p.set("date", backDate);
+    if (backCourse) p.set("course", backCourse);
+    const query = p.toString();
     return query ? `/?${query}` : "/";
   })();
 
@@ -376,9 +123,7 @@ export default function RaceDetailPage() {
   }, [raceId, predictionVersionFromUrl]);
 
   const onPredict = useCallback(async (): Promise<void> => {
-    if (!raceId) {
-      return;
-    }
+    if (!raceId) return;
     setPredicting(true);
     setPredictionError(null);
     setRefreshError(null);
@@ -388,7 +133,6 @@ export default function RaceDetailPage() {
         setRefreshInfo(info);
         await loadDetail(raceId);
       } catch (e) {
-        // データ更新失敗時も予測は継続し、フォールバックに委ねる。
         setRefreshError(
           getErrorMessage(
             e,
@@ -559,232 +303,7 @@ export default function RaceDetailPage() {
         </CardContent>
       </Card>
 
-      {prediction && (
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-base">
-              {prediction.decision === "NO_BET"
-                ? "レース見送り"
-                : "購入候補馬券"}
-              {prediction.fallback_used && (
-                <Badge variant="secondary">フォールバック実行</Badge>
-              )}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            {/* PAT（場外）買い方指示エリア：即入力しやすい形式 */}
-            {(() => {
-              const ticketsToShow =
-                prediction.decision === "BET"
-                  ? prediction.tickets
-                  : (prediction.reference_tickets ?? []);
-              if (ticketsToShow.length === 0) return null;
-              const isReference = prediction.decision === "NO_BET";
-              return (
-                <div
-                  className={
-                    isReference
-                      ? "rounded-md border border-amber-200 bg-amber-50/60 p-3"
-                      : "rounded-md border-2 border-emerald-200 bg-emerald-50/80 p-3"
-                  }
-                >
-                  <p className="text-muted-foreground mb-2 text-xs font-semibold tracking-wide uppercase">
-                    {isReference
-                      ? "PAT買い方（参考・購入非推奨）"
-                      : "PAT買い方指示 ― 場外でそのまま入力"}
-                  </p>
-                  <div className="space-y-2 font-mono">
-                    {ticketsToShow.map((ticket) => {
-                      const { compact, label } = formatPatInstruction(ticket);
-                      return (
-                        <div
-                          key={`pat-${buildTicketKey(ticket)}`}
-                          className="flex flex-wrap items-baseline gap-2 rounded border bg-white/70 px-2 py-1.5"
-                        >
-                          <span className="text-foreground text-lg font-bold tracking-wide tabular-nums">
-                            {compact}
-                          </span>
-                          <span className="text-muted-foreground text-xs">
-                            {label}
-                          </span>
-                          <span className="ml-auto text-xs">
-                            {ticket.recommended_bet_unit}円
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <p className="text-muted-foreground mt-1.5 text-[10px]">
-                    軸馬→相手馬の形式。場外 PAT で馬番をそのまま入力できる。
-                  </p>
-                </div>
-              );
-            })()}
-            <div className="text-muted-foreground hidden space-y-1 sm:block">
-              <p>
-                データ世代:{" "}
-                {formatDataVersionTimestamp(prediction.data_version)}
-              </p>
-              <p>
-                スナップショット: {formatJstTimestamp(prediction.snapshot_at)}
-              </p>
-            </div>
-            <div className="space-y-2">
-              {prediction.decision === "NO_BET" ? (
-                <div className="space-y-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-amber-900">
-                  <div>
-                    見送り理由: {prediction.no_bet_reason ?? "理由未設定"}
-                    {prediction.no_bet_reason_code && (
-                      <span className="ml-2 text-xs opacity-80">
-                        (
-                        {prediction.no_bet_reason_label ??
-                          prediction.no_bet_reason_code}
-                        )
-                      </span>
-                    )}
-                  </div>
-                  {prediction.no_bet_reason_code_by_bet_type && (
-                    <div className="space-y-1 rounded border border-amber-200 bg-amber-100/60 p-2 text-xs">
-                      <p className="font-medium">券種別見送り理由</p>
-                      {Object.entries(
-                        prediction.no_bet_reason_code_by_bet_type,
-                      ).map(([betType, code]) => {
-                        const statusMap =
-                          prediction.no_bet_status_by_bet_type ?? {};
-                        const labelMap =
-                          prediction.no_bet_reason_label_by_bet_type ?? {};
-                        const nextActionMap =
-                          prediction.no_bet_next_action_by_bet_type ?? {};
-                        const status =
-                          statusMap[betType as keyof typeof statusMap] ??
-                          "warn";
-                        const nextAction =
-                          nextActionMap[
-                            betType as keyof typeof nextActionMap
-                          ] ?? "再予測条件を確認すること";
-                        return (
-                          <div
-                            key={betType}
-                            className="space-y-1 rounded border border-amber-200 bg-white/70 px-2 py-1"
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="font-medium">
-                                {getBetTypeLabel(betType)}
-                              </span>
-                              <span className="text-right">
-                                {labelMap[betType as keyof typeof labelMap] ??
-                                  code}
-                              </span>
-                              <span
-                                className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${getNoBetStatusClass(status)}`}
-                              >
-                                {getNoBetStatusLabel(status)}
-                              </span>
-                            </div>
-                            <p className="text-[11px] text-amber-800">
-                              次アクション: {nextAction}
-                            </p>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                  {prediction.no_bet_next_action && (
-                    <p className="text-xs">
-                      全体アクション: {prediction.no_bet_next_action}
-                    </p>
-                  )}
-                  {prediction.reference_tickets &&
-                    prediction.reference_tickets.length > 0 && (
-                      <div className="space-y-2 rounded border border-amber-300 bg-white/70 p-2">
-                        <div className="flex items-center gap-2">
-                          <p className="text-xs font-semibold">
-                            参考候補（見送り中）
-                          </p>
-                          <Badge variant="destructive" className="text-[10px]">
-                            購入非推奨
-                          </Badge>
-                        </div>
-                        {prediction.reference_tickets.map((ticket) => (
-                          <div
-                            key={`ref-${buildTicketKey(ticket)}`}
-                            className="rounded border border-amber-200 bg-amber-50/40 p-2"
-                          >
-                            <p className="flex items-center gap-2 font-medium">
-                              <span>{formatTicketSelection(ticket)}</span>
-                              <Badge variant="secondary">
-                                {getBetTypeLabel(ticket.bet_type)}
-                              </Badge>
-                            </p>
-                            <p className="text-xs text-amber-900">
-                              参考指標: 信頼度{" "}
-                              {(ticket.confidence * 100).toFixed(1)}% /
-                              期待値指数{" "}
-                              {ticket.expected_return_index.toFixed(2)} /
-                              想定投資 {ticket.recommended_bet_unit}円
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                </div>
-              ) : (
-                prediction.tickets.map((ticket) => (
-                  <div
-                    key={buildTicketKey(ticket)}
-                    className="rounded-md border p-3"
-                  >
-                    <p className="flex items-center gap-2 font-medium">
-                      <span>{formatTicketSelection(ticket)}</span>
-                      <Badge variant="secondary">
-                        {getBetTypeLabel(ticket.bet_type)}
-                      </Badge>
-                    </p>
-                    <p className="text-muted-foreground">
-                      推奨投資: {ticket.recommended_bet_unit}円 / 信頼度:{" "}
-                      {(ticket.confidence * 100).toFixed(1)}% / 期待値指数:{" "}
-                      {ticket.expected_return_index.toFixed(2)}
-                    </p>
-                  </div>
-                ))
-              )}
-            </div>
-            <div className="bg-muted/40 rounded-md border p-3">
-              <p className="font-medium">
-                {prediction.strategy_summary.strategy_name}
-              </p>
-              {prediction.strategy_summary.source_path && (
-                <p className="text-muted-foreground break-all">
-                  参照元: {prediction.strategy_summary.source_path}
-                </p>
-              )}
-              {(() => {
-                const summary =
-                  prediction.strategy_summary as ExtendedPredictionStrategySummary;
-                if (
-                  summary.budget_per_race === undefined &&
-                  summary.budget_per_day === undefined
-                ) {
-                  return null;
-                }
-                return (
-                  <p className="text-muted-foreground">
-                    予算上限: レース {formatYen(summary.budget_per_race)} / 日次{" "}
-                    {formatYen(summary.budget_per_day)}
-                  </p>
-                );
-              })()}
-              <p className="text-muted-foreground">
-                点数: {prediction.strategy_summary.n_tickets} / 合計投資:{" "}
-                {formatYen(prediction.strategy_summary.total_recommended_bet)}
-              </p>
-              <p className="text-muted-foreground">
-                {prediction.strategy_summary.caution_message}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      {prediction && <PredictionResultCard prediction={prediction} />}
     </div>
   );
 }
