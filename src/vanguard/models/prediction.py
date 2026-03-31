@@ -110,9 +110,20 @@ class RefreshRaceResponse(BaseModel):
 class PredictRaceRequest(BaseModel):
     """予測ジョブ起動リクエスト."""
 
+    class SingleRaceOverrides(BaseModel):
+        """単体レース最適化モードの上書き設定."""
+
+        max_bet_per_race: int | None = Field(default=None, ge=100)
+        max_tickets_total: int | None = Field(default=None, ge=1)
+        max_tickets_per_bet_type: int | None = Field(default=None, ge=1)
+        min_expected_return_index: float | None = Field(default=None, ge=0.0)
+        max_share_per_bet_type: float | None = Field(default=None, ge=0.0, le=1.0)
+        min_total_expected_profit_jpy: int | None = Field(default=None, ge=0)
+
     use_latest_data: bool = True
     allow_fallback: bool = True
     strategy_mode: StrategyMode = "long_horizon"
+    single_race_overrides: SingleRaceOverrides | None = None
     idempotency_key: str | None = None
 
 
@@ -125,6 +136,25 @@ class PredictRaceAccepted(BaseModel):
     data_version: str
     snapshot_at: str
     fallback_used: bool
+
+
+class SingleRaceOptionPreset(BaseModel):
+    """単体レース最適化モードのオプション値."""
+
+    max_bet_per_race: int = Field(ge=100)
+    max_tickets_total: int = Field(ge=1)
+    max_tickets_per_bet_type: int = Field(ge=1)
+    min_expected_return_index: float = Field(ge=0.0)
+    max_share_per_bet_type: float = Field(ge=0.0, le=1.0)
+    min_total_expected_profit_jpy: int = Field(ge=0)
+
+
+class SingleRaceOptionPresetsResponse(BaseModel):
+    """単体レース最適化モードのプリセット一覧."""
+
+    conservative: SingleRaceOptionPreset
+    standard: SingleRaceOptionPreset
+    aggressive: SingleRaceOptionPreset
 
 
 class PredictionTicket(BaseModel):
@@ -171,6 +201,8 @@ class PredictionResultPayload(BaseModel):
     data_version: str
     snapshot_at: str
     fallback_used: bool
+    computed_minutes_before: int | None = None
+    applied_minutes_before: int | None = None
     decision: PredictionDecision
     no_bet_reason_code: NoBetReasonCode | None = None
     no_bet_reason_label: str | None = None
@@ -207,6 +239,8 @@ class LatestPredictionResponse(BaseModel):
     data_version: str
     snapshot_at: str
     fallback_used: bool
+    computed_minutes_before: int | None = None
+    applied_minutes_before: int | None = None
     decision: PredictionDecision
     no_bet_reason_code: NoBetReasonCode | None = None
     no_bet_reason_label: str | None = None

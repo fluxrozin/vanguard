@@ -108,7 +108,7 @@ export function RaceCardTable({ entries }: RaceCardTableProps) {
         id: "odds",
         accessorFn: (row) => row.odds ?? Number.POSITIVE_INFINITY,
         header: () => (
-          <span className="inline-block px-2 py-2 text-right text-xs font-medium leading-tight">
+          <span className="inline-block px-2 py-2 text-right text-xs leading-tight font-medium">
             オッズ
             <br />
             {sortIndicator("odds")}
@@ -135,7 +135,7 @@ export function RaceCardTable({ entries }: RaceCardTableProps) {
         id: "body_weight",
         accessorFn: (row) => row.body_weight ?? Number.POSITIVE_INFINITY,
         header: () => (
-          <span className="inline-block px-2 py-2 text-right text-xs font-medium leading-tight">
+          <span className="inline-block px-2 py-2 text-right text-xs leading-tight font-medium">
             馬体重
             <br />
             (増減) {sortIndicator("body_weight")}
@@ -226,7 +226,10 @@ export function RaceCardTable({ entries }: RaceCardTableProps) {
                         : "";
                   return (
                     <TableCell key={cell.id} className={cellClass}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext(),
+                      )}
                     </TableCell>
                   );
                 })}

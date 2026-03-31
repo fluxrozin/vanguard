@@ -1,0 +1,163 @@
+{
+  "predictions_path": "artifacts/backtest/unified_opt_best_t67_fsd21_seed0/20260322-001737/predictions.csv",
+  "model_mode": "teacher_aux_blend",
+  "aux_feature_profile": "light",
+  "teacher_weight_floor": 0.7,
+  "student_target_mode": "win_label",
+  "student_learner_task": "classification",
+  "student_regression_objective": "quantile",
+  "student_quantile_alpha": 0.7,
+  "train_ev_clip_max": 0.0,
+  "features": [
+    "pred_proba",
+    "odds",
+    "popularity"
+  ],
+  "max_total_bets": 0,
+  "max_total_bets_by_abs": 0,
+  "max_total_bets_by_ratio": 0,
+  "ev_clip_max": 0.0,
+  "objective_mode": "roi",
+  "objective_overbet_lambda": 0.0,
+  "objective_overbet_target_ratio": 1.2,
+  "objective_dd_lambda": 0.0,
+  "best_objective_score": 0.8989066366704164,
+  "auc": 0.8305656070617842,
+  "logloss": 0.20752822565882667,
+  "teacher_best": {
+    "ev_threshold": 0.0,
+    "slippage_rate": 0.0,
+    "n_bets": 810,
+    "roi_proxy_corrected": 0.6788888888888889,
+    "max_drawdown": -0.024644502303224514,
+    "p10_race_roi": 0.0,
+    "total_profit": -26010.0
+  },
+  "best_candidate": {
+    "blend_weight_teacher": 0.7,
+    "teacher_best": {
+      "ev_threshold": 0.0,
+      "slippage_rate": 0.0,
+      "n_bets": 810,
+      "roi_proxy_corrected": 0.6788888888888889,
+      "max_drawdown": -0.024644502303224514,
+      "p10_race_roi": 0.0,
+      "total_profit": -26010.0
+    },
+    "candidate_best": {
+      "ev_threshold": 0.0,
+      "slippage_rate": 0.01,
+      "n_bets": 889,
+      "roi_proxy_corrected": 0.8989066366704164,
+      "max_drawdown": -0.017936547826962454,
+      "p10_race_roi": 0.0,
+      "total_profit": -8987.199999999993
+    },
+    "roi_delta": 0.2200177477815275,
+    "n_bets_ratio": 1.0975308641975308,
+    "p10_delta": 0.0,
+    "max_drawdown_delta": 0.00670795447626206
+  },
+  "all_candidates": [
+    {
+      "blend_weight_teacher": 0.7,
+      "teacher_best": {
+        "ev_threshold": 0.0,
+        "slippage_rate": 0.0,
+        "n_bets": 810,
+        "roi_proxy_corrected": 0.6788888888888889,
+        "max_drawdown": -0.024644502303224514,
+        "p10_race_roi": 0.0,
+        "total_profit": -26010.0
+      },
+      "candidate_best": {
+        "ev_threshold": 0.0,
+        "slippage_rate": 0.01,
+        "n_bets": 889,
+        "roi_proxy_corrected": 0.8989066366704164,
+        "max_drawdown": -0.017936547826962454,
+        "p10_race_roi": 0.0,
+        "total_profit": -8987.199999999993
+      },
+      "roi_delta": 0.2200177477815275,
+      "n_bets_ratio": 1.0975308641975308,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": 0.00670795447626206
+    },
+    {
+      "blend_weight_teacher": 0.8,
+      "teacher_best": {
+        "ev_threshold": 0.0,
+        "slippage_rate": 0.0,
+        "n_bets": 810,
+        "roi_proxy_corrected": 0.6788888888888889,
+        "max_drawdown": -0.024644502303224514,
+        "p10_race_roi": 0.0,
+        "total_profit": -26010.0
+      },
+      "candidate_best": {
+        "ev_threshold": 0.08,
+        "slippage_rate": 0.01,
+        "n_bets": 442,
+        "roi_proxy_corrected": 0.8175339366515837,
+        "max_drawdown": -0.016407536200210626,
+        "p10_race_roi": 0.0,
+        "total_profit": -8065.000000000001
+      },
+      "roi_delta": 0.13864504776269482,
+      "n_bets_ratio": 0.5456790123456791,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": 0.008236966103013887
+    },
+    {
+      "blend_weight_teacher": 0.9,
+      "teacher_best": {
+        "ev_threshold": 0.0,
+        "slippage_rate": 0.0,
+        "n_bets": 810,
+        "roi_proxy_corrected": 0.6788888888888889,
+        "max_drawdown": -0.024644502303224514,
+        "p10_race_roi": 0.0,
+        "total_profit": -26010.0
+      },
+      "candidate_best": {
+        "ev_threshold": 0.1,
+        "slippage_rate": 0.03,
+        "n_bets": 226,
+        "roi_proxy_corrected": 0.8867345132743362,
+        "max_drawdown": -0.009139313132934687,
+        "p10_race_roi": 0.0,
+        "total_profit": -2559.800000000001
+      },
+      "roi_delta": 0.2078456243854473,
+      "n_bets_ratio": 0.27901234567901234,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": 0.015505189170289826
+    },
+    {
+      "blend_weight_teacher": 1.0,
+      "teacher_best": {
+        "ev_threshold": 0.0,
+        "slippage_rate": 0.0,
+        "n_bets": 810,
+        "roi_proxy_corrected": 0.6788888888888889,
+        "max_drawdown": -0.024644502303224514,
+        "p10_race_roi": 0.0,
+        "total_profit": -26010.0
+      },
+      "candidate_best": {
+        "ev_threshold": 0.0,
+        "slippage_rate": 0.0,
+        "n_bets": 810,
+        "roi_proxy_corrected": 0.6788888888888889,
+        "max_drawdown": -0.024644502303224514,
+        "p10_race_roi": 0.0,
+        "total_profit": -26010.0
+      },
+      "roi_delta": 0.0,
+      "n_bets_ratio": 1.0,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": 0.0
+    }
+  ]
+}

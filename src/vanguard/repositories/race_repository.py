@@ -57,6 +57,7 @@ class RaceInfoRow(TypedDict):
     race_name_short_10: str | None
     race_name_netkeiba: str | None
     race_date: datetime.date
+    start_time: str
     course_cd: str
     track_cd: str
     distance: int
@@ -117,6 +118,7 @@ SELECT
     r.race_name_short_10,
     r.race_name_netkeiba,
     r.race_date,
+    COALESCE(to_char(r.start_time_value, 'HH24:MI'), NULLIF(r.start_time, ''), '--:--') AS start_time,
     r.course_cd,
     r.track_cd,
     r.distance,
@@ -139,6 +141,45 @@ WHERE r.race_id = %s
   AND COALESCE(r.status, '') <> 'CANCELLED'
 LIMIT 1
 """
+
+_SQL_RACE_ENTRY_ODDS_ANOMALY = """
+WITH entry_base AS (
+    SELECT
+        re.horse_number,
+        re.odds_anomaly,
+        re.data_division
+    FROM race_entries re
+    WHERE re.race_id = %s
+      AND re.is_cancelled = false
+      AND re.exception_cd = '0'
+),
+preferred_division AS (
+    SELECT CASE
+        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '4') THEN '4'
+        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '5') THEN '5'
+        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '7') THEN '7'
+        ELSE NULL
+    END AS data_division
+)
+SELECT
+    re.horse_number,
+    re.odds_anomaly
+FROM entry_base re
+CROSS JOIN preferred_division pd
+WHERE (
+    pd.data_division IS NOT NULL
+    AND re.data_division = pd.data_division
+) OR (
+    pd.data_division IS NULL
+    AND COALESCE(re.data_division, '') <> '1'
+)
+ORDER BY re.horse_number
+"""
+
+
+class RaceEntryOddsAnomalyRow(TypedDict):
+    horse_number: int
+    odds_anomaly: dict[str, object] | None
 
 _SQL_RACE_ENTRIES_LEGACY = """
 SELECT
@@ -274,6 +315,32 @@ def fetch_race_entries(race_id: str) -> list[RaceEntryRow]:
     except Exception as e:
         logger.error("出馬表の取得に失敗", error=str(e), race_id=race_id)
         raise QueryError(f"出馬表の取得に失敗: {e}") from e
+
+
+def fetch_race_entry_odds_anomaly(race_id: str) -> list[RaceEntryOddsAnomalyRow]:
+    """指定レースの odds_anomaly を取得する."""
+    try:
+        with get_connection() as conn, _dict_cursor(conn) as cur:
+            if not _has_column(conn, table_name="race_entries", column_name="odds_anomaly"):
+                return []
+            if _has_column(conn, table_name="race_entries", column_name="data_division"):
+                cur.execute(_SQL_RACE_ENTRY_ODDS_ANOMALY, (race_id,))
+            else:
+                cur.execute(
+                    """
+                    SELECT horse_number, odds_anomaly
+                    FROM race_entries
+                    WHERE race_id = %s
+                      AND is_cancelled = false
+                      AND exception_cd = '0'
+                    ORDER BY horse_number
+                    """,
+                    (race_id,),
+                )
+            return [cast(RaceEntryOddsAnomalyRow, dict(row)) for row in cur.fetchall()]
+    except Exception as e:
+        logger.warning("odds_anomaly の取得に失敗 (無視して継続)", error=str(e), race_id=race_id)
+        return []
 
 
 _SQL_RACE_FEATURE_DATA = """

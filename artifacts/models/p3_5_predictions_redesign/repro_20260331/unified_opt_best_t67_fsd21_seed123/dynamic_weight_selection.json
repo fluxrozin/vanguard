@@ -1,0 +1,37 @@
+{
+  "report_json": "artifacts/models/p3_5_predictions_redesign/repro_20260331/unified_opt_best_t67_fsd21_seed123/redesign_report.json",
+  "thresholds": {
+    "roi_delta_min": -0.02,
+    "n_bets_ratio_min": 0.9,
+    "p10_delta_min": -0.02,
+    "max_drawdown_delta_min": -0.03
+  },
+  "n_candidates": 11,
+  "n_feasible": 8,
+  "selection_reason": "feasible_max_roi_delta",
+  "selected": {
+    "blend_weight_teacher": 0.0,
+    "teacher_best": {
+      "ev_threshold": 0.0,
+      "slippage_rate": 0.01,
+      "n_bets": 809,
+      "roi_proxy_corrected": 0.7525957972805933,
+      "max_drawdown": -0.02174807111720873,
+      "p10_race_roi": 0.0,
+      "total_profit": -20015.0
+    },
+    "candidate_best": {
+      "ev_threshold": 0.1,
+      "slippage_rate": 0.0,
+      "n_bets": 1152,
+      "roi_proxy_corrected": 0.8055555555555556,
+      "max_drawdown": -0.036240427197162584,
+      "p10_race_roi": 0.0,
+      "total_profit": -22400.0
+    },
+    "roi_delta": 0.05295975827496224,
+    "n_bets_ratio": 1.4239802224969098,
+    "p10_delta": 0.0,
+    "max_drawdown_delta": -0.014492356079953854
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "n_runs": 5,
+  "n_pass": 2,
+  "pass_rate": 0.4,
+  "mean_roi_delta": -0.18705854584557707,
+  "median_roi_delta": -0.1271556200280084,
+  "min_roi_delta": -0.5864347826086956,
+  "max_roi_delta": 0.0461620276080561,
+  "mean_n_bets_ratio": 1.8528837413134807,
+  "config": {
+    "model_mode": "pure_student_plus",
+    "max_bets_ratio_vs_teacher": 2.0,
+    "ev_clip_max": 0.5
+  },
+  "rows": [
+    {
+      "run": "unified_opt_best_t67_fsd21_seed0",
+      "model_mode": "pure_student_plus",
+      "features": [
+        "odds",
+        "popularity",
+        "log_odds",
+        "odds_rank_in_race",
+        "odds_pct_in_race",
+        "odds_z_in_race",
+        "popularity_z_in_race",
+        "inv_popularity"
+      ],
+      "ev_clip_max": 0.5,
+      "chosen_weight": 0.0,
+      "roi_delta": 0.0461620276080561,
+      "n_bets_ratio": 1.8185185185185184,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": -0.022402286259350597,
+      "pass": true
+    },
+    {
+      "run": "unified_opt_best_t67_fsd21_seed7",
+      "model_mode": "pure_student_plus",
+      "features": [
+        "odds",
+        "popularity",
+        "log_odds",
+        "odds_rank_in_race",
+        "odds_pct_in_race",
+        "odds_z_in_race",
+        "popularity_z_in_race",
+        "inv_popularity"
+      ],
+      "ev_clip_max": 0.5,
+      "chosen_weight": 0.0,
+      "roi_delta": 0.014055105348460217,
+      "n_bets_ratio": 2.0,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": -0.021515968659349842,
+      "pass": true
+    },
+    {
+      "run": "unified_opt_best_t67_fsd21_seed42",
+      "model_mode": "pure_student_plus",
+      "features": [
+        "odds",
+        "popularity",
+        "log_odds",
+        "odds_rank_in_race",
+        "odds_pct_in_race",
+        "odds_z_in_race",
+        "popularity_z_in_race",
+        "inv_popularity"
+      ],
+      "ev_clip_max": 0.5,
+      "chosen_weight": 0.0,
+      "roi_delta": -0.2819194595476977,
+      "n_bets_ratio": 1.772228989037759,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": -0.043884061602838496,
+      "pass": false
+    },
+    {
+      "run": "unified_opt_best_t67_fsd21_seed123",
+      "model_mode": "pure_student_plus",
+      "features": [
+        "odds",
+        "popularity",
+        "log_odds",
+        "odds_rank_in_race",
+        "odds_pct_in_race",
+        "odds_z_in_race",
+        "popularity_z_in_race",
+        "inv_popularity"
+      ],
+      "ev_clip_max": 0.5,
+      "chosen_weight": 0.0,
+      "roi_delta": -0.1271556200280084,
+      "n_bets_ratio": 1.6736711990111248,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": -0.030172811480568218,
+      "pass": false
+    },
+    {
+      "run": "unified_opt_best_t67_fsd21_seed456",
+      "model_mode": "pure_student_plus",
+      "features": [
+        "odds",
+        "popularity",
+        "log_odds",
+        "odds_rank_in_race",
+        "odds_pct_in_race",
+        "odds_z_in_race",
+        "popularity_z_in_race",
+        "inv_popularity"
+      ],
+      "ev_clip_max": 0.5,
+      "chosen_weight": 0.0,
+      "roi_delta": -0.5864347826086956,
+      "n_bets_ratio": 2.0,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": -0.007113584973784634,
+      "pass": false
+    }
+  ]
+}

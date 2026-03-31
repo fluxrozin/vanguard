@@ -184,6 +184,8 @@ dev = "uvicorn vanguard.main:app --reload --host 0.0.0.0 --port 8000"
 "analysis:two-stage-sim" = "uv run python -m vanguard.analysis.two_stage_operation_simulator"
 "analysis:embedding-pca-sweep" = "uv run python scripts/run_embedding_pca_failfast_sweep.py"
 "analysis:embedding-seed-validation" = "uv run python scripts/run_embedding_seed_validation.py"
+"analysis:single-race-opt-experiments" = "uv run python scripts/run_single_race_opt_experiments.py"
+"analysis:validate-single-race-shadow-guardrails" = "uv run python scripts/validate_single_race_shadow_guardrails.py"
 
 # ==============================================================================
 # deptry — 未使用依存の検出

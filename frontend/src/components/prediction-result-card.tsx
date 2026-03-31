@@ -31,6 +31,10 @@ const GRADE_SPECIAL_REASON_LABELS: Record<string, string> = {
   grade_special_day_budget_exhausted: "重賞特例の日次枠上限に到達",
   grade_special_bet_sizing_scaled_to_zero: "重賞特例調整後に購入候補が0件",
 };
+const OBJECTIVE_NAME_LABELS: Record<string, string> = {
+  long_horizon_survivability: "長期生存性重視",
+  single_race_ev_max: "単体レース期待利益最大化",
+};
 
 type PatInstructionLine = {
   key: string;
@@ -87,7 +91,9 @@ function formatSelectionsGroupedByUnit(
 
   return [...grouped.entries()]
     .sort(([unitA], [unitB]) => unitA - unitB)
-    .map(([unit, nums]) => `${[...nums].sort((a, b) => a - b).join(",")}(${unit})`)
+    .map(
+      ([unit, nums]) => `${[...nums].sort((a, b) => a - b).join(",")}(${unit})`,
+    )
     .join(",");
 }
 
@@ -172,7 +178,10 @@ function buildTripleLine(
       amountText: `各${group.units[0]}円`,
     };
   }
-  const mixedUnitText = formatSelectionsGroupedByUnit(group.thirds, group.units);
+  const mixedUnitText = formatSelectionsGroupedByUnit(
+    group.thirds,
+    group.units,
+  );
   return {
     key: `pat-${betType}-${axis}-${second}`,
     compact: `${axis}${connector}${second}${connector}${mixedUnitText}`,
@@ -251,7 +260,11 @@ function buildPatInstructionLines(
     nonGroupedTickets.push(ticket);
   });
 
-  const groupedLines: Array<{ betType: BetType; order: number; line: PatInstructionLine }> = [];
+  const groupedLines: Array<{
+    betType: BetType;
+    order: number;
+    line: PatInstructionLine;
+  }> = [];
 
   singleGroups.forEach((group, betType) => {
     groupedLines.push({
@@ -270,11 +283,7 @@ function buildPatInstructionLines(
       groupedLines.push({
         betType,
         order: group.order,
-        line: buildPairLine(
-          betType,
-          Number.parseInt(axisText, 10),
-          group,
-        ),
+        line: buildPairLine(betType, Number.parseInt(axisText, 10), group),
       });
     }
   });
@@ -315,7 +324,8 @@ function buildPatInstructionLines(
 
   return groupedLines
     .sort((a, b) => {
-      const typeOrderDiff = PAT_BET_TYPE_ORDER[a.betType] - PAT_BET_TYPE_ORDER[b.betType];
+      const typeOrderDiff =
+        PAT_BET_TYPE_ORDER[a.betType] - PAT_BET_TYPE_ORDER[b.betType];
       if (typeOrderDiff !== 0) return typeOrderDiff;
       return a.order - b.order;
     })
@@ -354,10 +364,10 @@ function PatInstructionPanel({
               <span className="text-foreground text-lg font-bold tracking-wide tabular-nums">
                 {line.compact}
               </span>
-              <span className="text-muted-foreground text-xs">{line.label}</span>
-              <span className="ml-auto text-xs">
-                {line.amountText}
+              <span className="text-muted-foreground text-xs">
+                {line.label}
               </span>
+              <span className="ml-auto text-xs">{line.amountText}</span>
             </div>
           );
         })}
@@ -477,6 +487,11 @@ function StrategySummarySection({
       ? null
       : (GRADE_SPECIAL_REASON_LABELS[extended.grade_special_reason] ??
         extended.grade_special_reason);
+  const objectiveNameLabel =
+    extended.objective_name == null
+      ? null
+      : (OBJECTIVE_NAME_LABELS[extended.objective_name] ??
+        extended.objective_name);
   return (
     <div className="bg-muted/40 rounded-md border p-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -503,13 +518,21 @@ function StrategySummarySection({
           {extended.strategy_mode === "single_race_opt"
             ? "単体レース最適化"
             : "長期運用"}
-          {extended.objective_name
-            ? ` / 目的: ${extended.objective_name}`
-            : ""}
+          {objectiveNameLabel ? ` / 目的: ${objectiveNameLabel}` : ""}
+        </p>
+      )}
+      {extended.objective_score != null && (
+        <p className="text-muted-foreground">
+          目的スコア:{" "}
+          {extended.objective_name === "single_race_ev_max"
+            ? `${Math.round(extended.objective_score).toLocaleString()}円`
+            : extended.objective_score.toFixed(3)}
         </p>
       )}
       {extended.grade_special_target && gradeSpecialReasonLabel && (
-        <p className="text-muted-foreground">特例ステータス: {gradeSpecialReasonLabel}</p>
+        <p className="text-muted-foreground">
+          特例ステータス: {gradeSpecialReasonLabel}
+        </p>
       )}
       {(extended.budget_per_race !== undefined ||
         extended.budget_per_day !== undefined) && (

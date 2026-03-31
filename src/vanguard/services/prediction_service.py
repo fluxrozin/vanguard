@@ -24,7 +24,11 @@ from vanguard.analysis.bet_type_calibrator import (
 )
 from vanguard.analysis.milp_selector import select_tickets_milp_api
 from vanguard.analysis.portfolio_simulator import PortfolioParams
-from vanguard.analysis.single_race_optimizer import optimize_single_race_tickets
+from vanguard.analysis.single_race_optimizer import (
+    optimize_single_race_tickets,
+    optimize_single_race_tickets_milp,
+    resolve_single_race_budget,
+)
 from vanguard.models.prediction import (
     ALL_BET_TYPES,
     ApiErrorDetail,
@@ -38,7 +42,10 @@ from vanguard.models.prediction import (
     PredictionStrategySummary,
     PredictionTicket,
     PredictRaceAccepted,
+    PredictRaceRequest,
     RefreshRaceResponse,
+    SingleRaceOptionPreset,
+    SingleRaceOptionPresetsResponse,
     StrategyMode,
     build_no_bet_next_action_by_bet_type,
     build_no_bet_reason_label_by_bet_type,
@@ -67,6 +74,7 @@ _portfolio_params_cache: PortfolioParams | None = None
 _PORTFOLIO_CONFIG_ENV_KEY = "VANGUARD_PORTFOLIO_CONFIG_PATH"
 _PORTFOLIO_CONFIG_DEFAULT_PATH = "artifacts/portfolio_opt/best_portfolio_config.toml"
 _UI_PREDICTION_MODE_ENV_KEY = "VANGUARD_UI_PREDICTION_MODE"
+_SINGLE_RACE_SELECTOR_MODE_ENV_KEY = "VANGUARD_SINGLE_RACE_SELECTOR_MODE"
 _BET_UNIT_JPY = 100
 _GRADE_NAME_TO_CODE: dict[str, str] = {
     "G1": "A",
@@ -80,6 +88,155 @@ def _resolve_objective_name(*, strategy_mode: StrategyMode) -> str:
     if strategy_mode == "single_race_opt":
         return "single_race_ev_max"
     return "long_horizon_survivability"
+
+
+def _round_to_bet_unit(amount: int) -> int:
+    if amount <= 0:
+        return 0
+    return max(_BET_UNIT_JPY, (amount // _BET_UNIT_JPY) * _BET_UNIT_JPY)
+
+
+def _single_race_preset_profile() -> dict[str, float]:
+    profile: dict[str, float] = {
+        "conservative_budget_scale": 0.6,
+        "conservative_tickets_scale": 0.7,
+        "conservative_eri_add": 0.03,
+        "conservative_share_subtract": 0.1,
+        "conservative_min_profit_floor_jpy": 100.0,
+        "aggressive_budget_scale": 1.6,
+        "aggressive_tickets_scale": 1.5,
+        "aggressive_eri_subtract": 0.02,
+        "aggressive_share_add": 0.15,
+        "aggressive_min_profit_scale": 0.5,
+    }
+    raw = os.getenv("VANGUARD_SINGLE_RACE_PRESET_PROFILE")
+    if not raw:
+        return profile
+    try:
+        parsed = tomllib.loads(raw)
+    except tomllib.TOMLDecodeError:
+        logger.warning(
+            "single_race プリセット係数の TOML 解析に失敗したため既定値を使用",
+            env_key="VANGUARD_SINGLE_RACE_PRESET_PROFILE",
+        )
+        return profile
+    for key in list(profile.keys()):
+        value = parsed.get(key)
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            profile[key] = float(value)
+    return profile
+
+
+def get_single_race_option_presets() -> SingleRaceOptionPresetsResponse:
+    """単体レース最適化モードの推奨プリセットを返す."""
+    params = _load_portfolio_params()
+    profile = _single_race_preset_profile()
+    standard = SingleRaceOptionPreset(
+        max_bet_per_race=max(100, int(params.single_race_max_bet_per_race)),
+        max_tickets_total=max(1, int(params.single_race_max_tickets_total)),
+        max_tickets_per_bet_type=max(1, int(params.single_race_max_tickets_per_bet_type)),
+        min_expected_return_index=max(0.0, float(params.single_race_min_expected_return_index)),
+        max_share_per_bet_type=min(max(0.0, float(params.single_race_max_share_per_bet_type)), 1.0),
+        min_total_expected_profit_jpy=max(0, int(params.single_race_min_total_expected_profit_jpy)),
+    )
+    conservative_total = max(1, round(standard.max_tickets_total * profile["conservative_tickets_scale"]))
+    conservative_per_type = min(
+        max(1, round(standard.max_tickets_per_bet_type * profile["conservative_tickets_scale"])),
+        conservative_total,
+    )
+    conservative = SingleRaceOptionPreset(
+        max_bet_per_race=_round_to_bet_unit(round(standard.max_bet_per_race * profile["conservative_budget_scale"])),
+        max_tickets_total=conservative_total,
+        max_tickets_per_bet_type=conservative_per_type,
+        min_expected_return_index=round(standard.min_expected_return_index + profile["conservative_eri_add"], 3),
+        max_share_per_bet_type=round(
+            max(0.2, standard.max_share_per_bet_type - profile["conservative_share_subtract"]),
+            2,
+        ),
+        min_total_expected_profit_jpy=max(
+            round(profile["conservative_min_profit_floor_jpy"]),
+            standard.min_total_expected_profit_jpy,
+        ),
+    )
+    aggressive_total = max(1, round(standard.max_tickets_total * profile["aggressive_tickets_scale"]))
+    aggressive = SingleRaceOptionPreset(
+        max_bet_per_race=_round_to_bet_unit(round(standard.max_bet_per_race * profile["aggressive_budget_scale"])),
+        max_tickets_total=aggressive_total,
+        max_tickets_per_bet_type=max(
+            1,
+            min(round(standard.max_tickets_per_bet_type * profile["aggressive_tickets_scale"]), aggressive_total),
+        ),
+        min_expected_return_index=round(
+            max(0.0, standard.min_expected_return_index - profile["aggressive_eri_subtract"]),
+            3,
+        ),
+        max_share_per_bet_type=round(min(1.0, standard.max_share_per_bet_type + profile["aggressive_share_add"]), 2),
+        min_total_expected_profit_jpy=max(
+            0,
+            round(standard.min_total_expected_profit_jpy * profile["aggressive_min_profit_scale"]),
+        ),
+    )
+    return SingleRaceOptionPresetsResponse(
+        conservative=conservative,
+        standard=standard,
+        aggressive=aggressive,
+    )
+
+
+def _resolve_ev_below_threshold_reason_text(
+    *,
+    strategy_mode: StrategyMode,
+    objective_score: float | None,
+    params: PortfolioParams,
+    gate_reasons: tuple[str, ...] = (),
+) -> str:
+    if strategy_mode != "single_race_opt":
+        return "期待値しきい値未達のため見送り"
+    if gate_reasons:
+        if (
+            len(gate_reasons) == 1
+            and gate_reasons[0] == "min_total_expected_profit_jpy"
+            and objective_score is not None
+            and int(params.single_race_min_total_expected_profit_jpy) > 0
+        ):
+            minimum_profit = int(params.single_race_min_total_expected_profit_jpy)
+            return (
+                "単体レース最適化の期待利益しきい値未達のため見送り"
+                f"(expected_profit={objective_score:.0f}円 < min={minimum_profit}円)"
+            )
+        return f"単体レース最適化のゲート未達のため見送り({','.join(gate_reasons)})"
+    minimum_profit = int(params.single_race_min_total_expected_profit_jpy)
+    if objective_score is None or minimum_profit <= 0:
+        return "単体レース最適化の条件を満たさないため見送り"
+    return (
+        "単体レース最適化の期待利益しきい値未達のため見送り"
+        f"(expected_profit={objective_score:.0f}円 < min={minimum_profit}円)"
+    )
+
+
+def _apply_single_race_overrides(
+    *,
+    params: PortfolioParams,
+    overrides: PredictRaceRequest.SingleRaceOverrides | None,
+) -> PortfolioParams:
+    if overrides is None:
+        return params
+    update_fields: dict[str, int | float] = {}
+    if overrides.max_bet_per_race is not None:
+        update_fields["single_race_max_bet_per_race"] = int(overrides.max_bet_per_race)
+    if overrides.max_tickets_total is not None:
+        update_fields["single_race_max_tickets_total"] = int(overrides.max_tickets_total)
+    if overrides.max_tickets_per_bet_type is not None:
+        update_fields["single_race_max_tickets_per_bet_type"] = int(overrides.max_tickets_per_bet_type)
+    if overrides.min_expected_return_index is not None:
+        update_fields["single_race_min_expected_return_index"] = float(overrides.min_expected_return_index)
+    if overrides.max_share_per_bet_type is not None:
+        update_fields["single_race_max_share_per_bet_type"] = float(overrides.max_share_per_bet_type)
+    if overrides.min_total_expected_profit_jpy is not None:
+        update_fields["single_race_min_total_expected_profit_jpy"] = int(overrides.min_total_expected_profit_jpy)
+    if not update_fields:
+        return params
+    return params.model_copy(update=update_fields)
 
 
 def _load_portfolio_params() -> PortfolioParams:
@@ -558,6 +715,15 @@ def _select_tickets_with_risk_control(
     return selected
 
 
+def _resolve_single_race_selector_mode(*, params: PortfolioParams) -> str:
+    raw = os.getenv(_SINGLE_RACE_SELECTOR_MODE_ENV_KEY)
+    if raw:
+        mode = raw.strip().lower()
+        if mode in {"greedy", "milp"}:
+            return mode
+    return str(params.single_race_selector_mode)
+
+
 def _select_tickets_by_strategy_mode(
     *,
     candidates: list[PredictionTicket],
@@ -565,17 +731,54 @@ def _select_tickets_by_strategy_mode(
     strategy_mode: StrategyMode,
     total_budget_override: int | None = None,
     max_tickets_by_type_override: dict[BetType, int] | None = None,
-) -> tuple[list[PredictionTicket], float | None]:
+) -> tuple[list[PredictionTicket], float | None, tuple[str, ...] | None]:
     if strategy_mode == "single_race_opt":
-        result = optimize_single_race_tickets(candidates=candidates, params=params)
-        return result.tickets, result.objective_score
+        selector_mode = _resolve_single_race_selector_mode(params=params)
+        if selector_mode == "milp":
+            result = optimize_single_race_tickets_milp(
+                candidates=candidates,
+                params=params,
+                budget_cap_override=total_budget_override,
+                max_tickets_by_type_override=max_tickets_by_type_override,
+            )
+        else:
+            result = optimize_single_race_tickets(
+                candidates=candidates,
+                params=params,
+                budget_cap_override=total_budget_override,
+                max_tickets_by_type_override=max_tickets_by_type_override,
+            )
+        logger.info(
+            "single_race_opt 監査ログ",
+            selector_mode=selector_mode,
+            ticket_count=result.ticket_count,
+            objective_score=result.objective_score,
+            expected_profit_sum=result.expected_profit_sum,
+            expected_profit_median=result.expected_profit_median,
+            expected_profit_p10=result.expected_profit_p10,
+            concentration_share=result.concentration_share,
+            gate_passed=result.gate_passed,
+            gate_reasons=list(result.gate_reasons),
+            constraints={
+                "max_bet_per_race": params.single_race_max_bet_per_race,
+                "max_tickets_total": params.single_race_max_tickets_total,
+                "max_tickets_per_bet_type": params.single_race_max_tickets_per_bet_type,
+                "min_expected_return_index": params.single_race_min_expected_return_index,
+                "max_share_per_bet_type": params.single_race_max_share_per_bet_type,
+                "min_total_expected_profit_jpy": params.single_race_min_total_expected_profit_jpy,
+                "gate_min_ticket_count": params.single_race_gate_min_ticket_count,
+                "gate_min_profit_p10_jpy": params.single_race_gate_min_profit_p10_jpy,
+                "gate_max_concentration_share": params.single_race_gate_max_concentration_share,
+            },
+        )
+        return result.tickets, result.objective_score, result.gate_reasons
     selected = select_tickets_milp_api(
         candidates,
         params=params,
         total_budget_override=total_budget_override,
         max_tickets_by_type_override=max_tickets_by_type_override,
     )
-    return selected, None
+    return selected, None, None
 
 
 def _build_ticket_candidates(
@@ -870,7 +1073,11 @@ def refresh_race_data(*, race_id: str) -> RefreshRaceResponse:
 
 
 def start_prediction_job(
-    *, race_id: str, allow_fallback: bool, strategy_mode: StrategyMode = "long_horizon"
+    *,
+    race_id: str,
+    allow_fallback: bool,
+    strategy_mode: StrategyMode = "long_horizon",
+    single_race_overrides: PredictRaceRequest.SingleRaceOverrides | None = None,
 ) -> PredictRaceAccepted:
     """予測ジョブを起動し、受理レスポンスを返す."""
     detail = get_race_detail(race_id)
@@ -905,6 +1112,7 @@ def start_prediction_job(
             snapshot_at=started_at,
             allow_fallback=allow_fallback,
             strategy_mode=strategy_mode,
+            single_race_overrides=single_race_overrides,
         )
         latest = LatestPredictionResponse(
             race_id=payload.race_id,
@@ -1041,8 +1249,11 @@ def _build_prediction_payload(
     snapshot_at: str,
     allow_fallback: bool,
     strategy_mode: StrategyMode = "long_horizon",
+    single_race_overrides: PredictRaceRequest.SingleRaceOverrides | None = None,
 ) -> PredictionResultPayload:
     params = _load_portfolio_params()
+    if strategy_mode == "single_race_opt":
+        params = _apply_single_race_overrides(params=params, overrides=single_race_overrides)
     objective_name = _resolve_objective_name(strategy_mode=strategy_mode)
     objective_score: float | None = None
     fallback_used = False
@@ -1059,6 +1270,10 @@ def _build_prediction_payload(
     else:
         max_tickets_override = None
         budget_override = None
+    if strategy_mode == "single_race_opt":
+        budget_per_race = resolve_single_race_budget(params=params)
+        if budget_override is not None:
+            budget_per_race = min(budget_per_race, budget_override)
 
     candidate_tickets: list[PredictionTicket] = []
     source_path: Path | None = None
@@ -1101,7 +1316,7 @@ def _build_prediction_payload(
         if not show_wide_enabled:
             candidate_tickets = [x for x in candidate_tickets if x.bet_type == "win"]
         executable_candidates = [x for x in candidate_tickets if x.expected_return_index >= ev_thresholds[x.bet_type]]
-        tickets, objective_score = _select_tickets_by_strategy_mode(
+        tickets, objective_score, gate_reasons = _select_tickets_by_strategy_mode(
             candidates=executable_candidates,
             params=params,
             strategy_mode=strategy_mode,
@@ -1149,7 +1364,12 @@ def _build_prediction_payload(
             no_bet_reason_label_by_bet_type = build_no_bet_reason_label_by_bet_type(no_bet_reason_code_by_bet_type)
             no_bet_next_action_by_bet_type = build_no_bet_next_action_by_bet_type(no_bet_reason_code_by_bet_type)
             no_bet_status_by_bet_type = build_no_bet_status_by_bet_type(no_bet_reason_code_by_bet_type)
-            no_bet_reason = "期待値しきい値未達のため見送り"
+            no_bet_reason = _resolve_ev_below_threshold_reason_text(
+                strategy_mode=strategy_mode,
+                objective_score=objective_score,
+                params=params,
+                gate_reasons=gate_reasons or (),
+            )
             reference_tickets = (
                 sorted(
                     reference_candidates,
@@ -1247,7 +1467,7 @@ def _build_prediction_payload(
     if not show_wide_enabled:
         all_candidates = [x for x in all_candidates if x.bet_type == "win"]
     executable_candidates = [x for x in all_candidates if x.expected_return_index >= ev_thresholds[x.bet_type]]
-    tickets, objective_score = _select_tickets_by_strategy_mode(
+    tickets, objective_score, gate_reasons = _select_tickets_by_strategy_mode(
         candidates=executable_candidates,
         params=params,
         strategy_mode=strategy_mode,
@@ -1305,7 +1525,12 @@ def _build_prediction_payload(
         no_bet_reason_label_by_bet_type = build_no_bet_reason_label_by_bet_type(no_bet_reason_code_by_bet_type)
         no_bet_next_action_by_bet_type = build_no_bet_next_action_by_bet_type(no_bet_reason_code_by_bet_type)
         no_bet_status_by_bet_type = build_no_bet_status_by_bet_type(no_bet_reason_code_by_bet_type)
-        no_bet_reason = "期待値しきい値未達のため見送り"
+        no_bet_reason = _resolve_ev_below_threshold_reason_text(
+            strategy_mode=strategy_mode,
+            objective_score=objective_score,
+            params=params,
+            gate_reasons=gate_reasons or (),
+        )
         reference_tickets = (
             sorted(
                 reference_candidates,

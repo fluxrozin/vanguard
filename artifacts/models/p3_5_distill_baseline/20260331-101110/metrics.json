@@ -1,0 +1,16 @@
+{
+  "dataset_path": "artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds.csv",
+  "test_ratio": 0.2,
+  "seed": 42,
+  "metrics": {
+    "n_rows_train": 103231,
+    "n_rows_test": 24565,
+    "n_features": 34,
+    "mae": 0.025316364399034653,
+    "rmse": 0.08320379959646662,
+    "r2": 0.2509929838522722,
+    "mean_pred": 0.09493230063506085,
+    "mean_target": 0.0717706586777067,
+    "top1_match_rate": 0.9765177548682703
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "report_json": "artifacts/models/p3_5_predictions_redesign/pure_plus_cap2_clip05_seed456_20260331/redesign_report.json",
+  "thresholds": {
+    "roi_delta_min": -0.02,
+    "n_bets_ratio_min": 0.9,
+    "p10_delta_min": -0.02,
+    "max_drawdown_delta_min": -0.03
+  },
+  "n_candidates": 1,
+  "n_feasible": 0,
+  "selection_reason": "fallback_max_roi_delta",
+  "selected": {
+    "blend_weight_teacher": 0.0,
+    "teacher_best": {
+      "ev_threshold": 0.1,
+      "slippage_rate": 0.03,
+      "n_bets": 115,
+      "roi_proxy_corrected": 0.944695652173913,
+      "max_drawdown": -0.007301460292058411,
+      "p10_race_roi": 0.0,
+      "total_profit": -636.0
+    },
+    "candidate_best": {
+      "ev_threshold": 0.0,
+      "slippage_rate": 0.0,
+      "n_bets": 230,
+      "roi_proxy_corrected": 0.3582608695652174,
+      "max_drawdown": -0.014415045265843045,
+      "p10_race_roi": 0.0,
+      "total_profit": -14760.0
+    },
+    "roi_delta": -0.5864347826086956,
+    "n_bets_ratio": 2.0,
+    "p10_delta": 0.0,
+    "max_drawdown_delta": -0.007113584973784634
+  }
+}

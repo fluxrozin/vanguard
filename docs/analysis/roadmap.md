@@ -59,6 +59,33 @@ DB に存在する事前入手可能情報のみを用い、長期で正の期�
    - T67 主系で候補母集団の再棚卸を開始し、560 列中 219 列のショートリストを再生成した
    - 証跡: `docs/analysis/evidence/phase45/full-column-wave2-t67-20260331.md`
 
+### 3.3 予測モード二系統化（2026-03-31 反映）
+
+`long_horizon` を主軸に据えつつ、`single_race_opt` を追加した。目的関数・制約・運用判定の責務分離を完了している。
+
+1. 方針:
+   - `long_horizon`: 生存性・継続運用を優先する
+   - `single_race_opt`: 単体レースの期待利益最大化を優先する
+2. 予算独立:
+   - `single_race_opt` の予算は `single_race_max_bet_per_race` を正本とし、`max_bet_per_race` とは共用しない
+3. UI 方針:
+   - `single_race_opt` 選択時のみ詳細オプションを表示する
+   - `保守 / 標準 / 攻め` のプリセットを API 供給する
+4. 追加反映（2026-03-31 深夜）:
+   - プリセット算出係数を `VANGUARD_SINGLE_RACE_PRESET_PROFILE` で外部化した
+   - `single_race_opt` 実行時の監査ログ（制約値・目的値・採択件数・gate）を標準化した
+   - 比較実験と shadow 検証の成果物を作成した（`E-30`）
+   - StepA〜StepE 候補の再スコアを完了し、段階導入候補を `E-30` へ反映した
+5. 段階導入準備（2026-03-31）:
+   - `run_weekly_pipeline.py` に `--single-race-selector-mode` を追加し、
+     週次監査で導入モード（`greedy/milp`）を明示記録可能にした
+   - `mvp_weekly/<week>.json` へ `single_race_opt_monitoring.selector_mode` を保存する
+   - 詳細証跡を `E-31` として追加した
+6. 詳細記録:
+   - `docs/analysis/evidence/single-race-mode-integration-20260331.md`
+   - `docs/analysis/evidence/single-race-opt-deep-optimization-20260331.md`
+   - `docs/analysis/evidence/single-race-step5-rollout-prep-20260331.md`
+
 ## 4. 計画体系（M0〜M5）
 
 ### M0 基線固定（完了）
@@ -138,7 +165,8 @@ DB に存在する事前入手可能情報のみを用い、長期で正の期�
 ### P2（運用強化）
 
 1. CatBoost アンサンブル推論バンドル設計（`P2-4`）
-2. 再開条件:
+2. `single_race_opt` 専用予測モデル再最適化（`P2-7`）
+3. 再開条件:
    - `rollback_*_streak` が `stop` 条件（3 週連続）へ再遷移しないこと
    - `recommended_action != stop` の連続週確認
 
@@ -146,8 +174,8 @@ DB に存在する事前入手可能情報のみを用い、長期で正の期�
 
 1. 距離区分の精緻化（P3-2）
 2. 30+ オッズ帯スリッページ再調整（P3-3）
-3. 蒸留・単一モデル化（P3-5）
-4. アンサンブル有効 trial の推論バンドル（P3-6）
+3. 蒸留・単一モデル化（P3-5, 2026-03-31 時点で `teacher_aux_blend` 段階依存削減 + 週単位 `n_bets` 監査テンプレート統合まで完了）
+4. アンサンブル有効 trial の推論バンドル（P3-6, 2026-03-31 完了）
 
 ## 6. 判定ゲート
 

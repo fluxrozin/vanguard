@@ -442,6 +442,7 @@ Web UI は **当日の予測表示・戦略表示**が主である。**第2段�
 - **合議後の多週監査**: `run-weekly-shadow-batch` では **primary** に `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`、**監査用 shadow** に旧主系 `meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml` を指定する（具体コマンドは `operations-guide.md` §4.1）
 - primary が週次 `stop` でも **監査目的で shadow まで続けたい**場合のみ `--continue-on-primary-stop` を付与する（**本番の無人週次では付与しない**）
 - **複数 ISO 週**の横断監査は `uv run task analysis:run-weekly-shadow-batch`（手順は `operations-guide.md` §4.1）
+- `single_race_opt` 段階導入時は `run-weekly-pipeline` に `--single-race-selector-mode {greedy|milp}` を付与し、`mvp_weekly/<week>.json` の `single_race_opt_monitoring.selector_mode` を証跡として残す
 
 ### §8. 障害時の切り分け
 
@@ -994,6 +995,24 @@ command="/usr/local/bin/deploy-vanguard.sh /volume1/docker/vanguard",no-agent-fo
 #### 17-2. 「予測実行」
 
 - 目的: 最新データ再同期を試行した上で予測と戦略生成を行う
+- モード選択（`strategy_mode`）:
+  1. `long_horizon`（既定）: 長期運用の生存性を優先する
+  2. `single_race_opt`: 対象レース単体の期待利益最大化を優先する
+- `single_race_opt` 選択時の詳細オプション:
+  - レース予算、総点数、券種別点数、最低 ERI、券種別比率、最低期待利益を設定できる
+  - UI には `保守 / 標準 / 攻め` のプリセットを表示する
+  - プリセット値の正本は API `GET /api/predictions/single-race-options` で取得する
+- モード別の目的指標:
+  - `long_horizon`: `objective_name=long_horizon_survivability`
+  - `single_race_opt`: `objective_name=single_race_ev_max`、`objective_score` は期待利益（円）として表示する
+- モード追加の設計原則:
+  - `long_horizon` は長期生存性の運用モード、`single_race_opt` は単体期待利益最大化モードとして責務分離する
+  - `single_race_opt` の予算上限は `single_race_max_bet_per_race` を正本とし、`max_bet_per_race` と共用しない
+- 段階導入監査フロー（`P2-7 Step5`）:
+  1. UI で `single_race_opt` を選択して予測を実行する
+  2. 週次運用は CLI `run-weekly-pipeline` で実施し、`--single-race-selector-mode` を指定する
+  3. 週次 JSON（`mvp_weekly/<week>.json`）の `single_race_opt_monitoring.selector_mode` を確認する
+  4. `validate-single-race-shadow-guardrails` で `long_horizon` 副作用を検証する
 - 予測ソース優先順位:
   1. `artifacts/meta_model/**/predictions_meta.csv` の最新生成物（`race_id` 一致時）
   2. 保存済み Stage 1 モデルによるリアルタイム ML 推論（`portfolio_opt_realtime`）
@@ -1011,10 +1030,17 @@ command="/usr/local/bin/deploy-vanguard.sh /volume1/docker/vanguard",no-agent-fo
   - 券種別見送り理由と券種別次アクション（`no_bet_reason_label_by_bet_type`, `no_bet_next_action_by_bet_type`）
   - 券種別ステータス（`no_bet_status_by_bet_type`, `WARN/STOP`）
   - 予測参照元（`strategy_summary.source_path`。パイプラインCSVの追跡用）
-  - 戦略識別子と集計（`strategy_summary.strategy_name`, `strategy_summary.n_tickets`, `strategy_summary.total_recommended_bet`）
+  - 戦略識別子と集計（`strategy_summary.strategy_name`, `strategy_summary.strategy_mode`, `strategy_summary.n_tickets`, `strategy_summary.total_recommended_bet`）
+  - 目的関数表示（`strategy_summary.objective_name`, `strategy_summary.objective_score`）
   - 期待値指標
   - 注意メッセージ（運用ガード）
   - 使用データ世代
+
+実装経緯・残タスクの詳細:
+
+- `docs/analysis/evidence/single-race-mode-integration-20260331.md` を参照すること
+- `docs/analysis/evidence/single-race-step5-rollout-prep-20260331.md` を参照すること
+- 最新の未完項目は `docs/analysis/next-actions.md` の `P2-7 Step5` を正本とする
 
 ### §18. API 依存マッピング（UI 観点）
 
@@ -1025,6 +1051,7 @@ UI は以下 API 群に依存する。
    - `GET /api/races`
    - `GET /api/races/{race_id}`
 2. 拡張（実装済み）:
+   - `GET /api/predictions/single-race-options`
    - `POST /api/races/{race_id}/refresh`
    - `POST /api/races/{race_id}/predict`
    - `GET /api/jobs/{job_id}`

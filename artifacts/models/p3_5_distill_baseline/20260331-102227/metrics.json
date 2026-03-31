@@ -1,0 +1,21 @@
+{
+  "dataset_path": "artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds.csv",
+  "test_ratio": 0.2,
+  "seed": 42,
+  "objective": "quantile",
+  "quantile_alpha": 0.9,
+  "weight_mode": "ev_tail",
+  "target_mode": "hybrid_teacher_label",
+  "hybrid_label_weight": 0.25,
+  "metrics": {
+    "n_rows_train": 103231,
+    "n_rows_test": 24565,
+    "n_features": 34,
+    "mae": 0.08887136585418393,
+    "rmse": 0.17339845111664176,
+    "r2": -1.3520562392831463,
+    "mean_pred": 0.149893478073012,
+    "mean_target": 0.07160735488757984,
+    "top1_match_rate": 0.9249713631156931
+  }
+}

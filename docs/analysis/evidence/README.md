@@ -42,6 +42,21 @@ M3（馬連/馬単）の同期記録は、証跡ディレクトリ外の正本�
   - `docs/analysis/roadmap.md` §3.6
   - 成果物: `artifacts/portfolio_opt/m3_flow/`
 
+## 横断記録（予測モード二系統化）
+
+- `E-29`: `long_horizon` / `single_race_opt` 二系統運用の統合記録（2026-03-31）
+  - `docs/analysis/evidence/single-race-mode-integration-20260331.md`
+  - `docs/analysis/roadmap.md` §3.3
+  - `docs/analysis/next-actions.md` P2-6
+- `E-30`: `single_race_opt` 全方位最適化 第1ラウンド（2026-03-31）
+  - `docs/analysis/evidence/single-race-opt-deep-optimization-20260331.md`
+  - 成果物: `artifacts/backtest/single_race_opt_experiments_20260331.json`
+  - 成果物: `artifacts/monitoring/mvp_weekly/single_race_shadow_guardrail_validation_20260331.json`
+- `E-31`: `single_race_opt` 段階導入準備（Step5 事前準備詳細, 2026-03-31）
+  - `docs/analysis/evidence/single-race-step5-rollout-prep-20260331.md`
+  - 追加実装: 週次パイプライン引数 `--single-race-selector-mode`
+  - 追加証跡: `mvp_weekly/<week>.json` の `single_race_opt_monitoring.selector_mode`
+
 ## 運用ルール
 
 1. 新規証跡は該当フェーズ配下へ追加する。

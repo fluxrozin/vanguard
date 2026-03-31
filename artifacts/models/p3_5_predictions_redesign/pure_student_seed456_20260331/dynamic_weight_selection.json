@@ -1,0 +1,37 @@
+{
+  "report_json": "artifacts/models/p3_5_predictions_redesign/pure_student_seed456_20260331/redesign_report.json",
+  "thresholds": {
+    "roi_delta_min": -0.02,
+    "n_bets_ratio_min": 0.9,
+    "p10_delta_min": -0.02,
+    "max_drawdown_delta_min": -0.03
+  },
+  "n_candidates": 1,
+  "n_feasible": 0,
+  "selection_reason": "fallback_max_roi_delta",
+  "selected": {
+    "blend_weight_teacher": 0.0,
+    "teacher_best": {
+      "ev_threshold": 0.1,
+      "slippage_rate": 0.03,
+      "n_bets": 115,
+      "roi_proxy_corrected": 0.944695652173913,
+      "max_drawdown": -0.007301460292058411,
+      "p10_race_roi": 0.0,
+      "total_profit": -636.0
+    },
+    "candidate_best": {
+      "ev_threshold": 0.05,
+      "slippage_rate": 0.0,
+      "n_bets": 1473,
+      "roi_proxy_corrected": 0.8782077393075356,
+      "max_drawdown": -0.034125957616157596,
+      "p10_race_roi": 0.0,
+      "total_profit": -17940.0
+    },
+    "roi_delta": -0.06648791286637745,
+    "n_bets_ratio": 12.808695652173913,
+    "p10_delta": 0.0,
+    "max_drawdown_delta": -0.026824497324099184
+  }
+}

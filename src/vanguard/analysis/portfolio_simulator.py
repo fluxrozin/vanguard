@@ -120,6 +120,15 @@ class PortfolioParams(BaseModel):
     single_race_min_expected_return_index: float = 1.03
     single_race_max_share_per_bet_type: float = 0.6
     single_race_min_total_expected_profit_jpy: int = 0
+    single_race_selector_mode: Literal["greedy", "milp"] = "greedy"
+    single_race_objective_profit_sum_weight: float = 1.0
+    single_race_objective_profit_median_weight: float = 0.0
+    single_race_objective_profit_p10_weight: float = 0.0
+    single_race_objective_ticket_count_weight: float = 0.0
+    single_race_objective_concentration_penalty_weight: float = 0.0
+    single_race_gate_min_ticket_count: int = 1
+    single_race_gate_min_profit_p10_jpy: float = -1_000_000.0
+    single_race_gate_max_concentration_share: float = 1.0
 
     # --- Phase B: パラメトリック校正 ---
     show_prob_multiplier: float = 2.1

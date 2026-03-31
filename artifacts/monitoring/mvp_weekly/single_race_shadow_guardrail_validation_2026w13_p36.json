@@ -1,0 +1,77 @@
+{
+  "overall_ok": true,
+  "weeks_compared": [
+    "2026w13"
+  ],
+  "summary": {
+    "primary_stop_weeks": 0,
+    "shadow_stop_weeks": 0,
+    "additional_stop_weeks": 0,
+    "mean_n_bets_ratio": 1.0,
+    "mean_no_bet_rate_delta": 0.0,
+    "dynamic_enabled_weeks": 1,
+    "dynamic_selection_available_weeks": 1,
+    "dynamic_selection_coverage": 1.0,
+    "mean_selected_roi_delta": 0.24485701568170926,
+    "selector_mode_match_ratio": 1.0
+  },
+  "checks": [
+    {
+      "name": "additional_stop_weeks_within_limit",
+      "ok": true,
+      "actual": 0,
+      "threshold": 0
+    },
+    {
+      "name": "mean_n_bets_ratio_not_too_low",
+      "ok": true,
+      "actual": 1.0,
+      "threshold": 0.8
+    },
+    {
+      "name": "mean_no_bet_rate_delta_within_limit",
+      "ok": true,
+      "actual": 0.0,
+      "threshold": 0.05
+    },
+    {
+      "name": "dynamic_selection_coverage_sufficient",
+      "ok": true,
+      "actual": 1.0,
+      "threshold": 1.0
+    },
+    {
+      "name": "mean_selected_roi_delta_not_negative",
+      "ok": true,
+      "actual": 0.24485701568170926,
+      "threshold": 0.0
+    },
+    {
+      "name": "selector_mode_matches_expected",
+      "ok": true,
+      "actual": 1.0,
+      "threshold": 1.0,
+      "expected_selector_mode": "milp"
+    }
+  ],
+  "weekly_rows": [
+    {
+      "week_label": "2026w13",
+      "primary_action": "shrink",
+      "shadow_action": "shrink",
+      "primary_n_bets": 3.0,
+      "shadow_n_bets": 3.0,
+      "n_bets_ratio": 1.0,
+      "primary_no_bet_rate": 0.0,
+      "shadow_no_bet_rate": 0.0,
+      "no_bet_rate_delta": 0.0,
+      "primary_rollback_reason": "rollback_roi_streak_warn",
+      "shadow_rollback_reason": "rollback_roi_streak_warn",
+      "shadow_selector_mode": "milp",
+      "shadow_dynamic_enabled": true,
+      "shadow_dynamic_selection_available": true,
+      "shadow_selected_weight": 0.3,
+      "shadow_selected_roi_delta": 0.24485701568170926
+    }
+  ]
+}

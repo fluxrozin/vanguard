@@ -913,6 +913,8 @@ def test_run_weekly_pipeline_parse_args_continue_on_primary_stop() -> None:
         "--run-config-path",
         "configs/backtest/x.toml",
         "--continue-on-primary-stop",
+        "--single-race-selector-mode",
+        "milp",
     ]
     old = sys.argv
     try:
@@ -921,7 +923,448 @@ def test_run_weekly_pipeline_parse_args_continue_on_primary_stop() -> None:
     finally:
         sys.argv = old
     assert args.continue_on_primary_stop is True
+    assert args.single_race_selector_mode == "milp"
     assert args.week_label == "2026w11"
+
+
+def test_validate_single_race_shadow_guardrails_with_dynamic_blend_passes(tmp_path: Path, monkeypatch) -> None:
+    """可変重み監査を必須化した場合でも条件を満たせば PASS すること."""
+    module = _load_module(
+        "validate_single_race_shadow_guardrails_for_test_dynamic_pass",
+        Path("scripts/validate_single_race_shadow_guardrails.py"),
+    )
+    primary_progress = tmp_path / "primary_progress.json"
+    shadow_progress = tmp_path / "shadow_progress.json"
+    output_json = tmp_path / "guardrail_report.json"
+    primary_progress.write_text(
+        json.dumps(
+            {
+                "entries": [
+                    {
+                        "week_label": "2026w12",
+                        "n_bets": 100,
+                        "no_bet_rate": 0.1,
+                        "operation_recommendation": {"action": "continue"},
+                        "rollback_reason": "rollback_status_ok",
+                    },
+                    {
+                        "week_label": "2026w13",
+                        "n_bets": 120,
+                        "no_bet_rate": 0.12,
+                        "operation_recommendation": {"action": "continue"},
+                        "rollback_reason": "rollback_status_ok",
+                    },
+                ]
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    shadow_progress.write_text(
+        json.dumps(
+            {
+                "entries": [
+                    {
+                        "week_label": "2026w12",
+                        "n_bets": 98,
+                        "no_bet_rate": 0.1,
+                        "operation_recommendation": {"action": "continue"},
+                        "rollback_reason": "rollback_status_ok",
+                        "single_race_opt_monitoring": {"selector_mode": "milp"},
+                        "dynamic_blend_monitoring": {
+                            "enabled": True,
+                            "selection_available": True,
+                            "selected_weight": 0.3,
+                            "selected_roi_delta": 0.05,
+                        },
+                    },
+                    {
+                        "week_label": "2026w13",
+                        "n_bets": 118,
+                        "no_bet_rate": 0.11,
+                        "operation_recommendation": {"action": "continue"},
+                        "rollback_reason": "rollback_status_ok",
+                        "single_race_opt_monitoring": {"selector_mode": "milp"},
+                        "dynamic_blend_monitoring": {
+                            "enabled": True,
+                            "selection_available": True,
+                            "selected_weight": 0.4,
+                            "selected_roi_delta": 0.03,
+                        },
+                    },
+                ]
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "validate_single_race_shadow_guardrails.py",
+            "--primary-progress-path",
+            str(primary_progress),
+            "--shadow-progress-path",
+            str(shadow_progress),
+            "--require-dynamic-blend-monitoring",
+            "--expected-selector-mode",
+            "milp",
+            "--output-json",
+            str(output_json),
+        ],
+    )
+    module.main()
+    report = json.loads(output_json.read_text(encoding="utf-8"))
+    assert report["overall_ok"] is True
+    assert report["summary"]["dynamic_selection_coverage"] == 1.0
+    assert report["summary"]["selector_mode_match_ratio"] == 1.0
+
+
+def test_validate_single_race_shadow_guardrails_with_dynamic_blend_fails_on_missing_selection(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """可変重み監査を必須化した場合に selection 欠落で FAIL すること."""
+    module = _load_module(
+        "validate_single_race_shadow_guardrails_for_test_dynamic_fail",
+        Path("scripts/validate_single_race_shadow_guardrails.py"),
+    )
+    primary_progress = tmp_path / "primary_progress.json"
+    shadow_progress = tmp_path / "shadow_progress.json"
+    output_json = tmp_path / "guardrail_report_fail.json"
+    primary_progress.write_text(
+        json.dumps(
+            {
+                "entries": [
+                    {
+                        "week_label": "2026w12",
+                        "n_bets": 100,
+                        "no_bet_rate": 0.1,
+                        "operation_recommendation": {"action": "continue"},
+                    }
+                ]
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    shadow_progress.write_text(
+        json.dumps(
+            {
+                "entries": [
+                    {
+                        "week_label": "2026w12",
+                        "n_bets": 95,
+                        "no_bet_rate": 0.1,
+                        "operation_recommendation": {"action": "continue"},
+                        "single_race_opt_monitoring": {"selector_mode": "greedy"},
+                        "dynamic_blend_monitoring": {
+                            "enabled": True,
+                            "selection_available": False,
+                        },
+                    }
+                ]
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "validate_single_race_shadow_guardrails.py",
+            "--primary-progress-path",
+            str(primary_progress),
+            "--shadow-progress-path",
+            str(shadow_progress),
+            "--require-dynamic-blend-monitoring",
+            "--expected-selector-mode",
+            "milp",
+            "--output-json",
+            str(output_json),
+        ],
+    )
+    with pytest.raises(RuntimeError, match="shadow guardrail 検証に失敗"):
+        module.main()
+    report = json.loads(output_json.read_text(encoding="utf-8"))
+    assert report["overall_ok"] is False
+    check_names = [str(item["name"]) for item in report["checks"]]
+    assert "dynamic_selection_coverage_sufficient" in check_names
+    assert "selector_mode_matches_expected" in check_names
+
+
+def test_validate_single_race_shadow_guardrails_dynamic_monitoring_from_week(tmp_path: Path, monkeypatch) -> None:
+    """dynamic 監査開始週以降のみを coverage 判定に使えること."""
+    module = _load_module(
+        "validate_single_race_shadow_guardrails_for_test_dynamic_from_week",
+        Path("scripts/validate_single_race_shadow_guardrails.py"),
+    )
+    primary_progress = tmp_path / "primary_progress.json"
+    shadow_progress = tmp_path / "shadow_progress.json"
+    output_json = tmp_path / "guardrail_report_from_week.json"
+    primary_progress.write_text(
+        json.dumps(
+            {
+                "entries": [
+                    {
+                        "week_label": "2026w12",
+                        "n_bets": 100,
+                        "no_bet_rate": 0.0,
+                        "operation_recommendation": {"action": "continue"},
+                    },
+                    {
+                        "week_label": "2026w13",
+                        "n_bets": 100,
+                        "no_bet_rate": 0.0,
+                        "operation_recommendation": {"action": "continue"},
+                    },
+                ]
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    shadow_progress.write_text(
+        json.dumps(
+            {
+                "entries": [
+                    {
+                        "week_label": "2026w12",
+                        "n_bets": 100,
+                        "no_bet_rate": 0.0,
+                        "operation_recommendation": {"action": "continue"},
+                        "single_race_opt_monitoring": {"selector_mode": "milp"},
+                        "dynamic_blend_monitoring": {"enabled": False, "selection_available": False},
+                    },
+                    {
+                        "week_label": "2026w13",
+                        "n_bets": 100,
+                        "no_bet_rate": 0.0,
+                        "operation_recommendation": {"action": "continue"},
+                        "single_race_opt_monitoring": {"selector_mode": "milp"},
+                        "dynamic_blend_monitoring": {
+                            "enabled": True,
+                            "selection_available": True,
+                            "selected_weight": 0.3,
+                            "selected_roi_delta": 0.02,
+                        },
+                    },
+                ]
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "validate_single_race_shadow_guardrails.py",
+            "--primary-progress-path",
+            str(primary_progress),
+            "--shadow-progress-path",
+            str(shadow_progress),
+            "--require-dynamic-blend-monitoring",
+            "--dynamic-monitoring-from-week",
+            "2026w13",
+            "--expected-selector-mode",
+            "milp",
+            "--output-json",
+            str(output_json),
+        ],
+    )
+    module.main()
+    report = json.loads(output_json.read_text(encoding="utf-8"))
+    assert report["overall_ok"] is True
+    assert report["summary"]["dynamic_target_weeks"] == ["2026w13"]
+    assert report["summary"]["dynamic_selection_coverage"] == 1.0
+
+
+def test_validate_single_race_shadow_guardrails_weekly_n_bets_ratio_with_limit_pass(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """週単位 n_bets 比率の低下週数が許容内なら PASS すること."""
+    module = _load_module(
+        "validate_single_race_shadow_guardrails_for_test_weekly_n_bets_pass",
+        Path("scripts/validate_single_race_shadow_guardrails.py"),
+    )
+    primary_progress = tmp_path / "primary_progress_weekly_pass.json"
+    shadow_progress = tmp_path / "shadow_progress_weekly_pass.json"
+    output_json = tmp_path / "guardrail_report_weekly_pass.json"
+    primary_progress.write_text(
+        json.dumps(
+            {
+                "entries": [
+                    {
+                        "week_label": "2026w11",
+                        "n_bets": 100,
+                        "no_bet_rate": 0.0,
+                        "operation_recommendation": {"action": "continue"},
+                    },
+                    {
+                        "week_label": "2026w12",
+                        "n_bets": 100,
+                        "no_bet_rate": 0.0,
+                        "operation_recommendation": {"action": "continue"},
+                    },
+                    {
+                        "week_label": "2026w13",
+                        "n_bets": 100,
+                        "no_bet_rate": 0.0,
+                        "operation_recommendation": {"action": "continue"},
+                    },
+                ]
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    shadow_progress.write_text(
+        json.dumps(
+            {
+                "entries": [
+                    {
+                        "week_label": "2026w11",
+                        "n_bets": 60,
+                        "no_bet_rate": 0.0,
+                        "operation_recommendation": {"action": "continue"},
+                    },
+                    {
+                        "week_label": "2026w12",
+                        "n_bets": 45,
+                        "no_bet_rate": 0.0,
+                        "operation_recommendation": {"action": "continue"},
+                    },
+                    {
+                        "week_label": "2026w13",
+                        "n_bets": 70,
+                        "no_bet_rate": 0.0,
+                        "operation_recommendation": {"action": "continue"},
+                    },
+                ]
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "validate_single_race_shadow_guardrails.py",
+            "--primary-progress-path",
+            str(primary_progress),
+            "--shadow-progress-path",
+            str(shadow_progress),
+            "--min-n-bets-ratio",
+            "0.5",
+            "--min-weekly-n-bets-ratio",
+            "0.5",
+            "--max-low-n-bets-ratio-weeks",
+            "1",
+            "--output-json",
+            str(output_json),
+        ],
+    )
+    module.main()
+    report = json.loads(output_json.read_text(encoding="utf-8"))
+    assert report["overall_ok"] is True
+    assert report["summary"]["low_n_bets_ratio_weeks"] == 1
+
+
+def test_validate_single_race_shadow_guardrails_weekly_n_bets_ratio_with_limit_fail(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """週単位 n_bets 比率の低下週数が許容超過なら FAIL すること."""
+    module = _load_module(
+        "validate_single_race_shadow_guardrails_for_test_weekly_n_bets_fail",
+        Path("scripts/validate_single_race_shadow_guardrails.py"),
+    )
+    primary_progress = tmp_path / "primary_progress_weekly_fail.json"
+    shadow_progress = tmp_path / "shadow_progress_weekly_fail.json"
+    output_json = tmp_path / "guardrail_report_weekly_fail.json"
+    primary_progress.write_text(
+        json.dumps(
+            {
+                "entries": [
+                    {
+                        "week_label": "2026w11",
+                        "n_bets": 100,
+                        "no_bet_rate": 0.0,
+                        "operation_recommendation": {"action": "continue"},
+                    },
+                    {
+                        "week_label": "2026w12",
+                        "n_bets": 100,
+                        "no_bet_rate": 0.0,
+                        "operation_recommendation": {"action": "continue"},
+                    },
+                    {
+                        "week_label": "2026w13",
+                        "n_bets": 100,
+                        "no_bet_rate": 0.0,
+                        "operation_recommendation": {"action": "continue"},
+                    },
+                ]
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    shadow_progress.write_text(
+        json.dumps(
+            {
+                "entries": [
+                    {
+                        "week_label": "2026w11",
+                        "n_bets": 40,
+                        "no_bet_rate": 0.0,
+                        "operation_recommendation": {"action": "continue"},
+                    },
+                    {
+                        "week_label": "2026w12",
+                        "n_bets": 45,
+                        "no_bet_rate": 0.0,
+                        "operation_recommendation": {"action": "continue"},
+                    },
+                    {
+                        "week_label": "2026w13",
+                        "n_bets": 70,
+                        "no_bet_rate": 0.0,
+                        "operation_recommendation": {"action": "continue"},
+                    },
+                ]
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "validate_single_race_shadow_guardrails.py",
+            "--primary-progress-path",
+            str(primary_progress),
+            "--shadow-progress-path",
+            str(shadow_progress),
+            "--min-n-bets-ratio",
+            "0.5",
+            "--min-weekly-n-bets-ratio",
+            "0.5",
+            "--max-low-n-bets-ratio-weeks",
+            "1",
+            "--output-json",
+            str(output_json),
+        ],
+    )
+    with pytest.raises(RuntimeError, match="shadow guardrail 検証に失敗"):
+        module.main()
+    report = json.loads(output_json.read_text(encoding="utf-8"))
+    assert report["overall_ok"] is False
+    check_names = [str(item["name"]) for item in report["checks"]]
+    assert "low_n_bets_ratio_weeks_within_limit" in check_names
 
 
 def test_run_weekly_pipeline_syncs_metrics_by_bet_type_into_run_meta(tmp_path: Path) -> None:
@@ -1374,6 +1817,8 @@ def test_weekly_summary_includes_metrics_by_bet_type(tmp_path: Path, monkeypatch
             str(progress_path),
             "--metrics-by-bet-type-path",
             str(mbt_path),
+            "--single-race-selector-mode",
+            "milp",
         ],
     )
     module.main()
@@ -1382,6 +1827,7 @@ def test_weekly_summary_includes_metrics_by_bet_type(tmp_path: Path, monkeypatch
     assert "metrics_by_bet_type" in weekly_out
     assert weekly_out["metrics_by_bet_type"]["win"]["n_bets"] == 5
     assert weekly_out["metrics_by_bet_type"]["show"]["roi"] == 1.17
+    assert weekly_out["single_race_opt_monitoring"]["selector_mode"] == "milp"
 
     progress_out = json.loads(progress_path.read_text(encoding="utf-8"))
     assert "latest_metrics_by_bet_type" in progress_out

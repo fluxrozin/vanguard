@@ -1,0 +1,62 @@
+{
+  "n_runs": 5,
+  "n_pass": 3,
+  "pass_rate": 0.6,
+  "mean_roi_delta": 0.08076386955537926,
+  "median_roi_delta": 0.12561194202694226,
+  "min_roi_delta": -0.06648791286637745,
+  "max_roi_delta": 0.19931885041864672,
+  "mean_n_bets_ratio": 4.125898441015709,
+  "rows": [
+    {
+      "run": "unified_opt_best_t67_fsd21_seed0",
+      "model_mode": "pure_student",
+      "chosen_weight": 0.0,
+      "roi_delta": 0.19931885041864672,
+      "n_bets_ratio": 1.8185185185185184,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": -0.009481455312933082,
+      "pass": true
+    },
+    {
+      "run": "unified_opt_best_t67_fsd21_seed7",
+      "model_mode": "pure_student",
+      "chosen_weight": 0.0,
+      "roi_delta": 0.17362427091207366,
+      "n_bets_ratio": 2.387358184764992,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": -0.01568966609349938,
+      "pass": true
+    },
+    {
+      "run": "unified_opt_best_t67_fsd21_seed42",
+      "model_mode": "pure_student",
+      "chosen_weight": 0.0,
+      "roi_delta": -0.02824780271438887,
+      "n_bets_ratio": 1.7941534713763703,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": -0.02081558807171669,
+      "pass": false
+    },
+    {
+      "run": "unified_opt_best_t67_fsd21_seed123",
+      "model_mode": "pure_student",
+      "chosen_weight": 0.0,
+      "roi_delta": 0.12561194202694226,
+      "n_bets_ratio": 1.8207663782447465,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": -0.012377886498948866,
+      "pass": true
+    },
+    {
+      "run": "unified_opt_best_t67_fsd21_seed456",
+      "model_mode": "pure_student",
+      "chosen_weight": 0.0,
+      "roi_delta": -0.06648791286637745,
+      "n_bets_ratio": 12.808695652173913,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": -0.026824497324099184,
+      "pass": false
+    }
+  ]
+}
