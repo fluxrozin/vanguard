@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-03-24T14:32:23.185584+00:00",
-  "audit_path": "artifacts/correction_factor/weekly/slippage_band_audit_20260324.csv",
+  "generated_at": "2026-03-30T14:43:10.503372+00:00",
+  "audit_path": "artifacts/correction_factor/weekly/slippage_band_audit_20260330.csv",
   "parameters": {
     "min_bets_per_band": 50,
     "min_real_confirmed_ratio": 0.3,
@@ -9,25 +9,25 @@
     "rate_max": 0.2
   },
   "recommended_rates": {
-    "3.5-10": 0.03,
+    "3.5-10": 0.04959107806691447,
     "10-30": 0.03,
     "30+": 0.03
   },
   "per_band": {
     "3.5-10": {
       "base_rate": 0.03,
-      "recommended_rate": 0.03,
-      "total_bets": 3,
-      "rows_with_bets": 1,
-      "weighted_slippage_impact_band": 0.0366666666666666,
-      "weighted_real_confirmed_ratio": 1.0,
-      "decision": "keep_base_insufficient_bets"
+      "recommended_rate": 0.04959107806691447,
+      "total_bets": 269,
+      "rows_with_bets": 29,
+      "weighted_slippage_impact_band": 0.03918215613382895,
+      "weighted_real_confirmed_ratio": 0.39776951672862454,
+      "decision": "updated_from_impact"
     },
     "10-30": {
       "base_rate": 0.03,
       "recommended_rate": 0.03,
-      "total_bets": 0,
-      "rows_with_bets": 0,
+      "total_bets": 46,
+      "rows_with_bets": 3,
       "weighted_slippage_impact_band": 0.0,
       "weighted_real_confirmed_ratio": 0.0,
       "decision": "keep_base_insufficient_bets"
@@ -35,8 +35,8 @@
     "30+": {
       "base_rate": 0.03,
       "recommended_rate": 0.03,
-      "total_bets": 0,
-      "rows_with_bets": 0,
+      "total_bets": 8,
+      "rows_with_bets": 2,
       "weighted_slippage_impact_band": 0.0,
       "weighted_real_confirmed_ratio": 0.0,
       "decision": "keep_base_insufficient_bets"

@@ -73,8 +73,8 @@ export function formatPatInstruction(ticket: PredictionTicket): {
     case "win":
     case "show":
       return {
-        compact: `${axis}番`,
-        label: `${getBetTypeLabel(ticket.bet_type)} ${axis}番`,
+        compact: `${axis}`,
+        label: `${getBetTypeLabel(ticket.bet_type)} ${axis}`,
       };
     case "wide":
     case "quinella":

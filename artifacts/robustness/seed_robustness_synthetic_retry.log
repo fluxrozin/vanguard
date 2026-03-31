@@ -1,0 +1,564 @@
+2026-03-30 19:53:05 [info     ] seed 頑健性検証を開始                  all_seeds=[0, 7, 42, 123, 456] backtest_root=artifacts/backtest config=configs/backtest/unified_opt_t67_fsd21_synthetic.toml output=artifacts/robustness/unified_opt_t67_fsd21_synthetic_20260330-195305 seeds_collect_from_existing=[0, 42] seeds_run=[7, 123, 456]
+2026-03-30 19:53:05 [info     ] seed を既存 run から取り込み            run_name=unified_opt_t67_fsd21_synthetic_seed0 seed=0
+2026-03-30 19:53:05 [info     ] seed 取り込み完了                    roi=1.7676433121019108 run_dir=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed0/20260330-182648 seed=0 selection_score=0.813236091761341
+2026-03-30 19:53:05 [info     ] seed 実行開始                      seed=7
+2026-03-30 19:53:05 [info     ] 利益見積もりラン開始                     mode=odds_time_series_dependent run_name=unified_opt_t67_fsd21_synthetic_seed7
+2026-03-30 19:53:05 [info     ] バックテスト用 DataFrame の構築を開始
+2026-03-30 19:53:05 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 19:53:08 [debug    ] DB 接続を閉じた
+2026-03-30 19:53:08 [info     ] 出走馬データをロード                     end_date=2026-03-28 races=10215 rows=139568 start_date=2023-04-01
+2026-03-30 19:53:08 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 19:53:09 [debug    ] DB 接続を閉じた
+2026-03-30 19:53:09 [info     ] 払戻データをロード                      place=271979 win=90749
+2026-03-30 19:53:09 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 19:56:34 [debug    ] DB 接続を閉じた
+2026-03-30 19:56:34 [info     ] 出走時点統計をロード                     end_date=2026-03-28 rows=139568 start_date=2023-04-01
+2026-03-30 19:56:34 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 19:57:40 [debug    ] DB 接続を閉じた
+2026-03-30 19:57:40 [info     ] 前走データをロード                      rows=125004
+2026-03-30 19:57:40 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 19:57:44 [debug    ] DB 接続を閉じた
+2026-03-30 19:57:44 [info     ] 構造化コメント特徴量をロード                 end_date=2026-03-28 rows=139496 start_date=2023-04-01
+2026-03-30 19:57:44 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 19:59:13 [debug    ] DB 接続を閉じた
+2026-03-30 19:59:13 [info     ] 条件マッチ拡張統計をロード                  end_date=2026-03-28 rows=139568 start_date=2023-04-01
+2026-03-30 19:59:14 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 19:59:14 [debug    ] DB 接続を閉じた
+2026-03-30 19:59:14 [info     ] 血統コードをロード                      end_date=2026-03-28 rows=139568 start_date=2023-04-01
+2026-03-30 19:59:14 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 19:59:15 [debug    ] DB 接続を閉じた
+2026-03-30 19:59:15 [info     ] DM予測データをロード                    end_date=2026-03-28 rows=139568 start_date=2023-04-01
+2026-03-30 19:59:15 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 19:59:16 [debug    ] DB 接続を閉じた
+2026-03-30 19:59:16 [info     ] TM予測データをロード                    end_date=2026-03-28 rows=135573 start_date=2023-04-01
+2026-03-30 19:59:40 [info     ] 複数走トレンド特徴量を計算                  rows=125004
+2026-03-30 19:59:40 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 19:59:40 [debug    ] DB 接続を閉じた
+2026-03-30 19:59:40 [info     ] コース情報をロード                      rows=117
+2026-03-30 19:59:40 [info     ] バックテスト用 DataFrame 構築完了         columns=136 races=10215 rows=139568
+2026-03-30 19:59:42 [info     ] 特徴量生成完了                        n_features=126 n_rows=139568 null_rate=15.4%
+2026-03-30 19:59:42 [info     ] 構造化コメント列アブレーションを適用             custom_keep=[] dropped=47 kept=15 mode=sc_only
+2026-03-30 19:59:42 [info     ] Walk-Forward 開始                calibration=none ensemble=False ensemble_lgbm_weight=None ensemble_mode=None fold_size=21 n_dates=320 n_static=87 n_te=2 ranking_aux_mode=blend ranking_aux_weight=0.06521 target=target_win
+2026-03-30 19:59:42 [info     ] Fold 開始                        fold_id=0 fold_seq=1 fold_total=14 progress_ratio=7.1% test_end='2023-09-18 00:00:00' test_start='2023-07-15 00:00:00' train_end='2023-07-09 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 19:59:42 [info     ] Fold 学習開始                      calibration=none fold_id=0 n_features=89 n_test=8691 n_train=13771 roi_proxy_weight_mode=none
+2026-03-30 19:59:44 [info     ] Fold 学習完了                      elapsed_sec=1.5 ensemble=False fold_id=0
+2026-03-30 19:59:44 [info     ] Fold 完了                        elapsed_sec=2.7 fold_id=0 fold_seq=1 fold_total=14 logloss_cal=0.2071 logloss_raw=0.2071 n_test=8691 n_train=13771 progress_ratio=7.1% test='2023-07-15 00:00:00~2023-09-18 00:00:00' train='2023-04-01 00:00:00~2023-07-09 00:00:00'
+2026-03-30 19:59:44 [info     ] Fold 開始                        fold_id=1 fold_seq=2 fold_total=14 progress_ratio=14.3% test_end='2023-11-26 00:00:00' test_start='2023-09-23 00:00:00' train_end='2023-09-18 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 19:59:44 [info     ] Fold 学習開始                      calibration=none fold_id=1 n_features=89 n_test=8657 n_train=22462 roi_proxy_weight_mode=none
+2026-03-30 19:59:46 [info     ] Fold 学習完了                      elapsed_sec=0.6 ensemble=False fold_id=1
+2026-03-30 19:59:46 [info     ] Fold 完了                        elapsed_sec=2.1 fold_id=1 fold_seq=2 fold_total=14 logloss_cal=0.2024 logloss_raw=0.2024 n_test=8657 n_train=22462 progress_ratio=14.3% test='2023-09-23 00:00:00~2023-11-26 00:00:00' train='2023-04-01 00:00:00~2023-09-18 00:00:00'
+2026-03-30 19:59:46 [info     ] Fold 開始                        fold_id=2 fold_seq=3 fold_total=14 progress_ratio=21.4% test_end='2024-02-10 00:00:00' test_start='2023-12-02 00:00:00' train_end='2023-11-26 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 19:59:47 [info     ] Fold 学習開始                      calibration=none fold_id=2 n_features=89 n_test=9518 n_train=31119 roi_proxy_weight_mode=none
+2026-03-30 19:59:50 [info     ] Fold 学習完了                      elapsed_sec=0.7 ensemble=False fold_id=2
+2026-03-30 19:59:50 [info     ] Fold 完了                        elapsed_sec=3.5 fold_id=2 fold_seq=3 fold_total=14 logloss_cal=0.1920 logloss_raw=0.1920 n_test=9518 n_train=31119 progress_ratio=21.4% test='2023-12-02 00:00:00~2024-02-10 00:00:00' train='2023-04-01 00:00:00~2023-11-26 00:00:00'
+2026-03-30 19:59:50 [info     ] Fold 開始                        fold_id=3 fold_seq=4 fold_total=14 progress_ratio=28.6% test_end='2024-04-21 00:00:00' test_start='2024-02-11 00:00:00' train_end='2024-02-10 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 19:59:50 [info     ] Fold 学習開始                      calibration=none fold_id=3 n_features=89 n_test=10073 n_train=40637 roi_proxy_weight_mode=none
+2026-03-30 19:59:53 [info     ] Fold 学習完了                      elapsed_sec=0.7 ensemble=False fold_id=3
+2026-03-30 19:59:53 [info     ] Fold 完了                        elapsed_sec=3.4 fold_id=3 fold_seq=4 fold_total=14 logloss_cal=0.1928 logloss_raw=0.1928 n_test=10073 n_train=40637 progress_ratio=28.6% test='2024-02-11 00:00:00~2024-04-21 00:00:00' train='2023-04-01 00:00:00~2024-02-10 00:00:00'
+2026-03-30 19:59:53 [info     ] Fold 開始                        fold_id=4 fold_seq=5 fold_total=14 progress_ratio=35.7% test_end='2024-07-06 00:00:00' test_start='2024-04-27 00:00:00' train_end='2024-04-21 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 19:59:53 [info     ] Fold 学習開始                      calibration=none fold_id=4 n_features=89 n_test=9565 n_train=50710 roi_proxy_weight_mode=none
+2026-03-30 19:59:57 [info     ] Fold 学習完了                      elapsed_sec=0.9 ensemble=False fold_id=4
+2026-03-30 19:59:57 [info     ] Fold 完了                        elapsed_sec=3.2 fold_id=4 fold_seq=5 fold_total=14 logloss_cal=0.2004 logloss_raw=0.2004 n_test=9565 n_train=50710 progress_ratio=35.7% test='2024-04-27 00:00:00~2024-07-06 00:00:00' train='2023-04-01 00:00:00~2024-04-21 00:00:00'
+2026-03-30 19:59:57 [info     ] Fold 開始                        fold_id=5 fold_seq=6 fold_total=14 progress_ratio=42.9% test_end='2024-09-15 00:00:00' test_start='2024-07-07 00:00:00' train_end='2024-07-06 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 19:59:57 [info     ] Fold 学習開始                      calibration=none fold_id=5 n_features=89 n_test=8674 n_train=60275 roi_proxy_weight_mode=none
+2026-03-30 20:00:06 [info     ] Fold 学習完了                      elapsed_sec=2.4 ensemble=False fold_id=5
+2026-03-30 20:00:06 [info     ] Fold 完了                        elapsed_sec=9.1 fold_id=5 fold_seq=6 fold_total=14 logloss_cal=0.1985 logloss_raw=0.1985 n_test=8674 n_train=60275 progress_ratio=42.9% test='2024-07-07 00:00:00~2024-09-15 00:00:00' train='2023-04-01 00:00:00~2024-07-06 00:00:00'
+2026-03-30 20:00:06 [info     ] Fold 開始                        fold_id=6 fold_seq=7 fold_total=14 progress_ratio=50.0% test_end='2024-11-23 00:00:00' test_start='2024-09-16 00:00:00' train_end='2024-09-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:00:06 [info     ] Fold 学習開始                      calibration=none fold_id=6 n_features=89 n_test=8456 n_train=68949 roi_proxy_weight_mode=none
+2026-03-30 20:00:11 [info     ] Fold 学習完了                      elapsed_sec=2.3 ensemble=False fold_id=6
+2026-03-30 20:00:11 [info     ] Fold 完了                        elapsed_sec=5.4 fold_id=6 fold_seq=7 fold_total=14 logloss_cal=0.2015 logloss_raw=0.2015 n_test=8456 n_train=68949 progress_ratio=50.0% test='2024-09-16 00:00:00~2024-11-23 00:00:00' train='2023-04-01 00:00:00~2024-09-15 00:00:00'
+2026-03-30 20:00:11 [info     ] Fold 開始                        fold_id=7 fold_seq=8 fold_total=14 progress_ratio=57.1% test_end='2025-02-02 00:00:00' test_start='2024-11-24 00:00:00' train_end='2024-11-23 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:00:11 [info     ] Fold 学習開始                      calibration=none fold_id=7 n_features=89 n_test=9076 n_train=77405 roi_proxy_weight_mode=none
+2026-03-30 20:00:16 [info     ] Fold 学習完了                      elapsed_sec=1.9 ensemble=False fold_id=7
+2026-03-30 20:00:16 [info     ] Fold 完了                        elapsed_sec=6.3 fold_id=7 fold_seq=8 fold_total=14 logloss_cal=0.1876 logloss_raw=0.1876 n_test=9076 n_train=77405 progress_ratio=57.1% test='2024-11-24 00:00:00~2025-02-02 00:00:00' train='2023-04-01 00:00:00~2024-11-23 00:00:00'
+2026-03-30 20:00:16 [info     ] Fold 開始                        fold_id=8 fold_seq=9 fold_total=14 progress_ratio=64.3% test_end='2025-04-13 00:00:00' test_start='2025-02-08 00:00:00' train_end='2025-02-02 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:00:16 [info     ] Fold 学習開始                      calibration=none fold_id=8 n_features=89 n_test=9490 n_train=86481 roi_proxy_weight_mode=none
+2026-03-30 20:00:23 [info     ] Fold 学習完了                      elapsed_sec=1.3 ensemble=False fold_id=8
+2026-03-30 20:00:23 [info     ] Fold 完了                        elapsed_sec=6.4 fold_id=8 fold_seq=9 fold_total=14 logloss_cal=0.1910 logloss_raw=0.1910 n_test=9490 n_train=86481 progress_ratio=64.3% test='2025-02-08 00:00:00~2025-04-13 00:00:00' train='2023-04-01 00:00:00~2025-02-02 00:00:00'
+2026-03-30 20:00:23 [info     ] Fold 開始                        fold_id=9 fold_seq=10 fold_total=14 progress_ratio=71.4% test_end='2025-06-28 00:00:00' test_start='2025-04-19 00:00:00' train_end='2025-04-13 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:00:23 [info     ] Fold 学習開始                      calibration=none fold_id=9 n_features=89 n_test=9835 n_train=95971 roi_proxy_weight_mode=none
+2026-03-30 20:00:29 [info     ] Fold 学習完了                      elapsed_sec=1.1 ensemble=False fold_id=9
+2026-03-30 20:00:29 [info     ] Fold 完了                        elapsed_sec=6.8 fold_id=9 fold_seq=10 fold_total=14 logloss_cal=0.1928 logloss_raw=0.1928 n_test=9835 n_train=95971 progress_ratio=71.4% test='2025-04-19 00:00:00~2025-06-28 00:00:00' train='2023-04-01 00:00:00~2025-04-13 00:00:00'
+2026-03-30 20:00:29 [info     ] Fold 開始                        fold_id=10 fold_seq=11 fold_total=14 progress_ratio=78.6% test_end='2025-09-07 00:00:00' test_start='2025-06-29 00:00:00' train_end='2025-06-28 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:00:30 [info     ] Fold 学習開始                      calibration=none fold_id=10 n_features=89 n_test=9686 n_train=105806 roi_proxy_weight_mode=none
+2026-03-30 20:00:35 [info     ] Fold 学習完了                      elapsed_sec=1.1 ensemble=False fold_id=10
+2026-03-30 20:00:35 [info     ] Fold 完了                        elapsed_sec=5.4 fold_id=10 fold_seq=11 fold_total=14 logloss_cal=0.2074 logloss_raw=0.2074 n_test=9686 n_train=105806 progress_ratio=78.6% test='2025-06-29 00:00:00~2025-09-07 00:00:00' train='2023-04-01 00:00:00~2025-06-28 00:00:00'
+2026-03-30 20:00:35 [info     ] Fold 開始                        fold_id=11 fold_seq=12 fold_total=14 progress_ratio=85.7% test_end='2025-11-15 00:00:00' test_start='2025-09-13 00:00:00' train_end='2025-09-07 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:00:35 [info     ] Fold 学習開始                      calibration=none fold_id=11 n_features=89 n_test=7879 n_train=115492 roi_proxy_weight_mode=none
+2026-03-30 20:00:40 [info     ] Fold 学習完了                      elapsed_sec=1.7 ensemble=False fold_id=11
+2026-03-30 20:00:40 [info     ] Fold 完了                        elapsed_sec=5.4 fold_id=11 fold_seq=12 fold_total=14 logloss_cal=0.1999 logloss_raw=0.1999 n_test=7879 n_train=115492 progress_ratio=85.7% test='2025-09-13 00:00:00~2025-11-15 00:00:00' train='2023-04-01 00:00:00~2025-09-07 00:00:00'
+2026-03-30 20:00:40 [info     ] Fold 開始                        fold_id=12 fold_seq=13 fold_total=14 progress_ratio=92.9% test_end='2026-01-18 00:00:00' test_start='2025-11-16 00:00:00' train_end='2025-11-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:00:40 [info     ] Fold 学習開始                      calibration=none fold_id=12 n_features=89 n_test=8463 n_train=123371 roi_proxy_weight_mode=none
+2026-03-30 20:00:46 [info     ] Fold 学習完了                      elapsed_sec=2.2 ensemble=False fold_id=12
+2026-03-30 20:00:46 [info     ] Fold 完了                        elapsed_sec=7.1 fold_id=12 fold_seq=13 fold_total=14 logloss_cal=0.1899 logloss_raw=0.1899 n_test=8463 n_train=123371 progress_ratio=92.9% test='2025-11-16 00:00:00~2026-01-18 00:00:00' train='2023-04-01 00:00:00~2025-11-15 00:00:00'
+2026-03-30 20:00:46 [info     ] Fold 開始                        fold_id=13 fold_seq=14 fold_total=14 progress_ratio=100.0% test_end='2026-03-15 00:00:00' test_start='2026-01-24 00:00:00' train_end='2026-01-18 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:00:46 [info     ] Fold 学習開始                      calibration=none fold_id=13 n_features=89 n_test=7734 n_train=131834 roi_proxy_weight_mode=none
+2026-03-30 20:00:53 [info     ] Fold 学習完了                      elapsed_sec=1.6 ensemble=False fold_id=13
+2026-03-30 20:00:53 [info     ] Fold 完了                        elapsed_sec=7.1 fold_id=13 fold_seq=14 fold_total=14 logloss_cal=0.1910 logloss_raw=0.1910 n_test=7734 n_train=131834 progress_ratio=100.0% test='2026-01-24 00:00:00~2026-03-15 00:00:00' train='2023-04-01 00:00:00~2026-01-18 00:00:00'
+2026-03-30 20:00:53 [info     ] Walk-Forward 完了                mean_logloss_calibrated=0.1967 mean_logloss_raw=0.1967 n_folds=14 total_predictions=125797
+2026-03-30 20:00:53 [info     ] ranking補助込みの推論用アーティファクトを構築     ranking_aux_mode=blend ranking_aux_weight=0.06521
+2026-03-30 20:00:56 [info     ] LightGBM モデルを保存                path=artifacts/models/stage1_model.joblib
+2026-03-30 20:00:56 [info     ] キャリブレーターを保存                    method=none path=artifacts/models/stage1_calibrator.joblib
+2026-03-30 20:00:56 [info     ] TE マッピングを保存                    n_keys=2 path=artifacts/models/stage1_te_maps.joblib
+2026-03-30 20:00:56 [info     ] 特徴量カラムリストを保存                   n_columns=89 path=artifacts/models/stage1_feature_columns.json
+2026-03-30 20:00:56 [info     ] 補助 ranker を保存                  path=artifacts/models/stage1_ranker.joblib ranking_aux_mode=blend ranking_aux_weight=0.06521
+2026-03-30 20:00:56 [info     ] LightGBM モデルを保存                path=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed7/20260330-195305/models/stage1_model.joblib
+2026-03-30 20:00:56 [info     ] キャリブレーターを保存                    method=none path=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed7/20260330-195305/models/stage1_calibrator.joblib
+2026-03-30 20:00:56 [info     ] TE マッピングを保存                    n_keys=2 path=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed7/20260330-195305/models/stage1_te_maps.joblib
+2026-03-30 20:00:56 [info     ] 特徴量カラムリストを保存                   n_columns=89 path=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed7/20260330-195305/models/stage1_feature_columns.json
+2026-03-30 20:00:56 [info     ] 補助 ranker を保存                  path=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed7/20260330-195305/models/stage1_ranker.joblib ranking_aux_mode=blend ranking_aux_weight=0.06521
+2026-03-30 20:00:56 [info     ] モデルアーティファクトを保存完了               canonical=artifacts/models run_copy=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed7/20260330-195305/models
+2026-03-30 20:00:56 [info     ] レジーム指標の集計が完了                   monthly_csv=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed7/20260330-195305/regime_metrics_monthly.csv months=3 neutral_min_score=45.0 output_dir=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed7/20260330-195305 regime_score=91.43 report=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed7/20260330-195305/regime_report.md run_dir=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed7/20260330-195305 suggested_mode=winter_highev summary_csv=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed7/20260330-195305/regime_metrics.csv winter_highev_min_score=70.0
+2026-03-30 20:00:56 [info     ] 利益見積もりラン完了                     decision=PASS run_dir=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed7/20260330-195305
+2026-03-30 20:00:56 [info     ] seed 実行完了                      n_bets=2508 roi=1.7794258373205742 seed=7 selection_score=0.8228093134881798 sharpe=10.477043768047745
+2026-03-30 20:00:56 [info     ] seed を既存 run から取り込み            run_name=unified_opt_t67_fsd21_synthetic_seed42 seed=42
+2026-03-30 20:00:56 [error    ] seed の既存 run 取り込みに失敗           seed=42
+╭───────────────────── [1mTraceback [0m[1;2m(most recent call last)[0m ──────────────────────╮
+│ [2m/home/aoki/projects/vanguard/scripts/[0m[1mrun_seed_robustness.py[0m:267 in main      │
+│                                                                              │
+│   [2m264 [0m[2m│   │   [0mif seed in seeds_collect:                                      │
+│   [2m265 [0m[2m│   │   │   [0mlogger.info("seed を既存 run から取り込み", seed=seed, run │
+│   [2m266 [0m[2m│   │   │   [0mtry:                                                       │
+│ ❱ 267 [2m│   │   │   │   [0mrun_dir = _find_latest_run_dir(backtest_root, run_name │
+│   [2m268 [0m[2m│   │   │   │   [0mmetrics = _extract_best_scenario(run_dir)              │
+│   [2m269 [0m[2m│   │   │   │   [0mif "selection_score" not in metrics:                   │
+│   [2m270 [0m[2m│   │   │   │   │   [0mmsg = "scenario_summary.csv から指標を取得できない │
+│                                                                              │
+│ ╭───────────────────────────────── locals ─────────────────────────────────╮ │
+│ │     [3mall_seeds[0m = [1m[[0m[1m0[0m, [1m7[0m, [1m42[0m, [1m123[0m, [1m456[0m[1m][0m                                     │ │
+│ │          [3margs[0m = [1mNamespace[0m[1m([0mconfig=[1mPosixPath[0m[1m([0m'configs/backtest/unified_op… │ │
+│ │                 seeds='7,123,456', collect_from_existing_seeds='0,42',   │ │
+│ │                 backtest_root=[1mPosixPath[0m[1m([0m'artifacts/backtest'[1m)[0m,           │ │
+│ │                 output_dir=[1mPosixPath[0m[1m([0m'artifacts/robustness'[1m)[0m[1m)[0m            │ │
+│ │ [3mbacktest_root[0m = [1mPosixPath[0m[1m([0m'artifacts/backtest'[1m)[0m                          │ │
+│ │           [3mcfg[0m = [1mProfitabilityConfig[0m[1m([0m                                     │ │
+│ │                 [2m│   [0mrun=[1mRunConfig[0m[1m([0m                                       │ │
+│ │                 [2m│   │   [0mname='unified_opt_t67_fsd21_synthetic_seed42',   │ │
+│ │                 [2m│   │   [0mmode='odds_time_series_dependent',               │ │
+│ │                 [2m│   │   [0mseed=[1m42[0m,                                         │ │
+│ │                 [2m│   │   [0mprefer_minimal_dataset=[3mFalse[0m,                    │ │
+│ │                 [2m│   │   [0mallow_fallback_minimal_dataset=[3mFalse[0m,            │ │
+│ │                 [2m│   │   [0minclude_previous_features=[3mTrue[0m,                  │ │
+│ │                 [2m│   │   [0minclude_optional_joins=[3mTrue[0m,                     │ │
+│ │                 [2m│   │   [0minclude_discourse_features=[3mFalse[0m,                │ │
+│ │                 [2m│   │   [0minclude_structured_comment_features=[3mTrue[0m,        │ │
+│ │                 [2m│   │   [0minclude_expanded_stats=[3mTrue[0m,                     │ │
+│ │                 [2m│   │   [0minclude_bloodline_features=[3mTrue[0m,                 │ │
+│ │                 [2m│   │   [0minclude_course_features=[3mTrue[0m,                    │ │
+│ │                 [2m│   │   [0minclude_mining_predictions=[3mTrue[0m,                 │ │
+│ │                 [2m│   │   [0mdb_retry_count=[1m3[0m,                                │ │
+│ │                 [2m│   │   [0mdb_retry_wait_seconds=[1m5[0m[1m.0[0m,                       │ │
+│ │                 [2m│   │   [0mdb_statement_timeout_ms=[1m900000[0m                   │ │
+│ │                 [2m│   [0m[1m)[0m,                                                   │ │
+│ │                 [2m│   [0mperiod=[1mPeriodConfig[0m[1m([0m                                 │ │
+│ │                 [2m│   │   [0mtrain_start='2023-04-01',                        │ │
+│ │                 [2m│   │   [0mtrain_end='2024-10-31',                          │ │
+│ │                 [2m│   │   [0mtest_start='2023-10-01',                         │ │
+│ │                 [2m│   │   [0mtest_end='2026-03-28',                           │ │
+│ │                 [2m│   │   [0mfold_size_days=[1m21[0m                                │ │
+│ │                 [2m│   [0m[1m)[0m,                                                   │ │
+│ │                 [2m│   [0mmodel=[1mModelConfig[0m[1m([0m                                   │ │
+│ │                 [2m│   │   [0mcalibration_method='none',                       │ │
+│ │                 [2m│   │   [0minclude_odds=[3mTrue[0m,                               │ │
+│ │                 [2m│   │   [0mtier2=[3mTrue[0m,                                      │ │
+│ │                 [2m│   │   [0minclude_structured_comment=[3mTrue[0m,                 │ │
+│ │                 [2m│   │   [0minclude_structured_comment_split=[3mFalse[0m,          │ │
+│ │                 [2m│   │   [0mstructured_comment_ablation='sc_only',           │ │
+│ │                 [2m│   │   [0mstructured_comment_keep_features=[1m[[0m[1m][0m,             │ │
+│ │                 [2m│   │   [0minclude_expanded=[3mTrue[0m,                           │ │
+│ │                 [2m│   │   [0minclude_cross=[3mTrue[0m,                              │ │
+│ │                 [2m│   │   [0minclude_sire_stats=[3mFalse[0m,                        │ │
+│ │                 [2m│   │   [0minclude_synthetic=[3mTrue[0m,                          │ │
+│ │                 [2m│   │   [0minclude_mining=[3mFalse[0m,                            │ │
+│ │                 [2m│   │   [0minclude_burden=[3mFalse[0m,                            │ │
+│ │                 [2m│   │   [0mlgbm_params=[1m{[0m                                    │ │
+│ │                 [2m│   │   │   [0m'num_leaves': [1m50[0m,                            │ │
+│ │                 [2m│   │   │   [0m'max_depth': [1m4[0m,                              │ │
+│ │                 [2m│   │   │   [0m'min_child_samples': [1m64[0m,                     │ │
+│ │                 [2m│   │   │   [0m'min_child_weight': [1m7.09703557[0m,              │ │
+│ │                 [2m│   │   │   [0m'learning_rate': [1m0.01704434[0m,                 │ │
+│ │                 [2m│   │   │   [0m'subsample': [1m0.83824274[0m,                     │ │
+│ │                 [2m│   │   │   [0m'colsample_bytree': [1m0.43847562[0m,              │ │
+│ │                 [2m│   │   │   [0m'reg_alpha': [1m0.01303233[0m,                     │ │
+│ │                 [2m│   │   │   [0m'reg_lambda': [1m48.54977315[0m,                   │ │
+│ │                 [2m│   │   │   [0m'n_estimators': [1m331[0m                          │ │
+│ │                 [2m│   │   [0m[1m}[0m,                                               │ │
+│ │                 [2m│   │   [0mroi_proxy_weight_mode='none',                    │ │
+│ │                 [2m│   │   [0mroi_proxy_max_odds_clip=[1m30[0m[1m.0[0m,                    │ │
+│ │                 [2m│   │   [0mroi_proxy_normalize_weights=[3mTrue[0m,                │ │
+│ │                 [2m│   │   [0mimportance_audit_enabled=[3mFalse[0m,                  │ │
+│ │                 [2m│   │   [0mimportance_audit_top_n=[1m20[0m,                       │ │
+│ │                 [2m│   │   [0mpermutation_n_repeats=[1m3[0m,                         │ │
+│ │                 [2m│   │   [0mshap_sample_size=[1m5000[0m,                           │ │
+│ │                 [2m│   │   [0mensemble=[3mFalse[0m,                                  │ │
+│ │                 [2m│   │   [0mensemble_lgbm_weight=[1m0[0m[1m.5[0m,                        │ │
+│ │                 [2m│   │   [0mensemble_mode='blend',                           │ │
+│ │                 [2m│   │   [0mcatboost_params=[1m{[0m[1m}[0m,                              │ │
+│ │                 [2m│   │   [0mranking_aux_mode='blend',                        │ │
+│ │                 [2m│   │   [0mranking_aux_weight=[1m0[0m[1m.06521[0m                       │ │
+│ │                 [2m│   [0m[1m)[0m,                                                   │ │
+│ │                 [2m│   [0mstrategy=[1mStrategyConfig[0m[1m([0m                             │ │
+│ │                 [2m│   │   [0mbet_types=[1m[[0m'win'[1m][0m,                               │ │
+│ │                 [2m│   │   [0mev_thresholds=[1m[[0m                                  │ │
+│ │                 [2m│   │   │   [0m[1m0.3[0m,                                         │ │
+│ │                 [2m│   │   │   [0m[1m0.32[0m,                                        │ │
+│ │                 [2m│   │   │   [0m[1m0.34[0m,                                        │ │
+│ │                 [2m│   │   │   [0m[1m0.36[0m,                                        │ │
+│ │                 [2m│   │   │   [0m[1m0.38[0m,                                        │ │
+│ │                 [2m│   │   │   [0m[1m0.4[0m                                          │ │
+│ │                 [2m│   │   [0m[1m][0m,                                               │ │
+│ │                 [2m│   │   [0modds_slippage_rates=[1m[[0m                            │ │
+│ │                 [2m│   │   │   [0m[1m0.0[0m,                                         │ │
+│ │                 [2m│   │   │   [0m[1m0.01[0m,                                        │ │
+│ │                 [2m│   │   │   [0m[1m0.02[0m,                                        │ │
+│ │                 [2m│   │   │   [0m[1m0.03[0m,                                        │ │
+│ │                 [2m│   │   │   [0m[1m0.05[0m                                         │ │
+│ │                 [2m│   │   [0m[1m][0m,                                               │ │
+│ │                 [2m│   │   [0mmax_bets_per_race=[1m1[0m,                             │ │
+│ │                 [2m│   │   [0mmin_odds=[1m2[0m[1m.9776[0m,                                 │ │
+│ │                 [2m│   │   [0mmax_odds=[1m13[0m[1m.3676[0m                                 │ │
+│ │                 [2m│   [0m[1m)[0m,                                                   │ │
+│ │                 [2m│   [0mstaking=[1mStakingConfig[0m[1m([0m                               │ │
+│ │                 [2m│   │   [0mmode='fixed',                                    │ │
+│ │                 [2m│   │   [0minitial_bankroll=[1m100000[0m,                         │ │
+│ │                 [2m│   │   [0mfixed_bet_amount=[1m5[0m,                              │ │
+│ │                 [2m│   │   [0mkelly_fraction=[1m0[0m[1m.25[0m,                             │ │
+│ │                 [2m│   │   [0mrace_allocation_mode='none',                     │ │
+│ │                 [2m│   │   [0mbet_type_budget_ratio=[1m{[0m'win': [1m1.0[0m[1m}[0m,              │ │
+│ │                 [2m│   │   [0mmax_bet_per_ticket=[1m1000[0m,                         │ │
+│ │                 [2m│   │   [0mmax_bet_per_race=[1m1000[0m,                           │ │
+│ │                 [2m│   │   [0mmax_bet_per_day=[1m3400[0m                             │ │
+│ │                 [2m│   [0m[1m)[0m,                                                   │ │
+│ │                 [2m│   [0macceptance=[1mAcceptanceConfig[0m[1m([0m                         │ │
+│ │                 [2m│   │   [0mmin_roi=[1m1[0m[1m.03[0m,                                    │ │
+│ │                 [2m│   │   [0mmin_roi_under_slippage_3pct=[1m1[0m[1m.0[0m,                 │ │
+│ │                 [2m│   │   [0mmax_drawdown=[1m-0.3[0m,                               │ │
+│ │                 [2m│   │   [0mmin_bets=[1m150[0m,                                    │ │
+│ │                 [2m│   │   [0mrolling_min_bets=[3mNone[0m,                           │ │
+│ │                 [2m│   │   [0mbest_selection_roi_weight=[1m0[0m[1m.8[0m,                   │ │
+│ │                 [2m│   │   [0mbest_selection_drawdown_weight=[1m0[0m[1m.15[0m,             │ │
+│ │                 [2m│   │   [0mbest_selection_bets_weight=[1m0[0m[1m.05[0m,                 │ │
+│ │                 [2m│   │   [0menable_weight_sensitivity=[3mTrue[0m,                  │ │
+│ │                 [2m│   │   [0mestimated_live_alpha=[1m0[0m[1m.9[0m,                        │ │
+│ │                 [2m│   │   [0msensitivity_profiles=[1m{[0m                           │ │
+│ │                 [2m│   │   │   [0m'roi_focus': [1mSensitivityProfileConfig[0m[1m([0m       │ │
+│ │                 [2m│   │   │   │   [0mroi_weight=[1m0[0m[1m.9[0m,                          │ │
+│ │                 [2m│   │   │   │   [0mdrawdown_weight=[1m0[0m[1m.05[0m,                    │ │
+│ │                 [2m│   │   │   │   [0mbets_weight=[1m0[0m[1m.05[0m                         │ │
+│ │                 [2m│   │   │   [0m[1m)[0m,                                           │ │
+│ │                 [2m│   │   │   [0m'balanced': [1mSensitivityProfileConfig[0m[1m([0m        │ │
+│ │                 [2m│   │   │   │   [0mroi_weight=[1m0[0m[1m.6[0m,                          │ │
+│ │                 [2m│   │   │   │   [0mdrawdown_weight=[1m0[0m[1m.25[0m,                    │ │
+│ │                 [2m│   │   │   │   [0mbets_weight=[1m0[0m[1m.15[0m                         │ │
+│ │                 [2m│   │   │   [0m[1m)[0m,                                           │ │
+│ │                 [2m│   │   │   [0m'stability_focus': [1mSensitivityProfileConfig[0m[1m([0m │ │
+│ │                 [2m│   │   │   │   [0mroi_weight=[1m0[0m[1m.35[0m,                         │ │
+│ │                 [2m│   │   │   │   [0mdrawdown_weight=[1m0[0m[1m.55[0m,                    │ │
+│ │                 [2m│   │   │   │   [0mbets_weight=[1m0[0m[1m.1[0m                          │ │
+│ │                 [2m│   │   │   [0m[1m)[0m                                            │ │
+│ │                 [2m│   │   [0m[1m}[0m                                                │ │
+│ │                 [2m│   [0m[1m)[0m,                                                   │ │
+│ │                 [2m│   [0mregime=[1mRegimeDecisionConfig[0m[1m([0m                         │ │
+│ │                 [2m│   │   [0menabled=[3mTrue[0m,                                    │ │
+│ │                 [2m│   │   [0mlookback_months=[1m3[0m,                               │ │
+│ │                 [2m│   │   [0mwinter_highev_min_score=[1m70[0m[1m.0[0m,                    │ │
+│ │                 [2m│   │   [0mneutral_min_score=[1m45[0m[1m.0[0m                           │ │
+│ │                 [2m│   [0m[1m)[0m                                                    │ │
+│ │                 [1m)[0m                                                        │ │
+│ │   [3mconfig_path[0m = [1mPosixPath[0m[1m([0m'configs/backtest/unified_opt_t67_fsd21_synth… │ │
+│ │   [3mdetail_rows[0m = [1m[[0m                                                        │ │
+│ │                 [2m│   [0m[1m{[0m                                                    │ │
+│ │                 [2m│   │   [0m'decision': 'PASS',                              │ │
+│ │                 [2m│   │   [0m'estimated_live_alpha': [1m0.9[0m,                     │ │
+│ │                 [2m│   │   [0m'break_even_alpha': [1m0.0[0m,                         │ │
+│ │                 [2m│   │   [0m'roi': [1m1.7676433121019108[0m,                       │ │
+│ │                 [2m│   │   [0m'n_bets': [1m2355[0m,                                  │ │
+│ │                 [2m│   │   [0m'max_drawdown': [1m-0.001757115840375362[0m,           │ │
+│ │                 [2m│   │   [0m'sharpe_ratio': [1m10.052779537786348[0m,              │ │
+│ │                 [2m│   │   [0m'selection_score': [1m0.813236091761341[0m,            │ │
+│ │                 [2m│   │   [0m'ev_threshold': [1m0.4[0m,                             │ │
+│ │                 [2m│   │   [0m'slippage_rate': [1m0.05[0m,                           │ │
+│ │                 [2m│   │   [0m... +[1m5[0m                                           │ │
+│ │                 [2m│   [0m[1m}[0m,                                                   │ │
+│ │                 [2m│   [0m[1m{[0m                                                    │ │
+│ │                 [2m│   │   [0m'decision': 'PASS',                              │ │
+│ │                 [2m│   │   [0m'estimated_live_alpha': [1m0.9[0m,                     │ │
+│ │                 [2m│   │   [0m'break_even_alpha': [1m0.0[0m,                         │ │
+│ │                 [2m│   │   [0m'roi': [1m1.7794258373205742[0m,                       │ │
+│ │                 [2m│   │   [0m'n_bets': [1m2508[0m,                                  │ │
+│ │                 [2m│   │   [0m'max_drawdown': [1m-0.0014627127365592423[0m,          │ │
+│ │                 [2m│   │   [0m'sharpe_ratio': [1m10.477043768047745[0m,              │ │
+│ │                 [2m│   │   [0m'selection_score': [1m0.8228093134881798[0m,           │ │
+│ │                 [2m│   │   [0m'ev_threshold': [1m0.38[0m,                            │ │
+│ │                 [2m│   │   [0m'slippage_rate': [1m0.05[0m,                           │ │
+│ │                 [2m│   │   [0m... +[1m5[0m                                           │ │
+│ │                 [2m│   [0m[1m}[0m                                                    │ │
+│ │                 [1m][0m                                                        │ │
+│ │       [3mmetrics[0m = [1m{[0m                                                        │ │
+│ │                 [2m│   [0m'decision': 'PASS',                                  │ │
+│ │                 [2m│   [0m'estimated_live_alpha': [1m0.9[0m,                         │ │
+│ │                 [2m│   [0m'break_even_alpha': [1m0.0[0m,                             │ │
+│ │                 [2m│   [0m'roi': [1m1.7794258373205742[0m,                           │ │
+│ │                 [2m│   [0m'n_bets': [1m2508[0m,                                      │ │
+│ │                 [2m│   [0m'max_drawdown': [1m-0.0014627127365592423[0m,              │ │
+│ │                 [2m│   [0m'sharpe_ratio': [1m10.477043768047745[0m,                  │ │
+│ │                 [2m│   [0m'selection_score': [1m0.8228093134881798[0m,               │ │
+│ │                 [2m│   [0m'ev_threshold': [1m0.38[0m,                                │ │
+│ │                 [2m│   [0m'slippage_rate': [1m0.05[0m,                               │ │
+│ │                 [2m│   [0m... +[1m5[0m                                               │ │
+│ │                 [1m}[0m                                                        │ │
+│ │    [3moutput_dir[0m = [1mPosixPath[0m[1m([0m'artifacts/robustness'[1m)[0m                        │ │
+│ │       [3moverlap[0m = [1mset[0m[1m([0m[1m)[0m                                                    │ │
+│ │       [3mrun_dir[0m = [1mPosixPath[0m[1m([0m'artifacts/backtest/unified_opt_t67_fsd21_syn… │ │
+│ │      [3mrun_name[0m = 'unified_opt_t67_fsd21_synthetic_seed42'                 │ │
+│ │          [3mseed[0m = [1m42[0m                                                       │ │
+│ │   [3mseed_config[0m = [1mPosixPath[0m[1m([0m'artifacts/robustness/unified_opt_t67_fsd21_s… │ │
+│ │ [3mseeds_collect[0m = [1m[[0m[1m0[0m, [1m42[0m[1m][0m                                                  │ │
+│ │     [3mseeds_run[0m = [1m[[0m[1m7[0m, [1m123[0m, [1m456[0m[1m][0m                                            │ │
+│ │     [3msweep_dir[0m = [1mPosixPath[0m[1m([0m'artifacts/robustness/unified_opt_t67_fsd21_s… │ │
+│ │     [3mtimestamp[0m = '20260330-195305'                                        │ │
+│ ╰──────────────────────────────────────────────────────────────────────────╯ │
+│                                                                              │
+│ [2m/home/aoki/projects/vanguard/scripts/[0m[1mrun_seed_robustness.py[0m:124 in           │
+│ _find_latest_run_dir                                                         │
+│                                                                              │
+│   [2m121 [0m[2m│   [0mrun_root = base_output_root / run_name                             │
+│   [2m122 [0m[2m│   [0mif not run_root.exists():                                          │
+│   [2m123 [0m[2m│   │   [0mmsg = f"実行ディレクトリが見つからない: {run_root}"            │
+│ ❱ 124 [2m│   │   [0m[1;4mraise[0m[1;4m [0m[1;4mFileNotFoundError[0m[1;4m(msg)[0m                                   │
+│   [2m125 [0m[2m│   [0mcandidates = sorted(p for p in run_root.iterdir() if p.is_dir())   │
+│   [2m126 [0m[2m│   [0mif not candidates:                                                 │
+│   [2m127 [0m[2m│   │   [0mmsg = f"実行ディレクトリが空である: {run_root}"                │
+│                                                                              │
+│ ╭───────────────────────────────── locals ─────────────────────────────────╮ │
+│ │ [3mbase_output_root[0m = [1mPosixPath[0m[1m([0m'artifacts/backtest'[1m)[0m                       │ │
+│ │              [3mmsg[0m = '実行ディレクトリが見つからない:                      │ │
+│ │                    artifacts/backtest/unified_opt_t67_fsd21_synthetic_s… │ │
+│ │         [3mrun_name[0m = 'unified_opt_t67_fsd21_synthetic_seed42'              │ │
+│ │         [3mrun_root[0m = [1mPosixPath[0m[1m([0m'artifacts/backtest/unified_opt_t67_fsd21_… │ │
+│ ╰──────────────────────────────────────────────────────────────────────────╯ │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[1mFileNotFoundError: [0m実行ディレクトリが見つからない: 
+artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed42
+
+2026-03-30 20:00:56 [info     ] seed 実行開始                      seed=123
+2026-03-30 20:00:56 [info     ] 利益見積もりラン開始                     mode=odds_time_series_dependent run_name=unified_opt_t67_fsd21_synthetic_seed123
+2026-03-30 20:00:56 [info     ] バックテスト用 DataFrame の構築を開始
+2026-03-30 20:00:56 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 20:00:58 [debug    ] DB 接続を閉じた
+2026-03-30 20:00:58 [info     ] 出走馬データをロード                     end_date=2026-03-28 races=10215 rows=139568 start_date=2023-04-01
+2026-03-30 20:00:58 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 20:01:00 [debug    ] DB 接続を閉じた
+2026-03-30 20:01:00 [info     ] 払戻データをロード                      place=271979 win=90749
+2026-03-30 20:01:00 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 20:04:23 [debug    ] DB 接続を閉じた
+2026-03-30 20:04:23 [info     ] 出走時点統計をロード                     end_date=2026-03-28 rows=139568 start_date=2023-04-01
+2026-03-30 20:04:23 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 20:05:29 [debug    ] DB 接続を閉じた
+2026-03-30 20:05:29 [info     ] 前走データをロード                      rows=125004
+2026-03-30 20:05:29 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 20:05:32 [debug    ] DB 接続を閉じた
+2026-03-30 20:05:32 [info     ] 構造化コメント特徴量をロード                 end_date=2026-03-28 rows=139496 start_date=2023-04-01
+2026-03-30 20:05:32 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 20:06:52 [debug    ] DB 接続を閉じた
+2026-03-30 20:06:52 [info     ] 条件マッチ拡張統計をロード                  end_date=2026-03-28 rows=139568 start_date=2023-04-01
+2026-03-30 20:06:52 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 20:06:53 [debug    ] DB 接続を閉じた
+2026-03-30 20:06:53 [info     ] 血統コードをロード                      end_date=2026-03-28 rows=139568 start_date=2023-04-01
+2026-03-30 20:06:53 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 20:06:54 [debug    ] DB 接続を閉じた
+2026-03-30 20:06:54 [info     ] DM予測データをロード                    end_date=2026-03-28 rows=139568 start_date=2023-04-01
+2026-03-30 20:06:54 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 20:06:55 [debug    ] DB 接続を閉じた
+2026-03-30 20:06:55 [info     ] TM予測データをロード                    end_date=2026-03-28 rows=135573 start_date=2023-04-01
+2026-03-30 20:07:18 [info     ] 複数走トレンド特徴量を計算                  rows=125004
+2026-03-30 20:07:18 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 20:07:18 [debug    ] DB 接続を閉じた
+2026-03-30 20:07:18 [info     ] コース情報をロード                      rows=117
+2026-03-30 20:07:18 [info     ] バックテスト用 DataFrame 構築完了         columns=136 races=10215 rows=139568
+2026-03-30 20:07:21 [info     ] 特徴量生成完了                        n_features=126 n_rows=139568 null_rate=15.4%
+2026-03-30 20:07:21 [info     ] 構造化コメント列アブレーションを適用             custom_keep=[] dropped=47 kept=15 mode=sc_only
+2026-03-30 20:07:21 [info     ] Walk-Forward 開始                calibration=none ensemble=False ensemble_lgbm_weight=None ensemble_mode=None fold_size=21 n_dates=320 n_static=87 n_te=2 ranking_aux_mode=blend ranking_aux_weight=0.06521 target=target_win
+2026-03-30 20:07:21 [info     ] Fold 開始                        fold_id=0 fold_seq=1 fold_total=14 progress_ratio=7.1% test_end='2023-09-18 00:00:00' test_start='2023-07-15 00:00:00' train_end='2023-07-09 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:07:21 [info     ] Fold 学習開始                      calibration=none fold_id=0 n_features=89 n_test=8691 n_train=13771 roi_proxy_weight_mode=none
+2026-03-30 20:07:24 [info     ] Fold 学習完了                      elapsed_sec=0.5 ensemble=False fold_id=0
+2026-03-30 20:07:24 [info     ] Fold 完了                        elapsed_sec=2.4 fold_id=0 fold_seq=1 fold_total=14 logloss_cal=0.2071 logloss_raw=0.2071 n_test=8691 n_train=13771 progress_ratio=7.1% test='2023-07-15 00:00:00~2023-09-18 00:00:00' train='2023-04-01 00:00:00~2023-07-09 00:00:00'
+2026-03-30 20:07:24 [info     ] Fold 開始                        fold_id=1 fold_seq=2 fold_total=14 progress_ratio=14.3% test_end='2023-11-26 00:00:00' test_start='2023-09-23 00:00:00' train_end='2023-09-18 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:07:24 [info     ] Fold 学習開始                      calibration=none fold_id=1 n_features=89 n_test=8657 n_train=22462 roi_proxy_weight_mode=none
+2026-03-30 20:07:26 [info     ] Fold 学習完了                      elapsed_sec=1.1 ensemble=False fold_id=1
+2026-03-30 20:07:26 [info     ] Fold 完了                        elapsed_sec=3.7 fold_id=1 fold_seq=2 fold_total=14 logloss_cal=0.2022 logloss_raw=0.2022 n_test=8657 n_train=22462 progress_ratio=14.3% test='2023-09-23 00:00:00~2023-11-26 00:00:00' train='2023-04-01 00:00:00~2023-09-18 00:00:00'
+2026-03-30 20:07:26 [info     ] Fold 開始                        fold_id=2 fold_seq=3 fold_total=14 progress_ratio=21.4% test_end='2024-02-10 00:00:00' test_start='2023-12-02 00:00:00' train_end='2023-11-26 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:07:26 [info     ] Fold 学習開始                      calibration=none fold_id=2 n_features=89 n_test=9518 n_train=31119 roi_proxy_weight_mode=none
+2026-03-30 20:07:29 [info     ] Fold 学習完了                      elapsed_sec=0.8 ensemble=False fold_id=2
+2026-03-30 20:07:29 [info     ] Fold 完了                        elapsed_sec=3.2 fold_id=2 fold_seq=3 fold_total=14 logloss_cal=0.1920 logloss_raw=0.1920 n_test=9518 n_train=31119 progress_ratio=21.4% test='2023-12-02 00:00:00~2024-02-10 00:00:00' train='2023-04-01 00:00:00~2023-11-26 00:00:00'
+2026-03-30 20:07:29 [info     ] Fold 開始                        fold_id=3 fold_seq=4 fold_total=14 progress_ratio=28.6% test_end='2024-04-21 00:00:00' test_start='2024-02-11 00:00:00' train_end='2024-02-10 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:07:29 [info     ] Fold 学習開始                      calibration=none fold_id=3 n_features=89 n_test=10073 n_train=40637 roi_proxy_weight_mode=none
+2026-03-30 20:07:34 [info     ] Fold 学習完了                      elapsed_sec=1.9 ensemble=False fold_id=3
+2026-03-30 20:07:34 [info     ] Fold 完了                        elapsed_sec=4.5 fold_id=3 fold_seq=4 fold_total=14 logloss_cal=0.1925 logloss_raw=0.1925 n_test=10073 n_train=40637 progress_ratio=28.6% test='2024-02-11 00:00:00~2024-04-21 00:00:00' train='2023-04-01 00:00:00~2024-02-10 00:00:00'
+2026-03-30 20:07:34 [info     ] Fold 開始                        fold_id=4 fold_seq=5 fold_total=14 progress_ratio=35.7% test_end='2024-07-06 00:00:00' test_start='2024-04-27 00:00:00' train_end='2024-04-21 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:07:34 [info     ] Fold 学習開始                      calibration=none fold_id=4 n_features=89 n_test=9565 n_train=50710 roi_proxy_weight_mode=none
+2026-03-30 20:07:39 [info     ] Fold 学習完了                      elapsed_sec=0.9 ensemble=False fold_id=4
+2026-03-30 20:07:39 [info     ] Fold 完了                        elapsed_sec=5.3 fold_id=4 fold_seq=5 fold_total=14 logloss_cal=0.2004 logloss_raw=0.2004 n_test=9565 n_train=50710 progress_ratio=35.7% test='2024-04-27 00:00:00~2024-07-06 00:00:00' train='2023-04-01 00:00:00~2024-04-21 00:00:00'
+2026-03-30 20:07:39 [info     ] Fold 開始                        fold_id=5 fold_seq=6 fold_total=14 progress_ratio=42.9% test_end='2024-09-15 00:00:00' test_start='2024-07-07 00:00:00' train_end='2024-07-06 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:07:39 [info     ] Fold 学習開始                      calibration=none fold_id=5 n_features=89 n_test=8674 n_train=60275 roi_proxy_weight_mode=none
+2026-03-30 20:07:42 [info     ] Fold 学習完了                      elapsed_sec=0.9 ensemble=False fold_id=5
+2026-03-30 20:07:42 [info     ] Fold 完了                        elapsed_sec=3.2 fold_id=5 fold_seq=6 fold_total=14 logloss_cal=0.1986 logloss_raw=0.1986 n_test=8674 n_train=60275 progress_ratio=42.9% test='2024-07-07 00:00:00~2024-09-15 00:00:00' train='2023-04-01 00:00:00~2024-07-06 00:00:00'
+2026-03-30 20:07:42 [info     ] Fold 開始                        fold_id=6 fold_seq=7 fold_total=14 progress_ratio=50.0% test_end='2024-11-23 00:00:00' test_start='2024-09-16 00:00:00' train_end='2024-09-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:07:43 [info     ] Fold 学習開始                      calibration=none fold_id=6 n_features=89 n_test=8456 n_train=68949 roi_proxy_weight_mode=none
+2026-03-30 20:07:47 [info     ] Fold 学習完了                      elapsed_sec=2.0 ensemble=False fold_id=6
+2026-03-30 20:07:47 [info     ] Fold 完了                        elapsed_sec=4.9 fold_id=6 fold_seq=7 fold_total=14 logloss_cal=0.2013 logloss_raw=0.2013 n_test=8456 n_train=68949 progress_ratio=50.0% test='2024-09-16 00:00:00~2024-11-23 00:00:00' train='2023-04-01 00:00:00~2024-09-15 00:00:00'
+2026-03-30 20:07:47 [info     ] Fold 開始                        fold_id=7 fold_seq=8 fold_total=14 progress_ratio=57.1% test_end='2025-02-02 00:00:00' test_start='2024-11-24 00:00:00' train_end='2024-11-23 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:07:48 [info     ] Fold 学習開始                      calibration=none fold_id=7 n_features=89 n_test=9076 n_train=77405 roi_proxy_weight_mode=none
+2026-03-30 20:07:53 [info     ] Fold 学習完了                      elapsed_sec=1.5 ensemble=False fold_id=7
+2026-03-30 20:07:53 [info     ] Fold 完了                        elapsed_sec=7.2 fold_id=7 fold_seq=8 fold_total=14 logloss_cal=0.1876 logloss_raw=0.1876 n_test=9076 n_train=77405 progress_ratio=57.1% test='2024-11-24 00:00:00~2025-02-02 00:00:00' train='2023-04-01 00:00:00~2024-11-23 00:00:00'
+2026-03-30 20:07:53 [info     ] Fold 開始                        fold_id=8 fold_seq=9 fold_total=14 progress_ratio=64.3% test_end='2025-04-13 00:00:00' test_start='2025-02-08 00:00:00' train_end='2025-02-02 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:07:54 [info     ] Fold 学習開始                      calibration=none fold_id=8 n_features=89 n_test=9490 n_train=86481 roi_proxy_weight_mode=none
+2026-03-30 20:07:59 [info     ] Fold 学習完了                      elapsed_sec=2.6 ensemble=False fold_id=8
+2026-03-30 20:07:59 [info     ] Fold 完了                        elapsed_sec=5.6 fold_id=8 fold_seq=9 fold_total=14 logloss_cal=0.1911 logloss_raw=0.1911 n_test=9490 n_train=86481 progress_ratio=64.3% test='2025-02-08 00:00:00~2025-04-13 00:00:00' train='2023-04-01 00:00:00~2025-02-02 00:00:00'
+2026-03-30 20:07:59 [info     ] Fold 開始                        fold_id=9 fold_seq=10 fold_total=14 progress_ratio=71.4% test_end='2025-06-28 00:00:00' test_start='2025-04-19 00:00:00' train_end='2025-04-13 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:07:59 [info     ] Fold 学習開始                      calibration=none fold_id=9 n_features=89 n_test=9835 n_train=95971 roi_proxy_weight_mode=none
+2026-03-30 20:08:06 [info     ] Fold 学習完了                      elapsed_sec=2.8 ensemble=False fold_id=9
+2026-03-30 20:08:06 [info     ] Fold 完了                        elapsed_sec=7.0 fold_id=9 fold_seq=10 fold_total=14 logloss_cal=0.1927 logloss_raw=0.1927 n_test=9835 n_train=95971 progress_ratio=71.4% test='2025-04-19 00:00:00~2025-06-28 00:00:00' train='2023-04-01 00:00:00~2025-04-13 00:00:00'
+2026-03-30 20:08:06 [info     ] Fold 開始                        fold_id=10 fold_seq=11 fold_total=14 progress_ratio=78.6% test_end='2025-09-07 00:00:00' test_start='2025-06-29 00:00:00' train_end='2025-06-28 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:08:06 [info     ] Fold 学習開始                      calibration=none fold_id=10 n_features=89 n_test=9686 n_train=105806 roi_proxy_weight_mode=none
+2026-03-30 20:08:12 [info     ] Fold 学習完了                      elapsed_sec=2.9 ensemble=False fold_id=10
+2026-03-30 20:08:12 [info     ] Fold 完了                        elapsed_sec=6.0 fold_id=10 fold_seq=11 fold_total=14 logloss_cal=0.2072 logloss_raw=0.2072 n_test=9686 n_train=105806 progress_ratio=78.6% test='2025-06-29 00:00:00~2025-09-07 00:00:00' train='2023-04-01 00:00:00~2025-06-28 00:00:00'
+2026-03-30 20:08:12 [info     ] Fold 開始                        fold_id=11 fold_seq=12 fold_total=14 progress_ratio=85.7% test_end='2025-11-15 00:00:00' test_start='2025-09-13 00:00:00' train_end='2025-09-07 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:08:12 [info     ] Fold 学習開始                      calibration=none fold_id=11 n_features=89 n_test=7879 n_train=115492 roi_proxy_weight_mode=none
+2026-03-30 20:08:23 [info     ] Fold 学習完了                      elapsed_sec=3.2 ensemble=False fold_id=11
+2026-03-30 20:08:23 [info     ] Fold 完了                        elapsed_sec=11.7 fold_id=11 fold_seq=12 fold_total=14 logloss_cal=0.1996 logloss_raw=0.1996 n_test=7879 n_train=115492 progress_ratio=85.7% test='2025-09-13 00:00:00~2025-11-15 00:00:00' train='2023-04-01 00:00:00~2025-09-07 00:00:00'
+2026-03-30 20:08:23 [info     ] Fold 開始                        fold_id=12 fold_seq=13 fold_total=14 progress_ratio=92.9% test_end='2026-01-18 00:00:00' test_start='2025-11-16 00:00:00' train_end='2025-11-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:08:23 [info     ] Fold 学習開始                      calibration=none fold_id=12 n_features=89 n_test=8463 n_train=123371 roi_proxy_weight_mode=none
+2026-03-30 20:08:30 [info     ] Fold 学習完了                      elapsed_sec=1.9 ensemble=False fold_id=12
+2026-03-30 20:08:31 [info     ] Fold 完了                        elapsed_sec=7.9 fold_id=12 fold_seq=13 fold_total=14 logloss_cal=0.1899 logloss_raw=0.1899 n_test=8463 n_train=123371 progress_ratio=92.9% test='2025-11-16 00:00:00~2026-01-18 00:00:00' train='2023-04-01 00:00:00~2025-11-15 00:00:00'
+2026-03-30 20:08:31 [info     ] Fold 開始                        fold_id=13 fold_seq=14 fold_total=14 progress_ratio=100.0% test_end='2026-03-15 00:00:00' test_start='2026-01-24 00:00:00' train_end='2026-01-18 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:08:31 [info     ] Fold 学習開始                      calibration=none fold_id=13 n_features=89 n_test=7734 n_train=131834 roi_proxy_weight_mode=none
+2026-03-30 20:08:39 [info     ] Fold 学習完了                      elapsed_sec=2.2 ensemble=False fold_id=13
+2026-03-30 20:08:39 [info     ] Fold 完了                        elapsed_sec=8.2 fold_id=13 fold_seq=14 fold_total=14 logloss_cal=0.1908 logloss_raw=0.1908 n_test=7734 n_train=131834 progress_ratio=100.0% test='2026-01-24 00:00:00~2026-03-15 00:00:00' train='2023-04-01 00:00:00~2026-01-18 00:00:00'
+2026-03-30 20:08:39 [info     ] Walk-Forward 完了                mean_logloss_calibrated=0.1966 mean_logloss_raw=0.1966 n_folds=14 total_predictions=125797
+2026-03-30 20:08:39 [info     ] ranking補助込みの推論用アーティファクトを構築     ranking_aux_mode=blend ranking_aux_weight=0.06521
+2026-03-30 20:08:41 [info     ] LightGBM モデルを保存                path=artifacts/models/stage1_model.joblib
+2026-03-30 20:08:41 [info     ] キャリブレーターを保存                    method=none path=artifacts/models/stage1_calibrator.joblib
+2026-03-30 20:08:41 [info     ] TE マッピングを保存                    n_keys=2 path=artifacts/models/stage1_te_maps.joblib
+2026-03-30 20:08:41 [info     ] 特徴量カラムリストを保存                   n_columns=89 path=artifacts/models/stage1_feature_columns.json
+2026-03-30 20:08:41 [info     ] 補助 ranker を保存                  path=artifacts/models/stage1_ranker.joblib ranking_aux_mode=blend ranking_aux_weight=0.06521
+2026-03-30 20:08:41 [info     ] LightGBM モデルを保存                path=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed123/20260330-200056/models/stage1_model.joblib
+2026-03-30 20:08:41 [info     ] キャリブレーターを保存                    method=none path=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed123/20260330-200056/models/stage1_calibrator.joblib
+2026-03-30 20:08:41 [info     ] TE マッピングを保存                    n_keys=2 path=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed123/20260330-200056/models/stage1_te_maps.joblib
+2026-03-30 20:08:41 [info     ] 特徴量カラムリストを保存                   n_columns=89 path=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed123/20260330-200056/models/stage1_feature_columns.json
+2026-03-30 20:08:41 [info     ] 補助 ranker を保存                  path=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed123/20260330-200056/models/stage1_ranker.joblib ranking_aux_mode=blend ranking_aux_weight=0.06521
+2026-03-30 20:08:41 [info     ] モデルアーティファクトを保存完了               canonical=artifacts/models run_copy=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed123/20260330-200056/models
+2026-03-30 20:08:41 [info     ] レジーム指標の集計が完了                   monthly_csv=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed123/20260330-200056/regime_metrics_monthly.csv months=3 neutral_min_score=45.0 output_dir=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed123/20260330-200056 regime_score=93.16 report=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed123/20260330-200056/regime_report.md run_dir=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed123/20260330-200056 suggested_mode=winter_highev summary_csv=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed123/20260330-200056/regime_metrics.csv winter_highev_min_score=70.0
+2026-03-30 20:08:41 [info     ] 利益見積もりラン完了                     decision=PASS run_dir=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed123/20260330-200056
+2026-03-30 20:08:41 [info     ] seed 実行完了                      n_bets=2764 roi=1.796888567293777 seed=123 selection_score=0.8366757638784654 sharpe=11.282059127881583
+2026-03-30 20:08:41 [info     ] seed 実行開始                      seed=456
+2026-03-30 20:08:41 [info     ] 利益見積もりラン開始                     mode=odds_time_series_dependent run_name=unified_opt_t67_fsd21_synthetic_seed456
+2026-03-30 20:08:41 [info     ] バックテスト用 DataFrame の構築を開始
+2026-03-30 20:08:41 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 20:08:44 [debug    ] DB 接続を閉じた
+2026-03-30 20:08:44 [info     ] 出走馬データをロード                     end_date=2026-03-28 races=10215 rows=139568 start_date=2023-04-01
+2026-03-30 20:08:44 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 20:08:45 [debug    ] DB 接続を閉じた
+2026-03-30 20:08:45 [info     ] 払戻データをロード                      place=271979 win=90749
+2026-03-30 20:08:46 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 20:12:00 [debug    ] DB 接続を閉じた
+2026-03-30 20:12:00 [info     ] 出走時点統計をロード                     end_date=2026-03-28 rows=139568 start_date=2023-04-01
+2026-03-30 20:12:00 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 20:13:05 [debug    ] DB 接続を閉じた
+2026-03-30 20:13:05 [info     ] 前走データをロード                      rows=125004
+2026-03-30 20:13:05 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 20:13:09 [debug    ] DB 接続を閉じた
+2026-03-30 20:13:09 [info     ] 構造化コメント特徴量をロード                 end_date=2026-03-28 rows=139496 start_date=2023-04-01
+2026-03-30 20:13:09 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 20:14:36 [debug    ] DB 接続を閉じた
+2026-03-30 20:14:36 [info     ] 条件マッチ拡張統計をロード                  end_date=2026-03-28 rows=139568 start_date=2023-04-01
+2026-03-30 20:14:36 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 20:14:36 [debug    ] DB 接続を閉じた
+2026-03-30 20:14:36 [info     ] 血統コードをロード                      end_date=2026-03-28 rows=139568 start_date=2023-04-01
+2026-03-30 20:14:36 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 20:14:37 [debug    ] DB 接続を閉じた
+2026-03-30 20:14:37 [info     ] DM予測データをロード                    end_date=2026-03-28 rows=139568 start_date=2023-04-01
+2026-03-30 20:14:37 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 20:14:38 [debug    ] DB 接続を閉じた
+2026-03-30 20:14:38 [info     ] TM予測データをロード                    end_date=2026-03-28 rows=135573 start_date=2023-04-01
+2026-03-30 20:15:04 [info     ] 複数走トレンド特徴量を計算                  rows=125004
+2026-03-30 20:15:04 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-03-30 20:15:04 [debug    ] DB 接続を閉じた
+2026-03-30 20:15:04 [info     ] コース情報をロード                      rows=117
+2026-03-30 20:15:04 [info     ] バックテスト用 DataFrame 構築完了         columns=136 races=10215 rows=139568
+2026-03-30 20:15:06 [info     ] 特徴量生成完了                        n_features=126 n_rows=139568 null_rate=15.4%
+2026-03-30 20:15:05 [info     ] 構造化コメント列アブレーションを適用             custom_keep=[] dropped=47 kept=15 mode=sc_only
+2026-03-30 20:15:05 [info     ] Walk-Forward 開始                calibration=none ensemble=False ensemble_lgbm_weight=None ensemble_mode=None fold_size=21 n_dates=320 n_static=87 n_te=2 ranking_aux_mode=blend ranking_aux_weight=0.06521 target=target_win
+2026-03-30 20:15:05 [info     ] Fold 開始                        fold_id=0 fold_seq=1 fold_total=14 progress_ratio=7.1% test_end='2023-09-18 00:00:00' test_start='2023-07-15 00:00:00' train_end='2023-07-09 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:15:05 [info     ] Fold 学習開始                      calibration=none fold_id=0 n_features=89 n_test=8691 n_train=13771 roi_proxy_weight_mode=none
+2026-03-30 20:15:08 [info     ] Fold 学習完了                      elapsed_sec=0.7 ensemble=False fold_id=0
+2026-03-30 20:15:08 [info     ] Fold 完了                        elapsed_sec=3.4 fold_id=0 fold_seq=1 fold_total=14 logloss_cal=0.2069 logloss_raw=0.2069 n_test=8691 n_train=13771 progress_ratio=7.1% test='2023-07-15 00:00:00~2023-09-18 00:00:00' train='2023-04-01 00:00:00~2023-07-09 00:00:00'
+2026-03-30 20:15:08 [info     ] Fold 開始                        fold_id=1 fold_seq=2 fold_total=14 progress_ratio=14.3% test_end='2023-11-26 00:00:00' test_start='2023-09-23 00:00:00' train_end='2023-09-18 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:15:08 [info     ] Fold 学習開始                      calibration=none fold_id=1 n_features=89 n_test=8657 n_train=22462 roi_proxy_weight_mode=none
+2026-03-30 20:15:11 [info     ] Fold 学習完了                      elapsed_sec=0.6 ensemble=False fold_id=1
+2026-03-30 20:15:11 [info     ] Fold 完了                        elapsed_sec=2.5 fold_id=1 fold_seq=2 fold_total=14 logloss_cal=0.2022 logloss_raw=0.2022 n_test=8657 n_train=22462 progress_ratio=14.3% test='2023-09-23 00:00:00~2023-11-26 00:00:00' train='2023-04-01 00:00:00~2023-09-18 00:00:00'
+2026-03-30 20:15:11 [info     ] Fold 開始                        fold_id=2 fold_seq=3 fold_total=14 progress_ratio=21.4% test_end='2024-02-10 00:00:00' test_start='2023-12-02 00:00:00' train_end='2023-11-26 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:15:11 [info     ] Fold 学習開始                      calibration=none fold_id=2 n_features=89 n_test=9518 n_train=31119 roi_proxy_weight_mode=none
+2026-03-30 20:15:16 [info     ] Fold 学習完了                      elapsed_sec=0.8 ensemble=False fold_id=2
+2026-03-30 20:15:16 [info     ] Fold 完了                        elapsed_sec=4.8 fold_id=2 fold_seq=3 fold_total=14 logloss_cal=0.1922 logloss_raw=0.1922 n_test=9518 n_train=31119 progress_ratio=21.4% test='2023-12-02 00:00:00~2024-02-10 00:00:00' train='2023-04-01 00:00:00~2023-11-26 00:00:00'
+2026-03-30 20:15:16 [info     ] Fold 開始                        fold_id=3 fold_seq=4 fold_total=14 progress_ratio=28.6% test_end='2024-04-21 00:00:00' test_start='2024-02-11 00:00:00' train_end='2024-02-10 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:15:16 [info     ] Fold 学習開始                      calibration=none fold_id=3 n_features=89 n_test=10073 n_train=40637 roi_proxy_weight_mode=none
+2026-03-30 20:15:21 [info     ] Fold 学習完了                      elapsed_sec=0.8 ensemble=False fold_id=3
+2026-03-30 20:15:21 [info     ] Fold 完了                        elapsed_sec=5.6 fold_id=3 fold_seq=4 fold_total=14 logloss_cal=0.1927 logloss_raw=0.1927 n_test=10073 n_train=40637 progress_ratio=28.6% test='2024-02-11 00:00:00~2024-04-21 00:00:00' train='2023-04-01 00:00:00~2024-02-10 00:00:00'
+2026-03-30 20:15:21 [info     ] Fold 開始                        fold_id=4 fold_seq=5 fold_total=14 progress_ratio=35.7% test_end='2024-07-06 00:00:00' test_start='2024-04-27 00:00:00' train_end='2024-04-21 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:15:21 [info     ] Fold 学習開始                      calibration=none fold_id=4 n_features=89 n_test=9565 n_train=50710 roi_proxy_weight_mode=none
+2026-03-30 20:15:27 [info     ] Fold 学習完了                      elapsed_sec=2.0 ensemble=False fold_id=4
+2026-03-30 20:15:27 [info     ] Fold 完了                        elapsed_sec=5.4 fold_id=4 fold_seq=5 fold_total=14 logloss_cal=0.2004 logloss_raw=0.2004 n_test=9565 n_train=50710 progress_ratio=35.7% test='2024-04-27 00:00:00~2024-07-06 00:00:00' train='2023-04-01 00:00:00~2024-04-21 00:00:00'
+2026-03-30 20:15:27 [info     ] Fold 開始                        fold_id=5 fold_seq=6 fold_total=14 progress_ratio=42.9% test_end='2024-09-15 00:00:00' test_start='2024-07-07 00:00:00' train_end='2024-07-06 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:15:27 [info     ] Fold 学習開始                      calibration=none fold_id=5 n_features=89 n_test=8674 n_train=60275 roi_proxy_weight_mode=none
+2026-03-30 20:15:31 [info     ] Fold 学習完了                      elapsed_sec=1.2 ensemble=False fold_id=5
+2026-03-30 20:15:31 [info     ] Fold 完了                        elapsed_sec=4.7 fold_id=5 fold_seq=6 fold_total=14 logloss_cal=0.1987 logloss_raw=0.1987 n_test=8674 n_train=60275 progress_ratio=42.9% test='2024-07-07 00:00:00~2024-09-15 00:00:00' train='2023-04-01 00:00:00~2024-07-06 00:00:00'
+2026-03-30 20:15:31 [info     ] Fold 開始                        fold_id=6 fold_seq=7 fold_total=14 progress_ratio=50.0% test_end='2024-11-23 00:00:00' test_start='2024-09-16 00:00:00' train_end='2024-09-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:15:31 [info     ] Fold 学習開始                      calibration=none fold_id=6 n_features=89 n_test=8456 n_train=68949 roi_proxy_weight_mode=none
+2026-03-30 20:15:36 [info     ] Fold 学習完了                      elapsed_sec=1.4 ensemble=False fold_id=6
+2026-03-30 20:15:36 [info     ] Fold 完了                        elapsed_sec=6.1 fold_id=6 fold_seq=7 fold_total=14 logloss_cal=0.2016 logloss_raw=0.2016 n_test=8456 n_train=68949 progress_ratio=50.0% test='2024-09-16 00:00:00~2024-11-23 00:00:00' train='2023-04-01 00:00:00~2024-09-15 00:00:00'
+2026-03-30 20:15:36 [info     ] Fold 開始                        fold_id=7 fold_seq=8 fold_total=14 progress_ratio=57.1% test_end='2025-02-02 00:00:00' test_start='2024-11-24 00:00:00' train_end='2024-11-23 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:15:36 [info     ] Fold 学習開始                      calibration=none fold_id=7 n_features=89 n_test=9076 n_train=77405 roi_proxy_weight_mode=none
+2026-03-30 20:15:42 [info     ] Fold 学習完了                      elapsed_sec=1.5 ensemble=False fold_id=7
+2026-03-30 20:15:42 [info     ] Fold 完了                        elapsed_sec=5.5 fold_id=7 fold_seq=8 fold_total=14 logloss_cal=0.1875 logloss_raw=0.1875 n_test=9076 n_train=77405 progress_ratio=57.1% test='2024-11-24 00:00:00~2025-02-02 00:00:00' train='2023-04-01 00:00:00~2024-11-23 00:00:00'
+2026-03-30 20:15:42 [info     ] Fold 開始                        fold_id=8 fold_seq=9 fold_total=14 progress_ratio=64.3% test_end='2025-04-13 00:00:00' test_start='2025-02-08 00:00:00' train_end='2025-02-02 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:15:42 [info     ] Fold 学習開始                      calibration=none fold_id=8 n_features=89 n_test=9490 n_train=86481 roi_proxy_weight_mode=none
+2026-03-30 20:15:48 [info     ] Fold 学習完了                      elapsed_sec=1.5 ensemble=False fold_id=8
+2026-03-30 20:15:48 [info     ] Fold 完了                        elapsed_sec=6.1 fold_id=8 fold_seq=9 fold_total=14 logloss_cal=0.1912 logloss_raw=0.1912 n_test=9490 n_train=86481 progress_ratio=64.3% test='2025-02-08 00:00:00~2025-04-13 00:00:00' train='2023-04-01 00:00:00~2025-02-02 00:00:00'
+2026-03-30 20:15:48 [info     ] Fold 開始                        fold_id=9 fold_seq=10 fold_total=14 progress_ratio=71.4% test_end='2025-06-28 00:00:00' test_start='2025-04-19 00:00:00' train_end='2025-04-13 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:15:48 [info     ] Fold 学習開始                      calibration=none fold_id=9 n_features=89 n_test=9835 n_train=95971 roi_proxy_weight_mode=none
+2026-03-30 20:15:56 [info     ] Fold 学習完了                      elapsed_sec=3.0 ensemble=False fold_id=9
+2026-03-30 20:15:56 [info     ] Fold 完了                        elapsed_sec=8.4 fold_id=9 fold_seq=10 fold_total=14 logloss_cal=0.1929 logloss_raw=0.1929 n_test=9835 n_train=95971 progress_ratio=71.4% test='2025-04-19 00:00:00~2025-06-28 00:00:00' train='2023-04-01 00:00:00~2025-04-13 00:00:00'
+2026-03-30 20:15:56 [info     ] Fold 開始                        fold_id=10 fold_seq=11 fold_total=14 progress_ratio=78.6% test_end='2025-09-07 00:00:00' test_start='2025-06-29 00:00:00' train_end='2025-06-28 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:15:56 [info     ] Fold 学習開始                      calibration=none fold_id=10 n_features=89 n_test=9686 n_train=105806 roi_proxy_weight_mode=none
+2026-03-30 20:16:02 [info     ] Fold 学習完了                      elapsed_sec=3.1 ensemble=False fold_id=10
+2026-03-30 20:16:02 [info     ] Fold 完了                        elapsed_sec=6.3 fold_id=10 fold_seq=11 fold_total=14 logloss_cal=0.2074 logloss_raw=0.2074 n_test=9686 n_train=105806 progress_ratio=78.6% test='2025-06-29 00:00:00~2025-09-07 00:00:00' train='2023-04-01 00:00:00~2025-06-28 00:00:00'
+2026-03-30 20:16:02 [info     ] Fold 開始                        fold_id=11 fold_seq=12 fold_total=14 progress_ratio=85.7% test_end='2025-11-15 00:00:00' test_start='2025-09-13 00:00:00' train_end='2025-09-07 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:16:03 [info     ] Fold 学習開始                      calibration=none fold_id=11 n_features=89 n_test=7879 n_train=115492 roi_proxy_weight_mode=none
+2026-03-30 20:16:08 [info     ] Fold 学習完了                      elapsed_sec=3.1 ensemble=False fold_id=11
+2026-03-30 20:16:08 [info     ] Fold 完了                        elapsed_sec=6.6 fold_id=11 fold_seq=12 fold_total=14 logloss_cal=0.1997 logloss_raw=0.1997 n_test=7879 n_train=115492 progress_ratio=85.7% test='2025-09-13 00:00:00~2025-11-15 00:00:00' train='2023-04-01 00:00:00~2025-09-07 00:00:00'
+2026-03-30 20:16:08 [info     ] Fold 開始                        fold_id=12 fold_seq=13 fold_total=14 progress_ratio=92.9% test_end='2026-01-18 00:00:00' test_start='2025-11-16 00:00:00' train_end='2025-11-15 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:16:08 [info     ] Fold 学習開始                      calibration=none fold_id=12 n_features=89 n_test=8463 n_train=123371 roi_proxy_weight_mode=none
+2026-03-30 20:16:17 [info     ] Fold 学習完了                      elapsed_sec=3.7 ensemble=False fold_id=12
+2026-03-30 20:16:17 [info     ] Fold 完了                        elapsed_sec=9.2 fold_id=12 fold_seq=13 fold_total=14 logloss_cal=0.1900 logloss_raw=0.1900 n_test=8463 n_train=123371 progress_ratio=92.9% test='2025-11-16 00:00:00~2026-01-18 00:00:00' train='2023-04-01 00:00:00~2025-11-15 00:00:00'
+2026-03-30 20:16:17 [info     ] Fold 開始                        fold_id=13 fold_seq=14 fold_total=14 progress_ratio=100.0% test_end='2026-03-15 00:00:00' test_start='2026-01-24 00:00:00' train_end='2026-01-18 00:00:00' train_start='2023-04-01 00:00:00'
+2026-03-30 20:16:17 [info     ] Fold 学習開始                      calibration=none fold_id=13 n_features=89 n_test=7734 n_train=131834 roi_proxy_weight_mode=none
+2026-03-30 20:16:27 [info     ] Fold 学習完了                      elapsed_sec=4.1 ensemble=False fold_id=13
+2026-03-30 20:16:27 [info     ] Fold 完了                        elapsed_sec=10.0 fold_id=13 fold_seq=14 fold_total=14 logloss_cal=0.1908 logloss_raw=0.1908 n_test=7734 n_train=131834 progress_ratio=100.0% test='2026-01-24 00:00:00~2026-03-15 00:00:00' train='2023-04-01 00:00:00~2026-01-18 00:00:00'
+2026-03-30 20:16:27 [info     ] Walk-Forward 完了                mean_logloss_calibrated=0.1967 mean_logloss_raw=0.1967 n_folds=14 total_predictions=125797
+2026-03-30 20:16:27 [info     ] ranking補助込みの推論用アーティファクトを構築     ranking_aux_mode=blend ranking_aux_weight=0.06521
+2026-03-30 20:16:29 [info     ] LightGBM モデルを保存                path=artifacts/models/stage1_model.joblib
+2026-03-30 20:16:29 [info     ] キャリブレーターを保存                    method=none path=artifacts/models/stage1_calibrator.joblib
+2026-03-30 20:16:29 [info     ] TE マッピングを保存                    n_keys=2 path=artifacts/models/stage1_te_maps.joblib
+2026-03-30 20:16:29 [info     ] 特徴量カラムリストを保存                   n_columns=89 path=artifacts/models/stage1_feature_columns.json
+2026-03-30 20:16:29 [info     ] 補助 ranker を保存                  path=artifacts/models/stage1_ranker.joblib ranking_aux_mode=blend ranking_aux_weight=0.06521
+2026-03-30 20:16:29 [info     ] LightGBM モデルを保存                path=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed456/20260330-200841/models/stage1_model.joblib
+2026-03-30 20:16:29 [info     ] キャリブレーターを保存                    method=none path=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed456/20260330-200841/models/stage1_calibrator.joblib
+2026-03-30 20:16:30 [info     ] TE マッピングを保存                    n_keys=2 path=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed456/20260330-200841/models/stage1_te_maps.joblib
+2026-03-30 20:16:30 [info     ] 特徴量カラムリストを保存                   n_columns=89 path=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed456/20260330-200841/models/stage1_feature_columns.json
+2026-03-30 20:16:30 [info     ] 補助 ranker を保存                  path=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed456/20260330-200841/models/stage1_ranker.joblib ranking_aux_mode=blend ranking_aux_weight=0.06521
+2026-03-30 20:16:30 [info     ] モデルアーティファクトを保存完了               canonical=artifacts/models run_copy=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed456/20260330-200841/models
+2026-03-30 20:16:30 [info     ] レジーム指標の集計が完了                   monthly_csv=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed456/20260330-200841/regime_metrics_monthly.csv months=3 neutral_min_score=45.0 output_dir=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed456/20260330-200841 regime_score=92.85 report=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed456/20260330-200841/regime_report.md run_dir=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed456/20260330-200841 suggested_mode=winter_highev summary_csv=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed456/20260330-200841/regime_metrics.csv winter_highev_min_score=70.0
+2026-03-30 20:16:30 [info     ] 利益見積もりラン完了                     decision=PASS run_dir=artifacts/backtest/unified_opt_t67_fsd21_synthetic_seed456/20260330-200841
+2026-03-30 20:16:30 [info     ] seed 実行完了                      n_bets=2570 roi=1.7981322957198445 seed=456 selection_score=0.8377995211168419 sharpe=10.547181224384662
+2026-03-30 20:16:30 [info     ] seed 頑健性検証完了                   detail_path=artifacts/robustness/unified_opt_t67_fsd21_synthetic_20260330-195305/seed_detail.csv roi_cv=0.0082 roi_mean=1.7855 score_cv=0.0142 score_mean=0.8276 summary_path=artifacts/robustness/unified_opt_t67_fsd21_synthetic_20260330-195305/seed_summary.json verdict=STABLE

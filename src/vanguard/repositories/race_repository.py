@@ -1,7 +1,7 @@
 """レース・出馬表の DB 取得."""
 
 import datetime
-from typing import TypedDict
+from typing import TypedDict, cast
 
 import psycopg2.extensions
 import structlog
@@ -233,7 +233,7 @@ def fetch_race_dates() -> list[RaceDateRow]:
     try:
         with get_connection() as conn, _dict_cursor(conn) as cur:
             cur.execute(_SQL_RACE_DATES)
-            return [dict(row) for row in cur.fetchall()]  # type: ignore[misc]
+            return [cast(RaceDateRow, dict(row)) for row in cur.fetchall()]
     except Exception as e:
         logger.error("開催日一覧の取得に失敗", error=str(e))
         raise QueryError(f"開催日一覧の取得に失敗: {e}") from e
@@ -244,7 +244,7 @@ def fetch_races_by_date(race_date: datetime.date) -> list[RaceSummaryRow]:
     try:
         with get_connection() as conn, _dict_cursor(conn) as cur:
             cur.execute(_SQL_RACES_BY_DATE, (race_date,))
-            return [dict(row) for row in cur.fetchall()]  # type: ignore[misc]
+            return [cast(RaceSummaryRow, dict(row)) for row in cur.fetchall()]
     except Exception as e:
         logger.error("レース一覧の取得に失敗", error=str(e), race_date=str(race_date))
         raise QueryError(f"レース一覧の取得に失敗: {e}") from e
@@ -256,7 +256,7 @@ def fetch_race_info(race_id: str) -> RaceInfoRow | None:
         with get_connection() as conn, _dict_cursor(conn) as cur:
             cur.execute(_SQL_RACE_INFO, (race_id,))
             row = cur.fetchone()
-            return dict(row) if row else None  # type: ignore[arg-type,return-value]
+            return cast(RaceInfoRow, dict(row)) if row else None
     except Exception as e:
         logger.error("レース情報の取得に失敗", error=str(e), race_id=race_id)
         raise QueryError(f"レース情報の取得に失敗: {e}") from e
@@ -270,7 +270,7 @@ def fetch_race_entries(race_id: str) -> list[RaceEntryRow]:
                 cur.execute(_SQL_RACE_ENTRIES_WITH_DIVISION, (race_id,))
             else:
                 cur.execute(_SQL_RACE_ENTRIES_LEGACY, (race_id,))
-            return [dict(row) for row in cur.fetchall()]  # type: ignore[misc]
+            return [cast(RaceEntryRow, dict(row)) for row in cur.fetchall()]
     except Exception as e:
         logger.error("出馬表の取得に失敗", error=str(e), race_id=race_id)
         raise QueryError(f"出馬表の取得に失敗: {e}") from e

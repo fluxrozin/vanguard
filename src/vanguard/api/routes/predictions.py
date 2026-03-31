@@ -43,6 +43,7 @@ def predict_race(race_id: str, req: PredictRaceRequest) -> PredictRaceAccepted:
         return start_prediction_job(
             race_id=race_id,
             allow_fallback=bool(req.allow_fallback),
+            strategy_mode=req.strategy_mode,
         )
     except ValueError as exc:
         raise HTTPException(

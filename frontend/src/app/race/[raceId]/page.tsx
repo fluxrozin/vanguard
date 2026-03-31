@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -30,6 +30,16 @@ import type {
   RaceDetail,
   RefreshRaceResponse,
 } from "@/lib/types";
+import {
+  clearPredictionJobId,
+  loadPredictionJobId,
+  savePredictionJobId,
+} from "@/lib/prediction-job";
+
+const MAX_JOB_POLL_ATTEMPTS = 45;
+const INITIAL_JOB_POLL_INTERVAL_MS = 500;
+const MAX_JOB_POLL_INTERVAL_MS = 2000;
+type StrategyMode = "long_horizon" | "single_race_opt";
 
 export default function RaceDetailPage() {
   const params = useParams<{ raceId: string }>();
@@ -59,6 +69,12 @@ export default function RaceDetailPage() {
     null,
   );
   const [predictionError, setPredictionError] = useState<string | null>(null);
+  const [pendingJobId, setPendingJobId] = useState<string | null>(null);
+  const [jobNotice, setJobNotice] = useState<string | null>(null);
+  const [strategyMode, setStrategyMode] =
+    useState<StrategyMode>("long_horizon");
+  const pollingTokenRef = useRef(0);
+  const activeJobIdRef = useRef<string | null>(null);
 
   const loadDetail = useCallback(async (id: string) => {
     setLoading(true);
@@ -76,6 +92,14 @@ export default function RaceDetailPage() {
   useEffect(() => {
     if (raceId) loadDetail(raceId);
   }, [raceId, loadDetail]);
+
+  useEffect(
+    () => () => {
+      pollingTokenRef.current += 1;
+      activeJobIdRef.current = null;
+    },
+    [],
+  );
 
   useEffect(() => {
     let canceled = false;
@@ -122,11 +146,133 @@ export default function RaceDetailPage() {
     };
   }, [raceId, predictionVersionFromUrl]);
 
+  const replaceQueryParams = useCallback(
+    (updates: Record<string, string | null>): void => {
+      if (!raceId) return;
+      const nextParams = new URLSearchParams(searchParams.toString());
+      for (const [key, value] of Object.entries(updates)) {
+        if (value === null) {
+          nextParams.delete(key);
+        } else {
+          nextParams.set(key, value);
+        }
+      }
+      const query = nextParams.toString();
+      router.replace(query ? `/race/${raceId}?${query}` : `/race/${raceId}`);
+    },
+    [raceId, router, searchParams],
+  );
+
+  const setPendingJob = useCallback(
+    (jobId: string): void => {
+      if (!raceId) return;
+      savePredictionJobId(raceId, jobId);
+      setPendingJobId(jobId);
+      replaceQueryParams({ jid: jobId });
+    },
+    [raceId, replaceQueryParams],
+  );
+
+  const clearPendingJob = useCallback((): void => {
+    if (!raceId) return;
+    clearPredictionJobId(raceId);
+    setPendingJobId(null);
+    replaceQueryParams({ jid: null });
+  }, [raceId, replaceQueryParams]);
+
+  const monitorPredictionJob = useCallback(
+    async (jobId: string, source: "new" | "resume"): Promise<void> => {
+      if (!raceId) return;
+      if (activeJobIdRef.current === jobId) return;
+      activeJobIdRef.current = jobId;
+      const token = ++pollingTokenRef.current;
+      setPredicting(true);
+      setPendingJobId(jobId);
+      setJobNotice(
+        source === "resume" ? "前回ジョブを復元して監視中である" : null,
+      );
+
+      let intervalMs = INITIAL_JOB_POLL_INTERVAL_MS;
+      try {
+        for (let attempts = 0; attempts < MAX_JOB_POLL_ATTEMPTS; attempts += 1) {
+          if (token !== pollingTokenRef.current) return;
+          const status = await fetchJobStatus(jobId);
+          if (status.status === "succeeded" && status.result) {
+            clearPendingJob();
+            replaceQueryParams({
+              pv: status.result.prediction_version,
+              jid: null,
+            });
+            setPrediction({
+              race_id: status.result.race_id,
+              prediction_version: status.result.prediction_version,
+              generated_at: status.result.generated_at,
+              data_version: status.result.data_version,
+              snapshot_at: status.result.snapshot_at,
+              fallback_used: status.result.fallback_used,
+              decision: status.result.decision,
+              no_bet_reason_code: status.result.no_bet_reason_code,
+              no_bet_reason_label: status.result.no_bet_reason_label,
+              no_bet_next_action: status.result.no_bet_next_action,
+              no_bet_reason_code_by_bet_type:
+                status.result.no_bet_reason_code_by_bet_type,
+              no_bet_reason_label_by_bet_type:
+                status.result.no_bet_reason_label_by_bet_type,
+              no_bet_next_action_by_bet_type:
+                status.result.no_bet_next_action_by_bet_type,
+              no_bet_status_by_bet_type: status.result.no_bet_status_by_bet_type,
+              no_bet_reason: status.result.no_bet_reason,
+              tickets: status.result.tickets,
+              reference_tickets: status.result.reference_tickets,
+              strategy_summary: status.result.strategy_summary,
+            });
+            setPredictionError(null);
+            setJobNotice(null);
+            return;
+          }
+          if (status.status === "failed" || status.status === "canceled") {
+            clearPendingJob();
+            throw new Error(status.error?.message ?? "予測ジョブが失敗しました");
+          }
+          await new Promise((resolve) => setTimeout(resolve, intervalMs));
+          intervalMs = Math.min(intervalMs * 2, MAX_JOB_POLL_INTERVAL_MS);
+        }
+        setPredictionError(
+          "予測ジョブは継続中の可能性がある。ページ再訪時に結果を復元できる。",
+        );
+        setJobNotice("ジョブ監視を一時停止した。後で再訪すれば再開できる。");
+      } finally {
+        if (token === pollingTokenRef.current) {
+          setPredicting(false);
+        }
+        if (activeJobIdRef.current === jobId) {
+          activeJobIdRef.current = null;
+        }
+      }
+    },
+    [raceId, clearPendingJob, replaceQueryParams],
+  );
+
+  useEffect(() => {
+    if (!raceId) return;
+    const jobIdFromQuery = searchParams.get("jid");
+    const jobIdFromStorage = loadPredictionJobId(raceId);
+    const restoredJobId = jobIdFromQuery ?? jobIdFromStorage;
+    if (!restoredJobId) return;
+    if (!jobIdFromQuery) {
+      replaceQueryParams({ jid: restoredJobId });
+    }
+    if (activeJobIdRef.current === restoredJobId) return;
+    void monitorPredictionJob(restoredJobId, "resume");
+  }, [raceId, searchParams, monitorPredictionJob, replaceQueryParams]);
+
   const onPredict = useCallback(async (): Promise<void> => {
     if (!raceId) return;
+    if (predicting) return;
     setPredicting(true);
     setPredictionError(null);
     setRefreshError(null);
+    setJobNotice(null);
     try {
       try {
         const info = await refreshRaceData(raceId);
@@ -143,52 +289,15 @@ export default function RaceDetailPage() {
       const accepted = await predictRace(raceId, {
         use_latest_data: true,
         allow_fallback: true,
+        strategy_mode: strategyMode,
       });
-      let attempts = 0;
-      while (attempts < 30) {
-        const status = await fetchJobStatus(accepted.job_id);
-        if (status.status === "succeeded" && status.result) {
-          const nextParams = new URLSearchParams(searchParams.toString());
-          nextParams.set("pv", status.result.prediction_version);
-          router.replace(`/race/${raceId}?${nextParams.toString()}`);
-          setPrediction({
-            race_id: status.result.race_id,
-            prediction_version: status.result.prediction_version,
-            generated_at: status.result.generated_at,
-            data_version: status.result.data_version,
-            snapshot_at: status.result.snapshot_at,
-            fallback_used: status.result.fallback_used,
-            decision: status.result.decision,
-            no_bet_reason_code: status.result.no_bet_reason_code,
-            no_bet_reason_label: status.result.no_bet_reason_label,
-            no_bet_next_action: status.result.no_bet_next_action,
-            no_bet_reason_code_by_bet_type:
-              status.result.no_bet_reason_code_by_bet_type,
-            no_bet_reason_label_by_bet_type:
-              status.result.no_bet_reason_label_by_bet_type,
-            no_bet_next_action_by_bet_type:
-              status.result.no_bet_next_action_by_bet_type,
-            no_bet_status_by_bet_type: status.result.no_bet_status_by_bet_type,
-            no_bet_reason: status.result.no_bet_reason,
-            tickets: status.result.tickets,
-            reference_tickets: status.result.reference_tickets,
-            strategy_summary: status.result.strategy_summary,
-          });
-          return;
-        }
-        if (status.status === "failed" || status.status === "canceled") {
-          throw new Error(status.error?.message ?? "予測ジョブが失敗しました");
-        }
-        attempts += 1;
-        await new Promise((resolve) => setTimeout(resolve, 500));
-      }
-      throw new Error("予測ジョブがタイムアウトしました");
+      setPendingJob(accepted.job_id);
+      await monitorPredictionJob(accepted.job_id, "new");
     } catch (e) {
       setPredictionError(getErrorMessage(e, "予測実行に失敗しました"));
-    } finally {
       setPredicting(false);
     }
-  }, [raceId, loadDetail, router, searchParams]);
+  }, [raceId, loadDetail, predicting, monitorPredictionJob, setPendingJob]);
 
   if (loading) {
     return (
@@ -270,6 +379,31 @@ export default function RaceDetailPage() {
           <CardTitle className="text-base">予測実行</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
+          <div className="space-y-1">
+            <p className="text-muted-foreground text-xs font-medium">モード</p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant={strategyMode === "long_horizon" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setStrategyMode("long_horizon")}
+                disabled={predicting}
+              >
+                長期運用
+              </Button>
+              <Button
+                type="button"
+                variant={
+                  strategyMode === "single_race_opt" ? "default" : "outline"
+                }
+                size="sm"
+                onClick={() => setStrategyMode("single_race_opt")}
+                disabled={predicting}
+              >
+                単体レース最適化
+              </Button>
+            </div>
+          </div>
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
@@ -298,6 +432,14 @@ export default function RaceDetailPage() {
           {predictionError && (
             <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-md border p-3 text-sm">
               {predictionError}
+            </div>
+          )}
+          {jobNotice && (
+            <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+              {jobNotice}
+              {pendingJobId && (
+                <p className="mt-1 break-all text-xs">job_id: {pendingJobId}</p>
+              )}
             </div>
           )}
         </CardContent>

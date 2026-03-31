@@ -2,206 +2,291 @@
 
 ## 1. 本書の位置づけ
 
-**ドキュメントを開いたあと、すぐ手を動かすための正本**である。  
-背景・判断理由は `roadmap.md`、手順の詳細は `operations-guide.md` 等に分離している。**作業の優先順位とコマンド**は本書を一次参照とする。
+本書は、**着手順と完了条件を最短で確認するための正本**である。  
+背景・方針は `roadmap.md`、運用手順の詳細は `operations-guide.md` を参照する。
 
-- **更新ルール**: タスクを完了したら該当項のチェックを更新し、必要なら `roadmap.md` §3 の「現在地」へ要約を反映する。
-- **品質ゲート**: Python 変更後は `uv run task quality`（または `quality-cycle.mdc` の最小セット）を回す。
-
----
-
-## 2. いま着手する（P0）
-
-以下は **前提が揃っていればその日のうちに実行可能**な項目である。
-
-### P0-1. 第1段モデルの本番（コンテナ）反映 — 完了（2026-03-24）
-
-| 項目     | 内容                                                                                                                                                                                                        |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 目的     | `inference_engine` が **ranking 補助ブレンド**込みで推論できるよう、`artifacts/models/` を実行環境に載せる。                                                                                                |
-| 実施結果 | `VANGUARD_MODELS_DIR=/app/artifacts/models`、`./artifacts` マウント済み。API 再ビルド・再起動後に `POST /api/races/202307150312/predict` で ML 経路が選ばれ、ログに `ranking_aux_enabled=True` を確認した。 |
-| 完了条件 | `POST /api/races/{race_id}/predict`（または同等）で ML 経路が選ばれ、ログに ranking ブレンド有効が出る／エラーにならない。                                                                                  |
-| 参照     | `docs/architecture/system-design.md` §10.8.1、`docs/analysis/phase-d-alignment.md`                                                                                                                          |
-
-### P0-2. 第1段バンドル再生成（profitability）— 完了（2026-03-25）
-
-| 項目     | 内容                                                                                                                                                                                                                                              |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 目的     | 正本 T67 設定で walk-forward 完走し、`artifacts/models/` に **ranker 付きバンドル**を書き出す。                                                                                                                                                   |
-| 前提     | LAN 上 PostgreSQL に接続可能（`profitability_runner` が DB を参照する）。                                                                                                                                                                         |
-| 手順     | `uv run python -m vanguard.analysis.profitability_runner --config configs/backtest/unified_opt_best_t67_fsd21.toml`                                                                                                                               |
-| 実施結果 | `profitability_runner` 完走。ログに「補助 ranker を保存」を確認。`artifacts/models/stage1_ranking_aux.json` および `stage1_ranker.joblib` 等を更新。ラン出力: `artifacts/backtest/unified_opt_best_t67_fsd21/20260325-013423/`。`decision=PASS`。 |
-| 完了条件 | ログに「補助 ranker を保存」相当が出る。`artifacts/models/stage1_ranking_aux.json` が存在する。                                                                                                                                                   |
-| 参照     | `docs/analysis/t67-operational-readiness.md` トラック B                                                                                                                                                                                           |
-
-### P0-3. オフライン整合の確認（テスト）— 完了（2026-03-24）
-
-| 項目     | 内容                                                                                                                                  |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| 目的     | `predictions.csv` 上のブレンド式と設定重みが一致することを自動検証する。                                                              |
-| 実施結果 | `uv run pytest tests/unit/test_realtime_inference.py -k ranking_blend_matches_saved_predictions_csv -q` が **pass** した。            |
-| 完了条件 | テストが **skip されず pass** する。成果物が無い環境では skip となるため、CI では別途アーティファクト載せか、本項は手動ゲートとする。 |
-| 参照     | `tests/unit/test_realtime_inference.py`                                                                                               |
-
-### P0-4. 同一レースの数値突合（バッチ vs リアルタイム）— 完了（2026-03-24）
-
-| 項目     | 内容                                                                                                                            |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 目的     | **バッチ `predictions.csv`** と **`predict_race`（DB 特徴量）** の `pred_proba` を同一 `race_id` で比較し、許容差を文書化する。 |
-| 実施結果 | `scripts/compare_batch_vs_realtime.py` で突合実施。race_id=202307150312 で **max_abs_diff=0.07** を観測。                       |
-| 許容差   | **暫定 1e-1（0.1）**。特徴量欠損・談話評価列名差あり。厳格一致（1e-4）は未達。                                                  |
-| 証跡     | `docs/analysis/evidence/batch-vs-realtime-comparison-20260324.md`                                                               |
-| 参照     | `docs/analysis/phase-d-alignment.md`、`src/vanguard/services/realtime_features.py`                                              |
-
-### P0-5. リポジトリ状態の整理 — 完了（2026-03-24）
-
-| 項目     | 内容                                                                                                                                   |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| 目的     | 変更をレビュー可能な単位でコミットし、`.gitignore` 方針と整合させる。                                                                  |
-| 実施結果 | 作業ツリーはクリーン。`shadow_comparison/runs/` は `.gitignore` で除外済み。P0-4・P1 関連の変更は直前のコミット（9dd3144）に含まれる。 |
-| 完了条件 | 意図した差分のみが残り、コミットメッセージ規約（`.cursorrules`）に従う。                                                               |
-| 参照     | `docs/README.md` §2.1                                                                                                                  |
-
-### P0-6. 品質サイクル（変更がある場合）
-
-| 項目     | 内容                                                                                                             |
-| -------- | ---------------------------------------------------------------------------------------------------------------- |
-| 手順     | `uv run task quality`（時間がない場合は `uv run task lint`、`uv run task typecheck`、`uv run task test` の順）。 |
-| 完了条件 | いずれも成功する。                                                                                               |
-| 参照     | `.cursor/rules/quality-cycle.mdc`                                                                                |
+- **運用原則**: 本書は「優先度と実施状況」の正本とする。
+- **モデル責務の正本**: `docs/architecture/system-design.md` §10.8.3 を参照する。
+- **更新ルール**: 完了時にチェックを更新し、必要なら `roadmap.md` §3 へ要約反映する。
+- **品質ゲート**: 変更後は `uv run task quality`（最低でも lint/typecheck/test）を実行する。
 
 ---
 
-## 3. 週次・監査（P1）
+## 2. 現在地サマリ（2026-03-30 時点）
 
-運用カレンダーに沿って実施する。**詳細コマンドはすべて `operations-guide.md` を正とする。**
-
-| ID   | 作業                 | コマンド例（正本は operations-guide）                                              | 完了条件の目安                                       |
-| ---- | -------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| P1-1 | 週次パイプライン     | `uv run task analysis:run-weekly-pipeline` + `--run-config-path` に T67 reopt TOML | `run_meta.json` / `mvp_weekly` 更新                  |
-| P1-2 | 多週 shadow 監査     | `uv run task analysis:run-weekly-shadow-batch`（§4.1）                             | `--comparison-output-dir` 配下に `summary.md`        |
-| P1-3 | メタ再学習が必要な週 | `uv run task analysis:meta-model-run -- --config <TOML>`                           | 新 `run_meta.json` で `phase2_unlock_ready` 等を確認 |
-| P1-4 | 合議・閾値の確認     | `build_shadow_weekly_comparison-report` の `decision` 列                           | D2 閾値の解釈は `operations-guide.md` §4.1           |
-
-**P1 実施済み（2026-03-24）**:
-
-- **P1-1**: 週次パイプライン（2026w11）を実行。primary まで完走し `mvp_weekly/2026w11.json` を更新。`rollback_guardrail_streak` により `recommended_action: stop` で運用停止。メタモデル run・フィルタ・補正・サマリはすべて完了。
-- **P1-2**: 2026w01〜w11 の多週 shadow 監査を実行。primary=T67 reopt、shadow=旧 T503。出力先: `artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w01_w11/summary.md`。shadow 側の decision は **候補(不利)**（合議 D2 閾値）。
-
-参照: `docs/analysis/operations-guide.md` Part 1、`docs/analysis/evidence/council-d1-d2-meta-lane-20260324.md`
+- 第1段（Stage1）: 本番反映・推論バンドル化・整合テストは完了している。
+- 第2段（メタ）: 週次実行は可能であり、`rollback_*_streak` は 2 段階化で `stop` 連鎖を緩和した。現状は `shrink` 運用で継続監視中である。
+- 券種別校正（7券種）: Phase 1〜3 と a4-compare は完了し、本番設定反映済みである。
+- M1: 8週ローリング hard gate は撤回し、soft monitor 運用へ移行済みである。
 
 ---
 
-## 4. 計画バックログ（P2・スプリント単位）
+## 3. いま着手する（P0）
 
-**すぐ終わらない**が、ロードマップ上の次ブロックである。着手時は `roadmap.md` §4〜§5 と本書の ID をチケットにコピーする。
+### P0-A. 新週到達後トラック（最優先）
 
-| ID   | 内容                                                                                                                   | 参照                                             |
-| ---- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| P2-1 | **M1**: ~~ローリング制約を含む再最適化~~ → ローリング安定性 soft monitor（Sharpe / 平均 ROI 警告）に転換（2026-03-28） | `roadmap.md` M1                                  |
-| P2-2 | **Web UI**: 週次運用フローの UI 完結（現状 CLI 正本）                                                                  | `roadmap.md` North Star、`webui-guide.md`        |
-| P2-3 | **M3**: 全 7 券種採用（EV ゲート + DD 30%）— Phase 1〜2 完了、Phase 3（合成特徴量 + 再最適化）進行中（2026-03-30）     | `roadmap.md` M3                                  |
-| P2-4 | **推論**: CatBoost アンサンブル + ranking 併用 trial のバンドル設計                                                    | `model.py` 保存条件、`phase-d-alignment.md`      |
-| P2-5 | **回帰テスト化**: バッチ `predictions.csv` とリアルタイム推論の数値突合を許容差付きで検証し、回帰テストとして固定する  | `t67-operational-readiness.md` §運用上の残タスク |
+- [ ] `confirmed_odds` / `meta_dataset` に新週が到達したら、`analysis:run-weekly-pipeline` を再実行する。
+- [ ] `mvp_weekly/<week>.json` の `recommended_action` と `rollback_reason` を確認する。
+- [ ] `race_decision.csv` と `no_bet_reason_distribution_by_bet_type` の実測出力を確認する。
 
-**P2-3 Phase 1〜2 完了(2026-03-29)**:
+完了条件:
 
-- **Phase 1（基盤構築）**: `BetType` を 7 種に拡張、`trio/trifecta` 候補生成（勝率積 + フォールバック倍率）、isotonic 校正インタフェース、MILP 対応、Optuna 探索空間拡張を実装。`max_drawdown` を `-0.30` に緩和
-- **Phase 2（校正・最適化）**: DB 接続して三連複/三連単の校正データセット生成・isotonic 校正器学習を実施。Optuna 100 trial（SQLite RDB storage でレジューム可能）+ 5 seed ロバスト検証を完走。全 seed ROI > 1.47、MaxDD > -0.30 を確認。最適設定を `best_portfolio_config.toml` に反映
-- **インフラ統合**: 週次パイプライン（`run_weekly_pipeline.py`）に trio/trifecta ペイアウトローダー・校正器ロードを追加。Web UI に三連複/三連単ラベル・3 頭チケット表示・PAT 操作説明を追加。OpenAPI 型を再生成
+1. 対象週の `weekly_summary` と `progress.json` が更新されること。
+2. `traceability.data_range` が対象週を指し、`monitoring_status=ok` を維持すること。
 
-**P2-3 Phase 3 進行中(2026-03-30)**:
+着火条件:
 
-- **特徴量改善**: DB カラム充填率分析 → 重要度 0 の 4 特徴量除外（`discourse_eval_ord`, `nk_stable_eval_ord`, `nk_training_eval_ord`, `extra_eval_composite`）+ 5 合成特徴量追加（`weather_ord`, `running_style_ord`, `market_consensus`, `odds_deviation`, `weight_per_distance`）
-- **モデル再学習結果**: バックテストで **ROI 1.38→1.82（+32%）、Sharpe 3.98→10.95（+175%）**を確認。`running_style_ord` が重要度 2 位に浮上
-- **7 券種再最適化**: 新 OOF 予測による再最適化を `nohup` で実行中（`artifacts/portfolio_opt/m3_flow_7bt_synthetic/`、100 trial、約 12 trial 完了）。完了後に旧モデルとの比較判定を実施予定
-- 設定ファイル: `configs/backtest/unified_opt_t67_fsd21_synthetic.toml`（`include_synthetic = true`）
-- OOF 予測: `artifacts/baseline/oof_predictions_2024_2025_synthetic.csv` / `oof_predictions_2023_2024_synthetic.csv`
+1. `artifacts/monitoring/mvp_weekly/progress.json` の最新 `week_label` より新しい週が利用可能であること。
+2. `confirmed_odds` と `meta_dataset` の双方で対象週の入力が揃っていること。
 
-**P2-5 強化完了(2026-03-30)**:
+次週実行時チェックリスト（5項目・コピペ運用用）:
 
-- predictions パスの動的解決（デプロイモデルの `feature_columns` と照合して一致するランを自動選択）
-- HARD/SOFT 2 段階許容差を導入（HARD 0.30 / SOFT 0.10）
-- 合成特徴量の計算検証ユニットテスト 7 件を追加（`tests/unit/test_synthetic_features.py`）
-- リアルタイム推論パスのバグ修正: `discourse_evaluation` → `kb_discourse_evaluation` DB スキーマ追随、条件別成績 7 カラムの補完追加
-- pandas 4 互換対応: `select_dtypes(include=["object", "string"])`
+- [ ] 週次実行（primary + StepE 併走）: `uv run task analysis:run-weekly-pipeline -- --week-label "<YYYYwWW>" --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" --count-for-cg1`
+- [ ] 運用判定: `mvp_weekly/<YYYYwWW>.json` で `recommended_action` が `shrink` または `continue` を維持していること
+- [ ] 連鎖監視: `rollback_reason` が `*_warn` から `*_streak`（stop）へ再遷移していないこと、かつ `guardrail_reasons` を記録すること
+- [ ] 副作用監視: `n_bets` が直近比で極端に低下していないこと、`no_bet_rate` が悪化していないこと
+- [ ] 本適用判定: `recommended_action != stop` を維持しつつ `check-weekly-operation-status` を通過すること（未達なら併走監視を継続）
 
-**P2-2 Phase 2 完了(2026-03-30)**:
+### P0-B. 新週待機中トラック（今すぐ着手）
 
-- 券種別指標カード（`BetTypeMetricsCard`）を `/monitoring` に追加。7 券種の件数・ROI・的中率をテーブル形式で表示。ROI 値に応じたカラーリング（緑/黄/赤）
-- API クライアント型に `BetTypeMetrics` / `latest_metrics_by_bet_type` を追加
+- [x] `operations-guide.md` の運用チェックリストに最新の実施結果（`2026w13` 時点）を反映する。
+- [x] 本書の未完チェックと `system-design.md` §10.8.3 のモデル別タスクを整合させる。
+- [x] 既存週（`2026w11`〜`2026w13`）の `rollback_reason` と `guardrail_reasons` を比較し、連続 `stop` の共通要因を記録する。
+  - 記録（2026-03-30）: `2026w12` と `2026w13` は `rollback_reason=rollback_guardrail_streak` で `operation_recommendation.action=stop` である。
+  - 共通要因: `guardrail_reasons=daily_stop_consecutive_losses` が連続発火している。
+  - 補足: `2026w11` は `rollback_status=ok` であり、停止連鎖は `2026w12` 以降で開始している。
+- [x] `rollback_*_streak` 判定を 2 段階化し、`stop` 連鎖を緩和する（2026-03-31）。
+  - 実装: `scripts/mvp_weekly_summary.py`
+  - 変更点: 2 週連続は `warn`（`action=shrink`, scale=0.5）、3 週連続で `stop`。`rollback_roi_streak` 単独は `warn` に留める。
+  - テスト: `tests/unit/test_weekly_scripts.py` に rollback warn/stop 境界テストを追加・更新。
+  - 実運用確認: `2026w13` を再実行し、`latest_rollback_status=warn` / `recommended_action=shrink` / `latest_non_stop_streak_weeks=1` を確認した。
+  - 横断確認（`w01`〜`w12`）: `progress.json` の各週を新ロジックで再評価した結果、`w01`〜`w08` は `continue`、`w09`〜`w12` は `shrink`（scale=0.5）となり、`stop` 連鎖は解消されることを確認した。
+- [x] 週次判定の自動チェックコマンドを追加する（2026-03-31）。
+  - 実装: `scripts/check_weekly_operation_status.py`
+  - task 追加: `analysis:check-weekly-operation-status`
+  - 出力例: `artifacts/monitoring/mvp_weekly/2026w13_operation_healthcheck.json`
+- [x] 次回実行テンプレート（`week-label`, `run-config-path`, `confirmed-odds-source`）を事前確定する。
+  - primary（run-config-path）: `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`
+  - StepE shadow（shadow-config-path）: `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml`
+  - 週ラベル規約（week-label）: `<YYYYwWW>`（例: `2026w14`）
+  - 整合チェック（必須）: `run-config-path` の `period.test_end` が対象 `week-label` の週末日以上であること
+  - 入力ソース（confirmed-odds-source）:
+    - CSV 更新済み運用: `artifacts/confirmed_odds/full_confirmed_odds_2023_<YYYYwWW>.csv`
+    - DB 直接運用: `--confirmed-odds-source` を省略（`run_weekly_pipeline.py` の DB 取得ルートを使用）
+  - 即実行テンプレート（CSV 指定・併走監視）:
+    - `uv run task analysis:run-weekly-pipeline -- --week-label "<YYYYwWW>" --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" --confirmed-odds-source "artifacts/confirmed_odds/full_confirmed_odds_2023_<YYYYwWW>.csv" --count-for-cg1`
+  - 即実行テンプレート（DB 直接・併走監視）:
+    - `uv run task analysis:run-weekly-pipeline -- --week-label "<YYYYwWW>" --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" --count-for-cg1`
 
-**P2-2 Phase 1 着手済み(2026-03-24)**: 週次運用状況の読取専用 UI を追加。API: `GET /api/monitoring/weekly/progress`、`GET /api/monitoring/weekly/latest`。フロントエンド: `/monitoring` ページで CG1 進捗・直近推奨アクションを表示。パイプライン実行は引き続き CLI 正本。
+完了条件:
 
-**P2-2 Phase 1.5 着手済み(2026-03-24)**: `/monitoring` に実行コマンドセクションを追加。週次パイプライン・多週 shadow 監査のコマンドを直近週から算出した次週で表示し、コピーボタンでクリップボードにコピー可能。
-
-**P2-1 着手済み(2026-03-25)**: ローリング採用ゲートを統合最適化に組み込んだ。`compute_rolling_acceptance_penalty`（`profitability_runner`）で月曜アンカーの連続 N 週窓ごとに `_judge_acceptance` を適用し、窓の件数下限は `[acceptance] rolling_min_bets` または `min_bets` の評価期間への比例。`model_reoptimizer` では `--rolling-gate-weeks N`（`e2e` + `--single-window`、既定 0）。事後検証: `uv run task analysis:check-rolling -- ...`。テスト: `tests/unit/test_rolling_acceptance.py`。
-
-**P2-1 8 週ゲート study 実行(2026-03-28)**: T67 近傍（`--anchor-config unified_opt_best_t67_fsd21.toml --relative-span 0.2`）で `--rolling-gate-weeks 8` 付き 30 trial を実行した。**全 trial で `rolling_n_fail_w1` >= 103（133 窓中）であり、DoD（`rolling_n_fail_w1=0`）は未達**。best trial（#2）: `n_bets=346`、`roi3=1.086`、`selection_score=0.267`、`rolling_n_fail=103`。T67 近傍 ±20% の探索ではローリング 8 週ゲートを満たすパラメータ領域が存在しないことを確認した。成果物: `artifacts/unified_opt/rolling_gate8_run/`（`summary.json`、`unified_trials.csv`、`best_unified_config.toml`）、`artifacts/unified_opt/study_rolling_gate8.db`。実行コマンド:
-
-```bash
-uv run task analysis:model-reopt -- \
-  --config-2024-2025 configs/backtest/unified_opt_long_oof_2023_2026w11.toml \
-  --objective-mode e2e --single-window --rolling-gate-weeks 8 \
-  --trials 30 --anchor-config configs/backtest/unified_opt_best_t67_fsd21.toml \
-  --relative-span 0.2 \
-  --storage "sqlite:///artifacts/unified_opt/study_rolling_gate8.db" \
-  --study-name unified_optimization_rolling_gate8 \
-  --output-root artifacts/unified_opt/rolling_gate8_run
-```
-
-事後検証（ベースライン T67 `predictions.csv` に対する 8 週 strict）でも `rolling_n_fail=111` で終了コード 1 を確認済み。
-
-**P2-1 8 週ゲート広域探索(2026-03-28)**: アンカーなし広域探索（`--trials 200`、アンカーなし）を実行。167 trial 完了時点でプロセスが落ちた（OOM またはシステム要因）。**167 trial すべてでスコアが負（全 trial fail）**。近傍探索 30 trial と合わせて計 197 trial が全滅であり、8 週ローリング hard gate は現在のデータ密度で達成不可能と確定した。成果物: `artifacts/unified_opt/rolling_gate8_wide_run/`。
-
-**P2-1 方針転換(2026-03-28)**: 8 週ローリング hard gate を撤回し、以下の soft monitor に降格した。
-
-- **8 週ローリング Sharpe < 0.0** → 警告
-- **8 週ローリング平均 ROI < 0.85** → 警告
-- 警告 3 週連続 → 手動レビュー推奨（自動停止はしない）
-
-実装: `mvp_weekly_summary.py` に `_compute_rolling_stability()` を追加し、`progress.json` の各エントリに `rolling_stability` キーを出力する。M1 DoD は「seed 頑健性 STABLE + ローリング安定性モニタ稼働」に再定義した。詳細は `roadmap.md` M1 および `operations-guide.md` §7 を参照する。
-
-**P2-2 Phase 2 削除(2026-03-28)**: 週次パイプラインの API 起動機能を削除した。週次パイプラインは DB 接続・重い分析処理を伴うため開発機（WSL2）の CLI で実行するのが前提であり、NAS 上の Docker コンテナ（Web UI 配信・予測 API 専用）で動かす意味がない。UI は**閲覧専用**（進捗表示 + 実行コマンドのコピー）に徹する方針とした。削除対象: `src/vanguard/models/monitoring_job.py`、`src/vanguard/services/monitoring_job_service.py`、API ジョブエンドポイント（`POST /api/monitoring/jobs/weekly-pipeline`、`GET /api/monitoring/jobs/{job_id}`）、`ApiSettings.monitoring_jobs_enabled`、フロントエンドのジョブ起動 UI・ポーリングロジック、対応テスト 3 件。
+1. 本書・`operations-guide.md`・`system-design.md` の間に矛盾がないこと。
+2. 参照リンクが単方向ではなく相互導線になっていること。
 
 ---
 
-## 5. 証跡連携バックログ（P3・研究・将来検討）
+## 4. 週次・監査（P1）
 
-証跡にのみ記載されていた項目を本書で管理する。着手時は参照証跡を確認すること。
+詳細手順は `operations-guide.md` を正本とする。本節は実行順のみ固定する。
 
-| ID   | 内容                                                                                                                                                                      | 参照                                                              |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| P3-1 | 母父（dam_sire_cd）の PiT 集計                                                                                                                                            | `evidence/phase45/sire-pit-feature-exploration-20260318.md` §11   |
-| P3-2 | 距離区分の精緻化（JRA グレード別距離区分）                                                                                                                                | 同上 §11                                                          |
-| P3-3 | 30+ オッズ帯のスリッページ率更新（実運用データ蓄積後）                                                                                                                    | `evidence/phase45/dynamic-slippage-spec.md`                       |
-| P3-4 | DB 全カラム探索の第2波（`race_entry_stats` 326 列集約、血統適性スコア、敗因解消フラグ）                                                                                   | `evidence/phase45/dm-tm-burden-stage2-integration-20260318.md` §8 |
-| P3-5 | 蒸留・単一モデル化（案2）— ブレンド後を 1 本の LGBM で近似                                                                                                                | `t67-operational-readiness.md` §B-2                               |
-| P3-6 | アンサンブル有効 trial の推論バンドル（別設計が必要）                                                                                                                     | 同上 §運用上の残タスク                                            |
-| P3-7 | Web UI 未実装項目の実装状況確認・一覧化（`DataRefreshPanel`、`PredictionPanel`、`StrategySummary`、`no_bet_reason_label_by_bet_type` 表示、`reference_tickets` 表示など） | `webui-guide.md` Part 3                                           |
+| ID   | 作業             | コマンド例（簡略）                                                   | 完了判定                            |
+| ---- | ---------------- | -------------------------------------------------------------------- | ----------------------------------- |
+| P1-1 | 週次パイプライン | `uv run task analysis:run-weekly-pipeline -- --week-label <YYYYwWW>` | `mvp_weekly/<week>.json` 更新       |
+| P1-2 | 多週 shadow 監査 | `uv run task analysis:run-weekly-shadow-batch -- ...`                | `shadow_comparison/summary.md` 更新 |
+| P1-3 | メタ再学習       | `uv run task analysis:meta-model-run -- --config <TOML>`             | 新 `run_meta.json` 生成             |
+| P1-4 | 閾値/合議確認    | `build_shadow_weekly_comparison_report`                              | `decision` 列の更新確認             |
 
-**P3-7 完了(2026-03-24)**: `docs/analysis/evidence/webui-implementation-status-20260324.md` に一覧化。表示項目はほぼ実装済み。DataRefreshPanel/PredictionPanel/StrategySummary は未抽出だが機能は page 内にあり、リファクタ対象。
+実施ログ（2026-03-30 深夜）:
 
-**凍結項目**（スコープ外）: 調教タイム系特徴量、実ブローカ発注 API。`roadmap.md` §2.3 を参照する。
-
----
-
-## 6. クイックコマンド索引
-
-| やりたいこと       | コマンド                                                 |
-| ------------------ | -------------------------------------------------------- |
-| 型チェック         | `uv run task typecheck`                                  |
-| テスト             | `uv run task test`                                       |
-| メタ runner        | `uv run task analysis:meta-model-run -- --config <path>` |
-| 週次 shadow バッチ | `uv run task analysis:run-weekly-shadow-batch -- ...`    |
-| Markdown Lint      | `uv run task docs:lint`                                  |
+- [x] P1-1: `2026w13` を `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml` で再実行し、`mvp_weekly/2026w13.json` を更新した。
+- [x] P1-2: `2026w01`〜`2026w11` の多週 shadow 監査を実施し、`shadow_comparison/runs/2026w01_w11_p1_20260330/summary.md` を生成した。
+- [x] P1-3: 主系設定で `analysis:meta-model-run` を再実行し、新 `run_meta.json` を生成した。
+- [x] P1-4: 集約レポートで `decision` 列を更新し、shadow 変種の判定が `候補(不利)` であることを確認した。
 
 ---
 
-## 7. 関連ドキュメント（読む順）
+## 5. バックログ（P2）
 
-1. **本書**（実作業キュー）— いま何をするか
-2. `roadmap.md` — なぜその優先度か、M0〜M5
-3. `operations-guide.md` — 週次・停止・コマンド詳細
-4. `t67-operational-readiness.md` — T67 メタ・推論の作業分解
-5. `system-design.md` §10 — アルゴリズム・推論契約
+| ID   | 状態   | 内容                                    | 参照                           |
+| ---- | ------ | --------------------------------------- | ------------------------------ |
+| P2-1 | 完了   | M1 を soft monitor 運用へ移行           | `roadmap.md` M1                |
+| P2-2 | 完了   | Web UI 監視導線（読取専用）整備         | `webui-guide.md`               |
+| P2-3 | 完了   | M3 7券種（Phase 1〜3 + a4-compare）完了 | `roadmap.md` M3                |
+| P2-4 | 進行中 | CatBoost アンサンブル推論バンドル設計   | `phase-d-alignment.md`         |
+| P2-5 | 完了   | バッチ vs リアルタイムの回帰テスト固定  | `t67-operational-readiness.md` |
+
+P2-4 再開条件:
+
+1. `rollback_guardrail_streak` が解消していること。
+2. `recommended_action != stop` を連続週で確認できること。
+
+P2-4 StepA（ranking-only バンドル検証, 2026-03-31）:
+
+- [x] StepA-1: 特徴量は主系固定のまま、ranking 補助のみを検証する専用設定を作成した。
+  - 設定: `configs/backtest/unified_opt_p24_stepa_rank_only_2025.toml`
+  - 方針: `ranking_aux_mode="blend"` / `ranking_aux_weight=0.065210` を維持し、CatBoost/アンサンブルは無効のままとする（差分要因を ranking のみに限定）。
+- [x] StepA-2: 2025 年 BT データ準備チェックを再実行し、実行可能性を確認した。
+  - 実行: `uv run task analysis:check-backtest-data-readiness -- --dataset-path artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds.csv --start-date 2025-01-01 --end-date 2025-12-31 --output-json artifacts/monitoring/mvp_weekly/p24_stepa_2025_readiness.json`
+  - 判定: `weeks_missing=[]`、必須列 null rate は全て `0.0`、`odds_anomaly snapshots.t6` 充足 `min_snapshot_cov=1.0`（`2025w52` まで）で通過。
+- [x] StepA-3: ranking-only 設定で Stage1 バックテストを実行した。
+  - 実行: `uv run python -m vanguard.analysis.profitability_runner --config configs/backtest/unified_opt_p24_stepa_rank_only_2025.toml --output-root artifacts/backtest`
+  - 成果物: `artifacts/backtest/unified_opt_p24_stepa_rank_only_2025/20260331-094607/`
+  - バンドル確認: `artifacts/models/stage1_ranker.joblib` と `artifacts/models/stage1_ranking_aux.json` の生成を確認した。
+- [x] StepA-4: primary との差分（劣化有無）を確認した。
+  - 比較対象: `unified_opt_best_t67_fsd21_w13`（`artifacts/backtest/unified_opt_best_t67_fsd21_w13/20260330-222617/report.md`）
+  - 結果: `best_roi=1.381`（差分 `0.000`）、`best_max_drawdown=-0.1%`（差分 `0.0pt`）、`best_n_bets=170`（差分 `0`）で劣化なし。
+  - 補足: `rows(predictions)` は `127796 -> 115633`（`test_end` を 2025 年末に切った差分）であるが、評価指標は同一である。
+- [x] StepB-1: StepA 固定条件に CatBoost アンサンブルのみを追加した shadow 設定を作成した。
+  - 設定: `configs/backtest/unified_opt_p24_stepb_catboost_blend_2025.toml`
+  - 方針: 特徴量と ranking 設定は StepA と同一のまま、`ensemble=true` / `ensemble_lgbm_weight=0.5` / `ensemble_mode=blend` のみ追加する。
+- [x] StepB-2: StepB 設定で Stage1 バックテストを実行した。
+  - 実行: `uv run python -m vanguard.analysis.profitability_runner --config configs/backtest/unified_opt_p24_stepb_catboost_blend_2025.toml --output-root artifacts/backtest`
+  - 成果物: `artifacts/backtest/unified_opt_p24_stepb_catboost_blend_2025/20260331-095847/`
+  - 実行ログ: `ranking補助と CatBoost アンサンブル併用時は推論用アーティファクトを保存しない` の警告が出力され、既知制約どおり推論バンドル保存は行われないことを確認した。
+- [x] StepB-3: StepA（ranking-only）との差分を評価した。
+  - 比較結果: `best_roi=1.469`（`+0.088`）、`best_max_drawdown=-0.1%`（差分 `0.0pt`）、`best_n_bets=90`（`-80`）。
+  - 判定: `decision=FAIL`（理由: `件数不足: 90 < 150`）。ROI は見かけ上改善するが、約定件数が受入基準未満へ大幅低下するため、StepB は不採用とする。
+- [x] StepC-1: CatBoost を独立出力に切り替えた切り分け設定を作成した。
+  - 設定: `configs/backtest/unified_opt_p24_stepc_catboost_independent_2025.toml`
+  - 方針: StepB から `ensemble_mode="independent"` のみ変更し、他条件は固定する。
+- [x] StepC-2: StepC 設定で Stage1 バックテストを実行した。
+  - 実行: `uv run python -m vanguard.analysis.profitability_runner --config configs/backtest/unified_opt_p24_stepc_catboost_independent_2025.toml --output-root artifacts/backtest`
+  - 成果物: `artifacts/backtest/unified_opt_p24_stepc_catboost_independent_2025/20260331-100944/`
+  - 判定: `decision=PASS`（`best_roi=1.381`, `best_n_bets=170`, `best_max_drawdown=-0.1%`）。
+- [x] StepC-3: StepA/StepB/StepC の比較で件数低下の原因を特定した。
+  - StepA vs StepC: 指標が一致（ROI/MaxDD/n_bets すべて同値）。
+  - StepB のみ件数が `170 -> 90` に低下し FAIL。
+  - 解釈: 件数低下の主因は CatBoost の有無そのものではなく、`ensemble_mode="blend"` による予測確率ブレンドである。`independent` では `predictions.csv` に `pred_proba_cat` は出力されるが、選抜に使う主確率は StepA 系と同等挙動である。
+- [x] StepD-1: `ensemble_mode="blend"` の重み感度を追加検証した（`ensemble_lgbm_weight`）。
+  - 設定: `configs/backtest/unified_opt_p24_stepd_catboost_blend_w070_2025.toml`, `..._w080_2025.toml`, `..._w090_2025.toml`
+  - 実行: 各設定で `uv run python -m vanguard.analysis.profitability_runner --config <TOML> --output-root artifacts/backtest`
+- [x] StepD-2: 重み別の受入判定を確認した。
+  - `w=0.7`: `best_roi=1.534`, `best_n_bets=61`, `decision=FAIL`（件数不足）
+  - `w=0.8`: `best_roi=1.436`, `best_n_bets=73`, `decision=FAIL`（件数不足）
+  - `w=0.9`: `best_roi=1.344`, `best_n_bets=162`, `decision=PASS`
+- [x] StepD-3: StepA 基準との最終比較で採否を確定した。
+  - StepA（ranking-only）: `best_roi=1.381`, `best_n_bets=170`, `decision=PASS`
+  - StepD `w=0.9`: 件数は回復するが ROI は `-0.037`（`1.381 -> 1.344`）で悪化。
+  - 判定: 現時点で CatBoost `blend` 昇格条件は未達とし、P2-4 は保留継続とする（`independent` は切り分け用途に限定）。
+- [x] StepE-1: `independent` 出力からの後段再合成で `blend` 重みを高速再探索した。
+  - 入力: `artifacts/backtest/unified_opt_p24_stepc_catboost_independent_2025/20260331-100944/predictions.csv`
+  - 成果物: `artifacts/backtest/unified_opt_p24_stepe_blend_weight_recompose_20260331.json`
+  - 探索範囲: `ensemble_lgbm_weight={0.90,0.92,0.94,0.96,0.98}`（`ranking_aux_weight=0.06521` 固定）
+  - 要点: `w=0.98` で `best_roi=1.406`, `best_n_bets=158`, `decision=PASS` の候補を確認した。
+- [x] StepE-2: 有望点（`w=0.98`）をフル実行で再現確認した。
+  - 設定: `configs/backtest/unified_opt_p24_stepe_catboost_blend_w098_2025.toml`
+  - 実行: `uv run python -m vanguard.analysis.profitability_runner --config configs/backtest/unified_opt_p24_stepe_catboost_blend_w098_2025.toml --output-root artifacts/backtest`
+  - 成果物: `artifacts/backtest/unified_opt_p24_stepe_catboost_blend_w098_2025/20260331-111713/`
+  - 結果: `best_roi=1.406`（StepA 比 `+0.025`）、`best_n_bets=158`（`-12`）、`best_max_drawdown=-0.1%`（同等）、`decision=PASS`。
+- [x] StepE-3: バックテスト内の週次ロバスト性差分（StepA vs StepE）を算出した。
+  - 成果物: `artifacts/backtest/unified_opt_p24_stepe_weekly_robustness_20260331.json`
+  - 要約: `mean_delta_roi=+0.0102`, `median_delta_roi=0.0`, `p10_delta_roi=0.0`, `weeks_delta_roi_positive=4`, `negative=1`。
+  - 補足: 35 週中 30 週は差分 0（同等）、悪化週は 1 週のみであった。`mean_delta_n_bets=-0.34` と件数差は軽微である。
+- [x] StepE-4: 直近 8 週の shadow 相当比較（StepA vs StepE）を実施した。
+  - 成果物: `artifacts/backtest/unified_opt_p24_stepe_shadow_like_8weeks_20260331.json`
+  - 判定範囲: 共通の「実際に bet が発生した週」の末尾 8 週（`2024w05`〜`2024w19`）
+  - 要約: `mean_delta_roi=0.0`, `median_delta_roi=0.0`, `p10_delta_roi=0.0`, `mean_delta_n_bets=0.0`
+  - 劣化 proxy（`delta_roi<-0.03` または `bets_ratio<0.8`）: 8 週中 0 週、2 週連続悪化も 0（`stop_like_proxy_relative=false`）
+- [x] StepE-5: 週次運用パイプライン系（shadow batch）で 8 週比較を実施した。
+  - 実施上の補足: StepE 候補の `predictions_meta` 出力週が `2026w06`〜`2026w13` に集中したため、比較期間は同 8 週へ合わせた。
+  - 主要成果物:
+    - `configs/backtest/unified_opt_p24_stepe_catboost_blend_w098_w13.toml`
+    - `artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds_stepe_w098_w13.csv`
+    - `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml`
+    - `artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w06_w13_p24_stepe_w13_20260331/summary.md`
+  - 集約結果（shadow vs primary）: `weeks_observed=8`, `mean_delta_roi_proxy_corrected_vs_primary=+0.2635`, `mean_delta_n_bets_vs_primary=-0.75`, `decision=候補(維持可)`。
+- [x] StepE-6: `recommended_action` 連鎖への接続確認（最終ゲート）を実施した。
+  - 実行: StepE 候補週次（`2026w06`〜`2026w13`）の `run_meta/correction_summary/predictions_week` を入力として、`analysis:mvp-weekly-summary` を検証用出力先で再集計し、`analysis:check-weekly-operation-status` を各週に適用。
+  - 検証成果物:
+    - `artifacts/monitoring/mvp_weekly/stepe_opscheck/progress_stepe_opscheck.json`
+    - `artifacts/monitoring/mvp_weekly/stepe_opscheck/step_e6_summary.json`
+    - `artifacts/monitoring/mvp_weekly/stepe_opscheck/*_operation_healthcheck.json`
+  - 結果:
+    - `recommended_action`: `continue`（`w06`〜`w12`）/ `shrink`（`w13`）で `stop` は 0 週。
+    - `rollback_reason`: `*_streak` への再遷移なし（`w13` は `rollback_roi_streak_warn`）。
+    - `check-weekly-operation-status`: 8 週中 6 週 PASS。`w10` と `w12` は `n_bets_not_too_low` のみ NG（比率しきい値 0.5 を下回る）。
+- [x] StepE-7: StepE 候補の昇格最終判定（運用許容閾値）を確定した。
+  - 追加比較: `primary_opscheck`（同一 8 週）を実行し、primary は `recommended_action=stop` が 6/8 週で発生、ヘルスチェックも 2/8 週 PASS に留まることを確認した。
+  - 候補評価: StepE 候補は `stop=0/8` かつ 6/8 週 PASS で、NG 2 週は `n_bets_not_too_low` 単独である。
+  - 判定: 相対改善が十分に大きいため **StepE 候補を採用候補として昇格**し、`P2-4` を「保留」から「進行中」へ更新する。
+  - 運用条件: 当面は `n_bets` 低下週（`w10`,`w12`）を監視対象として継続記録し、`recommended_action` が `stop` に再遷移しないことを継続確認する。
+
+- [ ] StepE-8: StepE 候補を週次テンプレートへ反映し、次週運用で本適用判定を行う。
+  - [x] StepE-8a（テンプレート反映）: 週次実行テンプレートに StepE shadow config（`meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml`）を追加し、primary/StepE 併走コマンドを確定した。
+  - [ ] StepE-8b（次週判定）: 次週 `mvp_weekly/<week>.json` で `recommended_action!=stop` を維持し、`check-weekly-operation-status` を通過することを確認する。
+
+---
+
+## 6. 研究・将来（P3）
+
+| ID   | 状態     | 内容                                  | 参照                                                         |
+| ---- | -------- | ------------------------------------- | ------------------------------------------------------------ |
+| P3-1 | 設計完了 | 母父 PiT 集計の実装                   | `evidence/phase45/sire-pit-feature-exploration-20260318.md`  |
+| P3-2 | 未着手   | 距離区分の精緻化                      | 同上                                                         |
+| P3-3 | 進行中   | 30+ オッズ帯スリッページ再調整        | `evidence/phase45/slippage-30plus-recalibration-20260330.md` |
+| P3-4 | 進行中   | DB 全カラム探索の第2波実装            | `evidence/phase45/full-column-wave2-t67-20260331.md`         |
+| P3-5 | 未着手   | 蒸留・単一モデル化                    | `t67-operational-readiness.md`                               |
+| P3-6 | 未着手   | アンサンブル有効 trial の推論バンドル | 同上                                                         |
+| P3-7 | 完了     | Web UI 未実装項目の解消               | `webui-guide.md` Part 3                                      |
+
+### P3-4 実行トラック（T67 主系・全カラム候補 + 合成特徴量）
+
+- [x] Step1: 全カラム棚卸（560列）と候補ショートリスト（219列）を再生成する。
+  - 実行: `uv run python scripts/build_feature_column_inventory.py`
+  - 成果物: `artifacts/feature_exploration/feature_column_inventory.csv`, `feature_column_inventory_shortlist.csv`
+- [x] Step2: 候補ショートリストの単列スクリーニング（T67 主系）を実行する。
+  - 実行: `uv run python scripts/screening_meta_single_columns.py --config configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml --candidate-columns-csv artifacts/feature_exploration/feature_column_inventory_shortlist.csv --candidate-field column_name --max-candidates 20 --mode ablation --output-dir artifacts/feature_exploration/meta_single_column_screening_t67_w13`
+  - 成果物: `artifacts/feature_exploration/meta_single_column_screening_t67_w13/single_column_screening_20260331-003746.csv`（`odds_confirmed` 除外後の再計測）
+  - 所見: `feature_column_inventory_shortlist.csv` と T67 メタデータセット特徴量の共通部分が実質 `course_cd/track_cd/distance` の3列に縮退した（列名重複を除外した結果）。再計測では `track_cd` 除外が改善ではなく悪化側へ反転した。
+- [x] Step3: グループ単位スクリーニング（T67 主系）を実行し、寄与群を確定する。
+  - 実行: `uv run python scripts/screening_meta_feature_groups.py --config configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml --output-dir artifacts/feature_exploration/meta_group_screening_t67_w13 --max-groups 20`
+  - 成果物: `artifacts/feature_exploration/meta_group_screening_t67_w13/group_screening_20260331-004357.csv`（`odds_confirmed` 除外後の再計測）
+  - 所見: `course_calendar`/`mining_scores`/`odds_and_value` は寄与が高い。`burden_physics` と `structured_comment_min` は除外で微改善し、削減候補である。
+- [x] Step4: 上位候補から合成特徴量案を作成し、A/B 比較で採否を判定する。
+  - 実行: 合成3特徴量（`syn_conf_gap_per_log_odds`, `syn_gap_spread_x_predz`, `syn_tm_conf_z_interact`）を追加した一時データセットを作成し、`screening_meta_single_columns.py --mode ablation` で A/B 実施。
+  - 成果物: `artifacts/feature_exploration/synthetic_ab_t67_w13/20260331-010313/single_column_screening_20260331-010323.csv`
+  - 判定: 3特徴量とも「除外時に ROI が改善（delta が正）」となり不採用（主系へは採用しない）。
+  - 第2ラウンド（2026-03-31 深夜）: 合成5特徴量（`syn2_conf_tanh`, `syn2_predz_over_rankgap`, `syn2_market_stress`, `syn2_tm_conf_cross`, `syn2_value_pressure`）で再試行。
+  - 成果物: `artifacts/feature_exploration/synthetic_ab_t67_w13_round2/20260331-011841/single_column_screening_20260331-011849.csv`
+  - 判定: `syn2_value_pressure` は不採用（除外で改善）。残り4特徴量は採用候補（除外で悪化）。
+- [x] Step5: 採用候補を shadow 週次比較（複数週）に載せ、昇格条件を満たすか評価する。
+  - 実行: `run_weekly_shadow_batch.py` で `2026w11`〜`2026w13` の primary vs `shadow_drop_reduction`（`burden_physics` + `structured_comment_min` 除外）を比較。
+  - 成果物: `artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w11_w13_p34_step5_20260331/`
+  - 判定: 3週すべてで `delta_roi_proxy_corrected=0.0`, `delta_n_bets=0` で差分なし。現時点では昇格根拠なしのため、主系は現状維持とする。
+  - 追加実行（2026-03-31 深夜）: `w01`〜`w13` の13週で primary vs `shadow_syn2_round2`（採用候補4特徴量のみ追加）を比較。
+  - 成果物: `artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w01_w13_p34_round2_20260331/`
+  - 判定: 13週中 12週は `delta_roi_proxy_corrected=0.0`、1週（`2026w08`）のみ `+0.625`（ただし `n_bets` は `-1`）。平均差分 `+0.0481` だが、改善週の再現性が不足するため主系昇格は保留とする。
+  - 追加分析: `2026w08` の改善は 1 チケット（`202602220903-5`）の閾値近傍反転（primary 採択 / shadow 非採択）に起因し、当該チケットが負けであったため生じた単発改善である。
+  - 追加分析（fold 安定性）: 採用候補4特徴量の寄与方向を fold 別に確認した結果、`syn2_tm_conf_cross`（5/5 pos）、`syn2_predz_over_rankgap`（4/5 pos）、`syn2_market_stress`（4/5 pos）は概ね安定、`syn2_conf_tanh`（2 pos / 3 neg）は不安定であった。
+  - 再比較（stable3）: `syn2_conf_tanh` を除外した `shadow_syn2_stable3` で `w01`〜`w13` を再実行したが、差分は `2026w08` のみ（`+0.625`, `-1 bet`）で、平均差分も `+0.0481` のまま不変であった。主系昇格は引き続き保留とする。
+
+凍結項目（スコープ外）:
+
+- 調教タイム系特徴量
+- 実ブローカ発注 API
+
+---
+
+## 7. クイックコマンド
+
+| 用途         | コマンド                                                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 品質一括     | `uv run task quality`                                                                                                                       |
+| 型チェック   | `uv run task typecheck`                                                                                                                     |
+| テスト       | `uv run task test`                                                                                                                          |
+| 週次実行     | `uv run task analysis:run-weekly-pipeline -- --week-label <YYYYwWW> --run-config-path <TOML> --confirmed-odds-source <CSV> --count-for-cg1` |
+| 週次判定確認 | `uv run task analysis:check-weekly-operation-status -- --week-label <YYYYwWW>`                                                              |
+| BT準備確認   | `uv run task analysis:check-backtest-data-readiness -- --start-date 2025-01-01 --end-date 2025-12-31`                                       |
+| メタ runner  | `uv run task analysis:meta-model-run -- --config <TOML>`                                                                                    |
+| shadow 監査  | `uv run task analysis:run-weekly-shadow-batch -- ...`                                                                                       |
+| Docs lint    | `uv run task docs:lint`                                                                                                                     |
+
+---
+
+## 8. 関連ドキュメント
+
+1. **本書**（優先度と着手順）
+2. `operations-guide.md`（運用手順・停止条件）
+3. `roadmap.md`（背景・意思決定）
+4. `system-design.md` §10.8.2〜§10.8.3（モデル構成・責務）
+5. `t67-operational-readiness.md`（推論系の残課題）

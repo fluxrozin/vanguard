@@ -717,7 +717,7 @@ MVP暫定候補Bとして運用する期間は、テキスト特徴の本番反�
 2. `run_meta.json` の `operation_checks` を一次参照とし、テキスト変更による停止発火率の悪化がないことを確認する。
 3. 研究トラックの評価レポートには、`guardrail_triggered` と `guardrail_reasons` を比較指標として含める。
 
-## 16. M3 同期記録（2026-03-19）
+## 16. M3 同期記録（履歴 + 現在地）
 
 本節は、券種拡張 M3（`quinella/exacta`）に関する「実装完了」と「採用未達」を、
 本プロトコルの判定語彙（Go/Conditional Go/No-Go）へ同期するための固定記録である。
@@ -748,11 +748,11 @@ MVP暫定候補Bとして運用する期間は、テキスト特徴の本番反�
 2. `max_drawdown` も 2 窓とも悪化した。
 3. よって M3 は採用ゲート未達であり、現時点の判定は `No-Go` である。
 
-### 16.3 本プロトコル上の運用判定
+### 16.3 本プロトコル上の運用判定（2026-03-19 時点）
 
-本書の判定ルール（ROI/DD/bets 同時成立、複数窓再現）に基づき、M3 の現時点判定を以下に固定する。
+本書の判定ルール（ROI/DD/bets 同時成立、複数窓再現）に基づき、M3 の**当時判定**を以下に固定する。
 
-1. 判定: `No-Go`（本番昇格不可）
+1. 判定: `No-Go`（本番昇格不可、2026-03-19 時点）
 2. 本番運用:
    - `w_quinella=0`, `w_exacta=0` を維持すること。
 3. 研究運用:
@@ -795,7 +795,35 @@ M3 の再審査は、以下の全条件を満たした場合のみ実施する�
    - `2023_2024`: ROI `+0.0280` だが DD `-0.0150`、利益 `-813,343`、skip `+0.2875`
    - `2024_2025`: ROI `-0.4149`、DD `-0.1117`、利益 `-1,259,754`、skip `+0.3165`
    - 2 窓平均では ROI/DD/skip のすべてで非劣後条件を満たさない。
-5. 本プロトコル上の結論:
+5. 本プロトコル上の結論（2026-03-20 時点）:
    - 判定は継続して `No-Go` である。
    - 本番は `w_quinella=0`, `w_exacta=0` を維持すること。
    - 次ラウンドは、`no_bet_reason` と券種別寄与の自動分解を先行し、skip 率悪化要因の除去を最優先とする。
+
+### 16.7 Phase 3 完了 + a4-compare 確定（2026-03-30）
+
+E-29 / E-30 により、M3 の判定を以下へ更新する。
+
+1. 実施内容:
+   - 合成特徴量 5 個追加（`weather_ord`, `running_style_ord`, `market_consensus`, `odds_deviation`, `weight_per_distance`）
+   - 重要度 0 特徴量 4 個除外（`discourse_eval_ord`, `nk_stable_eval_ord`, `nk_training_eval_ord`, `extra_eval_composite`）
+   - 7 券種再最適化（100 trial）完了
+   - 旧モデル比較（2 窓）完了
+   - 5-seed 最終頑健性検証（`0,7,42,123,456`）完了
+2. 主要成果物:
+   - `artifacts/portfolio_opt/m3_flow_7bt_synthetic/m3_opt_30/`
+   - `artifacts/portfolio_opt/m3_flow_7bt_synthetic/legacy_vs_m3_comparison.csv`
+   - `artifacts/portfolio_opt/m3_flow_7bt_synthetic/legacy_vs_m3_comparison.md`
+   - `artifacts/robustness/unified_opt_t67_fsd21_synthetic_20260330-201829/seed_summary.json`
+3. 判定要約:
+   - 再最適化 best: `best_score=5.860`
+   - 旧モデル比で `2023_2024` / `2024_2025` の両窓で ROI・MaxDD・利益が改善
+   - 5-seed 指標: `stability_verdict=STABLE`, `roi.cv=0.0103`, `selection_score.cv=0.0178`
+4. 本プロトコル上の現在地:
+   - 判定: `Go 判定候補`（最終 Go は週次ドライランと運用監査確認を条件とする）
+   - 本番設定: `artifacts/portfolio_opt/best_portfolio_config.toml` を M3 best へ昇格反映済み
+5. 同期参照先:
+   - `docs/analysis/roadmap.md` §3.1 / §3.3 / §3.8
+   - `docs/analysis/operations-guide.md` O3（2026-03-30 夜）
+   - `docs/analysis/next-actions.md` §4
+   - `docs/README.md` E-29 / E-30

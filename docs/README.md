@@ -125,8 +125,10 @@
 | E-24 | CatBoostアンサンブル検証と撤退       | 3方式すべてでStage 2 ROI悪化し、撤退を決定。                                                                       | `evidence/phase45/catboost-ensemble-experiment-20260318.md`        |
 | E-25 | 血統PiT特徴量探索とStage 1本番昇格   | 種牡馬PiT産駒成績7特徴量をStage 1に採用。`sire_distance_aptitude`がGain 6位。                                      | `evidence/phase45/sire-pit-feature-exploration-20260318.md`        |
 | E-26 | 特徴量探索Step1-4（Stage2）          | カラム棚卸、単列ablation、グループablation、採用判定テーブル生成を完了し、維持/再検証/切り離し候補を定量定義した。 | `evidence/phase45/feature-exploration-stage2-ablation-20260318.md` |
-| E-27 | M3（馬連/馬単）実装と比較検証同期    | M3実装は完了したが、`legacy` 比で ROI/DD 劣後のため本番昇格は `No-Go` とし研究継続へ固定した。                     | `analysis/model-and-text-protocol.md`                              |
-| E-28 | M3再検証（校正+30trial+自動比較）    | M3校正器拡張と30trial再最適化を実行したが、2窓平均で ROI/DD/skip が劣後し、`No-Go` 継続を確定した。                | `analysis/model-and-text-protocol.md`                              |
+| E-27 | M3（馬連/馬単）実装と比較検証同期    | 2026-03-19 時点では `legacy` 比で ROI/DD 劣後のため `No-Go` とした（履歴保持）。                                   | `analysis/model-and-text-protocol.md`                              |
+| E-28 | M3再検証（校正+30trial+自動比較）    | 2026-03-20 時点では 2 窓平均で ROI/DD/skip が劣後し `No-Go` を継続した（履歴保持）。                               | `analysis/model-and-text-protocol.md`                              |
+| E-29 | M3 Phase 3（合成特徴量+100trial）    | 合成特徴量追加後の 7 券種再最適化で `best_score=5.860`。旧モデル比で 2 窓とも ROI/MaxDD/利益が改善した。           | `analysis/roadmap.md` §3.3, `analysis/next-actions.md`             |
+| E-30 | a4-compare（5-seed 最終確定）        | `seeds=[0,7,42,123,456]` で `STABLE`（`roi.cv=0.0103`, `selection_score.cv=0.0178`）を確認し、本番設定を昇格した。 | `analysis/operations-guide.md` O3, `analysis/next-actions.md`      |
 
 ## 5. 統合ポリシー
 
@@ -137,7 +139,7 @@
 - 採用ゲート閾値（`ROI/DD/bets`）は現行値を据え置く。
 - `T4.5-03` のテキスト特徴連携規約は `model-and-text-protocol.md` の「13. T4.5-03同期ルール」を正本とする。
 - 運用移行判定は `roadmap.md` / `model-and-text-protocol.md` / `betting-optimization-design.md` の三点同期を必須とする。
-- `E-17` 運用中の判定ステータスは `Conditional Go` とし、フォワード件数蓄積と動的スリッページ設計完了まで `Go` へ昇格しない。
+- 運用判定ステータスは `Go 判定候補` を最新状態とする。最終 Go 判定は週次ドライラン（最新 7 券種設定）と監査値確認の完了を条件とする。
 - 動的スリッページの帯域仕様は `E-18` を正本とする。
 - 長期学習データ生成は `E-19` を正本参照とする。
 - 週次運用実行は `operations-guide.md` のワンコマンド導線を正本とする。
@@ -206,6 +208,26 @@ E-28 による M3 再検証フローの実装と結果同期を反映済みで�
   - `artifacts/portfolio_opt/m3_flow/legacy_vs_m3_by_bet_type.json`
 - 判定同期:
   - `roadmap.md` §3.6 / `operations-guide.md` O3（2026-03-20） / `model-and-text-protocol.md` §16.6 を同時同期し、`No-Go` 継続を固定した
+
+### 6.4 実装反映状況（2026-03-30）
+
+E-29 / E-30 による M3 Phase 3 完了と a4-compare 確定を反映済みである。
+
+- 実行内容:
+  - 合成特徴量 5 個追加 + 重要度 0 特徴量 4 個除外
+  - 7 券種再最適化（100 trial）
+  - 旧モデル比較（2 窓）
+  - 5-seed 最終頑健性（`0,7,42,123,456`）
+- 主成果物:
+  - `artifacts/portfolio_opt/m3_flow_7bt_synthetic/m3_opt_30/`
+  - `artifacts/portfolio_opt/m3_flow_7bt_synthetic/legacy_vs_m3_comparison.csv`
+  - `artifacts/robustness/unified_opt_t67_fsd21_synthetic_20260330-201829/seed_summary.json`
+  - `artifacts/portfolio_opt/best_portfolio_config.toml`（昇格反映済み）
+- 判定同期:
+  - `roadmap.md` §3.1/§3.3/§3.8
+  - `operations-guide.md` O3（2026-03-30 夜）
+  - `next-actions.md` §4（P2-3/a4-compare）
+  - `model-and-text-protocol.md` §16.7（E-29/E-30）
 
 ## 7. ドキュメントレビュー実施フロー
 

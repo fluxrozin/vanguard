@@ -9,7 +9,7 @@ import re
 import subprocess
 import tomllib
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import cast
 
@@ -24,7 +24,7 @@ from vanguard.analysis.portfolio_simulator import (
 
 logger = structlog.get_logger()
 
-_BET_TYPES: tuple[str, str, str] = ("win", "show", "wide")
+_BET_TYPES: tuple[str, ...] = ("win", "show", "wide", "quinella", "exacta", "trio", "trifecta")
 _BET_TYPE_METRIC_KEYS: tuple[str, ...] = (
     "n_bets",
     "n_hits",
@@ -113,6 +113,102 @@ def _to_int(value: object, *, default: int = 0) -> int:
         except ValueError:
             return default
     return default
+
+
+def _normalize_prediction_keys(df: pd.DataFrame) -> pd.DataFrame:
+    out = df.copy()
+    if "race_id" in out.columns:
+        out["race_id"] = out["race_id"].astype(str)
+    if "horse_number" in out.columns:
+        out["horse_number"] = pd.to_numeric(out["horse_number"], errors="coerce").astype("Int64")
+    return out
+
+
+def _prepare_predictions_for_bet_type_processing(predictions_week_path: Path) -> pd.DataFrame:
+    pred_df = pd.read_csv(predictions_week_path)
+    if pred_df.empty:
+        return pred_df
+
+    out = pred_df.copy()
+    if "odds" not in out.columns:
+        if "odds_confirmed" in out.columns:
+            out["odds"] = pd.to_numeric(out["odds_confirmed"], errors="coerce")
+        elif "odds_t30" in out.columns:
+            out["odds"] = pd.to_numeric(out["odds_t30"], errors="coerce")
+
+    needs_post_position = "post_final_position" not in out.columns or out["post_final_position"].isna().any()
+    needs_odds = "odds" not in out.columns or pd.to_numeric(out["odds"], errors="coerce").isna().any()
+    should_enrich_from_db = needs_post_position or needs_odds
+    if should_enrich_from_db:
+        if "race_date" not in out.columns:
+            logger.warning("race_date 列がないため DB 補完をスキップ")
+        else:
+            race_day = pd.to_datetime(out["race_date"], errors="coerce").dt.date
+            valid_days = race_day.dropna()
+            if len(valid_days) > 0:
+                from vanguard.analysis.data_loader import load_race_entries
+
+                start_date = valid_days.min().isoformat()
+                end_date = valid_days.max().isoformat()
+                db_df = load_race_entries(start_date=start_date, end_date=end_date, statement_timeout_ms=120000)
+                if not db_df.empty:
+                    supplement = db_df[
+                        ["race_id", "horse_number", "odds", "post_final_position", "popularity", "grade_cd"]
+                    ].rename(
+                        columns={
+                            "odds": "odds_actual",
+                            "post_final_position": "post_final_position_actual",
+                            "popularity": "popularity_actual",
+                            "grade_cd": "grade_cd_actual",
+                        }
+                    )
+                    out = _normalize_prediction_keys(out)
+                    supplement = _normalize_prediction_keys(supplement)
+                    out = out.merge(supplement, on=["race_id", "horse_number"], how="left")
+
+                    odds_actual = pd.to_numeric(out.get("odds_actual"), errors="coerce")
+                    if "odds" in out.columns:
+                        out["odds"] = pd.to_numeric(out["odds"], errors="coerce").fillna(odds_actual)
+                    else:
+                        out["odds"] = odds_actual
+
+                    pos_actual = pd.to_numeric(out.get("post_final_position_actual"), errors="coerce")
+                    if "post_final_position" in out.columns:
+                        out["post_final_position"] = pd.to_numeric(out["post_final_position"], errors="coerce").fillna(
+                            pos_actual
+                        )
+                    else:
+                        out["post_final_position"] = pos_actual
+
+                    if "popularity" not in out.columns:
+                        out["popularity"] = pd.to_numeric(out.get("popularity_actual"), errors="coerce")
+                    if "grade_cd" not in out.columns:
+                        out["grade_cd"] = out.get("grade_cd_actual")
+
+    # 最後の保険として、target_win があれば 1着 / 非1着の疑似順位を補完する
+    if "post_final_position" not in out.columns:
+        out["post_final_position"] = pd.Series(pd.NA, index=out.index, dtype="float64")
+    if "target_win" in out.columns:
+        target_win = pd.to_numeric(out["target_win"], errors="coerce").fillna(0.0)
+        fallback_pos = pd.Series(99.0, index=out.index)
+        fallback_pos[target_win >= 1.0] = 1.0
+        out["post_final_position"] = pd.to_numeric(out["post_final_position"], errors="coerce").fillna(fallback_pos)
+
+    if "odds" in out.columns:
+        out["odds"] = pd.to_numeric(out["odds"], errors="coerce")
+    if "post_final_position" in out.columns:
+        out["post_final_position"] = pd.to_numeric(out["post_final_position"], errors="coerce")
+
+    logger.info(
+        "券種別処理向け予測データ補完を完了",
+        predictions_path=str(predictions_week_path),
+        rows=len(out),
+        odds_missing=int(out["odds"].isna().sum()) if "odds" in out.columns else len(out),
+        post_final_position_missing=(
+            int(out["post_final_position"].isna().sum()) if "post_final_position" in out.columns else len(out)
+        ),
+    )
+    return out
 
 
 def _normalize_metrics_by_bet_type(raw_metrics: dict[str, object]) -> dict[str, dict[str, float | int]]:
@@ -444,6 +540,76 @@ def _slugify_label(raw: str) -> str:
     return normalized.lower() or "variant"
 
 
+def _infer_target_week_range(week_label: str) -> tuple[date, date]:
+    match = re.search(r"(?P<year>\d{4})[wW](?P<week>\d{2})", week_label)
+    if match is None:
+        msg = f"week_label から ISO 週を解釈できない: {week_label}"
+        raise ValueError(msg)
+    iso_year = int(match.group("year"))
+    iso_week = int(match.group("week"))
+    return date.fromisocalendar(iso_year, iso_week, 1), date.fromisocalendar(iso_year, iso_week, 7)
+
+
+def _resolve_input_data_path(run_config_path: Path) -> Path | None:
+    cfg_dict = tomllib.loads(run_config_path.read_text(encoding="utf-8"))
+    data_obj = cfg_dict.get("data")
+    if not isinstance(data_obj, dict):
+        return None
+    input_path = data_obj.get("input_path")
+    if not isinstance(input_path, str) or not input_path:
+        return None
+    candidate = Path(input_path)
+    return candidate
+
+
+def _resolve_period_test_end(run_config_path: Path) -> date | None:
+    cfg_dict = tomllib.loads(run_config_path.read_text(encoding="utf-8"))
+    period_obj = cfg_dict.get("period")
+    if not isinstance(period_obj, dict):
+        return None
+    test_end_raw = period_obj.get("test_end")
+    if not isinstance(test_end_raw, str) or not test_end_raw.strip():
+        return None
+    try:
+        return date.fromisoformat(test_end_raw.strip())
+    except ValueError:
+        return None
+
+
+def _assert_week_data_exists_for_config(*, week_label: str, run_config_path: Path) -> None:
+    input_path = _resolve_input_data_path(run_config_path)
+    if input_path is None:
+        logger.warning("run config から data.input_path を解決できないため週次事前チェックをスキップ")
+        return
+    if not input_path.exists():
+        logger.warning("data.input_path が存在しないため週次事前チェックをスキップ", input_path=str(input_path))
+        return
+
+    week_start, week_end = _infer_target_week_range(week_label)
+    test_end = _resolve_period_test_end(run_config_path)
+    if test_end is not None and test_end < week_end:
+        msg = (
+            "run config の period.test_end が対象週を包含していないため実行を中断: "
+            f"week_label={week_label} week_end={week_end.isoformat()} "
+            f"config_test_end={test_end.isoformat()} run_config_path={run_config_path}"
+        )
+        raise ValueError(msg)
+
+    race_dates = pd.read_csv(input_path, usecols=["race_date"])["race_date"]
+    race_days = pd.to_datetime(race_dates, errors="coerce").dt.date
+    mask = (race_days >= week_start) & (race_days <= week_end)
+    matched = int(mask.fillna(False).sum())
+    if matched <= 0:
+        msg = f"対象週データが input_path に存在しないため実行を中断: week_label={week_label} input_path={input_path}"
+        raise ValueError(msg)
+    logger.info(
+        "週次事前チェックを通過",
+        week_label=week_label,
+        input_path=str(input_path),
+        matched_rows=matched,
+    )
+
+
 def _extract_weekly_metrics(
     *, run_meta: dict[str, object], correction_summary: dict[str, object], cf_ref: float
 ) -> tuple[int, float, float]:
@@ -643,10 +809,11 @@ def _run_weekly_variant(
     )
 
 
-def _retrain_bet_type_calibrators(predictions_week_path: Path) -> None:
+def _retrain_bet_type_calibrators(pred_df: pd.DataFrame | Path) -> None:
     """最新 OOF データで券種別校正モデルを再学習する."""
     try:
-        pred_df = pd.read_csv(predictions_week_path)
+        pred_df_obj = pd.read_csv(pred_df) if isinstance(pred_df, Path) else pred_df
+        pred_df = pred_df_obj
         if pred_df.empty:
             logger.warning("予測データが空のため校正モデル再学習をスキップ")
             return
@@ -732,7 +899,8 @@ def _retrain_bet_type_calibrators(predictions_week_path: Path) -> None:
 def _run_portfolio_audit(
     *,
     week_label: str,
-    predictions_week_path: Path,
+    pred_df: pd.DataFrame,
+    run_meta_path: Path,
     portfolio_config_path: Path,
     variant_label: str = "primary",
 ) -> Path | None:
@@ -750,7 +918,6 @@ def _run_portfolio_audit(
         )
         return None
 
-    pred_df = pd.read_csv(predictions_week_path)
     if pred_df.empty:
         logger.warning("週次予測データが空のため券種別監査をスキップ")
         return None
@@ -781,6 +948,10 @@ def _run_portfolio_audit(
         bets_path = output_dir / f"{week_label}{suffix}_portfolio_bets.csv"
         result.tickets.to_csv(bets_path, index=False)
         logger.info("券種別ベット明細を出力", path=str(bets_path), n_tickets=len(result.tickets))
+
+    race_decision_path = run_meta_path.parent / "race_decision.csv"
+    result.race_decision.to_csv(race_decision_path, index=False)
+    logger.info("券種別レース判定を出力", path=str(race_decision_path), n_rows=len(result.race_decision))
 
     logger.info(
         "券種別メトリクスを出力",
@@ -836,6 +1007,10 @@ def _build_shadow_comparison_report(
 def main() -> None:
     args = _parse_args()
     run_config_path = Path(args.run_config_path)
+    _assert_week_data_exists_for_config(
+        week_label=args.week_label,
+        run_config_path=run_config_path,
+    )
     primary = _run_weekly_variant(
         week_label=args.week_label,
         run_config_path=run_config_path,
@@ -845,11 +1020,14 @@ def main() -> None:
     )
 
     # 4.5) portfolio audit (券種別メトリクス)
+    pred_df_for_bet_type = _prepare_predictions_for_bet_type_processing(primary.predictions_week_path)
+
     metrics_by_bet_type_path: Path | None = None
     if not args.skip_portfolio_audit:
         metrics_by_bet_type_path = _run_portfolio_audit(
             week_label=args.week_label,
-            predictions_week_path=primary.predictions_week_path,
+            pred_df=pred_df_for_bet_type,
+            run_meta_path=primary.run_meta_path,
             portfolio_config_path=Path(args.portfolio_config_path),
         )
     if metrics_by_bet_type_path is not None:
@@ -859,7 +1037,7 @@ def main() -> None:
         )
 
     # 4.6) bet-type calibrator retrain
-    _retrain_bet_type_calibrators(primary.predictions_week_path)
+    _retrain_bet_type_calibrators(pred_df_for_bet_type)
 
     # 5) weekly summary
     weekly_summary_path = _run_weekly_summary(

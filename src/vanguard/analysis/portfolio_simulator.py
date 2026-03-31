@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from vanguard.analysis.bet_type_calibrator import BetTypeCalibrators
 
 logger = structlog.get_logger()
+_BET_UNIT_JPY = 100
 
 BetType = Literal["win", "show", "wide", "quinella", "exacta", "trio", "trifecta"]
 ALL_BET_TYPES: tuple[BetType, ...] = (
@@ -38,6 +39,19 @@ class NoBetConfig(BaseModel):
     skip_if_feature_missing_rate_gt: float = 0.30
     min_race_ev: float = 0.0
     min_confidence_gap: float = 0.03
+
+
+class GradeSpecialConfig(BaseModel):
+    """重賞特例の設定."""
+
+    enabled: bool = False
+    target_grade_cds: list[str] = Field(default_factory=lambda: ["A", "B", "C", "D"])
+    relaxable_no_bet_reasons: list[str] = Field(default_factory=lambda: ["min_race_ev", "min_confidence_gap"])
+    bet_amount_multiplier: float = 1.0
+    max_bet_per_ticket_grade: int = 0
+    max_bet_per_race_grade: int = 0
+    max_bet_per_day_grade: int = 0
+    grade_budget_ratio_per_day: float = 0.0
 
 
 StakingMode = Literal["fixed", "fractional_kelly"]
@@ -99,6 +113,13 @@ class PortfolioParams(BaseModel):
     enable_domain_decay_odds5to10_pop4to6: bool = False
     domain_decay_odds5to10_pop4to6: float = 1.0
     no_bet: NoBetConfig = Field(default_factory=NoBetConfig)
+    grade_special: GradeSpecialConfig = Field(default_factory=GradeSpecialConfig)
+    single_race_max_bet_per_race: int = 3000
+    single_race_max_tickets_total: int = 6
+    single_race_max_tickets_per_bet_type: int = 4
+    single_race_min_expected_return_index: float = 1.03
+    single_race_max_share_per_bet_type: float = 0.6
+    single_race_min_total_expected_profit_jpy: int = 0
 
     # --- Phase B: パラメトリック校正 ---
     show_prob_multiplier: float = 2.1
@@ -288,7 +309,15 @@ def _build_single_candidates(
 def _safe_pos(val: object) -> int:
     """post_final_position を安全に int 変換する。NaN は 99 を返す。"""
     try:
-        v = float(val)  # type: ignore[arg-type]
+        if isinstance(val, (bool, int, float)):
+            v = float(val)
+        elif isinstance(val, str):
+            raw = val.strip()
+            if not raw:
+                return 99
+            v = float(raw)
+        else:
+            return 99
         if np.isnan(v):
             return 99
         return int(v)
@@ -699,6 +728,89 @@ def _race_no_bet_reasons(race_df: pd.DataFrame, race_candidates: pd.DataFrame, p
     return reasons
 
 
+def _extract_race_grade_cd(race_df: pd.DataFrame) -> str:
+    """単一レース DataFrame から grade_cd を抽出する."""
+    if "grade_cd" not in race_df.columns:
+        return ""
+    grade_series = race_df["grade_cd"].dropna().astype(str).str.strip()
+    if grade_series.empty:
+        return ""
+    return grade_series.iloc[0].upper()
+
+
+def _is_grade_special_target(grade_cd: str, params: PortfolioParams) -> bool:
+    if not params.grade_special.enabled:
+        return False
+    if not grade_cd:
+        return False
+    targets = {x.strip().upper() for x in params.grade_special.target_grade_cds if x.strip()}
+    return grade_cd in targets
+
+
+def _apply_grade_special_no_bet_relaxation(reasons: list[str], params: PortfolioParams) -> list[str]:
+    relaxable = {x.strip() for x in params.grade_special.relaxable_no_bet_reasons if x.strip()}
+    return [reason for reason in reasons if reason not in relaxable]
+
+
+def _scale_bet_amounts_to_cap(df: pd.DataFrame, *, cap: int) -> pd.DataFrame:
+    """bet_amount 合計が cap を超える場合に比例縮小する."""
+    if df.empty:
+        return df
+    if cap <= 0:
+        return df.iloc[0:0].copy()
+    total = int(df["bet_amount"].sum())
+    if total <= cap:
+        return df
+    scale = cap / max(total, 1)
+    out = df.copy()
+    out["bet_amount"] = np.floor(out["bet_amount"] * scale).astype(int).clip(lower=0)
+    out["bet_amount"] = (out["bet_amount"] // _BET_UNIT_JPY * _BET_UNIT_JPY).astype(int)
+    return out[out["bet_amount"] > 0].copy()
+
+
+def _apply_grade_special_bet_sizing(selected: pd.DataFrame, *, params: PortfolioParams) -> pd.DataFrame:
+    """重賞特例の賭け額調整を適用する."""
+    if selected.empty:
+        return selected
+
+    out = selected.copy()
+    out["bet_amount_before_grade_special"] = out["bet_amount"].astype(int)
+    multiplier = max(float(params.grade_special.bet_amount_multiplier), 0.0)
+    if multiplier != 1.0:
+        out["bet_amount"] = np.floor(out["bet_amount"] * multiplier).astype(int).clip(lower=0)
+        out["bet_amount"] = (out["bet_amount"] // _BET_UNIT_JPY * _BET_UNIT_JPY).astype(int)
+        out = out[out["bet_amount"] > 0].copy()
+        if out.empty:
+            return out
+
+    max_ticket = int(params.grade_special.max_bet_per_ticket_grade)
+    if max_ticket > 0:
+        out["bet_amount"] = out["bet_amount"].clip(upper=max_ticket).astype(int)
+        out["bet_amount"] = (out["bet_amount"] // _BET_UNIT_JPY * _BET_UNIT_JPY).astype(int)
+        out = out[out["bet_amount"] > 0].copy()
+        if out.empty:
+            return out
+
+    max_race = int(params.grade_special.max_bet_per_race_grade)
+    if max_race > 0:
+        out = _scale_bet_amounts_to_cap(out, cap=max_race)
+    return out
+
+
+def _resolve_grade_day_budget_cap(params: PortfolioParams) -> int:
+    """重賞枠の日次上限を算出する."""
+    caps: list[int] = []
+    raw_cap = int(params.grade_special.max_bet_per_day_grade)
+    if raw_cap > 0:
+        caps.append(raw_cap)
+    ratio = float(params.grade_special.grade_budget_ratio_per_day)
+    if ratio > 0:
+        caps.append(max(0, int(np.floor(params.max_bet_per_day * ratio))))
+    if not caps:
+        return 0
+    return min(caps)
+
+
 def _format_no_bet_reason(
     *,
     reason_codes: list[str],
@@ -799,12 +911,15 @@ def simulate_window(
     df = _prepare_predictions(predictions)
     day_used: dict[pd.Timestamp, int] = {}
     all_tickets: list[pd.DataFrame] = []
+    grade_day_used: dict[pd.Timestamp, int] = {}
     decision_rows: list[dict[str, object]] = []
     n_races = 0
 
     for race_id, race_df in df.groupby("race_id", sort=False):
         n_races += 1
         race_date = pd.Timestamp(race_df["race_date"].iloc[0]).normalize()
+        grade_cd = _extract_race_grade_cd(race_df)
+        is_grade_special_target = _is_grade_special_target(grade_cd, params)
         candidates = [
             _build_single_candidates(race_df, params, bet_type="win", calibrators=calibrators),
             _build_single_candidates(race_df, params, bet_type="show", calibrators=calibrators),
@@ -819,6 +934,11 @@ def simulate_window(
         )
 
         reasons = _race_no_bet_reasons(race_df, race_candidates, params)
+        grade_special_no_bet_relaxed = False
+        if is_grade_special_target:
+            relaxed_reasons = _apply_grade_special_no_bet_relaxation(reasons, params)
+            grade_special_no_bet_relaxed = len(relaxed_reasons) < len(reasons)
+            reasons = relaxed_reasons
         candidate_types = (
             sorted(set(str(x) for x in race_candidates["bet_type"].dropna().tolist()))
             if not race_candidates.empty and "bet_type" in race_candidates.columns
@@ -843,6 +963,12 @@ def simulate_window(
                         reason_codes=reasons,
                         bet_types=bet_types_for_reason,
                     ),
+                    "grade_cd": grade_cd,
+                    "grade_special_target": is_grade_special_target,
+                    "grade_special_applied": False,
+                    "grade_special_reason": (
+                        "no_bet_relaxed_but_other_reasons_remaining" if grade_special_no_bet_relaxed else ""
+                    ),
                 }
             )
             continue
@@ -850,6 +976,16 @@ def simulate_window(
         from vanguard.analysis.milp_selector import select_tickets_milp
 
         selected = select_tickets_milp(race_candidates, params)
+        grade_special_applied = False
+        grade_special_reason = ""
+        if is_grade_special_target and not selected.empty:
+            special_selected = _apply_grade_special_bet_sizing(selected, params=params)
+            if special_selected.empty:
+                selected = special_selected
+            else:
+                selected = special_selected
+                grade_special_applied = True
+                grade_special_reason = "grade_special_bet_sizing"
         if selected.empty:
             decision_rows.append(
                 {
@@ -861,9 +997,56 @@ def simulate_window(
                         reason_codes=["allocation_zero"],
                         bet_types=bet_types_for_reason,
                     ),
+                    "grade_cd": grade_cd,
+                    "grade_special_target": is_grade_special_target,
+                    "grade_special_applied": grade_special_applied,
+                    "grade_special_reason": grade_special_reason,
                 }
             )
             continue
+
+        if is_grade_special_target:
+            grade_cap = _resolve_grade_day_budget_cap(params)
+            if grade_cap > 0:
+                grade_total = int(grade_day_used.get(race_date, 0))
+                remaining_grade_budget = grade_cap - grade_total
+                if remaining_grade_budget <= 0:
+                    decision_rows.append(
+                        {
+                            "window": window,
+                            "race_id": race_id,
+                            "race_date": race_date.date().isoformat(),
+                            "decision": "NO_BET",
+                            "no_bet_reason": _format_no_bet_reason(
+                                reason_codes=["grade_special_max_bet_per_day"],
+                                bet_types=bet_types_for_reason,
+                            ),
+                            "grade_cd": grade_cd,
+                            "grade_special_target": True,
+                            "grade_special_applied": grade_special_applied,
+                            "grade_special_reason": "grade_special_day_budget_exhausted",
+                        }
+                    )
+                    continue
+                selected = _scale_bet_amounts_to_cap(selected, cap=remaining_grade_budget)
+                if selected.empty:
+                    decision_rows.append(
+                        {
+                            "window": window,
+                            "race_id": race_id,
+                            "race_date": race_date.date().isoformat(),
+                            "decision": "NO_BET",
+                            "no_bet_reason": _format_no_bet_reason(
+                                reason_codes=["grade_special_max_bet_per_day"],
+                                bet_types=bet_types_for_reason,
+                            ),
+                            "grade_cd": grade_cd,
+                            "grade_special_target": True,
+                            "grade_special_applied": grade_special_applied,
+                            "grade_special_reason": "grade_special_day_budget_scaled_to_zero",
+                        }
+                    )
+                    continue
 
         day_total = int(day_used.get(race_date, 0))
         race_total = int(selected["bet_amount"].sum())
@@ -878,11 +1061,19 @@ def simulate_window(
                         reason_codes=["max_bet_per_day"],
                         bet_types=bet_types_for_reason,
                     ),
+                    "grade_cd": grade_cd,
+                    "grade_special_target": is_grade_special_target,
+                    "grade_special_applied": grade_special_applied,
+                    "grade_special_reason": grade_special_reason,
                 }
             )
             continue
 
         day_used[race_date] = day_total + race_total
+        if is_grade_special_target:
+            grade_day_used[race_date] = int(grade_day_used.get(race_date, 0)) + race_total
+        selected["grade_cd"] = grade_cd
+        selected["grade_special_applied"] = grade_special_applied
         decision_rows.append(
             {
                 "window": window,
@@ -890,6 +1081,10 @@ def simulate_window(
                 "race_date": race_date.date().isoformat(),
                 "decision": "BET",
                 "no_bet_reason": "",
+                "grade_cd": grade_cd,
+                "grade_special_target": is_grade_special_target,
+                "grade_special_applied": grade_special_applied,
+                "grade_special_reason": grade_special_reason,
             }
         )
         all_tickets.append(selected)

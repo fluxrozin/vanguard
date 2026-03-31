@@ -408,7 +408,7 @@ T-30オッズが長期で不足する場合、確定後オッズを代理使用�
 | モデル保存     | `src/vanguard/analysis/profitability_runner.py`        | `save_model_artifacts()`         | リアルタイム推論用モデルの永続化            | WalkForwardResult -> joblib / json    |
 | RT特徴量生成   | `src/vanguard/services/realtime_features.py`           | `build_single_race_features()`   | 1レース分の特徴量をDBから生成               | race_id -> feature DataFrame          |
 | RT推論エンジン | `src/vanguard/services/inference_engine.py`            | `predict_race()`                 | 保存済みモデルでリアルタイム推論            | race_id -> (horse_number, prob) list  |
-| 予測サービス   | `src/vanguard/services/prediction_service.py`          | `_build_prediction_payload()`    | 3段階戦略と5券種で予測を生成しAPI応答を構築 | RaceDetail -> PredictionResultPayload |
+| 予測サービス   | `src/vanguard/services/prediction_service.py`          | `_build_prediction_payload()`    | 3段階戦略と7券種で予測を生成しAPI応答を構築 | RaceDetail -> PredictionResultPayload |
 | RT用DBクエリ   | `src/vanguard/repositories/race_repository.py`         | `fetch_race_feature_data()` ほか | 1レース分の特徴量生データ取得               | race_id -> dict list                  |
 | 券種別校正     | `src/vanguard/analysis/bet_type_calibrator.py`         | `train_all()` / `predict_*()`    | 複勝確率・オッズ・ワイド共起の校正          | OOF -> calibrators -> artifacts       |
 | MILPソルバ     | `src/vanguard/analysis/milp_selector.py`               | `select_tickets_milp*()`         | PuLP+CBCで馬券選抜を厳密最適化              | candidates -> selected tickets        |
@@ -506,6 +506,66 @@ Docker コンテナからは `./artifacts:/app/artifacts:ro` マウント経由�
 - `docs/architecture/system-design.md`（本節）
 - `docs/architecture/api-contract.md` §10.11
 - `docs/architecture/betting-optimization-design.md` §17.6
+
+### 10.8.2 現行稼働モデル一覧（一本化）
+
+本節は「現在どの予測モデルがどこで使われているか」を一本化して示す正本である。
+詳細実装は §10.8 / §10.8.1 のモジュール対応表およびデータフローを参照すること。
+
+| レイヤ            | モデル実体                                           | 学習/生成エントリ                                                    | 推論/利用エントリ                                                      | 主成果物                                                                             | 現行運用メモ                                                                                 |
+| ----------------- | ---------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| 第1段（馬単位）   | `LightGBMClassifier`（必要に応じ `LGBMRanker` 補助） | `src/vanguard/analysis/profitability_runner.py` (`run_walk_forward`) | `src/vanguard/services/inference_engine.py` (`predict_race`)           | `artifacts/models/stage1_model.joblib` ほか（`stage1_*`）                            | 現行主系は Trial67 系設定を使用。`ranking_aux_mode=blend` の場合のみ補助 ranker を併用する。 |
+| 第2段（執行判定） | `LightGBMRegressor(objective="huber")`               | `src/vanguard/analysis/meta_model_runner.py`                         | `meta_model_runner` 出力 `predictions_meta.csv` を週次執行判定で利用   | `artifacts/meta_model/<run_name>/<timestamp>/predictions_meta.csv` / `run_meta.json` | 現行主系設定は `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml` 系列である。         |
+| 券種別校正        | `IsotonicRegression` 群 + ワイド共起係数             | `src/vanguard/analysis/bet_type_calibrator.py` (`train_all`)         | `src/vanguard/services/prediction_service.py` (`predict_*` 呼び出し)   | `show/quinella/exacta/trio/trifecta_*_calibrator.joblib` + `wide_cooccurrence.json`  | 7券種（`win, show, wide, quinella, exacta, trio, trifecta`）のEV算出を補助する。             |
+| 券種配分最適化    | 7券種ポートフォリオ最適化パラメータ（モデル外）      | `src/vanguard/analysis/portfolio_optimizer.py`                       | `prediction_service` / `run_weekly_pipeline`（`PortfolioParams` 読込） | `artifacts/portfolio_opt/best_portfolio_config.toml`                                 | 予測器そのものではなく、EV閾値・配分重み・上限の執行パラメータを担う。                       |
+
+補足:
+
+1. API の予測ソース優先順位は §10.8.1 の通り、`portfolio_opt_pipeline` -> `portfolio_opt_realtime` -> `portfolio_opt_fallback` である。
+2. 第1段と第2段は別モデルであり、7券種最適化は主に執行パラメータ最適化である。
+3. CatBoost は実装上サポートされるが、現行主系設定では常時有効とは限らないため、採用可否は run-config と `run_meta.json` を正として判定すること。
+
+### 10.8.3 モデル別タスクリスト（運用・改善）
+
+本節は 10.8.2 の 3 系統モデルについて、実運用で回すタスクを固定化したチェックリストである。
+週次運用時は本節を起点にし、詳細手順は `docs/analysis/operations-guide.md` を参照すること。
+実行優先度・実施ログの正本は `docs/analysis/next-actions.md` とし、本節はモデル単位の責務定義として運用する。
+
+#### `next-actions.md` との対応
+
+| モデル系統                              | 実作業キュー（主対応）                                                               |
+| --------------------------------------- | ------------------------------------------------------------------------------------ |
+| A. 勝率判定モデル（第1段, Stage1）      | P0-A（新週到達後の再実行）, P1-1, P3-5, P3-6                                         |
+| B. 執行判定メタモデル（第2段）          | P0-A（新週到達後の判定確認）, P1-1, P1-2, P1-4, P2-4                                 |
+| C. 券種別オッズ/確率校正モデル（7券種） | P0-A（券種別実測確認）, P2-3, P3-3                                                   |
+| 横断（モデル共通の運用・品質・証跡）    | P0-B（ドキュメント同期）, P1（週次監査）, P2-5（回帰テスト化）, P3（研究バックログ） |
+
+#### A. 勝率判定モデル（第1段, Stage1）
+
+- [x] 主系設定（Trial67 系）で OOF / run を再現可能に維持する
+- [x] `artifacts/models/stage1_*` の推論バンドルを生成・更新する
+- [x] `inference_engine` でリアルタイム推論可能であることを確認する
+- [x] batch vs realtime の整合テストを通す
+- [ ] 週次データ到達後に再学習を実行し、直近 window 指標（ROI/DD/bets）を監査する
+- [ ] 必要時に特徴量追加案（P3 系）を A/B 検証へ昇格する
+
+#### B. 執行判定メタモデル（第2段）
+
+- [x] 主系レーン（`meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1` 系）を正本として運用する
+- [x] `run_weekly_pipeline` の fail-fast / 週次監査 / 推奨判定連携を維持する
+- [x] future week 混入を防ぐ週次サマリ集計ロジックを適用する
+- [ ] `rollback_guardrail_streak` の stop 要因を週次で分解し、連続 stop の根因を記録する
+- [ ] `recommended_action != stop` の連続週を監視し、再判定条件を満たしたら次施策へ進む
+- [ ] 主系・shadow の比較レポートを更新し、運用レーン切替の要否を判断する
+
+#### C. 券種別オッズ/確率校正モデル（7券種）
+
+- [x] 7券種（`win, show, wide, quinella, exacta, trio, trifecta`）の校正器を学習・保存する
+- [x] `prediction_service` から校正器を参照し、券種別 EV 算出へ反映する
+- [x] 週次パイプラインで券種別監査（`metrics_by_bet_type`, `no_bet_reason_distribution_by_bet_type`）を出力する
+- [ ] 週次で校正データセットを更新し、校正器のドリフトを監視する
+- [ ] `real_confirmed_ratio` の不足期間を監視し、確定オッズ到達後に再評価する
+- [ ] 券種別 no-bet 閾値の再調整が必要かを定期レビューする
 
 ### 10.9 標準シーケンス（実行順）
 
@@ -632,17 +692,17 @@ uv run python -m vanguard.analysis.meta_model_runner \
 
 詳細証跡は `docs/analysis/evidence/phase45/mvp-e2e-baseline.md` を参照すること。
 
-運用判定ステータスは **Conditional Go** とする。理由は以下である。
+運用判定ステータスは **Go 判定候補** とする。理由は以下である。
 
-1. `n_bets=152` は採用ゲート下限を満たすが、統計安定性としては十分余裕がないこと
-2. 長期評価が補正係数運用に依存するため、係数ドリフト監視の継続が必須であること
-3. 一律 `3%` スリッページは初期安全値であり、オッズ帯別の実運用差を未反映であること
+1. M3 7券種再最適化（100 trial）と旧モデル比較で 2 窓とも改善し、5-seed（`0,7,42,123,456`）で `STABLE` を確認したこと
+2. 本番設定 `artifacts/portfolio_opt/best_portfolio_config.toml` を最新構成へ昇格反映済みであること
+3. 最終 Go 判定には、最新設定での週次ドライランと監査値確認を完了する必要があること
 
 次段の必須是正項目:
 
-1. 小ロットフォワード監査で件数を追加蓄積し、累積 `n_bets>=300` の再判定を実施すること
+1. 最新 7 券種設定で週次ドライランを実施し、`metrics_by_bet_type` と `no_bet_reason_distribution_by_bet_type` を確認すること
 2. 補正係数の週次再較正ログを保持し、`8%/12%` ドリフト閾値で縮小/停止を運用すること
-3. オッズ帯別スリッページ仕様（例: `3.5-10`, `10-30`, `30+`）を設計し、次フェーズで実装すること
+3. 7 券種化後の件数分布に合わせ、見送り率・ローリング安定性の警告閾値を再調整すること
 
 オッズ帯別スリッページ仕様の詳細は
 `docs/analysis/evidence/phase45/dynamic-slippage-spec.md` を参照すること。
@@ -734,7 +794,7 @@ Web UI 運用では最低限次を満たす。
 2. タイムアウト時の再試行導線
 3. 画面再訪時の直近予測復元
 4. 主要メトリクス（成功率、遅延、フォールバック率）の週次監査
-5. 券種プロファイル（`win/show/wide/quinella/exacta`）を UI と実行設定で一致させる
+5. 券種プロファイル（`win/show/wide/quinella/exacta/trio/trifecta`）を UI と実行設定で一致させる
 6. 見送り監査は券種別指標（`no_bet_rate_by_bet_type`）まで取得し、停止判断に使えること
 
 ### 15.5 計画同期ルール（再定義）
@@ -742,8 +802,8 @@ Web UI 運用では最低限次を満たす。
 Web UI 実運用設計は、`docs/analysis/roadmap.md` の M0〜M5 に同期する。
 
 1. M2: `win/show/wide` の UI 選択と結果表示
-2. M3: `quinella/exacta` を含む5券種の API 応答・見送り監査を段階導入
-3. M4: 三連系は研究トラックとして分離表示
+2. M3: `win/show/wide/quinella/exacta/trio/trifecta` の 7 券種 API 応答・見送り監査を統合運用する
+3. M4: M3 に統合済み（高分散券種を研究トラック分離しない）
 4. M5: UI 単独で運用導線が閉じる状態を完成条件とする
 
 ### 15.6 参照先

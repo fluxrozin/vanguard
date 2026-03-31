@@ -1,0 +1,9 @@
+{
+  "metrics_t30": {
+    "n_bets": 0,
+    "n_hits": 0,
+    "roi": 0.0,
+    "max_drawdown": 0.0
+  },
+  "stub_reason": "zero_bets_in_week"
+}

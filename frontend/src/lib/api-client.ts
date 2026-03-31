@@ -126,6 +126,7 @@ export function predictRace(
   const normalizedReq: PredictRaceRequest = {
     use_latest_data: req.use_latest_data ?? true,
     allow_fallback: req.allow_fallback ?? true,
+    strategy_mode: req.strategy_mode ?? "long_horizon",
     idempotency_key: req.idempotency_key ?? null,
   };
   return postJson<PredictRaceRequest, PredictRaceAccepted>(

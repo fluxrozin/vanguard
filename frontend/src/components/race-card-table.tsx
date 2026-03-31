@@ -1,6 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import {
+  flexRender,
+  getCoreRowModel,
+  getSortedRowModel,
+  useReactTable,
+  type ColumnDef,
+  type SortingState,
+} from "@tanstack/react-table";
 import {
   Table,
   TableBody,
@@ -28,163 +36,200 @@ function normalizeJockeyName(value: string): string {
 }
 
 type SortKey = "horse_number" | "odds" | "body_weight";
-type SortDirection = "asc" | "desc";
 
 interface RaceCardTableProps {
   entries: RaceEntry[];
 }
 
 export function RaceCardTable({ entries }: RaceCardTableProps) {
-  const [sortKey, setSortKey] = useState<SortKey>("horse_number");
-  const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
+  const [sorting, setSorting] = useState<SortingState>([
+    { id: "horse_number", desc: false },
+  ]);
 
-  const sortedEntries = useMemo(() => {
-    const rows = entries.slice();
-    rows.sort((a, b) => {
-      let lhs: number;
-      let rhs: number;
-
-      if (sortKey === "odds") {
-        lhs = a.odds ?? Number.POSITIVE_INFINITY;
-        rhs = b.odds ?? Number.POSITIVE_INFINITY;
-      } else if (sortKey === "body_weight") {
-        lhs = a.body_weight ?? Number.POSITIVE_INFINITY;
-        rhs = b.body_weight ?? Number.POSITIVE_INFINITY;
-      } else {
-        lhs = a.horse_number;
-        rhs = b.horse_number;
+  const sortIndicator = useCallback(
+    (key: SortKey): string => {
+      const target = sorting.find((item) => item.id === key);
+      if (!target) {
+        return "";
       }
+      return target.desc ? "▼" : "▲";
+    },
+    [sorting],
+  );
 
-      if (lhs < rhs) {
-        return sortDirection === "asc" ? -1 : 1;
-      }
-      if (lhs > rhs) {
-        return sortDirection === "asc" ? 1 : -1;
-      }
-      return 0;
-    });
-    return rows;
-  }, [entries, sortDirection, sortKey]);
+  const columns = useMemo<ColumnDef<RaceEntry>[]>(
+    () => [
+      {
+        accessorKey: "horse_number",
+        id: "horse_number",
+        header: () => (
+          <span className="px-2 py-2 text-center text-xs font-medium">
+            馬番 {sortIndicator("horse_number")}
+          </span>
+        ),
+        cell: ({ row }) => {
+          const entry = row.original;
+          return (
+            <div className="flex items-stretch">
+              <div
+                className={cn(
+                  "w-2",
+                  bracketColors[entry.bracket_number] ?? "bg-gray-300",
+                )}
+              />
+              <div className="flex flex-1 items-center justify-center text-base font-semibold">
+                {entry.horse_number}
+              </div>
+            </div>
+          );
+        },
+        sortingFn: "basic",
+      },
+      {
+        accessorKey: "horse_name",
+        header: "馬名",
+        cell: ({ row }) => {
+          const entry = row.original;
+          return (
+            <div className="space-y-0.5">
+              <p className="text-sm leading-tight font-semibold text-blue-900">
+                {entry.horse_name}
+              </p>
+              <p className="text-muted-foreground text-xs">
+                {entry.sex}
+                {entry.age} {normalizeJockeyName(entry.jockey_name)}{" "}
+                {entry.impost_weight.toFixed(1)}
+              </p>
+            </div>
+          );
+        },
+      },
+      {
+        id: "odds",
+        accessorFn: (row) => row.odds ?? Number.POSITIVE_INFINITY,
+        header: () => (
+          <span className="inline-block px-2 py-2 text-right text-xs font-medium leading-tight">
+            オッズ
+            <br />
+            {sortIndicator("odds")}
+          </span>
+        ),
+        cell: ({ row }) => {
+          const entry = row.original;
+          if (entry.odds == null) {
+            return <span className="text-muted-foreground text-sm">--</span>;
+          }
+          return (
+            <div className="space-y-0.5">
+              <p className="font-mono text-sm leading-tight font-semibold">
+                {entry.odds.toFixed(1)}
+              </p>
+              <p className="text-muted-foreground text-xs">
+                {entry.popularity ?? "--"}人気
+              </p>
+            </div>
+          );
+        },
+      },
+      {
+        id: "body_weight",
+        accessorFn: (row) => row.body_weight ?? Number.POSITIVE_INFINITY,
+        header: () => (
+          <span className="inline-block px-2 py-2 text-right text-xs font-medium leading-tight">
+            馬体重
+            <br />
+            (増減) {sortIndicator("body_weight")}
+          </span>
+        ),
+        cell: ({ row }) => {
+          const entry = row.original;
+          if (entry.body_weight == null) {
+            return <span className="text-muted-foreground text-sm">--</span>;
+          }
+          return (
+            <div className="space-y-0.5">
+              <p className="text-sm leading-tight font-semibold">
+                {entry.body_weight}
+              </p>
+              <p className="text-muted-foreground text-xs">
+                ({entry.weight_diff})
+              </p>
+            </div>
+          );
+        },
+      },
+    ],
+    [sortIndicator],
+  );
 
-  const toggleSort = (nextKey: SortKey): void => {
-    if (sortKey === nextKey) {
-      setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
-      return;
-    }
-    setSortKey(nextKey);
-    setSortDirection("asc");
-  };
-
-  const sortIndicator = (key: SortKey): string => {
-    if (sortKey !== key) {
-      return "";
-    }
-    return sortDirection === "asc" ? "▲" : "▼";
-  };
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table の公式フック利用である
+  const table = useReactTable({
+    data: entries,
+    columns,
+    state: { sorting },
+    onSortingChange: setSorting,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+  });
 
   return (
     <div className="rounded-lg border">
       <Table>
         <TableHeader>
-          <TableRow className="bg-muted/40">
-            <TableHead className="w-14 p-0 text-center">
-              <button
-                type="button"
-                className="w-full px-2 py-2 text-center text-xs font-medium"
-                onClick={() => toggleSort("horse_number")}
-              >
-                馬番 {sortIndicator("horse_number")}
-              </button>
-            </TableHead>
-            <TableHead className="text-xs font-medium">馬名</TableHead>
-            <TableHead className="w-24 p-0 text-right">
-              <button
-                type="button"
-                className="w-full px-2 py-2 text-right text-xs font-medium"
-                onClick={() => toggleSort("odds")}
-              >
-                <span className="inline-block leading-tight">
-                  オッズ
-                  <br />
-                  {sortIndicator("odds")}
-                </span>
-              </button>
-            </TableHead>
-            <TableHead className="w-24 p-0 text-right">
-              <button
-                type="button"
-                className="w-full px-2 py-2 text-right text-xs font-medium"
-                onClick={() => toggleSort("body_weight")}
-              >
-                <span className="inline-block leading-tight">
-                  馬体重
-                  <br />
-                  (増減) {sortIndicator("body_weight")}
-                </span>
-              </button>
-            </TableHead>
-          </TableRow>
+          {table.getHeaderGroups().map((headerGroup) => (
+            <TableRow key={headerGroup.id} className="bg-muted/40">
+              {headerGroup.headers.map((header) => {
+                const id = header.column.id as SortKey | string;
+                const alignClass =
+                  id === "horse_number"
+                    ? "w-14 p-0 text-center"
+                    : id === "odds" || id === "body_weight"
+                      ? "w-24 p-0 text-right"
+                      : "text-xs font-medium";
+                return (
+                  <TableHead key={header.id} className={alignClass}>
+                    {header.isPlaceholder ? null : (
+                      <button
+                        type="button"
+                        className={
+                          id === "horse_number"
+                            ? "w-full"
+                            : id === "odds" || id === "body_weight"
+                              ? "w-full text-right"
+                              : "w-full text-left"
+                        }
+                        onClick={header.column.getToggleSortingHandler()}
+                      >
+                        {flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
+                      </button>
+                    )}
+                  </TableHead>
+                );
+              })}
+            </TableRow>
+          ))}
         </TableHeader>
         <TableBody>
-          {sortedEntries.length ? (
-            sortedEntries.map((entry) => (
-              <TableRow
-                key={`${entry.horse_number}-${entry.horse_name}`}
-                className="h-16"
-              >
-                <TableCell className="px-0">
-                  <div className="flex items-stretch">
-                    <div
-                      className={cn(
-                        "w-2",
-                        bracketColors[entry.bracket_number] ?? "bg-gray-300",
-                      )}
-                    />
-                    <div className="flex flex-1 items-center justify-center text-base font-semibold">
-                      {entry.horse_number}
-                    </div>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div className="space-y-0.5">
-                    <p className="text-sm leading-tight font-semibold text-blue-900">
-                      {entry.horse_name}
-                    </p>
-                    <p className="text-muted-foreground text-xs">
-                      {entry.sex}
-                      {entry.age} {normalizeJockeyName(entry.jockey_name)}{" "}
-                      {entry.impost_weight.toFixed(1)}
-                    </p>
-                  </div>
-                </TableCell>
-                <TableCell className="text-right">
-                  {entry.odds == null ? (
-                    <span className="text-muted-foreground text-sm">--</span>
-                  ) : (
-                    <div className="space-y-0.5">
-                      <p className="font-mono text-sm leading-tight font-semibold">
-                        {entry.odds.toFixed(1)}
-                      </p>
-                      <p className="text-muted-foreground text-xs">
-                        {entry.popularity ?? "--"}人気
-                      </p>
-                    </div>
-                  )}
-                </TableCell>
-                <TableCell className="text-right">
-                  {entry.body_weight == null ? (
-                    <span className="text-muted-foreground text-sm">--</span>
-                  ) : (
-                    <div className="space-y-0.5">
-                      <p className="text-sm leading-tight font-semibold">
-                        {entry.body_weight}
-                      </p>
-                      <p className="text-muted-foreground text-xs">
-                        ({entry.weight_diff})
-                      </p>
-                    </div>
-                  )}
-                </TableCell>
+          {table.getRowModel().rows.length > 0 ? (
+            table.getRowModel().rows.map((row) => (
+              <TableRow key={row.id} className="h-16">
+                {row.getVisibleCells().map((cell) => {
+                  const id = cell.column.id as SortKey | string;
+                  const cellClass =
+                    id === "horse_number"
+                      ? "px-0"
+                      : id === "odds" || id === "body_weight"
+                        ? "text-right"
+                        : "";
+                  return (
+                    <TableCell key={cell.id} className={cellClass}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
+                  );
+                })}
               </TableRow>
             ))
           ) : (

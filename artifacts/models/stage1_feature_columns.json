@@ -81,11 +81,6 @@
   "pace_front_runner",
   "condition_x_confidence",
   "bracket_position_ratio",
-  "weather_ord",
-  "running_style_ord",
-  "market_consensus",
-  "weight_per_distance",
-  "odds_deviation",
   "te_jockey_cd",
   "te_trainer_cd"
 ]
