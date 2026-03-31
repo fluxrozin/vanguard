@@ -1,0 +1,105 @@
+"""single_race_optimizer のユニットテスト."""
+
+from __future__ import annotations
+
+import pytest
+
+from vanguard.analysis.portfolio_simulator import PortfolioParams
+from vanguard.analysis.single_race_optimizer import optimize_single_race_tickets, optimize_single_race_tickets_milp
+from vanguard.models.prediction import BetType, PredictionTicket
+
+
+def _ticket(*, horse_number: int, eri: float, bet: int, bet_type: BetType = "win") -> PredictionTicket:
+    return PredictionTicket(
+        race_id="202601010101",
+        horse_number=horse_number,
+        horse_name=f"H{horse_number}",
+        bet_type=bet_type,
+        confidence=0.5,
+        expected_return_index=eri,
+        recommended_bet_unit=bet,
+    )
+
+
+def test_single_race_objective_and_gate_are_applied() -> None:
+    params = PortfolioParams(
+        single_race_max_bet_per_race=300,
+        single_race_max_tickets_total=3,
+        single_race_max_tickets_per_bet_type=3,
+        single_race_max_share_per_bet_type=1.0,
+        single_race_min_expected_return_index=1.0,
+        single_race_min_total_expected_profit_jpy=0,
+        single_race_objective_profit_sum_weight=1.0,
+        single_race_objective_profit_median_weight=2.0,
+        single_race_objective_profit_p10_weight=3.0,
+        single_race_objective_ticket_count_weight=10.0,
+        single_race_objective_concentration_penalty_weight=1.0,
+        single_race_gate_min_ticket_count=2,
+        single_race_gate_min_profit_p10_jpy=5.0,
+        single_race_gate_max_concentration_share=1.0,
+    )
+    candidates = [
+        _ticket(horse_number=1, eri=1.10, bet=100),
+        _ticket(horse_number=2, eri=1.05, bet=100),
+        _ticket(horse_number=3, eri=1.01, bet=100),
+    ]
+    result = optimize_single_race_tickets(candidates=candidates, params=params)
+    assert result.ticket_count == 3
+    assert result.expected_profit_sum > 0
+    assert result.objective_score != pytest.approx(result.expected_profit_sum)
+    assert result.gate_passed is False
+    assert "single_race_gate_min_profit_p10_jpy" in result.gate_reasons
+    assert result.tickets == []
+
+
+def test_single_race_milp_can_beat_greedy() -> None:
+    params = PortfolioParams(
+        single_race_max_bet_per_race=300,
+        single_race_max_tickets_total=2,
+        single_race_max_tickets_per_bet_type=2,
+        single_race_max_share_per_bet_type=1.0,
+        single_race_min_expected_return_index=1.0,
+        single_race_min_total_expected_profit_jpy=0,
+    )
+    candidates = [
+        _ticket(horse_number=1, eri=1.40, bet=300),
+        _ticket(horse_number=2, eri=1.70, bet=100),
+        _ticket(horse_number=3, eri=1.70, bet=100),
+    ]
+    greedy = optimize_single_race_tickets(candidates=candidates, params=params)
+    milp = optimize_single_race_tickets_milp(candidates=candidates, params=params)
+    assert greedy.expected_profit_sum == pytest.approx(120.0)
+    assert milp.expected_profit_sum == pytest.approx(140.0)
+    assert milp.expected_profit_sum > greedy.expected_profit_sum
+    assert len(milp.tickets) == 2
+
+
+def test_single_race_max_tickets_override_is_applied() -> None:
+    params = PortfolioParams(
+        single_race_max_bet_per_race=500,
+        single_race_max_tickets_total=4,
+        single_race_max_tickets_per_bet_type=4,
+        single_race_max_share_per_bet_type=1.0,
+        single_race_min_expected_return_index=1.0,
+        single_race_min_total_expected_profit_jpy=0,
+    )
+    candidates = [
+        _ticket(horse_number=1, eri=1.10, bet=100, bet_type="win"),
+        _ticket(horse_number=2, eri=1.09, bet=100, bet_type="win"),
+        _ticket(horse_number=3, eri=1.08, bet=100, bet_type="show"),
+    ]
+    result = optimize_single_race_tickets(
+        candidates=candidates,
+        params=params,
+        max_tickets_by_type_override={
+            "win": 1,
+            "show": 2,
+            "wide": 0,
+            "quinella": 0,
+            "exacta": 0,
+            "trio": 0,
+            "trifecta": 0,
+        },
+    )
+    selected_win = [ticket for ticket in result.tickets if ticket.bet_type == "win"]
+    assert len(selected_win) == 1

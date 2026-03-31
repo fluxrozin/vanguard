@@ -1,0 +1,56 @@
+{
+  "experiment": "teacher_aux_blend_light_floor07",
+  "n_runs": 5,
+  "n_pass": 5,
+  "pass_rate": 1.0,
+  "mean_roi_delta": 0.39262918510611833,
+  "min_roi_delta": 0.0,
+  "mean_n_bets_ratio": 0.7230069121052205,
+  "rows": [
+    {
+      "seed": 0,
+      "roi_delta": 0.2200177477815275,
+      "n_bets_ratio": 1.0975308641975308,
+      "best_blend_weight": 0.7,
+      "aux_feature_profile": "light",
+      "teacher_weight_floor": 0.7,
+      "pass": true
+    },
+    {
+      "seed": 7,
+      "roi_delta": 0.8861638625653923,
+      "n_bets_ratio": 0.4554294975688817,
+      "best_blend_weight": 0.9,
+      "aux_feature_profile": "light",
+      "teacher_weight_floor": 0.7,
+      "pass": true
+    },
+    {
+      "seed": 42,
+      "roi_delta": 0.47134618211600654,
+      "n_bets_ratio": 0.5651644336175395,
+      "best_blend_weight": 0.8,
+      "aux_feature_profile": "light",
+      "teacher_weight_floor": 0.7,
+      "pass": true
+    },
+    {
+      "seed": 123,
+      "roi_delta": 0.38561813306766546,
+      "n_bets_ratio": 0.4969097651421508,
+      "best_blend_weight": 0.9,
+      "aux_feature_profile": "light",
+      "teacher_weight_floor": 0.7,
+      "pass": true
+    },
+    {
+      "seed": 456,
+      "roi_delta": 0.0,
+      "n_bets_ratio": 1.0,
+      "best_blend_weight": 1.0,
+      "aux_feature_profile": "light",
+      "teacher_weight_floor": 0.7,
+      "pass": true
+    }
+  ]
+}

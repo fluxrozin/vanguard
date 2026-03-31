@@ -1,0 +1,81 @@
+{
+  "predictions_path": "artifacts/backtest/unified_opt_best_t67_fsd21_seed7/20260322-051712/predictions.csv",
+  "model_mode": "pure_student_plus",
+  "features": [
+    "odds",
+    "popularity",
+    "log_odds",
+    "odds_rank_in_race",
+    "odds_pct_in_race",
+    "odds_z_in_race",
+    "popularity_z_in_race",
+    "inv_popularity"
+  ],
+  "max_total_bets": 1234,
+  "max_total_bets_by_abs": 0,
+  "max_total_bets_by_ratio": 1234,
+  "ev_clip_max": 0.5,
+  "auc": 0.8250732501720939,
+  "logloss": 0.2094906807058033,
+  "teacher_best": {
+    "ev_threshold": 0.0,
+    "slippage_rate": 0.02,
+    "n_bets": 617,
+    "roi_proxy_corrected": 0.7045834683954619,
+    "max_drawdown": -0.018436291522658216,
+    "p10_race_roi": 0.0,
+    "total_profit": -18227.2
+  },
+  "best_candidate": {
+    "blend_weight_teacher": 0.0,
+    "teacher_best": {
+      "ev_threshold": 0.0,
+      "slippage_rate": 0.02,
+      "n_bets": 617,
+      "roi_proxy_corrected": 0.7045834683954619,
+      "max_drawdown": -0.018436291522658216,
+      "p10_race_roi": 0.0,
+      "total_profit": -18227.2
+    },
+    "candidate_best": {
+      "ev_threshold": 0.0,
+      "slippage_rate": 0.0,
+      "n_bets": 1234,
+      "roi_proxy_corrected": 0.7186385737439221,
+      "max_drawdown": -0.03995226018200806,
+      "p10_race_roi": 0.0,
+      "total_profit": -34720.0
+    },
+    "roi_delta": 0.014055105348460217,
+    "n_bets_ratio": 2.0,
+    "p10_delta": 0.0,
+    "max_drawdown_delta": -0.021515968659349842
+  },
+  "all_candidates": [
+    {
+      "blend_weight_teacher": 0.0,
+      "teacher_best": {
+        "ev_threshold": 0.0,
+        "slippage_rate": 0.02,
+        "n_bets": 617,
+        "roi_proxy_corrected": 0.7045834683954619,
+        "max_drawdown": -0.018436291522658216,
+        "p10_race_roi": 0.0,
+        "total_profit": -18227.2
+      },
+      "candidate_best": {
+        "ev_threshold": 0.0,
+        "slippage_rate": 0.0,
+        "n_bets": 1234,
+        "roi_proxy_corrected": 0.7186385737439221,
+        "max_drawdown": -0.03995226018200806,
+        "p10_race_roi": 0.0,
+        "total_profit": -34720.0
+      },
+      "roi_delta": 0.014055105348460217,
+      "n_bets_ratio": 2.0,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": -0.021515968659349842
+    }
+  ]
+}

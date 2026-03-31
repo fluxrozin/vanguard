@@ -8,16 +8,24 @@ from vanguard.models.prediction import (
     PredictRaceAccepted,
     PredictRaceRequest,
     RefreshRaceResponse,
+    SingleRaceOptionPresetsResponse,
 )
 from vanguard.services.prediction_service import (
     get_job_status,
     get_latest_prediction,
     get_prediction_by_version,
+    get_single_race_option_presets,
     refresh_race_data,
     start_prediction_job,
 )
 
 router = APIRouter(tags=["predictions"])
+
+
+@router.get("/predictions/single-race-options", response_model=SingleRaceOptionPresetsResponse)
+def fetch_single_race_option_presets() -> SingleRaceOptionPresetsResponse:
+    """単体レース最適化モードのプリセット一覧を取得する."""
+    return get_single_race_option_presets()
 
 
 @router.post("/races/{race_id}/refresh", response_model=RefreshRaceResponse)
@@ -44,6 +52,7 @@ def predict_race(race_id: str, req: PredictRaceRequest) -> PredictRaceAccepted:
             race_id=race_id,
             allow_fallback=bool(req.allow_fallback),
             strategy_mode=req.strategy_mode,
+            single_race_overrides=req.single_race_overrides,
         )
     except ValueError as exc:
         raise HTTPException(

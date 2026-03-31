@@ -372,6 +372,14 @@ def test_predict_accepts_single_race_mode_and_reflects_summary(monkeypatch) -> N
             "use_latest_data": True,
             "allow_fallback": True,
             "strategy_mode": "single_race_opt",
+            "single_race_overrides": {
+                "max_bet_per_race": 1800,
+                "max_tickets_total": 3,
+                "max_tickets_per_bet_type": 2,
+                "min_expected_return_index": 1.01,
+                "max_share_per_bet_type": 0.7,
+                "min_total_expected_profit_jpy": 0,
+            },
         },
     )
     assert predict_res.status_code == 202
@@ -382,6 +390,7 @@ def test_predict_accepts_single_race_mode_and_reflects_summary(monkeypatch) -> N
     summary = job_res.json()["result"]["strategy_summary"]
     assert summary["strategy_mode"] == "single_race_opt"
     assert summary["objective_name"] == "single_race_ev_max"
+    assert summary["budget_per_race"] == 1800
 
 
 def test_build_prediction_payload_single_race_mode_applies_constraints(monkeypatch) -> None:
@@ -456,6 +465,78 @@ def test_build_prediction_payload_single_race_mode_applies_constraints(monkeypat
     assert payload.strategy_summary.objective_score is not None
 
 
+def test_build_prediction_payload_single_race_mode_budget_is_independent_from_long_horizon_cap(
+    monkeypatch,
+) -> None:
+    """単体モード予算が max_bet_per_race とは独立に適用されること."""
+    monkeypatch.delenv("VANGUARD_UI_PREDICTION_MODE", raising=False)
+    monkeypatch.delenv("VANGUARD_LIMITED_RELEASE_MODE", raising=False)
+    monkeypatch.setattr(
+        prediction_service,
+        "_portfolio_params_cache",
+        PortfolioParams(
+            max_bet_per_race=500,
+            single_race_max_bet_per_race=3000,
+            single_race_max_tickets_total=3,
+            single_race_max_tickets_per_bet_type=3,
+            single_race_max_share_per_bet_type=1.0,
+            single_race_min_expected_return_index=1.01,
+            ev_threshold_win=0.0,
+            ev_threshold_show=0.0,
+            ev_threshold_wide=0.0,
+        ),
+    )
+    detail = _sample_race_detail()
+    candidates = [
+        PredictionTicket(
+            race_id=detail.race_id,
+            horse_number=1,
+            horse_name="A",
+            bet_type="win",
+            confidence=0.6,
+            expected_return_index=1.2,
+            recommended_bet_unit=1000,
+        ),
+        PredictionTicket(
+            race_id=detail.race_id,
+            horse_number=2,
+            horse_name="B",
+            bet_type="show",
+            confidence=0.58,
+            expected_return_index=1.15,
+            recommended_bet_unit=1000,
+        ),
+        PredictionTicket(
+            race_id=detail.race_id,
+            horse_number=3,
+            horse_name="C",
+            bet_type="wide",
+            confidence=0.55,
+            expected_return_index=1.1,
+            recommended_bet_unit=1000,
+        ),
+    ]
+    monkeypatch.setattr(prediction_service, "_build_realtime_candidates", lambda _d, params: candidates)
+    monkeypatch.setattr(
+        prediction_service,
+        "_build_pipeline_candidates",
+        lambda _d, params: ([], None),
+    )
+
+    payload = prediction_service._build_prediction_payload(
+        detail=detail,
+        data_version="v1",
+        snapshot_at="2026-03-31T12:00:00+00:00",
+        allow_fallback=True,
+        strategy_mode="single_race_opt",
+    )
+    assert payload.decision == "BET"
+    total_recommended = sum(ticket.recommended_bet_unit for ticket in payload.tickets)
+    assert total_recommended == 3000
+    assert total_recommended > 500
+    assert payload.strategy_summary.budget_per_race == 3000
+
+
 def test_build_prediction_payload_single_race_mode_returns_no_bet_when_profit_too_low(monkeypatch) -> None:
     """単体レース最適化モードで期待利益下限を満たさない場合は見送りになること."""
     monkeypatch.delenv("VANGUARD_UI_PREDICTION_MODE", raising=False)
@@ -511,6 +592,8 @@ def test_build_prediction_payload_single_race_mode_returns_no_bet_when_profit_to
     )
     assert payload.decision == "NO_BET"
     assert payload.no_bet_reason_code == "EV_BELOW_THRESHOLD"
+    assert payload.no_bet_reason is not None
+    assert "期待利益しきい値未達" in payload.no_bet_reason
     assert payload.strategy_summary.strategy_mode == "single_race_opt"
     assert payload.strategy_summary.objective_name == "single_race_ev_max"
 
@@ -696,6 +779,111 @@ def test_prediction_by_version_returns_not_found(monkeypatch) -> None:
     assert detail["code"] == "PREDICTION_NOT_FOUND"
     assert detail["details"]["race_id"] == race_id
     assert detail["details"]["prediction_version"] == "pred_not_exists"
+
+
+def test_fetch_single_race_option_presets_endpoint(monkeypatch) -> None:
+    """単体レース最適化プリセット取得 API が期待構造を返すこと."""
+    monkeypatch.setattr(
+        prediction_service,
+        "_portfolio_params_cache",
+        PortfolioParams(
+            single_race_max_bet_per_race=2400,
+            single_race_max_tickets_total=5,
+            single_race_max_tickets_per_bet_type=3,
+            single_race_min_expected_return_index=1.04,
+            single_race_max_share_per_bet_type=0.55,
+            single_race_min_total_expected_profit_jpy=80,
+        ),
+    )
+    client = TestClient(app)
+    response = client.get("/api/predictions/single-race-options")
+    assert response.status_code == 200
+    body = response.json()
+    assert set(body.keys()) == {"conservative", "standard", "aggressive"}
+    assert body["standard"]["max_bet_per_race"] == 2400
+    assert body["standard"]["max_tickets_total"] == 5
+    assert body["standard"]["max_tickets_per_bet_type"] == 3
+    assert body["standard"]["min_expected_return_index"] == 1.04
+    assert body["standard"]["max_share_per_bet_type"] == 0.55
+    assert body["standard"]["min_total_expected_profit_jpy"] == 80
+
+
+def test_fetch_single_race_option_presets_can_use_env_profile(monkeypatch) -> None:
+    """単体モードのプリセット係数を環境変数から上書きできること."""
+    monkeypatch.setenv(
+        "VANGUARD_SINGLE_RACE_PRESET_PROFILE",
+        """
+conservative_budget_scale = 0.5
+aggressive_budget_scale = 2.0
+conservative_min_profit_floor_jpy = 300
+        """.strip(),
+    )
+    monkeypatch.setattr(
+        prediction_service,
+        "_portfolio_params_cache",
+        PortfolioParams(
+            single_race_max_bet_per_race=2000,
+            single_race_max_tickets_total=5,
+            single_race_max_tickets_per_bet_type=3,
+            single_race_min_expected_return_index=1.04,
+            single_race_max_share_per_bet_type=0.55,
+            single_race_min_total_expected_profit_jpy=80,
+        ),
+    )
+    body = prediction_service.get_single_race_option_presets().model_dump()
+    assert body["conservative"]["max_bet_per_race"] == 1000
+    assert body["aggressive"]["max_bet_per_race"] == 4000
+    assert body["conservative"]["min_total_expected_profit_jpy"] == 300
+
+
+def test_single_race_selector_mode_can_switch_to_milp(monkeypatch) -> None:
+    """selector mode を milp に切り替えた場合に MILP 側結果を返すこと."""
+    monkeypatch.setenv("VANGUARD_SINGLE_RACE_SELECTOR_MODE", "milp")
+    params = PortfolioParams(
+        single_race_max_bet_per_race=300,
+        single_race_max_tickets_total=2,
+        single_race_max_tickets_per_bet_type=2,
+        single_race_max_share_per_bet_type=1.0,
+        single_race_min_expected_return_index=1.0,
+        single_race_min_total_expected_profit_jpy=0,
+    )
+    candidates = [
+        PredictionTicket(
+            race_id="r1",
+            horse_number=1,
+            horse_name="A",
+            bet_type="win",
+            confidence=0.6,
+            expected_return_index=1.4,
+            recommended_bet_unit=300,
+        ),
+        PredictionTicket(
+            race_id="r1",
+            horse_number=2,
+            horse_name="B",
+            bet_type="win",
+            confidence=0.6,
+            expected_return_index=1.7,
+            recommended_bet_unit=100,
+        ),
+        PredictionTicket(
+            race_id="r1",
+            horse_number=3,
+            horse_name="C",
+            bet_type="win",
+            confidence=0.6,
+            expected_return_index=1.7,
+            recommended_bet_unit=100,
+        ),
+    ]
+    selected, objective_score, gate_reasons = prediction_service._select_tickets_by_strategy_mode(
+        candidates=candidates,
+        params=params,
+        strategy_mode="single_race_opt",
+    )
+    assert len(selected) == 2
+    assert objective_score == 140.0
+    assert gate_reasons == ()
 
 
 def test_predict_limited_release_disables_show_wide_outside_target(monkeypatch) -> None:

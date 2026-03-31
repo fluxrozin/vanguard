@@ -1,0 +1,37 @@
+{
+  "report_json": "artifacts/models/p3_5_predictions_redesign/teacher_light_floor07_seed0_20260331/redesign_report.json",
+  "thresholds": {
+    "roi_delta_min": -0.02,
+    "n_bets_ratio_min": 0.9,
+    "p10_delta_min": -0.02,
+    "max_drawdown_delta_min": -0.03
+  },
+  "n_candidates": 4,
+  "n_feasible": 2,
+  "selection_reason": "feasible_max_roi_delta",
+  "selected": {
+    "blend_weight_teacher": 0.7,
+    "teacher_best": {
+      "ev_threshold": 0.0,
+      "slippage_rate": 0.0,
+      "n_bets": 810,
+      "roi_proxy_corrected": 0.6788888888888889,
+      "max_drawdown": -0.024644502303224514,
+      "p10_race_roi": 0.0,
+      "total_profit": -26010.0
+    },
+    "candidate_best": {
+      "ev_threshold": 0.0,
+      "slippage_rate": 0.01,
+      "n_bets": 889,
+      "roi_proxy_corrected": 0.8989066366704164,
+      "max_drawdown": -0.017936547826962454,
+      "p10_race_roi": 0.0,
+      "total_profit": -8987.199999999993
+    },
+    "roi_delta": 0.2200177477815275,
+    "n_bets_ratio": 1.0975308641975308,
+    "p10_delta": 0.0,
+    "max_drawdown_delta": 0.00670795447626206
+  }
+}

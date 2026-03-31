@@ -1,0 +1,71 @@
+{
+  "predictions_path": "artifacts/backtest/unified_opt_best_t67_fsd21_w13/20260330-222617/predictions.csv",
+  "model_mode": "pure_student",
+  "features": [
+    "odds",
+    "popularity"
+  ],
+  "auc": 0.8284919195587813,
+  "logloss": 0.20832293602602717,
+  "teacher_best": {
+    "ev_threshold": 0.0,
+    "slippage_rate": 0.0,
+    "n_bets": 850,
+    "roi_proxy_corrected": 0.9436470588235294,
+    "max_drawdown": -0.01424871751619849,
+    "p10_race_roi": 0.0,
+    "total_profit": -4790.0
+  },
+  "best_candidate": {
+    "blend_weight_teacher": 0.0,
+    "teacher_best": {
+      "ev_threshold": 0.0,
+      "slippage_rate": 0.0,
+      "n_bets": 850,
+      "roi_proxy_corrected": 0.9436470588235294,
+      "max_drawdown": -0.01424871751619849,
+      "p10_race_roi": 0.0,
+      "total_profit": -4790.0
+    },
+    "candidate_best": {
+      "ev_threshold": 0.08,
+      "slippage_rate": 0.0,
+      "n_bets": 1448,
+      "roi_proxy_corrected": 0.8736878453038674,
+      "max_drawdown": -0.046443708023167767,
+      "p10_race_roi": 0.0,
+      "total_profit": -18290.0
+    },
+    "roi_delta": -0.06995921351966194,
+    "n_bets_ratio": 1.703529411764706,
+    "p10_delta": 0.0,
+    "max_drawdown_delta": -0.03219499050696928
+  },
+  "all_candidates": [
+    {
+      "blend_weight_teacher": 0.0,
+      "teacher_best": {
+        "ev_threshold": 0.0,
+        "slippage_rate": 0.0,
+        "n_bets": 850,
+        "roi_proxy_corrected": 0.9436470588235294,
+        "max_drawdown": -0.01424871751619849,
+        "p10_race_roi": 0.0,
+        "total_profit": -4790.0
+      },
+      "candidate_best": {
+        "ev_threshold": 0.08,
+        "slippage_rate": 0.0,
+        "n_bets": 1448,
+        "roi_proxy_corrected": 0.8736878453038674,
+        "max_drawdown": -0.046443708023167767,
+        "p10_race_roi": 0.0,
+        "total_profit": -18290.0
+      },
+      "roi_delta": -0.06995921351966194,
+      "n_bets_ratio": 1.703529411764706,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": -0.03219499050696928
+    }
+  ]
+}

@@ -125,6 +125,7 @@ class RaceDetail(BaseModel):
     race_name: str
     race_number: int
     race_date: datetime.date
+    start_time: str = "--:--"
     course_name: str
     track_type: str
     distance: int

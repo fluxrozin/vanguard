@@ -1,0 +1,71 @@
+{
+  "predictions_path": "artifacts/backtest/unified_opt_best_t67_fsd21_seed456/20260322-154215/predictions.csv",
+  "model_mode": "pure_student",
+  "features": [
+    "odds",
+    "popularity"
+  ],
+  "auc": 0.8298017198350907,
+  "logloss": 0.20777340298365948,
+  "teacher_best": {
+    "ev_threshold": 0.1,
+    "slippage_rate": 0.03,
+    "n_bets": 115,
+    "roi_proxy_corrected": 0.944695652173913,
+    "max_drawdown": -0.007301460292058411,
+    "p10_race_roi": 0.0,
+    "total_profit": -636.0
+  },
+  "best_candidate": {
+    "blend_weight_teacher": 0.0,
+    "teacher_best": {
+      "ev_threshold": 0.1,
+      "slippage_rate": 0.03,
+      "n_bets": 115,
+      "roi_proxy_corrected": 0.944695652173913,
+      "max_drawdown": -0.007301460292058411,
+      "p10_race_roi": 0.0,
+      "total_profit": -636.0
+    },
+    "candidate_best": {
+      "ev_threshold": 0.05,
+      "slippage_rate": 0.0,
+      "n_bets": 1473,
+      "roi_proxy_corrected": 0.8782077393075356,
+      "max_drawdown": -0.034125957616157596,
+      "p10_race_roi": 0.0,
+      "total_profit": -17940.0
+    },
+    "roi_delta": -0.06648791286637745,
+    "n_bets_ratio": 12.808695652173913,
+    "p10_delta": 0.0,
+    "max_drawdown_delta": -0.026824497324099184
+  },
+  "all_candidates": [
+    {
+      "blend_weight_teacher": 0.0,
+      "teacher_best": {
+        "ev_threshold": 0.1,
+        "slippage_rate": 0.03,
+        "n_bets": 115,
+        "roi_proxy_corrected": 0.944695652173913,
+        "max_drawdown": -0.007301460292058411,
+        "p10_race_roi": 0.0,
+        "total_profit": -636.0
+      },
+      "candidate_best": {
+        "ev_threshold": 0.05,
+        "slippage_rate": 0.0,
+        "n_bets": 1473,
+        "roi_proxy_corrected": 0.8782077393075356,
+        "max_drawdown": -0.034125957616157596,
+        "p10_race_roi": 0.0,
+        "total_profit": -17940.0
+      },
+      "roi_delta": -0.06648791286637745,
+      "n_bets_ratio": 12.808695652173913,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": -0.026824497324099184
+    }
+  ]
+}

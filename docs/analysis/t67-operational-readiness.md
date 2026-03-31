@@ -171,7 +171,7 @@ uv run python -m vanguard.analysis.build_meta_dataset \
 ### B-2. 本番同等（中期）
 
 - **案1（推論パス拡張）**: **実装済み（2026-03-24）** — `profitability_runner` が `stage1_ranker.joblib` と `stage1_ranking_aux.json` を保存し、`inference_engine.predict_race` が **非アンサンブル + `ranking_aux_mode=blend`** のときに `run_walk_forward` と同式でブレンドする。**CatBoost アンサンブル併用**の正本では引き続きバンドル非保存である。
-- **案2（蒸留・単一モデル化）**: 未着手。ブレンド後を 1 本の LGBM で近似する場合の検討用。
+- **案2（蒸留・単一モデル化）**: 進行中（2026-03-31）。`P3-5` で predictions ベース再設計と可変重み方針を確定し、`P3-6 Step4` まで完了した（週次 PoC + 複数週検証 + 導入週監査ゲート）。運用判定は `mean_n_bets_ratio>=0.5`・`additional_stop_weeks<=0` を採用し、導入週以降の可変重み監査（`dynamic_monitoring_from_week`）で追跡する。
 
 **運用上の残タスク**:
 

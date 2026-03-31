@@ -1,0 +1,285 @@
+{
+  "generated_at": "2026-03-31T09:08:21.066997+00:00",
+  "portfolio_config_path": "artifacts/portfolio_opt/best_portfolio_config.toml",
+  "weights": [
+    1.0
+  ],
+  "selector_modes": [
+    "greedy",
+    "milp"
+  ],
+  "runs": [
+    {
+      "predictions_path": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_p24_stepa_rank_only_2025/20260331-094607/predictions.csv",
+      "lgbm_weight": 1.0,
+      "selector_mode": "greedy",
+      "summary": {
+        "n_races": 300,
+        "bet_rate": 1.0,
+        "mean_objective_score": 634.7054666666667,
+        "median_objective_score": 598.99,
+        "p10_objective_score": 351.396,
+        "mean_expected_profit_sum": 634.7054666666667,
+        "mean_expected_profit_p10": 64.905,
+        "mean_ticket_count": 4.8566666666666665,
+        "mean_concentration_share": 0.6867405002405002,
+        "gate_pass_rate": 1.0
+      }
+    },
+    {
+      "predictions_path": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_p24_stepa_rank_only_2025/20260331-094607/predictions.csv",
+      "lgbm_weight": 1.0,
+      "selector_mode": "milp",
+      "summary": {
+        "n_races": 300,
+        "bet_rate": 1.0,
+        "mean_objective_score": 634.7054666666667,
+        "median_objective_score": 598.99,
+        "p10_objective_score": 351.396,
+        "mean_expected_profit_sum": 634.7054666666667,
+        "mean_expected_profit_p10": 64.905,
+        "mean_ticket_count": 4.8566666666666665,
+        "mean_concentration_share": 0.6867405002405002,
+        "gate_pass_rate": 1.0
+      }
+    },
+    {
+      "predictions_path": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_p24_stepb_catboost_blend_2025/20260331-095847/predictions.csv",
+      "lgbm_weight": 1.0,
+      "selector_mode": "greedy",
+      "summary": {
+        "n_races": 300,
+        "bet_rate": 1.0,
+        "mean_objective_score": 574.0946,
+        "median_objective_score": 529.825,
+        "p10_objective_score": 345.969,
+        "mean_expected_profit_sum": 574.0946,
+        "mean_expected_profit_p10": 68.77061666666668,
+        "mean_ticket_count": 4.616666666666666,
+        "mean_concentration_share": 0.7248290043290043,
+        "gate_pass_rate": 1.0
+      }
+    },
+    {
+      "predictions_path": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_p24_stepb_catboost_blend_2025/20260331-095847/predictions.csv",
+      "lgbm_weight": 1.0,
+      "selector_mode": "milp",
+      "summary": {
+        "n_races": 300,
+        "bet_rate": 1.0,
+        "mean_objective_score": 574.0946,
+        "median_objective_score": 529.825,
+        "p10_objective_score": 345.969,
+        "mean_expected_profit_sum": 574.0946,
+        "mean_expected_profit_p10": 68.77061666666668,
+        "mean_ticket_count": 4.616666666666666,
+        "mean_concentration_share": 0.7248290043290043,
+        "gate_pass_rate": 1.0
+      }
+    },
+    {
+      "predictions_path": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_p24_stepc_catboost_independent_2025/20260331-100944/predictions.csv",
+      "lgbm_weight": 1.0,
+      "selector_mode": "greedy",
+      "summary": {
+        "n_races": 300,
+        "bet_rate": 1.0,
+        "mean_objective_score": 634.7054666666667,
+        "median_objective_score": 598.99,
+        "p10_objective_score": 351.396,
+        "mean_expected_profit_sum": 634.7054666666667,
+        "mean_expected_profit_p10": 64.905,
+        "mean_ticket_count": 4.8566666666666665,
+        "mean_concentration_share": 0.6867405002405002,
+        "gate_pass_rate": 1.0
+      }
+    },
+    {
+      "predictions_path": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_p24_stepc_catboost_independent_2025/20260331-100944/predictions.csv",
+      "lgbm_weight": 1.0,
+      "selector_mode": "milp",
+      "summary": {
+        "n_races": 300,
+        "bet_rate": 1.0,
+        "mean_objective_score": 634.7054666666667,
+        "median_objective_score": 598.99,
+        "p10_objective_score": 351.396,
+        "mean_expected_profit_sum": 634.7054666666667,
+        "mean_expected_profit_p10": 64.905,
+        "mean_ticket_count": 4.8566666666666665,
+        "mean_concentration_share": 0.6867405002405002,
+        "gate_pass_rate": 1.0
+      }
+    },
+    {
+      "predictions_path": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_p24_stepd_catboost_blend_w070_2025/20260331-101924/predictions.csv",
+      "lgbm_weight": 1.0,
+      "selector_mode": "greedy",
+      "summary": {
+        "n_races": 300,
+        "bet_rate": 1.0,
+        "mean_objective_score": 598.8424333333334,
+        "median_objective_score": 565.855,
+        "p10_objective_score": 345.368,
+        "mean_expected_profit_sum": 598.8424333333334,
+        "mean_expected_profit_p10": 68.91764,
+        "mean_ticket_count": 4.696666666666666,
+        "mean_concentration_share": 0.7122852332852332,
+        "gate_pass_rate": 1.0
+      }
+    },
+    {
+      "predictions_path": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_p24_stepd_catboost_blend_w070_2025/20260331-101924/predictions.csv",
+      "lgbm_weight": 1.0,
+      "selector_mode": "milp",
+      "summary": {
+        "n_races": 300,
+        "bet_rate": 1.0,
+        "mean_objective_score": 598.8424333333334,
+        "median_objective_score": 565.855,
+        "p10_objective_score": 345.368,
+        "mean_expected_profit_sum": 598.8424333333334,
+        "mean_expected_profit_p10": 68.91764,
+        "mean_ticket_count": 4.696666666666666,
+        "mean_concentration_share": 0.7122852332852332,
+        "gate_pass_rate": 1.0
+      }
+    },
+    {
+      "predictions_path": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_p24_stepd_catboost_blend_w080_2025/20260331-102708/predictions.csv",
+      "lgbm_weight": 1.0,
+      "selector_mode": "greedy",
+      "summary": {
+        "n_races": 300,
+        "bet_rate": 1.0,
+        "mean_objective_score": 611.3299333333333,
+        "median_objective_score": 574.26,
+        "p10_objective_score": 346.961,
+        "mean_expected_profit_sum": 611.3299333333333,
+        "mean_expected_profit_p10": 66.88695,
+        "mean_ticket_count": 4.75,
+        "mean_concentration_share": 0.7016801346801346,
+        "gate_pass_rate": 1.0
+      }
+    },
+    {
+      "predictions_path": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_p24_stepd_catboost_blend_w080_2025/20260331-102708/predictions.csv",
+      "lgbm_weight": 1.0,
+      "selector_mode": "milp",
+      "summary": {
+        "n_races": 300,
+        "bet_rate": 1.0,
+        "mean_objective_score": 611.3299333333333,
+        "median_objective_score": 574.26,
+        "p10_objective_score": 346.961,
+        "mean_expected_profit_sum": 611.3299333333333,
+        "mean_expected_profit_p10": 66.88695,
+        "mean_ticket_count": 4.75,
+        "mean_concentration_share": 0.7016801346801346,
+        "gate_pass_rate": 1.0
+      }
+    },
+    {
+      "predictions_path": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_p24_stepd_catboost_blend_w090_2025/20260331-103545/predictions.csv",
+      "lgbm_weight": 1.0,
+      "selector_mode": "greedy",
+      "summary": {
+        "n_races": 300,
+        "bet_rate": 1.0,
+        "mean_objective_score": 621.0746333333334,
+        "median_objective_score": 582.26,
+        "p10_objective_score": 361.49,
+        "mean_expected_profit_sum": 621.0746333333334,
+        "mean_expected_profit_p10": 65.52398666666667,
+        "mean_ticket_count": 4.8,
+        "mean_concentration_share": 0.6937465127465127,
+        "gate_pass_rate": 1.0
+      }
+    },
+    {
+      "predictions_path": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_p24_stepd_catboost_blend_w090_2025/20260331-103545/predictions.csv",
+      "lgbm_weight": 1.0,
+      "selector_mode": "milp",
+      "summary": {
+        "n_races": 300,
+        "bet_rate": 1.0,
+        "mean_objective_score": 621.0746333333334,
+        "median_objective_score": 582.26,
+        "p10_objective_score": 361.49,
+        "mean_expected_profit_sum": 621.0746333333334,
+        "mean_expected_profit_p10": 65.52398666666667,
+        "mean_ticket_count": 4.8,
+        "mean_concentration_share": 0.6937465127465127,
+        "gate_pass_rate": 1.0
+      }
+    },
+    {
+      "predictions_path": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_p24_stepe_catboost_blend_w098_2025/20260331-111713/predictions.csv",
+      "lgbm_weight": 1.0,
+      "selector_mode": "greedy",
+      "summary": {
+        "n_races": 300,
+        "bet_rate": 1.0,
+        "mean_objective_score": 633.5652666666667,
+        "median_objective_score": 591.01,
+        "p10_objective_score": 351.17199999999997,
+        "mean_expected_profit_sum": 633.5652666666667,
+        "mean_expected_profit_p10": 64.71945666666666,
+        "mean_ticket_count": 4.846666666666667,
+        "mean_concentration_share": 0.6893364598364599,
+        "gate_pass_rate": 1.0
+      }
+    },
+    {
+      "predictions_path": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_p24_stepe_catboost_blend_w098_2025/20260331-111713/predictions.csv",
+      "lgbm_weight": 1.0,
+      "selector_mode": "milp",
+      "summary": {
+        "n_races": 300,
+        "bet_rate": 1.0,
+        "mean_objective_score": 633.5652666666667,
+        "median_objective_score": 591.01,
+        "p10_objective_score": 351.17199999999997,
+        "mean_expected_profit_sum": 633.5652666666667,
+        "mean_expected_profit_p10": 64.71945666666666,
+        "mean_ticket_count": 4.846666666666667,
+        "mean_concentration_share": 0.6893364598364599,
+        "gate_pass_rate": 1.0
+      }
+    },
+    {
+      "predictions_path": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_p24_stepe_catboost_blend_w098_w13/20260331-114500/predictions.csv",
+      "lgbm_weight": 1.0,
+      "selector_mode": "greedy",
+      "summary": {
+        "n_races": 300,
+        "bet_rate": 1.0,
+        "mean_objective_score": 633.2130000000001,
+        "median_objective_score": 595.3,
+        "p10_objective_score": 358.902,
+        "mean_expected_profit_sum": 633.2130000000001,
+        "mean_expected_profit_p10": 64.75994666666666,
+        "mean_ticket_count": 4.8566666666666665,
+        "mean_concentration_share": 0.6893920153920153,
+        "gate_pass_rate": 1.0
+      }
+    },
+    {
+      "predictions_path": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_p24_stepe_catboost_blend_w098_w13/20260331-114500/predictions.csv",
+      "lgbm_weight": 1.0,
+      "selector_mode": "milp",
+      "summary": {
+        "n_races": 300,
+        "bet_rate": 1.0,
+        "mean_objective_score": 633.2130000000001,
+        "median_objective_score": 595.3,
+        "p10_objective_score": 358.902,
+        "mean_expected_profit_sum": 633.2130000000001,
+        "mean_expected_profit_p10": 64.75994666666666,
+        "mean_ticket_count": 4.8566666666666665,
+        "mean_concentration_share": 0.6893920153920153,
+        "gate_pass_rate": 1.0
+      }
+    }
+  ]
+}

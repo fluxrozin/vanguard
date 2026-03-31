@@ -573,6 +573,85 @@ docker compose up -d
 `artifacts/` ディレクトリは読み取り専用（`:ro`）でマウントされるため、
 コンテナ内からモデルファイルが変更されることはない。
 
+### 13.4 UI 予測モード運用（long_horizon / single_race_opt）
+
+Web UI の予測実行は `strategy_mode` を受け付ける。運用上の扱いは次を正本とする。
+
+1. `long_horizon`:
+   - 既定モードである
+   - 週次運用と同系統の制約（生存性重視）でチケット選抜する
+2. `single_race_opt`:
+   - 対象レース単体の期待利益最大化を優先するモードである
+   - `objective_score` は期待利益（円）として表示する
+   - 予算上限は `single_race_max_bet_per_race` を使用し、`max_bet_per_race` とは独立に扱う
+3. 判定境界:
+   - `single_race_opt` の結果は UI 上の単体判断用とする
+   - 週次停止判定（`progress.json` / `mvp_weekly/*.json`）へは直接混入しないこと
+
+4. UI オプション運用:
+   - `single_race_opt` 選択時のみ詳細オプションを表示する
+   - 入力項目は `max_bet_per_race`, `max_tickets_total`, `max_tickets_per_bet_type`, `min_expected_return_index`, `max_share_per_bet_type`, `min_total_expected_profit_jpy` とする
+   - クライアント側で境界値検証を実施し、無効値は API 呼び出し前に抑止する
+5. プリセット運用:
+   - `保守 / 標準 / 攻め` は `GET /api/predictions/single-race-options` を正本として取得する
+   - API 取得失敗時のみ UI 内のフォールバック値を利用する
+   - 係数調整は `VANGUARD_SINGLE_RACE_PRESET_PROFILE`（TOML 文字列）で実施する
+6. 監査時の確認項目:
+   - `strategy_summary.strategy_mode` が UI 選択値と一致すること
+   - `strategy_summary.objective_name` / `objective_score` がモード期待どおりであること
+   - `single_race_opt` 実行時の `budget_per_race` が `single_race_max_bet_per_race` 系列で解決されること
+   - `single_race_opt` 実行ログに `selector_mode` / `expected_profit_*` / `concentration_share` / `gate_reasons` が出力されること
+
+7. 定例比較コマンド:
+   - マトリクス比較:
+     `uv run task analysis:single-race-opt-experiments -- --predictions <pred1.csv> <pred2.csv> --lgbm-weights "1.0,0.98,0.95,0.90" --selector-modes "greedy,milp"`
+   - shadow ガードレール検証:
+     `uv run task analysis:validate-single-race-shadow-guardrails -- --primary-progress-path <primary_progress.json> --shadow-progress-path <shadow_progress.json> --output-json <report.json>`
+   - 可変重み接続（`P3-6`）監査付き:
+     `uv run task analysis:validate-single-race-shadow-guardrails -- --primary-progress-path <primary_progress.json> --shadow-progress-path <shadow_progress.json> --require-dynamic-blend-monitoring --expected-selector-mode milp --output-json <report.json>`
+   - 週単位 `n_bets` 下限も併用する場合:
+     `uv run task analysis:validate-single-race-shadow-guardrails -- --primary-progress-path <primary_progress.json> --shadow-progress-path <shadow_progress.json> --min-n-bets-ratio 0.5 --min-weekly-n-bets-ratio 0.5 --max-low-n-bets-ratio-weeks 2 --output-json <report.json>`
+   - `P3-5` 研究トラック（依存削減の段階化）:
+     `uv run python scripts/run_p3_5_predictions_redesign.py --model-mode teacher_aux_blend --aux-feature-profile light --teacher-weight-floor 0.7 --objective-mode roi --predictions-path <predictions.csv> --seed <seed> --output-dir <out_dir>`
+   - `P3-5` 上記 run の選定監査:
+     `uv run python scripts/select_p3_6_dynamic_blend_weight.py --report-json <out_dir>/redesign_report.json --output-json <out_dir>/dynamic_weight_selection.json`
+   - 複数週判定時は `--min-n-bets-ratio` を明示し、同一閾値で比較を固定する
+   - 週単位の落ち込みも監視する場合は `--min-weekly-n-bets-ratio` と `--max-low-n-bets-ratio-weeks` を併用する
+   - 可変重み監査の導入週を跨ぐ場合は `--dynamic-monitoring-from-week <YYYYwWW>` を指定し、導入前週を coverage 判定から除外する
+8. 段階導入ログ運用:
+   - 週次サマリ出力時に `--single-race-selector-mode {greedy|milp}` を指定し、`mvp_weekly/<week>.json` の `single_race_opt_monitoring.selector_mode` を証跡として残す
+   - `P3-6` 可変重みを併用する週は `--dynamic-blend-selection-path <dynamic_weight_selection.json>` も指定し、`mvp_weekly/<week>.json` の `dynamic_blend_monitoring` に選定結果を残す
+   - 可変重みレポートから当週選定を自動生成する場合は `--dynamic-blend-report-path <redesign_report.json>` を指定する
+   - 例:
+     `uv run python scripts/run_weekly_pipeline.py --week-label 2026w12 --run-config-path <primary.toml> --shadow-config-path <shadow.toml> --single-race-selector-mode milp --continue-on-primary-stop`
+9. 次週判定テンプレート（StepE-8b / P2-7 Step5 共通）:
+   - 実行:
+     `uv run task analysis:run-weekly-pipeline -- --week-label "<YYYYwWW>" --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" --single-race-selector-mode milp --count-for-cg1`
+   - 単週最終ゲート（`P3-6` + 週単位 `n_bets` 監査）:
+     `uv run python scripts/validate_single_race_shadow_guardrails.py --primary-progress-path artifacts/monitoring/mvp_weekly/progress.json --shadow-progress-path artifacts/monitoring/mvp_weekly/progress.json --week-from "<YYYYwWW>" --week-to "<YYYYwWW>" --require-dynamic-blend-monitoring --dynamic-monitoring-from-week "<YYYYwWW>" --expected-selector-mode milp --min-n-bets-ratio 0.5 --min-weekly-n-bets-ratio 0.5 --max-low-n-bets-ratio-weeks 2 --output-json artifacts/monitoring/mvp_weekly/single_race_shadow_guardrail_validation_<YYYYwWW>_final_gate_weekly_cap.json`
+   - 複数週監査（導入前週を含む比較）:
+     `uv run python scripts/validate_single_race_shadow_guardrails.py --primary-progress-path artifacts/monitoring/mvp_weekly/primary_opscheck/progress_primary_opscheck.json --shadow-progress-path artifacts/monitoring/mvp_weekly/stepe_opscheck/progress_stepe_opscheck.json --week-from 2026w06 --week-to 2026w13 --min-n-bets-ratio 0.5 --min-weekly-n-bets-ratio 0.5 --max-low-n-bets-ratio-weeks 2 --output-json artifacts/monitoring/mvp_weekly/single_race_shadow_guardrail_validation_2026w06_w13_p36_weekly_cap.json`
+   - 判定:
+     - `mvp_weekly/<YYYYwWW>.json` の `recommended_action` が `continue` または `shrink` であること
+     - `rollback_reason` が `*_streak`（stop 系）へ再遷移していないこと
+     - `single_race_opt_monitoring.selector_mode=milp` が記録されること
+     - `P3-6` 週は `dynamic_blend_monitoring.selection_available=true` かつ `selected_weight` が記録されること
+     - 週単位監査を併用する場合は `low_n_bets_ratio_weeks <= 2`（`min_weekly_n_bets_ratio=0.5` 基準）であること
+   - ヘルスチェック:
+     `uv run task analysis:check-weekly-operation-status -- --week-label "<YYYYwWW>"`
+   - 合格条件:
+     - `operation_healthcheck.pass=true`
+     - `single_race_shadow_guardrail_validation` で `long_horizon` 側の回帰劣化が検出されないこと
+   - 不合格時の扱い:
+     - primary/StepE 併走を継続し、`guardrail_reasons` と `n_bets_not_too_low` を重点監視する
+     - `docs/analysis/evidence/single-race-step5-rollout-prep-20260331.md` に NG 理由と対応方針を追記する
+
+補足:
+
+- 経緯、設計判断、実装差分、残タスクの詳細は `docs/analysis/evidence/single-race-mode-integration-20260331.md` を一次参照とする。
+- 段階導入（`P2-7 Step5`）の実行テンプレートと監査チェックは
+  `docs/analysis/evidence/single-race-step5-rollout-prep-20260331.md` を一次参照とする。
+
 ## 14. 変更管理
 
 以下の変更時は同時更新を必須とする。

@@ -1,0 +1,57 @@
+{
+  "n_runs": 5,
+  "n_pass": 5,
+  "pass_rate": 1.0,
+  "mean_roi_delta": 0.1493385656406367,
+  "median_roi_delta": 0.15590040257228,
+  "min_roi_delta": 0.05295975827496224,
+  "max_roi_delta": 0.22149080990940617,
+  "mean_n_bets_ratio": 1.3683547596421188,
+  "rows": [
+    {
+      "run": "unified_opt_best_t67_fsd21_seed0",
+      "chosen_weight": 0.4,
+      "roi_delta": 0.14736229594523442,
+      "n_bets_ratio": 1.0419753086419754,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": 0.007730557139838352,
+      "pass": true
+    },
+    {
+      "run": "unified_opt_best_t67_fsd21_seed123",
+      "chosen_weight": 0.0,
+      "roi_delta": 0.05295975827496224,
+      "n_bets_ratio": 1.4239802224969098,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": -0.014492356079953854,
+      "pass": true
+    },
+    {
+      "run": "unified_opt_best_t67_fsd21_seed42",
+      "chosen_weight": 0.3,
+      "roi_delta": 0.22149080990940617,
+      "n_bets_ratio": 1.1352009744214373,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": -0.003788498570599437,
+      "pass": true
+    },
+    {
+      "run": "unified_opt_best_t67_fsd21_seed456",
+      "chosen_weight": 0.9,
+      "roi_delta": 0.16897956150130067,
+      "n_bets_ratio": 2.034782608695652,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": -0.0031706324293879155,
+      "pass": true
+    },
+    {
+      "run": "unified_opt_best_t67_fsd21_seed7",
+      "chosen_weight": 0.8,
+      "roi_delta": 0.15590040257228,
+      "n_bets_ratio": 1.2058346839546192,
+      "p10_delta": 0.0,
+      "max_drawdown_delta": -0.006810093025051915,
+      "pass": true
+    }
+  ]
+}

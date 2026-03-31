@@ -426,6 +426,41 @@ def _parse_args() -> argparse.Namespace:
             "週次比較レポート(未スキップ時)と shadow 実行を続行する(A/B 監査用)"
         ),
     )
+    parser.add_argument(
+        "--single-race-selector-mode",
+        default="",
+        choices=["", "greedy", "milp"],
+        help="single_race_opt 段階導入時に週次サマリへ記録する selector mode。",
+    )
+    parser.add_argument(
+        "--dynamic-blend-selection-path",
+        default="",
+        help="P3-6 可変重み選定 JSON パス。指定時はその内容を週次サマリへ記録する。",
+    )
+    parser.add_argument(
+        "--dynamic-blend-report-path",
+        default="",
+        help="P3-6 可変重みレポート JSON。指定時は selector script を実行して選定 JSON を生成する。",
+    )
+    parser.add_argument(
+        "--dynamic-blend-selector-script",
+        default="scripts/select_p3_6_dynamic_blend_weight.py",
+        help="P3-6 可変重み選定スクリプトのパス。",
+    )
+    parser.add_argument("--dynamic-blend-roi-delta-min", type=float, default=-0.02, help="可変重み選定の ROI 差分下限")
+    parser.add_argument(
+        "--dynamic-blend-n-bets-ratio-min",
+        type=float,
+        default=0.9,
+        help="可変重み選定の件数比下限",
+    )
+    parser.add_argument("--dynamic-blend-p10-delta-min", type=float, default=-0.02, help="可変重み選定の p10 差分下限")
+    parser.add_argument(
+        "--dynamic-blend-max-drawdown-delta-min",
+        type=float,
+        default=-0.03,
+        help="可変重み選定の DD 差分下限",
+    )
     return parser.parse_args()
 
 
@@ -477,6 +512,8 @@ def _run_weekly_summary(
     warn_bet_size_scale: float,
     count_for_cg1: bool,
     metrics_by_bet_type_path: Path | None = None,
+    single_race_selector_mode: str = "",
+    dynamic_blend_selection_path: Path | None = None,
 ) -> Path:
     cmd = [
         "uv",
@@ -501,8 +538,61 @@ def _run_weekly_summary(
         cmd.append("--count-for-cg1")
     if metrics_by_bet_type_path is not None:
         cmd.extend(["--metrics-by-bet-type-path", str(metrics_by_bet_type_path)])
+    if single_race_selector_mode.strip():
+        cmd.extend(["--single-race-selector-mode", single_race_selector_mode.strip()])
+    if dynamic_blend_selection_path is not None:
+        cmd.extend(["--dynamic-blend-selection-path", str(dynamic_blend_selection_path)])
     _run_command(cmd)
     return Path("artifacts/monitoring/mvp_weekly") / f"{week_label}.json"
+
+
+def _resolve_dynamic_blend_selection_path(
+    *,
+    args: argparse.Namespace,
+    week_label: str,
+) -> Path | None:
+    selection_raw = str(args.dynamic_blend_selection_path).strip()
+    if selection_raw:
+        selection_path = Path(selection_raw)
+        if not selection_path.exists():
+            msg = f"dynamic blend selection が存在しない: {selection_path}"
+            raise FileNotFoundError(msg)
+        return selection_path
+
+    report_raw = str(args.dynamic_blend_report_path).strip()
+    if not report_raw:
+        return None
+    report_path = Path(report_raw)
+    if not report_path.exists():
+        msg = f"dynamic blend report が存在しない: {report_path}"
+        raise FileNotFoundError(msg)
+
+    selector_script = Path(str(args.dynamic_blend_selector_script))
+    if not selector_script.exists():
+        msg = f"dynamic blend selector script が存在しない: {selector_script}"
+        raise FileNotFoundError(msg)
+
+    output_path = Path("artifacts/monitoring/mvp_weekly") / f"{week_label}_dynamic_weight_selection.json"
+    cmd = [
+        "uv",
+        "run",
+        "python",
+        str(selector_script),
+        "--report-json",
+        str(report_path),
+        "--roi-delta-min",
+        str(float(args.dynamic_blend_roi_delta_min)),
+        "--n-bets-ratio-min",
+        str(float(args.dynamic_blend_n_bets_ratio_min)),
+        "--p10-delta-min",
+        str(float(args.dynamic_blend_p10_delta_min)),
+        "--max-drawdown-delta-min",
+        str(float(args.dynamic_blend_max_drawdown_delta_min)),
+        "--output-json",
+        str(output_path),
+    ]
+    _run_command(cmd)
+    return output_path
 
 
 def _load_meta_runner_config(path: Path) -> WeeklyPipelineConfig:
@@ -1011,6 +1101,7 @@ def main() -> None:
         week_label=args.week_label,
         run_config_path=run_config_path,
     )
+    dynamic_blend_selection_path = _resolve_dynamic_blend_selection_path(args=args, week_label=args.week_label)
     primary = _run_weekly_variant(
         week_label=args.week_label,
         run_config_path=run_config_path,
@@ -1049,6 +1140,8 @@ def main() -> None:
         warn_bet_size_scale=float(args.warn_bet_size_scale),
         count_for_cg1=bool(args.count_for_cg1),
         metrics_by_bet_type_path=metrics_by_bet_type_path,
+        single_race_selector_mode=str(args.single_race_selector_mode),
+        dynamic_blend_selection_path=dynamic_blend_selection_path,
     )
     try:
         _assert_operation_not_stopped(weekly_summary_path=weekly_summary_path)
@@ -1073,6 +1166,8 @@ def main() -> None:
                 cf_ref=float(args.cf_ref),
                 warn_bet_size_scale=float(args.warn_bet_size_scale),
                 count_for_cg1=False,
+                single_race_selector_mode=str(args.single_race_selector_mode),
+                dynamic_blend_selection_path=dynamic_blend_selection_path,
             )
             _assert_operation_not_stopped(weekly_summary_path=rollback_weekly_summary_path)
             logger.info(

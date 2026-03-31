@@ -9,6 +9,7 @@ import type {
   RaceDetail,
   RaceSummary,
   RefreshRaceResponse,
+  SingleRaceOptionPresetsResponse,
 } from "./types";
 
 const API_BASE =
@@ -127,6 +128,7 @@ export function predictRace(
     use_latest_data: req.use_latest_data ?? true,
     allow_fallback: req.allow_fallback ?? true,
     strategy_mode: req.strategy_mode ?? "long_horizon",
+    single_race_overrides: req.single_race_overrides,
     idempotency_key: req.idempotency_key ?? null,
   };
   return postJson<PredictRaceRequest, PredictRaceAccepted>(
@@ -153,6 +155,12 @@ export function fetchPredictionByVersion(
 ): Promise<LatestPredictionResponse> {
   return fetchJson<LatestPredictionResponse>(
     `/races/${raceId}/prediction/${encodeURIComponent(predictionVersion)}`,
+  );
+}
+
+export function fetchSingleRaceOptionPresets(): Promise<SingleRaceOptionPresetsResponse> {
+  return fetchJson<SingleRaceOptionPresetsResponse>(
+    "/predictions/single-race-options",
   );
 }
 

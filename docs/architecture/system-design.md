@@ -604,6 +604,48 @@ uv run task analysis:run-weekly-pipeline -- \
   --count-for-cg1
 ```
 
+`single_race_opt` の段階導入監査（`P2-7 Step5`）では、次を追加する。
+
+```bash
+uv run python scripts/run_weekly_pipeline.py \
+  --week-label "<YYYYwWW>" \
+  --run-config-path "<PRIMARY_TOML>" \
+  --shadow-config-path "<SHADOW_TOML>" \
+  --single-race-selector-mode "milp" \
+  --continue-on-primary-stop
+```
+
+監査時の確認順:
+
+1. 週次 JSON（`artifacts/monitoring/mvp_weekly/<week>.json`）の `single_race_opt_monitoring.selector_mode`
+2. 同 JSON の `operation_recommendation`, `rollback_status`, `no_bet_rate`
+3. `validate-single-race-shadow-guardrails` の `additional_stop_weeks`, `mean_n_bets_ratio`, `mean_no_bet_rate_delta`
+
+最小 JSON 例（`mvp_weekly/<week>.json` の監査対象部分）:
+
+```json
+{
+  "week_label": "2026w12",
+  "single_race_opt_monitoring": {
+    "selector_mode": "milp"
+  },
+  "operation_recommendation": {
+    "action": "continue",
+    "recommended_bet_size_scale": 1.0,
+    "reason": "cf_drift_status_ok"
+  },
+  "rollback_status": "ok",
+  "no_bet_rate": 0.12
+}
+```
+
+監査上は、`selector_mode` が投入値と一致することを起点に、
+同一ファイル内の運用判定（`operation_recommendation`, `rollback_status`, `no_bet_rate`）と
+shadow 検証結果を突合すること。
+
+段階導入フローの詳細証跡は
+`docs/analysis/evidence/single-race-step5-rollout-prep-20260331.md` を正本とする。
+
 単勝バックテスト正本 Trial 67 のオッズ帯に揃えた**研究用**週次レーンは `configs/backtest/meta_model_weekly_phase_d_t67_odds_alignment.toml` 等を参照する（`phase-d-alignment.md`）。
 
 ### 10.10 次段MVP実行計画（完了・歴史記録）

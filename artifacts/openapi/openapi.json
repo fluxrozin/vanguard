@@ -173,6 +173,28 @@
         }
       }
     },
+    "/api/predictions/single-race-options": {
+      "get": {
+        "tags": [
+          "predictions"
+        ],
+        "summary": "Fetch Single Race Option Presets",
+        "description": "単体レース最適化モードのプリセット一覧を取得する.",
+        "operationId": "fetch_single_race_option_presets_api_predictions_single_race_options_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleRaceOptionPresetsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/races/{race_id}/refresh": {
       "post": {
         "tags": [
@@ -855,6 +877,16 @@
             ],
             "title": "Strategy Mode",
             "default": "long_horizon"
+          },
+          "single_race_overrides": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SingleRaceOverrides"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "idempotency_key": {
             "anyOf": [
@@ -1689,6 +1721,153 @@
         ],
         "title": "RefreshRaceResponse",
         "description": "最新データ再同期レスポンス."
+      },
+      "SingleRaceOptionPreset": {
+        "properties": {
+          "max_bet_per_race": {
+            "type": "integer",
+            "minimum": 100.0,
+            "title": "Max Bet Per Race"
+          },
+          "max_tickets_total": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Max Tickets Total"
+          },
+          "max_tickets_per_bet_type": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Max Tickets Per Bet Type"
+          },
+          "min_expected_return_index": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Min Expected Return Index"
+          },
+          "max_share_per_bet_type": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Max Share Per Bet Type"
+          },
+          "min_total_expected_profit_jpy": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Min Total Expected Profit Jpy"
+          }
+        },
+        "type": "object",
+        "required": [
+          "max_bet_per_race",
+          "max_tickets_total",
+          "max_tickets_per_bet_type",
+          "min_expected_return_index",
+          "max_share_per_bet_type",
+          "min_total_expected_profit_jpy"
+        ],
+        "title": "SingleRaceOptionPreset",
+        "description": "単体レース最適化モードのオプション値."
+      },
+      "SingleRaceOptionPresetsResponse": {
+        "properties": {
+          "conservative": {
+            "$ref": "#/components/schemas/SingleRaceOptionPreset"
+          },
+          "standard": {
+            "$ref": "#/components/schemas/SingleRaceOptionPreset"
+          },
+          "aggressive": {
+            "$ref": "#/components/schemas/SingleRaceOptionPreset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "conservative",
+          "standard",
+          "aggressive"
+        ],
+        "title": "SingleRaceOptionPresetsResponse",
+        "description": "単体レース最適化モードのプリセット一覧."
+      },
+      "SingleRaceOverrides": {
+        "properties": {
+          "max_bet_per_race": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 100.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Bet Per Race"
+          },
+          "max_tickets_total": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Tickets Total"
+          },
+          "max_tickets_per_bet_type": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Tickets Per Bet Type"
+          },
+          "min_expected_return_index": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Expected Return Index"
+          },
+          "max_share_per_bet_type": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Share Per Bet Type"
+          },
+          "min_total_expected_profit_jpy": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Total Expected Profit Jpy"
+          }
+        },
+        "type": "object",
+        "title": "SingleRaceOverrides",
+        "description": "単体レース最適化モードの上書き設定."
       },
       "ValidationError": {
         "properties": {

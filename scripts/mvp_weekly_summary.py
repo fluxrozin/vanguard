@@ -50,6 +50,16 @@ def _parse_args() -> argparse.Namespace:
         default=None,
         help="券種別メトリクス JSON パス (portfolio_simulator から生成)",
     )
+    parser.add_argument(
+        "--single-race-selector-mode",
+        default="",
+        help="single_race_opt の選抜方式記録値 (例: greedy/milp)。未指定時は空文字。",
+    )
+    parser.add_argument(
+        "--dynamic-blend-selection-path",
+        default="",
+        help="P3-6 可変重み選定 JSON パス。指定時は週次サマリへ監査情報を記録する。",
+    )
     return parser.parse_args()
 
 
@@ -95,6 +105,50 @@ def _to_int(value: object, *, default: int = 0) -> int:
         except ValueError:
             return default
     return default
+
+
+def _extract_dynamic_blend_monitoring(selection_path_raw: str) -> dict[str, object]:
+    selection_path = selection_path_raw.strip()
+    if not selection_path:
+        return {
+            "enabled": False,
+            "selection_path": "",
+            "selection_available": False,
+            "selection_reason": "not_specified",
+            "selected_weight": None,
+            "selected_roi_delta": None,
+            "selected_n_bets_ratio": None,
+            "selected_p10_delta": None,
+            "selected_max_drawdown_delta": None,
+        }
+
+    path = Path(selection_path)
+    if not path.exists():
+        return {
+            "enabled": True,
+            "selection_path": str(path),
+            "selection_available": False,
+            "selection_reason": "file_not_found",
+            "selected_weight": None,
+            "selected_roi_delta": None,
+            "selected_n_bets_ratio": None,
+            "selected_p10_delta": None,
+            "selected_max_drawdown_delta": None,
+        }
+
+    payload = _as_str_object_dict(_load_json(path))
+    selected = _as_str_object_dict(payload.get("selected", {}))
+    return {
+        "enabled": True,
+        "selection_path": str(path),
+        "selection_available": bool(selected),
+        "selection_reason": str(payload.get("selection_reason", "")),
+        "selected_weight": _to_float(selected.get("blend_weight_teacher"), default=0.0) if selected else None,
+        "selected_roi_delta": _to_float(selected.get("roi_delta"), default=0.0) if selected else None,
+        "selected_n_bets_ratio": _to_float(selected.get("n_bets_ratio"), default=0.0) if selected else None,
+        "selected_p10_delta": _to_float(selected.get("p10_delta"), default=0.0) if selected else None,
+        "selected_max_drawdown_delta": _to_float(selected.get("max_drawdown_delta"), default=0.0) if selected else None,
+    }
 
 
 def _drift_status(drift_rate: float) -> str:
@@ -599,9 +653,7 @@ def _extract_no_bet_monitoring(*, run_meta_path: Path, week_label: str, output_d
     grade_target_no_bet_rate = (
         float(grade_target_no_bet_races / grade_target_total_races) if grade_target_total_races > 0 else 0.0
     )
-    grade_target_bet_race_share = (
-        float(grade_target_bet_races / total_races) if total_races > 0 else 0.0
-    )
+    grade_target_bet_race_share = float(grade_target_bet_races / total_races) if total_races > 0 else 0.0
     grade_special_applied_race_share_in_grade_target = (
         float(grade_special_applied_races / grade_target_total_races) if grade_target_total_races > 0 else 0.0
     )
@@ -990,6 +1042,7 @@ def main() -> None:
         output_dir=output_dir,
     )
     guardrail_monitoring = _extract_guardrail_monitoring(run_meta_path=run_meta_path)
+    dynamic_blend_monitoring = _extract_dynamic_blend_monitoring(str(args.dynamic_blend_selection_path))
 
     metrics_by_bet_type: dict[str, object] = {}
     if args.metrics_by_bet_type_path:
@@ -1023,6 +1076,10 @@ def main() -> None:
         "no_bet_reason_top": str(no_bet_monitoring.get("no_bet_reason_top", "")),
         "consecutive_no_bet_races": _to_int(no_bet_monitoring.get("consecutive_no_bet_races", 0)),
         "metrics_by_bet_type": metrics_by_bet_type,
+        "single_race_opt_monitoring": {
+            "selector_mode": str(args.single_race_selector_mode).strip(),
+        },
+        "dynamic_blend_monitoring": dynamic_blend_monitoring,
     }
     eligible, reason = _is_cg1_count_eligible(weekly_summary)
     weekly_summary["cg1_count_eligible"] = eligible
