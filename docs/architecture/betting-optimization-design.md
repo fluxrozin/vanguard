@@ -3,7 +3,7 @@
 ## 1. 文書の目的
 
 本書は、レース単位の購入候補を「券種別期待値」と「リスク制約」に基づいて最適化するための詳細設計を定義する正本である。  
-対象は Web UI から実行される予測 API であり、単勝・複勝・ワイド・馬連・馬単の候補生成、選抜、推奨投資額配分を一貫して説明可能にすることを目的とする。
+対象は Web UI から実行される予測 API であり、単勝・複勝・ワイド・馬連・馬単・三連複・三連単の候補生成、選抜、推奨投資額配分を一貫して説明可能にすることを目的とする。
 
 ## 2. 背景と課題
 
@@ -32,7 +32,6 @@
 
 ### 3.2 対象外
 
-- 三連複・三連単など 3 頭以上券種の本実装
 - 実払戻データを使うオンライン学習の本番運用
 - 発注 API 連携（自動購入）
 
@@ -50,7 +49,7 @@
 
 レース `r` に対して、候補券集合 `T_r` を生成する。候補券 `t` の属性は以下である。
 
-- `bet_type(t)`: `win|show|wide|quinella|exacta`
+- `bet_type(t)`: `win|show|wide|quinella|exacta|trio|trifecta`
 - `p_t`: 券 `t` の的中確率
 - `o_t`: 券 `t` の想定オッズ（払戻倍率）
 - `eri_t = p_t * o_t`: 期待値指数
@@ -401,7 +400,8 @@ API(`prediction_service.py`)はこのファイルを起動時にロードし、�
 | `high_odds_threshold`                     | 高オッズ減衰閾値       | `12.28`                   | なし                  |
 | `high_odds_decay`                         | 高オッズ時購入額減衰率 | `0.648`                   | なし                  |
 | `w_win` / `w_show` / `w_wide`             | 券種配分重み           | `0.456/0.509/0.430`       | なし                  |
-| `w_quinella` / `w_exacta`                 | M3 券種配分重み        | 実運用既定 `0/0`          | なし                  |
+| `w_quinella` / `w_exacta`                 | M3 券種配分重み        | 7 券種最適化で更新済み    | なし                  |
+| `w_trio` / `w_trifecta`                   | 三連系券種配分重み     | 7 券種最適化で更新済み    | なし                  |
 | `wide_pair_topk`                          | ワイドペア候補上位数   | `4`                       | `6` (ハードコード)    |
 | `wide_odds_multiplier`                    | ワイドオッズ推定乗数   | `0.471`                   | 別計算式              |
 | `quinella_pair_topk`                      | 馬連/馬単候補上位数    | M3 探索で最適化           | なし                  |
@@ -619,7 +619,7 @@ MILP ソルバとロバスト最適化を導入した。
    - 現時点では ROI/DD が `legacy` 比で劣後し、採用ゲート未達である。
    - 本番既定は `w_quinella=0`, `w_exacta=0` を維持する。
 
-### 16.5 Phase D 追補: M3 校正+30trial 再検証（2026-03-20） — No-Go 継続
+### 16.5 Phase D 追補: M3 校正+30trial 再検証（2026-03-20） — No-Go 継続（履歴）
 
 実装内容:
 
@@ -648,6 +648,32 @@ MILP ソルバとロバスト最適化を導入した。
 2. 利益差分合計は `-2,073,097` である。
 3. 採用ゲート未達のため、判定は `No-Go` 継続である。
 4. 本番配分は `w_quinella=0`, `w_exacta=0` を維持する。
+
+### 16.5.1 Phase E 追補: M3 Phase 3 + a4-compare（2026-03-30） — Go 判定候補
+
+本節は、16.4/16.5 の `No-Go` 判定（履歴）に対する最新更新である。採否の現在地は本節を優先する。
+
+実施内容:
+
+1. 合成特徴量 5 個を追加し、重要度 0 の 4 特徴量を除外した。
+2. 7 券種再最適化（100 trial）を完了し、`best_score=5.860` を確認した。
+3. 旧モデル比較（2 窓）で ROI・MaxDD・利益の改善を確認した。
+4. 5-seed 頑健性（`0,7,42,123,456`）で `stability_verdict=STABLE` を確認した。
+5. `artifacts/portfolio_opt/best_portfolio_config.toml` を最新 7 券種設定へ昇格反映した。
+
+主要成果物:
+
+- `artifacts/portfolio_opt/m3_flow_7bt_synthetic/m3_opt_30/`
+- `artifacts/portfolio_opt/m3_flow_7bt_synthetic/legacy_vs_m3_comparison.csv`
+- `artifacts/portfolio_opt/m3_flow_7bt_synthetic/legacy_vs_m3_comparison.md`
+- `artifacts/robustness/unified_opt_t67_fsd21_synthetic_20260330-201829/seed_summary.json`
+
+同期参照:
+
+- `docs/analysis/roadmap.md` §3.1 / §3.3 / §3.8
+- `docs/analysis/operations-guide.md` O3（2026-03-30 夜）
+- `docs/analysis/model-and-text-protocol.md` §16.7
+- `docs/README.md` E-29 / E-30
 
 ### 16.6 緊急ローンチ短期プロファイル（Fast Launch v1）
 
@@ -736,8 +762,8 @@ PortfolioParams                  TOML key=value              PortfolioParams
 ### 17.5 券種選抜ロジック(重み配分方式)
 
 ```text
-weights = normalize(w_win, w_show, w_wide, w_quinella, w_exacta)
-for bet_type in [win, show, wide, quinella, exacta]:
+weights = normalize(w_win, w_show, w_wide, w_quinella, w_exacta, w_trio, w_trifecta)
+for bet_type in [win, show, wide, quinella, exacta, trio, trifecta]:
     type_cap = max_bet_per_race * weights[bet_type]
     candidates = filter(ev_adj >= threshold, odds in range)
     candidates = sort_by(ev_adj, desc)

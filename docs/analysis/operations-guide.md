@@ -19,9 +19,9 @@
 ## 3. 事前入力
 
 - `WEEK_LABEL`（例: `2026w12`）
-- `RUN_CONFIG_PATH` — **正本（合議 D1）**: `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`
+- `RUN_CONFIG_PATH` — **正本（合議 D1）**: `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`（`2026w13` 以降の運用トラックでは `*_w13.toml` を使用する）
 - `CONFIRMED_ODDS_SOURCE_PATH`（推奨。未指定時は DB 取得ルートへフォールバック）
-- `SHADOW_CONFIG_PATHS`（任意）— **旧主レーン監査用の例**: `configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml`
+- `SHADOW_CONFIG_PATHS`（任意）— 監査対象に応じて指定する（例: `configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml` / `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml`）
 
 ## 4. 標準実行
 
@@ -35,7 +35,17 @@ uv run task analysis:run-weekly-pipeline -- \
 
 `--confirmed-odds-source` を省略する場合は、`run_weekly_pipeline.py` が DB 取得ルートを自動使用する。
 
+`run_weekly_pipeline.py` は `run-config-path` の `data.input_path` と `period.test_end` を事前確認し、対象週データが 0 件のとき、または `period.test_end < 対象週末` のときは fail-fast で停止する（不要な `meta-model-run` を実行しない）。
+
+`WEEK_LABEL` と `RUN_CONFIG_PATH` の整合ルール:
+
+- `WEEK_LABEL=2026w13` を実行する場合、`period.test_end` は少なくとも `2026-03-29` を含む値であること
+- 例: `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`（`test_end=2026-03-15`）では `2026w13` は対象外である
+- 対象週を伸ばす場合は、`test_end` を延長した設定（例: `*_w13.toml`）を使用すること
+
 shadow 比較を行う場合は `--shadow-config-path` を付与する。
+
+StepE 併走監視（P2-4 StepE-8）では、primary を `--run-config-path`、StepE 候補を `--shadow-config-path` に指定して同週比較する。
 
 primary の週次サマリが `operation_recommendation=stop` でも **同一プロセスで shadow まで進めたい**監査・A/B 用途では `--continue-on-primary-stop` を付与する（**本番の無人週次では付与しない**こと。`--auto-rollback-config-path` を指定した場合は従来どおりロールバックが優先される）。
 
@@ -73,6 +83,9 @@ uv run task analysis:run-weekly-shadow-batch -- \
 4. 異常終了時に擬似成功扱いしないこと
 5. `decision=NO_BET` の件数と理由が出力されること
 6. `no_bet_reason_distribution_by_bet_type` が出力されること
+7. `best_portfolio_config.toml` が最新 7 券種重み（M3 best）であること
+8. 5-seed 頑健性サマリが `stability_verdict=STABLE` であること
+9. `no_bet` 閾値が 7 券種運用値（warn 0.20 / stop 0.35）に更新済みであること
 
 ## Part 2: 判定と停止
 
@@ -98,6 +111,11 @@ uv run task analysis:run-weekly-shadow-batch -- \
    - 母数不足の連続発生
    - DD の異常悪化
    - 見送り率しきい値超過の連続発生
+   - rollback 連続判定は **primary 週（`week_label` に接尾辞なし）**を母集団とし、`-fast-r*` など shadow 系は監査専用として分離する（2026-03-30 更新）
+   - rollback は 2 段階判定（2026-03-31 更新）:
+     - `warn`: `rollback_roi_streak_warn` / `rollback_guardrail_streak_warn`（2 週連続）
+     - `stop`: `rollback_guardrail_streak` または `rollback_roi_streak_and_guardrail_streak`（3 週連続）
+     - `rollback_roi_streak` 単独は `warn` に留め、`operation_recommendation.action=shrink`（推奨縮小率 0.5）で運用継続とする
 4. 段階開放（Phase2）開始条件:
    - 直近 8 週 `roi_proxy_corrected >= 1.03`
    - 直近 8 週 `max_drawdown >= -0.05`
@@ -109,18 +127,18 @@ uv run task analysis:run-weekly-shadow-batch -- \
 
 注記: 第2段メタ正本（`meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`）および旧主系 TOML の `[operations]` では `daily_stop_loss_rate = -1.01`（事実上無効化）としている場合がある。フォワード本番運用時は上記の設計値（`-0.03`）を適用すること。
 
-見送りしきい値（初期値）:
+見送りしきい値（2026-03-30 更新）:
 
-- `no_bet_rate >= 0.90` が 3 週連続で `warn`
-- `no_bet_rate >= 0.95` が 2 週連続で `stop`
+- `no_bet_rate >= 0.20` が 2 週連続で `warn`
+- `no_bet_rate >= 0.35` が 2 週連続で `stop`
 - `consecutive_no_bet_races >= 12` で当週 `warn`
-- 券種別 `no_bet_rate_by_bet_type[bet_type] >= 0.90` が 3 週連続で `warn`
-- 券種別 `no_bet_rate_by_bet_type[bet_type] >= 0.95` が 2 週連続で `stop`
+- 券種別 `no_bet_rate_by_bet_type[bet_type] >= 0.20` が 2 週連続で `warn`
+- 券種別 `no_bet_rate_by_bet_type[bet_type] >= 0.35` が 2 週連続で `stop`
 
 見送り監査の必須集計:
 
-- `no_bet_reason_distribution_by_bet_type`（基本は `win/show/wide`、M3 検証時は `quinella/exacta` を含める）
-- `no_bet_rate_by_bet_type`（基本は `win/show/wide`、M3 検証時は `quinella/exacta` を含める）
+- `no_bet_reason_distribution_by_bet_type`（7 券種: `win/show/wide/quinella/exacta/trio/trifecta`）
+- `no_bet_rate_by_bet_type`（7 券種: `win/show/wide/quinella/exacta/trio/trifecta`）
 - `no_bet_warn_bet_types` / `no_bet_stop_bet_types`
 
 ### 7.1 ローリング安定性モニタ（soft monitor）
@@ -143,7 +161,7 @@ uv run task analysis:run-weekly-shadow-batch -- \
 **計算の前提**:
 
 - `progress.json` の `entries` 末尾 8 件から `roi_proxy_corrected` が `null` でないものを抽出
-- 有効データが 3 件未満の場合 `rolling_8w_available: false` とし、判定をスキップする
+- 有効データが 5 件未満の場合 `rolling_8w_available: false` とし、判定をスキップする
 - Sharpe Ratio は `(mean(weekly_return) / std(weekly_return))`、`weekly_return = roi_proxy_corrected - 1.0`
 
 **出力先**: `progress.json` の各エントリに `rolling_stability` キーとして付与。`mvp_weekly_summary.py` で算出する。
@@ -313,7 +331,7 @@ uv run task analysis:run-weekly-shadow-batch -- \
 2. 券種別監査項目を `run_meta` と週次比較へ追加する
 3. 券種別停止条件を導入する
 
-### O3（M3 同期）: 券種拡張
+### O3（M3 同期）: 券種拡張（Phase 3 完了）
 
 1. `quinella/exacta` を追加評価する
 2. 券種横断ポートフォリオ最適化を導入する
@@ -368,6 +386,30 @@ uv run task analysis:run-weekly-shadow-batch -- \
    - `best_portfolio_config.toml` は `legacy_equiv/run_meta.json` 由来で再生成し、M3 無効化方針と一致させた。
    - 同期記録は `artifacts/portfolio_opt/sync_summary_from_m3_flow_legacy.txt` を一次参照とする。
 
+#### O3 進捗ログ（2026-03-30 夜: a4-compare 確定）
+
+1. Phase 3（合成特徴量 + 再最適化）を完了:
+   - 追加: `weather_ord`, `running_style_ord`, `market_consensus`, `odds_deviation`, `weight_per_distance`
+   - 除外: 重要度 0 の 4 特徴量（`discourse_eval_ord`, `nk_stable_eval_ord`, `nk_training_eval_ord`, `extra_eval_composite`）
+   - Stage1 バックテストで `ROI 1.38 -> 1.82`, `Sharpe 3.98 -> 10.95` を確認
+2. 7 券種再最適化（100 trial）を完了:
+   - ラン: `artifacts/portfolio_opt/m3_flow_7bt_synthetic/m3_opt_30/`
+   - best: `best_score=5.860`
+   - 比較レポート:
+     - `artifacts/portfolio_opt/m3_flow_7bt_synthetic/legacy_vs_m3_comparison.csv`
+     - `artifacts/portfolio_opt/m3_flow_7bt_synthetic/legacy_vs_m3_comparison.md`
+3. a4-compare を完了:
+   - 旧モデル比較で `2023_2024` / `2024_2025` の両 window で ROI・MaxDD・利益が改善
+   - 本番ポートフォリオ設定を `artifacts/portfolio_opt/best_portfolio_config.toml` に昇格反映
+4. 5-seed 最終頑健性を確定:
+   - `scripts/run_seed_robustness.py` を `seeds=[0,7,42,123,456]` で再検証
+   - 最終サマリ: `artifacts/robustness/unified_opt_t67_fsd21_synthetic_20260330-201829/seed_summary.json`
+   - 判定: `stability_verdict=STABLE`
+   - 指標: `roi.cv=0.0103`, `selection_score.cv=0.0178`
+5. 途中障害の是正:
+   - `run_seed_robustness.py` の `break_even_alpha=None` で停止する不具合を修正
+   - 既存 seed 取り込み + 残 seed 実行で再開し、5-seed 集計を完走
+
 #### O3 運用ルール（2026-03-30 更新）
 
 1. 既定配分:
@@ -381,6 +423,23 @@ uv run task analysis:run-weekly-shadow-batch -- \
 4. 監査必須:
    - 券種横断 ROI は soft monitor として週次監査で表示される。
    - 個別券種の EV < 1.0 持続は警告対象とする。
+
+#### O3 次タスク（2026-03-30 反映）
+
+1. ~~運用反映確認~~ — **完了**
+   - `prediction_service` が最新 `artifacts/portfolio_opt/best_portfolio_config.toml`（7 券種重み）をロードすることを確認済みである
+2. ~~週次ドライラン~~ — **完了**
+   - 最新 7 券種設定で `run_weekly_pipeline.py` を実行し、`metrics_by_bet_type` と `no_bet_reason_distribution_by_bet_type` の実測出力を確認済みである
+3. ~~監査閾値の再調整~~ — **完了**
+   - `no_bet_rate_by_bet_type` とローリング安定性監視の閾値を 7 券種運用前提へ更新済みである
+4. P2-4 着手判断:
+   - **2026-03-30 判定**: 着手保留（Deferred）とする。CatBoost アンサンブル + ranking 併用 trial の推論バンドル化は別設計を要するため、まず 7 券種の週次安定運用を優先する
+   - 再判定条件: `recommended_action != stop` を 2 連続週で確認後に再開する
+   - 現況（`2026w13` 再実行後, 2026-03-31）: rollback 2 段階化適用により `rollback_status=warn`、`operation_recommendation.action=shrink`（scale=0.5）へ遷移した。`non_stop_recommendation_streak_weeks=1` であるため、連続週確認を継続する
+5. P1 再実行（2026-03-30 深夜）:
+   - `2026w13` を `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml` で再実行し、`predictions_meta_week` 986 行で完走した
+   - `--continue-on-primary-stop` 付きで週次比較レポート更新まで完了した
+   - 多週 shadow 監査（`2026w01`〜`2026w11`）の集約判定は `候補(不利)` である
 
 ### ~~O4（M4 同期）: 高分散券種研究~~ — M3 に統合（2026-03-28）
 
@@ -407,6 +466,7 @@ uv run task analysis:run-weekly-shadow-batch -- \
 - no_bet_reason_distribution_by_bet_type:
 - no_bet_warn_bet_types:
 - no_bet_stop_bet_types:
+- non_stop_recommendation_streak_weeks:
 - m3_compare_mode: (`off` | `enabled` | `optimized`)
 - m3_compare_path:
 - consecutive_no_bet_races:

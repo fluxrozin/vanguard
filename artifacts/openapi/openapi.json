@@ -847,6 +847,15 @@
             "title": "Allow Fallback",
             "default": true
           },
+          "strategy_mode": {
+            "type": "string",
+            "enum": [
+              "long_horizon",
+              "single_race_opt"
+            ],
+            "title": "Strategy Mode",
+            "default": "long_horizon"
+          },
           "idempotency_key": {
             "anyOf": [
               {
@@ -1116,6 +1125,31 @@
             "type": "string",
             "title": "Strategy Name"
           },
+          "strategy_mode": {
+            "type": "string",
+            "enum": [
+              "long_horizon",
+              "single_race_opt"
+            ],
+            "title": "Strategy Mode",
+            "default": "long_horizon"
+          },
+          "objective_name": {
+            "type": "string",
+            "title": "Objective Name",
+            "default": "long_horizon_survivability"
+          },
+          "objective_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objective Score"
+          },
           "n_tickets": {
             "type": "integer",
             "title": "N Tickets"
@@ -1150,6 +1184,27 @@
               }
             ],
             "title": "Source Path"
+          },
+          "grade_special_target": {
+            "type": "boolean",
+            "title": "Grade Special Target",
+            "default": false
+          },
+          "grade_special_applied": {
+            "type": "boolean",
+            "title": "Grade Special Applied",
+            "default": false
+          },
+          "grade_special_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade Special Reason"
           }
         },
         "type": "object",

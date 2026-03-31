@@ -58,6 +58,32 @@ class _InferenceEngineState:
         self.ranking_aux_mode = ranking_aux_mode
 
 
+def _to_float(value: object, *, default: float = 0.0) -> float:
+    if isinstance(value, bool):
+        return float(value)
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        raw = value.strip()
+        if not raw:
+            return default
+        try:
+            return float(raw)
+        except ValueError:
+            return default
+    return default
+
+
+def _to_te_maps(value: object) -> dict[str, pd.Series]:
+    if not isinstance(value, dict):
+        return {}
+    te_maps: dict[str, pd.Series] = {}
+    for key, map_value in value.items():
+        if isinstance(key, str) and isinstance(map_value, pd.Series):
+            te_maps[key] = map_value
+    return te_maps
+
+
 def _resolve_models_dir() -> Path:
     return Path(os.getenv(_MODELS_DIR_ENV_KEY, _MODELS_DIR_DEFAULT))
 
@@ -83,10 +109,11 @@ def _load_engine() -> _InferenceEngineState | None:
         if calibrator_path.exists():
             calibrator_data = joblib.load(calibrator_path)
 
-        te_data: dict[str, object] = {"te_maps": {}, "global_mean": 0.0}
+        te_data_raw: object = {"te_maps": {}, "global_mean": 0.0}
         te_path = models_dir / "stage1_te_maps.joblib"
         if te_path.exists():
-            te_data = joblib.load(te_path)
+            te_data_raw = joblib.load(te_path)
+        te_data = te_data_raw if isinstance(te_data_raw, dict) else {}
 
         feature_columns: list[str] = []
         columns_path = models_dir / "stage1_feature_columns.json"
@@ -120,8 +147,8 @@ def _load_engine() -> _InferenceEngineState | None:
             lgbm_model=lgbm_model,
             calibrator=calibrator_data.get("calibrator"),
             calibration_method=str(calibrator_data.get("method", "none")),
-            te_maps=te_data.get("te_maps", {}),  # type: ignore[arg-type]
-            te_global_mean=float(te_data.get("global_mean", 0.0)),  # type: ignore[arg-type]
+            te_maps=_to_te_maps(te_data.get("te_maps", {})),
+            te_global_mean=_to_float(te_data.get("global_mean", 0.0)),
             feature_columns=feature_columns,
             ranking_ranker=ranking_ranker,
             ranking_aux_weight=ranking_aux_weight,

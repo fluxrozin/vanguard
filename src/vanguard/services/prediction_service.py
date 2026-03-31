@@ -24,6 +24,7 @@ from vanguard.analysis.bet_type_calibrator import (
 )
 from vanguard.analysis.milp_selector import select_tickets_milp_api
 from vanguard.analysis.portfolio_simulator import PortfolioParams
+from vanguard.analysis.single_race_optimizer import optimize_single_race_tickets
 from vanguard.models.prediction import (
     ALL_BET_TYPES,
     ApiErrorDetail,
@@ -38,6 +39,7 @@ from vanguard.models.prediction import (
     PredictionTicket,
     PredictRaceAccepted,
     RefreshRaceResponse,
+    StrategyMode,
     build_no_bet_next_action_by_bet_type,
     build_no_bet_reason_label_by_bet_type,
     build_no_bet_status_by_bet_type,
@@ -60,9 +62,24 @@ _pipeline_predictions_cache: pd.DataFrame | None = None
 _pipeline_predictions_cache_path: Path | None = None
 _pipeline_predictions_cache_mtime_ns: int | None = None
 _daily_budget_usage_jpy: dict[str, int] = {}
+_grade_special_daily_budget_usage_jpy: dict[str, int] = {}
 _portfolio_params_cache: PortfolioParams | None = None
 _PORTFOLIO_CONFIG_ENV_KEY = "VANGUARD_PORTFOLIO_CONFIG_PATH"
 _PORTFOLIO_CONFIG_DEFAULT_PATH = "artifacts/portfolio_opt/best_portfolio_config.toml"
+_UI_PREDICTION_MODE_ENV_KEY = "VANGUARD_UI_PREDICTION_MODE"
+_BET_UNIT_JPY = 100
+_GRADE_NAME_TO_CODE: dict[str, str] = {
+    "G1": "A",
+    "G2": "B",
+    "G3": "C",
+    "重賞": "D",
+}
+
+
+def _resolve_objective_name(*, strategy_mode: StrategyMode) -> str:
+    if strategy_mode == "single_race_opt":
+        return "single_race_ev_max"
+    return "long_horizon_survivability"
 
 
 def _load_portfolio_params() -> PortfolioParams:
@@ -353,6 +370,18 @@ def _effective_budget_limits(*, params: PortfolioParams, limited_release_mode: b
     return max(race_budget, 0), max(day_budget, 0)
 
 
+def _resolve_ui_prediction_mode() -> str:
+    raw = os.getenv(_UI_PREDICTION_MODE_ENV_KEY, "realtime_first").strip().lower()
+    if raw in {"realtime_first", "pipeline_first"}:
+        return raw
+    logger.warning(
+        "不正な UI 予測モード指定のため realtime_first を使用",
+        env_key=_UI_PREDICTION_MODE_ENV_KEY,
+        received=raw,
+    )
+    return "realtime_first"
+
+
 def _apply_daily_budget_limit(*, race_date: date | None, tickets: list[PredictionTicket]) -> list[PredictionTicket]:
     if not _is_limited_release_mode():
         return tickets
@@ -373,6 +402,120 @@ def _apply_daily_budget_limit(*, race_date: date | None, tickets: list[Predictio
             accepted.append(ticket)
             spending += ticket.recommended_bet_unit
         _daily_budget_usage_jpy[race_day] = used + spending
+    return accepted
+
+
+def _resolve_race_grade_code(*, detail: RaceDetail) -> str:
+    grade_raw = (detail.grade or "").strip()
+    if not grade_raw:
+        return ""
+    grade_upper = grade_raw.upper()
+    if grade_upper in {"A", "B", "C", "D", "E", "F"}:
+        return grade_upper
+    return _GRADE_NAME_TO_CODE.get(grade_upper, _GRADE_NAME_TO_CODE.get(grade_raw, ""))
+
+
+def _is_grade_special_target_for_race(*, detail: RaceDetail, params: PortfolioParams) -> bool:
+    if not params.grade_special.enabled:
+        return False
+    targets = {x.strip().upper() for x in params.grade_special.target_grade_cds if x.strip()}
+    if not targets:
+        return False
+    grade_code = _resolve_race_grade_code(detail=detail)
+    grade_name = (detail.grade or "").strip().upper()
+    return (grade_code in targets) or (grade_name in targets)
+
+
+def _scale_prediction_tickets_to_cap(*, tickets: list[PredictionTicket], cap: int) -> list[PredictionTicket]:
+    if not tickets:
+        return []
+    if cap <= 0:
+        return []
+    total = sum(ticket.recommended_bet_unit for ticket in tickets)
+    if total <= cap:
+        return tickets
+    scale = cap / max(total, 1)
+    scaled: list[PredictionTicket] = []
+    for ticket in tickets:
+        adjusted = int(ticket.recommended_bet_unit * scale)
+        adjusted = int(adjusted // _BET_UNIT_JPY) * _BET_UNIT_JPY
+        if adjusted < _BET_UNIT_JPY:
+            continue
+        scaled.append(ticket.model_copy(update={"recommended_bet_unit": adjusted}))
+    return scaled
+
+
+def _apply_grade_special_bet_sizing(
+    *, tickets: list[PredictionTicket], params: PortfolioParams
+) -> list[PredictionTicket]:
+    if not tickets:
+        return []
+    out = tickets
+    multiplier = max(float(params.grade_special.bet_amount_multiplier), 0.0)
+    if multiplier != 1.0:
+        adjusted_by_multiplier: list[PredictionTicket] = []
+        for ticket in out:
+            adjusted = int(ticket.recommended_bet_unit * multiplier)
+            adjusted = int(adjusted // _BET_UNIT_JPY) * _BET_UNIT_JPY
+            if adjusted < _BET_UNIT_JPY:
+                continue
+            adjusted_by_multiplier.append(ticket.model_copy(update={"recommended_bet_unit": adjusted}))
+        out = adjusted_by_multiplier
+    if not out:
+        return []
+
+    max_ticket = int(params.grade_special.max_bet_per_ticket_grade)
+    if max_ticket > 0:
+        capped_by_ticket: list[PredictionTicket] = []
+        for ticket in out:
+            adjusted = min(ticket.recommended_bet_unit, max_ticket)
+            adjusted = int(adjusted // _BET_UNIT_JPY) * _BET_UNIT_JPY
+            if adjusted < _BET_UNIT_JPY:
+                continue
+            capped_by_ticket.append(ticket.model_copy(update={"recommended_bet_unit": adjusted}))
+        out = capped_by_ticket
+    if not out:
+        return []
+
+    max_race = int(params.grade_special.max_bet_per_race_grade)
+    if max_race > 0:
+        out = _scale_prediction_tickets_to_cap(tickets=out, cap=max_race)
+    return out
+
+
+def _resolve_grade_day_budget_cap(*, params: PortfolioParams) -> int:
+    caps: list[int] = []
+    raw_cap = int(params.grade_special.max_bet_per_day_grade)
+    if raw_cap > 0:
+        caps.append(raw_cap)
+    ratio = float(params.grade_special.grade_budget_ratio_per_day)
+    if ratio > 0:
+        caps.append(max(0, int(params.max_bet_per_day * ratio)))
+    if not caps:
+        return 0
+    return min(caps)
+
+
+def _apply_grade_special_day_budget_limit(
+    *,
+    race_date: date | None,
+    tickets: list[PredictionTicket],
+    params: PortfolioParams,
+) -> list[PredictionTicket]:
+    if race_date is None or not tickets:
+        return tickets
+    day_cap = _resolve_grade_day_budget_cap(params=params)
+    if day_cap <= 0:
+        return tickets
+    race_day = race_date.isoformat()
+    with _store_lock:
+        used = _grade_special_daily_budget_usage_jpy.get(race_day, 0)
+        remaining = max(day_cap - used, 0)
+        if remaining <= 0:
+            return []
+        accepted = _scale_prediction_tickets_to_cap(tickets=tickets, cap=remaining)
+        spending = sum(ticket.recommended_bet_unit for ticket in accepted)
+        _grade_special_daily_budget_usage_jpy[race_day] = used + spending
     return accepted
 
 
@@ -413,6 +556,26 @@ def _select_tickets_with_risk_control(
             spending += c.recommended_bet_unit
             count += 1
     return selected
+
+
+def _select_tickets_by_strategy_mode(
+    *,
+    candidates: list[PredictionTicket],
+    params: PortfolioParams,
+    strategy_mode: StrategyMode,
+    total_budget_override: int | None = None,
+    max_tickets_by_type_override: dict[BetType, int] | None = None,
+) -> tuple[list[PredictionTicket], float | None]:
+    if strategy_mode == "single_race_opt":
+        result = optimize_single_race_tickets(candidates=candidates, params=params)
+        return result.tickets, result.objective_score
+    selected = select_tickets_milp_api(
+        candidates,
+        params=params,
+        total_budget_override=total_budget_override,
+        max_tickets_by_type_override=max_tickets_by_type_override,
+    )
+    return selected, None
 
 
 def _build_ticket_candidates(
@@ -706,7 +869,9 @@ def refresh_race_data(*, race_id: str) -> RefreshRaceResponse:
     return response
 
 
-def start_prediction_job(*, race_id: str, allow_fallback: bool) -> PredictRaceAccepted:
+def start_prediction_job(
+    *, race_id: str, allow_fallback: bool, strategy_mode: StrategyMode = "long_horizon"
+) -> PredictRaceAccepted:
     """予測ジョブを起動し、受理レスポンスを返す."""
     detail = get_race_detail(race_id)
     if detail is None:
@@ -735,7 +900,11 @@ def start_prediction_job(*, race_id: str, allow_fallback: bool) -> PredictRaceAc
 
     try:
         payload = _build_prediction_payload(
-            detail=detail, data_version=data_version, snapshot_at=started_at, allow_fallback=allow_fallback
+            detail=detail,
+            data_version=data_version,
+            snapshot_at=started_at,
+            allow_fallback=allow_fallback,
+            strategy_mode=strategy_mode,
         )
         latest = LatestPredictionResponse(
             race_id=payload.race_id,
@@ -871,11 +1040,16 @@ def _build_prediction_payload(
     data_version: str,
     snapshot_at: str,
     allow_fallback: bool,
+    strategy_mode: StrategyMode = "long_horizon",
 ) -> PredictionResultPayload:
     params = _load_portfolio_params()
+    objective_name = _resolve_objective_name(strategy_mode=strategy_mode)
+    objective_score: float | None = None
     fallback_used = False
     show_wide_enabled = _is_show_wide_enabled_for_race(race_id=detail.race_id)
+    grade_special_target = _is_grade_special_target_for_race(detail=detail, params=params)
     limited_release_mode = _is_limited_release_mode()
+    ui_prediction_mode = _resolve_ui_prediction_mode()
     budget_per_race, budget_per_day = _effective_budget_limits(params=params, limited_release_mode=limited_release_mode)
     ev_thresholds = _ev_threshold_eri(params)
 
@@ -886,28 +1060,73 @@ def _build_prediction_payload(
         max_tickets_override = None
         budget_override = None
 
-    pipeline_candidates, pipeline_source_path = _build_pipeline_candidates(detail, params=params)
-
-    if not pipeline_candidates:
+    candidate_tickets: list[PredictionTicket] = []
+    source_path: Path | None = None
+    if ui_prediction_mode == "realtime_first":
         realtime_result = _build_realtime_candidates(detail, params=params)
         if realtime_result is not None:
-            pipeline_candidates = realtime_result
-            pipeline_source_path = None
-            fallback_used = False
-            logger.info("リアルタイム推論で候補を生成", race_id=detail.race_id, n_candidates=len(pipeline_candidates))
+            candidate_tickets = realtime_result
+            logger.info("リアルタイム推論で候補を生成", race_id=detail.race_id, n_candidates=len(candidate_tickets))
+        else:
+            candidate_tickets, source_path = _build_pipeline_candidates(detail, params=params)
+            fallback_used = bool(candidate_tickets)
+            if candidate_tickets:
+                logger.info(
+                    "リアルタイム候補なしのためパイプライン候補へフォールバック",
+                    race_id=detail.race_id,
+                    n_candidates=len(candidate_tickets),
+                    source_path=str(source_path) if source_path is not None else None,
+                )
+    else:
+        candidate_tickets, source_path = _build_pipeline_candidates(detail, params=params)
+        if candidate_tickets:
+            logger.info(
+                "パイプライン候補を生成",
+                race_id=detail.race_id,
+                n_candidates=len(candidate_tickets),
+                source_path=str(source_path) if source_path is not None else None,
+            )
+        else:
+            realtime_result = _build_realtime_candidates(detail, params=params)
+            if realtime_result is not None:
+                candidate_tickets = realtime_result
+                fallback_used = True
+                logger.info(
+                    "パイプライン候補なしのためリアルタイム候補へフォールバック",
+                    race_id=detail.race_id,
+                    n_candidates=len(candidate_tickets),
+                )
 
-    if pipeline_candidates:
+    if candidate_tickets:
         if not show_wide_enabled:
-            pipeline_candidates = [x for x in pipeline_candidates if x.bet_type == "win"]
-        executable_candidates = [x for x in pipeline_candidates if x.expected_return_index >= ev_thresholds[x.bet_type]]
-        tickets = select_tickets_milp_api(
-            executable_candidates,
+            candidate_tickets = [x for x in candidate_tickets if x.bet_type == "win"]
+        executable_candidates = [x for x in candidate_tickets if x.expected_return_index >= ev_thresholds[x.bet_type]]
+        tickets, objective_score = _select_tickets_by_strategy_mode(
+            candidates=executable_candidates,
             params=params,
+            strategy_mode=strategy_mode,
             total_budget_override=budget_override,
             max_tickets_by_type_override=max_tickets_override,
         )
+        grade_special_applied = False
+        grade_special_reason: str | None = None
+        if grade_special_target:
+            pre_special_total = sum(ticket.recommended_bet_unit for ticket in tickets)
+            tickets = _apply_grade_special_bet_sizing(tickets=tickets, params=params)
+            if tickets:
+                grade_special_applied = True
+                grade_special_reason = "grade_special_bet_sizing"
+            pre_day_limit_total = sum(ticket.recommended_bet_unit for ticket in tickets)
+            tickets = _apply_grade_special_day_budget_limit(race_date=detail.race_date, tickets=tickets, params=params)
+            post_day_limit_total = sum(ticket.recommended_bet_unit for ticket in tickets)
+            if pre_day_limit_total > 0 and post_day_limit_total <= 0:
+                grade_special_reason = "grade_special_day_budget_exhausted"
+            elif 0 < post_day_limit_total < pre_day_limit_total:
+                grade_special_reason = "grade_special_day_budget_scaled"
+            elif pre_special_total > 0 and post_day_limit_total <= 0:
+                grade_special_reason = "grade_special_bet_sizing_scaled_to_zero"
         tickets = _apply_daily_budget_limit(race_date=detail.race_date, tickets=tickets)
-        reference_candidates = [x for x in pipeline_candidates if x.expected_return_index < ev_thresholds[x.bet_type]]
+        reference_candidates = [x for x in candidate_tickets if x.expected_return_index < ev_thresholds[x.bet_type]]
         total_bet = sum(x.recommended_bet_unit for x in tickets)
 
         if tickets:
@@ -939,15 +1158,21 @@ def _build_prediction_payload(
                 or None
             )
 
-        strategy_name = "portfolio_opt_realtime" if pipeline_source_path is None else "portfolio_opt_pipeline"
+        strategy_name = "portfolio_opt_realtime" if source_path is None else "portfolio_opt_pipeline"
         summary = PredictionStrategySummary(
             strategy_name=strategy_name,
+            strategy_mode=strategy_mode,
+            objective_name=objective_name,
+            objective_score=objective_score,
             n_tickets=len(tickets),
             total_recommended_bet=total_bet,
             budget_per_race=budget_per_race,
             budget_per_day=budget_per_day,
             caution_message="本結果は参考情報であり、最終判断は利用者が行うこと",
-            source_path=str(pipeline_source_path) if pipeline_source_path is not None else None,
+            source_path=str(source_path) if source_path is not None else None,
+            grade_special_target=grade_special_target,
+            grade_special_applied=grade_special_applied,
+            grade_special_reason=grade_special_reason,
         )
         return PredictionResultPayload(
             race_id=detail.race_id,
@@ -985,6 +1210,7 @@ def _build_prediction_payload(
                 reason="オッズ情報が取得できないため見送り",
                 budget_per_race=budget_per_race,
                 budget_per_day=budget_per_day,
+                strategy_mode=strategy_mode,
             )
         target_entries = list(detail.entries)
         fallback_used = True
@@ -998,6 +1224,7 @@ def _build_prediction_payload(
             reason="出馬情報が存在しないため見送り",
             budget_per_race=budget_per_race,
             budget_per_day=budget_per_day,
+            strategy_mode=strategy_mode,
         )
 
     runners: list[tuple[int, str, float, float, float | None]] = []
@@ -1020,12 +1247,30 @@ def _build_prediction_payload(
     if not show_wide_enabled:
         all_candidates = [x for x in all_candidates if x.bet_type == "win"]
     executable_candidates = [x for x in all_candidates if x.expected_return_index >= ev_thresholds[x.bet_type]]
-    tickets = select_tickets_milp_api(
-        executable_candidates,
+    tickets, objective_score = _select_tickets_by_strategy_mode(
+        candidates=executable_candidates,
         params=params,
+        strategy_mode=strategy_mode,
         total_budget_override=budget_override,
         max_tickets_by_type_override=max_tickets_override,
     )
+    grade_special_applied = False
+    grade_special_reason: str | None = None
+    if grade_special_target:
+        pre_special_total = sum(ticket.recommended_bet_unit for ticket in tickets)
+        tickets = _apply_grade_special_bet_sizing(tickets=tickets, params=params)
+        if tickets:
+            grade_special_applied = True
+            grade_special_reason = "grade_special_bet_sizing"
+        pre_day_limit_total = sum(ticket.recommended_bet_unit for ticket in tickets)
+        tickets = _apply_grade_special_day_budget_limit(race_date=detail.race_date, tickets=tickets, params=params)
+        post_day_limit_total = sum(ticket.recommended_bet_unit for ticket in tickets)
+        if pre_day_limit_total > 0 and post_day_limit_total <= 0:
+            grade_special_reason = "grade_special_day_budget_exhausted"
+        elif 0 < post_day_limit_total < pre_day_limit_total:
+            grade_special_reason = "grade_special_day_budget_scaled"
+        elif pre_special_total > 0 and post_day_limit_total <= 0:
+            grade_special_reason = "grade_special_bet_sizing_scaled_to_zero"
     tickets = _apply_daily_budget_limit(race_date=detail.race_date, tickets=tickets)
     reference_candidates = [x for x in all_candidates if x.expected_return_index < ev_thresholds[x.bet_type]]
 
@@ -1071,12 +1316,18 @@ def _build_prediction_payload(
     strategy_name = "portfolio_opt_limited" if limited_release_mode else "portfolio_opt_fallback"
     summary = PredictionStrategySummary(
         strategy_name=strategy_name,
+        strategy_mode=strategy_mode,
+        objective_name=objective_name,
+        objective_score=objective_score,
         n_tickets=len(tickets),
         total_recommended_bet=total_bet,
         budget_per_race=budget_per_race,
         budget_per_day=budget_per_day,
         caution_message="本結果は参考情報であり、最終判断は利用者が行うこと",
         source_path=None,
+        grade_special_target=grade_special_target,
+        grade_special_applied=grade_special_applied,
+        grade_special_reason=grade_special_reason,
     )
     return PredictionResultPayload(
         race_id=detail.race_id,
@@ -1162,10 +1413,13 @@ def _build_no_bet_payload(
     reason: str,
     budget_per_race: int,
     budget_per_day: int,
+    strategy_mode: StrategyMode = "long_horizon",
 ) -> PredictionResultPayload:
     reason_code_by_bet_type: dict[BetType, NoBetReasonCode] = {bet_type: reason_code for bet_type in ALL_BET_TYPES}
     summary = PredictionStrategySummary(
         strategy_name="portfolio_opt_nobet",
+        strategy_mode=strategy_mode,
+        objective_name=_resolve_objective_name(strategy_mode=strategy_mode),
         n_tickets=0,
         total_recommended_bet=0,
         budget_per_race=budget_per_race,

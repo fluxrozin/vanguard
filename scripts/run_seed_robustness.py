@@ -91,8 +91,10 @@ def _extract_best_scenario(run_dir: Path) -> dict[str, float | int | str]:
     if run_meta_path.exists():
         meta = json.loads(run_meta_path.read_text(encoding="utf-8"))
         result["decision"] = meta.get("decision", "UNKNOWN")
-        result["estimated_live_alpha"] = float(meta.get("estimated_live_alpha", 0))
-        result["break_even_alpha"] = float(meta.get("break_even_alpha", 0))
+        estimated_live_alpha = meta.get("estimated_live_alpha")
+        break_even_alpha = meta.get("break_even_alpha")
+        result["estimated_live_alpha"] = float(estimated_live_alpha) if estimated_live_alpha is not None else 0.0
+        result["break_even_alpha"] = float(break_even_alpha) if break_even_alpha is not None else 0.0
 
     if scenario_path.exists():
         with scenario_path.open(encoding="utf-8") as f:
@@ -135,6 +137,27 @@ def _compute_cv(values: list[float]) -> float:
     if abs(mean) < 1e-10:
         return float("inf")
     return statistics.stdev(values) / abs(mean)
+
+
+def _summary_metric(summary: dict[str, object], group: str, key: str, *, default: float = 0.0) -> float:
+    group_data = summary.get(group)
+    if not isinstance(group_data, dict):
+        return default
+    group_data_map = {str(k): v for k, v in group_data.items()}
+    value = group_data_map.get(key)
+    if isinstance(value, bool):
+        return float(value)
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        raw = value.strip()
+        if not raw:
+            return default
+        try:
+            return float(raw)
+        except ValueError:
+            return default
+    return default
 
 
 def _write_detail_csv(detail_rows: list[dict[str, float | int | str]], detail_path: Path) -> None:
@@ -208,8 +231,8 @@ def _build_summary(
         },
     }
 
-    roi_cv = float(summary["roi"]["cv"])
-    score_cv = float(summary["selection_score"]["cv"])
+    roi_cv = _summary_metric(summary, "roi", "cv")
+    score_cv = _summary_metric(summary, "selection_score", "cv")
     if roi_cv < 0.10 and score_cv < 0.10:
         summary["stability_verdict"] = "STABLE"
     elif roi_cv < 0.15 and score_cv < 0.15:
@@ -328,14 +351,14 @@ def main() -> None:
         summary_path = sweep_dir / "seed_summary.json"
         summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
 
-        roi_cv = float(summary["roi"]["cv"])  # type: ignore[index]
-        score_cv = float(summary["selection_score"]["cv"])  # type: ignore[index]
+        roi_cv = _summary_metric(summary, "roi", "cv")
+        score_cv = _summary_metric(summary, "selection_score", "cv")
         logger.info(
             "seed 頑健性検証完了",
             verdict=summary["stability_verdict"],
-            roi_mean=f"{summary['roi']['mean']:.4f}",  # type: ignore[index]
+            roi_mean=f"{_summary_metric(summary, 'roi', 'mean'):.4f}",
             roi_cv=f"{roi_cv:.4f}",
-            score_mean=f"{summary['selection_score']['mean']:.4f}",  # type: ignore[index]
+            score_mean=f"{_summary_metric(summary, 'selection_score', 'mean'):.4f}",
             score_cv=f"{score_cv:.4f}",
             detail_path=str(detail_path),
             summary_path=str(summary_path),

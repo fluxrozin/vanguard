@@ -1,0 +1,140 @@
+{
+  "week_label": "2026w06",
+  "generated_at": "2026-03-31T03:22:45.335195+00:00",
+  "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260331-120218/run_meta.json",
+  "correction_summary_path": "artifacts/monitoring/mvp_weekly/stubs/correction_summaries/2026w06_primary_summary.json",
+  "count_for_cg1": false,
+  "n_bets": 0,
+  "roi_proxy_corrected": 0.0,
+  "max_drawdown": 0.0,
+  "correction_factor_conservative": 1.0,
+  "cf_ref": 1.0,
+  "cf_drift_rate": 0.0,
+  "cf_drift_status": "ok",
+  "ratio_days_used": 0,
+  "traceability": {
+    "target_week": {
+      "iso_year": "2026",
+      "iso_week": "06",
+      "week_start": "2026-02-02",
+      "week_end": "2026-02-08"
+    },
+    "data_range": {
+      "predictions_path": "artifacts/monitoring/mvp_weekly/2026w06_predictions_meta_week.csv",
+      "row_count": 597,
+      "parsed_race_date_rows": 597,
+      "unique_race_dates": 2,
+      "data_range_start": "2026-02-07",
+      "data_range_end": "2026-02-08",
+      "latest_race_dates_sample": [
+        "2026-02-08",
+        "2026-02-07"
+      ]
+    },
+    "latest_race_date_in_target_week": true
+  },
+  "operation_recommendation": {
+    "action": "continue",
+    "recommended_bet_size_scale": 1.0,
+    "reason": "cf_drift_status_ok"
+  },
+  "metrics_source": "correction_summary.metrics_t30",
+  "slippage_band_monitoring": null,
+  "no_bet_monitoring": {
+    "race_decision_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260331-120218/race_decision.csv",
+    "total_races": 0,
+    "no_bet_races": 0,
+    "no_bet_rate": 0.0,
+    "no_bet_races_by_bet_type": {
+      "win": 0,
+      "show": 0,
+      "wide": 0,
+      "quinella": 0,
+      "exacta": 0,
+      "trio": 0,
+      "trifecta": 0
+    },
+    "no_bet_rate_by_bet_type": {
+      "win": 0.0,
+      "show": 0.0,
+      "wide": 0.0,
+      "quinella": 0.0,
+      "exacta": 0.0,
+      "trio": 0.0,
+      "trifecta": 0.0
+    },
+    "no_bet_reason_top": "race_decision_not_found",
+    "no_bet_reason_distribution": {
+      "race_decision_not_found": 0
+    },
+    "no_bet_reason_distribution_by_bet_type": {
+      "win": {
+        "race_decision_not_found": 0
+      },
+      "show": {
+        "race_decision_not_found": 0
+      },
+      "wide": {
+        "race_decision_not_found": 0
+      },
+      "quinella": {
+        "race_decision_not_found": 0
+      },
+      "exacta": {
+        "race_decision_not_found": 0
+      },
+      "trio": {
+        "race_decision_not_found": 0
+      },
+      "trifecta": {
+        "race_decision_not_found": 0
+      }
+    },
+    "consecutive_no_bet_races": 0,
+    "monitoring_status": "unavailable",
+    "monitoring_status_reason": "race_decision_not_found"
+  },
+  "guardrail_monitoring": {
+    "scenario_summary_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260331-120218/scenario_summary.csv",
+    "guardrail_triggered": true,
+    "guardrail_reasons": "daily_stop_consecutive_losses",
+    "guardrail_blocked_races": 3
+  },
+  "guardrail_triggered": true,
+  "guardrail_reasons": "daily_stop_consecutive_losses",
+  "no_bet_rate": 0.0,
+  "no_bet_reason_top": "race_decision_not_found",
+  "consecutive_no_bet_races": 0,
+  "metrics_by_bet_type": {},
+  "cg1_count_eligible": false,
+  "cg1_count_exclusion_reason": "count_for_cg1_false",
+  "no_bet_status": "ok",
+  "no_bet_status_reason": "no_bet_status_ok",
+  "no_bet_warn_streak_weeks": 0,
+  "no_bet_stop_streak_weeks": 0,
+  "no_bet_warn_streak_weeks_by_bet_type": {
+    "win": 0,
+    "show": 0,
+    "wide": 0,
+    "quinella": 0,
+    "exacta": 0,
+    "trio": 0,
+    "trifecta": 0
+  },
+  "no_bet_stop_streak_weeks_by_bet_type": {
+    "win": 0,
+    "show": 0,
+    "wide": 0,
+    "quinella": 0,
+    "exacta": 0,
+    "trio": 0,
+    "trifecta": 0
+  },
+  "no_bet_warn_bet_types": [],
+  "no_bet_stop_bet_types": [],
+  "rollback_status": "ok",
+  "rollback_reason": "rollback_status_ok",
+  "rollback_consecutive_roi_lt_1_weeks": 1,
+  "rollback_consecutive_guardrail_weeks": 1,
+  "non_stop_recommendation_streak_weeks": 1
+}

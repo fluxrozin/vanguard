@@ -1,0 +1,43 @@
+{
+  "week_label": "2026w07",
+  "recommended_action": "continue",
+  "operation_reason": "cf_drift_status_ok",
+  "rollback_reason": "rollback_status_ok",
+  "guardrail_reasons": "",
+  "n_bets": 3,
+  "no_bet_rate": 0.0,
+  "lookback_weeks": 4,
+  "overall_ok": true,
+  "findings": [
+    {
+      "check": "recommended_action_allowed",
+      "ok": true,
+      "actual": "continue",
+      "allowed": [
+        "continue",
+        "shrink"
+      ]
+    },
+    {
+      "check": "rollback_not_streak",
+      "ok": true,
+      "actual": "rollback_status_ok"
+    },
+    {
+      "check": "n_bets_not_too_low",
+      "ok": true,
+      "actual": 3,
+      "baseline_median": 1.0,
+      "ratio": 3.0,
+      "threshold_ratio": 0.5
+    },
+    {
+      "check": "no_bet_rate_not_worsened",
+      "ok": true,
+      "actual": 0.0,
+      "baseline_median": 0.0,
+      "diff": 0.0,
+      "threshold_diff": 0.1
+    }
+  ]
+}

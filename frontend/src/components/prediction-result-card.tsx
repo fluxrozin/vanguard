@@ -15,9 +15,312 @@ import {
 import type { LatestPredictionResponse } from "@/lib/types";
 
 type ExtendedStrategySummary = LatestPredictionResponse["strategy_summary"] & {
+  strategy_mode?: "long_horizon" | "single_race_opt";
+  objective_name?: string;
+  objective_score?: number | null;
   budget_per_race?: number;
   budget_per_day?: number;
+  grade_special_target?: boolean;
+  grade_special_applied?: boolean;
+  grade_special_reason?: string | null;
 };
+
+const GRADE_SPECIAL_REASON_LABELS: Record<string, string> = {
+  grade_special_bet_sizing: "重賞特例の賭け額調整を適用",
+  grade_special_day_budget_scaled: "重賞特例の日次枠で賭け額を調整",
+  grade_special_day_budget_exhausted: "重賞特例の日次枠上限に到達",
+  grade_special_bet_sizing_scaled_to_zero: "重賞特例調整後に購入候補が0件",
+};
+
+type PatInstructionLine = {
+  key: string;
+  compact: string;
+  label: string;
+  amountText: string;
+};
+
+type BetType = LatestPredictionResponse["tickets"][number]["bet_type"];
+
+const PAT_BET_TYPE_ORDER: Record<BetType, number> = {
+  win: 0,
+  show: 1,
+  quinella: 2,
+  wide: 3,
+  exacta: 4,
+  trio: 5,
+  trifecta: 6,
+};
+
+type PairGroup = {
+  partners: number[];
+  units: number[];
+  order: number;
+};
+
+type TripleGroup = {
+  thirds: number[];
+  units: number[];
+  order: number;
+};
+
+type SingleGroup = {
+  selections: number[];
+  units: number[];
+  order: number;
+};
+
+function formatSelectionsGroupedByUnit(
+  selections: number[],
+  units: number[],
+): string {
+  const grouped = new Map<number, number[]>();
+
+  selections.forEach((selection, idx) => {
+    const unit = units[idx];
+    const existing = grouped.get(unit);
+    if (existing) {
+      existing.push(selection);
+      return;
+    }
+    grouped.set(unit, [selection]);
+  });
+
+  return [...grouped.entries()]
+    .sort(([unitA], [unitB]) => unitA - unitB)
+    .map(([unit, nums]) => `${[...nums].sort((a, b) => a - b).join(",")}(${unit})`)
+    .join(",");
+}
+
+function buildPairLine(
+  betType: "quinella" | "wide" | "exacta",
+  axis: number,
+  group: PairGroup,
+): PatInstructionLine {
+  const isExacta = betType === "exacta";
+  const allSameUnit = group.units.every((unit) => unit === group.units[0]);
+  const sortedPartners = [...group.partners].sort((a, b) => a - b);
+  const partnerText = sortedPartners.join(",");
+  const connector = isExacta ? "→" : "-";
+  const betTypeLabel = getBetTypeLabel(betType);
+
+  if (allSameUnit) {
+    return {
+      key: `pat-${betType}-${axis}`,
+      compact: `${axis}${connector}${partnerText}`,
+      label: `${betTypeLabel} 軸${axis}番→相手${partnerText}番`,
+      amountText: `各${group.units[0]}円`,
+    };
+  }
+  const mixedUnitText = formatSelectionsGroupedByUnit(
+    group.partners,
+    group.units,
+  );
+  return {
+    key: `pat-${betType}-${axis}`,
+    compact: `${axis}${connector}${mixedUnitText}`,
+    label: `${betTypeLabel} 軸${axis}番→相手別`,
+    amountText: "金額別",
+  };
+}
+
+function buildSingleLine(
+  betType: "win" | "show",
+  group: SingleGroup,
+): PatInstructionLine {
+  const allSameUnit = group.units.every((unit) => unit === group.units[0]);
+  const betTypeLabel = getBetTypeLabel(betType);
+  const sortedSelections = [...group.selections].sort((a, b) => a - b);
+  if (allSameUnit) {
+    const compact = sortedSelections.join(",");
+    return {
+      key: `pat-${betType}`,
+      compact,
+      label: `${betTypeLabel} ${compact}`,
+      amountText: `各${group.units[0]}円`,
+    };
+  }
+  const mixedUnitText = formatSelectionsGroupedByUnit(
+    group.selections,
+    group.units,
+  );
+  return {
+    key: `pat-${betType}`,
+    compact: mixedUnitText,
+    label: `${betTypeLabel} 馬番別`,
+    amountText: "金額別",
+  };
+}
+
+function buildTripleLine(
+  betType: "trio" | "trifecta",
+  axis: number,
+  second: number,
+  group: TripleGroup,
+): PatInstructionLine {
+  const isTrifecta = betType === "trifecta";
+  const allSameUnit = group.units.every((unit) => unit === group.units[0]);
+  const sortedThirds = [...group.thirds].sort((a, b) => a - b);
+  const thirdText = sortedThirds.join(",");
+  const connector = isTrifecta ? "→" : "-";
+  const betTypeLabel = getBetTypeLabel(betType);
+
+  if (allSameUnit) {
+    return {
+      key: `pat-${betType}-${axis}-${second}`,
+      compact: `${axis}${connector}${second}${connector}${thirdText}`,
+      label: `${betTypeLabel} ${axis}${connector}${second}${connector}${thirdText}`,
+      amountText: `各${group.units[0]}円`,
+    };
+  }
+  const mixedUnitText = formatSelectionsGroupedByUnit(group.thirds, group.units);
+  return {
+    key: `pat-${betType}-${axis}-${second}`,
+    compact: `${axis}${connector}${second}${connector}${mixedUnitText}`,
+    label: `${betTypeLabel} ${axis}${connector}${second}${connector}相手別`,
+    amountText: "金額別",
+  };
+}
+
+function buildPatInstructionLines(
+  tickets: LatestPredictionResponse["tickets"],
+): PatInstructionLine[] {
+  const singleGroups = new Map<"win" | "show", SingleGroup>();
+  const pairGroups = new Map<string, PairGroup>();
+  const tripleGroups = new Map<string, TripleGroup>();
+  const nonGroupedTickets: LatestPredictionResponse["tickets"] = [];
+
+  tickets.forEach((ticket, index) => {
+    if (ticket.bet_type === "win" || ticket.bet_type === "show") {
+      const existing = singleGroups.get(ticket.bet_type);
+      if (existing) {
+        existing.selections.push(ticket.horse_number);
+        existing.units.push(ticket.recommended_bet_unit);
+      } else {
+        singleGroups.set(ticket.bet_type, {
+          selections: [ticket.horse_number],
+          units: [ticket.recommended_bet_unit],
+          order: index,
+        });
+      }
+      return;
+    }
+
+    const partner = ticket.horse_number_2;
+    if (
+      (ticket.bet_type === "quinella" ||
+        ticket.bet_type === "wide" ||
+        ticket.bet_type === "exacta") &&
+      partner != null
+    ) {
+      const key = `${ticket.bet_type}:${ticket.horse_number}`;
+      const existing = pairGroups.get(key);
+      if (existing) {
+        existing.partners.push(partner);
+        existing.units.push(ticket.recommended_bet_unit);
+      } else {
+        pairGroups.set(key, {
+          partners: [partner],
+          units: [ticket.recommended_bet_unit],
+          order: index,
+        });
+      }
+      return;
+    }
+
+    const third = ticket.horse_number_3;
+    if (
+      (ticket.bet_type === "trio" || ticket.bet_type === "trifecta") &&
+      partner != null &&
+      third != null
+    ) {
+      const key = `${ticket.bet_type}:${ticket.horse_number}:${partner}`;
+      const existing = tripleGroups.get(key);
+      if (existing) {
+        existing.thirds.push(third);
+        existing.units.push(ticket.recommended_bet_unit);
+      } else {
+        tripleGroups.set(key, {
+          thirds: [third],
+          units: [ticket.recommended_bet_unit],
+          order: index,
+        });
+      }
+      return;
+    }
+
+    nonGroupedTickets.push(ticket);
+  });
+
+  const groupedLines: Array<{ betType: BetType; order: number; line: PatInstructionLine }> = [];
+
+  singleGroups.forEach((group, betType) => {
+    groupedLines.push({
+      betType,
+      order: group.order,
+      line: buildSingleLine(betType, group),
+    });
+  });
+
+  pairGroups.forEach((group, key) => {
+    const [betType, axisText] = key.split(":");
+    if (
+      (betType === "quinella" || betType === "wide" || betType === "exacta") &&
+      axisText
+    ) {
+      groupedLines.push({
+        betType,
+        order: group.order,
+        line: buildPairLine(
+          betType,
+          Number.parseInt(axisText, 10),
+          group,
+        ),
+      });
+    }
+  });
+
+  tripleGroups.forEach((group, key) => {
+    const [betType, axisText, secondText] = key.split(":");
+    if (
+      (betType === "trio" || betType === "trifecta") &&
+      axisText &&
+      secondText
+    ) {
+      groupedLines.push({
+        betType,
+        order: group.order,
+        line: buildTripleLine(
+          betType,
+          Number.parseInt(axisText, 10),
+          Number.parseInt(secondText, 10),
+          group,
+        ),
+      });
+    }
+  });
+
+  nonGroupedTickets.forEach((ticket, index) => {
+    const { compact, label } = formatPatInstruction(ticket);
+    groupedLines.push({
+      betType: ticket.bet_type,
+      order: tickets.length + index,
+      line: {
+        key: `pat-${buildTicketKey(ticket)}`,
+        compact,
+        label,
+        amountText: `${ticket.recommended_bet_unit}円`,
+      },
+    });
+  });
+
+  return groupedLines
+    .sort((a, b) => {
+      const typeOrderDiff = PAT_BET_TYPE_ORDER[a.betType] - PAT_BET_TYPE_ORDER[b.betType];
+      if (typeOrderDiff !== 0) return typeOrderDiff;
+      return a.order - b.order;
+    })
+    .map((item) => item.line);
+}
 
 function PatInstructionPanel({
   tickets,
@@ -27,6 +330,7 @@ function PatInstructionPanel({
   isReference: boolean;
 }) {
   if (tickets.length === 0) return null;
+  const lines = buildPatInstructionLines(tickets);
   return (
     <div
       className={
@@ -41,26 +345,25 @@ function PatInstructionPanel({
           : "PAT買い方指示 ― 場外でそのまま入力"}
       </p>
       <div className="space-y-2 font-mono">
-        {tickets.map((ticket) => {
-          const { compact, label } = formatPatInstruction(ticket);
+        {lines.map((line) => {
           return (
             <div
-              key={`pat-${buildTicketKey(ticket)}`}
+              key={line.key}
               className="flex flex-wrap items-baseline gap-2 rounded border bg-white/70 px-2 py-1.5"
             >
               <span className="text-foreground text-lg font-bold tracking-wide tabular-nums">
-                {compact}
+                {line.compact}
               </span>
-              <span className="text-muted-foreground text-xs">{label}</span>
+              <span className="text-muted-foreground text-xs">{line.label}</span>
               <span className="ml-auto text-xs">
-                {ticket.recommended_bet_unit}円
+                {line.amountText}
               </span>
             </div>
           );
         })}
       </div>
       <p className="text-muted-foreground mt-1.5 text-[10px]">
-        軸馬→相手馬の形式。場外 PAT で馬番をそのまま入力できる。
+        軸馬・着順を省略記法で表示する。場外 PAT で馬番をそのまま入力できる。
       </p>
     </div>
   );
@@ -169,13 +472,44 @@ function StrategySummarySection({
   summary: LatestPredictionResponse["strategy_summary"];
 }) {
   const extended = summary as ExtendedStrategySummary;
+  const gradeSpecialReasonLabel =
+    extended.grade_special_reason == null
+      ? null
+      : (GRADE_SPECIAL_REASON_LABELS[extended.grade_special_reason] ??
+        extended.grade_special_reason);
   return (
     <div className="bg-muted/40 rounded-md border p-3">
-      <p className="font-medium">{summary.strategy_name}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="font-medium">{summary.strategy_name}</p>
+        {extended.grade_special_target && (
+          <Badge variant="outline" className="text-[10px]">
+            重賞特例対象
+          </Badge>
+        )}
+        {extended.grade_special_applied && (
+          <Badge className="bg-emerald-600 text-[10px] text-white hover:bg-emerald-600">
+            重賞特例適用
+          </Badge>
+        )}
+      </div>
       {summary.source_path && (
         <p className="text-muted-foreground break-all">
           参照元: {summary.source_path}
         </p>
+      )}
+      {extended.strategy_mode && (
+        <p className="text-muted-foreground">
+          モード:{" "}
+          {extended.strategy_mode === "single_race_opt"
+            ? "単体レース最適化"
+            : "長期運用"}
+          {extended.objective_name
+            ? ` / 目的: ${extended.objective_name}`
+            : ""}
+        </p>
+      )}
+      {extended.grade_special_target && gradeSpecialReasonLabel && (
+        <p className="text-muted-foreground">特例ステータス: {gradeSpecialReasonLabel}</p>
       )}
       {(extended.budget_per_race !== undefined ||
         extended.budget_per_day !== undefined) && (

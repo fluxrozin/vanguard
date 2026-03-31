@@ -11,7 +11,7 @@
 1. **日付選択** — 開催日を指定してレース一覧を取得する
 2. **レース選択** — 対象レースを選び出馬表を表示する
 3. **出馬表表示** — 枠番・馬番・馬名・騎手・オッズ等をテーブル形式で表示する
-4. **予測実行** — ML モデル（LightGBM メタモデル）による予測を実行し、結果を表示する。LLM による補助分析は将来的に併用する
+4. **予測実行** — ML 予測基盤（Stage 1 + 第2段メタモデル連携）による予測を実行し、結果を表示する。LLM による補助分析は将来的に併用する
 5. **馬券購入戦略表示** — 予測結果に基づく馬券購入戦略をカード形式で表示する
 
 #### 非機能要件
@@ -231,7 +231,7 @@ vanguard/
 │   ├── services/                          # ビジネスロジック層
 │   │   ├── __init__.py
 │   │   ├── race_service.py                # レースデータ取得・加工
-│   │   ├── prediction_service.py          # LLM によるレース予測
+│   │   ├── prediction_service.py          # ML 予測実行と券種別戦略生成
 │   │   └── strategy_service.py            # 馬券購入戦略の立案
 │   │
 │   ├── repositories/                      # データアクセス層
@@ -432,7 +432,7 @@ docker compose up -d --build
 
 #### 7-4. 週次メタモデル・補正パイプライン（CLI と Web UI の境界）
 
-Web UI は **当日の予測表示・戦略表示**が主である。**第2段メタモデルの週次再学習**、**補正係数推定**は **ホスト上の CLI**（`uv run task analysis:run-weekly-pipeline`）で実施する。**`mvp_weekly` 進捗の表示**は Web UI の `/monitoring` ページ（`GET /api/monitoring/weekly/progress`、`GET /api/monitoring/weekly/latest`）で行う。手順・閾値・shadow の扱いの正本は **`docs/analysis/operations-guide.md`**（Part 1 週次標準運用）である。**週次を含む「いま実行する作業の並び」**は **`docs/analysis/next-actions.md` の P1** を参照する。
+Web UI は **当日の予測表示・戦略表示**が主である。**第2段メタモデルの週次再学習**、**補正係数推定**は **ホスト上の CLI**（`uv run task analysis:run-weekly-pipeline`）で実施する。**`mvp_weekly` 進捗の表示**は Web UI の `/monitoring` ページ（`GET /api/monitoring/weekly/progress`、`GET /api/monitoring/weekly/latest`）で行う。手順・閾値・shadow の扱いの正本は **`docs/analysis/operations-guide.md`**（Part 1 週次標準運用）である。**週次を含む「いま実行する作業の並び」**は **`docs/analysis/next-actions.md` の P1** を参照する。**予測モデルの現行構成（第1段/第2段/券種別校正）の正本は `docs/architecture/system-design.md` §10.8.2** とする。
 
 **週次パイプラインは CLI で実行する**。Web UI からの起動機能は 2026-03-28 に削除した。NAS 上の Docker コンテナは Web UI 配信・予測 API 専用であり、DB 接続を伴う重い分析処理を実行する環境ではないためである。`/monitoring` ページは**閲覧専用**（進捗表示 + 実行コマンドのコピー）に徹する。
 
@@ -1038,7 +1038,7 @@ URL 復元規約:
 - `prediction_version` は URL の `pv` で管理し、画面本文には表示しない
 
 契約の詳細は `docs/architecture/api-contract.md` の拡張章を正本とする。
-また、予測モデル整合・バックテスト接続規約は同書 `§10.10` を正本とする。
+また、予測モデル整合・バックテスト接続規約の正本は `docs/architecture/system-design.md` §10.8.2 を参照すること。
 
 ### §19. エラー表示・フォールバック方針
 

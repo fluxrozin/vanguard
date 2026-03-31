@@ -1,0 +1,76 @@
+{
+  "source_predictions": "artifacts/backtest/unified_opt_p24_stepc_catboost_independent_2025/20260331-100944/predictions.csv",
+  "ranking_aux_weight": 0.06521,
+  "reports": [
+    {
+      "ensemble_lgbm_weight": 0.9,
+      "decision": "PASS",
+      "reasons": [],
+      "best_roi": 1.3444444444444446,
+      "best_n_bets": 162,
+      "best_max_drawdown": -0.0010202040408081616,
+      "best_ev_threshold": 0.34,
+      "best_slippage": 0.02,
+      "roi_slippage_3pct": 1.3133333333333332,
+      "weekly_roi_std": 2.015032450786657,
+      "weekly_roi_p10": 0.0,
+      "weekly_roi_worst": 0.0
+    },
+    {
+      "ensemble_lgbm_weight": 0.92,
+      "decision": "PASS",
+      "reasons": [],
+      "best_roi": 1.3238095238095238,
+      "best_n_bets": 168,
+      "best_max_drawdown": -0.0011202240448089618,
+      "best_ev_threshold": 0.3,
+      "best_slippage": 0.05,
+      "roi_slippage_3pct": 1.1917098445595855,
+      "weekly_roi_std": 1.9944175117439997,
+      "weekly_roi_p10": 0.0,
+      "weekly_roi_worst": 0.0
+    },
+    {
+      "ensemble_lgbm_weight": 0.94,
+      "decision": "PASS",
+      "reasons": [],
+      "best_roi": 1.3375796178343948,
+      "best_n_bets": 157,
+      "best_max_drawdown": -0.0013302660532106421,
+      "best_ev_threshold": 0.34,
+      "best_slippage": 0.03,
+      "roi_slippage_3pct": 1.3375796178343948,
+      "weekly_roi_std": 2.0207311340955703,
+      "weekly_roi_p10": 0.0,
+      "weekly_roi_worst": 0.0
+    },
+    {
+      "ensemble_lgbm_weight": 0.96,
+      "decision": "PASS",
+      "reasons": [],
+      "best_roi": 1.3375796178343948,
+      "best_n_bets": 157,
+      "best_max_drawdown": -0.0013302660532106421,
+      "best_ev_threshold": 0.36,
+      "best_slippage": 0.02,
+      "roi_slippage_3pct": 1.2639455782312925,
+      "weekly_roi_std": 2.0409542019693916,
+      "weekly_roi_p10": 0.0,
+      "weekly_roi_worst": 0.0
+    },
+    {
+      "ensemble_lgbm_weight": 0.98,
+      "decision": "PASS",
+      "reasons": [],
+      "best_roi": 1.4063291139240506,
+      "best_n_bets": 158,
+      "best_max_drawdown": -0.0013302660532106421,
+      "best_ev_threshold": 0.38,
+      "best_slippage": 0.01,
+      "roi_slippage_3pct": 1.2545454545454546,
+      "weekly_roi_std": 2.776474422524963,
+      "weekly_roi_p10": 0.0,
+      "weekly_roi_worst": 0.0
+    }
+  ]
+}

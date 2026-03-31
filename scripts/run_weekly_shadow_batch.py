@@ -81,6 +81,26 @@ def _ensure_meta_artifacts(
     return run_meta_path, predictions_meta_path
 
 
+def _assert_batch_week_coverage(
+    *,
+    week_labels: list[str],
+    run_config_path: Path,
+    shadow_paths: list[Path],
+    pipeline: ModuleType,
+) -> None:
+    """全 variant について、対象週が run config の期間・入力データに含まれることを事前検証する."""
+    for week_label in week_labels:
+        pipeline._assert_week_data_exists_for_config(
+            week_label=week_label,
+            run_config_path=run_config_path,
+        )
+        for shadow_path in shadow_paths:
+            pipeline._assert_week_data_exists_for_config(
+                week_label=week_label,
+                run_config_path=shadow_path,
+            )
+
+
 _ZERO_BET_CORRECTION_MSG = "BETが0件であるため補正係数を推定できない"
 
 
@@ -327,6 +347,13 @@ def main() -> None:
         primary=str(args.run_config_path),
         shadows=[str(p) for p in shadow_paths],
         comparison_dir=str(comparison_dir),
+    )
+
+    _assert_batch_week_coverage(
+        week_labels=week_labels,
+        run_config_path=args.run_config_path,
+        shadow_paths=shadow_paths,
+        pipeline=pipeline,
     )
 
     primary_run_meta, primary_predictions = _ensure_meta_artifacts(

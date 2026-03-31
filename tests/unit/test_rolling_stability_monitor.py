@@ -115,10 +115,9 @@ class TestComputeRollingStability:
         assert result["rolling_8w_warn"] is True
         assert any("rolling_sharpe" in r for r in result["rolling_8w_warn_reasons"])
 
-    def test_exactly_3_entries_available(self, compute_fn) -> None:
-        """有効データがちょうど 3 件の場合は算出可能."""
+    def test_exactly_3_entries_unavailable(self, compute_fn) -> None:
+        """有効データが 5 件未満の場合は算出をスキップする."""
         rois: list[float | None] = [1.05, None, None, None, None, 1.10, None, 1.02]
         result = compute_fn(_make_entries(rois))
 
-        assert result["rolling_8w_available"] is True
-        assert result["rolling_8w_n_weeks"] == 3
+        assert result["rolling_8w_available"] is False

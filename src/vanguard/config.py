@@ -3,6 +3,8 @@
 pydantic BaseSettings を用いて環境変数および .env ファイルから設定値をロードする。
 """
 
+from typing import TYPE_CHECKING
+
 from pydantic import Field
 from pydantic_settings import BaseSettings
 
@@ -76,6 +78,9 @@ class ApiSettings(BaseSettings):
         return [x.strip() for x in self.cors_extra_origins.split(",") if x.strip()]
 
 
-settings_db = DatabaseSettings()  # type: ignore[call-arg]
+if TYPE_CHECKING:
+    settings_db = DatabaseSettings(DB_HOST="", DB_NAME="", DB_USER="", DB_PASSWORD="")
+else:
+    settings_db = DatabaseSettings()
 settings_analysis = AnalysisSettings()
 settings_api = ApiSettings()

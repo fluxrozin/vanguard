@@ -207,6 +207,8 @@ def _build_feature_columns(df: pd.DataFrame, *, target_col: str, aux_target_col:
         "race_date",
         "target_win",
         "raw_return",
+        # 確定オッズは事後情報であるため、特徴量としては常に除外する。
+        "odds_confirmed",
         target_col,
         aux_target_col,
     }

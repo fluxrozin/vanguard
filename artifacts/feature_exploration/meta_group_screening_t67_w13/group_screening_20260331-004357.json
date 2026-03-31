@@ -1,0 +1,92 @@
+{
+  "timestamp": "20260331-004357",
+  "config_path": "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml",
+  "baseline": {
+    "run_dir": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13_group_20260331-004357_baseline/20260331-004357",
+    "roi_proxy_corrected": 1.2211538461538463,
+    "roi": 1.2211538461538463,
+    "n_bets": 104,
+    "max_drawdown": -7.59895894261613e-05,
+    "mean_mae": 0.5635784133510623,
+    "mean_pr_auc": 0.2933840211560304,
+    "n_features": 56
+  },
+  "group_count": 7,
+  "result_csv_path": "artifacts/feature_exploration/meta_group_screening_t67_w13/group_screening_20260331-004357.csv",
+  "groups": [
+    {
+      "group_name": "odds_and_value",
+      "columns": [
+        "implied_prob",
+        "implied_prob_rank_pct",
+        "odds_rank",
+        "odds_rank_t30",
+        "odds_t30",
+        "odds_t30_log",
+        "base_ev",
+        "base_ev_rank_pct",
+        "confidence_gap",
+        "confidence_gap_rank_pct",
+        "confidence_gap_zscore_race",
+        "gap_to_race_confidence_gap_max",
+        "race_confidence_gap_max",
+        "race_confidence_gap_p75",
+        "race_confidence_gap_p90",
+        "race_confidence_gap_top2_spread",
+        "race_implied_prob_std",
+        "race_odds_cv"
+      ]
+    },
+    {
+      "group_name": "mining_scores",
+      "columns": [
+        "dm_time_error_range",
+        "dm_time_sec",
+        "dm_time_zscore",
+        "tm_score",
+        "tm_score_zscore"
+      ]
+    },
+    {
+      "group_name": "burden_physics",
+      "columns": [
+        "burden_ratio",
+        "weight_change_rate"
+      ]
+    },
+    {
+      "group_name": "ranking_context",
+      "columns": [
+        "base_pred_proba_rank",
+        "pred_proba_zscore_race",
+        "pred_rank",
+        "rank_gap",
+        "starter_count"
+      ]
+    },
+    {
+      "group_name": "course_calendar",
+      "columns": [
+        "course_cd",
+        "track_cd",
+        "distance",
+        "month",
+        "venue_cd"
+      ]
+    },
+    {
+      "group_name": "structured_comment_min",
+      "columns": [
+        "sc_body_mention_ord",
+        "sc_confidence",
+        "sc_equipment_change"
+      ]
+    },
+    {
+      "group_name": "domain_guard",
+      "columns": [
+        "loss_domain_odds5to10_pop4to6"
+      ]
+    }
+  ]
+}

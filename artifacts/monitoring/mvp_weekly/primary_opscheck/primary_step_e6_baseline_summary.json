@@ -1,0 +1,87 @@
+{
+  "source_detail_csv": "artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w06_w13_p24_stepe_w13_20260331/detail_all_weeks.csv",
+  "progress_path": "artifacts/monitoring/mvp_weekly/primary_opscheck/progress_primary_opscheck.json",
+  "weekly_rows": [
+    {
+      "week_label": "2026w06",
+      "recommended_action": "continue",
+      "operation_reason": "cf_drift_status_ok",
+      "rollback_reason": "rollback_status_ok",
+      "health_check_passed": true,
+      "health_check_stdout": ": ['continue', 'shrink']}, {'check': 'rollback_not_streak', 'ok': True, 'actual': 'rollback_status_ok'}, {'check': 'n_bets_not_too_low', 'ok': True, 'actual': 0, 'baseline_median': 0.0, 'note': 'baseline_missing'}, {'check': 'no_bet_rate_not_worsened', 'ok': True, 'actual': 0.0, 'baseline_median': 0.0, 'diff': 0.0, 'threshold_diff': 0.1}]}\n2026-03-31 12:22:45 [info     ] 週次運用ヘルスチェックJSONを出力             output_path=artifacts/monitoring/mvp_weekly/primary_opscheck/2026w06_operation_healthcheck.json",
+      "health_check_stderr": ""
+    },
+    {
+      "week_label": "2026w07",
+      "recommended_action": "shrink",
+      "operation_reason": "cf_drift_status_ok|no_bet_status_ok|rollback_roi_streak_and_guardrail_streak_warn",
+      "rollback_reason": "rollback_roi_streak_and_guardrail_streak_warn",
+      "health_check_passed": true,
+      "health_check_stdout": "{'check': 'rollback_not_streak', 'ok': True, 'actual': 'rollback_roi_streak_and_guardrail_streak_warn'}, {'check': 'n_bets_not_too_low', 'ok': True, 'actual': 4, 'baseline_median': 0.0, 'note': 'baseline_missing'}, {'check': 'no_bet_rate_not_worsened', 'ok': True, 'actual': 0.0, 'baseline_median': 0.0, 'diff': 0.0, 'threshold_diff': 0.1}]}\n2026-03-31 12:22:45 [info     ] 週次運用ヘルスチェックJSONを出力             output_path=artifacts/monitoring/mvp_weekly/primary_opscheck/2026w07_operation_healthcheck.json",
+      "health_check_stderr": ""
+    },
+    {
+      "week_label": "2026w08",
+      "recommended_action": "stop",
+      "operation_reason": "cf_drift_status_ok|rollback_guardrail_streak",
+      "rollback_reason": "rollback_guardrail_streak",
+      "health_check_passed": false,
+      "health_check_stdout": "rink']}, {'check': 'rollback_not_streak', 'ok': False, 'actual': 'rollback_guardrail_streak'}, {'check': 'n_bets_not_too_low', 'ok': True, 'actual': 4, 'baseline_median': 2.0, 'ratio': 2.0, 'threshold_ratio': 0.5}, {'check': 'no_bet_rate_not_worsened', 'ok': True, 'actual': 0.0, 'baseline_median': 0.0, 'diff': 0.0, 'threshold_diff': 0.1}]}\n2026-03-31 12:22:46 [info     ] 週次運用ヘルスチェックJSONを出力             output_path=artifacts/monitoring/mvp_weekly/primary_opscheck/2026w08_operation_healthcheck.json",
+      "health_check_stderr": "Traceback (most recent call last):\n  File \"/home/aoki/projects/vanguard/scripts/check_weekly_operation_status.py\", line 282, in <module>\n    main()\n    ~~~~^^\n  File \"/home/aoki/projects/vanguard/scripts/check_weekly_operation_status.py\", line 278, in main\n    raise RuntimeError(msg)\nRuntimeError: 週次運用ヘルスチェックで異常を検知した"
+    },
+    {
+      "week_label": "2026w09",
+      "recommended_action": "stop",
+      "operation_reason": "cf_drift_status_ok|rollback_guardrail_streak",
+      "rollback_reason": "rollback_guardrail_streak",
+      "health_check_passed": false,
+      "health_check_stdout": "rink']}, {'check': 'rollback_not_streak', 'ok': False, 'actual': 'rollback_guardrail_streak'}, {'check': 'n_bets_not_too_low', 'ok': True, 'actual': 4, 'baseline_median': 4.0, 'ratio': 1.0, 'threshold_ratio': 0.5}, {'check': 'no_bet_rate_not_worsened', 'ok': True, 'actual': 0.0, 'baseline_median': 0.0, 'diff': 0.0, 'threshold_diff': 0.1}]}\n2026-03-31 12:22:46 [info     ] 週次運用ヘルスチェックJSONを出力             output_path=artifacts/monitoring/mvp_weekly/primary_opscheck/2026w09_operation_healthcheck.json",
+      "health_check_stderr": "Traceback (most recent call last):\n  File \"/home/aoki/projects/vanguard/scripts/check_weekly_operation_status.py\", line 282, in <module>\n    main()\n    ~~~~^^\n  File \"/home/aoki/projects/vanguard/scripts/check_weekly_operation_status.py\", line 278, in main\n    raise RuntimeError(msg)\nRuntimeError: 週次運用ヘルスチェックで異常を検知した"
+    },
+    {
+      "week_label": "2026w10",
+      "recommended_action": "stop",
+      "operation_reason": "cf_drift_status_ok|rollback_guardrail_streak",
+      "rollback_reason": "rollback_guardrail_streak",
+      "health_check_passed": false,
+      "health_check_stdout": "rink']}, {'check': 'rollback_not_streak', 'ok': False, 'actual': 'rollback_guardrail_streak'}, {'check': 'n_bets_not_too_low', 'ok': True, 'actual': 2, 'baseline_median': 4.0, 'ratio': 0.5, 'threshold_ratio': 0.5}, {'check': 'no_bet_rate_not_worsened', 'ok': True, 'actual': 0.0, 'baseline_median': 0.0, 'diff': 0.0, 'threshold_diff': 0.1}]}\n2026-03-31 12:22:46 [info     ] 週次運用ヘルスチェックJSONを出力             output_path=artifacts/monitoring/mvp_weekly/primary_opscheck/2026w10_operation_healthcheck.json",
+      "health_check_stderr": "Traceback (most recent call last):\n  File \"/home/aoki/projects/vanguard/scripts/check_weekly_operation_status.py\", line 282, in <module>\n    main()\n    ~~~~^^\n  File \"/home/aoki/projects/vanguard/scripts/check_weekly_operation_status.py\", line 278, in main\n    raise RuntimeError(msg)\nRuntimeError: 週次運用ヘルスチェックで異常を検知した"
+    },
+    {
+      "week_label": "2026w11",
+      "recommended_action": "stop",
+      "operation_reason": "cf_drift_status_ok|rollback_guardrail_streak",
+      "rollback_reason": "rollback_guardrail_streak",
+      "health_check_passed": false,
+      "health_check_stdout": "ink']}, {'check': 'rollback_not_streak', 'ok': False, 'actual': 'rollback_guardrail_streak'}, {'check': 'n_bets_not_too_low', 'ok': True, 'actual': 3, 'baseline_median': 4.0, 'ratio': 0.75, 'threshold_ratio': 0.5}, {'check': 'no_bet_rate_not_worsened', 'ok': True, 'actual': 0.0, 'baseline_median': 0.0, 'diff': 0.0, 'threshold_diff': 0.1}]}\n2026-03-31 12:22:47 [info     ] 週次運用ヘルスチェックJSONを出力             output_path=artifacts/monitoring/mvp_weekly/primary_opscheck/2026w11_operation_healthcheck.json",
+      "health_check_stderr": "Traceback (most recent call last):\n  File \"/home/aoki/projects/vanguard/scripts/check_weekly_operation_status.py\", line 282, in <module>\n    main()\n    ~~~~^^\n  File \"/home/aoki/projects/vanguard/scripts/check_weekly_operation_status.py\", line 278, in main\n    raise RuntimeError(msg)\nRuntimeError: 週次運用ヘルスチェックで異常を検知した"
+    },
+    {
+      "week_label": "2026w12",
+      "recommended_action": "stop",
+      "operation_reason": "cf_drift_status_ok|rollback_guardrail_streak",
+      "rollback_reason": "rollback_guardrail_streak",
+      "health_check_passed": false,
+      "health_check_stdout": "': 'rollback_not_streak', 'ok': False, 'actual': 'rollback_guardrail_streak'}, {'check': 'n_bets_not_too_low', 'ok': False, 'actual': 1, 'baseline_median': 3.5, 'ratio': 0.2857142857142857, 'threshold_ratio': 0.5}, {'check': 'no_bet_rate_not_worsened', 'ok': True, 'actual': 0.0, 'baseline_median': 0.0, 'diff': 0.0, 'threshold_diff': 0.1}]}\n2026-03-31 12:22:47 [info     ] 週次運用ヘルスチェックJSONを出力             output_path=artifacts/monitoring/mvp_weekly/primary_opscheck/2026w12_operation_healthcheck.json",
+      "health_check_stderr": "Traceback (most recent call last):\n  File \"/home/aoki/projects/vanguard/scripts/check_weekly_operation_status.py\", line 282, in <module>\n    main()\n    ~~~~^^\n  File \"/home/aoki/projects/vanguard/scripts/check_weekly_operation_status.py\", line 278, in main\n    raise RuntimeError(msg)\nRuntimeError: 週次運用ヘルスチェックで異常を検知した"
+    },
+    {
+      "week_label": "2026w13",
+      "recommended_action": "stop",
+      "operation_reason": "cf_drift_status_ok|rollback_guardrail_streak",
+      "rollback_reason": "rollback_guardrail_streak",
+      "health_check_passed": false,
+      "health_check_stdout": "rink']}, {'check': 'rollback_not_streak', 'ok': False, 'actual': 'rollback_guardrail_streak'}, {'check': 'n_bets_not_too_low', 'ok': True, 'actual': 3, 'baseline_median': 2.5, 'ratio': 1.2, 'threshold_ratio': 0.5}, {'check': 'no_bet_rate_not_worsened', 'ok': True, 'actual': 0.0, 'baseline_median': 0.0, 'diff': 0.0, 'threshold_diff': 0.1}]}\n2026-03-31 12:22:47 [info     ] 週次運用ヘルスチェックJSONを出力             output_path=artifacts/monitoring/mvp_weekly/primary_opscheck/2026w13_operation_healthcheck.json",
+      "health_check_stderr": "Traceback (most recent call last):\n  File \"/home/aoki/projects/vanguard/scripts/check_weekly_operation_status.py\", line 282, in <module>\n    main()\n    ~~~~^^\n  File \"/home/aoki/projects/vanguard/scripts/check_weekly_operation_status.py\", line 278, in main\n    raise RuntimeError(msg)\nRuntimeError: 週次運用ヘルスチェックで異常を検知した"
+    }
+  ],
+  "all_health_checks_passed": false,
+  "stop_weeks": [
+    "2026w08",
+    "2026w09",
+    "2026w10",
+    "2026w11",
+    "2026w12",
+    "2026w13"
+  ]
+}

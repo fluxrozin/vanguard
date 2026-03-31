@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 
 BetType = Literal["win", "show", "wide", "quinella", "exacta", "trio", "trifecta"]
 PredictionDecision = Literal["BET", "NO_BET", "ERROR"]
+StrategyMode = Literal["long_horizon", "single_race_opt"]
 NoBetStatus = Literal["warn", "stop"]
 NoBetReasonCode = Literal[
     "EV_BELOW_THRESHOLD",
@@ -111,6 +112,7 @@ class PredictRaceRequest(BaseModel):
 
     use_latest_data: bool = True
     allow_fallback: bool = True
+    strategy_mode: StrategyMode = "long_horizon"
     idempotency_key: str | None = None
 
 
@@ -146,12 +148,18 @@ class PredictionStrategySummary(BaseModel):
     """予測戦略サマリー."""
 
     strategy_name: str
+    strategy_mode: StrategyMode = "long_horizon"
+    objective_name: str = "long_horizon_survivability"
+    objective_score: float | None = None
     n_tickets: int
     total_recommended_bet: int
     budget_per_race: int = Field(ge=0, description="レース当たり予算上限(円)")
     budget_per_day: int = Field(ge=0, description="日次予算上限(円)")
     caution_message: str
     source_path: str | None = None
+    grade_special_target: bool = False
+    grade_special_applied: bool = False
+    grade_special_reason: str | None = None
 
 
 class PredictionResultPayload(BaseModel):

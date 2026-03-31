@@ -1,0 +1,93 @@
+[run]
+name = "unified_opt_p24_stepb_catboost_blend_2025"
+mode = "odds_time_series_dependent"
+seed = 42
+prefer_minimal_dataset = false
+allow_fallback_minimal_dataset = false
+include_previous_features = true
+include_optional_joins = true
+include_discourse_features = false
+include_structured_comment_features = true
+include_expanded_stats = true
+include_bloodline_features = true
+include_course_features = true
+include_mining_predictions = true
+db_retry_count = 3
+db_retry_wait_seconds = 5.0
+db_statement_timeout_ms = 900000
+
+[period]
+train_start = "2023-04-01"
+train_end = "2024-10-31"
+test_start = "2023-10-01"
+test_end = "2025-12-31"
+fold_size_days = 21
+
+[model]
+calibration_method = "none"
+include_odds = true
+tier2 = true
+include_structured_comment = true
+structured_comment_ablation = "sc_only"
+include_expanded = true
+include_cross = true
+include_sire_stats = false
+include_mining = false
+include_burden = false
+ensemble = true
+ensemble_lgbm_weight = 0.5
+ensemble_mode = "blend"
+ranking_aux_mode = "blend"
+ranking_aux_weight = 0.065210
+roi_proxy_weight_mode = "none"
+lgbm_params = { num_leaves = 50, max_depth = 4, min_child_samples = 64, min_child_weight = 7.09703557, learning_rate = 0.01704434, subsample = 0.83824274, colsample_bytree = 0.43847562, reg_alpha = 0.01303233, reg_lambda = 48.54977315, n_estimators = 331 }
+
+[strategy]
+bet_types = ["win"]
+ev_thresholds = [0.30, 0.32, 0.34, 0.36, 0.38, 0.40]
+odds_slippage_rates = [0.0, 0.01, 0.02, 0.03, 0.05]
+max_bets_per_race = 1
+min_odds = 2.9776
+max_odds = 13.3676
+
+[staking]
+mode = "fixed"
+initial_bankroll = 100000
+fixed_bet_amount = 5
+kelly_fraction = 0.25
+race_allocation_mode = "none"
+bet_type_budget_ratio = { win = 1.0 }
+max_bet_per_ticket = 1000
+max_bet_per_race = 1000
+max_bet_per_day = 3400
+
+[acceptance]
+min_roi = 1.03
+min_roi_under_slippage_3pct = 1.00
+max_drawdown = -0.30
+min_bets = 150
+best_selection_roi_weight = 0.8
+best_selection_drawdown_weight = 0.15
+best_selection_bets_weight = 0.05
+enable_weight_sensitivity = true
+
+[acceptance.sensitivity_profiles.roi_focus]
+roi_weight = 0.90
+drawdown_weight = 0.05
+bets_weight = 0.05
+
+[acceptance.sensitivity_profiles.balanced]
+roi_weight = 0.60
+drawdown_weight = 0.25
+bets_weight = 0.15
+
+[acceptance.sensitivity_profiles.stability_focus]
+roi_weight = 0.35
+drawdown_weight = 0.55
+bets_weight = 0.10
+
+[regime]
+enabled = true
+lookback_months = 3
+winter_highev_min_score = 70.0
+neutral_min_score = 45.0
