@@ -103,3 +103,53 @@ def test_single_race_max_tickets_override_is_applied() -> None:
     )
     selected_win = [ticket for ticket in result.tickets if ticket.bet_type == "win"]
     assert len(selected_win) == 1
+
+
+def test_single_race_horse_share_cap_blocks_over_exposure_in_greedy() -> None:
+    params = PortfolioParams(
+        single_race_max_bet_per_race=400,
+        single_race_max_tickets_total=4,
+        single_race_max_tickets_per_bet_type=4,
+        single_race_max_share_per_bet_type=1.0,
+        single_race_max_share_per_horse=0.5,
+        single_race_min_expected_return_index=1.0,
+        single_race_min_total_expected_profit_jpy=0,
+    )
+    candidates = [
+        _ticket(horse_number=1, eri=1.30, bet=200, bet_type="win"),
+        _ticket(horse_number=1, eri=1.20, bet=200, bet_type="show"),
+        _ticket(horse_number=2, eri=1.10, bet=200, bet_type="wide"),
+    ]
+    result = optimize_single_race_tickets(candidates=candidates, params=params)
+    assert len(result.tickets) == 2
+    horse_1_exposure = sum(
+        ticket.recommended_bet_unit
+        for ticket in result.tickets
+        if ticket.horse_number == 1 or ticket.horse_number_2 == 1 or ticket.horse_number_3 == 1
+    )
+    assert horse_1_exposure <= 200
+
+
+def test_single_race_horse_share_cap_blocks_over_exposure_in_milp() -> None:
+    params = PortfolioParams(
+        single_race_max_bet_per_race=400,
+        single_race_max_tickets_total=4,
+        single_race_max_tickets_per_bet_type=4,
+        single_race_max_share_per_bet_type=1.0,
+        single_race_max_share_per_horse=0.5,
+        single_race_min_expected_return_index=1.0,
+        single_race_min_total_expected_profit_jpy=0,
+    )
+    candidates = [
+        _ticket(horse_number=1, eri=1.30, bet=200, bet_type="win"),
+        _ticket(horse_number=1, eri=1.20, bet=200, bet_type="show"),
+        _ticket(horse_number=2, eri=1.10, bet=200, bet_type="wide"),
+    ]
+    result = optimize_single_race_tickets_milp(candidates=candidates, params=params)
+    assert len(result.tickets) == 2
+    horse_1_exposure = sum(
+        ticket.recommended_bet_unit
+        for ticket in result.tickets
+        if ticket.horse_number == 1 or ticket.horse_number_2 == 1 or ticket.horse_number_3 == 1
+    )
+    assert horse_1_exposure <= 200

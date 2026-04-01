@@ -1,0 +1,287 @@
+# 最適化設計（統合版）
+
+## 1. 文書の目的
+
+本書は馬券購入最適化戦略の正本である。運用手順は `docs/guide/operations-guide.md`、全体方針は `docs/guide/strategy-and-roadmap.md` を参照すること。
+
+## 2. 最適化目的
+
+1. 期待収益の最大化
+2. ドローダウン抑制
+3. 約定件数の下限維持
+4. 実運用で再現可能な意思決定
+
+## 3. 制約条件
+
+### 3.1 入力集合と意思決定変数
+
+- 入力は予測確率、オッズ、補正係数、運用制約とする
+- 意思決定は券種、買い目、金額配分の組で表現する
+
+### 3.2 目的関数
+
+- EV ベース評価を主軸とする
+- `selection_score` による総合評価を併用する
+- ロバスト期待値（Robust EV）を stress 条件で確認する
+
+### 3.3 制約
+
+1. `max_drawdown` 制約
+2. `n_bets` 下限制約
+3. レース当たりの最大ベット数制約
+4. 券種別選抜制約
+
+## 4. 執行ロジック
+
+### 4.1 券種別モデル
+
+- `win` / `show` / `wide` / `quinella` / `exacta` を主対象とする
+- 連系券種は tail risk 管理を優先する
+
+### 4.2 候補生成と選抜
+
+1. 候補生成
+2. EV 計算
+3. 制約適用
+4. 配分最適化
+
+### 4.3 資金配分
+
+- 分数 Kelly を基礎とし、上限制約を併用する
+- 集中リスクを抑える配分ルールを適用する
+
+## 5. リスク制御
+
+### 5.1 ガードレール
+
+- 日次停止（損失率、連敗）
+- 週次停止（母数不足、DD 悪化、見送り率悪化）
+- 補正係数ドリフト（warn/stop）
+
+### 5.2 監査ログ
+
+- 選抜理由、却下理由、制約発火理由を保存する
+- `recommended_action` / `rollback_reason` を週次で監査する
+- `single_race_opt` は `selector_mode` と `objective_score` を監査する
+
+## 6. 評価・テスト方針
+
+### 6.1 バックテスト
+
+- 評価セット、スリッページ、閾値グリッドを固定する
+- 採用判定は ROI/DD/n_bets の同時充足とする
+
+### 6.2 テスト設計
+
+1. ユニットテスト（数式・制約）
+2. API テスト（契約整合）
+3. 受入テスト（UI 導線）
+
+## 7. 段階導入計画
+
+- M1: 単勝安定化
+- M2: 最低券種セット運用
+- M3: 7券種運用
+- M5: UI 完全運用化
+
+導入判定は `docs/guide/strategy-and-roadmap.md` の採用ゲートに従うこと。
+
+## 8. 変更管理
+
+以下を変更した場合は同時更新を必須とする。
+
+1. 目的関数・制約
+2. 券種別選抜ロジック
+3. ガードレール閾値
+4. 評価プロトコル
+
+同時更新先:
+
+- `docs/spec/system-design.md`
+- `docs/spec/api-and-data-contract.md`
+- `docs/guide/operations-guide.md`
+- `docs/guide/strategy-and-roadmap.md`
+
+## 9. 詳細仕様・履歴（転記統合）
+
+### 9.1 目的関数と制約の詳細式
+
+基本目的関数（履歴正本を本書へ転記）:
+
+`maximize sum_t (y_t * (eri_t - 1.0)) - lambda_risk * sum_t (y_t * risk_t)`
+
+- `y_t`: 採択フラグ
+- `eri_t`: 期待回収率指数
+- `risk_t`: 券種係数 + 相関係数を含むリスク寄与
+- `lambda_risk`: リスク回避係数（設定で管理）
+
+T-30 ロバスト運用:
+
+- ロバスト期待値（Robust EV）を採用判定に必須化する
+- 高分散券種ほど厳しい閾値 `tau_t` を適用する
+- `odds_t30` と `odds_final_pred` の乖離が閾値超過なら `NO_BET` とする
+
+### 9.2 資金配分詳細（分数 Kelly + 上限制約）
+
+- 分数 Kelly を基本とし、`alpha_kelly`（縮小率）を適用する
+- `f_cap_type`（券種別上限）で高分散券種の過大配分を抑制する
+- 実装パラメータは `PortfolioParams` を単一正本とする
+- `staking_mode="fractional_kelly"` を有効時、EV 減衰系との二重抑制を避ける
+
+### 9.3 券種別確率・オッズモデル（実装同期）
+
+API（`prediction_service.py`）とバックテスト（`portfolio_simulator.py`）は同一推定式を使用する。
+
+#### 9.3.1 単勝 `win`
+
+- 確率: `p_win(i)`
+- オッズ: `o_win(i)`（運用一次正本は T-30）
+- 滑り補正後オッズ: `o_win_adj(i) = o_win(i) * (1 - odds_slippage_rate)`
+- EV: `ev_win(i) = p_win(i) * o_win_adj(i) - 1.0`
+- 採用条件:
+  - `ev_win(i) >= ev_threshold_win`
+  - `min_odds_win <= o_win(i) <= max_odds_win`
+
+#### 9.3.2 複勝 `show`
+
+- 確率近似:
+  - `p_show(i) = min(show_prob_cap, p_win(i) * show_prob_multiplier)`
+- オッズ近似:
+  - `o_show(i) = max(1.1, o_win(i) * show_odds_slope + show_odds_intercept)`
+- 滑り補正後オッズ:
+  - `o_show_adj(i) = o_show(i) * (1 - odds_slippage_rate)`
+- EV:
+  - `ev_show(i) = p_show(i) * o_show_adj(i) - 1.0`
+- 採用条件:
+  - `ev_show(i) >= ev_threshold_show`
+  - `min_odds_show <= o_show(i) <= max_odds_show`
+
+#### 9.3.3 ワイド `wide`
+
+- ペア候補生成:
+  - 上位 `wide_pair_topk` 頭の 2-combination
+- ペアオッズ近似:
+  - `o_wide(i,j) = max(min_odds_wide, min(o_win(i), o_win(j)) * wide_odds_multiplier)`
+- ペア確率近似:
+  - `p_show_i = min(show_prob_cap, p_win(i) * show_prob_multiplier)`
+  - `p_show_j = min(show_prob_cap, p_win(j) * show_prob_multiplier)`
+  - `corr = cooccurrence_factor(popularity_i, popularity_j)`
+  - `p_wide(i,j) = min(0.999, p_show_i * p_show_j * corr)`
+- 滑り補正後オッズ:
+  - `o_wide_adj(i,j) = o_wide(i,j) * (1 - odds_slippage_rate)`
+- EV:
+  - `ev_wide(i,j) = p_wide(i,j) * o_wide_adj(i,j) - 1.0`
+- 採用条件:
+  - `ev_wide(i,j) >= ev_threshold_wide`
+  - `o_wide(i,j) <= max_odds_wide`
+
+#### 9.3.4 馬連 `quinella`
+
+- ペア候補生成:
+  - 上位 `quinella_pair_topk` 頭の 2-combination
+- ペア確率近似:
+  - `p_quinella(i,j) = min(0.999, p_win(i) * p_win(j) * quinella_prob_multiplier)`
+- ペアオッズ近似:
+  - `o_quinella(i,j) = max(min_odds_quinella, min(o_win(i), o_win(j)) * quinella_odds_multiplier)`
+- 滑り補正後オッズ:
+  - `o_quinella_adj(i,j) = o_quinella(i,j) * (1 - odds_slippage_rate)`
+- EV:
+  - `ev_quinella(i,j) = p_quinella(i,j) * o_quinella_adj(i,j) - 1.0`
+- 採用条件:
+  - `ev_quinella(i,j) >= ev_threshold_quinella`
+  - `min_odds_quinella <= o_quinella(i,j) <= max_odds_quinella`
+
+#### 9.3.5 馬単 `exacta`
+
+- 順序付き候補生成:
+  - 上位 `quinella_pair_topk` 頭の順序付き 2-combination
+- 順序付き確率近似:
+  - `p_exacta(i->j) = min(0.999, p_win(i) * p_win(j) * exacta_prob_multiplier)`
+- 順序付きオッズ近似:
+  - `o_exacta(i->j) = max(min_odds_exacta, max(o_win(i), o_win(j)) * exacta_odds_multiplier)`
+- 滑り補正後オッズ:
+  - `o_exacta_adj(i->j) = o_exacta(i->j) * (1 - odds_slippage_rate)`
+- EV:
+  - `ev_exacta(i->j) = p_exacta(i->j) * o_exacta_adj(i->j) - 1.0`
+- 採用条件:
+  - `ev_exacta(i->j) >= ev_threshold_exacta`
+  - `min_odds_exacta <= o_exacta(i->j) <= max_odds_exacta`
+
+#### 9.3.6 三連系の扱い
+
+- `trio` / `trifecta` は研究枠で評価し、本番資金配分への混入を禁止する
+- 本番採用時は別途、確率推定式・オッズ推定式・採用閾値を本節へ追記する
+
+### 9.4 履歴フェーズ（要点）
+
+- **Phase A**: 券種別 EV 計算、券種閾値、予算制約の導入（完了）
+- **Phase B**: 分数 Kelly と校正導入（完了）
+- **Phase RT**: リアルタイム ML 推論接続（完了）
+- **Phase C**: 校正モデル・MILP ソルバ・ロバスト最適化（完了）
+- **Phase D**: M3（馬連/馬単）実装と比較検証（実装完了、当初は No-Go）
+- **Phase E 追補**: M3 Phase3 + a4-compare で Go 候補化し、7券種設定を本番反映
+
+### 9.5 統合アーキテクチャ詳細（要約）
+
+統合原則:
+
+1. `PortfolioParams` を全レイヤの単一パラメータ源泉とする
+2. 最適化結果は `best_portfolio_config.toml` に集約する
+3. 推定式は simulator / service 間で同一とする
+4. API 戦略識別子（`portfolio_opt_pipeline` ほか）を監査ログへ記録する
+
+主要フロー:
+
+`portfolio_optimizer.py -> best_portfolio_config.toml -> prediction_service.py`
+
+### 9.6 KPI と運用監査（履歴転記）
+
+- 収益性: ROI
+- 下方耐性: max drawdown
+- 安定性: 週次 ROI 分散、券種別 hit rate
+- 運用性: `recommended_action` / `rollback_reason` の連鎖悪化がないこと
+
+### 9.7 M3 再検証コマンド（履歴転記）
+
+7券種の比較再検証は以下で実行する。
+
+```bash
+uv run task analysis:run-m3-flow -- --jobs 4 --trials 30
+```
+
+### 9.8 緊急ローンチ短期プロファイル（Fast Launch v1）
+
+開発時間不足時は、検証短縮ではなくリスク制限を強化した短期プロファイルを適用する。
+
+| 項目                            | 通常運用         | Fast Launch v1 | 意図                                     |
+| ------------------------------- | ---------------- | -------------- | ---------------------------------------- |
+| `thresholds`                    | `[-0.754451...]` | `[-0.78]`      | 閾値をやや厳格化しつつ母数不足を回避する |
+| `min_odds/max_odds`             | `5.0 / 43.0`     | `5.0 / 43.0`   | 通常帯を維持し過剰な母数低下を防ぐ       |
+| `trigger_daily_top_ratio`       | `0.05`           | `0.05`         | 日次採用率を通常運用と同等に保つ         |
+| `bet_size_scale`                | `1.0`            | `0.5`          | 実効ベットサイズを半減する               |
+| `daily_stop_loss_rate`          | `-1.01`          | `-0.03`        | 日次 -3% で停止する                      |
+| `daily_stop_consecutive_losses` | `6`              | `6`            | 連敗停止は通常値を維持する               |
+| `phase2_unlock_window_weeks`    | `8`              | `4`            | 短期判定窓へ切替する（暫定）             |
+| `phase2_unlock_min_bets`        | `150`            | `120`          | 短期向けに件数条件を緩和する             |
+
+適用ルール:
+
+1. 本プロファイルは暫定運用専用であり、恒久設定へ直接昇格しない
+2. 2週間連続で `roi_proxy_corrected < 1.00` または停止発火連続時は即ロールバックする
+3. 4週判定通過後のみ通常運用条件（8週/150件）で再判定する
+
+### 9.9 廃止した旧定数と置換先（転記）
+
+| 旧定数名                     | 旧値                               | 置換後パラメータ                     |
+| ---------------------------- | ---------------------------------- | ------------------------------------ |
+| `_MIN_EXPECTED_RETURN_INDEX` | `1.05`                             | `ev_threshold_win + 1.0`             |
+| `_BET_TYPE_THRESHOLD`        | `{win:1.05, show:1.03, wide:1.08}` | `ev_threshold_{win,show,wide} + 1.0` |
+
+補足:
+
+1. 旧定数は 2026-03 系の統合で廃止し、`PortfolioParams` へ集約済みである
+2. 既存比較時は `ev_adj` と `ERI` の関係（`ERI = ev_adj + 1.0`）で読み替えること
+
+### 9.10 判定履歴の優先ルール（転記）
+
+本節は、過去の `No-Go` 判定（16.4/16.5）に対する後続更新を扱う。採否の現在地は最新更新を優先する。

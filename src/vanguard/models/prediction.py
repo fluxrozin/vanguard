@@ -21,9 +21,12 @@ NoBetReasonCode = Literal[
     "EXACTA_EV_BELOW_THRESHOLD",
     "TRIO_EV_BELOW_THRESHOLD",
     "TRIFECTA_EV_BELOW_THRESHOLD",
+    "FALLBACK_CIRCUIT_OPEN",
 ]
 ALL_BET_TYPES: tuple[BetType, ...] = ("win", "show", "wide", "quinella", "exacta", "trio", "trifecta")
-NO_BET_STOP_REASON_CODES: frozenset[NoBetReasonCode] = frozenset({"ODDS_UNAVAILABLE", "EMPTY_ENTRIES"})
+NO_BET_STOP_REASON_CODES: frozenset[NoBetReasonCode] = frozenset(
+    {"ODDS_UNAVAILABLE", "EMPTY_ENTRIES", "FALLBACK_CIRCUIT_OPEN"}
+)
 NO_BET_REASON_LABELS: dict[NoBetReasonCode, str] = {
     "EV_BELOW_THRESHOLD": "期待値しきい値未達",
     "ODDS_UNAVAILABLE": "オッズ未取得",
@@ -35,6 +38,7 @@ NO_BET_REASON_LABELS: dict[NoBetReasonCode, str] = {
     "EXACTA_EV_BELOW_THRESHOLD": "馬単の期待値しきい値未達",
     "TRIO_EV_BELOW_THRESHOLD": "三連複の期待値しきい値未達",
     "TRIFECTA_EV_BELOW_THRESHOLD": "三連単の期待値しきい値未達",
+    "FALLBACK_CIRCUIT_OPEN": "フォールバック回数上限超過",
 }
 NO_BET_NEXT_ACTIONS: dict[NoBetReasonCode, str] = {
     "EV_BELOW_THRESHOLD": "現時点では優位性が弱いため、見送りを継続すること",
@@ -47,6 +51,7 @@ NO_BET_NEXT_ACTIONS: dict[NoBetReasonCode, str] = {
     "EXACTA_EV_BELOW_THRESHOLD": "馬単は見送り、他券種の更新後再評価を検討すること",
     "TRIO_EV_BELOW_THRESHOLD": "三連複は見送り、他券種の更新後再評価を検討すること",
     "TRIFECTA_EV_BELOW_THRESHOLD": "三連単は見送り、他券種の更新後再評価を検討すること",
+    "FALLBACK_CIRCUIT_OPEN": "フォールバック異常が継続しているため手動点検完了まで停止すること",
 }
 
 

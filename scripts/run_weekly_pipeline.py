@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import numbers
+import os
 import re
 import subprocess
 import tomllib
@@ -23,6 +24,9 @@ from vanguard.analysis.portfolio_simulator import (
 )
 
 logger = structlog.get_logger()
+
+_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH_ENV_KEY = "VANGUARD_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH"
+_OPERATION_APPROVAL_TOKEN_ENV_KEY = "VANGUARD_OPERATION_APPROVAL_TOKEN"
 
 _BET_TYPES: tuple[str, ...] = ("win", "show", "wide", "quinella", "exacta", "trio", "trifecta")
 _BET_TYPE_METRIC_KEYS: tuple[str, ...] = (
@@ -461,6 +465,29 @@ def _parse_args() -> argparse.Namespace:
         default=-0.03,
         help="可変重み選定の DD 差分下限",
     )
+    parser.add_argument(
+        "--runtime-correction-profile-path",
+        default="",
+        help=(
+            "UI runtime 補正プロファイル TOML のパス。指定時は "
+            f"{_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH_ENV_KEY} へ設定し、週次監査へ記録する。"
+        ),
+    )
+    parser.add_argument(
+        "--require-operation-approval",
+        action="store_true",
+        help="指定時は operation_recommendation が対象 action の場合に承認トークンを必須化する",
+    )
+    parser.add_argument(
+        "--approval-actions",
+        default="shrink,stop",
+        help="承認対象 action のカンマ区切り(既定: shrink,stop)",
+    )
+    parser.add_argument(
+        "--approval-token",
+        default="",
+        help=(f"承認トークン。環境変数 {_OPERATION_APPROVAL_TOKEN_ENV_KEY} と一致した場合のみ承認成立とする。"),
+    )
     return parser.parse_args()
 
 
@@ -502,6 +529,64 @@ def _assert_operation_not_stopped(*, weekly_summary_path: Path) -> None:
         raise RuntimeError(msg)
 
 
+def _resolve_operation_action(*, weekly_summary_path: Path) -> str:
+    """週次サマリから operation action を返す."""
+    if not weekly_summary_path.exists():
+        msg = f"週次サマリが見つからない: {weekly_summary_path}"
+        raise FileNotFoundError(msg)
+    weekly_summary = _load_json_dict(weekly_summary_path)
+    operation = _as_str_object_dict(weekly_summary.get("operation_recommendation", {}))
+    return str(operation.get("action", "continue")).strip().lower()
+
+
+def _evaluate_operation_approval(
+    *,
+    weekly_summary_path: Path,
+    approval_actions: tuple[str, ...],
+    approval_token: str,
+) -> dict[str, object]:
+    """operation action に応じた承認要否と承認成否を判定する."""
+    action = _resolve_operation_action(weekly_summary_path=weekly_summary_path)
+    normalized_actions = tuple(x.strip().lower() for x in approval_actions if x.strip())
+    requires_approval = action in normalized_actions
+    env_token = os.getenv(_OPERATION_APPROVAL_TOKEN_ENV_KEY, "")
+    approved = False
+    decision_reason = "approval_not_required"
+    if requires_approval:
+        approved = bool(approval_token) and bool(env_token) and approval_token == env_token
+        decision_reason = "approved" if approved else "approval_required_but_token_mismatch"
+
+    return {
+        "weekly_summary_path": str(weekly_summary_path),
+        "action": action,
+        "requires_approval": requires_approval,
+        "approved": approved if requires_approval else True,
+        "decision_reason": decision_reason,
+        "approval_actions": list(normalized_actions),
+        "approval_token_provided": bool(approval_token),
+        "approval_token_env_present": bool(env_token),
+        "approval_token_env_key": _OPERATION_APPROVAL_TOKEN_ENV_KEY,
+    }
+
+
+def _write_operation_approval_audit(
+    *,
+    week_label: str,
+    approval_result: dict[str, object],
+) -> Path:
+    """承認判定の監査ログを週次JSONとして保存する."""
+    output_dir = Path("artifacts/monitoring/mvp_weekly/operation_approval")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = output_dir / f"{week_label}.json"
+    payload = {
+        "week_label": week_label,
+        "generated_at": datetime.now(UTC).isoformat(),
+        **approval_result,
+    }
+    _write_json_dict(output_path, payload)
+    return output_path
+
+
 def _run_weekly_summary(
     *,
     week_label: str,
@@ -514,6 +599,7 @@ def _run_weekly_summary(
     metrics_by_bet_type_path: Path | None = None,
     single_race_selector_mode: str = "",
     dynamic_blend_selection_path: Path | None = None,
+    runtime_correction_profile_path: Path | None = None,
 ) -> Path:
     cmd = [
         "uv",
@@ -542,6 +628,8 @@ def _run_weekly_summary(
         cmd.extend(["--single-race-selector-mode", single_race_selector_mode.strip()])
     if dynamic_blend_selection_path is not None:
         cmd.extend(["--dynamic-blend-selection-path", str(dynamic_blend_selection_path)])
+    if runtime_correction_profile_path is not None:
+        cmd.extend(["--runtime-correction-profile-path", str(runtime_correction_profile_path)])
     _run_command(cmd)
     return Path("artifacts/monitoring/mvp_weekly") / f"{week_label}.json"
 
@@ -1096,6 +1184,17 @@ def _build_shadow_comparison_report(
 
 def main() -> None:
     args = _parse_args()
+    runtime_correction_profile_path: Path | None = None
+    runtime_profile_raw = str(args.runtime_correction_profile_path).strip()
+    if runtime_profile_raw:
+        runtime_correction_profile_path = Path(runtime_profile_raw)
+        os.environ[_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH_ENV_KEY] = str(runtime_correction_profile_path)
+        logger.info(
+            "runtime 補正プロファイルパスを環境変数へ設定",
+            env_key=_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH_ENV_KEY,
+            path=str(runtime_correction_profile_path),
+        )
+
     run_config_path = Path(args.run_config_path)
     _assert_week_data_exists_for_config(
         week_label=args.week_label,
@@ -1142,7 +1241,24 @@ def main() -> None:
         metrics_by_bet_type_path=metrics_by_bet_type_path,
         single_race_selector_mode=str(args.single_race_selector_mode),
         dynamic_blend_selection_path=dynamic_blend_selection_path,
+        runtime_correction_profile_path=runtime_correction_profile_path,
     )
+    approval_actions = tuple(x.strip() for x in str(args.approval_actions).split(",") if x.strip())
+    approval_result = _evaluate_operation_approval(
+        weekly_summary_path=weekly_summary_path,
+        approval_actions=approval_actions,
+        approval_token=str(args.approval_token),
+    )
+    approval_audit_path = _write_operation_approval_audit(
+        week_label=args.week_label,
+        approval_result=approval_result,
+    )
+    if bool(args.require_operation_approval) and not bool(approval_result.get("approved", False)):
+        msg = (
+            "operation_recommendation の承認に失敗したため停止: "
+            f"action={approval_result.get('action')} reason={approval_result.get('decision_reason')}"
+        )
+        raise RuntimeError(msg)
     try:
         _assert_operation_not_stopped(weekly_summary_path=weekly_summary_path)
     except RuntimeError:
@@ -1255,6 +1371,7 @@ def main() -> None:
         shadow_report_csv=str(shadow_report_csv) if shadow_report_csv else "",
         shadow_report_md=str(shadow_report_md) if shadow_report_md else "",
         stage2_feature_ab_decision_path=str(stage2_ab_decision_path) if stage2_ab_decision_path else "",
+        operation_approval_audit_path=str(approval_audit_path),
     )
 
 

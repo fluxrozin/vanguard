@@ -7,7 +7,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from vanguard.analysis.portfolio_simulator import PortfolioParams
+from vanguard.analysis.portfolio_simulator import GradeSpecialConfig, PortfolioParams
 from vanguard.main import app
 from vanguard.models.prediction import PredictionTicket
 from vanguard.models.race import RaceDetail, RaceEntry
@@ -273,6 +273,174 @@ def test_refresh_predict_and_latest_flow(monkeypatch) -> None:
     assert version_body["race_id"] == race_id
 
 
+def test_apply_runtime_snapshot_odds_uses_nearest_minute(monkeypatch) -> None:
+    """発走差分に最も近い分前スナップショットを適用できること."""
+    detail = _sample_no_odds_race_detail()
+    monkeypatch.setattr(prediction_service, "_compute_minutes_before_start", lambda _detail: 58)
+    monkeypatch.setattr(
+        prediction_service,
+        "get_race_snapshot_odds_by_minute",
+        lambda _race_id: {
+            1: {60: 6.2, 30: 5.1},
+            2: {60: 4.7, 30: 4.0},
+        },
+    )
+
+    updated, computed_minutes_before, applied_minutes_before = prediction_service._apply_runtime_snapshot_odds(detail)
+
+    assert computed_minutes_before == 58
+    assert applied_minutes_before == 60
+    assert updated.entries[0].odds == 6.2
+    assert updated.entries[1].odds == 4.7
+
+
+def test_apply_runtime_snapshot_odds_returns_none_when_start_time_invalid(monkeypatch) -> None:
+    """発走時刻が不正な場合は計算nを返さずに処理継続できること."""
+    detail = _sample_no_odds_race_detail().model_copy(update={"start_time": "--:--"})
+    monkeypatch.setattr(
+        prediction_service,
+        "get_race_snapshot_odds_by_minute",
+        lambda _race_id: {
+            1: {60: 6.2},
+            2: {60: 4.7},
+        },
+    )
+
+    _updated, computed_minutes_before, applied_minutes_before = prediction_service._apply_runtime_snapshot_odds(detail)
+
+    assert computed_minutes_before is None
+    assert applied_minutes_before == 60
+
+
+def test_resolve_target_snapshot_minute_prefers_more_coverage_on_tie() -> None:
+    """距離同点時はカバレッジが高い分前を採用すること."""
+    selected = prediction_service._resolve_target_snapshot_minute(
+        computed_minutes_before=45,
+        odds_by_horse_and_minute={
+            1: {30: 4.5, 60: 4.8},
+            2: {30: 5.0},
+        },
+    )
+    assert selected == 30
+
+
+def test_resolve_target_snapshot_minute_prefers_smaller_minute_on_full_tie() -> None:
+    """距離・カバレッジ同点時は発走に近い分前を採用すること."""
+    selected = prediction_service._resolve_target_snapshot_minute(
+        computed_minutes_before=45,
+        odds_by_horse_and_minute={
+            1: {30: 4.5, 60: 4.8},
+            2: {30: 5.0, 60: 5.2},
+        },
+    )
+    assert selected == 30
+
+
+def test_resolve_runtime_adjustments_uses_t30_profile(monkeypatch) -> None:
+    """runtime補正プロファイルで t30 バケットを適用できること."""
+    monkeypatch.setenv(
+        "VANGUARD_RUNTIME_MINUTE_CORRECTION_PROFILE",
+        "\n".join(
+            [
+                "t30_max_minutes = 40",
+                "t60_max_minutes = 70",
+                "t30_odds_factor = 0.92",
+                "t30_slippage_scale = 1.2",
+                "t60_odds_factor = 0.97",
+                "t60_slippage_scale = 1.1",
+            ]
+        ),
+    )
+    odds_factor, slippage_rate, minute_bucket = prediction_service._resolve_runtime_adjustments(
+        applied_minutes_before=30,
+        base_slippage_rate=0.03,
+    )
+    assert minute_bucket == "t30"
+    assert odds_factor == 0.92
+    assert slippage_rate == 0.036
+
+
+def test_runtime_minute_correction_profile_loads_from_path(tmp_path, monkeypatch) -> None:
+    """runtime補正プロファイルをファイルから読み込めること."""
+    profile_path = tmp_path / "runtime_minute_profile.toml"
+    profile_path.write_text(
+        "\n".join(
+            [
+                "t30_max_minutes = 40",
+                "t60_max_minutes = 80",
+                "t60_odds_factor = 0.91",
+                "t60_slippage_scale = 1.25",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("VANGUARD_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH", str(profile_path))
+    monkeypatch.setenv(
+        "VANGUARD_RUNTIME_MINUTE_CORRECTION_PROFILE",
+        "t60_odds_factor = 0.99\nt60_slippage_scale = 1.01",
+    )
+
+    profile = prediction_service._runtime_minute_correction_profile()
+
+    assert profile["t60_odds_factor"] == 0.91
+    assert profile["t60_slippage_scale"] == 1.25
+
+
+def test_build_ticket_candidates_applies_runtime_odds_factor() -> None:
+    """runtimeオッズ係数が候補の期待値に反映されること."""
+    params = PortfolioParams()
+    runners = [(1, "A", 0.2, 10.0, 1.0)]
+    base_candidates = prediction_service._build_ticket_candidates(
+        race_id="202605010801",
+        runners=runners,
+        reason_suffix="test",
+        params=params,
+        runtime_odds_factor=1.0,
+        runtime_slippage_rate=0.03,
+    )
+    scaled_candidates = prediction_service._build_ticket_candidates(
+        race_id="202605010801",
+        runners=runners,
+        reason_suffix="test",
+        params=params,
+        runtime_odds_factor=0.8,
+        runtime_slippage_rate=0.03,
+    )
+    base_win = next(ticket for ticket in base_candidates if ticket.bet_type == "win")
+    scaled_win = next(ticket for ticket in scaled_candidates if ticket.bet_type == "win")
+    assert scaled_win.expected_return_index < base_win.expected_return_index
+
+
+def test_build_ticket_candidates_applies_runtime_odds_band_profile() -> None:
+    """分前バケット+オッズ帯の係数が候補生成に反映されること."""
+    params = PortfolioParams()
+    runners = [(1, "A", 0.2, 20.0, 1.0)]
+    base_profile = prediction_service._runtime_minute_correction_profile()
+    band_profile = dict(base_profile)
+    band_profile["t60_odds_factor"] = 1.0
+    band_profile["t60_odds_factor_band_10_30"] = 0.5
+
+    base_candidates = prediction_service._build_ticket_candidates(
+        race_id="202605010802",
+        runners=runners,
+        reason_suffix="test",
+        params=params,
+        runtime_minute_bucket="t60",
+        runtime_correction_profile=base_profile,
+    )
+    adjusted_candidates = prediction_service._build_ticket_candidates(
+        race_id="202605010802",
+        runners=runners,
+        reason_suffix="test",
+        params=params,
+        runtime_minute_bucket="t60",
+        runtime_correction_profile=band_profile,
+    )
+    base_win = next(ticket for ticket in base_candidates if ticket.bet_type == "win")
+    adjusted_win = next(ticket for ticket in adjusted_candidates if ticket.bet_type == "win")
+    assert adjusted_win.expected_return_index < base_win.expected_return_index
+
+
 def test_predict_returns_no_bet_when_threshold_not_met(monkeypatch) -> None:
     """期待値しきい値未達時に見送り結果を返すこと."""
     monkeypatch.setattr(
@@ -443,11 +611,15 @@ def test_build_prediction_payload_single_race_mode_applies_constraints(monkeypat
             recommended_bet_unit=1000,
         ),
     ]
-    monkeypatch.setattr(prediction_service, "_build_realtime_candidates", lambda _d, params: candidates)
+    monkeypatch.setattr(
+        prediction_service,
+        "_build_realtime_candidates",
+        lambda _d, params, **_kwargs: candidates,
+    )
     monkeypatch.setattr(
         prediction_service,
         "_build_pipeline_candidates",
-        lambda _d, params: ([], None),
+        lambda _d, params, **_kwargs: ([], None),
     )
 
     payload = prediction_service._build_prediction_payload(
@@ -516,11 +688,15 @@ def test_build_prediction_payload_single_race_mode_budget_is_independent_from_lo
             recommended_bet_unit=1000,
         ),
     ]
-    monkeypatch.setattr(prediction_service, "_build_realtime_candidates", lambda _d, params: candidates)
+    monkeypatch.setattr(
+        prediction_service,
+        "_build_realtime_candidates",
+        lambda _d, params, **_kwargs: candidates,
+    )
     monkeypatch.setattr(
         prediction_service,
         "_build_pipeline_candidates",
-        lambda _d, params: ([], None),
+        lambda _d, params, **_kwargs: ([], None),
     )
 
     payload = prediction_service._build_prediction_payload(
@@ -576,11 +752,15 @@ def test_build_prediction_payload_single_race_mode_returns_no_bet_when_profit_to
             recommended_bet_unit=100,
         ),
     ]
-    monkeypatch.setattr(prediction_service, "_build_realtime_candidates", lambda _d, params: low_profit_candidates)
+    monkeypatch.setattr(
+        prediction_service,
+        "_build_realtime_candidates",
+        lambda _d, params, **_kwargs: low_profit_candidates,
+    )
     monkeypatch.setattr(
         prediction_service,
         "_build_pipeline_candidates",
-        lambda _d, params: ([], None),
+        lambda _d, params, **_kwargs: ([], None),
     )
 
     payload = prediction_service._build_prediction_payload(
@@ -920,10 +1100,10 @@ def test_grade_special_target_detected_from_grade_name() -> None:
     """重賞特例の対象判定がグレード名でも一致すること."""
     detail = _sample_race_detail()
     params = PortfolioParams(
-        grade_special={
-            "enabled": True,
-            "target_grade_cds": ["A", "B", "C", "D"],
-        }
+        grade_special=GradeSpecialConfig(
+            enabled=True,
+            target_grade_cds=["A", "B", "C", "D"],
+        )
     )
     assert prediction_service._is_grade_special_target_for_race(detail=detail, params=params) is True
 
@@ -933,15 +1113,15 @@ def test_grade_special_bet_sizing_and_day_cap() -> None:
     prediction_service._grade_special_daily_budget_usage_jpy.clear()
     params = PortfolioParams(
         max_bet_per_day=30000,
-        grade_special={
-            "enabled": True,
-            "target_grade_cds": ["A", "B", "C", "D"],
-            "bet_amount_multiplier": 1.25,
-            "max_bet_per_ticket_grade": 260,
-            "max_bet_per_race_grade": 600,
-            "max_bet_per_day_grade": 500,
-            "grade_budget_ratio_per_day": 0.0,
-        },
+        grade_special=GradeSpecialConfig(
+            enabled=True,
+            target_grade_cds=["A", "B", "C", "D"],
+            bet_amount_multiplier=1.25,
+            max_bet_per_ticket_grade=260,
+            max_bet_per_race_grade=600,
+            max_bet_per_day_grade=500,
+            grade_budget_ratio_per_day=0.0,
+        ),
     )
     tickets = [
         PredictionTicket(
@@ -1008,11 +1188,15 @@ def test_build_prediction_payload_prefers_realtime_candidates(monkeypatch) -> No
         expected_return_index=1.2,
         recommended_bet_unit=100,
     )
-    monkeypatch.setattr(prediction_service, "_build_realtime_candidates", lambda _d, params: [realtime_ticket])
+    monkeypatch.setattr(
+        prediction_service,
+        "_build_realtime_candidates",
+        lambda _d, params, **_kwargs: [realtime_ticket],
+    )
     monkeypatch.setattr(
         prediction_service,
         "_build_pipeline_candidates",
-        lambda _d, params: ([pipeline_ticket], Path("/tmp/predictions_meta.csv")),
+        lambda _d, params, **_kwargs: ([pipeline_ticket], Path("/tmp/predictions_meta.csv")),
     )
 
     payload = prediction_service._build_prediction_payload(
@@ -1043,11 +1227,15 @@ def test_build_prediction_payload_falls_back_to_pipeline_when_realtime_missing(m
         expected_return_index=1.2,
         recommended_bet_unit=100,
     )
-    monkeypatch.setattr(prediction_service, "_build_realtime_candidates", lambda _d, params: None)
+    monkeypatch.setattr(
+        prediction_service,
+        "_build_realtime_candidates",
+        lambda _d, params, **_kwargs: None,
+    )
     monkeypatch.setattr(
         prediction_service,
         "_build_pipeline_candidates",
-        lambda _d, params: ([pipeline_ticket], Path("/tmp/predictions_meta.csv")),
+        lambda _d, params, **_kwargs: ([pipeline_ticket], Path("/tmp/predictions_meta.csv")),
     )
 
     payload = prediction_service._build_prediction_payload(
@@ -1071,11 +1259,11 @@ def test_build_prediction_payload_marks_grade_special_status(monkeypatch) -> Non
         prediction_service,
         "_portfolio_params_cache",
         PortfolioParams(
-            grade_special={
-                "enabled": True,
-                "target_grade_cds": ["A", "B", "C", "D"],
-                "bet_amount_multiplier": 1.25,
-            }
+            grade_special=GradeSpecialConfig(
+                enabled=True,
+                target_grade_cds=["A", "B", "C", "D"],
+                bet_amount_multiplier=1.25,
+            )
         ),
     )
     detail = _sample_race_detail()
@@ -1088,11 +1276,15 @@ def test_build_prediction_payload_marks_grade_special_status(monkeypatch) -> Non
         expected_return_index=1.2,
         recommended_bet_unit=100,
     )
-    monkeypatch.setattr(prediction_service, "_build_realtime_candidates", lambda _d, params: [realtime_ticket])
+    monkeypatch.setattr(
+        prediction_service,
+        "_build_realtime_candidates",
+        lambda _d, params, **_kwargs: [realtime_ticket],
+    )
     monkeypatch.setattr(
         prediction_service,
         "_build_pipeline_candidates",
-        lambda _d, params: ([], None),
+        lambda _d, params, **_kwargs: ([], None),
     )
 
     payload = prediction_service._build_prediction_payload(
@@ -1104,3 +1296,94 @@ def test_build_prediction_payload_marks_grade_special_status(monkeypatch) -> Non
     assert payload.strategy_summary.grade_special_target is True
     assert payload.strategy_summary.grade_special_applied is True
     assert payload.strategy_summary.grade_special_reason == "grade_special_bet_sizing"
+
+
+def test_apply_liquidity_hard_cap_scales_ticket_amount() -> None:
+    """流動性ハードキャップが推奨購入額を縮小できること."""
+    params = PortfolioParams(
+        liquidity_cap_enabled=True,
+        liquidity_max_pool_share_per_ticket=0.01,
+        liquidity_default_pool_size_by_bet_type={
+            "win": 50_000,
+            "show": 50_000,
+            "wide": 50_000,
+            "quinella": 50_000,
+            "exacta": 50_000,
+            "trio": 50_000,
+            "trifecta": 50_000,
+        },
+    )
+    candidates = [
+        PredictionTicket(
+            race_id="202605010811",
+            horse_number=1,
+            horse_name="A",
+            bet_type="win",
+            confidence=0.6,
+            expected_return_index=1.2,
+            recommended_bet_unit=1000,
+        )
+    ]
+    adjusted = prediction_service._apply_liquidity_hard_cap(candidates=candidates, params=params)
+    assert len(adjusted) == 1
+    assert adjusted[0].recommended_bet_unit == 500
+
+
+def test_build_prediction_payload_stops_when_fallback_circuit_opens(monkeypatch) -> None:
+    """fallback 連発時にサーキットブレーカーで自動停止すること."""
+    monkeypatch.setenv("VANGUARD_FALLBACK_CIRCUIT_ENABLED", "1")
+    monkeypatch.setenv("VANGUARD_FALLBACK_CIRCUIT_WINDOW", "3")
+    monkeypatch.setenv("VANGUARD_FALLBACK_CIRCUIT_MAX_EVENTS", "2")
+    monkeypatch.setenv("VANGUARD_FALLBACK_CIRCUIT_MAX_CONSECUTIVE", "2")
+    monkeypatch.setattr(prediction_service, "_fallback_circuit_open", False)
+    monkeypatch.setattr(prediction_service, "_fallback_consecutive_count", 0)
+    prediction_service._fallback_events.clear()
+    monkeypatch.setattr(prediction_service, "_portfolio_params_cache", PortfolioParams())
+
+    detail = _sample_race_detail()
+    pipeline_ticket = PredictionTicket(
+        race_id=detail.race_id,
+        horse_number=2,
+        horse_name="パイプライン",
+        bet_type="win",
+        confidence=0.6,
+        expected_return_index=1.2,
+        recommended_bet_unit=100,
+    )
+    monkeypatch.setattr(
+        prediction_service,
+        "_build_realtime_candidates",
+        lambda _d, params, **_kwargs: None,
+    )
+    monkeypatch.setattr(
+        prediction_service,
+        "_build_pipeline_candidates",
+        lambda _d, params, **_kwargs: ([pipeline_ticket], Path("/tmp/predictions_meta.csv")),
+    )
+
+    first = prediction_service._build_prediction_payload(
+        detail=detail,
+        data_version="v1",
+        snapshot_at="2026-03-31T12:00:00+00:00",
+        allow_fallback=True,
+    )
+    assert first.decision == "BET"
+    assert first.fallback_used is True
+
+    second = prediction_service._build_prediction_payload(
+        detail=detail,
+        data_version="v1",
+        snapshot_at="2026-03-31T12:01:00+00:00",
+        allow_fallback=True,
+    )
+    assert second.decision == "NO_BET"
+    assert second.no_bet_reason_code == "FALLBACK_CIRCUIT_OPEN"
+    assert second.no_bet_status_by_bet_type == {
+        "win": "stop",
+        "show": "stop",
+        "wide": "stop",
+        "quinella": "stop",
+        "exacta": "stop",
+        "trio": "stop",
+        "trifecta": "stop",
+    }

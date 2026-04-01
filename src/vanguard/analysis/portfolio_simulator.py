@@ -119,6 +119,7 @@ class PortfolioParams(BaseModel):
     single_race_max_tickets_per_bet_type: int = 4
     single_race_min_expected_return_index: float = 1.03
     single_race_max_share_per_bet_type: float = 0.6
+    single_race_max_share_per_horse: float = 1.0
     single_race_min_total_expected_profit_jpy: int = 0
     single_race_selector_mode: Literal["greedy", "milp"] = "greedy"
     single_race_objective_profit_sum_weight: float = 1.0
@@ -144,6 +145,20 @@ class PortfolioParams(BaseModel):
     kelly_fraction: float = 0.25
     kelly_bankroll: int = 100_000
     kelly_max_bet_per_ticket: int = 1000
+    liquidity_cap_enabled: bool = False
+    liquidity_max_pool_share_per_ticket: float = 0.01
+    liquidity_min_ticket_jpy: int = 100
+    liquidity_default_pool_size_by_bet_type: dict[BetType, int] = Field(
+        default_factory=lambda: {
+            "win": 3_000_000,
+            "show": 4_000_000,
+            "wide": 3_000_000,
+            "quinella": 2_000_000,
+            "exacta": 1_500_000,
+            "trio": 1_000_000,
+            "trifecta": 800_000,
+        }
+    )
 
     # --- Phase C: ロバスト最適化 ---
     tau_win: float = 0.0

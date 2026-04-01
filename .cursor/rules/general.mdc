@@ -24,7 +24,7 @@ alwaysApply: true
 - **パッケージ管理**: uv（`uv run` 経由でコマンド実行）
 - **コンテナ**: Docker / Docker Compose
 - **DB**: PostgreSQL（同一 LAN 上のリモート DB に接続）
-- **Web UI**: Next.js + shadcn/ui + TanStack Table + Tailwind CSS（フロントエンド）、FastAPI（バックエンド API）。詳細は `docs/architecture/webui-guide.md` を参照
+- **Web UI**: Next.js + shadcn/ui + TanStack Table + Tailwind CSS（フロントエンド）、FastAPI（バックエンド API）。詳細は `docs/spec/webui-guide.md` を参照
 
 依存パッケージの詳細は `pyproject.toml` を正本とする。以下は AI がコード生成時に意識すべき主要パッケージである。
 

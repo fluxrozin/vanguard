@@ -1,0 +1,30 @@
+t30_max_minutes = 45
+t60_max_minutes = 75
+
+default_odds_factor = 1.0
+default_slippage_scale = 1.0
+
+# t30 実行帯でも保守側へ寄せる
+t30_odds_factor = 0.97
+t30_slippage_scale = 1.08
+t60_odds_factor = 0.96
+t60_slippage_scale = 1.12
+
+# オッズ帯別上書き（保守寄り）
+t30_odds_factor_band_lt3_5 = 0.99
+t30_slippage_scale_band_lt3_5 = 1.03
+t30_odds_factor_band_3_5_10 = 0.98
+t30_slippage_scale_band_3_5_10 = 1.06
+t30_odds_factor_band_10_30 = 0.93
+t30_slippage_scale_band_10_30 = 1.18
+t30_odds_factor_band_30_plus = 0.95
+t30_slippage_scale_band_30_plus = 1.12
+
+t60_odds_factor_band_lt3_5 = 0.98
+t60_slippage_scale_band_lt3_5 = 1.05
+t60_odds_factor_band_3_5_10 = 0.97
+t60_slippage_scale_band_3_5_10 = 1.10
+t60_odds_factor_band_10_30 = 0.90
+t60_slippage_scale_band_10_30 = 1.25
+t60_odds_factor_band_30_plus = 0.93
+t60_slippage_scale_band_30_plus = 1.20

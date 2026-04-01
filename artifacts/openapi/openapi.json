@@ -593,6 +593,28 @@
             "type": "boolean",
             "title": "Fallback Used"
           },
+          "computed_minutes_before": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Computed Minutes Before"
+          },
+          "applied_minutes_before": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied Minutes Before"
+          },
           "decision": {
             "type": "string",
             "enum": [
@@ -929,6 +951,28 @@
           "fallback_used": {
             "type": "boolean",
             "title": "Fallback Used"
+          },
+          "computed_minutes_before": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Computed Minutes Before"
+          },
+          "applied_minutes_before": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied Minutes Before"
           },
           "decision": {
             "type": "string",
@@ -1395,6 +1439,11 @@
             "type": "string",
             "format": "date",
             "title": "Race Date"
+          },
+          "start_time": {
+            "type": "string",
+            "title": "Start Time",
+            "default": "--:--"
           },
           "course_name": {
             "type": "string",

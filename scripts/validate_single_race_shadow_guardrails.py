@@ -134,7 +134,8 @@ def _action_of(entry: dict[str, object]) -> str:
     operation = entry.get("operation_recommendation")
     if not isinstance(operation, dict):
         return "continue"
-    return str(operation.get("action", "continue"))
+    operation_dict = _to_object_dict(operation)
+    return str(operation_dict.get("action", "continue"))
 
 
 def _to_object_dict(value: object) -> dict[str, object]:
@@ -230,10 +231,12 @@ def main() -> None:
     primary_stop = sum(1 for row in rows if row["primary_action"] == "stop")
     shadow_stop = sum(1 for row in rows if row["shadow_action"] == "stop")
     additional_stop = shadow_stop - primary_stop
-    mean_n_bets_ratio = sum(float(row["n_bets_ratio"]) for row in rows) / len(rows)
-    min_n_bets_ratio = min(float(row["n_bets_ratio"]) for row in rows)
-    low_n_bets_ratio_weeks = sum(1 for row in rows if float(row["n_bets_ratio"]) < threshold.min_weekly_n_bets_ratio)
-    mean_no_bet_delta = sum(float(row["no_bet_rate_delta"]) for row in rows) / len(rows)
+    mean_n_bets_ratio = sum(_to_float(row["n_bets_ratio"]) for row in rows) / len(rows)
+    min_n_bets_ratio = min(_to_float(row["n_bets_ratio"]) for row in rows)
+    low_n_bets_ratio_weeks = sum(
+        1 for row in rows if _to_float(row["n_bets_ratio"]) < threshold.min_weekly_n_bets_ratio
+    )
+    mean_no_bet_delta = sum(_to_float(row["no_bet_rate_delta"]) for row in rows) / len(rows)
     dynamic_target_weeks = target_weeks
     dynamic_from_week = str(args.dynamic_monitoring_from_week).strip()
     if dynamic_from_week:
@@ -246,7 +249,7 @@ def main() -> None:
         if str(row["week_label"]) in dynamic_target_week_set and bool(row["shadow_dynamic_selection_available"])
     )
     selected_roi_delta_target_values = [
-        float(row["shadow_selected_roi_delta"])
+        _to_float(row["shadow_selected_roi_delta"])
         for row in rows
         if str(row["week_label"]) in dynamic_target_week_set and row["shadow_selected_roi_delta"] is not None
     ]

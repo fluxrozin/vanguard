@@ -1,0 +1,23 @@
+t30_max_minutes = 45
+t60_max_minutes = 75
+
+default_odds_factor = 1.0
+default_slippage_scale = 1.0
+
+# t30 実行帯でも差分が出るように軽度補正を追加
+t30_odds_factor = 0.99
+t30_slippage_scale = 1.03
+t60_odds_factor = 0.98
+t60_slippage_scale = 1.08
+
+# t30 は中穴帯を中心に軽く抑制
+t30_odds_factor_band_10_30 = 0.97
+t30_slippage_scale_band_10_30 = 1.08
+t30_odds_factor_band_30_plus = 0.98
+t30_slippage_scale_band_30_plus = 1.05
+
+# t60 は既存 balanced を踏襲
+t60_odds_factor_band_10_30 = 0.94
+t60_slippage_scale_band_10_30 = 1.18
+t60_odds_factor_band_30_plus = 0.96
+t60_slippage_scale_band_30_plus = 1.12

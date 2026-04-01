@@ -1,0 +1,228 @@
+# システム設計（統合版）
+
+## 1. 文書の目的
+
+本書は Vanguard のシステム全体設計、予測アルゴリズム、運用境界の正本である。運用導線は `docs/guide/*.md` を参照すること。
+
+## 2. 対象範囲
+
+- システム境界、責務分離、依存方向
+- 第1段（Stage1）/第2段（メタ）の設計
+- 推論、成果物契約、変更影響範囲
+- Web UI 実運用におけるシステム境界
+
+## 3. 全体アーキテクチャ
+
+### 3.1 設計原則
+
+1. 実行時点で利用可能な情報のみを使うこと
+2. 予測責務と執行責務を分離すること
+3. 監査可能な成果物を常に残すこと
+
+### 3.2 システム境界
+
+- 外部システム: データソース、外部連携基盤
+- 内部コンテキスト: 予測、執行判定、監視、UI/API
+- 依存方向: API 層はドメイン層へ依存し、逆依存を避ける
+
+## 4. 予測パイプライン
+
+### 4.1 第1段（勝率推定器）
+
+- 入力データと特徴量層
+- 学習方式とキャリブレーション層
+- 第1段の出力契約（確率、監査値）
+
+### 4.2 第2段（執行判定メタモデル）
+
+- メタデータセット構築契約
+- 目的変数、学習評価、執行判定層
+- 特徴量採否ルールと監査出力
+
+### 4.3 E2E 最適化
+
+- 最適化目的と制約条件
+- オッズガバナンスと補正係数運用
+- フォールバック時の評価経路
+
+## 5. 成果物とインターフェース契約
+
+### 5.1 成果物契約
+
+1. 設定: `configs/backtest/*.toml`
+2. 実行成果物: `run_meta.json`, `predictions.csv`, `progress.json`
+3. 監査成果物: `mvp_weekly/*.json`, 比較レポート
+
+### 5.2 推論契約
+
+- `VANGUARD_MODELS_DIR` のモデル一式を参照すること
+- `inference_engine` と `run_walk_forward` の整合を維持すること
+- モデル更新時は API/UI の回帰確認を実施すること
+
+## 6. 監視設計
+
+### 6.1 運用監視
+
+- `recommended_action`、`rollback_reason`、`guardrail_reasons`
+- `n_bets`、`no_bet_rate`、`max_drawdown`
+- 予測モード別監査（`long_horizon` / `single_race_opt`）
+
+### 6.2 障害・復旧監視
+
+- 停止発火理由を構造化して保存すること
+- 自動解除を禁止し、復旧判定を手動化すること
+- 再実行後の比較結果を監査証跡として残すこと
+
+## 7. Web UI 実運用境界
+
+- UI は操作導線と状態可視化の責務を持つ
+- ドメイン判定は API/サービス層で実施する
+- 分前バケット・オッズ帯補正の適用結果を表示可能とする
+
+## 8. 変更管理
+
+以下を変更した場合は同時更新を必須とする。
+
+1. 予測アルゴリズム仕様
+2. 成果物契約
+3. 監視指標・停止条件
+4. UI/API 境界仕様
+
+同時更新先:
+
+- `docs/spec/api-and-data-contract.md`
+- `docs/spec/optimization-design.md`
+- `docs/guide/operations-guide.md`
+- `docs/guide/strategy-and-roadmap.md`
+- `docs/README.md`
+
+## 9. 実装対応・履歴・シーケンス（転記統合）
+
+### 9.1 実装モジュール対応表（要約）
+
+| 領域           | 実装                                               | 主要責務                         | 入出力                                  |
+| -------------- | -------------------------------------------------- | -------------------------------- | --------------------------------------- |
+| 第1段学習/推論 | `profitability_runner.py` / `inference_engine.py`  | 馬単位確率推定、推論バンドル整合 | race特徴 -> `pred_proba`                |
+| メタデータ構築 | `build_meta_dataset.py`                            | OOF + オッズ/文脈特徴を結合      | predictions + odds -> meta dataset      |
+| 第2段評価      | `meta_model_runner.py`                             | Huber 回帰メタモデル評価         | meta dataset -> `pred_return`           |
+| 第2段最適化    | `meta_model_optimizer.py`                          | モデル+執行トリガー同時探索      | config -> best params / `run_meta.json` |
+| 週次運用       | `run_weekly_pipeline.py`                           | 週次判定・監査・推奨更新         | run artifacts -> `mvp_weekly/*.json`    |
+| 券種配分       | `portfolio_optimizer.py` / `prediction_service.py` | 配分最適化、API執行連携          | params -> tickets / strategy summary    |
+
+### 9.2 現行稼働モデル構成（固定）
+
+- 第1段: `LightGBMClassifier`（必要時 `LGBMRanker` 補助）
+- 第2段: `LightGBMRegressor(objective="huber")`
+- 主系設定: `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`
+- 監査旧主系: `meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml`
+
+### 9.3 推論バンドル契約（`artifacts/models`）
+
+必須:
+
+- `stage1_model.joblib`
+- `stage1_calibrator.joblib`
+- `stage1_te_maps.joblib`
+- `stage1_feature_columns.json`
+
+任意（ranking 補助有効時）:
+
+- `stage1_ranker.joblib`
+- `stage1_ranking_aux.json`
+
+### 9.4 標準シーケンス（実行順）
+
+#### 学習/検証系
+
+1. `build_meta_dataset`
+2. `meta_model_runner` または `meta_model_optimizer`
+3. `portfolio_simulator` で ROI/DD/bets 算出
+4. `run_meta.json` と証跡を保存
+
+#### 週次運用系
+
+1. 入力週の整合確認（`period.test_end` と `week_label`）
+2. `run_weekly_pipeline.py` 実行
+3. `mvp_weekly/<week>.json` を更新
+4. `operation_recommendation` / `rollback_status` / `no_bet_rate` を監査
+
+### 9.5 運用監視 JSON の必須確認項目
+
+- `operation_recommendation.action`
+- `rollback_status`
+- `rollback_reason`
+- `recommended_action`
+- `n_bets`
+- `no_bet_rate`
+- `guardrail_reasons`
+
+### 9.6 履歴経緯（要点）
+
+- 2026-03-24 合議で第2段正本を T67 主系へ更新した
+- Phase D 狭オッズ帯レーンは研究履歴として維持し、本番主判定は主系レーンで行う
+- fail-fast と週次監査連携を強化し、`recommended_action` 連鎖監視を運用基準に固定した
+
+### 9.7 主要ユースケース（転記）
+
+1. 分析実験実行: OOF 生成、最適化、評価、証跡化を実施する
+2. 予測提供: レース単位の予測結果を API 経由で UI へ提供する
+3. 戦略判定: 執行判定ロジックで `BET/NO_BET` を決定する
+4. 運用監査: 再現性、時点整合、採用判定を成果物と文書で監査する
+
+### 9.8 採用判定ゲート（固定）
+
+- `roi_proxy_corrected >= 1.00`
+- `max_drawdown >= -0.20`（週次7券種運用では `-0.30` 許容を別途適用）
+- `n_bets >= 150`
+- `p20_weekly_bets >= 2.0`（週次運用時）
+- seed 差分・期間差分で同条件を維持すること
+
+### 9.9 実行・運用方針（転記）
+
+1. 開発環境は WSL2 + Docker Compose を前提とする
+2. ログは `structlog` に統一し、`print()` を禁止する
+3. 編集後は `lint/format/typecheck/test` を通過させる
+4. リリース前に ROI/DD/bets、seed差分、期間差分を再検証する
+5. 監視最小集合は「連敗期間、DD急拡大、件数急減、補正係数急変」とする
+
+### 9.10 週次標準シーケンスと監査 JSON（転記）
+
+標準シーケンス:
+
+1. Stage1 OOF 生成
+2. Stage2 メタデータセット構築
+3. `meta_model_runner` 実行
+4. `run_weekly_pipeline.py` 実行
+5. `weekly_comparison` 更新
+
+標準コマンド:
+
+```bash
+uv run task analysis:run-weekly-pipeline -- \
+  --week-label "<YYYYwWW>" \
+  --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml" \
+  --confirmed-odds-source "<CONFIRMED_ODDS_SOURCE_PATH>" \
+  --count-for-cg1
+```
+
+モジュール直実行（検証時）:
+
+```bash
+uv run python -m vanguard.analysis.meta_model_runner --config <meta_model_runner.toml>
+uv run python scripts/run_weekly_pipeline.py --week-label <YYYYwWW> --run-config-path <primary.toml>
+```
+
+監査 JSON 必須確認:
+
+1. `single_race_opt_monitoring.selector_mode`
+2. `operation_recommendation`
+3. `rollback_status`
+4. `no_bet_rate`
+
+### 9.11 代表運用指標（転記）
+
+監査時点の代表値として以下を保持する。
+
+1. `n_bets = 152`
+2. `roi_proxy_corrected = 1.2543531886269905`
+3. `max_drawdown = -0.010743415019098862`

@@ -69,7 +69,9 @@ def optimize_single_race_tickets(
     )
 
     max_share = min(max(params.single_race_max_share_per_bet_type, 0.0), 1.0)
+    max_horse_share = min(max(params.single_race_max_share_per_horse, 0.0), 1.0)
     per_type_budget_cap = int(budget * max_share)
+    per_horse_budget_cap = int(budget * max_horse_share)
     per_type_count_cap = max(1, int(max_tickets_total * max_share))
     if params.single_race_max_tickets_per_bet_type > 0:
         per_type_count_cap = min(per_type_count_cap, params.single_race_max_tickets_per_bet_type)
@@ -81,6 +83,7 @@ def optimize_single_race_tickets(
 
     spending_by_type: dict[BetType, int] = {bet_type: 0 for bet_type in ALL_BET_TYPES}
     count_by_type: dict[BetType, int] = {bet_type: 0 for bet_type in ALL_BET_TYPES}
+    spending_by_horse: dict[int, int] = {}
     selected: list[PredictionTicket] = []
     total_spend = 0
 
@@ -97,10 +100,20 @@ def optimize_single_race_tickets(
             continue
         if spending_by_type[bet_type] + ticket.recommended_bet_unit > per_type_budget_cap:
             continue
+        horse_numbers = _ticket_horse_numbers(ticket)
+        if per_horse_budget_cap <= 0:
+            continue
+        if any(
+            spending_by_horse.get(horse_number, 0) + ticket.recommended_bet_unit > per_horse_budget_cap
+            for horse_number in horse_numbers
+        ):
+            continue
         selected.append(ticket)
         total_spend += ticket.recommended_bet_unit
         count_by_type[bet_type] += 1
         spending_by_type[bet_type] += ticket.recommended_bet_unit
+        for horse_number in horse_numbers:
+            spending_by_horse[horse_number] = spending_by_horse.get(horse_number, 0) + ticket.recommended_bet_unit
 
     return _build_result(selected=selected, params=params)
 
@@ -163,7 +176,9 @@ def _solve_single_race_milp(
         return []
 
     max_share = min(max(params.single_race_max_share_per_bet_type, 0.0), 1.0)
+    max_horse_share = min(max(params.single_race_max_share_per_horse, 0.0), 1.0)
     per_type_budget_cap = int(budget * max_share)
+    per_horse_budget_cap = int(budget * max_horse_share)
     per_type_count_cap = max(1, int(max_tickets_total * max_share))
     if params.single_race_max_tickets_per_bet_type > 0:
         per_type_count_cap = min(per_type_count_cap, params.single_race_max_tickets_per_bet_type)
@@ -186,6 +201,15 @@ def _solve_single_race_milp(
             type_limit = min(type_limit, max_tickets_by_type_override.get(bet_type, type_limit))
         prob += pulp.lpSum(x[i] for i in bt_idx) <= type_limit
         prob += pulp.lpSum(x[i] * feasible[i].recommended_bet_unit for i in bt_idx) <= per_type_budget_cap
+
+    if per_horse_budget_cap <= 0:
+        return []
+    all_horse_numbers = sorted({horse for ticket in feasible for horse in _ticket_horse_numbers(ticket)})
+    for horse_number in all_horse_numbers:
+        horse_idx = [i for i in idx if horse_number in _ticket_horse_numbers(feasible[i])]
+        if not horse_idx:
+            continue
+        prob += pulp.lpSum(x[i] * feasible[i].recommended_bet_unit for i in horse_idx) <= per_horse_budget_cap
 
     status = prob.solve(pulp.PULP_CBC_CMD(msg=0, timeLimit=5))
     if status != pulp.constants.LpStatusOptimal:
@@ -277,6 +301,15 @@ def _concentration_share(selected: list[PredictionTicket]) -> float:
     for ticket in selected:
         by_type[ticket.bet_type] += float(ticket.recommended_bet_unit)
     return float(max(by_type.values()) / total)
+
+
+def _ticket_horse_numbers(ticket: PredictionTicket) -> tuple[int, ...]:
+    horses: list[int] = [ticket.horse_number]
+    if ticket.horse_number_2 is not None:
+        horses.append(ticket.horse_number_2)
+    if ticket.horse_number_3 is not None:
+        horses.append(ticket.horse_number_3)
+    return tuple(sorted(set(horses)))
 
 
 def _empty_result() -> SingleRaceOptimizationResult:

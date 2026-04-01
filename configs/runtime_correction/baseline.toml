@@ -1,0 +1,10 @@
+t30_max_minutes = 45
+t60_max_minutes = 75
+
+default_odds_factor = 1.0
+default_slippage_scale = 1.0
+
+t30_odds_factor = 1.0
+t30_slippage_scale = 1.0
+t60_odds_factor = 1.0
+t60_slippage_scale = 1.0

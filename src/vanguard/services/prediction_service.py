@@ -5,10 +5,13 @@ from __future__ import annotations
 import os
 import tomllib
 import uuid
-from datetime import UTC, date, datetime
+from collections import deque
+from collections.abc import Sequence
+from datetime import UTC, date, datetime, time
 from itertools import combinations
 from pathlib import Path
 from threading import Lock
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import structlog
@@ -56,7 +59,7 @@ from vanguard.models.prediction import (
 from vanguard.models.race import RaceDetail, RaceEntry
 from vanguard.services.inference_engine import get_bet_type_calibrators
 from vanguard.services.inference_engine import predict_race as ml_predict_race
-from vanguard.services.race_service import get_race_detail
+from vanguard.services.race_service import get_race_detail, get_race_snapshot_odds_by_minute
 
 logger = structlog.get_logger()
 
@@ -71,10 +74,19 @@ _pipeline_predictions_cache_mtime_ns: int | None = None
 _daily_budget_usage_jpy: dict[str, int] = {}
 _grade_special_daily_budget_usage_jpy: dict[str, int] = {}
 _portfolio_params_cache: PortfolioParams | None = None
+_fallback_events: deque[bool] = deque(maxlen=200)
+_fallback_consecutive_count = 0
+_fallback_circuit_open = False
 _PORTFOLIO_CONFIG_ENV_KEY = "VANGUARD_PORTFOLIO_CONFIG_PATH"
 _PORTFOLIO_CONFIG_DEFAULT_PATH = "artifacts/portfolio_opt/best_portfolio_config.toml"
 _UI_PREDICTION_MODE_ENV_KEY = "VANGUARD_UI_PREDICTION_MODE"
 _SINGLE_RACE_SELECTOR_MODE_ENV_KEY = "VANGUARD_SINGLE_RACE_SELECTOR_MODE"
+_RUNTIME_MINUTE_CORRECTION_PROFILE_ENV_KEY = "VANGUARD_RUNTIME_MINUTE_CORRECTION_PROFILE"
+_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH_ENV_KEY = "VANGUARD_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH"
+_FALLBACK_CIRCUIT_ENABLED_ENV_KEY = "VANGUARD_FALLBACK_CIRCUIT_ENABLED"
+_FALLBACK_CIRCUIT_WINDOW_ENV_KEY = "VANGUARD_FALLBACK_CIRCUIT_WINDOW"
+_FALLBACK_CIRCUIT_MAX_EVENTS_ENV_KEY = "VANGUARD_FALLBACK_CIRCUIT_MAX_EVENTS"
+_FALLBACK_CIRCUIT_MAX_CONSECUTIVE_ENV_KEY = "VANGUARD_FALLBACK_CIRCUIT_MAX_CONSECUTIVE"
 _BET_UNIT_JPY = 100
 _GRADE_NAME_TO_CODE: dict[str, str] = {
     "G1": "A",
@@ -82,6 +94,7 @@ _GRADE_NAME_TO_CODE: dict[str, str] = {
     "G3": "C",
     "重賞": "D",
 }
+_JST = ZoneInfo("Asia/Tokyo")
 
 
 def _resolve_objective_name(*, strategy_mode: StrategyMode) -> str:
@@ -333,6 +346,76 @@ def _build_data_version(*, race_id: str, snapshot_at: str) -> str:
     return f"{snapshot_at}#{race_id}"
 
 
+def _compute_minutes_before_start(detail: RaceDetail) -> int | None:
+    start_time_text = (detail.start_time or "").strip()
+    parts = start_time_text.split(":")
+    if len(parts) != 2:
+        return None
+    try:
+        hour = int(parts[0])
+        minute = int(parts[1])
+    except ValueError:
+        return None
+    if not (0 <= hour <= 23 and 0 <= minute <= 59):
+        return None
+    start_at = datetime.combine(detail.race_date, time(hour=hour, minute=minute), tzinfo=_JST)
+    now = datetime.now(_JST)
+    return int((start_at - now).total_seconds() // 60)
+
+
+def _resolve_target_snapshot_minute(
+    *,
+    computed_minutes_before: int | None,
+    odds_by_horse_and_minute: dict[int, dict[int, float]],
+) -> int | None:
+    """適用する分前スナップショットを決定する.
+
+    優先順位:
+    1. 計算nとの差分が最小
+    2. 利用可能頭数が多い分前
+    3. それでも同点なら、発走に近い分前(小さい値)
+    """
+    minute_counts: dict[int, int] = {}
+    for odds_by_minute in odds_by_horse_and_minute.values():
+        for minute in odds_by_minute:
+            minute_counts[minute] = minute_counts.get(minute, 0) + 1
+    if not minute_counts:
+        return None
+    available_minutes = sorted(minute_counts.keys())
+    if computed_minutes_before is None:
+        # n算出不能時は、カバレッジ優先で既定30分に近い時点を採用する。
+        return max(available_minutes, key=lambda minute: (minute_counts[minute], -abs(minute - 30), minute))
+    return min(
+        available_minutes,
+        key=lambda minute: (
+            abs(minute - computed_minutes_before),
+            -minute_counts[minute],
+            minute,
+        ),
+    )
+
+
+def _apply_runtime_snapshot_odds(detail: RaceDetail) -> tuple[RaceDetail, int | None, int | None]:
+    computed_minutes_before = _compute_minutes_before_start(detail)
+    odds_by_horse_and_minute = get_race_snapshot_odds_by_minute(detail.race_id)
+    applied_minutes_before = _resolve_target_snapshot_minute(
+        computed_minutes_before=computed_minutes_before,
+        odds_by_horse_and_minute=odds_by_horse_and_minute,
+    )
+    if applied_minutes_before is None:
+        return detail, computed_minutes_before, None
+    updated_detail = detail.model_copy(deep=True)
+    for entry in updated_detail.entries:
+        odds_by_minute = odds_by_horse_and_minute.get(entry.horse_number)
+        if not odds_by_minute:
+            continue
+        applied_odds = odds_by_minute.get(applied_minutes_before)
+        if applied_odds is None or applied_odds <= 0:
+            continue
+        entry.odds = float(applied_odds)
+    return updated_detail, computed_minutes_before, applied_minutes_before
+
+
 def _clip(value: float, *, low: float, high: float) -> float:
     return max(low, min(high, value))
 
@@ -484,6 +567,86 @@ def _parse_csv_env(name: str) -> set[str]:
     return {x.strip() for x in raw.split(",") if x.strip()}
 
 
+def _fallback_circuit_config() -> tuple[bool, int, int, int]:
+    enabled = _parse_bool_env(_FALLBACK_CIRCUIT_ENABLED_ENV_KEY, default=False)
+    window = max(_parse_int_env(_FALLBACK_CIRCUIT_WINDOW_ENV_KEY, default=10), 1)
+    max_events = max(_parse_int_env(_FALLBACK_CIRCUIT_MAX_EVENTS_ENV_KEY, default=3), 1)
+    max_consecutive = max(_parse_int_env(_FALLBACK_CIRCUIT_MAX_CONSECUTIVE_ENV_KEY, default=2), 1)
+    return enabled, window, max_events, max_consecutive
+
+
+def _register_fallback_event(*, fallback_used: bool) -> tuple[bool, dict[str, int]]:
+    global _fallback_consecutive_count
+    global _fallback_circuit_open
+
+    enabled, window, max_events, max_consecutive = _fallback_circuit_config()
+    with _store_lock:
+        _fallback_events.append(fallback_used)
+        _fallback_consecutive_count = _fallback_consecutive_count + 1 if fallback_used else 0
+        recent = list(_fallback_events)[-window:]
+        recent_fallback_count = sum(1 for x in recent if x)
+        should_open = enabled and (
+            (len(recent) >= window and recent_fallback_count >= max_events)
+            or _fallback_consecutive_count >= max_consecutive
+        )
+        if should_open:
+            _fallback_circuit_open = True
+        circuit_open = _fallback_circuit_open
+
+    telemetry = {
+        "window": window,
+        "max_events": max_events,
+        "max_consecutive": max_consecutive,
+        "recent_sample_size": len(recent),
+        "recent_fallback_count": recent_fallback_count,
+        "consecutive_fallback_count": _fallback_consecutive_count,
+    }
+    return circuit_open, telemetry
+
+
+def _resolve_liquidity_cap_for_bet_type(*, bet_type: BetType, params: PortfolioParams) -> int:
+    pool_size = int(params.liquidity_default_pool_size_by_bet_type.get(bet_type, 0))
+    if pool_size <= 0:
+        return 0
+    max_share = _clip(float(params.liquidity_max_pool_share_per_ticket), low=0.0, high=1.0)
+    raw_cap = int(pool_size * max_share)
+    return max(0, (raw_cap // _BET_UNIT_JPY) * _BET_UNIT_JPY)
+
+
+def _apply_liquidity_hard_cap(*, candidates: list[PredictionTicket], params: PortfolioParams) -> list[PredictionTicket]:
+    if not candidates or not params.liquidity_cap_enabled:
+        return candidates
+
+    min_ticket = max(int(params.liquidity_min_ticket_jpy), _BET_UNIT_JPY)
+    adjusted: list[PredictionTicket] = []
+    scaled_count = 0
+    dropped_count = 0
+    for ticket in candidates:
+        cap = _resolve_liquidity_cap_for_bet_type(bet_type=ticket.bet_type, params=params)
+        if cap <= 0:
+            adjusted.append(ticket)
+            continue
+        next_amount = min(ticket.recommended_bet_unit, cap)
+        next_amount = (next_amount // _BET_UNIT_JPY) * _BET_UNIT_JPY
+        if next_amount < min_ticket:
+            dropped_count += 1
+            continue
+        if next_amount != ticket.recommended_bet_unit:
+            scaled_count += 1
+            adjusted.append(ticket.model_copy(update={"recommended_bet_unit": next_amount}))
+            continue
+        adjusted.append(ticket)
+
+    if scaled_count > 0 or dropped_count > 0:
+        logger.info(
+            "流動性ハードキャップを適用",
+            total_candidates=len(candidates),
+            scaled_count=scaled_count,
+            dropped_count=dropped_count,
+        )
+    return adjusted
+
+
 def _is_limited_release_mode() -> bool:
     return _parse_bool_env("VANGUARD_LIMITED_RELEASE_MODE", default=False)
 
@@ -537,6 +700,120 @@ def _resolve_ui_prediction_mode() -> str:
         received=raw,
     )
     return "realtime_first"
+
+
+def _runtime_minute_correction_profile() -> dict[str, float]:
+    profile: dict[str, float] = {
+        "t30_max_minutes": 45.0,
+        "t60_max_minutes": 75.0,
+        "default_odds_factor": 1.0,
+        "default_slippage_scale": 1.0,
+        "t30_odds_factor": 1.0,
+        "t30_slippage_scale": 1.0,
+        "t60_odds_factor": 1.0,
+        "t60_slippage_scale": 1.0,
+    }
+    parsed: dict[str, object] | None = None
+    profile_path_raw = os.getenv(_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH_ENV_KEY, "").strip()
+    if profile_path_raw:
+        profile_path = Path(profile_path_raw)
+        if profile_path.exists():
+            try:
+                parsed = tomllib.loads(profile_path.read_text(encoding="utf-8"))
+            except (OSError, tomllib.TOMLDecodeError):
+                logger.warning(
+                    "runtime minute 補正係数ファイルの読込に失敗したため既定値を使用",
+                    env_key=_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH_ENV_KEY,
+                    path=str(profile_path),
+                )
+                return profile
+        else:
+            logger.warning(
+                "runtime minute 補正係数ファイルが存在しないため既定値を使用",
+                env_key=_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH_ENV_KEY,
+                path=str(profile_path),
+            )
+            return profile
+    if parsed is None:
+        raw = os.getenv(_RUNTIME_MINUTE_CORRECTION_PROFILE_ENV_KEY)
+        if not raw:
+            return profile
+        try:
+            parsed = tomllib.loads(raw)
+        except tomllib.TOMLDecodeError:
+            logger.warning(
+                "runtime minute 補正係数の TOML 解析に失敗したため既定値を使用",
+                env_key=_RUNTIME_MINUTE_CORRECTION_PROFILE_ENV_KEY,
+            )
+            return profile
+    for key, value in parsed.items():
+        if not isinstance(key, str):
+            continue
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            profile[key] = float(value)
+    return profile
+
+
+def _resolve_runtime_adjustments(
+    *,
+    applied_minutes_before: int | None,
+    base_slippage_rate: float,
+    profile: dict[str, float] | None = None,
+) -> tuple[float, float, str]:
+    if profile is None:
+        profile = _runtime_minute_correction_profile()
+    minute_bucket = "default"
+    odds_factor = float(profile["default_odds_factor"])
+    slippage_scale = float(profile["default_slippage_scale"])
+    if applied_minutes_before is not None:
+        t30_max = int(profile["t30_max_minutes"])
+        t60_max = int(profile["t60_max_minutes"])
+        if applied_minutes_before <= t30_max:
+            minute_bucket = "t30"
+            odds_factor = float(profile["t30_odds_factor"])
+            slippage_scale = float(profile["t30_slippage_scale"])
+        elif applied_minutes_before <= t60_max:
+            minute_bucket = "t60"
+            odds_factor = float(profile["t60_odds_factor"])
+            slippage_scale = float(profile["t60_slippage_scale"])
+    resolved_odds_factor = max(odds_factor, 0.01)
+    resolved_slippage = _clip(base_slippage_rate * slippage_scale, low=0.0, high=0.99)
+    return resolved_odds_factor, resolved_slippage, minute_bucket
+
+
+def _resolve_odds_band(odds: float) -> str:
+    if odds < 3.5:
+        return "lt3_5"
+    if odds < 10.0:
+        return "3_5_10"
+    if odds < 30.0:
+        return "10_30"
+    return "30_plus"
+
+
+def _resolve_runtime_adjustments_for_odds(
+    *,
+    minute_bucket: str,
+    odds: float,
+    base_slippage_rate: float,
+    profile: dict[str, float],
+) -> tuple[float, float, str]:
+    odds_band = _resolve_odds_band(max(float(odds), 0.0))
+    odds_factor = float(
+        profile.get(
+            f"{minute_bucket}_odds_factor_band_{odds_band}",
+            profile.get(f"{minute_bucket}_odds_factor", profile["default_odds_factor"]),
+        )
+    )
+    slippage_scale = float(
+        profile.get(
+            f"{minute_bucket}_slippage_scale_band_{odds_band}",
+            profile.get(f"{minute_bucket}_slippage_scale", profile["default_slippage_scale"]),
+        )
+    )
+    resolved_odds_factor = max(odds_factor, 0.01)
+    resolved_slippage = _clip(base_slippage_rate * slippage_scale, low=0.0, high=0.99)
+    return resolved_odds_factor, resolved_slippage, odds_band
 
 
 def _apply_daily_budget_limit(*, race_date: date | None, tickets: list[PredictionTicket]) -> list[PredictionTicket]:
@@ -765,6 +1042,7 @@ def _select_tickets_by_strategy_mode(
                 "max_tickets_per_bet_type": params.single_race_max_tickets_per_bet_type,
                 "min_expected_return_index": params.single_race_min_expected_return_index,
                 "max_share_per_bet_type": params.single_race_max_share_per_bet_type,
+                "max_share_per_horse": params.single_race_max_share_per_horse,
                 "min_total_expected_profit_jpy": params.single_race_min_total_expected_profit_jpy,
                 "gate_min_ticket_count": params.single_race_gate_min_ticket_count,
                 "gate_min_profit_p10_jpy": params.single_race_gate_min_profit_p10_jpy,
@@ -784,9 +1062,13 @@ def _select_tickets_by_strategy_mode(
 def _build_ticket_candidates(
     *,
     race_id: str,
-    runners: list[tuple[int, str, float, float, float | None]],
+    runners: Sequence[tuple[int, str, float, float, float | None]],
     reason_suffix: str,
     params: PortfolioParams,
+    runtime_odds_factor: float = 1.0,
+    runtime_slippage_rate: float | None = None,
+    runtime_minute_bucket: str = "default",
+    runtime_correction_profile: dict[str, float] | None = None,
 ) -> list[PredictionTicket]:
     """券種別EVに基づいて候補チケット群を組み立てる(portfolio_simulator 準拠).
 
@@ -795,14 +1077,35 @@ def _build_ticket_candidates(
     if not runners:
         return []
 
+    effective_odds_factor = max(float(runtime_odds_factor), 0.01)
+    effective_slippage_rate = (
+        _clip(float(runtime_slippage_rate), low=0.0, high=0.99)
+        if runtime_slippage_rate is not None
+        else _clip(float(params.odds_slippage_rate), low=0.0, high=0.99)
+    )
+    correction_profile = runtime_correction_profile
+
+    def resolve_runtime_for_odds(odds_raw: float) -> tuple[float, float]:
+        if correction_profile is None:
+            return effective_odds_factor, effective_slippage_rate
+        odds_factor, slippage_rate, _band = _resolve_runtime_adjustments_for_odds(
+            minute_bucket=runtime_minute_bucket,
+            odds=odds_raw,
+            base_slippage_rate=params.odds_slippage_rate,
+            profile=correction_profile,
+        )
+        return odds_factor, slippage_rate
+
     candidates: list[PredictionTicket] = []
     sorted_runners = sorted(runners, key=lambda x: x[2], reverse=True)
     top_for_single = sorted_runners[:5]
     top_for_pair = sorted_runners[: max(params.wide_pair_topk, params.quinella_pair_topk)]
 
     for horse_number, horse_name, win_probability, win_odds, _pop in top_for_single:
-        if params.min_odds_win <= win_odds <= params.max_odds_win:
-            odds_adj = win_odds * (1.0 - params.odds_slippage_rate)
+        single_odds_factor, single_slippage_rate = resolve_runtime_for_odds(win_odds)
+        corrected_win_odds = win_odds * single_odds_factor
+        if params.min_odds_win <= corrected_win_odds <= params.max_odds_win:
+            odds_adj = corrected_win_odds * (1.0 - single_slippage_rate)
             eri = win_probability * odds_adj
             candidates.append(
                 PredictionTicket(
@@ -821,10 +1124,10 @@ def _build_ticket_candidates(
                 )
             )
 
-        show_odds_raw = _estimate_show_odds(win_odds, params=params)
+        show_odds_raw = _estimate_show_odds(win_odds, params=params) * single_odds_factor
         if params.min_odds_show <= show_odds_raw <= params.max_odds_show:
             show_probability = _estimate_show_probability(win_probability, params=params)
-            show_odds_adj = show_odds_raw * (1.0 - params.odds_slippage_rate)
+            show_odds_adj = show_odds_raw * (1.0 - single_slippage_rate)
             show_eri = show_probability * show_odds_adj
             candidates.append(
                 PredictionTicket(
@@ -844,7 +1147,9 @@ def _build_ticket_candidates(
             )
 
     for (hn_1, name_1, wp_1, odds_1, pop_1), (hn_2, name_2, wp_2, odds_2, pop_2) in combinations(top_for_pair, 2):
-        wide_odds_raw = _estimate_wide_odds(odds_1, odds_2, params=params)
+        wide_odds_raw_pre = _estimate_wide_odds(odds_1, odds_2, params=params)
+        wide_odds_factor, wide_slippage_rate = resolve_runtime_for_odds(wide_odds_raw_pre)
+        wide_odds_raw = wide_odds_raw_pre * wide_odds_factor
         if wide_odds_raw > params.max_odds_wide:
             continue
         show_p_1 = _estimate_show_probability(wp_1, params=params)
@@ -856,7 +1161,7 @@ def _build_ticket_candidates(
             popularity_1=pop_1,
             popularity_2=pop_2,
         )
-        wide_odds_adj = wide_odds_raw * (1.0 - params.odds_slippage_rate)
+        wide_odds_adj = wide_odds_raw * (1.0 - wide_slippage_rate)
         wide_eri = wide_probability * wide_odds_adj
         pair_label = f"{hn_1}-{hn_2}"
         candidates.append(
@@ -883,10 +1188,12 @@ def _build_ticket_candidates(
     ):
         pair_label = f"{hn_1}-{hn_2}"
 
-        quinella_odds_raw = _estimate_quinella_odds(odds_1, odds_2, params=params)
+        quinella_odds_raw_pre = _estimate_quinella_odds(odds_1, odds_2, params=params)
+        quinella_odds_factor, quinella_slippage_rate = resolve_runtime_for_odds(quinella_odds_raw_pre)
+        quinella_odds_raw = quinella_odds_raw_pre * quinella_odds_factor
         if params.min_odds_quinella <= quinella_odds_raw <= params.max_odds_quinella:
             quinella_probability = _estimate_quinella_pair_probability(wp_1, wp_2, params=params)
-            quinella_odds_adj = quinella_odds_raw * (1.0 - params.odds_slippage_rate)
+            quinella_odds_adj = quinella_odds_raw * (1.0 - quinella_slippage_rate)
             quinella_eri = quinella_probability * quinella_odds_adj
             candidates.append(
                 PredictionTicket(
@@ -907,10 +1214,12 @@ def _build_ticket_candidates(
                 )
             )
 
-        exacta_odds_raw = _estimate_exacta_odds(odds_1, odds_2, params=params)
+        exacta_odds_raw_pre = _estimate_exacta_odds(odds_1, odds_2, params=params)
+        exacta_odds_factor, exacta_slippage_rate = resolve_runtime_for_odds(exacta_odds_raw_pre)
+        exacta_odds_raw = exacta_odds_raw_pre * exacta_odds_factor
         if params.min_odds_exacta <= exacta_odds_raw <= params.max_odds_exacta:
             exacta_probability = _estimate_exacta_pair_probability(wp_1, wp_2, params=params)
-            exacta_odds_adj = exacta_odds_raw * (1.0 - params.odds_slippage_rate)
+            exacta_odds_adj = exacta_odds_raw * (1.0 - exacta_slippage_rate)
             exacta_eri = exacta_probability * exacta_odds_adj
             candidates.append(
                 PredictionTicket(
@@ -995,7 +1304,13 @@ def _load_pipeline_predictions() -> pd.DataFrame | None:
 
 
 def _build_pipeline_candidates(
-    detail: RaceDetail, *, params: PortfolioParams
+    detail: RaceDetail,
+    *,
+    params: PortfolioParams,
+    runtime_odds_factor: float = 1.0,
+    runtime_slippage_rate: float | None = None,
+    runtime_minute_bucket: str = "default",
+    runtime_correction_profile: dict[str, float] | None = None,
 ) -> tuple[list[PredictionTicket], Path | None]:
     dataset = _load_pipeline_predictions()
     if dataset is None:
@@ -1046,6 +1361,10 @@ def _build_pipeline_candidates(
         runners=runners,
         reason_suffix="predictions_meta.csv由来",
         params=params,
+        runtime_odds_factor=runtime_odds_factor,
+        runtime_slippage_rate=runtime_slippage_rate,
+        runtime_minute_bucket=runtime_minute_bucket,
+        runtime_correction_profile=runtime_correction_profile,
     )
     return candidates, _pipeline_predictions_cache_path
 
@@ -1121,6 +1440,8 @@ def start_prediction_job(
             data_version=payload.data_version,
             snapshot_at=payload.snapshot_at,
             fallback_used=payload.fallback_used,
+            computed_minutes_before=payload.computed_minutes_before,
+            applied_minutes_before=payload.applied_minutes_before,
             decision=payload.decision,
             no_bet_reason_code=payload.no_bet_reason_code,
             no_bet_reason_label=payload.no_bet_reason_label,
@@ -1157,6 +1478,13 @@ def start_prediction_job(
             n_tickets=len(payload.tickets),
             fallback_used=payload.fallback_used,
             strategy_name=payload.strategy_summary.strategy_name,
+            computed_minutes_before=payload.computed_minutes_before,
+            applied_minutes_before=payload.applied_minutes_before,
+            minute_delta=(
+                payload.applied_minutes_before - payload.computed_minutes_before
+                if payload.computed_minutes_before is not None and payload.applied_minutes_before is not None
+                else None
+            ),
         )
     except ValueError as exc:
         logger.warning(
@@ -1251,6 +1579,7 @@ def _build_prediction_payload(
     strategy_mode: StrategyMode = "long_horizon",
     single_race_overrides: PredictRaceRequest.SingleRaceOverrides | None = None,
 ) -> PredictionResultPayload:
+    detail, computed_minutes_before, applied_minutes_before = _apply_runtime_snapshot_odds(detail)
     params = _load_portfolio_params()
     if strategy_mode == "single_race_opt":
         params = _apply_single_race_overrides(params=params, overrides=single_race_overrides)
@@ -1261,6 +1590,12 @@ def _build_prediction_payload(
     grade_special_target = _is_grade_special_target_for_race(detail=detail, params=params)
     limited_release_mode = _is_limited_release_mode()
     ui_prediction_mode = _resolve_ui_prediction_mode()
+    runtime_correction_profile = _runtime_minute_correction_profile()
+    runtime_odds_factor, runtime_slippage_rate, runtime_minute_bucket = _resolve_runtime_adjustments(
+        applied_minutes_before=applied_minutes_before,
+        base_slippage_rate=params.odds_slippage_rate,
+        profile=runtime_correction_profile,
+    )
     budget_per_race, budget_per_day = _effective_budget_limits(params=params, limited_release_mode=limited_release_mode)
     ev_thresholds = _ev_threshold_eri(params)
 
@@ -1278,12 +1613,33 @@ def _build_prediction_payload(
     candidate_tickets: list[PredictionTicket] = []
     source_path: Path | None = None
     if ui_prediction_mode == "realtime_first":
-        realtime_result = _build_realtime_candidates(detail, params=params)
+        realtime_result = _build_realtime_candidates(
+            detail,
+            params=params,
+            runtime_odds_factor=runtime_odds_factor,
+            runtime_slippage_rate=runtime_slippage_rate,
+            runtime_minute_bucket=runtime_minute_bucket,
+            runtime_correction_profile=runtime_correction_profile,
+        )
         if realtime_result is not None:
             candidate_tickets = realtime_result
-            logger.info("リアルタイム推論で候補を生成", race_id=detail.race_id, n_candidates=len(candidate_tickets))
+            logger.info(
+                "リアルタイム推論で候補を生成",
+                race_id=detail.race_id,
+                n_candidates=len(candidate_tickets),
+                runtime_minute_bucket=runtime_minute_bucket,
+                runtime_odds_factor=runtime_odds_factor,
+                runtime_slippage_rate=runtime_slippage_rate,
+            )
         else:
-            candidate_tickets, source_path = _build_pipeline_candidates(detail, params=params)
+            candidate_tickets, source_path = _build_pipeline_candidates(
+                detail,
+                params=params,
+                runtime_odds_factor=runtime_odds_factor,
+                runtime_slippage_rate=runtime_slippage_rate,
+                runtime_minute_bucket=runtime_minute_bucket,
+                runtime_correction_profile=runtime_correction_profile,
+            )
             fallback_used = bool(candidate_tickets)
             if candidate_tickets:
                 logger.info(
@@ -1291,18 +1647,38 @@ def _build_prediction_payload(
                     race_id=detail.race_id,
                     n_candidates=len(candidate_tickets),
                     source_path=str(source_path) if source_path is not None else None,
+                    runtime_minute_bucket=runtime_minute_bucket,
+                    runtime_odds_factor=runtime_odds_factor,
+                    runtime_slippage_rate=runtime_slippage_rate,
                 )
     else:
-        candidate_tickets, source_path = _build_pipeline_candidates(detail, params=params)
+        candidate_tickets, source_path = _build_pipeline_candidates(
+            detail,
+            params=params,
+            runtime_odds_factor=runtime_odds_factor,
+            runtime_slippage_rate=runtime_slippage_rate,
+            runtime_minute_bucket=runtime_minute_bucket,
+            runtime_correction_profile=runtime_correction_profile,
+        )
         if candidate_tickets:
             logger.info(
                 "パイプライン候補を生成",
                 race_id=detail.race_id,
                 n_candidates=len(candidate_tickets),
                 source_path=str(source_path) if source_path is not None else None,
+                runtime_minute_bucket=runtime_minute_bucket,
+                runtime_odds_factor=runtime_odds_factor,
+                runtime_slippage_rate=runtime_slippage_rate,
             )
         else:
-            realtime_result = _build_realtime_candidates(detail, params=params)
+            realtime_result = _build_realtime_candidates(
+                detail,
+                params=params,
+                runtime_odds_factor=runtime_odds_factor,
+                runtime_slippage_rate=runtime_slippage_rate,
+                runtime_minute_bucket=runtime_minute_bucket,
+                runtime_correction_profile=runtime_correction_profile,
+            )
             if realtime_result is not None:
                 candidate_tickets = realtime_result
                 fallback_used = True
@@ -1310,7 +1686,38 @@ def _build_prediction_payload(
                     "パイプライン候補なしのためリアルタイム候補へフォールバック",
                     race_id=detail.race_id,
                     n_candidates=len(candidate_tickets),
+                    runtime_minute_bucket=runtime_minute_bucket,
+                    runtime_odds_factor=runtime_odds_factor,
+                    runtime_slippage_rate=runtime_slippage_rate,
                 )
+
+    candidate_tickets = _apply_liquidity_hard_cap(candidates=candidate_tickets, params=params)
+    circuit_open, fallback_telemetry = _register_fallback_event(fallback_used=fallback_used)
+    if circuit_open:
+        logger.warning(
+            "fallback サーキットブレーカーが開いたため見送り",
+            race_id=detail.race_id,
+            fallback_used=fallback_used,
+            telemetry=fallback_telemetry,
+        )
+        return _build_no_bet_payload(
+            detail=detail,
+            data_version=data_version,
+            snapshot_at=snapshot_at,
+            fallback_used=fallback_used,
+            computed_minutes_before=computed_minutes_before,
+            applied_minutes_before=applied_minutes_before,
+            reason_code="FALLBACK_CIRCUIT_OPEN",
+            reason=(
+                "フォールバック異常が閾値を超過したため自動停止"
+                f"(window={fallback_telemetry['window']},"
+                f"fallbacks={fallback_telemetry['recent_fallback_count']},"
+                f"consecutive={fallback_telemetry['consecutive_fallback_count']})"
+            ),
+            budget_per_race=budget_per_race,
+            budget_per_day=budget_per_day,
+            strategy_mode=strategy_mode,
+        )
 
     if candidate_tickets:
         if not show_wide_enabled:
@@ -1401,6 +1808,8 @@ def _build_prediction_payload(
             data_version=data_version,
             snapshot_at=snapshot_at,
             fallback_used=fallback_used,
+            computed_minutes_before=computed_minutes_before,
+            applied_minutes_before=applied_minutes_before,
             decision=decision,
             no_bet_reason_code=no_bet_reason_code,
             no_bet_reason_label=no_bet_reason_label,
@@ -1426,6 +1835,8 @@ def _build_prediction_payload(
                 data_version=data_version,
                 snapshot_at=snapshot_at,
                 fallback_used=False,
+                computed_minutes_before=computed_minutes_before,
+                applied_minutes_before=applied_minutes_before,
                 reason_code="ODDS_UNAVAILABLE",
                 reason="オッズ情報が取得できないため見送り",
                 budget_per_race=budget_per_race,
@@ -1440,6 +1851,8 @@ def _build_prediction_payload(
             data_version=data_version,
             snapshot_at=snapshot_at,
             fallback_used=fallback_used,
+            computed_minutes_before=computed_minutes_before,
+            applied_minutes_before=applied_minutes_before,
             reason_code="EMPTY_ENTRIES",
             reason="出馬情報が存在しないため見送り",
             budget_per_race=budget_per_race,
@@ -1463,6 +1876,10 @@ def _build_prediction_payload(
         runners=runners,
         reason_suffix="当日オッズ近似由来",
         params=params,
+        runtime_odds_factor=runtime_odds_factor,
+        runtime_slippage_rate=runtime_slippage_rate,
+        runtime_minute_bucket=runtime_minute_bucket,
+        runtime_correction_profile=runtime_correction_profile,
     )
     if not show_wide_enabled:
         all_candidates = [x for x in all_candidates if x.bet_type == "win"]
@@ -1561,6 +1978,8 @@ def _build_prediction_payload(
         data_version=data_version,
         snapshot_at=snapshot_at,
         fallback_used=fallback_used,
+        computed_minutes_before=computed_minutes_before,
+        applied_minutes_before=applied_minutes_before,
         decision=decision,
         no_bet_reason_code=no_bet_reason_code,
         no_bet_reason_label=no_bet_reason_label,
@@ -1576,7 +1995,15 @@ def _build_prediction_payload(
     )
 
 
-def _build_realtime_candidates(detail: RaceDetail, *, params: PortfolioParams) -> list[PredictionTicket] | None:
+def _build_realtime_candidates(
+    detail: RaceDetail,
+    *,
+    params: PortfolioParams,
+    runtime_odds_factor: float = 1.0,
+    runtime_slippage_rate: float | None = None,
+    runtime_minute_bucket: str = "default",
+    runtime_correction_profile: dict[str, float] | None = None,
+) -> list[PredictionTicket] | None:
     """リアルタイム ML 推論でチケット候補を生成する.
 
     モデルが未保存 or 推論失敗時は None を返す。
@@ -1625,6 +2052,10 @@ def _build_realtime_candidates(detail: RaceDetail, *, params: PortfolioParams) -
         runners=runners,
         reason_suffix="リアルタイムML推論由来",
         params=params,
+        runtime_odds_factor=runtime_odds_factor,
+        runtime_slippage_rate=runtime_slippage_rate,
+        runtime_minute_bucket=runtime_minute_bucket,
+        runtime_correction_profile=runtime_correction_profile,
     )
 
 
@@ -1634,6 +2065,8 @@ def _build_no_bet_payload(
     data_version: str,
     snapshot_at: str,
     fallback_used: bool,
+    computed_minutes_before: int | None,
+    applied_minutes_before: int | None,
     reason_code: NoBetReasonCode,
     reason: str,
     budget_per_race: int,
@@ -1659,6 +2092,8 @@ def _build_no_bet_payload(
         data_version=data_version,
         snapshot_at=snapshot_at,
         fallback_used=fallback_used,
+        computed_minutes_before=computed_minutes_before,
+        applied_minutes_before=applied_minutes_before,
         decision="NO_BET",
         no_bet_reason_code=reason_code,
         no_bet_reason_label=get_no_bet_reason_label(reason_code),

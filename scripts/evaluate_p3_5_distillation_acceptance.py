@@ -7,6 +7,7 @@ import json
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Protocol
 
 import joblib
 import numpy as np
@@ -14,6 +15,10 @@ import pandas as pd
 import structlog
 
 logger = structlog.get_logger()
+
+
+class DistillPredictor(Protocol):
+    def predict(self, x: pd.DataFrame) -> np.ndarray: ...
 
 
 @dataclass(frozen=True)
@@ -161,7 +166,7 @@ def _split_test(df: pd.DataFrame, *, test_ratio: float) -> pd.DataFrame:
     return out
 
 
-def _load_distill_artifacts(run_dir: Path) -> tuple[object, list[str], str]:
+def _load_distill_artifacts(run_dir: Path) -> tuple[DistillPredictor, list[str], str]:
     model_path = run_dir / "distill_lgbm.joblib"
     feature_cols_path = run_dir / "feature_columns.json"
     metrics_path = run_dir / "metrics.json"
@@ -181,7 +186,9 @@ def _load_distill_artifacts(run_dir: Path) -> tuple[object, list[str], str]:
     return model, [str(col) for col in feature_cols], target_mode
 
 
-def _predict_distill(df: pd.DataFrame, *, model: object, feature_cols: list[str], target_mode: str) -> np.ndarray:
+def _predict_distill(
+    df: pd.DataFrame, *, model: DistillPredictor, feature_cols: list[str], target_mode: str
+) -> np.ndarray:
     x = df.copy()
     for col in feature_cols:
         if col not in x.columns:

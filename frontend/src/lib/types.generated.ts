@@ -294,6 +294,10 @@ export interface components {
       snapshot_at: string;
       /** Fallback Used */
       fallback_used: boolean;
+      /** Computed Minutes Before */
+      computed_minutes_before?: number | null;
+      /** Applied Minutes Before */
+      applied_minutes_before?: number | null;
       /**
        * Decision
        * @enum {string}
@@ -417,6 +421,10 @@ export interface components {
       snapshot_at: string;
       /** Fallback Used */
       fallback_used: boolean;
+      /** Computed Minutes Before */
+      computed_minutes_before?: number | null;
+      /** Applied Minutes Before */
+      applied_minutes_before?: number | null;
       /**
        * Decision
        * @enum {string}
@@ -615,6 +623,11 @@ export interface components {
        * Format: date
        */
       race_date: string;
+      /**
+       * Start Time
+       * @default --:--
+       */
+      start_time: string;
       /** Course Name */
       course_name: string;
       /** Track Type */

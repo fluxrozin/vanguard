@@ -1,0 +1,381 @@
+{
+  "week_labels": [
+    "2026w11",
+    "2026w12",
+    "2026w13"
+  ],
+  "profiles": [
+    "configs/runtime_correction/baseline.toml",
+    "configs/runtime_correction/balanced.toml",
+    "configs/runtime_correction/conservative.toml",
+    "configs/runtime_correction/balanced_t30.toml",
+    "configs/runtime_correction/conservative_t30.toml"
+  ],
+  "results": [
+    {
+      "week_label": "2026w11",
+      "profile_name": "baseline",
+      "profile_path": "configs/runtime_correction/baseline.toml",
+      "base_slippage_rate": 0.03,
+      "metrics": {
+        "n_bets": 52,
+        "n_hits": 8,
+        "hit_rate": 0.15384615384615385,
+        "total_bet": 5200,
+        "total_return": 2104,
+        "total_profit": -3096,
+        "roi_runtime": 0.4046153846153846,
+        "mean_runtime_odds_factor": 1.0,
+        "mean_runtime_slippage_scale": 1.0,
+        "late_ratio": 0.0
+      },
+      "runtime_bucket_counts_selected": {
+        "t30": 52
+      }
+    },
+    {
+      "week_label": "2026w11",
+      "profile_name": "balanced",
+      "profile_path": "configs/runtime_correction/balanced.toml",
+      "base_slippage_rate": 0.03,
+      "metrics": {
+        "n_bets": 52,
+        "n_hits": 8,
+        "hit_rate": 0.15384615384615385,
+        "total_bet": 5200,
+        "total_return": 2104,
+        "total_profit": -3096,
+        "roi_runtime": 0.4046153846153846,
+        "mean_runtime_odds_factor": 1.0,
+        "mean_runtime_slippage_scale": 1.0,
+        "late_ratio": 0.0
+      },
+      "runtime_bucket_counts_selected": {
+        "t30": 52
+      }
+    },
+    {
+      "week_label": "2026w11",
+      "profile_name": "conservative",
+      "profile_path": "configs/runtime_correction/conservative.toml",
+      "base_slippage_rate": 0.03,
+      "metrics": {
+        "n_bets": 52,
+        "n_hits": 8,
+        "hit_rate": 0.15384615384615385,
+        "total_bet": 5200,
+        "total_return": 2104,
+        "total_profit": -3096,
+        "roi_runtime": 0.4046153846153846,
+        "mean_runtime_odds_factor": 1.0,
+        "mean_runtime_slippage_scale": 1.0,
+        "late_ratio": 0.0
+      },
+      "runtime_bucket_counts_selected": {
+        "t30": 52
+      }
+    },
+    {
+      "week_label": "2026w11",
+      "profile_name": "balanced_t30",
+      "profile_path": "configs/runtime_correction/balanced_t30.toml",
+      "base_slippage_rate": 0.03,
+      "metrics": {
+        "n_bets": 52,
+        "n_hits": 8,
+        "hit_rate": 0.15384615384615385,
+        "total_bet": 5200,
+        "total_return": 2081,
+        "total_profit": -3119,
+        "roi_runtime": 0.4001923076923077,
+        "mean_runtime_odds_factor": 0.9900000000000002,
+        "mean_runtime_slippage_scale": 1.0300000000000002,
+        "late_ratio": 0.0
+      },
+      "runtime_bucket_counts_selected": {
+        "t30": 52
+      }
+    },
+    {
+      "week_label": "2026w11",
+      "profile_name": "conservative_t30",
+      "profile_path": "configs/runtime_correction/conservative_t30.toml",
+      "base_slippage_rate": 0.03,
+      "metrics": {
+        "n_bets": 52,
+        "n_hits": 8,
+        "hit_rate": 0.15384615384615385,
+        "total_bet": 5200,
+        "total_return": 2076,
+        "total_profit": -3124,
+        "roi_runtime": 0.3992307692307692,
+        "mean_runtime_odds_factor": 0.9884615384615386,
+        "mean_runtime_slippage_scale": 1.034615384615385,
+        "late_ratio": 0.0
+      },
+      "runtime_bucket_counts_selected": {
+        "t30": 52
+      }
+    },
+    {
+      "week_label": "2026w12",
+      "profile_name": "baseline",
+      "profile_path": "configs/runtime_correction/baseline.toml",
+      "base_slippage_rate": 0.03,
+      "metrics": {
+        "n_bets": 56,
+        "n_hits": 23,
+        "hit_rate": 0.4107142857142857,
+        "total_bet": 5600,
+        "total_return": 5131,
+        "total_profit": -469,
+        "roi_runtime": 0.91625,
+        "mean_runtime_odds_factor": 1.0,
+        "mean_runtime_slippage_scale": 1.0,
+        "late_ratio": 0.0
+      },
+      "runtime_bucket_counts_selected": {
+        "t30": 56
+      }
+    },
+    {
+      "week_label": "2026w12",
+      "profile_name": "balanced",
+      "profile_path": "configs/runtime_correction/balanced.toml",
+      "base_slippage_rate": 0.03,
+      "metrics": {
+        "n_bets": 56,
+        "n_hits": 23,
+        "hit_rate": 0.4107142857142857,
+        "total_bet": 5600,
+        "total_return": 5131,
+        "total_profit": -469,
+        "roi_runtime": 0.91625,
+        "mean_runtime_odds_factor": 1.0,
+        "mean_runtime_slippage_scale": 1.0,
+        "late_ratio": 0.0
+      },
+      "runtime_bucket_counts_selected": {
+        "t30": 56
+      }
+    },
+    {
+      "week_label": "2026w12",
+      "profile_name": "conservative",
+      "profile_path": "configs/runtime_correction/conservative.toml",
+      "base_slippage_rate": 0.03,
+      "metrics": {
+        "n_bets": 56,
+        "n_hits": 23,
+        "hit_rate": 0.4107142857142857,
+        "total_bet": 5600,
+        "total_return": 5131,
+        "total_profit": -469,
+        "roi_runtime": 0.91625,
+        "mean_runtime_odds_factor": 1.0,
+        "mean_runtime_slippage_scale": 1.0,
+        "late_ratio": 0.0
+      },
+      "runtime_bucket_counts_selected": {
+        "t30": 56
+      }
+    },
+    {
+      "week_label": "2026w12",
+      "profile_name": "balanced_t30",
+      "profile_path": "configs/runtime_correction/balanced_t30.toml",
+      "base_slippage_rate": 0.03,
+      "metrics": {
+        "n_bets": 56,
+        "n_hits": 23,
+        "hit_rate": 0.4107142857142857,
+        "total_bet": 5600,
+        "total_return": 5075,
+        "total_profit": -525,
+        "roi_runtime": 0.90625,
+        "mean_runtime_odds_factor": 0.9900000000000001,
+        "mean_runtime_slippage_scale": 1.03,
+        "late_ratio": 0.0
+      },
+      "runtime_bucket_counts_selected": {
+        "t30": 56
+      }
+    },
+    {
+      "week_label": "2026w12",
+      "profile_name": "conservative_t30",
+      "profile_path": "configs/runtime_correction/conservative_t30.toml",
+      "base_slippage_rate": 0.03,
+      "metrics": {
+        "n_bets": 56,
+        "n_hits": 23,
+        "hit_rate": 0.4107142857142857,
+        "total_bet": 5600,
+        "total_return": 5063,
+        "total_profit": -537,
+        "roi_runtime": 0.9041071428571429,
+        "mean_runtime_odds_factor": 0.9885714285714287,
+        "mean_runtime_slippage_scale": 1.0342857142857143,
+        "late_ratio": 0.0
+      },
+      "runtime_bucket_counts_selected": {
+        "t30": 56
+      }
+    },
+    {
+      "week_label": "2026w13",
+      "profile_name": "baseline",
+      "profile_path": "configs/runtime_correction/baseline.toml",
+      "base_slippage_rate": 0.03,
+      "metrics": {
+        "n_bets": 54,
+        "n_hits": 19,
+        "hit_rate": 0.35185185185185186,
+        "total_bet": 5400,
+        "total_return": 4626,
+        "total_profit": -774,
+        "roi_runtime": 0.8566666666666667,
+        "mean_runtime_odds_factor": 1.0,
+        "mean_runtime_slippage_scale": 1.0,
+        "late_ratio": 0.0
+      },
+      "runtime_bucket_counts_selected": {
+        "t30": 54
+      }
+    },
+    {
+      "week_label": "2026w13",
+      "profile_name": "balanced",
+      "profile_path": "configs/runtime_correction/balanced.toml",
+      "base_slippage_rate": 0.03,
+      "metrics": {
+        "n_bets": 54,
+        "n_hits": 19,
+        "hit_rate": 0.35185185185185186,
+        "total_bet": 5400,
+        "total_return": 4626,
+        "total_profit": -774,
+        "roi_runtime": 0.8566666666666667,
+        "mean_runtime_odds_factor": 1.0,
+        "mean_runtime_slippage_scale": 1.0,
+        "late_ratio": 0.0
+      },
+      "runtime_bucket_counts_selected": {
+        "t30": 54
+      }
+    },
+    {
+      "week_label": "2026w13",
+      "profile_name": "conservative",
+      "profile_path": "configs/runtime_correction/conservative.toml",
+      "base_slippage_rate": 0.03,
+      "metrics": {
+        "n_bets": 54,
+        "n_hits": 19,
+        "hit_rate": 0.35185185185185186,
+        "total_bet": 5400,
+        "total_return": 4626,
+        "total_profit": -774,
+        "roi_runtime": 0.8566666666666667,
+        "mean_runtime_odds_factor": 1.0,
+        "mean_runtime_slippage_scale": 1.0,
+        "late_ratio": 0.0
+      },
+      "runtime_bucket_counts_selected": {
+        "t30": 54
+      }
+    },
+    {
+      "week_label": "2026w13",
+      "profile_name": "balanced_t30",
+      "profile_path": "configs/runtime_correction/balanced_t30.toml",
+      "base_slippage_rate": 0.03,
+      "metrics": {
+        "n_bets": 54,
+        "n_hits": 19,
+        "hit_rate": 0.35185185185185186,
+        "total_bet": 5400,
+        "total_return": 4576,
+        "total_profit": -824,
+        "roi_runtime": 0.8474074074074074,
+        "mean_runtime_odds_factor": 0.9900000000000003,
+        "mean_runtime_slippage_scale": 1.0300000000000002,
+        "late_ratio": 0.0
+      },
+      "runtime_bucket_counts_selected": {
+        "t30": 54
+      }
+    },
+    {
+      "week_label": "2026w13",
+      "profile_name": "conservative_t30",
+      "profile_path": "configs/runtime_correction/conservative_t30.toml",
+      "base_slippage_rate": 0.03,
+      "metrics": {
+        "n_bets": 54,
+        "n_hits": 19,
+        "hit_rate": 0.35185185185185186,
+        "total_bet": 5400,
+        "total_return": 4567,
+        "total_profit": -833,
+        "roi_runtime": 0.8457407407407408,
+        "mean_runtime_odds_factor": 0.9881481481481481,
+        "mean_runtime_slippage_scale": 1.0355555555555558,
+        "late_ratio": 0.0
+      },
+      "runtime_bucket_counts_selected": {
+        "t30": 54
+      }
+    }
+  ],
+  "profile_summary": {
+    "baseline": {
+      "weeks": 3,
+      "mean_roi_runtime": 0.7258440170940171,
+      "mean_n_bets": 54.0,
+      "min_n_bets": 52,
+      "mean_n_bets_ratio_vs_baseline": 1.0
+    },
+    "balanced": {
+      "weeks": 3,
+      "mean_roi_runtime": 0.7258440170940171,
+      "mean_n_bets": 54.0,
+      "min_n_bets": 52,
+      "mean_n_bets_ratio_vs_baseline": 1.0
+    },
+    "conservative": {
+      "weeks": 3,
+      "mean_roi_runtime": 0.7258440170940171,
+      "mean_n_bets": 54.0,
+      "min_n_bets": 52,
+      "mean_n_bets_ratio_vs_baseline": 1.0
+    },
+    "balanced_t30": {
+      "weeks": 3,
+      "mean_roi_runtime": 0.7179499050332384,
+      "mean_n_bets": 54.0,
+      "min_n_bets": 52,
+      "mean_n_bets_ratio_vs_baseline": 1.0
+    },
+    "conservative_t30": {
+      "weeks": 3,
+      "mean_roi_runtime": 0.7163595509428843,
+      "mean_n_bets": 54.0,
+      "min_n_bets": 52,
+      "mean_n_bets_ratio_vs_baseline": 1.0
+    }
+  },
+  "ranking_by_mean_roi_runtime": [
+    "baseline",
+    "balanced",
+    "conservative",
+    "balanced_t30",
+    "conservative_t30"
+  ],
+  "recommended_profile": "baseline",
+  "recommendation_policy": {
+    "objective": "mean_roi_runtime 最大化",
+    "n_bets_guardrail_floor": 0.5,
+    "n_bets_reference_profile": "baseline"
+  }
+}

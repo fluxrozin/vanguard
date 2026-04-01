@@ -158,4 +158,4 @@
 - `docs/analysis/roadmap.md`（方針・現在地）
 - `docs/analysis/next-actions.md`（残タスクと着手順）
 - `docs/analysis/operations-guide.md`（運用手順）
-- `docs/architecture/webui-guide.md`（UI 導線）
+- `docs/spec/webui-guide.md`（UI 導線）

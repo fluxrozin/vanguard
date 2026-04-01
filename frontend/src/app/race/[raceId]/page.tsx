@@ -373,6 +373,8 @@ export default function RaceDetailPage() {
               data_version: status.result.data_version,
               snapshot_at: status.result.snapshot_at,
               fallback_used: status.result.fallback_used,
+              computed_minutes_before: status.result.computed_minutes_before,
+              applied_minutes_before: status.result.applied_minutes_before,
               decision: status.result.decision,
               no_bet_reason_code: status.result.no_bet_reason_code,
               no_bet_reason_label: status.result.no_bet_reason_label,
