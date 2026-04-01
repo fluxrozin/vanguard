@@ -12,6 +12,22 @@ import structlog
 logger = structlog.get_logger()
 
 
+def _to_float(value: object, *, default: float = 0.0) -> float:
+    if isinstance(value, bool):
+        return float(value)
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        raw = value.strip()
+        if not raw:
+            return default
+        try:
+            return float(raw)
+        except ValueError:
+            return default
+    return default
+
+
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="P3-6 可変重み選定")
     parser.add_argument("--report-json", required=True, help="run_p3_5_predictions_redesign.py の report JSON")
@@ -37,10 +53,10 @@ def _is_feasible(
     max_drawdown_delta_min: float,
 ) -> bool:
     return (
-        float(cand["roi_delta"]) >= roi_delta_min
-        and float(cand["n_bets_ratio"]) >= n_bets_ratio_min
-        and float(cand["p10_delta"]) >= p10_delta_min
-        and float(cand["max_drawdown_delta"]) >= max_drawdown_delta_min
+        _to_float(cand["roi_delta"]) >= roi_delta_min
+        and _to_float(cand["n_bets_ratio"]) >= n_bets_ratio_min
+        and _to_float(cand["p10_delta"]) >= p10_delta_min
+        and _to_float(cand["max_drawdown_delta"]) >= max_drawdown_delta_min
     )
 
 
@@ -71,9 +87,9 @@ def main() -> None:
         selected = max(
             feasible,
             key=lambda c: (
-                float(c["roi_delta"]),
-                float(c["n_bets_ratio"]),
-                float(c["max_drawdown_delta"]),
+                _to_float(c["roi_delta"]),
+                _to_float(c["n_bets_ratio"]),
+                _to_float(c["max_drawdown_delta"]),
             ),
         )
         selection_reason = "feasible_max_roi_delta"
@@ -81,9 +97,9 @@ def main() -> None:
         selected = max(
             candidates,
             key=lambda c: (
-                float(c["roi_delta"]),
-                float(c["n_bets_ratio"]),
-                float(c["p10_delta"]),
+                _to_float(c["roi_delta"]),
+                _to_float(c["n_bets_ratio"]),
+                _to_float(c["p10_delta"]),
             ),
         )
         selection_reason = "fallback_max_roi_delta"
@@ -110,7 +126,7 @@ def main() -> None:
         report_json=str(report_path),
         output_json=str(output_path),
         n_feasible=len(feasible),
-        selected_weight=float(selected["blend_weight_teacher"]),
+        selected_weight=_to_float(selected["blend_weight_teacher"]),
         selection_reason=selection_reason,
     )
 

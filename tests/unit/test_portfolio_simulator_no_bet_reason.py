@@ -5,6 +5,7 @@ from __future__ import annotations
 import pandas as pd
 
 from vanguard.analysis.portfolio_simulator import (
+    GradeSpecialConfig,
     PortfolioParams,
     _apply_grade_special_bet_sizing,
     _apply_grade_special_no_bet_relaxation,
@@ -35,10 +36,10 @@ def test_format_no_bet_reason_uses_provided_bet_types() -> None:
 def test_grade_special_no_bet_relaxation_removes_configured_reasons() -> None:
     """重賞特例が指定理由のみ見送り理由から除外すること."""
     params = PortfolioParams(
-        grade_special={
-            "enabled": True,
-            "relaxable_no_bet_reasons": ["min_race_ev", "min_confidence_gap"],
-        }
+        grade_special=GradeSpecialConfig(
+            enabled=True,
+            relaxable_no_bet_reasons=["min_race_ev", "min_confidence_gap"],
+        )
     )
     reasons = ["min_race_ev", "min_confidence_gap", "skip_if_odds_drop_gt"]
     out = _apply_grade_special_no_bet_relaxation(reasons, params)
@@ -48,12 +49,12 @@ def test_grade_special_no_bet_relaxation_removes_configured_reasons() -> None:
 def test_grade_special_bet_sizing_applies_multiplier_and_caps() -> None:
     """重賞特例の増額後に券単位/レース単位 cap が適用されること."""
     params = PortfolioParams(
-        grade_special={
-            "enabled": True,
-            "bet_amount_multiplier": 1.5,
-            "max_bet_per_ticket_grade": 140,
-            "max_bet_per_race_grade": 260,
-        }
+        grade_special=GradeSpecialConfig(
+            enabled=True,
+            bet_amount_multiplier=1.5,
+            max_bet_per_ticket_grade=140,
+            max_bet_per_race_grade=260,
+        )
     )
     selected = pd.DataFrame(
         [

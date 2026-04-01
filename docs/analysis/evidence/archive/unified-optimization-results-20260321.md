@@ -1,5 +1,7 @@
 # 統合最適化（Phase 5）結果レポート（2026-03-21）
 
+> archive注記: 旧 `docs/analysis/unified-optimization-results-20260321.md` を履歴保全のために移設した。現行判断の正本は `docs/history/results-history.md` を参照すること。
+
 ## 1. 実施概要
 
 ### 1.1 目的
@@ -16,7 +18,7 @@
 
 ### 1.2 背景
 
-フェーズ 0 基準線（`edge-baseline-20260307.md`）では、
+フェーズ 0 基準線（`docs/analysis/evidence/archive/edge-baseline-20260307.md`）では、
 2 窓（2024-2025 / 2023-2024）ともに ROI < 1.0 で FAIL 判定であった。
 Stage 2 特徴量追加やランキング補助の導入により改善傾向は見られたが、
 個別パラメータの逐次調整では全体最適への収束が遅く、
@@ -295,7 +297,7 @@ objective = best_selection_score - penalty
 
 ## 6. ベースラインとの比較
 
-### 6.1 フェーズ 0 基準線（`edge-baseline-20260307.md`）
+### 6.1 フェーズ 0 基準線（`docs/analysis/evidence/archive/edge-baseline-20260307.md`）
 
 | 指標               | BL 2024-2025 | BL 2023-2024 |   Trial 67 |   Trial 82 |
 | ------------------ | -----------: | -----------: | ---------: | ---------: |
@@ -470,9 +472,9 @@ Phase C の主たる分析結果は本ドキュメントの「11. Phase C: Slipp
 
 1. 採用 Trial は **Trial 67 優先**で確定済み（2026-03-22）。Phase B 最良は seed 頑健性で **UNSTABLE** のため、**正本は T67 のまま**とする。
 2. **単勝バックテスト・再現実行の正本**は `configs/backtest/unified_opt_best_t67_fsd21.toml` とする
-3. **週次パイプライン用 meta**: **T67 第1段 `predictions` から再構築したメタ CSV**（`t67_fsd21_aligned_dm_tm_burden_split_odds.csv`）上では、本番執行帯（5〜43）のまま **ROI プロキシが 1.12→1.22 台**まで改善した（`meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml` 等）。一方、旧メタ CSV のまま **オッズ帯だけ T67 に寄せた** Phase D レーンは 1.0 未達だった（`phase-d-alignment.md`）。**週次主レーンの切替**はガードレール・phase2 条件の確認後に判断する。詳細は `docs/analysis/t67-operational-readiness.md`。
-4. **リアルタイム推論**: `unified_opt_best_t67_fsd21_stage1_export.toml` で LGBM アーティファクトの書き出しを試みられる（ranking 補助オフの近似）。正本 blend との一致は別課題である（`phase-d-alignment.md`）。
-5. ドキュメントは本節、`phase-d-alignment.md`、`t67-operational-readiness.md`、`operations-guide.md` を正とする
+3. **週次パイプライン用 meta**: **T67 第1段 `predictions` から再構築したメタ CSV**（`t67_fsd21_aligned_dm_tm_burden_split_odds.csv`）上では、本番執行帯（5〜43）のまま **ROI プロキシが 1.12→1.22 台**まで改善した（`meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml` 等）。一方、旧メタ CSV のまま **オッズ帯だけ T67 に寄せた** Phase D レーンは 1.0 未達だった（`docs/analysis/evidence/archive/phase-d-alignment.md`）。**週次主レーンの切替**はガードレール・phase2 条件の確認後に判断する。詳細は `docs/analysis/evidence/archive/t67-operational-readiness.md`。
+4. **リアルタイム推論**: `unified_opt_best_t67_fsd21_stage1_export.toml` で LGBM アーティファクトの書き出しを試みられる（ranking 補助オフの近似）。正本 blend との一致は別課題である（`docs/analysis/evidence/archive/phase-d-alignment.md`）。
+5. ドキュメントは本節、`docs/analysis/evidence/archive/phase-d-alignment.md`、`docs/analysis/evidence/archive/t67-operational-readiness.md`、`operations-guide.md` を正とする
 
 ---
 

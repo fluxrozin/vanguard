@@ -1,12 +1,24 @@
 # 次アクション（実作業キュー）
 
+> 移行中注記: 本書の統合先は `docs/guide/execution-backlog.md` である。最新の正本は統合先を参照すること。本書は履歴参照専用とし、更新は統合先のみで実施すること。
+> 旧参照読み替え: 本書内の `docs/analysis/*` および `docs/architecture/*` 参照は履歴表記である。現行正本は以下へ読み替えること。
+>
+> - `docs/analysis/next-actions.md` -> `docs/guide/execution-backlog.md`
+> - `docs/analysis/operations-guide.md` -> `docs/guide/operations-guide.md`
+> - `docs/analysis/roadmap.md` -> `docs/guide/strategy-and-roadmap.md`
+> - `docs/analysis/model-and-text-protocol.md` / `docs/analysis/feature-dictionary.md` -> `docs/spec/methodology-and-metrics.md`
+> - `docs/architecture/system-design.md` -> `docs/spec/system-design.md`
+> - `docs/architecture/api-contract.md` / `docs/architecture/data-platform-design.md` -> `docs/spec/api-and-data-contract.md`
+> - `docs/architecture/betting-optimization-design.md` -> `docs/spec/optimization-design.md`
+> - `docs/architecture/webui-guide.md` -> `docs/spec/webui-guide.md`
+
 ## 1. 本書の位置づけ
 
 本書は、**着手順と完了条件を最短で確認するための正本**である。  
 背景・方針は `roadmap.md`、運用手順の詳細は `operations-guide.md` を参照する。
 
 - **運用原則**: 本書は「優先度と実施状況」の正本とする。
-- **モデル責務の正本**: `docs/architecture/system-design.md` §10.8.3 を参照する。
+- **モデル責務の正本**: `docs/spec/system-design.md` §10.8.3 を参照する。
 - **更新ルール**: 完了時にチェックを更新し、必要なら `roadmap.md` §3 へ要約反映する。
 - **品質ゲート**: 変更後は `uv run task quality`（最低でも lint/typecheck/test）を実行する。
 
@@ -107,15 +119,16 @@
 
 ## 5. バックログ（P2）
 
-| ID   | 状態   | 内容                                     | 参照                                                |
-| ---- | ------ | ---------------------------------------- | --------------------------------------------------- |
-| P2-1 | 完了   | M1 を soft monitor 運用へ移行            | `roadmap.md` M1                                     |
-| P2-2 | 完了   | Web UI 監視導線（読取専用）整備          | `webui-guide.md`                                    |
-| P2-3 | 完了   | M3 7券種（Phase 1〜3 + a4-compare）完了  | `roadmap.md` M3                                     |
-| P2-4 | 進行中 | CatBoost アンサンブル推論バンドル設計    | `phase-d-alignment.md`                              |
-| P2-5 | 完了   | バッチ vs リアルタイムの回帰テスト固定   | `t67-operational-readiness.md`                      |
-| P2-6 | 進行中 | `single_race_opt` 運用仕上げ             | `evidence/single-race-mode-integration-20260331.md` |
-| P2-7 | 未着手 | `single_race_opt` 専用予測モデル再最適化 | `evidence/single-race-mode-integration-20260331.md` |
+| ID   | 状態   | 内容                                     | 参照                                                          |
+| ---- | ------ | ---------------------------------------- | ------------------------------------------------------------- |
+| P2-1 | 完了   | M1 を soft monitor 運用へ移行            | `roadmap.md` M1                                               |
+| P2-2 | 完了   | Web UI 監視導線（読取専用）整備          | `webui-guide.md`                                              |
+| P2-3 | 完了   | M3 7券種（Phase 1〜3 + a4-compare）完了  | `roadmap.md` M3                                               |
+| P2-4 | 進行中 | CatBoost アンサンブル推論バンドル設計    | `docs/analysis/evidence/archive/phase-d-alignment.md`         |
+| P2-5 | 完了   | バッチ vs リアルタイムの回帰テスト固定   | `docs/analysis/evidence/archive/t67-operational-readiness.md` |
+| P2-6 | 進行中 | `single_race_opt` 運用仕上げ             | `evidence/single-race-mode-integration-20260331.md`           |
+| P2-7 | 未着手 | `single_race_opt` 専用予測モデル再最適化 | `evidence/single-race-mode-integration-20260331.md`           |
+| P2-8 | 完了   | UI 分前バケット + オッズ帯補正の運用化   | `operations-guide.md` §13.5                                   |
 
 P2-4 再開条件:
 
@@ -281,19 +294,64 @@ P2-7 完了条件:
 2. `long_horizon` 側の週次判定指標へ回帰劣化を持ち込まないこと。
 3. 採用/非採用の根拠を evidence として記録し、`roadmap.md` と同期済みであること。
 
+P2-8（UI 分前バケット + オッズ帯補正の運用化, 2026-03-31 起票）:
+
+- [x] Step1: API サーバ時刻基準で `computed_minutes_before` を算出し、`applied_minutes_before` を返却する。
+  - 実装: `prediction_service` が発走予定時刻との差分から `computed` を計算し、利用可能スナップショットの最近傍を `applied` として選択する。
+- [x] Step2: 予測結果と UI に時点監査情報を表示する。
+  - 実装: 結果カードへ `時点推定（計算/適用）` を表示し、`computed_minutes_before<=0` では `発走超過` バッジと警告文を表示する。
+- [x] Step3: OpenAPI / 生成型を更新し、型契約を正本化する。
+  - 実行: `uv run task api:export-openapi -- --output-path artifacts/openapi/openapi.json`
+  - 実行: `npm --prefix frontend run types:generate:api`
+- [x] Step4: runtime 補正を `f(n)` から `f(n, odds_band)` へ拡張する。
+  - 実装: `VANGUARD_RUNTIME_MINUTE_CORRECTION_PROFILE`（TOML 文字列）で `t30/t60/default` とオッズ帯（`lt3_5/3_5_10/10_30/30_plus`）を上書き可能にした。
+  - 互換: 未設定時は `odds_factor=1.0`, `slippage_scale=1.0` で既存挙動を維持する。
+- [x] Step5: 運用ドキュメントへ設定例と監査項目を同期する。
+  - 反映: `docs/analysis/operations-guide.md` §13.5
+  - 反映: `docs/spec/system-design.md` §15.3.1
+- [x] Step6: 初期係数（`t30/t60` × オッズ帯）を週次バックテストで推奨値化し、運用初期値を確定する。
+  - 実行案: `analysis:run-weekly-shadow-batch` で係数候補を比較し、`roi_proxy_corrected` と `n_bets` の劣化なしを確認する。
+  - 進捗（2026-03-31）: `VANGUARD_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH` を追加し、runtime 補正プロファイルを TOML ファイルから読込可能にした。候補 A/B/C の切替を環境変数 1 つで実施できるため、週次 shadow 比較の実行オペレーションを簡素化した。
+  - 進捗（2026-03-31 追記）: `run_weekly_pipeline.py` / `run_weekly_shadow_batch.py` に `--runtime-correction-profile-path` を追加し、比較実行時に profile 固定を引数で明示できるようにした。`mvp_weekly/<week>.json` には `runtime_correction_monitoring` として適用 profile 名を記録する。
+  - 実行結果（2026-03-31）: `baseline/balanced/conservative` で `w11-w13` を実行したが、`summary.csv` は3本とも同値であった（証跡: `docs/analysis/evidence/p2-8-runtime-profile-shadow-batch-20260331.md`）。現行の週次評価指標は `metrics_t30` 起点であり、runtime `f(n, odds_band)` をまだ評価式へ反映していないためと判断した。
+  - 進捗（2026-03-31 追記2）: `scripts/evaluate_runtime_profile_replay.py` を追加し、`runtime_minute_bucket × odds_band` 補正後の replay 指標（`roi_runtime`, `n_bets`, `late_ratio`）を `mvp_weekly` 成果物から再計算できるようにした。`w11-w13` の再比較結果は `artifacts/monitoring/mvp_weekly/runtime_profile_replay_summary_20260331.json` を参照すること。
+  - 実行結果（2026-03-31 追記2）: replay でも `baseline/balanced/conservative` は同値であり、selected bet の runtime バケットは全件 `t30` であった（証跡: `docs/analysis/evidence/p2-8-runtime-profile-replay-20260331.md`）。現行 profile 差分（主に `t60`）が評価区間で発火していない状態である。
+  - 実行結果（2026-03-31 追記3）: `t30` 側差分候補（`balanced_t30`, `conservative_t30`）を追加して replay を再実行した。`n_bets` は全 profile 同値のまま、`mean_roi_runtime` は `baseline` 系が最上位であり、`t30` 保守補正の追加は ROI を悪化させた（証跡: `docs/analysis/evidence/p2-8-runtime-profile-replay-t30-candidates-20260331.md`）。
+  - 実装（2026-03-31 追記4）: `evaluate_runtime_profile_replay.py` 出力へ `ranking_by_mean_roi_runtime` と `recommended_profile` を追加した。`mean_roi_runtime` 最大化 + `mean_n_bets_ratio_vs_baseline >= 0.5` のガードレールで機械的に推奨 profile を選定できる。
+  - 完了（2026-03-31）: Step6 の運用初期値は `configs/runtime_correction/baseline.toml` とする。`t60/default` 帯のカバレッジ増加後に `analysis:runtime-profile-replay` で再評価する。
+- [x] Step7: `mvp_weekly/<week>.json` に runtime 補正監査（`runtime_minute_bucket` 比率、`computed/applied` 乖離）を追加する。
+  - 目的: `n` 算出偏りと `発走超過` 発生率を週次監視し、補正係数ドリフトの早期検知につなげる。
+  - 進捗（2026-03-31）: `mvp_weekly_summary.py` に runtime 監査集計を追加し、`runtime_correction_monitoring` 配下へ `runtime_minute_bucket_counts/ratios`、`computed_applied_gap_mean_abs`、`late_ratio` を出力可能にした。`computed_minutes_before` / `applied_minutes_before` 列が未投入の週は `runtime_data_available=false` と `runtime_data_reason` で欠損理由を明示する。
+  - 進捗（2026-03-31 追記）: `filter_predictions_by_week.py` で `computed/applied` 列欠損時の後方互換補完（`odds_t30` 有効行は 30 分）を追加し、`2026w13` を再生成して `runtime_data_available=true` を確認した（`runtime_minute_bucket_ratios.t30=1.0`）。
+  - 進捗（2026-03-31 追記2）: `w11-w13` の primary と `stepe_opscheck` 週次 JSON を再生成し、`runtime_data_available=true` を確認した。現時点の監査値は `late_ratio=0.0` かつ `runtime_minute_bucket_ratios.t30=1.0`（後方互換補完値）である。
+  - 進捗（2026-03-31 追記3）: `build_meta_dataset.py` を拡張し、upstream predictions が `computed_minutes_before` / `applied_minutes_before` を保持している場合は `predictions_meta.csv` へ透過的に出力するようにした。さらに `minutes_before_snapshot` を fallback として `applied/computed` へ解決する経路を追加し、固定 30 分補完より実データに近い監査値を出せる土台を整備した。
+  - 進捗（2026-03-31 追記4）: `w13` で `build_meta_dataset -> run_weekly_pipeline` を再実行し、`applied_minutes_before` が `{27,28,29,30,31,32,33}` の実値分布で出力されることを確認した（証跡: `docs/analysis/evidence/p2-8-runtime-snapshot-minutes-validation-20260331.md`）。固定 30 分補完のみの状態は解消できた。
+  - 完了（2026-03-31）: `w11/w12` でも `run_weekly_pipeline` を再実行し、`runtime_correction_monitoring` が `snapshot_minutes_before` 由来の分布で更新されることを確認した（証跡: `docs/analysis/evidence/p2-8-runtime-snapshot-minutes-validation-20260331.md`）。
+
+P2-8 完了条件:
+
+1. runtime 補正を有効化した週で `recommended_action` が悪化しないこと。
+2. `mean_n_bets_ratio` が運用許容下限（`0.5`）を下回らないこと。
+3. `operations-guide.md` / `system-design.md` / 本書の記載が一致していること。
+
+判定（2026-03-31）:
+
+- 3 条件とも満たす（証跡: `docs/analysis/evidence/p2-8-completion-check-20260331.md`）。
+- P2-8 は完了とする。
+
 ---
 
 ## 6. 研究・将来（P3）
 
-| ID   | 状態     | 内容                                  | 参照                                                         |
-| ---- | -------- | ------------------------------------- | ------------------------------------------------------------ |
-| P3-1 | 設計完了 | 母父 PiT 集計の実装                   | `evidence/phase45/sire-pit-feature-exploration-20260318.md`  |
-| P3-2 | 未着手   | 距離区分の精緻化                      | 同上                                                         |
-| P3-3 | 進行中   | 30+ オッズ帯スリッページ再調整        | `evidence/phase45/slippage-30plus-recalibration-20260330.md` |
-| P3-4 | 進行中   | DB 全カラム探索の第2波実装            | `evidence/phase45/full-column-wave2-t67-20260331.md`         |
-| P3-5 | 進行中   | 蒸留・単一モデル化                    | `t67-operational-readiness.md`                               |
-| P3-6 | 完了     | アンサンブル有効 trial の推論バンドル | 同上                                                         |
-| P3-7 | 完了     | Web UI 未実装項目の解消               | `webui-guide.md` Part 3                                      |
+| ID   | 状態     | 内容                                  | 参照                                                          |
+| ---- | -------- | ------------------------------------- | ------------------------------------------------------------- |
+| P3-1 | 設計完了 | 母父 PiT 集計の実装                   | `evidence/phase45/sire-pit-feature-exploration-20260318.md`   |
+| P3-2 | 未着手   | 距離区分の精緻化                      | 同上                                                          |
+| P3-3 | 進行中   | 30+ オッズ帯スリッページ再調整        | `evidence/phase45/slippage-30plus-recalibration-20260330.md`  |
+| P3-4 | 進行中   | DB 全カラム探索の第2波実装            | `evidence/phase45/full-column-wave2-t67-20260331.md`          |
+| P3-5 | 進行中   | 蒸留・単一モデル化                    | `docs/analysis/evidence/archive/t67-operational-readiness.md` |
+| P3-6 | 完了     | アンサンブル有効 trial の推論バンドル | 同上                                                          |
+| P3-7 | 完了     | Web UI 未実装項目の解消               | `webui-guide.md` Part 3                                       |
 
 ### P3-4 実行トラック（T67 主系・全カラム候補 + 合成特徴量）
 
@@ -329,7 +387,7 @@ P2-7 完了条件:
 ### P3-5 実行トラック（蒸留・単一モデル化）
 
 - [x] Step0: 蒸留スコープを固定する。
-  - 対象: `t67-operational-readiness.md` の案2（ブレンド後スコアを単一モデルで近似）とする。
+  - 対象: `docs/analysis/evidence/archive/t67-operational-readiness.md` の案2（ブレンド後スコアを単一モデルで近似）とする。
   - 目的: `P3-6`（アンサンブル有効 trial の推論バンドル）へ接続可能な土台を先に作る。
   - 前提: 新週データ到達は不要とし、既存 `predictions.csv` と週次成果物で検証する。
 - [x] Step1: 教師信号と学習データ契約を固定する（2026-03-31）。
@@ -430,7 +488,7 @@ P3-5 完了条件:
 
 1. 単一モデルが現行 primary 比で運用許容の精度を再現すること。
 2. 推論バンドル化（保存・読込・推論）を CLI/API 双方で再現できること。
-3. 採用/非採用の根拠を evidence 化し、`roadmap.md` / `t67-operational-readiness.md` と同期済みであること。
+3. 採用/非採用の根拠を evidence 化し、`roadmap.md` / `docs/analysis/evidence/archive/t67-operational-readiness.md` と同期済みであること。
 
 P3-5 次ラウンド再開条件:
 
@@ -493,13 +551,13 @@ P3-6 完了条件:
 
 1. 可変重みの選定ロジックと監査出力が再現可能であること。
 2. 週次 shadow で `additional_stop_weeks<=0` を満たし、`mean_n_bets_ratio` が運用許容下限（`0.5`）を下回らないこと。
-3. 接続仕様を `operations-guide.md` / `t67-operational-readiness.md` / 本書で同期済みであること。
+3. 接続仕様を `operations-guide.md` / `docs/analysis/evidence/archive/t67-operational-readiness.md` / 本書で同期済みであること。
 
 達成状況（2026-03-31）:
 
 1. 達成（`p3_6_dynamic_weight_selection_repro_20260331.json` / `single_race_shadow_guardrail_validation_2026w13_p36_final_gate.json`）
 2. 達成（複数週比較で `additional_stop_weeks=-6`, `mean_n_bets_ratio=0.6458 >= 0.5`）
-3. 達成（本書・`operations-guide.md`・`t67-operational-readiness.md` を同期）
+3. 達成（本書・`operations-guide.md`・`docs/analysis/evidence/archive/t67-operational-readiness.md` を同期）
 
 凍結項目（スコープ外）:
 
@@ -530,4 +588,4 @@ P3-6 完了条件:
 2. `operations-guide.md`（運用手順・停止条件）
 3. `roadmap.md`（背景・意思決定）
 4. `system-design.md` §10.8.2〜§10.8.3（モデル構成・責務）
-5. `t67-operational-readiness.md`（推論系の残課題）
+5. `docs/analysis/evidence/archive/t67-operational-readiness.md`（推論系の残課題）

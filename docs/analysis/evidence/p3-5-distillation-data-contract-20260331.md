@@ -1,7 +1,7 @@
 # P3-5 Step1 蒸留データ契約（2026-03-31）
 
 > 証跡区分: 研究トラック（P3-5 Step1）  
-> 参照: `docs/analysis/t67-operational-readiness.md`（案2: 蒸留・単一モデル化）
+> 参照: `docs/analysis/evidence/archive/t67-operational-readiness.md`（案2: 蒸留・単一モデル化）
 
 ## 1. 目的
 

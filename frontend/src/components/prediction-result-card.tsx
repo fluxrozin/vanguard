@@ -568,6 +568,10 @@ export function PredictionResultCard({
           {prediction.fallback_used && (
             <Badge variant="secondary">フォールバック実行</Badge>
           )}
+          {prediction.computed_minutes_before != null &&
+            prediction.computed_minutes_before <= 0 && (
+              <Badge variant="destructive">発走超過</Badge>
+            )}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
@@ -580,6 +584,25 @@ export function PredictionResultCard({
             データ世代: {formatDataVersionTimestamp(prediction.data_version)}
           </p>
           <p>スナップショット: {formatJstTimestamp(prediction.snapshot_at)}</p>
+          {(prediction.computed_minutes_before != null ||
+            prediction.applied_minutes_before != null) && (
+            <p>
+              時点推定: 計算{" "}
+              {prediction.computed_minutes_before != null
+                ? `${prediction.computed_minutes_before}分前`
+                : "不明"}{" "}
+              / 適用{" "}
+              {prediction.applied_minutes_before != null
+                ? `${prediction.applied_minutes_before}分前`
+                : "不明"}
+            </p>
+          )}
+          {prediction.computed_minutes_before != null &&
+            prediction.computed_minutes_before <= 0 && (
+              <p className="text-amber-700">
+                発走時刻を超過しているため、最寄り取得可能な時点オッズを適用した。
+              </p>
+            )}
         </div>
         <div className="space-y-2">
           {prediction.decision === "NO_BET" ? (

@@ -1,5 +1,17 @@
 # T67 を実運用で使えるように詰める（作業分解）
 
+> archive注記: 旧 `docs/analysis/t67-operational-readiness.md` を履歴保全のために移設した。現行判断の正本は `docs/guide/strategy-and-roadmap.md` を参照すること。
+> 旧参照読み替え: 本書内の `docs/analysis/*` および `docs/architecture/*` 参照は履歴表記である。現行正本は以下へ読み替えること。
+>
+> - `docs/analysis/next-actions.md` -> `docs/guide/execution-backlog.md`
+> - `docs/analysis/operations-guide.md` -> `docs/guide/operations-guide.md`
+> - `docs/analysis/roadmap.md` -> `docs/guide/strategy-and-roadmap.md`
+> - `docs/analysis/model-and-text-protocol.md` / `docs/analysis/feature-dictionary.md` -> `docs/spec/methodology-and-metrics.md`
+> - `docs/architecture/system-design.md` -> `docs/spec/system-design.md`
+> - `docs/architecture/api-contract.md` / `docs/architecture/data-platform-design.md` -> `docs/spec/api-and-data-contract.md`
+> - `docs/architecture/betting-optimization-design.md` -> `docs/spec/optimization-design.md`
+> - `docs/architecture/webui-guide.md` -> `docs/spec/webui-guide.md`
+
 **実行キュー（コマンド・完了条件）の一次参照は `docs/analysis/next-actions.md`。** 本書は経路別の背景と手順分解である。
 
 ## ゴール
@@ -13,12 +25,12 @@
 
 現状の分断は次のとおりである。
 
-| 経路                                                | 状態                                                                                                                                                                                   |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| profitability（T67）                                | **正本として優良**（seed STABLE、ゲート充足）                                                                                                                                          |
-| メタデータセット                                    | **T67 整合 CSV を 2026-03-23 に生成済み**（下記「実施済み」）                                                                                                                          |
-| メタ runner（Phase D の狭オッズ帯のみ・旧主系 CSV） | **ROI 1.0 未達**の局面あり（`phase-d-alignment.md`）。**T67 整合メタ CSV + burdon 再最適化レーン**は別途採用（合議 D1）                                                                |
-| `artifacts/models`（推論）                          | **非アンサンブル + ranking blend** の `profitability_runner` 完走で `stage1_*` + `stage1_ranker.joblib` を保存可能。推論は `inference_engine` がブレンド再現（`phase-d-alignment.md`） |
+| 経路                                                | 状態                                                                                                                                                                                                                  |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| profitability（T67）                                | **正本として優良**（seed STABLE、ゲート充足）                                                                                                                                                                         |
+| メタデータセット                                    | **T67 整合 CSV を 2026-03-23 に生成済み**（下記「実施済み」）                                                                                                                                                         |
+| メタ runner（Phase D の狭オッズ帯のみ・旧主系 CSV） | **ROI 1.0 未達**の局面あり（`docs/analysis/evidence/archive/phase-d-alignment.md`）。**T67 整合メタ CSV + burdon 再最適化レーン**は別途採用（合議 D1）                                                                |
+| `artifacts/models`（推論）                          | **非アンサンブル + ranking blend** の `profitability_runner` 完走で `stage1_*` + `stage1_ranker.joblib` を保存可能。推論は `inference_engine` がブレンド再現（`docs/analysis/evidence/archive/phase-d-alignment.md`） |
 
 ---
 
@@ -190,7 +202,7 @@ uv run python -m vanguard.analysis.build_meta_dataset \
 
 ## トラック D: ドキュメント・正本の同期
 
-- 採用したメタ CSV パス・runner TOML 名を `operations-guide.md` / `phase-d-alignment.md` / `unified-optimization-results-20260321.md` に反映する。
+- 採用したメタ CSV パス・runner TOML 名を `operations-guide.md` / `docs/analysis/evidence/archive/phase-d-alignment.md` / `docs/analysis/evidence/archive/unified-optimization-results-20260321.md` に反映する。
 - 証跡は `docs/analysis/evidence/` に 1 枚まとめを置くと再現性が上がる。
 
 ---
@@ -207,6 +219,6 @@ uv run python -m vanguard.analysis.build_meta_dataset \
 
 ## 関連
 
-- `docs/analysis/phase-d-alignment.md` — Phase D 実行ログ（オッズ帯のみ寄せた限界）
+- `docs/analysis/evidence/archive/phase-d-alignment.md` — Phase D 実行ログ（オッズ帯のみ寄せた限界）
 - `docs/analysis/operations-guide.md` — 週次・確定オッズ
 - `docs/architecture/webui-guide.md` — 推論・モデルパス

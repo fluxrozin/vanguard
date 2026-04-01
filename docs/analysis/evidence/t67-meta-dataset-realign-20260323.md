@@ -7,7 +7,7 @@
 
 ## コマンド（再現）
 
-`docs/analysis/t67-operational-readiness.md` の「実施済み（2026-03-23）」に同一。
+`docs/analysis/evidence/archive/t67-operational-readiness.md` の「実施済み（2026-03-23）」に同一。
 
 ## 結果サマリ
 

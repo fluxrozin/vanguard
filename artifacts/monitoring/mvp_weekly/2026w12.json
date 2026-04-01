@@ -1,17 +1,17 @@
 {
   "week_label": "2026w12",
-  "generated_at": "2026-03-30T13:57:11.199621+00:00",
-  "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260330-224220/run_meta.json",
-  "correction_summary_path": "artifacts/correction_factor/correction_factor_2026w12_week_only/20260330-224345/summary.json",
-  "count_for_cg1": true,
-  "n_bets": 72,
-  "roi_proxy_corrected": 0.6652777777777777,
-  "max_drawdown": -0.01771514846502265,
-  "correction_factor_conservative": 1.0309278350515463,
+  "generated_at": "2026-03-31T13:46:28.902251+00:00",
+  "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260331-224444/run_meta.json",
+  "correction_summary_path": "artifacts/correction_factor/correction_factor_2026w12_week_only/20260331-224612/summary.json",
+  "count_for_cg1": false,
+  "n_bets": 1,
+  "roi_proxy_corrected": 0.0,
+  "max_drawdown": 0.0,
+  "correction_factor_conservative": NaN,
   "cf_ref": 1.0,
-  "cf_drift_rate": 0.030927835051546282,
+  "cf_drift_rate": NaN,
   "cf_drift_status": "ok",
-  "ratio_days_used": 2,
+  "ratio_days_used": 0,
   "traceability": {
     "target_week": {
       "iso_year": "2026",
@@ -34,43 +34,43 @@
     "latest_race_date_in_target_week": true
   },
   "operation_recommendation": {
-    "action": "stop",
-    "recommended_bet_size_scale": 0.0,
-    "reason": "cf_drift_status_ok|rollback_guardrail_streak"
+    "action": "shrink",
+    "recommended_bet_size_scale": 0.5,
+    "reason": "cf_drift_status_ok|no_bet_status_ok|rollback_roi_streak_warn"
   },
   "metrics_source": "correction_summary.metrics_t30",
   "slippage_band_monitoring": {
     "bands": [
       {
-        "run_date": "2026-03-30",
+        "run_date": "2026-03-31",
         "run_name": "correction_factor_2026w12_week_only",
         "band": "3.5-10",
-        "n_bets": 48,
-        "hit_rate": 0.14583333333333334,
-        "roi_t30_band": 0.9979166666666667,
-        "roi_confirmed_band": 0.9679166666666666,
-        "slippage_impact_band": 0.030000000000000027,
-        "real_confirmed_bets": 0,
-        "proxy_confirmed_bets": 48,
-        "real_confirmed_ratio": 0.0,
-        "correction_factor_conservative": 1.0309278350515463
+        "n_bets": 1,
+        "hit_rate": 0.0,
+        "roi_t30_band": 0.0,
+        "roi_confirmed_band": 0.0,
+        "slippage_impact_band": 0.0,
+        "real_confirmed_bets": 1,
+        "proxy_confirmed_bets": 0,
+        "real_confirmed_ratio": 1.0,
+        "correction_factor_conservative": NaN
       },
       {
-        "run_date": "2026-03-30",
+        "run_date": "2026-03-31",
         "run_name": "correction_factor_2026w12_week_only",
         "band": "10-30",
-        "n_bets": 24,
+        "n_bets": 0,
         "hit_rate": 0.0,
         "roi_t30_band": 0.0,
         "roi_confirmed_band": 0.0,
         "slippage_impact_band": 0.0,
         "real_confirmed_bets": 0,
-        "proxy_confirmed_bets": 24,
+        "proxy_confirmed_bets": 0,
         "real_confirmed_ratio": 0.0,
-        "correction_factor_conservative": 1.0309278350515463
+        "correction_factor_conservative": NaN
       },
       {
-        "run_date": "2026-03-30",
+        "run_date": "2026-03-31",
         "run_name": "correction_factor_2026w12_week_only",
         "band": "30+",
         "n_bets": 0,
@@ -81,18 +81,18 @@
         "real_confirmed_bets": 0,
         "proxy_confirmed_bets": 0,
         "real_confirmed_ratio": 0.0,
-        "correction_factor_conservative": 1.0309278350515463
+        "correction_factor_conservative": NaN
       }
     ],
-    "n_bets_total": 72,
-    "worst_band": "10-30",
+    "n_bets_total": 1,
+    "worst_band": "3.5-10",
     "worst_slippage_impact_band": 0.0,
-    "overall_real_confirmed_ratio": 0.0,
-    "real_confirmed_ratio_warn": true,
-    "audit_path": "artifacts/correction_factor/weekly/slippage_band_audit_20260330.csv"
+    "overall_real_confirmed_ratio": 1.0,
+    "real_confirmed_ratio_warn": false,
+    "audit_path": "artifacts/correction_factor/weekly/slippage_band_audit_20260331.csv"
   },
   "no_bet_monitoring": {
-    "race_decision_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260330-224220/race_decision.csv",
+    "race_decision_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260331-224444/race_decision.csv",
     "total_races": 72,
     "no_bet_races": 1,
     "no_bet_rate": 0.013888888888888888,
@@ -136,14 +136,37 @@
       }
     },
     "consecutive_no_bet_races": 1,
+    "grade_special_monitoring": {
+      "target_grade_codes": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "grade_target_total_races": 4,
+      "grade_target_no_bet_races": 0,
+      "grade_target_no_bet_rate": 0.0,
+      "grade_target_bet_races": 4,
+      "grade_target_bet_race_share": 0.05555555555555555,
+      "grade_special_applied_races": 4,
+      "grade_special_applied_race_share_in_grade_target": 1.0,
+      "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w12_portfolio_bets.csv",
+      "total_bet_amount": 13600,
+      "grade_target_total_bet_amount": 800,
+      "grade_target_bet_amount_share": 0.058823529411764705,
+      "grade_special_applied_total_bet_amount": 800,
+      "grade_special_applied_bet_amount_share": 0.058823529411764705,
+      "bet_amount_monitoring_status": "ok",
+      "bet_amount_monitoring_reason": "available"
+    },
     "monitoring_status": "ok",
     "monitoring_status_reason": "available"
   },
   "guardrail_monitoring": {
-    "scenario_summary_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260330-224220/scenario_summary.csv",
+    "scenario_summary_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260331-224444/scenario_summary.csv",
     "guardrail_triggered": true,
     "guardrail_reasons": "daily_stop_consecutive_losses",
-    "guardrail_blocked_races": 122
+    "guardrail_blocked_races": 11
   },
   "guardrail_triggered": true,
   "guardrail_reasons": "daily_stop_consecutive_losses",
@@ -179,8 +202,50 @@
       "roi": 0.0
     }
   },
-  "cg1_count_eligible": true,
-  "cg1_count_exclusion_reason": "ok",
+  "single_race_opt_monitoring": {
+    "selector_mode": "milp"
+  },
+  "dynamic_blend_monitoring": {
+    "enabled": false,
+    "selection_path": "",
+    "selection_available": false,
+    "selection_reason": "not_specified",
+    "selected_weight": null,
+    "selected_roi_delta": null,
+    "selected_n_bets_ratio": null,
+    "selected_p10_delta": null,
+    "selected_max_drawdown_delta": null
+  },
+  "runtime_correction_monitoring": {
+    "enabled": true,
+    "profile_path": "configs/runtime_correction/balanced.toml",
+    "profile_exists": true,
+    "profile_name": "balanced",
+    "runtime_data_available": true,
+    "runtime_data_reason": "ok",
+    "predictions_path": "artifacts/monitoring/mvp_weekly/2026w12_predictions_meta_week.csv",
+    "t30_max_minutes": 45,
+    "t60_max_minutes": 75,
+    "total_rows": 1013,
+    "computed_minutes_rows": 1013,
+    "applied_minutes_rows": 1013,
+    "late_rows": 0,
+    "late_ratio": 0.0,
+    "computed_applied_gap_rows": 1013,
+    "computed_applied_gap_mean_abs": 0.0,
+    "runtime_minute_bucket_counts": {
+      "t30": 1013,
+      "t60": 0,
+      "default": 0
+    },
+    "runtime_minute_bucket_ratios": {
+      "t30": 1.0,
+      "t60": 0.0,
+      "default": 0.0
+    }
+  },
+  "cg1_count_eligible": false,
+  "cg1_count_exclusion_reason": "count_for_cg1_false",
   "no_bet_status": "ok",
   "no_bet_status_reason": "no_bet_status_ok",
   "no_bet_warn_streak_weeks": 0,
@@ -205,9 +270,9 @@
   },
   "no_bet_warn_bet_types": [],
   "no_bet_stop_bet_types": [],
-  "rollback_status": "stop",
-  "rollback_reason": "rollback_guardrail_streak",
-  "rollback_consecutive_roi_lt_1_weeks": 1,
-  "rollback_consecutive_guardrail_weeks": 2,
-  "non_stop_recommendation_streak_weeks": 0
+  "rollback_status": "warn",
+  "rollback_reason": "rollback_roi_streak_warn",
+  "rollback_consecutive_roi_lt_1_weeks": 3,
+  "rollback_consecutive_guardrail_weeks": 0,
+  "non_stop_recommendation_streak_weeks": 40
 }

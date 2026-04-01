@@ -1,5 +1,17 @@
 # Vanguard API 契約仕様（現行実装準拠）
 
+> 移行中注記: 本書の統合先は `docs/spec/api-and-data-contract.md` である。最新の正本は統合先を参照すること。本書は履歴参照専用とし、更新は統合先のみで実施すること。
+> 旧参照読み替え: 本書内の `docs/analysis/*` および `docs/architecture/*` 参照は履歴表記である。現行正本は以下へ読み替えること。
+>
+> - `docs/analysis/next-actions.md` -> `docs/guide/execution-backlog.md`
+> - `docs/analysis/operations-guide.md` -> `docs/guide/operations-guide.md`
+> - `docs/analysis/roadmap.md` -> `docs/guide/strategy-and-roadmap.md`
+> - `docs/analysis/model-and-text-protocol.md` / `docs/analysis/feature-dictionary.md` -> `docs/spec/methodology-and-metrics.md`
+> - `docs/architecture/system-design.md` -> `docs/spec/system-design.md`
+> - `docs/architecture/api-contract.md` / `docs/architecture/data-platform-design.md` -> `docs/spec/api-and-data-contract.md`
+> - `docs/architecture/betting-optimization-design.md` -> `docs/spec/optimization-design.md`
+> - `docs/architecture/webui-guide.md` -> `docs/spec/webui-guide.md`
+
 ## 1. 目的
 
 本書は、Vanguard の公開 API 契約を実装準拠で固定する正本である。  
@@ -47,7 +59,7 @@
 
 `NEXT_PUBLIC_API_URL` が `https://keiba-lab.com/api` のように **同一サイトのパス** の場合、ブラウザのオリジンは `https://keiba-lab.com` のままであるため、API を別ホストに切り替えたときだけ上記が必要である。
 
-環境切替時は、CORS 設定値と `docs/architecture/webui-guide.md` の公開先定義を同時に更新すること。
+環境切替時は、CORS 設定値と `docs/spec/webui-guide.md` の公開先定義を同時に更新すること。
 
 ### 4.4 エラー
 
@@ -199,11 +211,11 @@
 
 同時更新先:
 
-- `docs/architecture/system-design.md`
-- `docs/architecture/webui-guide.md`
-- `docs/architecture/betting-optimization-design.md`
+- `docs/spec/system-design.md`
+- `docs/spec/webui-guide.md`
+- `docs/spec/optimization-design.md`
 - `docs/analysis/roadmap.md`
-- `docs/architecture/betting-optimization-design.md`
+- `docs/spec/optimization-design.md`
 - `docs/README.md`
 
 ## 10. 拡張契約（Web UI 実運用向け）
@@ -493,7 +505,7 @@
 4. 指標閾値・時点整合定義・校正方針を変更する場合は、以下を同時更新する。
    - `docs/analysis/model-and-text-protocol.md`
    - `docs/analysis/roadmap.md`
-   - `docs/architecture/betting-optimization-design.md`
+   - `docs/spec/optimization-design.md`
 
 ### 10.11 PortfolioParams 統合規約（2026-03-19 制定）
 
@@ -507,7 +519,7 @@
 8. パラメータまたは推定式を変更した場合は、以下を同時更新する。
    - `src/vanguard/analysis/portfolio_simulator.py`
    - `src/vanguard/services/prediction_service.py`
-   - `docs/architecture/betting-optimization-design.md` §6, §8, §17
+   - `docs/spec/optimization-design.md` §6, §8, §17
    - `tests/unit/test_prediction_api.py`
 
 ### 10.12 リアルタイム ML 推論規約（2026-03-19 制定）
@@ -562,6 +574,6 @@
 
 - `src/vanguard/services/inference_engine.py`
 - `src/vanguard/services/realtime_features.py`
-- `docs/architecture/system-design.md` §10.8.1
-- `docs/architecture/betting-optimization-design.md` §16.2.1, §17.6
+- `docs/spec/system-design.md` §10.8.1
+- `docs/spec/optimization-design.md` §16.2.1, §17.6
 - `docs/analysis/operations-guide.md` Part 4

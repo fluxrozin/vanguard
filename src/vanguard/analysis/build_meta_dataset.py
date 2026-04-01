@@ -153,7 +153,7 @@ def _apply_structured_comment_ablation_local(
 
 def _load_snapshot_odds(*, start_date: str | None, end_date: str | None, snapshot_key: str) -> pd.DataFrame:
     return load_odds_snapshot(start_date=start_date, end_date=end_date, snapshot_key=snapshot_key)[
-        ["race_id", "horse_number", "odds_snapshot"]
+        ["race_id", "horse_number", "odds_snapshot", "minutes_before_snapshot"]
     ]
 
 
@@ -200,6 +200,52 @@ def _load_optional_feature_frame(config_path: Path, *, sc_top_n: int) -> pd.Data
     return feat_df[keep_cols].drop_duplicates(subset=["race_id", "horse_number"])
 
 
+def _extend_output_columns_with_runtime_minutes(
+    output_cols: list[str],
+    *,
+    available_columns: set[str],
+) -> list[str]:
+    """runtime 分前監査列を出力列へ追加する.
+
+    upstream predictions に列が存在する場合のみ透過的に連携する。
+    """
+    extended = list(output_cols)
+    for column in ("computed_minutes_before", "applied_minutes_before"):
+        if column in available_columns and column not in extended:
+            extended.append(column)
+    return extended
+
+
+def _resolve_runtime_minutes_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """runtime 分前列を解決する.
+
+    優先順位:
+    1. upstream predictions が持つ `computed/applied`
+    2. odds_anomaly snapshot の `minutes_before_snapshot`
+    """
+    out = df.copy()
+    snapshot_minutes = (
+        pd.to_numeric(out["snapshot_minutes_before"], errors="coerce")
+        if "snapshot_minutes_before" in out.columns
+        else pd.Series(np.nan, index=out.index)
+    )
+    applied_raw = (
+        pd.to_numeric(out["applied_minutes_before"], errors="coerce")
+        if "applied_minutes_before" in out.columns
+        else pd.Series(np.nan, index=out.index)
+    )
+    computed_raw = (
+        pd.to_numeric(out["computed_minutes_before"], errors="coerce")
+        if "computed_minutes_before" in out.columns
+        else pd.Series(np.nan, index=out.index)
+    )
+    applied_resolved = applied_raw.fillna(snapshot_minutes)
+    computed_resolved = computed_raw.fillna(applied_resolved)
+    out["applied_minutes_before"] = pd.Series(applied_resolved, index=out.index, dtype="Float64").astype("Int64")
+    out["computed_minutes_before"] = pd.Series(computed_resolved, index=out.index, dtype="Float64").astype("Int64")
+    return out
+
+
 def build_meta_dataset(args: argparse.Namespace) -> tuple[pd.DataFrame, BuildSummary]:
     pred_path = Path(args.predictions_path)
     pred_df = pd.read_csv(pred_path)
@@ -226,7 +272,9 @@ def build_meta_dataset(args: argparse.Namespace) -> tuple[pd.DataFrame, BuildSum
     odds_snapshot_df = odds_snapshot_df.dropna(subset=["horse_number"]).copy()
     odds_snapshot_df["horse_number"] = odds_snapshot_df["horse_number"].astype(int)
     odds_snapshot_df["odds_snapshot"] = pd.to_numeric(odds_snapshot_df["odds_snapshot"], errors="coerce")
-    odds_snapshot_df = odds_snapshot_df.rename(columns={"odds_snapshot": "odds_t30"})
+    odds_snapshot_df = odds_snapshot_df.rename(
+        columns={"odds_snapshot": "odds_t30", "minutes_before_snapshot": "snapshot_minutes_before"}
+    )
     secondary_snapshot_key: str | None = args.secondary_odds_snapshot
     if secondary_snapshot_key is not None:
         secondary_odds_df = _load_snapshot_odds(
@@ -444,6 +492,8 @@ def build_meta_dataset(args: argparse.Namespace) -> tuple[pd.DataFrame, BuildSum
     else:
         merged["loss_domain_odds5to10_pop4to6"] = 0
 
+    merged = _resolve_runtime_minutes_columns(merged)
+
     output_cols = [
         "race_id",
         "horse_number",
@@ -518,6 +568,7 @@ def build_meta_dataset(args: argparse.Namespace) -> tuple[pd.DataFrame, BuildSum
         output_cols.append("odds_confirmed")
     if "odds_t30_source" in merged.columns:
         output_cols.append("odds_t30_source")
+    output_cols = _extend_output_columns_with_runtime_minutes(output_cols, available_columns=set(merged.columns))
     output_cols = [c for c in output_cols if c in merged.columns]
 
     out_df = merged[output_cols].sort_values(["race_date", "race_id", "horse_number"]).reset_index(drop=True)

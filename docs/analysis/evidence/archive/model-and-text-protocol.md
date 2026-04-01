@@ -1,5 +1,17 @@
 # Vanguard モデル選定・テキスト特徴量プロトコル（2026-03-08）
 
+> 移行中注記: 本書の統合先は `docs/spec/methodology-and-metrics.md` である。最新の正本は統合先を参照すること。
+> 旧参照読み替え: 本書内の `docs/analysis/*` および `docs/architecture/*` 参照は履歴表記である。現行正本は以下へ読み替えること。
+>
+> - `docs/analysis/next-actions.md` -> `docs/guide/execution-backlog.md`
+> - `docs/analysis/operations-guide.md` -> `docs/guide/operations-guide.md`
+> - `docs/analysis/roadmap.md` -> `docs/guide/strategy-and-roadmap.md`
+> - `docs/analysis/model-and-text-protocol.md` / `docs/analysis/feature-dictionary.md` -> `docs/spec/methodology-and-metrics.md`
+> - `docs/architecture/system-design.md` -> `docs/spec/system-design.md`
+> - `docs/architecture/api-contract.md` / `docs/architecture/data-platform-design.md` -> `docs/spec/api-and-data-contract.md`
+> - `docs/architecture/betting-optimization-design.md` -> `docs/spec/optimization-design.md`
+> - `docs/architecture/webui-guide.md` -> `docs/spec/webui-guide.md`
+
 ## 1. 目的
 
 本プロトコルは、Vanguardにおける予測器の選定を属人的判断から切り離し、再現可能な手順で実施するための標準手順書である。
@@ -670,7 +682,7 @@ MVP暫定候補Bは採用ゲート値を満たすが、実運用移行判定は 
   - 直近8週 `n_bets>=150`（`operations-guide.md` §7 に同じ）
 
 上記閾値と異なる値を使う場合、`operations-guide.md` / 本書 / `betting-optimization-design.md` / `README.md` の同時改訂が完了するまで `Go` 判定を禁止する。
-また、券種最適化・UI表示契約に影響する変更は、`docs/architecture/betting-optimization-design.md` / `docs/architecture/api-contract.md` / `docs/architecture/webui-guide.md` も同時改訂すること。
+また、券種最適化・UI表示契約に影響する変更は、`docs/spec/optimization-design.md` / `docs/spec/api-and-data-contract.md` / `docs/spec/webui-guide.md` も同時改訂すること。
 
 ### 15.6 実装反映ステータス（2026-03-09）
 
@@ -728,9 +740,9 @@ MVP暫定候補Bとして運用する期間は、テキスト特徴の本番反�
    - `prediction_service.py` / `portfolio_simulator.py` / `milp_selector.py` / `portfolio_optimizer.py`
      の 5 券種対応を反映済みである。
 2. API・システム設計との契約同期は完了済みである。
-   - `docs/architecture/api-contract.md`
-   - `docs/architecture/system-design.md`
-   - `docs/architecture/betting-optimization-design.md`
+   - `docs/spec/api-and-data-contract.md`
+   - `docs/spec/system-design.md`
+   - `docs/spec/optimization-design.md`
 3. 運用ガイドへの同期は完了済みである。
    - `docs/analysis/operations-guide.md` の O3 進捗ログと暫定運用ルールへ反映済みである。
 

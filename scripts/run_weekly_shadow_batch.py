@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -17,6 +18,7 @@ import structlog
 logger = structlog.get_logger()
 
 _SCRIPT_DIR = Path(__file__).resolve().parent
+_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH_ENV_KEY = "VANGUARD_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH"
 
 
 def _load_run_weekly_pipeline_module() -> ModuleType:
@@ -322,11 +324,68 @@ def _parse_args() -> argparse.Namespace:
         action="store_true",
         help="最後の build-shadow-weekly-comparison-report をスキップする",
     )
+    parser.add_argument(
+        "--runtime-correction-profile-path",
+        default="",
+        help=(
+            "UI runtime 補正プロファイル TOML のパス。指定時は "
+            f"{_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH_ENV_KEY} へ設定して実行する。"
+        ),
+    )
+    parser.add_argument(
+        "--run-weekly-summary",
+        action="store_true",
+        help="各週の primary 実行後に weekly summary を更新する",
+    )
+    parser.add_argument(
+        "--warn-bet-size-scale",
+        type=float,
+        default=0.5,
+        help="weekly summary 実行時の warn 縮小率",
+    )
+    parser.add_argument(
+        "--count-for-cg1",
+        action="store_true",
+        help="weekly summary 実行時に CG-1 累積へ加算する",
+    )
+    parser.add_argument(
+        "--assert-operation-not-stopped",
+        action="store_true",
+        help="weekly summary 実行時に operation_recommendation=stop をエラー扱いにする",
+    )
+    parser.add_argument(
+        "--require-operation-approval",
+        action="store_true",
+        help="weekly summary 実行時に shrink/stop の承認トークンを必須化する",
+    )
+    parser.add_argument(
+        "--approval-actions",
+        default="shrink,stop",
+        help="承認対象 action のカンマ区切り(既定: shrink,stop)",
+    )
+    parser.add_argument(
+        "--approval-token",
+        default="",
+        help="承認トークン。環境変数 VANGUARD_OPERATION_APPROVAL_TOKEN と一致時のみ承認する",
+    )
+    parser.add_argument(
+        "--run-operation-healthcheck",
+        action="store_true",
+        help="weekly summary 実行後に check-weekly-operation-status を実行する",
+    )
+    parser.add_argument(
+        "--allow-healthcheck-failure",
+        action="store_true",
+        help="operation healthcheck の失敗を許容する",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = _parse_args()
+    runtime_profile_raw = str(args.runtime_correction_profile_path).strip()
+    if runtime_profile_raw:
+        os.environ[_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH_ENV_KEY] = runtime_profile_raw
     shadow_paths = [Path(p) for p in args.shadow_config_path]
     if not shadow_paths:
         msg = "--shadow-config-path を1つ以上指定すること"
@@ -347,6 +406,7 @@ def main() -> None:
         primary=str(args.run_config_path),
         shadows=[str(p) for p in shadow_paths],
         comparison_dir=str(comparison_dir),
+        runtime_correction_profile_path=runtime_profile_raw,
     )
 
     _assert_batch_week_coverage(
@@ -381,6 +441,61 @@ def main() -> None:
             variant_label="primary",
             pipeline=pipeline,
         )
+        if bool(args.run_weekly_summary):
+            weekly_summary_path = pipeline._run_weekly_summary(
+                week_label=week_label,
+                run_meta_path=primary_art.run_meta_path,
+                correction_summary_path=primary_art.correction_summary_path,
+                predictions_week_path=primary_art.predictions_week_path,
+                cf_ref=float(args.cf_ref),
+                warn_bet_size_scale=float(args.warn_bet_size_scale),
+                count_for_cg1=bool(args.count_for_cg1),
+            )
+            if bool(args.assert_operation_not_stopped):
+                pipeline._assert_operation_not_stopped(weekly_summary_path=weekly_summary_path)
+            approval_actions = tuple(x.strip() for x in str(args.approval_actions).split(",") if x.strip())
+            approval_result = pipeline._evaluate_operation_approval(
+                weekly_summary_path=weekly_summary_path,
+                approval_actions=approval_actions,
+                approval_token=str(args.approval_token),
+            )
+            pipeline._write_operation_approval_audit(
+                week_label=week_label,
+                approval_result=approval_result,
+            )
+            if bool(args.require_operation_approval) and not bool(approval_result.get("approved", False)):
+                msg = (
+                    "operation_recommendation の承認に失敗したため停止: "
+                    f"week={week_label} action={approval_result.get('action')} "
+                    f"reason={approval_result.get('decision_reason')}"
+                )
+                raise RuntimeError(msg)
+            if bool(args.run_operation_healthcheck):
+                healthcheck_cmd = [
+                    "uv",
+                    "run",
+                    "task",
+                    "analysis:check-weekly-operation-status",
+                    "--",
+                    "--progress-path",
+                    "artifacts/monitoring/mvp_weekly/progress.json",
+                    "--week-label",
+                    week_label,
+                    "--output-json",
+                    f"artifacts/monitoring/mvp_weekly/{week_label}_operation_healthcheck.json",
+                ]
+                if bool(args.allow_healthcheck_failure):
+                    result = subprocess.run(healthcheck_cmd, check=False, text=True, capture_output=True)
+                    if result.returncode != 0:
+                        logger.warning(
+                            "operation healthcheck に失敗したが許容設定のため継続",
+                            week_label=week_label,
+                            returncode=result.returncode,
+                            stdout=(result.stdout or "").strip(),
+                            stderr=(result.stderr or "").strip(),
+                        )
+                else:
+                    pipeline._run_command(healthcheck_cmd)
         shadow_arts: list[Any] = []
         for shadow_cfg, run_meta_path, predictions_meta_path in shadow_meta:
             label = f"shadow_{pipeline._slugify_label(shadow_cfg.stem)}"

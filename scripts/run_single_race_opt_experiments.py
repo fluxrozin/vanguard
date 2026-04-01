@@ -142,16 +142,17 @@ def _build_runners_for_race(
     local["win_probability"] = local["blend_proba"] / total
     local = local.sort_values(["win_probability", "horse_number"], ascending=[False, True]).head(10)
     runners: list[tuple[int, str, float, float, float | None]] = []
-    for row in local.itertuples(index=False):
-        horse_name = getattr(row, "horse_name", f"{int(row.horse_number)}番")
-        pop_raw = getattr(row, "popularity", None)
+    for row in local.to_dict(orient="records"):
+        horse_number = int(row["horse_number"])
+        horse_name = str(row.get("horse_name") or f"{horse_number}番")
+        pop_raw = row.get("popularity")
         popularity = float(pop_raw) if pop_raw is not None and not pd.isna(pop_raw) else None
         runners.append(
             (
-                int(row.horse_number),
-                str(horse_name),
-                float(row.win_probability),
-                float(row.odds),
+                horse_number,
+                horse_name,
+                float(row["win_probability"]),
+                float(row["odds"]),
                 popularity,
             )
         )

@@ -1,5 +1,17 @@
 # Phase D: 週次パイプラインと正本 T67 の整合
 
+> archive注記: 旧 `docs/analysis/phase-d-alignment.md` を履歴保全のために移設した。現行判断の正本は `docs/guide/strategy-and-roadmap.md` を参照すること。
+> 旧参照読み替え: 本書内の `docs/analysis/*` および `docs/architecture/*` 参照は履歴表記である。現行正本は以下へ読み替えること。
+>
+> - `docs/analysis/next-actions.md` -> `docs/guide/execution-backlog.md`
+> - `docs/analysis/operations-guide.md` -> `docs/guide/operations-guide.md`
+> - `docs/analysis/roadmap.md` -> `docs/guide/strategy-and-roadmap.md`
+> - `docs/analysis/model-and-text-protocol.md` / `docs/analysis/feature-dictionary.md` -> `docs/spec/methodology-and-metrics.md`
+> - `docs/architecture/system-design.md` -> `docs/spec/system-design.md`
+> - `docs/architecture/api-contract.md` / `docs/architecture/data-platform-design.md` -> `docs/spec/api-and-data-contract.md`
+> - `docs/architecture/betting-optimization-design.md` -> `docs/spec/optimization-design.md`
+> - `docs/architecture/webui-guide.md` -> `docs/spec/webui-guide.md`
+
 実行タスクのキューは **`docs/analysis/next-actions.md`**（P0〜P1）。本書は整合の経緯と技術制約である。
 
 ## 目的
@@ -43,7 +55,7 @@
 
 - 設定: `configs/backtest/meta_model_optimizer_phase_d_t67_odds_fixed.toml`
 - 成果物: `artifacts/meta_model_opt/meta_model_optimizer_phase_d_t67_odds_fixed/20260323-154556/`（`summary.json` / `meta_opt_trials.csv`）
-- 最良試行（trial 10）: `trigger_mode=race_top1`、`threshold` 約 **-0.7523**、探索空間内の `best_roi_corrected` 約 **0.916**（いずれも **採用ゲート ROI≥1.0 未達**）、`phase2_unlock_ready=false`
+- 最良試行（trial 10）: `trigger_mode=race_top1`、`threshold` 約 **-0.7523**、探索空間内の `best_roi_corrected` 約 **0.916**（いずれも **採用ゲート ROI>=1.0 未達**）、`phase2_unlock_ready=false`
 
 ### D-3: `meta_model_runner`（最適化結果を反映）
 
@@ -108,7 +120,7 @@ uv run task analysis:run-weekly-pipeline -- \
 
 ## 関連ドキュメント
 
-- `docs/analysis/t67-operational-readiness.md` — **T67 を実運用で使えるように詰める手順（メタ再構築から推論・週次まで）**
-- `docs/analysis/unified-optimization-results-20260321.md` §10 Phase D
+- `docs/analysis/evidence/archive/t67-operational-readiness.md` — **T67 を実運用で使えるように詰める手順（メタ再構築から推論・週次まで）**
+- `docs/analysis/evidence/archive/unified-optimization-results-20260321.md` §10 Phase D
 - `docs/analysis/operations-guide.md` Phase D
 - `docs/architecture/system-design.md` §10.9 週次標準シーケンス

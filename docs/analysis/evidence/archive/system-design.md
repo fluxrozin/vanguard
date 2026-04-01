@@ -1,5 +1,17 @@
 # Vanguard システム設計書（統合版）
 
+> 移行中注記: 本書の統合先は `docs/spec/system-design.md` である。最新の正本は統合先を参照すること。本書は履歴参照専用とし、更新は統合先のみで実施すること。
+> 旧参照読み替え: 本書内の `docs/analysis/*` および `docs/architecture/*` 参照は履歴表記である。現行正本は以下へ読み替えること。
+>
+> - `docs/analysis/next-actions.md` -> `docs/guide/execution-backlog.md`
+> - `docs/analysis/operations-guide.md` -> `docs/guide/operations-guide.md`
+> - `docs/analysis/roadmap.md` -> `docs/guide/strategy-and-roadmap.md`
+> - `docs/analysis/model-and-text-protocol.md` / `docs/analysis/feature-dictionary.md` -> `docs/spec/methodology-and-metrics.md`
+> - `docs/architecture/system-design.md` -> `docs/spec/system-design.md`
+> - `docs/architecture/api-contract.md` / `docs/architecture/data-platform-design.md` -> `docs/spec/api-and-data-contract.md`
+> - `docs/architecture/betting-optimization-design.md` -> `docs/spec/optimization-design.md`
+> - `docs/architecture/webui-guide.md` -> `docs/spec/webui-guide.md`
+
 ## 1. 文書の目的
 
 本書は、Vanguard の全体設計を統一的に定義する正本である。  
@@ -113,8 +125,8 @@ UI -> API -> Analysis -> Repository -> DB
 
 本章は方針レベルを扱う。DB/ETL/データ契約の詳細は以下を正本とする。
 
-1. `docs/architecture/data-platform-design.md`
-2. `docs/architecture/betting-optimization-design.md`
+1. `docs/spec/api-and-data-contract.md`
+2. `docs/spec/optimization-design.md`
 
 ## 10. 予測アルゴリズムのアーキテクチャ（正本）
 
@@ -383,7 +395,7 @@ T-30オッズが長期で不足する場合、確定後オッズを代理使用�
 - `docs/analysis/roadmap.md`
 - `docs/analysis/next-actions.md`（**実作業キューに影響するとき**）
 - `docs/analysis/model-and-text-protocol.md`
-- `docs/architecture/betting-optimization-design.md`
+- `docs/spec/optimization-design.md`
 - `docs/analysis/feature-dictionary.md`
 - `docs/README.md`
 
@@ -503,9 +515,9 @@ Docker コンテナからは `./artifacts:/app/artifacts:ro` マウント経由�
 - `src/vanguard/services/realtime_features.py`
 - `src/vanguard/analysis/model.py`（`ModelArtifacts` 定義）
 - `src/vanguard/analysis/profitability_runner.py`（`save_model_artifacts`）
-- `docs/architecture/system-design.md`（本節）
-- `docs/architecture/api-contract.md` §10.11
-- `docs/architecture/betting-optimization-design.md` §17.6
+- `docs/spec/system-design.md`（本節）
+- `docs/spec/api-and-data-contract.md` §10.11
+- `docs/spec/optimization-design.md` §17.6
 
 ### 10.8.2 現行稼働モデル一覧（一本化）
 
@@ -646,7 +658,7 @@ shadow 検証結果を突合すること。
 段階導入フローの詳細証跡は
 `docs/analysis/evidence/single-race-step5-rollout-prep-20260331.md` を正本とする。
 
-単勝バックテスト正本 Trial 67 のオッズ帯に揃えた**研究用**週次レーンは `configs/backtest/meta_model_weekly_phase_d_t67_odds_alignment.toml` 等を参照する（`phase-d-alignment.md`）。
+単勝バックテスト正本 Trial 67 のオッズ帯に揃えた**研究用**週次レーンは `configs/backtest/meta_model_weekly_phase_d_t67_odds_alignment.toml` 等を参照する（`docs/analysis/evidence/archive/phase-d-alignment.md`）。
 
 ### 10.10 次段MVP実行計画（完了・歴史記録）
 
@@ -759,10 +771,10 @@ uv run python -m vanguard.analysis.meta_model_runner \
 
 ## 12. 関連文書
 
-- Web UI技術構成・運用手順: `docs/architecture/webui-guide.md`
-- データ基盤設計（DB/ETL/契約）: `docs/architecture/data-platform-design.md`
+- Web UI技術構成・運用手順: `docs/spec/webui-guide.md`
+- データ基盤設計（DB/ETL/契約）: `docs/spec/api-and-data-contract.md`
 - 予測アルゴリズム現行仕様: 本書 §10
-- API 契約仕様: `docs/architecture/api-contract.md`
+- API 契約仕様: `docs/spec/api-and-data-contract.md`
 - モデル運用・分析運用: `docs/analysis/operations-guide.md`
 - 分析正本: `docs/analysis/roadmap.md`
 
@@ -780,11 +792,11 @@ uv run python -m vanguard.analysis.meta_model_runner \
 
 - `docs/analysis/roadmap.md`
 - `docs/analysis/model-and-text-protocol.md`
-- `docs/architecture/betting-optimization-design.md`
+- `docs/spec/optimization-design.md`
 - `docs/analysis/feature-dictionary.md`
 - `docs/README.md`
 - `docs/analysis/operations-guide.md`
-- `docs/architecture/system-design.md`（本書自身）
+- `docs/spec/system-design.md`（本書自身）
 
 ## 14. レビュー観点
 
@@ -806,7 +818,7 @@ uv run python -m vanguard.analysis.meta_model_runner \
 4. 任意で最新データ取得
 5. 予測実行と馬券候補確認
 
-この導線は `docs/architecture/webui-guide.md` Part 3 を正本とする。
+この導線は `docs/spec/webui-guide.md` Part 3 を正本とする。
 
 ### 15.2 アプリケーション境界
 
@@ -827,6 +839,70 @@ Web UI 主導運用では、API 境界を以下の 2 系統に分割する。
 1. `fallback_used` を API 返却に含める
 2. UI 上でフォールバック実行を明示する
 3. `data_version` と `snapshot_at` を保存し、監査可能にする
+
+### 15.3.1 分前バケット・オッズ帯補正（UI 実行時）
+
+UI 実行時の予測は、発走予定時刻と API サーバ時刻（JST）との差分から
+`computed_minutes_before` を算出し、利用可能スナップショットから
+`applied_minutes_before` を決定する。
+
+補正係数は `VANGUARD_RUNTIME_MINUTE_CORRECTION_PROFILE`（TOML 文字列）または
+`VANGUARD_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH`（TOML ファイルパス）で制御する。
+両方を指定した場合は `*_PATH` を優先する。
+本仕様では `f(n, odds_band)` を以下で実装する。
+
+1. 分前バケット判定:
+   - `t30`: `applied_minutes_before <= t30_max_minutes`
+   - `t60`: `t30_max_minutes < applied_minutes_before <= t60_max_minutes`
+   - その他: `default`
+2. 補正パラメータ:
+   - `odds_factor`: オッズ倍率
+   - `slippage_scale`: ベース `odds_slippage_rate` への倍率
+3. オッズ帯（`odds_band`）:
+   - `lt3_5`, `3_5_10`, `10_30`, `30_plus`
+4. フォールバック規則:
+   - 帯別キー未定義 -> バケット共通キー
+   - バケット共通キー未定義 -> `default_*`
+
+設定例（TOML 文字列）:
+
+```toml
+t30_max_minutes = 45
+t60_max_minutes = 75
+
+default_odds_factor = 1.0
+default_slippage_scale = 1.0
+
+t30_odds_factor = 1.0
+t30_slippage_scale = 1.0
+t60_odds_factor = 0.97
+t60_slippage_scale = 1.10
+
+# 帯別上書き（任意）
+t60_odds_factor_band_10_30 = 0.92
+t60_slippage_scale_band_10_30 = 1.20
+```
+
+監査上の必須項目:
+
+1. API ログに `runtime_minute_bucket`, `runtime_odds_factor`, `runtime_slippage_rate` を残す
+2. API 応答に `computed_minutes_before`, `applied_minutes_before` を含める
+3. UI は `computed_minutes_before <= 0` を `発走超過` として明示する
+
+運用初期値ポリシー（P2-8 Step6, 2026-03-31）:
+
+1. runtime 補正 profile の初期値は `configs/runtime_correction/baseline.toml` とする
+2. 推奨 profile は replay 指標（`mean_roi_runtime` 最大化）で選定する
+3. ただし `mean_n_bets_ratio_vs_baseline >= 0.5` をガードレールとする
+4. `t60/default` 帯のカバレッジ増加時に再評価する
+
+運用チェック（最小セット）:
+
+1. `VANGUARD_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH=configs/runtime_correction/baseline.toml` を標準値とする
+2. 週次 JSON の `runtime_correction_monitoring.profile_name=baseline` を確認する
+3. 週次 JSON の `runtime_correction_monitoring.runtime_data_available=true` を確認する
+4. 週次 JSON の `operation_recommendation.action` が前週比で悪化しないことを確認する
+5. `runtime_minute_bucket_ratios` の `t60/default` 比率が増えた場合は replay 評価を再実行する
 
 ### 15.4 非機能要件（UI 実運用）
 
@@ -850,6 +926,6 @@ Web UI 実運用設計は、`docs/analysis/roadmap.md` の M0〜M5 に同期す�
 
 ### 15.6 参照先
 
-1. 画面導線・状態遷移: `docs/architecture/webui-guide.md`
-2. 実行系 API 契約: `docs/architecture/api-contract.md` §10
+1. 画面導線・状態遷移: `docs/spec/webui-guide.md`
+2. 実行系 API 契約: `docs/spec/api-and-data-contract.md` §10
 3. 週次監査運用: `docs/analysis/operations-guide.md`

@@ -181,6 +181,7 @@ class RaceEntryOddsAnomalyRow(TypedDict):
     horse_number: int
     odds_anomaly: dict[str, object] | None
 
+
 _SQL_RACE_ENTRIES_LEGACY = """
 SELECT
     re.bracket_number,

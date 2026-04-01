@@ -7,6 +7,7 @@ import collections
 import csv
 import json
 import re
+import tomllib
 from datetime import UTC, date, datetime
 from itertools import islice
 from pathlib import Path
@@ -59,6 +60,11 @@ def _parse_args() -> argparse.Namespace:
         "--dynamic-blend-selection-path",
         default="",
         help="P3-6 可変重み選定 JSON パス。指定時は週次サマリへ監査情報を記録する。",
+    )
+    parser.add_argument(
+        "--runtime-correction-profile-path",
+        default="",
+        help="UI runtime 補正プロファイル TOML パス。指定時は週次サマリへ記録する。",
     )
     return parser.parse_args()
 
@@ -148,6 +154,150 @@ def _extract_dynamic_blend_monitoring(selection_path_raw: str) -> dict[str, obje
         "selected_n_bets_ratio": _to_float(selected.get("n_bets_ratio"), default=0.0) if selected else None,
         "selected_p10_delta": _to_float(selected.get("p10_delta"), default=0.0) if selected else None,
         "selected_max_drawdown_delta": _to_float(selected.get("max_drawdown_delta"), default=0.0) if selected else None,
+    }
+
+
+def _extract_runtime_correction_monitoring(profile_path_raw: str) -> dict[str, object]:
+    profile_path = profile_path_raw.strip()
+    if not profile_path:
+        return {
+            "enabled": False,
+            "profile_path": "",
+            "profile_exists": False,
+            "profile_name": "",
+        }
+    path = Path(profile_path)
+    return {
+        "enabled": True,
+        "profile_path": str(path),
+        "profile_exists": path.exists(),
+        "profile_name": path.stem if path.suffix.lower() == ".toml" else path.name,
+    }
+
+
+def _resolve_runtime_bucket_thresholds(profile_path_raw: str) -> tuple[int, int]:
+    """runtime バケット閾値 (t30/t60) を取得する."""
+    path_raw = profile_path_raw.strip()
+    if not path_raw:
+        return 45, 75
+    path = Path(path_raw)
+    if not path.exists():
+        return 45, 75
+    try:
+        payload = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError):
+        return 45, 75
+    payload_obj = _as_str_object_dict(payload)
+    t30_max = _to_int(payload_obj.get("t30_max_minutes"), default=45)
+    t60_max = _to_int(payload_obj.get("t60_max_minutes"), default=75)
+    if t30_max <= 0:
+        t30_max = 45
+    if t60_max <= t30_max:
+        t60_max = max(75, t30_max + 1)
+    return t30_max, t60_max
+
+
+def _extract_runtime_prediction_audit(
+    *,
+    predictions_path: Path | None,
+    t30_max_minutes: int,
+    t60_max_minutes: int,
+) -> dict[str, object]:
+    """predictions CSV から runtime 分前監査を抽出する."""
+    if predictions_path is None:
+        return {
+            "runtime_data_available": False,
+            "runtime_data_reason": "predictions_path_unresolved",
+        }
+    if not predictions_path.exists():
+        return {
+            "runtime_data_available": False,
+            "runtime_data_reason": "predictions_path_not_found",
+            "predictions_path": str(predictions_path),
+        }
+
+    with predictions_path.open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames is None:
+            return {
+                "runtime_data_available": False,
+                "runtime_data_reason": "predictions_header_missing",
+                "predictions_path": str(predictions_path),
+            }
+        fieldnames = {str(name) for name in reader.fieldnames}
+        required = {"computed_minutes_before", "applied_minutes_before"}
+        if not required.issubset(fieldnames):
+            missing = sorted(required - fieldnames)
+            return {
+                "runtime_data_available": False,
+                "runtime_data_reason": "runtime_columns_missing",
+                "predictions_path": str(predictions_path),
+                "missing_columns": missing,
+            }
+
+        total_rows = 0
+        computed_rows = 0
+        applied_rows = 0
+        late_rows = 0
+        gap_rows = 0
+        gap_abs_sum = 0
+        bucket_counts = {"t30": 0, "t60": 0, "default": 0}
+
+        for row in reader:
+            total_rows += 1
+            computed_raw = str(row.get("computed_minutes_before", "")).strip()
+            applied_raw = str(row.get("applied_minutes_before", "")).strip()
+            if computed_raw:
+                try:
+                    computed = int(float(computed_raw))
+                except ValueError:
+                    computed = None
+                else:
+                    computed_rows += 1
+                    if computed <= 0:
+                        late_rows += 1
+            else:
+                computed = None
+
+            if applied_raw:
+                try:
+                    applied = int(float(applied_raw))
+                except ValueError:
+                    applied = None
+                else:
+                    applied_rows += 1
+                    if applied <= t30_max_minutes:
+                        bucket_counts["t30"] += 1
+                    elif applied <= t60_max_minutes:
+                        bucket_counts["t60"] += 1
+                    else:
+                        bucket_counts["default"] += 1
+            else:
+                applied = None
+
+            if computed is not None and applied is not None:
+                gap_rows += 1
+                gap_abs_sum += abs(computed - applied)
+
+    bucket_total = sum(bucket_counts.values())
+    bucket_ratios = {
+        key: (float(value) / float(bucket_total) if bucket_total > 0 else 0.0) for key, value in bucket_counts.items()
+    }
+    return {
+        "runtime_data_available": True,
+        "runtime_data_reason": "ok",
+        "predictions_path": str(predictions_path),
+        "t30_max_minutes": int(t30_max_minutes),
+        "t60_max_minutes": int(t60_max_minutes),
+        "total_rows": int(total_rows),
+        "computed_minutes_rows": int(computed_rows),
+        "applied_minutes_rows": int(applied_rows),
+        "late_rows": int(late_rows),
+        "late_ratio": (float(late_rows) / float(computed_rows) if computed_rows > 0 else 0.0),
+        "computed_applied_gap_rows": int(gap_rows),
+        "computed_applied_gap_mean_abs": (float(gap_abs_sum) / float(gap_rows) if gap_rows > 0 else 0.0),
+        "runtime_minute_bucket_counts": bucket_counts,
+        "runtime_minute_bucket_ratios": bucket_ratios,
     }
 
 
@@ -560,6 +710,83 @@ def _extract_grade_special_bet_amount_monitoring(*, week_label: str, output_dir:
         "grade_special_applied_bet_amount_share": grade_special_applied_bet_amount_share,
         "bet_amount_monitoring_status": "ok",
         "bet_amount_monitoring_reason": "available",
+    }
+
+
+def _extract_realized_pnl_decomposition(*, week_label: str, output_dir: Path) -> dict[str, object]:
+    """portfolio_bets.csv から実現PnLの分解監視値を抽出する."""
+    portfolio_bets_path = output_dir / f"{week_label}_portfolio_bets.csv"
+    if not portfolio_bets_path.exists():
+        return {
+            "available": False,
+            "reason": "portfolio_bets_not_found",
+            "portfolio_bets_path": str(portfolio_bets_path),
+        }
+
+    rows: list[dict[str, str]] = []
+    with portfolio_bets_path.open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if isinstance(row, dict):
+                rows.append({k: str(v) if v is not None else "" for k, v in row.items()})
+
+    if not rows:
+        return {
+            "available": False,
+            "reason": "portfolio_bets_empty",
+            "portfolio_bets_path": str(portfolio_bets_path),
+        }
+
+    total_bet = 0.0
+    total_profit = 0.0
+    total_expected_profit = 0.0
+    expected_slippage_loss = 0.0
+    rows_with_ev = 0
+    rows_with_slippage_fields = 0
+    for row in rows:
+        bet_amount = _to_float(row.get("bet_amount", 0.0))
+        total_bet += bet_amount
+        total_profit += _to_float(row.get("profit", 0.0))
+
+        ev_adj = _to_float(row.get("ev_adj", 0.0))
+        if ev_adj > 0.0:
+            rows_with_ev += 1
+            total_expected_profit += (ev_adj - 1.0) * bet_amount
+
+        p_hit = _to_float(row.get("p_hit", 0.0))
+        odds_raw = _to_float(row.get("odds_raw", 0.0))
+        odds_adj = _to_float(row.get("odds_adj", 0.0))
+        if p_hit > 0.0 and odds_raw > 0.0 and odds_adj > 0.0:
+            rows_with_slippage_fields += 1
+            expected_slippage_loss += p_hit * max(odds_raw - odds_adj, 0.0) * bet_amount
+
+    if total_bet <= 0:
+        return {
+            "available": False,
+            "reason": "total_bet_zero",
+            "portfolio_bets_path": str(portfolio_bets_path),
+        }
+
+    realized_roi = (total_bet + total_profit) / total_bet
+    expected_roi = (total_bet + total_expected_profit) / total_bet if rows_with_ev > 0 else None
+    model_realization_gap = total_profit - total_expected_profit if rows_with_ev > 0 else None
+    return {
+        "available": True,
+        "reason": "ok",
+        "portfolio_bets_path": str(portfolio_bets_path),
+        "total_bet_amount": int(total_bet),
+        "realized_profit": float(total_profit),
+        "realized_roi": float(realized_roi),
+        "expected_profit_model": (float(total_expected_profit) if rows_with_ev > 0 else None),
+        "expected_roi_model": (float(expected_roi) if expected_roi is not None else None),
+        "model_realization_gap": (float(model_realization_gap) if model_realization_gap is not None else None),
+        "expected_slippage_loss_model": (float(expected_slippage_loss) if rows_with_slippage_fields > 0 else None),
+        "expected_slippage_loss_ratio": (
+            float(expected_slippage_loss / total_bet) if rows_with_slippage_fields > 0 else None
+        ),
+        "rows_total": len(rows),
+        "rows_with_ev_adj": int(rows_with_ev),
+        "rows_with_slippage_fields": int(rows_with_slippage_fields),
     }
 
 
@@ -1012,6 +1239,12 @@ def main() -> None:
     run_meta = _as_str_object_dict(_load_json(run_meta_path))
     correction_summary = _as_str_object_dict(_load_json(correction_summary_path))
     predictions_path_override = Path(args.predictions_path) if args.predictions_path else None
+    predictions_path = _extract_predictions_path(
+        run_meta=run_meta,
+        correction_summary=correction_summary,
+        run_meta_path=run_meta_path,
+        predictions_path_override=predictions_path_override,
+    )
 
     n_bets, roi_proxy_corrected, max_drawdown, metrics_source = _extract_weekly_metrics(
         run_meta=run_meta,
@@ -1036,6 +1269,10 @@ def main() -> None:
         stop_bet_size_scale=float(args.stop_bet_size_scale),
     )
     slippage_band_monitoring = _extract_slippage_band_monitoring(correction_summary)
+    realized_pnl_decomposition = _extract_realized_pnl_decomposition(
+        week_label=args.week_label,
+        output_dir=output_dir,
+    )
     no_bet_monitoring = _extract_no_bet_monitoring(
         run_meta_path=run_meta_path,
         week_label=args.week_label,
@@ -1043,6 +1280,14 @@ def main() -> None:
     )
     guardrail_monitoring = _extract_guardrail_monitoring(run_meta_path=run_meta_path)
     dynamic_blend_monitoring = _extract_dynamic_blend_monitoring(str(args.dynamic_blend_selection_path))
+    runtime_correction_monitoring = _extract_runtime_correction_monitoring(str(args.runtime_correction_profile_path))
+    t30_max_minutes, t60_max_minutes = _resolve_runtime_bucket_thresholds(str(args.runtime_correction_profile_path))
+    runtime_prediction_audit = _extract_runtime_prediction_audit(
+        predictions_path=predictions_path,
+        t30_max_minutes=t30_max_minutes,
+        t60_max_minutes=t60_max_minutes,
+    )
+    runtime_correction_monitoring.update(runtime_prediction_audit)
 
     metrics_by_bet_type: dict[str, object] = {}
     if args.metrics_by_bet_type_path:
@@ -1068,6 +1313,7 @@ def main() -> None:
         "operation_recommendation": drift_recommendation,
         "metrics_source": metrics_source,
         "slippage_band_monitoring": slippage_band_monitoring,
+        "realized_pnl_decomposition": realized_pnl_decomposition,
         "no_bet_monitoring": no_bet_monitoring,
         "guardrail_monitoring": guardrail_monitoring,
         "guardrail_triggered": bool(guardrail_monitoring.get("guardrail_triggered", False)),
@@ -1080,6 +1326,7 @@ def main() -> None:
             "selector_mode": str(args.single_race_selector_mode).strip(),
         },
         "dynamic_blend_monitoring": dynamic_blend_monitoring,
+        "runtime_correction_monitoring": runtime_correction_monitoring,
     }
     eligible, reason = _is_cg1_count_eligible(weekly_summary)
     weekly_summary["cg1_count_eligible"] = eligible
@@ -1165,6 +1412,8 @@ def main() -> None:
         "latest_rollback_reason": str(weekly_summary["rollback_reason"]),
         "latest_non_stop_recommendation_streak_weeks": int(non_stop_streak_weeks),
         "latest_metrics_by_bet_type": latest_mbt_summary,
+        "latest_runtime_correction_monitoring": runtime_correction_monitoring,
+        "latest_realized_pnl_decomposition": realized_pnl_decomposition,
         "rolling_stability": rolling_stability,
         "entries": entries_sorted,
     }

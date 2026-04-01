@@ -19,6 +19,11 @@ WEEK_LABEL_PATTERN = re.compile(r"^\d{4}[wW]\d{2}$")
 class CheckConfig:
     min_bets_ratio: float
     max_no_bet_rate_increase: float
+    max_cf_drift_rate: float
+    allowed_cf_drift_statuses: tuple[str, ...]
+    max_psi: float
+    max_ece: float
+    max_brier_increase: float
     lookback_weeks: int
     allowed_actions: tuple[str, ...]
 
@@ -46,6 +51,35 @@ def _parse_args() -> argparse.Namespace:
         type=float,
         default=0.10,
         help="直近比較基準に対する no_bet_rate の許容増分(既定: +0.10)",
+    )
+    parser.add_argument(
+        "--max-cf-drift-rate",
+        type=float,
+        default=0.12,
+        help="cf_drift_rate の許容上限(既定: 0.12)",
+    )
+    parser.add_argument(
+        "--allow-cf-drift-statuses",
+        default="ok,warn",
+        help="許容する cf_drift_status のカンマ区切り(既定: ok,warn)",
+    )
+    parser.add_argument(
+        "--max-psi",
+        type=float,
+        default=0.20,
+        help="drift_monitoring.psi の許容上限(既定: 0.20)",
+    )
+    parser.add_argument(
+        "--max-ece",
+        type=float,
+        default=0.08,
+        help="drift_monitoring.ece の許容上限(既定: 0.08)",
+    )
+    parser.add_argument(
+        "--max-brier-increase",
+        type=float,
+        default=0.03,
+        help="drift_monitoring.brier_score の直近中央値に対する許容増分(既定: +0.03)",
     )
     parser.add_argument(
         "--lookback-weeks",
@@ -152,11 +186,20 @@ def _build_report(
     guardrail_reasons = str(target.get("guardrail_reasons", ""))
     n_bets = _to_int(target.get("n_bets", 0))
     no_bet_rate = _to_float(target.get("no_bet_rate", 0.0))
+    cf_drift_rate = _to_float(target.get("cf_drift_rate", 0.0))
+    cf_drift_status = str(target.get("cf_drift_status", ""))
+    drift_monitoring = _as_str_object_dict(target.get("drift_monitoring", {}))
 
     prev_n_bets = [_to_float(e.get("n_bets", 0.0)) for e in previous_entries]
     prev_no_bet_rate = [_to_float(e.get("no_bet_rate", 0.0)) for e in previous_entries]
+    prev_brier = [
+        _to_float(_as_str_object_dict(e.get("drift_monitoring", {})).get("brier_score", 0.0))
+        for e in previous_entries
+        if _as_str_object_dict(e.get("drift_monitoring", {}))
+    ]
     baseline_n_bets = _median(prev_n_bets)
     baseline_no_bet_rate = _median(prev_no_bet_rate)
+    baseline_brier = _median(prev_brier)
 
     findings: list[dict[str, object]] = []
 
@@ -167,6 +210,24 @@ def _build_report(
             "ok": action_ok,
             "actual": action,
             "allowed": list(config.allowed_actions),
+        }
+    )
+    cf_drift_rate_ok = cf_drift_rate <= config.max_cf_drift_rate
+    findings.append(
+        {
+            "check": "cf_drift_rate_not_exceeded",
+            "ok": cf_drift_rate_ok,
+            "actual": cf_drift_rate,
+            "threshold": config.max_cf_drift_rate,
+        }
+    )
+    cf_drift_status_ok = cf_drift_status in config.allowed_cf_drift_statuses
+    findings.append(
+        {
+            "check": "cf_drift_status_allowed",
+            "ok": cf_drift_status_ok,
+            "actual": cf_drift_status,
+            "allowed": list(config.allowed_cf_drift_statuses),
         }
     )
 
@@ -215,6 +276,59 @@ def _build_report(
             "threshold_diff": config.max_no_bet_rate_increase,
         }
     )
+    if drift_monitoring:
+        psi = _to_float(drift_monitoring.get("psi", 0.0))
+        ece = _to_float(drift_monitoring.get("ece", 0.0))
+        brier = _to_float(drift_monitoring.get("brier_score", 0.0))
+        psi_ok = psi <= config.max_psi
+        ece_ok = ece <= config.max_ece
+        findings.append(
+            {
+                "check": "drift_psi_not_exceeded",
+                "ok": psi_ok,
+                "actual": psi,
+                "threshold": config.max_psi,
+            }
+        )
+        findings.append(
+            {
+                "check": "drift_ece_not_exceeded",
+                "ok": ece_ok,
+                "actual": ece,
+                "threshold": config.max_ece,
+            }
+        )
+        if baseline_brier > 0:
+            brier_diff = brier - baseline_brier
+            brier_ok = brier_diff <= config.max_brier_increase
+            findings.append(
+                {
+                    "check": "drift_brier_not_worsened",
+                    "ok": brier_ok,
+                    "actual": brier,
+                    "baseline_median": baseline_brier,
+                    "diff": brier_diff,
+                    "threshold_diff": config.max_brier_increase,
+                }
+            )
+        else:
+            findings.append(
+                {
+                    "check": "drift_brier_not_worsened",
+                    "ok": True,
+                    "actual": brier,
+                    "baseline_median": baseline_brier,
+                    "note": "baseline_missing",
+                }
+            )
+    else:
+        findings.append(
+            {
+                "check": "drift_monitoring_present",
+                "ok": True,
+                "note": "drift_monitoring_missing",
+            }
+        )
 
     overall_ok = all(bool(finding.get("ok", False)) for finding in findings)
 
@@ -226,6 +340,8 @@ def _build_report(
         "guardrail_reasons": guardrail_reasons,
         "n_bets": n_bets,
         "no_bet_rate": no_bet_rate,
+        "cf_drift_rate": cf_drift_rate,
+        "cf_drift_status": cf_drift_status,
         "lookback_weeks": config.lookback_weeks,
         "overall_ok": overall_ok,
         "findings": findings,
@@ -252,10 +368,19 @@ def main() -> None:
     if not allowed_actions:
         msg = "allow_actions が空である"
         raise ValueError(msg)
+    allowed_cf_drift_statuses = tuple(x.strip() for x in str(args.allow_cf_drift_statuses).split(",") if x.strip())
+    if not allowed_cf_drift_statuses:
+        msg = "allow_cf_drift_statuses が空である"
+        raise ValueError(msg)
 
     config = CheckConfig(
         min_bets_ratio=float(args.min_bets_ratio),
         max_no_bet_rate_increase=float(args.max_no_bet_rate_increase),
+        max_cf_drift_rate=float(args.max_cf_drift_rate),
+        allowed_cf_drift_statuses=allowed_cf_drift_statuses,
+        max_psi=float(args.max_psi),
+        max_ece=float(args.max_ece),
+        max_brier_increase=float(args.max_brier_increase),
         lookback_weeks=int(args.lookback_weeks),
         allowed_actions=allowed_actions,
     )

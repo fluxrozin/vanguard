@@ -1,5 +1,7 @@
 # フェーズ0基準線固定レポート(2026-03-07)
 
+> archive注記: 旧 `docs/analysis/edge-baseline-20260307.md` を履歴保全のために移設した。現行判断の正本は `docs/history/results-history.md` を参照すること。
+
 ## 固定した基準線
 
 | window    | best_roi | roi_slippage_3pct | best_max_drawdown | best_sharpe_ratio | best_n_bets | run_dir                                                                                                      |

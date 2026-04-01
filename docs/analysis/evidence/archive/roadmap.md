@@ -1,5 +1,17 @@
 # Vanguard 分析マスターロードマップ（2026-03-31 更新）
 
+> 移行中注記: 本書の統合先は `docs/guide/strategy-and-roadmap.md` である。最新の正本は統合先を参照すること。本書は履歴参照専用とし、更新は統合先のみで実施すること。
+> 旧参照読み替え: 本書内の `docs/analysis/*` および `docs/architecture/*` 参照は履歴表記である。現行正本は以下へ読み替えること。
+>
+> - `docs/analysis/next-actions.md` -> `docs/guide/execution-backlog.md`
+> - `docs/analysis/operations-guide.md` -> `docs/guide/operations-guide.md`
+> - `docs/analysis/roadmap.md` -> `docs/guide/strategy-and-roadmap.md`
+> - `docs/analysis/model-and-text-protocol.md` / `docs/analysis/feature-dictionary.md` -> `docs/spec/methodology-and-metrics.md`
+> - `docs/architecture/system-design.md` -> `docs/spec/system-design.md`
+> - `docs/architecture/api-contract.md` / `docs/architecture/data-platform-design.md` -> `docs/spec/api-and-data-contract.md`
+> - `docs/architecture/betting-optimization-design.md` -> `docs/spec/optimization-design.md`
+> - `docs/architecture/webui-guide.md` -> `docs/spec/webui-guide.md`
+
 ## 1. 文書の役割
 
 本書は Vanguard の中長期計画の正本である。  
@@ -9,8 +21,8 @@
 
 - `docs/analysis/next-actions.md`: 直近タスク、着手順、完了チェック
 - `docs/analysis/operations-guide.md`: 週次運用手順、停止条件、復旧手順
-- `docs/architecture/system-design.md`: モデル責務、境界、非機能要件
-- `docs/architecture/betting-optimization-design.md`: 券種戦略と評価式
+- `docs/spec/system-design.md`: モデル責務、境界、非機能要件
+- `docs/spec/optimization-design.md`: 券種戦略と評価式
 
 ## 2. North Star
 
@@ -234,9 +246,9 @@ DB に存在する事前入手可能情報のみを用い、長期で正の期�
 - `docs/analysis/roadmap.md`（本書）
 - `docs/analysis/next-actions.md`
 - `docs/analysis/model-and-text-protocol.md`
-- `docs/architecture/betting-optimization-design.md`
+- `docs/spec/optimization-design.md`
 - `docs/analysis/operations-guide.md`
-- `docs/architecture/system-design.md`
+- `docs/spec/system-design.md`
 - `docs/README.md`
 
 ## 10. 次担当への最短導線

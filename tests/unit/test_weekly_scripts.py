@@ -85,6 +85,51 @@ def test_filter_predictions_by_week_infers_iso_range() -> None:
     assert week_end.isoformat() == "2026-03-08"
 
 
+def test_filter_predictions_by_week_fills_runtime_minutes_when_missing() -> None:
+    """runtime 分前列が欠損している入力でも週次出力へ補完されること."""
+    module = _load_module(
+        "filter_predictions_by_week_for_test_runtime_fill",
+        Path("scripts/filter_predictions_by_week.py"),
+    )
+    source = pd.DataFrame(
+        [
+            {"race_id": "r1", "race_date": "2026-03-28", "odds_t30": 3.4},
+            {"race_id": "r2", "race_date": "2026-03-29", "odds_t30": 10.0},
+        ]
+    )
+
+    out = module._ensure_runtime_minute_columns(source)
+
+    assert "computed_minutes_before" in out.columns
+    assert "applied_minutes_before" in out.columns
+    assert int(out.loc[0, "computed_minutes_before"]) == 30
+    assert int(out.loc[1, "applied_minutes_before"]) == 30
+
+
+def test_filter_predictions_by_week_keeps_existing_runtime_minutes() -> None:
+    """既存 runtime 分前列がある場合は値を上書きしないこと."""
+    module = _load_module(
+        "filter_predictions_by_week_for_test_runtime_keep",
+        Path("scripts/filter_predictions_by_week.py"),
+    )
+    source = pd.DataFrame(
+        [
+            {
+                "race_id": "r1",
+                "race_date": "2026-03-28",
+                "odds_t30": 3.4,
+                "computed_minutes_before": 12,
+                "applied_minutes_before": 15,
+            }
+        ]
+    )
+
+    out = module._ensure_runtime_minute_columns(source)
+
+    assert int(out.loc[0, "computed_minutes_before"]) == 12
+    assert int(out.loc[0, "applied_minutes_before"]) == 15
+
+
 def test_build_confirmed_odds_source_fills_from_predictions(
     tmp_path: Path,
     monkeypatch,
@@ -363,6 +408,54 @@ def test_extract_no_bet_monitoring_returns_default_when_missing(tmp_path: Path) 
         "trifecta": {"race_decision_not_found": 0},
     }
     assert int(result["consecutive_no_bet_races"]) == 0
+
+
+def test_extract_realized_pnl_decomposition_from_portfolio_bets(tmp_path: Path) -> None:
+    """portfolio_bets.csv から実現PnL分解を集計できること."""
+    module = _load_module(
+        "mvp_weekly_summary_for_test_realized_pnl",
+        Path("scripts/mvp_weekly_summary.py"),
+    )
+    portfolio_bets = tmp_path / "2026w13_portfolio_bets.csv"
+    pd.DataFrame(
+        [
+            {
+                "bet_amount": 100,
+                "profit": 20,
+                "ev_adj": 1.1,
+                "p_hit": 0.2,
+                "odds_raw": 5.0,
+                "odds_adj": 4.5,
+            },
+            {
+                "bet_amount": 200,
+                "profit": -200,
+                "ev_adj": 0.8,
+                "p_hit": 0.1,
+                "odds_raw": 10.0,
+                "odds_adj": 9.0,
+            },
+        ]
+    ).to_csv(portfolio_bets, index=False)
+    result = module._extract_realized_pnl_decomposition(week_label="2026w13", output_dir=tmp_path)
+    assert result["available"] is True
+    assert result["total_bet_amount"] == 300
+    assert result["realized_profit"] == -180.0
+    assert result["rows_with_ev_adj"] == 2
+    assert result["rows_with_slippage_fields"] == 2
+    assert result["expected_slippage_loss_model"] == pytest.approx(30.0)
+    assert result["realized_roi"] == pytest.approx(0.4)
+
+
+def test_extract_realized_pnl_decomposition_returns_unavailable_when_missing(tmp_path: Path) -> None:
+    """portfolio_bets.csv がない場合は unavailable を返すこと."""
+    module = _load_module(
+        "mvp_weekly_summary_for_test_realized_pnl_missing",
+        Path("scripts/mvp_weekly_summary.py"),
+    )
+    result = module._extract_realized_pnl_decomposition(week_label="2026w13", output_dir=tmp_path)
+    assert result["available"] is False
+    assert result["reason"] == "portfolio_bets_not_found"
 
 
 def test_build_no_bet_recommendation_warns_on_streak() -> None:
@@ -900,6 +993,48 @@ def test_run_weekly_shadow_batch_assert_batch_week_coverage_raises_on_mismatch()
         )
 
 
+def test_run_weekly_shadow_batch_parse_args_with_operation_gates() -> None:
+    """shadow batch の運用ゲート関連オプションを解釈できること."""
+    module = _load_module(
+        "run_weekly_shadow_batch_for_test_parse_operation_gates",
+        Path("scripts/run_weekly_shadow_batch.py"),
+    )
+    argv = [
+        "run_weekly_shadow_batch.py",
+        "--run-config-path",
+        "configs/backtest/primary.toml",
+        "--shadow-config-path",
+        "configs/backtest/shadow.toml",
+        "--run-weekly-summary",
+        "--warn-bet-size-scale",
+        "0.4",
+        "--count-for-cg1",
+        "--assert-operation-not-stopped",
+        "--require-operation-approval",
+        "--approval-actions",
+        "shrink,stop",
+        "--approval-token",
+        "dummy",
+        "--run-operation-healthcheck",
+        "--allow-healthcheck-failure",
+    ]
+    old = sys.argv
+    try:
+        sys.argv = argv
+        args = module._parse_args()
+    finally:
+        sys.argv = old
+    assert args.run_weekly_summary is True
+    assert float(args.warn_bet_size_scale) == 0.4
+    assert args.count_for_cg1 is True
+    assert args.assert_operation_not_stopped is True
+    assert args.require_operation_approval is True
+    assert args.approval_actions == "shrink,stop"
+    assert args.approval_token == "dummy"
+    assert args.run_operation_healthcheck is True
+    assert args.allow_healthcheck_failure is True
+
+
 def test_run_weekly_pipeline_parse_args_continue_on_primary_stop() -> None:
     """--continue-on-primary-stop が真として解釈されること."""
     module = _load_module(
@@ -915,6 +1050,13 @@ def test_run_weekly_pipeline_parse_args_continue_on_primary_stop() -> None:
         "--continue-on-primary-stop",
         "--single-race-selector-mode",
         "milp",
+        "--runtime-correction-profile-path",
+        "configs/runtime_correction/balanced.toml",
+        "--require-operation-approval",
+        "--approval-actions",
+        "shrink,stop",
+        "--approval-token",
+        "dummy",
     ]
     old = sys.argv
     try:
@@ -924,7 +1066,77 @@ def test_run_weekly_pipeline_parse_args_continue_on_primary_stop() -> None:
         sys.argv = old
     assert args.continue_on_primary_stop is True
     assert args.single_race_selector_mode == "milp"
+    assert args.runtime_correction_profile_path == "configs/runtime_correction/balanced.toml"
+    assert args.require_operation_approval is True
+    assert args.approval_actions == "shrink,stop"
+    assert args.approval_token == "dummy"
     assert args.week_label == "2026w11"
+
+
+def test_run_weekly_pipeline_evaluate_operation_approval_requires_token(tmp_path: Path) -> None:
+    """承認対象 action かつトークン不一致なら承認失敗すること."""
+    module = _load_module(
+        "run_weekly_pipeline_for_test_operation_approval_fail",
+        Path("scripts/run_weekly_pipeline.py"),
+    )
+    weekly_summary_path = tmp_path / "2026w11.json"
+    weekly_summary_path.write_text(
+        json.dumps({"operation_recommendation": {"action": "shrink", "reason": "warn"}}),
+        encoding="utf-8",
+    )
+    result = module._evaluate_operation_approval(
+        weekly_summary_path=weekly_summary_path,
+        approval_actions=("shrink", "stop"),
+        approval_token="provided_token",
+    )
+    assert result["requires_approval"] is True
+    assert result["approved"] is False
+    assert result["decision_reason"] == "approval_required_but_token_mismatch"
+
+
+def test_run_weekly_pipeline_evaluate_operation_approval_succeeds_with_env_token(tmp_path: Path, monkeypatch) -> None:
+    """承認対象 action でも環境変数トークン一致なら承認できること."""
+    module = _load_module(
+        "run_weekly_pipeline_for_test_operation_approval_pass",
+        Path("scripts/run_weekly_pipeline.py"),
+    )
+    weekly_summary_path = tmp_path / "2026w11.json"
+    weekly_summary_path.write_text(
+        json.dumps({"operation_recommendation": {"action": "stop", "reason": "guardrail"}}),
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("VANGUARD_OPERATION_APPROVAL_TOKEN", "secret_token")
+    result = module._evaluate_operation_approval(
+        weekly_summary_path=weekly_summary_path,
+        approval_actions=("shrink", "stop"),
+        approval_token="secret_token",
+    )
+    assert result["requires_approval"] is True
+    assert result["approved"] is True
+    assert result["decision_reason"] == "approved"
+
+
+def test_run_weekly_pipeline_write_operation_approval_audit(tmp_path: Path, monkeypatch) -> None:
+    """承認監査ログを週単位JSONとして出力できること."""
+    module = _load_module(
+        "run_weekly_pipeline_for_test_operation_approval_audit",
+        Path("scripts/run_weekly_pipeline.py"),
+    )
+    monkeypatch.chdir(tmp_path)
+    out_path = module._write_operation_approval_audit(
+        week_label="2026w11",
+        approval_result={
+            "action": "continue",
+            "requires_approval": False,
+            "approved": True,
+            "decision_reason": "approval_not_required",
+        },
+    )
+    assert out_path.exists()
+    payload = json.loads(out_path.read_text(encoding="utf-8"))
+    assert payload["week_label"] == "2026w11"
+    assert payload["action"] == "continue"
+    assert payload["approved"] is True
 
 
 def test_validate_single_race_shadow_guardrails_with_dynamic_blend_passes(tmp_path: Path, monkeypatch) -> None:
@@ -1819,6 +2031,8 @@ def test_weekly_summary_includes_metrics_by_bet_type(tmp_path: Path, monkeypatch
             str(mbt_path),
             "--single-race-selector-mode",
             "milp",
+            "--runtime-correction-profile-path",
+            "configs/runtime_correction/balanced.toml",
         ],
     )
     module.main()
@@ -1828,10 +2042,92 @@ def test_weekly_summary_includes_metrics_by_bet_type(tmp_path: Path, monkeypatch
     assert weekly_out["metrics_by_bet_type"]["win"]["n_bets"] == 5
     assert weekly_out["metrics_by_bet_type"]["show"]["roi"] == 1.17
     assert weekly_out["single_race_opt_monitoring"]["selector_mode"] == "milp"
+    assert weekly_out["runtime_correction_monitoring"]["enabled"] is True
+    assert weekly_out["runtime_correction_monitoring"]["profile_name"] == "balanced"
 
     progress_out = json.loads(progress_path.read_text(encoding="utf-8"))
     assert "latest_metrics_by_bet_type" in progress_out
     assert progress_out["latest_metrics_by_bet_type"]["win"]["n_bets"] == 5
+    assert progress_out["latest_runtime_correction_monitoring"]["profile_name"] == "balanced"
+
+
+def test_weekly_summary_runtime_correction_monitoring_with_minutes_columns(tmp_path: Path, monkeypatch) -> None:
+    """computed/applied 列がある場合に runtime 補正監査を集計すること."""
+    module = _load_module(
+        "mvp_weekly_summary_for_test_runtime_minutes",
+        Path("scripts/mvp_weekly_summary.py"),
+    )
+    run_meta_path = tmp_path / "run_meta.json"
+    run_meta_path.write_text(
+        json.dumps(
+            {
+                "best_scenario": {"n_bets": 3, "max_drawdown": -0.01},
+                "best_roi_proxy_corrected": 1.0,
+            }
+        ),
+        encoding="utf-8",
+    )
+    correction_summary_path = tmp_path / "correction_summary.json"
+    correction_summary_path.write_text(
+        json.dumps(
+            {
+                "correction_factor_conservative": 1.0,
+                "ratio_days_used": 1,
+                "metrics_t30": {"n_bets": 3, "max_drawdown": -0.01, "roi": 1.0},
+            }
+        ),
+        encoding="utf-8",
+    )
+    predictions_path = tmp_path / "predictions.csv"
+    predictions_path.write_text(
+        "\n".join(
+            [
+                "race_id,race_date,computed_minutes_before,applied_minutes_before",
+                "r1,2026-03-28,35,30",
+                "r2,2026-03-28,-2,55",
+                "r3,2026-03-28,100,100",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    profile_path = tmp_path / "balanced.toml"
+    profile_path.write_text("t30_max_minutes = 40\nt60_max_minutes = 80\n", encoding="utf-8")
+    output_dir = tmp_path / "output"
+    progress_path = tmp_path / "progress.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "mvp_weekly_summary.py",
+            "--week-label",
+            "2026w13",
+            "--run-meta-path",
+            str(run_meta_path),
+            "--correction-summary-path",
+            str(correction_summary_path),
+            "--predictions-path",
+            str(predictions_path),
+            "--output-dir",
+            str(output_dir),
+            "--progress-path",
+            str(progress_path),
+            "--runtime-correction-profile-path",
+            str(profile_path),
+        ],
+    )
+    module.main()
+
+    weekly_out = json.loads((output_dir / "2026w13.json").read_text(encoding="utf-8"))
+    runtime = weekly_out["runtime_correction_monitoring"]
+    assert runtime["runtime_data_available"] is True
+    assert runtime["t30_max_minutes"] == 40
+    assert runtime["t60_max_minutes"] == 80
+    assert runtime["runtime_minute_bucket_counts"]["t30"] == 1
+    assert runtime["runtime_minute_bucket_counts"]["t60"] == 1
+    assert runtime["runtime_minute_bucket_counts"]["default"] == 1
+    assert runtime["late_rows"] == 1
+    assert runtime["late_ratio"] == pytest.approx(1.0 / 3.0)
+    assert runtime["computed_applied_gap_mean_abs"] == pytest.approx((5.0 + 57.0 + 0.0) / 3.0)
 
 
 def test_build_shadow_weekly_comparison_report_handles_empty_input(tmp_path: Path, monkeypatch) -> None:

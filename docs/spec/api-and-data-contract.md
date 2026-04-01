@@ -1,0 +1,439 @@
+# API・データ契約（統合版）
+
+## 1. 目的
+
+本書は API 契約とデータ契約の正本である。`docs/analysis/evidence/archive/api-contract.md` および `docs/analysis/evidence/archive/data-platform-design.md` の契約内容を本書へ統合転記し、単一文書で参照可能にすることを目的とする。
+
+## 2. 適用範囲
+
+- API ベースパス `/api` の公開契約
+- 共通レスポンス型、エラー契約、互換性方針
+- 拡張 API（refresh/predict/jobs/prediction）の運用契約
+- データ入力/変換/出力契約、ETL 契約、ラインエージ
+- 品質監査ルール、変更管理ルール
+
+## 3. API 契約
+
+### 3.1 バージョンと基本情報
+
+- API タイトル: `Vanguard API`
+- API バージョン: `0.1.0`
+- OpenAPI URL: `/openapi.json`
+- ドキュメント URL: `/docs`, `/redoc`
+- 日付形式: `YYYY-MM-DD`（ISO 8601 date）
+- エンコーディング: UTF-8 JSON
+
+### 3.2 CORS 契約
+
+許可オリジンは `src/vanguard/main.py` の既定リストと、`VANGUARD_CORS_EXTRA_ORIGINS`（カンマ区切り）の和集合とする。
+
+- 開発時既定:
+  - `http://localhost:3000`
+  - `http://127.0.0.1:3000`
+  - `http://10.255.255.254:3000`
+- 本番フロント追加例:
+  - `VANGUARD_CORS_EXTRA_ORIGINS=https://keiba-lab.com`
+
+### 3.3 エラー契約
+
+- `404 Not Found`: 対象レース/予測が存在しない
+- `422 Unprocessable Entity`: パラメータ型不整合
+- `500 Internal Server Error`: DB 接続失敗、予期しない例外
+
+標準エラー形式（拡張 API 含む）:
+
+```json
+{
+  "code": "PREDICTION_TIMEOUT",
+  "message": "予測処理がタイムアウトした",
+  "details": {
+    "job_id": "job_20260318_001"
+  }
+}
+```
+
+### 3.4 互換性方針
+
+1. 既存フィールド削除・型変更は破壊的変更とする
+2. 追加フィールドは後方互換を維持する場合のみ許可する
+3. 破壊的変更時は API バージョン更新と移行期間を必須とする
+
+## 4. エンドポイント契約
+
+### 4.1 `GET /api/races/dates`
+
+- 用途: 開催日一覧取得
+- query: なし
+- response: `200 OK`（`RaceDate[]`）
+  - `race_date` (`date`)
+
+例:
+
+```json
+[{ "race_date": "2026-03-15" }, { "race_date": "2026-03-14" }]
+```
+
+### 4.2 `GET /api/races`
+
+- 用途: 指定日のレース一覧取得
+- query:
+  - `date` (`date`, required)
+- response: `200 OK`（`RaceSummary[]`）
+  - `race_id` (`string`)
+  - `race_name` (`string`)
+  - `race_number` (`integer`)
+  - `course_cd` (`string`)
+  - `course_name` (`string`)
+  - `start_time` (`string`)
+  - `track_type` (`string`)
+  - `distance` (`integer`)
+  - `track_condition` (`string`)
+  - `weather` (`string`)
+  - `grade` (`string`)
+  - `starter_count` (`integer`)
+
+### 4.3 `GET /api/races/{race_id}`
+
+- 用途: レース詳細・出馬表取得
+- path:
+  - `race_id` (`string`, required)
+- response: `200 OK`（`RaceDetail`）
+  - `entries` (`RaceEntry[]`) に以下を含む
+    - `horse_number`, `horse_name`, `jockey_name`, `trainer_name`
+    - `impost_weight`, `body_weight`, `odds`, `popularity`
+- errors:
+  - `404 Not Found`
+
+### 4.4 `POST /api/races/{race_id}/refresh`
+
+- 用途: 対象レースの最新データ再同期
+- request body: 空オブジェクト `{}` を許容
+- response: `200 OK`
+  - `race_id` (`string`)
+  - `refresh_status` (`success | partial | failed`)
+  - `data_version` (`string`)
+  - `snapshot_at` (`string`)
+  - `updated_fields` (`string[]`)
+  - `warnings` (`string[]`)
+
+### 4.5 `POST /api/races/{race_id}/predict`
+
+- 用途: 予測ジョブ起動
+- request body:
+  - `use_latest_data` (`boolean`, default `true`)
+  - `allow_fallback` (`boolean`, default `true`)
+  - `idempotency_key` (`string | null`)
+- response: `202 Accepted`
+  - `job_id` (`string`)
+  - `status` (`queued | running`)
+  - `data_version` (`string`)
+  - `snapshot_at` (`string`)
+  - `fallback_used` (`boolean`)
+
+### 4.6 `GET /api/jobs/{job_id}`
+
+- 用途: 非同期ジョブ状態取得
+- response: `200 OK`
+  - `status` (`queued | running | succeeded | failed | canceled`)
+  - `progress_pct` (`integer`, 0-100)
+  - `result` (`object | null`)
+  - `error` (`object | null`)
+
+`result` の最低契約:
+
+- `prediction_version` (`string`)
+- `decision` (`BET | NO_BET | ERROR`)
+- `no_bet_reason_code` (`string | null`)
+- `no_bet_reason_label` (`string | null`)
+- `no_bet_next_action` (`string | null`)
+- `no_bet_reason_code_by_bet_type` (`object | null`)
+- `no_bet_reason_label_by_bet_type` (`object | null`)
+- `no_bet_next_action_by_bet_type` (`object | null`)
+- `no_bet_status_by_bet_type` (`object | null`)
+- `no_bet_reason` (`string | null`)
+- `tickets` (`array`)
+- `reference_tickets` (`array | null`)
+- `strategy_summary.source_path` (`string | null`)
+- `data_version` (`string`)
+- `snapshot_at` (`string`)
+
+### 4.7 `GET /api/races/{race_id}/prediction/latest`
+
+- 用途: 直近成功予測の復元取得
+- response: `200 OK`
+  - `prediction_version`, `generated_at`, `data_version`, `snapshot_at`
+  - `decision`, `no_bet_reason*`, `tickets`, `reference_tickets`
+  - `strategy_name`, `n_tickets`, `total_recommended_bet`
+- errors:
+  - `404 Not Found`
+
+### 4.8 `GET /api/races/{race_id}/prediction/{prediction_version}`
+
+- 用途: 予測バージョン指定取得
+- response: `200 OK`（`latest` と同一スキーマ）
+- errors:
+  - `404 Not Found`
+
+## 5. I/O 詳細契約
+
+### 5.1 データ世代情報
+
+`refresh` / `predict` / `prediction*` は以下を必須で返すこと。
+
+- `data_version` (`string`)
+- `snapshot_at` (`string`, ISO 8601 datetime)
+- `source`（必要時。例: `db_live`, `fallback_cached`）
+
+### 5.2 レース判定状態（見送り機構）
+
+予測結果は次を必須で持つこと。
+
+- `decision`: `BET | NO_BET | ERROR`
+- `no_bet_reason_code` (`string | null`)
+- `no_bet_reason_label` (`string | null`)
+- `no_bet_next_action` (`string | null`)
+- `no_bet_reason_code_by_bet_type` (`object | null`)
+- `no_bet_reason_label_by_bet_type` (`object | null`)
+- `no_bet_next_action_by_bet_type` (`object | null`)
+- `no_bet_status_by_bet_type` (`object | null`)
+- `no_bet_reason` (`string | null`)
+- `tickets` (`array`)
+- `reference_tickets` (`array | null`)
+
+初期 reason code:
+
+- `EV_BELOW_THRESHOLD`
+- `ODDS_UNAVAILABLE`
+- `EMPTY_ENTRIES`
+- `WIN_EV_BELOW_THRESHOLD`
+- `SHOW_EV_BELOW_THRESHOLD`
+- `WIDE_EV_BELOW_THRESHOLD`
+- `QUINELLA_EV_BELOW_THRESHOLD`
+- `EXACTA_EV_BELOW_THRESHOLD`
+
+### 5.3 `PredictionTicket` 契約
+
+- `race_id` (`string`)
+- `horse_number` (`integer`)
+- `horse_name` (`string`)
+- `horse_number_2` (`integer | null`)
+- `horse_name_2` (`string | null`)
+- `bet_type` (`win | show | wide | quinella | exacta`)
+- `confidence` (`number`, 0.0-1.0)
+- `expected_return_index` (`number`)
+- `recommended_bet_unit` (`integer`, 最小 100)
+- `reason` (`string`)
+
+表示契約:
+
+1. `wide`/`quinella` は `A番 馬名A - B番 馬名B`
+2. `exacta` は `A番 馬名A -> B番 馬名B`
+3. 単勝/複勝は `A番 馬名A`
+
+### 5.4 UI フォールバック規約
+
+1. `refresh` 失敗時でも `allow_fallback=true` で `predict` 実行可能とする
+2. `predict` 成功レスポンスに `fallback_used` を必須とする
+3. UI は `fallback_used=true` を明示表示する
+4. 監査用に `data_version` を必須返却する
+
+### 5.5 見送り表示規約
+
+1. `decision=NO_BET` は「購入見送り」を明示表示する
+2. `decision=NO_BET` は `no_bet_reason` を必ず表示する
+3. `decision=BET` のみ `tickets` を購入候補として表示する
+4. `reference_tickets` は「参考候補（購入非推奨）」として表示する
+
+## 6. PortfolioParams・推論ソース契約
+
+### 6.1 PortfolioParams 統合規約
+
+1. API の購入戦略パラメータは `PortfolioParams` を正本とする
+2. パラメータは `best_portfolio_config.toml` から読み込む
+3. `VANGUARD_PORTFOLIO_CONFIG_PATH` で上書き指定可能とする
+4. ファイル未存在時は `PortfolioParams()` 既定値へフォールバックする
+5. 購入額は 100 円単位切り捨て、最低 100 円とする
+6. 戦略識別子は `portfolio_opt_*` 名前空間を用いる
+
+### 6.2 リアルタイム ML 推論規約
+
+`POST /api/races/{race_id}/predict` は次の優先順位でソース選択する。
+
+| 優先度 | ソース           | strategy_name            | 条件                                       |
+| ------ | ---------------- | ------------------------ | ------------------------------------------ |
+| 1      | パイプライン CSV | `portfolio_opt_pipeline` | `predictions_meta.csv` に `race_id` が存在 |
+| 2      | リアルタイム ML  | `portfolio_opt_realtime` | モデル保存済み + 特徴量生成成功            |
+| 3      | オッズ近似       | `portfolio_opt_fallback` | 上記不可                                   |
+
+失敗時動作:
+
+- モデル未保存/DB 接続失敗/特徴量生成失敗/推論失敗は HTTP エラーにせず次順位へフォールバックする
+- `fallback_used` で結果を明示する
+
+モデル管理環境変数:
+
+- `VANGUARD_MODELS_DIR`（既定: `artifacts/models`）
+
+## 7. データ契約
+
+### 7.1 設計原則
+
+1. `race_entries` 中心のレース単位結合で構成する
+2. 時点整合オッズは `race_entries.odds_anomaly.snapshots.t6` を一次ソースとする
+3. 学習/評価で未来情報混入を禁止する
+4. 実装コード（`data_loader.py` 等）を一次正本とする
+
+### 7.2 主要エンティティ
+
+| 区分         | テーブル/ビュー          | 役割                           |
+| ------------ | ------------------------ | ------------------------------ |
+| レース基盤   | `races`, `race_entries`  | レース・出走馬の基礎情報       |
+| 払戻         | `payouts`                | 単勝/複勝の教師信号            |
+| 事前統計     | `race_entry_stats`       | リーク防止済み時点統計         |
+| 前走情報     | `v_horse_previous_races` | 直近走・トレンド特徴の元データ |
+| 追加評価     | `race_entries_extra`     | 談話評価、補助評価             |
+| コメント特徴 | `race_comments_features` | `sc_*`, `ta_*` 系特徴          |
+| コース       | `courses`                | コース物理特徴                 |
+| 血統         | `horses`                 | `sire_cd`, `dam_sire_cd` 参照  |
+
+### 7.3 入力契約（主要）
+
+| データ       | 取得元                      | 主キー                         | 必須条件              |
+| ------------ | --------------------------- | ------------------------------ | --------------------- |
+| 出走馬基盤   | `race_entries` + `races`    | `race_id`, `horse_number`      | 対象期間のレース存在  |
+| 払戻         | `payouts`                   | `race_id`, `horse_numbers`     | 単勝/複勝の結合可能性 |
+| 時点統計     | `race_entry_stats`          | `race_id`, `horse_cd`          | 出走時点統計          |
+| 前走履歴     | `v_horse_previous_races`    | `horse_cd`, `target_race_date` | 日付整合              |
+| 補助評価     | `race_entries_extra`        | `race_id`, `horse_number`      | 任意結合              |
+| コメント特徴 | `race_comments_features`    | `race_id`, `horse_number`      | 任意結合              |
+| 時点オッズ   | `race_entries.odds_anomaly` | `race_id`, `horse_number`      | `snapshots.t6` 存在   |
+
+### 7.4 変換契約（ETL 契約）
+
+1. `build_backtest_dataframe()` の結合順:
+   - `race_entries` + `races`
+   - `payouts`（`win_payout`/`place_payout`）
+   - `race_entry_stats`（`race_id + horse_cd`）
+   - `v_horse_previous_races`（`horse_cd + target_race_date`）
+   - 任意結合（`race_entries_extra`, `race_comments_features`, `courses`, `horses`）
+2. `build_features()` でオッズ派生・交互作用・序数化・Tier2 特徴を生成する
+3. 重複は `race_id + horse_number` で排除する
+
+### 7.5 出力契約
+
+| 出力             | 生成箇所                                                                 | 用途                         |
+| ---------------- | ------------------------------------------------------------------------ | ---------------------------- |
+| 学習特徴行列     | `src/vanguard/analysis/model.py`                                         | Stage1 学習                  |
+| メタデータセット | `src/vanguard/analysis/build_meta_dataset.py`                            | Stage2 学習                  |
+| 実行判定結果     | `src/vanguard/analysis/profitability_runner.py`                          | バックテスト・フォワード判定 |
+| 週次サマリ       | `scripts/mvp_weekly_summary.py`                                          | CG 監査                      |
+| API 出力         | `predictions.csv`, `run_meta.json`, `progress.json`, `mvp_weekly/*.json` | UI/監査連携                  |
+
+### 7.6 ラインエージ
+
+1. DB（外部収集済み）
+2. `data_loader.py`（時点整合抽出）
+3. `features.py`（特徴生成）
+4. `model.py`（予測）
+5. `build_meta_dataset.py`（メタ教師生成）
+6. `meta_model_optimizer.py` / `profitability_runner.py`（採否評価）
+
+## 8. データ品質要件
+
+### 8.1 更新・監査ルール
+
+1. 確定値を速報値で上書きしない
+2. 過去日付再投入で確定データ破壊を発生させない
+3. `odds_anomaly.snapshots` の時点整合を維持する
+4. 日次は件数/期間監査、週次は `CG-1/CG-2/CG-4` を実施する
+
+### 8.2 監査手段
+
+- `scripts/check_data_summary.py`
+- `scripts/stage1_data_inventory.py`
+
+### 8.3 主要テーブル責務
+
+| テーブル/ビュー          | 主責務                         | 主キー/結合キー                | 監査観点                                |
+| ------------------------ | ------------------------------ | ------------------------------ | --------------------------------------- |
+| `races`                  | レース開催情報の正本           | `race_id`                      | 開催日・場コード・発走時刻の欠損有無    |
+| `race_entries`           | 出馬表と馬番単位の基礎情報正本 | `race_id`, `horse_number`      | `race_id + horse_number` 重複、馬番欠損 |
+| `payouts`                | 払戻教師信号（単勝/複勝）      | `race_id`, `horse_numbers`     | 払戻値の欠損/0 値異常、対象期間整合     |
+| `race_entry_stats`       | 時点整合の事前統計             | `race_id`, `horse_cd`          | 当日情報リーク有無、結合不能率          |
+| `v_horse_previous_races` | 前走・履歴特徴の供給           | `horse_cd`, `target_race_date` | 参照日逆転（未来参照）有無              |
+| `race_entries_extra`     | 談話評価などの補助特徴         | `race_id`, `horse_number`      | 任意結合時の欠損率トレンド              |
+| `race_comments_features` | コメント由来の構造化特徴       | `race_id`, `horse_number`      | `sc_*`/`ta_*` 列の生成率                |
+| `courses`                | コース物理特徴の供給           | `course_cd`                    | 主キー一意性、結合漏れ                  |
+| `horses`                 | 血統参照情報の供給             | `horse_cd`                     | `sire_cd`/`dam_sire_cd` 欠損率          |
+
+### 8.4 監査コマンド
+
+日次/週次で最低限実行する監査コマンドは以下とする。
+
+```bash
+uv run python scripts/check_data_summary.py
+uv run python scripts/stage1_data_inventory.py
+```
+
+実行結果は `docs/guide/operations-guide.md` の週次記録テンプレートへ要約を残すこと。
+
+## 9. 監査チェックリスト
+
+1. `/openapi.json` が取得可能である
+2. `GET /api/races/dates` が `200` を返す
+3. `GET /api/races?date=YYYY-MM-DD` が `200` を返す
+4. `GET /api/races/{race_id}` の `200/404` が契約どおりである
+5. 拡張 API（refresh/predict/jobs/prediction）のレスポンス型が契約どおりである
+6. CORS 設定が許可オリジン契約と一致する
+7. `artifacts/openapi/openapi.json` と `frontend/src/lib/types.generated.ts` が同期している
+8. データ入力/変換/出力契約が ETL 実装と一致している
+
+### 9.1 endpoint 単位監査チェック
+
+| Endpoint                                                   | 成否基準      | 必須検証項目                                                                                                |
+| ---------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
+| `GET /api/races/dates`                                     | `200`         | `race_date` が `YYYY-MM-DD` 形式で配列返却されること                                                        |
+| `GET /api/races?date=YYYY-MM-DD`                           | `200`         | `RaceSummary[]` の必須列（`race_id`, `race_number`, `course_cd`, `starter_count`）を返すこと                |
+| `GET /api/races/{race_id}`                                 | `200` / `404` | `entries[]` に `horse_number`, `horse_name`, `odds` が含まれること                                          |
+| `POST /api/races/{race_id}/refresh`                        | `200`         | `refresh_status`, `data_version`, `snapshot_at`, `updated_fields`, `warnings` を返すこと                    |
+| `POST /api/races/{race_id}/predict`                        | `202`         | `job_id`, `status`, `data_version`, `snapshot_at`, `fallback_used` を返すこと                               |
+| `GET /api/jobs/{job_id}`                                   | `200`         | `status`, `progress_pct`, `result/error` のいずれかが契約に従うこと                                         |
+| `GET /api/races/{race_id}/prediction/latest`               | `200` / `404` | `decision`, `tickets`, `reference_tickets`, `strategy_name`, `total_recommended_bet` が契約どおりであること |
+| `GET /api/races/{race_id}/prediction/{prediction_version}` | `200` / `404` | `prediction/latest` と同一スキーマで返却されること                                                          |
+
+### 9.2 拡張 I/O 契約監査
+
+1. `decision=NO_BET` では `no_bet_reason_code` と `no_bet_reason` が `null` でないこと
+2. `reference_tickets` がある場合は表示専用であり購入候補に混在しないこと
+3. `PredictionTicket` の `recommended_bet_unit` は 100 円単位であること
+4. `fallback_used=true` の場合に `data_version` と `snapshot_at` が常に返却されること
+
+### 9.3 OpenAPI 同期コマンド
+
+OpenAPI 契約更新時は以下を実行し、`artifacts/openapi/openapi.json` を再生成すること。
+
+```bash
+uv run task api:export-openapi -- --output-path artifacts/openapi/openapi.json
+```
+
+## 10. 変更管理
+
+以下変更時は本書を必須更新とする。
+
+1. ルーター追加/削除
+2. request/response スキーマ変更
+3. エラー形式変更
+4. CORS 方針変更
+5. PortfolioParams または推論ソース優先順位変更
+6. データ入力/変換/出力契約変更
+7. ETL フロー、品質監査ルール変更
+
+同時更新先:
+
+- `docs/spec/system-design.md`
+- `docs/spec/webui-guide.md`
+- `docs/spec/optimization-design.md`
+- `docs/spec/methodology-and-metrics.md`
+- `docs/guide/operations-guide.md`
+- `docs/guide/strategy-and-roadmap.md`
+- `docs/README.md`

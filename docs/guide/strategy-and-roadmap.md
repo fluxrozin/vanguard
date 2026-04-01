@@ -1,0 +1,302 @@
+# 戦略とロードマップ（統合版）
+
+## 戦略方針
+
+本書は中長期方針・判定基準・同期ルールの正本とする。直近作業キューは `docs/guide/execution-backlog.md` を正本とする。
+
+### North Star
+
+1. 再現可能性: 実行時点で利用可能な情報のみを使用すること
+2. 収益性: `roi_proxy_corrected >= 1.00`
+3. 生存性: `max_drawdown >= -0.20`（単券種）/ `>= -0.30`（7券種）
+4. 安定性: seed・期間・券種差分で崩壊しないこと
+5. 運用性: Web UI/CLI の双方で週次運用を再現可能であること
+
+### 凍結項目
+
+- 調教タイム系特徴量
+- 実ブローカ発注 API
+
+## 現在地（2026-03-31）
+
+### サマリ
+
+- Stage1 は推論バンドル化と整合テストを完了している
+- 第2段メタは rollback 判定 2 段階化後、`shrink` を含む継続監視フェーズである
+- M3（7券種）は Phase 1〜3 と a4-compare を完了し、本番設定へ反映済みである
+- M1 は hard gate を撤回し、soft monitor 運用へ移行済みである
+
+### 直近で確定した運用事実
+
+1. 週次実行は `period.test_end` と `week_label` の整合を事前検証する運用へ移行した
+2. `2026w13` 再実行で `latest_rollback_status=warn`、`recommended_action=shrink` を確認した
+3. `w01-w12` 再評価で `stop` 連鎖が解消した
+4. `single_race_opt` は監査ログ標準化と段階導入準備を完了した
+
+## フェーズ計画
+
+### M0 基線固定（完了）
+
+- 採用ゲート指標の文書同期を維持する
+- 週次成果物の再生成可能性を維持する
+
+### M1 単勝運用安定化（進行中）
+
+- hard gate は撤回し、soft monitor 運用を継続する
+- seed 頑健性 STABLE 判定を採用基準とする
+
+### M2 最低券種セット運用（進行中）
+
+- `win/show/wide` の共通監査運用を維持する
+- 券種別 no-bet 理由の可観測性を維持する
+
+### M3 全 7 券種運用（進行中）
+
+- Phase 1〜3 と a4-compare の反映を継続する
+- `recommended_action != stop` の連続週確認を維持する
+
+### M5 Web UI 完全運用化（進行中）
+
+- UI 側で運用導線、監査表示、障害復旧導線を完結させる
+
+## 優先度バックログ（P0〜P3）
+
+本節は分類を固定する。実施順は `docs/guide/execution-backlog.md` を正本とする。
+
+### P0（最優先）
+
+1. 新週到達後の週次再実行
+2. `recommended_action` / `rollback_reason` / no-bet 理由確認
+3. `weekly_summary` / `progress.json` 更新確認
+
+### P1（週次・監査）
+
+1. 週次パイプライン再実行
+2. 多週 shadow 監査
+3. メタ再学習
+4. 閾値/合議確認
+
+### P2（運用強化）
+
+1. CatBoost アンサンブル推論バンドル設計（P2-4）
+2. `single_race_opt` 専用予測モデル再最適化（P2-7）
+3. 再開条件:
+   - `rollback_*_streak` が stop 条件へ再遷移しないこと
+   - `recommended_action != stop` の連続週確認
+
+### P3（研究）
+
+1. 距離区分の精緻化（P3-2）
+2. 30+ オッズ帯スリッページ再調整（P3-3）
+3. 蒸留・単一モデル化（P3-5）
+4. 可変重み + 監査強化（P3-6）
+
+## 採用ゲート
+
+### 共通ゲート
+
+- `roi_proxy_corrected >= 1.00`
+- `max_drawdown >= -0.20`（単券種）/ `>= -0.30`（7券種）
+- `n_bets >= 150`
+- seed/期間差分で崩壊しないこと
+
+### 券種別ゲート（要約）
+
+- `win`: 回転率と安定性を重視
+- `show`: 下方耐性を重視
+- `wide`: 共起リスクと点数制約を重視
+- 連系券種: tail risk と集中リスクを重視
+
+### 運用 SLO/停止条件（要約）
+
+- 日次停止（損失率、連敗）
+- 補正係数ドリフト（warn/stop 二段階）
+- 週次停止（連続母数不足、DD 悪化、見送り率連続超過）
+- 復旧は自動解除せず、原因・是正・再実行結果を必須記録とする
+
+## 成果物契約
+
+常時更新対象は以下とする。
+
+1. 設定: `configs/backtest/*.toml`
+2. 実行メタ: `run_meta.json`, `progress.json`
+3. 比較結果: `weekly_comparison.csv/.md`, `shadow_comparison/*.csv/.md`
+4. 文書: `strategy-and-roadmap.md`, `execution-backlog.md`, `operations-guide.md`, `system-design.md`
+
+## 運用準備チェック
+
+### T67 主レーン準備
+
+1. 週次主レーンは `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml` を基準とする
+2. `phase2_unlock_min_bets` は 150 を基準とする
+3. `run_meta.json` と `mvp_weekly/<week>.json` で gate 判定の整合を確認する
+
+### トラック別実行手順（A-1〜D）
+
+#### A: メタデータセットを T67 第1段へ整合
+
+1. **A-1** `unified_opt_best_t67_fsd21.toml` で `predictions.csv` を生成する
+2. **A-2** `build_meta_dataset` で `t67_fsd21_aligned_dm_tm_burden_split_odds.csv` を再生成する
+3. **A-3** メタ設定の `[data] input_path` を T67 整合 CSV へ差し替える
+4. **A-4** `meta_model_optimizer` と `meta_model_runner` を再実行し、採用判定を確認する
+
+#### B: 第1段推論の運用接続
+
+1. **B-1（近似）** `unified_opt_best_t67_fsd21_stage1_export.toml` で `artifacts/models/stage1_*` を再生成する
+2. **B-2（本番同等）** `ranking_aux_mode=blend` の保存物（`stage1_ranker.joblib` 等）を用いて `inference_engine` の再現経路を維持する
+3. `VANGUARD_MODELS_DIR` と API/コンテナの参照先を一致させる
+
+#### C: 週次パイプライン接続
+
+1. `analysis:run-weekly-pipeline` に T67 主レーン TOML を渡して週次実行する
+2. primary が停止する週は `--continue-on-primary-stop` を利用し、shadow 比較まで同一実行で完走させる
+3. 比較結果を `artifacts/monitoring/mvp_weekly/shadow_comparison/` へ保存する
+
+#### D: 正本同期
+
+1. 採用した `input_path` と `run-config-path` を guide/spec の正本へ反映する
+2. 週次判定と変更理由を evidence に 1 枚で記録する
+
+### ガードレール運用
+
+1. `rollback_guardrail_streak` の stop 再遷移有無を週次監視する
+2. `recommended_action != stop` の連続週を維持する
+3. `guardrail_reasons` と `no_bet_rate` を同時監査する
+
+### single_race_opt 段階導入
+
+1. `selector_mode`、`objective_score`、`gate_reasons` を監査する
+2. `dynamic_blend_monitoring` の選定可否と重みを記録する
+3. 週次 shadow で `additional_stop_weeks<=0` を維持する
+
+## フェーズ整合
+
+### Phase D 整合方針
+
+1. 第1段（profitability）と第2段（meta）の目的指標差を明示したうえで判定する
+2. オッズ帯整合のみの研究レーンと本番主レーンを混同しない
+3. 週次運用判定は単週ではなく複数週比較で判断する
+
+### Phase D 実行結果（D-1〜D-3）
+
+1. **D-1** `meta_model_weekly_phase_d_t67_odds_alignment.toml` 実行では `roi_proxy_corrected` が約 0.876 で、ガードレール発火が継続した
+2. **D-2** `meta_model_optimizer_phase_d_t67_odds_fixed.toml`（12 trial）では最良試行でも `best_roi_corrected` が約 0.916 で、採用ゲート未達であった
+3. **D-3** `meta_model_weekly_phase_d_t67_reopt_from_optimizer_v1.toml` 反映後も `roi` は約 0.915 で、改善は限定的であった
+4. 解釈として、`profitability_runner.ev_thresholds` と `meta_model_runner.strategy.thresholds` は尺度が異なるため、単純コピーでは整合しない
+5. 2026-03-24 合議（D1）で主レーンは `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml` に切替済みであり、Phase D 狭帯レーンは研究履歴として扱う
+
+### 研究レーンと本番レーンの扱い
+
+- 研究レーン: 整合検証、感度確認、制約切り分け
+- 本番レーン: `recommended_action` を含む運用ゲートを満たす設定のみ
+- 切替時は `guide/spec` の同時更新を必須とする
+
+## 次担当への最短導線
+
+1. `docs/guide/execution-backlog.md` を開き、P0/P1 の未完項目から着手する
+2. `docs/guide/operations-guide.md` を開き、該当週の実行コマンドと停止条件を確認する
+3. 本書の `フェーズ計画` と `採用ゲート` を確認し、実施タスクの位置づけを明確化する
+4. 実行後は `artifacts/monitoring/mvp_weekly/` と `progress.json` を更新し、`execution-backlog.md` へ判定ログを転記する
+
+### 正本同期ルール
+
+以下を変更した場合は、関連文書を同時更新すること。
+
+1. 券種範囲
+2. 評価指標
+3. 停止条件
+4. フェーズ判定
+
+同時更新先:
+
+- `docs/guide/strategy-and-roadmap.md`（本書）
+- `docs/guide/execution-backlog.md`
+- `docs/guide/operations-guide.md`
+- `docs/spec/system-design.md`
+- `docs/spec/optimization-design.md`
+- `docs/spec/methodology-and-metrics.md`
+- `docs/README.md`
+
+## 補足履歴（転記統合）
+
+### 時系列経緯（要約）
+
+- **2026-03-21**: 統合最適化 Phase5 を完了し、Trial 67/82 を比較した
+- **2026-03-22**: seed 頑健性検証により Trial 67 を主軸採用とした（Trial 82 は `UNSTABLE`）
+- **2026-03-23**: T67 整合メタデータセット再構築と週次 shadow 検証を実施した
+- **2026-03-24**: 合議 D1 により、週次主レーンを `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml` へ切替した
+- **2026-03-30**: 7券種の a4-compare 確定、`best_portfolio_config.toml` を本番反映した
+- **2026-03-31**: rollback 2段階化適用後、`recommended_action=shrink` を確認し、`stop` 連鎖解消を確認した
+
+### T67 主レーン運用判断（固定事項）
+
+1. 週次主レーンは `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml` を基準とする
+2. `phase2_unlock_min_bets = 150` を運用基準とする
+3. 解除判定は `recommended_action != stop` の連続週確認で行う
+4. 旧主レーン（T503）は shadow 監査用に維持する
+
+### T67 整合レーン実行ログ（数値転記）
+
+1. T67 整合メタ CSV + burdon レーン実行では `best_roi_proxy_corrected ≈ 1.121` を確認した
+2. 同一データ 15 trial 再最適化の最良試行は `ROI（修正後）≈ 1.226`、`n_bets=154` であった
+3. reopt runner 再実行では `best_roi_proxy_corrected ≈ 1.221` を確認した
+4. `phase2_unlock_min_bets=150` 緩和後の再生成（`20260323-175217`）で `phase2_unlock_ready=true` を確認した
+5. 旧 `phase2_unlock_min_bets=250` 実行分は `phase2_unlock_ready=false` のまま残るため、判定更新は再実行結果を正本とする
+
+### 再現コマンド（主要）
+
+#### 1) Stage1 正本系バックテスト
+
+```bash
+uv run python -m vanguard.analysis.profitability_runner \
+  --config configs/backtest/unified_opt_best_t67_fsd21.toml \
+  --output-root artifacts/backtest
+```
+
+#### 2) メタデータセット再構築（T67 整合）
+
+```bash
+uv run python -m vanguard.analysis.build_meta_dataset \
+  --predictions-path artifacts/backtest/unified_opt_best_t67_fsd21/<RUN>/predictions.csv \
+  --config configs/backtest/unified_opt_best_t67_fsd21.toml \
+  --output-path artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds.csv \
+  --odds-snapshot t6 \
+  --partial-predictions-odds-fallback \
+  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_2023_2026w11.csv \
+  --return-clip-max 20.0
+```
+
+#### 3) 週次主レーン実行（primary + shadow）
+
+```bash
+uv run task analysis:run-weekly-pipeline -- \
+  --week-label "<YYYYwWW>" \
+  --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
+  --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" \
+  --count-for-cg1
+```
+
+#### 4) 複数週 shadow 監査
+
+```bash
+uv run task analysis:run-weekly-shadow-batch -- ...
+```
+
+#### 5) 週次運用ヘルスチェック
+
+```bash
+uv run task analysis:check-weekly-operation-status -- --week-label "<YYYYwWW>"
+```
+
+### Phase D 整合の技術制約（要点）
+
+- `profitability_runner.ev_thresholds` と `meta_model_runner.strategy.thresholds` は意味・尺度が異なるため単純コピー不可である
+- Phase D の狭オッズ帯レーンは研究履歴として保持し、本番主判定は T67 主レーンで行う
+- 単週判定はぶれが大きいため、週次運用判定は複数週比較を必須とする
+
+### 履歴証跡（参照先）
+
+- `docs/analysis/evidence/archive/roadmap.md`
+- `docs/analysis/evidence/archive/t67-operational-readiness.md`
+- `docs/analysis/evidence/archive/phase-d-alignment.md`
+- `docs/analysis/evidence/council-d1-d2-meta-lane-20260324.md`

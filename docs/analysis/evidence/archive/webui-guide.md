@@ -1,5 +1,17 @@
 # Vanguard WebUI ガイド（技術選定・運用手順・CI/CD）
 
+> 移行中注記: 本書の統合先は `docs/spec/webui-guide.md` である。最新の正本は統合先を参照すること。
+> 旧参照読み替え: 本書内の `docs/analysis/*` および `docs/architecture/*` 参照は履歴表記である。現行正本は以下へ読み替えること。
+>
+> - `docs/analysis/next-actions.md` -> `docs/guide/execution-backlog.md`
+> - `docs/analysis/operations-guide.md` -> `docs/guide/operations-guide.md`
+> - `docs/analysis/roadmap.md` -> `docs/guide/strategy-and-roadmap.md`
+> - `docs/analysis/model-and-text-protocol.md` / `docs/analysis/feature-dictionary.md` -> `docs/spec/methodology-and-metrics.md`
+> - `docs/architecture/system-design.md` -> `docs/spec/system-design.md`
+> - `docs/architecture/api-contract.md` / `docs/architecture/data-platform-design.md` -> `docs/spec/api-and-data-contract.md`
+> - `docs/architecture/betting-optimization-design.md` -> `docs/spec/optimization-design.md`
+> - `docs/architecture/webui-guide.md` -> `docs/spec/webui-guide.md`
+
 ## Part 1: 技術選定
 
 ### §1. 概要と要件
@@ -146,7 +158,7 @@ TanStack Table + shadcn/ui DataTable の組み合わせにより、出馬表に�
 ###### 3. LLM ストリーミングとの最適な相性
 
 Vercel AI SDK（`ai` パッケージ）により、LLM のストリーミング出力を最も少ないコードで実装できる。
-ただし、以下のコードは初期検討時の旧エンドポイント例であり、現行契約の正本は `docs/architecture/api-contract.md` とする。
+ただし、以下のコードは初期検討時の旧エンドポイント例であり、現行契約の正本は `docs/spec/api-and-data-contract.md` とする。
 
 ```tsx
 // useChat フックによるストリーミング表示の例
@@ -432,7 +444,7 @@ docker compose up -d --build
 
 #### 7-4. 週次メタモデル・補正パイプライン（CLI と Web UI の境界）
 
-Web UI は **当日の予測表示・戦略表示**が主である。**第2段メタモデルの週次再学習**、**補正係数推定**は **ホスト上の CLI**（`uv run task analysis:run-weekly-pipeline`）で実施する。**`mvp_weekly` 進捗の表示**は Web UI の `/monitoring` ページ（`GET /api/monitoring/weekly/progress`、`GET /api/monitoring/weekly/latest`）で行う。手順・閾値・shadow の扱いの正本は **`docs/analysis/operations-guide.md`**（Part 1 週次標準運用）である。**週次を含む「いま実行する作業の並び」**は **`docs/analysis/next-actions.md` の P1** を参照する。**予測モデルの現行構成（第1段/第2段/券種別校正）の正本は `docs/architecture/system-design.md` §10.8.2** とする。
+Web UI は **当日の予測表示・戦略表示**が主である。**第2段メタモデルの週次再学習**、**補正係数推定**は **ホスト上の CLI**（`uv run task analysis:run-weekly-pipeline`）で実施する。**`mvp_weekly` 進捗の表示**は Web UI の `/monitoring` ページ（`GET /api/monitoring/weekly/progress`、`GET /api/monitoring/weekly/latest`）で行う。手順・閾値・shadow の扱いの正本は **`docs/analysis/operations-guide.md`**（Part 1 週次標準運用）である。**週次を含む「いま実行する作業の並び」**は **`docs/analysis/next-actions.md` の P1** を参照する。**予測モデルの現行構成（第1段/第2段/券種別校正）の正本は `docs/spec/system-design.md` §10.8.2** とする。
 
 **週次パイプラインは CLI で実行する**。Web UI からの起動機能は 2026-03-28 に削除した。NAS 上の Docker コンテナは Web UI 配信・予測 API 専用であり、DB 接続を伴う重い分析処理を実行する環境ではないためである。`/monitoring` ページは**閲覧専用**（進捗表示 + 実行コマンドのコピー）に徹する。
 
@@ -1064,8 +1076,8 @@ URL 復元規約:
 - 指定バージョンが存在しない場合は latest にフォールバックし、UI でその旨を表示する
 - `prediction_version` は URL の `pv` で管理し、画面本文には表示しない
 
-契約の詳細は `docs/architecture/api-contract.md` の拡張章を正本とする。
-また、予測モデル整合・バックテスト接続規約の正本は `docs/architecture/system-design.md` §10.8.2 を参照すること。
+契約の詳細は `docs/spec/api-and-data-contract.md` の拡張章を正本とする。
+また、予測モデル整合・バックテスト接続規約の正本は `docs/spec/system-design.md` §10.8.2 を参照すること。
 
 ### §19. エラー表示・フォールバック方針
 

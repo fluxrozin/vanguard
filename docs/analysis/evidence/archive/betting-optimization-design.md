@@ -1,5 +1,17 @@
 # 馬券購入最適化戦略 設計書（Web UI/API 運用向け）
 
+> 移行中注記: 本書の統合先は `docs/spec/optimization-design.md` である。最新の正本は統合先を参照すること。本書は履歴参照専用とし、更新は統合先のみで実施すること。
+> 旧参照読み替え: 本書内の `docs/analysis/*` および `docs/architecture/*` 参照は履歴表記である。現行正本は以下へ読み替えること。
+>
+> - `docs/analysis/next-actions.md` -> `docs/guide/execution-backlog.md`
+> - `docs/analysis/operations-guide.md` -> `docs/guide/operations-guide.md`
+> - `docs/analysis/roadmap.md` -> `docs/guide/strategy-and-roadmap.md`
+> - `docs/analysis/model-and-text-protocol.md` / `docs/analysis/feature-dictionary.md` -> `docs/spec/methodology-and-metrics.md`
+> - `docs/architecture/system-design.md` -> `docs/spec/system-design.md`
+> - `docs/architecture/api-contract.md` / `docs/architecture/data-platform-design.md` -> `docs/spec/api-and-data-contract.md`
+> - `docs/architecture/betting-optimization-design.md` -> `docs/spec/optimization-design.md`
+> - `docs/architecture/webui-guide.md` -> `docs/spec/webui-guide.md`
+
 ## 1. 文書の目的
 
 本書は、レース単位の購入候補を「券種別期待値」と「リスク制約」に基づいて最適化するための詳細設計を定義する正本である。  
@@ -483,8 +495,8 @@ API(`prediction_service.py`)はこのファイルを起動時にロードし、�
 | 時点整合（T-30）          | `docs/analysis/model-and-text-protocol.md` | オッズ時点定義が変わる場合は同時更新する |
 | 採用ゲート（ROI/DD/bets） | `docs/analysis/roadmap.md`                 | 閾値変更時は本書・roadmap を同時更新する |
 | 券種導入順・運用制約      | 本書 `5A`, `16`                            | 券種追加時は本書内の制約章を同期する     |
-| API 入出力契約            | `docs/architecture/api-contract.md`        | モデル変更時にスキーマを同期する         |
-| システム責務境界          | `docs/architecture/system-design.md`       | 境界変更時は依存方向定義を同期する       |
+| API 入出力契約            | `docs/spec/api-and-data-contract.md`       | モデル変更時にスキーマを同期する         |
+| システム責務境界          | `docs/spec/system-design.md`               | 境界変更時は依存方向定義を同期する       |
 
 ## 14. ロギング・監査
 
@@ -789,7 +801,7 @@ API レスポンスの `strategy_summary.strategy_name` は以下の値をとる
 `portfolio_opt_realtime` は、パイプライン CSV にレースが存在せず、かつ保存済み Stage 1
 LightGBM モデルが利用可能な場合に選択される。DB から 1 レース分の特徴量を生成し、
 モデルの `predict_proba()` を実行して予測確率を得る。
-詳細は `docs/architecture/system-design.md` §10.8.1 を参照すること。
+詳細は `docs/spec/system-design.md` §10.8.1 を参照すること。
 
 ### 17.7 廃止した旧定数
 
@@ -825,8 +837,8 @@ LightGBM モデルが利用可能な場合に選択される。DB から 1 レ�
 
 ## 20. 関連文書
 
-1. `docs/architecture/system-design.md`
-2. `docs/architecture/api-contract.md`
-3. `docs/architecture/webui-guide.md`
+1. `docs/spec/system-design.md`
+2. `docs/spec/api-and-data-contract.md`
+3. `docs/spec/webui-guide.md`
 4. `docs/analysis/model-and-text-protocol.md`
 5. `docs/analysis/roadmap.md`

@@ -20,9 +20,11 @@ from vanguard.models.race import (
     RaceSummary,
 )
 from vanguard.repositories.race_repository import (
+    RaceEntryOddsAnomalyRow,
     fetch_race_data_timestamp,
     fetch_race_dates,
     fetch_race_entries,
+    fetch_race_entry_odds_anomaly,
     fetch_race_info,
     fetch_races_by_date,
 )
@@ -184,6 +186,7 @@ def get_race_detail(race_id: str) -> RaceDetail | None:
         ),
         race_number=race_number,
         race_date=info["race_date"],
+        start_time=info.get("start_time") or "--:--",
         course_name=COURSE_NAMES.get(info["course_cd"], info["course_cd"]),
         track_type=_resolve_track_type(info["track_cd"]),
         distance=info["distance"],
@@ -197,3 +200,43 @@ def get_race_detail(race_id: str) -> RaceDetail | None:
         db_data_timestamp_max=db_data_timestamp_max,
         db_timestamp_source=db_timestamp_source,
     )
+
+
+def get_race_snapshot_odds_by_minute(race_id: str) -> dict[int, dict[int, float]]:
+    """指定レースの馬番別スナップショットオッズ(分前)を返す."""
+    rows = fetch_race_entry_odds_anomaly(race_id)
+    result: dict[int, dict[int, float]] = {}
+    for row in rows:
+        horse_number = int(row.get("horse_number") or 0)
+        if horse_number <= 0:
+            continue
+        odds_map = _extract_snapshot_odds_by_minute(row)
+        if odds_map:
+            result[horse_number] = odds_map
+    return result
+
+
+def _extract_snapshot_odds_by_minute(row: RaceEntryOddsAnomalyRow) -> dict[int, float]:
+    odds_anomaly = row.get("odds_anomaly")
+    if not isinstance(odds_anomaly, dict):
+        return {}
+    snapshots = odds_anomaly.get("snapshots")
+    minutes_map = odds_anomaly.get("snapshot_minutes_before")
+    if not isinstance(snapshots, dict) or not isinstance(minutes_map, dict):
+        return {}
+    minutes_lookup: dict[str, object] = {k: v for k, v in minutes_map.items() if isinstance(k, str)}
+    output: dict[int, float] = {}
+    for key, raw_odds in snapshots.items():
+        if not isinstance(key, str):
+            continue
+        raw_minutes = minutes_lookup.get(key)
+        if not isinstance(raw_minutes, (int, float)):
+            continue
+        if isinstance(raw_odds, bool) or not isinstance(raw_odds, (int, float)):
+            continue
+        odds = float(raw_odds)
+        minute = int(raw_minutes)
+        if minute <= 0 or odds <= 0:
+            continue
+        output[minute] = odds
+    return output

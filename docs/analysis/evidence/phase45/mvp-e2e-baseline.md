@@ -1,7 +1,7 @@
 # E-17 MVP E2E基準ラン証跡（2026-03-09）
 
 > 証跡区分: MVP基準ラン  
-> 正本参照: `docs/architecture/system-design.md`
+> 正本参照: `docs/spec/system-design.md`
 
 ## 1. 目的
 

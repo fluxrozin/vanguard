@@ -1,0 +1,16 @@
+t30_max_minutes = 45
+t60_max_minutes = 75
+
+default_odds_factor = 1.0
+default_slippage_scale = 1.0
+
+t30_odds_factor = 1.0
+t30_slippage_scale = 1.0
+t60_odds_factor = 0.98
+t60_slippage_scale = 1.08
+
+# オッズ帯別上書き（過補正を避けるため10-30帯を中心に調整）
+t60_odds_factor_band_10_30 = 0.94
+t60_slippage_scale_band_10_30 = 1.18
+t60_odds_factor_band_30_plus = 0.96
+t60_slippage_scale_band_30_plus = 1.12

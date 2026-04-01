@@ -289,20 +289,31 @@ def main() -> None:
     y_test_teacher = pd.to_numeric(test_df["pred_proba"], errors="coerce").fillna(0.0).to_numpy(dtype=float)
     sample_weight = _build_sample_weight(df.loc[x_train.index], mode=str(args.weight_mode))
 
-    model_params: dict[str, float | int | str] = {
-        "n_estimators": 900,
-        "learning_rate": 0.03,
-        "max_depth": -1,
-        "num_leaves": 63,
-        "min_child_samples": 40,
-        "subsample": 0.9,
-        "colsample_bytree": 0.9,
-        "random_state": int(args.seed),
-        "objective": str(args.objective),
-    }
     if str(args.objective) == "quantile":
-        model_params["alpha"] = float(args.quantile_alpha)
-    model = lgb.LGBMRegressor(**model_params)
+        model = lgb.LGBMRegressor(
+            n_estimators=900,
+            learning_rate=0.03,
+            max_depth=-1,
+            num_leaves=63,
+            min_child_samples=40,
+            subsample=0.9,
+            colsample_bytree=0.9,
+            random_state=int(args.seed),
+            objective="quantile",
+            alpha=float(args.quantile_alpha),
+        )
+    else:
+        model = lgb.LGBMRegressor(
+            n_estimators=900,
+            learning_rate=0.03,
+            max_depth=-1,
+            num_leaves=63,
+            min_child_samples=40,
+            subsample=0.9,
+            colsample_bytree=0.9,
+            random_state=int(args.seed),
+            objective="regression",
+        )
     model.fit(x_train, y_train, sample_weight=sample_weight)
     pred_test_target = model.predict(x_test)
     pred_test_proba = _to_proba_from_target(pred_test_target, test_df, mode=str(args.target_mode))

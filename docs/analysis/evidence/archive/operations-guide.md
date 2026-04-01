@@ -1,5 +1,17 @@
 # Vanguard 運用ガイド（2026-03-18 再定義版）
 
+> 移行中注記: 本書の統合先は `docs/guide/operations-guide.md` である。最新の正本は統合先を参照すること。本書は履歴参照専用とし、更新は統合先のみで実施すること。
+> 旧参照読み替え: 本書内の `docs/analysis/*` および `docs/architecture/*` 参照は履歴表記である。現行正本は以下へ読み替えること。
+>
+> - `docs/analysis/next-actions.md` -> `docs/guide/execution-backlog.md`
+> - `docs/analysis/operations-guide.md` -> `docs/guide/operations-guide.md`
+> - `docs/analysis/roadmap.md` -> `docs/guide/strategy-and-roadmap.md`
+> - `docs/analysis/model-and-text-protocol.md` / `docs/analysis/feature-dictionary.md` -> `docs/spec/methodology-and-metrics.md`
+> - `docs/architecture/system-design.md` -> `docs/spec/system-design.md`
+> - `docs/architecture/api-contract.md` / `docs/architecture/data-platform-design.md` -> `docs/spec/api-and-data-contract.md`
+> - `docs/architecture/betting-optimization-design.md` -> `docs/spec/optimization-design.md`
+> - `docs/architecture/webui-guide.md` -> `docs/spec/webui-guide.md`
+
 ## 1. 文書の目的
 
 本書は、週次運用、障害対応、改善実行を単一手順で運用するための正本である。  
@@ -64,6 +76,7 @@ primary の週次サマリが `operation_recommendation=stop` でも **同一プ
 uv run task analysis:run-weekly-shadow-batch -- \
   --run-config-path configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml \
   --shadow-config-path configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml \
+  --runtime-correction-profile-path configs/runtime_correction/balanced.toml \
   --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_2023_2026w11.csv \
   --iso-year 2026 --week-from 1 --week-to 11 \
   --comparison-output-dir artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w01_w11
@@ -303,7 +316,7 @@ uv run task analysis:run-weekly-shadow-batch -- \
 8. **Phase B（Trial 67 局所最適化）**:
    - `model_reoptimizer` に `--anchor-config configs/backtest/unified_opt_best_t67_fsd21.toml` と `--relative-span 0.2` を指定する（`--objective-mode e2e` + `--single-window` 必須）
    - 長時間 study は `--storage sqlite:///artifacts/phase_b_t67_local/study.db` 等で再開可能である
-   - 詳細コマンドは `unified-optimization-results-20260321.md` §10 Phase B を参照すること
+   - 詳細コマンドは `docs/analysis/evidence/archive/unified-optimization-results-20260321.md` §10 Phase B を参照すること
    - Optuna 完了後の **正規 profitability 検証用 TOML**: `configs/backtest/unified_opt_phase_b_best_t67_local.toml`（手順・比較は `artifacts/phase_b_validation/README.md`）
 
 9. **Phase C（slippage グリッド）**:
@@ -317,13 +330,13 @@ uv run task analysis:run-weekly-shadow-batch -- \
     - **T67 オッズ帯固定の meta 最適化**: `configs/backtest/meta_model_optimizer_phase_d_t67_odds_fixed.toml` → 成果物 `artifacts/meta_model_opt/meta_model_optimizer_phase_d_t67_odds_fixed/`
     - **Stage 1 近似書き出し用 profitability**: `configs/backtest/unified_opt_best_t67_fsd21_stage1_export.toml`（ranking 補助オフ。正本予測とは一致しない）
 
-    - **T67 を週次・推論まで載せる作業分解**: `docs/analysis/t67-operational-readiness.md`
+    - **T67 を週次・推論まで載せる作業分解**: `docs/analysis/evidence/archive/t67-operational-readiness.md`
 
     - **T67 整合メタ CSV**（第1段正本の `predictions` 由来）: `artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds.csv`
     - **第2段メタ主レーン（合議 D1）**: `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`
     - **旧主レーン（監査・shadow 用）**: `configs/backtest/meta_model_t503_weekly_operation_emb_training_dm_tm_burden.toml`
 
-    - **推論エンジン**: `artifacts/models/stage1_*` および **`stage1_ranker.joblib` / `stage1_ranking_aux.json`**（存在時、`inference_engine` が ranking ブレンドを再現）。正本 T67 は **CatBoost アンサンブル無効**のためバンドル保存対象である（`phase-d-alignment.md`）
+    - **推論エンジン**: `artifacts/models/stage1_*` および **`stage1_ranker.joblib` / `stage1_ranking_aux.json`**（存在時、`inference_engine` が ranking ブレンドを再現）。正本 T67 は **CatBoost アンサンブル無効**のためバンドル保存対象である（`docs/analysis/evidence/archive/phase-d-alignment.md`）
 
 ### O2（M2 同期）: 最低券種セット導入
 
@@ -618,13 +631,94 @@ Web UI の予測実行は `strategy_mode` を受け付ける。運用上の扱�
    - 複数週判定時は `--min-n-bets-ratio` を明示し、同一閾値で比較を固定する
    - 週単位の落ち込みも監視する場合は `--min-weekly-n-bets-ratio` と `--max-low-n-bets-ratio-weeks` を併用する
    - 可変重み監査の導入週を跨ぐ場合は `--dynamic-monitoring-from-week <YYYYwWW>` を指定し、導入前週を coverage 判定から除外する
-8. 段階導入ログ運用:
+
+### 13.5 分前バケット・オッズ帯補正（UI 実行時）
+
+UI 予測では、発走予定時刻と API サーバ時刻（JST）との差分から `computed_minutes_before` を算出し、
+利用可能スナップショットから `applied_minutes_before` を決定する。
+このとき、補正係数は `VANGUARD_RUNTIME_MINUTE_CORRECTION_PROFILE`（TOML 文字列）
+または `VANGUARD_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH`（TOML ファイルパス）で上書きできる。
+両方を指定した場合は `*_PATH` を優先する。
+
+基本方針は次のとおりである。
+
+1. `minute_bucket` は `applied_minutes_before` で判定する
+   - `t30`: `applied_minutes_before <= t30_max_minutes`
+   - `t60`: `t30_max_minutes < applied_minutes_before <= t60_max_minutes`
+   - それ以外は `default`
+2. 補正は `odds_factor`（オッズ倍率）と `slippage_scale`（スリッページ倍率）で与える
+3. 帯別キーが未指定の場合はバケット共通キーへフォールバックし、さらに未指定なら `default_*` を使う
+
+設定例（TOML 文字列）:
+
+```toml
+t30_max_minutes = 45
+t60_max_minutes = 75
+
+default_odds_factor = 1.0
+default_slippage_scale = 1.0
+
+t30_odds_factor = 1.0
+t30_slippage_scale = 1.0
+t60_odds_factor = 0.97
+t60_slippage_scale = 1.10
+
+# オッズ帯別上書き（任意）
+# 帯: lt3_5 / 3_5_10 / 10_30 / 30_plus
+t60_odds_factor_band_10_30 = 0.92
+t60_slippage_scale_band_10_30 = 1.20
+```
+
+設定ファイル運用例:
+
+```bash
+export VANGUARD_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH="configs/runtime_correction/baseline.toml"
+```
+
+初期比較用のテンプレートとして `configs/runtime_correction/` に
+`baseline.toml` / `balanced.toml` / `conservative.toml` を配置している。
+`t30` 側差分検証用として `balanced_t30.toml` / `conservative_t30.toml` も利用できる。
+週次バッチ/週次パイプライン実行時は、環境変数の代わりに
+`--runtime-correction-profile-path <path>` を指定しても同値である。
+
+Step6（初期係数確定, 2026-03-31）の運用初期値は `baseline.toml` とする。
+推奨値の再計算は次を用いること。
+
+```bash
+uv run task analysis:runtime-profile-replay -- \
+  --week-labels 2026w11,2026w12,2026w13 \
+  --runtime-profile-path configs/runtime_correction/baseline.toml \
+  --runtime-profile-path configs/runtime_correction/balanced.toml \
+  --runtime-profile-path configs/runtime_correction/conservative.toml \
+  --runtime-profile-path configs/runtime_correction/balanced_t30.toml \
+  --runtime-profile-path configs/runtime_correction/conservative_t30.toml \
+  --output-path artifacts/monitoring/mvp_weekly/runtime_profile_replay_summary_t30_candidates_20260331.json
+```
+
+P2-8 完了後の標準運用チェックリスト:
+
+1. runtime profile は `configs/runtime_correction/baseline.toml` を指定すること
+2. 週次出力 (`mvp_weekly/<week>.json`) で `runtime_correction_monitoring.profile_name=baseline` を確認すること
+3. `runtime_data_available=true`、`late_ratio`、`runtime_minute_bucket_ratios` を確認すること
+4. `operation_recommendation.action` が前週比で悪化していないことを確認すること
+5. `t60/default` 帯のカバレッジが増えた週は、`analysis:runtime-profile-replay` で再評価すること
+
+運用時の確認項目は次のとおりである。
+
+1. API ログに `runtime_minute_bucket` / `runtime_odds_factor` / `runtime_slippage_rate` が出力されること
+2. UI 結果カードの `時点推定（計算/適用）` が実運用時刻と整合すること
+3. `computed_minutes_before <= 0` の場合に `発走超過` バッジと警告文が表示されること
+4. 補正を有効化した週は、`BET/NO_BET` 比率と券種別期待値分布の急変を監査すること
+5. `mvp_weekly/<week>.json` の `runtime_correction_monitoring` で
+   `runtime_minute_bucket_ratios` / `computed_applied_gap_mean_abs` / `late_ratio` を確認すること
+   （列未投入週は `runtime_data_available=false` と `runtime_data_reason` を確認すること）
+6. 段階導入ログ運用:
    - 週次サマリ出力時に `--single-race-selector-mode {greedy|milp}` を指定し、`mvp_weekly/<week>.json` の `single_race_opt_monitoring.selector_mode` を証跡として残す
    - `P3-6` 可変重みを併用する週は `--dynamic-blend-selection-path <dynamic_weight_selection.json>` も指定し、`mvp_weekly/<week>.json` の `dynamic_blend_monitoring` に選定結果を残す
    - 可変重みレポートから当週選定を自動生成する場合は `--dynamic-blend-report-path <redesign_report.json>` を指定する
    - 例:
      `uv run python scripts/run_weekly_pipeline.py --week-label 2026w12 --run-config-path <primary.toml> --shadow-config-path <shadow.toml> --single-race-selector-mode milp --continue-on-primary-stop`
-9. 次週判定テンプレート（StepE-8b / P2-7 Step5 共通）:
+7. 次週判定テンプレート（StepE-8b / P2-7 Step5 共通）:
    - 実行:
      `uv run task analysis:run-weekly-pipeline -- --week-label "<YYYYwWW>" --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" --single-race-selector-mode milp --count-for-cg1`
    - 単週最終ゲート（`P3-6` + 週単位 `n_bets` 監査）:
@@ -666,7 +760,7 @@ Web UI の予測実行は `strategy_mode` を受け付ける。運用上の扱�
 
 - `docs/analysis/roadmap.md`
 - `docs/analysis/model-and-text-protocol.md`
-- `docs/architecture/betting-optimization-design.md`
-- `docs/architecture/system-design.md`
-- `docs/architecture/api-contract.md`
+- `docs/spec/optimization-design.md`
+- `docs/spec/system-design.md`
+- `docs/spec/api-and-data-contract.md`
 - `docs/README.md`
