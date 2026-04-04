@@ -71,3 +71,48 @@ def test_summarize_includes_stage1_when_present() -> None:
     s = mod._summarize(rows)
     assert s["mean_ticket_count_stage1"] == 2.0
     assert s["n_races_final_gt_stage1"] == 1
+    assert s["n_races_stage2_cohort"] == 2
+    assert s["mean_objective_score_stage2_cohort"] == 1.0
+    assert s["mean_expected_profit_p10_stage2_cohort"] == 0.0
+    assert s["mean_ticket_count_stage2_cohort"] == 2.5
+
+
+def test_summarize_settlement_cohort_metrics() -> None:
+    """決済列が揃うコホートで期待対実現の集計が付くこと."""
+    mod = _load_script_module()
+    rr = mod.RaceResult
+    rows = [
+        rr(
+            race_id="r1",
+            ticket_count=1,
+            objective_score=1.0,
+            expected_profit_sum=50.0,
+            expected_profit_p10=50.0,
+            concentration_share=1.0,
+            gate_passed=True,
+            realized_total_stake_jpy=100,
+            realized_total_return_jpy=0,
+            realized_profit_jpy=-100,
+            realized_n_hits=0,
+            realized_n_tickets=1,
+        ),
+        rr(
+            race_id="r2",
+            ticket_count=1,
+            objective_score=1.0,
+            expected_profit_sum=30.0,
+            expected_profit_p10=30.0,
+            concentration_share=1.0,
+            gate_passed=True,
+            realized_total_stake_jpy=100,
+            realized_total_return_jpy=500,
+            realized_profit_jpy=400,
+            realized_n_hits=1,
+            realized_n_tickets=1,
+        ),
+    ]
+    s = mod._summarize(rows)
+    assert s["n_races_settlement_ok"] == 2
+    assert s["mean_realized_profit_jpy"] == 150.0
+    assert s["mean_expected_minus_realized_profit_jpy"] == pytest.approx(-110.0)
+    assert s["ticket_hit_rate_settlement_cohort"] == 0.5

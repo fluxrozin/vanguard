@@ -1,10 +1,10 @@
 {
-  "input_rows": 125797,
-  "t30_source_rows": 57661,
-  "merged_rows": 125797,
+  "input_rows": 127796,
+  "t30_source_rows": 59660,
+  "merged_rows": 127796,
   "dropped_missing_t30": 0,
   "dropped_invalid_odds": 0,
-  "output_rows": 125797,
+  "output_rows": 127796,
   "return_clip_max": 20.0,
   "odds_source": "race_entries.odds_anomaly.snapshots.t6",
   "odds_data_kbn": null,
@@ -14,7 +14,7 @@
   "odds_snapshot_key": "t6",
   "secondary_odds_snapshot_key": null,
   "partial_fallback_rows": 68136,
-  "confirmed_odds_source": "artifacts/confirmed_odds/full_confirmed_odds_2023_2026w11.csv",
-  "confirmed_odds_joined": 125797,
+  "confirmed_odds_source": "artifacts/confirmed_odds/full_confirmed_odds_2023_20260329.csv",
+  "confirmed_odds_joined": 127796,
   "confirmed_odds_missing": 0
 }

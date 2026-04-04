@@ -303,12 +303,17 @@ def _parse_args() -> argparse.Namespace:
         help="カンマ区切りの週ラベル(例: 2026w01,2026w02)。指定時は iso-year 範囲より優先",
     )
     parser.add_argument("--iso-year", type=int, default=2026, help="--week-labels 未指定時の ISO 年(既定 2026)")
-    parser.add_argument("--week-from", type=int, default=1, help="週範囲の開始(既定 1)")
+    parser.add_argument(
+        "--week-from",
+        type=int,
+        default=4,
+        help="週範囲の開始(既定 4。判定評価は 2026w04〜w13 を標準とする)",
+    )
     parser.add_argument(
         "--week-to",
         type=int,
-        default=11,
-        help="週範囲の終了(既定 11。2026 年次の w01〜w11 監査に合わせる)",
+        default=13,
+        help="週範囲の終了(既定 13。2026 年次の w04〜w13 監査に合わせる)",
     )
     parser.add_argument(
         "--comparison-output-dir",

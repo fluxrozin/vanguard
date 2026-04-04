@@ -44,7 +44,7 @@ def _parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/slippage_analysis"), help="出力先")
     parser.add_argument("--start-date", default="2023-10-01", help="実測 slippage 算出の開始日")
-    parser.add_argument("--end-date", default="2026-03-15", help="実測 slippage 算出の終了日")
+    parser.add_argument("--end-date", default="2026-03-29", help="実測 slippage 算出の終了日")
     parser.add_argument("--db-timeout-ms", type=int, default=300000, help="DB タイムアウト(ms)")
     return parser.parse_args()
 

@@ -12,6 +12,10 @@ import pandas as pd
 import structlog
 
 from vanguard.analysis.portfolio_simulator import PortfolioParams
+from vanguard.analysis.single_race_backtest_settlement import (
+    load_payout_supplement_csv,
+    try_settle_tickets_with_predictions_csv,
+)
 from vanguard.analysis.single_race_optimizer import (
     SingleRaceOptimizationResult,
     append_single_race_cover_pass,
@@ -22,6 +26,7 @@ from vanguard.analysis.single_race_optimizer import (
     scale_single_race_selected_stakes,
 )
 from vanguard.models.prediction import PredictionTicket
+from vanguard.repositories.payout_repository import PayoutRow
 from vanguard.services.prediction_service import _build_ticket_candidates, _ev_threshold_eri
 
 logger = structlog.get_logger()
@@ -36,8 +41,17 @@ class RaceResult:
     expected_profit_p10: float
     concentration_share: float
     gate_passed: bool
-    # --cover-pass 経路で第1段直後の採用枚数(カバー追加の有無の集計用)
+    # --cover-pass 経路の第1段直後枚数。第1段0枚では第2段(カバー・scaling)を走らせないため None。
     stage1_ticket_count: int | None = None
+    expected_profit_median: float | None = None
+    gate_reasons: str | None = None
+    # --with-settlement 時: predictions の win/place 払戻のみで決済した値(CSV に無い券種はスキップ)。
+    realized_total_stake_jpy: int | None = None
+    realized_total_return_jpy: int | None = None
+    realized_profit_jpy: int | None = None
+    realized_n_hits: int | None = None
+    realized_n_tickets: int | None = None
+    settlement_skip_reason: str | None = None
 
 
 def _parse_args() -> argparse.Namespace:
@@ -92,6 +106,23 @@ def _parse_args() -> argparse.Namespace:
             "未指定時は TOML の single_race_cover_pass_enabled をそのまま使う"
         ),
     )
+    parser.add_argument(
+        "--with-settlement",
+        action="store_true",
+        help=(
+            "predictions.csv の win_payout / place_payout で単勝・複勝を決済し、"
+            "任意で --settlement-payouts-csv を併用してワイド・馬連・馬単・三連複・三連単を決済する。"
+            "コア指標を summary に付与する"
+        ),
+    )
+    parser.add_argument(
+        "--settlement-payouts-csv",
+        default=None,
+        help=(
+            "連系払戻の補助 CSV (列: race_id,payout_type,horse_numbers,payout_amount)。"
+            "馬番は 3-5 や 3-5-7 形式。payout_type は wide / quinella / exacta / trio / trifecta 等 (DB と同形)"
+        ),
+    )
     return parser.parse_args()
 
 
@@ -127,22 +158,29 @@ def _load_params(path: Path) -> PortfolioParams:
     return PortfolioParams.model_validate(raw)
 
 
-def _apply_single_race_cover_override(
-    params: PortfolioParams, override_raw: str | None
-) -> PortfolioParams:
+def _apply_single_race_cover_override(params: PortfolioParams, override_raw: str | None) -> PortfolioParams:
     """CLI の --single-race-cover-pass-enabled を PortfolioParams に反映する."""
     if override_raw is None:
         return params
     return params.model_copy(update={"single_race_cover_pass_enabled": override_raw == "true"})
 
 
-def _load_predictions(path: Path) -> pd.DataFrame:
+def _load_predictions(path: Path, *, require_settlement_columns: bool) -> pd.DataFrame:
     required = {"race_id", "horse_number", "pred_proba", "odds"}
     df = pd.read_csv(path)
     missing = sorted(required - set(df.columns))
     if missing:
         msg = f"必須列が不足: {missing} ({path})"
         raise ValueError(msg)
+    if require_settlement_columns:
+        # 単勝・複勝を使う実験では両列が必要。連系のみのレース行でも列自体は空でよい。
+        for col in ("win_payout", "place_payout"):
+            if col not in df.columns:
+                msg = (
+                    f"--with-settlement では列 {col} が predictions に必要である ({path})。"
+                    "連系のみ評価する場合でも 0 埋め列を用意すること"
+                )
+                raise ValueError(msg)
     for col in ("horse_number",):
         df[col] = pd.to_numeric(df[col], errors="coerce")
     for col in ("pred_proba", "odds"):
@@ -151,6 +189,9 @@ def _load_predictions(path: Path) -> pd.DataFrame:
         df["pred_proba_cat"] = pd.to_numeric(df["pred_proba_cat"], errors="coerce")
     if "popularity" in df.columns:
         df["popularity"] = pd.to_numeric(df["popularity"], errors="coerce")
+    for col in ("win_payout", "place_payout"):
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0).astype(int)
     df = df.dropna(subset=["race_id", "horse_number", "pred_proba", "odds"])
     df["race_id"] = df["race_id"].astype(str)
     df["horse_number"] = df["horse_number"].astype(int)
@@ -211,6 +252,8 @@ def _run_single_matrix(
     selector_mode: str,
     max_races: int,
     cover_pass: bool,
+    with_settlement: bool,
+    supplement_payout_rows: list[PayoutRow] | None,
 ) -> list[RaceResult]:
     ev_thresholds = _ev_threshold_eri(params)
     results: list[RaceResult] = []
@@ -242,6 +285,24 @@ def _run_single_matrix(
             budget_cap = resolve_single_race_budget(params=params)
             scaled = scale_single_race_selected_stakes(merged, params=params, budget_cap=budget_cap)
             final = build_single_race_result_from_tickets(selected=scaled, params=params)
+        gate_reasons = ";".join(final.gate_reasons) if final.gate_reasons else None
+        rs: tuple[int | None, int | None, int | None, int | None, int | None] = (None, None, None, None, None)
+        settlement_skip: str | None = None
+        if with_settlement:
+            settled, settlement_skip = try_settle_tickets_with_predictions_csv(
+                race_id=str(race_id),
+                race_df=race_df,
+                tickets=list(final.tickets),
+                supplement_payout_rows=supplement_payout_rows,
+            )
+            if settled is not None:
+                rs = (
+                    settled.total_stake_jpy,
+                    settled.total_return_jpy,
+                    settled.total_profit_jpy,
+                    settled.n_hits,
+                    settled.n_tickets,
+                )
         results.append(
             RaceResult(
                 race_id=str(race_id),
@@ -252,12 +313,20 @@ def _run_single_matrix(
                 concentration_share=float(final.concentration_share),
                 gate_passed=bool(final.gate_passed),
                 stage1_ticket_count=stage1_ticket_count,
+                expected_profit_median=float(final.expected_profit_median),
+                gate_reasons=gate_reasons,
+                realized_total_stake_jpy=rs[0],
+                realized_total_return_jpy=rs[1],
+                realized_profit_jpy=rs[2],
+                realized_n_hits=rs[3],
+                realized_n_tickets=rs[4],
+                settlement_skip_reason=settlement_skip,
             )
         )
     return results
 
 
-def _summarize(rows: list[RaceResult]) -> dict[str, float | int]:
+def _summarize(rows: list[RaceResult]) -> dict[str, object]:
     if not rows:
         return {
             "n_races": 0,
@@ -274,7 +343,7 @@ def _summarize(rows: list[RaceResult]) -> dict[str, float | int]:
     frame = pd.DataFrame([asdict(row) for row in rows])
     bet_rate = float((frame["ticket_count"] > 0).mean())
     gate_pass_rate = float(frame["gate_passed"].mean())
-    summary: dict[str, float | int] = {
+    summary: dict[str, object] = {
         "n_races": len(frame),
         "bet_rate": bet_rate,
         "mean_objective_score": float(frame["objective_score"].mean()),
@@ -293,6 +362,30 @@ def _summarize(rows: list[RaceResult]) -> dict[str, float | int]:
         summary["n_races_final_gt_stage1"] = int(
             (frame.loc[mask, "ticket_count"] > frame.loc[mask, "stage1_ticket_count"]).sum()
         )
+        # 第2段は第1段に購入案があるレースだけが対象。0枚レースは母集団から外し、②③比較の主集計は cohort 側を参照する。
+        cohort = frame.loc[mask]
+        summary["n_races_stage2_cohort"] = len(cohort)
+        summary["mean_objective_score_stage2_cohort"] = float(cohort["objective_score"].mean())
+        summary["mean_expected_profit_p10_stage2_cohort"] = float(cohort["expected_profit_p10"].mean())
+        summary["mean_ticket_count_stage2_cohort"] = float(cohort["ticket_count"].astype(float).mean())
+
+    if "realized_profit_jpy" in frame.columns:
+        ok = frame["realized_profit_jpy"].notna()
+        if bool(ok.any()):
+            summary["n_races_settlement_ok"] = int(ok.sum())
+            summary["mean_realized_profit_jpy"] = float(frame.loc[ok, "realized_profit_jpy"].mean())
+            summary["mean_realized_total_stake_jpy"] = float(frame.loc[ok, "realized_total_stake_jpy"].mean())
+            summary["mean_realized_total_return_jpy"] = float(frame.loc[ok, "realized_total_return_jpy"].mean())
+            delta = frame.loc[ok, "expected_profit_sum"].astype(float) - frame.loc[ok, "realized_profit_jpy"].astype(
+                float
+            )
+            summary["mean_expected_minus_realized_profit_jpy"] = float(delta.mean())
+            n_h = float(frame.loc[ok, "realized_n_hits"].sum())
+            n_t = float(frame.loc[ok, "realized_n_tickets"].sum())
+            summary["ticket_hit_rate_settlement_cohort"] = float(n_h / n_t) if n_t > 0 else 0.0
+        skips = frame[frame["settlement_skip_reason"].notna()]["settlement_skip_reason"]
+        if not skips.empty:
+            summary["settlement_skip_counts"] = {str(k): int(v) for k, v in skips.value_counts().items()}
     return summary
 
 
@@ -310,9 +403,17 @@ def main() -> None:
         args.single_race_cover_pass_enabled,
     )
 
+    supplement_payout_rows: list[PayoutRow] | None = None
+    if args.settlement_payouts_csv:
+        supplement_path = Path(args.settlement_payouts_csv)
+        if not supplement_path.exists():
+            msg = f"--settlement-payouts-csv が存在しない: {supplement_path}"
+            raise ValueError(msg)
+        supplement_payout_rows = load_payout_supplement_csv(supplement_path)
+
     runs: list[dict[str, object]] = []
     for pred_path in [Path(path) for path in args.predictions]:
-        df = _load_predictions(pred_path)
+        df = _load_predictions(pred_path, require_settlement_columns=bool(args.with_settlement))
         for weight in weights:
             for mode in modes:
                 race_rows = _run_single_matrix(
@@ -322,6 +423,8 @@ def main() -> None:
                     selector_mode=mode,
                     max_races=int(args.max_races),
                     cover_pass=bool(args.cover_pass),
+                    with_settlement=bool(args.with_settlement),
+                    supplement_payout_rows=supplement_payout_rows,
                 )
                 summary = _summarize(race_rows)
                 logger.info(
@@ -354,6 +457,8 @@ def main() -> None:
         "weights": weights,
         "selector_modes": modes,
         "cover_pass": bool(args.cover_pass),
+        "with_settlement": bool(args.with_settlement),
+        "settlement_payouts_csv": str(args.settlement_payouts_csv) if args.settlement_payouts_csv else None,
         "runs": runs,
     }
     output_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -13,6 +14,19 @@ import structlog
 logger = structlog.get_logger()
 
 WEEK_LABEL_PATTERN = re.compile(r"^\d{4}[wW]\d{2}$")
+
+
+def _json_safe_sanitize(obj: object) -> object:
+    """JSON 準拠出力用に NaN/Inf を null にし、dict/list を再帰する."""
+    if isinstance(obj, float):
+        if math.isnan(obj) or math.isinf(obj):
+            return None
+        return obj
+    if isinstance(obj, dict):
+        return {str(k): _json_safe_sanitize(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_json_safe_sanitize(v) for v in obj]
+    return obj
 
 
 @dataclass(frozen=True)
@@ -96,6 +110,11 @@ def _parse_args() -> argparse.Namespace:
         "--output-json",
         default=None,
         help="判定結果 JSON の出力先(任意)",
+    )
+    parser.add_argument(
+        "--no-fail-on-check",
+        action="store_true",
+        help="overall_ok が false でも終了コード 0 で終了する (P0-B スナップショット取得用)",
     )
     return parser.parse_args()
 
@@ -395,10 +414,11 @@ def main() -> None:
     if args.output_json:
         output_path = Path(args.output_json)
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        safe = _json_safe_sanitize(report)
+        output_path.write_text(json.dumps(safe, ensure_ascii=False, indent=2), encoding="utf-8")
         logger.info("週次運用ヘルスチェックJSONを出力", output_path=str(output_path))
 
-    if not bool(report.get("overall_ok", False)):
+    if not bool(report.get("overall_ok", False)) and not bool(args.no_fail_on_check):
         msg = "週次運用ヘルスチェックで異常を検知した"
         raise RuntimeError(msg)
 

@@ -18,6 +18,8 @@
 1. 対象週の `confirmed_odds` と `meta_dataset` が利用可能であること
 2. `run-config-path` と `week-label` の整合が取れていること
 3. primary / shadow の設定ファイルを確定していること
+4. 新週でカレンダー端を延長する場合は、`analysis:export-confirmed-odds-for-predictions`（`--strict`）で確定オッズ CSV を更新し、`period.test_end` を同期すること（手順の正本は `execution-backlog.md` P0-A）
+5. 単体レース実験を連系まで決済付きで回す場合は、`analysis:export-settlement-payouts-supplement` で補助払戻 CSV を生成し `optimization-design.md` §6.3 に従うこと
 
 ### 3.2 標準実行
 
@@ -36,6 +38,7 @@ uv run task analysis:run-weekly-shadow-batch -- ...
 ```
 
 - `shadow_comparison/runs/<run_id>/summary.md` を正本監査結果として保存すること
+- **判定評価の標準週範囲は 2026w04〜w13** とする（バッチの週範囲省略時既定。§3.6 参照）
 - 単週差分ではなく複数週差分で判定すること
 - 必要時は `--run-weekly-summary --require-operation-approval --run-operation-healthcheck` を付与し、batch 実行でも承認・ヘルスチェックを強制すること
 - コマンドの完全例（`--comparison-output-dir`、cross-year、ゲート込み）は **§3.6** を参照すること
@@ -77,11 +80,34 @@ bash scripts/weekly/run_weekly_ops_wsl.sh
 
 複数週 shadow 監査は開発機で定期実行または手動実行すること。複数週をまたぐ監査では **`--comparison-output-dir`** に実行 ID 用のサブディレクトリ（例: `shadow_comparison/runs/<実行ID>`）を指定し、既存週の CSV/MD と混在させないこと。
 
-#### 3.6.1 週ラベル明示（単年度の例）
+**判定評価の標準週範囲**は **2026 年次の ISO 週 04〜13**（10 週）とする。`run-weekly-shadow-batch` の **`--iso-year` / `--week-from` / `--week-to` を省略した場合の既定**が `--iso-year 2026 --week-from 4 --week-to 13` である。別レンジを使う場合は明示すること。
+
+#### 3.6.1 標準レンジ（既定 CLI、軽量監査）
 
 ```bash
 uv run task analysis:run-weekly-shadow-batch -- \
-  --week-labels "2026w01,2026w02,2026w03" \
+  --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
+  --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" \
+  --confirmed-odds-source "artifacts/confirmed_odds/full_confirmed_odds_2023_20260329.csv" \
+  --comparison-output-dir "artifacts/monitoring/mvp_weekly/shadow_comparison/runs/<実行ID>"
+```
+
+明示する場合は次と同値である。
+
+```bash
+uv run task analysis:run-weekly-shadow-batch -- \
+  --iso-year 2026 --week-from 4 --week-to 13 \
+  --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
+  --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" \
+  --confirmed-odds-source "artifacts/confirmed_odds/full_confirmed_odds_2023_20260329.csv" \
+  --comparison-output-dir "artifacts/monitoring/mvp_weekly/shadow_comparison/runs/<実行ID>"
+```
+
+#### 3.6.1b 週ラベル明示（任意サブセット）
+
+```bash
+uv run task analysis:run-weekly-shadow-batch -- \
+  --week-labels "2026w04,2026w05,2026w06" \
   --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
   --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" \
   --comparison-output-dir "artifacts/monitoring/mvp_weekly/shadow_comparison/runs/<実行ID>"
@@ -92,7 +118,7 @@ uv run task analysis:run-weekly-shadow-batch -- \
 ISO 年をまたぐ週を列挙する場合は、シェルでラベル文字列を生成して渡す。
 
 ```bash
-WEEKS=$(uv run python -c "print(','.join([f'2025w{i:02d}' for i in range(34,53)] + [f'2026w{i:02d}' for i in range(1,12)]))")
+WEEKS=$(uv run python -c "print(','.join([f'2025w{i:02d}' for i in range(34,53)] + [f'2026w{i:02d}' for i in range(4,14)]))")
 uv run task analysis:run-weekly-shadow-batch -- \
   --week-labels "$WEEKS" \
   --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
@@ -106,8 +132,10 @@ uv run task analysis:run-weekly-shadow-batch -- \
 
 各週の primary 実行後に weekly summary・承認・ヘルスチェックまで実行する。`--require-operation-approval` 利用時は、`.env.weekly` 等で設定した **`VANGUARD_WEEKLY_APPROVAL_TOKEN`** が `--approval-token` と一致している必要がある。
 
+**運用頻度の目安**: 平常の多週比較は **§3.6.2 の軽量監査**で足りる。本節は設定変更直後・新週初回・インシデント調査など **必要なときのみ** 用いる（`execution-backlog.md` P0-B.3）。
+
 ```bash
-WEEKS=$(uv run python -c "print(','.join([f'2025w{i:02d}' for i in range(34,53)] + [f'2026w{i:02d}' for i in range(1,12)]))")
+WEEKS=$(uv run python -c "print(','.join([f'2025w{i:02d}' for i in range(34,53)] + [f'2026w{i:02d}' for i in range(4,14)]))")
 uv run task analysis:run-weekly-shadow-batch -- \
   --week-labels "$WEEKS" \
   --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
@@ -121,9 +149,22 @@ uv run task analysis:run-weekly-shadow-batch -- \
   --run-operation-healthcheck
 ```
 
-単年度かつ週ラベルを手書きする場合は、`--week-labels "2026w01,...,2026w11"` の形で **3.6.1 と同様に** `--run-weekly-summary` 以降を付与すればよい。
+単年度かつ週ラベルを手書きする場合は、`--week-labels "2026w04,...,2026w13"` の形で **3.6.1 と同様に** `--run-weekly-summary` 以降を付与すればよい。
 
 ヘルスチェック失敗のみバッチを止めたくない場合は **`--allow-healthcheck-failure`** を追加できる。監査正本の厳密性は下がるため、**`artifacts/monitoring/mvp_weekly/<週>_operation_healthcheck.json` を手動で精査すること**。
+
+### 3.7 補正係数推定（estimate-correction）と NaN
+
+週次パイプライン内の補正係数推定は `src/vanguard/analysis/correction_factor_estimator.py` が正本である。確定オッズは揃っていても、**その週の重複評価対象 BET の確定払戻合計が 0（例: 週内全外れ）**のとき、集計上 `roi = total_return / total_bet` が **0** となる。実装は **`confirmed_metrics.roi > 0` のときのみ** t30 と確定の比率（ポイント推定）を計算し、それ以外は **`correction_factor_point` を NaN** とする（0 除算や無意味な比率を避けるため）。日次比のブートストラップも **`roi_day_confirmed > 0` の日が無い**と **`ratio_days_used = 0`** となり、保守的係数・CI も NaN になりうる。
+
+**運用上の解釈**: その週は「補正係数を数値として定義できない週」である。確定オッズ欠損とは別事象である。ダッシュボードや集計では **NaN / null を「補正対象外」**として扱い、前週係数の暗黙適用や 0 への丸めをしないこと（誤解釈の原因になる）。
+
+#### 3.7.1 既定運用方針（合意デフォルト）
+
+- **NaN 週**は上記どおり **補正対象外**とする。前週係数の自動繰越・係数を 0 として扱う集計は行わない。
+- 表示上は **「補正不可」/ N/A** を推奨する（実装の有無は UI 次第である）。
+
+バックテスト延長・多週監査の経緯と残タスクは `docs/guide/strategy-and-roadmap.md` の現在地節および `docs/guide/execution-backlog.md` を参照すること。
 
 ## 4. 判定と停止
 
