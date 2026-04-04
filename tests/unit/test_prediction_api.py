@@ -553,6 +553,7 @@ def test_predict_accepts_single_race_mode_and_reflects_summary(monkeypatch) -> N
                 "max_share_per_bet_type": 0.7,
                 "min_total_expected_profit_jpy": 0,
             },
+            "single_race_preset": "standard",
         },
     )
     assert predict_res.status_code == 202
@@ -560,6 +561,7 @@ def test_predict_accepts_single_race_mode_and_reflects_summary(monkeypatch) -> N
 
     job_res = client.get(f"/api/jobs/{job_id}")
     assert job_res.status_code == 200
+    assert job_res.json()["result"]["single_race_preset"] == "standard"
     summary = job_res.json()["result"]["strategy_summary"]
     assert summary["strategy_mode"] == "single_race_opt"
     assert summary["objective_name"] == "single_race_ev_max"

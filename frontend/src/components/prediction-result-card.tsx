@@ -523,16 +523,34 @@ function PatInstructionPanel({
   );
 }
 
+function formatEvaluationResultPlaceSegment(
+  place: NonNullable<PredictionEvaluationResponse["result_places"]>[number],
+  race: RaceDetail | null | undefined,
+): string {
+  const popularity = race?.entries.find(
+    (e) => e.horse_number === place.horse_number,
+  )?.popularity;
+  const popSuffix =
+    typeof popularity === "number" &&
+    Number.isFinite(popularity) &&
+    popularity > 0
+      ? ` (${popularity}人気)`
+      : "";
+  return `${place.finish_position}着 ${place.horse_number}${popSuffix}`;
+}
+
 function PredictionEvaluationPanel({
   prediction,
   evaluation,
   evaluating,
   evaluationError,
+  race,
 }: {
   prediction: LatestPredictionResponse;
   evaluation: PredictionEvaluationResponse | null;
   evaluating: boolean;
   evaluationError: string | null;
+  race?: RaceDetail | null;
 }) {
   if (prediction.decision !== "BET") {
     return null;
@@ -585,14 +603,8 @@ function PredictionEvaluationPanel({
             <p className="text-muted-foreground mb-2 text-xs leading-relaxed">
               <span className="text-foreground font-medium">着順</span>{" "}
               {(evaluation.result_places ?? [])
-                .map((p) => {
-                  const name = (p.horse_name ?? "").trim();
-                  const tail = name
-                    ? `${p.horse_number} ${name}`
-                    : String(p.horse_number);
-                  return `${p.finish_position}着 ${tail}`;
-                })
-                .join("　")}
+                .map((p) => formatEvaluationResultPlaceSegment(p, race))
+                .join(" ― ")}
             </p>
           ) : null}
           {evaluation.tickets.some((t) => t.is_hit) ? (
@@ -611,6 +623,9 @@ function PredictionEvaluationPanel({
                         ? c
                         : String(ticket.horse_number);
                     })();
+                    const payoutMultipleText = (
+                      row.payout_amount_per_100 / 100
+                    ).toFixed(1);
                     return (
                       <div
                         key={row.ticket_index}
@@ -621,6 +636,9 @@ function PredictionEvaluationPanel({
                         </span>
                         <span className="text-muted-foreground ml-auto text-right text-xs">
                           {getBetTypeLabel(row.bet_type)}{" "}
+                          <span className="tabular-nums">
+                            払戻倍率{payoutMultipleText}倍
+                          </span>{" "}
                           <span className="font-semibold text-emerald-800 tabular-nums dark:text-emerald-400">
                             {formatYen(row.return_jpy)}
                           </span>
@@ -900,6 +918,7 @@ export function PredictionResultCard({
           evaluation={predictionEvaluation ?? null}
           evaluating={predictionEvaluationLoading ?? false}
           evaluationError={predictionEvaluationError ?? null}
+          race={race}
         />
         <div className="text-muted-foreground hidden space-y-1 sm:block">
           <p>

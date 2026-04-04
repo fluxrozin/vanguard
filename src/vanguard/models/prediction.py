@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 BetType = Literal["win", "show", "wide", "quinella", "exacta", "trio", "trifecta"]
 PredictionDecision = Literal["BET", "NO_BET", "ERROR"]
 StrategyMode = Literal["long_horizon", "single_race_opt"]
+SingleRacePresetKey = Literal["conservative", "standard", "diversify", "aggressive", "gamble"]
 NoBetStatus = Literal["warn", "stop"]
 NoBetReasonCode = Literal[
     "EV_BELOW_THRESHOLD",
@@ -133,6 +134,10 @@ class PredictRaceRequest(BaseModel):
     allow_fallback: bool = True
     strategy_mode: StrategyMode = "long_horizon"
     single_race_overrides: SingleRaceOverrides | None = None
+    single_race_preset: SingleRacePresetKey | None = Field(
+        default=None,
+        description="単体レース最適化時に UI で選んでいたプリセット鍵 (スナップショット保存・復元用)",
+    )
     idempotency_key: str | None = None
 
 
@@ -331,6 +336,10 @@ class PredictionResultPayload(BaseModel):
             "フォールバック経由時は控えめに補正する"
         ),
     )
+    single_race_preset: SingleRacePresetKey | None = Field(
+        default=None,
+        description="単体レース最適化実行時の UI プリセット。long_horizon または未送信時は null",
+    )
 
 
 class JobStatusResponse(BaseModel):
@@ -344,6 +353,17 @@ class JobStatusResponse(BaseModel):
     finished_at: str | None = None
     result: PredictionResultPayload | None = None
     error: ApiErrorDetail | None = None
+
+
+class PredictionSnapshotListItem(BaseModel):
+    """ディスク保存済み予測スナップショット一覧の1行."""
+
+    prediction_version: str
+    generated_at: str
+    snapshot_at: str
+    decision: PredictionDecision
+    strategy_mode: StrategyMode
+    single_race_preset: SingleRacePresetKey | None = None
 
 
 class LatestPredictionResponse(BaseModel):
@@ -378,4 +398,8 @@ class LatestPredictionResponse(BaseModel):
             "レース単位のBET推奨の強さ。0は見送り等。1〜5は採用チケットの期待値指数・信頼度から算出し、"
             "フォールバック経由時は控えめに補正する"
         ),
+    )
+    single_race_preset: SingleRacePresetKey | None = Field(
+        default=None,
+        description="単体レース最適化実行時の UI プリセット。long_horizon または旧データ時は null",
     )

@@ -487,6 +487,16 @@ def _solve_single_race_milp(
     return [feasible[i] for i in idx if pulp.value(x[i]) is not None and pulp.value(x[i]) >= 0.5]
 
 
+def build_single_race_result_from_tickets(
+    *, selected: list[PredictionTicket], params: PortfolioParams
+) -> SingleRaceOptimizationResult:
+    """選抜済みチケットから監査指標を再計算する.
+
+    API のカバー通過・stake scaling 後の最終チケット列に対して objective / gate を揃える用途。
+    """
+    return _build_result(selected=selected, params=params)
+
+
 def _build_result(*, selected: list[PredictionTicket], params: PortfolioParams) -> SingleRaceOptimizationResult:
     expected_profits = sorted(_ticket_expected_profit(ticket) for ticket in selected)
     expected_profit_sum = float(sum(expected_profits))

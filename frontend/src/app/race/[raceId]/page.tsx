@@ -21,6 +21,7 @@ import {
   fetchJobStatus,
   fetchLatestPrediction,
   fetchPredictionByVersion,
+  fetchPredictionSnapshots,
   fetchRaceDetail,
   fetchSingleRaceOptionPresets,
   fetchSingleRaceUiOverridesEnvelope,
@@ -38,6 +39,7 @@ import {
 import type {
   LatestPredictionResponse,
   PredictionEvaluationResponse,
+  PredictionSnapshotListItem,
   RaceDetail,
   RefreshRaceResponse,
   SingleRaceOptionPreset,
@@ -92,6 +94,32 @@ const SINGLE_RACE_PRESET_KEYS: readonly SingleRacePresetButtonKey[] = [
 ] as const;
 
 const SAVE_SINGLE_RACE_UI_DEBOUNCE_MS = 450;
+
+const SINGLE_RACE_PRESET_LABEL: Record<SingleRacePresetButtonKey, string> = {
+  conservative: "保守",
+  standard: "標準",
+  diversify: "分散",
+  aggressive: "攻め",
+  gamble: "勝負",
+};
+
+function formatSnapshotSelectLabel(row: PredictionSnapshotListItem): string {
+  const t = formatJstTimestamp(row.generated_at);
+  const mode =
+    row.strategy_mode === "single_race_opt" ? "単体最適化" : "長期運用";
+  let presetPart = "";
+  if (
+    row.strategy_mode === "single_race_opt" &&
+    row.single_race_preset != null &&
+    SINGLE_RACE_PRESET_KEYS.includes(
+      row.single_race_preset as SingleRacePresetButtonKey,
+    )
+  ) {
+    const pk = row.single_race_preset as SingleRacePresetButtonKey;
+    presetPart = ` · ${SINGLE_RACE_PRESET_LABEL[pk]}`;
+  }
+  return `${t} · ${row.decision} · ${mode}${presetPart}`;
+}
 
 const DEFAULT_SINGLE_RACE_PRESETS: Record<
   SingleRacePresetButtonKey,
@@ -299,6 +327,10 @@ export default function RaceDetailPage() {
     null,
   );
   const [predictionError, setPredictionError] = useState<string | null>(null);
+  const [predictionQueryLoading, setPredictionQueryLoading] = useState(false);
+  const [predictionSnapshots, setPredictionSnapshots] = useState<
+    PredictionSnapshotListItem[]
+  >([]);
   const [predictionEvaluation, setPredictionEvaluation] =
     useState<PredictionEvaluationResponse | null>(null);
   const [predictionEvaluationLoading, setPredictionEvaluationLoading] =
@@ -352,8 +384,16 @@ export default function RaceDetailPage() {
     strategyMode === "single_race_opt"
       ? validateSingleRaceOptions(singleRaceOptions)
       : null;
+  /** URL の pv（または最新）と、表示中の prediction が一致しているときのみ評価実行を許可する */
+  const predictionSyncedWithUrl =
+    prediction != null &&
+    !predictionQueryLoading &&
+    (predictionVersionFromUrl == null ||
+      prediction.prediction_version === predictionVersionFromUrl);
   const pollingTokenRef = useRef(0);
   const activeJobIdRef = useRef<string | null>(null);
+  const predictionRef = useRef(prediction);
+  predictionRef.current = prediction;
 
   const loadDetail = useCallback(async (id: string) => {
     setLoading(true);
@@ -490,6 +530,7 @@ export default function RaceDetailPage() {
       id: string,
       predictionVersion: string | null,
     ): Promise<void> {
+      setPredictionQueryLoading(true);
       try {
         const loaded = predictionVersion
           ? await fetchPredictionByVersion(id, predictionVersion)
@@ -519,11 +560,31 @@ export default function RaceDetailPage() {
             getErrorMessage(e, "予測結果の取得に失敗しました"),
           );
         }
+      } finally {
+        if (!canceled) {
+          setPredictionQueryLoading(false);
+        }
       }
     }
-    if (raceId) {
-      loadPredictionByQuery(raceId, predictionVersionFromUrl);
+    if (!raceId) {
+      return () => {
+        canceled = true;
+      };
     }
+    const pv = predictionVersionFromUrl;
+    const current = predictionRef.current;
+    if (
+      pv != null &&
+      current != null &&
+      current.race_id === raceId &&
+      current.prediction_version === pv
+    ) {
+      setPredictionQueryLoading(false);
+      return () => {
+        canceled = true;
+      };
+    }
+    void loadPredictionByQuery(raceId, predictionVersionFromUrl);
     return () => {
       canceled = true;
     };
@@ -533,7 +594,7 @@ export default function RaceDetailPage() {
     setPredictionEvaluation(null);
     setPredictionEvaluationError(null);
     setPredictionEvaluationLoading(false);
-  }, [prediction?.prediction_version, raceId]);
+  }, [prediction?.prediction_version, raceId, predictionVersionFromUrl]);
 
   const replaceQueryParams = useCallback(
     (updates: Record<string, string | null>): void => {
@@ -551,6 +612,46 @@ export default function RaceDetailPage() {
     },
     [raceId, router, searchParams],
   );
+
+  const refreshPredictionSnapshots = useCallback(async (): Promise<void> => {
+    if (!raceId) {
+      setPredictionSnapshots([]);
+      return;
+    }
+    try {
+      const rows = await fetchPredictionSnapshots(raceId);
+      setPredictionSnapshots(rows);
+    } catch {
+      setPredictionSnapshots([]);
+    }
+  }, [raceId]);
+
+  useEffect(() => {
+    void refreshPredictionSnapshots();
+  }, [raceId, refreshPredictionSnapshots]);
+
+  useEffect(() => {
+    if (prediction?.prediction_version) {
+      void refreshPredictionSnapshots();
+    }
+  }, [prediction?.prediction_version, refreshPredictionSnapshots]);
+
+  useEffect(() => {
+    if (!prediction) return;
+    const mode = prediction.strategy_summary.strategy_mode;
+    setStrategyMode(mode);
+    const preset = prediction.single_race_preset;
+    if (
+      mode === "single_race_opt" &&
+      preset != null &&
+      SINGLE_RACE_PRESET_KEYS.includes(preset as SingleRacePresetButtonKey)
+    ) {
+      const key = preset as SingleRacePresetButtonKey;
+      setSingleRacePreset(key);
+      const forms = singleRacePresetFormsRef.current;
+      setSingleRaceOptions({ ...forms[key] });
+    }
+  }, [prediction]);
 
   const setPendingJob = useCallback(
     (jobId: string): void => {
@@ -627,6 +728,7 @@ export default function RaceDetailPage() {
               reference_tickets: status.result.reference_tickets,
               strategy_summary: status.result.strategy_summary,
               bet_recommendation_stars: status.result.bet_recommendation_stars,
+              single_race_preset: status.result.single_race_preset ?? null,
             });
             setPredictionError(null);
             setJobNotice(null);
@@ -698,6 +800,8 @@ export default function RaceDetailPage() {
         use_latest_data: true,
         allow_fallback: true,
         strategy_mode: strategyMode,
+        single_race_preset:
+          strategyMode === "single_race_opt" ? singleRacePreset : null,
         single_race_overrides:
           strategyMode === "single_race_opt"
             ? {
@@ -738,10 +842,14 @@ export default function RaceDetailPage() {
     strategyMode,
     singleRaceOptions,
     singleRaceOptionError,
+    singleRacePreset,
   ]);
 
   const onEvaluatePrediction = useCallback(async (): Promise<void> => {
     if (!raceId || !prediction || prediction.decision !== "BET") {
+      return;
+    }
+    if (!predictionSyncedWithUrl) {
       return;
     }
     if (prediction.tickets.length === 0) {
@@ -762,7 +870,7 @@ export default function RaceDetailPage() {
     } finally {
       setPredictionEvaluationLoading(false);
     }
-  }, [raceId, prediction]);
+  }, [raceId, prediction, predictionSyncedWithUrl]);
 
   if (loading) {
     return (
@@ -843,7 +951,12 @@ export default function RaceDetailPage() {
         <PredictionResultCard
           prediction={prediction}
           race={race}
-          predictionEvaluation={predictionEvaluation}
+          predictionEvaluation={
+            predictionEvaluation?.prediction_version ===
+            prediction.prediction_version
+              ? predictionEvaluation
+              : null
+          }
           predictionEvaluationLoading={predictionEvaluationLoading}
           predictionEvaluationError={predictionEvaluationError}
         />
@@ -1150,13 +1263,65 @@ export default function RaceDetailPage() {
                 <Button
                   type="button"
                   onClick={() => void onEvaluatePrediction()}
-                  disabled={predicting || predictionEvaluationLoading}
+                  disabled={
+                    predicting ||
+                    predictionEvaluationLoading ||
+                    !predictionSyncedWithUrl
+                  }
                   variant="secondary"
+                  title={
+                    !predictionSyncedWithUrl
+                      ? "表示中の予測が URL の版と一致するまで待つこと"
+                      : undefined
+                  }
                 >
                   {predictionEvaluationLoading ? "評価中..." : "評価実行"}
                 </Button>
               )}
           </div>
+
+          {(predictionSnapshots.length > 0 || predictionVersionFromUrl) && (
+            <div className="flex max-w-md flex-col gap-1 pt-1">
+              <label
+                htmlFor="prediction-snapshot-select"
+                className="text-muted-foreground text-xs font-medium"
+              >
+                保存済みスナップショット
+              </label>
+              <select
+                id="prediction-snapshot-select"
+                className="border-input bg-background ring-offset-background focus-visible:ring-ring h-9 w-full rounded-md border px-3 text-sm shadow-sm focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                value={predictionVersionFromUrl ?? ""}
+                onChange={(event) => {
+                  const v = event.target.value;
+                  replaceQueryParams({
+                    pv: v.length > 0 ? v : null,
+                  });
+                }}
+                disabled={predicting}
+              >
+                <option value="">
+                  最新（保存済みのうち時刻が新しいものを表示）
+                </option>
+                {predictionVersionFromUrl != null &&
+                  !predictionSnapshots.some(
+                    (s) => s.prediction_version === predictionVersionFromUrl,
+                  ) && (
+                    <option value={predictionVersionFromUrl}>
+                      {predictionVersionFromUrl}（一覧未取得・表示中）
+                    </option>
+                  )}
+                {predictionSnapshots.map((row) => (
+                  <option
+                    key={row.prediction_version}
+                    value={row.prediction_version}
+                  >
+                    {formatSnapshotSelectLabel(row)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {refreshInfo && (
             <div className="bg-muted/40 rounded-md border p-3 text-sm">

@@ -235,6 +235,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/races/{race_id}/prediction/snapshots": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fetch Prediction Snapshots
+     * @description ディスク保存済みの予測スナップショット一覧を返す (新しい順).
+     */
+    get: operations["fetch_prediction_snapshots_api_races__race_id__prediction_snapshots_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/races/{race_id}/prediction/{prediction_version}": {
     parameters: {
       query?: never;
@@ -495,6 +515,13 @@ export interface components {
        * @default 0
        */
       bet_recommendation_stars: number;
+      /**
+       * Single Race Preset
+       * @description 単体レース最適化実行時の UI プリセット。long_horizon または旧データ時は null
+       */
+      single_race_preset?:
+        | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
+        | null;
     };
     /**
      * PredictRaceAccepted
@@ -540,6 +567,13 @@ export interface components {
       strategy_mode: "long_horizon" | "single_race_opt";
       single_race_overrides?:
         | components["schemas"]["SingleRaceOverrides"]
+        | null;
+      /**
+       * Single Race Preset
+       * @description 単体レース最適化時に UI で選んでいたプリセット鍵 (スナップショット保存・復元用)
+       */
+      single_race_preset?:
+        | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
         | null;
       /** Idempotency Key */
       idempotency_key?: string | null;
@@ -659,6 +693,39 @@ export interface components {
        * @default 0
        */
       bet_recommendation_stars: number;
+      /**
+       * Single Race Preset
+       * @description 単体レース最適化実行時の UI プリセット。long_horizon または未送信時は null
+       */
+      single_race_preset?:
+        | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
+        | null;
+    };
+    /**
+     * PredictionSnapshotListItem
+     * @description ディスク保存済み予測スナップショット一覧の1行.
+     */
+    PredictionSnapshotListItem: {
+      /** Prediction Version */
+      prediction_version: string;
+      /** Generated At */
+      generated_at: string;
+      /** Snapshot At */
+      snapshot_at: string;
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision: "BET" | "NO_BET" | "ERROR";
+      /**
+       * Strategy Mode
+       * @enum {string}
+       */
+      strategy_mode: "long_horizon" | "single_race_opt";
+      /** Single Race Preset */
+      single_race_preset?:
+        | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
+        | null;
     };
     /**
      * PredictionStrategySummary
@@ -1440,6 +1507,37 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["LatestPredictionResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  fetch_prediction_snapshots_api_races__race_id__prediction_snapshots_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        race_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PredictionSnapshotListItem"][];
         };
       };
       /** @description Validation Error */

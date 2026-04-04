@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-04-04T08:31:06.554086+00:00",
+  "portfolio_config_path": "artifacts/portfolio_opt/best_portfolio_config.toml",
+  "weights": [
+    1.0
+  ],
+  "selector_modes": [
+    "greedy"
+  ],
+  "cover_pass": true,
+  "runs": [
+    {
+      "predictions_path": "artifacts/backtest/unified_opt_best_t67_fsd21/20260404-033407/predictions.csv",
+      "lgbm_weight": 1.0,
+      "selector_mode": "greedy",
+      "cover_pass": true,
+      "summary": {
+        "n_races": 25,
+        "bet_rate": 1.0,
+        "mean_objective_score": 1032.7623999999998,
+        "median_objective_score": 1028.76,
+        "p10_objective_score": 467.31600000000003,
+        "mean_expected_profit_sum": 1032.7623999999998,
+        "mean_expected_profit_p10": 148.47331999999997,
+        "mean_ticket_count": 4.76,
+        "mean_concentration_share": 0.5508416768416768,
+        "gate_pass_rate": 1.0
+      }
+    }
+  ]
+}

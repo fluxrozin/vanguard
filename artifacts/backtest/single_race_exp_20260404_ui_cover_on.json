@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-04-04T08:40:21.579043+00:00",
+  "portfolio_config_path": "artifacts/portfolio_opt/best_portfolio_config.toml",
+  "single_race_cover_pass_enabled_override": "true",
+  "single_race_cover_pass_enabled_effective": true,
+  "weights": [
+    1.0
+  ],
+  "selector_modes": [
+    "greedy"
+  ],
+  "cover_pass": true,
+  "runs": [
+    {
+      "predictions_path": "artifacts/backtest/unified_opt_best_t67_fsd21/20260404-033407/predictions.csv",
+      "lgbm_weight": 1.0,
+      "selector_mode": "greedy",
+      "cover_pass": true,
+      "single_race_cover_pass_enabled": true,
+      "summary": {
+        "n_races": 9207,
+        "bet_rate": 0.9779515585967199,
+        "mean_objective_score": 765.6454806125774,
+        "median_objective_score": 717.5999999999999,
+        "p10_objective_score": 340.452,
+        "mean_expected_profit_sum": 765.6454806125774,
+        "mean_expected_profit_p10": 118.85751764961442,
+        "mean_ticket_count": 4.371022048441403,
+        "mean_concentration_share": 0.5953721040312764,
+        "gate_pass_rate": 0.9779515585967199,
+        "mean_ticket_count_stage1": 4.42747667703243,
+        "n_races_final_gt_stage1": 373
+      }
+    }
+  ]
+}
