@@ -213,8 +213,25 @@ export function formatDataVersionTimestamp(
 }
 
 /**
+ * レース API（`RaceSummary` / `RaceDetail`）の `race_name` を画面表示用に整える。
+ * サーバー側 `race_service._build_race_name` が raw / short / netkeiba を踏まえて決定した値が入る。
+ * 一覧・PAT 見出しなどで同一表記に揃える。
+ */
+export function formatRaceDisplayName(race: {
+  race_name: string;
+  race_number: number;
+}): string {
+  const trimmed = race.race_name.trim();
+  if (trimmed.length > 0) {
+    return trimmed;
+  }
+  return `${race.race_number}R`;
+}
+
+/**
  * PAT パネル見出し用: 日付（曜・JST）・発走時刻・開催表記・R。
  * round_number / day_number が両方あるときは「3回中山3日 3R」形式とする。
+ * レース名は {@link formatRaceDisplayName} で別行に出す（重複を避けるため本行には含めない）。
  */
 export function formatPatPanelRaceHeading(race: RaceDetail): string {
   const instant = new Date(`${race.race_date}T12:00:00+09:00`);
@@ -244,12 +261,9 @@ export function formatPatPanelRaceHeading(race: RaceDetail): string {
     Number.isFinite(dayNum) &&
     roundNum > 0 &&
     dayNum > 0;
-  const name = race.race_name.trim();
   const sessionLabel = hasMeeting
     ? `${roundNum}回${race.course_name}${dayNum}日 ${n}R`
-    : name.length === 0 || name === `${n}R`
-      ? `${race.course_name} ${n}R`
-      : `${name} ${n}R`;
+    : `${race.course_name} ${n}R`;
   return `${dateStr}(${weekdayKanji}) ${timeShort}\u3000${sessionLabel}`;
 }
 

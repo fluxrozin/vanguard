@@ -199,6 +199,60 @@ class PredictionTicket(BaseModel):
     reason: str = ""
 
 
+class EvaluationResultPlace(BaseModel):
+    """評価 UI 向け: 確定着順 1〜3 位(参考表示)."""
+
+    finish_position: int = Field(ge=1, le=3, description="着順")
+    horse_number: int = Field(ge=1, description="馬番")
+    horse_name: str = Field(default="", description="馬名")
+
+
+class EvaluatedTicketResult(BaseModel):
+    """評価モード: 1 枚の購入候補に対する払戻突合せ結果."""
+
+    ticket_index: int = Field(ge=0, description="予測レスポンス tickets 配列上のインデックス")
+    bet_type: BetType
+    horse_number: int
+    horse_number_2: int | None = None
+    horse_number_3: int | None = None
+    recommended_bet_unit: int = Field(ge=100, description="評価に用いた投資額(円)")
+    is_hit: bool = Field(description="的中したか")
+    payout_amount_per_100: int = Field(
+        ge=0,
+        description="100 円あたり払戻金額(JRA 形式)。不的中時は 0",
+    )
+    return_jpy: int = Field(ge=0, description="払戻金合計(円・切り捨て)")
+    profit_jpy: int = Field(description="損益(円)=払戻-投資")
+
+
+class PredictionEvaluationResponse(BaseModel):
+    """評価モード API のレスポンス."""
+
+    race_id: str
+    prediction_version: str
+    total_stake_jpy: int = Field(ge=0)
+    total_return_jpy: int = Field(ge=0)
+    total_profit_jpy: int
+    recovery_rate: float = Field(
+        ge=0.0,
+        description="回収率=total_return_jpy/total_stake_jpy。投資 0 のとき 0",
+    )
+    result_places: list[EvaluationResultPlace] = Field(
+        default_factory=list,
+        description="確定着順 1〜3 位(参考)。DB 未取得時は空",
+    )
+    tickets: list[EvaluatedTicketResult]
+
+
+class EvaluatePredictionRequest(BaseModel):
+    """評価モード API のリクエスト."""
+
+    prediction_version: str | None = Field(
+        default=None,
+        description="評価対象の prediction_version。省略時は直近予測",
+    )
+
+
 class RealtimeMlDiagnostics(BaseModel):
     """リアルタイム ML 推論の試行結果. UI 向け診断."""
 

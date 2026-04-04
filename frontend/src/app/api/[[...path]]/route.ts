@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 async function forwardRequest(
   request: Request,
   context: RouteContext,
-  method: "GET" | "POST",
+  method: "GET" | "POST" | "PUT",
 ): Promise<Response> {
   const { path } = await context.params;
   if (!path || path.length === 0) {
@@ -21,7 +21,7 @@ async function forwardRequest(
 
   const query = new URL(request.url).search;
   const targetUrl = `${BACKEND_BASE}/${path.join("/")}${query}`;
-  const hasJsonBody = method === "POST";
+  const hasJsonBody = method === "POST" || method === "PUT";
   const body = hasJsonBody ? await request.text() : undefined;
 
   try {
@@ -63,4 +63,11 @@ export async function POST(
   context: RouteContext,
 ): Promise<Response> {
   return forwardRequest(request, context, "POST");
+}
+
+export async function PUT(
+  request: Request,
+  context: RouteContext,
+): Promise<Response> {
+  return forwardRequest(request, context, "PUT");
 }

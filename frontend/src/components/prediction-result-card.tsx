@@ -9,6 +9,7 @@ import {
   formatJstTimestamp,
   formatPatInstruction,
   formatPatPanelRaceHeading,
+  formatRaceDisplayName,
   formatTicketSelection,
   formatTicketSelectionCompact,
   PAT_HYPHEN_HORSE_SEP,
@@ -18,7 +19,11 @@ import {
   getNoBetStatusLabel,
   type NoBetStatus,
 } from "@/lib/format-utils";
-import type { LatestPredictionResponse, RaceDetail } from "@/lib/types";
+import type {
+  LatestPredictionResponse,
+  PredictionEvaluationResponse,
+  RaceDetail,
+} from "@/lib/types";
 
 type ExtendedStrategySummary = LatestPredictionResponse["strategy_summary"] & {
   strategy_mode?: "long_horizon" | "single_race_opt";
@@ -458,6 +463,9 @@ function PatInstructionPanel({
     >
       {race != null ? (
         <>
+          <p className="text-foreground mb-1 hidden text-sm leading-snug font-semibold sm:block">
+            {formatRaceDisplayName(race)}
+          </p>
           <p className="text-foreground mb-1 hidden text-xs leading-snug font-semibold sm:block">
             {headingDesktop}
           </p>
@@ -472,9 +480,16 @@ function PatInstructionPanel({
           {headingDesktop}
         </p>
       )}
-      <p className="text-foreground mb-2 text-sm leading-snug font-semibold sm:hidden">
-        {headingMobile}
-      </p>
+      <div className="mb-2 space-y-1 sm:hidden">
+        {race != null ? (
+          <p className="text-foreground text-base leading-snug font-semibold">
+            {formatRaceDisplayName(race)}
+          </p>
+        ) : null}
+        <p className="text-foreground text-sm leading-snug font-semibold">
+          {headingMobile}
+        </p>
+      </div>
       <div className="space-y-2 font-mono">
         {lines.map((line) => (
           <div
@@ -504,6 +519,130 @@ function PatInstructionPanel({
           {formatYen(totalRecommendedJpy)}
         </span>
       </div>
+    </div>
+  );
+}
+
+function PredictionEvaluationPanel({
+  prediction,
+  evaluation,
+  evaluating,
+  evaluationError,
+}: {
+  prediction: LatestPredictionResponse;
+  evaluation: PredictionEvaluationResponse | null;
+  evaluating: boolean;
+  evaluationError: string | null;
+}) {
+  if (prediction.decision !== "BET") {
+    return null;
+  }
+  if (!evaluating && evaluation == null && evaluationError == null) {
+    return null;
+  }
+  return (
+    <div className="rounded-md border border-slate-300 bg-slate-50/90 p-3 dark:border-slate-600 dark:bg-slate-900/40">
+      <p className="mb-2 text-sm font-semibold">
+        評価結果（確定払戻との突合せ）
+      </p>
+      {evaluating ? (
+        <p className="text-muted-foreground text-xs">算出中である…</p>
+      ) : null}
+      {evaluationError ? (
+        <p className="text-destructive text-sm">{evaluationError}</p>
+      ) : null}
+      {evaluation != null && !evaluating ? (
+        <>
+          <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+            <span>
+              投資計{" "}
+              <span className="font-mono font-semibold tabular-nums">
+                {formatYen(evaluation.total_stake_jpy)}
+              </span>
+            </span>
+            <span>
+              損益{" "}
+              <span
+                className={cn(
+                  "font-mono font-semibold tabular-nums",
+                  evaluation.total_profit_jpy >= 0
+                    ? "text-emerald-700 dark:text-emerald-400"
+                    : "text-rose-700 dark:text-rose-400",
+                )}
+              >
+                {evaluation.total_profit_jpy >= 0 ? "+" : ""}
+                {formatYen(evaluation.total_profit_jpy)}
+              </span>
+            </span>
+            <span>
+              回収率{" "}
+              <span className="font-mono font-semibold tabular-nums">
+                {(evaluation.recovery_rate * 100).toFixed(1)}%
+              </span>
+            </span>
+          </div>
+          {(evaluation.result_places ?? []).length > 0 ? (
+            <p className="text-muted-foreground mb-2 text-xs leading-relaxed">
+              <span className="text-foreground font-medium">着順</span>{" "}
+              {(evaluation.result_places ?? [])
+                .map((p) => {
+                  const name = (p.horse_name ?? "").trim();
+                  const tail = name
+                    ? `${p.horse_number} ${name}`
+                    : String(p.horse_number);
+                  return `${p.finish_position}着 ${tail}`;
+                })
+                .join("　")}
+            </p>
+          ) : null}
+          {evaluation.tickets.some((t) => t.is_hit) ? (
+            <>
+              <div className="space-y-2 font-mono">
+                {[...evaluation.tickets]
+                  .filter((row) => row.is_hit)
+                  .sort((a, b) => a.ticket_index - b.ticket_index)
+                  .map((row) => {
+                    const ticket = prediction.tickets[row.ticket_index];
+                    const compact = (() => {
+                      if (!ticket) return `(#${row.ticket_index})`;
+                      const patLines = buildPatInstructionLines([ticket]);
+                      const c = patLines[0]?.compact?.trim();
+                      return c && c.length > 0
+                        ? c
+                        : String(ticket.horse_number);
+                    })();
+                    return (
+                      <div
+                        key={row.ticket_index}
+                        className="flex flex-wrap items-baseline gap-2 rounded border bg-white/70 px-2 py-1.5 dark:bg-slate-950/40"
+                      >
+                        <span className="text-foreground text-lg font-bold tracking-wide tabular-nums">
+                          {compact}
+                        </span>
+                        <span className="text-muted-foreground ml-auto text-right text-xs">
+                          {getBetTypeLabel(row.bet_type)}{" "}
+                          <span className="font-semibold text-emerald-800 tabular-nums dark:text-emerald-400">
+                            {formatYen(row.return_jpy)}
+                          </span>
+                        </span>
+                      </div>
+                    );
+                  })}
+              </div>
+              <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <span className="text-muted-foreground text-xs font-medium">
+                  合計払戻金額（的中馬券の合計）
+                </span>
+                <span className="text-foreground font-mono text-sm font-semibold tabular-nums">
+                  {formatYen(evaluation.total_return_jpy)}
+                </span>
+              </div>
+            </>
+          ) : (
+            <p className="text-muted-foreground text-xs">的中なし</p>
+          )}
+        </>
+      ) : null}
     </div>
   );
 }
@@ -714,10 +853,16 @@ function StrategySummarySection({
 export function PredictionResultCard({
   prediction,
   race,
+  predictionEvaluation,
+  predictionEvaluationLoading,
+  predictionEvaluationError,
 }: {
   prediction: LatestPredictionResponse;
   /** 指定時は PAT 見出しをレース日時・レース名表記にする（レース詳細ページ想定） */
   race?: RaceDetail | null;
+  predictionEvaluation?: PredictionEvaluationResponse | null;
+  predictionEvaluationLoading?: boolean;
+  predictionEvaluationError?: string | null;
 }) {
   const ticketsToShow =
     prediction.decision === "BET"
@@ -749,6 +894,12 @@ export function PredictionResultCard({
           tickets={ticketsToShow}
           isReference={prediction.decision === "NO_BET"}
           race={race}
+        />
+        <PredictionEvaluationPanel
+          prediction={prediction}
+          evaluation={predictionEvaluation ?? null}
+          evaluating={predictionEvaluationLoading ?? false}
+          evaluationError={predictionEvaluationError ?? null}
         />
         <div className="text-muted-foreground hidden space-y-1 sm:block">
           <p>
