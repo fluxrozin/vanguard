@@ -935,6 +935,15 @@ def _is_grade_special_target_for_race(*, detail: RaceDetail, params: PortfolioPa
     return (grade_code in targets) or (grade_name in targets)
 
 
+def _should_apply_grade_special(*, strategy_mode: StrategyMode) -> bool:
+    """重賞特例を予測レスポンスへ反映するか.
+
+    単体レース最適化では ``single_race_max_bet_per_race`` と stake scaling を正とするため、
+    重賞特例の倍率・cap・重賞日次枠は適用しない(対象レースかどうかの ``grade_special_target`` は従来どおり)。
+    """
+    return strategy_mode != "single_race_opt"
+
+
 def _scale_prediction_tickets_to_cap(*, tickets: list[PredictionTicket], cap: int) -> list[PredictionTicket]:
     if not tickets:
         return []
@@ -1921,7 +1930,7 @@ def _build_prediction_payload(
         )
         grade_special_applied = False
         grade_special_reason: str | None = None
-        if grade_special_target:
+        if grade_special_target and _should_apply_grade_special(strategy_mode=strategy_mode):
             pre_special_total = sum(ticket.recommended_bet_unit for ticket in tickets)
             tickets = _apply_grade_special_bet_sizing(tickets=tickets, params=params)
             if tickets:
@@ -2113,7 +2122,7 @@ def _build_prediction_payload(
     )
     grade_special_applied = False
     grade_special_reason: str | None = None
-    if grade_special_target:
+    if grade_special_target and _should_apply_grade_special(strategy_mode=strategy_mode):
         pre_special_total = sum(ticket.recommended_bet_unit for ticket in tickets)
         tickets = _apply_grade_special_bet_sizing(tickets=tickets, params=params)
         if tickets:

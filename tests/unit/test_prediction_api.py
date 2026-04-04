@@ -1402,6 +1402,59 @@ def test_build_prediction_payload_marks_grade_special_status(monkeypatch) -> Non
     assert payload.strategy_summary.grade_special_reason == "grade_special_bet_sizing"
 
 
+def test_single_race_opt_skips_grade_special_bet_sizing(monkeypatch) -> None:
+    """単体レース最適化では重賞特例の賭け額調整を行わないこと."""
+    monkeypatch.delenv("VANGUARD_UI_PREDICTION_MODE", raising=False)
+    monkeypatch.delenv("VANGUARD_LIMITED_RELEASE_MODE", raising=False)
+    monkeypatch.setattr(
+        prediction_service,
+        "_portfolio_params_cache",
+        PortfolioParams(
+            grade_special=GradeSpecialConfig(
+                enabled=True,
+                target_grade_cds=["A", "B", "C", "D"],
+                bet_amount_multiplier=1.25,
+            )
+        ),
+    )
+    detail = _sample_race_detail()
+    realtime_ticket = PredictionTicket(
+        race_id=detail.race_id,
+        horse_number=1,
+        horse_name="リアルタイム",
+        bet_type="win",
+        confidence=0.6,
+        expected_return_index=1.2,
+        recommended_bet_unit=100,
+    )
+    monkeypatch.setattr(
+        prediction_service,
+        "_build_realtime_candidates",
+        lambda _d, params, **_kwargs: (
+            [realtime_ticket],
+            RealtimeMlDiagnostics(attempted=True, success=True),
+        ),
+    )
+    monkeypatch.setattr(
+        prediction_service,
+        "_build_pipeline_candidates",
+        lambda _d, params, **_kwargs: ([], None),
+    )
+
+    payload = prediction_service._build_prediction_payload(
+        detail=detail,
+        data_version="v1",
+        snapshot_at="2026-03-31T12:00:00+00:00",
+        allow_fallback=True,
+        strategy_mode="single_race_opt",
+    )
+    assert payload.strategy_summary.grade_special_target is True
+    assert payload.strategy_summary.grade_special_applied is False
+    assert payload.strategy_summary.grade_special_reason is None
+    assert payload.tickets
+    assert payload.tickets[0].recommended_bet_unit != 125
+
+
 def test_apply_liquidity_hard_cap_scales_ticket_amount() -> None:
     """流動性ハードキャップが推奨購入額を縮小できること."""
     params = PortfolioParams(
