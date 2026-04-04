@@ -74,10 +74,7 @@ class ApiSettings(BaseSettings):
     single_race_ui_overrides_path: Path | None = Field(
         default=None,
         alias="VANGUARD_SINGLE_RACE_UI_OVERRIDES_PATH",
-        description=(
-            "単体レース最適化の UI プリセット上書きを保存する JSON ファイルパス。"
-            "未設定時は読み書きしない。"
-        ),
+        description=("単体レース最適化の UI プリセット上書きを保存する JSON ファイルパス。未設定時は読み書きしない。"),
     )
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}

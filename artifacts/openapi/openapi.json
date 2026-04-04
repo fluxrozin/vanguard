@@ -201,7 +201,7 @@
           "predictions"
         ],
         "summary": "Fetch Single Race Ui Overrides",
-        "description": "単体レース UI 用の保存済みプリセット（JSON）を取得する.",
+        "description": "単体レース UI 用の保存済みプリセット (JSON) を取得する.",
         "operationId": "fetch_single_race_ui_overrides_api_predictions_single_race_ui_overrides_get",
         "responses": {
           "200": {
@@ -490,6 +490,66 @@
           }
         }
       }
+    },
+    "/api/races/{race_id}/prediction/evaluate": {
+      "post": {
+        "tags": [
+          "predictions"
+        ],
+        "summary": "Evaluate Prediction Endpoint",
+        "description": "保存済み BET 予測の購入候補を確定払戻と突合せし回収率等を返す.",
+        "operationId": "evaluate_prediction_endpoint_api_races__race_id__prediction_evaluate_post",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/EvaluatePredictionRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionEvaluationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -535,6 +595,145 @@
         ],
         "title": "ApiErrorDetail",
         "description": "統一エラー形式."
+      },
+      "EvaluatePredictionRequest": {
+        "properties": {
+          "prediction_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prediction Version",
+            "description": "評価対象の prediction_version。省略時は直近予測"
+          }
+        },
+        "type": "object",
+        "title": "EvaluatePredictionRequest",
+        "description": "評価モード API のリクエスト."
+      },
+      "EvaluatedTicketResult": {
+        "properties": {
+          "ticket_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Ticket Index",
+            "description": "予測レスポンス tickets 配列上のインデックス"
+          },
+          "bet_type": {
+            "type": "string",
+            "enum": [
+              "win",
+              "show",
+              "wide",
+              "quinella",
+              "exacta",
+              "trio",
+              "trifecta"
+            ],
+            "title": "Bet Type"
+          },
+          "horse_number": {
+            "type": "integer",
+            "title": "Horse Number"
+          },
+          "horse_number_2": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horse Number 2"
+          },
+          "horse_number_3": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horse Number 3"
+          },
+          "recommended_bet_unit": {
+            "type": "integer",
+            "minimum": 100.0,
+            "title": "Recommended Bet Unit",
+            "description": "評価に用いた投資額(円)"
+          },
+          "is_hit": {
+            "type": "boolean",
+            "title": "Is Hit",
+            "description": "的中したか"
+          },
+          "payout_amount_per_100": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Payout Amount Per 100",
+            "description": "100 円あたり払戻金額(JRA 形式)。不的中時は 0"
+          },
+          "return_jpy": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Return Jpy",
+            "description": "払戻金合計(円・切り捨て)"
+          },
+          "profit_jpy": {
+            "type": "integer",
+            "title": "Profit Jpy",
+            "description": "損益(円)=払戻-投資"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticket_index",
+          "bet_type",
+          "horse_number",
+          "recommended_bet_unit",
+          "is_hit",
+          "payout_amount_per_100",
+          "return_jpy",
+          "profit_jpy"
+        ],
+        "title": "EvaluatedTicketResult",
+        "description": "評価モード: 1 枚の購入候補に対する払戻突合せ結果."
+      },
+      "EvaluationResultPlace": {
+        "properties": {
+          "finish_position": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Finish Position",
+            "description": "着順"
+          },
+          "horse_number": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Horse Number",
+            "description": "馬番"
+          },
+          "horse_name": {
+            "type": "string",
+            "title": "Horse Name",
+            "description": "馬名",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "finish_position",
+          "horse_number"
+        ],
+        "title": "EvaluationResultPlace",
+        "description": "評価 UI 向け: 確定着順 1〜3 位(参考表示)."
       },
       "HTTPValidationError": {
         "properties": {
@@ -1000,6 +1199,65 @@
         "type": "object",
         "title": "PredictRaceRequest",
         "description": "予測ジョブ起動リクエスト."
+      },
+      "PredictionEvaluationResponse": {
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "title": "Race Id"
+          },
+          "prediction_version": {
+            "type": "string",
+            "title": "Prediction Version"
+          },
+          "total_stake_jpy": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Stake Jpy"
+          },
+          "total_return_jpy": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Return Jpy"
+          },
+          "total_profit_jpy": {
+            "type": "integer",
+            "title": "Total Profit Jpy"
+          },
+          "recovery_rate": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Recovery Rate",
+            "description": "回収率=total_return_jpy/total_stake_jpy。投資 0 のとき 0"
+          },
+          "result_places": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationResultPlace"
+            },
+            "type": "array",
+            "title": "Result Places",
+            "description": "確定着順 1〜3 位(参考)。DB 未取得時は空"
+          },
+          "tickets": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluatedTicketResult"
+            },
+            "type": "array",
+            "title": "Tickets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_id",
+          "prediction_version",
+          "total_stake_jpy",
+          "total_return_jpy",
+          "total_profit_jpy",
+          "recovery_rate",
+          "tickets"
+        ],
+        "title": "PredictionEvaluationResponse",
+        "description": "評価モード API のレスポンス."
       },
       "PredictionResultPayload": {
         "properties": {

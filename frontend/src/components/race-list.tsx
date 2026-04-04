@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { isSameDay, parse, setHours, setMinutes } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { formatRaceDisplayName } from "@/lib/format-utils";
 import type { RaceSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -96,7 +97,9 @@ export function RaceList({
 
   const sortedActiveRaces = useMemo(() => {
     if (!activeCourse) return [];
-    return activeCourse.races.slice().sort((a, b) => a.race_number - b.race_number);
+    return activeCourse.races
+      .slice()
+      .sort((a, b) => a.race_number - b.race_number);
   }, [activeCourse]);
 
   const isListingToday = isSameDay(
@@ -190,7 +193,9 @@ export function RaceList({
                         className="block space-y-1"
                       >
                         <div className="flex items-center gap-2">
-                          <span className="font-medium">{race.race_name}</span>
+                          <span className="font-medium">
+                            {formatRaceDisplayName(race)}
+                          </span>
                           {hasGradeBadge && (
                             <Badge
                               className={

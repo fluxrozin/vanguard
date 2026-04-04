@@ -180,12 +180,21 @@
 - errors:
   - `404 Not Found`
 
-### 4.9 `GET /api/predictions/single-race-options`
+### 4.9 `POST /api/races/{race_id}/prediction/evaluate`
+
+- 用途: 保存済み **BET** 予測の `tickets` を DB の確定払戻（`payouts`）と突合せし、払戻・損益・回収率を返す（UI 評価モード）
+- request body: `EvaluatePredictionRequest`（JSON、省略可）— `prediction_version`（`string | null`）。省略時は当該レースの直近予測を評価する
+- response: `200 OK` — `PredictionEvaluationResponse`（`total_stake_jpy`, `total_return_jpy`, `total_profit_jpy`, `recovery_rate`, `tickets` 各 `EvaluatedTicketResult`）
+- errors:
+  - `404 Not Found` — `PREDICTION_NOT_FOUND` / `PAYOUTS_NOT_FOUND`（当該レースの払戻行が 1 件も無い場合）
+  - `400 Bad Request` — `EVALUATION_NOT_APPLICABLE` / `RACE_MISMATCH`（見送り・チケット 0 件・レース不一致）
+
+### 4.10 `GET /api/predictions/single-race-options`
 
 - 用途: `single_race_opt` 用プリセット（保守/標準/分散/攻め/勝負）の取得
 - response: `200 OK` — `conservative` / `standard` / `diversify` / `aggressive` / `gamble` 各 `SingleRaceOptionPreset`（`gamble` は UI 表示「勝負」、`diversify` は UI 表示「分散」で `cover_pass_enabled=true` が既定）
 
-### 4.10 `GET /api/monitoring/weekly/progress` / `GET /api/monitoring/weekly/latest`
+### 4.11 `GET /api/monitoring/weekly/progress` / `GET /api/monitoring/weekly/latest`
 
 - 用途: 週次運用 JSON（`artifacts/monitoring/mvp_weekly/`）の閲覧
 - response: `200 OK`（要約または週次サマリオブジェクト）。ファイル未整備時は `404` 等になり得る
@@ -389,19 +398,19 @@ OpenAPI 上の正本は `/openapi.json` の `RealtimeMlDiagnostics` スキーマ
 
 `race_entries` の **`data_division` 列**は、JV-Data 系の **データ区分**を表す 1 文字（または数字 1 桁）コードとして解釈する。監査スクリプトの表示ラベルは `src/vanguard/db/jv_data_division.py` の `jv_data_division_label()` を正本とする。
 
-| 値 | 意味（JV 仕様に基づく転記。表示は `jv_data_division_label` と一致） |
-| --- | --- |
-| `0` | 該当レコード削除(提供ミス等) |
-| `1` | 出走馬名表(木曜) |
-| `2` | 出馬表(金/土曜) |
-| `3` | 速報成績(3着まで確定) |
-| `4` | 速報成績(5着まで確定) |
-| `5` | 速報成績(全馬着順確定) |
-| `6` | 速報成績(全馬着順+コーナ通過順) |
-| `7` | 成績(月曜)/確定寄りの成績区分 |
-| `9` | レース中止 |
-| `A` | 地方競馬 |
-| `B` | 海外国際レース |
+| 値  | 意味（JV 仕様に基づく転記。表示は `jv_data_division_label` と一致） |
+| --- | ------------------------------------------------------------------- |
+| `0` | 該当レコード削除(提供ミス等)                                        |
+| `1` | 出走馬名表(木曜)                                                    |
+| `2` | 出馬表(金/土曜)                                                     |
+| `3` | 速報成績(3着まで確定)                                               |
+| `4` | 速報成績(5着まで確定)                                               |
+| `5` | 速報成績(全馬着順確定)                                              |
+| `6` | 速報成績(全馬着順+コーナ通過順)                                     |
+| `7` | 成績(月曜)/確定寄りの成績区分                                       |
+| `9` | レース中止                                                          |
+| `A` | 地方競馬                                                            |
+| `B` | 海外国際レース                                                      |
 
 注意:
 
@@ -514,6 +523,7 @@ uv run python scripts/stage1_data_inventory.py
 | `GET /api/jobs/{job_id}`                                   | `200`         | `job_id`, `race_id`, `status`, `progress_pct`, `started_at`, `finished_at`, `result`/`error` が契約に従うこと                       |
 | `GET /api/races/{race_id}/prediction/latest`               | `200` / `404` | `decision`, `tickets`, `reference_tickets`, `strategy_summary`（`strategy_name`, `total_recommended_bet` 等）が契約どおりであること |
 | `GET /api/races/{race_id}/prediction/{prediction_version}` | `200` / `404` | `prediction/latest` と同一スキーマで返却されること                                                                                  |
+| `POST /api/races/{race_id}/prediction/evaluate`            | `200` / `400` / `404` | BET 予測の `tickets` と `payouts` 突合せで `PredictionEvaluationResponse` が返ること（払戻未取り込み時は `PAYOUTS_NOT_FOUND`） |
 
 ### 9.2 拡張 I/O 契約監査
 

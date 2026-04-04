@@ -21,6 +21,8 @@ type LatestPredictionResponse200 =
   ApiPaths["/api/races/{race_id}/prediction/latest"]["get"]["responses"][200]["content"]["application/json"];
 type PredictionByVersionResponse200 =
   ApiPaths["/api/races/{race_id}/prediction/{prediction_version}"]["get"]["responses"][200]["content"]["application/json"];
+type PredictionEvaluationResponse200 =
+  ApiPaths["/api/races/{race_id}/prediction/evaluate"]["post"]["responses"][200]["content"]["application/json"];
 type SingleRaceOptionPresetsResponse200 =
   ApiPaths["/api/predictions/single-race-options"]["get"]["responses"][200]["content"]["application/json"];
 type SingleRaceUiOverridesEnvelope200 =
@@ -42,6 +44,9 @@ export type ApiErrorDetail = Schemas["ApiErrorDetail"];
 export type JobStatusResponse = JobStatusResponse200;
 export type LatestPredictionResponse = LatestPredictionResponse200;
 export type PredictionByVersionResponse = PredictionByVersionResponse200;
+export type PredictionEvaluationResponse = PredictionEvaluationResponse200;
+export type EvaluatePredictionRequest = Schemas["EvaluatePredictionRequest"];
+export type EvaluatePredictionRequestInput = Partial<EvaluatePredictionRequest>;
 export type SingleRaceOptionPresetsResponse =
   SingleRaceOptionPresetsResponse200;
 export type SingleRaceOptionPreset = Schemas["SingleRaceOptionPreset"];

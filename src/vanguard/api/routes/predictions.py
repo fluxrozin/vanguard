@@ -1,16 +1,21 @@
 """予測実行関連の API エンドポイント."""
 
-from fastapi import APIRouter, HTTPException, status
+from typing import Annotated
+
+from fastapi import APIRouter, Body, HTTPException, status
 
 from vanguard.models.prediction import (
+    EvaluatePredictionRequest,
     JobStatusResponse,
     LatestPredictionResponse,
+    PredictionEvaluationResponse,
     PredictRaceAccepted,
     PredictRaceRequest,
     RefreshRaceResponse,
     SingleRaceOptionPresetsResponse,
     SingleRaceUiOverridesEnvelope,
 )
+from vanguard.services.prediction_evaluation_service import evaluate_stored_prediction
 from vanguard.services.prediction_service import (
     get_job_status,
     get_latest_prediction,
@@ -147,3 +152,47 @@ def fetch_prediction_by_version(race_id: str, prediction_version: str) -> Latest
             },
         )
     return prediction
+
+
+@router.post(
+    "/races/{race_id}/prediction/evaluate",
+    response_model=PredictionEvaluationResponse,
+)
+def evaluate_prediction_endpoint(
+    race_id: str,
+    body: Annotated[EvaluatePredictionRequest | None, Body()] = None,
+) -> PredictionEvaluationResponse:
+    """保存済み BET 予測の購入候補を確定払戻と突合せし回収率等を返す."""
+    req = body or EvaluatePredictionRequest()
+    try:
+        return evaluate_stored_prediction(race_id=race_id, prediction_version=req.prediction_version)
+    except ValueError as exc:
+        code = str(exc)
+        if code == "PREDICTION_NOT_FOUND":
+            raise HTTPException(
+                status_code=404,
+                detail={
+                    "code": "PREDICTION_NOT_FOUND",
+                    "message": "評価対象の予測が存在しない",
+                    "details": {"race_id": race_id},
+                },
+            ) from exc
+        if code == "PAYOUTS_NOT_FOUND":
+            raise HTTPException(
+                status_code=404,
+                detail={
+                    "code": "PAYOUTS_NOT_FOUND",
+                    "message": "当該レースの確定払戻がデータベースにない",
+                    "details": {"race_id": race_id},
+                },
+            ) from exc
+        if code in {"EVALUATION_NOT_APPLICABLE", "RACE_MISMATCH"}:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "code": code,
+                    "message": "評価の対象外である(見送り・チケットなし・レース不一致など)",
+                    "details": {"race_id": race_id},
+                },
+            ) from exc
+        raise

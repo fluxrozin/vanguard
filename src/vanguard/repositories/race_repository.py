@@ -71,6 +71,14 @@ class RaceInfoRow(TypedDict):
     day_number: int | None
 
 
+class ResultPlaceRow(TypedDict):
+    """確定着順 1〜3 位(評価 UI 向け)."""
+
+    finish_position: int
+    horse_number: int
+    horse_name: str
+
+
 # ---------------------------------------------------------------------------
 # SQL
 # ---------------------------------------------------------------------------
@@ -317,6 +325,55 @@ WHERE (
 ORDER BY re.horse_number
 """
 
+_SQL_RACE_RESULT_TOP_PLACES = """
+WITH entry_base AS (
+    SELECT
+        re.horse_number,
+        COALESCE(re.horse_name, '') AS horse_name,
+        re.post_final_position,
+        re.data_division
+    FROM race_entries re
+    WHERE re.race_id = %s
+      AND re.is_cancelled = false
+      AND re.exception_cd = '0'
+),
+preferred_division AS (
+    SELECT CASE
+        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '4') THEN '4'
+        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '5') THEN '5'
+        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '7') THEN '7'
+        ELSE NULL
+    END AS data_division
+)
+SELECT
+    re.post_final_position AS finish_position,
+    re.horse_number,
+    re.horse_name
+FROM entry_base re
+CROSS JOIN preferred_division pd
+WHERE re.post_final_position IS NOT NULL
+  AND re.post_final_position BETWEEN 1 AND 3
+  AND (
+    (pd.data_division IS NOT NULL AND re.data_division = pd.data_division)
+    OR (pd.data_division IS NULL AND COALESCE(re.data_division, '') <> '1')
+  )
+ORDER BY re.post_final_position
+"""
+
+_SQL_RACE_RESULT_TOP_PLACES_LEGACY = """
+SELECT
+    re.post_final_position AS finish_position,
+    re.horse_number,
+    COALESCE(re.horse_name, '') AS horse_name
+FROM race_entries re
+WHERE re.race_id = %s
+  AND re.is_cancelled = false
+  AND re.exception_cd = '0'
+  AND re.post_final_position IS NOT NULL
+  AND re.post_final_position BETWEEN 1 AND 3
+ORDER BY re.post_final_position
+"""
+
 
 def _dict_cursor(conn: psycopg2.extensions.connection) -> psycopg2.extensions.cursor:
     """RealDictCursor を返す."""
@@ -371,6 +428,35 @@ def fetch_race_entries(race_id: str) -> list[RaceEntryRow]:
     except Exception as e:
         logger.error("出馬表の取得に失敗", error=str(e), race_id=race_id)
         raise QueryError(f"出馬表の取得に失敗: {e}") from e
+
+
+def fetch_race_result_top_places(race_id: str) -> list[ResultPlaceRow]:
+    """確定着順 1〜3 位を返す(post_final_position 未取得時は空リスト)."""
+    try:
+        with get_connection() as conn, _dict_cursor(conn) as cur:
+            if not _has_column(conn, table_name="race_entries", column_name="post_final_position"):
+                return []
+            if _has_column(conn, table_name="race_entries", column_name="data_division"):
+                cur.execute(_SQL_RACE_RESULT_TOP_PLACES, (race_id,))
+            else:
+                cur.execute(_SQL_RACE_RESULT_TOP_PLACES_LEGACY, (race_id,))
+            out: list[ResultPlaceRow] = []
+            for row in cur.fetchall():
+                d = dict(row)
+                out.append(
+                    cast(
+                        ResultPlaceRow,
+                        {
+                            "finish_position": int(d["finish_position"]),
+                            "horse_number": int(d["horse_number"]),
+                            "horse_name": str(d.get("horse_name") or "").strip(),
+                        },
+                    )
+                )
+            return out
+    except Exception as e:
+        logger.error("確定着順の取得に失敗", error=str(e), race_id=race_id)
+        raise QueryError(f"確定着順の取得に失敗: {e}") from e
 
 
 def fetch_race_entry_odds_anomaly(race_id: str) -> list[RaceEntryOddsAnomalyRow]:

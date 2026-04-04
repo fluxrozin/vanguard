@@ -1,10 +1,13 @@
 import type {
   ApiErrorDetail,
+  EvaluatePredictionRequest,
+  EvaluatePredictionRequestInput,
   JobStatusResponse,
   LatestPredictionResponse,
   PredictRaceAccepted,
   PredictRaceRequestInput,
   PredictRaceRequest,
+  PredictionEvaluationResponse,
   RaceDate,
   RaceDetail,
   RaceSummary,
@@ -175,6 +178,19 @@ export function fetchPredictionByVersion(
 ): Promise<LatestPredictionResponse> {
   return fetchJson<LatestPredictionResponse>(
     `/races/${raceId}/prediction/${encodeURIComponent(predictionVersion)}`,
+  );
+}
+
+export function evaluatePrediction(
+  raceId: string,
+  req: EvaluatePredictionRequestInput = {},
+): Promise<PredictionEvaluationResponse> {
+  const body: EvaluatePredictionRequest = {
+    prediction_version: req.prediction_version ?? null,
+  };
+  return postJson<EvaluatePredictionRequest, PredictionEvaluationResponse>(
+    `/races/${raceId}/prediction/evaluate`,
+    body,
   );
 }
 

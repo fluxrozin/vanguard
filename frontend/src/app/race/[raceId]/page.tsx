@@ -4,6 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { RaceCardTable } from "@/components/race-card-table";
 import { PredictionResultCard } from "@/components/prediction-result-card";
 import {
+  evaluatePrediction,
   fetchJobStatus,
   fetchLatestPrediction,
   fetchPredictionByVersion,
@@ -30,6 +37,7 @@ import {
 } from "@/lib/format-utils";
 import type {
   LatestPredictionResponse,
+  PredictionEvaluationResponse,
   RaceDetail,
   RefreshRaceResponse,
   SingleRaceOptionPreset,
@@ -41,6 +49,11 @@ import {
   loadPredictionJobId,
   savePredictionJobId,
 } from "@/lib/prediction-job";
+import {
+  loadRacePredictUiPrefs,
+  saveRacePredictUiPrefs,
+  SINGLE_RACE_OPT_ACCORDION_VALUE,
+} from "@/lib/race-predict-ui-prefs";
 
 const MAX_JOB_POLL_ATTEMPTS = 45;
 const INITIAL_JOB_POLL_INTERVAL_MS = 500;
@@ -286,6 +299,13 @@ export default function RaceDetailPage() {
     null,
   );
   const [predictionError, setPredictionError] = useState<string | null>(null);
+  const [predictionEvaluation, setPredictionEvaluation] =
+    useState<PredictionEvaluationResponse | null>(null);
+  const [predictionEvaluationLoading, setPredictionEvaluationLoading] =
+    useState(false);
+  const [predictionEvaluationError, setPredictionEvaluationError] = useState<
+    string | null
+  >(null);
   const [pendingJobId, setPendingJobId] = useState<string | null>(null);
   const [jobNotice, setJobNotice] = useState<string | null>(null);
   const [strategyMode, setStrategyMode] =
@@ -308,6 +328,12 @@ export default function RaceDetailPage() {
     useState(false);
   const [singleRaceUiPersistenceEnabled, setSingleRaceUiPersistenceEnabled] =
     useState(false);
+  const [singleRaceAccordionValue, setSingleRaceAccordionValue] =
+    useState<string>(SINGLE_RACE_OPT_ACCORDION_VALUE);
+  const [racePredictLocalPrefsReady, setRacePredictLocalPrefsReady] =
+    useState(false);
+  const singleRacePresetFormsRef = useRef(singleRacePresetForms);
+  singleRacePresetFormsRef.current = singleRacePresetForms;
   const patchSingleRaceOptions = useCallback(
     (patch: Partial<SingleRaceOptionForm>) => {
       setSingleRaceOptions((prev) => {
@@ -397,6 +423,40 @@ export default function RaceDetailPage() {
   }, []);
 
   useEffect(() => {
+    if (!singleRacePresetsHydrated) {
+      return;
+    }
+    const prefs = loadRacePredictUiPrefs();
+    if (prefs) {
+      setStrategyMode(prefs.strategy_mode);
+      setSingleRacePreset(prefs.single_race_preset);
+      setSingleRaceAccordionValue(prefs.single_race_accordion);
+      const forms = singleRacePresetFormsRef.current;
+      setSingleRaceOptions({ ...forms[prefs.single_race_preset] });
+    }
+    setRacePredictLocalPrefsReady(true);
+  }, [singleRacePresetsHydrated]);
+
+  useEffect(() => {
+    if (!racePredictLocalPrefsReady) {
+      return;
+    }
+    saveRacePredictUiPrefs({
+      strategy_mode: strategyMode,
+      single_race_preset: singleRacePreset,
+      single_race_accordion:
+        singleRaceAccordionValue === SINGLE_RACE_OPT_ACCORDION_VALUE
+          ? SINGLE_RACE_OPT_ACCORDION_VALUE
+          : "",
+    });
+  }, [
+    racePredictLocalPrefsReady,
+    strategyMode,
+    singleRacePreset,
+    singleRaceAccordionValue,
+  ]);
+
+  useEffect(() => {
     if (!singleRacePresetsHydrated || !singleRaceUiPersistenceEnabled) {
       return;
     }
@@ -468,6 +528,12 @@ export default function RaceDetailPage() {
       canceled = true;
     };
   }, [raceId, predictionVersionFromUrl]);
+
+  useEffect(() => {
+    setPredictionEvaluation(null);
+    setPredictionEvaluationError(null);
+    setPredictionEvaluationLoading(false);
+  }, [prediction?.prediction_version, raceId]);
 
   const replaceQueryParams = useCallback(
     (updates: Record<string, string | null>): void => {
@@ -674,6 +740,30 @@ export default function RaceDetailPage() {
     singleRaceOptionError,
   ]);
 
+  const onEvaluatePrediction = useCallback(async (): Promise<void> => {
+    if (!raceId || !prediction || prediction.decision !== "BET") {
+      return;
+    }
+    if (prediction.tickets.length === 0) {
+      return;
+    }
+    setPredictionEvaluation(null);
+    setPredictionEvaluationError(null);
+    setPredictionEvaluationLoading(true);
+    try {
+      const res = await evaluatePrediction(raceId, {
+        prediction_version: prediction.prediction_version,
+      });
+      setPredictionEvaluation(res);
+    } catch (e) {
+      setPredictionEvaluationError(
+        getErrorMessage(e, "評価の取得に失敗しました"),
+      );
+    } finally {
+      setPredictionEvaluationLoading(false);
+    }
+  }, [raceId, prediction]);
+
   if (loading) {
     return (
       <div className="space-y-4">
@@ -750,7 +840,13 @@ export default function RaceDetailPage() {
       </div>
 
       {prediction && (
-        <PredictionResultCard prediction={prediction} race={race} />
+        <PredictionResultCard
+          prediction={prediction}
+          race={race}
+          predictionEvaluation={predictionEvaluation}
+          predictionEvaluationLoading={predictionEvaluationLoading}
+          predictionEvaluationError={predictionEvaluationError}
+        />
       )}
 
       <Card>
@@ -784,237 +880,261 @@ export default function RaceDetailPage() {
                 単体レース最適化
               </Button>
             </div>
-            <p className="text-muted-foreground text-xs">
-              {strategyMode === "single_race_opt"
-                ? "単体レース最適化: このレース単体の期待利益を重視して点数を選抜する。「分散」は残予算で相関を抑えたカバー券を追加し得る"
-                : "長期運用: 週次運用と同系統のリスク制御を優先して点数を選抜する"}
-            </p>
           </div>
           {strategyMode === "single_race_opt" && (
-            <div className="space-y-2 rounded-md border p-3">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium">
+            <Accordion
+              type="single"
+              collapsible
+              value={
+                singleRaceAccordionValue === ""
+                  ? undefined
+                  : singleRaceAccordionValue
+              }
+              onValueChange={(next) =>
+                setSingleRaceAccordionValue(next === undefined ? "" : next)
+              }
+              disabled={predicting}
+              className="rounded-md border px-3"
+            >
+              <AccordionItem
+                value={SINGLE_RACE_OPT_ACCORDION_VALUE}
+                className="border-none"
+              >
+                <AccordionTrigger className="hover:no-underline">
                   単体レース最適化オプション
-                </p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={predicting}
-                  onClick={() => {
-                    const key = singleRacePreset;
-                    const defaults = {
-                      ...singleRacePresetDefaultsRef.current[key],
-                    };
-                    setSingleRacePresetForms((prev) => ({
-                      ...prev,
-                      [key]: defaults,
-                    }));
-                    setSingleRaceOptions(defaults);
-                  }}
-                >
-                  デフォルトに戻す
-                </Button>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={
-                    singleRacePreset === "conservative" ? "default" : "outline"
-                  }
-                  disabled={predicting}
-                  onClick={() => {
-                    setSingleRacePreset("conservative");
-                    setSingleRaceOptions({
-                      ...singleRacePresetForms.conservative,
-                    });
-                  }}
-                >
-                  保守
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={
-                    singleRacePreset === "standard" ? "default" : "outline"
-                  }
-                  disabled={predicting}
-                  onClick={() => {
-                    setSingleRacePreset("standard");
-                    setSingleRaceOptions({ ...singleRacePresetForms.standard });
-                  }}
-                >
-                  標準
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={
-                    singleRacePreset === "diversify" ? "default" : "outline"
-                  }
-                  disabled={predicting}
-                  onClick={() => {
-                    setSingleRacePreset("diversify");
-                    setSingleRaceOptions({
-                      ...singleRacePresetForms.diversify,
-                    });
-                  }}
-                >
-                  分散
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={
-                    singleRacePreset === "aggressive" ? "default" : "outline"
-                  }
-                  disabled={predicting}
-                  onClick={() => {
-                    setSingleRacePreset("aggressive");
-                    setSingleRaceOptions({
-                      ...singleRacePresetForms.aggressive,
-                    });
-                  }}
-                >
-                  攻め
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={
-                    singleRacePreset === "gamble" ? "default" : "outline"
-                  }
-                  disabled={predicting}
-                  onClick={() => {
-                    setSingleRacePreset("gamble");
-                    setSingleRaceOptions({
-                      ...singleRacePresetForms.gamble,
-                    });
-                  }}
-                >
-                  勝負
-                </Button>
-              </div>
-              <div className="grid gap-2 sm:grid-cols-2">
-                <label className="text-muted-foreground flex flex-col gap-1 text-xs">
-                  レース予算(円)
-                  <input
-                    type="number"
-                    min={100}
-                    step={100}
-                    value={singleRaceOptions.max_bet_per_race}
-                    onChange={(event) => {
-                      patchSingleRaceOptions({
-                        max_bet_per_race: event.target.value,
-                      });
-                    }}
-                    disabled={predicting}
-                    className="rounded-md border px-2 py-1 text-sm"
-                  />
-                </label>
-                <label className="text-muted-foreground flex flex-col gap-1 text-xs">
-                  総点数上限
-                  <input
-                    type="number"
-                    min={1}
-                    step={1}
-                    value={singleRaceOptions.max_tickets_total}
-                    onChange={(event) => {
-                      patchSingleRaceOptions({
-                        max_tickets_total: event.target.value,
-                      });
-                    }}
-                    disabled={predicting}
-                    className="rounded-md border px-2 py-1 text-sm"
-                  />
-                </label>
-                <label className="text-muted-foreground flex flex-col gap-1 text-xs">
-                  券種別点数上限
-                  <input
-                    type="number"
-                    min={1}
-                    step={1}
-                    value={singleRaceOptions.max_tickets_per_bet_type}
-                    onChange={(event) => {
-                      patchSingleRaceOptions({
-                        max_tickets_per_bet_type: event.target.value,
-                      });
-                    }}
-                    disabled={predicting}
-                    className="rounded-md border px-2 py-1 text-sm"
-                  />
-                </label>
-                <label className="text-muted-foreground flex flex-col gap-1 text-xs">
-                  最低 ERI
-                  <input
-                    type="number"
-                    min={0}
-                    step={0.01}
-                    value={singleRaceOptions.min_expected_return_index}
-                    onChange={(event) => {
-                      patchSingleRaceOptions({
-                        min_expected_return_index: event.target.value,
-                      });
-                    }}
-                    disabled={predicting}
-                    className="rounded-md border px-2 py-1 text-sm"
-                  />
-                </label>
-                <label className="text-muted-foreground flex flex-col gap-1 text-xs">
-                  券種別比率上限(0-1)
-                  <input
-                    type="number"
-                    min={0}
-                    max={1}
-                    step={0.01}
-                    value={singleRaceOptions.max_share_per_bet_type}
-                    onChange={(event) => {
-                      patchSingleRaceOptions({
-                        max_share_per_bet_type: event.target.value,
-                      });
-                    }}
-                    disabled={predicting}
-                    className="rounded-md border px-2 py-1 text-sm"
-                  />
-                </label>
-                <label className="text-muted-foreground flex flex-col gap-1 text-xs">
-                  最低期待利益(円)
-                  <input
-                    type="number"
-                    min={0}
-                    step={10}
-                    value={singleRaceOptions.min_total_expected_profit_jpy}
-                    onChange={(event) => {
-                      patchSingleRaceOptions({
-                        min_total_expected_profit_jpy: event.target.value,
-                      });
-                    }}
-                    disabled={predicting}
-                    className="rounded-md border px-2 py-1 text-sm"
-                  />
-                </label>
-                <label className="text-muted-foreground flex cursor-pointer items-center gap-2 text-xs sm:col-span-2">
-                  <input
-                    type="checkbox"
-                    checked={singleRaceOptions.cover_pass_enabled}
-                    onChange={(event) => {
-                      patchSingleRaceOptions({
-                        cover_pass_enabled: event.target.checked,
-                      });
-                    }}
-                    disabled={predicting}
-                    className="size-4 rounded border"
-                  />
-                  残予算でカバー通過（複勝・ワイド等を優先。馬単の同一2着は原則抑止、高ERI時のみ追加し得る）
-                </label>
-              </div>
-              {singleRaceOptionError && (
-                <p className="text-xs text-amber-700">
-                  {singleRaceOptionError}
-                </p>
-              )}
-            </div>
+                </AccordionTrigger>
+                <AccordionContent className="space-y-2">
+                  <div className="flex justify-end">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={predicting}
+                      onClick={() => {
+                        const key = singleRacePreset;
+                        const defaults = {
+                          ...singleRacePresetDefaultsRef.current[key],
+                        };
+                        setSingleRacePresetForms((prev) => ({
+                          ...prev,
+                          [key]: defaults,
+                        }));
+                        setSingleRaceOptions(defaults);
+                      }}
+                    >
+                      デフォルトに戻す
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={
+                        singleRacePreset === "conservative"
+                          ? "default"
+                          : "outline"
+                      }
+                      disabled={predicting}
+                      onClick={() => {
+                        setSingleRacePreset("conservative");
+                        setSingleRaceOptions({
+                          ...singleRacePresetForms.conservative,
+                        });
+                      }}
+                    >
+                      保守
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={
+                        singleRacePreset === "standard" ? "default" : "outline"
+                      }
+                      disabled={predicting}
+                      onClick={() => {
+                        setSingleRacePreset("standard");
+                        setSingleRaceOptions({
+                          ...singleRacePresetForms.standard,
+                        });
+                      }}
+                    >
+                      標準
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={
+                        singleRacePreset === "diversify" ? "default" : "outline"
+                      }
+                      disabled={predicting}
+                      onClick={() => {
+                        setSingleRacePreset("diversify");
+                        setSingleRaceOptions({
+                          ...singleRacePresetForms.diversify,
+                        });
+                      }}
+                    >
+                      分散
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={
+                        singleRacePreset === "aggressive"
+                          ? "default"
+                          : "outline"
+                      }
+                      disabled={predicting}
+                      onClick={() => {
+                        setSingleRacePreset("aggressive");
+                        setSingleRaceOptions({
+                          ...singleRacePresetForms.aggressive,
+                        });
+                      }}
+                    >
+                      攻め
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={
+                        singleRacePreset === "gamble" ? "default" : "outline"
+                      }
+                      disabled={predicting}
+                      onClick={() => {
+                        setSingleRacePreset("gamble");
+                        setSingleRaceOptions({
+                          ...singleRacePresetForms.gamble,
+                        });
+                      }}
+                    >
+                      勝負
+                    </Button>
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <label className="text-muted-foreground flex flex-col gap-1 text-xs">
+                      レース予算(円)
+                      <input
+                        type="number"
+                        min={100}
+                        step={100}
+                        value={singleRaceOptions.max_bet_per_race}
+                        onChange={(event) => {
+                          patchSingleRaceOptions({
+                            max_bet_per_race: event.target.value,
+                          });
+                        }}
+                        disabled={predicting}
+                        className="rounded-md border px-2 py-1 text-sm"
+                      />
+                    </label>
+                    <label className="text-muted-foreground flex flex-col gap-1 text-xs">
+                      総点数上限
+                      <input
+                        type="number"
+                        min={1}
+                        step={1}
+                        value={singleRaceOptions.max_tickets_total}
+                        onChange={(event) => {
+                          patchSingleRaceOptions({
+                            max_tickets_total: event.target.value,
+                          });
+                        }}
+                        disabled={predicting}
+                        className="rounded-md border px-2 py-1 text-sm"
+                      />
+                    </label>
+                    <label className="text-muted-foreground flex flex-col gap-1 text-xs">
+                      券種別点数上限
+                      <input
+                        type="number"
+                        min={1}
+                        step={1}
+                        value={singleRaceOptions.max_tickets_per_bet_type}
+                        onChange={(event) => {
+                          patchSingleRaceOptions({
+                            max_tickets_per_bet_type: event.target.value,
+                          });
+                        }}
+                        disabled={predicting}
+                        className="rounded-md border px-2 py-1 text-sm"
+                      />
+                    </label>
+                    <label className="text-muted-foreground flex flex-col gap-1 text-xs">
+                      最低 ERI
+                      <input
+                        type="number"
+                        min={0}
+                        step={0.01}
+                        value={singleRaceOptions.min_expected_return_index}
+                        onChange={(event) => {
+                          patchSingleRaceOptions({
+                            min_expected_return_index: event.target.value,
+                          });
+                        }}
+                        disabled={predicting}
+                        className="rounded-md border px-2 py-1 text-sm"
+                      />
+                    </label>
+                    <label className="text-muted-foreground flex flex-col gap-1 text-xs">
+                      券種別比率上限(0-1)
+                      <input
+                        type="number"
+                        min={0}
+                        max={1}
+                        step={0.01}
+                        value={singleRaceOptions.max_share_per_bet_type}
+                        onChange={(event) => {
+                          patchSingleRaceOptions({
+                            max_share_per_bet_type: event.target.value,
+                          });
+                        }}
+                        disabled={predicting}
+                        className="rounded-md border px-2 py-1 text-sm"
+                      />
+                    </label>
+                    <label className="text-muted-foreground flex flex-col gap-1 text-xs">
+                      最低期待利益(円)
+                      <input
+                        type="number"
+                        min={0}
+                        step={10}
+                        value={singleRaceOptions.min_total_expected_profit_jpy}
+                        onChange={(event) => {
+                          patchSingleRaceOptions({
+                            min_total_expected_profit_jpy: event.target.value,
+                          });
+                        }}
+                        disabled={predicting}
+                        className="rounded-md border px-2 py-1 text-sm"
+                      />
+                    </label>
+                    <label className="text-muted-foreground flex cursor-pointer items-center gap-2 text-xs sm:col-span-2">
+                      <input
+                        type="checkbox"
+                        checked={singleRaceOptions.cover_pass_enabled}
+                        onChange={(event) => {
+                          patchSingleRaceOptions({
+                            cover_pass_enabled: event.target.checked,
+                          });
+                        }}
+                        disabled={predicting}
+                        className="size-4 rounded border"
+                      />
+                      残予算でカバー通過
+                      <span className="hidden sm:inline">
+                        （複勝・ワイド等を優先。馬単の同一2着は原則抑止、高ERI時のみ追加し得る）
+                      </span>
+                    </label>
+                  </div>
+                  {singleRaceOptionError && (
+                    <p className="text-xs text-amber-700">
+                      {singleRaceOptionError}
+                    </p>
+                  )}
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
           )}
           <div className="flex flex-wrap gap-2">
             <Button
@@ -1025,6 +1145,17 @@ export default function RaceDetailPage() {
             >
               {predicting ? "データ更新・予測中..." : "予測実行"}
             </Button>
+            {prediction?.decision === "BET" &&
+              prediction.tickets.length > 0 && (
+                <Button
+                  type="button"
+                  onClick={() => void onEvaluatePrediction()}
+                  disabled={predicting || predictionEvaluationLoading}
+                  variant="secondary"
+                >
+                  {predictionEvaluationLoading ? "評価中..." : "評価実行"}
+                </Button>
+              )}
           </div>
 
           {refreshInfo && (
