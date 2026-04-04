@@ -248,6 +248,7 @@ def test_refresh_predict_and_latest_flow(monkeypatch) -> None:
     assert job_body["result"]["strategy_summary"]["budget_per_day"] == 30000
     assert job_body["result"]["strategy_summary"]["strategy_mode"] == "long_horizon"
     assert job_body["result"]["strategy_summary"]["objective_name"] == "long_horizon_survivability"
+    assert job_body["result"]["single_race_applied_options"] is None
     wide_tickets = [t for t in job_body["result"]["tickets"] if t["bet_type"] == "wide"]
     assert all(t.get("horse_number_2") is not None for t in wide_tickets)
 
@@ -269,6 +270,7 @@ def test_refresh_predict_and_latest_flow(monkeypatch) -> None:
     assert len(latest_body["tickets"]) >= 1
     assert latest_body["strategy_summary"]["strategy_mode"] == "long_horizon"
     assert latest_body["strategy_summary"]["objective_name"] == "long_horizon_survivability"
+    assert latest_body["single_race_applied_options"] is None
 
     version_res = client.get(f"/api/races/{race_id}/prediction/{latest_body['prediction_version']}")
     assert version_res.status_code == 200
@@ -566,6 +568,14 @@ def test_predict_accepts_single_race_mode_and_reflects_summary(monkeypatch) -> N
     assert summary["strategy_mode"] == "single_race_opt"
     assert summary["objective_name"] == "single_race_ev_max"
     assert summary["budget_per_race"] == 1800
+    applied = job_res.json()["result"]["single_race_applied_options"]
+    assert applied is not None
+    assert applied["max_bet_per_race"] == 1800
+    assert applied["max_tickets_total"] == 3
+    assert applied["max_tickets_per_bet_type"] == 2
+    assert applied["min_expected_return_index"] == 1.01
+    assert applied["max_share_per_bet_type"] == 0.7
+    assert applied["min_total_expected_profit_jpy"] == 0
 
 
 def test_build_prediction_payload_single_race_mode_applies_constraints(monkeypatch) -> None:
@@ -645,6 +655,10 @@ def test_build_prediction_payload_single_race_mode_applies_constraints(monkeypat
     assert payload.strategy_summary.strategy_mode == "single_race_opt"
     assert payload.strategy_summary.objective_name == "single_race_ev_max"
     assert payload.strategy_summary.objective_score is not None
+    assert payload.single_race_applied_options is not None
+    assert payload.single_race_applied_options.max_bet_per_race == 3000
+    assert payload.single_race_applied_options.max_tickets_total == 2
+    assert payload.single_race_applied_options.max_tickets_per_bet_type == 1
 
 
 def test_build_prediction_payload_single_race_mode_budget_is_independent_from_long_horizon_cap(
