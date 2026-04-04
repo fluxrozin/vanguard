@@ -350,6 +350,10 @@ class PredictionResultPayload(BaseModel):
         default=None,
         description="単体レース最適化実行時の UI プリセット。long_horizon または未送信時は null",
     )
+    single_race_applied_options: SingleRaceOptionPreset | None = Field(
+        default=None,
+        description="単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null",
+    )
 
 
 class JobStatusResponse(BaseModel):
@@ -412,4 +416,8 @@ class LatestPredictionResponse(BaseModel):
     single_race_preset: SingleRacePresetKey | None = Field(
         default=None,
         description="単体レース最適化実行時の UI プリセット。long_horizon または旧データ時は null",
+    )
+    single_race_applied_options: SingleRaceOptionPreset | None = Field(
+        default=None,
+        description="単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null",
     )

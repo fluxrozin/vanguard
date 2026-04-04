@@ -1159,6 +1159,17 @@
             ],
             "title": "Single Race Preset",
             "description": "単体レース最適化実行時の UI プリセット。long_horizon または旧データ時は null"
+          },
+          "single_race_applied_options": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SingleRaceOptionPreset"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null"
           }
         },
         "type": "object",
@@ -1628,6 +1639,17 @@
             ],
             "title": "Single Race Preset",
             "description": "単体レース最適化実行時の UI プリセット。long_horizon または未送信時は null"
+          },
+          "single_race_applied_options": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SingleRaceOptionPreset"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null"
           }
         },
         "type": "object",

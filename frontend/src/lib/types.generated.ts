@@ -522,6 +522,10 @@ export interface components {
       single_race_preset?:
         | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
         | null;
+      /** @description 単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null */
+      single_race_applied_options?:
+        | components["schemas"]["SingleRaceOptionPreset"]
+        | null;
     };
     /**
      * PredictRaceAccepted
@@ -699,6 +703,10 @@ export interface components {
        */
       single_race_preset?:
         | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
+        | null;
+      /** @description 単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null */
+      single_race_applied_options?:
+        | components["schemas"]["SingleRaceOptionPreset"]
         | null;
     };
     /**

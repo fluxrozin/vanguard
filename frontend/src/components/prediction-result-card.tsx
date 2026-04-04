@@ -23,6 +23,7 @@ import type {
   LatestPredictionResponse,
   PredictionEvaluationResponse,
   RaceDetail,
+  SingleRaceOptionPreset,
 } from "@/lib/types";
 
 type ExtendedStrategySummary = LatestPredictionResponse["strategy_summary"] & {
@@ -868,6 +869,62 @@ function StrategySummarySection({
   );
 }
 
+function SingleRaceAppliedOptionsPanel({
+  options,
+}: {
+  options: SingleRaceOptionPreset;
+}) {
+  const rows: { label: string; value: string }[] = [
+    {
+      label: "レース予算上限(第1段)",
+      value: `${options.max_bet_per_race.toLocaleString()}円`,
+    },
+    { label: "総点数上限", value: String(options.max_tickets_total) },
+    {
+      label: "券種別点数上限",
+      value: String(options.max_tickets_per_bet_type),
+    },
+    {
+      label: "最低 ERI",
+      value: options.min_expected_return_index.toFixed(3),
+    },
+    {
+      label: "券種別比率上限",
+      value: options.max_share_per_bet_type.toFixed(2),
+    },
+    {
+      label: "最低期待利益",
+      value: `${options.min_total_expected_profit_jpy.toLocaleString()}円`,
+    },
+    {
+      label: "残予算でカバー通過",
+      value: options.cover_pass_enabled ? "ON" : "OFF",
+    },
+    {
+      label: "カバー上乗せ予算",
+      value: `${options.cover_pass_extra_budget_jpy.toLocaleString()}円`,
+    },
+  ];
+  return (
+    <div className="rounded-md border border-dashed border-slate-300 bg-slate-50/60 p-3 dark:border-slate-600 dark:bg-slate-900/30">
+      <p className="mb-2 text-sm font-semibold">単体最適化の適用条件</p>
+      <div className="space-y-1 text-xs">
+        {rows.map((row) => (
+          <div
+            key={row.label}
+            className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5"
+          >
+            <span className="text-muted-foreground">{row.label}</span>
+            <span className="font-mono font-medium tabular-nums">
+              {row.value}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function PredictionResultCard({
   prediction,
   race,
@@ -985,6 +1042,11 @@ export function PredictionResultCard({
           )}
         </div>
         <StrategySummarySection summary={prediction.strategy_summary} />
+        {prediction.single_race_applied_options != null ? (
+          <SingleRaceAppliedOptionsPanel
+            options={prediction.single_race_applied_options}
+          />
+        ) : null}
         <RealtimeMlDiagnosticsNotice
           diagnostics={prediction.realtime_ml_diagnostics}
         />

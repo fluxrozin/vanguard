@@ -313,6 +313,20 @@ def _apply_single_race_overrides(
     return params.model_copy(update=update_fields)
 
 
+def _single_race_applied_options_from_params(*, params: PortfolioParams) -> SingleRaceOptionPreset:
+    """単体レース最適化に用いた ``PortfolioParams`` から、実際に適用した制約を API 向けに組み立てる."""
+    return SingleRaceOptionPreset(
+        max_bet_per_race=max(100, int(params.single_race_max_bet_per_race)),
+        max_tickets_total=max(1, int(params.single_race_max_tickets_total)),
+        max_tickets_per_bet_type=max(1, int(params.single_race_max_tickets_per_bet_type)),
+        min_expected_return_index=max(0.0, float(params.single_race_min_expected_return_index)),
+        max_share_per_bet_type=min(max(0.0, float(params.single_race_max_share_per_bet_type)), 1.0),
+        min_total_expected_profit_jpy=max(0, int(params.single_race_min_total_expected_profit_jpy)),
+        cover_pass_enabled=bool(params.single_race_cover_pass_enabled),
+        cover_pass_extra_budget_jpy=max(0, int(params.single_race_cover_pass_extra_budget_jpy)),
+    )
+
+
 def _load_portfolio_params() -> PortfolioParams:
     """最適化済みポートフォリオパラメータをロードする."""
     global _portfolio_params_cache
@@ -1562,6 +1576,7 @@ def start_prediction_job(
             strategy_summary=payload.strategy_summary,
             bet_recommendation_stars=payload.bet_recommendation_stars,
             single_race_preset=payload.single_race_preset,
+            single_race_applied_options=payload.single_race_applied_options,
         )
         with _store_lock:
             _jobs[job_id] = JobStatusResponse(
@@ -1732,6 +1747,9 @@ def _build_prediction_payload(
     params = _load_portfolio_params()
     if strategy_mode == "single_race_opt":
         params = _apply_single_race_overrides(params=params, overrides=single_race_overrides)
+    single_race_applied_options: SingleRaceOptionPreset | None = (
+        _single_race_applied_options_from_params(params=params) if strategy_mode == "single_race_opt" else None
+    )
     objective_name = _resolve_objective_name(strategy_mode=strategy_mode)
     objective_score: float | None = None
     fallback_used = False
@@ -1871,6 +1889,7 @@ def _build_prediction_payload(
             budget_per_day=budget_per_day,
             strategy_mode=strategy_mode,
             single_race_preset=single_race_preset_for_response,
+            single_race_applied_options=single_race_applied_options,
         )
 
     if candidate_tickets:
@@ -2000,6 +2019,7 @@ def _build_prediction_payload(
             strategy_summary=summary,
             bet_recommendation_stars=bet_recommendation_stars,
             single_race_preset=single_race_preset_for_response,
+            single_race_applied_options=single_race_applied_options,
         )
 
     entries_with_odds = [x for x in detail.entries if x.odds is not None]
@@ -2022,6 +2042,7 @@ def _build_prediction_payload(
                 budget_per_day=budget_per_day,
                 strategy_mode=strategy_mode,
                 single_race_preset=single_race_preset_for_response,
+                single_race_applied_options=single_race_applied_options,
             )
         target_entries = list(detail.entries)
         fallback_used = True
@@ -2040,6 +2061,7 @@ def _build_prediction_payload(
             budget_per_day=budget_per_day,
             strategy_mode=strategy_mode,
             single_race_preset=single_race_preset_for_response,
+            single_race_applied_options=single_race_applied_options,
         )
 
     runners: list[tuple[int, str, float, float, float | None]] = []
@@ -2198,6 +2220,7 @@ def _build_prediction_payload(
         strategy_summary=summary,
         bet_recommendation_stars=bet_recommendation_stars,
         single_race_preset=single_race_preset_for_response,
+        single_race_applied_options=single_race_applied_options,
     )
 
 
@@ -2341,6 +2364,7 @@ def _build_no_bet_payload(
     budget_per_day: int,
     strategy_mode: StrategyMode = "long_horizon",
     single_race_preset: SingleRacePresetKey | None = None,
+    single_race_applied_options: SingleRaceOptionPreset | None = None,
 ) -> PredictionResultPayload:
     reason_code_by_bet_type: dict[BetType, NoBetReasonCode] = {bet_type: reason_code for bet_type in ALL_BET_TYPES}
     diag = realtime_ml_diagnostics if realtime_ml_diagnostics is not None else RealtimeMlDiagnostics()
@@ -2379,4 +2403,5 @@ def _build_no_bet_payload(
         strategy_summary=summary,
         bet_recommendation_stars=0,
         single_race_preset=single_race_preset,
+        single_race_applied_options=single_race_applied_options,
     )

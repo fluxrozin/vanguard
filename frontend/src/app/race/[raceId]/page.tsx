@@ -745,6 +745,8 @@ export default function RaceDetailPage() {
               strategy_summary: status.result.strategy_summary,
               bet_recommendation_stars: status.result.bet_recommendation_stars,
               single_race_preset: status.result.single_race_preset ?? null,
+              single_race_applied_options:
+                status.result.single_race_applied_options ?? null,
             });
             setPredictionError(null);
             setJobNotice(null);
