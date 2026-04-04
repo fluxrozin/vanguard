@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+from dataclasses import dataclass
 from pathlib import Path
 from threading import Lock
 from typing import Any
@@ -24,6 +25,19 @@ from vanguard.services.realtime_features import build_single_race_features
 logger = structlog.get_logger()
 
 _MODELS_DIR_ENV_KEY = "VANGUARD_MODELS_DIR"
+
+
+@dataclass(frozen=True, slots=True)
+class RealtimeMlEngineResult:
+    """リアルタイム ML 1 レース推論の結果. 失敗時も理由を保持する."""
+
+    predictions: list[tuple[int, float]] | None
+    failure_code: str | None = None
+    failure_message: str | None = None
+    failure_detail_code: str | None = None
+    failure_detail_message: str | None = None
+
+
 _MODELS_DIR_DEFAULT = "artifacts/models"
 
 _engine_lock = Lock()
@@ -184,25 +198,48 @@ def get_bet_type_calibrators() -> BetTypeCalibrators | None:
         return _cached_calibrators
 
 
-def predict_race(race_id: str) -> list[tuple[int, float]] | None:
+def predict_race(race_id: str) -> RealtimeMlEngineResult:
     """1 レースに対してリアルタイム ML 推論を実行する.
 
     Returns:
-        (horse_number, pred_proba) のリスト。モデル未保存やエラー時は None。
+        成功時は predictions に (horse_number, pred_proba) のリスト。
+        失敗時は predictions が None で failure_code / failure_message が埋まる。
     """
     engine = _load_engine()
     if engine is None:
-        return None
+        model_path = _resolve_models_dir() / "stage1_model.joblib"
+        return RealtimeMlEngineResult(
+            predictions=None,
+            failure_code="engine_unavailable",
+            failure_message=(
+                f"推論モデルが未配置または読み込めない。期待パス: {model_path} (VANGUARD_MODELS_DIR を確認すること)"
+            ),
+        )
 
     try:
-        feat_df = build_single_race_features(race_id)
+        built = build_single_race_features(race_id)
     except Exception:
         logger.warning("特徴量生成に失敗", race_id=race_id, exc_info=True)
-        return None
+        return RealtimeMlEngineResult(
+            predictions=None,
+            failure_code="feature_build_failed",
+            failure_message="特徴量生成中にエラーが発生した (DB 接続・レースデータ・出走表を確認すること)",
+        )
 
+    feat_df = built.frame
     if feat_df is None or feat_df.empty:
-        logger.warning("特徴量 DataFrame が空", race_id=race_id)
-        return None
+        logger.warning(
+            "特徴量 DataFrame が空",
+            race_id=race_id,
+            empty_detail_code=built.empty_detail_code,
+        )
+        return RealtimeMlEngineResult(
+            predictions=None,
+            failure_code="empty_features",
+            failure_message="特徴量が空のため推論できない (対象レースのデータ欠損の可能性がある)",
+            failure_detail_code=built.empty_detail_code,
+            failure_detail_message=built.empty_detail_message,
+        )
 
     feat_df = _apply_target_encoding(feat_df, engine)
 
@@ -219,7 +256,11 @@ def predict_race(race_id: str) -> list[tuple[int, float]] | None:
         raw_lgbm = engine.lgbm_model.predict_proba(x)[:, 1]
     except Exception:
         logger.warning("モデル推論に失敗", race_id=race_id, exc_info=True)
-        return None
+        return RealtimeMlEngineResult(
+            predictions=None,
+            failure_code="inference_failed",
+            failure_message=("モデル推論 (predict_proba) に失敗した (特徴量列と学習時の不一致などを確認すること)"),
+        )
 
     raw_proba = raw_lgbm
     if engine.ranking_ranker is not None and engine.ranking_aux_mode == "blend" and engine.ranking_aux_weight > 0.01:
@@ -238,7 +279,7 @@ def predict_race(race_id: str) -> list[tuple[int, float]] | None:
     horse_numbers = feat_df["horse_number"].astype(int).tolist()
     results = list(zip(horse_numbers, calibrated.tolist(), strict=True))
     logger.info("リアルタイム推論完了", race_id=race_id, n_entries=len(results))
-    return results
+    return RealtimeMlEngineResult(predictions=results, failure_code=None, failure_message=None)
 
 
 def _apply_target_encoding(df: pd.DataFrame, engine: _InferenceEngineState) -> pd.DataFrame:

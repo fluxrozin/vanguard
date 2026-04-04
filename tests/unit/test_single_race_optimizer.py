@@ -5,7 +5,11 @@ from __future__ import annotations
 import pytest
 
 from vanguard.analysis.portfolio_simulator import PortfolioParams
-from vanguard.analysis.single_race_optimizer import optimize_single_race_tickets, optimize_single_race_tickets_milp
+from vanguard.analysis.single_race_optimizer import (
+    optimize_single_race_tickets,
+    optimize_single_race_tickets_milp,
+    scale_single_race_selected_stakes,
+)
 from vanguard.models.prediction import BetType, PredictionTicket
 
 
@@ -128,6 +132,36 @@ def test_single_race_horse_share_cap_blocks_over_exposure_in_greedy() -> None:
         if ticket.horse_number == 1 or ticket.horse_number_2 == 1 or ticket.horse_number_3 == 1
     )
     assert horse_1_exposure <= 200
+
+
+def test_scale_single_race_selected_stakes_fills_budget_when_under_cap() -> None:
+    """採用後の合計がレース予算を下回るとき、比例拡大で上限に近づけること."""
+    params = PortfolioParams(
+        single_race_max_share_per_bet_type=1.0,
+        single_race_max_share_per_horse=1.0,
+        kelly_max_bet_per_ticket=5000,
+    )
+    tickets = [
+        _ticket(horse_number=1, eri=1.1, bet=600),
+        _ticket(horse_number=2, eri=1.08, bet=600),
+    ]
+    scaled = scale_single_race_selected_stakes(tickets, params=params, budget_cap=5000)
+    assert sum(t.recommended_bet_unit for t in scaled) <= 5000
+    assert sum(t.recommended_bet_unit for t in scaled) > 1200
+    assert scaled[0].recommended_bet_unit == scaled[1].recommended_bet_unit
+
+
+def test_scale_single_race_selected_stakes_respects_kelly_max_per_ticket() -> None:
+    """1枚あたりの拡大は kelly_max_bet_per_ticket を超えないこと."""
+    params = PortfolioParams(
+        single_race_max_share_per_bet_type=1.0,
+        single_race_max_share_per_horse=1.0,
+        kelly_max_bet_per_ticket=1000,
+    )
+    tickets = [_ticket(horse_number=1, eri=1.1, bet=500), _ticket(horse_number=2, eri=1.09, bet=500)]
+    scaled = scale_single_race_selected_stakes(tickets, params=params, budget_cap=5000)
+    assert all(t.recommended_bet_unit <= 1000 for t in scaled)
+    assert sum(t.recommended_bet_unit for t in scaled) == 2000
 
 
 def test_single_race_horse_share_cap_blocks_over_exposure_in_milp() -> None:

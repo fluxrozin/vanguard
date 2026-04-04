@@ -6,7 +6,7 @@ import argparse
 import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, cast
 
 import numpy as np
 import pandas as pd
@@ -55,6 +55,18 @@ class GradeSpecialConfig(BaseModel):
 
 
 StakingMode = Literal["fixed", "fractional_kelly"]
+
+
+def _default_liquidity_pool_sizes_by_bet_type() -> dict[BetType, int]:
+    return {
+        "win": 3_000_000,
+        "show": 4_000_000,
+        "wide": 3_000_000,
+        "quinella": 2_000_000,
+        "exacta": 1_500_000,
+        "trio": 1_000_000,
+        "trifecta": 800_000,
+    }
 
 
 class PortfolioParams(BaseModel):
@@ -130,6 +142,13 @@ class PortfolioParams(BaseModel):
     single_race_gate_min_ticket_count: int = 1
     single_race_gate_min_profit_p10_jpy: float = -1_000_000.0
     single_race_gate_max_concentration_share: float = 1.0
+    # 単体レース: 第1段選抜後に残予算で相関を抑えつつ的中寄り券を足すカバー通過
+    single_race_cover_pass_enabled: bool = False
+    single_race_cover_eri_discount: float = 0.03
+    # カバー通過: 既に同一2着の馬単があるとき、追加馬単を許す条件(第2段のみ)
+    single_race_cover_exacta_same_second_min_eri: float = 1.08
+    single_race_cover_exacta_same_second_min_expected_profit_jpy: float = 0.0
+    single_race_cover_exacta_same_second_max_extra_per_second: int = 1
 
     # --- Phase B: パラメトリック校正 ---
     show_prob_multiplier: float = 2.1
@@ -148,16 +167,9 @@ class PortfolioParams(BaseModel):
     liquidity_cap_enabled: bool = False
     liquidity_max_pool_share_per_ticket: float = 0.01
     liquidity_min_ticket_jpy: int = 100
-    liquidity_default_pool_size_by_bet_type: dict[BetType, int] = Field(
-        default_factory=lambda: {
-            "win": 3_000_000,
-            "show": 4_000_000,
-            "wide": 3_000_000,
-            "quinella": 2_000_000,
-            "exacta": 1_500_000,
-            "trio": 1_000_000,
-            "trifecta": 800_000,
-        }
+    liquidity_default_pool_size_by_bet_type: dict[BetType, int] = cast(
+        dict[BetType, int],
+        Field(default_factory=_default_liquidity_pool_sizes_by_bet_type),
     )
 
     # --- Phase C: ロバスト最適化 ---

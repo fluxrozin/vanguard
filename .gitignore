@@ -16,6 +16,9 @@ node_modules/
 # Environment variables
 .env
 
+# 単体レース最適化 UI プリセット上書き（シングルユーザー・Git 管理外）
+var/single_race_ui_overrides.json
+
 # Docker 実行時ログ（Vector がプロジェクトルートの logs/ に出力）
 logs/*
 !logs/.gitkeep

@@ -142,13 +142,15 @@ class TestInferenceEngine:
         invalidate_cache()
         with patch("vanguard.services.inference_engine._resolve_models_dir", return_value=tmp_path):
             result = predict_race("test_race_001")
-        assert result is None
+        assert result.predictions is None
+        assert result.failure_code == "engine_unavailable"
 
     def test_predict_race_with_mock_model(self, tmp_path: Path) -> None:
         import joblib
         import lightgbm as lgb
 
         from vanguard.services.inference_engine import invalidate_cache, predict_race
+        from vanguard.services.realtime_features import SingleRaceFeaturesBuildResult
 
         invalidate_cache()
 
@@ -178,13 +180,16 @@ class TestInferenceEngine:
 
         with (
             patch("vanguard.services.inference_engine._resolve_models_dir", return_value=models_dir),
-            patch("vanguard.services.inference_engine.build_single_race_features", return_value=mock_feat_df),
+            patch(
+                "vanguard.services.inference_engine.build_single_race_features",
+                return_value=SingleRaceFeaturesBuildResult(mock_feat_df),
+            ),
         ):
             result = predict_race("R1")
 
-        assert result is not None
-        assert len(result) == 3
-        for hn, prob in result:
+        assert result.predictions is not None
+        assert len(result.predictions) == 3
+        for hn, prob in result.predictions:
             assert isinstance(hn, int)
             assert 0 <= prob <= 1
 
@@ -193,6 +198,7 @@ class TestInferenceEngine:
         import lightgbm as lgb
 
         from vanguard.services.inference_engine import invalidate_cache, predict_race
+        from vanguard.services.realtime_features import SingleRaceFeaturesBuildResult
 
         invalidate_cache()
         rng = np.random.default_rng(99)
@@ -232,7 +238,10 @@ class TestInferenceEngine:
 
         with (
             patch("vanguard.services.inference_engine._resolve_models_dir", return_value=models_dir),
-            patch("vanguard.services.inference_engine.build_single_race_features", return_value=mock_feat_df),
+            patch(
+                "vanguard.services.inference_engine.build_single_race_features",
+                return_value=SingleRaceFeaturesBuildResult(mock_feat_df),
+            ),
         ):
             blended = predict_race("R1")
 
@@ -242,14 +251,17 @@ class TestInferenceEngine:
 
         with (
             patch("vanguard.services.inference_engine._resolve_models_dir", return_value=models_dir),
-            patch("vanguard.services.inference_engine.build_single_race_features", return_value=mock_feat_df),
+            patch(
+                "vanguard.services.inference_engine.build_single_race_features",
+                return_value=SingleRaceFeaturesBuildResult(mock_feat_df),
+            ),
         ):
             plain = predict_race("R1")
 
-        assert blended is not None
-        assert plain is not None
-        b_probs = np.array([p for _hn, p in blended])
-        p_probs = np.array([p for _hn, p in plain])
+        assert blended.predictions is not None
+        assert plain.predictions is not None
+        b_probs = np.array([p for _hn, p in blended.predictions])
+        p_probs = np.array([p for _hn, p in plain.predictions])
         assert not np.allclose(b_probs, p_probs, rtol=1e-6, atol=1e-6)
 
 
@@ -278,6 +290,7 @@ class TestBuildRealtimeCandidates:
 
     def test_returns_none_when_predict_returns_none(self) -> None:
         from vanguard.analysis.portfolio_simulator import PortfolioParams
+        from vanguard.services.inference_engine import RealtimeMlEngineResult
         from vanguard.services.prediction_service import _build_realtime_candidates
 
         detail = MagicMock()
@@ -285,12 +298,19 @@ class TestBuildRealtimeCandidates:
         detail.entries = []
         params = PortfolioParams()
 
-        with patch("vanguard.services.prediction_service.ml_predict_race", return_value=None):
-            result = _build_realtime_candidates(detail, params=params)
-        assert result is None
+        engine_out = RealtimeMlEngineResult(
+            predictions=None,
+            failure_code="engine_unavailable",
+            failure_message="test",
+        )
+        with patch("vanguard.services.prediction_service.ml_predict_race", return_value=engine_out):
+            tickets, diag = _build_realtime_candidates(detail, params=params)
+        assert tickets is None
+        assert diag.failure_code == "engine_unavailable"
 
     def test_returns_candidates_with_predictions(self) -> None:
         from vanguard.analysis.portfolio_simulator import PortfolioParams
+        from vanguard.services.inference_engine import RealtimeMlEngineResult
         from vanguard.services.prediction_service import _build_realtime_candidates
 
         entry1 = MagicMock()
@@ -311,8 +331,10 @@ class TestBuildRealtimeCandidates:
         params = PortfolioParams()
 
         predictions = [(1, 0.3), (2, 0.2)]
-        with patch("vanguard.services.prediction_service.ml_predict_race", return_value=predictions):
-            result = _build_realtime_candidates(detail, params=params)
+        engine_ok = RealtimeMlEngineResult(predictions=predictions, failure_code=None, failure_message=None)
+        with patch("vanguard.services.prediction_service.ml_predict_race", return_value=engine_ok):
+            result, diag = _build_realtime_candidates(detail, params=params)
 
         assert result is not None
         assert len(result) > 0
+        assert diag.success is True

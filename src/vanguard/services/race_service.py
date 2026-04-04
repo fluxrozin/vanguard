@@ -45,11 +45,20 @@ def _extract_race_number(race_id: str) -> int:
 
 
 def _format_weight_diff(weight_diff: int | None, sign: str | None) -> str:
-    """馬体重増減を文字列に整形する."""
+    """馬体重増減を文字列に整形する.
+
+    JV 想定は「符号なしの増減値 + weight_diff_sign」だが、取り込み先によっては
+    weight_diff が負整数のまま格納され、かつ sign も '-' となることがある。
+    その場合 ``-`` + ``-4`` となり UI 上でマイナスが二重に見えるため、
+    負の数値は符号カラムに依存せず絶対値から ``-`` のみ付与する。
+    """
     if weight_diff is None or weight_diff == 0:
         return "0"
+    magnitude = abs(weight_diff)
+    if weight_diff < 0:
+        return f"-{magnitude}"
     prefix = "-" if sign == "-" else "+"
-    return f"{prefix}{weight_diff}"
+    return f"{prefix}{magnitude}"
 
 
 def _resolve_track_type(track_cd: str) -> str:
@@ -143,6 +152,7 @@ def get_races_by_date(race_date: datetime.date) -> list[RaceSummary]:
                 weather=WEATHER_NAMES.get(row.get("weather_cd") or "", "不明"),
                 grade=GRADE_NAMES.get(row.get("grade_cd") or "", ""),
                 starter_count=row.get("starter_count") or 0,
+                data_division=row.get("data_division"),
             )
         )
     logger.info("レース一覧を取得", date=str(race_date), count=len(results))
@@ -187,6 +197,8 @@ def get_race_detail(race_id: str) -> RaceDetail | None:
         race_number=race_number,
         race_date=info["race_date"],
         start_time=info.get("start_time") or "--:--",
+        round_number=info.get("round_number"),
+        day_number=info.get("day_number"),
         course_name=COURSE_NAMES.get(info["course_cd"], info["course_cd"]),
         track_type=_resolve_track_type(info["track_cd"]),
         distance=info["distance"],

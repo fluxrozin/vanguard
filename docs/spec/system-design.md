@@ -58,6 +58,7 @@
 - `VANGUARD_MODELS_DIR` のモデル一式を参照すること
 - `inference_engine` と `run_walk_forward` の整合を維持すること
 - モデル更新時は API/UI の回帰確認を実施すること
+- パイプライン経路は `predictions_meta.csv`（`VANGUARD_PIPELINE_PREDICTIONS_PATH` または既定の最新探索）を参照する。成果物定義・一体更新方針・現行 TOML の正本は `docs/guide/operations-guide.md` §5.4 とする
 
 ## 6. 監視設計
 
@@ -118,17 +119,51 @@
 
 ### 9.3 推論バンドル契約（`artifacts/models`）
 
-必須:
+配置先は環境変数 `VANGUARD_MODELS_DIR`（既定: `artifacts/models`）とする。
+
+#### 第1段ファイル（`inference_engine`）
+
+本番運用で **学習時と推論時の整合を取るため**、次の 4 点を揃えることを契約とする。
 
 - `stage1_model.joblib`
 - `stage1_calibrator.joblib`
 - `stage1_te_maps.joblib`
 - `stage1_feature_columns.json`
 
-任意（ranking 補助有効時）:
+任意（ranking 補助有効時、**2 ファイルはセット**）:
 
 - `stage1_ranker.joblib`
 - `stage1_ranking_aux.json`
+
+実装挙動の補足（`src/vanguard/services/inference_engine.py`）:
+
+- `stage1_model.joblib` が無い場合、リアルタイム ML は実行されない
+- `stage1_feature_columns.json` が無い、または特徴量名列が空の場合、推論入力が成立しにくく失敗しやすい。本番では学習時と同一の列リストを必ず保存すること
+- `stage1_calibrator.joblib` が無い、または校正手法が `none` の場合、生の `pred_proba` を用いる
+- `stage1_te_maps.joblib` が無い場合、Target Encoding 系は保存済み全体平均で埋める
+- `stage1_ranking_aux.json` と `stage1_ranker.joblib` の片方のみ存在する場合、警告のうえ補助ブレンドは無効化する
+
+#### リアルタイム推論の処理フロー（要約）
+
+1. `realtime_features.build_single_race_features` が DB から当該レースの特徴量を構築する
+2. `inference_engine.predict_race` が第1段成果物を適用し、馬番と校正後確率のリストを返す
+3. `prediction_service._build_realtime_candidates` が券種別の確率・オッズ推定に **券種校正バンドル**（次項）を用い（無い場合は `PortfolioParams` 由来のフォールバック式）、チケット候補を組み立てる
+
+#### 券種校正バンドル（同一ディレクトリ）
+
+`prediction_service` は `load_calibrators(models_dir)` で読み込む（実装: `src/vanguard/analysis/bet_type_calibrator.py`）。
+
+- `show_prob_calibrator.joblib` が無い場合、**券種校正オブジェクト全体がロードされない**。各券種の推定は線形フォールバックへ落ちる
+- 上記が存在する場合、以下はファイルがあれば読み込み、無ければ該当箇所のみフォールバックする
+  - 確率系: `quinella_prob_calibrator.joblib`, `exacta_prob_calibrator.joblib`, `trio_prob_calibrator.joblib`, `trifecta_prob_calibrator.joblib`
+  - オッズ系: `show_odds_calibrator.joblib`, `quinella_odds_calibrator.joblib`, `exacta_odds_calibrator.joblib`, `trio_odds_calibrator.joblib`, `trifecta_odds_calibrator.joblib`
+- `wide_cooccurrence.json` は校正オブジェクトが構築されたあとで参照する。無い場合はコード既定の共起係数を用いる
+
+モデルファイルを差し替えたあと、プロセス内キャッシュを破棄する必要がある（`inference_engine.invalidate_cache()`）。手続きの正本は `docs/guide/operations-guide.md` §5 とする。
+
+#### パイプライン経路の成果物（API）
+
+第2ソースとして `prediction_service` が `predictions_meta.csv` を読み込む（パスは `docs/spec/api-and-data-contract.md` §6.2）。**再生成・第1段変更時の連鎖手順・現行採用 TOML**は `docs/guide/operations-guide.md` §5.4 を正本とする。
 
 ### 9.4 標準シーケンス（実行順）
 

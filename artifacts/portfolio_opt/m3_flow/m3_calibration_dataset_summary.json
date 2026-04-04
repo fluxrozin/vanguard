@@ -4,5 +4,10 @@
   "quinella_hit_rate": 0.02907965970610982,
   "exacta_hit_rate": 0.014505456732834923,
   "quinella_payout_nonzero": 3380,
-  "exacta_payout_nonzero": 3384
+  "exacta_payout_nonzero": 3384,
+  "triple_rows": 1622355,
+  "trio_hit_rate": 0.012012167497249369,
+  "trifecta_hit_rate": 0.001992679366312141,
+  "trio_payout_nonzero": 2777,
+  "trifecta_payout_nonzero": 2783
 }

@@ -2,16 +2,62 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
+import { isSameDay, parse, setHours, setMinutes } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import type { RaceSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+/** レース日 (yyyy-MM-dd) と発走時刻 (HH:mm) からローカル日時を組み立てる */
+function raceStartLocal(raceDateYmd: string, startTime: string): Date | null {
+  const trimmed = startTime.trim();
+  const m = /^(\d{1,2}):(\d{2})$/.exec(trimmed);
+  if (!m) return null;
+  const hh = Number(m[1]);
+  const mm = Number(m[2]);
+  if (!Number.isFinite(hh) || !Number.isFinite(mm)) return null;
+  const base = parse(raceDateYmd, "yyyy-MM-dd", new Date());
+  if (Number.isNaN(base.getTime())) return null;
+  return setMinutes(setHours(base, hh), mm);
+}
 
 const gradeColors: Record<string, string> = {
   G1: "bg-red-600 text-white hover:bg-red-700",
   G2: "bg-blue-600 text-white hover:bg-blue-700",
   G3: "bg-green-600 text-white hover:bg-green-700",
 };
+
+/** レース番号バッジ: 次走 > data_division による色分け (テキストは白または黒でコントラスト確保) */
+function raceNumberBadgeClassName(
+  isNextRace: boolean,
+  dataDivision: string | null | undefined,
+): string {
+  const base =
+    "mx-auto inline-flex h-8 min-w-12 items-center justify-center rounded-md border px-2 text-xs font-semibold";
+  if (isNextRace) {
+    return cn(
+      base,
+      "border-amber-700/45 bg-amber-400 text-black",
+      "dark:border-amber-500 dark:bg-amber-500 dark:text-black",
+    );
+  }
+  const d = (dataDivision ?? "").trim();
+  if (d === "1" || d === "2") {
+    return cn(
+      base,
+      "border-blue-950/35 bg-[#4169E1] text-white",
+      "dark:border-blue-200/25 dark:bg-[#4169E1] dark:text-white",
+    );
+  }
+  if (/^[3-7]$/.test(d)) {
+    return cn(
+      base,
+      "border-red-950/40 bg-red-600 text-white",
+      "dark:border-red-300/30 dark:bg-red-700 dark:text-white",
+    );
+  }
+  return cn(base, "border-border bg-muted text-foreground");
+}
 
 interface RaceListProps {
   races: RaceSummary[];
@@ -47,6 +93,27 @@ export function RaceList({
     ? selectedCourseCd
     : (sortedCourseCodes[0] ?? "");
   const activeCourse = grouped[activeCourseCd];
+
+  const sortedActiveRaces = useMemo(() => {
+    if (!activeCourse) return [];
+    return activeCourse.races.slice().sort((a, b) => a.race_number - b.race_number);
+  }, [activeCourse]);
+
+  const isListingToday = isSameDay(
+    parse(date, "yyyy-MM-dd", new Date()),
+    new Date(),
+  );
+
+  const nextRaceId = useMemo(() => {
+    if (!isListingToday || sortedActiveRaces.length === 0) return null;
+    const now = new Date();
+    for (const r of sortedActiveRaces) {
+      const dt = raceStartLocal(date, r.start_time);
+      if (dt && dt > now) return r.race_id;
+    }
+    return null;
+  }, [date, isListingToday, sortedActiveRaces]);
+
   if (races.length === 0) {
     return (
       <div className="text-muted-foreground flex items-center justify-center py-16">
@@ -90,13 +157,30 @@ export function RaceList({
         <div className="overflow-hidden rounded-lg border">
           <Table>
             <TableBody>
-              {activeCourse.races
-                .slice()
-                .sort((a, b) => a.race_number - b.race_number)
-                .map((race) => (
-                  <TableRow key={race.race_id} className="hover:bg-accent/40">
+              {sortedActiveRaces.map((race) => {
+                const hasGradeBadge = Boolean(race.grade?.trim());
+                const isNextRace = race.race_id === nextRaceId;
+                return (
+                  <TableRow
+                    key={race.race_id}
+                    className={cn(
+                      "border-b transition-colors",
+                      isNextRace
+                        ? // 番号バッジの黄土(amber)と同系の淡色
+                          "bg-amber-50/90 hover:bg-amber-100 dark:bg-amber-950/35 dark:hover:bg-amber-950/50"
+                        : hasGradeBadge
+                          ? // G バッジ(赤/青/緑)と喧嘩しにくい淡い黄 + 青/赤番号とも併せやすい彩度低め
+                            "bg-yellow-50/95 hover:bg-yellow-100 dark:bg-yellow-950/30 dark:hover:bg-yellow-950/45"
+                          : "hover:bg-muted/50 data-[state=selected]:bg-muted",
+                    )}
+                  >
                     <TableCell className="text-center">
-                      <div className="bg-muted text-foreground mx-auto inline-flex h-8 min-w-12 items-center justify-center rounded-md border px-2 text-xs font-semibold">
+                      <div
+                        className={raceNumberBadgeClassName(
+                          isNextRace,
+                          race.data_division,
+                        )}
+                      >
                         {race.race_number}R
                       </div>
                     </TableCell>
@@ -107,14 +191,14 @@ export function RaceList({
                       >
                         <div className="flex items-center gap-2">
                           <span className="font-medium">{race.race_name}</span>
-                          {race.grade && (
+                          {hasGradeBadge && (
                             <Badge
                               className={
-                                gradeColors[race.grade] ??
+                                gradeColors[race.grade.trim()] ??
                                 "bg-gray-500 text-white"
                               }
                             >
-                              {race.grade}
+                              {race.grade.trim()}
                             </Badge>
                           )}
                         </div>
@@ -125,7 +209,8 @@ export function RaceList({
                       </Link>
                     </TableCell>
                   </TableRow>
-                ))}
+                );
+              })}
             </TableBody>
           </Table>
         </div>

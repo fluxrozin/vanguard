@@ -17,7 +17,7 @@ import time
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Literal
+from typing import Literal, cast
 
 import numpy as np
 import pandas as pd
@@ -120,7 +120,7 @@ class ModelConfig(BaseModel):
 
 
 class StrategyConfig(BaseModel):
-    bet_types: list[BetType] = Field(default_factory=lambda: ["win"])
+    bet_types: list[BetType] = cast(list[BetType], Field(default_factory=lambda: ["win"]))
     ev_thresholds: list[float] = Field(default_factory=lambda: [0.0, 0.02, 0.04, 0.06])
     odds_slippage_rates: list[float] = Field(default_factory=lambda: [0.0, 0.01, 0.03, 0.05])
     max_bets_per_race: int = 2

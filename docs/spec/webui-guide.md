@@ -27,9 +27,11 @@
 
 ### 3.2 監査表示
 
-- `recommended_action`、`rollback_reason`、`no_bet_reason` を表示する
-- `single_race_opt_monitoring`（`selector_mode`, `objective_score`）を表示する
-- runtime 補正情報（`computed/applied minutes`, `runtime_minute_bucket`）を表示する
+- `no_bet_reason` および券種別の `no_bet_*` を表示する
+- 予測 API 応答の `strategy_summary`（`strategy_name`, `strategy_mode`, `objective_name`, `objective_score`, `source_path`, `budget_*` 等）を正本とする
+- `realtime_ml_diagnostics`（`attempted`, `success`, `failure_code`, `failure_message`, `failure_detail_code`, `failure_detail_message`）は **リアルタイム ML が試行され失敗した場合** に運用確認用として表示する（`attempted=true` かつ `success=false` のとき、レース詳細の予測結果カードに理由ブロックを出す）。`failure_detail_message` は要約メッセージの直下に本文として表示する。フィールド定義とコード一覧は `docs/spec/api-and-data-contract.md` §5.6 を正本とする
+- `computed_minutes_before` / `applied_minutes_before` は予測レスポンスに含まれる（発走前分数の補正根拠）
+- `single_race_opt_monitoring.selector_mode` や `runtime_minute_bucket` の**週次集計**は、REST 予測 JSON には含まれない。必要なら `artifacts/monitoring/mvp_weekly/` の成果物または `GET /api/monitoring/weekly/*` を参照する（単レース選択の実効モードはサーバ側 `VANGUARD_SINGLE_RACE_SELECTOR_MODE` または `PortfolioParams.single_race_selector_mode` に依存）
 
 ### 3.3 障害対応
 
@@ -47,6 +49,9 @@
 5. `POST /api/races/{race_id}/predict`
 6. `GET /api/jobs/{job_id}`
 7. `GET /api/races/{race_id}/prediction/latest`
+8. `GET /api/races/{race_id}/prediction/{prediction_version}`（任意）
+9. `GET /api/predictions/single-race-options`（`single_race_opt` 時）
+10. `GET /api/monitoring/weekly/progress` / `GET /api/monitoring/weekly/latest`（運用ダッシュボード用・任意）
 
 ### 4.2 契約整合
 
@@ -111,7 +116,7 @@
 `single_race_opt` の運用ルール:
 
 1. 詳細オプションは `single_race_opt` 選択時のみ表示する
-2. プリセット（保守/標準/攻め）は `GET /api/predictions/single-race-options` を正本として取得する
+2. プリセット（保守/標準/分散/攻め/勝負）は `GET /api/predictions/single-race-options` を正本として取得する（API キー `diversify` が分散・`gamble` が勝負）
 3. 週次運用証跡として `single_race_opt_monitoring.selector_mode` を確認する
 
 ### 7.4 API 依存マッピング（UI 観点）
@@ -136,6 +141,7 @@
 2. 予測失敗時は `job_id` 単位で再監視可能にする
 3. `NO_BET` 時は券種別の理由・次アクション・運用状態（WARN/STOP）を表示する
 4. モデル未配置時はフォールバック戦略へ遷移したことを表示する
+5. リアルタイム ML を試行したが採用に至らなかった場合は、`realtime_ml_diagnostics.failure_message`（および `failure_code`）を表示し、パイプライン／オッズ近似へ落ちた理由をユーザーが追えるようにする
 
 ### 7.6 実運用 SLO / DoD（転記要約）
 

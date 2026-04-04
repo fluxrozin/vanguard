@@ -6,10 +6,12 @@ from datetime import date
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+from pytest_mock import MockerFixture
 
 from vanguard.analysis.portfolio_simulator import GradeSpecialConfig, PortfolioParams
+from vanguard.config import settings_api
 from vanguard.main import app
-from vanguard.models.prediction import PredictionTicket
+from vanguard.models.prediction import PredictionTicket, RealtimeMlDiagnostics
 from vanguard.models.race import RaceDetail, RaceEntry
 from vanguard.services import prediction_service
 
@@ -230,6 +232,7 @@ def test_refresh_predict_and_latest_flow(monkeypatch) -> None:
     assert job_body["status"] == "succeeded"
     assert job_body["result"] is not None
     assert job_body["result"]["decision"] == "BET"
+    assert 1 <= job_body["result"]["bet_recommendation_stars"] <= 5
     assert job_body["result"]["no_bet_reason_code"] is None
     assert job_body["result"]["no_bet_reason_label"] is None
     assert job_body["result"]["no_bet_next_action"] is None
@@ -253,6 +256,7 @@ def test_refresh_predict_and_latest_flow(monkeypatch) -> None:
     latest_body = latest_res.json()
     assert latest_body["race_id"] == race_id
     assert latest_body["decision"] == "BET"
+    assert 1 <= latest_body["bet_recommendation_stars"] <= 5
     assert latest_body["no_bet_reason_code"] is None
     assert latest_body["no_bet_reason_label"] is None
     assert latest_body["no_bet_next_action"] is None
@@ -473,6 +477,7 @@ def test_predict_returns_no_bet_when_threshold_not_met(monkeypatch) -> None:
     job_body = job_res.json()
     assert job_body["status"] == "succeeded"
     assert job_body["result"]["decision"] == "NO_BET"
+    assert job_body["result"]["bet_recommendation_stars"] == 0
     assert job_body["result"]["no_bet_reason_code"] == "EV_BELOW_THRESHOLD"
     assert job_body["result"]["no_bet_reason_label"] == "期待値しきい値未達"
     assert job_body["result"]["no_bet_next_action"] == "現時点では優位性が弱いため、見送りを継続すること"
@@ -614,7 +619,10 @@ def test_build_prediction_payload_single_race_mode_applies_constraints(monkeypat
     monkeypatch.setattr(
         prediction_service,
         "_build_realtime_candidates",
-        lambda _d, params, **_kwargs: candidates,
+        lambda _d, params, **_kwargs: (
+            candidates,
+            RealtimeMlDiagnostics(attempted=True, success=True),
+        ),
     )
     monkeypatch.setattr(
         prediction_service,
@@ -691,7 +699,10 @@ def test_build_prediction_payload_single_race_mode_budget_is_independent_from_lo
     monkeypatch.setattr(
         prediction_service,
         "_build_realtime_candidates",
-        lambda _d, params, **_kwargs: candidates,
+        lambda _d, params, **_kwargs: (
+            candidates,
+            RealtimeMlDiagnostics(attempted=True, success=True),
+        ),
     )
     monkeypatch.setattr(
         prediction_service,
@@ -755,7 +766,10 @@ def test_build_prediction_payload_single_race_mode_returns_no_bet_when_profit_to
     monkeypatch.setattr(
         prediction_service,
         "_build_realtime_candidates",
-        lambda _d, params, **_kwargs: low_profit_candidates,
+        lambda _d, params, **_kwargs: (
+            low_profit_candidates,
+            RealtimeMlDiagnostics(attempted=True, success=True),
+        ),
     )
     monkeypatch.setattr(
         prediction_service,
@@ -979,7 +993,15 @@ def test_fetch_single_race_option_presets_endpoint(monkeypatch) -> None:
     response = client.get("/api/predictions/single-race-options")
     assert response.status_code == 200
     body = response.json()
-    assert set(body.keys()) == {"conservative", "standard", "aggressive"}
+    assert set(body.keys()) == {"conservative", "standard", "diversify", "aggressive", "gamble"}
+    assert body["standard"]["cover_pass_enabled"] is False
+    assert body["diversify"]["cover_pass_enabled"] is True
+    assert body["gamble"]["max_bet_per_race"] == 5000
+    assert body["gamble"]["max_tickets_total"] == 20
+    assert body["gamble"]["max_tickets_per_bet_type"] == 20
+    assert body["gamble"]["min_expected_return_index"] == 1.0
+    assert body["gamble"]["max_share_per_bet_type"] == 0.95
+    assert body["gamble"]["min_total_expected_profit_jpy"] == 0
     assert body["standard"]["max_bet_per_race"] == 2400
     assert body["standard"]["max_tickets_total"] == 5
     assert body["standard"]["max_tickets_per_bet_type"] == 3
@@ -1014,6 +1036,52 @@ conservative_min_profit_floor_jpy = 300
     assert body["conservative"]["max_bet_per_race"] == 1000
     assert body["aggressive"]["max_bet_per_race"] == 4000
     assert body["conservative"]["min_total_expected_profit_jpy"] == 300
+    assert body["gamble"]["max_bet_per_race"] == 5000
+    assert body["gamble"]["max_tickets_total"] == 20
+
+
+def test_fetch_single_race_ui_overrides_when_persistence_disabled(
+    mocker: MockerFixture,
+) -> None:
+    """永続化パス未設定時は persistence_enabled=False で返すこと."""
+    mocker.patch.object(settings_api, "single_race_ui_overrides_path", None)
+    client = TestClient(app)
+    response = client.get("/api/predictions/single-race-ui-overrides")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["persistence_enabled"] is False
+    assert body["presets"] is None
+
+
+def test_put_single_race_ui_overrides_fails_when_persistence_disabled(
+    mocker: MockerFixture,
+) -> None:
+    """永続化パス未設定時は PUT が 400 であること."""
+    mocker.patch.object(settings_api, "single_race_ui_overrides_path", None)
+    client = TestClient(app)
+    presets = prediction_service.get_single_race_option_presets().model_dump(mode="json")
+    response = client.put("/api/predictions/single-race-ui-overrides", json=presets)
+    assert response.status_code == 400
+    detail = response.json()["detail"]
+    assert detail["code"] == "SINGLE_RACE_UI_OVERRIDES_DISABLED"
+
+
+def test_single_race_ui_overrides_roundtrip(tmp_path: Path, mocker: MockerFixture) -> None:
+    """JSON への PUT と GET が往復一致すること."""
+    path = tmp_path / "ui_overrides.json"
+    mocker.patch.object(settings_api, "single_race_ui_overrides_path", path)
+    client = TestClient(app)
+    presets = prediction_service.get_single_race_option_presets().model_dump(mode="json")
+    put_res = client.put("/api/predictions/single-race-ui-overrides", json=presets)
+    assert put_res.status_code == 200
+    put_body = put_res.json()
+    assert put_body["persistence_enabled"] is True
+    assert put_body["presets"] is not None
+    assert put_body["presets"]["gamble"]["max_bet_per_race"] == 5000
+    get_res = client.get("/api/predictions/single-race-ui-overrides")
+    assert get_res.status_code == 200
+    assert get_res.json() == put_body
+    assert path.is_file()
 
 
 def test_single_race_selector_mode_can_switch_to_milp(monkeypatch) -> None:
@@ -1191,7 +1259,10 @@ def test_build_prediction_payload_prefers_realtime_candidates(monkeypatch) -> No
     monkeypatch.setattr(
         prediction_service,
         "_build_realtime_candidates",
-        lambda _d, params, **_kwargs: [realtime_ticket],
+        lambda _d, params, **_kwargs: (
+            [realtime_ticket],
+            RealtimeMlDiagnostics(attempted=True, success=True),
+        ),
     )
     monkeypatch.setattr(
         prediction_service,
@@ -1230,7 +1301,15 @@ def test_build_prediction_payload_falls_back_to_pipeline_when_realtime_missing(m
     monkeypatch.setattr(
         prediction_service,
         "_build_realtime_candidates",
-        lambda _d, params, **_kwargs: None,
+        lambda _d, params, **_kwargs: (
+            None,
+            RealtimeMlDiagnostics(
+                attempted=True,
+                success=False,
+                failure_code="engine_unavailable",
+                failure_message="モック: リアルタイム未使用",
+            ),
+        ),
     )
     monkeypatch.setattr(
         prediction_service,
@@ -1249,6 +1328,9 @@ def test_build_prediction_payload_falls_back_to_pipeline_when_realtime_missing(m
     assert payload.fallback_used is True
     assert payload.tickets
     assert payload.tickets[0].horse_name == "パイプライン"
+    assert payload.realtime_ml_diagnostics.attempted is True
+    assert payload.realtime_ml_diagnostics.success is False
+    assert payload.realtime_ml_diagnostics.failure_code == "engine_unavailable"
 
 
 def test_build_prediction_payload_marks_grade_special_status(monkeypatch) -> None:
@@ -1279,7 +1361,10 @@ def test_build_prediction_payload_marks_grade_special_status(monkeypatch) -> Non
     monkeypatch.setattr(
         prediction_service,
         "_build_realtime_candidates",
-        lambda _d, params, **_kwargs: [realtime_ticket],
+        lambda _d, params, **_kwargs: (
+            [realtime_ticket],
+            RealtimeMlDiagnostics(attempted=True, success=True),
+        ),
     )
     monkeypatch.setattr(
         prediction_service,
@@ -1353,7 +1438,15 @@ def test_build_prediction_payload_stops_when_fallback_circuit_opens(monkeypatch)
     monkeypatch.setattr(
         prediction_service,
         "_build_realtime_candidates",
-        lambda _d, params, **_kwargs: None,
+        lambda _d, params, **_kwargs: (
+            None,
+            RealtimeMlDiagnostics(
+                attempted=True,
+                success=False,
+                failure_code="engine_unavailable",
+                failure_message="モック",
+            ),
+        ),
     )
     monkeypatch.setattr(
         prediction_service,
@@ -1377,6 +1470,7 @@ def test_build_prediction_payload_stops_when_fallback_circuit_opens(monkeypatch)
         allow_fallback=True,
     )
     assert second.decision == "NO_BET"
+    assert second.bet_recommendation_stars == 0
     assert second.no_bet_reason_code == "FALLBACK_CIRCUIT_OPEN"
     assert second.no_bet_status_by_bet_type == {
         "win": "stop",
@@ -1387,3 +1481,40 @@ def test_build_prediction_payload_stops_when_fallback_circuit_opens(monkeypatch)
         "trio": "stop",
         "trifecta": "stop",
     }
+
+
+def test_compute_bet_recommendation_stars_nobet_empty_tickets() -> None:
+    """見送りまたは空チケットでは推奨星が 0 であること."""
+    assert (
+        prediction_service._compute_bet_recommendation_stars(
+            decision="NO_BET",
+            tickets=[],
+            fallback_used=False,
+        )
+        == 0
+    )
+
+
+def test_compute_bet_recommendation_stars_fallback_reduces_one() -> None:
+    """フォールバック時は星が 1 段階下がること (下限 1)."""
+    ticket = PredictionTicket(
+        race_id="202605010811",
+        horse_number=1,
+        horse_name="A",
+        bet_type="win",
+        confidence=1.0,
+        expected_return_index=1.12,
+        recommended_bet_unit=100,
+    )
+    strong = prediction_service._compute_bet_recommendation_stars(
+        decision="BET",
+        tickets=[ticket],
+        fallback_used=False,
+    )
+    reduced = prediction_service._compute_bet_recommendation_stars(
+        decision="BET",
+        tickets=[ticket],
+        fallback_used=True,
+    )
+    assert strong == 5
+    assert reduced == 4

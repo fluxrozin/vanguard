@@ -1,6 +1,7 @@
 """レース・出馬表の DB 取得."""
 
 import datetime
+from dataclasses import dataclass
 from typing import TypedDict, cast
 
 import psycopg2.extensions
@@ -33,6 +34,7 @@ class RaceSummaryRow(TypedDict):
     weather_cd: str
     grade_cd: str | None
     starter_count: int
+    data_division: str | None
 
 
 class RaceEntryRow(TypedDict):
@@ -65,6 +67,8 @@ class RaceInfoRow(TypedDict):
     weather_cd: str
     grade_cd: str | None
     starter_count: int
+    round_number: int | None
+    day_number: int | None
 
 
 # ---------------------------------------------------------------------------
@@ -103,7 +107,56 @@ SELECT
               AND re.exception_cd = '0'
         ),
         0
-    ) AS starter_count
+    ) AS starter_count,
+    (
+        SELECT CASE
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = '7'
+            ) THEN '7'
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = '6'
+            ) THEN '6'
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = '5'
+            ) THEN '5'
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = '4'
+            ) THEN '4'
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = '3'
+            ) THEN '3'
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = '2'
+            ) THEN '2'
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = '1'
+            ) THEN '1'
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = '0'
+            ) THEN '0'
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = '9'
+            ) THEN '9'
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = 'A'
+            ) THEN 'A'
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = 'B'
+            ) THEN 'B'
+            ELSE NULL
+        END
+    ) AS data_division
 FROM races r
 WHERE r.race_date = %s
   AND COALESCE(r.status, '') <> 'CANCELLED'
@@ -119,6 +172,8 @@ SELECT
     r.race_name_netkeiba,
     r.race_date,
     COALESCE(to_char(r.start_time_value, 'HH24:MI'), NULLIF(r.start_time, ''), '--:--') AS start_time,
+    r.round_number,
+    r.day_number,
     r.course_cd,
     r.track_cd,
     r.distance,
@@ -381,10 +436,46 @@ WHERE re.race_id = %s
           WHEN EXISTS (SELECT 1 FROM race_entries x WHERE x.race_id = %s AND x.data_division = '7') THEN '7'
           WHEN EXISTS (SELECT 1 FROM race_entries x WHERE x.race_id = %s AND x.data_division = '4') THEN '4'
           WHEN EXISTS (SELECT 1 FROM race_entries x WHERE x.race_id = %s AND x.data_division = '5') THEN '5'
+          WHEN EXISTS (SELECT 1 FROM race_entries x WHERE x.race_id = %s AND x.data_division = '3') THEN '3'
+          WHEN EXISTS (SELECT 1 FROM race_entries x WHERE x.race_id = %s AND x.data_division = '2') THEN '2'
+          WHEN EXISTS (SELECT 1 FROM race_entries x WHERE x.race_id = %s AND x.data_division = '0') THEN '0'
+          WHEN EXISTS (SELECT 1 FROM race_entries x WHERE x.race_id = %s AND x.data_division = '6') THEN '6'
           ELSE '7'
       END
   )
 ORDER BY re.horse_number
+"""
+
+_SQL_RACE_FEATURE_GAP_DIAGNOSIS = """
+WITH div_pick AS (
+    SELECT CASE
+        WHEN EXISTS (SELECT 1 FROM race_entries x WHERE x.race_id = %s AND x.data_division = '7') THEN '7'
+        WHEN EXISTS (SELECT 1 FROM race_entries x WHERE x.race_id = %s AND x.data_division = '4') THEN '4'
+        WHEN EXISTS (SELECT 1 FROM race_entries x WHERE x.race_id = %s AND x.data_division = '5') THEN '5'
+        WHEN EXISTS (SELECT 1 FROM race_entries x WHERE x.race_id = %s AND x.data_division = '3') THEN '3'
+        WHEN EXISTS (SELECT 1 FROM race_entries x WHERE x.race_id = %s AND x.data_division = '2') THEN '2'
+        WHEN EXISTS (SELECT 1 FROM race_entries x WHERE x.race_id = %s AND x.data_division = '0') THEN '0'
+        WHEN EXISTS (SELECT 1 FROM race_entries x WHERE x.race_id = %s AND x.data_division = '6') THEN '6'
+        ELSE '7'
+    END AS div
+)
+SELECT
+    (SELECT COUNT(*)::int FROM races r WHERE r.race_id = %s) AS n_races,
+    COUNT(*)::int AS n_entries,
+    COUNT(*) FILTER (
+        WHERE re.is_cancelled = false
+          AND re.exception_cd = '0'
+          AND re.data_division = (SELECT div FROM div_pick)
+    )::int AS n_eligible,
+    COUNT(*) FILTER (
+        WHERE re.is_cancelled = false AND re.exception_cd = '0'
+    )::int AS n_active_any_div,
+    COUNT(*) FILTER (WHERE re.is_cancelled = true)::int AS n_cancelled,
+    COUNT(*) FILTER (WHERE re.exception_cd <> '0')::int AS n_exception_nonzero,
+    (SELECT div FROM div_pick) AS picked_division,
+    string_agg(DISTINCT re.data_division::text, ', ' ORDER BY re.data_division::text) AS divisions_present
+FROM race_entries re
+WHERE re.race_id = %s
 """
 
 _SQL_ENTRY_STATS_SINGLE = """
@@ -583,14 +674,125 @@ WHERE ree.race_id = %s
 
 
 def fetch_race_feature_data(race_id: str) -> list[dict[str, object]]:
-    """リアルタイム推論用に 1 レース分の出馬データを取得する."""
+    """リアルタイム推論用に 1 レース分の出馬データを取得する.
+
+    data_division は当該レースに存在する区分のうち、7→4→5→3→2→0→6 の先勝ちで 1 つに決める。
+    JV 区分の意味は docs/spec/api-and-data-contract.md §7.2.1 および jv_data_division_label を参照。
+    いずれの WHEN も該当しない場合は従来どおり 7 を参照し、行が無ければ空リストとなる。
+    """
     try:
         with get_connection() as conn, _dict_cursor(conn) as cur:
-            cur.execute(_SQL_RACE_FEATURE_DATA, (race_id, race_id, race_id, race_id))
+            cur.execute(
+                _SQL_RACE_FEATURE_DATA,
+                (race_id, race_id, race_id, race_id, race_id, race_id, race_id, race_id),
+            )
             return [dict(row) for row in cur.fetchall()]
     except Exception as e:
         logger.error("推論用出馬データ取得に失敗", error=str(e), race_id=race_id)
         raise QueryError(f"推論用出馬データ取得に失敗: {e}") from e
+
+
+@dataclass(frozen=True, slots=True)
+class RaceFeatureQueryGapDiagnosis:
+    """fetch_race_feature_data が空だったときの DB 状況説明."""
+
+    detail_code: str
+    detail_message: str
+
+
+def race_feature_gap_diagnosis_from_aggregate(
+    *,
+    n_races: int,
+    n_entries: int,
+    n_eligible: int,
+    n_active_any_div: int,
+    n_cancelled: int,
+    picked_division: str,
+    divisions_present: str | None,
+) -> RaceFeatureQueryGapDiagnosis:
+    """集計 1 行から、推論用出馬クエリが 0 件になる理由を分類する."""
+    if n_eligible > 0:
+        return RaceFeatureQueryGapDiagnosis(
+            detail_code="diagnosis_internal_inconsistent",
+            detail_message="診断集計では対象出走があるが推論クエリが空である。実装または一時的な不整合を疑うこと。",
+        )
+    if n_races <= 0:
+        return RaceFeatureQueryGapDiagnosis(
+            detail_code="races_row_missing",
+            detail_message=(
+                "races テーブルに当該 race_id が無い。"
+                "データ取り込み漏れか、API が参照している race_id と DB の主キーが一致していない可能性がある。"
+            ),
+        )
+    if n_entries <= 0:
+        return RaceFeatureQueryGapDiagnosis(
+            detail_code="race_entries_empty",
+            detail_message=(
+                "race_entries に当該レースの行が無い。JV 取り込み前・別環境の DB・race_id の誤りを確認すること。"
+            ),
+        )
+    present = (divisions_present or "").strip()
+    divs = present if present else "(区分の列挙なし)"
+    if n_active_any_div > 0:
+        return RaceFeatureQueryGapDiagnosis(
+            detail_code="data_division_mismatch",
+            detail_message=(
+                f"推論は data_division='{picked_division}' かつ取消・例外コードを満たす出走のみを参照する。"
+                f"取消・例外を除いた出走は存在するが、この区分に該当する行が無い。"
+                f" DB 上に存在する data_division 一覧: {divs}。"
+                f" 確定前後で区分が変わるデータでは、意図した区分が揃っているか確認すること。"
+            ),
+        )
+    if n_cancelled >= n_entries:
+        return RaceFeatureQueryGapDiagnosis(
+            detail_code="all_entries_cancelled",
+            detail_message="当該レースの race_entries はすべて取消扱い (is_cancelled=true) のため推論対象外である。",
+        )
+    return RaceFeatureQueryGapDiagnosis(
+        detail_code="entries_excluded_by_exception_or_filter",
+        detail_message=(
+            "取消以外の理由で推論条件 (is_cancelled=false かつ exception_cd='0') を満たす出走が 1 頭も無い。"
+            " exception_cd の値や JV データの例外フラグを確認すること。"
+        ),
+    )
+
+
+def diagnose_race_feature_query_gap(race_id: str) -> RaceFeatureQueryGapDiagnosis:
+    """推論用出馬 SQL が 0 件だったとき、DB 上の理由を短時間の集計で特定する."""
+    params = (race_id, race_id, race_id, race_id, race_id, race_id, race_id, race_id, race_id)
+    try:
+        with get_connection() as conn, _dict_cursor(conn) as cur:
+            cur.execute(_SQL_RACE_FEATURE_GAP_DIAGNOSIS, params)
+            row = cur.fetchone()
+    except Exception as e:
+        logger.warning("推論用空振り診断に失敗", race_id=race_id, error=str(e))
+        return RaceFeatureQueryGapDiagnosis(
+            detail_code="diagnosis_query_failed",
+            detail_message=f"空振り理由の DB 診断に失敗した: {e}",
+        )
+    if row is None:
+        return RaceFeatureQueryGapDiagnosis(
+            detail_code="diagnosis_no_row",
+            detail_message="診断クエリが行を返さなかった。",
+        )
+    raw = dict(row)
+    n_races = int(raw.get("n_races") or 0)
+    n_entries = int(raw.get("n_entries") or 0)
+    n_eligible = int(raw.get("n_eligible") or 0)
+    n_active_any_div = int(raw.get("n_active_any_div") or 0)
+    n_cancelled = int(raw.get("n_cancelled") or 0)
+    picked = str(raw.get("picked_division") or "7")
+    present = raw.get("divisions_present")
+    divisions_present = str(present) if present is not None else None
+    return race_feature_gap_diagnosis_from_aggregate(
+        n_races=n_races,
+        n_entries=n_entries,
+        n_eligible=n_eligible,
+        n_active_any_div=n_active_any_div,
+        n_cancelled=n_cancelled,
+        picked_division=picked,
+        divisions_present=divisions_present,
+    )
 
 
 def fetch_entry_stats_single(race_id: str) -> list[dict[str, object]]:

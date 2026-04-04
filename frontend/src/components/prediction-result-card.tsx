@@ -1,18 +1,24 @@
+import { Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import { getBetTypeLabel } from "@/lib/bet-types";
 import {
   buildTicketKey,
   formatDataVersionTimestamp,
   formatJstTimestamp,
   formatPatInstruction,
+  formatPatPanelRaceHeading,
   formatTicketSelection,
+  formatTicketSelectionCompact,
+  PAT_HYPHEN_HORSE_SEP,
+  PAT_ORDERED_HORSE_SEP,
   formatYen,
   getNoBetStatusClass,
   getNoBetStatusLabel,
   type NoBetStatus,
 } from "@/lib/format-utils";
-import type { LatestPredictionResponse } from "@/lib/types";
+import type { LatestPredictionResponse, RaceDetail } from "@/lib/types";
 
 type ExtendedStrategySummary = LatestPredictionResponse["strategy_summary"] & {
   strategy_mode?: "long_horizon" | "single_race_opt";
@@ -36,11 +42,77 @@ const OBJECTIVE_NAME_LABELS: Record<string, string> = {
   single_race_ev_max: "単体レース期待利益最大化",
 };
 
+function BetRecommendationStars({
+  stars,
+  decision,
+}: {
+  stars: number;
+  decision: LatestPredictionResponse["decision"];
+}) {
+  const filled =
+    decision === "BET" ? Math.max(0, Math.min(5, Math.round(stars))) : 0;
+  const label =
+    decision === "BET"
+      ? `BET推奨度数 ${filled} / 5（採用チケットの期待値指数・信頼度から算出）`
+      : "BET推奨なし（見送り）";
+  return (
+    <div
+      className="flex flex-wrap items-center gap-2"
+      role="img"
+      aria-label={label}
+    >
+      <span className="text-muted-foreground text-xs font-medium whitespace-nowrap">
+        BET推奨度数
+      </span>
+      <div className="flex items-center gap-0.5">
+        {Array.from({ length: 5 }, (_, i) => (
+          <Star
+            key={i}
+            className={cn(
+              "h-4 w-4 shrink-0",
+              i < filled
+                ? "fill-amber-400 text-amber-500"
+                : "text-muted-foreground/35",
+            )}
+            aria-hidden
+          />
+        ))}
+      </div>
+      {decision === "BET" ? (
+        <span className="text-muted-foreground text-[11px]">({filled}/5)</span>
+      ) : null}
+    </div>
+  );
+}
+
+type PredictionTicketRow = LatestPredictionResponse["tickets"][number];
+
+/** 期待回収の超過分（円相当）= (期待値指数 - 1) × 推奨投資額（単体レース最適化の期待利益定義と同じ）。 */
+function ticketExpectedExcessJpy(ticket: PredictionTicketRow): number {
+  return (ticket.expected_return_index - 1) * ticket.recommended_bet_unit;
+}
+
+/** 詳細行用: 投資額を踏まえた期待超過が大きい順。同値時は期待値指数→信頼度→券キー。 */
+function sortTicketsByRecoveryExpectation(
+  tickets: PredictionTicketRow[],
+): PredictionTicketRow[] {
+  return [...tickets].sort((a, b) => {
+    const excessDiff = ticketExpectedExcessJpy(b) - ticketExpectedExcessJpy(a);
+    if (excessDiff !== 0) return excessDiff;
+    const eriDiff = b.expected_return_index - a.expected_return_index;
+    if (eriDiff !== 0) return eriDiff;
+    const confDiff = b.confidence - a.confidence;
+    if (confDiff !== 0) return confDiff;
+    return buildTicketKey(a).localeCompare(buildTicketKey(b));
+  });
+}
+
 type PatInstructionLine = {
   key: string;
   compact: string;
   label: string;
   amountText: string;
+  betType: BetType;
 };
 
 type BetType = LatestPredictionResponse["tickets"][number]["bet_type"];
@@ -73,12 +145,12 @@ type SingleGroup = {
   order: number;
 };
 
-function formatSelectionsGroupedByUnit(
+/** 各馬番（または相手番）に対応する単価でグループ化する。 */
+function groupSelectionsByUnit(
   selections: number[],
   units: number[],
-): string {
+): Map<number, number[]> {
   const grouped = new Map<number, number[]>();
-
   selections.forEach((selection, idx) => {
     const unit = units[idx];
     const existing = grouped.get(unit);
@@ -88,73 +160,79 @@ function formatSelectionsGroupedByUnit(
     }
     grouped.set(unit, [selection]);
   });
-
-  return [...grouped.entries()]
-    .sort(([unitA], [unitB]) => unitA - unitB)
-    .map(
-      ([unit, nums]) => `${[...nums].sort((a, b) => a - b).join(",")}(${unit})`,
-    )
-    .join(",");
+  return grouped;
 }
 
 function buildPairLine(
   betType: "quinella" | "wide" | "exacta",
   axis: number,
   group: PairGroup,
-): PatInstructionLine {
+): PatInstructionLine[] {
   const isExacta = betType === "exacta";
   const allSameUnit = group.units.every((unit) => unit === group.units[0]);
-  const sortedPartners = [...group.partners].sort((a, b) => a - b);
-  const partnerText = sortedPartners.join(",");
-  const connector = isExacta ? "→" : "-";
+  const connector = isExacta ? PAT_ORDERED_HORSE_SEP : PAT_HYPHEN_HORSE_SEP;
   const betTypeLabel = getBetTypeLabel(betType);
 
   if (allSameUnit) {
-    return {
-      key: `pat-${betType}-${axis}`,
-      compact: `${axis}${connector}${partnerText}`,
-      label: `${betTypeLabel} 軸${axis}番→相手${partnerText}番`,
-      amountText: `各${group.units[0]}円`,
-    };
+    const sortedPartners = [...group.partners].sort((a, b) => a - b);
+    const partnerText = sortedPartners.join(",");
+    return [
+      {
+        key: `pat-${betType}-${axis}`,
+        compact: `${axis}${connector}${partnerText}`,
+        label: `${betTypeLabel} 軸${axis}番${connector}相手${partnerText}番`,
+        amountText: `各${group.units[0]}円`,
+        betType,
+      },
+    ];
   }
-  const mixedUnitText = formatSelectionsGroupedByUnit(
-    group.partners,
-    group.units,
-  );
-  return {
-    key: `pat-${betType}-${axis}`,
-    compact: `${axis}${connector}${mixedUnitText}`,
-    label: `${betTypeLabel} 軸${axis}番→相手別`,
-    amountText: "金額別",
-  };
+  const byUnit = groupSelectionsByUnit(group.partners, group.units);
+  return [...byUnit.entries()]
+    .sort(([unitA], [unitB]) => unitA - unitB)
+    .map(([unit, partners]) => {
+      const partnerText = [...partners].sort((a, b) => a - b).join(",");
+      return {
+        key: `pat-${betType}-${axis}-u${unit}`,
+        compact: `${axis}${connector}${partnerText}`,
+        label: `${betTypeLabel} 軸${axis}番${connector}相手${partnerText}番`,
+        amountText: `各${unit}円`,
+        betType,
+      };
+    });
 }
 
 function buildSingleLine(
   betType: "win" | "show",
   group: SingleGroup,
-): PatInstructionLine {
+): PatInstructionLine[] {
   const allSameUnit = group.units.every((unit) => unit === group.units[0]);
   const betTypeLabel = getBetTypeLabel(betType);
-  const sortedSelections = [...group.selections].sort((a, b) => a - b);
   if (allSameUnit) {
+    const sortedSelections = [...group.selections].sort((a, b) => a - b);
     const compact = sortedSelections.join(",");
-    return {
-      key: `pat-${betType}`,
-      compact,
-      label: `${betTypeLabel} ${compact}`,
-      amountText: `各${group.units[0]}円`,
-    };
+    return [
+      {
+        key: `pat-${betType}`,
+        compact,
+        label: `${betTypeLabel} ${compact}`,
+        amountText: `各${group.units[0]}円`,
+        betType,
+      },
+    ];
   }
-  const mixedUnitText = formatSelectionsGroupedByUnit(
-    group.selections,
-    group.units,
-  );
-  return {
-    key: `pat-${betType}`,
-    compact: mixedUnitText,
-    label: `${betTypeLabel} 馬番別`,
-    amountText: "金額別",
-  };
+  const byUnit = groupSelectionsByUnit(group.selections, group.units);
+  return [...byUnit.entries()]
+    .sort(([unitA], [unitB]) => unitA - unitB)
+    .map(([unit, nums]) => {
+      const compact = [...nums].sort((a, b) => a - b).join(",");
+      return {
+        key: `pat-${betType}-u${unit}`,
+        compact,
+        label: `${betTypeLabel} ${compact}`,
+        amountText: `各${unit}円`,
+        betType,
+      };
+    });
 }
 
 function buildTripleLine(
@@ -162,32 +240,38 @@ function buildTripleLine(
   axis: number,
   second: number,
   group: TripleGroup,
-): PatInstructionLine {
+): PatInstructionLine[] {
   const isTrifecta = betType === "trifecta";
   const allSameUnit = group.units.every((unit) => unit === group.units[0]);
-  const sortedThirds = [...group.thirds].sort((a, b) => a - b);
-  const thirdText = sortedThirds.join(",");
-  const connector = isTrifecta ? "→" : "-";
+  const connector = isTrifecta ? PAT_ORDERED_HORSE_SEP : PAT_HYPHEN_HORSE_SEP;
   const betTypeLabel = getBetTypeLabel(betType);
 
   if (allSameUnit) {
-    return {
-      key: `pat-${betType}-${axis}-${second}`,
-      compact: `${axis}${connector}${second}${connector}${thirdText}`,
-      label: `${betTypeLabel} ${axis}${connector}${second}${connector}${thirdText}`,
-      amountText: `各${group.units[0]}円`,
-    };
+    const sortedThirds = [...group.thirds].sort((a, b) => a - b);
+    const thirdText = sortedThirds.join(",");
+    return [
+      {
+        key: `pat-${betType}-${axis}-${second}`,
+        compact: `${axis}${connector}${second}${connector}${thirdText}`,
+        label: `${betTypeLabel} ${axis}${connector}${second}${connector}${thirdText}`,
+        amountText: `各${group.units[0]}円`,
+        betType,
+      },
+    ];
   }
-  const mixedUnitText = formatSelectionsGroupedByUnit(
-    group.thirds,
-    group.units,
-  );
-  return {
-    key: `pat-${betType}-${axis}-${second}`,
-    compact: `${axis}${connector}${second}${connector}${mixedUnitText}`,
-    label: `${betTypeLabel} ${axis}${connector}${second}${connector}相手別`,
-    amountText: "金額別",
-  };
+  const byUnit = groupSelectionsByUnit(group.thirds, group.units);
+  return [...byUnit.entries()]
+    .sort(([unitA], [unitB]) => unitA - unitB)
+    .map(([unit, thirds]) => {
+      const thirdText = [...thirds].sort((a, b) => a - b).join(",");
+      return {
+        key: `pat-${betType}-${axis}-${second}-u${unit}`,
+        compact: `${axis}${connector}${second}${connector}${thirdText}`,
+        label: `${betTypeLabel} ${axis}${connector}${second}${connector}${thirdText}`,
+        amountText: `各${unit}円`,
+        betType,
+      };
+    });
 }
 
 function buildPatInstructionLines(
@@ -267,11 +351,9 @@ function buildPatInstructionLines(
   }> = [];
 
   singleGroups.forEach((group, betType) => {
-    groupedLines.push({
-      betType,
-      order: group.order,
-      line: buildSingleLine(betType, group),
-    });
+    for (const line of buildSingleLine(betType, group)) {
+      groupedLines.push({ betType, order: group.order, line });
+    }
   });
 
   pairGroups.forEach((group, key) => {
@@ -280,11 +362,13 @@ function buildPatInstructionLines(
       (betType === "quinella" || betType === "wide" || betType === "exacta") &&
       axisText
     ) {
-      groupedLines.push({
+      for (const line of buildPairLine(
         betType,
-        order: group.order,
-        line: buildPairLine(betType, Number.parseInt(axisText, 10), group),
-      });
+        Number.parseInt(axisText, 10),
+        group,
+      )) {
+        groupedLines.push({ betType, order: group.order, line });
+      }
     }
   });
 
@@ -295,16 +379,14 @@ function buildPatInstructionLines(
       axisText &&
       secondText
     ) {
-      groupedLines.push({
+      for (const line of buildTripleLine(
         betType,
-        order: group.order,
-        line: buildTripleLine(
-          betType,
-          Number.parseInt(axisText, 10),
-          Number.parseInt(secondText, 10),
-          group,
-        ),
-      });
+        Number.parseInt(axisText, 10),
+        Number.parseInt(secondText, 10),
+        group,
+      )) {
+        groupedLines.push({ betType, order: group.order, line });
+      }
     }
   });
 
@@ -318,6 +400,7 @@ function buildPatInstructionLines(
         compact,
         label,
         amountText: `${ticket.recommended_bet_unit}円`,
+        betType: ticket.bet_type,
       },
     });
   });
@@ -335,12 +418,36 @@ function buildPatInstructionLines(
 function PatInstructionPanel({
   tickets,
   isReference,
+  race,
 }: {
   tickets: LatestPredictionResponse["tickets"];
   isReference: boolean;
+  race?: RaceDetail | null;
 }) {
   if (tickets.length === 0) return null;
   const lines = buildPatInstructionLines(tickets);
+  const totalRecommendedJpy = tickets.reduce(
+    (sum, t) => sum + t.recommended_bet_unit,
+    0,
+  );
+  const headingDesktop =
+    race != null
+      ? formatPatPanelRaceHeading(race)
+      : isReference
+        ? "PAT買い方（参考・購入非推奨）"
+        : "PAT買い方指示 ― 場外でそのまま入力";
+  const headingDesktopSub =
+    race != null
+      ? isReference
+        ? "購入非推奨（参考表示）"
+        : "場外 PAT でそのまま入力"
+      : null;
+  const headingMobile =
+    race != null
+      ? formatPatPanelRaceHeading(race)
+      : isReference
+        ? "PAT買い方（参考）"
+        : "PAT買い方指示";
   return (
     <div
       className={
@@ -349,32 +456,54 @@ function PatInstructionPanel({
           : "rounded-md border-2 border-emerald-200 bg-emerald-50/80 p-3"
       }
     >
-      <p className="text-muted-foreground mb-2 text-xs font-semibold tracking-wide uppercase">
-        {isReference
-          ? "PAT買い方（参考・購入非推奨）"
-          : "PAT買い方指示 ― 場外でそのまま入力"}
+      {race != null ? (
+        <>
+          <p className="text-foreground mb-1 hidden text-xs leading-snug font-semibold sm:block">
+            {headingDesktop}
+          </p>
+          {headingDesktopSub ? (
+            <p className="text-muted-foreground mb-2 hidden text-[10px] font-medium sm:block">
+              {headingDesktopSub}
+            </p>
+          ) : null}
+        </>
+      ) : (
+        <p className="text-muted-foreground mb-2 hidden text-xs font-semibold tracking-wide uppercase sm:block">
+          {headingDesktop}
+        </p>
+      )}
+      <p className="text-foreground mb-2 text-sm leading-snug font-semibold sm:hidden">
+        {headingMobile}
       </p>
       <div className="space-y-2 font-mono">
-        {lines.map((line) => {
-          return (
-            <div
-              key={line.key}
-              className="flex flex-wrap items-baseline gap-2 rounded border bg-white/70 px-2 py-1.5"
-            >
-              <span className="text-foreground text-lg font-bold tracking-wide tabular-nums">
-                {line.compact}
-              </span>
-              <span className="text-muted-foreground text-xs">
-                {line.label}
-              </span>
-              <span className="ml-auto text-xs">{line.amountText}</span>
-            </div>
-          );
-        })}
+        {lines.map((line) => (
+          <div
+            key={line.key}
+            className="flex flex-wrap items-baseline gap-2 rounded border bg-white/70 px-2 py-1.5"
+          >
+            <span className="text-foreground text-lg font-bold tracking-wide tabular-nums">
+              {line.compact}
+            </span>
+            <span className="text-muted-foreground hidden text-xs sm:inline">
+              {line.label}
+            </span>
+            <span className="text-muted-foreground ml-auto text-right text-xs sm:hidden">
+              {getBetTypeLabel(line.betType)} {line.amountText}
+            </span>
+            <span className="ml-auto hidden text-xs sm:inline">
+              {line.amountText}
+            </span>
+          </div>
+        ))}
       </div>
-      <p className="text-muted-foreground mt-1.5 text-[10px]">
-        軸馬・着順を省略記法で表示する。場外 PAT で馬番をそのまま入力できる。
-      </p>
+      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <span className="text-muted-foreground text-xs font-medium">
+          合計購入金額（推奨投資の合計）
+        </span>
+        <span className="text-foreground font-mono text-sm font-semibold tabular-nums">
+          {formatYen(totalRecommendedJpy)}
+        </span>
+      </div>
     </div>
   );
 }
@@ -452,24 +581,39 @@ function NoBetSection({
                 購入非推奨
               </Badge>
             </div>
-            {prediction.reference_tickets.map((ticket) => (
-              <div
-                key={`ref-${buildTicketKey(ticket)}`}
-                className="rounded border border-amber-200 bg-amber-50/40 p-2"
-              >
-                <p className="flex items-center gap-2 font-medium">
-                  <span>{formatTicketSelection(ticket)}</span>
-                  <Badge variant="secondary">
-                    {getBetTypeLabel(ticket.bet_type)}
-                  </Badge>
-                </p>
-                <p className="text-xs text-amber-900">
-                  参考指標: 信頼度 {(ticket.confidence * 100).toFixed(1)}% /
-                  期待値指数 {ticket.expected_return_index.toFixed(2)} /
-                  想定投資 {ticket.recommended_bet_unit}円
-                </p>
-              </div>
-            ))}
+            {sortTicketsByRecoveryExpectation(prediction.reference_tickets).map(
+              (ticket) => {
+                const betLabel = getBetTypeLabel(ticket.bet_type);
+                return (
+                  <div
+                    key={`ref-${buildTicketKey(ticket)}`}
+                    className="rounded border border-amber-200 bg-amber-50/40 p-2"
+                  >
+                    <div className="space-y-1 sm:hidden">
+                      <p className="text-xs leading-snug font-medium text-amber-950">
+                        {formatTicketSelectionCompact(ticket)}
+                      </p>
+                      <p className="text-[11px] leading-relaxed text-amber-900">
+                        {betLabel} 想定: {ticket.recommended_bet_unit}円 /
+                        信頼度: {(ticket.confidence * 100).toFixed(1)}% /
+                        期待指数: {ticket.expected_return_index.toFixed(2)}
+                      </p>
+                    </div>
+                    <div className="hidden sm:block">
+                      <p className="flex items-center gap-2 font-medium">
+                        <span>{formatTicketSelection(ticket)}</span>
+                        <Badge variant="secondary">{betLabel}</Badge>
+                      </p>
+                      <p className="text-xs text-amber-900">
+                        参考指標: 信頼度 {(ticket.confidence * 100).toFixed(1)}%
+                        / 期待値指数 {ticket.expected_return_index.toFixed(2)} /
+                        想定投資 {ticket.recommended_bet_unit}円
+                      </p>
+                    </div>
+                  </div>
+                );
+              },
+            )}
           </div>
         )}
     </div>
@@ -492,10 +636,19 @@ function StrategySummarySection({
       ? null
       : (OBJECTIVE_NAME_LABELS[extended.objective_name] ??
         extended.objective_name);
+  const modeLineBase =
+    extended.strategy_mode == null
+      ? null
+      : extended.strategy_mode === "single_race_opt"
+        ? "単体レース最適化"
+        : "長期運用";
+
   return (
     <div className="bg-muted/40 rounded-md border p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="font-medium">{summary.strategy_name}</p>
+        <p className="font-medium break-all sm:break-normal">
+          {summary.strategy_name}
+        </p>
         {extended.grade_special_target && (
           <Badge variant="outline" className="text-[10px]">
             重賞特例対象
@@ -507,53 +660,64 @@ function StrategySummarySection({
           </Badge>
         )}
       </div>
-      {summary.source_path && (
-        <p className="text-muted-foreground break-all">
-          参照元: {summary.source_path}
+      {modeLineBase != null && (
+        <p className="text-muted-foreground mt-1 text-sm sm:hidden">
+          モード: {modeLineBase}
         </p>
       )}
-      {extended.strategy_mode && (
+
+      <div className="mt-1 hidden space-y-1 sm:block">
+        {summary.source_path && (
+          <p className="text-muted-foreground break-all">
+            参照元: {summary.source_path}
+          </p>
+        )}
+        {extended.strategy_mode && (
+          <p className="text-muted-foreground">
+            モード:{" "}
+            {extended.strategy_mode === "single_race_opt"
+              ? "単体レース最適化"
+              : "長期運用"}
+            {objectiveNameLabel ? ` / 目的: ${objectiveNameLabel}` : ""}
+          </p>
+        )}
+        {extended.objective_score != null && (
+          <p className="text-muted-foreground">
+            目的スコア:{" "}
+            {extended.objective_name === "single_race_ev_max"
+              ? `${Math.round(extended.objective_score).toLocaleString()}円`
+              : extended.objective_score.toFixed(3)}
+          </p>
+        )}
+        {extended.grade_special_target && gradeSpecialReasonLabel && (
+          <p className="text-muted-foreground">
+            特例ステータス: {gradeSpecialReasonLabel}
+          </p>
+        )}
+        {(extended.budget_per_race !== undefined ||
+          extended.budget_per_day !== undefined) && (
+          <p className="text-muted-foreground">
+            予算上限: レース {formatYen(extended.budget_per_race)} / 日次{" "}
+            {formatYen(extended.budget_per_day)}
+          </p>
+        )}
         <p className="text-muted-foreground">
-          モード:{" "}
-          {extended.strategy_mode === "single_race_opt"
-            ? "単体レース最適化"
-            : "長期運用"}
-          {objectiveNameLabel ? ` / 目的: ${objectiveNameLabel}` : ""}
+          点数: {summary.n_tickets} / 合計投資:{" "}
+          {formatYen(summary.total_recommended_bet)}
         </p>
-      )}
-      {extended.objective_score != null && (
-        <p className="text-muted-foreground">
-          目的スコア:{" "}
-          {extended.objective_name === "single_race_ev_max"
-            ? `${Math.round(extended.objective_score).toLocaleString()}円`
-            : extended.objective_score.toFixed(3)}
-        </p>
-      )}
-      {extended.grade_special_target && gradeSpecialReasonLabel && (
-        <p className="text-muted-foreground">
-          特例ステータス: {gradeSpecialReasonLabel}
-        </p>
-      )}
-      {(extended.budget_per_race !== undefined ||
-        extended.budget_per_day !== undefined) && (
-        <p className="text-muted-foreground">
-          予算上限: レース {formatYen(extended.budget_per_race)} / 日次{" "}
-          {formatYen(extended.budget_per_day)}
-        </p>
-      )}
-      <p className="text-muted-foreground">
-        点数: {summary.n_tickets} / 合計投資:{" "}
-        {formatYen(summary.total_recommended_bet)}
-      </p>
-      <p className="text-muted-foreground">{summary.caution_message}</p>
+        <p className="text-muted-foreground">{summary.caution_message}</p>
+      </div>
     </div>
   );
 }
 
 export function PredictionResultCard({
   prediction,
+  race,
 }: {
   prediction: LatestPredictionResponse;
+  /** 指定時は PAT 見出しをレース日時・レース名表記にする（レース詳細ページ想定） */
+  race?: RaceDetail | null;
 }) {
   const ticketsToShow =
     prediction.decision === "BET"
@@ -562,22 +726,29 @@ export function PredictionResultCard({
 
   return (
     <Card>
-      <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-base">
-          {prediction.decision === "NO_BET" ? "レース見送り" : "購入候補馬券"}
-          {prediction.fallback_used && (
-            <Badge variant="secondary">フォールバック実行</Badge>
-          )}
-          {prediction.computed_minutes_before != null &&
-            prediction.computed_minutes_before <= 0 && (
-              <Badge variant="destructive">発走超過</Badge>
+      <CardHeader className="space-y-2 pb-3">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+          <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+            {prediction.decision === "NO_BET" ? "レース見送り" : "購入候補馬券"}
+            {prediction.fallback_used && (
+              <Badge variant="secondary">フォールバック実行</Badge>
             )}
-        </CardTitle>
+            {prediction.computed_minutes_before != null &&
+              prediction.computed_minutes_before <= 0 && (
+                <Badge variant="destructive">発走超過</Badge>
+              )}
+          </CardTitle>
+          <BetRecommendationStars
+            stars={prediction.bet_recommendation_stars}
+            decision={prediction.decision}
+          />
+        </div>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         <PatInstructionPanel
           tickets={ticketsToShow}
           isReference={prediction.decision === "NO_BET"}
+          race={race}
         />
         <div className="text-muted-foreground hidden space-y-1 sm:block">
           <p>
@@ -608,28 +779,79 @@ export function PredictionResultCard({
           {prediction.decision === "NO_BET" ? (
             <NoBetSection prediction={prediction} />
           ) : (
-            prediction.tickets.map((ticket) => (
-              <div
-                key={buildTicketKey(ticket)}
-                className="rounded-md border p-3"
-              >
-                <p className="flex items-center gap-2 font-medium">
-                  <span>{formatTicketSelection(ticket)}</span>
-                  <Badge variant="secondary">
-                    {getBetTypeLabel(ticket.bet_type)}
-                  </Badge>
-                </p>
-                <p className="text-muted-foreground">
-                  推奨投資: {ticket.recommended_bet_unit}円 / 信頼度:{" "}
-                  {(ticket.confidence * 100).toFixed(1)}% / 期待値指数:{" "}
-                  {ticket.expected_return_index.toFixed(2)}
-                </p>
-              </div>
-            ))
+            sortTicketsByRecoveryExpectation(prediction.tickets).map(
+              (ticket) => {
+                const betLabel = getBetTypeLabel(ticket.bet_type);
+                return (
+                  <div
+                    key={buildTicketKey(ticket)}
+                    className="rounded-md border p-3"
+                  >
+                    <div className="space-y-1 sm:hidden">
+                      <p className="text-sm leading-snug font-medium">
+                        {formatTicketSelectionCompact(ticket)}
+                      </p>
+                      <p className="text-muted-foreground text-xs leading-relaxed">
+                        {betLabel} 推奨: {ticket.recommended_bet_unit}円 /
+                        信頼度: {(ticket.confidence * 100).toFixed(1)}% /
+                        期待指数: {ticket.expected_return_index.toFixed(2)}
+                      </p>
+                    </div>
+                    <div className="hidden sm:block">
+                      <p className="flex items-center gap-2 font-medium">
+                        <span>{formatTicketSelection(ticket)}</span>
+                        <Badge variant="secondary">{betLabel}</Badge>
+                      </p>
+                      <p className="text-muted-foreground">
+                        推奨投資: {ticket.recommended_bet_unit}円 / 信頼度:{" "}
+                        {(ticket.confidence * 100).toFixed(1)}% / 期待値指数:{" "}
+                        {ticket.expected_return_index.toFixed(2)}
+                      </p>
+                    </div>
+                  </div>
+                );
+              },
+            )
           )}
         </div>
         <StrategySummarySection summary={prediction.strategy_summary} />
+        <RealtimeMlDiagnosticsNotice
+          diagnostics={prediction.realtime_ml_diagnostics}
+        />
       </CardContent>
     </Card>
+  );
+}
+
+function RealtimeMlDiagnosticsNotice({
+  diagnostics,
+}: {
+  diagnostics: LatestPredictionResponse["realtime_ml_diagnostics"];
+}) {
+  if (!diagnostics?.attempted || diagnostics.success) {
+    return null;
+  }
+  return (
+    <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+      <p className="font-medium">リアルタイムMLが利用できなかった理由</p>
+      {diagnostics.failure_message ? (
+        <p className="text-muted-foreground mt-1 dark:text-amber-100/90">
+          {diagnostics.failure_message}
+        </p>
+      ) : null}
+      {diagnostics.failure_detail_message ? (
+        <p className="text-foreground/90 mt-2 text-sm leading-relaxed dark:text-amber-50/95">
+          {diagnostics.failure_detail_message}
+        </p>
+      ) : null}
+      {diagnostics.failure_code ? (
+        <p className="mt-2 font-mono text-xs opacity-80">
+          コード: {diagnostics.failure_code}
+          {diagnostics.failure_detail_code
+            ? ` / ${diagnostics.failure_detail_code}`
+            : ""}
+        </p>
+      ) : null}
+    </div>
   );
 }
