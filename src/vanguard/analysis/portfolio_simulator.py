@@ -144,6 +144,8 @@ class PortfolioParams(BaseModel):
     single_race_gate_max_concentration_share: float = 1.0
     # 単体レース: 第1段選抜後に残予算で相関を抑えつつ的中寄り券を足すカバー通過
     single_race_cover_pass_enabled: bool = False
+    # カバー通過 ON 時、第1段のレース予算に上乗せして第2段のみで使える枠(円)
+    single_race_cover_pass_extra_budget_jpy: int = Field(default=0, ge=0)
     single_race_cover_eri_discount: float = 0.03
     # カバー通過: 既に同一2着の馬単があるとき、追加馬単を許す条件(第2段のみ)
     single_race_cover_exacta_same_second_min_eri: float = 1.08

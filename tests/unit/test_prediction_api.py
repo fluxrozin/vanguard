@@ -989,6 +989,7 @@ def test_fetch_single_race_option_presets_endpoint(monkeypatch) -> None:
             single_race_min_expected_return_index=1.04,
             single_race_max_share_per_bet_type=0.55,
             single_race_min_total_expected_profit_jpy=80,
+            single_race_cover_pass_extra_budget_jpy=400,
         ),
     )
     client = TestClient(app)
@@ -997,7 +998,9 @@ def test_fetch_single_race_option_presets_endpoint(monkeypatch) -> None:
     body = response.json()
     assert set(body.keys()) == {"conservative", "standard", "diversify", "aggressive", "gamble"}
     assert body["standard"]["cover_pass_enabled"] is False
+    assert body["standard"]["cover_pass_extra_budget_jpy"] == 400
     assert body["diversify"]["cover_pass_enabled"] is True
+    assert body["diversify"]["cover_pass_extra_budget_jpy"] == 1000
     assert body["gamble"]["max_bet_per_race"] == 5000
     assert body["gamble"]["max_tickets_total"] == 20
     assert body["gamble"]["max_tickets_per_bet_type"] == 20

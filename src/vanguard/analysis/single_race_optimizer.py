@@ -267,16 +267,20 @@ def append_single_race_cover_pass(
     - 例外: ERI・期待利益が `single_race_cover_exacta_same_second_*` を満たす馬単は、
       同一2着でも `single_race_cover_exacta_same_second_max_extra_per_second` 枚まで追加し得る。
     - ERI は第1段しきい値より `single_race_cover_eri_discount` だけ緩めた下限を用いる(最低1.0)。
+    - `single_race_cover_pass_extra_budget_jpy` が正のとき、第1段のレース予算に上乗せした上限まで第2段で追加し得る。
     - 合計が単体レースゲートを満たさなくなる場合は追加を破棄し primary を返す。
     """
     if not params.single_race_cover_pass_enabled or not primary:
         return primary
 
-    budget = resolve_single_race_budget(params=params)
+    budget_base = resolve_single_race_budget(params=params)
     if budget_cap_override is not None:
-        budget = min(budget, max(budget_cap_override, 0))
-    if budget <= 0:
+        budget_base = min(budget_base, max(budget_cap_override, 0))
+    if budget_base <= 0:
         return primary
+
+    extra = max(0, int(params.single_race_cover_pass_extra_budget_jpy))
+    cover_ceiling = budget_base + extra
 
     max_tickets_total = max(params.single_race_max_tickets_total, 0)
     if max_tickets_total <= 0:
@@ -313,8 +317,8 @@ def append_single_race_cover_pass(
 
     max_share = min(max(params.single_race_max_share_per_bet_type, 0.0), 1.0)
     max_horse_share = min(max(params.single_race_max_share_per_horse, 0.0), 1.0)
-    per_type_budget_cap = int(budget * max_share)
-    per_horse_budget_cap = int(budget * max_horse_share)
+    per_type_budget_cap = int(cover_ceiling * max_share)
+    per_horse_budget_cap = int(cover_ceiling * max_horse_share)
     per_type_count_cap = max(1, int(max_tickets_total * max_share))
     if params.single_race_max_tickets_per_bet_type > 0:
         per_type_count_cap = min(per_type_count_cap, params.single_race_max_tickets_per_bet_type)
@@ -341,7 +345,7 @@ def append_single_race_cover_pass(
     for ticket in cover_pool:
         if len(selected) >= max_tickets_total:
             break
-        if total_spend + ticket.recommended_bet_unit > budget:
+        if total_spend + ticket.recommended_bet_unit > cover_ceiling:
             continue
         bet_type = ticket.bet_type
         per_type_limit = per_type_count_cap

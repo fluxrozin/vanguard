@@ -1122,6 +1122,12 @@ export interface components {
        * @default false
        */
       cover_pass_enabled: boolean;
+      /**
+       * Cover Pass Extra Budget Jpy
+       * @description カバー通過 ON 時の第2段専用の上乗せ予算(円)。第1段の max_bet_per_race に加算される
+       * @default 0
+       */
+      cover_pass_extra_budget_jpy: number;
     };
     /**
      * SingleRaceOptionPresetsResponse
@@ -1156,6 +1162,11 @@ export interface components {
        * @description True のとき第1段後に残予算でカバー通過(相関抑制・的中寄り)を試みる
        */
       cover_pass_enabled?: boolean | null;
+      /**
+       * Cover Pass Extra Budget Jpy
+       * @description カバー通過 ON 時に第1段予算へ上乗せする第2段専用枠(円)。未指定時はポートフォリオ既定
+       */
+      cover_pass_extra_budget_jpy?: number | null;
     };
     /**
      * SingleRaceUiOverridesEnvelope

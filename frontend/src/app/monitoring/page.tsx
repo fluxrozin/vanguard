@@ -443,7 +443,9 @@ export default function MonitoringPage() {
             </div>
           </div>
           <div className="space-y-2">
-            <p className="font-medium">多週 shadow 監査（判定評価: 2026w04〜w13）</p>
+            <p className="font-medium">
+              多週 shadow 監査（判定評価: 2026w04〜w13）
+            </p>
             <div className="flex flex-wrap items-start gap-2">
               <pre className="bg-muted overflow-x-auto rounded p-3 text-xs">
                 {`uv run task analysis:run-weekly-shadow-batch -- \\

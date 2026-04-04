@@ -69,6 +69,7 @@ type SingleRaceOptionForm = {
   max_share_per_bet_type: string;
   min_total_expected_profit_jpy: string;
   cover_pass_enabled: boolean;
+  cover_pass_extra_budget_jpy: string;
 };
 type SingleRacePresetButtonKey =
   | "conservative"
@@ -84,6 +85,7 @@ type SingleRaceOptionNumeric = {
   max_share_per_bet_type: number;
   min_total_expected_profit_jpy: number;
   cover_pass_enabled: boolean;
+  cover_pass_extra_budget_jpy: number;
 };
 const SINGLE_RACE_PRESET_KEYS: readonly SingleRacePresetButtonKey[] = [
   "conservative",
@@ -133,6 +135,7 @@ const DEFAULT_SINGLE_RACE_PRESETS: Record<
     max_share_per_bet_type: 0.5,
     min_total_expected_profit_jpy: 100,
     cover_pass_enabled: false,
+    cover_pass_extra_budget_jpy: 0,
   },
   standard: {
     max_bet_per_race: 3000,
@@ -142,6 +145,7 @@ const DEFAULT_SINGLE_RACE_PRESETS: Record<
     max_share_per_bet_type: 0.6,
     min_total_expected_profit_jpy: 0,
     cover_pass_enabled: false,
+    cover_pass_extra_budget_jpy: 0,
   },
   diversify: {
     max_bet_per_race: 3000,
@@ -151,6 +155,7 @@ const DEFAULT_SINGLE_RACE_PRESETS: Record<
     max_share_per_bet_type: 0.6,
     min_total_expected_profit_jpy: 0,
     cover_pass_enabled: true,
+    cover_pass_extra_budget_jpy: 1000,
   },
   aggressive: {
     max_bet_per_race: 5000,
@@ -160,6 +165,7 @@ const DEFAULT_SINGLE_RACE_PRESETS: Record<
     max_share_per_bet_type: 0.8,
     min_total_expected_profit_jpy: 0,
     cover_pass_enabled: false,
+    cover_pass_extra_budget_jpy: 0,
   },
   gamble: {
     max_bet_per_race: 5000,
@@ -169,6 +175,7 @@ const DEFAULT_SINGLE_RACE_PRESETS: Record<
     max_share_per_bet_type: 0.95,
     min_total_expected_profit_jpy: 0,
     cover_pass_enabled: false,
+    cover_pass_extra_budget_jpy: 0,
   },
 };
 
@@ -212,6 +219,10 @@ function validateSingleRaceOptions(
   if (minProfit == null || minProfit < 0) {
     return "最低期待利益は 0 円以上で入力すること";
   }
+  const coverExtra = parseOptionalInt(options.cover_pass_extra_budget_jpy);
+  if (coverExtra == null || coverExtra < 0) {
+    return "カバー上乗せ予算は 0 円以上の整数で入力すること";
+  }
   return null;
 }
 
@@ -226,6 +237,7 @@ function numericOptionToForm(
     max_share_per_bet_type: String(option.max_share_per_bet_type),
     min_total_expected_profit_jpy: String(option.min_total_expected_profit_jpy),
     cover_pass_enabled: option.cover_pass_enabled,
+    cover_pass_extra_budget_jpy: String(option.cover_pass_extra_budget_jpy),
   };
 }
 
@@ -238,6 +250,7 @@ function apiPresetToForm(option: SingleRaceOptionPreset): SingleRaceOptionForm {
     max_share_per_bet_type: option.max_share_per_bet_type ?? 0,
     min_total_expected_profit_jpy: option.min_total_expected_profit_jpy ?? 0,
     cover_pass_enabled: option.cover_pass_enabled ?? false,
+    cover_pass_extra_budget_jpy: option.cover_pass_extra_budget_jpy ?? 0,
   });
 }
 
@@ -254,6 +267,9 @@ function formToApiPreset(form: SingleRaceOptionForm): SingleRaceOptionPreset {
       form.min_total_expected_profit_jpy,
     )!,
     cover_pass_enabled: form.cover_pass_enabled,
+    cover_pass_extra_budget_jpy: parseOptionalInt(
+      form.cover_pass_extra_budget_jpy,
+    )!,
   };
 }
 
@@ -824,6 +840,9 @@ export default function RaceDetailPage() {
                   singleRaceOptions.min_total_expected_profit_jpy,
                 ),
                 cover_pass_enabled: singleRaceOptions.cover_pass_enabled,
+                cover_pass_extra_budget_jpy: parseOptionalInt(
+                  singleRaceOptions.cover_pass_extra_budget_jpy,
+                ),
               }
             : undefined,
       });
@@ -1237,6 +1256,26 @@ export default function RaceDetailPage() {
                       残予算でカバー通過
                       <span className="hidden sm:inline">
                         （複勝・ワイド等を優先。馬単の同一2着は原則抑止、高ERI時のみ追加し得る）
+                      </span>
+                    </label>
+                    <label className="text-muted-foreground flex flex-col gap-1 text-xs sm:col-span-2">
+                      カバー上乗せ予算(円)
+                      <input
+                        type="number"
+                        min={0}
+                        step={100}
+                        value={singleRaceOptions.cover_pass_extra_budget_jpy}
+                        onChange={(event) => {
+                          patchSingleRaceOptions({
+                            cover_pass_extra_budget_jpy: event.target.value,
+                          });
+                        }}
+                        disabled={predicting}
+                        className="rounded-md border px-2 py-1 text-sm"
+                      />
+                      <span className="text-muted-foreground font-normal">
+                        カバー通過 ON
+                        時のみ第1段のレース予算に加算され、第2段の買い足しに使う
                       </span>
                     </label>
                   </div>
