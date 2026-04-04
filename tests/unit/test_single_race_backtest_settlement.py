@@ -84,8 +84,7 @@ def test_try_settle_wide_fails_without_supplement() -> None:
 def test_try_settle_wide_with_supplement_hit(tmp_path) -> None:
     sup_path = tmp_path / "payouts.csv"
     sup_path.write_text(
-        "race_id,payout_type,horse_numbers,payout_amount\n"
-        "r1,wide,1-2,888\n",
+        "race_id,payout_type,horse_numbers,payout_amount\nr1,wide,1-2,888\n",
         encoding="utf-8",
     )
     supplement = load_payout_supplement_csv(sup_path)
@@ -125,8 +124,7 @@ def test_normalize_horse_numbers_for_settlement_csv() -> None:
 def test_load_payout_supplement_csv_parses_rows(tmp_path) -> None:
     p = tmp_path / "s.csv"
     p.write_text(
-        "race_id,payout_type,horse_numbers,payout_amount\n"
-        "x,quinella,3-5,1200\n",
+        "race_id,payout_type,horse_numbers,payout_amount\nx,quinella,3-5,1200\n",
         encoding="utf-8",
     )
     rows = load_payout_supplement_csv(p)

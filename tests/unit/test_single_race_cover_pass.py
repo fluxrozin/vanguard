@@ -63,6 +63,29 @@ def _cover_params(**overrides: int | float | bool) -> PortfolioParams:
     return PortfolioParams.model_validate(merged)
 
 
+def test_append_cover_extra_budget_allows_add_when_base_budget_full() -> None:
+    """第1段が本体予算を使い切っていても、上乗せ枠があれば第2段で券を足し得る."""
+    params = _cover_params(
+        single_race_max_bet_per_race=500,
+        single_race_cover_pass_extra_budget_jpy=300,
+    )
+    primary = [
+        _ticket(bet_type="win", hn1=1, hn2=None, eri=1.2, confidence=0.2, unit=500),
+    ]
+    pool = [
+        *primary,
+        _ticket(bet_type="show", hn1=2, hn2=None, eri=1.03, confidence=0.35, unit=100),
+    ]
+    merged = append_single_race_cover_pass(
+        primary=primary,
+        candidate_pool=pool,
+        ev_thresholds=_EV_ALL_ONE,
+        params=params,
+    )
+    assert len(merged) == 2
+    assert any(t.bet_type == "show" for t in merged)
+
+
 def test_append_cover_adds_show_when_budget_remains() -> None:
     params = _cover_params()
     primary = [

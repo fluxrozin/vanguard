@@ -129,6 +129,11 @@ class PredictRaceRequest(BaseModel):
             default=None,
             description="True のとき第1段後に残予算でカバー通過(相関抑制・的中寄り)を試みる",
         )
+        cover_pass_extra_budget_jpy: int | None = Field(
+            default=None,
+            ge=0,
+            description="カバー通過 ON 時に第1段予算へ上乗せする第2段専用枠(円)。未指定時はポートフォリオ既定",
+        )
 
     use_latest_data: bool = True
     allow_fallback: bool = True
@@ -164,6 +169,11 @@ class SingleRaceOptionPreset(BaseModel):
     cover_pass_enabled: bool = Field(
         default=False,
         description="第1段選抜後に残予算でカバー通過を有効にするか",
+    )
+    cover_pass_extra_budget_jpy: int = Field(
+        default=0,
+        ge=0,
+        description="カバー通過 ON 時の第2段専用の上乗せ予算(円)。第1段の max_bet_per_race に加算される",
     )
 
 

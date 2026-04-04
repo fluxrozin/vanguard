@@ -153,6 +153,7 @@ def get_single_race_option_presets() -> SingleRaceOptionPresetsResponse:
     """単体レース最適化モードの推奨プリセットを返す."""
     params = _load_portfolio_params()
     profile = _single_race_preset_profile()
+    cover_extra_base = max(0, int(params.single_race_cover_pass_extra_budget_jpy))
     standard = SingleRaceOptionPreset(
         max_bet_per_race=max(100, int(params.single_race_max_bet_per_race)),
         max_tickets_total=max(1, int(params.single_race_max_tickets_total)),
@@ -160,6 +161,7 @@ def get_single_race_option_presets() -> SingleRaceOptionPresetsResponse:
         min_expected_return_index=max(0.0, float(params.single_race_min_expected_return_index)),
         max_share_per_bet_type=min(max(0.0, float(params.single_race_max_share_per_bet_type)), 1.0),
         min_total_expected_profit_jpy=max(0, int(params.single_race_min_total_expected_profit_jpy)),
+        cover_pass_extra_budget_jpy=cover_extra_base,
     )
     conservative_total = max(1, round(standard.max_tickets_total * profile["conservative_tickets_scale"]))
     conservative_per_type = min(
@@ -207,8 +209,13 @@ def get_single_race_option_presets() -> SingleRaceOptionPresetsResponse:
         max_share_per_bet_type=0.95,
         min_total_expected_profit_jpy=0,
     )
-    # 「分散」: 標準と同じ数値に加え、残予算でのカバー通過を有効化する
-    diversify = standard.model_copy(update={"cover_pass_enabled": True})
+    # 「分散」: 標準と同じ数値に加え、カバー通過と第2段上乗せ枠を強める
+    diversify = standard.model_copy(
+        update={
+            "cover_pass_enabled": True,
+            "cover_pass_extra_budget_jpy": max(cover_extra_base, 1000),
+        }
+    )
     return SingleRaceOptionPresetsResponse(
         conservative=conservative,
         standard=standard,
@@ -256,6 +263,14 @@ def _effective_single_race_budget_cap(*, params: PortfolioParams, budget_overrid
     return cap
 
 
+def _effective_single_race_stake_scaling_budget_cap(*, params: PortfolioParams, budget_override: int | None) -> int:
+    """単体レースの stake scaling 上限(第1段予算 + カバー通過 ON 時の上乗せ枠)."""
+    cap = _effective_single_race_budget_cap(params=params, budget_override=budget_override)
+    if params.single_race_cover_pass_enabled:
+        cap += max(0, int(params.single_race_cover_pass_extra_budget_jpy))
+    return cap
+
+
 def _apply_single_race_stake_scaling(
     tickets: list[PredictionTicket],
     *,
@@ -265,7 +280,7 @@ def _apply_single_race_stake_scaling(
 ) -> list[PredictionTicket]:
     if strategy_mode != "single_race_opt" or not tickets:
         return tickets
-    budget_cap = _effective_single_race_budget_cap(params=params, budget_override=budget_override)
+    budget_cap = _effective_single_race_stake_scaling_budget_cap(params=params, budget_override=budget_override)
     return scale_single_race_selected_stakes(tickets, params=params, budget_cap=budget_cap)
 
 
@@ -291,6 +306,8 @@ def _apply_single_race_overrides(
         update_fields["single_race_min_total_expected_profit_jpy"] = int(overrides.min_total_expected_profit_jpy)
     if overrides.cover_pass_enabled is not None:
         update_fields["single_race_cover_pass_enabled"] = bool(overrides.cover_pass_enabled)
+    if overrides.cover_pass_extra_budget_jpy is not None:
+        update_fields["single_race_cover_pass_extra_budget_jpy"] = int(overrides.cover_pass_extra_budget_jpy)
     if not update_fields:
         return params
     return params.model_copy(update=update_fields)
@@ -1092,6 +1109,7 @@ def _select_tickets_by_strategy_mode(
                 "gate_min_profit_p10_jpy": params.single_race_gate_min_profit_p10_jpy,
                 "gate_max_concentration_share": params.single_race_gate_max_concentration_share,
                 "cover_pass_enabled": params.single_race_cover_pass_enabled,
+                "cover_pass_extra_budget_jpy": params.single_race_cover_pass_extra_budget_jpy,
                 "cover_eri_discount": params.single_race_cover_eri_discount,
                 "cover_exacta_same_second_min_eri": params.single_race_cover_exacta_same_second_min_eri,
                 "cover_exacta_same_second_min_expected_profit_jpy": (
@@ -1741,6 +1759,8 @@ def _build_prediction_payload(
         budget_per_race = resolve_single_race_budget(params=params)
         if budget_override is not None:
             budget_per_race = min(budget_per_race, budget_override)
+        if params.single_race_cover_pass_enabled:
+            budget_per_race += max(0, int(params.single_race_cover_pass_extra_budget_jpy))
 
     candidate_tickets: list[PredictionTicket] = []
     source_path: Path | None = None

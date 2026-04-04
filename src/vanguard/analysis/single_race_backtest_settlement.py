@@ -101,11 +101,7 @@ def load_payout_supplement_csv(path: Path) -> list[PayoutRow]:
     out: list[PayoutRow] = []
     for _, r in df.iterrows():
         raw_hn = r["horse_numbers"]
-        hn_str = (
-            ""
-            if raw_hn is None or (isinstance(raw_hn, float) and pd.isna(raw_hn))
-            else str(raw_hn).strip()
-        )
+        hn_str = "" if raw_hn is None or (isinstance(raw_hn, float) and pd.isna(raw_hn)) else str(raw_hn).strip()
         out.append(
             {
                 "race_id": str(r["race_id"]).strip(),
