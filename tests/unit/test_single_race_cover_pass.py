@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 from vanguard.analysis.portfolio_simulator import PortfolioParams
-from vanguard.analysis.single_race_optimizer import append_single_race_cover_pass
+from vanguard.analysis.single_race_optimizer import (
+    append_single_race_cover_pass,
+    build_single_race_result_from_tickets,
+)
 from vanguard.models.prediction import BetType, PredictionTicket
 
 _EV_ALL_ONE: dict[BetType, float] = {
@@ -165,3 +168,15 @@ def test_append_cover_disabled_returns_primary() -> None:
         params=params,
     )
     assert merged == primary
+
+
+def test_build_single_race_result_from_tickets_round_trip() -> None:
+    """最終チケット列から監査指標を再計算できること."""
+    params = _cover_params(single_race_cover_pass_enabled=False)
+    tickets = [
+        _ticket(bet_type="win", hn1=1, hn2=None, eri=1.2, confidence=0.2),
+    ]
+    result = build_single_race_result_from_tickets(selected=tickets, params=params)
+    assert result.gate_passed
+    assert result.ticket_count == 1
+    assert len(result.tickets) == 1

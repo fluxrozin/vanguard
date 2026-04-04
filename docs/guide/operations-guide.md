@@ -38,6 +38,7 @@ uv run task analysis:run-weekly-shadow-batch -- ...
 - `shadow_comparison/runs/<run_id>/summary.md` を正本監査結果として保存すること
 - 単週差分ではなく複数週差分で判定すること
 - 必要時は `--run-weekly-summary --require-operation-approval --run-operation-healthcheck` を付与し、batch 実行でも承認・ヘルスチェックを強制すること
+- コマンドの完全例（`--comparison-output-dir`、cross-year、ゲート込み）は **§3.6** を参照すること
 
 ### 3.4 実行後チェック
 
@@ -74,13 +75,44 @@ bash scripts/weekly/run_weekly_ops_wsl.sh
 
 ### 3.6 WSL2 shadow 複数週監査（推奨）
 
-複数週 shadow 監査は開発機で定期実行または手動実行すること。標準コマンドは以下とする。
+複数週 shadow 監査は開発機で定期実行または手動実行すること。複数週をまたぐ監査では **`--comparison-output-dir`** に実行 ID 用のサブディレクトリ（例: `shadow_comparison/runs/<実行ID>`）を指定し、既存週の CSV/MD と混在させないこと。
+
+#### 3.6.1 週ラベル明示（単年度の例）
 
 ```bash
 uv run task analysis:run-weekly-shadow-batch -- \
-  --week-labels "<YYYYwWW>,<YYYYwWW>,<YYYYwWW>" \
+  --week-labels "2026w01,2026w02,2026w03" \
   --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
   --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" \
+  --comparison-output-dir "artifacts/monitoring/mvp_weekly/shadow_comparison/runs/<実行ID>"
+```
+
+#### 3.6.2 長期（cross-year）の週ラベル生成例
+
+ISO 年をまたぐ週を列挙する場合は、シェルでラベル文字列を生成して渡す。
+
+```bash
+WEEKS=$(uv run python -c "print(','.join([f'2025w{i:02d}' for i in range(34,53)] + [f'2026w{i:02d}' for i in range(1,12)]))")
+uv run task analysis:run-weekly-shadow-batch -- \
+  --week-labels "$WEEKS" \
+  --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
+  --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" \
+  --comparison-output-dir "artifacts/monitoring/mvp_weekly/shadow_comparison/runs/<実行ID>"
+```
+
+上記は **`--run-weekly-summary` を付けない**ため、`progress.json` や承認ゲートは更新されない。週次フィルタ・補正・variant 間比較レポート（`summary.md` 等）のみを得る軽量監査である。
+
+#### 3.6.3 運用ゲート込み（本番週次に近い挙動）
+
+各週の primary 実行後に weekly summary・承認・ヘルスチェックまで実行する。`--require-operation-approval` 利用時は、`.env.weekly` 等で設定した **`VANGUARD_WEEKLY_APPROVAL_TOKEN`** が `--approval-token` と一致している必要がある。
+
+```bash
+WEEKS=$(uv run python -c "print(','.join([f'2025w{i:02d}' for i in range(34,53)] + [f'2026w{i:02d}' for i in range(1,12)]))")
+uv run task analysis:run-weekly-shadow-batch -- \
+  --week-labels "$WEEKS" \
+  --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
+  --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" \
+  --comparison-output-dir "artifacts/monitoring/mvp_weekly/shadow_comparison/runs/<実行ID>" \
   --run-weekly-summary \
   --assert-operation-not-stopped \
   --require-operation-approval \
@@ -88,6 +120,10 @@ uv run task analysis:run-weekly-shadow-batch -- \
   --approval-token "${VANGUARD_WEEKLY_APPROVAL_TOKEN}" \
   --run-operation-healthcheck
 ```
+
+単年度かつ週ラベルを手書きする場合は、`--week-labels "2026w01,...,2026w11"` の形で **3.6.1 と同様に** `--run-weekly-summary` 以降を付与すればよい。
+
+ヘルスチェック失敗のみバッチを止めたくない場合は **`--allow-healthcheck-failure`** を追加できる。監査正本の厳密性は下がるため、**`artifacts/monitoring/mvp_weekly/<週>_operation_healthcheck.json` を手動で精査すること**。
 
 ## 4. 判定と停止
 

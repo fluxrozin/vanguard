@@ -439,6 +439,53 @@
         }
       }
     },
+    "/api/races/{race_id}/prediction/snapshots": {
+      "get": {
+        "tags": [
+          "predictions"
+        ],
+        "summary": "Fetch Prediction Snapshots",
+        "description": "ディスク保存済みの予測スナップショット一覧を返す (新しい順).",
+        "operationId": "fetch_prediction_snapshots_api_races__race_id__prediction_snapshots_get",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PredictionSnapshotListItem"
+                  },
+                  "title": "Response Fetch Prediction Snapshots Api Races  Race Id  Prediction Snapshots Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/races/{race_id}/prediction/{prediction_version}": {
       "get": {
         "tags": [
@@ -1093,6 +1140,25 @@
             "title": "Bet Recommendation Stars",
             "description": "レース単位のBET推奨の強さ。0は見送り等。1〜5は採用チケットの期待値指数・信頼度から算出し、フォールバック経由時は控えめに補正する",
             "default": 0
+          },
+          "single_race_preset": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "conservative",
+                  "standard",
+                  "diversify",
+                  "aggressive",
+                  "gamble"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Single Race Preset",
+            "description": "単体レース最適化実行時の UI プリセット。long_horizon または旧データ時は null"
           }
         },
         "type": "object",
@@ -1183,6 +1249,25 @@
                 "type": "null"
               }
             ]
+          },
+          "single_race_preset": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "conservative",
+                  "standard",
+                  "diversify",
+                  "aggressive",
+                  "gamble"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Single Race Preset",
+            "description": "単体レース最適化時に UI で選んでいたプリセット鍵 (スナップショット保存・復元用)"
           },
           "idempotency_key": {
             "anyOf": [
@@ -1524,6 +1609,25 @@
             "title": "Bet Recommendation Stars",
             "description": "レース単位のBET推奨の強さ。0は見送り等。1〜5は採用チケットの期待値指数・信頼度から算出し、フォールバック経由時は控えめに補正する",
             "default": 0
+          },
+          "single_race_preset": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "conservative",
+                  "standard",
+                  "diversify",
+                  "aggressive",
+                  "gamble"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Single Race Preset",
+            "description": "単体レース最適化実行時の UI プリセット。long_horizon または未送信時は null"
           }
         },
         "type": "object",
@@ -1540,6 +1644,67 @@
         ],
         "title": "PredictionResultPayload",
         "description": "ジョブ成功時の予測結果."
+      },
+      "PredictionSnapshotListItem": {
+        "properties": {
+          "prediction_version": {
+            "type": "string",
+            "title": "Prediction Version"
+          },
+          "generated_at": {
+            "type": "string",
+            "title": "Generated At"
+          },
+          "snapshot_at": {
+            "type": "string",
+            "title": "Snapshot At"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "BET",
+              "NO_BET",
+              "ERROR"
+            ],
+            "title": "Decision"
+          },
+          "strategy_mode": {
+            "type": "string",
+            "enum": [
+              "long_horizon",
+              "single_race_opt"
+            ],
+            "title": "Strategy Mode"
+          },
+          "single_race_preset": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "conservative",
+                  "standard",
+                  "diversify",
+                  "aggressive",
+                  "gamble"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Single Race Preset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "prediction_version",
+          "generated_at",
+          "snapshot_at",
+          "decision",
+          "strategy_mode"
+        ],
+        "title": "PredictionSnapshotListItem",
+        "description": "ディスク保存済み予測スナップショット一覧の1行."
       },
       "PredictionStrategySummary": {
         "properties": {

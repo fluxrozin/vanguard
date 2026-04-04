@@ -14,6 +14,7 @@ import type {
   RefreshRaceResponse,
   SingleRaceOptionPresetsResponse,
   SingleRaceUiOverridesEnvelope,
+  PredictionSnapshotListItem,
 } from "./types";
 
 const API_BASE =
@@ -152,6 +153,7 @@ export function predictRace(
     allow_fallback: req.allow_fallback ?? true,
     strategy_mode: req.strategy_mode ?? "long_horizon",
     single_race_overrides: req.single_race_overrides,
+    single_race_preset: req.single_race_preset ?? null,
     idempotency_key: req.idempotency_key ?? null,
   };
   return postJson<PredictRaceRequest, PredictRaceAccepted>(
@@ -178,6 +180,14 @@ export function fetchPredictionByVersion(
 ): Promise<LatestPredictionResponse> {
   return fetchJson<LatestPredictionResponse>(
     `/races/${raceId}/prediction/${encodeURIComponent(predictionVersion)}`,
+  );
+}
+
+export function fetchPredictionSnapshots(
+  raceId: string,
+): Promise<PredictionSnapshotListItem[]> {
+  return fetchJson<PredictionSnapshotListItem[]>(
+    `/races/${raceId}/prediction/snapshots`,
   );
 }
 

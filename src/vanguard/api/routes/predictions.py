@@ -9,6 +9,7 @@ from vanguard.models.prediction import (
     JobStatusResponse,
     LatestPredictionResponse,
     PredictionEvaluationResponse,
+    PredictionSnapshotListItem,
     PredictRaceAccepted,
     PredictRaceRequest,
     RefreshRaceResponse,
@@ -24,6 +25,7 @@ from vanguard.services.prediction_service import (
     refresh_race_data,
     start_prediction_job,
 )
+from vanguard.services.prediction_snapshot_store import list_prediction_snapshots
 from vanguard.services.single_race_ui_overrides_store import (
     read_single_race_ui_overrides_envelope,
     write_single_race_ui_overrides,
@@ -94,6 +96,7 @@ def predict_race(race_id: str, req: PredictRaceRequest) -> PredictRaceAccepted:
             allow_fallback=bool(req.allow_fallback),
             strategy_mode=req.strategy_mode,
             single_race_overrides=req.single_race_overrides,
+            single_race_preset=req.single_race_preset,
         )
     except ValueError as exc:
         raise HTTPException(
@@ -136,6 +139,15 @@ def fetch_latest_prediction(race_id: str) -> LatestPredictionResponse:
             },
         )
     return latest
+
+
+@router.get(
+    "/races/{race_id}/prediction/snapshots",
+    response_model=list[PredictionSnapshotListItem],
+)
+def fetch_prediction_snapshots(race_id: str) -> list[PredictionSnapshotListItem]:
+    """ディスク保存済みの予測スナップショット一覧を返す (新しい順)."""
+    return list_prediction_snapshots(race_id=race_id)
 
 
 @router.get("/races/{race_id}/prediction/{prediction_version}", response_model=LatestPredictionResponse)

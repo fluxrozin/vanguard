@@ -52,6 +52,7 @@ from vanguard.models.prediction import (
     RefreshRaceResponse,
     SingleRaceOptionPreset,
     SingleRaceOptionPresetsResponse,
+    SingleRacePresetKey,
     StrategyMode,
     build_no_bet_next_action_by_bet_type,
     build_no_bet_reason_label_by_bet_type,
@@ -62,6 +63,11 @@ from vanguard.models.prediction import (
 from vanguard.models.race import RaceDetail, RaceEntry
 from vanguard.services.inference_engine import get_bet_type_calibrators
 from vanguard.services.inference_engine import predict_race as ml_predict_race
+from vanguard.services.prediction_snapshot_store import (
+    load_latest_prediction_snapshot_from_disk,
+    read_prediction_snapshot,
+    write_prediction_snapshot,
+)
 from vanguard.services.race_service import get_race_detail, get_race_snapshot_odds_by_minute
 
 logger = structlog.get_logger()
@@ -1476,6 +1482,7 @@ def start_prediction_job(
     allow_fallback: bool,
     strategy_mode: StrategyMode = "long_horizon",
     single_race_overrides: PredictRaceRequest.SingleRaceOverrides | None = None,
+    single_race_preset: SingleRacePresetKey | None = None,
 ) -> PredictRaceAccepted:
     """予測ジョブを起動し、受理レスポンスを返す."""
     detail = get_race_detail(race_id)
@@ -1511,6 +1518,7 @@ def start_prediction_job(
             allow_fallback=allow_fallback,
             strategy_mode=strategy_mode,
             single_race_overrides=single_race_overrides,
+            single_race_preset=single_race_preset,
         )
         latest = LatestPredictionResponse(
             race_id=payload.race_id,
@@ -1535,6 +1543,7 @@ def start_prediction_job(
             reference_tickets=payload.reference_tickets,
             strategy_summary=payload.strategy_summary,
             bet_recommendation_stars=payload.bet_recommendation_stars,
+            single_race_preset=payload.single_race_preset,
         )
         with _store_lock:
             _jobs[job_id] = JobStatusResponse(
@@ -1550,6 +1559,15 @@ def start_prediction_job(
             _latest_predictions[race_id] = latest
             race_predictions = _predictions_by_race.setdefault(race_id, {})
             race_predictions[latest.prediction_version] = latest
+        try:
+            write_prediction_snapshot(latest)
+        except OSError as exc:
+            logger.warning(
+                "予測スナップショットの保存に失敗した",
+                race_id=race_id,
+                prediction_version=latest.prediction_version,
+                error=str(exc),
+            )
         logger.info(
             "予測ジョブが正常完了",
             job_id=job_id,
@@ -1629,11 +1647,33 @@ def get_job_status(*, job_id: str) -> JobStatusResponse | None:
     return job
 
 
+def _hydrate_prediction_in_cache(
+    latest: LatestPredictionResponse,
+    *,
+    update_latest_if_newer: bool,
+) -> None:
+    """ディスクから読んだ予測をメモリキャッシュへ載せる."""
+    with _store_lock:
+        race_predictions = _predictions_by_race.setdefault(latest.race_id, {})
+        race_predictions[latest.prediction_version] = latest
+        if not update_latest_if_newer:
+            return
+        current = _latest_predictions.get(latest.race_id)
+        if current is None or latest.generated_at > current.generated_at:
+            _latest_predictions[latest.race_id] = latest
+
+
 def get_latest_prediction(*, race_id: str) -> LatestPredictionResponse | None:
     """対象レースの直近予測を返す."""
     with _store_lock:
         latest = _latest_predictions.get(race_id)
-    return latest
+    if latest is not None:
+        return latest
+    loaded = load_latest_prediction_snapshot_from_disk(race_id=race_id)
+    if loaded is None:
+        return None
+    _hydrate_prediction_in_cache(loaded, update_latest_if_newer=True)
+    return loaded
 
 
 def get_prediction_by_version(*, race_id: str, prediction_version: str) -> LatestPredictionResponse | None:
@@ -1641,7 +1681,13 @@ def get_prediction_by_version(*, race_id: str, prediction_version: str) -> Lates
     with _store_lock:
         race_predictions = _predictions_by_race.get(race_id, {})
         prediction = race_predictions.get(prediction_version)
-    return prediction
+    if prediction is not None:
+        return prediction
+    loaded = read_prediction_snapshot(race_id=race_id, prediction_version=prediction_version)
+    if loaded is None:
+        return None
+    _hydrate_prediction_in_cache(loaded, update_latest_if_newer=True)
+    return loaded
 
 
 def _infer_updated_fields(detail: RaceDetail) -> list[str]:
@@ -1659,7 +1705,11 @@ def _build_prediction_payload(
     allow_fallback: bool,
     strategy_mode: StrategyMode = "long_horizon",
     single_race_overrides: PredictRaceRequest.SingleRaceOverrides | None = None,
+    single_race_preset: SingleRacePresetKey | None = None,
 ) -> PredictionResultPayload:
+    single_race_preset_for_response: SingleRacePresetKey | None = (
+        single_race_preset if strategy_mode == "single_race_opt" else None
+    )
     detail, computed_minutes_before, applied_minutes_before = _apply_runtime_snapshot_odds(detail)
     params = _load_portfolio_params()
     if strategy_mode == "single_race_opt":
@@ -1800,6 +1850,7 @@ def _build_prediction_payload(
             budget_per_race=budget_per_race,
             budget_per_day=budget_per_day,
             strategy_mode=strategy_mode,
+            single_race_preset=single_race_preset_for_response,
         )
 
     if candidate_tickets:
@@ -1928,6 +1979,7 @@ def _build_prediction_payload(
             reference_tickets=reference_tickets,
             strategy_summary=summary,
             bet_recommendation_stars=bet_recommendation_stars,
+            single_race_preset=single_race_preset_for_response,
         )
 
     entries_with_odds = [x for x in detail.entries if x.odds is not None]
@@ -1949,6 +2001,7 @@ def _build_prediction_payload(
                 budget_per_race=budget_per_race,
                 budget_per_day=budget_per_day,
                 strategy_mode=strategy_mode,
+                single_race_preset=single_race_preset_for_response,
             )
         target_entries = list(detail.entries)
         fallback_used = True
@@ -1966,6 +2019,7 @@ def _build_prediction_payload(
             budget_per_race=budget_per_race,
             budget_per_day=budget_per_day,
             strategy_mode=strategy_mode,
+            single_race_preset=single_race_preset_for_response,
         )
 
     runners: list[tuple[int, str, float, float, float | None]] = []
@@ -2123,6 +2177,7 @@ def _build_prediction_payload(
         reference_tickets=reference_tickets,
         strategy_summary=summary,
         bet_recommendation_stars=bet_recommendation_stars,
+        single_race_preset=single_race_preset_for_response,
     )
 
 
@@ -2265,6 +2320,7 @@ def _build_no_bet_payload(
     budget_per_race: int,
     budget_per_day: int,
     strategy_mode: StrategyMode = "long_horizon",
+    single_race_preset: SingleRacePresetKey | None = None,
 ) -> PredictionResultPayload:
     reason_code_by_bet_type: dict[BetType, NoBetReasonCode] = {bet_type: reason_code for bet_type in ALL_BET_TYPES}
     diag = realtime_ml_diagnostics if realtime_ml_diagnostics is not None else RealtimeMlDiagnostics()
@@ -2302,4 +2358,5 @@ def _build_no_bet_payload(
         reference_tickets=None,
         strategy_summary=summary,
         bet_recommendation_stars=0,
+        single_race_preset=single_race_preset,
     )
