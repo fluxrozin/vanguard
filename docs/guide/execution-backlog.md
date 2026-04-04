@@ -11,16 +11,57 @@
 ### P0-A 新週到達後トラック（最優先）
 
 - [ ] `confirmed_odds` / `meta_dataset` の対象週到達を確認する
+- [ ] 確定オッズを延長する場合: `predictions.csv`（または週次メタと同キー）に対し `analysis:export-confirmed-odds-for-predictions --strict` で `full_confirmed_odds_*.csv` を更新し、関連 TOML の `test_end` と整合させる
 - [ ] `analysis:run-weekly-pipeline` を実行する
 - [ ] `mvp_weekly/<week>.json` の `recommended_action` / `rollback_reason` を確認する
 - [ ] `race_decision.csv` と券種別 no-bet 理由の分布を確認する
 
 ### P0-B 新週待機中トラック（先行着手）
 
-- [ ] `operations-guide` と本書の整合を確認する
-- [ ] `rollback_*_streak` の状態推移を記録する
-- [ ] 次週実行テンプレート（`week-label`, `run-config-path`, `shadow-config-path`）を更新する
-- [ ] `check-weekly-operation-status` の実行結果を保存する
+- [x] `operations-guide` / `optimization-design` / 本書の相互参照を維持した（§3.1・§3.7・§6.3）
+- [x] 下記 **rollback 記録表** に基準行（2026w13）を置いた（新週のたびに 1 行追記する）
+- [ ] **次週テンプレ**の `<NEXT_WEEK>` を実週に差し替えたうえで保存する（新週到達後）
+- [x] `check-weekly-operation-status` のスナップショット手順・サンプル JSON を `status_snapshots/` に置いた（`--output-json` + `--no-fail-on-check`）
+- [x] DB に接続できる環境で `analysis:export-settlement-payouts-supplement` を実行し、連系補助 CSV が出力されることを確認した（例: `artifacts/backtest/settlement_payouts_supplement_p0b_verify_20260404.csv`、9351 レース・約 7.5 万行。`payout_amount` NULL は 0 として読み込む修正あり）
+
+#### P0-B.1 次週実行テンプレート（プレースホルダ）
+
+次に開催週が来たら `<NEXT_WEEK>` を実ラベル（例: `2026w14`）に置換する。
+
+| 項目                       | 値                                                                                               |
+| -------------------------- | ------------------------------------------------------------------------------------------------ |
+| `week-label`               | `<NEXT_WEEK>`                                                                                    |
+| primary `run-config-path`  | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`                    |
+| shadow `run-config-path`   | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml`         |
+| 確定オッズ（現行正本の例） | `artifacts/confirmed_odds/full_confirmed_odds_2023_20260329.csv`（延長時は export してパス更新） |
+
+```bash
+# 週次パイプライン（新週到達後に P0-A で実行）
+uv run task analysis:run-weekly-pipeline -- \
+  --week-label "<NEXT_WEEK>" \
+  --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
+  --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" \
+  --count-for-cg1
+
+# 週次ヘルスチェック → スナップショット保存（待機中・異常週も JSON 残す）
+uv run task analysis:check-weekly-operation-status -- \
+  --week-label "<NEXT_WEEK>" \
+  --output-json "artifacts/monitoring/mvp_weekly/status_snapshots/$(date +%Y%m%d)_p0b_<NEXT_WEEK>_check_weekly_operation_status.json" \
+  --no-fail-on-check
+```
+
+#### P0-B.2 rollback / 推奨アクション記録（手動追記）
+
+| 記録日 (UTC 目安) | week_label | recommended_action | rollback_reason          | latest_rollback_status | メモ                                |
+| ----------------- | ---------- | ------------------ | ------------------------ | ---------------------- | ----------------------------------- |
+| 2026-04-04        | 2026w13    | shrink             | rollback_roi_streak_warn | warn                   | progress.json 由来。補正 NaN 週あり |
+
+#### P0-B.3 任意項目の採用方針（合意済みデフォルト）
+
+以下は **コード変更なし**の運用解釈として固定する。仕様を変える場合は本節と `operations-guide.md` §3.7.1 を同時更新すること。
+
+1. **補正係数が NaN の週**（`roi_confirmed=0` 等）: **補正対象外**とみなす。前週係数の暗黙適用や 0 への丸めはしない。UI・集計では null/N/A 表示を前提とする。
+2. **ゲート付き shadow**（`operations-guide.md` §3.6.3）: **設定変更直後・新週初回・インシデント調査時**に限り実施する。**平常監査は §3.6.2 の軽量バッチで足りる**とする（毎週の必須化はしない）。
 
 ## 実行コマンド
 
@@ -30,9 +71,10 @@
 | 型チェック                   | `uv run task typecheck`                                                                                                                                                                                                                                                                              |
 | テスト                       | `uv run task test`                                                                                                                                                                                                                                                                                   |
 | 週次実行（primary + shadow） | `uv run task analysis:run-weekly-pipeline -- --week-label "<YYYYwWW>" --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" --count-for-cg1` |
-| 週次判定確認                 | `uv run task analysis:check-weekly-operation-status -- --week-label "<YYYYwWW>"`                                                                                                                                                                                                                     |
+| 週次判定確認                 | `uv run task analysis:check-weekly-operation-status -- --week-label "<YYYYwWW>"`（スナップショットのみ: `--output-json <path> --no-fail-on-check`）                                                                                                                                                  |
 | 多週 shadow 監査             | `operations-guide.md` §3.6（`--comparison-output-dir`、長期 `WEEKS`、運用ゲート付き例）。`uv run task analysis:run-weekly-shadow-batch -- ...`                                                                                                                                                       |
 | メタ再学習                   | `uv run task analysis:meta-model-run -- --config <TOML>`                                                                                                                                                                                                                                             |
+| 単レース決済・連系補助       | `uv run task analysis:export-settlement-payouts-supplement -- --predictions-path <predictions.csv> --output-path <combo.csv>` → `analysis:single-race-opt-experiments` に `--with-settlement --settlement-payouts-csv <combo.csv>`（詳細は `optimization-design.md` §6.3）                           |
 
 ### 詳細実験コマンド索引（archive 完全転記）
 
@@ -120,12 +162,36 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 - `P3-5` は pure-student 系を No-Go とし、`teacher_aux_blend + dynamic weight` を維持する
 - `P3-6` は `mean_n_bets_ratio >= 0.5` と `additional_stop_weeks <= 0` を監査基準とする
 
-## 現在地サマリ（2026-03-30 時点）
+## 現在地サマリ（2026-04-04 時点）
 
 - 第1段（Stage1）は本番反映・推論バンドル化・整合テストを完了済みである
 - 第2段（メタ）は `rollback_*_streak` 2段階化後、`shrink` 運用で継続監視中である
 - 券種別校正（7券種）は Phase 1〜3 と a4-compare を完了し、本番設定反映済みである
 - M1 は hard gate を撤回し、soft monitor 運用へ移行済みである
+- **データ端延長（2026-03-29）**: 関連バックテスト TOML の `test_end` を揃え、確定オッズを **`race_entries.data_division='7'` ベース**で再エクスポートした（`uv run task analysis:export-confirmed-odds-for-predictions`、`--strict` で欠損ゼロ）。成果物例: `artifacts/confirmed_odds/full_confirmed_odds_2023_20260329.csv`
+- **再パイプライン**: Stage1 再実行 → メタ用 CSV（primary / stepe）再生成（`confirmed_missing=0`）→ `analysis:meta-model-run` を整合させて実施済みである
+- **多週 shadow**: `run_weekly_shadow_batch` の週範囲省略時既定を **2026w04〜w13** に更新。判定用バッチの出力例: `artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w04_w13_judgment_20260404/`（`summary.md` を正本として保存）
+- **補正係数 NaN（2026w12/w13）**: 週内全外れ等で `roi_confirmed=0` のため推定器が NaN を返す。データ欠損ではない。解釈は `operations-guide.md` §3.7
+
+## 2026-04 追補: 実施内容と残タスク
+
+### 実施済み（整理）
+
+| 項目                           | 内容                                                                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 確定オッズ strict エクスポート | `scripts/export_confirmed_odds_for_predictions.py`、タスク `analysis:export-confirmed-odds-for-predictions`                          |
+| 単レース連系払戻エクスポート   | `scripts/export_settlement_payouts_supplement.py`、タスク `analysis:export-settlement-payouts-supplement`（DB `payouts` → 補助 CSV） |
+| カレンダー端                   | 2026-03-29 まで（設定ファイル群の `test_end` 同期）                                                                                  |
+| Stage1                         | 例: `artifacts/backtest/unified_opt_best_t67_fsd21/20260404-184651/`（predictions 最大日が端と整合）                                 |
+| メタ run                       | primary / stepe それぞれ `meta-model-run` 完了（週次・stepe 用 TOML は運用正本を参照）                                               |
+| 10 週 shadow 判定              | 2026w04〜w13、レポート上 **候補(維持可)**（週次比較スクリプトの閾値に従う）。2026w08 は ROI・枚数で単週劣化の例として観測            |
+| テスト                         | `run_weekly_shadow_batch` 既定週範囲のユニットテスト追加                                                                             |
+
+### 残タスク（P0 近傍）
+
+- [ ] **新週（2026w14 以降）到達後**: `confirmed_odds` 追記、`analysis:run-weekly-pipeline`、`mvp_weekly/<week>.json` の `recommended_action` / `rollback_reason` 確認
+- [x] （任意・**方針記録済み**）**補正係数**: P0-B.3 および `operations-guide.md` §3.7.1 を正本とする（補正対象外・暗黙適用禁止）
+- [x] （任意・**方針記録済み**）**ゲート付き shadow**: P0-B.3 を正本とする（平常は軽量監査、必要時のみ §3.6.3）
 
 ## 詳細実施ログ（転記統合）
 

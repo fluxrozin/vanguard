@@ -81,6 +81,13 @@
 2. API テスト（契約整合）
 3. 受入テスト（UI 導線）
 
+### 6.3 単体レース最適化バックテストの決済（期待対実現）
+
+- **単勝・複勝**: Stage1 の `predictions.csv` に含まれる `win_payout` / `place_payout`（runner 行）で決済する。
+- **ワイド・馬連・馬単・三連複・三連単**: runner 行に無いため、長形式の **補助 CSV** を `run_single_race_opt_experiments` の `--settlement-payouts-csv` で渡す。列は `race_id`, `payout_type`, `horse_numbers`, `payout_amount` とし、`horse_numbers` は `3-5` や `3-5-7` 形式とする。`payout_type` は DB の `payouts` と同形（`wide`, `quinella`, `umaren`, `exacta`, `umatan`, `trio`, `sanrenpuku`, `trifecta`, `sanrentan` 等）とする。
+- **DB から補助 CSV を出す**: `uv run task analysis:export-settlement-payouts-supplement -- --predictions-path <predictions.csv> --output-path <combo_payouts.csv>`。既定では `win` / `place` 行は除外する（単勝複勝を補助に載せると `_PayoutIndex` 上で金額が二重加算されるため）。
+- **コア指標**: 実験スクリプトの `--with-settlement` で、レース別の実現損益・`mean_expected_minus_realized_profit_jpy`・`ticket_hit_rate_settlement_cohort` 等を `summary` に付与する。時系列の DD・連敗は補助指標とし、単レース単位の期待対実現を主とする（`operations-guide.md` の運用ゲートとは別単位である）。
+
 ## 7. 段階導入計画
 
 - M1: 単勝安定化

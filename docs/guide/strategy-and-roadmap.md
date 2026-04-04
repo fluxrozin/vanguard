@@ -17,7 +17,7 @@
 - 調教タイム系特徴量
 - 実ブローカ発注 API
 
-## 現在地（2026-03-31）
+## 現在地（2026-04-04）
 
 ### サマリ
 
@@ -25,6 +25,8 @@
 - 第2段メタは rollback 判定 2 段階化後、`shrink` を含む継続監視フェーズである
 - M3（7券種）は Phase 1〜3 と a4-compare を完了し、本番設定へ反映済みである
 - M1 は hard gate を撤回し、soft monitor 運用へ移行済みである
+- バックテスト・週次入力のカレンダー端を **2026-03-29** まで延長し、**DB `data_division='7'` 由来の確定オッズ**を strict（`confirmed_missing=0`）で再エクスポートしたうえで、Stage1・メタデータセット・メタ再学習（primary / stepe）を再整合した
+- 多週 shadow 監査の **CLI 省略時既定**を **2026w04〜w13**（10 週）とし、同レンジでの比較レポート上は **候補(維持可)** 等の判定を確認した（単週のみの劣化は `build_shadow_weekly_comparison_report` の閾値解釈に従う）
 
 ### 直近で確定した運用事実
 
@@ -32,6 +34,18 @@
 2. `2026w13` 再実行で `latest_rollback_status=warn`、`recommended_action=shrink` を確認した
 3. `w01-w12` 再評価で `stop` 連鎖が解消した
 4. `single_race_opt` は監査ログ標準化と段階導入準備を完了した
+5. 確定オッズは `scripts/export_confirmed_odds_for_predictions.py`（`analysis:export-confirmed-odds-for-predictions`）で predictions キー全体をカバーし、`--strict` で欠損ゼロを検証する
+6. **2026w12 / w13** の週単体では戦略上の BET はあるが **的中がなく `roi_confirmed = 0`** となり、補正係数のポイント推定が **NaN** になる（実装上妥当。詳細は `operations-guide.md` §3.7）
+7. 単体レース実験の **期待対実現・連系決済**は `optimization-design.md` §6.3、`analysis:export-settlement-payouts-supplement`、および `analysis:single-race-opt-experiments` の `--with-settlement` / `--settlement-payouts-csv` に集約した
+8. **新週待機中 (P0-B)** の手順・rollback 表・任意方針は `execution-backlog.md` の P0-B 節に集約した（`status_snapshots/` の README 参照）
+
+### 残タスク（優先度順の目安）
+
+直近キューの正本は `docs/guide/execution-backlog.md` とする。ここでは戦略レベルの抜けのみ列挙する。
+
+1. **新週到達後**: `2026w14` 以降で `confirmed_odds` の追記要否、週次パイプライン再実行、`recommended_action` / `rollback_reason` の確認
+2. **任意・仕様（記録済み）**: 補正係数 NaN 週は **補正対象外**・前週の暗黙適用禁止を既定とする（`execution-backlog.md` P0-B.3、`operations-guide.md` §3.7.1）
+3. **任意・監査（記録済み）**: ゲート付き shadow は **必要時のみ**（設定変更後・新週初回・調査時）。平常は軽量監査（`execution-backlog.md` P0-B.3）
 
 ## フェーズ計画
 
@@ -253,6 +267,19 @@ uv run python -m vanguard.analysis.profitability_runner \
   --output-root artifacts/backtest
 ```
 
+#### 1b) 確定オッズ CSV（DB `data_division='7'`、厳密）
+
+`predictions.csv` の `(race_id, horse_number)` 全集に対し JV 確定寄りオッズのみを結合する。`--strict` で欠損ゼロを検証する（`build_meta_dataset` の `confirmed_missing` を 0 にする）。
+
+```bash
+uv run task analysis:export-confirmed-odds-for-predictions -- \
+  --predictions-path artifacts/backtest/unified_opt_best_t67_fsd21/<RUN>/predictions.csv \
+  --output-path artifacts/confirmed_odds/full_confirmed_odds_2023_20260329.csv \
+  --strict
+```
+
+primary / stepe の第1段が同一キー集合（127796 行）のときは、1 本の CSV を両方の `build_meta_dataset --confirmed-odds-source` に共用できる。
+
 #### 2) メタデータセット再構築（T67 整合）
 
 ```bash
@@ -262,7 +289,20 @@ uv run python -m vanguard.analysis.build_meta_dataset \
   --output-path artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds.csv \
   --odds-snapshot t6 \
   --partial-predictions-odds-fallback \
-  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_2023_2026w11.csv \
+  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_2023_20260329.csv \
+  --return-clip-max 20.0
+```
+
+shadow（stepe）用メタ CSV も同じ確定オッズを指定し、第1段 `unified_opt_p24_stepe_catboost_blend_w098_w13` の `<RUN>/predictions.csv` を入力とする。
+
+```bash
+uv run python -m vanguard.analysis.build_meta_dataset \
+  --predictions-path artifacts/backtest/unified_opt_p24_stepe_catboost_blend_w098_w13/<RUN>/predictions.csv \
+  --config configs/backtest/unified_opt_p24_stepe_catboost_blend_w098_w13.toml \
+  --output-path artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds_stepe_w098_w13.csv \
+  --odds-snapshot t6 \
+  --partial-predictions-odds-fallback \
+  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_2023_20260329.csv \
   --return-clip-max 20.0
 ```
 
@@ -278,8 +318,14 @@ uv run task analysis:run-weekly-pipeline -- \
 
 #### 4) 複数週 shadow 監査
 
+判定評価の標準は **2026w04〜w13**（`run-weekly-shadow-batch` の週範囲省略時既定）。詳細は `operations-guide.md` §3.6。
+
 ```bash
-uv run task analysis:run-weekly-shadow-batch -- ...
+uv run task analysis:run-weekly-shadow-batch -- \
+  --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
+  --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" \
+  --confirmed-odds-source "artifacts/confirmed_odds/full_confirmed_odds_2023_20260329.csv" \
+  --comparison-output-dir "artifacts/monitoring/mvp_weekly/shadow_comparison/runs/<実行ID>"
 ```
 
 #### 5) 週次運用ヘルスチェック

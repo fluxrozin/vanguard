@@ -936,6 +936,30 @@ def test_expand_iso_week_labels_basic() -> None:
     assert module.expand_iso_week_labels(iso_year=2025, week_from=52, week_to=52) == ["2025w52"]
 
 
+def test_run_weekly_shadow_batch_default_week_range_2026w04_w13() -> None:
+    """週範囲省略時の既定が判定評価標準 (2026w04〜w13) であること."""
+    module = _load_module(
+        "run_weekly_shadow_batch_for_test_default_weeks",
+        Path("scripts/run_weekly_shadow_batch.py"),
+    )
+    argv = [
+        "run_weekly_shadow_batch.py",
+        "--run-config-path",
+        "configs/backtest/primary.toml",
+        "--shadow-config-path",
+        "configs/backtest/shadow.toml",
+    ]
+    old = sys.argv
+    try:
+        sys.argv = argv
+        args = module._parse_args()
+    finally:
+        sys.argv = old
+    assert args.iso_year == 2026
+    assert args.week_from == 4
+    assert args.week_to == 13
+
+
 def test_run_weekly_shadow_batch_assert_batch_week_coverage_calls_all_variants() -> None:
     """batch 事前検証で primary/shadow の全週チェックを呼び出すこと."""
     module = _load_module(

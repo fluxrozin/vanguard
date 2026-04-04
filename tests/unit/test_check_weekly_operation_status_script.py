@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import importlib.util
+import math
 import sys
 from pathlib import Path
+
+import pytest
 
 
 def _load_module(name: str, path: Path):
@@ -102,6 +105,25 @@ def test_build_report_passes_on_shrink_warn_with_stable_metrics() -> None:
     assert checks["rollback_not_streak"] is True
     assert checks["n_bets_not_too_low"] is True
     assert checks["no_bet_rate_not_worsened"] is True
+
+
+def test_json_safe_sanitize_replaces_nan() -> None:
+    module = _load_module(
+        "check_weekly_operation_status_for_test_sanitize",
+        Path("scripts/check_weekly_operation_status.py"),
+    )
+    out = module._json_safe_sanitize({"x": float("nan"), "y": [1.0, math.inf]})
+    assert out == {"x": None, "y": [1.0, None]}
+
+
+def test_parse_args_no_fail_on_check(monkeypatch: pytest.MonkeyPatch) -> None:
+    module = _load_module(
+        "check_weekly_operation_status_for_test_parse",
+        Path("scripts/check_weekly_operation_status.py"),
+    )
+    monkeypatch.setattr(sys, "argv", ["check_weekly_operation_status.py", "--no-fail-on-check"])
+    args = module._parse_args()
+    assert args.no_fail_on_check is True
 
 
 def test_build_report_flags_drift_monitoring_degradation() -> None:
