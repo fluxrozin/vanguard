@@ -79,8 +79,11 @@ async function parseApiClientError(res: Response): Promise<ApiClientError> {
   });
 }
 
-async function fetchJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, { cache: "no-store" });
+async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    cache: "no-store",
+    ...init,
+  });
   if (!res.ok) {
     throw await parseApiClientError(res);
   }
@@ -129,8 +132,14 @@ export function fetchRaceDates(): Promise<RaceDate[]> {
   return fetchJson<RaceDate[]>("/races/dates");
 }
 
-export function fetchRacesByDate(date: string): Promise<RaceSummary[]> {
-  return fetchJson<RaceSummary[]>(`/races?date=${date}`);
+export function fetchRacesByDate(
+  date: string,
+  init?: RequestInit,
+): Promise<RaceSummary[]> {
+  return fetchJson<RaceSummary[]>(
+    `/races?date=${encodeURIComponent(date)}`,
+    init,
+  );
 }
 
 export function fetchRaceDetail(raceId: string): Promise<RaceDetail> {
