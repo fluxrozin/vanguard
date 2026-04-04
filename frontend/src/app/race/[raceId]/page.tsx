@@ -16,7 +16,9 @@ import {
   fetchPredictionByVersion,
   fetchRaceDetail,
   fetchSingleRaceOptionPresets,
+  fetchSingleRaceUiOverridesEnvelope,
   predictRace,
+  putSingleRaceUiOverrides,
   refreshRaceData,
 } from "@/lib/api-client";
 import {
@@ -30,7 +32,9 @@ import type {
   LatestPredictionResponse,
   RaceDetail,
   RefreshRaceResponse,
+  SingleRaceOptionPreset,
   SingleRaceOptionPresetsResponse,
+  SingleRaceUiOverridesEnvelope,
 } from "@/lib/types";
 import {
   clearPredictionJobId,
@@ -49,13 +53,14 @@ type SingleRaceOptionForm = {
   min_expected_return_index: string;
   max_share_per_bet_type: string;
   min_total_expected_profit_jpy: string;
+  cover_pass_enabled: boolean;
 };
-type SingleRacePresetKey =
+type SingleRacePresetButtonKey =
   | "conservative"
   | "standard"
+  | "diversify"
   | "aggressive"
-  | "custom";
-type SingleRacePresetButtonKey = Exclude<SingleRacePresetKey, "custom">;
+  | "gamble";
 type SingleRaceOptionNumeric = {
   max_bet_per_race: number;
   max_tickets_total: number;
@@ -63,7 +68,18 @@ type SingleRaceOptionNumeric = {
   min_expected_return_index: number;
   max_share_per_bet_type: number;
   min_total_expected_profit_jpy: number;
+  cover_pass_enabled: boolean;
 };
+const SINGLE_RACE_PRESET_KEYS: readonly SingleRacePresetButtonKey[] = [
+  "conservative",
+  "standard",
+  "diversify",
+  "aggressive",
+  "gamble",
+] as const;
+
+const SAVE_SINGLE_RACE_UI_DEBOUNCE_MS = 450;
+
 const DEFAULT_SINGLE_RACE_PRESETS: Record<
   SingleRacePresetButtonKey,
   SingleRaceOptionNumeric
@@ -75,6 +91,7 @@ const DEFAULT_SINGLE_RACE_PRESETS: Record<
     min_expected_return_index: 1.08,
     max_share_per_bet_type: 0.5,
     min_total_expected_profit_jpy: 100,
+    cover_pass_enabled: false,
   },
   standard: {
     max_bet_per_race: 3000,
@@ -83,6 +100,16 @@ const DEFAULT_SINGLE_RACE_PRESETS: Record<
     min_expected_return_index: 1.03,
     max_share_per_bet_type: 0.6,
     min_total_expected_profit_jpy: 0,
+    cover_pass_enabled: false,
+  },
+  diversify: {
+    max_bet_per_race: 3000,
+    max_tickets_total: 6,
+    max_tickets_per_bet_type: 4,
+    min_expected_return_index: 1.03,
+    max_share_per_bet_type: 0.6,
+    min_total_expected_profit_jpy: 0,
+    cover_pass_enabled: true,
   },
   aggressive: {
     max_bet_per_race: 5000,
@@ -91,6 +118,16 @@ const DEFAULT_SINGLE_RACE_PRESETS: Record<
     min_expected_return_index: 1.01,
     max_share_per_bet_type: 0.8,
     min_total_expected_profit_jpy: 0,
+    cover_pass_enabled: false,
+  },
+  gamble: {
+    max_bet_per_race: 5000,
+    max_tickets_total: 20,
+    max_tickets_per_bet_type: 20,
+    min_expected_return_index: 1.0,
+    max_share_per_bet_type: 0.95,
+    min_total_expected_profit_jpy: 0,
+    cover_pass_enabled: false,
   },
 };
 
@@ -147,6 +184,52 @@ function numericOptionToForm(
     min_expected_return_index: String(option.min_expected_return_index),
     max_share_per_bet_type: String(option.max_share_per_bet_type),
     min_total_expected_profit_jpy: String(option.min_total_expected_profit_jpy),
+    cover_pass_enabled: option.cover_pass_enabled,
+  };
+}
+
+function apiPresetToForm(option: SingleRaceOptionPreset): SingleRaceOptionForm {
+  return numericOptionToForm({
+    max_bet_per_race: option.max_bet_per_race ?? 0,
+    max_tickets_total: option.max_tickets_total ?? 0,
+    max_tickets_per_bet_type: option.max_tickets_per_bet_type ?? 0,
+    min_expected_return_index: option.min_expected_return_index ?? 0,
+    max_share_per_bet_type: option.max_share_per_bet_type ?? 0,
+    min_total_expected_profit_jpy: option.min_total_expected_profit_jpy ?? 0,
+    cover_pass_enabled: option.cover_pass_enabled ?? false,
+  });
+}
+
+function formToApiPreset(form: SingleRaceOptionForm): SingleRaceOptionPreset {
+  return {
+    max_bet_per_race: parseOptionalInt(form.max_bet_per_race)!,
+    max_tickets_total: parseOptionalInt(form.max_tickets_total)!,
+    max_tickets_per_bet_type: parseOptionalInt(form.max_tickets_per_bet_type)!,
+    min_expected_return_index: parseOptionalFloat(
+      form.min_expected_return_index,
+    )!,
+    max_share_per_bet_type: parseOptionalFloat(form.max_share_per_bet_type)!,
+    min_total_expected_profit_jpy: parseOptionalInt(
+      form.min_total_expected_profit_jpy,
+    )!,
+    cover_pass_enabled: form.cover_pass_enabled,
+  };
+}
+
+function presetFormMapToApiResponse(
+  forms: Record<SingleRacePresetButtonKey, SingleRaceOptionForm>,
+): SingleRaceOptionPresetsResponse | null {
+  for (const key of SINGLE_RACE_PRESET_KEYS) {
+    if (validateSingleRaceOptions(forms[key])) {
+      return null;
+    }
+  }
+  return {
+    conservative: formToApiPreset(forms.conservative),
+    standard: formToApiPreset(forms.standard),
+    diversify: formToApiPreset(forms.diversify),
+    aggressive: formToApiPreset(forms.aggressive),
+    gamble: formToApiPreset(forms.gamble),
   };
 }
 
@@ -154,9 +237,24 @@ function presetsResponseToFormMap(
   presets: SingleRaceOptionPresetsResponse,
 ): Record<SingleRacePresetButtonKey, SingleRaceOptionForm> {
   return {
-    conservative: numericOptionToForm(presets.conservative),
-    standard: numericOptionToForm(presets.standard),
-    aggressive: numericOptionToForm(presets.aggressive),
+    conservative: apiPresetToForm(presets.conservative),
+    standard: apiPresetToForm(presets.standard),
+    diversify: apiPresetToForm(presets.diversify),
+    aggressive: apiPresetToForm(presets.aggressive),
+    gamble: apiPresetToForm(presets.gamble),
+  };
+}
+
+function initialSingleRacePresetForms(): Record<
+  SingleRacePresetButtonKey,
+  SingleRaceOptionForm
+> {
+  return {
+    conservative: numericOptionToForm(DEFAULT_SINGLE_RACE_PRESETS.conservative),
+    standard: numericOptionToForm(DEFAULT_SINGLE_RACE_PRESETS.standard),
+    diversify: numericOptionToForm(DEFAULT_SINGLE_RACE_PRESETS.diversify),
+    aggressive: numericOptionToForm(DEFAULT_SINGLE_RACE_PRESETS.aggressive),
+    gamble: numericOptionToForm(DEFAULT_SINGLE_RACE_PRESETS.gamble),
   };
 }
 
@@ -193,18 +291,37 @@ export default function RaceDetailPage() {
   const [strategyMode, setStrategyMode] =
     useState<StrategyMode>("long_horizon");
   const [singleRacePreset, setSingleRacePreset] =
-    useState<SingleRacePresetKey>("standard");
+    useState<SingleRacePresetButtonKey>("standard");
+  const singleRacePresetRef = useRef<SingleRacePresetButtonKey>("standard");
+  singleRacePresetRef.current = singleRacePreset;
   const [singleRacePresetForms, setSingleRacePresetForms] = useState<
     Record<SingleRacePresetButtonKey, SingleRaceOptionForm>
-  >({
-    conservative: numericOptionToForm(DEFAULT_SINGLE_RACE_PRESETS.conservative),
-    standard: numericOptionToForm(DEFAULT_SINGLE_RACE_PRESETS.standard),
-    aggressive: numericOptionToForm(DEFAULT_SINGLE_RACE_PRESETS.aggressive),
-  });
+  >(() => initialSingleRacePresetForms());
+  const singleRacePresetDefaultsRef = useRef<
+    Record<SingleRacePresetButtonKey, SingleRaceOptionForm>
+  >(initialSingleRacePresetForms());
   const [singleRaceOptions, setSingleRaceOptions] =
     useState<SingleRaceOptionForm>(
       numericOptionToForm(DEFAULT_SINGLE_RACE_PRESETS.standard),
     );
+  const [singleRacePresetsHydrated, setSingleRacePresetsHydrated] =
+    useState(false);
+  const [singleRaceUiPersistenceEnabled, setSingleRaceUiPersistenceEnabled] =
+    useState(false);
+  const patchSingleRaceOptions = useCallback(
+    (patch: Partial<SingleRaceOptionForm>) => {
+      setSingleRaceOptions((prev) => {
+        const next = { ...prev, ...patch };
+        const key = singleRacePresetRef.current;
+        setSingleRacePresetForms((forms) => ({
+          ...forms,
+          [key]: next,
+        }));
+        return next;
+      });
+    },
+    [],
+  );
   const singleRaceOptionError =
     strategyMode === "single_race_opt"
       ? validateSingleRaceOptions(singleRaceOptions)
@@ -231,26 +348,73 @@ export default function RaceDetailPage() {
 
   useEffect(() => {
     let canceled = false;
-    async function loadSingleRacePresets(): Promise<void> {
-      try {
-        const loaded = await fetchSingleRaceOptionPresets();
-        if (canceled) {
-          return;
-        }
-        const mapped = presetsResponseToFormMap(loaded);
-        setSingleRacePresetForms(mapped);
-        if (singleRacePreset === "standard") {
-          setSingleRaceOptions(mapped.standard);
-        }
-      } catch {
-        // 取得失敗時はローカル既定値を使用する。
+    async function loadSingleRacePresetsAndOverrides(): Promise<void> {
+      const emptyEnvelope: SingleRaceUiOverridesEnvelope = {
+        persistence_enabled: false,
+        presets: null,
+      };
+      const [presetsResult, envelopeResult] = await Promise.allSettled([
+        fetchSingleRaceOptionPresets(),
+        fetchSingleRaceUiOverridesEnvelope(),
+      ]);
+      if (canceled) {
+        return;
       }
+      if (presetsResult.status !== "fulfilled") {
+        setSingleRaceUiPersistenceEnabled(false);
+        setSingleRacePresetsHydrated(true);
+        return;
+      }
+      const mapped = presetsResponseToFormMap(presetsResult.value);
+      singleRacePresetDefaultsRef.current = mapped;
+      const envelope: SingleRaceUiOverridesEnvelope =
+        envelopeResult.status === "fulfilled"
+          ? envelopeResult.value
+          : emptyEnvelope;
+      setSingleRaceUiPersistenceEnabled(Boolean(envelope.persistence_enabled));
+      let merged: Record<SingleRacePresetButtonKey, SingleRaceOptionForm> = {
+        ...mapped,
+      };
+      if (envelope.persistence_enabled && envelope.presets) {
+        const p = envelope.presets;
+        merged = {
+          conservative: apiPresetToForm(p.conservative),
+          standard: apiPresetToForm(p.standard),
+          diversify: apiPresetToForm(p.diversify),
+          aggressive: apiPresetToForm(p.aggressive),
+          gamble: apiPresetToForm(p.gamble),
+        };
+      }
+      setSingleRacePresetForms(merged);
+      const key = singleRacePresetRef.current;
+      setSingleRaceOptions(merged[key]);
+      setSingleRacePresetsHydrated(true);
     }
-    void loadSingleRacePresets();
+    void loadSingleRacePresetsAndOverrides();
     return () => {
       canceled = true;
     };
-  }, [singleRacePreset]);
+  }, []);
+
+  useEffect(() => {
+    if (!singleRacePresetsHydrated || !singleRaceUiPersistenceEnabled) {
+      return;
+    }
+    const body = presetFormMapToApiResponse(singleRacePresetForms);
+    if (body == null) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void putSingleRaceUiOverrides(body).catch(() => {
+        // 保存失敗は握り潰す（次回編集で再試行される）
+      });
+    }, SAVE_SINGLE_RACE_UI_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [
+    singleRacePresetForms,
+    singleRacePresetsHydrated,
+    singleRaceUiPersistenceEnabled,
+  ]);
 
   useEffect(
     () => () => {
@@ -373,6 +537,11 @@ export default function RaceDetailPage() {
               data_version: status.result.data_version,
               snapshot_at: status.result.snapshot_at,
               fallback_used: status.result.fallback_used,
+              realtime_ml_diagnostics: status.result
+                .realtime_ml_diagnostics ?? {
+                attempted: false,
+                success: false,
+              },
               computed_minutes_before: status.result.computed_minutes_before,
               applied_minutes_before: status.result.applied_minutes_before,
               decision: status.result.decision,
@@ -391,6 +560,7 @@ export default function RaceDetailPage() {
               tickets: status.result.tickets,
               reference_tickets: status.result.reference_tickets,
               strategy_summary: status.result.strategy_summary,
+              bet_recommendation_stars: status.result.bet_recommendation_stars,
             });
             setPredictionError(null);
             setJobNotice(null);
@@ -483,6 +653,7 @@ export default function RaceDetailPage() {
                 min_total_expected_profit_jpy: parseOptionalInt(
                   singleRaceOptions.min_total_expected_profit_jpy,
                 ),
+                cover_pass_enabled: singleRaceOptions.cover_pass_enabled,
               }
             : undefined,
       });
@@ -578,6 +749,10 @@ export default function RaceDetailPage() {
         <RaceCardTable entries={race.entries} />
       </div>
 
+      {prediction && (
+        <PredictionResultCard prediction={prediction} race={race} />
+      )}
+
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base">予測実行</CardTitle>
@@ -611,7 +786,7 @@ export default function RaceDetailPage() {
             </div>
             <p className="text-muted-foreground text-xs">
               {strategyMode === "single_race_opt"
-                ? "単体レース最適化: このレース単体の期待利益を重視して点数を選抜する"
+                ? "単体レース最適化: このレース単体の期待利益を重視して点数を選抜する。「分散」は残予算で相関を抑えたカバー券を追加し得る"
                 : "長期運用: 週次運用と同系統のリスク制御を優先して点数を選抜する"}
             </p>
           </div>
@@ -627,8 +802,15 @@ export default function RaceDetailPage() {
                   size="sm"
                   disabled={predicting}
                   onClick={() => {
-                    setSingleRacePreset("standard");
-                    setSingleRaceOptions({ ...singleRacePresetForms.standard });
+                    const key = singleRacePreset;
+                    const defaults = {
+                      ...singleRacePresetDefaultsRef.current[key],
+                    };
+                    setSingleRacePresetForms((prev) => ({
+                      ...prev,
+                      [key]: defaults,
+                    }));
+                    setSingleRaceOptions(defaults);
                   }}
                 >
                   デフォルトに戻す
@@ -669,6 +851,22 @@ export default function RaceDetailPage() {
                   type="button"
                   size="sm"
                   variant={
+                    singleRacePreset === "diversify" ? "default" : "outline"
+                  }
+                  disabled={predicting}
+                  onClick={() => {
+                    setSingleRacePreset("diversify");
+                    setSingleRaceOptions({
+                      ...singleRacePresetForms.diversify,
+                    });
+                  }}
+                >
+                  分散
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={
                     singleRacePreset === "aggressive" ? "default" : "outline"
                   }
                   disabled={predicting}
@@ -681,12 +879,23 @@ export default function RaceDetailPage() {
                 >
                   攻め
                 </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={
+                    singleRacePreset === "gamble" ? "default" : "outline"
+                  }
+                  disabled={predicting}
+                  onClick={() => {
+                    setSingleRacePreset("gamble");
+                    setSingleRaceOptions({
+                      ...singleRacePresetForms.gamble,
+                    });
+                  }}
+                >
+                  勝負
+                </Button>
               </div>
-              {singleRacePreset === "custom" && (
-                <p className="text-muted-foreground text-xs">
-                  プリセット外のカスタム設定を使用中である
-                </p>
-              )}
               <div className="grid gap-2 sm:grid-cols-2">
                 <label className="text-muted-foreground flex flex-col gap-1 text-xs">
                   レース予算(円)
@@ -696,11 +905,9 @@ export default function RaceDetailPage() {
                     step={100}
                     value={singleRaceOptions.max_bet_per_race}
                     onChange={(event) => {
-                      setSingleRacePreset("custom");
-                      setSingleRaceOptions((prev) => ({
-                        ...prev,
+                      patchSingleRaceOptions({
                         max_bet_per_race: event.target.value,
-                      }));
+                      });
                     }}
                     disabled={predicting}
                     className="rounded-md border px-2 py-1 text-sm"
@@ -714,11 +921,9 @@ export default function RaceDetailPage() {
                     step={1}
                     value={singleRaceOptions.max_tickets_total}
                     onChange={(event) => {
-                      setSingleRacePreset("custom");
-                      setSingleRaceOptions((prev) => ({
-                        ...prev,
+                      patchSingleRaceOptions({
                         max_tickets_total: event.target.value,
-                      }));
+                      });
                     }}
                     disabled={predicting}
                     className="rounded-md border px-2 py-1 text-sm"
@@ -732,11 +937,9 @@ export default function RaceDetailPage() {
                     step={1}
                     value={singleRaceOptions.max_tickets_per_bet_type}
                     onChange={(event) => {
-                      setSingleRacePreset("custom");
-                      setSingleRaceOptions((prev) => ({
-                        ...prev,
+                      patchSingleRaceOptions({
                         max_tickets_per_bet_type: event.target.value,
-                      }));
+                      });
                     }}
                     disabled={predicting}
                     className="rounded-md border px-2 py-1 text-sm"
@@ -750,11 +953,9 @@ export default function RaceDetailPage() {
                     step={0.01}
                     value={singleRaceOptions.min_expected_return_index}
                     onChange={(event) => {
-                      setSingleRacePreset("custom");
-                      setSingleRaceOptions((prev) => ({
-                        ...prev,
+                      patchSingleRaceOptions({
                         min_expected_return_index: event.target.value,
-                      }));
+                      });
                     }}
                     disabled={predicting}
                     className="rounded-md border px-2 py-1 text-sm"
@@ -769,11 +970,9 @@ export default function RaceDetailPage() {
                     step={0.01}
                     value={singleRaceOptions.max_share_per_bet_type}
                     onChange={(event) => {
-                      setSingleRacePreset("custom");
-                      setSingleRaceOptions((prev) => ({
-                        ...prev,
+                      patchSingleRaceOptions({
                         max_share_per_bet_type: event.target.value,
-                      }));
+                      });
                     }}
                     disabled={predicting}
                     className="rounded-md border px-2 py-1 text-sm"
@@ -787,15 +986,27 @@ export default function RaceDetailPage() {
                     step={10}
                     value={singleRaceOptions.min_total_expected_profit_jpy}
                     onChange={(event) => {
-                      setSingleRacePreset("custom");
-                      setSingleRaceOptions((prev) => ({
-                        ...prev,
+                      patchSingleRaceOptions({
                         min_total_expected_profit_jpy: event.target.value,
-                      }));
+                      });
                     }}
                     disabled={predicting}
                     className="rounded-md border px-2 py-1 text-sm"
                   />
+                </label>
+                <label className="text-muted-foreground flex cursor-pointer items-center gap-2 text-xs sm:col-span-2">
+                  <input
+                    type="checkbox"
+                    checked={singleRaceOptions.cover_pass_enabled}
+                    onChange={(event) => {
+                      patchSingleRaceOptions({
+                        cover_pass_enabled: event.target.checked,
+                      });
+                    }}
+                    disabled={predicting}
+                    className="size-4 rounded border"
+                  />
+                  残予算でカバー通過（複勝・ワイド等を優先。馬単の同一2着は原則抑止、高ERI時のみ追加し得る）
                 </label>
               </div>
               {singleRaceOptionError && (
@@ -845,8 +1056,6 @@ export default function RaceDetailPage() {
           )}
         </CardContent>
       </Card>
-
-      {prediction && <PredictionResultCard prediction={prediction} />}
     </div>
   );
 }

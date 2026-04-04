@@ -57,8 +57,9 @@ class PeriodConfig(BaseModel):
 
 
 class SearchConfig(BaseModel):
-    trigger_modes: list[TriggerMode] = Field(
-        default_factory=lambda: ["absolute", "race_top1", "race_topk", "daily_top_ratio"]
+    trigger_modes: list[TriggerMode] = cast(
+        list[TriggerMode],
+        Field(default_factory=lambda: ["absolute", "race_top1", "race_topk", "daily_top_ratio"]),
     )
     threshold_min: float = -0.95
     threshold_max: float = -0.4

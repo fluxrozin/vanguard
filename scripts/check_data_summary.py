@@ -8,6 +8,7 @@ import psycopg2
 import psycopg2.extras
 
 from vanguard.config import settings_db
+from vanguard.db.jv_data_division import jv_data_division_label
 
 
 def main() -> None:
@@ -146,7 +147,7 @@ def main() -> None:
         ORDER BY e.data_division
     """)
     for r in cur.fetchall():
-        label = _division_label(str(r["data_division"]))
+        label = jv_data_division_label(str(r["data_division"]))
         print(
             f"  data_division={r['data_division']} ({label}): {r['cnt']:>10,} 件  ({r['min_date']} ~ {r['max_date']})"
         )
@@ -266,24 +267,6 @@ def _pretty_size(size_bytes: int) -> str:
             return f"{size_bytes:.1f} {unit}"
         size_bytes //= 1024
     return f"{size_bytes} PB"
-
-
-def _division_label(div: str) -> str:
-    """data_division コードにラベルを付ける."""
-    labels = {
-        "0": "速報",
-        "1": "成績(中間)",
-        "2": "成績",
-        "3": "前日",
-        "4": "出馬表",
-        "5": "JRA確定前",
-        "6": "地方確定前",
-        "7": "JRA確定",
-        "8": "地方確定",
-        "9": "削除",
-        "A": "出走取消等",
-    }
-    return labels.get(div, f"不明({div})")
 
 
 if __name__ == "__main__":

@@ -27,6 +27,11 @@ export type ExtendedPredictionTicket = PredictionTicket & {
   horse_name_3?: string | null;
 };
 
+/** 馬単・三連単など順序付きの馬番連結（前後にスペース） */
+export const PAT_ORDERED_HORSE_SEP = " > ";
+/** ワイド・馬連・三連複などハイフン連結（前後にスペース） */
+export const PAT_HYPHEN_HORSE_SEP = " - ";
+
 export function formatYen(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) {
     return "--";
@@ -46,12 +51,49 @@ export function formatTicketSelection(ticket: PredictionTicket): string {
   if (isTripleBet && extended.horse_number_2 && extended.horse_number_3) {
     const n2 = `${extended.horse_number_2}番 ${extended.horse_name_2 ?? ""}`;
     const n3 = `${extended.horse_number_3}番 ${extended.horse_name_3 ?? ""}`;
-    return `${ticket.horse_number}番 ${ticket.horse_name} - ${n2} - ${n3}`;
+    const sep =
+      ticket.bet_type === "trifecta"
+        ? PAT_ORDERED_HORSE_SEP
+        : PAT_HYPHEN_HORSE_SEP;
+    return `${ticket.horse_number}番 ${ticket.horse_name}${sep}${n2}${sep}${n3}`;
   }
   if (isPairBet && extended.horse_number_2 && extended.horse_name_2) {
-    return `${ticket.horse_number}番 ${ticket.horse_name} - ${extended.horse_number_2}番 ${extended.horse_name_2}`;
+    const sep =
+      ticket.bet_type === "exacta"
+        ? PAT_ORDERED_HORSE_SEP
+        : PAT_HYPHEN_HORSE_SEP;
+    return `${ticket.horse_number}番 ${ticket.horse_name}${sep}${extended.horse_number_2}番 ${extended.horse_name_2}`;
   }
   return `${ticket.horse_number}番 ${ticket.horse_name}`;
+}
+
+/** スマホ向け: 馬番の後ろに「番」を付けず、名前のみを並べる。 */
+export function formatTicketSelectionCompact(ticket: PredictionTicket): string {
+  const extended = ticket as ExtendedPredictionTicket;
+  const isPairBet =
+    ticket.bet_type === "wide" ||
+    ticket.bet_type === "quinella" ||
+    ticket.bet_type === "exacta";
+  const isTripleBet =
+    ticket.bet_type === "trio" || ticket.bet_type === "trifecta";
+
+  if (isTripleBet && extended.horse_number_2 && extended.horse_number_3) {
+    const n2 = `${extended.horse_number_2} ${extended.horse_name_2 ?? ""}`;
+    const n3 = `${extended.horse_number_3} ${extended.horse_name_3 ?? ""}`;
+    const sep =
+      ticket.bet_type === "trifecta"
+        ? PAT_ORDERED_HORSE_SEP
+        : PAT_HYPHEN_HORSE_SEP;
+    return `${ticket.horse_number} ${ticket.horse_name}${sep}${n2}${sep}${n3}`;
+  }
+  if (isPairBet && extended.horse_number_2 && extended.horse_name_2) {
+    const sep =
+      ticket.bet_type === "exacta"
+        ? PAT_ORDERED_HORSE_SEP
+        : PAT_HYPHEN_HORSE_SEP;
+    return `${ticket.horse_number} ${ticket.horse_name}${sep}${extended.horse_number_2} ${extended.horse_name_2}`;
+  }
+  return `${ticket.horse_number} ${ticket.horse_name}`;
 }
 
 export function buildTicketKey(ticket: PredictionTicket): string {
@@ -81,7 +123,7 @@ export function formatPatInstruction(ticket: PredictionTicket): {
       if (partner != null) {
         return {
           compact: `${axis}番×${partner}番`,
-          label: `${getBetTypeLabel(ticket.bet_type)} 軸${axis}番→相手${partner}番`,
+          label: `${getBetTypeLabel(ticket.bet_type)} 軸${axis}番${PAT_HYPHEN_HORSE_SEP}相手${partner}番`,
         };
       }
       return {
@@ -91,8 +133,8 @@ export function formatPatInstruction(ticket: PredictionTicket): {
     case "exacta":
       if (partner != null) {
         return {
-          compact: `${axis}番→${partner}番`,
-          label: `${getBetTypeLabel(ticket.bet_type)} ${axis}番→${partner}番(1着→2着)`,
+          compact: `${axis}番${PAT_ORDERED_HORSE_SEP}${partner}番`,
+          label: `${getBetTypeLabel(ticket.bet_type)} ${axis}番${PAT_ORDERED_HORSE_SEP}${partner}番(1着${PAT_ORDERED_HORSE_SEP}2着)`,
         };
       }
       return {
@@ -104,7 +146,7 @@ export function formatPatInstruction(ticket: PredictionTicket): {
       if (partner != null && third != null) {
         return {
           compact: `${axis}×${partner}×${third}`,
-          label: `三連複 ${axis}-${partner}-${third}(順不同)`,
+          label: `三連複 ${axis}${PAT_HYPHEN_HORSE_SEP}${partner}${PAT_HYPHEN_HORSE_SEP}${third}(順不同)`,
         };
       }
       return {
@@ -116,8 +158,8 @@ export function formatPatInstruction(ticket: PredictionTicket): {
       const third = extended.horse_number_3;
       if (partner != null && third != null) {
         return {
-          compact: `${axis}→${partner}→${third}`,
-          label: `三連単 ${axis}→${partner}→${third}(1着→2着→3着)`,
+          compact: `${axis}${PAT_ORDERED_HORSE_SEP}${partner}${PAT_ORDERED_HORSE_SEP}${third}`,
+          label: `三連単 ${axis}${PAT_ORDERED_HORSE_SEP}${partner}${PAT_ORDERED_HORSE_SEP}${third}(1着${PAT_ORDERED_HORSE_SEP}2着${PAT_ORDERED_HORSE_SEP}3着)`,
         };
       }
       return {
@@ -168,6 +210,47 @@ export function formatDataVersionTimestamp(
   if (!value) return "--";
   const [timestamp] = value.split("#");
   return formatJstTimestamp(timestamp);
+}
+
+/**
+ * PAT パネル見出し用: 日付（曜・JST）・発走時刻・開催表記・R。
+ * round_number / day_number が両方あるときは「3回中山3日 3R」形式とする。
+ */
+export function formatPatPanelRaceHeading(race: RaceDetail): string {
+  const instant = new Date(`${race.race_date}T12:00:00+09:00`);
+  const dateFmt = new Intl.DateTimeFormat("ja-JP", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+  const weekdayFmt = new Intl.DateTimeFormat("ja-JP", {
+    timeZone: "Asia/Tokyo",
+    weekday: "narrow",
+  });
+  const dateStr = dateFmt.format(instant);
+  const weekdayKanji = weekdayFmt.format(instant);
+  const timeRaw = race.start_time.trim();
+  const timeShort = /^\d{2}:\d{2}/.test(timeRaw)
+    ? timeRaw.slice(0, 5)
+    : timeRaw;
+  const n = race.race_number;
+  const roundNum = race.round_number;
+  const dayNum = race.day_number;
+  const hasMeeting =
+    roundNum != null &&
+    dayNum != null &&
+    Number.isFinite(roundNum) &&
+    Number.isFinite(dayNum) &&
+    roundNum > 0 &&
+    dayNum > 0;
+  const name = race.race_name.trim();
+  const sessionLabel = hasMeeting
+    ? `${roundNum}回${race.course_name}${dayNum}日 ${n}R`
+    : name.length === 0 || name === `${n}R`
+      ? `${race.course_name} ${n}R`
+      : `${name} ${n}R`;
+  return `${dateStr}(${weekdayKanji}) ${timeShort}\u3000${sessionLabel}`;
 }
 
 export function formatLastUpdatedText(race: RaceDetail): string {

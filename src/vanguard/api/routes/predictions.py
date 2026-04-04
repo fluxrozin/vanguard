@@ -9,6 +9,7 @@ from vanguard.models.prediction import (
     PredictRaceRequest,
     RefreshRaceResponse,
     SingleRaceOptionPresetsResponse,
+    SingleRaceUiOverridesEnvelope,
 )
 from vanguard.services.prediction_service import (
     get_job_status,
@@ -18,6 +19,10 @@ from vanguard.services.prediction_service import (
     refresh_race_data,
     start_prediction_job,
 )
+from vanguard.services.single_race_ui_overrides_store import (
+    read_single_race_ui_overrides_envelope,
+    write_single_race_ui_overrides,
+)
 
 router = APIRouter(tags=["predictions"])
 
@@ -26,6 +31,37 @@ router = APIRouter(tags=["predictions"])
 def fetch_single_race_option_presets() -> SingleRaceOptionPresetsResponse:
     """単体レース最適化モードのプリセット一覧を取得する."""
     return get_single_race_option_presets()
+
+
+@router.get(
+    "/predictions/single-race-ui-overrides",
+    response_model=SingleRaceUiOverridesEnvelope,
+)
+def fetch_single_race_ui_overrides() -> SingleRaceUiOverridesEnvelope:
+    """単体レース UI 用の保存済みプリセット (JSON) を取得する."""
+    return read_single_race_ui_overrides_envelope()
+
+
+@router.put(
+    "/predictions/single-race-ui-overrides",
+    response_model=SingleRaceUiOverridesEnvelope,
+)
+def put_single_race_ui_overrides(
+    body: SingleRaceOptionPresetsResponse,
+) -> SingleRaceUiOverridesEnvelope:
+    """単体レース UI 用プリセットを JSON に保存する."""
+    try:
+        write_single_race_ui_overrides(body)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={
+                "code": "SINGLE_RACE_UI_OVERRIDES_DISABLED",
+                "message": str(exc),
+                "details": {},
+            },
+        ) from exc
+    return read_single_race_ui_overrides_envelope()
 
 
 @router.post("/races/{race_id}/refresh", response_model=RefreshRaceResponse)

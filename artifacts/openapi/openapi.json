@@ -195,6 +195,68 @@
         }
       }
     },
+    "/api/predictions/single-race-ui-overrides": {
+      "get": {
+        "tags": [
+          "predictions"
+        ],
+        "summary": "Fetch Single Race Ui Overrides",
+        "description": "単体レース UI 用の保存済みプリセット（JSON）を取得する.",
+        "operationId": "fetch_single_race_ui_overrides_api_predictions_single_race_ui_overrides_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleRaceUiOverridesEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "predictions"
+        ],
+        "summary": "Put Single Race Ui Overrides",
+        "description": "単体レース UI 用プリセットを JSON に保存する.",
+        "operationId": "put_single_race_ui_overrides_api_predictions_single_race_ui_overrides_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SingleRaceOptionPresetsResponse"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleRaceUiOverridesEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/races/{race_id}/refresh": {
       "post": {
         "tags": [
@@ -593,6 +655,9 @@
             "type": "boolean",
             "title": "Fallback Used"
           },
+          "realtime_ml_diagnostics": {
+            "$ref": "#/components/schemas/RealtimeMlDiagnostics"
+          },
           "computed_minutes_before": {
             "anyOf": [
               {
@@ -638,7 +703,8 @@
                   "QUINELLA_EV_BELOW_THRESHOLD",
                   "EXACTA_EV_BELOW_THRESHOLD",
                   "TRIO_EV_BELOW_THRESHOLD",
-                  "TRIFECTA_EV_BELOW_THRESHOLD"
+                  "TRIFECTA_EV_BELOW_THRESHOLD",
+                  "FALLBACK_CIRCUIT_OPEN"
                 ]
               },
               {
@@ -684,7 +750,8 @@
                     "QUINELLA_EV_BELOW_THRESHOLD",
                     "EXACTA_EV_BELOW_THRESHOLD",
                     "TRIO_EV_BELOW_THRESHOLD",
-                    "TRIFECTA_EV_BELOW_THRESHOLD"
+                    "TRIFECTA_EV_BELOW_THRESHOLD",
+                    "FALLBACK_CIRCUIT_OPEN"
                   ]
                 },
                 "propertyNames": {
@@ -819,6 +886,14 @@
           },
           "strategy_summary": {
             "$ref": "#/components/schemas/PredictionStrategySummary"
+          },
+          "bet_recommendation_stars": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Bet Recommendation Stars",
+            "description": "レース単位のBET推奨の強さ。0は見送り等。1〜5は採用チケットの期待値指数・信頼度から算出し、フォールバック経由時は控えめに補正する",
+            "default": 0
           }
         },
         "type": "object",
@@ -952,6 +1027,9 @@
             "type": "boolean",
             "title": "Fallback Used"
           },
+          "realtime_ml_diagnostics": {
+            "$ref": "#/components/schemas/RealtimeMlDiagnostics"
+          },
           "computed_minutes_before": {
             "anyOf": [
               {
@@ -997,7 +1075,8 @@
                   "QUINELLA_EV_BELOW_THRESHOLD",
                   "EXACTA_EV_BELOW_THRESHOLD",
                   "TRIO_EV_BELOW_THRESHOLD",
-                  "TRIFECTA_EV_BELOW_THRESHOLD"
+                  "TRIFECTA_EV_BELOW_THRESHOLD",
+                  "FALLBACK_CIRCUIT_OPEN"
                 ]
               },
               {
@@ -1043,7 +1122,8 @@
                     "QUINELLA_EV_BELOW_THRESHOLD",
                     "EXACTA_EV_BELOW_THRESHOLD",
                     "TRIO_EV_BELOW_THRESHOLD",
-                    "TRIFECTA_EV_BELOW_THRESHOLD"
+                    "TRIFECTA_EV_BELOW_THRESHOLD",
+                    "FALLBACK_CIRCUIT_OPEN"
                   ]
                 },
                 "propertyNames": {
@@ -1178,6 +1258,14 @@
           },
           "strategy_summary": {
             "$ref": "#/components/schemas/PredictionStrategySummary"
+          },
+          "bet_recommendation_stars": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Bet Recommendation Stars",
+            "description": "レース単位のBET推奨の強さ。0は見送り等。1〜5は採用チケットの期待値指数・信頼度から算出し、フォールバック経由時は控えめに補正する",
+            "default": 0
           }
         },
         "type": "object",
@@ -1445,6 +1533,30 @@
             "title": "Start Time",
             "default": "--:--"
           },
+          "round_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round Number",
+            "description": "開催回 (races.round_number)"
+          },
+          "day_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Number",
+            "description": "開催日目 (races.day_number)"
+          },
           "course_name": {
             "type": "string",
             "title": "Course Name"
@@ -1704,6 +1816,18 @@
             "type": "integer",
             "title": "Starter Count",
             "description": "出走頭数"
+          },
+          "data_division": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Division",
+            "description": "代表データ区分 (race_entries から 7,6,5,4,3,2,1,0,9,A,B の先勝ち。一覧の番号バッジ色に使用)"
           }
         },
         "type": "object",
@@ -1722,6 +1846,73 @@
         ],
         "title": "RaceSummary",
         "description": "レース一覧用のサマリー情報."
+      },
+      "RealtimeMlDiagnostics": {
+        "properties": {
+          "attempted": {
+            "type": "boolean",
+            "title": "Attempted",
+            "description": "リアルタイム ML 推論を実行したか",
+            "default": false
+          },
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "attempted=True のとき、購入候補生成まで成功したか(推論自体は成功でも券種制約で空になり得る)",
+            "default": false
+          },
+          "failure_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Code",
+            "description": "失敗時の機械可読コード (例: engine_unavailable, feature_build_failed, empty_features, inference_failed, empty_predictions, prediction_sum_non_positive, no_valid_odds_runners, empty_ticket_candidates)"
+          },
+          "failure_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Message",
+            "description": "UI 表示用の日本語メッセージ"
+          },
+          "failure_detail_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Detail Code",
+            "description": "failure_code 直下の補足コード (例: empty_features 時の DB 状況区分)"
+          },
+          "failure_detail_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Detail Message",
+            "description": "failure_message を補足する日本語の詳細説明 (UI で併記する)"
+          }
+        },
+        "type": "object",
+        "title": "RealtimeMlDiagnostics",
+        "description": "リアルタイム ML 推論の試行結果. UI 向け診断."
       },
       "RefreshRaceResponse": {
         "properties": {
@@ -1803,6 +1994,12 @@
             "type": "integer",
             "minimum": 0.0,
             "title": "Min Total Expected Profit Jpy"
+          },
+          "cover_pass_enabled": {
+            "type": "boolean",
+            "title": "Cover Pass Enabled",
+            "description": "第1段選抜後に残予算でカバー通過を有効にするか",
+            "default": false
           }
         },
         "type": "object",
@@ -1825,7 +2022,13 @@
           "standard": {
             "$ref": "#/components/schemas/SingleRaceOptionPreset"
           },
+          "diversify": {
+            "$ref": "#/components/schemas/SingleRaceOptionPreset"
+          },
           "aggressive": {
+            "$ref": "#/components/schemas/SingleRaceOptionPreset"
+          },
+          "gamble": {
             "$ref": "#/components/schemas/SingleRaceOptionPreset"
           }
         },
@@ -1833,7 +2036,9 @@
         "required": [
           "conservative",
           "standard",
-          "aggressive"
+          "diversify",
+          "aggressive",
+          "gamble"
         ],
         "title": "SingleRaceOptionPresetsResponse",
         "description": "単体レース最適化モードのプリセット一覧."
@@ -1912,11 +2117,49 @@
               }
             ],
             "title": "Min Total Expected Profit Jpy"
+          },
+          "cover_pass_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Pass Enabled",
+            "description": "True のとき第1段後に残予算でカバー通過(相関抑制・的中寄り)を試みる"
           }
         },
         "type": "object",
         "title": "SingleRaceOverrides",
         "description": "単体レース最適化モードの上書き設定."
+      },
+      "SingleRaceUiOverridesEnvelope": {
+        "properties": {
+          "persistence_enabled": {
+            "type": "boolean",
+            "title": "Persistence Enabled",
+            "description": "JSON ファイルへの保存が有効か"
+          },
+          "presets": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SingleRaceOptionPresetsResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "保存済みプリセット。ファイルが無い・未設定のときは null"
+          }
+        },
+        "type": "object",
+        "required": [
+          "persistence_enabled"
+        ],
+        "title": "SingleRaceUiOverridesEnvelope",
+        "description": "単体レース UI プリセットの永続化状態."
       },
       "ValidationError": {
         "properties": {

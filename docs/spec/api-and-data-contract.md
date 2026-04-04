@@ -120,12 +120,15 @@
 
 - 用途: 予測ジョブ起動
 - request body:
-  - `use_latest_data` (`boolean`, default `true`)
+  - `use_latest_data` (`boolean`, default `true`) — **現行実装では未参照**（スキーマ互換のため受け付けるのみ）
   - `allow_fallback` (`boolean`, default `true`)
-  - `idempotency_key` (`string | null`)
+  - `strategy_mode` (`long_horizon | single_race_opt`, default `long_horizon`)
+  - `single_race_overrides` (`object | null`, optional) — `single_race_opt` 時の上書き（`max_bet_per_race` 等。詳細は OpenAPI `PredictRaceRequest.SingleRaceOverrides`）
+  - `idempotency_key` (`string | null`) — **現行実装では未参照**
 - response: `202 Accepted`
   - `job_id` (`string`)
   - `status` (`queued | running`)
+  - `race_id` (`string`)
   - `data_version` (`string`)
   - `snapshot_at` (`string`)
   - `fallback_used` (`boolean`)
@@ -134,8 +137,12 @@
 
 - 用途: 非同期ジョブ状態取得
 - response: `200 OK`
+  - `job_id` (`string`)
+  - `race_id` (`string`)
   - `status` (`queued | running | succeeded | failed | canceled`)
   - `progress_pct` (`integer`, 0-100)
+  - `started_at` (`string | null`, ISO 8601 datetime) — ジョブ開始時刻。未設定時は `null`
+  - `finished_at` (`string | null`, ISO 8601 datetime) — `succeeded` / `failed` / `canceled` 時に設定。`queued` / `running` 中は `null`
   - `result` (`object | null`)
   - `error` (`object | null`)
 
@@ -160,10 +167,9 @@
 ### 4.7 `GET /api/races/{race_id}/prediction/latest`
 
 - 用途: 直近成功予測の復元取得
-- response: `200 OK`
-  - `prediction_version`, `generated_at`, `data_version`, `snapshot_at`
-  - `decision`, `no_bet_reason*`, `tickets`, `reference_tickets`
-  - `strategy_name`, `n_tickets`, `total_recommended_bet`
+- response: `200 OK`（`LatestPredictionResponse`。ジョブ成功時の `PredictionResultPayload` と同一形状）
+  - トップレベル: `race_id`, `prediction_version`, `generated_at`, `data_version`, `snapshot_at`, `fallback_used`, `computed_minutes_before`, `applied_minutes_before`, `decision`, `no_bet_reason*` 各種, `tickets`, `reference_tickets`
+  - `strategy_summary` (`PredictionStrategySummary`): `strategy_name`, `strategy_mode`, `objective_name`, `objective_score`, `n_tickets`, `total_recommended_bet`, `budget_per_race`, `budget_per_day`, `caution_message`, `source_path`, `grade_special_*` 等
 - errors:
   - `404 Not Found`
 
@@ -174,6 +180,16 @@
 - errors:
   - `404 Not Found`
 
+### 4.9 `GET /api/predictions/single-race-options`
+
+- 用途: `single_race_opt` 用プリセット（保守/標準/分散/攻め/勝負）の取得
+- response: `200 OK` — `conservative` / `standard` / `diversify` / `aggressive` / `gamble` 各 `SingleRaceOptionPreset`（`gamble` は UI 表示「勝負」、`diversify` は UI 表示「分散」で `cover_pass_enabled=true` が既定）
+
+### 4.10 `GET /api/monitoring/weekly/progress` / `GET /api/monitoring/weekly/latest`
+
+- 用途: 週次運用 JSON（`artifacts/monitoring/mvp_weekly/`）の閲覧
+- response: `200 OK`（要約または週次サマリオブジェクト）。ファイル未整備時は `404` 等になり得る
+
 ## 5. I/O 詳細契約
 
 ### 5.1 データ世代情報
@@ -182,7 +198,8 @@
 
 - `data_version` (`string`)
 - `snapshot_at` (`string`, ISO 8601 datetime)
-- `source`（必要時。例: `db_live`, `fallback_cached`）
+
+補足: 汎用フィールド `source`（例: `db_live`）は **現行の予測 REST レスポンス型には含まれない**。週次サマリ等の別 JSON で `source` キーが現れる場合がある。
 
 ### 5.2 レース判定状態（見送り機構）
 
@@ -199,6 +216,7 @@
 - `no_bet_reason` (`string | null`)
 - `tickets` (`array`)
 - `reference_tickets` (`array | null`)
+- `realtime_ml_diagnostics` (`object`) — §5.6 を参照
 
 初期 reason code:
 
@@ -210,6 +228,9 @@
 - `WIDE_EV_BELOW_THRESHOLD`
 - `QUINELLA_EV_BELOW_THRESHOLD`
 - `EXACTA_EV_BELOW_THRESHOLD`
+- `TRIO_EV_BELOW_THRESHOLD`
+- `TRIFECTA_EV_BELOW_THRESHOLD`
+- `FALLBACK_CIRCUIT_OPEN`
 
 ### 5.3 `PredictionTicket` 契約
 
@@ -218,7 +239,9 @@
 - `horse_name` (`string`)
 - `horse_number_2` (`integer | null`)
 - `horse_name_2` (`string | null`)
-- `bet_type` (`win | show | wide | quinella | exacta`)
+- `horse_number_3` (`integer | null`) — 三連系
+- `horse_name_3` (`string | null`)
+- `bet_type` (`win | show | wide | quinella | exacta | trio | trifecta`)
 - `confidence` (`number`, 0.0-1.0)
 - `expected_return_index` (`number`)
 - `recommended_bet_unit` (`integer`, 最小 100)
@@ -228,7 +251,8 @@
 
 1. `wide`/`quinella` は `A番 馬名A - B番 馬名B`
 2. `exacta` は `A番 馬名A -> B番 馬名B`
-3. 単勝/複勝は `A番 馬名A`
+3. `trio`/`trifecta` は 3 頭分の馬番・馬名を用いた組み合わせ表示とする
+4. 単勝/複勝は `A番 馬名A`
 
 ### 5.4 UI フォールバック規約
 
@@ -244,12 +268,60 @@
 3. `decision=BET` のみ `tickets` を購入候補として表示する
 4. `reference_tickets` は「参考候補（購入非推奨）」として表示する
 
+### 5.6 `RealtimeMlDiagnostics` 契約（リアルタイム ML 診断）
+
+`PredictionResultPayload` および `LatestPredictionResponse`（成功ジョブの `result` を含む）に **`realtime_ml_diagnostics`** を含める。運用者が「リアルタイム ML が使えなかった理由」を UI や JSON で確認できることを目的とする。
+
+フィールド:
+
+| フィールド               | 型               | 意味                                                                       |
+| ------------------------ | ---------------- | -------------------------------------------------------------------------- |
+| `attempted`              | `boolean`        | 当該予測リクエストでリアルタイム ML 推論を実行したか                       |
+| `success`                | `boolean`        | `attempted=true` のとき、購入候補チケットの生成まで成功したか              |
+| `failure_code`           | `string \| null` | 失敗時の機械可読コード（成功時または未試行時は `null`）                    |
+| `failure_message`        | `string \| null` | UI 表示用の日本語メッセージ（同上）                                        |
+| `failure_detail_code`    | `string \| null` | `failure_code` を細分化する補足コード（例: `empty_features` 時の DB 状況） |
+| `failure_detail_message` | `string \| null` | 補足の日本語説明。UI では `failure_message` の直下に表示する               |
+
+セマンティクス:
+
+1. **`VANGUARD_UI_PREDICTION_MODE=pipeline_first`** でパイプラインから候補が得られた場合、リアルタイム ML は試行しないため、通常 **`attempted=false`** のままである。
+2. **`realtime_first`** では先にリアルタイムを試すため、通常 **`attempted=true`** である。失敗後にパイプラインやオッズ近似へ落ちても、**失敗時の `failure_code` / `failure_message` は保持**され、採用ソースと独立して参照できる。
+3. 推論エンジンは成功してもポートフォリオのオッズ帯・スリッページ等でチケットが 0 件になる場合があり、そのときは `success=false` と `empty_ticket_candidates` 等になり得る。
+
+`failure_code` の主な値（拡張され得る）:
+
+| コード                        | 想定原因の概要                                  |
+| ----------------------------- | ----------------------------------------------- |
+| `engine_unavailable`          | `stage1_model.joblib` 未配置・読込失敗など      |
+| `feature_build_failed`        | 特徴量生成中の例外（DB・出走データなど）        |
+| `empty_features`              | 特徴量 DataFrame が空                           |
+| `inference_failed`            | `predict_proba` 等の推論例外                    |
+| `empty_predictions`           | 推論結果の馬番リストが空                        |
+| `prediction_sum_non_positive` | 推論確率の合計が正でない                        |
+| `no_valid_odds_runners`       | 有効な単勝オッズがなく候補を構成できない        |
+| `empty_ticket_candidates`     | 推論は通ったが券種・オッズ帯制約でチケット 0 件 |
+
+`failure_code=empty_features` のとき、`failure_detail_*` には **推論用 `race_entries` 集計** に基づく次のいずれかが載り得る（拡張され得る）。
+
+| `failure_detail_code`                     | 想定原因の概要                                                                        |
+| ----------------------------------------- | ------------------------------------------------------------------------------------- |
+| `races_row_missing`                       | `races` に当該 `race_id` が無い                                                       |
+| `race_entries_empty`                      | `race_entries` に当該レースの行が無い                                                 |
+| `data_division_mismatch`                  | 取消・例外を除く出走はあるが、推論クエリが参照する `data_division` に合致する行が無い |
+| `all_entries_cancelled`                   | 全頭が取消扱いのため対象外                                                            |
+| `entries_excluded_by_exception_or_filter` | `exception_cd` 等で全頭が対象外                                                       |
+| `feature_pipeline_empty`                  | `fetch` 後パイプラインで特徴量 0 行（稀）                                             |
+| `diagnosis_query_failed`                  | 空振り理由の DB 診断クエリ自体が失敗                                                  |
+
+OpenAPI 上の正本は `/openapi.json` の `RealtimeMlDiagnostics` スキーマとする。
+
 ## 6. PortfolioParams・推論ソース契約
 
 ### 6.1 PortfolioParams 統合規約
 
 1. API の購入戦略パラメータは `PortfolioParams` を正本とする
-2. パラメータは `best_portfolio_config.toml` から読み込む
+2. パラメータは既定パス `artifacts/portfolio_opt/best_portfolio_config.toml`（ファイル名 `best_portfolio_config.toml`）から読み込む
 3. `VANGUARD_PORTFOLIO_CONFIG_PATH` で上書き指定可能とする
 4. ファイル未存在時は `PortfolioParams()` 既定値へフォールバックする
 5. 購入額は 100 円単位切り捨て、最低 100 円とする
@@ -257,22 +329,39 @@
 
 ### 6.2 リアルタイム ML 推論規約
 
-`POST /api/races/{race_id}/predict` は次の優先順位でソース選択する。
+`POST /api/races/{race_id}/predict` は、環境変数 `VANGUARD_UI_PREDICTION_MODE` に応じて **第1ソースと第2ソースの試行順** を切り替える（既定: `realtime_first`）。いずれのモードでも、リアルタイム ML とパイプライン CSV の **両方でチケット候補が得られない** ときにオッズ近似へ落ちる。
 
-| 優先度 | ソース           | strategy_name            | 条件                                       |
-| ------ | ---------------- | ------------------------ | ------------------------------------------ |
-| 1      | パイプライン CSV | `portfolio_opt_pipeline` | `predictions_meta.csv` に `race_id` が存在 |
-| 2      | リアルタイム ML  | `portfolio_opt_realtime` | モデル保存済み + 特徴量生成成功            |
-| 3      | オッズ近似       | `portfolio_opt_fallback` | 上記不可                                   |
+#### `realtime_first`（既定）
+
+| 試行順 | ソース           | strategy_name            | 条件                                                                                                       |
+| ------ | ---------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| 1      | リアルタイム ML  | `portfolio_opt_realtime` | `stage1_model.joblib` 等が利用可能かつ特徴量生成・推論から候補が得られる                                   |
+| 2      | パイプライン CSV | `portfolio_opt_pipeline` | `predictions_meta.csv`（または `VANGUARD_PIPELINE_PREDICTIONS_PATH`）に当該 `race_id` があり候補が得られる |
+| 3      | オッズ近似       | `portfolio_opt_fallback` | 上記いずれでも候補が得られない（限定開放モード時は `portfolio_opt_limited`）                               |
+
+#### `pipeline_first`
+
+| 試行順 | ソース           | strategy_name            | 条件                                                                         |
+| ------ | ---------------- | ------------------------ | ---------------------------------------------------------------------------- |
+| 1      | パイプライン CSV | `portfolio_opt_pipeline` | 同上                                                                         |
+| 2      | リアルタイム ML  | `portfolio_opt_realtime` | 同上                                                                         |
+| 3      | オッズ近似       | `portfolio_opt_fallback` | 上記いずれでも候補が得られない（限定開放モード時は `portfolio_opt_limited`） |
+
+`strategy_summary.strategy_name` の `portfolio_opt_realtime` / `portfolio_opt_pipeline` は、**実際に採用した候補** がリアルタイム由来かパイプライン CSV 由来かを表す（オッズ近似採用時は上表のとおり `portfolio_opt_fallback` または `portfolio_opt_limited`）。
 
 失敗時動作:
 
-- モデル未保存/DB 接続失敗/特徴量生成失敗/推論失敗は HTTP エラーにせず次順位へフォールバックする
-- `fallback_used` で結果を明示する
+- モデル未保存・特徴量生成失敗・推論失敗・CSV 欠損などは HTTP エラーにせず、当該モードでの **次の試行順** へ進む（詳細理由はレスポンスの **`realtime_ml_diagnostics`** で取得可能である。§5.6 参照）
+- `pipeline_first` でパイプラインが空振りしリアルタイムへ降りた場合は `fallback_used=true` になり得る（`realtime_first` でリアルタイム空振り後にパイプラインを採用した場合も同様）
+- レース不存在など契約外の入力は HTTP 4xx とする（全順位を試す前に終了し得る）
 
-モデル管理環境変数:
+推論ソース関連環境変数:
 
+- `VANGUARD_UI_PREDICTION_MODE`: `realtime_first`（既定）または `pipeline_first`
 - `VANGUARD_MODELS_DIR`（既定: `artifacts/models`）
+- `VANGUARD_PIPELINE_PREDICTIONS_PATH`: パイプライン予測 CSV の明示パス（未指定時は `artifacts/meta_model/**/predictions_meta.csv` の最新を探索）
+
+リアルタイム ML が読み込む成果物の一覧、券種校正のロード条件、差し替え後のキャッシュ破棄手順は **`docs/spec/system-design.md` §9.3** および **`docs/guide/operations-guide.md` §5.1** を正本とする。**パイプライン経路の成果物、ポートフォリオ設定、現行採用 TOML、API 全体としての一体更新方針**は **`docs/guide/operations-guide.md` §5.4** を正本とする。
 
 ## 7. データ契約
 
@@ -295,6 +384,31 @@
 | コメント特徴 | `race_comments_features` | `sc_*`, `ta_*` 系特徴          |
 | コース       | `courses`                | コース物理特徴                 |
 | 血統         | `horses`                 | `sire_cd`, `dam_sire_cd` 参照  |
+
+### 7.2.1 `race_entries.data_division`（JV データ区分）
+
+`race_entries` の **`data_division` 列**は、JV-Data 系の **データ区分**を表す 1 文字（または数字 1 桁）コードとして解釈する。監査スクリプトの表示ラベルは `src/vanguard/db/jv_data_division.py` の `jv_data_division_label()` を正本とする。
+
+| 値 | 意味（JV 仕様に基づく転記。表示は `jv_data_division_label` と一致） |
+| --- | --- |
+| `0` | 該当レコード削除(提供ミス等) |
+| `1` | 出走馬名表(木曜) |
+| `2` | 出馬表(金/土曜) |
+| `3` | 速報成績(3着まで確定) |
+| `4` | 速報成績(5着まで確定) |
+| `5` | 速報成績(全馬着順確定) |
+| `6` | 速報成績(全馬着順+コーナ通過順) |
+| `7` | 成績(月曜)/確定寄りの成績区分 |
+| `9` | レース中止 |
+| `A` | 地方競馬 |
+| `B` | 海外国際レース |
+
+注意:
+
+1. **JV の公式区分が改定された場合**は一次資料を正として本表と `jv_data_division.py` を更新する。
+2. 学習・バックテストでは **`data_division = '7'` を確定寄りの教師・オッズ結合の主軸**として用いている（`data_loader.py` 等）。これは上表の「成績（月曜）」区分に相当する行を前提とする。
+3. 過去にリポジトリ内で用いていた便宜ラベル（例: `4` を「出馬表」と表示するなど）は **上表と一致しない**ため廃止した。
+4. 運用 DB では **`race_entries.data_division` に `8` は存在しない**ことを確認済みである（`races` についても併せて確認）。よって `fetch_race_feature_data` の区分選択から `8` 分岐は除去した。将来 `8` が現れた場合は一次資料と突合し、本表・SQL・ラベルを見直す。
 
 ### 7.3 入力契約（主要）
 
@@ -321,13 +435,13 @@
 
 ### 7.5 出力契約
 
-| 出力             | 生成箇所                                                                 | 用途                         |
-| ---------------- | ------------------------------------------------------------------------ | ---------------------------- |
-| 学習特徴行列     | `src/vanguard/analysis/model.py`                                         | Stage1 学習                  |
-| メタデータセット | `src/vanguard/analysis/build_meta_dataset.py`                            | Stage2 学習                  |
-| 実行判定結果     | `src/vanguard/analysis/profitability_runner.py`                          | バックテスト・フォワード判定 |
-| 週次サマリ       | `scripts/mvp_weekly_summary.py`                                          | CG 監査                      |
-| API 出力         | `predictions.csv`, `run_meta.json`, `progress.json`, `mvp_weekly/*.json` | UI/監査連携                  |
+| 出力                     | 生成箇所                                                                    | 用途                                              |
+| ------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------- |
+| 学習特徴行列             | `src/vanguard/analysis/model.py`                                            | Stage1 学習                                       |
+| メタデータセット         | `src/vanguard/analysis/build_meta_dataset.py`                               | Stage2 学習                                       |
+| 実行判定結果             | `src/vanguard/analysis/profitability_runner.py`                             | バックテスト・フォワード判定                      |
+| 週次サマリ               | `scripts/mvp_weekly_summary.py`                                             | CG 監査                                           |
+| バッチ成果物（ファイル） | `predictions.csv`, `run_meta.json`, `progress.json`, `mvp_weekly/*.json` 等 | オフライン評価・週次監査（REST 応答本体ではない） |
 
 ### 7.6 ラインエージ
 
@@ -390,16 +504,16 @@ uv run python scripts/stage1_data_inventory.py
 
 ### 9.1 endpoint 単位監査チェック
 
-| Endpoint                                                   | 成否基準      | 必須検証項目                                                                                                |
-| ---------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
-| `GET /api/races/dates`                                     | `200`         | `race_date` が `YYYY-MM-DD` 形式で配列返却されること                                                        |
-| `GET /api/races?date=YYYY-MM-DD`                           | `200`         | `RaceSummary[]` の必須列（`race_id`, `race_number`, `course_cd`, `starter_count`）を返すこと                |
-| `GET /api/races/{race_id}`                                 | `200` / `404` | `entries[]` に `horse_number`, `horse_name`, `odds` が含まれること                                          |
-| `POST /api/races/{race_id}/refresh`                        | `200`         | `refresh_status`, `data_version`, `snapshot_at`, `updated_fields`, `warnings` を返すこと                    |
-| `POST /api/races/{race_id}/predict`                        | `202`         | `job_id`, `status`, `data_version`, `snapshot_at`, `fallback_used` を返すこと                               |
-| `GET /api/jobs/{job_id}`                                   | `200`         | `status`, `progress_pct`, `result/error` のいずれかが契約に従うこと                                         |
-| `GET /api/races/{race_id}/prediction/latest`               | `200` / `404` | `decision`, `tickets`, `reference_tickets`, `strategy_name`, `total_recommended_bet` が契約どおりであること |
-| `GET /api/races/{race_id}/prediction/{prediction_version}` | `200` / `404` | `prediction/latest` と同一スキーマで返却されること                                                          |
+| Endpoint                                                   | 成否基準      | 必須検証項目                                                                                                                        |
+| ---------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/races/dates`                                     | `200`         | `race_date` が `YYYY-MM-DD` 形式で配列返却されること                                                                                |
+| `GET /api/races?date=YYYY-MM-DD`                           | `200`         | `RaceSummary[]` の必須列（`race_id`, `race_number`, `course_cd`, `starter_count`）を返すこと                                        |
+| `GET /api/races/{race_id}`                                 | `200` / `404` | `entries[]` に `horse_number`, `horse_name`, `odds` が含まれること                                                                  |
+| `POST /api/races/{race_id}/refresh`                        | `200`         | `refresh_status`, `data_version`, `snapshot_at`, `updated_fields`, `warnings` を返すこと                                            |
+| `POST /api/races/{race_id}/predict`                        | `202`         | `job_id`, `status`, `race_id`, `data_version`, `snapshot_at`, `fallback_used` を返すこと                                            |
+| `GET /api/jobs/{job_id}`                                   | `200`         | `job_id`, `race_id`, `status`, `progress_pct`, `started_at`, `finished_at`, `result`/`error` が契約に従うこと                       |
+| `GET /api/races/{race_id}/prediction/latest`               | `200` / `404` | `decision`, `tickets`, `reference_tickets`, `strategy_summary`（`strategy_name`, `total_recommended_bet` 等）が契約どおりであること |
+| `GET /api/races/{race_id}/prediction/{prediction_version}` | `200` / `404` | `prediction/latest` と同一スキーマで返却されること                                                                                  |
 
 ### 9.2 拡張 I/O 契約監査
 

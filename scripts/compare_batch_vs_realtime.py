@@ -76,11 +76,11 @@ def run_comparison(
         logger.exception("predict_race が失敗 (DB 接続不可の可能性)")
         raise
 
-    if realtime is None:
-        msg = f"predict_race が None を返した (race_id={rid})"
+    if realtime.predictions is None:
+        msg = f"predict_race が失敗した (race_id={rid}): {realtime.failure_code!r} — {realtime.failure_message}"
         raise RuntimeError(msg)
 
-    rt_dict = {hn: prob for hn, prob in realtime}
+    rt_dict = {hn: prob for hn, prob in realtime.predictions}
     batch_dict = dict(zip(batch["horse_number"].astype(int), batch["pred_proba"].astype(float), strict=True))
 
     all_horses = sorted(set(batch_dict.keys()) | set(rt_dict.keys()))

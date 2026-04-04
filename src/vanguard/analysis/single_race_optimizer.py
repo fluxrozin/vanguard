@@ -2,10 +2,24 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from vanguard.analysis.portfolio_simulator import ALL_BET_TYPES, PortfolioParams
 from vanguard.models.prediction import BetType, PredictionTicket
+
+_BET_UNIT_JPY = 100
+
+# カバー通過で複勝・ワイド等を優先する順序(小さいほど先)
+_COVER_BET_TYPE_PRIORITY: dict[BetType, int] = {
+    "show": 0,
+    "wide": 1,
+    "quinella": 2,
+    "win": 3,
+    "exacta": 4,
+    "trio": 5,
+    "trifecta": 6,
+}
 
 
 @dataclass(frozen=True)
@@ -21,6 +35,76 @@ class SingleRaceOptimizationResult:
     concentration_share: float
     gate_passed: bool
     gate_reasons: tuple[str, ...]
+
+
+def scale_single_race_selected_stakes(
+    tickets: list[PredictionTicket],
+    *,
+    params: PortfolioParams,
+    budget_cap: int,
+) -> list[PredictionTicket]:
+    """採用済みチケットの推奨額を、単体レース予算上限に沿って比例拡大する.
+
+    候補の ``recommended_bet_unit`` は Kelly / 固定額由来で予算上限と独立に決まるため、
+    選抜後の合計が ``budget_cap`` を大きく下回ることがある。UI 上の「レース予算」と
+    推奨投資の合計が乖離しないよう、券種別・馬別の比率上限および ``kelly_max_bet_per_ticket``
+    を保ちつつ拡大する。拡大余地がない場合は入力をそのまま返す。
+    """
+    if not tickets or budget_cap <= 0:
+        return tickets
+    total = sum(ticket.recommended_bet_unit for ticket in tickets)
+    if total <= 0 or total >= budget_cap:
+        return tickets
+
+    kelly_max = max(int(params.kelly_max_bet_per_ticket), _BET_UNIT_JPY)
+    max_share = min(max(params.single_race_max_share_per_bet_type, 0.0), 1.0)
+    max_horse_share = min(max(params.single_race_max_share_per_horse, 0.0), 1.0)
+    per_type_cap = int(budget_cap * max_share)
+    per_horse_cap = int(budget_cap * max_horse_share)
+
+    by_type: dict[BetType, int] = {bet_type: 0 for bet_type in ALL_BET_TYPES}
+    by_horse: dict[int, int] = {}
+    for ticket in tickets:
+        by_type[ticket.bet_type] += ticket.recommended_bet_unit
+        for hn in _ticket_horse_numbers(ticket):
+            by_horse[hn] = by_horse.get(hn, 0) + ticket.recommended_bet_unit
+
+    s_max = float(budget_cap) / float(total)
+    if per_type_cap > 0:
+        for _bet_type, type_spend in by_type.items():
+            if type_spend > 0:
+                s_max = min(s_max, float(per_type_cap) / float(type_spend))
+    if per_horse_cap > 0:
+        for horse_spend in by_horse.values():
+            if horse_spend > 0:
+                s_max = min(s_max, float(per_horse_cap) / float(horse_spend))
+    for ticket in tickets:
+        u = ticket.recommended_bet_unit
+        if u > 0:
+            s_max = min(s_max, float(kelly_max) / float(u))
+
+    if s_max < 1.0 - 1e-9:
+        return tickets
+
+    scaled: list[PredictionTicket] = []
+    for ticket in tickets:
+        u = ticket.recommended_bet_unit
+        next_unit = int((float(u) * s_max) // _BET_UNIT_JPY) * _BET_UNIT_JPY
+        next_unit = min(next_unit, kelly_max)
+        next_unit = max(next_unit, _BET_UNIT_JPY)
+        scaled.append(ticket.model_copy(update={"recommended_bet_unit": next_unit}))
+
+    current_sum = sum(t.recommended_bet_unit for t in scaled)
+    if current_sum > budget_cap:
+        scale = float(budget_cap) / float(max(current_sum, 1))
+        adjusted: list[PredictionTicket] = []
+        for ticket in scaled:
+            nu = int(ticket.recommended_bet_unit * scale) // _BET_UNIT_JPY * _BET_UNIT_JPY
+            nu = max(nu, _BET_UNIT_JPY)
+            adjusted.append(ticket.model_copy(update={"recommended_bet_unit": nu}))
+        scaled = adjusted
+
+    return scaled
 
 
 def optimize_single_race_tickets(
@@ -116,6 +200,192 @@ def optimize_single_race_tickets(
             spending_by_horse[horse_number] = spending_by_horse.get(horse_number, 0) + ticket.recommended_bet_unit
 
     return _build_result(selected=selected, params=params)
+
+
+def _ticket_dedup_key(ticket: PredictionTicket) -> tuple[object, ...]:
+    return (
+        ticket.race_id,
+        ticket.bet_type,
+        ticket.horse_number,
+        ticket.horse_number_2,
+        ticket.horse_number_3,
+    )
+
+
+def _count_exacta_by_second(tickets: Sequence[PredictionTicket]) -> dict[int, int]:
+    """馬単の2着馬番ごとの枚数."""
+    out: dict[int, int] = {}
+    for t in tickets:
+        if t.bet_type == "exacta" and t.horse_number_2 is not None:
+            s = t.horse_number_2
+            out[s] = out.get(s, 0) + 1
+    return out
+
+
+def _cover_exacta_same_second_relaxed_ok(ticket: PredictionTicket, params: PortfolioParams) -> bool:
+    """第2段で同一2着の馬単を追加する際の ERI・期待利益の緩和条件."""
+    if ticket.bet_type != "exacta":
+        return False
+    min_eri = max(float(params.single_race_cover_exacta_same_second_min_eri), 1.0)
+    if float(ticket.expected_return_index) < min_eri:
+        return False
+    min_profit = max(float(params.single_race_cover_exacta_same_second_min_expected_profit_jpy), 0.0)
+    return _ticket_expected_profit(ticket) >= min_profit
+
+
+def _selection_gate_reasons(selected: list[PredictionTicket], params: PortfolioParams) -> list[str]:
+    """単体レース最適化のゲート違反理由を列挙する(空なら通過)."""
+    expected_profits = sorted(_ticket_expected_profit(ticket) for ticket in selected)
+    expected_profit_sum = float(sum(expected_profits))
+    expected_profit_p10 = _quantile(expected_profits, 0.1)
+    concentration_share = _concentration_share(selected)
+    ticket_count = len(selected)
+    gate_reasons: list[str] = []
+    if expected_profit_sum < float(params.single_race_min_total_expected_profit_jpy):
+        gate_reasons.append("min_total_expected_profit_jpy")
+    if ticket_count < max(1, int(params.single_race_gate_min_ticket_count)):
+        gate_reasons.append("single_race_gate_min_ticket_count")
+    if expected_profit_p10 < float(params.single_race_gate_min_profit_p10_jpy):
+        gate_reasons.append("single_race_gate_min_profit_p10_jpy")
+    if concentration_share > min(max(float(params.single_race_gate_max_concentration_share), 0.0), 1.0):
+        gate_reasons.append("single_race_gate_max_concentration_share")
+    return gate_reasons
+
+
+def append_single_race_cover_pass(
+    *,
+    primary: list[PredictionTicket],
+    candidate_pool: Sequence[PredictionTicket],
+    ev_thresholds: Mapping[BetType, float],
+    params: PortfolioParams,
+    budget_cap_override: int | None = None,
+    max_tickets_by_type_override: dict[BetType, int] | None = None,
+) -> list[PredictionTicket]:
+    """第1段選抜の後に残予算でカバー券を貪欲に追加する.
+
+    - 券種は複勝・ワイド・馬連を優先し、馬単は原則同一2着を増やさない。
+    - 例外: ERI・期待利益が `single_race_cover_exacta_same_second_*` を満たす馬単は、
+      同一2着でも `single_race_cover_exacta_same_second_max_extra_per_second` 枚まで追加し得る。
+    - ERI は第1段しきい値より `single_race_cover_eri_discount` だけ緩めた下限を用いる(最低1.0)。
+    - 合計が単体レースゲートを満たさなくなる場合は追加を破棄し primary を返す。
+    """
+    if not params.single_race_cover_pass_enabled or not primary:
+        return primary
+
+    budget = resolve_single_race_budget(params=params)
+    if budget_cap_override is not None:
+        budget = min(budget, max(budget_cap_override, 0))
+    if budget <= 0:
+        return primary
+
+    max_tickets_total = max(params.single_race_max_tickets_total, 0)
+    if max_tickets_total <= 0:
+        return primary
+
+    min_eri_primary = max(params.single_race_min_expected_return_index, 0.0)
+    cover_floor = max(1.0, min_eri_primary - max(params.single_race_cover_eri_discount, 0.0))
+
+    primary_keys = {_ticket_dedup_key(t) for t in primary}
+    primary_exacta_by_second = _count_exacta_by_second(primary)
+
+    cover_pool: list[PredictionTicket] = []
+    for ticket in candidate_pool:
+        if _ticket_dedup_key(ticket) in primary_keys:
+            continue
+        eri_t = float(ticket.expected_return_index)
+        if eri_t < float(ev_thresholds[ticket.bet_type]):
+            continue
+        if eri_t < cover_floor:
+            continue
+        if ticket.bet_type == "exacta" and ticket.horse_number_2 is not None:
+            s = ticket.horse_number_2
+            if primary_exacta_by_second.get(s, 0) >= 1 and not _cover_exacta_same_second_relaxed_ok(ticket, params):
+                continue
+        cover_pool.append(ticket)
+
+    cover_pool.sort(
+        key=lambda t: (
+            _COVER_BET_TYPE_PRIORITY[t.bet_type],
+            -t.confidence,
+            -t.expected_return_index,
+        )
+    )
+
+    max_share = min(max(params.single_race_max_share_per_bet_type, 0.0), 1.0)
+    max_horse_share = min(max(params.single_race_max_share_per_horse, 0.0), 1.0)
+    per_type_budget_cap = int(budget * max_share)
+    per_horse_budget_cap = int(budget * max_horse_share)
+    per_type_count_cap = max(1, int(max_tickets_total * max_share))
+    if params.single_race_max_tickets_per_bet_type > 0:
+        per_type_count_cap = min(per_type_count_cap, params.single_race_max_tickets_per_bet_type)
+    if max_tickets_by_type_override:
+        per_type_count_cap = min(
+            per_type_count_cap,
+            max(max_tickets_by_type_override.get(bet_type, per_type_count_cap) for bet_type in ALL_BET_TYPES),
+        )
+
+    total_spend = sum(t.recommended_bet_unit for t in primary)
+    spending_by_type: dict[BetType, int] = {bet_type: 0 for bet_type in ALL_BET_TYPES}
+    count_by_type: dict[BetType, int] = {bet_type: 0 for bet_type in ALL_BET_TYPES}
+    spending_by_horse: dict[int, int] = {}
+    for t in primary:
+        spending_by_type[t.bet_type] += t.recommended_bet_unit
+        count_by_type[t.bet_type] += 1
+        for hn in _ticket_horse_numbers(t):
+            spending_by_horse[hn] = spending_by_horse.get(hn, 0) + t.recommended_bet_unit
+
+    selected = list(primary)
+    cover_extra_exacta_by_second: dict[int, int] = {}
+    max_same_second_extra = max(0, int(params.single_race_cover_exacta_same_second_max_extra_per_second))
+
+    for ticket in cover_pool:
+        if len(selected) >= max_tickets_total:
+            break
+        if total_spend + ticket.recommended_bet_unit > budget:
+            continue
+        bet_type = ticket.bet_type
+        per_type_limit = per_type_count_cap
+        if max_tickets_by_type_override:
+            per_type_limit = min(per_type_limit, max_tickets_by_type_override.get(bet_type, per_type_limit))
+        if count_by_type[bet_type] >= per_type_limit:
+            continue
+        if spending_by_type[bet_type] + ticket.recommended_bet_unit > per_type_budget_cap:
+            continue
+        if per_horse_budget_cap <= 0:
+            continue
+        horse_numbers = _ticket_horse_numbers(ticket)
+        if any(
+            spending_by_horse.get(horse_number, 0) + ticket.recommended_bet_unit > per_horse_budget_cap
+            for horse_number in horse_numbers
+        ):
+            continue
+        if ticket.bet_type == "exacta" and ticket.horse_number_2 is not None:
+            s = ticket.horse_number_2
+            n_same_second = sum(1 for t in selected if t.bet_type == "exacta" and t.horse_number_2 == s)
+            if n_same_second >= 1:
+                if not _cover_exacta_same_second_relaxed_ok(ticket, params):
+                    continue
+                if cover_extra_exacta_by_second.get(s, 0) >= max_same_second_extra:
+                    continue
+
+        selected.append(ticket)
+        total_spend += ticket.recommended_bet_unit
+        count_by_type[bet_type] += 1
+        spending_by_type[bet_type] += ticket.recommended_bet_unit
+        for horse_number in horse_numbers:
+            spending_by_horse[horse_number] = spending_by_horse.get(horse_number, 0) + ticket.recommended_bet_unit
+        if ticket.bet_type == "exacta" and ticket.horse_number_2 is not None:
+            s = ticket.horse_number_2
+            n_before = sum(1 for t in selected[:-1] if t.bet_type == "exacta" and t.horse_number_2 == s)
+            if n_before >= 1:
+                cover_extra_exacta_by_second[s] = cover_extra_exacta_by_second.get(s, 0) + 1
+
+    if len(selected) == len(primary):
+        return primary
+
+    if _selection_gate_reasons(selected, params):
+        return primary
+    return selected
 
 
 def optimize_single_race_tickets_milp(
@@ -231,15 +501,7 @@ def _build_result(*, selected: list[PredictionTicket], params: PortfolioParams) 
         + float(ticket_count) * float(params.single_race_objective_ticket_count_weight)
         - concentration_share * float(params.single_race_objective_concentration_penalty_weight) * 1000.0
     )
-    gate_reasons: list[str] = []
-    if expected_profit_sum < float(params.single_race_min_total_expected_profit_jpy):
-        gate_reasons.append("min_total_expected_profit_jpy")
-    if ticket_count < max(1, int(params.single_race_gate_min_ticket_count)):
-        gate_reasons.append("single_race_gate_min_ticket_count")
-    if expected_profit_p10 < float(params.single_race_gate_min_profit_p10_jpy):
-        gate_reasons.append("single_race_gate_min_profit_p10_jpy")
-    if concentration_share > min(max(float(params.single_race_gate_max_concentration_share), 0.0), 1.0):
-        gate_reasons.append("single_race_gate_max_concentration_share")
+    gate_reasons = _selection_gate_reasons(selected, params)
 
     if gate_reasons:
         return SingleRaceOptimizationResult(

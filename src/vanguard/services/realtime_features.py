@@ -6,11 +6,14 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import pandas as pd
 import structlog
 
 from vanguard.analysis.features import build_features
 from vanguard.repositories.race_repository import (
+    diagnose_race_feature_query_gap,
     fetch_discourse_eval_single,
     fetch_entry_stats_single,
     fetch_previous_races_single,
@@ -20,23 +23,43 @@ from vanguard.repositories.race_repository import (
 logger = structlog.get_logger()
 
 
-def build_single_race_features(race_id: str) -> pd.DataFrame | None:
+@dataclass(slots=True)
+class SingleRaceFeaturesBuildResult:
+    """build_single_race_features の戻り値."""
+
+    frame: pd.DataFrame | None
+    empty_detail_code: str | None = None
+    empty_detail_message: str | None = None
+
+
+def build_single_race_features(race_id: str) -> SingleRaceFeaturesBuildResult:
     """1 レース分の特徴量 DataFrame を生成する.
 
     Args:
         race_id: 対象レース ID。
 
     Returns:
-        特徴量生成済み DataFrame。データが取得できない場合は None。
+        成功時は frame に特徴量 DataFrame。
+        失敗時は frame が None または空で、empty_detail_* に理由を載せる。
     """
     entries = fetch_race_feature_data(race_id)
     if not entries:
         logger.warning("出馬データが空のためスキップ", race_id=race_id)
-        return None
+        gap = diagnose_race_feature_query_gap(race_id)
+        return SingleRaceFeaturesBuildResult(
+            frame=None,
+            empty_detail_code=gap.detail_code,
+            empty_detail_message=gap.detail_message,
+        )
 
     df = pd.DataFrame(entries)
     if df.empty:
-        return None
+        gap = diagnose_race_feature_query_gap(race_id)
+        return SingleRaceFeaturesBuildResult(
+            frame=None,
+            empty_detail_code=gap.detail_code,
+            empty_detail_message=gap.detail_message,
+        )
 
     df = _supplement_missing_columns(df)
 
@@ -83,7 +106,16 @@ def build_single_race_features(race_id: str) -> pd.DataFrame | None:
         n_entries=len(feat_df),
         n_features=len(feat_df.columns),
     )
-    return feat_df
+    if feat_df.empty:
+        return SingleRaceFeaturesBuildResult(
+            frame=None,
+            empty_detail_code="feature_pipeline_empty",
+            empty_detail_message=(
+                "build_features 後の特徴量 DataFrame が 0 行である。"
+                "中間マージや必須列の欠損により行が失われた可能性がある。"
+            ),
+        )
+    return SingleRaceFeaturesBuildResult(frame=feat_df)
 
 
 def _supplement_missing_columns(df: pd.DataFrame) -> pd.DataFrame:

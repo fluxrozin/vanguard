@@ -157,8 +157,57 @@ uv run task analysis:run-weekly-shadow-batch -- \
 
 ### 5.1 モデルアーティファクト管理
 
-- `VANGUARD_MODELS_DIR` を正しく設定すること
+- `VANGUARD_MODELS_DIR` を正しく設定すること（既定は `artifacts/models`。Docker ではホストの `artifacts` をボリュームマウントし、API コンテナの参照先と実ファイルを一致させる）
 - モデル更新時は UI/API の同時監査を実施すること
+- ファイル一覧・実装挙動の正本は `docs/spec/system-design.md` §9.3 とする
+
+#### 5.1.1 `VANGUARD_MODELS_DIR` に置くファイル一覧（運用チェック用）
+
+第1段（馬単位 ML、`inference_engine`）:
+
+| ファイル                      | 備考                                                                    |
+| ----------------------------- | ----------------------------------------------------------------------- |
+| `stage1_model.joblib`         | 無いとリアルタイム ML は動かない                                        |
+| `stage1_feature_columns.json` | 学習時と同一の特徴量列名リスト（空だと推論が破綻しやすい）              |
+| `stage1_calibrator.joblib`    | 無い／`none` なら未校正の `pred_proba` を使用                           |
+| `stage1_te_maps.joblib`       | 無いと TE 特徴は全体平均埋めに近い挙動                                  |
+| `stage1_ranker.joblib`        | 任意。`stage1_ranking_aux.json` と **両方**あるときのみ補助ブレンド有効 |
+| `stage1_ranking_aux.json`     | 同上                                                                    |
+
+券種校正（複勝型券種の確率・オッズ近似、`load_calibrators`）:
+
+| ファイル                          | 備考                                                                   |
+| --------------------------------- | ---------------------------------------------------------------------- |
+| `show_prob_calibrator.joblib`     | **無いと券種校正バンドル全体がロードされない**（フォールバック式のみ） |
+| `quinella_prob_calibrator.joblib` | 任意                                                                   |
+| `exacta_prob_calibrator.joblib`   | 任意                                                                   |
+| `trio_prob_calibrator.joblib`     | 任意                                                                   |
+| `trifecta_prob_calibrator.joblib` | 任意                                                                   |
+| `show_odds_calibrator.joblib`     | 任意                                                                   |
+| `quinella_odds_calibrator.joblib` | 任意                                                                   |
+| `exacta_odds_calibrator.joblib`   | 任意                                                                   |
+| `trio_odds_calibrator.joblib`     | 任意                                                                   |
+| `trifecta_odds_calibrator.joblib` | 任意                                                                   |
+| `wide_cooccurrence.json`          | 任意（校正がロードされた場合のみ意味を持つ。無いときは既定係数）       |
+
+なお `*.joblib` は `.gitignore` 対象であり、リポジトリclone 直後には存在しない。デプロイ時は別途成果物を配置すること。
+
+#### 5.1.2 更新の必要性
+
+- **第1段 `stage1_*`**: 時系列データの分布変化に伴い、精度が劣化しうる。採用ゲート（ROI 代理指標・DD・件数等）と週次監査に基づき、再学習・差し替えのタイミングを判断する
+- **券種校正・`wide_cooccurrence.json`**: オッズ帯や共起構造のずれに追随するなら、同様に再フィットの対象になりうる。無い場合でも API はフォールバックで応答するが、`portfolio_simulator` やパイプライン由来結果との整合は弱まる
+
+#### 5.1.3 更新手順（標準）
+
+1. **第1段の再生成**: 採用している backtest 設定で `profitability_runner` を完走し、`artifacts/models` に `stage1_*` を書き出す。設定ファイル先頭のコメント例:  
+   `uv run python -m vanguard.analysis.profitability_runner --config configs/backtest/<採用TOML>.toml`  
+   本番同等の ranking 補助ブレンドを再現する場合は `docs/guide/strategy-and-roadmap.md` のトラック B（B-1/B-2）および `docs/analysis/evidence/archive/phase-d-alignment.md` を参照する
+2. **券種校正の更新**: 週次パイプライン（`uv run task analysis:run-weekly-pipeline`）等で校正を再学習し、`artifacts/models` へ出力する運用とする（詳細はパイプライン実装および既存の週次手順に従う）
+3. **デプロイ先への反映**: コンテナが参照する `VANGUARD_MODELS_DIR` に、上記成果物をコピーまたはマウントで同期する
+4. **キャッシュの破棄**: API プロセスは `inference_engine` がモデルと校正をメモリキャッシュする。**ファイル差し替えのみでは古い重みが残りうる**。いずれかを実施する
+   - API コンテナを再起動する（例: `docker compose restart api`）
+   - もしくはアプリケーションから `inference_engine.invalidate_cache()` を呼ぶ（運用コードに組み込む場合）
+5. **監査**: 予測 1 件以上で `strategy_summary.strategy_name` が意図どおり `portfolio_opt_realtime` になり得ること、パイプライン CSV との大きな乖離が無いことを確認する（§5.2・§7.5）
 
 ### 5.2 予測品質の監査
 
@@ -171,6 +220,46 @@ uv run task analysis:run-weekly-shadow-batch -- \
 - runtime 補正プロファイルの適用有無を記録すること
 - `runtime_minute_bucket` の偏り、`late_ratio`、`computed/applied` 乖離を確認すること
 
+### 5.4 推論関連リソース一覧（API 全体）
+
+`POST /api/races/{race_id}/predict` は **リアルタイム ML** と **パイプライン CSV** を環境変数に応じて試行する（`docs/spec/api-and-data-contract.md` §6.2）。本節は **両経路にまたがる成果物と設定** を一覧し、§5.1 とあわせて運用の正本とする。
+
+#### 5.4.1 リソース一覧
+
+| 区分               | 参照先                                                                                                | 役割                                                                                                     |
+| ------------------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 第1段・券種校正    | `VANGUARD_MODELS_DIR`（§5.1.1）                                                                       | リアルタイム ML の `stage1_*` と `load_calibrators` 用ファイル                                           |
+| パイプライン予測   | `VANGUARD_PIPELINE_PREDICTIONS_PATH` または `artifacts/meta_model/**/predictions_meta.csv` の最新探索 | 第2段メタ由来のレース別予測（`portfolio_opt_pipeline`）                                                  |
+| 購入戦略パラメータ | `artifacts/portfolio_opt/best_portfolio_config.toml` または `VANGUARD_PORTFOLIO_CONFIG_PATH`          | `PortfolioParams`（閾値・Kelly・券種別挙動等）。モデルと独立に更新されうるため、変更時は回帰確認すること |
+| 週次オプション     | `run_weekly_pipeline` の引数（例: `--dynamic-blend-report-path`）                                     | 動的ブレンド選定 JSON 等。利用時は当該週の成果物パスを記録すること                                       |
+| DB 接続・特徴量    | アプリ設定（`.env` / `BaseSettings`）                                                                 | リアルタイム特徴量生成の前提                                                                             |
+
+#### 5.4.2 現行採用 TOML（参照用）
+
+主レーン・コマンド例を変えたときは **本表と §3 の例を同時に更新**すること。
+
+| 用途                                              | パス（リポジトリ相対）                                                                                                |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 週次 primary（§3.2 の例）                         | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`                                         |
+| 週次 shadow（§3.2・§3.6 の例）                    | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml`                              |
+| 第2段メタの主系ファイル名（期間素）               | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`（`docs/spec/system-design.md` §9.2 と一致） |
+| 第1段推論バンドル近似書き出し（ranking 補助オフ） | `configs/backtest/unified_opt_best_t67_fsd21_stage1_export.toml`（`docs/guide/strategy-and-roadmap.md` トラック B-1） |
+
+第1段の本番同等ブレンドや CatBoost アンサンブルとの関係は `docs/guide/strategy-and-roadmap.md` トラック B と `docs/analysis/evidence/archive/phase-d-alignment.md` を参照すること。
+
+#### 5.4.3 一式更新の必要性
+
+- **第1段を差し替えた場合**: メタ入力（OOF・予測列）との整合が崩れうる。`build_meta_dataset` の再実行、メタ設定の `input_path` 確認、`analysis:meta-model-run` 等による第2段の再学習・`predictions_meta.csv` の更新を **セットで検討**すること（手順の要素は `docs/guide/strategy-and-roadmap.md` トラック A および `docs/guide/execution-backlog.md`）
+- **第2段・CSV を更新した場合**: `VANGUARD_PIPELINE_PREDICTIONS_PATH` が指すパス、または「最新探索」で拾われる成果物が意図どおりであることを確認すること
+- **券種校正・ポートフォリオ TOML**: §5.1.2 に加え、戦略変更時は `best_portfolio_config.toml` を明示的に見直すこと
+
+#### 5.4.4 更新手順（参照の束ね）
+
+1. §5.1.3（`VANGUARD_MODELS_DIR` の差し替えとキャッシュ破棄）
+2. メタデータセット再構築（`build_meta_dataset`）→ 第2段実行（`uv run task analysis:meta-model-run -- --config <TOML>` 等。コマンド正本は `docs/guide/execution-backlog.md`）
+3. 週次パイプライン（§3）で校正・監査 JSON を更新する運用
+4. API 再起動または `invalidate_cache()`（§5.1.3）
+
 ## 6. 変更管理
 
 以下を変更した場合は、関連正本を同時更新すること。
@@ -178,6 +267,7 @@ uv run task analysis:run-weekly-shadow-batch -- \
 1. 判定指標、停止条件、復旧条件
 2. 実行コマンド、設定ファイル、監査成果物
 3. 予測モード別監査項目
+4. 推論関連リソース（§5.4）または現行採用 TOML（§5.4.2）
 
 同時更新先:
 
@@ -264,6 +354,7 @@ uv run task analysis:run-weekly-shadow-batch -- \
 2. Docker volume（`./artifacts:/app/artifacts:ro`）のマウント状態を確認する
 3. API ログの「推論モデル未保存でスキップ」出力有無を確認する
 4. DB 接続と特徴量生成ルートの正常性を確認する
+5. 予測 API レスポンス（または Web UI の予測結果カード）の **`realtime_ml_diagnostics`** を参照する。`attempted=true` かつ `success=false` のとき、`failure_code` / `failure_message` にモデル未配置・特徴量失敗・推論失敗などの区分が載る（フィールド定義は `docs/spec/api-and-data-contract.md` §5.6）
 
 #### 7.5.2 予測品質監査
 

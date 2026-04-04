@@ -124,6 +124,10 @@ class PredictRaceRequest(BaseModel):
         min_expected_return_index: float | None = Field(default=None, ge=0.0)
         max_share_per_bet_type: float | None = Field(default=None, ge=0.0, le=1.0)
         min_total_expected_profit_jpy: int | None = Field(default=None, ge=0)
+        cover_pass_enabled: bool | None = Field(
+            default=None,
+            description="True のとき第1段後に残予算でカバー通過(相関抑制・的中寄り)を試みる",
+        )
 
     use_latest_data: bool = True
     allow_fallback: bool = True
@@ -152,6 +156,10 @@ class SingleRaceOptionPreset(BaseModel):
     min_expected_return_index: float = Field(ge=0.0)
     max_share_per_bet_type: float = Field(ge=0.0, le=1.0)
     min_total_expected_profit_jpy: int = Field(ge=0)
+    cover_pass_enabled: bool = Field(
+        default=False,
+        description="第1段選抜後に残予算でカバー通過を有効にするか",
+    )
 
 
 class SingleRaceOptionPresetsResponse(BaseModel):
@@ -159,7 +167,19 @@ class SingleRaceOptionPresetsResponse(BaseModel):
 
     conservative: SingleRaceOptionPreset
     standard: SingleRaceOptionPreset
+    diversify: SingleRaceOptionPreset
     aggressive: SingleRaceOptionPreset
+    gamble: SingleRaceOptionPreset
+
+
+class SingleRaceUiOverridesEnvelope(BaseModel):
+    """単体レース UI プリセットの永続化状態."""
+
+    persistence_enabled: bool = Field(description="JSON ファイルへの保存が有効か")
+    presets: SingleRaceOptionPresetsResponse | None = Field(
+        default=None,
+        description="保存済みプリセット。ファイルが無い・未設定のときは null",
+    )
 
 
 class PredictionTicket(BaseModel):
@@ -177,6 +197,33 @@ class PredictionTicket(BaseModel):
     expected_return_index: float = Field(description="相対期待値指標")
     recommended_bet_unit: int = Field(ge=100, description="推奨投資額(円)")
     reason: str = ""
+
+
+class RealtimeMlDiagnostics(BaseModel):
+    """リアルタイム ML 推論の試行結果. UI 向け診断."""
+
+    attempted: bool = Field(default=False, description="リアルタイム ML 推論を実行したか")
+    success: bool = Field(
+        default=False,
+        description=("attempted=True のとき、購入候補生成まで成功したか(推論自体は成功でも券種制約で空になり得る)"),
+    )
+    failure_code: str | None = Field(
+        default=None,
+        description=(
+            "失敗時の機械可読コード (例: engine_unavailable, feature_build_failed, "
+            "empty_features, inference_failed, empty_predictions, prediction_sum_non_positive, "
+            "no_valid_odds_runners, empty_ticket_candidates)"
+        ),
+    )
+    failure_message: str | None = Field(default=None, description="UI 表示用の日本語メッセージ")
+    failure_detail_code: str | None = Field(
+        default=None,
+        description="failure_code 直下の補足コード (例: empty_features 時の DB 状況区分)",
+    )
+    failure_detail_message: str | None = Field(
+        default=None,
+        description="failure_message を補足する日本語の詳細説明 (UI で併記する)",
+    )
 
 
 class PredictionStrategySummary(BaseModel):
@@ -206,6 +253,7 @@ class PredictionResultPayload(BaseModel):
     data_version: str
     snapshot_at: str
     fallback_used: bool
+    realtime_ml_diagnostics: RealtimeMlDiagnostics = Field(default_factory=RealtimeMlDiagnostics)
     computed_minutes_before: int | None = None
     applied_minutes_before: int | None = None
     decision: PredictionDecision
@@ -220,6 +268,15 @@ class PredictionResultPayload(BaseModel):
     tickets: list[PredictionTicket]
     reference_tickets: list[PredictionTicket] | None = None
     strategy_summary: PredictionStrategySummary
+    bet_recommendation_stars: int = Field(
+        0,
+        ge=0,
+        le=5,
+        description=(
+            "レース単位のBET推奨の強さ。0は見送り等。1〜5は採用チケットの期待値指数・信頼度から算出し、"
+            "フォールバック経由時は控えめに補正する"
+        ),
+    )
 
 
 class JobStatusResponse(BaseModel):
@@ -244,6 +301,7 @@ class LatestPredictionResponse(BaseModel):
     data_version: str
     snapshot_at: str
     fallback_used: bool
+    realtime_ml_diagnostics: RealtimeMlDiagnostics = Field(default_factory=RealtimeMlDiagnostics)
     computed_minutes_before: int | None = None
     applied_minutes_before: int | None = None
     decision: PredictionDecision
@@ -258,3 +316,12 @@ class LatestPredictionResponse(BaseModel):
     tickets: list[PredictionTicket]
     reference_tickets: list[PredictionTicket] | None = None
     strategy_summary: PredictionStrategySummary
+    bet_recommendation_stars: int = Field(
+        0,
+        ge=0,
+        le=5,
+        description=(
+            "レース単位のBET推奨の強さ。0は見送り等。1〜5は採用チケットの期待値指数・信頼度から算出し、"
+            "フォールバック経由時は控えめに補正する"
+        ),
+    )

@@ -63,6 +63,10 @@
 - 選抜理由、却下理由、制約発火理由を保存する
 - `recommended_action` / `rollback_reason` を週次で監査する
 - `single_race_opt` は `selector_mode` と `objective_score` を監査する
+- カバー通過（`PortfolioParams.single_race_cover_pass_enabled`）: 第2段で馬単の同一2着は原則抑止とし、
+  `single_race_cover_exacta_same_second_min_eri` および
+  `single_race_cover_exacta_same_second_min_expected_profit_jpy` を満たす場合のみ
+  `single_race_cover_exacta_same_second_max_extra_per_second` 枚まで追加し得る
 
 ## 6. 評価・テスト方針
 

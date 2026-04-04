@@ -10,6 +10,7 @@ import type {
   RaceSummary,
   RefreshRaceResponse,
   SingleRaceOptionPresetsResponse,
+  SingleRaceUiOverridesEnvelope,
 } from "./types";
 
 const API_BASE =
@@ -101,6 +102,25 @@ async function postJson<TRequest, TResponse>(
   return res.json() as Promise<TResponse>;
 }
 
+async function putJson<TRequest, TResponse>(
+  path: string,
+  body: TRequest,
+): Promise<TResponse> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: "PUT",
+    cache: "no-store",
+    headers: {
+      "content-type": "application/json",
+      accept: "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    throw await parseApiClientError(res);
+  }
+  return res.json() as Promise<TResponse>;
+}
+
 export function fetchRaceDates(): Promise<RaceDate[]> {
   return fetchJson<RaceDate[]>("/races/dates");
 }
@@ -162,6 +182,21 @@ export function fetchSingleRaceOptionPresets(): Promise<SingleRaceOptionPresetsR
   return fetchJson<SingleRaceOptionPresetsResponse>(
     "/predictions/single-race-options",
   );
+}
+
+export function fetchSingleRaceUiOverridesEnvelope(): Promise<SingleRaceUiOverridesEnvelope> {
+  return fetchJson<SingleRaceUiOverridesEnvelope>(
+    "/predictions/single-race-ui-overrides",
+  );
+}
+
+export function putSingleRaceUiOverrides(
+  body: SingleRaceOptionPresetsResponse,
+): Promise<SingleRaceUiOverridesEnvelope> {
+  return putJson<
+    SingleRaceOptionPresetsResponse,
+    SingleRaceUiOverridesEnvelope
+  >("/predictions/single-race-ui-overrides", body);
 }
 
 /** ローリング安定性モニタの結果 */

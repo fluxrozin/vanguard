@@ -23,6 +23,8 @@ type PredictionByVersionResponse200 =
   ApiPaths["/api/races/{race_id}/prediction/{prediction_version}"]["get"]["responses"][200]["content"]["application/json"];
 type SingleRaceOptionPresetsResponse200 =
   ApiPaths["/api/predictions/single-race-options"]["get"]["responses"][200]["content"]["application/json"];
+type SingleRaceUiOverridesEnvelope200 =
+  ApiPaths["/api/predictions/single-race-ui-overrides"]["get"]["responses"][200]["content"]["application/json"];
 
 export type RaceDate = RaceDatesResponse[number];
 export type RaceSummary = RacesResponse[number];
@@ -42,3 +44,5 @@ export type LatestPredictionResponse = LatestPredictionResponse200;
 export type PredictionByVersionResponse = PredictionByVersionResponse200;
 export type SingleRaceOptionPresetsResponse =
   SingleRaceOptionPresetsResponse200;
+export type SingleRaceOptionPreset = Schemas["SingleRaceOptionPreset"];
+export type SingleRaceUiOverridesEnvelope = SingleRaceUiOverridesEnvelope200;

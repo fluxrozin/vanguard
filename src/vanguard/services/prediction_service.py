@@ -28,9 +28,11 @@ from vanguard.analysis.bet_type_calibrator import (
 from vanguard.analysis.milp_selector import select_tickets_milp_api
 from vanguard.analysis.portfolio_simulator import PortfolioParams
 from vanguard.analysis.single_race_optimizer import (
+    append_single_race_cover_pass,
     optimize_single_race_tickets,
     optimize_single_race_tickets_milp,
     resolve_single_race_budget,
+    scale_single_race_selected_stakes,
 )
 from vanguard.models.prediction import (
     ALL_BET_TYPES,
@@ -46,6 +48,7 @@ from vanguard.models.prediction import (
     PredictionTicket,
     PredictRaceAccepted,
     PredictRaceRequest,
+    RealtimeMlDiagnostics,
     RefreshRaceResponse,
     SingleRaceOptionPreset,
     SingleRaceOptionPresetsResponse,
@@ -189,10 +192,23 @@ def get_single_race_option_presets() -> SingleRaceOptionPresetsResponse:
             round(standard.min_total_expected_profit_jpy * profile["aggressive_min_profit_scale"]),
         ),
     )
+    # 「勝負」: 攻めよりハイリスク。予算・総点数は固定、他は期待値ゲートを緩め集中度を上げる。
+    gamble = SingleRaceOptionPreset(
+        max_bet_per_race=5000,
+        max_tickets_total=20,
+        max_tickets_per_bet_type=20,
+        min_expected_return_index=1.0,
+        max_share_per_bet_type=0.95,
+        min_total_expected_profit_jpy=0,
+    )
+    # 「分散」: 標準と同じ数値に加え、残予算でのカバー通過を有効化する
+    diversify = standard.model_copy(update={"cover_pass_enabled": True})
     return SingleRaceOptionPresetsResponse(
         conservative=conservative,
         standard=standard,
+        diversify=diversify,
         aggressive=aggressive,
+        gamble=gamble,
     )
 
 
@@ -227,6 +243,26 @@ def _resolve_ev_below_threshold_reason_text(
     )
 
 
+def _effective_single_race_budget_cap(*, params: PortfolioParams, budget_override: int | None) -> int:
+    cap = resolve_single_race_budget(params=params)
+    if budget_override is not None:
+        cap = min(cap, max(budget_override, 0))
+    return cap
+
+
+def _apply_single_race_stake_scaling(
+    tickets: list[PredictionTicket],
+    *,
+    strategy_mode: StrategyMode,
+    params: PortfolioParams,
+    budget_override: int | None,
+) -> list[PredictionTicket]:
+    if strategy_mode != "single_race_opt" or not tickets:
+        return tickets
+    budget_cap = _effective_single_race_budget_cap(params=params, budget_override=budget_override)
+    return scale_single_race_selected_stakes(tickets, params=params, budget_cap=budget_cap)
+
+
 def _apply_single_race_overrides(
     *,
     params: PortfolioParams,
@@ -234,7 +270,7 @@ def _apply_single_race_overrides(
 ) -> PortfolioParams:
     if overrides is None:
         return params
-    update_fields: dict[str, int | float] = {}
+    update_fields: dict[str, int | float | bool] = {}
     if overrides.max_bet_per_race is not None:
         update_fields["single_race_max_bet_per_race"] = int(overrides.max_bet_per_race)
     if overrides.max_tickets_total is not None:
@@ -247,6 +283,8 @@ def _apply_single_race_overrides(
         update_fields["single_race_max_share_per_bet_type"] = float(overrides.max_share_per_bet_type)
     if overrides.min_total_expected_profit_jpy is not None:
         update_fields["single_race_min_total_expected_profit_jpy"] = int(overrides.min_total_expected_profit_jpy)
+    if overrides.cover_pass_enabled is not None:
+        update_fields["single_race_cover_pass_enabled"] = bool(overrides.cover_pass_enabled)
     if not update_fields:
         return params
     return params.model_copy(update=update_fields)
@@ -1047,6 +1085,15 @@ def _select_tickets_by_strategy_mode(
                 "gate_min_ticket_count": params.single_race_gate_min_ticket_count,
                 "gate_min_profit_p10_jpy": params.single_race_gate_min_profit_p10_jpy,
                 "gate_max_concentration_share": params.single_race_gate_max_concentration_share,
+                "cover_pass_enabled": params.single_race_cover_pass_enabled,
+                "cover_eri_discount": params.single_race_cover_eri_discount,
+                "cover_exacta_same_second_min_eri": params.single_race_cover_exacta_same_second_min_eri,
+                "cover_exacta_same_second_min_expected_profit_jpy": (
+                    params.single_race_cover_exacta_same_second_min_expected_profit_jpy
+                ),
+                "cover_exacta_same_second_max_extra_per_second": (
+                    params.single_race_cover_exacta_same_second_max_extra_per_second
+                ),
             },
         )
         return result.tickets, result.objective_score, result.gate_reasons
@@ -1057,6 +1104,38 @@ def _select_tickets_by_strategy_mode(
         max_tickets_by_type_override=max_tickets_by_type_override,
     )
     return selected, None, None
+
+
+def _maybe_append_single_race_cover(
+    *,
+    tickets: list[PredictionTicket],
+    strategy_mode: StrategyMode,
+    candidate_pool: list[PredictionTicket],
+    ev_thresholds: dict[BetType, float],
+    params: PortfolioParams,
+    budget_override: int | None,
+    max_tickets_override: dict[BetType, int] | None,
+    race_id: str,
+) -> list[PredictionTicket]:
+    """単体レース最適化かつカバー通過が有効なとき、残予算で第2段を試みる."""
+    if strategy_mode != "single_race_opt" or not tickets or not params.single_race_cover_pass_enabled:
+        return tickets
+    before = len(tickets)
+    merged = append_single_race_cover_pass(
+        primary=tickets,
+        candidate_pool=candidate_pool,
+        ev_thresholds=ev_thresholds,
+        params=params,
+        budget_cap_override=budget_override,
+        max_tickets_by_type_override=max_tickets_override,
+    )
+    if len(merged) > before:
+        logger.info(
+            "single_race_opt カバー通過でチケットを追加",
+            race_id=race_id,
+            added=len(merged) - before,
+        )
+    return merged
 
 
 def _build_ticket_candidates(
@@ -1440,6 +1519,7 @@ def start_prediction_job(
             data_version=payload.data_version,
             snapshot_at=payload.snapshot_at,
             fallback_used=payload.fallback_used,
+            realtime_ml_diagnostics=payload.realtime_ml_diagnostics,
             computed_minutes_before=payload.computed_minutes_before,
             applied_minutes_before=payload.applied_minutes_before,
             decision=payload.decision,
@@ -1454,6 +1534,7 @@ def start_prediction_job(
             tickets=payload.tickets,
             reference_tickets=payload.reference_tickets,
             strategy_summary=payload.strategy_summary,
+            bet_recommendation_stars=payload.bet_recommendation_stars,
         )
         with _store_lock:
             _jobs[job_id] = JobStatusResponse(
@@ -1586,6 +1667,7 @@ def _build_prediction_payload(
     objective_name = _resolve_objective_name(strategy_mode=strategy_mode)
     objective_score: float | None = None
     fallback_used = False
+    realtime_ml_diagnostics = RealtimeMlDiagnostics()
     show_wide_enabled = _is_show_wide_enabled_for_race(race_id=detail.race_id)
     grade_special_target = _is_grade_special_target_for_race(detail=detail, params=params)
     limited_release_mode = _is_limited_release_mode()
@@ -1613,7 +1695,7 @@ def _build_prediction_payload(
     candidate_tickets: list[PredictionTicket] = []
     source_path: Path | None = None
     if ui_prediction_mode == "realtime_first":
-        realtime_result = _build_realtime_candidates(
+        realtime_result, realtime_ml_diagnostics = _build_realtime_candidates(
             detail,
             params=params,
             runtime_odds_factor=runtime_odds_factor,
@@ -1671,7 +1753,7 @@ def _build_prediction_payload(
                 runtime_slippage_rate=runtime_slippage_rate,
             )
         else:
-            realtime_result = _build_realtime_candidates(
+            realtime_result, realtime_ml_diagnostics = _build_realtime_candidates(
                 detail,
                 params=params,
                 runtime_odds_factor=runtime_odds_factor,
@@ -1705,6 +1787,7 @@ def _build_prediction_payload(
             data_version=data_version,
             snapshot_at=snapshot_at,
             fallback_used=fallback_used,
+            realtime_ml_diagnostics=realtime_ml_diagnostics,
             computed_minutes_before=computed_minutes_before,
             applied_minutes_before=applied_minutes_before,
             reason_code="FALLBACK_CIRCUIT_OPEN",
@@ -1729,6 +1812,22 @@ def _build_prediction_payload(
             strategy_mode=strategy_mode,
             total_budget_override=budget_override,
             max_tickets_by_type_override=max_tickets_override,
+        )
+        tickets = _maybe_append_single_race_cover(
+            tickets=tickets,
+            strategy_mode=strategy_mode,
+            candidate_pool=candidate_tickets,
+            ev_thresholds=ev_thresholds,
+            params=params,
+            budget_override=budget_override,
+            max_tickets_override=max_tickets_override,
+            race_id=detail.race_id,
+        )
+        tickets = _apply_single_race_stake_scaling(
+            tickets,
+            strategy_mode=strategy_mode,
+            params=params,
+            budget_override=budget_override,
         )
         grade_special_applied = False
         grade_special_reason: str | None = None
@@ -1801,6 +1900,11 @@ def _build_prediction_payload(
             grade_special_applied=grade_special_applied,
             grade_special_reason=grade_special_reason,
         )
+        bet_recommendation_stars = _compute_bet_recommendation_stars(
+            decision=decision,
+            tickets=tickets,
+            fallback_used=fallback_used,
+        )
         return PredictionResultPayload(
             race_id=detail.race_id,
             prediction_version=f"pred_{uuid.uuid4().hex[:8]}",
@@ -1808,6 +1912,7 @@ def _build_prediction_payload(
             data_version=data_version,
             snapshot_at=snapshot_at,
             fallback_used=fallback_used,
+            realtime_ml_diagnostics=realtime_ml_diagnostics,
             computed_minutes_before=computed_minutes_before,
             applied_minutes_before=applied_minutes_before,
             decision=decision,
@@ -1822,6 +1927,7 @@ def _build_prediction_payload(
             tickets=tickets,
             reference_tickets=reference_tickets,
             strategy_summary=summary,
+            bet_recommendation_stars=bet_recommendation_stars,
         )
 
     entries_with_odds = [x for x in detail.entries if x.odds is not None]
@@ -1835,6 +1941,7 @@ def _build_prediction_payload(
                 data_version=data_version,
                 snapshot_at=snapshot_at,
                 fallback_used=False,
+                realtime_ml_diagnostics=realtime_ml_diagnostics,
                 computed_minutes_before=computed_minutes_before,
                 applied_minutes_before=applied_minutes_before,
                 reason_code="ODDS_UNAVAILABLE",
@@ -1851,6 +1958,7 @@ def _build_prediction_payload(
             data_version=data_version,
             snapshot_at=snapshot_at,
             fallback_used=fallback_used,
+            realtime_ml_diagnostics=realtime_ml_diagnostics,
             computed_minutes_before=computed_minutes_before,
             applied_minutes_before=applied_minutes_before,
             reason_code="EMPTY_ENTRIES",
@@ -1890,6 +1998,22 @@ def _build_prediction_payload(
         strategy_mode=strategy_mode,
         total_budget_override=budget_override,
         max_tickets_by_type_override=max_tickets_override,
+    )
+    tickets = _maybe_append_single_race_cover(
+        tickets=tickets,
+        strategy_mode=strategy_mode,
+        candidate_pool=all_candidates,
+        ev_thresholds=ev_thresholds,
+        params=params,
+        budget_override=budget_override,
+        max_tickets_override=max_tickets_override,
+        race_id=detail.race_id,
+    )
+    tickets = _apply_single_race_stake_scaling(
+        tickets,
+        strategy_mode=strategy_mode,
+        params=params,
+        budget_override=budget_override,
     )
     grade_special_applied = False
     grade_special_reason: str | None = None
@@ -1971,6 +2095,11 @@ def _build_prediction_payload(
         grade_special_applied=grade_special_applied,
         grade_special_reason=grade_special_reason,
     )
+    bet_recommendation_stars = _compute_bet_recommendation_stars(
+        decision=decision,
+        tickets=tickets,
+        fallback_used=fallback_used,
+    )
     return PredictionResultPayload(
         race_id=detail.race_id,
         prediction_version=f"pred_{uuid.uuid4().hex[:8]}",
@@ -1978,6 +2107,7 @@ def _build_prediction_payload(
         data_version=data_version,
         snapshot_at=snapshot_at,
         fallback_used=fallback_used,
+        realtime_ml_diagnostics=realtime_ml_diagnostics,
         computed_minutes_before=computed_minutes_before,
         applied_minutes_before=applied_minutes_before,
         decision=decision,
@@ -1992,6 +2122,7 @@ def _build_prediction_payload(
         tickets=tickets,
         reference_tickets=reference_tickets,
         strategy_summary=summary,
+        bet_recommendation_stars=bet_recommendation_stars,
     )
 
 
@@ -2003,17 +2134,30 @@ def _build_realtime_candidates(
     runtime_slippage_rate: float | None = None,
     runtime_minute_bucket: str = "default",
     runtime_correction_profile: dict[str, float] | None = None,
-) -> list[PredictionTicket] | None:
+) -> tuple[list[PredictionTicket] | None, RealtimeMlDiagnostics]:
     """リアルタイム ML 推論でチケット候補を生成する.
 
-    モデルが未保存 or 推論失敗時は None を返す。
+    モデルが未保存・推論失敗・候補構成失敗時は (None, diagnostics) または ([], diagnostics) を返す。
     """
-    predictions = ml_predict_race(detail.race_id)
-    if predictions is None:
-        return None
-    if not predictions:
-        return None
+    outcome = ml_predict_race(detail.race_id)
+    if outcome.predictions is None:
+        return None, RealtimeMlDiagnostics(
+            attempted=True,
+            success=False,
+            failure_code=outcome.failure_code,
+            failure_message=outcome.failure_message,
+            failure_detail_code=outcome.failure_detail_code,
+            failure_detail_message=outcome.failure_detail_message,
+        )
+    if not outcome.predictions:
+        return None, RealtimeMlDiagnostics(
+            attempted=True,
+            success=False,
+            failure_code="empty_predictions",
+            failure_message="推論結果の馬番リストが空である",
+        )
 
+    predictions = outcome.predictions
     name_by_hn = {entry.horse_number: entry.horse_name for entry in detail.entries}
     pop_by_hn: dict[int, float | None] = {
         entry.horse_number: float(entry.popularity) if entry.popularity is not None else None
@@ -2025,7 +2169,12 @@ def _build_realtime_candidates(
 
     total_pred = sum(p for _, p in predictions)
     if total_pred <= 0:
-        return None
+        return None, RealtimeMlDiagnostics(
+            attempted=True,
+            success=False,
+            failure_code="prediction_sum_non_positive",
+            failure_message="推論確率の合計が正でない",
+        )
 
     runners: list[tuple[int, str, float, float, float | None]] = []
     sorted_preds = sorted(predictions, key=lambda x: x[1], reverse=True)[:10]
@@ -2045,9 +2194,14 @@ def _build_realtime_candidates(
         )
 
     if not runners:
-        return None
+        return None, RealtimeMlDiagnostics(
+            attempted=True,
+            success=False,
+            failure_code="no_valid_odds_runners",
+            failure_message="有効な単勝オッズを持つ出走馬がなく、候補を構成できない",
+        )
 
-    return _build_ticket_candidates(
+    tickets = _build_ticket_candidates(
         race_id=detail.race_id,
         runners=runners,
         reason_suffix="リアルタイムML推論由来",
@@ -2057,6 +2211,44 @@ def _build_realtime_candidates(
         runtime_minute_bucket=runtime_minute_bucket,
         runtime_correction_profile=runtime_correction_profile,
     )
+    if not tickets:
+        return [], RealtimeMlDiagnostics(
+            attempted=True,
+            success=False,
+            failure_code="empty_ticket_candidates",
+            failure_message=(
+                "推論は成功したがオッズ帯・スリッページ等の制約により購入候補チケットが1件も構成されなかった"
+            ),
+        )
+    return tickets, RealtimeMlDiagnostics(attempted=True, success=True)
+
+
+def _compute_bet_recommendation_stars(
+    *,
+    decision: PredictionDecision,
+    tickets: Sequence[PredictionTicket],
+    fallback_used: bool,
+) -> int:
+    """採用チケットからレース単位の推奨強度(1〜5)を算出する.
+
+    ``decision != "BET"`` またはチケットが空のときは 0 を返す。
+    最弱の期待値指数 (採用の中で最小) と平均信頼度を 0〜1 に正規化し合成する。
+    期待値側は ``eri = 1.0`` を 0、``eri >= 1.0 + span`` を 1 とみなす線形クリップ (span=0.12)。
+    フォールバック経由の候補は 1 段階控えめにする (下限 1)。
+    """
+    if decision != "BET" or not tickets:
+        return 0
+    min_eri = min(t.expected_return_index for t in tickets)
+    mean_conf = sum(t.confidence for t in tickets) / len(tickets)
+    eri_span = 0.12
+    eri_component = (min_eri - 1.0) / eri_span
+    eri_component = max(0.0, min(1.0, eri_component))
+    composite = 0.5 * eri_component + 0.5 * float(mean_conf)
+    raw = 1.0 + 4.0 * composite
+    stars = max(1, min(5, round(raw)))
+    if fallback_used:
+        stars = max(1, stars - 1)
+    return stars
 
 
 def _build_no_bet_payload(
@@ -2065,6 +2257,7 @@ def _build_no_bet_payload(
     data_version: str,
     snapshot_at: str,
     fallback_used: bool,
+    realtime_ml_diagnostics: RealtimeMlDiagnostics | None = None,
     computed_minutes_before: int | None,
     applied_minutes_before: int | None,
     reason_code: NoBetReasonCode,
@@ -2074,6 +2267,7 @@ def _build_no_bet_payload(
     strategy_mode: StrategyMode = "long_horizon",
 ) -> PredictionResultPayload:
     reason_code_by_bet_type: dict[BetType, NoBetReasonCode] = {bet_type: reason_code for bet_type in ALL_BET_TYPES}
+    diag = realtime_ml_diagnostics if realtime_ml_diagnostics is not None else RealtimeMlDiagnostics()
     summary = PredictionStrategySummary(
         strategy_name="portfolio_opt_nobet",
         strategy_mode=strategy_mode,
@@ -2092,6 +2286,7 @@ def _build_no_bet_payload(
         data_version=data_version,
         snapshot_at=snapshot_at,
         fallback_used=fallback_used,
+        realtime_ml_diagnostics=diag,
         computed_minutes_before=computed_minutes_before,
         applied_minutes_before=applied_minutes_before,
         decision="NO_BET",
@@ -2106,4 +2301,5 @@ def _build_no_bet_payload(
         tickets=[],
         reference_tickets=None,
         strategy_summary=summary,
+        bet_recommendation_stars=0,
     )

@@ -99,6 +99,10 @@ class RaceSummary(BaseModel):
     weather: str = Field(description="天気")
     grade: str = Field(default="", description="グレード")
     starter_count: int = Field(description="出走頭数")
+    data_division: str | None = Field(
+        default=None,
+        description="代表データ区分 (race_entries から 7,6,5,4,3,2,1,0,9,A,B の先勝ち。一覧の番号バッジ色に使用)",
+    )
 
 
 class RaceEntry(BaseModel):
@@ -126,6 +130,8 @@ class RaceDetail(BaseModel):
     race_number: int
     race_date: datetime.date
     start_time: str = "--:--"
+    round_number: int | None = Field(default=None, description="開催回 (races.round_number)")
+    day_number: int | None = Field(default=None, description="開催日目 (races.day_number)")
     course_name: str
     track_type: str
     distance: int
