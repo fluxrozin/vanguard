@@ -32,7 +32,6 @@ type ExtendedStrategySummary = LatestPredictionResponse["strategy_summary"] & {
   objective_score?: number | null;
   budget_per_race?: number;
   budget_per_day?: number;
-  grade_special_target?: boolean;
   grade_special_applied?: boolean;
   grade_special_reason?: string | null;
 };
@@ -807,11 +806,6 @@ function StrategySummarySection({
         <p className="font-medium break-all sm:break-normal">
           {summary.strategy_name}
         </p>
-        {extended.grade_special_target && (
-          <Badge variant="outline" className="text-[10px]">
-            重賞特例対象
-          </Badge>
-        )}
         {extended.grade_special_applied && (
           <Badge className="bg-emerald-600 text-[10px] text-white hover:bg-emerald-600">
             重賞特例適用
@@ -847,7 +841,7 @@ function StrategySummarySection({
               : extended.objective_score.toFixed(3)}
           </p>
         )}
-        {extended.grade_special_target && gradeSpecialReasonLabel && (
+        {gradeSpecialReasonLabel && (
           <p className="text-muted-foreground">
             特例ステータス: {gradeSpecialReasonLabel}
           </p>
