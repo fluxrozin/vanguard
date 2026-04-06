@@ -17,9 +17,10 @@ db_retry_wait_seconds = 5.0
 db_statement_timeout_ms = 900000
 
 [period]
+# test_start: 2025-01-01 開始。odds_anomaly.snapshots.t6 の週次充足が安定した区間に合わせる。
 train_start = "2023-04-01"
 train_end = "2024-10-31"
-test_start = "2023-10-01"
+test_start = "2025-01-01"
 test_end = "2026-03-29"
 fold_size_days = 21
 

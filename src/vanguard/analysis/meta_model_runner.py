@@ -177,6 +177,8 @@ class RunnerOverrides:
     embedding_min_samples_for_pca: int | None = None
     drop_feature_prefixes: list[str] | None = None
     drop_feature_columns: list[str] | None = None
+    # True のとき v1〜v3 等を横比較するため、週次推奨オフ・bet_size_scale=1・日次停止を評価に載せない
+    fair_compare: bool = False
 
 
 def load_config(path: Path) -> MetaModelConfig:
@@ -1049,12 +1051,16 @@ def _apply_overrides(cfg: MetaModelConfig, overrides: RunnerOverrides | None) ->
         cfg_dict["feature_control"]["drop_prefixes"] = overrides.drop_feature_prefixes
     if overrides.drop_feature_columns is not None:
         cfg_dict["feature_control"]["drop_columns"] = overrides.drop_feature_columns
+    if overrides.fair_compare:
+        cfg_dict["operations"]["auto_apply_weekly_recommendation"] = False
+        cfg_dict["operations"]["bet_size_scale"] = 1.0
     return MetaModelConfig.model_validate(cfg_dict)
 
 
 def run(config_path: Path, output_root: Path, *, overrides: RunnerOverrides | None = None) -> Path:
     """T4.5-03 メタモデル学習を実行する."""
     cfg = _apply_overrides(load_config(config_path), overrides)
+    fair_compare = bool(overrides and overrides.fair_compare)
     started_at = datetime.now()
 
     df = pd.read_csv(cfg.data.input_path)
@@ -1123,7 +1129,7 @@ def run(config_path: Path, output_root: Path, *, overrides: RunnerOverrides | No
                 blocked_dates=len(halted_dates),
             )
 
-    apply_stop = (
+    apply_stop = not fair_compare and (
         cfg.operations.stop_scope == "global"
         or (cfg.operations.stop_scope == "t60_only" and cfg.operations.operation_lane == "t60")
         or (cfg.operations.stop_scope == "t30_only" and cfg.operations.operation_lane == "t30")
@@ -1241,6 +1247,11 @@ def run(config_path: Path, output_root: Path, *, overrides: RunnerOverrides | No
         "- 学習は `target_return` 回帰、監査は `is_profitable_bet` への PR-AUC で実施した。",
         "- 執行判定は `pred_return > θ` を基本とし、日次停止条件(損失率/連敗)を適用した。",
     ]
+    if fair_compare:
+        report_lines.insert(
+            -2,
+            "- **fair_compare**: 週次推奨オフ・`bet_size_scale=1.0`・日次停止を評価に適用しない (横比較用)。",
+        )
     (run_dir / "report.md").write_text("\n".join(report_lines) + "\n", encoding="utf-8")
 
     if (
@@ -1266,6 +1277,7 @@ def run(config_path: Path, output_root: Path, *, overrides: RunnerOverrides | No
 
     run_meta = {
         "run_name": cfg.run.name,
+        "fair_compare": fair_compare,
         "started_at": started_at.isoformat(),
         "finished_at": datetime.now().isoformat(),
         "config_path": str(config_path),
@@ -1346,6 +1358,11 @@ def parse_args() -> argparse.Namespace:
         "--drop-feature-columns",
         help="除外する特徴量カラム(カンマ区切り)",
     )
+    parser.add_argument(
+        "--fair-compare",
+        action="store_true",
+        help="週次推奨オフ・bet_size_scale=1・日次停止を評価に載せず、戦略間の横比較を行う",
+    )
     return parser.parse_args()
 
 
@@ -1368,6 +1385,7 @@ def main() -> None:
         embedding_min_samples_for_pca=args.embedding_min_samples_for_pca,
         drop_feature_prefixes=_parse_csv_option(args.drop_feature_prefixes),
         drop_feature_columns=_parse_csv_option(args.drop_feature_columns),
+        fair_compare=bool(args.fair_compare),
     )
     run(Path(args.config), Path(args.output_root), overrides=overrides)
 

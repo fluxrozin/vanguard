@@ -77,6 +77,70 @@ def test_summarize_includes_stage1_when_present() -> None:
     assert s["mean_ticket_count_stage2_cohort"] == 2.5
 
 
+def test_parse_optional_objective_or_hit_weights() -> None:
+    mod = _load_script_module()
+    assert mod._parse_optional_objective_or_hit_weights(None, max_bound=5000.0) is None
+    assert mod._parse_optional_objective_or_hit_weights("", max_bound=5000.0) is None
+    assert mod._parse_optional_objective_or_hit_weights("0,1000", max_bound=5000.0) == [0.0, 1000.0]
+    with pytest.raises(ValueError, match="以下"):
+        mod._parse_optional_objective_or_hit_weights("6000", max_bound=5000.0)
+
+
+def test_optuna_scalar_score_modes() -> None:
+    mod = _load_script_module()
+    s_exp = {"mean_expected_profit_sum": 100.0, "gate_pass_rate": 0.5}
+    assert mod._optuna_scalar_score(
+        s_exp,
+        score_mode="expected_profit",
+        with_settlement=False,
+        hit_bonus=5000.0,
+    ) == pytest.approx(50.0)
+    s_real = {"n_races_settlement_ok": 2, "mean_realized_profit_jpy": -50.0}
+    assert mod._optuna_scalar_score(
+        s_real,
+        score_mode="realized_profit",
+        with_settlement=True,
+        hit_bonus=5000.0,
+    ) == pytest.approx(-50.0)
+    s_comp = {
+        "n_races_settlement_ok": 2,
+        "mean_realized_profit_jpy": 100.0,
+        "ticket_hit_rate_settlement_cohort": 0.2,
+    }
+    assert mod._optuna_scalar_score(
+        s_comp,
+        score_mode="composite_settlement",
+        with_settlement=True,
+        hit_bonus=5000.0,
+    ) == pytest.approx(100.0 + 5000.0 * 0.2)
+    s_blend = {
+        "mean_expected_profit_sum": 100.0,
+        "gate_pass_rate": 0.5,
+        "n_races_settlement_ok": 2,
+        "mean_realized_profit_jpy": 10.0,
+        "ticket_hit_rate_settlement_cohort": 0.1,
+    }
+    assert mod._optuna_scalar_score(
+        s_blend,
+        score_mode="composite",
+        with_settlement=True,
+        hit_bonus=5000.0,
+        composite_w_expected=1.0,
+        composite_w_realized=1.0,
+        composite_w_hit=5000.0,
+    ) == pytest.approx(50.0 + 10.0 + 5000.0 * 0.1)
+    assert mod._optuna_scalar_score(
+        {
+            "mean_expected_profit_sum": 80.0,
+            "gate_pass_rate": 0.25,
+            "n_races_settlement_ok": 0,
+        },
+        score_mode="composite",
+        with_settlement=True,
+        hit_bonus=5000.0,
+    ) == pytest.approx(20.0)
+
+
 def test_summarize_settlement_cohort_metrics() -> None:
     """決済列が揃うコホートで期待対実現の集計が付くこと."""
     mod = _load_script_module()

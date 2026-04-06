@@ -45,6 +45,7 @@ class RaceResult:
     stage1_ticket_count: int | None = None
     expected_profit_median: float | None = None
     gate_reasons: str | None = None
+    estimated_or_hit_probability: float | None = None
     # --with-settlement 時: predictions の win/place 払戻のみで決済した値(CSV に無い券種はスキップ)。
     realized_total_stake_jpy: int | None = None
     realized_total_return_jpy: int | None = None
@@ -123,6 +124,68 @@ def _parse_args() -> argparse.Namespace:
             "馬番は 3-5 や 3-5-7 形式。payout_type は wide / quinella / exacta / trio / trifecta 等 (DB と同形)"
         ),
     )
+    parser.add_argument(
+        "--objective-or-hit-weights",
+        default=None,
+        help=(
+            "single_race_objective_or_hit_weight のグリッド(カンマ区切り、例: 0,500,1500)。"
+            "未指定時は portfolio TOML の値を1通りだけ使用する"
+        ),
+    )
+    parser.add_argument(
+        "--or-hit-weight-optuna-trials",
+        type=int,
+        default=0,
+        help=(
+            "正のとき Optuna で objective_or_hit_weight を [0, or-hit-weight-max] から探索する。"
+            "指定時は --objective-or-hit-weights は使えない"
+        ),
+    )
+    parser.add_argument(
+        "--or-hit-weight-max",
+        type=float,
+        default=5000.0,
+        help="Optuna および重みの上界(非負)",
+    )
+    parser.add_argument(
+        "--or-hit-optuna-seed",
+        type=int,
+        default=42,
+        help="Optuna サンプラーの乱数シード",
+    )
+    parser.add_argument(
+        "--or-hit-optuna-score",
+        choices=("composite", "expected_profit", "realized_profit", "composite_settlement"),
+        default="composite",
+        help=(
+            "Optuna 最大化スコア。composite は w_exp*(期待利益合計*ゲート率) + w_real*実現平均 + w_hit*券的中率。"
+            "composite_settlement は従来どおり実現+的中のみ(決済なし時は期待*ゲートにフォールバック)"
+        ),
+    )
+    parser.add_argument(
+        "--or-hit-optuna-hit-bonus",
+        type=float,
+        default=5000.0,
+        help="composite_settlement 専用: ticket_hit_rate に掛ける係数",
+    )
+    parser.add_argument(
+        "--or-hit-optuna-composite-w-expected",
+        type=float,
+        default=1.0,
+        help="composite モード: mean_expected_profit_sum * gate_pass_rate の係数",
+    )
+    parser.add_argument(
+        "--or-hit-optuna-composite-w-realized",
+        type=float,
+        default=1.0,
+        help="composite モード: mean_realized_profit_jpy の係数(決済コホートが空なら項は0)",
+    )
+    parser.add_argument(
+        "--or-hit-optuna-composite-w-hit",
+        type=float,
+        default=5000.0,
+        help="composite モード: ticket_hit_rate_settlement_cohort の係数",
+    )
     return parser.parse_args()
 
 
@@ -145,6 +208,83 @@ def _parse_selector_modes(raw: str) -> list[str]:
         msg = "selector-modes が空である"
         raise ValueError(msg)
     return modes
+
+
+def _parse_optional_objective_or_hit_weights(raw: str | None, *, max_bound: float) -> list[float] | None:
+    """None のとき portfolio 既定のみ。指定時は非負・max_bound 以下の列を返す."""
+    if raw is None or not str(raw).strip():
+        return None
+    values = [float(token.strip()) for token in str(raw).split(",") if token.strip()]
+    if not values:
+        msg = "objective-or-hit-weights が空である"
+        raise ValueError(msg)
+    hi = max(0.0, float(max_bound))
+    for v in values:
+        if v < 0.0 or v > hi:
+            msg = f"objective_or_hit_weight は 0 以上 {hi} 以下である必要がある: {v}"
+            raise ValueError(msg)
+    return values
+
+
+def _summary_float(summary: dict[str, object], key: str, default: float) -> float:
+    """_summarize の辞書から float を取り出す(dict[str, object] のため型を絞る)."""
+    v = summary.get(key, default)
+    if isinstance(v, bool):
+        return default
+    if isinstance(v, (int, float)):
+        return float(v)
+    return default
+
+
+def _summary_int(summary: dict[str, object], key: str, default: int) -> int:
+    v = summary.get(key, default)
+    if isinstance(v, bool):
+        return default
+    if isinstance(v, int):
+        return v
+    if isinstance(v, float):
+        return int(v)
+    return default
+
+
+def _optuna_scalar_score(
+    summary: dict[str, object],
+    *,
+    score_mode: str,
+    with_settlement: bool,
+    hit_bonus: float,
+    composite_w_expected: float = 1.0,
+    composite_w_realized: float = 1.0,
+    composite_w_hit: float = 5000.0,
+) -> float:
+    """Optuna 最大化用スカラー(悪条件は大きな負値)."""
+    gate = _summary_float(summary, "gate_pass_rate", 0.0)
+    exp_mean = _summary_float(summary, "mean_expected_profit_sum", 0.0)
+    term_exp = exp_mean * max(gate, 1e-6)
+    n_ok = _summary_int(summary, "n_races_settlement_ok", 0)
+    if score_mode == "expected_profit":
+        return term_exp
+    if score_mode == "realized_profit":
+        if not with_settlement or n_ok < 1:
+            return -1e9
+        return _summary_float(summary, "mean_realized_profit_jpy", -1e9)
+    if score_mode == "composite":
+        term_real = 0.0
+        term_hit = 0.0
+        if with_settlement and n_ok >= 1:
+            term_real = _summary_float(summary, "mean_realized_profit_jpy", 0.0)
+            term_hit = _summary_float(summary, "ticket_hit_rate_settlement_cohort", 0.0)
+        return (
+            float(composite_w_expected) * term_exp
+            + float(composite_w_realized) * term_real
+            + float(composite_w_hit) * term_hit
+        )
+    # composite_settlement
+    if with_settlement and n_ok >= 1:
+        rp = _summary_float(summary, "mean_realized_profit_jpy", 0.0)
+        hr = _summary_float(summary, "ticket_hit_rate_settlement_cohort", 0.0)
+        return rp + float(hit_bonus) * hr
+    return term_exp
 
 
 def _load_params(path: Path) -> PortfolioParams:
@@ -315,6 +455,7 @@ def _run_single_matrix(
                 stage1_ticket_count=stage1_ticket_count,
                 expected_profit_median=float(final.expected_profit_median),
                 gate_reasons=gate_reasons,
+                estimated_or_hit_probability=float(final.estimated_or_hit_probability),
                 realized_total_stake_jpy=rs[0],
                 realized_total_return_jpy=rs[1],
                 realized_profit_jpy=rs[2],
@@ -386,12 +527,92 @@ def _summarize(rows: list[RaceResult]) -> dict[str, object]:
         skips = frame[frame["settlement_skip_reason"].notna()]["settlement_skip_reason"]
         if not skips.empty:
             summary["settlement_skip_counts"] = {str(k): int(v) for k, v in skips.value_counts().items()}
+    if "estimated_or_hit_probability" in frame.columns and bool(frame["estimated_or_hit_probability"].notna().any()):
+        summary["mean_estimated_or_hit_probability"] = float(frame["estimated_or_hit_probability"].astype(float).mean())
     return summary
 
 
 def _default_output_path() -> Path:
     ts = datetime.now(UTC).strftime("%Y%m%d-%H%M%S")
     return Path(f"artifacts/backtest/single_race_opt_experiments_{ts}.json")
+
+
+def _run_or_hit_optuna_study(
+    *,
+    df: pd.DataFrame,
+    base_params: PortfolioParams,
+    lgbm_weight: float,
+    selector_mode: str,
+    max_races: int,
+    cover_pass: bool,
+    with_settlement: bool,
+    supplement_payout_rows: list[PayoutRow] | None,
+    n_trials: int,
+    or_hit_max: float,
+    seed: int,
+    score_mode: str,
+    hit_bonus: float,
+    composite_w_expected: float,
+    composite_w_realized: float,
+    composite_w_hit: float,
+) -> dict[str, object]:
+    """objective_or_hit_weight を Optuna で探索する(lgbm・selector は固定)."""
+    import optuna
+
+    hi = max(0.0, float(or_hit_max))
+    trial_rows: list[dict[str, object]] = []
+
+    def objective(trial: optuna.Trial) -> float:
+        w = float(trial.suggest_float("objective_or_hit_weight", 0.0, hi))
+        p = base_params.model_copy(update={"single_race_objective_or_hit_weight": w})
+        race_rows = _run_single_matrix(
+            df=df,
+            params=p,
+            lgbm_weight=lgbm_weight,
+            selector_mode=selector_mode,
+            max_races=max_races,
+            cover_pass=cover_pass,
+            with_settlement=with_settlement,
+            supplement_payout_rows=supplement_payout_rows,
+        )
+        summary = _summarize(race_rows)
+        score = _optuna_scalar_score(
+            summary,
+            score_mode=score_mode,
+            with_settlement=with_settlement,
+            hit_bonus=hit_bonus,
+            composite_w_expected=composite_w_expected,
+            composite_w_realized=composite_w_realized,
+            composite_w_hit=composite_w_hit,
+        )
+        trial_rows.append(
+            {
+                "trial": int(trial.number),
+                "objective_or_hit_weight": w,
+                "value": float(score),
+                "summary": summary,
+            }
+        )
+        return float(score)
+
+    sampler = optuna.samplers.TPESampler(seed=int(seed))
+    study = optuna.create_study(direction="maximize", sampler=sampler)
+    study.optimize(objective, n_trials=int(n_trials), show_progress_bar=False)
+    best_trial = study.best_trial
+    return {
+        "lgbm_weight": lgbm_weight,
+        "selector_mode": selector_mode,
+        "n_trials": int(n_trials),
+        "or_hit_weight_max": hi,
+        "score_mode": score_mode,
+        "hit_bonus": float(hit_bonus),
+        "composite_w_expected": float(composite_w_expected),
+        "composite_w_realized": float(composite_w_realized),
+        "composite_w_hit": float(composite_w_hit),
+        "best_value": float(study.best_value),
+        "best_objective_or_hit_weight": float(best_trial.params["objective_or_hit_weight"]),
+        "trials": trial_rows,
+    }
 
 
 def main() -> None:
@@ -403,6 +624,18 @@ def main() -> None:
         args.single_race_cover_pass_enabled,
     )
 
+    optuna_trials = int(args.or_hit_weight_optuna_trials)
+    or_hit_grid = _parse_optional_objective_or_hit_weights(
+        args.objective_or_hit_weights,
+        max_bound=float(args.or_hit_weight_max),
+    )
+    if optuna_trials > 0 and or_hit_grid is not None:
+        msg = "--or-hit-weight-optuna-trials と --objective-or-hit-weights は同時に指定できない"
+        raise ValueError(msg)
+    if optuna_trials < 0:
+        msg = "--or-hit-weight-optuna-trials は 0 以上である"
+        raise ValueError(msg)
+
     supplement_payout_rows: list[PayoutRow] | None = None
     if args.settlement_payouts_csv:
         supplement_path = Path(args.settlement_payouts_csv)
@@ -411,41 +644,88 @@ def main() -> None:
             raise ValueError(msg)
         supplement_payout_rows = load_payout_supplement_csv(supplement_path)
 
+    or_hit_override_list: list[float | None] = [float(x) for x in or_hit_grid] if or_hit_grid is not None else [None]
+
     runs: list[dict[str, object]] = []
+    optuna_blocks: list[dict[str, object]] = []
+
     for pred_path in [Path(path) for path in args.predictions]:
         df = _load_predictions(pred_path, require_settlement_columns=bool(args.with_settlement))
-        for weight in weights:
-            for mode in modes:
-                race_rows = _run_single_matrix(
-                    df=df,
-                    params=params,
-                    lgbm_weight=weight,
-                    selector_mode=mode,
-                    max_races=int(args.max_races),
-                    cover_pass=bool(args.cover_pass),
-                    with_settlement=bool(args.with_settlement),
-                    supplement_payout_rows=supplement_payout_rows,
-                )
-                summary = _summarize(race_rows)
-                logger.info(
-                    "single_race_opt 実験結果",
-                    predictions=str(pred_path),
-                    lgbm_weight=weight,
-                    selector_mode=mode,
-                    cover_pass=bool(args.cover_pass),
-                    single_race_cover_pass_enabled=params.single_race_cover_pass_enabled,
-                    summary=summary,
-                )
-                runs.append(
-                    {
-                        "predictions_path": str(pred_path),
-                        "lgbm_weight": weight,
-                        "selector_mode": mode,
-                        "cover_pass": bool(args.cover_pass),
-                        "single_race_cover_pass_enabled": params.single_race_cover_pass_enabled,
-                        "summary": summary,
-                    }
-                )
+        if optuna_trials > 0:
+            block = _run_or_hit_optuna_study(
+                df=df,
+                base_params=params,
+                lgbm_weight=float(weights[0]),
+                selector_mode=str(modes[0]),
+                max_races=int(args.max_races),
+                cover_pass=bool(args.cover_pass),
+                with_settlement=bool(args.with_settlement),
+                supplement_payout_rows=supplement_payout_rows,
+                n_trials=optuna_trials,
+                or_hit_max=float(args.or_hit_weight_max),
+                seed=int(args.or_hit_optuna_seed),
+                score_mode=str(args.or_hit_optuna_score),
+                hit_bonus=float(args.or_hit_optuna_hit_bonus),
+                composite_w_expected=float(args.or_hit_optuna_composite_w_expected),
+                composite_w_realized=float(args.or_hit_optuna_composite_w_realized),
+                composite_w_hit=float(args.or_hit_optuna_composite_w_hit),
+            )
+            block["predictions_path"] = str(pred_path)
+            optuna_blocks.append(block)
+            logger.info(
+                "single_race_opt OR重み Optuna 完了",
+                predictions=str(pred_path),
+                best_objective_or_hit_weight=block["best_objective_or_hit_weight"],
+                best_value=block["best_value"],
+                score_mode=str(args.or_hit_optuna_score),
+            )
+            continue
+
+        for or_w in or_hit_override_list:
+            params_run = (
+                params.model_copy(update={"single_race_objective_or_hit_weight": float(or_w)})
+                if or_w is not None
+                else params
+            )
+            for weight in weights:
+                for mode in modes:
+                    race_rows = _run_single_matrix(
+                        df=df,
+                        params=params_run,
+                        lgbm_weight=weight,
+                        selector_mode=mode,
+                        max_races=int(args.max_races),
+                        cover_pass=bool(args.cover_pass),
+                        with_settlement=bool(args.with_settlement),
+                        supplement_payout_rows=supplement_payout_rows,
+                    )
+                    summary = _summarize(race_rows)
+                    logger.info(
+                        "single_race_opt 実験結果",
+                        predictions=str(pred_path),
+                        lgbm_weight=weight,
+                        selector_mode=mode,
+                        objective_or_hit_weight=(
+                            float(or_w) if or_w is not None else float(params.single_race_objective_or_hit_weight)
+                        ),
+                        cover_pass=bool(args.cover_pass),
+                        single_race_cover_pass_enabled=params_run.single_race_cover_pass_enabled,
+                        summary=summary,
+                    )
+                    runs.append(
+                        {
+                            "predictions_path": str(pred_path),
+                            "lgbm_weight": weight,
+                            "selector_mode": mode,
+                            "objective_or_hit_weight": (
+                                float(or_w) if or_w is not None else float(params.single_race_objective_or_hit_weight)
+                            ),
+                            "objective_or_hit_weight_from_portfolio": or_w is None,
+                            "cover_pass": bool(args.cover_pass),
+                            "single_race_cover_pass_enabled": params_run.single_race_cover_pass_enabled,
+                            "summary": summary,
+                        }
+                    )
 
     output_path = Path(args.output_json) if args.output_json else _default_output_path()
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -456,10 +736,23 @@ def main() -> None:
         "single_race_cover_pass_enabled_effective": params.single_race_cover_pass_enabled,
         "weights": weights,
         "selector_modes": modes,
+        "objective_or_hit_weights_grid": or_hit_grid,
+        "or_hit_weight_max": float(args.or_hit_weight_max),
+        "or_hit_optuna_trials": optuna_trials,
+        "or_hit_optuna_score": str(args.or_hit_optuna_score) if optuna_trials > 0 else None,
+        "or_hit_optuna_hit_bonus": float(args.or_hit_optuna_hit_bonus) if optuna_trials > 0 else None,
+        "or_hit_optuna_composite_w_expected": (
+            float(args.or_hit_optuna_composite_w_expected) if optuna_trials > 0 else None
+        ),
+        "or_hit_optuna_composite_w_realized": (
+            float(args.or_hit_optuna_composite_w_realized) if optuna_trials > 0 else None
+        ),
+        "or_hit_optuna_composite_w_hit": float(args.or_hit_optuna_composite_w_hit) if optuna_trials > 0 else None,
         "cover_pass": bool(args.cover_pass),
         "with_settlement": bool(args.with_settlement),
         "settlement_payouts_csv": str(args.settlement_payouts_csv) if args.settlement_payouts_csv else None,
         "runs": runs,
+        "or_hit_optuna": optuna_blocks if optuna_blocks else None,
     }
     output_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     logger.info("single_race_opt 実験レポートを出力", output_path=str(output_path))

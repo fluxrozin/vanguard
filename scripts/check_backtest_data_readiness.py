@@ -68,6 +68,15 @@ def _parse_args() -> argparse.Namespace:
         help="指定時は DB 上の odds_anomaly 充足確認をスキップする",
     )
     parser.add_argument(
+        "--min-week-snapshot-cov",
+        type=float,
+        default=0.95,
+        help=(
+            "odds_anomaly 週次レポート用: この週次 snapshot 充足率以上を「安定充足」とみなし、"
+            "first_week_label_snapshot_cov_ge_threshold を求める (0〜1)"
+        ),
+    )
+    parser.add_argument(
         "--output-json",
         default=None,
         help="検証結果JSONの出力先(任意)",
@@ -85,6 +94,38 @@ def _parse_required_columns(raw: str) -> tuple[str, ...]:
 
 def _parse_date(raw: str) -> date:
     return pd.Timestamp(raw).date()
+
+
+def _odds_anomaly_onset_from_weekly_df(
+    df: pd.DataFrame,
+    *,
+    min_snapshot_cov: float,
+) -> dict[str, object]:
+    """週次の odds_anomaly 集計から、スナップショット開始週と充足が安定した週を求める.
+
+    ``week_label`` は表示用でありソートに使わない。``iso_year`` / ``iso_week`` で時系列順とする。
+    """
+    if df.empty:
+        return {
+            "first_week_label_any_snapshot": None,
+            "first_week_label_snapshot_cov_ge_threshold": None,
+            "last_week_label_any_snapshot": None,
+            "min_snapshot_cov_threshold": float(min_snapshot_cov),
+        }
+    sorted_df = df.sort_values(by=["iso_year", "iso_week"], kind="mergesort")
+    any_rows = sorted_df[sorted_df["snapshot_filled"] > 0]
+    first_week_any = str(any_rows.iloc[0]["week_label"]) if not any_rows.empty else None
+    last_week_any = str(any_rows.iloc[-1]["week_label"]) if not any_rows.empty else None
+
+    ge_rows = sorted_df[sorted_df["snapshot_cov"] + 1e-12 >= float(min_snapshot_cov)]
+    first_week_ge = str(ge_rows.iloc[0]["week_label"]) if not ge_rows.empty else None
+
+    return {
+        "first_week_label_any_snapshot": first_week_any,
+        "first_week_label_snapshot_cov_ge_threshold": first_week_ge,
+        "last_week_label_any_snapshot": last_week_any,
+        "min_snapshot_cov_threshold": float(min_snapshot_cov),
+    }
 
 
 def _to_float(value: object, *, default: float = 0.0) -> float:
@@ -122,6 +163,7 @@ def _query_odds_anomaly_coverage(
     start_date: date,
     end_date: date,
     snapshot_key: str,
+    min_week_snapshot_cov: float,
 ) -> dict[str, object]:
     sql = """
 SELECT
@@ -158,7 +200,11 @@ ORDER BY 1, 2
         )
 
     if df.empty:
-        return {"available": False, "rows": 0}
+        return {
+            "available": False,
+            "rows": 0,
+            **_odds_anomaly_onset_from_weekly_df(df, min_snapshot_cov=min_week_snapshot_cov),
+        }
 
     for col in ("total_rows", "odds_anomaly_filled", "snapshot_filled"):
         df[col] = df[col].astype(int)
@@ -170,7 +216,10 @@ ORDER BY 1, 2
 
     min_odds_cov = float(df["odds_anomaly_cov"].min())
     min_snapshot_cov = float(df["snapshot_cov"].min())
-    max_week_any_snapshot = str(df.loc[df["snapshot_filled"] > 0, "week_label"].max())
+    onset = _odds_anomaly_onset_from_weekly_df(df, min_snapshot_cov=min_week_snapshot_cov)
+    last_week_any = onset["last_week_label_any_snapshot"]
+    # 後方互換: 従来キーは「最終的にスナップショットが存在する週」(時系列の最後)
+    max_week_any_snapshot = last_week_any
 
     return {
         "available": True,
@@ -178,11 +227,17 @@ ORDER BY 1, 2
         "min_odds_anomaly_cov": min_odds_cov,
         "min_snapshot_cov": min_snapshot_cov,
         "max_week_any_snapshot": max_week_any_snapshot,
+        **onset,
     }
 
 
 def main() -> None:
     args = _parse_args()
+    min_week_cov = float(args.min_week_snapshot_cov)
+    if not 0.0 <= min_week_cov <= 1.0:
+        msg = "min-week-snapshot-cov は 0.0 以上 1.0 以下である必要がある"
+        raise ValueError(msg)
+
     cfg = ReadinessConfig(
         start_date=_parse_date(args.start_date),
         end_date=_parse_date(args.end_date),
@@ -239,6 +294,7 @@ def main() -> None:
             start_date=cfg.start_date,
             end_date=cfg.end_date,
             snapshot_key=cfg.snapshot_key,
+            min_week_snapshot_cov=min_week_cov,
         )
         odds_anomaly_report["skipped"] = False
 

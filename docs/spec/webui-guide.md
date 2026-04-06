@@ -115,10 +115,11 @@
 
 `single_race_opt` の運用ルール:
 
-1. 詳細オプションは `single_race_opt` 選択時のみ表示する
-2. プリセット（保守/標準/分散/攻め/勝負）は `GET /api/predictions/single-race-options` を正本として取得する（API キー `diversify` が分散・`gamble` が勝負）
-3. カバー通過（第2段）は **`single_race_opt` の詳細オプション**（`cover_pass_enabled`）でのみ有効化する。`long_horizon` では当該ロジックを使わない
-4. 週次運用証跡として `single_race_opt_monitoring.selector_mode` を確認する
+1. **オッズスナップショット**: 予測 API は `odds_anomaly` の分前別オッズを出走表に適用する。実運用で**発走約 30 分前**付近の表示を多用する前提とし、バックテスト・メタ構築の t6（T-30）経路と整合させる（詳細は `optimization-design.md` §6.4）。
+2. 詳細オプションは `single_race_opt` 選択時のみ表示する
+3. プリセット（保守/標準/分散/攻め/勝負）は `GET /api/predictions/single-race-options` を正本として取得する（API キー `diversify` が分散・`gamble` が勝負）
+4. カバー通過（第2段）は **`single_race_opt` の詳細オプション**（`cover_pass_enabled`）でのみ有効化する。`long_horizon` では当該ロジックを使わない
+5. 週次運用証跡として `single_race_opt_monitoring.selector_mode` を確認する
 
 ### 7.4 API 依存マッピング（UI 観点）
 

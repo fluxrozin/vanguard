@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
+import math
 import os
+import random
 import tomllib
 import uuid
 from collections import deque
@@ -11,6 +14,7 @@ from datetime import UTC, date, datetime, time
 from itertools import combinations
 from pathlib import Path
 from threading import Lock
+from typing import NamedTuple
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -308,6 +312,8 @@ def _apply_single_race_overrides(
         update_fields["single_race_cover_pass_enabled"] = bool(overrides.cover_pass_enabled)
     if overrides.cover_pass_extra_budget_jpy is not None:
         update_fields["single_race_cover_pass_extra_budget_jpy"] = int(overrides.cover_pass_extra_budget_jpy)
+    if overrides.objective_or_hit_weight is not None:
+        update_fields["single_race_objective_or_hit_weight"] = float(overrides.objective_or_hit_weight)
     if not update_fields:
         return params
     return params.model_copy(update=update_fields)
@@ -324,6 +330,7 @@ def _single_race_applied_options_from_params(*, params: PortfolioParams) -> Sing
         min_total_expected_profit_jpy=max(0, int(params.single_race_min_total_expected_profit_jpy)),
         cover_pass_enabled=bool(params.single_race_cover_pass_enabled),
         cover_pass_extra_budget_jpy=max(0, int(params.single_race_cover_pass_extra_budget_jpy)),
+        objective_or_hit_weight=max(0.0, float(params.single_race_objective_or_hit_weight)),
     )
 
 
@@ -1118,6 +1125,7 @@ def _select_tickets_by_strategy_mode(
             expected_profit_median=result.expected_profit_median,
             expected_profit_p10=result.expected_profit_p10,
             concentration_share=result.concentration_share,
+            estimated_or_hit_probability=result.estimated_or_hit_probability,
             gate_passed=result.gate_passed,
             gate_reasons=list(result.gate_reasons),
             constraints={
@@ -1141,6 +1149,7 @@ def _select_tickets_by_strategy_mode(
                 "cover_exacta_same_second_max_extra_per_second": (
                     params.single_race_cover_exacta_same_second_max_extra_per_second
                 ),
+                "objective_or_hit_weight": params.single_race_objective_or_hit_weight,
             },
         )
         return result.tickets, result.objective_score, result.gate_reasons
@@ -1583,6 +1592,7 @@ def start_prediction_job(
             tickets=payload.tickets,
             reference_tickets=payload.reference_tickets,
             strategy_summary=payload.strategy_summary,
+            bet_recommendation_score=payload.bet_recommendation_score,
             bet_recommendation_stars=payload.bet_recommendation_stars,
             single_race_preset=payload.single_race_preset,
             single_race_applied_options=payload.single_race_applied_options,
@@ -1791,8 +1801,9 @@ def _build_prediction_payload(
 
     candidate_tickets: list[PredictionTicket] = []
     source_path: Path | None = None
+    bet_rating_win_probs: dict[int, float] | None = None
     if ui_prediction_mode == "realtime_first":
-        realtime_result, realtime_ml_diagnostics = _build_realtime_candidates(
+        realtime_result, realtime_ml_diagnostics, rt_win_probs = _build_realtime_candidates(
             detail,
             params=params,
             runtime_odds_factor=runtime_odds_factor,
@@ -1802,6 +1813,7 @@ def _build_prediction_payload(
         )
         if realtime_result is not None:
             candidate_tickets = realtime_result
+            bet_rating_win_probs = rt_win_probs
             logger.info(
                 "リアルタイム推論で候補を生成",
                 race_id=detail.race_id,
@@ -1850,7 +1862,7 @@ def _build_prediction_payload(
                 runtime_slippage_rate=runtime_slippage_rate,
             )
         else:
-            realtime_result, realtime_ml_diagnostics = _build_realtime_candidates(
+            realtime_result, realtime_ml_diagnostics, rt_win_probs = _build_realtime_candidates(
                 detail,
                 params=params,
                 runtime_odds_factor=runtime_odds_factor,
@@ -1860,6 +1872,7 @@ def _build_prediction_payload(
             )
             if realtime_result is not None:
                 candidate_tickets = realtime_result
+                bet_rating_win_probs = rt_win_probs
                 fallback_used = True
                 logger.info(
                     "パイプライン候補なしのためリアルタイム候補へフォールバック",
@@ -1999,10 +2012,17 @@ def _build_prediction_payload(
             grade_special_applied=grade_special_applied,
             grade_special_reason=grade_special_reason,
         )
-        bet_recommendation_stars = _compute_bet_recommendation_stars(
+        race_wp_for_rating = (
+            bet_rating_win_probs
+            if bet_rating_win_probs is not None
+            else _win_probabilities_by_horse_from_race_detail(detail)
+        )
+        bet_rating = _compute_bet_recommendation_rating(
+            race_id=detail.race_id,
             decision=decision,
             tickets=tickets,
             fallback_used=fallback_used,
+            race_win_probs=race_wp_for_rating,
         )
         return PredictionResultPayload(
             race_id=detail.race_id,
@@ -2026,7 +2046,8 @@ def _build_prediction_payload(
             tickets=tickets,
             reference_tickets=reference_tickets,
             strategy_summary=summary,
-            bet_recommendation_stars=bet_recommendation_stars,
+            bet_recommendation_score=bet_rating.score,
+            bet_recommendation_stars=bet_rating.stars,
             single_race_preset=single_race_preset_for_response,
             single_race_applied_options=single_race_applied_options,
         )
@@ -2200,10 +2221,12 @@ def _build_prediction_payload(
         grade_special_applied=grade_special_applied,
         grade_special_reason=grade_special_reason,
     )
-    bet_recommendation_stars = _compute_bet_recommendation_stars(
+    bet_rating = _compute_bet_recommendation_rating(
+        race_id=detail.race_id,
         decision=decision,
         tickets=tickets,
         fallback_used=fallback_used,
+        race_win_probs=_win_probabilities_by_horse_from_race_detail(detail),
     )
     return PredictionResultPayload(
         race_id=detail.race_id,
@@ -2227,10 +2250,22 @@ def _build_prediction_payload(
         tickets=tickets,
         reference_tickets=reference_tickets,
         strategy_summary=summary,
-        bet_recommendation_stars=bet_recommendation_stars,
+        bet_recommendation_score=bet_rating.score,
+        bet_recommendation_stars=bet_rating.stars,
         single_race_preset=single_race_preset_for_response,
         single_race_applied_options=single_race_applied_options,
     )
+
+
+def _normalize_ml_win_probabilities(predictions: list[tuple[int, float]]) -> dict[int, float] | None:
+    """ML 生スコアをレース内で正規化し、勝率周辺 (合計1) の辞書にする.
+
+    チケット構成と同じ ``pred / sum(pred)`` であり、Plackett-Luce の強度としてそのまま使う。
+    """
+    total = sum(p for _, p in predictions)
+    if total <= 1e-15:
+        return None
+    return {int(hn): float(p) / total for hn, p in predictions}
 
 
 def _build_realtime_candidates(
@@ -2241,27 +2276,38 @@ def _build_realtime_candidates(
     runtime_slippage_rate: float | None = None,
     runtime_minute_bucket: str = "default",
     runtime_correction_profile: dict[str, float] | None = None,
-) -> tuple[list[PredictionTicket] | None, RealtimeMlDiagnostics]:
+) -> tuple[list[PredictionTicket] | None, RealtimeMlDiagnostics, dict[int, float] | None]:
     """リアルタイム ML 推論でチケット候補を生成する.
 
-    モデルが未保存・推論失敗・候補構成失敗時は (None, diagnostics) または ([], diagnostics) を返す。
+    戻り値の第3要素は、推論が成功し正規化可能なとき ML 由来の勝率辞書 (馬番 -> 周辺勝率、合計1)。
+    失敗時は None。BET 総合スコアの Plackett-Luce と券の confidence を同一結合の周辺に揃えるために用いる。
+
+    モデルが未保存・推論失敗・候補構成失敗時は (None, diagnostics, None) または ([], diagnostics, probs) を返す。
     """
     outcome = ml_predict_race(detail.race_id)
     if outcome.predictions is None:
-        return None, RealtimeMlDiagnostics(
-            attempted=True,
-            success=False,
-            failure_code=outcome.failure_code,
-            failure_message=outcome.failure_message,
-            failure_detail_code=outcome.failure_detail_code,
-            failure_detail_message=outcome.failure_detail_message,
+        return (
+            None,
+            RealtimeMlDiagnostics(
+                attempted=True,
+                success=False,
+                failure_code=outcome.failure_code,
+                failure_message=outcome.failure_message,
+                failure_detail_code=outcome.failure_detail_code,
+                failure_detail_message=outcome.failure_detail_message,
+            ),
+            None,
         )
     if not outcome.predictions:
-        return None, RealtimeMlDiagnostics(
-            attempted=True,
-            success=False,
-            failure_code="empty_predictions",
-            failure_message="推論結果の馬番リストが空である",
+        return (
+            None,
+            RealtimeMlDiagnostics(
+                attempted=True,
+                success=False,
+                failure_code="empty_predictions",
+                failure_message="推論結果の馬番リストが空である",
+            ),
+            None,
         )
 
     predictions = outcome.predictions
@@ -2276,12 +2322,18 @@ def _build_realtime_candidates(
 
     total_pred = sum(p for _, p in predictions)
     if total_pred <= 0:
-        return None, RealtimeMlDiagnostics(
-            attempted=True,
-            success=False,
-            failure_code="prediction_sum_non_positive",
-            failure_message="推論確率の合計が正でない",
+        return (
+            None,
+            RealtimeMlDiagnostics(
+                attempted=True,
+                success=False,
+                failure_code="prediction_sum_non_positive",
+                failure_message="推論確率の合計が正でない",
+            ),
+            None,
         )
+
+    ml_win_probs_for_rating = _normalize_ml_win_probabilities(predictions)
 
     runners: list[tuple[int, str, float, float, float | None]] = []
     sorted_preds = sorted(predictions, key=lambda x: x[1], reverse=True)[:10]
@@ -2301,11 +2353,15 @@ def _build_realtime_candidates(
         )
 
     if not runners:
-        return None, RealtimeMlDiagnostics(
-            attempted=True,
-            success=False,
-            failure_code="no_valid_odds_runners",
-            failure_message="有効な単勝オッズを持つ出走馬がなく、候補を構成できない",
+        return (
+            None,
+            RealtimeMlDiagnostics(
+                attempted=True,
+                success=False,
+                failure_code="no_valid_odds_runners",
+                failure_message="有効な単勝オッズを持つ出走馬がなく、候補を構成できない",
+            ),
+            ml_win_probs_for_rating,
         )
 
     tickets = _build_ticket_candidates(
@@ -2319,43 +2375,346 @@ def _build_realtime_candidates(
         runtime_correction_profile=runtime_correction_profile,
     )
     if not tickets:
-        return [], RealtimeMlDiagnostics(
-            attempted=True,
-            success=False,
-            failure_code="empty_ticket_candidates",
-            failure_message=(
-                "推論は成功したがオッズ帯・スリッページ等の制約により購入候補チケットが1件も構成されなかった"
+        return (
+            [],
+            RealtimeMlDiagnostics(
+                attempted=True,
+                success=False,
+                failure_code="empty_ticket_candidates",
+                failure_message=(
+                    "推論は成功したがオッズ帯・スリッページ等の制約により購入候補チケットが1件も構成されなかった"
+                ),
             ),
+            ml_win_probs_for_rating,
         )
-    return tickets, RealtimeMlDiagnostics(attempted=True, success=True)
+    return tickets, RealtimeMlDiagnostics(attempted=True, success=True), ml_win_probs_for_rating
 
 
-def _compute_bet_recommendation_stars(
+class BetRecommendationRating(NamedTuple):
+    """レース単位の BET 推奨の数値評価 (100点満点スコアと5段階星)."""
+
+    score: int  # 100点満点の整数 (見送り等は 0)
+    stars: int  # score を20点幅で量子化した表示用 (0〜5)
+
+
+def _stars_from_bet_recommendation_score(score: int) -> int:
+    """100点満点を5段階の星に写像する (1〜20→1 … 81〜100→5)。BET かつ score=0 は最弱帯として1。"""
+    if score <= 0:
+        return 1
+    return min(5, max(1, (score + 19) // 20))
+
+
+# ポートフォリオ総合スコア: 期待利益率・P(的中)・リスク(分散)の正規化と合成重み
+# ev_total/total_stake が EV_EDGE_CAP を超えたら期待値項は満点扱い
+_BET_RATING_EV_EDGE_CAP = 0.22
+# 合計損益の標準偏差が total_stake に対しこの倍率程度になるとリスク項が大きく下がる目安
+_BET_RATING_RISK_STD_FRAC = 0.55
+# リスク正規化分母への加算 (小額で分母が過小にならないようにする)
+_BET_RATING_RISK_STD_FLOOR_JPY = 400.0
+_BET_RATING_W_EV = 0.38
+_BET_RATING_W_PANY = 0.32
+_BET_RATING_W_RISK = 0.30
+# Plackett-Luce 着順シミュレーションの反復回数 (スコア安定性と計算量の妥協点)
+_BET_RATING_MC_SAMPLES = 512
+
+
+def _win_probabilities_by_horse_from_race_detail(detail: RaceDetail) -> dict[int, float]:
+    """単勝オッズの逆数正規化で、各馬の勝率(周辺)を推定する.
+
+    ``_build_prediction_payload`` の当日オッズ近似と同じスケールである。
+    """
+    entries = [e for e in detail.entries if e.odds is not None]
+    if not entries:
+        return {}
+    inv_sum = sum(1.0 / max(float(e.odds or 9999.0), 1.0) for e in entries)
+    if inv_sum <= 0:
+        inv_sum = float(len(entries))
+    out: dict[int, float] = {}
+    for e in entries:
+        odds = float(e.odds if e.odds is not None else 9999.0)
+        wp = (1.0 / max(odds, 1.0)) / inv_sum
+        out[e.horse_number] = wp
+    return out
+
+
+def _normalize_race_win_probabilities(weights: dict[int, float]) -> dict[int, float]:
+    """非負に切り、合計が 1 になるよう正規化する。無効時は空辞書。"""
+    pos = {h: max(0.0, float(w)) for h, w in weights.items()}
+    s = sum(pos.values())
+    if s <= 1e-15:
+        return {}
+    return {h: w / s for h, w in pos.items()}
+
+
+def _race_win_probs_cover_tickets(
+    race_win_probs: dict[int, float],
+    tickets: Sequence[PredictionTicket],
+) -> bool:
+    """ポートフォリオに登場する全馬番が勝率辞書に含まれること。"""
+    for t in tickets:
+        nums = [t.horse_number]
+        if t.horse_number_2 is not None:
+            nums.append(t.horse_number_2)
+        if t.horse_number_3 is not None:
+            nums.append(t.horse_number_3)
+        for hn in nums:
+            if hn not in race_win_probs:
+                return False
+    return True
+
+
+def _portfolio_is_win_only_distinct_horses(tickets: Sequence[PredictionTicket]) -> bool:
+    """全券が単勝かつ馬番が互いに異なる (排他的な的中の前提)。"""
+    seen: set[int] = set()
+    for t in tickets:
+        if t.bet_type != "win":
+            return False
+        if t.horse_number in seen:
+            return False
+        seen.add(t.horse_number)
+    return True
+
+
+def _p_any_at_least_one_win_distinct_exclusive(
+    tickets: Sequence[PredictionTicket],
+    race_win_probs: dict[int, float],
+) -> float:
+    """単勝のみ・馬番重複なしのとき P(少なくとも1枚的中) = min(1, sum p_i)。"""
+    s = sum(race_win_probs.get(t.horse_number, 0.0) for t in tickets)
+    return max(0.0, min(1.0, s))
+
+
+def _bet_rating_mc_seed(*, race_id: str, tickets: Sequence[PredictionTicket]) -> int:
+    """プロセス間で再現可能な擬似乱数種 (hash 乱数化の影響を受けない)。"""
+    parts = race_id.encode()
+    for t in tickets:
+        parts += b"|"
+        sig = f"{t.bet_type},{t.horse_number},{t.horse_number_2},{t.horse_number_3},{t.recommended_bet_unit}"
+        parts += sig.encode()
+    return int(hashlib.sha256(parts).hexdigest()[:16], 16)
+
+
+def _sample_plackett_luce_ranking(
+    rng: random.Random,
+    horse_weights: dict[int, float],
+) -> list[int]:
+    """Plackett-Luce で全馬の着順 (先頭が1着) を1本サンプルする。"""
+    remaining = [h for h, w in horse_weights.items() if w > 1e-18]
+    if not remaining:
+        return []
+    weights = {h: max(horse_weights[h], 1e-18) for h in remaining}
+    ranking: list[int] = []
+    while remaining:
+        s = sum(weights[h] for h in remaining)
+        u = rng.random() * s
+        cum = 0.0
+        pick = remaining[-1]
+        for h in remaining:
+            cum += weights[h]
+            if u <= cum:
+                pick = h
+                break
+        ranking.append(pick)
+        remaining.remove(pick)
+    return ranking
+
+
+def _ticket_is_hit_for_ranking(ticket: PredictionTicket, rank: list[int]) -> bool:
+    """確定着順 ``rank`` (先頭が1着) に対する的中判定。複勝・ワイドは3着以内。"""
+    if not rank:
+        return False
+    top3 = set(rank[: min(3, len(rank))])
+    top2 = rank[: min(2, len(rank))]
+    if ticket.bet_type == "win":
+        return rank[0] == ticket.horse_number
+    if ticket.bet_type == "show":
+        return ticket.horse_number in top3
+    hn2 = ticket.horse_number_2
+    if hn2 is None:
+        return False
+    if ticket.bet_type == "wide":
+        return ticket.horse_number in top3 and hn2 in top3
+    if ticket.bet_type == "quinella":
+        return len(top2) >= 2 and {top2[0], top2[1]} == {ticket.horse_number, hn2}
+    if ticket.bet_type == "exacta":
+        return len(top2) >= 2 and top2[0] == ticket.horse_number and top2[1] == hn2
+    hn3 = ticket.horse_number_3
+    if hn3 is None:
+        return False
+    top3_list = rank[: min(3, len(rank))]
+    if ticket.bet_type == "trio":
+        return len(top3_list) >= 3 and set(top3_list) == {ticket.horse_number, hn2, hn3}
+    if ticket.bet_type == "trifecta":
+        return (
+            len(top3_list) >= 3 and top3_list[0] == ticket.horse_number and top3_list[1] == hn2 and top3_list[2] == hn3
+        )
+    return False
+
+
+def _ticket_profit_jpy_given_hit(ticket: PredictionTicket, hit: bool) -> float:
+    """券の二点分布に基づく損益(円)。的中時払戻は ``eri * stake / p`` とする。"""
+    stake = float(ticket.recommended_bet_unit)
+    if not hit:
+        return -stake
+    p = max(1e-15, min(1.0, float(ticket.confidence)))
+    eri = float(ticket.expected_return_index)
+    return eri * stake / p - stake
+
+
+def _portfolio_metrics_plackett_mc(
+    tickets: Sequence[PredictionTicket],
+    horse_weights: dict[int, float],
     *,
+    p_any_override: float | None,
+    rng: random.Random,
+    n_samples: int = _BET_RATING_MC_SAMPLES,
+) -> tuple[float, float, float]:
+    """Plackett-Luce 着順シミュレーションによる合計損益の平均・標準偏差と P(1枚以上).
+
+    ``p_any_override`` を与えたとき (単勝のみ・馬番重複なし) は的中確率のみそちらを用い、
+    期待値・分散はシミュレーション値を使う。
+    """
+    profits: list[float] = []
+    any_hits: list[float] = []
+    for _ in range(n_samples):
+        rank = _sample_plackett_luce_ranking(rng, horse_weights)
+        total_p = 0.0
+        any_hit = False
+        for t in tickets:
+            hit = _ticket_is_hit_for_ranking(t, rank)
+            if hit:
+                any_hit = True
+            total_p += _ticket_profit_jpy_given_hit(t, hit)
+        profits.append(total_p)
+        any_hits.append(1.0 if any_hit else 0.0)
+    n_f = float(n_samples)
+    ev = sum(profits) / n_f
+    var = sum((p - ev) ** 2 for p in profits) / n_f
+    std = math.sqrt(max(0.0, var))
+    p_any = max(0.0, min(1.0, p_any_override)) if p_any_override is not None else sum(any_hits) / n_f
+    return ev, std, p_any
+
+
+def _ticket_profit_mean_variance_jpy(ticket: PredictionTicket) -> tuple[float, float]:
+    """1枚を二点分布とみなした損益(円)の期待値と分散.
+
+    ``confidence`` を独立近似の的中確率、``expected_return_index`` を p と実効オッズ倍率の積とみなす。
+    的中時の払戻総額を ``eri * stake / p`` とおき、不的中時は -stake とする。
+    """
+    stake = float(ticket.recommended_bet_unit)
+    p = max(0.0, min(1.0, float(ticket.confidence)))
+    eri = float(ticket.expected_return_index)
+    mu = (eri - 1.0) * stake
+    if p <= 1e-15:
+        return -stake, 0.0
+    profit_hit = eri * stake / p - stake
+    profit_miss = -stake
+    e2 = p * profit_hit * profit_hit + (1.0 - p) * profit_miss * profit_miss
+    var = max(0.0, e2 - mu * mu)
+    return mu, var
+
+
+def _portfolio_p_at_least_one_hit_indep_approx(tickets: Sequence[PredictionTicket]) -> float:
+    """券間独立近似での「少なくとも1枚が的中する確率」= 1 - Π(1 - p_i)。"""
+    miss_all = 1.0
+    for t in tickets:
+        p = max(0.0, min(1.0, float(t.confidence)))
+        miss_all *= 1.0 - p
+    return max(0.0, min(1.0, 1.0 - miss_all))
+
+
+def _portfolio_profit_mean_std_indep_approx(
+    tickets: Sequence[PredictionTicket],
+) -> tuple[float, float, float]:
+    """独立近似での合計損益の期待(円)・分散・標準偏差。"""
+    total_mu = 0.0
+    total_var = 0.0
+    total_stake = 0.0
+    for t in tickets:
+        mu_i, var_i = _ticket_profit_mean_variance_jpy(t)
+        total_mu += mu_i
+        total_var += var_i
+        total_stake += float(t.recommended_bet_unit)
+    std = math.sqrt(max(0.0, total_var))
+    return total_mu, std, total_stake
+
+
+def _composite_0_1_from_portfolio_metrics(
+    ev_total_jpy: float,
+    std_total_jpy: float,
+    p_any_hit: float,
+    total_stake_jpy: float,
+) -> float:
+    """期待利益率・独立近似P(的中)・低ボラティリティを 0〜1 に束ねて線形結合する。"""
+    denom_stake = max(total_stake_jpy, 1.0)
+    ev_edge = ev_total_jpy / denom_stake
+    ev_norm = max(0.0, min(1.0, ev_edge / _BET_RATING_EV_EDGE_CAP))
+    p_norm = max(0.0, min(1.0, p_any_hit))
+    risk_denom = denom_stake * _BET_RATING_RISK_STD_FRAC + _BET_RATING_RISK_STD_FLOOR_JPY
+    risk_norm = max(0.0, min(1.0, 1.0 - std_total_jpy / risk_denom))
+    return _BET_RATING_W_EV * ev_norm + _BET_RATING_W_PANY * p_norm + _BET_RATING_W_RISK * risk_norm
+
+
+def _compute_bet_recommendation_rating(
+    *,
+    race_id: str,
     decision: PredictionDecision,
     tickets: Sequence[PredictionTicket],
     fallback_used: bool,
-) -> int:
-    """採用チケットからレース単位の推奨強度(1〜5)を算出する.
+    race_win_probs: dict[int, float] | None = None,
+) -> BetRecommendationRating:
+    """採用チケットからレース単位の総合スコア(100点)と星(5段階)を算出する.
 
-    ``decision != "BET"`` またはチケットが空のときは 0 を返す。
-    最弱の期待値指数 (採用の中で最小) と平均信頼度を 0〜1 に正規化し合成する。
-    期待値側は ``eri = 1.0`` を 0、``eri >= 1.0 + span`` を 1 とみなす線形クリップ (span=0.12)。
-    フォールバック経由の候補は 1 段階控えめにする (下限 1)。
+    ``decision != "BET"`` またはチケットが空のときは (0, 0)。
+
+    ``race_win_probs`` は呼び出し元が **ML 正規化周辺** または **オッズ逆数正規化** のいずれかを渡す。
+    チケットの全馬番をカバーし正規化可能なときは **Plackett-Luce** で着順をモンテカルロし、
+    同一レース内の結合構造に沿って合計損益の平均・標準偏差と P(少なくとも1枚的中) を推定する。
+
+    全券が単勝かつ馬番が互いに異なるときは、排他性により
+    ``P(少なくとも1枚的中) = min(1, sum p_i)`` を厳密に用い、期待値・ばらつきはシミュレーション値とする。
+
+    勝率辞書が使えないときは従来どおり **券間独立近似** (周辺二点分布の和) にフォールバックする。
+
+    フォールバック経由の候補は ``raw`` を 1 段階下げる (星1段階控えめと同様)。
     """
     if decision != "BET" or not tickets:
-        return 0
-    min_eri = min(t.expected_return_index for t in tickets)
-    mean_conf = sum(t.confidence for t in tickets) / len(tickets)
-    eri_span = 0.12
-    eri_component = (min_eri - 1.0) / eri_span
-    eri_component = max(0.0, min(1.0, eri_component))
-    composite = 0.5 * eri_component + 0.5 * float(mean_conf)
+        return BetRecommendationRating(score=0, stars=0)
+    total_stake = sum(float(t.recommended_bet_unit) for t in tickets)
+
+    norm_probs: dict[int, float] = {}
+    if race_win_probs:
+        norm_probs = _normalize_race_win_probabilities(race_win_probs)
+    use_pl = bool(norm_probs) and _race_win_probs_cover_tickets(norm_probs, tickets)
+
+    if use_pl:
+        p_any_override: float | None = None
+        if _portfolio_is_win_only_distinct_horses(tickets):
+            p_any_override = _p_any_at_least_one_win_distinct_exclusive(tickets, norm_probs)
+        rng = random.Random(_bet_rating_mc_seed(race_id=race_id, tickets=tickets))
+        ev_total, std_total, p_any = _portfolio_metrics_plackett_mc(
+            tickets,
+            norm_probs,
+            p_any_override=p_any_override,
+            rng=rng,
+        )
+    else:
+        ev_total, std_total, _ = _portfolio_profit_mean_std_indep_approx(tickets)
+        p_any = _portfolio_p_at_least_one_hit_indep_approx(tickets)
+
+    composite = _composite_0_1_from_portfolio_metrics(
+        ev_total_jpy=ev_total,
+        std_total_jpy=std_total,
+        p_any_hit=p_any,
+        total_stake_jpy=total_stake,
+    )
     raw = 1.0 + 4.0 * composite
-    stars = max(1, min(5, round(raw)))
     if fallback_used:
-        stars = max(1, stars - 1)
-    return stars
+        raw = max(1.0, raw - 1.0)
+    score = round((raw - 1.0) / 4.0 * 100)
+    score = max(0, min(100, score))
+    stars = _stars_from_bet_recommendation_score(score)
+    return BetRecommendationRating(score=score, stars=stars)
 
 
 def _build_no_bet_payload(
@@ -2410,6 +2769,7 @@ def _build_no_bet_payload(
         tickets=[],
         reference_tickets=None,
         strategy_summary=summary,
+        bet_recommendation_score=0,
         bet_recommendation_stars=0,
         single_race_preset=single_race_preset,
         single_race_applied_options=single_race_applied_options,

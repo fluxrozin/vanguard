@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
@@ -33,6 +34,8 @@ class SingleRaceOptimizationResult:
     expected_profit_p10: float
     ticket_count: int
     concentration_share: float
+    # confidence を券別的中確率の代理とした「少なくとも1枚的中」の推定確率 (独立近似)
+    estimated_or_hit_probability: float
     gate_passed: bool
     gate_reasons: tuple[str, ...]
 
@@ -107,6 +110,80 @@ def scale_single_race_selected_stakes(
     return scaled
 
 
+def _ticket_hit_probability_proxy(ticket: PredictionTicket) -> float:
+    """券の confidence を [ε, 1-ε] に収め、OR 積の数値安定性を確保する."""
+    p = float(ticket.confidence)
+    return min(max(p, 1e-9), 1.0 - 1e-9)
+
+
+def _or_hit_probability(tickets: Sequence[PredictionTicket]) -> float:
+    """少なくとも1枚が当たる確率の独立近似: 1 - Π(1 - p_i)."""
+    if not tickets:
+        return 0.0
+    log_survival = 0.0
+    for t in tickets:
+        p = _ticket_hit_probability_proxy(t)
+        log_survival += math.log1p(-p)
+    # log_survival <= 0、枚数が多いと極めて負になりうる
+    return 1.0 - math.exp(min(log_survival, 0.0))
+
+
+def _can_add_single_race_ticket(
+    *,
+    ticket: PredictionTicket,
+    selected: list[PredictionTicket],
+    total_spend: int,
+    budget: int,
+    max_tickets_total: int,
+    spending_by_type: dict[BetType, int],
+    count_by_type: dict[BetType, int],
+    spending_by_horse: dict[int, int],
+    per_type_budget_cap: int,
+    per_horse_budget_cap: int,
+    per_type_count_cap: int,
+    max_tickets_by_type_override: dict[BetType, int] | None,
+) -> bool:
+    if len(selected) >= max_tickets_total:
+        return False
+    if total_spend + ticket.recommended_bet_unit > budget:
+        return False
+    bet_type = ticket.bet_type
+    per_type_limit = per_type_count_cap
+    if max_tickets_by_type_override:
+        per_type_limit = min(per_type_limit, max_tickets_by_type_override.get(bet_type, per_type_limit))
+    if count_by_type[bet_type] >= per_type_limit:
+        return False
+    if spending_by_type[bet_type] + ticket.recommended_bet_unit > per_type_budget_cap:
+        return False
+    if per_horse_budget_cap <= 0:
+        return False
+    horse_numbers = _ticket_horse_numbers(ticket)
+    return not any(
+        spending_by_horse.get(horse_number, 0) + ticket.recommended_bet_unit > per_horse_budget_cap
+        for horse_number in horse_numbers
+    )
+
+
+def _apply_selected_ticket(
+    ticket: PredictionTicket,
+    *,
+    spending_by_type: dict[BetType, int],
+    count_by_type: dict[BetType, int],
+    spending_by_horse: dict[int, int],
+    total_spend: int,
+) -> tuple[dict[BetType, int], dict[BetType, int], dict[int, int], int]:
+    """状態辞書をコピー更新して返す(限界貪欲で試行錯誤するため)."""
+    st = dict(spending_by_type)
+    ct = dict(count_by_type)
+    sh = dict(spending_by_horse)
+    bet_type = ticket.bet_type
+    st[bet_type] = st[bet_type] + ticket.recommended_bet_unit
+    ct[bet_type] = ct[bet_type] + 1
+    for horse_number in _ticket_horse_numbers(ticket):
+        sh[horse_number] = sh.get(horse_number, 0) + ticket.recommended_bet_unit
+    return st, ct, sh, total_spend + ticket.recommended_bet_unit
+
+
 def optimize_single_race_tickets(
     *,
     candidates: list[PredictionTicket],
@@ -116,7 +193,11 @@ def optimize_single_race_tickets(
 ) -> SingleRaceOptimizationResult:
     """単体レース向け制約で候補チケットを選抜する.
 
-    目的関数は簡易的に「期待利益(円)」とし、下記制約を適用する。
+    目的は期待利益(円)の加重に集中度・枚数項を加えた複合である。
+    ``single_race_objective_or_hit_weight > 0`` のときは、confidence を券別的中確率の代理とした
+    「少なくとも1枚的中」確率(独立近似)の限界増分を目的に含め、限界貪欲で選抜する(MILP 非対応)。
+
+    制約:
     - レース総投資上限
     - 総点数上限
     - 券種別点数上限
@@ -141,17 +222,6 @@ def optimize_single_race_tickets(
     if not feasible:
         return _empty_result()
 
-    # score は期待利益(円)を採用し、同値時は ERI/信頼度で優先する。
-    sorted_candidates = sorted(
-        feasible,
-        key=lambda ticket: (
-            _ticket_expected_profit(ticket),
-            ticket.expected_return_index,
-            ticket.confidence,
-        ),
-        reverse=True,
-    )
-
     max_share = min(max(params.single_race_max_share_per_bet_type, 0.0), 1.0)
     max_horse_share = min(max(params.single_race_max_share_per_horse, 0.0), 1.0)
     per_type_budget_cap = int(budget * max_share)
@@ -165,41 +235,131 @@ def optimize_single_race_tickets(
             max(max_tickets_by_type_override.get(bet_type, per_type_count_cap) for bet_type in ALL_BET_TYPES),
         )
 
+    w_or = float(params.single_race_objective_or_hit_weight)
+    if w_or > 0.0:
+        selected = _greedy_select_marginal_or_hit(
+            feasible=feasible,
+            params=params,
+            budget=budget,
+            max_tickets_total=max_tickets_total,
+            per_type_budget_cap=per_type_budget_cap,
+            per_horse_budget_cap=per_horse_budget_cap,
+            per_type_count_cap=per_type_count_cap,
+            max_tickets_by_type_override=max_tickets_by_type_override,
+        )
+    else:
+        sorted_candidates = sorted(
+            feasible,
+            key=lambda ticket: (
+                _ticket_expected_profit(ticket),
+                ticket.expected_return_index,
+                ticket.confidence,
+            ),
+            reverse=True,
+        )
+        spending_by_type: dict[BetType, int] = {bet_type: 0 for bet_type in ALL_BET_TYPES}
+        count_by_type: dict[BetType, int] = {bet_type: 0 for bet_type in ALL_BET_TYPES}
+        spending_by_horse: dict[int, int] = {}
+        selected = []
+        total_spend = 0
+        for ticket in sorted_candidates:
+            if not _can_add_single_race_ticket(
+                ticket=ticket,
+                selected=selected,
+                total_spend=total_spend,
+                budget=budget,
+                max_tickets_total=max_tickets_total,
+                spending_by_type=spending_by_type,
+                count_by_type=count_by_type,
+                spending_by_horse=spending_by_horse,
+                per_type_budget_cap=per_type_budget_cap,
+                per_horse_budget_cap=per_horse_budget_cap,
+                per_type_count_cap=per_type_count_cap,
+                max_tickets_by_type_override=max_tickets_by_type_override,
+            ):
+                continue
+            selected.append(ticket)
+            total_spend += ticket.recommended_bet_unit
+            count_by_type[ticket.bet_type] += 1
+            spending_by_type[ticket.bet_type] += ticket.recommended_bet_unit
+            for horse_number in _ticket_horse_numbers(ticket):
+                spending_by_horse[horse_number] = spending_by_horse.get(horse_number, 0) + ticket.recommended_bet_unit
+
+    return _build_result(selected=selected, params=params)
+
+
+def _greedy_select_marginal_or_hit(
+    *,
+    feasible: list[PredictionTicket],
+    params: PortfolioParams,
+    budget: int,
+    max_tickets_total: int,
+    per_type_budget_cap: int,
+    per_horse_budget_cap: int,
+    per_type_count_cap: int,
+    max_tickets_by_type_override: dict[BetType, int] | None,
+) -> list[PredictionTicket]:
+    """期待利益に single_race_objective_profit_sum_weight を掛けた限界に OR 的中の限界増分を加えて貪欲に選抜する."""
+    w_sum = float(params.single_race_objective_profit_sum_weight)
+    w_or = float(params.single_race_objective_or_hit_weight)
     spending_by_type: dict[BetType, int] = {bet_type: 0 for bet_type in ALL_BET_TYPES}
     count_by_type: dict[BetType, int] = {bet_type: 0 for bet_type in ALL_BET_TYPES}
     spending_by_horse: dict[int, int] = {}
     selected: list[PredictionTicket] = []
     total_spend = 0
+    selected_keys: set[tuple[object, ...]] = set()
 
-    for ticket in sorted_candidates:
-        if len(selected) >= max_tickets_total:
+    while len(selected) < max_tickets_total:
+        or_base = _or_hit_probability(selected)
+        best_ticket: PredictionTicket | None = None
+        best_rank: tuple[float, float, float, int] | None = None
+
+        for ticket in feasible:
+            key = _ticket_dedup_key(ticket)
+            if key in selected_keys:
+                continue
+            if not _can_add_single_race_ticket(
+                ticket=ticket,
+                selected=selected,
+                total_spend=total_spend,
+                budget=budget,
+                max_tickets_total=max_tickets_total,
+                spending_by_type=spending_by_type,
+                count_by_type=count_by_type,
+                spending_by_horse=spending_by_horse,
+                per_type_budget_cap=per_type_budget_cap,
+                per_horse_budget_cap=per_horse_budget_cap,
+                per_type_count_cap=per_type_count_cap,
+                max_tickets_by_type_override=max_tickets_by_type_override,
+            ):
+                continue
+            profit_c = _ticket_expected_profit(ticket)
+            or_new = _or_hit_probability([*selected, ticket])
+            marginal_or = or_new - or_base
+            marginal = w_sum * profit_c + w_or * marginal_or
+            rank = (
+                marginal,
+                float(ticket.expected_return_index),
+                float(ticket.confidence),
+                -int(ticket.horse_number),
+            )
+            if best_rank is None or rank > best_rank:
+                best_rank = rank
+                best_ticket = ticket
+
+        if best_ticket is None:
             break
-        if total_spend + ticket.recommended_bet_unit > budget:
-            continue
-        bet_type = ticket.bet_type
-        per_type_limit = per_type_count_cap
-        if max_tickets_by_type_override:
-            per_type_limit = min(per_type_limit, max_tickets_by_type_override.get(bet_type, per_type_limit))
-        if count_by_type[bet_type] >= per_type_limit:
-            continue
-        if spending_by_type[bet_type] + ticket.recommended_bet_unit > per_type_budget_cap:
-            continue
-        horse_numbers = _ticket_horse_numbers(ticket)
-        if per_horse_budget_cap <= 0:
-            continue
-        if any(
-            spending_by_horse.get(horse_number, 0) + ticket.recommended_bet_unit > per_horse_budget_cap
-            for horse_number in horse_numbers
-        ):
-            continue
-        selected.append(ticket)
-        total_spend += ticket.recommended_bet_unit
-        count_by_type[bet_type] += 1
-        spending_by_type[bet_type] += ticket.recommended_bet_unit
-        for horse_number in horse_numbers:
-            spending_by_horse[horse_number] = spending_by_horse.get(horse_number, 0) + ticket.recommended_bet_unit
+        selected.append(best_ticket)
+        selected_keys.add(_ticket_dedup_key(best_ticket))
+        spending_by_type, count_by_type, spending_by_horse, total_spend = _apply_selected_ticket(
+            best_ticket,
+            spending_by_type=spending_by_type,
+            count_by_type=count_by_type,
+            spending_by_horse=spending_by_horse,
+            total_spend=total_spend,
+        )
 
-    return _build_result(selected=selected, params=params)
+    return selected
 
 
 def _ticket_dedup_key(ticket: PredictionTicket) -> tuple[object, ...]:
@@ -400,6 +560,13 @@ def optimize_single_race_tickets_milp(
     max_tickets_by_type_override: dict[BetType, int] | None = None,
 ) -> SingleRaceOptimizationResult:
     """単体レース向け制約で MILP 最適化を行う."""
+    if float(params.single_race_objective_or_hit_weight) > 0.0:
+        return optimize_single_race_tickets(
+            candidates=candidates,
+            params=params,
+            budget_cap_override=budget_cap_override,
+            max_tickets_by_type_override=max_tickets_by_type_override,
+        )
     if not candidates:
         return _empty_result()
     try:
@@ -508,12 +675,14 @@ def _build_result(*, selected: list[PredictionTicket], params: PortfolioParams) 
     expected_profit_p10 = _quantile(expected_profits, 0.1)
     concentration_share = _concentration_share(selected)
     ticket_count = len(selected)
+    or_hit = float(_or_hit_probability(selected))
     objective_score = (
         expected_profit_sum * float(params.single_race_objective_profit_sum_weight)
         + expected_profit_median * float(params.single_race_objective_profit_median_weight)
         + expected_profit_p10 * float(params.single_race_objective_profit_p10_weight)
         + float(ticket_count) * float(params.single_race_objective_ticket_count_weight)
         - concentration_share * float(params.single_race_objective_concentration_penalty_weight) * 1000.0
+        + or_hit * float(params.single_race_objective_or_hit_weight)
     )
     gate_reasons = _selection_gate_reasons(selected, params)
 
@@ -526,6 +695,7 @@ def _build_result(*, selected: list[PredictionTicket], params: PortfolioParams) 
             expected_profit_p10=expected_profit_p10,
             ticket_count=ticket_count,
             concentration_share=concentration_share,
+            estimated_or_hit_probability=or_hit,
             gate_passed=False,
             gate_reasons=tuple(gate_reasons),
         )
@@ -538,6 +708,7 @@ def _build_result(*, selected: list[PredictionTicket], params: PortfolioParams) 
         expected_profit_p10=expected_profit_p10,
         ticket_count=ticket_count,
         concentration_share=concentration_share,
+        estimated_or_hit_probability=or_hit,
         gate_passed=True,
         gate_reasons=tuple(),
     )
@@ -597,6 +768,7 @@ def _empty_result() -> SingleRaceOptimizationResult:
         expected_profit_p10=0.0,
         ticket_count=0,
         concentration_share=0.0,
+        estimated_or_hit_probability=0.0,
         gate_passed=False,
         gate_reasons=("no_feasible_tickets",),
     )

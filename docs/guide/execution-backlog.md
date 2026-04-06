@@ -28,12 +28,12 @@
 
 次に開催週が来たら `<NEXT_WEEK>` を実ラベル（例: `2026w14`）に置換する。
 
-| 項目                       | 値                                                                                               |
-| -------------------------- | ------------------------------------------------------------------------------------------------ |
-| `week-label`               | `<NEXT_WEEK>`                                                                                    |
-| primary `run-config-path`  | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`                    |
-| shadow `run-config-path`   | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml`         |
-| 確定オッズ（現行正本の例） | `artifacts/confirmed_odds/full_confirmed_odds_2023_20260329.csv`（延長時は export してパス更新） |
+| 項目                       | 値                                                                                                  |
+| -------------------------- | --------------------------------------------------------------------------------------------------- |
+| `week-label`               | `<NEXT_WEEK>`                                                                                       |
+| primary `run-config-path`  | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`                       |
+| shadow `run-config-path`   | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml`            |
+| 確定オッズ（現行正本の例） | `artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260405.csv`（延長時は export してパス更新） |
 
 ```bash
 # 週次パイプライン（新週到達後に P0-A で実行）
@@ -168,7 +168,7 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 - 第2段（メタ）は `rollback_*_streak` 2段階化後、`shrink` 運用で継続監視中である
 - 券種別校正（7券種）は Phase 1〜3 と a4-compare を完了し、本番設定反映済みである
 - M1 は hard gate を撤回し、soft monitor 運用へ移行済みである
-- **データ端延長（2026-03-29）**: 関連バックテスト TOML の `test_end` を揃え、確定オッズを **`race_entries.data_division='7'` ベース**で再エクスポートした（`uv run task analysis:export-confirmed-odds-for-predictions`、`--strict` で欠損ゼロ）。成果物例: `artifacts/confirmed_odds/full_confirmed_odds_2023_20260329.csv`
+- **データ端延長（2026-03-29）**: 関連バックテスト TOML の `test_end` を揃え、確定オッズを **`race_entries.data_division='7'` ベース**で再エクスポートした（`uv run task analysis:export-confirmed-odds-for-predictions`、`--strict` で欠損ゼロ）。当時の成果物例: `artifacts/confirmed_odds/full_confirmed_odds_2023_20260329.csv`。**2026-04-05** に Stage1 再ラン後の `predictions.csv` から strict 再 export し、週次・メタの正本を `artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260405.csv` に更新した。
 - **再パイプライン**: Stage1 再実行 → メタ用 CSV（primary / stepe）再生成（`confirmed_missing=0`）→ `analysis:meta-model-run` を整合させて実施済みである
 - **多週 shadow**: `run_weekly_shadow_batch` の週範囲省略時既定を **2026w04〜w13** に更新。判定用バッチの出力例: `artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w04_w13_judgment_20260404/`（`summary.md` を正本として保存）
 - **補正係数 NaN（2026w12/w13）**: 週内全外れ等で `roi_confirmed=0` のため推定器が NaN を返す。データ欠損ではない。解釈は `operations-guide.md` §3.7

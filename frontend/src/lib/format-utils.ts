@@ -58,11 +58,20 @@ export function formatTicketSelection(ticket: PredictionTicket): string {
     return `${ticket.horse_number}番 ${ticket.horse_name}${sep}${n2}${sep}${n3}`;
   }
   if (isPairBet && extended.horse_number_2 && extended.horse_name_2) {
-    const sep =
-      ticket.bet_type === "exacta"
-        ? PAT_ORDERED_HORSE_SEP
-        : PAT_HYPHEN_HORSE_SEP;
-    return `${ticket.horse_number}番 ${ticket.horse_name}${sep}${extended.horse_number_2}番 ${extended.horse_name_2}`;
+    if (ticket.bet_type === "wide" || ticket.bet_type === "quinella") {
+      const sep = PAT_HYPHEN_HORSE_SEP;
+      const a = {
+        n: ticket.horse_number,
+        name: ticket.horse_name,
+      };
+      const b = {
+        n: extended.horse_number_2,
+        name: extended.horse_name_2,
+      };
+      const [first, second] = a.n <= b.n ? [a, b] : [b, a];
+      return `${first.n}番 ${first.name}${sep}${second.n}番 ${second.name}`;
+    }
+    return `${ticket.horse_number}番 ${ticket.horse_name}${PAT_ORDERED_HORSE_SEP}${extended.horse_number_2}番 ${extended.horse_name_2}`;
   }
   return `${ticket.horse_number}番 ${ticket.horse_name}`;
 }
@@ -87,11 +96,17 @@ export function formatTicketSelectionCompact(ticket: PredictionTicket): string {
     return `${ticket.horse_number} ${ticket.horse_name}${sep}${n2}${sep}${n3}`;
   }
   if (isPairBet && extended.horse_number_2 && extended.horse_name_2) {
-    const sep =
-      ticket.bet_type === "exacta"
-        ? PAT_ORDERED_HORSE_SEP
-        : PAT_HYPHEN_HORSE_SEP;
-    return `${ticket.horse_number} ${ticket.horse_name}${sep}${extended.horse_number_2} ${extended.horse_name_2}`;
+    if (ticket.bet_type === "wide" || ticket.bet_type === "quinella") {
+      const sep = PAT_HYPHEN_HORSE_SEP;
+      const a = { n: ticket.horse_number, name: ticket.horse_name };
+      const b = {
+        n: extended.horse_number_2,
+        name: extended.horse_name_2,
+      };
+      const [first, second] = a.n <= b.n ? [a, b] : [b, a];
+      return `${first.n} ${first.name}${sep}${second.n} ${second.name}`;
+    }
+    return `${ticket.horse_number} ${ticket.horse_name}${PAT_ORDERED_HORSE_SEP}${extended.horse_number_2} ${extended.horse_name_2}`;
   }
   return `${ticket.horse_number} ${ticket.horse_name}`;
 }
@@ -116,14 +131,17 @@ export function formatPatInstruction(ticket: PredictionTicket): {
     case "show":
       return {
         compact: `${axis}`,
-        label: `${getBetTypeLabel(ticket.bet_type)} ${axis}`,
+        label: `${getBetTypeLabel(ticket.bet_type)} ${axis}番`,
       };
     case "wide":
     case "quinella":
       if (partner != null) {
+        const lo = Math.min(axis, partner);
+        const hi = Math.max(axis, partner);
+        const hyp = PAT_HYPHEN_HORSE_SEP;
         return {
-          compact: `${axis}番×${partner}番`,
-          label: `${getBetTypeLabel(ticket.bet_type)} 軸${axis}番${PAT_HYPHEN_HORSE_SEP}相手${partner}番`,
+          compact: `${lo}${hyp}${hi}`,
+          label: `${getBetTypeLabel(ticket.bet_type)} ${lo}番${hyp}${hi}番`,
         };
       }
       return {
@@ -132,9 +150,10 @@ export function formatPatInstruction(ticket: PredictionTicket): {
       };
     case "exacta":
       if (partner != null) {
+        const ord = PAT_ORDERED_HORSE_SEP;
         return {
-          compact: `${axis}番${PAT_ORDERED_HORSE_SEP}${partner}番`,
-          label: `${getBetTypeLabel(ticket.bet_type)} ${axis}番${PAT_ORDERED_HORSE_SEP}${partner}番(1着${PAT_ORDERED_HORSE_SEP}2着)`,
+          compact: `${axis}${ord}${partner}`,
+          label: `${getBetTypeLabel(ticket.bet_type)} ${axis}番${ord}${partner}番`,
         };
       }
       return {
@@ -143,28 +162,35 @@ export function formatPatInstruction(ticket: PredictionTicket): {
       };
     case "trio": {
       const third = extended.horse_number_3;
+      const trioLabel = getBetTypeLabel("trio");
       if (partner != null && third != null) {
+        const hyp = PAT_HYPHEN_HORSE_SEP;
+        const body = `${axis}番${hyp}${partner}番${hyp}${third}番`;
         return {
           compact: `${axis}×${partner}×${third}`,
-          label: `三連複 ${axis}${PAT_HYPHEN_HORSE_SEP}${partner}${PAT_HYPHEN_HORSE_SEP}${third}(順不同)`,
+          label: `${trioLabel} ${body}(順不同)`,
         };
       }
       return {
         compact: `${axis}番`,
-        label: `三連複 ${axis}番`,
+        label: `${trioLabel} ${axis}番`,
       };
     }
     case "trifecta": {
       const third = extended.horse_number_3;
+      const trifectaLabel = getBetTypeLabel("trifecta");
       if (partner != null && third != null) {
+        const sep = PAT_ORDERED_HORSE_SEP;
+        const numsCompact = `${axis}${sep}${partner}${sep}${third}`;
+        const numsLabel = `${axis}番${sep}${partner}番${sep}${third}番`;
         return {
-          compact: `${axis}${PAT_ORDERED_HORSE_SEP}${partner}${PAT_ORDERED_HORSE_SEP}${third}`,
-          label: `三連単 ${axis}${PAT_ORDERED_HORSE_SEP}${partner}${PAT_ORDERED_HORSE_SEP}${third}(1着${PAT_ORDERED_HORSE_SEP}2着${PAT_ORDERED_HORSE_SEP}3着)`,
+          compact: numsCompact,
+          label: `${trifectaLabel} ${numsLabel}`,
         };
       }
       return {
         compact: `${axis}番`,
-        label: `三連単 ${axis}番`,
+        label: `${trifectaLabel} ${axis}番`,
       };
     }
     default:

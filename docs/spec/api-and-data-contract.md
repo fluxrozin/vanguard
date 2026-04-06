@@ -170,7 +170,7 @@
 
 - 用途: 直近成功予測の復元取得（プロセス内に無い場合は `VANGUARD_PREDICTION_SNAPSHOTS_DIR` 配下の JSON から読み込む）
 - response: `200 OK`（`LatestPredictionResponse`。ジョブ成功時の `PredictionResultPayload` と同一形状）
-  - トップレベル: `race_id`, `prediction_version`, `generated_at`, `data_version`, `snapshot_at`, `fallback_used`, `computed_minutes_before`, `applied_minutes_before`, `decision`, `no_bet_reason*` 各種, `tickets`, `reference_tickets`, `single_race_preset`（`string | null`）
+  - トップレベル: `race_id`, `prediction_version`, `generated_at`, `data_version`, `snapshot_at`, `fallback_used`, `computed_minutes_before`, `applied_minutes_before`, `decision`, `no_bet_reason*` 各種, `tickets`, `reference_tickets`, `bet_recommendation_score`, `bet_recommendation_stars`, `single_race_preset`（`string | null`）
   - `strategy_summary` (`PredictionStrategySummary`): `strategy_name`, `strategy_mode`, `objective_name`, `objective_score`, `n_tickets`, `total_recommended_bet`, `budget_per_race`, `budget_per_day`, `caution_message`, `source_path`, `grade_special_*` 等
 - errors:
   - `404 Not Found`
@@ -232,6 +232,8 @@
 - `no_bet_reason` (`string | null`)
 - `tickets` (`array`)
 - `reference_tickets` (`array | null`)
+- `bet_recommendation_score` (`integer`, 0〜100)
+- `bet_recommendation_stars` (`integer`, 0〜5)
 - `realtime_ml_diagnostics` (`object`) — §5.6 を参照
 
 初期 reason code:
@@ -332,6 +334,27 @@
 
 OpenAPI 上の正本は `/openapi.json` の `RealtimeMlDiagnostics` スキーマとする。
 
+### 5.7 BET 推奨総合スコア（`bet_recommendation_score` / `bet_recommendation_stars`）
+
+`PredictionResultPayload` および `LatestPredictionResponse`（成功ジョブの `result` を含む）に、レース単位の推奨強さを表す次を含める。
+
+| フィールド                 | 型        | 意味                                                                                                                      |
+| -------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `bet_recommendation_score` | `integer` | **0〜100**。`decision=BET` かつ採用チケットがあるときに算出する総合スコア。見送り等は **0** である。                      |
+| `bet_recommendation_stars` | `integer` | **0〜5**。`bet_recommendation_score` を 20 点幅で量子化した UI 用の段階（1〜20→1 … 81〜100→5）。見送り等は **0** である。 |
+
+算出の概要（詳細はサーバー実装 `prediction_service._compute_bet_recommendation_rating` を正とする）:
+
+1. **期待利益・ばらつき・少なくとも1枚的中確率**を 0〜1 に正規化し、重み付きで合成したうえで内部スケール（1〜5）へ写像し、100 点化する。
+2. **着順の結合**は Plackett-Luce を用い、モンテカルロで合計損益の平均・標準偏差および的中有無を推定する。
+3. **勝率（周辺）のソース**: リアルタイム ML で当該リクエストの候補が生成された場合は **ML 出力をレース内で正規化した勝率**、それ以外は **出馬表単勝オッズの逆数正規化**である。チケットの全馬番が辞書に載らない等で Plackett-Luce が使えないときは **券間独立近似**にフォールバックする。
+4. **単勝のみかつ採用馬番が互いに異なる**とき、「少なくとも1枚的中」の確率は排他的和 **min(1, Σp_i)** で厳密化し、期待値・ばらつきは引き続きシミュレーション値とする。
+5. **フォールバック経由**（`fallback_used=true` 等で定義される控えめ補正が掛かる場合）は内部スケールを 1 段下げ、星 1 段相当の保守的な補正とする。
+
+**旧スナップショット互換**: JSON に `bet_recommendation_score` が無く `bet_recommendation_stars` のみある場合、サーバーは読み込み時に **星×20** でスコアを補完し得る。
+
+OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestPredictionResponse` の各フィールド `description` とする。
+
 ## 6. PortfolioParams・推論ソース契約
 
 ### 6.1 PortfolioParams 統合規約
@@ -384,7 +407,7 @@ OpenAPI 上の正本は `/openapi.json` の `RealtimeMlDiagnostics` スキーマ
 ### 7.1 設計原則
 
 1. `race_entries` 中心のレース単位結合で構成する
-2. 時点整合オッズは `race_entries.odds_anomaly.snapshots.t6` を一次ソースとする
+2. 時点整合オッズは `race_entries.odds_anomaly.snapshots.t6` を一次ソースとする。UI 予測 API は分前別スナップショットを出走表オッズへ適用し、実運用で**発走約 30 分前（`t6`）**を主に使う前提とバックテストを揃える。Stage1→メタ→`single_race_opt` 実験まで**一連で再評価**する手順の正本は `docs/spec/optimization-design.md` の **§6.4–6.5** とする
 3. 学習/評価で未来情報混入を禁止する
 4. 実装コード（`data_loader.py` 等）を一次正本とする
 
@@ -477,6 +500,16 @@ OpenAPI 上の正本は `/openapi.json` の `RealtimeMlDiagnostics` スキーマ
 3. `odds_anomaly.snapshots` の時点整合を維持する
 4. 日次は件数/期間監査、週次は `CG-1/CG-2/CG-4` を実施する
 
+### 8.1.1 評価期間の開始（`test_start`）と `odds_anomaly`
+
+Stage1・メタ・`profitability_runner` のオッズ結合は `race_entries.odds_anomaly`（正規は `snapshots.t6`）を主軸とする。履歴の前半では当該列の充足が低く、**教師・特徴と実オッズ経路が時代によって整合しない**区間が生じ得る。
+
+そのため **`configs/backtest/*.toml` の `period.test_start` は、可能なら「`odds_anomaly`（t6 等の利用キー）が実データで意味のある水準に達し始めた時点」以降に置く**ことを推奨する。直近約1年は充足が良い一方、それより前は週次カバー率を確認して起点を選ぶのがよい。
+
+運用上は DB 接続可能な環境で `uv run task analysis:check-backtest-data-readiness`（`scripts/check_backtest_data_readiness.py`）を、評価したい期間の `--start-date` / `--end-date` で実行し、出力 JSON の `odds_anomaly_db` に含まれる **`first_week_label_any_snapshot`**（値が最初に現れた ISO 週）および **`first_week_label_snapshot_cov_ge_threshold`**（既定 `--min-week-snapshot-cov=0.95` で週次充足が閾値以上になった最初の週）を参照する。`test_start` は当該週の開始日相当（または翌週初日）に合わせて `[period]` を更新し、`train_end` / 学習窓との整合も合わせて見直すこと。
+
+**正本（現行）**: `odds_anomaly` 充足を踏まえ、Stage1 系 `configs/backtest/unified_opt_best_t67_fsd21*.toml` 等の `period.test_start` を **`2025-01-01`** としている。メタ `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1*.toml` は入力 CSV 上の窓下限を同じ日に合わせ、`train_start = "2025-01-01"` としている。`profitability_runner` 再実行後は `build_meta_dataset` でメタ CSV を再生成し、週次パイプラインの前提 CSV と日付を突合すること。
+
 ### 8.2 監査手段
 
 - `scripts/check_data_summary.py`
@@ -501,6 +534,7 @@ OpenAPI 上の正本は `/openapi.json` の `RealtimeMlDiagnostics` スキーマ
 日次/週次で最低限実行する監査コマンドは以下とする。
 
 ```bash
+uv run task analysis:check-backtest-data-readiness -- --start-date <YYYY-MM-DD> --end-date <YYYY-MM-DD> --output-json <path.json>
 uv run python scripts/check_data_summary.py
 uv run python scripts/stage1_data_inventory.py
 ```
@@ -520,18 +554,18 @@ uv run python scripts/stage1_data_inventory.py
 
 ### 9.1 endpoint 単位監査チェック
 
-| Endpoint                                                   | 成否基準              | 必須検証項目                                                                                                                        |
-| ---------------------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/races/dates`                                     | `200`                 | `race_date` が `YYYY-MM-DD` 形式で配列返却されること                                                                                |
-| `GET /api/races?date=YYYY-MM-DD`                           | `200`                 | `RaceSummary[]` の必須列（`race_id`, `race_number`, `course_cd`, `starter_count`）を返すこと                                        |
-| `GET /api/races/{race_id}`                                 | `200` / `404`         | `entries[]` に `horse_number`, `horse_name`, `odds` が含まれること                                                                  |
-| `POST /api/races/{race_id}/refresh`                        | `200`                 | `refresh_status`, `data_version`, `snapshot_at`, `updated_fields`, `warnings` を返すこと                                            |
-| `POST /api/races/{race_id}/predict`                        | `202`                 | `job_id`, `status`, `race_id`, `data_version`, `snapshot_at`, `fallback_used` を返すこと                                            |
-| `GET /api/jobs/{job_id}`                                   | `200`                 | `job_id`, `race_id`, `status`, `progress_pct`, `started_at`, `finished_at`, `result`/`error` が契約に従うこと                       |
-| `GET /api/races/{race_id}/prediction/latest`               | `200` / `404`         | `decision`, `tickets`, `reference_tickets`, `strategy_summary`（`strategy_name`, `total_recommended_bet` 等）が契約どおりであること |
-| `GET /api/races/{race_id}/prediction/snapshots`            | `200`                 | `PredictionSnapshotListItem[]` が `generated_at` 降順で返ること                                                                     |
-| `GET /api/races/{race_id}/prediction/{prediction_version}` | `200` / `404`         | `prediction/latest` と同一スキーマで返却されること                                                                                  |
-| `POST /api/races/{race_id}/prediction/evaluate`            | `200` / `400` / `404` | BET 予測の `tickets` と `payouts` 突合せで `PredictionEvaluationResponse` が返ること（払戻未取り込み時は `PAYOUTS_NOT_FOUND`）      |
+| Endpoint                                                   | 成否基準              | 必須検証項目                                                                                                                                                                                |
+| ---------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/races/dates`                                     | `200`                 | `race_date` が `YYYY-MM-DD` 形式で配列返却されること                                                                                                                                        |
+| `GET /api/races?date=YYYY-MM-DD`                           | `200`                 | `RaceSummary[]` の必須列（`race_id`, `race_number`, `course_cd`, `starter_count`）を返すこと                                                                                                |
+| `GET /api/races/{race_id}`                                 | `200` / `404`         | `entries[]` に `horse_number`, `horse_name`, `odds` が含まれること                                                                                                                          |
+| `POST /api/races/{race_id}/refresh`                        | `200`                 | `refresh_status`, `data_version`, `snapshot_at`, `updated_fields`, `warnings` を返すこと                                                                                                    |
+| `POST /api/races/{race_id}/predict`                        | `202`                 | `job_id`, `status`, `race_id`, `data_version`, `snapshot_at`, `fallback_used` を返すこと                                                                                                    |
+| `GET /api/jobs/{job_id}`                                   | `200`                 | `job_id`, `race_id`, `status`, `progress_pct`, `started_at`, `finished_at`, `result`/`error` が契約に従うこと                                                                               |
+| `GET /api/races/{race_id}/prediction/latest`               | `200` / `404`         | `decision`, `tickets`, `reference_tickets`, `bet_recommendation_score`, `bet_recommendation_stars`, `strategy_summary`（`strategy_name`, `total_recommended_bet` 等）が契約どおりであること |
+| `GET /api/races/{race_id}/prediction/snapshots`            | `200`                 | `PredictionSnapshotListItem[]` が `generated_at` 降順で返ること                                                                                                                             |
+| `GET /api/races/{race_id}/prediction/{prediction_version}` | `200` / `404`         | `prediction/latest` と同一スキーマで返却されること                                                                                                                                          |
+| `POST /api/races/{race_id}/prediction/evaluate`            | `200` / `400` / `404` | BET 予測の `tickets` と `payouts` 突合せで `PredictionEvaluationResponse` が返ること（払戻未取り込み時は `PAYOUTS_NOT_FOUND`）                                                              |
 
 ### 9.2 拡張 I/O 契約監査
 

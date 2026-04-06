@@ -10,8 +10,9 @@ target_column = "target_return"
 aux_target_column = "is_profitable_bet"
 
 [period]
-train_start = "2023-10-01"
-test_end = "2026-03-15"
+# メタランナー reopt_v1_w13 と同一窓（Stage1 test_start 2025-01-01 整合）
+train_start = "2025-01-01"
+test_end = "2026-03-29"
 fold_size_days = 30
 min_train_days = 120
 
@@ -108,7 +109,7 @@ combined_min_bets = 150
 prune_under_min_bets = false
 
 [optimize]
-trials = 15
+trials = 100
 study_name = "meta_model_optimizer_t67_fsd21_aligned_burdon_lane"
 
 [text_embedding]

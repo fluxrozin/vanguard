@@ -6,6 +6,7 @@ import pytest
 
 from vanguard.analysis.portfolio_simulator import PortfolioParams
 from vanguard.analysis.single_race_optimizer import (
+    _or_hit_probability,
     optimize_single_race_tickets,
     optimize_single_race_tickets_milp,
     scale_single_race_selected_stakes,
@@ -13,13 +14,20 @@ from vanguard.analysis.single_race_optimizer import (
 from vanguard.models.prediction import BetType, PredictionTicket
 
 
-def _ticket(*, horse_number: int, eri: float, bet: int, bet_type: BetType = "win") -> PredictionTicket:
+def _ticket(
+    *,
+    horse_number: int,
+    eri: float,
+    bet: int,
+    bet_type: BetType = "win",
+    confidence: float = 0.5,
+) -> PredictionTicket:
     return PredictionTicket(
         race_id="202601010101",
         horse_number=horse_number,
         horse_name=f"H{horse_number}",
         bet_type=bet_type,
-        confidence=0.5,
+        confidence=confidence,
         expected_return_index=eri,
         recommended_bet_unit=bet,
     )
@@ -54,6 +62,58 @@ def test_single_race_objective_and_gate_are_applied() -> None:
     assert result.gate_passed is False
     assert "single_race_gate_min_profit_p10_jpy" in result.gate_reasons
     assert result.tickets == []
+
+
+def test_or_hit_probability_independent_approximation() -> None:
+    assert _or_hit_probability([]) == pytest.approx(0.0)
+    a = _ticket(horse_number=1, eri=1.1, bet=100, confidence=0.5)
+    assert _or_hit_probability([a]) == pytest.approx(0.5)
+    b = _ticket(horse_number=2, eri=1.1, bet=100, confidence=0.5)
+    assert _or_hit_probability([a, b]) == pytest.approx(0.75)
+
+
+def test_greedy_or_weight_prefers_high_confidence_when_profit_tied() -> None:
+    """限界貪欲: 期待利益が同水準なら OR 限界増分が大きい高 confidence を先に取る."""
+    params = PortfolioParams(
+        single_race_max_bet_per_race=200,
+        single_race_max_tickets_total=2,
+        single_race_max_tickets_per_bet_type=2,
+        single_race_max_share_per_bet_type=1.0,
+        single_race_min_expected_return_index=1.0,
+        single_race_min_total_expected_profit_jpy=0,
+        single_race_objective_profit_sum_weight=1.0,
+        single_race_objective_or_hit_weight=1000.0,
+    )
+    low_c = _ticket(horse_number=1, eri=1.1, bet=100, confidence=0.2)
+    high_c = _ticket(horse_number=2, eri=1.1, bet=100, confidence=0.8)
+    candidates = [low_c, high_c]
+    result = optimize_single_race_tickets(candidates=candidates, params=params)
+    assert result.ticket_count == 2
+    assert result.tickets[0].horse_number == 2
+    assert result.tickets[1].horse_number == 1
+    assert result.estimated_or_hit_probability == pytest.approx(0.84)
+
+
+def test_milp_routes_to_greedy_when_or_hit_weight_positive() -> None:
+    """OR 目的が正のとき MILP は非線形のため greedy 経路に委譲する."""
+    params = PortfolioParams(
+        single_race_max_bet_per_race=300,
+        single_race_max_tickets_total=2,
+        single_race_max_tickets_per_bet_type=2,
+        single_race_max_share_per_bet_type=1.0,
+        single_race_min_expected_return_index=1.0,
+        single_race_min_total_expected_profit_jpy=0,
+        single_race_objective_or_hit_weight=500.0,
+    )
+    candidates = [
+        _ticket(horse_number=1, eri=1.4, bet=300),
+        _ticket(horse_number=2, eri=1.7, bet=100),
+        _ticket(horse_number=3, eri=1.7, bet=100),
+    ]
+    milp = optimize_single_race_tickets_milp(candidates=candidates, params=params)
+    greedy = optimize_single_race_tickets(candidates=candidates, params=params)
+    assert milp.ticket_count == greedy.ticket_count
+    assert {t.horse_number for t in milp.tickets} == {t.horse_number for t in greedy.tickets}
 
 
 def test_single_race_milp_can_beat_greedy() -> None:
