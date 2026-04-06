@@ -32,6 +32,7 @@ from vanguard.analysis.meta_model_runner import (
     evaluate_meta_scenario,
     run_walk_forward_regression,
 )
+from vanguard.analysis.pandas_datetime import as_normalized_timestamp
 
 logger = structlog.get_logger()
 
@@ -298,7 +299,7 @@ def _apply_stop(
     t60_halted = False
     t30_halted = False
     for _, bet in ordered.iterrows():
-        race_day = pd.Timestamp(bet["race_date"]).normalize()
+        race_day = as_normalized_timestamp(bet["race_date"])
         if current_date is None or race_day != current_date:
             current_date = race_day
             day_bet = 0.0
@@ -634,7 +635,7 @@ def _evaluate_trial(
 
 
 def _to_date(s: str) -> pd.Timestamp:
-    return pd.Timestamp(s).normalize()
+    return as_normalized_timestamp(s)
 
 
 def _filter_period(df: pd.DataFrame, period: PeriodConfig) -> pd.DataFrame:

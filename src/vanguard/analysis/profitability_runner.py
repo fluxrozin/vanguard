@@ -40,6 +40,7 @@ from vanguard.analysis.model import (
     RankingAuxMode,
     run_walk_forward,
 )
+from vanguard.analysis.pandas_datetime import as_normalized_timestamp
 from vanguard.analysis.regime_metrics import RegimeMetrics, RegimeThresholds
 from vanguard.analysis.regime_metrics import run as run_regime_metrics
 from vanguard.exceptions import DbConnectionError
@@ -215,7 +216,7 @@ def load_config(path: Path) -> ProfitabilityConfig:
 
 
 def _to_date(s: str) -> pd.Timestamp:
-    return pd.Timestamp(s).normalize()
+    return as_normalized_timestamp(s)
 
 
 def _filter_period(df: pd.DataFrame, period: PeriodConfig) -> pd.DataFrame:
@@ -520,7 +521,7 @@ def _apply_budget_caps(bets: pd.DataFrame, staking: StakingConfig) -> pd.DataFra
 
     for idx, row in ordered.iterrows():
         race_key = str(row["race_id"])
-        day_key = pd.Timestamp(row["race_date"]).normalize()
+        day_key = as_normalized_timestamp(row["race_date"])
         bet_amount = int(row["bet_amount"])
         race_total = race_used.get(race_key, 0)
         day_total = day_used.get(day_key, 0)
@@ -809,20 +810,20 @@ def _iter_sliding_calendar_week_bounds(
     if predictions.empty or window_weeks < 1:
         return []
     rd = pd.to_datetime(predictions["race_date"], utc=False).dt.normalize()
-    first = pd.Timestamp(rd.min())
-    last = pd.Timestamp(rd.max())
+    first = as_normalized_timestamp(rd.min())
+    last = as_normalized_timestamp(rd.max())
     first_monday = first - pd.to_timedelta(int(first.weekday()), unit="D")
     window_span = pd.Timedelta(weeks=window_weeks) - pd.Timedelta(days=1)
     step = pd.Timedelta(weeks=1)
-    last_valid_start = (last - window_span).normalize()
+    last_valid_start = as_normalized_timestamp(last - window_span)
     if last_valid_start < first_monday:
         return []
     out: list[tuple[pd.Timestamp, pd.Timestamp]] = []
-    w_start = first_monday.normalize()
+    w_start = as_normalized_timestamp(first_monday)
     while w_start <= last_valid_start:
-        w_end = (w_start + window_span).normalize()
+        w_end = as_normalized_timestamp(w_start + window_span)
         out.append((w_start, w_end))
-        w_start = (w_start + step).normalize()
+        w_start = as_normalized_timestamp(w_start + step)
     return out
 
 

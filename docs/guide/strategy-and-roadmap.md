@@ -8,7 +8,7 @@
 
 1. 再現可能性: 実行時点で利用可能な情報のみを使用すること
 2. 収益性: `roi_proxy_corrected >= 1.00`
-3. 生存性: `max_drawdown >= -0.20`（単券種）/ `>= -0.30`（7券種）
+3. 生存性: `max_drawdown >= -0.20`（単券種）/ `>= -0.30`（7 券種・**8 券種化時は M6/P4-2 で再合議**）
 4. 安定性: seed・期間・券種差分で崩壊しないこと
 5. 運用性: Web UI/CLI の双方で週次運用を再現可能であること
 
@@ -46,6 +46,7 @@
 1. **新週到達後**: `2026w14` 以降で `confirmed_odds` の追記要否、週次パイプライン再実行、`recommended_action` / `rollback_reason` の確認
 2. **任意・仕様（記録済み）**: 補正係数 NaN 週は **補正対象外**・前週の暗黙適用禁止を既定とする（`execution-backlog.md` P0-B.3、`operations-guide.md` §3.7.1）
 3. **任意・監査（記録済み）**: ゲート付き shadow は **必要時のみ**（設定変更後・新週初回・調査時）。平常は軽量監査（`execution-backlog.md` P0-B.3）
+4. **中長期（P4）**: 多モデルアンサンブル比率最適化・8 券種中心設計・再学習プロトコル正本化・テキスト特徴の列単位採否。タスク分解は `docs/spec/future-work-track.md`、キューは `execution-backlog.md` の P4 を参照すること
 
 ## フェーズ計画
 
@@ -73,7 +74,16 @@
 
 - UI 側で運用導線、監査表示、障害復旧導線を完結させる
 
-## 優先度バックログ（P0〜P3）
+### M6 中長期拡張（計画・P4）
+
+- **M6-1**: P4-1 多モデルアンサンブル（LGBM 主軸 + XGBoost + CatBoost）と合成比率最適化（**旧 P2-4 の CatBoost 脚・バンドル課題を包含**）
+- **M6-2**: P4-2 JRA **8 券種**を第一級に据えた推奨・最適化（API・`optimization-design`・ポートフォリオの再中心付け）
+- **M6-3**: P4-3 再学習プロトコルのチェックリスト化とバッチ化（`operations-guide` との統合）
+- **M6-4**: P4-4 テキスト特徴の**列単位** ablation / 採否（グループ一括からの移行）
+
+詳細は `docs/spec/future-work-track.md` を正本とする。
+
+## 優先度バックログ（P0〜P4）
 
 本節は分類を固定する。実施順は `docs/guide/execution-backlog.md` を正本とする。
 
@@ -92,7 +102,7 @@
 
 ### P2（運用強化）
 
-1. CatBoost アンサンブル推論バンドル設計（P2-4）
+1. 多モデルアンサンブル（LGBM 主軸 + XGBoost・CatBoost・**合成比率最適化**）は **P4-1** に集約した（旧 P2-4 の CatBoost 単脚ログは `execution-backlog.md` 詳細実施ログを参照）
 2. `single_race_opt` 専用予測モデル再最適化（P2-7）
 3. 再開条件:
    - `rollback_*_streak` が stop 条件へ再遷移しないこと
@@ -104,6 +114,11 @@
 2. 30+ オッズ帯スリッページ再調整（P3-3）
 3. 蒸留・単一モデル化（P3-5）
 4. 可変重み + 監査強化（P3-6）
+
+### P4（中長期・設計拡張）
+
+1. P4-1 〜 P4-4 の内容は `docs/spec/future-work-track.md` を正本とする
+2. 実施順は運用安定（P0〜P2）を優先し、研究（P3）とリソース競合する場合は合議で隔週化する
 
 ## 採用ゲート
 
@@ -229,6 +244,7 @@
 - `docs/spec/system-design.md`
 - `docs/spec/optimization-design.md`
 - `docs/spec/methodology-and-metrics.md`
+- `docs/spec/future-work-track.md`（中長期タスクの追加・完了時）
 - `docs/README.md`
 
 ## 補足履歴（転記統合）

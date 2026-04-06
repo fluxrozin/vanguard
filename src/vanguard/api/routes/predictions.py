@@ -2,6 +2,7 @@
 
 from typing import Annotated
 
+import structlog
 from fastapi import APIRouter, Body, HTTPException, status
 
 from vanguard.models.prediction import (
@@ -15,6 +16,10 @@ from vanguard.models.prediction import (
     RefreshRaceResponse,
     SingleRaceOptionPresetsResponse,
     SingleRaceUiOverridesEnvelope,
+)
+from vanguard.services.evaluation_snapshot_store import (
+    read_evaluation_snapshot,
+    write_evaluation_snapshot,
 )
 from vanguard.services.prediction_evaluation_service import evaluate_stored_prediction
 from vanguard.services.prediction_service import (
@@ -32,6 +37,7 @@ from vanguard.services.single_race_ui_overrides_store import (
 )
 
 router = APIRouter(tags=["predictions"])
+logger = structlog.get_logger(__name__)
 
 
 @router.get("/predictions/single-race-options", response_model=SingleRaceOptionPresetsResponse)
@@ -166,6 +172,25 @@ def fetch_prediction_by_version(race_id: str, prediction_version: str) -> Latest
     return prediction
 
 
+@router.get(
+    "/races/{race_id}/prediction/{prediction_version}/evaluation",
+    response_model=PredictionEvaluationResponse,
+)
+def fetch_stored_prediction_evaluation(race_id: str, prediction_version: str) -> PredictionEvaluationResponse:
+    """ディスク保存済みの評価結果を返す (未保存時は 404)."""
+    stored = read_evaluation_snapshot(race_id=race_id, prediction_version=prediction_version)
+    if stored is None:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "code": "EVALUATION_NOT_FOUND",
+                "message": "保存済み評価が存在しない",
+                "details": {"race_id": race_id, "prediction_version": prediction_version},
+            },
+        )
+    return stored
+
+
 @router.post(
     "/races/{race_id}/prediction/evaluate",
     response_model=PredictionEvaluationResponse,
@@ -177,7 +202,17 @@ def evaluate_prediction_endpoint(
     """保存済み BET 予測の購入候補を確定払戻と突合せし回収率等を返す."""
     req = body or EvaluatePredictionRequest()
     try:
-        return evaluate_stored_prediction(race_id=race_id, prediction_version=req.prediction_version)
+        result = evaluate_stored_prediction(race_id=race_id, prediction_version=req.prediction_version)
+        try:
+            write_evaluation_snapshot(result)
+        except OSError as exc:
+            logger.warning(
+                "評価スナップショットの保存に失敗した",
+                race_id=race_id,
+                prediction_version=result.prediction_version,
+                error=str(exc),
+            )
+        return result
     except ValueError as exc:
         code = str(exc)
         if code == "PREDICTION_NOT_FOUND":

@@ -72,3 +72,5 @@ tau_trio = 0.0
 tau_trifecta = 0.0
 use_robust_ev = false
 grade_special = { enabled = true, target_grade_cds = ["A", "B", "C", "D"], relaxable_no_bet_reasons = ["min_race_ev", "min_confidence_gap"], bet_amount_multiplier = 1.25, max_bet_per_ticket_grade = 150, max_bet_per_race_grade = 300, max_bet_per_day_grade = 900, grade_budget_ratio_per_day = 0.15 }
+# 単体最適化: 複合目的 Optuna (expected+realized+hit, w=1/1/5000) の最良付近を 3520 に丸めた値 (2026-04-05)
+single_race_objective_or_hit_weight = 3520.0

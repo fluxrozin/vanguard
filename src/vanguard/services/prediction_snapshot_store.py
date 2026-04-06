@@ -31,6 +31,11 @@ def _race_snapshot_dir(race_id: str) -> Path:
     return base / _race_dir_name(race_id)
 
 
+def race_snapshot_dir_for_race(race_id: str) -> Path:
+    """レース単位の予測スナップショットディレクトリ (評価サイドカー等とパスを共有する)."""
+    return _race_snapshot_dir(race_id)
+
+
 def write_prediction_snapshot(latest: LatestPredictionResponse) -> None:
     """予測結果を JSON で原子書き込みする."""
     race_dir = _race_snapshot_dir(latest.race_id)
@@ -86,6 +91,8 @@ def list_prediction_snapshots(*, race_id: str) -> list[PredictionSnapshotListIte
         return []
     rows: list[PredictionSnapshotListItem] = []
     for path in sorted(race_dir.glob("*.json")):
+        if path.name.endswith(".evaluation.json"):
+            continue
         latest = _parse_snapshot_file(path=path, expected_race_id=race_id)
         if latest is None:
             continue

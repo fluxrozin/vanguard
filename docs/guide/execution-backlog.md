@@ -90,7 +90,7 @@ uv run task analysis:single-race-opt-experiments -- --config <TOML>
 uv run python scripts/check_weekly_operation_status.py --week-label <YYYYwWW>
 uv run python scripts/run_weekly_pipeline.py --week-label <YYYYwWW> --run-config-path <primary.toml> --shadow-config-path <shadow.toml>
 
-# P2-4 / P3-4 探索
+# P4-1（旧 P2-4 含む）/ P3-4 探索
 uv run python scripts/screening_meta_single_columns.py --config <TOML> --candidate-columns-csv <csv> --candidate-field column_name --output-dir <out_dir>
 uv run python scripts/screening_meta_feature_groups.py --config <TOML> --output-dir <out_dir>
 uv run python scripts/build_feature_selection_decision_table.py --input-dir <out_dir> --output-path <table.csv>
@@ -140,7 +140,7 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 
 ### P2（運用強化）
 
-- `P2-4`: CatBoost アンサンブル推論バンドル設計（進行中）
+- `P2-4`: **P4-1 に統合**（旧タイトル: CatBoost アンサンブル推論バンドル設計）。CatBoost 単脚の切り分けログは本書「詳細実施ログ」内の **P2-4** 見出しを参照。今後の実装・比率最適化・XGB 追加は `docs/spec/future-work-track.md` §3 の **T1-x** のみを正本とする
 - `P2-6`: `single_race_opt` 運用仕上げ（進行中）
 - `P2-7`: `single_race_opt` 専用予測モデル再最適化（進行中）
 - `P2-8`: UI 分前バケット + オッズ帯補正の運用化（完了）
@@ -162,6 +162,23 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 - `P3-5` は pure-student 系を No-Go とし、`teacher_aux_blend + dynamic weight` を維持する
 - `P3-6` は `mean_n_bets_ratio >= 0.5` と `additional_stop_weeks <= 0` を監査基準とする
 
+### P4（中長期・設計拡張）
+
+**詳細タスクの正本は `docs/spec/future-work-track.md`** とする。P0〜P3 が安定運用を阻害しないタイミングで切り出す。
+
+| ID     | 概要                                                                                                                       |
+| ------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `P4-1` | LightGBM 主軸の **XGBoost・CatBoost アンサンブル**と **合成比率の最適化**（`future-work-track.md` §3。**旧 P2-4 を包含**） |
+| `P4-2` | **JRA 8 券種**を設計中心に据えた推奨・ポートフォリオ・API 契約（現行は API 7 種・optimization-design は 5 種中心）（§4）   |
+| `P4-3` | **再学習プロトコル**の明確化・チェックリスト正本化・バッチ実行の容易化（§5）                                               |
+| `P4-4` | テキスト関連特徴を **グループ一括ではなく列単位**で採否（§6）                                                              |
+
+#### P4 着手前の推奨条件
+
+1. 週次 `recommended_action` が連続で `stop` に落ちていないこと
+2. 主レーン TOML と確定オッズの版が記録済みであること
+3. トラックごとに `future-work-track.md` のタスク ID（T1-x … T4-x）を issue または execution-backlog 詳細ログへ紐付けること
+
 ## 現在地サマリ（2026-04-04 時点）
 
 - 第1段（Stage1）は本番反映・推論バンドル化・整合テストを完了済みである
@@ -177,15 +194,67 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 
 ### 実施済み（整理）
 
-| 項目                           | 内容                                                                                                                                 |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| 確定オッズ strict エクスポート | `scripts/export_confirmed_odds_for_predictions.py`、タスク `analysis:export-confirmed-odds-for-predictions`                          |
-| 単レース連系払戻エクスポート   | `scripts/export_settlement_payouts_supplement.py`、タスク `analysis:export-settlement-payouts-supplement`（DB `payouts` → 補助 CSV） |
-| カレンダー端                   | 2026-03-29 まで（設定ファイル群の `test_end` 同期）                                                                                  |
-| Stage1                         | 例: `artifacts/backtest/unified_opt_best_t67_fsd21/20260404-184651/`（predictions 最大日が端と整合）                                 |
-| メタ run                       | primary / stepe それぞれ `meta-model-run` 完了（週次・stepe 用 TOML は運用正本を参照）                                               |
-| 10 週 shadow 判定              | 2026w04〜w13、レポート上 **候補(維持可)**（週次比較スクリプトの閾値に従う）。2026w08 は ROI・枚数で単週劣化の例として観測            |
-| テスト                         | `run_weekly_shadow_batch` 既定週範囲のユニットテスト追加                                                                             |
+| 項目                                   | 内容                                                                                                                                                              |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 確定オッズ strict エクスポート         | `scripts/export_confirmed_odds_for_predictions.py`、タスク `analysis:export-confirmed-odds-for-predictions`                                                       |
+| 単レース連系払戻エクスポート           | `scripts/export_settlement_payouts_supplement.py`、タスク `analysis:export-settlement-payouts-supplement`（DB `payouts` → 補助 CSV）                              |
+| カレンダー端（Stage1 正本）            | `configs/backtest/unified_opt_best_t67_fsd21.toml` 等の `test_end = "2026-04-05"`。旧 2026-03-29 より 1 週強延長                                                  |
+| Stage1 再実行                          | 例: `artifacts/backtest/unified_opt_best_t67_fsd21/20260407-023107/`（`predictions.csv` ユニークレース **9399**、`race_date` 最大 **2026-04-05**）                |
+| 確定オッズ（延長後）                   | `artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv`（`--strict`、`missing_keys=0`）                                             |
+| 連系補助（延長後・predictions と一致） | `artifacts/backtest/settlement_payouts_supplement_t67_20260407.csv`（**9399** レースすべてに行あり。旧 `*_20260405.csv` は最大 **2026-03-29** で 48 レース欠け）  |
+| メタ系 TOML                            | `meta_model_t67_fsd21_*` / `unified_opt_p24_stepe_*` 等の `test_end` を **2026-04-05** に同期（**メタ CSV の再生成・`meta-model-run` は未実施であれば残タスク**） |
+| 単体実験スクリプト                     | `run_single_race_opt_experiments.py`: `--race-date-lte` / `--race-date-gte`、Optuna `composite` / 複合重み CLI、`_summary_float` 系で型整合                       |
+| Optuna 目的の比較実験                  | 全期間・`expected_profit` 100 trial と `composite` 100 trial（ログ・JSON は `artifacts/backtest/single_race_or_hit_optuna_*_20260405.*`）                         |
+| 運用 OR 重み                           | `best_portfolio_config.toml` に `single_race_objective_or_hit_weight = 3520`（複合最適付近を丸め）。`get_single_race_option_presets()` が全プリセットに同値を反映 |
+| 10 週 shadow 判定                      | 2026w04〜w13、レポート上 **候補(維持可)**（週次比較スクリプトの閾値に従う）。2026w08 は ROI・枚数で単週劣化の例として観測                                         |
+| テスト                                 | `run_weekly_shadow_batch` 既定週範囲のユニットテスト、`test_run_single_race_opt_experiments.py`・`test_prediction_api.py` 拡張                                    |
+
+### 2026-04-07 追補: 単体レース・学習窓／ホールドアウト（詳細記録）
+
+以下は作業ログの正本とする。仕様の節は `optimization-design.md` §6.3・§6.6 を参照すること。
+
+#### 実施内容（時系列の要約）
+
+1. **Stage1**: `profitability_runner` を `test_end=2026-04-05` で再実行。ログ例: `artifacts/backtest/profitability_runner_extend_test_end_20260405.log`。`unified_opt_best_t67_fsd21_last_run.log` を同期コピーした。
+2. **確定オッズ**: 上記 run の `predictions.csv` に対し `--strict` でエクスポート（欠損 0）。
+3. **連系補助**: **同じ** `predictions.csv` を `--predictions-path` に渡して `export_settlement_payouts_supplement.py` を再実行。これにより **2026-04-04・04-05** のレースも補助に含まり、予測 9399 レースと **1 件ずつ対応**した。
+4. **学習窓スモーク**: `--race-date-lte 2026-01-31`、`composite`、Optuna **3 trial**。8769 レース、wall **約 235 s**（**約 78 s/trial** の目安）。成果物: `single_race_or_hit_optuna_smoke_train_lte20260131_t3_20260407.*`。
+5. **学習窓本番（バックグラウンド起動）**: 同条件で Optuna **100 trial**。成果物予定: `single_race_or_hit_optuna_train_lte20260131_composite_t100_20260407.json` / `.log`。所要目安 **約 2.2 h**（78 s×100）。
+6. **ホールドアウト（先行完了）**: `--race-date-gte 2026-02-01`、`--objective-or-hit-weights 3520`（運用値）、630 レース、**約 8.5 s**。成果物: `single_race_opt_holdout_gte20260201_w3520_20260407.json`。`n_races_settlement_ok=610`、空券スキップ 20。補助 CSV は `settlement_payouts_supplement_t67_20260407.csv` を使用した。
+
+#### コマンドテンプレート（再現用）
+
+学習窓 Optuna（`N` を trial 数に置換）:
+
+```bash
+uv run python scripts/run_single_race_opt_experiments.py \
+  --predictions artifacts/backtest/unified_opt_best_t67_fsd21/20260407-023107/predictions.csv \
+  --lgbm-weights 1.0 --selector-modes greedy --with-settlement \
+  --settlement-payouts-csv artifacts/backtest/settlement_payouts_supplement_t67_20260407.csv \
+  --or-hit-weight-optuna-trials N --or-hit-weight-max 4000 --or-hit-optuna-seed 42 \
+  --or-hit-optuna-score composite --race-date-lte 2026-01-31 \
+  --output-json artifacts/backtest/single_race_or_hit_optuna_train_lte20260131_composite_tN_20260407.json
+```
+
+学習完了後、ホールドアウトを **学習の `best_objective_or_hit_weight`** で再評価する例:
+
+```bash
+uv run python scripts/run_single_race_opt_experiments.py \
+  --predictions artifacts/backtest/unified_opt_best_t67_fsd21/20260407-023107/predictions.csv \
+  --lgbm-weights 1.0 --selector-modes greedy --with-settlement \
+  --settlement-payouts-csv artifacts/backtest/settlement_payouts_supplement_t67_20260407.csv \
+  --objective-or-hit-weights <学習JSONのbest_w> \
+  --race-date-gte 2026-02-01 \
+  --output-json artifacts/backtest/single_race_opt_holdout_gte20260201_w_best_train_20260407.json
+```
+
+補助 CSV の再生成（`predictions` 延長時は必須）:
+
+```bash
+uv run task analysis:export-settlement-payouts-supplement -- \
+  --predictions-path artifacts/backtest/unified_opt_best_t67_fsd21/<RUN>/predictions.csv \
+  --output-path artifacts/backtest/settlement_payouts_supplement_t67_<RUN>.csv
+```
 
 ### 残タスク（P0 近傍）
 
@@ -193,9 +262,20 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 - [x] （任意・**方針記録済み**）**補正係数**: P0-B.3 および `operations-guide.md` §3.7.1 を正本とする（補正対象外・暗黙適用禁止）
 - [x] （任意・**方針記録済み**）**ゲート付き shadow**: P0-B.3 を正本とする（平常は軽量監査、必要時のみ §3.6.3）
 
+### 残タスク（単体レース OR 重み・カレンダー延長に伴う作業）
+
+- [ ] **学習窓 Optuna 100 trial の完了確認**: `single_race_or_hit_optuna_train_lte20260131_composite_t100_20260407.log` 末尾の `利益…` 相当ログと JSON の `or_hit_optuna[0].best_objective_or_hit_weight` / `best_value` を記録する
+- [ ] **ホールドアウトの再実行**: 上記 `best_w` を `--objective-or-hit-weights` に指定し、`w=3520` 結果（`single_race_opt_holdout_gte20260201_w3520_20260407.json`）と `summary` を並べて比較する
+- [ ] **メタ層の再整合（未実施なら）**: `test_end=2026-04-05` に合わせ `build_meta_dataset` → `confirmed_odds` パス更新 → `analysis:meta-model-run`（primary / stepe）。週次パイプライン入力 CSV の日付端と突合する
+- [ ] **`check-backtest-data-readiness`**: `optimization-design.md` §6.5 の例では `--end-date 2026-04-05` とした。運用上の監査 JSON を同端に揃えて再実行する
+- [ ] **P0-A の確定オッズ正本表記**: テンプレの `full_confirmed_odds_t67_run_20260405.csv` を、実際の正本パス（例: `full_confirmed_odds_t67_run_20260407_test_end_20260405.csv`）に更新するか、シンボリックな「最新」を運用ルールで定義する
+- [ ] **バックエンド再起動**: `single_race_objective_or_hit_weight` 変更後は `_portfolio_params_cache` のため API プロセスの再起動が必要である
+
 ## 詳細実施ログ（転記統合）
 
-### P2-4 CatBoost アンサンブル推論バンドル設計
+### P2-4 → P4-1 継承: CatBoost 脚の実施ログ（履歴正本）
+
+以下は **P2-4 当時**の LGBM+CatBoost 2 モデル切り分けの記録である。**未完了の「推論バンドル化」含む前向き作業は P4-1（`future-work-track.md` §3）**へ移した。
 
 - StepA（ranking-only）で基準線を固定し、`best_roi=1.381`, `best_n_bets=170` を確認した
 - StepB（`ensemble_mode=blend`）は `best_n_bets=90` となり件数不足で不採用とした

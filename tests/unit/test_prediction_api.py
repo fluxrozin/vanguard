@@ -1010,6 +1010,7 @@ def test_fetch_single_race_option_presets_endpoint(monkeypatch) -> None:
             single_race_max_share_per_bet_type=0.55,
             single_race_min_total_expected_profit_jpy=80,
             single_race_cover_pass_extra_budget_jpy=400,
+            single_race_objective_or_hit_weight=3520.0,
         ),
     )
     client = TestClient(app)
@@ -1033,7 +1034,11 @@ def test_fetch_single_race_option_presets_endpoint(monkeypatch) -> None:
     assert body["standard"]["min_expected_return_index"] == 1.04
     assert body["standard"]["max_share_per_bet_type"] == 0.55
     assert body["standard"]["min_total_expected_profit_jpy"] == 80
-    assert body["standard"]["objective_or_hit_weight"] == 0.0
+    assert body["standard"]["objective_or_hit_weight"] == 3520.0
+    assert body["conservative"]["objective_or_hit_weight"] == 3520.0
+    assert body["diversify"]["objective_or_hit_weight"] == 3520.0
+    assert body["aggressive"]["objective_or_hit_weight"] == 3520.0
+    assert body["gamble"]["objective_or_hit_weight"] == 3520.0
 
 
 def test_fetch_single_race_option_presets_can_use_env_profile(monkeypatch) -> None:

@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import importlib.util
 import sys
+from datetime import date
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
 import pytest
 
 from vanguard.analysis.portfolio_simulator import PortfolioParams
@@ -84,6 +86,43 @@ def test_parse_optional_objective_or_hit_weights() -> None:
     assert mod._parse_optional_objective_or_hit_weights("0,1000", max_bound=5000.0) == [0.0, 1000.0]
     with pytest.raises(ValueError, match="以下"):
         mod._parse_optional_objective_or_hit_weights("6000", max_bound=5000.0)
+
+
+def test_parse_optional_iso_date() -> None:
+    mod = _load_script_module()
+    assert mod._parse_optional_iso_date(None) is None
+    assert mod._parse_optional_iso_date("") is None
+    assert mod._parse_optional_iso_date("  2026-01-31  ") == date(2026, 1, 31)
+    with pytest.raises(ValueError, match="YYYY-MM-DD"):
+        mod._parse_optional_iso_date("31-01-2026")
+
+
+def test_filter_predictions_by_race_date_lte_gte() -> None:
+    mod = _load_script_module()
+    df = pd.DataFrame(
+        {
+            "race_id": ["a", "a", "b", "b"],
+            "horse_number": [1, 2, 1, 2],
+            "race_date": ["2026-01-15", "2026-01-15", "2026-02-10", "2026-02-10"],
+            "pred_proba": [0.5, 0.5, 0.5, 0.5],
+            "odds": [2.0, 3.0, 2.0, 3.0],
+        }
+    )
+    out_lte = mod._filter_predictions_by_race_date(df, lte=date(2026, 1, 31), gte=None)
+    assert set(out_lte["race_id"].unique()) == {"a"}
+    out_gte = mod._filter_predictions_by_race_date(df, lte=None, gte=date(2026, 2, 1))
+    assert set(out_gte["race_id"].unique()) == {"b"}
+    out_band = mod._filter_predictions_by_race_date(
+        df, lte=date(2026, 2, 28), gte=date(2026, 2, 1)
+    )
+    assert len(out_band) == 2
+
+
+def test_filter_predictions_by_race_date_rejects_bad_interval() -> None:
+    mod = _load_script_module()
+    df = pd.DataFrame({"race_id": ["a"], "race_date": ["2026-02-15"]})
+    with pytest.raises(ValueError, match="race-date-lte"):
+        mod._filter_predictions_by_race_date(df, lte=date(2026, 1, 31), gte=date(2026, 2, 1))
 
 
 def test_optuna_scalar_score_modes() -> None:

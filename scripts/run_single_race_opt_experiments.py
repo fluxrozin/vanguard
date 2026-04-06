@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 from dataclasses import asdict, dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pandas as pd
@@ -78,6 +78,24 @@ def _parse_args() -> argparse.Namespace:
         type=int,
         default=0,
         help="評価レース数上限(0 は全件)",
+    )
+    parser.add_argument(
+        "--race-date-lte",
+        default=None,
+        metavar="YYYY-MM-DD",
+        help=(
+            "race_date がこの日付以前の行のみ残す(学習・Optuna 窓。例: 2026-01-31 で 2 月以降を除外)。"
+            "predictions に race_date 列が必要"
+        ),
+    )
+    parser.add_argument(
+        "--race-date-gte",
+        default=None,
+        metavar="YYYY-MM-DD",
+        help=(
+            "race_date がこの日付以降の行のみ残す(ホールドアウト窓。例: 2026-02-01)。"
+            "両方指定時は gte <= race_date <= lte の交差"
+        ),
     )
     parser.add_argument(
         "--portfolio-config-path",
@@ -303,6 +321,54 @@ def _apply_single_race_cover_override(params: PortfolioParams, override_raw: str
     if override_raw is None:
         return params
     return params.model_copy(update={"single_race_cover_pass_enabled": override_raw == "true"})
+
+
+def _parse_optional_iso_date(raw: str | None) -> date | None:
+    """CLI の YYYY-MM-DD を date に変換する。未指定・空は None."""
+    if raw is None or not str(raw).strip():
+        return None
+    token = str(raw).strip()
+    try:
+        return date.fromisoformat(token)
+    except ValueError as e:
+        msg = f"日付は YYYY-MM-DD 形式であること: {raw!r}"
+        raise ValueError(msg) from e
+
+
+def _filter_predictions_by_race_date(
+    df: pd.DataFrame,
+    *,
+    lte: date | None,
+    gte: date | None,
+) -> pd.DataFrame:
+    """race_date で行を絞り込む。lte / gte は両方指定可(閉区間 gte .. lte)."""
+    if lte is None and gte is None:
+        return df
+    if "race_date" not in df.columns:
+        msg = "--race-date-lte / --race-date-gte には predictions に race_date 列が必要である"
+        raise ValueError(msg)
+    if lte is not None and gte is not None and lte < gte:
+        msg = (
+            "両方指定時は race_date が閉区間 [gte, lte] となるため、"
+            "--race-date-lte は --race-date-gte 以上の日付である必要がある"
+        )
+        raise ValueError(msg)
+    d = pd.to_datetime(df["race_date"], errors="coerce")
+    if bool(d.isna().any()):
+        n_bad = int(d.isna().sum())
+        msg = f"race_date を日付に解釈できない行がある: {n_bad} 行"
+        raise ValueError(msg)
+    norm = d.dt.normalize()
+    mask = pd.Series(True, index=df.index)
+    if lte is not None:
+        mask &= norm <= pd.Timestamp(lte).normalize()
+    if gte is not None:
+        mask &= norm >= pd.Timestamp(gte).normalize()
+    out = df.loc[mask].copy()
+    if out.empty:
+        msg = "race_date フィルタ後に行が0件になった。--race-date-lte / --race-date-gte を確認すること"
+        raise ValueError(msg)
+    return out
 
 
 def _load_predictions(path: Path, *, require_settlement_columns: bool) -> pd.DataFrame:
@@ -619,6 +685,8 @@ def main() -> None:
     args = _parse_args()
     weights = _parse_float_list(args.lgbm_weights)
     modes = _parse_selector_modes(args.selector_modes)
+    race_date_lte = _parse_optional_iso_date(args.race_date_lte)
+    race_date_gte = _parse_optional_iso_date(args.race_date_gte)
     params = _apply_single_race_cover_override(
         _load_params(Path(args.portfolio_config_path)),
         args.single_race_cover_pass_enabled,
@@ -651,6 +719,17 @@ def main() -> None:
 
     for pred_path in [Path(path) for path in args.predictions]:
         df = _load_predictions(pred_path, require_settlement_columns=bool(args.with_settlement))
+        if race_date_lte is not None or race_date_gte is not None:
+            n_races_before = int(df["race_id"].nunique())
+            df = _filter_predictions_by_race_date(df, lte=race_date_lte, gte=race_date_gte)
+            logger.info(
+                "predictions を race_date で絞り込み",
+                predictions_path=str(pred_path),
+                race_date_lte=race_date_lte.isoformat() if race_date_lte else None,
+                race_date_gte=race_date_gte.isoformat() if race_date_gte else None,
+                n_unique_races_before=n_races_before,
+                n_unique_races_after=int(df["race_id"].nunique()),
+            )
         if optuna_trials > 0:
             block = _run_or_hit_optuna_study(
                 df=df,
@@ -732,6 +811,8 @@ def main() -> None:
     payload = {
         "generated_at": datetime.now(UTC).isoformat(),
         "portfolio_config_path": str(args.portfolio_config_path),
+        "race_date_lte": race_date_lte.isoformat() if race_date_lte else None,
+        "race_date_gte": race_date_gte.isoformat() if race_date_gte else None,
         "single_race_cover_pass_enabled_override": args.single_race_cover_pass_enabled,
         "single_race_cover_pass_enabled_effective": params.single_race_cover_pass_enabled,
         "weights": weights,

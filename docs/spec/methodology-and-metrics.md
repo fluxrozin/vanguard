@@ -81,6 +81,19 @@
 - テキスト特徴は運用指標悪化時に即時ロールバック可能であること
 - 文書同期ルールに従って正本反映すること
 
+### 5.3 列単位採否（中長期・P4-4）
+
+**意図**: テキスト関連特徴を `include_structured_comment` 等の**グループ一括**ではなく、**可能な限り 1 列ずつ**有効・無効を判断する運用へ移行する。ここでいう「独立」は**統計的な列間独立の仮定**ではなく、**採否の単位を列に下げる**ことである。
+
+**プロトコル（計画）**
+
+1. 対象列リストを `artifacts/feature_exploration/feature_column_inventory*.csv` から固定する
+2. 段階 1: 単列スクリーニング（walk-forward・既存 Stage A/B 契約に準拠）
+3. 段階 2: 上位列の少数組み合わせのみ検証（組み合わせ爆発を避ける）
+4. 列間相関が高い場合、単列 ablation は相互作用を過小評価しうる旨を証跡に必ず記載する
+
+実装タスクと完了条件の正本は `docs/spec/future-work-track.md` §6 とする。
+
 ## 6. 研究トラック管理
 
 - 研究結果は `docs/history/results-history.md` に要約し、詳細は `docs/analysis/evidence` へ保持する
@@ -99,6 +112,7 @@
 
 - `docs/spec/system-design.md`
 - `docs/spec/optimization-design.md`
+- `docs/spec/future-work-track.md`（列単位テキスト採否の進捗反映時）
 - `docs/guide/strategy-and-roadmap.md`
 - `docs/README.md`
 

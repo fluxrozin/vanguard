@@ -180,6 +180,7 @@ def get_race_detail(race_id: str) -> RaceDetail | None:
             weight_diff=_format_weight_diff(row.get("weight_diff"), row.get("weight_diff_sign")),
             odds=row.get("odds"),
             popularity=row.get("popularity"),
+            finish_position=row.get("finish_position"),
         )
         for row in entry_rows
     ]
@@ -206,6 +207,7 @@ def get_race_detail(race_id: str) -> RaceDetail | None:
         weather=WEATHER_NAMES.get(info.get("weather_cd") or "", "不明"),
         grade=GRADE_NAMES.get(info.get("grade_cd") or "", ""),
         starter_count=info.get("starter_count") or 0,
+        data_division=info.get("data_division"),
         entries=entries,
         db_data_timestamp=db_data_timestamp_max,
         db_data_timestamp_min=db_data_timestamp_min,

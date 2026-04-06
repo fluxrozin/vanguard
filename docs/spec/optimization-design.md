@@ -35,8 +35,16 @@
 
 ### 4.1 券種別モデル
 
-- `win` / `show` / `wide` / `quinella` / `exacta` を主対象とする
-- 連系券種は tail risk 管理を優先する
+**現状（正本）**
+
+- `win` / `show` / `wide` / `quinella` / `exacta` を**主対象**とする
+- `trio` / `trifecta` および API 上のその他連系は、tail risk 管理を優先する
+- API の `BetType` は 7 種（枠連に相当する値は未登録）。詳細は `docs/spec/api-and-data-contract.md` を参照すること
+
+**中長期目標（M6 / P4-2）**
+
+- JRA 発売 **8 券種すべて**（単勝・複勝・**枠連**・馬連・ワイド・馬単・三連複・三連単）を、推奨・EV 評価・ポートフォリオ制約の**第一級**として扱う設計へ移行する
+- タスク分解・データ調査・契約変更手順は `docs/spec/future-work-track.md` §4 を正本とする。移行完了まで本節の「現状」を運用判定に用いる
 
 ### 4.2 候補生成と選抜
 
@@ -105,7 +113,7 @@ UI の単体レース最適化に乗る推論〜選抜の**系統を頭から採
 
    ```bash
    uv run task analysis:check-backtest-data-readiness -- \
-     --start-date 2025-01-01 --end-date 2026-03-29 \
+     --start-date 2025-01-01 --end-date 2026-04-05 \
      --output-json artifacts/monitoring/backtest_readiness_t30_window.json
    ```
 
@@ -178,6 +186,45 @@ UI の単体レース最適化に乗る推論〜選抜の**系統を頭から採
    ```
 
 採否判断は Stage1 のシナリオ指標・メタの ROI/DD・単体レース実験の `summary` を**別々に**見たうえで総合する。同一数値を UI の「その場の予測」と突き合わせることは、t6 一致でも分前補正・フォールバックの有無でずれ得る点に留意すること。
+
+### 6.6 単体レース実験スクリプト拡張（`run_single_race_opt_experiments.py`・2026-04 追補）
+
+本節は `scripts/run_single_race_opt_experiments.py` に対する拡張と、学習窓・ホールドアウトでの `objective_or_hit_weight` 検証手順の正本とする。
+
+#### 6.6.1 `race_date` による行フィルタ
+
+- **目的**: 同一 `predictions.csv` のまま、時系列で**学習（Optuna）用**と**ホールドアウト評価用**に分割する。
+- **CLI**:
+  - `--race-date-lte YYYY-MM-DD` … `race_date` がこの日付**以前**の行のみ残す（例: 学習・Optuna を 2026-01 以前に限定するなら `2026-01-31`）。
+  - `--race-date-gte YYYY-MM-DD` … この日付**以降**の行のみ残す（例: ホールドアウトを 2026-02-01 以降にするなら `2026-02-01`）。
+- **両方指定時**: 閉区間 `gte ≤ race_date ≤ lte`。**`lte < gte` はエラー**とする。フィルタ後 0 行もエラーとする。
+- **前提**: `predictions.csv` に **`race_date` 列**が必須である。
+- **出力 JSON**: トップレベルに `race_date_lte` / `race_date_gte`（ISO 文字列または `null`）を記録する。絞り込み時は structlog で `n_unique_races_before` / `n_unique_races_after` を出す。
+- **補助払戻 CSV**: `race_id` 集合が `predictions` と一致しないと、連系決済がスキップされ `summary` の実現・的中が歪む。**`predictions` を延長したら必ず** `analysis:export-settlement-payouts-supplement` を**同じ** `predictions.csv` 入力で再実行し、補助を作り直すこと（§6.3 参照）。
+
+#### 6.6.2 Optuna 目的（`--or-hit-optuna-score`）
+
+`objective_or_hit_weight` を `[0, or_hit_weight_max]` で探索するときの最大化スカラーである。
+
+| 値                     | 意味                                                                                                                                                                                                             |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `composite`（既定）    | `w_exp * (mean_expected_profit_sum * gate_pass_rate) + w_real * mean_realized_profit_jpy + w_hit * ticket_hit_rate_settlement_cohort`。決済コホートが空の項は 0。重みは `--or-hit-optuna-composite-w-*` で指定。 |
+| `expected_profit`      | `mean_expected_profit_sum * max(gate_pass_rate, ε)` のみ。                                                                                                                                                       |
+| `realized_profit`      | `mean_realized_profit_jpy`（決済不可時は大きな負値）。                                                                                                                                                           |
+| `composite_settlement` | 決済あり: `mean_realized_profit_jpy + hit_bonus * ticket_hit_rate`、なければ期待×ゲートにフォールバック。`hit_bonus` は `--or-hit-optuna-hit-bonus`。                                                            |
+
+#### 6.6.3 運用 TOML と API プリセットの整合（`single_race_objective_or_hit_weight`）
+
+- 複合目的 Optuna で得た **OR 的中（独立近似）目的の重み**を運用に載せる場合、`artifacts/portfolio_opt/best_portfolio_config.toml` に `single_race_objective_or_hit_weight` を記載する（`portfolio_optimizer` 再生成で消える場合があるため、再最適化後は再追記すること）。
+- `get_single_race_option_presets()` は各プリセットの `objective_or_hit_weight` を **`PortfolioParams.single_race_objective_or_hit_weight`** と同期させる。API 取得の単体モードフォームとサーバ既定がずれないようにする。
+
+#### 6.6.4 推奨ワークフロー（未使用期間の検証）
+
+1. **カレンダー端**: Stage1 の `[period].test_end` を延長する場合は `unified_opt_best_t67_fsd21.toml` 系と、メタ・関連 TOML の `test_end` を揃え、`profitability_runner` で `predictions.csv` を再生成する。
+2. **確定オッズ**: 新 `predictions.csv` 全体に対し `export_confirmed_odds_for_predictions.py --strict` で欠損ゼロを確認する。
+3. **連系補助**: 同じ `predictions.csv` から `export_settlement_payouts_supplement.py` で補助 CSV を出力し、**予測のユニーク `race_id` 件数と補助側の件数が一致**することを確認する（延長直後のみ補助に無い `race_id` が残らないこと）。
+4. **学習**: `--race-date-lte 2026-01-31` と `composite` で Optuna。試行数はスモーク（例: 3 trial）で秒/trial を測り、本番 trial 数を決める。
+5. **ホールドアウト**: `--race-date-gte 2026-02-01` で、運用重みまたは学習で得た `best_objective_or_hit_weight` を `--objective-or-hit-weights` で固定評価し、`summary` を比較する。ホールドアウトで再度 100 trial するのは過学習しやすいため、原則は固定重みの比較とする。
 
 ## 7. 段階導入計画
 

@@ -1,0 +1,2744 @@
+{
+  "generated_at": "2026-04-06T20:37:43.635227+00:00",
+  "portfolio_config_path": "artifacts/portfolio_opt/best_portfolio_config.toml",
+  "race_date_lte": "2026-01-31",
+  "race_date_gte": null,
+  "single_race_cover_pass_enabled_override": null,
+  "single_race_cover_pass_enabled_effective": false,
+  "weights": [
+    1.0
+  ],
+  "selector_modes": [
+    "greedy"
+  ],
+  "objective_or_hit_weights_grid": null,
+  "or_hit_weight_max": 4000.0,
+  "or_hit_optuna_trials": 100,
+  "or_hit_optuna_score": "composite",
+  "or_hit_optuna_hit_bonus": 5000.0,
+  "or_hit_optuna_composite_w_expected": 1.0,
+  "or_hit_optuna_composite_w_realized": 1.0,
+  "or_hit_optuna_composite_w_hit": 5000.0,
+  "cover_pass": false,
+  "with_settlement": true,
+  "settlement_payouts_csv": "artifacts/backtest/settlement_payouts_supplement_t67_20260407.csv",
+  "runs": [],
+  "or_hit_optuna": [
+    {
+      "lgbm_weight": 1.0,
+      "selector_mode": "greedy",
+      "n_trials": 100,
+      "or_hit_weight_max": 4000.0,
+      "score_mode": "composite",
+      "hit_bonus": 5000.0,
+      "composite_w_expected": 1.0,
+      "composite_w_realized": 1.0,
+      "composite_w_hit": 5000.0,
+      "best_value": 602.811238907727,
+      "best_objective_or_hit_weight": 3516.2479352000773,
+      "trials": [
+        {
+          "trial": 0,
+          "objective_or_hit_weight": 1498.1604753894499,
+          "value": 596.2758584597552,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 987.9786712720651,
+            "median_objective_score": 1029.2398692481484,
+            "p10_objective_score": 230.7716193698585,
+            "mean_expected_profit_sum": 201.78817881172313,
+            "mean_expected_profit_p10": 25.746869540426502,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5978088971759857,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -148.9500058268267,
+            "mean_realized_total_stake_jpy": 695.1520801771355,
+            "mean_realized_total_return_jpy": 546.2020743503089,
+            "mean_expected_minus_realized_profit_jpy": 355.1591352989162,
+            "ticket_hit_rate_settlement_cohort": 0.10955277093273214,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5247705471978695
+          }
+        },
+        {
+          "trial": 1,
+          "objective_or_hit_weight": 3802.8572256396646,
+          "value": 600.3232601859149,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2200.431548638679,
+            "median_objective_score": 2331.340266478555,
+            "p10_objective_score": 388.56156308116545,
+            "mean_expected_profit_sum": 196.60959858592767,
+            "mean_expected_profit_p10": 24.686275516022352,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5975982558261039,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.69956881482344,
+            "mean_realized_total_stake_jpy": 701.9927747348794,
+            "mean_realized_total_return_jpy": 554.2932059200559,
+            "mean_expected_minus_realized_profit_jpy": 348.61666122829513,
+            "ticket_hit_rate_settlement_cohort": 0.11112567503801185,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5269253698357546
+          }
+        },
+        {
+          "trial": 2,
+          "objective_or_hit_weight": 2927.9757672456203,
+          "value": 599.908322348807,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1739.6526578333744,
+            "median_objective_score": 1836.1288071084114,
+            "p10_objective_score": 330.1687831535234,
+            "mean_expected_profit_sum": 198.20504276428326,
+            "mean_expected_profit_p10": 24.967069791310298,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976779837539331,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -148.36499242512528,
+            "mean_realized_total_stake_jpy": 700.4428388299732,
+            "mean_realized_total_return_jpy": 552.077846404848,
+            "mean_expected_minus_realized_profit_jpy": 350.9124833935439,
+            "ticket_hit_rate_settlement_cohort": 0.11086352435379856,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5264550452612345
+          }
+        },
+        {
+          "trial": 3,
+          "objective_or_hit_weight": 2394.6339367881465,
+          "value": 600.2510302450072,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1459.0014210994916,
+            "median_objective_score": 1536.1474399541603,
+            "p10_objective_score": 293.9921008371055,
+            "mean_expected_profit_sum": 199.37612270498343,
+            "mean_expected_profit_p10": 25.218111187136504,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5978699067306662,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.98857941964806,
+            "mean_realized_total_stake_jpy": 698.9977858058502,
+            "mean_realized_total_return_jpy": 551.0092063862021,
+            "mean_expected_minus_realized_profit_jpy": 351.73280736510895,
+            "ticket_hit_rate_settlement_cohort": 0.11062758873800661,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5260199811934544
+          }
+        },
+        {
+          "trial": 4,
+          "objective_or_hit_weight": 624.0745617697461,
+          "value": 591.0890671181278,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 530.6179050170775,
+            "median_objective_score": 533.618813748641,
+            "p10_objective_score": 163.5667294298099,
+            "mean_expected_profit_sum": 205.37021553198767,
+            "mean_expected_profit_p10": 26.72071444862584,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5948212967200309,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.54923668570098,
+            "mean_realized_total_stake_jpy": 687.5072835333877,
+            "mean_realized_total_return_jpy": 539.9580468476868,
+            "mean_expected_minus_realized_profit_jpy": 357.41888124927164,
+            "ticket_hit_rate_settlement_cohort": 0.10753421066428984,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.521167997238591
+          }
+        },
+        {
+          "trial": 5,
+          "objective_or_hit_weight": 623.9780813448106,
+          "value": 591.0890671181278,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 530.5676225072413,
+            "median_objective_score": 533.5697755756177,
+            "p10_objective_score": 163.56023158021924,
+            "mean_expected_profit_sum": 205.37021553198767,
+            "mean_expected_profit_p10": 26.72071444862584,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5948212967200309,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.54923668570098,
+            "mean_realized_total_stake_jpy": 687.5072835333877,
+            "mean_realized_total_return_jpy": 539.9580468476868,
+            "mean_expected_minus_realized_profit_jpy": 357.41888124927164,
+            "ticket_hit_rate_settlement_cohort": 0.10753421066428984,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.521167997238591
+          }
+        },
+        {
+          "trial": 6,
+          "objective_or_hit_weight": 232.33444867279783,
+          "value": 566.3686333861303,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 327.7401491356566,
+            "median_objective_score": 308.9976229753694,
+            "p10_objective_score": 119.33422941737523,
+            "mean_expected_profit_sum": 208.55430721861097,
+            "mean_expected_profit_p10": 27.997585927699852,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5944765495398406,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -149.95688148234473,
+            "mean_realized_total_stake_jpy": 679.4662626733481,
+            "mean_realized_total_return_jpy": 529.5093811910034,
+            "mean_expected_minus_realized_profit_jpy": 363.0803775783708,
+            "ticket_hit_rate_settlement_cohort": 0.1024484873905521,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5129925527526824
+          }
+        },
+        {
+          "trial": 7,
+          "objective_or_hit_weight": 3464.704583099741,
+          "value": 602.4225821662931,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2022.2857447382823,
+            "median_objective_score": 2138.491671251262,
+            "p10_objective_score": 366.20545138566,
+            "mean_expected_profit_sum": 197.13892462082336,
+            "mean_expected_profit_p10": 24.7781809784468,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976241735735407,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.38037524764013,
+            "mean_realized_total_stake_jpy": 701.5149749446451,
+            "mean_realized_total_return_jpy": 555.134599697005,
+            "mean_expected_minus_realized_profit_jpy": 347.83839063046264,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5267828111580495
+          }
+        },
+        {
+          "trial": 8,
+          "objective_or_hit_weight": 2404.4600469728352,
+          "value": 599.9449836579977,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1464.1696202057387,
+            "median_objective_score": 1542.0472795293076,
+            "p10_objective_score": 294.62178242640937,
+            "mean_expected_profit_sum": 199.34856197970123,
+            "mean_expected_profit_p10": 25.21429079712624,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5978679155894345,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -148.13658081808646,
+            "mean_realized_total_stake_jpy": 699.0327467661111,
+            "mean_realized_total_return_jpy": 550.8961659480248,
+            "mean_expected_minus_realized_profit_jpy": 351.85264421396107,
+            "ticket_hit_rate_settlement_cohort": 0.11060137366958528,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5260312226100079
+          }
+        },
+        {
+          "trial": 9,
+          "objective_or_hit_weight": 2832.290311184182,
+          "value": 601.5416989736841,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1689.2900921389592,
+            "median_objective_score": 1782.9527069899746,
+            "p10_objective_score": 323.43415277277205,
+            "mean_expected_profit_sum": 198.43089519899647,
+            "mean_expected_profit_p10": 25.020953814574067,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977466369871433,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.214776832537,
+            "mean_realized_total_stake_jpy": 700.233073068407,
+            "mean_realized_total_return_jpy": 553.0182962358699,
+            "mean_expected_minus_realized_profit_jpy": 349.99306840694555,
+            "ticket_hit_rate_settlement_cohort": 0.11091595449064122,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5263793725709683
+          }
+        },
+        {
+          "trial": 10,
+          "objective_or_hit_weight": 3915.380397504105,
+          "value": 600.7745461727332,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2259.71425980022,
+            "median_objective_score": 2395.248110273861,
+            "p10_objective_score": 396.2703097533864,
+            "mean_expected_profit_sum": 196.40279393317368,
+            "mean_expected_profit_p10": 24.65542809898506,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5975532165405583,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.5702132618576,
+            "mean_realized_total_stake_jpy": 702.1908868430253,
+            "mean_realized_total_return_jpy": 554.6206735811677,
+            "mean_expected_minus_realized_profit_jpy": 348.2759701666472,
+            "ticket_hit_rate_settlement_cohort": 0.11123053531169716,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5269759911916408
+          }
+        },
+        {
+          "trial": 11,
+          "objective_or_hit_weight": 3073.049209061286,
+          "value": 601.1288114997658,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1816.0323041057666,
+            "median_objective_score": 1917.8992526795246,
+            "p10_objective_score": 339.70979448456,
+            "mean_expected_profit_sum": 197.86140608963396,
+            "mean_expected_profit_p10": 24.897586383852207,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.597746505341442,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.5946859340403,
+            "mean_realized_total_stake_jpy": 700.8507166996853,
+            "mean_realized_total_return_jpy": 553.256030765645,
+            "mean_expected_minus_realized_profit_jpy": 349.7910115371169,
+            "ticket_hit_rate_settlement_cohort": 0.11102081476432653,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5265684953058171
+          }
+        },
+        {
+          "trial": 12,
+          "objective_or_hit_weight": 3105.128695286467,
+          "value": 600.5757528992957,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1832.923389999942,
+            "median_objective_score": 1936.512647745613,
+            "p10_objective_score": 341.7778590721769,
+            "mean_expected_profit_sum": 197.79101950051316,
+            "mean_expected_profit_p10": 24.889741931805222,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977414369819433,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.94779163267685,
+            "mean_realized_total_stake_jpy": 700.9089849667871,
+            "mean_realized_total_return_jpy": 552.9611933341102,
+            "mean_expected_minus_realized_profit_jpy": 350.0721885561123,
+            "ticket_hit_rate_settlement_cohort": 0.11099459969590521,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5265908537000519
+          }
+        },
+        {
+          "trial": 13,
+          "objective_or_hit_weight": 1568.2684695100595,
+          "value": 596.0456487496887,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1024.7636679915763,
+            "median_objective_score": 1068.4045456745414,
+            "p10_objective_score": 235.6598952131305,
+            "mean_expected_profit_sum": 201.55723799749114,
+            "mean_expected_profit_p10": 25.6873882996921,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5978552200071188,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -149.60960261041836,
+            "mean_realized_total_stake_jpy": 695.4900361263255,
+            "mean_realized_total_return_jpy": 545.8804335159073,
+            "mean_expected_minus_realized_profit_jpy": 355.58273161636174,
+            "ticket_hit_rate_settlement_cohort": 0.10968384627483878,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5249142261026659
+          }
+        },
+        {
+          "trial": 14,
+          "objective_or_hit_weight": 3495.5675614431802,
+          "value": 602.784039092535,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2038.5425034411828,
+            "median_objective_score": 2155.9313762222864,
+            "p10_objective_score": 368.29313676897624,
+            "mean_expected_profit_sum": 197.11292279621392,
+            "mean_expected_profit_p10": 24.774202987797924,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976127697646685,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -145.9934739540846,
+            "mean_realized_total_stake_jpy": 701.5382822514858,
+            "mean_realized_total_return_jpy": 555.5448082974012,
+            "mean_expected_minus_realized_profit_jpy": 347.42491784174337,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5267898698215165
+          }
+        },
+        {
+          "trial": 15,
+          "objective_or_hit_weight": 3534.186701217509,
+          "value": 602.7523311610012,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2058.886311565385,
+            "median_objective_score": 2178.3131657671165,
+            "p10_objective_score": 370.8402508445102,
+            "mean_expected_profit_sum": 197.05193864750825,
+            "mean_expected_profit_p10": 24.759934314060896,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976201419239394,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -145.96550518587577,
+            "mean_realized_total_stake_jpy": 701.5965505185876,
+            "mean_realized_total_return_jpy": 555.6310453327118,
+            "mean_expected_minus_realized_profit_jpy": 347.33462883113856,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5268070224689839
+          }
+        },
+        {
+          "trial": 16,
+          "objective_or_hit_weight": 3537.5098512790933,
+          "value": 602.7354058444437,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2060.6369742900074,
+            "median_objective_score": 2180.121980176549,
+            "p10_objective_score": 371.05942823547315,
+            "mean_expected_profit_sum": 197.04655148819705,
+            "mean_expected_profit_p10": 24.759934314060896,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976149583744521,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -145.97715883929612,
+            "mean_realized_total_stake_jpy": 701.608204172008,
+            "mean_realized_total_return_jpy": 555.6310453327118,
+            "mean_expected_minus_realized_profit_jpy": 347.3407772986831,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5268085464491281
+          }
+        },
+        {
+          "trial": 17,
+          "objective_or_hit_weight": 2048.2275584550116,
+          "value": 599.4037911614307,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1276.8548173981465,
+            "median_objective_score": 1341.478150985097,
+            "p10_objective_score": 269.9031325628515,
+            "mean_expected_profit_sum": 200.1974763370966,
+            "mean_expected_profit_p10": 25.381374729159543,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5979228776697131,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -148.0666588975644,
+            "mean_realized_total_stake_jpy": 697.750844889873,
+            "mean_realized_total_return_jpy": 549.6841859923086,
+            "mean_expected_minus_realized_profit_jpy": 352.65023540379906,
+            "ticket_hit_rate_settlement_cohort": 0.11031300791695066,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5256531856612543
+          }
+        },
+        {
+          "trial": 18,
+          "objective_or_hit_weight": 3426.0052088286084,
+          "value": 601.5146264163225,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2001.90190296763,
+            "median_objective_score": 2116.7777756048754,
+            "p10_objective_score": 363.6268616199813,
+            "mean_expected_profit_sum": 197.21732694720035,
+            "mean_expected_profit_p10": 24.794357395370053,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976409913118774,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.10290175970167,
+            "mean_realized_total_stake_jpy": 701.4683603309637,
+            "mean_realized_total_return_jpy": 554.3654585712621,
+            "mean_expected_minus_realized_profit_jpy": 348.6410371751544,
+            "ticket_hit_rate_settlement_cohort": 0.11112567503801185,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5267606048495976
+          }
+        },
+        {
+          "trial": 19,
+          "objective_or_hit_weight": 3986.692488160284,
+          "value": 601.0706557463773,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2297.2891687744827,
+            "median_objective_score": 2435.411707611836,
+            "p10_objective_score": 400.9686374669023,
+            "mean_expected_profit_sum": 196.31364351693463,
+            "mean_expected_profit_p10": 24.639707492302428,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5975535621105242,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.44901526628598,
+            "mean_realized_total_stake_jpy": 702.2375014567067,
+            "mean_realized_total_return_jpy": 554.7884861904207,
+            "mean_expected_minus_realized_profit_jpy": 348.0636685700967,
+            "ticket_hit_rate_settlement_cohort": 0.11128296544853981,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5269971364726637
+          }
+        },
+        {
+          "trial": 20,
+          "objective_or_hit_weight": 2569.409075929938,
+          "value": 600.6427808896578,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1550.9474425547999,
+            "median_objective_score": 1633.9073920690241,
+            "p10_objective_score": 305.3655335912915,
+            "mean_expected_profit_sum": 198.96432204356256,
+            "mean_expected_profit_p10": 25.13289645341544,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977316458329116,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.45600745833818,
+            "mean_realized_total_stake_jpy": 699.5921221302879,
+            "mean_realized_total_return_jpy": 552.1361146719497,
+            "mean_expected_minus_realized_profit_jpy": 350.77941265586765,
+            "ticket_hit_rate_settlement_cohort": 0.11068001887484927,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.526184457421175
+          }
+        },
+        {
+          "trial": 21,
+          "objective_or_hit_weight": 3479.1550078643404,
+          "value": 602.402264416218,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2029.8979400801477,
+            "median_objective_score": 2146.2574330115344,
+            "p10_objective_score": 367.2106515950338,
+            "mean_expected_profit_sum": 197.130070703615,
+            "mean_expected_profit_p10": 24.777833846504734,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976179533141559,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.39202890106048,
+            "mean_realized_total_stake_jpy": 701.5266285980655,
+            "mean_realized_total_return_jpy": 555.134599697005,
+            "mean_expected_minus_realized_profit_jpy": 347.8409963873674,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5267853444970728
+          }
+        },
+        {
+          "trial": 22,
+          "objective_or_hit_weight": 3522.6156096824284,
+          "value": 602.7883701369213,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2052.790866335986,
+            "median_objective_score": 2172.0149376661743,
+            "p10_objective_score": 370.0770828845162,
+            "mean_expected_profit_sum": 197.06494925305051,
+            "mean_expected_profit_p10": 24.763064317482037,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976189900240534,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -145.94219787903506,
+            "mean_realized_total_stake_jpy": 701.5732432117469,
+            "mean_realized_total_return_jpy": 555.6310453327118,
+            "mean_expected_minus_realized_profit_jpy": 347.32461717748515,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5268034105061586
+          }
+        },
+        {
+          "trial": 23,
+          "objective_or_hit_weight": 3244.8187728633056,
+          "value": 600.1960006821419,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1906.4744727908464,
+            "median_objective_score": 2015.0418963985985,
+            "p10_objective_score": 351.0449297939496,
+            "mean_expected_profit_sum": 197.52084616261828,
+            "mean_expected_profit_p10": 24.838609191469953,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977150584745522,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -148.06316280153828,
+            "mean_realized_total_stake_jpy": 701.1304043817737,
+            "mean_realized_total_return_jpy": 553.0672415802354,
+            "mean_expected_minus_realized_profit_jpy": 349.9114671949656,
+            "ticket_hit_rate_settlement_cohort": 0.11099459969590521,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5266715173495519
+          }
+        },
+        {
+          "trial": 24,
+          "objective_or_hit_weight": 3698.2401568564896,
+          "value": 601.7491815601361,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2145.3096655499735,
+            "median_objective_score": 2271.138091934033,
+            "p10_objective_score": 381.7769891642364,
+            "mean_expected_profit_sum": 196.7586463678869,
+            "mean_expected_profit_p10": 24.70404299235945,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976283204131305,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.81272578953502,
+            "mean_realized_total_stake_jpy": 701.8529308938353,
+            "mean_realized_total_return_jpy": 555.0402051043002,
+            "mean_expected_minus_realized_profit_jpy": 347.88213145321055,
+            "ticket_hit_rate_settlement_cohort": 0.11120432024327584,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5268860151143776
+          }
+        },
+        {
+          "trial": 25,
+          "objective_or_hit_weight": 2798.4360574522707,
+          "value": 601.310035774107,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1671.470641179578,
+            "median_objective_score": 1763.414429616139,
+            "p10_objective_score": 320.9337771573161,
+            "mean_expected_profit_sum": 198.51325920857568,
+            "mean_expected_profit_p10": 25.036812863496408,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976934192124066,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.26488754224448,
+            "mean_realized_total_stake_jpy": 700.1281901876238,
+            "mean_realized_total_return_jpy": 552.8633026453793,
+            "mean_expected_minus_realized_profit_jpy": 350.1273476284815,
+            "ticket_hit_rate_settlement_cohort": 0.11086352435379856,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5263502012306118
+          }
+        },
+        {
+          "trial": 26,
+          "objective_or_hit_weight": 3256.264530006708,
+          "value": 600.8299431340167,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1912.5015286878504,
+            "median_objective_score": 2021.4508974031005,
+            "p10_objective_score": 351.7794989490021,
+            "mean_expected_profit_sum": 197.50597217470636,
+            "mean_expected_profit_p10": 24.83582358307675,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977150584745522,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.54574058967486,
+            "mean_realized_total_stake_jpy": 701.1304043817737,
+            "mean_realized_total_return_jpy": 553.5846637920988,
+            "mean_expected_minus_realized_profit_jpy": 349.3788451229461,
+            "ticket_hit_rate_settlement_cohort": 0.11102081476432653,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5266757478421481
+          }
+        },
+        {
+          "trial": 27,
+          "objective_or_hit_weight": 1862.1462763331851,
+          "value": 598.6761962831624,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1179.071283832904,
+            "median_objective_score": 1237.2834366530885,
+            "p10_objective_score": 257.0636877704548,
+            "mean_expected_profit_sum": 200.71367886874216,
+            "mean_expected_profit_p10": 25.483887216330253,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5978641143198106,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -148.25078662160587,
+            "mean_realized_total_stake_jpy": 696.946742803869,
+            "mean_realized_total_return_jpy": 548.6959561822631,
+            "mean_expected_minus_realized_profit_jpy": 353.36187507283535,
+            "ticket_hit_rate_settlement_cohort": 0.11010328736958004,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5253924556832767
+          }
+        },
+        {
+          "trial": 28,
+          "objective_or_hit_weight": 2588.004676759957,
+          "value": 601.7984127891175,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1560.732148834472,
+            "median_objective_score": 1644.1891249494024,
+            "p10_objective_score": 306.55643386556716,
+            "mean_expected_profit_sum": 198.92233664043792,
+            "mean_expected_profit_p10": 25.123604515908315,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977162103744382,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.78359165598414,
+            "mean_realized_total_stake_jpy": 699.6270830905489,
+            "mean_realized_total_return_jpy": 552.8434914345647,
+            "mean_expected_minus_realized_profit_jpy": 350.06409159771584,
+            "ticket_hit_rate_settlement_cohort": 0.11078487914853458,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5262006766923415
+          }
+        },
+        {
+          "trial": 29,
+          "objective_or_hit_weight": 2072.6366626572744,
+          "value": 599.2312460214971,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1289.6854867105055,
+            "median_objective_score": 1354.8161985329527,
+            "p10_objective_score": 271.6659654721504,
+            "mean_expected_profit_sum": 200.15214961797238,
+            "mean_expected_profit_p10": 25.36862971832592,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5979028346116954,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -148.1948490851882,
+            "mean_realized_total_stake_jpy": 697.8440741172358,
+            "mean_realized_total_return_jpy": 549.6492250320475,
+            "mean_expected_minus_realized_profit_jpy": 352.73210581517304,
+            "ticket_hit_rate_settlement_cohort": 0.11031300791695066,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5256750286833537
+          }
+        },
+        {
+          "trial": 30,
+          "objective_or_hit_weight": 3682.7038657492444,
+          "value": 601.3337006706454,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2137.1244212884926,
+            "median_objective_score": 2261.763700994844,
+            "p10_objective_score": 380.7811827895669,
+            "mean_expected_profit_sum": 196.80202759721746,
+            "mean_expected_profit_p10": 24.710566199110506,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.597621984963757,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.00850716699685,
+            "mean_realized_total_stake_jpy": 701.8412772404149,
+            "mean_realized_total_return_jpy": 554.832770073418,
+            "mean_expected_minus_realized_profit_jpy": 348.12224449364874,
+            "ticket_hit_rate_settlement_cohort": 0.11115189010643317,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5268744010989102
+          }
+        },
+        {
+          "trial": 31,
+          "objective_or_hit_weight": 3478.30780689479,
+          "value": 602.402264416218,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2029.4516470255453,
+            "median_objective_score": 2145.7830465819748,
+            "p10_objective_score": 367.15477470272197,
+            "mean_expected_profit_sum": 197.130070703615,
+            "mean_expected_profit_p10": 24.777833846504734,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976179533141559,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.39202890106048,
+            "mean_realized_total_stake_jpy": 701.5266285980655,
+            "mean_realized_total_return_jpy": 555.134599697005,
+            "mean_expected_minus_realized_profit_jpy": 347.8409963873674,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5267853444970728
+          }
+        },
+        {
+          "trial": 32,
+          "objective_or_hit_weight": 3691.5192922795477,
+          "value": 601.5675100092366,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2141.76907768694,
+            "median_objective_score": 2267.081195738335,
+            "p10_objective_score": 381.3473379290743,
+            "mean_expected_profit_sum": 196.77839548409167,
+            "mean_expected_profit_p10": 24.704949823240966,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.597621984963757,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.8826477100571,
+            "mean_realized_total_stake_jpy": 701.8412772404149,
+            "mean_realized_total_return_jpy": 554.9586295303577,
+            "mean_expected_minus_realized_profit_jpy": 347.97223517072604,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5268808119926682
+          }
+        },
+        {
+          "trial": 33,
+          "objective_or_hit_weight": 3304.5151007362665,
+          "value": 601.1092162208806,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1937.9131629314593,
+            "median_objective_score": 2048.1871270385363,
+            "p10_objective_score": 354.9190289963331,
+            "mean_expected_profit_sum": 197.42638271182577,
+            "mean_expected_profit_p10": 24.82176633595621,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977121787248371,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.31965971332014,
+            "mean_realized_total_stake_jpy": 701.2352872625568,
+            "mean_realized_total_return_jpy": 553.9156275492367,
+            "mean_expected_minus_realized_profit_jpy": 349.07143106864004,
+            "ticket_hit_rate_settlement_cohort": 0.11104702983274786,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5266995995363561
+          }
+        },
+        {
+          "trial": 34,
+          "objective_or_hit_weight": 3682.97507870671,
+          "value": 601.3337006706454,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2137.267316453027,
+            "median_objective_score": 2261.9236766212557,
+            "p10_objective_score": 380.8011236923445,
+            "mean_expected_profit_sum": 196.80202759721746,
+            "mean_expected_profit_p10": 24.710566199110506,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.597621984963757,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.00850716699685,
+            "mean_realized_total_stake_jpy": 701.8412772404149,
+            "mean_realized_total_return_jpy": 554.832770073418,
+            "mean_expected_minus_realized_profit_jpy": 348.12224449364874,
+            "ticket_hit_rate_settlement_cohort": 0.11115189010643317,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5268744010989102
+          }
+        },
+        {
+          "trial": 35,
+          "objective_or_hit_weight": 2991.364088987416,
+          "value": 600.494618479511,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1773.0220689883267,
+            "median_objective_score": 1872.607769627343,
+            "p10_objective_score": 334.24179327724465,
+            "mean_expected_profit_sum": 198.01416809214277,
+            "mean_expected_profit_p10": 24.92784308358992,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977216407596154,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -148.24729052557976,
+            "mean_realized_total_stake_jpy": 700.6875655518005,
+            "mean_realized_total_return_jpy": 552.4402750262208,
+            "mean_expected_minus_realized_profit_jpy": 350.5997249737793,
+            "ticket_hit_rate_settlement_cohort": 0.11099459969590521,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5265182886611866
+          }
+        },
+        {
+          "trial": 36,
+          "objective_or_hit_weight": 1152.7439634692837,
+          "value": 594.8952879736629,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 806.894428931392,
+            "median_objective_score": 836.002451105452,
+            "p10_objective_score": 205.9684496408872,
+            "mean_expected_profit_sum": 202.99976394115635,
+            "mean_expected_profit_p10": 26.0792638841373,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.597113593949037,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -149.02575457405896,
+            "mean_realized_total_stake_jpy": 692.8446567999067,
+            "mean_realized_total_return_jpy": 543.8189022258478,
+            "mean_expected_minus_realized_profit_jpy": 356.4730136347745,
+            "ticket_hit_rate_settlement_cohort": 0.1090546846327269,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5238757990740301
+          }
+        },
+        {
+          "trial": 37,
+          "objective_or_hit_weight": 3984.0661269897423,
+          "value": 600.8619858114782,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2295.9052213700584,
+            "median_objective_score": 2433.905329023868,
+            "p10_objective_score": 400.7953167782988,
+            "mean_expected_profit_sum": 196.32009351123273,
+            "mean_expected_profit_p10": 24.64036127266507,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5975535621105242,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.5329215709125,
+            "mean_realized_total_stake_jpy": 702.2375014567067,
+            "mean_realized_total_return_jpy": 554.7045798857941,
+            "mean_expected_minus_realized_profit_jpy": 348.15416618109776,
+            "ticket_hit_rate_settlement_cohort": 0.1112567503801185,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5269955520154025
+          }
+        },
+        {
+          "trial": 38,
+          "objective_or_hit_weight": 2677.1992305534377,
+          "value": 601.7847537275661,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1607.6667128228614,
+            "median_objective_score": 1694.4021597388605,
+            "p10_objective_score": 312.8884077870266,
+            "mean_expected_profit_sum": 198.75004675561638,
+            "mean_expected_profit_p10": 25.086914585471547,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977189749341648,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.89080526745136,
+            "mean_realized_total_stake_jpy": 699.8135415452745,
+            "mean_realized_total_return_jpy": 552.9227362778231,
+            "mean_expected_minus_realized_profit_jpy": 349.99524064794315,
+            "ticket_hit_rate_settlement_cohort": 0.11083730928537723,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.52626515426571
+          }
+        },
+        {
+          "trial": 39,
+          "objective_or_hit_weight": 2285.2311586739397,
+          "value": 600.378621739174,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1401.4608726988738,
+            "median_objective_score": 1473.7795936560865,
+            "p10_objective_score": 286.42184586644726,
+            "mean_expected_profit_sum": 199.6160143687992,
+            "mean_expected_profit_p10": 25.27249697799065,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5978337699856686,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.83358582915744,
+            "mean_realized_total_stake_jpy": 698.6831371635008,
+            "mean_realized_total_return_jpy": 550.8495513343433,
+            "mean_expected_minus_realized_profit_jpy": 351.8229611933341,
+            "ticket_hit_rate_settlement_cohort": 0.11057515860116394,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5259182878582287
+          }
+        },
+        {
+          "trial": 40,
+          "objective_or_hit_weight": 3133.302658775931,
+          "value": 600.7283625380649,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1847.7563136461797,
+            "median_objective_score": 1952.2693852772736,
+            "p10_objective_score": 343.6741093517125,
+            "mean_expected_profit_sum": 197.72847188961111,
+            "mean_expected_profit_p10": 24.879135363211315,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977279597532762,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.8650506933924,
+            "mean_realized_total_stake_jpy": 700.9439459270482,
+            "mean_realized_total_return_jpy": 553.0788952336558,
+            "mean_expected_minus_realized_profit_jpy": 349.92552965854793,
+            "ticket_hit_rate_settlement_cohort": 0.11102081476432653,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5266097857272349
+          }
+        },
+        {
+          "trial": 41,
+          "objective_or_hit_weight": 3512.693030876801,
+          "value": 602.3345472194127,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2047.5636437894739,
+            "median_objective_score": 2166.1831948474082,
+            "p10_objective_score": 369.42264209973706,
+            "mean_expected_profit_sum": 197.0828726194549,
+            "mean_expected_profit_p10": 24.765808530049036,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976283204131305,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.28248455890923,
+            "mean_realized_total_stake_jpy": 701.5499359049062,
+            "mean_realized_total_return_jpy": 555.267451345997,
+            "mean_expected_minus_realized_profit_jpy": 347.68321990444,
+            "ticket_hit_rate_settlement_cohort": 0.11115189010643317,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5267983153962421
+          }
+        },
+        {
+          "trial": 42,
+          "objective_or_hit_weight": 3808.509592392379,
+          "value": 600.3073994432884,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2203.408238083082,
+            "median_objective_score": 2334.5881141920195,
+            "p10_objective_score": 388.9492363350263,
+            "mean_expected_profit_sum": 196.5933903523777,
+            "mean_expected_profit_p10": 24.685147679324896,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5975982558261039,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.69956881482344,
+            "mean_realized_total_stake_jpy": 701.9927747348794,
+            "mean_realized_total_return_jpy": 554.2932059200559,
+            "mean_expected_minus_realized_profit_jpy": 348.60009789068874,
+            "ticket_hit_rate_settlement_cohort": 0.11112567503801185,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5269291829379611
+          }
+        },
+        {
+          "trial": 43,
+          "objective_or_hit_weight": 2904.9182388956074,
+          "value": 600.583691503859,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1727.514141725372,
+            "median_objective_score": 1823.3141677593433,
+            "p10_objective_score": 328.484872531467,
+            "mean_expected_profit_sum": 198.2646573155434,
+            "mean_expected_profit_p10": 24.9820566769301,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976929584524522,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.8790350774968,
+            "mean_realized_total_stake_jpy": 700.3496096026104,
+            "mean_realized_total_return_jpy": 552.4705745251136,
+            "mean_expected_minus_realized_profit_jpy": 350.48744668453566,
+            "ticket_hit_rate_settlement_cohort": 0.11088973942221989,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5264346045729739
+          }
+        },
+        {
+          "trial": 44,
+          "objective_or_hit_weight": 3375.920406844779,
+          "value": 601.4530246174875,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1975.5202384203517,
+            "median_objective_score": 2088.4516755291534,
+            "p10_objective_score": 359.90625099682984,
+            "mean_expected_profit_sum": 197.3240494925305,
+            "mean_expected_profit_p10": 24.80407720378606,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977142521446319,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.1378627199627,
+            "mean_realized_total_stake_jpy": 701.2819018762382,
+            "mean_realized_total_return_jpy": 554.1440391562755,
+            "mean_expected_minus_realized_profit_jpy": 348.7850588509498,
+            "ticket_hit_rate_settlement_cohort": 0.11109945996959052,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5267292988669033
+          }
+        },
+        {
+          "trial": 45,
+          "objective_or_hit_weight": 3547.2424593800533,
+          "value": 602.7258824800888,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2065.764202919132,
+            "median_objective_score": 2185.4195085602014,
+            "p10_objective_score": 371.69093336595733,
+            "mean_expected_profit_sum": 197.03681947770554,
+            "mean_expected_profit_p10": 24.757958946288063,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976149583744521,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -145.97715883929612,
+            "mean_realized_total_stake_jpy": 701.608204172008,
+            "mean_realized_total_return_jpy": 555.6310453327118,
+            "mean_expected_minus_realized_profit_jpy": 347.3308320708542,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5268112921066076
+          }
+        },
+        {
+          "trial": 46,
+          "objective_or_hit_weight": 3784.247730902705,
+          "value": 600.7962651235357,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2190.6257952579417,
+            "median_objective_score": 2320.827326293573,
+            "p10_objective_score": 387.2971975851613,
+            "mean_expected_profit_sum": 196.63033185083816,
+            "mean_expected_profit_p10": 24.69000171057133,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.59760850773509,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.37792798042187,
+            "mean_realized_total_stake_jpy": 701.9694674280387,
+            "mean_realized_total_return_jpy": 554.5915394476168,
+            "mean_expected_minus_realized_profit_jpy": 348.316207901177,
+            "ticket_hit_rate_settlement_cohort": 0.11115189010643317,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5269199072576178
+          }
+        },
+        {
+          "trial": 47,
+          "objective_or_hit_weight": 3570.5324131382913,
+          "value": 602.6330660465084,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2078.0335084443605,
+            "median_objective_score": 2198.3607398528084,
+            "p10_objective_score": 373.2775223628601,
+            "mean_expected_profit_sum": 196.989605428213,
+            "mean_expected_profit_p10": 24.74811780134565,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.597617031794247,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.0237734529775,
+            "mean_realized_total_stake_jpy": 701.6548187856893,
+            "mean_realized_total_return_jpy": 555.6310453327118,
+            "mean_expected_minus_realized_profit_jpy": 347.32919822864466,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.526824485921084
+          }
+        },
+        {
+          "trial": 48,
+          "objective_or_hit_weight": 3232.2641377886566,
+          "value": 599.9096076091835,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1899.8625972299365,
+            "median_objective_score": 2007.975354050822,
+            "p10_objective_score": 350.2212914638266,
+            "mean_expected_profit_sum": 197.53837837837838,
+            "mean_expected_profit_p10": 24.840755844452044,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977254255735268,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -148.23563687215943,
+            "mean_realized_total_stake_jpy": 701.107097074933,
+            "mean_realized_total_return_jpy": 552.8714602027736,
+            "mean_expected_minus_realized_profit_jpy": 350.1018575923552,
+            "ticket_hit_rate_settlement_cohort": 0.11096838462748387,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5266661839141022
+          }
+        },
+        {
+          "trial": 49,
+          "objective_or_hit_weight": 841.7177125546978,
+          "value": 594.9830308128592,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 644.1810709513826,
+            "median_objective_score": 658.8717536444948,
+            "p10_objective_score": 181.84465077793357,
+            "mean_expected_profit_sum": 204.27010605542253,
+            "mean_expected_profit_p10": 26.40786680351237,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5959179712344269,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.03531056986364,
+            "mean_realized_total_stake_jpy": 690.0827409392845,
+            "mean_realized_total_return_jpy": 543.0474303694208,
+            "mean_expected_minus_realized_profit_jpy": 355.78074350308816,
+            "ticket_hit_rate_settlement_cohort": 0.108425522990615,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.52263479588755
+          }
+        },
+        {
+          "trial": 50,
+          "objective_or_hit_weight": 3002.282646610866,
+          "value": 600.8843611425772,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1778.7707537984113,
+            "median_objective_score": 1878.3679416526247,
+            "p10_objective_score": 334.9491633537941,
+            "mean_expected_profit_sum": 197.99506899304367,
+            "mean_expected_profit_p10": 24.92313570532558,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977165724001168,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.9699335741755,
+            "mean_realized_total_stake_jpy": 700.6992192052209,
+            "mean_realized_total_return_jpy": 552.7292856310453,
+            "mean_expected_minus_realized_profit_jpy": 350.30285048362657,
+            "ticket_hit_rate_settlement_cohort": 0.11102081476432653,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5265246050666916
+          }
+        },
+        {
+          "trial": 51,
+          "objective_or_hit_weight": 3601.5561763581477,
+          "value": 602.5516399063778,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2094.3776082315985,
+            "median_objective_score": 2216.2418403381316,
+            "p10_objective_score": 375.3207148917194,
+            "mean_expected_profit_sum": 196.9421222488311,
+            "mean_expected_profit_p10": 24.734841601094764,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976233672436204,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.05873441323854,
+            "mean_realized_total_stake_jpy": 701.6897797459503,
+            "mean_realized_total_return_jpy": 555.6310453327118,
+            "mean_expected_minus_realized_profit_jpy": 347.31563570679407,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.526837676012993
+          }
+        },
+        {
+          "trial": 52,
+          "objective_or_hit_weight": 3799.1952062417568,
+          "value": 600.3279214342053,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2198.501940589525,
+            "median_objective_score": 2329.2652618276834,
+            "p10_objective_score": 388.3127583157562,
+            "mean_expected_profit_sum": 196.6143619568936,
+            "mean_expected_profit_p10": 24.686796670087812,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5975982558261039,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.69956881482344,
+            "mean_realized_total_stake_jpy": 701.9927747348794,
+            "mean_realized_total_return_jpy": 554.2932059200559,
+            "mean_expected_minus_realized_profit_jpy": 348.6215289593287,
+            "ticket_hit_rate_settlement_cohort": 0.11112567503801185,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5269241168086596
+          }
+        },
+        {
+          "trial": 53,
+          "objective_or_hit_weight": 3575.5953381880195,
+          "value": 602.6147937999326,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2080.7007866959048,
+            "median_objective_score": 2201.282503906141,
+            "p10_objective_score": 373.6109613000538,
+            "mean_expected_profit_sum": 196.98284182917095,
+            "mean_expected_profit_p10": 24.74811780134565,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976118482447597,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.03542710639786,
+            "mean_realized_total_stake_jpy": 701.6664724391096,
+            "mean_realized_total_return_jpy": 555.6310453327118,
+            "mean_expected_minus_realized_profit_jpy": 347.3339401002214,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5268263790223344
+          }
+        },
+        {
+          "trial": 54,
+          "objective_or_hit_weight": 3394.5706512627285,
+          "value": 601.5564678887085,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1985.3438233594093,
+            "median_objective_score": 2098.894797265119,
+            "p10_objective_score": 361.3239216328905,
+            "mean_expected_profit_sum": 197.28152126810352,
+            "mean_expected_profit_p10": 24.801399589462882,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976802710979926,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.12387833585828,
+            "mean_realized_total_stake_jpy": 701.3518237967603,
+            "mean_realized_total_return_jpy": 554.227945460902,
+            "mean_expected_minus_realized_profit_jpy": 348.7276144971449,
+            "ticket_hit_rate_settlement_cohort": 0.11112567503801185,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5267418138509429
+          }
+        },
+        {
+          "trial": 55,
+          "objective_or_hit_weight": 3882.0676801671375,
+          "value": 600.1128331070483,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2242.1614346146007,
+            "median_objective_score": 2376.2317162597346,
+            "p10_objective_score": 394.0221232982861,
+            "mean_expected_profit_sum": 196.48212110845023,
+            "mean_expected_profit_p10": 24.67231862241989,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5975871975871976,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.9163267684419,
+            "mean_realized_total_stake_jpy": 702.1093112690828,
+            "mean_realized_total_return_jpy": 554.1929845006409,
+            "mean_expected_minus_realized_profit_jpy": 348.70314881715416,
+            "ticket_hit_rate_settlement_cohort": 0.11115189010643317,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5269561177300435
+          }
+        },
+        {
+          "trial": 56,
+          "objective_or_hit_weight": 3111.316898537849,
+          "value": 600.2154997056964,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1836.180850909738,
+            "median_objective_score": 1939.9734989127219,
+            "p10_objective_score": 342.17500739331535,
+            "mean_expected_profit_sum": 197.76880031930662,
+            "mean_expected_profit_p10": 24.886622876040594,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977331433027635,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -148.15522666355903,
+            "mean_realized_total_stake_jpy": 700.9322922736278,
+            "mean_realized_total_return_jpy": 552.7770656100688,
+            "mean_expected_minus_realized_profit_jpy": 350.2569176086703,
+            "ticket_hit_rate_settlement_cohort": 0.11096838462748387,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5265976125287644
+          }
+        },
+        {
+          "trial": 57,
+          "objective_or_hit_weight": 172.28340580217946,
+          "value": 563.5087430579742,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 297.0575373775943,
+            "median_objective_score": 275.1912314979577,
+            "p10_objective_score": 109.45640049782796,
+            "mean_expected_profit_sum": 209.28693693693694,
+            "mean_expected_profit_p10": 28.346515110046752,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5950222045158754,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.8488521151381,
+            "mean_realized_total_stake_jpy": 677.3569514042653,
+            "mean_realized_total_return_jpy": 530.5080992891271,
+            "mean_expected_minus_realized_profit_jpy": 360.72102901759706,
+            "ticket_hit_rate_settlement_cohort": 0.10111151890106433,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.509454755854072
+          }
+        },
+        {
+          "trial": 58,
+          "objective_or_hit_weight": 2784.1802519743915,
+          "value": 601.3345806748939,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1663.9675894763038,
+            "median_objective_score": 1755.4515541568312,
+            "p10_objective_score": 319.97178298527825,
+            "mean_expected_profit_sum": 198.5264328885848,
+            "mean_expected_profit_p10": 25.038540426502454,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976986027618938,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.25323388882416,
+            "mean_realized_total_stake_jpy": 700.1165365342034,
+            "mean_realized_total_return_jpy": 552.8633026453793,
+            "mean_expected_minus_realized_profit_jpy": 350.1291562754924,
+            "ticket_hit_rate_settlement_cohort": 0.11086352435379856,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5263456471787366
+          }
+        },
+        {
+          "trial": 59,
+          "objective_or_hit_weight": 3210.5980639483596,
+          "value": 600.7092146965961,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1888.458821934914,
+            "median_objective_score": 1995.3651801612846,
+            "p10_objective_score": 348.7949688974289,
+            "mean_expected_profit_sum": 197.59934200022806,
+            "mean_expected_profit_p10": 24.85841578287148,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977306091230142,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.75783708192517,
+            "mean_realized_total_stake_jpy": 701.0954434215126,
+            "mean_realized_total_return_jpy": 553.3376063395874,
+            "mean_expected_minus_realized_profit_jpy": 349.6863570679408,
+            "ticket_hit_rate_settlement_cohort": 0.11102081476432653,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5266493800395821
+          }
+        },
+        {
+          "trial": 60,
+          "objective_or_hit_weight": 3358.997383971987,
+          "value": 601.4605426518979,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1966.6065230506022,
+            "median_objective_score": 2078.6311965361756,
+            "p10_objective_score": 358.6813230341541,
+            "mean_expected_profit_sum": 197.33173223856767,
+            "mean_expected_profit_p10": 24.805801801801802,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977142521446319,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.1378627199627,
+            "mean_realized_total_stake_jpy": 701.2819018762382,
+            "mean_realized_total_return_jpy": 554.1440391562755,
+            "mean_expected_minus_realized_profit_jpy": 348.79290991725907,
+            "ticket_hit_rate_settlement_cohort": 0.11109945996959052,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5267270523205593
+          }
+        },
+        {
+          "trial": 61,
+          "objective_or_hit_weight": 3544.9762508833155,
+          "value": 602.7293909705425,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2064.5703401529295,
+            "median_objective_score": 2184.1859950240346,
+            "p10_objective_score": 371.54016794282086,
+            "mean_expected_profit_sum": 197.04040483521496,
+            "mean_expected_profit_p10": 24.758290112897708,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976149583744521,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -145.97715883929612,
+            "mean_realized_total_stake_jpy": 701.608204172008,
+            "mean_realized_total_return_jpy": 555.6310453327118,
+            "mean_expected_minus_realized_profit_jpy": 347.3344959794896,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.526810281127377
+          }
+        },
+        {
+          "trial": 62,
+          "objective_or_hit_weight": 3582.9725278954843,
+          "value": 602.5967146096062,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2084.5872909392806,
+            "median_objective_score": 2205.4557695845124,
+            "p10_objective_score": 374.09681528196603,
+            "mean_expected_profit_sum": 196.97627551602235,
+            "mean_expected_profit_p10": 24.74667020184742,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976067798852609,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.04708075981821,
+            "mean_realized_total_stake_jpy": 701.67812609253,
+            "mean_realized_total_return_jpy": 555.6310453327118,
+            "mean_expected_minus_realized_profit_jpy": 347.33888358000235,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.526828213369522
+          }
+        },
+        {
+          "trial": 63,
+          "objective_or_hit_weight": 3862.818253294319,
+          "value": 600.4844018585579,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2232.0251069090714,
+            "median_objective_score": 2365.0936863731567,
+            "p10_objective_score": 392.6896124133605,
+            "mean_expected_profit_sum": 196.53314288972516,
+            "mean_expected_profit_p10": 24.67843037974684,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5975661178192825,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.5946859340403,
+            "mean_realized_total_stake_jpy": 702.0626966554015,
+            "mean_realized_total_return_jpy": 554.4680107213611,
+            "mean_expected_minus_realized_profit_jpy": 348.43364759352056,
+            "ticket_hit_rate_settlement_cohort": 0.11115189010643317,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5269447927775069
+          }
+        },
+        {
+          "trial": 64,
+          "objective_or_hit_weight": 3632.51420913734,
+          "value": 601.4900001724722,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2110.6822483400674,
+            "median_objective_score": 2233.640820935632,
+            "p10_objective_score": 377.3595784826503,
+            "mean_expected_profit_sum": 196.87838864180634,
+            "mean_expected_profit_p10": 24.722846960884937,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5975922659466963,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.92693159305443,
+            "mean_realized_total_stake_jpy": 701.7597016664724,
+            "mean_realized_total_return_jpy": 554.832770073418,
+            "mean_expected_minus_realized_profit_jpy": 348.1187029483743,
+            "ticket_hit_rate_settlement_cohort": 0.11115189010643317,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5268537848755604
+          }
+        },
+        {
+          "trial": 65,
+          "objective_or_hit_weight": 3458.8139730051,
+          "value": 602.4266184926198,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2019.1826782788355,
+            "median_objective_score": 2135.4625315441995,
+            "p10_objective_score": 365.8157004053804,
+            "mean_expected_profit_sum": 197.1430493784924,
+            "mean_expected_profit_p10": 24.78148078458205,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976241735735407,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.38037524764013,
+            "mean_realized_total_stake_jpy": 701.5149749446451,
+            "mean_realized_total_return_jpy": 555.134599697005,
+            "mean_expected_minus_realized_profit_jpy": 347.8426057569048,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5267816202665886
+          }
+        },
+        {
+          "trial": 66,
+          "objective_or_hit_weight": 3313.7307063493527,
+          "value": 601.2740976960819,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1942.767011285404,
+            "median_objective_score": 2053.1766427892503,
+            "p10_objective_score": 355.58431382793736,
+            "mean_expected_profit_sum": 197.39662105143117,
+            "mean_expected_profit_p10": 24.81442080054738,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977028483357597,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.25672998485024,
+            "mean_realized_total_stake_jpy": 701.2585945693975,
+            "mean_realized_total_return_jpy": 554.0018645845472,
+            "mean_expected_minus_realized_profit_jpy": 348.97808763547374,
+            "ticket_hit_rate_settlement_cohort": 0.1110732449011692,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5267085786089116
+          }
+        },
+        {
+          "trial": 67,
+          "objective_or_hit_weight": 3972.953568651607,
+          "value": 600.8785517979065,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2290.0489539121386,
+            "median_objective_score": 2427.652049430527,
+            "p10_objective_score": 400.0619689490224,
+            "mean_expected_profit_sum": 196.32511346789826,
+            "mean_expected_profit_p10": 24.64239115064432,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5975587456600114,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.52126791749214,
+            "mean_realized_total_stake_jpy": 702.2258478032863,
+            "mean_realized_total_return_jpy": 554.7045798857941,
+            "mean_expected_minus_realized_profit_jpy": 348.14764246591307,
+            "ticket_hit_rate_settlement_cohort": 0.1112567503801185,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5269942888244816
+          }
+        },
+        {
+          "trial": 68,
+          "objective_or_hit_weight": 405.32121325501544,
+          "value": 584.0106269390719,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 416.9354414055245,
+            "median_objective_score": 407.5783727151678,
+            "p10_objective_score": 144.59416951109685,
+            "mean_expected_profit_sum": 206.84909225681378,
+            "mean_expected_profit_p10": 27.266346903865895,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5939136160655147,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.0306491084955,
+            "mean_realized_total_stake_jpy": 684.0344948141242,
+            "mean_realized_total_return_jpy": 537.0038457056287,
+            "mean_expected_minus_realized_profit_jpy": 358.41157091248107,
+            "ticket_hit_rate_settlement_cohort": 0.10572537094321816,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5183206362715858
+          }
+        },
+        {
+          "trial": 69,
+          "objective_or_hit_weight": 3741.889383104899,
+          "value": 601.1058621616288,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2168.3073179911294,
+            "median_objective_score": 2296.1655317305244,
+            "p10_objective_score": 384.5423869230283,
+            "mean_expected_profit_sum": 196.67637815030218,
+            "mean_expected_profit_p10": 24.695086554909338,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976169166042583,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.11339004777997,
+            "mean_realized_total_stake_jpy": 701.9228528143573,
+            "mean_realized_total_return_jpy": 554.8094627665773,
+            "mean_expected_minus_realized_profit_jpy": 348.09872509031584,
+            "ticket_hit_rate_settlement_cohort": 0.11115189010643317,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5269078633759162
+          }
+        },
+        {
+          "trial": 70,
+          "objective_or_hit_weight": 3148.7517722628822,
+          "value": 600.7502093462529,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1855.889217456475,
+            "median_objective_score": 1960.9095479012424,
+            "p10_objective_score": 344.80865467748015,
+            "mean_expected_profit_sum": 197.69006158056789,
+            "mean_expected_profit_p10": 24.872934542137077,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977342952026496,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.8056170609486,
+            "mean_realized_total_stake_jpy": 700.9789068873092,
+            "mean_realized_total_return_jpy": 553.1732898263606,
+            "mean_expected_minus_realized_profit_jpy": 349.8268441906538,
+            "ticket_hit_rate_settlement_cohort": 0.11102081476432653,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5266211107788358
+          }
+        },
+        {
+          "trial": 71,
+          "objective_or_hit_weight": 3556.479448622427,
+          "value": 602.6839569624565,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2070.630201001249,
+            "median_objective_score": 2190.447268044952,
+            "p10_objective_score": 372.3131543593776,
+            "mean_expected_profit_sum": 197.01779336298324,
+            "mean_expected_profit_p10": 24.75578948568822,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976273988932217,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.0004661461368,
+            "mean_realized_total_stake_jpy": 701.6315114788487,
+            "mean_realized_total_return_jpy": 555.6310453327118,
+            "mean_expected_minus_realized_profit_jpy": 347.3346964223284,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5268165990285685
+          }
+        },
+        {
+          "trial": 72,
+          "objective_or_hit_weight": 3516.2479352000773,
+          "value": 602.811238907727,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2049.4363652149764,
+            "median_objective_score": 2168.3112669854104,
+            "p10_objective_score": 369.65710477528876,
+            "mean_expected_profit_sum": 197.07641008096704,
+            "mean_expected_profit_p10": 24.764869084274146,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976241735735407,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -145.93054422561474,
+            "mean_realized_total_stake_jpy": 701.5615895583265,
+            "mean_realized_total_return_jpy": 555.6310453327118,
+            "mean_expected_minus_realized_profit_jpy": 347.32467544575223,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5268001543891723
+          }
+        },
+        {
+          "trial": 73,
+          "objective_or_hit_weight": 3465.6290637195284,
+          "value": 602.4225821662931,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2022.7727452380352,
+            "median_objective_score": 2138.967068690375,
+            "p10_objective_score": 366.2666194517895,
+            "mean_expected_profit_sum": 197.13892462082336,
+            "mean_expected_profit_p10": 24.7781809784468,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976241735735407,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.38037524764013,
+            "mean_realized_total_stake_jpy": 701.5149749446451,
+            "mean_realized_total_return_jpy": 555.134599697005,
+            "mean_expected_minus_realized_profit_jpy": 347.83839063046264,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5267828111580495
+          }
+        },
+        {
+          "trial": 74,
+          "objective_or_hit_weight": 1746.5104376628374,
+          "value": 598.5359618344578,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1118.3373137910694,
+            "median_objective_score": 1170.338884373858,
+            "p10_objective_score": 248.60132830617334,
+            "mean_expected_profit_sum": 201.07043334473713,
+            "mean_expected_profit_p10": 25.582283954840918,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977363933060135,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -148.21582566134484,
+            "mean_realized_total_stake_jpy": 696.375713786272,
+            "mean_realized_total_return_jpy": 548.1598881249272,
+            "mean_expected_minus_realized_profit_jpy": 353.69148467544574,
+            "ticket_hit_rate_settlement_cohort": 0.10999842709589472,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.525199770162158
+          }
+        },
+        {
+          "trial": 75,
+          "objective_or_hit_weight": 3015.3766279697816,
+          "value": 600.6433674766267,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1785.66508554434,
+            "median_objective_score": 1885.8828302103739,
+            "p10_objective_score": 335.80857086581494,
+            "mean_expected_profit_sum": 197.9792051545216,
+            "mean_expected_profit_p10": 24.917566085072412,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977259027891939,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -148.06432816688033,
+            "mean_realized_total_stake_jpy": 700.7225265120616,
+            "mean_realized_total_return_jpy": 552.6581983451812,
+            "mean_expected_minus_realized_profit_jpy": 350.38103367905836,
+            "ticket_hit_rate_settlement_cohort": 0.11099459969590521,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.526529875459965
+          }
+        },
+        {
+          "trial": 76,
+          "objective_or_hit_weight": 3299.773629657412,
+          "value": 601.1152969347744,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1935.4159283092856,
+            "median_objective_score": 2045.7489112876906,
+            "p10_objective_score": 354.6065941017874,
+            "mean_expected_profit_sum": 197.43259664728018,
+            "mean_expected_profit_p10": 24.82234245638043,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977121787248371,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.31965971332014,
+            "mean_realized_total_stake_jpy": 701.2352872625568,
+            "mean_realized_total_return_jpy": 553.9156275492367,
+            "mean_expected_minus_realized_profit_jpy": 349.07778114438884,
+            "ticket_hit_rate_settlement_cohort": 0.11104702983274786,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5266977455791251
+          }
+        },
+        {
+          "trial": 77,
+          "objective_or_hit_weight": 3661.214609926045,
+          "value": 601.3970286243327,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2125.803277731223,
+            "median_objective_score": 2249.952475186758,
+            "p10_objective_score": 379.2801871451181,
+            "mean_expected_profit_sum": 196.83101607937053,
+            "mean_expected_profit_p10": 24.714952104002737,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976354621924241,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.97354620673582,
+            "mean_realized_total_stake_jpy": 701.8063162801539,
+            "mean_realized_total_return_jpy": 554.832770073418,
+            "mean_expected_minus_realized_profit_jpy": 348.1169071203822,
+            "ticket_hit_rate_settlement_cohort": 0.11115189010643317,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5268667552079982
+          }
+        },
+        {
+          "trial": 78,
+          "objective_or_hit_weight": 3516.615362426035,
+          "value": 602.811238907727,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2049.6299259343377,
+            "median_objective_score": 2168.5312199211853,
+            "p10_objective_score": 369.6813383305787,
+            "mean_expected_profit_sum": 197.07641008096704,
+            "mean_expected_profit_p10": 24.764869084274146,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976241735735407,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -145.93054422561474,
+            "mean_realized_total_stake_jpy": 701.5615895583265,
+            "mean_realized_total_return_jpy": 555.6310453327118,
+            "mean_expected_minus_realized_profit_jpy": 347.32467544575223,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5268001543891723
+          }
+        },
+        {
+          "trial": 79,
+          "objective_or_hit_weight": 3414.6211025553052,
+          "value": 601.2176039025137,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1995.9053582722386,
+            "median_objective_score": 2110.132611812309,
+            "p10_objective_score": 362.8545018185693,
+            "mean_expected_profit_sum": 197.24066940358082,
+            "mean_expected_profit_p10": 24.798020070703615,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976553900604534,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.2916909451113,
+            "mean_realized_total_stake_jpy": 701.4333993707027,
+            "mean_realized_total_return_jpy": 554.1417084255914,
+            "mean_expected_minus_realized_profit_jpy": 348.85368022375013,
+            "ticket_hit_rate_settlement_cohort": 0.11109945996959052,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5267538139217383
+          }
+        },
+        {
+          "trial": 80,
+          "objective_or_hit_weight": 2893.1221419632843,
+          "value": 601.2284219347544,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1721.3044709664136,
+            "median_objective_score": 1816.8008081736928,
+            "p10_objective_score": 327.60598010088336,
+            "mean_expected_profit_sum": 198.27986201391263,
+            "mean_expected_profit_p10": 24.990761888470747,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976929584524522,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.38025871110594,
+            "mean_realized_total_stake_jpy": 700.3496096026104,
+            "mean_realized_total_return_jpy": 552.9693508915045,
+            "mean_expected_minus_realized_profit_jpy": 350.0042081342501,
+            "ticket_hit_rate_settlement_cohort": 0.11091595449064122,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5264294192290722
+          }
+        },
+        {
+          "trial": 81,
+          "objective_or_hit_weight": 3528.149392468408,
+          "value": 602.7685924979721,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2055.705820051085,
+            "median_objective_score": 2175.027015320344,
+            "p10_objective_score": 370.4420619106541,
+            "mean_expected_profit_sum": 197.05664728019156,
+            "mean_expected_profit_p10": 24.76061557760292,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976139216645546,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -145.95385153245542,
+            "mean_realized_total_stake_jpy": 701.5848968651673,
+            "mean_realized_total_return_jpy": 555.6310453327118,
+            "mean_expected_minus_realized_profit_jpy": 347.3277869712155,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5268056893335012
+          }
+        },
+        {
+          "trial": 82,
+          "objective_or_hit_weight": 3754.7986752993293,
+          "value": 601.0741574406284,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2175.1086055711417,
+            "median_objective_score": 2303.7258423507647,
+            "p10_objective_score": 385.3597548372165,
+            "mean_expected_profit_sum": 196.6558877865207,
+            "mean_expected_profit_p10": 24.693508951989966,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.597621984963757,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.12504370120033,
+            "mean_realized_total_stake_jpy": 701.9345064677776,
+            "mean_realized_total_return_jpy": 554.8094627665773,
+            "mean_expected_minus_realized_profit_jpy": 348.08943945927047,
+            "ticket_hit_rate_settlement_cohort": 0.11115189010643317,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5269131287383605
+          }
+        },
+        {
+          "trial": 83,
+          "objective_or_hit_weight": 3183.4710475742922,
+          "value": 600.6917412514941,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1874.17298567298,
+            "median_objective_score": 1980.025173711499,
+            "p10_objective_score": 347.04480800817646,
+            "mean_expected_profit_sum": 197.65413045957348,
+            "mean_expected_profit_p10": 24.866744212567,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977266926634016,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.8289243677893,
+            "mean_realized_total_stake_jpy": 701.0022141941498,
+            "mean_realized_total_return_jpy": 553.1732898263606,
+            "mean_expected_minus_realized_profit_jpy": 349.81343316629767,
+            "ticket_hit_rate_settlement_cohort": 0.11102081476432653,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.526632355111526
+          }
+        },
+        {
+          "trial": 84,
+          "objective_or_hit_weight": 3488.0545573497293,
+          "value": 602.1473788946226,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2034.584744137185,
+            "median_objective_score": 2151.4338670827906,
+            "p10_objective_score": 367.7976187800257,
+            "mean_expected_profit_sum": 197.12263770099213,
+            "mean_expected_profit_p10": 24.7748412589805,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976179533141559,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.50856543526396,
+            "mean_realized_total_stake_jpy": 701.5266285980655,
+            "mean_realized_total_return_jpy": 555.0180631628016,
+            "mean_expected_minus_realized_profit_jpy": 347.9499370702716,
+            "ticket_hit_rate_settlement_cohort": 0.11115189010643317,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5267870889703977
+          }
+        },
+        {
+          "trial": 85,
+          "objective_or_hit_weight": 3874.8163056006892,
+          "value": 600.1507848158221,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2238.3474448781117,
+            "median_objective_score": 2372.01679898497,
+            "p10_objective_score": 393.51512222326363,
+            "mean_expected_profit_sum": 196.50899532443836,
+            "mean_expected_profit_p10": 24.67426570874672,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5975733747885646,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.90467311502155,
+            "mean_realized_total_stake_jpy": 702.0976576156625,
+            "mean_realized_total_return_jpy": 554.1929845006409,
+            "mean_expected_minus_realized_profit_jpy": 348.71895816338423,
+            "ticket_hit_rate_settlement_cohort": 0.11115189010643317,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5269510316146819
+          }
+        },
+        {
+          "trial": 86,
+          "objective_or_hit_weight": 3692.41221494566,
+          "value": 601.5647380339544,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2142.2393568626676,
+            "median_objective_score": 2267.620188084592,
+            "p10_objective_score": 381.404420663298,
+            "mean_expected_profit_sum": 196.77556277796785,
+            "mean_expected_profit_p10": 24.704949823240966,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.597621984963757,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.8826477100571,
+            "mean_realized_total_stake_jpy": 701.8412772404149,
+            "mean_realized_total_return_jpy": 554.9586295303577,
+            "mean_expected_minus_realized_profit_jpy": 347.9693404032164,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.526881529155956
+          }
+        },
+        {
+          "trial": 87,
+          "objective_or_hit_weight": 1396.4158693171996,
+          "value": 595.9130985629282,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 934.6059898635593,
+            "median_objective_score": 973.5362089626371,
+            "p10_objective_score": 223.86439721938495,
+            "mean_expected_profit_sum": 202.12832135933402,
+            "mean_expected_profit_p10": 25.83934325464705,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976991046611301,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -149.12131453210583,
+            "mean_realized_total_stake_jpy": 694.5111292390164,
+            "mean_realized_total_return_jpy": 545.3898147069107,
+            "mean_expected_minus_realized_profit_jpy": 355.67803869012937,
+            "ticket_hit_rate_settlement_cohort": 0.10944791065904683,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5245412091044068
+          }
+        },
+        {
+          "trial": 88,
+          "objective_or_hit_weight": 3327.593716681566,
+          "value": 601.513951229789,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1950.0684081924705,
+            "median_objective_score": 2060.929751977635,
+            "p10_objective_score": 356.5843237079191,
+            "mean_expected_profit_sum": 197.36606568593908,
+            "mean_expected_profit_p10": 24.81175903751853,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977183989842219,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.11805150914813,
+            "mean_realized_total_stake_jpy": 701.2702482228178,
+            "mean_realized_total_return_jpy": 554.1521967136697,
+            "mean_expected_minus_realized_profit_jpy": 348.80818436079716,
+            "ticket_hit_rate_settlement_cohort": 0.11109945996959052,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5267176499703243
+          }
+        },
+        {
+          "trial": 89,
+          "objective_or_hit_weight": 3065.8803203746675,
+          "value": 601.1525194514941,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1812.2574085332126,
+            "median_objective_score": 1913.6620028304253,
+            "p10_objective_score": 339.15121903941366,
+            "mean_expected_profit_sum": 197.87372448397764,
+            "mean_expected_profit_p10": 24.899170715018816,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977516888909294,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.58303228061996,
+            "mean_realized_total_stake_jpy": 700.839063046265,
+            "mean_realized_total_return_jpy": 553.256030765645,
+            "mean_expected_minus_realized_profit_jpy": 349.7919461601212,
+            "ticket_hit_rate_settlement_cohort": 0.11102081476432653,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5265644824165701
+          }
+        },
+        {
+          "trial": 90,
+          "objective_or_hit_weight": 2393.417329538688,
+          "value": 600.2544740114004,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1458.361462634381,
+            "median_objective_score": 1535.4169588723432,
+            "p10_objective_score": 293.9141376174796,
+            "mean_expected_profit_sum": 199.37964192040138,
+            "mean_expected_profit_p10": 25.21957520811951,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5978699067306662,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.98857941964806,
+            "mean_realized_total_stake_jpy": 698.9977858058502,
+            "mean_realized_total_return_jpy": 551.0092063862021,
+            "mean_expected_minus_realized_profit_jpy": 351.7364036825545,
+            "ticket_hit_rate_settlement_cohort": 0.11062758873800661,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5260185113461338
+          }
+        },
+        {
+          "trial": 91,
+          "objective_or_hit_weight": 3538.591206097137,
+          "value": 602.7354058444437,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2061.2066412498975,
+            "median_objective_score": 2180.7105693586022,
+            "p10_objective_score": 371.13074867641984,
+            "mean_expected_profit_sum": 197.04655148819705,
+            "mean_expected_profit_p10": 24.759934314060896,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976149583744521,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -145.97715883929612,
+            "mean_realized_total_stake_jpy": 701.608204172008,
+            "mean_realized_total_return_jpy": 555.6310453327118,
+            "mean_expected_minus_realized_profit_jpy": 347.3407772986831,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5268085464491281
+          }
+        },
+        {
+          "trial": 92,
+          "objective_or_hit_weight": 3519.8235990623357,
+          "value": 602.7927936916792,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2051.32002671254,
+            "median_objective_score": 2170.4517664048485,
+            "p10_objective_score": 369.892936640166,
+            "mean_expected_profit_sum": 197.06946972288748,
+            "mean_expected_profit_p10": 24.764869084274146,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976189900240534,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -145.94219787903506,
+            "mean_realized_total_stake_jpy": 701.5732432117469,
+            "mean_realized_total_return_jpy": 555.6310453327118,
+            "mean_expected_minus_realized_profit_jpy": 347.32923668570095,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5268021265280498
+          }
+        },
+        {
+          "trial": 93,
+          "objective_or_hit_weight": 3391.4992215294046,
+          "value": 601.575992211076,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1983.7259798052623,
+            "median_objective_score": 2097.174963793248,
+            "p10_objective_score": 361.0834005999028,
+            "mean_expected_profit_sum": 197.28956437450108,
+            "mean_expected_profit_p10": 24.801399589462882,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976864913573774,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.11222468243795,
+            "mean_realized_total_stake_jpy": 701.34017014334,
+            "mean_realized_total_return_jpy": 554.227945460902,
+            "mean_expected_minus_realized_profit_jpy": 348.72418016548187,
+            "ticket_hit_rate_settlement_cohort": 0.11112567503801185,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5267394443408315
+          }
+        },
+        {
+          "trial": 94,
+          "objective_or_hit_weight": 3249.4216833094856,
+          "value": 600.1921763829101,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 1908.898374687727,
+            "median_objective_score": 2017.6192757107399,
+            "p10_objective_score": 351.3403367290148,
+            "mean_expected_profit_sum": 197.5169380773178,
+            "mean_expected_profit_p10": 24.83860200707036,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5977150584745522,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -148.06316280153828,
+            "mean_realized_total_stake_jpy": 701.1304043817737,
+            "mean_realized_total_return_jpy": 553.0672415802354,
+            "mean_expected_minus_realized_profit_jpy": 349.9074734879385,
+            "ticket_hit_rate_settlement_cohort": 0.11099459969590521,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5266726215932042
+          }
+        },
+        {
+          "trial": 95,
+          "objective_or_hit_weight": 3629.7129415672566,
+          "value": 601.4900001724722,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2109.2063899183195,
+            "median_objective_score": 2232.095968730879,
+            "p10_objective_score": 377.17508993656486,
+            "mean_expected_profit_sum": 196.87838864180634,
+            "mean_expected_profit_p10": 24.722846960884937,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5975922659466963,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.92693159305443,
+            "mean_realized_total_stake_jpy": 701.7597016664724,
+            "mean_realized_total_return_jpy": 554.832770073418,
+            "mean_expected_minus_realized_profit_jpy": 348.1187029483743,
+            "ticket_hit_rate_settlement_cohort": 0.11115189010643317,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5268537848755604
+          }
+        },
+        {
+          "trial": 96,
+          "objective_or_hit_weight": 3817.9940686835635,
+          "value": 600.302266155729,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2208.4058031055815,
+            "median_objective_score": 2340.0378905394123,
+            "p10_objective_score": 389.6060162636527,
+            "mean_expected_profit_sum": 196.58814460029652,
+            "mean_expected_profit_p10": 24.685147679324896,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5975982558261039,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.69956881482344,
+            "mean_realized_total_stake_jpy": 701.9927747348794,
+            "mean_realized_total_return_jpy": 554.2932059200559,
+            "mean_expected_minus_realized_profit_jpy": 348.59473721011534,
+            "ticket_hit_rate_settlement_cohort": 0.11112567503801185,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5269305353318571
+          }
+        },
+        {
+          "trial": 97,
+          "objective_or_hit_weight": 3502.3519226875114,
+          "value": 602.3593644076268,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2042.1160879660993,
+            "median_objective_score": 2159.992697941599,
+            "p10_objective_score": 368.74059733179354,
+            "mean_expected_profit_sum": 197.0963245524005,
+            "mean_expected_profit_p10": 24.769109818679443,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.5976335039626178,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.27083090548888,
+            "mean_realized_total_stake_jpy": 701.5382822514858,
+            "mean_realized_total_return_jpy": 555.267451345997,
+            "mean_expected_minus_realized_profit_jpy": 347.68531290059434,
+            "ticket_hit_rate_settlement_cohort": 0.11115189010643317,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5267945095585748
+          }
+        },
+        {
+          "trial": 98,
+          "objective_or_hit_weight": 3945.1882417860807,
+          "value": 600.9463412733139,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2275.4204088722504,
+            "median_objective_score": 2412.059586242917,
+            "p10_objective_score": 398.23452712742386,
+            "mean_expected_profit_sum": 196.37057019044363,
+            "mean_expected_profit_p10": 24.650678412589805,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.597548032991071,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -147.49796061065143,
+            "mean_realized_total_stake_jpy": 702.2025404964456,
+            "mean_realized_total_return_jpy": 554.7045798857941,
+            "mean_expected_minus_realized_profit_jpy": 348.17078778697123,
+            "ticket_hit_rate_settlement_cohort": 0.1112567503801185,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5269836852551734
+          }
+        },
+        {
+          "trial": 99,
+          "objective_or_hit_weight": 3716.746973553907,
+          "value": 601.4530102569698,
+          "summary": {
+            "n_races": 8769,
+            "bet_rate": 0.978560839320333,
+            "mean_objective_score": 2155.0607316848923,
+            "median_objective_score": 2281.581313973353,
+            "p10_objective_score": 382.95046394670703,
+            "mean_expected_profit_sum": 196.7197411335386,
+            "mean_expected_profit_p10": 24.7011021781275,
+            "mean_ticket_count": 4.350096932375413,
+            "mean_concentration_share": 0.597627283703233,
+            "gate_pass_rate": 0.978560839320333,
+            "n_races_settlement_ok": 8581,
+            "mean_realized_profit_jpy": -146.9397506118168,
+            "mean_realized_total_stake_jpy": 701.8995455075166,
+            "mean_realized_total_return_jpy": 554.9597948956998,
+            "mean_expected_minus_realized_profit_jpy": 347.96939867148353,
+            "ticket_hit_rate_settlement_cohort": 0.1111781051748545,
+            "settlement_skip_counts": {
+              "skipped_empty_tickets": 188
+            },
+            "mean_estimated_or_hit_probability": 0.5268965050582425
+          }
+        }
+      ],
+      "predictions_path": "artifacts/backtest/unified_opt_best_t67_fsd21/20260407-023107/predictions.csv"
+    }
+  ]
+}

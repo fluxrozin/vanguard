@@ -213,6 +213,22 @@ export function evaluatePrediction(
   );
 }
 
+/** ディスク保存済み評価があれば返す。無い場合は null (404 をエラーにしない)。 */
+export async function fetchStoredPredictionEvaluation(
+  raceId: string,
+  predictionVersion: string,
+): Promise<PredictionEvaluationResponse | null> {
+  const path = `/races/${raceId}/prediction/${encodeURIComponent(predictionVersion)}/evaluation`;
+  const res = await fetch(`${API_BASE}${path}`, { cache: "no-store" });
+  if (res.status === 404) {
+    return null;
+  }
+  if (!res.ok) {
+    throw await parseApiClientError(res);
+  }
+  return res.json() as Promise<PredictionEvaluationResponse>;
+}
+
 export function fetchSingleRaceOptionPresets(): Promise<SingleRaceOptionPresetsResponse> {
   return fetchJson<SingleRaceOptionPresetsResponse>(
     "/predictions/single-race-options",
