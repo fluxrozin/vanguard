@@ -88,6 +88,97 @@
 - **DB から補助 CSV を出す**: `uv run task analysis:export-settlement-payouts-supplement -- --predictions-path <predictions.csv> --output-path <combo_payouts.csv>`。既定では `win` / `place` 行は除外する（単勝複勝を補助に載せると `_PayoutIndex` 上で金額が二重加算されるため）。
 - **コア指標**: 実験スクリプトの `--with-settlement` で、レース別の実現損益・`mean_expected_minus_realized_profit_jpy`・`ticket_hit_rate_settlement_cohort` 等を `summary` に付与する。時系列の DD・連敗は補助指標とし、単レース単位の期待対実現を主とする（`operations-guide.md` の運用ゲートとは別単位である）。
 
+### 6.4 T-30（30 分前オッズ）前提と UI の整合
+
+**運用前提**: UI 予測では `race_entries.odds_anomaly` に記録された**分前スナップショット**を `prediction_service._apply_runtime_snapshot_odds` が出走馬の表示オッズへ適用する。実時間から発走までの分 `n` に最も近い利用可能キーを選び、`n` が算出不能なときは**カバレッジ優先で 30 分前近傍**を採用する（実装は `_resolve_target_snapshot_minute`）。DB の JSON では発走 30 分前に相当するキーが **`t6`** である。
+
+**バックテスト側の正本**: Stage1 の特徴・`odds_t30` 結合は `data_loader` が **`odds_anomaly.snapshots.t6`** を読む。メタデータセット構築も `--odds-snapshot t6` を正とする（`strategy-and-roadmap.md` の再現コマンド参照）。
+
+**残差（厳密一致しない部分）**: UI は `_resolve_runtime_adjustments` により**分前バケット**（例: t30 / t60）でオッズ係数・スリッページ倍率を変え得る。オフライン `predictions.csv` は時系列 walk-forward の折ごと予測であり、**レース実行日の「今」の分前とは一致しない**。分前帯の影響まで寄せたい場合は `uv run task analysis:runtime-profile-replay`（設定は `docs/guide/strategy-and-roadmap.md` 等）で別途検証する。
+
+### 6.5 一連の全層再評価チェックリスト（T-30 前提・`single_race_opt` を含む）
+
+UI の単体レース最適化に乗る推論〜選抜の**系統を頭から採り直す**とき、次の順で実施する。`<RUN>` は各 `profitability_runner` 成果ディレクトリのタイムスタンプに置き換える。
+
+1. **データ準備監査**（任意だが推奨）  
+   `odds_anomaly` の週次充足とメタ CSV の欠損を確認する。
+
+   ```bash
+   uv run task analysis:check-backtest-data-readiness -- \
+     --start-date 2025-01-01 --end-date 2026-03-29 \
+     --output-json artifacts/monitoring/backtest_readiness_t30_window.json
+   ```
+
+2. **Stage1（第 1 段・t6 オッズ経路）**  
+   正本 TOMLで walk-forward と `predictions.csv` を再生成する。
+
+   ```bash
+   uv run python -m vanguard.analysis.profitability_runner \
+     --config configs/backtest/unified_opt_best_t67_fsd21.toml \
+     --output-root artifacts/backtest
+   ```
+
+3. **確定オッズ CSV（メタ教師・厳密結合用）**  
+   Stage1 の `predictions.csv` キー全体に JV 確定寄りオッズを結合し、`--strict` で欠損ゼロを確認する。
+
+   ```bash
+   uv run task analysis:export-confirmed-odds-for-predictions -- \
+     --predictions-path artifacts/backtest/unified_opt_best_t67_fsd21/<RUN>/predictions.csv \
+     --output-path artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260405.csv \
+     --strict
+   ```
+
+4. **メタデータセット（`odds-snapshot t6`）**  
+   第 2 段学習・週次パイプラインの入力 CSV を作り直す。
+
+   ```bash
+   uv run python -m vanguard.analysis.build_meta_dataset \
+     --predictions-path artifacts/backtest/unified_opt_best_t67_fsd21/<RUN>/predictions.csv \
+     --config configs/backtest/unified_opt_best_t67_fsd21.toml \
+     --output-path artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds.csv \
+     --odds-snapshot t6 \
+     --partial-predictions-odds-fallback \
+     --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260405.csv \
+     --return-clip-max 20.0
+   ```
+
+5. **メタランナー（`long_horizon` 系・週次監査の土台）**  
+   運用中の主系 TOMLで walk-forward 評価を更新する。
+
+   ```bash
+   uv run task analysis:meta-model-run -- \
+     --config configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml
+   ```
+
+6. **単体レース最適化のオフライン再評価（期待対実現）**  
+   Stage1 の `predictions.csv` を入力に、**API と stake scaling を揃える**ために `--cover-pass` を付け、UI のカバー通過に合わせて `--single-race-cover-pass-enabled true|false` を選ぶ。実現指標は `--with-settlement` と連系補助 CSV を併用する。
+
+   ```bash
+   uv run task analysis:export-settlement-payouts-supplement -- \
+     --predictions-path artifacts/backtest/unified_opt_best_t67_fsd21/<RUN>/predictions.csv \
+     --output-path artifacts/backtest/settlement_payouts_supplement_t67_<RUN>.csv
+
+   uv run task analysis:single-race-opt-experiments -- \
+     --predictions artifacts/backtest/unified_opt_best_t67_fsd21/<RUN>/predictions.csv \
+     --portfolio-config-path artifacts/portfolio_opt/best_portfolio_config.toml \
+     --cover-pass \
+     --single-race-cover-pass-enabled false \
+     --with-settlement \
+     --settlement-payouts-csv artifacts/backtest/settlement_payouts_supplement_t67_<RUN>.csv \
+     --output-json artifacts/backtest/single_race_opt_full_reeval_t30_<RUN>.json
+   ```
+
+   カバー通過 ON の UI 運用に合わせる場合は `--single-race-cover-pass-enabled true` とする。`--cover-pass` なしでは stake scaling までの API 経路と一致しない（`run_single_race_opt_experiments.py` のヘルプ参照）。
+
+7. **分前バケット補正の差分検証（任意）**  
+   T-30 固定オッズと UI 係数の差を切り分ける。
+
+   ```bash
+   uv run task analysis:runtime-profile-replay -- --config <profile.toml> --week-from <YYYYwWW> --week-to <YYYYwWW>
+   ```
+
+採否判断は Stage1 のシナリオ指標・メタの ROI/DD・単体レース実験の `summary` を**別々に**見たうえで総合する。同一数値を UI の「その場の予測」と突き合わせることは、t6 一致でも分前補正・フォールバックの有無でずれ得る点に留意すること。
+
 ## 7. 段階導入計画
 
 - M1: 単勝安定化

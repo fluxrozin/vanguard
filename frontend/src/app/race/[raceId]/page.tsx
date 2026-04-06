@@ -70,6 +70,7 @@ type SingleRaceOptionForm = {
   min_total_expected_profit_jpy: string;
   cover_pass_enabled: boolean;
   cover_pass_extra_budget_jpy: string;
+  objective_or_hit_weight: string;
 };
 type SingleRacePresetButtonKey =
   | "conservative"
@@ -86,6 +87,7 @@ type SingleRaceOptionNumeric = {
   min_total_expected_profit_jpy: number;
   cover_pass_enabled: boolean;
   cover_pass_extra_budget_jpy: number;
+  objective_or_hit_weight: number;
 };
 const SINGLE_RACE_PRESET_KEYS: readonly SingleRacePresetButtonKey[] = [
   "conservative",
@@ -136,6 +138,7 @@ const DEFAULT_SINGLE_RACE_PRESETS: Record<
     min_total_expected_profit_jpy: 100,
     cover_pass_enabled: false,
     cover_pass_extra_budget_jpy: 0,
+    objective_or_hit_weight: 0,
   },
   standard: {
     max_bet_per_race: 3000,
@@ -146,6 +149,7 @@ const DEFAULT_SINGLE_RACE_PRESETS: Record<
     min_total_expected_profit_jpy: 0,
     cover_pass_enabled: false,
     cover_pass_extra_budget_jpy: 0,
+    objective_or_hit_weight: 0,
   },
   diversify: {
     max_bet_per_race: 3000,
@@ -156,6 +160,7 @@ const DEFAULT_SINGLE_RACE_PRESETS: Record<
     min_total_expected_profit_jpy: 0,
     cover_pass_enabled: true,
     cover_pass_extra_budget_jpy: 1000,
+    objective_or_hit_weight: 0,
   },
   aggressive: {
     max_bet_per_race: 5000,
@@ -166,6 +171,7 @@ const DEFAULT_SINGLE_RACE_PRESETS: Record<
     min_total_expected_profit_jpy: 0,
     cover_pass_enabled: false,
     cover_pass_extra_budget_jpy: 0,
+    objective_or_hit_weight: 0,
   },
   gamble: {
     max_bet_per_race: 5000,
@@ -176,6 +182,7 @@ const DEFAULT_SINGLE_RACE_PRESETS: Record<
     min_total_expected_profit_jpy: 0,
     cover_pass_enabled: false,
     cover_pass_extra_budget_jpy: 0,
+    objective_or_hit_weight: 0,
   },
 };
 
@@ -223,6 +230,10 @@ function validateSingleRaceOptions(
   if (coverExtra == null || coverExtra < 0) {
     return "カバー上乗せ予算は 0 円以上の整数で入力すること";
   }
+  const orW = parseOptionalFloat(options.objective_or_hit_weight);
+  if (orW == null || orW < 0) {
+    return "OR 目的重みは 0 以上の数値で入力すること";
+  }
   return null;
 }
 
@@ -238,6 +249,7 @@ function numericOptionToForm(
     min_total_expected_profit_jpy: String(option.min_total_expected_profit_jpy),
     cover_pass_enabled: option.cover_pass_enabled,
     cover_pass_extra_budget_jpy: String(option.cover_pass_extra_budget_jpy),
+    objective_or_hit_weight: String(option.objective_or_hit_weight),
   };
 }
 
@@ -251,6 +263,7 @@ function apiPresetToForm(option: SingleRaceOptionPreset): SingleRaceOptionForm {
     min_total_expected_profit_jpy: option.min_total_expected_profit_jpy ?? 0,
     cover_pass_enabled: option.cover_pass_enabled ?? false,
     cover_pass_extra_budget_jpy: option.cover_pass_extra_budget_jpy ?? 0,
+    objective_or_hit_weight: option.objective_or_hit_weight ?? 0,
   });
 }
 
@@ -270,6 +283,7 @@ function formToApiPreset(form: SingleRaceOptionForm): SingleRaceOptionPreset {
     cover_pass_extra_budget_jpy: parseOptionalInt(
       form.cover_pass_extra_budget_jpy,
     )!,
+    objective_or_hit_weight: parseOptionalFloat(form.objective_or_hit_weight)!,
   };
 }
 
@@ -743,6 +757,7 @@ export default function RaceDetailPage() {
               tickets: status.result.tickets,
               reference_tickets: status.result.reference_tickets,
               strategy_summary: status.result.strategy_summary,
+              bet_recommendation_score: status.result.bet_recommendation_score,
               bet_recommendation_stars: status.result.bet_recommendation_stars,
               single_race_preset: status.result.single_race_preset ?? null,
               single_race_applied_options:
@@ -844,6 +859,9 @@ export default function RaceDetailPage() {
                 cover_pass_enabled: singleRaceOptions.cover_pass_enabled,
                 cover_pass_extra_budget_jpy: parseOptionalInt(
                   singleRaceOptions.cover_pass_extra_budget_jpy,
+                ),
+                objective_or_hit_weight: parseOptionalFloat(
+                  singleRaceOptions.objective_or_hit_weight,
                 ),
               }
             : undefined,
@@ -1242,6 +1260,25 @@ export default function RaceDetailPage() {
                         disabled={predicting}
                         className="rounded-md border px-2 py-1 text-sm"
                       />
+                    </label>
+                    <label className="text-muted-foreground flex flex-col gap-1 text-xs sm:col-span-2">
+                      OR 目的重み(0=オフ)
+                      <input
+                        type="number"
+                        min={0}
+                        step={100}
+                        value={singleRaceOptions.objective_or_hit_weight}
+                        onChange={(event) => {
+                          patchSingleRaceOptions({
+                            objective_or_hit_weight: event.target.value,
+                          });
+                        }}
+                        disabled={predicting}
+                        className="rounded-md border px-2 py-1 text-sm"
+                      />
+                      <span className="text-muted-foreground font-normal">
+                        正のとき「少なくとも1枚的中」確率(独立近似)を目的に含め貪欲選抜。大きいほど的中寄り
+                      </span>
                     </label>
                     <label className="text-muted-foreground flex cursor-pointer items-center gap-2 text-xs sm:col-span-2">
                       <input

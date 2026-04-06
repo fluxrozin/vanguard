@@ -510,8 +510,14 @@ export interface components {
       reference_tickets?: components["schemas"]["PredictionTicket"][] | null;
       strategy_summary: components["schemas"]["PredictionStrategySummary"];
       /**
+       * Bet Recommendation Score
+       * @description レース単位のBET推奨の総合スコア(100点満点・整数)。Plackett-Luce 着順のモンテカルロに用いる勝率は、リアルタイムMLで候補を生成した場合はML出力をレース内で正規化した周辺勝率、それ以外は出馬表オッズの逆数正規化である。同一レース内の結合構造に沿って合計損益の平均・標準偏差と少なくとも1枚的中確率を推定して正規化・重み付き合成する。単勝のみかつ馬番が互いに異なるときは的中確率を排他的和 min(1,sum p) で厳密化する。勝率が使えないときは券間独立近似にフォールバックする。見送り等は0。フォールバック経由時は内部スケールを1段下げて控えめに補正する
+       * @default 0
+       */
+      bet_recommendation_score: number;
+      /**
        * Bet Recommendation Stars
-       * @description レース単位のBET推奨の強さ。0は見送り等。1〜5は採用チケットの期待値指数・信頼度から算出し、フォールバック経由時は控えめに補正する
+       * @description bet_recommendation_score を20点幅で量子化した表示用の強さ(1〜5)。見送り等は0。API ではスコアと整合するようサーバーが設定する
        * @default 0
        */
       bet_recommendation_stars: number;
@@ -692,8 +698,14 @@ export interface components {
       reference_tickets?: components["schemas"]["PredictionTicket"][] | null;
       strategy_summary: components["schemas"]["PredictionStrategySummary"];
       /**
+       * Bet Recommendation Score
+       * @description レース単位のBET推奨の総合スコア(100点満点・整数)。Plackett-Luce 着順のモンテカルロに用いる勝率は、リアルタイムMLで候補を生成した場合はML出力をレース内で正規化した周辺勝率、それ以外は出馬表オッズの逆数正規化である。同一レース内の結合構造に沿って合計損益の平均・標準偏差と少なくとも1枚的中確率を推定して正規化・重み付き合成する。単勝のみかつ馬番が互いに異なるときは的中確率を排他的和 min(1,sum p) で厳密化する。勝率が使えないときは券間独立近似にフォールバックする。見送り等は0。フォールバック経由時は内部スケールを1段下げて控えめに補正する
+       * @default 0
+       */
+      bet_recommendation_score: number;
+      /**
        * Bet Recommendation Stars
-       * @description レース単位のBET推奨の強さ。0は見送り等。1〜5は採用チケットの期待値指数・信頼度から算出し、フォールバック経由時は控えめに補正する
+       * @description bet_recommendation_score を20点幅で量子化した表示用の強さ(1〜5)。見送り等は0。API ではスコアと整合するようサーバーが設定する
        * @default 0
        */
       bet_recommendation_stars: number;
@@ -1136,6 +1148,12 @@ export interface components {
        * @default 0
        */
       cover_pass_extra_budget_jpy: number;
+      /**
+       * Objective Or Hit Weight
+       * @description OR 的中(独立近似)の目的重み。0 で従来の期待利益優先のみ
+       * @default 0
+       */
+      objective_or_hit_weight: number;
     };
     /**
      * SingleRaceOptionPresetsResponse
@@ -1175,6 +1193,11 @@ export interface components {
        * @description カバー通過 ON 時に第1段予算へ上乗せする第2段専用枠(円)。未指定時はポートフォリオ既定
        */
       cover_pass_extra_budget_jpy?: number | null;
+      /**
+       * Objective Or Hit Weight
+       * @description confidence を券別的中確率の代理とした OR 的中目的の重み。正で限界貪欲(MILP 非使用)
+       */
+      objective_or_hit_weight?: number | null;
     };
     /**
      * SingleRaceUiOverridesEnvelope

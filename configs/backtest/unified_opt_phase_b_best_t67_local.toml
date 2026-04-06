@@ -22,7 +22,7 @@ db_statement_timeout_ms = 900000
 [period]
 train_start = "2023-04-01"
 train_end = "2024-10-31"
-test_start = "2023-10-01"
+test_start = "2025-01-01"
 test_end = "2026-03-15"
 fold_size_days = 21
 

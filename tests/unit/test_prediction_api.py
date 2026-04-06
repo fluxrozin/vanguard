@@ -233,6 +233,7 @@ def test_refresh_predict_and_latest_flow(monkeypatch) -> None:
     assert job_body["result"] is not None
     assert job_body["result"]["decision"] == "BET"
     assert 1 <= job_body["result"]["bet_recommendation_stars"] <= 5
+    assert 1 <= job_body["result"]["bet_recommendation_score"] <= 100
     assert job_body["result"]["no_bet_reason_code"] is None
     assert job_body["result"]["no_bet_reason_label"] is None
     assert job_body["result"]["no_bet_next_action"] is None
@@ -258,6 +259,7 @@ def test_refresh_predict_and_latest_flow(monkeypatch) -> None:
     assert latest_body["race_id"] == race_id
     assert latest_body["decision"] == "BET"
     assert 1 <= latest_body["bet_recommendation_stars"] <= 5
+    assert 1 <= latest_body["bet_recommendation_score"] <= 100
     assert latest_body["no_bet_reason_code"] is None
     assert latest_body["no_bet_reason_label"] is None
     assert latest_body["no_bet_next_action"] is None
@@ -480,6 +482,7 @@ def test_predict_returns_no_bet_when_threshold_not_met(monkeypatch) -> None:
     assert job_body["status"] == "succeeded"
     assert job_body["result"]["decision"] == "NO_BET"
     assert job_body["result"]["bet_recommendation_stars"] == 0
+    assert job_body["result"]["bet_recommendation_score"] == 0
     assert job_body["result"]["no_bet_reason_code"] == "EV_BELOW_THRESHOLD"
     assert job_body["result"]["no_bet_reason_label"] == "期待値しきい値未達"
     assert job_body["result"]["no_bet_next_action"] == "現時点では優位性が弱いため、見送りを継続すること"
@@ -634,6 +637,7 @@ def test_build_prediction_payload_single_race_mode_applies_constraints(monkeypat
         lambda _d, params, **_kwargs: (
             candidates,
             RealtimeMlDiagnostics(attempted=True, success=True),
+            {1: 0.34, 2: 0.33, 3: 0.33},
         ),
     )
     monkeypatch.setattr(
@@ -718,6 +722,7 @@ def test_build_prediction_payload_single_race_mode_budget_is_independent_from_lo
         lambda _d, params, **_kwargs: (
             candidates,
             RealtimeMlDiagnostics(attempted=True, success=True),
+            {1: 0.34, 2: 0.33, 3: 0.33},
         ),
     )
     monkeypatch.setattr(
@@ -785,6 +790,7 @@ def test_build_prediction_payload_single_race_mode_returns_no_bet_when_profit_to
         lambda _d, params, **_kwargs: (
             low_profit_candidates,
             RealtimeMlDiagnostics(attempted=True, success=True),
+            {1: 0.5, 2: 0.5},
         ),
     )
     monkeypatch.setattr(
@@ -1027,6 +1033,7 @@ def test_fetch_single_race_option_presets_endpoint(monkeypatch) -> None:
     assert body["standard"]["min_expected_return_index"] == 1.04
     assert body["standard"]["max_share_per_bet_type"] == 0.55
     assert body["standard"]["min_total_expected_profit_jpy"] == 80
+    assert body["standard"]["objective_or_hit_weight"] == 0.0
 
 
 def test_fetch_single_race_option_presets_can_use_env_profile(monkeypatch) -> None:
@@ -1281,6 +1288,7 @@ def test_build_prediction_payload_prefers_realtime_candidates(monkeypatch) -> No
         lambda _d, params, **_kwargs: (
             [realtime_ticket],
             RealtimeMlDiagnostics(attempted=True, success=True),
+            {1: 1.0},
         ),
     )
     monkeypatch.setattr(
@@ -1328,6 +1336,7 @@ def test_build_prediction_payload_falls_back_to_pipeline_when_realtime_missing(m
                 failure_code="engine_unavailable",
                 failure_message="モック: リアルタイム未使用",
             ),
+            None,
         ),
     )
     monkeypatch.setattr(
@@ -1383,6 +1392,7 @@ def test_build_prediction_payload_marks_grade_special_status(monkeypatch) -> Non
         lambda _d, params, **_kwargs: (
             [realtime_ticket],
             RealtimeMlDiagnostics(attempted=True, success=True),
+            {1: 1.0},
         ),
     )
     monkeypatch.setattr(
@@ -1433,6 +1443,7 @@ def test_single_race_opt_skips_grade_special_bet_sizing(monkeypatch) -> None:
         lambda _d, params, **_kwargs: (
             [realtime_ticket],
             RealtimeMlDiagnostics(attempted=True, success=True),
+            {1: 1.0},
         ),
     )
     monkeypatch.setattr(
@@ -1518,6 +1529,7 @@ def test_build_prediction_payload_stops_when_fallback_circuit_opens(monkeypatch)
                 failure_code="engine_unavailable",
                 failure_message="モック",
             ),
+            None,
         ),
     )
     monkeypatch.setattr(
@@ -1543,6 +1555,7 @@ def test_build_prediction_payload_stops_when_fallback_circuit_opens(monkeypatch)
     )
     assert second.decision == "NO_BET"
     assert second.bet_recommendation_stars == 0
+    assert second.bet_recommendation_score == 0
     assert second.no_bet_reason_code == "FALLBACK_CIRCUIT_OPEN"
     assert second.no_bet_status_by_bet_type == {
         "win": "stop",
@@ -1555,20 +1568,20 @@ def test_build_prediction_payload_stops_when_fallback_circuit_opens(monkeypatch)
     }
 
 
-def test_compute_bet_recommendation_stars_nobet_empty_tickets() -> None:
-    """見送りまたは空チケットでは推奨星が 0 であること."""
-    assert (
-        prediction_service._compute_bet_recommendation_stars(
-            decision="NO_BET",
-            tickets=[],
-            fallback_used=False,
-        )
-        == 0
+def test_compute_bet_recommendation_rating_nobet_empty_tickets() -> None:
+    """見送りまたは空チケットではスコア・星ともに 0 であること."""
+    out = prediction_service._compute_bet_recommendation_rating(
+        race_id="unit_nobet",
+        decision="NO_BET",
+        tickets=[],
+        fallback_used=False,
     )
+    assert out.score == 0
+    assert out.stars == 0
 
 
-def test_compute_bet_recommendation_stars_fallback_reduces_one() -> None:
-    """フォールバック時は星が 1 段階下がること (下限 1)."""
+def test_compute_bet_recommendation_rating_fallback_reduces_one_star_band() -> None:
+    """フォールバック時は raw を1段階下げ、スコアと星がそれに追随すること."""
     ticket = PredictionTicket(
         race_id="202605010811",
         horse_number=1,
@@ -1578,15 +1591,129 @@ def test_compute_bet_recommendation_stars_fallback_reduces_one() -> None:
         expected_return_index=1.12,
         recommended_bet_unit=100,
     )
-    strong = prediction_service._compute_bet_recommendation_stars(
+    strong = prediction_service._compute_bet_recommendation_rating(
+        race_id="unit_fb",
         decision="BET",
         tickets=[ticket],
         fallback_used=False,
+        race_win_probs=None,
     )
-    reduced = prediction_service._compute_bet_recommendation_stars(
+    reduced = prediction_service._compute_bet_recommendation_rating(
+        race_id="unit_fb",
         decision="BET",
         tickets=[ticket],
         fallback_used=True,
+        race_win_probs=None,
     )
-    assert strong == 5
-    assert reduced == 4
+    assert strong.score == 83
+    assert strong.stars == 5
+    assert reduced.score == 58
+    assert reduced.stars == 3
+
+
+def test_p_any_exclusive_two_distinct_wins() -> None:
+    """単勝のみ・馬番重複なしのとき P(1枚以上) が排他的和になること."""
+    probs = {1: 0.3, 2: 0.3, 3: 0.4}
+    t1 = PredictionTicket(
+        race_id="r",
+        horse_number=1,
+        horse_name="a",
+        bet_type="win",
+        confidence=0.3,
+        expected_return_index=1.0,
+        recommended_bet_unit=100,
+    )
+    t2 = PredictionTicket(
+        race_id="r",
+        horse_number=2,
+        horse_name="b",
+        bet_type="win",
+        confidence=0.3,
+        expected_return_index=1.0,
+        recommended_bet_unit=100,
+    )
+    p_exc = prediction_service._p_any_at_least_one_win_distinct_exclusive([t1, t2], probs)
+    assert abs(p_exc - 0.6) < 1e-12
+    p_indep = prediction_service._portfolio_p_at_least_one_hit_indep_approx([t1, t2])
+    assert abs(p_indep - 0.51) < 1e-12
+
+
+def test_ticket_is_hit_for_ranking_combo_bets() -> None:
+    """着順ベクトルに対する券種別の的中判定が期待どおりであること."""
+    rank = [2, 1, 3, 4]
+    quin = PredictionTicket(
+        race_id="r",
+        horse_number=1,
+        horse_name="a",
+        horse_number_2=2,
+        horse_name_2="b",
+        bet_type="quinella",
+        confidence=0.1,
+        expected_return_index=1.0,
+        recommended_bet_unit=100,
+    )
+    assert prediction_service._ticket_is_hit_for_ranking(quin, rank) is True
+    ex = PredictionTicket(
+        race_id="r",
+        horse_number=2,
+        horse_name="b",
+        horse_number_2=1,
+        horse_name_2="a",
+        bet_type="exacta",
+        confidence=0.1,
+        expected_return_index=1.0,
+        recommended_bet_unit=100,
+    )
+    assert prediction_service._ticket_is_hit_for_ranking(ex, rank) is True
+    wide = PredictionTicket(
+        race_id="r",
+        horse_number=1,
+        horse_name="a",
+        horse_number_2=3,
+        horse_name_2="c",
+        bet_type="wide",
+        confidence=0.1,
+        expected_return_index=1.0,
+        recommended_bet_unit=100,
+    )
+    assert prediction_service._ticket_is_hit_for_ranking(wide, rank) is True
+
+
+def test_portfolio_p_at_least_one_hit_independent_approx() -> None:
+    """券間独立近似の P(少なくとも1枚的中)=1-Π(1-p) であること."""
+    t1 = PredictionTicket(
+        race_id="r",
+        horse_number=1,
+        horse_name="a",
+        bet_type="win",
+        confidence=0.5,
+        expected_return_index=1.0,
+        recommended_bet_unit=100,
+    )
+    t2 = PredictionTicket(
+        race_id="r",
+        horse_number=2,
+        horse_name="b",
+        bet_type="win",
+        confidence=0.5,
+        expected_return_index=1.0,
+        recommended_bet_unit=100,
+    )
+    p_any = prediction_service._portfolio_p_at_least_one_hit_indep_approx([t1, t2])
+    assert abs(p_any - 0.75) < 1e-12
+
+
+def test_ticket_profit_mean_variance_two_point_distribution() -> None:
+    """二点分布の損益の期待・分散が手計算と一致すること."""
+    ticket = PredictionTicket(
+        race_id="r",
+        horse_number=3,
+        horse_name="c",
+        bet_type="win",
+        confidence=0.5,
+        expected_return_index=1.2,
+        recommended_bet_unit=100,
+    )
+    mu, var = prediction_service._ticket_profit_mean_variance_jpy(ticket)
+    assert abs(mu - 20.0) < 1e-9
+    assert abs(var - 14400.0) < 1e-6

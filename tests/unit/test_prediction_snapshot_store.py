@@ -45,6 +45,7 @@ def _minimal_latest(
             budget_per_day=30000,
             caution_message="",
         ),
+        bet_recommendation_score=0,
         bet_recommendation_stars=0,
     )
 

@@ -304,9 +304,10 @@ class TestBuildRealtimeCandidates:
             failure_message="test",
         )
         with patch("vanguard.services.prediction_service.ml_predict_race", return_value=engine_out):
-            tickets, diag = _build_realtime_candidates(detail, params=params)
+            tickets, diag, ml_probs = _build_realtime_candidates(detail, params=params)
         assert tickets is None
         assert diag.failure_code == "engine_unavailable"
+        assert ml_probs is None
 
     def test_returns_candidates_with_predictions(self) -> None:
         from vanguard.analysis.portfolio_simulator import PortfolioParams
@@ -333,8 +334,11 @@ class TestBuildRealtimeCandidates:
         predictions = [(1, 0.3), (2, 0.2)]
         engine_ok = RealtimeMlEngineResult(predictions=predictions, failure_code=None, failure_message=None)
         with patch("vanguard.services.prediction_service.ml_predict_race", return_value=engine_ok):
-            result, diag = _build_realtime_candidates(detail, params=params)
+            result, diag, ml_probs = _build_realtime_candidates(detail, params=params)
 
         assert result is not None
         assert len(result) > 0
         assert diag.success is True
+        assert ml_probs is not None
+        assert abs(ml_probs[1] - 0.6) < 1e-9
+        assert abs(ml_probs[2] - 0.4) < 1e-9

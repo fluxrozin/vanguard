@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, cast
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 BetType = Literal["win", "show", "wide", "quinella", "exacta", "trio", "trifecta"]
 PredictionDecision = Literal["BET", "NO_BET", "ERROR"]
@@ -25,6 +25,24 @@ NoBetReasonCode = Literal[
     "FALLBACK_CIRCUIT_OPEN",
 ]
 ALL_BET_TYPES: tuple[BetType, ...] = ("win", "show", "wide", "quinella", "exacta", "trio", "trifecta")
+
+
+def _coerce_bet_recommendation_fields(data: dict[str, object]) -> dict[str, object]:
+    """旧 JSON に bet_recommendation_score が無い場合、星から近似スコアを補完する."""
+    if "bet_recommendation_score" in data:
+        return data
+    out = dict(data)
+    if out.get("decision") != "BET":
+        out["bet_recommendation_score"] = 0
+        return out
+    stars = out.get("bet_recommendation_stars")
+    if isinstance(stars, (int, float)) and 1 <= int(stars) <= 5:
+        out["bet_recommendation_score"] = int(stars) * 20
+    else:
+        out["bet_recommendation_score"] = 0
+    return out
+
+
 NO_BET_STOP_REASON_CODES: frozenset[NoBetReasonCode] = frozenset(
     {"ODDS_UNAVAILABLE", "EMPTY_ENTRIES", "FALLBACK_CIRCUIT_OPEN"}
 )
@@ -134,6 +152,11 @@ class PredictRaceRequest(BaseModel):
             ge=0,
             description="カバー通過 ON 時に第1段予算へ上乗せする第2段専用枠(円)。未指定時はポートフォリオ既定",
         )
+        objective_or_hit_weight: float | None = Field(
+            default=None,
+            ge=0.0,
+            description="confidence を券別的中確率の代理とした OR 的中目的の重み。正で限界貪欲(MILP 非使用)",
+        )
 
     use_latest_data: bool = True
     allow_fallback: bool = True
@@ -174,6 +197,11 @@ class SingleRaceOptionPreset(BaseModel):
         default=0,
         ge=0,
         description="カバー通過 ON 時の第2段専用の上乗せ予算(円)。第1段の max_bet_per_race に加算される",
+    )
+    objective_or_hit_weight: float = Field(
+        default=0.0,
+        ge=0.0,
+        description="OR 的中(独立近似)の目的重み。0 で従来の期待利益優先のみ",
     )
 
 
@@ -337,13 +365,28 @@ class PredictionResultPayload(BaseModel):
     tickets: list[PredictionTicket]
     reference_tickets: list[PredictionTicket] | None = None
     strategy_summary: PredictionStrategySummary
+    bet_recommendation_score: int = Field(
+        0,
+        ge=0,
+        le=100,
+        description=(
+            "レース単位のBET推奨の総合スコア(100点満点・整数)。"
+            "Plackett-Luce 着順のモンテカルロに用いる勝率は、リアルタイムMLで候補を生成した場合は"
+            "ML出力をレース内で正規化した周辺勝率、それ以外は出馬表オッズの逆数正規化である。"
+            "同一レース内の結合構造に沿って合計損益の平均・標準偏差と"
+            "少なくとも1枚的中確率を推定して正規化・重み付き合成する。"
+            "単勝のみかつ馬番が互いに異なるときは的中確率を排他的和 min(1,sum p) で厳密化する。"
+            "勝率が使えないときは券間独立近似にフォールバックする。見送り等は0。"
+            "フォールバック経由時は内部スケールを1段下げて控えめに補正する"
+        ),
+    )
     bet_recommendation_stars: int = Field(
         0,
         ge=0,
         le=5,
         description=(
-            "レース単位のBET推奨の強さ。0は見送り等。1〜5は採用チケットの期待値指数・信頼度から算出し、"
-            "フォールバック経由時は控えめに補正する"
+            "bet_recommendation_score を20点幅で量子化した表示用の強さ(1〜5)。"
+            "見送り等は0。API ではスコアと整合するようサーバーが設定する"
         ),
     )
     single_race_preset: SingleRacePresetKey | None = Field(
@@ -354,6 +397,13 @@ class PredictionResultPayload(BaseModel):
         default=None,
         description="単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null",
     )
+
+    @model_validator(mode="before")
+    @classmethod
+    def _legacy_bet_recommendation_score(cls, data: object) -> object:
+        if isinstance(data, dict):
+            return _coerce_bet_recommendation_fields(cast(dict[str, object], data))
+        return data
 
 
 class JobStatusResponse(BaseModel):
@@ -404,13 +454,28 @@ class LatestPredictionResponse(BaseModel):
     tickets: list[PredictionTicket]
     reference_tickets: list[PredictionTicket] | None = None
     strategy_summary: PredictionStrategySummary
+    bet_recommendation_score: int = Field(
+        0,
+        ge=0,
+        le=100,
+        description=(
+            "レース単位のBET推奨の総合スコア(100点満点・整数)。"
+            "Plackett-Luce 着順のモンテカルロに用いる勝率は、リアルタイムMLで候補を生成した場合は"
+            "ML出力をレース内で正規化した周辺勝率、それ以外は出馬表オッズの逆数正規化である。"
+            "同一レース内の結合構造に沿って合計損益の平均・標準偏差と"
+            "少なくとも1枚的中確率を推定して正規化・重み付き合成する。"
+            "単勝のみかつ馬番が互いに異なるときは的中確率を排他的和 min(1,sum p) で厳密化する。"
+            "勝率が使えないときは券間独立近似にフォールバックする。見送り等は0。"
+            "フォールバック経由時は内部スケールを1段下げて控えめに補正する"
+        ),
+    )
     bet_recommendation_stars: int = Field(
         0,
         ge=0,
         le=5,
         description=(
-            "レース単位のBET推奨の強さ。0は見送り等。1〜5は採用チケットの期待値指数・信頼度から算出し、"
-            "フォールバック経由時は控えめに補正する"
+            "bet_recommendation_score を20点幅で量子化した表示用の強さ(1〜5)。"
+            "見送り等は0。API ではスコアと整合するようサーバーが設定する"
         ),
     )
     single_race_preset: SingleRacePresetKey | None = Field(
@@ -421,3 +486,10 @@ class LatestPredictionResponse(BaseModel):
         default=None,
         description="単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null",
     )
+
+    @model_validator(mode="before")
+    @classmethod
+    def _legacy_bet_recommendation_score(cls, data: object) -> object:
+        if isinstance(data, dict):
+            return _coerce_bet_recommendation_fields(cast(dict[str, object], data))
+        return data

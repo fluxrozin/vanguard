@@ -139,6 +139,8 @@ class PortfolioParams(BaseModel):
     single_race_objective_profit_p10_weight: float = 0.0
     single_race_objective_ticket_count_weight: float = 0.0
     single_race_objective_concentration_penalty_weight: float = 0.0
+    # confidence を券別的中確率の代理とし、1 - Π(1-p) を目的に加算する重み(0 で従来どおり)
+    single_race_objective_or_hit_weight: float = Field(default=0.0, ge=0.0)
     single_race_gate_min_ticket_count: int = 1
     single_race_gate_min_profit_p10_jpy: float = -1_000_000.0
     single_race_gate_max_concentration_share: float = 1.0
