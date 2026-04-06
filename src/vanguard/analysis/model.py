@@ -1322,6 +1322,7 @@ def run_optuna_tuning(
     n_trials: int = 50,
     *,
     tier2: bool = False,
+    seed: int = 42,
 ) -> dict[str, object]:
     """Optuna でLightGBM ハイパーパラメータ + キャリブレーション手法を最適化する.
 
@@ -1335,6 +1336,7 @@ def run_optuna_tuning(
         fold_size_days: テスト期間のレース日数。
         n_trials: Optuna の試行回数。
         tier2: Tier 2 特徴量を含めるか。
+        seed: `TPESampler` 用の乱数シード。
 
     Returns:
         最適ハイパーパラメータの辞書(calibration_method キーを含む)。
@@ -1382,7 +1384,12 @@ def run_optuna_tuning(
 
         return wf.mean_logloss_calibrated
 
-    study = optuna.create_study(direction="minimize", study_name="lgbm_hp_calib_tuning")
+    sampler = optuna.samplers.TPESampler(seed=seed)
+    study = optuna.create_study(
+        direction="minimize",
+        study_name="lgbm_hp_calib_tuning",
+        sampler=sampler,
+    )
     study.optimize(objective, n_trials=n_trials)
 
     logger.info(

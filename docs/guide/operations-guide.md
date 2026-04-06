@@ -88,7 +88,7 @@ bash scripts/weekly/run_weekly_ops_wsl.sh
 uv run task analysis:run-weekly-shadow-batch -- \
   --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
   --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" \
-  --confirmed-odds-source "artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260405.csv" \
+  --confirmed-odds-source "artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv" \
   --comparison-output-dir "artifacts/monitoring/mvp_weekly/shadow_comparison/runs/<実行ID>"
 ```
 
@@ -99,7 +99,7 @@ uv run task analysis:run-weekly-shadow-batch -- \
   --iso-year 2026 --week-from 4 --week-to 13 \
   --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
   --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" \
-  --confirmed-odds-source "artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260405.csv" \
+  --confirmed-odds-source "artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv" \
   --comparison-output-dir "artifacts/monitoring/mvp_weekly/shadow_comparison/runs/<実行ID>"
 ```
 

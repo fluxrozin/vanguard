@@ -132,7 +132,7 @@ UI の単体レース最適化に乗る推論〜選抜の**系統を頭から採
    ```bash
    uv run task analysis:export-confirmed-odds-for-predictions -- \
      --predictions-path artifacts/backtest/unified_opt_best_t67_fsd21/<RUN>/predictions.csv \
-     --output-path artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260405.csv \
+     --output-path artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv \
      --strict
    ```
 
@@ -146,7 +146,7 @@ UI の単体レース最適化に乗る推論〜選抜の**系統を頭から採
      --output-path artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds.csv \
      --odds-snapshot t6 \
      --partial-predictions-odds-fallback \
-     --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260405.csv \
+     --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv \
      --return-clip-max 20.0
    ```
 
