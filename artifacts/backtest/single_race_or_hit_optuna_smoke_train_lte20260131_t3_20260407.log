@@ -1,0 +1,9 @@
+2026-04-07 03:20:52 [info     ] predictions を race_date で絞り込み  n_unique_races_after=8769 n_unique_races_before=9399 predictions_path=artifacts/backtest/unified_opt_best_t67_fsd21/20260407-023107/predictions.csv race_date_gte=None race_date_lte=2026-01-31
+[32m[I 2026-04-07 03:20:52,632][0m A new study created in memory with name: no-name-bd9e3b4f-584c-4c84-b257-53ecaf2a9b1d[0m
+2026-04-07 03:20:52 [info     ] 券種校正モデルをロード                    models_dir=artifacts/models
+[32m[I 2026-04-07 03:22:10,058][0m Trial 0 finished with value: 596.2758584597552 and parameters: {'objective_or_hit_weight': 1498.1604753894499}. Best is trial 0 with value: 596.2758584597552.[0m
+[32m[I 2026-04-07 03:23:27,671][0m Trial 1 finished with value: 600.3232601859149 and parameters: {'objective_or_hit_weight': 3802.8572256396646}. Best is trial 1 with value: 600.3232601859149.[0m
+[32m[I 2026-04-07 03:24:44,522][0m Trial 2 finished with value: 599.908322348807 and parameters: {'objective_or_hit_weight': 2927.9757672456203}. Best is trial 1 with value: 600.3232601859149.[0m
+2026-04-07 03:24:44 [info     ] single_race_opt OR重み Optuna 完了 best_objective_or_hit_weight=3802.8572256396646 best_value=600.3232601859149 predictions=artifacts/backtest/unified_opt_best_t67_fsd21/20260407-023107/predictions.csv score_mode=composite
+2026-04-07 03:24:44 [info     ] single_race_opt 実験レポートを出力      output_path=artifacts/backtest/single_race_or_hit_optuna_smoke_train_lte20260131_t3_20260407.json
+WALL_SEC 235.31

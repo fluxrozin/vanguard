@@ -2,7 +2,7 @@
 
 import datetime
 from dataclasses import dataclass
-from typing import TypedDict, cast
+from typing import NotRequired, TypedDict, cast
 
 import psycopg2.extensions
 import structlog
@@ -51,6 +51,8 @@ class RaceEntryRow(TypedDict):
     weight_diff_sign: str | None
     odds: float | None
     popularity: int | None
+    # post_final_position 列が無い環境ではキー自体が付与されない。
+    finish_position: NotRequired[int | None]
 
 
 class RaceInfoRow(TypedDict):
@@ -67,6 +69,7 @@ class RaceInfoRow(TypedDict):
     weather_cd: str
     grade_cd: str | None
     starter_count: int
+    data_division: str | None
     round_number: int | None
     day_number: int | None
 
@@ -198,7 +201,56 @@ SELECT
               AND re.exception_cd = '0'
         ),
         0
-    ) AS starter_count
+    ) AS starter_count,
+    (
+        SELECT CASE
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = '7'
+            ) THEN '7'
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = '6'
+            ) THEN '6'
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = '5'
+            ) THEN '5'
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = '4'
+            ) THEN '4'
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = '3'
+            ) THEN '3'
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = '2'
+            ) THEN '2'
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = '1'
+            ) THEN '1'
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = '0'
+            ) THEN '0'
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = '9'
+            ) THEN '9'
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = 'A'
+            ) THEN 'A'
+            WHEN EXISTS (
+                SELECT 1 FROM race_entries x
+                WHERE x.race_id = r.race_id AND x.data_division = 'B'
+            ) THEN 'B'
+            ELSE NULL
+        END
+    ) AS data_division
 FROM races r
 WHERE r.race_id = %s
   AND COALESCE(r.status, '') <> 'CANCELLED'
@@ -267,6 +319,29 @@ WHERE re.race_id = %s
 ORDER BY re.horse_number
 """
 
+_SQL_RACE_ENTRIES_LEGACY_FINISH = """
+SELECT
+    re.bracket_number,
+    re.horse_number,
+    re.horse_name,
+    re.horse_sex_cd,
+    re.horse_age,
+    COALESCE(re.jockey_name, re.jockey_cd) AS jockey_name,
+    COALESCE(re.trainer_name, re.trainer_cd) AS trainer_name,
+    re.impost_weight,
+    re.body_weight,
+    re.weight_diff,
+    re.weight_diff_sign,
+    re.odds,
+    re.popularity,
+    re.post_final_position AS finish_position
+FROM race_entries re
+WHERE re.race_id = %s
+  AND re.is_cancelled = false
+  AND re.exception_cd = '0'
+ORDER BY re.horse_number
+"""
+
 _SQL_RACE_ENTRIES_WITH_DIVISION = """
 WITH entry_base AS (
     SELECT
@@ -313,6 +388,66 @@ SELECT
     re.weight_diff_sign,
     re.odds,
     re.popularity
+FROM entry_base re
+CROSS JOIN preferred_division pd
+WHERE (
+    pd.data_division IS NOT NULL
+    AND re.data_division = pd.data_division
+) OR (
+    pd.data_division IS NULL
+    AND COALESCE(re.data_division, '') <> '1'
+)
+ORDER BY re.horse_number
+"""
+
+_SQL_RACE_ENTRIES_WITH_DIVISION_FINISH = """
+WITH entry_base AS (
+    SELECT
+        re.bracket_number,
+        re.horse_number,
+        re.horse_name,
+        re.horse_sex_cd,
+        re.horse_age,
+        re.jockey_name,
+        re.jockey_cd,
+        re.trainer_name,
+        re.trainer_cd,
+        re.impost_weight,
+        re.body_weight,
+        re.weight_diff,
+        re.weight_diff_sign,
+        re.odds,
+        re.popularity,
+        re.post_final_position,
+        re.data_division
+    FROM race_entries re
+    WHERE re.race_id = %s
+      AND re.is_cancelled = false
+      AND re.exception_cd = '0'
+),
+preferred_division AS (
+    SELECT CASE
+        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '4') THEN '4'
+        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '5') THEN '5'
+        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '7') THEN '7'
+        ELSE NULL
+    END AS data_division
+)
+SELECT
+    re.bracket_number,
+    re.horse_number,
+    re.horse_name,
+    re.horse_sex_cd,
+    re.horse_age,
+    COALESCE(re.jockey_name, re.jockey_cd) AS jockey_name,
+    COALESCE(re.trainer_name, re.trainer_cd) AS trainer_name,
+    re.impost_weight,
+    re.body_weight,
+    re.weight_diff,
+    re.weight_diff_sign,
+    re.odds,
+    re.popularity,
+    re.post_final_position AS finish_position
 FROM entry_base re
 CROSS JOIN preferred_division pd
 WHERE (
@@ -420,10 +555,13 @@ def fetch_race_entries(race_id: str) -> list[RaceEntryRow]:
     """指定レースの出馬表を取得する."""
     try:
         with get_connection() as conn, _dict_cursor(conn) as cur:
-            if _has_column(conn, table_name="race_entries", column_name="data_division"):
-                cur.execute(_SQL_RACE_ENTRIES_WITH_DIVISION, (race_id,))
+            has_division = _has_column(conn, table_name="race_entries", column_name="data_division")
+            has_finish = _has_column(conn, table_name="race_entries", column_name="post_final_position")
+            if has_division:
+                sql = _SQL_RACE_ENTRIES_WITH_DIVISION_FINISH if has_finish else _SQL_RACE_ENTRIES_WITH_DIVISION
             else:
-                cur.execute(_SQL_RACE_ENTRIES_LEGACY, (race_id,))
+                sql = _SQL_RACE_ENTRIES_LEGACY_FINISH if has_finish else _SQL_RACE_ENTRIES_LEGACY
+            cur.execute(sql, (race_id,))
             return [cast(RaceEntryRow, dict(row)) for row in cur.fetchall()]
     except Exception as e:
         logger.error("出馬表の取得に失敗", error=str(e), race_id=race_id)

@@ -1,0 +1,43 @@
+{
+  "run_name": "unified_opt_best_t67_fsd21",
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-04-07T02:31:07.020039",
+  "finished_at": "2026-04-07T03:10:57.962534",
+  "config_path": "configs/backtest/unified_opt_best_t67_fsd21.toml",
+  "decision": "PASS",
+  "reasons": [],
+  "estimated_live_alpha": 0.9,
+  "break_even_alpha": 0.9958283942737303,
+  "safety_margin_alpha": 0.09582839427373024,
+  "top_features": {
+    "implied_prob": 470.46666666666664,
+    "log_odds": 452.3333333333333,
+    "te_trainer_cd": 240.33333333333334,
+    "extra_eval_vs_market": 147.73333333333332,
+    "te_jockey_cd": 133.8,
+    "extra_eval_x_odds_rank": 105.2,
+    "popularity": 103.6,
+    "odds_rank_ratio": 95.46666666666667,
+    "avg_speed_3r": 76.2,
+    "prev_speed_nishida": 75.0
+  },
+  "roi_proxy_weighting": {
+    "mode": "none",
+    "max_odds_clip": 30.0,
+    "normalize_weights": true
+  },
+  "ranking_aux": {
+    "mode": "blend",
+    "weight": 0.06521
+  },
+  "regime_decision": {
+    "enabled": true,
+    "lookback_months": 3,
+    "regime_score": 25.0,
+    "suggested_mode": "offseason_lowrisk",
+    "window_start": "2026-01-06",
+    "window_end": "2026-04-05",
+    "threshold_winter_highev_min_score": 70.0,
+    "threshold_neutral_min_score": 45.0
+  }
+}

@@ -19,6 +19,7 @@ import structlog
 from pydantic import BaseModel, Field
 
 from vanguard.analysis.data_loader import build_backtest_dataframe, load_odds_t30_snapshot
+from vanguard.analysis.pandas_datetime import as_normalized_timestamp
 
 logger = structlog.get_logger()
 
@@ -117,8 +118,8 @@ def _load_config(path: Path) -> BuildDatasetConfig:
 
 
 def _iter_month_chunks(start_s: str, end_s: str, chunk_months: int) -> list[tuple[str, str]]:
-    start = pd.Timestamp(start_s).normalize()
-    end = pd.Timestamp(end_s).normalize()
+    start = as_normalized_timestamp(start_s)
+    end = as_normalized_timestamp(end_s)
     if end < start:
         raise ValueError("period.data_end は period.data_start 以降であること")
 
@@ -220,8 +221,8 @@ def _apply_assertions(
 
 
 def _between(df: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
-    s = pd.Timestamp(start).normalize()
-    e = pd.Timestamp(end).normalize()
+    s = as_normalized_timestamp(start)
+    e = as_normalized_timestamp(end)
     race_date = pd.to_datetime(df["race_date"], errors="coerce").dt.normalize()
     return df[(race_date >= s) & (race_date <= e)].copy()
 

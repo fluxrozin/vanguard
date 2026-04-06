@@ -538,6 +538,58 @@
         }
       }
     },
+    "/api/races/{race_id}/prediction/{prediction_version}/evaluation": {
+      "get": {
+        "tags": [
+          "predictions"
+        ],
+        "summary": "Fetch Stored Prediction Evaluation",
+        "description": "ディスク保存済みの評価結果を返す (未保存時は 404).",
+        "operationId": "fetch_stored_prediction_evaluation_api_races__race_id__prediction__prediction_version__evaluation_get",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "prediction_version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Prediction Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionEvaluationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/races/{race_id}/prediction/evaluate": {
       "post": {
         "tags": [
@@ -2047,6 +2099,18 @@
             "type": "integer",
             "title": "Starter Count"
           },
+          "data_division": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Division",
+            "description": "代表データ区分 (race_entries から先勝ち。一覧の番号バッジ色に使用)"
+          },
           "entries": {
             "items": {
               "$ref": "#/components/schemas/RaceEntry"
@@ -2202,6 +2266,18 @@
             ],
             "title": "Popularity",
             "description": "人気順"
+          },
+          "finish_position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finish Position",
+            "description": "確定着順 (race_entries.post_final_position。レース未確定・未取得時は null)"
           }
         },
         "type": "object",

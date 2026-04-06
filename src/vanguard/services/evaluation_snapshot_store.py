@@ -1,0 +1,67 @@
+"""予測評価結果のディスク永続化 (予測スナップショットと同一ディレクトリのサイドカー JSON)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import structlog
+from pydantic import ValidationError
+
+from vanguard.models.prediction import PredictionEvaluationResponse
+from vanguard.services.prediction_snapshot_store import race_snapshot_dir_for_race
+
+logger = structlog.get_logger(__name__)
+
+_EVALUATION_SUFFIX = ".evaluation.json"
+
+
+def _evaluation_path(*, race_id: str, prediction_version: str) -> Path:
+    base = race_snapshot_dir_for_race(race_id)
+    return base / f"{prediction_version}{_EVALUATION_SUFFIX}"
+
+
+def write_evaluation_snapshot(evaluation: PredictionEvaluationResponse) -> None:
+    """評価結果を予測と同じレースディレクトリへ原子書き込みする."""
+    race_dir = race_snapshot_dir_for_race(evaluation.race_id)
+    race_dir.mkdir(parents=True, exist_ok=True)
+    path = _evaluation_path(race_id=evaluation.race_id, prediction_version=evaluation.prediction_version)
+    payload = evaluation.model_dump_json(indent=2)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(payload + "\n", encoding="utf-8")
+    tmp.replace(path)
+    logger.info(
+        "評価スナップショットを保存",
+        path=str(path),
+        race_id=evaluation.race_id,
+        prediction_version=evaluation.prediction_version,
+    )
+
+
+def read_evaluation_snapshot(*, race_id: str, prediction_version: str) -> PredictionEvaluationResponse | None:
+    """ディスクから単一の保存済み評価を読む."""
+    path = _evaluation_path(race_id=race_id, prediction_version=prediction_version)
+    if not path.is_file():
+        return None
+    try:
+        raw = path.read_text(encoding="utf-8")
+        data = json.loads(raw)
+        ev = PredictionEvaluationResponse.model_validate(data)
+    except (OSError, json.JSONDecodeError, ValidationError) as exc:
+        logger.warning(
+            "評価スナップショット JSON の読込に失敗したため無視する",
+            path=str(path),
+            error=str(exc),
+        )
+        return None
+    if ev.race_id != race_id or ev.prediction_version != prediction_version:
+        logger.warning(
+            "評価スナップショットの race_id / prediction_version がパスと一致しないため無視する",
+            path=str(path),
+            expected_race_id=race_id,
+            file_race_id=ev.race_id,
+            expected_prediction_version=prediction_version,
+            file_prediction_version=ev.prediction_version,
+        )
+        return None
+    return ev

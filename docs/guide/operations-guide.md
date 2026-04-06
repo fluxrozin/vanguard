@@ -286,6 +286,8 @@ uv run task analysis:run-weekly-shadow-batch -- \
    - もしくはアプリケーションから `inference_engine.invalidate_cache()` を呼ぶ（運用コードに組み込む場合）
 5. **監査**: 予測 1 件以上で `strategy_summary.strategy_name` が意図どおり `portfolio_opt_realtime` になり得ること、パイプライン CSV との大きな乖離が無いことを確認する（§5.2・§7.5）
 
+**中長期（P4-3）**: 上記手順を **段階 ID（R0〜R5）付きチェックリスト**として一本化し、単一バッチエントリから実行できるよう整備する作業は `docs/spec/future-work-track.md` §5 を正本とする。確定後は本節へ表形式で取り込み、同ファイルは参照のみに縮小する。
+
 ### 5.2 予測品質の監査
 
 1. `long_horizon` と `single_race_opt` の監査値を分離記録すること
@@ -367,7 +369,7 @@ uv run task analysis:run-weekly-shadow-batch -- \
 - **O3（M3 券種拡張）**
   - 全7券種（`win/show/wide/quinella/exacta/trio/trifecta`）運用へ移行した
   - `best_portfolio_config.toml` を本番反映し、DD 許容を `-0.30` 基準で運用する
-  - `recommended_action != stop` 連続週を条件に P2-4 再開可否を判定する
+  - `recommended_action != stop` 連続週を条件に **P4-1（多モデルアンサンブル）**の着手可否を判定する（旧 P2-4 の週次比較ログは `execution-backlog.md` を参照）
 - **O4（M4 高分散券種研究）**
   - M3 に統合済みであり、独立トラックとしては運用しない
 - **O5（M5 UI 完全運用化）**

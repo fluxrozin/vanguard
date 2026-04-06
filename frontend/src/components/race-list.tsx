@@ -6,6 +6,7 @@ import { isSameDay, parse, setHours, setMinutes } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { formatRaceDisplayName } from "@/lib/format-utils";
+import { raceNumberBadgeClassName } from "@/lib/race-number-badge";
 import type { RaceSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -27,38 +28,6 @@ const gradeColors: Record<string, string> = {
   G2: "bg-blue-600 text-white hover:bg-blue-700",
   G3: "bg-green-600 text-white hover:bg-green-700",
 };
-
-/** レース番号バッジ: 次走 > data_division による色分け (テキストは白または黒でコントラスト確保) */
-function raceNumberBadgeClassName(
-  isNextRace: boolean,
-  dataDivision: string | null | undefined,
-): string {
-  const base =
-    "mx-auto inline-flex h-8 min-w-12 items-center justify-center rounded-md border px-2 text-xs font-semibold";
-  if (isNextRace) {
-    return cn(
-      base,
-      "border-amber-700/45 bg-amber-400 text-black",
-      "dark:border-amber-500 dark:bg-amber-500 dark:text-black",
-    );
-  }
-  const d = (dataDivision ?? "").trim();
-  if (d === "1" || d === "2") {
-    return cn(
-      base,
-      "border-blue-950/35 bg-[#4169E1] text-white",
-      "dark:border-blue-200/25 dark:bg-[#4169E1] dark:text-white",
-    );
-  }
-  if (/^[3-7]$/.test(d)) {
-    return cn(
-      base,
-      "border-red-950/40 bg-red-600 text-white",
-      "dark:border-red-300/30 dark:bg-red-700 dark:text-white",
-    );
-  }
-  return cn(base, "border-border bg-muted text-foreground");
-}
 
 interface RaceListProps {
   races: RaceSummary[];
@@ -179,9 +148,12 @@ export function RaceList({
                   >
                     <TableCell className="text-center">
                       <div
-                        className={raceNumberBadgeClassName(
-                          isNextRace,
-                          race.data_division,
+                        className={cn(
+                          "mx-auto",
+                          raceNumberBadgeClassName(
+                            isNextRace,
+                            race.data_division,
+                          ),
                         )}
                       >
                         {race.race_number}R

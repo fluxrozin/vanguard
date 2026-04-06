@@ -158,6 +158,7 @@ def get_single_race_option_presets() -> SingleRaceOptionPresetsResponse:
     params = _load_portfolio_params()
     profile = _single_race_preset_profile()
     cover_extra_base = max(0, int(params.single_race_cover_pass_extra_budget_jpy))
+    or_hit_w = max(0.0, float(params.single_race_objective_or_hit_weight))
     standard = SingleRaceOptionPreset(
         max_bet_per_race=max(100, int(params.single_race_max_bet_per_race)),
         max_tickets_total=max(1, int(params.single_race_max_tickets_total)),
@@ -166,6 +167,7 @@ def get_single_race_option_presets() -> SingleRaceOptionPresetsResponse:
         max_share_per_bet_type=min(max(0.0, float(params.single_race_max_share_per_bet_type)), 1.0),
         min_total_expected_profit_jpy=max(0, int(params.single_race_min_total_expected_profit_jpy)),
         cover_pass_extra_budget_jpy=cover_extra_base,
+        objective_or_hit_weight=or_hit_w,
     )
     conservative_total = max(1, round(standard.max_tickets_total * profile["conservative_tickets_scale"]))
     conservative_per_type = min(
@@ -185,6 +187,7 @@ def get_single_race_option_presets() -> SingleRaceOptionPresetsResponse:
             round(profile["conservative_min_profit_floor_jpy"]),
             standard.min_total_expected_profit_jpy,
         ),
+        objective_or_hit_weight=or_hit_w,
     )
     aggressive_total = max(1, round(standard.max_tickets_total * profile["aggressive_tickets_scale"]))
     aggressive = SingleRaceOptionPreset(
@@ -203,6 +206,7 @@ def get_single_race_option_presets() -> SingleRaceOptionPresetsResponse:
             0,
             round(standard.min_total_expected_profit_jpy * profile["aggressive_min_profit_scale"]),
         ),
+        objective_or_hit_weight=or_hit_w,
     )
     # 「勝負」: 攻めよりハイリスク。予算・総点数は固定、他は期待値ゲートを緩め集中度を上げる。
     gamble = SingleRaceOptionPreset(
@@ -212,6 +216,7 @@ def get_single_race_option_presets() -> SingleRaceOptionPresetsResponse:
         min_expected_return_index=1.0,
         max_share_per_bet_type=0.95,
         min_total_expected_profit_jpy=0,
+        objective_or_hit_weight=or_hit_w,
     )
     # 「分散」: 標準と同じ数値に加え、カバー通過と第2段上乗せ枠を強める
     diversify = standard.model_copy(

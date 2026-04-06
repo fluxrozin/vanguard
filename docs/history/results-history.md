@@ -2,7 +2,7 @@
 
 ## 1. 目的
 
-本書は過去の主要結果と採否判断の履歴を集約する。現行仕様の正本は `docs/guide` と `docs/spec` を参照すること。
+本書は過去の主要結果と採否判断の履歴を集約する。現行仕様の正本は `docs/guide` と `docs/spec` を参照すること。**2026-03 以降の時系列要約は §6** を参照すること（詳細数値・コマンドは `execution-backlog.md` および `docs/analysis/evidence` を正とする）。
 
 ## 2. 基準線履歴
 
@@ -231,3 +231,46 @@ slippage 感度の評価グリッド:
 - `skip_rate=+0.3020`
 
 上記差分により当時判定は No-Go 継続であり、本番配分は `w_quinella=0`, `w_exacta=0` を維持した。
+
+## 6. 2026-03 以降の要約（運用・採否の節目）
+
+本節は **2026-03-21 Phase 5 以降**に確定した主な判断とインフラを時系列で要約する。数値の一次ソース・再現コマンドは各証跡を参照すること。
+
+### 6.1 2026-03-24 〜 03-31（主レーン・券種・rollback）
+
+| 日付（目安） | 内容                                                                                                                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-03-24   | 合議 D1 により週次主レーンを `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml` 系へ切替（Phase D 狭帯レーンは研究履歴扱い）。詳細は `docs/analysis/evidence/council-d1-d2-meta-lane-20260324.md` |
+| 2026-03-30   | M3 全 7 券種の a4-compare 確定、`artifacts/portfolio_opt/best_portfolio_config.toml` を本番反映                                                                                                         |
+| 2026-03-31   | rollback 判定の 2 段階化適用後、`recommended_action=shrink` と `stop` 連鎖解消を確認。P3-6 可変重み・週次パイプライン接続の運用固定（監査テンプレ: `mean_n_bets_ratio` 等）                             |
+
+要点:
+
+- M1 は **hard gate 撤回**し **soft monitor** へ移行済みである
+- Stage1 は **推論バンドル**（`ranking_aux_mode=blend` かつ CatBoost アンサンブル無効時の `stage1_ranker` 等）と整合テストを完了している
+
+### 6.2 CatBoost 脚と P4-1 への統合（計画）
+
+- **P2-4**（LGBM+CatBoost 2 モデル、`ensemble_mode` 切り分け、StepE `w≈0.98` の shadow 週次比較等）の実施ログは `docs/guide/execution-backlog.md` 詳細実施ログに残している
+- **前向きの多モデル計画**（XGBoost 追加・3 モデル比率最適化・推論バンドル方針）は **P4-1** に統合し、`docs/spec/future-work-track.md` §3 を正本とする
+
+### 6.3 2026-04 前後（データ端・週次・単体レース）
+
+| 項目           | 要約                                                                                                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| カレンダー端   | バックテスト `test_end` を **2026-03-29** から **2026-04-05** へ延長。Stage1 再実行後、`analysis:export-confirmed-odds-for-predictions --strict` で確定オッズを predictions キー全集に整合 |
+| メタ・週次     | メタ用 CSV 再生成・`meta-model-run`（primary / stepe）の再整合。多週 shadow の CLI 省略時既定を **2026w04〜w13** とし、比較レポート上で **候補(維持可)** 等を確認                          |
+| 単体レース     | 連系の期待対実現は `optimization-design.md` §6.3 に集約。`analysis:export-settlement-payouts-supplement` と `single-race-opt-experiments` の `--with-settlement` を正とする                |
+| ポートフォリオ | `single_race_objective_or_hit_weight = 3520`（複合最適付近）を `best_portfolio_config.toml` に反映しプリセットへ伝播                                                                       |
+| 週次運用       | **2026w12 / w13** は週内の `roi_confirmed=0` により補正係数が **NaN** となりうる（補正対象外・前週暗黙適用禁止を既定化。`operations-guide.md` §3.7）                                       |
+| バックログ     | **P0-B**（新週待機・rollback 表・任意方針）を `execution-backlog.md` に集約                                                                                                                |
+
+### 6.4 中長期トラックの定義（2026-04）
+
+- **P4 / M6** を新設: 多モデルアンサンブル比率最適化（P4-1）、8 券種中心設計（P4-2）、再学習プロトコル正本化（P4-3）、テキスト特徴の列単位採否（P4-4）。タスク分解は `docs/spec/future-work-track.md`
+
+### 6.5 証跡の優先順位
+
+1. 数値・ログの詳細: `docs/guide/execution-backlog.md`（特に「現在地サマリ」「2026-04 追補」）
+2. 戦略上の位置づけ: `docs/guide/strategy-and-roadmap.md` の「現在地」
+3. 実験個票: `docs/analysis/evidence/**`

@@ -13,6 +13,8 @@ import numpy as np
 import pandas as pd
 import structlog
 
+from vanguard.analysis.pandas_datetime import as_normalized_timestamp
+
 logger = structlog.get_logger()
 
 DedupeMode = Literal["skip", "prefer_t30", "allow_both"]
@@ -161,7 +163,7 @@ def _apply_global_stop(
     t30_halted = False
 
     for _, bet in ordered.iterrows():
-        race_day = pd.Timestamp(bet["race_date"]).normalize()
+        race_day = as_normalized_timestamp(bet["race_date"])
         if current_date is None or race_day != current_date:
             current_date = race_day
             day_bet = 0.0

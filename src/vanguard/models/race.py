@@ -120,6 +120,10 @@ class RaceEntry(BaseModel):
     weight_diff: str = Field(default="", description="馬体重増減")
     odds: float | None = Field(default=None, description="単勝オッズ")
     popularity: int | None = Field(default=None, description="人気順")
+    finish_position: int | None = Field(
+        default=None,
+        description="確定着順 (race_entries.post_final_position。レース未確定・未取得時は null)",
+    )
 
 
 class RaceDetail(BaseModel):
@@ -139,6 +143,10 @@ class RaceDetail(BaseModel):
     weather: str
     grade: str = ""
     starter_count: int
+    data_division: str | None = Field(
+        default=None,
+        description="代表データ区分 (race_entries から先勝ち。一覧の番号バッジ色に使用)",
+    )
     entries: list[RaceEntry]
     db_data_timestamp: datetime.datetime | None = None
     db_data_timestamp_min: datetime.datetime | None = None

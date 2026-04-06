@@ -15,6 +15,8 @@ import numpy as np
 import pandas as pd
 import structlog
 
+from vanguard.analysis.pandas_datetime import as_normalized_timestamp
+
 logger = structlog.get_logger()
 
 
@@ -246,8 +248,8 @@ def run(
     daily = _load_csv(run_dir / "daily_summary.csv", date_col="race_date")
     initial_bankroll = _load_initial_bankroll(run_dir)
 
-    end_date = pd.Timestamp(predictions["race_date"].max()).normalize()
-    start_date = (end_date - pd.DateOffset(months=months) + pd.Timedelta(days=1)).normalize()
+    end_date = as_normalized_timestamp(predictions["race_date"].max())
+    start_date = as_normalized_timestamp(end_date - pd.DateOffset(months=months) + pd.Timedelta(days=1))
 
     summary = _aggregate_window(
         bets=bets,
