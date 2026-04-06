@@ -11,6 +11,7 @@ from pathlib import Path
 import pandas as pd
 import structlog
 
+from vanguard.analysis.pandas_datetime import as_python_date
 from vanguard.db.connection import get_connection
 
 logger = structlog.get_logger()
@@ -93,7 +94,7 @@ def _parse_required_columns(raw: str) -> tuple[str, ...]:
 
 
 def _parse_date(raw: str) -> date:
-    return pd.Timestamp(raw).date()
+    return as_python_date(raw)
 
 
 def _odds_anomaly_onset_from_weekly_df(

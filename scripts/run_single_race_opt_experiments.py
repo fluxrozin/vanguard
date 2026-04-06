@@ -11,6 +11,7 @@ from pathlib import Path
 import pandas as pd
 import structlog
 
+from vanguard.analysis.pandas_datetime import as_normalized_timestamp
 from vanguard.analysis.portfolio_simulator import PortfolioParams
 from vanguard.analysis.single_race_backtest_settlement import (
     load_payout_supplement_csv,
@@ -361,9 +362,9 @@ def _filter_predictions_by_race_date(
     norm = d.dt.normalize()
     mask = pd.Series(True, index=df.index)
     if lte is not None:
-        mask &= norm <= pd.Timestamp(lte).normalize()
+        mask &= norm <= as_normalized_timestamp(lte)
     if gte is not None:
-        mask &= norm >= pd.Timestamp(gte).normalize()
+        mask &= norm >= as_normalized_timestamp(gte)
     out = df.loc[mask].copy()
     if out.empty:
         msg = "race_date フィルタ後に行が0件になった。--race-date-lte / --race-date-gte を確認すること"

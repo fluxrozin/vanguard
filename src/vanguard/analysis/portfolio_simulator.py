@@ -13,6 +13,8 @@ import pandas as pd
 import structlog
 from pydantic import BaseModel, Field
 
+from vanguard.analysis.pandas_datetime import as_normalized_timestamp
+
 if TYPE_CHECKING:
     from vanguard.analysis.bet_type_calibrator import BetTypeCalibrators
 
@@ -957,7 +959,7 @@ def simulate_window(
 
     for race_id, race_df in df.groupby("race_id", sort=False):
         n_races += 1
-        race_date = pd.Timestamp(race_df["race_date"].iloc[0]).normalize()
+        race_date = as_normalized_timestamp(race_df["race_date"].iloc[0])
         grade_cd = _extract_race_grade_cd(race_df)
         is_grade_special_target = _is_grade_special_target(grade_cd, params)
         candidates = [

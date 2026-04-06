@@ -52,10 +52,35 @@ uv run task analysis:check-weekly-operation-status -- \
 
 #### P0-B.2 rollback / 推奨アクション記録（手動追記）
 
-| 記録日 (UTC 目安) | week_label | recommended_action | rollback_reason          | latest_rollback_status | メモ                                                                                                                                                                             |
-| ----------------- | ---------- | ------------------ | ------------------------ | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-04-04        | 2026w13    | shrink             | rollback_roi_streak_warn | warn                   | progress.json 由来。補正 NaN 週あり                                                                                                                                              |
-| 2026-04-07        | 2026w14    | —                  | —                        | —                      | canonical 週次系列に未載のため `check-weekly-operation-status` は `ValueError`。テンプレのみ 2026w14 化。メタ CSV・`meta-model-run`・readiness は §2026-04-07 メタ追補で実施済み |
+| 記録日 (UTC 目安) | week_label | recommended_action | rollback_reason          | latest_rollback_status | メモ                                                                                                                                                                                                                                                                                                                   |
+| ----------------- | ---------- | ------------------ | ------------------------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-04-04        | 2026w13    | shrink             | rollback_roi_streak_warn | warn                   | progress.json 由来。補正 NaN 週あり                                                                                                                                                                                                                                                                                    |
+| 2026-04-07        | 2026w14    | shrink             | rollback_roi_streak_warn | warn                   | `run-weekly-pipeline` 完了。`mvp_weekly/2026w14.json`。補正 `correction_factor=nan`。`check-weekly-operation-status` は `overall_ok=false`（`cf_drift_rate` が null で drift チェック NG、`n_bets=1` で件数低位）。スナップショット: `status_snapshots/20260407_p0a_2026w14_check_weekly_operation_status_nofail.json` |
+
+#### P0-A 実施記録（2026w14）
+
+| 手順                | 結果                                                                                                                                                                                         |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| データ到達確認      | メタ CSV 週次事前チェック **682 行**（ISO 週 2026-03-30〜2026-04-05）。全量確定オッズの strict 再 export は**不要**（パイプラインが週次 `build-confirmed-odds-source` で `missing_after=0`） |
+| 週次パイプライン    | **成功**（primary + shadow）。`2026w14_predictions_meta_week.csv`、`correction_factor_2026w14_week_only`、`2026w14.json`、`progress.json` 更新                                               |
+| 推奨アクション      | **`recommended_action=shrink`**、`rollback_reason=rollback_roi_streak_warn`、`rollback_status=warn`（`2026w14.json`）                                                                        |
+| `race_decision.csv` | `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260407-062322/race_decision.csv`（48 レース）                                                                  |
+| no-bet 内訳（券種） | `no_bet_reason_by_type_detail.csv` 上 **2026w14**: `exacta` / `show` / `trio` / `wide` が各 1 件 **`min_confidence_gap`**（他週行と併記）                                                    |
+| ヘルスチェック      | `overall_ok=false` だが **`stop` ではない**。監査用 JSON は `--no-fail-on-check` で上記スナップショットに保存済み                                                                            |
+
+#### 2026w14 続き: `overall_ok=false` の解釈と多週 shadow（項 2）
+
+| 項目             | 内容                                                                                                                                                                                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 解釈の正本       | `operations-guide.md` **§3.7.2** を追加した。`cf_drift_rate` が **NaN** の週は `cf_drift_rate_not_exceeded` が偽になりうる。`recommended_action` が `shrink` で **`stop` でない限り** P0 運用ゲートとは別に、`overall_ok` は厳格自動チェックの総合フラグとして扱う |
+| `n_bets` 低位    | `n_bets_not_too_low` が偽になりうる。`shrink` と併せて次週 P0-A で観測                                                                                                                                                                                             |
+| 多週 shadow 既定 | `run_weekly_shadow_batch` の省略時既定を **`--week-from 6` / `--week-to 14`**（**2026w06〜w14**、9 週。`predictions_meta` の先端に整合）。軽量監査の再実行出力: `shadow_comparison/runs/2026w06_w14_judgment_20260407/`（`summary.md` 集約）                       |
+
+#### 2026w14 運用フォロー記録（項 2・実施）
+
+| 記録日 (UTC 目安) | 判断・操作                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-04-07        | **`shrink` を次週 P0-A（2026w15 到達後）まで継続**と記録する。`2026w14.json` の `operation_recommendation.recommended_bet_size_scale=0.5` を正とする。`rollback_reason=rollback_roi_streak_warn` は **warn** 帯であり **stop 系への再遷移ではない**（P0 完了条件を満たす）。`check-weekly-operation-status` の `overall_ok=false` は `operations-guide.md` §3.7.2 のとおり（補正 NaN 週・`cf_drift_rate` 比較・件数低位）と整合し、**単独では追加の緊急停止を要しない**と判断する。多週 shadow（`shadow_comparison/runs/2026w06_w14_judgment_20260407/summary.md`）は **候補(維持可)** のままとし、当面 primary / stepe レーンの切替えは行わない。**FastAPI バックエンドは `_portfolio_params_cache` 反映のため再起動済み**（`single_race_objective_or_hit_weight` 変更の取り込み確認）。 |
 
 #### P0-B.3 任意項目の採用方針（合意済みデフォルト）
 
@@ -189,7 +214,7 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 - M1 は hard gate を撤回し、soft monitor 運用へ移行済みである
 - **データ端延長（2026-03-29）**: 関連バックテスト TOML の `test_end` を揃え、確定オッズを **`race_entries.data_division='7'` ベース**で再エクスポートした（`uv run task analysis:export-confirmed-odds-for-predictions`、`--strict` で欠損ゼロ）。当時の成果物例: `artifacts/confirmed_odds/full_confirmed_odds_2023_20260329.csv`。**2026-04-05** に Stage1 再ラン後の `predictions.csv` から strict 再 export し、週次・メタの正本を `artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv` に集約した（旧 `full_confirmed_odds_t67_run_20260405.csv` 表記は廃止）。
 - **再パイプライン**: Stage1 再実行 → メタ用 CSV（primary / stepe）再生成（`confirmed_missing=0`）→ `analysis:meta-model-run` を整合させて実施済みである
-- **多週 shadow**: `run_weekly_shadow_batch` の週範囲省略時既定を **2026w04〜w13** に更新。判定用バッチの出力例: `artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w04_w13_judgment_20260404/`（`summary.md` を正本として保存）
+- **多週 shadow**: `run_weekly_shadow_batch` の週範囲省略時既定を **2026w06〜w14**（9 週）に更新（`predictions_meta` の日付先端に合わせた `--week-from`。理由は `operations-guide.md` §3.6）。判定用バッチの出力例: `artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w06_w14_judgment_20260407/`（`summary.md` を正本として保存）
 - **補正係数 NaN（2026w12/w13）**: 週内全外れ等で `roi_confirmed=0` のため推定器が NaN を返す。データ欠損ではない。解釈は `operations-guide.md` §3.7
 
 ## 2026-04 追補: 実施内容と残タスク
@@ -210,7 +235,7 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 | 運用 OR 重み                            | `best_portfolio_config.toml` に `single_race_objective_or_hit_weight = 3520`（複合最適付近を丸め）。`get_single_race_option_presets()` が全プリセットに同値を反映                                                                             |
 | 学習窓 Optuna 100 trial（完了）         | `single_race_or_hit_optuna_train_lte20260131_composite_t100_20260407.json` / `.log`。`best_objective_or_hit_weight=3516.2479352000773`、`best_value=602.811238907727`（composite）。wall 約 **2 h 5 min**（03:32〜05:37、同一日ローカル時刻） |
 | ホールドアウト比較（学習 best vs 3520） | `single_race_opt_holdout_gte20260201_w3516_vs_w3520_20260407.json`。`race_date>=2026-02-01`、630 レース。実現利益・投資額・的中率・券枚数は **両重みで一致**（greedy の離散性）。運用 **3520 維持でよい**と判断                               |
-| 10 週 shadow 判定                       | 2026w04〜w13、レポート上 **候補(維持可)**（週次比較スクリプトの閾値に従う）。2026w08 は ROI・枚数で単週劣化の例として観測                                                                                                                     |
+| 多週 shadow 判定（既定 9 週）           | 2026w06〜w14、レポート上 **候補(維持可)**（週次比較スクリプトの閾値に従う）。2026w08 は ROI・枚数で単週劣化の例として観測                                                                                                                     |
 | テスト                                  | `run_weekly_shadow_batch` 既定週範囲のユニットテスト、`test_run_single_race_opt_experiments.py`・`test_prediction_api.py` 拡張                                                                                                                |
 
 ### 2026-04-07 追補: 単体レース・学習窓／ホールドアウト（詳細記録）
@@ -288,7 +313,7 @@ uv run task analysis:export-settlement-payouts-supplement -- \
 - [x] **メタ層の再整合**: §2026-04-07 メタ追補で実施済み（primary / stepe の `build_meta_dataset` と `meta-model-run`）
 - [x] **`check-backtest-data-readiness`**: `artifacts/monitoring/backtest_readiness_t30_window_20260407.json`（`--end-date 2026-04-05`）
 - [x] **P0-A の確定オッズ正本表記**: 正本を `full_confirmed_odds_t67_run_20260407_test_end_20260405.csv` とし、§P0-B.1・`optimization-design.md` §6.5・`strategy-and-roadmap.md`・`operations-guide.md` の例を同期した
-- [ ] **バックエンド再起動**: `single_race_objective_or_hit_weight` 変更後は `_portfolio_params_cache` のため API プロセスの再起動が必要である
+- [x] **バックエンド再起動**: `single_race_objective_or_hit_weight` 反映のため **API プロセスを再起動済み**（2026-04-07 記録。`_portfolio_params_cache`）
 
 ## 詳細実施ログ（転記統合）
 

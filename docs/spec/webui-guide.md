@@ -215,7 +215,7 @@ docker compose up -d --build
 uv run task dev
 uv run task quality
 uv run task analysis:run-weekly-pipeline -- --week-label "<YYYYwWW>" --run-config-path "<primary.toml>"
-uv run task analysis:run-weekly-shadow-batch -- （週範囲省略時は 2026w04〜w13。別レンジは `--iso-year` / `--week-from` / `--week-to`）
+uv run task analysis:run-weekly-shadow-batch -- （週範囲省略時は 2026w06〜w14。別レンジは `--iso-year` / `--week-from` / `--week-to`）
 ```
 
 運用境界:
