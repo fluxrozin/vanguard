@@ -256,14 +256,14 @@ slippage 感度の評価グリッド:
 
 ### 6.3 2026-04 前後（データ端・週次・単体レース）
 
-| 項目           | 要約                                                                                                                                                                                       |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| カレンダー端   | バックテスト `test_end` を **2026-03-29** から **2026-04-05** へ延長。Stage1 再実行後、`analysis:export-confirmed-odds-for-predictions --strict` で確定オッズを predictions キー全集に整合 |
-| メタ・週次     | メタ用 CSV 再生成・`meta-model-run`（primary / stepe）の再整合。多週 shadow の CLI 省略時既定を **2026w04〜w13** とし、比較レポート上で **候補(維持可)** 等を確認                          |
-| 単体レース     | 連系の期待対実現は `optimization-design.md` §6.3 に集約。`analysis:export-settlement-payouts-supplement` と `single-race-opt-experiments` の `--with-settlement` を正とする                |
-| ポートフォリオ | `single_race_objective_or_hit_weight = 3520`（複合最適付近）を `best_portfolio_config.toml` に反映しプリセットへ伝播                                                                       |
-| 週次運用       | **2026w12 / w13** は週内の `roi_confirmed=0` により補正係数が **NaN** となりうる（補正対象外・前週暗黙適用禁止を既定化。`operations-guide.md` §3.7）                                       |
-| バックログ     | **P0-B**（新週待機・rollback 表・任意方針）を `execution-backlog.md` に集約                                                                                                                |
+| 項目           | 要約                                                                                                                                                                                                                                           |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| カレンダー端   | バックテスト `test_end` を **2026-03-29** から **2026-04-05** へ延長。Stage1 再実行後、`analysis:export-confirmed-odds-for-predictions --strict` で確定オッズを predictions キー全集に整合                                                     |
+| メタ・週次     | メタ用 CSV 再生成・`meta-model-run`（primary / stepe）の再整合。多週 shadow の CLI 省略時既定を **2026w06〜w14**（`predictions_meta` 日付端に合わせた `--week-from`）とし、比較レポート上で **候補(維持可)** 等を確認                          |
+| 単体レース     | 連系の期待対実現は `optimization-design.md` §6.3 に集約。`analysis:export-settlement-payouts-supplement` と `single-race-opt-experiments` の `--with-settlement` を正とする                                                                    |
+| ポートフォリオ | `single_race_objective_or_hit_weight = 3520`（複合最適付近）を `best_portfolio_config.toml` に反映しプリセットへ伝播                                                                                                                           |
+| 週次運用       | **2026w12 / w13 / w14** は週内の `roi_confirmed=0` 等により補正係数が **NaN** となりうる（補正対象外・前週暗黙適用禁止を既定化。`operations-guide.md` §3.7）。**`check-weekly-operation-status` の `overall_ok`** と NaN 週の関係は **§3.7.2** |
+| バックログ     | **P0-B**（新週待機・rollback 表・任意方針）を `execution-backlog.md` に集約                                                                                                                                                                    |
 
 ### 6.4 中長期トラックの定義（2026-04）
 

@@ -112,9 +112,7 @@ def test_filter_predictions_by_race_date_lte_gte() -> None:
     assert set(out_lte["race_id"].unique()) == {"a"}
     out_gte = mod._filter_predictions_by_race_date(df, lte=None, gte=date(2026, 2, 1))
     assert set(out_gte["race_id"].unique()) == {"b"}
-    out_band = mod._filter_predictions_by_race_date(
-        df, lte=date(2026, 2, 28), gte=date(2026, 2, 1)
-    )
+    out_band = mod._filter_predictions_by_race_date(df, lte=date(2026, 2, 28), gte=date(2026, 2, 1))
     assert len(out_band) == 2
 
 

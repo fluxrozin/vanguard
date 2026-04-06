@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field
 from sklearn.decomposition import PCA
 from sklearn.metrics import average_precision_score, mean_absolute_error
 
+from vanguard.analysis.pandas_datetime import as_normalized_timestamp
 from vanguard.db.connection import get_connection
 
 logger = structlog.get_logger()
@@ -190,7 +191,7 @@ def load_config(path: Path) -> MetaModelConfig:
 
 
 def _to_date(s: str) -> pd.Timestamp:
-    return pd.Timestamp(s).normalize()
+    return as_normalized_timestamp(s)
 
 
 def _filter_period(df: pd.DataFrame, period: PeriodConfig) -> pd.DataFrame:
@@ -669,7 +670,7 @@ def evaluate_meta_scenario(
         loss_streak = 0
 
         for (race_date, _race_id), race_bets in ordered.groupby(["race_date", "race_id"], sort=False):
-            race_day = pd.Timestamp(race_date).normalize()
+            race_day = as_normalized_timestamp(race_date)
             if current_date is None or race_day != current_date:
                 current_date = race_day
                 day_bet = 0.0
@@ -1008,7 +1009,7 @@ def _extract_halted_dates(
     loss_streak = 0
     halted_dates: list[str] = []
     for _, race_bets in ordered.groupby(["race_date", "race_id"], sort=False):
-        race_day = pd.Timestamp(race_bets["race_date"].iloc[0]).normalize()
+        race_day = as_normalized_timestamp(race_bets["race_date"].iloc[0])
         if current_date is None or race_day != current_date:
             current_date = race_day
             day_bet = 0.0

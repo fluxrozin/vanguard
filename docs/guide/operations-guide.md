@@ -38,7 +38,7 @@ uv run task analysis:run-weekly-shadow-batch -- ...
 ```
 
 - `shadow_comparison/runs/<run_id>/summary.md` を正本監査結果として保存すること
-- **判定評価の標準週範囲は 2026w04〜w13** とする（バッチの週範囲省略時既定。§3.6 参照）
+- **判定評価の標準週範囲は 2026w06〜w14** とする（バッチの週範囲省略時既定。§3.6 参照）
 - 単週差分ではなく複数週差分で判定すること
 - 必要時は `--run-weekly-summary --require-operation-approval --run-operation-healthcheck` を付与し、batch 実行でも承認・ヘルスチェックを強制すること
 - コマンドの完全例（`--comparison-output-dir`、cross-year、ゲート込み）は **§3.6** を参照すること
@@ -80,7 +80,9 @@ bash scripts/weekly/run_weekly_ops_wsl.sh
 
 複数週 shadow 監査は開発機で定期実行または手動実行すること。複数週をまたぐ監査では **`--comparison-output-dir`** に実行 ID 用のサブディレクトリ（例: `shadow_comparison/runs/<実行ID>`）を指定し、既存週の CSV/MD と混在させないこと。
 
-**判定評価の標準週範囲**は **2026 年次の ISO 週 04〜13**（10 週）とする。`run-weekly-shadow-batch` の **`--iso-year` / `--week-from` / `--week-to` を省略した場合の既定**が `--iso-year 2026 --week-from 4 --week-to 13` である。別レンジを使う場合は明示すること。
+**判定評価の標準週範囲**は **2026 年次の ISO 週 06〜14**（9 週）とする。`run-weekly-shadow-batch` の **`--iso-year` / `--week-from` / `--week-to` を省略した場合の既定**が `--iso-year 2026 --week-from 6 --week-to 14` である。別レンジを使う場合は明示すること。
+
+**先頭週が 06 である理由**: 現行長期メタの `predictions_meta.csv` は walk-forward の**テスト窓**に一致する行のみを出力し、**2026-02-07 以降**の `race_date` に限定されうる。それより前の ISO 週（例: **2026w04**）は週次フィルタで **0 件**となりバッチが停止する。メタ TOML や入力 CSV を変えたら、**`predictions_meta.csv` の `race_date` 最小値が属する ISO 週以上**を `--week-from` に選ぶこと。
 
 #### 3.6.1 標準レンジ（既定 CLI、軽量監査）
 
@@ -96,7 +98,7 @@ uv run task analysis:run-weekly-shadow-batch -- \
 
 ```bash
 uv run task analysis:run-weekly-shadow-batch -- \
-  --iso-year 2026 --week-from 4 --week-to 13 \
+  --iso-year 2026 --week-from 6 --week-to 14 \
   --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
   --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" \
   --confirmed-odds-source "artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv" \
@@ -118,7 +120,7 @@ uv run task analysis:run-weekly-shadow-batch -- \
 ISO 年をまたぐ週を列挙する場合は、シェルでラベル文字列を生成して渡す。
 
 ```bash
-WEEKS=$(uv run python -c "print(','.join([f'2025w{i:02d}' for i in range(34,53)] + [f'2026w{i:02d}' for i in range(4,14)]))")
+WEEKS=$(uv run python -c "print(','.join([f'2025w{i:02d}' for i in range(34,53)] + [f'2026w{i:02d}' for i in range(6,15)]))")
 uv run task analysis:run-weekly-shadow-batch -- \
   --week-labels "$WEEKS" \
   --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
@@ -135,7 +137,7 @@ uv run task analysis:run-weekly-shadow-batch -- \
 **運用頻度の目安**: 平常の多週比較は **§3.6.2 の軽量監査**で足りる。本節は設定変更直後・新週初回・インシデント調査など **必要なときのみ** 用いる（`execution-backlog.md` P0-B.3）。
 
 ```bash
-WEEKS=$(uv run python -c "print(','.join([f'2025w{i:02d}' for i in range(34,53)] + [f'2026w{i:02d}' for i in range(4,14)]))")
+WEEKS=$(uv run python -c "print(','.join([f'2025w{i:02d}' for i in range(34,53)] + [f'2026w{i:02d}' for i in range(6,15)]))")
 uv run task analysis:run-weekly-shadow-batch -- \
   --week-labels "$WEEKS" \
   --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
@@ -149,7 +151,7 @@ uv run task analysis:run-weekly-shadow-batch -- \
   --run-operation-healthcheck
 ```
 
-単年度かつ週ラベルを手書きする場合は、`--week-labels "2026w04,...,2026w13"` の形で **3.6.1 と同様に** `--run-weekly-summary` 以降を付与すればよい。
+単年度かつ週ラベルを手書きする場合は、`--week-labels "2026w06,...,2026w14"` の形で **3.6.1 と同様に** `--run-weekly-summary` 以降を付与すればよい。
 
 ヘルスチェック失敗のみバッチを止めたくない場合は **`--allow-healthcheck-failure`** を追加できる。監査正本の厳密性は下がるため、**`artifacts/monitoring/mvp_weekly/<週>_operation_healthcheck.json` を手動で精査すること**。
 
@@ -165,6 +167,14 @@ uv run task analysis:run-weekly-shadow-batch -- \
 - 表示上は **「補正不可」/ N/A** を推奨する（実装の有無は UI 次第である）。
 
 バックテスト延長・多週監査の経緯と残タスクは `docs/guide/strategy-and-roadmap.md` の現在地節および `docs/guide/execution-backlog.md` を参照すること。
+
+#### 3.7.2 `check-weekly-operation-status` の `overall_ok` と NaN 補正週
+
+`mvp_weekly/<week>.json` に **`cf_drift_rate` が NaN**（補正係数が数値化できない週。§3.7 と同根）が載ると、`check_weekly_operation_status.py` の **`cf_drift_rate_not_exceeded`** は **`float('nan') <= threshold` が偽**となり、**`overall_ok=false` になりうる**。これはデータ欠損ではなく、**補正ドリフト率を定義できない週**の表れである。
+
+- **`recommended_action` が `stop` でなく**（例: `shrink`）、**`rollback_reason` が stop 系に再遷移していない**なら、`execution-backlog.md` の P0 完了条件（運用継続ゲート）は満たしうる。**`overall_ok` は厳格な自動健全性の総合フラグ**であり、**P0 の「止まらないこと」と同義ではない**。
+- 監査用 JSON は **`--output-json` と `--no-fail-on-check`** で必ず保存し、findings を人手で確認する（§3.6.3 の補足どおり）。
+- **`n_bets_not_too_low`**: 当該週の `n_bets`（補正サマリ由来）が、直近週の中央値に対し **`--min-bets-ratio`（既定 0.5）** を下回ると偽になる。開催が週末に偏る ISO 週・**補正 NaN 週**と**同時に起きやすい**。`operation_recommendation` が **`shrink`** なら、**既にベットサイズ縮小の推奨**が載っているため、次週の P0-A とセットで解釈する。
 
 ## 4. 判定と停止
 

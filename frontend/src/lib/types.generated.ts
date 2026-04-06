@@ -275,6 +275,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/races/{race_id}/prediction/{prediction_version}/evaluation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fetch Stored Prediction Evaluation
+     * @description ディスク保存済みの評価結果を返す (未保存時は 404).
+     */
+    get: operations["fetch_stored_prediction_evaluation_api_races__race_id__prediction__prediction_version__evaluation_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/races/{race_id}/prediction/evaluate": {
     parameters: {
       query?: never;
@@ -919,6 +939,11 @@ export interface components {
       grade: string;
       /** Starter Count */
       starter_count: number;
+      /**
+       * Data Division
+       * @description 代表データ区分 (race_entries から先勝ち。一覧の番号バッジ色に使用)
+       */
+      data_division?: string | null;
       /** Entries */
       entries: components["schemas"]["RaceEntry"][];
       /** Db Data Timestamp */
@@ -996,6 +1021,11 @@ export interface components {
        * @description 人気順
        */
       popularity?: number | null;
+      /**
+       * Finish Position
+       * @description 確定着順 (race_entries.post_final_position。レース未確定・未取得時は null)
+       */
+      finish_position?: number | null;
     };
     /**
      * RaceSummary
@@ -1612,6 +1642,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["LatestPredictionResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  fetch_stored_prediction_evaluation_api_races__race_id__prediction__prediction_version__evaluation_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        race_id: string;
+        prediction_version: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PredictionEvaluationResponse"];
         };
       };
       /** @description Validation Error */

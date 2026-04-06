@@ -26,7 +26,7 @@
 - M3（7券種）は Phase 1〜3 と a4-compare を完了し、本番設定へ反映済みである
 - M1 は hard gate を撤回し、soft monitor 運用へ移行済みである
 - バックテスト・週次入力のカレンダー端を **2026-03-29** まで延長し、**DB `data_division='7'` 由来の確定オッズ**を strict（`confirmed_missing=0`）で再エクスポートしたうえで、Stage1・メタデータセット・メタ再学習（primary / stepe）を再整合した
-- 多週 shadow 監査の **CLI 省略時既定**を **2026w04〜w13**（10 週）とし、同レンジでの比較レポート上は **候補(維持可)** 等の判定を確認した（単週のみの劣化は `build_shadow_weekly_comparison_report` の閾値解釈に従う）
+- 多週 shadow 監査の **CLI 省略時既定**を **2026w06〜w14**（9 週）とし、同レンジでの比較レポート上は **候補(維持可)** 等の判定を確認した（単週のみの劣化は `build_shadow_weekly_comparison_report` の閾値解釈に従う。先頭週は `predictions_meta.csv` の日付端に依存し、`operations-guide.md` §3.6 を参照）
 
 ### 直近で確定した運用事実
 
@@ -334,7 +334,7 @@ uv run task analysis:run-weekly-pipeline -- \
 
 #### 4) 複数週 shadow 監査
 
-判定評価の標準は **2026w04〜w13**（`run-weekly-shadow-batch` の週範囲省略時既定）。詳細は `operations-guide.md` §3.6。
+判定評価の標準は **2026w06〜w14**（`run-weekly-shadow-batch` の週範囲省略時既定）。詳細は `operations-guide.md` §3.6。
 
 ```bash
 uv run task analysis:run-weekly-shadow-batch -- \

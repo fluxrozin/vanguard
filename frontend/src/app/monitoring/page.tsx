@@ -444,22 +444,22 @@ export default function MonitoringPage() {
           </div>
           <div className="space-y-2">
             <p className="font-medium">
-              多週 shadow 監査（判定評価: 2026w04〜w13）
+              多週 shadow 監査（判定評価: 2026w06〜w14）
             </p>
             <div className="flex flex-wrap items-start gap-2">
               <pre className="bg-muted overflow-x-auto rounded p-3 text-xs">
                 {`uv run task analysis:run-weekly-shadow-batch -- \\
   --run-config-path configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml \\
   --shadow-config-path configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml \\
-  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_2023_20260329.csv \\
-  --comparison-output-dir artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w04_w13`}
+  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv \\
+  --comparison-output-dir artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w06_w14_<実行ID>`}
               </pre>
               <CopyCommandButton
                 command={`uv run task analysis:run-weekly-shadow-batch -- \\
   --run-config-path configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml \\
   --shadow-config-path configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml \\
-  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_2023_20260329.csv \\
-  --comparison-output-dir artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w04_w13`}
+  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv \\
+  --comparison-output-dir artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w06_w14_<実行ID>`}
               />
             </div>
           </div>

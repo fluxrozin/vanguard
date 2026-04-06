@@ -306,14 +306,17 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--week-from",
         type=int,
-        default=4,
-        help="週範囲の開始(既定 4。判定評価は 2026w04〜w13 を標準とする)",
+        default=6,
+        help=(
+            "週範囲の開始(既定 6。長期メタの predictions_meta がカバーする先頭 ISO 週に合わせる。"
+            "2026 年次の標準監査は 2026w06〜w14 とする"
+        ),
     )
     parser.add_argument(
         "--week-to",
         type=int,
-        default=13,
-        help="週範囲の終了(既定 13。2026 年次の w04〜w13 監査に合わせる)",
+        default=14,
+        help="週範囲の終了(既定 14。2026 年次の w04〜w14 監査に合わせる)",
     )
     parser.add_argument(
         "--comparison-output-dir",
