@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "boruta>=0.4.3",
     "catboost>=1.2.8",
     "fastapi>=0.131.0",
     "icecream>=2.1.10",

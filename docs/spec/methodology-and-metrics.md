@@ -94,6 +94,16 @@
 
 実装タスクと完了条件の正本は `docs/spec/future-work-track.md` §6 とする。
 
+### 5.4 sklearn 参照選択子 (補助・任意)
+
+**意図**: L1 ロジスティック・RFE (RandomForest 基準) ・`boruta` パッケージの BorutaPy (RandomForest ベース) を **同一学習窓**で走らせ、列ごとの **投票数 (0〜3)** を出力する。Walk-Forward や単列 ablation の **優先度付け・証跡の裏取り**に使う。
+
+**禁止**: 参照選択子のみを理由に列を本番から **拒否**しない (線形・木の帰納バイアスが LightGBM 本体と異なるため)。
+
+**推奨**: `vote_count == 3` は「複数視点で残った」**参考ラベル**とし、最終採否は既存の WF / ablation / 運用ゲートに従う。
+
+**実装**: `src/vanguard/analysis/sklearn_reference_selection.py`、実行例は `scripts/screening_sklearn_reference_selectors.py`。`race_date <= train_end_date` の行のみで学習し、カットオフ以降は評価に使わない。
+
 ## 6. 研究トラック管理
 
 - 研究結果は `docs/history/results-history.md` に要約し、詳細は `docs/analysis/evidence` へ保持する

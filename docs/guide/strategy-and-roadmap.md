@@ -290,7 +290,7 @@ uv run python -m vanguard.analysis.profitability_runner \
 ```bash
 uv run task analysis:export-confirmed-odds-for-predictions -- \
   --predictions-path artifacts/backtest/unified_opt_best_t67_fsd21/<RUN>/predictions.csv \
-  --output-path artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260405.csv \
+  --output-path artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv \
   --strict
 ```
 
@@ -305,7 +305,7 @@ uv run python -m vanguard.analysis.build_meta_dataset \
   --output-path artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds.csv \
   --odds-snapshot t6 \
   --partial-predictions-odds-fallback \
-  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260405.csv \
+  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv \
   --return-clip-max 20.0
 ```
 
@@ -318,7 +318,7 @@ uv run python -m vanguard.analysis.build_meta_dataset \
   --output-path artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds_stepe_w098_w13.csv \
   --odds-snapshot t6 \
   --partial-predictions-odds-fallback \
-  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260405.csv \
+  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv \
   --return-clip-max 20.0
 ```
 
@@ -340,7 +340,7 @@ uv run task analysis:run-weekly-pipeline -- \
 uv run task analysis:run-weekly-shadow-batch -- \
   --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
   --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" \
-  --confirmed-odds-source "artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260405.csv" \
+  --confirmed-odds-source "artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv" \
   --comparison-output-dir "artifacts/monitoring/mvp_weekly/shadow_comparison/runs/<実行ID>"
 ```
 
