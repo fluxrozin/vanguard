@@ -2,6 +2,8 @@
 
 バックテスト用 DataFrame からモデル学習に使用する特徴量を生成する。
 
+リーク境界・前走の定義・列の三区分は `docs/spec/feature-pipeline-leak-and-prev-race.md` を参照すること。
+
 Phase 2.6: オッズ関連特徴量(市場情報 → 残差モデル)
 Phase 2.7: 交互作用特徴量(騎手xコース、脚質xコース形態)
 Phase 2.8: Target Encoding(騎手/調教師)
@@ -11,6 +13,7 @@ Tier 2: 1-3 脚質分類 / 2-1 複数走トレンド / 2-2 クラス変動 /
 """
 
 from decimal import Decimal
+from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -47,12 +50,23 @@ _TRAINER_COLS = [
     "trainer_career_starts",
 ]
 
-# 前走データ(v_horse_previous_races 由来)
-_PREV_RACE_COLS = [
+# 前走スカラー (prev_rank=1 マージ) + 当該レースの間隔
+# - prev_* は v_horse_previous_races 由来
+# - interval_days は対象行の race_entries.interval_days (ETL / derived: 前走確定日→当該レース日)。
+#   prev_interval_days (前走側の間隔) は別列で、学習ホワイトリストには含めない。
+_PREV_AND_INTERVAL_COLS = [
     "prev_position",
     "prev_last_3f",
     "prev_speed_nishida",
     "interval_days",
+]
+
+# 前走 odds_anomaly JSON の数値パイロット (get_feature_columns には含めない。ablation 用)
+_PREV_ODDS_ANOMALY_PILOT_COLS = [
+    "prev_oa_overall_trend",
+    "prev_oa_day_change",
+    "prev_oa_popularity_shift",
+    "prev_oa_snapshots_t6",
 ]
 
 # レース条件
@@ -69,11 +83,6 @@ _PHYSICAL_COLS = [
     "body_weight",
     "signed_weight_diff",
     "horse_age",
-]
-
-# DM 予想順位(事前予想であり市場データではない)
-_DM_COLS = [
-    "post_dm_rank",
 ]
 
 # 談話評価(競馬ブック スクレイピング由来、事前情報)
@@ -202,6 +211,8 @@ _FIELD_COLS = [
 _COURSE_PHYSICS_COLS = [
     "straight_distance_norm",
     "elevation_diff_norm",
+    "rotation_direction_ord",
+    "full_gate_norm",
 ]
 
 # ---------------------------------------------------------------------------
@@ -279,6 +290,13 @@ _NK_TRAINING_EVAL_MAP: dict[str, int] = {
     "B": 2,
     "C": 1,
     "D": 0,
+}
+
+# courses.rotation_direction: JV 外部補完。未設定は 0
+_ROTATION_DIRECTION_ORD: dict[str, int] = {
+    "Right": 1,
+    "Left": 2,
+    "Straight": 3,
 }
 
 _SC_PREV_EXCUSE_TYPE_ORD: dict[str, int] = {
@@ -423,10 +441,9 @@ def get_feature_columns(
         _HORSE_STATS_COLS
         + _JOCKEY_COLS
         + _TRAINER_COLS
-        + _PREV_RACE_COLS
+        + _PREV_AND_INTERVAL_COLS
         + _RACE_CONDITION_COLS
         + _PHYSICAL_COLS
-        + _DM_COLS
         + _DISCOURSE_COLS
         + _INTERACTION_COLS
         + ["track_type", "track_condition_ord", "sex_encoded"]
@@ -463,6 +480,34 @@ def get_target_encoding_columns(*, expanded: bool = False) -> list[str]:
 def get_target_encoding_keys(*, expanded: bool = False) -> list[str]:
     """Target Encoding する対象カラム名を返す."""
     return _TE_KEYS_EXPANDED if expanded else _TE_KEYS_BASE
+
+
+def _extract_prev_odds_anomaly_row(raw: object) -> dict[str, float]:
+    """prev_odds_anomaly 1 行分を数値パイロット列に変換する."""
+    empty = {k: np.nan for k in _PREV_ODDS_ANOMALY_PILOT_COLS}
+    if not isinstance(raw, dict):
+        return empty
+    d = cast(dict[str, object], raw)
+    snaps = d.get("snapshots")
+    t6 = np.nan
+    if isinstance(snaps, dict):
+        t6 = float(pd.to_numeric(cast(dict[str, object], snaps).get("t6"), errors="coerce"))
+    return {
+        "prev_oa_overall_trend": float(pd.to_numeric(d.get("overall_trend"), errors="coerce")),
+        "prev_oa_day_change": float(pd.to_numeric(d.get("day_change"), errors="coerce")),
+        "prev_oa_popularity_shift": float(pd.to_numeric(d.get("popularity_shift"), errors="coerce")),
+        "prev_oa_snapshots_t6": t6,
+    }
+
+
+def _append_prev_odds_anomaly_pilot_features(out: pd.DataFrame) -> pd.DataFrame:
+    """前走 odds_anomaly JSON の ablation 用数値列を付与する (get_feature_columns 対象外)."""
+    if "prev_odds_anomaly" not in out.columns:
+        return out
+    extracted = [_extract_prev_odds_anomaly_row(v) for v in out["prev_odds_anomaly"].tolist()]
+    for k in _PREV_ODDS_ANOMALY_PILOT_COLS:
+        out[k] = [row[k] for row in extracted]
+    return out
 
 
 def build_features(df: pd.DataFrame) -> pd.DataFrame:
@@ -616,6 +661,15 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
         out["elevation_diff_norm"] = out["elevation_diff"].fillna(0) / 3.0
     else:
         out["elevation_diff_norm"] = 0.0
+    if "rotation_direction" in out.columns:
+        out["rotation_direction_ord"] = out["rotation_direction"].map(_ROTATION_DIRECTION_ORD).fillna(0).astype(float)
+    else:
+        out["rotation_direction_ord"] = 0.0
+    if "full_gate" in out.columns:
+        fg = pd.to_numeric(out["full_gate"], errors="coerce").clip(lower=0, upper=18)
+        out["full_gate_norm"] = fg.fillna(0) / 18.0
+    else:
+        out["full_gate_norm"] = 0.0
 
     # --- DM/TM マイニング予測のレース内 Z-score ---
     if "dm_time_sec" in out.columns:
@@ -747,6 +801,8 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
         index=out.index,
     )
     out = pd.concat([out, _targets], axis=1)
+
+    out = _append_prev_odds_anomaly_pilot_features(out)
 
     # --- バリデーション ---
     has_structured_comment = ("sc_confidence" in out.columns) or ("ta_overall_score" in out.columns)

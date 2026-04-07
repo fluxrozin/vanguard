@@ -67,6 +67,9 @@
 - `get_feature_columns()` 系の実装契約を正本とする
 - 追加特徴量はアブレーション結果と証跡を必須とする
 - 採否は運用指標と再現性で判定する
+- Stage1 + メタを横断する**全面見直し**の手順・実験格子・P4-4 との並行方針は `docs/spec/feature-selection-protocol.md`（バックログ **P4-5**）を正本とする
+- DB 物理列とローダ・モデル正本のギャップ棚卸しは同書 §2.1 および `uv run task analysis:report-feature-inventory-loader-gap` を参照する
+- **当該レースの事後列・前走の意味・拡張時の注意**は `docs/spec/feature-pipeline-leak-and-prev-race.md` を参照する
 
 ## 5. テキスト特徴量規約
 
@@ -87,12 +90,21 @@
 
 **プロトコル（計画）**
 
-1. 対象列リストを `artifacts/feature_exploration/feature_column_inventory*.csv` から固定する
+1. DB 候補は `artifacts/feature_exploration/feature_column_inventory*.csv` とする。**モデル特徴名の固定リスト**は `docs/analysis/evidence/p45_p44_feature_work_plan_20260407.md` §3（コード正本は `features.py` の `_STRUCTURED_COMMENT_COLS` 等）とする
 2. 段階 1: 単列スクリーニング（walk-forward・既存 Stage A/B 契約に準拠）
 3. 段階 2: 上位列の少数組み合わせのみ検証（組み合わせ爆発を避ける）
 4. 列間相関が高い場合、単列 ablation は相互作用を過小評価しうる旨を証跡に必ず記載する
 
 実装タスクと完了条件の正本は `docs/spec/future-work-track.md` §6 とする。
+
+#### 5.3.1 `structured_comment_keep_features` (TOML 正本)
+
+- **設定場所**: `profitability_runner` の `[model]`。`ModelConfig.structured_comment_keep_features` (文字列配列) および `structured_comment_ablation` と組み合わせる。
+- **`structured_comment_ablation = "custom"`** のときのみ、`structured_comment_keep_features` が有効である。リストに含まれる列名のみが DataFrame に残り、`_apply_structured_comment_ablation` が `sc_*` / `kb_sc_*` / `nk_sc_*` / `ta_*` / `gap_confidence_vs_training` の検出結果と**積集合**を取る（`profitability_runner.py`）。
+- **本番 `sc_only` の実効列**（段階 1 単列 ablation の母集団）のコード正本: `src/vanguard/analysis/structured_comment_ablation_toml.py` の `STRUCTURED_COMMENT_SC_ONLY_BASELINE`（`features.py` の `_STRUCTURED_COMMENT_COLS` 内 `sc_*` と一致させる）。
+- **単列落とし TOML の生成**: `uv run task analysis:generate-p44-structured-comment-ablation-configs`。出力は `configs/backtest/generated_p44_sc_ablation/`（`*.toml` は `.gitignore` 対象。`manifest.csv` は再生成で復元する）。
+- **実行**: 各生成 TOML に対し `uv run python -m vanguard.analysis.profitability_runner --config <path> --output-root artifacts/backtest`（DB 要・長時間）。採否は §3.1 に従う。
+- **メタデータセット**: `build_meta_dataset` は同一 `ModelConfig` 相当で `_apply_structured_comment_ablation_local` を呼ぶため、メタ側の列削減も同じ意味を持つ。
 
 ### 5.4 sklearn 参照選択子 (補助・任意)
 

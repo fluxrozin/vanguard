@@ -158,10 +158,15 @@ def baseline_benchmark_fav1(df: pd.DataFrame) -> TradingResult:
 def signal_dm_rank_vs_popularity(df: pd.DataFrame) -> pd.Series:
     """仮説 1: DM 予想 1 位 vs 人気 1 位不一致.
 
-    DM マイニング予想で 1 位だが、市場の 1 番人気ではない馬。
-    JRA 公式予想が市場と乖離する馬は過小評価されている可能性がある。
+    `race_entries.post_dm_rank` は成績同期の事後列のため学習特徴にも本シグナルにも用いない。
+    `dm_time_sec` (`dm_mining_predictions` 由来) があればレース内で最小を 1 位相当とみなす。
     """
-    return (df["post_dm_rank"] == 1) & (df["popularity"] != 1)
+    if "dm_time_sec" not in df.columns or "popularity" not in df.columns:
+        return pd.Series(False, index=df.index)
+    rnk = df.groupby("race_id")["dm_time_sec"].rank(method="min", ascending=True)
+    dm_top = (rnk == 1) & df["dm_time_sec"].notna()
+    pop = pd.to_numeric(df["popularity"], errors="coerce")
+    return dm_top & (pop != 1)
 
 
 def signal_speed_figure_top(df: pd.DataFrame) -> pd.Series:

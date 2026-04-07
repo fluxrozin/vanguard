@@ -46,7 +46,7 @@
 1. **新週到達後**: `2026w14` 以降で `confirmed_odds` の追記要否、週次パイプライン再実行、`recommended_action` / `rollback_reason` の確認
 2. **任意・仕様（記録済み）**: 補正係数 NaN 週は **補正対象外**・前週の暗黙適用禁止を既定とする（`execution-backlog.md` P0-B.3、`operations-guide.md` §3.7.1）
 3. **任意・監査（記録済み）**: ゲート付き shadow は **必要時のみ**（設定変更後・新週初回・調査時）。平常は軽量監査（`execution-backlog.md` P0-B.3）
-4. **中長期（P4）**: 多モデルアンサンブル比率最適化・8 券種中心設計・再学習プロトコル正本化・テキスト特徴の列単位採否。タスク分解は `docs/spec/future-work-track.md`、キューは `execution-backlog.md` の P4 を参照すること
+4. **中長期（P4）**: 多モデルアンサンブル比率最適化・8 券種中心設計・再学習プロトコル正本化・テキスト特徴の列単位採否・特徴量選択全面見直し（P4-5）。タスク分解は `docs/spec/future-work-track.md`、キューは `execution-backlog.md` の P4 を参照すること
 
 ## フェーズ計画
 
@@ -80,6 +80,7 @@
 - **M6-2**: P4-2 JRA **8 券種**を第一級に据えた推奨・最適化（API・`optimization-design`・ポートフォリオの再中心付け）
 - **M6-3**: P4-3 再学習プロトコルのチェックリスト化とバッチ化（`operations-guide` との統合）
 - **M6-4**: P4-4 テキスト特徴の**列単位** ablation / 採否（グループ一括からの移行）
+- **M6-5**: P4-5 特徴量選択の全面見直し（Stage1 + メタ、オッズ格子・`expanded` 再検証。手順正本は `docs/spec/feature-selection-protocol.md`）
 
 詳細は `docs/spec/future-work-track.md` を正本とする。
 

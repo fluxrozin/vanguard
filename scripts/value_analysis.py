@@ -79,7 +79,6 @@ ODDS_REMOVED_FEATURES = [
     "body_weight",
     "signed_weight_diff",
     "horse_age",
-    "post_dm_rank",
     "track_type",
     "track_condition_ord",
     "sex_encoded",

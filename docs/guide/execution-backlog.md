@@ -56,6 +56,7 @@ uv run task analysis:check-weekly-operation-status -- \
 | ----------------- | ---------- | ------------------ | ------------------------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-04-04        | 2026w13    | shrink             | rollback_roi_streak_warn | warn                   | progress.json 由来。補正 NaN 週あり                                                                                                                                                                                                                                                                                    |
 | 2026-04-07        | 2026w14    | shrink             | rollback_roi_streak_warn | warn                   | `run-weekly-pipeline` 完了。`mvp_weekly/2026w14.json`。補正 `correction_factor=nan`。`check-weekly-operation-status` は `overall_ok=false`（`cf_drift_rate` が null で drift チェック NG、`n_bets=1` で件数低位）。スナップショット: `status_snapshots/20260407_p0a_2026w14_check_weekly_operation_status_nofail.json` |
+| 2026-04-07        | 2026w14    | shrink             | rollback_roi_streak_warn | warn                   | **P0-B 継続監視**（2026w15 未到達時の再確認）。`check-weekly-operation-status` + `--no-fail-on-check`。スナップショット: `status_snapshots/20260407_p0b_2026w14_check_weekly_operation_status.json`。`recommended_action_allowed` ok、**`stop` 非再発**。`overall_ok=false` は §3.7.2 と同様に解釈する。               |
 
 #### P0-A 実施記録（2026w14）
 
@@ -193,18 +194,36 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 
 **詳細タスクの正本は `docs/spec/future-work-track.md`** とする。P0〜P3 が安定運用を阻害しないタイミングで切り出す。
 
-| ID     | 概要                                                                                                                       |
-| ------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `P4-1` | LightGBM 主軸の **XGBoost・CatBoost アンサンブル**と **合成比率の最適化**（`future-work-track.md` §3。**旧 P2-4 を包含**） |
-| `P4-2` | **JRA 8 券種**を設計中心に据えた推奨・ポートフォリオ・API 契約（現行は API 7 種・optimization-design は 5 種中心）（§4）   |
-| `P4-3` | **再学習プロトコル**の明確化・チェックリスト正本化・バッチ実行の容易化（§5）                                               |
-| `P4-4` | テキスト関連特徴を **グループ一括ではなく列単位**で採否（§6）                                                              |
+| ID     | 概要                                                                                                                               |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `P4-1` | LightGBM 主軸の **XGBoost・CatBoost アンサンブル**と **合成比率の最適化**（`future-work-track.md` §3。**旧 P2-4 を包含**）         |
+| `P4-2` | **JRA 8 券種**を設計中心に据えた推奨・ポートフォリオ・API 契約（現行は API 7 種・optimization-design は 5 種中心）（§4）           |
+| `P4-3` | **再学習プロトコル**の明確化・チェックリスト正本化・バッチ実行の容易化（§5）                                                       |
+| `P4-4` | テキスト関連特徴を **グループ一括ではなく列単位**で採否（§6）                                                                      |
+| `P4-5` | Stage1 + メタの **特徴量選択全面見直し**（手順・格子の正本: `docs/spec/feature-selection-protocol.md`、`future-work-track.md` §7） |
+
+#### P4-5（特徴量選択）作業チェックリスト
+
+詳細・根拠・TE 注意事項は **`docs/spec/feature-selection-protocol.md`** を正本とする。以下はキュー用の抜粋である。
+
+- [x] **T5-0** DB 棚卸し: `uv run task analysis:report-feature-inventory-loader-gap` → `artifacts/feature_exploration/p45_*.csv`（手順は証跡 §5・`feature-selection-protocol.md` §2.1）
+- [x] **T5-1** 実験計画（期間・合格指標・4 セル格子）を `docs/analysis/evidence/` に 1 枚置く → [`p45_p44_feature_work_plan_20260407.md`](../analysis/evidence/p45_p44_feature_work_plan_20260407.md) §1
+- [x] **T5-2** ベースライン Stage1 TOML（パス・`test_end`・`[model]` 主要フラグ）を記録する → 同ファイル §2
+- [x] **T5-3（設定）** 格子 A〜D 用 TOML: A は既存 `unified_opt_best_t67_fsd21.toml`、B〜D は `configs/backtest/unified_opt_best_t67_fsd21_p45_cell_*.toml`（`load_config` 検証済み）。手順・表は [`p45_p44_feature_work_plan_20260407.md`](../analysis/evidence/p45_p44_feature_work_plan_20260407.md) §1.3・§4
+- [ ] **T5-3（実行）** 4 セル分の `profitability_runner` と `predictions.csv` パスを証跡 §4.3 に記録する（DB 要・長時間）
+- [ ] **T5-4** 各セルでメタデータセット生成 → `meta-model-run`（`feature_control` をシナリオ別に管理）
+- [ ] **T5-5** `methodology-and-metrics.md` §3.1 に基づき採否（sklearn 参照選択は §5.4 どおり補助のみ）
+- [ ] **T5-6** 採用結果を `features.py` / `methodology-and-metrics.md` §4 等へ同期
+- [ ] **T5-7** 採用後、週次・任意 shadow で `recommended_action` を確認する
+- [x] **P4-4 並行（T4-1）**: テキスト由来モデル列の母集団を固定した → [`p45_p44_feature_work_plan_20260407.md`](../analysis/evidence/p45_p44_feature_work_plan_20260407.md) §3。以降の単列 ablation は T4-2〜 に従う
+- [x] **P4-4 T4-2**: `structured_comment_keep_features` / `custom` の TOML 正本 → `methodology-and-metrics.md` §5.3.1
+- [x] **P4-4 T4-3（段階 1）**: `uv run task analysis:generate-p44-structured-comment-ablation-configs` + 各 TOML に `profitability_runner`（実行・採否は DB 要・§3.1）
 
 #### P4 着手前の推奨条件
 
 1. 週次 `recommended_action` が連続で `stop` に落ちていないこと
 2. 主レーン TOML と確定オッズの版が記録済みであること
-3. トラックごとに `future-work-track.md` のタスク ID（T1-x … T4-x）を issue または execution-backlog 詳細ログへ紐付けること
+3. トラックごとに `future-work-track.md` のタスク ID（T1-x … T5-x）を issue または execution-backlog 詳細ログへ紐付けること（P4-5 / P4-4 着手ブロック例: `docs/analysis/evidence/p45_p44_feature_work_plan_20260407.md`）
 
 ## 現在地サマリ（2026-04-04 時点）
 

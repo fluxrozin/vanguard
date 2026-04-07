@@ -646,12 +646,19 @@ SELECT
     re.interval_days,
     re.odds,
     re.popularity,
-    re.post_dm_rank,
     r.starter_count,
     r.grade_cd,
-    r.weather_cd
+    r.weather_cd,
+    c.straight_distance,
+    c.elevation_diff,
+    c.rotation_direction,
+    c.full_gate
 FROM race_entries re
 JOIN races r ON re.race_id = r.race_id
+LEFT JOIN courses c
+    ON c.course_cd = re.course_cd
+    AND c.track_cd = re.track_cd
+    AND c.distance = re.distance
 WHERE re.race_id = %s
   AND re.is_cancelled = false
   AND re.exception_cd = '0'

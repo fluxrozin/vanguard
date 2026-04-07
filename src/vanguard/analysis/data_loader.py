@@ -52,7 +52,6 @@ SELECT
     re.post_last_3f_time,
     re.post_speed_figure,
     re.post_speed_figure_nishida,
-    re.post_dm_rank,
     re.post_position_3c,
     re.post_position_4c,
     r.starter_count,
@@ -301,6 +300,16 @@ SELECT
 FROM base
 """
 
+# 前走は v_horse_previous_races を参照する。JSONB / 談話列の意味・スキーマは次を正本とする:
+# - ビュー列一覧: docs_jvstable/database/views.md (セクション v_horse_previous_races)
+# - odds_anomaly JSON 構造: docs_jvstable/operations/realtime.md セクション6
+#   (snapshots, snapshot_minutes_before, 8 特徴量キー等)
+# - odds_anomaly 列・命名: docs_jvstable/database/tables-races.md, docs_jvstable/database/naming.md
+#   (抽出例: _SQL_ODDS_SNAPSHOT_FROM_ANOMALY_TEMPLATE)
+# - 談話評価 (文字列): race_entries_extra 由来。上記 tables-races / naming
+# - LLM 構造化 JSONB: docs_jvstable/database/tables-auxiliary.md セクション10
+#   (analysis_result, target_column 別スキーマ)
+# pandas.read_sql 経由では JSONB は object 列 (dict または None)。特徴量化は build_features で段階的に行う。
 _SQL_PREVIOUS_RACES = """
 SELECT
     vhp.horse_cd,
@@ -314,12 +323,37 @@ SELECT
     vhp.distance AS prev_distance,
     vhp.track_cd AS prev_track_cd,
     vhp.track_condition_cd AS prev_condition,
+    vhp.course_cd AS prev_course_cd,
     vhp.odds AS prev_odds,
     vhp.popularity AS prev_popularity,
     vhp.grade_cd AS prev_grade_cd,
+    vhp.weather_cd AS prev_weather_cd,
+    vhp.jockey_cd AS prev_jockey_cd,
+    vhp.trainer_cd AS prev_trainer_cd,
+    vhp.blinker AS prev_blinker,
+    vhp.impost_weight AS prev_impost_weight,
+    vhp.body_weight AS prev_body_weight,
+    vhp.weight_diff_signed_kg AS prev_weight_diff_signed_kg,
+    vhp.interval_days AS prev_interval_days,
+    vhp.running_style_type AS prev_running_style_type,
+    vhp.post_margin_length AS prev_margin_length,
+    vhp.post_position_3c AS prev_position_3c,
+    vhp.post_position_4c AS prev_position_4c,
+    vhp.post_time_diff_sec AS prev_post_time_diff_sec,
+    vhp.post_time_behind_winner_sec AS prev_time_behind_winner_sec,
+    vhp.margin_over_runner_up_sec AS prev_margin_over_runner_up_sec,
+    vhp.post_pace_position_4c_ratio AS prev_pace_position_4c_ratio,
+    vhp.exception_cd AS prev_exception_cd,
+    vhp.odds_anomaly AS prev_odds_anomaly,
+    vhp.kb_discourse_evaluation AS prev_kb_discourse_evaluation,
+    vhp.nk_stable_evaluation AS prev_nk_stable_evaluation,
+    vhp.nk_training_evaluation AS prev_nk_training_evaluation,
+    vhp.kb_stable_comment_features AS prev_kb_stable_comment_features,
+    vhp.nk_stable_comment_features AS prev_nk_stable_comment_features,
+    vhp.kb_training_analysis_features AS prev_kb_training_analysis_features,
     ROW_NUMBER() OVER (
         PARTITION BY vhp.horse_cd, target.race_date
-        ORDER BY vhp.race_date DESC
+        ORDER BY vhp.race_date DESC, vhp.race_id DESC
     ) AS prev_rank
 FROM v_horse_previous_races vhp
 JOIN (
@@ -381,7 +415,9 @@ SELECT
     track_cd,
     distance,
     straight_distance,
-    elevation_diff
+    elevation_diff,
+    rotation_direction,
+    full_gate
 FROM courses
 """
 
@@ -1146,6 +1182,45 @@ def load_multi_race_trends(
     return result
 
 
+def load_prev_k_position_pilot(
+    all_prev: pd.DataFrame,
+    *,
+    max_k: int = 5,
+) -> pd.DataFrame:
+    """直近 max_k 走の着順を prev{k}_position として横持ちする (パイロット列、学習ホワイトリスト外).
+
+    Args:
+        all_prev: _load_all_previous_races() の結果。
+        max_k: 最大何走前まで展開するか (既定 5)。
+
+    Returns:
+        (horse_cd, target_race_date) ごとに prev1_position..prev{max_k}_position と
+        prev_runs_available_5 を持つ DataFrame。
+    """
+    if all_prev.empty:
+        return pd.DataFrame(columns=["horse_cd", "target_race_date"])
+    sub = all_prev[all_prev["prev_rank"] <= max_k].copy()
+    if sub.empty:
+        return pd.DataFrame(columns=["horse_cd", "target_race_date"])
+    key = ["horse_cd", "target_race_date"]
+    pivot = sub.pivot_table(
+        index=key,
+        columns="prev_rank",
+        values="prev_position",
+        aggfunc="first",
+    )
+    renames = {c: f"prev{int(float(c))}_position" for c in pivot.columns}
+    pivot = pivot.rename(columns=renames)
+    for k in range(1, max_k + 1):
+        name = f"prev{k}_position"
+        if name not in pivot.columns:
+            pivot[name] = np.nan
+    cnt = sub.groupby(key)["prev_rank"].count().rename("prev_runs_available_5")
+    out = pivot.reset_index()
+    out = out.merge(cnt.reset_index(), on=key, how="left")
+    return out
+
+
 def _regression_slope(vals: np.ndarray) -> float:
     """時系列回帰の傾き(正 = 改善方向)を返す."""
     values = np.asarray(vals, dtype=float)
@@ -1254,7 +1329,9 @@ def load_tm_mining_predictions(
 
 
 def load_courses(*, statement_timeout_ms: int | None = None) -> pd.DataFrame:
-    """コース物理特性(直線距離・高低差)をロードする(Tier 2-4).
+    """コース物理特性をロードする(Tier 2-4)。
+
+    直線距離・高低差に加え、`rotation_direction`・`full_gate` を含む。外部補完列は NULL があり得る。
 
     Returns:
         courses テーブルの DataFrame。結合キーは (course_cd, track_cd, distance)。
@@ -1601,6 +1678,15 @@ def build_backtest_dataframe(
         multi_trends = load_multi_race_trends(all_prev)
         df = df.merge(
             multi_trends,
+            left_on=["horse_cd", "race_date"],
+            right_on=["horse_cd", "target_race_date"],
+            how="left",
+        )
+        df = df.drop(columns=["target_race_date"], errors="ignore")
+
+        prev_k = load_prev_k_position_pilot(all_prev)
+        df = df.merge(
+            prev_k,
             left_on=["horse_cd", "race_date"],
             right_on=["horse_cd", "target_race_date"],
             how="left",

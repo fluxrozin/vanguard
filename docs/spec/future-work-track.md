@@ -8,12 +8,13 @@
 
 ## 2. トラックと ID 対応
 
-| トラック | バックログ ID | 概要                                                                                 |
-| -------- | ------------- | ------------------------------------------------------------------------------------ |
-| 1        | P4-1          | LightGBM を主軸とした XGBoost・CatBoost とのアンサンブル、**合成比率の最適化**を含む |
-| 2        | P4-2          | **JRA 8 券種すべて**を設計の中心に据えた推奨・最適化・データ契約                     |
-| 3        | P4-3          | **再学習プロトコル**の明確化とバッチ化の容易化                                       |
-| 4        | P4-4          | テキスト関連特徴量を**グループ一括ではなく列単位**で採否する運用                     |
+| トラック | バックログ ID | 概要                                                                                              |
+| -------- | ------------- | ------------------------------------------------------------------------------------------------- |
+| 1        | P4-1          | LightGBM を主軸とした XGBoost・CatBoost とのアンサンブル、**合成比率の最適化**を含む              |
+| 2        | P4-2          | **JRA 8 券種すべて**を設計の中心に据えた推奨・最適化・データ契約                                  |
+| 3        | P4-3          | **再学習プロトコル**の明確化とバッチ化の容易化                                                    |
+| 4        | P4-4          | テキスト関連特徴量を**グループ一括ではなく列単位**で採否する運用                                  |
+| 5        | P4-5          | Stage1 + メタの**特徴量選択全面見直し**（実験格子・証跡・正本は `feature-selection-protocol.md`） |
 
 ---
 
@@ -103,17 +104,38 @@
 
 ### 6.2 タスク一覧
 
-1. **T4-1 列棚卸**: `artifacts/feature_exploration/feature_column_inventory*.csv` からテキスト由来列を抽出し、**列単位候補リスト**を固定する。
-2. **T4-2 設定拡張**: `profitability_runner` / TOML に `structured_comment_keep_features` 型の **列単位 allowlist** または denylist を正式サポート（既存があれば仕様を正本化）。
-3. **T4-3 スクリプト**: `screening_meta_single_columns.py` 等との役割分担を定義。Stage1 単体でも列単位 ablation できるコマンドを 1 本に寄せる。
+1. **T4-1 列棚卸**: DB 棚卸しは `artifacts/feature_exploration/feature_column_inventory*.csv` を参照する。**学習に入る派生特徴名の正本**は `docs/analysis/evidence/p45_p44_feature_work_plan_20260407.md` §3（本番 `sc_only` 時は §3.3 の 11 列が段階 1 母集団）とする。コード定数は `features.py` の `_STRUCTURED_COMMENT_COLS` 等である。
+2. **T4-2 設定拡張**: **完了 (正本化済み)**。`structured_comment_keep_features` と `custom` モードの契約は `methodology-and-metrics.md` §5.3.1 を参照する。
+3. **T4-3 スクリプト**: **段階 1 用ジェネレータを正本化**。`uv run task analysis:generate-p44-structured-comment-ablation-configs` で `sc_*` 単列落とし TOML と `manifest.csv` を生成し、各ファイルに `profitability_runner` を掛ける。`screening_meta_single_columns.py` 等との役割分担が必要になったら本項に追記する。
 4. **T4-4 探索順序**: 列数が多いため、**段階 1: 単列スクリーニング → 段階 2: 上位列の組み合わせ**の順を `methodology-and-metrics.md` に明記する。
 5. **T4-5 解釈注意**: 列間相関が高い場合、単列 ablation は相互作用を過小評価しうる旨を **証跡テンプレ**に 1 行必須とする。
 6. **T4-6 受入**: 2 窓以上・seed 複数での運用ゲートを既存テキストプロトコル（`methodology-and-metrics.md` §5）と整合させる。
 
 ---
 
-## 7. 証跡と文書同期
+## 7. トラック 5（P4-5）: 特徴量選択の全面見直し（Stage1 + メタ）
 
-1. 各トラックで採否が決まったら `docs/analysis/evidence/` に 1 枚サマリを置き、本書の該当節にリンクを追記する。
+### 7.1 背景と意図
+
+- **スコープ**: 第1段（`get_feature_columns` / `build_features` / Walk-Forward）と第2段（メタ入力 CSV・`[feature_control]`）の**両方**で、採否と縮約を再整理する。
+- **本番整合**: ベースラインは現行 `profitability_runner` 本番 TOML（`[run]` / `[model]`）と一致させ、**オッズ特徴の on/off** および **`include_expanded` の再検証**を必須格子とする（詳細は `docs/spec/feature-selection-protocol.md`）。
+- **P4-4 との関係**: テキスト由来列は列単位プロトコル（§6）へ移行する。**非テキストの格子**と **P4-4 インフラ先行**を並行させ、手戻りを減らす。
+
+### 7.2 タスク一覧
+
+1. **T5-0 DB 棚卸し (フェーズ 0)**: `uv run task analysis:report-feature-inventory-loader-gap` を実行し、`artifacts/feature_exploration/p45_*.csv` を確認する。`data_loader.py` の `_SQL_ENTRY_STATS` / `_SQL_EXPANDED_STATS` を変えたら `loader_merged_column_sets.py` を同時更新する（`feature-selection-protocol.md` §2.1）。
+2. **T5-1 正本読み合わせ**: `feature-selection-protocol.md` のチェックリスト（期間・指標・TE 現状）を満たす実験計画書を 1 枚 `docs/analysis/evidence/` に置く。
+3. **T5-2 ベースライン固定**: 採用中 Stage1 TOML を「ベースライン A」として記録（パス・主要フラグ・`test_end`）。
+4. **T5-3 格子 Stage1**: `include_odds` × `include_expanded` の最低 4 セルで `profitability_runner` を実行し、WF 指標・任意で `importance_audit` を保存する。
+5. **T5-4 メタ鎖**: 各セルで R2（`build_meta_dataset`）→ R3（`meta_model_run`）を同一 `test_end` で実行。`feature_control` をシナリオ別に整理する。
+6. **T5-5 採否ルール適用**: `methodology-and-metrics.md` §3.1 に基づき採否。sklearn 参照選択子は §5.4 どおり補助に限定する。
+7. **T5-6 実装・doc 同期**: 採用結果を `features.py` の docstring（`expanded` の記述等）、`methodology-and-metrics.md` §4、必要なら `api-and-data-contract.md` と整合させる。
+8. **T5-7 週次監査**: 変更採用後、execution-backlog の週次・shadow 手順で `recommended_action` を確認する。
+
+---
+
+## 8. 証跡と文書同期
+
+1. 各トラックで採否が決まったら `docs/analysis/evidence/` に 1 枚サマリを置き、本書の該当節にリンクを追記する。P4-5 の節目要約は `docs/spec/feature-selection-protocol.md`（全体）・§12 改訂履歴および `docs/history/results-history.md` を参照する。
 2. トラック 2 で券種を増減する場合、 `strategy-and-roadmap.md` の **正本同期ルール**（券種範囲）に従い、`api-and-data-contract.md`・`optimization-design.md`・`system-design.md` を同時更新する。
 3. トラック 3 のチェックリストが確定したら、本書 §5.2 を `operations-guide.md` へ移し、本書は「概要＋リンク」のみに縮小してよい。
