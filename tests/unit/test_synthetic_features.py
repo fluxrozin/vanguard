@@ -112,3 +112,32 @@ class TestBuildFeaturesSynthetic:
         assert (result["weight_per_distance"] > 0).all()
         expected = 57.0 / 1600 * 1000
         np.testing.assert_allclose(result.iloc[0]["weight_per_distance"], expected, rtol=1e-4)
+
+    def test_course_physics_columns_normalized(self, minimal_race_df: pd.DataFrame) -> None:
+        """courses 由来列があるとき Tier 2-4 の正規化・序数化が期待どおりであること。"""
+        df = minimal_race_df.copy()
+        df["straight_distance"] = 400.0
+        df["elevation_diff"] = 3.0
+        df["rotation_direction"] = "Right"
+        df["full_gate"] = 18
+        result = build_features(df)
+        np.testing.assert_allclose(result["straight_distance_norm"].iloc[0], 1.0)
+        np.testing.assert_allclose(result["elevation_diff_norm"].iloc[0], 1.0)
+        assert result["rotation_direction_ord"].iloc[0] == 1.0
+        np.testing.assert_allclose(result["full_gate_norm"].iloc[0], 1.0)
+
+    def test_prev_odds_anomaly_pilot_columns(self, minimal_race_df: pd.DataFrame) -> None:
+        """prev_odds_anomaly から prev_oa_* パイロット列が付くこと。"""
+        df = minimal_race_df.copy()
+        sample = {
+            "overall_trend": 0.1,
+            "day_change": 0.2,
+            "popularity_shift": -1,
+            "snapshots": {"t6": 6.5},
+        }
+        df["prev_odds_anomaly"] = [sample] * len(df)
+        result = build_features(df)
+        np.testing.assert_allclose(result["prev_oa_overall_trend"].iloc[0], 0.1)
+        np.testing.assert_allclose(result["prev_oa_day_change"].iloc[0], 0.2)
+        assert result["prev_oa_popularity_shift"].iloc[0] == -1.0
+        np.testing.assert_allclose(result["prev_oa_snapshots_t6"].iloc[0], 6.5)
