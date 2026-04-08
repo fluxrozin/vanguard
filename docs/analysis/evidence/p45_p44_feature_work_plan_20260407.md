@@ -189,12 +189,12 @@ uv run python -m vanguard.analysis.profitability_runner \
 
 ### 4.3 実行後に本表へ追記すること
 
-| セル | 完了日 (UTC 目安) | `predictions.csv` パス（`artifacts/backtest/...`） |
-| ---- | ----------------- | -------------------------------------------------- |
-| A | 2026-04-07 | `unified_opt_best_t67_fsd21/20260407-194420/predictions.csv` |
-| B | 2026-04-07 | `unified_opt_best_t67_fsd21_p45_cell_b_expanded_off/20260407-233244/predictions.csv` |
-| C | 2026-04-08 | `unified_opt_best_t67_fsd21_p45_cell_c_odds_off/20260408-073745/predictions.csv` |
-| D | 2026-04-08 | `unified_opt_best_t67_fsd21_p45_cell_d_odds_off_expanded_off/20260408-074736/predictions.csv` |
+| セル | 完了日 (UTC 目安) | `predictions.csv` パス（`artifacts/backtest/...`）                                            |
+| ---- | ----------------- | --------------------------------------------------------------------------------------------- |
+| A    | 2026-04-07        | `unified_opt_best_t67_fsd21/20260407-194420/predictions.csv`                                  |
+| B    | 2026-04-07        | `unified_opt_best_t67_fsd21_p45_cell_b_expanded_off/20260407-233244/predictions.csv`          |
+| C    | 2026-04-08        | `unified_opt_best_t67_fsd21_p45_cell_c_odds_off/20260408-073745/predictions.csv`              |
+| D    | 2026-04-08        | `unified_opt_best_t67_fsd21_p45_cell_d_odds_off_expanded_off/20260408-074736/predictions.csv` |
 
 prev_k ON 4 本のパスは `p45_stage1_grid_results_20260408.md` §2 および `artifacts/p45_runs/latest_predictions_manifest.csv` を正とする。
 
@@ -237,12 +237,12 @@ uv run task analysis:report-feature-inventory-loader-gap
 
 ## 7. 改訂
 
-| 日付       | 内容                                                                                                             |
-| ---------- | ---------------------------------------------------------------------------------------------------------------- |
-| 2026-04-07 | 初版（T5-1 / T5-2 / T4-1 ブロック完了）                                                                          |
-| 2026-04-07 | T5-3: セル B/C/D 用 TOML 追加・`load_config` 検証・§4 実行手順を追記                                             |
-| 2026-04-07 | T5-0: 棚卸しスクリプト・`loader_merged_column_sets.py`・§5 を追加                                                |
-| 2026-04-07 | P4-4: §5.3.1・`structured_comment_ablation_toml.py`・`analysis:generate-p44-structured-comment-ablation-configs` |
+| 日付       | 内容                                                                                                                             |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-04-07 | 初版（T5-1 / T5-2 / T4-1 ブロック完了）                                                                                          |
+| 2026-04-07 | T5-3: セル B/C/D 用 TOML 追加・`load_config` 検証・§4 実行手順を追記                                                             |
+| 2026-04-07 | T5-0: 棚卸しスクリプト・`loader_merged_column_sets.py`・§5 を追加                                                                |
+| 2026-04-07 | P4-4: §5.3.1・`structured_comment_ablation_toml.py`・`analysis:generate-p44-structured-comment-ablation-configs`                 |
 | 2026-04-08 | T5-3/T5-4 完了を反映: §4.3 に `predictions.csv` 相対パス、§6 次アクション更新、証跡 `p45_stage1_grid_results_20260408.md` を参照 |
-| 2026-04-08 | T5-5 中間: `analysis:p45-t5-collect-metrics`・`p45_t5_metrics_20260408.md` を §6 に追記 |
-| 2026-04-08 | T5-5: `daily_summary` 由来の日次・ISO 週次 n_bets 分位、メタ `scenario_summary` 最大 n_bets を集計スクリプトに追加 |
+| 2026-04-08 | T5-5 中間: `analysis:p45-t5-collect-metrics`・`p45_t5_metrics_20260408.md` を §6 に追記                                          |
+| 2026-04-08 | T5-5: `daily_summary` 由来の日次・ISO 週次 n_bets 分位、メタ `scenario_summary` 最大 n_bets を集計スクリプトに追加               |

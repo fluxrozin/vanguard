@@ -179,47 +179,66 @@
 
 ## 11. 参照ファイル一覧
 
-| ファイル                                                       | 用途                                                                                    |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `src/vanguard/analysis/loader_merged_column_sets.py`           | ローダ SQL 最終 SELECT 列名の手動正本                                                   |
-| `scripts/report_feature_inventory_loader_gap.py`               | inventory とローダ・`get_feature_columns` のギャップ CSV                                |
-| `scripts/generate_p44_structured_comment_ablation_configs.py`  | P4-4 単列落とし TOML 生成 (`analysis:generate-p44-structured-comment-ablation-configs`) |
-| `src/vanguard/analysis/structured_comment_ablation_toml.py`    | `sc_only` 実効列正本・TOML 置換ヘルパ                                                   |
-| `src/vanguard/analysis/features.py`                            | `get_feature_columns` / `build_features` / TE キー定義                                  |
-| `src/vanguard/analysis/model.py`                               | `run_walk_forward`、オッズ列と ROI 重みの検証                                           |
-| `src/vanguard/analysis/profitability_runner.py`                | Stage1 TOML ロード、構造化コメント ablation                                             |
-| `src/vanguard/analysis/sklearn_reference_selection.py`         | 参照選択子（補助）                                                                      |
-| `scripts/screening_sklearn_reference_selectors.py`             | 実行例                                                                                  |
-| `docs/spec/methodology-and-metrics.md`                         | 指標・テキスト規約・sklearn 補助                                                        |
-| `docs/spec/future-work-track.md`                               | P4-4 / P4-5 タスク正本                                                                  |
-| `docs/guide/execution-backlog.md`                              | 週次キュー・P4 概要                                                                     |
-| `docs/analysis/evidence/p45_stage1_grid_and_prev_k_runbook.md` | §5 格子の TOML 対応表・前走パイロット ablation・実行例                                  |
-| `docs/analysis/evidence/p45_stage1_grid_results_template.md`   | Stage1 実行後の指標・`predictions` パス記入用テンプレ                                   |
-| `docs/analysis/evidence/p45_stage1_grid_results_20260408.md`   | Stage1 格子・prev_k・メタパスを記録した証跡例（2026-04-08）                             |
-| `docs/analysis/evidence/p45_step4_adoption_checklist.md`       | Step 4 採否・spec 同期チェックリスト                                                    |
-| `scripts/run_p45_steps_1_and_2.sh`                             | Step 1〜2 一括（`analysis:p45-stage1-grid-and-prevk`）                                  |
-| `scripts/p45_run_step3_meta_chain.py`                          | Step 3 メタ鎖（`analysis:p45-meta-from-latest-grid`）                                   |
-| `scripts/p45_collect_t5_decision_metrics.py`                   | T5-5 中間集計（`analysis:p45-t5-collect-metrics`）・Stage1 確定オッズ合成とメタ `run_meta` 抽出 |
-| `scripts/p45_build_stage1_adapter_predictions.py`              | Stage1 `predictions.csv` → `correction_factor_estimator` 用 adapter CSV（バッチから呼び出し） |
-| `scripts/p45_run_stage1_correction_factor_batch.py`            | 上記＋補正係数一括・`t5_stage1_correction_factor_summary.csv`（`analysis:p45-t5-stage1-correction-batch`） |
-| `docs/analysis/evidence/p45_t5_acceptance_criteria.md`         | P4-5 格子の受理基準（§3.1 合格ラインの具体例） |
+| ファイル                                                                    | 用途                                                                                                                                                                                                                        |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/vanguard/analysis/loader_merged_column_sets.py`                        | ローダ SQL 最終 SELECT 列名の手動正本                                                                                                                                                                                       |
+| `scripts/report_feature_inventory_loader_gap.py`                            | inventory とローダ・`get_feature_columns` のギャップ CSV                                                                                                                                                                    |
+| `scripts/generate_p44_structured_comment_ablation_configs.py`               | P4-4 単列落とし TOML 生成 (`analysis:generate-p44-structured-comment-ablation-configs`)                                                                                                                                     |
+| `src/vanguard/analysis/structured_comment_ablation_toml.py`                 | `sc_only` 実効列正本・TOML 置換ヘルパ                                                                                                                                                                                       |
+| `src/vanguard/analysis/features.py`                                         | `get_feature_columns` / `build_features` / TE キー定義                                                                                                                                                                      |
+| `src/vanguard/analysis/model.py`                                            | `run_walk_forward`、オッズ列と ROI 重みの検証                                                                                                                                                                               |
+| `src/vanguard/analysis/profitability_runner.py`                             | Stage1 TOML ロード、構造化コメント ablation                                                                                                                                                                                 |
+| `src/vanguard/analysis/sklearn_reference_selection.py`                      | 参照選択子（補助）                                                                                                                                                                                                          |
+| `scripts/screening_sklearn_reference_selectors.py`                          | 実行例                                                                                                                                                                                                                      |
+| `docs/spec/methodology-and-metrics.md`                                      | 指標・テキスト規約・sklearn 補助                                                                                                                                                                                            |
+| `docs/spec/future-work-track.md`                                            | P4-4 / P4-5 タスク正本                                                                                                                                                                                                      |
+| `docs/guide/execution-backlog.md`                                           | 週次キュー・P4 概要                                                                                                                                                                                                         |
+| `docs/analysis/evidence/p45_stage1_grid_and_prev_k_runbook.md`              | §5 格子の TOML 対応表・前走パイロット ablation・実行例                                                                                                                                                                      |
+| `docs/analysis/evidence/p45_stage1_grid_results_template.md`                | Stage1 実行後の指標・`predictions` パス記入用テンプレ                                                                                                                                                                       |
+| `docs/analysis/evidence/p45_stage1_grid_results_20260408.md`                | Stage1 格子・prev_k・メタパスを記録した証跡例（2026-04-08）                                                                                                                                                                 |
+| `docs/analysis/evidence/p45_step4_adoption_checklist.md`                    | Step 4 採否・spec 同期チェックリスト                                                                                                                                                                                        |
+| `scripts/run_p45_steps_1_and_2.sh`                                          | Step 1〜2 一括（`analysis:p45-stage1-grid-and-prevk`）                                                                                                                                                                      |
+| `scripts/p45_run_step3_meta_chain.py`                                       | Step 3 メタ鎖（`analysis:p45-meta-from-latest-grid`）                                                                                                                                                                       |
+| `scripts/p45_collect_t5_decision_metrics.py`                                | T5-5 中間集計（`analysis:p45-t5-collect-metrics`）・Stage1 確定オッズ合成とメタ `run_meta` 抽出                                                                                                                             |
+| `scripts/p45_build_stage1_adapter_predictions.py`                           | Stage1 `predictions.csv` → `correction_factor_estimator` 用 adapter CSV（バッチから呼び出し）                                                                                                                               |
+| `scripts/p45_run_stage1_correction_factor_batch.py`                         | 上記＋補正係数一括・`t5_stage1_correction_factor_summary.csv`（`analysis:p45-t5-stage1-correction-batch`）                                                                                                                  |
+| `scripts/p45_run_baseline_sensitivity.py`                                   | seed/期間感度用 profitability 連続実行（`analysis:p45-baseline-sensitivity`）。`--fixed-scenario-from-latest-canonical-run` で ev/slippage 1 点固定。`--seed-test-end-shift-days` で seed 別窓（`*_p45sens_fs_tem28_*` 等） |
+| `scripts/p45_aggregate_sensitivity_metrics.py`                              | 感度 run の確定合成倍率集約（`analysis:p45-aggregate-sensitivity` / `analysis:p45-aggregate-sensitivity-fs` / `analysis:p45-aggregate-sensitivity-fs-tem28`）                                                               |
+| `docs/analysis/evidence/p45_t5_fs_preregister_tem28_20260409.md`            | §5.2 に基づく別窓（test_end −28 日）FS 試行の事前登録例                                                                                                                                                                     |
+| `docs/analysis/evidence/p45_stage1_a_explore_preregister_template.md`       | A ベース設定探索の事前登録雛形                                                                                                                                                                                              |
+| `docs/analysis/evidence/p45_stage1_a_explore_preregister_20260409.md`       | A ベース EV グリッド探索（+0.02 / +0.04）の事前登録例。`p45_collect_t5_decision_metrics.py --extra-stage1-run-names`                                                                                                        |
+| `docs/analysis/evidence/p45_t5_confirmed_odds_window_alignment.md`          | 感度集約の `--confirmed-odds-csv` と test_end・strict export の揃え方                                                                                                                                                       |
+| `docs/analysis/evidence/p45_t5_task_queue_20260409.md`                      | T5-5 残り（下位分位・週次 ROI 方針）と T5-8 メタの次アクション棚卸し                                                                                                                                                        |
+| `scripts/p45_meta_main_lane_gate.py`                                        | メタ件数ゲート・feature_control 記録（`analysis:p45-meta-main-lane-gate`）                                                                                                                                                  |
+| `scripts/p45_record_weekly_ops_audit.py`                                    | 週次運用監査 JSON スナップショット（`analysis:p45-weekly-ops-audit-snapshot`）                                                                                                                                              |
+| `docs/analysis/evidence/p45_t5_acceptance_criteria.md`                      | P4-5 格子の受理基準（§3.1 合格ラインの具体例）                                                                                                                                                                              |
+| `docs/analysis/evidence/p45_t5_sensitivity_ops_meta_completion_20260408.md` | seed/メタゲート/週次の完了記録                                                                                                                                                                                              |
 
 ---
 
 ## 12. 改訂履歴
 
-| 日付       | 内容                                                                                                                                                               |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 2026-04-07 | 初版（P4-5 正本として作成）                                                                                                                                        |
-| 2026-04-07 | T5-1 / T5-2 / P4-4 T4-1 の着手ブロックを `docs/analysis/evidence/p45_p44_feature_work_plan_20260407.md` に記録                                                     |
-| 2026-04-07 | T5-3 格子用 TOML（セル B〜D）を `configs/backtest/unified_opt_best_t67_fsd21_p45_cell_*.toml` に追加。証跡 §4 に実行コマンドを記載                                 |
-| 2026-04-07 | §2.1 DB 棚卸しフェーズ 0、`loader_merged_column_sets.py`、`report_feature_inventory_loader_gap.py`、`analysis:report-feature-inventory-loader-gap` を追加          |
-| 2026-04-07 | P4-4: `structured_comment_ablation_toml.py`、`generate_p44_structured_comment_ablation_configs.py`、§11 参照を追加                                                 |
-| 2026-04-07 | §2.1 にフェーズ 0 完了条件を追記。証跡 `p45-inventory-loader-gap-rerun-20260407.md` を完了記録として更新                                                           |
-| 2026-04-07 | §5 に格子 TOML 正本参照と前走パイロット ablation を追記。`p45_stage1_grid_and_prev_k_runbook.md`・`unified_opt_best_t67_fsd21_p45_cell_a_prev_k_pilot.toml` を追加 |
-| 2026-04-07 | セル B〜D の `*_prev_k_pilot.toml`・`p45_stage1_grid_results_template.md`・`test_p45_profitability_toml_load.py` を追加。runbook §2 を全セル対応に更新             |
-| 2026-04-07 | Step 1〜4 用スクリプト・`analysis:p45-*`・`p45_step4_adoption_checklist.md`・runbook §5 を追加                                                                     |
-| 2026-04-08 | §5・§11 に `p45_stage1_grid_results_20260408.md`（記入済み証跡）を参照追加                                                                                      |
-| 2026-04-08 | T5-5 中間集計: `p45_collect_t5_decision_metrics.py`・`analysis:p45-t5-collect-metrics`・証跡 `p45_t5_metrics_20260408.md` を §11 に追加                        |
-| 2026-04-08 | T5-5 拡張: Stage1 `daily_summary` 由来の日次・ISO 週次 `n_bets` 分位、メタ `scenario_summary` の `meta_scenario_max_n_bets` を同スクリプトに追加 |
+| 日付       | 内容                                                                                                                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-04-07 | 初版（P4-5 正本として作成）                                                                                                                                                                       |
+| 2026-04-07 | T5-1 / T5-2 / P4-4 T4-1 の着手ブロックを `docs/analysis/evidence/p45_p44_feature_work_plan_20260407.md` に記録                                                                                    |
+| 2026-04-07 | T5-3 格子用 TOML（セル B〜D）を `configs/backtest/unified_opt_best_t67_fsd21_p45_cell_*.toml` に追加。証跡 §4 に実行コマンドを記載                                                                |
+| 2026-04-07 | §2.1 DB 棚卸しフェーズ 0、`loader_merged_column_sets.py`、`report_feature_inventory_loader_gap.py`、`analysis:report-feature-inventory-loader-gap` を追加                                         |
+| 2026-04-07 | P4-4: `structured_comment_ablation_toml.py`、`generate_p44_structured_comment_ablation_configs.py`、§11 参照を追加                                                                                |
+| 2026-04-07 | §2.1 にフェーズ 0 完了条件を追記。証跡 `p45-inventory-loader-gap-rerun-20260407.md` を完了記録として更新                                                                                          |
+| 2026-04-07 | §5 に格子 TOML 正本参照と前走パイロット ablation を追記。`p45_stage1_grid_and_prev_k_runbook.md`・`unified_opt_best_t67_fsd21_p45_cell_a_prev_k_pilot.toml` を追加                                |
+| 2026-04-07 | セル B〜D の `*_prev_k_pilot.toml`・`p45_stage1_grid_results_template.md`・`test_p45_profitability_toml_load.py` を追加。runbook §2 を全セル対応に更新                                            |
+| 2026-04-07 | Step 1〜4 用スクリプト・`analysis:p45-*`・`p45_step4_adoption_checklist.md`・runbook §5 を追加                                                                                                    |
+| 2026-04-08 | §5・§11 に `p45_stage1_grid_results_20260408.md`（記入済み証跡）を参照追加                                                                                                                        |
+| 2026-04-08 | T5-5 中間集計: `p45_collect_t5_decision_metrics.py`・`analysis:p45-t5-collect-metrics`・証跡 `p45_t5_metrics_20260408.md` を §11 に追加                                                           |
+| 2026-04-08 | T5-5 拡張: Stage1 `daily_summary` 由来の日次・ISO 週次 `n_bets` 分位、メタ `scenario_summary` の `meta_scenario_max_n_bets` を同スクリプトに追加                                                  |
 | 2026-04-08 | Stage1 `correction_factor_estimator` バッチ（`p45_run_stage1_correction_factor_batch.py`・`analysis:p45-t5-stage1-correction-batch`）、証跡 `p45_t5_acceptance_criteria.md`、§3.1・§11 参照を追加 |
+| 2026-04-08 | seed/期間感度・メタゲート・週次スナップショット用スクリプトと `analysis:p45-baseline-sensitivity` 等、完了記録 `p45_t5_sensitivity_ops_meta_completion_20260408.md` を §11 に追加                 |
+| 2026-04-08 | シナリオ固定 seed 感度 (`--single-ev-threshold` / `--fixed-scenario-from-latest-canonical-run`)、`p45-aggregate-sensitivity-fs`、`p45_t5_acceptance_criteria.md` §6 を追記                        |
+| 2026-04-08 | 受理基準 `p45_t5_acceptance_criteria.md` §5.1 にシナリオ固定向け運用判断用ゲート（std < 0.06 または range < 0.20）と §5.2 事前登録プロトコルを追記                                                |
+| 2026-04-09 | `p45_run_baseline_sensitivity.py` に `--seed-test-end-shift-days`、事前登録 `p45_t5_fs_preregister_tem28_20260409.md`、`analysis:p45-aggregate-sensitivity-fs-tem28` を §11 に追加                |
+| 2026-04-08 | `p45_t5_confirmed_odds_window_alignment.md`・`analysis:p45-export-confirmed-odds-fs-tem28-ref-seed42`・`analysis:p45-aggregate-sensitivity-fs-tem28-window-aligned` を §11 に追加                 |
+| 2026-04-09 | `p45_t5_task_queue_20260409.md`（T5-5/T5-8 棚卸し）を §11 に追加                                                                                                                                  |
+| 2026-04-09 | T5-5b 採用の主根拠・T5-8 **M3**（Step 4 でメタ主レーン必須としない）を `p45_t5_task_queue_20260409.md`・受理基準 §5.3 に反映                                                                      |
+| 2026-04-09 | Step 4 採用の**仮推奨（セル A）**・T5-6/7 次タスクを `p45_step4_adoption_checklist.md` §5 に記載。`execution-backlog.md` T5-5・`results-history.md` §6.5 を更新                                   |
+| 2026-04-09 | A ベース EV 探索 TOML 2 本・事前登録 `p45_stage1_a_explore_preregister_20260409.md`。`p45_collect_t5_decision_metrics.py` に `--extra-stage1-run-names` を追加                                    |

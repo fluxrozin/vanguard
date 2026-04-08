@@ -1,0 +1,13 @@
+{
+  "min_meta_n_bets_gate": 150,
+  "reference_meta_toml": "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml",
+  "step3_base_meta_toml": "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml",
+  "feature_control_same_as_reference": true,
+  "step3_base_is_same_file_as_reference": true,
+  "feature_control_reference": {
+    "drop_prefixes": [],
+    "drop_columns": []
+  },
+  "n_eligible": 0,
+  "n_rows": 8
+}

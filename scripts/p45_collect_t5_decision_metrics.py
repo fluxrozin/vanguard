@@ -6,6 +6,9 @@
 - メタ: `artifacts/meta_model/p45_chain/meta_p45_<run_name>/**/run_meta.json` の最新を読む。
 
 確定オッズ CSV は `predictions` 全集に対して strict export 済みのものを正とする (BET 行はその部分集合)。
+
+探索 run を既定 8 本に追加する場合: `--extra-stage1-run-names unified_opt_...,other_run` と
+`--output-stage1-csv` で別 CSV を指定する。証跡: `p45_stage1_a_explore_preregister_20260409.md`。
 """
 
 from __future__ import annotations
@@ -159,16 +162,10 @@ def _stage1_metrics_for_run(
     return_multiple_reported = float(payout_reported.sum() / total_bet) if total_bet > 0 else 0.0
     return_multiple_confirmed = float(payout_c.sum() / total_bet) if total_bet > 0 else 0.0
     ratio_point = (
-        float(return_multiple_reported / return_multiple_confirmed)
-        if return_multiple_confirmed > 0
-        else float("nan")
+        float(return_multiple_reported / return_multiple_confirmed) if return_multiple_confirmed > 0 else float("nan")
     )
 
-    daily = (
-        merged.groupby("race_date", as_index=False)["profit_confirmed_synth"]
-        .sum()
-        .sort_values("race_date")
-    )
+    daily = merged.groupby("race_date", as_index=False)["profit_confirmed_synth"].sum().sort_values("race_date")
     max_dd_c = _max_drawdown_from_daily_profit(daily["profit_confirmed_synth"])
 
     profit_sum = float(pd.to_numeric(merged["profit"], errors="coerce").sum())
@@ -272,6 +269,11 @@ def main() -> None:
         type=Path,
         default=Path("artifacts/p45_runs/t5_meta_roi_summary.csv"),
     )
+    parser.add_argument(
+        "--extra-stage1-run-names",
+        default="",
+        help="カンマ区切りの [run].name を追加 (A ベース探索 run 等)。既定の 8 本の後に行を追加する。",
+    )
     args = parser.parse_args()
     root = args.repo_root.resolve()
 
@@ -281,8 +283,11 @@ def main() -> None:
         msg = f"確定オッズ CSV に race_id, horse_number, odds が必要: {conf_path}"
         raise ValueError(msg)
 
+    extra_names = tuple(s.strip() for s in args.extra_stage1_run_names.split(",") if s.strip())
+    stage1_names: tuple[str, ...] = _STAGE1_RUN_NAMES + extra_names
+
     stage1_rows: list[dict[str, object]] = []
-    for name in _STAGE1_RUN_NAMES:
+    for name in stage1_names:
         run_dir = _latest_run_dir(root / args.backtest_root, name)
         row = _stage1_metrics_for_run(run_dir=run_dir, confirmed_odds=confirmed, repo_root=root)
         stage1_rows.append(row)
@@ -298,7 +303,7 @@ def main() -> None:
         w.writeheader()
         w.writerows(stage1_rows)
 
-    meta_rows = [_meta_metrics(root / args.meta_root, name, repo_root=root) for name in _STAGE1_RUN_NAMES]
+    meta_rows = [_meta_metrics(root / args.meta_root, name, repo_root=root) for name in stage1_names]
     with args.output_meta_csv.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(meta_rows[0].keys()))
         w.writeheader()

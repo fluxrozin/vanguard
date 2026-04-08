@@ -11,6 +11,8 @@ from vanguard.analysis.profitability_runner import load_config
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _P45_CONFIGS = (
     "configs/backtest/unified_opt_best_t67_fsd21.toml",
+    "configs/backtest/unified_opt_best_t67_fsd21_explore_ev_p002.toml",
+    "configs/backtest/unified_opt_best_t67_fsd21_explore_ev_p004.toml",
     "configs/backtest/unified_opt_best_t67_fsd21_p45_cell_b_expanded_off.toml",
     "configs/backtest/unified_opt_best_t67_fsd21_p45_cell_c_odds_off.toml",
     "configs/backtest/unified_opt_best_t67_fsd21_p45_cell_d_odds_off_expanded_off.toml",

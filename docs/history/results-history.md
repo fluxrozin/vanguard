@@ -271,13 +271,15 @@ slippage 感度の評価グリッド:
 
 ### 6.5 P4-5 Stage1 格子・前走パイロット・メタ鎖（2026-04-08）
 
-| 項目 | 内容 |
-| ---- | ---- |
-| 目的 | オッズ×`expanded` の 4 セルと、各セルでの `include_prev_k_pilot` on/off の対照（`feature-selection-protocol.md` §5・§6） |
-| Stage1 | セル A〜D + prev_k ON 4 本の `profitability_runner` 完走。再開ログ: `artifacts/p45_runs/p45_resume_20260407T223743Z.log` |
-| Step 3 | `scripts/p45_run_step3_meta_chain.py --scenarios all` → `artifacts/meta_model/p45_chain/meta_p45_*/20260408-*` |
-| 指標転記 | `docs/analysis/evidence/p45_stage1_grid_results_20260408.md`（`report.md` Summary の `best_roi` 等。`roi_proxy_corrected` の本対照は別手順） |
-| Step 4 / T5-5 | `docs/analysis/evidence/p45_step4_adoption_checklist.md`。**採否は保留**。T5-5 中間集計は `uv run task analysis:p45-t5-collect-metrics` と `docs/analysis/evidence/p45_t5_metrics_20260408.md`。**本番 `features.py` / 既定 TOML は未変更** |
+| 項目          | 内容                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 目的          | オッズ×`expanded` の 4 セルと、各セルでの `include_prev_k_pilot` on/off の対照（`feature-selection-protocol.md` §5・§6）                                                                                                                                                                                                                                                           |
+| Stage1        | セル A〜D + prev_k ON 4 本の `profitability_runner` 完走。再開ログ: `artifacts/p45_runs/p45_resume_20260407T223743Z.log`                                                                                                                                                                                                                                                           |
+| Step 3        | `scripts/p45_run_step3_meta_chain.py --scenarios all` → `artifacts/meta_model/p45_chain/meta_p45_*/20260408-*`                                                                                                                                                                                                                                                                     |
+| 指標転記      | `docs/analysis/evidence/p45_stage1_grid_results_20260408.md`（`report.md` Summary の `best_roi` 等。`roi_proxy_corrected` の本対照は別手順）                                                                                                                                                                                                                                       |
+| Step 4 / T5-5 | `docs/analysis/evidence/p45_step4_adoption_checklist.md`。T5-5 中間集計は `uv run task analysis:p45-t5-collect-metrics` と `docs/analysis/evidence/p45_t5_metrics_20260408.md`。**2026-04-09**: 同チェックリスト **§5** に採用**仮推奨（第 1 候補: セル A）**・代替（A+prev_k / B）・**T5-6 / T5-7 次タスク**を記載。**本番 `features.py` / 既定 TOML の同期（T5-6）はセル確定後** |
+
+**2026-04-09（追記）**: Step 4 で **A0（`unified_opt_best_t67_fsd21`・セル A）採用を確定**（同チェックリスト §5.1）。EV 探索 E1/E2 は件数優先で見送り。残りは T5-6 整合確認・T5-7（本番 TOML 変更時）。
 
 週次 primary / shadow の監査は従来どおり `execution-backlog.md` を正本とし、P4-5 実験 run は本番レーンとは別系統の証跡として扱う（`feature-selection-protocol.md` §10）。
 

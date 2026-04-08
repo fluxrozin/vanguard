@@ -4,37 +4,63 @@ Step 1〜3 の数値・メタ出力が揃ったあとに記入する。単一指
 
 ## 1. 参照した証跡
 
-| 項目                     | パス・コミット                                                                 |
-| ------------------------ | ------------------------------------------------------------------------------ |
-| Stage1 格子・prev_k 結果 | `docs/analysis/evidence/p45_stage1_grid_results_20260408.md`                   |
-| メタ `p45_chain` 出力    | `artifacts/meta_model/p45_chain/meta_p45_*/20260408-*`（Step 3 一括実行分）     |
-| manifest                 | `artifacts/p45_runs/latest_predictions_manifest.csv`                         |
-| T5-5 集計（中間）        | `docs/analysis/evidence/p45_t5_metrics_20260408.md`・`uv run task analysis:p45-t5-collect-metrics` |
-| T5 受理基準（事前定義）  | `docs/analysis/evidence/p45_t5_acceptance_criteria.md` |
-| Stage1 correction バッチ | `uv run task analysis:p45-t5-stage1-correction-batch`・`artifacts/p45_runs/t5_stage1_correction_factor_summary.csv` |
-| Git                      | 記録時点の `HEAD`（更新時は本表を書き換える）                 |
+| 項目                            | パス・コミット                                                                                                                                                                          |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stage1 格子・prev_k 結果        | `docs/analysis/evidence/p45_stage1_grid_results_20260408.md`                                                                                                                            |
+| メタ `p45_chain` 出力           | `artifacts/meta_model/p45_chain/meta_p45_*/20260408-*`（Step 3 一括実行分）                                                                                                             |
+| manifest                        | `artifacts/p45_runs/latest_predictions_manifest.csv`                                                                                                                                    |
+| T5-5 集計（中間）               | `docs/analysis/evidence/p45_t5_metrics_20260408.md`・`uv run task analysis:p45-t5-collect-metrics`                                                                                      |
+| T5 残タスク棚卸し               | `docs/analysis/evidence/p45_t5_task_queue_20260409.md`（下位分位・週次 ROI 方針・メタ M1〜M4）                                                                                          |
+| T5 受理基準（事前定義）         | `docs/analysis/evidence/p45_t5_acceptance_criteria.md`                                                                                                                                  |
+| Stage1 correction バッチ        | `uv run task analysis:p45-t5-stage1-correction-batch`・`artifacts/p45_runs/t5_stage1_correction_factor_summary.csv`                                                                     |
+| seed/期間・メタゲート・週次監査 | `p45_t5_sensitivity_ops_meta_completion_20260408.md`（§2.5 シナリオ固定・`p45_baseline_sensitivity_fs_summary.csv`）・`p45_weekly_ops_audit_snapshot.json`・`p45_meta_main_lane_gate.*` |
+| Git                             | **採用確定を含むコミットの `HEAD`** を §1 に記す（マージ直後に `git rev-parse HEAD` で更新）                                                                                            |
 
 ## 2. 判定（第一級指標）
 
 `methodology-and-metrics.md` §3.1 に従い、ベースライン対比で許容範囲を満たすか。
 
-| 論点                                      | 結論（採用 / 保留 / 却下） | メモ |
-| ----------------------------------------- | -------------------------- | ---- |
-| 格子 4 セル（オッズ×expanded）            | 保留                       | `p45_t5_metrics_20260408.md` §3・§6 と `p45_t5_acceptance_criteria.md` §4。確定合成・**重複窓の `roi_proxy_corrected_approx`** まで揃えた。**seed/期間・週次長期 ROI・運用閾値**は同受理基準 §5 のとおり未了。 |
-| 前走順位パイロット `include_prev_k_pilot` | 保留                       | 同上。セル別差分の一次ソースは `p45_stage1_grid_results_20260408.md` §2。 |
-| メタ（シナリオ別）                        | 保留                       | `t5_meta_roi_summary.csv` で `run_meta` を抽出済み。**`n_bets` が極小**のため主レーン比較は未了（`p45_t5_metrics_20260408.md` §4・受理基準 §5.3）。 |
+| 論点                                      | 結論（採用 / 保留 / 却下） | メモ                                                                                                                                                                                                        |
+| ----------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 格子 4 セル（オッズ×expanded）            | **採用: A0（セル A）**     | **`[run].name` = `unified_opt_best_t67_fsd21`**（下記 §5.1）。B・C・D は対照・ablation として証跡のみ。EV 上方探索 E1/E2 は `p45_stage1_a_explore_preregister_20260409.md` §6 で **件数優先のため見送り**。 |
+| 前走順位パイロット `include_prev_k_pilot` | **今回は採用しない**       | A+prev_k は数値上は改善しうるが、本番列・T5-6 コストを伴う。**別トラック**可（`p45_stage1_grid_results_20260408.md` §2）。                                                                                  |
+| メタ（シナリオ別）                        | **採用ブロックしない**     | `p45_meta_main_lane_gate.*`。**M3**（`p45_t5_task_queue_20260409.md` §3.3）。メタ改善は継続タスク。                                                                                                         |
 
 ## 3. 実装・ドキュメント同期
 
-§2 が**保留**のため、本番コード・指標正本（`methodology-and-metrics.md` §4 / §7）の変更は行わない。採否**確定後**に T5-6 で同期する。
+**採用は A0 に確定した**（§5.1）。本番の `[model]` / `get_feature_columns` / 既定バックテスト TOML が **`configs/backtest/unified_opt_best_t67_fsd21.toml` と整合するか**を **T5-6** で確認する（列追加なしのため **差分が無いことの確認**が中心）。
 
-| 項目 | 状態 |
-| ---- | ---- |
-| `features.py` の `get_feature_columns` または既定 TOML | 対象外（保留中・変更なし） |
-| `methodology-and-metrics.md` §4 / §7 | 対象外（保留中・変更なし） |
-| `docs/history/results-history.md` 要約 | **実施済み**（§6.5 P4-5 節目として 2026-04-08 を追記） |
-| `loader_merged_column_sets.py` | 対象外（ローダ列変更なし） |
+| 項目                                                   | 状態                                                                |
+| ------------------------------------------------------ | ------------------------------------------------------------------- |
+| `features.py` の `get_feature_columns` または既定 TOML | **T5-6 で確認**（A0＝既存セル A 想定。prev_k 本番組み込みはしない） |
+| `methodology-and-metrics.md` §4 / §7                   | 必要に応じ T5-6 で追記・整合                                        |
+| `docs/history/results-history.md` 要約                 | **§6.5** に A0 採用確定を追記（2026-04-09）                         |
+| `loader_merged_column_sets.py`                         | 変更なし（prev_k 未採用）                                           |
 
 ## 4. 運用
 
 - [x] `execution-backlog.md` の P4-5 チェックリストを更新し、**週次手順・shadow 監査との関係**を `feature-selection-protocol.md` §10 に沿って追記した（「P4-5 と週次運用」小節）
+
+## 5. 採用方針（確定: 2026-04-09）
+
+### 5.1 採用確定（A0・セル A）
+
+| 項目         | 内容                                                                                                                                                                                                                                                                    |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `[run].name` | `unified_opt_best_t67_fsd21`                                                                                                                                                                                                                                            |
+| TOML         | `configs/backtest/unified_opt_best_t67_fsd21.toml`                                                                                                                                                                                                                      |
+| 根拠（要約） | 確定合成 **1.154**・`n_bets` **173**・`run_meta` **PASS**（`p45_stage1_grid_results_20260408.md` §1）。**EV グリッド探索**（`p45_stage1_a_explore_preregister_20260409.md`）では E1/E2 の合成は上がるが **件数 91/80** とゲート FAIL のため、**運用厚みで A0 を選択**。 |
+
+### 5.2 見送った候補（記録）
+
+| 候補         | 要点                                                                                                              |
+| ------------ | ----------------------------------------------------------------------------------------------------------------- |
+| **A+prev_k** | 確定合成 **1.243**。本番投入は列・ローダ要。**今回は採用しない**。                                                |
+| **B**        | 確定合成 **1.430** だが件数・週次中央値・`run_meta` のトレードオフ。**今回は採用しない**。                        |
+| **E1 / E2**  | `*_explore_ev_p002` / `*_explore_ev_p004`。合成は A0 より高いが **件数不足**。**今回は採用しない**（§5.1 参照）。 |
+
+### 5.3 採用後の残タスク
+
+1. **T5-6**: `features.py` / 本番・研究用の既定 TOML / `methodology-and-metrics.md` §4/§7 が **A0 と矛盾しないか**レビューし、必要なら文書のみ更新する。
+2. **T5-7**: 本番運用 TOML を変更する場合は、週次 **`roi_proxy_corrected` / `recommended_action`** を再確認（`p45_t5_task_queue_20260409.md` §2.3）。**A0 のみの文書確定で本番メタ TOML を変えない場合**は、週次監査を継続するに留めてよい。
+3. **証跡**: §1 の **Git** 行を、採用をコミットした後の `HEAD` に合わせて更新する。
