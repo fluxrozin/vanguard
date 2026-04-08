@@ -100,7 +100,8 @@ def _write_markdown(
     lines.append("")
     lines.append("| column | delta_roi_proxy_corrected | delta_n_bets | decision |")
     lines.append("| --- | ---: | ---: | --- |")
-    for _, row in single_table.sort_values("delta_roi_proxy_corrected").iterrows():
+    single_sorted = single_table.sort_values("delta_roi_proxy_corrected")
+    for _, row in single_sorted.head(10).iterrows():
         line = (
             f"| {row['item_name']} | "
             f"{row['delta_roi_proxy_corrected']:.6f} | "

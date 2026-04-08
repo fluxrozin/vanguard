@@ -269,7 +269,19 @@ slippage 感度の評価グリッド:
 
 - **P4 / M6** を新設: 多モデルアンサンブル比率最適化（P4-1）、8 券種中心設計（P4-2）、再学習プロトコル正本化（P4-3）、テキスト特徴の列単位採否（P4-4）。タスク分解は `docs/spec/future-work-track.md`
 
-### 6.5 証跡の優先順位
+### 6.5 P4-5 Stage1 格子・前走パイロット・メタ鎖（2026-04-08）
+
+| 項目 | 内容 |
+| ---- | ---- |
+| 目的 | オッズ×`expanded` の 4 セルと、各セルでの `include_prev_k_pilot` on/off の対照（`feature-selection-protocol.md` §5・§6） |
+| Stage1 | セル A〜D + prev_k ON 4 本の `profitability_runner` 完走。再開ログ: `artifacts/p45_runs/p45_resume_20260407T223743Z.log` |
+| Step 3 | `scripts/p45_run_step3_meta_chain.py --scenarios all` → `artifacts/meta_model/p45_chain/meta_p45_*/20260408-*` |
+| 指標転記 | `docs/analysis/evidence/p45_stage1_grid_results_20260408.md`（`report.md` Summary の `best_roi` 等。`roi_proxy_corrected` の本対照は別手順） |
+| Step 4 / T5-5 | `docs/analysis/evidence/p45_step4_adoption_checklist.md`。**採否は保留**。T5-5 中間集計は `uv run task analysis:p45-t5-collect-metrics` と `docs/analysis/evidence/p45_t5_metrics_20260408.md`。**本番 `features.py` / 既定 TOML は未変更** |
+
+週次 primary / shadow の監査は従来どおり `execution-backlog.md` を正本とし、P4-5 実験 run は本番レーンとは別系統の証跡として扱う（`feature-selection-protocol.md` §10）。
+
+### 6.6 証跡の優先順位
 
 1. 数値・ログの詳細: `docs/guide/execution-backlog.md`（特に「現在地サマリ」「2026-04 追補」）
 2. 戦略上の位置づけ: `docs/guide/strategy-and-roadmap.md` の「現在地」

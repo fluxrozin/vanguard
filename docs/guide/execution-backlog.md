@@ -210,11 +210,18 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 - [x] **T5-1** 実験計画（期間・合格指標・4 セル格子）を `docs/analysis/evidence/` に 1 枚置く → [`p45_p44_feature_work_plan_20260407.md`](../analysis/evidence/p45_p44_feature_work_plan_20260407.md) §1
 - [x] **T5-2** ベースライン Stage1 TOML（パス・`test_end`・`[model]` 主要フラグ）を記録する → 同ファイル §2
 - [x] **T5-3（設定）** 格子 A〜D 用 TOML: A は既存 `unified_opt_best_t67_fsd21.toml`、B〜D は `configs/backtest/unified_opt_best_t67_fsd21_p45_cell_*.toml`（`load_config` 検証済み）。手順・表は [`p45_p44_feature_work_plan_20260407.md`](../analysis/evidence/p45_p44_feature_work_plan_20260407.md) §1.3・§4
-- [ ] **T5-3（実行）** 4 セル分の `profitability_runner` と `predictions.csv` パスを証跡 §4.3 に記録する（DB 要・長時間）
-- [ ] **T5-4** 各セルでメタデータセット生成 → `meta-model-run`（`feature_control` をシナリオ別に管理）
-- [ ] **T5-5** `methodology-and-metrics.md` §3.1 に基づき採否（sklearn 参照選択は §5.4 どおり補助のみ）
-- [ ] **T5-6** 採用結果を `features.py` / `methodology-and-metrics.md` §4 等へ同期
-- [ ] **T5-7** 採用後、週次・任意 shadow で `recommended_action` を確認する
+- [x] **T5-3（実行）** 4 セル + prev_k ON 4 本の `profitability_runner` 完走。`predictions.csv` パスは [`p45_p44_feature_work_plan_20260407.md`](../analysis/evidence/p45_p44_feature_work_plan_20260407.md) §4.3 および [`p45_stage1_grid_results_20260408.md`](../analysis/evidence/p45_stage1_grid_results_20260408.md) §2。初回中断時の再開: `scripts/run_p45_steps_1_and_2_resume_from_cell_c.sh`、ログ例: `artifacts/p45_runs/p45_resume_20260407T223743Z.log`
+  - 一括（8 本）: `uv run task analysis:p45-stage1-grid-and-prevk`（[`p45_stage1_grid_and_prev_k_runbook.md`](../analysis/evidence/p45_stage1_grid_and_prev_k_runbook.md) §5）
+- [x] **T5-4** メタ鎖: `uv run python scripts/p45_run_step3_meta_chain.py --scenarios all`（格子のみなら `uv run task analysis:p45-meta-from-latest-grid`）。出力: `artifacts/meta_model/p45_chain/meta_p45_*/20260408-*`、`artifacts/meta_dataset/p45_from_stage1/`
+- [ ] **T5-5** `methodology-and-metrics.md` §3.1 に基づく**本対照・採否確定**（**中間**: [`p45_t5_metrics_20260408.md`](../analysis/evidence/p45_t5_metrics_20260408.md)・`uv run task analysis:p45-t5-collect-metrics`。残り: 週次定義の `roi_proxy_corrected`・下位分位・seed/期間・メタ件数ゲート後の再評価。[`p45_step4_adoption_checklist.md`](../analysis/evidence/p45_step4_adoption_checklist.md) は引き続き**保留**）
+- [ ] **T5-6** 採用確定後に `features.py` / 既定 TOML / `methodology-and-metrics.md` §4 等へ同期（保留中は変更しない）
+- [ ] **T5-7** 採用確定後、週次・任意 shadow で `recommended_action` を確認する（保留中は本番設定を変えず、週次は現行 primary の監査を継続。P4-5 実験は証跡レーン）
+
+#### P4-5 と週次運用（`feature-selection-protocol.md` §10）
+
+- **本番レーン**: 従来どおり primary / shadow / 多週 shadow・`recommended_action` の手順を `execution-backlog.md`「現在地サマリ」「2026-04 追補」に従う。
+- **P4-5 実験**: Stage1 格子・prev_k・`p45_chain` メタは **`docs/analysis/evidence/p45_stage1_grid_results_20260408.md`** と **`p45_step4_adoption_checklist.md`** を正本とし、本番 TOML へ取り込むまで週次パイプラインの入力に混ぜない。
+- **rollback 注意**: `rollback_*` が `stop` に近い局面では、大規模な列変更（本トラックの採用確定まで）を一時停止する（§10・P4 着手前条件）。
 - [x] **P4-4 並行（T4-1）**: テキスト由来モデル列の母集団を固定した → [`p45_p44_feature_work_plan_20260407.md`](../analysis/evidence/p45_p44_feature_work_plan_20260407.md) §3。以降の単列 ablation は T4-2〜 に従う
 - [x] **P4-4 T4-2**: `structured_comment_keep_features` / `custom` の TOML 正本 → `methodology-and-metrics.md` §5.3.1
 - [x] **P4-4 T4-3（段階 1）**: `uv run task analysis:generate-p44-structured-comment-ablation-configs` + 各 TOML に `profitability_runner`（実行・採否は DB 要・§3.1）

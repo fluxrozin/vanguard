@@ -31,18 +31,48 @@
 3. **ローダ出力列がモデル正本に含まれるか**: 同コマンドの `p45_loader_output_vs_get_feature_columns.csv`。`p45_loader_columns_not_in_model_allowlist.csv` は **結合キー (`race_id`, `horse_cd`)・生カウント・中間列**が並ぶことが多く、すべてが「追加すべき特徴」ではない。
 4. **SQL 最終 SELECT 列名の正本**: `src/vanguard/analysis/loader_merged_column_sets.py`（`_SQL_ENTRY_STATS` / `_SQL_EXPANDED_STATS` を変更したら同ファイルを必ず同期する）。
 5. **リーク境界・前走の定義・拡張の進め方**: `feature-pipeline-leak-and-prev-race.md` を参照する（本節の機械棚卸しと独立に、設計判断を固定する）。
+6. **再実行タイミング**: `data_loader.py` の `_SQL_*`、`loader_merged_column_sets.py`、`get_feature_columns()`、またはパイロット列定義（例: `PREV_K_POSITION_PILOT_COLUMNS`）を変えたら、本コマンドを**同じ PR または直後のコミット**で再実行し、生成 CSV をリポジトリに含めるか、証跡として `docs/analysis/evidence/` に実行日・コミットハッシュと行数サマリを残す。
+7. **直近の証跡例**: `docs/analysis/evidence/p45-inventory-loader-gap-rerun-20260407.md`（再実行のたびに日付付きファイルを追加してよい）。
 
-棚卸し結果をもとに、追加候補は P4-5 の格子・ablation・リーク監査の後に `features.py` / ローダへ取り込む。
+**フェーズ 0 の完了条件**: 次を満たすこと。
+
+1. 手順 1 の inventory 入力が存在し、手順 2〜3 のコマンドがエラーなく終了し、4 種類の出力 CSV が生成されること。
+2. 手順 6 に従い、**実行日・コミットハッシュと行数サマリ**を `docs/analysis/evidence/` に残すこと（`artifacts/**/*.csv` は `.gitignore` のため、リポジトリに CSV を置かない運用でもよい）。
+3. 手順 3 の `p45_loader_columns_not_in_model_allowlist.csv` について、**§2.2 の三区分**で解釈が文書化され、列集合の変更があれば CSV を再生成し §2.2 を更新すること。
+
+完了後の追加候補の取り込みは、格子・ablation・リーク監査の後に `features.py` / ローダへ進める（§5 以降）。
+
+### 2.2 `p45_loader_columns_not_in_model_allowlist.csv` の解釈（採否の進め方）
+
+本 CSV は「ローダが DataFrame に載せているが、`get_feature_columns(全オプションオン)+TE` に含まれない列」の一覧である。**行が出たからといってすべてをモデルに足すことはしない**。典型は次の三区分である。
+
+| 区分                         | 例（概念）                                                                                        | モデルへの扱い                                                                                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **結合キー・識別子**         | `race_id`, `horse_cd`                                                                             | **投入しない**（高基数・目的外）。結合・デバッグ・ラベル付け用。                                                                                             |
+| **派生率と冗長な生・中間列** | `horse_running_style_*` 生カウント、`horse_total_wins`、`jockey_*_wins`、`trainer_career_wins` 等 | 多くは **率・`horse_total_prize_log`・脚質確率** 等で既に要約済み。**原則追加しない**。追加を検討する場合は仮説を立て、§6 の単列 ablation で効くか確認する。 |
+| **意図的パイロット**         | `prev1_position`〜`prev5_position`, `prev_runs_available_5`                                       | `feature-pipeline-leak-and-prev-race.md` §5 のとおり **ホワイトリスト外**。採用は格子・ablation 合格後に `get_feature_columns` へ段階追加する。              |
+
+上記は 2026-04-07 時点の 17 件（`p45-inventory-loader-gap-rerun-20260407.md`）のレビューに基づく運用方針である。列集合が変わったら CSV を再生成し、区分が増えた場合は本節を更新する。
 
 ---
 
 ## 3. 事前に固定する条件（チェックリスト）
 
+### 3.0 Walk-Forward と Target Encoding（実装前提の固定）
+
+以下は `src/vanguard/analysis/model.py` の `run_walk_forward` に合わせた**比較の前提**である。変更した場合は本節と `methodology-and-metrics.md` を同期すること。
+
+1. **TE とテスト**: 各 fold で Target Encoding の統計は**当該 fold の学習期間の行のみ**から計算し、テスト期間に適用する（テストのラベルは TE に使わない）。
+2. **TE とキャリブレーション**: `calibration_method != "none"` のとき、学習期間を日付で fit / calib に分割する場合、TE の統計は **fit 側の行のみ**から計算する。キャリブレーション用ホールドアウトのラベルは TE 統計に**含めない**。
+3. **過去数値との比較**: 上記 2. を満たす実装へ修正したコミットより**前**の Stage1 の logloss 等と、修正後の数値を**厳密な同一線上の比較**として扱わない。特徴選択・本番ベースラインの更新は、**同一 TOML での再計測**を新しい基準とする。
+4. **`FoldResult.n_train`**: 分類器に渡す **fit 行数**を表す（学習期間カレンダー上の全日・全行数とは一致しない場合がある）。
+
 ### 3.1 目的と合格条件
 
 1. **第一級指標**（採用判定）: `roi_proxy_corrected`、`max_drawdown`、`n_bets`、下位分位・seed/期間による安定性（`methodology-and-metrics.md` §3.1）。
 2. **運用監査**（併記）: `recommended_action`、`rollback_reason`、`no_bet_rate`、必要に応じ runtime 補正監査（§3.2）。
-3. **合格ライン**: ベースライン（本番 TOML相当）対比で、上記のどの変化を「許容」とするかを**数値またはチェック項目**として事前に記載する。logloss 等の単一指標のみでの最終採否は行わない。
+3. **合格ライン**: ベースライン（本番 TOML相当）対比で、上記のどの変化を「許容」とするかを**数値またはチェック項目**として事前に記載する。logloss 等の単一指標のみでの最終採否は行わない。Walk-Forward 実装の更新（§3.0）のあとは、比較用ベースラインを**再計測した値**に置き換える。
+4. **P4-5 Stage1 格子の事前定義例**: `docs/analysis/evidence/p45_t5_acceptance_criteria.md`（確定合成倍率と `correction_factor_estimator` 由来プロキシの区別、暫定しきい値、seed/メタ/運用の未実施項目）。
 
 ### 3.2 データ期間と分割
 
@@ -65,18 +95,20 @@
 
 ### 4.2 対応表（概念）
 
-| TOML / 設定                                                                                                | `get_feature_columns` / 処理への影響                                                                                               |
-| ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `[model].include_odds`                                                                                     | オッズ関連静的列の on/off                                                                                                          |
-| `[model].tier2`                                                                                            | Tier2 列群                                                                                                                         |
-| `[model].include_structured_comment` / `structured_comment_ablation` / `structured_comment_keep_features`  | 構造化コメント列。ablation は `profitability_runner` 内 `_apply_structured_comment_ablation`                                       |
-| `[model].include_expanded`                                                                                 | `expanded=True` 時の拡張統計列（`_EXPANDED_STATS_COLS`）                                                                           |
-| `[run].include_expanded_stats` 等                                                                          | DB 結合・生成の可否（学習に列が存在する前提）                                                                                      |
-| `[model].include_cross` / `include_sire_stats` / `include_synthetic` / `include_mining` / `include_burden` | 各オプション群                                                                                                                     |
-| `[model].roi_proxy_weight_mode`                                                                            | `include_odds=False` のとき **`none` 以外は `odds` 列を要求**し得る（`model.py` の検証）。オッズなしシナリオでは `none` に固定する |
+| TOML / 設定                                                                                                | `get_feature_columns` / 処理への影響                                                                                                                                                         |
+| ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `[model].include_odds`                                                                                     | オッズ関連静的列の on/off                                                                                                                                                                    |
+| `[model].tier2`                                                                                            | Tier2 列群                                                                                                                                                                                   |
+| `[model].include_structured_comment` / `structured_comment_ablation` / `structured_comment_keep_features`  | 構造化コメント列。ablation は `profitability_runner` 内 `_apply_structured_comment_ablation`                                                                                                 |
+| `[model].include_expanded`                                                                                 | `expanded=True` 時の拡張統計列（`_EXPANDED_STATS_COLS`）                                                                                                                                     |
+| `[run].include_expanded_stats` 等                                                                          | DB 結合・生成の可否（学習に列が存在する前提）                                                                                                                                                |
+| `[model].include_cross` / `include_sire_stats` / `include_synthetic` / `include_mining` / `include_burden` | 各オプション群                                                                                                                                                                               |
+| `[model].include_prev_k_pilot`                                                                             | 前走順位パイロット列（`loader_merged_column_sets.PREV_K_POSITION_PILOT_COLUMNS`）。**`[run].include_previous_features = true` と併用**すること（列が無いときは WF 側で黙ってスキップされる） |
+| `[model].roi_proxy_weight_mode`                                                                            | `include_odds=False` のとき **`none` 以外は `odds` 列を要求**し得る（`model.py` の検証）。オッズなしシナリオでは `none` に固定する                                                           |
 
 ### 4.3 Target Encoding（現行実装の注意）
 
+- TE とキャリブ分割のリーク境界は **§3.0** を正本とする。
 - `run_walk_forward` は `get_target_encoding_columns()` を**引数なし**で呼び出し、fold 内では `compute_target_encoding(...)` を用いる。
 - 現行の `compute_target_encoding` は内部で `get_target_encoding_keys(expanded=False)` を使用する（血統拡張 TE は**この関数経路では常にオフ**）。`include_expanded=True` は主として**静的の拡張統計列**の追加として解釈される。TE キーを `expanded` に連動させる変更を行う場合は、本書と `methodology-and-metrics.md` を更新し、証跡を残す。
 
@@ -92,6 +124,10 @@
 | **expanded**   | 本番値（多くの現行 TOML では `true`） / `false` での再検証 | `features.py` docstring と本番 TOML の差は**再検証で解消**を狙う。結論後は docstring・§4.3 の整合を見直す |
 
 **推奨**: 上記 2 軸で少なくとも **4 セル**（オッズ × expanded）の Stage1 結果を揃えたうえで、メタ鎖（データセット再生成→学習）を同一 `test_end` で繰り返す。
+
+**設定ファイル対応（本番ベースライン系）**: セル A〜D と `profitability_runner` のパス対応は `docs/analysis/evidence/p45_stage1_grid_and_prev_k_runbook.md` §1 を正本とする（セル A は `configs/backtest/unified_opt_best_t67_fsd21.toml`、セル B〜D は `unified_opt_best_t67_fsd21_p45_cell_*.toml`）。詳細な実験計画表は `docs/analysis/evidence/p45_p44_feature_work_plan_20260407.md` §1.3 も参照する。
+
+**前走順位パイロットの ablation（任意・§6）**: 各セルでベースライン対 `[model].include_prev_k_pilot=true` の対照 TOML を `configs/backtest/unified_opt_best_t67_fsd21_p45_cell_*_prev_k_pilot.toml` に置く（一覧は `p45_stage1_grid_and_prev_k_runbook.md` §2）。結果の転記テンプレは `docs/analysis/evidence/p45_stage1_grid_results_template.md`（記入例: `docs/analysis/evidence/p45_stage1_grid_results_20260408.md`）。
 
 ---
 
@@ -143,29 +179,47 @@
 
 ## 11. 参照ファイル一覧
 
-| ファイル                                                      | 用途                                                                                    |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `src/vanguard/analysis/loader_merged_column_sets.py`          | ローダ SQL 最終 SELECT 列名の手動正本                                                   |
-| `scripts/report_feature_inventory_loader_gap.py`              | inventory とローダ・`get_feature_columns` のギャップ CSV                                |
-| `scripts/generate_p44_structured_comment_ablation_configs.py` | P4-4 単列落とし TOML 生成 (`analysis:generate-p44-structured-comment-ablation-configs`) |
-| `src/vanguard/analysis/structured_comment_ablation_toml.py`   | `sc_only` 実効列正本・TOML 置換ヘルパ                                                   |
-| `src/vanguard/analysis/features.py`                           | `get_feature_columns` / `build_features` / TE キー定義                                  |
-| `src/vanguard/analysis/model.py`                              | `run_walk_forward`、オッズ列と ROI 重みの検証                                           |
-| `src/vanguard/analysis/profitability_runner.py`               | Stage1 TOML ロード、構造化コメント ablation                                             |
-| `src/vanguard/analysis/sklearn_reference_selection.py`        | 参照選択子（補助）                                                                      |
-| `scripts/screening_sklearn_reference_selectors.py`            | 実行例                                                                                  |
-| `docs/spec/methodology-and-metrics.md`                        | 指標・テキスト規約・sklearn 補助                                                        |
-| `docs/spec/future-work-track.md`                              | P4-4 / P4-5 タスク正本                                                                  |
-| `docs/guide/execution-backlog.md`                             | 週次キュー・P4 概要                                                                     |
+| ファイル                                                       | 用途                                                                                    |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `src/vanguard/analysis/loader_merged_column_sets.py`           | ローダ SQL 最終 SELECT 列名の手動正本                                                   |
+| `scripts/report_feature_inventory_loader_gap.py`               | inventory とローダ・`get_feature_columns` のギャップ CSV                                |
+| `scripts/generate_p44_structured_comment_ablation_configs.py`  | P4-4 単列落とし TOML 生成 (`analysis:generate-p44-structured-comment-ablation-configs`) |
+| `src/vanguard/analysis/structured_comment_ablation_toml.py`    | `sc_only` 実効列正本・TOML 置換ヘルパ                                                   |
+| `src/vanguard/analysis/features.py`                            | `get_feature_columns` / `build_features` / TE キー定義                                  |
+| `src/vanguard/analysis/model.py`                               | `run_walk_forward`、オッズ列と ROI 重みの検証                                           |
+| `src/vanguard/analysis/profitability_runner.py`                | Stage1 TOML ロード、構造化コメント ablation                                             |
+| `src/vanguard/analysis/sklearn_reference_selection.py`         | 参照選択子（補助）                                                                      |
+| `scripts/screening_sklearn_reference_selectors.py`             | 実行例                                                                                  |
+| `docs/spec/methodology-and-metrics.md`                         | 指標・テキスト規約・sklearn 補助                                                        |
+| `docs/spec/future-work-track.md`                               | P4-4 / P4-5 タスク正本                                                                  |
+| `docs/guide/execution-backlog.md`                              | 週次キュー・P4 概要                                                                     |
+| `docs/analysis/evidence/p45_stage1_grid_and_prev_k_runbook.md` | §5 格子の TOML 対応表・前走パイロット ablation・実行例                                  |
+| `docs/analysis/evidence/p45_stage1_grid_results_template.md`   | Stage1 実行後の指標・`predictions` パス記入用テンプレ                                   |
+| `docs/analysis/evidence/p45_stage1_grid_results_20260408.md`   | Stage1 格子・prev_k・メタパスを記録した証跡例（2026-04-08）                             |
+| `docs/analysis/evidence/p45_step4_adoption_checklist.md`       | Step 4 採否・spec 同期チェックリスト                                                    |
+| `scripts/run_p45_steps_1_and_2.sh`                             | Step 1〜2 一括（`analysis:p45-stage1-grid-and-prevk`）                                  |
+| `scripts/p45_run_step3_meta_chain.py`                          | Step 3 メタ鎖（`analysis:p45-meta-from-latest-grid`）                                   |
+| `scripts/p45_collect_t5_decision_metrics.py`                   | T5-5 中間集計（`analysis:p45-t5-collect-metrics`）・Stage1 確定オッズ合成とメタ `run_meta` 抽出 |
+| `scripts/p45_build_stage1_adapter_predictions.py`              | Stage1 `predictions.csv` → `correction_factor_estimator` 用 adapter CSV（バッチから呼び出し） |
+| `scripts/p45_run_stage1_correction_factor_batch.py`            | 上記＋補正係数一括・`t5_stage1_correction_factor_summary.csv`（`analysis:p45-t5-stage1-correction-batch`） |
+| `docs/analysis/evidence/p45_t5_acceptance_criteria.md`         | P4-5 格子の受理基準（§3.1 合格ラインの具体例） |
 
 ---
 
 ## 12. 改訂履歴
 
-| 日付       | 内容                                                                                                                                                      |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-04-07 | 初版（P4-5 正本として作成）                                                                                                                               |
-| 2026-04-07 | T5-1 / T5-2 / P4-4 T4-1 の着手ブロックを `docs/analysis/evidence/p45_p44_feature_work_plan_20260407.md` に記録                                            |
-| 2026-04-07 | T5-3 格子用 TOML（セル B〜D）を `configs/backtest/unified_opt_best_t67_fsd21_p45_cell_*.toml` に追加。証跡 §4 に実行コマンドを記載                        |
-| 2026-04-07 | §2.1 DB 棚卸しフェーズ 0、`loader_merged_column_sets.py`、`report_feature_inventory_loader_gap.py`、`analysis:report-feature-inventory-loader-gap` を追加 |
-| 2026-04-07 | P4-4: `structured_comment_ablation_toml.py`、`generate_p44_structured_comment_ablation_configs.py`、§11 参照を追加                                        |
+| 日付       | 内容                                                                                                                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-04-07 | 初版（P4-5 正本として作成）                                                                                                                                        |
+| 2026-04-07 | T5-1 / T5-2 / P4-4 T4-1 の着手ブロックを `docs/analysis/evidence/p45_p44_feature_work_plan_20260407.md` に記録                                                     |
+| 2026-04-07 | T5-3 格子用 TOML（セル B〜D）を `configs/backtest/unified_opt_best_t67_fsd21_p45_cell_*.toml` に追加。証跡 §4 に実行コマンドを記載                                 |
+| 2026-04-07 | §2.1 DB 棚卸しフェーズ 0、`loader_merged_column_sets.py`、`report_feature_inventory_loader_gap.py`、`analysis:report-feature-inventory-loader-gap` を追加          |
+| 2026-04-07 | P4-4: `structured_comment_ablation_toml.py`、`generate_p44_structured_comment_ablation_configs.py`、§11 参照を追加                                                 |
+| 2026-04-07 | §2.1 にフェーズ 0 完了条件を追記。証跡 `p45-inventory-loader-gap-rerun-20260407.md` を完了記録として更新                                                           |
+| 2026-04-07 | §5 に格子 TOML 正本参照と前走パイロット ablation を追記。`p45_stage1_grid_and_prev_k_runbook.md`・`unified_opt_best_t67_fsd21_p45_cell_a_prev_k_pilot.toml` を追加 |
+| 2026-04-07 | セル B〜D の `*_prev_k_pilot.toml`・`p45_stage1_grid_results_template.md`・`test_p45_profitability_toml_load.py` を追加。runbook §2 を全セル対応に更新             |
+| 2026-04-07 | Step 1〜4 用スクリプト・`analysis:p45-*`・`p45_step4_adoption_checklist.md`・runbook §5 を追加                                                                     |
+| 2026-04-08 | §5・§11 に `p45_stage1_grid_results_20260408.md`（記入済み証跡）を参照追加                                                                                      |
+| 2026-04-08 | T5-5 中間集計: `p45_collect_t5_decision_metrics.py`・`analysis:p45-t5-collect-metrics`・証跡 `p45_t5_metrics_20260408.md` を §11 に追加                        |
+| 2026-04-08 | T5-5 拡張: Stage1 `daily_summary` 由来の日次・ISO 週次 `n_bets` 分位、メタ `scenario_summary` の `meta_scenario_max_n_bets` を同スクリプトに追加 |
+| 2026-04-08 | Stage1 `correction_factor_estimator` バッチ（`p45_run_stage1_correction_factor_batch.py`・`analysis:p45-t5-stage1-correction-batch`）、証跡 `p45_t5_acceptance_criteria.md`、§3.1・§11 参照を追加 |

@@ -27,6 +27,7 @@ from vanguard.analysis.inventory_loader_reference import inventory_column_match_
 from vanguard.analysis.loader_merged_column_sets import (
     ENTRY_STATS_LOADER_OUTPUT_COLUMNS,
     EXPANDED_STATS_LOADER_OUTPUT_COLUMNS,
+    PREV_K_POSITION_PILOT_COLUMNS,
 )
 
 logger = structlog.get_logger()
@@ -97,7 +98,8 @@ def main() -> None:
 
     entry_out = set(ENTRY_STATS_LOADER_OUTPUT_COLUMNS)
     expanded_out = set(EXPANDED_STATS_LOADER_OUTPUT_COLUMNS)
-    merged_from_stats_loaders = entry_out | expanded_out
+    prev_k_out = set(PREV_K_POSITION_PILOT_COLUMNS)
+    merged_from_stats_loaders = entry_out | expanded_out | prev_k_out
 
     rows_res_only: list[dict[str, str]] = []
     rows_all: list[dict[str, str]] = []

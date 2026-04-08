@@ -41,6 +41,7 @@ def _run_scenario(
     """指定フラグで Walk-Forward を実行し、結果サマリを返す."""
     feature_cols = get_feature_columns(
         include_odds=True,
+        expanded=True,
         tier2=True,
         include_mining=include_mining,
         include_burden=include_burden,
@@ -55,6 +56,7 @@ def _run_scenario(
         target_col="target_win",
         fold_size_days=fold_size_days,
         include_odds=True,
+        include_expanded=True,
         tier2=True,
         include_mining=include_mining,
         include_burden=include_burden,
