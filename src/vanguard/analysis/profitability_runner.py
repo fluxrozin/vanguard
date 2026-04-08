@@ -216,6 +216,58 @@ def load_config(path: Path) -> ProfitabilityConfig:
     return ProfitabilityConfig.model_validate(cfg_dict)
 
 
+@dataclass(frozen=True)
+class ProfitabilityCliOverrides:
+    """CLI から TOML を一時上書きする (P4-5 seed/期間感度など)."""
+
+    seed: int | None = None
+    train_start: str | None = None
+    train_end: str | None = None
+    test_start: str | None = None
+    test_end: str | None = None
+    run_name_suffix: str = ""
+    single_ev_threshold: float | None = None
+    single_slippage_rate: float | None = None
+
+
+def apply_profitability_cli_overrides(
+    cfg: ProfitabilityConfig, overrides: ProfitabilityCliOverrides
+) -> ProfitabilityConfig:
+    """`ProfitabilityCliOverrides` を反映した設定を返す (元インスタンスは変更しない)."""
+    original_run_name = cfg.run.name
+    run = cfg.run
+    period = cfg.period
+    strategy = cfg.strategy
+    if overrides.seed is not None:
+        run = run.model_copy(update={"seed": overrides.seed})
+    if overrides.train_start is not None:
+        period = period.model_copy(update={"train_start": overrides.train_start})
+    if overrides.train_end is not None:
+        period = period.model_copy(update={"train_end": overrides.train_end})
+    if overrides.test_start is not None:
+        period = period.model_copy(update={"test_start": overrides.test_start})
+    if overrides.test_end is not None:
+        period = period.model_copy(update={"test_end": overrides.test_end})
+    ev_one = overrides.single_ev_threshold
+    slip_one = overrides.single_slippage_rate
+    if (ev_one is None) ^ (slip_one is None):
+        msg = "single_ev_threshold と single_slippage_rate は両方指定するか両方省略すること"
+        raise ValueError(msg)
+    if ev_one is not None and slip_one is not None:
+        strategy = strategy.model_copy(
+            update={
+                "ev_thresholds": [float(ev_one)],
+                "odds_slippage_rates": [float(slip_one)],
+            }
+        )
+    suffix = overrides.run_name_suffix.strip()
+    if suffix:
+        if not suffix.startswith("_"):
+            suffix = f"_{suffix}"
+        run = run.model_copy(update={"name": f"{original_run_name}{suffix}"})
+    return cfg.model_copy(update={"run": run, "period": period, "strategy": strategy})
+
+
 def _to_date(s: str) -> pd.Timestamp:
     return as_normalized_timestamp(s)
 
@@ -1230,9 +1282,16 @@ def save_model_artifacts(artifacts: ModelArtifacts, output_dir: Path) -> Path:
     return output_dir
 
 
-def run(config_path: Path, output_root: Path) -> Path:
+def run(
+    config_path: Path,
+    output_root: Path,
+    *,
+    cli_overrides: ProfitabilityCliOverrides | None = None,
+) -> Path:
     """利益見積もりバックテストを実行する."""
     cfg = load_config(config_path)
+    if cli_overrides is not None:
+        cfg = apply_profitability_cli_overrides(cfg, cli_overrides)
     started_at = datetime.now()
 
     logger.info("利益見積もりラン開始", run_name=cfg.run.name, mode=cfg.run.mode)
@@ -1544,6 +1603,14 @@ def run(config_path: Path, output_root: Path) -> Path:
 
     meta = {
         "run_name": cfg.run.name,
+        "seed": cfg.run.seed,
+        "period": {
+            "train_start": cfg.period.train_start,
+            "train_end": cfg.period.train_end,
+            "test_start": cfg.period.test_start,
+            "test_end": cfg.period.test_end,
+            "fold_size_days": cfg.period.fold_size_days,
+        },
         "mode": cfg.run.mode,
         "started_at": started_at.isoformat(),
         "finished_at": datetime.now().isoformat(),
@@ -1577,6 +1644,11 @@ def run(config_path: Path, output_root: Path) -> Path:
             if regime_metrics is not None
             else {"enabled": False}
         ),
+        "strategy_scenario_grid": {
+            "bet_types": [str(b) for b in cfg.strategy.bet_types],
+            "ev_thresholds": [float(x) for x in cfg.strategy.ev_thresholds],
+            "odds_slippage_rates": [float(x) for x in cfg.strategy.odds_slippage_rates],
+        },
     }
     (run_dir / "run_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -1597,13 +1669,59 @@ def parse_args() -> argparse.Namespace:
         default="artifacts/backtest",
         help="成果物出力ルート",
     )
+    parser.add_argument("--seed", type=int, default=None, help="[run].seed を上書きする (未指定時は TOML 従う)")
+    parser.add_argument("--train-start", default=None, help="[period].train_start を上書きする")
+    parser.add_argument("--train-end", default=None, help="[period].train_end を上書きする")
+    parser.add_argument("--test-start", default=None, help="[period].test_start を上書きする")
+    parser.add_argument("--test-end", default=None, help="[period].test_end を上書きする")
+    parser.add_argument(
+        "--run-name-suffix",
+        default="",
+        help="[run].name に追記するサフィックス (例: _p45sens_s42)。成果物は output_root/<追記後name>/ に出力される",
+    )
+    parser.add_argument(
+        "--single-ev-threshold",
+        type=float,
+        default=None,
+        help="[strategy].ev_thresholds をこの 1 値のみに置き換える (--single-slippage-rate と併用)",
+    )
+    parser.add_argument(
+        "--single-slippage-rate",
+        type=float,
+        default=None,
+        help="[strategy].odds_slippage_rates をこの 1 値のみに置き換える (--single-ev-threshold と併用)",
+    )
     return parser.parse_args()
+
+
+def _cli_overrides_from_args(args: argparse.Namespace) -> ProfitabilityCliOverrides | None:
+    if (
+        args.seed is None
+        and args.train_start is None
+        and args.train_end is None
+        and args.test_start is None
+        and args.test_end is None
+        and not str(args.run_name_suffix or "").strip()
+        and args.single_ev_threshold is None
+        and args.single_slippage_rate is None
+    ):
+        return None
+    return ProfitabilityCliOverrides(
+        seed=args.seed,
+        train_start=args.train_start,
+        train_end=args.train_end,
+        test_start=args.test_start,
+        test_end=args.test_end,
+        run_name_suffix=str(args.run_name_suffix or ""),
+        single_ev_threshold=args.single_ev_threshold,
+        single_slippage_rate=args.single_slippage_rate,
+    )
 
 
 def main() -> None:
     """CLI エントリーポイント."""
     args = parse_args()
-    run(Path(args.config), Path(args.output_root))
+    run(Path(args.config), Path(args.output_root), cli_overrides=_cli_overrides_from_args(args))
 
 
 if __name__ == "__main__":

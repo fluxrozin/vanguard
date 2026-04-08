@@ -1,0 +1,53 @@
+{
+  "run_name": "unified_opt_best_t67_fsd21_p45sens_seed43",
+  "seed": 43,
+  "period": {
+    "train_start": "2023-04-01",
+    "train_end": "2024-10-31",
+    "test_start": "2025-01-01",
+    "test_end": "2026-04-05",
+    "fold_size_days": 21
+  },
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-04-08T11:06:17.597670",
+  "finished_at": "2026-04-08T11:15:21.946033",
+  "config_path": "configs/backtest/unified_opt_best_t67_fsd21.toml",
+  "decision": "FAIL",
+  "reasons": [
+    "件数不足: 91 < 150"
+  ],
+  "estimated_live_alpha": 0.9,
+  "break_even_alpha": 0.9929998458455372,
+  "safety_margin_alpha": 0.09299984584553722,
+  "top_features": {
+    "log_odds": 549.6666666666666,
+    "implied_prob": 443.4,
+    "te_trainer_cd": 207.0,
+    "te_jockey_cd": 142.93333333333334,
+    "extra_eval_vs_market": 113.4,
+    "extra_eval_x_odds_rank": 98.53333333333333,
+    "ability_vs_market": 94.53333333333333,
+    "avg_speed_3r": 85.33333333333333,
+    "popularity": 84.06666666666666,
+    "bracket_position_ratio": 83.06666666666666
+  },
+  "roi_proxy_weighting": {
+    "mode": "none",
+    "max_odds_clip": 30.0,
+    "normalize_weights": true
+  },
+  "ranking_aux": {
+    "mode": "blend",
+    "weight": 0.06521
+  },
+  "regime_decision": {
+    "enabled": true,
+    "lookback_months": 3,
+    "regime_score": 25.0,
+    "suggested_mode": "offseason_lowrisk",
+    "window_start": "2026-01-06",
+    "window_end": "2026-04-05",
+    "threshold_winter_highev_min_score": 70.0,
+    "threshold_neutral_min_score": 45.0
+  }
+}

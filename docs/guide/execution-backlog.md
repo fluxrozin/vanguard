@@ -213,8 +213,8 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 - [x] **T5-3（実行）** 4 セル + prev_k ON 4 本の `profitability_runner` 完走。`predictions.csv` パスは [`p45_p44_feature_work_plan_20260407.md`](../analysis/evidence/p45_p44_feature_work_plan_20260407.md) §4.3 および [`p45_stage1_grid_results_20260408.md`](../analysis/evidence/p45_stage1_grid_results_20260408.md) §2。初回中断時の再開: `scripts/run_p45_steps_1_and_2_resume_from_cell_c.sh`、ログ例: `artifacts/p45_runs/p45_resume_20260407T223743Z.log`
   - 一括（8 本）: `uv run task analysis:p45-stage1-grid-and-prevk`（[`p45_stage1_grid_and_prev_k_runbook.md`](../analysis/evidence/p45_stage1_grid_and_prev_k_runbook.md) §5）
 - [x] **T5-4** メタ鎖: `uv run python scripts/p45_run_step3_meta_chain.py --scenarios all`（格子のみなら `uv run task analysis:p45-meta-from-latest-grid`）。出力: `artifacts/meta_model/p45_chain/meta_p45_*/20260408-*`、`artifacts/meta_dataset/p45_from_stage1/`
-- [ ] **T5-5** `methodology-and-metrics.md` §3.1 に基づく**本対照・採否確定**（**中間**: [`p45_t5_metrics_20260408.md`](../analysis/evidence/p45_t5_metrics_20260408.md)・`uv run task analysis:p45-t5-collect-metrics`。残り: 週次定義の `roi_proxy_corrected`・下位分位・seed/期間・メタ件数ゲート後の再評価。[`p45_step4_adoption_checklist.md`](../analysis/evidence/p45_step4_adoption_checklist.md) は引き続き**保留**）
-- [ ] **T5-6** 採用確定後に `features.py` / 既定 TOML / `methodology-and-metrics.md` §4 等へ同期（保留中は変更しない）
+- [x] **T5-5** `methodology-and-metrics.md` §3.1 に基づく**本対照・採否確定**（**中間**: [`p45_t5_metrics_20260408.md`](../analysis/evidence/p45_t5_metrics_20260408.md)・`uv run task analysis:p45-t5-collect-metrics`。**棚卸し**: [`p45_t5_task_queue_20260409.md`](../analysis/evidence/p45_t5_task_queue_20260409.md)。**Step 4 採用確定（2026-04-09）**: **A0** — [`p45_step4_adoption_checklist.md`](../analysis/evidence/p45_step4_adoption_checklist.md) §5）
+- [ ] **T5-6** **A0** と `features.py` / 既定 TOML / `methodology-and-metrics.md` §4/§7 の**整合確認**（列追加なし。要変更なしなら文書のみで完了可）
 - [ ] **T5-7** 採用確定後、週次・任意 shadow で `recommended_action` を確認する（保留中は本番設定を変えず、週次は現行 primary の監査を継続。P4-5 実験は証跡レーン）
 
 #### P4-5 と週次運用（`feature-selection-protocol.md` §10）

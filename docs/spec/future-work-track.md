@@ -131,6 +131,7 @@
 6. **T5-5 採否ルール適用**: `methodology-and-metrics.md` §3.1 に基づき採否。sklearn 参照選択子は §5.4 どおり補助に限定する。
 7. **T5-6 実装・doc 同期**: 採用結果を `features.py` の docstring（`expanded` の記述等）、`methodology-and-metrics.md` §4、必要なら `api-and-data-contract.md` と整合させる。
 8. **T5-7 週次監査**: 変更採用後、execution-backlog の週次・shadow 手順で `recommended_action` を確認する。
+9. **T5-8 メタ主レーン（件数ゲート）**: 現状 `meta_n_bets` が `phase2_unlock_min_bets` 未満のため主レーン ROI 同定は不適格（証跡 `p45_meta_main_lane_gate.*`）。**P4-5 Step 4 ではこの同定を必須としない**（**M3**・`p45_t5_task_queue_20260409.md` §3.3）。改善は任意: メタ入力拡張・研究用 `[operations]`・`p45_chain` 外評価など（同書 §3.2〜3.4）。
 
 ---
 
