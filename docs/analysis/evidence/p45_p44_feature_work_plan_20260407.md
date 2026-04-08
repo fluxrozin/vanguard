@@ -41,6 +41,8 @@
 | C                 | `false`        | `true`             | `configs/backtest/unified_opt_best_t67_fsd21_p45_cell_c_odds_off.toml`              | 新規 |
 | D                 | `false`        | `false`            | `configs/backtest/unified_opt_best_t67_fsd21_p45_cell_d_odds_off_expanded_off.toml` | 新規 |
 
+各セルで前走順位パイロットのみ追加する ablation 用 TOML（`include_prev_k_pilot = true`）: `unified_opt_best_t67_fsd21_p45_cell_a_prev_k_pilot.toml`、`unified_opt_best_t67_fsd21_p45_cell_b_expanded_off_prev_k_pilot.toml`、`unified_opt_best_t67_fsd21_p45_cell_c_odds_off_prev_k_pilot.toml`、`unified_opt_best_t67_fsd21_p45_cell_d_odds_off_expanded_off_prev_k_pilot.toml`。手順は `p45_stage1_grid_and_prev_k_runbook.md` §2。
+
 セル B〜D はいずれも **`[model].roi_proxy_weight_mode = "none"`**（セル A と同一）。`load_config` による構文・型検証は実施済みである。
 
 各セルでは §2 の **その他 `[model]` / `[run]` フラグはベースラインと同一**とする（`include_odds` / `include_expanded` のみ変更）。
@@ -189,10 +191,12 @@ uv run python -m vanguard.analysis.profitability_runner \
 
 | セル | 完了日 (UTC 目安) | `predictions.csv` パス（`artifacts/backtest/...`） |
 | ---- | ----------------- | -------------------------------------------------- |
-| A    |                   |                                                    |
-| B    |                   |                                                    |
-| C    |                   |                                                    |
-| D    |                   |                                                    |
+| A | 2026-04-07 | `unified_opt_best_t67_fsd21/20260407-194420/predictions.csv` |
+| B | 2026-04-07 | `unified_opt_best_t67_fsd21_p45_cell_b_expanded_off/20260407-233244/predictions.csv` |
+| C | 2026-04-08 | `unified_opt_best_t67_fsd21_p45_cell_c_odds_off/20260408-073745/predictions.csv` |
+| D | 2026-04-08 | `unified_opt_best_t67_fsd21_p45_cell_d_odds_off_expanded_off/20260408-074736/predictions.csv` |
+
+prev_k ON 4 本のパスは `p45_stage1_grid_results_20260408.md` §2 および `artifacts/p45_runs/latest_predictions_manifest.csv` を正とする。
 
 ---
 
@@ -224,9 +228,10 @@ uv run task analysis:report-feature-inventory-loader-gap
 ## 6. 次アクション（残り）
 
 1. **T5-0（継続）**: §5 のコマンドを SQL 変更のたびに再実行し、`referenced_as_res_column=false` の列から追加候補を優先度付けする。
-2. **T5-3（実行）**: §4.2 を 4 セル実行し、§4.3 に成果物パスを記入する。
-3. **T5-4**: セルごとにメタ鎖（`build_meta_dataset` → `meta-model-run`）。
-4. **P4-4 段階 1 実行**: `uv run task analysis:generate-p44-structured-comment-ablation-configs` 後、`manifest.csv` の各 TOML に `profitability_runner` を掛け、証跡に要約する（`methodology-and-metrics.md` §5.3.1）。
+2. **T5-3（Stage1 格子 + prev_k）**: **完了**（証跡: `p45_stage1_grid_results_20260408.md`、再開ログ `artifacts/p45_runs/p45_resume_20260407T223743Z.log`）。
+3. **T5-4（メタ鎖）**: **完了**（`uv run python scripts/p45_run_step3_meta_chain.py --scenarios all`、出力 `artifacts/meta_model/p45_chain/`）。格子のみ再実行する場合は `uv run task analysis:p45-meta-from-latest-grid`（`--scenarios grid`）。
+4. **Step 4 / T5-5 採否**: `p45_step4_adoption_checklist.md` に従い、§3.1 第一級指標で対照する。**中間集計**: `uv run task analysis:p45-t5-collect-metrics` → `docs/analysis/evidence/p45_t5_metrics_20260408.md`。
+5. **P4-4 段階 1 実行**: `uv run task analysis:generate-p44-structured-comment-ablation-configs` 後、`manifest.csv` の各 TOML に `profitability_runner` を掛け、証跡に要約する（`methodology-and-metrics.md` §5.3.1）。
 
 ---
 
@@ -238,3 +243,6 @@ uv run task analysis:report-feature-inventory-loader-gap
 | 2026-04-07 | T5-3: セル B/C/D 用 TOML 追加・`load_config` 検証・§4 実行手順を追記                                             |
 | 2026-04-07 | T5-0: 棚卸しスクリプト・`loader_merged_column_sets.py`・§5 を追加                                                |
 | 2026-04-07 | P4-4: §5.3.1・`structured_comment_ablation_toml.py`・`analysis:generate-p44-structured-comment-ablation-configs` |
+| 2026-04-08 | T5-3/T5-4 完了を反映: §4.3 に `predictions.csv` 相対パス、§6 次アクション更新、証跡 `p45_stage1_grid_results_20260408.md` を参照 |
+| 2026-04-08 | T5-5 中間: `analysis:p45-t5-collect-metrics`・`p45_t5_metrics_20260408.md` を §6 に追記 |
+| 2026-04-08 | T5-5: `daily_summary` 由来の日次・ISO 週次 n_bets 分位、メタ `scenario_summary` 最大 n_bets を集計スクリプトに追加 |

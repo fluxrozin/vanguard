@@ -361,6 +361,7 @@ def run_walk_forward(
     include_cross: bool = False,
     include_sire_stats: bool = False,
     include_synthetic: bool = False,
+    include_prev_k_pilot: bool = False,
     importance_audit_enabled: bool = False,
     importance_audit_top_n: int = 20,
     permutation_n_repeats: int = 3,
@@ -379,6 +380,10 @@ def run_walk_forward(
 ) -> WalkForwardResult:
     """Walk-Forward 検証を実行する(キャリブレーション補正付き).
 
+    Target Encoding は各 fold で学習期間の train のみから統計を作り test に適用する。
+    キャリブレーション用に学習期間を日付分割する場合、TE の統計は fit 側の行のみから計算し、
+    キャリブレーション用ホールドアウトのラベルが TE に混入しないようにする。
+
     Args:
         df: build_features() で特徴量を生成済みの DataFrame。
         target_col: ターゲットカラム名。
@@ -394,6 +399,7 @@ def run_walk_forward(
         include_cross: 条件適性信頼性+枠順展開クロス特徴量を含めるか(デフォルト False)。
         include_sire_stats: 種牡馬 PiT 産駒成績特徴量を含めるか(デフォルト False)。
         include_synthetic: 合成特徴量(天候/脚質/市場コンセンサス等)を含めるか(デフォルト False)。
+        include_prev_k_pilot: 前走順位パイロット列を含めるか(デフォルト False)。
         importance_audit_enabled: Permutation/SHAP 監査を実行するか。
         importance_audit_top_n: 監査対象特徴量数(各 fold の Gain 上位)。
         permutation_n_repeats: Permutation の繰り返し回数。
@@ -425,6 +431,7 @@ def run_walk_forward(
         include_cross=include_cross,
         include_sire_stats=include_sire_stats,
         include_synthetic=include_synthetic,
+        include_prev_k_pilot=include_prev_k_pilot,
     )
     te_cols = get_target_encoding_columns()
     available_static = [c for c in static_cols if c in df.columns]
@@ -497,6 +504,7 @@ def run_walk_forward(
 
         full_train_df = df[train_mask]
         test_df = df[test_mask]
+        train_before_te = full_train_df.copy()
 
         if len(full_train_df) < 100 or len(test_df) == 0:
             logger.info(
@@ -509,19 +517,29 @@ def run_walk_forward(
             test_start_idx = test_end_idx
             continue
 
-        # Phase 2.8: Target Encoding(学習データの統計のみ使用 → リーク防止)
-        full_train_df = compute_target_encoding(full_train_df, full_train_df, target_col)
-        test_df = compute_target_encoding(full_train_df, test_df, target_col)
-
-        # キャリブレーション用に学習データを分割
+        # Phase 2.8: Target Encoding - テストは学習期間のみの統計。キャリブ分割時は fit 行の統計のみを使用し、
+        # キャリブ行のラベルが TE に混入しないようにする。
+        te_train_for_artifacts: pd.DataFrame
         if do_calibrate:
-            fit_df, calib_df = _split_train_calib(full_train_df)
-            if len(fit_df) < 100:
-                fit_df = full_train_df
-                calib_df = full_train_df
+            fit_raw, calib_raw = _split_train_calib(full_train_df)
+            if len(fit_raw) >= 100:
+                fit_df = compute_target_encoding(fit_raw, fit_raw, target_col)
+                calib_df = compute_target_encoding(fit_raw, calib_raw, target_col)
+                test_df = compute_target_encoding(fit_raw, test_df, target_col)
+                te_train_for_artifacts = fit_raw
+            else:
+                full_train_df = compute_target_encoding(full_train_df, full_train_df, target_col)
+                test_df = compute_target_encoding(full_train_df, test_df, target_col)
+                fit_df, calib_df = _split_train_calib(full_train_df)
+                if len(fit_df) < 100:
+                    fit_df = full_train_df
+                    calib_df = full_train_df
+                te_train_for_artifacts = train_before_te
         else:
-            fit_df = full_train_df
+            fit_df = compute_target_encoding(full_train_df, full_train_df, target_col)
+            test_df = compute_target_encoding(full_train_df, test_df, target_col)
             calib_df = pd.DataFrame()
+            te_train_for_artifacts = train_before_te
 
         x_fit = fit_df[all_feature_cols]
         y_fit = fit_df[target_col]
@@ -738,7 +756,7 @@ def run_walk_forward(
             train_end=str(train_dates[-1]),
             test_start=str(test_dates[0]),
             test_end=str(test_dates[-1]),
-            n_train=len(full_train_df),
+            n_train=len(fit_df),
             n_test=len(test_df),
             logloss=ll_raw,
             logloss_calibrated=ll_cal,
@@ -749,7 +767,7 @@ def run_walk_forward(
         fold_results.append(fr)
 
         last_lgbm_model = model
-        last_te_maps, last_te_global_mean = extract_target_encoding_maps(full_train_df, target_col)
+        last_te_maps, last_te_global_mean = extract_target_encoding_maps(te_train_for_artifacts, target_col)
         if do_calibrate and len(calib_df) > 0:
             lgbm_calib_for_save = model.predict_proba(calib_df[all_feature_cols])[:, 1]
             if ensemble and cb_model is not None and ensemble_mode == "blend":
@@ -1120,18 +1138,23 @@ def run_walk_forward_ensemble(
             test_start_idx = test_end_idx
             continue
 
-        # Target Encoding
-        full_train_df = compute_target_encoding(full_train_df, full_train_df, target_col)
-        test_df = compute_target_encoding(full_train_df, test_df, target_col)
-
-        # キャリブレーション分割
+        # Target Encoding: キャリブ分割時は TE 統計を fit 分のみに限定する。
         if calibrate:
-            fit_df, calib_df = _split_train_calib(full_train_df)
-            if len(fit_df) < 100:
-                fit_df = full_train_df
-                calib_df = full_train_df
+            fit_raw, calib_raw = _split_train_calib(full_train_df)
+            if len(fit_raw) >= 100:
+                fit_df = compute_target_encoding(fit_raw, fit_raw, target_col)
+                calib_df = compute_target_encoding(fit_raw, calib_raw, target_col)
+                test_df = compute_target_encoding(fit_raw, test_df, target_col)
+            else:
+                full_train_df = compute_target_encoding(full_train_df, full_train_df, target_col)
+                test_df = compute_target_encoding(full_train_df, test_df, target_col)
+                fit_df, calib_df = _split_train_calib(full_train_df)
+                if len(fit_df) < 100:
+                    fit_df = full_train_df
+                    calib_df = full_train_df
         else:
-            fit_df = full_train_df
+            fit_df = compute_target_encoding(full_train_df, full_train_df, target_col)
+            test_df = compute_target_encoding(full_train_df, test_df, target_col)
             calib_df = pd.DataFrame()
 
         x_fit = fit_df[all_feature_cols]

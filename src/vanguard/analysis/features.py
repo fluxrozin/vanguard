@@ -19,6 +19,8 @@ import numpy as np
 import pandas as pd
 import structlog
 
+from vanguard.analysis.loader_merged_column_sets import PREV_K_POSITION_PILOT_COLUMNS
+
 logger = structlog.get_logger()
 
 # ---------------------------------------------------------------------------
@@ -414,6 +416,7 @@ def get_feature_columns(
     include_cross: bool = False,
     include_sire_stats: bool = False,
     include_synthetic: bool = False,
+    include_prev_k_pilot: bool = False,
 ) -> list[str]:
     """モデルに使用する特徴量カラム名を返す.
 
@@ -432,6 +435,9 @@ def get_feature_columns(
         include_cross: True の場合、条件適性信頼性+枠順展開クロス特徴量を含む。
         include_sire_stats: True の場合、種牡馬 PiT 産駒成績特徴量を含む。
         include_synthetic: True の場合、合成特徴量(天候/脚質/市場コンセンサス等)を含む。
+        include_prev_k_pilot: True の場合、`load_prev_k_position_pilot` 由来の
+            `prev1_position`〜`prev5_position` と `prev_runs_available_5` を含む
+            (本番既定は False。P4-5 ablation 用)。
 
     Returns:
         特徴量カラム名のリスト。Target Encoding カラムは含まない
@@ -468,6 +474,8 @@ def get_feature_columns(
         cols = cols + _SIRE_STATS_COLS
     if include_synthetic:
         cols = cols + _SYNTHETIC_COLS
+    if include_prev_k_pilot:
+        cols = cols + list(PREV_K_POSITION_PILOT_COLUMNS)
     return cols
 
 
@@ -805,22 +813,31 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     out = _append_prev_odds_anomaly_pilot_features(out)
 
     # --- バリデーション ---
+    # 実際に列が存在するオプションに合わせて期待集合を絞り、TOML の include_expanded=false 等で
+    # 不要な「欠損特徴」警告を出さない。
     has_structured_comment = ("sc_confidence" in out.columns) or ("ta_overall_score" in out.columns)
     has_structured_comment_split = ("kb_sc_confidence" in out.columns) or ("nk_sc_confidence" in out.columns)
     has_mining = "dm_time_sec" in out.columns
     has_burden = "burden_ratio" in out.columns
     has_sire = "cum_starts" in out.columns
+    expanded = any(c in out.columns for c in _EXPANDED_STATS_COLS)
+    tier2 = any(c in out.columns for c in _TIER2_COLS)
+    include_cross = any(c in out.columns for c in _CROSS_COLS)
+    include_synthetic = "weather_ord" in out.columns
+    include_odds = "odds" in out.columns
+    include_prev_k_pilot = "prev1_position" in out.columns
     feature_cols = get_feature_columns(
-        expanded=True,
-        include_odds=True,
-        tier2=True,
+        expanded=expanded,
+        include_odds=include_odds,
+        tier2=tier2,
         include_structured_comment=has_structured_comment,
         include_structured_comment_split=has_structured_comment_split,
         include_mining=has_mining,
-        include_cross=True,
+        include_cross=include_cross,
         include_burden=has_burden,
         include_sire_stats=has_sire,
-        include_synthetic=True,
+        include_synthetic=include_synthetic,
+        include_prev_k_pilot=include_prev_k_pilot,
     )
     present = [c for c in feature_cols if c in out.columns]
     missing = [c for c in feature_cols if c not in out.columns]

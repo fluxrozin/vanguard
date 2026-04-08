@@ -5,6 +5,8 @@ from __future__ import annotations
 import pandas as pd
 
 from vanguard.analysis.data_loader import load_prev_k_position_pilot
+from vanguard.analysis.features import get_feature_columns
+from vanguard.analysis.loader_merged_column_sets import PREV_K_POSITION_PILOT_COLUMNS
 
 
 def test_load_prev_k_position_pilot_pivots_positions() -> None:
@@ -32,3 +34,15 @@ def test_load_prev_k_position_pilot_empty() -> None:
     out = load_prev_k_position_pilot(pd.DataFrame(), max_k=5)
     assert out.empty
     assert list(out.columns) == ["horse_cd", "target_race_date"]
+
+
+def test_get_feature_columns_prev_k_pilot_default_off() -> None:
+    cols = get_feature_columns()
+    for name in PREV_K_POSITION_PILOT_COLUMNS:
+        assert name not in cols
+
+
+def test_get_feature_columns_prev_k_pilot_when_enabled() -> None:
+    cols = get_feature_columns(include_prev_k_pilot=True)
+    for name in PREV_K_POSITION_PILOT_COLUMNS:
+        assert name in cols

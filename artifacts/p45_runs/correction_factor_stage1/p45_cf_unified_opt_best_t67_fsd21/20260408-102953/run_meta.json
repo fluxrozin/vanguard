@@ -1,0 +1,100 @@
+{
+  "run_name": "p45_cf_unified_opt_best_t67_fsd21",
+  "predictions_path": "/home/aoki/projects/vanguard/artifacts/p45_runs/correction_adapter_csv/unified_opt_best_t67_fsd21_adapter.csv",
+  "confirmed_odds_source": "/home/aoki/projects/vanguard/artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv",
+  "confirmed_odds_column": "odds_confirmed",
+  "threshold": 0.38,
+  "trigger_mode": "absolute",
+  "trigger_topk": 1,
+  "trigger_daily_top_ratio": 0.05,
+  "max_bets_per_race": 1,
+  "slippage_rate": 0.01,
+  "roi_t30_overlap": 1.1653179190751446,
+  "roi_confirmed_overlap": 1.153757225433526,
+  "correction_factor_point": 1.0100200400801604,
+  "correction_factor_ci95": {
+    "lower": 1.01010101010101,
+    "upper": 1.0101010101010102
+  },
+  "correction_factor_conservative": 1.01010101010101,
+  "correction_factor_clip": {
+    "min": 0.5,
+    "max": 1.5
+  },
+  "ratio_days_used": 16,
+  "roi_confirmed_long": null,
+  "roi_proxy_corrected": null,
+  "metrics_t30": {
+    "n_bets": 173,
+    "n_hits": 18,
+    "hit_rate": 0.10404624277456648,
+    "total_bet": 865,
+    "total_return": 1008,
+    "total_profit": 143,
+    "roi": 1.1653179190751446,
+    "max_drawdown": -0.0014302860572114422,
+    "sharpe_ratio": 1.7489591692625834
+  },
+  "metrics_confirmed": {
+    "n_bets": 173,
+    "n_hits": 18,
+    "hit_rate": 0.10404624277456648,
+    "total_bet": 865,
+    "total_return": 998,
+    "total_profit": 133,
+    "roi": 1.153757225433526,
+    "max_drawdown": -0.0014414882976594853,
+    "sharpe_ratio": 1.6428763539226283
+  },
+  "confirmed_odds_source_breakdown": {
+    "race_entries.data_division_7": 173
+  },
+  "proxy_confirmed_ratio": 0.0,
+  "slippage_band_audit": [
+    {
+      "run_date": "2026-04-08",
+      "run_name": "p45_cf_unified_opt_best_t67_fsd21",
+      "band": "3.5-10",
+      "n_bets": 40,
+      "hit_rate": 0.05,
+      "roi_t30_band": 0.36,
+      "roi_confirmed_band": 0.355,
+      "slippage_impact_band": 0.0050000000000000044,
+      "real_confirmed_bets": 40,
+      "proxy_confirmed_bets": 0,
+      "real_confirmed_ratio": 1.0,
+      "correction_factor_conservative": 1.01010101010101
+    },
+    {
+      "run_date": "2026-04-08",
+      "run_name": "p45_cf_unified_opt_best_t67_fsd21",
+      "band": "10-30",
+      "n_bets": 133,
+      "hit_rate": 0.12030075187969924,
+      "roi_t30_band": 1.4075187969924812,
+      "roi_confirmed_band": 1.393984962406015,
+      "slippage_impact_band": 0.013533834586466176,
+      "real_confirmed_bets": 133,
+      "proxy_confirmed_bets": 0,
+      "real_confirmed_ratio": 1.0,
+      "correction_factor_conservative": 1.01010101010101
+    },
+    {
+      "run_date": "2026-04-08",
+      "run_name": "p45_cf_unified_opt_best_t67_fsd21",
+      "band": "30+",
+      "n_bets": 0,
+      "hit_rate": 0.0,
+      "roi_t30_band": 0.0,
+      "roi_confirmed_band": 0.0,
+      "slippage_impact_band": 0.0,
+      "real_confirmed_bets": 0,
+      "proxy_confirmed_bets": 0,
+      "real_confirmed_ratio": 0.0,
+      "correction_factor_conservative": 1.01010101010101
+    }
+  ],
+  "slippage_band_audit_path": "/home/aoki/projects/vanguard/artifacts/p45_runs/correction_factor_stage1/weekly/slippage_band_audit_20260408.csv",
+  "started_at": "2026-04-08T10:29:53.691462",
+  "finished_at": "2026-04-08T10:29:53.718672"
+}

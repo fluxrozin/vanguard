@@ -102,6 +102,7 @@ class ModelConfig(BaseModel):
     include_cross: bool = False
     include_sire_stats: bool = False
     include_synthetic: bool = False
+    include_prev_k_pilot: bool = False
     include_mining: bool = False
     include_burden: bool = True
     lgbm_params: dict[str, float | int] = Field(default_factory=dict)
@@ -1238,6 +1239,11 @@ def run(config_path: Path, output_root: Path) -> Path:
     base_df = _build_base_dataframe_with_retry(cfg)
     base_df = _ensure_minimal_feature_columns(base_df)
     feat_df = build_features(base_df)
+    if cfg.model.include_prev_k_pilot and not cfg.run.include_previous_features:
+        logger.warning(
+            "include_prev_k_pilot が真だが include_previous_features が偽のため、"
+            "前走パイロット列が DataFrame に無い可能性がある",
+        )
     feat_df = _apply_structured_comment_ablation(
         feat_df,
         enabled=cfg.model.include_structured_comment,
@@ -1259,6 +1265,7 @@ def run(config_path: Path, output_root: Path) -> Path:
         include_cross=cfg.model.include_cross,
         include_sire_stats=cfg.model.include_sire_stats,
         include_synthetic=cfg.model.include_synthetic,
+        include_prev_k_pilot=cfg.model.include_prev_k_pilot,
         include_mining=cfg.model.include_mining,
         include_burden=cfg.model.include_burden,
         importance_audit_enabled=cfg.model.importance_audit_enabled,

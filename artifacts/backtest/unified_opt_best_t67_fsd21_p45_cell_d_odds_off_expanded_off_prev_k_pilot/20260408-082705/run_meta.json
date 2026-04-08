@@ -1,0 +1,46 @@
+{
+  "run_name": "unified_opt_best_t67_fsd21_p45_cell_d_odds_off_expanded_off_prev_k_pilot",
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-04-08T08:27:05.720592",
+  "finished_at": "2026-04-08T08:36:43.155024",
+  "config_path": "configs/backtest/unified_opt_best_t67_fsd21_p45_cell_d_odds_off_expanded_off_prev_k_pilot.toml",
+  "decision": "FAIL",
+  "reasons": [
+    "ROI不足: 0.784 < 1.030",
+    "3%劣化時ROI不足: 0.736 < 1.000"
+  ],
+  "estimated_live_alpha": 0.9,
+  "break_even_alpha": null,
+  "safety_margin_alpha": null,
+  "top_features": {
+    "extra_eval_x_odds_rank": 548.0,
+    "extra_eval_vs_market": 464.2,
+    "ability_vs_market": 299.8,
+    "horse_show_rate": 272.53333333333336,
+    "starter_count": 239.4,
+    "te_trainer_cd": 206.46666666666667,
+    "te_jockey_cd": 157.6,
+    "bracket_position_ratio": 119.8,
+    "prev_position": 114.2,
+    "jockey_year_win_rate": 102.46666666666667
+  },
+  "roi_proxy_weighting": {
+    "mode": "none",
+    "max_odds_clip": 30.0,
+    "normalize_weights": true
+  },
+  "ranking_aux": {
+    "mode": "blend",
+    "weight": 0.06521
+  },
+  "regime_decision": {
+    "enabled": true,
+    "lookback_months": 3,
+    "regime_score": 28.993251994455154,
+    "suggested_mode": "offseason_lowrisk",
+    "window_start": "2026-01-06",
+    "window_end": "2026-04-05",
+    "threshold_winter_highev_min_score": 70.0,
+    "threshold_neutral_min_score": 45.0
+  }
+}

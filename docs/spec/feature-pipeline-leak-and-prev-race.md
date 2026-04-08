@@ -80,7 +80,7 @@
 - 列名は **`prev{k}_*`** のように、**対象レースより前**であることが分かる規約にする。
 - **有効走数**（0〜5）のような列を検討する（欠損パターンの情報）。
 - 導入後は `feature-selection-protocol.md` に従い、既存の **1 走前 `prev_*`・Tier2 要約・`race_entry_stats`** との重複を踏まえて ablation・相関監査を行う。
-- **パイロット実装**: `load_prev_k_position_pilot` が `prev1_position`〜`prev5_position` と `prev_runs_available_5` を `build_backtest_dataframe` に結合する（`loader_merged_column_sets.PREV_K_POSITION_PILOT_COLUMNS`）。**`get_feature_columns` には含めない**（採用時はプロトコルに従い列を追加する）。
+- **パイロット実装**: `load_prev_k_position_pilot` が `prev1_position`〜`prev5_position` と `prev_runs_available_5` を `build_backtest_dataframe` に結合する（`loader_merged_column_sets.PREV_K_POSITION_PILOT_COLUMNS`）。**本番既定では `get_feature_columns` に含めない**（`include_prev_k_pilot=False`）。実験時は `profitability_runner` の `[model].include_prev_k_pilot` で有効化し、格子・ablation 合格後に既定 True 化または静的タプルへ昇格する（`feature-selection-protocol.md` §2.2・§4.2）。
 
 ---
 
@@ -110,6 +110,7 @@
 
 - **`p45_feature_inventory_vs_loader_all_tables.csv`**: inventory の**全テーブル**行に対し、`data_loader.py` 内での参照の有無（エイリアス・`_SQL_*` ブロックベース）。
 - **`p45_race_entry_stats_inventory_vs_loader_res.csv`**: `race_entry_stats` 限定の従来形式（`referenced_as_res_column`）。
+- **`p45_loader_columns_not_in_model_allowlist.csv`**: ローダにあってモデル正本に無い列。**採否の進め方**は `feature-selection-protocol.md` §2.2 を正本とする（すべてを特徴に足すわけではない）。
 
 機械照合の限界（サブクエリで `FROM race_entries` かつエイリアス無しの列など）は `src/vanguard/analysis/inventory_loader_reference.py` で **`_SQL_PREVIOUS_RACES` 内の `target` サブクエリ**を抽出し、`race_entries` の未修飾列名を照合する。
 
