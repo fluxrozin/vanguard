@@ -14,7 +14,7 @@ Step 1〜3 の数値・メタ出力が揃ったあとに記入する。単一指
 | T5 受理基準（事前定義）         | `docs/analysis/evidence/p45_t5_acceptance_criteria.md`                                                                                                                                  |
 | Stage1 correction バッチ        | `uv run task analysis:p45-t5-stage1-correction-batch`・`artifacts/p45_runs/t5_stage1_correction_factor_summary.csv`                                                                     |
 | seed/期間・メタゲート・週次監査 | `p45_t5_sensitivity_ops_meta_completion_20260408.md`（§2.5 シナリオ固定・`p45_baseline_sensitivity_fs_summary.csv`）・`p45_weekly_ops_audit_snapshot.json`・`p45_meta_main_lane_gate.*` |
-| Git                             | **採用確定を含むコミットの `HEAD`** を §1 に記す（マージ直後に `git rev-parse HEAD` で更新）                                                                                            |
+| Git                             | **a06eab1096d2a0e2a76ead95999045d4baba3c11**（Step 4 採用確定・§3/§5 初版）。`methodology-and-metrics.md` §4.3 等の T5-6 全文書同期をコミットしたら **本行を当該コミットに差し替える**  |
 
 ## 2. 判定（第一級指標）
 
@@ -28,14 +28,14 @@ Step 1〜3 の数値・メタ出力が揃ったあとに記入する。単一指
 
 ## 3. 実装・ドキュメント同期
 
-**採用は A0 に確定した**（§5.1）。本番の `[model]` / `get_feature_columns` / 既定バックテスト TOML が **`configs/backtest/unified_opt_best_t67_fsd21.toml` と整合するか**を **T5-6** で確認する（列追加なしのため **差分が無いことの確認**が中心）。
+**T5-6（2026-04-09）**: A0 は **`configs/backtest/unified_opt_best_t67_fsd21.toml`** の `[model]`（`include_odds=true`・`include_expanded=true`・`structured_comment_ablation=sc_only` 等）と、**`get_feature_columns()` のオプション契約**が対応していることを確認した。コード変更は不要（prev_k パイロットは本番未採用）。`methodology-and-metrics.md` §4.3 に採用正本を 1 行追記した。
 
-| 項目                                                   | 状態                                                                |
-| ------------------------------------------------------ | ------------------------------------------------------------------- |
-| `features.py` の `get_feature_columns` または既定 TOML | **T5-6 で確認**（A0＝既存セル A 想定。prev_k 本番組み込みはしない） |
-| `methodology-and-metrics.md` §4 / §7                   | 必要に応じ T5-6 で追記・整合                                        |
-| `docs/history/results-history.md` 要約                 | **§6.5** に A0 採用確定を追記（2026-04-09）                         |
-| `loader_merged_column_sets.py`                         | 変更なし（prev_k 未採用）                                           |
+| 項目                                                   | 状態                                                             |
+| ------------------------------------------------------ | ---------------------------------------------------------------- |
+| `features.py` の `get_feature_columns` または既定 TOML | **完了**（A0 TOML と実装契約に矛盾なし）                         |
+| `methodology-and-metrics.md` §4 / §7                   | **§4.3 に P4-5 採用正本を追記**（§7 の変更管理ルール自体は不変） |
+| `docs/history/results-history.md` 要約                 | §6.5 済み。T5-6 完了を本コミットで追記                           |
+| `loader_merged_column_sets.py`                         | 変更なし（prev_k 未採用）                                        |
 
 ## 4. 運用
 
@@ -61,6 +61,6 @@ Step 1〜3 の数値・メタ出力が揃ったあとに記入する。単一指
 
 ### 5.3 採用後の残タスク
 
-1. **T5-6**: `features.py` / 本番・研究用の既定 TOML / `methodology-and-metrics.md` §4/§7 が **A0 と矛盾しないか**レビューし、必要なら文書のみ更新する。
-2. **T5-7**: 本番運用 TOML を変更する場合は、週次 **`roi_proxy_corrected` / `recommended_action`** を再確認（`p45_t5_task_queue_20260409.md` §2.3）。**A0 のみの文書確定で本番メタ TOML を変えない場合**は、週次監査を継続するに留めてよい。
-3. **証跡**: §1 の **Git** 行を、採用をコミットした後の `HEAD` に合わせて更新する。
+1. ~~**T5-6**~~: **完了**（§3 参照）。
+2. **T5-7**: **本番メタ TOML は A0 採用だけでは変更しない**。**新週到達ごと**の **`recommended_action` / `roi_proxy_corrected`** は `execution-backlog.md` P0-A・`mvp_weekly/*.json` で確認すれば足りる（`p45_t5_task_queue_20260409.md` §2.3）。カレンダー週ごとの定例「週次監査」を追加必須とはしない（`execution-backlog.md`「運用ポリシー」）。メタ TOML を差し替える場合はその**前後**で P0 相当の確認とバックテスト系の再確認を行う。
+3. ~~**証跡**~~: §1 **Git** 行を更新する（採用確定は **a06eab1096d2a0e2a76ead95999045d4baba3c11**。全文書同期バンドルをコミットしたら `git rev-parse HEAD` で **本行をそのハッシュに差し替える**）。

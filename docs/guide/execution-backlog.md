@@ -4,8 +4,12 @@
 
 本書は実行順と完了条件の正本とする。背景方針は `docs/guide/strategy-and-roadmap.md`、運用手順の詳細は `docs/guide/operations-guide.md` を参照すること。
 
-- 最優先は「新週到達後の週次再実行」と「`recommended_action`/`rollback_reason` の確認」である
-- 週次運用は `recommended_action != stop` の連続確認を必須とする
+### 運用ポリシー（新週到達とバックテスト）
+
+- **ゲートとして必須なのは「新週データ到達後」の一巡**である。対象 ISO 週の `confirmed_odds` / `meta_dataset` が揃い、本番レーンをその週で進める場合は **P0-A**（`run-weekly-pipeline` と `mvp_weekly/<week>.json`・`recommended_action` / `rollback_reason` 確認）を完了すること。
+- **必須としないこと**: 新週が**未到達**のまま、カレンダー週の区切りだけを理由に同じ週ラベルでパイプラインを繰り返すこと、または研究・検証のたびに週次パイプラインを唯一の正とすること。
+- **新週以外の検証**: 仕様比較・採否・感度・格子は **`profitability_runner`、感度バッチ、walk-forward、必要時のみの多週 shadow** など**バックテスト系**を主とする（`operations-guide.md` §3.6・本書「詳細実験コマンド索引」）。
+- **`recommended_action != stop`**: 運用を継続する限り、**データが進んだ各新週**の P0 結果で `stop` への連鎖がないことを確認する。新週未到達週に「監査のためだけに週次パイプラインを必須」とはしない。
 - 変更後は `uv run task quality` を実行すること
 
 ### P0-A 新週到達後トラック（最優先）
@@ -149,20 +153,28 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 3. `recommended_action` が `continue` または `shrink` であること（`stop` でないこと）
 4. `rollback_reason` が `*_streak` の stop 系へ再遷移していないこと
 
-### P1（週次・監査）
+### P1（監査・深化・オンデマンド）
 
-1. 週次実行、shadow 比較、メタ再学習、合議確認の 4 作業を完了すること
-2. `mvp_weekly/<week>.json`、`shadow_comparison/summary.md`、`run_meta.json` が更新されること
-3. 監査結果で NG がある場合は理由を記録し、次週の継続条件を明記すること
+カレンダー週ごとに以下 4 作業を**すべて完了することを義務付けない**。新週到達ごとの **P0** が運用ゲートの正である。以下は**メタ再学習・設定変更・合議・インシデント調査**など、必要になったときに実施する（多週比較の正本はバックテスト・shadow バッチのいずれかでよい）。
 
-#### P1 固定実行順
+1. 週次パイプラインに相当する更新が必要な場合の primary/shadow 実行（通常は P0 に包含）
+2. 多週 shadow または履歴レンジにわたる比較（`operations-guide.md` §3.6）
+3. メタ再学習（スケジュールまたは変更駆動）
+4. 閾値/合議確認
 
-| ID   | 作業             | 完了判定                            |
-| ---- | ---------------- | ----------------------------------- |
-| P1-1 | 週次パイプライン | `mvp_weekly/<week>.json` 更新       |
-| P1-2 | 多週 shadow 監査 | `shadow_comparison/summary.md` 更新 |
-| P1-3 | メタ再学習       | 新しい `run_meta.json` 生成         |
-| P1-4 | 閾値/合議確認    | 集約比較の判定列更新                |
+完了の目安:
+
+1. 実施した作業に対応する成果物（`mvp_weekly/<week>.json`、`shadow_comparison/summary.md`、`run_meta.json` 等）が更新されていること
+2. 監査結果で NG がある場合は理由を記録し、次の新週または再実行の条件を明記すること
+
+#### P1 作業と完了判定（参照）
+
+| ID   | 作業                     | 完了判定（実施した場合）                  |
+| ---- | ------------------------ | ----------------------------------------- |
+| P1-1 | 新週パイプライン（運用） | P0 と同様に `mvp_weekly/<week>.json` 更新 |
+| P1-2 | 多週 shadow 監査         | `shadow_comparison/summary.md` 更新       |
+| P1-3 | メタ再学習               | 新しい `run_meta.json` 生成               |
+| P1-4 | 閾値/合議確認            | 集約比較の判定列更新                      |
 
 ## 残課題
 
@@ -176,7 +188,7 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 #### P2 再開条件（共通）
 
 1. `rollback_*_streak` が stop 条件へ再遷移していないこと
-2. `recommended_action != stop` の連続週を確認できること
+2. 運用を再開する各**新週**の P0 で `recommended_action != stop` であること（未到達週の空実行は不要）
 
 ### P3（研究）
 
@@ -214,12 +226,12 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
   - 一括（8 本）: `uv run task analysis:p45-stage1-grid-and-prevk`（[`p45_stage1_grid_and_prev_k_runbook.md`](../analysis/evidence/p45_stage1_grid_and_prev_k_runbook.md) §5）
 - [x] **T5-4** メタ鎖: `uv run python scripts/p45_run_step3_meta_chain.py --scenarios all`（格子のみなら `uv run task analysis:p45-meta-from-latest-grid`）。出力: `artifacts/meta_model/p45_chain/meta_p45_*/20260408-*`、`artifacts/meta_dataset/p45_from_stage1/`
 - [x] **T5-5** `methodology-and-metrics.md` §3.1 に基づく**本対照・採否確定**（**中間**: [`p45_t5_metrics_20260408.md`](../analysis/evidence/p45_t5_metrics_20260408.md)・`uv run task analysis:p45-t5-collect-metrics`。**棚卸し**: [`p45_t5_task_queue_20260409.md`](../analysis/evidence/p45_t5_task_queue_20260409.md)。**Step 4 採用確定（2026-04-09）**: **A0** — [`p45_step4_adoption_checklist.md`](../analysis/evidence/p45_step4_adoption_checklist.md) §5）
-- [ ] **T5-6** **A0** と `features.py` / 既定 TOML / `methodology-and-metrics.md` §4/§7 の**整合確認**（列追加なし。要変更なしなら文書のみで完了可）
-- [ ] **T5-7** 採用確定後、週次・任意 shadow で `recommended_action` を確認する（保留中は本番設定を変えず、週次は現行 primary の監査を継続。P4-5 実験は証跡レーン）
+- [x] **T5-6** **A0** と `features.py` / `unified_opt_best_t67_fsd21.toml` / `methodology-and-metrics.md` §4.3 の**整合確認**（コード変更なし・§4.3 に採用正本を追記。完了形は [`p45_step4_adoption_checklist.md`](../analysis/evidence/p45_step4_adoption_checklist.md) §3）
+- [ ] **T5-7** **本番メタ TOML を P4-5 で差し替える場合**に、変更前後で **`roi_proxy_corrected` / `recommended_action`** を確認する（`p45_t5_task_queue_20260409.md` §2.3）。**現状はメタ TOML 変更なし**のため、**新週到達ごとの P0-A** でゲートを満たせば足りる。カレンダー週ごとの定例「週次監査」を追加義務とはしない（検証はバックテスト・感度を主とする。初回のみ `p45_step4_adoption_checklist.md` §5.3 を読了）
 
 #### P4-5 と週次運用（`feature-selection-protocol.md` §10）
 
-- **本番レーン**: 従来どおり primary / shadow / 多週 shadow・`recommended_action` の手順を `execution-backlog.md`「現在地サマリ」「2026-04 追補」に従う。
+- **本番レーン**: **新週到達後**の primary / shadow・`recommended_action` は本書「運用ポリシー」「現在地サマリ」「2026-04 追補」に従う。多週 shadow は必要時（`feature-selection-protocol.md` §10・`operations-guide.md` §3.6）。
 - **P4-5 実験**: Stage1 格子・prev_k・`p45_chain` メタは **`docs/analysis/evidence/p45_stage1_grid_results_20260408.md`** と **`p45_step4_adoption_checklist.md`** を正本とし、本番 TOML へ取り込むまで週次パイプラインの入力に混ぜない。
 - **rollback 注意**: `rollback_*` が `stop` に近い局面では、大規模な列変更（本トラックの採用確定まで）を一時停止する（§10・P4 着手前条件）。
 - [x] **P4-4 並行（T4-1）**: テキスト由来モデル列の母集団を固定した → [`p45_p44_feature_work_plan_20260407.md`](../analysis/evidence/p45_p44_feature_work_plan_20260407.md) §3。以降の単列 ablation は T4-2〜 に従う
@@ -228,7 +240,7 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 
 #### P4 着手前の推奨条件
 
-1. 週次 `recommended_action` が連続で `stop` に落ちていないこと
+1. 運用を継続する各**新週**で `recommended_action` が連続で `stop` に落ちていないこと（未到達週の空監査は不要）
 2. 主レーン TOML と確定オッズの版が記録済みであること
 3. トラックごとに `future-work-track.md` のタスク ID（T1-x … T5-x）を issue または execution-backlog 詳細ログへ紐付けること（P4-5 / P4-4 着手ブロック例: `docs/analysis/evidence/p45_p44_feature_work_plan_20260407.md`）
 

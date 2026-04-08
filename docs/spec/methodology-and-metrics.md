@@ -68,6 +68,7 @@
 - 追加特徴量はアブレーション結果と証跡を必須とする
 - 採否は運用指標と再現性で判定する
 - Stage1 + メタを横断する**全面見直し**の手順・実験格子・P4-4 との並行方針は `docs/spec/feature-selection-protocol.md`（バックログ **P4-5**）を正本とする
+- **P4-5 Step 4（2026-04-09 確定）**: 格子の採用正本は **`configs/backtest/unified_opt_best_t67_fsd21.toml`（セル A / A0）**である。`[model]` の `include_odds`・`include_expanded` 等は当該 TOML に従い、`get_feature_columns()` のオプションと対応させる。証跡: `docs/analysis/evidence/p45_step4_adoption_checklist.md`
 - DB 物理列とローダ・モデル正本のギャップ棚卸しは同書 §2.1 および `uv run task analysis:report-feature-inventory-loader-gap` を参照する
 - **当該レースの事後列・前走の意味・拡張時の注意**は `docs/spec/feature-pipeline-leak-and-prev-race.md` を参照する
 

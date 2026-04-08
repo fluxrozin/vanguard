@@ -172,7 +172,8 @@
 
 ## 10. 週次運用との関係
 
-- 特徴量変更後は `execution-backlog.md` の週次手順（primary/shadow、`recommended_action` 確認、任意で多週 shadow）に載せて監査する。
+- 特徴量を本番へ載せる前の検証は **Stage1/メタのバックテスト・感度・格子**を主とする（本書 §3〜§7）。**新週到達後**に本番レーンを更新するときは `execution-backlog.md` P0-A（primary/shadow、`recommended_action` 確認）をゲートとする。カレンダー週ごとの定例「週次監査」だけを追加の必須とはしない（同書「運用ポリシー」）。
+- 任意で、設定変更直後や合議時に多週 shadow を回す（`operations-guide.md` §3.6）。
 - `rollback_*` が `stop` に近い局面では、本トラックの大規模な列変更を**一時停止**する（`execution-backlog.md` P4 着手前条件）。
 
 ---
@@ -218,27 +219,29 @@
 
 ## 12. 改訂履歴
 
-| 日付       | 内容                                                                                                                                                                                              |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-04-07 | 初版（P4-5 正本として作成）                                                                                                                                                                       |
-| 2026-04-07 | T5-1 / T5-2 / P4-4 T4-1 の着手ブロックを `docs/analysis/evidence/p45_p44_feature_work_plan_20260407.md` に記録                                                                                    |
-| 2026-04-07 | T5-3 格子用 TOML（セル B〜D）を `configs/backtest/unified_opt_best_t67_fsd21_p45_cell_*.toml` に追加。証跡 §4 に実行コマンドを記載                                                                |
-| 2026-04-07 | §2.1 DB 棚卸しフェーズ 0、`loader_merged_column_sets.py`、`report_feature_inventory_loader_gap.py`、`analysis:report-feature-inventory-loader-gap` を追加                                         |
-| 2026-04-07 | P4-4: `structured_comment_ablation_toml.py`、`generate_p44_structured_comment_ablation_configs.py`、§11 参照を追加                                                                                |
-| 2026-04-07 | §2.1 にフェーズ 0 完了条件を追記。証跡 `p45-inventory-loader-gap-rerun-20260407.md` を完了記録として更新                                                                                          |
-| 2026-04-07 | §5 に格子 TOML 正本参照と前走パイロット ablation を追記。`p45_stage1_grid_and_prev_k_runbook.md`・`unified_opt_best_t67_fsd21_p45_cell_a_prev_k_pilot.toml` を追加                                |
-| 2026-04-07 | セル B〜D の `*_prev_k_pilot.toml`・`p45_stage1_grid_results_template.md`・`test_p45_profitability_toml_load.py` を追加。runbook §2 を全セル対応に更新                                            |
-| 2026-04-07 | Step 1〜4 用スクリプト・`analysis:p45-*`・`p45_step4_adoption_checklist.md`・runbook §5 を追加                                                                                                    |
-| 2026-04-08 | §5・§11 に `p45_stage1_grid_results_20260408.md`（記入済み証跡）を参照追加                                                                                                                        |
-| 2026-04-08 | T5-5 中間集計: `p45_collect_t5_decision_metrics.py`・`analysis:p45-t5-collect-metrics`・証跡 `p45_t5_metrics_20260408.md` を §11 に追加                                                           |
-| 2026-04-08 | T5-5 拡張: Stage1 `daily_summary` 由来の日次・ISO 週次 `n_bets` 分位、メタ `scenario_summary` の `meta_scenario_max_n_bets` を同スクリプトに追加                                                  |
-| 2026-04-08 | Stage1 `correction_factor_estimator` バッチ（`p45_run_stage1_correction_factor_batch.py`・`analysis:p45-t5-stage1-correction-batch`）、証跡 `p45_t5_acceptance_criteria.md`、§3.1・§11 参照を追加 |
-| 2026-04-08 | seed/期間感度・メタゲート・週次スナップショット用スクリプトと `analysis:p45-baseline-sensitivity` 等、完了記録 `p45_t5_sensitivity_ops_meta_completion_20260408.md` を §11 に追加                 |
-| 2026-04-08 | シナリオ固定 seed 感度 (`--single-ev-threshold` / `--fixed-scenario-from-latest-canonical-run`)、`p45-aggregate-sensitivity-fs`、`p45_t5_acceptance_criteria.md` §6 を追記                        |
-| 2026-04-08 | 受理基準 `p45_t5_acceptance_criteria.md` §5.1 にシナリオ固定向け運用判断用ゲート（std < 0.06 または range < 0.20）と §5.2 事前登録プロトコルを追記                                                |
-| 2026-04-09 | `p45_run_baseline_sensitivity.py` に `--seed-test-end-shift-days`、事前登録 `p45_t5_fs_preregister_tem28_20260409.md`、`analysis:p45-aggregate-sensitivity-fs-tem28` を §11 に追加                |
-| 2026-04-08 | `p45_t5_confirmed_odds_window_alignment.md`・`analysis:p45-export-confirmed-odds-fs-tem28-ref-seed42`・`analysis:p45-aggregate-sensitivity-fs-tem28-window-aligned` を §11 に追加                 |
-| 2026-04-09 | `p45_t5_task_queue_20260409.md`（T5-5/T5-8 棚卸し）を §11 に追加                                                                                                                                  |
-| 2026-04-09 | T5-5b 採用の主根拠・T5-8 **M3**（Step 4 でメタ主レーン必須としない）を `p45_t5_task_queue_20260409.md`・受理基準 §5.3 に反映                                                                      |
-| 2026-04-09 | Step 4 採用の**仮推奨（セル A）**・T5-6/7 次タスクを `p45_step4_adoption_checklist.md` §5 に記載。`execution-backlog.md` T5-5・`results-history.md` §6.5 を更新                                   |
-| 2026-04-09 | A ベース EV 探索 TOML 2 本・事前登録 `p45_stage1_a_explore_preregister_20260409.md`。`p45_collect_t5_decision_metrics.py` に `--extra-stage1-run-names` を追加                                    |
+| 日付       | 内容                                                                                                                                                                                                |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-04-07 | 初版（P4-5 正本として作成）                                                                                                                                                                         |
+| 2026-04-07 | T5-1 / T5-2 / P4-4 T4-1 の着手ブロックを `docs/analysis/evidence/p45_p44_feature_work_plan_20260407.md` に記録                                                                                      |
+| 2026-04-07 | T5-3 格子用 TOML（セル B〜D）を `configs/backtest/unified_opt_best_t67_fsd21_p45_cell_*.toml` に追加。証跡 §4 に実行コマンドを記載                                                                  |
+| 2026-04-07 | §2.1 DB 棚卸しフェーズ 0、`loader_merged_column_sets.py`、`report_feature_inventory_loader_gap.py`、`analysis:report-feature-inventory-loader-gap` を追加                                           |
+| 2026-04-07 | P4-4: `structured_comment_ablation_toml.py`、`generate_p44_structured_comment_ablation_configs.py`、§11 参照を追加                                                                                  |
+| 2026-04-07 | §2.1 にフェーズ 0 完了条件を追記。証跡 `p45-inventory-loader-gap-rerun-20260407.md` を完了記録として更新                                                                                            |
+| 2026-04-07 | §5 に格子 TOML 正本参照と前走パイロット ablation を追記。`p45_stage1_grid_and_prev_k_runbook.md`・`unified_opt_best_t67_fsd21_p45_cell_a_prev_k_pilot.toml` を追加                                  |
+| 2026-04-07 | セル B〜D の `*_prev_k_pilot.toml`・`p45_stage1_grid_results_template.md`・`test_p45_profitability_toml_load.py` を追加。runbook §2 を全セル対応に更新                                              |
+| 2026-04-07 | Step 1〜4 用スクリプト・`analysis:p45-*`・`p45_step4_adoption_checklist.md`・runbook §5 を追加                                                                                                      |
+| 2026-04-08 | §5・§11 に `p45_stage1_grid_results_20260408.md`（記入済み証跡）を参照追加                                                                                                                          |
+| 2026-04-08 | T5-5 中間集計: `p45_collect_t5_decision_metrics.py`・`analysis:p45-t5-collect-metrics`・証跡 `p45_t5_metrics_20260408.md` を §11 に追加                                                             |
+| 2026-04-08 | T5-5 拡張: Stage1 `daily_summary` 由来の日次・ISO 週次 `n_bets` 分位、メタ `scenario_summary` の `meta_scenario_max_n_bets` を同スクリプトに追加                                                    |
+| 2026-04-08 | Stage1 `correction_factor_estimator` バッチ（`p45_run_stage1_correction_factor_batch.py`・`analysis:p45-t5-stage1-correction-batch`）、証跡 `p45_t5_acceptance_criteria.md`、§3.1・§11 参照を追加   |
+| 2026-04-08 | seed/期間感度・メタゲート・週次スナップショット用スクリプトと `analysis:p45-baseline-sensitivity` 等、完了記録 `p45_t5_sensitivity_ops_meta_completion_20260408.md` を §11 に追加                   |
+| 2026-04-08 | シナリオ固定 seed 感度 (`--single-ev-threshold` / `--fixed-scenario-from-latest-canonical-run`)、`p45-aggregate-sensitivity-fs`、`p45_t5_acceptance_criteria.md` §6 を追記                          |
+| 2026-04-08 | 受理基準 `p45_t5_acceptance_criteria.md` §5.1 にシナリオ固定向け運用判断用ゲート（std < 0.06 または range < 0.20）と §5.2 事前登録プロトコルを追記                                                  |
+| 2026-04-09 | `p45_run_baseline_sensitivity.py` に `--seed-test-end-shift-days`、事前登録 `p45_t5_fs_preregister_tem28_20260409.md`、`analysis:p45-aggregate-sensitivity-fs-tem28` を §11 に追加                  |
+| 2026-04-08 | `p45_t5_confirmed_odds_window_alignment.md`・`analysis:p45-export-confirmed-odds-fs-tem28-ref-seed42`・`analysis:p45-aggregate-sensitivity-fs-tem28-window-aligned` を §11 に追加                   |
+| 2026-04-09 | `p45_t5_task_queue_20260409.md`（T5-5/T5-8 棚卸し）を §11 に追加                                                                                                                                    |
+| 2026-04-09 | T5-5b 採用の主根拠・T5-8 **M3**（Step 4 でメタ主レーン必須としない）を `p45_t5_task_queue_20260409.md`・受理基準 §5.3 に反映                                                                        |
+| 2026-04-09 | Step 4 採用の**仮推奨（セル A）**・T5-6/7 次タスクを `p45_step4_adoption_checklist.md` §5 に記載。`execution-backlog.md` T5-5・`results-history.md` §6.5 を更新                                     |
+| 2026-04-09 | A ベース EV 探索 TOML 2 本・事前登録 `p45_stage1_a_explore_preregister_20260409.md`。`p45_collect_t5_decision_metrics.py` に `--extra-stage1-run-names` を追加                                      |
+| 2026-04-09 | **T5-6 完了**: `methodology-and-metrics.md` §4.3 に A0 正本を追記。`execution-backlog.md` T5-6 を [x]。T5-7 はメタ TOML 差し替え時の週次再確認に限定                                                |
+| 2026-04-07 | §10: ゲート必須は**新週到達後の P0-A**。カレンダー週定例の週次監査を追加必須としない方針を `execution-backlog.md`「運用ポリシー」・`operations-guide.md` §1・`strategy-and-roadmap.md` P0/P1 と整合 |
