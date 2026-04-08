@@ -281,6 +281,8 @@ slippage 感度の評価グリッド:
 
 **2026-04-09（追記）**: Step 4 で **A0（`unified_opt_best_t67_fsd21`・セル A）採用を確定**（同チェックリスト §5.1）。EV 探索 E1/E2 は件数優先で見送り。残りは T5-6 整合確認・T5-7（本番 TOML 変更時）。
 
+**T5-6 完了**: `features.py` / A0 TOML / `methodology-and-metrics.md` §4.3 を整合確認（コード変更なし）。正本は `p45_step4_adoption_checklist.md` §3。
+
 週次 primary / shadow の監査は従来どおり `execution-backlog.md` を正本とし、P4-5 実験 run は本番レーンとは別系統の証跡として扱う（`feature-selection-protocol.md` §10）。
 
 ### 6.6 証跡の優先順位

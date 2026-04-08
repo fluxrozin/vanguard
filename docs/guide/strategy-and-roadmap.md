@@ -68,7 +68,7 @@
 ### M3 全 7 券種運用（進行中）
 
 - Phase 1〜3 と a4-compare の反映を継続する
-- `recommended_action != stop` の連続週確認を維持する
+- 運用を継続する**各新週**で `recommended_action != stop` を確認する（`execution-backlog.md`「運用ポリシー」。未到達週の空監査は不要）
 
 ### M5 Web UI 完全運用化（進行中）
 
@@ -90,14 +90,18 @@
 
 ### P0（最優先）
 
-1. 新週到達後の週次再実行
+**新週データ到達後**に限り、以下を完了する（詳細は `execution-backlog.md`「運用ポリシー」）。
+
+1. 新週到達後の週次再実行（`run-weekly-pipeline` 等）
 2. `recommended_action` / `rollback_reason` / no-bet 理由確認
 3. `weekly_summary` / `progress.json` 更新確認
 
-### P1（週次・監査）
+### P1（監査・深化・オンデマンド）
 
-1. 週次パイプライン再実行
-2. 多週 shadow 監査
+カレンダー週ごとの定例完了を**義務付けない**。新週未到達週の検証はバックテスト・感度を主とする（`execution-backlog.md` と同旨）。
+
+1. 必要時の週次パイプライン再実行（通常は P0 に包含）
+2. 多週 shadow 監査または同等の履歴比較
 3. メタ再学習
 4. 閾値/合議確認
 
@@ -107,7 +111,7 @@
 2. `single_race_opt` 専用予測モデル再最適化（P2-7）
 3. 再開条件:
    - `rollback_*_streak` が stop 条件へ再遷移しないこと
-   - `recommended_action != stop` の連続週確認
+   - 運用を再開する各**新週**で `recommended_action != stop` であること
 
 ### P3（研究）
 
@@ -189,8 +193,8 @@
 
 ### ガードレール運用
 
-1. `rollback_guardrail_streak` の stop 再遷移有無を週次監視する
-2. `recommended_action != stop` の連続週を維持する
+1. `rollback_guardrail_streak` の stop 再遷移有無を、**新週到達ごと**の運用出力で監視する
+2. 運用を継続する各**新週**で `recommended_action != stop` を維持する（`execution-backlog.md`「運用ポリシー」）
 3. `guardrail_reasons` と `no_bet_rate` を同時監査する
 
 ### single_race_opt 段階導入
@@ -205,7 +209,7 @@
 
 1. 第1段（profitability）と第2段（meta）の目的指標差を明示したうえで判定する
 2. オッズ帯整合のみの研究レーンと本番主レーンを混同しない
-3. 週次運用判定は単週ではなく複数週比較で判断する
+3. 週次運用判定は単週ではなく複数週比較で判断する（新週未到達週はバックテスト・感度で補う。`execution-backlog.md`「運用ポリシー」）
 
 ### Phase D 実行結果（D-1〜D-3）
 
@@ -263,7 +267,7 @@
 
 1. 週次主レーンは `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml` を基準とする
 2. `phase2_unlock_min_bets = 150` を運用基準とする
-3. 解除判定は `recommended_action != stop` の連続週確認で行う
+3. 解除判定は、運用を継続する各**新週**で `recommended_action != stop` であることの確認で行う
 4. 旧主レーン（T503）は shadow 監査用に維持する
 
 ### T67 整合レーン実行ログ（数値転記）
@@ -359,7 +363,7 @@ UI で**発走約 30 分前オッズ**（DB 上 `odds_anomaly.snapshots.t6`）�
 
 - `profitability_runner.ev_thresholds` と `meta_model_runner.strategy.thresholds` は意味・尺度が異なるため単純コピー不可である
 - Phase D の狭オッズ帯レーンは研究履歴として保持し、本番主判定は T67 主レーンで行う
-- 単週判定はぶれが大きいため、週次運用判定は複数週比較を必須とする
+- 単週判定はぶれが大きいため、運用判定では**複数週の比較**（多週 shadow・履歴レンジ）または**バックテスト上の感度・walk-forward**を重視する（新週未到達週に週次パイプラインだけを必須とはしない。`execution-backlog.md`「運用ポリシー」）
 
 ### 履歴証跡（参照先）
 

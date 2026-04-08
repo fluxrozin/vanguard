@@ -4,6 +4,8 @@
 
 本書は週次運用、停止判定、復旧手順の正本である。実行優先順位は `docs/guide/execution-backlog.md`、戦略方針は `docs/guide/strategy-and-roadmap.md` を参照すること。
 
+**運用ポリシー（ゲート）**: 本番レーンを進める**新週データが到達したとき**に、`run-weekly-pipeline` と `mvp_weekly/<week>.json` による確認（`execution-backlog.md` P0-A）を**必須**とする。新週が未到達の週に、カレンダーだけを理由に同じ手順を繰り返すことは**義務としない**。その間の仕様検証・研究は **バックテスト・感度・walk-forward** を主とする（週次パイプラインの疑似代替にはならない点は `execution-backlog.md`「運用ポリシー」参照）。
+
 ## 2. 適用範囲
 
 - 週次パイプライン実行（primary / shadow）
@@ -52,7 +54,7 @@ uv run task analysis:run-weekly-shadow-batch -- ...
 
 ### 3.5 WSL2 週次自動実行（正本）
 
-本環境は WSL2 + ローカル/LAN データ依存であるため、週次自動実行の正本は開発機 cron とする。
+本環境は WSL2 + ローカル/LAN データ依存であるため、週次自動実行の正本は開発機 cron とする。**`execution-backlog.md` の運用ポリシー**では、ゲート必須は**新週到達後**である。cron は「新週データが揃った週の実行を忘れない」ための補助であり、**未到達週の空実行を必須とはしない**（スケジュールはデータ到達に合わせて調整してよい）。
 
 初回セットアップ:
 
