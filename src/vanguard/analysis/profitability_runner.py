@@ -22,7 +22,7 @@ from typing import Literal, cast
 import numpy as np
 import pandas as pd
 import structlog
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from vanguard.analysis.data_loader import (
     _merge_place_payouts,
@@ -38,6 +38,9 @@ from vanguard.analysis.model import (
     FoldResult,
     ModelArtifacts,
     RankingAuxMode,
+    Stage1Classifier,
+    TreeEnsembleBlendConfig,
+    _ensemble_tree_weights,
     run_walk_forward,
 )
 from vanguard.analysis.pandas_datetime import as_normalized_timestamp
@@ -117,8 +120,45 @@ class ModelConfig(BaseModel):
     ensemble_lgbm_weight: float = 0.5
     ensemble_mode: EnsembleMode = "blend"
     catboost_params: dict[str, float | int] = Field(default_factory=dict)
+    stage1_classifier: Stage1Classifier = "lightgbm"
+    xgboost_params: dict[str, float | int] = Field(default_factory=dict)
+    ensemble_include_xgboost: bool = False
+    ensemble_catboost_share_of_secondary: float = 0.5
     ranking_aux_mode: RankingAuxMode = "none"
     ranking_aux_weight: float = 0.0
+
+    @model_validator(mode="after")
+    def _validate_ensemble_lgbm_weight_vs_submodels(self) -> ModelConfig:
+        """アンサンブル時、LGBM のブレンド重みが各副系以上であることを検証する (P4-1 T1-5).
+
+        重みは `model._ensemble_tree_weights` と同一の定義である。
+        """
+        if self.ensemble_include_xgboost and not self.ensemble:
+            msg = "ensemble_include_xgboost は ensemble=true のときのみ指定できる"
+            raise ValueError(msg)
+        if not self.ensemble:
+            return self
+        w_lgb, w_cat, w_xgb = _ensemble_tree_weights(
+            ensemble_lgbm_weight=self.ensemble_lgbm_weight,
+            ensemble_catboost_share_of_secondary=self.ensemble_catboost_share_of_secondary,
+            ensemble_include_xgboost=self.ensemble_include_xgboost,
+        )
+        tol = 1e-9
+        if w_cat > tol and w_lgb + tol < w_cat:
+            msg = (
+                "ensemble 時、LightGBM のブレンド重みは CatBoost 以上である必要がある (P4-1 T1-5)。"
+                f" w_lgb={w_lgb:.6f}, w_cat={w_cat:.6f}。"
+                " ensemble_lgbm_weight または ensemble_catboost_share_of_secondary を見直すこと。"
+            )
+            raise ValueError(msg)
+        if w_xgb > tol and w_lgb + tol < w_xgb:
+            msg = (
+                "ensemble 時、LightGBM のブレンド重みは XGBoost 以上である必要がある (P4-1 T1-5)。"
+                f" w_lgb={w_lgb:.6f}, w_xgb={w_xgb:.6f}。"
+                " ensemble_lgbm_weight または ensemble_catboost_share_of_secondary を見直すこと。"
+            )
+            raise ValueError(msg)
+        return self
 
 
 class StrategyConfig(BaseModel):
@@ -1215,20 +1255,35 @@ def save_model_artifacts(artifacts: ModelArtifacts, output_dir: Path) -> Path:
     """リアルタイム推論用のモデルアーティファクトを保存する.
 
     保存ファイル:
-        - stage1_model.joblib: LightGBM モデル
+        - stage1_model.joblib: 第1段ツリー分類器 (LightGBM または XGBoost)
         - stage1_calibrator.joblib: キャリブレーター (Isotonic/Platt)
         - stage1_te_maps.joblib: Target Encoding マッピング + 全体平均
         - stage1_feature_columns.json: 特徴量カラムリスト
         - stage1_ranker.joblib: 補助 LambdaRank (`ranking_aux_mode=blend` かつ非アンサンブル時のみ)
         - stage1_ranking_aux.json: `ranking_aux_mode` / `ranking_aux_weight`
+        - stage1_tree_ensemble.json / stage1_catboost_model.joblib / stage1_xgboost_model.joblib:
+          `ModelArtifacts.tree_ensemble_blend` があるとき (LGBM+CatBoost+任意で XGB の blend。T1-6)
     """
     import joblib
 
     output_dir.mkdir(parents=True, exist_ok=True)
 
+    blend = artifacts.tree_ensemble_blend
+    tol = 1e-9
+    if blend is not None:
+        if not isinstance(blend, TreeEnsembleBlendConfig):
+            msg = f"tree_ensemble_blend は TreeEnsembleBlendConfig である必要がある: {type(blend)}"
+            raise TypeError(msg)
+        if blend.w_cat > tol and artifacts.catboost_model is None:
+            msg = "tree_ensemble_blend で w_cat>0 のとき catboost_model が必要である"
+            raise ValueError(msg)
+        if blend.w_xgb > tol and artifacts.xgboost_model is None:
+            msg = "tree_ensemble_blend で w_xgb>0 のとき xgboost_model が必要である"
+            raise ValueError(msg)
+
     model_path = output_dir / "stage1_model.joblib"
     joblib.dump(artifacts.lgbm_model, model_path)
-    logger.info("LightGBM モデルを保存", path=str(model_path))
+    logger.info("第1段ツリー分類器を保存", path=str(model_path))
 
     calibrator_path = output_dir / "stage1_calibrator.joblib"
     joblib.dump(
@@ -1278,6 +1333,26 @@ def save_model_artifacts(artifacts: ModelArtifacts, output_dir: Path) -> Path:
             ranking_aux_mode=artifacts.ranking_aux_mode,
             ranking_aux_weight=float(artifacts.ranking_aux_weight),
         )
+
+    if blend is not None:
+        ensemble_payload = {
+            "schema_version": 1,
+            "ensemble_mode": "blend",
+            "w_lgb": float(blend.w_lgb),
+            "w_cat": float(blend.w_cat),
+            "w_xgb": float(blend.w_xgb),
+        }
+        ens_path = output_dir / "stage1_tree_ensemble.json"
+        ens_path.write_text(json.dumps(ensemble_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        logger.info("ツリーアンサンブル重みを保存", path=str(ens_path), **ensemble_payload)
+        if artifacts.catboost_model is not None:
+            cb_path = output_dir / "stage1_catboost_model.joblib"
+            joblib.dump(artifacts.catboost_model, cb_path)
+            logger.info("CatBoost モデルを保存", path=str(cb_path))
+        if artifacts.xgboost_model is not None:
+            xgb_path = output_dir / "stage1_xgboost_model.joblib"
+            joblib.dump(artifacts.xgboost_model, xgb_path)
+            logger.info("XGBoost モデルを保存", path=str(xgb_path))
 
     return output_dir
 
@@ -1339,6 +1414,10 @@ def run(
         ensemble_lgbm_weight=cfg.model.ensemble_lgbm_weight,
         ensemble_mode=cfg.model.ensemble_mode,
         catboost_params=(cfg.model.catboost_params if cfg.model.catboost_params else None),
+        stage1_classifier=cfg.model.stage1_classifier,
+        xgboost_params=(cfg.model.xgboost_params if cfg.model.xgboost_params else None),
+        ensemble_include_xgboost=cfg.model.ensemble_include_xgboost,
+        ensemble_catboost_share_of_secondary=cfg.model.ensemble_catboost_share_of_secondary,
         ranking_aux_mode=cfg.model.ranking_aux_mode,
         ranking_aux_weight=cfg.model.ranking_aux_weight,
         random_state=cfg.run.seed,

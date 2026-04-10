@@ -1,6 +1,6 @@
 # P4-1 T1-1: XGBoost 導入方針メモ（依存・ライセンス・見積り）
 
-`future-work-track.md` §3 の **T1-1（依存と契約）**に対応する。**実装・`pyproject.toml` 追加は未着手**（T1-2 以降）。
+`future-work-track.md` §3 の **T1-1（依存と契約）**に対応する。**`pyproject.toml` の `xgboost` は追加済み**。**T1-2（第1段単体切替）**は `run_walk_forward` の `stage1_classifier="xgboost"` として実装済み（2026-04-11）。**T1-6（推論バンドル）**は `stage1_tree_ensemble.json` と副系 `joblib` の保存・`inference_engine` 読込まで実装済み（2026-04-07。**`ranking_aux` オン時のアンサンブル併用は従来どおり推論アーティファクト非生成**）。
 
 ## 1. ライセンス
 
@@ -36,6 +36,9 @@
 
 ## 改訂履歴
 
-| 日付       | 内容                  |
-| ---------- | --------------------- |
-| 2026-04-10 | 初版（T1-1 完了扱い） |
+| 日付       | 内容                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------- |
+| 2026-04-10 | 初版（T1-1 完了扱い）                                                                                               |
+| 2026-04-11 | T1-2 一部: `model.py` の XGB 第1段分岐・`profitability_runner` `[model]` 連携を追記                                 |
+| 2026-04-11 | T1-3 設計メモ `p41_t1_3_ensemble_design_20260411.md`・3 モデル blend (`ensemble_include_xgboost`) を追記            |
+| 2026-04-11 | T1-4 `p41_t1_4_ratio_optimization_20260411.md`・T1-5 `ModelConfig` 重み検証・`methodology-and-metrics.md` §2.3 追記 |

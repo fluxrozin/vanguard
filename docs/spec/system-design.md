@@ -135,6 +135,12 @@
 - `stage1_ranker.joblib`
 - `stage1_ranking_aux.json`
 
+任意（**`ranking_aux` オフ**かつ Walk-Forward がツリー **blend** で `ModelArtifacts` に副系を載せたとき、`save_model_artifacts` が出力。`schema_version` は 1）:
+
+- `stage1_tree_ensemble.json`（`ensemble_mode=blend`・`w_lgb` / `w_cat` / `w_xgb`）
+- `stage1_catboost_model.joblib`（`w_cat>0` のとき学習側で必須）
+- `stage1_xgboost_model.joblib`（`w_xgb>0` のとき同様）
+
 実装挙動の補足（`src/vanguard/services/inference_engine.py`）:
 
 - `stage1_model.joblib` が無い場合、リアルタイム ML は実行されない
@@ -142,6 +148,7 @@
 - `stage1_calibrator.joblib` が無い、または校正手法が `none` の場合、生の `pred_proba` を用いる
 - `stage1_te_maps.joblib` が無い場合、Target Encoding 系は保存済み全体平均で埋める
 - `stage1_ranking_aux.json` と `stage1_ranker.joblib` の片方のみ存在する場合、警告のうえ補助ブレンドは無効化する
+- `stage1_tree_ensemble.json` があるが、正の重みに対応する副系 `joblib` が無い場合、警告のうえ**ツリー加重を無効化**し `stage1_model`（主に LGBM）のみで続行する
 
 #### リアルタイム推論の処理フロー（要約）
 

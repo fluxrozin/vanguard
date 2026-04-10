@@ -19,6 +19,7 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 import structlog
+import xgboost as xgb
 from sklearn.calibration import calibration_curve
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
@@ -63,8 +64,23 @@ RoiProxyWeightMode = Literal["none", "linear", "sqrt"]
 EnsembleMode = Literal["blend", "independent"]
 """アンサンブル時の出力モード。blend=加重平均、independent=個別カラム出力."""
 
+Stage1Classifier = Literal["lightgbm", "xgboost"]
+"""Walk-Forward 第1段のツリー分類器。CatBoost アンサンブルは lightgbm のみ対応."""
+
 RankingAuxMode = Literal["none", "blend"]
 """補助 Ranking の利用モード。blend=確率ブレンド."""
+
+
+@dataclass(frozen=True, slots=True)
+class TreeEnsembleBlendConfig:
+    """推論バンドル用のツリー加重ブレンド設定 (Walk-Forward の blend 脚と一致).
+
+    現行の `inference_engine` は **blend** のみマルチ脚対応とする (`independent` は従来どおり LGBM のみ保存)。
+    """
+
+    w_lgb: float
+    w_cat: float
+    w_xgb: float
 
 
 @dataclass
@@ -89,7 +105,7 @@ class FoldResult:
 class ModelArtifacts:
     """リアルタイム推論用に永続化するモデルアーティファクト."""
 
-    lgbm_model: lgb.LGBMClassifier
+    lgbm_model: lgb.LGBMClassifier | xgb.XGBClassifier
     calibrator: IsotonicRegression | LogisticRegression | None
     calibration_method: CalibrationMethod
     te_maps: dict[str, pd.Series]
@@ -98,6 +114,9 @@ class ModelArtifacts:
     ranking_ranker: lgb.LGBMRanker | None = None
     ranking_aux_weight: float = 0.0
     ranking_aux_mode: RankingAuxMode = "none"
+    catboost_model: cb.CatBoostClassifier | None = None
+    xgboost_model: xgb.XGBClassifier | None = None
+    tree_ensemble_blend: TreeEnsembleBlendConfig | None = None
 
 
 @dataclass
@@ -115,7 +134,7 @@ class WalkForwardResult:
 
 
 def _compute_permutation_importance(
-    model: lgb.LGBMClassifier,
+    model: Any,
     x_test: pd.DataFrame,
     y_test: pd.Series,
     *,
@@ -198,6 +217,65 @@ def _build_lgbm_classifier(
     if params:
         defaults.update(params)
     return lgb.LGBMClassifier(**defaults)
+
+
+def _build_xgb_classifier(
+    params: dict[str, int | float] | None = None,
+    *,
+    random_state: int = _RANDOM_STATE,
+) -> xgb.XGBClassifier:
+    """XGBoost 分類器を生成する.
+
+    既定は LightGBM 分類器に概ね対応する数値を置く。詳細は T1-5 で TOML 正本化する。
+
+    Args:
+        params: ハイパーパラメータの上書き辞書。None の場合はデフォルト値を使用する。
+        random_state: 乱数シード。
+    """
+    defaults: dict[str, Any] = {
+        "objective": "binary:logistic",
+        "eval_metric": "logloss",
+        "n_estimators": _N_ESTIMATORS,
+        "learning_rate": _LEARNING_RATE,
+        "max_depth": _MAX_DEPTH,
+        "min_child_weight": max(1, _MIN_CHILD_SAMPLES // 10),
+        "subsample": _SUBSAMPLE,
+        "colsample_bytree": _COLSAMPLE_BYTREE,
+        "reg_alpha": _REG_ALPHA,
+        "reg_lambda": _REG_LAMBDA,
+        "random_state": random_state,
+        "n_jobs": -1,
+        "tree_method": "hist",
+        "verbosity": 0,
+    }
+    if params:
+        defaults.update(params)
+    return xgb.XGBClassifier(**defaults)
+
+
+def _ensemble_tree_weights(
+    *,
+    ensemble_lgbm_weight: float,
+    ensemble_catboost_share_of_secondary: float,
+    ensemble_include_xgboost: bool,
+) -> tuple[float, float, float]:
+    """LGBM / CatBoost / XGBoost のブレンド重み (和 1) を返す.
+
+    - `ensemble_lgbm_weight` を LGBM の重みとし、残り `1 - w_lgb` を副系に配分する。
+    - XGB を含む場合、副系のうち CatBoost が占める割合を `ensemble_catboost_share_of_secondary` とする。
+    """
+    w_lgb = float(ensemble_lgbm_weight)
+    if not 0.0 <= w_lgb <= 1.0:
+        msg = f"ensemble_lgbm_weight は 0.0 以上 1.0 以下が必要: {w_lgb}"
+        raise ValueError(msg)
+    share = float(ensemble_catboost_share_of_secondary)
+    if not 0.0 <= share <= 1.0:
+        msg = f"ensemble_catboost_share_of_secondary は 0.0 以上 1.0 以下が必要: {share}"
+        raise ValueError(msg)
+    secondary = 1.0 - w_lgb
+    if ensemble_include_xgboost:
+        return (w_lgb, secondary * share, secondary * (1.0 - share))
+    return (w_lgb, secondary, 0.0)
 
 
 def _build_lgbm_ranker(*, random_state: int = _RANDOM_STATE) -> lgb.LGBMRanker:
@@ -374,6 +452,10 @@ def run_walk_forward(
     ensemble_lgbm_weight: float = 0.5,
     ensemble_mode: EnsembleMode = "blend",
     catboost_params: dict[str, int | float] | None = None,
+    stage1_classifier: Stage1Classifier = "lightgbm",
+    xgboost_params: dict[str, int | float] | None = None,
+    ensemble_include_xgboost: bool = False,
+    ensemble_catboost_share_of_secondary: float = 0.5,
     ranking_aux_mode: RankingAuxMode = "none",
     ranking_aux_weight: float = 0.0,
     random_state: int = _RANDOM_STATE,
@@ -408,10 +490,16 @@ def run_walk_forward(
         roi_proxy_weight_mode: ROI Proxy sample_weight モード。
         roi_proxy_max_odds_clip: ROI Proxy のオッズ上限クリップ値。
         roi_proxy_normalize_weights: True の場合、fold 内で重み平均を 1.0 に正規化する。
-        ensemble: True の場合、LightGBM + CatBoost のアンサンブル予測を行う。
-        ensemble_lgbm_weight: アンサンブル時の LightGBM 重み(0-1)。CatBoost は 1 - weight。
-        ensemble_mode: "blend" は加重平均、"independent" は pred_proba_lgb / pred_proba_cat を個別出力。
+        ensemble: True の場合、LightGBM + CatBoost (+ 任意で XGB) のアンサンブル予測を行う。
+        ensemble_lgbm_weight: アンサンブル時の LightGBM 重み(0-1)。副系は `1 - weight`。
+        ensemble_mode: "blend" は加重平均。"independent" は各脚の確率を個別列へ
+            (3 脚時は `pred_proba_xgb` も出力)。
         catboost_params: CatBoost ハイパーパラメータの上書き。
+        stage1_classifier: 第1段ツリー分類器。`ensemble=True` 時は `lightgbm` のみ。
+            XGB を足す場合は `ensemble_include_xgboost`。
+        xgboost_params: XGBoost の上書き。単体 `stage1_classifier="xgboost"` または 3 脚アンサンブル時。
+        ensemble_include_xgboost: True で XGB を第3脚として学習し blend に含める (`ensemble=True` 必須)。
+        ensemble_catboost_share_of_secondary: 3 脚時、副系 `1-w_lgb` のうち Cat が占める割合(0-1)。残りは XGB。
         ranking_aux_mode: 補助 Ranking の利用モード("none", "blend")。
         ranking_aux_weight: ranking_aux_mode="blend" 時の重み(0-1)。0 は無効。
         random_state: LightGBM の乱数シード(デフォルト 42)。
@@ -449,6 +537,17 @@ def run_walk_forward(
         raise ValueError(msg)
     use_ranking_aux = ranking_aux_mode == "blend" and ranking_aux_weight > 0.0
 
+    if ensemble_include_xgboost and not ensemble:
+        msg = "ensemble_include_xgboost は ensemble=True のときのみ指定できる"
+        raise ValueError(msg)
+    if ensemble and stage1_classifier != "lightgbm":
+        msg = (
+            "ensemble=True のとき第1段は LightGBM である必要がある (stage1_classifier=lightgbm)。"
+            "単体 XGB は ensemble=False と stage1_classifier=xgboost を使うこと。"
+            "XGB をアンサンブルに含めるには ensemble_include_xgboost=True とする。"
+        )
+        raise ValueError(msg)
+
     logger.info(
         "Walk-Forward 開始",
         n_dates=n_dates,
@@ -460,6 +559,11 @@ def run_walk_forward(
         ensemble=ensemble,
         ensemble_lgbm_weight=ensemble_lgbm_weight if ensemble else None,
         ensemble_mode=ensemble_mode if ensemble else None,
+        stage1_classifier=stage1_classifier,
+        ensemble_include_xgboost=ensemble_include_xgboost if ensemble else False,
+        ensemble_catboost_share_of_secondary=(
+            ensemble_catboost_share_of_secondary if ensemble and ensemble_include_xgboost else None
+        ),
         ranking_aux_mode=ranking_aux_mode,
         ranking_aux_weight=ranking_aux_weight if use_ranking_aux else 0.0,
     )
@@ -470,11 +574,14 @@ def run_walk_forward(
     permutation_accum: dict[str, float] = {}
     shap_accum: dict[str, float] = {}
 
-    last_lgbm_model: lgb.LGBMClassifier | None = None
+    last_lgbm_model: lgb.LGBMClassifier | xgb.XGBClassifier | None = None
     last_ranker: lgb.LGBMRanker | None = None
     last_calibrator: IsotonicRegression | LogisticRegression | None = None
     last_te_maps: dict[str, pd.Series] = {}
     last_te_global_mean: float = 0.0
+    last_cb_model: cb.CatBoostClassifier | None = None
+    last_xgb_model: xgb.XGBClassifier | None = None
+    last_tree_ensemble_blend: TreeEnsembleBlendConfig | None = None
 
     fold_id = 0
     test_start_idx = MIN_TRAIN_DAYS
@@ -558,6 +665,7 @@ def run_walk_forward(
             n_features=len(all_feature_cols),
             calibration=calibration_method,
             roi_proxy_weight_mode=roi_proxy_weight_mode,
+            stage1_classifier=stage1_classifier,
         )
         if "odds" not in fit_df.columns and roi_proxy_weight_mode != "none":
             msg = "ROI Proxy 重み付けには odds 列が必要である"
@@ -569,22 +677,30 @@ def run_walk_forward(
             max_odds_clip=roi_proxy_max_odds_clip,
             normalize_weights=roi_proxy_normalize_weights,
         )
-        model = _build_lgbm_classifier(lgbm_params, random_state=random_state)
-        if sample_weight is not None:
-            model.fit(
-                x_fit,
-                y_fit,
-                sample_weight=sample_weight,
-                eval_set=[(x_test, y_test)],
-                callbacks=[lgb.log_evaluation(period=0)],
-            )
+        if stage1_classifier == "lightgbm":
+            model = _build_lgbm_classifier(lgbm_params, random_state=random_state)
+            if sample_weight is not None:
+                model.fit(
+                    x_fit,
+                    y_fit,
+                    sample_weight=sample_weight,
+                    eval_set=[(x_test, y_test)],
+                    callbacks=[lgb.log_evaluation(period=0)],
+                )
+            else:
+                model.fit(
+                    x_fit,
+                    y_fit,
+                    eval_set=[(x_test, y_test)],
+                    callbacks=[lgb.log_evaluation(period=0)],
+                )
         else:
-            model.fit(
-                x_fit,
-                y_fit,
-                eval_set=[(x_test, y_test)],
-                callbacks=[lgb.log_evaluation(period=0)],
-            )
+            model = _build_xgb_classifier(xgboost_params, random_state=random_state)
+            fit_kw: dict[str, Any] = {"eval_set": [(x_test, y_test)], "verbose": False}
+            if sample_weight is not None:
+                model.fit(x_fit, y_fit, sample_weight=sample_weight, **fit_kw)
+            else:
+                model.fit(x_fit, y_fit, **fit_kw)
         train_elapsed_sec = time.perf_counter() - train_started_at
 
         # 補助 Ranking 学習(有効時のみ)
@@ -626,6 +742,7 @@ def run_walk_forward(
 
         # CatBoost 学習(アンサンブル時のみ)
         cb_model: cb.CatBoostClassifier | None = None
+        xgb_model: xgb.XGBClassifier | None = None
         if ensemble:
             cb_train_started_at = time.perf_counter()
             cb_model = _build_catboost_classifier(catboost_params)
@@ -637,21 +754,45 @@ def run_walk_forward(
                 cb_model.fit(x_fit, y_fit, eval_set=(x_test, y_test))
             cb_elapsed_sec = time.perf_counter() - cb_train_started_at
             train_elapsed_sec += cb_elapsed_sec
+        if ensemble and ensemble_include_xgboost:
+            xgb_train_started_at = time.perf_counter()
+            xgb_model = _build_xgb_classifier(xgboost_params, random_state=random_state)
+            xgb_fit_kw: dict[str, Any] = {"eval_set": [(x_test, y_test)], "verbose": False}
+            if sample_weight is not None:
+                xgb_model.fit(x_fit, y_fit, sample_weight=sample_weight, **xgb_fit_kw)
+            else:
+                xgb_model.fit(x_fit, y_fit, **xgb_fit_kw)
+            train_elapsed_sec += time.perf_counter() - xgb_train_started_at
 
         logger.info(
             "Fold 学習完了",
             fold_id=fold_id,
             elapsed_sec=f"{train_elapsed_sec:.1f}",
             ensemble=ensemble,
+            ensemble_include_xgboost=ensemble_include_xgboost,
         )
 
+        if ensemble:
+            w_lgb, w_cat, w_xgb = _ensemble_tree_weights(
+                ensemble_lgbm_weight=ensemble_lgbm_weight,
+                ensemble_catboost_share_of_secondary=ensemble_catboost_share_of_secondary,
+                ensemble_include_xgboost=ensemble_include_xgboost,
+            )
+        else:
+            w_lgb, w_cat, w_xgb = (1.0, 0.0, 0.0)
         # 生予測
         lgbm_pred = model.predict_proba(x_test)[:, 1]
         cb_pred_arr: np.ndarray | None = None
+        xgb_pred_arr: np.ndarray | None = None
         if ensemble and cb_model is not None:
             cb_pred_arr = cb_model.predict_proba(x_test)[:, 1]
+            if ensemble_include_xgboost and xgb_model is not None:
+                xgb_pred_arr = xgb_model.predict_proba(x_test)[:, 1]
             if ensemble_mode == "blend":
-                pred_model_raw = ensemble_lgbm_weight * lgbm_pred + (1.0 - ensemble_lgbm_weight) * cb_pred_arr
+                if w_xgb > 0.0 and xgb_pred_arr is not None:
+                    pred_model_raw = w_lgb * lgbm_pred + w_cat * cb_pred_arr + w_xgb * xgb_pred_arr
+                else:
+                    pred_model_raw = w_lgb * lgbm_pred + w_cat * cb_pred_arr
             else:
                 pred_model_raw = lgbm_pred
         else:
@@ -664,11 +805,16 @@ def run_walk_forward(
 
         # キャリブレーション(LightGBM ベース。blend 時はブレンド確率にキャリブレーション適用)
         cb_pred_calibrated: np.ndarray | None = None
+        xgb_pred_calibrated: np.ndarray | None = None
         if do_calibrate and len(calib_df) > 0:
             lgbm_calib_pred = model.predict_proba(calib_df[all_feature_cols])[:, 1]
             if ensemble and cb_model is not None and ensemble_mode == "blend":
                 cb_calib_pred = cb_model.predict_proba(calib_df[all_feature_cols])[:, 1]
-                calib_pred_model = ensemble_lgbm_weight * lgbm_calib_pred + (1.0 - ensemble_lgbm_weight) * cb_calib_pred
+                if w_xgb > 0.0 and xgb_model is not None:
+                    xgb_calib_pred = xgb_model.predict_proba(calib_df[all_feature_cols])[:, 1]
+                    calib_pred_model = w_lgb * lgbm_calib_pred + w_cat * cb_calib_pred + w_xgb * xgb_calib_pred
+                else:
+                    calib_pred_model = w_lgb * lgbm_calib_pred + w_cat * cb_calib_pred
             else:
                 calib_pred_model = lgbm_calib_pred
             if use_ranking_aux and ranking_calib_arr is not None:
@@ -684,12 +830,26 @@ def run_walk_forward(
             ll_cal = log_loss(y_test, pred_calibrated)
 
             if ensemble and cb_model is not None and ensemble_mode == "independent" and cb_pred_arr is not None:
-                cb_calib_pred = cb_model.predict_proba(calib_df[all_feature_cols])[:, 1]
+                cb_calib_pred_ind = cb_model.predict_proba(calib_df[all_feature_cols])[:, 1]
                 cb_pred_calibrated = _apply_calibration(
                     calibration_method,
-                    cb_calib_pred,
+                    cb_calib_pred_ind,
                     calib_df[target_col].values,
                     cb_pred_arr,
+                )
+            if (
+                ensemble
+                and ensemble_include_xgboost
+                and xgb_model is not None
+                and ensemble_mode == "independent"
+                and xgb_pred_arr is not None
+            ):
+                xgb_calib_pred_ind = xgb_model.predict_proba(calib_df[all_feature_cols])[:, 1]
+                xgb_pred_calibrated = _apply_calibration(
+                    calibration_method,
+                    xgb_calib_pred_ind,
+                    calib_df[target_col].values,
+                    xgb_pred_arr,
                 )
         else:
             pred_calibrated = pred_raw
@@ -714,12 +874,20 @@ def run_walk_forward(
                 feature_names=audit_features,
                 n_repeats=permutation_n_repeats,
             )
-            shap_importances = _compute_shap_importance(
-                model,
-                x_test,
-                feature_names=audit_features,
-                sample_size=shap_sample_size,
-            )
+            if isinstance(model, lgb.LGBMClassifier):
+                shap_importances = _compute_shap_importance(
+                    model,
+                    x_test,
+                    feature_names=audit_features,
+                    sample_size=shap_sample_size,
+                )
+            else:
+                logger.info(
+                    "SHAP 監査は LightGBM のみ対応のためスキップ",
+                    fold_id=fold_id,
+                    model_type=type(model).__name__,
+                )
+                shap_importances = {}
             for feat, imp in permutation_importances.items():
                 permutation_accum[feat] = permutation_accum.get(feat, 0.0) + float(imp)
             for feat, imp in shap_importances.items():
@@ -747,6 +915,8 @@ def run_walk_forward(
             pred_df["pred_proba_rank_aux"] = ranking_pred_arr
         if ensemble and ensemble_mode == "independent" and cb_pred_arr is not None:
             pred_df["pred_proba_cat"] = cb_pred_calibrated if cb_pred_calibrated is not None else cb_pred_arr
+        if ensemble and ensemble_mode == "independent" and xgb_pred_arr is not None:
+            pred_df["pred_proba_xgb"] = xgb_pred_calibrated if xgb_pred_calibrated is not None else xgb_pred_arr
 
         all_preds.append(pred_df)
 
@@ -772,14 +942,27 @@ def run_walk_forward(
             lgbm_calib_for_save = model.predict_proba(calib_df[all_feature_cols])[:, 1]
             if ensemble and cb_model is not None and ensemble_mode == "blend":
                 cb_calib_for_save = cb_model.predict_proba(calib_df[all_feature_cols])[:, 1]
-                calib_for_save = (
-                    ensemble_lgbm_weight * lgbm_calib_for_save + (1.0 - ensemble_lgbm_weight) * cb_calib_for_save
-                )
+                if w_xgb > 0.0 and xgb_model is not None:
+                    xgb_calib_for_save = xgb_model.predict_proba(calib_df[all_feature_cols])[:, 1]
+                    calib_for_save = (
+                        w_lgb * lgbm_calib_for_save + w_cat * cb_calib_for_save + w_xgb * xgb_calib_for_save
+                    )
+                else:
+                    calib_for_save = w_lgb * lgbm_calib_for_save + w_cat * cb_calib_for_save
             else:
                 calib_for_save = lgbm_calib_for_save
             last_calibrator = _fit_calibrator(calibration_method, calib_for_save, calib_df[target_col].values)
         else:
             last_calibrator = None
+
+        if ensemble and ensemble_mode == "blend" and cb_model is not None:
+            last_cb_model = cb_model
+            last_xgb_model = xgb_model
+            last_tree_ensemble_blend = TreeEnsembleBlendConfig(w_lgb=w_lgb, w_cat=w_cat, w_xgb=w_xgb)
+        if not ensemble:
+            last_cb_model = None
+            last_xgb_model = None
+            last_tree_ensemble_blend = None
 
         fold_elapsed_sec = time.perf_counter() - fold_started_at
         logger.info(
@@ -865,7 +1048,17 @@ def run_walk_forward(
                 te_maps=last_te_maps,
                 te_global_mean=last_te_global_mean,
                 feature_columns=all_feature_cols,
+                catboost_model=last_cb_model,
+                xgboost_model=last_xgb_model,
+                tree_ensemble_blend=last_tree_ensemble_blend,
             )
+            if last_tree_ensemble_blend is not None:
+                logger.info(
+                    "ツリーアンサンブル込みの推論用アーティファクトを構築",
+                    w_lgb=last_tree_ensemble_blend.w_lgb,
+                    w_cat=last_tree_ensemble_blend.w_cat,
+                    w_xgb=last_tree_ensemble_blend.w_xgb,
+                )
 
     return WalkForwardResult(
         predictions=predictions,

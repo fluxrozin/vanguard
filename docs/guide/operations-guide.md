@@ -301,14 +301,17 @@ flowchart TD
 
 第1段（馬単位 ML、`inference_engine`）:
 
-| ファイル                      | 備考                                                                    |
-| ----------------------------- | ----------------------------------------------------------------------- |
-| `stage1_model.joblib`         | 無いとリアルタイム ML は動かない                                        |
-| `stage1_feature_columns.json` | 学習時と同一の特徴量列名リスト（空だと推論が破綻しやすい）              |
-| `stage1_calibrator.joblib`    | 無い／`none` なら未校正の `pred_proba` を使用                           |
-| `stage1_te_maps.joblib`       | 無いと TE 特徴は全体平均埋めに近い挙動                                  |
-| `stage1_ranker.joblib`        | 任意。`stage1_ranking_aux.json` と **両方**あるときのみ補助ブレンド有効 |
-| `stage1_ranking_aux.json`     | 同上                                                                    |
+| ファイル                       | 備考                                                                                                                                          |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stage1_model.joblib`          | 無いとリアルタイム ML は動かない                                                                                                              |
+| `stage1_feature_columns.json`  | 学習時と同一の特徴量列名リスト（空だと推論が破綻しやすい）                                                                                    |
+| `stage1_calibrator.joblib`     | 無い／`none` なら未校正の `pred_proba` を使用                                                                                                 |
+| `stage1_te_maps.joblib`        | 無いと TE 特徴は全体平均埋めに近い挙動                                                                                                        |
+| `stage1_ranker.joblib`         | 任意。`stage1_ranking_aux.json` と **両方**あるときのみ補助ブレンド有効                                                                       |
+| `stage1_ranking_aux.json`      | 同上                                                                                                                                          |
+| `stage1_tree_ensemble.json`    | 任意。**`ranking_aux` オフ**かつ学習が **ツリー blend** のとき `save_model_artifacts` が出力（`schema_version`・`w_lgb` / `w_cat` / `w_xgb`） |
+| `stage1_catboost_model.joblib` | 任意。上記 JSON で `w_cat>0` のとき必須（無いと推論は警告のうえ LGBM のみ）                                                                   |
+| `stage1_xgboost_model.joblib`  | 任意。上記 JSON で `w_xgb>0` のとき必須（同上）                                                                                               |
 
 券種校正（複勝型券種の確率・オッズ近似、`load_calibrators`）:
 

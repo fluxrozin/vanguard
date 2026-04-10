@@ -22,6 +22,7 @@
 - Stage A: 予測品質スクリーニング
 - Stage B: 戦略差し戻し評価
 - 追加プロトコル（E2E、メタモデル、研究トラック）は証跡を併記する
+- **P4-1 多モデル合成比率（LGBM+CatBoost+任意で XGB）**: 探索は **Stage A** で `mean_logloss_calibrated` 等により候補を絞り、**採否は Stage B**（§3.1・`selection_score`）を主とする。手順・チャネル優先の正本は [`docs/analysis/evidence/p41_t1_4_ratio_optimization_20260411.md`](../analysis/evidence/p41_t1_4_ratio_optimization_20260411.md) とする
 
 ## 3. 評価指標
 

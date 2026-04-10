@@ -1,7 +1,8 @@
 """リアルタイム ML 推論エンジン.
 
-保存済み Stage 1 LightGBM モデルをロードし、1 レース分の推論を実行する。
-prediction_service から呼ばれ、(horse_number, pred_proba) のリストを返す。
+保存済み Stage 1 ツリー分類器 (LightGBM または XGBoost、`predict_proba` 互換) をロードし、
+`stage1_tree_ensemble.json` がある場合は LGBM / CatBoost / XGBoost を同一重みでブレンドしてから
+キャリブレーション・補助 rank ブレンドに渡す。prediction_service から呼ばれ、(horse_number, pred_proba) を返す。
 """
 
 from __future__ import annotations
@@ -44,6 +45,8 @@ _engine_lock = Lock()
 _cached_engine: _InferenceEngineState | None = None
 _cached_calibrators: BetTypeCalibrators | None = None
 
+_TREE_BLEND_TOL = 1e-9
+
 
 class _InferenceEngineState:
     """ロード済みモデルアーティファクトのキャッシュ."""
@@ -60,6 +63,9 @@ class _InferenceEngineState:
         ranking_ranker: Any | None = None,
         ranking_aux_weight: float = 0.0,
         ranking_aux_mode: str = "none",
+        tree_blend_weights: tuple[float, float, float] | None = None,
+        catboost_model: Any | None = None,
+        xgboost_model: Any | None = None,
     ) -> None:
         self.lgbm_model = lgbm_model
         self.calibrator = calibrator
@@ -70,6 +76,9 @@ class _InferenceEngineState:
         self.ranking_ranker = ranking_ranker
         self.ranking_aux_weight = ranking_aux_weight
         self.ranking_aux_mode = ranking_aux_mode
+        self.tree_blend_weights = tree_blend_weights
+        self.catboost_model = catboost_model
+        self.xgboost_model = xgboost_model
 
 
 def _to_float(value: object, *, default: float = 0.0) -> float:
@@ -157,6 +166,51 @@ def _load_engine() -> _InferenceEngineState | None:
                 has_ranker=ranker_path.exists(),
             )
 
+        tree_blend_weights: tuple[float, float, float] | None = None
+        catboost_model: Any | None = None
+        xgboost_model: Any | None = None
+        ens_path = models_dir / "stage1_tree_ensemble.json"
+        if ens_path.exists():
+            try:
+                raw_ens = json.loads(ens_path.read_text(encoding="utf-8"))
+                schema_v = int(raw_ens.get("schema_version", 1))
+                ens_mode = str(raw_ens.get("ensemble_mode", ""))
+                if schema_v == 1 and ens_mode == "blend":
+                    wl = float(raw_ens["w_lgb"])
+                    wc = float(raw_ens["w_cat"])
+                    wx = float(raw_ens["w_xgb"])
+                    cat_path = models_dir / "stage1_catboost_model.joblib"
+                    xgb_path = models_dir / "stage1_xgboost_model.joblib"
+                    blend_ok = True
+                    if wc > _TREE_BLEND_TOL:
+                        if cat_path.exists():
+                            catboost_model = joblib.load(cat_path)
+                        else:
+                            logger.warning(
+                                "ツリーブレンド無効: w_cat>0 だが stage1_catboost_model.joblib が無い",
+                                path=str(cat_path),
+                            )
+                            blend_ok = False
+                    if wx > _TREE_BLEND_TOL:
+                        if xgb_path.exists():
+                            xgboost_model = joblib.load(xgb_path)
+                        else:
+                            logger.warning(
+                                "ツリーブレンド無効: w_xgb>0 だが stage1_xgboost_model.joblib が無い",
+                                path=str(xgb_path),
+                            )
+                            blend_ok = False
+                    if blend_ok:
+                        tree_blend_weights = (wl, wc, wx)
+                    else:
+                        catboost_model = None
+                        xgboost_model = None
+            except Exception:
+                logger.warning("stage1_tree_ensemble.json の読込に失敗したためツリーブレンドを無効化", exc_info=True)
+                tree_blend_weights = None
+                catboost_model = None
+                xgboost_model = None
+
         _cached_engine = _InferenceEngineState(
             lgbm_model=lgbm_model,
             calibrator=calibrator_data.get("calibrator"),
@@ -167,14 +221,19 @@ def _load_engine() -> _InferenceEngineState | None:
             ranking_ranker=ranking_ranker,
             ranking_aux_weight=ranking_aux_weight,
             ranking_aux_mode=ranking_aux_mode,
+            tree_blend_weights=tree_blend_weights,
+            catboost_model=catboost_model,
+            xgboost_model=xgboost_model,
         )
         rank_blend_on = ranking_ranker is not None and ranking_aux_mode == "blend" and ranking_aux_weight > 0.01
+        tree_blend_on = tree_blend_weights is not None
         logger.info(
             "推論エンジンをロード",
             model_path=str(model_path),
             n_features=len(feature_columns),
             calibration=_cached_engine.calibration_method,
             ranking_aux_enabled=rank_blend_on,
+            tree_blend_enabled=tree_blend_on,
         )
         return _cached_engine
 
@@ -253,7 +312,15 @@ def predict_race(race_id: str) -> RealtimeMlEngineResult:
     x = feat_df[available_cols]
 
     try:
-        raw_lgbm = engine.lgbm_model.predict_proba(x)[:, 1]
+        if engine.tree_blend_weights is not None:
+            wl, wc, wx = engine.tree_blend_weights
+            raw_tree = wl * engine.lgbm_model.predict_proba(x)[:, 1]
+            if wc > _TREE_BLEND_TOL and engine.catboost_model is not None:
+                raw_tree = raw_tree + wc * engine.catboost_model.predict_proba(x)[:, 1]
+            if wx > _TREE_BLEND_TOL and engine.xgboost_model is not None:
+                raw_tree = raw_tree + wx * engine.xgboost_model.predict_proba(x)[:, 1]
+        else:
+            raw_tree = engine.lgbm_model.predict_proba(x)[:, 1]
     except Exception:
         logger.warning("モデル推論に失敗", race_id=race_id, exc_info=True)
         return RealtimeMlEngineResult(
@@ -262,17 +329,17 @@ def predict_race(race_id: str) -> RealtimeMlEngineResult:
             failure_message=("モデル推論 (predict_proba) に失敗した (特徴量列と学習時の不一致などを確認すること)"),
         )
 
-    raw_proba = raw_lgbm
+    raw_proba = raw_tree
     if engine.ranking_ranker is not None and engine.ranking_aux_mode == "blend" and engine.ranking_aux_weight > 0.01:
         try:
             rank_scores = engine.ranking_ranker.predict(x)
             race_ids = feat_df["race_id"].astype(str).to_numpy()
             rank_probs = _softmax_by_race(race_ids, np.asarray(rank_scores, dtype=np.float64))
             w = float(engine.ranking_aux_weight)
-            raw_proba = (1.0 - w) * raw_lgbm + w * rank_probs
+            raw_proba = (1.0 - w) * raw_tree + w * rank_probs
         except Exception:
             logger.warning("補助 rank ブレンドに失敗したため分類器のみ使用", race_id=race_id, exc_info=True)
-            raw_proba = raw_lgbm
+            raw_proba = raw_tree
 
     calibrated = _apply_calibration(raw_proba, engine)
 
