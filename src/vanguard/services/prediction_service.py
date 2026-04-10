@@ -2720,6 +2720,9 @@ def _compute_bet_recommendation_rating(
 
     勝率辞書が使えないときは従来どおり **券間独立近似** (周辺二点分布の和) にフォールバックする。
 
+    API の **8 ``BetType``**（``frame_quinella`` を含む）を同一レース内で混在させて合成できる。
+    枠連は ``horse_to_bracket`` により着順シミュレーション上の 1・2 着馬番を枠番へ写像して評価する。
+
     フォールバック経由の候補は ``raw`` を 1 段階下げる (星1段階控えめと同様)。
     """
     if decision != "BET" or not tickets:

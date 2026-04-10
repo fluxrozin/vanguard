@@ -545,6 +545,10 @@ def train_all(
         exacta_payouts: 馬単払戻データ。
         trio_payouts: 三連複払戻データ。
         trifecta_payouts: 三連単払戻データ。
+
+    Note:
+        ``frame_quinella`` 専用の校正器は学習しない。``portfolio_simulator`` の枠連候補は馬連用の
+        ``predict_quinella_probability`` / ``predict_quinella_odds`` をフォールバックとして用いる。
     """
     df = predictions_df.copy()
 

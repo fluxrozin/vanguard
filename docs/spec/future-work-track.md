@@ -55,22 +55,22 @@
 ### 4.0a T2-1 データ調査（枠連・着手記録）
 
 - **証跡**: [`docs/analysis/evidence/p42_t2_frame_quinella_db_survey_20260410.md`](../analysis/evidence/p42_t2_frame_quinella_db_survey_20260410.md)（`payouts.payout_type` の実測・**枠連 = `quinella_bracket`** 同定、既存ローダギャップ）。
-- **状態**: **払戻キーは確定**（2026-04-10 DB スキャン）。**枠連オッズの格納先は確定**（同一証跡 §3）。**T2-2〜T2-3**（候補・オッズ・週次供給・推奨スコア枠連対応等）は実装済み。**本番 `w_frame_quinella`** は **2026-04-11** `best_portfolio_config.toml` に反映済み。**残り**は **T2-4** 文書の全面対称化・**T2-6** 閾値のデータ駆動再合議等である。
+- **状態**: **払戻キーは確定**（2026-04-10 DB スキャン）。**枠連オッズの格納先は確定**（同一証跡 §3）。**T2-2 / T2-3 / T2-5（コア）**は実装・本番反映済みである。**本番 `w_frame_quinella`** は **2026-04-11** `best_portfolio_config.toml` に反映済み。**`bet_recommendation_score` は API 上 8 券種対応済み**（§4.2・`api-and-data-contract.md` §5.7）。**T2-4b（オフライン）のコア**は **2026-04-11** — `portfolio_optimizer` の Optuna 探索に枠連次元を追加し、`portfolio_trials.csv` に窓×券種の `n_bets`/`roi` user*attr を付与、`portfolio_repro_runner` が CSV から全平面キーを復元する（`tests/unit/test_portfolio_optimizer_t2_4b.py`）。~~**T2-7**~~: **完了**（運用正本で監査可能とする旨は [`p42_t2_7_frame_quinella_monitoring_closure_20260411.md`](../analysis/evidence/p42_t2_7_frame_quinella_monitoring_closure_20260411.md)）。**P4-2 の残り**は **T2-6b**（採用ゲート**数値**のデータ駆動再合議）のみである。**T2-4b 文書**は **2026-04-11** に主要正本（`optimization-design.md`・`methodology-and-metrics.md`・`system-design.md`・`strategy-and-roadmap.md` 補足・`p42*\*`）を 8 `BetType` に整合済みとする（`docs/analysis/evidence/archive/**` は歴史として据え置き）。**既存 Optuna study をレジュームする場合\*\*は探索空間変更に注意すること。
 
 ### 4.1 背景と現状差分
 
 - JRA の発売 8 券種のうち、API の `BetType` は **8 値**（`frame_quinella` を含む）。**枠連の購入候補生成**（`portfolio_simulator`・オッズ結合）は **T2-3 実装済み**。**本番** `best_portfolio_config.toml` では **2026-04-11** に **`w_frame_quinella > 0`** を採用した（詳細は `api-and-data-contract.md` §5.3）。
-- `docs/spec/optimization-design.md` §4.1 は **2026-04-10** 時点で**コード・契約と整合**するよう更新済みである（API 8 券種・枠連の実装位置・当面の運用主軸・T2-6 との関係を明示）。**T2-4 の残り**は、目的関数・監査・TOML を **8 券種対称**に近づける全面改稿と、`bet_recommendation_score` の再検討である。
+- `docs/spec/optimization-design.md` §4.1 は **2026-04-10** 時点で**コード・契約と整合**するよう更新済みである（API 8 券種・枠連の実装位置・当面の運用主軸・**T2-6**（ラベル）/ **T2-6b**（数値）との関係を明示）。**`bet_recommendation_score`** は **2026-04-11** に **8 券種・枠連写像込みで正本化済み**である。**T2-4b のオフラインコア**（`portfolio_optimizer` / `portfolio_repro_runner`）は **2026-04-11** に **8 券種対称**で実装済みである。**T2-4b 文書**は **2026-04-11** に主要正本で 8 `BetType` 表記へ整合済みである（§4.0a）。
 
 ### 4.2 タスク一覧
 
 1. ~~**T2-1 データ調査**~~: **完了（払戻＋オッズ同定）**（§4.0a・`p42_*` §1〜§3）。枠連払戻・枠連オッズはいずれも DB 上 **`quinella_bracket`**。
-2. ~~**T2-2 契約**~~: **型・列挙・見送りコード・評価突合せまで実装済み**（`BetType=frame_quinella`・`FRAME_QUINELLA_EV_BELOW_THRESHOLD`・`prediction_evaluation_service` の `quinella_bracket` 分離・`api-and-data-contract.md`）。~~**`w_frame_quinella` 本番採用**~~: **2026-04-11** `best_portfolio_config.toml` 反映済み。**残り**は **T2-6** 閾値のデータに基づく再合議（任意タイミング）である。
-3. **T2-3 推論・校正**: **`portfolio_simulator` に枠連候補生成**・**`load_quinella_bracket_odds`**・**`simulate_window(..., quinella_bracket_odds=...)`** まで実装済み。週次監査は **`load_quinella_bracket_odds_for_prediction_dataframe`** で日付範囲を決めてロードする。オフラインの **`simulate_windows`**（`portfolio_optimizer`・`portfolio_repro_runner`・`domain_guard_evaluator`・`run_m3_calibration_optimization` の legacy 比較・`portfolio_simulator` CLI）は **`load_quinella_bracket_odds_for_prediction_csvs`** で OOF 等の `race_date` 範囲を決め、同引数に渡す。いずれも欠損ペアは従来の単勝由来近似にフォールバックする。券種別 `frame_quinella` 専用校正は任意。
-4. **T2-4 最適化設計**: ~~**§4.1・§6.3 を実装整合**~~（2026-04-10）。**残り**: 目的関数・監査・設定 TOML の **8 券種対称**化と、`bet_recommendation_score` の合成（`prediction_service`）を 8 券種前提で再検討する。
-5. **T2-5 バックテスト・決済**: **`load_quinella_bracket_payouts`** で DB から枠連払戻を取得可能。`run_single_race_opt_experiments` の補助 CSV 説明に **`quinella_bracket`** を明示（補助 CSV 自体は `p42_*` §3.3 のとおり既に出力対象）。**任意の残り**: M3 校正データセットへの枠連列拡張・週次 `train_all` への接続。
-6. **T2-6 採用ゲート**: `strategy-and-roadmap.md` の North Star・採用ゲートを **8 `BetType`・本番枠連重みあり**（2026-04-11）に同期済みである。**`max_drawdown` 等の数値そのものの改定**は、データを見たうえで **任意タイミングに再合議**してよい（旧「7 券種」ラベルからの整理は完了扱い）。
-7. **T2-7 証跡**: 枠連重み**前後**の **多週 shadow 比較**を `docs/analysis/evidence/` に残すのは**任意**である（`results-history.md` §6.3 の要約で足りる運用でもよい）。
+2. ~~**T2-2 契約**~~: **型・列挙・見送りコード・評価突合せまで実装済み**（`BetType=frame_quinella`・`FRAME_QUINELLA_EV_BELOW_THRESHOLD`・`prediction_evaluation_service` の `quinella_bracket` 分離・`api-and-data-contract.md`）。~~**`w_frame_quinella` 本番採用**~~: **2026-04-11** `best_portfolio_config.toml` 反映済み。**任意の残り**は **T2-6b**（ゲート数値の再合議）である。
+3. ~~**T2-3 推論・校正**~~: **完了**（2026-04-11 正本整理）。**`portfolio_simulator` の枠連候補**・**`load_quinella_bracket_odds`**・**`simulate_window(..., quinella_bracket_odds=...)`**・週次 **`load_quinella_bracket_odds_for_prediction_dataframe`**・オフライン **`load_quinella_bracket_odds_for_prediction_csvs`** 経由の `simulate_windows` 連携まで実装済み。欠損ペアは単勝由来近似にフォールバックする。~~**任意拡張（枠連専用 Isotonic）**~~: **P4-2 では閉鎖** — 枠連 EV は **`predict_quinella_*` フォールバック**で生成済み（`bet_type_calibrator.py` / `portfolio_simulator`）。週次 `train_all` への枠連専用分岐は**将来研究**とする。
+4. **T2-4 最適化設計**: ~~**§4.1・§6.3 を実装整合**~~（2026-04-10）。~~**`bet_recommendation_score`（API 総合スコア）**~~: **完了**（2026-04-11・`prediction_service._compute_bet_recommendation_rating`・`api-and-data-contract.md` §5.7・`optimization-design.md` §4.1）。~~**T2-4b（オフライン 8 券種対称のコア）**~~: **完了**（2026-04-11・`portfolio_optimizer`・`portfolio_repro_runner`・`tests/unit/test_portfolio_optimizer_t2_4b.py`）。~~**T2-4b（正本 spec 用語）**~~: **主要完了**（2026-04-11・§4.0a 参照）。
+5. ~~**T2-5 バックテスト・決済（コア）**~~: **完了**（2026-04-11）。**`load_quinella_bracket_payouts`**・単体レース実験の **`quinella_bracket`** 補助 CSV 説明は実装済み（`p42_*` §3.3）。~~**任意の残り（M3 データセット枠連列）**~~: **P4-2 では閉鎖**（§4.2 項目 3 と同旨。`build_m3_calibration_dataset` は馬番ペア前提のままとし、枠連は §3 の推論経路で扱う）。
+6. ~~**T2-6 採用ゲート（ラベル・文書同期）**~~: **完了**（2026-04-11）。`strategy-and-roadmap.md` の North Star・採用ゲートを **8 `BetType`・本番枠連重みあり**に同期済みである。**T2-6b（任意・データ後）**: **`max_drawdown` 帯（例: 複合 `-0.30`）を変更するか**は、週次 JSON の **券種別・複合 DD** を **複数週**集約したうえで合議する（当面は現行帯で監視継続でよい。手順の正本は `strategy-and-roadmap.md`・`operations-guide.md` §4.1）。
+7. ~~**T2-7 証跡**~~: **完了**（2026-04-11）— 個票ファイルは**不要**とし、**`results-history.md` §6.3** と週次 **`metrics_by_bet_type.frame_quinella`**・**§3.6 多週 shadow** を正本とする（[`p42_t2_7_frame_quinella_monitoring_closure_20260411.md`](../analysis/evidence/p42_t2_7_frame_quinella_monitoring_closure_20260411.md)）。
 
 ---
 
@@ -100,7 +100,7 @@
 2. ~~**T3-2 単一ラッパー案**~~: **決定済み** — **`analysis:retrain-stack` は当面追加しない**。理由・将来引数案は **§5.0.3** を参照する。
 3. ~~**T3-3 冪等性**~~: **完了**（2026-04-11）。R1 `profitability_runner.run`・R2 `build_meta_dataset.main`・R3 `meta_model_runner.run`・R4 `run_weekly_pipeline.main` の**先頭**に、段 ID（`phase`）と主要入出力パスを structlog で出力する。
 4. ~~**T3-4 版管理**~~: **完了**（2026-04-11）。トレース手順と Run ディレクトリ規約は **`operations-guide.md` §5.0.4** を正本とする。
-5. **T3-5 レビュー**: 変更が券種・指標・停止条件に触れる場合は `strategy-and-roadmap.md` の正本同期ルールに従う。
+5. **T3-5 レビュー（継続義務）**: ワンショット完了型ではない。**券種・指標・停止条件・ポートフォリオ重み**に触れる変更のたびに `strategy-and-roadmap.md` の**正本同期ルール**に従い、関連 spec（`api-and-data-contract.md`・`optimization-design.md` 等）を同時更新する。
 
 ---
 
@@ -114,9 +114,9 @@
 
 ### 6.2 タスク一覧
 
-1. **T4-1 列棚卸**: DB 棚卸しは `artifacts/feature_exploration/feature_column_inventory*.csv` を参照する。**学習に入る派生特徴名の正本**は `docs/analysis/evidence/p45_p44_feature_work_plan_20260407.md` §3（本番 `sc_only` 時は §3.3 の 11 列が段階 1 母集団）とする。コード定数は `features.py` の `_STRUCTURED_COMMENT_COLS` 等である。
+1. ~~**T4-1 列棚卸**~~: **完了**（2026-04-11）。DB 全列は `artifacts/feature_exploration/feature_column_inventory*.csv`。**テキスト由来・学習母集団の正本**は [`p45_p44_feature_work_plan_20260407.md`](../analysis/evidence/p45_p44_feature_work_plan_20260407.md) §3（`sc_only` 時 §3.3 の **11 列**が段階 1）。コード定数は `features.py` の `_STRUCTURED_COMMENT_COLS` 等。ローダ SQL 変更時は `feature-selection-protocol.md` §2.1 の棚卸しを再実行する。
 2. **T4-2 設定拡張**: **完了 (正本化済み)**。`structured_comment_keep_features` と `custom` モードの契約は `methodology-and-metrics.md` §5.3.1 を参照する。
-3. **T4-3 スクリプト**: **段階 1 用ジェネレータを正本化**。`uv run task analysis:generate-p44-structured-comment-ablation-configs` で `sc_*` 単列落とし TOML と `manifest.csv` を生成し、各ファイルに `profitability_runner` を掛ける。`screening_meta_single_columns.py` 等との役割分担が必要になったら本項に追記する。
+3. ~~**T4-3 スクリプト（段階 1）**~~: **完了**（2026-04-11）。`uv run task analysis:generate-p44-structured-comment-ablation-configs` が正本（`sc_*` 単列落とし TOML・`manifest.csv`）。各 TOML に `profitability_runner` を掛ける。**役割分担**: **Stage1 列単位 ablation**は本ジェネレータ＋`profitability_runner`。**メタ入力の単列探索**は `docs/guide/execution-backlog.md` 索引の `screening_meta_single_columns.py`（T67 メタ TOML 前提）を正とする。
 4. ~~**T4-4 探索順序**~~: **完了** — `methodology-and-metrics.md` **§5.3.2**。
 5. ~~**T4-5 解釈注意**~~: **完了** — 証跡テンプレ [`p44_t4_ablation_screening_template_20260410.md`](../analysis/evidence/p44_t4_ablation_screening_template_20260410.md)・**§5.3.3**。
 6. ~~**T4-6 受入**~~: **完了** — `methodology-and-metrics.md` **§5.3.4**（§3.1・§5.1 との整合）。

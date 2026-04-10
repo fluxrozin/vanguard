@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Mapping
 from dataclasses import asdict
 from pathlib import Path
 
@@ -13,9 +14,123 @@ import structlog
 
 from vanguard.analysis.bet_type_calibrator import BetTypeCalibrators, load_calibrators
 from vanguard.analysis.data_loader import load_quinella_bracket_odds_for_prediction_csvs
-from vanguard.analysis.portfolio_simulator import NoBetConfig, PortfolioParams, save_results, simulate_windows
+from vanguard.analysis.portfolio_simulator import (
+    ALL_BET_TYPES,
+    NoBetConfig,
+    PortfolioParams,
+    compute_metrics_by_bet_type,
+    save_results,
+    simulate_windows,
+)
 
 logger = structlog.get_logger()
+
+# `portfolio_trials.csv` の行から `_params_from_dict` へ渡す平面キー (監査用 user_attr は除外)
+_PORTFOLIO_OPT_CSV_PARAM_KEYS: frozenset[str] = frozenset(
+    {
+        "w_win",
+        "w_show",
+        "w_wide",
+        "w_frame_quinella",
+        "w_quinella",
+        "w_exacta",
+        "w_trio",
+        "w_trifecta",
+        "ev_threshold_win",
+        "ev_threshold_show",
+        "ev_threshold_wide",
+        "ev_threshold_frame_quinella",
+        "ev_threshold_quinella",
+        "ev_threshold_exacta",
+        "ev_threshold_trio",
+        "ev_threshold_trifecta",
+        "min_odds_win",
+        "max_odds_win",
+        "min_odds_show",
+        "max_odds_show",
+        "min_odds_wide",
+        "max_odds_wide",
+        "min_odds_frame_quinella",
+        "max_odds_frame_quinella",
+        "min_odds_quinella",
+        "max_odds_quinella",
+        "min_odds_exacta",
+        "max_odds_exacta",
+        "min_odds_trio",
+        "max_odds_trio",
+        "min_odds_trifecta",
+        "max_odds_trifecta",
+        "fixed_bet_amount",
+        "max_bet_per_race",
+        "max_bet_per_day",
+        "max_tickets_per_race_per_type",
+        "high_odds_threshold",
+        "high_odds_decay",
+        "wide_pair_topk",
+        "wide_odds_multiplier",
+        "quinella_pair_topk",
+        "frame_quinella_pair_topk",
+        "quinella_odds_multiplier",
+        "exacta_odds_multiplier",
+        "quinella_prob_multiplier",
+        "exacta_prob_multiplier",
+        "trio_topk",
+        "trio_odds_multiplier",
+        "trio_prob_multiplier",
+        "trifecta_topk",
+        "trifecta_odds_multiplier",
+        "trifecta_prob_multiplier",
+        "odds_slippage_rate_trio",
+        "odds_slippage_rate_trifecta",
+        "enable_domain_decay_odds5to10_pop4to6",
+        "domain_decay_odds5to10_pop4to6",
+        "skip_if_odds_drop_gt",
+        "skip_if_volatility_gt",
+        "skip_if_feature_missing_rate_gt",
+        "min_race_ev",
+        "min_confidence_gap",
+        "show_prob_multiplier",
+        "show_prob_cap",
+        "show_odds_slope",
+        "show_odds_intercept",
+        "cooccurrence_top3",
+        "cooccurrence_mid",
+        "cooccurrence_low",
+        "tau_win",
+        "tau_show",
+        "tau_wide",
+        "tau_frame_quinella",
+        "tau_quinella",
+        "tau_exacta",
+        "tau_trio",
+        "tau_trifecta",
+        "use_robust_ev",
+    }
+)
+
+
+def portfolio_trials_csv_row_to_params_dict(row: Mapping[str, object]) -> dict[str, int | float | bool]:
+    """`portfolio_trials.csv` の 1 行から `_params_from_dict` 用の平面辞書を抽出する."""
+    out: dict[str, int | float | bool] = {}
+    for key in _PORTFOLIO_OPT_CSV_PARAM_KEYS:
+        if key not in row:
+            continue
+        val = row[key]
+        if pd.isna(val):
+            continue
+        if isinstance(val, (bool, int, float)):
+            out[key] = val
+        else:
+            item_method = getattr(val, "item", None)
+            if not callable(item_method):
+                continue
+            try:
+                py = item_method()
+            except Exception:
+                continue
+            if isinstance(py, (bool, int, float)):
+                out[key] = py
+    return out
 
 
 def _to_toml_value(v: object) -> str:
@@ -74,6 +189,7 @@ def _params_from_trial(trial: optuna.Trial, *, has_calibrators: bool = False) ->
         w_win=trial.suggest_float("w_win", 0.2, 0.8),
         w_show=trial.suggest_float("w_show", 0.1, 0.6),
         w_wide=trial.suggest_float("w_wide", 0.0, 0.5),
+        w_frame_quinella=trial.suggest_float("w_frame_quinella", 0.0, 0.5),
         w_quinella=trial.suggest_float("w_quinella", 0.0, 0.5),
         w_exacta=trial.suggest_float("w_exacta", 0.0, 0.5),
         w_trio=trial.suggest_float("w_trio", 0.0, 0.4),
@@ -81,6 +197,7 @@ def _params_from_trial(trial: optuna.Trial, *, has_calibrators: bool = False) ->
         ev_threshold_win=trial.suggest_float("ev_threshold_win", -0.02, 0.10),
         ev_threshold_show=trial.suggest_float("ev_threshold_show", -0.02, 0.08),
         ev_threshold_wide=trial.suggest_float("ev_threshold_wide", -0.03, 0.12),
+        ev_threshold_frame_quinella=trial.suggest_float("ev_threshold_frame_quinella", -0.03, 0.12),
         ev_threshold_quinella=trial.suggest_float("ev_threshold_quinella", -0.03, 0.12),
         ev_threshold_exacta=trial.suggest_float("ev_threshold_exacta", -0.03, 0.15),
         ev_threshold_trio=trial.suggest_float("ev_threshold_trio", -0.05, 0.20),
@@ -91,6 +208,8 @@ def _params_from_trial(trial: optuna.Trial, *, has_calibrators: bool = False) ->
         max_odds_show=trial.suggest_float("max_odds_show", 4.0, 18.0),
         min_odds_wide=trial.suggest_float("min_odds_wide", 1.1, 2.0),
         max_odds_wide=trial.suggest_float("max_odds_wide", 4.0, 25.0),
+        min_odds_frame_quinella=trial.suggest_float("min_odds_frame_quinella", 1.1, 3.0),
+        max_odds_frame_quinella=trial.suggest_float("max_odds_frame_quinella", 6.0, 60.0),
         min_odds_quinella=trial.suggest_float("min_odds_quinella", 1.1, 3.0),
         max_odds_quinella=trial.suggest_float("max_odds_quinella", 6.0, 60.0),
         min_odds_exacta=trial.suggest_float("min_odds_exacta", 1.1, 3.0),
@@ -108,6 +227,7 @@ def _params_from_trial(trial: optuna.Trial, *, has_calibrators: bool = False) ->
         wide_pair_topk=trial.suggest_int("wide_pair_topk", 3, 8),
         wide_odds_multiplier=trial.suggest_float("wide_odds_multiplier", 0.3, 0.9),
         quinella_pair_topk=trial.suggest_int("quinella_pair_topk", 3, 8),
+        frame_quinella_pair_topk=trial.suggest_int("frame_quinella_pair_topk", 3, 8),
         quinella_odds_multiplier=trial.suggest_float("quinella_odds_multiplier", 0.6, 1.8),
         exacta_odds_multiplier=trial.suggest_float("exacta_odds_multiplier", 0.8, 2.4),
         quinella_prob_multiplier=trial.suggest_float("quinella_prob_multiplier", 3.0, 12.0),
@@ -139,6 +259,7 @@ def _params_from_trial(trial: optuna.Trial, *, has_calibrators: bool = False) ->
         tau_win=trial.suggest_float("tau_win", 0.0, 0.05) if use_robust_ev else 0.0,
         tau_show=trial.suggest_float("tau_show", 0.0, 0.05) if use_robust_ev else 0.0,
         tau_wide=trial.suggest_float("tau_wide", 0.0, 0.05) if use_robust_ev else 0.0,
+        tau_frame_quinella=trial.suggest_float("tau_frame_quinella", 0.0, 0.05) if use_robust_ev else 0.0,
         tau_quinella=trial.suggest_float("tau_quinella", 0.0, 0.05) if use_robust_ev else 0.0,
         tau_exacta=trial.suggest_float("tau_exacta", 0.0, 0.05) if use_robust_ev else 0.0,
         tau_trio=trial.suggest_float("tau_trio", 0.0, 0.05) if use_robust_ev else 0.0,
@@ -152,6 +273,7 @@ def _params_from_dict(params: dict[str, int | float | bool]) -> PortfolioParams:
         w_win=float(params["w_win"]),
         w_show=float(params["w_show"]),
         w_wide=float(params["w_wide"]),
+        w_frame_quinella=float(params.get("w_frame_quinella", 0.0)),
         w_quinella=float(params.get("w_quinella", 0.0)),
         w_exacta=float(params.get("w_exacta", 0.0)),
         w_trio=float(params.get("w_trio", 0.0)),
@@ -159,6 +281,7 @@ def _params_from_dict(params: dict[str, int | float | bool]) -> PortfolioParams:
         ev_threshold_win=float(params["ev_threshold_win"]),
         ev_threshold_show=float(params["ev_threshold_show"]),
         ev_threshold_wide=float(params["ev_threshold_wide"]),
+        ev_threshold_frame_quinella=float(params.get("ev_threshold_frame_quinella", 0.0)),
         ev_threshold_quinella=float(params.get("ev_threshold_quinella", 0.0)),
         ev_threshold_exacta=float(params.get("ev_threshold_exacta", 0.0)),
         ev_threshold_trio=float(params.get("ev_threshold_trio", 0.0)),
@@ -169,6 +292,8 @@ def _params_from_dict(params: dict[str, int | float | bool]) -> PortfolioParams:
         max_odds_show=float(params["max_odds_show"]),
         min_odds_wide=float(params["min_odds_wide"]),
         max_odds_wide=float(params["max_odds_wide"]),
+        min_odds_frame_quinella=float(params.get("min_odds_frame_quinella", 1.1)),
+        max_odds_frame_quinella=float(params.get("max_odds_frame_quinella", 80.0)),
         min_odds_quinella=float(params.get("min_odds_quinella", 1.1)),
         max_odds_quinella=float(params.get("max_odds_quinella", 80.0)),
         min_odds_exacta=float(params.get("min_odds_exacta", 1.1)),
@@ -186,6 +311,7 @@ def _params_from_dict(params: dict[str, int | float | bool]) -> PortfolioParams:
         wide_pair_topk=int(params["wide_pair_topk"]),
         wide_odds_multiplier=float(params["wide_odds_multiplier"]),
         quinella_pair_topk=int(params.get("quinella_pair_topk", 6)),
+        frame_quinella_pair_topk=int(params.get("frame_quinella_pair_topk", 6)),
         quinella_odds_multiplier=float(params.get("quinella_odds_multiplier", 1.2)),
         exacta_odds_multiplier=float(params.get("exacta_odds_multiplier", 1.6)),
         quinella_prob_multiplier=float(params.get("quinella_prob_multiplier", 7.0)),
@@ -217,6 +343,7 @@ def _params_from_dict(params: dict[str, int | float | bool]) -> PortfolioParams:
         tau_win=float(params.get("tau_win", 0.0)),
         tau_show=float(params.get("tau_show", 0.0)),
         tau_wide=float(params.get("tau_wide", 0.0)),
+        tau_frame_quinella=float(params.get("tau_frame_quinella", 0.0)),
         tau_quinella=float(params.get("tau_quinella", 0.0)),
         tau_exacta=float(params.get("tau_exacta", 0.0)),
         tau_trio=float(params.get("tau_trio", 0.0)),
@@ -310,6 +437,13 @@ def run_optimization(
             dd_limit=dd_limit,
             min_bets=min_bets,
         )
+        for r in results:
+            window = r.window
+            by_bt = compute_metrics_by_bet_type(r.tickets)
+            for bt in ALL_BET_TYPES:
+                m = by_bt.get(bt, {})
+                trial.set_user_attr(f"{window}_n_bets_{bt}", int(m.get("n_bets", 0)))
+                trial.set_user_attr(f"{window}_roi_{bt}", float(m.get("roi", 0.0)))
         for _, metric_row in metrics_df.iterrows():
             window = str(metric_row["window"])
             trial.set_user_attr(f"{window}_roi3", float(metric_row["roi_slippage_3pct"]))

@@ -4,11 +4,11 @@ JRA 8 券種のうち **枠連**を API・`portfolio_simulator` に載せる前�
 
 ## 1. 現状（コードベース）
 
-| 区分                         | 内容                                                                                                                                                                                   |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| API `BetType`                | **8 種**（`frame_quinella` を含む）— `src/vanguard/models/prediction.py`。**枠連の推奨チケット生成は未接続**（T2-3）。                                                                 |
-| `data_loader.load_*_payouts` | `win` / `place` / `wide`、ペア型は `quinella`+`umaren`、`exacta`+`umatan`、3 連は `trio`+`sanrenpuku`、`trifecta`+`sanrentan`（`data_loader.py`）。**`quinella_bracket` は未ロード**。 |
-| 連系補助 CSV                 | `scripts/export_settlement_payouts_supplement.py` は `payouts` から**型名そのまま**出力する。`quinella_bracket` 行は**スキップ対象に入っていなければ** CSV に載る。                    |
+| 区分                         | 内容                                                                                                                                                                                                  |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API `BetType`                | **8 種**（`frame_quinella` を含む）— `src/vanguard/models/prediction.py`。**枠連の候補・推奨は `portfolio_simulator` / API で接続済み**（T2-3 完了）。                                                |
+| `data_loader.load_*_payouts` | `win` / `place` / `wide`、ペア型は `quinella`+`umaren`、`exacta`+`umatan`、3 連は `trio`+`sanrenpuku`、`trifecta`+`sanrentan`。枠連払戻は **`load_quinella_bracket_payouts`**（`quinella_bracket`）。 |
+| 連系補助 CSV                 | `scripts/export_settlement_payouts_supplement.py` は `payouts` から**型名そのまま**出力する。`quinella_bracket` 行は**スキップ対象に入っていなければ** CSV に載る。                                   |
 
 ## 2. DB 実測（2026-04-10・LAN PostgreSQL）
 
@@ -74,7 +74,7 @@ SELECT odds_type, COUNT(*) AS n FROM odds GROUP BY odds_type ORDER BY odds_type;
 | `wide`                 |         8719412 |
 | `win`                  |         1282673 |
 
-**結論**: 枠連オッズは **`odds.odds_type = 'quinella_bracket'`** の行として**既に格納されている**。Vanguard の `data_loader.load_odds_snapshot` は `race_entries.odds_anomaly` の **単勝系スナップショット（t1〜t6）**が中心であり、**枠連オッズの専用ローダは未実装**（T2-3）。
+**結論**: 枠連オッズは **`odds.odds_type = 'quinella_bracket'`** の行として**既に格納されている**。週次・オフライン多窓向けに **`load_quinella_bracket_odds`** 系で取得する（T2-3 完了）。`load_odds_snapshot` は引き続き単勝系スナップショット中心である。
 
 ### 3.3 `export_settlement_payouts_supplement.py`
 
@@ -84,7 +84,7 @@ SELECT odds_type, COUNT(*) AS n FROM odds GROUP BY odds_type ORDER BY odds_type;
 
 1. ~~**API・契約（T2-2）**~~: **`frame_quinella` 実装済み**（`BetType`・見送りコード・`bet-types.ts`・評価の `quinella_bracket`）。正本は `api-and-data-contract.md` §5.3。**T2-3**: `portfolio_simulator` 候補・`data_loader`。
 2. ~~**ローダ（T2-3）**~~: **`load_quinella_bracket_odds`**・**`load_quinella_bracket_odds_for_prediction_dataframe`**（週次）・**`load_quinella_bracket_odds_for_prediction_csvs`**（オフライン `simulate_windows` 系）まで実装済み。`portfolio_simulator` 結合済み。校正バンドル（M3）への枠連専用列は任意（T2-5 残）。
-3. **決済（T2-5）**: **`data_loader.load_quinella_bracket_payouts`** で **`quinella_bracket` 払戻**をロード可能（枠番ペア・馬連と同形の列）。`run_single_race_opt_experiments` の `--settlement-payouts-csv` ヘルプに `quinella_bracket` を明示。**任意の残り**: M3 校正 (`build_m3_calibration_dataset`) への枠連列・週次 `train_all` 接続。
+3. ~~**決済（T2-5）**~~: **`load_quinella_bracket_payouts`**・単レース実験ヘルプの **`quinella_bracket` 明示**まで実装済み。**任意の残り**: M3 校正 (`build_m3_calibration_dataset`) への枠連列・週次 `train_all` 接続。
 
 **追記（コード）**: `data_loader.load_quinella_bracket_odds`・`simulate_window(..., quinella_bracket_odds=...)` で **`odds.quinella_bracket` をポートフォリオ枠連候補に結合済み**。週次は **`load_quinella_bracket_odds_for_prediction_dataframe`**、オフライン多窓は **`load_quinella_bracket_odds_for_prediction_csvs`** → **`simulate_windows`**。
 
@@ -99,3 +99,4 @@ SELECT odds_type, COUNT(*) AS n FROM odds GROUP BY odds_type ORDER BY odds_type;
 | 2026-04-10 | **§3 追加**: `odds.odds_type` 実測・`docs_jvstable` 参照・補助 CSV の skip 確認（新週不要）   |
 | 2026-04-10 | **§4**: `load_quinella_bracket_payouts`・決済ヘルプ明示（T2-5 一部）                          |
 | 2026-04-10 | **§4**: 予測 `race_date` 範囲ローダ・オフライン `simulate_windows` への枠連オッズ供給（T2-3） |
+| 2026-04-11 | **§1・§3・§4**: 実装完了に合わせて「未接続／未実装」記述を除去。T2-5 決済を完了扱いに更新     |

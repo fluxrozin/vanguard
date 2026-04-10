@@ -315,10 +315,10 @@
 
 **残タスク（概要）**:
 
-- **T2-4 残**: 目的関数・監査・設定 TOML の **8 券種対称**化に近づける改稿・`bet_recommendation_score` の 8 券種前提の再検討（`optimization-design.md` と `future-work-track.md` 参照）
+- ~~**T2-4b（オフラインコア）**~~: **完了**（2026-04-11）— `portfolio_optimizer` が枠連を Optuna 探索に含め、`portfolio_trials.csv` に窓×券種の監査列を付与する。`portfolio_repro_runner` が CSV から平面パラメータを復元する。~~**T2-4b（正本用語）**~~: **主要 spec は 8 `BetType` に整合済み**（`future-work-track.md` §4.0a）。**`bet_recommendation_score` は本節 §5.7 どおり 8 券種・枠連写像込みで実装済み**である
 - **T2-5 任意の残り**: M3 校正データセット（`build_m3_calibration_dataset`）への枠連列・週次 `train_all` への接続
-- **T2-6**: `strategy-and-roadmap.md` の採用ゲート（例: `max_drawdown` 帯）を **8 券種運用**へ移す際の再合議（**当面は既存 `-0.30` 等で監視継続**し、数週間の週次・券種別メトリクスを見て調整してよい）
-- **T2-7**: shadow 複数週の証跡保存（重み変更前後の比較用・任意）
+- **T2-6b**: `strategy-and-roadmap.md` の採用ゲート（例: `max_drawdown` 帯）の**数値**をデータを見て再合議（**当面は既存 `-0.30` 等で監視継続**し、数週間の週次・券種別メトリクスを見て調整してよい）。ラベル・8 券種文言の同期は完了扱い
+- ~~**T2-7**~~: **完了**（2026-04-11）— 個票は不要。週次 `metrics_by_bet_type`・多週 shadow（`operations-guide.md` §3.6）と `results-history.md` §6.3 を正本とする（`p42_t2_7_frame_quinella_monitoring_closure_20260411.md`）
 
 ### 5.4 UI フォールバック規約
 

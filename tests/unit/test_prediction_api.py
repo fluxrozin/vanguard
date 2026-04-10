@@ -1739,6 +1739,33 @@ def test_race_win_probs_cover_tickets_skips_frame_quinella_numbers() -> None:
     assert prediction_service._race_win_probs_cover_tickets(probs, [fq]) is True
 
 
+def test_compute_bet_recommendation_rating_frame_quinella_plackett_path() -> None:
+    """枠連のみで勝率辞書と馬番→枠写像が揃うとき、Plackett-Luce 経路で正のスコアを返すこと."""
+    fq = PredictionTicket(
+        race_id="r_fq_pl",
+        horse_number=3,
+        horse_name="枠3",
+        horse_number_2=5,
+        horse_name_2="枠5",
+        bet_type="frame_quinella",
+        confidence=0.1,
+        expected_return_index=1.15,
+        recommended_bet_unit=100,
+    )
+    probs = {1: 0.25, 2: 0.25, 3: 0.25, 4: 0.25}
+    horse_to_bracket = {1: 1, 2: 2, 3: 3, 4: 4}
+    out = prediction_service._compute_bet_recommendation_rating(
+        race_id="stable_fq_pl_test",
+        decision="BET",
+        tickets=[fq],
+        fallback_used=False,
+        race_win_probs=probs,
+        horse_to_bracket=horse_to_bracket,
+    )
+    assert 1 <= out.score <= 100
+    assert 1 <= out.stars <= 5
+
+
 def test_portfolio_p_at_least_one_hit_independent_approx() -> None:
     """券間独立近似の P(少なくとも1枚的中)=1-Π(1-p) であること."""
     t1 = PredictionTicket(
