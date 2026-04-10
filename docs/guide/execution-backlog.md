@@ -214,7 +214,7 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 | `P4-4` | テキスト関連特徴を **グループ一括ではなく列単位**で採否（§6）                                                                                                           |
 | `P4-5` | Stage1 + メタの **特徴量選択全面見直し**（手順・格子の正本: `docs/spec/feature-selection-protocol.md`、`future-work-track.md` §7）                                      |
 
-**P4 前進メモ（2026-04-10）**: **P4-3** の R0〜R5 は [`operations-guide.md`](operations-guide.md) **§5.0**（T3-1）。**`analysis:retrain-stack` は当面追加しない**（T3-2・§5.0.3）。**P4-4** T4-4〜T6 は [`methodology-and-metrics.md`](../spec/methodology-and-metrics.md) **§5.3.2〜5.3.4** と [`p44_t4_ablation_screening_template_20260410.md`](../analysis/evidence/p44_t4_ablation_screening_template_20260410.md)（単列 ablation 設定 **11 本**・`analysis:generate-p44-structured-comment-ablation-configs`）。**P4-2** T2-1 / T2-2（データ）: [`p42_t2_frame_quinella_db_survey_20260410.md`](../analysis/evidence/p42_t2_frame_quinella_db_survey_20260410.md) — **DB 実測済み**、枠連払戻・枠連オッズは **`quinella_bracket`**（§3）。**契約**: [`api-and-data-contract.md`](../spec/api-and-data-contract.md) **§5.3**。**T2-2**: `frame_quinella`・`NoBetReasonCode`・評価の `quinella_bracket` 分離まで実装済み。**T2-3**: 枠連候補 + `load_quinella_bracket_odds` + 週次監査での供給まで。**T2-5（一部）**: `load_quinella_bracket_payouts`・決済ヘルプ明示。**T2-4（一部）**: `optimization-design.md` §4.1・§6.3 と `strategy-and-roadmap.md` M3 節を実装に同期。**運用重み正化は未**（`w_frame_quinella` 既定 0）。**P4-1** T1-1: [`p41_t1_xgboost_adoption_memo_20260410.md`](../analysis/evidence/p41_t1_xgboost_adoption_memo_20260410.md)。いずれも `future-work-track.md` を更新済みである。
+**P4 前進メモ（2026-04-10 〜 2026-04-11）**: **P4-3** の R0〜R5 は [`operations-guide.md`](operations-guide.md) **§5.0**（T3-1）。**`analysis:retrain-stack` は当面追加しない**（T3-2・§5.0.3）。**P4-4** T4-4〜T6 は [`methodology-and-metrics.md`](../spec/methodology-and-metrics.md) **§5.3.2〜5.3.4** と [`p44_t4_ablation_screening_template_20260410.md`](../analysis/evidence/p44_t4_ablation_screening_template_20260410.md)（単列 ablation 設定 **11 本**・`analysis:generate-p44-structured-comment-ablation-configs`）。**P4-2** T2-1 / T2-2（データ）: [`p42_t2_frame_quinella_db_survey_20260410.md`](../analysis/evidence/p42_t2_frame_quinella_db_survey_20260410.md) — **DB 実測済み**、枠連払戻・枠連オッズは **`quinella_bracket`**（§3）。**契約**: [`api-and-data-contract.md`](../spec/api-and-data-contract.md) **§5.3**。**T2-2**: `frame_quinella`・`NoBetReasonCode`・評価の `quinella_bracket` 分離まで実装済み。**T2-3**: 枠連候補・`load_quinella_bracket_odds`・`load_quinella_bracket_odds_for_prediction_dataframe`（週次）/ `..._for_prediction_csvs`（`portfolio_optimizer`・`portfolio_simulator`・再現・domain_guard・M3 legacy 比較）→ `simulate_windows`、推奨スコア Plackett-Luce の枠連は馬番→枠写像済み。**T2-5（一部）**: `load_quinella_bracket_payouts`・決済ヘルプ明示。**T2-4（一部）**: `optimization-design.md` §4.1・§6.3 と `strategy-and-roadmap.md` M3 節を実装に同期。**本番枠連重み**: `best_portfolio_config.toml` に **`w_frame_quinella = 0.12`** 等を反映済み（2026-04-11・`api-and-data-contract.md` §5.3.2）。**P4-1** T1-1: [`p41_t1_xgboost_adoption_memo_20260410.md`](../analysis/evidence/p41_t1_xgboost_adoption_memo_20260410.md)。**P4-2（枠連）の実装進捗の英覧**: [`api-and-data-contract.md`](../spec/api-and-data-contract.md) **§5.3.2**（キュー正本は引き続き `future-work-track.md` §4）。いずれも `future-work-track.md` を更新済みである。
 
 #### P4-5（特徴量選択）作業チェックリスト
 
@@ -246,11 +246,11 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 2. 主レーン TOML と確定オッズの版が記録済みであること
 3. トラックごとに `future-work-track.md` のタスク ID（T1-x … T5-x）を issue または execution-backlog 詳細ログへ紐付けること（P4-5 / P4-4 着手ブロック例: `docs/analysis/evidence/p45_p44_feature_work_plan_20260407.md`）
 
-## 現在地サマリ（2026-04-04 時点）
+## 現在地サマリ（2026-04-11 更新）
 
 - 第1段（Stage1）は本番反映・推論バンドル化・整合テストを完了済みである
 - 第2段（メタ）は `rollback_*_streak` 2段階化後、`shrink` 運用で継続監視中である
-- 券種別校正（7券種）は Phase 1〜3 と a4-compare を完了し、本番設定反映済みである
+- **券種別校正**: 単勝・複勝・ワイド・馬連・馬単・三連複・三連単は Phase 1〜3 と a4-compare を完了し本番反映済みである。**API・ポートフォリオは 8 `BetType` に枠連を含み、本番 `best_portfolio_config.toml` で枠連の生重みを採用済み**（2026-04-11）。枠連の契約・実装英覧は `api-and-data-contract.md` **§5.3**・**§5.3.2**
 - M1 は hard gate を撤回し、soft monitor 運用へ移行済みである
 - **データ端延長（2026-03-29）**: 関連バックテスト TOML の `test_end` を揃え、確定オッズを **`race_entries.data_division='7'` ベース**で再エクスポートした（`uv run task analysis:export-confirmed-odds-for-predictions`、`--strict` で欠損ゼロ）。当時の成果物例: `artifacts/confirmed_odds/full_confirmed_odds_2023_20260329.csv`。**2026-04-05** に Stage1 再ラン後の `predictions.csv` から strict 再 export し、週次・メタの正本を `artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv` に集約した（旧 `full_confirmed_odds_t67_run_20260405.csv` 表記は廃止）。
 - **再パイプライン**: Stage1 再実行 → メタ用 CSV（primary / stepe）再生成（`confirmed_missing=0`）→ `analysis:meta-model-run` を整合させて実施済みである
@@ -261,22 +261,23 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 
 ### 実施済み（整理）
 
-| 項目                                    | 内容                                                                                                                                                                                                                                          |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 確定オッズ strict エクスポート          | `scripts/export_confirmed_odds_for_predictions.py`、タスク `analysis:export-confirmed-odds-for-predictions`                                                                                                                                   |
-| 単レース連系払戻エクスポート            | `scripts/export_settlement_payouts_supplement.py`、タスク `analysis:export-settlement-payouts-supplement`（DB `payouts` → 補助 CSV）                                                                                                          |
-| カレンダー端（Stage1 正本）             | `configs/backtest/unified_opt_best_t67_fsd21.toml` 等の `test_end = "2026-04-05"`。旧 2026-03-29 より 1 週強延長                                                                                                                              |
-| Stage1 再実行                           | 例: `artifacts/backtest/unified_opt_best_t67_fsd21/20260407-023107/`（`predictions.csv` ユニークレース **9399**、`race_date` 最大 **2026-04-05**）                                                                                            |
-| 確定オッズ（延長後）                    | `artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv`（`--strict`、`missing_keys=0`）                                                                                                                         |
-| 連系補助（延長後・predictions と一致）  | `artifacts/backtest/settlement_payouts_supplement_t67_20260407.csv`（**9399** レースすべてに行あり。旧 `*_20260405.csv` は最大 **2026-03-29** で 48 レース欠け）                                                                              |
-| メタ系 TOML                             | `meta_model_t67_fsd21_*` / `unified_opt_p24_stepe_*` 等の `test_end` を **2026-04-05** に同期（**メタ CSV の再生成・`meta-model-run` は未実施であれば残タスク**）                                                                             |
-| 単体実験スクリプト                      | `run_single_race_opt_experiments.py`: `--race-date-lte` / `--race-date-gte`、Optuna `composite` / 複合重み CLI、`_summary_float` 系で型整合                                                                                                   |
-| Optuna 目的の比較実験                   | 全期間・`expected_profit` 100 trial と `composite` 100 trial（ログ・JSON は `artifacts/backtest/single_race_or_hit_optuna_*_20260405.*`）                                                                                                     |
-| 運用 OR 重み                            | `best_portfolio_config.toml` に `single_race_objective_or_hit_weight = 3520`（複合最適付近を丸め）。`get_single_race_option_presets()` が全プリセットに同値を反映                                                                             |
-| 学習窓 Optuna 100 trial（完了）         | `single_race_or_hit_optuna_train_lte20260131_composite_t100_20260407.json` / `.log`。`best_objective_or_hit_weight=3516.2479352000773`、`best_value=602.811238907727`（composite）。wall 約 **2 h 5 min**（03:32〜05:37、同一日ローカル時刻） |
-| ホールドアウト比較（学習 best vs 3520） | `single_race_opt_holdout_gte20260201_w3516_vs_w3520_20260407.json`。`race_date>=2026-02-01`、630 レース。実現利益・投資額・的中率・券枚数は **両重みで一致**（greedy の離散性）。運用 **3520 維持でよい**と判断                               |
-| 多週 shadow 判定（既定 9 週）           | 2026w06〜w14、レポート上 **候補(維持可)**（週次比較スクリプトの閾値に従う）。2026w08 は ROI・枚数で単週劣化の例として観測                                                                                                                     |
-| テスト                                  | `run_weekly_shadow_batch` 既定週範囲のユニットテスト、`test_run_single_race_opt_experiments.py`・`test_prediction_api.py` 拡張                                                                                                                |
+| 項目                                    | 内容                                                                                                                                                                                                                                                     |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 確定オッズ strict エクスポート          | `scripts/export_confirmed_odds_for_predictions.py`、タスク `analysis:export-confirmed-odds-for-predictions`                                                                                                                                              |
+| 単レース連系払戻エクスポート            | `scripts/export_settlement_payouts_supplement.py`、タスク `analysis:export-settlement-payouts-supplement`（DB `payouts` → 補助 CSV）                                                                                                                     |
+| カレンダー端（Stage1 正本）             | `configs/backtest/unified_opt_best_t67_fsd21.toml` 等の `test_end = "2026-04-05"`。旧 2026-03-29 より 1 週強延長                                                                                                                                         |
+| Stage1 再実行                           | 例: `artifacts/backtest/unified_opt_best_t67_fsd21/20260407-023107/`（`predictions.csv` ユニークレース **9399**、`race_date` 最大 **2026-04-05**）                                                                                                       |
+| 確定オッズ（延長後）                    | `artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv`（`--strict`、`missing_keys=0`）                                                                                                                                    |
+| 連系補助（延長後・predictions と一致）  | `artifacts/backtest/settlement_payouts_supplement_t67_20260407.csv`（**9399** レースすべてに行あり。旧 `*_20260405.csv` は最大 **2026-03-29** で 48 レース欠け）                                                                                         |
+| メタ系 TOML                             | `meta_model_t67_fsd21_*` / `unified_opt_p24_stepe_*` 等の `test_end` を **2026-04-05** に同期（**メタ CSV の再生成・`meta-model-run` は未実施であれば残タスク**）                                                                                        |
+| 単体実験スクリプト                      | `run_single_race_opt_experiments.py`: `--race-date-lte` / `--race-date-gte`、Optuna `composite` / 複合重み CLI、`_summary_float` 系で型整合                                                                                                              |
+| Optuna 目的の比較実験                   | 全期間・`expected_profit` 100 trial と `composite` 100 trial（ログ・JSON は `artifacts/backtest/single_race_or_hit_optuna_*_20260405.*`）                                                                                                                |
+| 運用 OR 重み                            | `best_portfolio_config.toml` に `single_race_objective_or_hit_weight = 3520`（複合最適付近を丸め）。`get_single_race_option_presets()` が全プリセットに同値を反映                                                                                        |
+| 枠連ポートフォリオ本番                  | `best_portfolio_config.toml` に `w_frame_quinella` 等（2026-04-11）。契約・進捗は `api-and-data-contract.md` §5.3・§5.3.2。要約は `results-history.md` §6.3。API は `_portfolio_params_cache` のため **TOML 変更後は再起動**（`operations-guide.md` O3） |
+| 学習窓 Optuna 100 trial（完了）         | `single_race_or_hit_optuna_train_lte20260131_composite_t100_20260407.json` / `.log`。`best_objective_or_hit_weight=3516.2479352000773`、`best_value=602.811238907727`（composite）。wall 約 **2 h 5 min**（03:32〜05:37、同一日ローカル時刻）            |
+| ホールドアウト比較（学習 best vs 3520） | `single_race_opt_holdout_gte20260201_w3516_vs_w3520_20260407.json`。`race_date>=2026-02-01`、630 レース。実現利益・投資額・的中率・券枚数は **両重みで一致**（greedy の離散性）。運用 **3520 維持でよい**と判断                                          |
+| 多週 shadow 判定（既定 9 週）           | 2026w06〜w14、レポート上 **候補(維持可)**（週次比較スクリプトの閾値に従う）。2026w08 は ROI・枚数で単週劣化の例として観測                                                                                                                                |
+| テスト                                  | `run_weekly_shadow_batch` 既定週範囲のユニットテスト、`test_run_single_race_opt_experiments.py`・`test_prediction_api.py` 拡張                                                                                                                           |
 
 ### 2026-04-07 追補: 単体レース・学習窓／ホールドアウト（詳細記録）
 
@@ -353,7 +354,8 @@ uv run task analysis:export-settlement-payouts-supplement -- \
 - [x] **メタ層の再整合**: §2026-04-07 メタ追補で実施済み（primary / stepe の `build_meta_dataset` と `meta-model-run`）
 - [x] **`check-backtest-data-readiness`**: `artifacts/monitoring/backtest_readiness_t30_window_20260407.json`（`--end-date 2026-04-05`）
 - [x] **P0-A の確定オッズ正本表記**: 正本を `full_confirmed_odds_t67_run_20260407_test_end_20260405.csv` とし、§P0-B.1・`optimization-design.md` §6.5・`strategy-and-roadmap.md`・`operations-guide.md` の例を同期した
-- [x] **バックエンド再起動**: `single_race_objective_or_hit_weight` 反映のため **API プロセスを再起動済み**（2026-04-07 記録。`_portfolio_params_cache`）
+- [x] **バックエンド再起動（OR 重み）**: `single_race_objective_or_hit_weight` 反映のため **API 再起動済み**（2026-04-07。`_portfolio_params_cache`）
+- [x] **バックエンド再起動（枠連ポートフォリオ）**: `w_frame_quinella` 等の TOML 反映のため **API 再起動済み**（2026-04-11 前後。同一キャッシュ。`operations-guide.md` O3）
 
 ## 詳細実施ログ（転記統合）
 

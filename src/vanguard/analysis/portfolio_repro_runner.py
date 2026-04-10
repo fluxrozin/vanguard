@@ -8,6 +8,7 @@ from pathlib import Path
 import pandas as pd
 import structlog
 
+from vanguard.analysis.data_loader import load_quinella_bracket_odds_for_prediction_csvs
 from vanguard.analysis.portfolio_optimizer import _params_from_dict
 from vanguard.analysis.portfolio_simulator import simulate_windows
 
@@ -39,6 +40,15 @@ def run(
     if trials_df.empty:
         msg = f"trialデータが空である: {trials_path}"
         raise ValueError(msg)
+
+    qb_odds_df = None
+    try:
+        qb_odds_df = load_quinella_bracket_odds_for_prediction_csvs(
+            (input_2024, input_2023),
+            statement_timeout_ms=120_000,
+        )
+    except Exception:
+        logger.warning("枠連オッズのロードに失敗したため再現ランナーは近似オッズで継続", exc_info=True)
 
     run_rows: list[dict[str, object]] = []
     for _, trial in trials_df.iterrows():
@@ -79,6 +89,7 @@ def run(
             results = simulate_windows(
                 {"2024_2025": input_2024, "2023_2024": input_2023},
                 params=params,
+                quinella_bracket_odds=qb_odds_df,
             )
             for window_result in results:
                 m = window_result.metrics

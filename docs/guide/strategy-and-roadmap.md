@@ -8,7 +8,7 @@
 
 1. 再現可能性: 実行時点で利用可能な情報のみを使用すること
 2. 収益性: `roi_proxy_corrected >= 1.00`
-3. 生存性: `max_drawdown >= -0.20`（単券種）/ `>= -0.30`（7 券種・**8 券種化時は M6/P4-2 で再合議**）
+3. 生存性: `max_drawdown >= -0.20`（単券種）/ `>= -0.30`（複合・**8 券種へ枠連重みを載せた後も当面この帯で監視**し、数値の改定は **T2-6** で再合議してよい）
 4. 安定性: seed・期間・券種差分で崩壊しないこと
 5. 運用性: Web UI/CLI の双方で週次運用を再現可能であること
 
@@ -17,13 +17,13 @@
 - 調教タイム系特徴量
 - 実ブローカ発注 API
 
-## 現在地（2026-04-04）
+## 現在地（2026-04-11 更新）
 
 ### サマリ
 
 - Stage1 は推論バンドル化と整合テストを完了している
 - 第2段メタは rollback 判定 2 段階化後、`shrink` を含む継続監視フェーズである
-- M3（連系拡張・**API は 8 券種**に `frame_quinella` を含む。本番ポートフォリオの **枠連重みは既定 0**）は Phase 1〜3 と a4-compare を完了し、本番設定へ反映済みである
+- M3（連系拡張・**API は 8 券種**に `frame_quinella` を含む。**2026-04-11** 本番 `best_portfolio_config.toml` に **`w_frame_quinella > 0`** を反映）は Phase 1〜3 と a4-compare を完了し、本番設定へ反映済みである
 - M1 は hard gate を撤回し、soft monitor 運用へ移行済みである
 - バックテスト・週次入力のカレンダー端を **2026-03-29** まで延長し、**DB `data_division='7'` 由来の確定オッズ**を strict（`confirmed_missing=0`）で再エクスポートしたうえで、Stage1・メタデータセット・メタ再学習（primary / stepe）を再整合した
 - 多週 shadow 監査の **CLI 省略時既定**を **2026w06〜w14**（9 週）とし、同レンジでの比較レポート上は **候補(維持可)** 等の判定を確認した（単週のみの劣化は `build_shadow_weekly_comparison_report` の閾値解釈に従う。先頭週は `predictions_meta.csv` の日付端に依存し、`operations-guide.md` §3.6 を参照）
@@ -38,6 +38,7 @@
 6. **2026w12 / w13** の週単体では戦略上の BET はあるが **的中がなく `roi_confirmed = 0`** となり、補正係数のポイント推定が **NaN** になる（実装上妥当。詳細は `operations-guide.md` §3.7）
 7. 単体レース実験の **期待対実現・連系決済**は `optimization-design.md` §6.3、`analysis:export-settlement-payouts-supplement`、および `analysis:single-race-opt-experiments` の `--with-settlement` / `--settlement-payouts-csv` に集約した
 8. **新週待機中 (P0-B)** の手順・rollback 表・任意方針は `execution-backlog.md` の P0-B 節に集約した（`status_snapshots/` の README 参照）
+9. **枠連の本番ポートフォリオ採用（2026-04-11）**: `artifacts/portfolio_opt/best_portfolio_config.toml` に **`w_frame_quinella > 0`** 等を反映。契約・進捗の英覧は `docs/spec/api-and-data-contract.md` **§5.3**、タスク正本は `docs/spec/future-work-track.md` **§4**。**API** は `_portfolio_params_cache` のため **設定変更後は再起動**が必要な場合がある（`feature-selection-protocol.md` §3.4 E）
 
 ### 残タスク（優先度順の目安）
 
@@ -67,7 +68,7 @@
 
 ### M3 連系券種と API 8 券種（進行中）
 
-- API 上は **`frame_quinella`（枠連）を含む 8 `BetType`** が定義済みである（契約・実装は `api-and-data-contract.md`）。**本番 `w_frame_quinella` 既定 0**のため、週次メタ・校正の主軸は従来の連系＋単勝複勝のままである
+- API 上は **`frame_quinella`（枠連）を含む 8 `BetType`** が定義済みである（契約・実装は `api-and-data-contract.md`）。**本番ポートフォリオ**では **枠連に正の生重み**を載せた（`best_portfolio_config.toml`、2026-04-11）。週次メタ・M3 校正の**主軸**は従来の連系＋単勝複勝のままとし、枠連専用校正は任意である
 - Phase 1〜3 と a4-compare の反映を継続する
 - 運用を継続する**各新週**で `recommended_action != stop` を確認する（`execution-backlog.md`「運用ポリシー」。未到達週の空監査は不要）
 
@@ -131,7 +132,7 @@
 ### 共通ゲート
 
 - `roi_proxy_corrected >= 1.00`
-- `max_drawdown >= -0.20`（単券種）/ `>= -0.30`（7券種）
+- `max_drawdown >= -0.20`（単券種）/ `>= -0.30`（**複合ポートフォリオ**。API は **8 `BetType`**・本番 **`best_portfolio_config.toml` に枠連の生重みあり**（2026-04-11）。数値の見直しは **T2-6** で任意タイミングに再合議してよい）
 - `n_bets >= 150`
 - seed/期間差分で崩壊しないこと
 
@@ -140,7 +141,8 @@
 - `win`: 回転率と安定性を重視
 - `show`: 下方耐性を重視
 - `wide`: 共起リスクと点数制約を重視
-- 連系券種: tail risk と集中リスクを重視
+- `frame_quinella`（枠連）: **枠番ペア**・DB `quinella_bracket`・閾値・重みは **`best_portfolio_config.toml`**（`api-and-data-contract.md` §5.3）
+- 連系券種（馬連・馬単・三連系）: tail risk と集中リスクを重視
 
 ### 運用 SLO/停止条件（要約）
 
@@ -156,7 +158,7 @@
 1. 設定: `configs/backtest/*.toml`
 2. 実行メタ: `run_meta.json`, `progress.json`
 3. 比較結果: `weekly_comparison.csv/.md`, `shadow_comparison/*.csv/.md`
-4. 文書: `strategy-and-roadmap.md`, `execution-backlog.md`, `operations-guide.md`, `system-design.md`
+4. 文書: `strategy-and-roadmap.md`, `execution-backlog.md`, `operations-guide.md`, `system-design.md`, `docs/spec/api-and-data-contract.md`（券種・ポートフォリオ契約）, `docs/spec/future-work-track.md`（P4 タスク正本）
 
 ## 運用準備チェック
 

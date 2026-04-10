@@ -1137,20 +1137,15 @@ def _run_portfolio_audit(
         calibrators = load_calibrators(Path("artifacts/models"))
 
     qb_odds_df: pd.DataFrame | None = None
-    if "race_date" in pred_df.columns:
-        try:
-            rd_series = pd.to_datetime(pred_df["race_date"], errors="coerce").dt.date
-            valid_days = rd_series.dropna()
-            if len(valid_days) > 0:
-                from vanguard.analysis.data_loader import load_quinella_bracket_odds
+    try:
+        from vanguard.analysis.data_loader import load_quinella_bracket_odds_for_prediction_dataframe
 
-                qb_odds_df = load_quinella_bracket_odds(
-                    start_date=valid_days.min().isoformat(),
-                    end_date=valid_days.max().isoformat(),
-                    statement_timeout_ms=120000,
-                )
-        except Exception:
-            logger.warning("枠連オッズ(odds)のロードに失敗したため近似オッズで継続", exc_info=True)
+        qb_odds_df = load_quinella_bracket_odds_for_prediction_dataframe(
+            pred_df,
+            statement_timeout_ms=120_000,
+        )
+    except Exception:
+        logger.warning("枠連オッズ(odds)のロードに失敗したため近似オッズで継続", exc_info=True)
 
     result = simulate_window(
         f"{week_label}_portfolio_audit",

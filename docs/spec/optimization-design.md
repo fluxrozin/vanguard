@@ -38,14 +38,16 @@
 **実装・契約（コード正本）**
 
 - API の `BetType` は **8 値**（`frame_quinella`＝枠連を含む）。列挙・UI・`payout_type` 対応は `docs/spec/api-and-data-contract.md` §5.3 を正本とする
-- `portfolio_simulator` は **`frame_quinella` 候補**を生成し得る（`w_frame_quinella > 0` かつ出馬に `bracket_number` があるとき）。**既定は `w_frame_quinella = 0`** で、週次・本番の実効ポートフォリオから枠連は除外され得る
-- 枠連オッズ・払戻は DB 上 **`quinella_bracket`**。`data_loader.load_quinella_bracket_odds` / `load_quinella_bracket_payouts`、週次監査での枠連オッズ供給、推奨スコア算出時の Plackett-Luce における枠連的中（着順馬番→枠番写像）は実装済みである
+- `portfolio_simulator` は **`frame_quinella` 候補**を生成し得る（`w_frame_quinella > 0` かつ出馬に `bracket_number` があるとき）。**本番** `best_portfolio_config.toml` では **2026-04-11** に **`w_frame_quinella = 0.12`** を採用した。モデル既定・TOML 未配置環境では `0.0` のままである
+- 枠連オッズ・払戻は DB 上 **`quinella_bracket`**。`data_loader.load_quinella_bracket_odds`・`load_quinella_bracket_payouts` がある
+- **`load_quinella_bracket_odds_for_prediction_dataframe`**（週次監査の `pred_df`）と **`load_quinella_bracket_odds_for_prediction_csvs`**（複数 OOF 予測CSV）で `race_date` の範囲を決めて枠連オッズを一括取得し、`simulate_window` / **`simulate_windows`**（`portfolio_optimizer`・`portfolio_simulator` CLI・再現・domain_guard・M3 legacy 比較等）へ **`quinella_bracket_odds`** として渡す
+- 推奨スコア算出時の Plackett-Luce における枠連的中（着順馬番→枠番写像）は実装済みである
 
 **運用上の主軸（当面）**
 
 - EV ゲート・M3 系校正・多くのバックテスト記述の**主語**は、従来どおり `win` / `show` / `wide` / `quinella` / `exacta` を中心とする
 - `trio` / `trifecta` は tail risk 管理・制約を優先する設計を維持する
-- `frame_quinella` は型・推論経路・評価で第一級だが、**重み採用（`w_frame_quinella > 0`）までは運用ゲート・再学習の必須対象外**とみなす（採用時は `future-work-track.md` §4 **T2-6** に従い閾値・`max_drawdown` 帯を再合議する）
+- `frame_quinella` は本番重みに載った。**M3 校正の主軸**は従来どおり馬連系のままとし、枠連専用校正は任意（T2-5）。**採用ゲート**（`max_drawdown` 帯の文言確定）は `future-work-track.md` §4 **T2-6** で数週間データを見て再合議してよい
 
 **中長期目標（M6 / P4-2・T2-4 残）**
 

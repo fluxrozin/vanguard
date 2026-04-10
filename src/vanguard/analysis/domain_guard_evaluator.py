@@ -10,6 +10,7 @@ from pathlib import Path
 import pandas as pd
 import structlog
 
+from vanguard.analysis.data_loader import load_quinella_bracket_odds_for_prediction_csvs
 from vanguard.analysis.portfolio_optimizer import _params_from_dict
 from vanguard.analysis.portfolio_simulator import PortfolioParams, SimulationMetrics, simulate_windows
 
@@ -108,7 +109,19 @@ def _apply_policy(tickets: pd.DataFrame, policy: str) -> pd.DataFrame:
 
 
 def run(*, params: PortfolioParams, input_2024: Path, input_2023: Path, output_path: Path) -> None:
-    base_results = simulate_windows({"2024_2025": input_2024, "2023_2024": input_2023}, params=params)
+    qb_odds_df = None
+    try:
+        qb_odds_df = load_quinella_bracket_odds_for_prediction_csvs(
+            (input_2024, input_2023),
+            statement_timeout_ms=120_000,
+        )
+    except Exception:
+        logger.warning("枠連オッズのロードに失敗したためドメインガード評価は近似オッズで継続", exc_info=True)
+    base_results = simulate_windows(
+        {"2024_2025": input_2024, "2023_2024": input_2023},
+        params=params,
+        quinella_bracket_odds=qb_odds_df,
+    )
     policies = ["baseline", "skip_month_2_9", "skip_venue_10", "decay_odds5to10_pop4to6"]
     rows: list[dict[str, object]] = []
     for wr in base_results:

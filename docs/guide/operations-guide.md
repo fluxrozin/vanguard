@@ -448,7 +448,7 @@ flowchart TD
   - `win/show/wide` の同一監査方式を確立し、券種別監査を週次比較へ組み込んだ
 - **O3（M3 券種拡張）**
   - 全7券種（`win/show/wide/quinella/exacta/trio/trifecta`）運用へ移行した
-  - API の `BetType` には **枠連** `frame_quinella` を追加済み（`w_frame_quinella` 既定 0・候補生成は P4-2 T2-3）
+  - API の `BetType` には **枠連** `frame_quinella` を含む。本番 `best_portfolio_config.toml` では **2026-04-11** に **`w_frame_quinella > 0`** を反映した（詳細は `api-and-data-contract.md` §5.3）。限定リリース時の枠連枚数は **`VANGUARD_LIMITED_RELEASE_MAX_FRAME_QUINELLA_TICKETS`**（**既定 1**）で上書き可能である
   - `best_portfolio_config.toml` を本番反映し、DD 許容を `-0.30` 基準で運用する
   - `recommended_action != stop` 連続週を条件に **P4-1（多モデルアンサンブル）**の着手可否を判定する（旧 P2-4 の週次比較ログは `execution-backlog.md` を参照）
 - **O4（M4 高分散券種研究）**

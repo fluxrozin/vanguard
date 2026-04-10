@@ -55,22 +55,22 @@
 ### 4.0a T2-1 データ調査（枠連・着手記録）
 
 - **証跡**: [`docs/analysis/evidence/p42_t2_frame_quinella_db_survey_20260410.md`](../analysis/evidence/p42_t2_frame_quinella_db_survey_20260410.md)（`payouts.payout_type` の実測・**枠連 = `quinella_bracket`** 同定、既存ローダギャップ）。
-- **状態**: **払戻キーは確定**（2026-04-10 DB スキャン）。**枠連オッズの格納先は確定**（同一証跡 §3）。**T2-2〜T2-3**（候補・オッズ・週次供給・推奨スコア枠連対応等）は実装済み。**残り**は運用重み（`w_frame_quinella`）・**T2-4** 文書の全面対称化・**T2-6** 閾値再合議等である。
+- **状態**: **払戻キーは確定**（2026-04-10 DB スキャン）。**枠連オッズの格納先は確定**（同一証跡 §3）。**T2-2〜T2-3**（候補・オッズ・週次供給・推奨スコア枠連対応等）は実装済み。**本番 `w_frame_quinella`** は **2026-04-11** `best_portfolio_config.toml` に反映済み。**残り**は **T2-4** 文書の全面対称化・**T2-6** 閾値のデータ駆動再合議等である。
 
 ### 4.1 背景と現状差分
 
-- JRA の発売 8 券種のうち、API の `BetType` は **8 値**（`frame_quinella` を含む）。**枠連の購入候補生成**（`portfolio_simulator`・オッズ結合）は **T2-3 実装済み**（`w_frame_quinella` 既定 0 で本命運用は未）。
+- JRA の発売 8 券種のうち、API の `BetType` は **8 値**（`frame_quinella` を含む）。**枠連の購入候補生成**（`portfolio_simulator`・オッズ結合）は **T2-3 実装済み**。**本番** `best_portfolio_config.toml` では **2026-04-11** に **`w_frame_quinella > 0`** を採用した（詳細は `api-and-data-contract.md` §5.3）。
 - `docs/spec/optimization-design.md` §4.1 は **2026-04-10** 時点で**コード・契約と整合**するよう更新済みである（API 8 券種・枠連の実装位置・当面の運用主軸・T2-6 との関係を明示）。**T2-4 の残り**は、目的関数・監査・TOML を **8 券種対称**に近づける全面改稿と、`bet_recommendation_score` の再検討である。
 
 ### 4.2 タスク一覧
 
 1. ~~**T2-1 データ調査**~~: **完了（払戻＋オッズ同定）**（§4.0a・`p42_*` §1〜§3）。枠連払戻・枠連オッズはいずれも DB 上 **`quinella_bracket`**。
-2. ~~**T2-2 契約**~~: **型・列挙・見送りコード・評価突合せまで実装済み**（`BetType=frame_quinella`・`FRAME_QUINELLA_EV_BELOW_THRESHOLD`・`prediction_evaluation_service` の `quinella_bracket` 分離・`api-and-data-contract.md`）。**残り**は **`w_frame_quinella` 本番採用**と **T2-6** 閾値再合議である。
-3. **T2-3 推論・校正**: **`portfolio_simulator` に枠連候補生成**・**`data_loader.load_quinella_bracket_odds`**・**`simulate_window(..., quinella_bracket_odds=...)`** まで実装済み。週次監査は DB から枠連オッズを読み込み**優先**し、欠損ペアは従来の単勝由来近似にフォールバックする。券種別 `frame_quinella` 専用校正は任意。
+2. ~~**T2-2 契約**~~: **型・列挙・見送りコード・評価突合せまで実装済み**（`BetType=frame_quinella`・`FRAME_QUINELLA_EV_BELOW_THRESHOLD`・`prediction_evaluation_service` の `quinella_bracket` 分離・`api-and-data-contract.md`）。~~**`w_frame_quinella` 本番採用**~~: **2026-04-11** `best_portfolio_config.toml` 反映済み。**残り**は **T2-6** 閾値のデータに基づく再合議（任意タイミング）である。
+3. **T2-3 推論・校正**: **`portfolio_simulator` に枠連候補生成**・**`load_quinella_bracket_odds`**・**`simulate_window(..., quinella_bracket_odds=...)`** まで実装済み。週次監査は **`load_quinella_bracket_odds_for_prediction_dataframe`** で日付範囲を決めてロードする。オフラインの **`simulate_windows`**（`portfolio_optimizer`・`portfolio_repro_runner`・`domain_guard_evaluator`・`run_m3_calibration_optimization` の legacy 比較・`portfolio_simulator` CLI）は **`load_quinella_bracket_odds_for_prediction_csvs`** で OOF 等の `race_date` 範囲を決め、同引数に渡す。いずれも欠損ペアは従来の単勝由来近似にフォールバックする。券種別 `frame_quinella` 専用校正は任意。
 4. **T2-4 最適化設計**: ~~**§4.1・§6.3 を実装整合**~~（2026-04-10）。**残り**: 目的関数・監査・設定 TOML の **8 券種対称**化と、`bet_recommendation_score` の合成（`prediction_service`）を 8 券種前提で再検討する。
 5. **T2-5 バックテスト・決済**: **`load_quinella_bracket_payouts`** で DB から枠連払戻を取得可能。`run_single_race_opt_experiments` の補助 CSV 説明に **`quinella_bracket`** を明示（補助 CSV 自体は `p42_*` §3.3 のとおり既に出力対象）。**任意の残り**: M3 校正データセットへの枠連列拡張・週次 `train_all` への接続。
-6. **T2-6 採用ゲート**: `strategy-and-roadmap.md` の「7 券種」表記を **8 券種**へ移行する際の `max_drawdown` 閾値等を再合議する。
-7. **T2-7 証跡**: 移行前後の shadow 複数週比較を evidence に保存する。
+6. **T2-6 採用ゲート**: `strategy-and-roadmap.md` の North Star・採用ゲートを **8 `BetType`・本番枠連重みあり**（2026-04-11）に同期済みである。**`max_drawdown` 等の数値そのものの改定**は、データを見たうえで **任意タイミングに再合議**してよい（旧「7 券種」ラベルからの整理は完了扱い）。
+7. **T2-7 証跡**: 枠連重み**前後**の **多週 shadow 比較**を `docs/analysis/evidence/` に残すのは**任意**である（`results-history.md` §6.3 の要約で足りる運用でもよい）。
 
 ---
 
