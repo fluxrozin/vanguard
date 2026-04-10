@@ -4,8 +4,8 @@
 
 ## 1. 探索チャネル（優先順）
 
-1. **Optuna または離散グリッド**（**主**）: オフラインで `profitability_runner` を同一 `period`・同一特徴フラグに固定し、`[model]` の `ensemble_lgbm_weight`・`ensemble_catboost_share_of_secondary`・`ensemble_include_xgboost` を振る。実行コストが大きいため、**まず狭いグリッド**（例: `ensemble_lgbm_weight` を 0.5〜0.98、3 脚時は `ensemble_catboost_share_of_secondary` を 0.3〜0.7）から始める。
-2. **週次セレクタによる自動比率切替**（**将来**）: 本番安定性・説明責任のコストが高いため、**T1-7 受入ゲート**とセットで別途設計する。T1-4 の第一歩では必須としない。
+1. **Optuna または離散グリッド**（**主・P4-1 で完了扱い**）: オフラインで `profitability_runner` を同一 `period`・同一特徴フラグに固定し、`[model]` の `ensemble_lgbm_weight`・`ensemble_catboost_share_of_secondary`・`ensemble_include_xgboost` を振る。実行コストが大きいため、**まず狭いグリッド**（例: `ensemble_lgbm_weight` を 0.5〜0.98、3 脚時は `ensemble_catboost_share_of_secondary` を 0.3〜0.7）から始める。軽量な LGBM 重みスクリーニングは `uv run task analysis:screening-ensemble`（`scripts/screening_ensemble.py`）を参照する。
+2. **週次セレクタによる自動比率切替**（**P4-1 スコープ外**）: 本番安定性・説明責任のコストが高いため、**T1-7 受入ゲート**とセットで別途設計する。**P4-1 トラック完了後**の **M6-1 フォロー**または新項目とする（`future-work-track.md` §3.3）。
 
 ## 2. 目的関数（Stage A / Stage B）
 
@@ -28,6 +28,7 @@
 
 ## 5. 改訂履歴
 
-| 日付       | 内容                        |
-| ---------- | --------------------------- |
-| 2026-04-11 | 初版（T1-4 方針を確定記録） |
+| 日付       | 内容                                                                                                     |
+| ---------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-04-11 | 初版（T1-4 方針を確定記録）                                                                              |
+| 2026-04-11 | 探索チャネル 1 に `analysis:screening-ensemble` を追記。チャネル 2 を P4-1 スコープ外と明記（§3.3 整合） |

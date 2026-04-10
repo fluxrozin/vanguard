@@ -8,7 +8,7 @@
 
 1. 再現可能性: 実行時点で利用可能な情報のみを使用すること
 2. 収益性: `roi_proxy_corrected >= 1.00`
-3. 生存性: `max_drawdown >= -0.20`（単券種）/ `>= -0.30`（複合・**8 券種へ枠連重みを載せた後も当面この帯で監視**し、数値の改定は **T2-6b** で再合議してよい）
+3. 生存性: `max_drawdown >= -0.20`（単券種）/ `>= -0.30`（複合・**8 券種へ枠連重みを載せた後も当面この帯で監視**し、帯の改定は [`p42_t2_6b_adoption_gate_numeric_closure_20260411.md`](../analysis/evidence/p42_t2_6b_adoption_gate_numeric_closure_20260411.md) の手順で合議する）
 4. 安定性: seed・期間・券種差分で崩壊しないこと
 5. 運用性: Web UI/CLI の双方で週次運用を再現可能であること
 
@@ -79,7 +79,7 @@
 
 ### M6 中長期拡張（計画・P4）
 
-- **M6-1**: P4-1 多モデルアンサンブル（LGBM 主軸 + XGBoost + CatBoost）と合成比率最適化（**旧 P2-4 の CatBoost 脚・バンドル課題を包含**）
+- **M6-1**: P4-1 多モデルアンサンブル（LGBM 主軸 + XGBoost + CatBoost）と**オフライン**合成比率探索（**旧 P2-4 の CatBoost 脚・バンドル課題を包含**）。**2026-04-11** に **P4-1 トラックを完了**（`future-work-track.md` §3.3・`p41_p4_1_track_closure_20260411.md`）。**週次での比率自動セレクタ**は未着手（M6-1 フォローまたは別計画）
 - **M6-2**: P4-2 JRA **8 券種**を第一級に据えた推奨・最適化（API・`optimization-design`・ポートフォリオの再中心付け）
 - **M6-3**: P4-3 再学習プロトコルのチェックリスト化とバッチ化（`operations-guide` との統合）
 - **M6-4**: P4-4 テキスト特徴の**列単位** ablation / 採否（グループ一括からの移行）
@@ -135,7 +135,7 @@
 ### 共通ゲート
 
 - `roi_proxy_corrected >= 1.00`
-- `max_drawdown >= -0.20`（単券種）/ `>= -0.30`（**複合ポートフォリオ**。API は **8 `BetType`**・本番 **`best_portfolio_config.toml` に枠連の生重みあり**（2026-04-11）。数値の見直しは **T2-6b** で任意タイミングに再合議してよい）
+- `max_drawdown >= -0.20`（単券種）/ `>= -0.30`（**複合ポートフォリオ**。API は **8 `BetType`**・本番 **`best_portfolio_config.toml` に枠連の生重みあり**（2026-04-11）。帯の見直しは [`p42_t2_6b_adoption_gate_numeric_closure_20260411.md`](../analysis/evidence/p42_t2_6b_adoption_gate_numeric_closure_20260411.md) の手順で合議する）
 - `n_bets >= 150`
 - seed/期間差分で崩壊しないこと
 

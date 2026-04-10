@@ -317,7 +317,7 @@
 
 - ~~**T2-4b（オフラインコア）**~~: **完了**（2026-04-11）— `portfolio_optimizer` が枠連を Optuna 探索に含め、`portfolio_trials.csv` に窓×券種の監査列を付与する。`portfolio_repro_runner` が CSV から平面パラメータを復元する。~~**T2-4b（正本用語）**~~: **主要 spec は 8 `BetType` に整合済み**（`future-work-track.md` §4.0a）。**`bet_recommendation_score` は本節 §5.7 どおり 8 券種・枠連写像込みで実装済み**である
 - **T2-5 任意の残り**: M3 校正データセット（`build_m3_calibration_dataset`）への枠連列・週次 `train_all` への接続
-- **T2-6b**: `strategy-and-roadmap.md` の採用ゲート（例: `max_drawdown` 帯）の**数値**をデータを見て再合議（**当面は既存 `-0.30` 等で監視継続**し、数週間の週次・券種別メトリクスを見て調整してよい）。ラベル・8 券種文言の同期は完了扱い
+- ~~**T2-6b**~~: **完了**（2026-04-11）— 当面 **`-0.20` / `-0.30`** 維持と、帯変更時の合議・spec 同期手順は [`p42_t2_6b_adoption_gate_numeric_closure_20260411.md`](../analysis/evidence/p42_t2_6b_adoption_gate_numeric_closure_20260411.md) を正本とする（`future-work-track.md` §4.3）
 - ~~**T2-7**~~: **完了**（2026-04-11）— 個票は不要。週次 `metrics_by_bet_type`・多週 shadow（`operations-guide.md` §3.6）と `results-history.md` §6.3 を正本とする（`p42_t2_7_frame_quinella_monitoring_closure_20260411.md`）
 
 ### 5.4 UI フォールバック規約
