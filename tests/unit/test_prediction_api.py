@@ -1701,6 +1701,44 @@ def test_ticket_is_hit_for_ranking_combo_bets() -> None:
     assert prediction_service._ticket_is_hit_for_ranking(wide, rank) is True
 
 
+def test_ticket_is_hit_for_ranking_frame_quinella_uses_bracket_map() -> None:
+    """枠連は馬番着順と馬番→枠番対応から的中する。マップ無しでは偽であること。"""
+    rank = [2, 1, 3, 4]
+    horse_to_bracket = {1: 5, 2: 3, 3: 1, 4: 2}
+    fq = PredictionTicket(
+        race_id="r",
+        horse_number=3,
+        horse_name="枠3",
+        horse_number_2=5,
+        horse_name_2="枠5",
+        bet_type="frame_quinella",
+        confidence=0.1,
+        expected_return_index=1.0,
+        recommended_bet_unit=100,
+    )
+    assert prediction_service._ticket_is_hit_for_ranking(fq, rank) is False
+    assert prediction_service._ticket_is_hit_for_ranking(fq, rank, horse_to_bracket=horse_to_bracket) is True
+    fq_miss = fq.model_copy(update={"horse_number": 1, "horse_number_2": 2})
+    assert prediction_service._ticket_is_hit_for_ranking(fq_miss, rank, horse_to_bracket=horse_to_bracket) is False
+
+
+def test_race_win_probs_cover_tickets_skips_frame_quinella_numbers() -> None:
+    """枠連の番号は枠番のため、勝率辞書の馬番キーとの一致を要求しないこと。"""
+    probs = {1: 0.5, 2: 0.5}
+    fq = PredictionTicket(
+        race_id="r",
+        horse_number=7,
+        horse_name="枠7",
+        horse_number_2=8,
+        horse_name_2="枠8",
+        bet_type="frame_quinella",
+        confidence=0.1,
+        expected_return_index=1.0,
+        recommended_bet_unit=100,
+    )
+    assert prediction_service._race_win_probs_cover_tickets(probs, [fq]) is True
+
+
 def test_portfolio_p_at_least_one_hit_independent_approx() -> None:
     """券間独立近似の P(少なくとも1枚的中)=1-Π(1-p) であること."""
     t1 = PredictionTicket(

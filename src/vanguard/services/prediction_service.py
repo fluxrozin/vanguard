@@ -2032,6 +2032,7 @@ def _build_prediction_payload(
             tickets=tickets,
             fallback_used=fallback_used,
             race_win_probs=race_wp_for_rating,
+            horse_to_bracket=_horse_to_bracket_from_race_detail(detail),
         )
         return PredictionResultPayload(
             race_id=detail.race_id,
@@ -2236,6 +2237,7 @@ def _build_prediction_payload(
         tickets=tickets,
         fallback_used=fallback_used,
         race_win_probs=_win_probabilities_by_horse_from_race_detail(detail),
+        horse_to_bracket=_horse_to_bracket_from_race_detail(detail),
     )
     return PredictionResultPayload(
         race_id=detail.race_id,
@@ -2427,6 +2429,17 @@ _BET_RATING_W_RISK = 0.30
 _BET_RATING_MC_SAMPLES = 512
 
 
+def _horse_to_bracket_from_race_detail(detail: RaceDetail) -> dict[int, int]:
+    """出馬表から馬番→枠番の対応を得る (Plackett-Luce 着順から枠連的中判定に用いる)."""
+    out: dict[int, int] = {}
+    for e in detail.entries:
+        hn = int(e.horse_number)
+        bn = int(e.bracket_number)
+        if hn > 0 and bn > 0:
+            out[hn] = bn
+    return out
+
+
 def _win_probabilities_by_horse_from_race_detail(detail: RaceDetail) -> dict[int, float]:
     """単勝オッズの逆数正規化で、各馬の勝率(周辺)を推定する.
 
@@ -2459,8 +2472,13 @@ def _race_win_probs_cover_tickets(
     race_win_probs: dict[int, float],
     tickets: Sequence[PredictionTicket],
 ) -> bool:
-    """ポートフォリオに登場する全馬番が勝率辞書に含まれること。"""
+    """ポートフォリオに登場する全馬番が勝率辞書に含まれること.
+
+    ``frame_quinella`` の ``horse_number`` / ``horse_number_2`` は枠番であるため検査対象外とする。
+    """
     for t in tickets:
+        if t.bet_type == "frame_quinella":
+            continue
         nums = [t.horse_number]
         if t.horse_number_2 is not None:
             nums.append(t.horse_number_2)
@@ -2528,7 +2546,12 @@ def _sample_plackett_luce_ranking(
     return ranking
 
 
-def _ticket_is_hit_for_ranking(ticket: PredictionTicket, rank: list[int]) -> bool:
+def _ticket_is_hit_for_ranking(
+    ticket: PredictionTicket,
+    rank: list[int],
+    *,
+    horse_to_bracket: dict[int, int] | None = None,
+) -> bool:
     """確定着順 ``rank`` (先頭が1着) に対する的中判定。複勝・ワイドは3着以内。"""
     if not rank:
         return False
@@ -2544,8 +2567,15 @@ def _ticket_is_hit_for_ranking(ticket: PredictionTicket, rank: list[int]) -> boo
     if ticket.bet_type == "wide":
         return ticket.horse_number in top3 and hn2 in top3
     if ticket.bet_type == "frame_quinella":
-        # 枠連は枠番と着順馬番の対応が必要。T2-3 で枠マップを渡すまで Plackett-Luce 的中は常に偽とする。
-        return False
+        if not horse_to_bracket or len(top2) < 2:
+            return False
+        b_first = horse_to_bracket.get(top2[0])
+        b_second = horse_to_bracket.get(top2[1])
+        if b_first is None or b_second is None:
+            return False
+        brackets_finish = sorted((b_first, b_second))
+        brackets_ticket = sorted((ticket.horse_number, hn2))
+        return brackets_finish == brackets_ticket
     if ticket.bet_type == "quinella":
         return len(top2) >= 2 and {top2[0], top2[1]} == {ticket.horse_number, hn2}
     if ticket.bet_type == "exacta":
@@ -2580,6 +2610,7 @@ def _portfolio_metrics_plackett_mc(
     p_any_override: float | None,
     rng: random.Random,
     n_samples: int = _BET_RATING_MC_SAMPLES,
+    horse_to_bracket: dict[int, int] | None = None,
 ) -> tuple[float, float, float]:
     """Plackett-Luce 着順シミュレーションによる合計損益の平均・標準偏差と P(1枚以上).
 
@@ -2593,7 +2624,7 @@ def _portfolio_metrics_plackett_mc(
         total_p = 0.0
         any_hit = False
         for t in tickets:
-            hit = _ticket_is_hit_for_ranking(t, rank)
+            hit = _ticket_is_hit_for_ranking(t, rank, horse_to_bracket=horse_to_bracket)
             if hit:
                 any_hit = True
             total_p += _ticket_profit_jpy_given_hit(t, hit)
@@ -2674,6 +2705,7 @@ def _compute_bet_recommendation_rating(
     tickets: Sequence[PredictionTicket],
     fallback_used: bool,
     race_win_probs: dict[int, float] | None = None,
+    horse_to_bracket: dict[int, int] | None = None,
 ) -> BetRecommendationRating:
     """採用チケットからレース単位の総合スコア(100点)と星(5段階)を算出する.
 
@@ -2709,6 +2741,7 @@ def _compute_bet_recommendation_rating(
             norm_probs,
             p_any_override=p_any_override,
             rng=rng,
+            horse_to_bracket=horse_to_bracket,
         )
     else:
         ev_total, std_total, _ = _portfolio_profit_mean_std_indep_approx(tickets)

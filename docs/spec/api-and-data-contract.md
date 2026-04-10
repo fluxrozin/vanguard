@@ -278,16 +278,16 @@
 
 **現行 API / OpenAPI** の `PredictionTicket.bet_type` は **8 値**（下表「API `bet_type`」列）。**枠連**は `frame_quinella` として**列挙に含まれる**（重み既定 0・候補生成は T2-3）。
 
-| JRA（日本語） | API `bet_type` | `payouts.payout_type` | `odds.odds_type`（参考） |
-| ------------- | -------------- | ----------------------- | ------------------------ |
-| 単勝          | `win`          | `win`                   | `win`                    |
-| 複勝          | `show`         | `place`                 | `place`                  |
-| **枠連**      | **`frame_quinella`** | **`quinella_bracket`** | **`quinella_bracket`**（枠番ペア） |
-| 馬連          | `quinella`     | `quinella`（および JV 側 `umaren` 等の別名は `data_loader` 正本） | `quinella` |
-| ワイド        | `wide`         | `wide`                  | `wide`                   |
-| 馬単          | `exacta`       | `exacta`                | `exacta`                 |
-| 三連複        | `trio`         | `trio`                  | **本テーブルには通常投入しない**（`docs_jvstable/database/tables-odds.md` 正本） |
-| 三連単        | `trifecta`     | `trifecta`              | 同上                     |
+| JRA（日本語） | API `bet_type`       | `payouts.payout_type`                                             | `odds.odds_type`（参考）                                                         |
+| ------------- | -------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 単勝          | `win`                | `win`                                                             | `win`                                                                            |
+| 複勝          | `show`               | `place`                                                           | `place`                                                                          |
+| **枠連**      | **`frame_quinella`** | **`quinella_bracket`**                                            | **`quinella_bracket`**（枠番ペア）                                               |
+| 馬連          | `quinella`           | `quinella`（および JV 側 `umaren` 等の別名は `data_loader` 正本） | `quinella`                                                                       |
+| ワイド        | `wide`               | `wide`                                                            | `wide`                                                                           |
+| 馬単          | `exacta`             | `exacta`                                                          | `exacta`                                                                         |
+| 三連複        | `trio`               | `trio`                                                            | **本テーブルには通常投入しない**（`docs_jvstable/database/tables-odds.md` 正本） |
+| 三連単        | `trifecta`           | `trifecta`                                                        | 同上                                                                             |
 
 **命名の理由（枠連）**: 馬連が API 上 `quinella` を占有しているため、**別キー**が必要である。DB・JV 系の慣習名 **`quinella_bracket`**（払戻・オッズ・`post_ticket_pools`）と 1 対 1 で対応させる API 値として、**`frame_quinella`**（枠＝ bracket、連勝式の quinella 型）を第一候補とする。実装 PR 前に別名へ変える場合は本表と `future-work-track.md` §4 を同時更新すること。
 
@@ -299,7 +299,7 @@
 
 **実装済み（T2-2）**: `BetType`・`NoBetReasonCode`・OpenAPI 列挙・`bet-types.ts`・§5.2 / §5.3 の列挙。
 
-**未着手**: `portfolio_simulator` での枠連候補生成・`data_loader` からの `quinella_bracket` オッズ結合・`PortfolioParams.w_frame_quinella` を正の運用にする TOML 更新・`strategy-and-roadmap.md` の 8 券種中心表記移行（T2-4）等。
+**一部実装（T2-3）**: `portfolio_simulator`・`load_quinella_bracket_odds`・週次の `bracket_number` / 枠連オッズ供給。**一部実装（T2-5）**: `load_quinella_bracket_payouts`（枠連払戻・枠番ペア）。**未着手**: `w_frame_quinella` を正とする TOML 運用・`strategy-and-roadmap.md` の 8 券種中心表記（T2-4）等。
 
 ### 5.4 UI フォールバック規約
 
@@ -375,8 +375,8 @@ OpenAPI 上の正本は `/openapi.json` の `RealtimeMlDiagnostics` スキーマ
 算出の概要（詳細はサーバー実装 `prediction_service._compute_bet_recommendation_rating` を正とする）:
 
 1. **期待利益・ばらつき・少なくとも1枚的中確率**を 0〜1 に正規化し、重み付きで合成したうえで内部スケール（1〜5）へ写像し、100 点化する。
-2. **着順の結合**は Plackett-Luce を用い、モンテカルロで合計損益の平均・標準偏差および的中有無を推定する。
-3. **勝率（周辺）のソース**: リアルタイム ML で当該リクエストの候補が生成された場合は **ML 出力をレース内で正規化した勝率**、それ以外は **出馬表単勝オッズの逆数正規化**である。チケットの全馬番が辞書に載らない等で Plackett-Luce が使えないときは **券間独立近似**にフォールバックする。
+2. **着順の結合**は Plackett-Luce を用い、モンテカルロで合計損益の平均・標準偏差および的中有無を推定する。**枠連**はシミュレーション着順の 1・2 着**馬番**を出馬表の **馬番→枠番**で写し、チケットの枠番ペア（順不同）と突合せる。
+3. **勝率（周辺）のソース**: リアルタイム ML で当該リクエストの候補が生成された場合は **ML 出力をレース内で正規化した勝率**、それ以外は **出馬表単勝オッズの逆数正規化**である。チケットの全馬番が辞書に載らない等で Plackett-Luce が使えないときは **券間独立近似**にフォールバックする。**枠連**チケットの番号は枠番のため、上記「全馬番カバー」判定の対象外である。
 4. **単勝のみかつ採用馬番が互いに異なる**とき、「少なくとも1枚的中」の確率は排他的和 **min(1, Σp_i)** で厳密化し、期待値・ばらつきは引き続きシミュレーション値とする。
 5. **フォールバック経由**（`fallback_used=true` 等で定義される控えめ補正が掛かる場合）は内部スケールを 1 段下げ、星 1 段相当の保守的な補正とする。
 

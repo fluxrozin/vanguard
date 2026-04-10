@@ -140,7 +140,8 @@ def _parse_args() -> argparse.Namespace:
         default=None,
         help=(
             "連系払戻の補助 CSV (列: race_id,payout_type,horse_numbers,payout_amount)。"
-            "馬番は 3-5 や 3-5-7 形式。payout_type は wide / quinella / exacta / trio / trifecta 等 (DB と同形)"
+            "馬番・枠番は 3-5 や 3-5-7 形式。payout_type は wide / quinella / quinella_bracket / "
+            "exacta / trio / trifecta 等 (DB と同形)。枠連は quinella_bracket (枠番ペア)"
         ),
     )
     parser.add_argument(

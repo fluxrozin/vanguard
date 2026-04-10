@@ -166,13 +166,22 @@ def _prepare_predictions_for_bet_type_processing(predictions_week_path: Path) ->
                 db_df = load_race_entries(start_date=start_date, end_date=end_date, statement_timeout_ms=120000)
                 if not db_df.empty:
                     supplement = db_df[
-                        ["race_id", "horse_number", "odds", "post_final_position", "popularity", "grade_cd"]
+                        [
+                            "race_id",
+                            "horse_number",
+                            "odds",
+                            "post_final_position",
+                            "popularity",
+                            "grade_cd",
+                            "bracket_number",
+                        ]
                     ].rename(
                         columns={
                             "odds": "odds_actual",
                             "post_final_position": "post_final_position_actual",
                             "popularity": "popularity_actual",
                             "grade_cd": "grade_cd_actual",
+                            "bracket_number": "bracket_number_actual",
                         }
                     )
                     out = _normalize_prediction_keys(out)
@@ -197,6 +206,12 @@ def _prepare_predictions_for_bet_type_processing(predictions_week_path: Path) ->
                         out["popularity"] = pd.to_numeric(out.get("popularity_actual"), errors="coerce")
                     if "grade_cd" not in out.columns:
                         out["grade_cd"] = out.get("grade_cd_actual")
+
+                    bn_actual = pd.to_numeric(out.get("bracket_number_actual"), errors="coerce")
+                    if "bracket_number" in out.columns:
+                        out["bracket_number"] = pd.to_numeric(out["bracket_number"], errors="coerce").fillna(bn_actual)
+                    else:
+                        out["bracket_number"] = bn_actual
 
     # 最後の保険として、target_win があれば 1着 / 非1着の疑似順位を補完する
     if "post_final_position" not in out.columns:
@@ -1121,7 +1136,29 @@ def _run_portfolio_audit(
     if calibrators is None:
         calibrators = load_calibrators(Path("artifacts/models"))
 
-    result = simulate_window(f"{week_label}_portfolio_audit", pred_df, params, calibrators=calibrators)
+    qb_odds_df: pd.DataFrame | None = None
+    if "race_date" in pred_df.columns:
+        try:
+            rd_series = pd.to_datetime(pred_df["race_date"], errors="coerce").dt.date
+            valid_days = rd_series.dropna()
+            if len(valid_days) > 0:
+                from vanguard.analysis.data_loader import load_quinella_bracket_odds
+
+                qb_odds_df = load_quinella_bracket_odds(
+                    start_date=valid_days.min().isoformat(),
+                    end_date=valid_days.max().isoformat(),
+                    statement_timeout_ms=120000,
+                )
+        except Exception:
+            logger.warning("枠連オッズ(odds)のロードに失敗したため近似オッズで継続", exc_info=True)
+
+    result = simulate_window(
+        f"{week_label}_portfolio_audit",
+        pred_df,
+        params,
+        calibrators=calibrators,
+        quinella_bracket_odds=qb_odds_df,
+    )
     metrics_by_bet_type = compute_metrics_by_bet_type(result.tickets)
 
     output_dir = Path("artifacts/monitoring/mvp_weekly")
