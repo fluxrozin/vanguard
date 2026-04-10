@@ -181,9 +181,29 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 ### P2（運用強化）
 
 - `P2-4`: **P4-1 に統合**（旧タイトル: CatBoost アンサンブル推論バンドル設計）。CatBoost 単脚の切り分けログは本書「詳細実施ログ」内の **P2-4** 見出しを参照。今後の実装・比率最適化・XGB 追加は `docs/spec/future-work-track.md` §3 の **T1-x** のみを正本とする
-- `P2-6`: `single_race_opt` 運用仕上げ（進行中）
-- `P2-7`: `single_race_opt` 専用予測モデル再最適化（進行中）
+- `P2-6`: **`single_race_opt` 運用仕上げ（完了・2026-04-11 正本同期）**。実装・プリセット外部化・監査ログは完了済みである。手順・Step チェックの転記は `docs/analysis/evidence/archive/next-actions.md` §P2-6（全 Step 済）および `docs/analysis/evidence/single-race-mode-integration-20260331.md`。`operations-guide.md`（単体モード監査）と `docs/spec/webui-guide.md`（`strategy_mode`・プリセット正本）と矛盾しないことを正本とする
+- `P2-7`: **専用予測モデル再最適化 — Step1〜4・オフライン検証は完了**。残るのは **Step5（段階導入の運用証跡）**のみである。実装・コマンド・週次 JSON 記録の正本は `docs/analysis/evidence/single-race-step5-rollout-prep-20260331.md`。**新週ごとの必須化はしない**が、`milp` 等を評価するときは下記 **P2-7.1** を実施し、判定を 1 行でも evidence に残す
 - `P2-8`: UI 分前バケット + オッズ帯補正の運用化（完了）
+
+#### P2-7.1 Step5 運用チェックリスト（`single_race_opt` 段階導入）
+
+**目的**: `long_horizon` への副作用なく、`selector_mode`（例: `milp`）の効果を週次成果物で追跡する。`P0-A` の週次パイプラインと**同じ `week-label`**でよい。
+
+1. [ ] 週次パイプラインに `--single-race-selector-mode <greedy|milp>` を付けて実行する（primary/shadow の TOML は P0-B.1 と同様）
+2. [ ] `mvp_weekly/<week>.json` の `single_race_opt_monitoring.selector_mode` が投入値と一致することを確認する
+3. [ ] API 実運用で `single_race_opt` を試す場合は `strategy_summary.strategy_mode`・`objective_score`・ログの `selector_mode` / `expected_profit_*` / `gate_reasons` を記録する
+4. [ ] `uv run task analysis:validate-single-race-shadow-guardrails -- ...` で `long_horizon` 側の回帰が許容内であることを確認し、出力 JSON のパスを evidence に残す（閾値例: `operations-guide.md` §3.6・`next-actions.md` §P3-5 Step5-4 のテンプレ）
+5. [ ] 継続・保留・巻き戻しの判断を `docs/analysis/evidence/` の既存メモに追記するか、本書の rollback 表近傍に 1 行メモする
+
+```bash
+# 例: P0-B.1 の week-label / TOML をそのまま流用（selector のみ追加）
+uv run task analysis:run-weekly-pipeline -- \
+  --week-label "2026w15" \
+  --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
+  --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" \
+  --single-race-selector-mode milp \
+  --count-for-cg1
+```
 
 #### P2 再開条件（共通）
 
@@ -192,15 +212,16 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 
 ### P3（研究）
 
-- `P3-3`: 30+ オッズ帯スリッページ再調整（進行中）
-- `P3-4`: 全カラム探索 第2波（進行中）
-- `P3-5`: 蒸留・単一モデル化（進行中）
+- `P3-3`: 30+ オッズ帯スリッページ再調整（**進行中**・データ駆動）。証跡の起点: `docs/analysis/evidence/phase45/slippage-30plus-recalibration-20260330.md`。コマンド索引は本書「詳細実験コマンド索引」の `analyze_slippage.py` を参照する
+- `P3-4`: 全カラム探索 **第2波バッチは完了**（2026-03-31 実施）。**結論**: shadow では主系との差分がほぼなく、13 週比較では再現性不足のため**主系昇格は保留・現状維持**とする。詳細は本書「詳細実施ログ」**P3-4** および `docs/analysis/evidence/phase45/full-column-wave2-t67-20260331.md`。**再開**は新仮説・特徴・週レンジ・合議で別途切り出す
+- `P3-5`: **運用採用ラインは完了**（`teacher_aux_blend + dynamic weight` の週次接続・監査は **P3-6 完了**に含む）。**当初スコープの「単一モデルで primary 相当を全面再現」**は未達であり、pure-student 純化は **No-Go** とした。**補助分類器依存の追加削減**は任意の研究ペンディング（詳細ログは本書 **P3-5**、`docs/analysis/evidence/archive/next-actions.md` §P3-5）
 - `P3-6`: 可変重み + 監査強化（完了）
 
 #### P3 重点監視
 
-- `P3-5` は pure-student 系を No-Go とし、`teacher_aux_blend + dynamic weight` を維持する
+- 本番運用は **`teacher_aux_blend + dynamic weight`（P3-6）** を正とし、pure-student 系は採用しない
 - `P3-6` は `mean_n_bets_ratio >= 0.5` と `additional_stop_weeks <= 0` を監査基準とする
+- `P3-5` の「単一モデル純化」を再開するときは `next-actions.md` §P3-5 の再開条件に従う
 
 ### P4（中長期・設計拡張）
 
@@ -214,7 +235,7 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 | `P4-4` | テキスト関連特徴を **グループ一括ではなく列単位**で採否（§6）                                                                                                           |
 | `P4-5` | Stage1 + メタの **特徴量選択全面見直し**（手順・格子の正本: `docs/spec/feature-selection-protocol.md`、`future-work-track.md` §7）                                      |
 
-**P4 前進メモ（2026-04-10 〜 2026-04-11）**: **P4-3** の R0〜R5 は [`operations-guide.md`](operations-guide.md) **§5.0**（T3-1）。**`analysis:retrain-stack` は当面追加しない**（T3-2・§5.0.3）。**P4-4** T4-4〜T6 は [`methodology-and-metrics.md`](../spec/methodology-and-metrics.md) **§5.3.2〜5.3.4** と [`p44_t4_ablation_screening_template_20260410.md`](../analysis/evidence/p44_t4_ablation_screening_template_20260410.md)（単列 ablation 設定 **11 本**・`analysis:generate-p44-structured-comment-ablation-configs`）。**P4-2** T2-1 / T2-2（データ）: [`p42_t2_frame_quinella_db_survey_20260410.md`](../analysis/evidence/p42_t2_frame_quinella_db_survey_20260410.md) — **DB 実測済み**、枠連払戻・枠連オッズは **`quinella_bracket`**（§3）。**契約**: [`api-and-data-contract.md`](../spec/api-and-data-contract.md) **§5.3**。**T2-2**: `frame_quinella`・`NoBetReasonCode`・評価の `quinella_bracket` 分離まで実装済み。**T2-3**: 枠連候補・`load_quinella_bracket_odds`・`load_quinella_bracket_odds_for_prediction_dataframe`（週次）/ `..._for_prediction_csvs`（`portfolio_optimizer`・`portfolio_simulator`・再現・domain_guard・M3 legacy 比較）→ `simulate_windows`、推奨スコア Plackett-Luce の枠連は馬番→枠写像済み。**T2-5（一部）**: `load_quinella_bracket_payouts`・決済ヘルプ明示。**T2-4（一部）**: `optimization-design.md` §4.1・§6.3 と `strategy-and-roadmap.md` M3 節を実装に同期。**本番枠連重み**: `best_portfolio_config.toml` に **`w_frame_quinella = 0.12`** 等を反映済み（2026-04-11・`api-and-data-contract.md` §5.3.2）。**P4-1** T1-1: [`p41_t1_xgboost_adoption_memo_20260410.md`](../analysis/evidence/p41_t1_xgboost_adoption_memo_20260410.md)。**P4-2（枠連）の実装進捗の英覧**: [`api-and-data-contract.md`](../spec/api-and-data-contract.md) **§5.3.2**（キュー正本は引き続き `future-work-track.md` §4）。いずれも `future-work-track.md` を更新済みである。
+**P4 前進メモ（2026-04-10 〜 2026-04-11）**: **P4-3** の R0〜R5 は [`operations-guide.md`](operations-guide.md) **§5.0**（T3-1）。**`analysis:retrain-stack` は当面追加しない**（T3-2・§5.0.3）。**T3-3/T3-4** は **§5.0.4** および R1〜R4 の先頭 structlog で完了（2026-04-11）。**P4-4** T4-4〜T6 は [`methodology-and-metrics.md`](../spec/methodology-and-metrics.md) **§5.3.2〜5.3.4** と [`p44_t4_ablation_screening_template_20260410.md`](../analysis/evidence/p44_t4_ablation_screening_template_20260410.md)（単列 ablation 設定 **11 本**・`analysis:generate-p44-structured-comment-ablation-configs`）。**P4-2** T2-1 / T2-2（データ）: [`p42_t2_frame_quinella_db_survey_20260410.md`](../analysis/evidence/p42_t2_frame_quinella_db_survey_20260410.md) — **DB 実測済み**、枠連払戻・枠連オッズは **`quinella_bracket`**（§3）。**契約**: [`api-and-data-contract.md`](../spec/api-and-data-contract.md) **§5.3**。**T2-2**: `frame_quinella`・`NoBetReasonCode`・評価の `quinella_bracket` 分離まで実装済み。**T2-3**: 枠連候補・`load_quinella_bracket_odds`・`load_quinella_bracket_odds_for_prediction_dataframe`（週次）/ `..._for_prediction_csvs`（`portfolio_optimizer`・`portfolio_simulator`・再現・domain_guard・M3 legacy 比較）→ `simulate_windows`、推奨スコア Plackett-Luce の枠連は馬番→枠写像済み。**T2-5（一部）**: `load_quinella_bracket_payouts`・決済ヘルプ明示。**T2-4（一部）**: `optimization-design.md` §4.1・§6.3 と `strategy-and-roadmap.md` M3 節を実装に同期。**本番枠連重み**: `best_portfolio_config.toml` に **`w_frame_quinella = 0.12`** 等を反映済み（2026-04-11・`api-and-data-contract.md` §5.3.2）。**P4-1** T1-1: [`p41_t1_xgboost_adoption_memo_20260410.md`](../analysis/evidence/p41_t1_xgboost_adoption_memo_20260410.md)。**P4-2（枠連）の実装進捗の英覧**: [`api-and-data-contract.md`](../spec/api-and-data-contract.md) **§5.3.2**（キュー正本は引き続き `future-work-track.md` §4）。いずれも `future-work-track.md` を更新済みである。
 
 #### P4-5（特徴量選択）作業チェックリスト
 
@@ -361,7 +382,7 @@ uv run task analysis:export-settlement-payouts-supplement -- \
 
 ### P2-4 → P4-1 継承: CatBoost 脚の実施ログ（履歴正本）
 
-以下は **P2-4 当時**の LGBM+CatBoost 2 モデル切り分けの記録である。**未完了の「推論バンドル化」含む前向き作業は P4-1（`future-work-track.md` §3）**へ移した。
+以下は **P2-4 当時**の LGBM+CatBoost 2 モデル切り分けの記録である。**推論バンドル（多モデル `stage1_*`）は T1-6 で実装済み**である。**週次受入ゲートのテンプレ接続（T1-7 / T1-8）は `operations-guide.md` §3.8 および `docs/analysis/evidence/p41_t1_7_t1_8_acceptance_gate_20260407.md`** を参照する。それ以外の前向き作業（例: OOF スタッキング）は P4-1（`future-work-track.md` §3）を正本とする。
 
 - StepA（ranking-only）で基準線を固定し、`best_roi=1.381`, `best_n_bets=170` を確認した
 - StepB（`ensemble_mode=blend`）は `best_n_bets=90` となり件数不足で不採用とした
@@ -375,18 +396,20 @@ uv run task analysis:export-settlement-payouts-supplement -- \
 - `single_race_overrides` 導入、単体モード専用最適化器、予算上限分離、UI 展開制御を実装済みである
 - プリセット供給 API と係数外部化（`VANGUARD_SINGLE_RACE_PRESET_PROFILE`）を実装済みである
 - 監査ログ（`selector_mode`, `objective_score`, `gate_reasons` ほか）を定型出力化済みである
+- **状態（2026-04-11）**: 上記を含む P2-6 完了条件を満たし、**キュー上は完了**とする（正本は本書「残課題」`P2-6` 箇条書き）
 
 ### P2-7 `single_race_opt` 専用予測モデル再最適化
 
-- 候補生成・比較・shadow ガードレール検証を完了し、Step5 段階導入のみ継続中である
+- 候補生成・比較・shadow ガードレール検証（Step1〜4）を完了している
 - 週次 JSON へ `single_race_opt_monitoring.selector_mode` 記録を実装済みである
-- 次週運用で `selector_mode=milp` の継続確認と `single_race_shadow_guardrail_validation` 継続実行を行う
+- **Step5** は運用証跡の蓄積フェーズである。手順は本書 **P2-7.1**、設計メモは `single-race-step5-rollout-prep-20260331.md` を正本とする
 
 ### P3-5 蒸留・単一モデル化
 
 - pure-student 系は再現性不足（`n_pass=3/5`）で No-Go とした
 - `teacher_aux_blend + dynamic weight` 系は 5 seed 再現で `n_pass=5/5` を確認した
 - 週単位下限監査を追加し、`min-weekly-n-bets-ratio=0.5` / `max-low-n-bets-ratio-weeks=2` を運用固定案とした
+- **状態（2026-04-11）**: 週次接続・監査強化は **P3-6 完了**に集約した。**単一モデル全面代替**は未達、**純化の次ラウンド**は研究ペンディング（本書「残課題」`P3-5`）
 
 ### P3-6 可変重み + 監査強化
 
@@ -406,6 +429,7 @@ uv run task analysis:export-settlement-payouts-supplement -- \
    - 合成特徴量 A/B 比較を実施し、`syn2_value_pressure` は不採用、他 4 特徴量を採用候補とした
 5. Step5（shadow 複数週）:
    - 3 週比較では差分なし、13 週比較では 1 週のみ改善で再現性不足のため主系昇格を保留とした
+6. **状態（2026-04-11）**: 第2波としての探索バッチは完了し、**主系は据え置き**とする。追加昇格試験は新トラックで扱う
 
 ### P3-5 蒸留・単一モデル化（手順・判定ログ詳細）
 
@@ -421,8 +445,8 @@ uv run task analysis:export-settlement-payouts-supplement -- \
    - `teacher_aux_blend + dynamic weight` を維持し、運用固定案
      `min_n_bets_ratio=0.5` / `min_weekly_n_bets_ratio=0.5` / `max_low_n_bets_ratio_weeks=2`
      を `P3-6` 接続テンプレートへ統合した
-6. 未完了:
-   - 次ラウンド純化（補助分類器依存の追加削減）は研究継続とする
+6. **任意・研究ペンディング**:
+   - 次ラウンド純化（補助分類器依存の追加削減）は、運用ゲート（P3-6）と競合しないタイミングで再開する
 
 追加判定ログ（転記）:
 
@@ -448,6 +472,8 @@ uv run task analysis:export-settlement-payouts-supplement -- \
 
 ## 証跡リンク（転記統合）
 
+- `docs/analysis/evidence/phase45/slippage-30plus-recalibration-20260330.md`（P3-3）
+- `docs/analysis/evidence/phase45/full-column-wave2-t67-20260331.md`（P3-4）
 - `docs/analysis/evidence/p2-8-completion-check-20260331.md`
 - `docs/analysis/evidence/p2-8-runtime-profile-replay-20260331.md`
 - `docs/analysis/evidence/p2-8-runtime-profile-replay-t30-candidates-20260331.md`

@@ -107,10 +107,59 @@ class TestRunWalkForwardStage1Classifier:
                 ensemble_lgbm_weight=0.5,
                 ensemble_catboost_share_of_secondary=0.5,
                 ensemble_mode="blend",
+                lgbm_params={"n_estimators": 24, "verbosity": -1},
+                catboost_params={"iterations": 8, "verbose": False},
                 xgboost_params={"n_estimators": 8, "max_depth": 3},
             )
         assert not wf.predictions.empty
         assert "pred_proba_raw" in wf.predictions.columns
+
+    def test_ensemble_oof_stacking_requires_ensemble(self) -> None:
+        df = _minimal_wf_frame(n_days=30, rows_per_day=4)
+        with (
+            patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"]),
+            patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[]),
+            pytest.raises(ValueError, match="ensemble_oof_stacking"),
+        ):
+            run_walk_forward(
+                df,
+                fold_size_days=5,
+                calibration_method="none",
+                tier2=False,
+                include_burden=False,
+                include_odds=False,
+                ensemble=False,
+                ensemble_oof_stacking=True,
+            )
+
+    def test_three_model_oof_stacking_completes(self) -> None:
+        df = _minimal_wf_frame(n_days=55, rows_per_day=4)
+        with (
+            patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"]),
+            patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[]),
+        ):
+            wf = run_walk_forward(
+                df,
+                fold_size_days=10,
+                calibration_method="none",
+                tier2=False,
+                include_burden=False,
+                include_odds=False,
+                ensemble=True,
+                ensemble_include_xgboost=True,
+                ensemble_lgbm_weight=0.5,
+                ensemble_catboost_share_of_secondary=0.5,
+                ensemble_mode="blend",
+                ensemble_oof_stacking=True,
+                ensemble_oof_stacking_inner_splits=2,
+                lgbm_params={"n_estimators": 24, "verbosity": -1},
+                catboost_params={"iterations": 8, "verbose": False},
+                xgboost_params={"n_estimators": 8, "max_depth": 3},
+            )
+        assert not wf.predictions.empty
+        assert "pred_proba_raw" in wf.predictions.columns
+        assert wf.model_artifacts is not None
+        assert wf.model_artifacts.tree_ensemble_blend is None
 
     def test_ensemble_with_stage1_xgb_raises(self) -> None:
         df = _minimal_wf_frame(n_days=35, rows_per_day=4)

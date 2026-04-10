@@ -365,6 +365,124 @@ def _split_train_calib(
     return train_df[fit_mask], train_df[calib_mask]
 
 
+def _fit_ensemble_oof_stack_logistic(
+    *,
+    raw_fit_aligned: pd.DataFrame,
+    fit_df: pd.DataFrame,
+    all_feature_cols: list[str],
+    target_col: str,
+    lgbm_params: dict[str, int | float] | None,
+    catboost_params: dict[str, int | float] | None,
+    xgboost_params: dict[str, int | float] | None,
+    ensemble_include_xgboost: bool,
+    sample_weight: np.ndarray | None,
+    random_state: int,
+    inner_splits: int,
+) -> LogisticRegression | None:
+    """fold 内学習データで OOF の基礎モデル予測を作り、ロジスティックでスタックする.
+
+    各 inner split では inner_train のみから Target Encoding を再計算し、
+    inner_val に適用する (メタ学習へのテストラベルリークを防ぐ)。
+
+    Returns:
+        学習済みメタ分類器。データ不足等で失敗したときは None。
+    """
+    if len(raw_fit_aligned) != len(fit_df) or not raw_fit_aligned.index.equals(fit_df.index):
+        msg = "raw_fit_aligned と fit_df は同一 index・同一長である必要がある"
+        raise ValueError(msg)
+
+    u_dates = sorted(raw_fit_aligned["race_date"].unique())
+    n_sp = int(inner_splits)
+    if n_sp < 2 or len(u_dates) < n_sp + 2:
+        return None
+
+    chunks = np.array_split(np.array(u_dates, dtype=object), n_sp)
+    n_fit = len(fit_df)
+    oof_lgb = np.full(n_fit, np.nan, dtype=np.float64)
+    oof_cb = np.full(n_fit, np.nan, dtype=np.float64)
+    oof_xgb = np.full(n_fit, np.nan, dtype=np.float64)
+    y_fit = fit_df[target_col].to_numpy(dtype=np.int64)
+
+    rs_base = int(random_state)
+    for k, val_dates_arr in enumerate(chunks):
+        val_dates = set(val_dates_arr.tolist())
+        tr_mask = ~raw_fit_aligned["race_date"].isin(val_dates)
+        va_mask = raw_fit_aligned["race_date"].isin(val_dates)
+        inner_train_raw = raw_fit_aligned.loc[tr_mask]
+        inner_val_raw = raw_fit_aligned.loc[va_mask]
+        if len(inner_train_raw) < 80 or len(inner_val_raw) < 4:
+            return None
+
+        enc_tr = compute_target_encoding(inner_train_raw, inner_train_raw, target_col)
+        enc_va = compute_target_encoding(inner_train_raw, inner_val_raw, target_col)
+        x_tr = enc_tr[all_feature_cols]
+        y_tr = inner_train_raw[target_col]
+        x_va = enc_va[all_feature_cols]
+        sw_tr: np.ndarray | None = None
+        if sample_weight is not None:
+            sw_tr = np.asarray(sample_weight, dtype=np.float64)[np.asarray(tr_mask)]
+
+        rs = rs_base + k * 17
+        lgb_inner = _build_lgbm_classifier(lgbm_params, random_state=rs)
+        if sw_tr is not None:
+            lgb_inner.fit(
+                x_tr,
+                y_tr,
+                sample_weight=sw_tr,
+                eval_set=[(x_va, inner_val_raw[target_col])],
+                callbacks=[lgb.log_evaluation(period=0)],
+            )
+        else:
+            lgb_inner.fit(
+                x_tr,
+                y_tr,
+                eval_set=[(x_va, inner_val_raw[target_col])],
+                callbacks=[lgb.log_evaluation(period=0)],
+            )
+
+        cb_inner = _build_catboost_classifier(catboost_params)
+        if sw_tr is not None:
+            cb_pool_tr = cb.Pool(x_tr, y_tr, weight=sw_tr)
+            cb_pool_va = cb.Pool(x_va, inner_val_raw[target_col])
+            cb_inner.fit(cb_pool_tr, eval_set=cb_pool_va)
+        else:
+            cb_inner.fit(x_tr, y_tr, eval_set=(x_va, inner_val_raw[target_col]))
+
+        xgb_inner: xgb.XGBClassifier | None = None
+        if ensemble_include_xgboost:
+            xgb_inner = _build_xgb_classifier(xgboost_params, random_state=rs)
+            xgb_kw: dict[str, Any] = {"eval_set": [(x_va, inner_val_raw[target_col])], "verbose": False}
+            if sw_tr is not None:
+                xgb_inner.fit(x_tr, y_tr, sample_weight=sw_tr, **xgb_kw)
+            else:
+                xgb_inner.fit(x_tr, y_tr, **xgb_kw)
+
+        pos = fit_df.index.get_indexer(inner_val_raw.index)
+        if np.any(pos < 0):
+            return None
+        oof_lgb[pos] = lgb_inner.predict_proba(enc_va[all_feature_cols])[:, 1]
+        oof_cb[pos] = cb_inner.predict_proba(enc_va[all_feature_cols])[:, 1]
+        if xgb_inner is not None:
+            oof_xgb[pos] = xgb_inner.predict_proba(enc_va[all_feature_cols])[:, 1]
+
+    if not (np.all(np.isfinite(oof_lgb)) and np.all(np.isfinite(oof_cb))):
+        return None
+    if ensemble_include_xgboost and not np.all(np.isfinite(oof_xgb)):
+        return None
+
+    if ensemble_include_xgboost:
+        x_stack = np.column_stack([oof_lgb, oof_cb, oof_xgb])
+    else:
+        x_stack = np.column_stack([oof_lgb, oof_cb])
+
+    meta = LogisticRegression(solver="lbfgs", max_iter=2000, random_state=rs_base)
+    try:
+        meta.fit(x_stack, y_fit)
+    except ValueError:
+        return None
+    return meta
+
+
 def _fit_calibrator(
     method: CalibrationMethod,
     calib_pred: np.ndarray,
@@ -458,6 +576,8 @@ def run_walk_forward(
     ensemble_catboost_share_of_secondary: float = 0.5,
     ranking_aux_mode: RankingAuxMode = "none",
     ranking_aux_weight: float = 0.0,
+    ensemble_oof_stacking: bool = False,
+    ensemble_oof_stacking_inner_splits: int = 3,
     random_state: int = _RANDOM_STATE,
 ) -> WalkForwardResult:
     """Walk-Forward 検証を実行する(キャリブレーション補正付き).
@@ -502,6 +622,10 @@ def run_walk_forward(
         ensemble_catboost_share_of_secondary: 3 脚時、副系 `1-w_lgb` のうち Cat が占める割合(0-1)。残りは XGB。
         ranking_aux_mode: 補助 Ranking の利用モード("none", "blend")。
         ranking_aux_weight: ranking_aux_mode="blend" 時の重み(0-1)。0 は無効。
+        ensemble_oof_stacking: True のとき fold 内で日付ブロック OOF を取り、基礎モデルの OOF 予測で
+            ロジスティックメタを学習して blend する (T1-3 第二候補)。`ensemble_mode=blend` のみ。
+            推論バンドル (T1-6) は出力しない。
+        ensemble_oof_stacking_inner_splits: OOF 用日付ブロック数 (2〜8)。
         random_state: LightGBM の乱数シード(デフォルト 42)。
 
     Returns:
@@ -547,6 +671,16 @@ def run_walk_forward(
             "XGB をアンサンブルに含めるには ensemble_include_xgboost=True とする。"
         )
         raise ValueError(msg)
+    if ensemble_oof_stacking:
+        if not ensemble:
+            msg = "ensemble_oof_stacking は ensemble=True のときのみ指定できる"
+            raise ValueError(msg)
+        if ensemble_mode != "blend":
+            msg = "ensemble_oof_stacking は ensemble_mode=blend のときのみ指定できる"
+            raise ValueError(msg)
+        if not 2 <= ensemble_oof_stacking_inner_splits <= 8:
+            msg = f"ensemble_oof_stacking_inner_splits は 2〜8 である必要がある: {ensemble_oof_stacking_inner_splits}"
+            raise ValueError(msg)
 
     logger.info(
         "Walk-Forward 開始",
@@ -566,6 +700,8 @@ def run_walk_forward(
         ),
         ranking_aux_mode=ranking_aux_mode,
         ranking_aux_weight=ranking_aux_weight if use_ranking_aux else 0.0,
+        ensemble_oof_stacking=ensemble_oof_stacking,
+        ensemble_oof_stacking_inner_splits=(ensemble_oof_stacking_inner_splits if ensemble_oof_stacking else None),
     )
 
     all_preds: list[pd.DataFrame] = []
@@ -627,6 +763,7 @@ def run_walk_forward(
         # Phase 2.8: Target Encoding - テストは学習期間のみの統計。キャリブ分割時は fit 行の統計のみを使用し、
         # キャリブ行のラベルが TE に混入しないようにする。
         te_train_for_artifacts: pd.DataFrame
+        fit_raw_for_stack: pd.DataFrame
         if do_calibrate:
             fit_raw, calib_raw = _split_train_calib(full_train_df)
             if len(fit_raw) >= 100:
@@ -634,6 +771,7 @@ def run_walk_forward(
                 calib_df = compute_target_encoding(fit_raw, calib_raw, target_col)
                 test_df = compute_target_encoding(fit_raw, test_df, target_col)
                 te_train_for_artifacts = fit_raw
+                fit_raw_for_stack = fit_raw
             else:
                 full_train_df = compute_target_encoding(full_train_df, full_train_df, target_col)
                 test_df = compute_target_encoding(full_train_df, test_df, target_col)
@@ -642,11 +780,13 @@ def run_walk_forward(
                     fit_df = full_train_df
                     calib_df = full_train_df
                 te_train_for_artifacts = train_before_te
+                fit_raw_for_stack = train_before_te.reindex(fit_df.index)
         else:
             fit_df = compute_target_encoding(full_train_df, full_train_df, target_col)
             test_df = compute_target_encoding(full_train_df, test_df, target_col)
             calib_df = pd.DataFrame()
             te_train_for_artifacts = train_before_te
+            fit_raw_for_stack = train_before_te.reindex(fit_df.index)
 
         x_fit = fit_df[all_feature_cols]
         y_fit = fit_df[target_col]
@@ -780,6 +920,34 @@ def run_walk_forward(
             )
         else:
             w_lgb, w_cat, w_xgb = (1.0, 0.0, 0.0)
+
+        stack_meta: LogisticRegression | None = None
+        if ensemble_oof_stacking and ensemble and ensemble_mode == "blend" and cb_model is not None:
+            sw_stack = np.asarray(sample_weight, dtype=np.float64) if sample_weight is not None else None
+            stack_meta = _fit_ensemble_oof_stack_logistic(
+                raw_fit_aligned=fit_raw_for_stack,
+                fit_df=fit_df,
+                all_feature_cols=all_feature_cols,
+                target_col=target_col,
+                lgbm_params=lgbm_params,
+                catboost_params=catboost_params,
+                xgboost_params=xgboost_params,
+                ensemble_include_xgboost=ensemble_include_xgboost,
+                sample_weight=sw_stack,
+                random_state=random_state,
+                inner_splits=ensemble_oof_stacking_inner_splits,
+            )
+            if stack_meta is None:
+                logger.warning("OOF スタックメタを断念し固定重みブレンドを使用", fold_id=fold_id)
+            else:
+                coef_flat = np.asarray(stack_meta.coef_, dtype=np.float64).ravel()
+                logger.info(
+                    "OOF スタックメタ学習済み",
+                    fold_id=fold_id,
+                    meta_coef=[float(x) for x in coef_flat],
+                    meta_intercept=float(stack_meta.intercept_[0]),
+                )
+
         # 生予測
         lgbm_pred = model.predict_proba(x_test)[:, 1]
         cb_pred_arr: np.ndarray | None = None
@@ -789,7 +957,13 @@ def run_walk_forward(
             if ensemble_include_xgboost and xgb_model is not None:
                 xgb_pred_arr = xgb_model.predict_proba(x_test)[:, 1]
             if ensemble_mode == "blend":
-                if w_xgb > 0.0 and xgb_pred_arr is not None:
+                if stack_meta is not None and cb_pred_arr is not None:
+                    if ensemble_include_xgboost and xgb_pred_arr is not None:
+                        x_stack_t = np.column_stack([lgbm_pred, cb_pred_arr, xgb_pred_arr])
+                    else:
+                        x_stack_t = np.column_stack([lgbm_pred, cb_pred_arr])
+                    pred_model_raw = stack_meta.predict_proba(x_stack_t)[:, 1]
+                elif w_xgb > 0.0 and xgb_pred_arr is not None:
                     pred_model_raw = w_lgb * lgbm_pred + w_cat * cb_pred_arr + w_xgb * xgb_pred_arr
                 else:
                     pred_model_raw = w_lgb * lgbm_pred + w_cat * cb_pred_arr
@@ -810,7 +984,14 @@ def run_walk_forward(
             lgbm_calib_pred = model.predict_proba(calib_df[all_feature_cols])[:, 1]
             if ensemble and cb_model is not None and ensemble_mode == "blend":
                 cb_calib_pred = cb_model.predict_proba(calib_df[all_feature_cols])[:, 1]
-                if w_xgb > 0.0 and xgb_model is not None:
+                if stack_meta is not None:
+                    if ensemble_include_xgboost and xgb_model is not None:
+                        xgb_calib_pred = xgb_model.predict_proba(calib_df[all_feature_cols])[:, 1]
+                        x_calib_stack = np.column_stack([lgbm_calib_pred, cb_calib_pred, xgb_calib_pred])
+                    else:
+                        x_calib_stack = np.column_stack([lgbm_calib_pred, cb_calib_pred])
+                    calib_pred_model = stack_meta.predict_proba(x_calib_stack)[:, 1]
+                elif w_xgb > 0.0 and xgb_model is not None:
                     xgb_calib_pred = xgb_model.predict_proba(calib_df[all_feature_cols])[:, 1]
                     calib_pred_model = w_lgb * lgbm_calib_pred + w_cat * cb_calib_pred + w_xgb * xgb_calib_pred
                 else:
@@ -942,7 +1123,14 @@ def run_walk_forward(
             lgbm_calib_for_save = model.predict_proba(calib_df[all_feature_cols])[:, 1]
             if ensemble and cb_model is not None and ensemble_mode == "blend":
                 cb_calib_for_save = cb_model.predict_proba(calib_df[all_feature_cols])[:, 1]
-                if w_xgb > 0.0 and xgb_model is not None:
+                if stack_meta is not None:
+                    if ensemble_include_xgboost and xgb_model is not None:
+                        xgb_calib_for_save = xgb_model.predict_proba(calib_df[all_feature_cols])[:, 1]
+                        x_s = np.column_stack([lgbm_calib_for_save, cb_calib_for_save, xgb_calib_for_save])
+                    else:
+                        x_s = np.column_stack([lgbm_calib_for_save, cb_calib_for_save])
+                    calib_for_save = stack_meta.predict_proba(x_s)[:, 1]
+                elif w_xgb > 0.0 and xgb_model is not None:
                     xgb_calib_for_save = xgb_model.predict_proba(calib_df[all_feature_cols])[:, 1]
                     calib_for_save = (
                         w_lgb * lgbm_calib_for_save + w_cat * cb_calib_for_save + w_xgb * xgb_calib_for_save
@@ -958,7 +1146,10 @@ def run_walk_forward(
         if ensemble and ensemble_mode == "blend" and cb_model is not None:
             last_cb_model = cb_model
             last_xgb_model = xgb_model
-            last_tree_ensemble_blend = TreeEnsembleBlendConfig(w_lgb=w_lgb, w_cat=w_cat, w_xgb=w_xgb)
+            if stack_meta is None:
+                last_tree_ensemble_blend = TreeEnsembleBlendConfig(w_lgb=w_lgb, w_cat=w_cat, w_xgb=w_xgb)
+            else:
+                last_tree_ensemble_blend = None
         if not ensemble:
             last_cb_model = None
             last_xgb_model = None
