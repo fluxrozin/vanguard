@@ -276,7 +276,7 @@
 
 #### 5.3.1 JRA 8 券種と API `bet_type`・DB キー（対応表）
 
-**現行 API / OpenAPI** の `PredictionTicket.bet_type` は **8 値**（下表「API `bet_type`」列）。**枠連**は `frame_quinella` として**列挙に含まれる**（重み既定 0・候補生成は T2-3）。
+**現行 API / OpenAPI** の `PredictionTicket.bet_type` は **8 値**（下表「API `bet_type`」列）。**枠連**は `frame_quinella` として**列挙に含まれる**。`portfolio_simulator` は **`w_frame_quinella > 0` かつ `bracket_number` 充足時**に枠連候補を生成する。**本番正本** `artifacts/portfolio_opt/best_portfolio_config.toml` では **2026-04-11** 時点で **`w_frame_quinella = 0.12`**（他券種との生重みは `_normalize_weights` で正規化）を採用している。`PortfolioParams` のモデル既定は `0.0` であり、TOML 未設定環境では枠連は出ない。
 
 | JRA（日本語） | API `bet_type`       | `payouts.payout_type`                                             | `odds.odds_type`（参考）                                                         |
 | ------------- | -------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -295,11 +295,30 @@
 
 **証跡**: DB 実測とローダギャップは [`docs/analysis/evidence/p42_t2_frame_quinella_db_survey_20260410.md`](../analysis/evidence/p42_t2_frame_quinella_db_survey_20260410.md)。評価 API は `payout_type=quinella_bracket` を `frame_quinella` チケットに突合せ可能である。
 
-#### 5.3.2 枠連の残タスク（T2-3 以降）
+#### 5.3.2 枠連（`frame_quinella`）実装進捗と残タスク
 
-**実装済み（T2-2）**: `BetType`・`NoBetReasonCode`・OpenAPI 列挙・`bet-types.ts`・§5.2 / §5.3 の列挙。
+本節は **P4-2 / `future-work-track.md` §4** と整合する要約である。キューの正本は **`docs/spec/future-work-track.md` §4**、DB・ローダの実測は **`docs/analysis/evidence/p42_t2_frame_quinella_db_survey_20260410.md`**、執行・オフラインシミュの補足は **`docs/spec/optimization-design.md` §4.1** とする。
 
-**一部実装（T2-3）**: `portfolio_simulator`・`load_quinella_bracket_odds`・週次の `bracket_number` / 枠連オッズ供給。**一部実装（T2-5）**: `load_quinella_bracket_payouts`（枠連払戻・枠番ペア）。**未着手**: `w_frame_quinella` を正とする TOML 運用・`strategy-and-roadmap.md` の 8 券種中心表記（T2-4）等。
+**実装済み（T2-2・契約・UI）**: `BetType` 8 値・`NoBetReasonCode`・OpenAPI・`bet-types.ts`・§5.2 / §5.3 列挙・評価の `payout_type=quinella_bracket` と `frame_quinella` の突合せ。
+
+**実装済み（T2-3・候補・オッズ・シミュレーション）**:
+
+- 枠連候補: `portfolio_simulator`（`bracket_number` マージは週次パイプライン等で供給）
+- 枠連オッズ: `data_loader.load_quinella_bracket_odds`、予測の `race_date` 範囲でまとめて取る **`load_quinella_bracket_odds_for_prediction_dataframe`**（週次券種別監査）および **`load_quinella_bracket_odds_for_prediction_csvs`**（`portfolio_optimizer`・`portfolio_simulator` CLI・`portfolio_repro_runner`・`domain_guard_evaluator`・`run_m3_calibration_optimization` の legacy 比較など）
+- `simulate_window` / `simulate_windows` の **`quinella_bracket_odds`** への受け渡し（欠損時は従来の単勝由来近似へフォールバック）
+
+**実装済み（T2-5 の一部・払戻・決済文言）**: `load_quinella_bracket_payouts`（枠番ペア・馬連ローダと同形の列）。単レース実験の補助 CSV 説明に **`quinella_bracket`** を明示済み（`optimization-design.md` §6.3）。
+
+**実装済み（推奨スコア・§5.7 と同一実装）**: Plackett-Luce 着順シミュレーションでの枠連的中は **1・2 着馬番→出馬表の馬番→枠写像**で判定する。**枠連チケットの番号は枠番**のため、勝率辞書との「全馬番カバー」判定からは除外する（§5.7 項 2〜3）。
+
+**運用（本番採用・2026-04-11）**: `best_portfolio_config.toml` に **`w_frame_quinella`**・`ev_threshold_frame_quinella`・枠連オッズ帯・`frame_quinella_pair_topk`・`tau_frame_quinella` を追加済みである。限定リリース時の枠連枚数既定は **`VANGUARD_LIMITED_RELEASE_MAX_FRAME_QUINELLA_TICKETS`（既定 1）** とする（`prediction_service`）。
+
+**残タスク（概要）**:
+
+- **T2-4 残**: 目的関数・監査・設定 TOML の **8 券種対称**化に近づける改稿・`bet_recommendation_score` の 8 券種前提の再検討（`optimization-design.md` と `future-work-track.md` 参照）
+- **T2-5 任意の残り**: M3 校正データセット（`build_m3_calibration_dataset`）への枠連列・週次 `train_all` への接続
+- **T2-6**: `strategy-and-roadmap.md` の採用ゲート（例: `max_drawdown` 帯）を **8 券種運用**へ移す際の再合議（**当面は既存 `-0.30` 等で監視継続**し、数週間の週次・券種別メトリクスを見て調整してよい）
+- **T2-7**: shadow 複数週の証跡保存（重み変更前後の比較用・任意）
 
 ### 5.4 UI フォールバック規約
 

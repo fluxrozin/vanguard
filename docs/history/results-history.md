@@ -262,6 +262,7 @@ slippage 感度の評価グリッド:
 | メタ・週次     | メタ用 CSV 再生成・`meta-model-run`（primary / stepe）の再整合。多週 shadow の CLI 省略時既定を **2026w06〜w14**（`predictions_meta` 日付端に合わせた `--week-from`）とし、比較レポート上で **候補(維持可)** 等を確認                          |
 | 単体レース     | 連系の期待対実現は `optimization-design.md` §6.3 に集約。`analysis:export-settlement-payouts-supplement` と `single-race-opt-experiments` の `--with-settlement` を正とする                                                                    |
 | ポートフォリオ | `single_race_objective_or_hit_weight = 3520`（複合最適付近）を `best_portfolio_config.toml` に反映しプリセットへ伝播                                                                                                                           |
+| 枠連本番       | **2026-04-11** `best_portfolio_config.toml` に **`w_frame_quinella = 0.12`**・枠連用閾値・オッズ帯・`frame_quinella_pair_topk` を追加。限定リリースの枠連枚数既定を **1** に変更（`prediction_service`）                                       |
 | 週次運用       | **2026w12 / w13 / w14** は週内の `roi_confirmed=0` 等により補正係数が **NaN** となりうる（補正対象外・前週暗黙適用禁止を既定化。`operations-guide.md` §3.7）。**`check-weekly-operation-status` の `overall_ok`** と NaN 週の関係は **§3.7.2** |
 | バックログ     | **P0-B**（新週待機・rollback 表・任意方針）を `execution-backlog.md` に集約                                                                                                                                                                    |
 

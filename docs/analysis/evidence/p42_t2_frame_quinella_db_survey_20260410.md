@@ -83,18 +83,19 @@ SELECT odds_type, COUNT(*) AS n FROM odds GROUP BY odds_type ORDER BY odds_type;
 ## 4. 次タスク（`future-work-track.md` T2-2〜）
 
 1. ~~**API・契約（T2-2）**~~: **`frame_quinella` 実装済み**（`BetType`・見送りコード・`bet-types.ts`・評価の `quinella_bracket`）。正本は `api-and-data-contract.md` §5.3。**T2-3**: `portfolio_simulator` 候補・`data_loader`。
-2. **ローダ（T2-3）**: `odds` から `quinella_bracket` を読む関数（または既存オッズ結合の拡張）を `data_loader` に追加する。`portfolio_simulator` / 校正バンドルとの接続は T2-3。
+2. ~~**ローダ（T2-3）**~~: **`load_quinella_bracket_odds`**・**`load_quinella_bracket_odds_for_prediction_dataframe`**（週次）・**`load_quinella_bracket_odds_for_prediction_csvs`**（オフライン `simulate_windows` 系）まで実装済み。`portfolio_simulator` 結合済み。校正バンドル（M3）への枠連専用列は任意（T2-5 残）。
 3. **決済（T2-5）**: **`data_loader.load_quinella_bracket_payouts`** で **`quinella_bracket` 払戻**をロード可能（枠番ペア・馬連と同形の列）。`run_single_race_opt_experiments` の `--settlement-payouts-csv` ヘルプに `quinella_bracket` を明示。**任意の残り**: M3 校正 (`build_m3_calibration_dataset`) への枠連列・週次 `train_all` 接続。
 
-**追記（コード）**: `data_loader.load_quinella_bracket_odds`・`simulate_window(..., quinella_bracket_odds=...)` で **`odds.quinella_bracket` をポートフォリオ枠連候補に結合済み**（週次監査がロード）。
+**追記（コード）**: `data_loader.load_quinella_bracket_odds`・`simulate_window(..., quinella_bracket_odds=...)` で **`odds.quinella_bracket` をポートフォリオ枠連候補に結合済み**。週次は **`load_quinella_bracket_odds_for_prediction_dataframe`**、オフライン多窓は **`load_quinella_bracket_odds_for_prediction_csvs`** → **`simulate_windows`**。
 
 ---
 
 ## 改訂履歴
 
-| 日付       | 内容                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------------- |
-| 2026-04-10 | 初版（コード棚卸し・SQL 固定）                                                              |
-| 2026-04-10 | **DB 実測**: 8 `payout_type`、枠連を **`quinella_bracket`** と同定                          |
-| 2026-04-10 | **§3 追加**: `odds.odds_type` 実測・`docs_jvstable` 参照・補助 CSV の skip 確認（新週不要） |
-| 2026-04-10 | **§4**: `load_quinella_bracket_payouts`・決済ヘルプ明示（T2-5 一部）                        |
+| 日付       | 内容                                                                                          |
+| ---------- | --------------------------------------------------------------------------------------------- |
+| 2026-04-10 | 初版（コード棚卸し・SQL 固定）                                                                |
+| 2026-04-10 | **DB 実測**: 8 `payout_type`、枠連を **`quinella_bracket`** と同定                            |
+| 2026-04-10 | **§3 追加**: `odds.odds_type` 実測・`docs_jvstable` 参照・補助 CSV の skip 確認（新週不要）   |
+| 2026-04-10 | **§4**: `load_quinella_bracket_payouts`・決済ヘルプ明示（T2-5 一部）                          |
+| 2026-04-10 | **§4**: 予測 `race_date` 範囲ローダ・オフライン `simulate_windows` への枠連オッズ供給（T2-3） |

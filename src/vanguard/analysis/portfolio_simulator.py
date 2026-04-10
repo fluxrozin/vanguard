@@ -1474,9 +1474,20 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     params = PortfolioParams()
+    qb_odds_df = None
+    try:
+        from vanguard.analysis.data_loader import load_quinella_bracket_odds_for_prediction_csvs
+
+        qb_odds_df = load_quinella_bracket_odds_for_prediction_csvs(
+            (args.input_2024, args.input_2023),
+            statement_timeout_ms=120_000,
+        )
+    except Exception:
+        logger.warning("枠連オッズのロードに失敗したため手動シミュレーションは近似オッズで継続", exc_info=True)
     results = simulate_windows(
         {"2024_2025": args.input_2024, "2023_2024": args.input_2023},
         params=params,
+        quinella_bracket_odds=qb_odds_df,
     )
     save_results(results, params=params, output_dir=args.output_dir)
     logger.info("ポートフォリオシミュレーション完了", output=str(args.output_dir))

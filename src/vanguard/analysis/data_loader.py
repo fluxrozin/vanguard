@@ -7,6 +7,9 @@ Tier 2 拡張: 複数走トレンド(2-1)、クラス変動(2-2)、コース物�
 """
 
 import re
+from collections.abc import Sequence
+from datetime import date
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -1452,6 +1455,80 @@ def load_quinella_bracket_odds(
         end_date=end_date,
     )
     return df
+
+
+def _race_date_bounds_from_prediction_df(pred_df: pd.DataFrame) -> tuple[date, date] | None:
+    """``race_date`` 列から有効な最小日・最大日を得る。得られないときは None。"""
+    if "race_date" not in pred_df.columns:
+        return None
+    parsed = pd.to_datetime(pred_df["race_date"], errors="coerce").dt.date
+    parsed = parsed.dropna()
+    if parsed.empty:
+        return None
+    return parsed.min(), parsed.max()
+
+
+def load_quinella_bracket_odds_for_prediction_dataframe(
+    pred_df: pd.DataFrame,
+    *,
+    statement_timeout_ms: int | None = 120_000,
+) -> pd.DataFrame | None:
+    """メモリ上の予測DataFrameの ``race_date`` 範囲で枠連オッズをロードする.
+
+    日付範囲が決められないときは None (DB に問い合わせない)。
+    """
+    bounds = _race_date_bounds_from_prediction_df(pred_df)
+    if bounds is None:
+        logger.info("予測DataFrameから race_date 範囲を得られないため枠連オッズロードをスキップ")
+        return None
+    start_d, end_d = bounds
+    return load_quinella_bracket_odds(
+        start_date=start_d.isoformat(),
+        end_date=end_d.isoformat(),
+        statement_timeout_ms=statement_timeout_ms,
+    )
+
+
+def load_quinella_bracket_odds_for_prediction_csvs(
+    csv_paths: Sequence[Path | str],
+    *,
+    statement_timeout_ms: int | None = 120_000,
+) -> pd.DataFrame | None:
+    """複数の予測CSVに含まれる ``race_date`` の最小・最大の範囲で枠連オッズをロードする.
+
+    ``race_date`` 列が無い・パース不能のみ・ファイルが無いパスはスキップする。
+    いずれからも有効な日付が得られないときは None を返す (呼び出し側は ``simulate_window`` へ None を渡し近似に任せる)。
+
+    Args:
+        csv_paths: 予測CSVのパス列 (通常は複数ウィンドウの OOF など)。
+        statement_timeout_ms: DB 文タイムアウト。
+
+    Returns:
+        ``load_quinella_bracket_odds`` の戻り値。日付範囲が決められないときは None。
+    """
+    merged: list[date] = []
+    for raw in csv_paths:
+        path = Path(raw)
+        if not path.is_file():
+            continue
+        try:
+            part = pd.read_csv(path, usecols=["race_date"])
+        except (ValueError, OSError, KeyError):
+            continue
+        bounds = _race_date_bounds_from_prediction_df(part)
+        if bounds is None:
+            continue
+        merged.extend((bounds[0], bounds[1]))
+    if not merged:
+        logger.info("予測CSVから race_date 範囲を得られないため枠連オッズロードをスキップ", n_paths=len(csv_paths))
+        return None
+    start_d = min(merged)
+    end_d = max(merged)
+    return load_quinella_bracket_odds(
+        start_date=start_d.isoformat(),
+        end_date=end_d.isoformat(),
+        statement_timeout_ms=statement_timeout_ms,
+    )
 
 
 def load_odds_snapshot(

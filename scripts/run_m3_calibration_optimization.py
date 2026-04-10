@@ -234,7 +234,21 @@ def _run_legacy_compare(
     base_params = load_params_from_toml(base_config)
     legacy_params = _legacy_equivalent_params(base_params)
     window_to_path = {"2024_2025": input_2024, "2023_2024": input_2023}
-    results = simulate_windows(window_to_path, params=legacy_params)
+    qb_odds_df = None
+    try:
+        from vanguard.analysis.data_loader import load_quinella_bracket_odds_for_prediction_csvs
+
+        qb_odds_df = load_quinella_bracket_odds_for_prediction_csvs(
+            (input_2024, input_2023),
+            statement_timeout_ms=120_000,
+        )
+    except Exception:
+        logger.warning("枠連オッズのロードに失敗したため legacy 比較は近似オッズで継続", exc_info=True)
+    results = simulate_windows(
+        window_to_path,
+        params=legacy_params,
+        quinella_bracket_odds=qb_odds_df,
+    )
     save_results(results, params=legacy_params, output_dir=output_dir)
     logger.info("legacy比較用シミュレーションを完了", output_dir=str(output_dir))
 

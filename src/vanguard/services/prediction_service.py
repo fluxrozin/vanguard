@@ -764,7 +764,7 @@ def _limited_release_max_tickets_by_type() -> dict[BetType, int]:
         "win": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_WIN_TICKETS", default=1),
         "show": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_SHOW_TICKETS", default=1),
         "wide": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_WIDE_TICKETS", default=1),
-        "frame_quinella": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_FRAME_QUINELLA_TICKETS", default=0),
+        "frame_quinella": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_FRAME_QUINELLA_TICKETS", default=1),
         "quinella": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_QUINELLA_TICKETS", default=0),
         "exacta": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_EXACTA_TICKETS", default=0),
         "trio": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_TRIO_TICKETS", default=0),
