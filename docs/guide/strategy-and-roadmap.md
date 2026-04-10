@@ -23,7 +23,7 @@
 
 - Stage1 は推論バンドル化と整合テストを完了している
 - 第2段メタは rollback 判定 2 段階化後、`shrink` を含む継続監視フェーズである
-- M3（7券種）は Phase 1〜3 と a4-compare を完了し、本番設定へ反映済みである
+- M3（連系拡張・**API は 8 券種**に `frame_quinella` を含む。本番ポートフォリオの **枠連重みは既定 0**）は Phase 1〜3 と a4-compare を完了し、本番設定へ反映済みである
 - M1 は hard gate を撤回し、soft monitor 運用へ移行済みである
 - バックテスト・週次入力のカレンダー端を **2026-03-29** まで延長し、**DB `data_division='7'` 由来の確定オッズ**を strict（`confirmed_missing=0`）で再エクスポートしたうえで、Stage1・メタデータセット・メタ再学習（primary / stepe）を再整合した
 - 多週 shadow 監査の **CLI 省略時既定**を **2026w06〜w14**（9 週）とし、同レンジでの比較レポート上は **候補(維持可)** 等の判定を確認した（単週のみの劣化は `build_shadow_weekly_comparison_report` の閾値解釈に従う。先頭週は `predictions_meta.csv` の日付端に依存し、`operations-guide.md` §3.6 を参照）
@@ -65,8 +65,9 @@
 - `win/show/wide` の共通監査運用を維持する
 - 券種別 no-bet 理由の可観測性を維持する
 
-### M3 全 7 券種運用（進行中）
+### M3 連系券種と API 8 券種（進行中）
 
+- API 上は **`frame_quinella`（枠連）を含む 8 `BetType`** が定義済みである（契約・実装は `api-and-data-contract.md`）。**本番 `w_frame_quinella` 既定 0**のため、週次メタ・校正の主軸は従来の連系＋単勝複勝のままである
 - Phase 1〜3 と a4-compare の反映を継続する
 - 運用を継続する**各新週**で `recommended_action != stop` を確認する（`execution-backlog.md`「運用ポリシー」。未到達週の空監査は不要）
 
