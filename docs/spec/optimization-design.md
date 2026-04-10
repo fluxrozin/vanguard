@@ -47,11 +47,12 @@
 
 - EV ゲート・M3 系校正・多くのバックテスト記述の**主語**は、従来どおり `win` / `show` / `wide` / `quinella` / `exacta` を中心とする
 - `trio` / `trifecta` は tail risk 管理・制約を優先する設計を維持する
-- `frame_quinella` は本番重みに載った。**M3 校正の主軸**は従来どおり馬連系のままとし、枠連専用校正は任意（T2-5）。**採用ゲート**（`max_drawdown` 帯の文言確定）は `future-work-track.md` §4 **T2-6** で数週間データを見て再合議してよい
+- `frame_quinella` は本番重みに載った。**M3 校正の主軸**は従来どおり馬連系のままとし、枠連は **`predict_quinella_*` フォールバック**で扱う（P4-2 で専用 `train_all` 分岐は閉鎖、`bet_type_calibrator.train_all` Note）。**採用ゲート**の**数値**（`max_drawdown` 帯）は `future-work-track.md` §4 **T2-6b** でデータを見て再合議してよい
 
-**中長期目標（M6 / P4-2・T2-4 残）**
+**中長期目標（M6 / P4-2・T2-4b）**
 
-- JRA 発売 **8 券種すべて**を、目的関数・監査ログ・設定 TOML の記述で**対称に近づける**（枠連を運用ゲートに明示的に含める等）。`bet_recommendation_score` の合成を 8 券種前提で再検討する
+- **`bet_recommendation_score`（API 総合スコア）**: **8 `BetType` 前提で実装・契約済み**である。Plackett-Luce 経路では枠連を **着順の馬番→枠番写像**で評価する（`prediction_service._compute_bet_recommendation_rating`・`docs/spec/api-and-data-contract.md` §5.7）。
+- ~~**T2-4b（コア）**~~: **完了**（2026-04-11）— `portfolio_optimizer` の Optuna 探索に **枠連**（`w_frame_quinella`・閾値・オッズ帯・`frame_quinella_pair_topk`・`tau_frame_quinella`）を追加し、各窓で **8 券種それぞれ**の `n_bets`/`roi` を trial user_attr へ記録する。`portfolio_repro_runner` は `portfolio_trials.csv` の平面キーを `_params_from_dict` へ一括復元する。~~**T2-4b（正本 spec の用語）**~~: **主要更新済み**（2026-04-11）— 本節・`methodology-and-metrics.md`・`system-design.md` 等。歴史転記・`docs/analysis/evidence/archive/**` は当時表記のまま可。ゲート数値の再合議は `future-work-track.md` §4 **T2-6b** と整合する（~~枠連専用校正~~は P4-2 スコープ外）
 - タスク分解は `docs/spec/future-work-track.md` §4 を正本とする
 
 ### 4.2 候補生成と選抜
@@ -238,7 +239,7 @@ UI の単体レース最適化に乗る推論〜選抜の**系統を頭から採
 
 - M1: 単勝安定化
 - M2: 最低券種セット運用
-- M3: 7券種運用
+- M3: 馬連系を含む本番多券種運用（**2026-03-30 時点で 7 `BetType`**、**2026-04-11 に枠連で 8 `BetType`**）
 - M5: UI 完全運用化
 
 導入判定は `docs/guide/strategy-and-roadmap.md` の採用ゲートに従うこと。
@@ -376,7 +377,7 @@ API（`prediction_service.py`）とバックテスト（`portfolio_simulator.py`
 - **Phase RT**: リアルタイム ML 推論接続（完了）
 - **Phase C**: 校正モデル・MILP ソルバ・ロバスト最適化（完了）
 - **Phase D**: M3（馬連/馬単）実装と比較検証（実装完了、当初は No-Go）
-- **Phase E 追補**: M3 Phase3 + a4-compare で Go 候補化し、7券種設定を本番反映
+- **Phase E 追補**: M3 Phase3 + a4-compare で Go 候補化し、**当時 7 券種の**執行設定を本番反映（後に枠連を **8 `BetType` 目**として拡張）
 
 ### 9.5 統合アーキテクチャ詳細（要約）
 
@@ -400,7 +401,7 @@ API（`prediction_service.py`）とバックテスト（`portfolio_simulator.py`
 
 ### 9.7 M3 再検証コマンド（履歴転記）
 
-7券種の比較再検証は以下で実行する。
+M3 フロー（馬連系を含む執行比較。**現在の本番は 8 `BetType`**）の再検証は以下で実行する。
 
 ```bash
 uv run task analysis:run-m3-flow -- --jobs 4 --trials 30

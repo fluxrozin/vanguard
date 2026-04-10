@@ -9,7 +9,7 @@ import pandas as pd
 import structlog
 
 from vanguard.analysis.data_loader import load_quinella_bracket_odds_for_prediction_csvs
-from vanguard.analysis.portfolio_optimizer import _params_from_dict
+from vanguard.analysis.portfolio_optimizer import _params_from_dict, portfolio_trials_csv_row_to_params_dict
 from vanguard.analysis.portfolio_simulator import simulate_windows
 
 logger = structlog.get_logger()
@@ -51,39 +51,9 @@ def run(
         logger.warning("枠連オッズのロードに失敗したため再現ランナーは近似オッズで継続", exc_info=True)
 
     run_rows: list[dict[str, object]] = []
-    for _, trial in trials_df.iterrows():
-        trial_no = int(trial["trial"])
-        params = _params_from_dict(
-            {
-                "w_win": float(trial["w_win"]),
-                "w_show": float(trial["w_show"]),
-                "w_wide": float(trial["w_wide"]),
-                "ev_threshold_win": float(trial["ev_threshold_win"]),
-                "ev_threshold_show": float(trial["ev_threshold_show"]),
-                "ev_threshold_wide": float(trial["ev_threshold_wide"]),
-                "min_odds_win": float(trial["min_odds_win"]),
-                "max_odds_win": float(trial["max_odds_win"]),
-                "min_odds_show": float(trial["min_odds_show"]),
-                "max_odds_show": float(trial["max_odds_show"]),
-                "min_odds_wide": float(trial["min_odds_wide"]),
-                "max_odds_wide": float(trial["max_odds_wide"]),
-                "fixed_bet_amount": int(trial["fixed_bet_amount"]),
-                "max_bet_per_race": int(trial["max_bet_per_race"]),
-                "max_bet_per_day": int(trial["max_bet_per_day"]),
-                "max_tickets_per_race_per_type": int(trial["max_tickets_per_race_per_type"]),
-                "high_odds_threshold": float(trial["high_odds_threshold"]),
-                "high_odds_decay": float(trial["high_odds_decay"]),
-                "wide_pair_topk": int(trial["wide_pair_topk"]),
-                "wide_odds_multiplier": float(trial["wide_odds_multiplier"]),
-                "enable_domain_decay_odds5to10_pop4to6": bool(trial.get("enable_domain_decay_odds5to10_pop4to6", True)),
-                "domain_decay_odds5to10_pop4to6": float(trial.get("domain_decay_odds5to10_pop4to6", 1.0)),
-                "skip_if_odds_drop_gt": float(trial["skip_if_odds_drop_gt"]),
-                "skip_if_volatility_gt": float(trial["skip_if_volatility_gt"]),
-                "skip_if_feature_missing_rate_gt": float(trial["skip_if_feature_missing_rate_gt"]),
-                "min_race_ev": float(trial["min_race_ev"]),
-                "min_confidence_gap": float(trial["min_confidence_gap"]),
-            }
-        )
+    for _, row in trials_df.iterrows():
+        trial_no = int(row["trial"])
+        params = _params_from_dict(portfolio_trials_csv_row_to_params_dict(row.to_dict()))
 
         for repeat_idx in range(1, repeats + 1):
             results = simulate_windows(

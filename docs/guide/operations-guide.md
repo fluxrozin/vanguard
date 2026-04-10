@@ -215,7 +215,7 @@ uv run task analysis:check-weekly-operation-status -- \
 ### 4.1 共通判定ゲート
 
 - `roi_proxy_corrected >= 1.00`
-- `max_drawdown >= -0.20`（単券種）/ `>= -0.30`（7券種）
+- `max_drawdown >= -0.20`（単券種）/ `>= -0.30`（複合・8 `BetType`）
 - `n_bets >= 150`
 
 ### 4.2 停止条件
@@ -495,7 +495,7 @@ flowchart TD
 - **O2（M2 最低券種セット導入）**
   - `win/show/wide` の同一監査方式を確立し、券種別監査を週次比較へ組み込んだ
 - **O3（M3 券種拡張）**
-  - 全7券種（`win/show/wide/quinella/exacta/trio/trifecta`）運用へ移行した
+  - まず **7 券種**（`win/show/wide/quinella/exacta/trio/trifecta`）へ拡張し運用した
   - API の `BetType` には **枠連** `frame_quinella` を含む。本番 `best_portfolio_config.toml` では **2026-04-11** に **`w_frame_quinella > 0`** を反映した（詳細は `api-and-data-contract.md` §5.3）。限定リリース時の枠連枚数は **`VANGUARD_LIMITED_RELEASE_MAX_FRAME_QUINELLA_TICKETS`**（**既定 1**）で上書き可能である
   - `best_portfolio_config.toml` を本番反映し、DD 許容を `-0.30` 基準で運用する
   - `recommended_action != stop` 連続週を条件に **P4-1（多モデルアンサンブル）**の着手可否を判定する（旧 P2-4 の週次比較ログは `execution-backlog.md` を参照）
@@ -537,7 +537,7 @@ flowchart TD
 
 - O1 完了: 単勝運用がローリング soft monitor で安定していること
 - O2 完了: `win/show/wide` が同一監査方式で運用できること
-- O3 完了: 7券種が EV ゲート + DD 30% 条件で運用可能であること
+- O3 完了: **8 `BetType`（枠連含む）**が EV ゲート + DD 30% 条件で運用可能であること（M3 当時の 7 券種拡張に続き枠連を本番配分へ統合）
 - O5 完了: UI 主導で運用導線が閉じること
 
 ### 7.4 インシデント分類（運用標準）

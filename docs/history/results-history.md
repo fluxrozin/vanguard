@@ -256,15 +256,15 @@ slippage 感度の評価グリッド:
 
 ### 6.3 2026-04 前後（データ端・週次・単体レース）
 
-| 項目           | 要約                                                                                                                                                                                                                                           |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| カレンダー端   | バックテスト `test_end` を **2026-03-29** から **2026-04-05** へ延長。Stage1 再実行後、`analysis:export-confirmed-odds-for-predictions --strict` で確定オッズを predictions キー全集に整合                                                     |
-| メタ・週次     | メタ用 CSV 再生成・`meta-model-run`（primary / stepe）の再整合。多週 shadow の CLI 省略時既定を **2026w06〜w14**（`predictions_meta` 日付端に合わせた `--week-from`）とし、比較レポート上で **候補(維持可)** 等を確認                          |
-| 単体レース     | 連系の期待対実現は `optimization-design.md` §6.3 に集約。`analysis:export-settlement-payouts-supplement` と `single-race-opt-experiments` の `--with-settlement` を正とする                                                                    |
-| ポートフォリオ | `single_race_objective_or_hit_weight = 3520`（複合最適付近）を `best_portfolio_config.toml` に反映しプリセットへ伝播                                                                                                                           |
-| 枠連本番       | **2026-04-11** `best_portfolio_config.toml` に **`w_frame_quinella = 0.12`**・枠連用閾値・オッズ帯・`frame_quinella_pair_topk` を追加。限定リリースの枠連枚数既定を **1** に変更（`prediction_service`）                                       |
-| 週次運用       | **2026w12 / w13 / w14** は週内の `roi_confirmed=0` 等により補正係数が **NaN** となりうる（補正対象外・前週暗黙適用禁止を既定化。`operations-guide.md` §3.7）。**`check-weekly-operation-status` の `overall_ok`** と NaN 週の関係は **§3.7.2** |
-| バックログ     | **P0-B**（新週待機・rollback 表・任意方針）を `execution-backlog.md` に集約                                                                                                                                                                    |
+| 項目           | 要約                                                                                                                                                                                                                                                                                                                        |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| カレンダー端   | バックテスト `test_end` を **2026-03-29** から **2026-04-05** へ延長。Stage1 再実行後、`analysis:export-confirmed-odds-for-predictions --strict` で確定オッズを predictions キー全集に整合                                                                                                                                  |
+| メタ・週次     | メタ用 CSV 再生成・`meta-model-run`（primary / stepe）の再整合。多週 shadow の CLI 省略時既定を **2026w06〜w14**（`predictions_meta` 日付端に合わせた `--week-from`）とし、比較レポート上で **候補(維持可)** 等を確認                                                                                                       |
+| 単体レース     | 連系の期待対実現は `optimization-design.md` §6.3 に集約。`analysis:export-settlement-payouts-supplement` と `single-race-opt-experiments` の `--with-settlement` を正とする                                                                                                                                                 |
+| ポートフォリオ | `single_race_objective_or_hit_weight = 3520`（複合最適付近）を `best_portfolio_config.toml` に反映しプリセットへ伝播                                                                                                                                                                                                        |
+| 枠連本番       | **2026-04-11** `best_portfolio_config.toml` に **`w_frame_quinella = 0.12`**・枠連用閾値・オッズ帯・`frame_quinella_pair_topk` を追加。限定リリースの枠連枚数既定を **1** に変更（`prediction_service`）。**T2-7** は週次・多週正本で監査可能とし個票不要とする（`p42_t2_7_frame_quinella_monitoring_closure_20260411.md`） |
+| 週次運用       | **2026w12 / w13 / w14** は週内の `roi_confirmed=0` 等により補正係数が **NaN** となりうる（補正対象外・前週暗黙適用禁止を既定化。`operations-guide.md` §3.7）。**`check-weekly-operation-status` の `overall_ok`** と NaN 週の関係は **§3.7.2**                                                                              |
+| バックログ     | **P0-B**（新週待機・rollback 表・任意方針）を `execution-backlog.md` に集約                                                                                                                                                                                                                                                 |
 
 ### 6.4 中長期トラックの定義（2026-04）
 
@@ -290,7 +290,17 @@ slippage 感度の評価グリッド:
 
 週次 primary / shadow の監査は従来どおり `execution-backlog.md` を正本とし、P4-5 実験 run は本番レーンとは別系統の証跡として扱う（`feature-selection-protocol.md` §10）。
 
-### 6.6 証跡の優先順位
+### 6.6 `future-work-track.md` 正本の整理（2026-04-11）
+
+| トラック | 内容                                                                                                                                                                                                       |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **P4-2** | **T2-3**・**T2-5**・**T2-6**・**T2-4 / T2-4b**・**T2-7** を **2026-04-11** まで**完了**と整理（**T2-6b** を除く）。枠連専用 `train_all` 分岐は **スコープ外**（`bet_type_calibrator.train_all` Note 参照） |
+| **P4-3** | **T3-3**（R1〜R4 先頭 structlog）・**T3-4**（`operations-guide.md` §5.0.4）を完了として §5.3 に反映済み。**T3-5** は変更時の正本同期**継続義務**                                                           |
+| **P4-4** | **T4-1**（列棚卸し参照正本の固定）・**T4-3**（段階 1 ジェネレータ正本＋メタ単列探索との役割分担追記）を完了として §6.2 に反映                                                                              |
+
+詳細タスク ID は `docs/spec/future-work-track.md` を正本とする。
+
+### 6.7 証跡の優先順位
 
 1. 数値・ログの詳細: `docs/guide/execution-backlog.md`（特に「現在地サマリ」「2026-04 追補」）
 2. 戦略上の位置づけ: `docs/guide/strategy-and-roadmap.md` の「現在地」
