@@ -47,12 +47,12 @@
 
 - EV ゲート・M3 系校正・多くのバックテスト記述の**主語**は、従来どおり `win` / `show` / `wide` / `quinella` / `exacta` を中心とする
 - `trio` / `trifecta` は tail risk 管理・制約を優先する設計を維持する
-- `frame_quinella` は本番重みに載った。**M3 校正の主軸**は従来どおり馬連系のままとし、枠連は **`predict_quinella_*` フォールバック**で扱う（P4-2 で専用 `train_all` 分岐は閉鎖、`bet_type_calibrator.train_all` Note）。**採用ゲート**の**数値**（`max_drawdown` 帯）は `future-work-track.md` §4 **T2-6b** でデータを見て再合議してよい
+- `frame_quinella` は本番重みに載った。**M3 校正の主軸**は従来どおり馬連系のままとし、枠連は **`predict_quinella_*` フォールバック**で扱う（P4-2 で専用 `train_all` 分岐は閉鎖、`bet_type_calibrator.train_all` Note）。**採用ゲート**の**数値**（`max_drawdown` 帯）の変更は [`p42_t2_6b_adoption_gate_numeric_closure_20260411.md`](../analysis/evidence/p42_t2_6b_adoption_gate_numeric_closure_20260411.md) の手順で合議する（P4-2 **T2-6b** は **2026-04-11** 手順完了）
 
 **中長期目標（M6 / P4-2・T2-4b）**
 
 - **`bet_recommendation_score`（API 総合スコア）**: **8 `BetType` 前提で実装・契約済み**である。Plackett-Luce 経路では枠連を **着順の馬番→枠番写像**で評価する（`prediction_service._compute_bet_recommendation_rating`・`docs/spec/api-and-data-contract.md` §5.7）。
-- ~~**T2-4b（コア）**~~: **完了**（2026-04-11）— `portfolio_optimizer` の Optuna 探索に **枠連**（`w_frame_quinella`・閾値・オッズ帯・`frame_quinella_pair_topk`・`tau_frame_quinella`）を追加し、各窓で **8 券種それぞれ**の `n_bets`/`roi` を trial user_attr へ記録する。`portfolio_repro_runner` は `portfolio_trials.csv` の平面キーを `_params_from_dict` へ一括復元する。~~**T2-4b（正本 spec の用語）**~~: **主要更新済み**（2026-04-11）— 本節・`methodology-and-metrics.md`・`system-design.md` 等。歴史転記・`docs/analysis/evidence/archive/**` は当時表記のまま可。ゲート数値の再合議は `future-work-track.md` §4 **T2-6b** と整合する（~~枠連専用校正~~は P4-2 スコープ外）
+- ~~**T2-4b（コア）**~~: **完了**（2026-04-11）— `portfolio_optimizer` の Optuna 探索に **枠連**（`w_frame_quinella`・閾値・オッズ帯・`frame_quinella_pair_topk`・`tau_frame_quinella`）を追加し、各窓で **8 券種それぞれ**の `n_bets`/`roi` を trial user_attr へ記録する。`portfolio_repro_runner` は `portfolio_trials.csv` の平面キーを `_params_from_dict` へ一括復元する。~~**T2-4b（正本 spec の用語）**~~: **主要更新済み**（2026-04-11）— 本節・`methodology-and-metrics.md`・`system-design.md` 等。歴史転記・`docs/analysis/evidence/archive/**` は当時表記のまま可。ゲート数値の変更手順は [`p42_t2_6b_adoption_gate_numeric_closure_20260411.md`](../analysis/evidence/p42_t2_6b_adoption_gate_numeric_closure_20260411.md) と整合する（~~枠連専用校正~~は P4-2 スコープ外）
 - タスク分解は `docs/spec/future-work-track.md` §4 を正本とする
 
 ### 4.2 候補生成と選抜

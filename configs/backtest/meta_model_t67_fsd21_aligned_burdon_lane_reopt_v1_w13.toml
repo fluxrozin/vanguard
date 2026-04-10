@@ -1,12 +1,16 @@
-# T67 整合メタ CSV + meta_model_optimizer_t67_fsd21_aligned_burdon_lane の最良試行を
+# T67 整合メタ + meta_model_optimizer_t67_fsd21_aligned_burdon_lane の最良試行を
 # 2026w13 まで評価できるよう test_end を延長した運用確認用設定。
+#
+# [data] input_path:
+# - 2026-04-10 まで: artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds.csv（build_meta_dataset 直出力）
+# - 2026-04-10 以降: P4-5 A0（unified_opt_best_t67_fsd21）由来の p45 鎖メタ CSV（T5-7 差し替え）
 
 [run]
 name = "meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13"
 seed = 42
 
 [data]
-input_path = "artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds.csv"
+input_path = "artifacts/meta_dataset/p45_from_stage1/unified_opt_best_t67_fsd21_meta_dataset.csv"
 target_column = "target_return"
 aux_target_column = "is_profitable_bet"
 odds_snapshot = "t6"

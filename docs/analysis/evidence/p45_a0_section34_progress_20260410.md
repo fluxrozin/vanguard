@@ -137,7 +137,7 @@
 
 - [x] メタ TOML の `input_path` / `feature_control` が実在列と矛盾しない（§7）
 
-  参照: `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml` の `[data] input_path` は上記メタ CSV と一致。**`[feature_control]`** は `drop_prefixes = []`・`drop_columns = []`。本 Run で `n_features=58`（`run_meta.json`）。
+  参照（§D 記録時点）: `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml` の `[data] input_path` は上記 `build_meta_dataset` の出力 CSV と一致していた。**`[feature_control]`** は `drop_prefixes = []`・`drop_columns = []`。当該 Run で `n_features=58`（`20260409-004332/run_meta.json`）。**2026-04-10** 以降の本番 `input_path` は **§H.1** を正本とする。
 
 - [x] メタ `[period].test_end` と Stage1・確定オッズ・`week-label` の整合
   - メタ TOML: `test_end = "2026-04-05"`（Stage1 `test_end` と一致）。
@@ -259,30 +259,50 @@
 
 > 本番 TOML 変更の**最終承認**時は、運用側で **週次 `roi_proxy_corrected` と `recommended_action`** を改めて確認する（T5-7 相当）。
 
-### H.1 現状（メタ TOML 未差し替え）
+### H.1 T5-7 実施記録（2026-04-10・`[data] input_path` 差し替え）
 
-| 項目                        | 内容                                                                                                                                                                 |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 本番 primary メタ TOML      | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`（**A0 採用後も同一パスのまま**）                                                       |
-| P4-5 での差し替え           | **実施していない**                                                                                                                                                   |
-| **T5-7 の「変更前後比較」** | **該当なし**（比較対象となる「変更」がないため未実施）                                                                                                               |
-| 差し替えない期間の監査      | **`execution-backlog.md` P0-A** で、新週ごとに `mvp_weekly/<week>.json` の **`recommended_action` / `rollback_reason`** を確認する（§**F.1** に 2026w14 の例を記録） |
+**変更内容**: 本番 primary のパスは **`configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml` のまま**とし、**メタ入力 CSV のみ**を P4-5 A0 鎖由来に切り替えた（`[model]` / `[strategy]` / `[operations]` は従来どおり。`p45_chain/meta_p45_unified_opt_best_t67_fsd21` と同一入力）。
 
-### H.2 メタ TOML を差し替えたとき（必須）
+| 項目                | 差し替え前                                                             | 差し替え後                                                                           |
+| ------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `[data] input_path` | `artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds.csv` | `artifacts/meta_dataset/p45_from_stage1/unified_opt_best_t67_fsd21_meta_dataset.csv` |
+
+**メタ `run_meta.json` の前後（フォールド合成 `best_roi_proxy_corrected`・週次値と同定しない）**:
+
+| 項目                       | 差し替え前（2026-04-09 Run）                    | 差し替え後（2026-04-10・P45 入力）                                                                                  |
+| -------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Run ディレクトリ           | `artifacts/meta_model/.../20260409-004332/`     | `.../20260410-160039/`（**週次パイプライン**内 `meta-model-run` の最新。単体実行では `20260410-155612` も同一入力） |
+| `input_path`（記録値）     | `t67_fsd21_aligned_dm_tm_burden_split_odds.csv` | `p45_from_stage1/unified_opt_best_t67_fsd21_meta_dataset.csv`                                                       |
+| `n_features`               | 58                                              | 58                                                                                                                  |
+| `best_roi_proxy_corrected` | 0.3778…                                         | 1.376…                                                                                                              |
+
+**週次スナップショット（2026w14）**（`artifacts/monitoring/mvp_weekly/2026w14.json`）:
+
+| 観測タイミング                                            | `run_meta_path`（要約）             | `roi_proxy_corrected` | `operation_recommendation.action` | `recommended_bet_size_scale` |
+| --------------------------------------------------------- | ----------------------------------- | --------------------- | --------------------------------- | ---------------------------- |
+| 差し替え前（旧週次・2026-04-06 生成）                     | `.../20260407-062322/run_meta.json` | `0.0`                 | `shrink`                          | `0.5`                        |
+| 差し替え後（**2026-04-10** `run-weekly-pipeline` 再実行） | `.../20260410-160039/run_meta.json` | `0.0`                 | `shrink`                          | `0.5`                        |
+
+代表週は補正要約（`metrics_t30`）経由の値が同一であり、**ヘッドラインの週次指標は変わらなかった**。一方で **`run_meta_path` は新メタ Run に更新**されており、週次トレースは P45 入力の `predictions_meta` に整合する。
+
+**運用注意**: `run-weekly-pipeline` は **券種校正**（`artifacts/models/*_calibrator.joblib` 等）を**上書き**する。API コンテナは `docker compose restart api` で取り込むこと（`operations-guide.md` §5.1.3）。
+
+### H.2 今後メタ入力またはメタ TOML ファイルを差し替えるとき（必須）
 
 1. **差し替え前**: 直近週の `mvp_weekly/*.json` または同等出力から **`roi_proxy_corrected`（週次系）** と **`recommended_action`** を証跡に 1 行残す。
 2. **差し替え後**: 同一 `week_label` で再実行できるなら**同じ指標**を再取得し、**前後を並記**する。週次を即再現できない場合は、**最初の新週到達後**の P0-A 結果を「変更後の第一観測」として記録する。
 3. **混同禁止**: 週次 `roi_proxy_corrected` と Stage1 格子の補正プロキシは**同定しない**（`p45_t5_task_queue_20260409.md` §2.1）。
-4. `execution-backlog.md` **T5-7** 行・本節 **H.1 表**を、新 TOML パスと実施日で更新する。
+4. `execution-backlog.md` **T5-7** 行・本節 **H.1 表**を、新 TOML パス（または `input_path`）と実施日で更新する。
 
 ---
 
 ## 改訂履歴
 
-| 日付       | 内容                                                                                                                                                                                                             |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-04-10 | 初版。§3.4 の **A・B** 完了、**C〜G** は未実施としてテンプレート化                                                                                                                                               |
-| 2026-04-10 | **C・D 追記**: Stage1 は既存完走を正本、**build_meta_dataset** と **meta_model_runner** を実行しパスを記録                                                                                                       |
-| 2026-04-10 | **E 実施**: `unified_opt_best_t67_fsd21_stage1_export.toml` で `artifacts/models` 更新、旧 ranker/aux 削除、`docker compose restart api`                                                                         |
-| 2026-04-09 | **E-2（B-2）**: A0 完走 `20260407-194411/models` を `artifacts/models` に同期。`inference_engine` で `ranking_aux_enabled=True` を確認。§F 任意 shadow（2026w14 単週）。§G・§H を完了扱いに更新。**P0-A は除外** |
-| 2026-04-10 | **§F**: P0-A **2026w14** を `execution-backlog.md` と整合する形で記録（`[x]`）。**§H**: T5-7 と `p45_t5_task_queue_20260409.md` §2.3 を対応付け、未差し替え時と差し替え時の手順を分離                            |
+| 日付       | 内容                                                                                                                                                                                                                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-04-10 | **§H.1**: 本番 primary の `input_path` を P45 A0 メタ CSV に差し替え、`meta_model_runner` および **`run-weekly-pipeline`（2026w14）** で `mvp_weekly/2026w14.json` の `run_meta_path` を新 Run（`20260410-160039`）へ更新。**T5-7**・`execution-backlog.md` と整合 |
+| 2026-04-10 | 初版。§3.4 の **A・B** 完了、**C〜G** は未実施としてテンプレート化                                                                                                                                                                                                 |
+| 2026-04-10 | **C・D 追記**: Stage1 は既存完走を正本、**build_meta_dataset** と **meta_model_runner** を実行しパスを記録                                                                                                                                                         |
+| 2026-04-10 | **E 実施**: `unified_opt_best_t67_fsd21_stage1_export.toml` で `artifacts/models` 更新、旧 ranker/aux 削除、`docker compose restart api`                                                                                                                           |
+| 2026-04-09 | **E-2（B-2）**: A0 完走 `20260407-194411/models` を `artifacts/models` に同期。`inference_engine` で `ranking_aux_enabled=True` を確認。§F 任意 shadow（2026w14 単週）。§G・§H を完了扱いに更新。**P0-A は除外**                                                   |
+| 2026-04-10 | **§F**: P0-A **2026w14** を `execution-backlog.md` と整合する形で記録（`[x]`）。**§H**: T5-7 と `p45_t5_task_queue_20260409.md` §2.3 を対応付け、未差し替え時と差し替え時の手順を分離                                                                              |

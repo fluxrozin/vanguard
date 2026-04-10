@@ -1,6 +1,6 @@
 {
   "week_label": "2026w14",
-  "generated_at": "2026-04-06T21:23:58.086698+00:00",
+  "generated_at": "2026-04-10T07:01:13.306555+00:00",
   "weekly_summary_path": "artifacts/monitoring/mvp_weekly/2026w14.json",
   "action": "shrink",
   "requires_approval": true,
