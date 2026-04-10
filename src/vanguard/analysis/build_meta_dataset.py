@@ -597,6 +597,15 @@ def build_meta_dataset(args: argparse.Namespace) -> tuple[pd.DataFrame, BuildSum
 
 def main() -> None:
     args = _parse_args()
+    co_raw = args.confirmed_odds_source
+    logger.info(
+        "再学習段 R2 入出力パス (T3-3)",
+        phase="R2",
+        predictions_path=str(Path(args.predictions_path).resolve()),
+        output_path=str(Path(args.output_path).resolve()),
+        config_path=str(Path(args.config).resolve()) if args.config else None,
+        confirmed_odds_source=str(Path(co_raw).resolve()) if co_raw else None,
+    )
     output_path = Path(args.output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     out_df, summary = build_meta_dataset(args)

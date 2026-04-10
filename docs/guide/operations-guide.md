@@ -178,6 +178,38 @@ uv run task analysis:run-weekly-shadow-batch -- \
 - 監査用 JSON は **`--output-json` と `--no-fail-on-check`** で必ず保存し、findings を人手で確認する（§3.6.3 の補足どおり）。
 - **`n_bets_not_too_low`**: 当該週の `n_bets`（補正サマリ由来）が、直近週の中央値に対し **`--min-bets-ratio`（既定 0.5）** を下回ると偽になる。開催が週末に偏る ISO 週・**補正 NaN 週**と**同時に起きやすい**。`operation_recommendation` が **`shrink`** なら、**既にベットサイズ縮小の推奨**が載っているため、次週の P0-A とセットで解釈する。
 
+### 3.8 P4-1 受入ゲート（T1-7・多モデル shadow）
+
+**目的**: `docs/spec/future-work-track.md` §3 の **T1-7** として、P2-4 StepE と同系の週次判定（`recommended_action`・`n_bets` 急減・ドリフト等）を **既存の自動ヘルスチェック**に接続し、多モデル（例: **stepe** shadow）の昇格判断をテンプレ化する。
+
+**正本（実装）**: `scripts/check_weekly_operation_status.py`（タスク: `uv run task analysis:check-weekly-operation-status`）。`mvp_weekly/progress.json` の **canonical 週エントリ**（`YYYYwWW`）を読み、対象週と直近 `--lookback-weeks`（既定 4）週を比較する。
+
+**監査項目（findings の `check` 名）**:
+
+| 項目                                                                             | 意味                                               | 既定閾値・備考                                                                               |
+| -------------------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `recommended_action_allowed`                                                     | `operation_recommendation.action` が許容集合に入る | `--allow-actions` 既定 `continue,shrink`（§3.4 と整合）                                      |
+| `cf_drift_rate_not_exceeded` / `cf_drift_status_allowed`                         | 補正係数ドリフト                                   | 既定 0.12 / `ok,warn`                                                                        |
+| `rollback_not_streak`                                                            | `rollback_reason` が `*_streak` で終わらない       | stop 連鎖の再発検知                                                                          |
+| `n_bets_not_too_low`                                                             | 採択件数の週次急減                                 | 直近中央値比 **`--min-bets-ratio` 既定 0.5**（P3-6 の `mean_n_bets_ratio` 運用下限と同水準） |
+| `no_bet_rate_not_worsened`                                                       | 見送り率の悪化                                     | 中央値比 `+0.10` まで許容                                                                    |
+| `drift_psi_not_exceeded` / `drift_ece_not_exceeded` / `drift_brier_not_worsened` | 特徴・校正ドリフト監視                             | `drift_monitoring` 欠損時は該当検査をスキップ相当                                            |
+
+**実行例**（単週スナップショットを JSON に残し、失敗しても終了コード 0 で取り込む。P0-B 運用と同型）:
+
+```bash
+uv run task analysis:check-weekly-operation-status -- \
+  --progress-path "artifacts/monitoring/mvp_weekly/progress.json" \
+  --week-label "2026w14" \
+  --min-bets-ratio 0.5 \
+  --output-json "artifacts/monitoring/mvp_weekly/status_snapshots/<タグ>_check_weekly_operation_status.json" \
+  --no-fail-on-check
+```
+
+**多週の定性・比較**: §3.6 の `run-weekly-shadow-batch` と `shadow_comparison/runs/<実行ID>/summary.md` を併用する。ゲート込みで週次を進める場合は §3.6.3 の `--run-operation-healthcheck` を参照する。
+
+**本番推論（T1-6）との関係**: 多モデル blend を **API 第1段に載せる**前は、`docs/guide/strategy-and-roadmap.md` トラック B および **§5.1.4**（B-2）に沿い、**`ranking_aux` オフ**の学習経路で `stage1_tree_ensemble.json` 等が出力されることを確認すること。
+
 ## 4. 判定と停止
 
 ### 4.1 共通判定ゲート
@@ -289,7 +321,20 @@ flowchart TD
 | `--skip-r1` … `--skip-r5`           | 再開用。指定段**のみ**実行し、前段の成果物パスをログ先頭に出す（T3-3 と併せて設計） |
 | `--dry-run`                         | 実行せずコマンド列のみ表示                                                          |
 
-**T3-3（冪等性・ログ規約）** はコード変更を伴うため本コミットでは扱わない。各スクリプトの先頭ログに入出力パスを出す改修は別 PR とする。
+#### 5.0.4 成果物トレースと版管理（T3-4）
+
+**目的**: `run_meta.json`・Git・採用 TOML・Run ディレクトリを、ログとファイルの両方から 1 本の線で辿れるようにする。
+
+1. **ログ（T3-3 と併用）**: 再学習の各段で、起動直後に structlog で **`phase`（R1/R2/R3/R4）** と **絶対パス**を出す。
+   - **R1**: `profitability_runner` の `run()` — `config_path`, `output_root`, `run_dir`, `predictions.csv`
+   - **R2**: `build_meta_dataset` の `main()` — `predictions_path`, `output_path`, `config_path`, `confirmed_odds_source`
+   - **R3**: `meta_model_runner` の `run()` — `config_path`, `output_root`, `meta_input_csv`, `run_dir`, `predictions_meta.csv`, `run_meta.json`
+   - **R4**: `run_weekly_pipeline.py` の `main()` — `week_label`, `run_config_path`, `shadow_config_paths`, `confirmed_odds_source`（または `db_fetch`）, `portfolio_config_path`
+2. **Run ディレクトリ規約**: Stage1 は `artifacts/backtest/<run.name>/<YYYYmmdd-HHMMSS>/`、メタは `artifacts/meta_model/<run.name>/<YYYYmmdd-HHMMSS>/` を既定とする（実際の親は TOML の `output_root` または CLI で上書きされうる。**ログの `run_dir` を正**とする）。
+3. **`run_meta.json`**: メタ Run 直下に保存する。`data_version` 等のメタデータは既存スキーマに従い、**採用したメタ TOML のパス**は運用メモまたはコミットメッセージに残す（必要なら Run ディレクトリ隣に `config_snapshot.toml` を手動コピーする運用でもよい）。
+4. **Git**: 成果物そのものは `.gitignore` 対象が多い。**再現に必要な最小**として、採用 **TOML のパス**と **実行日時**と **Run ディレクトリ**（ログ行）を `execution-backlog.md` または `docs/analysis/evidence/` の 1 枚に記録する。
+
+**T3-3（冪等性・ログ規約）** は上記 R1〜R4 の **先頭ログ**に反映済みである。途中失敗時はログ先頭のパスから入力を特定し、`--skip-*` や段別再実行で再開する（将来 `analysis:retrain-stack` を設ける場合も同じキーを継承する）。
 
 ### 5.1 モデルアーティファクト管理
 

@@ -124,6 +124,8 @@ class ModelConfig(BaseModel):
     xgboost_params: dict[str, float | int] = Field(default_factory=dict)
     ensemble_include_xgboost: bool = False
     ensemble_catboost_share_of_secondary: float = 0.5
+    ensemble_oof_stacking: bool = False
+    ensemble_oof_stacking_inner_splits: int = Field(default=3, ge=2, le=8)
     ranking_aux_mode: RankingAuxMode = "none"
     ranking_aux_weight: float = 0.0
 
@@ -137,6 +139,8 @@ class ModelConfig(BaseModel):
             msg = "ensemble_include_xgboost は ensemble=true のときのみ指定できる"
             raise ValueError(msg)
         if not self.ensemble:
+            return self
+        if self.ensemble_oof_stacking:
             return self
         w_lgb, w_cat, w_xgb = _ensemble_tree_weights(
             ensemble_lgbm_weight=self.ensemble_lgbm_weight,
@@ -158,6 +162,17 @@ class ModelConfig(BaseModel):
                 " ensemble_lgbm_weight または ensemble_catboost_share_of_secondary を見直すこと。"
             )
             raise ValueError(msg)
+        return self
+
+    @model_validator(mode="after")
+    def _validate_ensemble_oof_stacking(self) -> ModelConfig:
+        if self.ensemble_oof_stacking:
+            if not self.ensemble:
+                msg = "ensemble_oof_stacking は ensemble=true のときのみ指定できる"
+                raise ValueError(msg)
+            if self.ensemble_mode != "blend":
+                msg = "ensemble_oof_stacking は ensemble_mode=blend のときのみ指定できる"
+                raise ValueError(msg)
         return self
 
 
@@ -1369,6 +1384,14 @@ def run(
         cfg = apply_profitability_cli_overrides(cfg, cli_overrides)
     started_at = datetime.now()
 
+    logger.info(
+        "再学習段 R1 入出力パス (T3-3)",
+        phase="R1",
+        config_path=str(config_path.resolve()),
+        output_root=str(output_root.resolve()),
+        run_name=cfg.run.name,
+        test_end=cfg.period.test_end,
+    )
     logger.info("利益見積もりラン開始", run_name=cfg.run.name, mode=cfg.run.mode)
     base_df = _build_base_dataframe_with_retry(cfg)
     base_df = _ensure_minimal_feature_columns(base_df)
@@ -1420,12 +1443,20 @@ def run(
         ensemble_catboost_share_of_secondary=cfg.model.ensemble_catboost_share_of_secondary,
         ranking_aux_mode=cfg.model.ranking_aux_mode,
         ranking_aux_weight=cfg.model.ranking_aux_weight,
+        ensemble_oof_stacking=cfg.model.ensemble_oof_stacking,
+        ensemble_oof_stacking_inner_splits=cfg.model.ensemble_oof_stacking_inner_splits,
         random_state=cfg.run.seed,
     )
     predictions = wf.predictions.copy()
 
     run_dir = output_root / cfg.run.name / started_at.strftime("%Y%m%d-%H%M%S")
     run_dir.mkdir(parents=True, exist_ok=True)
+    logger.info(
+        "再学習段 R1 実行ディレクトリ確定 (T3-3)",
+        phase="R1",
+        run_dir=str(run_dir.resolve()),
+        predictions_csv=str((run_dir / "predictions.csv").resolve()),
+    )
 
     scenario_rows: list[ScenarioResult] = []
     best_bets = pd.DataFrame()

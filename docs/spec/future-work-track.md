@@ -23,7 +23,7 @@
 ### 3.0a T1-1 方針メモ（2026-04-10・証跡）
 
 - **証跡**: [`docs/analysis/evidence/p41_t1_xgboost_adoption_memo_20260410.md`](../analysis/evidence/p41_t1_xgboost_adoption_memo_20260410.md)（ライセンス・依存・見積り・推奨着手順）。
-- **状態**: **T1-1 文書化済み**。**`pyproject.toml` に `xgboost` は追加済み**。**T1-3**: [`p41_t1_3_ensemble_design_20260411.md`](../analysis/evidence/p41_t1_3_ensemble_design_20260411.md)。**T1-4**: [`p41_t1_4_ratio_optimization_20260411.md`](../analysis/evidence/p41_t1_4_ratio_optimization_20260411.md)。**T1-5（一部）**: `[model]` の **`ModelConfig` 検証**（LGBM 重み ≧ 各副系・`_ensemble_tree_weights` 整合）を実装済み。**T1-2（ブレンド）**: `ensemble_include_xgboost` 等は実装済み。**T1-6**: `save_model_artifacts` が `stage1_tree_ensemble.json` と副系 `joblib` を出力し、`inference_engine` が同一重みでツリー加重→補助 rank ブレンド→キャリブの順で適用する（2026-04-07。**`ranking_aux` オン時は従来どおり推論用 `ModelArtifacts` を出さない経路が残る**）。**残り**: **OOF スタッキング**・**T1-7**〜**T1-8**。
+- **状態**: **T1-1 文書化済み**。**`pyproject.toml` に `xgboost` は追加済み**。**T1-3**: [`p41_t1_3_ensemble_design_20260411.md`](../analysis/evidence/p41_t1_3_ensemble_design_20260411.md)。**T1-4**: [`p41_t1_4_ratio_optimization_20260411.md`](../analysis/evidence/p41_t1_4_ratio_optimization_20260411.md)。**T1-5（一部）**: `[model]` の **`ModelConfig` 検証**（LGBM 重み ≧ 各副系・`_ensemble_tree_weights` 整合）を実装済み。**T1-2（ブレンド）**: `ensemble_include_xgboost` 等は実装済み。**T1-6**: `save_model_artifacts` が `stage1_tree_ensemble.json` と副系 `joblib` を出力し、`inference_engine` が同一重みでツリー加重→補助 rank ブレンド→キャリブの順で適用する（2026-04-07。**`ranking_aux` オン時は従来どおり推論用 `ModelArtifacts` を出さない経路が残る**）。**T1-7 / T1-8**: [`p41_t1_7_t1_8_acceptance_gate_20260407.md`](../analysis/evidence/p41_t1_7_t1_8_acceptance_gate_20260407.md) と `operations-guide.md` **§3.8** で `check_weekly_operation_status` に接続済み（2026-04-07）。**OOF スタッキング（T1-3 第二候補）**: `run_walk_forward` の `ensemble_oof_stacking` と `[model]` の `ensemble_oof_stacking` / `ensemble_oof_stacking_inner_splits`（2026-04-07）。fold 内日付ブロック OOF→ロジスティックメタ。**T1-6 推論バンドルは出さない**（`tree_ensemble_blend=None`）。
 
 ### 3.0 旧 P2-4（CatBoost 単脚）との関係
 
@@ -40,13 +40,13 @@
 ### 3.2 タスク一覧（実施順の目安）
 
 1. ~~**T1-1 依存と契約**~~: **文書化済み**（§3.0a・`p41_t1_xgboost_adoption_memo_20260410.md`）。`pyproject.toml` への追加は **T1-2 と同 PR または直後**でよい。
-2. ~~**T1-2 学習 API（ブレンド）**~~: `run_walk_forward` に **`stage1_classifier` / `xgboost_params` / `ensemble_include_xgboost` / `ensemble_catboost_share_of_secondary`** を実装済み（2026-04-11）。**残り**: **OOF スタッキング**（第二候補・未実装）のみ。
+2. ~~**T1-2 学習 API（ブレンド）**~~: `run_walk_forward` に **`stage1_classifier` / `xgboost_params` / `ensemble_include_xgboost` / `ensemble_catboost_share_of_secondary`** を実装済み（2026-04-11）。~~**OOF スタッキング**~~: **`ensemble_oof_stacking`** 実装済み（2026-04-07・`model.py` / `[model]` TOML）。
 3. ~~**T1-3 合成仕様（第一候補）**~~: **単純加重ブレンド**を第一候補とし、重み定義・スタッキング時の OOF 必須を [`p41_t1_3_ensemble_design_20260411.md`](../analysis/evidence/p41_t1_3_ensemble_design_20260411.md) に記録済み。
 4. ~~**T1-4 比率最適化（方針）**~~: Optuna/グリッドを主・週次セレクタは将来。Stage A/B の役割を [`p41_t1_4_ratio_optimization_20260411.md`](../analysis/evidence/p41_t1_4_ratio_optimization_20260411.md) と `methodology-and-metrics.md` §2.3 に記録済み。
 5. ~~**T1-5 設定正本（制約）**~~: `[model]` は既存キー（`ensemble_lgbm_weight`、`ensemble_catboost_share_of_secondary`、`xgboost_params` 等）を正とし、**LGBM ≧ 副系**を `profitability_runner.ModelConfig` で検証済み。
 6. ~~**T1-6 推論バンドル**~~: **`ranking_aux` オフ**の blend 学習時、`ModelArtifacts` に副系と `TreeEnsembleBlendConfig` を載せ、`save_model_artifacts` が `stage1_tree_ensemble.json`・`stage1_catboost_model.joblib`・（`w_xgb>0` 時）`stage1_xgboost_model.joblib` を出力する。`inference_engine` が読み込み、**ツリー加重 → 補助 rank ブレンド → キャリブ**の順で適用する（2026-04-07）。**P2-4 由来の制約**: **`ranking_aux` とアンサンブル併用時は引き続き推論用アーティファクトを生成しない**（`model.py` の警告どおり）。
-7. **T1-7 受入ゲート**: P2-4 StepE と同様、週次 `recommended_action`・`n_bets` 下限・`mean_n_bets_ratio` 等の監査テンプレに接続する。
-8. **T1-8 証跡**: `docs/analysis/evidence/` に実験 1 枚（重み探索範囲・採用値・却下理由）を残す。
+7. ~~**T1-7 受入ゲート**~~: **`check_weekly_operation_status`** と `operations-guide.md` **§3.8** で接続済み（2026-04-07）。
+8. ~~**T1-8 証跡**~~: [`p41_t1_7_t1_8_acceptance_gate_20260407.md`](../analysis/evidence/p41_t1_7_t1_8_acceptance_gate_20260407.md) を正本とする（2026-04-07）。
 
 ---
 
@@ -79,7 +79,7 @@
 ### 5.1 背景と現状差分
 
 - 要素は `operations-guide.md` §5.1（Stage1 再生成・校正・デプロイ・キャッシュ破棄）および `strategy-and-roadmap.md` トラック A〜D に分散している。
-- **モデル更新時に「何をどの順で実行し、どのファイルが正本か」**が一文で追えないと迷いが生じる。バッチ化（単一エントリポイント、引数規約、失敗時の再開）も未統一である。
+- **モデル更新時に「何をどの順で実行し、どのファイルが正本か」**が一文で追えないと迷いが生じる。単一エントリポイント（ラッパー）は **T3-2** で当面見送りであるが、**失敗時の再開**は **T3-3** の先頭ログと **§5.0.4** のトレース手順で支援する。
 
 ### 5.2 再学習プロトコル（R0〜R5）
 
@@ -98,8 +98,8 @@
 
 1. ~~**T3-1 フロー図**~~: **完了**（`operations-guide.md` §5.0.1〜5.0.2）。
 2. ~~**T3-2 単一ラッパー案**~~: **決定済み** — **`analysis:retrain-stack` は当面追加しない**。理由・将来引数案は **§5.0.3** を参照する。
-3. **T3-3 冪等性**: 途中失敗時に再実行可能なよう、各段の入力・出力パスをログ先頭に出す規約をコードへ反映する。
-4. **T3-4 版管理**: `run_meta.json` の `data_version`・Git コミット・採用 TOML パスを 1 行で追える `artifacts/` レイアウト規約を文書化する。
+3. ~~**T3-3 冪等性**~~: **完了**（2026-04-11）。R1 `profitability_runner.run`・R2 `build_meta_dataset.main`・R3 `meta_model_runner.run`・R4 `run_weekly_pipeline.main` の**先頭**に、段 ID（`phase`）と主要入出力パスを structlog で出力する。
+4. ~~**T3-4 版管理**~~: **完了**（2026-04-11）。トレース手順と Run ディレクトリ規約は **`operations-guide.md` §5.0.4** を正本とする。
 5. **T3-5 レビュー**: 変更が券種・指標・停止条件に触れる場合は `strategy-and-roadmap.md` の正本同期ルールに従う。
 
 ---
@@ -133,14 +133,16 @@
 
 ### 7.2 タスク一覧
 
-1. **T5-0 DB 棚卸し (フェーズ 0)**: `uv run task analysis:report-feature-inventory-loader-gap` を実行し、`artifacts/feature_exploration/p45_*.csv` を確認する。`data_loader.py` の `_SQL_ENTRY_STATS` / `_SQL_EXPANDED_STATS` を変えたら `loader_merged_column_sets.py` を同時更新する（`feature-selection-protocol.md` §2.1）。
-2. **T5-1 正本読み合わせ**: `feature-selection-protocol.md` のチェックリスト（期間・指標・TE 現状）を満たす実験計画書を 1 枚 `docs/analysis/evidence/` に置く。
-3. **T5-2 ベースライン固定**: 採用中 Stage1 TOML を「ベースライン A」として記録（パス・主要フラグ・`test_end`）。
-4. **T5-3 格子 Stage1**: `include_odds` × `include_expanded` の最低 4 セルで `profitability_runner` を実行し、WF 指標・任意で `importance_audit` を保存する。
-5. **T5-4 メタ鎖**: 各セルで R2（`build_meta_dataset`）→ R3（`meta_model_run`）を同一 `test_end` で実行。`feature_control` をシナリオ別に整理する。
-6. **T5-5 採否ルール適用**: `methodology-and-metrics.md` §3.1 に基づき採否。sklearn 参照選択子は §5.4 どおり補助に限定する。
-7. **T5-6 実装・doc 同期**: 採用結果を `features.py` の docstring（`expanded` の記述等）、`methodology-and-metrics.md` §4、必要なら `api-and-data-contract.md` と整合させる。
-8. **T5-7 週次監査**: 変更採用後、execution-backlog の週次・shadow 手順で `recommended_action` を確認する。
+直近キューでの **Step 4 採用（A0）** まで完了している。詳細・証跡は `docs/guide/execution-backlog.md` の **P4-5 作業チェックリスト**および `docs/spec/feature-selection-protocol.md` を正本とする。
+
+1. ~~**T5-0 DB 棚卸し (フェーズ 0)**~~: **完了**（`execution-backlog`・`p45_p44_feature_work_plan_20260407.md`・`feature-selection-protocol.md` §2.1）。
+2. ~~**T5-1 正本読み合わせ**~~: **完了**（[`p45_p44_feature_work_plan_20260407.md`](../analysis/evidence/p45_p44_feature_work_plan_20260407.md) §1）。
+3. ~~**T5-2 ベースライン固定**~~: **完了**（同ファイル §2）。
+4. ~~**T5-3 格子 Stage1**~~: **完了**（4 セル + prev_k、`p45_stage1_grid_results_20260408.md`・`p45_stage1_grid_and_prev_k_runbook.md`）。
+5. ~~**T5-4 メタ鎖**~~: **完了**（`p45_run_step3_meta_chain` / `artifacts/meta_model/p45_chain/`）。
+6. ~~**T5-5 採否ルール適用**~~: **完了**（**A0** 採用確定、`p45_step4_adoption_checklist.md`・`p45_t5_metrics_20260408.md`）。
+7. ~~**T5-6 実装・doc 同期**~~: **完了**（`p45_step4_adoption_checklist.md` §3・`methodology-and-metrics.md` §4.3）。
+8. **T5-7 週次監査**: **本番メタ TOML を P4-5 で差し替えた場合**に限り、変更前後で週次 `roi_proxy_corrected` / `recommended_action` を確認する（現状は差し替え未実施なら **P0-A** で足りる。`execution-backlog.md`・`p45_a0_section34_progress_20260410.md` §H）。
 9. **T5-8 メタ主レーン（件数ゲート）**: 現状 `meta_n_bets` が `phase2_unlock_min_bets` 未満のため主レーン ROI 同定は不適格（証跡 `p45_meta_main_lane_gate.*`）。**P4-5 Step 4 ではこの同定を必須としない**（**M3**・`p45_t5_task_queue_20260409.md` §3.3）。改善は任意: メタ入力拡張・研究用 `[operations]`・`p45_chain` 外評価など（同書 §3.2〜3.4）。
 
 ---

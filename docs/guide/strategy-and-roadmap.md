@@ -33,7 +33,7 @@
 1. 週次実行は `period.test_end` と `week_label` の整合を事前検証する運用へ移行した
 2. `2026w13` 再実行で `latest_rollback_status=warn`、`recommended_action=shrink` を確認した
 3. `w01-w12` 再評価で `stop` 連鎖が解消した
-4. `single_race_opt` は監査ログ標準化と段階導入準備を完了した
+4. `single_race_opt` は監査ログ標準化と段階導入準備を完了した（**P2-6 完了**。**P2-7** の Step5 は週次・任意頻度の運用証跡であり、`execution-backlog.md` **P2-7.1** を正本とする）
 5. 確定オッズは `scripts/export_confirmed_odds_for_predictions.py`（`analysis:export-confirmed-odds-for-predictions`）で predictions キー全体をカバーし、`--strict` で欠損ゼロを検証する
 6. **2026w12 / w13** の週単体では戦略上の BET はあるが **的中がなく `roi_confirmed = 0`** となり、補正係数のポイント推定が **NaN** になる（実装上妥当。詳細は `operations-guide.md` §3.7）
 7. 単体レース実験の **期待対実現・連系決済**は `optimization-design.md` §6.3、`analysis:export-settlement-payouts-supplement`、および `analysis:single-race-opt-experiments` の `--with-settlement` / `--settlement-payouts-csv` に集約した
@@ -47,7 +47,8 @@
 1. **新週到達後**: `2026w14` 以降で `confirmed_odds` の追記要否、週次パイプライン再実行、`recommended_action` / `rollback_reason` の確認
 2. **任意・仕様（記録済み）**: 補正係数 NaN 週は **補正対象外**・前週の暗黙適用禁止を既定とする（`execution-backlog.md` P0-B.3、`operations-guide.md` §3.7.1）
 3. **任意・監査（記録済み）**: ゲート付き shadow は **必要時のみ**（設定変更後・新週初回・調査時）。平常は軽量監査（`execution-backlog.md` P0-B.3）
-4. **中長期（P4）**: 多モデルアンサンブル比率最適化・8 券種中心設計・再学習プロトコル正本化・テキスト特徴の列単位採否・特徴量選択全面見直し（P4-5）。タスク分解は `docs/spec/future-work-track.md`、キューは `execution-backlog.md` の P4 を参照すること
+4. **P2/P3 の正本整理（2026-04-11）**: **P2-6 完了**。**P2-7** は Step5（運用証跡）のみ残す（`execution-backlog.md` **P2-7.1**）。**P3-4** は第2波バッチ完了・主系据え置き。**P3-5** の運用採用は **P3-6 まで完了**、単一モデル純化は任意。**P3-3** はデータ駆動で継続
+5. **中長期（P4）**: 多モデルアンサンブル比率最適化・8 券種中心設計・再学習プロトコル正本化・テキスト特徴の列単位採否・特徴量選択全面見直し（P4-5）。タスク分解は `docs/spec/future-work-track.md`、キューは `execution-backlog.md` の P4 を参照すること
 
 ## フェーズ計画
 
@@ -110,17 +111,19 @@
 ### P2（運用強化）
 
 1. 多モデルアンサンブル（LGBM 主軸 + XGBoost・CatBoost・**合成比率最適化**）は **P4-1** に集約した（旧 P2-4 の CatBoost 単脚ログは `execution-backlog.md` 詳細実施ログを参照）
-2. `single_race_opt` 専用予測モデル再最適化（P2-7）
-3. 再開条件:
+2. `single_race_opt` 運用仕上げ（**P2-6 完了**・2026-04-11 正本同期）
+3. `single_race_opt` 専用予測モデル再最適化（**P2-7**）: Step1〜4・オフライン検証は完了。**Step5** は段階導入の運用証跡（`execution-backlog.md` **P2-7.1**）
+4. 再開条件:
    - `rollback_*_streak` が stop 条件へ再遷移しないこと
    - 運用を再開する各**新週**で `recommended_action != stop` であること
 
 ### P3（研究）
 
 1. 距離区分の精緻化（P3-2）
-2. 30+ オッズ帯スリッページ再調整（P3-3）
-3. 蒸留・単一モデル化（P3-5）
-4. 可変重み + 監査強化（P3-6）
+2. 30+ オッズ帯スリッページ再調整（P3-3・**進行中**）
+3. 全カラム探索 第2波（**P3-4**）: バッチ完了・**主系昇格は保留**（詳細は `execution-backlog.md`）
+4. 蒸留・単一モデル化（**P3-5**）: **運用採用ラインは P3-6 まで完了**。単一モデル全面代替と pure-student 純化は未達／No-Go、**任意の研究ペンディング**
+5. 可変重み + 監査強化（**P3-6 完了**）
 
 ### P4（中長期・設計拡張）
 

@@ -173,6 +173,7 @@
 - `pure_student` 系は再現性不足で No-Go とした（5 seed で `n_pass=3/5`）
 - `teacher_aux_blend` 系は可変重みを含む再現で `n_pass=5/5` を確認した
 - 週単位 `n_bets` 監査を導入し、運用下限を `min_weekly_n_bets_ratio=0.5` として固定した
+- **運用正本（2026-04-11）**: 週次接続・監査は **P3-6 完了**に含める。当初定義の「単一モデルで primary を全面置換」は未達とし、補助依存の追加削減は任意の研究ペンディングとする（`docs/guide/execution-backlog.md` の **P3-5**）
 
 #### 8.2.2 P3-6 可変重み + 監査強化
 

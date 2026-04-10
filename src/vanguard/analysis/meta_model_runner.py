@@ -1064,6 +1064,16 @@ def run(config_path: Path, output_root: Path, *, overrides: RunnerOverrides | No
     fair_compare = bool(overrides and overrides.fair_compare)
     started_at = datetime.now()
 
+    logger.info(
+        "再学習段 R3 入出力パス (T3-3)",
+        phase="R3",
+        config_path=str(config_path.resolve()),
+        output_root=str(output_root.resolve()),
+        meta_input_csv=str(Path(cfg.data.input_path).resolve()),
+        run_name=cfg.run.name,
+        test_end=cfg.period.test_end,
+    )
+
     df = pd.read_csv(cfg.data.input_path)
     scoped_df = _filter_period(df, cfg.period)
     feature_cols = _build_feature_columns(
@@ -1091,6 +1101,13 @@ def run(config_path: Path, output_root: Path, *, overrides: RunnerOverrides | No
 
     run_dir = output_root / cfg.run.name / started_at.strftime("%Y%m%d-%H%M%S")
     run_dir.mkdir(parents=True, exist_ok=True)
+    logger.info(
+        "再学習段 R3 実行ディレクトリ確定 (T3-3)",
+        phase="R3",
+        run_dir=str(run_dir.resolve()),
+        predictions_meta_csv=str((run_dir / "predictions_meta.csv").resolve()),
+        run_meta_json=str((run_dir / "run_meta.json").resolve()),
+    )
 
     predictions.to_csv(run_dir / "predictions_meta.csv", index=False)
     fold_df = pd.DataFrame([asdict(x) for x in fold_results])

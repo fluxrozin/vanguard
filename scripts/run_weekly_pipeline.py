@@ -1237,6 +1237,16 @@ def main() -> None:
         )
 
     run_config_path = Path(args.run_config_path)
+    cos = args.confirmed_odds_source
+    logger.info(
+        "再学習段 R4 週次パイプライン開始 (T3-3)",
+        phase="R4",
+        week_label=args.week_label,
+        run_config_path=str(run_config_path.resolve()),
+        shadow_config_paths=[str(Path(p).resolve()) for p in args.shadow_config_path],
+        confirmed_odds_source=str(Path(cos).resolve()) if cos else "db_fetch",
+        portfolio_config_path=str(Path(args.portfolio_config_path).resolve()),
+    )
     _assert_week_data_exists_for_config(
         week_label=args.week_label,
         run_config_path=run_config_path,
