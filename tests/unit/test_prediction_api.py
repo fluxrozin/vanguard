@@ -244,7 +244,10 @@ def test_refresh_predict_and_latest_flow(monkeypatch) -> None:
     assert job_body["result"]["no_bet_reason"] is None
     assert job_body["result"]["reference_tickets"] is None
     assert len(job_body["result"]["tickets"]) >= 1
-    assert all(t["bet_type"] in {"win", "show", "wide", "quinella", "exacta"} for t in job_body["result"]["tickets"])
+    assert all(
+        t["bet_type"] in {"win", "show", "wide", "frame_quinella", "quinella", "exacta", "trio", "trifecta"}
+        for t in job_body["result"]["tickets"]
+    )
     assert job_body["result"]["strategy_summary"]["budget_per_race"] == 2000
     assert job_body["result"]["strategy_summary"]["budget_per_day"] == 30000
     assert job_body["result"]["strategy_summary"]["strategy_mode"] == "long_horizon"
@@ -490,6 +493,7 @@ def test_predict_returns_no_bet_when_threshold_not_met(monkeypatch) -> None:
         "win": "WIN_EV_BELOW_THRESHOLD",
         "show": "SHOW_EV_BELOW_THRESHOLD",
         "wide": "WIDE_EV_BELOW_THRESHOLD",
+        "frame_quinella": "FRAME_QUINELLA_EV_BELOW_THRESHOLD",
         "quinella": "QUINELLA_EV_BELOW_THRESHOLD",
         "exacta": "EXACTA_EV_BELOW_THRESHOLD",
         "trio": "TRIO_EV_BELOW_THRESHOLD",
@@ -499,6 +503,7 @@ def test_predict_returns_no_bet_when_threshold_not_met(monkeypatch) -> None:
         "win": "単勝の期待値しきい値未達",
         "show": "複勝の期待値しきい値未達",
         "wide": "ワイドの期待値しきい値未達",
+        "frame_quinella": "枠連の期待値しきい値未達",
         "quinella": "馬連の期待値しきい値未達",
         "exacta": "馬単の期待値しきい値未達",
         "trio": "三連複の期待値しきい値未達",
@@ -508,6 +513,7 @@ def test_predict_returns_no_bet_when_threshold_not_met(monkeypatch) -> None:
         "win": "単勝は見送り、他券種の更新後再評価を検討すること",
         "show": "複勝は見送り、他券種の更新後再評価を検討すること",
         "wide": "ワイドは見送り、相関条件の改善後に再評価すること",
+        "frame_quinella": "枠連は見送り、他券種の更新後再評価を検討すること",
         "quinella": "馬連は見送り、他券種の更新後再評価を検討すること",
         "exacta": "馬単は見送り、他券種の更新後再評価を検討すること",
         "trio": "三連複は見送り、他券種の更新後再評価を検討すること",
@@ -517,6 +523,7 @@ def test_predict_returns_no_bet_when_threshold_not_met(monkeypatch) -> None:
         "win": "warn",
         "show": "warn",
         "wide": "warn",
+        "frame_quinella": "warn",
         "quinella": "warn",
         "exacta": "warn",
         "trio": "warn",
@@ -528,7 +535,7 @@ def test_predict_returns_no_bet_when_threshold_not_met(monkeypatch) -> None:
     assert job_body["result"]["strategy_summary"]["budget_per_race"] == 2000
     assert job_body["result"]["strategy_summary"]["budget_per_day"] == 30000
     assert all(
-        t["bet_type"] in {"win", "show", "wide", "quinella", "exacta", "trio", "trifecta"}
+        t["bet_type"] in {"win", "show", "wide", "frame_quinella", "quinella", "exacta", "trio", "trifecta"}
         for t in job_body["result"]["reference_tickets"]
     )
 
@@ -844,6 +851,7 @@ def test_predict_returns_no_bet_when_odds_unavailable_and_fallback_disabled(monk
         "win": "ODDS_UNAVAILABLE",
         "show": "ODDS_UNAVAILABLE",
         "wide": "ODDS_UNAVAILABLE",
+        "frame_quinella": "ODDS_UNAVAILABLE",
         "quinella": "ODDS_UNAVAILABLE",
         "exacta": "ODDS_UNAVAILABLE",
         "trio": "ODDS_UNAVAILABLE",
@@ -853,6 +861,7 @@ def test_predict_returns_no_bet_when_odds_unavailable_and_fallback_disabled(monk
         "win": "オッズ未取得",
         "show": "オッズ未取得",
         "wide": "オッズ未取得",
+        "frame_quinella": "オッズ未取得",
         "quinella": "オッズ未取得",
         "exacta": "オッズ未取得",
         "trio": "オッズ未取得",
@@ -862,6 +871,7 @@ def test_predict_returns_no_bet_when_odds_unavailable_and_fallback_disabled(monk
         "win": "最新データを取得してから再予測すること",
         "show": "最新データを取得してから再予測すること",
         "wide": "最新データを取得してから再予測すること",
+        "frame_quinella": "最新データを取得してから再予測すること",
         "quinella": "最新データを取得してから再予測すること",
         "exacta": "最新データを取得してから再予測すること",
         "trio": "最新データを取得してから再予測すること",
@@ -871,6 +881,7 @@ def test_predict_returns_no_bet_when_odds_unavailable_and_fallback_disabled(monk
         "win": "stop",
         "show": "stop",
         "wide": "stop",
+        "frame_quinella": "stop",
         "quinella": "stop",
         "exacta": "stop",
         "trio": "stop",
@@ -911,6 +922,7 @@ def test_predict_returns_no_bet_when_entries_empty(monkeypatch) -> None:
         "win": "EMPTY_ENTRIES",
         "show": "EMPTY_ENTRIES",
         "wide": "EMPTY_ENTRIES",
+        "frame_quinella": "EMPTY_ENTRIES",
         "quinella": "EMPTY_ENTRIES",
         "exacta": "EMPTY_ENTRIES",
         "trio": "EMPTY_ENTRIES",
@@ -920,6 +932,7 @@ def test_predict_returns_no_bet_when_entries_empty(monkeypatch) -> None:
         "win": "出馬情報なし",
         "show": "出馬情報なし",
         "wide": "出馬情報なし",
+        "frame_quinella": "出馬情報なし",
         "quinella": "出馬情報なし",
         "exacta": "出馬情報なし",
         "trio": "出馬情報なし",
@@ -929,6 +942,7 @@ def test_predict_returns_no_bet_when_entries_empty(monkeypatch) -> None:
         "win": "出馬情報の更新後に再予測すること",
         "show": "出馬情報の更新後に再予測すること",
         "wide": "出馬情報の更新後に再予測すること",
+        "frame_quinella": "出馬情報の更新後に再予測すること",
         "quinella": "出馬情報の更新後に再予測すること",
         "exacta": "出馬情報の更新後に再予測すること",
         "trio": "出馬情報の更新後に再予測すること",
@@ -938,6 +952,7 @@ def test_predict_returns_no_bet_when_entries_empty(monkeypatch) -> None:
         "win": "stop",
         "show": "stop",
         "wide": "stop",
+        "frame_quinella": "stop",
         "quinella": "stop",
         "exacta": "stop",
         "trio": "stop",
@@ -1480,6 +1495,7 @@ def test_apply_liquidity_hard_cap_scales_ticket_amount() -> None:
             "win": 50_000,
             "show": 50_000,
             "wide": 50_000,
+            "frame_quinella": 50_000,
             "quinella": 50_000,
             "exacta": 50_000,
             "trio": 50_000,
@@ -1566,6 +1582,7 @@ def test_build_prediction_payload_stops_when_fallback_circuit_opens(monkeypatch)
         "win": "stop",
         "show": "stop",
         "wide": "stop",
+        "frame_quinella": "stop",
         "quinella": "stop",
         "exacta": "stop",
         "trio": "stop",

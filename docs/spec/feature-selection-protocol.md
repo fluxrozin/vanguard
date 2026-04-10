@@ -11,6 +11,8 @@
 
 本プロトコルで採否が確定した場合は、`methodology-and-metrics.md` §7 の変更管理（特徴量定義・指標）に従い、関連 spec を同期すること。
 
+- **本番への一貫反映**の完了定義は **§3.4** を正本とする（コード・Stage1・メタ鎖・推論バンドル・運用ゲート・文書）。
+
 ---
 
 ## 2. スコープ
@@ -83,6 +85,54 @@
 
 1. `run.seed`、採用 TOML パス、Git コミット、主要成果物パスを証跡に残す。
 2. 週次ラベルと `predictions.csv` のキー整合は `export-confirmed-odds-for-predictions --strict` の運用に従う（`operations-guide.md` 系）。
+
+### 3.4 本番反映チェックリスト（固定）
+
+特徴量選択を**本番運用に一貫反映**するときの完了定義である。**§3.1 の合格条件**を満たしたうえで、以下を**上から順に**完了する。採否の最終記録は Step 4 様式でよい（`docs/analysis/evidence/p45_step4_adoption_checklist.md` を流用・別名で複製してもよい）。
+
+**進行記録の例（A0・§3.4 順）**: `docs/analysis/evidence/p45_a0_section34_progress_20260410.md`（A〜G のチェックを証跡に追記していく）。
+
+#### A. 着手前（必ず先に固定する）
+
+- [ ] **合格ライン**を数値またはチェック項目として文書化した（§3.1。単一指標のみでの最終採否は行わない）
+- [ ] **比較期間**（`train_start` / `test_end`）と **seed**、**採用候補の Stage1 TOML パス**を証跡に書いた（§3.2・§3.3）
+- [ ] **本番に載せるセル／シナリオ**（例: 格子セル A のみ、prev_k 追加可否）を一文で決めた（§5）
+
+#### B. コード・ローダ・TOML
+
+- [ ] **`get_feature_columns()` / `build_features()`** と **`[model]`** が意図する列集合に一致している（§4）
+- [ ] `data_loader` / **`loader_merged_column_sets.py`** を変更した場合は **§2.1** の棚卸し（`analysis:report-feature-inventory-loader-gap`）と解釈文書を更新した
+- [ ] 採用 **Stage1 TOML** を正本として保存し、`load_config` または既存の TOML 検証で**破綻がない**ことを確認した
+- [ ] **`[period]`** が本番意図と一致している（メタの `fold_size_days` 等は Stage1 と別パラメータである旨を混同していない。§3.2）
+
+#### C. Stage1 学習成果物
+
+- [ ] **`profitability_runner`** を採用 TOMLで完走し、**`predictions.csv`（および Run メタ）のパス**を証跡に記した（§8）
+- [ ] 推論バンドル用に **`unified_opt_*_stage1_export.toml` 等**が必要なら、**`operations-guide.md` §5.1** の手順で **Stage1 エクスポート**を再生成した
+
+#### D. メタ鎖（データセット → 学習）
+
+- [ ] **`build_meta_dataset`**（またはプロジェクト標準のメタ入力生成）を、**上記 Stage1 出力**に合わせて実行し、メタ CSV のパスを固定した
+- [ ] **`meta_model_runner`**（必要なら **`meta_model_optimizer`**）を、採用する **メタ TOML** で実行し、**`run_meta.json`** または同等の要約を得た
+- [ ] メタ TOML の **`[data] input_path`**、**`[feature_control]`**（`drop_*`）が、**実在列**と矛盾しない（§7）
+- [ ] メタの **`[period].test_end`** と Stage1・確定オッズ・週次の **`week-label`** 整合を確認した（`operations-guide.md`・`export-confirmed-odds-for-predictions --strict`）
+
+#### E. 推論バンドル（本番コンテナ・API）
+
+- [ ] **`VANGUARD_MODELS_DIR`**（既定 `artifacts/models`）に **`stage1_model.joblib`** 等、**§5.1 契約どおり**のファイルを配置した（`system-design.md` §9.3）
+- [ ] バックエンドの **キャッシュ再起動**等、**`operations-guide.md`** にあるデプロイ後確認を行った
+- [ ] **`best_portfolio_config.toml`** 等、券種・ポートフォリオ側を**独立に**変えた場合は、その変更も記録した（メタと混同しない）
+
+#### F. 運用ゲート
+
+- [ ] **新週到達後**に本番レーンを進める場合は **`execution-backlog.md` P0-A**（`run-weekly-pipeline`、`mvp_weekly`、`recommended_action`）を確認した（同書「運用ポリシー」）
+- [ ] 設定変更直後に **多週 shadow** や感度を回すかどうかを決め、実施した場合は出力パスを証跡に残した（§10・`operations-guide.md` §3.6）
+
+#### G. 文書・変更管理
+
+- [ ] **`methodology-and-metrics.md` §4 / §7** の該当箇所（特徴量定義・採用判定・変更管理）を更新した（§7 と §3.4 の整合）
+- [ ] **`docs/history/results-history.md`** に要約行を追記した（§6・§8）
+- [ ] 主レーンの **`run-config-path` 例**を変えた場合は **`operations-guide.md` §5.4.2** および **`execution-backlog.md`** のコマンド例を同期した
 
 ---
 
@@ -191,13 +241,14 @@
 | `src/vanguard/analysis/profitability_runner.py`                             | Stage1 TOML ロード、構造化コメント ablation                                                                                                                                                                                 |
 | `src/vanguard/analysis/sklearn_reference_selection.py`                      | 参照選択子（補助）                                                                                                                                                                                                          |
 | `scripts/screening_sklearn_reference_selectors.py`                          | 実行例                                                                                                                                                                                                                      |
-| `docs/spec/methodology-and-metrics.md`                                      | 指標・テキスト規約・sklearn 補助                                                                                                                                                                                            |
+| `docs/spec/methodology-and-metrics.md`                                      | 指標・テキスト規約・sklearn 補助。**本番反映の完了定義**は本書 **§3.4** と §7 が相互参照                                                                                                                                    |
 | `docs/spec/future-work-track.md`                                            | P4-4 / P4-5 タスク正本                                                                                                                                                                                                      |
 | `docs/guide/execution-backlog.md`                                           | 週次キュー・P4 概要                                                                                                                                                                                                         |
 | `docs/analysis/evidence/p45_stage1_grid_and_prev_k_runbook.md`              | §5 格子の TOML 対応表・前走パイロット ablation・実行例                                                                                                                                                                      |
 | `docs/analysis/evidence/p45_stage1_grid_results_template.md`                | Stage1 実行後の指標・`predictions` パス記入用テンプレ                                                                                                                                                                       |
 | `docs/analysis/evidence/p45_stage1_grid_results_20260408.md`                | Stage1 格子・prev_k・メタパスを記録した証跡例（2026-04-08）                                                                                                                                                                 |
 | `docs/analysis/evidence/p45_step4_adoption_checklist.md`                    | Step 4 採否・spec 同期チェックリスト                                                                                                                                                                                        |
+| `docs/analysis/evidence/p45_a0_section34_progress_20260410.md`              | §3.4 本番反映チェックリストの**進行記録**（A0 前提・A〜G を順に埋める例）                                                                                                                                                   |
 | `scripts/run_p45_steps_1_and_2.sh`                                          | Step 1〜2 一括（`analysis:p45-stage1-grid-and-prevk`）                                                                                                                                                                      |
 | `scripts/p45_run_step3_meta_chain.py`                                       | Step 3 メタ鎖（`analysis:p45-meta-from-latest-grid`）                                                                                                                                                                       |
 | `scripts/p45_collect_t5_decision_metrics.py`                                | T5-5 中間集計（`analysis:p45-t5-collect-metrics`）・Stage1 確定オッズ合成とメタ `run_meta` 抽出                                                                                                                             |
@@ -214,6 +265,12 @@
 | `scripts/p45_record_weekly_ops_audit.py`                                    | 週次運用監査 JSON スナップショット（`analysis:p45-weekly-ops-audit-snapshot`）                                                                                                                                              |
 | `docs/analysis/evidence/p45_t5_acceptance_criteria.md`                      | P4-5 格子の受理基準（§3.1 合格ラインの具体例）                                                                                                                                                                              |
 | `docs/analysis/evidence/p45_t5_sensitivity_ops_meta_completion_20260408.md` | seed/メタゲート/週次の完了記録                                                                                                                                                                                              |
+| `docs/guide/operations-guide.md` §5.1.4                                     | B-1（`stage1_export`・ranking 補助オフ）から B-2（本番同等・`ranking_aux_mode=blend`＋ranker/aux）への**移行チェックリスト**（コマンド順・最短と整合の分岐）                                                                |
+| `docs/guide/operations-guide.md` §5.0                                       | P4-3 **R0〜R5** 全スタック再学習チェックリスト（**T3-1**）。**`analysis:retrain-stack` 見送り**（**T3-2**・§5.0.3）                                                                                                         |
+| `docs/spec/methodology-and-metrics.md` §5.3.2〜§5.3.4                       | P4-4 **T4-4〜T6**（探索順序・証跡必須行・受入ゲート）                                                                                                                                                                       |
+| `docs/analysis/evidence/p44_t4_ablation_screening_template_20260410.md`     | 構造化コメント単列 ablation の**証跡テンプレ**（T4-5 必須 1 行・結果表）                                                                                                                                                    |
+| `docs/analysis/evidence/p42_t2_frame_quinella_db_survey_20260410.md`        | P4-2 **T2-1** 枠連・`payouts` / ローダ調査（DB 実測は SQL 追記欄）                                                                                                                                                          |
+| `docs/analysis/evidence/p41_t1_xgboost_adoption_memo_20260410.md`           | P4-1 **T1-1** XGBoost 方針・ライセンス・見積り（実装は T1-2〜）                                                                                                                                                             |
 
 ---
 
@@ -245,3 +302,12 @@
 | 2026-04-09 | A ベース EV 探索 TOML 2 本・事前登録 `p45_stage1_a_explore_preregister_20260409.md`。`p45_collect_t5_decision_metrics.py` に `--extra-stage1-run-names` を追加                                      |
 | 2026-04-09 | **T5-6 完了**: `methodology-and-metrics.md` §4.3 に A0 正本を追記。`execution-backlog.md` T5-6 を [x]。T5-7 はメタ TOML 差し替え時の週次再確認に限定                                                |
 | 2026-04-07 | §10: ゲート必須は**新週到達後の P0-A**。カレンダー週定例の週次監査を追加必須としない方針を `execution-backlog.md`「運用ポリシー」・`operations-guide.md` §1・`strategy-and-roadmap.md` P0/P1 と整合 |
+| 2026-04-07 | **§3.4 本番反映チェックリスト（固定）**を追加。`methodology-and-metrics.md` §7・§8.5 から相互参照                                                                                                   |
+| 2026-04-10 | A0 向け §3.4 進行記録 `p45_a0_section34_progress_20260410.md` を追加（A・B 完了、C〜G は実行テンプレート）                                                                                          |
+| 2026-04-10 | 同証跡を更新: **C・D** 実施（既存 Stage1 完走を正本、`build_meta_dataset`・`meta_model_runner` の成果物パスを記録）                                                                                 |
+| 2026-04-10 | 同証跡・`results-history.md` §6.5: **E**（Stage1 export・`artifacts/models`・api 再起動）を記録                                                                                                     |
+| 2026-04-10 | B-1→B-2 移行の具体手順を `operations-guide.md` §5.1.4 に追加。`strategy-and-roadmap.md` トラック B を更新。§11 に参照行を追加                                                                       |
+| 2026-04-10 | A0 証跡 `p45_a0_section34_progress_20260410.md` に **§E-2（B-2）**・§F（P0-A 除外・任意 shadow）・§G 完了・§H（T5-7 不要）を追記。`results-history.md` §6.5 に B-2 行を追加                         |
+| 2026-04-10 | 同証跡 **§F**: P0-A **2026w14** を記録。**§H**: `p45_t5_task_queue_20260409.md` §2.3 と T5-7 を対応付け（未差し替え時 / 差し替え時）。`execution-backlog.md` T5-7 行を証跡へリンク                  |
+| 2026-04-10 | P4-3〜P4-1 前進: `operations-guide.md` §5.0、`methodology-and-metrics.md` §5.3.2〜4、証跡 `p44_*` / `p42_*` / `p41_*`。§11 参照行追加。`execution-backlog.md` P4 メモ・`future-work-track.md` 更新  |
+| 2026-04-10 | `p42_*` に **DB 実測**（枠連 = `quinella_bracket`）。`execution-backlog.md` P0-B.1 を **2026w15** に更新。`p44_*` テンプレに `n_configs=11` 再生成メモ                                              |

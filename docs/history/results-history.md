@@ -283,6 +283,10 @@ slippage 感度の評価グリッド:
 
 **T5-6 完了**: `features.py` / A0 TOML / `methodology-and-metrics.md` §4.3 を整合確認（コード変更なし）。正本は `p45_step4_adoption_checklist.md` §3。
 
+**2026-04-09（§3.4 E）**: リアルタイム推論用に **`unified_opt_best_t67_fsd21_stage1_export.toml`** で `profitability_runner` を実行し、`artifacts/models` の `stage1_*`（`ranking_aux_mode=none`）を更新。Run: `artifacts/backtest/unified_opt_best_t67_fsd21_stage1_export/20260409-004610/`。旧 `stage1_ranker` / `stage1_ranking_aux` は削除、`docker compose restart api`。証跡: `docs/analysis/evidence/p45_a0_section34_progress_20260410.md` §E。
+
+**2026-04-09（§3.4 E-2 / B-2）**: `operations-guide.md` §5.1.4 に沿い、**A0 完走** `artifacts/backtest/unified_opt_best_t67_fsd21/20260407-194411/models/` の `stage1_*`（**`stage1_ranker.joblib`・`stage1_ranking_aux.json` を含む**）を `artifacts/models/` に同期。メタ鎖は同一 `predictions.csv` 入力のため再実行省略。`inference_engine` で **`ranking_aux_enabled=True`** を確認。スタック起動時は **`docker compose restart api`** を推奨。§3.4 進行記録の **§F（P0-A 以外）**・§G・§H を更新: `p45_a0_section34_progress_20260410.md`。
+
 週次 primary / shadow の監査は従来どおり `execution-backlog.md` を正本とし、P4-5 実験 run は本番レーンとは別系統の証跡として扱う（`feature-selection-protocol.md` §10）。
 
 ### 6.6 証跡の優先順位

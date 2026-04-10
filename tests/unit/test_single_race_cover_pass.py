@@ -13,6 +13,7 @@ _EV_ALL_ONE: dict[BetType, float] = {
     "win": 1.0,
     "show": 1.0,
     "wide": 1.0,
+    "frame_quinella": 1.0,
     "quinella": 1.0,
     "exacta": 1.0,
     "trio": 1.0,

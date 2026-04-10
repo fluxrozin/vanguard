@@ -94,6 +94,29 @@ def test_evaluate_exacta_order_sensitive() -> None:
     assert miss[0].is_hit is False
 
 
+def test_evaluate_frame_quinella_matches_quinella_bracket_rows() -> None:
+    """枠連チケットは DB の quinella_bracket 払戻と突合せし、馬連インデックスと分離する."""
+    rows: list[PayoutRow] = [
+        {"race_id": "R1", "payout_type": "quinella_bracket", "horse_numbers": [2, 8], "payout_amount": 900},
+        {"race_id": "R1", "payout_type": "quinella", "horse_numbers": [2, 8], "payout_amount": 700},
+    ]
+    fq = PredictionTicket(
+        race_id="R1",
+        horse_number=8,
+        horse_name="枠8",
+        horse_number_2=2,
+        horse_name_2="枠2",
+        bet_type="frame_quinella",
+        confidence=0.2,
+        expected_return_index=1.1,
+        recommended_bet_unit=100,
+        reason="t",
+    )
+    ev = evaluate_prediction_tickets_only([fq], rows)
+    assert ev[0].is_hit is True
+    assert ev[0].payout_amount_per_100 == 900
+
+
 def test_build_evaluation_response_empty_payouts_raises() -> None:
     pred = LatestPredictionResponse(
         race_id="R1",

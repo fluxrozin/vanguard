@@ -176,9 +176,11 @@
 
 #### B: 第1段推論の運用接続
 
-1. **B-1（近似）** `unified_opt_best_t67_fsd21_stage1_export.toml` で `artifacts/models/stage1_*` を再生成する
-2. **B-2（本番同等）** `ranking_aux_mode=blend` の保存物（`stage1_ranker.joblib` 等）を用いて `inference_engine` の再現経路を維持する
+1. **B-1（近似）** `unified_opt_best_t67_fsd21_stage1_export.toml` で `artifacts/models/stage1_*` を再生成する（`ranking_aux_mode=none`。バックテスト正本 A0 とは予測分布が一致しない）
+2. **B-2（本番同等）** `unified_opt_best_t67_fsd21.toml` で `profitability_runner` を完走し、`stage1_ranker.joblib` / `stage1_ranking_aux.json` を含む `stage1_*` を `artifacts/models` に書き出す。`inference_engine` は両ファイルが揃うと補助ブレンドを有効化する
 3. `VANGUARD_MODELS_DIR` と API/コンテナの参照先を一致させる
+
+**B-1 から B-2 へ移す具体手順**（チェックリスト・コマンド順）は **`operations-guide.md` §5.1.4** を正本とする（第1段のみ先に揃える／メタまで同じ `predictions` で揃える場合の分岐を含む）。
 
 #### C: 週次パイプライン接続
 

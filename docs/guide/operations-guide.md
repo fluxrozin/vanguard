@@ -244,6 +244,53 @@ uv run task analysis:run-weekly-shadow-batch -- \
 
 ## 5. リアルタイム推論運用
 
+### 5.0 全スタック再学習チェックリスト（R0〜R5・P4-3 / T3-1）
+
+**正本**: 本節。中長期トラックの背景・タスク ID は `docs/spec/future-work-track.md` §5 を参照する。
+
+モデルや `test_end` を更新するとき、**漏れと手戻り**を減らすための順序である。**週次のみ更新**する場合は R4 からでよい。R1〜R3 で Stage1 / メタ CSV を変えたあと、週次・デプロイまで一気に繋げる。
+
+#### 5.0.1 フロー（Mermaid）
+
+```mermaid
+flowchart TD
+  R0[R0 前提固定] --> R1[R1 Stage1]
+  R1 --> R2[R2 build_meta_dataset]
+  R2 --> R3[R3 meta_model_runner]
+  R3 --> R4[R4 run_weekly_pipeline]
+  R4 --> R5[R5 デプロイ・キャッシュ破棄]
+```
+
+#### 5.0.2 段別チェックリスト
+
+| 段     | 内容                                                                                                                     | 主成果物                                                   | リーク・整合注意                                                                                            |
+| ------ | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **R0** | 前提: `[period].test_end`・`predictions.csv` のレースキー・確定オッズ CSV の版を固定                                     | 採用 TOML・パス一覧                                        | `uv run task analysis:export-confirmed-odds-for-predictions --strict`（`execution-backlog.md` P0-A と整合） |
+| **R1** | Stage1: `uv run python -m vanguard.analysis.profitability_runner --config <採用TOML>`（Walk-Forward・TE は fold 内のみ） | Run 内 `predictions.csv`、`artifacts/models` の `stage1_*` | オッズスナップショットは TOML 正本（例: t6）。B-1/B-2 の違いは `strategy-and-roadmap.md` トラック B・§5.1.4 |
+| **R2** | メタ入力: `build_meta_dataset`（R1 の `predictions.csv`・同一 `ModelConfig` 相当・`--confirmed-odds-source`）            | メタ CSV、`confirmed_missing=0`                            | R1 の `predictions` と**同一キー集合**                                                                      |
+| **R3** | メタ学習: `uv run task analysis:meta-model-run -- --config <meta TOML>`（必要なら optimizer）                            | `run_meta.json`、`predictions_meta.csv`                    | `[data] input_path` が R2 出力と一致                                                                        |
+| **R4** | 週次: `uv run task analysis:run-weekly-pipeline -- …`（校正再フィットを含む）                                            | `mvp_weekly/<week>.json` 等                                | primary / shadow の `run-config-path` を明示                                                                |
+| **R5** | デプロイ: `VANGUARD_MODELS_DIR` へ `stage1_*` 同期・**API 再起動**または `inference_engine.invalidate_cache()`           | 稼働確認（§5.1.3 項 5）                                    | コンテナは `docker compose restart api`                                                                     |
+
+#### 5.0.3 単一ラッパー `analysis:retrain-stack` の要否（T3-2・決定）
+
+**当面追加しない。** 理由は次のとおりである。
+
+1. **失敗時の再開単位が段ごと**であり、途中まで成功した R のみ再実行する運用が多い。単一スクリプトに隠すとログと正本パスの追跡が逆に難しくなる。
+2. R1 は**長時間・DB 負荷**が大きく、R2/R3 と**引数セットが異なる**（`--skip-r1` 等を足すと CLI が肥大化しやすい）。
+3. 既存の **`uv run task`** エントリ（`meta-model-run`・`run-weekly-pipeline` 等）と **`execution-backlog.md`** で十分手がかりがある。
+
+**将来**ラッパーを設ける場合の**引数設計案**（実装は未着手）:
+
+| 案の引数                            | 用途                                                                                |
+| ----------------------------------- | ----------------------------------------------------------------------------------- |
+| `--config-stage1` / `--config-meta` | 各段の TOML 正本                                                                    |
+| `--predictions-path`                | R2 の明示入力（省略時は R1 出力を対話または規約パスで解決）                         |
+| `--skip-r1` … `--skip-r5`           | 再開用。指定段**のみ**実行し、前段の成果物パスをログ先頭に出す（T3-3 と併せて設計） |
+| `--dry-run`                         | 実行せずコマンド列のみ表示                                                          |
+
+**T3-3（冪等性・ログ規約）** はコード変更を伴うため本コミットでは扱わない。各スクリプトの先頭ログに入出力パスを出す改修は別 PR とする。
+
 ### 5.1 モデルアーティファクト管理
 
 - `VANGUARD_MODELS_DIR` を正しく設定すること（既定は `artifacts/models`。Docker ではホストの `artifacts` をボリュームマウントし、API コンテナの参照先と実ファイルを一致させる）
@@ -298,7 +345,27 @@ uv run task analysis:run-weekly-shadow-batch -- \
    - もしくはアプリケーションから `inference_engine.invalidate_cache()` を呼ぶ（運用コードに組み込む場合）
 5. **監査**: 予測 1 件以上で `strategy_summary.strategy_name` が意図どおり `portfolio_opt_realtime` になり得ること、パイプライン CSV との大きな乖離が無いことを確認する（§5.2・§7.5）
 
-**中長期（P4-3）**: 上記手順を **段階 ID（R0〜R5）付きチェックリスト**として一本化し、単一バッチエントリから実行できるよう整備する作業は `docs/spec/future-work-track.md` §5 を正本とする。確定後は本節へ表形式で取り込み、同ファイルは参照のみに縮小する。
+#### 5.1.4 B-1（近似）から B-2（本番同等）への移行手順（T67・A0）
+
+**目的**: `unified_opt_best_t67_fsd21_stage1_export.toml`（**ranking 補助オフ**）で `artifacts/models` を更新している状態（トラック **B-1**）から、採用正本 `unified_opt_best_t67_fsd21.toml`（**`ranking_aux_mode=blend`**）と**同じ第1段**を API が使う状態（**B-2**）へ移す。**第2段（メタ）まで数値的に揃える**場合は手順 2 まで必須とする。
+
+| 順  | 作業                                         | コマンド・確認                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| --- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Stage1 本番同等の完走**                    | `uv run python -m vanguard.analysis.profitability_runner --config configs/backtest/unified_opt_best_t67_fsd21.toml`                                                                                                                                                                                                                                                                                                                                                                      |
+| 1a  | **成果物確認**                               | 完走後、`artifacts/models/` に **`stage1_model.joblib`**・**`stage1_calibrator.joblib`**・**`stage1_te_maps.joblib`**・**`stage1_feature_columns.json`** に加え、**`stage1_ranker.joblib`** と **`stage1_ranking_aux.json`** が**両方**存在すること（`inference_engine` は両方あるときのみ補助ブレンドを有効化する）。Run 内の **`…/<タイムスタンプ>/predictions.csv` パス**をメモする。                                                                                                 |
+| 2   | **（推奨）メタ入力と第2段を第1段に合わせる** | 手順 1 の `predictions.csv` を入力に **`build_meta_dataset`**（`strategy-and-roadmap.md` トラック A-2 の例: `--config unified_opt_best_t67_fsd21.toml`・確定オッズ `--confirmed-odds-source` 等）。続けて **`uv run python -m vanguard.analysis.meta_model_runner --config <主レーン meta TOML>`**（例: `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`）。**省略すると** API 第1段は B-2 だが**メタは旧 `predictions` 由来のまま**となり、第1段と第2段の前提が再びずれる。 |
+| 3   | **キャッシュ破棄**                           | `docker compose restart api`（本リポジトリの `docker-compose.yml`）または `inference_engine.invalidate_cache()`（§5.1.3 項 4）                                                                                                                                                                                                                                                                                                                                                           |
+| 4   | **監査**                                     | §5.1.3 項 5（予測 1 件）。任意: API ログで補助ブレンド有効化の有無を確認する。                                                                                                                                                                                                                                                                                                                                                                                                           |
+| 5   | **証跡**                                     | `docs/analysis/evidence/` に 1 枚、または `docs/history/results-history.md` に日付・Run パス・「B-2 移行」を 1 行記録する。                                                                                                                                                                                                                                                                                                                                                              |
+
+**早く終わらせるコツ**:
+
+- 手順 1 のみ実行すれば **API の第1段は最短で B-2**になるが、**手順 2 を飛ばすとメタ・週次パイプラインとの前提が旧 B-1 / 旧 `predictions` のまま**残る。整合まで一気に行うなら **同一セッションで 1→2→3** と続ける。
+- 手順 1 は DB 負荷と Walk-Forward のため**長時間**になりうる。実行前に `period.test_end` と確定オッズ正本が現行運用と一致していることを確認する（`execution-backlog.md` P0-A）。
+
+**参照**: `strategy-and-roadmap.md` トラック B（B-1 / B-2）、§5.4.2、§5.4.3。
+
+**R0〜R5 全体**: **§5.0** を参照する（P4-3 / T3-1 で `operations-guide.md` に昇格済み）。単一 `analysis:retrain-stack` は**当面追加しない**（§5.0.3）。
 
 ### 5.2 予測品質の監査
 
@@ -335,6 +402,7 @@ uv run task analysis:run-weekly-shadow-batch -- \
 | 週次 shadow（§3.2・§3.6 の例）                    | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml`                              |
 | 第2段メタの主系ファイル名（期間素）               | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml`（`docs/spec/system-design.md` §9.2 と一致） |
 | 第1段推論バンドル近似書き出し（ranking 補助オフ） | `configs/backtest/unified_opt_best_t67_fsd21_stage1_export.toml`（`docs/guide/strategy-and-roadmap.md` トラック B-1） |
+| B-1 → B-2 移行（手順の正本）                      | **§5.1.4**                                                                                                            |
 
 第1段の本番同等ブレンドや CatBoost アンサンブルとの関係は `docs/guide/strategy-and-roadmap.md` トラック B と `docs/analysis/evidence/archive/phase-d-alignment.md` を参照すること。
 
@@ -380,6 +448,7 @@ uv run task analysis:run-weekly-shadow-batch -- \
   - `win/show/wide` の同一監査方式を確立し、券種別監査を週次比較へ組み込んだ
 - **O3（M3 券種拡張）**
   - 全7券種（`win/show/wide/quinella/exacta/trio/trifecta`）運用へ移行した
+  - API の `BetType` には **枠連** `frame_quinella` を追加済み（`w_frame_quinella` 既定 0・候補生成は P4-2 T2-3）
   - `best_portfolio_config.toml` を本番反映し、DD 許容を `-0.30` 基準で運用する
   - `recommended_action != stop` 連続週を条件に **P4-1（多モデルアンサンブル）**の着手可否を判定する（旧 P2-4 の週次比較ログは `execution-backlog.md` を参照）
 - **O4（M4 高分散券種研究）**

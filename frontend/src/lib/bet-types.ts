@@ -3,6 +3,7 @@ export const BET_TYPE_LABELS: Record<string, string> = {
   win: "単勝",
   show: "複勝",
   wide: "ワイド",
+  frame_quinella: "枠連",
   quinella: "馬連",
   exacta: "馬単",
   trio: "三連複",

@@ -6,7 +6,7 @@ from typing import Literal, cast
 
 from pydantic import BaseModel, Field, model_validator
 
-BetType = Literal["win", "show", "wide", "quinella", "exacta", "trio", "trifecta"]
+BetType = Literal["win", "show", "wide", "frame_quinella", "quinella", "exacta", "trio", "trifecta"]
 PredictionDecision = Literal["BET", "NO_BET", "ERROR"]
 StrategyMode = Literal["long_horizon", "single_race_opt"]
 SingleRacePresetKey = Literal["conservative", "standard", "diversify", "aggressive", "gamble"]
@@ -18,13 +18,23 @@ NoBetReasonCode = Literal[
     "WIN_EV_BELOW_THRESHOLD",
     "SHOW_EV_BELOW_THRESHOLD",
     "WIDE_EV_BELOW_THRESHOLD",
+    "FRAME_QUINELLA_EV_BELOW_THRESHOLD",
     "QUINELLA_EV_BELOW_THRESHOLD",
     "EXACTA_EV_BELOW_THRESHOLD",
     "TRIO_EV_BELOW_THRESHOLD",
     "TRIFECTA_EV_BELOW_THRESHOLD",
     "FALLBACK_CIRCUIT_OPEN",
 ]
-ALL_BET_TYPES: tuple[BetType, ...] = ("win", "show", "wide", "quinella", "exacta", "trio", "trifecta")
+ALL_BET_TYPES: tuple[BetType, ...] = (
+    "win",
+    "show",
+    "wide",
+    "frame_quinella",
+    "quinella",
+    "exacta",
+    "trio",
+    "trifecta",
+)
 
 
 def _coerce_bet_recommendation_fields(data: dict[str, object]) -> dict[str, object]:
@@ -53,6 +63,7 @@ NO_BET_REASON_LABELS: dict[NoBetReasonCode, str] = {
     "WIN_EV_BELOW_THRESHOLD": "単勝の期待値しきい値未達",
     "SHOW_EV_BELOW_THRESHOLD": "複勝の期待値しきい値未達",
     "WIDE_EV_BELOW_THRESHOLD": "ワイドの期待値しきい値未達",
+    "FRAME_QUINELLA_EV_BELOW_THRESHOLD": "枠連の期待値しきい値未達",
     "QUINELLA_EV_BELOW_THRESHOLD": "馬連の期待値しきい値未達",
     "EXACTA_EV_BELOW_THRESHOLD": "馬単の期待値しきい値未達",
     "TRIO_EV_BELOW_THRESHOLD": "三連複の期待値しきい値未達",
@@ -66,6 +77,7 @@ NO_BET_NEXT_ACTIONS: dict[NoBetReasonCode, str] = {
     "WIN_EV_BELOW_THRESHOLD": "単勝は見送り、他券種の更新後再評価を検討すること",
     "SHOW_EV_BELOW_THRESHOLD": "複勝は見送り、他券種の更新後再評価を検討すること",
     "WIDE_EV_BELOW_THRESHOLD": "ワイドは見送り、相関条件の改善後に再評価すること",
+    "FRAME_QUINELLA_EV_BELOW_THRESHOLD": "枠連は見送り、他券種の更新後再評価を検討すること",
     "QUINELLA_EV_BELOW_THRESHOLD": "馬連は見送り、他券種の更新後再評価を検討すること",
     "EXACTA_EV_BELOW_THRESHOLD": "馬単は見送り、他券種の更新後再評価を検討すること",
     "TRIO_EV_BELOW_THRESHOLD": "三連複は見送り、他券種の更新後再評価を検討すること",
@@ -231,7 +243,10 @@ class PredictionTicket(BaseModel):
     race_id: str
     horse_number: int
     horse_name: str
-    horse_number_2: int | None = Field(default=None, description="組み合わせ券の2頭目馬番")
+    horse_number_2: int | None = Field(
+        default=None,
+        description="組み合わせ券の2頭目(通常は馬番。`bet_type=frame_quinella` のとき枠番)",
+    )
     horse_name_2: str | None = Field(default=None, description="組み合わせ券の2頭目馬名")
     horse_number_3: int | None = Field(default=None, description="三連系の3頭目馬番")
     horse_name_3: str | None = Field(default=None, description="三連系の3頭目馬名")

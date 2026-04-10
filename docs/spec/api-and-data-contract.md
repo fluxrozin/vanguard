@@ -244,6 +244,7 @@
 - `WIN_EV_BELOW_THRESHOLD`
 - `SHOW_EV_BELOW_THRESHOLD`
 - `WIDE_EV_BELOW_THRESHOLD`
+- `FRAME_QUINELLA_EV_BELOW_THRESHOLD`
 - `QUINELLA_EV_BELOW_THRESHOLD`
 - `EXACTA_EV_BELOW_THRESHOLD`
 - `TRIO_EV_BELOW_THRESHOLD`
@@ -259,7 +260,7 @@
 - `horse_name_2` (`string | null`)
 - `horse_number_3` (`integer | null`) — 三連系
 - `horse_name_3` (`string | null`)
-- `bet_type` (`win | show | wide | quinella | exacta | trio | trifecta`)
+- `bet_type` (`win | show | wide | frame_quinella | quinella | exacta | trio | trifecta`)
 - `confidence` (`number`, 0.0-1.0)
 - `expected_return_index` (`number`)
 - `recommended_bet_unit` (`integer`, 最小 100)
@@ -268,9 +269,37 @@
 表示契約:
 
 1. `wide`/`quinella` は `A番 馬名A - B番 馬名B`
-2. `exacta` は `A番 馬名A -> B番 馬名B`
-3. `trio`/`trifecta` は 3 頭分の馬番・馬名を用いた組み合わせ表示とする
-4. 単勝/複勝は `A番 馬名A`
+2. `frame_quinella` は **枠番**を用いた「X枠 … Y枠」系（馬番表示にしない）
+3. `exacta` は `A番 馬名A -> B番 馬名B`
+4. `trio`/`trifecta` は 3 頭分の馬番・馬名を用いた組み合わせ表示とする
+5. 単勝/複勝は `A番 馬名A`
+
+#### 5.3.1 JRA 8 券種と API `bet_type`・DB キー（対応表）
+
+**現行 API / OpenAPI** の `PredictionTicket.bet_type` は **8 値**（下表「API `bet_type`」列）。**枠連**は `frame_quinella` として**列挙に含まれる**（重み既定 0・候補生成は T2-3）。
+
+| JRA（日本語） | API `bet_type` | `payouts.payout_type` | `odds.odds_type`（参考） |
+| ------------- | -------------- | ----------------------- | ------------------------ |
+| 単勝          | `win`          | `win`                   | `win`                    |
+| 複勝          | `show`         | `place`                 | `place`                  |
+| **枠連**      | **`frame_quinella`** | **`quinella_bracket`** | **`quinella_bracket`**（枠番ペア） |
+| 馬連          | `quinella`     | `quinella`（および JV 側 `umaren` 等の別名は `data_loader` 正本） | `quinella` |
+| ワイド        | `wide`         | `wide`                  | `wide`                   |
+| 馬単          | `exacta`       | `exacta`                | `exacta`                 |
+| 三連複        | `trio`         | `trio`                  | **本テーブルには通常投入しない**（`docs_jvstable/database/tables-odds.md` 正本） |
+| 三連単        | `trifecta`     | `trifecta`              | 同上                     |
+
+**命名の理由（枠連）**: 馬連が API 上 `quinella` を占有しているため、**別キー**が必要である。DB・JV 系の慣習名 **`quinella_bracket`**（払戻・オッズ・`post_ticket_pools`）と 1 対 1 で対応させる API 値として、**`frame_quinella`**（枠＝ bracket、連勝式の quinella 型）を第一候補とする。実装 PR 前に別名へ変える場合は本表と `future-work-track.md` §4 を同時更新すること。
+
+**チケット上の番号の意味（枠連）**: `frame_quinella` では `horse_number` / `horse_number_2` は **枠番**（1〜8 等）とし、**馬番ではない**。表示は「X枠 … Y枠」系とする。
+
+**証跡**: DB 実測とローダギャップは [`docs/analysis/evidence/p42_t2_frame_quinella_db_survey_20260410.md`](../analysis/evidence/p42_t2_frame_quinella_db_survey_20260410.md)。評価 API は `payout_type=quinella_bracket` を `frame_quinella` チケットに突合せ可能である。
+
+#### 5.3.2 枠連の残タスク（T2-3 以降）
+
+**実装済み（T2-2）**: `BetType`・`NoBetReasonCode`・OpenAPI 列挙・`bet-types.ts`・§5.2 / §5.3 の列挙。
+
+**未着手**: `portfolio_simulator` での枠連候補生成・`data_loader` からの `quinella_bracket` オッズ結合・`PortfolioParams.w_frame_quinella` を正の運用にする TOML 更新・`strategy-and-roadmap.md` の 8 券種中心表記移行（T2-4）等。
 
 ### 5.4 UI フォールバック規約
 

@@ -28,7 +28,16 @@ logger = structlog.get_logger()
 _RUNTIME_MINUTE_CORRECTION_PROFILE_PATH_ENV_KEY = "VANGUARD_RUNTIME_MINUTE_CORRECTION_PROFILE_PATH"
 _OPERATION_APPROVAL_TOKEN_ENV_KEY = "VANGUARD_OPERATION_APPROVAL_TOKEN"
 
-_BET_TYPES: tuple[str, ...] = ("win", "show", "wide", "quinella", "exacta", "trio", "trifecta")
+_BET_TYPES: tuple[str, ...] = (
+    "win",
+    "show",
+    "wide",
+    "frame_quinella",
+    "quinella",
+    "exacta",
+    "trio",
+    "trifecta",
+)
 _BET_TYPE_METRIC_KEYS: tuple[str, ...] = (
     "n_bets",
     "n_hits",

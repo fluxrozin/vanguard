@@ -559,7 +559,16 @@ NO_BET_WARN_STREAK_WEEKS = 2
 NO_BET_STOP_RATE_THRESHOLD = 0.35
 NO_BET_STOP_STREAK_WEEKS = 2
 NO_BET_WARN_CONSECUTIVE_RACES = 12
-NO_BET_BET_TYPES = ("win", "show", "wide", "quinella", "exacta", "trio", "trifecta")
+NO_BET_BET_TYPES = (
+    "win",
+    "show",
+    "wide",
+    "frame_quinella",
+    "quinella",
+    "exacta",
+    "trio",
+    "trifecta",
+)
 GRADE_SPECIAL_TARGET_CODES = frozenset({"A", "B", "C", "D"})
 ROLLBACK_CONSECUTIVE_WEEKS = 2
 ROLLBACK_STOP_CONSECUTIVE_WEEKS = 3

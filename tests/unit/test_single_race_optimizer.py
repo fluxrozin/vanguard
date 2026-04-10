@@ -159,6 +159,7 @@ def test_single_race_max_tickets_override_is_applied() -> None:
             "win": 1,
             "show": 2,
             "wide": 0,
+            "frame_quinella": 0,
             "quinella": 0,
             "exacta": 0,
             "trio": 0,
