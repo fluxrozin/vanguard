@@ -13,9 +13,7 @@ from vanguard.models.prediction import BetType, PredictionTicket
 from vanguard.repositories.payout_repository import PayoutRow
 from vanguard.services.prediction_evaluation_service import evaluate_prediction_tickets_only
 
-_COMBO_BET_TYPES: frozenset[BetType] = frozenset(
-    {"wide", "frame_quinella", "quinella", "exacta", "trio", "trifecta"}
-)
+_COMBO_BET_TYPES: frozenset[BetType] = frozenset({"wide", "frame_quinella", "quinella", "exacta", "trio", "trifecta"})
 
 
 def normalize_horse_numbers_for_settlement_csv(raw: object) -> str:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
@@ -118,6 +119,7 @@ class PortfolioParams(BaseModel):
     wide_pair_topk: int = 6
     wide_odds_multiplier: float = 0.6
     quinella_pair_topk: int = 6
+    frame_quinella_pair_topk: int = 6
     quinella_odds_multiplier: float = 1.2
     exacta_odds_multiplier: float = 1.6
     quinella_prob_multiplier: float = 7.0
@@ -450,6 +452,164 @@ def _build_wide_candidates(
                     "popularity": max(float(r_i["popularity"]), float(r_j["popularity"])),
                 }
             )
+    if not rows:
+        return pd.DataFrame()
+    return pd.DataFrame(rows)
+
+
+def _nested_quinella_bracket_odds(qb_df: pd.DataFrame | None) -> dict[str, dict[tuple[int, int], float]]:
+    """`load_quinella_bracket_odds` の結果を race_id ごとの (枠ペア)->オッズ に変換する."""
+    if qb_df is None or qb_df.empty:
+        return {}
+    out: dict[str, dict[tuple[int, int], float]] = {}
+    work = qb_df.copy()
+    work["race_id"] = work["race_id"].astype(str)
+    for rid, grp in work.groupby("race_id", sort=False):
+        inner: dict[tuple[int, int], float] = {}
+        for _, row in grp.iterrows():
+            lo = int(row["bracket_low"])
+            hi = int(row["bracket_high"])
+            key = (min(lo, hi), max(lo, hi))
+            inner[key] = float(row["odds_value"])
+        out[str(rid)] = inner
+    return out
+
+
+def _brackets_of_top_two_finishers(race_df: pd.DataFrame) -> tuple[int, int] | None:
+    """1着・2着馬の枠番を昇順ペアで返す。取得できなければ None."""
+    if "bracket_number" not in race_df.columns:
+        return None
+    pos = pd.to_numeric(race_df["post_final_position"], errors="coerce")
+    row1 = race_df[pos == 1]
+    row2 = race_df[pos == 2]
+    if row1.empty or row2.empty:
+        return None
+    b1 = int(pd.to_numeric(row1.iloc[0]["bracket_number"], errors="coerce"))
+    b2 = int(pd.to_numeric(row2.iloc[0]["bracket_number"], errors="coerce"))
+    if b1 <= 0 or b2 <= 0:
+        return None
+    return (min(b1, b2), max(b1, b2))
+
+
+def _build_frame_quinella_candidates(
+    race_df: pd.DataFrame,
+    params: PortfolioParams,
+    *,
+    calibrators: BetTypeCalibrators | None = None,
+    qb_odds_by_pair: dict[tuple[int, int], float] | None = None,
+) -> pd.DataFrame:
+    """枠連候補を生成する.
+
+    各枠の代表馬(pred_proba 最大)同士のペアを列挙し、馬連と同系の校正・オッズ近似を流用する。
+    ``horse_number`` / ``horse_number_2`` には**枠番**を格納する。
+    ``qb_odds_by_pair`` に ``(枠低, 枠高)`` キーがあれば ``odds.quinella_bracket`` の値を優先する。
+    ``w_frame_quinella <= 0`` または ``bracket_number`` 列が無いときは空を返す。
+    """
+    if params.w_frame_quinella <= 0:
+        return pd.DataFrame()
+    if "bracket_number" not in race_df.columns:
+        return pd.DataFrame()
+
+    from vanguard.analysis.bet_type_calibrator import predict_quinella_odds, predict_quinella_probability
+
+    work = race_df.copy()
+    work["_bn"] = pd.to_numeric(work["bracket_number"], errors="coerce")
+    work = work[work["_bn"].notna() & (work["_bn"] > 0)]
+    if len(work) < 2:
+        return pd.DataFrame()
+
+    idx = work.groupby("_bn", sort=False)["pred_proba"].idxmax()
+    reps = work.loc[idx].reset_index(drop=True)
+    topk = max(2, int(params.frame_quinella_pair_topk))
+    reps = reps.sort_values("pred_proba", ascending=False).head(topk).reset_index(drop=True)
+    if len(reps) < 2:
+        return pd.DataFrame()
+
+    top2_pair = _brackets_of_top_two_finishers(race_df)
+
+    rows: list[dict[str, object]] = []
+    for i in range(len(reps)):
+        for j in range(i + 1, len(reps)):
+            r_i = reps.iloc[i]
+            r_j = reps.iloc[j]
+            b_i = int(r_i["_bn"])
+            b_j = int(r_j["_bn"])
+            b_lo, b_hi = (b_i, b_j) if b_i < b_j else (b_j, b_i)
+            pair = f"{b_lo}-{b_hi}"
+
+            p_win_i = float(r_i["pred_proba"])
+            p_win_j = float(r_j["pred_proba"])
+            p_pair = p_win_i * p_win_j
+
+            fq_prob = float(
+                predict_quinella_probability(
+                    calibrators,
+                    p_pair,
+                    fallback_multiplier=params.quinella_prob_multiplier,
+                    fallback_cap=0.999,
+                )[0]
+            )
+            base_odds = min(float(r_i["odds"]), float(r_j["odds"]))
+            db_o: float | None = None
+            if qb_odds_by_pair is not None:
+                raw_db = qb_odds_by_pair.get((b_lo, b_hi))
+                if raw_db is not None and math.isfinite(raw_db) and raw_db >= params.min_odds_frame_quinella:
+                    db_o = float(raw_db)
+
+            if db_o is not None:
+                fq_odds_raw = db_o
+                fq_odds_adj = fq_odds_raw * (1.0 - params.odds_slippage_rate)
+                fq_q20_odds_adj = fq_odds_adj * 0.95
+            else:
+                fq_odds_raw = max(
+                    params.min_odds_frame_quinella,
+                    float(
+                        predict_quinella_odds(
+                            calibrators,
+                            base_odds,
+                            fallback_multiplier=params.quinella_odds_multiplier,
+                        )[0]
+                    ),
+                )
+                fq_odds_adj = fq_odds_raw * (1.0 - params.odds_slippage_rate)
+                fq_q20_odds_adj = float(
+                    predict_quinella_odds(
+                        calibrators,
+                        base_odds,
+                        quantile="q20",
+                        fallback_multiplier=params.quinella_odds_multiplier,
+                    )[0]
+                ) * (1.0 - params.odds_slippage_rate)
+            fq_ev_adj = fq_prob * fq_odds_adj - 1.0
+            if not (
+                fq_odds_raw <= params.max_odds_frame_quinella
+                and fq_ev_adj >= params.ev_threshold_frame_quinella
+                and (not params.use_robust_ev or fq_prob * 0.85 * fq_q20_odds_adj >= 1.0 + params.tau_frame_quinella)
+            ):
+                continue
+
+            is_hit = 0
+            if top2_pair is not None:
+                is_hit = int(top2_pair == (b_lo, b_hi))
+
+            rows.append(
+                {
+                    "race_id": r_i["race_id"],
+                    "race_date": r_i["race_date"],
+                    "bet_type": "frame_quinella",
+                    "ticket_key": pair,
+                    "horse_number": b_lo,
+                    "horse_number_2": b_hi,
+                    "p_hit": fq_prob,
+                    "odds_raw": fq_odds_raw,
+                    "odds_adj": fq_odds_adj,
+                    "ev_threshold": params.ev_threshold_frame_quinella,
+                    "ev_adj": fq_ev_adj,
+                    "is_hit": is_hit,
+                    "popularity": max(float(r_i["popularity"]), float(r_j["popularity"])),
+                }
+            )
+
     if not rows:
         return pd.DataFrame()
     return pd.DataFrame(rows)
@@ -957,8 +1117,10 @@ def simulate_window(
     params: PortfolioParams,
     *,
     calibrators: BetTypeCalibrators | None = None,
+    quinella_bracket_odds: pd.DataFrame | None = None,
 ) -> WindowSimulationResult:
     df = _prepare_predictions(predictions)
+    qb_nested = _nested_quinella_bracket_odds(quinella_bracket_odds)
     day_used: dict[pd.Timestamp, int] = {}
     all_tickets: list[pd.DataFrame] = []
     grade_day_used: dict[pd.Timestamp, int] = {}
@@ -970,10 +1132,13 @@ def simulate_window(
         race_date = as_normalized_timestamp(race_df["race_date"].iloc[0])
         grade_cd = _extract_race_grade_cd(race_df)
         is_grade_special_target = _is_grade_special_target(grade_cd, params)
+        qb_map = qb_nested.get(str(race_id), {})
+        qb_for_race: dict[tuple[int, int], float] | None = qb_map if qb_map else None
         candidates = [
             _build_single_candidates(race_df, params, bet_type="win", calibrators=calibrators),
             _build_single_candidates(race_df, params, bet_type="show", calibrators=calibrators),
             _build_wide_candidates(race_df, params, calibrators=calibrators),
+            _build_frame_quinella_candidates(race_df, params, calibrators=calibrators, qb_odds_by_pair=qb_for_race),
             _build_quinella_exacta_candidates(race_df, params, calibrators=calibrators),
             _build_trio_trifecta_candidates(race_df, params, calibrators=calibrators),
         ]
@@ -1201,11 +1366,20 @@ def simulate_windows(
     params: PortfolioParams,
     *,
     calibrators: BetTypeCalibrators | None = None,
+    quinella_bracket_odds: pd.DataFrame | None = None,
 ) -> list[WindowSimulationResult]:
     results: list[WindowSimulationResult] = []
     for window, path in window_to_path.items():
         pred_df = pd.read_csv(path)
-        results.append(simulate_window(window, pred_df, params, calibrators=calibrators))
+        results.append(
+            simulate_window(
+                window,
+                pred_df,
+                params,
+                calibrators=calibrators,
+                quinella_bracket_odds=quinella_bracket_odds,
+            )
+        )
     return results
 
 

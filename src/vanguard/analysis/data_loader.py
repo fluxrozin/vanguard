@@ -96,6 +96,23 @@ FROM payouts
 WHERE payout_type = 'wide'
 """
 
+_SQL_QUINELLA_BRACKET_ODDS = """
+SELECT
+    race_id,
+    LEAST(horse_number_1, horse_number_2) AS bracket_low,
+    GREATEST(horse_number_1, horse_number_2) AS bracket_high,
+    odds_value::float8 AS odds_value
+FROM odds
+WHERE odds_type = 'quinella_bracket'
+  AND horse_number_1 IS NOT NULL
+  AND horse_number_2 IS NOT NULL
+  AND odds_value IS NOT NULL
+  AND odds_value > 0
+  AND (%s IS NULL OR race_date >= %s::date)
+  AND (%s IS NULL OR race_date <= %s::date)
+ORDER BY race_id, bracket_low, bracket_high
+"""
+
 _SQL_PAYOUTS_BY_TYPES = """
 SELECT
     race_id,
@@ -1000,6 +1017,22 @@ def load_quinella_payouts(*, statement_timeout_ms: int | None = None) -> pd.Data
     return df
 
 
+def load_quinella_bracket_payouts(*, statement_timeout_ms: int | None = None) -> pd.DataFrame:
+    """枠連払戻データをロードする.
+
+    ``payout_type = 'quinella_bracket'``。列名は馬連と同形 (``horse_number_1`` / ``horse_number_2``) だが、
+    値は**枠番**である。``load_quinella_payouts`` とは別ローダとし、誤結合を避ける。
+    """
+    payout_types = ("quinella_bracket",)
+    df = _load_pair_payouts_by_types(
+        payout_types=payout_types,
+        order_sensitive=False,
+        statement_timeout_ms=statement_timeout_ms,
+    )
+    logger.info("枠連払戻データをロード", rows=len(df), payout_types=list(payout_types))
+    return df
+
+
 def load_exacta_payouts(*, statement_timeout_ms: int | None = None) -> pd.DataFrame:
     """馬単払戻データをロードする.
 
@@ -1386,6 +1419,39 @@ def _validate_snapshot_key(snapshot_key: str) -> str:
         msg = f"不正な snapshot_key: {snapshot_key}"
         raise ValueError(msg)
     return normalized
+
+
+def load_quinella_bracket_odds(
+    start_date: str | None = None,
+    end_date: str | None = None,
+    *,
+    statement_timeout_ms: int | None = None,
+) -> pd.DataFrame:
+    """`odds` テーブルから枠連(quinella_bracket)の確定オッズをロードする.
+
+    行は (race_id, bracket_low, bracket_high, odds_value)。枠番は昇順ペアに正規化する。
+
+    Args:
+        start_date: 取得開始日(YYYY-MM-DD)。None なら下限なし。
+        end_date: 取得終了日(YYYY-MM-DD)。None なら上限なし。
+        statement_timeout_ms: DB 文タイムアウト。
+
+    Returns:
+        枠連オッズの DataFrame。0 件のときは空。
+    """
+    with get_connection(statement_timeout_ms=statement_timeout_ms) as conn:
+        params: tuple[object, ...] = (start_date, start_date, end_date, end_date)
+        df = _read_sql(_SQL_QUINELLA_BRACKET_ODDS, conn, params=params)
+    if not df.empty:
+        df = df.drop_duplicates(subset=["race_id", "bracket_low", "bracket_high"], keep="last")
+        df["race_id"] = df["race_id"].astype(str)
+    logger.info(
+        "枠連オッズ(odds.quinella_bracket)をロード",
+        rows=len(df),
+        start_date=start_date,
+        end_date=end_date,
+    )
+    return df
 
 
 def load_odds_snapshot(

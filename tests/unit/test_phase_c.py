@@ -338,6 +338,15 @@ class TestDataLoaderWide:
         assert callable(load_wide_payouts)
 
 
+class TestDataLoaderQuinellaBracket:
+    """枠連払戻データロードのテスト."""
+
+    def test_load_quinella_bracket_payouts_function_exists(self) -> None:
+        from vanguard.analysis.data_loader import load_quinella_bracket_payouts
+
+        assert callable(load_quinella_bracket_payouts)
+
+
 class TestWeeklyPipelineRetrainIntegration:
     """週次パイプラインの校正モデル再学習統合テスト."""
 
