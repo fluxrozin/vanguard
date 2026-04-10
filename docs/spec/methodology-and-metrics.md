@@ -89,14 +89,7 @@
 
 **意図**: テキスト関連特徴を `include_structured_comment` 等の**グループ一括**ではなく、**可能な限り 1 列ずつ**有効・無効を判断する運用へ移行する。ここでいう「独立」は**統計的な列間独立の仮定**ではなく、**採否の単位を列に下げる**ことである。
 
-**プロトコル（計画）**
-
-1. DB 候補は `artifacts/feature_exploration/feature_column_inventory*.csv` とする。**モデル特徴名の固定リスト**は `docs/analysis/evidence/p45_p44_feature_work_plan_20260407.md` §3（コード正本は `features.py` の `_STRUCTURED_COMMENT_COLS` 等）とする
-2. 段階 1: 単列スクリーニング（walk-forward・既存 Stage A/B 契約に準拠）
-3. 段階 2: 上位列の少数組み合わせのみ検証（組み合わせ爆発を避ける）
-4. 列間相関が高い場合、単列 ablation は相互作用を過小評価しうる旨を証跡に必ず記載する
-
-実装タスクと完了条件の正本は `docs/spec/future-work-track.md` §6 とする。
+実装タスク ID の正本は `docs/spec/future-work-track.md` §6 とする。**探索順序・証跡・受入**は以下 **§5.3.2〜5.3.4** を正本とする。
 
 #### 5.3.1 `structured_comment_keep_features` (TOML 正本)
 
@@ -106,6 +99,29 @@
 - **単列落とし TOML の生成**: `uv run task analysis:generate-p44-structured-comment-ablation-configs`。出力は `configs/backtest/generated_p44_sc_ablation/`（`*.toml` は `.gitignore` 対象。`manifest.csv` は再生成で復元する）。
 - **実行**: 各生成 TOML に対し `uv run python -m vanguard.analysis.profitability_runner --config <path> --output-root artifacts/backtest`（DB 要・長時間）。採否は §3.1 に従う。
 - **メタデータセット**: `build_meta_dataset` は同一 `ModelConfig` 相当で `_apply_structured_comment_ablation_local` を呼ぶため、メタ側の列削減も同じ意味を持つ。
+
+#### 5.3.2 探索順序（T4-4）
+
+列数が多いため、次の**固定順**とする。組み合わせ爆発を避ける。
+
+1. **段階 0（母集団）**: DB 候補は `artifacts/feature_exploration/feature_column_inventory*.csv` を参照する。**学習に入る派生特徴名の固定リスト**は `docs/analysis/evidence/p45_p44_feature_work_plan_20260407.md` §3（本番 `sc_only` 時は §3.3 の 11 列。コード正本は `features.py` の `_STRUCTURED_COMMENT_COLS` 等）とする。
+2. **段階 1（単列スクリーニング）**: `uv run task analysis:generate-p44-structured-comment-ablation-configs` で **1 列ずつ落とした** TOML を生成し、各ファイルに `profitability_runner` を掛ける（§5.3.1・`future-work-track.md` T4-3）。判定は **§3.1**（ROI 代理・DD・`n_bets` 等）および §5.1 の手順に準拠する。**logloss 単独**での最終採否は行わない。
+3. **段階 2（組み合わせ）**: 段階 1 で**相対的に上位数列**に絞ったうえで、少数の組み合わせ（ペア・三重まで等）のみを追加検証する。探索候補は事前に枚数上限を決め、証跡に書く。
+
+#### 5.3.3 証跡テンプレ必須行（T4-5）
+
+単列 ablation の証跡（新規 Markdown または既存計画書への節追加）には、**次の 1 行を必須**とする。
+
+> **相関注意**: テキスト由来列の間に強い相関がある場合、単列 ablation は**相互作用を過小評価**しうる。段階 2 の結果を優先し、単列結果のみで本番採否しないこと。
+
+雛形: [`docs/analysis/evidence/p44_t4_ablation_screening_template_20260410.md`](../analysis/evidence/p44_t4_ablation_screening_template_20260410.md)。
+
+#### 5.3.4 受入・ゲート（T4-6）
+
+1. **評価窓**: 原則 **2 窓以上**（または本番 TOML と同一の `train_start` / `test_end`）で比較可能なときは、その旨を証跡に書く。単窓のみの場合は**限定的結論**であることを明記する。
+2. **seed / 感度**: 採用判断に効く変更では、`p45_t5_acceptance_criteria.md` §5 系および `execution-backlog.md` の感度・seed 方針に沿って**複数 seed またはシナリオ固定**の裏取りを検討する。
+3. **運用ゲート**: 本番載せ替え後は `execution-backlog.md` の **P0-A**（`recommended_action` / `rollback_reason`）および `feature-selection-protocol.md` §3.4 を正とする。
+4. **§5.1 との関係**: 本節の列単位採否は、§5.1 の評価プロトコル（アブレーション順序・判定基準の事前定義）を**上書きしない**。§5.1 の番号付き手順と矛盾する場合は **§5.1 を先に更新**し、本節を同期する。
 
 ### 5.4 sklearn 参照選択子 (補助・任意)
 
@@ -123,6 +139,8 @@
 - 採用/非採用の理由は再現コマンドとともに記録する
 
 ## 7. 変更管理
+
+本番での特徴量選択の**一貫反映**（コード・Stage1・メタ・推論・文書）の手順チェックは **`docs/spec/feature-selection-protocol.md` §3.4** を正本とする。
 
 以下を変更した場合は同時更新を必須とする。
 
@@ -214,6 +232,7 @@ uv run python scripts/build_feature_column_inventory.py
 1. 追加・削除した特徴量が `feature_column_inventory.csv` に反映されていること
 2. `P3-5/P3-6` 監査テンプレートで回帰劣化がないこと
 3. 本書 `3`（評価指標）と `4`（特徴量辞書）に矛盾がないこと
+4. 本番反映の完了定義は **`feature-selection-protocol.md` §3.4** を満たしていること
 
 ### 8.6 評価プロトコル詳細（Stage A/B/A'/B'）
 

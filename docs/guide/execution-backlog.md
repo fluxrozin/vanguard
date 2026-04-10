@@ -24,17 +24,17 @@
 
 - [x] `operations-guide` / `optimization-design` / 本書の相互参照を維持した（§3.1・§3.7・§6.3）
 - [x] 下記 **rollback 記録表** に基準行（2026w13）を置いた（新週のたびに 1 行追記する）
-- [x] **次週テンプレ**の `<NEXT_WEEK>` を実週に差し替えたうえで保存する（新週到達後）— **2026w14** に置換済み。**2026w15** 到達後は表中・コマンドの週ラベルを同様に更新すること
+- [x] **次週テンプレ**の `<NEXT_WEEK>` を実週に差し替えたうえで保存する（新週到達後）— **2026w15** に置換済み（2026-04-10）。**2026w16** 到達後は表中・コマンドの週ラベルを同様に更新すること
 - [x] `check-weekly-operation-status` のスナップショット手順・サンプル JSON を `status_snapshots/` に置いた（`--output-json` + `--no-fail-on-check`）
 - [x] DB に接続できる環境で `analysis:export-settlement-payouts-supplement` を実行し、連系補助 CSV が出力されることを確認した（例: `artifacts/backtest/settlement_payouts_supplement_p0b_verify_20260404.csv`、9351 レース・約 7.5 万行。`payout_amount` NULL は 0 として読み込む修正あり）
 
 #### P0-B.1 次週実行テンプレート（プレースホルダ）
 
-現在のプレースホルダ週は **2026w14** である。次週到達後は **2026w15** へ置換する。
+現在のプレースホルダ週は **2026w15** である（ISO: 2026-04-06〜04-12）。次週到達後は **2026w16** へ置換する。
 
 | 項目                      | 値                                                                                                                                                   |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `week-label`              | `2026w14`                                                                                                                                            |
+| `week-label`              | `2026w15`                                                                                                                                            |
 | primary `run-config-path` | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`                                                                        |
 | shadow `run-config-path`  | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml`                                                             |
 | 確定オッズ（現行正本）    | `artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv`（`Stage1` の `predictions.csv` に対し `--strict` で再 export） |
@@ -42,15 +42,15 @@
 ```bash
 # 週次パイプライン（新週到達後に P0-A で実行）
 uv run task analysis:run-weekly-pipeline -- \
-  --week-label "2026w14" \
+  --week-label "2026w15" \
   --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
   --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" \
   --count-for-cg1
 
 # 週次ヘルスチェック → スナップショット保存（待機中・異常週も JSON 残す）
 uv run task analysis:check-weekly-operation-status -- \
-  --week-label "2026w14" \
-  --output-json "artifacts/monitoring/mvp_weekly/status_snapshots/$(date +%Y%m%d)_p0b_2026w14_check_weekly_operation_status.json" \
+  --week-label "2026w15" \
+  --output-json "artifacts/monitoring/mvp_weekly/status_snapshots/$(date +%Y%m%d)_p0b_2026w15_check_weekly_operation_status.json" \
   --no-fail-on-check
 ```
 
@@ -214,6 +214,8 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 | `P4-4` | テキスト関連特徴を **グループ一括ではなく列単位**で採否（§6）                                                                      |
 | `P4-5` | Stage1 + メタの **特徴量選択全面見直し**（手順・格子の正本: `docs/spec/feature-selection-protocol.md`、`future-work-track.md` §7） |
 
+**P4 前進メモ（2026-04-10）**: **P4-3** の R0〜R5 は [`operations-guide.md`](operations-guide.md) **§5.0**（T3-1）。**`analysis:retrain-stack` は当面追加しない**（T3-2・§5.0.3）。**P4-4** T4-4〜T6 は [`methodology-and-metrics.md`](../spec/methodology-and-metrics.md) **§5.3.2〜5.3.4** と [`p44_t4_ablation_screening_template_20260410.md`](../analysis/evidence/p44_t4_ablation_screening_template_20260410.md)（単列 ablation 設定 **11 本**・`analysis:generate-p44-structured-comment-ablation-configs`）。**P4-2** T2-1 / T2-2（データ）: [`p42_t2_frame_quinella_db_survey_20260410.md`](../analysis/evidence/p42_t2_frame_quinella_db_survey_20260410.md) — **DB 実測済み**、枠連払戻・枠連オッズは **`quinella_bracket`**（§3）。**契約**: [`api-and-data-contract.md`](../spec/api-and-data-contract.md) **§5.3**。**T2-2**: `frame_quinella`・`NoBetReasonCode`・評価の `quinella_bracket` 分離まで実装済み。**T2-3**: ポートフォリオ候補・オッズ。**P4-1** T1-1: [`p41_t1_xgboost_adoption_memo_20260410.md`](../analysis/evidence/p41_t1_xgboost_adoption_memo_20260410.md)。いずれも `future-work-track.md` を更新済みである。
+
 #### P4-5（特徴量選択）作業チェックリスト
 
 詳細・根拠・TE 注意事項は **`docs/spec/feature-selection-protocol.md`** を正本とする。以下はキュー用の抜粋である。
@@ -227,7 +229,7 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 - [x] **T5-4** メタ鎖: `uv run python scripts/p45_run_step3_meta_chain.py --scenarios all`（格子のみなら `uv run task analysis:p45-meta-from-latest-grid`）。出力: `artifacts/meta_model/p45_chain/meta_p45_*/20260408-*`、`artifacts/meta_dataset/p45_from_stage1/`
 - [x] **T5-5** `methodology-and-metrics.md` §3.1 に基づく**本対照・採否確定**（**中間**: [`p45_t5_metrics_20260408.md`](../analysis/evidence/p45_t5_metrics_20260408.md)・`uv run task analysis:p45-t5-collect-metrics`。**棚卸し**: [`p45_t5_task_queue_20260409.md`](../analysis/evidence/p45_t5_task_queue_20260409.md)。**Step 4 採用確定（2026-04-09）**: **A0** — [`p45_step4_adoption_checklist.md`](../analysis/evidence/p45_step4_adoption_checklist.md) §5）
 - [x] **T5-6** **A0** と `features.py` / `unified_opt_best_t67_fsd21.toml` / `methodology-and-metrics.md` §4.3 の**整合確認**（コード変更なし・§4.3 に採用正本を追記。完了形は [`p45_step4_adoption_checklist.md`](../analysis/evidence/p45_step4_adoption_checklist.md) §3）
-- [ ] **T5-7** **本番メタ TOML を P4-5 で差し替える場合**に、変更前後で **`roi_proxy_corrected` / `recommended_action`** を確認する（`p45_t5_task_queue_20260409.md` §2.3）。**現状はメタ TOML 変更なし**のため、**新週到達ごとの P0-A** でゲートを満たせば足りる。カレンダー週ごとの定例「週次監査」を追加義務とはしない（検証はバックテスト・感度を主とする。初回のみ `p45_step4_adoption_checklist.md` §5.3 を読了）
+- [ ] **T5-7** **本番メタ TOML を P4-5 で差し替えた場合**に、変更前後で **週次 `roi_proxy_corrected` / `recommended_action`** を確認する（`p45_t5_task_queue_20260409.md` §2.3）。**現状はメタ TOML を差し替えていない**ため前後比較は**未実施**である。差し替えない期間の監査は **P0-A**（`mvp_weekly/<week>.json`）で足りる。**証跡**: [`p45_a0_section34_progress_20260410.md`](../analysis/evidence/p45_a0_section34_progress_20260410.md) **§F**（P0-A 例: 2026w14）・**§H**（T5-7 と §2.3 の対応・差し替え時チェックリスト）。メタ TOML を差し替えたら §H.2 を実行し、本行を完了扱いに近づける（前後比較の記録を §H に追記）。カレンダー週ごとの定例「週次監査」を追加義務とはしない（検証はバックテスト・感度を主とする。初回のみ `p45_step4_adoption_checklist.md` §5.3 を読了）
 
 #### P4-5 と週次運用（`feature-selection-protocol.md` §10）
 
@@ -340,7 +342,7 @@ uv run task analysis:export-settlement-payouts-supplement -- \
 
 ### 残タスク（P0 近傍）
 
-- [ ] **新週（2026w14 以降）到達後**: `confirmed_odds` 追記、`analysis:run-weekly-pipeline`、`mvp_weekly/<week>.json` の `recommended_action` / `rollback_reason` 確認
+- [ ] **新週（2026w15 以降）到達後**: `confirmed_odds` 追記、`analysis:run-weekly-pipeline`、`mvp_weekly/<week>.json` の `recommended_action` / `rollback_reason` 確認（テンプレは P0-B.1）
 - [x] （任意・**方針記録済み**）**補正係数**: P0-B.3 および `operations-guide.md` §3.7.1 を正本とする（補正対象外・暗黙適用禁止）
 - [x] （任意・**方針記録済み**）**ゲート付き shadow**: P0-B.3 を正本とする（平常は軽量監査、必要時のみ §3.6.3）
 

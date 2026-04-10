@@ -20,6 +20,11 @@
 
 ## 3. トラック 1（P4-1）: 多モデルアンサンブルと割合最適化
 
+### 3.0a T1-1 方針メモ（2026-04-10・証跡）
+
+- **証跡**: [`docs/analysis/evidence/p41_t1_xgboost_adoption_memo_20260410.md`](../analysis/evidence/p41_t1_xgboost_adoption_memo_20260410.md)（ライセンス・依存・見積り・推奨着手順）。
+- **状態**: **T1-1 を文書化した段階**。`pyproject.toml` への `xgboost` 追加や学習分岐実装（T1-2）は未着手である。
+
 ### 3.0 旧 P2-4（CatBoost 単脚）との関係
 
 - **P2-4** で実施したのは **LGBM + CatBoost の 2 モデル**に限定された切り分け（`ensemble_mode=blend` / `independent`、重み感度 StepD/E、週次 shadow 比較）と、**推論バンドル非保存**（`ranking_aux` 併用時の制約）の記録である。
@@ -34,7 +39,7 @@
 
 ### 3.2 タスク一覧（実施順の目安）
 
-1. **T1-1 依存と契約**: `pyproject.toml` に XGBoost を追加する方針決定。ライセンス・推論レイテンシ・メモリ見積りを記録する。
+1. ~~**T1-1 依存と契約**~~: **文書化済み**（§3.0a・`p41_t1_xgboost_adoption_memo_20260410.md`）。`pyproject.toml` への追加は **T1-2 と同 PR または直後**でよい。
 2. **T1-2 学習 API**: `run_walk_forward`（または後継モジュール）に XGBoost 学習分岐を追加。`ensemble` フラグを **多モデルモード**へ拡張する設計案を文書化してから実装する。
 3. **T1-3 合成仕様**: 単純加重ブレンド（2 重みまたは 3 重み・和が 1）と、スタッキング（fold 内 OOF メタ学習）のどちらを第一候補とするか決定。リーク防止（メタは必ず OOF）を明記する。
 4. **T1-4 比率最適化**: Optuna / グリッド / 週次セレクタのいずれで **比率を探索するか**を決める。目的関数は Stage A（logloss 等）と Stage B（ROI 代理・`selection_score`）のどちらを主とするか、`methodology-and-metrics.md` と整合させる。
@@ -47,18 +52,23 @@
 
 ## 4. トラック 2（P4-2）: 8 券種中心の推奨システム
 
+### 4.0a T2-1 データ調査（枠連・着手記録）
+
+- **証跡**: [`docs/analysis/evidence/p42_t2_frame_quinella_db_survey_20260410.md`](../analysis/evidence/p42_t2_frame_quinella_db_survey_20260410.md)（`payouts.payout_type` の実測・**枠連 = `quinella_bracket`** 同定、既存ローダギャップ）。
+- **状態**: **払戻キーは確定**（2026-04-10 DB スキャン）。**枠連オッズの格納先は確定**（同一証跡 §3）。**T2-2**（`frame_quinella`・評価突合せ等）は実装済み。**T2-3**（候補生成・オッズロード）が残る。
+
 ### 4.1 背景と現状差分
 
-- JRA の発売 8 券種（単勝・複勝・**枠連**・馬連・ワイド・馬単・三連複・三連単）のうち、現行 API の `BetType` は **7 種**（`src/vanguard/models/prediction.py`）。**枠連に相当する券種が未登録**である。
+- JRA の発売 8 券種のうち、API の `BetType` は **8 値**（`frame_quinella` を含む）。**枠連の購入候補生成**（`portfolio_simulator`・オッズ結合）は **T2-3 未着手**（`w_frame_quinella` 既定 0）。
 - `docs/spec/optimization-design.md` §4.1 は **`win` / `show` / `wide` / `quinella` / `exacta` を主対象**とし、連系は tail risk 優先としている。本トラックでは設計の**中心を 8 券種すべて**に移し、EV・制約・推奨スコア・ポートフォリオを **同等の第一級**として再定義する（連系のリスク制約は維持しつつ、優先度表現を「副次一括」から変更する）。
 
 ### 4.2 タスク一覧
 
-1. **T2-1 データ調査**: DB `payouts`・オッズ・既存 `data_loader` ローダで **枠連**をどのキーで表現するか確定する。欠損・過去期間カバレッジを記録する。
-2. **T2-2 契約**: OpenAPI・`PredictionTicket`・`NoBetReasonCode`・フロント `bet-types` に **第 8 券種**を追加。命名（例: `frame_quinella` / 内部 DB 名との対応表）を `api-and-data-contract.md` に書く。
+1. ~~**T2-1 データ調査**~~: **完了（払戻＋オッズ同定）**（§4.0a・`p42_*` §1〜§3）。枠連払戻・枠連オッズはいずれも DB 上 **`quinella_bracket`**。
+2. ~~**T2-2 契約**~~: **型・列挙・見送りコード・評価突合せまで実装済み**（`BetType=frame_quinella`・`FRAME_QUINELLA_EV_BELOW_THRESHOLD`・`prediction_evaluation_service` の `quinella_bracket` 分離・`api-and-data-contract.md`）。**残り**は **T2-3**（`portfolio_simulator` 候補・オッズロード・`w_frame_quinella` 運用）。
 3. **T2-3 推論・校正**: 枠連の確率・オッズ近似が必要なら、券種校正バンドル（`load_calibrators`）と `portfolio_simulator` の列を拡張する。
 4. **T2-4 最適化設計**: `optimization-design.md` §4 を全面更新。**8 券種すべて**を目的関数・制約・監査に明示。`bet_recommendation_score` の合成（`prediction_service`）を 8 券種前提で再検討する。
-5. **T2-5 バックテスト・決済**: `export_settlement_payouts_supplement` の `payout_type` 網羅、`run_single_race_opt_experiments` の決済整合を確認する。
+5. **T2-5 バックテスト・決済**: `load_*_payouts` に **`quinella_bracket` 決済**を接続し、`run_single_race_opt_experiments` の決済整合を確認する（補助 CSV は `p42_*` §3.3 のとおり **`quinella_bracket` は既に出力対象**）。
 6. **T2-6 採用ゲート**: `strategy-and-roadmap.md` の「7 券種」表記を **8 券種**へ移行する際の `max_drawdown` 閾値等を再合議する。
 7. **T2-7 証跡**: 移行前後の shadow 複数週比較を evidence に保存する。
 
@@ -71,9 +81,9 @@
 - 要素は `operations-guide.md` §5.1（Stage1 再生成・校正・デプロイ・キャッシュ破棄）および `strategy-and-roadmap.md` トラック A〜D に分散している。
 - **モデル更新時に「何をどの順で実行し、どのファイルが正本か」**が一文で追えないと迷いが生じる。バッチ化（単一エントリポイント、引数規約、失敗時の再開）も未統一である。
 
-### 5.2 再学習プロトコル（正本ドラフト）
+### 5.2 再学習プロトコル（R0〜R5）
 
-以下を **チェックリスト**として `operations-guide.md` へ昇格させることをゴールとする。現時点では本節をドラフト正本とする。
+**チェックリストの正本は `docs/guide/operations-guide.md` §5.0** に昇格済み（P4-3 / **T3-1 完了**）。下表は概要の転記であり、コマンド例・注意の更新は §5.0 に従うこと。
 
 | 段  | 内容                                                                       | 主成果物                                | リーク・整合注意                                 |
 | --- | -------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------ |
@@ -86,8 +96,8 @@
 
 ### 5.3 タスク一覧
 
-1. **T3-1 フロー図**: R0〜R5 を Mermaid または表で `operations-guide.md` に追加する。
-2. **T3-2 単一ラッパー案**: `uv run task analysis:retrain-stack` のような **taskipy エントリ**の要否を決め、引数（config パス・出力ルート・スキップ段）を設計する。
+1. ~~**T3-1 フロー図**~~: **完了**（`operations-guide.md` §5.0.1〜5.0.2）。
+2. ~~**T3-2 単一ラッパー案**~~: **決定済み** — **`analysis:retrain-stack` は当面追加しない**。理由・将来引数案は **§5.0.3** を参照する。
 3. **T3-3 冪等性**: 途中失敗時に再実行可能なよう、各段の入力・出力パスをログ先頭に出す規約をコードへ反映する。
 4. **T3-4 版管理**: `run_meta.json` の `data_version`・Git コミット・採用 TOML パスを 1 行で追える `artifacts/` レイアウト規約を文書化する。
 5. **T3-5 レビュー**: 変更が券種・指標・停止条件に触れる場合は `strategy-and-roadmap.md` の正本同期ルールに従う。
@@ -107,9 +117,9 @@
 1. **T4-1 列棚卸**: DB 棚卸しは `artifacts/feature_exploration/feature_column_inventory*.csv` を参照する。**学習に入る派生特徴名の正本**は `docs/analysis/evidence/p45_p44_feature_work_plan_20260407.md` §3（本番 `sc_only` 時は §3.3 の 11 列が段階 1 母集団）とする。コード定数は `features.py` の `_STRUCTURED_COMMENT_COLS` 等である。
 2. **T4-2 設定拡張**: **完了 (正本化済み)**。`structured_comment_keep_features` と `custom` モードの契約は `methodology-and-metrics.md` §5.3.1 を参照する。
 3. **T4-3 スクリプト**: **段階 1 用ジェネレータを正本化**。`uv run task analysis:generate-p44-structured-comment-ablation-configs` で `sc_*` 単列落とし TOML と `manifest.csv` を生成し、各ファイルに `profitability_runner` を掛ける。`screening_meta_single_columns.py` 等との役割分担が必要になったら本項に追記する。
-4. **T4-4 探索順序**: 列数が多いため、**段階 1: 単列スクリーニング → 段階 2: 上位列の組み合わせ**の順を `methodology-and-metrics.md` に明記する。
-5. **T4-5 解釈注意**: 列間相関が高い場合、単列 ablation は相互作用を過小評価しうる旨を **証跡テンプレ**に 1 行必須とする。
-6. **T4-6 受入**: 2 窓以上・seed 複数での運用ゲートを既存テキストプロトコル（`methodology-and-metrics.md` §5）と整合させる。
+4. ~~**T4-4 探索順序**~~: **完了** — `methodology-and-metrics.md` **§5.3.2**。
+5. ~~**T4-5 解釈注意**~~: **完了** — 証跡テンプレ [`p44_t4_ablation_screening_template_20260410.md`](../analysis/evidence/p44_t4_ablation_screening_template_20260410.md)・**§5.3.3**。
+6. ~~**T4-6 受入**~~: **完了** — `methodology-and-metrics.md` **§5.3.4**（§3.1・§5.1 との整合）。
 
 ---
 
@@ -139,4 +149,4 @@
 
 1. 各トラックで採否が決まったら `docs/analysis/evidence/` に 1 枚サマリを置き、本書の該当節にリンクを追記する。P4-5 の節目要約は `docs/spec/feature-selection-protocol.md`（全体）・§12 改訂履歴および `docs/history/results-history.md` を参照する。
 2. トラック 2 で券種を増減する場合、 `strategy-and-roadmap.md` の **正本同期ルール**（券種範囲）に従い、`api-and-data-contract.md`・`optimization-design.md`・`system-design.md` を同時更新する。
-3. トラック 3 のチェックリストが確定したら、本書 §5.2 を `operations-guide.md` へ移し、本書は「概要＋リンク」のみに縮小してよい。
+3. トラック 3 の R0〜R5 は **`operations-guide.md` §5.0** へ昇格済みである。本書 §5.2 は概要転記のみとする。

@@ -15,11 +15,12 @@ _BET_UNIT_JPY = 100
 _COVER_BET_TYPE_PRIORITY: dict[BetType, int] = {
     "show": 0,
     "wide": 1,
-    "quinella": 2,
-    "win": 3,
-    "exacta": 4,
-    "trio": 5,
-    "trifecta": 6,
+    "frame_quinella": 2,
+    "quinella": 3,
+    "win": 4,
+    "exacta": 5,
+    "trio": 6,
+    "trifecta": 7,
 }
 
 

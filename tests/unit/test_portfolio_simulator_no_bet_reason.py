@@ -18,7 +18,7 @@ def test_format_no_bet_reason_prefixes_all_bet_types_by_default() -> None:
     out = _format_no_bet_reason(reason_codes=["min_race_ev"])
     expected = (
         "win:min_race_ev|show:min_race_ev|wide:min_race_ev"
-        "|quinella:min_race_ev|exacta:min_race_ev"
+        "|frame_quinella:min_race_ev|quinella:min_race_ev|exacta:min_race_ev"
         "|trio:min_race_ev|trifecta:min_race_ev"
     )
     assert out == expected

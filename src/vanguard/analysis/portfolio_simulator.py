@@ -21,11 +21,12 @@ if TYPE_CHECKING:
 logger = structlog.get_logger()
 _BET_UNIT_JPY = 100
 
-BetType = Literal["win", "show", "wide", "quinella", "exacta", "trio", "trifecta"]
+BetType = Literal["win", "show", "wide", "frame_quinella", "quinella", "exacta", "trio", "trifecta"]
 ALL_BET_TYPES: tuple[BetType, ...] = (
     "win",
     "show",
     "wide",
+    "frame_quinella",
     "quinella",
     "exacta",
     "trio",
@@ -64,6 +65,7 @@ def _default_liquidity_pool_sizes_by_bet_type() -> dict[BetType, int]:
         "win": 3_000_000,
         "show": 4_000_000,
         "wide": 3_000_000,
+        "frame_quinella": 2_000_000,
         "quinella": 2_000_000,
         "exacta": 1_500_000,
         "trio": 1_000_000,
@@ -77,6 +79,7 @@ class PortfolioParams(BaseModel):
     w_win: float = 0.5
     w_show: float = 0.3
     w_wide: float = 0.2
+    w_frame_quinella: float = 0.0
     w_quinella: float = 0.0
     w_exacta: float = 0.0
     w_trio: float = 0.0
@@ -84,6 +87,7 @@ class PortfolioParams(BaseModel):
     ev_threshold_win: float = 0.0
     ev_threshold_show: float = 0.0
     ev_threshold_wide: float = 0.0
+    ev_threshold_frame_quinella: float = 0.0
     ev_threshold_quinella: float = 0.0
     ev_threshold_exacta: float = 0.0
     ev_threshold_trio: float = 0.0
@@ -94,6 +98,8 @@ class PortfolioParams(BaseModel):
     max_odds_show: float = 20.0
     min_odds_wide: float = 1.1
     max_odds_wide: float = 40.0
+    min_odds_frame_quinella: float = 1.1
+    max_odds_frame_quinella: float = 80.0
     min_odds_quinella: float = 1.1
     max_odds_quinella: float = 80.0
     min_odds_exacta: float = 1.1
@@ -182,6 +188,7 @@ class PortfolioParams(BaseModel):
     tau_win: float = 0.0
     tau_show: float = 0.0
     tau_wide: float = 0.0
+    tau_frame_quinella: float = 0.0
     tau_quinella: float = 0.0
     tau_exacta: float = 0.0
     tau_trio: float = 0.0
@@ -222,6 +229,7 @@ def _normalize_weights(params: PortfolioParams) -> dict[str, float]:
         "win": max(params.w_win, 0.0),
         "show": max(params.w_show, 0.0),
         "wide": max(params.w_wide, 0.0),
+        "frame_quinella": max(params.w_frame_quinella, 0.0),
         "quinella": max(params.w_quinella, 0.0),
         "exacta": max(params.w_exacta, 0.0),
         "trio": max(params.w_trio, 0.0),

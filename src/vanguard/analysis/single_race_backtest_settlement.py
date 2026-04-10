@@ -13,7 +13,9 @@ from vanguard.models.prediction import BetType, PredictionTicket
 from vanguard.repositories.payout_repository import PayoutRow
 from vanguard.services.prediction_evaluation_service import evaluate_prediction_tickets_only
 
-_COMBO_BET_TYPES: frozenset[BetType] = frozenset({"wide", "quinella", "exacta", "trio", "trifecta"})
+_COMBO_BET_TYPES: frozenset[BetType] = frozenset(
+    {"wide", "frame_quinella", "quinella", "exacta", "trio", "trifecta"}
+)
 
 
 def normalize_horse_numbers_for_settlement_csv(raw: object) -> str:
@@ -86,8 +88,8 @@ def load_payout_supplement_csv(path: Path) -> list[PayoutRow]:
 
     必須列: ``race_id``, ``payout_type``, ``horse_numbers``, ``payout_amount``。
     ``horse_numbers`` は評価モードと同じく ``"3"`` / ``"3-5"`` / ``"3-5-7"`` 形式とする。
-    ``payout_type`` は DB と同様に ``wide`` / ``quinella`` / ``umaren`` / ``exacta`` / ``umatan`` /
-    ``trio`` / ``sanrenpuku`` / ``trifecta`` / ``sanrentan`` 等を想定する。
+    ``payout_type`` は DB と同様に ``wide`` / ``quinella_bracket`` / ``quinella`` / ``umaren`` /
+    ``exacta`` / ``umatan`` / ``trio`` / ``sanrenpuku`` / ``trifecta`` / ``sanrentan`` 等を想定する。
 
     単勝・複勝をここに重複載せると ``_PayoutIndex`` 上で金額が加算されるため、
     原則として連系のみを載せ、単勝複勝は predictions 側に任せること。
@@ -134,6 +136,8 @@ def _coverage_error_for_tickets(
         return "skipped_missing_place_payout_rows"
     if "wide" in needed and "wide" not in tokens:
         return "skipped_missing_wide_payout_rows"
+    if "frame_quinella" in needed and "quinella_bracket" not in tokens:
+        return "skipped_missing_frame_quinella_payout_rows"
     if "quinella" in needed and not (tokens & {"quinella", "umaren"}):
         return "skipped_missing_quinella_payout_rows"
     if "exacta" in needed and not (tokens & {"exacta", "umatan"}):

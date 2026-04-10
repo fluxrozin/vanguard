@@ -389,6 +389,7 @@ def _normalize_weights(params: PortfolioParams) -> dict[str, float]:
         "win": max(params.w_win, 0.0),
         "show": max(params.w_show, 0.0),
         "wide": max(params.w_wide, 0.0),
+        "frame_quinella": max(params.w_frame_quinella, 0.0),
         "quinella": max(params.w_quinella, 0.0),
         "exacta": max(params.w_exacta, 0.0),
         "trio": max(params.w_trio, 0.0),
@@ -406,6 +407,7 @@ def _ev_threshold_eri(params: PortfolioParams) -> dict[BetType, float]:
         "win": params.ev_threshold_win + 1.0,
         "show": params.ev_threshold_show + 1.0,
         "wide": params.ev_threshold_wide + 1.0,
+        "frame_quinella": params.ev_threshold_frame_quinella + 1.0,
         "quinella": params.ev_threshold_quinella + 1.0,
         "exacta": params.ev_threshold_exacta + 1.0,
         "trio": params.ev_threshold_trio + 1.0,
@@ -762,6 +764,7 @@ def _limited_release_max_tickets_by_type() -> dict[BetType, int]:
         "win": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_WIN_TICKETS", default=1),
         "show": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_SHOW_TICKETS", default=1),
         "wide": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_WIDE_TICKETS", default=1),
+        "frame_quinella": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_FRAME_QUINELLA_TICKETS", default=0),
         "quinella": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_QUINELLA_TICKETS", default=0),
         "exacta": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_EXACTA_TICKETS", default=0),
         "trio": _parse_int_env("VANGUARD_LIMITED_RELEASE_MAX_TRIO_TICKETS", default=0),
@@ -1388,6 +1391,7 @@ def _build_ev_below_threshold_reason_codes() -> dict[BetType, NoBetReasonCode]:
         "win": "WIN_EV_BELOW_THRESHOLD",
         "show": "SHOW_EV_BELOW_THRESHOLD",
         "wide": "WIDE_EV_BELOW_THRESHOLD",
+        "frame_quinella": "FRAME_QUINELLA_EV_BELOW_THRESHOLD",
         "quinella": "QUINELLA_EV_BELOW_THRESHOLD",
         "exacta": "EXACTA_EV_BELOW_THRESHOLD",
         "trio": "TRIO_EV_BELOW_THRESHOLD",
@@ -2539,6 +2543,9 @@ def _ticket_is_hit_for_ranking(ticket: PredictionTicket, rank: list[int]) -> boo
         return False
     if ticket.bet_type == "wide":
         return ticket.horse_number in top3 and hn2 in top3
+    if ticket.bet_type == "frame_quinella":
+        # 枠連は枠番と着順馬番の対応が必要。T2-3 で枠マップを渡すまで Plackett-Luce 的中は常に偽とする。
+        return False
     if ticket.bet_type == "quinella":
         return len(top2) >= 2 and {top2[0], top2[1]} == {ticket.horse_number, hn2}
     if ticket.bet_type == "exacta":

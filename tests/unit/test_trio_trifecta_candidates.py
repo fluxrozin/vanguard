@@ -187,24 +187,40 @@ class TestBuildTrioTrifectaCandidates:
             assert float(row["odds_adj"]) == pytest.approx(float(row["odds_raw"]) * 0.85, rel=1e-4)
 
 
-class TestNormalizeWeights7BetTypes:
-    """_normalize_weights が 7 券種で動作することを検証する."""
+class TestNormalizeWeights8BetTypes:
+    """_normalize_weights が 8 券種で動作することを検証する."""
 
     def test_all_zero_defaults_to_win(self) -> None:
         """全重み 0 のとき win=1.0 になること."""
-        params = PortfolioParams(w_win=0, w_show=0, w_wide=0, w_quinella=0, w_exacta=0, w_trio=0, w_trifecta=0)
+        params = PortfolioParams(
+            w_win=0,
+            w_show=0,
+            w_wide=0,
+            w_frame_quinella=0,
+            w_quinella=0,
+            w_exacta=0,
+            w_trio=0,
+            w_trifecta=0,
+        )
         w = _normalize_weights(params)
         assert w["win"] == 1.0
         assert w["trio"] == 0.0
         assert w["trifecta"] == 0.0
 
-    def test_7_types_sum_to_1(self) -> None:
-        """7 券種の重みが合計 1.0 になること."""
+    def test_8_types_sum_to_1(self) -> None:
+        """8 券種の重みが合計 1.0 になること."""
         params = PortfolioParams(
-            w_win=0.3, w_show=0.2, w_wide=0.15, w_quinella=0.1, w_exacta=0.1, w_trio=0.1, w_trifecta=0.05
+            w_win=0.3,
+            w_show=0.2,
+            w_wide=0.15,
+            w_frame_quinella=0.0,
+            w_quinella=0.1,
+            w_exacta=0.1,
+            w_trio=0.1,
+            w_trifecta=0.05,
         )
         w = _normalize_weights(params)
-        assert len(w) == 7
+        assert len(w) == 8
         assert abs(sum(w.values()) - 1.0) < 1e-9
         assert "trio" in w
         assert "trifecta" in w

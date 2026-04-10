@@ -43,6 +43,7 @@ class _PayoutIndex:
         self.place: dict[int, int] = defaultdict(int)
         self.wide: dict[tuple[int, int], int] = defaultdict(int)
         self.quinella: dict[tuple[int, int], int] = defaultdict(int)
+        self.quinella_bracket: dict[tuple[int, int], int] = defaultdict(int)
         self.exacta: dict[tuple[int, int], int] = defaultdict(int)
         self.trio: dict[tuple[int, int, int], int] = defaultdict(int)
         self.trifecta: dict[tuple[int, int, int], int] = defaultdict(int)
@@ -61,6 +62,9 @@ class _PayoutIndex:
             elif ptype == "wide" and len(parts) >= 2:
                 a, b = min(parts[0], parts[1]), max(parts[0], parts[1])
                 self.wide[(a, b)] += amt
+            elif ptype == "quinella_bracket" and len(parts) >= 2:
+                a, b = min(parts[0], parts[1]), max(parts[0], parts[1])
+                self.quinella_bracket[(a, b)] += amt
             elif ptype in _PAIR_UNORDERED_TYPES and len(parts) >= 2:
                 a, b = min(parts[0], parts[1]), max(parts[0], parts[1])
                 self.quinella[(a, b)] += amt
@@ -73,7 +77,16 @@ class _PayoutIndex:
                 self.trifecta[(parts[0], parts[1], parts[2])] += amt
 
     def has_any_row(self) -> bool:
-        return bool(self.win or self.place or self.wide or self.quinella or self.exacta or self.trio or self.trifecta)
+        return bool(
+            self.win
+            or self.place
+            or self.wide
+            or self.quinella
+            or self.quinella_bracket
+            or self.exacta
+            or self.trio
+            or self.trifecta
+        )
 
 
 def _stake_return_jpy(*, stake_jpy: int, payout_per_100: int) -> int:
@@ -112,6 +125,11 @@ def evaluate_tickets_against_payouts(
             if t.horse_number_2 is not None:
                 a, b = min(t.horse_number, t.horse_number_2), max(t.horse_number, t.horse_number_2)
                 payout_per_100 = int(index.wide.get((a, b), 0))
+                is_hit = payout_per_100 > 0
+        elif t.bet_type == "frame_quinella":
+            if t.horse_number_2 is not None:
+                a, b = min(t.horse_number, t.horse_number_2), max(t.horse_number, t.horse_number_2)
+                payout_per_100 = int(index.quinella_bracket.get((a, b), 0))
                 is_hit = payout_per_100 > 0
         elif t.bet_type == "quinella":
             if t.horse_number_2 is not None:
