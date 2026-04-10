@@ -23,7 +23,7 @@
 ### 3.0a T1-1 方針メモ（2026-04-10・証跡）
 
 - **証跡**: [`docs/analysis/evidence/p41_t1_xgboost_adoption_memo_20260410.md`](../analysis/evidence/p41_t1_xgboost_adoption_memo_20260410.md)（ライセンス・依存・見積り・推奨着手順）。
-- **状態**: **T1-1 を文書化した段階**。`pyproject.toml` への `xgboost` 追加や学習分岐実装（T1-2）は未着手である。
+- **状態**: **T1-1 文書化済み**。**`pyproject.toml` に `xgboost` は追加済み**。**T1-3**: [`p41_t1_3_ensemble_design_20260411.md`](../analysis/evidence/p41_t1_3_ensemble_design_20260411.md)。**T1-4**: [`p41_t1_4_ratio_optimization_20260411.md`](../analysis/evidence/p41_t1_4_ratio_optimization_20260411.md)。**T1-5（一部）**: `[model]` の **`ModelConfig` 検証**（LGBM 重み ≧ 各副系・`_ensemble_tree_weights` 整合）を実装済み。**T1-2（ブレンド）**: `ensemble_include_xgboost` 等は実装済み。**T1-6**: `save_model_artifacts` が `stage1_tree_ensemble.json` と副系 `joblib` を出力し、`inference_engine` が同一重みでツリー加重→補助 rank ブレンド→キャリブの順で適用する（2026-04-07。**`ranking_aux` オン時は従来どおり推論用 `ModelArtifacts` を出さない経路が残る**）。**残り**: **OOF スタッキング**・**T1-7**〜**T1-8**。
 
 ### 3.0 旧 P2-4（CatBoost 単脚）との関係
 
@@ -34,17 +34,17 @@
 ### 3.1 背景と現状差分
 
 - 現状: `src/vanguard/analysis/model.py` 等で **LightGBM** が主。**CatBoost** は `ensemble=True` 時に加重ブレンドまたは `independent` モードで併用可能。`scripts/screening_ensemble.py` 等で重みスクリーニングの先例あり。
-- **XGBoost は未導入**（依存・学習・推論経路なし）。
+- **XGBoost**: 依存は **`pyproject.toml` にあり**。**オフライン Walk-Forward** は `stage1_classifier="xgboost"` で第1段を XGB に切り替え可能（`profitability_runner` `[model]`）。**リアルタイム推論**は `stage1_model.joblib` が `predict_proba` 互換であれば従来どおり読み込める。
 - 本トラックでは **LGBM を主モデル**としつつ、XGBoost・CatBoost を副系とする **3 モデル構成**と、**LGBM / XGB / CB の合成比率（および必要ならメタ層・スタッキング）を最適化対象に含める**ことをゴールとする。
 
 ### 3.2 タスク一覧（実施順の目安）
 
 1. ~~**T1-1 依存と契約**~~: **文書化済み**（§3.0a・`p41_t1_xgboost_adoption_memo_20260410.md`）。`pyproject.toml` への追加は **T1-2 と同 PR または直後**でよい。
-2. **T1-2 学習 API**: `run_walk_forward`（または後継モジュール）に XGBoost 学習分岐を追加。`ensemble` フラグを **多モデルモード**へ拡張する設計案を文書化してから実装する。
-3. **T1-3 合成仕様**: 単純加重ブレンド（2 重みまたは 3 重み・和が 1）と、スタッキング（fold 内 OOF メタ学習）のどちらを第一候補とするか決定。リーク防止（メタは必ず OOF）を明記する。
-4. **T1-4 比率最適化**: Optuna / グリッド / 週次セレクタのいずれで **比率を探索するか**を決める。目的関数は Stage A（logloss 等）と Stage B（ROI 代理・`selection_score`）のどちらを主とするか、`methodology-and-metrics.md` と整合させる。
-5. **T1-5 設定正本**: `configs/backtest/*.toml` の `ModelConfig` 拡張（`xgb_params`、`ensemble_weights` 等）。既定は **LGBM 重みが最大**になる制約を設ける。
-6. **T1-6 推論バンドル**: `inference_engine`・`stage1_*` 出力に XGBoost・CatBoost 各モデルとブレンド重みを含める（**P2-4 で確定した「アンサンブル併用時はバンドル未保存」等の制約**を T1-6 設計で踏まえ、多モデル時の保存方針を改めて決める）。`operations-guide.md` §5.1 の成果物表を更新する。
+2. ~~**T1-2 学習 API（ブレンド）**~~: `run_walk_forward` に **`stage1_classifier` / `xgboost_params` / `ensemble_include_xgboost` / `ensemble_catboost_share_of_secondary`** を実装済み（2026-04-11）。**残り**: **OOF スタッキング**（第二候補・未実装）のみ。
+3. ~~**T1-3 合成仕様（第一候補）**~~: **単純加重ブレンド**を第一候補とし、重み定義・スタッキング時の OOF 必須を [`p41_t1_3_ensemble_design_20260411.md`](../analysis/evidence/p41_t1_3_ensemble_design_20260411.md) に記録済み。
+4. ~~**T1-4 比率最適化（方針）**~~: Optuna/グリッドを主・週次セレクタは将来。Stage A/B の役割を [`p41_t1_4_ratio_optimization_20260411.md`](../analysis/evidence/p41_t1_4_ratio_optimization_20260411.md) と `methodology-and-metrics.md` §2.3 に記録済み。
+5. ~~**T1-5 設定正本（制約）**~~: `[model]` は既存キー（`ensemble_lgbm_weight`、`ensemble_catboost_share_of_secondary`、`xgboost_params` 等）を正とし、**LGBM ≧ 副系**を `profitability_runner.ModelConfig` で検証済み。
+6. ~~**T1-6 推論バンドル**~~: **`ranking_aux` オフ**の blend 学習時、`ModelArtifacts` に副系と `TreeEnsembleBlendConfig` を載せ、`save_model_artifacts` が `stage1_tree_ensemble.json`・`stage1_catboost_model.joblib`・（`w_xgb>0` 時）`stage1_xgboost_model.joblib` を出力する。`inference_engine` が読み込み、**ツリー加重 → 補助 rank ブレンド → キャリブ**の順で適用する（2026-04-07）。**P2-4 由来の制約**: **`ranking_aux` とアンサンブル併用時は引き続き推論用アーティファクトを生成しない**（`model.py` の警告どおり）。
 7. **T1-7 受入ゲート**: P2-4 StepE と同様、週次 `recommended_action`・`n_bets` 下限・`mean_n_bets_ratio` 等の監査テンプレに接続する。
 8. **T1-8 証跡**: `docs/analysis/evidence/` に実験 1 枚（重み探索範囲・採用値・却下理由）を残す。
 

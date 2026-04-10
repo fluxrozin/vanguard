@@ -12,7 +12,7 @@ import pytest
 from sklearn.linear_model import LogisticRegression
 
 from vanguard.analysis.features import extract_target_encoding_maps
-from vanguard.analysis.model import ModelArtifacts, _fit_calibrator
+from vanguard.analysis.model import ModelArtifacts, TreeEnsembleBlendConfig, _fit_calibrator
 from vanguard.analysis.profitability_runner import save_model_artifacts
 
 
@@ -131,6 +131,63 @@ class TestSaveModelArtifacts:
         aux = json.loads((out_dir / "stage1_ranking_aux.json").read_text(encoding="utf-8"))
         assert aux["ranking_aux_mode"] == "blend"
         assert abs(float(aux["ranking_aux_weight"]) - 0.2) < 1e-9
+
+    def test_rejects_tree_blend_when_cat_required_but_missing(self, tmp_path: Path) -> None:
+        import lightgbm as lgb
+
+        rng = np.random.default_rng(1)
+        x = pd.DataFrame(rng.random((40, 3)), columns=["f1", "f2", "f3"])
+        y = (rng.random(40) > 0.5).astype(int)
+        clf = lgb.LGBMClassifier(n_estimators=5, verbosity=-1)
+        clf.fit(x, y)
+        te_maps = {"jockey_cd": pd.Series([0.1], index=["J1"])}
+        blend = TreeEnsembleBlendConfig(w_lgb=0.5, w_cat=0.5, w_xgb=0.0)
+        artifacts = ModelArtifacts(
+            lgbm_model=clf,
+            calibrator=None,
+            calibration_method="none",
+            te_maps=te_maps,
+            te_global_mean=0.1,
+            feature_columns=["f1", "f2", "f3"],
+            tree_ensemble_blend=blend,
+            catboost_model=None,
+        )
+        with pytest.raises(ValueError, match="w_cat"):
+            save_model_artifacts(artifacts, tmp_path / "models_bad_blend")
+
+    def test_saves_tree_ensemble_lgb_cat_only(self, tmp_path: Path) -> None:
+        import catboost as cb
+        import lightgbm as lgb
+
+        rng = np.random.default_rng(2)
+        x = pd.DataFrame(rng.random((50, 3)), columns=["f1", "f2", "f3"])
+        y = (rng.random(50) > 0.5).astype(int)
+        lgb_m = lgb.LGBMClassifier(n_estimators=5, verbosity=-1)
+        lgb_m.fit(x, y)
+        cat_m = cb.CatBoostClassifier(iterations=5, verbose=False, random_seed=2)
+        cat_m.fit(x, y)
+        te_maps = {"jockey_cd": pd.Series([0.1], index=["J1"])}
+        blend = TreeEnsembleBlendConfig(w_lgb=0.6, w_cat=0.4, w_xgb=0.0)
+        artifacts = ModelArtifacts(
+            lgbm_model=lgb_m,
+            calibrator=None,
+            calibration_method="none",
+            te_maps=te_maps,
+            te_global_mean=0.1,
+            feature_columns=["f1", "f2", "f3"],
+            tree_ensemble_blend=blend,
+            catboost_model=cat_m,
+        )
+        out_dir = save_model_artifacts(artifacts, tmp_path / "models_blend")
+        assert (out_dir / "stage1_tree_ensemble.json").exists()
+        assert (out_dir / "stage1_catboost_model.joblib").exists()
+        assert not (out_dir / "stage1_xgboost_model.joblib").exists()
+        ens = json.loads((out_dir / "stage1_tree_ensemble.json").read_text(encoding="utf-8"))
+        assert ens["schema_version"] == 1
+        assert ens["ensemble_mode"] == "blend"
+        assert abs(float(ens["w_lgb"]) - 0.6) < 1e-9
+        assert abs(float(ens["w_cat"]) - 0.4) < 1e-9
+        assert abs(float(ens["w_xgb"])) < 1e-9
 
 
 class TestInferenceEngine:
@@ -263,6 +320,64 @@ class TestInferenceEngine:
         b_probs = np.array([p for _hn, p in blended.predictions])
         p_probs = np.array([p for _hn, p in plain.predictions])
         assert not np.allclose(b_probs, p_probs, rtol=1e-6, atol=1e-6)
+
+    def test_predict_race_applies_tree_ensemble_blend(self, tmp_path: Path) -> None:
+        import catboost as cb
+        import joblib
+        import lightgbm as lgb
+
+        from vanguard.services.inference_engine import invalidate_cache, predict_race
+        from vanguard.services.realtime_features import SingleRaceFeaturesBuildResult
+
+        invalidate_cache()
+        rng = np.random.default_rng(11)
+        x_train = pd.DataFrame(rng.random((60, 3)), columns=["f1", "f2", "f3"])
+        y_train = (rng.random(60) > 0.5).astype(int)
+        lgb_m = lgb.LGBMClassifier(n_estimators=8, verbosity=-1, random_state=11)
+        lgb_m.fit(x_train, y_train)
+        cat_m = cb.CatBoostClassifier(iterations=8, verbose=False, random_seed=11)
+        cat_m.fit(x_train, y_train)
+
+        models_dir = tmp_path / "models_tree_blend"
+        models_dir.mkdir()
+        joblib.dump(lgb_m, models_dir / "stage1_model.joblib")
+        joblib.dump({"calibrator": None, "method": "none"}, models_dir / "stage1_calibrator.joblib")
+        joblib.dump({"te_maps": {}, "global_mean": 0.1}, models_dir / "stage1_te_maps.joblib")
+        (models_dir / "stage1_feature_columns.json").write_text(json.dumps(["f1", "f2", "f3"]))
+        joblib.dump(cat_m, models_dir / "stage1_catboost_model.joblib")
+        (models_dir / "stage1_tree_ensemble.json").write_text(
+            json.dumps(
+                {"schema_version": 1, "ensemble_mode": "blend", "w_lgb": 0.5, "w_cat": 0.5, "w_xgb": 0.0},
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+
+        mock_feat_df = pd.DataFrame(
+            {
+                "race_id": ["R1"] * 3,
+                "horse_number": [1, 2, 3],
+                "horse_cd": ["H1", "H2", "H3"],
+                "f1": rng.random(3),
+                "f2": rng.random(3),
+                "f3": rng.random(3),
+            }
+        )
+        x_infer = mock_feat_df[["f1", "f2", "f3"]]
+        expected = 0.5 * lgb_m.predict_proba(x_infer)[:, 1] + 0.5 * cat_m.predict_proba(x_infer)[:, 1]
+
+        with (
+            patch("vanguard.services.inference_engine._resolve_models_dir", return_value=models_dir),
+            patch(
+                "vanguard.services.inference_engine.build_single_race_features",
+                return_value=SingleRaceFeaturesBuildResult(mock_feat_df),
+            ),
+        ):
+            result = predict_race("R1")
+
+        assert result.predictions is not None
+        got = np.array([p for _hn, p in sorted(result.predictions, key=lambda t: t[0])])
+        np.testing.assert_allclose(got, expected, rtol=1e-5, atol=1e-5)
 
 
 def test_ranking_blend_matches_saved_predictions_csv() -> None:
