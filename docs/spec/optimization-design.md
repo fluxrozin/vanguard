@@ -35,16 +35,22 @@
 
 ### 4.1 券種別モデル
 
-**現状（正本）**
+**実装・契約（コード正本）**
 
-- `win` / `show` / `wide` / `quinella` / `exacta` を**主対象**とする
-- `trio` / `trifecta` および API 上のその他連系は、tail risk 管理を優先する
-- API の `BetType` は 7 種（枠連に相当する値は未登録）。詳細は `docs/spec/api-and-data-contract.md` を参照すること
+- API の `BetType` は **8 値**（`frame_quinella`＝枠連を含む）。列挙・UI・`payout_type` 対応は `docs/spec/api-and-data-contract.md` §5.3 を正本とする
+- `portfolio_simulator` は **`frame_quinella` 候補**を生成し得る（`w_frame_quinella > 0` かつ出馬に `bracket_number` があるとき）。**既定は `w_frame_quinella = 0`** で、週次・本番の実効ポートフォリオから枠連は除外され得る
+- 枠連オッズ・払戻は DB 上 **`quinella_bracket`**。`data_loader.load_quinella_bracket_odds` / `load_quinella_bracket_payouts`、週次監査での枠連オッズ供給、推奨スコア算出時の Plackett-Luce における枠連的中（着順馬番→枠番写像）は実装済みである
 
-**中長期目標（M6 / P4-2）**
+**運用上の主軸（当面）**
 
-- JRA 発売 **8 券種すべて**（単勝・複勝・**枠連**・馬連・ワイド・馬単・三連複・三連単）を、推奨・EV 評価・ポートフォリオ制約の**第一級**として扱う設計へ移行する
-- タスク分解・データ調査・契約変更手順は `docs/spec/future-work-track.md` §4 を正本とする。移行完了まで本節の「現状」を運用判定に用いる
+- EV ゲート・M3 系校正・多くのバックテスト記述の**主語**は、従来どおり `win` / `show` / `wide` / `quinella` / `exacta` を中心とする
+- `trio` / `trifecta` は tail risk 管理・制約を優先する設計を維持する
+- `frame_quinella` は型・推論経路・評価で第一級だが、**重み採用（`w_frame_quinella > 0`）までは運用ゲート・再学習の必須対象外**とみなす（採用時は `future-work-track.md` §4 **T2-6** に従い閾値・`max_drawdown` 帯を再合議する）
+
+**中長期目標（M6 / P4-2・T2-4 残）**
+
+- JRA 発売 **8 券種すべて**を、目的関数・監査ログ・設定 TOML の記述で**対称に近づける**（枠連を運用ゲートに明示的に含める等）。`bet_recommendation_score` の合成を 8 券種前提で再検討する
+- タスク分解は `docs/spec/future-work-track.md` §4 を正本とする
 
 ### 4.2 候補生成と選抜
 
@@ -92,7 +98,7 @@
 ### 6.3 単体レース最適化バックテストの決済（期待対実現）
 
 - **単勝・複勝**: Stage1 の `predictions.csv` に含まれる `win_payout` / `place_payout`（runner 行）で決済する。
-- **ワイド・馬連・馬単・三連複・三連単**: runner 行に無いため、長形式の **補助 CSV** を `run_single_race_opt_experiments` の `--settlement-payouts-csv` で渡す。列は `race_id`, `payout_type`, `horse_numbers`, `payout_amount` とし、`horse_numbers` は `3-5` や `3-5-7` 形式とする。`payout_type` は DB の `payouts` と同形（`wide`, `quinella`, `umaren`, `exacta`, `umatan`, `trio`, `sanrenpuku`, `trifecta`, `sanrentan` 等）とする。
+- **ワイド・枠連・馬連・馬単・三連複・三連単**: runner 行に無いため、長形式の **補助 CSV** を `run_single_race_opt_experiments` の `--settlement-payouts-csv` で渡す。列は `race_id`, `payout_type`, `horse_numbers`, `payout_amount` とし、`horse_numbers` は `3-5` や `3-5-7` 形式とする。`payout_type` は DB の `payouts` と同形（`wide`, **`quinella_bracket`**（枠連・**枠番**ペア）, `quinella`, `umaren`, `exacta`, `umatan`, `trio`, `sanrenpuku`, `trifecta`, `sanrentan` 等）とする。
 - **DB から補助 CSV を出す**: `uv run task analysis:export-settlement-payouts-supplement -- --predictions-path <predictions.csv> --output-path <combo_payouts.csv>`。既定では `win` / `place` 行は除外する（単勝複勝を補助に載せると `_PayoutIndex` 上で金額が二重加算されるため）。
 - **コア指標**: 実験スクリプトの `--with-settlement` で、レース別の実現損益・`mean_expected_minus_realized_profit_jpy`・`ticket_hit_rate_settlement_cohort` 等を `summary` に付与する。時系列の DD・連敗は補助指標とし、単レース単位の期待対実現を主とする（`operations-guide.md` の運用ゲートとは別単位である）。
 

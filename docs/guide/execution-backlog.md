@@ -206,15 +206,15 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 
 **詳細タスクの正本は `docs/spec/future-work-track.md`** とする。P0〜P3 が安定運用を阻害しないタイミングで切り出す。
 
-| ID     | 概要                                                                                                                               |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `P4-1` | LightGBM 主軸の **XGBoost・CatBoost アンサンブル**と **合成比率の最適化**（`future-work-track.md` §3。**旧 P2-4 を包含**）         |
-| `P4-2` | **JRA 8 券種**を設計中心に据えた推奨・ポートフォリオ・API 契約（現行は API 7 種・optimization-design は 5 種中心）（§4）           |
-| `P4-3` | **再学習プロトコル**の明確化・チェックリスト正本化・バッチ実行の容易化（§5）                                                       |
-| `P4-4` | テキスト関連特徴を **グループ一括ではなく列単位**で採否（§6）                                                                      |
-| `P4-5` | Stage1 + メタの **特徴量選択全面見直し**（手順・格子の正本: `docs/spec/feature-selection-protocol.md`、`future-work-track.md` §7） |
+| ID     | 概要                                                                                                                                                                    |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `P4-1` | LightGBM 主軸の **XGBoost・CatBoost アンサンブル**と **合成比率の最適化**（`future-work-track.md` §3。**旧 P2-4 を包含**）                                              |
+| `P4-2` | **JRA 8 券種**を設計中心に据えた推奨・ポートフォリオ・API 契約（**API は 8 `BetType` 済み**・`optimization-design.md` §4.1 は実装整合済み、全面対称化は T2-4 残）（§4） |
+| `P4-3` | **再学習プロトコル**の明確化・チェックリスト正本化・バッチ実行の容易化（§5）                                                                                            |
+| `P4-4` | テキスト関連特徴を **グループ一括ではなく列単位**で採否（§6）                                                                                                           |
+| `P4-5` | Stage1 + メタの **特徴量選択全面見直し**（手順・格子の正本: `docs/spec/feature-selection-protocol.md`、`future-work-track.md` §7）                                      |
 
-**P4 前進メモ（2026-04-10）**: **P4-3** の R0〜R5 は [`operations-guide.md`](operations-guide.md) **§5.0**（T3-1）。**`analysis:retrain-stack` は当面追加しない**（T3-2・§5.0.3）。**P4-4** T4-4〜T6 は [`methodology-and-metrics.md`](../spec/methodology-and-metrics.md) **§5.3.2〜5.3.4** と [`p44_t4_ablation_screening_template_20260410.md`](../analysis/evidence/p44_t4_ablation_screening_template_20260410.md)（単列 ablation 設定 **11 本**・`analysis:generate-p44-structured-comment-ablation-configs`）。**P4-2** T2-1 / T2-2（データ）: [`p42_t2_frame_quinella_db_survey_20260410.md`](../analysis/evidence/p42_t2_frame_quinella_db_survey_20260410.md) — **DB 実測済み**、枠連払戻・枠連オッズは **`quinella_bracket`**（§3）。**契約**: [`api-and-data-contract.md`](../spec/api-and-data-contract.md) **§5.3**。**T2-2**: `frame_quinella`・`NoBetReasonCode`・評価の `quinella_bracket` 分離まで実装済み。**T2-3**: 枠連候補 + `load_quinella_bracket_odds` + 週次監査での供給まで。**T2-5（一部）**: `load_quinella_bracket_payouts`・決済ヘルプ明示。**運用重み正化は未**（`w_frame_quinella` 既定 0）。**P4-1** T1-1: [`p41_t1_xgboost_adoption_memo_20260410.md`](../analysis/evidence/p41_t1_xgboost_adoption_memo_20260410.md)。いずれも `future-work-track.md` を更新済みである。
+**P4 前進メモ（2026-04-10）**: **P4-3** の R0〜R5 は [`operations-guide.md`](operations-guide.md) **§5.0**（T3-1）。**`analysis:retrain-stack` は当面追加しない**（T3-2・§5.0.3）。**P4-4** T4-4〜T6 は [`methodology-and-metrics.md`](../spec/methodology-and-metrics.md) **§5.3.2〜5.3.4** と [`p44_t4_ablation_screening_template_20260410.md`](../analysis/evidence/p44_t4_ablation_screening_template_20260410.md)（単列 ablation 設定 **11 本**・`analysis:generate-p44-structured-comment-ablation-configs`）。**P4-2** T2-1 / T2-2（データ）: [`p42_t2_frame_quinella_db_survey_20260410.md`](../analysis/evidence/p42_t2_frame_quinella_db_survey_20260410.md) — **DB 実測済み**、枠連払戻・枠連オッズは **`quinella_bracket`**（§3）。**契約**: [`api-and-data-contract.md`](../spec/api-and-data-contract.md) **§5.3**。**T2-2**: `frame_quinella`・`NoBetReasonCode`・評価の `quinella_bracket` 分離まで実装済み。**T2-3**: 枠連候補 + `load_quinella_bracket_odds` + 週次監査での供給まで。**T2-5（一部）**: `load_quinella_bracket_payouts`・決済ヘルプ明示。**T2-4（一部）**: `optimization-design.md` §4.1・§6.3 と `strategy-and-roadmap.md` M3 節を実装に同期。**運用重み正化は未**（`w_frame_quinella` 既定 0）。**P4-1** T1-1: [`p41_t1_xgboost_adoption_memo_20260410.md`](../analysis/evidence/p41_t1_xgboost_adoption_memo_20260410.md)。いずれも `future-work-track.md` を更新済みである。
 
 #### P4-5（特徴量選択）作業チェックリスト
 
