@@ -24,7 +24,7 @@
 - Stage1 は推論バンドル化と整合テストを完了している
 - 第2段メタは rollback 判定 2 段階化後、`shrink` を含む継続監視フェーズである
 - M3（連系拡張・**API は 8 券種**に `frame_quinella` を含む。**2026-04-11** 本番 `best_portfolio_config.toml` に **`w_frame_quinella > 0`** を反映）は Phase 1〜3 と a4-compare を完了し、本番設定へ反映済みである
-- M1 は hard gate を撤回し、soft monitor 運用へ移行済みである
+- M1 は hard gate を撤回し、soft monitor 運用へ移行済みである（**M1〜M3・M5 のマイルストーン完了**は [`m1_m5_product_ops_milestone_closure_20260411.md`](../analysis/evidence/m1_m5_product_ops_milestone_closure_20260411.md) を参照）
 - バックテスト・週次入力のカレンダー端を **2026-03-29** まで延長し、**DB `data_division='7'` 由来の確定オッズ**を strict（`confirmed_missing=0`）で再エクスポートしたうえで、Stage1・メタデータセット・メタ再学習（primary / stepe）を再整合した
 - 多週 shadow 監査の **CLI 省略時既定**を **2026w06〜w14**（9 週）とし、同レンジでの比較レポート上は **候補(維持可)** 等の判定を確認した（単週のみの劣化は `build_shadow_weekly_comparison_report` の閾値解釈に従う。先頭週は `predictions_meta.csv` の日付端に依存し、`operations-guide.md` §3.6 を参照）
 
@@ -47,8 +47,9 @@
 1. **新週到達後**: `2026w14` 以降で `confirmed_odds` の追記要否、週次パイプライン再実行、`recommended_action` / `rollback_reason` の確認
 2. **任意・仕様（記録済み）**: 補正係数 NaN 週は **補正対象外**・前週の暗黙適用禁止を既定とする（`execution-backlog.md` P0-B.3、`operations-guide.md` §3.7.1）
 3. **任意・監査（記録済み）**: ゲート付き shadow は **必要時のみ**（設定変更後・新週初回・調査時）。平常は軽量監査（`execution-backlog.md` P0-B.3）
-4. **P2/P3 の正本整理（2026-04-11）**: **P2-6 完了**。**P2-7** は Step5（運用証跡）のみ残す（`execution-backlog.md` **P2-7.1**）。**P3-4** は第2波バッチ完了・主系据え置き。**P3-5** の運用採用は **P3-6 まで完了**、単一モデル純化は任意。**P3-3** はデータ駆動で継続
+4. **P2/P3 の正本整理（2026-04-11）**: **P2-6 完了**。**P2-7** は Step5（運用証跡）のみ残す（`execution-backlog.md` **P2-7.1**）。**P3-4** は第2波バッチ完了・主系据え置き。**P3-5** の運用採用は **P3-6 まで完了**、単一モデル純化は任意。**P3-3** は **30+ 帯 `0.03` 維持でトラック完了**（`slippage-30plus-recalibration-20260330.md` §6）
 5. **中長期（P4）**: **2026-04-11** 時点で **P4-1〜P4-5 のトラックはいずれも完了**（`future-work-track.md`・`p44_p45_p4_track_closure_20260411.md`）。フォローは週次比率セレクタ（P4-1 スコープ外）・T5-8 任意・T3-5/T4 実走など横断・研究タスクを参照すること。キューは `execution-backlog.md` の P4 を参照する
+6. **プロダクト計画（M1〜M3・M5）**: **2026-04-11** に **マイルストーン完了**を証跡化した（[`m1_m5_product_ops_milestone_closure_20260411.md`](../analysis/evidence/m1_m5_product_ops_milestone_closure_20260411.md)）。**T3-5** は変更時の spec 同期義務であり単発完了型ではない（同証跡 §7・`future-work-track.md` §5.3）
 
 ## フェーズ計画
 
@@ -57,25 +58,25 @@
 - 採用ゲート指標の文書同期を維持する
 - 週次成果物の再生成可能性を維持する
 
-### M1 単勝運用安定化（進行中）
+### M1 単勝運用安定化（マイルストーン完了・2026-04-11）
 
-- hard gate は撤回し、soft monitor 運用を継続する
-- seed 頑健性 STABLE 判定を採用基準とする
+- **マイルストーン**: hard gate 撤回・soft monitor・seed 頑健性（O1）まで完了した（根拠: [`m1_m5_product_ops_milestone_closure_20260411.md`](../analysis/evidence/m1_m5_product_ops_milestone_closure_20260411.md) §3、`operations-guide.md` §7.1 O1）
+- **運用継続**: ローリング指標・週次 JSON の監視は **P0 / P1**（`execution-backlog.md`）に従う
 
-### M2 最低券種セット運用（進行中）
+### M2 最低券種セット運用（マイルストーン完了・2026-04-11）
 
-- `win/show/wide` の共通監査運用を維持する
-- 券種別 no-bet 理由の可観測性を維持する
+- **マイルストーン**: `win/show/wide` の同一監査方式と券種別 no-bet 可観測性（O2）まで完了（同証跡 §4）
+- **運用継続**: 週次記録テンプレ（`operations-guide.md` §7.2）と P0
 
-### M3 連系券種と API 8 券種（進行中）
+### M3 連系券種と API 8 券種（マイルストーン完了・2026-04-11）
 
-- API 上は **`frame_quinella`（枠連）を含む 8 `BetType`** が定義済みである（契約・実装は `api-and-data-contract.md`）。**本番ポートフォリオ**では **枠連に正の生重み**を載せた（`best_portfolio_config.toml`、2026-04-11）。週次メタ・M3 校正の**主軸**は従来の連系＋単勝複勝のままとし、枠連専用校正は任意である
-- Phase 1〜3 と a4-compare の反映を継続する
-- 運用を継続する**各新週**で `recommended_action != stop` を確認する（`execution-backlog.md`「運用ポリシー」。未到達週の空監査は不要）
+- **マイルストーン**: API **8 `BetType`**・本番枠連重み・EV/DD 運用境界（O3）まで完了（同証跡 §5）。週次メタ・M3 校正の**主軸**は従来の連系＋単勝複勝のままとし、枠連専用校正は任意である
+- **運用継続**: **各新週到達後**の P0-A で `recommended_action != stop` を確認する（`execution-backlog.md`「運用ポリシー」。未到達週の空監査は不要）
 
-### M5 Web UI 完全運用化（進行中）
+### M5 Web UI 完全運用化（マイルストーン完了・2026-04-11）
 
-- UI 側で運用導線、監査表示、障害復旧導線を完結させる
+- **マイルストーン**: レース単位の予測・ジョブ復元・監査表示・`/monitoring` による週次閲覧（O5）まで完了。週次パイプラインは **CLI 正本**（`webui-guide.md` §7.8）（同証跡 §6）
+- **運用継続**: API/契約変更時の `webui-guide.md` §6 同時更新とデプロイ後 smoke
 
 ### M6 中長期拡張（P4 トラック完了・2026-04-11）
 
@@ -120,7 +121,7 @@
 ### P3（研究）
 
 1. 距離区分の精緻化（P3-2）
-2. 30+ オッズ帯スリッページ再調整（P3-3・**進行中**）
+2. 30+ オッズ帯スリッページ再調整（**P3-3 トラック完了**・2026-04-11。継続監視は週次監査に委ねる）
 3. 全カラム探索 第2波（**P3-4**）: バッチ完了・**主系昇格は保留**（詳細は `execution-backlog.md`）
 4. 蒸留・単一モデル化（**P3-5**）: **運用採用ラインは P3-6 まで完了**。単一モデル全面代替と pure-student 純化は未達／No-Go、**任意の研究ペンディング**
 5. 可変重み + 監査強化（**P3-6 完了**）

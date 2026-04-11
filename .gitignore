@@ -44,5 +44,8 @@ artifacts/**/*.joblib
 # 週次 shadow バッチの実行単位出力（`--comparison-output-dir`、再現は手順から行う）
 artifacts/monitoring/mvp_weekly/shadow_comparison/runs/
 
+# `analysis:extract-progress-entries-by-week` の中間出力（手順で再生成）
+artifacts/monitoring/mvp_weekly/slices/
+
 # P4-4: sc 単列 ablation 用の自動生成 TOML (manifest.csv は再生成で復元可なら同梱不要)
 configs/backtest/generated_p44_sc_ablation/*.toml
