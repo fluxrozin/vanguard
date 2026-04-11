@@ -420,11 +420,11 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 
 #### `realtime_first`（既定）
 
-| 試行順 | ソース           | strategy_name            | 条件                                                                                                       |
-| ------ | ---------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| 1      | リアルタイム ML  | `portfolio_opt_realtime` | `stage1_model.joblib` 等が利用可能かつ特徴量生成・推論から候補が得られる                                   |
-| 2      | パイプライン CSV | `portfolio_opt_pipeline` | `predictions_meta.csv`（または `VANGUARD_PIPELINE_PREDICTIONS_PATH`）に当該 `race_id` があり候補が得られる |
-| 3      | オッズ近似       | `portfolio_opt_fallback` | 上記いずれでも候補が得られない（限定開放モード時は `portfolio_opt_limited`）                               |
+| 試行順 | ソース           | strategy_name            | 条件                                                                                                                                                                         |
+| ------ | ---------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1      | リアルタイム ML  | `portfolio_opt_realtime` | `stage1_model.joblib` 等が利用可能かつ特徴量生成・推論から候補が得られる                                                                                                     |
+| 2      | パイプライン CSV | `portfolio_opt_pipeline` | 解決済み `predictions_meta.csv`（`VANGUARD_PIPELINE_PREDICTIONS_PATH` または `VANGUARD_PIPELINE_PREDICTIONS_META_RUN_NAME` 配下の最新）に当該 `race_id` があり候補が得られる |
+| 3      | オッズ近似       | `portfolio_opt_fallback` | 上記いずれでも候補が得られない（限定開放モード時は `portfolio_opt_limited`）                                                                                                 |
 
 #### `pipeline_first`
 
@@ -446,7 +446,8 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 
 - `VANGUARD_UI_PREDICTION_MODE`: `realtime_first`（既定）または `pipeline_first`
 - `VANGUARD_MODELS_DIR`（既定: `artifacts/models`）
-- `VANGUARD_PIPELINE_PREDICTIONS_PATH`: パイプライン予測 CSV の明示パス（未指定時は `artifacts/meta_model/**/predictions_meta.csv` の最新を探索）
+- `VANGUARD_PIPELINE_PREDICTIONS_PATH`: パイプライン予測 CSV の明示パス（任意・未指定時は下記 run 名配下の最新を探索）
+- `VANGUARD_PIPELINE_PREDICTIONS_META_RUN_NAME`: 自動探索時の `meta_model_runner` の `[run].name` に対応するディレクトリ名（既定: 主レーン `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13`。空文字で `artifacts/meta_model` 全体から最新を探索する旧挙動）
 
 リアルタイム ML が読み込む成果物の一覧、券種校正のロード条件、差し替え後のキャッシュ破棄手順は **`docs/spec/system-design.md` §9.3** および **`docs/guide/operations-guide.md` §5.1** を正本とする。**パイプライン経路の成果物、ポートフォリオ設定、現行採用 TOML、API 全体としての一体更新方針**は **`docs/guide/operations-guide.md` §5.4** を正本とする。
 

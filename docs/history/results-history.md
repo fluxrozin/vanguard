@@ -297,11 +297,20 @@ slippage 感度の評価グリッド:
 | **P4-1** | **2026-04-11** **トラック完了**（`future-work-track.md` §3.3）。T1-1〜T1-8 とオフライン比率探索手順を満たす。**週次比率セレクタ**は **スコープ外**（`p41_p4_1_track_closure_20260411.md`）                      |
 | **P4-2** | **2026-04-11** **トラック完了**（`future-work-track.md` §4.3）。**T2-6b** は当面帯維持と変更手順の証跡化で完了（`p42_t2_6b_adoption_gate_numeric_closure_20260411.md`）。枠連専用 `train_all` は **スコープ外** |
 | **P4-3** | **2026-04-11** **トラック完了**（`future-work-track.md` §5.4）。**T3-1〜T3-4** 完了。**T3-5** は P4-3 の未完了タスクではなく **M6 横断の正本同期継続義務**（§5.3）                                              |
-| **P4-4** | **T4-1**（列棚卸し参照正本の固定）・**T4-3**（段階 1 ジェネレータ正本＋メタ単列探索との役割分担追記）を完了として §6.2 に反映                                                                                   |
+| **P4-4** | **2026-04-11** **トラック完了**（`future-work-track.md` §6.3）。T4-1〜T4-6・列単位 ablation 手順の正本化。**単列実走の全採否**は継続実験（`p44_p45_p4_track_closure_20260411.md`）                              |
+| **P4-5** | **2026-04-11** **トラック完了**（`future-work-track.md` §7.3）。T5-0〜T5-7。**T5-8** は M3・任意でトラック完了条件外（同一証跡 §3）                                                                             |
+
+**2026-04-10（追記）**: **M6 フォロー手続**を [`m6_followup_closure_20260410.md`](../analysis/evidence/m6_followup_closure_20260410.md) に集約。**T5-8** は項 9 を手続完了に更新。**P4-4** 単列 11 本 TOML を `test_p45_profitability_toml_load.py` で `load_config` 検証。
 
 詳細タスク ID は `docs/spec/future-work-track.md` を正本とする。
 
-### 6.7 証跡の優先順位
+### 6.7 P4-4 c02 採用進行（2026-04-11）
+
+**方針**: Stage1 本番近似の差し替え候補を **`p44_stage2_high_n_cell` の c02**（`sc_prev_excuse`・`sc_prev_excuse_type_ord` 除外・戦略 1x1 **0.30 / 3%**）とする。Stage1 数値比較は [`p44_stage2_baseline_portfolio_20260411.md`](../analysis/evidence/p44_stage2_baseline_portfolio_20260411.md) **§4**。
+
+**§3.4 進行**: [`p44_c02_adoption_section34_20260411.md`](../analysis/evidence/p44_c02_adoption_section34_20260411.md)。**A〜G（文書同期）**まで実施済み。**E**: `artifacts/models` を c02 Run の `stage1_*` で更新・主レーン `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml` の `input_path` を c02 メタ CSV に変更し **`meta_model_runner` 再実行**（`artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260411-121819/`）。**F**: c02 `predictions` の strict 確定オッズエクスポート（`full_confirmed_odds_c02_p44_adoption_20260411_test_end_20260405.csv`）。**API**: `docker compose restart api` を実施（証跡 §E）。**`unified_opt_best_t67_fsd21.toml`**: P4-5 格子正本のため `sc_only` を維持し、先頭コメントで c02 との **`build_meta_dataset --config` 使い分け**を記載。**H（shadow）**: stepe 用 `build_meta_dataset` 再生成と `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13` の再学習（`.../20260411-123511/`、証跡 §H）。
+
+### 6.8 証跡の優先順位
 
 1. 数値・ログの詳細: `docs/guide/execution-backlog.md`（特に「現在地サマリ」「2026-04 追補」）
 2. 戦略上の位置づけ: `docs/guide/strategy-and-roadmap.md` の「現在地」

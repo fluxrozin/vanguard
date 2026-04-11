@@ -81,6 +81,23 @@ class ApiSettings(BaseSettings):
         alias="VANGUARD_PREDICTION_SNAPSHOTS_DIR",
         description="レース別予測スナップショット JSON を置くディレクトリ。再起動後も履歴取得に用いる。",
     )
+    pipeline_predictions_path: Path | None = Field(
+        default=None,
+        alias="VANGUARD_PIPELINE_PREDICTIONS_PATH",
+        description=(
+            "第2段パイプライン用 predictions_meta.csv をファイルパスで固定する。"
+            "未設定時は pipeline_predictions_meta_run_name 配下の最新 Run を採用する。"
+        ),
+    )
+    pipeline_predictions_meta_run_name: str = Field(
+        default="meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13",
+        alias="VANGUARD_PIPELINE_PREDICTIONS_META_RUN_NAME",
+        description=(
+            "パイプライン CSV 自動解決時に探索する meta_model_runner の run 名 (artifacts/meta_model/<name>/ 以下の"
+            " タイムスタンプ Run のうち predictions_meta.csv の mtime が最新のもの)。"
+            "空文字にすると artifacts/meta_model 全体を探索する旧挙動に戻す。"
+        ),
+    )
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
 

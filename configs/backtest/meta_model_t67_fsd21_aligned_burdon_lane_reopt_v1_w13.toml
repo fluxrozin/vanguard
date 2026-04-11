@@ -4,13 +4,14 @@
 # [data] input_path:
 # - 2026-04-10 まで: artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds.csv（build_meta_dataset 直出力）
 # - 2026-04-10 以降: P4-5 A0（unified_opt_best_t67_fsd21）由来の p45 鎖メタ CSV（T5-7 差し替え）
+# - 2026-04-11 以降: P4-4 **c02 採用**（`p44_stage2_high_n_cell`・前走言い訳 2 列除外）由来メタ CSV（`p44_c02_adoption_section34_20260411.md` §E）
 
 [run]
 name = "meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13"
 seed = 42
 
 [data]
-input_path = "artifacts/meta_dataset/p45_from_stage1/unified_opt_best_t67_fsd21_meta_dataset.csv"
+input_path = "artifacts/meta_dataset/p44_c02_adoption/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003_meta_dataset.csv"
 target_column = "target_return"
 aux_target_column = "is_profitable_bet"
 odds_snapshot = "t6"

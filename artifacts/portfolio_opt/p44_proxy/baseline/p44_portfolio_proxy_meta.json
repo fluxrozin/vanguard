@@ -1,0 +1,7 @@
+{
+  "predictions_source": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_best_t67_fsd21/20260407-194420/predictions.csv",
+  "split_date": "2025-08-01",
+  "n_rows_early": 96143,
+  "n_rows_late": 32335,
+  "params_toml": "/home/aoki/projects/vanguard/artifacts/portfolio_opt/best_portfolio_config.toml"
+}
