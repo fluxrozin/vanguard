@@ -1,3 +1,8 @@
+# P4-5 格子・Trial 67 系探索の正本（`structured_comment_ablation` は sc_only）。
+# 本番 `artifacts/models` は **P4-4 c02**（`custom` + `structured_comment_keep_features`）に同期済みである。
+# `build_meta_dataset` の `--config` を本番第1段列に揃えるときは
+# `configs/backtest/p44_stage2_high_n_cell/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003.toml` を用いる（証跡: `docs/analysis/evidence/p44_c02_adoption_section34_20260411.md` §E）。
+
 [run]
 name = "unified_opt_best_t67_fsd21"
 mode = "odds_time_series_dependent"

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-04-10T07:01:35.841430+00:00",
-  "audit_path": "artifacts/correction_factor/weekly/slippage_band_audit_20260410.csv",
+  "generated_at": "2026-04-11T03:43:58.428909+00:00",
+  "audit_path": "artifacts/correction_factor/weekly/slippage_band_audit_20260411.csv",
   "parameters": {
     "min_bets_per_band": 50,
     "min_real_confirmed_ratio": 0.3,

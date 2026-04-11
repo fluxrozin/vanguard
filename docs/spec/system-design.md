@@ -58,7 +58,7 @@
 - `VANGUARD_MODELS_DIR` のモデル一式を参照すること
 - `inference_engine` と `run_walk_forward` の整合を維持すること
 - モデル更新時は API/UI の回帰確認を実施すること
-- パイプライン経路は `predictions_meta.csv`（`VANGUARD_PIPELINE_PREDICTIONS_PATH` または既定の最新探索）を参照する。成果物定義・一体更新方針・現行 TOML の正本は `docs/guide/operations-guide.md` §5.4 とする
+- パイプライン経路は `predictions_meta.csv`（`VANGUARD_PIPELINE_PREDICTIONS_PATH` または `VANGUARD_PIPELINE_PREDICTIONS_META_RUN_NAME` 配下の最新 Run）を参照する。成果物定義・一体更新方針・現行 TOML の正本は `docs/guide/operations-guide.md` §5.4 とする
 
 ## 6. 監視設計
 

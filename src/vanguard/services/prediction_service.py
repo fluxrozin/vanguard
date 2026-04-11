@@ -1399,21 +1399,63 @@ def _build_ev_below_threshold_reason_codes() -> dict[BetType, NoBetReasonCode]:
     }
 
 
-def _resolve_pipeline_predictions_path() -> Path | None:
-    env_path = os.getenv("VANGUARD_PIPELINE_PREDICTIONS_PATH")
-    if env_path:
-        candidate = Path(env_path)
-        if candidate.exists():
-            return candidate
-        logger.warning("指定されたパイプライン予測CSVが存在しない", path=str(candidate))
+def resolve_pipeline_predictions_csv_path(
+    *,
+    explicit_path: Path | None,
+    meta_run_name: str,
+    meta_model_root: Path,
+) -> Path | None:
+    """パイプライン用 predictions_meta.csv のパスを解決する.
 
-    candidates = sorted(
-        Path("artifacts/meta_model").glob("**/predictions_meta.csv"),
+    explicit_path が存在すればそれを優先する。未指定または欠損時は
+    ``meta_model_root / <meta_run_name>`` 配下の ``predictions_meta.csv`` のうち
+    mtime が最新のものを採用する (主レーンと shadow の Run が混在しても shadow に取られない)。
+
+    meta_run_name が空のときのみ meta_model_root 全体を探索する (後方互換・開発用)。
+    """
+    if explicit_path is not None:
+        if explicit_path.exists():
+            return explicit_path
+        logger.warning("指定されたパイプライン予測CSVが存在しない", path=str(explicit_path))
+
+    scoped = meta_run_name.strip()
+    if scoped:
+        sub_root = meta_model_root / scoped
+        if sub_root.is_dir():
+            scoped_candidates = sorted(
+                sub_root.glob("**/predictions_meta.csv"),
+                key=lambda p: p.stat().st_mtime_ns,
+            )
+            if scoped_candidates:
+                return scoped_candidates[-1]
+        logger.warning(
+            "主レーン run 配下に predictions_meta.csv が見つからない",
+            meta_run_name=scoped,
+            sub_root=str(sub_root),
+        )
+
+    legacy_candidates = sorted(
+        meta_model_root.glob("**/predictions_meta.csv"),
         key=lambda p: p.stat().st_mtime_ns,
     )
-    if not candidates:
+    if not legacy_candidates:
         return None
-    return candidates[-1]
+    if scoped:
+        logger.warning(
+            "主レーン限定探索でヒットしなかったため meta_model 全体から最新を採用",
+            picked=str(legacy_candidates[-1]),
+        )
+    return legacy_candidates[-1]
+
+
+def _resolve_pipeline_predictions_path() -> Path | None:
+    from vanguard.config import settings_api
+
+    return resolve_pipeline_predictions_csv_path(
+        explicit_path=settings_api.pipeline_predictions_path,
+        meta_run_name=settings_api.pipeline_predictions_meta_run_name,
+        meta_model_root=Path("artifacts/meta_model"),
+    )
 
 
 def _load_pipeline_predictions() -> pd.DataFrame | None:
@@ -2720,7 +2762,7 @@ def _compute_bet_recommendation_rating(
 
     勝率辞書が使えないときは従来どおり **券間独立近似** (周辺二点分布の和) にフォールバックする。
 
-    API の **8 ``BetType``**（``frame_quinella`` を含む）を同一レース内で混在させて合成できる。
+    API の **8 ``BetType``** (``frame_quinella`` を含む) を同一レース内で混在させて合成できる。
     枠連は ``horse_to_bracket`` により着順シミュレーション上の 1・2 着馬番を枠番へ写像して評価する。
 
     フォールバック経由の候補は ``raw`` を 1 段階下げる (星1段階控えめと同様)。

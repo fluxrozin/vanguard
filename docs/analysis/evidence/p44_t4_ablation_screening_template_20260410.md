@@ -20,9 +20,13 @@
 
 ## 段階 2（組み合わせ）用の追記表
 
-| 組み合わせ ID | 残す列集合 | Run パス | 第一級指標要約 | 採否 |
-| ------------- | ---------- | -------- | -------------- | ---- |
-| C-01          | …          | …        | …              | …    |
+実走例（固定 3 組・2026-04-10）の転記元: [`p44_stage2_baseline_portfolio_20260411.md`](p44_stage2_baseline_portfolio_20260411.md) §1。
+
+| 組み合わせ ID             | 除外列（同時に落とす `sc_*`）                                   | Run パス（`run_meta.json` の親）                                                                    | 第一級指標要約（Stage1） | 採否 |
+| ------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------ | ---- |
+| `c01_equipment_rest`      | `sc_equipment_change`, `sc_rest_context_ord`                    | `artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c01_equipment_rest/20260410-205910/`      | FAIL（111 < 150）        | 保留 |
+| `c02_prev_excuse_pair`    | `sc_prev_excuse`, `sc_prev_excuse_type_ord`                     | `artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair/20260410-211235/`    | FAIL（106 < 150）        | 保留 |
+| `c03_equipment_rest_gate` | `sc_equipment_change`, `sc_rest_context_ord`, `sc_gate_concern` | `artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c03_equipment_rest_gate/20260410-212208/` | FAIL（101 < 150）        | 保留 |
 
 ## 実ランの集約
 
@@ -33,7 +37,10 @@
 
 ## 改訂履歴
 
-| 日付       | 内容                                                 |
-| ---------- | ---------------------------------------------------- |
-| 2026-04-10 | 初版（T4-5 テンプレ・T4-3 結果整理用）               |
-| 2026-04-10 | ジェネレータ再実行メモ（`n_configs=11`）を冒頭に追記 |
+| 日付       | 内容                                                                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-04-10 | 初版（T4-5 テンプレ・T4-3 結果整理用）                                                                                                                              |
+| 2026-04-10 | ジェネレータ再実行メモ（`n_configs=11`）を冒頭に追記                                                                                                                |
+| 2026-04-10 | 単列 11 本の `profitability_runner` 実走集計: [`p44_sc_ablation_profitability_full_run_20260410.md`](p44_sc_ablation_profitability_full_run_20260410.md)            |
+| 2026-04-11 | メタ鎖（本番近似）: [`p44_sc_ablation_meta_proximate_20260411.md`](p44_sc_ablation_meta_proximate_20260411.md)・`analysis:p44-ablation-meta-chain`                  |
+| 2026-04-11 | 段階 2 実走例の表転記: [`p44_stage2_baseline_portfolio_20260411.md`](p44_stage2_baseline_portfolio_20260411.md)・`analysis:generate-p44-stage2-combination-configs` |

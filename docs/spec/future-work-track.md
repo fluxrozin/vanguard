@@ -8,13 +8,13 @@
 
 ## 2. トラックと ID 対応
 
-| トラック | バックログ ID | 概要                                                                                              |
-| -------- | ------------- | ------------------------------------------------------------------------------------------------- |
-| 1        | P4-1          | LightGBM を主軸とした XGBoost・CatBoost とのアンサンブル、**合成比率の最適化**を含む              |
-| 2        | P4-2          | **JRA 8 券種すべて**を設計の中心に据えた推奨・最適化・データ契約                                  |
-| 3        | P4-3          | **再学習プロトコル**の明確化とバッチ化の容易化                                                    |
-| 4        | P4-4          | テキスト関連特徴量を**グループ一括ではなく列単位**で採否する運用                                  |
-| 5        | P4-5          | Stage1 + メタの**特徴量選択全面見直し**（実験格子・証跡・正本は `feature-selection-protocol.md`） |
+| トラック | バックログ ID | 概要                                                                                                                 |
+| -------- | ------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 1        | P4-1          | LightGBM を主軸とした XGBoost・CatBoost とのアンサンブル、**合成比率の最適化**を含む                                 |
+| 2        | P4-2          | **JRA 8 券種すべて**を設計の中心に据えた推奨・最適化・データ契約                                                     |
+| 3        | P4-3          | **再学習プロトコル**の明確化とバッチ化の容易化                                                                       |
+| 4        | P4-4          | テキスト関連特徴量を**グループ一括ではなく列単位**で採否する運用（**2026-04-11 トラック完了**・§6.3）                |
+| 5        | P4-5          | Stage1 + メタの**特徴量選択全面見直し**（**2026-04-11 トラック完了**・§7.3。正本は `feature-selection-protocol.md`） |
 
 ---
 
@@ -24,7 +24,7 @@
 
 - **証跡**: [`docs/analysis/evidence/p41_t1_xgboost_adoption_memo_20260410.md`](../analysis/evidence/p41_t1_xgboost_adoption_memo_20260410.md)（ライセンス・依存・見積り・推奨着手順）。
 - **状態**: **T1-1 文書化済み**。**`pyproject.toml` に `xgboost` は追加済み**。**T1-3**: [`p41_t1_3_ensemble_design_20260411.md`](../analysis/evidence/p41_t1_3_ensemble_design_20260411.md)。**T1-4**: [`p41_t1_4_ratio_optimization_20260411.md`](../analysis/evidence/p41_t1_4_ratio_optimization_20260411.md)。**T1-5（一部）**: `[model]` の **`ModelConfig` 検証**（LGBM 重み ≧ 各副系・`_ensemble_tree_weights` 整合）を実装済み。**T1-2（ブレンド）**: `ensemble_include_xgboost` 等は実装済み。**T1-6**: `save_model_artifacts` が `stage1_tree_ensemble.json` と副系 `joblib` を出力し、`inference_engine` が同一重みでツリー加重→補助 rank ブレンド→キャリブの順で適用する（2026-04-07。**`ranking_aux` オン時は従来どおり推論用 `ModelArtifacts` を出さない経路が残る**）。**T1-7 / T1-8**: [`p41_t1_7_t1_8_acceptance_gate_20260407.md`](../analysis/evidence/p41_t1_7_t1_8_acceptance_gate_20260407.md) と `operations-guide.md` **§3.8** で `check_weekly_operation_status` に接続済み（2026-04-07）。**OOF スタッキング（T1-3 第二候補）**: `run_walk_forward` の `ensemble_oof_stacking` と `[model]` の `ensemble_oof_stacking` / `ensemble_oof_stacking_inner_splits`（2026-04-07）。fold 内日付ブロック OOF→ロジスティックメタ。**T1-6 推論バンドルは出さない**（`tree_ensemble_blend=None`）。
-- **P4-1 トラック**: **完了**（2026-04-11・**§3.3**・[`p41_p4_1_track_closure_20260411.md`](../analysis/evidence/p41_p4_1_track_closure_20260411.md)）。週次比率セレクタはスコープ外。
+- **P4-1 トラック**: **完了**（2026-04-11・**§3.3**・[`p41_p4_1_track_closure_20260411.md`](../analysis/evidence/p41_p4_1_track_closure_20260411.md)）。週次比率セレクタはスコープ外（延期の索引: [`m6_followup_closure_20260410.md`](../analysis/evidence/m6_followup_closure_20260410.md) §2）。
 
 ### 3.0 旧 P2-4（CatBoost 単脚）との関係
 
@@ -73,7 +73,7 @@
 1. ~~**T2-1 データ調査**~~: **完了（払戻＋オッズ同定）**（§4.0a・`p42_*` §1〜§3）。枠連払戻・枠連オッズはいずれも DB 上 **`quinella_bracket`**。
 2. ~~**T2-2 契約**~~: **型・列挙・見送りコード・評価突合せまで実装済み**（`BetType=frame_quinella`・`FRAME_QUINELLA_EV_BELOW_THRESHOLD`・`prediction_evaluation_service` の `quinella_bracket` 分離・`api-and-data-contract.md`）。~~**`w_frame_quinella` 本番採用**~~: **2026-04-11** `best_portfolio_config.toml` 反映済み。
 3. ~~**T2-3 推論・校正**~~: **完了**（2026-04-11 正本整理）。**`portfolio_simulator` の枠連候補**・**`load_quinella_bracket_odds`**・**`simulate_window(..., quinella_bracket_odds=...)`**・週次 **`load_quinella_bracket_odds_for_prediction_dataframe`**・オフライン **`load_quinella_bracket_odds_for_prediction_csvs`** 経由の `simulate_windows` 連携まで実装済み。欠損ペアは単勝由来近似にフォールバックする。~~**任意拡張（枠連専用 Isotonic）**~~: **P4-2 では閉鎖** — 枠連 EV は **`predict_quinella_*` フォールバック**で生成済み（`bet_type_calibrator.py` / `portfolio_simulator`）。週次 `train_all` への枠連専用分岐は**将来研究**とする。
-4. **T2-4 最適化設計**: ~~**§4.1・§6.3 を実装整合**~~（2026-04-10）。~~**`bet_recommendation_score`（API 総合スコア）**~~: **完了**（2026-04-11・`prediction_service._compute_bet_recommendation_rating`・`api-and-data-contract.md` §5.7・`optimization-design.md` §4.1）。~~**T2-4b（オフライン 8 券種対称のコア）**~~: **完了**（2026-04-11・`portfolio_optimizer`・`portfolio_repro_runner`・`tests/unit/test_portfolio_optimizer_t2_4b.py`）。~~**T2-4b（正本 spec 用語）**~~: **主要完了**（2026-04-11・§4.0a 参照）。
+4. ~~**T2-4 最適化設計**~~: **完了** — ~~**§4.1・§6.3 を実装整合**~~（2026-04-10）。~~**`bet_recommendation_score`（API 総合スコア）**~~: **完了**（2026-04-11・`prediction_service._compute_bet_recommendation_rating`・`api-and-data-contract.md` §5.7・`optimization-design.md` §4.1）。~~**T2-4b（オフライン 8 券種対称のコア）**~~: **完了**（2026-04-11・`portfolio_optimizer`・`portfolio_repro_runner`・`tests/unit/test_portfolio_optimizer_t2_4b.py`）。~~**T2-4b（正本 spec 用語）**~~: **主要完了**（2026-04-11・§4.0a 参照）。
 5. ~~**T2-5 バックテスト・決済（コア）**~~: **完了**（2026-04-11）。**`load_quinella_bracket_payouts`**・単体レース実験の **`quinella_bracket`** 補助 CSV 説明は実装済み（`p42_*` §3.3）。~~**任意の残り（M3 データセット枠連列）**~~: **P4-2 では閉鎖**（§4.2 項目 3 と同旨。`build_m3_calibration_dataset` は馬番ペア前提のままとし、枠連は §3 の推論経路で扱う）。
 6. ~~**T2-6 採用ゲート（ラベル・文書同期）**~~: **完了**（2026-04-11）。`strategy-and-roadmap.md` の North Star・採用ゲートを **8 `BetType`・本番枠連重みあり**に同期済みである。~~**T2-6b（ゲート数値）**~~: **完了**（2026-04-11）— 当面 **`-0.20` / `-0.30`** 維持と、変更時の合議・spec 同期手順を [`p42_t2_6b_adoption_gate_numeric_closure_20260411.md`](../analysis/evidence/p42_t2_6b_adoption_gate_numeric_closure_20260411.md) に固定した。
 7. ~~**T2-7 証跡**~~: **完了**（2026-04-11）— 個票ファイルは**不要**とし、**`results-history.md` §6.3** と週次 **`metrics_by_bet_type.frame_quinella`**・**§3.6 多週 shadow** を正本とする（[`p42_t2_7_frame_quinella_monitoring_closure_20260411.md`](../analysis/evidence/p42_t2_7_frame_quinella_monitoring_closure_20260411.md)）。
@@ -111,7 +111,7 @@
 2. ~~**T3-2 単一ラッパー案**~~: **決定済み** — **`analysis:retrain-stack` は当面追加しない**。理由・将来引数案は **§5.0.3** を参照する。
 3. ~~**T3-3 冪等性**~~: **完了**（2026-04-11）。R1 `profitability_runner.run`・R2 `build_meta_dataset.main`・R3 `meta_model_runner.run`・R4 `run_weekly_pipeline.main` の**先頭**に、段 ID（`phase`）と主要入出力パスを structlog で出力する。
 4. ~~**T3-4 版管理**~~: **完了**（2026-04-11）。トレース手順と Run ディレクトリ規約は **`operations-guide.md` §5.0.4** を正本とする。
-5. **T3-5 レビュー（継続義務）**: ワンショット完了型ではない。**券種・指標・停止条件・ポートフォリオ重み**に触れる変更のたびに `strategy-and-roadmap.md` の**正本同期ルール**に従い、関連 spec（`api-and-data-contract.md`・`optimization-design.md` 等）を同時更新する。
+5. **T3-5 レビュー（継続義務）**: ワンショット完了型ではない。**券種・指標・停止条件・ポートフォリオ重み**に触れる変更のたびに `strategy-and-roadmap.md` の**正本同期ルール**に従い、関連 spec（`api-and-data-contract.md`・`optimization-design.md` 等）を同時更新する。チェック項目の一覧索引は [`m6_followup_closure_20260410.md`](../analysis/evidence/m6_followup_closure_20260410.md) §3 を参照する。
 
 ### 5.4 P4-3 トラック完了（2026-04-11）
 
@@ -137,6 +137,14 @@
 5. ~~**T4-5 解釈注意**~~: **完了** — 証跡テンプレ [`p44_t4_ablation_screening_template_20260410.md`](../analysis/evidence/p44_t4_ablation_screening_template_20260410.md)・**§5.3.3**。
 6. ~~**T4-6 受入**~~: **完了** — `methodology-and-metrics.md` **§5.3.4**（§3.1・§5.1 との整合）。
 
+### 6.3 P4-4 トラック完了（2026-04-11）
+
+- **完了定義**: §6.2 の **T4-1〜T4-6** を満たした状態をもって **P4-4 トラック完了**とする（列単位 ablation の**手順・ジェネレータ・受入規約**の正本化まで。全単列の実走採否は DB 要の**継続実験**とし、インフラ完了と切り離す）。**11 本 TOML の `load_config` 妥当性**は CI（`test_p45_profitability_toml_load.py`）で担保する（[`m6_followup_closure_20260410.md`](../analysis/evidence/m6_followup_closure_20260410.md) §4）。
+- **単列 11 本の実走記録（任意の継続実験の一環）**: **2026-04-10** に `profitability_runner` を完走し、数値サマリを [`p44_sc_ablation_profitability_full_run_20260410.md`](../analysis/evidence/p44_sc_ablation_profitability_full_run_20260410.md) に集約した（本番採否は §5.3.4・段階 2 を経ること）。
+- **本番近似メタ鎖（段階 1b）**: **2026-04-10** に `analysis:p44-ablation-meta-chain -- --fair-compare` を完走。集約は [`p44_sc_ablation_meta_proximate_20260411.md`](../analysis/evidence/p44_sc_ablation_meta_proximate_20260411.md)（`methodology-and-metrics.md` §5.3.2）。
+- **段階 2・baseline fair メタ・ポートフォリオ プロキシ（継続実験の記録）**: **2026-04-10〜11** に固定 3 組の `profitability_runner`、メタ鎖（`--include-baseline --fair-compare`）、代表 3 条件の `analysis:p44-portfolio-from-predictions` を実施。集約は [`p44_stage2_baseline_portfolio_20260411.md`](../analysis/evidence/p44_stage2_baseline_portfolio_20260411.md)。**`min_bets=150` 維持時の Stage1 再現 TOML 正本**は **`configs/backtest/p44_stage2_high_n_cell/`**（`methodology-and-metrics.md` §5.3.2・§5.3.4 項 5）。
+- **根拠の要約**: [`p44_p45_p4_track_closure_20260411.md`](../analysis/evidence/p44_p45_p4_track_closure_20260411.md) §2。
+
 ---
 
 ## 7. トラック 5（P4-5）: 特徴量選択の全面見直し（Stage1 + メタ）
@@ -159,7 +167,12 @@
 6. ~~**T5-5 採否ルール適用**~~: **完了**（**A0** 採用確定、`p45_step4_adoption_checklist.md`・`p45_t5_metrics_20260408.md`）。
 7. ~~**T5-6 実装・doc 同期**~~: **完了**（`p45_step4_adoption_checklist.md` §3・`methodology-and-metrics.md` §4.3）。
 8. ~~**T5-7 週次監査**~~: **完了**（2026-04-10）— 本番 primary の **`[data] input_path`** を P45 A0 メタ CSV に差し替え、`meta_model_runner` 再実行・前後比較を [`p45_a0_section34_progress_20260410.md`](../analysis/evidence/p45_a0_section34_progress_20260410.md) **§H.1** に記録（`execution-backlog.md`）。
-9. **T5-8 メタ主レーン（件数ゲート）**: 現状 `meta_n_bets` が `phase2_unlock_min_bets` 未満のため主レーン ROI 同定は不適格（証跡 `p45_meta_main_lane_gate.*`）。**P4-5 Step 4 ではこの同定を必須としない**（**M3**・`p45_t5_task_queue_20260409.md` §3.3）。改善は任意: メタ入力拡張・研究用 `[operations]`・`p45_chain` 外評価など（同書 §3.2〜3.4）。
+9. ~~**T5-8 メタ主レーン（件数ゲート・任意）**~~: **手続・位置づけ完了**（2026-04-10）。ゲート記録は `uv run task analysis:p45-meta-main-lane-gate` → `artifacts/p45_runs/p45_meta_main_lane_gate.json`（当時 `n_eligible=0`・`feature_control_match=True`）。**Step 4（M3）では主レーン ROI 同定を必須としない**・**P4-5 トラック完了条件に含めない**方針は変更なし（`p45_t5_task_queue_20260409.md` §3.3）。詳細・任意研究の扱いは [`m6_followup_closure_20260410.md`](../analysis/evidence/m6_followup_closure_20260410.md) §1。
+
+### 7.3 P4-5 トラック完了（2026-04-11）
+
+- **完了定義**: §7.2 の **T5-0〜T5-7** を満たした状態をもって **P4-5 トラック完了**とする。**T5-8** は **完了条件に含めない**が、**ゲート記録手続と M3 位置づけ**は項 9 および [`m6_followup_closure_20260410.md`](../analysis/evidence/m6_followup_closure_20260410.md) §1 で固定済みである。
+- **根拠の要約**: [`p44_p45_p4_track_closure_20260411.md`](../analysis/evidence/p44_p45_p4_track_closure_20260411.md) §3。
 
 ---
 

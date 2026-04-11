@@ -70,6 +70,7 @@
 - 採否は運用指標と再現性で判定する
 - Stage1 + メタを横断する**全面見直し**の手順・実験格子・P4-4 との並行方針は `docs/spec/feature-selection-protocol.md`（バックログ **P4-5**）を正本とする
 - **P4-5 Step 4（2026-04-09 確定）**: 格子の採用正本は **`configs/backtest/unified_opt_best_t67_fsd21.toml`（セル A / A0）**である。`[model]` の `include_odds`・`include_expanded` 等は当該 TOML に従い、`get_feature_columns()` のオプションと対応させる。証跡: `docs/analysis/evidence/p45_step4_adoption_checklist.md`
+- **P4-4 c02 本番反映（2026-04-11）**: 構造化コメントは **`structured_comment_ablation = "custom"`** と **`structured_comment_keep_features`**（**`sc_prev_excuse`・`sc_prev_excuse_type_ord` を含まない**）を **`configs/backtest/p44_stage2_high_n_cell/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003.toml`** に従う（他の `[model]`・`[period]` は Trial 67 系本番 TOML と整合。戦略グリッドは当該 TOML の **1x1（EV 0.30・スリッページ 3%）**）。週次 primary メタの **`[data] input_path`** は同証跡 §E。証跡: `docs/analysis/evidence/p44_c02_adoption_section34_20260411.md`・[`p44_stage2_baseline_portfolio_20260411.md`](../analysis/evidence/p44_stage2_baseline_portfolio_20260411.md) **§4**
 - DB 物理列とローダ・モデル正本のギャップ棚卸しは同書 §2.1 および `uv run task analysis:report-feature-inventory-loader-gap` を参照する
 - **当該レースの事後列・前走の意味・拡張時の注意**は `docs/spec/feature-pipeline-leak-and-prev-race.md` を参照する
 
@@ -107,7 +108,11 @@
 
 1. **段階 0（母集団）**: DB 候補は `artifacts/feature_exploration/feature_column_inventory*.csv` を参照する。**学習に入る派生特徴名の固定リスト**は `docs/analysis/evidence/p45_p44_feature_work_plan_20260407.md` §3（本番 `sc_only` 時は §3.3 の 11 列。コード正本は `features.py` の `_STRUCTURED_COMMENT_COLS` 等）とする。
 2. **段階 1（単列スクリーニング）**: `uv run task analysis:generate-p44-structured-comment-ablation-configs` で **1 列ずつ落とした** TOML を生成し、各ファイルに `profitability_runner` を掛ける（§5.3.1・`future-work-track.md` T4-3）。判定は **§3.1**（ROI 代理・DD・`n_bets` 等）および §5.1 の手順に準拠する。**logloss 単独**での最終採否は行わない。
-3. **段階 2（組み合わせ）**: 段階 1 で**相対的に上位数列**に絞ったうえで、少数の組み合わせ（ペア・三重まで等）のみを追加検証する。探索候補は事前に枚数上限を決め、証跡に書く。
+3. **段階 1b（本番近似・メタ鎖・任意）**: 段階 1 の各 `predictions.csv` を入力に、`build_meta_dataset`（**同一 ablation TOML** 付き）と `meta_model_runner`（本番主レーン meta TOML を複製し `[data] input_path` のみ差し替え）を実行する。コマンド正本は `uv run task analysis:p44-ablation-meta-chain`。**8 券種ポートフォリオ・週次パイプライン相当は含まない**。`--fair-compare` 時は週次推奨をオフにするため、既存の A0 メタ Run（`fair_compare=false`）との数値は**直接比較しない**（単列間の相対比較用）。**A0 ベースラインを同条件で 1 本足す**場合は `scripts/p44_run_ablation_meta_chain.py` に **`--include-baseline`** を付ける（`unified_opt_best_t67_fsd21` の最新 `predictions` を先にメタ化）。証跡: [`p44_sc_ablation_meta_proximate_20260411.md`](../analysis/evidence/p44_sc_ablation_meta_proximate_20260411.md)、段階 2 とポートフォリオ プロキシの横断は [`p44_stage2_baseline_portfolio_20260411.md`](../analysis/evidence/p44_stage2_baseline_portfolio_20260411.md)。
+4. **段階 2（組み合わせ）**: 段階 1 で**相対的に上位数列**に絞ったうえで、少数の組み合わせ（ペア・三重まで等）のみを追加検証する。探索候補は事前に枚数上限を決め、証跡に書く。TOML 生成の例: `uv run task analysis:generate-p44-stage2-combination-configs`（出力は `configs/backtest/generated_p44_sc_ablation_stage2/`、`manifest.csv` 正本）。
+   - **フルグリッドと `min_bets`**: `profitability_runner` はグリッド全セルを評価したうえで **`selection_score` が最大の 1 セルだけ**をゲート対象とする。よって **他セルが `min_bets` を満たしても、当該「最良」セルが件数不足なら Run 全体は FAIL** となりうる（メカニズム・数値例は [`p44_stage2_baseline_portfolio_20260411.md`](../analysis/evidence/p44_stage2_baseline_portfolio_20260411.md) §1.5）。
+   - **Stage1 ゲート正本（固定 3 組・`min_bets=150` 維持）**: **`min_bets` 閾値は 150 のまま緩和しない**方針とする場合、上記の取り違えを避けるため、受理の再現に用いる TOML の正本は **`configs/backtest/p44_stage2_high_n_cell/`** の 3 本（`ev_thresholds = [0.30]`、`odds_slippage_rates = [0.03]` の **1x1**）とする。ジェネレータ出力のフルグリッド TOML は探索・相関・ポートフォリオ プロキシ等の文脈で用い、**§3.1 系の PASS/FAIL を 150 で確定させる再現**は **`p44_stage2_high_n_cell`** を指す。
+5. **段階 2b（8 券種ポートフォリオ プロキシ・任意）**: 段階 1 / 2 の **`predictions.csv`** を入力に、本番に近い **`portfolio_simulator`（8 券種・`best_portfolio_config.toml`）** で窓別集計する。コマンド例: `uv run task analysis:p44-portfolio-from-predictions -- --predictions <path> --output-dir <dir>`。週次パイプライン全体は含まない。証跡例: 上記 [`p44_stage2_baseline_portfolio_20260411.md`](../analysis/evidence/p44_stage2_baseline_portfolio_20260411.md) §3。
 
 #### 5.3.3 証跡テンプレ必須行（T4-5）
 
@@ -123,6 +128,7 @@
 2. **seed / 感度**: 採用判断に効く変更では、`p45_t5_acceptance_criteria.md` §5 系および `execution-backlog.md` の感度・seed 方針に沿って**複数 seed またはシナリオ固定**の裏取りを検討する。
 3. **運用ゲート**: 本番載せ替え後は `execution-backlog.md` の **P0-A**（`recommended_action` / `rollback_reason`）および `feature-selection-protocol.md` §3.4 を正とする。
 4. **§5.1 との関係**: 本節の列単位採否は、§5.1 の評価プロトコル（アブレーション順序・判定基準の事前定義）を**上書きしない**。§5.1 の番号付き手順と矛盾する場合は **§5.1 を先に更新**し、本節を同期する。
+5. **P4-4 段階 2・`min_bets=150`**: **`min_bets` は 150 を維持**する。固定 3 組み合わせ（`c01` / `c02` / `c03`）について、Stage1 採用ゲート相当の**再現コマンドに用いる TOML 正本**は **`configs/backtest/p44_stage2_high_n_cell/*_ev030_slip003.toml`** とする（証跡 [`p44_stage2_baseline_portfolio_20260411.md`](../analysis/evidence/p44_stage2_baseline_portfolio_20260411.md) §1.5）。フルグリッド Run が FAIL のみを根拠に「組み合わせ不採用」と断定しないこと（§5.3.2 項 4 の補足）。
 
 ### 5.4 sklearn 参照選択子 (補助・任意)
 
