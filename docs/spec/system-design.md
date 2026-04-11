@@ -79,6 +79,7 @@
 - UI は操作導線と状態可視化の責務を持つ
 - ドメイン判定は API/サービス層で実施する
 - 分前バケット・オッズ帯補正の適用結果を表示可能とする
+- **M5 マイルストーン完了**（O5）の根拠と CLI/UI 境界は [`m1_m5_product_ops_milestone_closure_20260411.md`](../analysis/evidence/m1_m5_product_ops_milestone_closure_20260411.md) §6 と `webui-guide.md` §7.8 を正本とする
 
 ## 8. 変更管理
 
@@ -260,6 +261,10 @@ uv run python scripts/run_weekly_pipeline.py --week-label <YYYYwWW> --run-config
 2. `operation_recommendation`
 3. `rollback_status`
 4. `no_bet_rate`
+
+#### 9.10.1 Step5 shadow guardrail（`validate-single-race-shadow-guardrails`）
+
+`analysis:validate-single-race-shadow-guardrails` は、2 つの `progress.json`（`entries`）を週ラベルで突合し、`n_bets` 比率・`stop` 週の増分・`no_bet_rate` 差分などを集計する。**採用ライン**（同一パイプライン primary/shadow、既定 `--min-n-bets-ratio 0.5`、複数週の週次キャップ、導入週の dynamic 監査）は `docs/guide/execution-backlog.md` **P2-7.1** を正本とする。
 
 ### 9.11 代表運用指標（転記）
 

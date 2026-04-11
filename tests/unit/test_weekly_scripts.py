@@ -49,6 +49,48 @@ def test_extract_weekly_metrics_uses_metrics_t30_first() -> None:
     assert source == "correction_summary.metrics_t30"
 
 
+def test_extract_progress_entries_by_week_filters(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """週範囲で entries が抽出されること."""
+    module = _load_module(
+        "extract_progress_entries_for_test",
+        Path("scripts/extract_progress_entries_by_week.py"),
+    )
+    inp = tmp_path / "progress_in.json"
+    out = tmp_path / "progress_out.json"
+    inp.write_text(
+        json.dumps(
+            {
+                "entries": [
+                    {"week_label": "2026w10", "n_bets": 1},
+                    {"week_label": "2026w12", "n_bets": 2},
+                    {"week_label": "2026w14", "n_bets": 3},
+                ]
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "extract_progress_entries_by_week.py",
+            "--input-path",
+            str(inp),
+            "--output-path",
+            str(out),
+            "--week-from",
+            "2026w11",
+            "--week-to",
+            "2026w13",
+        ],
+    )
+    module.main()
+    data = json.loads(out.read_text(encoding="utf-8"))
+    labels = [e["week_label"] for e in data["entries"]]
+    assert labels == ["2026w12"]
+
+
 def test_extract_weekly_metrics_falls_back_to_overlap_roi() -> None:
     """metrics_t30 がない場合は roi_t30_overlap を使うこと."""
     module = _load_module(
@@ -1606,6 +1648,69 @@ def test_validate_single_race_shadow_guardrails_weekly_n_bets_ratio_with_limit_f
     assert report["overall_ok"] is False
     check_names = [str(item["name"]) for item in report["checks"]]
     assert "low_n_bets_ratio_weeks_within_limit" in check_names
+
+
+def test_validate_single_race_shadow_guardrails_no_fail_on_check_writes_json(tmp_path: Path, monkeypatch) -> None:
+    """--no-fail-on-check 時は overall_ok=false でも例外にしないこと."""
+    module = _load_module(
+        "validate_single_race_shadow_guardrails_for_test_no_fail",
+        Path("scripts/validate_single_race_shadow_guardrails.py"),
+    )
+    primary_progress = tmp_path / "primary_progress_nofail.json"
+    shadow_progress = tmp_path / "shadow_progress_nofail.json"
+    output_json = tmp_path / "guardrail_report_nofail.json"
+    primary_progress.write_text(
+        json.dumps(
+            {
+                "entries": [
+                    {
+                        "week_label": "2026w11",
+                        "n_bets": 100,
+                        "no_bet_rate": 0.0,
+                        "operation_recommendation": {"action": "continue"},
+                    },
+                ]
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    shadow_progress.write_text(
+        json.dumps(
+            {
+                "entries": [
+                    {
+                        "week_label": "2026w11",
+                        "n_bets": 10,
+                        "no_bet_rate": 0.0,
+                        "operation_recommendation": {"action": "continue"},
+                    },
+                ]
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "validate_single_race_shadow_guardrails.py",
+            "--primary-progress-path",
+            str(primary_progress),
+            "--shadow-progress-path",
+            str(shadow_progress),
+            "--min-n-bets-ratio",
+            "0.8",
+            "--output-json",
+            str(output_json),
+            "--no-fail-on-check",
+        ],
+    )
+    module.main()
+    report = json.loads(output_json.read_text(encoding="utf-8"))
+    assert report["overall_ok"] is False
+    assert any(c["name"] == "mean_n_bets_ratio_not_too_low" for c in report["checks"])
 
 
 def test_run_weekly_pipeline_syncs_metrics_by_bet_type_into_run_meta(tmp_path: Path) -> None:

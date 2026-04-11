@@ -343,15 +343,15 @@ P2-8 完了条件:
 
 ## 6. 研究・将来（P3）
 
-| ID   | 状態     | 内容                                  | 参照                                                          |
-| ---- | -------- | ------------------------------------- | ------------------------------------------------------------- |
-| P3-1 | 設計完了 | 母父 PiT 集計の実装                   | `evidence/phase45/sire-pit-feature-exploration-20260318.md`   |
-| P3-2 | 未着手   | 距離区分の精緻化                      | 同上                                                          |
-| P3-3 | 進行中   | 30+ オッズ帯スリッページ再調整        | `evidence/phase45/slippage-30plus-recalibration-20260330.md`  |
-| P3-4 | 進行中   | DB 全カラム探索の第2波実装            | `evidence/phase45/full-column-wave2-t67-20260331.md`          |
-| P3-5 | 進行中   | 蒸留・単一モデル化                    | `docs/analysis/evidence/archive/t67-operational-readiness.md` |
-| P3-6 | 完了     | アンサンブル有効 trial の推論バンドル | 同上                                                          |
-| P3-7 | 完了     | Web UI 未実装項目の解消               | `webui-guide.md` Part 3                                       |
+| ID   | 状態     | 内容                                  | 参照                                                            |
+| ---- | -------- | ------------------------------------- | --------------------------------------------------------------- |
+| P3-1 | 設計完了 | 母父 PiT 集計の実装                   | `evidence/phase45/sire-pit-feature-exploration-20260318.md`     |
+| P3-2 | 未着手   | 距離区分の精緻化                      | 同上                                                            |
+| P3-3 | 完了     | 30+ オッズ帯スリッページ再調整        | `evidence/phase45/slippage-30plus-recalibration-20260330.md` §6 |
+| P3-4 | 進行中   | DB 全カラム探索の第2波実装            | `evidence/phase45/full-column-wave2-t67-20260331.md`            |
+| P3-5 | 進行中   | 蒸留・単一モデル化                    | `docs/analysis/evidence/archive/t67-operational-readiness.md`   |
+| P3-6 | 完了     | アンサンブル有効 trial の推論バンドル | 同上                                                            |
+| P3-7 | 完了     | Web UI 未実装項目の解消               | `webui-guide.md` Part 3                                         |
 
 ### P3-4 実行トラック（T67 主系・全カラム候補 + 合成特徴量）
 

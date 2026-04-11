@@ -428,6 +428,16 @@ flowchart TD
 2. `single_race_opt_monitoring.selector_mode` を週次 JSON で確認すること
 3. `dynamic_blend_monitoring` の選定可否と重みを監査すること
 
+#### 5.2.1 Step5: `single_race_opt` shadow guardrail（`validate-single-race-shadow-guardrails`）
+
+`long_horizon` 側への副作用（`n_bets`・`stop` 週・`no_bet_rate` 等）を、**同一 `week-label` の週次パイプライン**で得た primary / shadow の `progress` 同士で突き合わせる。
+
+- **正本**: `docs/guide/execution-backlog.md` **P2-7.1（採用ライン）**、`docs/analysis/evidence/archive/next-actions.md` §P3-5 Step5-4 のコマンド例
+- **CLI 既定**: `scripts/validate_single_race_shadow_guardrails.py` の **`--min-n-bets-ratio` は `0.5`**（P3-6 の運用下限と整合）。厳格な実験線は `0.8` 等を明示する
+- **複数週**: `--min-weekly-n-bets-ratio 0.5 --max-low-n-bets-ratio-weeks 2` を付与する（週単位の過小化検出）
+- **導入週（例: `milp`）**: `--require-dynamic-blend-monitoring`・`--dynamic-monitoring-from-week`・`--expected-selector-mode` をテンプレに従い付与する
+- **ゲートとしてブロック**するときは **`--no-fail-on-check` を付けない**。累積 JSON の任意突合やオフライン記録のみのときは `--no-fail-on-check` で JSON を残す
+
 ### 5.3 分前バケット・オッズ帯補正
 
 - runtime 補正プロファイルの適用有無を記録すること
@@ -511,6 +521,7 @@ flowchart TD
   - M3 に統合済みであり、独立トラックとしては運用しない
 - **O5（M5 UI 完全運用化）**
   - ジョブ状態、フォールバック、監査情報の UI 表示と再実行導線を運用対象とする
+  - **2026-04-11**: O1〜O3・O5 の**マイルストーン完了**を [`m1_m5_product_ops_milestone_closure_20260411.md`](../analysis/evidence/m1_m5_product_ops_milestone_closure_20260411.md) に記録した（週次パイプラインは CLI 正本、UI は `/monitoring` で閲覧・コマンド接続）
 
 ### 7.2 週次記録テンプレート
 
@@ -547,6 +558,12 @@ flowchart TD
 - O2 完了: `win/show/wide` が同一監査方式で運用できること
 - O3 完了: **8 `BetType`（枠連含む）**が EV ゲート + DD 30% 条件で運用可能であること（M3 当時の 7 券種拡張に続き枠連を本番配分へ統合）
 - O5 完了: UI 主導で運用導線が閉じること
+
+#### 7.3.1 マイルストーン完了の記録（2026-04-11）
+
+O1・O2・O3・O5 の**受入条件を満たした状態**をプロダクト計画上のマイルストーン完了とみなす記録を、[`m1_m5_product_ops_milestone_closure_20260411.md`](../analysis/evidence/m1_m5_product_ops_milestone_closure_20260411.md) に置いた。以降の週次監査・新週パイプライン・`recommended_action` 確認は **完了しない** — `execution-backlog.md` の P0 / P1 に従う。
+
+**P4-3 T3-5**（券種・指標・停止条件・ポートフォリオ等に触れる変更時の spec 同期）は、ワンショット完了型ではない。`future-work-track.md` §5.3 および `m6_followup_closure_20260410.md` §3 を正本とする。
 
 ### 7.4 インシデント分類（運用標準）
 

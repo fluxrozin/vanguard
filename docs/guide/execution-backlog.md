@@ -34,7 +34,7 @@
 
 ### P0-B 新週待機中トラック（先行着手）
 
-- [x] `operations-guide` / `optimization-design` / 本書の相互参照を維持した（§3.1・§3.7・§6.3）
+- [x] `operations-guide` / `optimization-design` / 本書の相互参照を維持した（§3.1・§3.7・§5.2.1・§6.3）
 - [x] 下記 **rollback 記録表** に基準行（2026w13）を置いた（新週のたびに 1 行追記する）
 - [x] **次週テンプレ**の `<NEXT_WEEK>` を実週に差し替えたうえで保存する（新週到達後）— **2026w15** に置換済み（2026-04-10）。**2026w16** 到達後は表中・コマンドの週ラベルを同様に更新すること
 - [x] `check-weekly-operation-status` のスナップショット手順・サンプル JSON を `status_snapshots/` に置いた（`--output-json` + `--no-fail-on-check`）
@@ -73,6 +73,7 @@ uv run task analysis:check-weekly-operation-status -- \
 | 2026-04-04        | 2026w13    | shrink             | rollback_roi_streak_warn | warn                   | progress.json 由来。補正 NaN 週あり                                                                                                                                                                                                                                                                                    |
 | 2026-04-07        | 2026w14    | shrink             | rollback_roi_streak_warn | warn                   | `run-weekly-pipeline` 完了。`mvp_weekly/2026w14.json`。補正 `correction_factor=nan`。`check-weekly-operation-status` は `overall_ok=false`（`cf_drift_rate` が null で drift チェック NG、`n_bets=1` で件数低位）。スナップショット: `status_snapshots/20260407_p0a_2026w14_check_weekly_operation_status_nofail.json` |
 | 2026-04-07        | 2026w14    | shrink             | rollback_roi_streak_warn | warn                   | **P0-B 継続監視**（2026w15 未到達時の再確認）。`check-weekly-operation-status` + `--no-fail-on-check`。スナップショット: `status_snapshots/20260407_p0b_2026w14_check_weekly_operation_status.json`。`recommended_action_allowed` ok、**`stop` 非再発**。`overall_ok=false` は §3.7.2 と同様に解釈する。               |
+| 2026-04-11        | 2026w14    | shrink             | rollback_roi_streak_warn | warn                   | **待機中の再スナップショット**（`2026w15` 成果物未到達）。`check-weekly-operation-status` + `--no-fail-on-check`。`status_snapshots/20260411_p0b_2026w14_check_weekly_operation_status.json`。`overall_ok=false`・`recommended_action_allowed` ok（`stop` ではない）。                                                 |
 
 #### P0-A 実施記録（2026w14）
 
@@ -118,19 +119,23 @@ uv run task analysis:check-weekly-operation-status -- \
 
 ## 実行コマンド
 
-| 用途                         | コマンド                                                                                                                                                                                                                                                                                                                                                                                         |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 品質一括                     | `uv run task quality`                                                                                                                                                                                                                                                                                                                                                                            |
-| 型チェック                   | `uv run task typecheck`                                                                                                                                                                                                                                                                                                                                                                          |
-| テスト                       | `uv run task test`                                                                                                                                                                                                                                                                                                                                                                               |
-| 週次実行（primary + shadow） | `uv run task analysis:run-weekly-pipeline -- --week-label "<YYYYwWW>" --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" --count-for-cg1`                                                                                             |
-| 週次判定確認                 | `uv run task analysis:check-weekly-operation-status -- --week-label "<YYYYwWW>"`（スナップショットのみ: `--output-json <path> --no-fail-on-check`）                                                                                                                                                                                                                                              |
-| 多週 shadow 監査             | `operations-guide.md` §3.6（`--comparison-output-dir`、長期 `WEEKS`、運用ゲート付き例）。`uv run task analysis:run-weekly-shadow-batch -- ...`                                                                                                                                                                                                                                                   |
-| メタ再学習                   | `uv run task analysis:meta-model-run -- --config <TOML>`                                                                                                                                                                                                                                                                                                                                         |
-| P4-4 メタ鎖（本番近似）      | `uv run task analysis:p44-ablation-meta-chain -- [--dry-run] [--fair-compare] [--include-baseline]`（`methodology-and-metrics.md` §5.3.2 段階 1b・[`p44_sc_ablation_meta_proximate_20260411.md`](../analysis/evidence/p44_sc_ablation_meta_proximate_20260411.md)・段階 2 横断は [`p44_stage2_baseline_portfolio_20260411.md`](../analysis/evidence/p44_stage2_baseline_portfolio_20260411.md)） |
-| P4-4 段階 2 TOML 生成        | `uv run task analysis:generate-p44-stage2-combination-configs`（`configs/backtest/generated_p44_sc_ablation_stage2/manifest.csv`）                                                                                                                                                                                                                                                               |
-| P4-4 ポートフォリオ プロキシ | `uv run task analysis:p44-portfolio-from-predictions -- --predictions <predictions.csv> --output-dir <dir> [--split-date <YYYY-MM-DD>]`（8 券種・[`p44_stage2_baseline_portfolio_20260411.md`](../analysis/evidence/p44_stage2_baseline_portfolio_20260411.md) §3・§3.2）                                                                                                                        |
-| 単レース決済・連系補助       | `uv run task analysis:export-settlement-payouts-supplement -- --predictions-path <predictions.csv> --output-path <combo.csv>` → `analysis:single-race-opt-experiments` に `--with-settlement --settlement-payouts-csv <combo.csv>`（詳細は `optimization-design.md` §6.3）                                                                                                                       |
+| 用途                          | コマンド                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 品質一括                      | `uv run task quality`                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 型チェック                    | `uv run task typecheck`                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| テスト                        | `uv run task test`                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 週次実行（primary + shadow）  | `uv run task analysis:run-weekly-pipeline -- --week-label "<YYYYwWW>" --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" --count-for-cg1`                                                                                                                                       |
+| 週次判定確認                  | `uv run task analysis:check-weekly-operation-status -- --week-label "<YYYYwWW>"`（スナップショットのみ: `--output-json <path> --no-fail-on-check`）                                                                                                                                                                                                                                                                                        |
+| 帯別スリッページ再キャリブ    | `uv run task analysis:calibrate-band-slippage -- --audit-path "<slippage_band_audit.csv>" [--run-name-regex "<re>"] [--min-bets-per-band 30] --output-path "<json>"`（手順・正本 CSV 例: [`slippage-30plus-recalibration-20260330.md`](../analysis/evidence/phase45/slippage-30plus-recalibration-20260330.md) §6）                                                                                                                        |
+| 多週 shadow 監査              | `operations-guide.md` §3.6（`--comparison-output-dir`、長期 `WEEKS`、運用ゲート付き例）。`uv run task analysis:run-weekly-shadow-batch -- ...`                                                                                                                                                                                                                                                                                             |
+| メタ再学習                    | `uv run task analysis:meta-model-run -- --config <TOML>`                                                                                                                                                                                                                                                                                                                                                                                   |
+| P4-4 メタ鎖（本番近似）       | `uv run task analysis:p44-ablation-meta-chain -- [--dry-run] [--fair-compare] [--include-baseline]`（`methodology-and-metrics.md` §5.3.2 段階 1b・[`p44_sc_ablation_meta_proximate_20260411.md`](../analysis/evidence/p44_sc_ablation_meta_proximate_20260411.md)・段階 2 横断は [`p44_stage2_baseline_portfolio_20260411.md`](../analysis/evidence/p44_stage2_baseline_portfolio_20260411.md)）                                           |
+| P4-4 段階 2 TOML 生成         | `uv run task analysis:generate-p44-stage2-combination-configs`（`configs/backtest/generated_p44_sc_ablation_stage2/manifest.csv`）                                                                                                                                                                                                                                                                                                         |
+| P4-4 ポートフォリオ プロキシ  | `uv run task analysis:p44-portfolio-from-predictions -- --predictions <predictions.csv> --output-dir <dir> [--split-date <YYYY-MM-DD>]`（8 券種・[`p44_stage2_baseline_portfolio_20260411.md`](../analysis/evidence/p44_stage2_baseline_portfolio_20260411.md) §3・§3.2）                                                                                                                                                                  |
+| 単レース決済・連系補助        | `uv run task analysis:export-settlement-payouts-supplement -- --predictions-path <predictions.csv> --output-path <combo.csv>` → `analysis:single-race-opt-experiments` に `--with-settlement --settlement-payouts-csv <combo.csv>`（詳細は `optimization-design.md` §6.3）                                                                                                                                                                 |
+| MVP 週次サマリ再生成          | `uv run python scripts/mvp_weekly_summary.py --week-label "<YYYYwWW>" --run-meta-path <run_meta.json> --correction-summary-path <summary.json> [--count-for-cg1] [--metrics-by-bet-type-path <json>] [--progress-path ...]`。**直前週の** `mvp_weekly/<week>.json` の `run_meta_path` / `correction_summary_path` を流用するとよい（[`local_ops_closure_batch_20260411.md`](../analysis/evidence/local_ops_closure_batch_20260411.md) §2） |
+| progress 週範囲スライス       | `uv run task analysis:extract-progress-entries-by-week -- --input-path <progress.json> --output-path <out.json> [--week-from <YYYYwWW>] [--week-to <YYYYwWW>]`（guardrail 比較週の揃え・[`local_ops_closure_batch_20260411.md`](../analysis/evidence/local_ops_closure_batch_20260411.md) §4）                                                                                                                                             |
+| shadow 週次比較レポート再集計 | `uv run task analysis:build-shadow-weekly-comparison-report`（`*_shadow_comparison.csv` から `summary.md` / `summary.csv` を再生成）                                                                                                                                                                                                                                                                                                       |
 
 ### 詳細実験コマンド索引（archive 完全転記）
 
@@ -138,10 +143,14 @@ uv run task analysis:check-weekly-operation-status -- \
 
 ```bash
 # 週次・監査
+uv run task analysis:calibrate-band-slippage -- --audit-path <slippage_band_audit.csv> --run-name-regex "<re>" --min-bets-per-band 30 --output-path <json>
 uv run task analysis:check-backtest-data-readiness -- --config <TOML>
 uv run task analysis:build-shadow-weekly-comparison-report -- --week-from <YYYYwWW> --week-to <YYYYwWW>
-uv run task analysis:mvp-weekly-summary -- --week-label <YYYYwWW>
-uv run task analysis:validate-single-race-shadow-guardrails -- --week-from <YYYYwWW> --week-to <YYYYwWW>
+uv run python scripts/mvp_weekly_summary.py --week-label <YYYYwWW> --run-meta-path <run_meta.json> --correction-summary-path <summary.json> --count-for-cg1
+uv run task analysis:extract-progress-entries-by-week -- --input-path <progress.json> --output-path <sliced.json> --week-from <YYYYwWW> --week-to <YYYYwWW>
+uv run task analysis:build-shadow-weekly-comparison-report
+# validate-single-race-shadow-guardrails: 既定 --min-n-bets-ratio 0.5。採用ラインは本書 P2-7.1
+uv run task analysis:validate-single-race-shadow-guardrails -- --primary-progress-path <primary_progress.json> --shadow-progress-path <shadow_progress.json> --week-from <YYYYwWW> --week-to <YYYYwWW> --output-json <path> [--no-fail-on-check]
 uv run task analysis:single-race-opt-experiments -- --config <TOML>
 uv run python scripts/check_weekly_operation_status.py --week-label <YYYYwWW>
 uv run python scripts/run_weekly_pipeline.py --week-label <YYYYwWW> --run-config-path <primary.toml> --shadow-config-path <shadow.toml>
@@ -215,7 +224,7 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 ### P2（運用強化）
 
 - `P2-4`: **P4-1 に統合**（旧タイトル: CatBoost アンサンブル推論バンドル設計）。CatBoost 単脚の切り分けログは本書「詳細実施ログ」内の **P2-4** 見出しを参照。今後の実装・比率最適化・XGB 追加は `docs/spec/future-work-track.md` §3 の **T1-x** のみを正本とする
-- `P2-6`: **`single_race_opt` 運用仕上げ（完了・2026-04-11 正本同期）**。実装・プリセット外部化・監査ログは完了済みである。手順・Step チェックの転記は `docs/analysis/evidence/archive/next-actions.md` §P2-6（全 Step 済）および `docs/analysis/evidence/single-race-mode-integration-20260331.md`。`operations-guide.md`（単体モード監査）と `docs/spec/webui-guide.md`（`strategy_mode`・プリセット正本）と矛盾しないことを正本とする
+- `P2-6`: **`single_race_opt` 運用仕上げ（完了・2026-04-11 正本同期）**。実装・プリセット外部化・監査ログは完了済みである。手順・Step チェックの転記は `docs/analysis/evidence/archive/next-actions.md` §P2-6（全 Step 済）および `docs/analysis/evidence/single-race-mode-integration-20260331.md`。`operations-guide.md`（単体モード監査・**§5.2.1** Step5 guardrail）と `docs/spec/webui-guide.md`（`strategy_mode`・プリセット正本）と矛盾しないことを正本とする
 - `P2-7`: **専用予測モデル再最適化 — Step1〜4・オフライン検証は完了**。残るのは **Step5（段階導入の運用証跡）**のみである。実装・コマンド・週次 JSON 記録の正本は `docs/analysis/evidence/single-race-step5-rollout-prep-20260331.md`。**新週ごとの必須化はしない**が、`milp` 等を評価するときは下記 **P2-7.1** を実施し、判定を 1 行でも evidence に残す
 - `P2-8`: UI 分前バケット + オッズ帯補正の運用化（完了）
 
@@ -223,10 +232,20 @@ uv run python scripts/run_seed_robustness.py --config <TOML>
 
 **目的**: `long_horizon` への副作用なく、`selector_mode`（例: `milp`）の効果を週次成果物で追跡する。`P0-A` の週次パイプラインと**同じ `week-label`**でよい。
 
+**進行メモ（2026-04-11）**: `mvp_weekly/2026w15.json` は未生成（新週データ到達後の P0-A 待ち）。Step1 は **到達週の `run-weekly-pipeline` と同時に** `--single-race-selector-mode milp` を付けてよい。直前の週次ヘルス再確認は `status_snapshots/20260411_p0b_2026w14_check_weekly_operation_status.json`（`2026w14`・`stop` 非再発）。
+
+**採用ライン（合議推奨・2026-04-11）**
+
+- **ゲートに使う progress**: 同一 `week-label` の **`run-weekly-pipeline` で生成した primary / shadow** の `progress`（累積 JSON の任意突合はオフライン記録用に限定）。
+- **数値**: `validate_single_race_shadow_guardrails.py` の **`--min-n-bets-ratio` 既定は `0.5`**（P3-6・Step5-4 と整合）。より厳しい実験線は `--min-n-bets-ratio 0.8` を明示する。
+- **週次の過小化**: 複数週では Step5-4 どおり `--min-weekly-n-bets-ratio 0.5 --max-low-n-bets-ratio-weeks 2` を付与する。
+- **導入週**: `milp` 検証時は `--require-dynamic-blend-monitoring`・`--dynamic-monitoring-from-week`・`--expected-selector-mode milp` をテンプレに従い付与する（`next-actions.md` §P3-5 Step5-4）。
+- **厳格ゲート**: `overall_ok=false` でブロックする運用では **`--no-fail-on-check` を付けない**。オフライン・履歴 JSON だけの突合は `--no-fail-on-check` で JSON を残す。
+
 1. [ ] 週次パイプラインに `--single-race-selector-mode <greedy|milp>` を付けて実行する（primary/shadow の TOML は P0-B.1 と同様）
 2. [ ] `mvp_weekly/<week>.json` の `single_race_opt_monitoring.selector_mode` が投入値と一致することを確認する
 3. [ ] API 実運用で `single_race_opt` を試す場合は `strategy_summary.strategy_mode`・`objective_score`・ログの `selector_mode` / `expected_profit_*` / `gate_reasons` を記録する
-4. [ ] `uv run task analysis:validate-single-race-shadow-guardrails -- ...` で `long_horizon` 側の回帰が許容内であることを確認し、出力 JSON のパスを evidence に残す（閾値例: `operations-guide.md` §3.6・`next-actions.md` §P3-5 Step5-4 のテンプレ）
+4. [ ] `uv run task analysis:validate-single-race-shadow-guardrails -- ...` で `long_horizon` 側の回帰が許容内であることを確認し、出力 JSON のパスを evidence に残す（既定 `--min-n-bets-ratio 0.5`・複数週は上記 **採用ライン**の週次キャップ。導入週テンプレは `next-actions.md` §P3-5 Step5-4）。**スナップショットのみ**残す場合は `--no-fail-on-check`（[`local_ops_closure_batch_20260411.md`](../analysis/evidence/local_ops_closure_batch_20260411.md) §3）
 5. [ ] 継続・保留・巻き戻しの判断を `docs/analysis/evidence/` の既存メモに追記するか、本書の rollback 表近傍に 1 行メモする
 
 ```bash
@@ -246,7 +265,7 @@ uv run task analysis:run-weekly-pipeline -- \
 
 ### P3（研究）
 
-- `P3-3`: 30+ オッズ帯スリッページ再調整（**進行中**・データ駆動）。証跡の起点: `docs/analysis/evidence/phase45/slippage-30plus-recalibration-20260330.md`。コマンド索引は本書「詳細実験コマンド索引」の `analyze_slippage.py` を参照する
+- `P3-3`: **30+ オッズ帯スリッページ再調整（トラック完了・2026-04-11）**。主レーン week_only 監査 w11–w14 を統合し `calibrate-band-slippage` で再評価、`30+` は **`0.03` 維持**（母数不足）。証跡: `docs/analysis/evidence/phase45/slippage-30plus-recalibration-20260330.md` §6。帯別以外の切り口では `analyze_slippage.py`（本書「詳細実験コマンド索引」）を参照する
 - `P3-4`: 全カラム探索 **第2波バッチは完了**（2026-03-31 実施）。**結論**: shadow では主系との差分がほぼなく、13 週比較では再現性不足のため**主系昇格は保留・現状維持**とする。詳細は本書「詳細実施ログ」**P3-4** および `docs/analysis/evidence/phase45/full-column-wave2-t67-20260331.md`。**再開**は新仮説・特徴・週レンジ・合議で別途切り出す
 - `P3-5`: **運用採用ラインは完了**（`teacher_aux_blend + dynamic weight` の週次接続・監査は **P3-6 完了**に含む）。**当初スコープの「単一モデルで primary 相当を全面再現」**は未達であり、pure-student 純化は **No-Go** とした。**補助分類器依存の追加削減**は任意の研究ペンディング（詳細ログは本書 **P3-5**、`docs/analysis/evidence/archive/next-actions.md` §P3-5）
 - `P3-6`: 可変重み + 監査強化（完了）
@@ -303,6 +322,7 @@ uv run task analysis:run-weekly-pipeline -- \
 
 ## 現在地サマリ（2026-04-11 更新）
 
+- **プロダクト計画 M1〜M3・M5** は **マイルストーン完了**（O1〜O3・O5）と証跡化した（[`m1_m5_product_ops_milestone_closure_20260411.md`](../analysis/evidence/m1_m5_product_ops_milestone_closure_20260411.md)）。週次運用自体は P0 / P1 で継続する。**T3-5** は変更時の文書同期義務であり単発クローズしない（同証跡 §7）
 - 第1段（Stage1）は本番反映・推論バンドル化・整合テストを完了済みである
 - 第2段（メタ）は `rollback_*_streak` 2段階化後、`shrink` 運用で継続監視中である
 - **券種別校正**: 単勝・複勝・ワイド・馬連・馬単・三連複・三連単は Phase 1〜3 と a4-compare を完了し本番反映済みである。**API・ポートフォリオは 8 `BetType` に枠連を含み、本番 `best_portfolio_config.toml` で枠連の生重みを採用済み**（2026-04-11）。枠連の契約・実装英覧は `api-and-data-contract.md` **§5.3**・**§5.3.2**
@@ -506,6 +526,8 @@ uv run task analysis:export-settlement-payouts-supplement -- \
 
 ## 証跡リンク（転記統合）
 
+- `docs/analysis/evidence/m1_m5_product_ops_milestone_closure_20260411.md`（M1〜M3・M5 マイルストーン完了・T3-5 位置づけ）
+- `docs/analysis/evidence/local_ops_closure_batch_20260411.md`（オフライン: `mvp_weekly_summary`・guardrails `--no-fail-on-check`）
 - `docs/analysis/evidence/phase45/slippage-30plus-recalibration-20260330.md`（P3-3）
 - `docs/analysis/evidence/phase45/full-column-wave2-t67-20260331.md`（P3-4）
 - `docs/analysis/evidence/p2-8-completion-check-20260331.md`

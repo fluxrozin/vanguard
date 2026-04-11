@@ -158,6 +158,8 @@ DoD:
 3. ジョブ状態復元が機能する
 4. API 契約と UI 型定義が一致する
 
+マイルストーン完了の対応表（O5 根拠）: [`m1_m5_product_ops_milestone_closure_20260411.md`](../analysis/evidence/m1_m5_product_ops_milestone_closure_20260411.md) §6.1
+
 ### 7.7 技術選定比較（転記要約）
 
 評価基準:

@@ -48,8 +48,8 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--min-n-bets-ratio",
         type=float,
-        default=0.8,
-        help="n_bets 比率(候補/primary)の下限",
+        default=0.5,
+        help="n_bets 比率(候補/primary)の週次平均の下限(P3-6・Step5-4 テンプレと整合。厳格線は 0.8 等を明示指定)",
     )
     parser.add_argument(
         "--max-no-bet-rate-delta",
@@ -97,6 +97,11 @@ def _parse_args() -> argparse.Namespace:
         help="shadow 側 single_race_opt_monitoring.selector_mode の期待値。空文字で無効。",
     )
     parser.add_argument("--output-json", required=True, help="検証結果 JSON の出力先")
+    parser.add_argument(
+        "--no-fail-on-check",
+        action="store_true",
+        help="overall_ok=false でも終了コード 0 で終了する (監査 JSON のみ残す)",
+    )
     return parser.parse_args()
 
 
@@ -359,7 +364,7 @@ def main() -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     logger.info("single_race_opt shadow guardrail 検証結果を出力", output_path=str(output_path), overall_ok=overall_ok)
-    if not overall_ok:
+    if not overall_ok and not bool(args.no_fail_on_check):
         msg = "single_race_opt shadow guardrail 検証に失敗した"
         raise RuntimeError(msg)
 
