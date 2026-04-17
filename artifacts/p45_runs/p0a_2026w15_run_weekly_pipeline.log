@@ -1,0 +1,147 @@
+2026-04-16 02:11:13 [info     ] 再学習段 R4 週次パイプライン開始 (T3-3)      confirmed_odds_source=/home/aoki/projects/vanguard/artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w15_test_end_20260412.csv phase=R4 portfolio_config_path=/home/aoki/projects/vanguard/artifacts/portfolio_opt/best_portfolio_config.toml run_config_path=/home/aoki/projects/vanguard/configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml shadow_config_paths=['/home/aoki/projects/vanguard/configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml'] week_label=2026w15
+2026-04-16 02:11:13 [info     ] 週次事前チェックを通過                    input_path=artifacts/meta_dataset/p44_c02_adoption/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003_meta_dataset.csv matched_rows=1045 week_label=2026w15
+2026-04-16 02:11:13 [info     ] コマンド実行                         command='uv run task analysis:meta-model-run -- --config configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml'
+2026-04-16 02:11:49 [info     ] コマンド出力                         stdout="2026-04-16 02:11:15 [info     ] 再学習段 R3 入出力パス (T3-3)           config_path=/home/aoki/projects/vanguard/configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml meta_input_csv=/home/aoki/projects/vanguard/artifacts/meta_dataset/p44_c02_adoption/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003_meta_dataset.csv output_root=/home/aoki/projects/vanguard/artifacts/meta_model phase=R3 run_name=meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13 test_end=2026-04-12\n2026-04-16 02:11:15 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10\n2026-04-16 02:11:21 [debug    ] DB 接続を閉じた\n2026-04-16 02:11:23 [info     ] コメントEmbeddingを結合               coverage=99.98% n_embeddings=61844 n_rows=61387 target_columns=['kb_training_brief']\n2026-04-16 02:11:41 [info     ] 再学習段 R3 実行ディレクトリ確定 (T3-3)      phase=R3 predictions_meta_csv=/home/aoki/projects/vanguard/artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260416-021115/predictions_meta.csv run_dir=/home/aoki/projects/vanguard/artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260416-021115 run_meta_json=/home/aoki/projects/vanguard/artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260416-021115/run_meta.json\n2026-04-16 02:11:49 [info     ] メタモデルラン完了                      run_dir=artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260416-021115"
+2026-04-16 02:11:49 [info     ] コマンド実行                         command='uv run task analysis:filter-weekly-predictions -- --week-label 2026w15 --input-path artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260416-021115/predictions_meta.csv --output-path artifacts/monitoring/mvp_weekly/2026w15_predictions_meta_week.csv'
+2026-04-16 02:11:50 [info     ] コマンド出力                         stdout='2026-04-16 02:11:49 [info     ] 週次 predictions 抽出が完了           input_rows=9437 output_path=artifacts/monitoring/mvp_weekly/2026w15_predictions_meta_week.csv output_rows=1045 week_end=2026-04-12 week_start=2026-04-06'
+2026-04-16 02:11:50 [info     ] コマンド実行                         command='uv run task analysis:build-confirmed-odds-source -- --predictions-path artifacts/monitoring/mvp_weekly/2026w15_predictions_meta_week.csv --output-path artifacts/correction_factor/weekly/confirmed_source_2026w15_auto.csv --base-confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w15_test_end_20260412.csv'
+2026-04-16 02:11:50 [info     ] コマンド出力                         stdout='2026-04-16 02:11:50 [info     ] 週次確定オッズソース生成が完了                input_predictions_rows=1045 missing_after=0 output_path=artifacts/correction_factor/weekly/confirmed_source_2026w15_auto.csv output_rows=1045'
+2026-04-16 02:11:50 [info     ] コマンド実行                         command='uv run task analysis:estimate-correction -- --predictions-path artifacts/monitoring/mvp_weekly/2026w15_predictions_meta_week.csv --confirmed-odds-source artifacts/correction_factor/weekly/confirmed_source_2026w15_auto.csv --threshold -0.6913088396024815 --trigger-mode race_top1 --trigger-topk 1 --trigger-daily-top-ratio 0.05 --max-bets-per-race 1 --slippage-rate 0.03 --min-odds 5.0 --max-odds 43.0 --run-name correction_factor_2026w15_week_only'
+2026-04-16 02:11:51 [info     ] コマンド出力                         stdout='2026-04-16 02:11:51 [info     ] 補正係数推定が完了                      correction_factor=1.0309278350515465 run_dir=artifacts/correction_factor/correction_factor_2026w15_week_only/20260416-021151'
+2026-04-16 02:11:51 [info     ] コマンド実行                         command='uv run task analysis:calibrate-band-slippage -- --audit-path artifacts/correction_factor/weekly/slippage_band_audit_20260416.csv --run-name-regex .* --output-path artifacts/correction_factor/weekly/band_slippage_calibration_2026w15.json'
+2026-04-16 02:11:52 [info     ] コマンド出力                         stdout="2026-04-16 02:11:52 [info     ] 帯域別スリッページ率の暫定推奨を出力             output_path=artifacts/correction_factor/weekly/band_slippage_calibration_2026w15.json recommended_rates={'3.5-10': 0.03, '10-30': 0.03, '30+': 0.03}"
+2026-04-16 02:11:52 [info     ] 帯域別スリッページキャリブレーション完了           output_path=artifacts/correction_factor/weekly/band_slippage_calibration_2026w15.json variant=primary
+2026-04-16 02:11:52 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-04-16 02:11:52 [debug    ] DB 接続を閉じた
+2026-04-16 02:11:52 [info     ] 出走馬データをロード                     end_date=2026-04-12 races=72 rows=1045 start_date=2026-04-11
+2026-04-16 02:11:52 [info     ] 券種別処理向け予測データ補完を完了              odds_missing=0 post_final_position_missing=0 predictions_path=artifacts/monitoring/mvp_weekly/2026w15_predictions_meta_week.csv rows=1045
+2026-04-16 02:11:52 [info     ] 券種校正モデルをロード                    models_dir=models
+2026-04-16 02:11:52 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-04-16 02:11:53 [debug    ] DB 接続を閉じた
+2026-04-16 02:11:53 [info     ] 枠連オッズ(odds.quinella_bracket)をロード end_date=2026-04-12 rows=2422 start_date=2026-04-11
+2026-04-16 02:11:53 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:53 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:53 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:53 [info     ] MILP 最適化完了                     n_selected=2 total_bet=200
+2026-04-16 02:11:53 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:53 [info     ] MILP 最適化完了                     n_selected=2 total_bet=200
+2026-04-16 02:11:53 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:53 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:53 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:53 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:53 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:53 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:53 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:53 [info     ] MILP 最適化完了                     n_selected=2 total_bet=200
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=2 total_bet=200
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=2 total_bet=200
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=2 total_bet=200
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:55 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:55 [info     ] MILP 最適化完了                     n_selected=2 total_bet=200
+2026-04-16 02:11:55 [info     ] MILP 最適化完了                     n_selected=2 total_bet=200
+2026-04-16 02:11:55 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:55 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:55 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:55 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:55 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:55 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:55 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:55 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:55 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:55 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:55 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:55 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:55 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:55 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:55 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:56 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:56 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:56 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:56 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:56 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:56 [info     ] MILP 最適化完了                     n_selected=2 total_bet=200
+2026-04-16 02:11:56 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:56 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:56 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:56 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:56 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:56 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:56 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:56 [info     ] MILP 最適化完了                     n_selected=1 total_bet=100
+2026-04-16 02:11:56 [info     ] 券種別ベット明細を出力                    n_tickets=76 path=artifacts/monitoring/mvp_weekly/2026w15_portfolio_bets.csv
+2026-04-16 02:11:56 [info     ] 券種別レース判定を出力                    n_rows=72 path=artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260416-021115/race_decision.csv
+2026-04-16 02:11:56 [info     ] 券種別メトリクスを出力                    metrics_by_bet_type={'exacta': {'n_bets': 67, 'n_hits': 1, 'hit_rate': 0.014925373134328358, 'total_bet': 6700, 'total_return': 6812, 'total_profit': 112, 'roi': 1.0167164179104478}, 'win': {'n_bets': 9, 'n_hits': 2, 'hit_rate': 0.2222222222222222, 'total_bet': 900, 'total_return': 1532, 'total_profit': 632, 'roi': 1.7022222222222223}} n_bets_total=76 path=artifacts/monitoring/mvp_weekly/2026w15_metrics_by_bet_type.json skip_rate=0.06944444444444445
+2026-04-16 02:11:56 [info     ] run_meta へ券種別共通指標を同期           run_meta_path=artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260416-021115/run_meta.json
+2026-04-16 02:11:56 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-04-16 02:11:57 [debug    ] DB 接続を閉じた
+2026-04-16 02:11:57 [info     ] ワイド払戻データをロード                   rows=271561
+2026-04-16 02:12:00 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-04-16 02:12:00 [debug    ] DB 接続を閉じた
+2026-04-16 02:12:01 [info     ] 馬連払戻データをロード                    payout_types=['quinella', 'umaren'] rows=90923
+2026-04-16 02:12:01 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-04-16 02:12:01 [debug    ] DB 接続を閉じた
+2026-04-16 02:12:02 [info     ] 馬単払戻データをロード                    payout_types=['exacta', 'umatan'] rows=91013
+2026-04-16 02:12:02 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-04-16 02:12:03 [debug    ] DB 接続を閉じた
+2026-04-16 02:12:04 [info     ] 三連複払戻データをロード                   payout_types=['trio', 'sanrenpuku'] rows=90953
+2026-04-16 02:12:04 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-04-16 02:12:04 [debug    ] DB 接続を閉じた
+2026-04-16 02:12:05 [info     ] 三連単払戻データをロード                   payout_types=['trifecta', 'sanrentan'] rows=75216
+2026-04-16 02:12:05 [info     ] M3校正データセットを保存                  path=artifacts/models/m3_calibration_dataset_latest.csv rows=4018
+2026-04-16 02:12:05 [info     ] 複勝確率校正モデルを学習                   mean_target=0.2076555023923445 n_samples=1045
+2026-04-16 02:12:05 [info     ] 複勝オッズ校正モデルを学習                  n_bins=28 n_hits=217
+2026-04-16 02:12:07 [info     ] ワイド共起係数を校正                     low=2.0 mid=2.0 n_samples={'top3': 49, 'mid': 130, 'low': 39} top3=2.0
+2026-04-16 02:12:08 [info     ] ペア券確率校正モデルを学習                  mean_target=0.031856645097063215 n_samples=4018
+2026-04-16 02:12:08 [info     ] ペア券確率校正モデルを学習                  mean_target=0.015928322548531607 n_samples=4018
+2026-04-16 02:12:08 [info     ] 三連系確率校正モデルを学習                  mean_target=0.014210919970082274 n_samples=4011
+2026-04-16 02:12:08 [info     ] 三連系確率校正モデルを学習                  mean_target=0.002285381866533699 n_samples=24066
+2026-04-16 02:12:08 [info     ] 複勝確率校正モデルを保存                   path=artifacts/models/show_prob_calibrator.joblib
+2026-04-16 02:12:08 [info     ] 馬連確率校正モデルを保存                   path=artifacts/models/quinella_prob_calibrator.joblib
+2026-04-16 02:12:08 [info     ] 馬単確率校正モデルを保存                   path=artifacts/models/exacta_prob_calibrator.joblib
+2026-04-16 02:12:08 [info     ] 複勝オッズ校正モデルを保存                  path=artifacts/models/show_odds_calibrator.joblib
+2026-04-16 02:12:08 [info     ] 馬連オッズ校正モデルを保存                  path=artifacts/models/quinella_odds_calibrator.joblib
+2026-04-16 02:12:08 [info     ] 馬単オッズ校正モデルを保存                  path=artifacts/models/exacta_odds_calibrator.joblib
+2026-04-16 02:12:08 [info     ] 三連複確率校正モデルを保存                  path=artifacts/models/trio_prob_calibrator.joblib
+2026-04-16 02:12:08 [info     ] 三連単確率校正モデルを保存                  path=artifacts/models/trifecta_prob_calibrator.joblib
+2026-04-16 02:12:08 [info     ] 三連複オッズ校正モデルを保存                 path=artifacts/models/trio_odds_calibrator.joblib
+2026-04-16 02:12:08 [info     ] 三連単オッズ校正モデルを保存                 path=artifacts/models/trifecta_odds_calibrator.joblib
+2026-04-16 02:12:08 [info     ] ワイド共起係数を保存                     path=artifacts/models/wide_cooccurrence.json
+2026-04-16 02:12:08 [info     ] 券種別校正モデル再学習を完了                 output_dir=artifacts/models
+2026-04-16 02:12:08 [info     ] コマンド実行                         command='uv run task analysis:mvp-weekly-summary -- --week-label 2026w15 --run-meta-path artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260416-021115/run_meta.json --correction-summary-path artifacts/correction_factor/correction_factor_2026w15_week_only/20260416-021151/summary.json --predictions-path artifacts/monitoring/mvp_weekly/2026w15_predictions_meta_week.csv --cf-ref 1.0 --warn-bet-size-scale 0.5 --count-for-cg1 --metrics-by-bet-type-path artifacts/monitoring/mvp_weekly/2026w15_metrics_by_bet_type.json'
+2026-04-16 02:12:08 [info     ] コマンド出力                         stdout='weekly_summary: artifacts/monitoring/mvp_weekly/2026w15.json\nprogress: artifacts/monitoring/mvp_weekly/progress.json\ncg1_cumulative_n_bets: 298\nlatest_cf_drift_rate: 3.0928%\nlatest_cf_drift_status: ok\nlatest_no_bet_status: ok\nlatest_rollback_status: warn\nlatest_non_stop_streak_weeks: 42\nrecommended_action: shrink\n  exacta: n_bets=67, roi=1.0167, hit_rate=0.0149\n  win: n_bets=9, roi=1.7022, hit_rate=0.2222'
+2026-04-16 02:12:08 [info     ] コマンド実行                         command='uv run task analysis:build-weekly-comparison-report'
+2026-04-16 02:12:08 [info     ] コマンド出力                         stdout='2026-04-16 02:12:08 [info     ] 週次比較レポート生成が完了                  detail_rows=24 output_csv_path=artifacts/monitoring/mvp_weekly/weekly_comparison.csv output_md_path=artifacts/monitoring/mvp_weekly/weekly_comparison.md output_no_bet_detail_csv_path=artifacts/monitoring/mvp_weekly/no_bet_reason_by_type_detail.csv rows=45'
+2026-04-16 02:12:08 [info     ] shadow実行を開始                    config_path=configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml variant_label=shadow_meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13
+2026-04-16 02:12:08 [info     ] コマンド実行                         command='uv run task analysis:meta-model-run -- --config configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml'
+2026-04-16 02:14:46 [info     ] コマンド出力                         stdout="2026-04-16 02:12:09 [info     ] 再学習段 R3 入出力パス (T3-3)           config_path=/home/aoki/projects/vanguard/configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml meta_input_csv=/home/aoki/projects/vanguard/artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds_stepe_w098_w13.csv output_root=/home/aoki/projects/vanguard/artifacts/meta_model phase=R3 run_name=meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13 test_end=2026-04-12\n2026-04-16 02:12:10 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10\n2026-04-16 02:12:17 [debug    ] DB 接続を閉じた\n2026-04-16 02:12:18 [info     ] コメントEmbeddingを結合               coverage=99.98% n_embeddings=61844 n_rows=61387 target_columns=['kb_training_brief']\n2026-04-16 02:14:39 [info     ] 再学習段 R3 実行ディレクトリ確定 (T3-3)      phase=R3 predictions_meta_csv=/home/aoki/projects/vanguard/artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13/20260416-021209/predictions_meta.csv run_dir=/home/aoki/projects/vanguard/artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13/20260416-021209 run_meta_json=/home/aoki/projects/vanguard/artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13/20260416-021209/run_meta.json\n2026-04-16 02:14:46 [info     ] メタモデルラン完了                      run_dir=artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13/20260416-021209"
+2026-04-16 02:14:46 [info     ] コマンド実行                         command='uv run task analysis:filter-weekly-predictions -- --week-label 2026w15 --input-path artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13/20260416-021209/predictions_meta.csv --output-path artifacts/monitoring/mvp_weekly/2026w15_predictions_meta_week_shadow_meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.csv'
+2026-04-16 02:14:47 [info     ] コマンド出力                         stdout='2026-04-16 02:14:47 [info     ] 週次 predictions 抽出が完了           input_rows=9437 output_path=artifacts/monitoring/mvp_weekly/2026w15_predictions_meta_week_shadow_meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.csv output_rows=1045 week_end=2026-04-12 week_start=2026-04-06'
+2026-04-16 02:14:47 [info     ] コマンド実行                         command='uv run task analysis:build-confirmed-odds-source -- --predictions-path artifacts/monitoring/mvp_weekly/2026w15_predictions_meta_week_shadow_meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.csv --output-path artifacts/correction_factor/weekly/confirmed_source_2026w15_auto_shadow_meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.csv --base-confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w15_test_end_20260412.csv'
+2026-04-16 02:14:47 [info     ] コマンド出力                         stdout='2026-04-16 02:14:47 [info     ] 週次確定オッズソース生成が完了                input_predictions_rows=1045 missing_after=0 output_path=artifacts/correction_factor/weekly/confirmed_source_2026w15_auto_shadow_meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.csv output_rows=1045'
+2026-04-16 02:14:47 [info     ] コマンド実行                         command='uv run task analysis:estimate-correction -- --predictions-path artifacts/monitoring/mvp_weekly/2026w15_predictions_meta_week_shadow_meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.csv --confirmed-odds-source artifacts/correction_factor/weekly/confirmed_source_2026w15_auto_shadow_meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.csv --threshold -0.6913088396024815 --trigger-mode race_top1 --trigger-topk 1 --trigger-daily-top-ratio 0.05 --max-bets-per-race 1 --slippage-rate 0.03 --min-odds 5.0 --max-odds 43.0 --run-name correction_factor_2026w15_week_only_shadow_meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13'
+2026-04-16 02:14:49 [info     ] コマンド出力                         stdout='2026-04-16 02:14:48 [info     ] 補正係数推定が完了                      correction_factor=1.0309278350515465 run_dir=artifacts/correction_factor/correction_factor_2026w15_week_only_shadow_meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13/20260416-021448'
+2026-04-16 02:14:49 [info     ] コマンド実行                         command='uv run task analysis:calibrate-band-slippage -- --audit-path artifacts/correction_factor/weekly/slippage_band_audit_20260416.csv --run-name-regex .* --output-path artifacts/correction_factor/weekly/band_slippage_calibration_2026w15_shadow_meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.json'
+2026-04-16 02:14:49 [info     ] コマンド出力                         stdout="2026-04-16 02:14:49 [info     ] 帯域別スリッページ率の暫定推奨を出力             output_path=artifacts/correction_factor/weekly/band_slippage_calibration_2026w15_shadow_meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.json recommended_rates={'3.5-10': 0.03, '10-30': 0.03, '30+': 0.03}"
+2026-04-16 02:14:49 [info     ] 帯域別スリッページキャリブレーション完了           output_path=artifacts/correction_factor/weekly/band_slippage_calibration_2026w15_shadow_meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.json variant=shadow_meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13
+2026-04-16 02:14:49 [info     ] コマンド実行                         command='uv run task analysis:build-shadow-weekly-comparison-report'
+2026-04-16 02:14:49 [info     ] コマンド出力                         stdout='2026-04-16 02:14:49 [info     ] shadow比較週次レポートを生成              detail_rows=28 input_dir=artifacts/monitoring/mvp_weekly/shadow_comparison output_detail_csv_path=artifacts/monitoring/mvp_weekly/shadow_comparison/detail_all_weeks.csv output_summary_csv_path=artifacts/monitoring/mvp_weekly/shadow_comparison/summary.csv output_summary_md_path=artifacts/monitoring/mvp_weekly/shadow_comparison/summary.md summary_rows=2'
+2026-04-16 02:14:49 [info     ] shadow比較レポートを出力                csv_path=artifacts/monitoring/mvp_weekly/shadow_comparison/2026w15_shadow_comparison.csv md_path=artifacts/monitoring/mvp_weekly/shadow_comparison/2026w15_shadow_comparison.md variants=2
+2026-04-16 02:14:49 [info     ] 週次パイプラインが完了                    confirmed_week_path=artifacts/correction_factor/weekly/confirmed_source_2026w15_auto.csv correction_summary_path=artifacts/correction_factor/correction_factor_2026w15_week_only/20260416-021151/summary.json count_for_cg1=True operation_approval_audit_path=artifacts/monitoring/mvp_weekly/operation_approval/2026w15.json predictions_week_path=artifacts/monitoring/mvp_weekly/2026w15_predictions_meta_week.csv run_meta_path=artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260416-021115/run_meta.json shadow_report_csv=artifacts/monitoring/mvp_weekly/shadow_comparison/2026w15_shadow_comparison.csv shadow_report_md=artifacts/monitoring/mvp_weekly/shadow_comparison/2026w15_shadow_comparison.md stage2_feature_ab_decision_path= week_label=2026w15

@@ -1,0 +1,64 @@
+{
+  "run_name": "unified_opt_best_t67_fsd21_3leg_w098_s070",
+  "seed": 42,
+  "period": {
+    "train_start": "2023-04-01",
+    "train_end": "2024-10-31",
+    "test_start": "2025-01-01",
+    "test_end": "2026-04-12",
+    "fold_size_days": 21
+  },
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-04-17T01:32:47.526805",
+  "finished_at": "2026-04-17T01:44:52.928147",
+  "config_path": "/home/aoki/projects/vanguard/configs/backtest/generated_ensemble_three_leg/unified_opt_best_t67_fsd21_3leg_w098_s070.toml",
+  "decision": "FAIL",
+  "reasons": [
+    "ROI不足: 1.011 < 1.030"
+  ],
+  "estimated_live_alpha": 0.9,
+  "break_even_alpha": null,
+  "safety_margin_alpha": null,
+  "top_features": {
+    "log_odds": 545.0,
+    "implied_prob": 429.6666666666667,
+    "te_trainer_cd": 234.2,
+    "te_jockey_cd": 131.86666666666667,
+    "extra_eval_vs_market": 120.46666666666667,
+    "extra_eval_x_odds_rank": 111.26666666666667,
+    "popularity": 99.4,
+    "bracket_position_ratio": 76.8,
+    "odds_rank_ratio": 76.6,
+    "avg_speed_3r": 76.4
+  },
+  "roi_proxy_weighting": {
+    "mode": "none",
+    "max_odds_clip": 30.0,
+    "normalize_weights": true
+  },
+  "ranking_aux": {
+    "mode": "blend",
+    "weight": 0.06521
+  },
+  "regime_decision": {
+    "enabled": true,
+    "lookback_months": 3,
+    "regime_score": 25.0,
+    "suggested_mode": "offseason_lowrisk",
+    "window_start": "2026-01-13",
+    "window_end": "2026-04-12",
+    "threshold_winter_highev_min_score": 70.0,
+    "threshold_neutral_min_score": 45.0
+  },
+  "strategy_scenario_grid": {
+    "bet_types": [
+      "win"
+    ],
+    "ev_thresholds": [
+      0.3
+    ],
+    "odds_slippage_rates": [
+      0.03
+    ]
+  }
+}

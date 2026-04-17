@@ -17,7 +17,7 @@
 - 調教タイム系特徴量
 - 実ブローカ発注 API
 
-## 現在地（2026-04-11 更新）
+## 現在地（2026-04-16 更新）
 
 ### サマリ
 
@@ -39,12 +39,13 @@
 7. 単体レース実験の **期待対実現・連系決済**は `optimization-design.md` §6.3、`analysis:export-settlement-payouts-supplement`、および `analysis:single-race-opt-experiments` の `--with-settlement` / `--settlement-payouts-csv` に集約した
 8. **新週待機中 (P0-B)** の手順・rollback 表・任意方針は `execution-backlog.md` の P0-B 節に集約した（`status_snapshots/` の README 参照）
 9. **枠連の本番ポートフォリオ採用（2026-04-11）**: `artifacts/portfolio_opt/best_portfolio_config.toml` に **`w_frame_quinella > 0`** 等を反映。契約・進捗の英覧は `docs/spec/api-and-data-contract.md` **§5.3**、タスク正本は `docs/spec/future-work-track.md` **§4**。**API** は `_portfolio_params_cache` のため **設定変更後は再起動**が必要な場合がある（`feature-selection-protocol.md` §3.4 E）
+10. **新週到達軽確認（2026-04-16）**: DB `load_race_entries` にて **ISO 週 2026w16（2026-04-13〜19）は 0 行**（未到達）。主レーン用 c02 メタ CSV の **`race_date` 最大は 2026-04-12**。**2026w16 の P0-A** はデータ到達後に `execution-backlog.md` P0-B.1 の鎖を実施する（証跡: [`p26_week_arrival_probe_20260416.md`](../analysis/evidence/p26_week_arrival_probe_20260416.md)）
 
 ### 残タスク（優先度順の目安）
 
 直近キューの正本は `docs/guide/execution-backlog.md` とする。ここでは戦略レベルの抜けのみ列挙する。
 
-1. **新週到達後**: `2026w14` 以降で `confirmed_odds` の追記要否、週次パイプライン再実行、`recommended_action` / `rollback_reason` の確認
+1. **新週到達後**: **現在テンプレは 2026w16**（`execution-backlog.md` P0-B.1）。DB・メタ CSV に当該週が現れたあと、`confirmed_odds` の追記要否、週次パイプライン（必要なら `test_end` 延長鎖）、`recommended_action` / `rollback_reason` の確認
 2. **任意・仕様（記録済み）**: 補正係数 NaN 週は **補正対象外**・前週の暗黙適用禁止を既定とする（`execution-backlog.md` P0-B.3、`operations-guide.md` §3.7.1）
 3. **任意・監査（記録済み）**: ゲート付き shadow は **必要時のみ**（設定変更後・新週初回・調査時）。平常は軽量監査（`execution-backlog.md` P0-B.3）
 4. **P2/P3 の正本整理（2026-04-11）**: **P2-6 完了**。**P2-7** は Step5（運用証跡）のみ残す（`execution-backlog.md` **P2-7.1**）。**P3-4** は第2波バッチ完了・主系据え置き。**P3-5** の運用採用は **P3-6 まで完了**、単一モデル純化は任意。**P3-3** は **30+ 帯 `0.03` 維持でトラック完了**（`slippage-30plus-recalibration-20260330.md` §6）

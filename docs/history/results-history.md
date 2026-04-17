@@ -315,3 +315,28 @@ slippage 感度の評価グリッド:
 1. 数値・ログの詳細: `docs/guide/execution-backlog.md`（特に「現在地サマリ」「2026-04 追補」）
 2. 戦略上の位置づけ: `docs/guide/strategy-and-roadmap.md` の「現在地」
 3. 実験個票: `docs/analysis/evidence/**`
+
+### 6.9 多週 shadow と Step5（milp）監査（2026-04-16）
+
+| 項目           | 要約                                                                                                                                                                                                                                                                                                                                                                                                 |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 多週 shadow    | **2026w06〜w15**（10 週）を `analysis:run-weekly-shadow-batch` で再集計。出力は `artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w06_w15_audit_20260416/`。確定オッズベースは `full_confirmed_odds_p0a_2026w15_test_end_20260412.csv`。ログは `artifacts/p45_runs/shadow_batch_2026w06_w15_20260416.log`                                                                                  |
+| Step5（milp）  | **2026w15** に対し `run-weekly-pipeline` を **`--single-race-selector-mode milp`** で試行。`mvp_weekly/2026w15.json` 上で `selector_mode=milp` を確認後、`validate-single-race-shadow-guardrails` を **greedy スナップショット対 milp 後**で 2 通り（週範囲 w06〜w15・w15 のみ selector 期待）実行し **`overall_ok=true`**（JSON は `artifacts/p45_runs/validate_single_race_milp_*_20260416.json`） |
+| 運用正本の扱い | 試行後 **`progress.json` と `2026w15.json` は greedy 実行前バックアップで復元**のうえ、**milp なしの `run-weekly-pipeline`（2026w15）を再実行**して週次 CSV・`run_meta` 参照を greedy と整合（`single_race_opt_monitoring.selector_mode` は空文字で確認）                                                                                                                                            |
+| 証跡           | [`step5_shadow_milp_audit_20260416.md`](../analysis/evidence/step5_shadow_milp_audit_20260416.md)                                                                                                                                                                                                                                                                                                    |
+
+### 6.10 新週到達軽確認・P2-7.1 項 3 補足（2026-04-16）
+
+| 項目             | 要約                                                                                                                                                                                                                                                                               |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026w16 未到達   | DB に **2026-04-13〜19** の出走行 **なし**（0 行）。c02 メタ CSV の **`race_date` 最大 2026-04-12**。**P0-A（2026w16）は未実施**でよい（`execution-backlog.md` M6 フォロー・証跡 [`p26_week_arrival_probe_20260416.md`](../analysis/evidence/p26_week_arrival_probe_20260416.md)） |
+| P2-7.1 項 3 補足 | API 再起動後、開発ホストでは HTTP 未到達のため **サービス層**で single_race プリセット／UI 上書きを読取り記録（[`p27_item3_single_race_service_readiness_20260416.md`](../analysis/evidence/p27_item3_single_race_service_readiness_20260416.md)）                                 |
+| 正本同期（T3-5） | 運用状況の差分を **`strategy-and-roadmap.md` 現在地**・本書 §6・`execution-backlog.md` M6 に反映した（券種・指標の仕様変更はなし）                                                                                                                                                 |
+
+### 6.11 3 脚オフライン（Stage B 本番相当グリッド・2026-04-17）
+
+| 項目       | 要約                                                                                                                                                                                                                                |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 前提       | Stage B 1×1（**2026-04-16**）で PASS だった **6 セル**のみ、`generate_ensemble_three_leg_profitability_configs.py --only-run-names` で TOML 生成後、`run_ensemble_three_leg_pipeline.py --steps phase2` を実行                      |
+| 結果サマリ | **`unified_opt_best_t67_fsd21_3leg_w090_s030` のみ PASS**。他 5 セルはいずれも **`min_bets` 未満（101〜106 件）**で FAIL（`run_meta.json` の `reasons`）。ログ: `artifacts/logs/ensemble_three_leg_pass_full_strategy_20260417.log` |
+| 証跡の正本 | [`p41_three_leg_backtest_plan_20260411.md`](../analysis/evidence/p41_three_leg_backtest_plan_20260411.md) §5.1（表に `run_dir` まで記載）。§5.2 は 1×1 全格子の参照                                                                 |
