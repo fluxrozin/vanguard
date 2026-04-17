@@ -54,6 +54,11 @@
 - **完了定義**: §3.2 の **T1-1〜T1-8** に加え、**合成比率の探索**を **オフライン**（`[model]` の `ensemble_*` を変えた `profitability_runner`、および必要に応じ `scripts/screening_ensemble.py`）で実施する**手順が正本化されている**状態をもって **P4-1 トラック完了**とする。詳細・コマンド索引は [`p41_p4_1_track_closure_20260411.md`](../analysis/evidence/p41_p4_1_track_closure_20260411.md) を参照する。
 - **スコープ外（本トラックでは完了としない）**: **週次パイプライン上の比率自動セレクタ**（本番での週ごとの重み自動切替）。必要なら **M6-1 の第二イテレーション**または新バックログ項目で設計する（T1-7 とセットで別途合議が前提である）。
 
+### 3.4 任意研究: 3 脚オフライン大規模バックテスト
+
+- **状態**: **2026-04-16** Stage A + Stage B（戦略 1×1・21 セル）を実走済み。**2026-04-17** Stage B 1×1 で PASS の 6 セルについて **本番相当 `[strategy]` グリッド**の `profitability_runner` まで **完走**した（`EXIT_CODE:0`・結果表は [`p41_three_leg_backtest_plan_20260411.md`](../analysis/evidence/p41_three_leg_backtest_plan_20260411.md) §5.1）。**残作業（すべて任意・合議）**: 本番 `[model]` 反映、2 脚対照、フェーズ 3（OOF スタッキング等・計画書 §3）。
+- **索引**: `docs/guide/execution-backlog.md` の M6 フォロー。
+
 ---
 
 ## 4. トラック 2（P4-2）: 8 券種中心の推奨システム

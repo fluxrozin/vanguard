@@ -1,0 +1,57 @@
+{
+  "conservative": {
+    "max_bet_per_race": 1800,
+    "max_tickets_total": 4,
+    "max_tickets_per_bet_type": 3,
+    "min_expected_return_index": 1.06,
+    "max_share_per_bet_type": 0.5,
+    "min_total_expected_profit_jpy": 100,
+    "cover_pass_enabled": false,
+    "cover_pass_extra_budget_jpy": 0,
+    "objective_or_hit_weight": 3520.0
+  },
+  "standard": {
+    "max_bet_per_race": 3000,
+    "max_tickets_total": 6,
+    "max_tickets_per_bet_type": 4,
+    "min_expected_return_index": 1.03,
+    "max_share_per_bet_type": 0.6,
+    "min_total_expected_profit_jpy": 0,
+    "cover_pass_enabled": false,
+    "cover_pass_extra_budget_jpy": 0,
+    "objective_or_hit_weight": 3520.0
+  },
+  "diversify": {
+    "max_bet_per_race": 3000,
+    "max_tickets_total": 6,
+    "max_tickets_per_bet_type": 4,
+    "min_expected_return_index": 1.03,
+    "max_share_per_bet_type": 0.6,
+    "min_total_expected_profit_jpy": 0,
+    "cover_pass_enabled": true,
+    "cover_pass_extra_budget_jpy": 1000,
+    "objective_or_hit_weight": 3520.0
+  },
+  "aggressive": {
+    "max_bet_per_race": 4800,
+    "max_tickets_total": 9,
+    "max_tickets_per_bet_type": 6,
+    "min_expected_return_index": 1.01,
+    "max_share_per_bet_type": 0.75,
+    "min_total_expected_profit_jpy": 0,
+    "cover_pass_enabled": false,
+    "cover_pass_extra_budget_jpy": 0,
+    "objective_or_hit_weight": 3520.0
+  },
+  "gamble": {
+    "max_bet_per_race": 5000,
+    "max_tickets_total": 20,
+    "max_tickets_per_bet_type": 20,
+    "min_expected_return_index": 1.0,
+    "max_share_per_bet_type": 0.95,
+    "min_total_expected_profit_jpy": 0,
+    "cover_pass_enabled": false,
+    "cover_pass_extra_budget_jpy": 0,
+    "objective_or_hit_weight": 3520.0
+  }
+}

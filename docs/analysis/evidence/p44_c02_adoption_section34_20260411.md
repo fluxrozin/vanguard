@@ -74,7 +74,7 @@ uv run python scripts/p44_run_ablation_meta_chain.py \
 - [x] **c02 `predictions` キー整合**:  
        `uv run python scripts/export_confirmed_odds_for_predictions.py --predictions-path artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003/20260411-052200/predictions.csv --output-path artifacts/confirmed_odds/full_confirmed_odds_c02_p44_adoption_20260411_test_end_20260405.csv --strict`  
        → **`missing_keys=0`**（**2026-04-11**）。
-- [ ] **P0-A（新週到達後）**: 本番レーン更新後は `execution-backlog.md` のテンプレに従い **手動**で実施する。
+- [x] **P0-A（新週到達後）**: **2026w15** を `execution-backlog.md` の「P0-A 実施記録（2026w15）」に記録（2026-04-16）。
 
 ## G. 文書・変更管理
 

@@ -52,6 +52,18 @@ _P45_CONFIGS = (
 )
 
 
+def test_ensemble_three_leg_phase0_profitability_toml_loads() -> None:
+    """P4-1 フォロー: 3 脚フェーズ 0 スモーク TOML が load_config 可能であること."""
+    rel = "configs/backtest/ensemble_three_leg/unified_opt_best_t67_fsd21_three_leg_phase0_w090_s050.toml"
+    path = _REPO_ROOT / rel
+    cfg = load_config(path)
+    assert cfg.run.name == "unified_opt_best_t67_fsd21_three_leg_phase0_w090_s050"
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ensemble_lgbm_weight == pytest.approx(0.9)
+    assert cfg.model.ensemble_catboost_share_of_secondary == pytest.approx(0.5)
+
+
 @pytest.mark.parametrize("relative_path", _P45_CONFIGS)
 def test_p45_profitability_toml_loads(relative_path: str) -> None:
     path = _REPO_ROOT / relative_path

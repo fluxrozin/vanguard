@@ -12,11 +12,11 @@
 
 ## 2. 実行入口（オフライン比率スクリーニング）
 
-| 手段                                                  | コマンド / モジュール                                                                                                      |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| LGBM 重みグリッド（CatBoost 2 脚・Walk-Forward 簡易） | `uv run task analysis:screening-ensemble`（`scripts/screening_ensemble.py`）                                               |
-| 本番相当・シナリオ集約                                | `uv run python -m vanguard.analysis.profitability_runner --config <TOML> --output-root ...`（`ensemble_*` を TOML で変更） |
-| Stage1 周辺の再最適化                                 | `uv run task analysis:model-reopt`（別目的だが `[model]` 探索の先例）                                                      |
+| 手段                                                                              | コマンド / モジュール                                                                                                               |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| LGBM 重みグリッド（Walk-Forward 簡易・2 脚既定 / **3 脚は `--include-xgboost`**） | `uv run task analysis:screening-ensemble`（`scripts/screening_ensemble.py`。3 脚例は `p41_three_leg_backtest_plan_20260411.md` §3） |
+| 本番相当・シナリオ集約                                                            | `uv run python -m vanguard.analysis.profitability_runner --config <TOML> --output-root ...`（`ensemble_*` を TOML で変更）          |
+| Stage1 周辺の再最適化                                                             | `uv run task analysis:model-reopt`（別目的だが `[model]` 探索の先例）                                                               |
 
 ## 3. 主要証跡（T1-x）
 
