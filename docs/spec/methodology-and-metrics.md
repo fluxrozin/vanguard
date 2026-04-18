@@ -132,7 +132,7 @@
 
 ### 5.4 sklearn 参照選択子 (補助・任意)
 
-**意図**: L1 ロジスティック・RFE (RandomForest 基準) ・`boruta` パッケージの BorutaPy (RandomForest ベース) を **同一学習窓**で走らせ、列ごとの **投票数 (0〜3)** を出力する。Walk-Forward や単列 ablation の **優先度付け・証跡の裏取り**に使う。
+**意図**: L1 ロジスティック・RFE (RandomForest 基準)・Permutation Importance (`sklearn.inspection.permutation_importance`, RandomForest ベース) を **同一学習窓**で走らせ、列ごとの **投票数 (0〜3)** を出力する。Walk-Forward や単列 ablation の **優先度付け・証跡の裏取り**に使う。
 
 **禁止**: 参照選択子のみを理由に列を本番から **拒否**しない (線形・木の帰納バイアスが LightGBM 本体と異なるため)。
 

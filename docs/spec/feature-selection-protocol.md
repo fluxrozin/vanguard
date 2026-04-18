@@ -185,7 +185,7 @@
 
 1. **木の gain / split 重要度**: 説明・デバッグ用。単独では削除根拠にしない。
 2. **`importance_audit`（permutation / SHAP）**: 監査・候補抽出。fold 横断で安定して弱い列を**削除候補**とする。
-3. **sklearn 参照選択子**（L1 / RFE / Boruta）: `methodology-and-metrics.md` §5.4 に従い、**参照選択子のみを理由に本番拒否しない**。投票は優先度付け用。
+3. **sklearn 参照選択子**（L1 / RFE / Permutation Importance）: `methodology-and-metrics.md` §5.4 に従い、**参照選択子のみを理由に本番拒否しない**。投票は優先度付け用。
 4. **最終採否**: Walk-Forward 上の ablation（列またはグループ）と、§3.1 の運用指標での悪化なしを必須とする。
 
 ---

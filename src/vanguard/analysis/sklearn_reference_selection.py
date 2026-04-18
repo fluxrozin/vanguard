@@ -1,7 +1,7 @@
 """Walk-Forward 外の参照用特徴量スクリーニング: 本採否の補助。
 
-L1 正則化ロジスティック、RFE (RandomForest 基準)、boruta パッケージの BorutaPy
-(RandomForest ベース) を実行する。
+L1 正則化ロジスティック、RFE (RandomForest 基準)、Permutation Importance
+(sklearn.inspection) を実行する。
 
 採否の拒否権には使わず、単列 ablation 等の優先順位付け・証跡裏取りに限定する。
 """
@@ -10,10 +10,10 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-from boruta import BorutaPy
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.feature_selection import RFE
 from sklearn.impute import SimpleImputer
+from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -38,7 +38,7 @@ def compute_reference_selection_table(
     l1_c: float = 1.0,
     rfe_n_features: int = 40,
     rf_n_estimators: int = 200,
-    boruta_max_iter: int = 100,
+    perm_n_repeats: int = 10,
 ) -> pd.DataFrame:
     """参照用の列ごと真偽と投票数を返す.
 
@@ -49,11 +49,11 @@ def compute_reference_selection_table(
         seed: 乱数シード。
         l1_c: L1 ロジスティックの C (逆正則化)。
         rfe_n_features: RFE で最終的に残す特徴数の目標 (実列数を上回らないようクリップ)。
-        rf_n_estimators: RFE および BorutaPy 内 RandomForest の n_estimators。
-        boruta_max_iter: BorutaPy の max_iter (反復上限)。
+        rf_n_estimators: RFE および Permutation Importance 用 RandomForest の n_estimators。
+        perm_n_repeats: Permutation Importance のシャッフル反復回数。
 
     Returns:
-        列: feature_name, lasso_l1_logistic, rfe_rf, boruta_confirmed, vote_count, vote_all_three
+        列: feature_name, lasso_l1_logistic, rfe_rf, perm_imp_selected, vote_count, vote_all_three
     """
     if x_matrix.ndim != 2:
         msg = "x_matrix は2次元配列である必要がある"
@@ -86,7 +86,7 @@ def compute_reference_selection_table(
                 "feature_name",
                 "lasso_l1_logistic",
                 "rfe_rf",
-                "boruta_confirmed",
+                "perm_imp_selected",
                 "vote_count",
                 "vote_all_three",
             ],
@@ -137,25 +137,28 @@ def compute_reference_selection_table(
     rfe.fit(x_use, y_int)
     rfe_sel = rfe.support_
 
-    # --- BorutaPy (boruta パッケージ): support_ が確定採択 ---
-    rf_boruta = RandomForestClassifier(
+    # --- Permutation Importance (sklearn): 平均重要度 > 0 を選択 ---
+    rf_perm = RandomForestClassifier(
         n_estimators=int(rf_n_estimators),
         max_depth=7,
         random_state=seed + 2,
         n_jobs=-1,
         class_weight="balanced_subsample",
     )
-    boruta_selector = BorutaPy(
-        rf_boruta,
-        n_estimators="auto",
-        max_iter=int(boruta_max_iter),
+    rf_perm.fit(x_use, y_int)
+    perm_result = permutation_importance(
+        rf_perm,
+        x_use,
+        y_int,
+        n_repeats=int(perm_n_repeats),
         random_state=seed + 2,
-        verbose=0,
+        n_jobs=-1,
+        scoring="accuracy",
     )
-    boruta_selector.fit(x_use, y_int)
-    boruta_sel = np.asarray(boruta_selector.support_, dtype=bool)
+    perm_mean = np.asarray(perm_result.importances_mean)
+    perm_sel = perm_mean > 0
 
-    votes = l1_sel.astype(np.int8) + rfe_sel.astype(np.int8) + boruta_sel.astype(np.int8)
+    votes = l1_sel.astype(np.int8) + rfe_sel.astype(np.int8) + perm_sel.astype(np.int8)
     all_three = votes == 3
 
     return pd.DataFrame(
@@ -163,7 +166,7 @@ def compute_reference_selection_table(
             "feature_name": names_use,
             "lasso_l1_logistic": l1_sel,
             "rfe_rf": rfe_sel,
-            "boruta_confirmed": boruta_sel,
+            "perm_imp_selected": perm_sel,
             "vote_count": votes.astype(np.int8),
             "vote_all_three": all_three,
         },

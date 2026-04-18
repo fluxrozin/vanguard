@@ -513,9 +513,8 @@ def _append_prev_odds_anomaly_pilot_features(out: pd.DataFrame) -> pd.DataFrame:
     if "prev_odds_anomaly" not in out.columns:
         return out
     extracted = [_extract_prev_odds_anomaly_row(v) for v in out["prev_odds_anomaly"].tolist()]
-    for k in _PREV_ODDS_ANOMALY_PILOT_COLS:
-        out[k] = [row[k] for row in extracted]
-    return out
+    pilot_df = pd.DataFrame(extracted, index=out.index, columns=_PREV_ODDS_ANOMALY_PILOT_COLS)
+    return pd.concat([out, pilot_df], axis=1)
 
 
 def build_features(df: pd.DataFrame) -> pd.DataFrame:

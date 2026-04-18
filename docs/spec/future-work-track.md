@@ -56,7 +56,8 @@
 
 ### 3.4 任意研究: 3 脚オフライン大規模バックテスト
 
-- **状態**: **2026-04-16** Stage A + Stage B（戦略 1×1・21 セル）を実走済み。**2026-04-17** Stage B 1×1 で PASS の 6 セルについて **本番相当 `[strategy]` グリッド**の `profitability_runner` まで **完走**した（`EXIT_CODE:0`・結果表は [`p41_three_leg_backtest_plan_20260411.md`](../analysis/evidence/p41_three_leg_backtest_plan_20260411.md) §5.1）。**残作業（すべて任意・合議）**: 本番 `[model]` 反映、2 脚対照、フェーズ 3（OOF スタッキング等・計画書 §3）。
+- **状態**: **2026-04-16** Stage A + Stage B（戦略 1×1・21 セル）を実走済み。**2026-04-17** Stage B 1×1 で PASS の 6 セルについて **本番相当 `[strategy]` グリッド**の `profitability_runner` まで **完走**した（`EXIT_CODE:0`・結果表は [`p41_three_leg_backtest_plan_20260411.md`](../analysis/evidence/p41_three_leg_backtest_plan_20260411.md) §5.1）。
+- **2026-04-19 脚数切り分け（スパイン A + B）**: 同一特徴量で **ensemble 系だけを変えた**レーンを 2 スパインで実行。**スパイン A（`sc_only`）**: `mean_logloss_calibrated` は 3 レーンとも 0.2055〜0.2056 で**差なし**。ROI は A0=1.007 / A1=0.959 / A2=1.110 と戦略上の差のみ。**スパイン B（c02）**: B0=1.135 / B2=1.142 で ROI +0.7pp の微増に留まり、Sharpe はむしろ低下（1.599→1.507）。**結論**: 脚を足しても予測精度（logloss）は改善せず、本番 c02 列では ROI/Sharpe の改善も事実上ゼロである。**3 脚研究は棚上げ**とする。再開条件は新特徴・新モデル追加時（[`ensemble_leg_isolation_plan_20260419.md`](../analysis/evidence/ensemble_leg_isolation_plan_20260419.md) §9–§10）。
 - **索引**: `docs/guide/execution-backlog.md` の M6 フォロー。
 
 ---
@@ -149,6 +150,7 @@
 - **本番近似メタ鎖（段階 1b）**: **2026-04-10** に `analysis:p44-ablation-meta-chain -- --fair-compare` を完走。集約は [`p44_sc_ablation_meta_proximate_20260411.md`](../analysis/evidence/p44_sc_ablation_meta_proximate_20260411.md)（`methodology-and-metrics.md` §5.3.2）。
 - **段階 2・baseline fair メタ・ポートフォリオ プロキシ（継続実験の記録）**: **2026-04-10〜11** に固定 3 組の `profitability_runner`、メタ鎖（`--include-baseline --fair-compare`）、代表 3 条件の `analysis:p44-portfolio-from-predictions` を実施。集約は [`p44_stage2_baseline_portfolio_20260411.md`](../analysis/evidence/p44_stage2_baseline_portfolio_20260411.md)。**`min_bets=150` 維持時の Stage1 再現 TOML 正本**は **`configs/backtest/p44_stage2_high_n_cell/`**（`methodology-and-metrics.md` §5.3.2・§5.3.4 項 5）。
 - **根拠の要約**: [`p44_p45_p4_track_closure_20260411.md`](../analysis/evidence/p44_p45_p4_track_closure_20260411.md) §2。
+- **2026-04-19 c02 ベースの追加探索**: 本番 c02（9 sc 列）から (A) `sc_equipment_change` を追加で落とす、(B) `include_prev_k_pilot = true` の 2 変更を検証。いずれも **logloss は不変**（0.2056〜0.2057）だが **ROI は −8〜10pp の劣化**であった。段階 1（`sc_only`）で有望だった変更が **c02 の列組み合わせでは逆効果**であり、列間相互作用の大きさを示した。**現行 c02 が最適**であり、列構成は当面維持が妥当。証跡: [`feature_exploration_c02_20260419.md`](../analysis/evidence/feature_exploration_c02_20260419.md)。**残タスク（任意）**: 異なる列の組み合わせ落とし・非 sc 系新特徴・expanded/odds 格子の再検証は、新仮説が立った場合に着手する。
 
 ---
 
