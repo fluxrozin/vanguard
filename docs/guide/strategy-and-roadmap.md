@@ -17,7 +17,7 @@
 - 調教タイム系特徴量
 - 実ブローカ発注 API
 
-## 現在地（2026-04-16 更新）
+## 現在地（2026-04-19 更新）
 
 ### サマリ
 
@@ -49,7 +49,7 @@
 2. **任意・仕様（記録済み）**: 補正係数 NaN 週は **補正対象外**・前週の暗黙適用禁止を既定とする（`execution-backlog.md` P0-B.3、`operations-guide.md` §3.7.1）
 3. **任意・監査（記録済み）**: ゲート付き shadow は **必要時のみ**（設定変更後・新週初回・調査時）。平常は軽量監査（`execution-backlog.md` P0-B.3）
 4. **P2/P3 の正本整理（2026-04-11）**: **P2-6 完了**。**P2-7** は Step5（運用証跡）のみ残す（`execution-backlog.md` **P2-7.1**）。**P3-4** は第2波バッチ完了・主系据え置き。**P3-5** の運用採用は **P3-6 まで完了**、単一モデル純化は任意。**P3-3** は **30+ 帯 `0.03` 維持でトラック完了**（`slippage-30plus-recalibration-20260330.md` §6）
-5. **中長期（P4）**: **2026-04-11** 時点で **P4-1〜P4-5 のトラックはいずれも完了**（`future-work-track.md`・`p44_p45_p4_track_closure_20260411.md`）。フォローは週次比率セレクタ（P4-1 スコープ外）・T5-8 任意・T3-5/T4 実走など横断・研究タスクを参照すること。キューは `execution-backlog.md` の P4 を参照する
+5. **中長期（P4・P5）**: **2026-04-11** 時点で **P4-1〜P4-5 のトラックはいずれも完了**（`future-work-track.md`・`p44_p45_p4_track_closure_20260411.md`）。**2026-04-19** に **P5-1（異種モデルアンサンブル）**を新設 — GBDT 族の logloss 不変を踏まえ、Ridge / ExtraTrees / MLP（PyTorch）を Layer 1 に加えた OOF スタッキングを研究する（`future-work-track.md` §8）。キューは `execution-backlog.md` の P5 を参照する
 6. **プロダクト計画（M1〜M3・M5）**: **2026-04-11** に **マイルストーン完了**を証跡化した（[`m1_m5_product_ops_milestone_closure_20260411.md`](../analysis/evidence/m1_m5_product_ops_milestone_closure_20260411.md)）。**T3-5** は変更時の spec 同期義務であり単発完了型ではない（同証跡 §7・`future-work-track.md` §5.3）
 
 ## フェーズ計画
@@ -86,6 +86,7 @@
 - **M6-3**: P4-3 再学習プロトコルのチェックリスト化とバッチ化（`operations-guide` §5.0）。**2026-04-11** に **P4-3 トラック完了**（同書 §5.4・**T3-5** は横断継続義務）
 - **M6-4**: P4-4 テキスト特徴の**列単位** ablation / 採否。**2026-04-11** に **P4-4 トラック完了**（`future-work-track.md` §6.3・`p44_p45_p4_track_closure_20260411.md`）
 - **M6-5**: P4-5 特徴量選択の全面見直し（Stage1 + メタ）。**2026-04-11** に **P4-5 トラック完了**（`future-work-track.md` §7.3・`feature-selection-protocol.md`。**T5-8** は任意）
+- **M7-1**: P5-1 **異種モデルアンサンブル**（LGBM + 線形 + バギング木 + MLP の OOF スタッキング）。**2026-04-19** に新設。GBDT 族のアンサンブルは logloss 不変のため棚上げし、**帰納バイアスの異なるモデル**で多様性を確保する研究に転換。PyTorch 導入済み。Phase A（基盤検証）→ B（NN 高度化）→ C（時系列特徴抽出）の段階実施（`future-work-track.md` §8）
 
 詳細は `docs/spec/future-work-track.md` を正本とする。
 
@@ -163,7 +164,7 @@
 1. 設定: `configs/backtest/*.toml`
 2. 実行メタ: `run_meta.json`, `progress.json`
 3. 比較結果: `weekly_comparison.csv/.md`, `shadow_comparison/*.csv/.md`
-4. 文書: `strategy-and-roadmap.md`, `execution-backlog.md`, `operations-guide.md`, `system-design.md`, `docs/spec/api-and-data-contract.md`（券種・ポートフォリオ契約）, `docs/spec/future-work-track.md`（P4 タスク正本）
+4. 文書: `strategy-and-roadmap.md`, `execution-backlog.md`, `operations-guide.md`, `system-design.md`, `docs/spec/api-and-data-contract.md`（券種・ポートフォリオ契約）, `docs/spec/optimization-design.md`, `docs/spec/methodology-and-metrics.md`, `docs/spec/future-work-track.md`（P4 タスク正本）, `docs/README.md`
 
 ## 運用準備チェック
 

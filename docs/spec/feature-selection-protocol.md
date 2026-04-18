@@ -131,7 +131,7 @@
 #### G. 文書・変更管理
 
 - [ ] **`methodology-and-metrics.md` §4 / §7** の該当箇所（特徴量定義・採用判定・変更管理）を更新した（§7 と §3.4 の整合）
-- [ ] **`docs/history/results-history.md`** に要約行を追記した（§6・§8）
+- [ ] **`docs/history/results-history.md`** §6 に要約行を追記した
 - [ ] 主レーンの **`run-config-path` 例**を変えた場合は **`operations-guide.md` §5.4.2** および **`execution-backlog.md`** のコマンド例を同期した
 
 ---

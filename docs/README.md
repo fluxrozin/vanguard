@@ -27,6 +27,7 @@
 - `docs/spec/optimization-design.md`
 - `docs/spec/methodology-and-metrics.md`
 - `docs/spec/future-work-track.md`（中長期タスク分解・P4 正本）
+- `docs/spec/feature-pipeline-leak-and-prev-race.md`（リーク境界・前走定義）
 - `docs/spec/webui-guide.md`
 
 ### 2.3 history
@@ -43,9 +44,10 @@
 6. 戦略設計: `docs/spec/optimization-design.md`
 7. 手法規約: `docs/spec/methodology-and-metrics.md`
 8. 中長期タスク: `docs/spec/future-work-track.md`（P4・M6）
-9. UI 仕様: `docs/spec/webui-guide.md`
-10. 履歴参照: `docs/history/results-history.md`
-11. 詳細証跡: `docs/analysis/evidence/`
+9. リーク境界: `docs/spec/feature-pipeline-leak-and-prev-race.md`
+10. UI 仕様: `docs/spec/webui-guide.md`
+11. 履歴参照: `docs/history/results-history.md`
+12. 詳細証跡: `docs/analysis/evidence/`
 
 ## 4. 移行中ドキュメントの扱い
 
