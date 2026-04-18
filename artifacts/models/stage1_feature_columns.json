@@ -80,6 +80,12 @@
   "pace_front_runner",
   "condition_x_confidence",
   "bracket_position_ratio",
+  "prev1_position",
+  "prev2_position",
+  "prev3_position",
+  "prev4_position",
+  "prev5_position",
+  "prev_runs_available_5",
   "te_jockey_cd",
   "te_trainer_cd"
 ]

@@ -8,7 +8,6 @@ authors = [
 ]
 requires-python = ">=3.13,<3.14"
 dependencies = [
-    "boruta>=0.4.3",
     "catboost>=1.2.8",
     "fastapi>=0.131.0",
     "icecream>=2.1.10",
@@ -26,6 +25,8 @@ dependencies = [
     "scikit-learn>=1.8.0",
     "scipy>=1.17.0",
     "structlog>=25.5.0",
+    "torch>=2.11.0",
+    "torchvision>=0.26.0",
     "uvicorn[standard]>=0.41.0",
     "xgboost>=3.2.0",
 ]
@@ -219,3 +220,19 @@ dev = "uvicorn vanguard.main:app --reload --host 0.0.0.0 --port 8000"
 
 [tool.deptry]
 extend_default_ignore = ["DEP003"]
+
+# ==============================================================================
+# uv
+# ==============================================================================
+
+[tool.uv]
+environments = ["sys_platform == 'linux'"]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130" }
+torchvision = { index = "pytorch-cu130" }

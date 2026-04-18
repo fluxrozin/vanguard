@@ -1,4 +1,4 @@
-"""参照用: L1 ロジスティック・RFE(RF)・シャドウ RF (Boruta 風) による列ごとの補助スコア出力.
+"""参照用: L1 ロジスティック・RFE(RF)・Permutation Importance による列ごとの補助スコア出力.
 
 本番採否の拒否権には使わない。`race_date <= train_end_date` の行のみで学習し、
 単列 ablation の優先度や証跡の裏取りに使う。
@@ -49,10 +49,10 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--rfe-n-features", type=int, default=40)
     p.add_argument("--rf-n-estimators", type=int, default=200)
     p.add_argument(
-        "--boruta-max-iter",
+        "--perm-n-repeats",
         type=int,
-        default=100,
-        help="BorutaPy の max_iter (反復上限)",
+        default=10,
+        help="Permutation Importance のシャッフル反復回数",
     )
     p.add_argument("--include-odds", action=argparse.BooleanOptionalAction, default=True)
     p.add_argument("--tier2", action=argparse.BooleanOptionalAction, default=True)
@@ -129,7 +129,7 @@ def main() -> None:
         l1_c=float(args.l1_c),
         rfe_n_features=int(args.rfe_n_features),
         rf_n_estimators=int(args.rf_n_estimators),
-        boruta_max_iter=int(args.boruta_max_iter),
+        perm_n_repeats=int(args.perm_n_repeats),
     )
     table = table.sort_values(["vote_count", "feature_name"], ascending=[False, True])
 
@@ -148,7 +148,7 @@ def main() -> None:
         "l1_c": float(args.l1_c),
         "rfe_n_features": int(args.rfe_n_features),
         "rf_n_estimators": int(args.rf_n_estimators),
-        "boruta_max_iter": int(args.boruta_max_iter),
+        "perm_n_repeats": int(args.perm_n_repeats),
         "purpose": "補助参照のみ (採否の拒否権に使用しない)",
         "csv_path": str(csv_path),
     }

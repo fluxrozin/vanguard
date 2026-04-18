@@ -26,9 +26,9 @@ def test_compute_reference_selection_table_detects_signal_column() -> None:
         l1_c=0.5,
         rfe_n_features=4,
         rf_n_estimators=80,
-        boruta_max_iter=40,
+        perm_n_repeats=5,
     )
 
     row0 = df.loc[df["feature_name"] == "f0"].iloc[0]
     assert int(row0["vote_count"]) >= 2
-    assert bool(row0["boruta_confirmed"]) is True
+    assert bool(row0["perm_imp_selected"]) is True
