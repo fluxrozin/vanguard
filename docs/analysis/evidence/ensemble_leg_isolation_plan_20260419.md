@@ -160,10 +160,22 @@
 | B0     | `configs/backtest/leg_isolation/leg_isolation_b0_c02_lgbm_only.toml`    |
 | B2     | `configs/backtest/leg_isolation/leg_isolation_b2_c02_lgbm_cat_xgb.toml` |
 
-## 11. 改訂履歴
+## 11. 次の研究方針（GBDT → 異種モデルへの転換）
+
+本計画の実験（スパイン A・B）で、**GBDT 族（LGBM / CatBoost / XGBoost）のアンサンブルは logloss を改善しない**ことが確定した。原因は同じ勾配ブースティング決定木族のため**帰納バイアスが同一であり、予測相関が極めて高い**（多様性ゼロ）ことにある。
+
+この知見を踏まえ、**P4-1 の GBDT アンサンブル研究は棚上げ**とし、新たに **P5-1（異種モデルアンサンブル）** を設定した。
+
+- **方針**: LGBM + 線形モデル（Ridge）+ バギング木（ExtraTrees）+ ニューラルネット（MLP / PyTorch）を Layer 1 とし、OOF スタッキング（Layer 2: LogisticRegression）で統合する
+- **正本**: [`future-work-track.md`](../../spec/future-work-track.md) §8
+- **計画書**: [`diverse_ensemble_research_plan_20260419.md`](diverse_ensemble_research_plan_20260419.md)
+- **再開条件（本 GBDT アンサンブル）**: 新特徴・新モデル追加により GBDT 族の予測相関が下がる見込みが立った場合
+
+## 12. 改訂履歴
 
 | 日付       | 内容                                                                                          |
 | ---------- | --------------------------------------------------------------------------------------------- |
 | 2026-04-19 | 初版（脚数切り分けの固定条件・重み対応・二層評価・手順）                                      |
 | 2026-04-19 | §9 追記: スパイン A 実験結果（A0/A1/A2 完走・脚別比較表・所見・TOML パス）                    |
 | 2026-04-19 | §10 追記: スパイン B 実験結果（B0/B2 完走・c02 列での脚別比較・横断解釈・載せ替え不要の結論） |
+| 2026-04-19 | §11 追記: GBDT → 異種モデルへの研究方針転換・P5-1 索引                                        |

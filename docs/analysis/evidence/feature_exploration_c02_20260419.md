@@ -35,8 +35,20 @@
 | 2-A  | `configs/backtest/leg_isolation/feature_c02_drop_equipment.toml` |
 | 2-B  | `configs/backtest/leg_isolation/feature_c02_prev_k_pilot.toml`   |
 
-## 6. 改訂履歴
+## 6. 次の研究方針
+
+本実験と並行した脚切り分け実験（[`ensemble_leg_isolation_plan_20260419.md`](ensemble_leg_isolation_plan_20260419.md) §9–§10）で、**GBDT 族のアンサンブルは logloss を改善しない**ことが確定した。特徴量の追加・削除でも logloss は不変（§4 所見）であった。
+
+これらを踏まえ、次の研究は **モデルの多様性**に焦点を移す。
+
+- **c02 列構成は当面維持**（§4 結論のとおり）
+- **P5-1（異種モデルアンサンブル）** として、LGBM + 線形 + バギング木 + MLP（PyTorch）の OOF スタッキングを検証する
+- 正本: [`future-work-track.md`](../../spec/future-work-track.md) §8
+- 計画書: [`diverse_ensemble_research_plan_20260419.md`](diverse_ensemble_research_plan_20260419.md)
+
+## 7. 改訂履歴
 
 | 日付       | 内容                                                             |
 | ---------- | ---------------------------------------------------------------- |
 | 2026-04-19 | 初版（c02 ベースの equipment 落とし・prev_k 追加の Stage1 結果） |
+| 2026-04-19 | §6 追記: 次の研究方針（P5-1 索引）                               |

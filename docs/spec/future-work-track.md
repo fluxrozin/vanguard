@@ -15,6 +15,7 @@
 | 3        | P4-3          | **再学習プロトコル**の明確化とバッチ化の容易化                                                                       |
 | 4        | P4-4          | テキスト関連特徴量を**グループ一括ではなく列単位**で採否する運用（**2026-04-11 トラック完了**・§6.3）                |
 | 5        | P4-5          | Stage1 + メタの**特徴量選択全面見直し**（**2026-04-11 トラック完了**・§7.3。正本は `feature-selection-protocol.md`） |
+| 6        | P5-1          | **異種モデルアンサンブル**（LGBM + 線形 + バギング木 + NN による OOF スタッキング）（§8）                            |
 
 ---
 
@@ -183,8 +184,76 @@
 
 ---
 
-## 8. 証跡と文書同期
+## 8. トラック 6（P5-1）: 異種モデルアンサンブル
+
+### 8.1 背景と動機
+
+**2026-04-19** の脚数切り分け実験で、LGBM / CatBoost / XGBoost の 3 種 GBDT は **`mean_logloss_calibrated` が 0.2055〜0.2057 で横並び**であり、脚数・重み・列セットを変えても予測精度が改善しないことが確定した（[`ensemble_leg_isolation_plan_20260419.md`](../analysis/evidence/ensemble_leg_isolation_plan_20260419.md) §9–§10）。
+
+原因は **同じ勾配ブースティング決定木（GBDT）族のため帰納バイアスが同一であり、同じ方向に間違える**ことで多様性が生まれないためである。P4-1 の GBDT アンサンブルは**棚上げ**とする。
+
+次の研究として、**異なる学習パラダイム**のモデルを Layer 1 に加え、OOF スタッキングで統合する方式を探索する。
+
+### 8.2 設計（Layer 1 + Layer 2）
+
+**Layer 1（多様性確保）**:
+
+| モデル                         | 帰納バイアス     | ライブラリ   | 多様性（vs LGBM） |
+| ------------------------------ | ---------------- | ------------ | ----------------- |
+| **LightGBM**（既存・主力）     | ブースティング木 | lightgbm     | ベースライン      |
+| **Ridge / LogisticRegression** | 線形             | scikit-learn | 高                |
+| **ExtraTrees**                 | バギング木       | scikit-learn | 中〜高            |
+| **MLP**（PyTorch）             | ニューラル       | torch        | 最高              |
+
+**Layer 2（メタ学習器）**: LogisticRegression（既存の OOF スタッキング実装を拡張。メタに LGBM を使うと過学習しやすいため線形が安全）。
+
+**CatBoost / XGBoost は Layer 1 から外す**（LGBM と予測相関が高すぎるため）。
+
+### 8.3 段階的な実施計画
+
+#### Phase A — 基盤検証（LGBM + 線形 + バギング + MLP）
+
+1. **T6-1 相関測定**: 既存の `predictions.csv`（脚切り分け A0/A2）から OOF 予測値の相関を計算し、GBDT 族の多様性不足を定量化する
+2. **T6-2 実装（Ridge / ExtraTrees）**: [`model.py`](../../src/vanguard/analysis/model.py) の `run_walk_forward` に Ridge・ExtraTrees を「脚」として追加。同一特徴量で `fit` → `predict_proba`
+3. **T6-3 実装（MLP）**: PyTorch による 2 層 MLP（128→64→1、BatchNorm、Dropout 0.3、BCEWithLogitsLoss、早期停止付き）を脚として追加。入力は StandardScaler で正規化
+4. **T6-4 実装（OOF スタッキング拡張）**: 既存の `_fit_ensemble_oof_stack_logistic` の枠組みを拡張し、異種モデルの OOF 予測を Layer 2 の LogisticRegression で統合
+5. **T6-5 設定キー追加**: `ModelConfig` に `ensemble_diverse_models`（例: `["ridge", "extra_trees", "mlp"]`）等を追加
+6. **T6-6 実験**: c02 母型で LGBM 単体（ベースライン）vs 異種スタッキング（D1: Ridge+ET、D2: +MLP）を 1×1 で比較。**主要評価軸は `mean_logloss_calibrated`**（ここで差が出れば「予測品質の改善」）
+7. **T6-7 証跡**: 結果を `docs/analysis/evidence/` にまとめる
+
+#### Phase B — NN アーキテクチャ高度化（Phase A で効果が見えた場合）
+
+MLP の枠を以下に差し替えて追加改善を検証する（優先順）:
+
+- **FT-Transformer**: 特徴量のトークン化 + Self-Attention。多変量の高次交互作用に強い
+- **NODE**: Oblivious Decision Tree をニューラル化。GBDT と NN の中間で相補性が高い
+- **TabNet**: アテンションベースの Feature Selection を内蔵
+
+#### Phase C — 時系列・構造的多様性（Phase A-B で不十分な場合）
+
+- **GRU / LSTM**: 馬ごとの過去 N 走を系列入力し、潜在状態を特徴量として LGBM に供給。**データパイプライン（`build_backtest_dataframe`）の改修が必要**
+- **Temporal Fusion Transformer**: 時系列 + 既知未来変数の分離。データ規模（14 万行）に対して容量過剰のリスクあり
+
+#### 採否判断の基準
+
+- **Phase A の T6-6 で `mean_logloss_calibrated` が改善**した場合のみ Phase B に進む
+- logloss が不変だが ROI が改善した場合は、3 脚実験と同じ「閾値噛み合わせ」か脚間相関の低さに起因する安定的改善かを判定する
+- **何をやっても logloss が動かない場合**: モデルではなく**特徴量の問題**と判断し、新しい情報源（ペース予測・馬体重変化率等）の追加に焦点を移す
+
+### 8.4 GBDT 族が効かなかった理由の記録
+
+以下は本トラックの動機となった調査・実験の知見である。
+
+1. **GBDT 族（LGBM / Cat / XGB）は同じ残差学習のため予測相関が極めて高い** → 多様性ゼロ → アンサンブル効果なし
+2. **効果的なアンサンブルの鍵は「帰納バイアスの異なるモデルを混ぜる」こと** — 線形（全体構造を滑らかに捉える）、バギング木（バリアンス抑制）、NN（連続的表現・高次相互作用）
+3. **スタッキングのメタ学習器は線形モデルが安全** — Layer 2 に LGBM を使うと過学習リスクが高い
+4. **競馬特有の考慮**: ランキング問題（`ranking_aux` 既存）、オッズという集合知の活用、時系列的なコンディション変化
+
+---
+
+## 9. 証跡と文書同期
 
 1. 各トラックで採否が決まったら `docs/analysis/evidence/` に 1 枚サマリを置き、本書の該当節にリンクを追記する。P4-5 の節目要約は `docs/spec/feature-selection-protocol.md`（全体）・§12 改訂履歴および `docs/history/results-history.md` を参照する。
 2. トラック 2 で券種を増減する場合、 `strategy-and-roadmap.md` の **正本同期ルール**（券種範囲）に従い、`api-and-data-contract.md`・`optimization-design.md`・`system-design.md` を同時更新する。
 3. トラック 3 の R0〜R5 は **`operations-guide.md` §5.0** へ昇格済みである。本書 §5.2 は概要転記のみとする。
+4. トラック 6（P5-1）は **PyTorch 導入済み**を前提とする。異種モデルの追加に伴い `model.py` / `profitability_runner.py` の変更が発生するため、変更後は `uv run task quality` を通すこと。
