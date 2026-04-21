@@ -34,44 +34,45 @@
 
 ### P0-B 新週待機中トラック（先行着手）
 
-全項目完了済み（相互参照維持・rollback 基準行・次週テンプレ 2026w16 更新・スナップショット手順・連系補助 CSV 検証）。**2026w17** 到達後は P0-B.1 の週ラベルを更新すること。
+全項目完了済み（相互参照維持・rollback 基準行・次週テンプレ更新・スナップショット手順・連系補助 CSV 検証）。**2026w17** データ到達後は P0-B.1 を実行する（現在のプレースホルダ `week-label` は **2026w17**）。
 
 #### P0-B.1 次週実行テンプレート（プレースホルダ）
 
-現在のプレースホルダ週は **2026w16** である（ISO: 2026-04-13〜04-19）。次週到達後は **2026w17** へ置換する。
+現在のプレースホルダ週は **2026w17** である（ISO: 2026-04-20〜04-26）。前週 **2026w16** の P0-A は **2026-04-21** 実施済み（証跡: `mvp_weekly/2026w16.json`）。
 
-| 項目                      | 値                                                                                                                                                                                    |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `week-label`              | `2026w16`                                                                                                                                                                             |
-| primary `run-config-path` | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`                                                                                                         |
-| shadow `run-config-path`  | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml`                                                                                              |
-| 確定オッズ（現行正本）    | `artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w15_test_end_20260412.csv`（P0-A 2026w15 で c02 `predictions.csv` へ `--strict` 再 export。延長時は Run を差し替えて再 export） |
+| 項目                      | 値                                                                                                                                                                                                                                                         |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `week-label`              | `2026w17`                                                                                                                                                                                                                                                  |
+| primary `run-config-path` | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`                                                                                                                                                                              |
+| shadow `run-config-path`  | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml`                                                                                                                                                                   |
+| 確定オッズ（現行正本）    | 前週直近: `artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w16_test_end_20260419.csv`。**次週**はメタ・`week-label` が週末日をカバえるよう `[period].test_end` を延長したうえで c02 `predictions.csv` に対し `--strict` 再 export した CSV を指定する |
 
 ```bash
 # 週次パイプライン（新週到達後に P0-A で実行）
 uv run task analysis:run-weekly-pipeline -- \
-  --week-label "2026w16" \
+  --week-label "2026w17" \
   --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
   --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" \
-  --confirmed-odds-source "artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w15_test_end_20260412.csv" \
+  --confirmed-odds-source "artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w16_test_end_20260419.csv" \
   --count-for-cg1
 
 # 週次ヘルスチェック → スナップショット保存（待機中・異常週も JSON 残す）
 uv run task analysis:check-weekly-operation-status -- \
-  --week-label "2026w16" \
-  --output-json "artifacts/monitoring/mvp_weekly/status_snapshots/$(date +%Y%m%d)_p0b_2026w16_check_weekly_operation_status.json" \
+  --week-label "2026w17" \
+  --output-json "artifacts/monitoring/mvp_weekly/status_snapshots/$(date +%Y%m%d)_p0b_2026w17_check_weekly_operation_status.json" \
   --no-fail-on-check
 ```
 
 #### P0-B.2 rollback / 推奨アクション記録（手動追記）
 
-| 記録日     | week_label | recommended_action | rollback_reason          | status | メモ                                                          |
-| ---------- | ---------- | ------------------ | ------------------------ | ------ | ------------------------------------------------------------- |
-| 2026-04-04 | 2026w13    | shrink             | rollback_roi_streak_warn | warn   | progress.json 由来。補正 NaN 週あり                           |
-| 2026-04-07 | 2026w14    | shrink             | rollback_roi_streak_warn | warn   | P0-A 完了。補正 NaN。`overall_ok=false`（drift NG・件数低位） |
-| 2026-04-07 | 2026w14    | shrink             | rollback_roi_streak_warn | warn   | P0-B 継続監視。`stop` 非再発を確認                            |
-| 2026-04-11 | 2026w14    | shrink             | rollback_roi_streak_warn | warn   | 待機中再スナップショット。`stop` ではない                     |
-| 2026-04-16 | 2026w15    | shrink             | rollback_roi_streak_warn | warn   | P0-A 実施。`overall_ok=true`。確定オッズ strict・欠損 0       |
+| 記録日     | week_label | recommended_action | rollback_reason          | status | メモ                                                                                                                                    |
+| ---------- | ---------- | ------------------ | ------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-04-04 | 2026w13    | shrink             | rollback_roi_streak_warn | warn   | progress.json 由来。補正 NaN 週あり                                                                                                     |
+| 2026-04-07 | 2026w14    | shrink             | rollback_roi_streak_warn | warn   | P0-A 完了。補正 NaN。`overall_ok=false`（drift NG・件数低位）                                                                           |
+| 2026-04-07 | 2026w14    | shrink             | rollback_roi_streak_warn | warn   | P0-B 継続監視。`stop` 非再発を確認                                                                                                      |
+| 2026-04-11 | 2026w14    | shrink             | rollback_roi_streak_warn | warn   | 待機中再スナップショット。`stop` ではない                                                                                               |
+| 2026-04-16 | 2026w15    | shrink             | rollback_roi_streak_warn | warn   | P0-A 実施。`overall_ok=true`。確定オッズ strict・欠損 0                                                                                 |
+| 2026-04-21 | 2026w16    | continue           | rollback_status_ok       | ok     | P0-A。`test_end` 延長〜 Stage1（c02・stepe）・メタ CSV・strict 確定オッズ・週次一巡。`check-weekly-operation-status`: `overall_ok=true` |
 
 P0-A 実施記録（2026w14・2026w15）と 2026w14 運用フォロー記録は本書末尾「詳細実施ログ」に移動した。
 
@@ -87,7 +88,7 @@ P0-A 実施記録（2026w14・2026w15）と 2026w14 運用フォロー記録は�
 #### M6 手続・ゲート
 
 - **P0-A の `[ ]`**: **新週データ到達後にのみ**実施するテンプレートである。未到達週にチェックを付けないのが正しい。
-- **新週到達軽確認（2026-04-16）**: 2026w16 は **未到達**（DB 0 行）。証跡: [`p26_week_arrival_probe_20260416.md`](../analysis/evidence/p26_week_arrival_probe_20260416.md)
+- **新週到達**: 2026w16 は **2026-04-21** に P0-A 実施済み（当初未到達だった記録は [`p26_week_arrival_probe_20260416.md`](../analysis/evidence/p26_week_arrival_probe_20260416.md)）。次 placeholder は **2026w17**（P0-B.1）
 - **T5-8**: ゲート記録手続と M3 位置づけを [`m6_followup_closure_20260410.md`](../analysis/evidence/m6_followup_closure_20260410.md) §1 に固定済み
 - **T3-5**: `strategy-and-roadmap.md` の正本同期ルール。P4-3 トラックの「未完了タスク」ではない
 - **週次アンサンブル比率セレクタ**: P4-1 ではスコープ外。再開時の索引は同証跡 §2
@@ -102,7 +103,7 @@ P0-A 実施記録（2026w14・2026w15）と 2026w14 運用フォロー記録は�
 #### 3 脚・アンサンブル研究
 
 - **3 脚（LGBM+XGB+Cat）**: Stage A/B 完走（2026-04-16〜17）。脚数切り分け実験で **logloss は脚数によらず不変**（0.2055〜0.2057）。**棚上げ**。再開条件: 新特徴・新モデル追加時（[`ensemble_leg_isolation_plan_20260419.md`](../analysis/evidence/ensemble_leg_isolation_plan_20260419.md) §9–§10）
-- **P5-1（異種モデルアンサンブル）**: GBDT 族の多様性不足を踏まえ、異なる帰納バイアスのモデルで OOF スタッキングを研究。PyTorch 導入済み。正本: `future-work-track.md` §8。着手待ち: T6-1（相関測定）
+- **P5-1（異種モデルアンサンブル）**: GBDT 族の多様性不足を踏まえ、異なる帰納バイアスのモデルで OOF スタッキングを研究。PyTorch 導入済み。正本: `future-work-track.md` §8・**§8.5**。**完了**: b3 正本再実行・`ensemble_diverse_meta_c` 感度・Phase B **単系脚 b3→b2→b1** 実走と集計（[`p51_phase_b_run_order_and_toml_index_20260419.md`](../analysis/evidence/p51_phase_b_run_order_and_toml_index_20260419.md) §5・2026-04-21）、[`diverse-ensemble-diagnostics.md`](diverse-ensemble-diagnostics.md)。**次（詳細計画）**: [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md) — **主軸は特徴・本番近似メタ（ワークストリーム A）**、P5-1 は仮説付き限定実験・任意 **b4**（事前ゲートあり）。Phase A 対照は [`p51_sequential_d2_c02_and_config_20260419.md`](../analysis/evidence/p51_sequential_d2_c02_and_config_20260419.md)
 
 ## 実行コマンド
 
@@ -293,7 +294,9 @@ uv run task analysis:run-weekly-pipeline -- \
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `P5-1` | **異種モデルアンサンブル**（LGBM + Ridge + ExtraTrees + MLP の OOF スタッキング）。GBDT 族のアンサンブルが logloss 不変のため、**異なる帰納バイアス**のモデルで多様性を確保する。Phase A（基盤検証）→ B（NN 高度化）→ C（時系列特徴抽出）の段階実施。正本: `future-work-track.md` §8 |
 
-**P5-1 前進メモ（2026-04-19）**: **PyTorch（`torch>=2.11.0`）を `pyproject.toml` に追加済み**。scikit-learn の Ridge / ExtraTrees も既存依存で使用可能。GBDT 族の多様性不足は脚切り分け実験で定量確認済み（[`ensemble_leg_isolation_plan_20260419.md`](../analysis/evidence/ensemble_leg_isolation_plan_20260419.md) §9–§10）。特徴量探索（c02 ベース）でも logloss は不変（[`feature_exploration_c02_20260419.md`](../analysis/evidence/feature_exploration_c02_20260419.md)）。**着手待ち: T6-1（相関測定）から開始**。
+**P5-1 前進メモ（2026-04-19 更新）**: 実装に **`ensemble_diverse_meta_c` / `ensemble_diverse_ridge_c`** と **`SimpleImputer` 系欠損処理**を追加。**D1 / D2 / c02 異種レーン完走** — 集約 [`p51_sequential_d2_c02_and_config_20260419.md`](../analysis/evidence/p51_sequential_d2_c02_and_config_20260419.md)。Phase B Layer1（**`ft_transformer` / `node` / `tabnet`**）実装済み。TOML: `diverse_b1_*_ft`・`diverse_b2_*_node`・`diverse_b3_*_tabnet`・全科 `diverse_b4_ridge_et_mlp_all_phase_b.toml`。実走順の正本: [`p51_phase_b_run_order_and_toml_index_20260419.md`](../analysis/evidence/p51_phase_b_run_order_and_toml_index_20260419.md)。脚縮小例 `diverse_d1_extra_trees_only.toml` は実走済み（ET-only 証跡は順次ドキュメント参照）。
+
+**P5-1 詳細前進計画（2026-04-21）**: 主軸を特徴・本番近似メタへ再優先した手続の正本 — [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md)（`future-work-track.md` §8.5）。
 
 **P4 前進メモ（2026-04-10〜11）** — 全トラック **2026-04-11 完了**。`future-work-track.md` を更新済み。
 

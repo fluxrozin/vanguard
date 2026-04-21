@@ -17,7 +17,7 @@ import time
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Literal, cast
+from typing import Any, Literal, cast
 
 import numpy as np
 import pandas as pd
@@ -41,6 +41,9 @@ from vanguard.analysis.model import (
     Stage1Classifier,
     TreeEnsembleBlendConfig,
     _ensemble_tree_weights,
+    mean_diverse_leg_logloss_over_folds,
+    mean_diverse_meta_coef_by_layer,
+    mean_diverse_meta_intercept,
     run_walk_forward,
 )
 from vanguard.analysis.pandas_datetime import as_normalized_timestamp
@@ -126,8 +129,38 @@ class ModelConfig(BaseModel):
     ensemble_catboost_share_of_secondary: float = 0.5
     ensemble_oof_stacking: bool = False
     ensemble_oof_stacking_inner_splits: int = Field(default=3, ge=2, le=8)
+    ensemble_diverse_models: list[str] = Field(default_factory=list)
+    ensemble_diverse_stacking: bool = False
+    ensemble_diverse_oof_inner_splits: int = Field(default=3, ge=2, le=8)
+    extra_trees_params: dict[str, float | int] = Field(default_factory=dict)
+    mlp_params: dict[str, Any] = Field(default_factory=dict)
+    ft_transformer_params: dict[str, Any] = Field(default_factory=dict)
+    node_params: dict[str, Any] = Field(default_factory=dict)
+    tabnet_params: dict[str, Any] = Field(default_factory=dict)
+    ensemble_diverse_meta_c: float = Field(default=1.0, gt=0)
+    ensemble_diverse_ridge_c: float = Field(default=1.0, gt=0)
     ranking_aux_mode: RankingAuxMode = "none"
     ranking_aux_weight: float = 0.0
+
+    @model_validator(mode="after")
+    def _validate_diverse_ensemble(self) -> ModelConfig:
+        """P5-1: GBDT アンサンブル (ensemble) と異種スタックは同時に指定しない."""
+        allowed = {"ridge", "extra_trees", "mlp", "ft_transformer", "node", "tabnet"}
+        for name in self.ensemble_diverse_models:
+            if name not in allowed:
+                msg = f"未知の ensemble_diverse_models 脚: {name}"
+                raise ValueError(msg)
+        if self.ensemble_diverse_models:
+            if self.ensemble:
+                msg = "ensemble と ensemble_diverse_models は同時に指定できない"
+                raise ValueError(msg)
+            if not self.ensemble_diverse_stacking:
+                msg = "ensemble_diverse_models には ensemble_diverse_stacking=true が必要である"
+                raise ValueError(msg)
+        if self.ensemble_diverse_stacking and not self.ensemble_diverse_models:
+            msg = "ensemble_diverse_stacking には ensemble_diverse_models が必要である"
+            raise ValueError(msg)
+        return self
 
     @model_validator(mode="after")
     def _validate_ensemble_lgbm_weight_vs_submodels(self) -> ModelConfig:
@@ -1244,6 +1277,102 @@ def _build_feature_importance_by_fold_df(fold_results: list[FoldResult]) -> pd.D
     return pd.DataFrame(rows).sort_values(["fold_id", "importance"], ascending=[True, False]).reset_index(drop=True)
 
 
+def _build_diverse_leg_logloss_long_df(fold_results: list[FoldResult]) -> pd.DataFrame:
+    """異種スタックの脚別 logloss をフォールド縦持ちにする."""
+    rows: list[dict[str, float | int | str]] = []
+    for fr in fold_results:
+        for leg, ll in fr.diverse_leg_logloss_raw.items():
+            rows.append({"fold_id": int(fr.fold_id), "leg": str(leg), "logloss_raw": float(ll)})
+    if not rows:
+        return pd.DataFrame(columns=["fold_id", "leg", "logloss_raw"])
+    return pd.DataFrame(rows).sort_values(["fold_id", "leg"]).reset_index(drop=True)
+
+
+def _build_diverse_meta_by_fold_df(fold_results: list[FoldResult]) -> pd.DataFrame:
+    """異種メタ LogisticRegression の係数・切片をフォールド別に横持ちする."""
+    rows: list[dict[str, float | int | None]] = []
+    for fr in fold_results:
+        if fr.diverse_meta_coef is None or fr.diverse_meta_layers is None:
+            continue
+        row: dict[str, float | int | None] = {
+            "wf_fold_id": int(fr.fold_id),
+            "meta_intercept": fr.diverse_meta_intercept,
+        }
+        for name, c in zip(fr.diverse_meta_layers, fr.diverse_meta_coef, strict=True):
+            row[f"coef_{name}"] = float(c)
+        rows.append(row)
+    if not rows:
+        return pd.DataFrame()
+    return pd.DataFrame(rows)
+
+
+def _build_diverse_leg_roi_at_best_scenario(
+    predictions: pd.DataFrame,
+    *,
+    best: ScenarioResult,
+    strategy: StrategyConfig,
+    staking: StakingConfig,
+    acceptance: AcceptanceConfig,
+) -> pd.DataFrame:
+    """格子で選んだ最良シナリオと同一の閾値で、各脚の周辺確率を ``pred_proba`` に見立てた ROI を算出する."""
+    leg_cols = sorted(c for c in predictions.columns if str(c).startswith("pred_leg_"))
+    if not leg_cols:
+        return pd.DataFrame()
+
+    bt = cast(BetType, best.bet_type)
+    ev_thr = float(best.ev_threshold)
+    slip = float(best.slippage_rate)
+
+    rows: list[dict[str, float | int | str]] = []
+
+    def append_row(*, leg_label: str, probs: pd.Series) -> None:
+        sub = predictions.copy()
+        sub["pred_proba"] = probs.astype(float)
+        res, _, _ = evaluate_scenario(
+            sub,
+            bet_type=bt,
+            ev_threshold=ev_thr,
+            slippage_rate=slip,
+            strategy=strategy,
+            staking=staking,
+        )
+        sel = _compute_selection_score(res, acceptance)
+        rows.append(
+            {
+                "leg": leg_label,
+                "bet_type": str(best.bet_type),
+                "ev_threshold": ev_thr,
+                "slippage_rate": slip,
+                "roi": float(res.roi),
+                "n_bets": int(res.n_bets),
+                "n_hits": int(res.n_hits),
+                "hit_rate": float(res.hit_rate),
+                "total_bet": int(res.total_bet),
+                "total_return": int(res.total_return),
+                "total_profit": int(res.total_profit),
+                "max_drawdown": float(res.max_drawdown),
+                "sharpe_ratio": float(res.sharpe_ratio),
+                "selection_score": float(sel),
+            }
+        )
+
+    append_row(leg_label="__stacked_final__", probs=predictions["pred_proba"])
+
+    for col in leg_cols:
+        short = str(col)[len("pred_leg_") :] if str(col).startswith("pred_leg_") else str(col)
+        append_row(leg_label=short, probs=predictions[col])
+
+    return pd.DataFrame(rows)
+
+
+def _diverse_inner_oof_leg_correlation(inner_oof: pd.DataFrame, *, method: str) -> pd.DataFrame:
+    """inner OOF の `oof_leg_*` 列間の相関行列。"""
+    cols = [c for c in inner_oof.columns if str(c).startswith("oof_leg_")]
+    if len(cols) < 2:
+        return pd.DataFrame()
+    return inner_oof[cols].corr(method=method)
+
+
 def _build_metric_importance_by_fold_df(
     fold_results: list[FoldResult],
     *,
@@ -1445,6 +1574,16 @@ def run(
         ranking_aux_weight=cfg.model.ranking_aux_weight,
         ensemble_oof_stacking=cfg.model.ensemble_oof_stacking,
         ensemble_oof_stacking_inner_splits=cfg.model.ensemble_oof_stacking_inner_splits,
+        ensemble_diverse_models=tuple(cfg.model.ensemble_diverse_models),
+        ensemble_diverse_stacking=cfg.model.ensemble_diverse_stacking,
+        ensemble_diverse_oof_inner_splits=cfg.model.ensemble_diverse_oof_inner_splits,
+        extra_trees_params=(cfg.model.extra_trees_params if cfg.model.extra_trees_params else None),
+        mlp_params=(cfg.model.mlp_params if cfg.model.mlp_params else None),
+        ft_transformer_params=(cfg.model.ft_transformer_params if cfg.model.ft_transformer_params else None),
+        node_params=(cfg.model.node_params if cfg.model.node_params else None),
+        tabnet_params=(cfg.model.tabnet_params if cfg.model.tabnet_params else None),
+        ensemble_diverse_meta_c=cfg.model.ensemble_diverse_meta_c,
+        ensemble_diverse_ridge_c=cfg.model.ensemble_diverse_ridge_c,
         random_state=cfg.run.seed,
     )
     predictions = wf.predictions.copy()
@@ -1512,6 +1651,39 @@ def run(
     if not fold_summary.empty:
         fold_summary.to_csv(run_dir / "fold_summary.csv", index=False)
 
+    diverse_leg_long_df = _build_diverse_leg_logloss_long_df(wf.fold_results)
+    diverse_leg_mean = mean_diverse_leg_logloss_over_folds(wf.fold_results)
+    if not diverse_leg_long_df.empty:
+        diverse_leg_long_df.to_csv(run_dir / "diverse_leg_logloss_by_fold.csv", index=False)
+        (run_dir / "diverse_leg_logloss_mean.json").write_text(
+            json.dumps(diverse_leg_mean, ensure_ascii=False, indent=2, sort_keys=True),
+            encoding="utf-8",
+        )
+
+    diverse_meta_by_fold_df = _build_diverse_meta_by_fold_df(wf.fold_results)
+    meta_mean_coef = mean_diverse_meta_coef_by_layer(wf.fold_results)
+    meta_mean_intercept = mean_diverse_meta_intercept(wf.fold_results)
+    if not diverse_meta_by_fold_df.empty:
+        diverse_meta_by_fold_df.to_csv(run_dir / "diverse_meta_by_fold.csv", index=False)
+    if meta_mean_coef or meta_mean_intercept is not None:
+        meta_summary: dict[str, Any] = {
+            "meta_intercept_mean": meta_mean_intercept,
+            "meta_coef_mean_by_layer": meta_mean_coef,
+        }
+        (run_dir / "diverse_meta_coef_mean.json").write_text(
+            json.dumps(meta_summary, ensure_ascii=False, indent=2, sort_keys=True),
+            encoding="utf-8",
+        )
+
+    if wf.diverse_inner_oof is not None and not wf.diverse_inner_oof.empty:
+        wf.diverse_inner_oof.to_csv(run_dir / "diverse_inner_oof_predictions.csv", index=False)
+        corr_p = _diverse_inner_oof_leg_correlation(wf.diverse_inner_oof, method="pearson")
+        if not corr_p.empty:
+            corr_p.to_csv(run_dir / "diverse_inner_oof_leg_correlation_pearson.csv")
+        corr_s = _diverse_inner_oof_leg_correlation(wf.diverse_inner_oof, method="spearman")
+        if not corr_s.empty:
+            corr_s.to_csv(run_dir / "diverse_inner_oof_leg_correlation_spearman.csv")
+
     feature_importance_df = _build_feature_importance_df(wf.feature_importances)
     feature_importance_df.to_csv(run_dir / "feature_importance.csv", index=False)
 
@@ -1567,6 +1739,17 @@ def run(
     if best_result is None:
         msg = "評価結果が空である"
         raise ValueError(msg)
+
+    diverse_leg_roi_df = _build_diverse_leg_roi_at_best_scenario(
+        predictions,
+        best=best_result,
+        strategy=cfg.strategy,
+        staking=cfg.staking,
+        acceptance=cfg.acceptance,
+    )
+    if not diverse_leg_roi_df.empty:
+        diverse_leg_roi_df.to_csv(run_dir / "diverse_leg_roi_at_best_scenario.csv", index=False)
+
     decision, reasons = _judge_acceptance(best_result, cfg.acceptance, roi_3pct)
     break_even_alpha = _estimate_break_even_alpha(
         scenario_df,
@@ -1619,6 +1802,96 @@ def run(
         report_lines.extend([f"- {r}" for r in reasons])
     else:
         report_lines.append("- 採用基準を満たす")
+
+    if diverse_leg_mean:
+        report_lines.extend(
+            [
+                "",
+                "## Diverse stack: per-leg logloss (test fold)",
+                "",
+                "各脚の周辺勝率に対する当該テスト折の logloss (メタ合成・校正前)。"
+                "`predictions.csv` の `pred_leg_*` と対応。",
+                "",
+                "| leg | mean logloss_raw |",
+                "| ---: | ---: |",
+            ]
+        )
+        for leg in sorted(diverse_leg_mean.keys()):
+            report_lines.append(f"| `{leg}` | {diverse_leg_mean[leg]:.4f} |")
+        report_lines.extend(
+            [
+                "",
+                "- 詳細: `diverse_leg_logloss_by_fold.csv` / `diverse_leg_logloss_mean.json`",
+            ]
+        )
+
+    if not diverse_leg_roi_df.empty:
+        report_lines.extend(
+            [
+                "",
+                "## Diverse stack: leg ROI (best scenario fixed)",
+                "",
+                "シナリオ格子で選ばれた **最良の** `bet_type` / `ev_threshold` / `slippage_rate` を固定し、"
+                "各脚の周辺確率 (`pred_leg_*`) を `pred_proba` に差し替えて再評価した ROI。"
+                "`__stacked_final__` は差し替えなしの最終予測列 (整合確認用)。"
+                "脚はメタ前の周辺確率・最終列は校正後などでスケールが異なる場合がある。",
+                "",
+                "| leg | roi | n_bets | hit_rate | max_dd | sharpe | sel_score |",
+                "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+            ]
+        )
+        for _, r in diverse_leg_roi_df.iterrows():
+            report_lines.append(
+                f"| `{r['leg']}` | {r['roi']:.3f} | {int(r['n_bets'])} | "
+                f"{r['hit_rate']:.1%} | {r['max_drawdown']:.1%} | "
+                f"{r['sharpe_ratio']:.3f} | {r['selection_score']:.4f} |"
+            )
+        report_lines.extend(
+            [
+                "",
+                "- 詳細: `diverse_leg_roi_at_best_scenario.csv`",
+            ]
+        )
+
+    if meta_mean_coef or meta_mean_intercept is not None:
+        report_lines.extend(
+            [
+                "",
+                "## Diverse meta (LogisticRegression)",
+                "",
+            ]
+        )
+        if meta_mean_intercept is not None:
+            report_lines.append(f"- mean `meta_intercept`: `{meta_mean_intercept:.6f}`")
+        if meta_mean_coef:
+            report_lines.extend(
+                [
+                    "",
+                    "| layer | mean coef |",
+                    "| ---: | ---: |",
+                ]
+            )
+            for lyr in sorted(meta_mean_coef.keys()):
+                report_lines.append(f"| `{lyr}` | {meta_mean_coef[lyr]:.6f} |")
+        report_lines.extend(
+            [
+                "",
+                "- 詳細: `diverse_meta_by_fold.csv` / `diverse_meta_coef_mean.json`",
+            ]
+        )
+
+    if wf.diverse_inner_oof is not None and not wf.diverse_inner_oof.empty:
+        report_lines.extend(
+            [
+                "",
+                "## Diverse inner OOF (stack features for meta)",
+                "",
+                "学習窓 `fit_df` 各行の、inner CV による OOF 周辺確率。`wf_fold_id` は Walk-Forward の外側折。",
+                "",
+                "- `diverse_inner_oof_predictions.csv`",
+                "- `diverse_inner_oof_leg_correlation_pearson.csv` / `diverse_inner_oof_leg_correlation_spearman.csv`",
+            ]
+        )
 
     report_lines.extend(
         [
@@ -1740,6 +2013,12 @@ def run(
             "mode": cfg.model.ranking_aux_mode,
             "weight": cfg.model.ranking_aux_weight,
         },
+        "diverse_leg_logloss_mean": diverse_leg_mean,
+        "diverse_leg_roi_at_best_scenario": (
+            diverse_leg_roi_df.to_dict("records") if not diverse_leg_roi_df.empty else None
+        ),
+        "diverse_meta_coef_mean": meta_mean_coef,
+        "diverse_meta_intercept_mean": meta_mean_intercept,
         "regime_decision": (
             {
                 "enabled": True,

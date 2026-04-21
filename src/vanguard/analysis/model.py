@@ -11,6 +11,7 @@ Tier 3(B): キャリブレーション手法の比較(Isotonic / Platt / None)
 """
 
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal, cast
 
@@ -19,11 +20,16 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 import structlog
+import torch
+import torch.nn as nn
 import xgboost as xgb
 from sklearn.calibration import calibration_curve
+from sklearn.ensemble import ExtraTreesClassifier
+from sklearn.impute import SimpleImputer
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import log_loss
+from sklearn.preprocessing import StandardScaler
 
 from vanguard.analysis.features import (
     compute_target_encoding,
@@ -54,6 +60,9 @@ _CALIB_SPLIT_RATIO = 0.2
 
 MIN_TRAIN_DAYS = 30
 """Walk-Forward で最低限必要な学習用レース日数."""
+
+_DIVERSE_MODEL_CANONICAL = ("ridge", "extra_trees", "mlp", "ft_transformer", "node", "tabnet")
+"""P5-1 異種スタックで Layer 1 に載せる脚の固定順序."""
 
 CalibrationMethod = Literal["isotonic", "platt", "none"]
 """キャリブレーション手法の選択肢."""
@@ -96,6 +105,10 @@ class FoldResult:
     n_test: int
     logloss: float
     logloss_calibrated: float = 0.0
+    diverse_leg_logloss_raw: dict[str, float] = field(default_factory=dict)
+    diverse_meta_coef: list[float] | None = None
+    diverse_meta_intercept: float | None = None
+    diverse_meta_layers: tuple[str, ...] | None = None
     feature_importances: dict[str, float] = field(default_factory=dict)
     permutation_importances: dict[str, float] = field(default_factory=dict)
     shap_importances: dict[str, float] = field(default_factory=dict)
@@ -121,7 +134,10 @@ class ModelArtifacts:
 
 @dataclass
 class WalkForwardResult:
-    """Walk-Forward 全体の結果."""
+    """Walk-Forward 全体の結果.
+
+    diverse_inner_oof は異種スタック時のみ。inner CV の OOF 周辺確率 (学習窓 fit_df の各行)。
+    """
 
     predictions: pd.DataFrame
     fold_results: list[FoldResult]
@@ -131,6 +147,7 @@ class WalkForwardResult:
     permutation_importances: dict[str, float] = field(default_factory=dict)
     shap_importances: dict[str, float] = field(default_factory=dict)
     model_artifacts: ModelArtifacts | None = None
+    diverse_inner_oof: pd.DataFrame | None = None
 
 
 def _compute_permutation_importance(
@@ -483,6 +500,1153 @@ def _fit_ensemble_oof_stack_logistic(
     return meta
 
 
+def _canonical_diverse_models(models: Sequence[str]) -> tuple[str, ...]:
+    """`ensemble_diverse_models` を固定順序のタプルに正規化する."""
+    tags = frozenset(models)
+    return tuple(x for x in _DIVERSE_MODEL_CANONICAL if x in tags)
+
+
+def _impute_missing_as_train_mean(x: np.ndarray, train_reference: np.ndarray) -> np.ndarray:
+    """欠損・非有限値を train 上で fit した列平均 (SimpleImputer) で置換する (ridge / ET / MLP 向け).
+
+    LightGBM は欠損を扱えるが sklearn 線形・PyTorch は有限値が必要なため、`SimpleImputer(mean)` を使う。
+    """
+    xa = np.asarray(x, dtype=np.float64).copy()
+    ref = np.asarray(train_reference, dtype=np.float64).copy()
+    xa[~np.isfinite(xa)] = np.nan
+    ref[~np.isfinite(ref)] = np.nan
+    imp = SimpleImputer(strategy="mean")
+    imp.fit(ref)
+    out = imp.transform(xa)
+    return np.nan_to_num(out, nan=0.0, posinf=0.0, neginf=0.0)
+
+
+class _DiverseTorchMLP(nn.Module):
+    """P5-1 Phase A: Tabular MLP leg (PyTorch)."""
+
+    def __init__(self, n_in: int, h1: int, h2: int, dropout: float) -> None:
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(n_in, h1),
+            nn.BatchNorm1d(h1),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(h1, h2),
+            nn.BatchNorm1d(h2),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(h2, 1),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.net(x).squeeze(-1)
+
+
+def _build_extra_trees_classifier(
+    extra_trees_params: dict[str, float | int] | None,
+    random_state: int,
+) -> ExtraTreesClassifier:
+    params: dict[str, Any] = {"n_estimators": 300, "max_depth": None, "random_state": random_state, "n_jobs": -1}
+    if extra_trees_params:
+        params.update(extra_trees_params)
+    return ExtraTreesClassifier(**params)
+
+
+def _mlp_params_resolved(mlp_params: dict[str, Any] | None) -> dict[str, Any]:
+    defaults: dict[str, Any] = {
+        "hidden_dims": (128, 64),
+        "dropout": 0.3,
+        "lr": 1e-3,
+        "weight_decay": 1e-4,
+        "batch_size": 1024,
+        "max_epochs_inner": 24,
+        "max_epochs_outer": 50,
+        "early_stop_patience": 5,
+    }
+    if mlp_params:
+        defaults.update(mlp_params)
+    return defaults
+
+
+def _mlp_torch_fit_predict_val(
+    x_train: np.ndarray,
+    y_train: np.ndarray,
+    x_val: np.ndarray,
+    y_val: np.ndarray,
+    *,
+    sample_weight: np.ndarray | None,
+    random_state: int,
+    mlp_params: dict[str, Any] | None,
+    max_epochs: int,
+) -> np.ndarray | None:
+    """inner OOF 用: train で学習し val の正クラス確率を返す."""
+    cfg = _mlp_params_resolved(mlp_params)
+    h1, h2 = int(cfg["hidden_dims"][0]), int(cfg["hidden_dims"][1])
+    rng = np.random.RandomState(random_state)
+    torch.manual_seed(int(rng.randint(0, 2**31 - 1)))
+
+    if len(x_train) < 80 or len(x_val) < 4:
+        return None
+
+    device = torch.device("cpu")
+    mlp_model = _DiverseTorchMLP(x_train.shape[1], h1, h2, float(cfg["dropout"])).to(device)
+    opt = torch.optim.Adam(mlp_model.parameters(), lr=float(cfg["lr"]), weight_decay=float(cfg["weight_decay"]))
+    crit = nn.BCEWithLogitsLoss(reduction="none")
+
+    xt = torch.from_numpy(x_train.astype(np.float32, copy=False))
+    yt = torch.from_numpy(y_train.astype(np.float32, copy=False))
+    xv = torch.from_numpy(x_val.astype(np.float32, copy=False))
+    yv = torch.from_numpy(y_val.astype(np.float32, copy=False))
+    sw = (
+        torch.from_numpy(sample_weight.astype(np.float32, copy=False))
+        if sample_weight is not None
+        else torch.ones(len(x_train), dtype=torch.float32)
+    )
+
+    batch_size = min(int(cfg["batch_size"]), len(x_train))
+    best_loss = float("inf")
+    patience_left = int(cfg["early_stop_patience"])
+
+    for _epoch in range(max_epochs):
+        mlp_model.train()
+        perm = rng.permutation(len(x_train))
+        for start in range(0, len(x_train), batch_size):
+            idx = perm[start : start + batch_size]
+            bx = xt[idx].to(device)
+            by = yt[idx].to(device)
+            bw = sw[idx].to(device)
+            opt.zero_grad()
+            logits = mlp_model(bx)
+            loss_vec = crit(logits, by)
+            loss = (loss_vec * bw).sum() / bw.sum().clamp_min(1e-8)
+            loss.backward()
+            opt.step()
+
+        mlp_model.eval()
+        with torch.no_grad():
+            val_logits = mlp_model(xv.to(device))
+            val_loss = float(nn.functional.binary_cross_entropy_with_logits(val_logits, yv.to(device)))
+        if val_loss < best_loss - 1e-6:
+            best_loss = val_loss
+            patience_left = int(cfg["early_stop_patience"])
+        else:
+            patience_left -= 1
+            if patience_left <= 0:
+                break
+
+    mlp_model.eval()
+    with torch.no_grad():
+        probs = torch.sigmoid(mlp_model(xv.to(device))).cpu().numpy()
+    return probs.astype(np.float64)
+
+
+def _mlp_torch_fit_predict_full(
+    x_train: np.ndarray,
+    y_train: np.ndarray,
+    x_pred: np.ndarray,
+    *,
+    sample_weight: np.ndarray | None,
+    random_state: int,
+    mlp_params: dict[str, Any] | None,
+) -> np.ndarray | None:
+    """Predict on test/calib after full-fold MLP train (max_epochs_outer, no val early stop)."""
+    cfg = _mlp_params_resolved(mlp_params)
+    max_epochs = int(cfg["max_epochs_outer"])
+    h1, h2 = int(cfg["hidden_dims"][0]), int(cfg["hidden_dims"][1])
+    rng = np.random.RandomState(random_state)
+    torch.manual_seed(int(rng.randint(0, 2**31 - 1)))
+
+    device = torch.device("cpu")
+    mlp_model = _DiverseTorchMLP(x_train.shape[1], h1, h2, float(cfg["dropout"])).to(device)
+    opt = torch.optim.Adam(mlp_model.parameters(), lr=float(cfg["lr"]), weight_decay=float(cfg["weight_decay"]))
+    crit = nn.BCEWithLogitsLoss(reduction="none")
+
+    xt = torch.from_numpy(x_train.astype(np.float32, copy=False))
+    yt = torch.from_numpy(y_train.astype(np.float32, copy=False))
+    sw = (
+        torch.from_numpy(sample_weight.astype(np.float32, copy=False))
+        if sample_weight is not None
+        else torch.ones(len(x_train), dtype=torch.float32)
+    )
+    batch_size = min(int(cfg["batch_size"]), len(x_train))
+
+    for _epoch in range(max_epochs):
+        mlp_model.train()
+        perm = rng.permutation(len(x_train))
+        for start in range(0, len(x_train), batch_size):
+            idx = perm[start : start + batch_size]
+            bx = xt[idx].to(device)
+            by = yt[idx].to(device)
+            bw = sw[idx].to(device)
+            opt.zero_grad()
+            logits = mlp_model(bx)
+            loss_vec = crit(logits, by)
+            loss = (loss_vec * bw).sum() / bw.sum().clamp_min(1e-8)
+            loss.backward()
+            opt.step()
+
+    mlp_model.eval()
+    xp = torch.from_numpy(x_pred.astype(np.float32, copy=False)).to(device)
+    with torch.no_grad():
+        probs = torch.sigmoid(mlp_model(xp)).cpu().numpy()
+    return probs.astype(np.float64)
+
+
+class _DiverseFtTransformer(nn.Module):
+    """P5-1 Phase B: Feature-Token Transformer (Gorishniy et al. ノーションの簡略版).
+
+    各特徴を 1 トークンとして埋め込み、Transformer で列間相互作用を捉える (MLP の全結合とは異なる帰納バイアス)。
+    """
+
+    def __init__(
+        self,
+        n_features: int,
+        d_model: int,
+        nhead: int,
+        num_layers: int,
+        dim_ff: int,
+        dropout: float,
+    ) -> None:
+        super().__init__()
+        self.n_features = int(n_features)
+        self.feat_embed = nn.ModuleList([nn.Linear(1, d_model) for _ in range(self.n_features)])
+        enc_layer = nn.TransformerEncoderLayer(
+            d_model=d_model,
+            nhead=nhead,
+            dim_feedforward=dim_ff,
+            dropout=dropout,
+            activation="gelu",
+            batch_first=True,
+            norm_first=True,
+        )
+        self.encoder = nn.TransformerEncoder(
+            enc_layer,
+            num_layers=int(num_layers),
+            enable_nested_tensor=False,
+        )
+        self.head = nn.Sequential(nn.LayerNorm(d_model), nn.Dropout(dropout), nn.Linear(d_model, 1))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        xs = [self.feat_embed[j](x[:, j : j + 1]) for j in range(self.n_features)]
+        tok = torch.stack(xs, dim=1)
+        h = self.encoder(tok)
+        pooled = h.mean(dim=1)
+        return self.head(pooled).squeeze(-1)
+
+
+def _ft_transformer_params_resolved(ft_params: dict[str, Any] | None) -> dict[str, Any]:
+    defaults: dict[str, Any] = {
+        "d_model": 64,
+        "nhead": 4,
+        "num_layers": 2,
+        "dim_ff": 128,
+        "dropout": 0.1,
+        "lr": 1e-3,
+        "weight_decay": 1e-4,
+        "batch_size": 512,
+        "max_epochs_inner": 24,
+        "max_epochs_outer": 40,
+        "early_stop_patience": 5,
+    }
+    if ft_params:
+        defaults.update(ft_params)
+    dm = int(defaults["d_model"])
+    nh = int(defaults["nhead"])
+    if dm % nh != 0:
+        dm = int(int(np.ceil(dm / nh)) * nh)
+        defaults["d_model"] = dm
+    return defaults
+
+
+def _ft_transformer_fit_predict_val(
+    x_train: np.ndarray,
+    y_train: np.ndarray,
+    x_val: np.ndarray,
+    y_val: np.ndarray,
+    *,
+    sample_weight: np.ndarray | None,
+    random_state: int,
+    ft_transformer_params: dict[str, Any] | None,
+    max_epochs: int,
+) -> np.ndarray | None:
+    cfg = _ft_transformer_params_resolved(ft_transformer_params)
+    rng = np.random.RandomState(random_state)
+    torch.manual_seed(int(rng.randint(0, 2**31 - 1)))
+
+    if len(x_train) < 80 or len(x_val) < 4:
+        return None
+
+    n_feat = int(x_train.shape[1])
+    device = torch.device("cpu")
+    d_model = int(cfg["d_model"])
+    nhead = int(cfg["nhead"])
+    model = _DiverseFtTransformer(
+        n_feat,
+        d_model,
+        nhead,
+        int(cfg["num_layers"]),
+        int(cfg["dim_ff"]),
+        float(cfg["dropout"]),
+    ).to(device)
+    opt = torch.optim.Adam(model.parameters(), lr=float(cfg["lr"]), weight_decay=float(cfg["weight_decay"]))
+    crit = nn.BCEWithLogitsLoss(reduction="none")
+
+    xt = torch.from_numpy(x_train.astype(np.float32, copy=False))
+    yt = torch.from_numpy(y_train.astype(np.float32, copy=False))
+    xv = torch.from_numpy(x_val.astype(np.float32, copy=False))
+    yv = torch.from_numpy(y_val.astype(np.float32, copy=False))
+    sw = (
+        torch.from_numpy(sample_weight.astype(np.float32, copy=False))
+        if sample_weight is not None
+        else torch.ones(len(x_train), dtype=torch.float32)
+    )
+
+    batch_size = min(int(cfg["batch_size"]), len(x_train))
+    best_loss = float("inf")
+    patience_left = int(cfg["early_stop_patience"])
+
+    for _epoch in range(max_epochs):
+        model.train()
+        perm = rng.permutation(len(x_train))
+        for start in range(0, len(x_train), batch_size):
+            idx = perm[start : start + batch_size]
+            bx = xt[idx].to(device)
+            by = yt[idx].to(device)
+            bw = sw[idx].to(device)
+            opt.zero_grad()
+            logits = model(bx)
+            loss_vec = crit(logits, by)
+            loss = (loss_vec * bw).sum() / bw.sum().clamp_min(1e-8)
+            loss.backward()
+            opt.step()
+
+        model.eval()
+        with torch.no_grad():
+            val_logits = model(xv.to(device))
+            val_loss = float(nn.functional.binary_cross_entropy_with_logits(val_logits, yv.to(device)))
+        if val_loss < best_loss - 1e-6:
+            best_loss = val_loss
+            patience_left = int(cfg["early_stop_patience"])
+        else:
+            patience_left -= 1
+            if patience_left <= 0:
+                break
+
+    model.eval()
+    with torch.no_grad():
+        probs = torch.sigmoid(model(xv.to(device))).cpu().numpy()
+    return probs.astype(np.float64)
+
+
+def _ft_transformer_fit_predict_full(
+    x_train: np.ndarray,
+    y_train: np.ndarray,
+    x_pred: np.ndarray,
+    *,
+    sample_weight: np.ndarray | None,
+    random_state: int,
+    ft_transformer_params: dict[str, Any] | None,
+) -> np.ndarray | None:
+    cfg = _ft_transformer_params_resolved(ft_transformer_params)
+    max_epochs = int(cfg["max_epochs_outer"])
+    rng = np.random.RandomState(random_state)
+    torch.manual_seed(int(rng.randint(0, 2**31 - 1)))
+
+    n_feat = int(x_train.shape[1])
+    device = torch.device("cpu")
+    d_model = int(cfg["d_model"])
+    nhead = int(cfg["nhead"])
+    model = _DiverseFtTransformer(
+        n_feat,
+        d_model,
+        nhead,
+        int(cfg["num_layers"]),
+        int(cfg["dim_ff"]),
+        float(cfg["dropout"]),
+    ).to(device)
+    opt = torch.optim.Adam(model.parameters(), lr=float(cfg["lr"]), weight_decay=float(cfg["weight_decay"]))
+    crit = nn.BCEWithLogitsLoss(reduction="none")
+
+    xt = torch.from_numpy(x_train.astype(np.float32, copy=False))
+    yt = torch.from_numpy(y_train.astype(np.float32, copy=False))
+    sw = (
+        torch.from_numpy(sample_weight.astype(np.float32, copy=False))
+        if sample_weight is not None
+        else torch.ones(len(x_train), dtype=torch.float32)
+    )
+    batch_size = min(int(cfg["batch_size"]), len(x_train))
+
+    for _epoch in range(max_epochs):
+        model.train()
+        perm = rng.permutation(len(x_train))
+        for start in range(0, len(x_train), batch_size):
+            idx = perm[start : start + batch_size]
+            bx = xt[idx].to(device)
+            by = yt[idx].to(device)
+            bw = sw[idx].to(device)
+            opt.zero_grad()
+            logits = model(bx)
+            loss_vec = crit(logits, by)
+            loss = (loss_vec * bw).sum() / bw.sum().clamp_min(1e-8)
+            loss.backward()
+            opt.step()
+
+    model.eval()
+    xp = torch.from_numpy(x_pred.astype(np.float32, copy=False)).to(device)
+    with torch.no_grad():
+        probs = torch.sigmoid(model(xp)).cpu().numpy()
+    return probs.astype(np.float64)
+
+
+class _SoftDepth2Tree(nn.Module):
+    """ルートでソフト分割し左右の葉線形モデルをブレンドする可微分深さ2ツリー."""
+
+    def __init__(self, n_in: int) -> None:
+        super().__init__()
+        self.root = nn.Linear(n_in, 1)
+        self.left_leaf = nn.Linear(n_in, 1)
+        self.right_leaf = nn.Linear(n_in, 1)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        p = torch.sigmoid(self.root(x)).squeeze(-1)
+        ll = self.left_leaf(x).squeeze(-1)
+        rl = self.right_leaf(x).squeeze(-1)
+        return p * ll + (1.0 - p) * rl
+
+
+class _DiverseNodeLite(nn.Module):
+    """Phase B: ソフト木アンサンブル (NODE の完全実装ではなく木様 routing で MLP と異なるバイアス).
+
+    Popov et al. の Oblivious Decision Tree に倣う目的で浅いソフト決定境界を多数束ねる。
+    """
+
+    def __init__(self, n_in: int, n_trees: int, dropout: float) -> None:
+        super().__init__()
+        nt = int(n_trees)
+        self.trees = nn.ModuleList([_SoftDepth2Tree(n_in) for _ in range(nt)])
+        self.dropout = nn.Dropout(float(dropout))
+        self.head = nn.Linear(nt, 1)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        feats = torch.stack([t(x) for t in self.trees], dim=1)
+        feats = self.dropout(feats)
+        return self.head(feats).squeeze(-1)
+
+
+def _node_params_resolved(node_params: dict[str, Any] | None) -> dict[str, Any]:
+    defaults: dict[str, Any] = {
+        "n_trees": 48,
+        "dropout": 0.15,
+        "lr": 1e-3,
+        "weight_decay": 1e-4,
+        "batch_size": 1024,
+        "max_epochs_inner": 24,
+        "max_epochs_outer": 45,
+        "early_stop_patience": 5,
+    }
+    if node_params:
+        defaults.update(node_params)
+    return defaults
+
+
+def _node_fit_predict_val(
+    x_train: np.ndarray,
+    y_train: np.ndarray,
+    x_val: np.ndarray,
+    y_val: np.ndarray,
+    *,
+    sample_weight: np.ndarray | None,
+    random_state: int,
+    node_params: dict[str, Any] | None,
+    max_epochs: int,
+) -> np.ndarray | None:
+    cfg = _node_params_resolved(node_params)
+    rng = np.random.RandomState(random_state)
+    torch.manual_seed(int(rng.randint(0, 2**31 - 1)))
+
+    if len(x_train) < 80 or len(x_val) < 4:
+        return None
+
+    device = torch.device("cpu")
+    n_in = int(x_train.shape[1])
+    n_trees = int(cfg["n_trees"])
+    model = _DiverseNodeLite(n_in, n_trees, float(cfg["dropout"])).to(device)
+    opt = torch.optim.Adam(model.parameters(), lr=float(cfg["lr"]), weight_decay=float(cfg["weight_decay"]))
+    crit = nn.BCEWithLogitsLoss(reduction="none")
+
+    xt = torch.from_numpy(x_train.astype(np.float32, copy=False))
+    yt = torch.from_numpy(y_train.astype(np.float32, copy=False))
+    xv = torch.from_numpy(x_val.astype(np.float32, copy=False))
+    yv = torch.from_numpy(y_val.astype(np.float32, copy=False))
+    sw = (
+        torch.from_numpy(sample_weight.astype(np.float32, copy=False))
+        if sample_weight is not None
+        else torch.ones(len(x_train), dtype=torch.float32)
+    )
+
+    batch_size = min(int(cfg["batch_size"]), len(x_train))
+    best_loss = float("inf")
+    patience_left = int(cfg["early_stop_patience"])
+
+    for _epoch in range(max_epochs):
+        model.train()
+        perm = rng.permutation(len(x_train))
+        for start in range(0, len(x_train), batch_size):
+            idx = perm[start : start + batch_size]
+            bx = xt[idx].to(device)
+            by = yt[idx].to(device)
+            bw = sw[idx].to(device)
+            opt.zero_grad()
+            logits = model(bx)
+            loss_vec = crit(logits, by)
+            loss = (loss_vec * bw).sum() / bw.sum().clamp_min(1e-8)
+            loss.backward()
+            opt.step()
+
+        model.eval()
+        with torch.no_grad():
+            val_logits = model(xv.to(device))
+            val_loss = float(nn.functional.binary_cross_entropy_with_logits(val_logits, yv.to(device)))
+        if val_loss < best_loss - 1e-6:
+            best_loss = val_loss
+            patience_left = int(cfg["early_stop_patience"])
+        else:
+            patience_left -= 1
+            if patience_left <= 0:
+                break
+
+    model.eval()
+    with torch.no_grad():
+        probs = torch.sigmoid(model(xv.to(device))).cpu().numpy()
+    return probs.astype(np.float64)
+
+
+def _node_fit_predict_full(
+    x_train: np.ndarray,
+    y_train: np.ndarray,
+    x_pred: np.ndarray,
+    *,
+    sample_weight: np.ndarray | None,
+    random_state: int,
+    node_params: dict[str, Any] | None,
+) -> np.ndarray | None:
+    cfg = _node_params_resolved(node_params)
+    max_epochs = int(cfg["max_epochs_outer"])
+    rng = np.random.RandomState(random_state)
+    torch.manual_seed(int(rng.randint(0, 2**31 - 1)))
+
+    device = torch.device("cpu")
+    n_in = int(x_train.shape[1])
+    n_trees = int(cfg["n_trees"])
+    model = _DiverseNodeLite(n_in, n_trees, float(cfg["dropout"])).to(device)
+    opt = torch.optim.Adam(model.parameters(), lr=float(cfg["lr"]), weight_decay=float(cfg["weight_decay"]))
+    crit = nn.BCEWithLogitsLoss(reduction="none")
+
+    xt = torch.from_numpy(x_train.astype(np.float32, copy=False))
+    yt = torch.from_numpy(y_train.astype(np.float32, copy=False))
+    sw = (
+        torch.from_numpy(sample_weight.astype(np.float32, copy=False))
+        if sample_weight is not None
+        else torch.ones(len(x_train), dtype=torch.float32)
+    )
+    batch_size = min(int(cfg["batch_size"]), len(x_train))
+
+    for _epoch in range(max_epochs):
+        model.train()
+        perm = rng.permutation(len(x_train))
+        for start in range(0, len(x_train), batch_size):
+            idx = perm[start : start + batch_size]
+            bx = xt[idx].to(device)
+            by = yt[idx].to(device)
+            bw = sw[idx].to(device)
+            opt.zero_grad()
+            logits = model(bx)
+            loss_vec = crit(logits, by)
+            loss = (loss_vec * bw).sum() / bw.sum().clamp_min(1e-8)
+            loss.backward()
+            opt.step()
+
+    model.eval()
+    xp = torch.from_numpy(x_pred.astype(np.float32, copy=False)).to(device)
+    with torch.no_grad():
+        probs = torch.sigmoid(model(xp)).cpu().numpy()
+    return probs.astype(np.float64)
+
+
+class _DiverseTabNetLite(nn.Module):
+    """Phase B: TabNet 着想の逐次特徴注意 (Attentive Transformer の簡略版・本家 FT バンドルではない).
+
+    各ステップで特徴次元へのソフト注意を取り、マスクした特徴を線形変換して足し合わせる。
+    """
+
+    def __init__(self, n_features: int, n_steps: int, step_dim: int, dropout: float) -> None:
+        super().__init__()
+        nf = int(n_features)
+        ns = int(n_steps)
+        sd = int(step_dim)
+        self.n_steps = ns
+        self.attention = nn.ModuleList([nn.Linear(nf, nf) for _ in range(ns)])
+        self.transforms = nn.ModuleList(
+            [
+                nn.Sequential(
+                    nn.Linear(nf, sd),
+                    nn.LayerNorm(sd),
+                    nn.ReLU(),
+                    nn.Dropout(float(dropout)),
+                )
+                for _ in range(ns)
+            ]
+        )
+        self.head = nn.Linear(sd * ns, 1)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        parts: list[torch.Tensor] = []
+        for i in range(self.n_steps):
+            logits = self.attention[i](x)
+            mask = torch.softmax(logits, dim=-1)
+            masked_x = mask * x
+            parts.append(self.transforms[i](masked_x))
+        return self.head(torch.cat(parts, dim=-1)).squeeze(-1)
+
+
+def _tabnet_params_resolved(tabnet_params: dict[str, Any] | None) -> dict[str, Any]:
+    defaults: dict[str, Any] = {
+        "n_steps": 4,
+        "step_dim": 64,
+        "dropout": 0.1,
+        "lr": 1e-3,
+        "weight_decay": 1e-4,
+        "batch_size": 512,
+        "max_epochs_inner": 24,
+        "max_epochs_outer": 40,
+        "early_stop_patience": 5,
+    }
+    if tabnet_params:
+        defaults.update(tabnet_params)
+    return defaults
+
+
+def _tabnet_fit_predict_val(
+    x_train: np.ndarray,
+    y_train: np.ndarray,
+    x_val: np.ndarray,
+    y_val: np.ndarray,
+    *,
+    sample_weight: np.ndarray | None,
+    random_state: int,
+    tabnet_params: dict[str, Any] | None,
+    max_epochs: int,
+) -> np.ndarray | None:
+    cfg = _tabnet_params_resolved(tabnet_params)
+    rng = np.random.RandomState(random_state)
+    torch.manual_seed(int(rng.randint(0, 2**31 - 1)))
+
+    if len(x_train) < 80 or len(x_val) < 4:
+        return None
+
+    device = torch.device("cpu")
+    n_in = int(x_train.shape[1])
+    model = _DiverseTabNetLite(
+        n_in,
+        int(cfg["n_steps"]),
+        int(cfg["step_dim"]),
+        float(cfg["dropout"]),
+    ).to(device)
+    opt = torch.optim.Adam(model.parameters(), lr=float(cfg["lr"]), weight_decay=float(cfg["weight_decay"]))
+    crit = nn.BCEWithLogitsLoss(reduction="none")
+
+    xt = torch.from_numpy(x_train.astype(np.float32, copy=False))
+    yt = torch.from_numpy(y_train.astype(np.float32, copy=False))
+    xv = torch.from_numpy(x_val.astype(np.float32, copy=False))
+    yv = torch.from_numpy(y_val.astype(np.float32, copy=False))
+    sw = (
+        torch.from_numpy(sample_weight.astype(np.float32, copy=False))
+        if sample_weight is not None
+        else torch.ones(len(x_train), dtype=torch.float32)
+    )
+
+    batch_size = min(int(cfg["batch_size"]), len(x_train))
+    best_loss = float("inf")
+    patience_left = int(cfg["early_stop_patience"])
+
+    for _epoch in range(max_epochs):
+        model.train()
+        perm = rng.permutation(len(x_train))
+        for start in range(0, len(x_train), batch_size):
+            idx = perm[start : start + batch_size]
+            bx = xt[idx].to(device)
+            by = yt[idx].to(device)
+            bw = sw[idx].to(device)
+            opt.zero_grad()
+            logits = model(bx)
+            loss_vec = crit(logits, by)
+            loss = (loss_vec * bw).sum() / bw.sum().clamp_min(1e-8)
+            loss.backward()
+            opt.step()
+
+        model.eval()
+        with torch.no_grad():
+            val_logits = model(xv.to(device))
+            val_loss = float(nn.functional.binary_cross_entropy_with_logits(val_logits, yv.to(device)))
+        if val_loss < best_loss - 1e-6:
+            best_loss = val_loss
+            patience_left = int(cfg["early_stop_patience"])
+        else:
+            patience_left -= 1
+            if patience_left <= 0:
+                break
+
+    model.eval()
+    with torch.no_grad():
+        probs = torch.sigmoid(model(xv.to(device))).cpu().numpy()
+    return probs.astype(np.float64)
+
+
+def _tabnet_fit_predict_full(
+    x_train: np.ndarray,
+    y_train: np.ndarray,
+    x_pred: np.ndarray,
+    *,
+    sample_weight: np.ndarray | None,
+    random_state: int,
+    tabnet_params: dict[str, Any] | None,
+) -> np.ndarray | None:
+    cfg = _tabnet_params_resolved(tabnet_params)
+    max_epochs = int(cfg["max_epochs_outer"])
+    rng = np.random.RandomState(random_state)
+    torch.manual_seed(int(rng.randint(0, 2**31 - 1)))
+
+    device = torch.device("cpu")
+    n_in = int(x_train.shape[1])
+    model = _DiverseTabNetLite(
+        n_in,
+        int(cfg["n_steps"]),
+        int(cfg["step_dim"]),
+        float(cfg["dropout"]),
+    ).to(device)
+    opt = torch.optim.Adam(model.parameters(), lr=float(cfg["lr"]), weight_decay=float(cfg["weight_decay"]))
+    crit = nn.BCEWithLogitsLoss(reduction="none")
+
+    xt = torch.from_numpy(x_train.astype(np.float32, copy=False))
+    yt = torch.from_numpy(y_train.astype(np.float32, copy=False))
+    sw = (
+        torch.from_numpy(sample_weight.astype(np.float32, copy=False))
+        if sample_weight is not None
+        else torch.ones(len(x_train), dtype=torch.float32)
+    )
+    batch_size = min(int(cfg["batch_size"]), len(x_train))
+
+    for _epoch in range(max_epochs):
+        model.train()
+        perm = rng.permutation(len(x_train))
+        for start in range(0, len(x_train), batch_size):
+            idx = perm[start : start + batch_size]
+            bx = xt[idx].to(device)
+            by = yt[idx].to(device)
+            bw = sw[idx].to(device)
+            opt.zero_grad()
+            logits = model(bx)
+            loss_vec = crit(logits, by)
+            loss = (loss_vec * bw).sum() / bw.sum().clamp_min(1e-8)
+            loss.backward()
+            opt.step()
+
+    model.eval()
+    xp = torch.from_numpy(x_pred.astype(np.float32, copy=False)).to(device)
+    with torch.no_grad():
+        probs = torch.sigmoid(model(xp)).cpu().numpy()
+    return probs.astype(np.float64)
+
+
+def _fit_diverse_oof_stack_logistic(
+    *,
+    raw_fit_aligned: pd.DataFrame,
+    fit_df: pd.DataFrame,
+    all_feature_cols: list[str],
+    target_col: str,
+    lgbm_params: dict[str, int | float] | None,
+    canonical: tuple[str, ...],
+    sample_weight: np.ndarray | None,
+    random_state: int,
+    inner_splits: int,
+    extra_trees_params: dict[str, float | int] | None,
+    mlp_params: dict[str, Any] | None,
+    ft_transformer_params: dict[str, Any] | None = None,
+    node_params: dict[str, Any] | None = None,
+    tabnet_params: dict[str, Any] | None = None,
+    meta_c: float = 1.0,
+    ridge_c: float = 1.0,
+) -> tuple[LogisticRegression | None, np.ndarray | None]:
+    """異種モデルの inner OOF を積み、ロジスティックメタを学習する (P5-1 T6-4).
+
+    Returns:
+        (meta, x_oof): メタモデルと学習窓における OOF 確率行列 (n_fit x (1+len(canonical)))。
+        失敗時は (None, None)。
+    """
+    if len(raw_fit_aligned) != len(fit_df) or not raw_fit_aligned.index.equals(fit_df.index):
+        msg = "raw_fit_aligned と fit_df は同一 index・同一長である必要がある"
+        raise ValueError(msg)
+    if not canonical:
+        return None, None
+
+    u_dates = sorted(raw_fit_aligned["race_date"].unique())
+    n_sp = int(inner_splits)
+    if n_sp < 2 or len(u_dates) < n_sp + 2:
+        return None, None
+
+    chunks = np.array_split(np.array(u_dates, dtype=object), n_sp)
+    n_fit = len(fit_df)
+    oof_lgb = np.full(n_fit, np.nan, dtype=np.float64)
+    oof_by_tag: dict[str, np.ndarray] = {tag: np.full(n_fit, np.nan, dtype=np.float64) for tag in canonical}
+    y_fit = fit_df[target_col].to_numpy(dtype=np.int64)
+
+    rs_base = int(random_state)
+    cfg_mlp = _mlp_params_resolved(mlp_params)
+    inner_mlp_epochs = int(cfg_mlp["max_epochs_inner"])
+    cfg_ft = _ft_transformer_params_resolved(ft_transformer_params)
+    inner_ft_epochs = int(cfg_ft["max_epochs_inner"])
+    cfg_node = _node_params_resolved(node_params)
+    inner_node_epochs = int(cfg_node["max_epochs_inner"])
+    cfg_tab = _tabnet_params_resolved(tabnet_params)
+    inner_tab_epochs = int(cfg_tab["max_epochs_inner"])
+
+    for k, val_dates_arr in enumerate(chunks):
+        val_dates = set(val_dates_arr.tolist())
+        tr_mask = ~raw_fit_aligned["race_date"].isin(val_dates)
+        va_mask = raw_fit_aligned["race_date"].isin(val_dates)
+        inner_train_raw = raw_fit_aligned.loc[tr_mask]
+        inner_val_raw = raw_fit_aligned.loc[va_mask]
+        if len(inner_train_raw) < 80 or len(inner_val_raw) < 4:
+            return None, None
+
+        enc_tr = compute_target_encoding(inner_train_raw, inner_train_raw, target_col)
+        enc_va = compute_target_encoding(inner_train_raw, inner_val_raw, target_col)
+        x_tr = enc_tr[all_feature_cols]
+        y_tr = inner_train_raw[target_col]
+        x_va = enc_va[all_feature_cols]
+        sw_tr: np.ndarray | None = None
+        if sample_weight is not None:
+            sw_tr = np.asarray(sample_weight, dtype=np.float64)[np.asarray(tr_mask)]
+
+        rs = rs_base + k * 17
+        lgb_inner = _build_lgbm_classifier(lgbm_params, random_state=rs)
+        if sw_tr is not None:
+            lgb_inner.fit(
+                x_tr,
+                y_tr,
+                sample_weight=sw_tr,
+                eval_set=[(x_va, inner_val_raw[target_col])],
+                callbacks=[lgb.log_evaluation(period=0)],
+            )
+        else:
+            lgb_inner.fit(
+                x_tr,
+                y_tr,
+                eval_set=[(x_va, inner_val_raw[target_col])],
+                callbacks=[lgb.log_evaluation(period=0)],
+            )
+
+        pos = fit_df.index.get_indexer(inner_val_raw.index)
+        if np.any(pos < 0):
+            return None, None
+        oof_lgb[pos] = lgb_inner.predict_proba(enc_va[all_feature_cols])[:, 1]
+
+        x_tr_np = x_tr.to_numpy(dtype=np.float64, copy=False)
+        x_va_np = x_va.to_numpy(dtype=np.float64, copy=False)
+        y_tr_np = y_tr.to_numpy(dtype=np.int64, copy=False)
+        x_tr_np = _impute_missing_as_train_mean(x_tr_np, x_tr_np)
+        x_va_np = _impute_missing_as_train_mean(x_va_np, x_tr_np)
+
+        if "ridge" in canonical:
+            scaler_r = StandardScaler()
+            xr_tr = scaler_r.fit_transform(x_tr_np)
+            xr_va = scaler_r.transform(x_va_np)
+            ridge = LogisticRegression(
+                C=float(ridge_c),
+                max_iter=2000,
+                random_state=rs,
+                solver="lbfgs",
+            )
+            if sw_tr is not None:
+                ridge.fit(xr_tr, y_tr, sample_weight=sw_tr)
+            else:
+                ridge.fit(xr_tr, y_tr)
+            oof_by_tag["ridge"][pos] = ridge.predict_proba(xr_va)[:, 1]
+
+        if "extra_trees" in canonical:
+            et = _build_extra_trees_classifier(extra_trees_params, rs)
+            if sw_tr is not None:
+                et.fit(x_tr_np, y_tr, sample_weight=sw_tr)
+            else:
+                et.fit(x_tr_np, y_tr)
+            oof_by_tag["extra_trees"][pos] = et.predict_proba(x_va_np)[:, 1]
+
+        if "mlp" in canonical:
+            scaler_m = StandardScaler()
+            xm_tr = scaler_m.fit_transform(x_tr_np)
+            xm_va = scaler_m.transform(x_va_np)
+            y_va_np = inner_val_raw[target_col].to_numpy(dtype=np.int64, copy=False)
+            mlp_probs = _mlp_torch_fit_predict_val(
+                xm_tr,
+                y_tr_np,
+                xm_va,
+                y_va_np,
+                sample_weight=sw_tr,
+                random_state=rs,
+                mlp_params=mlp_params,
+                max_epochs=inner_mlp_epochs,
+            )
+            if mlp_probs is None:
+                return None, None
+            oof_by_tag["mlp"][pos] = mlp_probs
+
+        if "ft_transformer" in canonical:
+            scaler_ft = StandardScaler()
+            xf_tr = scaler_ft.fit_transform(x_tr_np)
+            xf_va = scaler_ft.transform(x_va_np)
+            y_va_np_ft = inner_val_raw[target_col].to_numpy(dtype=np.int64, copy=False)
+            ft_probs = _ft_transformer_fit_predict_val(
+                xf_tr,
+                y_tr_np,
+                xf_va,
+                y_va_np_ft,
+                sample_weight=sw_tr,
+                random_state=rs,
+                ft_transformer_params=ft_transformer_params,
+                max_epochs=inner_ft_epochs,
+            )
+            if ft_probs is None:
+                return None, None
+            oof_by_tag["ft_transformer"][pos] = ft_probs
+
+        if "node" in canonical:
+            scaler_n = StandardScaler()
+            xn_tr = scaler_n.fit_transform(x_tr_np)
+            xn_va = scaler_n.transform(x_va_np)
+            y_va_np_node = inner_val_raw[target_col].to_numpy(dtype=np.int64, copy=False)
+            node_probs = _node_fit_predict_val(
+                xn_tr,
+                y_tr_np,
+                xn_va,
+                y_va_np_node,
+                sample_weight=sw_tr,
+                random_state=rs,
+                node_params=node_params,
+                max_epochs=inner_node_epochs,
+            )
+            if node_probs is None:
+                return None, None
+            oof_by_tag["node"][pos] = node_probs
+
+        if "tabnet" in canonical:
+            scaler_tb = StandardScaler()
+            xtb_tr = scaler_tb.fit_transform(x_tr_np)
+            xtb_va = scaler_tb.transform(x_va_np)
+            y_va_np_tb = inner_val_raw[target_col].to_numpy(dtype=np.int64, copy=False)
+            tab_probs = _tabnet_fit_predict_val(
+                xtb_tr,
+                y_tr_np,
+                xtb_va,
+                y_va_np_tb,
+                sample_weight=sw_tr,
+                random_state=rs,
+                tabnet_params=tabnet_params,
+                max_epochs=inner_tab_epochs,
+            )
+            if tab_probs is None:
+                return None, None
+            oof_by_tag["tabnet"][pos] = tab_probs
+
+    stack_cols: list[np.ndarray] = [oof_lgb]
+    for tag in canonical:
+        stack_cols.append(oof_by_tag[tag])
+    x_stack = np.column_stack(stack_cols)
+    if not np.all(np.isfinite(x_stack)):
+        return None, None
+
+    meta = LogisticRegression(solver="lbfgs", max_iter=2000, random_state=rs_base, C=float(meta_c))
+    try:
+        meta.fit(x_stack, y_fit)
+    except ValueError:
+        return None, None
+    return meta, x_stack
+
+
+def _outer_diverse_probability_matrix(
+    *,
+    fit_df: pd.DataFrame,
+    predict_df: pd.DataFrame,
+    all_feature_cols: list[str],
+    target_col: str,
+    lgbm_model: lgb.LGBMClassifier,
+    canonical: tuple[str, ...],
+    sample_weight: np.ndarray | None,
+    random_state: int,
+    extra_trees_params: dict[str, float | int] | None,
+    mlp_params: dict[str, Any] | None,
+    ft_transformer_params: dict[str, Any] | None = None,
+    node_params: dict[str, Any] | None = None,
+    tabnet_params: dict[str, Any] | None = None,
+    ridge_c: float = 1.0,
+) -> np.ndarray:
+    """Stack matrix: LGBM plus diverse legs refit on fit_df; shape (n_rows x (1 + len(canonical)))."""
+    x_fit = fit_df[all_feature_cols]
+    y_fit = fit_df[target_col]
+    x_pred = predict_df[all_feature_cols]
+    lgbm_p = lgbm_model.predict_proba(x_pred)[:, 1]
+    cols: list[np.ndarray] = [lgbm_p]
+    x_fit_np = x_fit.to_numpy(dtype=np.float64, copy=False)
+    x_pred_np = x_pred.to_numpy(dtype=np.float64, copy=False)
+    y_fit_np = y_fit.to_numpy(dtype=np.int64, copy=False)
+    x_fit_np = _impute_missing_as_train_mean(x_fit_np, x_fit_np)
+    x_pred_np = _impute_missing_as_train_mean(x_pred_np, x_fit_np)
+
+    if "ridge" in canonical:
+        scaler_r = StandardScaler()
+        xr_fit = scaler_r.fit_transform(x_fit_np)
+        xr_pred = scaler_r.transform(x_pred_np)
+        ridge = LogisticRegression(C=float(ridge_c), max_iter=2000, random_state=random_state, solver="lbfgs")
+        if sample_weight is not None:
+            ridge.fit(xr_fit, y_fit, sample_weight=sample_weight)
+        else:
+            ridge.fit(xr_fit, y_fit)
+        cols.append(ridge.predict_proba(xr_pred)[:, 1])
+
+    if "extra_trees" in canonical:
+        et = _build_extra_trees_classifier(extra_trees_params, random_state)
+        if sample_weight is not None:
+            et.fit(x_fit_np, y_fit_np, sample_weight=sample_weight)
+        else:
+            et.fit(x_fit_np, y_fit_np)
+        cols.append(et.predict_proba(x_pred_np)[:, 1])
+
+    if "mlp" in canonical:
+        scaler_m = StandardScaler()
+        xm_fit = scaler_m.fit_transform(x_fit_np)
+        xm_pred = scaler_m.transform(x_pred_np)
+        mlp_probs = _mlp_torch_fit_predict_full(
+            xm_fit,
+            y_fit_np,
+            xm_pred,
+            sample_weight=sample_weight,
+            random_state=random_state,
+            mlp_params=mlp_params,
+        )
+        if mlp_probs is None:
+            msg = "MLP 脚の学習に失敗した"
+            raise RuntimeError(msg)
+        cols.append(mlp_probs)
+
+    if "ft_transformer" in canonical:
+        scaler_ft = StandardScaler()
+        xf_fit = scaler_ft.fit_transform(x_fit_np)
+        xf_pred = scaler_ft.transform(x_pred_np)
+        ft_probs = _ft_transformer_fit_predict_full(
+            xf_fit,
+            y_fit_np,
+            xf_pred,
+            sample_weight=sample_weight,
+            random_state=random_state,
+            ft_transformer_params=ft_transformer_params,
+        )
+        if ft_probs is None:
+            msg = "FT-Transformer 脚の学習に失敗した"
+            raise RuntimeError(msg)
+        cols.append(ft_probs)
+
+    if "node" in canonical:
+        scaler_n = StandardScaler()
+        xn_fit = scaler_n.fit_transform(x_fit_np)
+        xn_pred = scaler_n.transform(x_pred_np)
+        node_probs = _node_fit_predict_full(
+            xn_fit,
+            y_fit_np,
+            xn_pred,
+            sample_weight=sample_weight,
+            random_state=random_state,
+            node_params=node_params,
+        )
+        if node_probs is None:
+            msg = "NODE-lite 脚の学習に失敗した"
+            raise RuntimeError(msg)
+        cols.append(node_probs)
+
+    if "tabnet" in canonical:
+        scaler_tb = StandardScaler()
+        xtb_fit = scaler_tb.fit_transform(x_fit_np)
+        xtb_pred = scaler_tb.transform(x_pred_np)
+        tab_probs = _tabnet_fit_predict_full(
+            xtb_fit,
+            y_fit_np,
+            xtb_pred,
+            sample_weight=sample_weight,
+            random_state=random_state,
+            tabnet_params=tabnet_params,
+        )
+        if tab_probs is None:
+            msg = "TabNet-lite 脚の学習に失敗した"
+            raise RuntimeError(msg)
+        cols.append(tab_probs)
+
+    return np.column_stack(cols)
+
+
+def _diverse_stack_leg_names(canonical: tuple[str, ...]) -> list[str]:
+    """スタック行列の列順に対応する脚名 (第1列は常に lgbm)."""
+    return ["lgbm", *canonical]
+
+
+def _diverse_leg_logloss_raw_dict(
+    y_true: np.ndarray,
+    prob_matrix: np.ndarray,
+    leg_names: list[str],
+) -> dict[str, float]:
+    """各脚の周辺確率に対する二値 logloss (同一テスト区間)."""
+    y = np.asarray(y_true)
+    if prob_matrix.shape[1] != len(leg_names):
+        msg = f"prob_matrix の列数 {prob_matrix.shape[1]} が脚名の数 {len(leg_names)} と一致しない"
+        raise ValueError(msg)
+    out: dict[str, float] = {}
+    for j, name in enumerate(leg_names):
+        col = np.clip(np.asarray(prob_matrix[:, j], dtype=np.float64), 1e-7, 1.0 - 1e-7)
+        out[name] = float(log_loss(y, col))
+    return out
+
+
+def mean_diverse_leg_logloss_over_folds(fold_results: Sequence[FoldResult]) -> dict[str, float]:
+    """異種スタックの脚別 logloss をフォールド平均する (キーがある折のみ平均に含める)."""
+    if not fold_results:
+        return {}
+    all_legs: set[str] = set()
+    for fr in fold_results:
+        all_legs |= set(fr.diverse_leg_logloss_raw.keys())
+    out: dict[str, float] = {}
+    for leg in sorted(all_legs):
+        vals = [fr.diverse_leg_logloss_raw[leg] for fr in fold_results if leg in fr.diverse_leg_logloss_raw]
+        if vals:
+            out[leg] = float(np.mean(vals))
+    return out
+
+
+def mean_diverse_meta_intercept(fold_results: Sequence[FoldResult]) -> float | None:
+    """異種メタの切片をフォールド平均する。"""
+    vals = [fr.diverse_meta_intercept for fr in fold_results if fr.diverse_meta_intercept is not None]
+    if not vals:
+        return None
+    return float(np.mean(vals))
+
+
+def mean_diverse_meta_coef_by_layer(fold_results: Sequence[FoldResult]) -> dict[str, float]:
+    """異種メタの係数を脚別にフォールド平均する。"""
+    acc: dict[str, list[float]] = {}
+    for fr in fold_results:
+        if fr.diverse_meta_coef is None or fr.diverse_meta_layers is None:
+            continue
+        for name, c in zip(fr.diverse_meta_layers, fr.diverse_meta_coef, strict=True):
+            acc.setdefault(name, []).append(float(c))
+    return {k: float(np.mean(v)) for k, v in sorted(acc.items())}
+
+
 def _fit_calibrator(
     method: CalibrationMethod,
     calib_pred: np.ndarray,
@@ -578,6 +1742,16 @@ def run_walk_forward(
     ranking_aux_weight: float = 0.0,
     ensemble_oof_stacking: bool = False,
     ensemble_oof_stacking_inner_splits: int = 3,
+    ensemble_diverse_models: Sequence[str] = (),
+    ensemble_diverse_stacking: bool = False,
+    ensemble_diverse_oof_inner_splits: int = 3,
+    extra_trees_params: dict[str, float | int] | None = None,
+    mlp_params: dict[str, Any] | None = None,
+    ft_transformer_params: dict[str, Any] | None = None,
+    node_params: dict[str, Any] | None = None,
+    tabnet_params: dict[str, Any] | None = None,
+    ensemble_diverse_meta_c: float = 1.0,
+    ensemble_diverse_ridge_c: float = 1.0,
     random_state: int = _RANDOM_STATE,
 ) -> WalkForwardResult:
     """Walk-Forward 検証を実行する(キャリブレーション補正付き).
@@ -682,6 +1856,30 @@ def run_walk_forward(
             msg = f"ensemble_oof_stacking_inner_splits は 2〜8 である必要がある: {ensemble_oof_stacking_inner_splits}"
             raise ValueError(msg)
 
+    diverse_canonical_global = _canonical_diverse_models(tuple(ensemble_diverse_models))
+    if ensemble_diverse_stacking:
+        if ensemble:
+            msg = "ensemble_diverse_stacking と ensemble は同時に真にできない"
+            raise ValueError(msg)
+        if not diverse_canonical_global:
+            msg = "ensemble_diverse_stacking には ensemble_diverse_models が必要である"
+            raise ValueError(msg)
+        if not 2 <= ensemble_diverse_oof_inner_splits <= 8:
+            msg = f"ensemble_diverse_oof_inner_splits は 2〜8 である必要がある: {ensemble_diverse_oof_inner_splits}"
+            raise ValueError(msg)
+        if stage1_classifier != "lightgbm":
+            msg = "ensemble_diverse_stacking には stage1_classifier=lightgbm が必要である"
+            raise ValueError(msg)
+        if ensemble_diverse_meta_c <= 0.0:
+            msg = f"ensemble_diverse_meta_c は正である必要がある: {ensemble_diverse_meta_c}"
+            raise ValueError(msg)
+        if ensemble_diverse_ridge_c <= 0.0:
+            msg = f"ensemble_diverse_ridge_c は正である必要がある: {ensemble_diverse_ridge_c}"
+            raise ValueError(msg)
+    elif diverse_canonical_global:
+        msg = "ensemble_diverse_models を指定するときは ensemble_diverse_stacking=true が必要である"
+        raise ValueError(msg)
+
     logger.info(
         "Walk-Forward 開始",
         n_dates=n_dates,
@@ -702,10 +1900,16 @@ def run_walk_forward(
         ranking_aux_weight=ranking_aux_weight if use_ranking_aux else 0.0,
         ensemble_oof_stacking=ensemble_oof_stacking,
         ensemble_oof_stacking_inner_splits=(ensemble_oof_stacking_inner_splits if ensemble_oof_stacking else None),
+        ensemble_diverse_stacking=ensemble_diverse_stacking,
+        ensemble_diverse_models=list(diverse_canonical_global) if diverse_canonical_global else None,
+        ensemble_diverse_oof_inner_splits=(ensemble_diverse_oof_inner_splits if ensemble_diverse_stacking else None),
+        ensemble_diverse_meta_c=(ensemble_diverse_meta_c if ensemble_diverse_stacking else None),
+        ensemble_diverse_ridge_c=(ensemble_diverse_ridge_c if ensemble_diverse_stacking else None),
     )
 
     all_preds: list[pd.DataFrame] = []
     fold_results: list[FoldResult] = []
+    diverse_inner_oof_frames: list[pd.DataFrame] = []
     importance_accum: dict[str, float] = {c: 0.0 for c in all_feature_cols}
     permutation_accum: dict[str, float] = {}
     shap_accum: dict[str, float] = {}
@@ -948,21 +2152,91 @@ def run_walk_forward(
                     meta_intercept=float(stack_meta.intercept_[0]),
                 )
 
+        diverse_meta: LogisticRegression | None = None
+        diverse_oof_fit_matrix: np.ndarray | None = None
+        if ensemble_diverse_stacking and diverse_canonical_global:
+            sw_div = np.asarray(sample_weight, dtype=np.float64) if sample_weight is not None else None
+            diverse_meta, diverse_oof_fit_matrix = _fit_diverse_oof_stack_logistic(
+                raw_fit_aligned=fit_raw_for_stack,
+                fit_df=fit_df,
+                all_feature_cols=all_feature_cols,
+                target_col=target_col,
+                lgbm_params=lgbm_params,
+                canonical=diverse_canonical_global,
+                sample_weight=sw_div,
+                random_state=random_state,
+                inner_splits=ensemble_diverse_oof_inner_splits,
+                extra_trees_params=extra_trees_params,
+                mlp_params=mlp_params,
+                ft_transformer_params=ft_transformer_params,
+                node_params=node_params,
+                tabnet_params=tabnet_params,
+                meta_c=ensemble_diverse_meta_c,
+                ridge_c=ensemble_diverse_ridge_c,
+            )
+            if diverse_meta is None:
+                logger.warning("異種 OOF メタを断念し LightGBM のみを使用", fold_id=fold_id)
+            else:
+                coef_d = np.asarray(diverse_meta.coef_, dtype=np.float64).ravel()
+                logger.info(
+                    "異種 OOF メタ学習済み",
+                    fold_id=fold_id,
+                    meta_coef=[float(x) for x in coef_d],
+                    meta_intercept=float(diverse_meta.intercept_[0]),
+                    layers=["lgbm", *diverse_canonical_global],
+                )
+                if diverse_oof_fit_matrix is not None:
+                    inner_oof_part = fit_df[["race_id", "horse_number", "race_date", target_col]].copy()
+                    inner_oof_part["wf_fold_id"] = fold_id
+                    for j, nm in enumerate(_diverse_stack_leg_names(diverse_canonical_global)):
+                        inner_oof_part[f"oof_leg_{nm}"] = diverse_oof_fit_matrix[:, j]
+                    diverse_inner_oof_frames.append(inner_oof_part)
+
         # 生予測
+        diverse_leg_ll: dict[str, float] = {}
+        x_stack_test_diverse: np.ndarray | None = None
         lgbm_pred = model.predict_proba(x_test)[:, 1]
         cb_pred_arr: np.ndarray | None = None
         xgb_pred_arr: np.ndarray | None = None
-        if ensemble and cb_model is not None:
+        if ensemble_diverse_stacking and diverse_canonical_global and diverse_meta is not None:
+            sw_o = np.asarray(sample_weight, dtype=np.float64) if sample_weight is not None else None
+            if not isinstance(model, lgb.LGBMClassifier):
+                msg = "異種スタックは第1段 LightGBM のみ対応している"
+                raise TypeError(msg)
+            x_stack_test_diverse = _outer_diverse_probability_matrix(
+                fit_df=fit_df,
+                predict_df=test_df,
+                all_feature_cols=all_feature_cols,
+                target_col=target_col,
+                lgbm_model=model,
+                canonical=diverse_canonical_global,
+                sample_weight=sw_o,
+                random_state=random_state,
+                extra_trees_params=extra_trees_params,
+                mlp_params=mlp_params,
+                ft_transformer_params=ft_transformer_params,
+                node_params=node_params,
+                tabnet_params=tabnet_params,
+                ridge_c=ensemble_diverse_ridge_c,
+            )
+            leg_names_stack = _diverse_stack_leg_names(diverse_canonical_global)
+            diverse_leg_ll = _diverse_leg_logloss_raw_dict(
+                y_test.to_numpy(dtype=np.int64),
+                x_stack_test_diverse,
+                leg_names_stack,
+            )
+            pred_model_raw = diverse_meta.predict_proba(x_stack_test_diverse)[:, 1]
+        elif ensemble and cb_model is not None:
             cb_pred_arr = cb_model.predict_proba(x_test)[:, 1]
             if ensemble_include_xgboost and xgb_model is not None:
                 xgb_pred_arr = xgb_model.predict_proba(x_test)[:, 1]
             if ensemble_mode == "blend":
                 if stack_meta is not None and cb_pred_arr is not None:
                     if ensemble_include_xgboost and xgb_pred_arr is not None:
-                        x_stack_t = np.column_stack([lgbm_pred, cb_pred_arr, xgb_pred_arr])
+                        x_stack_te = np.column_stack([lgbm_pred, cb_pred_arr, xgb_pred_arr])
                     else:
-                        x_stack_t = np.column_stack([lgbm_pred, cb_pred_arr])
-                    pred_model_raw = stack_meta.predict_proba(x_stack_t)[:, 1]
+                        x_stack_te = np.column_stack([lgbm_pred, cb_pred_arr])
+                    pred_model_raw = stack_meta.predict_proba(x_stack_te)[:, 1]
                 elif w_xgb > 0.0 and xgb_pred_arr is not None:
                     pred_model_raw = w_lgb * lgbm_pred + w_cat * cb_pred_arr + w_xgb * xgb_pred_arr
                 else:
@@ -982,7 +2256,29 @@ def run_walk_forward(
         xgb_pred_calibrated: np.ndarray | None = None
         if do_calibrate and len(calib_df) > 0:
             lgbm_calib_pred = model.predict_proba(calib_df[all_feature_cols])[:, 1]
-            if ensemble and cb_model is not None and ensemble_mode == "blend":
+            if ensemble_diverse_stacking and diverse_canonical_global and diverse_meta is not None:
+                sw_c = np.asarray(sample_weight, dtype=np.float64) if sample_weight is not None else None
+                if not isinstance(model, lgb.LGBMClassifier):
+                    msg = "異種スタックは第1段 LightGBM のみ対応している"
+                    raise TypeError(msg)
+                x_cal_stack = _outer_diverse_probability_matrix(
+                    fit_df=fit_df,
+                    predict_df=calib_df,
+                    all_feature_cols=all_feature_cols,
+                    target_col=target_col,
+                    lgbm_model=model,
+                    canonical=diverse_canonical_global,
+                    sample_weight=sw_c,
+                    random_state=random_state,
+                    extra_trees_params=extra_trees_params,
+                    mlp_params=mlp_params,
+                    ft_transformer_params=ft_transformer_params,
+                    node_params=node_params,
+                    tabnet_params=tabnet_params,
+                    ridge_c=ensemble_diverse_ridge_c,
+                )
+                calib_pred_model = diverse_meta.predict_proba(x_cal_stack)[:, 1]
+            elif ensemble and cb_model is not None and ensemble_mode == "blend":
                 cb_calib_pred = cb_model.predict_proba(calib_df[all_feature_cols])[:, 1]
                 if stack_meta is not None:
                     if ensemble_include_xgboost and xgb_model is not None:
@@ -1091,6 +2387,10 @@ def run_walk_forward(
         pred_df = test_df[output_cols].copy()
         pred_df["pred_proba_raw"] = pred_raw
         pred_df["pred_proba"] = pred_calibrated
+        if x_stack_test_diverse is not None and diverse_canonical_global is not None:
+            leg_cols = _diverse_stack_leg_names(diverse_canonical_global)
+            for j, name in enumerate(leg_cols):
+                pred_df[f"pred_leg_{name}"] = x_stack_test_diverse[:, j]
         if use_ranking_aux and ranking_pred_arr is not None:
             pred_df["pred_proba_model_raw"] = pred_model_raw
             pred_df["pred_proba_rank_aux"] = ranking_pred_arr
@@ -1100,6 +2400,14 @@ def run_walk_forward(
             pred_df["pred_proba_xgb"] = xgb_pred_calibrated if xgb_pred_calibrated is not None else xgb_pred_arr
 
         all_preds.append(pred_df)
+
+        dm_coef_fold: list[float] | None = None
+        dm_icpt_fold: float | None = None
+        dm_layers_fold: tuple[str, ...] | None = None
+        if diverse_meta is not None and diverse_canonical_global is not None:
+            dm_coef_fold = list(np.asarray(diverse_meta.coef_, dtype=np.float64).ravel())
+            dm_icpt_fold = float(diverse_meta.intercept_[0])
+            dm_layers_fold = tuple(_diverse_stack_leg_names(diverse_canonical_global))
 
         fr = FoldResult(
             fold_id=fold_id,
@@ -1111,6 +2419,10 @@ def run_walk_forward(
             n_test=len(test_df),
             logloss=ll_raw,
             logloss_calibrated=ll_cal,
+            diverse_leg_logloss_raw=diverse_leg_ll,
+            diverse_meta_coef=dm_coef_fold,
+            diverse_meta_intercept=dm_icpt_fold,
+            diverse_meta_layers=dm_layers_fold,
             feature_importances=importances,
             permutation_importances=permutation_importances,
             shap_importances=shap_importances,
@@ -1121,7 +2433,29 @@ def run_walk_forward(
         last_te_maps, last_te_global_mean = extract_target_encoding_maps(te_train_for_artifacts, target_col)
         if do_calibrate and len(calib_df) > 0:
             lgbm_calib_for_save = model.predict_proba(calib_df[all_feature_cols])[:, 1]
-            if ensemble and cb_model is not None and ensemble_mode == "blend":
+            if ensemble_diverse_stacking and diverse_canonical_global and diverse_meta is not None:
+                sw_s = np.asarray(sample_weight, dtype=np.float64) if sample_weight is not None else None
+                if not isinstance(model, lgb.LGBMClassifier):
+                    msg = "異種スタックは第1段 LightGBM のみ対応している"
+                    raise TypeError(msg)
+                x_s_div = _outer_diverse_probability_matrix(
+                    fit_df=fit_df,
+                    predict_df=calib_df,
+                    all_feature_cols=all_feature_cols,
+                    target_col=target_col,
+                    lgbm_model=model,
+                    canonical=diverse_canonical_global,
+                    sample_weight=sw_s,
+                    random_state=random_state,
+                    extra_trees_params=extra_trees_params,
+                    mlp_params=mlp_params,
+                    ft_transformer_params=ft_transformer_params,
+                    node_params=node_params,
+                    tabnet_params=tabnet_params,
+                    ridge_c=ensemble_diverse_ridge_c,
+                )
+                calib_for_save = diverse_meta.predict_proba(x_s_div)[:, 1]
+            elif ensemble and cb_model is not None and ensemble_mode == "blend":
                 cb_calib_for_save = cb_model.predict_proba(calib_df[all_feature_cols])[:, 1]
                 if stack_meta is not None:
                     if ensemble_include_xgboost and xgb_model is not None:
@@ -1156,20 +2490,22 @@ def run_walk_forward(
             last_tree_ensemble_blend = None
 
         fold_elapsed_sec = time.perf_counter() - fold_started_at
-        logger.info(
-            "Fold 完了",
-            fold_id=fold_id,
-            fold_seq=fold_id + 1,
-            fold_total=fold_total,
-            progress_ratio=f"{(fold_id + 1) / fold_total:.1%}",
-            train=f"{fr.train_start}~{fr.train_end}",
-            test=f"{fr.test_start}~{fr.test_end}",
-            n_train=fr.n_train,
-            n_test=fr.n_test,
-            logloss_raw=f"{ll_raw:.4f}",
-            logloss_cal=f"{ll_cal:.4f}",
-            elapsed_sec=f"{fold_elapsed_sec:.1f}",
-        )
+        fold_done_kw: dict[str, Any] = {
+            "fold_id": fold_id,
+            "fold_seq": fold_id + 1,
+            "fold_total": fold_total,
+            "progress_ratio": f"{(fold_id + 1) / fold_total:.1%}",
+            "train": f"{fr.train_start}~{fr.train_end}",
+            "test": f"{fr.test_start}~{fr.test_end}",
+            "n_train": fr.n_train,
+            "n_test": fr.n_test,
+            "logloss_raw": f"{ll_raw:.4f}",
+            "logloss_cal": f"{ll_cal:.4f}",
+            "elapsed_sec": f"{fold_elapsed_sec:.1f}",
+        }
+        if diverse_leg_ll:
+            fold_done_kw["diverse_leg_logloss_raw"] = {k: round(v, 6) for k, v in diverse_leg_ll.items()}
+        logger.info("Fold 完了", **fold_done_kw)
 
         fold_id += 1
         test_start_idx = test_end_idx
@@ -1193,13 +2529,16 @@ def run_walk_forward(
         sorted_permutation_importance = dict(sorted(avg_perm.items(), key=lambda x: -x[1]))
         sorted_shap_importance = dict(sorted(avg_shap.items(), key=lambda x: -x[1]))
 
-    logger.info(
-        "Walk-Forward 完了",
-        n_folds=n_folds,
-        mean_logloss_raw=f"{mean_ll:.4f}",
-        mean_logloss_calibrated=f"{mean_ll_cal:.4f}",
-        total_predictions=len(predictions),
-    )
+    wf_done_kw: dict[str, Any] = {
+        "n_folds": n_folds,
+        "mean_logloss_raw": f"{mean_ll:.4f}",
+        "mean_logloss_calibrated": f"{mean_ll_cal:.4f}",
+        "total_predictions": len(predictions),
+    }
+    mean_div_leg = mean_diverse_leg_logloss_over_folds(fold_results)
+    if mean_div_leg:
+        wf_done_kw["mean_diverse_leg_logloss_raw"] = {k: f"{v:.4f}" for k, v in sorted(mean_div_leg.items())}
+    logger.info("Walk-Forward 完了", **wf_done_kw)
 
     artifacts: ModelArtifacts | None = None
     if last_lgbm_model is not None:
@@ -1251,6 +2590,10 @@ def run_walk_forward(
                     w_xgb=last_tree_ensemble_blend.w_xgb,
                 )
 
+    diverse_inner_oof_out: pd.DataFrame | None = None
+    if diverse_inner_oof_frames:
+        diverse_inner_oof_out = pd.concat(diverse_inner_oof_frames, ignore_index=True)
+
     return WalkForwardResult(
         predictions=predictions,
         fold_results=fold_results,
@@ -1260,6 +2603,7 @@ def run_walk_forward(
         permutation_importances=sorted_permutation_importance,
         shap_importances=sorted_shap_importance,
         model_artifacts=artifacts,
+        diverse_inner_oof=diverse_inner_oof_out,
     )
 
 
