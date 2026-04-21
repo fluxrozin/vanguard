@@ -1,6 +1,6 @@
 # Vanguard
 
-同一 LAN 上の PostgreSQL に格納された競馬データ（JV-Data 由来）を入力とし、**機械学習による定量予測**と**馬券購入戦略の最適化**を行うシステムである。バックエンドは FastAPI、フロントエンドは Next.js による Web UI を提供する。本番想定の実行は Docker Compose を正とする。
+同一 LAN 上の PostgreSQL に格納された競馬データ（JV-Data 由来）を入力とし、**機械学習による定量予測**と**馬券購入戦略の最適化**を行う **馬券戦略最適化システム**である。バックエンドは FastAPI、フロントエンドは Next.js による Web UI を提供する。本番想定の実行は Docker Compose を正とする。
 
 ## 主な機能
 

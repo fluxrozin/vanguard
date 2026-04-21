@@ -1,5 +1,5 @@
 # T67 整合メタ + meta_model_optimizer_t67_fsd21_aligned_burdon_lane の最良試行を
-# 2026w13 まで評価できるよう test_end を延長した運用確認用設定。
+# 週次 P0-A: 2026w16 まで含むよう test_end を 2026-04-19 に揃えた（2026-04-21 延長）。
 #
 # [data] input_path:
 # - 2026-04-10 まで: artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds.csv（build_meta_dataset 直出力）
@@ -19,7 +19,7 @@ odds_snapshot = "t6"
 [period]
 # train_start: メタ入力 CSV 上の窓の下限。Stage1 の test_start(=2025-01-01)と揃え odds_anomaly 薄い期間を除外する。
 train_start = "2025-01-01"
-test_end = "2026-04-12"
+test_end = "2026-04-19"
 fold_size_days = 30
 min_train_days = 120
 

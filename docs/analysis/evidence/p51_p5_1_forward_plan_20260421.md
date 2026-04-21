@@ -1,0 +1,121 @@
+# P5-1 前進計画（主軸の再優先・2026-04-21）
+
+## 1. 目的と位置づけ
+
+本書は、**異種スタック（P5-1）研究レーン**と**本番近似の特徴・メタ主レーン**の間で、**リソースをどこに置くか**を固定する。**採否の正本**は引き続き [`future-work-track.md`](../../spec/future-work-track.md) §8、`docs/spec/feature-selection-protocol.md`、本番 TOML の整合規約である。
+
+---
+
+## 2. 経緯（なぜ主軸を移すか）
+
+### 2.1 Phase A〜B で確定したこと
+
+| 観点                                          | 知見                                                                                                                                                                                     | 参照                                                                                                                                                                                                                                                                |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Phase B 単系脚（b3 TabNet / b2 NODE / b1 FT） | **`mean_logloss_calibrated` は D2 対照と小数第 4 位程度まで横ばい**。1×1 ROI はいずれもゲート **FAIL**。                                                                                 | [`p51_phase_b_run_order_and_toml_index_20260419.md`](p51_phase_b_run_order_and_toml_index_20260419.md) §5                                                                                                                                                           |
+| D2 対照の再実行（診断正本）                   | **`artifacts/backtest/diverse_d2_ridge_et_mlp/20260421-075047/`** に脚別 logloss・`pred_leg_*`・inner OOF 相関などを揃えた。                                                             | [`p51_phase_b_run_order_and_toml_index_20260419.md`](p51_phase_b_run_order_and_toml_index_20260419.md) §5.1†                                                                                                                                                        |
+| Inner OOF の脚間相関（D2）                    | **`oof_leg_*` の Pearson が約 0.93〜0.97** と高く、診断ガイド §3 の「0.95 付近は多様性が薄い」ヒューリスティックと整合。**「脚を足せば統計的に独立な予測が増える」前提は成立しにくい**。 | [`diverse_inner_oof_leg_correlation_pearson.csv`](../../../artifacts/backtest/diverse_d2_ridge_et_mlp/20260421-075047/diverse_inner_oof_leg_correlation_pearson.csv)（成果物）、[`diverse-ensemble-diagnostics.md`](../../guide/diverse-ensemble-diagnostics.md) §3 |
+| c02 上の異種 D1（過去実験）                   | 本番列セットでは **異種スタックが LGBM 単体より logloss・ROI の両面で不利**になり得る（研究レーンの対照）。                                                                              | [`p51_sequential_d2_c02_and_config_20260419.md`](p51_sequential_d2_c02_and_config_20260419.md) §3・§4                                                                                                                                                               |
+
+### 2.2 結論（方針一文）
+
+**Layer1 に NN 脚や異種脚を追加し続けることを主作業としない。** 優先して **特徴・欠損・本番スパイン上のメタ鎖・`feature-selection-protocol`** にリソースを配分する。P5-1 は **仮説が付いた小さな差分実験**または **計算コストが見合う場合に限る任意の全科（b4）** に限定する。
+
+---
+
+## 3. 原則（全ワークストリーム共通）
+
+1. **本番ゲート PASS を P5-1 の完了条件にしない**（[`future-work-track.md`](../../spec/future-work-track.md) §8.3・[`diverse-ensemble-diagnostics.md`](../../guide/diverse-ensemble-diagnostics.md) 冒頭）。
+2. **同一スパイン・同一 `[strategy]` 格子**で差分のみを見る（[`diverse-ensemble-diagnostics.md`](../../guide/diverse-ensemble-diagnostics.md) §4）。
+3. **`mean_logloss_calibrated`（折平均）を第一の品質シグナル**とし、ROI の単発改善だけで採否しない（[`future-work-track.md`](../../spec/future-work-track.md) §8.3「採否判断の基準」）。
+4. **脚別 ROI** は `pred_leg_*` と最終列の校正スケールが異なる場合があるため、[`diverse-ensemble-diagnostics.md`](../../guide/diverse-ensemble-diagnostics.md) §3 の注意どおり読む。
+5. **証跡は `docs/analysis/evidence/` に 1 枚サマリ**を置き、数値・Run ディレクトリ・TOML パスを残す（[`future-work-track.md`](../../spec/future-work-track.md) §9）。
+
+---
+
+## 4. ワークストリーム A（主軸）: 本番近似・特徴・メタ
+
+**目的**: モデル族の組み替えより、**情報（特徴）と本番パイプライン整合**で上積みを狙う。
+
+### 4.1 優先アクション一覧
+
+| 順  | アクション                                                                                                              | 正本・手順                                                                                                   | 完了の目安                                                         |
+| --- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| A1  | **本番主レーン TOML（c02・P4-5 A0）の整合を崩さない**                                                                   | `feature-selection-protocol.md`、`execution-backlog.md` の P4-5 チェックリスト、週次パイプライン             | 実験 TOML を本番入力に混ぜない運用が継続している                   |
+| A2  | **新しい特徴仮説が出たとき**、`get_feature_columns` / Walk-Forward / メタ鎖のどこに入るかを先に決めてから短い格子を切る | `methodology-and-metrics.md` §4〜5、`feature-selection-protocol.md`                                          | 仮説ごとに 1 枚の証跡 MD + `run_dir`                               |
+| A3  | **c02 列構成**は、2026-04-19 探索で **現行 c02 維持**が妥当とされた範囲で、無闇な列いじりをしない                       | [`future-work-track.md`](../../spec/future-work-track.md) §6.2 末尾（`feature_exploration_c02_20260419.md`） | 変更する場合は **劣化リスクと A/B の差分**を証跡に明示             |
+| A4  | **P4-4 単列 ablation・メタ鎖**は、 Stage1 / 段階 2 の正本どおりオフラインで回し、本番メタ CSV 取り込みは採否後に限定    | `execution-backlog.md` §P4-4、`p44_*` 証跡索引                                                               | 週次の primary/shadow と研究用 `profitability_runner` を混同しない |
+
+### 4.2 本ワークストリームでの「やらないこと」
+
+- 異種スタックの結果だけを理由に **本番 `[model]` を差し替えない**（昇格は [`future-work-track.md`](../../spec/future-work-track.md) §8.3 の基準どおり）。
+- **特徴が動いていないのに** Layer1 の脚だけを増やして当たりを拾いに行かない。
+
+---
+
+## 5. ワークストリーム B（従・研究）: P5-1 限定実験
+
+**目的**: コスト対効果の見合いが付く範囲で、**メタ・脚構成の再探索**のみを続ける。
+
+### 5.1 推奨する実験パターン（小さく）
+
+いずれも **事前に仮説を 1 行で記録**してから実行する。
+
+| ID  | 仮説の例                                      | 操作（TOML）                                                                                                                                                                               | 確認する成果物                                                                                            |
+| --- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| B1  | 高相関脚の一本化でメタが安定し logloss が動く | `ensemble_diverse_models` から **1 脚だけ**削除した派生 TOML                                                                                                                               | `diverse_meta_coef_mean.json`、`mean_logloss_calibrated`、`diverse_inner_oof_leg_correlation_pearson.csv` |
+| B2  | メタ正則化だけで運用プロキシが改善する        | 既存 **D2** または **b3** で `ensemble_diverse_meta_c` を 1.0 / 0.5 / 0.1（b3 の感度は [`p51_b3_tabnet_meta_c_sensitivity_20260419.md`](p51_b3_tabnet_meta_c_sensitivity_20260419.md) 済） | 同左 + `report.md` の 1×1                                                                                 |
+| B3  | Ridge 線形脚の強さを変えたい                  | `ensemble_diverse_ridge_c` をベースから 1 段だけ変更                                                                                                                                       | `diverse_meta_by_fold.csv`、脚別 logloss                                                                  |
+
+**ベースライン対照**: D2 の診断付き正本は **`20260421-075047`**（[`p51_phase_b_run_order_and_toml_index_20260419.md`](p51_phase_b_run_order_and_toml_index_20260419.md)）。
+
+### 5.2 全科（b4）を走らせる場合のゲート（事前チェックリスト）
+
+[`diverse_b4_ridge_et_mlp_all_phase_b.toml`](../../../configs/backtest/diverse_ensemble/diverse_b4_ridge_et_mlp_all_phase_b.toml) を使う前に、次を満たすこと。
+
+1. **仮説**: 「残る脚のうち、相関が低い・logloss が補完的な組がメタで足し合わさる」と期待する理由（脚名を列挙）。
+2. **コスト**: 見積もり時間・GPU を記録し、チームで許容とする。
+3. **代替**: B1〜B3 のどれかが未実施なら、**まず軽い実験を優先**する。
+
+### 5.3 本ワークストリームでの「やらないこと」
+
+- **Phase B 的な単系脚の追加実装・追加実走を「主タスク」として列挙し続けない**（b3→b2→b1 は完走済み）。
+- **脚別 ROI の一時的な高低だけ**で「この脚が効いた」と結論づけない。
+- **b4 を「とりあえず回す」**目的だけで走らせない。
+
+---
+
+## 6. ワークストリーム C（任意）: Phase C・時系列多様性
+
+[`future-work-track.md`](../../spec/future-work-track.md) §8.3 Phase C（GRU/LSTM・TFT）は **データパイプライン改修が前提**で工数が大きい。**ワークストリーム A で特徴・系列情報の仮説が固まった後**に再検討する。着手前に設計メモを `docs/analysis/evidence/` に置く。
+
+---
+
+## 7. マイルストーンとレビュー
+
+| タイミング                     | 見ること                                                                                     |
+| ------------------------------ | -------------------------------------------------------------------------------------------- |
+| **月次（目安）**               | ワークストリーム A の証跡が蓄積しているか、本番 TOML と矛盾する未マージ実験がないか          |
+| **P5-1 実験ごと**              | 新証跡 MD 1 枚、ベース Run との差分表（logloss・主要理由・artifact path）                    |
+| **主レーン昇格を検討するとき** | [`future-work-track.md`](../../spec/future-work-track.md) §8.3「採否判断の基準」の全項に照合 |
+
+---
+
+## 8. 索引（関連ドキュメント）
+
+| 内容                                   | パス                                                                                                      |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| トラック 6 全体                        | [`docs/spec/future-work-track.md`](../../spec/future-work-track.md) §8                                    |
+| 異種スタック診断の読み方・優先順 §4〜6 | [`docs/guide/diverse-ensemble-diagnostics.md`](../../guide/diverse-ensemble-diagnostics.md)               |
+| Phase B 実走表                         | [`p51_phase_b_run_order_and_toml_index_20260419.md`](p51_phase_b_run_order_and_toml_index_20260419.md) §5 |
+| D2・c02 順次証跡                       | [`p51_sequential_d2_c02_and_config_20260419.md`](p51_sequential_d2_c02_and_config_20260419.md)            |
+| 実行コマンド索引                       | [`docs/guide/execution-backlog.md`](../../guide/execution-backlog.md)                                     |
+| 特徴選択正本                           | [`docs/spec/feature-selection-protocol.md`](../../spec/feature-selection-protocol.md)                     |
+
+---
+
+## 9. 改訂履歴
+
+| 日付       | 内容                                                     |
+| ---------- | -------------------------------------------------------- |
+| 2026-04-21 | 初版（主軸再優先・ワークストリーム A/B/C・ゲート・索引） |

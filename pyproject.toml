@@ -1,7 +1,7 @@
 [project]
 name = "vanguard"
 version = "0.1.0"
-description = "ML-driven system for quantitative horse racing prediction and bet optimization"
+description = "ML-driven system for quantitative horse racing prediction and betting strategy optimization"
 readme = "README.md"
 authors = [
     { name = "fluxrozin", email = "fluxrozin@gmail.com" }

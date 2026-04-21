@@ -198,12 +198,15 @@
 
 **Layer 1（多様性確保）**:
 
-| モデル                         | 帰納バイアス     | ライブラリ   | 多様性（vs LGBM） |
-| ------------------------------ | ---------------- | ------------ | ----------------- |
-| **LightGBM**（既存・主力）     | ブースティング木 | lightgbm     | ベースライン      |
-| **Ridge / LogisticRegression** | 線形             | scikit-learn | 高                |
-| **ExtraTrees**                 | バギング木       | scikit-learn | 中〜高            |
-| **MLP**（PyTorch）             | ニューラル       | torch        | 最高              |
+| モデル                         | 帰納バイアス             | ライブラリ   | 多様性（vs LGBM）                |
+| ------------------------------ | ------------------------ | ------------ | -------------------------------- |
+| **LightGBM**（既存・主力）     | ブースティング木         | lightgbm     | ベースライン                     |
+| **Ridge / LogisticRegression** | 線形                     | scikit-learn | 高                               |
+| **ExtraTrees**                 | バギング木               | scikit-learn | 中〜高                           |
+| **MLP**（PyTorch）             | ニューラル               | torch        | 最高                             |
+| **FT-Transformer**（簡略脚）   | Attention + 列間相互作用 | torch        | 高（MLP と異なる帰納バイアス）   |
+| **NODE-lite (`node`)**         | ソフト浅い木アンサンブル | torch        | 高（MLP/線形とは異なる routing） |
+| **TabNet-lite (`tabnet`)**     | 逐次特徴注意 + 段階変換  | torch        | 高（特徴選択風の帰納バイアス）   |
 
 **Layer 2（メタ学習器）**: LogisticRegression（既存の OOF スタッキング実装を拡張。メタに LGBM を使うと過学習しやすいため線形が安全）。
 
@@ -211,23 +214,30 @@
 
 ### 8.3 段階的な実施計画
 
+**実装・バックテスト成果物の整理**（異種スタックの合成方式、メタ係数 CSV、inner OOF、脚別 logloss・相関など）は **`docs/guide/diverse-ensemble-diagnostics.md`** を参照する。**脚選抜・メタ正則化・ROI 比較・特徴への移行の推奨順**は同書 **§4** に記載する。
+
 #### Phase A — 基盤検証（LGBM + 線形 + バギング + MLP）
 
-1. **T6-1 相関測定**: 既存の `predictions.csv`（脚切り分け A0/A2）から OOF 予測値の相関を計算し、GBDT 族の多様性不足を定量化する
-2. **T6-2 実装（Ridge / ExtraTrees）**: [`model.py`](../../src/vanguard/analysis/model.py) の `run_walk_forward` に Ridge・ExtraTrees を「脚」として追加。同一特徴量で `fit` → `predict_proba`
-3. **T6-3 実装（MLP）**: PyTorch による 2 層 MLP（128→64→1、BatchNorm、Dropout 0.3、BCEWithLogitsLoss、早期停止付き）を脚として追加。入力は StandardScaler で正規化
-4. **T6-4 実装（OOF スタッキング拡張）**: 既存の `_fit_ensemble_oof_stack_logistic` の枠組みを拡張し、異種モデルの OOF 予測を Layer 2 の LogisticRegression で統合
-5. **T6-5 設定キー追加**: `ModelConfig` に `ensemble_diverse_models`（例: `["ridge", "extra_trees", "mlp"]`）等を追加
-6. **T6-6 実験**: c02 母型で LGBM 単体（ベースライン）vs 異種スタッキング（D1: Ridge+ET、D2: +MLP）を 1×1 で比較。**主要評価軸は `mean_logloss_calibrated`**（ここで差が出れば「予測品質の改善」）
-7. **T6-7 証跡**: 結果を `docs/analysis/evidence/` にまとめる
+1. ~~**T6-1 相関測定**~~: **完了** — 脚切り分けスパイン A の A0/A1/A2 `predictions.csv` について Pearson/Spearman。**`pred_proba` はいずれも ρ ≳ 0.9996**。証跡: [`p51_t6_1_gbdt_leg_prediction_correlation_20260419.md`](../analysis/evidence/p51_t6_1_gbdt_leg_prediction_correlation_20260419.md)。再現: `scripts/compute_gbdt_leg_prediction_correlation.py`
+2. ~~**T6-2 実装（Ridge / ExtraTrees）**~~: **`run_walk_forward`** に `_fit_diverse_oof_stack_logistic` / `_outer_diverse_probability_matrix` 経由で追加（**2026-04-19**）
+3. ~~**T6-3 実装（MLP）**~~: **`_DiverseTorchMLP`**・inner/outer 学習ループを追加（Phase A 設計どおり。**2026-04-19**）
+4. ~~**T6-4 実装（OOF スタッキング拡張）**~~: GBDT 用 `_fit_ensemble_oof_stack_logistic` と別系統の **`_fit_diverse_oof_stack_logistic`**（LGBM + 指定異種脚の OOF → `LogisticRegression` メタ）（**2026-04-19**）
+5. ~~**T6-5 設定キー追加**~~: **`profitability_runner.ModelConfig`** に `ensemble_diverse_models` / `ensemble_diverse_stacking` / `ensemble_diverse_oof_inner_splits` / `extra_trees_params` / `mlp_params`（**2026-04-19**）。サンプル TOML: `configs/backtest/diverse_ensemble/diverse_d1_ridge_et.toml`
+6. ~~**T6-6 実験**~~: **D1 / D2 / c02 異種レーンを完走**（**2026-04-19**）。要約: [`p51_sequential_d2_c02_and_config_20260419.md`](../analysis/evidence/p51_sequential_d2_c02_and_config_20260419.md)（D1 詳細は [`p51_t6_6_diverse_d1_backtest_20260419.md`](../analysis/evidence/p51_t6_6_diverse_d1_backtest_20260419.md)）。**コード**: `ensemble_diverse_meta_c` / `ensemble_diverse_ridge_c`・`SimpleImputer` 系欠損処理。
+7. ~~**T6-7 証跡**~~: **完了（2026-04-19）**。脚のみ（ET）は [`p51_sequential_d2_c02_and_config_20260419.md`](../analysis/evidence/p51_sequential_d2_c02_and_config_20260419.md) §3.1。**結果**: `mean_logloss_calibrated` **0.2135**（D1 と同水準）、1×1 ROI **0.357** / `n_bets` **46**（D1 の **0.586** / **84** より悪化）→ Ridge 削除は logloss を救わず賭けプロキシを損ねる。**Phase A 本番ゲート**（§8.3 採否判断）は **logloss 改善なしのため Phase B を「主レーンに自動昇格」させない**。並行して **Phase B 研究レーン**（本番ゲート外）で続行可。
+8. ~~**Phase B（研究レーン）Layer1: FT-Transformer**~~: **実装済み（2026-04-19）**。`ensemble_diverse_models` に **`ft_transformer`** を追加可能。各特徴をトークン化し `TransformerEncoder` で列間相互作用を学習（`_DiverseFtTransformer`）。**MLP 脚との併用可**。設定例: [`configs/backtest/diverse_ensemble/diverse_b1_ridge_et_mlp_ft.toml`](../../configs/backtest/diverse_ensemble/diverse_b1_ridge_et_mlp_ft.toml)、ハイパーは `[model].ft_transformer_params`。
+9. ~~**Phase B Layer1: NODE-lite (`node`)**~~: **実装済み**。ソフト深さ2木のアンサンブル（`_DiverseNodeLite`）。論文 NODE（ODST+entmax）の完全版ではないが木様 routing で MLP/FT と異なるバイアス。設定例: [`configs/backtest/diverse_ensemble/diverse_b2_ridge_et_mlp_node.toml`](../../configs/backtest/diverse_ensemble/diverse_b2_ridge_et_mlp_node.toml)、`[model].node_params`。
+10. ~~**Phase B Layer1: TabNet-lite (`tabnet`)**~~: **実装済み**。逐次ステップで特徴次元へのソフト注意と変換を積む `_DiverseTabNetLite`（Attentive Transformer を簡略化。**本家 TabNet の Feature Transformer / sparsemax ではない**）。設定例: [`configs/backtest/diverse_ensemble/diverse_b3_ridge_et_mlp_tabnet.toml`](../../configs/backtest/diverse_ensemble/diverse_b3_ridge_et_mlp_tabnet.toml)、`[model].tabnet_params`。
+11. **T6-8 Phase B 実走（研究レーン）**: **推奨順・TOML 索引・集計表の正本**は [`p51_phase_b_run_order_and_toml_index_20260419.md`](../analysis/evidence/p51_phase_b_run_order_and_toml_index_20260419.md) §5。**単系脚 b3→b2→b1 と D2 対照は完走（2026-04-19〜21）** — logloss は横ばい・いずれも FAIL。**次の詳細計画**: [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md)（§8.5）。摘要: **特徴・本番近似メタを主軸**とし P5-1 は限定実験。**任意の**全科 b4 は[`diverse_b4_ridge_et_mlp_all_phase_b.toml`](../../configs/backtest/diverse_ensemble/diverse_b4_ridge_et_mlp_all_phase_b.toml)・計算最重・前進計画の事前ゲートあり。
+12. **T6-9 b3 メタ正則化感度・診断正本化（2026-04-19 完了）**: 同一スパインで `ensemble_diverse_meta_c` を **1.0 / 0.5 / 0.1** 比較（`mean_logloss_calibrated`・折平均メタ係数・1×1 ROI・脚切除と D2 差分）。証跡: [`p51_b3_tabnet_meta_c_sensitivity_20260419.md`](../analysis/evidence/p51_b3_tabnet_meta_c_sensitivity_20260419.md)。正本 b3（`meta_c=1.0`）は現行コードで再実行し、診断成果物の参照先を `artifacts/backtest/diverse_b3_ridge_et_mlp_tabnet/20260419-144623/` に揃えた（旧タイムスタンプは診断未出力世代）。索引・次手の正本は [`docs/guide/diverse-ensemble-diagnostics.md`](../guide/diverse-ensemble-diagnostics.md) §6。
 
-#### Phase B — NN アーキテクチャ高度化（Phase A で効果が見えた場合）
+#### Phase B — NN アーキテクチャ高度化（研究レーン・本番昇格は §8.3 採否）
 
-MLP の枠を以下に差し替えて追加改善を検証する（優先順）:
+**位置づけ**: Phase A で logloss が伸びなかった場合でも、**Attention / ツリー型 NN など脚を増やしてメタが拾える相補性**があるかを検証する。**主レーン・\_acceptance PASS を前提としない**。
 
-- **FT-Transformer**: 特徴量のトークン化 + Self-Attention。多変量の高次交互作用に強い
-- **NODE**: Oblivious Decision Tree をニューラル化。GBDT と NN の中間で相補性が高い
-- **TabNet**: アテンションベースの Feature Selection を内蔵
+- ~~**FT-Transformer（簡略実装）**~~: **`ft_transformer` 脚**として実装済み（上記項 8）。MLP と独立した脚としてスタックに載せ、`mlp` と同時指定で組み合わせ実験が可能。
+- ~~**NODE-lite (`node`)**~~: **`node` 脚**として実装済み（上記項 9）。Popov et al. の完全版ではないが浅いソフト木アンサンブルで追加の多様性を付与する。
+- ~~**TabNet-lite (`tabnet`)**~~: **`tabnet` 脚**として実装済み（上記項 10）。逐次特徴注意（§8.2 表）。
 
 #### Phase C — 時系列・構造的多様性（Phase A-B で不十分な場合）
 
@@ -236,7 +246,8 @@ MLP の枠を以下に差し替えて追加改善を検証する（優先順）:
 
 #### 採否判断の基準
 
-- **Phase A の T6-6 で `mean_logloss_calibrated` が改善**した場合のみ Phase B に進む
+- **主レーンへの Phase B 載せ替え**: Phase A の T6-6 で `mean_logloss_calibrated` が改善した場合、または **研究レーン**で Phase B 脚を含んだスタックが **再現性ある形で** logloss / 戦略プロキシを改善した場合に検討する（単発の ROI ノイズは不十分）。
+- **Phase B 研究レーンの実行**: 上記を満たさなくても **`ft_transformer` / `node` / `tabnet` 等はバックテスト設定だけで試せる**。本番ゲート・自動昇格とは切り離す。
 - logloss が不変だが ROI が改善した場合は、3 脚実験と同じ「閾値噛み合わせ」か脚間相関の低さに起因する安定的改善かを判定する
 - **何をやっても logloss が動かない場合**: モデルではなく**特徴量の問題**と判断し、新しい情報源（ペース予測・馬体重変化率等）の追加に焦点を移す
 
@@ -249,6 +260,13 @@ MLP の枠を以下に差し替えて追加改善を検証する（優先順）:
 3. **スタッキングのメタ学習器は線形モデルが安全** — Layer 2 に LGBM を使うと過学習リスクが高い
 4. **競馬特有の考慮**: ランキング問題（`ranking_aux` 既存）、オッズという集合知の活用、時系列的なコンディション変化
 
+### 8.5 主軸の再優先と詳細前進計画（2026-04-21）
+
+Phase B 完走・D2 再実行（**inner OOF 脚間相関が高い**）を踏まえ、**Layer1 拡張（脚の量産）を主作業とせず**、**本番近似の特徴・メタ・`feature-selection-protocol` を主軸**、P5-1 を**仮説付きの限定実験**に留める方針を、手続・ゲート・索引付きで固定した。
+
+- **正本（詳細）**: [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md)（ワークストリーム A/B/C、やること・やらないこと、 b4 事前ゲート、マイルストーン）
+- **補助**: [`diverse-ensemble-diagnostics.md`](../guide/diverse-ensemble-diagnostics.md) §4〜§6.5（脚・メタ・特徴の推奨順）
+
 ---
 
 ## 9. 証跡と文書同期
@@ -256,4 +274,4 @@ MLP の枠を以下に差し替えて追加改善を検証する（優先順）:
 1. 各トラックで採否が決まったら `docs/analysis/evidence/` に 1 枚サマリを置き、本書の該当節にリンクを追記する。P4-5 の節目要約は `docs/spec/feature-selection-protocol.md`（全体）・§12 改訂履歴および `docs/history/results-history.md` を参照する。
 2. トラック 2 で券種を増減する場合、 `strategy-and-roadmap.md` の **正本同期ルール**（券種範囲）に従い、`api-and-data-contract.md`・`optimization-design.md`・`system-design.md` を同時更新する。
 3. トラック 3 の R0〜R5 は **`operations-guide.md` §5.0** へ昇格済みである。本書 §5.2 は概要転記のみとする。
-4. トラック 6（P5-1）は **PyTorch 導入済み**を前提とする。異種モデルの追加に伴い `model.py` / `profitability_runner.py` の変更が発生するため、変更後は `uv run task quality` を通すこと。
+4. トラック 6（P5-1）は **PyTorch 導入済み**を前提とする。異種モデルの追加に伴い `model.py` / `profitability_runner.py` の変更が発生するため、変更後は `uv run task quality` を通すこと。前進計画の正本は **§8.5** および [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md) を参照する。

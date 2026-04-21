@@ -1,0 +1,179 @@
+{
+  "run_name": "diverse_b3_ridge_et_mlp_tabnet",
+  "seed": 42,
+  "period": {
+    "train_start": "2023-04-01",
+    "train_end": "2024-10-31",
+    "test_start": "2025-01-01",
+    "test_end": "2026-04-12",
+    "fold_size_days": 21
+  },
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-04-19T14:46:23.551970",
+  "finished_at": "2026-04-19T15:41:33.141770",
+  "config_path": "configs/backtest/diverse_ensemble/diverse_b3_ridge_et_mlp_tabnet.toml",
+  "decision": "FAIL",
+  "reasons": [
+    "ROI不足: 0.424 < 1.030",
+    "3%劣化時ROI不足: 0.424 < 1.000",
+    "件数不足: 99 < 150"
+  ],
+  "estimated_live_alpha": 0.9,
+  "break_even_alpha": null,
+  "safety_margin_alpha": null,
+  "top_features": {
+    "log_odds": 545.0,
+    "implied_prob": 429.6666666666667,
+    "te_trainer_cd": 234.2,
+    "te_jockey_cd": 131.86666666666667,
+    "extra_eval_vs_market": 120.46666666666667,
+    "extra_eval_x_odds_rank": 111.26666666666667,
+    "popularity": 99.4,
+    "bracket_position_ratio": 76.8,
+    "odds_rank_ratio": 76.6,
+    "avg_speed_3r": 76.4
+  },
+  "roi_proxy_weighting": {
+    "mode": "none",
+    "max_odds_clip": 30.0,
+    "normalize_weights": true
+  },
+  "ranking_aux": {
+    "mode": "blend",
+    "weight": 0.06521
+  },
+  "diverse_leg_logloss_mean": {
+    "extra_trees": 0.21448688052292836,
+    "lgbm": 0.20562388933983478,
+    "mlp": 0.21943673308079217,
+    "ridge": 0.2060550159426471,
+    "tabnet": 0.47447435037686037
+  },
+  "diverse_leg_roi_at_best_scenario": [
+    {
+      "leg": "__stacked_final__",
+      "bet_type": "win",
+      "ev_threshold": 0.3,
+      "slippage_rate": 0.03,
+      "roi": 0.42424242424242425,
+      "n_bets": 99,
+      "n_hits": 11,
+      "hit_rate": 0.1111111111111111,
+      "total_bet": 495,
+      "total_return": 210,
+      "total_profit": -285,
+      "max_drawdown": -0.002800224017921434,
+      "sharpe_ratio": -11.592227177834173,
+      "selection_score": 0.18159988799103927
+    },
+    {
+      "leg": "extra_trees",
+      "bet_type": "win",
+      "ev_threshold": 0.3,
+      "slippage_rate": 0.03,
+      "roi": 0.7309281529448042,
+      "n_bets": 3243,
+      "n_hits": 251,
+      "hit_rate": 0.07739747147702744,
+      "total_bet": 16215,
+      "total_return": 11852,
+      "total_profit": -4363,
+      "max_drawdown": -0.044933665546528986,
+      "sharpe_ratio": -6.523331701419933,
+      "selection_score": 0.1775331672267355
+    },
+    {
+      "leg": "lgbm",
+      "bet_type": "win",
+      "ev_threshold": 0.3,
+      "slippage_rate": 0.03,
+      "roi": 1.048730964467005,
+      "n_bets": 197,
+      "n_hits": 19,
+      "hit_rate": 0.09644670050761421,
+      "total_bet": 985,
+      "total_return": 1033,
+      "total_profit": 48,
+      "max_drawdown": -0.0016315411327984673,
+      "sharpe_ratio": 0.6166232943551451,
+      "selection_score": 0.23816900100720484
+    },
+    {
+      "leg": "mlp",
+      "bet_type": "win",
+      "ev_threshold": 0.3,
+      "slippage_rate": 0.03,
+      "roi": 0.7930837789661319,
+      "n_bets": 5610,
+      "n_hits": 542,
+      "hit_rate": 0.0966131907308378,
+      "total_bet": 28050,
+      "total_return": 22246,
+      "total_profit": -5804,
+      "max_drawdown": -0.05804906343444041,
+      "sharpe_ratio": -6.216478505875411,
+      "selection_score": 0.17097546828277976
+    },
+    {
+      "leg": "ridge",
+      "bet_type": "win",
+      "ev_threshold": 0.3,
+      "slippage_rate": 0.03,
+      "roi": 0.7439024390243902,
+      "n_bets": 574,
+      "n_hits": 65,
+      "hit_rate": 0.1132404181184669,
+      "total_bet": 2870,
+      "total_return": 2135,
+      "total_profit": -735,
+      "max_drawdown": -0.006947779111644658,
+      "sharpe_ratio": -4.553615418096619,
+      "selection_score": 0.19652611044417767
+    },
+    {
+      "leg": "tabnet",
+      "bet_type": "win",
+      "ev_threshold": 0.3,
+      "slippage_rate": 0.03,
+      "roi": 0.7837595483228164,
+      "n_bets": 6022,
+      "n_hits": 618,
+      "hit_rate": 0.10262371305214214,
+      "total_bet": 30110,
+      "total_return": 23599,
+      "total_profit": -6511,
+      "max_drawdown": -0.06716231225672173,
+      "sharpe_ratio": -6.481582341434394,
+      "selection_score": 0.16641884387163913
+    }
+  ],
+  "diverse_meta_coef_mean": {
+    "extra_trees": 2.9026205030383787,
+    "lgbm": 3.155834035835089,
+    "mlp": 2.321384170755716,
+    "ridge": 1.3679663173066239,
+    "tabnet": -0.9436835804534153
+  },
+  "diverse_meta_intercept_mean": -3.6456594633699826,
+  "regime_decision": {
+    "enabled": true,
+    "lookback_months": 3,
+    "regime_score": 25.055555555555554,
+    "suggested_mode": "offseason_lowrisk",
+    "window_start": "2026-01-13",
+    "window_end": "2026-04-12",
+    "threshold_winter_highev_min_score": 70.0,
+    "threshold_neutral_min_score": 45.0
+  },
+  "strategy_scenario_grid": {
+    "bet_types": [
+      "win"
+    ],
+    "ev_thresholds": [
+      0.3
+    ],
+    "odds_slippage_rates": [
+      0.03
+    ]
+  }
+}
