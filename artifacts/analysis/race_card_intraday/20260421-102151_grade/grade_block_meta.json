@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "n_race_meta_rows": 9543,
+  "grade_labels_present": [
+    "1\u52dd",
+    "2\u52dd",
+    "3\u52dd",
+    "G1",
+    "G2",
+    "G3",
+    "grade_unknown",
+    "\u65b0\u99ac",
+    "\u672a\u52dd\u5229"
+  ]
+}

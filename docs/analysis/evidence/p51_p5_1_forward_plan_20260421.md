@@ -21,6 +21,8 @@
 
 **Layer1 に NN 脚や異種脚を追加し続けることを主作業としない。** 優先して **特徴・欠損・本番スパイン上のメタ鎖・`feature-selection-protocol`** にリソースを配分する。P5-1 は **仮説が付いた小さな差分実験**または **計算コストが見合う場合に限る任意の全科（b4）** に限定する。
 
+**補足（2026-04-22）**: 多脚ではメタが冗長を圧縮し **帰属が薄まる**ことがあるため、脚まわりの研究を続ける場合は **LGBM + 単一異種脚（ペア脚）** から切る方がコスト対効果が高い場合がある。手順の正本は **§5.4**・[`p51_pairwise_leg_screening_plan_20260422.md`](p51_pairwise_leg_screening_plan_20260422.md)。
+
 ---
 
 ## 3. 原則（全ワークストリーム共通）
@@ -63,9 +65,9 @@
 
 | ID  | 仮説の例                                      | 操作（TOML）                                                                                                                                                                               | 確認する成果物                                                                                            |
 | --- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| B1  | 高相関脚の一本化でメタが安定し logloss が動く | `ensemble_diverse_models` から **1 脚だけ**削除した派生 TOML                                                                                                                               | `diverse_meta_coef_mean.json`、`mean_logloss_calibrated`、`diverse_inner_oof_leg_correlation_pearson.csv` |
-| B2  | メタ正則化だけで運用プロキシが改善する        | 既存 **D2** または **b3** で `ensemble_diverse_meta_c` を 1.0 / 0.5 / 0.1（b3 の感度は [`p51_b3_tabnet_meta_c_sensitivity_20260419.md`](p51_b3_tabnet_meta_c_sensitivity_20260419.md) 済） | 同左 + `report.md` の 1×1                                                                                 |
-| B3  | Ridge 線形脚の強さを変えたい                  | `ensemble_diverse_ridge_c` をベースから 1 段だけ変更                                                                                                                                       | `diverse_meta_by_fold.csv`、脚別 logloss                                                                  |
+| B1  | 高相関脚の一本化でメタが安定し logloss が動く | **2026-04-21 完了**（D2 から Ridge または ET の単脚切除 2 本・[`p51_b1_d2_leg_removal_ablation_20260421.md`](p51_b1_d2_leg_removal_ablation_20260421.md) §6–§7）。D2 比 logloss は不改善〜微悪化、受入 FAIL。 | 同上（完了済み） |
+| B2  | メタ正則化だけで運用プロキシが改善する        | **2026-04-21 完了** — **b3**: [`p51_b3_tabnet_meta_c_sensitivity_20260419.md`](p51_b3_tabnet_meta_c_sensitivity_20260419.md) 済。**D2 スパイン**: [`p51_b2_d2_meta_c_sensitivity_20260421.md`](p51_b2_d2_meta_c_sensitivity_20260421.md)（`meta_c` 0.5/0.1 実走・受入 FAIL）。 | 同上（完了済み）                                                                                          |
+| B3  | Ridge 線形脚の強さを変えたい                  | **2026-04-21 完了** — D2 で `ensemble_diverse_ridge_c` **0.5 / 2.0**（[`p51_b3_d2_ridge_c_sensitivity_20260421.md`](p51_b3_d2_ridge_c_sensitivity_20260421.md)）。加重 logloss はベースと実質同一、受入 FAIL。 | 同上（完了済み）                                                                                          |
 
 **ベースライン対照**: D2 の診断付き正本は **`20260421-075047`**（[`p51_phase_b_run_order_and_toml_index_20260419.md`](p51_phase_b_run_order_and_toml_index_20260419.md)）。
 
@@ -82,6 +84,17 @@
 - **Phase B 的な単系脚の追加実装・追加実走を「主タスク」として列挙し続けない**（b3→b2→b1 は完走済み）。
 - **脚別 ROI の一時的な高低だけ**で「この脚が効いた」と結論づけない。
 - **b4 を「とりあえず回す」**目的だけで走らせない。
+
+### 5.4 ペア脚スクリーニング（T6-10・計画正本）
+
+D2・b1〜b4 はいずれも **`ensemble_diverse_models` が 2 要素以上**の多脚（または単系脚を D2 に足した）経路である。**LGBM + ちょうど 1 異種**に限定したランで周辺 logloss・inner OOF 相関・メタ係数を先に切り出す手順は、**ワークストリーム A を圧迫しない範囲**でのみ実施する。
+
+| 項目 | 正本 |
+| --- | --- |
+| 用語・優先度・実走プロトコル・多脚へ戻す条件 | [`p51_pairwise_leg_screening_plan_20260422.md`](p51_pairwise_leg_screening_plan_20260422.md) |
+| トラック索引 | [`future-work-track.md`](../../spec/future-work-track.md) §8.3 項 13・§8.5 |
+
+**実装タスク**: **2026-04-23** — D2 母型のペア脚 TOML 3 本追加（`p51_pair_d2_*_only.toml`）および優先度 **順 1〜3** の `profitability_runner` 実走・集計を [`p51_t6_10_pair_leg_screening_runs_20260423.md`](p51_t6_10_pair_leg_screening_runs_20260423.md) に記録。順 4〜6 は打ち切り（同証跡 §5）。
 
 ---
 
@@ -108,6 +121,7 @@
 | トラック 6 全体                        | [`docs/spec/future-work-track.md`](../../spec/future-work-track.md) §8                                    |
 | 異種スタック診断の読み方・優先順 §4〜6 | [`docs/guide/diverse-ensemble-diagnostics.md`](../../guide/diverse-ensemble-diagnostics.md)               |
 | Phase B 実走表                         | [`p51_phase_b_run_order_and_toml_index_20260419.md`](p51_phase_b_run_order_and_toml_index_20260419.md) §5 |
+| ペア脚スクリーニング（T6-10）          | [`p51_pairwise_leg_screening_plan_20260422.md`](p51_pairwise_leg_screening_plan_20260422.md)              |
 | D2・c02 順次証跡                       | [`p51_sequential_d2_c02_and_config_20260419.md`](p51_sequential_d2_c02_and_config_20260419.md)            |
 | 実行コマンド索引                       | [`docs/guide/execution-backlog.md`](../../guide/execution-backlog.md)                                     |
 | 特徴選択正本                           | [`docs/spec/feature-selection-protocol.md`](../../spec/feature-selection-protocol.md)                     |
@@ -119,3 +133,7 @@
 | 日付       | 内容                                                     |
 | ---------- | -------------------------------------------------------- |
 | 2026-04-21 | 初版（主軸再優先・ワークストリーム A/B/C・ゲート・索引） |
+| 2026-04-21 | §5.1 B1 行を実走完了に更新（`p51_b1_d2_leg_removal_ablation_20260421.md` §6–§7） |
+| 2026-04-21 | §5.1 B2 行を D2 実走完了に更新（`p51_b2_d2_meta_c_sensitivity_20260421.md`）   |
+| 2026-04-21 | §5.1 B3 行を実走完了に更新（`p51_b3_d2_ridge_c_sensitivity_20260421.md`）       |
+| 2026-04-22 | §2.2 補足（ペア脚）、§5.4（T6-10）、§8 索引に [`p51_pairwise_leg_screening_plan_20260422.md`](p51_pairwise_leg_screening_plan_20260422.md) を追加 |

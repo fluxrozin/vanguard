@@ -1,0 +1,8 @@
+{
+  "early_hits": 102,
+  "early_miss": 1308,
+  "late_hits": 94,
+  "late_miss": 996,
+  "chi2": 1.4567331159384285,
+  "p_value": 0.2274506322723849
+}

@@ -1,0 +1,57 @@
+{
+  "predictions_csv": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003/20260421-102151/predictions.csv",
+  "m2_tickets_csv": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003/20260421-102151/bets_detail.csv",
+  "m2_bets_detail_csv": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003/20260421-102151/bets_detail.csv",
+  "m2_bet_type_filter": null,
+  "n_rows": 130493,
+  "n_races": 9543,
+  "n_m2_bets": 236,
+  "grade_from_db": {
+    "enabled": true,
+    "n_race_meta_rows": 9543,
+    "grade_labels_present": [
+      "1\u52dd",
+      "2\u52dd",
+      "3\u52dd",
+      "G1",
+      "G2",
+      "G3",
+      "OP",
+      "\u65b0\u99ac",
+      "\u672a\u52dd\u5229"
+    ],
+    "fill_grade_from_netkeiba_name": true,
+    "netkeiba_fill_n_races": 6971,
+    "grade_primary_lens": {
+      "note": "race_half pooled; use for grade-focused questions",
+      "artifacts": [
+        "grade_m1_logloss_by_grade_label.csv",
+        "grade_m0_favorite_proxy_by_grade_label.csv",
+        "grade_primary_contrasts.json"
+      ]
+    },
+    "phase_s_stratification": {
+      "artifacts": [
+        "s1_favorite_chi2_stratified.csv"
+      ],
+      "strata": [
+        "stratum_course_cd",
+        "stratum_quarter",
+        "stratum_surface"
+      ],
+      "favorite_chi2_grade_filters": [
+        "\u65b0\u99ac",
+        "ALL"
+      ],
+      "m2_bet_hit_chi2_artifacts": [
+        "m2_s1_bet_hit_chi2_stratified.csv"
+      ]
+    }
+  },
+  "m2_grade_breakdown_artifacts": [
+    "m2_by_grade_label.csv",
+    "m2_by_grade_and_surface.csv",
+    "m2_by_grade_and_quarter.csv",
+    "m2_by_grade_and_course_cd.csv"
+  ]
+}

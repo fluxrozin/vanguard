@@ -1,0 +1,14 @@
+{
+  "predictions_csv": null,
+  "m2_tickets_csv": "/home/aoki/projects/vanguard/artifacts/portfolio_opt/p44_proxy_split20250401/stage2_c02/portfolio_out/portfolio_bets.csv",
+  "m2_bets_detail_csv": "/home/aoki/projects/vanguard/artifacts/portfolio_opt/p44_proxy_split20250401/stage2_c02/portfolio_out/portfolio_bets.csv",
+  "m2_bet_type_filter": [
+    "win"
+  ],
+  "n_rows": 0,
+  "n_races": 0,
+  "n_m2_bets": 2500,
+  "grade_from_db": {
+    "enabled": false
+  }
+}

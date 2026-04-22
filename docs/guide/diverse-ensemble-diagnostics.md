@@ -92,6 +92,8 @@ Walk-Forward ログの **`異種 OOF メタ学習済み`**（`meta_coef` / `laye
 
 無駄を減らすため、**脚・メタ → ROI の見方の固定 → 特徴**の順を推奨する。各段で「同一スパイン・同一 [`profitability_runner`](../../src/vanguard/analysis/profitability_runner.py) グリッド」を揃え、差分だけを見る。
 
+**多脚の前に（任意）**: 帰属を切り出すには **`ensemble_diverse_models` を長さ 1** にした **LGBM + 単一異種脚** のスクリーンが有効な場合がある（D2 や b1 は多脚）。手順・優先度・打ち切り条件の正本は [`p51_pairwise_leg_screening_plan_20260422.md`](../analysis/evidence/p51_pairwise_leg_screening_plan_20260422.md)。
+
 ### 第1段: 脚の選抜 × メタ正則化（いちばん手返しがよい）
 
 1. 直近の異種ランの **`diverse_meta_by_fold.csv`**・**`diverse_meta_coef_mean.json`** で、折を跨いでも符号が安定して弱い脚がないか確認する。
