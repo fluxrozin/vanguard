@@ -1,6 +1,7 @@
 # P5-1 Phase B 全集約: Ridge + ET + MLP + ft_transformer + node + tabnet（計算最重）。
 # 既定ハイパーは控えめ（長時間ラン回避用）。チューンする場合は各 *_params を個別に上げる。
 # 推奨実走順は docs/analysis/evidence/p51_phase_b_run_order_and_toml_index_20260419.md §2。
+# 事前ゲート・起動記録: docs/analysis/evidence/p51_b4_run_gate_and_launch_20260421.md
 
 [run]
 name = "diverse_b4_ridge_et_mlp_all_phase_b"

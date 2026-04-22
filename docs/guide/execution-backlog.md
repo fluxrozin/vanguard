@@ -103,7 +103,7 @@ P0-A 実施記録（2026w14・2026w15）と 2026w14 運用フォロー記録は�
 #### 3 脚・アンサンブル研究
 
 - **3 脚（LGBM+XGB+Cat）**: Stage A/B 完走（2026-04-16〜17）。脚数切り分け実験で **logloss は脚数によらず不変**（0.2055〜0.2057）。**棚上げ**。再開条件: 新特徴・新モデル追加時（[`ensemble_leg_isolation_plan_20260419.md`](../analysis/evidence/ensemble_leg_isolation_plan_20260419.md) §9–§10）
-- **P5-1（異種モデルアンサンブル）**: GBDT 族の多様性不足を踏まえ、異なる帰納バイアスのモデルで OOF スタッキングを研究。PyTorch 導入済み。正本: `future-work-track.md` §8・**§8.5**。**完了**: b3 正本再実行・`ensemble_diverse_meta_c` 感度・Phase B **単系脚 b3→b2→b1** 実走と集計（[`p51_phase_b_run_order_and_toml_index_20260419.md`](../analysis/evidence/p51_phase_b_run_order_and_toml_index_20260419.md) §5・2026-04-21）、[`diverse-ensemble-diagnostics.md`](diverse-ensemble-diagnostics.md)。**次（詳細計画）**: [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md) — **主軸は特徴・本番近似メタ（ワークストリーム A）**、P5-1 は仮説付き限定実験・任意 **b4**（事前ゲートあり）。Phase A 対照は [`p51_sequential_d2_c02_and_config_20260419.md`](../analysis/evidence/p51_sequential_d2_c02_and_config_20260419.md)
+- **P5-1（異種モデルアンサンブル）**: GBDT 族の多様性不足を踏まえ、異なる帰納バイアスのモデルで OOF スタッキングを研究。PyTorch 導入済み。正本: `future-work-track.md` §8・**§8.5**。**完了**: b3 正本再実行・`ensemble_diverse_meta_c` 感度・Phase B **単系脚 b3→b2→b1** 実走と集計（[`p51_phase_b_run_order_and_toml_index_20260419.md`](../analysis/evidence/p51_phase_b_run_order_and_toml_index_20260419.md) §5・2026-04-21）、[`diverse-ensemble-diagnostics.md`](diverse-ensemble-diagnostics.md)。**次（詳細計画）**: [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md) — **主軸は特徴・本番近似メタ（ワークストリーム A）**、P5-1 は仮説付き限定実験・任意 **b4**（事前ゲートあり）。**ワークストリーム B1（D2 の Ridge / ET 単脚切除）**: **2026-04-21 実走完了**（[`p51_b1_d2_leg_removal_ablation_20260421.md`](../analysis/evidence/p51_b1_d2_leg_removal_ablation_20260421.md) §6–§7）。**B2（D2 の meta_c 0.5/0.1）**: 同日実走完了（[`p51_b2_d2_meta_c_sensitivity_20260421.md`](../analysis/evidence/p51_b2_d2_meta_c_sensitivity_20260421.md)）。**B3（D2 の ridge_c 0.5/2.0）**: 同日実走完了（[`p51_b3_d2_ridge_c_sensitivity_20260421.md`](../analysis/evidence/p51_b3_d2_ridge_c_sensitivity_20260421.md)）。**b4 全科**（[`diverse_b4_ridge_et_mlp_all_phase_b.toml`](../../configs/backtest/diverse_ensemble/diverse_b4_ridge_et_mlp_all_phase_b.toml)）: 事前ゲート・起動記録 [`p51_b4_run_gate_and_launch_20260421.md`](../analysis/evidence/p51_b4_run_gate_and_launch_20260421.md)（2026-04-21 `profitability_runner` 起動・**長時間**・完了後に同証跡 §5 へ `run_dir` 等を追記）。Phase A 対照は [`p51_sequential_d2_c02_and_config_20260419.md`](../analysis/evidence/p51_sequential_d2_c02_and_config_20260419.md)。**T6-10 ペア脚（LGBM + 単一異種）**: 計画 [`p51_pairwise_leg_screening_plan_20260422.md`](../analysis/evidence/p51_pairwise_leg_screening_plan_20260422.md)。**2026-04-23** — TOML 3 本・優先度順 1〜3（ridge / extra_trees / mlp）実走・順 4〜6 打ち切り: [`p51_t6_10_pair_leg_screening_runs_20260423.md`](../analysis/evidence/p51_t6_10_pair_leg_screening_runs_20260423.md)
 
 ## 実行コマンド
 
@@ -274,6 +274,12 @@ uv run task analysis:run-weekly-pipeline -- \
 - `P3-6` は `mean_n_bets_ratio >= 0.5` と `additional_stop_weeks <= 0` を監査基準とする
 - `P3-5` の「単一モデル純化」を再開するときは `next-actions.md` §P3-5 の再開条件に従う
 
+#### P3 任意検証: 開催日カード前半 vs 後半の的中・回収
+
+- **仮説**: 同一開催日で **1〜6R 付近**が **7R 以降**より的中率・回収率が高い、という体感の有無を **オフライン**で切り分ける（市場ベースライン / モデル校正 / 運用ポリシー別）。
+- **計画正本**: [`race_number_intraday_performance_verification_plan_20260422.md`](../analysis/evidence/race_number_intraday_performance_verification_plan_20260422.md)（`race_number` 定義、交絡、M0〜M2、統計、既存 [`scripts/niche_market_analysis.py`](../../scripts/niche_market_analysis.py) との関係）。
+- **初回集計（2026-04-22）**: [`scripts/analyze_intraday_race_card_performance.py`](../../scripts/analyze_intraday_race_card_performance.py) を c02 主軸近似・D2 異種の `predictions.csv` に適用。要約: [`race_number_intraday_verification_results_20260422.md`](../analysis/evidence/race_number_intraday_verification_results_20260422.md)（`artifacts/analysis/race_card_intraday/`）。**C1/C2（DB `grade_cd` のみ）**は `--with-grade-from-db`・成果物 `.../20260421-102151_grade/`（同結果 MD §4）。**C1 再検証（netkeiba 補完 grade）**は `--fill-grade-from-netkeiba-name`・`.../*_nk_grade_fill/`（同 MD §5）。**フェーズ S**は DB 結合時に **`s1_favorite_chi2_stratified.csv`**（同 MD §5.5）。**M2**は **`--include-m2-from-run-dir`** または **`--m2-bets-detail`**（`bets_detail` / `portfolio_bets`、**`--m2-bet-type-filter`** 任意、同 MD §5.6–§5.7）。**計画 §7 クロージャ**は同 MD **§8**（級の事前対比は **`grade_primary_contrasts.json`**・§8.3）。
+
 ### P4（中長期・設計拡張）
 
 **詳細タスクの正本は `docs/spec/future-work-track.md`** とする。P0〜P3 が安定運用を阻害しないタイミングで切り出す。
@@ -296,7 +302,7 @@ uv run task analysis:run-weekly-pipeline -- \
 
 **P5-1 前進メモ（2026-04-19 更新）**: 実装に **`ensemble_diverse_meta_c` / `ensemble_diverse_ridge_c`** と **`SimpleImputer` 系欠損処理**を追加。**D1 / D2 / c02 異種レーン完走** — 集約 [`p51_sequential_d2_c02_and_config_20260419.md`](../analysis/evidence/p51_sequential_d2_c02_and_config_20260419.md)。Phase B Layer1（**`ft_transformer` / `node` / `tabnet`**）実装済み。TOML: `diverse_b1_*_ft`・`diverse_b2_*_node`・`diverse_b3_*_tabnet`・全科 `diverse_b4_ridge_et_mlp_all_phase_b.toml`。実走順の正本: [`p51_phase_b_run_order_and_toml_index_20260419.md`](../analysis/evidence/p51_phase_b_run_order_and_toml_index_20260419.md)。脚縮小例 `diverse_d1_extra_trees_only.toml` は実走済み（ET-only 証跡は順次ドキュメント参照）。
 
-**P5-1 詳細前進計画（2026-04-21）**: 主軸を特徴・本番近似メタへ再優先した手続の正本 — [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md)（`future-work-track.md` §8.5）。
+**P5-1 詳細前進計画（2026-04-21）**: 主軸を特徴・本番近似メタへ再優先した手続の正本 — [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md)（`future-work-track.md` §8.5）。**ペア脚（T6-10）計画（2026-04-22）**: [`p51_pairwise_leg_screening_plan_20260422.md`](../analysis/evidence/p51_pairwise_leg_screening_plan_20260422.md)。
 
 **P4 前進メモ（2026-04-10〜11）** — 全トラック **2026-04-11 完了**。`future-work-track.md` を更新済み。
 

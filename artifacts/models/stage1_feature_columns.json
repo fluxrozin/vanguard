@@ -66,6 +66,8 @@
   "rotation_direction_ord",
   "full_gate_norm",
   "sc_confidence",
+  "sc_prev_excuse",
+  "sc_prev_excuse_type_ord",
   "sc_improvement",
   "sc_fit_mention_ord",
   "sc_equipment_change",

@@ -1,0 +1,73 @@
+{
+  "pre_registered_note": "Contrasts fixed in code (2026-04-23): logloss pairs (新馬,未勝利),(1勝,未勝利),(OP,未勝利); favorite 2x2 homogeneity (新馬,未勝利),(1勝,未勝利). Bonferroni alpha=0.05/k on favorite p-values only.",
+  "logloss_contrasts": [
+    {
+      "pair": [
+        "新馬",
+        "未勝利"
+      ],
+      "logloss_first": 0.21366565160168455,
+      "logloss_second": 0.1922036304792193,
+      "delta_first_minus_second": 0.021462021122465258,
+      "n_rows_first": 13739,
+      "n_rows_second": 48061,
+      "note": "positive delta => first grade higher logloss (worse calibration fit on average)"
+    },
+    {
+      "pair": [
+        "1勝",
+        "未勝利"
+      ],
+      "logloss_first": 0.2102531059030595,
+      "logloss_second": 0.1922036304792193,
+      "delta_first_minus_second": 0.018049475423840222,
+      "n_rows_first": 29759,
+      "n_rows_second": 48061,
+      "note": "positive delta => first grade higher logloss (worse calibration fit on average)"
+    },
+    {
+      "pair": [
+        "OP",
+        "未勝利"
+      ],
+      "logloss_first": 0.2627717306804689,
+      "logloss_second": 0.1922036304792193,
+      "delta_first_minus_second": 0.0705681002012496,
+      "n_rows_first": 700,
+      "n_rows_second": 48061,
+      "note": "positive delta => first grade higher logloss (worse calibration fit on average)"
+    }
+  ],
+  "favorite_proxy_chi2_homogeneity": [
+    {
+      "pair": [
+        "新馬",
+        "未勝利"
+      ],
+      "n_races_first": 1039,
+      "n_races_second": 3395,
+      "hit_rate_first": 0.32435033686236764,
+      "hit_rate_second": 0.35522827687776143,
+      "diff_hit_rate_pp": -3.087794001539379,
+      "chi2": 3.208274094290368,
+      "p_value": 0.07326672970350137
+    },
+    {
+      "pair": [
+        "1勝",
+        "未勝利"
+      ],
+      "n_races_first": 2189,
+      "n_races_second": 3395,
+      "hit_rate_first": 0.32983097304705344,
+      "hit_rate_second": 0.35522827687776143,
+      "diff_hit_rate_pp": -2.5397303830707987,
+      "chi2": 3.685940839010182,
+      "p_value": 0.054873005273045276
+    }
+  ],
+  "favorite_bonferroni": {
+    "k_tests": 2,
+    "alpha_per_test": 0.025
+  }
+}

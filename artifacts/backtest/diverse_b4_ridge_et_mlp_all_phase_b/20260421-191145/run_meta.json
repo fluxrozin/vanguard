@@ -1,0 +1,215 @@
+{
+  "run_name": "diverse_b4_ridge_et_mlp_all_phase_b",
+  "seed": 42,
+  "period": {
+    "train_start": "2023-04-01",
+    "train_end": "2024-10-31",
+    "test_start": "2025-01-01",
+    "test_end": "2026-04-12",
+    "fold_size_days": 21
+  },
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-04-21T19:11:45.687821",
+  "finished_at": "2026-04-22T23:17:29.128418",
+  "config_path": "configs/backtest/diverse_ensemble/diverse_b4_ridge_et_mlp_all_phase_b.toml",
+  "decision": "FAIL",
+  "reasons": [
+    "ROI不足: 0.825 < 1.030",
+    "3%劣化時ROI不足: 0.825 < 1.000",
+    "件数不足: 57 < 150"
+  ],
+  "estimated_live_alpha": 0.9,
+  "break_even_alpha": null,
+  "safety_margin_alpha": null,
+  "top_features": {
+    "log_odds": 545.0,
+    "implied_prob": 429.6666666666667,
+    "te_trainer_cd": 234.2,
+    "te_jockey_cd": 131.86666666666667,
+    "extra_eval_vs_market": 120.46666666666667,
+    "extra_eval_x_odds_rank": 111.26666666666667,
+    "popularity": 99.4,
+    "bracket_position_ratio": 76.8,
+    "odds_rank_ratio": 76.6,
+    "avg_speed_3r": 76.4
+  },
+  "roi_proxy_weighting": {
+    "mode": "none",
+    "max_odds_clip": 30.0,
+    "normalize_weights": true
+  },
+  "ranking_aux": {
+    "mode": "blend",
+    "weight": 0.06521
+  },
+  "diverse_leg_logloss_mean": {
+    "extra_trees": 0.21448688052292836,
+    "ft_transformer": 0.20741820980383344,
+    "lgbm": 0.20562388933983478,
+    "mlp": 0.21943673308079217,
+    "node": 0.21255207047507643,
+    "ridge": 0.2060550159426471,
+    "tabnet": 0.36796663982658706
+  },
+  "diverse_leg_roi_at_best_scenario": [
+    {
+      "leg": "__stacked_final__",
+      "bet_type": "win",
+      "ev_threshold": 0.3,
+      "slippage_rate": 0.03,
+      "roi": 0.8245614035087719,
+      "n_bets": 57,
+      "n_hits": 12,
+      "hit_rate": 0.21052631578947367,
+      "total_bet": 285,
+      "total_return": 235,
+      "total_profit": -50,
+      "max_drawdown": -0.0007299343059124679,
+      "sharpe_ratio": -2.095934355145235,
+      "selection_score": 0.16863503284704373
+    },
+    {
+      "leg": "extra_trees",
+      "bet_type": "win",
+      "ev_threshold": 0.3,
+      "slippage_rate": 0.03,
+      "roi": 0.7309281529448042,
+      "n_bets": 3243,
+      "n_hits": 251,
+      "hit_rate": 0.07739747147702744,
+      "total_bet": 16215,
+      "total_return": 11852,
+      "total_profit": -4363,
+      "max_drawdown": -0.044933665546528986,
+      "sharpe_ratio": -6.523331701419933,
+      "selection_score": 0.1775331672267355
+    },
+    {
+      "leg": "ft_transformer",
+      "bet_type": "win",
+      "ev_threshold": 0.3,
+      "slippage_rate": 0.03,
+      "roi": 0.6618881118881119,
+      "n_bets": 572,
+      "n_hits": 39,
+      "hit_rate": 0.06818181818181818,
+      "total_bet": 2860,
+      "total_return": 1893,
+      "total_profit": -967,
+      "max_drawdown": -0.009200520312187313,
+      "sharpe_ratio": -5.154424205744108,
+      "selection_score": 0.19539973984390635
+    },
+    {
+      "leg": "lgbm",
+      "bet_type": "win",
+      "ev_threshold": 0.3,
+      "slippage_rate": 0.03,
+      "roi": 1.048730964467005,
+      "n_bets": 197,
+      "n_hits": 19,
+      "hit_rate": 0.09644670050761421,
+      "total_bet": 985,
+      "total_return": 1033,
+      "total_profit": 48,
+      "max_drawdown": -0.0016315411327984673,
+      "sharpe_ratio": 0.6166232943551451,
+      "selection_score": 0.23816900100720484
+    },
+    {
+      "leg": "mlp",
+      "bet_type": "win",
+      "ev_threshold": 0.3,
+      "slippage_rate": 0.03,
+      "roi": 0.7930837789661319,
+      "n_bets": 5610,
+      "n_hits": 542,
+      "hit_rate": 0.0966131907308378,
+      "total_bet": 28050,
+      "total_return": 22246,
+      "total_profit": -5804,
+      "max_drawdown": -0.05804906343444041,
+      "sharpe_ratio": -6.216478505875411,
+      "selection_score": 0.17097546828277976
+    },
+    {
+      "leg": "node",
+      "bet_type": "win",
+      "ev_threshold": 0.3,
+      "slippage_rate": 0.03,
+      "roi": 0.7184014869888475,
+      "n_bets": 2152,
+      "n_hits": 205,
+      "hit_rate": 0.09526022304832714,
+      "total_bet": 10760,
+      "total_return": 7730,
+      "total_profit": -3030,
+      "max_drawdown": -0.03348133925357014,
+      "sharpe_ratio": -5.6688342198210995,
+      "selection_score": 0.1832593303732149
+    },
+    {
+      "leg": "ridge",
+      "bet_type": "win",
+      "ev_threshold": 0.3,
+      "slippage_rate": 0.03,
+      "roi": 0.7439024390243902,
+      "n_bets": 574,
+      "n_hits": 65,
+      "hit_rate": 0.1132404181184669,
+      "total_bet": 2870,
+      "total_return": 2135,
+      "total_profit": -735,
+      "max_drawdown": -0.006947779111644658,
+      "sharpe_ratio": -4.553615418096619,
+      "selection_score": 0.19652611044417767
+    },
+    {
+      "leg": "tabnet",
+      "bet_type": "win",
+      "ev_threshold": 0.3,
+      "slippage_rate": 0.03,
+      "roi": 0.7931814345991561,
+      "n_bets": 5925,
+      "n_hits": 596,
+      "hit_rate": 0.10059071729957805,
+      "total_bet": 29625,
+      "total_return": 23498,
+      "total_profit": -6127,
+      "max_drawdown": -0.0610302575643911,
+      "sharpe_ratio": -5.4679958229184225,
+      "selection_score": 0.16948487121780445
+    }
+  ],
+  "diverse_meta_coef_mean": {
+    "extra_trees": 2.676876777297903,
+    "ft_transformer": 2.0881929047632117,
+    "lgbm": 2.603746363482968,
+    "mlp": 2.176513158560718,
+    "node": -0.820288686361996,
+    "ridge": 1.1149749945899923,
+    "tabnet": -0.9471985141527048
+  },
+  "diverse_meta_intercept_mean": -3.6611840879578805,
+  "regime_decision": {
+    "enabled": true,
+    "lookback_months": 3,
+    "regime_score": 85.10486195474722,
+    "suggested_mode": "winter_highev",
+    "window_start": "2026-01-13",
+    "window_end": "2026-04-12",
+    "threshold_winter_highev_min_score": 70.0,
+    "threshold_neutral_min_score": 45.0
+  },
+  "strategy_scenario_grid": {
+    "bet_types": [
+      "win"
+    ],
+    "ev_thresholds": [
+      0.3
+    ],
+    "odds_slippage_rates": [
+      0.03
+    ]
+  }
+}

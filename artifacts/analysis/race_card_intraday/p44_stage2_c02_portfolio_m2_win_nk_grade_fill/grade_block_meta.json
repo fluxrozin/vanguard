@@ -1,0 +1,36 @@
+{
+  "enabled": true,
+  "n_race_meta_rows": 2500,
+  "grade_labels_present": [
+    "1\u52dd",
+    "2\u52dd",
+    "3\u52dd",
+    "G1",
+    "G2",
+    "G3",
+    "OP",
+    "\u65b0\u99ac",
+    "\u672a\u52dd\u5229"
+  ],
+  "fill_grade_from_netkeiba_name": true,
+  "netkeiba_fill_n_races": 1927,
+  "grade_primary_lens": {
+    "note": "race_half pooled; use for grade-focused questions",
+    "artifacts": []
+  },
+  "phase_s_stratification": {
+    "artifacts": [],
+    "strata": [
+      "stratum_course_cd",
+      "stratum_quarter",
+      "stratum_surface"
+    ],
+    "favorite_chi2_grade_filters": [
+      "\u65b0\u99ac",
+      "ALL"
+    ],
+    "m2_bet_hit_chi2_artifacts": [
+      "m2_s1_bet_hit_chi2_stratified.csv"
+    ]
+  }
+}

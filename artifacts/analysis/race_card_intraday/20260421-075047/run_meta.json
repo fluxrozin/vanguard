@@ -1,0 +1,5 @@
+{
+  "predictions_csv": "/home/aoki/projects/vanguard/artifacts/backtest/diverse_d2_ridge_et_mlp/20260421-075047/predictions.csv",
+  "n_rows": 129523,
+  "n_races": 9471
+}

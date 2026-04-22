@@ -1,0 +1,7 @@
+{
+  "meta_coef_mean_by_layer": {
+    "lgbm": 5.2686131829187355,
+    "mlp": 3.304149400088474
+  },
+  "meta_intercept_mean": -3.6008453897233847
+}

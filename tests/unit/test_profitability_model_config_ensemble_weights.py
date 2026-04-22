@@ -63,6 +63,22 @@ class TestModelConfigDiverseEnsemble:
             ensemble_diverse_ridge_c=2.0,
         )
 
+    def test_diverse_ridge_mlp_ok(self) -> None:
+        """P5-1 B1: D2 から ExtraTrees のみ除去した脚集合."""
+        ModelConfig(
+            ensemble=False,
+            ensemble_diverse_models=["ridge", "mlp"],
+            ensemble_diverse_stacking=True,
+        )
+
+    def test_diverse_extra_trees_mlp_ok(self) -> None:
+        """P5-1 B1: D2 から Ridge のみ除去した脚集合."""
+        ModelConfig(
+            ensemble=False,
+            ensemble_diverse_models=["extra_trees", "mlp"],
+            ensemble_diverse_stacking=True,
+        )
+
     def test_diverse_phase_b_ft_transformer_ok(self) -> None:
         ModelConfig(
             ensemble=False,
