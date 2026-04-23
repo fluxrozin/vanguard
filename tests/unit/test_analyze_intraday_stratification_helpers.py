@@ -12,7 +12,8 @@ _SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "analyze_intraday_ra
 @pytest.fixture(scope="module")
 def intraday_mod():
     spec = importlib.util.spec_from_file_location("intraday_race_card", _SCRIPT)
-    assert spec and spec.loader
+    assert spec is not None
+    assert spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -42,15 +43,14 @@ def test_benjamini_hochberg_q_three_pvalues(intraday_mod):
 def test_benjamini_hochberg_q_preserves_none(intraday_mod):
     q = intraday_mod._benjamini_hochberg_q([0.05, None, 0.10])
     assert q[1] is None
-    assert q[0] is not None and q[2] is not None
+    assert q[0] is not None
+    assert q[2] is not None
 
 
 def test_load_m2_ticket_csv_bet_type_filter(intraday_mod, tmp_path):
     p = tmp_path / "t.csv"
     p.write_text(
-        "race_id,bet_amount,profit,is_hit,bet_type\n"
-        "202301010101,100,0,0,win\n"
-        "202301010102,100,0,0,exacta\n",
+        "race_id,bet_amount,profit,is_hit,bet_type\n202301010101,100,0,0,win\n202301010102,100,0,0,exacta\n",
         encoding="utf-8",
     )
     full = intraday_mod._load_m2_ticket_csv(p, bet_type_filter=None)
@@ -80,9 +80,7 @@ def test_m2_aggregate_by_grade_and_stratum_min_n(intraday_mod):
     rows = []
     for _ in range(14):
         rows.append({"grade_label": "未勝利", "stratum_surface": "芝", "bet_amount": 100, "profit": -10, "is_hit": 0})
-    rows.append(
-        {"grade_label": "未勝利", "stratum_surface": "芝", "bet_amount": 100, "profit": 0, "is_hit": 0}
-    )  # 15th
+    rows.append({"grade_label": "未勝利", "stratum_surface": "芝", "bet_amount": 100, "profit": 0, "is_hit": 0})  # 15th
     bets = pd.DataFrame(rows)
     out = intraday_mod._m2_aggregate_by_grade_and_stratum(bets, "stratum_surface", min_n_bets=15)
     assert len(out) == 1

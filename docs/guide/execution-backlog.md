@@ -2,7 +2,19 @@
 
 ## 今週の優先タスク
 
-本書は実行順と完了条件の正本とする。背景方針は `docs/guide/strategy-and-roadmap.md`、運用手順の詳細は `docs/guide/operations-guide.md` を参照すること。
+本書は実行順と完了条件の正本とする。背景方針は `docs/guide/strategy-and-roadmap.md`、運用手順の詳細は `docs/guide/operations-guide.md` を参照すること。**Layer1 純粋レーン**（Meta/Decision 境界・`layer1_pure`・禁止列 JSON・棚卸し手順）の正本は [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md)（補助: `scripts/dump_layer1_feature_inventory.py`、既定禁止リスト `configs/layer1_pure/banned_feature_columns.json`、編集テンプレ `configs/layer1_pure/banned_feature_columns.template.json`）。
+
+### メインエンジニアリング軸（Layer1 / Decision）
+
+**優先リソースの正本**は **Layer1（能力）と Decision（買い判断）の分離**（[`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md) **§1.1**）とする。着手の目安は次のとおりである。(a) 禁止 JSON の棚卸し・`layer1_pure=true` 検証ランで学習列を固定する。(b) Decision のデータ契約（§3）と実装境界を evidence に起こしてからコードへ進む。(c) Meta 入力に市場列を増やす場合は仕様 §2 と矛盾しないことを合議する。
+
+下記 **ワークストリーム A**（特徴・本番近似メタ）は **本主軸を侵害しない（リーク・目的関数の混線を増やさない）範囲**での検証・運用鎖とする。
+
+### ワークストリーム A（特徴・本番近似メタ）— おすすめ着手順
+
+**正本**: [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md) §8.5、[`feature-selection-protocol.md`](../spec/feature-selection-protocol.md) §10。おすすめの順序は次のとおりである。(1) 新週は本書 P0-A / P0-B.1（データ到達・`test_end`・strict 確定オッズ）を先に片付ける。(2) Stage1 またはメタ入力列を変えるときは `feature-selection-protocol.md` §8〜10 と [`p45_step4_adoption_checklist.md`](../analysis/evidence/p45_step4_adoption_checklist.md) §H を参照し、`profitability_runner` → `build_meta_dataset` → `analysis:meta-model-run` の鎖で版を揃える。(3) 列単位の本番近似 ablation が必要なら本書「詳細実験コマンド索引」の `analysis:p44-ablation-meta-chain` と [`methodology-and-metrics.md`](../spec/methodology-and-metrics.md) §5.3.2。(4) 多週 shadow は設定変更後・新週初回・調査時に限定する（`operations-guide.md` §3.6）。
+
+- **注（待機中・2026-04-23）**: (3) のメタ鎖 fair 本走（`n_jobs=11`）・A0 同梱 12 本完走・フェーズ 0 棚卸し、および (4) **多週 shadow 軽量**（`2026w06`〜`w14`・`shadow_comparison/runs/20260423_2026w06_w14_judgment`）の記録は [`p51_workstream_a_ops_rerun_20260423.md`](../analysis/evidence/p51_workstream_a_ops_rerun_20260423.md) §3.2。次の正攻法は **(1) 新週到達後 P0**。(4) の **ゲート込み**（`--run-weekly-summary` 等）は必要時のみ `operations-guide.md` §3.6.3。
 
 ### 運用ポリシー（新週到達とバックテスト）
 
@@ -302,7 +314,7 @@ uv run task analysis:run-weekly-pipeline -- \
 
 **P5-1 前進メモ（2026-04-19 更新）**: 実装に **`ensemble_diverse_meta_c` / `ensemble_diverse_ridge_c`** と **`SimpleImputer` 系欠損処理**を追加。**D1 / D2 / c02 異種レーン完走** — 集約 [`p51_sequential_d2_c02_and_config_20260419.md`](../analysis/evidence/p51_sequential_d2_c02_and_config_20260419.md)。Phase B Layer1（**`ft_transformer` / `node` / `tabnet`**）実装済み。TOML: `diverse_b1_*_ft`・`diverse_b2_*_node`・`diverse_b3_*_tabnet`・全科 `diverse_b4_ridge_et_mlp_all_phase_b.toml`。実走順の正本: [`p51_phase_b_run_order_and_toml_index_20260419.md`](../analysis/evidence/p51_phase_b_run_order_and_toml_index_20260419.md)。脚縮小例 `diverse_d1_extra_trees_only.toml` は実走済み（ET-only 証跡は順次ドキュメント参照）。
 
-**P5-1 詳細前進計画（2026-04-21）**: 主軸を特徴・本番近似メタへ再優先した手続の正本 — [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md)（`future-work-track.md` §8.5）。**ペア脚（T6-10）計画（2026-04-22）**: [`p51_pairwise_leg_screening_plan_20260422.md`](../analysis/evidence/p51_pairwise_leg_screening_plan_20260422.md)。
+**P5-1 詳細前進計画（2026-04-21）**: 主軸を特徴・本番近似メタへ再優先した手続の正本 — [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md)（`future-work-track.md` §8.5）。**ペア脚（T6-10）計画（2026-04-22）**: [`p51_pairwise_leg_screening_plan_20260422.md`](../analysis/evidence/p51_pairwise_leg_screening_plan_20260422.md)。**T6-10 順 4〜6（FT/NODE/TabNet ペア）は当面保留**（証跡 §5: [`p51_t6_10_pair_leg_screening_runs_20260423.md`](../analysis/evidence/p51_t6_10_pair_leg_screening_runs_20260423.md)）。
 
 **P4 前進メモ（2026-04-10〜11）** — 全トラック **2026-04-11 完了**。`future-work-track.md` を更新済み。
 

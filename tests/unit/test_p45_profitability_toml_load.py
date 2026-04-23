@@ -112,7 +112,7 @@ def test_p51_b3_d2_ridge_c_profitability_toml_loads(relative_path: str) -> None:
 
 @pytest.mark.parametrize("relative_path", _P51_PAIR_D2_SINGLE_LEG)
 def test_p51_pair_d2_single_leg_profitability_toml_loads(relative_path: str) -> None:
-    """T6-10: LGBM + 単一異種脚（ペア脚）TOML が load_config 可能であること。"""
+    """T6-10: LGBM + 単一異種脚(ペア脚) TOML が load_config 可能であること。"""
     path = _REPO_ROOT / relative_path
     cfg = load_config(path)
     assert cfg.run.name.startswith("p51_pair_d2_")
@@ -121,7 +121,7 @@ def test_p51_pair_d2_single_leg_profitability_toml_loads(relative_path: str) -> 
 
 
 def test_p51_b4_all_phase_b_profitability_toml_loads() -> None:
-    """Phase B 全科 b4 TOML が load_config 可能であること（長時間ランは別途）。"""
+    """Phase B 全科 b4 TOML が load_config 可能であること (長時間ランは別途)。"""
     path = _REPO_ROOT / _P51_B4_ALL_PHASE_B
     cfg = load_config(path)
     assert cfg.run.name == "diverse_b4_ridge_et_mlp_all_phase_b"

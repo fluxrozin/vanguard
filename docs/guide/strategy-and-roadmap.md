@@ -2,7 +2,9 @@
 
 ## 戦略方針
 
-本書は中長期方針・判定基準・同期ルールの正本とする。直近作業キューは `docs/guide/execution-backlog.md` を正本とする。
+本書は中長期方針・判定基準・同期ルールの正本とする。直近作業キューは `docs/guide/execution-backlog.md` を正本とする。**Layer1（能力予測）と Decision（買い判断）の分離・タイムトラベル防止**のデータ契約は [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md) を参照する（既定禁止リスト: `configs/layer1_pure/banned_feature_columns.json`）。
+
+**開発主軸（優先リソース）**: 上記仕様に沿い、**Layer1 純粋レーンの拡張・禁止リストの保守・Decision の設計・実装**を先に進める。特徴量選択・メタ鎖・週次 P0 は運用品質のゲートとして継続する。**確定後オッズや市場代理を Layer1 学習行列に直接混ぜる変更**は、当該仕様の §3・§4 と `feature-selection-protocol.md` の合議・手順を先に満たすこと。
 
 ### North Star
 

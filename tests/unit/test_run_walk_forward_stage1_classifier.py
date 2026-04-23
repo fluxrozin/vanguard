@@ -132,6 +132,7 @@ class TestRunWalkForwardStage1Classifier:
                 ensemble_oof_stacking=True,
             )
 
+    @pytest.mark.timeout(120)
     def test_three_model_oof_stacking_completes(self) -> None:
         df = _minimal_wf_frame(n_days=55, rows_per_day=4)
         with (

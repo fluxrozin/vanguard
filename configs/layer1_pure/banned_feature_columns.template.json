@@ -1,0 +1,12 @@
+{
+  "_comment": "コピーして banned_feature_columns.json として編集。exact は dump_layer1_feature_inventory.py の CSV と突合せる。",
+  "exact": [
+    "log_odds",
+    "popularity",
+    "implied_prob",
+    "odds_rank_ratio"
+  ],
+  "prefixes": [
+    "implied_"
+  ]
+}

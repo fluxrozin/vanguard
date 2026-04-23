@@ -8,29 +8,29 @@
 
 ## 2. ベースライン（D2 多脚・正本 Run）
 
-| 項目 | 値 |
-| --- | --- |
-| `run_dir` | `artifacts/backtest/diverse_d2_ridge_et_mlp/20260421-075047/` |
-| 折平均 `logloss_calibrated`（`fold_summary.csv`） | **0.213661** |
-| `ensemble_diverse_models` | `ridge`, `extra_trees`, `mlp` |
+| 項目                                              | 値                                                            |
+| ------------------------------------------------- | ------------------------------------------------------------- |
+| `run_dir`                                         | `artifacts/backtest/diverse_d2_ridge_et_mlp/20260421-075047/` |
+| 折平均 `logloss_calibrated`（`fold_summary.csv`） | **0.213661**                                                  |
+| `ensemble_diverse_models`                         | `ridge`, `extra_trees`, `mlp`                                 |
 
 ## 3. ペア脚ラン（優先度 §4 順 1〜3）
 
-| 順 | `ensemble_diverse_models` | `[run].name` | `run_dir` | 折平均 `logloss_calibrated` | Δ vs D2 |
-| --- | --- | --- | --- | ---: | ---: |
-| 1 | `["ridge"]` | `p51_pair_d2_ridge_only` | `artifacts/backtest/p51_pair_d2_ridge_only/20260423-005051/` | 0.213799 | +0.000138 |
-| 2 | `["extra_trees"]` | `p51_pair_d2_extra_trees_only` | `artifacts/backtest/p51_pair_d2_extra_trees_only/20260423-010417/` | 0.213467 | **−0.000195** |
-| 3 | `["mlp"]` | `p51_pair_d2_mlp_only` | `artifacts/backtest/p51_pair_d2_mlp_only/20260423-011710/` | 0.214379 | +0.000718 |
+| 順  | `ensemble_diverse_models` | `[run].name`                   | `run_dir`                                                          | 折平均 `logloss_calibrated` |       Δ vs D2 |
+| --- | ------------------------- | ------------------------------ | ------------------------------------------------------------------ | --------------------------: | ------------: |
+| 1   | `["ridge"]`               | `p51_pair_d2_ridge_only`       | `artifacts/backtest/p51_pair_d2_ridge_only/20260423-005051/`       |                    0.213799 |     +0.000138 |
+| 2   | `["extra_trees"]`         | `p51_pair_d2_extra_trees_only` | `artifacts/backtest/p51_pair_d2_extra_trees_only/20260423-010417/` |                    0.213467 | **−0.000195** |
+| 3   | `["mlp"]`                 | `p51_pair_d2_mlp_only`         | `artifacts/backtest/p51_pair_d2_mlp_only/20260423-011710/`         |                    0.214379 |     +0.000718 |
 
 **解釈**: **D2 比で再現性ある logloss 改善はいずれも主張できない**（ET の差分は小数第 4 位のわずかなマイナスでノイズ帯）。[`future-work-track.md`](../../spec/future-work-track.md) §8.3 の打ち切り条件に近いが、Ridge は微悪化のため「3 本とも完全不動」ではない。
 
 ## 4. Inner OOF: LGBM との Pearson（各ペア Run）
 
-| ペア | ρ(LGBM, 異種脚) |
-| --- | ---: |
-| LGBM–Ridge | 0.9688 |
-| LGBM–ExtraTrees | 0.9536 |
-| LGBM–MLP | 0.9540 |
+| ペア            | ρ(LGBM, 異種脚) |
+| --------------- | --------------: |
+| LGBM–Ridge      |          0.9688 |
+| LGBM–ExtraTrees |          0.9536 |
+| LGBM–MLP        |          0.9540 |
 
 D2 正本の脚間行列（[`diverse_inner_oof_leg_correlation_pearson.csv`](../../../artifacts/backtest/diverse_d2_ridge_et_mlp/20260421-075047/diverse_inner_oof_leg_correlation_pearson.csv)）と **同一の数値**（ペアに含まれる 2×2 部分行列）であり、**相関はいずれも高い**。
 

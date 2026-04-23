@@ -13,6 +13,7 @@ Tier 3(B): キャリブレーション手法の比較(Isotonic / Platt / None)
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Literal, cast
 
 import catboost as cb
@@ -37,6 +38,7 @@ from vanguard.analysis.features import (
     get_feature_columns,
     get_target_encoding_columns,
 )
+from vanguard.analysis.layer1_pure_guard import assert_layer1_training_columns_pure
 
 logger = structlog.get_logger()
 
@@ -1752,6 +1754,8 @@ def run_walk_forward(
     tabnet_params: dict[str, Any] | None = None,
     ensemble_diverse_meta_c: float = 1.0,
     ensemble_diverse_ridge_c: float = 1.0,
+    layer1_pure: bool = False,
+    layer1_banned_features_json: Path | str | None = None,
     random_state: int = _RANDOM_STATE,
 ) -> WalkForwardResult:
     """Walk-Forward 検証を実行する(キャリブレーション補正付き).
@@ -1828,6 +1832,16 @@ def run_walk_forward(
 
     # 全特徴量(静的 + TE)
     all_feature_cols = available_static + te_cols
+
+    if layer1_pure:
+        if include_odds:
+            msg = "layer1_pure=true のとき include_odds は false である必要がある"
+            raise ValueError(msg)
+        if layer1_banned_features_json is None:
+            msg = "layer1_pure=true のとき layer1_banned_features_json を指定すること"
+            raise ValueError(msg)
+        ban_path = Path(layer1_banned_features_json)
+        assert_layer1_training_columns_pure(all_feature_cols, banned_path=ban_path)
 
     do_calibrate = calibration_method != "none"
     if not 0.0 <= ranking_aux_weight <= 1.0:
