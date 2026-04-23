@@ -1,0 +1,11 @@
+{
+  "exact": [
+    "log_odds",
+    "popularity",
+    "implied_prob",
+    "odds_rank_ratio"
+  ],
+  "prefixes": [
+    "implied_"
+  ]
+}

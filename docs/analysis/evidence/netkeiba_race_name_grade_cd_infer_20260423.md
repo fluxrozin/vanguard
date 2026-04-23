@@ -8,11 +8,11 @@
 
 ## 2. 実装
 
-| 資産 | 役割 |
-| --- | --- |
-| [`src/vanguard/analysis/netkeiba_grade_infer.py`](../../../src/vanguard/analysis/netkeiba_grade_infer.py) | `infer_grade_cd_from_netkeiba_title` / `resolve_grade_cd` / `grade_ja_label_from_resolved_letter` |
-| [`tests/unit/test_netkeiba_grade_infer.py`](../../../tests/unit/test_netkeiba_grade_infer.py) | 代表文字列の単体テスト |
-| [`scripts/analyze_intraday_race_card_performance.py`](../../../scripts/analyze_intraday_race_card_performance.py) | `--with-grade-from-db` と併用の **`--fill-grade-from-netkeiba-name`** で結合ラベルを再計算 |
+| 資産                                                                                                              | 役割                                                                                              |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [`src/vanguard/analysis/netkeiba_grade_infer.py`](../../../src/vanguard/analysis/netkeiba_grade_infer.py)         | `infer_grade_cd_from_netkeiba_title` / `resolve_grade_cd` / `grade_ja_label_from_resolved_letter` |
+| [`tests/unit/test_netkeiba_grade_infer.py`](../../../tests/unit/test_netkeiba_grade_infer.py)                     | 代表文字列の単体テスト                                                                            |
+| [`scripts/analyze_intraday_race_card_performance.py`](../../../scripts/analyze_intraday_race_card_performance.py) | `--with-grade-from-db` と併用の **`--fill-grade-from-netkeiba-name`** で結合ラベルを再計算        |
 
 **ルールの優先順**（実装どおり）: `G1`/`G2`/`G3` 明示 → `障害`+`OP` → `新馬` → `未勝利` → `3勝クラス` → `2勝クラス` → `1勝クラス`（または `1勝`+`クラス`）→ `OP`/`公開` → `NN万下`（正規化後の ASCII 桁）→ 失敗時 `None`。
 
@@ -37,6 +37,6 @@
 
 ## 4. 改訂履歴
 
-| 日付 | 内容 |
-| --- | --- |
+| 日付       | 内容                               |
+| ---------- | ---------------------------------- |
 | 2026-04-23 | 初版（方針・実装位置・実測・注意） |

@@ -4,6 +4,8 @@
 
 本書は、モデル・券種・運用プロトコル・特徴量方針の**中長期拡張**を、実装可能なタスク粒度に分解した正本である。直近の週次キューは `docs/guide/execution-backlog.md` の P0〜P3 を優先し、本書のトラックは **P4** として同バックログから参照する。
 
+**横断する技術主軸**は [`layer1-decision-layer-spec.md`](layer1-decision-layer-spec.md)（Layer1 / Decision 分離・`layer1_pure`）とする。P4/P5 で特徴や Layer1 脚を増やすときは、当該仕様の禁止リスト・タイムトラベル境界を**先に**満たすこと。
+
 戦略上の位置づけは `docs/guide/strategy-and-roadmap.md` の **M6** を参照すること。
 
 ## 2. トラックと ID 対応

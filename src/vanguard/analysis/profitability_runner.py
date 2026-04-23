@@ -141,6 +141,20 @@ class ModelConfig(BaseModel):
     ensemble_diverse_ridge_c: float = Field(default=1.0, gt=0)
     ranking_aux_mode: RankingAuxMode = "none"
     ranking_aux_weight: float = 0.0
+    layer1_pure: bool = False
+    layer1_banned_features_json: str | None = None
+
+    @model_validator(mode="after")
+    def _validate_layer1_pure(self) -> ModelConfig:
+        """Layer1 純粋レーン: オッズ特徴オフと禁止リスト JSON の両方を強制する."""
+        if self.layer1_pure:
+            if self.include_odds:
+                msg = "layer1_pure=true のとき model.include_odds は false である必要がある"
+                raise ValueError(msg)
+            if not (self.layer1_banned_features_json and str(self.layer1_banned_features_json).strip()):
+                msg = "layer1_pure=true のとき layer1_banned_features_json を指定すること"
+                raise ValueError(msg)
+        return self
 
     @model_validator(mode="after")
     def _validate_diverse_ensemble(self) -> ModelConfig:
@@ -1538,6 +1552,11 @@ def run(
     )
     scoped_df = _filter_period(feat_df, cfg.period)
 
+    layer1_ban_path: Path | None = None
+    if cfg.model.layer1_banned_features_json:
+        _bp = Path(cfg.model.layer1_banned_features_json)
+        layer1_ban_path = _bp.resolve() if _bp.is_absolute() else (Path.cwd() / _bp).resolve()
+
     wf = run_walk_forward(
         scoped_df,
         target_col="target_win",
@@ -1584,6 +1603,8 @@ def run(
         tabnet_params=(cfg.model.tabnet_params if cfg.model.tabnet_params else None),
         ensemble_diverse_meta_c=cfg.model.ensemble_diverse_meta_c,
         ensemble_diverse_ridge_c=cfg.model.ensemble_diverse_ridge_c,
+        layer1_pure=cfg.model.layer1_pure,
+        layer1_banned_features_json=(layer1_ban_path if cfg.model.layer1_pure else None),
         random_state=cfg.run.seed,
     )
     predictions = wf.predictions.copy()

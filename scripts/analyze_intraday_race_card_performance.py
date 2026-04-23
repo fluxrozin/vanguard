@@ -18,6 +18,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -199,7 +200,8 @@ def _logloss_by_two_keys(df: pd.DataFrame, key_a: str, key_b: str, *, min_rows: 
     p = pd.to_numeric(df["pred_proba"], errors="coerce")
     mask = y.isin([0, 1]) & p.notna() & df[key_a].notna() & df[key_b].notna()
     rows = []
-    for (va, vb), g in df.loc[mask].groupby([key_a, key_b], sort=False):
+    for key, g in df.loc[mask].groupby([key_a, key_b], sort=False):
+        va, vb = cast(tuple[Any, Any], key)
         yy = y.loc[g.index].astype(int).values
         pp = _clip_proba(p.loc[g.index].values)
         n = len(g)
@@ -220,7 +222,8 @@ def _favorite_metrics_two_keys(fav: pd.DataFrame, key_a: str, key_b: str) -> pd.
     fav = fav.copy()
     fav["hit"] = (pd.to_numeric(fav["post_final_position"], errors="coerce") == 1).astype(int)
     rows = []
-    for (va, vb), g in fav.groupby([key_a, key_b], sort=False):
+    for key, g in fav.groupby([key_a, key_b], sort=False):
+        va, vb = cast(tuple[Any, Any], key)
         n = len(g)
         hits = int(g["hit"].sum())
         roi_raw = float(pd.to_numeric(g["win_payout"], errors="coerce").fillna(0).sum() / (n * 100.0))
@@ -278,9 +281,7 @@ def _benjamini_hochberg_q(p_values: list[float | None]) -> list[float | None]:
     """BH FDR (層別の複数 course_cd 等). None / 範囲外は調整対象外."""
     n = len(p_values)
     entries = [
-        (i, float(p))
-        for i, p in enumerate(p_values)
-        if p is not None and np.isfinite(p) and 0.0 <= float(p) <= 1.0
+        (i, float(p)) for i, p in enumerate(p_values) if p is not None and np.isfinite(p) and 0.0 <= float(p) <= 1.0
     ]
     if not entries:
         return [None] * n
@@ -515,7 +516,7 @@ def _build_grade_primary_contrasts(
             }
         )
 
-    pvals = [float(x["p_value"]) for x in fav_tests if x.get("p_value") is not None]
+    pvals = [float(cast(Any, x["p_value"])) for x in fav_tests if x.get("p_value") is not None]
     k = len(pvals)
     bonf = 0.05 / k if k else None
     return {
@@ -558,7 +559,8 @@ def _load_m2_ticket_csv(path: Path, *, bet_type_filter: frozenset[str] | None) -
 
 def _m2_aggregate_by_half_and_grade(bets: pd.DataFrame) -> pd.DataFrame:
     rows: list[dict[str, object]] = []
-    for (half, gl), g in bets.groupby(["race_half", "grade_label"], sort=False):
+    for key, g in bets.groupby(["race_half", "grade_label"], sort=False):
+        half, gl = cast(tuple[Any, Any], key)
         if pd.isna(gl) or str(gl).strip() == "":
             continue
         stake = float(pd.to_numeric(g["bet_amount"], errors="coerce").fillna(0).sum())
@@ -614,7 +616,8 @@ def _m2_aggregate_by_grade_and_stratum(
     if stratum_col not in bets.columns:
         return pd.DataFrame()
     rows: list[dict[str, object]] = []
-    for (gl, st), g in bets.groupby(["grade_label", stratum_col], sort=False):
+    for key, g in bets.groupby(["grade_label", stratum_col], sort=False):
+        gl, st = cast(tuple[Any, Any], key)
         if pd.isna(gl) or str(gl).strip() == "":
             continue
         if pd.isna(st) or str(st).strip() == "":
@@ -911,8 +914,9 @@ def main() -> int:
 
             ct = pd.crosstab(fav["race_half"], fav["grade_label"], margins=True)
             ct.to_csv(out_dir / "c1_race_half_x_grade_n_races.csv")
-            ll_g = _logloss_by_two_keys(df, "race_half", "grade_label", min_rows=200)
-            ll_g.to_csv(out_dir / "c1_logloss_by_race_half_and_grade.csv", index=False)
+            if df is not None:
+                ll_g = _logloss_by_two_keys(df, "race_half", "grade_label", min_rows=200)
+                ll_g.to_csv(out_dir / "c1_logloss_by_race_half_and_grade.csv", index=False)
             fav_g = _favorite_metrics_two_keys(fav, "race_half", "grade_label")
             fav_g.to_csv(out_dir / "c1_favorite_win_by_race_half_and_grade.csv", index=False)
 
@@ -924,40 +928,43 @@ def main() -> int:
                 c2_rows.append({"grade_label": gl, **_chi2_early_late_hit_subset(sub_f)})
             pd.DataFrame(c2_rows).to_csv(out_dir / "c2_favorite_early_late_chi2_by_grade.csv", index=False)
 
-            ll_c2 = []
-            for gl in sorted(df["grade_label"].dropna().unique()):
-                sub = df[df["grade_label"] == gl]
-                if len(sub) < 400:
-                    continue
-                for half, g in sub.groupby("race_half", sort=False):
-                    y = pd.to_numeric(g["target_win"], errors="coerce")
-                    pr = pd.to_numeric(g["pred_proba"], errors="coerce")
-                    m = y.isin([0, 1]) & pr.notna()
-                    if m.sum() < 200:
+            if df is not None:
+                ll_c2 = []
+                for gl in sorted(df["grade_label"].dropna().unique()):
+                    sub = df[df["grade_label"] == gl]
+                    if len(sub) < 400:
                         continue
-                    yy = y.loc[m].astype(int).values
-                    pp = _clip_proba(pr.loc[m].values)
-                    ll_c2.append(
-                        {
-                            "grade_label": gl,
-                            "race_half": half,
-                            "n_rows": int(m.sum()),
-                            "logloss": float(log_loss(yy, pp, labels=[0, 1])),
-                        }
-                    )
-            pd.DataFrame(ll_c2).to_csv(out_dir / "c2_logloss_by_race_half_within_grade.csv", index=False)
+                    for half, g in sub.groupby("race_half", sort=False):
+                        y = pd.to_numeric(g["target_win"], errors="coerce")
+                        pr = pd.to_numeric(g["pred_proba"], errors="coerce")
+                        m = y.isin([0, 1]) & pr.notna()
+                        if m.sum() < 200:
+                            continue
+                        yy = y.loc[m].astype(int).values
+                        pp = _clip_proba(pr.loc[m].values)
+                        ll_c2.append(
+                            {
+                                "grade_label": gl,
+                                "race_half": half,
+                                "n_rows": int(m.sum()),
+                                "logloss": float(log_loss(yy, pp, labels=[0, 1])),
+                            }
+                        )
+                pd.DataFrame(ll_c2).to_csv(out_dir / "c2_logloss_by_race_half_within_grade.csv", index=False)
 
-            df_ok = df[df["grade_label"].notna()].copy()
-            ll_grade_only = _segment_logloss(df_ok, "grade_label")
-            ll_grade_only = ll_grade_only[ll_grade_only["n_rows"] >= 200].sort_values("logloss")
-            ll_grade_only.to_csv(out_dir / "grade_m1_logloss_by_grade_label.csv", index=False)
-            fav_ok = fav[fav["grade_label"].notna()].copy()
-            fav_grade_only = _favorite_metrics(fav_ok, "grade_label")
-            fav_grade_only = fav_grade_only[fav_grade_only["n_races"] >= 40].sort_values("hit_rate", ascending=False)
-            fav_grade_only.to_csv(out_dir / "grade_m0_favorite_proxy_by_grade_label.csv", index=False)
-            gcon = _build_grade_primary_contrasts(fav_ok, ll_grade_only)
-            gpath = out_dir / "grade_primary_contrasts.json"
-            gpath.write_text(json.dumps(gcon, indent=2, ensure_ascii=False), encoding="utf-8")
+                df_ok = df[df["grade_label"].notna()].copy()
+                ll_grade_only = _segment_logloss(df_ok, "grade_label")
+                ll_grade_only = ll_grade_only[ll_grade_only["n_rows"] >= 200].sort_values("logloss")
+                ll_grade_only.to_csv(out_dir / "grade_m1_logloss_by_grade_label.csv", index=False)
+                fav_ok = fav[fav["grade_label"].notna()].copy()
+                fav_grade_only = _favorite_metrics(fav_ok, "grade_label")
+                fav_grade_only = fav_grade_only[fav_grade_only["n_races"] >= 40].sort_values(
+                    "hit_rate", ascending=False
+                )
+                fav_grade_only.to_csv(out_dir / "grade_m0_favorite_proxy_by_grade_label.csv", index=False)
+                gcon = _build_grade_primary_contrasts(fav_ok, ll_grade_only)
+                gpath = out_dir / "grade_primary_contrasts.json"
+                gpath.write_text(json.dumps(gcon, indent=2, ensure_ascii=False), encoding="utf-8")
 
         label_src = df if df is not None else fav if fav is not None else bets_df
         grade_labels_present: list[str] = []
@@ -984,7 +991,7 @@ def main() -> int:
                 m2_phase_s_artifacts.append("m2_s1_bet_hit_chi2_stratified.csv")
 
         grade_primary_artifacts: list[str] = []
-        if fav is not None:
+        if fav is not None and df is not None:
             grade_primary_artifacts = [
                 "grade_m1_logloss_by_grade_label.csv",
                 "grade_m0_favorite_proxy_by_grade_label.csv",
@@ -1037,7 +1044,7 @@ def main() -> int:
                     m2_grade_breakdown_artifacts.append(fname)
 
     if df is not None:
-        if ll_half is None or fav_half is None or ent_half is None or chi is None:
+        if ll_half is None or ll_bin is None or fav_half is None or fav_bin is None or ent_half is None or chi is None:
             raise RuntimeError("internal: predictions branch left M1 aggregates unset")
         ll_half.to_csv(out_dir / "logloss_by_race_half.csv", index=False)
         ll_bin.to_csv(out_dir / "logloss_by_race_bin.csv", index=False)
