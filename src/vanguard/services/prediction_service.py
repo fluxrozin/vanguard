@@ -1800,59 +1800,22 @@ def _infer_updated_fields(detail: RaceDetail) -> list[str]:
     return updated
 
 
-def _build_prediction_payload(
+def _resolve_primary_candidate_tickets_for_payload(
     *,
     detail: RaceDetail,
-    data_version: str,
-    snapshot_at: str,
-    allow_fallback: bool,
-    strategy_mode: StrategyMode = "long_horizon",
-    single_race_overrides: PredictRaceRequest.SingleRaceOverrides | None = None,
-    single_race_preset: SingleRacePresetKey | None = None,
-) -> PredictionResultPayload:
-    single_race_preset_for_response: SingleRacePresetKey | None = (
-        single_race_preset if strategy_mode == "single_race_opt" else None
-    )
-    detail, computed_minutes_before, applied_minutes_before = _apply_runtime_snapshot_odds(detail)
-    params = _load_portfolio_params()
-    if strategy_mode == "single_race_opt":
-        params = _apply_single_race_overrides(params=params, overrides=single_race_overrides)
-    single_race_applied_options: SingleRaceOptionPreset | None = (
-        _single_race_applied_options_from_params(params=params) if strategy_mode == "single_race_opt" else None
-    )
-    objective_name = _resolve_objective_name(strategy_mode=strategy_mode)
-    objective_score: float | None = None
-    fallback_used = False
-    realtime_ml_diagnostics = RealtimeMlDiagnostics()
-    show_wide_enabled = _is_show_wide_enabled_for_race(race_id=detail.race_id)
-    grade_special_target = _is_grade_special_target_for_race(detail=detail, params=params)
-    limited_release_mode = _is_limited_release_mode()
-    ui_prediction_mode = _resolve_ui_prediction_mode()
-    runtime_correction_profile = _runtime_minute_correction_profile()
-    runtime_odds_factor, runtime_slippage_rate, runtime_minute_bucket = _resolve_runtime_adjustments(
-        applied_minutes_before=applied_minutes_before,
-        base_slippage_rate=params.odds_slippage_rate,
-        profile=runtime_correction_profile,
-    )
-    budget_per_race, budget_per_day = _effective_budget_limits(params=params, limited_release_mode=limited_release_mode)
-    ev_thresholds = _ev_threshold_eri(params)
-
-    if limited_release_mode:
-        max_tickets_override: dict[BetType, int] | None = _limited_release_max_tickets_by_type()
-        budget_override: int | None = min(_limited_release_total_budget(), _limited_release_per_race_budget())
-    else:
-        max_tickets_override = None
-        budget_override = None
-    if strategy_mode == "single_race_opt":
-        budget_per_race = resolve_single_race_budget(params=params)
-        if budget_override is not None:
-            budget_per_race = min(budget_per_race, budget_override)
-        if params.single_race_cover_pass_enabled:
-            budget_per_race += max(0, int(params.single_race_cover_pass_extra_budget_jpy))
-
+    ui_prediction_mode: str,
+    params: PortfolioParams,
+    runtime_odds_factor: float,
+    runtime_slippage_rate: float | None,
+    runtime_minute_bucket: str,
+    runtime_correction_profile: dict[str, float] | None,
+    fallback_used: bool,
+) -> tuple[list[PredictionTicket], Path | None, dict[int, float] | None, bool, RealtimeMlDiagnostics]:
+    """パイプライン / リアルタイムの主経路で候補チケットとフォールバック状態を解決する."""
     candidate_tickets: list[PredictionTicket] = []
     source_path: Path | None = None
     bet_rating_win_probs: dict[int, float] | None = None
+    realtime_ml_diagnostics = RealtimeMlDiagnostics()
     if ui_prediction_mode == "realtime_first":
         realtime_result, realtime_ml_diagnostics, rt_win_probs = _build_realtime_candidates(
             detail,
@@ -1933,177 +1896,203 @@ def _build_prediction_payload(
                     runtime_odds_factor=runtime_odds_factor,
                     runtime_slippage_rate=runtime_slippage_rate,
                 )
+    return candidate_tickets, source_path, bet_rating_win_probs, fallback_used, realtime_ml_diagnostics
 
-    candidate_tickets = _apply_liquidity_hard_cap(candidates=candidate_tickets, params=params)
-    circuit_open, fallback_telemetry = _register_fallback_event(fallback_used=fallback_used)
-    if circuit_open:
-        logger.warning(
-            "fallback サーキットブレーカーが開いたため見送り",
-            race_id=detail.race_id,
-            fallback_used=fallback_used,
-            telemetry=fallback_telemetry,
-        )
-        return _build_no_bet_payload(
-            detail=detail,
-            data_version=data_version,
-            snapshot_at=snapshot_at,
-            fallback_used=fallback_used,
-            realtime_ml_diagnostics=realtime_ml_diagnostics,
-            computed_minutes_before=computed_minutes_before,
-            applied_minutes_before=applied_minutes_before,
-            reason_code="FALLBACK_CIRCUIT_OPEN",
-            reason=(
-                "フォールバック異常が閾値を超過したため自動停止"
-                f"(window={fallback_telemetry['window']},"
-                f"fallbacks={fallback_telemetry['recent_fallback_count']},"
-                f"consecutive={fallback_telemetry['consecutive_fallback_count']})"
-            ),
-            budget_per_race=budget_per_race,
-            budget_per_day=budget_per_day,
-            strategy_mode=strategy_mode,
-            single_race_preset=single_race_preset_for_response,
-            single_race_applied_options=single_race_applied_options,
-        )
 
-    if candidate_tickets:
-        if not show_wide_enabled:
-            candidate_tickets = [x for x in candidate_tickets if x.bet_type == "win"]
-        executable_candidates = [x for x in candidate_tickets if x.expected_return_index >= ev_thresholds[x.bet_type]]
-        tickets, objective_score, gate_reasons = _select_tickets_by_strategy_mode(
-            candidates=executable_candidates,
-            params=params,
-            strategy_mode=strategy_mode,
-            total_budget_override=budget_override,
-            max_tickets_by_type_override=max_tickets_override,
-        )
-        tickets = _maybe_append_single_race_cover(
-            tickets=tickets,
-            strategy_mode=strategy_mode,
-            candidate_pool=candidate_tickets,
-            ev_thresholds=ev_thresholds,
-            params=params,
-            budget_override=budget_override,
-            max_tickets_override=max_tickets_override,
-            race_id=detail.race_id,
-        )
-        tickets = _apply_single_race_stake_scaling(
-            tickets,
-            strategy_mode=strategy_mode,
-            params=params,
-            budget_override=budget_override,
-        )
-        grade_special_applied = False
-        grade_special_reason: str | None = None
-        if grade_special_target and _should_apply_grade_special(strategy_mode=strategy_mode):
-            pre_special_total = sum(ticket.recommended_bet_unit for ticket in tickets)
-            tickets = _apply_grade_special_bet_sizing(tickets=tickets, params=params)
-            if tickets:
-                grade_special_applied = True
-                grade_special_reason = "grade_special_bet_sizing"
-            pre_day_limit_total = sum(ticket.recommended_bet_unit for ticket in tickets)
-            tickets = _apply_grade_special_day_budget_limit(race_date=detail.race_date, tickets=tickets, params=params)
-            post_day_limit_total = sum(ticket.recommended_bet_unit for ticket in tickets)
-            if pre_day_limit_total > 0 and post_day_limit_total <= 0:
-                grade_special_reason = "grade_special_day_budget_exhausted"
-            elif 0 < post_day_limit_total < pre_day_limit_total:
-                grade_special_reason = "grade_special_day_budget_scaled"
-            elif pre_special_total > 0 and post_day_limit_total <= 0:
-                grade_special_reason = "grade_special_bet_sizing_scaled_to_zero"
-        tickets = _apply_daily_budget_limit(race_date=detail.race_date, tickets=tickets)
-        reference_candidates = [x for x in candidate_tickets if x.expected_return_index < ev_thresholds[x.bet_type]]
-        total_bet = sum(x.recommended_bet_unit for x in tickets)
-
+def _build_prediction_payload_from_resolved_candidates(
+    *,
+    detail: RaceDetail,
+    data_version: str,
+    snapshot_at: str,
+    fallback_used: bool,
+    realtime_ml_diagnostics: RealtimeMlDiagnostics,
+    computed_minutes_before: int | None,
+    applied_minutes_before: int | None,
+    candidate_tickets: list[PredictionTicket],
+    source_path: Path | None,
+    bet_rating_win_probs: dict[int, float] | None,
+    params: PortfolioParams,
+    strategy_mode: StrategyMode,
+    single_race_preset_for_response: SingleRacePresetKey | None,
+    single_race_applied_options: SingleRaceOptionPreset | None,
+    objective_name: str,
+    show_wide_enabled: bool,
+    grade_special_target: bool,
+    ev_thresholds: dict[BetType, float],
+    budget_per_race: int,
+    budget_per_day: int,
+    budget_override: int | None,
+    max_tickets_override: dict[BetType, int] | None,
+) -> PredictionResultPayload:
+    """パイプラインまたはリアルタイムで得た候補から BET/NO_BET ペイロードを組み立てる."""
+    if not show_wide_enabled:
+        candidate_tickets = [x for x in candidate_tickets if x.bet_type == "win"]
+    executable_candidates = [x for x in candidate_tickets if x.expected_return_index >= ev_thresholds[x.bet_type]]
+    tickets, objective_score, gate_reasons = _select_tickets_by_strategy_mode(
+        candidates=executable_candidates,
+        params=params,
+        strategy_mode=strategy_mode,
+        total_budget_override=budget_override,
+        max_tickets_by_type_override=max_tickets_override,
+    )
+    tickets = _maybe_append_single_race_cover(
+        tickets=tickets,
+        strategy_mode=strategy_mode,
+        candidate_pool=candidate_tickets,
+        ev_thresholds=ev_thresholds,
+        params=params,
+        budget_override=budget_override,
+        max_tickets_override=max_tickets_override,
+        race_id=detail.race_id,
+    )
+    tickets = _apply_single_race_stake_scaling(
+        tickets,
+        strategy_mode=strategy_mode,
+        params=params,
+        budget_override=budget_override,
+    )
+    grade_special_applied = False
+    grade_special_reason: str | None = None
+    if grade_special_target and _should_apply_grade_special(strategy_mode=strategy_mode):
+        pre_special_total = sum(ticket.recommended_bet_unit for ticket in tickets)
+        tickets = _apply_grade_special_bet_sizing(tickets=tickets, params=params)
         if tickets:
-            decision: PredictionDecision = "BET"
-            no_bet_reason_code: NoBetReasonCode | None = None
-            no_bet_reason_label: str | None = None
-            no_bet_next_action: str | None = None
-            no_bet_reason_code_by_bet_type: dict[BetType, NoBetReasonCode] | None = None
-            no_bet_reason_label_by_bet_type: dict[BetType, str] | None = None
-            no_bet_next_action_by_bet_type: dict[BetType, str] | None = None
-            no_bet_status_by_bet_type: dict[BetType, NoBetStatus] | None = None
-            no_bet_reason: str | None = None
-            reference_tickets: list[PredictionTicket] | None = None
-        else:
-            decision = "NO_BET"
-            no_bet_reason_code = "EV_BELOW_THRESHOLD"
-            no_bet_reason_label = get_no_bet_reason_label(no_bet_reason_code)
-            no_bet_next_action = get_no_bet_next_action(no_bet_reason_code)
-            no_bet_reason_code_by_bet_type = _build_ev_below_threshold_reason_codes()
-            no_bet_reason_label_by_bet_type = build_no_bet_reason_label_by_bet_type(no_bet_reason_code_by_bet_type)
-            no_bet_next_action_by_bet_type = build_no_bet_next_action_by_bet_type(no_bet_reason_code_by_bet_type)
-            no_bet_status_by_bet_type = build_no_bet_status_by_bet_type(no_bet_reason_code_by_bet_type)
-            no_bet_reason = _resolve_ev_below_threshold_reason_text(
-                strategy_mode=strategy_mode,
-                objective_score=objective_score,
-                params=params,
-                gate_reasons=gate_reasons or (),
-            )
-            reference_tickets = (
-                sorted(
-                    reference_candidates,
-                    key=lambda x: (-x.expected_return_index, -x.confidence, x.horse_number),
-                )
-                or None
-            )
+            grade_special_applied = True
+            grade_special_reason = "grade_special_bet_sizing"
+        pre_day_limit_total = sum(ticket.recommended_bet_unit for ticket in tickets)
+        tickets = _apply_grade_special_day_budget_limit(race_date=detail.race_date, tickets=tickets, params=params)
+        post_day_limit_total = sum(ticket.recommended_bet_unit for ticket in tickets)
+        if pre_day_limit_total > 0 and post_day_limit_total <= 0:
+            grade_special_reason = "grade_special_day_budget_exhausted"
+        elif 0 < post_day_limit_total < pre_day_limit_total:
+            grade_special_reason = "grade_special_day_budget_scaled"
+        elif pre_special_total > 0 and post_day_limit_total <= 0:
+            grade_special_reason = "grade_special_bet_sizing_scaled_to_zero"
+    tickets = _apply_daily_budget_limit(race_date=detail.race_date, tickets=tickets)
+    reference_candidates = [x for x in candidate_tickets if x.expected_return_index < ev_thresholds[x.bet_type]]
+    total_bet = sum(x.recommended_bet_unit for x in tickets)
 
-        strategy_name = "portfolio_opt_realtime" if source_path is None else "portfolio_opt_pipeline"
-        summary = PredictionStrategySummary(
-            strategy_name=strategy_name,
+    if tickets:
+        decision: PredictionDecision = "BET"
+        no_bet_reason_code: NoBetReasonCode | None = None
+        no_bet_reason_label: str | None = None
+        no_bet_next_action: str | None = None
+        no_bet_reason_code_by_bet_type: dict[BetType, NoBetReasonCode] | None = None
+        no_bet_reason_label_by_bet_type: dict[BetType, str] | None = None
+        no_bet_next_action_by_bet_type: dict[BetType, str] | None = None
+        no_bet_status_by_bet_type: dict[BetType, NoBetStatus] | None = None
+        no_bet_reason: str | None = None
+        reference_tickets: list[PredictionTicket] | None = None
+    else:
+        decision = "NO_BET"
+        no_bet_reason_code = "EV_BELOW_THRESHOLD"
+        no_bet_reason_label = get_no_bet_reason_label(no_bet_reason_code)
+        no_bet_next_action = get_no_bet_next_action(no_bet_reason_code)
+        no_bet_reason_code_by_bet_type = _build_ev_below_threshold_reason_codes()
+        no_bet_reason_label_by_bet_type = build_no_bet_reason_label_by_bet_type(no_bet_reason_code_by_bet_type)
+        no_bet_next_action_by_bet_type = build_no_bet_next_action_by_bet_type(no_bet_reason_code_by_bet_type)
+        no_bet_status_by_bet_type = build_no_bet_status_by_bet_type(no_bet_reason_code_by_bet_type)
+        no_bet_reason = _resolve_ev_below_threshold_reason_text(
             strategy_mode=strategy_mode,
-            objective_name=objective_name,
             objective_score=objective_score,
-            n_tickets=len(tickets),
-            total_recommended_bet=total_bet,
-            budget_per_race=budget_per_race,
-            budget_per_day=budget_per_day,
-            caution_message="本結果は参考情報であり、最終判断は利用者が行うこと",
-            source_path=str(source_path) if source_path is not None else None,
-            grade_special_target=grade_special_target,
-            grade_special_applied=grade_special_applied,
-            grade_special_reason=grade_special_reason,
+            params=params,
+            gate_reasons=gate_reasons or (),
         )
-        race_wp_for_rating = (
-            bet_rating_win_probs
-            if bet_rating_win_probs is not None
-            else _win_probabilities_by_horse_from_race_detail(detail)
-        )
-        bet_rating = _compute_bet_recommendation_rating(
-            race_id=detail.race_id,
-            decision=decision,
-            tickets=tickets,
-            fallback_used=fallback_used,
-            race_win_probs=race_wp_for_rating,
-            horse_to_bracket=_horse_to_bracket_from_race_detail(detail),
-        )
-        return PredictionResultPayload(
-            race_id=detail.race_id,
-            prediction_version=f"pred_{uuid.uuid4().hex[:8]}",
-            generated_at=_now_iso(),
-            data_version=data_version,
-            snapshot_at=snapshot_at,
-            fallback_used=fallback_used,
-            realtime_ml_diagnostics=realtime_ml_diagnostics,
-            computed_minutes_before=computed_minutes_before,
-            applied_minutes_before=applied_minutes_before,
-            decision=decision,
-            no_bet_reason_code=no_bet_reason_code,
-            no_bet_reason_label=no_bet_reason_label,
-            no_bet_next_action=no_bet_next_action,
-            no_bet_reason_code_by_bet_type=no_bet_reason_code_by_bet_type,
-            no_bet_reason_label_by_bet_type=no_bet_reason_label_by_bet_type,
-            no_bet_next_action_by_bet_type=no_bet_next_action_by_bet_type,
-            no_bet_status_by_bet_type=no_bet_status_by_bet_type,
-            no_bet_reason=no_bet_reason,
-            tickets=tickets,
-            reference_tickets=reference_tickets,
-            strategy_summary=summary,
-            bet_recommendation_score=bet_rating.score,
-            bet_recommendation_stars=bet_rating.stars,
-            single_race_preset=single_race_preset_for_response,
-            single_race_applied_options=single_race_applied_options,
+        reference_tickets = (
+            sorted(
+                reference_candidates,
+                key=lambda x: (-x.expected_return_index, -x.confidence, x.horse_number),
+            )
+            or None
         )
 
+    strategy_name = "portfolio_opt_realtime" if source_path is None else "portfolio_opt_pipeline"
+    summary = PredictionStrategySummary(
+        strategy_name=strategy_name,
+        strategy_mode=strategy_mode,
+        objective_name=objective_name,
+        objective_score=objective_score,
+        n_tickets=len(tickets),
+        total_recommended_bet=total_bet,
+        budget_per_race=budget_per_race,
+        budget_per_day=budget_per_day,
+        caution_message="本結果は参考情報であり、最終判断は利用者が行うこと",
+        source_path=str(source_path) if source_path is not None else None,
+        grade_special_target=grade_special_target,
+        grade_special_applied=grade_special_applied,
+        grade_special_reason=grade_special_reason,
+    )
+    race_wp_for_rating = (
+        bet_rating_win_probs
+        if bet_rating_win_probs is not None
+        else _win_probabilities_by_horse_from_race_detail(detail)
+    )
+    bet_rating = _compute_bet_recommendation_rating(
+        race_id=detail.race_id,
+        decision=decision,
+        tickets=tickets,
+        fallback_used=fallback_used,
+        race_win_probs=race_wp_for_rating,
+        horse_to_bracket=_horse_to_bracket_from_race_detail(detail),
+    )
+    return PredictionResultPayload(
+        race_id=detail.race_id,
+        prediction_version=f"pred_{uuid.uuid4().hex[:8]}",
+        generated_at=_now_iso(),
+        data_version=data_version,
+        snapshot_at=snapshot_at,
+        fallback_used=fallback_used,
+        realtime_ml_diagnostics=realtime_ml_diagnostics,
+        computed_minutes_before=computed_minutes_before,
+        applied_minutes_before=applied_minutes_before,
+        decision=decision,
+        no_bet_reason_code=no_bet_reason_code,
+        no_bet_reason_label=no_bet_reason_label,
+        no_bet_next_action=no_bet_next_action,
+        no_bet_reason_code_by_bet_type=no_bet_reason_code_by_bet_type,
+        no_bet_reason_label_by_bet_type=no_bet_reason_label_by_bet_type,
+        no_bet_next_action_by_bet_type=no_bet_next_action_by_bet_type,
+        no_bet_status_by_bet_type=no_bet_status_by_bet_type,
+        no_bet_reason=no_bet_reason,
+        tickets=tickets,
+        reference_tickets=reference_tickets,
+        strategy_summary=summary,
+        bet_recommendation_score=bet_rating.score,
+        bet_recommendation_stars=bet_rating.stars,
+        single_race_preset=single_race_preset_for_response,
+        single_race_applied_options=single_race_applied_options,
+    )
+
+
+def _build_prediction_payload_odds_approximation_fallback(
+    *,
+    detail: RaceDetail,
+    data_version: str,
+    snapshot_at: str,
+    allow_fallback: bool,
+    fallback_used: bool,
+    realtime_ml_diagnostics: RealtimeMlDiagnostics,
+    computed_minutes_before: int | None,
+    applied_minutes_before: int | None,
+    params: PortfolioParams,
+    strategy_mode: StrategyMode,
+    single_race_preset_for_response: SingleRacePresetKey | None,
+    single_race_applied_options: SingleRaceOptionPreset | None,
+    objective_name: str,
+    show_wide_enabled: bool,
+    grade_special_target: bool,
+    limited_release_mode: bool,
+    ev_thresholds: dict[BetType, float],
+    budget_per_race: int,
+    budget_per_day: int,
+    budget_override: int | None,
+    max_tickets_override: dict[BetType, int] | None,
+    runtime_odds_factor: float,
+    runtime_slippage_rate: float | None,
+    runtime_minute_bucket: str,
+    runtime_correction_profile: dict[str, float] | None,
+) -> PredictionResultPayload:
+    """候補ゼロ時にオッズ近似でチケットを組み立てる。"""
     entries_with_odds = [x for x in detail.entries if x.odds is not None]
     target_entries: list[RaceEntry]
     if entries_with_odds:
@@ -2307,6 +2296,153 @@ def _build_prediction_payload(
         bet_recommendation_stars=bet_rating.stars,
         single_race_preset=single_race_preset_for_response,
         single_race_applied_options=single_race_applied_options,
+    )
+
+
+def _build_prediction_payload(
+    *,
+    detail: RaceDetail,
+    data_version: str,
+    snapshot_at: str,
+    allow_fallback: bool,
+    strategy_mode: StrategyMode = "long_horizon",
+    single_race_overrides: PredictRaceRequest.SingleRaceOverrides | None = None,
+    single_race_preset: SingleRacePresetKey | None = None,
+) -> PredictionResultPayload:
+    single_race_preset_for_response: SingleRacePresetKey | None = (
+        single_race_preset if strategy_mode == "single_race_opt" else None
+    )
+    detail, computed_minutes_before, applied_minutes_before = _apply_runtime_snapshot_odds(detail)
+    params = _load_portfolio_params()
+    if strategy_mode == "single_race_opt":
+        params = _apply_single_race_overrides(params=params, overrides=single_race_overrides)
+    single_race_applied_options: SingleRaceOptionPreset | None = (
+        _single_race_applied_options_from_params(params=params) if strategy_mode == "single_race_opt" else None
+    )
+    objective_name = _resolve_objective_name(strategy_mode=strategy_mode)
+    fallback_used = False
+    show_wide_enabled = _is_show_wide_enabled_for_race(race_id=detail.race_id)
+    grade_special_target = _is_grade_special_target_for_race(detail=detail, params=params)
+    limited_release_mode = _is_limited_release_mode()
+    ui_prediction_mode = _resolve_ui_prediction_mode()
+    runtime_correction_profile = _runtime_minute_correction_profile()
+    runtime_odds_factor, runtime_slippage_rate, runtime_minute_bucket = _resolve_runtime_adjustments(
+        applied_minutes_before=applied_minutes_before,
+        base_slippage_rate=params.odds_slippage_rate,
+        profile=runtime_correction_profile,
+    )
+    budget_per_race, budget_per_day = _effective_budget_limits(params=params, limited_release_mode=limited_release_mode)
+    ev_thresholds = _ev_threshold_eri(params)
+
+    if limited_release_mode:
+        max_tickets_override: dict[BetType, int] | None = _limited_release_max_tickets_by_type()
+        budget_override: int | None = min(_limited_release_total_budget(), _limited_release_per_race_budget())
+    else:
+        max_tickets_override = None
+        budget_override = None
+    if strategy_mode == "single_race_opt":
+        budget_per_race = resolve_single_race_budget(params=params)
+        if budget_override is not None:
+            budget_per_race = min(budget_per_race, budget_override)
+        if params.single_race_cover_pass_enabled:
+            budget_per_race += max(0, int(params.single_race_cover_pass_extra_budget_jpy))
+
+    candidate_tickets, source_path, bet_rating_win_probs, fallback_used, realtime_ml_diagnostics = (
+        _resolve_primary_candidate_tickets_for_payload(
+            detail=detail,
+            ui_prediction_mode=ui_prediction_mode,
+            params=params,
+            runtime_odds_factor=runtime_odds_factor,
+            runtime_slippage_rate=runtime_slippage_rate,
+            runtime_minute_bucket=runtime_minute_bucket,
+            runtime_correction_profile=runtime_correction_profile,
+            fallback_used=fallback_used,
+        )
+    )
+
+    candidate_tickets = _apply_liquidity_hard_cap(candidates=candidate_tickets, params=params)
+    circuit_open, fallback_telemetry = _register_fallback_event(fallback_used=fallback_used)
+    if circuit_open:
+        logger.warning(
+            "fallback サーキットブレーカーが開いたため見送り",
+            race_id=detail.race_id,
+            fallback_used=fallback_used,
+            telemetry=fallback_telemetry,
+        )
+        return _build_no_bet_payload(
+            detail=detail,
+            data_version=data_version,
+            snapshot_at=snapshot_at,
+            fallback_used=fallback_used,
+            realtime_ml_diagnostics=realtime_ml_diagnostics,
+            computed_minutes_before=computed_minutes_before,
+            applied_minutes_before=applied_minutes_before,
+            reason_code="FALLBACK_CIRCUIT_OPEN",
+            reason=(
+                "フォールバック異常が閾値を超過したため自動停止"
+                f"(window={fallback_telemetry['window']},"
+                f"fallbacks={fallback_telemetry['recent_fallback_count']},"
+                f"consecutive={fallback_telemetry['consecutive_fallback_count']})"
+            ),
+            budget_per_race=budget_per_race,
+            budget_per_day=budget_per_day,
+            strategy_mode=strategy_mode,
+            single_race_preset=single_race_preset_for_response,
+            single_race_applied_options=single_race_applied_options,
+        )
+
+    if candidate_tickets:
+        return _build_prediction_payload_from_resolved_candidates(
+            detail=detail,
+            data_version=data_version,
+            snapshot_at=snapshot_at,
+            fallback_used=fallback_used,
+            realtime_ml_diagnostics=realtime_ml_diagnostics,
+            computed_minutes_before=computed_minutes_before,
+            applied_minutes_before=applied_minutes_before,
+            candidate_tickets=candidate_tickets,
+            source_path=source_path,
+            bet_rating_win_probs=bet_rating_win_probs,
+            params=params,
+            strategy_mode=strategy_mode,
+            single_race_preset_for_response=single_race_preset_for_response,
+            single_race_applied_options=single_race_applied_options,
+            objective_name=objective_name,
+            show_wide_enabled=show_wide_enabled,
+            grade_special_target=grade_special_target,
+            ev_thresholds=ev_thresholds,
+            budget_per_race=budget_per_race,
+            budget_per_day=budget_per_day,
+            budget_override=budget_override,
+            max_tickets_override=max_tickets_override,
+        )
+
+    return _build_prediction_payload_odds_approximation_fallback(
+        detail=detail,
+        data_version=data_version,
+        snapshot_at=snapshot_at,
+        allow_fallback=allow_fallback,
+        fallback_used=fallback_used,
+        realtime_ml_diagnostics=realtime_ml_diagnostics,
+        computed_minutes_before=computed_minutes_before,
+        applied_minutes_before=applied_minutes_before,
+        params=params,
+        strategy_mode=strategy_mode,
+        single_race_preset_for_response=single_race_preset_for_response,
+        single_race_applied_options=single_race_applied_options,
+        objective_name=objective_name,
+        show_wide_enabled=show_wide_enabled,
+        grade_special_target=grade_special_target,
+        limited_release_mode=limited_release_mode,
+        ev_thresholds=ev_thresholds,
+        budget_per_race=budget_per_race,
+        budget_per_day=budget_per_day,
+        budget_override=budget_override,
+        max_tickets_override=max_tickets_override,
+        runtime_odds_factor=runtime_odds_factor,
+        runtime_slippage_rate=runtime_slippage_rate,
+        runtime_minute_bucket=runtime_minute_bucket,
+        runtime_correction_profile=runtime_correction_profile,
     )
 
 

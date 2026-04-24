@@ -41,6 +41,7 @@ from vanguard.analysis.model import (
     RankingAuxMode,
     Stage1Classifier,
     TreeEnsembleBlendConfig,
+    WalkForwardResult,
     _ensemble_tree_weights,
     mean_diverse_leg_logloss_over_folds,
     mean_diverse_meta_coef_by_layer,
@@ -1494,27 +1495,8 @@ def save_model_artifacts(artifacts: ModelArtifacts, output_dir: Path) -> Path:
     return output_dir
 
 
-def run(
-    config_path: Path,
-    output_root: Path,
-    *,
-    cli_overrides: ProfitabilityCliOverrides | None = None,
-) -> Path:
-    """利益見積もりバックテストを実行する."""
-    cfg = load_config(config_path)
-    if cli_overrides is not None:
-        cfg = apply_profitability_cli_overrides(cfg, cli_overrides)
-    started_at = datetime.now()
-
-    logger.info(
-        "再学習段 R1 入出力パス (T3-3)",
-        phase="R1",
-        config_path=str(config_path.resolve()),
-        output_root=str(output_root.resolve()),
-        run_name=cfg.run.name,
-        test_end=cfg.period.test_end,
-    )
-    logger.info("利益見積もりラン開始", run_name=cfg.run.name, mode=cfg.run.mode)
+def _profitability_build_walk_forward_predictions(cfg: ProfitabilityConfig) -> tuple[WalkForwardResult, pd.DataFrame]:
+    """特徴量構築から Walk-Forward 予測までを実行し、コピー済み予測 DataFrame を返す."""
     base_df = _build_base_dataframe_with_retry(cfg)
     base_df = _ensure_minimal_feature_columns(base_df)
     feat_df = build_features(base_df)
@@ -1591,17 +1573,15 @@ def run(
         layer1_banned_features_json=(layer1_ban_path if cfg.model.layer1_pure else None),
         random_state=cfg.run.seed,
     )
-    predictions = wf.predictions.copy()
+    return wf, wf.predictions.copy()
 
-    run_dir = output_root / cfg.run.name / started_at.strftime("%Y%m%d-%H%M%S")
-    run_dir.mkdir(parents=True, exist_ok=True)
-    logger.info(
-        "再学習段 R1 実行ディレクトリ確定 (T3-3)",
-        phase="R1",
-        run_dir=str(run_dir.resolve()),
-        predictions_csv=str((run_dir / "predictions.csv").resolve()),
-    )
 
+def _profitability_run_scenario_evaluation(
+    predictions: pd.DataFrame,
+    cfg: ProfitabilityConfig,
+    run_dir: Path,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, ScenarioResult | None]:
+    """EV 閾値・スリッページ・券種の格子評価と scenario_summary 出力."""
     scenario_rows: list[ScenarioResult] = []
     best_bets = pd.DataFrame()
     best_daily = pd.DataFrame()
@@ -1630,13 +1610,18 @@ def run(
         ascending=[False, False, False, True, True],
     )
     scenario_df.to_csv(run_dir / "scenario_summary.csv", index=False)
+    return scenario_df, best_bets, best_daily, best_result
 
-    sensitivity_df = pd.DataFrame()
-    if cfg.acceptance.enable_weight_sensitivity:
-        sensitivity_df = _build_sensitivity_summary(scenario_df, cfg.acceptance)
-        if not sensitivity_df.empty:
-            sensitivity_df.to_csv(run_dir / "sensitivity_summary.csv", index=False)
 
+def _profitability_export_wf_csv_bundle(
+    wf: WalkForwardResult,
+    run_dir: Path,
+    *,
+    best_bets: pd.DataFrame,
+    best_daily: pd.DataFrame,
+    predictions: pd.DataFrame,
+) -> tuple[pd.DataFrame, dict[str, float], dict[str, float] | None, float | None]:
+    """フォールド要約・重要度・予測 CSV とモデルアーティファクトを書き出す."""
     fold_summary = pd.DataFrame(
         [
             {
@@ -1724,6 +1709,61 @@ def run(
         save_model_artifacts(wf.model_artifacts, models_dir)
         save_model_artifacts(wf.model_artifacts, run_dir / "models")
         logger.info("モデルアーティファクトを保存完了", canonical=str(models_dir), run_copy=str(run_dir / "models"))
+
+    return feature_importance_df, diverse_leg_mean, meta_mean_coef, meta_mean_intercept
+
+
+def run(
+    config_path: Path,
+    output_root: Path,
+    *,
+    cli_overrides: ProfitabilityCliOverrides | None = None,
+) -> Path:
+    """利益見積もりバックテストを実行する."""
+    cfg = load_config(config_path)
+    if cli_overrides is not None:
+        cfg = apply_profitability_cli_overrides(cfg, cli_overrides)
+    started_at = datetime.now()
+
+    logger.info(
+        "再学習段 R1 入出力パス (T3-3)",
+        phase="R1",
+        config_path=str(config_path.resolve()),
+        output_root=str(output_root.resolve()),
+        run_name=cfg.run.name,
+        test_end=cfg.period.test_end,
+    )
+    logger.info("利益見積もりラン開始", run_name=cfg.run.name, mode=cfg.run.mode)
+    wf, predictions = _profitability_build_walk_forward_predictions(cfg)
+
+    run_dir = output_root / cfg.run.name / started_at.strftime("%Y%m%d-%H%M%S")
+    run_dir.mkdir(parents=True, exist_ok=True)
+    logger.info(
+        "再学習段 R1 実行ディレクトリ確定 (T3-3)",
+        phase="R1",
+        run_dir=str(run_dir.resolve()),
+        predictions_csv=str((run_dir / "predictions.csv").resolve()),
+    )
+
+    scenario_df, best_bets, best_daily, best_result = _profitability_run_scenario_evaluation(
+        predictions,
+        cfg,
+        run_dir,
+    )
+
+    sensitivity_df = pd.DataFrame()
+    if cfg.acceptance.enable_weight_sensitivity:
+        sensitivity_df = _build_sensitivity_summary(scenario_df, cfg.acceptance)
+        if not sensitivity_df.empty:
+            sensitivity_df.to_csv(run_dir / "sensitivity_summary.csv", index=False)
+
+    feature_importance_df, diverse_leg_mean, meta_mean_coef, meta_mean_intercept = _profitability_export_wf_csv_bundle(
+        wf,
+        run_dir,
+        best_bets=best_bets,
+        best_daily=best_daily,
+        predictions=predictions,
+    )
 
     regime_metrics: RegimeMetrics | None = None
     if cfg.regime.enabled and not best_bets.empty and not best_daily.empty:

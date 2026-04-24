@@ -413,46 +413,16 @@ def _selection_gate_reasons(selected: list[PredictionTicket], params: PortfolioP
     return gate_reasons
 
 
-def append_single_race_cover_pass(
-    *,
-    primary: list[PredictionTicket],
+def _build_sorted_cover_pool_single_race(
     candidate_pool: Sequence[PredictionTicket],
+    *,
+    primary_keys: set[tuple[object, ...]],
+    primary_exacta_by_second: dict[int, int],
     ev_thresholds: Mapping[BetType, float],
+    cover_floor: float,
     params: PortfolioParams,
-    budget_cap_override: int | None = None,
-    max_tickets_by_type_override: dict[BetType, int] | None = None,
 ) -> list[PredictionTicket]:
-    """第1段選抜の後に残予算でカバー券を貪欲に追加する.
-
-    - 券種は複勝・ワイド・馬連を優先し、馬単は原則同一2着を増やさない。
-    - 例外: ERI・期待利益が `single_race_cover_exacta_same_second_*` を満たす馬単は、
-      同一2着でも `single_race_cover_exacta_same_second_max_extra_per_second` 枚まで追加し得る。
-    - ERI は第1段しきい値より `single_race_cover_eri_discount` だけ緩めた下限を用いる(最低1.0)。
-    - `single_race_cover_pass_extra_budget_jpy` が正のとき、第1段のレース予算に上乗せした上限まで第2段で追加し得る。
-    - 合計が単体レースゲートを満たさなくなる場合は追加を破棄し primary を返す。
-    """
-    if not params.single_race_cover_pass_enabled or not primary:
-        return primary
-
-    budget_base = resolve_single_race_budget(params=params)
-    if budget_cap_override is not None:
-        budget_base = min(budget_base, max(budget_cap_override, 0))
-    if budget_base <= 0:
-        return primary
-
-    extra = max(0, int(params.single_race_cover_pass_extra_budget_jpy))
-    cover_ceiling = budget_base + extra
-
-    max_tickets_total = max(params.single_race_max_tickets_total, 0)
-    if max_tickets_total <= 0:
-        return primary
-
-    min_eri_primary = max(params.single_race_min_expected_return_index, 0.0)
-    cover_floor = max(1.0, min_eri_primary - max(params.single_race_cover_eri_discount, 0.0))
-
-    primary_keys = {_ticket_dedup_key(t) for t in primary}
-    primary_exacta_by_second = _count_exacta_by_second(primary)
-
+    """第1段に無い候補から、カバー通過用のプールを構築して優先順位でソートする."""
     cover_pool: list[PredictionTicket] = []
     for ticket in candidate_pool:
         if _ticket_dedup_key(ticket) in primary_keys:
@@ -467,7 +437,6 @@ def append_single_race_cover_pass(
             if primary_exacta_by_second.get(s, 0) >= 1 and not _cover_exacta_same_second_relaxed_ok(ticket, params):
                 continue
         cover_pool.append(ticket)
-
     cover_pool.sort(
         key=lambda t: (
             _COVER_BET_TYPE_PRIORITY[t.bet_type],
@@ -475,20 +444,22 @@ def append_single_race_cover_pass(
             -t.expected_return_index,
         )
     )
+    return cover_pool
 
-    max_share = min(max(params.single_race_max_share_per_bet_type, 0.0), 1.0)
-    max_horse_share = min(max(params.single_race_max_share_per_horse, 0.0), 1.0)
-    per_type_budget_cap = int(cover_ceiling * max_share)
-    per_horse_budget_cap = int(cover_ceiling * max_horse_share)
-    per_type_count_cap = max(1, int(max_tickets_total * max_share))
-    if params.single_race_max_tickets_per_bet_type > 0:
-        per_type_count_cap = min(per_type_count_cap, params.single_race_max_tickets_per_bet_type)
-    if max_tickets_by_type_override:
-        per_type_count_cap = min(
-            per_type_count_cap,
-            max(max_tickets_by_type_override.get(bet_type, per_type_count_cap) for bet_type in ALL_BET_TYPES),
-        )
 
+def _greedy_append_cover_tickets_single_race(
+    primary: list[PredictionTicket],
+    cover_pool: list[PredictionTicket],
+    *,
+    cover_ceiling: int,
+    max_tickets_total: int,
+    per_type_count_cap: int,
+    per_type_budget_cap: int,
+    per_horse_budget_cap: int,
+    max_tickets_by_type_override: dict[BetType, int] | None,
+    params: PortfolioParams,
+) -> list[PredictionTicket]:
+    """プールから予算・枚数制約下で貪欲にチケットを追加したリストを返す."""
     total_spend = sum(t.recommended_bet_unit for t in primary)
     spending_by_type: dict[BetType, int] = {bet_type: 0 for bet_type in ALL_BET_TYPES}
     count_by_type: dict[BetType, int] = {bet_type: 0 for bet_type in ALL_BET_TYPES}
@@ -544,6 +515,82 @@ def append_single_race_cover_pass(
             n_before = sum(1 for t in selected[:-1] if t.bet_type == "exacta" and t.horse_number_2 == s)
             if n_before >= 1:
                 cover_extra_exacta_by_second[s] = cover_extra_exacta_by_second.get(s, 0) + 1
+
+    return selected
+
+
+def append_single_race_cover_pass(
+    *,
+    primary: list[PredictionTicket],
+    candidate_pool: Sequence[PredictionTicket],
+    ev_thresholds: Mapping[BetType, float],
+    params: PortfolioParams,
+    budget_cap_override: int | None = None,
+    max_tickets_by_type_override: dict[BetType, int] | None = None,
+) -> list[PredictionTicket]:
+    """第1段選抜の後に残予算でカバー券を貪欲に追加する.
+
+    - 券種は複勝・ワイド・馬連を優先し、馬単は原則同一2着を増やさない。
+    - 例外: ERI・期待利益が `single_race_cover_exacta_same_second_*` を満たす馬単は、
+      同一2着でも `single_race_cover_exacta_same_second_max_extra_per_second` 枚まで追加し得る。
+    - ERI は第1段しきい値より `single_race_cover_eri_discount` だけ緩めた下限を用いる(最低1.0)。
+    - `single_race_cover_pass_extra_budget_jpy` が正のとき、第1段のレース予算に上乗せした上限まで第2段で追加し得る。
+    - 合計が単体レースゲートを満たさなくなる場合は追加を破棄し primary を返す。
+    """
+    if not params.single_race_cover_pass_enabled or not primary:
+        return primary
+
+    budget_base = resolve_single_race_budget(params=params)
+    if budget_cap_override is not None:
+        budget_base = min(budget_base, max(budget_cap_override, 0))
+    if budget_base <= 0:
+        return primary
+
+    extra = max(0, int(params.single_race_cover_pass_extra_budget_jpy))
+    cover_ceiling = budget_base + extra
+
+    max_tickets_total = max(params.single_race_max_tickets_total, 0)
+    if max_tickets_total <= 0:
+        return primary
+
+    min_eri_primary = max(params.single_race_min_expected_return_index, 0.0)
+    cover_floor = max(1.0, min_eri_primary - max(params.single_race_cover_eri_discount, 0.0))
+
+    primary_keys = {_ticket_dedup_key(t) for t in primary}
+    primary_exacta_by_second = _count_exacta_by_second(primary)
+    cover_pool = _build_sorted_cover_pool_single_race(
+        candidate_pool,
+        primary_keys=primary_keys,
+        primary_exacta_by_second=primary_exacta_by_second,
+        ev_thresholds=ev_thresholds,
+        cover_floor=cover_floor,
+        params=params,
+    )
+
+    max_share = min(max(params.single_race_max_share_per_bet_type, 0.0), 1.0)
+    max_horse_share = min(max(params.single_race_max_share_per_horse, 0.0), 1.0)
+    per_type_budget_cap = int(cover_ceiling * max_share)
+    per_horse_budget_cap = int(cover_ceiling * max_horse_share)
+    per_type_count_cap = max(1, int(max_tickets_total * max_share))
+    if params.single_race_max_tickets_per_bet_type > 0:
+        per_type_count_cap = min(per_type_count_cap, params.single_race_max_tickets_per_bet_type)
+    if max_tickets_by_type_override:
+        per_type_count_cap = min(
+            per_type_count_cap,
+            max(max_tickets_by_type_override.get(bet_type, per_type_count_cap) for bet_type in ALL_BET_TYPES),
+        )
+
+    selected = _greedy_append_cover_tickets_single_race(
+        primary,
+        cover_pool,
+        cover_ceiling=cover_ceiling,
+        max_tickets_total=max_tickets_total,
+        per_type_count_cap=per_type_count_cap,
+        per_type_budget_cap=per_type_budget_cap,
+        per_horse_budget_cap=per_horse_budget_cap,
+        max_tickets_by_type_override=max_tickets_by_type_override,
+        params=params,
+    )
 
     if len(selected) == len(primary):
         return primary
