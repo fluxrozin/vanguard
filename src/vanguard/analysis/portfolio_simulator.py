@@ -14,6 +14,7 @@ import pandas as pd
 import structlog
 from pydantic import BaseModel, Field
 
+from vanguard.analysis.metrics_utils import compute_drawdown, compute_sharpe_ratio
 from vanguard.analysis.pandas_datetime import as_normalized_timestamp
 
 if TYPE_CHECKING:
@@ -252,30 +253,6 @@ def _cooccurrence_factor(pop_i: float, pop_j: float, params: PortfolioParams) ->
     if bucket <= 8:
         return params.cooccurrence_mid
     return params.cooccurrence_low
-
-
-def _compute_drawdown(daily_profit: pd.Series, *, initial_capital: float) -> float:
-    if daily_profit.empty:
-        return 0.0
-    equity = initial_capital + daily_profit.cumsum()
-    peak = equity.cummax()
-    valid = peak > 0
-    if not valid.any():
-        return 0.0
-    drawdown_ratio = (equity[valid] - peak[valid]) / peak[valid]
-    return float(drawdown_ratio.min())
-
-
-def _compute_sharpe_ratio(daily_profit: pd.Series, *, initial_capital: float) -> float:
-    if daily_profit.empty:
-        return 0.0
-    denom = float(max(initial_capital, 1.0))
-    daily_return = daily_profit.astype(float) / denom
-    mean_ret = float(daily_return.mean())
-    std_ret = float(daily_return.std(ddof=0))
-    if std_ret <= 1e-12:
-        return 0.0
-    return mean_ret / std_ret * float(np.sqrt(365.0))
 
 
 def _prepare_predictions(df: pd.DataFrame) -> pd.DataFrame:
@@ -1334,12 +1311,10 @@ def simulate_window(
     total_profit = total_return - total_bet
     roi = total_return / total_bet if total_bet > 0 else 0.0
     max_dd = (
-        _compute_drawdown(daily_summary["profit_sum"], initial_capital=100_000.0) if not daily_summary.empty else 0.0
+        compute_drawdown(daily_summary["profit_sum"], initial_capital=100_000.0) if not daily_summary.empty else 0.0
     )
     sharpe = (
-        _compute_sharpe_ratio(daily_summary["profit_sum"], initial_capital=100_000.0)
-        if not daily_summary.empty
-        else 0.0
+        compute_sharpe_ratio(daily_summary["profit_sum"], initial_capital=100_000.0) if not daily_summary.empty else 0.0
     )
     skipped = int((race_decision["decision"] == "NO_BET").sum()) if not race_decision.empty else 0
     skip_rate = skipped / n_races if n_races > 0 else 0.0

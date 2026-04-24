@@ -223,7 +223,11 @@ dev = "uvicorn vanguard.main:app --reload --host 0.0.0.0 --port 8000"
 # ==============================================================================
 
 [tool.deptry]
-extend_default_ignore = ["DEP003"]
+ignore = ["DEP003"]
+
+[tool.deptry.per_rule_ignores]
+# uvicorn: CLI 起動 / python-dotenv: pydantic-settings 経由 / openpyxl・pyarrow: pandas バックエンド
+DEP002 = ["uvicorn", "python-dotenv", "openpyxl", "pyarrow", "icecream", "torchvision"]
 
 # ==============================================================================
 # uv

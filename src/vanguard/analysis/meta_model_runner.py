@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field
 from sklearn.decomposition import PCA
 from sklearn.metrics import average_precision_score, mean_absolute_error
 
+from vanguard.analysis.metrics_utils import compute_drawdown, compute_sharpe_ratio
 from vanguard.analysis.pandas_datetime import as_normalized_timestamp
 from vanguard.db.connection import get_connection
 
@@ -231,31 +232,6 @@ def _apply_feature_control(feature_cols: list[str], control: FeatureControlConfi
             continue
         filtered.append(col)
     return filtered
-
-
-def _compute_drawdown(daily_profit: pd.Series, *, initial_capital: float) -> float:
-    if daily_profit.empty:
-        return 0.0
-    equity = initial_capital + daily_profit.cumsum()
-    peak = equity.cummax()
-    valid = peak > 0
-    if not valid.any():
-        return 0.0
-    drawdown_ratio = (equity[valid] - peak[valid]) / peak[valid]
-    return float(drawdown_ratio.min())
-
-
-def _compute_sharpe_ratio(daily_profit: pd.Series, *, initial_capital: float) -> float:
-    if daily_profit.empty:
-        return 0.0
-    denom = float(max(initial_capital, 1.0))
-    daily_return = daily_profit.astype(float) / denom
-    mean_ret = float(daily_return.mean())
-    std_ret = float(daily_return.std(ddof=0))
-    if std_ret <= 1e-12:
-        return 0.0
-    annualize = float(np.sqrt(365.0))
-    return mean_ret / std_ret * annualize
 
 
 def _parse_vector_text(vector_text: str) -> np.ndarray | None:
@@ -724,8 +700,8 @@ def evaluate_meta_scenario(
     n_hits = int(bets["is_hit"].sum())
     hit_rate = n_hits / n_bets if n_bets > 0 else 0.0
     roi = total_return / total_bet if total_bet > 0 else 0.0
-    max_dd = _compute_drawdown(daily["profit_sum"], initial_capital=100_000.0) if not daily.empty else 0.0
-    sharpe = _compute_sharpe_ratio(daily["profit_sum"], initial_capital=100_000.0) if not daily.empty else 0.0
+    max_dd = compute_drawdown(daily["profit_sum"], initial_capital=100_000.0) if not daily.empty else 0.0
+    sharpe = compute_sharpe_ratio(daily["profit_sum"], initial_capital=100_000.0) if not daily.empty else 0.0
 
     result = ScenarioResult(
         threshold=threshold,
@@ -870,8 +846,8 @@ def _build_result_from_bets(
     n_hits = int(bets["is_hit"].sum())
     hit_rate = n_hits / n_bets if n_bets > 0 else 0.0
     roi = total_return / total_bet if total_bet > 0 else 0.0
-    max_dd = _compute_drawdown(daily["profit_sum"], initial_capital=100_000.0) if not daily.empty else 0.0
-    sharpe = _compute_sharpe_ratio(daily["profit_sum"], initial_capital=100_000.0) if not daily.empty else 0.0
+    max_dd = compute_drawdown(daily["profit_sum"], initial_capital=100_000.0) if not daily.empty else 0.0
+    sharpe = compute_sharpe_ratio(daily["profit_sum"], initial_capital=100_000.0) if not daily.empty else 0.0
     return ScenarioResult(
         threshold=threshold,
         slippage_rate=slippage_rate,

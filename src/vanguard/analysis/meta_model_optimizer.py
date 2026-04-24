@@ -32,6 +32,7 @@ from vanguard.analysis.meta_model_runner import (
     evaluate_meta_scenario,
     run_walk_forward_regression,
 )
+from vanguard.analysis.metrics_utils import compute_drawdown
 from vanguard.analysis.pandas_datetime import as_normalized_timestamp
 
 logger = structlog.get_logger()
@@ -197,18 +198,6 @@ class TrialEvalResult:
     best_combined_blocked_count: int
 
 
-def _compute_drawdown(daily_profit: pd.Series, *, initial_capital: float) -> float:
-    if daily_profit.empty:
-        return 0.0
-    equity = initial_capital + daily_profit.cumsum()
-    peak = equity.cummax()
-    valid = peak > 0
-    if not valid.any():
-        return 0.0
-    drawdown_ratio = (equity[valid] - peak[valid]) / peak[valid]
-    return float(drawdown_ratio.min())
-
-
 def _load_reference_bets(path: Path, *, lane: Literal["t60", "t30"]) -> pd.DataFrame:
     df = pd.read_csv(path).copy()
     required = {"race_id", "horse_number", "race_date", "bet_amount", "payout", "profit", "is_hit"}
@@ -366,7 +355,7 @@ def _compute_combined_metrics(
         if not executed.empty
         else pd.DataFrame(columns=["race_date", "profit_sum"])
     )
-    combined_dd = _compute_drawdown(daily["profit_sum"], initial_capital=100_000.0) if not daily.empty else 0.0
+    combined_dd = compute_drawdown(daily["profit_sum"], initial_capital=100_000.0) if not daily.empty else 0.0
     combined_bets = len(executed)
     return float(combined_roi), float(combined_dd), combined_bets, deduped_count, blocked_count
 

@@ -3,11 +3,10 @@
 from collections.abc import Sequence
 from typing import Any, TypedDict, cast
 
-import psycopg2
 import psycopg2.extensions
 import structlog
 
-from vanguard.db.connection import get_connection
+from vanguard.db.connection import dict_cursor, get_connection
 from vanguard.exceptions import QueryError
 
 logger = structlog.get_logger()
@@ -52,10 +51,7 @@ def _coerce_payout_amount(raw: object) -> int:
     return int(cast(Any, raw))
 
 
-def _dict_cursor(conn: psycopg2.extensions.connection) -> psycopg2.extensions.cursor:
-    import psycopg2.extras
-
-    return conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+_dict_cursor = dict_cursor
 
 
 def fetch_payouts_for_race(race_id: str) -> list[PayoutRow]:

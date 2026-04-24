@@ -32,6 +32,7 @@ from vanguard.analysis.data_loader import (
     load_race_entries,
 )
 from vanguard.analysis.features import build_features
+from vanguard.analysis.metrics_utils import compute_drawdown, compute_sharpe_ratio
 from vanguard.analysis.model import (
     CalibrationMethod,
     EnsembleMode,
@@ -505,23 +506,6 @@ def _build_base_dataframe_with_retry(cfg: ProfitabilityConfig) -> pd.DataFrame:
     raise RuntimeError(msg)
 
 
-def _compute_drawdown(daily_profit: pd.Series, *, initial_capital: float) -> float:
-    """日次損益系列から最大ドローダウン率を計算する.
-
-    Returns:
-        負値の比率。例: -0.23 は -23% のドローダウンを意味する。
-    """
-    if daily_profit.empty:
-        return 0.0
-    equity = initial_capital + daily_profit.cumsum()
-    peak = equity.cummax()
-    valid = peak > 0
-    if not valid.any():
-        return 0.0
-    drawdown_ratio = (equity[valid] - peak[valid]) / peak[valid]
-    return float(drawdown_ratio.min())
-
-
 def _apply_structured_comment_ablation(
     df: pd.DataFrame,
     *,
@@ -572,20 +556,6 @@ def _apply_structured_comment_ablation(
             custom_keep=sorted(keep_cols) if mode == "custom" else [],
         )
     return out
-
-
-def _compute_sharpe_ratio(daily_profit: pd.Series, *, initial_capital: float) -> float:
-    """日次損益系列から簡易シャープレシオを算出する."""
-    if daily_profit.empty:
-        return 0.0
-    denom = float(max(initial_capital, 1.0))
-    daily_return = daily_profit.astype(float) / denom
-    mean_ret = float(daily_return.mean())
-    std_ret = float(daily_return.std(ddof=0))
-    if std_ret <= 1e-12:
-        return 0.0
-    annualize = float(np.sqrt(365.0))
-    return mean_ret / std_ret * annualize
 
 
 def _estimate_break_even_alpha(
@@ -883,7 +853,7 @@ def evaluate_scenario(
     hit_rate = n_hits / n_bets if n_bets > 0 else 0.0
     roi = total_return / total_bet if total_bet > 0 else 0.0
     max_drawdown = (
-        _compute_drawdown(
+        compute_drawdown(
             daily_summary["profit_sum"],
             initial_capital=float(max(staking.initial_bankroll, 1)),
         )
@@ -891,7 +861,7 @@ def evaluate_scenario(
         else 0.0
     )
     sharpe_ratio = (
-        _compute_sharpe_ratio(
+        compute_sharpe_ratio(
             daily_summary["profit_sum"],
             initial_capital=float(max(staking.initial_bankroll, 1)),
         )

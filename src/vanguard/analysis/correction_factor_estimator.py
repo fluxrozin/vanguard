@@ -17,6 +17,7 @@ import pandas as pd
 import structlog
 
 from vanguard.analysis.meta_model_runner import StrategyConfig, evaluate_meta_scenario
+from vanguard.analysis.metrics_utils import compute_drawdown, compute_sharpe_ratio
 
 logger = structlog.get_logger()
 
@@ -38,30 +39,6 @@ class SettlementMetrics:
     roi: float
     max_drawdown: float
     sharpe_ratio: float
-
-
-def _compute_drawdown(daily_profit: pd.Series, *, initial_capital: float) -> float:
-    if daily_profit.empty:
-        return 0.0
-    equity = initial_capital + daily_profit.cumsum()
-    peak = equity.cummax()
-    valid = peak > 0
-    if not valid.any():
-        return 0.0
-    drawdown_ratio = (equity[valid] - peak[valid]) / peak[valid]
-    return float(drawdown_ratio.min())
-
-
-def _compute_sharpe_ratio(daily_profit: pd.Series, *, initial_capital: float) -> float:
-    if daily_profit.empty:
-        return 0.0
-    denom = float(max(initial_capital, 1.0))
-    daily_return = daily_profit.astype(float) / denom
-    mean_ret = float(daily_return.mean())
-    std_ret = float(daily_return.std(ddof=0))
-    if std_ret <= 1e-12:
-        return 0.0
-    return mean_ret / std_ret * float(np.sqrt(365.0))
 
 
 def _aggregate_daily(df: pd.DataFrame, *, payout_col: str, profit_col: str) -> pd.DataFrame:
@@ -90,8 +67,8 @@ def _to_metrics(df: pd.DataFrame, *, payout_col: str, profit_col: str) -> Settle
     hit_rate = n_hits / n_bets if n_bets > 0 else 0.0
     roi = total_return / total_bet if total_bet > 0 else 0.0
     daily = _aggregate_daily(df, payout_col=payout_col, profit_col=profit_col)
-    max_dd = _compute_drawdown(daily["profit_sum"], initial_capital=100_000.0) if not daily.empty else 0.0
-    sharpe = _compute_sharpe_ratio(daily["profit_sum"], initial_capital=100_000.0) if not daily.empty else 0.0
+    max_dd = compute_drawdown(daily["profit_sum"], initial_capital=100_000.0) if not daily.empty else 0.0
+    sharpe = compute_sharpe_ratio(daily["profit_sum"], initial_capital=100_000.0) if not daily.empty else 0.0
     return SettlementMetrics(
         n_bets=n_bets,
         n_hits=n_hits,

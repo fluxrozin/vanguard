@@ -7,7 +7,7 @@ from typing import NotRequired, TypedDict, cast
 import psycopg2.extensions
 import structlog
 
-from vanguard.db.connection import get_connection
+from vanguard.db.connection import dict_cursor, get_connection
 from vanguard.exceptions import QueryError
 
 logger = structlog.get_logger()
@@ -510,11 +510,7 @@ ORDER BY re.post_final_position
 """
 
 
-def _dict_cursor(conn: psycopg2.extensions.connection) -> psycopg2.extensions.cursor:
-    """RealDictCursor を返す."""
-    import psycopg2.extras
-
-    return conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+_dict_cursor = dict_cursor
 
 
 def fetch_race_dates() -> list[RaceDateRow]:
