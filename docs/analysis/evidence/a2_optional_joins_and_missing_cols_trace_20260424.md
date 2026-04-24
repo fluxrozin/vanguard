@@ -24,15 +24,15 @@
 
 `layer1_pure_lane_reference_prefer_full_dataset.toml`・TOML 正本 `[period]`・`--run-name-suffix _r1_fullperiod_loader_decouple_20260424`:
 
-| 項目 | 値 |
-| ---- | -- |
-| 実行ディレクトリ | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_r1_fullperiod_loader_decouple_20260424/20260423-201159/` |
-| DataFrame 列数 | 73（6910 レース / 94288 行） |
-| `build_features` | `n_features=80`、`null_rate=9.0%`、欠損ログは **上記 `prev_*` のみ** |
-| WF 学習列 | 各 fold `n_features=53`（静的特徴・プロトコルどおり） |
-| **mean_logloss_calibrated** | **0.2369**（`mean_logloss_raw=0.2363`、`n_folds=9`） |
-| 比較 | 仮説 3 フル DataFrame R1（`hyp3_full_ds` / `mean_logloss_calibrated≈0.2370`）と **実質同一**（ローダー結合の欠落修正は logloss 上は大きな差を出していない） |
-| `run_meta.json` | `decision=FAIL`（例: ROI 不足 `0.726 < 1.030`） |
+| 項目                        | 値                                                                                                                                                          |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 実行ディレクトリ            | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_r1_fullperiod_loader_decouple_20260424/20260423-201159/`                                        |
+| DataFrame 列数              | 73（6910 レース / 94288 行）                                                                                                                                |
+| `build_features`            | `n_features=80`、`null_rate=9.0%`、欠損ログは **上記 `prev_*` のみ**                                                                                        |
+| WF 学習列                   | 各 fold `n_features=53`（静的特徴・プロトコルどおり）                                                                                                       |
+| **mean_logloss_calibrated** | **0.2369**（`mean_logloss_raw=0.2363`、`n_folds=9`）                                                                                                        |
+| 比較                        | 仮説 3 フル DataFrame R1（`hyp3_full_ds` / `mean_logloss_calibrated≈0.2370`）と **実質同一**（ローダー結合の欠落修正は logloss 上は大きな差を出していない） |
+| `run_meta.json`             | `decision=FAIL`（例: ROI 不足 `0.726 < 1.030`）                                                                                                             |
 
 ## 3. (c) 採否・プロトコル上の次手
 
@@ -46,9 +46,9 @@
 
 ## 5. 改訂履歴
 
-| 日付       | 内容                                                      |
-| ---------- | --------------------------------------------------------- |
+| 日付       | 内容                                                                                                     |
+| ---------- | -------------------------------------------------------------------------------------------------------- |
 | 2026-04-24 | §4 関連オペ文書・§5 改訂履歴の番号振り（`p51` / `future-work-track` / `execution-backlog` への逆リンク） |
-| 2026-04-24 | §2.2 フル期間 R1（loader decouple 後）の採数・`run_meta` 追記 |
-| 2026-04-24 | 初版（追跡・data_loader / features 修正・プロトコル索引） |
-| 2026-04-23 | §4 逆リンクに `p51` §3.4.3（前走 ON）を追記 |
+| 2026-04-24 | §2.2 フル期間 R1（loader decouple 後）の採数・`run_meta` 追記                                            |
+| 2026-04-24 | 初版（追跡・data_loader / features 修正・プロトコル索引）                                                |
+| 2026-04-23 | §4 逆リンクに `p51` §3.4.3（前走 ON）を追記                                                              |

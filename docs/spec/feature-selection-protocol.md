@@ -1,5 +1,22 @@
 # 特徴量選択プロトコル（全面見直し）
 
+## 目次
+
+- [1. 文書の目的と正本関係](#1-文書の目的と正本関係)
+- [2. スコープ](#2-スコープ)
+- [3. 事前に固定する条件（チェックリスト）](#3-事前に固定する条件チェックリスト)
+- [4. 本番／週次に揃えるフラグ集合（Stage1）](#4-本番週次に揃えるフラグ集合stage1)
+- [5. 実験格子（必須シナリオ）](#5-実験格子必須シナリオ)
+- [6. 選択手法の位置づけ](#6-選択手法の位置づけ)
+- [7. メタ層（feature_control）](#7-メタ層feature_control)
+- [8. 成果物と証跡](#8-成果物と証跡)
+- [9. P4-4（テキスト列単位採否）との並行](#9-p4-4テキスト列単位採否との並行)
+- [10. 週次運用との関係](#10-週次運用との関係)
+- [11. 参照ファイル一覧](#11-参照ファイル一覧)
+- [12. 改訂履歴](#12-改訂履歴)
+
+---
+
 ## 1. 文書の目的と正本関係
 
 本書は、Stage1（第1段・LightGBM/CatBoost 系 Walk-Forward）およびメタモデル層にわたる**特徴量の採否・縮約・再検証**を、再現可能な手順として固定する正本である。
@@ -147,18 +164,18 @@
 
 ### 4.2 対応表（概念）
 
-| TOML / 設定                                                                                                | `get_feature_columns` / 処理への影響                                                                                                                                                         |
-| ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `[model].include_odds`                                                                                     | オッズ関連静的列の on/off                                                                                                                                                                    |
-| `[model].tier2`                                                                                            | Tier2 列群                                                                                                                                                                                   |
-| `[model].include_structured_comment` / `structured_comment_ablation` / `structured_comment_keep_features`  | 構造化コメント列。ablation は `profitability_runner` 内 `_apply_structured_comment_ablation`                                                                                                 |
-| `[model].include_expanded`                                                                                 | `expanded=True` 時の拡張統計列（`_EXPANDED_STATS_COLS`）                                                                                                                                     |
-| `[run].include_expanded_stats` 等                                                                          | DB 結合・生成の可否（学習に列が存在する前提）                                                                                                                                                |
-| `[model].include_cross` / `include_sire_stats` / `include_synthetic` / `include_mining` / `include_burden` | 各オプション群                                                                                                                                                                               |
-| `[model].include_prev_k_pilot`                                                                             | 前走順位パイロット列（`loader_merged_column_sets.PREV_K_POSITION_PILOT_COLUMNS`）。**`[run].include_previous_features = true` と併用**すること（列が無いときは WF 側で黙ってスキップされる） |
-| `[model].include_interval_days`                                                                            | `include_prev_scalar_block=true` のとき **`interval_days` を学習ホワイトリストに含めるか**（既定 `true`。`false` は前走3列のみ・§8.1 H8）。`include_prev_scalar_block=false` のときは無視され `interval_days` のみが残る |
-| `[model].include_prev_position` / `include_prev_last_3f` / `include_prev_speed_nishida`                  | `include_prev_scalar_block=true` のとき **`prev_position` 等をホワイトリストに含めるか**（いずれも既定 `true`。いずれかを `false` にすると **当該 1 列のみ**除外・§8.1 H9〜H11 等）。`include_prev_scalar_block=false` のときは無視 |
-| `[model].roi_proxy_weight_mode`                                                                            | `include_odds=False` のとき **`none` 以外は `odds` 列を要求**し得る（`model.py` の検証）。オッズなしシナリオでは `none` に固定する                                                           |
+| TOML / 設定                                                                                                | `get_feature_columns` / 処理への影響                                                                                                                                                                                                |
+| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `[model].include_odds`                                                                                     | オッズ関連静的列の on/off                                                                                                                                                                                                           |
+| `[model].tier2`                                                                                            | Tier2 列群                                                                                                                                                                                                                          |
+| `[model].include_structured_comment` / `structured_comment_ablation` / `structured_comment_keep_features`  | 構造化コメント列。ablation は `profitability_runner` 内 `_apply_structured_comment_ablation`                                                                                                                                        |
+| `[model].include_expanded`                                                                                 | `expanded=True` 時の拡張統計列（`_EXPANDED_STATS_COLS`）                                                                                                                                                                            |
+| `[run].include_expanded_stats` 等                                                                          | DB 結合・生成の可否（学習に列が存在する前提）                                                                                                                                                                                       |
+| `[model].include_cross` / `include_sire_stats` / `include_synthetic` / `include_mining` / `include_burden` | 各オプション群                                                                                                                                                                                                                      |
+| `[model].include_prev_k_pilot`                                                                             | 前走順位パイロット列（`loader_merged_column_sets.PREV_K_POSITION_PILOT_COLUMNS`）。**`[run].include_previous_features = true` と併用**すること（列が無いときは WF 側で黙ってスキップされる）                                        |
+| `[model].include_interval_days`                                                                            | `include_prev_scalar_block=true` のとき **`interval_days` を学習ホワイトリストに含めるか**（既定 `true`。`false` は前走3列のみ・§8.1 H8）。`include_prev_scalar_block=false` のときは無視され `interval_days` のみが残る            |
+| `[model].include_prev_position` / `include_prev_last_3f` / `include_prev_speed_nishida`                    | `include_prev_scalar_block=true` のとき **`prev_position` 等をホワイトリストに含めるか**（いずれも既定 `true`。いずれかを `false` にすると **当該 1 列のみ**除外・§8.1 H9〜H11 等）。`include_prev_scalar_block=false` のときは無視 |
+| `[model].roi_proxy_weight_mode`                                                                            | `include_odds=False` のとき **`none` 以外は `odds` 列を要求**し得る（`model.py` の検証）。オッズなしシナリオでは `none` に固定する                                                                                                  |
 
 ### 4.3 Target Encoding（現行実装の注意）
 
@@ -342,14 +359,14 @@
 | 2026-04-11 | P4-4 **c02 採用完了**（§3.4 E〜G）: `artifacts/models`・主レーン `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml` の `input_path`（c02 メタ CSV）・strict 確定オッズ・`methodology-and-metrics.md` §4.3・`operations-guide.md` §5.4.2。証跡 §E〜G                                                                |
 | 2026-04-11 | P4-4 **shadow（stepe）再整合**: 証跡 `p44_c02_adoption_section34_20260411.md` §H・`meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml` 先頭コメント・`execution-backlog.md`・`results-history.md` §6.7・`operations-guide.md` §5.4.2                                                                      |
 | 2026-04-23 | **Meta 市場列境界**: `meta_market_column_boundary_20260423.md` を §1・§3.4 D・§7・§11 に接続                                                                                                                                                                                                                                 |
-| 2026-04-24 | §8 に **Layer1 純粋・前走 ON（P0 外）** の証跡正本（`a2_prev_research_*`・§8.5）を追記                                                                                                                                                                                                                                        |
-| 2026-04-24 | §4.2: `[model].include_interval_days`（H8・前走3列のみ）を対応表に追記                                                                                                                                                                                                                                                      |
-| 2026-04-24 | §4.2: `[model].include_prev_position` / `include_prev_last_3f` / `include_prev_speed_nishida`（§8.1 H9〜H11・1 列 ablation）を対応表に追記                                                                                                                                                                               |
-| 2026-04-24 | §8 項 5: H1〜H11・単列3本完了・`execution-backlog`「P0 以外の前進キュー」への索引を追記                                                                                                                                                                                                                                  |
-| 2026-04-23 | §8 項 5: **H12**（`include_burden=false`・§8.1 行 7）・**H1〜H12** 表記                                                                                                                                                                                                                                                    |
-| 2026-04-23 | §8 項 5: **H13**（`tier2=false`・§8.1 行 8）・**H1〜H13** 表記                                                                                                                                                                                                                                                              |
+| 2026-04-24 | §8 に **Layer1 純粋・前走 ON（P0 外）** の証跡正本（`a2_prev_research_*`・§8.5）を追記                                                                                                                                                                                                                                       |
+| 2026-04-24 | §4.2: `[model].include_interval_days`（H8・前走3列のみ）を対応表に追記                                                                                                                                                                                                                                                       |
+| 2026-04-24 | §4.2: `[model].include_prev_position` / `include_prev_last_3f` / `include_prev_speed_nishida`（§8.1 H9〜H11・1 列 ablation）を対応表に追記                                                                                                                                                                                   |
+| 2026-04-24 | §8 項 5: H1〜H11・単列3本完了・`execution-backlog`「P0 以外の前進キュー」への索引を追記                                                                                                                                                                                                                                      |
+| 2026-04-23 | §8 項 5: **H12**（`include_burden=false`・§8.1 行 7）・**H1〜H12** 表記                                                                                                                                                                                                                                                      |
+| 2026-04-23 | §8 項 5: **H13**（`tier2=false`・§8.1 行 8）・**H1〜H13** 表記                                                                                                                                                                                                                                                               |
 | 2026-04-23 | §8 項 5: **H14**（`include_cross=true`・§8.1 行 9）・**H1〜H14** 表記                                                                                                                                                                                                                                                        |
-| 2026-04-24 | §8 項 5: **H15**（`include_sire_stats=true`・§8.1 行 10）・**H1〜H15** 表記                                                                                                                                                                                                                                                |
-| 2026-04-24 | §8 項 5: **H16**（`include_synthetic=true`・§8.1 行 11）・**H1〜H16** 表記                                                                                                                                                                                                                                                |
-| 2026-04-24 | §8 項 5: **H17**（マイニング・§8.1 行 12）・**H1〜H17** 表記                                                                                                                                                                                                                                                |
-| 2026-04-24 | §8 項 5: **H18**（`include_expanded`・§8.1 行 13）・**H1〜H18** 表記                                                                                                                                                                                                                                        |
+| 2026-04-24 | §8 項 5: **H15**（`include_sire_stats=true`・§8.1 行 10）・**H1〜H15** 表記                                                                                                                                                                                                                                                  |
+| 2026-04-24 | §8 項 5: **H16**（`include_synthetic=true`・§8.1 行 11）・**H1〜H16** 表記                                                                                                                                                                                                                                                   |
+| 2026-04-24 | §8 項 5: **H17**（マイニング・§8.1 行 12）・**H1〜H17** 表記                                                                                                                                                                                                                                                                 |
+| 2026-04-24 | §8 項 5: **H18**（`include_expanded`・§8.1 行 13）・**H1〜H18** 表記                                                                                                                                                                                                                                                         |

@@ -4,26 +4,26 @@
 
 ## 1. 仮説一覧
 
-| ID | 仮説 | 含意 |
-| -- | ---- | ---- |
-| **H1** | **同一キー・同一日窓**において、c02 **正本メタ CSV** を Layer1 partial t6 キーへ inner join した行は、c02 **Stage1 `predictions`** から `build_meta_dataset`（同一確定オッズ・partial t6）で生成した行と **数値列を含め同一**である。 | §7.10 の `v1_w13` メタ指標と §7.11 の指標が一致した理由は **入力メタ行の恒等**であり、推論上の偶然ではない。 |
-| **H2** | 前走ロードは ON のまま学習から **`prev_position` / `prev_last_3f` / `prev_speed_nishida` のみ除外**（`interval_days` のみ残す）と、**3 列ブロック併用**のスモーク相比べて **logloss は悪化しやすい**。 | `interval_days` 単体では **3 列ブロックの情報量を代替できない**（[`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 実測: 0.2348 → 0.2369）。 |
-| **H3** | **`include_prev_k_pilot=true`**（`prev1_position`〜等のブロック）は、同一スモーク窓で **3 列ブロックのみ**より logloss を **わずかに改善しうる**が、**採用ゲート（`decision`）は依然 FAIL**である。 | パイロットは **別経路の信号**を足すが、§8.5 の再検討トリガー（`decision` 合格）には届かない（実測: 0.2348 → 0.2339・いずれも FAIL）。 |
-| **H4** | **メタ第2段**では、**同一 `v1_w13`・同一 80517 行**でも **PR-AUC と MAE の優劣が Layer1 メタ列と c02 列で逆転しうる**（短窓 12381 では PR-AUC が Layer1 優位、80517 窓では c02 側 PR-AUC がやや高い）。 | メタ指標は **窓・列セット・閾値格子**に敏感であり、Stage1 の logloss 改善を **メタ単体で代理しない**（[`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md) §7.9〜§7.10）。 |
-| **H5** | `include_prev_scalar_block=false`（`interval_days` のみ）のとき、**`has_prev_scalar_features` をホワイトリストから外す**と、前走スカラー非学習とフラグの **意味的不整合が解消**され **mean logloss（校正後）が改善する**。 | 整合性より **フラグが代理信号**として効いている可能性（改善しなければ現状維持が合理的）。 |
-| **H6** | §8.1 と同一スモーク窓で **`seed=43`** に変えても、校正 logloss は **prev_k が最小・3 列ブロックが中間・interval のみが最大**（低いほど良い）という順序が **反転しない**。 | §8.1 の解釈が **単一シード 42 の偶然**ではないことの一次根拠。 |
-| **H7** | 上記と同一窓で **`seed=41`** に変えても、同じ **prev_k 最小・interval 最大**の順序が **反転しない**。 | H6 を **別乱数源**で裏付けし、シード感度の主張を厚くする。 |
-| **H8** | 前走ロード ON・**`include_prev_scalar_block=true`** のまま **`include_interval_days=false`**（`prev_position` 等3列のみ）にすると、§8.1 対照と同一スモーク窓で **mean_logloss_calibrated は改善するか非劣**である。 | `interval_days` が **3 列と冗長でない**なら外しても悪化しないはず、と対偶的に読める。 |
-| **H9** | 前走ロード ON・3 列＋`interval_days` を学習に載せた対照と比べ、**`prev_speed_nishida` のみ**ホワイトリストから外しても **mean_logloss_calibrated は改善するか非劣**である。 | 当該列が **`prev_position` / `prev_last_3f` / `interval_days` と冗長**なら除外しても悪化しないはず、と対偶的に読める。 |
-| **H10** | 同上の対照と比べ、**`prev_position` のみ**ホワイトリストから外しても **mean_logloss_calibrated は改善するか非劣**である。 | 着順・枠順相当の信号が **他列で代替**できるなら除外しても悪化しないはず、と対偶的に読める。 |
-| **H11** | 同上の対照と比べ、**`prev_last_3f` のみ**ホワイトリストから外しても **mean_logloss_calibrated は改善するか非劣**である。 | 上がり3F が **他列で代替**できるなら除外しても悪化しないはず、と対偶的に読める。 |
-| **H12** | §8.1 対照（前走3列＋`interval_days`・`include_burden=true`）と同一スモーク窓で、**`include_burden=false`**（`burden_ratio`・`weight_change_rate` をホワイトリストから除外）とすると、**mean_logloss_calibrated は対照より悪化する**。 | 負荷2列は **前走スカラーと冗長ではなく**、このスパインでは **追加の予測情報**を担う読み（悪化しなければ冗長・害の疑いが残る）。 |
-| **H13** | §8.1 対照と同一スモーク窓・前走・負荷は対照のまま **`tier2=false`**（`get_feature_columns(..., tier2=False)`）とすると、**mean_logloss_calibrated は対照より悪化する**。 | Tier2 ブロック（脚質/トレンド/クラス/フィールド/コース系）は **基底＋前走と冗長ではなく**、このスパインでは **追加の予測情報**を担う読み。 |
-| **H14** | §8.1 対照と同一スモーク窓で、他は母艦のまま **`include_cross=true`**（`_CROSS_COLS` をホワイトリストに追加）とすると、**mean_logloss_calibrated は対照より改善するか非劣**である。 | 条件適性×枠順クロスが **相互作用信号**を足すなら logloss が良化する読み（悪化すればこの窓では寄与が限定的またはノイズ）。 |
-| **H15** | §8.1 対照と同一スモーク窓で、他は母艦のまま **`include_sire_stats=true`**（`_SIRE_STATS_COLS` をホワイトリストに追加、血統ロードは母艦と同型）とすると、**mean_logloss_calibrated は対照より改善するか非劣**である。 | 種牡馬 PiT 産駒成績が **追加の識別情報**を与えるなら logloss が良化する読み。 |
-| **H16** | §8.1 対照と同一スモーク窓で、他は母艦のまま **`include_synthetic=true`**（`_SYNTHETIC_COLS` を列プールに追加; `market_consensus` / `odds_deviation` は **Layer1 純粋＋禁止 JSON** により学習ホワイトリストから **除外**されうる）とすると、**mean_logloss_calibrated は対照より改善するか非劣**である。 | 実効は **`weather_ord` / `running_style_ord` / `weight_per_distance` 等**の残存合成列（同ブロック内の市場系2列は禁止）が **追加信号**を与えるなら logloss が良化する読み。 |
-| **H17** | §8.1 対照と同一スモーク窓で、**DM/TM マイニング予測**を DataFrame に結合し（`[run].include_mining_predictions=true`）、**`[model].include_mining=true`**（`_MINING_COLS`）とすると、**mean_logloss_calibrated は対照より改善するか非劣**である。 | データ結合と学習列は **1 本の ablation として**扱う（`include_mining` 単独では列が来ない）。 |
-| **H18** | §8.1 対照と同一スモーク窓で、拡張統計ロードは母艦と同型のまま **`[model].include_expanded=true`**（`_EXPANDED_STATS_COLS` を学習ホワイトリストに追加）とすると、**mean_logloss_calibrated は対照より改善するか非劣**である。 | `get_feature_columns` の `expanded` は歴史的に二番煎じの可能性（`features.py` コメント）— 数値で確認する。 |
+| ID      | 仮説                                                                                                                                                                                                                                                                                                    | 含意                                                                                                                                                                                                             |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **H1**  | **同一キー・同一日窓**において、c02 **正本メタ CSV** を Layer1 partial t6 キーへ inner join した行は、c02 **Stage1 `predictions`** から `build_meta_dataset`（同一確定オッズ・partial t6）で生成した行と **数値列を含め同一**である。                                                                   | §7.10 の `v1_w13` メタ指標と §7.11 の指標が一致した理由は **入力メタ行の恒等**であり、推論上の偶然ではない。                                                                                                     |
+| **H2**  | 前走ロードは ON のまま学習から **`prev_position` / `prev_last_3f` / `prev_speed_nishida` のみ除外**（`interval_days` のみ残す）と、**3 列ブロック併用**のスモーク相比べて **logloss は悪化しやすい**。                                                                                                  | `interval_days` 単体では **3 列ブロックの情報量を代替できない**（[`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 実測: 0.2348 → 0.2369）。                       |
+| **H3**  | **`include_prev_k_pilot=true`**（`prev1_position`〜等のブロック）は、同一スモーク窓で **3 列ブロックのみ**より logloss を **わずかに改善しうる**が、**採用ゲート（`decision`）は依然 FAIL**である。                                                                                                     | パイロットは **別経路の信号**を足すが、§8.5 の再検討トリガー（`decision` 合格）には届かない（実測: 0.2348 → 0.2339・いずれも FAIL）。                                                                            |
+| **H4**  | **メタ第2段**では、**同一 `v1_w13`・同一 80517 行**でも **PR-AUC と MAE の優劣が Layer1 メタ列と c02 列で逆転しうる**（短窓 12381 では PR-AUC が Layer1 優位、80517 窓では c02 側 PR-AUC がやや高い）。                                                                                                 | メタ指標は **窓・列セット・閾値格子**に敏感であり、Stage1 の logloss 改善を **メタ単体で代理しない**（[`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md) §7.9〜§7.10）。 |
+| **H5**  | `include_prev_scalar_block=false`（`interval_days` のみ）のとき、**`has_prev_scalar_features` をホワイトリストから外す**と、前走スカラー非学習とフラグの **意味的不整合が解消**され **mean logloss（校正後）が改善する**。                                                                              | 整合性より **フラグが代理信号**として効いている可能性（改善しなければ現状維持が合理的）。                                                                                                                        |
+| **H6**  | §8.1 と同一スモーク窓で **`seed=43`** に変えても、校正 logloss は **prev_k が最小・3 列ブロックが中間・interval のみが最大**（低いほど良い）という順序が **反転しない**。                                                                                                                               | §8.1 の解釈が **単一シード 42 の偶然**ではないことの一次根拠。                                                                                                                                                   |
+| **H7**  | 上記と同一窓で **`seed=41`** に変えても、同じ **prev_k 最小・interval 最大**の順序が **反転しない**。                                                                                                                                                                                                   | H6 を **別乱数源**で裏付けし、シード感度の主張を厚くする。                                                                                                                                                       |
+| **H8**  | 前走ロード ON・**`include_prev_scalar_block=true`** のまま **`include_interval_days=false`**（`prev_position` 等3列のみ）にすると、§8.1 対照と同一スモーク窓で **mean_logloss_calibrated は改善するか非劣**である。                                                                                     | `interval_days` が **3 列と冗長でない**なら外しても悪化しないはず、と対偶的に読める。                                                                                                                            |
+| **H9**  | 前走ロード ON・3 列＋`interval_days` を学習に載せた対照と比べ、**`prev_speed_nishida` のみ**ホワイトリストから外しても **mean_logloss_calibrated は改善するか非劣**である。                                                                                                                             | 当該列が **`prev_position` / `prev_last_3f` / `interval_days` と冗長**なら除外しても悪化しないはず、と対偶的に読める。                                                                                           |
+| **H10** | 同上の対照と比べ、**`prev_position` のみ**ホワイトリストから外しても **mean_logloss_calibrated は改善するか非劣**である。                                                                                                                                                                               | 着順・枠順相当の信号が **他列で代替**できるなら除外しても悪化しないはず、と対偶的に読める。                                                                                                                      |
+| **H11** | 同上の対照と比べ、**`prev_last_3f` のみ**ホワイトリストから外しても **mean_logloss_calibrated は改善するか非劣**である。                                                                                                                                                                                | 上がり3F が **他列で代替**できるなら除外しても悪化しないはず、と対偶的に読める。                                                                                                                                 |
+| **H12** | §8.1 対照（前走3列＋`interval_days`・`include_burden=true`）と同一スモーク窓で、**`include_burden=false`**（`burden_ratio`・`weight_change_rate` をホワイトリストから除外）とすると、**mean_logloss_calibrated は対照より悪化する**。                                                                   | 負荷2列は **前走スカラーと冗長ではなく**、このスパインでは **追加の予測情報**を担う読み（悪化しなければ冗長・害の疑いが残る）。                                                                                  |
+| **H13** | §8.1 対照と同一スモーク窓・前走・負荷は対照のまま **`tier2=false`**（`get_feature_columns(..., tier2=False)`）とすると、**mean_logloss_calibrated は対照より悪化する**。                                                                                                                                | Tier2 ブロック（脚質/トレンド/クラス/フィールド/コース系）は **基底＋前走と冗長ではなく**、このスパインでは **追加の予測情報**を担う読み。                                                                       |
+| **H14** | §8.1 対照と同一スモーク窓で、他は母艦のまま **`include_cross=true`**（`_CROSS_COLS` をホワイトリストに追加）とすると、**mean_logloss_calibrated は対照より改善するか非劣**である。                                                                                                                      | 条件適性×枠順クロスが **相互作用信号**を足すなら logloss が良化する読み（悪化すればこの窓では寄与が限定的またはノイズ）。                                                                                        |
+| **H15** | §8.1 対照と同一スモーク窓で、他は母艦のまま **`include_sire_stats=true`**（`_SIRE_STATS_COLS` をホワイトリストに追加、血統ロードは母艦と同型）とすると、**mean_logloss_calibrated は対照より改善するか非劣**である。                                                                                    | 種牡馬 PiT 産駒成績が **追加の識別情報**を与えるなら logloss が良化する読み。                                                                                                                                    |
+| **H16** | §8.1 対照と同一スモーク窓で、他は母艦のまま **`include_synthetic=true`**（`_SYNTHETIC_COLS` を列プールに追加; `market_consensus` / `odds_deviation` は **Layer1 純粋＋禁止 JSON** により学習ホワイトリストから **除外**されうる）とすると、**mean_logloss_calibrated は対照より改善するか非劣**である。 | 実効は **`weather_ord` / `running_style_ord` / `weight_per_distance` 等**の残存合成列（同ブロック内の市場系2列は禁止）が **追加信号**を与えるなら logloss が良化する読み。                                       |
+| **H17** | §8.1 対照と同一スモーク窓で、**DM/TM マイニング予測**を DataFrame に結合し（`[run].include_mining_predictions=true`）、**`[model].include_mining=true`**（`_MINING_COLS`）とすると、**mean_logloss_calibrated は対照より改善するか非劣**である。                                                        | データ結合と学習列は **1 本の ablation として**扱う（`include_mining` 単独では列が来ない）。                                                                                                                     |
+| **H18** | §8.1 対照と同一スモーク窓で、拡張統計ロードは母艦と同型のまま **`[model].include_expanded=true`**（`_EXPANDED_STATS_COLS` を学習ホワイトリストに追加）とすると、**mean_logloss_calibrated は対照より改善するか非劣**である。                                                                            | `get_feature_columns` の `expanded` は歴史的に二番煎じの可能性（`features.py` コメント）— 数値で確認する。                                                                                                       |
 
 ## 2. H1 の検証手順（再現）
 
@@ -53,11 +53,11 @@
 
 §4 と同一 CLI 窓（`train_start=2024-01-01` … `test_end=2025-03-31`）、`--seed 43`、`profitability_runner`。`mean_logloss_calibrated` は WF ログの集約値（`fold_summary.csv` の `n_test` 加重平均と一致）。
 
-| 条件 | `run_dir`（タイムスタンプ配下） | mean_logloss_calibrated（ログ） |
-| ---- | -------------------------------- | ------------------------------- |
-| 3 列ブロック ON（対照・§8.1 と同系） | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_r1_smoke_prev_on_seed43_h6_20260424/20260423-233355/` | **≈0.2361** |
-| `interval_days` のみ | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_interval_only_interval_only_smoke_seed43_h6_20260424/20260423-234000/` | **≈0.2370** |
-| `prev_k` パイロット ON | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_prev_k_pilot_prev_k_pilot_smoke_seed43_h6_20260424/20260423-234551/` | **≈0.2350** |
+| 条件                                 | `run_dir`（タイムスタンプ配下）                                                                                                            | mean_logloss_calibrated（ログ） |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------- |
+| 3 列ブロック ON（対照・§8.1 と同系） | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_r1_smoke_prev_on_seed43_h6_20260424/20260423-233355/`                  | **≈0.2361**                     |
+| `interval_days` のみ                 | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_interval_only_interval_only_smoke_seed43_h6_20260424/20260423-234000/` | **≈0.2370**                     |
+| `prev_k` パイロット ON               | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_prev_k_pilot_prev_k_pilot_smoke_seed43_h6_20260424/20260423-234551/`   | **≈0.2350**                     |
 
 **結論（H6）**: **prev_k（0.2350）が最良、3 列ブロック（0.2361）が中間、interval のみ（0.2370）が最悪**で、`seed=42` 時の順序と一致。**H6 は棄却されない**（少なくともこの窓では **シードを 43 に変えても大小関係は反転しない**）。
 
@@ -65,11 +65,11 @@
 
 手順は §3.2 と同じ（`--seed 41`、成果物サフィックス `_seed41_h7_20260424`）。
 
-| 条件 | `run_dir`（タイムスタンプ配下） | mean_logloss_calibrated |
-| ---- | -------------------------------- | ------------------------: |
-| 3 列ブロック ON | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_r1_smoke_prev_on_seed41_h7_20260424/20260423-235400/` | **≈0.2361**（WF ログ） |
-| `interval_days` のみ | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_interval_only_interval_only_smoke_seed41_h7_20260424/20260423-235959/` | **≈0.2366**（`fold_summary.csv` の `n_test` 加重平均。WF ログ未保存のため） |
-| `prev_k` パイロット ON | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_prev_k_pilot_prev_k_pilot_smoke_seed41_h7_20260424/20260424-000610/` | **≈0.2350**（WF ログ） |
+| 条件                   | `run_dir`（タイムスタンプ配下）                                                                                                            |                                                     mean_logloss_calibrated |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------: |
+| 3 列ブロック ON        | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_r1_smoke_prev_on_seed41_h7_20260424/20260423-235400/`                  |                                                      **≈0.2361**（WF ログ） |
+| `interval_days` のみ   | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_interval_only_interval_only_smoke_seed41_h7_20260424/20260423-235959/` | **≈0.2366**（`fold_summary.csv` の `n_test` 加重平均。WF ログ未保存のため） |
+| `prev_k` パイロット ON | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_prev_k_pilot_prev_k_pilot_smoke_seed41_h7_20260424/20260424-000610/`   |                                                      **≈0.2350**（WF ログ） |
 
 **結論（H7）**: **prev_k が最良・3 列が中間・interval が最悪**で H6 と同型。**H7 は棄却されない**。§8.1 表の **`seed=42`** と合わせ、この窓では **少なくともシード 41・42・43 で順序が安定**する。
 
@@ -195,22 +195,22 @@
 
 ## 5. 改訂履歴
 
-| 日付 | 内容 |
-| ---- | ---- |
-| 2026-04-24 | 初版（H1〜H4・H1 CSV 突合） |
-| 2026-04-24 | H5 追加・§3.1 スモーク結果（フラグ除去は logloss 悪化、コードは非採用） |
-| 2026-04-24 | H6 追加・§3.2（`seed=43` で §8.1 順序再現・3 実走） |
-| 2026-04-24 | H7 追加・§3.3（`seed=41` で同順序・3 実走） |
-| 2026-04-24 | §4: P0 外の横断同期（バックログ・仕様・履歴・p51 §3.4.4）への索引を追記 |
-| 2026-04-24 | H8・§3.4（`include_interval_days=false` スモーク・対照より logloss わずかに悪化） |
-| 2026-04-24 | H9・§3.5（`include_prev_speed_nishida=false` スモーク・対照より logloss 悪化）・`get_feature_columns` 1 列単位スイッチ |
-| 2026-04-24 | H10・§3.6（`include_prev_position=false`）・H11・§3.7（`include_prev_last_3f=false`）スモーク |
-| 2026-04-23 | **H12**・§3.8（`include_burden=false`・前走ブロック対照のまま）スモーク。§8.1 行 7・横断索引 **H1〜H12** |
-| 2026-04-23 | **H13**・§3.9（`tier2=false`）スモーク。§8.1 行 8・横断索引 **H1〜H13** |
-| 2026-04-23 | **H14**・§3.10（`include_cross=true`）スモーク。§8.1 行 9・横断索引 **H1〜H14** |
-| 2026-04-24 | **H15**・§3.11（`include_sire_stats=true`）スモーク。§8.1 行 10・横断索引 **H1〜H15** |
+| 日付       | 内容                                                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-04-24 | 初版（H1〜H4・H1 CSV 突合）                                                                                                          |
+| 2026-04-24 | H5 追加・§3.1 スモーク結果（フラグ除去は logloss 悪化、コードは非採用）                                                              |
+| 2026-04-24 | H6 追加・§3.2（`seed=43` で §8.1 順序再現・3 実走）                                                                                  |
+| 2026-04-24 | H7 追加・§3.3（`seed=41` で同順序・3 実走）                                                                                          |
+| 2026-04-24 | §4: P0 外の横断同期（バックログ・仕様・履歴・p51 §3.4.4）への索引を追記                                                              |
+| 2026-04-24 | H8・§3.4（`include_interval_days=false` スモーク・対照より logloss わずかに悪化）                                                    |
+| 2026-04-24 | H9・§3.5（`include_prev_speed_nishida=false` スモーク・対照より logloss 悪化）・`get_feature_columns` 1 列単位スイッチ               |
+| 2026-04-24 | H10・§3.6（`include_prev_position=false`）・H11・§3.7（`include_prev_last_3f=false`）スモーク                                        |
+| 2026-04-23 | **H12**・§3.8（`include_burden=false`・前走ブロック対照のまま）スモーク。§8.1 行 7・横断索引 **H1〜H12**                             |
+| 2026-04-23 | **H13**・§3.9（`tier2=false`）スモーク。§8.1 行 8・横断索引 **H1〜H13**                                                              |
+| 2026-04-23 | **H14**・§3.10（`include_cross=true`）スモーク。§8.1 行 9・横断索引 **H1〜H14**                                                      |
+| 2026-04-24 | **H15**・§3.11（`include_sire_stats=true`）スモーク。§8.1 行 10・横断索引 **H1〜H15**                                                |
 | 2026-04-24 | **H16**・§3.12（`include_synthetic=true`）スモーク。§8.1 行 11・横断索引 **H1〜H16**（禁止JSON下で市場系2列は学習外・残り3列が有効） |
-| 2026-04-24 | **H17**・§3.13（`include_mining_predictions`+`include_mining`）スモーク。§8.1 行 12・横断索引 **H1〜H17** |
-| 2026-04-24 | **H18**・§3.14（`include_expanded=true`）スモーク。§8.1 行 13・横断索引 **H1〜H18** |
-| 2026-04-24 | §4: `execution-backlog` 棚卸し・`future-work-track` §8.5・`p51_p5_1` §8 を索引に追加 |
-| 2026-04-24 | §4: `execution-backlog`「進行順チェックリスト」・`future-work-track` §9 項 0 |
+| 2026-04-24 | **H17**・§3.13（`include_mining_predictions`+`include_mining`）スモーク。§8.1 行 12・横断索引 **H1〜H17**                            |
+| 2026-04-24 | **H18**・§3.14（`include_expanded=true`）スモーク。§8.1 行 13・横断索引 **H1〜H18**                                                  |
+| 2026-04-24 | §4: `execution-backlog` 棚卸し・`future-work-track` §8.5・`p51_p5_1` §8 を索引に追加                                                 |
+| 2026-04-24 | §4: `execution-backlog`「進行順チェックリスト」・`future-work-track` §9 項 0                                                         |
