@@ -1,16 +1,22 @@
-"""PostgreSQL 接続のコンテキストマネージャ."""
+"""PostgreSQL 接続のコンテキストマネージャとカーソルヘルパー."""
 
 from collections.abc import Generator
 from contextlib import contextmanager
 
 import psycopg2
 import psycopg2.extensions
+import psycopg2.extras
 import structlog
 
 from vanguard.config import settings_db
 from vanguard.exceptions import DbConnectionError
 
 logger = structlog.get_logger()
+
+
+def dict_cursor(conn: psycopg2.extensions.connection) -> psycopg2.extensions.cursor:
+    """RealDictCursor を返す."""
+    return conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
 
 
 @contextmanager

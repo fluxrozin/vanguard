@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 import structlog
 
+from vanguard.analysis.metrics_utils import compute_drawdown, compute_sharpe_ratio
 from vanguard.analysis.pandas_datetime import as_normalized_timestamp
 
 logger = structlog.get_logger()
@@ -76,30 +77,6 @@ def _to_stop_scope(value: str) -> StopScope:
         return cast(StopScope, normalized)
     msg = f"不正な stop_scope: {value}"
     raise ValueError(msg)
-
-
-def _compute_drawdown(daily_profit: pd.Series, *, initial_capital: float) -> float:
-    if daily_profit.empty:
-        return 0.0
-    equity = initial_capital + daily_profit.cumsum()
-    peak = equity.cummax()
-    valid = peak > 0
-    if not valid.any():
-        return 0.0
-    drawdown_ratio = (equity[valid] - peak[valid]) / peak[valid]
-    return float(drawdown_ratio.min())
-
-
-def _compute_sharpe_ratio(daily_profit: pd.Series, *, initial_capital: float) -> float:
-    if daily_profit.empty:
-        return 0.0
-    denom = float(max(initial_capital, 1.0))
-    daily_return = daily_profit.astype(float) / denom
-    mean_ret = float(daily_return.mean())
-    std_ret = float(daily_return.std(ddof=0))
-    if std_ret <= 1e-12:
-        return 0.0
-    return mean_ret / std_ret * float(np.sqrt(365.0))
 
 
 def _load_bets(path: Path, *, lane: str) -> pd.DataFrame:
@@ -227,8 +204,8 @@ def _to_metrics(df: pd.DataFrame, *, deduped_count: int, blocked_by_global_stop:
         if not df.empty
         else pd.DataFrame(columns=["race_date", "profit_sum"])
     )
-    max_dd = _compute_drawdown(daily["profit_sum"], initial_capital=100_000.0) if not daily.empty else 0.0
-    sharpe = _compute_sharpe_ratio(daily["profit_sum"], initial_capital=100_000.0) if not daily.empty else 0.0
+    max_dd = compute_drawdown(daily["profit_sum"], initial_capital=100_000.0) if not daily.empty else 0.0
+    sharpe = compute_sharpe_ratio(daily["profit_sum"], initial_capital=100_000.0) if not daily.empty else 0.0
     return CombinedMetrics(
         n_bets=n_bets,
         n_hits=n_hits,
