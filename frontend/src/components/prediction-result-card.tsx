@@ -7,6 +7,7 @@ import {
   buildTicketKey,
   formatDataVersionTimestamp,
   formatJstTimestamp,
+  formatMinutesBeforeStartWithJst,
   formatPatInstruction,
   formatPatPanelRaceHeading,
   formatRaceDisplayName,
@@ -1345,13 +1346,15 @@ export function PredictionResultCard({
             prediction.applied_minutes_before != null) && (
             <p>
               時点推定: 計算{" "}
-              {prediction.computed_minutes_before != null
-                ? `${prediction.computed_minutes_before}分前`
-                : "不明"}{" "}
+              {formatMinutesBeforeStartWithJst(
+                race ?? undefined,
+                prediction.computed_minutes_before,
+              )}{" "}
               / 適用{" "}
-              {prediction.applied_minutes_before != null
-                ? `${prediction.applied_minutes_before}分前`
-                : "不明"}
+              {formatMinutesBeforeStartWithJst(
+                race ?? undefined,
+                prediction.applied_minutes_before,
+              )}
             </p>
           )}
           {prediction.computed_minutes_before != null &&

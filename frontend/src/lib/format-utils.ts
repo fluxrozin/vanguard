@@ -238,6 +238,70 @@ export function formatDataVersionTimestamp(
   return formatJstTimestamp(timestamp);
 }
 
+/** 発走日時（JST）の解釈に使う最小フィールド */
+type RacePostSchedule = Pick<RaceDetail, "race_date" | "start_time">;
+
+/**
+ * 発走時刻（`race_date` + `start_time`、JST）の UNIX エポック ms。
+ * 解けないときは null。
+ */
+export function racePostTimeEpochMs(schedule: RacePostSchedule): number | null {
+  const dateStr = (schedule.race_date ?? "").trim();
+  const timeRaw = (schedule.start_time ?? "").trim();
+  if (!dateStr) return null;
+  const m = timeRaw.match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  const hour = Number.parseInt(m[1], 10);
+  const minute = Number.parseInt(m[2], 10);
+  if (
+    !Number.isFinite(hour) ||
+    !Number.isFinite(minute) ||
+    hour < 0 ||
+    hour > 23 ||
+    minute < 0 ||
+    minute > 59
+  ) {
+    return null;
+  }
+  const hh = String(hour).padStart(2, "0");
+  const mm = String(minute).padStart(2, "0");
+  const ms = Date.parse(`${dateStr}T${hh}:${mm}:00+09:00`);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+/**
+ * 「発走の N 分前」に相当する瞬間の JST 表記（`YYYY-MM-DD HH:mm:ss`）。
+ * 発走時刻が解けないときは null。
+ */
+export function formatOddsSnapshotJstFromRaceSchedule(
+  schedule: RacePostSchedule,
+  minutesBeforeStart: number,
+): string | null {
+  if (!Number.isFinite(minutesBeforeStart)) return null;
+  const postMs = racePostTimeEpochMs(schedule);
+  if (postMs == null) return null;
+  const snapMs = postMs - minutesBeforeStart * 60 * 1000;
+  return formatJstTimestamp(new Date(snapMs).toISOString());
+}
+
+/**
+ * 時点推定の「N 分前」に、発走から差し引いた JST の実日時を併記する。
+ * レース情報で発走が解けないときは分前のみ。
+ */
+export function formatMinutesBeforeStartWithJst(
+  schedule: RacePostSchedule | null | undefined,
+  minutesBeforeStart: number | null | undefined,
+): string {
+  if (minutesBeforeStart == null) return "不明";
+  const rel = `${minutesBeforeStart}分前`;
+  if (!schedule) return rel;
+  const jst = formatOddsSnapshotJstFromRaceSchedule(
+    schedule,
+    minutesBeforeStart,
+  );
+  return jst ? `${rel}（${jst}）` : rel;
+}
+
 /**
  * レース API（`RaceSummary` / `RaceDetail`）の `race_name` を画面表示用に整える。
  * サーバー側 `race_service._build_race_name` が raw / short / netkeiba を踏まえて決定した値が入る。
