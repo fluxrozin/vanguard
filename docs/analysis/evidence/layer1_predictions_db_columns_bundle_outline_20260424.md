@@ -19,6 +19,23 @@
 | **メタ入力との分離**    | メタ CSV に市場由来列を足す変更は [`meta_market_column_boundary_20260423.md`](meta_market_column_boundary_20260423.md) のチェックリストが正本。`predictions` 同梱と **同一 PR で混線させない**（列の消費者を明示する）。 |
 | **キー**                | 既存と同一の **`(race_id, horse_number, race_date)`**（またはリポジトリ正本の馬行キー）で **左結合可能**であること。                                                                                                     |
 
+## 3.1 パイロット第 1 号（合意草案・`race_entries.odds_anomaly`）
+
+**目的**: §8.6 の「DB 由来・発走前」を **いちばん依存の少ない列**から `predictions` 契約に載せるための **第 1 候補**を固定する（実装 PR の入力合意用。本節はコード差分の正本ではない）。
+
+| 項目 | 草案 |
+| ---- | ---- |
+| **ソース** | `race_entries.odds_anomaly`（JSONB）。SQL 断片は `data_loader._SQL_ODDS_SNAPSHOT_FROM_ANOMALY_TEMPLATE`（`load_odds_snapshot`）に既存。 |
+| **観測時刻** | スナップショットキー（例: **`t6`**）に対応する `snapshots.{key}` と `snapshot_minutes_before.{key}`。発走前の事実のみ。 |
+| **`predictions` に載せる列名（案）** | 既存の `odds`（Stage1 由来）と混線しないよう、例: **`db_pre_race_odds`**（float）、**`db_minutes_before_snapshot`**（nullable int）、**`db_odds_snapshot_key`**（str・例 `t6`）。別案として `odds_t30_db` 等でもよいが、**メタ鎖の `odds_t30` 名と被らない**こと。 |
+| **結合キー** | `load_odds_snapshot` 戻りは **`race_id`, `horse_number`** のみ → `predictions` へは **`race_date` 帯**でロードしたスナップを **同一 `(race_id, horse_number)`** で左結合（`decision_dataset.load_pre_race_odds_snapshot_for_predictions` と同型）。 |
+| **Layer1 学習** | `all_feature_cols` に **含めない**。WF の学習後、`predictions` DataFrame へ **列追加投影**する（§4 項 2）。禁止 JSON に載る名前にしない（市場代理の `implied_*` 等を **ここから派生させない**なら学習列外のまま）。 |
+| **Decision 消費** | `decision_contract` の `PRE_RACE_ODDS_*` と突き合わせ、**v0 は `db_pre_race_odds` を `odds_pre_race` の供給元**にできるよう拡張する案（`decision_dataset`）。 |
+| **`build_decision_dataset` の `--join-odds-snapshot`** | `predictions` に **同一信号**を同梱した PR では、CLI 側の二重結合を避ける（**同梱 OR CLI 結合のどちらか**を PR で明示）。 |
+| **メタ** | メタ CSV に流す場合のみ [`meta_market_column_boundary_20260423.md`](meta_market_column_boundary_20260423.md) §2。**Phase A ではメタ無変更**を推奨。 |
+
+次の実装 PR でやることのチェックリスト素地: §5 の各項に、この列セットを **「新列」**として追記する差分を当てはめる。
+
 ## 4. 実装タッチポイント（案）
 
 実装順は合議のうえ調整するが、**依存の単方向**を崩さないこと。
@@ -30,6 +47,8 @@
 5. **`decision_dataset` / `decision_contract`**: 新列を **DECISION_ROW_SCHEMA** に追加するか、**拡張スキーマ v1.1** としてバージョン管理するかを先に決める。
 
 ## 5. 着手前ゲート（チェックリスト）
+
+**2026-04-25（前進）**: Layer1 参照レーン相当の **学習列名 × 禁止 JSON** の静的突合（違反 0）は [`layer1_pure_banned_inventory_alignment_20260425.md`](layer1_pure_banned_inventory_alignment_20260425.md) で完了。以下の PR 実装ゲートは **未チェック**（同梱実装・仕様追記・メタ波及が入るまで）。
 
 - [ ] [`meta_market_column_boundary_20260423.md`](meta_market_column_boundary_20260423.md) の該当節を満たす（メタに流す場合）。
 - [ ] [`feature-selection-protocol.md`](../../spec/feature-selection-protocol.md) §3.4（本番反映）と **§11**（リーク）に照らし、**比較期間・seed・証跡 1 枚**を先に書く。
@@ -52,6 +71,8 @@
 
 ## 8. 改訂履歴
 
-| 日付       | 内容                                     |
-| ---------- | ---------------------------------------- |
-| 2026-04-24 | 初版（C〜E バッチの D 成果物として追加） |
+| 日付       | 内容                                                      |
+| ---------- | --------------------------------------------------------- |
+| 2026-04-24 | 初版（C〜E バッチの D 成果物として追加）                  |
+| 2026-04-25 | §5 に Layer1 禁止 JSON 突合の前進メモ（静的ゲート）を追記 |
+| 2026-04-26 | **§3.1** パイロット第 1 号（`odds_anomaly` スナップ・列名案・Layer1/Decision/メタの分離）を追加 |

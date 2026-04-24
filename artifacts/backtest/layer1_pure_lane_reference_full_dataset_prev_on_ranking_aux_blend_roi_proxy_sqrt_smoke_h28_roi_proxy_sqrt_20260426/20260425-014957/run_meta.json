@@ -1,0 +1,62 @@
+{
+  "run_name": "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_roi_proxy_sqrt_smoke_h28_roi_proxy_sqrt_20260426",
+  "seed": 42,
+  "period": {
+    "train_start": "2024-01-01",
+    "train_end": "2024-08-31",
+    "test_start": "2024-09-01",
+    "test_end": "2025-03-31",
+    "fold_size_days": 21
+  },
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-04-25T01:49:57.318462",
+  "finished_at": "2026-04-25T02:18:15.326544",
+  "config_path": "configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_roi_proxy_sqrt_20260426.toml",
+  "decision": "FAIL",
+  "reasons": [
+    "ROI不足: 0.858 < 1.030",
+    "3%劣化時ROI不足: 0.858 < 1.000"
+  ],
+  "estimated_live_alpha": 0.9,
+  "break_even_alpha": null,
+  "safety_margin_alpha": null,
+  "top_features": {
+    "te_trainer_cd": 123.4,
+    "te_jockey_cd": 104.8,
+    "prev_position": 90.0,
+    "burden_ratio": 56.8,
+    "prev_speed_nishida": 53.2,
+    "last3f_trend_3r": 52.2,
+    "avg_speed_3r": 51.6,
+    "consistency_3r": 50.4,
+    "horse_stalker_prob": 50.2,
+    "position_trend_3r": 46.6
+  },
+  "roi_proxy_weighting": {
+    "mode": "sqrt",
+    "max_odds_clip": 30.0,
+    "normalize_weights": true
+  },
+  "ranking_aux": {
+    "mode": "blend",
+    "weight": 0.15
+  },
+  "diverse_leg_logloss_mean": {},
+  "diverse_leg_roi_at_best_scenario": null,
+  "diverse_meta_coef_mean": {},
+  "diverse_meta_intercept_mean": null,
+  "regime_decision": {
+    "enabled": false
+  },
+  "strategy_scenario_grid": {
+    "bet_types": [
+      "win"
+    ],
+    "ev_thresholds": [
+      0.3
+    ],
+    "odds_slippage_rates": [
+      0.03
+    ]
+  }
+}

@@ -31,6 +31,10 @@
 | **H23** | §8.1 対照と同一スモーク窓で、他は H20 と同型のまま **`ranking_aux_weight=0.05`**（H21 は 0.10）にさらに下げたとき、**mean_logloss_calibrated は対照より改善するか非劣**である。                                                                                                                         | **最弱側**の blend 感度（H21 より補助寄与が小さいときの logloss・ROI）を切り出す。                                                                                                                               |
 | **H24** | §8.1 対照と同一スモーク窓で、他は H20 と同型のまま **`ranking_aux_weight=0.175`**（H20=0.15 と H22=0.20 の中間）とすると、**mean_logloss_calibrated は H20〜H22 の間に収まる**一方、**ROI は weight と単調に連動しない**可能性を切り出す。                                                              | H20〜H22 の間の **補間点**（logloss と執行プロキシの形状）を固定する。                                                                                                                                           |
 | **H25** | §8.1 対照と同一スモーク窓で、他は H20 と同型のまま **`ranking_aux_weight=0.125`**（H21=0.10 と H20=0.15 の中間）とすると、**mean_logloss_calibrated は H21 と H20 の間に収まる**。                                                                                                                      | **0.10〜0.15** の weight グリッドの **補間点**を固定する。                                                                                                                                                       |
+| **H26** | §8.1 対照と同一スモーク窓で、他は H20 と同型のまま **`ranking_aux_weight=0.1375`**（H25=0.125 と H20=0.15 の中点）とすると、**mean_logloss_calibrated は H25 と H20 の間に収まる**（同一窓では weight 増に伴う校正 logloss の低下傾向の **細かい補間**を切り出す）。                                       | H25〜H20 の **中点 weight** で logloss が線形補間の内側に入るかを確認する。                                                                                                                                      |
+| **H27** | §8.1 対照と同一スモーク窓で、**H20 と同型**（`ranking_aux_mode=blend`・`ranking_aux_weight=0.15`）のまま **`roi_proxy_weight_mode=linear`**（対照 H20 は `none`）にすると、**mean_logloss_calibrated は H20 より悪化する**か、または logloss 目的との **トレードオフ**が現れる。                         | 学習 `sample_weight` に ROI プロキシを載せる **`linear`** モードが、純粋 logloss 比較に与える影響を **ranking_aux 固定**で切り出す。                                                                             |
+| **H28** | §8.1 対照と同一スモーク窓で、**H20 と同型**（`ranking_aux_mode=blend`・`ranking_aux_weight=0.15`）のまま **`roi_proxy_weight_mode=sqrt`**（対照 H20 は `none`・**H27 は `linear`**）にすると、**mean_logloss_calibrated は H20 より悪化する**が、**H27 よりは緩和**されうる。                         | ROI プロキシ重みの **`sqrt`** が **`linear`** と比べて logloss 目的への負荷をどう変えるかを **ranking_aux 固定**で切り出す。                                                                                       |
+| **H29** | §8.1 対照と同一スモーク窓で、**H20 と同型**（特徴・`ranking_aux`・`roi_proxy_weight_mode=none`）のまま **`calibration_method=platt`**（H20 は **`isotonic`**）にすると、**mean_logloss_calibrated は H20 と比べて改善・非劣・悪化のいずれか**が観測される。                                              | **Platt** と **isotonic** の校正差が、**同一特徴・同一補助ランカー**の窓で **校正 logloss** に与える影響を切り出す。                                                                                             |
 
 ## 2. H1 の検証手順（再現）
 
@@ -242,9 +246,45 @@
 
 **結論（H25）**: **H21（0.10・0.2340）より logloss はわずかに改善**（0.2340 → 0.2339）。**H20（0.15・0.2336）よりは劣る**。**`decision` は FAIL**（`run_meta.json`: ROI 不足 **≈0.687**）。**ROI** は **H21（≈0.725）より悪く**、**H22（≈0.646）よりは良い**（[`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 20・H25 注）。正本の `ranking_aux_weight` 変更は §8.5 のとおり行わない。
 
+## 3.22 H26 の検証（`ranking_aux_mode=blend`・`ranking_aux_weight=0.1375`）
+
+- **仮説**: 上表 **H26** 行参照。
+- **TOML**: [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w01375_20260426.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w01375_20260426.toml)（H25 TOML と同一の前走・特徴フラグ・`ensemble=false`）。`ranking_aux_mode=blend`・`ranking_aux_weight=0.1375`。
+- **窓**: §8.1 と同一 CLI（`train_start=2024-01-01` … `test_end=2025-03-31`・`seed=42`）。
+- **成果物**: `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w01375_smoke_h26_ranking_aux_blend_w01375_20260426/20260425-011555/` — **mean_logloss_calibrated = 0.2338**（WF 完了ログ）、`decision` は **FAIL**。
+
+**結論（H26）**: **H25（0.125・0.2339）より logloss はわずかに改善**（0.2339 → 0.2338）。**H20（0.15・0.2336）よりは劣る**（0.2336 未満には届かない）。**`decision` は FAIL**（`run_meta.json` の `reasons`: ROI 不足 **≈0.635**）。**ROI** は **H25（≈0.687）より悪く**、**H24（≈0.596）よりは良い**。同一窓の **0.125〜0.15** 帯では、校正 logloss は **weight 増に伴い単調低下（良化）**する傾向が **H25→H26→H20** で続く。正本の `ranking_aux_weight` 変更は §8.5 のとおり行わない。
+
+## 3.23 H27 の検証（H20 同型 + `roi_proxy_weight_mode=linear`）
+
+- **仮説**: 上表 **H27** 行参照。
+- **TOML**: [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_roi_proxy_linear_20260426.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_roi_proxy_linear_20260426.toml)（H20 TOML と同一の前走・特徴・`ranking_aux_mode=blend`・`ranking_aux_weight=0.15`・`ensemble=false`）。**`roi_proxy_weight_mode=linear`**（H20 は `none`）。
+- **窓**: §8.1 と同一 CLI（`train_start=2024-01-01` … `test_end=2025-03-31`・`seed=42`）。
+- **成果物**: `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_roi_proxy_linear_smoke_h27_roi_proxy_linear_20260426/20260425-013328/` — **mean_logloss_calibrated = 0.2463**（WF 完了ログ）、`mean_logloss_raw = 0.3637`、`decision` は **FAIL**。
+
+**結論（H27）**: **H20（0.15・`roi_proxy_weight_mode=none`・mean_logloss_calibrated 0.2336）より校正 logloss は明確に悪化**（0.2336 → 0.2463）。**`decision` は FAIL**（`run_meta.json` の `reasons`: ROI 不足 **≈0.657**）。同一窓・同一 `ranking_aux` でも、**ROI プロキシを `linear` で学習重みに載せる**と **logloss 目的は損なわれやすい**一次示唆。正本の `roi_proxy_weight_mode` は **`none` 維持**（§8.5・本番近似 TOMLの既定）を支持する。
+
+## 3.24 H28 の検証（H20 同型 + `roi_proxy_weight_mode=sqrt`）
+
+- **仮説**: 上表 **H28** 行参照。
+- **TOML**: [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_roi_proxy_sqrt_20260426.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_roi_proxy_sqrt_20260426.toml)（H20 TOML と同一の前走・特徴・`ranking_aux_mode=blend`・`ranking_aux_weight=0.15`・`ensemble=false`）。**`roi_proxy_weight_mode=sqrt`**（H20 は `none`・H27 は `linear`）。
+- **窓**: §8.1 と同一 CLI（`train_start=2024-01-01` … `test_end=2025-03-31`・`seed=42`）。
+- **成果物**: `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_roi_proxy_sqrt_smoke_h28_roi_proxy_sqrt_20260426/20260425-014957/` — **mean_logloss_calibrated = 0.2403**（WF 完了ログ）、`mean_logloss_raw = 0.2441`、`decision` は **FAIL**。
+
+**結論（H28）**: **H20（0.2336）より校正 logloss は依然悪化**（0.2336 → 0.2403）だが、**H27 の `linear`（0.2463）よりは改善**（0.2463 → 0.2403）。**`decision` は FAIL**（`run_meta.json` の `reasons`: ROI 不足 **≈0.858**・`scenario_summary.csv` の best シナリオ ROI と一致）。**`sqrt` は `linear` より logloss 主目的への負荷は小さい**一次示唆。いずれにせよ **H20 の `none` には届かず**、正本の **`roi_proxy_weight_mode=none` 維持**（§8.5）を支持する。
+
+## 3.25 H29 の検証（H20 同型 + `calibration_method=platt`）
+
+- **仮説**: 上表 **H29** 行参照。
+- **TOML**: [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_calib_platt_20260426.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_calib_platt_20260426.toml)（H20 TOML と同一の前走・特徴・`ranking_aux_mode=blend`・`ranking_aux_weight=0.15`・`roi_proxy_weight_mode=none`・`ensemble=false`）。**`calibration_method=platt`**（H20 は `isotonic`）。
+- **窓**: §8.1 と同一 CLI（`train_start=2024-01-01` … `test_end=2025-03-31`・`seed=42`）。
+- **成果物**: `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_calib_platt_smoke_h29_calib_platt_20260426/20260425-023140/` — **mean_logloss_calibrated = 0.2364**（WF 完了ログ）、`mean_logloss_raw = 0.2315`、`decision` は **FAIL**。
+
+**結論（H29）**: **H20（`isotonic`・0.2336）より校正 logloss は悪化**（0.2336 → 0.2364）。**`decision` は FAIL**（`run_meta.json` の `reasons`: ROI 不足 **≈0.713**）。同一窓・同一 **`ranking_aux`** でも **Platt 校正は isotonic に対して優位にならない**一次示唆。Stage1 本番近似の **`calibration_method=isotonic` 維持**（§8.5・参照 TOML）を支持する。
+
 ## 4. 次に進める場合（研究のみ）
 
-- **横断同期（P0 外・2026-04-24）**: [`execution-backlog.md`](../../guide/execution-backlog.md)「P0 以外の前進キュー」（**2026-04-24 棚卸し**・**進行順チェックリスト** 1→2 完了・3 オンデマンド）、[`layer1-decision-layer-spec.md`](../../spec/layer1-decision-layer-spec.md) §4.4、[`feature-selection-protocol.md`](../../spec/feature-selection-protocol.md) §8 項 5・§4.2、[`strategy-and-roadmap.md`](../../guide/strategy-and-roadmap.md)、[`results-history.md`](../../history/results-history.md) §6.15、[`p51_workstream_a_ops_rerun_20260423.md`](p51_workstream_a_ops_rerun_20260423.md) §3.4.4、[`p51_p5_1_forward_plan_20260421.md`](p51_p5_1_forward_plan_20260421.md) §8、[`future-work-track.md`](../../spec/future-work-track.md) §8.5。**H12**（`include_burden=false`・2026-04-23 スモーク）は §3.8・[`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 7。**H13**（`tier2=false`）は §3.9・同 §8.1 行 8。**H14**（`include_cross=true`）は §3.10・同 §8.1 行 9。**H15**（`include_sire_stats=true`）は §3.11・同 §8.1 行 10。**H16**（`include_synthetic=true`）は §3.12・同 §8.1 行 11。**H17**（マイニング結合+`include_mining`）は §3.13・同 §8.1 行 12。**H18**（`include_expanded`）は §3.14・同 §8.1 行 13。**H19**（interval のみ + `prev_k` パイロット）は §3.15・同 §8.1 行 14。**H20**（`ranking_aux` blend 0.15）は §3.16・同 §8.1 行 15。**H21**（`ranking_aux` blend 0.10）は §3.17・同 §8.1 行 16。**H22**（`ranking_aux` blend 0.20）は §3.18・同 §8.1 行 17。**H23**（`ranking_aux` blend 0.05）は §3.19・同 §8.1 行 18。**H24**（`ranking_aux` blend 0.175）は §3.20・同 §8.1 行 19。**H25**（`ranking_aux` blend 0.125）は §3.21・同 §8.1 行 20。
+- **横断同期（P0 外・2026-04-24）**: [`execution-backlog.md`](../../guide/execution-backlog.md)「P0 以外の前進キュー」（**2026-04-24 棚卸し**・**進行順チェックリスト** 1→2 完了・3 オンデマンド）、[`layer1-decision-layer-spec.md`](../../spec/layer1-decision-layer-spec.md) §4.4、[`feature-selection-protocol.md`](../../spec/feature-selection-protocol.md) §8 項 5・§4.2、[`strategy-and-roadmap.md`](../../guide/strategy-and-roadmap.md)、[`results-history.md`](../../history/results-history.md) §6.15、[`p51_workstream_a_ops_rerun_20260423.md`](p51_workstream_a_ops_rerun_20260423.md) §3.4.4、[`p51_p5_1_forward_plan_20260421.md`](p51_p5_1_forward_plan_20260421.md) §8、[`future-work-track.md`](../../spec/future-work-track.md) §8.5。**H12**（`include_burden=false`・2026-04-23 スモーク）は §3.8・[`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 7。**H13**（`tier2=false`）は §3.9・同 §8.1 行 8。**H14**（`include_cross=true`）は §3.10・同 §8.1 行 9。**H15**（`include_sire_stats=true`）は §3.11・同 §8.1 行 10。**H16**（`include_synthetic=true`）は §3.12・同 §8.1 行 11。**H17**（マイニング結合+`include_mining`）は §3.13・同 §8.1 行 12。**H18**（`include_expanded`）は §3.14・同 §8.1 行 13。**H19**（interval のみ + `prev_k` パイロット）は §3.15・同 §8.1 行 14。**H20**（`ranking_aux` blend 0.15）は §3.16・同 §8.1 行 15。**H21**（`ranking_aux` blend 0.10）は §3.17・同 §8.1 行 16。**H22**（`ranking_aux` blend 0.20）は §3.18・同 §8.1 行 17。**H23**（`ranking_aux` blend 0.05）は §3.19・同 §8.1 行 18。**H24**（`ranking_aux` blend 0.175）は §3.20・同 §8.1 行 19。**H25**（`ranking_aux` blend 0.125）は §3.21・同 §8.1 行 20。**H26**（`ranking_aux` blend 0.1375）は §3.22・同 §8.1 行 21。**H27**（H20 同型 + `roi_proxy_weight_mode=linear`）は §3.23・同 §8.1 行 22。**H28**（H20 同型 + `roi_proxy_weight_mode=sqrt`）は §3.24・同 §8.1 行 23。**H29**（H20 同型 + `calibration_method=platt`）は §3.25・同 §8.1 行 24。
 
 - **H2/H3**: 別窓・フル期間での再採は **仮説が変わる場合のみ**（コスト大）。スモーク結果は [`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 を正本とする。
 - **H4**: 新たなメタ runner 実走は不要。**§7.9〜§7.10 の表を再解釈する**だけで足りる。
@@ -269,6 +309,10 @@
 - **H23**: 上記 §3.19 まで実施済み（**`ranking_aux_mode=blend`**・**weight=0.05**・対照より logloss わずかに改善・H21 より劣る、`decision` **FAIL**）。
 - **H24**: 上記 §3.20 まで実施済み（**`ranking_aux_mode=blend`**・**weight=0.175**・H20 より logloss 改善・H22 より劣る・ROI は H22 より悪化、`decision` **FAIL**）。
 - **H25**: 上記 §3.21 まで実施済み（**`ranking_aux_mode=blend`**・**weight=0.125**・H21 より logloss わずかに改善・H20 より劣る・ROI ≈0.687、`decision` **FAIL**）。
+- **H26**: 上記 §3.22 まで実施済み（**`ranking_aux_mode=blend`**・**weight=0.1375**・H25 より logloss わずかに改善・H20 より劣る・ROI ≈0.635、`decision` **FAIL**）。
+- **H27**: 上記 §3.23 まで実施済み（**H20 同型** + **`roi_proxy_weight_mode=linear`**・H20 より logloss **悪化**（0.2463 vs 0.2336）・ROI ≈0.657、`decision` **FAIL**）。
+- **H28**: 上記 §3.24 まで実施済み（**H20 同型** + **`roi_proxy_weight_mode=sqrt`**・H20 より logloss **悪化**（0.2403 vs 0.2336）・**H27 より改善**（0.2403 vs 0.2463）・ROI ≈0.858、`decision` **FAIL**）。
+- **H29**: 上記 §3.25 まで実施済み（**H20 同型** + **`calibration_method=platt`**・H20（`isotonic`）より校正 logloss **悪化**（0.2364 vs 0.2336）・ROI ≈0.713、`decision` **FAIL**）。
 
 ## 5. 改訂履歴
 
@@ -298,3 +342,7 @@
 | 2026-04-24 | **H23**・§3.19・仮説表 **H23**・`a2_prev_scalars` §8.1 行 18（`ranking_aux` blend 0.05・weight 感度最低側）                             |
 | 2026-04-24 | **H24**・§3.20・仮説表 **H24**・`a2_prev_scalars` §8.1 行 19（`ranking_aux` blend 0.175・H20–H22 補間）・TOML `..._w0175_20260424.toml` |
 | 2026-04-25 | **H25**・§3.21・仮説表 **H25**・`a2_prev_scalars` §8.1 行 20（`ranking_aux` blend 0.125・H21–H20 補間）・TOML `..._w0125_20260425.toml` |
+| 2026-04-26 | **H26**・§3.22・仮説表 **H26**・`a2_prev_scalars` §8.1 行 21（`ranking_aux` blend 0.1375・H25–H20 中点）・TOML `..._w01375_20260426.toml` |
+| 2026-04-26 | **H27**・§3.23・仮説表 **H27**・`a2_prev_scalars` §8.1 行 22（`roi_proxy_weight_mode=linear`・H20 同型）・TOML `..._roi_proxy_linear_20260426.toml` |
+| 2026-04-26 | **H28**・§3.24・仮説表 **H28**・`a2_prev_scalars` §8.1 行 23（`roi_proxy_weight_mode=sqrt`・H20 同型）・TOML `..._roi_proxy_sqrt_20260426.toml` |
+| 2026-04-26 | **H29**・§3.25・仮説表 **H29**・`a2_prev_scalars` §8.1 行 24（`calibration_method=platt`・H20 同型）・TOML `..._calib_platt_20260426.toml` |

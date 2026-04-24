@@ -41,9 +41,14 @@
 - Decision v0 行列: [`layer1_decision_data_contract_outline_20260423.md`](layer1_decision_data_contract_outline_20260423.md)
 - 特徴・メタ運用: [`feature-selection-protocol.md`](../../spec/feature-selection-protocol.md)（§1・§3.4 D・§7・§11 に本書を接続済み）、[`execution-backlog.md`](../../guide/execution-backlog.md)
 
-## 5. 改訂履歴
+## 5. 準備記録（市場列を増やす PR が無いとき）
+
+**2026-04-25**: メタ入力に **新しい市場由来列を追加する変更は行っていない**。合議ゲート（§2）は **将来の PR 用**として維持し、本日時点ではチェックリストを **レビュー再読のみ**（実装承認の要請なし）。Layer1 側の禁止 JSON と学習列名の静的突合は [`layer1_pure_banned_inventory_alignment_20260425.md`](layer1_pure_banned_inventory_alignment_20260425.md) を正本とする。
+
+## 6. 改訂履歴
 
 | 日付       | 内容                                                                                                           |
 | ---------- | -------------------------------------------------------------------------------------------------------------- |
 | 2026-04-23 | 初版（現状 Split Odds の要約、チェックリスト、反パターン）                                                     |
 | 2026-04-23 | `feature-selection-protocol.md`・`strategy-and-roadmap.md`・`build_meta_dataset.py` ヘッダからの相互参照を追加 |
+| 2026-04-25 | §5 準備記録（市場列 PR なし・Layer1 突合正本リンク）、§6 に改訂履歴を繰り下げ                                  |
