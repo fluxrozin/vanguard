@@ -4,7 +4,9 @@
 
 本書は中長期方針・判定基準・同期ルールの正本とする。直近作業キューは `docs/guide/execution-backlog.md` を正本とする。**Layer1（能力予測）と Decision（買い判断）の分離・タイムトラベル防止**のデータ契約は [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md) を参照する（既定禁止リスト: `configs/layer1_pure/banned_feature_columns.json`）。
 
-**開発主軸（優先リソース）**: 上記仕様に沿い、**Layer1 純粋レーンの拡張・禁止リストの保守・Decision の設計・実装**を先に進める。特徴量選択・メタ鎖・週次 P0 は運用品質のゲートとして継続する。**確定後オッズや市場代理を Layer1 学習行列に直接混ぜる変更**は、当該仕様の §3・§4 と `feature-selection-protocol.md` の合議・手順を先に満たすこと。
+**開発主軸（優先リソース）**: 上記仕様に沿い、**Layer1 純粋レーンの拡張・禁止リストの保守・Decision の設計・実装**を先に進める。特徴量選択・メタ鎖・週次 P0 は運用品質のゲートとして継続する。**確定後オッズや市場代理を Layer1 学習行列に直接混ぜる変更**は、当該仕様の §3・§4 と `feature-selection-protocol.md` の合議・手順を先に満たすこと。**メタ入力に市場由来列を足す変更**は [`meta_market_column_boundary_20260423.md`](../analysis/evidence/meta_market_column_boundary_20260423.md) を満たすこと。
+
+**Layer1 純粋・前走 ON のオフライン研究（P0 外）**: メタ行恒等（H1）・§8.1 ablation・観測フラグ（H5）・シード感度（H6/H7）・`interval_days` 除外（H8）・前走スカラー **3 列の単列除外（H9〜H11）**・**負荷ブロック除外（H12）**・**Tier2 除外（H13）**・**クロスブロック ON（H14）**・**種牡 PiT 成績 ON（H15・`include_sire_stats=true`）**・**合成特徴 ON（H16・`include_synthetic=true`・禁止列下の実効3列）**・**DM/TM マイニング（H17・`include_mining_predictions`+`include_mining`）**・**拡張統計列（H18・`include_expanded`）**などは [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) を正本とする。正本 TOML の採否は [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) **§8.5**。
 
 ### North Star
 
@@ -172,7 +174,7 @@
 
 ### T67 主レーン準備
 
-1. 週次主レーンは `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml` を基準とする
+1. 週次主レーンは `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml` を基準とする（週次テンプレ・P0-B.1 の正本は [`execution-backlog.md`](execution-backlog.md)。**履歴**: 2026-03-24 合議（D1）では `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml` へ切替済み）
 2. `phase2_unlock_min_bets` は 150 を基準とする
 3. `run_meta.json` と `mvp_weekly/<week>.json` で gate 判定の整合を確認する
 
@@ -230,7 +232,7 @@
 2. **D-2** `meta_model_optimizer_phase_d_t67_odds_fixed.toml`（12 trial）では最良試行でも `best_roi_corrected` が約 0.916 で、採用ゲート未達であった
 3. **D-3** `meta_model_weekly_phase_d_t67_reopt_from_optimizer_v1.toml` 反映後も `roi` は約 0.915 で、改善は限定的であった
 4. 解釈として、`profitability_runner.ev_thresholds` と `meta_model_runner.strategy.thresholds` は尺度が異なるため、単純コピーでは整合しない
-5. 2026-03-24 合議（D1）で主レーンは `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml` に切替済みであり、Phase D 狭帯レーンは研究履歴として扱う
+5. 2026-03-24 合議（D1）で主レーンは `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml` に切替済みであり、Phase D 狭帯レーンは研究履歴として扱う。**現行の週次 primary は `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml` に整理済み**（本節「T67 主レーン運用判断」および [`execution-backlog.md`](execution-backlog.md) P0-B.1）
 
 ### 研究レーンと本番レーンの扱い
 
@@ -277,12 +279,22 @@
 - **2026-03-22**: seed 頑健性検証により Trial 67 を主軸採用とした（Trial 82 は `UNSTABLE`）
 - **2026-03-23**: T67 整合メタデータセット再構築と週次 shadow 検証を実施した
 - **2026-03-24**: 合議 D1 により、週次主レーンを `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml` へ切替した
+- **2026-04-24**: 文書上の週次 primary を `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml` に統一（D1 の `v1` は履歴として維持）。[`execution-backlog.md`](execution-backlog.md) P0-B.1・再現コマンド節と整合
+- **2026-04-24**: Layer1 純粋・前走 ON のオフライン研究仮説 **H1〜H11** を [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) に集約（P0 外）。本書「戦略方針」に短い索引を追加
+- **2026-04-23**: 同索引に **H12**（`include_burden=false`・§8.1 行 7）を追記
+- **2026-04-23**: 同索引に **H13**（`tier2=false`・§8.1 行 8）を追記
+- **2026-04-23**: 同索引に **H14**（`include_cross=true`・§8.1 行 9）を追記
+- **2026-04-24**: 同索引に **H15**（`include_sire_stats=true`・§8.1 行 10）を追記
+- **2026-04-24**: 同索引に **H16**（`include_synthetic=true`・§8.1 行 11）を追記
+- **2026-04-24**: 同索引に **H17**（マイニング・§8.1 行 12）を追記
+- **2026-04-24**: 同索引に **H18**（`include_expanded`・§8.1 行 13）を追記
+- **2026-04-24**: [`execution-backlog.md`](execution-backlog.md) **「P0 以外の前進キュー」**に **仕様横断・棚卸し**を記録（P0 外作業の区切り。索引は同日一括前進で **H1〜H18** まで拡張 — 同書 **「2026-04-24 一括前進」**・**P0 以外の前進キュー** 表を正本）
 - **2026-03-30**: 当時 **7 `BetType`** の a4-compare 確定、`best_portfolio_config.toml` を本番反映した（**2026-04-11** に **枠連**を **8 券目**として本番配分へ追加）
 - **2026-03-31**: rollback 2段階化適用後、`recommended_action=shrink` を確認し、`stop` 連鎖解消を確認した
 
 ### T67 主レーン運用判断（固定事項）
 
-1. 週次主レーンは `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml` を基準とする
+1. 週次主レーンは `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml` を基準とする（週次テンプレ・P0-B.1 の正本は [`execution-backlog.md`](execution-backlog.md)。**履歴**: 2026-03-24 合議（D1）では `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml` へ切替済み）
 2. `phase2_unlock_min_bets = 150` を運用基準とする
 3. 解除判定は、運用を継続する各**新週**で `recommended_action != stop` であることの確認で行う
 4. 旧主レーン（T503）は shadow 監査用に維持する

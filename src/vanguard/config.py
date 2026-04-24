@@ -3,11 +3,39 @@
 pydantic BaseSettings を用いて環境変数および .env ファイルから設定値をロードする。
 """
 
+import os
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
+from urllib.parse import unquote, urlparse
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings
+
+
+def _parse_database_url(url: str) -> dict[str, Any]:
+    """``postgresql://`` / ``postgres://`` URL を ``DB_*`` フラット辞書に変換する."""
+    raw = url.strip().replace("postgresql+psycopg2://", "postgresql://", 1)
+    if not raw.startswith(("postgresql://", "postgres://")):
+        msg = f"DATABASE_URL は postgresql:// または postgres:// で始まる必要がある: {url[:32]}..."
+        raise ValueError(msg)
+    parsed = urlparse(raw)
+    if not parsed.hostname:
+        msg = "DATABASE_URL にホスト名がない"
+        raise ValueError(msg)
+    path = (parsed.path or "").lstrip("/")
+    if not path:
+        msg = "DATABASE_URL にデータベース名 (パス) がない"
+        raise ValueError(msg)
+    user = unquote(parsed.username or "")
+    password = unquote(parsed.password or "")
+    port = int(parsed.port) if parsed.port is not None else 5432
+    return {
+        "DB_HOST": parsed.hostname,
+        "DB_PORT": port,
+        "DB_NAME": path,
+        "DB_USER": user,
+        "DB_PASSWORD": password,
+    }
 
 
 class DatabaseSettings(BaseSettings):
@@ -19,6 +47,9 @@ class DatabaseSettings(BaseSettings):
         name: DB 名.
         user: DB ユーザー名.
         password: DB パスワード.
+
+    ``DATABASE_URL`` または ``VANGUARD_DATABASE_URL`` が非空のときは
+    それを解析し、同じキーの ``DB_*`` より優先する。
     """
 
     host: str = Field(alias="DB_HOST")
@@ -28,6 +59,35 @@ class DatabaseSettings(BaseSettings):
     password: str = Field(alias="DB_PASSWORD")
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
+
+    @model_validator(mode="before")
+    @classmethod
+    def _merge_database_url(cls, data: Any) -> Any:
+        d = dict(data) if isinstance(data, dict) else {}
+        url = ""
+        for key in ("DATABASE_URL", "VANGUARD_DATABASE_URL"):
+            raw = d.get(key)
+            if isinstance(raw, str) and raw.strip():
+                url = raw.strip()
+                break
+        if not url:
+            url = (os.environ.get("DATABASE_URL") or os.environ.get("VANGUARD_DATABASE_URL") or "").strip()
+        if not url:
+            env_path = Path(".env")
+            if env_path.is_file():
+                for line in env_path.read_text(encoding="utf-8").splitlines():
+                    s = line.strip()
+                    if not s or s.startswith("#"):
+                        continue
+                    for prefix in ("DATABASE_URL=", "VANGUARD_DATABASE_URL="):
+                        if s.startswith(prefix):
+                            url = s[len(prefix) :].strip().strip('"').strip("'")
+                            break
+                    if url:
+                        break
+        if url:
+            d.update(_parse_database_url(url))
+        return d
 
     @property
     def dsn(self) -> str:

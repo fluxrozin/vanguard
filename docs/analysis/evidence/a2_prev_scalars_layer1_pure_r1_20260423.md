@@ -1,0 +1,377 @@
+# A2: 前走スカラー結合 ON（Layer1 純粋・本番近似 DataFrame）— R1 証跡（2026-04-23）
+
+## 1. 仮説（1 行）
+
+`include_previous_features=true` で **`prev_position` / `prev_last_3f` / `prev_speed_nishida`**（および既存ホワイトリストの **`interval_days`**）を結合すると、**同一 `[period]`・`layer1_pure`** のまま **`mean_logloss_calibrated` が改善する**。
+
+## 2. リーク境界の正本
+
+[`feature-pipeline-leak-and-prev-race.md`](../../spec/feature-pipeline-leak-and-prev-race.md) §4（前走の定義）・§4.4（前走の `post_*` は対象レースより前の確定情報としてリークではない）。
+
+## 3. 設定
+
+| 項目 | 値 |
+| ---- | -- |
+| TOML | `configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on.toml` |
+| ベースとの差分 | [`layer1_pure_lane_reference_prefer_full_dataset.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset.toml) と同一だが **`include_previous_features=true`**、`[run].name` のみ変更 |
+| `layer1_pure` / 禁止 JSON | 変更なし（`configs/layer1_pure/banned_feature_columns.json`） |
+| 学習列 | `get_feature_columns` 既定の `_PREV_AND_INTERVAL_COLS`（前走 3 列 + `interval_days`）および観測フラグ等 |
+
+## 4. スモーク R1（期間 CLI 短縮・`p51` §3.3 と同帯）
+
+```bash
+uv run python -m vanguard.analysis.profitability_runner \
+  --config configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on.toml \
+  --output-root artifacts/backtest \
+  --run-name-suffix _r1_smoke_prev_on_20260423 \
+  --train-start 2024-01-01 --train-end 2024-08-31 \
+  --test-start 2024-09-01 --test-end 2025-03-31
+```
+
+| 指標 | 値 |
+| ---- | -- |
+| DataFrame | **122** 列・59133 行（前走ロード `rows=53097`） |
+| `build_features` | `n_features=89`、`null_rate=3.5%` |
+| WF | `n_folds=5`、`total_predictions=45083` |
+| **mean_logloss_calibrated** | **≈0.2348** |
+| `run_dir` | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_r1_smoke_prev_on_20260423/20260423-204400/` |
+| 欠損特徴ログ | **なし**（`prev_*` が結合されている） |
+
+## 5. フル期間 R1（TOML 正本 `[period]`）
+
+```bash
+uv run python -m vanguard.analysis.profitability_runner \
+  --config configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on.toml \
+  --output-root artifacts/backtest \
+  --run-name-suffix _r1_fullperiod_prev_on_20260423
+```
+
+| 指標 | 値 |
+| ---- | -- |
+| DataFrame | **122** 列・94288 行 |
+| `build_features` | `n_features=89`、`null_rate=3.5%` |
+| WF | `n_folds=9`、`n_static=54`、`n_features`（fold 内）=**56**、`total_predictions=80517` |
+| **mean_logloss_calibrated** | **≈0.2314**（`mean_logloss_raw≈0.2305`） |
+| `run_dir` | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_r1_fullperiod_prev_on_20260423/20260423-205210/` |
+| `decision` | **FAIL**（`run_meta.json`: ROI 不足 **≈0.755**） |
+
+## 6. 対照（前走オフ・同一本番近似スパイン）
+
+| Run | `include_previous_features` | DataFrame 列 | mean_logloss_calibrated | ROI（`run_meta` 要約） |
+| --- | ----------------------------- | ------------ | ------------------------ | ---------------------- |
+| [`p51_workstream_a_ops_rerun_20260423.md`](p51_workstream_a_ops_rerun_20260423.md) §3.4.2（loader decouple 後） | false | 73 | **≈0.2369** | ≈0.726 |
+| **本証跡 §5** | true | 122 | **≈0.2314** | ≈0.755 |
+
+- **logloss**: 前走スカラー結合で **約 0.0055 改善**（同一期間・同一戦略格子の前提で比較）。
+- **ROI プロキシ**: 依然 **`min_roi` 未達**だが、対照 Run より **約 +2.9pp**（0.726 → 0.755）。採否は [`feature-selection-protocol.md`](../../spec/feature-selection-protocol.md) と `[acceptance]` に従う。
+- **`top_features`（`run_meta.json`）**: `prev_position`・`prev_speed_nishida` が上位に入る。
+
+## 7. メタ鎖（R2 + R3）
+
+### 7.1 短窓プローブ（t6 **strict** inner join・同一確定オッズ）
+
+`--partial-predictions-odds-fallback` **なし**で `--odds-snapshot t6` とすると、80517 行のうち **t6 が付く行のみ**が残る。本スパインでは **`output_rows=12381`**（`race_date` **2025-01-05〜2025-03-30**・ユニーク日数 28）。`dropped_missing_t30=68136`。確定オッズ: **`artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w16_test_end_20260419.csv`**、`confirmed_missing=0`。
+
+**解釈**: §7.2〜§7.5 は **本番 `meta_model_t67_*` の代理ではない**（極短窓・`[text_embedding]` **OFF**）。鎖通過と ON/OFF 相対差の記録が目的である。
+
+### 7.2 R2 コマンド（前走 ON）
+
+```bash
+uv run python -m vanguard.analysis.build_meta_dataset \
+  --predictions-path artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_r1_fullperiod_prev_on_20260423/20260423-205210/predictions.csv \
+  --output-path artifacts/meta_dataset/layer1_pure_prev_on/meta_dataset_layer1_pure_prev_on_r1_20260423.csv \
+  --config configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on.toml \
+  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w16_test_end_20260419.csv \
+  --odds-snapshot t6
+```
+
+- **成果物**: 上記 `output-path`、`artifacts/meta_dataset/layer1_pure_prev_on/meta_dataset_layer1_pure_prev_on_r1_20260423.summary.json`。
+
+### 7.3 R2 コマンド（前走オフ・対照）
+
+[`p51_workstream_a_ops_rerun_20260423.md`](p51_workstream_a_ops_rerun_20260423.md) §3.4.2 の R1 `predictions.csv` を入力に、`--config` は **前走オフ**の `layer1_pure_lane_reference_prefer_full_dataset.toml`。
+
+```bash
+uv run python -m vanguard.analysis.build_meta_dataset \
+  --predictions-path artifacts/backtest/layer1_pure_lane_reference_full_dataset_r1_fullperiod_loader_decouple_20260424/20260423-201159/predictions.csv \
+  --output-path artifacts/meta_dataset/layer1_pure_prev_on/meta_dataset_layer1_pure_prev_off_r1_loader_decouple.csv \
+  --config configs/backtest/layer1_pure_lane_reference_prefer_full_dataset.toml \
+  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w16_test_end_20260419.csv \
+  --odds-snapshot t6
+```
+
+- **成果物**: `artifacts/meta_dataset/layer1_pure_prev_on/meta_dataset_layer1_pure_prev_off_r1_loader_decouple.csv`（**行数 12381**・ON 側と同一キー集合）。
+
+### 7.4 R3 メタ runner（同一プローブ TOML系）
+
+| 鎖 | TOML | `run_dir` |
+| --- | --- | --- |
+| 前走 ON | [`meta_model_layer1_pure_prev_on_chain_probe_20260423.toml`](../../../configs/backtest/meta_model_layer1_pure_prev_on_chain_probe_20260423.toml) | `artifacts/meta_model/meta_model_layer1_pure_prev_on_chain_probe_20260423/20260423-211258/` |
+| 前走オフ | [`meta_model_layer1_pure_prev_off_chain_probe_20260423.toml`](../../../configs/backtest/meta_model_layer1_pure_prev_off_chain_probe_20260423.toml) | `artifacts/meta_model/meta_model_layer1_pure_prev_off_chain_probe_20260423/20260423-211737/` |
+
+```bash
+uv run task analysis:meta-model-run -- --config configs/backtest/meta_model_layer1_pure_prev_on_chain_probe_20260423.toml
+uv run task analysis:meta-model-run -- --config configs/backtest/meta_model_layer1_pure_prev_off_chain_probe_20260423.toml
+```
+
+プローブ共通: `[period]` `train_start=2025-01-01` / `test_end=2025-03-31` / `fold_size_days=7` / `min_train_days=14`、`[text_embedding].enabled=false`（入力 CSV に `kb_training_brief` 無しのため）。
+
+### 7.5 R3 指標対照（`run_meta.json`）
+
+| 鎖 | `rows_scoped` | `mean_mae` | `mean_pr_auc` | `best_scenario.n_bets` | `best_scenario.roi` |
+| --- | --: | --: | --: | --: | --: |
+| 前走 ON | 12381 | ≈0.545 | **≈0.277** | 55 | ≈0.698 |
+| 前走オフ | 12381 | ≈0.546 | ≈0.265 | 95 | ≈0.953 |
+
+- **PR-AUC**: 前走 ON 側がやや高い（同一窓・同一 runner 設定）。
+- **ベストシナリオ ROI**: 閾値・ガードレールは **未最適化のプローブ値**（`thresholds=[-0.5]`）のため、**絶対値は解釈しない**。相対では前走 ON の方が **`n_bets` が少なく ROI は低め**に出ている（閾値感度の影響が大きい）。
+
+### 7.6 長窓（`--partial-predictions-odds-fallback`・**80517 行**）
+
+t6 欠損行に **`predictions.odds`** を補完する（CLI ヘルプどおり **T-30 優先・欠損のみ代用**）。**`dropped_missing_t30=0`**・`used_predictions_odds_fallback=true`・`confirmed_missing=0`。`race_date` は **2023-07-15〜2025-03-30**（ユニーク日数 185）。
+
+**注意**: `odds_t30` の一部が **発走前オッズ（`predictions.odds`）由来**になる。Split Odds（特徴=t30 系・決済=確定）の解釈は [`meta_market_column_boundary_20260423.md`](meta_market_column_boundary_20260423.md) と整合させること。
+
+#### R2（前走 ON）
+
+```bash
+uv run python -m vanguard.analysis.build_meta_dataset \
+  --predictions-path artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_r1_fullperiod_prev_on_20260423/20260423-205210/predictions.csv \
+  --output-path artifacts/meta_dataset/layer1_pure_prev_on/meta_dataset_layer1_pure_prev_on_r1_partial_t6_fb.csv \
+  --config configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on.toml \
+  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w16_test_end_20260419.csv \
+  --odds-snapshot t6 \
+  --partial-predictions-odds-fallback
+```
+
+#### R2（前走オフ）
+
+```bash
+uv run python -m vanguard.analysis.build_meta_dataset \
+  --predictions-path artifacts/backtest/layer1_pure_lane_reference_full_dataset_r1_fullperiod_loader_decouple_20260424/20260423-201159/predictions.csv \
+  --output-path artifacts/meta_dataset/layer1_pure_prev_on/meta_dataset_layer1_pure_prev_off_r1_partial_t6_fb.csv \
+  --config configs/backtest/layer1_pure_lane_reference_prefer_full_dataset.toml \
+  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w16_test_end_20260419.csv \
+  --odds-snapshot t6 \
+  --partial-predictions-odds-fallback
+```
+
+#### R3（Stage1 WF に揃えた `[period]`・`fold_size_days=21`・`min_train_days=120`）
+
+| 鎖 | TOML | `run_dir` |
+| --- | --- | --- |
+| 前走 ON | [`meta_model_layer1_pure_prev_on_longwf_partial_t6_20260423.toml`](../../../configs/backtest/meta_model_layer1_pure_prev_on_longwf_partial_t6_20260423.toml) | `artifacts/meta_model/meta_model_layer1_pure_prev_on_longwf_partial_t6_20260423/20260423-213334/` |
+| 前走オフ | [`meta_model_layer1_pure_prev_off_longwf_partial_t6_20260423.toml`](../../../configs/backtest/meta_model_layer1_pure_prev_off_longwf_partial_t6_20260423.toml) | `artifacts/meta_model/meta_model_layer1_pure_prev_off_longwf_partial_t6_20260423/20260423-213339/` |
+
+```bash
+uv run task analysis:meta-model-run -- --config configs/backtest/meta_model_layer1_pure_prev_on_longwf_partial_t6_20260423.toml
+uv run task analysis:meta-model-run -- --config configs/backtest/meta_model_layer1_pure_prev_off_longwf_partial_t6_20260423.toml
+```
+
+共通: `[text_embedding].enabled=false`（同一理由）。`thresholds=[-0.5]` は **未最適化**。
+
+#### R3 指標対照（80517 行スコープ）
+
+| 鎖 | `rows_scoped` | `mean_mae` | `mean_pr_auc` | `best_scenario.roi`（参考） |
+| --- | --: | --: | --: | --: |
+| 前走 ON | 80517 | ≈0.5491 | ≈0.290 | ≈0.772 |
+| 前走オフ | 80517 | ≈0.5491 | **≈0.306** | ≈0.683 |
+
+- **解釈**: 同一メタ runner 設定・同一行数では、**`mean_pr_auc` は前走オフがやや高い**。Stage1 では logloss が前走 ON 優位（§6）であり、**第1段と第2段で信号が入れ替わる**可能性がある。閾値・特徴ドロップ・本番 `meta_model_t67_*` 系への接続は別作業とする。
+
+### 7.7 本番形メタ TOML クローン（`meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13` 相当）
+
+[`meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`](../../../configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml) の **`[model]` / `[strategy]` / `[period]` / `[text_embedding]` / `[feature_control]`** を転記し、**`[data].input_path` と `[run].name` のみ** §7.6 の partial t6 メタ CSV に差し替えた研究用 TOMLを追加した。
+
+| 鎖 | TOML | `run_dir` |
+| --- | --- | --- |
+| 前走 ON | [`meta_model_t67_layer1_pure_prev_on_partial_t6_v1w13_clone_20260423.toml`](../../../configs/backtest/meta_model_t67_layer1_pure_prev_on_partial_t6_v1w13_clone_20260423.toml) | `artifacts/meta_model/meta_model_t67_layer1_pure_prev_on_partial_t6_v1w13_clone_20260423/20260423-214257/` |
+| 前走オフ | [`meta_model_t67_layer1_pure_prev_off_partial_t6_v1w13_clone_20260423.toml`](../../../configs/backtest/meta_model_t67_layer1_pure_prev_off_partial_t6_v1w13_clone_20260423.toml) | `artifacts/meta_model/meta_model_t67_layer1_pure_prev_off_partial_t6_v1w13_clone_20260423/20260423-214303/` |
+
+**本番 `v1_w13` との意図的差分（1 点）**: `[operations].auto_apply_weekly_recommendation=false`（オフライン研究で `progress.json` を触らないため）。
+
+```bash
+uv run task analysis:meta-model-run -- --config configs/backtest/meta_model_t67_layer1_pure_prev_on_partial_t6_v1w13_clone_20260423.toml
+uv run task analysis:meta-model-run -- --config configs/backtest/meta_model_t67_layer1_pure_prev_off_partial_t6_v1w13_clone_20260423.toml
+```
+
+**事実ログ**: `[period]`（`train_start=2025-01-01`・`test_end=2026-04-19`）とメタ CSV の交差は **ユニーク日数 28・`rows_scoped=12381`** のみ。`min_train_days=120` は **`effective=27`** に調整される（本番メタ CSV のような長窓でない限り、**同一ハイパラでも WF 挙動は本番と一致しない**）。`text_embedding.enabled=true` は **DB `race_comments_embeddings` から結合**され、ログ上 **`coverage=100%`**（`n_embeddings=12492`）。
+
+#### `run_meta.json` 要約（参考）
+
+| 鎖 | `n_features` | `mean_mae` | `mean_pr_auc` | `best_scenario.n_bets` |
+| --- | --: | --: | --: | --: |
+| 前走 ON | 53 | ≈0.6213 | ≈0.310 | 0 |
+| 前走オフ | 53 | ≈0.6212 | **≈0.319** | 1 |
+
+- **解釈**: 本クローンは **「本番メタ設定をメタ runner に食わせる」**ところまでの接続確認である。`[strategy].min_odds=5.0` 等は **本番どおり**だが、**データが 28 日しかない**ためベストシナリオの賭け数はほぼ出ない。**本番比較**は、c02 正本メタ CSV のような **長い `race_date` 軸**で同じ `v1_w13` を回したうえで行う（[`execution-backlog.md`](../../guide/execution-backlog.md) primary 記載）。
+
+### 7.8 本番主レーン c02 メタ CSV ベースライン（`v1_w13` 同一設定・オフライン）
+
+[`meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`](../../../configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml) と **同一の `[data]` / `[period]` / `[model]` / `[strategy]` / `[text_embedding]`** で、`[run].name` と **`[operations].auto_apply_weekly_recommendation=false`** のみ変えた比較用 TOML:
+
+- [`meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13_offline_baseline_compare_20260423.toml`](../../../configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13_offline_baseline_compare_20260423.toml)
+- **成果物**: `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13_offline_baseline_compare_20260423/20260423-220732/`
+
+```bash
+uv run task analysis:meta-model-run -- --config configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13_offline_baseline_compare_20260423.toml
+```
+
+ログ: **`rows_scoped=62357`**、`embedding` **`coverage≈99.98%`**（`n_embeddings=62817`）。
+
+#### §7.7〜§7.8 横並び（同一 runner 系・数値は `run_meta.json`）
+
+| 入力 | `rows_scoped` | `n_features` | `mean_mae` | `mean_pr_auc` |
+| --- | --: | --: | --: | --: |
+| **c02 正本**（主レーン） | 62357 | 60 | **≈0.572** | ≈0.285 |
+| **c02 正本を Layer1 strict 窓キーに inner join**（§7.9） | 12381 | 60 | ≈0.623 | ≈0.276 |
+| Layer1 純粋・前走 **OFF**・partial t6（§7.7） | 12381 | 53 | ≈0.621 | **≈0.319** |
+| Layer1 純粋・前走 **ON**・partial t6（§7.7） | 12381 | 53 | ≈0.621 | ≈0.310 |
+| c02 列・Layer1 キー matched（§7.10・80517 行） | 80517 | 60 | ≈0.552 | ≈0.302 |
+| Layer1 partial t6 ネイティブ（§7.10・80517 行） | 80517 | 53 | ≈0.551 | ≈0.296 |
+
+- **注意**: 上表の **62357 vs 12381** 行は日付軸が異なる。**同一 `rows_scoped=12381`** では **c02 列（`n_features=60`）** と **Layer1 メタ列（53）** を比較できるが、**ターゲット分布・特徴セットが異なる**ため、MAE / PR-AUC は **ランキング指標としてのみ**参照する。
+- **本番 `v1_w13.toml` は未変更**（本節の TOMLは比較専用）。
+
+### 7.9 c02 メタを Layer1 strict 窓と同一キーに揃えた `v1_w13` オフライン
+
+§7.1 の **strict t6** 窓（`race_date` **2025-01-01〜2025-03-31**・**12381** 行）について、`meta_dataset_layer1_pure_prev_on_r1_partial_t6_fb.csv` の **`(race_id, horse_number, race_date)`** をキーに、c02 正本メタ CSV（§7.8 と同一ファイル）へ **inner join** した。欠損キー **0**（c02 側に全行存在）。
+
+**成果物**
+
+- メタ CSV: `artifacts/meta_dataset/layer1_pure_prev_on/c02_meta_matched_layer1_keys_2025q1_20260423.csv`（**12381** 行・**54** 列＝c02 正本と同列集合）
+- TOML: [`meta_model_t67_c02_matched_layer1_keys_2025q1_v1w13_offline_20260423.toml`](../../../configs/backtest/meta_model_t67_c02_matched_layer1_keys_2025q1_v1w13_offline_20260423.toml)
+- `run_dir`: `artifacts/meta_model/meta_model_t67_c02_matched_layer1_keys_2025q1_v1w13_offline_20260423/20260423-221136/`
+
+```bash
+uv run task analysis:meta-model-run -- --config configs/backtest/meta_model_t67_c02_matched_layer1_keys_2025q1_v1w13_offline_20260423.toml
+```
+
+**事実ログ**: `rows_scoped=12381`（§7.7 と同一）、`n_features=60`、`min_train_days` **`effective=27`**（§7.7 と同様）、embedding **`coverage=100%`**。
+
+#### `run_meta.json` 要約（§7.7 前走 ON と同一行スコープ）
+
+| 入力 | `n_features` | `mean_mae` | `mean_pr_auc` | `best_scenario.n_bets` |
+| --- | --: | --: | --: | --: |
+| c02・キー一致（本節） | 60 | ≈0.623 | ≈0.276 | 4 |
+| Layer1・前走 ON・partial t6（§7.7） | 53 | ≈0.621 | ≈0.310 | 0 |
+
+- **解釈**: **MAE はほぼ同水準**だが、**PR-AUC は Layer1 メタ列の方が高い**（同一 runner・同一本番閾値格子・同一 28 日 WF 縮退の範囲）。**第2段メタの「本番列セット」が必ずしも短窓 PR-AUC では優位ではない**一方、賭け数・ROI は閾値・`min_odds` 感度が強い。**長期 c02 全期間**（§7.8）との整合は別次元である。
+
+### 7.10 80517 行フル窓：`v1_w13` 同一設定で c02 列 vs Layer1 メタ列
+
+§7.6 の partial t6 メタ（**80517** 行・`race_date` **2023-07-15〜2025-03-30**）について、c02 正本メタ CSV（§7.8 と同一ファイル）と **`(race_id, horse_number, race_date)` の inner join** を **全行**に実行した。**欠損キー 0**（[`layer1-decision-layer-spec.md`](../../spec/layer1-decision-layer-spec.md) §4.4）。
+
+**成果物**
+
+- メタ CSV: `artifacts/meta_dataset/layer1_pure_prev_on/c02_meta_matched_layer1_partial80517_20260423.csv`（**80517** 行・**54** 列）
+- TOML（c02 列・キー=Layer1）: [`meta_model_t67_c02_matched_layer1_partial80517_v1w13_offline_20260423.toml`](../../../configs/backtest/meta_model_t67_c02_matched_layer1_partial80517_v1w13_offline_20260423.toml) → `artifacts/meta_model/meta_model_t67_c02_matched_layer1_partial80517_v1w13_offline_20260423/20260423-221701/`
+- TOML（Layer1 メタ列・同一 `[period]`）: [`meta_model_t67_layer1_pure_prev_on_partial_t6_v1w13_fullwindow_offline_20260423.toml`](../../../configs/backtest/meta_model_t67_layer1_pure_prev_on_partial_t6_v1w13_fullwindow_offline_20260423.toml) → `artifacts/meta_model/meta_model_t67_layer1_pure_prev_on_partial_t6_v1w13_fullwindow_offline_20260423/20260423-221741/`
+
+共通: **`[period]`** `train_start="2023-04-01"` / `test_end="2025-03-31"` / `fold_size_days=30` / `min_train_days=120`、**`[model]` / `[strategy]` / `[text_embedding]`** は本番 `v1_w13` と同一、`[operations].auto_apply_weekly_recommendation=false`。
+
+```bash
+uv run task analysis:meta-model-run -- --config configs/backtest/meta_model_t67_c02_matched_layer1_partial80517_v1w13_offline_20260423.toml
+uv run task analysis:meta-model-run -- --config configs/backtest/meta_model_t67_layer1_pure_prev_on_partial_t6_v1w13_fullwindow_offline_20260423.toml
+```
+
+#### `run_meta.json` 要約（同一 `rows_scoped`）
+
+| 入力 | `rows_scoped` | `n_features` | `mean_mae` | `mean_pr_auc` |
+| --- | --: | --: | --: | --: |
+| c02 列（Layer1 キーに matched） | 80517 | 60 | ≈0.552 | **≈0.302** |
+| Layer1 partial t6 ネイティブ | 80517 | 53 | **≈0.551** | ≈0.296 |
+
+- **Embedding**: 両ラン **`coverage=100%`**（ログ `n_embeddings=81249`）。
+- **解釈**: **同一日付軸・同一 runner・同一本番閾値**では、**MAE は Layer1 メタ列がわずかに良い**、**PR-AUC は c02 列がわずかに良い**。§7.9（12381 行）では PR-AUC が Layer1 優位であったため、**指標・窓依存**がある。§7.6 の `longwf_partial_t6`（`[text_embedding]` OFF・別 `[model]`）とは **直接比較しない**。
+
+### 7.11 本番近似 Stage1（c02）鎖の `build_meta_dataset` → `v1_w13`（同一 `[period]`・80517 キー）
+
+**目的**: §9 の「本番鎖 `build_meta_dataset` 出力」を **Layer1 partial t6 と同一 `[period]`（`train_start=2023-04-01`・`test_end=2025-03-31`）**でオフライン完走させ、§7.10 の canonical c02 inner join 結果と **数値が一致するか**を確認する。
+
+1. **R2**: `artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003/20260421-102151/predictions.csv` を入力に、[`unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003.toml`](../../../configs/backtest/p44_stage2_high_n_cell/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003.toml) で **`build_meta_dataset`**（`--odds-snapshot t6`・`--partial-predictions-odds-fallback`）。**成果物**: `artifacts/meta_dataset/layer1_pure_prev_on/meta_dataset_c02_stage1_predictions_partial_t6_fb_20260424.csv`（**130493** 行・`summary.json` 参照）、`race_date` **2023-07-15〜2025-03-30** 帯は **80517** 行で、Layer1 partial t6 メタと **キー 100% 一致**（欠損キー 0）。
+2. **R3**: [`meta_model_t67_c02_stage1_predictions_partial_t6_v1w13_offline_20260424.toml`](../../../configs/backtest/meta_model_t67_c02_stage1_predictions_partial_t6_v1w13_offline_20260424.toml) → `artifacts/meta_model/meta_model_t67_c02_stage1_predictions_partial_t6_v1w13_offline_20260424/20260423-225402/`。
+
+**`run_meta.json` 要約**: `rows_scoped=80517`、`n_features=60`、`mean_mae≈0.552`、`mean_pr_auc≈0.302`（§7.10 の **canonical c02 matched** と同一。**理由は §7.12・H1**）。
+
+### 7.12 研究仮説と H1 検証（メタ行の恒等）
+
+**仮説 H1〜H4** の定義・**H1 の CSV 突合**（80517 行・共通列の差分なし）: [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](a2_prev_research_hypotheses_and_h1_verify_20260424.md)。
+
+- **要点**: `c02_meta_matched_layer1_partial80517_20260423.csv` と `meta_dataset_c02_stage1_predictions_partial_t6_fb_20260424.csv`（同一日窓）は **列集合一致**かつ **数値列は実質同一**（`pred_proba` 等の差分 0）。したがって §7.10 と §7.11 の `v1_w13` 指標一致は **入力メタ行が恒等**であることの帰結である。
+
+## 8. 単列 ablation（追加列を足す場合）
+
+本証跡の Stage1 差分は、すでに **`prev_position` / `prev_last_3f` / `prev_speed_nishida` の 3 列ブロック**の有無に相当する（`interval_days` は両鎖で利用）。**さらに 1 列ずつ**足す研究は [`feature-pipeline-leak-and-prev-race.md`](../../spec/feature-pipeline-leak-and-prev-race.md) §5・[`feature-selection-protocol.md`](../../spec/feature-selection-protocol.md) §8〜10 に従い、**別証跡 1 枚につき 1 列**とする。
+
+### 8.1 実走（2026-04-24・§8.5 正本外）
+
+実装: `get_feature_columns(..., include_prev_scalar_block=...)` / **`include_interval_days`**（既定 `true`）と **`include_prev_position` / `include_prev_last_3f` / `include_prev_speed_nishida`**（いずれも既定 `true`・`include_prev_scalar_block=true` のときのみ有効）および **`[model]`** の同名キー。単位は **(1) interval のみ**、**(2) `prev_k` パイロット列ブロック**（`prev1_position`〜等・**複数列**だが §8.1 優先 2 の実体として 1 本に集約）、**(3) 前走3列のみ**（`include_interval_days=false`・H8）、**(4) 1 列単位の除外**（H9〜H11: 各スカラー列を **1 本ずつ** off）、**(5) 負荷ブロック**（`include_burden=false`・**H12**）、**(6) Tier2 ブロック**（`tier2=false`・**H13**・`_TIER2_COLS` 除外）、**(7) クロスブロック追加**（`include_cross=true`・**H14**・`_CROSS_COLS` 追加）、**(8) 種牡馬 PiT 成績ブロック追加**（`include_sire_stats=true`・**H15**・`_SIRE_STATS_COLS` 追加）、**(9) 合成特徴ブロック**（`include_synthetic=true`・**H16**・`market_consensus` / `odds_deviation` は **Layer1 純粋＋禁止 JSON** で学習から **除外**されうる。実効は主に `weather_ord` / `running_style_ord` / `weight_per_distance` 等）、**(10) DM/TM マイニング**（`[run].include_mining_predictions=true` かつ `include_mining=true`・**H17**・`_MINING_COLS**。データ結合と学習列を **1 ablation** とみなす）、**(11) 条件マッチ拡張**（`[model].include_expanded=true`・**H18**・`_EXPANDED_STATS_COLS`・`[run].include_expanded_stats=true` は母艦と同型）。
+
+**共通スモーク窓**（§4 と同一 CLI）: `--train-start 2024-01-01` `--train-end 2024-08-31` `--test-start 2024-09-01` `--test-end 2025-03-31`。
+
+| 優先 | 内容 | TOML | `run_dir` | `mean_logloss_calibrated` | `decision` |
+| ---: | --- | --- | --- | --: | --- |
+| 1 | **`interval_days` のみ**（`include_prev_scalar_block=false`・前走ロードは ON） | [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_interval_only_20260424.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_interval_only_20260424.toml) | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_interval_only_smoke_20260424/20260423-223255/` | **≈0.2369** | FAIL |
+| 2 | **前走順位パイロット ON**（`include_prev_k_pilot=true`） | [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_prev_k_pilot_20260424.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_prev_k_pilot_20260424.toml) | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_prev_k_pilot_smoke_20260424/20260423-223909/` | **≈0.2339** | FAIL |
+| 3 | **前走3列のみ**（`include_prev_scalar_block=true`・`include_interval_days=false`・H8） | [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_prev3_no_interval_days_20260424.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_prev3_no_interval_days_20260424.toml) | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_prev3_no_interval_days_smoke_h8_prev3_no_interval_20260424/20260424-003119/` | **≈0.2356** | FAIL |
+| 4 | **`prev_speed_nishida` のみ学習から除外**（H9・他3列＋`interval_days` は維持） | [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_drop_prev_speed_nishida_20260424.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_drop_prev_speed_nishida_20260424.toml) | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_drop_prev_speed_nishida_smoke_h9_drop_prev_speed_nishida_20260424/20260424-004545/` | **≈0.2363** | FAIL |
+| 5 | **`prev_position` のみ学習から除外**（H10） | [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_drop_prev_position_20260424.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_drop_prev_position_20260424.toml) | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_drop_prev_position_smoke_h10_drop_prev_position_20260424/20260424-005651/` | **≈0.2372** | FAIL |
+| 6 | **`prev_last_3f` のみ学習から除外**（H11） | [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_drop_prev_last_3f_20260424.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_drop_prev_last_3f_20260424.toml) | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_drop_prev_last_3f_smoke_h11_drop_prev_last_3f_20260424/20260424-010243/` | **≈0.2352** | FAIL |
+| 7 | **負荷2列を学習から除外**（`include_burden=false`・H12） | [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_drop_burden_20260423.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_drop_burden_20260423.toml) | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_drop_burden_smoke_h12_drop_burden_20260423/20260424-012326/` | **≈0.2353** | FAIL |
+| 8 | **Tier2 ブロックを学習から除外**（`tier2=false`・H13） | [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_tier2_false_20260423.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_tier2_false_20260423.toml) | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_tier2_false_smoke_h13_tier2_false_20260423/20260424-013523/` | **≈0.2371** | FAIL |
+| 9 | **クロスブロックを学習に追加**（`include_cross=true`・H14） | [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_cross_true_20260423.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_cross_true_20260423.toml) | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_cross_true_smoke_h14_cross_true_20260423/20260424-014517/` | **≈0.2351** | FAIL |
+| 10 | **種牡馬 PiT 成績を学習に追加**（`include_sire_stats=true`・H15） | [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_sire_stats_true_20260423.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_sire_stats_true_20260423.toml) | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_sire_stats_true_smoke_h15_sire_stats_true_20260423/20260424-102408/` | **≈0.2347** | FAIL |
+| 11 | **合成特徴ブロックを学習列プールに追加**（`include_synthetic=true`・H16・市場系2列は禁止JSONで学習外） | [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_synthetic_true_20260424.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_synthetic_true_20260424.toml) | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_synthetic_true_smoke_h16_synthetic_true_20260424/20260424-104220/` | **≈0.2207** | PASS |
+| 12 | **DM/TM マイニング予測を結合し学習列に追加**（`include_mining_predictions`+`include_mining`・H17） | [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_mining_true_20260424.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_mining_true_20260424.toml) | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_mining_true_smoke_h17_mining_true_20260424/20260424-105255/` | **≈0.2282** | FAIL |
+| 13 | **条件マッチ拡張特徴を学習列に含める**（`include_expanded=true`・H18） | [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_expanded_true_20260424.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_expanded_true_20260424.toml) | `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_expanded_true_smoke_h18_expanded_true_20260424/20260424-110824/` | **≈0.2352** | FAIL |
+
+**対照（§4・同一窓・前走 3 列ブロック ON・パイロット無し）**: `mean_logloss_calibrated≈0.2348`（`layer1_pure_lane_reference_full_dataset_prev_on_r1_smoke_prev_on_20260423/20260423-204400/`）。
+
+- **解釈**: **interval のみ**は対照より **悪化**（0.2348 → 0.2369）。**`prev_k` パイロット**は対照より **わずかに改善**（0.2348 → 0.2339）だが **`decision` はいずれも FAIL**。**`interval_days` を外して前走3列だけ**（H8）は対照より **わずかに悪化**（0.2348 → 0.2356）— `interval_days` は **3 列と冗長ではない**。**単列除外**（H9〜H11）はいずれも対照より **悪化**（H9: 0.2363、H10: 0.2372、H11: 0.2352・いずれも `n_features=55`）— **いずれの列も冗長ではない**読み（詳細は [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](a2_prev_research_hypotheses_and_h1_verify_20260424.md) §3.5〜§3.7）。**負荷ブロック除外**（H12・`n_features=54`）も対照より **わずかに悪化**（0.2348 → 0.2353）— **前走スカラーと独立に寄与**する読み（[`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](a2_prev_research_hypotheses_and_h1_verify_20260424.md) §3.8）。**Tier2 除外**（H13・`n_features=38`）は対照より **悪化**（0.2348 → 0.2371）— **Tier2 は冗長ではない**読み（同証跡 §3.9）。**クロス追加**（H14・`n_features=62`）は対照より **わずかに悪化**（0.2348 → 0.2351）— この窓では **校正 logloss の明確な改善は見られない**（同証跡 §3.10）。**種牡 PiT 成績追加**（H15・`n_features=63`）は対照より **わずかに改善**（0.2348 → 0.2347）が **差は極小**・`decision` は **FAIL**（同証跡 §3.11・§8.5）。**合成ブロック ON**（H16・`include_synthetic=true`・`n_features=59`、禁止下で市場系2列は学習外）は対照より **大きく改善**（0.2348 → 0.2207）し **同窓 `decision` は PASS**（同証跡 §3.12）。**正本への `include_synthetic` 採用**は §8.5（再検討トリガー・合議）と **フル期間追試**を待つ。**マイニング予測結合 + `include_mining`**（H17・`n_features=61`）は対照より **改善**（0.2348 → 0.2282）だが **`decision` は FAIL**（同証跡 §3.13）。正本の **`include_mining_predictions` / `include_mining` は当面変更しない**（データ経路・採否は §8.5）。**`include_expanded=true`**（H18・`n_features=67`）は対照より **わずかに悪化**（0.2348 → 0.2352）— 仕様コメント（逆効果の可能性）と整合（同証跡 §3.14）。§8.5 どおり **前走を正本にマージする**判断は本表だけでは行わない。
+- **注（H6/H7・2026-04-24）**: 同一窓で **`seed=43`**（§3.2）および **`seed=41`**（§3.3）の各 3 本再実走でも、校正 logloss は **prev_k が最小・3 列対照が中間・interval のみが最大**で順序が反転しない（数値は同証跡 §3.2〜§3.3）。§8.1 表の **`seed=42`** と合わせ **41・42・43 で安定**。
+
+## 8.5 採否決定（推奨手続に基づく確定・2026-04-24）
+
+本証跡の数値（§5〜§7.10）と [`feature-selection-protocol.md`](../../spec/feature-selection-protocol.md) §3.1・§8〜10、[`methodology-and-metrics.md`](../../spec/methodology-and-metrics.md) を前提に、**当面の正本・週次の扱い**を次のとおり **確定**する（合議の代理記録として本節を正本とする）。
+
+| 項目 | 決定 | 根拠（要約） |
+| ---- | ---- | ------------ |
+| **Stage1 本番近似 TOML** [`layer1_pure_lane_reference_prefer_full_dataset.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset.toml) | **`include_previous_features` は `false` のまま維持**（前走スカラー ON を **マージしない**） | logloss は改善（§6）するが **`decision` は FAIL** のまま。単一指標のみでの正本変更はプロトコル上避ける。 |
+| **研究用 TOML** [`layer1_pure_lane_reference_prefer_full_dataset_prev_on.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on.toml) | **継続利用**（再検証・§8.1 ablation の母艦） | 正本と差分が 1 ファイルに閉じている。 |
+| **メタ第2段・週次 `input_path`** | **c02 正本メタ鎖（`v1_w13` + 既存 CSV）を維持** | Layer1 純粋派生メタは §7.9〜§7.10 で **契約比較に限り有効**。メタ指標は窓依存のため **Stage1 採否の代理としない**。 |
+| **次の優先作業** | **(1) 新週到達後の P0**（[`execution-backlog.md`](../../guide/execution-backlog.md) P0-A / P0-B.1）**(2) §8.1 の追加 ablation**（**優先1〜3・H8〜H18** まで実施済み・**H16** 行 11・**H17** 行 12・**H18** `include_expanded` 行 13。以降は **新仮説**ごとに 1 証跡 1 操作原則）**(3) メタ鎖の深掘り**（§7.12・H1〜H4 まで実施済み。追加は採否ゲート外） | 運用ゲートを先に満たし、特徴追加は ablation 手続の後にのみ正本へ載せる。 |
+
+**再検討トリガー**: Stage1 で **`decision` 合格ライン**に到達した再計測が証跡に記録されたとき、または別途合議で本節を明示的に差し替えるとき。
+
+## 9. 次手（残り・本番寄せ）
+
+1. **本番主レーンとの横並び**: §7.8〜§7.11 は **実施済み**（§7.11: c02 Stage1 由来 `build_meta_dataset` partial t6 → `v1_w13`）。残りは **別契約の明示固定**や **新仮説の ablation**（[`layer1-decision-layer-spec.md`](../../spec/layer1-decision-layer-spec.md) §4.4・§8.1）。
+2. **採否**: §8.5 に従い、**正本 TOML は当面変更しない**。メタ・執行は引き続き **別ゲート**（[`methodology-and-metrics.md`](../../spec/methodology-and-metrics.md)）。
+3. **正本マージ**: §8.5の再検討トリガー満たすまで、**§8.5 の表を上回る変更は行わない**（研究用 `_prev_on` は維持）。
+
+## 10. 改訂履歴
+
+| 日付 | 内容 |
+| ---- | ---- |
+| 2026-04-24 | §7.12: 研究仮説 H1〜H4 と H1 CSV 突合（[`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](a2_prev_research_hypotheses_and_h1_verify_20260424.md)） |
+| 2026-04-24 | §7.11・§8.1 実走（`include_prev_scalar_block`・c02 Stage1 メタ鎖・スモーク ablation）。`features.py` / `model.py` / `profitability_runner` にフラグ追加 |
+| 2026-04-24 | **§8.5 採否決定**: 正本 `prefer_full_dataset` は前走 OFF 維持・週次メタは c02 維持・優先順位を固定。§9 を整合 |
+| 2026-04-24 | §7.10: 80517 行で c02 vs Layer1 メタ列の `v1_w13` 同一窓比較。§7.8 表・§8.1 キュー・§9。`layer1-decision-layer-spec` §4.4 と相互参照 |
+| 2026-04-24 | §8.1 行 3（H8・`include_interval_days=false`）・§8.5「次の優先作業」を **既定 ablation プール完了** に更新 |
+| 2026-04-24 | §8.1 行 4（H9・`include_prev_speed_nishida=false`）・`get_feature_columns` 1 列単位スイッチ（`features.py` / `model.py` / `profitability_runner`） |
+| 2026-04-24 | §8.1 行 5〜6（H10・`include_prev_position=false` / H11・`include_prev_last_3f=false`）・§8.5「次の優先作業」 |
+| 2026-04-24 | `execution-backlog`「P0 以外の前進キュー」**棚卸し**（仕様横断。初回メモは H11 区切り・同日一括前進で **H18** まで拡張）をバックログに記録 |
+| 2026-04-23 | §8.1 行 7（**H12**・`include_burden=false`）・§8.5「次の優先作業」。仮説表は [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](a2_prev_research_hypotheses_and_h1_verify_20260424.md) |
+| 2026-04-23 | §8.1 行 8（**H13**・`tier2=false`）・§8.5「次の優先作業」 |
+| 2026-04-23 | §8.1 行 9（**H14**・`include_cross=true`）・§8.5「次の優先作業」 |
+| 2026-04-24 | §8.1 行 10（**H15**・`include_sire_stats=true`）・§8.5「次の優先作業」 |
+| 2026-04-24 | §8.1 行 11（**H16**・`include_synthetic=true`）・§8.5「次の優先作業」 |
+| 2026-04-24 | §8.1 行 12（**H17**・マイニング結合+`include_mining`）・§8.5「次の優先作業」 |
+| 2026-04-24 | §8.1 行 13（**H18**・`include_expanded=true`）・§8.5「次の優先作業」 |
+| 2026-04-23 | §7.9: c02 メタを Layer1 strict 窓キーに inner join し `rows_scoped=12381` で `v1_w13` オフライン。§7.8 表・§9 次手を更新 |
+| 2026-04-23 | §7.8: 本番 c02 メタ CSV ベースライン（`v1_w13_offline_baseline_compare`）と §7.7 横並び表を追記 |
+| 2026-04-23 | §7.7: `meta_model_t67_*_v1w13_clone`（本番 `v1_w13` 相当・embedding ON）を追記 |
+| 2026-04-23 | §7.6: partial t6 補完で 80517 行の R2/R3（`meta_model_layer1_pure_prev_{on,off}_longwf_partial_t6`）を追記。§9 次手を更新 |
+| 2026-04-23 | §7〜§9: R2/R3 メタ鎖プローブ・単列 ablation の位置づけ・次手を追記 |
+| 2026-04-23 | 初版（TOML・スモーク・フル期間 R1・対照表） |

@@ -1709,6 +1709,11 @@ def build_backtest_dataframe(
     出走馬データに払戻・前走・MV 統計を結合し、
     リーク防止済みの分析用 DataFrame を返す。
 
+    ``include_optional_joins`` は **談話評価・構造化コメント**の結合のみを制御する。
+    条件マッチ拡張統計・血統・コース物理・マイニング予測は、それぞれの
+    ``include_expanded_stats`` / ``include_bloodline_features`` / ``include_course_features`` /
+    ``include_mining_predictions`` に従い、``include_optional_joins`` とは独立に結合する。
+
     Returns:
         バックテスト用の統合 DataFrame.
     """
@@ -1774,34 +1779,34 @@ def build_backtest_dataframe(
             )
             df = df.merge(comment_features, on=["race_id", "horse_number"], how="left")
 
-        # 8. Phase 2.9: 条件マッチ拡張統計の結合
-        if include_expanded_stats:
-            expanded = load_expanded_stats(
-                start_date=start_date,
-                end_date=end_date,
-                statement_timeout_ms=statement_timeout_ms,
-            )
-            df = df.merge(expanded, on=["race_id", "horse_cd"], how="left")
+    # 8. Phase 2.9: 条件マッチ拡張統計の結合 (`include_optional_joins` とは独立)
+    if include_expanded_stats:
+        expanded = load_expanded_stats(
+            start_date=start_date,
+            end_date=end_date,
+            statement_timeout_ms=statement_timeout_ms,
+        )
+        df = df.merge(expanded, on=["race_id", "horse_cd"], how="left")
 
-        # 9. Phase 2.9: 血統コードの結合
-        if include_bloodline_features:
-            blood = load_bloodline(
-                start_date=start_date,
-                end_date=end_date,
-                statement_timeout_ms=statement_timeout_ms,
-            )
-            df = df.merge(blood, on=["race_id", "horse_cd"], how="left")
+    # 9. Phase 2.9: 血統コードの結合
+    if include_bloodline_features:
+        blood = load_bloodline(
+            start_date=start_date,
+            end_date=end_date,
+            statement_timeout_ms=statement_timeout_ms,
+        )
+        df = df.merge(blood, on=["race_id", "horse_cd"], how="left")
 
-        # 9.1. Phase B: 種牡馬 PiT 月次累積成績の結合
-        if include_sire_stats and include_bloodline_features:
-            sire_stats = load_sire_pit_stats(
-                end_date=end_date,
-                statement_timeout_ms=statement_timeout_ms,
-            )
-            df = merge_sire_features(df, sire_stats)
+    # 9.1. Phase B: 種牡馬 PiT 月次累積成績の結合
+    if include_sire_stats and include_bloodline_features:
+        sire_stats = load_sire_pit_stats(
+            end_date=end_date,
+            statement_timeout_ms=statement_timeout_ms,
+        )
+        df = merge_sire_features(df, sire_stats)
 
     # 9.5. DM/TM マイニング予測の結合
-    if include_optional_joins and include_mining_predictions:
+    if include_mining_predictions:
         dm = load_dm_mining_predictions(
             start_date=start_date,
             end_date=end_date,
@@ -1837,7 +1842,7 @@ def build_backtest_dataframe(
         df = df.drop(columns=["target_race_date"], errors="ignore")
 
     # 11. Tier 2-4: コース物理特性の結合
-    if include_optional_joins and include_course_features:
+    if include_course_features:
         courses = load_courses(statement_timeout_ms=statement_timeout_ms)
         df = df.merge(courses, on=["course_cd", "track_cd", "distance"], how="left")
 

@@ -1,0 +1,62 @@
+{
+  "run_name": "layer1_pure_lane_reference_r1_fullperiod_20260423",
+  "seed": 42,
+  "period": {
+    "train_start": "2023-04-01",
+    "train_end": "2024-10-31",
+    "test_start": "2025-01-01",
+    "test_end": "2025-03-31",
+    "fold_size_days": 21
+  },
+  "mode": "odds_time_series_dependent",
+  "started_at": "2026-04-23T18:57:10.002638",
+  "finished_at": "2026-04-23T18:57:17.573453",
+  "config_path": "configs/backtest/layer1_pure_lane_reference.toml",
+  "decision": "FAIL",
+  "reasons": [
+    "ROI不足: 0.755 < 1.030",
+    "3%劣化時ROI不足: 0.755 < 1.000"
+  ],
+  "estimated_live_alpha": 0.9,
+  "break_even_alpha": null,
+  "safety_margin_alpha": null,
+  "top_features": {
+    "te_jockey_cd": 267.6666666666667,
+    "te_trainer_cd": 264.44444444444446,
+    "interval_days": 231.66666666666666,
+    "burden_ratio": 167.11111111111111,
+    "horse_age": 128.44444444444446,
+    "body_weight": 128.22222222222223,
+    "starter_count": 119.44444444444444,
+    "distance": 105.66666666666667,
+    "impost_weight": 70.66666666666667,
+    "horse_number": 69.77777777777777
+  },
+  "roi_proxy_weighting": {
+    "mode": "none",
+    "max_odds_clip": 30.0,
+    "normalize_weights": true
+  },
+  "ranking_aux": {
+    "mode": "none",
+    "weight": 0.0
+  },
+  "diverse_leg_logloss_mean": {},
+  "diverse_leg_roi_at_best_scenario": null,
+  "diverse_meta_coef_mean": {},
+  "diverse_meta_intercept_mean": null,
+  "regime_decision": {
+    "enabled": false
+  },
+  "strategy_scenario_grid": {
+    "bet_types": [
+      "win"
+    ],
+    "ev_thresholds": [
+      0.3
+    ],
+    "odds_slippage_rates": [
+      0.03
+    ]
+  }
+}

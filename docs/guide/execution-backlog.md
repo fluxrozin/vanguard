@@ -2,11 +2,11 @@
 
 ## 今週の優先タスク
 
-本書は実行順と完了条件の正本とする。背景方針は `docs/guide/strategy-and-roadmap.md`、運用手順の詳細は `docs/guide/operations-guide.md` を参照すること。**Layer1 純粋レーン**（Meta/Decision 境界・`layer1_pure`・禁止列 JSON・棚卸し手順）の正本は [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md)（補助: `scripts/dump_layer1_feature_inventory.py`、既定禁止リスト `configs/layer1_pure/banned_feature_columns.json`、編集テンプレ `configs/layer1_pure/banned_feature_columns.template.json`）。
+本書は実行順と完了条件の正本とする。背景方針は `docs/guide/strategy-and-roadmap.md`、運用手順の詳細は `docs/guide/operations-guide.md` を参照すること。**Layer1 純粋レーン**（Meta/Decision 境界・`layer1_pure`・禁止列 JSON・棚卸し手順）の正本は [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md)（補助: `scripts/dump_layer1_feature_inventory.py`（`uv run task analysis:dump-layer1-feature-inventory`、`--layer1-pure` で学習列に揃える）、既定禁止リスト・テンプレ `configs/layer1_pure/banned_feature_columns*.json`、参照 TOML `configs/backtest/layer1_pure_lane_reference.toml`、Decision 行スキーマ・v0 ビルド `src/vanguard/analysis/decision_contract.py` / `decision_dataset.py`（`uv run task analysis:build-decision-dataset-schema`、`scripts/build_decision_dataset.py --predictions-path ... --output-path ... [--join-odds-snapshot t6]`）、学習スタブ `decision_stub_train.py`（`uv run task analysis:train-decision-stub -- --dataset-path ...`））。
 
 ### メインエンジニアリング軸（Layer1 / Decision）
 
-**優先リソースの正本**は **Layer1（能力）と Decision（買い判断）の分離**（[`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md) **§1.1**）とする。着手の目安は次のとおりである。(a) 禁止 JSON の棚卸し・`layer1_pure=true` 検証ランで学習列を固定する。(b) Decision のデータ契約（§3）と実装境界を evidence に起こしてからコードへ進む。(c) Meta 入力に市場列を増やす場合は仕様 §2 と矛盾しないことを合議する。
+**優先リソースの正本**は **Layer1（能力）と Decision（買い判断）の分離**（[`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md) **§1.1**）とする。着手の目安は次のとおりである。(a) 禁止 JSON の棚卸し・`layer1_pure=true` 検証ランで学習列を固定する。(b) Decision のデータ契約（§3）と実装境界を evidence に起こしてからコードへ進む。(c) Meta 入力に市場列を増やす場合は仕様 §3 と [`meta_market_column_boundary_20260423.md`](../analysis/evidence/meta_market_column_boundary_20260423.md) のチェックリストで合議する。
 
 下記 **ワークストリーム A**（特徴・本番近似メタ）は **本主軸を侵害しない（リーク・目的関数の混線を増やさない）範囲**での検証・運用鎖とする。
 
@@ -15,6 +15,11 @@
 **正本**: [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md) §8.5、[`feature-selection-protocol.md`](../spec/feature-selection-protocol.md) §10。おすすめの順序は次のとおりである。(1) 新週は本書 P0-A / P0-B.1（データ到達・`test_end`・strict 確定オッズ）を先に片付ける。(2) Stage1 またはメタ入力列を変えるときは `feature-selection-protocol.md` §8〜10 と [`p45_step4_adoption_checklist.md`](../analysis/evidence/p45_step4_adoption_checklist.md) §H を参照し、`profitability_runner` → `build_meta_dataset` → `analysis:meta-model-run` の鎖で版を揃える。(3) 列単位の本番近似 ablation が必要なら本書「詳細実験コマンド索引」の `analysis:p44-ablation-meta-chain` と [`methodology-and-metrics.md`](../spec/methodology-and-metrics.md) §5.3.2。(4) 多週 shadow は設定変更後・新週初回・調査時に限定する（`operations-guide.md` §3.6）。
 
 - **注（待機中・2026-04-23）**: (3) のメタ鎖 fair 本走（`n_jobs=11`）・A0 同梱 12 本完走・フェーズ 0 棚卸し、および (4) **多週 shadow 軽量**（`2026w06`〜`w14`・`shadow_comparison/runs/20260423_2026w06_w14_judgment`）の記録は [`p51_workstream_a_ops_rerun_20260423.md`](../analysis/evidence/p51_workstream_a_ops_rerun_20260423.md) §3.2。次の正攻法は **(1) 新週到達後 P0**。(4) の **ゲート込み**（`--run-weekly-summary` 等）は必要時のみ `operations-guide.md` §3.6.3。
+- **注（2026-04-24）**: ワークストリーム A の **Layer1 純粋レーン本番近似 DataFrame** について、`include_optional_joins` と拡張統計・血統・コース等の結合を切り離した修正と、フル期間 R1 再採（列 73・`mean_logloss_calibrated≈0.2369`）は [`a2_optional_joins_and_missing_cols_trace_20260424.md`](../analysis/evidence/a2_optional_joins_and_missing_cols_trace_20260424.md) および [`p51_workstream_a_ops_rerun_20260423.md`](../analysis/evidence/p51_workstream_a_ops_rerun_20260423.md) **§3.4.2** を正本とする。A2 仮説 1/3/5 の個別証跡は同ディレクトリの `a2_hypothesis*_20260424.md`。
+- **注（2026-04-23）**: **`include_previous_features=true`**（前走スカラー最小セット）のフル期間 R1・メタ鎖（§7: strict / partial long / **`v1_w13` クローン** / **c02 正本ベースライン** `v1_w13_offline_baseline_compare` / **同一キー c02** §7.9 / **80517 行同一窓** §7.10）は [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md)・`p51_workstream_a_ops_rerun` **§3.4.3**（§7.8〜§7.10 横並び）。
+- **注（2026-04-24）**: 上記前走 ON ラインの **正本マージ判断**は [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) **§8.5**（**`layer1_pure_lane_reference_prefer_full_dataset.toml` は当面 `include_previous_features=false`・週次メタ入力は c02 維持**）。**最優先は P0**（新週到達後）。**P0 待機中**の研究前進は本書 **「P0 以外の前進キュー」**（A2 の **§8.1 既定プール＋H8〜H18**（前走3列単列除外・**H12** 負荷・**H13** Tier2・**H14** クロス・**H15** 種牡 PiT・**H16** 合成 `include_synthetic`・**H17** マイニング・**H18** `include_expanded`）まで記録済み。以降は [`feature-selection-protocol.md`](../spec/feature-selection-protocol.md) §6 の **新仮説** ablation のみ）。
+- **注（2026-04-24）**: §8.1 実走（`[model].include_prev_scalar_block`・`prev_k` パイロット TOML）および **§7.11**（c02 Stage1 `predictions` から `build_meta_dataset` partial t6 → `v1_w13`）は同証跡に記録。コード: `features.py` / `model.py` / `profitability_runner.py`。
+- **注（2026-04-24）**: 研究仮説 **H1〜H18**（H5: `has_prev_scalar` 除去は logloss 悪化・非採用。H6/H7: `seed=43` / `41` で §8.1 順序再現。H8: `include_interval_days=false` は対照より logloss わずかに悪化。H9〜H11: 前走スカラー **`prev_speed_nishida` / `prev_position` / `prev_last_3f` の単独除外**はいずれも対照より悪化。**H12**: **`include_burden=false`** も対照より logloss **わずかに悪化**。**H13**: **`tier2=false`** は対照より logloss **悪化**。**H14**: **`include_cross=true`** は対照より logloss **わずかに悪化**。**H15**: **`include_sire_stats=true`** は対照より logloss **わずかに改善**（`decision` **FAIL**）。**H16**: **`include_synthetic=true`**（禁止列下で市場系2列は学習外）は対照より logloss **大改善**（`decision` **PASS**）・**正本差し替えは §8.5 別プロセス**）。**H17**: **マイニング結合+`include_mining`** は対照より logloss **改善**（`decision` **FAIL**）。**H18**: **`include_expanded=true`** は対照より logloss **わずかに悪化**（`decision` **FAIL**））と **H1 の CSV 突合**: [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md)・[`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) §7.12。
 
 ### 運用ポリシー（新週到達とバックテスト）
 
@@ -23,6 +28,42 @@
 - **新週以外の検証**: 仕様比較・採否・感度・格子は **`profitability_runner`、感度バッチ、walk-forward、必要時のみの多週 shadow** など**バックテスト系**を主とする（`operations-guide.md` §3.6・本書「詳細実験コマンド索引」）。
 - **`recommended_action != stop`**: 運用を継続する限り、**データが進んだ各新週**の P0 結果で `stop` への連鎖がないことを確認する。新週未到達週に「監査のためだけに週次パイプラインを必須」とはしない。
 - 変更後は `uv run task quality` を実行すること
+
+### P0 以外の前進キュー（P0 待機中に進められるもの・2026-04-24）
+
+**週次パイプライン（P0-A / P0-B.1）や新週 `confirmed_odds` の延長は本節の対象外**とする。それ以外でキューに残っていた横断作業のうち、次を **同期済み**と記録する。**進行順**は下記 **チェックリスト（1→2→3）** に従うこと。
+
+| 領域 | 状態 | 正本・次手 |
+| ---- | ---- | ---------- |
+| A2 前走 ON 研究 | **H1〜H18** まで証跡化（§8.1 表・H8〜**H18**） | [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md)。**次**: **新仮説**に基づく ablation（[`feature-selection-protocol.md`](../spec/feature-selection-protocol.md) §6）または **P0** |
+| 仕様横断 | **棚卸し完了（2026-04-24）** — `layer1-decision-layer-spec` §4.4、`feature-selection-protocol` §4.2・§8 項 5、`strategy-and-roadmap`、`results-history` §6.15、`p51_workstream` §3.4.4、`future-work-track` §8.5、`p51_p5_1` §8 が **H1〜H18** を指すよう整合（**2026-04-24** H18 追記） | 変更時のみ差分更新 |
+| P1〜P3・P2-7 Step5 | 既存「残課題」節のとおり。オンデマンド | 変更時のみ evidence 更新 |
+
+**棚卸しメモ（P0 外・本節の範囲）**: **(1) A2** は §8.1 行 1〜13 および H1〜H18 の研究正本で完結。**(2) 仕様横断**は上表のリンク集合で相互参照可能な状態とした（新週 P0 には依存しない）。**(3) P1〜P3** は新週到達・運用監査（P0/P1）と切り離し、**着手はオンデマンド**。
+
+#### 進行順チェックリスト（本キューの正本）
+
+1. **A2 前走 ON 研究**（上表 1 行目）— **完了**（H1〜H18・§8.1 行1〜13）。
+2. **仕様横断**（上表 2 行目）— **完了**（2026-04-24 棚卸し・索引 H1〜H18 整合（**2026-04-24** H18 含む））。
+3. **P1〜P3・P2-7 Step5**（上表 3 行目）— **オンデマンド**（本書「残課題」・インシデント・設定変更駆動。**空実行は不要**）。
+
+**2026-04-24 時点**: 1〜2 は満た済み。3 は**待機**（次の着手トリガは **P0** または **新仮説 ablation**）。上表に行を増やすときは本チェックリストの番号と整合させること。
+
+### P0 以外タスク（本書全体・推奨着手順）
+
+上記 **進行順チェックリスト 1〜2** を満たしたあと、**新週 P0 に依存しない**作業を進めるときの **目安順**である（上から安全に着手しやすい）。**必須の週次ゲートではない**。
+
+1. **新仮説 ablation**（Layer1 純粋・前走 ON 研究レーン）: [`feature-selection-protocol.md`](../spec/feature-selection-protocol.md) §6。仮説・数値の正本は [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md)、採否は [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) **§8.5**。**着手条件**: 仮説を一文で固定し、§8.1 と同一手続（TOML 差分・スモーク窓）でよいと判断したとき。
+2. **フェーズ0棚卸しの再実行**（特徴パイプライン変更時のみ）: `uv run task analysis:report-feature-inventory-loader-gap`（[`feature-selection-protocol.md`](../spec/feature-selection-protocol.md) §2.1）。**着手条件**: `data_loader` / `loader_merged_column_sets.py` / `get_feature_columns()` のいずれかを変えた **同一 PR または直後のコミット**。
+3. **P3 任意検証**（開催日カード前半 vs 後半）: [`race_number_intraday_performance_verification_plan_20260422.md`](../analysis/evidence/race_number_intraday_performance_verification_plan_20260422.md)。**着手条件**: DB と `predictions.csv` が揃い、分析目的が明確なとき（本番週次と混同しない）。
+4. **T6-10 順4〜6**（FT / NODE / TabNet ペア脚）: [`p51_t6_10_pair_leg_screening_runs_20260423.md`](../analysis/evidence/p51_t6_10_pair_leg_screening_runs_20260423.md) §5 **当面保留**。再開は主軸に余白ができたときに合議。
+5. **P1〜P3 本線・P2-7 Step5 の運用追記**: 本書「残課題」および **新週到達後の P0/P1**。空実行はしない（上記チェックリスト 3 行目と同趣旨）。
+
+**正本の位置づけ**: ワークストリーム A の狭いキュー（上表）は **完了済み**である。本節は **次に何を「P0 以外」で取り得るか**の索引であり、**すべてを毎回回すものではない**。
+
+**2026-04-24 一括前進（本節 1〜5）**: **(1) 新仮説**として **H18**（`include_expanded`・[`a2_prev_research_...`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) §3.14・[`a2_prev_scalars_...`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 13）を実走・文書同期。**(2) 特徴パイプライン無変更**のもと **`analysis:report-feature-inventory-loader-gap` を再実行**し `artifacts/feature_exploration/p45_*.csv` を更新（差分追跡用）。**(3) P3**（開催日カード検証）の主集計は [`race_number_intraday_verification_results_20260422.md`](../analysis/evidence/race_number_intraday_verification_results_20260422.md) §5.8 等で **§0 拡張まで完了**（[`race_number_intraday_performance_verification_plan_20260422.md`](../analysis/evidence/race_number_intraday_performance_verification_plan_20260422.md) §0）。**空再実行は不要**。**(4) T6-10**は証跡どおり **当面保留**。**(5) P1〜P3 本線**は **オンデマンド**（変更なし）。
+
+**2026-04-24 照合（本節 1〜5・漏れ確認）**: 上記 1〜5 を**欠落なく**突き合わせた。**(1)** H18 まで文書・実走済み。**(2)** `uv run task analysis:report-feature-inventory-loader-gap` を **再実行**（当日・終了コード 0・`p45_feature_inventory_vs_loader_all_tables.csv` 等を更新）。**(3)** P3 は主集計・§0 拡張が既存証跡で完結のため**追加作業なし**。**(4)** T6-10 は**保留**（合議まで着手しない）。**(5)** 本線追記は**新週 P0 到達後**等のトリガ待ち（空実行はしない）。**→ 着手可能な P0 外待ちは消化済み**；次は **新仮説**（本節 推奨着手順 1）または **P0**（新週到達後）。
 
 ### 開発スピード優先の本番デプロイ（週次監査の省略）
 
@@ -75,16 +116,20 @@ uv run task analysis:check-weekly-operation-status -- \
   --no-fail-on-check
 ```
 
+- **補助スクリプト（データ到達後）**: [`scripts/ops/p0a_w17_when_ready.sh`](../../scripts/ops/p0a_w17_when_ready.sh) — リポジトリルートで `CONFIRMED_ODDS=<strict export の CSV>` を渡して実行（既定 `WEEK_LABEL=2026w17`。週が変わる場合は上書き）。
+
 #### P0-B.2 rollback / 推奨アクション記録（手動追記）
 
-| 記録日     | week_label | recommended_action | rollback_reason          | status | メモ                                                                                                                                    |
-| ---------- | ---------- | ------------------ | ------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-04-04 | 2026w13    | shrink             | rollback_roi_streak_warn | warn   | progress.json 由来。補正 NaN 週あり                                                                                                     |
-| 2026-04-07 | 2026w14    | shrink             | rollback_roi_streak_warn | warn   | P0-A 完了。補正 NaN。`overall_ok=false`（drift NG・件数低位）                                                                           |
-| 2026-04-07 | 2026w14    | shrink             | rollback_roi_streak_warn | warn   | P0-B 継続監視。`stop` 非再発を確認                                                                                                      |
-| 2026-04-11 | 2026w14    | shrink             | rollback_roi_streak_warn | warn   | 待機中再スナップショット。`stop` ではない                                                                                               |
-| 2026-04-16 | 2026w15    | shrink             | rollback_roi_streak_warn | warn   | P0-A 実施。`overall_ok=true`。確定オッズ strict・欠損 0                                                                                 |
-| 2026-04-21 | 2026w16    | continue           | rollback_status_ok       | ok     | P0-A。`test_end` 延長〜 Stage1（c02・stepe）・メタ CSV・strict 確定オッズ・週次一巡。`check-weekly-operation-status`: `overall_ok=true` |
+| 記録日     | week_label | recommended_action | rollback_reason          | status  | メモ                                                                                                                                                                                                                                                                                                                        |
+| ---------- | ---------- | ------------------ | ------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-04-04 | 2026w13    | shrink             | rollback_roi_streak_warn | warn    | progress.json 由来。補正 NaN 週あり                                                                                                                                                                                                                                                                                         |
+| 2026-04-07 | 2026w14    | shrink             | rollback_roi_streak_warn | warn    | P0-A 完了。補正 NaN。`overall_ok=false`（drift NG・件数低位）                                                                                                                                                                                                                                                               |
+| 2026-04-07 | 2026w14    | shrink             | rollback_roi_streak_warn | warn    | P0-B 継続監視。`stop` 非再発を確認                                                                                                                                                                                                                                                                                          |
+| 2026-04-11 | 2026w14    | shrink             | rollback_roi_streak_warn | warn    | 待機中再スナップショット。`stop` ではない                                                                                                                                                                                                                                                                                   |
+| 2026-04-16 | 2026w15    | shrink             | rollback_roi_streak_warn | warn    | P0-A 実施。`overall_ok=true`。確定オッズ strict・欠損 0                                                                                                                                                                                                                                                                     |
+| 2026-04-21 | 2026w16    | continue           | rollback_status_ok       | ok      | P0-A。`test_end` 延長〜 Stage1（c02・stepe）・メタ CSV・strict 確定オッズ・週次一巡。`check-weekly-operation-status`: `overall_ok=true`                                                                                                                                                                                     |
+| 2026-04-23 | 2026w17    | —                  | —                        | pending | `progress.json` に **2026w17 未登録**。`check-weekly-operation-status --week-label 2026w17` は `ValueError: 指定週が見つからない`。P0-A は **`[period].test_end` を週末まで延長**・c02 `predictions` に対する **strict 確定オッズ再 export**・`run-weekly-pipeline` で `mvp_weekly/2026w17*.json` 生成後（P0-B.1 テンプレ） |
+| 2026-04-24 | 2026w16    | continue           | rollback_status_ok       | ok      | 新週未到達の待機中に **前週成果物の再確認**。`mvp_weekly/2026w16.json`: `operation_recommendation.action=continue`・`reason=cf_drift_status_ok`・`cf_drift_status=ok`。`progress.json`: `latest_rollback_reason=rollback_status_ok`。次週実行は `scripts/ops/p0a_w17_when_ready.sh`（`CONFIRMED_ODDS` 要設定）              |
 
 P0-A 実施記録（2026w14・2026w15）と 2026w14 運用フォロー記録は本書末尾「詳細実施ログ」に移動した。
 

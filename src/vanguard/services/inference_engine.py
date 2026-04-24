@@ -3,6 +3,8 @@
 保存済み Stage 1 ツリー分類器 (LightGBM または XGBoost、`predict_proba` 互換) をロードし、
 `stage1_tree_ensemble.json` がある場合は LGBM / CatBoost / XGBoost を同一重みでブレンドしてから
 キャリブレーション・補助 rank ブレンドに渡す。prediction_service から呼ばれ、(horse_number, pred_proba) を返す。
+補助 ranker は ``stage1_feature_columns.json`` の列名順と **完全一致** しない場合はロード時にブレンドを無効化する。
+(列数のみ一致では不十分。)
 """
 
 from __future__ import annotations
@@ -81,6 +83,36 @@ class _InferenceEngineState:
         self.xgboost_model = xgboost_model
 
 
+def _lgbm_sklearn_feature_names(est: Any) -> list[str] | None:
+    """LightGBM sklearn 推定器の学習時特徴名を返す (取得できなければ None)."""
+    boost = getattr(est, "booster_", None)
+    if boost is not None:
+        try:
+            raw = boost.feature_name()
+            if isinstance(raw, list) and raw and all(isinstance(n, str) for n in raw):
+                return [str(n) for n in raw]
+        except Exception:
+            pass
+    names = getattr(est, "feature_names_in_", None)
+    if names is not None:
+        return [str(x) for x in list(names)]
+    return None
+
+
+def _ranking_ranker_aligns_stored_features(ranker: Any, feature_columns: list[str]) -> bool:
+    """補助 ranker が分類器と同一の特徴列順で学習されているか."""
+    if not feature_columns:
+        return True
+    expected_n = len(feature_columns)
+    names = _lgbm_sklearn_feature_names(ranker)
+    if names is not None:
+        return names == feature_columns
+    n_in = getattr(ranker, "n_features_in_", None)
+    if n_in is not None:
+        return int(n_in) == expected_n
+    return False
+
+
 def _to_float(value: object, *, default: float = 0.0) -> float:
     if isinstance(value, bool):
         return float(value)
@@ -154,6 +186,17 @@ def _load_engine() -> _InferenceEngineState | None:
                 ranking_aux_mode = str(aux_payload.get("ranking_aux_mode", "none"))
                 ranking_aux_weight = float(aux_payload.get("ranking_aux_weight", 0.0))
                 ranking_ranker = joblib.load(ranker_path)
+                if ranking_ranker is not None and not _ranking_ranker_aligns_stored_features(
+                    ranking_ranker, feature_columns
+                ):
+                    logger.warning(
+                        "補助 ranker の特徴列が stage1_feature_columns.json と不一致のためブレンドを無効化",
+                        n_stored=len(feature_columns),
+                        ranker_features=_lgbm_sklearn_feature_names(ranking_ranker),
+                    )
+                    ranking_ranker = None
+                    ranking_aux_weight = 0.0
+                    ranking_aux_mode = "none"
             except Exception:
                 logger.warning("補助 ranker の読込に失敗したため分類器のみ使用", exc_info=True)
                 ranking_ranker = None

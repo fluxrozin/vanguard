@@ -109,6 +109,11 @@ class ModelConfig(BaseModel):
     include_sire_stats: bool = False
     include_synthetic: bool = False
     include_prev_k_pilot: bool = False
+    include_prev_scalar_block: bool = True
+    include_interval_days: bool = True
+    include_prev_position: bool = True
+    include_prev_last_3f: bool = True
+    include_prev_speed_nishida: bool = True
     include_mining: bool = False
     include_burden: bool = True
     lgbm_params: dict[str, float | int] = Field(default_factory=dict)
@@ -411,16 +416,20 @@ def _build_backtest_dataframe_minimal(
 
 
 def _ensure_minimal_feature_columns(df: pd.DataFrame) -> pd.DataFrame:
-    """軽量データでも build_features が動くよう必須列を補完する."""
+    """軽量データでも build_features が動くよう必須列を補完する.
+
+    率・回数系は **0 ではなく NaN** とし、`build_backtest_dataframe` での left join 欠損と意味を揃える
+    (仮説 5: 軽量経路と本番 DataFrame の null 方針整合)。
+    """
     out = df.copy()
     default_map: dict[str, float | int | str] = {
-        "jockey_course_win_rate": 0.0,
-        "jockey_career_win_rate": 0.0,
-        "horse_front_runner_prob": 0.0,
-        "horse_show_rate": 0.0,
-        "horse_race_count": 1,
+        "jockey_course_win_rate": np.nan,
+        "jockey_career_win_rate": np.nan,
+        "horse_front_runner_prob": np.nan,
+        "horse_show_rate": np.nan,
+        "horse_race_count": np.nan,
         "grade_cd": "",
-        "horse_win_rate": 0.0,
+        "horse_win_rate": np.nan,
         "starter_count": 18,
         "track_condition_cd": "0",
         "horse_sex_cd": "0",
@@ -1571,6 +1580,11 @@ def run(
         include_sire_stats=cfg.model.include_sire_stats,
         include_synthetic=cfg.model.include_synthetic,
         include_prev_k_pilot=cfg.model.include_prev_k_pilot,
+        include_prev_scalar_block=cfg.model.include_prev_scalar_block,
+        include_interval_days=cfg.model.include_interval_days,
+        include_prev_position=cfg.model.include_prev_position,
+        include_prev_last_3f=cfg.model.include_prev_last_3f,
+        include_prev_speed_nishida=cfg.model.include_prev_speed_nishida,
         include_mining=cfg.model.include_mining,
         include_burden=cfg.model.include_burden,
         importance_audit_enabled=cfg.model.importance_audit_enabled,

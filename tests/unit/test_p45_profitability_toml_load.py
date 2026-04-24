@@ -208,3 +208,11 @@ def test_p44_stage2_high_n_cell_profitability_toml_loads(relative_path: str) -> 
     cfg = load_config(path)
     assert cfg.run.name
     assert isinstance(cfg.model.include_odds, bool)
+
+
+def test_layer1_pure_lane_reference_toml_loads() -> None:
+    path = _REPO_ROOT / "configs/backtest/layer1_pure_lane_reference.toml"
+    cfg = load_config(path)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.include_odds is False
+    assert cfg.model.layer1_banned_features_json

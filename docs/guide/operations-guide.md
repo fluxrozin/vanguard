@@ -309,6 +309,8 @@ flowchart TD
 | **R4** | 週次: `uv run task analysis:run-weekly-pipeline -- …`（校正再フィットを含む）                                            | `mvp_weekly/<week>.json` 等                                | primary / shadow の `run-config-path` を明示                                                                |
 | **R5** | デプロイ: `VANGUARD_MODELS_DIR` へ `stage1_*` 同期・**API 再起動**または `inference_engine.invalidate_cache()`           | 稼働確認（§5.1.3 項 5）                                    | コンテナは `docker compose restart api`                                                                     |
 
+**注（Decision 監査用 CSV）**: メタ鎖 (R2) と**独立**に、R1 の `predictions.csv` から Decision v0 行列を `scripts/build_decision_dataset.py`（任意で `--join-odds-snapshot`）へ渡せる。列仕様・発走前分の監査列は `src/vanguard/analysis/decision_contract.py`（`minutes_before_snapshot` はスナップ採用行のみ値、未結合・`predictions.odds` フォールバック行は NaN）。学習スタブ `analysis:train-decision-stub` は既定で `race_id` 単位ホールドアウト（`--split-mode stratified_row` で行層化に切替）。背景は `docs/spec/layer1-decision-layer-spec.md` §2–§3 と `docs/analysis/evidence/layer1_decision_data_contract_outline_20260423.md`。
+
 **P4-4 段階 2（固定 3 組）**: **`min_bets=150` を維持**し Stage1 ゲートを再現するときの TOML 正本は **`configs/backtest/p44_stage2_high_n_cell/`** とする（`methodology-and-metrics.md` §5.3.2・§5.3.4、証跡 [`p44_stage2_baseline_portfolio_20260411.md`](../analysis/evidence/p44_stage2_baseline_portfolio_20260411.md)）。
 
 #### 5.0.3 単一ラッパー `analysis:retrain-stack` の要否（T3-2・決定）

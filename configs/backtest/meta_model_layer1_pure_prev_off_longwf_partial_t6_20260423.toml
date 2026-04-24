@@ -1,0 +1,77 @@
+# `meta_model_layer1_pure_prev_on_longwf_partial_t6_20260423.toml` と同一だが
+# 第1段が前走オフ（loader decouple R1）由来の partial t6 メタ CSV。
+
+[run]
+name = "meta_model_layer1_pure_prev_off_longwf_partial_t6_20260423"
+seed = 42
+
+[data]
+input_path = "artifacts/meta_dataset/layer1_pure_prev_on/meta_dataset_layer1_pure_prev_off_r1_partial_t6_fb.csv"
+target_column = "target_return"
+aux_target_column = "is_profitable_bet"
+odds_snapshot = "t6"
+
+[period]
+train_start = "2023-04-01"
+test_end = "2025-03-31"
+fold_size_days = 21
+min_train_days = 120
+
+[model]
+objective = "huber"
+metric = "l1"
+n_estimators = 800
+learning_rate = 0.04
+max_depth = 5
+num_leaves = 31
+min_child_samples = 60
+min_child_weight = 0.001
+subsample = 0.85
+colsample_bytree = 0.85
+reg_alpha = 12.0
+reg_lambda = 12.0
+early_stopping_rounds = 80
+
+[strategy]
+thresholds = [-0.5]
+odds_slippage_rates = [0.03]
+max_bets_per_race = 1
+min_odds = 2.0
+max_odds = 30.0
+fixed_bet_amount = 100
+trigger_mode = "race_top1"
+trigger_topk = 1
+trigger_daily_top_ratio = 0.05
+
+[strategy.band_slippage_rates]
+"3.5-10" = 0.03
+"10-30" = 0.03
+"30+" = 0.03
+
+[operations]
+correction_factor_reference = 1.0
+correction_factor_warn_drift_pct = 0.08
+correction_factor_stop_drift_pct = 0.12
+correction_factor_warn_consecutive_limit = 2
+bet_size_scale = 1.0
+auto_apply_weekly_recommendation = false
+weekly_progress_path = "artifacts/monitoring/mvp_weekly/progress.json"
+daily_stop_loss_rate = -1.01
+daily_stop_consecutive_losses = 6
+phase2_unlock_window_weeks = 8
+phase2_unlock_min_roi_proxy_corrected = 1.03
+phase2_unlock_max_drawdown = -0.05
+phase2_unlock_min_bets = 150
+manual_resume_required = true
+
+[text_embedding]
+enabled = false
+target_column = "kb_training_brief"
+target_columns = ["kb_training_brief"]
+n_components = 16
+pca_prefix = "emb_pca"
+min_samples_for_pca = 200
+
+[feature_control]
+drop_prefixes = []
+drop_columns = []

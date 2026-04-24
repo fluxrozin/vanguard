@@ -2,7 +2,7 @@
 
 ## 1. 目的
 
-本書は過去の主要結果と採否判断の履歴を集約する。現行仕様の正本は `docs/guide` と `docs/spec` を参照すること。**2026-03 以降の時系列要約は §6** を参照すること（詳細数値・コマンドは `execution-backlog.md` および `docs/analysis/evidence` を正とする）。
+本書は過去の主要結果と採否判断の履歴を集約する。現行仕様の正本は `docs/guide` と `docs/spec` を参照すること。**2026-03 以降の時系列要約は §6** を参照すること（**§6.15**: Layer1 純粋・前走 ON 研究 H1〜H18・P0 外）。詳細数値・コマンドは `execution-backlog.md` および `docs/analysis/evidence` を正とする。
 
 ## 2. 基準線履歴
 
@@ -376,3 +376,26 @@ slippage 感度の評価グリッド:
 | Phase C  | GRU/LSTM 時系列特徴抽出（パイプライン改修要）                                                                         |
 | 打ち切り | logloss 不変なら「特徴量の問題」と判断                                                                                |
 | 正本     | `docs/spec/future-work-track.md` §8                                                                                   |
+
+### 6.15 Layer1 純粋・前走 ON 研究（H1〜H18・P0 外・2026-04-24）
+
+| 項目 | 要約 |
+| ---- | ---- |
+| 範囲 | **週次パイプライン（P0）には依存しない**オフライン研究。正本 TOML の **`include_previous_features`** は [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) **§8.5** のとおり **当面変更しない**。 |
+| H1 | c02 正本メタ vs Stage1 `build_meta_dataset` 鎖の **80517 行・数値恒等**（CSV 突合）。 |
+| H2〜H4 | §8.1 スモーク・メタ窓依存の解釈（詳細は同証跡）。 |
+| H5 | `has_prev_scalar_features` を interval-only から外す案は **logloss 悪化**のため **非採用**（コード未マージ）。 |
+| H6/H7 | 同一 §8.1 スモーク窓で **`seed=43` / `41`** も **prev_k 最良・interval のみ最悪**の順序が再現。**追加シード掃引は打ち切り**。 |
+| H8 | **`include_interval_days=false`**（前走3列のみ・`interval_days` 除外）のスモークは対照（3列+interval）より **mean_logloss わずかに悪化**（0.2348 → 0.2356）。`interval_days` は **冗長ではない**（[`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 3）。 |
+| H9 | **`include_prev_speed_nishida=false`**（他前走列＋`interval_days` は維持）のスモークは対照より **mean_logloss 悪化**（0.2348 → 0.2363）。`prev_speed_nishida` は **冗長ではない**（同証跡 §8.1 行 4）。 |
+| H10 | **`include_prev_position=false`** のスモークは対照より **mean_logloss 悪化**（0.2348 → 0.2372）。**3 単列除外のうち最大**（同証跡 §8.1 行 5）。 |
+| H11 | **`include_prev_last_3f=false`** のスモークは対照より **mean_logloss わずかに悪化**（0.2348 → 0.2352）（同証跡 §8.1 行 6）。 |
+| H12 | **`include_burden=false`**（`burden_ratio`・`weight_change_rate` 除外・前走ブロックは対照のまま）のスモークは対照より **mean_logloss わずかに悪化**（0.2348 → 0.2353）（同証跡 §8.1 行 7）。 |
+| H13 | **`tier2=false`**（`_TIER2_COLS` 除外・前走・負荷は対照のまま）のスモークは対照より **mean_logloss 悪化**（0.2348 → 0.2371）（同証跡 §8.1 行 8）。 |
+| H14 | **`include_cross=true`**（`_CROSS_COLS` 追加・他は母艦のまま）のスモークは対照より **mean_logloss わずかに悪化**（0.2348 → 0.2351）（同証跡 §8.1 行 9）。 |
+| H15 | **`include_sire_stats=true`**（`_SIRE_STATS_COLS` 追加・他は母艦のまま）のスモークは対照より **mean_logloss わずかに改善**（0.2348 → 0.2347・`decision` は FAIL）（同証跡 §8.1 行 10）。 |
+| H16 | **`include_synthetic=true`**（禁止列下で `market_consensus` / `odds_deviation` は学習外・実効は主に3列）のスモークは対照より **mean_logloss 大改善**（0.2348 → 0.2207・`decision` **PASS**）（同証跡 §8.1 行 11）。**正本への `include_synthetic` 採用は §8.5 別プロセス**（フル期間・合議）。 |
+| H17 | **マイニング予測結合 + `include_mining=true`** のスモークは対照より **mean_logloss 改善**（0.2348 → 0.2282・`decision` **FAIL**）（同証跡 §8.1 行 12）。**正本の `include_mining_predictions` / `include_mining` は当面据え置き**（§8.5・データ経路）。 |
+| H18 | **`include_expanded=true`** のスモークは対照より **mean_logloss わずかに悪化**（0.2348 → 0.2352・`decision` **FAIL**）（同証跡 §8.1 行 13）。 |
+| 次手 | **§8.1 行1〜13**（H8〜H18 まで）を記録済み。以降は **新仮説**に基づく §8.1 系 ablation または **P0**（[`feature-selection-protocol.md`](../spec/feature-selection-protocol.md) §6）。 |
+| 証跡 | [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md)。[`execution-backlog.md`](../guide/execution-backlog.md) **「P0 以外の前進キュー」**（2026-04-24 **棚卸し**・H18 含む） |

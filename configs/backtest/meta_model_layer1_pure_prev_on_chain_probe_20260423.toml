@@ -1,0 +1,78 @@
+# Layer1 純粋レーン・前走 ON の R1 由来メタ CSV 用の短窓プローブ（研究鎖）。
+# 入力は t6 結合で 2025-01-05〜2025-03-30 のみ（28 日・12381 行）のため min_train_days / fold を圧縮。
+# 本番 burdon 系と同一ハイパラはデータ不足で不安定になり得るため、split_odds 系を転記しつつ embedding は OFF。
+
+[run]
+name = "meta_model_layer1_pure_prev_on_chain_probe_20260423"
+seed = 42
+
+[data]
+input_path = "artifacts/meta_dataset/layer1_pure_prev_on/meta_dataset_layer1_pure_prev_on_r1_20260423.csv"
+target_column = "target_return"
+aux_target_column = "is_profitable_bet"
+odds_snapshot = "t6"
+
+[period]
+train_start = "2025-01-01"
+test_end = "2025-03-31"
+fold_size_days = 7
+min_train_days = 14
+
+[model]
+objective = "huber"
+metric = "l1"
+n_estimators = 400
+learning_rate = 0.05
+max_depth = 5
+num_leaves = 31
+min_child_samples = 40
+min_child_weight = 0.001
+subsample = 0.85
+colsample_bytree = 0.85
+reg_alpha = 10.0
+reg_lambda = 10.0
+early_stopping_rounds = 50
+
+[strategy]
+thresholds = [-0.5]
+odds_slippage_rates = [0.03]
+max_bets_per_race = 1
+min_odds = 2.0
+max_odds = 30.0
+fixed_bet_amount = 100
+trigger_mode = "race_top1"
+trigger_topk = 1
+trigger_daily_top_ratio = 0.05
+
+[strategy.band_slippage_rates]
+"3.5-10" = 0.03
+"10-30" = 0.03
+"30+" = 0.03
+
+[operations]
+correction_factor_reference = 1.0
+correction_factor_warn_drift_pct = 0.08
+correction_factor_stop_drift_pct = 0.12
+correction_factor_warn_consecutive_limit = 2
+bet_size_scale = 1.0
+auto_apply_weekly_recommendation = false
+weekly_progress_path = "artifacts/monitoring/mvp_weekly/progress.json"
+daily_stop_loss_rate = -1.01
+daily_stop_consecutive_losses = 6
+phase2_unlock_window_weeks = 8
+phase2_unlock_min_roi_proxy_corrected = 1.03
+phase2_unlock_max_drawdown = -0.05
+phase2_unlock_min_bets = 150
+manual_resume_required = true
+
+[text_embedding]
+enabled = false
+target_column = "kb_training_brief"
+target_columns = ["kb_training_brief"]
+n_components = 16
+pca_prefix = "emb_pca"
+min_samples_for_pca = 200
+
+[feature_control]
+drop_prefixes = []
+drop_columns = []

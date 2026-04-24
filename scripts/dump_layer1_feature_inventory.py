@@ -48,6 +48,11 @@ def _parse_args() -> argparse.Namespace:
         action="store_true",
         help="TE キー拡張版 (get_target_encoding_columns(expanded=True))",
     )
+    p.add_argument(
+        "--layer1-pure",
+        action="store_true",
+        help="get_feature_columns(layer1_pure=True); aligns with run_walk_forward training cols",
+    )
     return p.parse_args()
 
 
@@ -65,6 +70,7 @@ def main() -> None:
         include_sire_stats=args.include_sire_stats,
         include_synthetic=args.include_synthetic,
         include_prev_k_pilot=args.include_prev_k_pilot,
+        layer1_pure=args.layer1_pure,
     )
     rows: list[dict[str, str]] = [{"kind": "static", "feature_name": c} for c in static]
     if args.include_target_encoding:

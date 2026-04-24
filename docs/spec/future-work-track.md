@@ -4,7 +4,7 @@
 
 本書は、モデル・券種・運用プロトコル・特徴量方針の**中長期拡張**を、実装可能なタスク粒度に分解した正本である。直近の週次キューは `docs/guide/execution-backlog.md` の P0〜P3 を優先し、本書のトラックは **P4** として同バックログから参照する。
 
-**横断する技術主軸**は [`layer1-decision-layer-spec.md`](layer1-decision-layer-spec.md)（Layer1 / Decision 分離・`layer1_pure`）とする。P4/P5 で特徴や Layer1 脚を増やすときは、当該仕様の禁止リスト・タイムトラベル境界を**先に**満たすこと。
+**横断する技術主軸**は [`layer1-decision-layer-spec.md`](layer1-decision-layer-spec.md)（Layer1 / Decision 分離・`layer1_pure`）とする。P4/P5 で特徴や Layer1 脚を増やすときは、当該仕様の禁止リスト・タイムトラベル境界を**先に**満たすこと。**Meta 入力に市場由来列を足す**変更は [`meta_market_column_boundary_20260423.md`](../analysis/evidence/meta_market_column_boundary_20260423.md) を満たすこと。
 
 戦略上の位置づけは `docs/guide/strategy-and-roadmap.md` の **M6** を参照すること。
 
@@ -270,11 +270,14 @@ Phase B 完走・D2 再実行（**inner OOF 脚間相関が高い**）を踏ま�
 - **正本（詳細）**: [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md)（ワークストリーム A/B/C、やること・やらないこと、 b4 事前ゲート、マイルストーン）
 - **補助**: [`diverse-ensemble-diagnostics.md`](../guide/diverse-ensemble-diagnostics.md) §4〜§6.5（脚・メタ・特徴の推奨順）
 - **ペア脚（LGBM + 単一異種）スクリーニング**: §8.3 項 13（T6-10）・[`p51_pairwise_leg_screening_plan_20260422.md`](../analysis/evidence/p51_pairwise_leg_screening_plan_20260422.md)
+- **ワークストリーム A（オフライン・2026-04-24）**: Layer1 純粋レーンで **仮説 5（軽量/本番 NaN 整合）**・**1（観測フラグ）**・**3（明示相互作用）** を反映済み。`build_backtest_dataframe` の **`include_optional_joins` と拡張統計・血統・コース等の結合**を分離（`data_loader.py`）、拡張統計まわりの欠損ログ整合を修正（`features.py`）。経路整理とフル期間 R1 再採の正本: [`a2_optional_joins_and_missing_cols_trace_20260424.md`](../analysis/evidence/a2_optional_joins_and_missing_cols_trace_20260424.md)。個別仮説: [`a2_hypothesis5_null_alignment_20260424.md`](../analysis/evidence/a2_hypothesis5_null_alignment_20260424.md)、[`a2_hypothesis1_data_availability_flags_20260424.md`](../analysis/evidence/a2_hypothesis1_data_availability_flags_20260424.md)、[`a2_hypothesis3_explicit_interactions_20260424.md`](../analysis/evidence/a2_hypothesis3_explicit_interactions_20260424.md)。オペ証跡との接続: [`p51_workstream_a_ops_rerun_20260423.md`](../analysis/evidence/p51_workstream_a_ops_rerun_20260423.md) §3.4.2。**前走スカラー ON** の R1・メタ鎖（**§7**〜**§7.10**: strict / partial / `v1_w13` クローン / **c02 正本ベースライン** / **同一キー c02** / **80517 同一窓 c02 vs Layer1 メタ列**）: [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md)、`p51_workstream_a_ops_rerun` §3.4.3。[`layer1-decision-layer-spec.md`](layer1-decision-layer-spec.md) §4.4。**採否（2026-04-24 確定）**: [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) **§8.5**（正本は前走 OFF 維持・週次メタは c02 維持）。**研究仮説 H1〜H18**（H6/H7: シード感度。H8: `include_interval_days` ablation。H9〜H11: 前走スカラー **`prev_speed_nishida` / `prev_position` / `prev_last_3f` の単独除外**。**H12**: **`include_burden=false`**。**H13**: **`tier2=false`**。**H14**: **`include_cross=true`**。**H15**: **`include_sire_stats=true`**。**H16**: **`include_synthetic=true`**。**H17**: **マイニング**。**H18**: **`include_expanded=true`（拡張統計列）**）: [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md)（A2 §7.12 からリンク）。**次手**: **P0 最優先**（新週到達後）。**P0 待機中**の前進は [`execution-backlog.md`](../guide/execution-backlog.md) **「P0 以外の前進キュー」**（A2 **H1〜H18**・§8.1 **行1〜13**。**以降の ablation** は **新仮説ごと**）。深掘りは §7.12 まで（[`feature-pipeline-leak-and-prev-race.md`](feature-pipeline-leak-and-prev-race.md)・[`layer1-decision-layer-spec.md`](layer1-decision-layer-spec.md) §4.4）。
+- **P0 以外前進キュー（棚卸し・2026-04-24）**: 上記 A2 の **§8.1 既定プール〜H18**までを [`execution-backlog.md`](../guide/execution-backlog.md) に **完了状態**で記録。仕様横断リンク（本節・§8 項 5・§6.15・§3.4.4・§8 索引）は **H1〜H18** で整合。**次バッチの目安順**は同書 **「P0 以外タスク（本書全体・推奨着手順）」**。
 
 ---
 
 ## 9. 証跡と文書同期
 
+0. **P0 以外の前進キュー**の消化順・完了記録は [`execution-backlog.md`](../guide/execution-backlog.md) **「P0 以外の前進キュー」**の **進行順チェックリスト**を正本とする（2026-04-24: 手順 1〜2 完了・3 オンデマンド待機）。**推奨着手順 1〜5** の**欠落照合**（棚卸し再実行・P3 既完・T6-10 保留・等）は同書 **「2026-04-24 照合（本節 1〜5・漏れ確認）」**。**次に取り得る P0 外タスクの目安順**は同書 **「P0 以外タスク（本書全体・推奨着手順）」**を参照する。
 1. 各トラックで採否が決まったら `docs/analysis/evidence/` に 1 枚サマリを置き、本書の該当節にリンクを追記する。P4-5 の節目要約は `docs/spec/feature-selection-protocol.md`（全体）・§12 改訂履歴および `docs/history/results-history.md` を参照する。
 2. トラック 2 で券種を増減する場合、 `strategy-and-roadmap.md` の **正本同期ルール**（券種範囲）に従い、`api-and-data-contract.md`・`optimization-design.md`・`system-design.md` を同時更新する。
 3. トラック 3 の R0〜R5 は **`operations-guide.md` §5.0** へ昇格済みである。本書 §5.2 は概要転記のみとする。

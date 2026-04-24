@@ -3,7 +3,12 @@
     "log_odds",
     "popularity",
     "implied_prob",
-    "odds_rank_ratio"
+    "odds_rank_ratio",
+    "ability_vs_market",
+    "extra_eval_vs_market",
+    "extra_eval_x_odds_rank",
+    "market_consensus",
+    "odds_deviation"
   ],
   "prefixes": [
     "implied_"

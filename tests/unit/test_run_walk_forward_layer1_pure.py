@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import numpy as np
 import pandas as pd
@@ -117,3 +117,41 @@ class TestRunWalkForwardLayer1Pure:
                 lgbm_params={"n_estimators": 16, "verbosity": -1},
             )
         assert not wf.predictions.empty
+
+    def test_ranking_aux_fit_receives_same_columns_as_classifier_under_layer1_pure(self, tmp_path: Path) -> None:
+        """補助 LambdaRank は主分類器と同一 all_feature_cols (純粋レーン) を使う."""
+        df = _minimal_wf_frame(n_days=40, rows_per_day=4)
+        ban = tmp_path / "b.json"
+        ban.write_text(json.dumps({"exact": ["log_odds"], "prefixes": ["implied_"]}), encoding="utf-8")
+        ranker_fit_columns: list[list[str]] = []
+
+        mock_ranker = MagicMock()
+
+        def _capture_rank_fit(*args: object, **kwargs: object) -> None:
+            x0 = args[0]
+            assert isinstance(x0, pd.DataFrame)
+            ranker_fit_columns.append(list(x0.columns))
+
+        mock_ranker.fit.side_effect = _capture_rank_fit
+        mock_ranker.predict.side_effect = lambda x: np.zeros(len(x))
+
+        with (
+            patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"]),
+            patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[]),
+            patch("vanguard.analysis.model._build_lgbm_ranker", return_value=mock_ranker),
+        ):
+            run_walk_forward(
+                df,
+                fold_size_days=5,
+                calibration_method="none",
+                tier2=False,
+                include_burden=False,
+                include_odds=False,
+                layer1_pure=True,
+                layer1_banned_features_json=ban,
+                lgbm_params={"n_estimators": 16, "verbosity": -1},
+                ranking_aux_mode="blend",
+                ranking_aux_weight=0.5,
+            )
+        assert ranker_fit_columns
+        assert all(c == ["f1", "f2"] for c in ranker_fit_columns), ranker_fit_columns
