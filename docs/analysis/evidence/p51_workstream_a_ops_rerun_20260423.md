@@ -200,7 +200,7 @@ uv run python -m vanguard.analysis.profitability_runner \
 
 #### 3.4.3 前走スカラー ON（`include_previous_features=true`・同一 `[period]`）
 
-研究用 TOML: [`layer1_pure_lane_reference_prefer_full_dataset_prev_on.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on.toml)（`prefer_full_dataset` の姉妹・**前走のみ差分**）。リーク境界は [`feature-pipeline-leak-and-prev-race.md`](../../spec/feature-pipeline-leak-and-prev-race.md)。証跡の正本: [`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md)。
+研究用 TOML: [`layer1_pure_lane_reference_prefer_full_dataset_prev_on.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on.toml)（`prefer_full_dataset` の姉妹・**前走のみ差分**）。リーク境界は [`feature-selection-protocol.md` §11](../../spec/feature-selection-protocol.md#11-リーク境界と前走データ)。証跡の正本: [`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md)。
 
 - **フル期間 R1 要約**: **`mean_logloss_calibrated≈0.2314`**（§3.4.2 の前走オフ **≈0.2369** より改善）、DataFrame **122** 列、`run_meta` の ROI 要約 **≈0.755**（§3.4.2 の ≈0.726 より上がるが **`decision` は FAIL のまま**）。
 - **成果物**: `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_r1_fullperiod_prev_on_20260423/20260423-205210/`。

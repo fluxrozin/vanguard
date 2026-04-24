@@ -39,7 +39,7 @@ uv run python -m vanguard.analysis.profitability_runner --config \
   configs/backtest/diverse_ensemble/experiments/p51_b1_d2_ridge_mlp.toml
 ```
 
-成果物の読み方・差分の見る順は [`diverse-ensemble-diagnostics.md`](../../guide/diverse-ensemble-diagnostics.md) §4〜§6。
+成果物の読み方・差分の見る順は [`future-work-track.md` §8.6](../../spec/future-work-track.md)。
 
 ## 6. 実走結果
 

@@ -38,7 +38,7 @@
 
 - **主指標**: 引き続き `mean_logloss_calibrated`（[`p51_p5_1_forward_plan_20260421.md`](p51_p5_1_forward_plan_20260421.md) §4.1・[`feature-selection-protocol.md`](../../spec/feature-selection-protocol.md)）。
 - **ローダー修正後の再採 R1**: §2.2 済み。拡張統計・血統・コースはフラグどおり結合済み；**ゲート指標は前回フル DS ラインと同水準**。
-- **前走を足す場合**: `include_previous_features=true` は **リーク境界**（`feature-pipeline-leak-and-prev-race.md`）を確認のうえ別証跡で切る。
+- **前走を足す場合**: `include_previous_features=true` は **リーク境界**（[`feature-selection-protocol.md` §11](../../spec/feature-selection-protocol.md#11-リーク境界と前走データ)）を確認のうえ別証跡で切る。
 
 ## 4. 関連オペ文書
 

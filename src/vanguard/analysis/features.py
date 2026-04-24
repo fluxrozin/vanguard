@@ -2,7 +2,7 @@
 
 バックテスト用 DataFrame からモデル学習に使用する特徴量を生成する。
 
-リーク境界・前走の定義・列の三区分は `docs/spec/feature-pipeline-leak-and-prev-race.md` を参照すること。
+リーク境界・前走の定義・列の三区分は `docs/spec/feature-selection-protocol.md` §11 を参照すること。
 
 Phase 2.6: オッズ関連特徴量(市場情報 → 残差モデル)
 Phase 2.7: 交互作用特徴量(騎手xコース、脚質xコース形態)

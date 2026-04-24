@@ -127,12 +127,27 @@ ROC-AUC は **0.836〜0.842** で安定しており、ランダム分割（0.840
 3. ルールのみ（EV>0.3）も walk-forward では ROI 0.62〜0.72。Decision フィルタを掛けても改善しないか、むしろ悪化する窓がある
 4. **結論**: 現行 Decision モデルを **本番の買い判定に組み込む根拠はまだない**。`simulate_window` への配線は残すが、`decision_score_threshold > 0` での運用は walk-forward ROI > 1.0 を確認してからとする
 
-### 8.5 次の改善方向
+### 8.5 追試（2026-04-24 追加実験・オフラインスクリプト）
 
-- **特徴量の強化**: 現行 7 列はすべて単勝オッズ + 勝率の派生。**券種別 EV**・**人気順位**・**馬場状態**・**前走成績**など、`predictions.csv` 経由で取得可能な情報を追加する
-- **ラベルの見直し**: 単勝 `realized_profit_units > 0` ではなく、**EV（期待値）の符号**や **回収率の連続値**を目的変数にする
-- **多券種対応**: 現在は単勝のみ。ワイド・馬連等の損益を含む多券種ラベルが必要
-- **walk-forward 窓の増加**: 3 窓では統計的に不十分。fold_size_days=21 相当の細かい窓で安定性を確認する
+`predictions.csv` から直接 15 列（人気・曜日・場コード・キャリブ差等）を構成し、§8.1 と同じ 3 窓 walk-forward、ROI 連帰（21 日窓×21 fold）、複勝・複合ラベルを実施した。生データは次の JSON である。
+
+| ファイル                                              | 内容                                    |
+| ----------------------------------------------------- | --------------------------------------- |
+| `artifacts/decision/walk_forward_v2_experiments.json` | 7 列 vs 15 列・単勝二値の窓別メトリクス |
+| `artifacts/decision/walk_forward_regression_21d.json` | ROI 回帰・21 日窓の折毎集計             |
+| `artifacts/decision/walk_forward_multi_label.json`    | 複勝・複合ラベルの窓別メトリクス        |
+
+**要約**:
+
+1. **15 列 + 単勝二値**: AUC は §8.2 と同等。walk-forward で ROI>1 は **WF2 の t=0.10 のみ 1.04**（128 ベット）で、再現性は乏しい
+2. **ROI 連続値回帰**（LightGBMRegressor）: EV+回帰の集約 ROI は **0.29〜0.49** と分類より悪化
+3. **21 日窓×21 fold**: ルール集約 ROI 0.635 に対し、Decision 併用は **0.28〜0.49** で改善なし
+4. **複勝・複合ラベル**: AUC は **0.81 前後**に低下。ルール ROI も 1.0 未満のまま
+
+### 8.6 実施方針（優先順位の確定）
+
+1. **主軸は Layer1**（`execution-backlog.md` のメインエンジニアリング軸・`feature-selection-protocol.md` §6 の新仮説 ablation、`layer1_pure` 検証）に戻す。Decision は **本番 `decision_score_threshold > 0` を入れない**（`simulate_window` の引数は将来用に温存）
+2. **Decision の次の着手条件**: Layer1 の `predictions` に **DB 由来の追加列**（馬場・コース・血統・騎手統計等）を **発走前契約で** 同梱できるようになったとき、または walk-forward で ROI>1 が再現可能な特徴セットが見つかったとき。着手前は [`meta_market_column_boundary_20260423.md`](meta_market_column_boundary_20260423.md) と §3 タイムトラベル表で合議する
 
 ## 9. 制約事項
 
@@ -140,7 +155,7 @@ ROC-AUC は **0.836〜0.842** で安定しており、ランダム分割（0.840
 2. **`simulate_window` 配線**: `decision_scores` / `decision_score_threshold` 引数を追加済みだが、walk-forward で ROI > 1.0 が確認されるまで `threshold > 0` での運用は保留
 3. **推奨モデル**: walk-forward ROI が 1.0 未満のため、**本番投入は保留**。Shadow 観測用として `artifacts/decision/decision_lgbm_v1.pkl` を維持する
 
-## 9. 成果物
+## 10. 成果物
 
 | ファイル                                       | 内容                                           |
 | ---------------------------------------------- | ---------------------------------------------- |
@@ -153,7 +168,7 @@ ROC-AUC は **0.836〜0.842** で安定しており、ランダム分割（0.840
 | `artifacts/decision/decision_lgbm_v1.pkl`      | 推奨モデル（DB なし）                          |
 | `artifacts/decision/decision_lgbm_v1_t6.pkl`   | t6 結合モデル（比較用）                        |
 
-## 10. 関連ドキュメント
+## 11. 関連ドキュメント
 
 - 主軸仕様: [`layer1-decision-layer-spec.md`](../../spec/layer1-decision-layer-spec.md)
 - Decision データ契約: [`layer1_decision_data_contract_outline_20260423.md`](layer1_decision_data_contract_outline_20260423.md)

@@ -58,7 +58,7 @@
 
 ## 5. 詳細ログ
 
-フェーズ0基準線の実行ディレクトリ、統合最適化詳細比較、採用ゲート充足、実行時間、Slippage 感度分析・詳細表、再現コマンド、探索空間（22次元）、基準線再現、受入重み・slippage グリッド、legacy 比 2 窓差分は [`archived-results-detail.md`](archived-results-detail.md) に移動した。
+フェーズ0基準線の実行ディレクトリ、統合最適化詳細比較、採用ゲート充足、実行時間、Slippage 感度分析・詳細表、再現コマンド、探索空間（22次元）、基準線再現、受入重み・slippage グリッド、legacy 比 2 窓差分は [`archived-logs.md`](archived-logs.md) に移動した。
 
 ## 6. 2026-03 以降の要約（運用・採否の節目）
 

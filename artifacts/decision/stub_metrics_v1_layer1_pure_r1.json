@@ -1,0 +1,33 @@
+{
+  "status": "ok",
+  "split_mode": "group_race_id",
+  "split_trial": 0,
+  "n_rows": 80517,
+  "n_train": 60245,
+  "n_test": 20272,
+  "accuracy": 0.9273875295974744,
+  "log_loss": 0.20431201087849993,
+  "feature_columns": [
+    "layer1_p_win",
+    "odds_pre_race",
+    "minutes_before_snapshot",
+    "implied_prob_pre_race",
+    "confidence_gap",
+    "expected_value",
+    "n_runners"
+  ],
+  "coef": {
+    "layer1_p_win": 1.9223112029240703,
+    "odds_pre_race": -0.021986630549394124,
+    "minutes_before_snapshot": 0.0,
+    "implied_prob_pre_race": 3.292594858314609,
+    "confidence_gap": -1.3702836553907638,
+    "expected_value": -0.09868428297103436,
+    "n_runners": 0.0009271593243488056
+  },
+  "intercept": -2.757443710389747,
+  "n_races_total": 5902,
+  "n_races_train": 4426,
+  "n_races_test": 1476,
+  "roc_auc": 0.8423537951463795
+}

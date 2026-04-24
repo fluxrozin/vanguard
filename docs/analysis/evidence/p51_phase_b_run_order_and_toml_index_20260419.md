@@ -38,7 +38,7 @@ uv run python -m vanguard.analysis.profitability_runner \
 
 - **Walk-Forward** の `異種 OOF メタ学習済み` の **`meta_coef`**（`layers=['lgbm', ...]` と並ぶ）。脚ごとの寄与の目安。
 - **`mean_logloss_calibrated`** とそのランの **`report.md`** にある **1×1 ROI**（研究レーンでは PASS 不要）。
-- **成果物の正本一覧**（`diverse_meta_by_fold.csv`、`diverse_inner_oof_predictions.csv`、脚別 logloss・相関 CSV 等）: [`diverse-ensemble-diagnostics.md`](../../guide/diverse-ensemble-diagnostics.md)。
+- **成果物の正本一覧**（`diverse_meta_by_fold.csv`、`diverse_inner_oof_predictions.csv`、脚別 logloss・相関 CSV 等）: [`future-work-track.md` §8.6](../../spec/future-work-track.md)。
 
 ## 5. 実走サマリ（D2 対照・Phase B 単系脚 **b3 / b2 / b1**・2026-04-19〜21）
 
@@ -101,4 +101,4 @@ TabNet / NODE は **メタ係数が負寄り**、FT は **正で大きめ**（�
 
 ## 7. 診断ガイド（実装・成果物の詳細）
 
-[`docs/guide/diverse-ensemble-diagnostics.md`](../../guide/diverse-ensemble-diagnostics.md) に、**異種スタックの合成方式・前処理・成果物ファイル一覧・inner OOF とテスト折の違い・メタ係数の見方**、および **メタ `C` 感度の整理と次の一手（§6）**を記載した。
+[`future-work-track.md` §8.6](../../spec/future-work-track.md) に、**異種スタックの合成方式・前処理・成果物ファイル一覧・inner OOF とテスト折の違い・メタ係数の見方**、および **メタ `C` 感度の整理と次の一手**を記載した。
