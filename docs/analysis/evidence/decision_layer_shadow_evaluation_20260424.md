@@ -147,7 +147,7 @@ ROC-AUC は **0.836〜0.842** で安定しており、ランダム分割（0.840
 ### 8.6 実施方針（優先順位の確定）
 
 1. **主軸は Layer1**（`execution-backlog.md` のメインエンジニアリング軸・`feature-selection-protocol.md` §6 の新仮説 ablation、`layer1_pure` 検証）に戻す。Decision は **本番 `decision_score_threshold > 0` を入れない**（`simulate_window` の引数は将来用に温存）
-2. **Decision の次の着手条件**: Layer1 の `predictions` に **DB 由来の追加列**（馬場・コース・血統・騎手統計等）を **発走前契約で** 同梱できるようになったとき、または walk-forward で ROI>1 が再現可能な特徴セットが見つかったとき。着手前は [`meta_market_column_boundary_20260423.md`](meta_market_column_boundary_20260423.md) と §3 タイムトラベル表で合議する
+2. **Decision の次の着手条件**: Layer1 の `predictions` に **DB 由来の追加列**（馬場・コース・血統・騎手統計等）を **発走前契約で** 同梱できるようになったとき、または walk-forward で ROI>1 が再現可能な特徴セットが見つかったとき。着手前は [`meta_market_column_boundary_20260423.md`](meta_market_column_boundary_20260423.md) と §3 タイムトラベル表で合議する。**設計のたたき台**は [`layer1_predictions_db_columns_bundle_outline_20260424.md`](layer1_predictions_db_columns_bundle_outline_20260424.md) を参照する
 
 ## 9. 制約事項
 
