@@ -1,0 +1,98 @@
+[
+  {
+    "window": "WF1",
+    "train_rows": 46085,
+    "test_rows": 10656,
+    "train_end": "2024-06-30",
+    "test_period": "2024-07-01~2024-09-30",
+    "log_loss": 0.2119,
+    "accuracy": 0.924,
+    "roc_auc": 0.8364,
+    "rule_only": {
+      "n_bets": 5177,
+      "profit": -198180,
+      "roi": 0.6172
+    },
+    "with_decision": {
+      "0.03": {
+        "n_bets": 894,
+        "profit": -9940,
+        "roi": 0.8888
+      },
+      "0.05": {
+        "n_bets": 553,
+        "profit": -11270,
+        "roi": 0.7962
+      },
+      "0.1": {
+        "n_bets": 171,
+        "profit": -6800,
+        "roi": 0.6023
+      }
+    }
+  },
+  {
+    "window": "WF2",
+    "train_rows": 56741,
+    "test_rows": 11395,
+    "train_end": "2024-09-30",
+    "test_period": "2024-10-01~2024-12-31",
+    "log_loss": 0.2054,
+    "accuracy": 0.9263,
+    "roc_auc": 0.8418,
+    "rule_only": {
+      "n_bets": 5665,
+      "profit": -195080,
+      "roi": 0.6556
+    },
+    "with_decision": {
+      "0.03": {
+        "n_bets": 953,
+        "profit": -41770,
+        "roi": 0.5617
+      },
+      "0.05": {
+        "n_bets": 459,
+        "profit": -13750,
+        "roi": 0.7004
+      },
+      "0.1": {
+        "n_bets": 116,
+        "profit": -3210,
+        "roi": 0.7233
+      }
+    }
+  },
+  {
+    "window": "WF3",
+    "train_rows": 60400,
+    "test_rows": 12381,
+    "train_end": "2024-10-31",
+    "test_period": "2025-01-01~2025-03-31",
+    "log_loss": 0.1995,
+    "accuracy": 0.9305,
+    "roc_auc": 0.8402,
+    "rule_only": {
+      "n_bets": 5836,
+      "profit": -164990,
+      "roi": 0.7173
+    },
+    "with_decision": {
+      "0.03": {
+        "n_bets": 857,
+        "profit": -17520,
+        "roi": 0.7956
+      },
+      "0.05": {
+        "n_bets": 455,
+        "profit": -14480,
+        "roi": 0.6818
+      },
+      "0.1": {
+        "n_bets": 107,
+        "profit": -3040,
+        "roi": 0.7159
+      }
+    }
+  }
+]
