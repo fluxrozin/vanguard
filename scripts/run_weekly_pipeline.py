@@ -415,7 +415,11 @@ def _append_stage2_feature_ab_decision_to_weekly_outputs(
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="週次運用パイプラインを一括実行する")
     parser.add_argument("--week-label", required=True, help="週識別子 (例: 2026w10)")
-    parser.add_argument("--run-config-path", required=True, help="meta_model_runner 用設定 TOML")
+    parser.add_argument(
+        "--run-config-path",
+        default="",
+        help="meta_model_runner 用設定 TOML（週次パイプライン全体で必須。--portfolio-audit-only 時は不要）",
+    )
     parser.add_argument(
         "--shadow-config-path",
         action="append",
@@ -445,6 +449,40 @@ def _parse_args() -> argparse.Namespace:
         "--skip-portfolio-audit",
         action="store_true",
         help="指定時は券種別ポートフォリオ監査をスキップする",
+    )
+    parser.add_argument(
+        "--portfolio-audit-only",
+        action="store_true",
+        help=(
+            "メタ学習・補正・週次サマリ・shadow をスキップし、"
+            "券種別ポートフォリオ監査（simulate_window + metrics_by_bet_type）のみ実行する"
+        ),
+    )
+    parser.add_argument(
+        "--run-meta-path",
+        default="",
+        help="--portfolio-audit-only 時は必須。race_decision 出力先の run_meta.json（metrics 同期の対象）",
+    )
+    parser.add_argument(
+        "--predictions-week-path",
+        default="",
+        help=(
+            "--portfolio-audit-only 時の週次予測 CSV。"
+            "省略時は artifacts/monitoring/mvp_weekly/<week-label>_predictions_meta_week.csv"
+        ),
+    )
+    parser.add_argument(
+        "--no-sync-run-meta",
+        action="store_true",
+        help="--portfolio-audit-only 時に run_meta.json への metrics_by_bet_type 同期を行わない",
+    )
+    parser.add_argument(
+        "--variant-label",
+        default="primary",
+        help=(
+            "--portfolio-audit-only 時の出力サフィックス。"
+            "primary 以外では <week>_<variant>_metrics_by_bet_type.json を出力"
+        ),
     )
     parser.add_argument(
         "--continue-on-primary-stop",
@@ -1223,8 +1261,89 @@ def _build_shadow_comparison_report(
     return out_csv, out_md
 
 
+def _run_portfolio_audit_only_cli(args: argparse.Namespace) -> None:
+    """週次パイプライン全体を経ずに券種別ポートフォリオ監査だけを再実行する."""
+    week_label = str(args.week_label).strip()
+    if not week_label:
+        raise SystemExit("--week-label が空です")
+
+    run_meta_raw = str(getattr(args, "run_meta_path", "") or "").strip()
+    if not run_meta_raw:
+        msg = (
+            "--portfolio-audit-only では --run-meta-path が必須です "
+            "(race_decision の出力先 run_meta.json、および metrics 同期対象)"
+        )
+        logger.error(msg)
+        raise SystemExit(msg)
+
+    run_meta_path = Path(run_meta_raw)
+    if not run_meta_path.is_file():
+        msg = f"run_meta が見つかりません: {run_meta_path}"
+        logger.error(msg)
+        raise SystemExit(msg)
+
+    pred_raw = str(getattr(args, "predictions_week_path", "") or "").strip()
+    predictions_week_path = (
+        Path(pred_raw)
+        if pred_raw
+        else Path("artifacts/monitoring/mvp_weekly") / f"{week_label}_predictions_meta_week.csv"
+    )
+    if not predictions_week_path.is_file():
+        msg = f"週次予測 CSV が見つかりません: {predictions_week_path}"
+        logger.error(msg)
+        raise SystemExit(msg)
+
+    portfolio_config_path = Path(
+        str(args.portfolio_config_path).strip() or "artifacts/portfolio_opt/best_portfolio_config.toml"
+    )
+    variant_label = str(getattr(args, "variant_label", "primary") or "primary").strip() or "primary"
+
+    logger.info(
+        "券種別ポートフォリオ監査のみ実行",
+        week_label=week_label,
+        predictions_week_path=str(predictions_week_path.resolve()),
+        run_meta_path=str(run_meta_path.resolve()),
+        portfolio_config_path=str(portfolio_config_path.resolve()),
+        variant_label=variant_label,
+    )
+
+    pred_df = _prepare_predictions_for_bet_type_processing(predictions_week_path)
+    metrics_path = _run_portfolio_audit(
+        week_label=week_label,
+        pred_df=pred_df,
+        run_meta_path=run_meta_path,
+        portfolio_config_path=portfolio_config_path,
+        variant_label=variant_label,
+    )
+    if metrics_path is None:
+        raise SystemExit("券種別ポートフォリオ監査を完了できませんでした（ログまたは上記の警告を参照）")
+
+    if not bool(getattr(args, "no_sync_run_meta", False)):
+        _sync_metrics_by_bet_type_into_run_meta(
+            run_meta_path=run_meta_path,
+            metrics_by_bet_type_path=metrics_path,
+        )
+
+    logger.info(
+        "券種別ポートフォリオ監査のみ完了",
+        week_label=week_label,
+        metrics_path=str(metrics_path),
+        sync_run_meta=not bool(getattr(args, "no_sync_run_meta", False)),
+    )
+
+
 def main() -> None:
     args = _parse_args()
+    if bool(args.portfolio_audit_only):
+        _run_portfolio_audit_only_cli(args)
+        return
+
+    if not str(args.run_config_path).strip():
+        raise SystemExit(
+            "--run-config-path が必須です（週次パイプライン全体）。"
+            "券種別監査のみは --portfolio-audit-only を指定してください。"
+        )
+
     runtime_correction_profile_path: Path | None = None
     runtime_profile_raw = str(args.runtime_correction_profile_path).strip()
     if runtime_profile_raw:

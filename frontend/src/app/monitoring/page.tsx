@@ -10,7 +10,6 @@ import {
   type WeeklyProgressSummary,
 } from "@/lib/api-client";
 import { BET_TYPE_LABELS } from "@/lib/bet-types";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -22,39 +21,6 @@ function formatRecommendation(action: string, reason?: string): string {
   };
   const label = labels[action] ?? action;
   return reason ? `${label}（${reason}）` : label;
-}
-
-function nextWeekLabel(weekLabel: string): string {
-  const m = weekLabel.match(/^(\d{4})w(\d{2})$/);
-  if (!m) return "2026w12";
-  const year = parseInt(m[1], 10);
-  const week = parseInt(m[2], 10);
-  if (week >= 52) return `${year + 1}w01`;
-  return `${year}w${String(week + 1).padStart(2, "0")}`;
-}
-
-function CopyCommandButton({ command }: { command: string }) {
-  const [copied, setCopied] = useState(false);
-  const handleCopy = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(command);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      setCopied(false);
-    }
-  }, [command]);
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      size="xs"
-      onClick={handleCopy}
-      className="shrink-0"
-    >
-      {copied ? "コピー済" : "コピー"}
-    </Button>
-  );
 }
 
 function RollingStabilityCard({
@@ -139,10 +105,12 @@ function RollingStabilityCard({
   );
 }
 
-const BET_TYPE_ORDER = [
+/** 券種別指標テーブルの行順（`BET_TYPE_LABELS` と一致） */
+const ALL_BET_TYPES = [
   "win",
   "show",
   "wide",
+  "frame_quinella",
   "quinella",
   "exacta",
   "trio",
@@ -154,32 +122,21 @@ function BetTypeMetricsCard({
 }: {
   metrics: Record<string, BetTypeMetrics> | null | undefined;
 }) {
-  if (!metrics || Object.keys(metrics).length === 0) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>券種別指標（直近週）</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground text-sm">
-            データなし（券種別監査が実行されると表示される）
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  const sortedKeys = BET_TYPE_ORDER.filter((k) => k in metrics);
-  const remaining = Object.keys(metrics)
-    .filter((k) => !sortedKeys.includes(k as (typeof BET_TYPE_ORDER)[number]))
-    .sort();
+  const byType = metrics ?? {};
+  const hasAnyBets = ALL_BET_TYPES.some((k) => (byType[k]?.n_bets ?? 0) > 0);
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>券種別指標（直近週）</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-3">
+        {!hasAnyBets && (
+          <p className="text-muted-foreground text-sm">
+            券種別監査の集計がまだないか、当週は全券種 0 件です（件数が付くと
+            ROI・的中率が表示されます）
+          </p>
+        )}
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -191,13 +148,15 @@ function BetTypeMetricsCard({
               </tr>
             </thead>
             <tbody>
-              {[...sortedKeys, ...remaining].map((key) => {
-                const m = metrics[key];
-                if (!m) return null;
+              {ALL_BET_TYPES.map((key) => {
+                const m = byType[key];
+                const nBets = m?.n_bets ?? 0;
                 const label =
                   BET_TYPE_LABELS[key as keyof typeof BET_TYPE_LABELS] ?? key;
-                const roiColor =
-                  m.roi >= 1.0
+                const hasMetrics = nBets > 0 && m != null;
+                const roiColor = !hasMetrics
+                  ? "text-muted-foreground"
+                  : m.roi >= 1.0
                     ? "text-emerald-600"
                     : m.roi >= 0.8
                       ? "text-amber-600"
@@ -206,15 +165,19 @@ function BetTypeMetricsCard({
                   <tr key={key} className="border-b last:border-0">
                     <td className="py-1.5 pr-4">{label}</td>
                     <td className="py-1.5 pr-4 text-right tabular-nums">
-                      {m.n_bets}
+                      {nBets}
                     </td>
                     <td
                       className={`py-1.5 pr-4 text-right font-medium tabular-nums ${roiColor}`}
                     >
-                      {m.roi.toFixed(4)}
+                      {hasMetrics ? m.roi.toFixed(4) : "—"}
                     </td>
-                    <td className="py-1.5 text-right tabular-nums">
-                      {(m.hit_rate * 100).toFixed(1)}%
+                    <td
+                      className={`py-1.5 text-right tabular-nums ${!hasMetrics ? "text-muted-foreground" : ""}`}
+                    >
+                      {hasMetrics
+                        ? `${(m.hit_rate * 100).toFixed(1)}%`
+                        : "—"}
                     </td>
                   </tr>
                 );
@@ -255,11 +218,6 @@ export default function MonitoringPage() {
   useEffect(() => {
     load();
   }, [load]);
-
-  const pipelineWeek =
-    latest && "week_label" in latest && typeof latest.week_label === "string"
-      ? nextWeekLabel(latest.week_label as string)
-      : "2026w12";
 
   if (loading) {
     return (
@@ -410,61 +368,6 @@ export default function MonitoringPage() {
       <BetTypeMetricsCard
         metrics={progress?.latest_metrics_by_bet_type ?? null}
       />
-
-      <Card>
-        <CardHeader>
-          <CardTitle>実行コマンド</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4 text-sm">
-          <p className="text-muted-foreground">
-            ホスト上で実行するコマンド。正本は
-            <code className="bg-muted rounded px-1">
-              docs/analysis/operations-guide.md
-            </code>
-            。
-          </p>
-          <div className="space-y-2">
-            <p className="font-medium">週次パイプライン（単週）</p>
-            <div className="flex flex-wrap items-start gap-2">
-              <pre className="bg-muted overflow-x-auto rounded p-3 text-xs">
-                {`uv run task analysis:run-weekly-pipeline -- \\
-  --week-label "${pipelineWeek}" \\
-  --run-config-path configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml \\
-  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_2023_${pipelineWeek}.csv \\
-  --count-for-cg1`}
-              </pre>
-              <CopyCommandButton
-                command={`uv run task analysis:run-weekly-pipeline -- \\
-  --week-label "${pipelineWeek}" \\
-  --run-config-path configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1.toml \\
-  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_2023_${pipelineWeek}.csv \\
-  --count-for-cg1`}
-              />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <p className="font-medium">
-              多週 shadow 監査（判定評価: 2026w06〜w14）
-            </p>
-            <div className="flex flex-wrap items-start gap-2">
-              <pre className="bg-muted overflow-x-auto rounded p-3 text-xs">
-                {`uv run task analysis:run-weekly-shadow-batch -- \\
-  --run-config-path configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml \\
-  --shadow-config-path configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml \\
-  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv \\
-  --comparison-output-dir artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w06_w14_<実行ID>`}
-              </pre>
-              <CopyCommandButton
-                command={`uv run task analysis:run-weekly-shadow-batch -- \\
-  --run-config-path configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml \\
-  --shadow-config-path configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml \\
-  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv \\
-  --comparison-output-dir artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w06_w14_<実行ID>`}
-              />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }

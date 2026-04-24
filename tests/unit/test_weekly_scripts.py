@@ -6,6 +6,7 @@ import importlib.util
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pandas as pd
 import pytest
@@ -1142,6 +1143,120 @@ def test_run_weekly_pipeline_parse_args_continue_on_primary_stop() -> None:
     assert args.approval_actions == "shrink,stop"
     assert args.approval_token == "dummy"
     assert args.week_label == "2026w11"
+
+
+def test_run_weekly_pipeline_portfolio_audit_only_parse_args() -> None:
+    """--portfolio-audit-only 時は --run-config-path なしで引数が解釈されること."""
+    module = _load_module(
+        "run_weekly_pipeline_for_test_parse_portfolio_audit_only",
+        Path("scripts/run_weekly_pipeline.py"),
+    )
+    argv = [
+        "run_weekly_pipeline.py",
+        "--portfolio-audit-only",
+        "--week-label",
+        "2026w16",
+        "--run-meta-path",
+        "artifacts/meta_model/x/run_meta.json",
+        "--predictions-week-path",
+        "artifacts/monitoring/mvp_weekly/2026w16_predictions_meta_week.csv",
+        "--variant-label",
+        "shadow_test",
+        "--no-sync-run-meta",
+    ]
+    old = sys.argv
+    try:
+        sys.argv = argv
+        args = module._parse_args()
+    finally:
+        sys.argv = old
+    assert args.portfolio_audit_only is True
+    assert args.run_config_path == ""
+    assert args.run_meta_path == "artifacts/meta_model/x/run_meta.json"
+    assert args.predictions_week_path == "artifacts/monitoring/mvp_weekly/2026w16_predictions_meta_week.csv"
+    assert args.variant_label == "shadow_test"
+    assert args.no_sync_run_meta is True
+
+
+def test_run_weekly_pipeline_main_requires_run_config_path() -> None:
+    """週次パイプライン全体では --run-config-path が無いと停止すること."""
+    module = _load_module(
+        "run_weekly_pipeline_for_test_main_requires_config",
+        Path("scripts/run_weekly_pipeline.py"),
+    )
+    old = sys.argv
+    try:
+        sys.argv = ["run_weekly_pipeline.py", "--week-label", "2026w11"]
+        with pytest.raises(SystemExit):
+            module.main()
+    finally:
+        sys.argv = old
+
+
+def test_run_portfolio_audit_only_cli_syncs_run_meta(tmp_path: Path, monkeypatch) -> None:
+    """券種別監査のみモードが run_meta へ metrics を同期すること."""
+    module = _load_module(
+        "run_weekly_pipeline_for_test_portfolio_audit_only_cli",
+        Path("scripts/run_weekly_pipeline.py"),
+    )
+    run_meta = tmp_path / "run" / "run_meta.json"
+    run_meta.parent.mkdir(parents=True, exist_ok=True)
+    run_meta.write_text(json.dumps({"run_name": "t"}), encoding="utf-8")
+    preds = tmp_path / "week.csv"
+    preds.write_text(
+        "race_id,horse_number,race_date,pred_proba,odds,post_final_position\n"
+        "R001,1,2026-04-01,0.5,3.0,1\n",
+        encoding="utf-8",
+    )
+    metrics = tmp_path / "out_metrics.json"
+    metrics.write_text(
+        json.dumps(
+            {
+                "win": {
+                    "n_bets": 1,
+                    "n_hits": 0,
+                    "hit_rate": 0.0,
+                    "total_bet": 100,
+                    "total_return": 0,
+                    "total_profit": -100,
+                    "roi": 0.0,
+                },
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    def fake_prepare(p: Path) -> pd.DataFrame:
+        assert p.resolve() == preds.resolve()
+        return pd.DataFrame(
+            [
+                {
+                    "race_id": "R001",
+                    "horse_number": 1,
+                    "race_date": "2026-04-01",
+                    "pred_proba": 0.5,
+                    "odds": 3.0,
+                    "post_final_position": 1,
+                },
+            ],
+        )
+
+    monkeypatch.setattr(module, "_prepare_predictions_for_bet_type_processing", fake_prepare)
+    monkeypatch.setattr(module, "_run_portfolio_audit", lambda **kwargs: metrics)
+
+    ns = SimpleNamespace(
+        week_label="2026w99",
+        run_meta_path=str(run_meta),
+        predictions_week_path=str(preds),
+        portfolio_config_path=str(tmp_path / "pf.toml"),
+        variant_label="primary",
+        no_sync_run_meta=False,
+    )
+    module._run_portfolio_audit_only_cli(ns)
+    updated = json.loads(run_meta.read_text(encoding="utf-8"))
+    assert "metrics_by_bet_type" in updated
+    assert updated["metrics_by_bet_type"]["win"]["n_bets"] == 1
 
 
 def test_run_weekly_pipeline_evaluate_operation_approval_requires_token(tmp_path: Path) -> None:

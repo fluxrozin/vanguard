@@ -26,7 +26,8 @@ def _load_json(path: Path) -> dict[str, Any]:
 def get_weekly_progress() -> dict[str, Any]:
     """週次運用の進捗(progress.json)の要約を返す.
 
-    CG1 累積件数、直近推奨アクション、ガードレール状態を返す。
+    CG1 累積件数、直近推奨アクション、ガードレール状態、券種別指標
+    (latest_metrics_by_bet_type) を返す。
     entries は省略し、直近の週次サマリは /weekly/latest で取得すること。
     """
     progress_path = _MVP_WEEKLY_BASE / "progress.json"
@@ -46,6 +47,7 @@ def get_weekly_progress() -> dict[str, Any]:
         "latest_rollback_status": data.get("latest_rollback_status"),
         "latest_rollback_reason": data.get("latest_rollback_reason"),
         "rolling_stability": data.get("rolling_stability"),
+        "latest_metrics_by_bet_type": data.get("latest_metrics_by_bet_type"),
     }
     return summary
 

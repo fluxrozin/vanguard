@@ -27,6 +27,9 @@ def test_get_weekly_progress_returns_summary(tmp_path: Path, mocker: MockerFixtu
                 "latest_guardrail_reasons": "daily_stop",
                 "latest_rollback_status": "stop",
                 "latest_rollback_reason": "rollback_guardrail_streak",
+                "latest_metrics_by_bet_type": {
+                    "win": {"n_bets": 2, "roi": 1.1, "hit_rate": 0.5},
+                },
                 "entries": [],
             },
             ensure_ascii=False,
@@ -43,6 +46,7 @@ def test_get_weekly_progress_returns_summary(tmp_path: Path, mocker: MockerFixtu
     assert data["cg1_target_n_bets"] == 300
     assert data["cg1_cumulative_n_bets"] == 297
     assert data["latest_rollback_status"] == "stop"
+    assert data["latest_metrics_by_bet_type"]["win"]["n_bets"] == 2
     assert "entries" not in data
 
 

@@ -25,6 +25,7 @@ import {
   fetchRaceDetail,
   fetchSingleRaceOptionPresets,
   fetchSingleRaceUiOverridesEnvelope,
+  fetchStoredPredictionEvaluation,
   predictRace,
   putSingleRaceUiOverrides,
   refreshRaceData,
@@ -621,10 +622,55 @@ export default function RaceDetailPage() {
   }, [raceId, predictionVersionFromUrl]);
 
   useEffect(() => {
+    let canceled = false;
     setPredictionEvaluation(null);
     setPredictionEvaluationError(null);
     setPredictionEvaluationLoading(false);
-  }, [prediction?.prediction_version, raceId, predictionVersionFromUrl]);
+
+    if (!raceId || !prediction || prediction.race_id !== raceId) {
+      return () => {
+        canceled = true;
+      };
+    }
+
+    const syncedWithUrl =
+      predictionVersionFromUrl == null ||
+      prediction.prediction_version === predictionVersionFromUrl;
+    if (!syncedWithUrl) {
+      return () => {
+        canceled = true;
+      };
+    }
+
+    if (prediction.decision !== "BET" || prediction.tickets.length === 0) {
+      return () => {
+        canceled = true;
+      };
+    }
+
+    void (async () => {
+      try {
+        const stored = await fetchStoredPredictionEvaluation(
+          raceId,
+          prediction.prediction_version,
+        );
+        if (!canceled) {
+          setPredictionEvaluation(stored);
+          setPredictionEvaluationError(null);
+        }
+      } catch (e) {
+        if (!canceled) {
+          setPredictionEvaluationError(
+            getErrorMessage(e, "保存済み評価の取得に失敗しました"),
+          );
+        }
+      }
+    })();
+
+    return () => {
+      canceled = true;
+    };
+  }, [raceId, prediction, predictionVersionFromUrl]);
 
   const replaceQueryParams = useCallback(
     (updates: Record<string, string | null>): void => {
