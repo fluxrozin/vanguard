@@ -1,6 +1,6 @@
 # P5-1: b3 TabNet メタ `C` 感度（1.0 / 0.5 / 0.1）並び・脚切除メモ
 
-**関連**: 実装・成果物一覧・**次の一手（b2→b1）**は [`docs/guide/diverse-ensemble-diagnostics.md`](../../guide/diverse-ensemble-diagnostics.md)。Phase B 索引は [`p51_phase_b_run_order_and_toml_index_20260419.md`](p51_phase_b_run_order_and_toml_index_20260419.md)。トラック記述は [`future-work-track.md`](../../spec/future-work-track.md) §8.3。
+**関連**: 実装・成果物一覧・**次の一手（b2→b1）**は [`future-work-track.md` §8.6](../../spec/future-work-track.md)。Phase B 索引は [`p51_phase_b_run_order_and_toml_index_20260419.md`](p51_phase_b_run_order_and_toml_index_20260419.md)。トラック記述は [`future-work-track.md`](../../spec/future-work-track.md) §8.3。
 
 実施日: **2026-04-19**。同一スパイン・同一 `[strategy]`／`[period]`（評価行は Walk-Forward の `predictions.csv` と一致）。
 

@@ -6,6 +6,8 @@
 
 **横断する技術主軸**は [`layer1-decision-layer-spec.md`](layer1-decision-layer-spec.md)（Layer1 / Decision 分離・`layer1_pure`）とする。P4/P5 で特徴や Layer1 脚を増やすときは、当該仕様の禁止リスト・タイムトラベル境界を**先に**満たすこと。**Meta 入力に市場由来列を足す**変更は [`meta_market_column_boundary_20260423.md`](../analysis/evidence/meta_market_column_boundary_20260423.md) を満たすこと。
 
+**Decision 層の本番化**（`portfolio_simulator` の `decision_score_threshold > 0`）は、walk-forward で ROI>1.0 が再現可能になるまで**保留**とする。追加実験の正本は [`decision_layer_shadow_evaluation_20260424.md`](../analysis/evidence/decision_layer_shadow_evaluation_20260424.md) **§8.5〜§8.6**。**当面は Layer1 主軸**（新仮説 ablation・`layer1_pure` 検証。`docs/guide/execution-backlog.md` のメインエンジニアリング軸）に資源を戻す。Decision の次の着手は **DB 由来の発走前特徴を `predictions` 経路に同梱できる契約が固まったとき**とし、タイムトラベル境界は仕様 §3 と上記市場列チェックリストで合議する。
+
 戦略上の位置づけは `docs/guide/strategy-and-roadmap.md` の **M6** を参照すること。
 
 ## 2. トラックと ID 対応
@@ -216,7 +218,7 @@
 
 ### 8.3 段階的な実施計画
 
-**実装・バックテスト成果物の整理**（異種スタックの合成方式、メタ係数 CSV、inner OOF、脚別 logloss・相関など）は **`docs/guide/diverse-ensemble-diagnostics.md`** を参照する。**脚選抜・メタ正則化・ROI 比較・特徴への移行の推奨順**は同書 **§4** に記載する。
+**実装・バックテスト成果物の整理**（異種スタックの合成方式、メタ係数 CSV、inner OOF、脚別 logloss・相関など）は **本書 §8.6** を参照する。**脚選抜・メタ正則化・ROI 比較・特徴への移行の推奨順**は同節に記載する。
 
 #### Phase A — 基盤検証（LGBM + 線形 + バギング + MLP）
 
@@ -231,7 +233,7 @@
 9. ~~**Phase B Layer1: NODE-lite (`node`)**~~: **実装済み**。ソフト深さ2木のアンサンブル（`_DiverseNodeLite`）。論文 NODE（ODST+entmax）の完全版ではないが木様 routing で MLP/FT と異なるバイアス。設定例: [`configs/backtest/diverse_ensemble/diverse_b2_ridge_et_mlp_node.toml`](../../configs/backtest/diverse_ensemble/diverse_b2_ridge_et_mlp_node.toml)、`[model].node_params`。
 10. ~~**Phase B Layer1: TabNet-lite (`tabnet`)**~~: **実装済み**。逐次ステップで特徴次元へのソフト注意と変換を積む `_DiverseTabNetLite`（Attentive Transformer を簡略化。**本家 TabNet の Feature Transformer / sparsemax ではない**）。設定例: [`configs/backtest/diverse_ensemble/diverse_b3_ridge_et_mlp_tabnet.toml`](../../configs/backtest/diverse_ensemble/diverse_b3_ridge_et_mlp_tabnet.toml)、`[model].tabnet_params`。
 11. **T6-8 Phase B 実走（研究レーン）**: **推奨順・TOML 索引・集計表の正本**は [`p51_phase_b_run_order_and_toml_index_20260419.md`](../analysis/evidence/p51_phase_b_run_order_and_toml_index_20260419.md) §5。**単系脚 b3→b2→b1 と D2 対照は完走（2026-04-19〜21）** — logloss は横ばい・いずれも FAIL。**次の詳細計画**: [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md)（§8.5）。摘要: **特徴・本番近似メタを主軸**とし P5-1 は限定実験。**ワークストリーム B1（D2 の Ridge / ExtraTrees 単脚切除）**は **2026-04-21 実走完了**（加重 logloss・ROI は D2 と同帯またはわずかに悪化、受入 FAIL）。証跡: [`p51_b1_d2_leg_removal_ablation_20260421.md`](../analysis/evidence/p51_b1_d2_leg_removal_ablation_20260421.md)。**ワークストリーム B2 の D2 部分**（`ensemble_diverse_meta_c` 0.5/0.1・b3 は T6-9 済）も **同日実走完了**。証跡: [`p51_b2_d2_meta_c_sensitivity_20260421.md`](../analysis/evidence/p51_b2_d2_meta_c_sensitivity_20260421.md)。**ワークストリーム B3**（`ensemble_diverse_ridge_c` 0.5/2.0・Phase B の `diverse_b3_*` とは別）も **同日実走完了**。証跡: [`p51_b3_d2_ridge_c_sensitivity_20260421.md`](../analysis/evidence/p51_b3_d2_ridge_c_sensitivity_20260421.md)。**任意の**全科 b4 は[`diverse_b4_ridge_et_mlp_all_phase_b.toml`](../../configs/backtest/diverse_ensemble/diverse_b4_ridge_et_mlp_all_phase_b.toml)・計算最重・前進計画の事前ゲートあり。
-12. **T6-9 b3 メタ正則化感度・診断正本化（2026-04-19 完了）**: 同一スパインで `ensemble_diverse_meta_c` を **1.0 / 0.5 / 0.1** 比較（`mean_logloss_calibrated`・折平均メタ係数・1×1 ROI・脚切除と D2 差分）。証跡: [`p51_b3_tabnet_meta_c_sensitivity_20260419.md`](../analysis/evidence/p51_b3_tabnet_meta_c_sensitivity_20260419.md)。正本 b3（`meta_c=1.0`）は現行コードで再実行し、診断成果物の参照先を `artifacts/backtest/diverse_b3_ridge_et_mlp_tabnet/20260419-144623/` に揃えた（旧タイムスタンプは診断未出力世代）。索引・次手の正本は [`docs/guide/diverse-ensemble-diagnostics.md`](../guide/diverse-ensemble-diagnostics.md) §6。
+12. **T6-9 b3 メタ正則化感度・診断正本化（2026-04-19 完了）**: 同一スパインで `ensemble_diverse_meta_c` を **1.0 / 0.5 / 0.1** 比較（`mean_logloss_calibrated`・折平均メタ係数・1×1 ROI・脚切除と D2 差分）。証跡: [`p51_b3_tabnet_meta_c_sensitivity_20260419.md`](../analysis/evidence/p51_b3_tabnet_meta_c_sensitivity_20260419.md)。正本 b3（`meta_c=1.0`）は現行コードで再実行し、診断成果物の参照先を `artifacts/backtest/diverse_b3_ridge_et_mlp_tabnet/20260419-144623/` に揃えた（旧タイムスタンプは診断未出力世代）。索引・次手の正本は本書 §8.6。
 13. **T6-10 ペア脚スクリーニング**: 多脚スタックではメタが冗長脚を圧縮し **帰属が曖昧**になりやすいため、**`ensemble_diverse_models` を長さ 1** にした **LGBM + 単一異種脚** の Walk-Forward で周辺 logloss・inner OOF 相関・メタ係数を先に切り出す。手順・優先度・打ち切り条件・多脚へ戻す基準の正本: [`p51_pairwise_leg_screening_plan_20260422.md`](../analysis/evidence/p51_pairwise_leg_screening_plan_20260422.md)。**T6-10b（TOML）**・**T6-10c 順 1〜3（ridge / extra_trees / mlp）実走**は **2026-04-23** 完了（証跡: [`p51_t6_10_pair_leg_screening_runs_20260423.md`](../analysis/evidence/p51_t6_10_pair_leg_screening_runs_20260423.md)）。**順 4〜6（FT / NODE / TabNet ペア）は当面実走せず**（同証跡 §5）。以降はワークストリーム A（特徴・本番近似メタ）優先。
 
 #### Phase B — NN アーキテクチャ高度化（研究レーン・本番昇格は §8.3 採否）
@@ -268,10 +270,61 @@
 Phase B 完走・D2 再実行（**inner OOF 脚間相関が高い**）を踏まえ、**Layer1 拡張（脚の量産）を主作業とせず**、**本番近似の特徴・メタ・`feature-selection-protocol` を主軸**、P5-1 を**仮説付きの限定実験**に留める方針を、手続・ゲート・索引付きで固定した。
 
 - **正本（詳細）**: [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md)（ワークストリーム A/B/C、やること・やらないこと、 b4 事前ゲート、マイルストーン）
-- **補助**: [`diverse-ensemble-diagnostics.md`](../guide/diverse-ensemble-diagnostics.md) §4〜§6.5（脚・メタ・特徴の推奨順）
+- **補助**: 本書 §8.6（診断ガイド・脚・メタ・特徴の推奨順）
 - **ペア脚（LGBM + 単一異種）スクリーニング**: §8.3 項 13（T6-10）・[`p51_pairwise_leg_screening_plan_20260422.md`](../analysis/evidence/p51_pairwise_leg_screening_plan_20260422.md)
 - **ワークストリーム A（オフライン・2026-04-24）**: Layer1 純粋レーンで仮説 5/1/3 を反映、`include_optional_joins` 切り離し、フル期間 R1 再採。経路正本: [`a2_optional_joins_and_missing_cols_trace_20260424.md`](../analysis/evidence/a2_optional_joins_and_missing_cols_trace_20260424.md)。個別仮説: `a2_hypothesis{1,3,5}_*_20260424.md`。オペ証跡: [`p51_workstream_a_ops_rerun_20260423.md`](../analysis/evidence/p51_workstream_a_ops_rerun_20260423.md) §3.4.2。前走スカラー ON の R1・メタ鎖: [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md)。採否: 同 **§8.5**。**研究仮説 H1〜H18**: [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) を正本とする。**次手**: **P0 最優先**。**P0 待機中**は [`execution-backlog.md`](../guide/execution-backlog.md) **「P0 以外の前進キュー」**。
 - **P0 以外前進キュー（棚卸し・2026-04-24）**: 上記 A2 の **§8.1 既定プール〜H18**までを [`execution-backlog.md`](../guide/execution-backlog.md) に **完了状態**で記録。仕様横断リンク（本節・§8 項 5・§6.15・§3.4.4・§8 索引）は **H1〜H18** で整合。**次バッチの目安順**は同書 **「P0 以外タスク（本書全体・推奨着手順）」**。
+
+### 8.6 異種スタック（P5-1）診断ガイド
+
+本節は旧 `diverse-ensemble-diagnostics.md` を統合したものである。`ensemble_diverse_stacking=true` と `ensemble_diverse_models` を使った Walk-Forward / `profitability_runner` の成果物の読み方と、実装の要点の整理。**本番ゲート PASS を前提としない研究レーン**の前提で記す。Phase B 実走順・索引は [`p51_phase_b_run_order_and_toml_index_20260419.md`](../analysis/evidence/p51_phase_b_run_order_and_toml_index_20260419.md)。
+
+#### 8.6.1 実装の要点（合成・前処理）
+
+**GBDT アンサンブルと異種スタックは別系統**:
+
+| 設定                                           | 合成の仕方                                                                                                        |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `ensemble=true`、`ensemble_oof_stacking=false` | **固定加重ブレンド**（`ensemble_lgbm_weight` 等）                                                                 |
+| `ensemble=true`、`ensemble_oof_stacking=true`  | **日付ブロック inner OOF** → **`LogisticRegression` メタ**                                                        |
+| `ensemble_diverse_stacking=true`（異種）       | **常に** inner OOF → **`LogisticRegression` メタ**（`C=ensemble_diverse_meta_c`）。`ensemble=true` と同時指定不可 |
+
+- **メタ学習器**: `LogisticRegression`（`solver=lbfgs`, L2 正則化）。校正はメタ出力のあと。
+- **列セット**: TE 済み `all_feature_cols` は共通。Ridge/MLP/FT/NODE/TabNet は `_impute_missing_as_train_mean` + 脚別 `StandardScaler`。ExtraTrees は欠損補完のみ。
+
+#### 8.6.2 成果物一覧
+
+出力先: `artifacts/backtest/<run.name>/<タイムスタンプ>/`
+
+**テスト折**: `predictions.csv`（`pred_leg_<name>` 含む）、`diverse_leg_logloss_by_fold.csv`、`diverse_leg_logloss_mean.json`、`diverse_leg_roi_at_best_scenario.csv`、`report.md`。
+
+**メタ係数**: `diverse_meta_by_fold.csv`、`diverse_meta_coef_mean.json`、`run_meta.json`。
+
+**Inner OOF**: `diverse_inner_oof_predictions.csv`、`diverse_inner_oof_leg_correlation_{pearson,spearman}.csv`。
+
+#### 8.6.3 指標の読み分け
+
+| 指標               | 意味                                                                           |
+| ------------------ | ------------------------------------------------------------------------------ |
+| **脚別 logloss**   | テスト折の**周辺二値** logloss。最終 `pred_proba` の logloss とは別            |
+| **メタ係数**       | ロジスティックの重み。`ensemble_diverse_meta_c` で変わる                       |
+| **inner OOF 相関** | 多様性の目安。**0.95 付近**ならアンサンブル効果は期待しにくい                  |
+| **脚別 ROI**       | 格子の最良シナリオ閾値を固定し各 `pred_leg_*` を `pred_proba` に見立てて再評価 |
+
+#### 8.6.4 推奨する作業の優先順（研究レーン）
+
+**第1段（脚の選抜 × メタ正則化）**: `diverse_meta_by_fold.csv` で符号安定性確認 → 脚間相関チェック → `ensemble_diverse_meta_c` を下げる or 脚を外す → `profitability_runner` 再実行。
+
+**第2段（ROI 評価）**: 期間・特徴スパイン・`[strategy]` グリッドはベースランと同一にし、改善が単発ノイズかを見る。
+
+**第3段（特徴・欠損・TE）**: 第1〜2段で `mean_logloss_calibrated` がベースに届かない場合、§8.3 末尾のとおり特徴側へ移る。
+
+#### 8.6.5 Phase B・メタ `C` 感度（要約・2026-04-21）
+
+- D2 と b3/b2/b1 を同一スパインで走らせた結果、**校正 logloss はほぼ横ばい**。**ROI はいずれもゲート FAIL**。
+- TabNet 脚は `C` を小さくするほどメタ係数が 0 に近づく。
+- 詳細: [`p51_b3_tabnet_meta_c_sensitivity_20260419.md`](../analysis/evidence/p51_b3_tabnet_meta_c_sensitivity_20260419.md)、[`p51_phase_b_run_order_and_toml_index_20260419.md`](../analysis/evidence/p51_phase_b_run_order_and_toml_index_20260419.md) §5。
+- 前進計画: [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md)。
 
 ---
 

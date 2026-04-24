@@ -29,13 +29,13 @@
 | §2.1 手順 1: `feature_column_inventory.csv` が入力として存在する                                      | あり（`artifacts/feature_exploration/`）                          |
 | §2.1 手順 2〜3: 4 種類の P45 CSV が `analysis:report-feature-inventory-loader-gap` で生成される       | 上表のとおり再生成済み                                            |
 | §2.1 手順 4: `loader_merged_column_sets.py` がローダ SQL 列名と同期している                           | コード正本として維持（変更時は同コマンドで再実行）                |
-| §2.1 手順 5: リーク・前走は `feature-pipeline-leak-and-prev-race.md` で参照可能                       | 別 spec で固定                                                    |
+| §2.1 手順 5: リーク・前走は `feature-selection-protocol.md` §11 で参照可能                            | 同書 §11 に統合済み                                               |
 | §2.1 手順 6: 実行日・コミット・行数サマリを証跡に残す                                                 | 本書（`artifacts/**/*.csv` は `.gitignore` のためコミット対象外） |
 | §2.2: `p45_loader_columns_not_in_model_allowlist.csv` の解釈（三区分・17 件の扱い）が文書化されている | `feature-selection-protocol.md` §2.2 および下表                   |
 
 ## 次アクション（フェーズ 0 以降）
 
-フェーズ 0 は**機械棚卸しと解釈の固定**までである。以降はプロトコル §5（格子）・§6（ablation）・`feature-pipeline-leak-and-prev-race.md` §6 に従い、候補を絞り・追加可否を判断する。
+フェーズ 0 は**機械棚卸しと解釈の固定**までである。以降はプロトコル §5（格子）・§6（ablation）・`feature-selection-protocol.md` §11 に従い、候補を絞り・追加可否を判断する。
 
 - `p45_race_entry_stats_inventory_vs_loader_res.csv` で `referenced_as_res_column=false` を優先し、追加候補を洗う。
 - `p45_loader_columns_not_in_model_allowlist.csv` の列は**結合キー・中間列・意図的パイロット**が混在するため、そのまま特徴追加とはみなさない（§2.2）。

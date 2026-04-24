@@ -1,6 +1,6 @@
 # Layer1 純粋レーン・本番近似 DataFrame + 前走スカラー結合 ON の研究用。
 # 正本（前走オフ）: `layer1_pure_lane_reference_prefer_full_dataset.toml`。
-# リーク境界: `docs/spec/feature-pipeline-leak-and-prev-race.md`。
+# リーク境界: `docs/spec/feature-selection-protocol.md` §11。
 
 [run]
 name = "layer1_pure_lane_reference_full_dataset_prev_on"

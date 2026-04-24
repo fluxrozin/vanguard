@@ -12,8 +12,9 @@
 - [8. 成果物と証跡](#8-成果物と証跡)
 - [9. P4-4（テキスト列単位採否）との並行](#9-p4-4テキスト列単位採否との並行)
 - [10. 週次運用との関係](#10-週次運用との関係)
-- [11. 参照ファイル一覧](#11-参照ファイル一覧)
-- [12. 改訂履歴](#12-改訂履歴)
+- [11. リーク境界と前走データ](#11-リーク境界と前走データ)
+- [12. 参照ファイル一覧](#12-参照ファイル一覧)
+- [13. 改訂履歴](#13-改訂履歴)
 
 ---
 
@@ -50,7 +51,7 @@
 2. **ローダが物理列を触っているか（テーブル横断）**: `uv run task analysis:report-feature-inventory-loader-gap`（実体は `scripts/report_feature_inventory_loader_gap.py`）。**全テーブル**の突き合わせは `p45_feature_inventory_vs_loader_all_tables.csv`（`referenced_in_loader_sql` / `loader_match_detail`）。`race_entry_stats` のみ従来形式で掘る場合は `p45_race_entry_stats_inventory_vs_loader_res.csv` の `referenced_as_res_column=false` を優先する。
 3. **ローダ出力列がモデル正本に含まれるか**: 同コマンドの `p45_loader_output_vs_get_feature_columns.csv`。`p45_loader_columns_not_in_model_allowlist.csv` は **結合キー (`race_id`, `horse_cd`)・生カウント・中間列**が並ぶことが多く、すべてが「追加すべき特徴」ではない。
 4. **SQL 最終 SELECT 列名の正本**: `src/vanguard/analysis/loader_merged_column_sets.py`（`_SQL_ENTRY_STATS` / `_SQL_EXPANDED_STATS` を変更したら同ファイルを必ず同期する）。
-5. **リーク境界・前走の定義・拡張の進め方**: `feature-pipeline-leak-and-prev-race.md` を参照する（本節の機械棚卸しと独立に、設計判断を固定する）。
+5. **リーク境界・前走の定義・拡張の進め方**: 本書 §11 を参照する（本節の機械棚卸しと独立に、設計判断を固定する）。
 6. **再実行タイミング**: `data_loader.py` の `_SQL_*`、`loader_merged_column_sets.py`、`get_feature_columns()`、またはパイロット列定義（例: `PREV_K_POSITION_PILOT_COLUMNS`）を変えたら、本コマンドを**同じ PR または直後のコミット**で再実行し、生成 CSV をリポジトリに含めるか、証跡として `docs/analysis/evidence/` に実行日・コミットハッシュと行数サマリを残す。
 7. **直近の証跡例**: `docs/analysis/evidence/p45-inventory-loader-gap-rerun-20260407.md`（再実行のたびに日付付きファイルを追加してよい）。
 
@@ -70,7 +71,7 @@
 | ---------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **結合キー・識別子**         | `race_id`, `horse_cd`                                                                             | **投入しない**（高基数・目的外）。結合・デバッグ・ラベル付け用。                                                                                             |
 | **派生率と冗長な生・中間列** | `horse_running_style_*` 生カウント、`horse_total_wins`、`jockey_*_wins`、`trainer_career_wins` 等 | 多くは **率・`horse_total_prize_log`・脚質確率** 等で既に要約済み。**原則追加しない**。追加を検討する場合は仮説を立て、§6 の単列 ablation で効くか確認する。 |
-| **意図的パイロット**         | `prev1_position`〜`prev5_position`, `prev_runs_available_5`                                       | `feature-pipeline-leak-and-prev-race.md` §5 のとおり **ホワイトリスト外**。採用は格子・ablation 合格後に `get_feature_columns` へ段階追加する。              |
+| **意図的パイロット**         | `prev1_position`〜`prev5_position`, `prev_runs_available_5`                                       | 本書 §11 のとおり **ホワイトリスト外**。採用は格子・ablation 合格後に `get_feature_columns` へ段階追加する。                                                 |
 
 上記は 2026-04-07 時点の 17 件（`p45-inventory-loader-gap-rerun-20260407.md`）のレビューに基づく運用方針である。列集合が変わったら CSV を再生成し、区分が増えた場合は本節を更新する。
 
@@ -251,7 +252,90 @@
 
 ---
 
-## 11. 参照ファイル一覧
+## 11. リーク境界と前走データ
+
+本節は旧 `feature-pipeline-leak-and-prev-race.md` を統合したものである。**学習用 DataFrame に載る列**のうち、**リーク境界**・**前走の定義**・**今後の拡張の進め方**をコードと矛盾なく固定する。実装を変えたら、本節を**同じ PR で更新**すること。
+
+- **モデルが読む列の正本**: `src/vanguard/analysis/features.py` の `get_feature_columns()`
+- **結合・SQL の正本**: `src/vanguard/analysis/data_loader.py`、ローダ出力列リストは `loader_merged_column_sets.py`
+- **DB ビュー・テーブル定義**: `docs_jvstable/database/views.md`、`docs_jvstable/database/tables-*.md`
+
+### 11.1 列の三区分
+
+混同を防ぐため、出走馬×レース行について次の三つに分けて考える。
+
+| 区分                                      | 例                                                            | モデル特徴に入れるか             |
+| ----------------------------------------- | ------------------------------------------------------------- | -------------------------------- |
+| **A. ロードのみ**（結合・デバッグ・中間） | 結合キー、ローダ内部で使ったが `get_feature_columns` に無い列 | 原則いいえ                       |
+| **B. ターゲット・事後評価用**             | `post_final_position` → `target_win` / `target_show`          | いいえ（ラベル・バックテスト用） |
+| **C. 学習特徴**                           | `get_feature_columns()` が返す列 + Target Encoding 列         | はい                             |
+
+`_SQL_RACE_ENTRIES` では当該レースの `post_*` を**ロードしている**が、**C（学習特徴）には載せない**（現行方針）。新規列を追加するときは **A/B/C のどれか**を必ず決めてから載せる。
+
+### 11.2 当該レースの `post_*` と DM 関連
+
+- **着順・走破タイム・指数・コーナー通過順など**の当該レース `post_*` は **B** とみなし、**C には載せない**（現行方針）。
+- **`post_dm_*` 一式**（`post_dm_time`, `post_dm_rank`, `post_dm_error_plus`, `post_dm_error_minus`, `post_dm_type` 等）: `race_entries` 上はいずれも**成績データとともに確定・同期される事後列**である。**いずれも C には含めない**。学習用 `_SQL_RACE_ENTRIES` およびリアルタイム用 `fetch_race_feature_data` の SQL では **`post_dm_*` は SELECT しない**（必要なら `dm_mining_predictions` 由来の事前列を用いる）。
+- **レース前の DM 情報を特徴に使う場合**: `dm_mining_predictions` の **`dm_time` / `dm_error_*` を秒変換した列**（`include_mining` 時の `_MINING_COLS` の `dm_time_sec` 等）を用い、`prediction_phase` の運用を仕様で固定する。
+
+### 11.3 前走データの定義と実装メモ
+
+**前走**とは、人間が思う「カレンダー上の直前の登録」とは限らず、次で定義される。
+
+1. 行の元はビュー `v_horse_previous_races`（定義は `docs_jvstable/database/views.md`）。
+2. **出走取消・発走除外・競走除外**（`exception_cd` がビューで除外されるもの）はビューに**出てこない**。したがって `prev_rank = 1` は「ビューに載る走のうち、対象レース日より前で最新」の意味である。
+3. ローダの `_SQL_PREVIOUS_RACES` は `vhp.race_date < target.race_date` で時系列境界を切り、`ROW_NUMBER() ... ORDER BY vhp.race_date DESC, vhp.race_id DESC` で順位付けする。
+
+**対象レース（target）側のフィルタ**: `target` は `race_entries` から `data_division = '7'` 等で抜いており、**ビュー側（確定+速報）と区分が完全一致しない**場合がある。
+
+**実装状況（`data_loader._SQL_PREVIOUS_RACES`）**:
+
+1. **`ROW_NUMBER` のタイブレーク**: `ORDER BY vhp.race_date DESC, vhp.race_id DESC` を適用済みである。
+2. **ビューとの同期**: 主要スカラーに加え **`prev_odds_anomaly`**、談話列、LLM 構造化 JSONB を SELECT している。
+3. **`interval_days`**: 学習特徴に含まれる `interval_days` は **対象レース行の `race_entries.interval_days`** である。マージ前走の `vhp.interval_days` は **`prev_interval_days`** としてロードされ、**学習ホワイトリストには含めない**。
+4. **`get_feature_columns()`**: 談話・JSONB などの `prev_*` 多列は**デフォルトの学習ホワイトリストには含めない**。
+
+**前走に `post_*` を含めてよいか**: **よい。** それらは「過去のレースの確定情報」であり、対象レースより前の日付に紐づく限り、**リークではない**。
+
+### 11.4 複数走の「生」列を特徴に入れる場合
+
+- **一括で全列×5 走は避け**、少数列から段階導入する（着順・距離・馬場・斤量・間隔など）。
+- 列名は **`prev{k}_*`** のように、**対象レースより前**であることが分かる規約にする。
+- **有効走数**（0〜5）のような列を検討する（欠損パターンの情報）。
+- 導入後は本書 §3〜§6 に従い ablation・相関監査を行う。
+- **パイロット実装**: `load_prev_k_position_pilot` が `prev1_position`〜`prev5_position` と `prev_runs_available_5` を結合する。**本番既定では `get_feature_columns` に含めない**（`include_prev_k_pilot=False`）。
+
+### 11.5 `race_entry_stats` の段階導入手順
+
+1. **候補の選定と棚卸し**: 本書 §2.1（フェーズ 0）。`p45_race_entry_stats_inventory_vs_loader_res.csv` で候補を絞る。
+2. **重複整理**: 既存 `_SQL_ENTRY_STATS` / `_SQL_EXPANDED_STATS` の派生列と統合方針を決める。
+3. **SQL でローダに載せる**: `data_loader.py` の該当 CTE に列を追加する。
+4. **ローダ出力正本の同期**: `loader_merged_column_sets.py` を更新する。
+5. **DataFrame のみの段階（任意）**: 学習用 DataFrame に列が乗るが `get_feature_columns()` にまだ入れないパターン。
+6. **モデル投入**: `features.py` の該当タプルへ**少数列ずつ**追加し、本書 §3〜§6 で採否を決める。
+
+### 11.6 棚卸しツールとの関係
+
+`uv run task analysis:report-feature-inventory-loader-gap` の出力:
+
+- **`p45_feature_inventory_vs_loader_all_tables.csv`**: inventory 全テーブルに対するローダ参照有無
+- **`p45_race_entry_stats_inventory_vs_loader_res.csv`**: `race_entry_stats` 限定の従来形式
+- **`p45_loader_columns_not_in_model_allowlist.csv`**: ローダにあってモデル正本に無い列（採否は本書 §2.2 を正本）
+
+### 11.7 実装チェックリスト
+
+| 優先 | 内容                                           | 状態       |
+| ---- | ---------------------------------------------- | ---------- |
+| 高   | 前走 SQL の `ROW_NUMBER` タイブレーク          | 対応済み   |
+| 高   | `post_dm_*` を C に載せない方針を明文化        | 対応済み   |
+| 中   | `features.py` 先頭から本書へのリンク           | 対応済み   |
+| 中   | 前走 SELECT とビュー（スカラー + JSONB・談話） | 対応済み   |
+| 低   | `interval_days` と前走定義の整合検証           | 文書化済み |
+| 低   | 5 走生列パイロット、`race_entry_stats` 大量列  | 段階導入中 |
+
+---
+
+## 12. 参照ファイル一覧
 
 | ファイル                                                                        | 用途                                                                                                                                                                                                                        |
 | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -308,7 +392,7 @@
 
 ---
 
-## 12. 改訂履歴
+## 13. 改訂履歴
 
 | 日付       | 内容                                                                                                                                                                                                                                                                                                                         |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

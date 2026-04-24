@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "model": "lightgbm",
+  "split_mode": "group_race_id",
+  "split_trial": 0,
+  "n_rows": 80517,
+  "n_train": 60245,
+  "n_test": 20272,
+  "accuracy": 0.9273875295974744,
+  "log_loss": 0.20443842697577524,
+  "feature_columns": [
+    "layer1_p_win",
+    "odds_pre_race",
+    "minutes_before_snapshot",
+    "implied_prob_pre_race",
+    "confidence_gap",
+    "expected_value",
+    "n_runners"
+  ],
+  "feature_importance_gain": {
+    "layer1_p_win": 2067.2837964131745,
+    "odds_pre_race": 57521.77010805688,
+    "minutes_before_snapshot": 487.34352932075234,
+    "implied_prob_pre_race": 16398.175663872575,
+    "confidence_gap": 2042.4432566754992,
+    "expected_value": 2249.408683869876,
+    "n_runners": 1628.7702187929551
+  },
+  "n_estimators_actual": 200,
+  "model_output_path": "artifacts/decision/decision_lgbm_v1_t6.pkl",
+  "n_races_total": 5902,
+  "n_races_train": 4426,
+  "n_races_test": 1476,
+  "roc_auc": 0.8395103999880191
+}

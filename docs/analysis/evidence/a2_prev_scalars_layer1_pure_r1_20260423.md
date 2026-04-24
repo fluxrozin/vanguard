@@ -6,7 +6,7 @@
 
 ## 2. リーク境界の正本
 
-[`feature-pipeline-leak-and-prev-race.md`](../../spec/feature-pipeline-leak-and-prev-race.md) §4（前走の定義）・§4.4（前走の `post_*` は対象レースより前の確定情報としてリークではない）。
+[`feature-selection-protocol.md` §11](../../spec/feature-selection-protocol.md#11-リーク境界と前走データ)（前走の定義・§11.3）・前走の `post_*` は対象レースより前の確定情報としてリークではない（§11.3）。
 
 ## 3. 設定
 
@@ -302,7 +302,7 @@ uv run task analysis:meta-model-run -- --config configs/backtest/meta_model_t67_
 
 ## 8. 単列 ablation（追加列を足す場合）
 
-本証跡の Stage1 差分は、すでに **`prev_position` / `prev_last_3f` / `prev_speed_nishida` の 3 列ブロック**の有無に相当する（`interval_days` は両鎖で利用）。**さらに 1 列ずつ**足す研究は [`feature-pipeline-leak-and-prev-race.md`](../../spec/feature-pipeline-leak-and-prev-race.md) §5・[`feature-selection-protocol.md`](../../spec/feature-selection-protocol.md) §8〜10 に従い、**別証跡 1 枚につき 1 列**とする。
+本証跡の Stage1 差分は、すでに **`prev_position` / `prev_last_3f` / `prev_speed_nishida` の 3 列ブロック**の有無に相当する（`interval_days` は両鎖で利用）。**さらに 1 列ずつ**足す研究は [`feature-selection-protocol.md` §11](../../spec/feature-selection-protocol.md#11-リーク境界と前走データ)・同 §8〜10 に従い、**別証跡 1 枚につき 1 列**とする。
 
 ### 8.1 実走（2026-04-24・§8.5 正本外）
 

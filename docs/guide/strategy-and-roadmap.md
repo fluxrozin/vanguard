@@ -288,6 +288,6 @@
 
 ## 補足履歴・再現コマンド
 
-時系列経緯（T67 主レーン採用〜H1-H18 研究索引〜枠連ポートフォリオ）、T67 運用判断（固定事項）、再現コマンド（Stage1〜メタ〜週次〜shadow〜ヘルスチェック）、Phase D 整合制約、履歴証跡リンクは [`archived-execution-log.md`](../history/archived-execution-log.md)「補足履歴（strategy-and-roadmap より移動）」に移動した。
+時系列経緯（T67 主レーン採用〜H1-H18 研究索引〜枠連ポートフォリオ）、T67 運用判断（固定事項）、再現コマンド（Stage1〜メタ〜週次〜shadow〜ヘルスチェック）、Phase D 整合制約、履歴証跡リンクは [`archived-logs.md`](../history/archived-logs.md)「補足履歴（strategy-and-roadmap より移動）」に移動した。
 
-再現コマンド（Stage1〜メタ〜週次〜shadow〜ヘルスチェック）の正本は [`execution-backlog.md`](execution-backlog.md) **「実行コマンド」「詳細実験コマンド索引」** および [`archived-execution-log.md`](../history/archived-execution-log.md) を参照する。
+再現コマンド（Stage1〜メタ〜週次〜shadow〜ヘルスチェック）の正本は [`execution-backlog.md`](execution-backlog.md) **「実行コマンド」「詳細実験コマンド索引」** および [`archived-logs.md`](../history/archived-logs.md) を参照する。

@@ -85,7 +85,7 @@
 - **P4-5 Step 4（2026-04-09 確定）**: 格子の採用正本は **`configs/backtest/unified_opt_best_t67_fsd21.toml`（セル A / A0）**である。`[model]` の `include_odds`・`include_expanded` 等は当該 TOML に従い、`get_feature_columns()` のオプションと対応させる。証跡: `docs/analysis/evidence/p45_step4_adoption_checklist.md`
 - **P4-4 c02 本番反映（2026-04-11）**: 構造化コメントは **`structured_comment_ablation = "custom"`** と **`structured_comment_keep_features`**（**`sc_prev_excuse`・`sc_prev_excuse_type_ord` を含まない**）を **`configs/backtest/p44_stage2_high_n_cell/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003.toml`** に従う（他の `[model]`・`[period]` は Trial 67 系本番 TOML と整合。戦略グリッドは当該 TOML の **1x1（EV 0.30・スリッページ 3%）**）。週次 primary メタの **`[data] input_path`** は同証跡 §E。証跡: `docs/analysis/evidence/p44_c02_adoption_section34_20260411.md`・[`p44_stage2_baseline_portfolio_20260411.md`](../analysis/evidence/p44_stage2_baseline_portfolio_20260411.md) **§4**
 - DB 物理列とローダ・モデル正本のギャップ棚卸しは同書 §2.1 および `uv run task analysis:report-feature-inventory-loader-gap` を参照する
-- **当該レースの事後列・前走の意味・拡張時の注意**は `docs/spec/feature-pipeline-leak-and-prev-race.md` を参照する
+- **当該レースの事後列・前走の意味・拡張時の注意**は [`feature-selection-protocol.md` §11](feature-selection-protocol.md#11-リーク境界と前走データ) を参照する
 
 ## 5. テキスト特徴量規約
 
@@ -179,4 +179,4 @@
 
 ## 8. 履歴・実験ログ
 
-手法運用履歴（P3-5/P3-6/テキスト特徴量）、特徴量列の完全一覧、特徴量グループ詳細、評価プロトコル詳細（Stage A/B/A'/B'）、採用判定ルール、データソース契約、研究系コマンド、Trial #63 固定判断、補足実測値は [`archived-methodology-log.md`](../history/archived-methodology-log.md) に移動した。
+手法運用履歴（P3-5/P3-6/テキスト特徴量）、特徴量列の完全一覧、特徴量グループ詳細、評価プロトコル詳細（Stage A/B/A'/B'）、採用判定ルール、データソース契約、研究系コマンド、Trial #63 固定判断、補足実測値は [`archived-logs.md`](../history/archived-logs.md) に移動した。

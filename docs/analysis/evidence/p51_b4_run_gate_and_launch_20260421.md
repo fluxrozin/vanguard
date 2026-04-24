@@ -6,7 +6,7 @@
 
 ## 1. 仮説（§5.2 項 1）
 
-- **背景**: 単系脚（b3→b2→b1）および D2 対照では、**加重 logloss は横ばい**で inner OOF 脚間相関も高い（[`p51_phase_b_run_order_and_toml_index_20260419.md`](p51_phase_b_run_order_and_toml_index_20260419.md) §5、[`diverse-ensemble-diagnostics.md`](../../guide/diverse-ensemble-diagnostics.md) §3）。
+- **背景**: 単系脚（b3→b2→b1）および D2 対照では、**加重 logloss は横ばい**で inner OOF 脚間相関も高い（[`p51_phase_b_run_order_and_toml_index_20260419.md`](p51_phase_b_run_order_and_toml_index_20260419.md) §5、[`future-work-track.md` §8.6](../../spec/future-work-track.md)）。
 - **本ランの目的**: **ridge, extra_trees, mlp, ft_transformer, node, tabnet** を同一スタックに載せたとき、Layer2 の線形メタが **脚の寄与を再配分**し、**加重 logloss または診断（メタ係数・脚別 logloss）に新しいパターン**が出るかを **記録優先**で確認する。採用ゲート PASS を前提としない。
 - **補足**: 「相関の低い脚の組」が揃うという強い仮説は **現データでは支持されていない**。本走は **ユーザー要望による全班アブレーションの完走**に近い。
 

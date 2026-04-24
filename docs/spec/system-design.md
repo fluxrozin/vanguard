@@ -81,6 +81,99 @@
 - 分前バケット・オッズ帯補正の適用結果を表示可能とする
 - **M5 マイルストーン完了**（O5）の根拠と CLI/UI 境界は [`m1_m5_product_ops_milestone_closure_20260411.md`](../analysis/evidence/m1_m5_product_ops_milestone_closure_20260411.md) §6 と `webui-guide.md` §7.8 を正本とする
 
+### 7.1 UI 予測フロー
+
+ユーザーが Web UI 上でレースを選択し予測結果を得るまでの全体フローを以下に示す。
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant UI as Frontend<br/>(Next.js)
+    participant API as API Server<br/>(FastAPI)
+    participant PS as PredictionService
+    participant IE as InferenceEngine
+    participant RF as RealtimeFeatures
+    participant DB as Database
+
+    User->>UI: 開催日を選択
+    UI->>API: GET /api/races/dates
+    API-->>UI: 開催日リスト
+    UI->>API: GET /api/races?date=YYYY-MM-DD
+    API-->>UI: レース一覧
+
+    User->>UI: レースを選択
+    UI->>API: GET /api/races/{race_id}
+    API-->>UI: 出馬表・オッズ
+
+    User->>UI: 予測を実行
+    UI->>API: POST /api/races/{race_id}/predict
+    API->>PS: predict(race_id, mode)
+
+    alt リアルタイム ML (モデル配置済み)
+        PS->>RF: build_single_race_features(race_id)
+        RF->>DB: 特徴量 SQL
+        DB-->>RF: race_entries + stats
+        RF-->>PS: features DataFrame
+        PS->>IE: predict_race(race_id)
+        IE-->>PS: pred_proba (校正済み)
+    else パイプライン経路 (predictions_meta.csv)
+        PS->>PS: _build_pipeline_candidates()
+        Note over PS: predictions_meta から<br/>該当レースの pred_proba を取得
+    end
+
+    PS->>PS: 券種別候補を組み立て
+    Note over PS: _build_ticket_candidates()<br/>- 単勝/複勝/ワイド/馬連<br/>- 馬単/三連複/三連単/枠連<br/>- 券種校正バンドル適用
+
+    PS->>PS: ポートフォリオ最適化
+    Note over PS: EV ゲート → 予算配分<br/>→ BET / NO_BET 判定
+
+    PS-->>API: PredictionResponse
+    API-->>UI: チケット + 戦略サマリ + 監査値
+
+    User->>UI: 結果を確認
+    Note over UI: BET: 券種・金額・期待値<br/>NO_BET: 見送り理由<br/>監査: diagnostics
+```
+
+### 7.2 予測モード別の経路選択
+
+```mermaid
+flowchart TD
+    Start["POST /predict(mode)"] --> ModeCheck{予測モード?}
+
+    ModeCheck -->|long_horizon| LH["パイプライン経路"]
+    ModeCheck -->|single_race_opt| SRO["単レース最適化"]
+
+    LH --> Pipeline["predictions_meta.csv から取得"]
+    Pipeline --> TicketBuild
+
+    SRO --> ModelCheck{stage1_model.joblib<br/>存在する?}
+    ModelCheck -->|Yes| RT["リアルタイム ML"]
+    ModelCheck -->|No| Fallback["パイプライン経路へ<br/>フォールバック"]
+
+    RT --> Features["DB → 特徴量構築<br/>(realtime_features)"]
+    Features --> Predict["Stage1 推論<br/>(inference_engine)"]
+    Predict --> Calibrate["校正 + TE 適用"]
+    Calibrate --> TicketBuild
+
+    Fallback --> Pipeline
+
+    TicketBuild["券種別候補生成<br/>(_build_ticket_candidates)"]
+    TicketBuild --> CalibBundle{券種校正バンドル<br/>存在する?}
+    CalibBundle -->|Yes| Calibrated["学習済み校正器で<br/>確率・オッズ推定"]
+    CalibBundle -->|No| Linear["線形フォールバック"]
+
+    Calibrated --> Portfolio
+    Linear --> Portfolio
+
+    Portfolio["ポートフォリオ最適化<br/>(EV ゲート → 予算配分)"]
+    Portfolio --> Decision{EV ゲート通過?}
+    Decision -->|Yes| BET["BET: チケット発行"]
+    Decision -->|No| NOBET["NO_BET: 見送り理由を記録"]
+
+    BET --> Response["PredictionResponse"]
+    NOBET --> Response
+```
+
 ## 8. 変更管理
 
 以下を変更した場合は同時更新を必須とする。

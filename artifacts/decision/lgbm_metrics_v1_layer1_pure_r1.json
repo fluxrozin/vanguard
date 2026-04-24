@@ -1,0 +1,34 @@
+{
+  "status": "ok",
+  "model": "lightgbm",
+  "split_mode": "group_race_id",
+  "split_trial": 0,
+  "n_rows": 80517,
+  "n_train": 60245,
+  "n_test": 20272,
+  "accuracy": 0.9276341752170482,
+  "log_loss": 0.20410362183596842,
+  "feature_columns": [
+    "layer1_p_win",
+    "odds_pre_race",
+    "minutes_before_snapshot",
+    "implied_prob_pre_race",
+    "confidence_gap",
+    "expected_value",
+    "n_runners"
+  ],
+  "feature_importance_gain": {
+    "layer1_p_win": 2008.3785096721265,
+    "odds_pre_race": 46316.06263540326,
+    "minutes_before_snapshot": 0.0,
+    "implied_prob_pre_race": 29024.6889318713,
+    "confidence_gap": 2112.234270849617,
+    "expected_value": 2167.0630024654192,
+    "n_runners": 1477.7537514309856
+  },
+  "n_estimators_actual": 200,
+  "n_races_total": 5902,
+  "n_races_train": 4426,
+  "n_races_test": 1476,
+  "roc_auc": 0.8404219280532195
+}

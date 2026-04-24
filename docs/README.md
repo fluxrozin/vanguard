@@ -14,32 +14,27 @@
 
 ## 2. 正本ファイル一覧（evidence除外）
 
-### 2.1 guide
+### 2.1 guide（3 本）
 
 - `docs/guide/execution-backlog.md`
 - `docs/guide/operations-guide.md`
 - `docs/guide/strategy-and-roadmap.md`
-- `docs/guide/diverse-ensemble-diagnostics.md`（P5-1 異種スタック診断）
 
-### 2.2 spec
+### 2.2 spec（7 本）
 
 - `docs/spec/system-design.md`
 - `docs/spec/api-and-data-contract.md`
 - `docs/spec/optimization-design.md`
 - `docs/spec/methodology-and-metrics.md`
-- `docs/spec/feature-selection-protocol.md`（特徴量選択プロトコル・P4-5 正本）
+- `docs/spec/feature-selection-protocol.md`（特徴量選択プロトコル・P4-5 正本。§11 にリーク境界・前走データを統合）
 - `docs/spec/layer1-decision-layer-spec.md`（Layer1 / Decision 分離仕様）
-- `docs/spec/future-work-track.md`（中長期タスク分解・P4 正本）
-- `docs/spec/feature-pipeline-leak-and-prev-race.md`（リーク境界・前走定義）
+- `docs/spec/future-work-track.md`（中長期タスク分解・P4 正本。§8.6 に異種スタック診断ガイドを統合）
 - `docs/spec/webui-guide.md`
 
-### 2.3 history
+### 2.3 history（2 本）
 
 - `docs/history/results-history.md`
-- `docs/history/archived-execution-log.md`（execution-backlog / strategy から分離した過去ログ）
-- `docs/history/archived-methodology-log.md`（methodology-and-metrics §8 から分離）
-- `docs/history/archived-results-detail.md`（results-history §5 から分離）
-- `docs/history/archived-ops-log.md`（operations-guide §7 から分離）
+- `docs/history/archived-logs.md`（正本から分離した過去ログ統合版）
 
 ## 3. 推奨読了順
 
@@ -51,13 +46,11 @@
 6. 契約仕様: `docs/spec/api-and-data-contract.md`
 7. 戦略設計: `docs/spec/optimization-design.md`
 8. 手法規約: `docs/spec/methodology-and-metrics.md`
-9. 特徴選択: `docs/spec/feature-selection-protocol.md`
-10. 中長期タスク: `docs/spec/future-work-track.md`（P4・M6）
-11. リーク境界: `docs/spec/feature-pipeline-leak-and-prev-race.md`
-12. UI 仕様: `docs/spec/webui-guide.md`
-13. 異種スタック: `docs/guide/diverse-ensemble-diagnostics.md`
-14. 履歴参照: `docs/history/results-history.md`
-15. 詳細証跡: `docs/analysis/evidence/`
+9. 特徴選択: `docs/spec/feature-selection-protocol.md`（§11: リーク境界・前走データ）
+10. 中長期タスク: `docs/spec/future-work-track.md`（§8.6: 異種スタック診断）
+11. UI 仕様: `docs/spec/webui-guide.md`
+12. 履歴参照: `docs/history/results-history.md`
+13. 詳細証跡: `docs/analysis/evidence/`
 
 ## 4. 移行中ドキュメントの扱い
 
