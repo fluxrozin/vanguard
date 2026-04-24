@@ -26,9 +26,10 @@
 | **H18** | §8.1 対照と同一スモーク窓で、拡張統計ロードは母艦と同型のまま **`[model].include_expanded=true`**（`_EXPANDED_STATS_COLS` を学習ホワイトリストに追加）とすると、**mean_logloss_calibrated は対照より改善するか非劣**である。                                                                            | `get_feature_columns` の `expanded` は歴史的に二番煎じの可能性（`features.py` コメント）— 数値で確認する。                                                                                                       |
 | **H19** | **`include_prev_scalar_block=false`（学習は `interval_days` のみ）かつ `include_prev_k_pilot=true`** のとき、§8.1 **行1（interval のみ・パイロット無し）**より **mean_logloss_calibrated は改善する**が、**行2（3列＋パイロット）**よりは **悪化または同水準**である。                                  | 3 列スカラーなしでも **prev1〜5 位置パイロット**が **interval 単体の欠損をどこまで埋めるか**を切り出す（H2/H3 と整合するかを見る）。                                                                             |
 | **H20** | §8.1 対照と同一スモーク窓で、他は母艦のまま **`ranking_aux_mode=blend`** かつ **`ranking_aux_weight=0.15`**（LambdaRank 補助を LGBM 出力にブレンド）とすると、**mean_logloss_calibrated は対照より改善するか非劣**である。                                                                              | 補助ランカーが **校正前後の確率に追加信号**を与えるかを、前走 ON・単一 LGBM のまま切り出す。                                                                                                                     |
-| **H21** | §8.1 対照と同一スモーク窓で、他は H20 と同型のまま **`ranking_aux_weight=0.10`**（H20 は 0.15）に下げたとき、**mean_logloss_calibrated は対照より改善するか非劣**であり、**H20 と同程度の改善**を維持しうる。                                                                                         | 補助ブレンド強度の **感度**を切り出し、**weight を下げた場合の logloss と ROI ゲート**の挙動を見る。                                                                                                             |
-| **H22** | §8.1 対照と同一スモーク窓で、他は H20 と同型のまま **`ranking_aux_weight=0.20`**（H20 は 0.15）に上げたとき、**mean_logloss_calibrated は H20 より改善するか非劣**であり、**対照・行2よりも良化**しうる。                                                                                              | 補助ブレンドを **強める**方向の感度（logloss と ROI のトレードオフ）を切り出す。                                                                                                                                   |
-| **H23** | §8.1 対照と同一スモーク窓で、他は H20 と同型のまま **`ranking_aux_weight=0.05`**（H21 は 0.10）にさらに下げたとき、**mean_logloss_calibrated は対照より改善するか非劣**である。                                                                                                                      | **最弱側**の blend 感度（H21 より補助寄与が小さいときの logloss・ROI）を切り出す。                                                                                                                               |
+| **H21** | §8.1 対照と同一スモーク窓で、他は H20 と同型のまま **`ranking_aux_weight=0.10`**（H20 は 0.15）に下げたとき、**mean_logloss_calibrated は対照より改善するか非劣**であり、**H20 と同程度の改善**を維持しうる。                                                                                           | 補助ブレンド強度の **感度**を切り出し、**weight を下げた場合の logloss と ROI ゲート**の挙動を見る。                                                                                                             |
+| **H22** | §8.1 対照と同一スモーク窓で、他は H20 と同型のまま **`ranking_aux_weight=0.20`**（H20 は 0.15）に上げたとき、**mean_logloss_calibrated は H20 より改善するか非劣**であり、**対照・行2よりも良化**しうる。                                                                                               | 補助ブレンドを **強める**方向の感度（logloss と ROI のトレードオフ）を切り出す。                                                                                                                                 |
+| **H23** | §8.1 対照と同一スモーク窓で、他は H20 と同型のまま **`ranking_aux_weight=0.05`**（H21 は 0.10）にさらに下げたとき、**mean_logloss_calibrated は対照より改善するか非劣**である。                                                                                                                         | **最弱側**の blend 感度（H21 より補助寄与が小さいときの logloss・ROI）を切り出す。                                                                                                                               |
+| **H24** | §8.1 対照と同一スモーク窓で、他は H20 と同型のまま **`ranking_aux_weight=0.175`**（H20=0.15 と H22=0.20 の中間）とすると、**mean_logloss_calibrated は H20〜H22 の間に収まる**一方、**ROI は weight と単調に連動しない**可能性を切り出す。                                                              | H20〜H22 の間の **補間点**（logloss と執行プロキシの形状）を固定する。                                                                                                                                           |
 
 ## 2. H1 の検証手順（再現）
 
@@ -222,9 +223,18 @@
 
 **結論（H23）**: **対照（0.2348）よりわずかに改善**（0.2348 → 0.2344）。**H21（0.10・0.2340）・H20（0.15）・行2（0.2339）よりはいずれも劣る**。**`decision` は FAIL**（ROI 不足 ≈0.681）。この窓では **weight を 0.10 未満に下げても logloss は H21 より良化しない**（補助が弱すぎる読み）。
 
+## 3.20 H24 の検証（`ranking_aux_mode=blend`・`ranking_aux_weight=0.175`）
+
+- **仮説**: 上表 **H24** 行参照。
+- **TOML**: [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w0175_20260424.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w0175_20260424.toml)（H20 TOML と同一の前走・特徴フラグ・`ensemble=false`）。`ranking_aux_mode=blend`・`ranking_aux_weight=0.175`。
+- **窓**: §8.1 と同一 CLI（`train_start=2024-01-01` … `test_end=2025-03-31`・`seed=42`）。
+- **成果物**: `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w0175_smoke_h24_ranking_aux_blend_w0175_20260424/20260424-200603/` — **mean_logloss_calibrated = 0.2334**（WF 完了ログ）、`decision` は **FAIL**。
+
+**結論（H24）**: **H20（0.15・0.2336）より logloss は改善**（0.2336 → 0.2334）。**H22（0.20・0.2327）よりは劣る**（補助を強めるほどこの窓では logloss は良化する傾きが続く）。**`decision` は FAIL**（`run_meta.json` の理由行: ROI 不足 **≈0.596**・**H22（≈0.646）より悪化**）。したがって **logloss と ROI は weight について単調ではない**（0.175 が 0.20 より logloss は僅かに悪いが ROI は大きく悪い）一次示唆。正本の `ranking_aux_weight` 変更は §8.5 のとおり行わない。
+
 ## 4. 次に進める場合（研究のみ）
 
-- **横断同期（P0 外・2026-04-24）**: [`execution-backlog.md`](../../guide/execution-backlog.md)「P0 以外の前進キュー」（**2026-04-24 棚卸し**・**進行順チェックリスト** 1→2 完了・3 オンデマンド）、[`layer1-decision-layer-spec.md`](../../spec/layer1-decision-layer-spec.md) §4.4、[`feature-selection-protocol.md`](../../spec/feature-selection-protocol.md) §8 項 5・§4.2、[`strategy-and-roadmap.md`](../../guide/strategy-and-roadmap.md)、[`results-history.md`](../../history/results-history.md) §6.15、[`p51_workstream_a_ops_rerun_20260423.md`](p51_workstream_a_ops_rerun_20260423.md) §3.4.4、[`p51_p5_1_forward_plan_20260421.md`](p51_p5_1_forward_plan_20260421.md) §8、[`future-work-track.md`](../../spec/future-work-track.md) §8.5。**H12**（`include_burden=false`・2026-04-23 スモーク）は §3.8・[`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 7。**H13**（`tier2=false`）は §3.9・同 §8.1 行 8。**H14**（`include_cross=true`）は §3.10・同 §8.1 行 9。**H15**（`include_sire_stats=true`）は §3.11・同 §8.1 行 10。**H16**（`include_synthetic=true`）は §3.12・同 §8.1 行 11。**H17**（マイニング結合+`include_mining`）は §3.13・同 §8.1 行 12。**H18**（`include_expanded`）は §3.14・同 §8.1 行 13。**H19**（interval のみ + `prev_k` パイロット）は §3.15・同 §8.1 行 14。**H20**（`ranking_aux` blend 0.15）は §3.16・同 §8.1 行 15。**H21**（`ranking_aux` blend 0.10）は §3.17・同 §8.1 行 16。**H22**（`ranking_aux` blend 0.20）は §3.18・同 §8.1 行 17。**H23**（`ranking_aux` blend 0.05）は §3.19・同 §8.1 行 18。
+- **横断同期（P0 外・2026-04-24）**: [`execution-backlog.md`](../../guide/execution-backlog.md)「P0 以外の前進キュー」（**2026-04-24 棚卸し**・**進行順チェックリスト** 1→2 完了・3 オンデマンド）、[`layer1-decision-layer-spec.md`](../../spec/layer1-decision-layer-spec.md) §4.4、[`feature-selection-protocol.md`](../../spec/feature-selection-protocol.md) §8 項 5・§4.2、[`strategy-and-roadmap.md`](../../guide/strategy-and-roadmap.md)、[`results-history.md`](../../history/results-history.md) §6.15、[`p51_workstream_a_ops_rerun_20260423.md`](p51_workstream_a_ops_rerun_20260423.md) §3.4.4、[`p51_p5_1_forward_plan_20260421.md`](p51_p5_1_forward_plan_20260421.md) §8、[`future-work-track.md`](../../spec/future-work-track.md) §8.5。**H12**（`include_burden=false`・2026-04-23 スモーク）は §3.8・[`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 7。**H13**（`tier2=false`）は §3.9・同 §8.1 行 8。**H14**（`include_cross=true`）は §3.10・同 §8.1 行 9。**H15**（`include_sire_stats=true`）は §3.11・同 §8.1 行 10。**H16**（`include_synthetic=true`）は §3.12・同 §8.1 行 11。**H17**（マイニング結合+`include_mining`）は §3.13・同 §8.1 行 12。**H18**（`include_expanded`）は §3.14・同 §8.1 行 13。**H19**（interval のみ + `prev_k` パイロット）は §3.15・同 §8.1 行 14。**H20**（`ranking_aux` blend 0.15）は §3.16・同 §8.1 行 15。**H21**（`ranking_aux` blend 0.10）は §3.17・同 §8.1 行 16。**H22**（`ranking_aux` blend 0.20）は §3.18・同 §8.1 行 17。**H23**（`ranking_aux` blend 0.05）は §3.19・同 §8.1 行 18。**H24**（`ranking_aux` blend 0.175）は §3.20・同 §8.1 行 19。
 
 - **H2/H3**: 別窓・フル期間での再採は **仮説が変わる場合のみ**（コスト大）。スモーク結果は [`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 を正本とする。
 - **H4**: 新たなメタ runner 実走は不要。**§7.9〜§7.10 の表を再解釈する**だけで足りる。
@@ -247,30 +257,32 @@
 - **H21**: 上記 §3.17 まで実施済み（**`ranking_aux_mode=blend`**・**weight=0.10**・対照より logloss わずかに改善・H20 より劣る・行2 とほぼ同水準、`decision` **FAIL**）。
 - **H22**: 上記 §3.18 まで実施済み（**`ranking_aux_mode=blend`**・**weight=0.20**・H20 より logloss 改善・ROI は H21 より悪化、`decision` **FAIL**）。
 - **H23**: 上記 §3.19 まで実施済み（**`ranking_aux_mode=blend`**・**weight=0.05**・対照より logloss わずかに改善・H21 より劣る、`decision` **FAIL**）。
+- **H24**: 上記 §3.20 まで実施済み（**`ranking_aux_mode=blend`**・**weight=0.175**・H20 より logloss 改善・H22 より劣る・ROI は H22 より悪化、`decision` **FAIL**）。
 
 ## 5. 改訂履歴
 
-| 日付       | 内容                                                                                                                                 |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| 2026-04-24 | 初版（H1〜H4・H1 CSV 突合）                                                                                                          |
-| 2026-04-24 | H5 追加・§3.1 スモーク結果（フラグ除去は logloss 悪化、コードは非採用）                                                              |
-| 2026-04-24 | H6 追加・§3.2（`seed=43` で §8.1 順序再現・3 実走）                                                                                  |
-| 2026-04-24 | H7 追加・§3.3（`seed=41` で同順序・3 実走）                                                                                          |
-| 2026-04-24 | §4: P0 外の横断同期（バックログ・仕様・履歴・p51 §3.4.4）への索引を追記                                                              |
-| 2026-04-24 | H8・§3.4（`include_interval_days=false` スモーク・対照より logloss わずかに悪化）                                                    |
-| 2026-04-24 | H9・§3.5（`include_prev_speed_nishida=false` スモーク・対照より logloss 悪化）・`get_feature_columns` 1 列単位スイッチ               |
-| 2026-04-24 | H10・§3.6（`include_prev_position=false`）・H11・§3.7（`include_prev_last_3f=false`）スモーク                                        |
-| 2026-04-23 | **H12**・§3.8（`include_burden=false`・前走ブロック対照のまま）スモーク。§8.1 行 7・横断索引 **H1〜H12**                             |
-| 2026-04-23 | **H13**・§3.9（`tier2=false`）スモーク。§8.1 行 8・横断索引 **H1〜H13**                                                              |
-| 2026-04-23 | **H14**・§3.10（`include_cross=true`）スモーク。§8.1 行 9・横断索引 **H1〜H14**                                                      |
-| 2026-04-24 | **H15**・§3.11（`include_sire_stats=true`）スモーク。§8.1 行 10・横断索引 **H1〜H15**                                                |
-| 2026-04-24 | **H16**・§3.12（`include_synthetic=true`）スモーク。§8.1 行 11・横断索引 **H1〜H16**（禁止JSON下で市場系2列は学習外・残り3列が有効） |
-| 2026-04-24 | **H17**・§3.13（`include_mining_predictions`+`include_mining`）スモーク。§8.1 行 12・横断索引 **H1〜H17**                            |
-| 2026-04-24 | **H18**・§3.14（`include_expanded=true`）スモーク。§8.1 行 13・横断索引 **H1〜H18**                                                  |
-| 2026-04-24 | §4: `execution-backlog` 棚卸し・`future-work-track` §8.5・`p51_p5_1` §8 を索引に追加                                                 |
-| 2026-04-24 | §4: `execution-backlog`「進行順チェックリスト」・`future-work-track` §9 項 0                                                         |
-| 2026-04-24 | **H19**・§3.15・仮説表 **H19**・`a2_prev_scalars` §8.1 行 14（interval のみ + `prev_k` パイロット）                                  |
-| 2026-04-24 | **H20**・§3.16・仮説表 **H20**・`a2_prev_scalars` §8.1 行 15（`ranking_aux` blend 0.15）                                             |
-| 2026-04-24 | **H21**・§3.17・仮説表 **H21**・`a2_prev_scalars` §8.1 行 16（`ranking_aux` blend 0.10・weight 感度）                                |
-| 2026-04-24 | **H22**・§3.18・仮説表 **H22**・`a2_prev_scalars` §8.1 行 17（`ranking_aux` blend 0.20・weight 感度高側）                            |
-| 2026-04-24 | **H23**・§3.19・仮説表 **H23**・`a2_prev_scalars` §8.1 行 18（`ranking_aux` blend 0.05・weight 感度最低側）                          |
+| 日付       | 内容                                                                                                                                    |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-04-24 | 初版（H1〜H4・H1 CSV 突合）                                                                                                             |
+| 2026-04-24 | H5 追加・§3.1 スモーク結果（フラグ除去は logloss 悪化、コードは非採用）                                                                 |
+| 2026-04-24 | H6 追加・§3.2（`seed=43` で §8.1 順序再現・3 実走）                                                                                     |
+| 2026-04-24 | H7 追加・§3.3（`seed=41` で同順序・3 実走）                                                                                             |
+| 2026-04-24 | §4: P0 外の横断同期（バックログ・仕様・履歴・p51 §3.4.4）への索引を追記                                                                 |
+| 2026-04-24 | H8・§3.4（`include_interval_days=false` スモーク・対照より logloss わずかに悪化）                                                       |
+| 2026-04-24 | H9・§3.5（`include_prev_speed_nishida=false` スモーク・対照より logloss 悪化）・`get_feature_columns` 1 列単位スイッチ                  |
+| 2026-04-24 | H10・§3.6（`include_prev_position=false`）・H11・§3.7（`include_prev_last_3f=false`）スモーク                                           |
+| 2026-04-23 | **H12**・§3.8（`include_burden=false`・前走ブロック対照のまま）スモーク。§8.1 行 7・横断索引 **H1〜H12**                                |
+| 2026-04-23 | **H13**・§3.9（`tier2=false`）スモーク。§8.1 行 8・横断索引 **H1〜H13**                                                                 |
+| 2026-04-23 | **H14**・§3.10（`include_cross=true`）スモーク。§8.1 行 9・横断索引 **H1〜H14**                                                         |
+| 2026-04-24 | **H15**・§3.11（`include_sire_stats=true`）スモーク。§8.1 行 10・横断索引 **H1〜H15**                                                   |
+| 2026-04-24 | **H16**・§3.12（`include_synthetic=true`）スモーク。§8.1 行 11・横断索引 **H1〜H16**（禁止JSON下で市場系2列は学習外・残り3列が有効）    |
+| 2026-04-24 | **H17**・§3.13（`include_mining_predictions`+`include_mining`）スモーク。§8.1 行 12・横断索引 **H1〜H17**                               |
+| 2026-04-24 | **H18**・§3.14（`include_expanded=true`）スモーク。§8.1 行 13・横断索引 **H1〜H18**                                                     |
+| 2026-04-24 | §4: `execution-backlog` 棚卸し・`future-work-track` §8.5・`p51_p5_1` §8 を索引に追加                                                    |
+| 2026-04-24 | §4: `execution-backlog`「進行順チェックリスト」・`future-work-track` §9 項 0                                                            |
+| 2026-04-24 | **H19**・§3.15・仮説表 **H19**・`a2_prev_scalars` §8.1 行 14（interval のみ + `prev_k` パイロット）                                     |
+| 2026-04-24 | **H20**・§3.16・仮説表 **H20**・`a2_prev_scalars` §8.1 行 15（`ranking_aux` blend 0.15）                                                |
+| 2026-04-24 | **H21**・§3.17・仮説表 **H21**・`a2_prev_scalars` §8.1 行 16（`ranking_aux` blend 0.10・weight 感度）                                   |
+| 2026-04-24 | **H22**・§3.18・仮説表 **H22**・`a2_prev_scalars` §8.1 行 17（`ranking_aux` blend 0.20・weight 感度高側）                               |
+| 2026-04-24 | **H23**・§3.19・仮説表 **H23**・`a2_prev_scalars` §8.1 行 18（`ranking_aux` blend 0.05・weight 感度最低側）                             |
+| 2026-04-24 | **H24**・§3.20・仮説表 **H24**・`a2_prev_scalars` §8.1 行 19（`ranking_aux` blend 0.175・H20–H22 補間）・TOML `..._w0175_20260424.toml` |

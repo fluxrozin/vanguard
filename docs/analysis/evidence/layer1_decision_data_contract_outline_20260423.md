@@ -36,9 +36,11 @@
 3. ~~**発走前オッズの本番結合**~~: `decision_dataset.load_pre_race_odds_snapshot_for_predictions` + `build_decision_dataset_from_predictions(..., pre_race_odds_snapshot=...)`。CLI は `--join-odds-snapshot`（`build_meta_dataset` の `--odds-snapshot` と同キー空間）。
 4. ~~**学習スタブ (ロジスティック)**~~: `src/vanguard/analysis/decision_stub_train.py`、`scripts/train_decision_stub.py`（`uv run task analysis:train-decision-stub -- --dataset-path … [--metrics-path …]`）。本番 Decision の代替ではない。
 5. **Meta 市場列拡張**: 着手前に [`meta_market_column_boundary_20260423.md`](meta_market_column_boundary_20260423.md) のチェックリストを満たし、`feature-selection-protocol.md` のメタ鎖手順と証跡パスを更新する。
+6. **Layer1 `predictions` への DB 発走前列同梱**（Decision / walk-forward 強化の前提）: 境界とフェーズ案の正本は [`layer1_predictions_db_columns_bundle_outline_20260424.md`](layer1_predictions_db_columns_bundle_outline_20260424.md)。着手条件は [`decision_layer_shadow_evaluation_20260424.md`](decision_layer_shadow_evaluation_20260424.md) **§8.6** と `meta_market_column_boundary`（メタに波及する場合）を満たすこと。
 
 ## 5. 関連ファイル
 
+- Layer1 `predictions` DB 列同梱（設計メモ）: [`layer1_predictions_db_columns_bundle_outline_20260424.md`](layer1_predictions_db_columns_bundle_outline_20260424.md)
 - 仕様: [`layer1-decision-layer-spec.md`](../../spec/layer1-decision-layer-spec.md)
 - 禁止リスト: `configs/layer1_pure/banned_feature_columns.json`
 - 棚卸し: `scripts/dump_layer1_feature_inventory.py`（`--layer1-pure`）

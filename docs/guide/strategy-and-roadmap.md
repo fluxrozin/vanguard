@@ -21,7 +21,7 @@
 
 **開発主軸（優先リソース）**: 上記仕様に沿い、**Layer1 純粋レーンの拡張・禁止リストの保守・Decision の設計・実装**を先に進める。特徴量選択・メタ鎖・週次 P0 は運用品質のゲートとして継続する。**確定後オッズや市場代理を Layer1 学習行列に直接混ぜる変更**は、当該仕様の §3・§4 と `feature-selection-protocol.md` の合議・手順を先に満たすこと。**メタ入力に市場由来列を足す変更**は [`meta_market_column_boundary_20260423.md`](../analysis/evidence/meta_market_column_boundary_20260423.md) を満たすこと。
 
-**Layer1 純粋・前走 ON のオフライン研究（P0 外・H1〜H18）**: [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) を正本とする。正本 TOML の採否は [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) **§8.5**。
+**Layer1 純粋・前走 ON のオフライン研究（P0 外・H1〜H24）**: [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) を正本とする。正本 TOML の採否は [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) **§8.5**。
 
 ### North Star
 
