@@ -229,8 +229,16 @@ uv run task analysis:run-weekly-shadow-batch -- （週範囲省略時は 2026w06
 
 Web/API 公開は `Cloudflare Tunnel`、SSH は割当ポート公開を標準とする。
 
+**本番（同一ホスト・API は `keiba-lab.com` 配下の `/api` のみ）**: Next.js が **`/api` を FastAPI（NAS 上 `localhost:8000`）へリバースプロキシ**する。ブラウザは **`https://keiba-lab.com`** オリジンのみを見る。ヘルス確認の例: **`https://keiba-lab.com/api/races/dates`**（CD の NAS ローカル `curl` と同エンドポイント。Access 前段があるため **`curl` だけでは 401/302 になりうる**ことに注意する）。
+
 ```text
-ブラウザ -> keiba-lab.com -> Cloudflare -> Tunnel -> NAS localhost:3000
+ブラウザ -> keiba-lab.com/... -> Cloudflare Tunnel -> NAS localhost:3000 (Next)
+ブラウザ -> keiba-lab.com/api/... -> Next リバプロ -> NAS localhost:8000 (FastAPI)
+```
+
+**別構成（API 専用サブドメインの例）**: フロントと API を別 Public hostname に分ける場合の参照図である。`.env.example` の `NEXT_PUBLIC_API_URL` と Tunnel の **Public hostname** を一致させる。
+
+```text
 ブラウザ -> api.keiba-lab.com -> Cloudflare -> Tunnel -> NAS localhost:8000
 ```
 
