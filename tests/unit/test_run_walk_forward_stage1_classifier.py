@@ -181,6 +181,7 @@ class TestRunWalkForwardStage1Classifier:
                 stage1_classifier="xgboost",
             )
 
+    @pytest.mark.timeout(120)
     def test_xgboost_branch_completes(self) -> None:
         df = _minimal_wf_frame(n_days=40, rows_per_day=4)
         with (

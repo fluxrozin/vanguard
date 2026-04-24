@@ -173,7 +173,20 @@ def _load_engine() -> _InferenceEngineState | None:
         feature_columns: list[str] = []
         columns_path = models_dir / "stage1_feature_columns.json"
         if columns_path.exists():
-            feature_columns = json.loads(columns_path.read_text(encoding="utf-8"))
+            raw_cols = json.loads(columns_path.read_text(encoding="utf-8"))
+            if isinstance(raw_cols, list) and all(isinstance(c, str) for c in raw_cols):
+                feature_columns = raw_cols
+
+        model_feature_names = _lgbm_sklearn_feature_names(lgbm_model)
+        if model_feature_names:
+            if feature_columns and feature_columns != model_feature_names:
+                logger.warning(
+                    "stage1_feature_columns.json が主分類器の学習時特徴名と不一致のためモデル側を採用した",
+                    n_json=len(feature_columns),
+                    n_model=len(model_feature_names),
+                    json_path=str(columns_path),
+                )
+            feature_columns = model_feature_names
 
         ranking_ranker: Any | None = None
         ranking_aux_weight = 0.0
