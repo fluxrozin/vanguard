@@ -594,17 +594,8 @@ def _numeric_series_or_nan(df: pd.DataFrame, col: str) -> pd.Series:
     return pd.to_numeric(df[col], errors="coerce")
 
 
-def build_features(df: pd.DataFrame) -> pd.DataFrame:
-    """バックテスト DataFrame からモデル用の特徴量を生成する.
-
-    Args:
-        df: build_backtest_dataframe() の出力。
-
-    Returns:
-        特徴量が追加された DataFrame(元の df は変更しない)。
-    """
-    out = df.copy()
-
+def _bf_stage_normalize_through_structured(out: pd.DataFrame) -> pd.DataFrame:
+    """Decimal 正規化・基本エンコード・評価序数・構造化コメント序数化."""
     # DB ドライバ由来で object 列に Decimal が混在することがあるため先に正規化する
     object_cols = out.select_dtypes(include=["object", "string"]).columns
     for col in object_cols:
@@ -680,6 +671,11 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
         if f"{prefix}_body_mention" in out.columns:
             out[f"{prefix}_body_mention_ord"] = out[f"{prefix}_body_mention"].map(_SC_BODY_MENTION_ORD)
 
+    return out
+
+
+def _bf_stage_odds_through_tm_zscore(out: pd.DataFrame) -> pd.DataFrame:
+    """オッズ系・Tier2・コース物理・DM/TM Z-score まで."""
     # --- Phase 2.6: オッズ関連特徴量 ---
     # DB 由来の Decimal 混在に備えて明示的に数値化する
     out["odds"] = pd.to_numeric(out["odds"], errors="coerce")
@@ -790,6 +786,11 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     else:
         out["tm_score_zscore"] = np.nan
 
+    return out
+
+
+def _bf_stage_burden_cross_synthetic_sire(out: pd.DataFrame) -> pd.DataFrame:
+    """物理負荷・Phase A/C クロス・種牡馬 PiT 特徴量."""
     # --- 物理負荷比率 ---
     bw = pd.to_numeric(out.get("body_weight", pd.Series(dtype=float)), errors="coerce")
     bw_valid = bw.where((bw > 0) & (bw < 999))
@@ -891,6 +892,11 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
         for col in _SIRE_STATS_COLS:
             out[col] = np.nan
 
+    return out
+
+
+def _bf_stage_flags_targets_validate(out: pd.DataFrame) -> pd.DataFrame:
+    """観測フラグ・ターゲット・パイロット特徴・列検証と数値化."""
     # --- データ観測可否フラグ (仮説 1: 前走スカラー・拡張条件統計の有無を明示) ---
     prev_pos = _numeric_series_or_nan(out, "prev_position")
     out["has_prev_scalar_features"] = prev_pos.notna().astype(np.float64)
@@ -962,6 +968,23 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
         null_rate=f"{null_rate:.1%}",
     )
 
+    return out
+
+
+def build_features(df: pd.DataFrame) -> pd.DataFrame:
+    """バックテスト DataFrame からモデル用の特徴量を生成する.
+
+    Args:
+        df: build_backtest_dataframe() の出力。
+
+    Returns:
+        特徴量が追加された DataFrame(元の df は変更しない)。
+    """
+    out = df.copy()
+    out = _bf_stage_normalize_through_structured(out)
+    out = _bf_stage_odds_through_tm_zscore(out)
+    out = _bf_stage_burden_cross_synthetic_sire(out)
+    out = _bf_stage_flags_targets_validate(out)
     return out
 
 

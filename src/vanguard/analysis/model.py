@@ -1707,6 +1707,209 @@ def _apply_calibration(
 # ---------------------------------------------------------------------------
 
 
+def _validate_run_walk_forward_configuration(
+    *,
+    all_feature_cols: list[str],
+    layer1_pure: bool,
+    include_odds: bool,
+    layer1_banned_features_json: Path | str | None,
+    ranking_aux_weight: float,
+    ensemble_include_xgboost: bool,
+    ensemble: bool,
+    stage1_classifier: Stage1Classifier,
+    ensemble_oof_stacking: bool,
+    ensemble_mode: EnsembleMode,
+    ensemble_oof_stacking_inner_splits: int,
+    ensemble_diverse_stacking: bool,
+    ensemble_diverse_models: Sequence[str],
+    ensemble_diverse_oof_inner_splits: int,
+    ensemble_diverse_meta_c: float,
+    ensemble_diverse_ridge_c: float,
+) -> tuple[str, ...]:
+    """Walk-Forward 前段の設定検証と異種脚の正規化."""
+    if layer1_pure:
+        if include_odds:
+            msg = "layer1_pure=true のとき include_odds は false である必要がある"
+            raise ValueError(msg)
+        if layer1_banned_features_json is None:
+            msg = "layer1_pure=true のとき layer1_banned_features_json を指定すること"
+            raise ValueError(msg)
+        ban_path = Path(layer1_banned_features_json)
+        assert_layer1_training_columns_pure(all_feature_cols, banned_path=ban_path)
+
+    if not 0.0 <= ranking_aux_weight <= 1.0:
+        msg = f"ranking_aux_weight は 0.0 以上 1.0 以下が必要: {ranking_aux_weight}"
+        raise ValueError(msg)
+
+    if ensemble_include_xgboost and not ensemble:
+        msg = "ensemble_include_xgboost は ensemble=True のときのみ指定できる"
+        raise ValueError(msg)
+    if ensemble and stage1_classifier != "lightgbm":
+        msg = (
+            "ensemble=True のとき第1段は LightGBM である必要がある (stage1_classifier=lightgbm)。"
+            "単体 XGB は ensemble=False と stage1_classifier=xgboost を使うこと。"
+            "XGB をアンサンブルに含めるには ensemble_include_xgboost=True とする。"
+        )
+        raise ValueError(msg)
+    if ensemble_oof_stacking:
+        if not ensemble:
+            msg = "ensemble_oof_stacking は ensemble=True のときのみ指定できる"
+            raise ValueError(msg)
+        if ensemble_mode != "blend":
+            msg = "ensemble_oof_stacking は ensemble_mode=blend のときのみ指定できる"
+            raise ValueError(msg)
+        if not 2 <= ensemble_oof_stacking_inner_splits <= 8:
+            msg = f"ensemble_oof_stacking_inner_splits は 2〜8 である必要がある: {ensemble_oof_stacking_inner_splits}"
+            raise ValueError(msg)
+
+    diverse_canonical_global = _canonical_diverse_models(tuple(ensemble_diverse_models))
+    if ensemble_diverse_stacking:
+        if ensemble:
+            msg = "ensemble_diverse_stacking と ensemble は同時に真にできない"
+            raise ValueError(msg)
+        if not diverse_canonical_global:
+            msg = "ensemble_diverse_stacking には ensemble_diverse_models が必要である"
+            raise ValueError(msg)
+        if not 2 <= ensemble_diverse_oof_inner_splits <= 8:
+            msg = f"ensemble_diverse_oof_inner_splits は 2〜8 である必要がある: {ensemble_diverse_oof_inner_splits}"
+            raise ValueError(msg)
+        if stage1_classifier != "lightgbm":
+            msg = "ensemble_diverse_stacking には stage1_classifier=lightgbm が必要である"
+            raise ValueError(msg)
+        if ensemble_diverse_meta_c <= 0.0:
+            msg = f"ensemble_diverse_meta_c は正である必要がある: {ensemble_diverse_meta_c}"
+            raise ValueError(msg)
+        if ensemble_diverse_ridge_c <= 0.0:
+            msg = f"ensemble_diverse_ridge_c は正である必要がある: {ensemble_diverse_ridge_c}"
+            raise ValueError(msg)
+    elif diverse_canonical_global:
+        msg = "ensemble_diverse_models を指定するときは ensemble_diverse_stacking=true が必要である"
+        raise ValueError(msg)
+    return diverse_canonical_global
+
+
+def _finalize_walk_forward_to_result(
+    *,
+    all_preds: list[pd.DataFrame],
+    fold_results: list[FoldResult],
+    diverse_inner_oof_frames: list[pd.DataFrame],
+    importance_accum: dict[str, float],
+    permutation_accum: dict[str, float],
+    shap_accum: dict[str, float],
+    importance_audit_enabled: bool,
+    all_feature_cols: list[str],
+    calibration_method: CalibrationMethod,
+    use_ranking_aux: bool,
+    ensemble: bool,
+    ranking_aux_mode: RankingAuxMode,
+    ranking_aux_weight: float,
+    last_lgbm_model: lgb.LGBMClassifier | xgb.XGBClassifier | None,
+    last_ranker: lgb.LGBMRanker | None,
+    last_calibrator: IsotonicRegression | LogisticRegression | None,
+    last_te_maps: dict[str, pd.Series],
+    last_te_global_mean: float,
+    last_cb_model: cb.CatBoostClassifier | None,
+    last_xgb_model: xgb.XGBClassifier | None,
+    last_tree_ensemble_blend: TreeEnsembleBlendConfig | None,
+) -> WalkForwardResult:
+    """Walk-Forward ループ後の集約・ログ・WalkForwardResult 組み立て."""
+    if not all_preds:
+        msg = "Walk-Forward の結果が空である"
+        raise ValueError(msg)
+
+    predictions = pd.concat(all_preds, ignore_index=True)
+    mean_ll = float(np.mean([fr.logloss for fr in fold_results]))
+    mean_ll_cal = float(np.mean([fr.logloss_calibrated for fr in fold_results]))
+
+    n_folds = len(fold_results)
+    avg_importance = {k: v / n_folds for k, v in importance_accum.items()}
+    sorted_importance = dict(sorted(avg_importance.items(), key=lambda x: -x[1]))
+    sorted_permutation_importance: dict[str, float] = {}
+    sorted_shap_importance: dict[str, float] = {}
+    if importance_audit_enabled and n_folds > 0:
+        avg_perm = {k: v / n_folds for k, v in permutation_accum.items()}
+        avg_shap = {k: v / n_folds for k, v in shap_accum.items()}
+        sorted_permutation_importance = dict(sorted(avg_perm.items(), key=lambda x: -x[1]))
+        sorted_shap_importance = dict(sorted(avg_shap.items(), key=lambda x: -x[1]))
+
+    wf_done_kw: dict[str, Any] = {
+        "n_folds": n_folds,
+        "mean_logloss_raw": f"{mean_ll:.4f}",
+        "mean_logloss_calibrated": f"{mean_ll_cal:.4f}",
+        "total_predictions": len(predictions),
+    }
+    mean_div_leg = mean_diverse_leg_logloss_over_folds(fold_results)
+    if mean_div_leg:
+        wf_done_kw["mean_diverse_leg_logloss_raw"] = {k: f"{v:.4f}" for k, v in sorted(mean_div_leg.items())}
+    logger.info("Walk-Forward 完了", **wf_done_kw)
+
+    artifacts: ModelArtifacts | None = None
+    if last_lgbm_model is not None:
+        if use_ranking_aux:
+            if ensemble:
+                logger.warning(
+                    "ranking補助と CatBoost アンサンブル併用時は推論用アーティファクトを保存しない",
+                    ranking_aux_mode=ranking_aux_mode,
+                )
+            elif last_ranker is not None:
+                artifacts = ModelArtifacts(
+                    lgbm_model=last_lgbm_model,
+                    calibrator=last_calibrator,
+                    calibration_method=calibration_method,
+                    te_maps=last_te_maps,
+                    te_global_mean=last_te_global_mean,
+                    feature_columns=all_feature_cols,
+                    ranking_ranker=last_ranker,
+                    ranking_aux_weight=ranking_aux_weight,
+                    ranking_aux_mode=ranking_aux_mode,
+                )
+                logger.info(
+                    "ranking補助込みの推論用アーティファクトを構築",
+                    ranking_aux_weight=ranking_aux_weight,
+                    ranking_aux_mode=ranking_aux_mode,
+                )
+            else:
+                logger.warning(
+                    "ranking補助が有効だが最終 fold の ranker が未取得のため推論用アーティファクトを保存しない",
+                    ranking_aux_mode=ranking_aux_mode,
+                )
+        else:
+            artifacts = ModelArtifacts(
+                lgbm_model=last_lgbm_model,
+                calibrator=last_calibrator,
+                calibration_method=calibration_method,
+                te_maps=last_te_maps,
+                te_global_mean=last_te_global_mean,
+                feature_columns=all_feature_cols,
+                catboost_model=last_cb_model,
+                xgboost_model=last_xgb_model,
+                tree_ensemble_blend=last_tree_ensemble_blend,
+            )
+            if last_tree_ensemble_blend is not None:
+                logger.info(
+                    "ツリーアンサンブル込みの推論用アーティファクトを構築",
+                    w_lgb=last_tree_ensemble_blend.w_lgb,
+                    w_cat=last_tree_ensemble_blend.w_cat,
+                    w_xgb=last_tree_ensemble_blend.w_xgb,
+                )
+
+    diverse_inner_oof_out: pd.DataFrame | None = None
+    if diverse_inner_oof_frames:
+        diverse_inner_oof_out = pd.concat(diverse_inner_oof_frames, ignore_index=True)
+
+    return WalkForwardResult(
+        predictions=predictions,
+        fold_results=fold_results,
+        mean_logloss=mean_ll,
+        mean_logloss_calibrated=mean_ll_cal,
+        feature_importances=sorted_importance,
+        permutation_importances=sorted_permutation_importance,
+        shap_importances=sorted_shap_importance,
+        model_artifacts=artifacts,
+        diverse_inner_oof=diverse_inner_oof_out,
+    )
+
+
 def run_walk_forward(
     df: pd.DataFrame,
     target_col: str = "target_win",
@@ -1852,66 +2055,27 @@ def run_walk_forward(
     # 全特徴量(静的 + TE)
     all_feature_cols = available_static + te_cols
 
-    if layer1_pure:
-        if include_odds:
-            msg = "layer1_pure=true のとき include_odds は false である必要がある"
-            raise ValueError(msg)
-        if layer1_banned_features_json is None:
-            msg = "layer1_pure=true のとき layer1_banned_features_json を指定すること"
-            raise ValueError(msg)
-        ban_path = Path(layer1_banned_features_json)
-        assert_layer1_training_columns_pure(all_feature_cols, banned_path=ban_path)
+    diverse_canonical_global = _validate_run_walk_forward_configuration(
+        all_feature_cols=all_feature_cols,
+        layer1_pure=layer1_pure,
+        include_odds=include_odds,
+        layer1_banned_features_json=layer1_banned_features_json,
+        ranking_aux_weight=ranking_aux_weight,
+        ensemble_include_xgboost=ensemble_include_xgboost,
+        ensemble=ensemble,
+        stage1_classifier=stage1_classifier,
+        ensemble_oof_stacking=ensemble_oof_stacking,
+        ensemble_mode=ensemble_mode,
+        ensemble_oof_stacking_inner_splits=ensemble_oof_stacking_inner_splits,
+        ensemble_diverse_stacking=ensemble_diverse_stacking,
+        ensemble_diverse_models=ensemble_diverse_models,
+        ensemble_diverse_oof_inner_splits=ensemble_diverse_oof_inner_splits,
+        ensemble_diverse_meta_c=ensemble_diverse_meta_c,
+        ensemble_diverse_ridge_c=ensemble_diverse_ridge_c,
+    )
 
     do_calibrate = calibration_method != "none"
-    if not 0.0 <= ranking_aux_weight <= 1.0:
-        msg = f"ranking_aux_weight は 0.0 以上 1.0 以下が必要: {ranking_aux_weight}"
-        raise ValueError(msg)
     use_ranking_aux = ranking_aux_mode == "blend" and ranking_aux_weight > 0.0
-
-    if ensemble_include_xgboost and not ensemble:
-        msg = "ensemble_include_xgboost は ensemble=True のときのみ指定できる"
-        raise ValueError(msg)
-    if ensemble and stage1_classifier != "lightgbm":
-        msg = (
-            "ensemble=True のとき第1段は LightGBM である必要がある (stage1_classifier=lightgbm)。"
-            "単体 XGB は ensemble=False と stage1_classifier=xgboost を使うこと。"
-            "XGB をアンサンブルに含めるには ensemble_include_xgboost=True とする。"
-        )
-        raise ValueError(msg)
-    if ensemble_oof_stacking:
-        if not ensemble:
-            msg = "ensemble_oof_stacking は ensemble=True のときのみ指定できる"
-            raise ValueError(msg)
-        if ensemble_mode != "blend":
-            msg = "ensemble_oof_stacking は ensemble_mode=blend のときのみ指定できる"
-            raise ValueError(msg)
-        if not 2 <= ensemble_oof_stacking_inner_splits <= 8:
-            msg = f"ensemble_oof_stacking_inner_splits は 2〜8 である必要がある: {ensemble_oof_stacking_inner_splits}"
-            raise ValueError(msg)
-
-    diverse_canonical_global = _canonical_diverse_models(tuple(ensemble_diverse_models))
-    if ensemble_diverse_stacking:
-        if ensemble:
-            msg = "ensemble_diverse_stacking と ensemble は同時に真にできない"
-            raise ValueError(msg)
-        if not diverse_canonical_global:
-            msg = "ensemble_diverse_stacking には ensemble_diverse_models が必要である"
-            raise ValueError(msg)
-        if not 2 <= ensemble_diverse_oof_inner_splits <= 8:
-            msg = f"ensemble_diverse_oof_inner_splits は 2〜8 である必要がある: {ensemble_diverse_oof_inner_splits}"
-            raise ValueError(msg)
-        if stage1_classifier != "lightgbm":
-            msg = "ensemble_diverse_stacking には stage1_classifier=lightgbm が必要である"
-            raise ValueError(msg)
-        if ensemble_diverse_meta_c <= 0.0:
-            msg = f"ensemble_diverse_meta_c は正である必要がある: {ensemble_diverse_meta_c}"
-            raise ValueError(msg)
-        if ensemble_diverse_ridge_c <= 0.0:
-            msg = f"ensemble_diverse_ridge_c は正である必要がある: {ensemble_diverse_ridge_c}"
-            raise ValueError(msg)
-    elif diverse_canonical_global:
-        msg = "ensemble_diverse_models を指定するときは ensemble_diverse_stacking=true が必要である"
-        raise ValueError(msg)
 
     logger.info(
         "Walk-Forward 開始",
@@ -1959,7 +2123,9 @@ def run_walk_forward(
     fold_id = 0
     test_start_idx = MIN_TRAIN_DAYS
 
-    while test_start_idx < n_dates:
+    def _wf_process_one_fold(fold_id: int, test_start_idx: int) -> tuple[int, int]:
+        nonlocal last_lgbm_model, last_ranker, last_calibrator, last_te_maps, last_te_global_mean
+        nonlocal last_cb_model, last_xgb_model, last_tree_ensemble_blend
         test_end_idx = min(test_start_idx + fold_size_days, n_dates)
 
         train_dates = unique_dates[:test_start_idx]
@@ -1994,8 +2160,7 @@ def run_walk_forward(
                 n_train=len(full_train_df),
                 n_test=len(test_df),
             )
-            test_start_idx = test_end_idx
-            continue
+            return fold_id, test_end_idx
 
         # Phase 2.8: Target Encoding - テストは学習期間のみの統計。キャリブ分割時は fit 行の統計のみを使用し、
         # キャリブ行のラベルが TE に混入しないようにする。
@@ -2540,103 +2705,33 @@ def run_walk_forward(
             fold_done_kw["diverse_leg_logloss_raw"] = {k: round(v, 6) for k, v in diverse_leg_ll.items()}
         logger.info("Fold 完了", **fold_done_kw)
 
-        fold_id += 1
-        test_start_idx = test_end_idx
+        return fold_id + 1, test_end_idx
 
-    if not all_preds:
-        msg = "Walk-Forward の結果が空である"
-        raise ValueError(msg)
+    while test_start_idx < n_dates:
+        fold_id, test_start_idx = _wf_process_one_fold(fold_id, test_start_idx)
 
-    predictions = pd.concat(all_preds, ignore_index=True)
-    mean_ll = float(np.mean([fr.logloss for fr in fold_results]))
-    mean_ll_cal = float(np.mean([fr.logloss_calibrated for fr in fold_results]))
-
-    n_folds = len(fold_results)
-    avg_importance = {k: v / n_folds for k, v in importance_accum.items()}
-    sorted_importance = dict(sorted(avg_importance.items(), key=lambda x: -x[1]))
-    sorted_permutation_importance: dict[str, float] = {}
-    sorted_shap_importance: dict[str, float] = {}
-    if importance_audit_enabled and n_folds > 0:
-        avg_perm = {k: v / n_folds for k, v in permutation_accum.items()}
-        avg_shap = {k: v / n_folds for k, v in shap_accum.items()}
-        sorted_permutation_importance = dict(sorted(avg_perm.items(), key=lambda x: -x[1]))
-        sorted_shap_importance = dict(sorted(avg_shap.items(), key=lambda x: -x[1]))
-
-    wf_done_kw: dict[str, Any] = {
-        "n_folds": n_folds,
-        "mean_logloss_raw": f"{mean_ll:.4f}",
-        "mean_logloss_calibrated": f"{mean_ll_cal:.4f}",
-        "total_predictions": len(predictions),
-    }
-    mean_div_leg = mean_diverse_leg_logloss_over_folds(fold_results)
-    if mean_div_leg:
-        wf_done_kw["mean_diverse_leg_logloss_raw"] = {k: f"{v:.4f}" for k, v in sorted(mean_div_leg.items())}
-    logger.info("Walk-Forward 完了", **wf_done_kw)
-
-    artifacts: ModelArtifacts | None = None
-    if last_lgbm_model is not None:
-        if use_ranking_aux:
-            if ensemble:
-                logger.warning(
-                    "ranking補助と CatBoost アンサンブル併用時は推論用アーティファクトを保存しない",
-                    ranking_aux_mode=ranking_aux_mode,
-                )
-            elif last_ranker is not None:
-                artifacts = ModelArtifacts(
-                    lgbm_model=last_lgbm_model,
-                    calibrator=last_calibrator,
-                    calibration_method=calibration_method,
-                    te_maps=last_te_maps,
-                    te_global_mean=last_te_global_mean,
-                    feature_columns=all_feature_cols,
-                    ranking_ranker=last_ranker,
-                    ranking_aux_weight=ranking_aux_weight,
-                    ranking_aux_mode=ranking_aux_mode,
-                )
-                logger.info(
-                    "ranking補助込みの推論用アーティファクトを構築",
-                    ranking_aux_weight=ranking_aux_weight,
-                    ranking_aux_mode=ranking_aux_mode,
-                )
-            else:
-                logger.warning(
-                    "ranking補助が有効だが最終 fold の ranker が未取得のため推論用アーティファクトを保存しない",
-                    ranking_aux_mode=ranking_aux_mode,
-                )
-        else:
-            artifacts = ModelArtifacts(
-                lgbm_model=last_lgbm_model,
-                calibrator=last_calibrator,
-                calibration_method=calibration_method,
-                te_maps=last_te_maps,
-                te_global_mean=last_te_global_mean,
-                feature_columns=all_feature_cols,
-                catboost_model=last_cb_model,
-                xgboost_model=last_xgb_model,
-                tree_ensemble_blend=last_tree_ensemble_blend,
-            )
-            if last_tree_ensemble_blend is not None:
-                logger.info(
-                    "ツリーアンサンブル込みの推論用アーティファクトを構築",
-                    w_lgb=last_tree_ensemble_blend.w_lgb,
-                    w_cat=last_tree_ensemble_blend.w_cat,
-                    w_xgb=last_tree_ensemble_blend.w_xgb,
-                )
-
-    diverse_inner_oof_out: pd.DataFrame | None = None
-    if diverse_inner_oof_frames:
-        diverse_inner_oof_out = pd.concat(diverse_inner_oof_frames, ignore_index=True)
-
-    return WalkForwardResult(
-        predictions=predictions,
+    return _finalize_walk_forward_to_result(
+        all_preds=all_preds,
         fold_results=fold_results,
-        mean_logloss=mean_ll,
-        mean_logloss_calibrated=mean_ll_cal,
-        feature_importances=sorted_importance,
-        permutation_importances=sorted_permutation_importance,
-        shap_importances=sorted_shap_importance,
-        model_artifacts=artifacts,
-        diverse_inner_oof=diverse_inner_oof_out,
+        diverse_inner_oof_frames=diverse_inner_oof_frames,
+        importance_accum=importance_accum,
+        permutation_accum=permutation_accum,
+        shap_accum=shap_accum,
+        importance_audit_enabled=importance_audit_enabled,
+        all_feature_cols=all_feature_cols,
+        calibration_method=calibration_method,
+        use_ranking_aux=use_ranking_aux,
+        ensemble=ensemble,
+        ranking_aux_mode=ranking_aux_mode,
+        ranking_aux_weight=ranking_aux_weight,
+        last_lgbm_model=last_lgbm_model,
+        last_ranker=last_ranker,
+        last_calibrator=last_calibrator,
+        last_te_maps=last_te_maps,
+        last_te_global_mean=last_te_global_mean,
+        last_cb_model=last_cb_model,
+        last_xgb_model=last_xgb_model,
+        last_tree_ensemble_blend=last_tree_ensemble_blend,
     )
 
 

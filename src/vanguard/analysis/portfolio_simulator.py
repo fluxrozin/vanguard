@@ -1088,6 +1088,223 @@ def _settle_tickets(tickets: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+@dataclass(frozen=True)
+class _SimWindowRaceStepResult:
+    """simulate_window の 1 レース分の結果(状態更新は呼び出し側で適用する)."""
+
+    decision_row: dict[str, object]
+    tickets: pd.DataFrame | None
+    day_used_entry: tuple[pd.Timestamp, int] | None
+    grade_day_entry: tuple[pd.Timestamp, int] | None
+
+
+def _simulate_window_one_race(
+    *,
+    window: str,
+    race_id: object,
+    race_df: pd.DataFrame,
+    params: PortfolioParams,
+    qb_nested: dict[str, dict[tuple[int, int], float]],
+    calibrators: BetTypeCalibrators | None,
+    decision_scores: pd.DataFrame | None,
+    decision_score_threshold: float,
+    day_used: dict[pd.Timestamp, int],
+    grade_day_used: dict[pd.Timestamp, int],
+) -> _SimWindowRaceStepResult:
+    """1 レースの候補構築・NO_BET 判定・MILP・日次予算までを実行する."""
+    race_date = as_normalized_timestamp(race_df["race_date"].iloc[0])
+    grade_cd = _extract_race_grade_cd(race_df)
+    is_grade_special_target = _is_grade_special_target(grade_cd, params)
+    qb_map = qb_nested.get(str(race_id), {})
+    qb_for_race: dict[tuple[int, int], float] | None = qb_map if qb_map else None
+    candidates = [
+        _build_single_candidates(race_df, params, bet_type="win", calibrators=calibrators),
+        _build_single_candidates(race_df, params, bet_type="show", calibrators=calibrators),
+        _build_wide_candidates(race_df, params, calibrators=calibrators),
+        _build_frame_quinella_candidates(race_df, params, calibrators=calibrators, qb_odds_by_pair=qb_for_race),
+        _build_quinella_exacta_candidates(race_df, params, calibrators=calibrators),
+        _build_trio_trifecta_candidates(race_df, params, calibrators=calibrators),
+    ]
+    race_candidates = (
+        pd.concat([c for c in candidates if not c.empty], ignore_index=True)
+        if any(not c.empty for c in candidates)
+        else pd.DataFrame()
+    )
+
+    reasons = _race_no_bet_reasons(race_df, race_candidates, params)
+    if decision_scores is not None and decision_score_threshold > 0.0:
+        race_scores = decision_scores.loc[decision_scores["race_id"].astype(str) == str(race_id), "decision_score"]
+        if race_scores.empty or float(race_scores.max()) < decision_score_threshold:
+            reasons.append("decision_score_below_threshold")
+    grade_special_no_bet_relaxed = False
+    if is_grade_special_target:
+        relaxed_reasons = _apply_grade_special_no_bet_relaxation(reasons, params)
+        grade_special_no_bet_relaxed = len(relaxed_reasons) < len(reasons)
+        reasons = relaxed_reasons
+    candidate_types = (
+        sorted(set(str(x) for x in race_candidates["bet_type"].dropna().tolist()))
+        if not race_candidates.empty and "bet_type" in race_candidates.columns
+        else []
+    )
+    bet_types_for_reason: list[BetType] = list(ALL_BET_TYPES)
+    if candidate_types:
+        selected_types: list[BetType] = []
+        for bet_type in ALL_BET_TYPES:
+            if bet_type in candidate_types:
+                selected_types.append(bet_type)
+        if selected_types:
+            bet_types_for_reason = selected_types
+    if reasons or race_candidates.empty:
+        return _SimWindowRaceStepResult(
+            decision_row={
+                "window": window,
+                "race_id": race_id,
+                "race_date": race_date.date().isoformat(),
+                "decision": "NO_BET",
+                "no_bet_reason": _format_no_bet_reason(
+                    reason_codes=reasons,
+                    bet_types=bet_types_for_reason,
+                ),
+                "grade_cd": grade_cd,
+                "grade_special_target": is_grade_special_target,
+                "grade_special_applied": False,
+                "grade_special_reason": (
+                    "no_bet_relaxed_but_other_reasons_remaining" if grade_special_no_bet_relaxed else ""
+                ),
+            },
+            tickets=None,
+            day_used_entry=None,
+            grade_day_entry=None,
+        )
+
+    from vanguard.analysis.milp_selector import select_tickets_milp
+
+    selected = select_tickets_milp(race_candidates, params)
+    grade_special_applied = False
+    grade_special_reason = ""
+    if is_grade_special_target and not selected.empty:
+        special_selected = _apply_grade_special_bet_sizing(selected, params=params)
+        if special_selected.empty:
+            selected = special_selected
+        else:
+            selected = special_selected
+            grade_special_applied = True
+            grade_special_reason = "grade_special_bet_sizing"
+    if selected.empty:
+        return _SimWindowRaceStepResult(
+            decision_row={
+                "window": window,
+                "race_id": race_id,
+                "race_date": race_date.date().isoformat(),
+                "decision": "NO_BET",
+                "no_bet_reason": _format_no_bet_reason(
+                    reason_codes=["allocation_zero"],
+                    bet_types=bet_types_for_reason,
+                ),
+                "grade_cd": grade_cd,
+                "grade_special_target": is_grade_special_target,
+                "grade_special_applied": grade_special_applied,
+                "grade_special_reason": grade_special_reason,
+            },
+            tickets=None,
+            day_used_entry=None,
+            grade_day_entry=None,
+        )
+
+    if is_grade_special_target:
+        grade_cap = _resolve_grade_day_budget_cap(params)
+        if grade_cap > 0:
+            grade_total = int(grade_day_used.get(race_date, 0))
+            remaining_grade_budget = grade_cap - grade_total
+            if remaining_grade_budget <= 0:
+                return _SimWindowRaceStepResult(
+                    decision_row={
+                        "window": window,
+                        "race_id": race_id,
+                        "race_date": race_date.date().isoformat(),
+                        "decision": "NO_BET",
+                        "no_bet_reason": _format_no_bet_reason(
+                            reason_codes=["grade_special_max_bet_per_day"],
+                            bet_types=bet_types_for_reason,
+                        ),
+                        "grade_cd": grade_cd,
+                        "grade_special_target": True,
+                        "grade_special_applied": grade_special_applied,
+                        "grade_special_reason": "grade_special_day_budget_exhausted",
+                    },
+                    tickets=None,
+                    day_used_entry=None,
+                    grade_day_entry=None,
+                )
+            selected = _scale_bet_amounts_to_cap(selected, cap=remaining_grade_budget)
+            if selected.empty:
+                return _SimWindowRaceStepResult(
+                    decision_row={
+                        "window": window,
+                        "race_id": race_id,
+                        "race_date": race_date.date().isoformat(),
+                        "decision": "NO_BET",
+                        "no_bet_reason": _format_no_bet_reason(
+                            reason_codes=["grade_special_max_bet_per_day"],
+                            bet_types=bet_types_for_reason,
+                        ),
+                        "grade_cd": grade_cd,
+                        "grade_special_target": True,
+                        "grade_special_applied": grade_special_applied,
+                        "grade_special_reason": "grade_special_day_budget_scaled_to_zero",
+                    },
+                    tickets=None,
+                    day_used_entry=None,
+                    grade_day_entry=None,
+                )
+
+    day_total = int(day_used.get(race_date, 0))
+    race_total = int(selected["bet_amount"].sum())
+    if day_total + race_total > params.max_bet_per_day:
+        return _SimWindowRaceStepResult(
+            decision_row={
+                "window": window,
+                "race_id": race_id,
+                "race_date": race_date.date().isoformat(),
+                "decision": "NO_BET",
+                "no_bet_reason": _format_no_bet_reason(
+                    reason_codes=["max_bet_per_day"],
+                    bet_types=bet_types_for_reason,
+                ),
+                "grade_cd": grade_cd,
+                "grade_special_target": is_grade_special_target,
+                "grade_special_applied": grade_special_applied,
+                "grade_special_reason": grade_special_reason,
+            },
+            tickets=None,
+            day_used_entry=None,
+            grade_day_entry=None,
+        )
+
+    new_day_total = day_total + race_total
+    grade_day_entry: tuple[pd.Timestamp, int] | None = None
+    if is_grade_special_target:
+        grade_day_entry = (race_date, int(grade_day_used.get(race_date, 0)) + race_total)
+    selected["grade_cd"] = grade_cd
+    selected["grade_special_applied"] = grade_special_applied
+    return _SimWindowRaceStepResult(
+        decision_row={
+            "window": window,
+            "race_id": race_id,
+            "race_date": race_date.date().isoformat(),
+            "decision": "BET",
+            "no_bet_reason": "",
+            "grade_cd": grade_cd,
+            "grade_special_target": is_grade_special_target,
+            "grade_special_applied": grade_special_applied,
+            "grade_special_reason": grade_special_reason,
+        },
+        tickets=selected,
+        day_used_entry=(race_date, new_day_total),
+        grade_day_entry=grade_day_entry,
+    )
+
+
 def simulate_window(
     window: str,
     predictions: pd.DataFrame,
@@ -1108,184 +1325,27 @@ def simulate_window(
 
     for race_id, race_df in df.groupby("race_id", sort=False):
         n_races += 1
-        race_date = as_normalized_timestamp(race_df["race_date"].iloc[0])
-        grade_cd = _extract_race_grade_cd(race_df)
-        is_grade_special_target = _is_grade_special_target(grade_cd, params)
-        qb_map = qb_nested.get(str(race_id), {})
-        qb_for_race: dict[tuple[int, int], float] | None = qb_map if qb_map else None
-        candidates = [
-            _build_single_candidates(race_df, params, bet_type="win", calibrators=calibrators),
-            _build_single_candidates(race_df, params, bet_type="show", calibrators=calibrators),
-            _build_wide_candidates(race_df, params, calibrators=calibrators),
-            _build_frame_quinella_candidates(race_df, params, calibrators=calibrators, qb_odds_by_pair=qb_for_race),
-            _build_quinella_exacta_candidates(race_df, params, calibrators=calibrators),
-            _build_trio_trifecta_candidates(race_df, params, calibrators=calibrators),
-        ]
-        race_candidates = (
-            pd.concat([c for c in candidates if not c.empty], ignore_index=True)
-            if any(not c.empty for c in candidates)
-            else pd.DataFrame()
+        step = _simulate_window_one_race(
+            window=window,
+            race_id=race_id,
+            race_df=race_df,
+            params=params,
+            qb_nested=qb_nested,
+            calibrators=calibrators,
+            decision_scores=decision_scores,
+            decision_score_threshold=decision_score_threshold,
+            day_used=day_used,
+            grade_day_used=grade_day_used,
         )
-
-        reasons = _race_no_bet_reasons(race_df, race_candidates, params)
-        if decision_scores is not None and decision_score_threshold > 0.0:
-            race_scores = decision_scores.loc[decision_scores["race_id"].astype(str) == str(race_id), "decision_score"]
-            if race_scores.empty or float(race_scores.max()) < decision_score_threshold:
-                reasons.append("decision_score_below_threshold")
-        grade_special_no_bet_relaxed = False
-        if is_grade_special_target:
-            relaxed_reasons = _apply_grade_special_no_bet_relaxation(reasons, params)
-            grade_special_no_bet_relaxed = len(relaxed_reasons) < len(reasons)
-            reasons = relaxed_reasons
-        candidate_types = (
-            sorted(set(str(x) for x in race_candidates["bet_type"].dropna().tolist()))
-            if not race_candidates.empty and "bet_type" in race_candidates.columns
-            else []
-        )
-        bet_types_for_reason: list[BetType] = list(ALL_BET_TYPES)
-        if candidate_types:
-            selected_types: list[BetType] = []
-            for bet_type in ALL_BET_TYPES:
-                if bet_type in candidate_types:
-                    selected_types.append(bet_type)
-            if selected_types:
-                bet_types_for_reason = selected_types
-        if reasons or race_candidates.empty:
-            decision_rows.append(
-                {
-                    "window": window,
-                    "race_id": race_id,
-                    "race_date": race_date.date().isoformat(),
-                    "decision": "NO_BET",
-                    "no_bet_reason": _format_no_bet_reason(
-                        reason_codes=reasons,
-                        bet_types=bet_types_for_reason,
-                    ),
-                    "grade_cd": grade_cd,
-                    "grade_special_target": is_grade_special_target,
-                    "grade_special_applied": False,
-                    "grade_special_reason": (
-                        "no_bet_relaxed_but_other_reasons_remaining" if grade_special_no_bet_relaxed else ""
-                    ),
-                }
-            )
-            continue
-
-        from vanguard.analysis.milp_selector import select_tickets_milp
-
-        selected = select_tickets_milp(race_candidates, params)
-        grade_special_applied = False
-        grade_special_reason = ""
-        if is_grade_special_target and not selected.empty:
-            special_selected = _apply_grade_special_bet_sizing(selected, params=params)
-            if special_selected.empty:
-                selected = special_selected
-            else:
-                selected = special_selected
-                grade_special_applied = True
-                grade_special_reason = "grade_special_bet_sizing"
-        if selected.empty:
-            decision_rows.append(
-                {
-                    "window": window,
-                    "race_id": race_id,
-                    "race_date": race_date.date().isoformat(),
-                    "decision": "NO_BET",
-                    "no_bet_reason": _format_no_bet_reason(
-                        reason_codes=["allocation_zero"],
-                        bet_types=bet_types_for_reason,
-                    ),
-                    "grade_cd": grade_cd,
-                    "grade_special_target": is_grade_special_target,
-                    "grade_special_applied": grade_special_applied,
-                    "grade_special_reason": grade_special_reason,
-                }
-            )
-            continue
-
-        if is_grade_special_target:
-            grade_cap = _resolve_grade_day_budget_cap(params)
-            if grade_cap > 0:
-                grade_total = int(grade_day_used.get(race_date, 0))
-                remaining_grade_budget = grade_cap - grade_total
-                if remaining_grade_budget <= 0:
-                    decision_rows.append(
-                        {
-                            "window": window,
-                            "race_id": race_id,
-                            "race_date": race_date.date().isoformat(),
-                            "decision": "NO_BET",
-                            "no_bet_reason": _format_no_bet_reason(
-                                reason_codes=["grade_special_max_bet_per_day"],
-                                bet_types=bet_types_for_reason,
-                            ),
-                            "grade_cd": grade_cd,
-                            "grade_special_target": True,
-                            "grade_special_applied": grade_special_applied,
-                            "grade_special_reason": "grade_special_day_budget_exhausted",
-                        }
-                    )
-                    continue
-                selected = _scale_bet_amounts_to_cap(selected, cap=remaining_grade_budget)
-                if selected.empty:
-                    decision_rows.append(
-                        {
-                            "window": window,
-                            "race_id": race_id,
-                            "race_date": race_date.date().isoformat(),
-                            "decision": "NO_BET",
-                            "no_bet_reason": _format_no_bet_reason(
-                                reason_codes=["grade_special_max_bet_per_day"],
-                                bet_types=bet_types_for_reason,
-                            ),
-                            "grade_cd": grade_cd,
-                            "grade_special_target": True,
-                            "grade_special_applied": grade_special_applied,
-                            "grade_special_reason": "grade_special_day_budget_scaled_to_zero",
-                        }
-                    )
-                    continue
-
-        day_total = int(day_used.get(race_date, 0))
-        race_total = int(selected["bet_amount"].sum())
-        if day_total + race_total > params.max_bet_per_day:
-            decision_rows.append(
-                {
-                    "window": window,
-                    "race_id": race_id,
-                    "race_date": race_date.date().isoformat(),
-                    "decision": "NO_BET",
-                    "no_bet_reason": _format_no_bet_reason(
-                        reason_codes=["max_bet_per_day"],
-                        bet_types=bet_types_for_reason,
-                    ),
-                    "grade_cd": grade_cd,
-                    "grade_special_target": is_grade_special_target,
-                    "grade_special_applied": grade_special_applied,
-                    "grade_special_reason": grade_special_reason,
-                }
-            )
-            continue
-
-        day_used[race_date] = day_total + race_total
-        if is_grade_special_target:
-            grade_day_used[race_date] = int(grade_day_used.get(race_date, 0)) + race_total
-        selected["grade_cd"] = grade_cd
-        selected["grade_special_applied"] = grade_special_applied
-        decision_rows.append(
-            {
-                "window": window,
-                "race_id": race_id,
-                "race_date": race_date.date().isoformat(),
-                "decision": "BET",
-                "no_bet_reason": "",
-                "grade_cd": grade_cd,
-                "grade_special_target": is_grade_special_target,
-                "grade_special_applied": grade_special_applied,
-                "grade_special_reason": grade_special_reason,
-            }
-        )
-        all_tickets.append(selected)
+        decision_rows.append(step.decision_row)
+        if step.tickets is not None:
+            all_tickets.append(step.tickets)
+        if step.day_used_entry is not None:
+            rd, val = step.day_used_entry
+            day_used[rd] = val
+        if step.grade_day_entry is not None:
+            rd, val = step.grade_day_entry
+            grade_day_used[rd] = val
 
     race_decision = pd.DataFrame(decision_rows)
     tickets = pd.concat(all_tickets, ignore_index=True) if all_tickets else pd.DataFrame()
