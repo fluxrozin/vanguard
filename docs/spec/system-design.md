@@ -45,6 +45,12 @@
 - オッズガバナンスと補正係数運用
 - フォールバック時の評価経路
 
+### 4.4 Layer1 と Decision（オフライン・本番境界）
+
+**Layer1**（Stage1 勝率・特徴契約・`layer1_pure`）を**能力の正本**とし、**Decision**（`predictions` 由来の列のみで学習する LightGBM 等の買い判断補助）は **研究・Shadow・バックテスト用の任意層**とする。責務分離・禁止列・タイムトラベル境界の正本は [`layer1-decision-layer-spec.md`](layer1-decision-layer-spec.md) **§1.1** および **§3** とする。
+
+`portfolio_simulator` の `simulate_window` / `simulate_windows` は、オフライン検証用に **`decision_scores` と `decision_score_threshold`（閾値未満を除外）** をオプションで受け取れる。**本番で閾値を有効化するか**は walk-forward 等の証跡で固定する。現状の運用判断は [`decision_layer_shadow_evaluation_20260424.md`](../analysis/evidence/decision_layer_shadow_evaluation_20260424.md) **§8.6** に従い、**`decision_score_threshold > 0` は入れない**（引数・コードは将来用に温存）。資源配分の正本は [`execution-backlog.md`](../guide/execution-backlog.md) のメインエンジニアリング軸と [`future-work-track.md`](future-work-track.md) §1 とする。
+
 ## 5. 成果物とインターフェース契約
 
 ### 5.1 成果物契約
@@ -186,6 +192,7 @@ flowchart TD
 同時更新先:
 
 - `docs/spec/api-and-data-contract.md`
+- `docs/spec/layer1-decision-layer-spec.md`（Layer1 / Decision 境界・`portfolio_simulator` の Decision 引数を変えるとき）
 - `docs/spec/optimization-design.md`
 - `docs/guide/operations-guide.md`
 - `docs/guide/strategy-and-roadmap.md`
