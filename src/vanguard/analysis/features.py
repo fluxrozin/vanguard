@@ -63,6 +63,12 @@ _PREV_AND_INTERVAL_COLS = [
     "interval_days",
 ]
 
+# データ観測可否 (未結合・全欠損と値 0 を区別するための弱い主効果)
+_DATA_AVAILABILITY_FLAG_COLS = [
+    "has_prev_scalar_features",
+    "has_expanded_condition_stats",
+]
+
 # 前走 odds_anomaly JSON の数値パイロット (get_feature_columns には含めない。ablation 用)
 _PREV_ODDS_ANOMALY_PILOT_COLS = [
     "prev_oa_overall_trend",
@@ -163,14 +169,21 @@ _INTERACTION_COLS = [
 ]
 
 # Phase 2.9: 条件マッチ拡張特徴量(race_entry_stats 330 カラムからの採掘)
+# `load_expanded_stats` 結合で初めて現れる列 (これらが無いときは expanded=False とみなす)
+_EXPANDED_STATS_MERGE_SOURCE_COLS: frozenset[str] = frozenset(
+    {
+        "horse_condition_show_rate",
+        "horse_condition_starts",
+        "horse_distance_show_rate",
+        "horse_distance_starts",
+        "horse_distance_win_rate",
+        "horse_turn_show_rate",
+        "horse_turn_starts",
+    }
+)
+
 _EXPANDED_STATS_COLS = [
-    "horse_condition_show_rate",
-    "horse_condition_starts",
-    "horse_distance_show_rate",
-    "horse_distance_starts",
-    "horse_distance_win_rate",
-    "horse_turn_show_rate",
-    "horse_turn_starts",
+    *sorted(_EXPANDED_STATS_MERGE_SOURCE_COLS),
     "horse_total_prize_log",
     "condition_vs_overall",
     "distance_vs_overall",
@@ -207,6 +220,9 @@ _FIELD_COLS = [
     "field_strength",
     "relative_ability",
     "pace_pressure",
+    # 仮説 3: 浅い木でも拾いやすい明示相互作用 (市場列は使わない)
+    "relative_ability_norm_field",
+    "interval_x_relative_ability",
 ]
 
 # 2-4: コース物理特性
@@ -403,6 +419,24 @@ _TE_KEYS_EXPANDED = ["jockey_cd", "trainer_cd", "sire_cd", "dam_sire_cd"]
 TARGET_ENCODING_KEYS = _TE_KEYS_BASE
 """Walk-Forward 内で Target Encoding する対象カラム."""
 
+# Layer1 純粋レーン: 学習ホワイトリストから必ず外す市場・オッズ由来列
+# (`include_odds=false` でも DataFrame 上は生成され得るが、Layer1 には載せない)
+# 禁止 JSON (`configs/layer1_pure/banned_feature_columns.json`) の exact と同期すること
+# (tests が整合を検証する)。
+LAYER1_PURE_CODE_EXCLUDED_FEATURES: frozenset[str] = frozenset(
+    {
+        "log_odds",
+        "popularity",
+        "implied_prob",
+        "odds_rank_ratio",
+        "ability_vs_market",
+        "extra_eval_vs_market",
+        "extra_eval_x_odds_rank",
+        "market_consensus",
+        "odds_deviation",
+    }
+)
+
 
 def get_feature_columns(
     *,
@@ -417,6 +451,12 @@ def get_feature_columns(
     include_sire_stats: bool = False,
     include_synthetic: bool = False,
     include_prev_k_pilot: bool = False,
+    include_prev_scalar_block: bool = True,
+    include_interval_days: bool = True,
+    include_prev_position: bool = True,
+    include_prev_last_3f: bool = True,
+    include_prev_speed_nishida: bool = True,
+    layer1_pure: bool = False,
 ) -> list[str]:
     """モデルに使用する特徴量カラム名を返す.
 
@@ -438,16 +478,44 @@ def get_feature_columns(
         include_prev_k_pilot: True の場合、`load_prev_k_position_pilot` 由来の
             `prev1_position`〜`prev5_position` と `prev_runs_available_5` を含む
             (本番既定は False。P4-5 ablation 用)。
+        include_prev_scalar_block: False の場合、`_PREV_AND_INTERVAL_COLS` のうち
+            **`interval_days` のみ**をホワイトリストに含め、`prev_position` /
+            `prev_last_3f` / `prev_speed_nishida` を除外する (単列系 ablation 用。
+            `include_previous_features=true` で DataFrame に列が載る前提)。
+            このとき **`include_interval_days` は無視**され、常に `interval_days` のみが
+            前走ブロック相当として残る。
+        include_interval_days: `include_prev_scalar_block=True` のときのみ有効。
+            False のとき **`interval_days` を除外**し、`prev_position` /
+            `prev_last_3f` / `prev_speed_nishida` のみを含める (§8.1 系の逆方向 ablation)。
+        include_prev_position / include_prev_last_3f / include_prev_speed_nishida:
+            `include_prev_scalar_block=True` のときのみ有効。いずれかを False にすると
+            当該列をホワイトリストから除外する (§8.1 の **1 列 ablation** 用。既定はすべて True)。
+            `include_prev_scalar_block=False` のときは無視される。
+        layer1_pure: True の場合、オッズ・インプライド・市場代理列を
+            ホワイトリストから除外する (`layer1-decision-layer-spec.md` §4)。
 
     Returns:
         特徴量カラム名のリスト。Target Encoding カラムは含まない
         (model.py で動的に追加される)。
     """
+    if include_prev_scalar_block:
+        prev_interval_cols = list(_PREV_AND_INTERVAL_COLS)
+        if not include_interval_days:
+            prev_interval_cols = [c for c in prev_interval_cols if c != "interval_days"]
+        if not include_prev_position:
+            prev_interval_cols = [c for c in prev_interval_cols if c != "prev_position"]
+        if not include_prev_last_3f:
+            prev_interval_cols = [c for c in prev_interval_cols if c != "prev_last_3f"]
+        if not include_prev_speed_nishida:
+            prev_interval_cols = [c for c in prev_interval_cols if c != "prev_speed_nishida"]
+    else:
+        prev_interval_cols = ["interval_days"]
     cols = (
         _HORSE_STATS_COLS
         + _JOCKEY_COLS
         + _TRAINER_COLS
-        + _PREV_AND_INTERVAL_COLS
+        + prev_interval_cols
+        + _DATA_AVAILABILITY_FLAG_COLS
         + _RACE_CONDITION_COLS
         + _PHYSICAL_COLS
         + _DISCOURSE_COLS
@@ -476,6 +544,8 @@ def get_feature_columns(
         cols = cols + _SYNTHETIC_COLS
     if include_prev_k_pilot:
         cols = cols + list(PREV_K_POSITION_PILOT_COLUMNS)
+    if layer1_pure:
+        cols = [c for c in cols if c not in LAYER1_PURE_CODE_EXCLUDED_FEATURES]
     return cols
 
 
@@ -515,6 +585,13 @@ def _append_prev_odds_anomaly_pilot_features(out: pd.DataFrame) -> pd.DataFrame:
     extracted = [_extract_prev_odds_anomaly_row(v) for v in out["prev_odds_anomaly"].tolist()]
     pilot_df = pd.DataFrame(extracted, index=out.index, columns=_PREV_ODDS_ANOMALY_PILOT_COLS)
     return pd.concat([out, pilot_df], axis=1)
+
+
+def _numeric_series_or_nan(df: pd.DataFrame, col: str) -> pd.Series:
+    """列が無いときは NaN とし、完全結合の left-only 欠損と軽量 DataFrame 経路を揃える."""
+    if col not in df.columns:
+        return pd.Series(np.nan, index=df.index, dtype=float)
+    return pd.to_numeric(df[col], errors="coerce")
 
 
 def build_features(df: pd.DataFrame) -> pd.DataFrame:
@@ -627,14 +704,17 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
         out["horse_total_prize_log"] = 0.0
 
     # 条件別成績 vs 通算成績の差分(条件適性シグナル)
-    out["condition_vs_overall"] = out.get("horse_condition_show_rate", 0.0) - out["horse_show_rate"]
-    out["distance_vs_overall"] = out.get("horse_distance_show_rate", 0.0) - out["horse_show_rate"]
-    out["turn_vs_overall"] = out.get("horse_turn_show_rate", 0.0) - out["horse_show_rate"]
+    hsr = pd.to_numeric(out["horse_show_rate"], errors="coerce")
+    out["condition_vs_overall"] = _numeric_series_or_nan(out, "horse_condition_show_rate") - hsr
+    out["distance_vs_overall"] = _numeric_series_or_nan(out, "horse_distance_show_rate") - hsr
+    out["turn_vs_overall"] = _numeric_series_or_nan(out, "horse_turn_show_rate") - hsr
 
     # --- Tier 2: 1-3 脚質分類 ---
-    race_count = out["horse_race_count"].clip(lower=1)
-    out["horse_stalker_prob"] = out.get("horse_running_style_stalker", 0) / race_count
-    out["horse_closer_prob"] = out.get("horse_running_style_closer", 0) / race_count
+    race_count = pd.to_numeric(out["horse_race_count"], errors="coerce").clip(lower=1)
+    stalk = _numeric_series_or_nan(out, "horse_running_style_stalker")
+    closer = _numeric_series_or_nan(out, "horse_running_style_closer")
+    out["horse_stalker_prob"] = stalk / race_count
+    out["horse_closer_prob"] = closer / race_count
 
     # --- Tier 2: 2-1 複数走トレンド特徴量 ---
     # data_loader で結合済み。NaN はそのまま(LightGBM が処理)
@@ -657,6 +737,13 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     out["relative_ability"] = out["horse_win_rate"] - out["field_strength"]
     out["pace_pressure"] = out["_n_front_runners"] / out["starter_count"].clip(lower=1)
     out = out.drop(columns=["_field_strength", "_n_front_runners"])
+
+    fs = pd.to_numeric(out["field_strength"], errors="coerce")
+    ra = pd.to_numeric(out["relative_ability"], errors="coerce")
+    denom = 1.0 + fs.clip(lower=0)
+    out["relative_ability_norm_field"] = ra / denom
+    interval = _numeric_series_or_nan(out, "interval_days")
+    out["interval_x_relative_ability"] = np.log1p(interval.clip(lower=0)) * ra
 
     # --- Tier 2: 2-4 コース物理特性 ---
     # data_loader で courses テーブルから結合済み。正規化する。
@@ -685,7 +772,9 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
         out = out.merge(dm_stats, on="race_id", how="left")
         dm_std_safe = out["_dm_std"].replace(0, np.nan)
         out["dm_time_zscore"] = (out["dm_time_sec"] - out["_dm_mean"]) / dm_std_safe
-        out["dm_time_error_range"] = out.get("dm_error_plus_sec", 0.0) + out.get("dm_error_minus_sec", 0.0)
+        out["dm_time_error_range"] = _numeric_series_or_nan(out, "dm_error_plus_sec") + _numeric_series_or_nan(
+            out, "dm_error_minus_sec"
+        )
         out = out.drop(columns=["_dm_mean", "_dm_std", "dm_error_plus_sec", "dm_error_minus_sec"], errors="ignore")
     else:
         out["dm_time_zscore"] = np.nan
@@ -712,12 +801,17 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     out["weight_change_rate"] = pd.to_numeric(out.get("signed_weight_diff", 0), errors="coerce") / bw_prev_safe
 
     # --- Phase A: 条件適性信頼性 + 枠順展開クロス特徴量 ---
-    cond_rate = out.get("horse_condition_show_rate", pd.Series(0.0, index=out.index))
-    cond_starts = out.get("horse_condition_starts", pd.Series(0.0, index=out.index))
+    _nan_series = pd.Series(np.nan, index=out.index, dtype=float)
+    cond_rate = out["horse_condition_show_rate"] if "horse_condition_show_rate" in out.columns else _nan_series
+    cond_rate = pd.to_numeric(cond_rate, errors="coerce")
+    cond_starts = out["horse_condition_starts"] if "horse_condition_starts" in out.columns else _nan_series
+    cond_starts = pd.to_numeric(cond_starts, errors="coerce")
     out["condition_reliability"] = cond_rate * cond_starts.clip(upper=10) / 10.0
 
-    dist_rate = out.get("horse_distance_show_rate", pd.Series(0.0, index=out.index))
-    dist_starts = out.get("horse_distance_starts", pd.Series(0.0, index=out.index))
+    dist_rate = out["horse_distance_show_rate"] if "horse_distance_show_rate" in out.columns else _nan_series
+    dist_rate = pd.to_numeric(dist_rate, errors="coerce")
+    dist_starts = out["horse_distance_starts"] if "horse_distance_starts" in out.columns else _nan_series
+    dist_starts = pd.to_numeric(dist_starts, errors="coerce")
     out["distance_reliability"] = dist_rate * dist_starts.clip(upper=10) / 10.0
 
     starters_safe = out["starter_count"].clip(lower=1)
@@ -797,6 +891,16 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
         for col in _SIRE_STATS_COLS:
             out[col] = np.nan
 
+    # --- データ観測可否フラグ (仮説 1: 前走スカラー・拡張条件統計の有無を明示) ---
+    prev_pos = _numeric_series_or_nan(out, "prev_position")
+    out["has_prev_scalar_features"] = prev_pos.notna().astype(np.float64)
+    if "horse_condition_show_rate" in out.columns:
+        out["has_expanded_condition_stats"] = (
+            pd.to_numeric(out["horse_condition_show_rate"], errors="coerce").notna().astype(np.float64)
+        )
+    else:
+        out["has_expanded_condition_stats"] = 0.0
+
     # --- ターゲット変数 ---
     # 直前まで列代入が多く DataFrame が断片化しているため、concat で一括結合し PerformanceWarning を避ける
     _pos = out["post_final_position"]
@@ -819,7 +923,7 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     has_mining = "dm_time_sec" in out.columns
     has_burden = "burden_ratio" in out.columns
     has_sire = "cum_starts" in out.columns
-    expanded = any(c in out.columns for c in _EXPANDED_STATS_COLS)
+    expanded = any(c in out.columns for c in _EXPANDED_STATS_MERGE_SOURCE_COLS)
     tier2 = any(c in out.columns for c in _TIER2_COLS)
     include_cross = any(c in out.columns for c in _CROSS_COLS)
     include_synthetic = "weather_ord" in out.columns

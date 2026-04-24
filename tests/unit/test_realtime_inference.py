@@ -321,6 +321,82 @@ class TestInferenceEngine:
         p_probs = np.array([p for _hn, p in plain.predictions])
         assert not np.allclose(b_probs, p_probs, rtol=1e-6, atol=1e-6)
 
+    def test_predict_race_disables_ranker_when_column_names_mismatch(self, tmp_path: Path) -> None:
+        import joblib
+        import lightgbm as lgb
+
+        from vanguard.services.inference_engine import invalidate_cache, predict_race
+        from vanguard.services.realtime_features import SingleRaceFeaturesBuildResult
+
+        invalidate_cache()
+        rng = np.random.default_rng(202)
+        x_train = pd.DataFrame(rng.random((80, 3)), columns=["f1", "f2", "f3"])
+        y_train = (rng.random(80) > 0.5).astype(int)
+        clf = lgb.LGBMClassifier(n_estimators=8, verbosity=-1, random_state=202)
+        clf.fit(x_train, y_train)
+
+        x_rank = pd.DataFrame(rng.random((12, 3)), columns=["x", "y", "z"])
+        y_rank = np.array([1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0])
+        ranker = lgb.LGBMRanker(n_estimators=8, verbosity=-1, objective="lambdarank", random_state=202)
+        ranker.fit(x_rank, y_rank, group=np.array([3, 3, 2, 2, 2]))
+
+        mismatch_dir = tmp_path / "models_rank_mis"
+        mismatch_dir.mkdir()
+        joblib.dump(clf, mismatch_dir / "stage1_model.joblib")
+        joblib.dump({"calibrator": None, "method": "none"}, mismatch_dir / "stage1_calibrator.joblib")
+        joblib.dump({"te_maps": {}, "global_mean": 0.1}, mismatch_dir / "stage1_te_maps.joblib")
+        (mismatch_dir / "stage1_feature_columns.json").write_text(json.dumps(["f1", "f2", "f3"]))
+        joblib.dump(ranker, mismatch_dir / "stage1_ranker.joblib")
+        (mismatch_dir / "stage1_ranking_aux.json").write_text(
+            json.dumps({"ranking_aux_mode": "blend", "ranking_aux_weight": 0.5}),
+            encoding="utf-8",
+        )
+
+        plain_dir = tmp_path / "models_rank_plain"
+        plain_dir.mkdir()
+        joblib.dump(clf, plain_dir / "stage1_model.joblib")
+        joblib.dump({"calibrator": None, "method": "none"}, plain_dir / "stage1_calibrator.joblib")
+        joblib.dump({"te_maps": {}, "global_mean": 0.1}, plain_dir / "stage1_te_maps.joblib")
+        (plain_dir / "stage1_feature_columns.json").write_text(json.dumps(["f1", "f2", "f3"]))
+
+        mock_feat_df = pd.DataFrame(
+            {
+                "race_id": ["R1"] * 3,
+                "horse_number": [1, 2, 3],
+                "horse_cd": ["H1", "H2", "H3"],
+                "f1": rng.random(3),
+                "f2": rng.random(3),
+                "f3": rng.random(3),
+            }
+        )
+        mock_wrapped = SingleRaceFeaturesBuildResult(mock_feat_df)
+
+        invalidate_cache()
+        with (
+            patch("vanguard.services.inference_engine._resolve_models_dir", return_value=mismatch_dir),
+            patch(
+                "vanguard.services.inference_engine.build_single_race_features",
+                return_value=mock_wrapped,
+            ),
+        ):
+            mis = predict_race("R1")
+
+        invalidate_cache()
+        with (
+            patch("vanguard.services.inference_engine._resolve_models_dir", return_value=plain_dir),
+            patch(
+                "vanguard.services.inference_engine.build_single_race_features",
+                return_value=mock_wrapped,
+            ),
+        ):
+            plain = predict_race("R1")
+
+        assert mis.predictions is not None
+        assert plain.predictions is not None
+        mis_probs = np.array([p for _hn, p in mis.predictions])
+        plain_probs = np.array([p for _hn, p in plain.predictions])
+        np.testing.assert_allclose(mis_probs, plain_probs, rtol=1e-6, atol=1e-6)
+
     def test_predict_race_applies_tree_ensemble_blend(self, tmp_path: Path) -> None:
         import catboost as cb
         import joblib

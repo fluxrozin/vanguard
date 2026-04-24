@@ -2,6 +2,10 @@
 
 第1段 OOF(predictions.csv) と race_entries.odds_anomaly(snapshots.tx) を内部結合し、
 執行判定メタモデル用の特徴量とターゲットを生成する。
+
+メタ入力に市場由来列を追加・変更する前は
+``docs/analysis/evidence/meta_market_column_boundary_20260423.md`` のチェックリストと
+``layer1-decision-layer-spec.md`` §3 を満たすこと。
 """
 
 from __future__ import annotations

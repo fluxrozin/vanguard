@@ -1724,6 +1724,11 @@ def run_walk_forward(
     include_sire_stats: bool = False,
     include_synthetic: bool = False,
     include_prev_k_pilot: bool = False,
+    include_prev_scalar_block: bool = True,
+    include_interval_days: bool = True,
+    include_prev_position: bool = True,
+    include_prev_last_3f: bool = True,
+    include_prev_speed_nishida: bool = True,
     importance_audit_enabled: bool = False,
     importance_audit_top_n: int = 20,
     permutation_n_repeats: int = 3,
@@ -1780,6 +1785,11 @@ def run_walk_forward(
         include_sire_stats: 種牡馬 PiT 産駒成績特徴量を含めるか(デフォルト False)。
         include_synthetic: 合成特徴量(天候/脚質/市場コンセンサス等)を含めるか(デフォルト False)。
         include_prev_k_pilot: 前走順位パイロット列を含めるか(デフォルト False)。
+        include_prev_scalar_block: False のとき `interval_days` のみを前走ブロックから学習に含める。
+        include_interval_days: `include_prev_scalar_block=True` のとき、`interval_days` を
+            学習ホワイトリストに含めるか (False で前走3列のみ)。
+        include_prev_position / include_prev_last_3f / include_prev_speed_nishida:
+            `get_feature_columns` にそのまま渡す (§8.1 の 1 列 ablation)。
         importance_audit_enabled: Permutation/SHAP 監査を実行するか。
         importance_audit_top_n: 監査対象特徴量数(各 fold の Gain 上位)。
         permutation_n_repeats: Permutation の繰り返し回数。
@@ -1804,6 +1814,9 @@ def run_walk_forward(
             ロジスティックメタを学習して blend する (T1-3 第二候補)。`ensemble_mode=blend` のみ。
             推論バンドル (T1-6) は出力しない。
         ensemble_oof_stacking_inner_splits: OOF 用日付ブロック数 (2〜8)。
+        layer1_pure: True のとき `include_odds` は false 必須。`get_feature_columns` で市場代理列を除外し、
+            `layer1_banned_features_json` で学習列を最終検査する (`layer1-decision-layer-spec.md` §4)。
+        layer1_banned_features_json: `layer1_pure` 時に必須。禁止列 JSON のパス。
         random_state: LightGBM の乱数シード(デフォルト 42)。
 
     Returns:
@@ -1822,6 +1835,12 @@ def run_walk_forward(
         include_sire_stats=include_sire_stats,
         include_synthetic=include_synthetic,
         include_prev_k_pilot=include_prev_k_pilot,
+        include_prev_scalar_block=include_prev_scalar_block,
+        include_interval_days=include_interval_days,
+        include_prev_position=include_prev_position,
+        include_prev_last_3f=include_prev_last_3f,
+        include_prev_speed_nishida=include_prev_speed_nishida,
+        layer1_pure=layer1_pure,
     )
     te_cols = get_target_encoding_columns()
     available_static = [c for c in static_cols if c in df.columns]
@@ -2632,6 +2651,13 @@ def run_walk_forward_ranking(
     fold_size_days: int = 5,
     *,
     random_state: int = _RANDOM_STATE,
+    layer1_pure: bool = False,
+    layer1_banned_features_json: Path | str | None = None,
+    include_prev_scalar_block: bool = True,
+    include_interval_days: bool = True,
+    include_prev_position: bool = True,
+    include_prev_last_3f: bool = True,
+    include_prev_speed_nishida: bool = True,
 ) -> WalkForwardResult:
     """Walk-Forward 検証(LambdaRank 版)を実行する.
 
@@ -2643,14 +2669,37 @@ def run_walk_forward_ranking(
         target_col: ターゲットカラム名。
         fold_size_days: テスト期間のレース日数。
         random_state: LightGBM の乱数シード(デフォルト 42)。
+        layer1_pure: True のとき ``get_feature_columns(..., layer1_pure=True)`` で
+            市場代理列を除外する (``run_walk_forward`` と同様)。
+        layer1_banned_features_json: ``layer1_pure=true`` のとき必須。
+            学習列に対する禁止 JSON パス。
+        include_prev_scalar_block: ``get_feature_columns`` にそのまま渡す。
+        include_interval_days: ``get_feature_columns`` にそのまま渡す。
+        include_prev_position / include_prev_last_3f / include_prev_speed_nishida:
+            ``get_feature_columns`` にそのまま渡す。
 
     Returns:
         WalkForwardResult(予測値・フォールド結果・特徴量重要度)。
     """
-    static_cols = get_feature_columns(include_odds=False)
+    static_cols = get_feature_columns(
+        include_odds=False,
+        layer1_pure=layer1_pure,
+        include_prev_scalar_block=include_prev_scalar_block,
+        include_interval_days=include_interval_days,
+        include_prev_position=include_prev_position,
+        include_prev_last_3f=include_prev_last_3f,
+        include_prev_speed_nishida=include_prev_speed_nishida,
+    )
     te_cols = get_target_encoding_columns()
     available_static = [c for c in static_cols if c in df.columns]
     all_feature_cols = available_static + te_cols
+
+    if layer1_pure:
+        if layer1_banned_features_json is None:
+            msg = "layer1_pure=true のとき layer1_banned_features_json を指定すること"
+            raise ValueError(msg)
+        ban_path = Path(layer1_banned_features_json)
+        assert_layer1_training_columns_pure(all_feature_cols, banned_path=ban_path)
 
     df = df.sort_values(["race_date", "race_id", "horse_number"]).reset_index(drop=True)
     unique_dates = sorted(df["race_date"].unique())
@@ -2662,6 +2711,7 @@ def run_walk_forward_ranking(
         n_features=len(all_feature_cols),
         target=target_col,
         fold_size=fold_size_days,
+        layer1_pure=layer1_pure,
     )
 
     all_preds: list[pd.DataFrame] = []

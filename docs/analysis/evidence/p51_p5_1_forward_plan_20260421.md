@@ -126,8 +126,10 @@ D2・b1〜b4 はいずれも **`ensemble_diverse_models` が 2 要素以上**の
 | D2・c02 順次証跡                        | [`p51_sequential_d2_c02_and_config_20260419.md`](p51_sequential_d2_c02_and_config_20260419.md)            |
 | 実行コマンド索引                        | [`docs/guide/execution-backlog.md`](../../guide/execution-backlog.md)                                     |
 | 特徴選択正本                            | [`docs/spec/feature-selection-protocol.md`](../../spec/feature-selection-protocol.md)                     |
-| ワークストリーム A オペ再確認（待機中） | [`p51_workstream_a_ops_rerun_20260423.md`](p51_workstream_a_ops_rerun_20260423.md)                        |
-| Layer1 / Decision 主軸仕様              | [`layer1-decision-layer-spec.md`](../../spec/layer1-decision-layer-spec.md) §1.1                          |
+| ワークストリーム A オペ再確認（待機中） | [`p51_workstream_a_ops_rerun_20260423.md`](p51_workstream_a_ops_rerun_20260423.md)（Layer1 純粋レーン R1・§3.4.2 が修正後本番近似の参照 Run） |
+| A2 欠損・結合経路（`optional_joins` 切り離し） | [`a2_optional_joins_and_missing_cols_trace_20260424.md`](a2_optional_joins_and_missing_cols_trace_20260424.md) |
+| A2 前走スカラー ON（Layer1 純粋・R1 + メタ鎖・**採否**・研究 **H1〜H18**） | [`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md)（§7〜§7.12・§8.1 行1〜13・**§8.5 採否決定**）・[`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](a2_prev_research_hypotheses_and_h1_verify_20260424.md) |
+| Layer1 / Decision 主軸仕様              | [`layer1-decision-layer-spec.md`](../../spec/layer1-decision-layer-spec.md) §1.1・§4.4                    |
 
 ---
 
@@ -142,3 +144,12 @@ D2・b1〜b4 はいずれも **`ensemble_diverse_models` が 2 要素以上**の
 | 2026-04-22 | §2.2 補足（ペア脚）、§5.4（T6-10）、§8 索引に [`p51_pairwise_leg_screening_plan_20260422.md`](p51_pairwise_leg_screening_plan_20260422.md) を追加 |
 | 2026-04-23 | §8 索引に [`p51_workstream_a_ops_rerun_20260423.md`](p51_workstream_a_ops_rerun_20260423.md) を追加（A4 dry-run・フェーズ 0 棚卸し再実行の証跡）  |
 | 2026-04-23 | §4.2・§8 に [`layer1-decision-layer-spec.md`](../../spec/layer1-decision-layer-spec.md) 主軸との整合行・索引を追加                                |
+| 2026-04-24 | §8 索引に [`a2_optional_joins_and_missing_cols_trace_20260424.md`](a2_optional_joins_and_missing_cols_trace_20260424.md)（A2 データ経路）および [`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md)（前走 ON R1・§7.9〜§7.12・§8.1・**§8.5 採否決定**）、[`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](a2_prev_research_hypotheses_and_h1_verify_20260424.md) を追加。`p51_workstream_a_ops_rerun` 行に §3.4.2 注記。`layer1-decision-layer-spec` §4.4・`future-work-track` §8.5・`execution-backlog` 注記を同期 |
+| 2026-04-24 | §8 A2 行: 研究 **H1〜H11**・§8.1 **行1〜6** を明記。`execution-backlog`「P0 以外の前進キュー」棚卸し（仕様横断完了）とリンク |
+| 2026-04-23 | §8 A2 行: **H12**・§8.1 **行7**（`include_burden=false`） |
+| 2026-04-23 | §8 A2 行: **H13**・§8.1 **行8**（`tier2=false`） |
+| 2026-04-23 | §8 A2 行: **H14**・§8.1 **行9**（`include_cross=true`） |
+| 2026-04-24 | §8 A2 行: **H15**・§8.1 **行10**（`include_sire_stats=true`） |
+| 2026-04-24 | §8 A2 行: **H16**・§8.1 **行11**（`include_synthetic=true`） |
+| 2026-04-24 | §8 A2 行: **H17**・§8.1 **行12**（マイニング） |
+| 2026-04-24 | §8 A2 行: **H18**・§8.1 **行13**（`include_expanded`） |

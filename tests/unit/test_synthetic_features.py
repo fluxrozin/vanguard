@@ -77,6 +77,103 @@ class TestSyntheticFeatureColumns:
             assert name not in cols, f"{name} が include_synthetic=False の結果に含まれている"
 
 
+class TestBuildFeaturesMinimalPathNullAlignment:
+    """軽量 DataFrame 相当(拡張統計列なし)でも欠損は 0 埋めにならないこと."""
+
+    def test_condition_distance_turn_vs_overall_nan_without_expanded_columns(
+        self, minimal_race_df: pd.DataFrame
+    ) -> None:
+        for col in (
+            "horse_condition_show_rate",
+            "horse_distance_show_rate",
+            "horse_turn_show_rate",
+        ):
+            assert col not in minimal_race_df.columns
+        out = build_features(minimal_race_df)
+        assert out["condition_vs_overall"].isna().all()
+        assert out["distance_vs_overall"].isna().all()
+        assert out["turn_vs_overall"].isna().all()
+
+    def test_horse_stalker_closer_prob_nan_without_running_style_counts(self, minimal_race_df: pd.DataFrame) -> None:
+        assert "horse_running_style_stalker" not in minimal_race_df.columns
+        assert "horse_running_style_closer" not in minimal_race_df.columns
+        out = build_features(minimal_race_df)
+        assert out["horse_stalker_prob"].isna().all()
+        assert out["horse_closer_prob"].isna().all()
+
+    def test_data_availability_flags_without_prev_or_expanded(self, minimal_race_df: pd.DataFrame) -> None:
+        assert "prev_position" not in minimal_race_df.columns
+        assert "horse_condition_show_rate" not in minimal_race_df.columns
+        out = build_features(minimal_race_df)
+        assert (out["has_prev_scalar_features"] == 0.0).all()
+        assert (out["has_expanded_condition_stats"] == 0.0).all()
+
+    def test_data_availability_flags_with_prev_and_expanded(self) -> None:
+        n = 4
+        df = pd.DataFrame(
+            {
+                "race_id": ["R1"] * n,
+                "horse_number": [1, 2, 3, 4],
+                "horse_cd": ["H1", "H2", "H3", "H4"],
+                "race_date": pd.Timestamp("2024-06-01"),
+                "post_final_position": [1, 2, 3, 4],
+                "distance": [1600] * n,
+                "starter_count": [n] * n,
+                "bracket_number": [1, 2, 3, 4],
+                "impost_weight": [57.0, 55.0, 56.0, 54.0],
+                "body_weight": [480, 460, 500, 440],
+                "weight_diff": [0, 2, -4, 0],
+                "weight_diff_sign": ["+", "+", "-", "+"],
+                "horse_age": [3, 4, 3, 5],
+                "horse_sex_cd": ["1", "1", "2", "1"],
+                "track_cd": ["10"] * n,
+                "track_condition_cd": ["1"] * n,
+                "course_cd": ["06"] * n,
+                "grade_cd": [""] * n,
+                "odds": [5.0, 10.0, 3.0, 20.0],
+                "odds_t30": [5.0, 10.0, 3.0, 20.0],
+                "popularity": [2, 4, 1, 6],
+                "horse_win_rate": [0.2, 0.15, 0.3, 0.05],
+                "horse_show_rate": [0.4, 0.3, 0.5, 0.2],
+                "horse_total_starts": [10, 20, 8, 30],
+                "horse_front_runner_prob": [0.1, 0.3, 0.5, 0.2],
+                "horse_course_show_rate": [0.3, 0.2, 0.4, 0.1],
+                "horse_course_starts": [3, 5, 2, 8],
+                "horse_race_count": [10, 20, 8, 30],
+                "jockey_career_win_rate": [0.1] * n,
+                "jockey_career_starts": [500] * n,
+                "jockey_year_win_rate": [0.08] * n,
+                "jockey_year_starts": [100] * n,
+                "jockey_course_win_rate": [0.12] * n,
+                "jockey_course_starts": [50] * n,
+                "trainer_career_win_rate": [0.1] * n,
+                "trainer_career_starts": [300] * n,
+                "weather_cd": ["1"] * n,
+                "running_style_type": ["1", "2", "3", "4"],
+                "jockey_cd": ["J1", "J2", "J3", "J1"],
+                "trainer_cd": ["T1", "T1", "T2", "T2"],
+                "prev_position": [2.0, np.nan, 5.0, 1.0],
+                "horse_condition_show_rate": [0.25, 0.1, np.nan, 0.4],
+            }
+        )
+        out = build_features(df)
+        assert out.loc[0, "has_prev_scalar_features"] == 1.0
+        assert out.loc[1, "has_prev_scalar_features"] == 0.0
+        assert out.loc[0, "has_expanded_condition_stats"] == 1.0
+        assert out.loc[2, "has_expanded_condition_stats"] == 0.0
+
+
+class TestBuildFeaturesExplicitInteractions:
+    """仮説 3: field_strength / relative_ability / interval_days の明示相互作用."""
+
+    def test_norm_field_and_interval_cross_present(self, minimal_race_df: pd.DataFrame) -> None:
+        out = build_features(minimal_race_df)
+        assert "relative_ability_norm_field" in out.columns
+        assert "interval_x_relative_ability" in out.columns
+        assert out["relative_ability_norm_field"].notna().any()
+        assert out["interval_x_relative_ability"].isna().all()
+
+
 class TestBuildFeaturesSynthetic:
     """build_features() が合成特徴量を正しく生成することの検証."""
 

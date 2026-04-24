@@ -1,0 +1,37 @@
+"""Decision 層の行スキーマ定数 (`layer1-decision-layer-spec.md` §2-§3 向け).
+
+本番の買い判断は未配線。v0 データ結合は ``decision_dataset``、ベースライン学習スタブは
+``decision_stub_train`` を参照。CSV ヘッダは本モジュールを正本とする。
+"""
+
+from __future__ import annotations
+
+# 行の一意性 (馬単位の意思決定を想定)
+DECISION_ROW_KEYS: tuple[str, ...] = ("race_id", "horse_number")
+
+# Layer1 から渡る勝率スコア (実 CSV は pred_proba / キャリブ列などと突合せて確定)
+LAYER1_PROB_COLUMN_CANDIDATES: tuple[str, ...] = ("pred_proba", "pred_proba_calibrated")
+LAYER1_PROB_PLACEHOLDER = "layer1_p_win"
+
+# 発走前スナップのオッズ (時刻タグは別メタ列で表す想定。列名は契約確定後に置換)
+PRE_RACE_ODDS_VALUE_COLUMN = "odds_pre_race"
+PRE_RACE_ODDS_SNAPSHOT_TAG_COLUMN = "odds_snapshot_id"
+# odds_anomaly.snapshot_minutes_before と同系。DB 未結合時は NaN
+MINUTES_BEFORE_SNAPSHOT_COLUMN = "minutes_before_snapshot"
+
+# 確定後のみ定義される教師 (Decision 専用学習用。Layer1 学習行列には載せない)
+LABEL_REALIZED_PROFIT_UNITS = "realized_profit_units"
+LABEL_REALIZED_ROI = "realized_roi"
+
+
+def decision_dataset_v0_column_order() -> list[str]:
+    """将来の Decision 学習 CSV の推奨列順 (プレースホルダ含む)."""
+    return [
+        *DECISION_ROW_KEYS,
+        LAYER1_PROB_PLACEHOLDER,
+        PRE_RACE_ODDS_VALUE_COLUMN,
+        PRE_RACE_ODDS_SNAPSHOT_TAG_COLUMN,
+        MINUTES_BEFORE_SNAPSHOT_COLUMN,
+        LABEL_REALIZED_PROFIT_UNITS,
+        LABEL_REALIZED_ROI,
+    ]

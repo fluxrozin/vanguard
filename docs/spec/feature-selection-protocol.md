@@ -8,6 +8,7 @@
 - **評価指標・運用監査の第一級**: `methodology-and-metrics.md` §3 を参照する。
 - **テキスト由来列の列単位移行**: P4-4（`docs/spec/future-work-track.md` §6）と本プロトコルを**並行**させる。詳細は §9 を参照。
 - **中長期タスク ID**: バックログ上は **P4-5** とする（`docs/guide/execution-backlog.md`、`future-work-track.md` §7）。
+- **メタ入力への市場由来列追加**（`build_meta_dataset` 出力列・`[feature_control]` 等）: 着手前に [`meta_market_column_boundary_20260423.md`](../analysis/evidence/meta_market_column_boundary_20260423.md) と [`layer1-decision-layer-spec.md`](layer1-decision-layer-spec.md) §3 を満たす。
 
 本プロトコルで採否が確定した場合は、`methodology-and-metrics.md` §7 の変更管理（特徴量定義・指標）に従い、関連 spec を同期すること。
 
@@ -116,6 +117,7 @@
 - [ ] **`meta_model_runner`**（必要なら **`meta_model_optimizer`**）を、採用する **メタ TOML** で実行し、**`run_meta.json`** または同等の要約を得た
 - [ ] メタ TOML の **`[data] input_path`**、**`[feature_control]`**（`drop_*`）が、**実在列**と矛盾しない（§7）
 - [ ] メタの **`[period].test_end`** と Stage1・確定オッズ・週次の **`week-label`** 整合を確認した（`operations-guide.md`・`export-confirmed-odds-for-predictions --strict`）
+- [ ] メタ入力に **オッズ・人気・インプライド等の市場由来列**を新設・変更する場合は [`meta_market_column_boundary_20260423.md`](../analysis/evidence/meta_market_column_boundary_20260423.md) を満たした（`layer1-decision-layer-spec.md` §3・`build_meta_dataset` の Split Odds 前提）
 
 #### E. 推論バンドル（本番コンテナ・API）
 
@@ -154,6 +156,8 @@
 | `[run].include_expanded_stats` 等                                                                          | DB 結合・生成の可否（学習に列が存在する前提）                                                                                                                                                |
 | `[model].include_cross` / `include_sire_stats` / `include_synthetic` / `include_mining` / `include_burden` | 各オプション群                                                                                                                                                                               |
 | `[model].include_prev_k_pilot`                                                                             | 前走順位パイロット列（`loader_merged_column_sets.PREV_K_POSITION_PILOT_COLUMNS`）。**`[run].include_previous_features = true` と併用**すること（列が無いときは WF 側で黙ってスキップされる） |
+| `[model].include_interval_days`                                                                            | `include_prev_scalar_block=true` のとき **`interval_days` を学習ホワイトリストに含めるか**（既定 `true`。`false` は前走3列のみ・§8.1 H8）。`include_prev_scalar_block=false` のときは無視され `interval_days` のみが残る |
+| `[model].include_prev_position` / `include_prev_last_3f` / `include_prev_speed_nishida`                  | `include_prev_scalar_block=true` のとき **`prev_position` 等をホワイトリストに含めるか**（いずれも既定 `true`。いずれかを `false` にすると **当該 1 列のみ**除外・§8.1 H9〜H11 等）。`include_prev_scalar_block=false` のときは無視 |
 | `[model].roi_proxy_weight_mode`                                                                            | `include_odds=False` のとき **`none` 以外は `odds` 列を要求**し得る（`model.py` の検証）。オッズなしシナリオでは `none` に固定する                                                           |
 
 ### 4.3 Target Encoding（現行実装の注意）
@@ -195,6 +199,7 @@
 1. Stage1 シナリオごとに**入出力列が変わる**ため、`drop_columns` / `drop_prefixes` は**シナリオ別**に管理するか、存在しない列を誤って指定しない運用（生成スクリプト化）を推奨する。
 2. メタの採否判断は、Stage1 で改善しても**メタで悪化**し得るため、§3.1 の指標を**メタ出力・週次サマリ**でも確認する。
 3. 採用 TOML（例: `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`）の `[period]` は本番整合の正本として扱い、研究比較では `test_end` を揃える。
+4. **市場由来列をメタ入力に足す**変更は、[`meta_market_column_boundary_20260423.md`](../analysis/evidence/meta_market_column_boundary_20260423.md) のチェックリストと `layer1-decision-layer-spec.md` §3 をレビューに添付する。既存の **Split Odds**（`odds_t30` 系の特徴 vs `--confirmed-odds-source` 時の決済）と **別目的の列**であることを PR 本文で明示する。
 
 ---
 
@@ -204,6 +209,7 @@
 2. **メタ**: シナリオ別メタ CSV パス、`run_meta.json` または同等の要約、週次 `mvp_weekly` 相当の比較が可能ならその参照。
 3. **解釈**: 高相関列の単列 ablation が相互作用を過小評価しうる旨（P4-4 の T4-5 と同趣旨）を、該当する場合は証跡に 1 行以上記載する。
 4. **要約**: 節目確定後は `docs/history/results-history.md` に短い要約を、`docs/analysis/evidence/` に詳細を置く（`methodology-and-metrics.md` §6）。
+5. **Layer1 純粋・前走 ON（P0 外の研究）**: §8.1 相当の Stage1 差分・メタ行恒等・シード感度・**前走スカラー3列の単列除外（H9〜H11）**・**負荷ブロック除外（H12）**・**Tier2 除外（H13）**・**クロス ON（H14）**・**種牡 PiT ON（H15・`include_sire_stats=true`）**・**合成 ON（H16・`include_synthetic=true`・禁止列下で市場系2列は学習外）**・**マイニング ON（H17・`include_mining_predictions`+`include_mining`）**・**expanded ON（H18・`include_expanded`）**などは、仮説ごとに [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md)（**H1〜H18**）を正本とし、採否は [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) **§8.5** と [`layer1-decision-layer-spec.md`](layer1-decision-layer-spec.md) §4.4 に従う。キュー上の横断同期は [`execution-backlog.md`](../guide/execution-backlog.md) **「P0 以外の前進キュー」**（2026-04-24 棚卸し済み・H18 含む）。
 
 ---
 
@@ -248,6 +254,7 @@
 | `docs/analysis/evidence/p45_stage1_grid_results_template.md`                    | Stage1 実行後の指標・`predictions` パス記入用テンプレ                                                                                                                                                                       |
 | `docs/analysis/evidence/p45_stage1_grid_results_20260408.md`                    | Stage1 格子・prev_k・メタパスを記録した証跡例（2026-04-08）                                                                                                                                                                 |
 | `docs/analysis/evidence/p45_step4_adoption_checklist.md`                        | Step 4 採否・spec 同期チェックリスト                                                                                                                                                                                        |
+| `docs/analysis/evidence/meta_market_column_boundary_20260423.md`                | メタ入力に市場由来列を足す前の境界チェックリスト（`build_meta_dataset` Split Odds・`layer1-decision-layer-spec.md` §3）                                                                                                     |
 | `docs/analysis/evidence/p45_a0_section34_progress_20260410.md`                  | §3.4 本番反映チェックリストの**進行記録**（A0 前提・A〜G を順に埋める例）                                                                                                                                                   |
 | `scripts/run_p45_steps_1_and_2.sh`                                              | Step 1〜2 一括（`analysis:p45-stage1-grid-and-prevk`）                                                                                                                                                                      |
 | `scripts/p45_run_step3_meta_chain.py`                                           | Step 3 メタ鎖（`analysis:p45-meta-from-latest-grid`）                                                                                                                                                                       |
@@ -334,3 +341,15 @@
 | 2026-04-11 | P4-4 **c02 採用進行**（§3.4 A〜D）: `p44_c02_adoption_section34_20260411.md`・`p44_c02_adoption_meta_manifest.csv`・`results-history.md` §6.7。§11 参照行追加                                                                                                                                                                |
 | 2026-04-11 | P4-4 **c02 採用完了**（§3.4 E〜G）: `artifacts/models`・主レーン `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml` の `input_path`（c02 メタ CSV）・strict 確定オッズ・`methodology-and-metrics.md` §4.3・`operations-guide.md` §5.4.2。証跡 §E〜G                                                                |
 | 2026-04-11 | P4-4 **shadow（stepe）再整合**: 証跡 `p44_c02_adoption_section34_20260411.md` §H・`meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml` 先頭コメント・`execution-backlog.md`・`results-history.md` §6.7・`operations-guide.md` §5.4.2                                                                      |
+| 2026-04-23 | **Meta 市場列境界**: `meta_market_column_boundary_20260423.md` を §1・§3.4 D・§7・§11 に接続                                                                                                                                                                                                                                 |
+| 2026-04-24 | §8 に **Layer1 純粋・前走 ON（P0 外）** の証跡正本（`a2_prev_research_*`・§8.5）を追記                                                                                                                                                                                                                                        |
+| 2026-04-24 | §4.2: `[model].include_interval_days`（H8・前走3列のみ）を対応表に追記                                                                                                                                                                                                                                                      |
+| 2026-04-24 | §4.2: `[model].include_prev_position` / `include_prev_last_3f` / `include_prev_speed_nishida`（§8.1 H9〜H11・1 列 ablation）を対応表に追記                                                                                                                                                                               |
+| 2026-04-24 | §8 項 5: H1〜H11・単列3本完了・`execution-backlog`「P0 以外の前進キュー」への索引を追記                                                                                                                                                                                                                                  |
+| 2026-04-23 | §8 項 5: **H12**（`include_burden=false`・§8.1 行 7）・**H1〜H12** 表記                                                                                                                                                                                                                                                    |
+| 2026-04-23 | §8 項 5: **H13**（`tier2=false`・§8.1 行 8）・**H1〜H13** 表記                                                                                                                                                                                                                                                              |
+| 2026-04-23 | §8 項 5: **H14**（`include_cross=true`・§8.1 行 9）・**H1〜H14** 表記                                                                                                                                                                                                                                                        |
+| 2026-04-24 | §8 項 5: **H15**（`include_sire_stats=true`・§8.1 行 10）・**H1〜H15** 表記                                                                                                                                                                                                                                                |
+| 2026-04-24 | §8 項 5: **H16**（`include_synthetic=true`・§8.1 行 11）・**H1〜H16** 表記                                                                                                                                                                                                                                                |
+| 2026-04-24 | §8 項 5: **H17**（マイニング・§8.1 行 12）・**H1〜H17** 表記                                                                                                                                                                                                                                                |
+| 2026-04-24 | §8 項 5: **H18**（`include_expanded`・§8.1 行 13）・**H1〜H18** 表記                                                                                                                                                                                                                                        |

@@ -89,6 +89,7 @@ class TestRunWalkForwardStage1Classifier:
                 ensemble_include_xgboost=True,
             )
 
+    @pytest.mark.timeout(120)
     def test_three_model_blend_completes(self) -> None:
         df = _minimal_wf_frame(n_days=40, rows_per_day=4)
         with (

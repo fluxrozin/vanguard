@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "split_mode": "group_race_id",
+  "split_trial": 0,
+  "n_rows": 80517,
+  "n_train": 60245,
+  "n_test": 20272,
+  "accuracy": 0.927042225730071,
+  "log_loss": 0.21632174510378793,
+  "feature_columns": [
+    "layer1_p_win",
+    "odds_pre_race",
+    "minutes_before_snapshot"
+  ],
+  "coef": {
+    "layer1_p_win": 2.991299569862504,
+    "odds_pre_race": -0.06090348883251295,
+    "minutes_before_snapshot": -0.0034054753602560032
+  },
+  "intercept": -1.6059777823288335,
+  "n_races_total": 5902,
+  "n_races_train": 4426,
+  "n_races_test": 1476,
+  "roc_auc": 0.8297268094228099
+}

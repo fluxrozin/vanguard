@@ -11,7 +11,7 @@
 プロジェクトの **メインエンジニアリング軸** を本書に置く。意図は次のとおりである。
 
 1. **Layer1 純粋レーン**（§4）を、新規 Walk-Forward・本番近似検証の **既定の安全柵**として使う（`layer1_pure`・禁止 JSON・棚卸し）。
-2. **Decision（§2・未実装）** を、市場と対峙する処理の **正規の置き場**として設計する。Meta の入力に市場列を増やす場合は **§3 の非対称表**と矛盾しないことを先に合議する。
+2. **Decision（§2・本番判断は未配線）** を、市場と対峙する処理の **正規の置き場**として設計する。学習用 v0 行列は `decision_contract.py` / `decision_dataset.py`（`scripts/build_decision_dataset.py`）。ベースライン評価用の簡易学習は `decision_stub_train.py`（本番置換ではない）。Meta の入力に市場列を増やす場合は **§3 の非対称表**と矛盾しないことを先に合議する（チェックリスト: `docs/analysis/evidence/meta_market_column_boundary_20260423.md`）。
 3. **特徴量選択・メタ鎖・週次 P0**（`feature-selection-protocol.md`・`execution-backlog.md`）は **運用品質のゲート**として継続するが、**Layer1 に確定後情報や市場代理を混ぜる拡張**は、本書の手順を踏まえない限り主軸から外れる。
 
 キュー上の宣言は `docs/guide/execution-backlog.md` の「メインエンジニアリング軸」節と同期する。
@@ -21,7 +21,7 @@
 | 用語                     | 役割                                                                                                           | オッズを見るか                                                                          |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | **Layer1**               | 出走馬・レース条件・過走など **競技情報** から勝率に近いスコアを学習する（現状は主に LightGBM + 任意の補助）。 | **原則見ない**（純粋レーン）。実験遺産として `include_odds=true` の TOML は別枠とする。 |
-| **Meta（既存）**         | 複数 Layer1 系出力の統合・校正など **確率の処理**（`meta_model_runner` / `build_meta_dataset` 周辺）。         | 現仕様は入力列に依存。**将来、市場列を含めるなら本書 §4 の非対称表と整合させる**。      |
+| **Meta（既存）**         | 複数 Layer1 系出力の統合・校正など **確率の処理**（`meta_model_runner` / `build_meta_dataset` 周辺）。         | 現仕様は入力列に依存。**将来、市場列を含めるなら本書 §3 の非対称表と整合させる**。      |
 | **Decision（新設予定）** | Layer1 の $P$、**発走前スナップのオッズ**、期待値等から **買う／買わない** や資金配分を決める。                | **ここで初めて市場と対峙する**。                                                        |
 
 「Meta の延長で済ませるか / `decision_*` として別モジュールに切るか」は実装フェーズで決めるが、**ログ・成果物・TOML の `run.name` はレーンを混ぜない**。
@@ -49,14 +49,25 @@ Layer1 純粋レーンでは **確定後オッズを特徴に入れない**。La
 
 ### 4.2 禁止リスト検証の位置
 
-検証対象は **`run_walk_forward` が学習に用いる `all_feature_cols`（静的 + Target Encoding 列名）** とする。`get_feature_columns` だけに掛けない理由は、TE 列や将来の動的列が学習行列に入るためである。
+検証対象は **`run_walk_forward` / `run_walk_forward_ranking` が学習に用いる `all_feature_cols`（静的 + Target Encoding 列名）** とする。`get_feature_columns` だけに掛けない理由は、TE 列や将来の動的列が学習行列に入るためである。ランキング経路でも `layer1_pure` と禁止 JSON を **`run_walk_forward` と同じ契約**で渡せる。**補足**: `run_walk_forward` 内の補助 LambdaRank（`ranking_aux_mode=blend`）は主分類器と**同一の** `all_feature_cols` で学習するため、単体の `run_walk_forward_ranking` を呼ばなくても純粋レーンと列集合は一致する。
 
 ### 4.3 棚卸しパイプライン
 
-1. `scripts/dump_layer1_feature_inventory.py` で **意図した `get_feature_columns` フラグ**に対応する列名を CSV 出力する。
+1. `scripts/dump_layer1_feature_inventory.py` で **意図した `get_feature_columns` フラグ**に対応する列名を CSV 出力する（`run_walk_forward` の学習列に揃えるなら `--layer1-pure` を併用する）。
 2. CSV 上で、オッズ・人気・インプライド・配当由来など **Layer1 に載せたくない列**に手動でフラグを付ける（運用はスプレッドシートでも可）。
 3. リポジトリ既定の `configs/layer1_pure/banned_feature_columns.json`（テンプレは `banned_feature_columns.template.json`）の **`exact` / `prefixes`** に反映する。
 4. `layer1_pure=true` のランで **学習列 ∩ 禁止が空でない場合は `ValueError`** とし、早期に誤爆を止める。
+
+### 4.4 メタ入力 CSV の契約（本番 c02 と Layer1 派生）
+
+| 区分 | 主な入力元 | 行の意味 | 本番比較の注意 |
+| ---- | ---------- | -------- | -------------- |
+| **本番主レーン c02** | Stage1 本番鎖の `build_meta_dataset` 出力（`p44` 採用 CSV 等） | `rows_scoped` は本番 `[period]` とメタ CSV の交差に従う | 週次 primary は `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`（`execution-backlog.md` P0-B.1） |
+| **Layer1 純粋派生** | `layer1_pure` の `predictions.csv` を入力にした `build_meta_dataset`（t6 strict または partial 補完） | `pred_*`・オッズ派生が中心で **c02 列集合と一致しない** | c02 正本と **同一 `(race_id, horse_number, race_date)` に inner join** して列だけ差し替えたオフライン比較が可能（[`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) §7.9〜§7.10） |
+
+**事実（2026-04-24 確認）**: Layer1 partial t6 メタ **80517** 行について、c02 正本メタ CSV とキーが **100% 一致**し、欠損キーは **0** である。それでも **第1段の予測列は Layer1 鎖由来**であり、「本番メタ CSV の複製」ではない。
+
+**正本への前走スカラー合流**: [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) **§8.5** に従い、**当面** `layer1_pure_lane_reference_prefer_full_dataset.toml` の **`include_previous_features` は変更しない**（研究用 `_prev_on` TOMLで継続）。**学習列の切り分け**（`interval_days` のみ・**1 列単位の除外**・**`include_burden`**・**`tier2`**・**`include_cross`**・**`include_sire_stats`**・**`include_synthetic`**・**`include_mining`（`[run].include_mining_predictions` とセット）**・**`include_expanded`** 等）は **`[model].include_prev_scalar_block`** / **`include_interval_days`** / **`include_prev_position` 等** / **`include_burden`** / **`tier2`** / **`include_cross`** / **`include_sire_stats`** / **`include_synthetic`** / **`include_mining`** / **`include_expanded`**（`get_feature_columns`・既定はブロック ON・各列 ON・負荷 ON・Tier2 ON・クロス OFF・種牡 PiT OFF・**合成 OFF**・**マイニング OFF**・**expanded OFF**）で行い、証跡は同書 **§8.1**。オフライン研究の仮説 **H1〜H18**（メタ行恒等・§8.1 対照・観測フラグ・シード感度・`interval_days` 単独除外・前走スカラー **3 列の単列除外** H9〜H11・**H12**〜**H18** 等）は [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) を正本とする（A2 §7.12 から相互リンク）。
 
 ## 5. 禁止リスト JSON 形式
 
@@ -67,15 +78,38 @@ Layer1 純粋レーンでは **確定後オッズを特徴に入れない**。La
 
 ## 6. 関連ドキュメント
 
+- メタ入力の本番 c02 との差分（キー整合・オフライン比較）: **§4.4**
 - 直近キュー・主軸宣言: `docs/guide/execution-backlog.md`（冒頭・メインエンジニアリング軸）
 - 戦略サマリ: `docs/guide/strategy-and-roadmap.md`
 - 特徴量運用の正本: `docs/spec/feature-selection-protocol.md`
 - 中長期トラック横断: `docs/spec/future-work-track.md` §1・§8、`docs/analysis/evidence/p51_p5_1_forward_plan_20260421.md`
 - 週次・メタ: `docs/guide/operations-guide.md`
+- Decision データ契約・実装境界（たたき台）: `docs/analysis/evidence/layer1_decision_data_contract_outline_20260423.md`（行スキーマ正本: `src/vanguard/analysis/decision_contract.py`、参照 TOML: `configs/backtest/layer1_pure_lane_reference.toml`）
+- Meta 市場列追加前チェックリスト: `docs/analysis/evidence/meta_market_column_boundary_20260423.md`
 
 ## 7. 改訂履歴
 
-| 日付       | 内容                                                                             |
-| ---------- | -------------------------------------------------------------------------------- |
-| 2026-04-23 | 初版（Meta/Decision 境界、非対称オッズ表、`layer1_pure`・禁止 JSON・棚卸し手順） |
-| 2026-04-23 | §1.1 主軸の位置づけ、§6 にバックログ・戦略へのリンク追加                         |
+| 日付       | 内容                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| 2026-04-23 | 初版（Meta/Decision 境界、非対称オッズ表、`layer1_pure`・禁止 JSON・棚卸し手順）                        |
+| 2026-04-23 | §1.1 主軸の位置づけ、§6 にバックログ・戦略へのリンク追加                                                |
+| 2026-04-23 | §4.3 に `--layer1-pure`、§6 に Decision evidence リンク追加                                             |
+| 2026-04-23 | §6 に `decision_contract`・参照 TOML への補助リンク追加                                                 |
+| 2026-04-23 | Meta 市場列チェックリスト §6 リンク、§2 Meta 行の節番号修正（§3 非対称表）、§1.1 に同チェックリスト参照 |
+| 2026-04-23 | §1.1 項 2: Decision を「本番未配線・v0 データパスあり」に更新（`decision_dataset` への言及）            |
+| 2026-04-23 | §1.1 項 2: `decision_stub_train`（ベースライン学習スタブ）を追記                                        |
+| 2026-04-23 | §4.2: `run_walk_forward_ranking` の `layer1_pure` 整合を追記                                            |
+| 2026-04-23 | §4.2: 補助 LambdaRank が WF と同一 `all_feature_cols` である旨を追記                                    |
+| 2026-04-24 | §4.4: メタ入力 CSV の契約（本番 c02 と Layer1 派生・キー整合の事実）を追記                               |
+| 2026-04-24 | §4.4: A2 §8.5 に従う正本（前走 OFF 維持）の一文を追記                                                   |
+| 2026-04-24 | §4.4: `include_prev_scalar_block` と §8.1 への参照を追記                                              |
+| 2026-04-24 | §4.4: [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md)（H1）への参照を追記 |
+| 2026-04-24 | §4.4: 研究仮説 **H1〜H11**（H8〜H11: §8.1 ablation 含む前走スカラー単列除外）・`get_feature_columns` 1 列スイッチ・同証跡正本 |
+| 2026-04-24 | §4.4: `execution-backlog`「P0 以外の前進キュー」棚卸し（仕様横断。索引 **H1〜H18** は一括前進を正本）への索引をバックログ側で固定 |
+| 2026-04-23 | §4.4: **H12**（`include_burden=false`）・§8.1 行 7・**H1〜H12** 表記・学習列切り分けに `include_burden` を明示 |
+| 2026-04-23 | §4.4: **H13**（`tier2=false`）・§8.1 行 8・**H1〜H13**・`tier2` を学習列切り分けに明示 |
+| 2026-04-23 | §4.4: **H14**（`include_cross=true`）・§8.1 行 9・**H1〜H14** |
+| 2026-04-24 | §4.4: **H15**（`include_sire_stats=true`）・§8.1 行 10・**H1〜H15**・`include_sire_stats` を学習列切り分けに明示 |
+| 2026-04-24 | §4.4: **H16**（`include_synthetic=true`）・§8.1 行 11・**H1〜H16**・`include_synthetic` を学習列切り分けに明示（禁止列下の実効3列は証跡 §3.12） |
+| 2026-04-24 | §4.4: **H17**（マイニング）・§8.1 行 12・**H1〜H17**・`include_mining` / `include_mining_predictions` を学習列切り分けに明示（証跡 §3.13） |
+| 2026-04-24 | §4.4: **H18**（`include_expanded`）・§8.1 行 13・**H1〜H18**（証跡 §3.14） |

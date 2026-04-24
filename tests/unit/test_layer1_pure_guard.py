@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from vanguard.analysis.features import LAYER1_PURE_CODE_EXCLUDED_FEATURES
 from vanguard.analysis.layer1_pure_guard import (
     assert_layer1_training_columns_pure,
     collect_layer1_pure_violations,
@@ -49,6 +50,30 @@ def test_repo_default_banned_feature_columns_json_loads() -> None:
     exact, prefixes = load_layer1_banned_spec(path)
     assert "log_odds" in exact
     assert "implied_" in prefixes
+
+
+def test_repo_banned_json_covers_code_excluded_features() -> None:
+    """コード側ホワイトリスト除外と禁止 JSON の exact/接頭辞が食い違わないこと."""
+    path = _REPO_ROOT / "configs/layer1_pure/banned_feature_columns.json"
+    exact, prefixes = load_layer1_banned_spec(path)
+    for name in LAYER1_PURE_CODE_EXCLUDED_FEATURES:
+        assert name in exact or any(name.startswith(p) for p in prefixes), name
+
+
+def test_get_feature_columns_layer1_pure_strips_market_proxies() -> None:
+    from vanguard.analysis.features import get_feature_columns
+
+    base = get_feature_columns()
+    pure = get_feature_columns(layer1_pure=True)
+    assert "ability_vs_market" in base
+    assert "ability_vs_market" not in pure
+    assert "extra_eval_x_odds_rank" not in pure
+    syn_base = get_feature_columns(include_synthetic=True)
+    syn_pure = get_feature_columns(include_synthetic=True, layer1_pure=True)
+    assert "market_consensus" in syn_base
+    assert "market_consensus" not in syn_pure
+    assert "odds_deviation" not in syn_pure
+    assert "weather_ord" in syn_pure
 
 
 def test_assert_pure_ok_empty_ban(tmp_path: Path) -> None:
