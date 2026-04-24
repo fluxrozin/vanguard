@@ -1204,8 +1204,7 @@ def test_run_portfolio_audit_only_cli_syncs_run_meta(tmp_path: Path, monkeypatch
     run_meta.write_text(json.dumps({"run_name": "t"}), encoding="utf-8")
     preds = tmp_path / "week.csv"
     preds.write_text(
-        "race_id,horse_number,race_date,pred_proba,odds,post_final_position\n"
-        "R001,1,2026-04-01,0.5,3.0,1\n",
+        "race_id,horse_number,race_date,pred_proba,odds,post_final_position\nR001,1,2026-04-01,0.5,3.0,1\n",
         encoding="utf-8",
     )
     metrics = tmp_path / "out_metrics.json"

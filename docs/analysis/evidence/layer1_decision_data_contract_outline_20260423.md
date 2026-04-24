@@ -40,6 +40,7 @@
 
 ## 5. 関連ファイル
 
+- Layer1 純粋レーン・禁止 JSON と学習列インベントリの突合（参照 TOML相当・違反 0）: [`layer1_pure_banned_inventory_alignment_20260425.md`](layer1_pure_banned_inventory_alignment_20260425.md)
 - Layer1 `predictions` DB 列同梱（設計メモ）: [`layer1_predictions_db_columns_bundle_outline_20260424.md`](layer1_predictions_db_columns_bundle_outline_20260424.md)
 - 仕様: [`layer1-decision-layer-spec.md`](../../spec/layer1-decision-layer-spec.md)
 - 禁止リスト: `configs/layer1_pure/banned_feature_columns.json`
@@ -108,3 +109,4 @@ uv run task analysis:train-decision-stub -- \
 | 2026-04-23 | §4 に学習スタブ完了項、§5 に `decision_stub_train` リンク、項番繰り下げ  |
 | 2026-04-23 | §6: Decision スタブの `group_race_id` 既定分割の注記                     |
 | 2026-04-23 | §3: DB なしでの Decision 鎖 smoke の注記（純粋レーン R1 は別途）         |
+| 2026-04-25 | §5 に `layer1_pure_banned_inventory_alignment_20260425` へのリンク追加   |

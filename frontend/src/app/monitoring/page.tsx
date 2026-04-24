@@ -175,9 +175,7 @@ function BetTypeMetricsCard({
                     <td
                       className={`py-1.5 text-right tabular-nums ${!hasMetrics ? "text-muted-foreground" : ""}`}
                     >
-                      {hasMetrics
-                        ? `${(m.hit_rate * 100).toFixed(1)}%`
-                        : "—"}
+                      {hasMetrics ? `${(m.hit_rate * 100).toFixed(1)}%` : "—"}
                     </td>
                   </tr>
                 );

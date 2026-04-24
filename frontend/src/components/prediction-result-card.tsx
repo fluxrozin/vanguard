@@ -1345,12 +1345,12 @@ export function PredictionResultCard({
           {(prediction.computed_minutes_before != null ||
             prediction.applied_minutes_before != null) && (
             <p>
-              時点推定: 計算{" "}
+              予測実行時（発走までの残り）:{" "}
               {formatMinutesBeforeStartWithJst(
                 race ?? undefined,
                 prediction.computed_minutes_before,
               )}{" "}
-              / 適用{" "}
+              / 参照した単勝オッズの時点:{" "}
               {formatMinutesBeforeStartWithJst(
                 race ?? undefined,
                 prediction.applied_minutes_before,

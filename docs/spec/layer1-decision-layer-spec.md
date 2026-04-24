@@ -67,7 +67,7 @@ Layer1 純粋レーンでは **確定後オッズを特徴に入れない**。La
 
 **事実（2026-04-24 確認）**: Layer1 partial t6 メタ **80517** 行について、c02 正本メタ CSV とキーが **100% 一致**し、欠損キーは **0** である。それでも **第1段の予測列は Layer1 鎖由来**であり、「本番メタ CSV の複製」ではない。
 
-**正本への前走スカラー合流**: [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) **§8.5** に従い、**当面** `layer1_pure_lane_reference_prefer_full_dataset.toml` の **`include_previous_features` は変更しない**（研究用 `_prev_on` TOMLで継続）。**学習列の切り分け**（`interval_days` のみ・**`include_prev_k_pilot`**・**1 列単位の除外**・**`include_burden`**・**`tier2`**・**`include_cross`**・**`include_sire_stats`**・**`include_synthetic`**・**`include_mining`（`[run].include_mining_predictions` とセット）**・**`include_expanded`**・**`ranking_aux_mode` / `ranking_aux_weight`** 等）は **`[model].include_prev_scalar_block`** / **`include_prev_k_pilot`** / **`include_interval_days`** / **`include_prev_position` 等** / **`include_burden`** / **`tier2`** / **`include_cross`** / **`include_sire_stats`** / **`include_synthetic`** / **`include_mining`** / **`include_expanded`** / **`ranking_aux_mode`** / **`ranking_aux_weight`**（`get_feature_columns`・既定はブロック ON・**パイロット OFF**・各列 ON・負荷 ON・Tier2 ON・クロス OFF・種牡 PiT OFF・**合成 OFF**・**マイニング OFF**・**expanded OFF**・**ranking_aux none**）で行い、証跡は同書 **§8.1**。オフライン研究の仮説 **H1〜H20**（メタ行恒等・§8.1 対照・観測フラグ・シード感度・`interval_days` 単独除外・前走スカラー **3 列の単列除外** H9〜H11・**H12**〜**H20** 等）は [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) を正本とする（A2 §7.12 から相互リンク）。
+**正本への前走スカラー合流**: [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) **§8.5** に従い、**当面** `layer1_pure_lane_reference_prefer_full_dataset.toml` の **`include_previous_features` は変更しない**（研究用 `_prev_on` TOMLで継続）。**学習列の切り分け**（`interval_days` のみ・**`include_prev_k_pilot`**・**1 列単位の除外**・**`include_burden`**・**`tier2`**・**`include_cross`**・**`include_sire_stats`**・**`include_synthetic`**・**`include_mining`（`[run].include_mining_predictions` とセット）**・**`include_expanded`**・**`ranking_aux_mode` / `ranking_aux_weight`** 等）は **`[model].include_prev_scalar_block`** / **`include_prev_k_pilot`** / **`include_interval_days`** / **`include_prev_position` 等** / **`include_burden`** / **`tier2`** / **`include_cross`** / **`include_sire_stats`** / **`include_synthetic`** / **`include_mining`** / **`include_expanded`** / **`ranking_aux_mode`** / **`ranking_aux_weight`**（`get_feature_columns`・既定はブロック ON・**パイロット OFF**・各列 ON・負荷 ON・Tier2 ON・クロス OFF・種牡 PiT OFF・**合成 OFF**・**マイニング OFF**・**expanded OFF**・**ranking_aux none**）で行い、証跡は同書 **§8.1**。オフライン研究の仮説 **H1〜H29**（メタ行恒等・§8.1 対照・観測フラグ・シード感度・`interval_days` 単独除外・前走スカラー **3 列の単列除外** H9〜H11・**H12**〜**H29**（`ranking_aux` weight 掃引・**`roi_proxy_weight_mode`**・**`calibration_method`** 等）は [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) を正本とする（A2 §7.12 から相互リンク）。
 
 ## 5. 禁止リスト JSON 形式
 
@@ -86,6 +86,7 @@ Layer1 純粋レーンでは **確定後オッズを特徴に入れない**。La
 - 週次・メタ: `docs/guide/operations-guide.md`
 - Decision データ契約・実装境界（たたき台）: `docs/analysis/evidence/layer1_decision_data_contract_outline_20260423.md`（行スキーマ正本: `src/vanguard/analysis/decision_contract.py`、参照 TOML: `configs/backtest/layer1_pure_lane_reference.toml`）
 - Meta 市場列追加前チェックリスト: `docs/analysis/evidence/meta_market_column_boundary_20260423.md`
+- 禁止 JSON と学習列インベントリの突合（参照 TOML相当・静的）: `docs/analysis/evidence/layer1_pure_banned_inventory_alignment_20260425.md`
 
 ## 7. 改訂履歴
 
@@ -120,3 +121,8 @@ Layer1 純粋レーンでは **確定後オッズを特徴に入れない**。La
 | 2026-04-24 | §4.4: **H23**（`ranking_aux` blend・weight=0.05）・§8.1 行 18・**H1〜H23**（証跡 §3.19）                                                                        |
 | 2026-04-24 | §4.4: **H24**（`ranking_aux` blend・weight=0.175）・§8.1 行 19・**H1〜H24**（証跡 §3.20）                                                                       |
 | 2026-04-25 | §4.4: **H25**（`ranking_aux` blend・weight=0.125）・§8.1 行 20・**H1〜H25**（証跡 §3.21）                                                                       |
+| 2026-04-25 | §6 に `layer1_pure_banned_inventory_alignment_20260425`（§4.3 棚卸しと禁止 JSON の突合証跡）へのリンク追加                                                      |
+| 2026-04-26 | §4.4: **H26**（`ranking_aux` blend・weight=0.1375）・§8.1 行 21・**H1〜H26**（証跡 §3.22）・§4.4 本文の仮説索引を H26 まで更新                                    |
+| 2026-04-26 | §4.4: **H27**（`roi_proxy_weight_mode=linear`・H20 同型 `ranking_aux`）・§8.1 行 22・**H1〜H27**（証跡 §3.23）・本文仮説索引を H27 まで更新                          |
+| 2026-04-26 | §4.4: **H28**（`roi_proxy_weight_mode=sqrt`・H20 同型 `ranking_aux`）・§8.1 行 23・**H1〜H28**（証跡 §3.24）・本文仮説索引を H28 まで更新                          |
+| 2026-04-26 | §4.4: **H29**（`calibration_method=platt`・H20 同型 `ranking_aux`）・§8.1 行 24・**H1〜H29**（証跡 §3.25）・本文仮説索引を H29 まで更新                          |

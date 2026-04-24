@@ -418,7 +418,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--run-config-path",
         default="",
-        help="meta_model_runner 用設定 TOML（週次パイプライン全体で必須。--portfolio-audit-only 時は不要）",
+        help="meta_model_runner 用設定 TOML(週次パイプライン全体で必須。--portfolio-audit-only 時は不要)",
     )
     parser.add_argument(
         "--shadow-config-path",
@@ -455,13 +455,13 @@ def _parse_args() -> argparse.Namespace:
         action="store_true",
         help=(
             "メタ学習・補正・週次サマリ・shadow をスキップし、"
-            "券種別ポートフォリオ監査（simulate_window + metrics_by_bet_type）のみ実行する"
+            "券種別ポートフォリオ監査(simulate_window + metrics_by_bet_type)のみ実行する"
         ),
     )
     parser.add_argument(
         "--run-meta-path",
         default="",
-        help="--portfolio-audit-only 時は必須。race_decision 出力先の run_meta.json（metrics 同期の対象）",
+        help="--portfolio-audit-only 時は必須。race_decision 出力先の run_meta.json(metrics 同期の対象)",
     )
     parser.add_argument(
         "--predictions-week-path",
@@ -1316,7 +1316,7 @@ def _run_portfolio_audit_only_cli(args: argparse.Namespace) -> None:
         variant_label=variant_label,
     )
     if metrics_path is None:
-        raise SystemExit("券種別ポートフォリオ監査を完了できませんでした（ログまたは上記の警告を参照）")
+        raise SystemExit("券種別ポートフォリオ監査を完了できませんでした(ログまたは上記の警告を参照)")
 
     if not bool(getattr(args, "no_sync_run_meta", False)):
         _sync_metrics_by_bet_type_into_run_meta(
@@ -1340,7 +1340,7 @@ def main() -> None:
 
     if not str(args.run_config_path).strip():
         raise SystemExit(
-            "--run-config-path が必須です（週次パイプライン全体）。"
+            "--run-config-path が必須です(週次パイプライン全体)。"
             "券種別監査のみは --portfolio-audit-only を指定してください。"
         )
 
