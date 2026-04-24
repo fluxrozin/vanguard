@@ -15,10 +15,14 @@ from sklearn.metrics import accuracy_score, log_loss, roc_auc_score
 from sklearn.model_selection import GroupShuffleSplit, train_test_split
 
 from vanguard.analysis.decision_contract import (
+    CONFIDENCE_GAP_COLUMN,
     DECISION_ROW_KEYS,
+    EXPECTED_VALUE_COLUMN,
+    IMPLIED_PROB_PRE_RACE_COLUMN,
     LABEL_REALIZED_PROFIT_UNITS,
     LAYER1_PROB_PLACEHOLDER,
     MINUTES_BEFORE_SNAPSHOT_COLUMN,
+    N_RUNNERS_COLUMN,
     PRE_RACE_ODDS_VALUE_COLUMN,
     decision_dataset_v0_column_order,
 )
@@ -29,6 +33,10 @@ FEATURE_COLUMNS: tuple[str, ...] = (
     LAYER1_PROB_PLACEHOLDER,
     PRE_RACE_ODDS_VALUE_COLUMN,
     MINUTES_BEFORE_SNAPSHOT_COLUMN,
+    IMPLIED_PROB_PRE_RACE_COLUMN,
+    CONFIDENCE_GAP_COLUMN,
+    EXPECTED_VALUE_COLUMN,
+    N_RUNNERS_COLUMN,
 )
 
 
@@ -42,21 +50,25 @@ def validate_decision_v0_frame(df: pd.DataFrame) -> None:
 
 
 def _prepare_feature_matrix(df: pd.DataFrame) -> pd.DataFrame:
-    x = pd.DataFrame(
-        {
-            LAYER1_PROB_PLACEHOLDER: pd.to_numeric(df[LAYER1_PROB_PLACEHOLDER], errors="coerce"),
-            PRE_RACE_ODDS_VALUE_COLUMN: pd.to_numeric(df[PRE_RACE_ODDS_VALUE_COLUMN], errors="coerce"),
-            MINUTES_BEFORE_SNAPSHOT_COLUMN: pd.to_numeric(df[MINUTES_BEFORE_SNAPSHOT_COLUMN], errors="coerce"),
-        }
-    )
-    x[LAYER1_PROB_PLACEHOLDER] = x[LAYER1_PROB_PLACEHOLDER].clip(1.0e-6, 1.0 - 1.0e-6)
-    med_o = float(x[PRE_RACE_ODDS_VALUE_COLUMN].median())
+    x = pd.DataFrame(index=df.index)
+    x[LAYER1_PROB_PLACEHOLDER] = pd.to_numeric(df[LAYER1_PROB_PLACEHOLDER], errors="coerce").clip(1.0e-6, 1.0 - 1.0e-6)
+
+    odds = pd.to_numeric(df[PRE_RACE_ODDS_VALUE_COLUMN], errors="coerce")
+    med_o = float(odds.median())
     if not np.isfinite(med_o) or med_o <= 0.0:
         msg = "odds_pre_race に有効な中央値がない"
         raise ValueError(msg)
-    x[PRE_RACE_ODDS_VALUE_COLUMN] = x[PRE_RACE_ODDS_VALUE_COLUMN].replace(0.0, np.nan).fillna(med_o)
-    x[PRE_RACE_ODDS_VALUE_COLUMN] = x[PRE_RACE_ODDS_VALUE_COLUMN].clip(lower=1.0e-6)
-    x[MINUTES_BEFORE_SNAPSHOT_COLUMN] = x[MINUTES_BEFORE_SNAPSHOT_COLUMN].fillna(0.0)
+    odds = odds.replace(0.0, np.nan).fillna(med_o).clip(lower=1.0e-6)
+    x[PRE_RACE_ODDS_VALUE_COLUMN] = odds
+
+    x[MINUTES_BEFORE_SNAPSHOT_COLUMN] = pd.to_numeric(df[MINUTES_BEFORE_SNAPSHOT_COLUMN], errors="coerce").fillna(0.0)
+    x[IMPLIED_PROB_PRE_RACE_COLUMN] = pd.to_numeric(df[IMPLIED_PROB_PRE_RACE_COLUMN], errors="coerce").fillna(0.0)
+    x[CONFIDENCE_GAP_COLUMN] = pd.to_numeric(df[CONFIDENCE_GAP_COLUMN], errors="coerce").fillna(0.0)
+    x[EXPECTED_VALUE_COLUMN] = pd.to_numeric(df[EXPECTED_VALUE_COLUMN], errors="coerce").fillna(0.0)
+
+    n_raw = pd.to_numeric(df[N_RUNNERS_COLUMN], errors="coerce")
+    med_n = float(n_raw.median())
+    x[N_RUNNERS_COLUMN] = n_raw.fillna(med_n if np.isfinite(med_n) else 12.0)
     return x
 
 

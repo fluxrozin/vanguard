@@ -8,6 +8,7 @@ import pytest
 
 from vanguard.analysis.decision_contract import decision_dataset_v0_column_order
 from vanguard.analysis.decision_stub_train import (
+    FEATURE_COLUMNS,
     train_decision_logistic_stub,
     validate_decision_v0_frame,
 )
@@ -20,6 +21,11 @@ def _sample_frame(n: int, *, seed: int = 0) -> pd.DataFrame:
     p = rng.uniform(0.05, 0.95, size=n)
     odds = rng.uniform(1.5, 40.0, size=n)
     mins = rng.choice([np.nan, 25.0, 30.0], size=n)
+    implied = 1.0 / odds
+    confidence_gap = p - implied
+    ev = p * odds - 1.0
+    race_series = pd.Series(race_ids)
+    n_runners = race_series.groupby(race_series).transform("count").to_numpy(dtype=int)
     win = rng.integers(0, 2, size=n)
     payout = np.where(win, odds * 100.0 - 10.0, -100.0)
     return pd.DataFrame(
@@ -30,6 +36,10 @@ def _sample_frame(n: int, *, seed: int = 0) -> pd.DataFrame:
             "odds_pre_race": odds,
             "odds_snapshot_id": ["snap"] * n,
             "minutes_before_snapshot": mins,
+            "implied_prob_pre_race": implied,
+            "confidence_gap": confidence_gap,
+            "expected_value": ev,
+            "n_runners": n_runners,
             "realized_profit_units": payout,
             "realized_roi": payout / 100.0,
         }
@@ -56,7 +66,7 @@ def test_train_decision_logistic_stub_ok_group_race() -> None:
     assert out["n_races_train"] + out["n_races_test"] == out["n_races_total"]
     assert "accuracy" in out
     assert "coef" in out
-    assert set(out["coef"]) == set(("layer1_p_win", "odds_pre_race", "minutes_before_snapshot"))
+    assert set(out["coef"]) == set(FEATURE_COLUMNS)
 
 
 def test_train_decision_logistic_stub_stratified_row() -> None:
