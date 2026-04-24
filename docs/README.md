@@ -19,6 +19,7 @@
 - `docs/guide/execution-backlog.md`
 - `docs/guide/operations-guide.md`
 - `docs/guide/strategy-and-roadmap.md`
+- `docs/guide/diverse-ensemble-diagnostics.md`（P5-1 異種スタック診断）
 
 ### 2.2 spec
 
@@ -26,6 +27,8 @@
 - `docs/spec/api-and-data-contract.md`
 - `docs/spec/optimization-design.md`
 - `docs/spec/methodology-and-metrics.md`
+- `docs/spec/feature-selection-protocol.md`（特徴量選択プロトコル・P4-5 正本）
+- `docs/spec/layer1-decision-layer-spec.md`（Layer1 / Decision 分離仕様）
 - `docs/spec/future-work-track.md`（中長期タスク分解・P4 正本）
 - `docs/spec/feature-pipeline-leak-and-prev-race.md`（リーク境界・前走定義）
 - `docs/spec/webui-guide.md`
@@ -33,6 +36,10 @@
 ### 2.3 history
 
 - `docs/history/results-history.md`
+- `docs/history/archived-execution-log.md`（execution-backlog / strategy から分離した過去ログ）
+- `docs/history/archived-methodology-log.md`（methodology-and-metrics §8 から分離）
+- `docs/history/archived-results-detail.md`（results-history §5 から分離）
+- `docs/history/archived-ops-log.md`（operations-guide §7 から分離）
 
 ## 3. 推奨読了順
 
@@ -40,14 +47,17 @@
 2. 運用手順: `docs/guide/operations-guide.md`
 3. 戦略判断: `docs/guide/strategy-and-roadmap.md`
 4. 設計仕様: `docs/spec/system-design.md`
-5. 契約仕様: `docs/spec/api-and-data-contract.md`
-6. 戦略設計: `docs/spec/optimization-design.md`
-7. 手法規約: `docs/spec/methodology-and-metrics.md`
-8. 中長期タスク: `docs/spec/future-work-track.md`（P4・M6）
-9. リーク境界: `docs/spec/feature-pipeline-leak-and-prev-race.md`
-10. UI 仕様: `docs/spec/webui-guide.md`
-11. 履歴参照: `docs/history/results-history.md`
-12. 詳細証跡: `docs/analysis/evidence/`
+5. Layer1/Decision: `docs/spec/layer1-decision-layer-spec.md`
+6. 契約仕様: `docs/spec/api-and-data-contract.md`
+7. 戦略設計: `docs/spec/optimization-design.md`
+8. 手法規約: `docs/spec/methodology-and-metrics.md`
+9. 特徴選択: `docs/spec/feature-selection-protocol.md`
+10. 中長期タスク: `docs/spec/future-work-track.md`（P4・M6）
+11. リーク境界: `docs/spec/feature-pipeline-leak-and-prev-race.md`
+12. UI 仕様: `docs/spec/webui-guide.md`
+13. 異種スタック: `docs/guide/diverse-ensemble-diagnostics.md`
+14. 履歴参照: `docs/history/results-history.md`
+15. 詳細証跡: `docs/analysis/evidence/`
 
 ## 4. 移行中ドキュメントの扱い
 

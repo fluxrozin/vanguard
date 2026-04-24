@@ -1,5 +1,15 @@
 # 実行バックログ（統合版）
 
+## 目次
+
+- [今週の優先タスク](#今週の優先タスク)
+- [実行コマンド](#実行コマンド)
+- [完了条件](#完了条件)
+- [残課題](#残課題)
+- [過去の実施ログ・証跡リンク](#過去の実施ログ証跡リンク)
+
+---
+
 ## 今週の優先タスク
 
 本書は実行順と完了条件の正本とする。背景方針は `docs/guide/strategy-and-roadmap.md`、運用手順の詳細は `docs/guide/operations-guide.md` を参照すること。**Layer1 純粋レーン**（Meta/Decision 境界・`layer1_pure`・禁止列 JSON・棚卸し手順）の正本は [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md)（補助: `scripts/dump_layer1_feature_inventory.py`（`uv run task analysis:dump-layer1-feature-inventory`、`--layer1-pure` で学習列に揃える）、既定禁止リスト・テンプレ `configs/layer1_pure/banned_feature_columns*.json`、参照 TOML `configs/backtest/layer1_pure_lane_reference.toml`、Decision 行スキーマ・v0 ビルド `src/vanguard/analysis/decision_contract.py` / `decision_dataset.py`（`uv run task analysis:build-decision-dataset-schema`、`scripts/build_decision_dataset.py --predictions-path ... --output-path ... [--join-odds-snapshot t6]`）、学習スタブ `decision_stub_train.py`（`uv run task analysis:train-decision-stub -- --dataset-path ...`））。
@@ -17,9 +27,8 @@
 - **注（待機中・2026-04-23）**: (3) のメタ鎖 fair 本走（`n_jobs=11`）・A0 同梱 12 本完走・フェーズ 0 棚卸し、および (4) **多週 shadow 軽量**（`2026w06`〜`w14`・`shadow_comparison/runs/20260423_2026w06_w14_judgment`）の記録は [`p51_workstream_a_ops_rerun_20260423.md`](../analysis/evidence/p51_workstream_a_ops_rerun_20260423.md) §3.2。次の正攻法は **(1) 新週到達後 P0**。(4) の **ゲート込み**（`--run-weekly-summary` 等）は必要時のみ `operations-guide.md` §3.6.3。
 - **注（2026-04-24）**: ワークストリーム A の **Layer1 純粋レーン本番近似 DataFrame** について、`include_optional_joins` と拡張統計・血統・コース等の結合を切り離した修正と、フル期間 R1 再採（列 73・`mean_logloss_calibrated≈0.2369`）は [`a2_optional_joins_and_missing_cols_trace_20260424.md`](../analysis/evidence/a2_optional_joins_and_missing_cols_trace_20260424.md) および [`p51_workstream_a_ops_rerun_20260423.md`](../analysis/evidence/p51_workstream_a_ops_rerun_20260423.md) **§3.4.2** を正本とする。A2 仮説 1/3/5 の個別証跡は同ディレクトリの `a2_hypothesis*_20260424.md`。
 - **注（2026-04-23）**: **`include_previous_features=true`**（前走スカラー最小セット）のフル期間 R1・メタ鎖（§7: strict / partial long / **`v1_w13` クローン** / **c02 正本ベースライン** `v1_w13_offline_baseline_compare` / **同一キー c02** §7.9 / **80517 行同一窓** §7.10）は [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md)・`p51_workstream_a_ops_rerun` **§3.4.3**（§7.8〜§7.10 横並び）。
-- **注（2026-04-24）**: 上記前走 ON ラインの **正本マージ判断**は [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) **§8.5**（**`layer1_pure_lane_reference_prefer_full_dataset.toml` は当面 `include_previous_features=false`・週次メタ入力は c02 維持**）。**最優先は P0**（新週到達後）。**P0 待機中**の研究前進は本書 **「P0 以外の前進キュー」**（A2 の **§8.1 既定プール＋H8〜H18**（前走3列単列除外・**H12** 負荷・**H13** Tier2・**H14** クロス・**H15** 種牡 PiT・**H16** 合成 `include_synthetic`・**H17** マイニング・**H18** `include_expanded`）まで記録済み。以降は [`feature-selection-protocol.md`](../spec/feature-selection-protocol.md) §6 の **新仮説** ablation のみ）。
-- **注（2026-04-24）**: §8.1 実走（`[model].include_prev_scalar_block`・`prev_k` パイロット TOML）および **§7.11**（c02 Stage1 `predictions` から `build_meta_dataset` partial t6 → `v1_w13`）は同証跡に記録。コード: `features.py` / `model.py` / `profitability_runner.py`。
-- **注（2026-04-24）**: 研究仮説 **H1〜H18**（H5: `has_prev_scalar` 除去は logloss 悪化・非採用。H6/H7: `seed=43` / `41` で §8.1 順序再現。H8: `include_interval_days=false` は対照より logloss わずかに悪化。H9〜H11: 前走スカラー **`prev_speed_nishida` / `prev_position` / `prev_last_3f` の単独除外**はいずれも対照より悪化。**H12**: **`include_burden=false`** も対照より logloss **わずかに悪化**。**H13**: **`tier2=false`** は対照より logloss **悪化**。**H14**: **`include_cross=true`** は対照より logloss **わずかに悪化**。**H15**: **`include_sire_stats=true`** は対照より logloss **わずかに改善**（`decision` **FAIL**）。**H16**: **`include_synthetic=true`**（禁止列下で市場系2列は学習外）は対照より logloss **大改善**（`decision` **PASS**）・**正本差し替えは §8.5 別プロセス**）。**H17**: **マイニング結合+`include_mining`** は対照より logloss **改善**（`decision` **FAIL**）。**H18**: **`include_expanded=true`** は対照より logloss **わずかに悪化**（`decision` **FAIL**））と **H1 の CSV 突合**: [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md)・[`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) §7.12。
+- **注（2026-04-24）**: 前走 ON の **正本マージ判断**は [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) **§8.5**（正本は前走 OFF 維持・週次メタは c02 維持）。**P0 待機中**の研究前進は本書 **「P0 以外の前進キュー」** を参照。
+- **注（2026-04-24）**: 研究仮説 **H1〜H18** の個別結果・CSV 突合は [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) を正本とする。§8.1 ablation の採否は上記 §8.5。
 
 ### 運用ポリシー（新週到達とバックテスト）
 
@@ -33,11 +42,11 @@
 
 **週次パイプライン（P0-A / P0-B.1）や新週 `confirmed_odds` の延長は本節の対象外**とする。それ以外でキューに残っていた横断作業のうち、次を **同期済み**と記録する。**進行順**は下記 **チェックリスト（1→2→3）** に従うこと。
 
-| 領域 | 状態 | 正本・次手 |
-| ---- | ---- | ---------- |
-| A2 前走 ON 研究 | **H1〜H18** まで証跡化（§8.1 表・H8〜**H18**） | [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md)。**次**: **新仮説**に基づく ablation（[`feature-selection-protocol.md`](../spec/feature-selection-protocol.md) §6）または **P0** |
-| 仕様横断 | **棚卸し完了（2026-04-24）** — `layer1-decision-layer-spec` §4.4、`feature-selection-protocol` §4.2・§8 項 5、`strategy-and-roadmap`、`results-history` §6.15、`p51_workstream` §3.4.4、`future-work-track` §8.5、`p51_p5_1` §8 が **H1〜H18** を指すよう整合（**2026-04-24** H18 追記） | 変更時のみ差分更新 |
-| P1〜P3・P2-7 Step5 | 既存「残課題」節のとおり。オンデマンド | 変更時のみ evidence 更新 |
+| 領域               | 状態                                                                                                                                                                                                                                                                                     | 正本・次手                                                                                                                                                                                                                                                             |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A2 前走 ON 研究    | **H1〜H18** まで証跡化（§8.1 表・H8〜**H18**）                                                                                                                                                                                                                                           | [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md)。**次**: **新仮説**に基づく ablation（[`feature-selection-protocol.md`](../spec/feature-selection-protocol.md) §6）または **P0** |
+| 仕様横断           | **棚卸し完了（2026-04-24）** — `layer1-decision-layer-spec` §4.4、`feature-selection-protocol` §4.2・§8 項 5、`strategy-and-roadmap`、`results-history` §6.15、`p51_workstream` §3.4.4、`future-work-track` §8.5、`p51_p5_1` §8 が **H1〜H18** を指すよう整合（**2026-04-24** H18 追記） | 変更時のみ差分更新                                                                                                                                                                                                                                                     |
+| P1〜P3・P2-7 Step5 | 既存「残課題」節のとおり。オンデマンド                                                                                                                                                                                                                                                   | 変更時のみ evidence 更新                                                                                                                                                                                                                                               |
 
 **棚卸しメモ（P0 外・本節の範囲）**: **(1) A2** は §8.1 行 1〜13 および H1〜H18 の研究正本で完結。**(2) 仕様横断**は上表のリンク集合で相互参照可能な状態とした（新週 P0 には依存しない）。**(3) P1〜P3** は新週到達・運用監査（P0/P1）と切り離し、**着手はオンデマンド**。
 
@@ -388,257 +397,6 @@ uv run task analysis:run-weekly-pipeline -- \
 2. 主レーン TOML と確定オッズの版が記録済みであること
 3. トラックごとに `future-work-track.md` のタスク ID（T1-x … T5-x）を issue または execution-backlog 詳細ログへ紐付けること（P4-5 / P4-4 着手ブロック例: `docs/analysis/evidence/p45_p44_feature_work_plan_20260407.md`）
 
-## 現在地サマリ（2026-04-11 更新）
+## 過去の実施ログ・証跡リンク
 
-- **プロダクト計画 M1〜M3・M5** は **マイルストーン完了**（O1〜O3・O5）と証跡化した（[`m1_m5_product_ops_milestone_closure_20260411.md`](../analysis/evidence/m1_m5_product_ops_milestone_closure_20260411.md)）。週次運用自体は P0 / P1 で継続する。**T3-5** は変更時の文書同期義務であり単発クローズしない（同証跡 §7）
-- 第1段（Stage1）は本番反映・推論バンドル化・整合テストを完了済みである
-- 第2段（メタ）は `rollback_*_streak` 2段階化後、`shrink` 運用で継続監視中である
-- **券種別校正**: 単勝・複勝・ワイド・馬連・馬単・三連複・三連単は Phase 1〜3 と a4-compare を完了し本番反映済みである。**API・ポートフォリオは 8 `BetType` に枠連を含み、本番 `best_portfolio_config.toml` で枠連の生重みを採用済み**（2026-04-11）。枠連の契約・実装英覧は `api-and-data-contract.md` **§5.3**・**§5.3.2**
-- M1 は hard gate を撤回し、soft monitor 運用へ移行済みである
-- **データ端延長（2026-03-29）**: 関連バックテスト TOML の `test_end` を揃え、確定オッズを **`race_entries.data_division='7'` ベース**で再エクスポートした（`uv run task analysis:export-confirmed-odds-for-predictions`、`--strict` で欠損ゼロ）。当時の成果物例: `artifacts/confirmed_odds/full_confirmed_odds_2023_20260329.csv`。**2026-04-05** に Stage1 再ラン後の `predictions.csv` から strict 再 export し、週次・メタの正本を `artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv` に集約した（旧 `full_confirmed_odds_t67_run_20260405.csv` 表記は廃止）。
-- **再パイプライン**: Stage1 再実行 → メタ用 CSV（primary / stepe）再生成（`confirmed_missing=0`）→ `analysis:meta-model-run` を整合させて実施済みである
-- **多週 shadow**: `run_weekly_shadow_batch` の週範囲省略時既定を **2026w06〜w14**（9 週）に更新（`predictions_meta` の日付先端に合わせた `--week-from`。理由は `operations-guide.md` §3.6）。判定用バッチの出力例: `artifacts/monitoring/mvp_weekly/shadow_comparison/runs/2026w06_w14_judgment_20260407/`（`summary.md` を正本として保存）
-- **補正係数 NaN（2026w12/w13）**: 週内全外れ等で `roi_confirmed=0` のため推定器が NaN を返す。データ欠損ではない。解釈は `operations-guide.md` §3.7
-
-## 2026-04 追補: 実施内容と残タスク
-
-### 実施済み（整理）
-
-| 項目                                    | 内容                                                                                                                                                                                                                                                     |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 確定オッズ strict エクスポート          | `scripts/export_confirmed_odds_for_predictions.py`、タスク `analysis:export-confirmed-odds-for-predictions`                                                                                                                                              |
-| 単レース連系払戻エクスポート            | `scripts/export_settlement_payouts_supplement.py`、タスク `analysis:export-settlement-payouts-supplement`（DB `payouts` → 補助 CSV）                                                                                                                     |
-| カレンダー端（Stage1 正本）             | `configs/backtest/unified_opt_best_t67_fsd21.toml` 等の `test_end = "2026-04-05"`。旧 2026-03-29 より 1 週強延長                                                                                                                                         |
-| Stage1 再実行                           | 例: `artifacts/backtest/unified_opt_best_t67_fsd21/20260407-023107/`（`predictions.csv` ユニークレース **9399**、`race_date` 最大 **2026-04-05**）                                                                                                       |
-| 確定オッズ（延長後）                    | `artifacts/confirmed_odds/full_confirmed_odds_t67_run_20260407_test_end_20260405.csv`（`--strict`、`missing_keys=0`）                                                                                                                                    |
-| 連系補助（延長後・predictions と一致）  | `artifacts/backtest/settlement_payouts_supplement_t67_20260407.csv`（**9399** レースすべてに行あり。旧 `*_20260405.csv` は最大 **2026-03-29** で 48 レース欠け）                                                                                         |
-| メタ系 TOML                             | `meta_model_t67_fsd21_*` / `unified_opt_p24_stepe_*` 等の `test_end` を **2026-04-05** に同期（**メタ CSV の再生成・`meta-model-run` は未実施であれば残タスク**）                                                                                        |
-| 単体実験スクリプト                      | `run_single_race_opt_experiments.py`: `--race-date-lte` / `--race-date-gte`、Optuna `composite` / 複合重み CLI、`_summary_float` 系で型整合                                                                                                              |
-| Optuna 目的の比較実験                   | 全期間・`expected_profit` 100 trial と `composite` 100 trial（ログ・JSON は `artifacts/backtest/single_race_or_hit_optuna_*_20260405.*`）                                                                                                                |
-| 運用 OR 重み                            | `best_portfolio_config.toml` に `single_race_objective_or_hit_weight = 3520`（複合最適付近を丸め）。`get_single_race_option_presets()` が全プリセットに同値を反映                                                                                        |
-| 枠連ポートフォリオ本番                  | `best_portfolio_config.toml` に `w_frame_quinella` 等（2026-04-11）。契約・進捗は `api-and-data-contract.md` §5.3・§5.3.2。要約は `results-history.md` §6.3。API は `_portfolio_params_cache` のため **TOML 変更後は再起動**（`operations-guide.md` O3） |
-| 学習窓 Optuna 100 trial（完了）         | `single_race_or_hit_optuna_train_lte20260131_composite_t100_20260407.json` / `.log`。`best_objective_or_hit_weight=3516.2479352000773`、`best_value=602.811238907727`（composite）。wall 約 **2 h 5 min**（03:32〜05:37、同一日ローカル時刻）            |
-| ホールドアウト比較（学習 best vs 3520） | `single_race_opt_holdout_gte20260201_w3516_vs_w3520_20260407.json`。`race_date>=2026-02-01`、630 レース。実現利益・投資額・的中率・券枚数は **両重みで一致**（greedy の離散性）。運用 **3520 維持でよい**と判断                                          |
-| 多週 shadow 判定（既定 9 週）           | 2026w06〜w14、レポート上 **候補(維持可)**（週次比較スクリプトの閾値に従う）。2026w08 は ROI・枚数で単週劣化の例として観測                                                                                                                                |
-| テスト                                  | `run_weekly_shadow_batch` 既定週範囲のユニットテスト、`test_run_single_race_opt_experiments.py`・`test_prediction_api.py` 拡張                                                                                                                           |
-
-### 2026-04-07 追補: 単体レース・学習窓／ホールドアウト
-
-詳細な実施ログ・コマンドテンプレート・メタ層 readiness 追補は本書末尾「詳細実施ログ」に移動した。仕様は `optimization-design.md` §6.3・§6.6 を参照。要約は上表「実施済み（整理）」の学習窓・ホールドアウト・メタ系 TOML の各行を参照。
-
-### 残タスク（P0 近傍）
-
-- [ ] **新週（2026w16 以降）到達後**: `test_end` 延長が必要なら Stage1→strict 確定オッズ→`build_meta_dataset`→メタ TOML `[period].test_end` を揃えたうえで `analysis:run-weekly-pipeline`、`mvp_weekly/<week>.json` の `recommended_action` / `rollback_reason` 確認（テンプレは P0-B.1）
-
-完了済み任意項目: 補正係数方針（P0-B.3）・ゲート付き shadow 方針（P0-B.3）。
-
-### 残タスク（単体レース OR 重み・カレンダー延長に伴う作業）
-
-全 7 項目完了済み（学習窓 Optuna 100 trial・ホールドアウト比較・メタ層再整合・data readiness・確定オッズ正本表記・API 再起動 ×2）。
-
-## 詳細実施ログ（転記統合）
-
-### P0-A 実施記録（2026w14）
-
-| 手順                | 結果                                                                                                                                                                                         |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| データ到達確認      | メタ CSV 週次事前チェック **682 行**（ISO 週 2026-03-30〜2026-04-05）。全量確定オッズの strict 再 export は**不要**（パイプラインが週次 `build-confirmed-odds-source` で `missing_after=0`） |
-| 週次パイプライン    | **成功**（primary + shadow）。`2026w14_predictions_meta_week.csv`、`correction_factor_2026w14_week_only`、`2026w14.json`、`progress.json` 更新                                               |
-| 推奨アクション      | **`recommended_action=shrink`**、`rollback_reason=rollback_roi_streak_warn`、`rollback_status=warn`（`2026w14.json`）                                                                        |
-| `race_decision.csv` | `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260407-062322/race_decision.csv`（48 レース）                                                                  |
-| no-bet 内訳（券種） | `no_bet_reason_by_type_detail.csv` 上 **2026w14**: `exacta` / `show` / `trio` / `wide` が各 1 件 **`min_confidence_gap`**（他週行と併記）                                                    |
-| ヘルスチェック      | `overall_ok=false` だが **`stop` ではない**。監査用 JSON は `--no-fail-on-check` で上記スナップショットに保存済み                                                                            |
-
-### P0-A 実施記録（2026w15）
-
-| 手順                | 結果                                                                                                                                                                                                                                  |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| データ到達確認      | DB `load_race_entries`（2026-04-06〜04-12）**1045 行**・ユニークレース **72**。メタ CSV 事前条件は `[period].test_end` 延長と c02 / stepe の `profitability_runner` 再実行で満たした                                                  |
-| Stage1 再実行       | **c02** `artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003/20260416-003028/`（PASS）。**stepe** `artifacts/backtest/unified_opt_p24_stepe_catboost_blend_w098_w13/20260416-010616/`（PASS） |
-| 確定オッズ          | `export_confirmed_odds_for_predictions.py --strict` → `artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w15_test_end_20260412.csv`（`missing_keys=0`）                                                                            |
-| メタ入力再生成      | `build_meta_dataset`（c02 メタ CSV・stepe `t67_fsd21_aligned_dm_tm_burden_split_odds_stepe_w098_w13.csv`）とも `confirmed_missing=0`・出力 **129523** 行                                                                              |
-| 週次パイプライン    | **成功**（primary + shadow）。`2026w15_predictions_meta_week.csv`、`correction_factor_2026w15_week_only`、`2026w15.json`、`progress.json` 更新                                                                                        |
-| 推奨アクション      | **`recommended_action=shrink`**、`rollback_reason=rollback_roi_streak_warn`、`rollback_status=warn`（`2026w15.json`）。週次 `n_bets=3`                                                                                                |
-| `race_decision.csv` | `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260416-021115/race_decision.csv`（**72** レース）                                                                                                       |
-| ヘルスチェック      | **`overall_ok=true`**。スナップショット: `status_snapshots/20260416_p0a_2026w15_check_weekly_operation_status.json`                                                                                                                   |
-
-### 2026w14: `overall_ok=false` の解釈と多週 shadow
-
-| 項目             | 内容                                                                                                                                                                                                                                                               |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 解釈の正本       | `operations-guide.md` **§3.7.2** を追加した。`cf_drift_rate` が **NaN** の週は `cf_drift_rate_not_exceeded` が偽になりうる。`recommended_action` が `shrink` で **`stop` でない限り** P0 運用ゲートとは別に、`overall_ok` は厳格自動チェックの総合フラグとして扱う |
-| `n_bets` 低位    | `n_bets_not_too_low` が偽になりうる。`shrink` と併せて次週 P0-A で観測                                                                                                                                                                                             |
-| 多週 shadow 既定 | `run_weekly_shadow_batch` の省略時既定を **`--week-from 6` / `--week-to 14`**（**2026w06〜w14**、9 週。`predictions_meta` の先端に整合）。軽量監査の再実行出力: `shadow_comparison/runs/2026w06_w14_judgment_20260407/`（`summary.md` 集約）                       |
-
-### 2026w14 運用フォロー記録
-
-| 記録日     | 判断要約                                                                                                                                                            |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-04-07 | `shrink` を 2026w15 到達後まで継続。`recommended_bet_size_scale=0.5`。`overall_ok=false` は §3.7.2 と整合し緊急停止不要。多週 shadow は候補(維持可)。API 再起動済み |
-
-### 2026-04-07 単体レース・学習窓／ホールドアウト（詳細記録）
-
-仕様の節は `optimization-design.md` §6.3・§6.6 を参照すること。
-
-#### 実施内容（時系列の要約）
-
-1. **Stage1**: `profitability_runner` を `test_end=2026-04-05` で再実行
-2. **確定オッズ**: `--strict` でエクスポート（欠損 0）
-3. **連系補助**: 予測 9399 レースと 1:1 対応
-4. **学習窓スモーク**: Optuna 3 trial（約 78 s/trial）
-5. **学習窓本番**: Optuna 100 trial、wall 約 2h5m。`best_objective_or_hit_weight=3516.25`、`best_value=602.81`
-6. **ホールドアウト（w=3520）**: 630 レース。`n_races_settlement_ok=610`
-7. **ホールドアウト（比較）**: 3516.25 vs 3520 で実現系指標は完全一致。**3520 維持**
-
-#### コマンドテンプレート（再現用）
-
-学習窓 Optuna（`N` を trial 数に置換）:
-
-```bash
-uv run python scripts/run_single_race_opt_experiments.py \
-  --predictions artifacts/backtest/unified_opt_best_t67_fsd21/20260407-023107/predictions.csv \
-  --lgbm-weights 1.0 --selector-modes greedy --with-settlement \
-  --settlement-payouts-csv artifacts/backtest/settlement_payouts_supplement_t67_20260407.csv \
-  --or-hit-weight-optuna-trials N --or-hit-weight-max 4000 --or-hit-optuna-seed 42 \
-  --or-hit-optuna-score composite --race-date-lte 2026-01-31 \
-  --output-json artifacts/backtest/single_race_or_hit_optuna_train_lte20260131_composite_tN_20260407.json
-```
-
-ホールドアウト再評価:
-
-```bash
-uv run python scripts/run_single_race_opt_experiments.py \
-  --predictions artifacts/backtest/unified_opt_best_t67_fsd21/20260407-023107/predictions.csv \
-  --lgbm-weights 1.0 --selector-modes greedy --with-settlement \
-  --settlement-payouts-csv artifacts/backtest/settlement_payouts_supplement_t67_20260407.csv \
-  --objective-or-hit-weights 3516.2479352000773,3520 \
-  --race-date-gte 2026-02-01 \
-  --output-json artifacts/backtest/single_race_opt_holdout_gte20260201_w3516_vs_w3520_20260407.json
-```
-
-#### 2026-04-07 メタ層・readiness 追補（`test_end=2026-04-05` 整合）
-
-| ステップ                        | 内容                                                                           |
-| ------------------------------- | ------------------------------------------------------------------------------ |
-| stepe Stage1 再実行             | `20260407-055939/`（ユニークレース 9399）                                      |
-| `build_meta_dataset`（primary） | `confirmed_missing=0`                                                          |
-| `build_meta_dataset`（stepe）   | `confirmed_missing=0`                                                          |
-| 確定オッズ（両 build 共通）     | `full_confirmed_odds_t67_run_20260407_test_end_20260405.csv`                   |
-| `meta-model-run`（primary）     | `20260407-061537/`                                                             |
-| `meta-model-run`（stepe）       | `20260407-061602/`                                                             |
-| `check-backtest-data-readiness` | `backtest_readiness_t30_window_20260407.json`（欠損率 0、`rows_scoped=60342`） |
-
-### P2-4 → P4-1 継承: CatBoost 脚の実施ログ（履歴正本）
-
-以下は **P2-4 当時**の LGBM+CatBoost 2 モデル切り分けの記録である。**推論バンドル（多モデル `stage1_*`）は T1-6 で実装済み**である。**週次受入ゲートのテンプレ接続（T1-7 / T1-8）は `operations-guide.md` §3.8 および `docs/analysis/evidence/p41_t1_7_t1_8_acceptance_gate_20260407.md`** を参照する。それ以外の前向き作業（例: OOF スタッキング）は P4-1（`future-work-track.md` §3）を正本とする。
-
-- StepA（ranking-only）で基準線を固定し、`best_roi=1.381`, `best_n_bets=170` を確認した
-- StepB（`ensemble_mode=blend`）は `best_n_bets=90` となり件数不足で不採用とした
-- StepC（`ensemble_mode=independent`）は StepA 同等で、件数低下の主因が `blend` 方式であることを切り分けた
-- StepD で重み感度を評価し、`w=0.9` は PASS だが ROI 低下のため昇格保留とした
-- StepE で `w=0.98` を有望候補として確認し、`2026w06`〜`2026w13` 比較で `decision=候補(維持可)` を確認した
-- StepE 最終ゲートでは `recommended_action` の `stop` 再遷移が 0 週、`check-weekly-operation-status` は 8 週中 6 週 PASS を確認した
-
-### P2-6 `single_race_opt` 運用仕上げ
-
-- `single_race_overrides` 導入、単体モード専用最適化器、予算上限分離、UI 展開制御を実装済みである
-- プリセット供給 API と係数外部化（`VANGUARD_SINGLE_RACE_PRESET_PROFILE`）を実装済みである
-- 監査ログ（`selector_mode`, `objective_score`, `gate_reasons` ほか）を定型出力化済みである
-- **状態（2026-04-11）**: 上記を含む P2-6 完了条件を満たし、**キュー上は完了**とする（正本は本書「残課題」`P2-6` 箇条書き）
-
-### P2-7 `single_race_opt` 専用予測モデル再最適化
-
-- 候補生成・比較・shadow ガードレール検証（Step1〜4）を完了している
-- 週次 JSON へ `single_race_opt_monitoring.selector_mode` 記録を実装済みである
-- **Step5** は運用証跡の蓄積フェーズである。手順は本書 **P2-7.1**、設計メモは `single-race-step5-rollout-prep-20260331.md` を正本とする
-
-### P3-5 蒸留・単一モデル化
-
-- pure-student 系は再現性不足（`n_pass=3/5`）で No-Go とした
-- `teacher_aux_blend + dynamic weight` 系は 5 seed 再現で `n_pass=5/5` を確認した
-- 週単位下限監査を追加し、`min-weekly-n-bets-ratio=0.5` / `max-low-n-bets-ratio-weeks=2` を運用固定案とした
-- **状態（2026-04-11）**: 週次接続・監査強化は **P3-6 完了**に集約した。**単一モデル全面代替**は未達、**純化の次ラウンド**は研究ペンディング（本書「残課題」`P3-5`）
-
-### P3-6 可変重み + 監査強化
-
-- 可変重みセレクタと週次パイプライン接続を実装済みである
-- 単週・複数週 shadow 検証で `additional_stop_weeks<=0` を確認済みである
-- 運用許容下限は `mean_n_bets_ratio >= 0.5` として固定済みである
-
-### P3-4 全カラム探索 第2波（手順・判定ログ）
-
-1. Step1（棚卸）:
-   - 全 560 列の棚卸と 219 列ショートリスト再生成を完了した
-2. Step2（単列）:
-   - T67 主系で単列スクリーニングを実施し、候補優先度を確定した
-3. Step3（グループ）:
-   - グループ単位スクリーニングで寄与群を確定した
-4. Step4（合成特徴量）:
-   - 合成特徴量 A/B 比較を実施し、`syn2_value_pressure` は不採用、他 4 特徴量を採用候補とした
-5. Step5（shadow 複数週）:
-   - 3 週比較では差分なし、13 週比較では 1 週のみ改善で再現性不足のため主系昇格を保留とした
-6. **状態（2026-04-11）**: 第2波としての探索バッチは完了し、**主系は据え置き**とする。追加昇格試験は新トラックで扱う
-
-### P3-5 蒸留・単一モデル化（手順・判定ログ詳細）
-
-1. Step1（契約固定）:
-   - 教師信号と学習データ契約を固定した
-2. Step2（ベースライン）:
-   - 単一モデルのベースラインを作成し受入判定へ接続した
-3. Step3（受入判定）:
-   - 現行レーン比較で可否判定を行い、追加再判定を実施した
-4. Step4（pure-student 純化）:
-   - pure-student ラウンドは `n_pass=3/5` で **No-Go** とした
-5. Step5（改善実験）:
-   - `teacher_aux_blend + dynamic weight` を維持し、運用固定案
-     `min_n_bets_ratio=0.5` / `min_weekly_n_bets_ratio=0.5` / `max_low_n_bets_ratio_weeks=2`
-     を `P3-6` 接続テンプレートへ統合した
-6. **任意・研究ペンディング**:
-   - 次ラウンド純化（補助分類器依存の追加削減）は、運用ゲート（P3-6）と競合しないタイミングで再開する
-
-追加判定ログ（転記）:
-
-- 合格条件（暫定）: `roi_proxy_corrected` の悪化を許容範囲内（相対 `-0.02` 以内）に抑え、`n_bets` と下位分位の劣化が運用許容内であること
-- 要点: `roi_delta=+0.2449`, `n_bets_ratio=1.0106`, `max_drawdown_delta=+0.0023`（暫定基準を充足）
-- 要点: `seed456` で `n_bets_ratio=12.8087`。pure-student の主リスクは採択過多である
-- 結果: `n_pass=2/5`（`mean_roi_delta=-0.1871`）で悪化したため No-Go
-
-### P3-6 可変重み + 監査強化（Step ログ）
-
-1. Step0-2:
-   - 可変重み方針確定、セレクタ実装、5 seed 再現確認を完了した
-2. Step3:
-   - 週次パイプライン接続設計を確定した
-3. Step4-1:
-   - 監査テンプレート（`mean_n_bets_ratio`, `weekly_n_bets_ratio`, `additional_stop_weeks`）を整備した
-4. Step4-2:
-   - 単週 PoC で導入可能性を確認した
-5. Step4-3:
-   - 複数週 PoC で `additional_stop_weeks <= 0` を確認し、最終運用閾値を固定した
-6. 運用ルール:
-   - `dynamic_monitoring_from_week=2026w13` 以降で `selection_coverage` と `selector_mode` の整合を継続監査する
-
-## 証跡リンク（転記統合）
-
-- `docs/analysis/evidence/m1_m5_product_ops_milestone_closure_20260411.md`（M1〜M3・M5 マイルストーン完了・T3-5 位置づけ）
-- `docs/analysis/evidence/local_ops_closure_batch_20260411.md`（オフライン: `mvp_weekly_summary`・guardrails `--no-fail-on-check`）
-- `docs/analysis/evidence/phase45/slippage-30plus-recalibration-20260330.md`（P3-3）
-- `docs/analysis/evidence/phase45/full-column-wave2-t67-20260331.md`（P3-4）
-- `docs/analysis/evidence/p2-8-completion-check-20260331.md`
-- `docs/analysis/evidence/p2-8-runtime-profile-replay-20260331.md`
-- `docs/analysis/evidence/p2-8-runtime-profile-replay-t30-candidates-20260331.md`
-- `docs/analysis/evidence/p2-8-runtime-profile-shadow-batch-20260331.md`
-- `docs/analysis/evidence/p2-8-runtime-snapshot-minutes-validation-20260331.md`
-- `docs/analysis/evidence/single-race-mode-integration-20260331.md`
-- `docs/analysis/evidence/single-race-step5-rollout-prep-20260331.md`
-- `docs/analysis/evidence/p3-5-pure-student-round-20260331.md`
-- `docs/analysis/evidence/p3-5-distillation-data-contract-20260331.md`
-- `docs/analysis/evidence/p3-5-distillation-baseline-20260331.md`
-- `docs/analysis/evidence/p3-5-distillation-acceptance-20260331.md`
-- `docs/analysis/evidence/p3-5-predictions-redesign-20260331.md`
-- `docs/analysis/evidence/p3-5-predictions-repro-20260331.md`
-- `docs/analysis/evidence/p3-5-fixed-weight-evaluation-20260331.md`
-- `docs/analysis/evidence/p3-6-shadow-rollout-validation-20260331.md`
-- `docs/analysis/evidence/p3-6-shadow-multiweek-validation-20260331.md`
-- `docs/analysis/evidence/p3-6-pipeline-integration-20260331.md`
-- `docs/analysis/evidence/archive/next-actions.md`
+2026-04-11 時点の現在地サマリ、2026-04 追補（実施済み・残タスク）、P0-A 実施記録（2026w14/w15）、P2-4〜P3-6 の詳細実施ログ、証跡リンク一覧は [`archived-execution-log.md`](../history/archived-execution-log.md) に移動した。
