@@ -19,19 +19,29 @@ PRE_RACE_ODDS_SNAPSHOT_TAG_COLUMN = "odds_snapshot_id"
 # odds_anomaly.snapshot_minutes_before と同系。DB 未結合時は NaN
 MINUTES_BEFORE_SNAPSHOT_COLUMN = "minutes_before_snapshot"
 
+# --- 派生特徴量 (発走前に観測可能な列のみ。タイムトラベル §3 に抵触しない) ---
+IMPLIED_PROB_PRE_RACE_COLUMN = "implied_prob_pre_race"
+CONFIDENCE_GAP_COLUMN = "confidence_gap"
+EXPECTED_VALUE_COLUMN = "expected_value"
+N_RUNNERS_COLUMN = "n_runners"
+
 # 確定後のみ定義される教師 (Decision 専用学習用。Layer1 学習行列には載せない)
 LABEL_REALIZED_PROFIT_UNITS = "realized_profit_units"
 LABEL_REALIZED_ROI = "realized_roi"
 
 
 def decision_dataset_v0_column_order() -> list[str]:
-    """将来の Decision 学習 CSV の推奨列順 (プレースホルダ含む)."""
+    """Decision 学習 CSV の推奨列順 (プレースホルダ含む)."""
     return [
         *DECISION_ROW_KEYS,
         LAYER1_PROB_PLACEHOLDER,
         PRE_RACE_ODDS_VALUE_COLUMN,
         PRE_RACE_ODDS_SNAPSHOT_TAG_COLUMN,
         MINUTES_BEFORE_SNAPSHOT_COLUMN,
+        IMPLIED_PROB_PRE_RACE_COLUMN,
+        CONFIDENCE_GAP_COLUMN,
+        EXPECTED_VALUE_COLUMN,
+        N_RUNNERS_COLUMN,
         LABEL_REALIZED_PROFIT_UNITS,
         LABEL_REALIZED_ROI,
     ]

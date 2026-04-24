@@ -9,9 +9,13 @@ import pandas as pd
 import pytest
 
 from vanguard.analysis.decision_contract import (
+    CONFIDENCE_GAP_COLUMN,
+    EXPECTED_VALUE_COLUMN,
+    IMPLIED_PROB_PRE_RACE_COLUMN,
     LABEL_REALIZED_PROFIT_UNITS,
     LAYER1_PROB_PLACEHOLDER,
     MINUTES_BEFORE_SNAPSHOT_COLUMN,
+    N_RUNNERS_COLUMN,
     PRE_RACE_ODDS_SNAPSHOT_TAG_COLUMN,
     PRE_RACE_ODDS_VALUE_COLUMN,
 )
@@ -39,6 +43,12 @@ def test_build_decision_dataset_from_predictions_win_loss() -> None:
     assert out.iloc[0][LABEL_REALIZED_PROFIT_UNITS] == pytest.approx(90.0)
     assert out.iloc[1][LABEL_REALIZED_PROFIT_UNITS] == pytest.approx(-100.0)
     assert math.isnan(out.iloc[0][MINUTES_BEFORE_SNAPSHOT_COLUMN])
+    assert out.iloc[0][IMPLIED_PROB_PRE_RACE_COLUMN] == pytest.approx(0.5)
+    assert out.iloc[0][CONFIDENCE_GAP_COLUMN] == pytest.approx(0.7 - 0.5)
+    assert out.iloc[0][EXPECTED_VALUE_COLUMN] == pytest.approx(0.7 * 2.0 - 1.0)
+    assert out.iloc[1][EXPECTED_VALUE_COLUMN] == pytest.approx(0.3 * 5.0 - 1.0)
+    assert out.iloc[0][N_RUNNERS_COLUMN] == 2
+    assert out.iloc[1][N_RUNNERS_COLUMN] == 2
 
 
 def test_build_decision_dataset_requires_columns() -> None:

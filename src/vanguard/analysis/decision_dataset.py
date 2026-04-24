@@ -13,10 +13,14 @@ import pandas as pd
 
 from vanguard.analysis.data_loader import load_odds_snapshot
 from vanguard.analysis.decision_contract import (
+    CONFIDENCE_GAP_COLUMN,
+    EXPECTED_VALUE_COLUMN,
+    IMPLIED_PROB_PRE_RACE_COLUMN,
     LABEL_REALIZED_PROFIT_UNITS,
     LABEL_REALIZED_ROI,
     LAYER1_PROB_PLACEHOLDER,
     MINUTES_BEFORE_SNAPSHOT_COLUMN,
+    N_RUNNERS_COLUMN,
     PRE_RACE_ODDS_SNAPSHOT_TAG_COLUMN,
     PRE_RACE_ODDS_VALUE_COLUMN,
     decision_dataset_v0_column_order,
@@ -156,16 +160,28 @@ def build_decision_dataset_from_predictions(
             mins_src = np.full(len(merged), np.nan, dtype=np.float64)
         minutes_out = np.where(has_snap, mins_src, np.nan).astype(np.float64)
 
+    layer1_p = pd.to_numeric(base["pred_proba"], errors="coerce").clip(0.0, 1.0).to_numpy(dtype=np.float64)
+    odds_f = pre_race.astype(np.float64)
+
+    implied_prob = np.where(odds_f > 0.0, 1.0 / odds_f, np.nan)
+    confidence_gap = layer1_p - np.nan_to_num(implied_prob, nan=0.0)
+    ev = layer1_p * odds_f - 1.0
+
+    race_ids_str = base["race_id"].astype(str)
+    n_runners_map = race_ids_str.groupby(race_ids_str).transform("count")
+
     out = pd.DataFrame(
         {
-            "race_id": base["race_id"].astype(str),
+            "race_id": race_ids_str,
             "horse_number": base["horse_number"].astype(int),
-            LAYER1_PROB_PLACEHOLDER: pd.to_numeric(base["pred_proba"], errors="coerce")
-            .clip(0.0, 1.0)
-            .astype(np.float64),
-            PRE_RACE_ODDS_VALUE_COLUMN: pre_race.astype(np.float64),
+            LAYER1_PROB_PLACEHOLDER: layer1_p,
+            PRE_RACE_ODDS_VALUE_COLUMN: odds_f,
             PRE_RACE_ODDS_SNAPSHOT_TAG_COLUMN: tags,
             MINUTES_BEFORE_SNAPSHOT_COLUMN: minutes_out,
+            IMPLIED_PROB_PRE_RACE_COLUMN: implied_prob,
+            CONFIDENCE_GAP_COLUMN: confidence_gap,
+            EXPECTED_VALUE_COLUMN: ev,
+            N_RUNNERS_COLUMN: n_runners_map.astype(int),
             LABEL_REALIZED_PROFIT_UNITS: profit.astype(np.float64),
             LABEL_REALIZED_ROI: roi.astype(np.float64),
         }

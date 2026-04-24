@@ -1118,6 +1118,8 @@ def simulate_window(
     *,
     calibrators: BetTypeCalibrators | None = None,
     quinella_bracket_odds: pd.DataFrame | None = None,
+    decision_scores: pd.DataFrame | None = None,
+    decision_score_threshold: float = 0.0,
 ) -> WindowSimulationResult:
     df = _prepare_predictions(predictions)
     qb_nested = _nested_quinella_bracket_odds(quinella_bracket_odds)
@@ -1149,6 +1151,10 @@ def simulate_window(
         )
 
         reasons = _race_no_bet_reasons(race_df, race_candidates, params)
+        if decision_scores is not None and decision_score_threshold > 0.0:
+            race_scores = decision_scores.loc[decision_scores["race_id"].astype(str) == str(race_id), "decision_score"]
+            if race_scores.empty or float(race_scores.max()) < decision_score_threshold:
+                reasons.append("decision_score_below_threshold")
         grade_special_no_bet_relaxed = False
         if is_grade_special_target:
             relaxed_reasons = _apply_grade_special_no_bet_relaxation(reasons, params)
@@ -1367,6 +1373,8 @@ def simulate_windows(
     *,
     calibrators: BetTypeCalibrators | None = None,
     quinella_bracket_odds: pd.DataFrame | None = None,
+    decision_scores: pd.DataFrame | None = None,
+    decision_score_threshold: float = 0.0,
 ) -> list[WindowSimulationResult]:
     results: list[WindowSimulationResult] = []
     for window, path in window_to_path.items():
@@ -1378,6 +1386,8 @@ def simulate_windows(
                 params,
                 calibrators=calibrators,
                 quinella_bracket_odds=quinella_bracket_odds,
+                decision_scores=decision_scores,
+                decision_score_threshold=decision_score_threshold,
             )
         )
     return results
