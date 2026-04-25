@@ -35,20 +35,23 @@
 2. ~~**predictions 起点の v0 ビルド**~~: `src/vanguard/analysis/decision_dataset.py` と `scripts/build_decision_dataset.py`（`--predictions-path` / `--output-path`）。`odds_pre_race` は当面 `predictions.odds`（タグは `--odds-snapshot-id`）。
 3. ~~**発走前オッズの本番結合**~~: `decision_dataset.load_pre_race_odds_snapshot_for_predictions` + `build_decision_dataset_from_predictions(..., pre_race_odds_snapshot=...)`。CLI は `--join-odds-snapshot`（`build_meta_dataset` の `--odds-snapshot` と同キー空間）。
 4. ~~**学習スタブ (ロジスティック)**~~: `src/vanguard/analysis/decision_stub_train.py`、`scripts/train_decision_stub.py`（`uv run task analysis:train-decision-stub -- --dataset-path … [--metrics-path …]`）。本番 Decision の代替ではない。
-5. **Meta 市場列拡張**: 着手前に [`meta_market_column_boundary_20260423.md`](meta_market_column_boundary_20260423.md) のチェックリストを満たし、`feature-selection-protocol.md` のメタ鎖手順と証跡パスを更新する。
-6. **Layer1 `predictions` への DB 発走前列同梱**（Decision / walk-forward 強化の前提）: 境界とフェーズ案の正本は [`layer1_predictions_db_columns_bundle_outline_20260424.md`](layer1_predictions_db_columns_bundle_outline_20260424.md)。着手条件は [`decision_layer_shadow_evaluation_20260424.md`](decision_layer_shadow_evaluation_20260424.md) **§8.6** と `meta_market_column_boundary`（メタに波及する場合）を満たすこと。
+5. ~~**Decision v0.1 契約 (オプション拡張)**~~: コード正本に `odds_layer1_backtest`・`log_odds_layer1_over_pre_race_db`（`decision_dataset_v0_1_column_order`）。`build_decision_dataset_from_predictions(..., include_v0_1_extras=True)`・CLI `--include-v0-1-extras`。学習スタブは `--feature-set v0_1`（7+1 特徴; Meta 鎖の別枠のまま）。
+6. **Meta 市場列拡張**: 着手前に [`meta_market_column_boundary_20260423.md`](meta_market_column_boundary_20260423.md) のチェックリストを満たし、`feature-selection-protocol.md` のメタ鎖手順と証跡パスを更新する。
+7. **Layer1 `predictions` への DB 発走前列同梱**（Decision / walk-forward 強化の前提）: 境界とフェーズ案の正本は [`layer1_predictions_db_columns_bundle_outline_20260424.md`](layer1_predictions_db_columns_bundle_outline_20260424.md)。着手条件は [`decision_layer_shadow_evaluation_20260424.md`](decision_layer_shadow_evaluation_20260424.md) **§8.6** と `meta_market_column_boundary`（メタに波及する場合）を満たすこと。
 
 ## 5. 関連ファイル
 
 - Layer1 純粋レーン・禁止 JSON と学習列インベントリの突合（参照 TOML相当・違反 0）: [`layer1_pure_banned_inventory_alignment_20260425.md`](layer1_pure_banned_inventory_alignment_20260425.md)
 - Layer1 `predictions` DB 列同梱（設計メモ）: [`layer1_predictions_db_columns_bundle_outline_20260424.md`](layer1_predictions_db_columns_bundle_outline_20260424.md)
-- 仕様: [`layer1-decision-layer-spec.md`](../../spec/layer1-decision-layer-spec.md)
+- 仕様: [`layer1-decision-layer-spec.md`](../../spec/layer1-decision-layer-spec.md)（**§2.1** v0 / v0.1 行スキーマ）
 - 禁止リスト: `configs/layer1_pure/banned_feature_columns.json`
 - 棚卸し: `scripts/dump_layer1_feature_inventory.py`（`--layer1-pure`）
 - ガード実装: `src/vanguard/analysis/layer1_pure_guard.py`、`get_feature_columns(..., layer1_pure=True)`
 - Decision 行スキーマ: `src/vanguard/analysis/decision_contract.py`
 - Decision v0 組み立て: `src/vanguard/analysis/decision_dataset.py`、`scripts/build_decision_dataset.py`
 - Decision 学習スタブ: `src/vanguard/analysis/decision_stub_train.py`、`scripts/train_decision_stub.py`（`analysis:train-decision-stub`）
+- Decision LightGBM 学習: `src/vanguard/analysis/decision_train.py`（`analysis:train-decision-lgbm`、``--feature-set v0_1``）
+- Shadow 推論（`predictions` → ``decision_score``）: `src/vanguard/analysis/decision_scorer.py`、`scripts/score_decision_predictions.py`（`analysis:score-decision-predictions`、学習列数で v0 / v0.1 自動、同梱 `db_pre_race_odds` を特徴に反映）
 - Layer1 純粋参照 TOML: `configs/backtest/layer1_pure_lane_reference.toml`
 - Meta 市場列境界: [`meta_market_column_boundary_20260423.md`](meta_market_column_boundary_20260423.md)
 
@@ -93,6 +96,32 @@ uv run task analysis:train-decision-stub -- \
   --metrics-path artifacts/decision/stub_metrics.json
 ```
 
+`build_decision_dataset` で `--include-v0-1-extras` した v0.1 CSV を扱う場合（列に `log_odds_layer1_over_pre_race_db` が要る）:
+
+```bash
+uv run task analysis:train-decision-stub -- \
+  --dataset-path artifacts/decision/decision_v0_1_from_predictions.csv \
+  --feature-set v0_1
+```
+
+LightGBM 学習 (`decision_train`・`analysis:train-decision-lgbm`) も同じく `--feature-set v0_1` を付ける（v0.1 CSV 必須）:
+
+```bash
+uv run task analysis:train-decision-lgbm -- \
+  --dataset-path artifacts/decision/decision_v0_1_from_predictions.csv \
+  --metrics-path artifacts/decision/lgbm_metrics_v0_1.json \
+  --feature-set v0_1
+```
+
+`predictions.csv` に `decision_score` を足す (Shadow, `decision_scorer`):
+
+```bash
+uv run task analysis:score-decision-predictions -- \
+  --predictions-path artifacts/backtest/<run>/<ts>/predictions.csv \
+  --model-path artifacts/decision/decision_lgbm_v1.pkl \
+  --output-path artifacts/decision/predictions_scored.csv
+```
+
 既定は `race_id` 単位のホールドアウト (`--split-mode group_race_id`)。行単位の層化に戻す場合は `--split-mode stratified_row`。
 
 ## 7. 改訂履歴
@@ -110,3 +139,8 @@ uv run task analysis:train-decision-stub -- \
 | 2026-04-23 | §6: Decision スタブの `group_race_id` 既定分割の注記                     |
 | 2026-04-23 | §3: DB なしでの Decision 鎖 smoke の注記（純粋レーン R1 は別途）         |
 | 2026-04-25 | §5 に `layer1_pure_banned_inventory_alignment_20260425` へのリンク追加   |
+| 2026-04-25 | §4/§6: Decision v0.1 列（`--include-v0-1-extras` / `--feature-set v0_1`）の実装反映 |
+| 2026-04-26 | §6: `analysis:train-decision-lgbm` の `--feature-set v0_1` 例（`decision_train` 配線） |
+| 2026-04-26 | §5: `decision_scorer`（v0.1 スコア・`db_*` 整合）を追記 |
+| 2026-04-26 | §6: `analysis:score-decision-predictions`（`score_decision_predictions.py`）コマンド例 |
+| 2026-04-26 | §5: 仕様リンクに `layer1-decision-layer-spec` **§2.1**（v0 / v0.1 行）を追記 |

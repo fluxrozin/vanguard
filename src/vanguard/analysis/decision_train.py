@@ -24,13 +24,16 @@ from vanguard.analysis.decision_contract import (
     IMPLIED_PROB_PRE_RACE_COLUMN,
     LABEL_REALIZED_PROFIT_UNITS,
     LAYER1_PROB_PLACEHOLDER,
+    LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN,
     MINUTES_BEFORE_SNAPSHOT_COLUMN,
     N_RUNNERS_COLUMN,
     PRE_RACE_ODDS_VALUE_COLUMN,
+    decision_dataset_v0_1_column_order,
     decision_dataset_v0_column_order,
 )
 
 SplitMode = Literal["stratified_row", "group_race_id"]
+FeatureSet = Literal["v0", "v0_1"]
 
 FEATURE_COLUMNS: tuple[str, ...] = (
     LAYER1_PROB_PLACEHOLDER,
@@ -41,6 +44,17 @@ FEATURE_COLUMNS: tuple[str, ...] = (
     EXPECTED_VALUE_COLUMN,
     N_RUNNERS_COLUMN,
 )
+
+FEATURE_COLUMNS_V0_1: tuple[str, ...] = (*FEATURE_COLUMNS, LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN)
+
+
+def _columns_for_feature_set(feature_set: FeatureSet) -> tuple[str, ...]:
+    if feature_set == "v0":
+        return FEATURE_COLUMNS
+    if feature_set == "v0_1":
+        return FEATURE_COLUMNS_V0_1
+    msg = f"未知の feature_set: {feature_set!r}"
+    raise ValueError(msg)
 
 _DEFAULT_LGB_PARAMS: dict[str, Any] = {
     "objective": "binary",
@@ -56,16 +70,19 @@ _DEFAULT_LGB_PARAMS: dict[str, Any] = {
 }
 
 
-def validate_decision_frame(df: pd.DataFrame) -> None:
-    """``decision_dataset_v0_column_order`` の列が揃っていることを確認する."""
-    required = decision_dataset_v0_column_order()
+def validate_decision_frame(df: pd.DataFrame, *, feature_set: FeatureSet = "v0") -> None:
+    """Decision 学習 CSV の必須列 (v0 または v0.1) を確認する."""
+    if feature_set == "v0":
+        required = decision_dataset_v0_column_order()
+    else:
+        required = decision_dataset_v0_1_column_order()
     missing = [c for c in required if c not in df.columns]
     if missing:
         msg = f"必須列が欠ける: {missing}"
         raise ValueError(msg)
 
 
-def _prepare_feature_matrix(df: pd.DataFrame) -> pd.DataFrame:
+def _prepare_feature_matrix(df: pd.DataFrame, *, feature_set: FeatureSet) -> pd.DataFrame:
     """特徴量行列を構築する (NaN 処理含む)."""
     x = pd.DataFrame(index=df.index)
     x[LAYER1_PROB_PLACEHOLDER] = pd.to_numeric(df[LAYER1_PROB_PLACEHOLDER], errors="coerce").clip(1.0e-6, 1.0 - 1.0e-6)
@@ -86,7 +103,12 @@ def _prepare_feature_matrix(df: pd.DataFrame) -> pd.DataFrame:
     n_raw = pd.to_numeric(df[N_RUNNERS_COLUMN], errors="coerce")
     med_n = float(n_raw.median())
     x[N_RUNNERS_COLUMN] = n_raw.fillna(med_n if np.isfinite(med_n) else 12.0)
-    return x
+    if feature_set == "v0_1":
+        x[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN] = pd.to_numeric(
+            df[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN], errors="coerce"
+        ).fillna(0.0)
+    keys = _columns_for_feature_set(feature_set)
+    return x[list(keys)]
 
 
 def _race_id_group_series(df: pd.DataFrame) -> pd.Series:
@@ -123,22 +145,25 @@ def train_decision_lgbm(
     split_mode: SplitMode = "group_race_id",
     lgb_params: dict[str, Any] | None = None,
     model_output_path: Path | None = None,
+    feature_set: FeatureSet = "v0",
 ) -> dict[str, Any]:
     """``realized_profit_units > 0`` を正ラベルとする LightGBM 二値分類で評価する.
 
     Args:
-        df: ``decision_dataset_v0_column_order`` 準拠の DataFrame.
+        df: ``decision_dataset_v0_column_order`` または v0.1 列付きの DataFrame.
         test_size: テスト比率.
         random_state: 乱数シード.
         min_rows: 最小行数.
         split_mode: ``group_race_id`` (既定) は同一 ``race_id`` が学習・検証に跨がらない.
         lgb_params: LightGBM パラメータの上書き.
         model_output_path: 指定時に学習済みモデルを pickle 保存する.
+        feature_set: ``v0_1`` のとき ``log_odds_layer1_over_pre_race_db`` を特徴に加える.
 
     Returns:
         ステータス・メトリクス・特徴量重要度を含む辞書.
     """
-    validate_decision_frame(df)
+    feat_cols = _columns_for_feature_set(feature_set)
+    validate_decision_frame(df, feature_set=feature_set)
     n = len(df)
     if n < min_rows:
         msg = f"行数が少なすぎる (min_rows={min_rows}, n={n})"
@@ -151,7 +176,7 @@ def train_decision_lgbm(
             "n_rows": n,
             "positive_rate": float(y.mean()),
         }
-    x_mat = _prepare_feature_matrix(df)
+    x_mat = _prepare_feature_matrix(df, feature_set=feature_set)
     race_counts: dict[str, int] | None = None
 
     if split_mode == "stratified_row":
@@ -197,7 +222,7 @@ def train_decision_lgbm(
 
     importance_gain = dict(
         zip(
-            [str(c) for c in FEATURE_COLUMNS],
+            [str(c) for c in feat_cols],
             clf.booster_.feature_importance(importance_type="gain").tolist(),
             strict=True,
         )
@@ -206,6 +231,7 @@ def train_decision_lgbm(
     out: dict[str, Any] = {
         "status": "ok",
         "model": "lightgbm",
+        "feature_set": feature_set,
         "split_mode": split_mode,
         "split_trial": split_trial,
         "n_rows": n,
@@ -213,7 +239,7 @@ def train_decision_lgbm(
         "n_test": len(x_test),
         "accuracy": float(accuracy_score(y_test, pred)),
         "log_loss": float(log_loss(y_test, np.clip(proba, 1.0e-15, 1.0 - 1.0e-15))),
-        "feature_columns": list(FEATURE_COLUMNS),
+        "feature_columns": list(feat_cols),
         "feature_importance_gain": importance_gain,
         "n_estimators_actual": clf.n_estimators,
         "model_output_path": str(model_output_path) if model_output_path else None,

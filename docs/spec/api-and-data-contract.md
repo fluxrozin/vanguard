@@ -546,6 +546,8 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 | 週次サマリ               | `scripts/mvp_weekly_summary.py`                                             | CG 監査                                           |
 | バッチ成果物（ファイル） | `predictions.csv`, `run_meta.json`, `progress.json`, `mvp_weekly/*.json` 等 | オフライン評価・週次監査（REST 応答本体ではない） |
 
+`predictions.csv` に **学習行列外**の列（例: Decision/研究用の `db_pre_race_odds` 等）を**同梱**しうる場合、API の成果物定義**そのもの**は不変（REST が当該列を返す**ことは別契約**）。正本: [`docs/analysis/evidence/layer1_predictions_db_columns_bundle_outline_20260424.md`](../analysis/evidence/layer1_predictions_db_columns_bundle_outline_20260424.md) **§3.1**、[`docs/spec/system-design.md`](system-design.md) **§5.1 項 4**。
+
 ### 7.6 ラインエージ
 
 1. DB（外部収集済み）

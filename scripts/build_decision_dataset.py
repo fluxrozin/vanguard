@@ -9,7 +9,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from vanguard.analysis.decision_contract import decision_dataset_v0_column_order
+from vanguard.analysis.decision_contract import (
+    decision_dataset_v0_1_column_order,
+    decision_dataset_v0_column_order,
+)
 from vanguard.analysis.decision_dataset import (
     build_decision_dataset_from_predictions,
     load_pre_race_odds_snapshot_for_predictions,
@@ -17,7 +20,7 @@ from vanguard.analysis.decision_dataset import (
 
 
 def _parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Decision データセット (v0)")
+    p = argparse.ArgumentParser(description="Decision データセット (v0 / v0.1)")
     p.add_argument(
         "--schema-only",
         action="store_true",
@@ -44,7 +47,8 @@ def _parse_args() -> argparse.Namespace:
         "--join-odds-snapshot",
         default=None,
         metavar="KEY",
-        help="DB: race_entries.odds_anomaly のスナップショットキー (例 t6)。指定時は predictions に race_date が必要",
+        help="DB: race_entries.odds_anomaly のスナップショットキー (例 t6)。指定時は predictions に race_date が必要。"
+        " 未指定で predictions に Phase A 同梱列 db_pre_race_odds 等がある場合は、DB を再照会せず同梱列を使う",
     )
     p.add_argument(
         "--db-statement-timeout-ms",
@@ -57,6 +61,11 @@ def _parse_args() -> argparse.Namespace:
         action="store_true",
         help="スナップショット結合時、欠損行を predictions.odds で埋めない",
     )
+    p.add_argument(
+        "--include-v0-1-extras",
+        action="store_true",
+        help="v0.1 列 (odds_layer1_backtest, log_odds_layer1_over_pre_race_db) を付与する",
+    )
     return p.parse_args()
 
 
@@ -66,7 +75,11 @@ def main() -> None:
         if args.predictions_path is not None or args.output_path is not None:
             sys.stderr.write("--schema-only は単独で指定すること。\n")
             sys.exit(2)
-        payload = {"version": 0, "columns": decision_dataset_v0_column_order()}
+        payload = {
+            "version": 0,
+            "columns": decision_dataset_v0_column_order(),
+            "v0_1": {"version": 0.1, "columns": decision_dataset_v0_1_column_order()},
+        }
         sys.stdout.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
         return
     if args.predictions_path is None or args.output_path is None:
@@ -91,6 +104,7 @@ def main() -> None:
         pre_race_odds_snapshot=snap_df,
         snapshot_label=snap_label,
         allow_predictions_odds_fallback=not args.no_predictions_odds_fallback,
+        include_v0_1_extras=bool(args.include_v0_1_extras),
     )
     args.output_path.parent.mkdir(parents=True, exist_ok=True)
     built.to_csv(args.output_path, index=False)

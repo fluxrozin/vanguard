@@ -1,0 +1,87 @@
+# Phase A 実 DB スモーク: `bundle_db_pre_race_odds_in_predictions` を有効化した `profitability_runner` 用。
+# 短い評価窓（full WF 再実行が必要なとき）。既存 run の predictions に
+# `merge_db_pre_race_odds_snapshot_into_predictions` だけ掛けた R&D では `scripts/phase_a_decision_r_d_smoke.py` を参照。
+#
+# 例: uv run python -m vanguard.analysis.profitability_runner --config configs/backtest/phase_a_db_bundle_smoke_20260425.toml --output-root artifacts/backtest
+
+[run]
+name = "phase_a_db_bundle_smoke_20260425"
+mode = "odds_time_series_dependent"
+seed = 42
+prefer_minimal_dataset = true
+allow_fallback_minimal_dataset = true
+include_previous_features = false
+include_optional_joins = false
+include_discourse_features = true
+include_structured_comment_features = false
+include_expanded_stats = true
+include_bloodline_features = true
+include_course_features = true
+include_mining_predictions = false
+db_retry_count = 3
+db_retry_wait_seconds = 5.0
+db_statement_timeout_ms = 600000
+
+# 2 週間のテスト帯＋2 週 fold（スモーク向け。本番比較には層1参照 TOMLの期間を使うこと）
+[period]
+train_start = "2024-01-01"
+train_end = "2024-12-31"
+test_start = "2025-01-01"
+test_end = "2025-01-14"
+fold_size_days = 14
+
+[model]
+calibration_method = "isotonic"
+include_odds = false
+layer1_pure = true
+layer1_banned_features_json = "configs/layer1_pure/banned_feature_columns.json"
+bundle_db_pre_race_odds_in_predictions = true
+db_pre_race_odds_snapshot_key = "t6"
+tier2 = true
+include_structured_comment = false
+structured_comment_ablation = "all"
+include_expanded = false
+include_cross = false
+include_sire_stats = false
+include_synthetic = false
+include_prev_k_pilot = false
+include_mining = false
+include_burden = true
+ranking_aux_mode = "none"
+ranking_aux_weight = 0.0
+roi_proxy_weight_mode = "none"
+ensemble = false
+lgbm_params = { num_leaves = 31, max_depth = 4, min_child_samples = 40, learning_rate = 0.05, n_estimators = 120 }
+
+[strategy]
+bet_types = ["win"]
+ev_thresholds = [0.30]
+odds_slippage_rates = [0.03]
+max_bets_per_race = 1
+min_odds = 2.0
+max_odds = 30.0
+
+[staking]
+mode = "fixed"
+initial_bankroll = 100000
+fixed_bet_amount = 5
+kelly_fraction = 0.25
+race_allocation_mode = "none"
+bet_type_budget_ratio = { win = 1.0 }
+max_bet_per_ticket = 1000
+max_bet_per_race = 1000
+max_bet_per_day = 3400
+
+# 短窓: 採択件数しきい値を下げ、シナリオ空で落ちにくくする
+[acceptance]
+min_roi = 1.03
+min_roi_under_slippage_3pct = 1.00
+max_drawdown = -0.30
+min_bets = 5
+best_selection_roi_weight = 0.8
+best_selection_drawdown_weight = 0.15
+best_selection_bets_weight = 0.05
+enable_weight_sensitivity = false
+
+[regime]
+enabled = false

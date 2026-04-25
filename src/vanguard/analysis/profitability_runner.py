@@ -22,7 +22,7 @@ from typing import Any, Literal, cast
 import numpy as np
 import pandas as pd
 import structlog
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from vanguard.analysis.data_loader import (
     _merge_place_payouts,
@@ -31,6 +31,7 @@ from vanguard.analysis.data_loader import (
     load_payouts,
     load_race_entries,
 )
+from vanguard.analysis.decision_dataset import merge_db_pre_race_odds_snapshot_into_predictions
 from vanguard.analysis.features import build_features
 from vanguard.analysis.metrics_utils import compute_drawdown, compute_sharpe_ratio
 from vanguard.analysis.model import (
@@ -150,6 +151,15 @@ class ModelConfig(BaseModel):
     ranking_aux_weight: float = 0.0
     layer1_pure: bool = False
     layer1_banned_features_json: str | None = None
+    bundle_db_pre_race_odds_in_predictions: bool = False
+    db_pre_race_odds_snapshot_key: str = "t6"
+
+    @field_validator("db_pre_race_odds_snapshot_key")
+    @classmethod
+    def _validate_db_pre_race_odds_snapshot_key(cls, v: str) -> str:
+        from vanguard.analysis.data_loader import _validate_snapshot_key
+
+        return _validate_snapshot_key(v)
 
     @model_validator(mode="after")
     def _validate_layer1_pure(self) -> ModelConfig:
@@ -1573,7 +1583,19 @@ def _profitability_build_walk_forward_predictions(cfg: ProfitabilityConfig) -> t
         layer1_banned_features_json=(layer1_ban_path if cfg.model.layer1_pure else None),
         random_state=cfg.run.seed,
     )
-    return wf, wf.predictions.copy()
+    predictions = wf.predictions.copy()
+    if cfg.model.bundle_db_pre_race_odds_in_predictions:
+        logger.info(
+            "predictions に DB 発走前オッズ列を同梱 (export 専用・学習特徴には未使用)",
+            snapshot_key=cfg.model.db_pre_race_odds_snapshot_key,
+        )
+        predictions = merge_db_pre_race_odds_snapshot_into_predictions(
+            predictions,
+            snapshot_key=cfg.model.db_pre_race_odds_snapshot_key,
+            statement_timeout_ms=cfg.run.db_statement_timeout_ms,
+        )
+        wf.predictions = predictions
+    return wf, predictions.copy()
 
 
 def _profitability_run_scenario_evaluation(

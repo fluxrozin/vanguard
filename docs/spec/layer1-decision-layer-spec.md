@@ -11,7 +11,7 @@
 プロジェクトの **メインエンジニアリング軸** を本書に置く。意図は次のとおりである。
 
 1. **Layer1 純粋レーン**（§4）を、新規 Walk-Forward・本番近似検証の **既定の安全柵**として使う（`layer1_pure`・禁止 JSON・棚卸し）。
-2. **Decision（§2・本番判断は未配線）** を、市場と対峙する処理の **正規の置き場**として設計する。学習用 v0 行列は `decision_contract.py` / `decision_dataset.py`（`scripts/build_decision_dataset.py`）。ベースライン評価用の簡易学習は `decision_stub_train.py`（本番置換ではない）。Meta の入力に市場列を増やす場合は **§3 の非対称表**と矛盾しないことを先に合議する（チェックリスト: `docs/analysis/evidence/meta_market_column_boundary_20260423.md`）。
+2. **Decision（§2・本番判断は未配線）** を、市場と対峙する処理の **正規の置き場**として設計する。学習用 v0 行列は `decision_contract.py` / `decision_dataset.py`（`scripts/build_decision_dataset.py`）。**v0.1** 拡張列（§2.1）は**オプトイン**の研究用・Shadow 用であり、Layer1 学習特徴には**載せない**。ベースライン評価用の簡易学習は `decision_stub_train.py`（本番置換ではない）。Meta の入力に市場列を増やす場合は **§3 の非対称表**と矛盾しないことを先に合議する（チェックリスト: `docs/analysis/evidence/meta_market_column_boundary_20260423.md`）。
 3. **特徴量選択・メタ鎖・週次 P0**（`feature-selection-protocol.md`・`execution-backlog.md`）は **運用品質のゲート**として継続するが、**Layer1 に確定後情報や市場代理を混ぜる拡張**は、本書の手順を踏まえない限り主軸から外れる。
 
 キュー上の宣言は `docs/guide/execution-backlog.md` の「メインエンジニアリング軸」節と同期する。
@@ -25,6 +25,13 @@
 | **Decision（新設予定）** | Layer1 の $P$、**発走前スナップのオッズ**、期待値等から **買う／買わない** や資金配分を決める。                | **ここで初めて市場と対峙する**。                                                        |
 
 「Meta の延長で済ませるか / `decision_*` として別モジュールに切るか」は実装フェーズで決めるが、**ログ・成果物・TOML の `run.name` はレーンを混ぜない**。
+
+### 2.1 Decision 行スキーマ（v0 正本・v0.1 オプション）
+
+- **正本**はコードの `src/vanguard/analysis/decision_contract.py` である。列の完全順は `decision_dataset_v0_column_order`（v0）および `decision_dataset_v0_1_column_order`（v0.1）。JSON 出典は `uv run task analysis:build-decision-dataset-schema`（`v0_1` ブロック同梱）。
+- **v0** は、馬キー、Layer1 由来勝率（プレースホルダ名 `layer1_p_win`）、**発走前**に定義するオッズ・分タグ、派生（インプライド、ギャップ、EV、出走頭数）、**確定後**の教師（損益・ROI）を含む。§3 の 2 行表と整合させる。`build_decision_dataset_from_predictions`（既定 `include_v0_1_extras=False`）が v0 行列の組み立てに相当する。
+- **v0.1（R&D オプトイン）**は v0 に、Layer1 行のオッズ監査列 `odds_layer1_backtest` および、Layer1 行と発走前の対数差 `log_odds_layer1_over_pre_race_db` を**ラベル手前**に加える。これらは **Layer1 学習用 `get_feature_columns` には入れない**（Decision / Shadow 専用）。`build_decision_dataset_from_predictions(..., include_v0_1_extras=True)`・`decision_stub_train` / `decision_train` の `feature_set=v0_1`・`decision_scorer`・R&D スモーク `scripts/phase_a_decision_r_d_smoke.py`（`analysis:phase-a-decision-r-d-smoke`）の対象。DB 同梱 `db_pre_race_odds` 等の入出力境界は `docs/analysis/evidence/layer1_predictions_db_columns_bundle_outline_20260424.md` を正本の補助とする。
+- **本番** walk-forward 既定や `profitability_runner` への**自動**差し込みの要否は別合議（`execution-backlog`・`meta_market_column_boundary_20260423`）。
 
 ## 3. タイムトラベル防止（生命線）
 
@@ -67,7 +74,7 @@ Layer1 純粋レーンでは **確定後オッズを特徴に入れない**。La
 
 **事実（2026-04-24 確認）**: Layer1 partial t6 メタ **80517** 行について、c02 正本メタ CSV とキーが **100% 一致**し、欠損キーは **0** である。それでも **第1段の予測列は Layer1 鎖由来**であり、「本番メタ CSV の複製」ではない。
 
-**正本への前走スカラー合流**: [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) **§8.5** に従い、**当面** `layer1_pure_lane_reference_prefer_full_dataset.toml` の **`include_previous_features` は変更しない**（研究用 `_prev_on` TOMLで継続）。**学習列の切り分け**（`interval_days` のみ・**`include_prev_k_pilot`**・**1 列単位の除外**・**`include_burden`**・**`tier2`**・**`include_cross`**・**`include_sire_stats`**・**`include_synthetic`**・**`include_mining`（`[run].include_mining_predictions` とセット）**・**`include_expanded`**・**`ranking_aux_mode` / `ranking_aux_weight`** 等）は **`[model].include_prev_scalar_block`** / **`include_prev_k_pilot`** / **`include_interval_days`** / **`include_prev_position` 等** / **`include_burden`** / **`tier2`** / **`include_cross`** / **`include_sire_stats`** / **`include_synthetic`** / **`include_mining`** / **`include_expanded`** / **`ranking_aux_mode`** / **`ranking_aux_weight`**（`get_feature_columns`・既定はブロック ON・**パイロット OFF**・各列 ON・負荷 ON・Tier2 ON・クロス OFF・種牡 PiT OFF・**合成 OFF**・**マイニング OFF**・**expanded OFF**・**ranking_aux none**）で行い、証跡は同書 **§8.1**。オフライン研究の仮説 **H1〜H29**（メタ行恒等・§8.1 対照・観測フラグ・シード感度・`interval_days` 単独除外・前走スカラー **3 列の単列除外** H9〜H11・**H12**〜**H29**（`ranking_aux` weight 掃引・**`roi_proxy_weight_mode`**・**`calibration_method`** 等）は [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) を正本とする（A2 §7.12 から相互リンク）。
+**正本への前走スカラー合流**: [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) **§8.5** に従い、**当面** `layer1_pure_lane_reference_prefer_full_dataset.toml` の **`include_previous_features` は変更しない**（研究用 `_prev_on` TOMLで継続）。**学習列の切り分け**（`interval_days` のみ・**`include_prev_k_pilot`**・**1 列単位の除外**・**`include_burden`**・**`tier2`**・**`include_cross`**・**`include_sire_stats`**・**`include_synthetic`**・**`include_mining`（`[run].include_mining_predictions` とセット）**・**`include_expanded`**・**`ranking_aux_mode` / `ranking_aux_weight`** 等）は **`[model].include_prev_scalar_block`** / **`include_prev_k_pilot`** / **`include_interval_days`** / **`include_prev_position` 等** / **`include_burden`** / **`tier2`** / **`include_cross`** / **`include_sire_stats`** / **`include_synthetic`** / **`include_mining`** / **`include_expanded`** / **`ranking_aux_mode`** / **`ranking_aux_weight`**（`get_feature_columns`・既定はブロック ON・**パイロット OFF**・各列 ON・負荷 ON・Tier2 ON・クロス OFF・種牡 PiT OFF・**合成 OFF**・**マイニング OFF**・**expanded OFF**・**ranking_aux none**）で行い、証跡は同書 **§8.1**。オフライン研究の仮説 **H1〜H32**（メタ行恒等・§8.1 対照・観測フラグ・シード感度・`interval_days` 単独除外・前走スカラー **3 列の単列除外** H9〜H11・**H12**〜**H32**（`ranking_aux` weight 掃引・**`roi_proxy_weight_mode`**・**`calibration_method`**（H30: **`none`**）・**`ensemble`** / **`ensemble_lgbm_weight`**（H31・H32）等）は [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) を正本とする（A2 §7.12 から相互リンク）。
 
 ## 5. 禁止リスト JSON 形式
 
@@ -122,7 +129,12 @@ Layer1 純粋レーンでは **確定後オッズを特徴に入れない**。La
 | 2026-04-24 | §4.4: **H24**（`ranking_aux` blend・weight=0.175）・§8.1 行 19・**H1〜H24**（証跡 §3.20）                                                                       |
 | 2026-04-25 | §4.4: **H25**（`ranking_aux` blend・weight=0.125）・§8.1 行 20・**H1〜H25**（証跡 §3.21）                                                                       |
 | 2026-04-25 | §6 に `layer1_pure_banned_inventory_alignment_20260425`（§4.3 棚卸しと禁止 JSON の突合証跡）へのリンク追加                                                      |
-| 2026-04-26 | §4.4: **H26**（`ranking_aux` blend・weight=0.1375）・§8.1 行 21・**H1〜H26**（証跡 §3.22）・§4.4 本文の仮説索引を H26 まで更新                                    |
-| 2026-04-26 | §4.4: **H27**（`roi_proxy_weight_mode=linear`・H20 同型 `ranking_aux`）・§8.1 行 22・**H1〜H27**（証跡 §3.23）・本文仮説索引を H27 まで更新                          |
-| 2026-04-26 | §4.4: **H28**（`roi_proxy_weight_mode=sqrt`・H20 同型 `ranking_aux`）・§8.1 行 23・**H1〜H28**（証跡 §3.24）・本文仮説索引を H28 まで更新                          |
-| 2026-04-26 | §4.4: **H29**（`calibration_method=platt`・H20 同型 `ranking_aux`）・§8.1 行 24・**H1〜H29**（証跡 §3.25）・本文仮説索引を H29 まで更新                          |
+| 2026-04-26 | §4.4: **H26**（`ranking_aux` blend・weight=0.1375）・§8.1 行 21・**H1〜H26**（証跡 §3.22）・§4.4 本文の仮説索引を H26 まで更新                                  |
+| 2026-04-26 | §4.4: **H27**（`roi_proxy_weight_mode=linear`・H20 同型 `ranking_aux`）・§8.1 行 22・**H1〜H27**（証跡 §3.23）・本文仮説索引を H27 まで更新                     |
+| 2026-04-26 | §4.4: **H28**（`roi_proxy_weight_mode=sqrt`・H20 同型 `ranking_aux`）・§8.1 行 23・**H1〜H28**（証跡 §3.24）・本文仮説索引を H28 まで更新                       |
+| 2026-04-26 | §4.4: **H29**（`calibration_method=platt`・H20 同型 `ranking_aux`）・§8.1 行 24・**H1〜H29**（証跡 §3.25）・本文仮説索引を H29 まで更新                         |
+| 2026-04-26 | §4.4: **H30**（`calibration_method=none`・H20 同型 `ranking_aux`）・§8.1 行 25・**H1〜H30**（証跡 §3.26）・本文仮説索引を H30 まで更新                          |
+| 2026-04-25 | §4.4: **H31**（`ensemble=true`・H20 同型 `ranking_aux`）・§8.1 行 26・**H1〜H31**（証跡 §3.27）・本文仮説索引を H31 まで更新                                    |
+| 2026-04-25 | §4.4: **H32**（H31 同型 + `ensemble_lgbm_weight=0.75`）・§8.1 行 27・**H1〜H32**（証跡 §3.28）・本文仮説索引を H32 まで更新                                     |
+| 2026-04-26 | **§2.1** 追加: Decision 行 v0 / v0.1 のコード正本・境界（Layer1 学習に v0.1 列を載せない・本番 WF 接続は別合議）                                      |
+| 2026-04-26 | §1.1 項 2: v0.1 オプトインと §2.1 への言及を追記                                                                                                |
