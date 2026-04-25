@@ -30,6 +30,12 @@ def _parse_args() -> argparse.Namespace:
         default="group_race_id",
         help="group_race_id: race_id 単位でホールドアウト (既定)。stratified_row: 行単位層化",
     )
+    p.add_argument(
+        "--feature-set",
+        choices=("v0", "v0_1"),
+        default="v0",
+        help="v0: 従来7特徴。v0_1: log_odds_layer1_over_pre_race_db を追加 (対応する Decision CSV 必須)",
+    )
     return p.parse_args()
 
 
@@ -45,6 +51,7 @@ def main() -> None:
         random_state=args.seed,
         min_rows=args.min_rows,
         split_mode=args.split_mode,
+        feature_set=args.feature_set,
     )
     text = json.dumps(metrics, ensure_ascii=False, indent=2) + "\n"
     if args.metrics_path is not None:

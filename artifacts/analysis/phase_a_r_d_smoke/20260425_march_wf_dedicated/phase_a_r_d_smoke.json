@@ -1,0 +1,82 @@
+{
+  "status": "ok",
+  "n_rows_input": 92655,
+  "min_race_date_filter": "2025-03-01",
+  "n_rows": 4772,
+  "n_db_pre_race_odds_nonnull": 4772,
+  "n_db_pre_race_odds_positive": 4772,
+  "rate_db_pre_race_odds_null": 0.0,
+  "snapshot_key_effective": "t6",
+  "source_predictions_csv": "artifacts/backtest/phase_a_db_bundle_march2025/20260425-091125/predictions.csv",
+  "seconds_db_merge_elapsed": 0.15,
+  "seconds_total_elapsed": 0.38,
+  "predictions_with_db_bundle_path": "artifacts/analysis/phase_a_r_d_smoke/20260425_march_wf_dedicated/predictions_with_db_bundle.csv",
+  "decision_v0_bundled_path": "artifacts/analysis/phase_a_r_d_smoke/20260425_march_wf_dedicated/decision_v0_bundled.csv",
+  "decision_v0_baseline_path": "artifacts/analysis/phase_a_r_d_smoke/20260425_march_wf_dedicated/decision_v0_stage1_odds_baseline.csv",
+  "stub_metrics_bundled": {
+    "status": "ok",
+    "split_mode": "group_race_id",
+    "split_trial": 0,
+    "n_rows": 4772,
+    "n_train": 3571,
+    "n_test": 1201,
+    "accuracy": 0.9300582847626978,
+    "log_loss": 0.20014472256425778,
+    "feature_columns": [
+      "layer1_p_win",
+      "odds_pre_race",
+      "minutes_before_snapshot",
+      "implied_prob_pre_race",
+      "confidence_gap",
+      "expected_value",
+      "n_runners"
+    ],
+    "coef": {
+      "layer1_p_win": 0.8853634362683482,
+      "odds_pre_race": -0.053427955440808104,
+      "minutes_before_snapshot": 7.163805044262621e-05,
+      "implied_prob_pre_race": 2.0220071923859195,
+      "confidence_gap": -1.1366437561173433,
+      "expected_value": -0.0724803206576576,
+      "n_runners": -0.008561944890368054
+    },
+    "intercept": -1.9212992101702053,
+    "n_races_total": 336,
+    "n_races_train": 252,
+    "n_races_test": 84,
+    "roc_auc": 0.8592957326171292
+  },
+  "stub_metrics_baseline": {
+    "status": "ok",
+    "split_mode": "group_race_id",
+    "split_trial": 0,
+    "n_rows": 4772,
+    "n_train": 3571,
+    "n_test": 1201,
+    "accuracy": 0.9333888426311407,
+    "log_loss": 0.18898891789733555,
+    "feature_columns": [
+      "layer1_p_win",
+      "odds_pre_race",
+      "minutes_before_snapshot",
+      "implied_prob_pre_race",
+      "confidence_gap",
+      "expected_value",
+      "n_runners"
+    ],
+    "coef": {
+      "layer1_p_win": 1.0367457601759025,
+      "odds_pre_race": -0.018342959301529897,
+      "minutes_before_snapshot": 0.0,
+      "implied_prob_pre_race": 2.649935637761842,
+      "confidence_gap": -1.6131898775861389,
+      "expected_value": -0.13167525582366213,
+      "n_runners": -0.019444419355111497
+    },
+    "intercept": -2.3140114072676448,
+    "n_races_total": 336,
+    "n_races_train": 252,
+    "n_races_test": 84,
+    "roc_auc": 0.8770676130792513
+  }
+}

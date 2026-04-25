@@ -6,9 +6,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from vanguard.analysis.decision_contract import decision_dataset_v0_column_order
+from vanguard.analysis.decision_contract import (
+    LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN,
+    decision_dataset_v0_1_column_order,
+    decision_dataset_v0_column_order,
+)
 from vanguard.analysis.decision_train import (
     FEATURE_COLUMNS,
+    FEATURE_COLUMNS_V0_1,
     train_decision_lgbm,
     validate_decision_frame,
 )
@@ -47,6 +52,19 @@ def _sample_frame(n: int, *, seed: int = 0) -> pd.DataFrame:
     )
 
 
+def _sample_v0_1_frame(n: int, *, seed: int = 0) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
+    base = _sample_frame(n, seed=seed)
+    o_pre = base["odds_pre_race"].to_numpy(dtype=np.float64)
+    o_l1 = o_pre * rng.uniform(0.92, 1.12, size=n)
+    z = (o_l1 > 0.0) & (o_pre > 0.0)
+    log_d = np.full(n, np.nan, dtype=np.float64)
+    log_d[z] = np.log(o_l1[z]) - np.log(o_pre[z])
+    base["odds_layer1_backtest"] = o_l1
+    base[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN] = log_d
+    return base[decision_dataset_v0_1_column_order()]
+
+
 def test_validate_decision_frame_ok() -> None:
     """必須列がすべて揃う場合にエラーが出ないこと."""
     df = _sample_frame(12)
@@ -72,6 +90,7 @@ def test_train_decision_lgbm_ok_group_race() -> None:
     assert "accuracy" in out
     assert "log_loss" in out
     assert "roc_auc" in out
+    assert out.get("feature_set", "v0") == "v0"
     assert set(out["feature_importance_gain"]) == set(FEATURE_COLUMNS)
 
 
@@ -116,3 +135,14 @@ def test_train_decision_lgbm_custom_params() -> None:
     )
     assert out["status"] == "ok"
     assert out["n_estimators_actual"] == 50
+
+
+def test_train_decision_lgbm_v0_1_feature_set() -> None:
+    """v0.1 列付き DataFrame を feature_set=v0_1 で学習できること."""
+    df = _sample_v0_1_frame(50, seed=4)
+    validate_decision_frame(df, feature_set="v0_1")
+    out = train_decision_lgbm(df, min_rows=8, random_state=1, split_mode="group_race_id", feature_set="v0_1")
+    assert out["status"] == "ok"
+    assert out["feature_set"] == "v0_1"
+    assert set(out["feature_importance_gain"]) == set(FEATURE_COLUMNS_V0_1)
+    assert out["n_estimators_actual"] == 200

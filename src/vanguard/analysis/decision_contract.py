@@ -25,6 +25,10 @@ CONFIDENCE_GAP_COLUMN = "confidence_gap"
 EXPECTED_VALUE_COLUMN = "expected_value"
 N_RUNNERS_COLUMN = "n_runners"
 
+# v0.1: Layer1 行のオッズ (学習特徴) と、発走前 `odds_pre_race` との対数差。Meta/Layer1 学習行列には入れない。
+ODDS_LAYER1_BACKTEST_COLUMN = "odds_layer1_backtest"
+LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN = "log_odds_layer1_over_pre_race_db"
+
 # 確定後のみ定義される教師 (Decision 専用学習用。Layer1 学習行列には載せない)
 LABEL_REALIZED_PROFIT_UNITS = "realized_profit_units"
 LABEL_REALIZED_ROI = "realized_roi"
@@ -45,3 +49,9 @@ def decision_dataset_v0_column_order() -> list[str]:
         LABEL_REALIZED_PROFIT_UNITS,
         LABEL_REALIZED_ROI,
     ]
+
+
+def decision_dataset_v0_1_column_order() -> list[str]:
+    """v0 列 + Layer1 オッズの監査列 + 発走前オッズとの対数差 (ラベル直前)."""
+    base = decision_dataset_v0_column_order()
+    return base[:-2] + [ODDS_LAYER1_BACKTEST_COLUMN, LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN] + base[-2:]

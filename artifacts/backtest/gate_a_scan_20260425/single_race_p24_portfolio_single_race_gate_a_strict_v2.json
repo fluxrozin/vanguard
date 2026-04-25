@@ -1,0 +1,53 @@
+{
+  "generated_at": "2026-04-25T01:52:18.459698+00:00",
+  "portfolio_config_path": "artifacts/portfolio_opt/single_race_gate_a_strict_v2.toml",
+  "race_date_lte": "2026-04-12",
+  "race_date_gte": "2025-03-01",
+  "single_race_cover_pass_enabled_override": "false",
+  "single_race_cover_pass_enabled_effective": false,
+  "weights": [
+    1.0
+  ],
+  "selector_modes": [
+    "greedy"
+  ],
+  "objective_or_hit_weights_grid": null,
+  "or_hit_weight_max": 5000.0,
+  "or_hit_optuna_trials": 0,
+  "or_hit_optuna_score": null,
+  "or_hit_optuna_hit_bonus": null,
+  "or_hit_optuna_composite_w_expected": null,
+  "or_hit_optuna_composite_w_realized": null,
+  "or_hit_optuna_composite_w_hit": null,
+  "cover_pass": true,
+  "with_settlement": true,
+  "settlement_payouts_csv": "artifacts/backtest/gate_a_scan_20260425/settlement_supplement_p24_20260421.csv",
+  "runs": [
+    {
+      "predictions_path": "artifacts/backtest/unified_opt_p24_stepe_catboost_blend_w098_w13/20260421-103202/predictions.csv",
+      "lgbm_weight": 1.0,
+      "selector_mode": "greedy",
+      "objective_or_hit_weight": 8000.0,
+      "objective_or_hit_weight_from_portfolio": true,
+      "cover_pass": true,
+      "single_race_cover_pass_enabled": false,
+      "summary": {
+        "n_races": 3905,
+        "bet_rate": 0.9984635083226633,
+        "mean_objective_score": 6094.92749087324,
+        "median_objective_score": 6286.32,
+        "p10_objective_score": 3548.22656,
+        "mean_expected_profit_sum": 165.9156491677337,
+        "mean_expected_profit_p10": 125.9549518565941,
+        "mean_ticket_count": 1.3231754161331626,
+        "mean_concentration_share": 0.843021766965429,
+        "gate_pass_rate": 0.0,
+        "settlement_skip_counts": {
+          "skipped_empty_tickets": 3905
+        },
+        "mean_estimated_or_hit_probability": 0.7416259889295774
+      }
+    }
+  ],
+  "or_hit_optuna": null
+}

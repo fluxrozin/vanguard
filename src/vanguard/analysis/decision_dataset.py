@@ -4,6 +4,10 @@
 (``race_id``, ``horse_number``, ``odds_snapshot``、任意で ``minutes_before_snapshot``) を左結合し、
 ``odds_pre_race`` に採用する。欠損は任意で ``predictions.odds`` にフォールバックする。
 スナップ由来の分は ``minutes_before_snapshot`` に入り、未結合・フォールバック行は NaN。
+
+``pre_race_odds_snapshot`` が未指定で ``predictions`` に ``db_pre_race_odds`` 等がある場合 (Phase A 同梱列)、
+**CLI の DB 再結合なし**で同値を使う。``--join-odds-snapshot`` を併用する場合は **明示 DataFrame 側を優先**し、
+同梱列は使われない (二重結合を避ける。outline §3.1 注に整合).
 """
 
 from __future__ import annotations
@@ -11,7 +15,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from vanguard.analysis.data_loader import load_odds_snapshot
+from vanguard.analysis.data_loader import _validate_snapshot_key, load_odds_snapshot
 from vanguard.analysis.decision_contract import (
     CONFIDENCE_GAP_COLUMN,
     EXPECTED_VALUE_COLUMN,
@@ -19,10 +23,13 @@ from vanguard.analysis.decision_contract import (
     LABEL_REALIZED_PROFIT_UNITS,
     LABEL_REALIZED_ROI,
     LAYER1_PROB_PLACEHOLDER,
+    LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN,
     MINUTES_BEFORE_SNAPSHOT_COLUMN,
     N_RUNNERS_COLUMN,
+    ODDS_LAYER1_BACKTEST_COLUMN,
     PRE_RACE_ODDS_SNAPSHOT_TAG_COLUMN,
     PRE_RACE_ODDS_VALUE_COLUMN,
+    decision_dataset_v0_1_column_order,
     decision_dataset_v0_column_order,
 )
 
@@ -90,6 +97,44 @@ def load_pre_race_odds_snapshot_for_predictions(
     return out[["race_id", "horse_number", "odds_snapshot", "minutes_before_snapshot"]].copy()
 
 
+def merge_db_pre_race_odds_snapshot_into_predictions(
+    predictions: pd.DataFrame,
+    *,
+    snapshot_key: str = "t6",
+    statement_timeout_ms: int | None = None,
+) -> pd.DataFrame:
+    """研究 Run の ``predictions`` に DB 発走前スナップ列 (``db_*``) を左結合する.
+
+    ``race_entries.odds_anomaly`` 由来。学習用 ``get_feature_columns`` には入れない export 専用。
+    """
+    normalized = _validate_snapshot_key(snapshot_key)
+    snap = load_pre_race_odds_snapshot_for_predictions(
+        predictions,
+        snapshot_key=normalized,
+        statement_timeout_ms=statement_timeout_ms,
+    )
+    snap = snap.drop_duplicates(subset=["race_id", "horse_number"], keep="first")
+    snap = snap.rename(
+        columns={
+            "odds_snapshot": "db_pre_race_odds",
+            "minutes_before_snapshot": "db_minutes_before_snapshot",
+        }
+    )
+    out = predictions.copy()
+    for c in ("db_pre_race_odds", "db_minutes_before_snapshot", "db_odds_snapshot_key"):
+        if c in out.columns:
+            out = out.drop(columns=[c])
+    out["race_id"] = out["race_id"].astype(str)
+    snap["race_id"] = snap["race_id"].astype(str)
+    out = out.merge(
+        snap,
+        on=["race_id", "horse_number"],
+        how="left",
+    )
+    out["db_odds_snapshot_key"] = normalized
+    return out
+
+
 def build_decision_dataset_from_predictions(
     predictions: pd.DataFrame,
     *,
@@ -98,6 +143,7 @@ def build_decision_dataset_from_predictions(
     snapshot_label: str = "t6",
     allow_predictions_odds_fallback: bool = True,
     stake_jpy: float = _DEFAULT_STAKE_JPY,
+    include_v0_1_extras: bool = False,
 ) -> pd.DataFrame:
     """``profitability_runner`` 互換の predictions から Decision v0 列を構築する.
 
@@ -106,6 +152,13 @@ def build_decision_dataset_from_predictions(
 
     ``pre_race_odds_snapshot`` 指定時: ``odds_snapshot`` 列を優先し、欠損は
     ``allow_predictions_odds_fallback`` が真なら ``predictions.odds`` で埋める。
+
+    ``pre_race_odds_snapshot`` が未指定で ``db_pre_race_odds`` 列がある場合: 同梱列を発走前オッズ
+    として扱い、タグは ``predictions_bundled_{db_odds_snapshot_key}`` (列が無いときは ``snapshot_label``).
+
+    ``include_v0_1_extras=True`` のとき、v0.1 列 (``odds_layer1_backtest`` および
+    ``log_odds_layer1_over_pre_race_db``) を同梱する。後者は ``log(predictions.odds) - log(odds_pre_race)``
+    (両方とも正のとき) で、同値フォールバック行は 0.0 になる。
     """
     base = _prepare_predictions_subset(predictions)
     tw = pd.to_numeric(base["target_win"], errors="coerce").fillna(0).astype(int).eq(1)
@@ -113,7 +166,42 @@ def build_decision_dataset_from_predictions(
     profit = np.where(tw.to_numpy(), (wp - stake_jpy).to_numpy(dtype=np.float64), -stake_jpy)
     roi = profit / float(stake_jpy)
 
-    if pre_race_odds_snapshot is None:
+    if pre_race_odds_snapshot is None and "db_pre_race_odds" in base.columns:
+        n = len(base)
+        dbv = pd.to_numeric(base["db_pre_race_odds"], errors="coerce").to_numpy(dtype=np.float64, copy=False)
+        po = pd.to_numeric(base["odds"], errors="coerce").to_numpy(dtype=np.float64, copy=False)
+        has_db = np.isfinite(dbv) & (dbv > 0.0)
+        if not allow_predictions_odds_fallback and np.any(~has_db):
+            msg = "db_pre_race_odds の欠損/無効行がある (allow_predictions_odds_fallback=false)"
+            raise ValueError(msg)
+        if "db_odds_snapshot_key" in base.columns:
+            keys_low = base["db_odds_snapshot_key"].astype(str).str.strip().str.lower()
+            keys_arr = keys_low.to_numpy(dtype=object, copy=False)
+        else:
+            k = str(_validate_snapshot_key(snapshot_label))
+            keys_arr = np.array([k] * n, dtype=object)
+        if allow_predictions_odds_fallback:
+            pre_race = np.where(has_db, dbv, po)
+            tag_present = np.array(
+                [f"predictions_bundled_{keys_arr[i]}" if has_db[i] else "predictions_odds_fallback" for i in range(n)],
+                dtype=object,
+            )
+        else:
+            pre_race = dbv
+            tag_present = np.array(
+                [f"predictions_bundled_{keys_arr[i]}" for i in range(n)],
+                dtype=object,
+            )
+        pre_race = np.clip(pre_race, 1.0e-6, np.inf)
+        tags = tag_present
+        if "db_minutes_before_snapshot" in base.columns:
+            mins_src = pd.to_numeric(base["db_minutes_before_snapshot"], errors="coerce").to_numpy(
+                dtype=np.float64, copy=False
+            )
+            minutes_out = np.where(has_db, mins_src, np.nan).astype(np.float64)
+        else:
+            minutes_out = np.full(n, np.nan, dtype=np.float64)
+    elif pre_race_odds_snapshot is None:
         pre_race = np.clip(
             pd.to_numeric(base["odds"], errors="coerce").to_numpy(dtype=np.float64, copy=False),
             1.0e-6,
@@ -170,21 +258,29 @@ def build_decision_dataset_from_predictions(
     race_ids_str = base["race_id"].astype(str)
     n_runners_map = race_ids_str.groupby(race_ids_str).transform("count")
 
-    out = pd.DataFrame(
-        {
-            "race_id": race_ids_str,
-            "horse_number": base["horse_number"].astype(int),
-            LAYER1_PROB_PLACEHOLDER: layer1_p,
-            PRE_RACE_ODDS_VALUE_COLUMN: odds_f,
-            PRE_RACE_ODDS_SNAPSHOT_TAG_COLUMN: tags,
-            MINUTES_BEFORE_SNAPSHOT_COLUMN: minutes_out,
-            IMPLIED_PROB_PRE_RACE_COLUMN: implied_prob,
-            CONFIDENCE_GAP_COLUMN: confidence_gap,
-            EXPECTED_VALUE_COLUMN: ev,
-            N_RUNNERS_COLUMN: n_runners_map.astype(int),
-            LABEL_REALIZED_PROFIT_UNITS: profit.astype(np.float64),
-            LABEL_REALIZED_ROI: roi.astype(np.float64),
-        }
-    )
-    ordered = decision_dataset_v0_column_order()
+    rows: dict[str, object] = {
+        "race_id": race_ids_str,
+        "horse_number": base["horse_number"].astype(int),
+        LAYER1_PROB_PLACEHOLDER: layer1_p,
+        PRE_RACE_ODDS_VALUE_COLUMN: odds_f,
+        PRE_RACE_ODDS_SNAPSHOT_TAG_COLUMN: tags,
+        MINUTES_BEFORE_SNAPSHOT_COLUMN: minutes_out,
+        IMPLIED_PROB_PRE_RACE_COLUMN: implied_prob,
+        CONFIDENCE_GAP_COLUMN: confidence_gap,
+        EXPECTED_VALUE_COLUMN: ev,
+        N_RUNNERS_COLUMN: n_runners_map.astype(int),
+        LABEL_REALIZED_PROFIT_UNITS: profit.astype(np.float64),
+        LABEL_REALIZED_ROI: roi.astype(np.float64),
+    }
+    if include_v0_1_extras:
+        o1 = pd.to_numeric(base["odds"], errors="coerce").to_numpy(dtype=np.float64, copy=False)
+        valid = np.isfinite(o1) & (o1 > 0) & np.isfinite(odds_f) & (odds_f > 0.0)
+        log_ratio = np.full(len(base), np.nan, dtype=np.float64)
+        log_ratio[valid] = np.log(o1[valid]) - np.log(odds_f[valid])
+        rows[ODDS_LAYER1_BACKTEST_COLUMN] = o1
+        rows[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN] = log_ratio
+        ordered = decision_dataset_v0_1_column_order()
+    else:
+        ordered = decision_dataset_v0_column_order()
+    out = pd.DataFrame(rows)
     return out[ordered].copy()

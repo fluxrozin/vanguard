@@ -498,6 +498,9 @@ def build_meta_dataset(args: argparse.Namespace) -> tuple[pd.DataFrame, BuildSum
 
     merged = _resolve_runtime_minutes_columns(merged)
 
+    # 出力列は下記ホワイトリストのみ。profitability 出力に同梱されうる
+    # ``db_pre_race_odds`` 等 (Decision/研究 export) は入らない。メタ拡張は
+    # meta_market_column_boundary_20260423.md 別合議。layer1_predictions... §4-3 参照。
     output_cols = [
         "race_id",
         "horse_number",

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import pickle
 from pathlib import Path
 
@@ -9,10 +10,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from vanguard.analysis.decision_contract import LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN
 from vanguard.analysis.decision_scorer import (
     DECISION_RECOMMEND_COLUMN,
     DECISION_SCORE_COLUMN,
     _derive_decision_features,
+    _infer_feature_set_from_model,
     compare_decisions,
     score_predictions,
     score_race_decision,
@@ -65,6 +68,37 @@ class TestDeriveDecisionFeatures:
         features = _derive_decision_features(pred)
         assert list(features["n_runners"]) == [3, 3, 3, 2, 2]
 
+    def test_db_pre_race_drives_implied(self) -> None:
+        """同梱 db がある行は implied が stage1 オッズではなく有効 pre に整合すること."""
+        pred = pd.DataFrame(
+            {
+                "race_id": ["R1"],
+                "horse_number": [1],
+                "pred_proba": [0.5],
+                "odds": [4.0],
+                "db_pre_race_odds": [2.0],
+                "db_minutes_before_snapshot": [20.0],
+            }
+        )
+        features = _derive_decision_features(pred, feature_set="v0")
+        assert features.iloc[0]["implied_prob_pre_race"] == pytest.approx(0.5)
+        assert features.iloc[0]["odds_pre_race"] == pytest.approx(2.0)
+
+    def test_v0_1_adds_log_ratio(self) -> None:
+        pred = pd.DataFrame(
+            {
+                "race_id": ["R1", "R1"],
+                "horse_number": [1, 2],
+                "pred_proba": [0.4, 0.2],
+                "odds": [2.0, 8.0],
+                "db_pre_race_odds": [4.0, float("nan")],
+            }
+        )
+        f0 = _derive_decision_features(pred, feature_set="v0_1")
+        assert LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN in f0.columns
+        assert f0[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN].iloc[0] == pytest.approx(math.log(0.5))
+        assert f0[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN].iloc[1] == pytest.approx(0.0)
+
 
 class TestScorePredictions:
     """score_predictions のテスト."""
@@ -109,6 +143,24 @@ class TestScorePredictions:
         n_bet_low = (scored_low[DECISION_RECOMMEND_COLUMN] == "BET").sum()
         n_bet_high = (scored_high[DECISION_RECOMMEND_COLUMN] == "BET").sum()
         assert n_bet_low >= n_bet_high
+
+    def test_infers_v0_1_eight_feature_model(self, tmp_path: Path) -> None:
+        """8 学習列のモデルで v0.1 導出 → ``score_predictions`` が通る."""
+        from sklearn.linear_model import LogisticRegression
+
+        pred = _make_predictions(20)
+        features = _derive_decision_features(pred, feature_set="v0_1")
+        y = (pred["pred_proba"] > 0.3).astype(int)
+        clf = LogisticRegression(max_iter=200)
+        clf.fit(features, y)
+        assert int(clf.n_features_in_) == 8
+        assert _infer_feature_set_from_model(clf) == "v0_1"
+        model_path = tmp_path / "m8.pkl"
+        with model_path.open("wb") as f:
+            pickle.dump(clf, f)
+        scored = score_predictions(pred, model_path)
+        assert len(scored) == len(pred)
+        assert (scored[DECISION_SCORE_COLUMN] >= 0.0).all() & (scored[DECISION_SCORE_COLUMN] <= 1.0).all()
 
 
 class TestScoreRaceDecision:

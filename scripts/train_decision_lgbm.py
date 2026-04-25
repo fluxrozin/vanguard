@@ -20,6 +20,12 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--split-mode", default="group_race_id", choices=["group_race_id", "stratified_row"])
     p.add_argument("--test-size", type=float, default=0.25)
     p.add_argument("--random-state", type=int, default=42)
+    p.add_argument(
+        "--feature-set",
+        choices=("v0", "v0_1"),
+        default="v0",
+        help="v0: 従来7特徴。v0_1: log_odds_layer1_over_pre_race_db を追加 (対応する Decision CSV 必須)",
+    )
     return p.parse_args()
 
 
@@ -35,6 +41,7 @@ def main() -> None:
         random_state=args.random_state,
         split_mode=args.split_mode,
         model_output_path=args.model_output_path,
+        feature_set=args.feature_set,
     )
     payload = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     if args.metrics_path:
