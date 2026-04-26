@@ -77,9 +77,7 @@ def _infer_feature_set_from_model(model: object) -> str:
     raise ValueError(msg)
 
 
-def _derive_decision_features(
-    predictions: pd.DataFrame, *, feature_set: str = "v0"
-) -> pd.DataFrame:
+def _derive_decision_features(predictions: pd.DataFrame, *, feature_set: str = "v0") -> pd.DataFrame:
     """predictions から Decision 特徴量を算出する.
 
     ``pred_proba`` と ``odds`` が最低限必要。``db_pre_race_odds`` があれば
@@ -105,9 +103,9 @@ def _derive_decision_features(
     if "db_pre_race_odds" in predictions.columns and "db_minutes_before_snapshot" in predictions.columns:
         dbv = pd.to_numeric(predictions["db_pre_race_odds"], errors="coerce").to_numpy(dtype=np.float64, copy=False)
         has_db = np.isfinite(dbv) & (dbv > 0.0)
-        mins_from_db = pd.to_numeric(
-            predictions["db_minutes_before_snapshot"], errors="coerce"
-        ).to_numpy(dtype=np.float64, copy=False)
+        mins_from_db = pd.to_numeric(predictions["db_minutes_before_snapshot"], errors="coerce").to_numpy(
+            dtype=np.float64, copy=False
+        )
         minutes_out = np.where(has_db, mins_from_db, 0.0)
     elif "minutes_before_snapshot" in predictions.columns:
         minutes_out = (

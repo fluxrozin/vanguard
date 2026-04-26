@@ -2,37 +2,36 @@
 """P4-4 本番近似: `profitability_runner` の predictions.csv を日付分割し 8 券種 portfolio_simulator を回す.
 
 `simulate_windows` に渡す 2 窓は `race_date` の前後で同一 CSV を機械分割する (ラベルは `p44_early` / `p44_late`)。
-`artifacts/portfolio_opt/best_portfolio_config.toml` を読めれば重み・閾値に用いる (未知キーは無視)。
+`--params-toml` には重み・閾値を与える; 予算は
+`configs/portfolio/budget_profile_5000_180000.toml` を `load_params_from_toml` がマージする。
 
 Examples:
     uv run python scripts/run_p44_portfolio_from_predictions.py \\
       --predictions artifacts/backtest/unified_opt_best_t67_fsd21/20260407-194411/predictions.csv \\
       --output-dir artifacts/portfolio_opt/p44_proxy/unified_opt_best_t67_fsd21
+
+    # L1 (run_t2_8_l1) と候補条件を揃える
+    # (既定: DB 枠番付帯; --no-enrich-bracket-from-db)
+    # 旧 800/21000 円枠: --budget-profile-toml configs/portfolio/budget_profile_800_21000.toml
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import tomllib
 from pathlib import Path
 
 import pandas as pd
 import structlog
 
 from vanguard.analysis.bet_type_calibrator import load_calibrators
-from vanguard.analysis.data_loader import load_quinella_bracket_odds_for_prediction_csvs
-from vanguard.analysis.portfolio_simulator import PortfolioParams, save_results, simulate_windows
+from vanguard.analysis.data_loader import (
+    load_quinella_bracket_odds_for_prediction_csvs,
+    merge_bracket_numbers_into_predictions_dataframe,
+)
+from vanguard.analysis.portfolio_simulator import PortfolioParams, load_params_from_toml, save_results, simulate_windows
 
 logger = structlog.get_logger()
-
-
-def _params_from_toml(path: Path) -> PortfolioParams:
-    with path.open("rb") as f:
-        raw = tomllib.load(f)
-    allowed = set(PortfolioParams.model_fields)
-    filtered = {k: v for k, v in raw.items() if k in allowed}
-    return PortfolioParams(**filtered)
 
 
 def main() -> None:
@@ -52,6 +51,17 @@ def main() -> None:
         help="券種キャリブレータ (show 等)。無ければフォールバック",
     )
     parser.add_argument("--repo-root", type=Path, default=Path("."))
+    parser.add_argument(
+        "--no-enrich-bracket-from-db",
+        action="store_true",
+        help="DB から bracket_number を付帯しない (L1 `run_t2_8` と候補条件を揃えない)",
+    )
+    parser.add_argument(
+        "--budget-profile-toml",
+        type=Path,
+        default=None,
+        help="予算系キーの上書き元 TOML (省略時は configs/portfolio/budget_profile_5000_180000.toml)",
+    )
     args = parser.parse_args()
     root = args.repo_root.resolve()
     pred_path = args.predictions if args.predictions.is_absolute() else root / args.predictions
@@ -63,10 +73,21 @@ def main() -> None:
         msg = f"predictions が見つからない: {pred_path}"
         raise FileNotFoundError(msg)
 
-    params = _params_from_toml(params_path) if params_path.is_file() else PortfolioParams()
+    if params_path.is_file():
+        params = load_params_from_toml(
+            params_path,
+            budget_profile_path=args.budget_profile_toml,
+        )
+    else:
+        params = PortfolioParams()
     calibrators = load_calibrators(models_dir)
 
     df = pd.read_csv(pred_path)
+    if not args.no_enrich_bracket_from_db:
+        try:
+            df = merge_bracket_numbers_into_predictions_dataframe(df, statement_timeout_ms=300_000)
+        except Exception:
+            logger.warning("枠番付帯に失敗。列なしのまま継続", exc_info=True)
     df["race_date"] = pd.to_datetime(df["race_date"], errors="coerce")
     df = df.dropna(subset=["race_date"])
     split = pd.Timestamp(args.split_date)
@@ -106,6 +127,7 @@ def main() -> None:
         "n_rows_early": len(early_df),
         "n_rows_late": len(late_df),
         "params_toml": str(params_path.resolve()) if params_path.is_file() else None,
+        "enrich_bracket_from_db": (not args.no_enrich_bracket_from_db),
     }
     (out_root / "p44_portfolio_proxy_meta.json").write_text(
         json.dumps(meta, ensure_ascii=False, indent=2),

@@ -5,6 +5,7 @@
 - [1. 文書の目的](#1-文書の目的)
 - [2. モデル運用規約](#2-モデル運用規約)
 - [3. 評価指標](#3-評価指標)
+  - [3.3 ポートフォリオの 3% ストレスと Stage1 のスリッページ](#33-ポートフォリオの-3-ストレスと-stage1-のスリッページ)
 - [4. 特徴量辞書](#4-特徴量辞書)
 - [5. テキスト特徴量規約](#5-テキスト特徴量規約)
 - [6. 研究トラック管理](#6-研究トラック管理)
@@ -53,6 +54,12 @@
 - `rollback_reason`
 - `no_bet_rate`
 - runtime 補正監査（`runtime_minute_bucket`, `late_ratio`）
+
+### 3.3 ポートフォリオの 3% ストレスと Stage1 のスリッページ
+
+**別物として扱うこと**。`profitability_runner` の Stage1 グリッド（例: `odds_slippage_rates = [0.03]`）は、オフライン評価における**オッズ水準の一律控除**（候補チケットの EV 計算・採否に入る仮定）である。一方、`portfolio_simulator` の `_settle_tickets` が付与する **`payout_slip_3pct` / `profit_slip_3pct`** および L2a の **`roi_slippage_3pct_b`**（`future-work-track.md` §4.4.2.2・[`p42` §5.1.2](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md)）は、**約定後の払戻に対する 3% のストレス**（券種KPI・合議ゲート用）である。数値を突き合わせるときは列名と証跡節を明示し、Stage1 の 3% とポートフォリオ厳密 slip の 3% を混同しないこと。
+
+**CI との対応**: 上記 L2a 系ゲート（`roi_slippage_3pct` を含む）の回帰は `uv run task t2-8-l2a-gate-check-ci`（リポジトリ内の凍結 `portfolio_bets.csv.gz`）で行う。
 
 ## 4. 特徴量辞書
 

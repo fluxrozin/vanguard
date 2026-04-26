@@ -2,11 +2,24 @@
 
 PuLP + CBC ソルバで、ERI 最大化 + 予算制約の厳密最適化を行う。
 貪欲法のフォールバックも内包する。
+
+L2c 系: 券別最小購入 (円) は `PortfolioParams.milp_min_spend_jpy_by_bet_type` 。
+候補行がある券種かつ 0 < floor <= type_cap のときのみ下限制約を掛ける。
+- **hard**: 合計購入円 >= floor
+- **soft**: 合計購入円 + slack >= floor 、目的から `milp_min_spend_soft_penalty_per_yen * slack` を減算
+- `milp_min_spend_mode` が hard かつ最適化不可のとき、
+  `milp_on_hard_infeasible_try_soft` が真なら **1 度だけ** soft で再解する
+
+**運用 (2026-04-26)**: ソルバは CBC。時間上限 `milp_cbc_time_limit_sec` 。失敗・非最適は貪欲へ
+フォールバック。L2 ゲートの `roi_slippage_3pct` は `portfolio_metrics` 側 (本モジュール外)。
+
+単体レース用 MILP (`single_race_optimizer` 等) とは目的・制約が異なる。週次 P2-7.1
+試行手順は `docs/analysis/evidence/step5_shadow_milp_audit_20260416.md` を正本とする。
 """
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import structlog
 
@@ -14,11 +27,23 @@ from vanguard.analysis.portfolio_simulator import ALL_BET_TYPES as _MILP_BET_TYP
 
 if TYPE_CHECKING:
     import pandas as pd
+    import pulp
 
     from vanguard.analysis.portfolio_simulator import BetType, PortfolioParams
     from vanguard.models.prediction import PredictionTicket
 
 logger = structlog.get_logger()
+
+_MinpFloor = Literal["hard", "soft"]
+
+
+def _cbc_time_limit_sec(params: PortfolioParams) -> int:
+    t = float(params.milp_cbc_time_limit_sec)
+    return int(max(1, min(300, round(t))))
+
+
+def _any_milp_floor_configured(params: PortfolioParams) -> bool:
+    return any(int(v) > 0 for v in params.milp_min_spend_jpy_by_bet_type.values())
 
 
 def select_tickets_milp(
@@ -36,9 +61,15 @@ def select_tickets_milp(
         return candidates
 
     try:
-        result = _solve_milp_dataframe(candidates, params)
+        mode: _MinpFloor = params.milp_min_spend_mode
+        result = _solve_milp_dataframe(candidates, params, min_floor_mode=mode)
         if result is not None:
             return result
+        if mode == "hard" and params.milp_on_hard_infeasible_try_soft and _any_milp_floor_configured(params):
+            logger.info("MILP 最適化が不可、ソフト下限で再試行")
+            result = _solve_milp_dataframe(candidates, params, min_floor_mode="soft")
+            if result is not None:
+                return result
     except Exception:
         logger.warning("MILP ソルバが失敗、貪欲法にフォールバック", exc_info=True)
 
@@ -62,14 +93,27 @@ def select_tickets_milp_api(
         return []
 
     try:
+        mode: _MinpFloor = params.milp_min_spend_mode
         result = _solve_milp_tickets(
             candidates,
             params=params,
             total_budget_override=total_budget_override,
             max_tickets_by_type_override=max_tickets_by_type_override,
+            min_floor_mode=mode,
         )
         if result is not None:
             return result
+        if mode == "hard" and params.milp_on_hard_infeasible_try_soft and _any_milp_floor_configured(params):
+            logger.info("MILP (API) 最適化が不可、ソフト下限で再試行")
+            result = _solve_milp_tickets(
+                candidates,
+                params=params,
+                total_budget_override=total_budget_override,
+                max_tickets_by_type_override=max_tickets_by_type_override,
+                min_floor_mode="soft",
+            )
+            if result is not None:
+                return result
     except Exception:
         logger.warning("MILP ソルバが失敗、貪欲法にフォールバック", exc_info=True)
 
@@ -86,6 +130,8 @@ def select_tickets_milp_api(
 def _solve_milp_dataframe(
     candidates: pd.DataFrame,
     params: PortfolioParams,
+    *,
+    min_floor_mode: _MinpFloor,
 ) -> pd.DataFrame | None:
     """DataFrame ベースの MILP ソルバ (シミュレータ用)."""
     import pulp
@@ -105,11 +151,13 @@ def _solve_milp_dataframe(
     x = [pulp.LpVariable(f"x_{i}", cat="Binary") for i in idx]
     y = [pulp.LpVariable(f"y_{i}", lowBound=0, cat="Integer") for i in idx]
 
-    prob += pulp.lpSum(y[i] * ev_vals[i] for i in idx)
-
-    prob += pulp.lpSum(y[i] * 100 for i in idx) <= params.max_bet_per_race
-
+    obj = pulp.lpSum(y[i] * ev_vals[i] for i in idx)
+    use_soft = min_floor_mode == "soft"
+    penalty = float(params.milp_min_spend_soft_penalty_per_yen)
     bet_types_col = candidates["bet_type"].tolist()
+    min_spend = params.milp_min_spend_jpy_by_bet_type
+    slacks: list[pulp.LpVariable] = []
+
     for bt in _MILP_BET_TYPE_ORDER:
         bt_indices = [i for i in idx if bet_types_col[i] == bt]
         if not bt_indices:
@@ -118,12 +166,27 @@ def _solve_milp_dataframe(
         type_cap = int(params.max_bet_per_race * w)
         prob += pulp.lpSum(x[i] for i in bt_indices) <= params.max_tickets_per_race_per_type
         prob += pulp.lpSum(y[i] * 100 for i in bt_indices) <= type_cap
+        floor_yen = int(min_spend.get(bt, 0))
+        if floor_yen > 0 and type_cap > 0 and floor_yen <= type_cap:
+            line = pulp.lpSum(y[i] * 100 for i in bt_indices)
+            if use_soft and penalty > 0.0:
+                sbt = pulp.LpVariable(f"smin_{bt}", lowBound=0, cat="Continuous")
+                slacks.append(sbt)
+                prob += line + sbt >= floor_yen
+            else:
+                prob += line >= floor_yen
+    if use_soft and slacks and penalty > 0.0:
+        obj += -penalty * pulp.lpSum(s for s in slacks)
+
+    prob += obj
+    prob += pulp.lpSum(y[i] * 100 for i in idx) <= params.max_bet_per_race
 
     for i in idx:
         prob += y[i] >= x[i]
         prob += y[i] * 100 <= params.max_bet_per_race * x[i]
 
-    status = prob.solve(pulp.PULP_CBC_CMD(msg=0, timeLimit=5))
+    tlim = _cbc_time_limit_sec(params)
+    status = prob.solve(pulp.PULP_CBC_CMD(msg=0, timeLimit=tlim))
     if status != pulp.constants.LpStatusOptimal:
         logger.warning("MILP 最適解なし", status=pulp.LpStatus[status])
         return None
@@ -145,6 +208,7 @@ def _solve_milp_tickets(
     params: PortfolioParams,
     total_budget_override: int | None = None,
     max_tickets_by_type_override: dict[BetType, int] | None = None,
+    min_floor_mode: _MinpFloor = "hard",
 ) -> list[PredictionTicket] | None:
     """PredictionTicket リストベースの MILP ソルバ (API 用)."""
     import pulp
@@ -159,14 +223,15 @@ def _solve_milp_tickets(
     max_per_type_base = params.max_tickets_per_race_per_type
     weights = _normalize_weights(params)
     idx = list(range(n))
+    use_soft = min_floor_mode == "soft"
+    penalty = float(params.milp_min_spend_soft_penalty_per_yen)
+    min_spend = params.milp_min_spend_jpy_by_bet_type
+    slacks: list[pulp.LpVariable] = []
 
     prob = pulp.LpProblem("api_ticket_selection", pulp.LpMaximize)
 
     x = [pulp.LpVariable(f"x_{i}", cat="Binary") for i in idx]
-
-    prob += pulp.lpSum(x[i] * (candidates[i].expected_return_index - 1.0) for i in idx)
-
-    prob += pulp.lpSum(x[i] * candidates[i].recommended_bet_unit for i in idx) <= budget
+    obj = pulp.lpSum(x[i] * (candidates[i].expected_return_index - 1.0) for i in idx)
 
     for bt in _MILP_BET_TYPE_ORDER:
         bt_indices = [i for i in idx if candidates[i].bet_type == bt]
@@ -178,9 +243,24 @@ def _solve_milp_tickets(
         w = weights.get(bt, 0.0)
         type_cap = int(budget * w)
         prob += pulp.lpSum(x[i] for i in bt_indices) <= max_tickets
-        prob += pulp.lpSum(x[i] * candidates[i].recommended_bet_unit for i in bt_indices) <= type_cap
+        line = pulp.lpSum(x[i] * candidates[i].recommended_bet_unit for i in bt_indices)
+        prob += line <= type_cap
+        floor_yen = int(min_spend.get(bt, 0))
+        if floor_yen > 0 and type_cap > 0 and floor_yen <= type_cap:
+            if use_soft and penalty > 0.0:
+                sbt = pulp.LpVariable(f"api_smin_{bt}", lowBound=0, cat="Continuous")
+                slacks.append(sbt)
+                prob += line + sbt >= floor_yen
+            else:
+                prob += line >= floor_yen
+    if use_soft and slacks and penalty > 0.0:
+        obj += -penalty * pulp.lpSum(s for s in slacks)
+    prob += obj
 
-    status = prob.solve(pulp.PULP_CBC_CMD(msg=0, timeLimit=5))
+    prob += pulp.lpSum(x[i] * candidates[i].recommended_bet_unit for i in idx) <= budget
+
+    tlim = _cbc_time_limit_sec(params)
+    status = prob.solve(pulp.PULP_CBC_CMD(msg=0, timeLimit=tlim))
     if status != pulp.constants.LpStatusOptimal:
         logger.warning("MILP (API) 最適解なし", status=pulp.LpStatus[status])
         return None

@@ -2168,10 +2168,23 @@ def test_load_params_from_toml(tmp_path: Path) -> None:
         "skip_if_feature_missing_rate_gt = 0.3, min_race_ev = 0.0, min_confidence_gap = 0.03}\n",
         encoding="utf-8",
     )
-    params = load_params_from_toml(toml_path)
+    params = load_params_from_toml(toml_path, use_default_budget_profile=False)
     assert abs(params.w_win - 0.6) < 1e-9
     assert params.fixed_bet_amount == 300
     assert abs(params.no_bet.skip_if_odds_drop_gt - 0.1) < 1e-9
+
+
+def test_load_params_from_toml_milp_min_spend_jpy_by_bet_type(tmp_path: Path) -> None:
+    """L2c: [milp_min_spend_jpy_by_bet_type] を TOML から読めること (予算正本とマージしない単体)。"""
+    from vanguard.analysis.portfolio_simulator import load_params_from_toml
+
+    toml_path = tmp_path / "min_spend.toml"
+    toml_path.write_text(
+        "w_win = 0.5\nw_show = 0.5\n\n[milp_min_spend_jpy_by_bet_type]\nshow = 200\ntrio = 100\n",
+        encoding="utf-8",
+    )
+    p = load_params_from_toml(toml_path, use_default_budget_profile=False)
+    assert p.milp_min_spend_jpy_by_bet_type == {"show": 200, "trio": 100}
 
 
 def test_flatten_metrics_by_bet_type_produces_correct_columns() -> None:

@@ -1,0 +1,11 @@
+# ポートフォリオ予算プロファイル (レース 800 円 / 日 21000 円 系・L2a 旧枠再現用)
+# `load_params_from_toml(..., budget_profile_path=...)` から `best_portfolio_config.toml` とマージする
+max_bet_per_race = 800
+max_bet_per_day = 21000
+max_tickets_per_race_per_type = 4
+fixed_bet_amount = 240
+staking_mode = "fixed"
+kelly_fraction = 0.25
+kelly_bankroll = 100000
+kelly_max_bet_per_ticket = 1000
+grade_special = { enabled = true, target_grade_cds = ["A", "B", "C", "D"], relaxable_no_bet_reasons = ["min_race_ev", "min_confidence_gap"], bet_amount_multiplier = 1.25, max_bet_per_ticket_grade = 150, max_bet_per_race_grade = 300, max_bet_per_day_grade = 900, grade_budget_ratio_per_day = 0.15 }

@@ -89,9 +89,7 @@ def test_phase_a_r_d_smoke_main_stubs_and_json_ok(tmp_path: Path, monkeypatch: p
     assert (outd / "decision_v0_bundled.csv").is_file()
 
 
-def test_phase_a_r_d_smoke_includes_v0_1_stubs_and_json(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_phase_a_r_d_smoke_includes_v0_1_stubs_and_json(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     mod = _load_phase_a_module()
     monkeypatch.setattr(
         mod,
@@ -120,9 +118,7 @@ def test_phase_a_r_d_smoke_includes_v0_1_stubs_and_json(
     assert (outd / "decision_v0_1_bundled.csv").is_file()
 
 
-def test_phase_a_r_d_smoke_lgbm_shadow_mocks_lgbm(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_phase_a_r_d_smoke_lgbm_shadow_mocks_lgbm(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """LGBM 学習を置換し、Phase B 分岐が例外なく通る (CI で LightGBM 必須にしない)."""
     mod = _load_phase_a_module()
     monkeypatch.setattr(
@@ -133,8 +129,8 @@ def test_phase_a_r_d_smoke_lgbm_shadow_mocks_lgbm(
 
     def _train_stub(_df: pd.DataFrame, **kwargs: object) -> dict[str, object]:
         p = kwargs.get("model_output_path")
-        if p is not None:
-            Path(p).write_bytes(b"")
+        if isinstance(p, Path):
+            p.write_bytes(b"")
         return {"status": "ok"}
 
     def _score_stub(

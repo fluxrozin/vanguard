@@ -1,0 +1,12 @@
+# ポートフォリオ予算の正本 (レース 5000 円 / 日 180000 円 系)
+# 実験 TOML は本ファイルのキーと重複してはならない (load_params_from_toml が上書きする)
+# 上書き対象: max_bet_* 日次, 券種枠, 1 点あたり固定, ケリー上限, 重賞特例
+max_bet_per_race = 5000
+max_bet_per_day = 180000
+max_tickets_per_race_per_type = 5
+fixed_bet_amount = 1500
+staking_mode = "fixed"
+kelly_fraction = 0.25
+kelly_bankroll = 857000
+kelly_max_bet_per_ticket = 5000
+grade_special = { enabled = true, target_grade_cds = ["A", "B", "C", "D"], relaxable_no_bet_reasons = ["min_race_ev", "min_confidence_gap"], bet_amount_multiplier = 1.25, max_bet_per_ticket_grade = 938, max_bet_per_race_grade = 1875, max_bet_per_day_grade = 7714, grade_budget_ratio_per_day = 0.15 }

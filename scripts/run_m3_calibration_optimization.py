@@ -231,7 +231,7 @@ def _run_legacy_compare(
     base_config: Path,
     output_dir: Path,
 ) -> None:
-    base_params = load_params_from_toml(base_config)
+    base_params = load_params_from_toml(base_config, use_default_budget_profile=False)
     legacy_params = _legacy_equivalent_params(base_params)
     window_to_path = {"2024_2025": input_2024, "2023_2024": input_2023}
     qb_odds_df = None

@@ -50,8 +50,8 @@
 - Decision 行スキーマ: `src/vanguard/analysis/decision_contract.py`
 - Decision v0 組み立て: `src/vanguard/analysis/decision_dataset.py`、`scripts/build_decision_dataset.py`
 - Decision 学習スタブ: `src/vanguard/analysis/decision_stub_train.py`、`scripts/train_decision_stub.py`（`analysis:train-decision-stub`）
-- Decision LightGBM 学習: `src/vanguard/analysis/decision_train.py`（`analysis:train-decision-lgbm`、``--feature-set v0_1``）
-- Shadow 推論（`predictions` → ``decision_score``）: `src/vanguard/analysis/decision_scorer.py`、`scripts/score_decision_predictions.py`（`analysis:score-decision-predictions`、学習列数で v0 / v0.1 自動、同梱 `db_pre_race_odds` を特徴に反映）
+- Decision LightGBM 学習: `src/vanguard/analysis/decision_train.py`（`analysis:train-decision-lgbm`、`--feature-set v0_1`）
+- Shadow 推論（`predictions` → `decision_score`）: `src/vanguard/analysis/decision_scorer.py`、`scripts/score_decision_predictions.py`（`analysis:score-decision-predictions`、学習列数で v0 / v0.1 自動、同梱 `db_pre_race_odds` を特徴に反映）
 - Layer1 純粋参照 TOML: `configs/backtest/layer1_pure_lane_reference.toml`
 - Meta 市場列境界: [`meta_market_column_boundary_20260423.md`](meta_market_column_boundary_20260423.md)
 
@@ -126,21 +126,21 @@ uv run task analysis:score-decision-predictions -- \
 
 ## 7. 改訂履歴
 
-| 日付       | 内容                                                                     |
-| ---------- | ------------------------------------------------------------------------ |
-| 2026-04-23 | 初版（契約表・ギャップ・次ステップ、Layer1 純粋のコード索引）            |
-| 2026-04-23 | §4・§5 に `decision_contract`・スキーマ CLI・参照 TOML を反映            |
-| 2026-04-23 | §4 手順更新、`decision_dataset`・§6 コマンド例追加                       |
-| 2026-04-23 | §1 Decision 行を v0 実装反映、`predictions` ビルド完了に合わせ §4 整理   |
-| 2026-04-23 | `load_odds_snapshot` 結合・CLI `--join-odds-snapshot`・§6 例を追加       |
-| 2026-04-23 | §4 項 4 を Meta チェックリスト正本へ差し替え、§5 にリンク追加            |
-| 2026-04-23 | §1 Decision 行: `minutes_before_snapshot` 監査列（スナップ結合時）を追記 |
-| 2026-04-23 | §4 に学習スタブ完了項、§5 に `decision_stub_train` リンク、項番繰り下げ  |
-| 2026-04-23 | §6: Decision スタブの `group_race_id` 既定分割の注記                     |
-| 2026-04-23 | §3: DB なしでの Decision 鎖 smoke の注記（純粋レーン R1 は別途）         |
-| 2026-04-25 | §5 に `layer1_pure_banned_inventory_alignment_20260425` へのリンク追加   |
-| 2026-04-25 | §4/§6: Decision v0.1 列（`--include-v0-1-extras` / `--feature-set v0_1`）の実装反映 |
+| 日付       | 内容                                                                                   |
+| ---------- | -------------------------------------------------------------------------------------- |
+| 2026-04-23 | 初版（契約表・ギャップ・次ステップ、Layer1 純粋のコード索引）                          |
+| 2026-04-23 | §4・§5 に `decision_contract`・スキーマ CLI・参照 TOML を反映                          |
+| 2026-04-23 | §4 手順更新、`decision_dataset`・§6 コマンド例追加                                     |
+| 2026-04-23 | §1 Decision 行を v0 実装反映、`predictions` ビルド完了に合わせ §4 整理                 |
+| 2026-04-23 | `load_odds_snapshot` 結合・CLI `--join-odds-snapshot`・§6 例を追加                     |
+| 2026-04-23 | §4 項 4 を Meta チェックリスト正本へ差し替え、§5 にリンク追加                          |
+| 2026-04-23 | §1 Decision 行: `minutes_before_snapshot` 監査列（スナップ結合時）を追記               |
+| 2026-04-23 | §4 に学習スタブ完了項、§5 に `decision_stub_train` リンク、項番繰り下げ                |
+| 2026-04-23 | §6: Decision スタブの `group_race_id` 既定分割の注記                                   |
+| 2026-04-23 | §3: DB なしでの Decision 鎖 smoke の注記（純粋レーン R1 は別途）                       |
+| 2026-04-25 | §5 に `layer1_pure_banned_inventory_alignment_20260425` へのリンク追加                 |
+| 2026-04-25 | §4/§6: Decision v0.1 列（`--include-v0-1-extras` / `--feature-set v0_1`）の実装反映    |
 | 2026-04-26 | §6: `analysis:train-decision-lgbm` の `--feature-set v0_1` 例（`decision_train` 配線） |
-| 2026-04-26 | §5: `decision_scorer`（v0.1 スコア・`db_*` 整合）を追記 |
+| 2026-04-26 | §5: `decision_scorer`（v0.1 スコア・`db_*` 整合）を追記                                |
 | 2026-04-26 | §6: `analysis:score-decision-predictions`（`score_decision_predictions.py`）コマンド例 |
-| 2026-04-26 | §5: 仕様リンクに `layer1-decision-layer-spec` **§2.1**（v0 / v0.1 行）を追記 |
+| 2026-04-26 | §5: 仕様リンクに `layer1-decision-layer-spec` **§2.1**（v0 / v0.1 行）を追記           |

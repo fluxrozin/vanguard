@@ -7,12 +7,12 @@ import json
 import math
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal, cast
+from typing import TYPE_CHECKING, Final, Literal, cast
 
 import numpy as np
 import pandas as pd
 import structlog
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from vanguard.analysis.metrics_utils import compute_drawdown, compute_sharpe_ratio
 from vanguard.analysis.pandas_datetime import as_normalized_timestamp
@@ -34,6 +34,10 @@ ALL_BET_TYPES: tuple[BetType, ...] = (
     "trio",
     "trifecta",
 )
+
+# L2 収益ゲート用: 的中時の払戻オッズを `odds_adj` から**追加で**この率だけ悪化させたストレス。
+# (`profitability_runner` の rolling が用いる「EV 計算スリッページ率 0.03」とは別経路の定義である)
+L2_SETTLEMENT_EXTRA_SLIPPAGE_STRESS_RATE: Final[float] = 0.03
 
 
 class NoBetConfig(BaseModel):
@@ -197,6 +201,28 @@ class PortfolioParams(BaseModel):
     tau_trio: float = 0.0
     tau_trifecta: float = 0.0
     use_robust_ev: bool = False
+    # 複勝オッズ推定が校正器の 1.1 最小フロアに張り付く場合、win 一次式へ差し替える (8 券種 L1 比較用)
+    use_linear_show_odds_when_floored: bool = False
+    # Phase C: 券別最小購入 (円)。L2c 探索枠。候補が無い券種には掛けない。0 未満は不可。floor>type_cap 等は
+    # 当該券の下限制約を加えない。MILP 不可行なら従来どおり貪欲へフォールバック
+    milp_min_spend_jpy_by_bet_type: dict[BetType, int] = Field(default_factory=dict)
+    # hard: 合計購入円 >= floor を等式最適 (不可なら 2 段目へ)。soft: スラック+ペナルティ
+    milp_min_spend_mode: Literal["hard", "soft"] = "hard"
+    # 硬下限のみで行問題が空のとき、1 度だけ soft で再解する
+    milp_on_hard_infeasible_try_soft: bool = True
+    # soft: 1 円短かけあたり目的から減算 (ev スケールに合わせ小さめにとる)
+    milp_min_spend_soft_penalty_per_yen: float = Field(default=0.0001, ge=0.0)
+    # PuLP (CBC) 時間上限 (秒)
+    milp_cbc_time_limit_sec: float = Field(default=5.0, ge=0.5, le=300.0)
+
+    @field_validator("milp_min_spend_jpy_by_bet_type", mode="after")
+    @classmethod
+    def _milp_mins_non_negative(cls, v: dict[BetType, int]) -> dict[BetType, int]:
+        for _bt, jpy in v.items():
+            if jpy < 0:
+                msg = "milp_min_spend_jpy_by_bet_type の各値は 0 以上である"
+                raise ValueError(msg)
+        return v
 
 
 @dataclass(frozen=True)
@@ -303,18 +329,26 @@ def _build_single_candidates(
     else:
         from vanguard.analysis.bet_type_calibrator import predict_show_odds, predict_show_probability
 
-        out["p_hit"] = predict_show_probability(
+        p_hit_arr = predict_show_probability(
             calibrators,
             out["pred_proba"].values,
             fallback_multiplier=params.show_prob_multiplier,
             fallback_cap=params.show_prob_cap,
         )
-        out["odds_raw"] = predict_show_odds(
+        p_show_odds = predict_show_odds(
             calibrators,
             out["odds"].values,
             fallback_slope=params.show_odds_slope,
             fallback_intercept=params.show_odds_intercept,
         )
+        p_show_odds = np.atleast_1d(np.asarray(p_show_odds, dtype=np.float64))
+        o_win = out["odds"].to_numpy(dtype=np.float64, copy=False)
+        if params.use_linear_show_odds_when_floored and p_show_odds.size == o_win.size:
+            linear = np.maximum(1.1, o_win * float(params.show_odds_slope) + float(params.show_odds_intercept))
+            floored = p_show_odds <= 1.1001
+            p_show_odds = np.where(floored, linear, p_show_odds)
+        out["p_hit"] = p_hit_arr
+        out["odds_raw"] = p_show_odds
         out["ev_threshold"] = params.ev_threshold_show
         out = out[(out["odds_raw"] >= params.min_odds_show) & (out["odds_raw"] <= params.max_odds_show)]
         out["is_hit"] = (out["post_final_position"] <= 3).astype(int)
@@ -1083,8 +1117,12 @@ def _settle_tickets(tickets: pd.DataFrame) -> pd.DataFrame:
     if tickets.empty:
         return tickets
     out = tickets.copy()
-    out["payout"] = np.where(out["is_hit"] == 1, out["odds_adj"] * out["bet_amount"], 0.0)
+    slip = L2_SETTLEMENT_EXTRA_SLIPPAGE_STRESS_RATE
+    hit = out["is_hit"] == 1
+    out["payout"] = np.where(hit, out["odds_adj"] * out["bet_amount"], 0.0)
     out["profit"] = out["payout"] - out["bet_amount"]
+    out["payout_slip_3pct"] = np.where(hit, out["odds_adj"] * (1.0 - slip) * out["bet_amount"], 0.0)
+    out["profit_slip_3pct"] = out["payout_slip_3pct"] - out["bet_amount"]
     return out
 
 
@@ -1368,8 +1406,9 @@ def simulate_window(
 
     total_bet = int(tickets["bet_amount"].sum()) if not tickets.empty else 0
     total_return = int(tickets["payout"].sum()) if not tickets.empty else 0
+    total_return_slip = int(tickets["payout_slip_3pct"].sum()) if not tickets.empty else 0
     total_profit = total_return - total_bet
-    roi = total_return / total_bet if total_bet > 0 else 0.0
+    roi_slip = total_return_slip / total_bet if total_bet > 0 else 0.0
     max_dd = (
         compute_drawdown(daily_summary["profit_sum"], initial_capital=100_000.0) if not daily_summary.empty else 0.0
     )
@@ -1381,7 +1420,7 @@ def simulate_window(
     turnover = total_bet / 100_000.0
 
     metrics = SimulationMetrics(
-        roi_slippage_3pct=float(roi),
+        roi_slippage_3pct=float(roi_slip),
         max_drawdown=float(max_dd),
         sharpe_ratio=float(sharpe),
         n_bets=len(tickets),
@@ -1477,7 +1516,7 @@ def compute_metrics_by_bet_type(tickets: pd.DataFrame) -> dict[str, dict[str, fl
         total_bet = int(group["bet_amount"].sum())
         total_return = int(group["payout"].sum())
         total_profit = total_return - total_bet
-        result[str(bet_type)] = {
+        entry: dict[str, float | int] = {
             "n_bets": n_bets,
             "n_hits": n_hits,
             "hit_rate": float(n_hits / n_bets) if n_bets > 0 else 0.0,
@@ -1486,16 +1525,63 @@ def compute_metrics_by_bet_type(tickets: pd.DataFrame) -> dict[str, dict[str, fl
             "total_profit": total_profit,
             "roi": float(total_return / total_bet) if total_bet > 0 else 0.0,
         }
+        if "payout_slip_3pct" in group.columns:
+            trs = int(pd.to_numeric(group["payout_slip_3pct"], errors="coerce").fillna(0.0).sum())
+            entry["roi_slippage_3pct"] = float(trs / total_bet) if total_bet > 0 else 0.0
+        result[str(bet_type)] = entry
     return result
 
 
-def load_params_from_toml(path: Path) -> PortfolioParams:
-    """TOML 設定ファイルから PortfolioParams をロードする."""
+def load_params_from_toml(
+    path: Path,
+    *,
+    use_default_budget_profile: bool = True,
+    budget_profile_path: Path | None = None,
+) -> PortfolioParams:
+    """TOML 設定から PortfolioParams をロードする.
+
+    ``use_default_budget_profile`` が真で予算正本
+    (``configs/portfolio/budget_profile_5000_180000.toml``) が存在するとき、
+    同ファイルの予算系キーが *path* より優先され、*path* に重複した行があっても
+    予算正本の値に置き換えられる
+    (「実験用」TOML は重み・閾値等のみを記述する方針とする) 。
+
+    ``budget_profile_path`` を指定すると、そのファイルを予算正本として *path* と
+    マージする (旧 800/21000 円枠の再現等)。指定時は ``use_default_budget_profile`` を
+    無視して**常に**マージする。
+
+    L2c: ``[milp_min_spend_jpy_by_bet_type]`` および ``milp_min_spend_mode`` 等
+    (MILP 週辺) を実験 TOML に書くとマージ後に ``PortfolioParams`` へ入る
+    (予算正本側に同名キーは無い) 。
+
+    日次・重賞枠等が本流と異なる TOML (M3 枝など) では
+    ``use_default_budget_profile=False`` とし、単一ファイルとする。
+    """
     import tomllib
 
-    with path.open("rb") as f:
-        data = tomllib.load(f)
-    return PortfolioParams(**data)
+    from vanguard.analysis.portfolio_toml import budget_profile_toml_path, load_toml_merged
+
+    if budget_profile_path is not None:
+        bpath = Path(budget_profile_path).resolve()
+        if not bpath.is_file():
+            msg = f"予算プロファイル TOML が無い: {bpath}"
+            raise FileNotFoundError(msg)
+        if not path.is_file():
+            msg = f"実験 TOML が無い: {path}"
+            raise FileNotFoundError(msg)
+        data = load_toml_merged(path, bpath) if path.resolve() != bpath.resolve() else tomllib.load(path.open("rb"))
+    else:
+        bpath = budget_profile_toml_path()
+        if use_default_budget_profile and not bpath.is_file():
+            msg = f"予算正本 TOML が必須である: {bpath} (use_default_budget_profile=True)。clone を確認する。"
+            raise FileNotFoundError(msg)
+        if use_default_budget_profile and bpath.is_file() and path.is_file() and path.resolve() != bpath.resolve():
+            data = load_toml_merged(path, bpath)
+        else:
+            with path.open("rb") as f:
+                data = tomllib.load(f)
+    filtered: dict = {k: v for k, v in data.items() if k in PortfolioParams.model_fields}
+    return PortfolioParams.model_validate(filtered)
 
 
 def parse_args() -> argparse.Namespace:

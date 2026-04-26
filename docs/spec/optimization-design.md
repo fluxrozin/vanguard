@@ -393,6 +393,12 @@ API（`prediction_service.py`）とバックテスト（`portfolio_simulator.py`
 - **Phase D**: M3（馬連/馬単）実装と比較検証（実装完了、当初は No-Go）
 - **Phase E 追補**: M3 Phase3 + a4-compare で Go 候補化し、**当時 7 券種の**執行設定を本番反映（後に枠連を **8 `BetType` 目**として拡張）
 
+L2c 以降の**ポートフォリオ MILP**運用要約は、次小節とする。
+
+#### 9.4.1 ポートフォリオ MILP 運用（CBC ・L2c 追補）
+
+- **Phase C 追補 (2026-04-26)**: `milp_selector`（PuLP + CBC）。`milp_cbc_time_limit_sec` で**時間上限**。非最適・失敗は**貪欲**にフォールバック。L2c の**券別下限**は `milp_min_spend_mode` (hard/soft) と `milp_on_hard_infeasible_try_soft`（硬**不可**時に**1 回**soft）。KPI `roi_slippage_3pct` は`portfolio_simulator` の`portfolio_metrics` 側（MILP 定式**外**）。**単体レース**MILP は`single_race_opt` 系（別枠; 週次: [`step5_shadow_milp_audit_20260416.md`](../analysis/evidence/step5_shadow_milp_audit_20260416.md)）。
+
 ### 9.5 統合アーキテクチャ詳細（要約）
 
 統合原則:

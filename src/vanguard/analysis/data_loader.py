@@ -885,6 +885,82 @@ def _read_sql(query: str, conn: connection, params: tuple[object, ...] | None = 
         raise DbConnectionError(f"SQL 実行エラー: {e}") from e
 
 
+_SQL_BRACKET_NUMBERS_BY_RACE_IDS = """
+SELECT
+    re.race_id::text AS race_id,
+    re.horse_number::int AS horse_number,
+    re.bracket_number::int AS bracket_number
+FROM race_entries re
+WHERE re.data_division = '7'
+  AND re.is_cancelled = false
+  AND re.exception_cd = '0'
+  AND re.race_id = ANY(%s::text[])
+"""
+
+
+def load_bracket_numbers_for_race_ids(
+    race_ids: Sequence[str],
+    *,
+    statement_timeout_ms: int | None = None,
+) -> pd.DataFrame:
+    """指定 race_id 集合に属する出走馬の枠番を取得する.
+
+    `predictions.csv` に `bracket_number` が無い場合、L1/枠連候補用に DB から付帯する用途を想定する。
+
+    Args:
+        race_ids: レース ID の列 (重複可。空なら空 DataFrame を返す)
+
+    Returns:
+        `race_id`, `horse_number`, `bracket_number` 列を持つ DataFrame.
+    """
+    unique: list[str] = []
+    seen: set[str] = set()
+    for rid in race_ids:
+        s = str(rid).strip()
+        if not s or s in seen:
+            continue
+        seen.add(s)
+        unique.append(s)
+    if not unique:
+        return pd.DataFrame(columns=["race_id", "horse_number", "bracket_number"])
+    with get_connection(statement_timeout_ms=statement_timeout_ms) as conn:
+        df = _read_sql(_SQL_BRACKET_NUMBERS_BY_RACE_IDS, conn, (unique,))
+    if not df.empty:
+        df = df.sort_values(["race_id", "horse_number"], ignore_index=True)
+    logger.info("枠番 bracket_number をロード", race_ids=len(unique), rows=len(df))
+    return df
+
+
+def merge_bracket_numbers_into_predictions_dataframe(
+    df: pd.DataFrame,
+    *,
+    statement_timeout_ms: int = 300_000,
+) -> pd.DataFrame:
+    """`predictions` 風の DataFrame に `bracket_number` 列を DB から左結合する.
+
+    必須列: `race_id`, `horse_number`。`load_bracket_numbers_for_race_ids` を用いる。
+
+    既存の `bracket_number` 列は、結合前に**削除**して DB 値で置き替える (L1/P44 入力整合用)。
+    """
+    if df.empty or "race_id" not in df.columns or "horse_number" not in df.columns:
+        return df
+    work = df.copy()
+    work["race_id"] = work["race_id"].astype(str)
+    work["horse_number"] = pd.to_numeric(work["horse_number"], errors="coerce")
+    rids = work["race_id"].dropna().unique().tolist()
+    bdf = load_bracket_numbers_for_race_ids(rids, statement_timeout_ms=statement_timeout_ms)
+    if bdf.empty:
+        return work
+    bdf = bdf.copy()
+    bdf["race_id"] = bdf["race_id"].astype(str)
+    bdf["horse_number"] = pd.to_numeric(bdf["horse_number"], errors="coerce")
+    return work.drop(columns=["bracket_number"], errors="ignore").merge(
+        bdf,
+        on=["race_id", "horse_number"],
+        how="left",
+    )
+
+
 def load_race_entries(
     start_date: str | None = None,
     end_date: str | None = None,

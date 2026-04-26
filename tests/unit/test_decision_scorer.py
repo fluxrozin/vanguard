@@ -153,7 +153,7 @@ class TestScorePredictions:
         y = (pred["pred_proba"] > 0.3).astype(int)
         clf = LogisticRegression(max_iter=200)
         clf.fit(features, y)
-        assert int(clf.n_features_in_) == 8
+        assert features.shape[1] == 8
         assert _infer_feature_set_from_model(clf) == "v0_1"
         model_path = tmp_path / "m8.pkl"
         with model_path.open("wb") as f:

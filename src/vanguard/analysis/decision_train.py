@@ -56,6 +56,7 @@ def _columns_for_feature_set(feature_set: FeatureSet) -> tuple[str, ...]:
     msg = f"未知の feature_set: {feature_set!r}"
     raise ValueError(msg)
 
+
 _DEFAULT_LGB_PARAMS: dict[str, Any] = {
     "objective": "binary",
     "metric": "binary_logloss",
@@ -72,10 +73,7 @@ _DEFAULT_LGB_PARAMS: dict[str, Any] = {
 
 def validate_decision_frame(df: pd.DataFrame, *, feature_set: FeatureSet = "v0") -> None:
     """Decision 学習 CSV の必須列 (v0 または v0.1) を確認する."""
-    if feature_set == "v0":
-        required = decision_dataset_v0_column_order()
-    else:
-        required = decision_dataset_v0_1_column_order()
+    required = decision_dataset_v0_column_order() if feature_set == "v0" else decision_dataset_v0_1_column_order()
     missing = [c for c in required if c not in df.columns]
     if missing:
         msg = f"必須列が欠ける: {missing}"
