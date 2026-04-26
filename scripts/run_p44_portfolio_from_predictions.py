@@ -62,6 +62,11 @@ def main() -> None:
         default=None,
         help="予算系キーの上書き元 TOML (省略時は configs/portfolio/budget_profile_5000_180000.toml)",
     )
+    parser.add_argument(
+        "--clear-milp-min-spend",
+        action="store_true",
+        help="読み込んだ params の [milp_min_spend_jpy_by_bet_type] を空にする (L2c0 感度・p42 §7.1a 手順1)",
+    )
     args = parser.parse_args()
     root = args.repo_root.resolve()
     pred_path = args.predictions if args.predictions.is_absolute() else root / args.predictions
@@ -80,6 +85,8 @@ def main() -> None:
         )
     else:
         params = PortfolioParams()
+    if args.clear_milp_min_spend:
+        params = params.model_copy(update={"milp_min_spend_jpy_by_bet_type": {}})
     calibrators = load_calibrators(models_dir)
 
     df = pd.read_csv(pred_path)
@@ -128,6 +135,7 @@ def main() -> None:
         "n_rows_late": len(late_df),
         "params_toml": str(params_path.resolve()) if params_path.is_file() else None,
         "enrich_bracket_from_db": (not args.no_enrich_bracket_from_db),
+        "clear_milp_min_spend": args.clear_milp_min_spend,
     }
     (out_root / "p44_portfolio_proxy_meta.json").write_text(
         json.dumps(meta, ensure_ascii=False, indent=2),

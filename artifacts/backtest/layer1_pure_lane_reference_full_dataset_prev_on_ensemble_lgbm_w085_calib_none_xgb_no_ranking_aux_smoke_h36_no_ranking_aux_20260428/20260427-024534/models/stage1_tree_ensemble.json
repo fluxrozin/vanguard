@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "ensemble_mode": "blend",
+  "w_lgb": 0.85,
+  "w_cat": 0.07500000000000001,
+  "w_xgb": 0.07500000000000001
+}
