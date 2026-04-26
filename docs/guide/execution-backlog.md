@@ -73,7 +73,7 @@
 2. **仕様横断**（上表 2 行目）— **完了**（2026-04-24 棚卸し・索引 H1〜H35 整合（**2026-04-25** H25 / **H31** / **H32**・**2026-04-26** H26–H30 / **H33** / **H34**・**2026-04-27** **H35** 含む））。
 3. **P1〜P3・P2-7 Step5**（上表 3 行目）— **オンデマンド**（本書「残課題」・インシデント・設定変更駆動。**空実行は不要**）。
 
-**2026-04-27 時点**: 1〜2 は満た済み（A2 は **H35** まで数値証跡化。H31・H32 は **2026-04-25** 追記・**H33/H34** は **2026-04-26**・**H35** は **2026-04-27**）。3 は**待機**（次の着手トリガは **P0** または **新仮説 ablation**）。上表に行を増やすときは本チェックリストの番号と整合させること。
+**2026-04-27 時点**: 1〜2 は満た済み（A2 は **H35** まで数値証跡化。H31・H32 は **2026-04-25** 追記・**H33/H34** は **2026-04-26**・**H35** は **2026-04-27**）。3 は**待機**（次の着手トリガは **P0** または **新仮説 ablation**）。**同日**に本節「P0 以外タスク」推奨着手順 **1→5 の監査**を実施済み（下記 **2026-04-27（P0 外・推奨着手順 1→5 監査）** 項）。上表に行を増やすときは本チェックリストの番号と整合させること。
 
 ### P0 以外タスク（本書全体・推奨着手順）
 
@@ -126,6 +126,8 @@
 **2026-04-26（P0 外・主軸 A・H35・準備のみ）**: **H35**（H34 同型 + **`ensemble_include_xgboost=true`**）の TOML と `load_config` テストを追加（§3.31・§8.1 行 30 の枠）。**数値スモーク**は **下記 2026-04-27** 項で完走済み（本項は履歴）。
 
 **2026-04-27（P0 外・主軸 A・H35・スモーク完走）**: **`env -u DB_HOST -u DB_PORT -u DB_NAME -u DB_USER -u DB_PASSWORD uv run task analysis:a2-h35-layer1-smoke`** で **LAN PostgreSQL**（`.env`）に接続し完走。**`run_dir`**: `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_calib_none_xgb_smoke_h35_ensemble_xgb_20260426/20260427-003800/`。**mean_logloss_calibrated=0.2295**（H34 0.2276 より悪化）・**ROI `run_meta` ≈0.588**（H34 ≈0.714 より悪化）・`decision` **FAIL**。証跡は [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) §3.31・[`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 30。**付記**: シェルだけ `uv run task ...` すると **`127.0.0.1:5432` connection refused**（ローカル `DB_*` 上書き）で失敗することがある。
+
+**2026-04-27（P0 外・推奨着手順 1→5 監査・ユーザー依頼で一括消化）**: **進行順チェックリスト** 1〜2 は満た済み（上掲）。本項で **本節「P0 以外タスク」推奨着手順 1〜5** を欠落なく監査した。**(1) 新仮説 ablation**: **H36** は未着手である。H35 まで §8.1・§3.x で数値同期済みであり、[`feature-selection-protocol.md`](../spec/feature-selection-protocol.md) §6 の**着手条件**（仮説を一文で固定し TOML 差分・スモーク窓でよいと判断したとき）を満たす **H36 の仮説文**が本バッチでは与えられていないため、**実走は行わない**（空の ablation はしない）。**(2) フェーズ0棚卸し**: `data_loader` / `loader_merged_column_sets.py` / `get_feature_columns()` を本バッチで変更していないため §2.1 **着手条件未満**とし **`uv run task analysis:report-feature-inventory-loader-gap` は再実行しない**。**(3) P3**（開催日カード）— 証跡完結のため**追加集計なし**。**(4) T6-10**— [`p51_t6_10_pair_leg_screening_runs_20260423.md`](../analysis/evidence/p51_t6_10_pair_leg_screening_runs_20260423.md) §5 **当面保留**のため**実行しない**。**(5) P1〜P3 本線**— **新週 P0 到達後**のトリガ待ち・空の運用追記は行わない。**付帯（P0 週次とは独立の健全性）**: **`env -u DB_HOST -u DB_PORT -u DB_NAME -u DB_USER -u DB_PASSWORD uv run task analysis:check-backtest-data-readiness`** を実行し **終了コード 0**（`artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds.csv`・2025-01-01〜2025-12-31・`weeks_missing` 空・必須列 null 閾値内）。
 
 ### 開発スピード優先の本番デプロイ（週次監査の省略）
 
