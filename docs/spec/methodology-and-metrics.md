@@ -61,6 +61,8 @@
 
 **CI との対応**: 上記 L2a 系ゲート（`roi_slippage_3pct` を含む）の回帰は `uv run task t2-8-l2a-gate-check-ci`（リポジトリ内の凍結 `portfolio_bets.csv.gz`）で行う。
 
+**MILP 券種別上限制約の手元確認**（任意）: `milp_selector` では `type_cap = int(max_bet_per_race * w_b)` かつ 100 円単位の定式上、**0 &lt; type_cap &lt; 100** の券は正の採択が**できない**（[`p42` §9.4.2](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) ・`optimization-design` §9.4.1）。`best_portfolio_config` と予算正本のマージ後の券別円の目安は `uv run task t2-8-milp-type-caps` 。
+
 ## 4. 特徴量辞書
 
 ### 4.1 特徴量グループ

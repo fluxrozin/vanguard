@@ -343,6 +343,46 @@ class TestMilpSelectorDataFrame:
         with pytest.raises(ValidationError):
             PortfolioParams(milp_min_spend_jpy_by_bet_type={"show": -1})
 
+    def test_milp_type_cap_below_100_yen_prevents_spend(self) -> None:
+        """`type_cap` < 100 円のとき 100 円単位 MILP は採択不能(空) (p42 §9.4.2).
+
+        5k/18 万帯の `w_trifecta` 小 + `int(max_bet * w) < 100` の骨子に沿う。
+        """
+        candidates = pd.DataFrame(
+            {
+                "race_id": ["R1", "R1"],
+                "race_date": ["2024-01-01", "2024-01-01"],
+                "horse_number": [1, 2],
+                "bet_type": ["trifecta", "trifecta"],
+                "ev_adj": [0.5, 0.4],
+                "p_hit": [0.1, 0.1],
+                "odds_adj": [80.0, 90.0],
+                "bet_amount": [100, 100],
+                "odds_raw": [85.0, 95.0],
+                "ev_threshold": [0.0, 0.0],
+            }
+        )
+        params = PortfolioParams(
+            max_bet_per_race=50,
+            w_win=0.0,
+            w_show=0.0,
+            w_wide=0.0,
+            w_frame_quinella=0.0,
+            w_quinella=0.0,
+            w_exacta=0.0,
+            w_trio=0.0,
+            w_trifecta=1.0,
+            max_tickets_per_race_per_type=2,
+        )
+        from vanguard.analysis.portfolio_simulator import _normalize_weights
+
+        w = _normalize_weights(params)
+        type_cap = int(50 * w["trifecta"])
+        assert type_cap < 100
+
+        out = select_tickets_milp(candidates, params)
+        assert out.empty
+
 
 class TestMilpSelectorApi:
     """MILP ソルバ (API) のテスト."""
