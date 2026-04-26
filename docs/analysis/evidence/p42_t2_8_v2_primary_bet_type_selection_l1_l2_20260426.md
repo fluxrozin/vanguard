@@ -303,14 +303,15 @@ L2a/L2b の**コマンド**は §7 の P44 例と同じ（`--output-dir` だけ�
 
 ### 7.1a L2a 再実走（層`w` 0.7:0.3 および L2c 下限試行・2026-04-26）
 
-**手順 1**: 本番 `best_portfolio_config.toml` の生`w` が主軸4:非主軸4 = 0.7:0.3 である状態で、`[milp_min_spend_jpy_by_bet_type]` が**全0**のときの P44 再出し。
+**手順 1**: 本番 `best_portfolio_config.toml` の生`w` が主軸4:非主軸4 = 0.7:0.3 である状態で、`[milp_min_spend_jpy_by_bet_type]` が**全0**のときの P44 再出し。本番 TOML に `show`/`wide` の下限が載っていても、`run_p44_portfolio_from_predictions.py` の **`--clear-milp-min-spend`** で読み込み後に表を空にして L2c0 と等価にできる（一時的に TOML を編集しない）。
 
 ```bash
 uv run python scripts/run_p44_portfolio_from_predictions.py \
   --predictions artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003/20260421-102151/predictions.csv \
   --output-dir artifacts/portfolio_opt/p44_t2_8v2_l1l2_rerun_w713pre_l2c0_20260426 \
   --split-date 2025-04-01 \
-  --params-toml artifacts/portfolio_opt/best_portfolio_config.toml
+  --params-toml artifacts/portfolio_opt/best_portfolio_config.toml \
+  --clear-milp-min-spend
 ```
 
 **手順 2**: TOML に `show=200` ・`wide=200` を載せたうえで**同一**入力の P44。
@@ -324,6 +325,8 @@ uv run python scripts/run_p44_portfolio_from_predictions.py \
 ```
 
 > **運用合議（2026-04-26）**: 手順2の **`show`/`wide` 下限 200 円** は、`future-work-track.md` §4.4.4 項7および `docs/guide/execution-backlog.md` T2-8v2 の**次回再評価（4 週目安）**まで**維持**とする。撤回・別額へ変えるときは、当該項・本節・`best_portfolio_config.toml` を**同時**に更新し、P44 再実走と CI 用 `tests/fixtures/t2_8_l2a/*.csv.gz` の差し替えを行う。
+>
+> **合議確定（2026-04-29）**: 上記方針どおり **`show`/`wide` 各 200 円**（`milp_min_spend_mode = hard`）を**当面維持**と**確定**する。`artifacts/portfolio_opt/best_portfolio_config.toml` の `[milp_min_spend_jpy_by_bet_type]` は**変更しない**。数値の見直しは **T2-8f の 4 週目安**の L2a 定期再評価の枠で行う。
 
 **KPI 再集計 (md)**: `artifacts/analysis/t2_8_l2a_kpi_rerun_w713pre_l2c0_20260426.md` および `artifacts/analysis/t2_8_l2a_kpi_rerun_w713_l2c_show200_wide200_20260426.md` 。再生成は `uv run task t2-8-l2a-kpi-md-a` / `uv run task t2-8-l2a-kpi-md-b` 。正本 `*_budget5k` の券種表（`roi_slip3` 付き）は `uv run task t2-8-l2a-kpi-md-budget5k-slipcols` 。
 
@@ -565,6 +568,8 @@ print('max_bet_per_race', m)
 
 | 日付       | 内容                                                                                                                                                                                                                                                    |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-04-29 | §7.1a: **`show`/`wide` 各 200 円**（hard）の**当面維持**を**合議確定**（`future-work-track` §4.4.4 項7・`results-history` §6.16・`execution-backlog`・`strategy-and-roadmap` を同期）。TOML 差分**な**し。                                              |
+| 2026-04-29 | §7.1a 手順1: 本番 TOML に L2c 下限が載っていても L2c0 感度を出せるよう `run_p44_portfolio_from_predictions.py` に **`--clear-milp-min-spend`** を追加し、コマンド例を更新した。                                                                         |
 | 2026-04-28 | §5: `future-work-track` §4.4 ・`strategy-and-roadmap`（二層運用）・`execution-backlog` T2-8v2 との**横断突合**で合議内容の**食い違いなし**を確認し、**推奨可決**を記録。                                                                                |
 | 2026-04-28 | §9.4.2: 券別 `type_cap` 診断 `print_milp_bet_type_caps.py` ・`task t2-8-milp-type-caps` を追加。`optimization-design` §9.4.1 へ p42 への接続を追記。                                                                                                    |
 | 2026-04-28 | `results-history` §6.16 ・`methodology-and-metrics` §3.3: 可決・`type_cap` 診断の**節目要約**を反映。                                                                                                                                                   |

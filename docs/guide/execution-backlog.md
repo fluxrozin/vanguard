@@ -16,7 +16,7 @@
 
 ### メインエンジニアリング軸（Layer1 / Decision）
 
-**ロードマップ上の現在地（2026-04-28）**: T2-8v2 鎖（本番生 `w_trifecta` 引上げ・P44 再実走・`t2-8-l2a-gate-check-ci` ・`p42` **§9.4.2 (7)** ）**完了**。**次の分岐**は (1) **新週到達後の P0** 週次鎖、 (2) **L2c 円**（`show` / `wide` 試行）の**維持・調整**を `future-work-track` §4.4.4 項7 どおり**合議**、 (3) Layer1 純粋レーンの**新仮説** 1 本（**H36+** ・下記 (a)・[`feature-selection-protocol.md`](../spec/feature-selection-protocol.md) §6）。併走可。**正本**は本節のメインエンジニアリング軸と [`strategy-and-roadmap.md`](strategy-and-roadmap.md#現在地2026-04-28-更新)「現在地」 。
+**ロードマップ上の現在地（2026-04-29 更新）**: T2-8v2 鎖（本番生 `w_trifecta` 引上げ・P44 再実走・`t2-8-l2a-gate-check-ci` ・`p42` **§9.4.2 (7)** ）**完了**。**L2c 円**（`show`/`wide` **各 200 円**・hard）は **2026-04-29** に**維持で合議確定**（`future-work-track` §4.4.4 項7・`p42` **§7.1a** ）。**次の分岐**は (1) **新週到達後の P0** 週次鎖、 (2) **T2-8f の 4 週目安**での L2a 定期再評価（そのときに L2c 額を再検討**しうる**）、 (3) Layer1 純粋レーンの**新仮説** 1 本（**H36+** ・下記 (a)・[`feature-selection-protocol.md`](../spec/feature-selection-protocol.md) §6）。併走可。**正本**は本節のメインエンジニアリング軸と [`strategy-and-roadmap.md`](strategy-and-roadmap.md#現在地2026-04-28-更新)「現在地」 。
 
 **優先リソースの正本**は **Layer1（能力）と Decision（買い判断）の分離**（[`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md) **§1.1**）とする。着手の目安は次のとおりである。(a) 禁止 JSON の棚卸し・`layer1_pure=true` 検証ランで学習列を固定する。(b) Decision のデータ契約（§3）と実装境界を evidence に起こしてからコードへ進む。(c) Meta 入力に市場列を増やす場合は仕様 §3 と [`meta_market_column_boundary_20260423.md`](../analysis/evidence/meta_market_column_boundary_20260423.md) のチェックリストで合議する。**2026-04-25 前進**: (a) の **参照 TOML 相当の静的突合**（禁止 JSON ∩ 学習列インベントリ＝違反 0）を [`layer1_pure_banned_inventory_alignment_20260425.md`](../analysis/evidence/layer1_pure_banned_inventory_alignment_20260425.md) に記録。(c) の準備として同証跡と [`meta_market_column_boundary_20260423.md`](../analysis/evidence/meta_market_column_boundary_20260423.md) §5 を同期。Decision スキーマ CLI `analysis:build-decision-dataset-schema` を再実行し JSON 正本と一致を確認。
 
@@ -486,6 +486,7 @@ uv run python scripts/analyze_intraday_race_card_performance.py \
 - [x] **L2a 再実走 + L2c 円試行 + スリッページ代理 + 週次MILP手順**（p42 §7.1a・§5.1.3・§7.2 ・成果物 `artifacts/analysis/t2_8_l2a_kpi_rerun_*` ・`t2_8_l2a_slippage_proxy_l2c_20260426.md` ）
 - [x] **T2-8m** 5k/18 万 L2a における `trifecta` 0 行の原因を p42 **§9.4.2** に確定（`type_cap` が 100 円未満・MILP 単位制約）
 - [x] **T2-8m 続** 生 `w_trifecta` 調整（合議可決後）・P44 `budget5k` 再実走・KPI/証跡/CI 凍結 `portfolio_bets.gz` 更新（**2026-04-28** ・`p42` **§9.4.2 (7)** ）
+- [x] **L2c 円（合議確定）** `show`/`wide` **各 200 円**（hard）を**当面維持**と確定（**2026-04-29** ・`p42` **§7.1a** ・`future-work-track` §4.4.4 項7 ）。TOML 差分**な**し
 
 ### P5（異種モデルアンサンブル研究）
 

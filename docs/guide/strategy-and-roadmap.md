@@ -40,7 +40,7 @@
 
 ### サマリ
 
-- **T2-8v2 / ポートフォリオ MILP（三連単）**（**2026-04-28**）: 本番 `best_portfolio_config.toml` で**生** `w_trifecta=0.02` ・`w_quinella` 減算（主軸4:非主軸4 = **0.7:0.3** 維持）により券種別 `type_cap` を 100 円台化し、P44 正本 `p44_t2_8v2_l1l2_aligned_20260426_budget5k` を再実走。L2a 数値正本（[`p42`](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) §5.1.2 ）と CI 凍結 `tests/fixtures/t2_8_l2a/*.csv.gz` ・`task t2-8-l2a-gate-check-ci` を**同期**（診断: §9.4.2 歴史、正本: **(7)** ）。**次の定期作業**は L2a の四週目安再評価（`execution-backlog.md` T2-8v2）と **L2c 円（`show`/`wide` 200）の合議**（`future-work-track` §4.4.4 項7 ）
+- **T2-8v2 / ポートフォリオ MILP（三連単・L2c）**（**2026-04-28**〜**29**）: 本番 `best_portfolio_config.toml` で**生** `w_trifecta=0.02` ・`w_quinella` 減算（主軸4:非主軸4 = **0.7:0.3** 維持）により券種別 `type_cap` を 100 円台化し、P44 正本 `p44_t2_8v2_l1l2_aligned_20260426_budget5k` を再実走。L2a 数値正本（[`p42`](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) §5.1.2 ）と CI 凍結 `tests/fixtures/t2_8_l2a/*.csv.gz` ・`task t2-8-l2a-gate-check-ci` を**同期**（診断: §9.4.2 歴史、正本: **(7)** ）。**L2c 円**（`show`/`wide` **各 200**・hard）は **2026-04-29** に**維持で合議確定**（[`p42`](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) §7.1a ・`future-work-track` §4.4.4 項7 ）。**次の定期作業**は L2a の四週目安再評価（`execution-backlog.md` T2-8v2）の枠での L2c 再検討（**任意**）
 - Stage1 は推論バンドル化と整合テストを完了している
 - 第2段メタは rollback 判定 2 段階化後、`shrink` を含む継続監視フェーズである
 - M3（連系拡張・**API は 8 券種**に `frame_quinella` を含む。**2026-04-11** 本番 `best_portfolio_config.toml` に **`w_frame_quinella > 0`** を反映）は Phase 1〜3 と a4-compare を完了し、本番設定へ反映済みである
@@ -267,7 +267,7 @@
 
 ## 次担当への最短導線
 
-1. 本書 **「現在地」** と `execution-backlog.md` 冒頭 **「ロードマップ上の現在地」**で、**新週 P0** か **L2c 合議** か **H36+ 新仮説**（Layer1 主軸）かを**確認**する
+1. 本書 **「現在地」** と `execution-backlog.md` 冒頭 **「ロードマップ上の現在地」**で、**新週 P0** か **T2-8f 四週枠での L2a/L2c 再評価** か **H36+ 新仮説**（Layer1 主軸）かを**確認**する（L2c 200 円は **2026-04-29** **維持確定**済み・[`p42`](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) §7.1a ）
 2. `docs/guide/execution-backlog.md` を開き、P0/P1 の未完項目から着手する
 3. `docs/guide/operations-guide.md` を開き、該当週の実行コマンドと停止条件を確認する
 4. 本書の `フェーズ計画` と `採用ゲート` を確認し、実施タスクの位置づけを明確化する
