@@ -68,9 +68,9 @@ L2 は v1 と同系統の指標を使うが、**必ず L2a/L2b/L2c の3プロフ
 | L2a          | 本番近似（現行 `best`、**L1 と入力整合** 2026-04-26 以降 run）                                    | `best_portfolio_config.toml` ＋ P44 既定枠番付帯               |
 | L2a'（履歴） | 旧 P44 プロキシ（`p44_proxy_split20250401`、枠番**未**付帯当時）                                  | 同上 TOML（比較用アーカイブ）                                  |
 | L2b          | v1 暫定ウェイト pilot                                                                             | `artifacts/portfolio_opt/t2_8_candidate_weights_20260426.toml` |
-| L2c          | 探索券種の「最小可動枠」試作（MILP の券種予算下限を扱う設計の検討枠。未実装なら v2.1 として合議） | （未）                                                         |
+| L2c          | MILP の券種別最小可動枠（`[milp_min_spend_jpy_by_bet_type]` 等）と **円下限試行**（例: `show`/`wide` 200 円） | `best_portfolio_config.toml`（§7.1a・§8.4）                    |
 
-> L2c は**コード変更が要る**可能性が高い。**合議手順上**は L2a（§5.1.2）/L2b まで必須とし、L2c は合議後に `future-work-track` にタスク化する。
+> **合議手順上**は L2a（**§5.1.2**）/L2b まで必須とする。L2c は **実装済み**であり、**数値正本は引き続き §5.1.2 の L2a 表**とする。L2c は **感度・円下限の維持・調整**を **§7.1a** および `future-work-track.md` §4.4.4 項7で扱う。
 
 ## 5. 採用（合議）手順
 
@@ -523,3 +523,4 @@ uv run task analysis:run-weekly-pipeline -- \
 | 2026-04-26 | **合議正本を v2.1 に一本化**: §5 冒頭宣言、§5.1 を履歴アーカイブ化、§5.1.2 を「唯一の数値正本」と明示、§5.2 題名、§5.3・§7.1・§9.4 の文言整合 |
 | 2026-04-26 | L2a ゲート: CI 用 `task t2-8-l2a-gate-check-ci` と `tests/fixtures/t2_8_l2a/*.csv.gz` を追記（`methodology-and-metrics` §3.3・`future-work-track` §4.4 正本一文） |
 | 2026-04-26 | §7.1a: L2c `show`/`wide` 下限 200 円の**当面維持**を運用合議として明記。`execution-backlog`・`strategy-and-roadmap` を §5.1.2 正本・次回再評価目安・CI に同期 |
+| 2026-04-26 | §4 表: L2c を実装済みに更新。`operations-guide` §5.4.3 に L2a CI ゲート・フィクスチャ差し替えの運用一行を追記 |

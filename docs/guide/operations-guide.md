@@ -491,6 +491,7 @@ flowchart TD
 - **第1段を差し替えた場合**: メタ入力（OOF・予測列）との整合が崩れうる。`build_meta_dataset` の再実行、メタ設定の `input_path` 確認、`analysis:meta-model-run` 等による第2段の再学習・`predictions_meta.csv` の更新を **セットで検討**すること（手順の要素は `docs/guide/strategy-and-roadmap.md` トラック A および `docs/guide/execution-backlog.md`）
 - **第2段・CSV を更新した場合**: `VANGUARD_PIPELINE_PREDICTIONS_PATH` を固定しているならそのパス、自動解決なら `VANGUARD_PIPELINE_PREDICTIONS_META_RUN_NAME` 配下の最新 Run が意図どおりであることを確認すること
 - **券種校正・ポートフォリオ TOML**: §5.1.2 に加え、戦略変更時は `best_portfolio_config.toml` を明示的に見直すこと
+- **T2-8 L2a（券別収益ゲート・CI）**: `best_portfolio_config.toml`・予算プロファイル・P44 入力を変えて `portfolio_bets` を作り直したら、`docs/guide/execution-backlog.md` の **T2-8v2** 手順に従い証跡 [`p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md`](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) **§5.1.2** を更新し、`tests/fixtures/t2_8_l2a/p44_t2_8v2_l1l2_aligned_20260426_budget5k_portfolio_bets.csv.gz` を差し替えたうえで **`uv run task t2-8-l2a-gate-check-ci`** を通すこと（PR 時の回帰と合わせる）
 
 #### 5.4.4 更新手順（参照の束ね）
 
