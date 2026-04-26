@@ -473,7 +473,7 @@ uv run python scripts/analyze_intraday_race_card_performance.py \
 
 **次回再評価（目安）**: T2-8f の **4 週間隔**に従い、**前回**証跡一括の起点に **+4 週**で L2a 再集計（`portfolio_bets` 再生成 → p42 §5.1.2 突合 → `gzip` で `tests/fixtures/t2_8_l2a/p44_t2_8v2_l1l2_aligned_20260426_budget5k_portfolio_bets.csv.gz` → `uv run task t2-8-l2a-gate-check-ci`）を**予定**する（週次運用に合わせ前後可）。**目安日（2026-04-28 起点）**: **2026-05-26** 前後。**中間確認**（P44 再実走**なし**・現行 `artifacts/.../portfolio_bets.csv` と CI 凍結の整合）: `uv run task t2-8-l2a-periodic-smoke`。**注（2026-04-28）**: 合議可決**後**の **生 `w_trifecta` 引上げ**・P44 再走・`gzip` 差し替えは**実施済**（`p42` 改訂**§10** ・`best_portfolio_config.toml` ）。
 
-**CI ゲート**: `uv run task t2-8-l2a-gate-check-ci`（凍結 `portfolio_bets.csv.gz`）。ローカル artifacts 正本パスは `uv run task t2-8-l2a-gate-check-budget5k`。**券別 MILP 上限 (円) 診断**（`type_cap` と 100 円単位: p42 §9.4.2）: `uv run task t2-8-milp-type-caps` 。
+**CI ゲート**: `uv run task t2-8-l2a-gate-check-ci`（凍結 `portfolio_bets.csv.gz`）。ローカル artifacts 正本パスは `uv run task t2-8-l2a-gate-check-budget5k`。**券別 MILP 上限 (円) 診断**（`type_cap` と 100 円単位: p42 §9.4.2）: `uv run task t2-8-milp-type-caps` 。**正本 budget5k のバイト一致再現**と **L2c0** 対照（`--clear-milp-min-spend`）: `p42` **§7.1b** 。
 
 - [x] **T2-8h** L1 候補抽出/集計の手順を固定（`scripts/run_t2_8_l1_candidate_summary.py`）
 - [x] **T2-8i** 固定 `predictions.csv` で L1 表を作成（成果物: `artifacts/analysis/t2_8_l1/c02_best_20260426/l1_summary_*.csv`）

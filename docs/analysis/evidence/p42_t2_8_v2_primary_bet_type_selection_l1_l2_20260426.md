@@ -337,6 +337,29 @@ uv run python scripts/run_p44_portfolio_from_predictions.py \
 - **`rerun_w713pre_l2c0`** とそれ以前に同定していた `*_budget5k` 比: `exacta` の n はほぼ同程度。**`trio`** の行数は増加（一例: early 4416→4834）。`roi` は券種により小数第3位前後で変動。
 - **`rerun_w713_l2c_show200_wide200`** と `rerun_w713pre_l2c0` 比: `show`/`wide` の n がわずかに増加。**`trio`** の `roi` がわずか低下（一例: early 2.2511→2.2427）。下限が**他券の MILP 配分**に波及しうる。
 
+### 7.1b 正本再現と L2c0 対照（2026-04-29・生 `w_trifecta` 引上げ**後**）
+
+同一 `predictions.csv`（`20260421-102151`）・`split-date 2025-04-01`・`best_portfolio_config.toml`（予算 5k/18 万マージ）で P44 を**再**実行し、**正本** `p44_t2_8v2_l1l2_aligned_20260426_budget5k` との一致と **L2c0** 感度を確認した。
+
+| プロファイル        | 出力ディレクトリ                                                                                   | `portfolio_bets.csv`（行数・ヘッダ含む） | 正本との関係                                                                                                      |
+| ------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------: | ----------------------------------------------------------------------------------------------------------------- |
+| L2c200（現行 TOML） | `artifacts/portfolio_opt/p44_t2_8v2_l1l2_repro_budget5k_20260429`                                  |                                    39290 | 正本 `.../aligned_20260426_budget5k/.../portfolio_bets.csv` と **MD5 一致**（`90b3a999aeda1cff65b3c29496005f9b`） |
+| L2c0                | `artifacts/portfolio_opt/p44_t2_8v2_l1l2_repro_l2c0_budget5k_20260429`（`--clear-milp-min-spend`） |                                    39235 | 正本より **55 行少ない**（下限撤去の帰結）                                                                        |
+
+**L2c0** の券種別表: `artifacts/analysis/t2_8_l2a_kpi_repro_l2c0_budget5k_20260429.md` 。スリッページ代理: `artifacts/analysis/t2_8_l2a_slippage_proxy_repro_l2c0_budget5k_20260429.md` 。再生成は `uv run task t2-8-l2a-kpi-md-repro-l2c0-budget5k` ・`uv run task t2-8-l2a-slippage-proxy-repro-l2c0-budget5k` 。
+
+L2c200 再現（正本 `portfolio_bets.csv` と **MD5 一致**することを 2026-04-29 に確認済）:
+
+```bash
+uv run python scripts/run_p44_portfolio_from_predictions.py \
+  --predictions artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003/20260421-102151/predictions.csv \
+  --output-dir artifacts/portfolio_opt/p44_t2_8v2_l1l2_repro_budget5k_20260429 \
+  --split-date 2025-04-01 \
+  --params-toml artifacts/portfolio_opt/best_portfolio_config.toml
+```
+
+L2c0 対照（上記に **`--clear-milp-min-spend`** と **`--output-dir`** を `..._repro_l2c0_budget5k_20260429` に替えたもの）。
+
 ### 7.2 単体レース MILP（P2-7.1 型シャドウ・項4）
 
 ポートフォリオ MILP（§8.4）とは**別系統**である。週次で `milp` を試す手順の**正本**は [`step5_shadow_milp_audit_20260416.md`](step5_shadow_milp_audit_20260416.md) および `docs/guide/execution-backlog.md`（P2-7.1）である。
@@ -570,6 +593,7 @@ print('max_bet_per_race', m)
 
 | 日付       | 内容                                                                                                                                                                                                                                                    |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-04-29 | §7.1b: P44 budget5k **再現**（`..._repro_budget5k_20260429` と正本 **MD5 一致**）および **L2c0** 対照走・KPI/代理 md・`task t2-8-l2a-kpi-md-repro-l2c0-budget5k` 等を追加。                                                                             |
 | 2026-04-29 | §7.1: T2-8f 四週目安の**中間確認** `task t2-8-l2a-periodic-smoke` を `pyproject.toml` に追加し、`execution-backlog` ・`operations-guide` に目安日と手順を追記。§7.1 本文にコマンド一行を追加した。                                                      |
 | 2026-04-29 | §7.1a: **`show`/`wide` 各 200 円**（hard）の**当面維持**を**合議確定**（`future-work-track` §4.4.4 項7・`results-history` §6.16・`execution-backlog`・`strategy-and-roadmap` を同期）。TOML 差分**な**し。                                              |
 | 2026-04-29 | §7.1a 手順1: 本番 TOML に L2c 下限が載っていても L2c0 感度を出せるよう `run_p44_portfolio_from_predictions.py` に **`--clear-milp-min-spend`** を追加し、コマンド例を更新した。                                                                         |
