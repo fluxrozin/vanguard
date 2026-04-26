@@ -145,7 +145,12 @@ def test_p45_profitability_toml_loads(relative_path: str) -> None:
 
 
 def test_p44_sc_ablation_manifest_matches_glob() -> None:
-    """manifest.csv の本数と glob 一致 (ジェネレータと CI のズレを検知)。"""
+    """manifest.csv の本数と glob 一致 (ジェネレータとワークツリーのズレを検知)。"""
+    if not _P44_SC_ABLATION_CONFIGS:
+        pytest.skip(
+            "`configs/backtest/generated_p44_sc_ablation/*.toml` は .gitignore のため CI には無い。"
+            "ローカルで `analysis:generate-p44-structured-comment-ablation-configs` 実行後に検証する"
+        )
     manifest = _P44_SC_ABLATION_DIR / "manifest.csv"
     with manifest.open(encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
