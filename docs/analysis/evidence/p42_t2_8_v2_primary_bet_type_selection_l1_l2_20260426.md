@@ -280,6 +280,8 @@ uv run python scripts/run_p44_portfolio_from_predictions.py \
   --params-toml artifacts/portfolio_opt/best_portfolio_config.toml
 ```
 
+**T2-8f 四週目安・中間確認**（P44 再実走**なし**）: `uv run task t2-8-l2a-periodic-smoke`（`execution-backlog.md` T2-8v2「次回再評価」・`operations-guide.md` §5.4.3 ）。
+
 **L2a 整合（旧 800/21000 円）の再実走**（予算だけ旧枠に差し替え）:
 
 ```bash
@@ -568,6 +570,7 @@ print('max_bet_per_race', m)
 
 | 日付       | 内容                                                                                                                                                                                                                                                    |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-04-29 | §7.1: T2-8f 四週目安の**中間確認** `task t2-8-l2a-periodic-smoke` を `pyproject.toml` に追加し、`execution-backlog` ・`operations-guide` に目安日と手順を追記。§7.1 本文にコマンド一行を追加した。                                                      |
 | 2026-04-29 | §7.1a: **`show`/`wide` 各 200 円**（hard）の**当面維持**を**合議確定**（`future-work-track` §4.4.4 項7・`results-history` §6.16・`execution-backlog`・`strategy-and-roadmap` を同期）。TOML 差分**な**し。                                              |
 | 2026-04-29 | §7.1a 手順1: 本番 TOML に L2c 下限が載っていても L2c0 感度を出せるよう `run_p44_portfolio_from_predictions.py` に **`--clear-milp-min-spend`** を追加し、コマンド例を更新した。                                                                         |
 | 2026-04-28 | §5: `future-work-track` §4.4 ・`strategy-and-roadmap`（二層運用）・`execution-backlog` T2-8v2 との**横断突合**で合議内容の**食い違いなし**を確認し、**推奨可決**を記録。                                                                                |

@@ -471,7 +471,7 @@ uv run python scripts/analyze_intraday_race_card_performance.py \
 
 **注（2026-04-28）**: T2-8v2 合議の**横断突合**（`p42` **§5** ）により、本節・`future-work-track` §4.4 ・`strategy-and-roadmap`（二層運用）との間に**食い違いはない**。**推奨案として可決**する。
 
-**次回再評価（目安）**: T2-8f の **4 週間隔**に従い、**前回**証跡一括の起点に **+4 週**で L2a 再集計（`portfolio_bets` 再生成 → p42 §5.1.2 突合 → `gzip` で `tests/fixtures/t2_8_l2a/p44_t2_8v2_l1l2_aligned_20260426_budget5k_portfolio_bets.csv.gz` → `uv run task t2-8-l2a-gate-check-ci`）を**予定**する（週次運用に合わせ前後可）。**注（2026-04-28）**: 合議可決**後**の **生 `w_trifecta` 引上げ**・P44 再走・`gzip` 差し替えは**実施済**（`p42` 改訂**§10** ・`best_portfolio_config.toml` ）。
+**次回再評価（目安）**: T2-8f の **4 週間隔**に従い、**前回**証跡一括の起点に **+4 週**で L2a 再集計（`portfolio_bets` 再生成 → p42 §5.1.2 突合 → `gzip` で `tests/fixtures/t2_8_l2a/p44_t2_8v2_l1l2_aligned_20260426_budget5k_portfolio_bets.csv.gz` → `uv run task t2-8-l2a-gate-check-ci`）を**予定**する（週次運用に合わせ前後可）。**目安日（2026-04-28 起点）**: **2026-05-26** 前後。**中間確認**（P44 再実走**なし**・現行 `artifacts/.../portfolio_bets.csv` と CI 凍結の整合）: `uv run task t2-8-l2a-periodic-smoke`。**注（2026-04-28）**: 合議可決**後**の **生 `w_trifecta` 引上げ**・P44 再走・`gzip` 差し替えは**実施済**（`p42` 改訂**§10** ・`best_portfolio_config.toml` ）。
 
 **CI ゲート**: `uv run task t2-8-l2a-gate-check-ci`（凍結 `portfolio_bets.csv.gz`）。ローカル artifacts 正本パスは `uv run task t2-8-l2a-gate-check-budget5k`。**券別 MILP 上限 (円) 診断**（`type_cap` と 100 円単位: p42 §9.4.2）: `uv run task t2-8-milp-type-caps` 。
 
