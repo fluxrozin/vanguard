@@ -350,7 +350,9 @@ uv run python -m vanguard.analysis.profitability_runner \
   --test-start 2024-09-01 --test-end 2025-03-31
 ```
 
-- **成果物**: **未実走**（CI/サンドボックスでは PostgreSQL 非接続のため）。`mean_logloss_calibrated`・`run_dir`・`decision` は実走完了後に本節と §8.1 行 30 を更新する。
+上記と同等の定形は **`uv run task analysis:a2-h35-layer1-smoke`**（`pyproject.toml` の `[tool.taskipy.tasks]`）とする。
+
+- **成果物**: **未実走**（**2026-04-27** に開発環境（`127.0.0.1:5432`）で上記を再試行したが **`Connection refused`** のまま runner は DataFrame 構築まで到達しなかった。LAN/ローカル PostgreSQL と `.env` を整えたうえで **`uv run task analysis:a2-h35-layer1-smoke`** を再実行し、`mean_logloss_calibrated`・`run_dir`・`decision` を本節と §8.1 行 30 に同期する。
 - **コード担保**: `tests/unit/test_p45_profitability_toml_load.py::test_layer1_pure_h35_ensemble_xgb_calib_none_toml_loads` で **`load_config` 成功**を確認済みである。
 
 **結論（H35）**: **実走後に記載する**（H34 との logloss / ROI / `decision` 対比）。
@@ -431,3 +433,4 @@ uv run python -m vanguard.analysis.profitability_runner \
 | 2026-04-26 | **H33**・§3.29・仮説表 **H33**・`a2_prev_scalars` §8.1 行 28（`ensemble_lgbm_weight=0.85`・H32 同型）・TOML `..._ensemble_lgbm_w085_20260426.toml`          |
 | 2026-04-26 | **H34**・§3.30・仮説表 **H34**・`a2_prev_scalars` §8.1 行 29（`calibration_method=none`・H33 同型）・TOML `..._ensemble_lgbm_w085_calib_none_20260426.toml` |
 | 2026-04-26 | **H35**・§3.31・仮説表 **H35**・`a2_prev_scalars` §8.1 行 30（`ensemble_include_xgboost=true`・H34 同型）・TOML `..._ensemble_lgbm_w085_calib_none_xgb_20260426.toml`・`test_layer1_pure_h35_ensemble_xgb_calib_none_toml_loads`（実走は DB 要） |
+| 2026-04-27 | §3.31・`task analysis:a2-h35-layer1-smoke` を `pyproject.toml` に追加。スモーク再試行は `127.0.0.1:5432` **拒否**のまま（成果物は未生成） |
