@@ -237,3 +237,23 @@ def test_layer1_pure_h35_ensemble_xgb_calib_none_toml_loads() -> None:
     assert cfg.model.calibration_method == "none"
     expected_run = "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_calib_none_xgb"
     assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h36_ensemble_xgb_no_ranking_aux_calib_none_toml_loads() -> None:
+    """A2 H36: H35 同型 + `ranking_aux_mode=none` (TOML 正本が load_config 可能であること)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ensemble_lgbm_w085_"
+        "calib_none_xgb_no_ranking_aux_20260428.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "none"
+    assert cfg.model.calibration_method == "none"
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ensemble_lgbm_w085_"
+        "calib_none_xgb_no_ranking_aux"
+    )
+    assert cfg.run.name == expected_run
