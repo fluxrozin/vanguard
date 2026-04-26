@@ -338,7 +338,7 @@
 
 - **仮説**: 上表 **H35** 行参照。
 - **TOML**: [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_calib_none_xgb_20260426.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_calib_none_xgb_20260426.toml)（H34 TOML と同一の `[period]`・前走・`ranking_aux`・`ensemble=true`・`ensemble_lgbm_weight=0.85`・`calibration_method=none`）。差分は **`ensemble_include_xgboost=true`** のみ。
-- **窓**: TOML `[period]` 正本（H31〜H35 フル帯）・`seed=42`（**実走は DB 接続後**に [`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 30 と同期する）。
+- **窓**: **スモーク**は §4 と同一 CLI（`train_start=2024-01-01` … `test_end=2025-03-31`・`seed=42`）で **2026-04-27** 実走済み。フル帯は TOML `[period]` 正本（H31〜H35）・別途実走可。
 - **再現コマンド（スモーク窓の例・§4 と同系）**:
 
 ```bash
@@ -350,12 +350,12 @@ uv run python -m vanguard.analysis.profitability_runner \
   --test-start 2024-09-01 --test-end 2025-03-31
 ```
 
-上記と同等の定形は **`uv run task analysis:a2-h35-layer1-smoke`**（`pyproject.toml` の `[tool.taskipy.tasks]`）とする。
+上記と同等の定形は **`uv run task analysis:a2-h35-layer1-smoke`**（`pyproject.toml` の `[tool.taskipy.tasks]`）とする。**Cursor/CI シェル**で `DB_*` が **`127.0.0.1:5432` / `ci`** にエクスポートされていると **`.env` の LAN が無効**になるため、その場合は **`env -u DB_HOST -u DB_PORT -u DB_NAME -u DB_USER -u DB_PASSWORD`** を前置してから上記を実行する。
 
-- **成果物**: **未実走**（**2026-04-27** に開発環境（`127.0.0.1:5432`）で上記を再試行したが **`Connection refused`** のまま runner は DataFrame 構築まで到達しなかった。LAN/ローカル PostgreSQL と `.env` を整えたうえで **`uv run task analysis:a2-h35-layer1-smoke`** を再実行し、`mean_logloss_calibrated`・`run_dir`・`decision` を本節と §8.1 行 30 に同期する。
+- **成果物**: `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_calib_none_xgb_smoke_h35_ensemble_xgb_20260426/20260427-003800/` — **mean_logloss_calibrated = 0.2295**（WF 完了ログ・`calibration_method=none` のため `mean_logloss_raw` と一致）、`decision` は **FAIL**（`run_meta.json` 理由: ROI 不足 **0.588**）。
 - **コード担保**: `tests/unit/test_p45_profitability_toml_load.py::test_layer1_pure_h35_ensemble_xgb_calib_none_toml_loads` で **`load_config` 成功**を確認済みである。
 
-**結論（H35）**: **実走後に記載する**（H34 との logloss / ROI / `decision` 対比）。
+**結論（H35）**: **H34（0.2276）より mean_logloss_calibrated は悪化**（0.2276 → 0.2295）し、**ROI プロキシは H34（≈0.714）より悪化**（≈0.588）する。いずれも **min_roi 未満**で **`decision` は FAIL**。**P4-1 の XGBoost 三脚追加は本スモーク窓では logloss・執行ゲート両面で H34 に劣る**一次示唆である。正本への三脚化判断は本結果だけでは行わない（§8.5）。
 
 ## 4. 次に進める場合（研究のみ）
 
@@ -393,7 +393,7 @@ uv run python -m vanguard.analysis.profitability_runner \
 - **H32**: 上記 §3.28 まで実施済み（**H31 同型** + **`ensemble_lgbm_weight=0.75`**・**0.2324**・H31 より logloss 悪化・ROI **≈0.693**（H31 **≈0.785**）・`decision` **FAIL**）。
 - **H33**: 上記 §3.29 まで実施済み（**H32 同型** + **`ensemble_lgbm_weight=0.85`**・**0.2298**・H32 より logloss 改善・H31 より logloss 改善・ROI **≈0.741**（H32 **≈0.693**・H31 **≈0.785**）・`decision` **FAIL**）。
 - **H34**: 上記 §3.30 まで実施済み（**H33 同型** + **`calibration_method=none`**・**0.2276**・H33 より logloss 改善・ROI **≈0.714**（H33 **≈0.741**）・`decision` **FAIL**）。
-- **H35**: §3.31・[`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 30。**TOML 正本**と **`load_config` 単体テスト**まで完了。**スモーク実走は DB 接続後**（本節・§8.1 の数値は実走完了時に同期する）。
+- **H35**: §3.31・[`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 30まで実施済み（**2026-04-27** スモーク・**0.2295**・ROI **≈0.588**・`decision` **FAIL**・H34 比で logloss/ROI 悪化）。
 
 ## 5. 改訂履歴
 
@@ -432,5 +432,5 @@ uv run python -m vanguard.analysis.profitability_runner \
 | 2026-04-25 | **H32**・§3.28・仮説表 **H32**・`a2_prev_scalars` §8.1 行 27（`ensemble_lgbm_weight=0.75`・H31 同型）・TOML `..._ensemble_lgbm_w075_20260426.toml`          |
 | 2026-04-26 | **H33**・§3.29・仮説表 **H33**・`a2_prev_scalars` §8.1 行 28（`ensemble_lgbm_weight=0.85`・H32 同型）・TOML `..._ensemble_lgbm_w085_20260426.toml`          |
 | 2026-04-26 | **H34**・§3.30・仮説表 **H34**・`a2_prev_scalars` §8.1 行 29（`calibration_method=none`・H33 同型）・TOML `..._ensemble_lgbm_w085_calib_none_20260426.toml` |
-| 2026-04-26 | **H35**・§3.31・仮説表 **H35**・`a2_prev_scalars` §8.1 行 30（`ensemble_include_xgboost=true`・H34 同型）・TOML `..._ensemble_lgbm_w085_calib_none_xgb_20260426.toml`・`test_layer1_pure_h35_ensemble_xgb_calib_none_toml_loads`（実走は DB 要） |
-| 2026-04-27 | §3.31・`task analysis:a2-h35-layer1-smoke` を `pyproject.toml` に追加。スモーク再試行は `127.0.0.1:5432` **拒否**のまま（成果物は未生成） |
+| 2026-04-26 | **H35**・§3.31・仮説表 **H35**・`a2_prev_scalars` §8.1 行 30（`ensemble_include_xgboost=true`・H34 同型）・TOML `..._ensemble_lgbm_w085_calib_none_xgb_20260426.toml`・`test_layer1_pure_h35_ensemble_xgb_calib_none_toml_loads` |
+| 2026-04-27 | §3.31・`task analysis:a2-h35-layer1-smoke` を `pyproject.toml` に追加。ローカル `DB_*` 上書き時は `127.0.0.1:5432` **拒否**。`env -u DB_*` + LAN で **H35 スモーク完走**（`run_dir` `.../20260427-003800/`・**0.2295**）・§8.1 行 30 数値同期 |
