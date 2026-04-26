@@ -58,7 +58,22 @@ def test_parse_database_url_rejects_non_postgres() -> None:
         _parse_database_url("mysql://localhost/db")
 
 
+def _clear_db_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """CI やシェルの `DB_*` / `DATABASE_URL` が残っていると `model_validate` が上書きするため除去する."""
+    for key in (
+        "DATABASE_URL",
+        "VANGUARD_DATABASE_URL",
+        "DB_HOST",
+        "DB_PORT",
+        "DB_NAME",
+        "DB_USER",
+        "DB_PASSWORD",
+    ):
+        monkeypatch.delenv(key, raising=False)
+
+
 def test_database_settings_from_env_file_url(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _clear_db_env(monkeypatch)
     env_path = tmp_path / ".env"
     env_path.write_text(
         "DATABASE_URL=postgresql://envuser:envpass@envhost:16000/envdb\n",
@@ -75,6 +90,7 @@ def test_database_settings_from_env_file_url(tmp_path: Path, monkeypatch: pytest
 
 
 def test_database_settings_url_overrides_db_host(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _clear_db_env(monkeypatch)
     env_path = tmp_path / ".env"
     env_path.write_text(
         "DB_HOST=ignored\n"
