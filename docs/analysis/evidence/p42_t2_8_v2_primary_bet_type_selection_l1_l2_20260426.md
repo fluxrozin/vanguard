@@ -593,7 +593,7 @@ print('max_bet_per_race', m)
 
 | 日付       | 内容                                                                                                                                                                                                                                                    |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-04-29 | `tests/fixtures/t2_8_l2a/p44_t2_8v2_l1l2_aligned_20260426_budget5k_portfolio_bets.csv.gz` を `..._repro_budget5k_20260429` から再生成（deterministic gzip）し、`uv run task t2-8-l2a-gate-check-ci` の通過を再確認。                             |
+| 2026-04-29 | `tests/fixtures/t2_8_l2a/p44_t2_8v2_l1l2_aligned_20260426_budget5k_portfolio_bets.csv.gz` を `..._repro_budget5k_20260429` から再生成（deterministic gzip）し、`uv run task t2-8-l2a-gate-check-ci` の通過を再確認。                                    |
 | 2026-04-29 | §7.1b: P44 budget5k **再現**（`..._repro_budget5k_20260429` と正本 **MD5 一致**）および **L2c0** 対照走・KPI/代理 md・`task t2-8-l2a-kpi-md-repro-l2c0-budget5k` 等を追加。                                                                             |
 | 2026-04-29 | §7.1: T2-8f 四週目安の**中間確認** `task t2-8-l2a-periodic-smoke` を `pyproject.toml` に追加し、`execution-backlog` ・`operations-guide` に目安日と手順を追記。§7.1 本文にコマンド一行を追加した。                                                      |
 | 2026-04-29 | §7.1a: **`show`/`wide` 各 200 円**（hard）の**当面維持**を**合議確定**（`future-work-track` §4.4.4 項7・`results-history` §6.16・`execution-backlog`・`strategy-and-roadmap` を同期）。TOML 差分**な**し。                                              |
