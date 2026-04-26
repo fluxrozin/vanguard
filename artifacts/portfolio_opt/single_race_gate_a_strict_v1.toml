@@ -1,5 +1,6 @@
 # ゲート A 探索: best_portfolio をベースに ERI 前段・単体制約を厳格化 (v1)
 # 注意: 本番 portfolio_optimizer 再生成で上書きされうる。採択時は正本退避のこと。
+# 予算正本: configs/portfolio/budget_profile_5000_180000.toml
 
 w_win = 0.3488820029601442
 w_show = 0.22531583258371707
@@ -34,10 +35,6 @@ min_odds_trio = 3.7524457331245453
 max_odds_trio = 367.91898743792905
 min_odds_trifecta = 10.909171262641767
 max_odds_trifecta = 1880.460745143418
-fixed_bet_amount = 240
-max_bet_per_race = 800
-max_bet_per_day = 21000
-max_tickets_per_race_per_type = 4
 odds_slippage_rate = 0.03
 high_odds_threshold = 24.29464564824421
 high_odds_decay = 0.7957221066898803
@@ -67,10 +64,6 @@ show_odds_intercept = 0.7
 cooccurrence_top3 = 1.1
 cooccurrence_mid = 0.95
 cooccurrence_low = 0.8
-staking_mode = "fixed"
-kelly_fraction = 0.25
-kelly_bankroll = 100000
-kelly_max_bet_per_ticket = 1000
 tau_win = 0.0
 tau_show = 0.0
 tau_wide = 0.0
@@ -80,13 +73,12 @@ tau_exacta = 0.0
 tau_trio = 0.0
 tau_trifecta = 0.0
 use_robust_ev = false
-grade_special = { enabled = true, target_grade_cds = [ "A", "B", "C", "D" ], relaxable_no_bet_reasons = [ "min_race_ev", "min_confidence_gap" ], bet_amount_multiplier = 1.25, max_bet_per_ticket_grade = 150, max_bet_per_race_grade = 300, max_bet_per_day_grade = 900, grade_budget_ratio_per_day = 0.15 }
 single_race_objective_or_hit_weight = 3520.0
 # 単体モード追加制約
-single_race_max_bet_per_race = 2000
+single_race_max_bet_per_race = 12500
 single_race_max_tickets_total = 3
 single_race_max_tickets_per_bet_type = 2
 single_race_min_expected_return_index = 1.08
-single_race_min_total_expected_profit_jpy = 1500
+single_race_min_total_expected_profit_jpy = 9375
 single_race_objective_profit_p10_weight = 0.05
 single_race_objective_profit_sum_weight = 0.95

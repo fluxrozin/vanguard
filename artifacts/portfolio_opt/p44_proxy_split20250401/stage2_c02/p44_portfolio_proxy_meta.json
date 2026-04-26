@@ -3,5 +3,6 @@
   "split_date": "2025-04-01",
   "n_rows_early": 80517,
   "n_rows_late": 47961,
-  "params_toml": "/home/aoki/projects/vanguard/artifacts/portfolio_opt/best_portfolio_config.toml"
+  "params_toml": "/home/aoki/projects/vanguard/artifacts/portfolio_opt/best_portfolio_config.toml",
+  "enrich_bracket_from_db": false
 }

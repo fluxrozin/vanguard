@@ -1,0 +1,27 @@
+{
+  "predictions": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003/20260421-102151/predictions.csv",
+  "params_toml": "/home/aoki/projects/vanguard/artifacts/portfolio_opt/best_portfolio_config.toml",
+  "models_dir": "/home/aoki/projects/vanguard/artifacts/models",
+  "n_races_input": 9543,
+  "n_candidate_rows": 160240,
+  "enrich_bracket_from_db": true,
+  "l1_diagnostics": {
+    "show": {
+      "min_odds_show": 1.2307415266870423,
+      "max_odds_show": 6.248953297028864,
+      "n_horse_rows_in_show_odds_band": 46047,
+      "show_odds_from_win_odds": {
+        "min": 1.162,
+        "max": 420.65799999999996
+      }
+    },
+    "frame_quinella": {
+      "w_frame_quinella": 0.12,
+      "bracket_number_column_present": true,
+      "n_rows_with_bracket_notna": 130493,
+      "use_linear_show_odds_when_floored": true,
+      "candidates_built": true,
+      "reason": "列と重みの前提は満たす (以降は各ペアの EV 閾値等で落ちる可能性あり)"
+    }
+  }
+}
