@@ -1,0 +1,9 @@
+{
+  "predictions_source": "/home/aoki/projects/vanguard/artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003/20260421-102151/predictions.csv",
+  "split_date": "2025-04-01",
+  "n_rows_early": 80517,
+  "n_rows_late": 49976,
+  "params_toml": "/home/aoki/projects/vanguard/artifacts/portfolio_opt/best_portfolio_config.toml",
+  "enrich_bracket_from_db": true,
+  "clear_milp_min_spend": true
+}
