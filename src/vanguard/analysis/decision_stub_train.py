@@ -56,10 +56,7 @@ def _columns_for_feature_set(feature_set: FeatureSet) -> tuple[str, ...]:
 
 def validate_decision_v0_frame(df: pd.DataFrame, *, feature_set: FeatureSet = "v0") -> None:
     """Decision 学習 CSV の必須列 (v0 または v0.1) を確認する."""
-    if feature_set == "v0":
-        required = decision_dataset_v0_column_order()
-    else:
-        required = decision_dataset_v0_1_column_order()
+    required = decision_dataset_v0_column_order() if feature_set == "v0" else decision_dataset_v0_1_column_order()
     missing = [c for c in required if c not in df.columns]
     if missing:
         msg = f"必須列が欠ける: {missing}"
@@ -87,9 +84,9 @@ def _prepare_feature_matrix(df: pd.DataFrame, *, feature_set: FeatureSet) -> pd.
     med_n = float(n_raw.median())
     x[N_RUNNERS_COLUMN] = n_raw.fillna(med_n if np.isfinite(med_n) else 12.0)
     if feature_set == "v0_1":
-        x[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN] = (
-            pd.to_numeric(df[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN], errors="coerce").fillna(0.0)
-        )
+        x[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN] = pd.to_numeric(
+            df[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN], errors="coerce"
+        ).fillna(0.0)
     keys = _columns_for_feature_set(feature_set)
     return x[list(keys)]
 
@@ -202,8 +199,7 @@ def train_decision_logistic_stub(
         "log_loss": float(log_loss(y_test, np.clip(proba, 1.0e-15, 1.0 - 1.0e-15))),
         "feature_columns": list(feat_cols),
         "coef": {
-            name: float(c)
-            for name, c in zip(feat_cols, np.asarray(clf.coef_, dtype=float).reshape(-1), strict=True)
+            name: float(c) for name, c in zip(feat_cols, np.asarray(clf.coef_, dtype=float).reshape(-1), strict=True)
         },
         "intercept": float(clf.intercept_[0]),
     }

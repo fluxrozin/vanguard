@@ -119,6 +119,19 @@ A) と**同一** `predictions.csv` から、**`race_date >= 2025-03-01`** の行
 
 _解釈_: 欠損は解消。スタブ数値の優劣は**小サンプル・探索用**のため採否には使わない。主目的は**非欠損で同梱経路が動くこと**の実証。
 
+#### E) 再採（2026-04-26）: フルオプション（v0.1 ＋ LGBM shadow）
+
+C) と**同一**入力 `predictions.csv`（H32 系 `.../20260425-074353/predictions.csv`）に対し、`--min-race-date 2025-03-01`・`--include-v0-1-extras`・`--lgbm-shadow`・`--db-statement-timeout-ms 600000` で `analysis:phase-a-decision-r-d-smoke` を再実行した。
+
+| 項目                         | 値                                                                                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 成果物（JSON 正本）          | `artifacts/analysis/phase_a_r_d_smoke/20260426/phase_a_r_d_smoke.json`                                                                                 |
+| 付帯                         | `decision_lgbm_bundled_v0.pkl` / `decision_lgbm_bundled_v0_1.pkl` ・`predictions_with_decision_score.csv` / `predictions_with_decision_score_v0_1.csv` |
+| 行数                         | **4,772**（C) と同件数）                                                                                                                               |
+| `rate_db_pre_race_odds_null` | **0.0**                                                                                                                                                |
+
+直前の **一括ユニット** `uv run task analysis:phase-a-b-research-unit-tests` は **42 passed**（2026-04-26）。
+
 #### D) 3 月評価窓 TOML 由来の `profitability` ＋同スモーク（C と同手順）
 
 `[period]` の **test** を 2025-03 のみに寄せた専用 TOML 実行後、`predictions.csv` には全ウォークの予測が**日付通り**縦結合される（**2023〜2025 が混在**。§2.1 解釈には **`--min-race-date` 必須**）。同梱済み CSV へ `merge_...` を**もう一度**掛けるケース向けに、結合関数は上表「結合」行の**冪等**仕様（2026-04-25）。

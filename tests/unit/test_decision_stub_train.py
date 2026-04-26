@@ -125,9 +125,7 @@ def test_train_decision_logistic_stub_matches_contract_columns() -> None:
 def test_validate_v0_1_and_train_stub() -> None:
     df = _sample_v0_1_frame(40, seed=2)
     validate_decision_v0_frame(df, feature_set="v0_1")
-    out = train_decision_logistic_stub(
-        df, min_rows=8, random_state=1, split_mode="group_race_id", feature_set="v0_1"
-    )
+    out = train_decision_logistic_stub(df, min_rows=8, random_state=1, split_mode="group_race_id", feature_set="v0_1")
     assert out["status"] == "ok"
     assert out["feature_set"] == "v0_1"
     assert set(out["coef"]) == set(FEATURE_COLUMNS_V0_1)

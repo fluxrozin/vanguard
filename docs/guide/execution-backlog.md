@@ -18,7 +18,7 @@
 
 **優先リソースの正本**は **Layer1（能力）と Decision（買い判断）の分離**（[`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md) **§1.1**）とする。着手の目安は次のとおりである。(a) 禁止 JSON の棚卸し・`layer1_pure=true` 検証ランで学習列を固定する。(b) Decision のデータ契約（§3）と実装境界を evidence に起こしてからコードへ進む。(c) Meta 入力に市場列を増やす場合は仕様 §3 と [`meta_market_column_boundary_20260423.md`](../analysis/evidence/meta_market_column_boundary_20260423.md) のチェックリストで合議する。**2026-04-25 前進**: (a) の **参照 TOML 相当の静的突合**（禁止 JSON ∩ 学習列インベントリ＝違反 0）を [`layer1_pure_banned_inventory_alignment_20260425.md`](../analysis/evidence/layer1_pure_banned_inventory_alignment_20260425.md) に記録。(c) の準備として同証跡と [`meta_market_column_boundary_20260423.md`](../analysis/evidence/meta_market_column_boundary_20260423.md) §5 を同期。Decision スキーマ CLI `analysis:build-decision-dataset-schema` を再実行し JSON 正本と一致を確認。
 
-- **主軸の進め方（2026-04-26）**: **Layer1** — 当面の資源配分どおり、**新仮説 1 本＝証跡 1 枚**（[`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) §8.5・[`feature-selection-protocol.md`](../spec/feature-selection-protocol.md) §6）。**H26**（`ranking_aux` 0.1375）・**H27**（H20 同型 + **`roi_proxy_weight_mode=linear`**・logloss **大きく悪化**）・**H28**（同型 + **`roi_proxy_weight_mode=sqrt`**・H20 より悪化・**H27 より緩和**）・**H29**（同型 + **`calibration_method=platt`**・H20 の **`isotonic`** より校正 logloss **悪化**・`mean_logloss_calibrated≈0.2364`）・**H30**（同型 + **`calibration_method=none`**・集約は素 logloss **`mean_logloss_calibrated≈0.2299`** と一致・ROI は H20 より悪化・`decision` **FAIL**）・**H31**（同型 + **`ensemble=true`**（LGBM+CatBoost）・`mean_logloss_calibrated≈0.2317`（H20 0.2336 より改善）・ROI プロキシ `run_meta` **≈0.785** も **`min_roi` 未満**・`decision` **FAIL**）・**H32**（H31 同型 + **`ensemble_lgbm_weight=0.75`**・**≈0.2324**・H31 より logloss/ROI 悪化・P4-1 で **0.25 案は未採用**）まで §8.1 に記録済み。**次は別次元の仮説を一文で定め**、`layer1_pure` + 前走 ON 系 TOML を **1 差分**にしてスモーク窓を回す。
+- **主軸の進め方（2026-04-26）**: **Layer1** — 当面の資源配分どおり、**新仮説 1 本＝証跡 1 枚**（[`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) §8.5・[`feature-selection-protocol.md`](../spec/feature-selection-protocol.md) §6）。**H26**（`ranking_aux` 0.1375）・**H27**（H20 同型 + **`roi_proxy_weight_mode=linear`**・logloss **大きく悪化**）・**H28**（同型 + **`roi_proxy_weight_mode=sqrt`**・H20 より悪化・**H27 より緩和**）・**H29**（同型 + **`calibration_method=platt`**・H20 の **`isotonic`** より校正 logloss **悪化**・`mean_logloss_calibrated≈0.2364`）・**H30**（同型 + **`calibration_method=none`**・集約は素 logloss **`mean_logloss_calibrated≈0.2299`** と一致・ROI は H20 より悪化・`decision` **FAIL**）・**H31**（同型 + **`ensemble=true`**（LGBM+CatBoost）・`mean_logloss_calibrated≈0.2317`（H20 0.2336 より改善）・ROI プロキシ `run_meta` **≈0.785** も **`min_roi` 未満**・`decision` **FAIL**）・**H32**（H31 同型 + **`ensemble_lgbm_weight=0.75`**・**≈0.2324**・H31 より logloss/ROI 悪化）・**H33**（H32 同型 + **`ensemble_lgbm_weight=0.85`**・**≈0.2298**・H31・H32 より logloss 改善・ROI **≈0.741**・`decision` **FAIL**）・**H34**（H33 同型 + **`calibration_method=none`**・**≈0.2276**・H33 より logloss 改善・ROI **≈0.714**・`decision` **FAIL**・P4-1 で **0.25 案は未採用**）まで §8.1 に記録済み。**次は別次元の仮説を一文で定め**、`layer1_pure` + 前走 ON 系 TOML を **1 差分**にしてスモーク窓を回す。
 
 - **Decision / `predictions` 同梱（設計正本: [`layer1_predictions_db_columns_bundle_outline_20260424.md`](../analysis/evidence/layer1_predictions_db_columns_bundle_outline_20260424.md) §3.1）**:
   - [x] **Phase A** — 研究 Run の `predictions.csv` に `db_pre_race_odds` / `db_minutes_before_snapshot` / `db_odds_snapshot_key` を**オプトイン**同梱（`profitability_runner` 終端・学習特徴外）。**実装・列仕様・結合テストの成否**は [`phase_a_predictions_db_columns_bundle_20260425.md`](../analysis/evidence/phase_a_predictions_db_columns_bundle_20260425.md) を正本とする。**TOML 断片**（`[model]` ・既存 TOML に追記可）:
@@ -59,21 +59,21 @@
 
 **週次パイプライン（P0-A / P0-B.1）や新週 `confirmed_odds` の延長は本節の対象外**とする。それ以外でキューに残っていた横断作業のうち、次を **同期済み**と記録する。**進行順**は下記 **チェックリスト（1→2→3）** に従うこと。
 
-| 領域               | 状態                                                                                                                                                                                                                                                                                                                                                             | 正本・次手                                                                                                                                                                                                                                                             |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A2 前走 ON 研究    | **H1〜H32** まで証跡化（§8.1 表・H8〜**H32**）                                                                                                                                                                                                                                                                                                                   | [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md)。**次**: **新仮説**に基づく ablation（[`feature-selection-protocol.md`](../spec/feature-selection-protocol.md) §6）または **P0** |
-| 仕様横断           | **棚卸し完了（2026-04-24）** — `layer1-decision-layer-spec` §4.4、`feature-selection-protocol` §4.2・§8 項 5、`strategy-and-roadmap`、`results-history` §6.15、`p51_workstream` §3.4.4、`future-work-track` §8.5、`p51_p5_1` §8 が **H1〜H32** を指すよう整合（**2026-04-24** 棚卸し・**2026-04-25** H25 / **H31** / **H32** 追記・**2026-04-26** H26–H30 追記） | 変更時のみ差分更新                                                                                                                                                                                                                                                     |
-| P1〜P3・P2-7 Step5 | 既存「残課題」節のとおり。オンデマンド                                                                                                                                                                                                                                                                                                                           | 変更時のみ evidence 更新                                                                                                                                                                                                                                               |
+| 領域               | 状態                                                                                                                                                                                                                                                                                                                                                                                 | 正本・次手                                                                                                                                                                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A2 前走 ON 研究    | **H1〜H34** まで証跡化（§8.1 表・H8〜**H34**）                                                                                                                                                                                                                                                                                                                                       | [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md)。**次**: **新仮説**に基づく ablation（[`feature-selection-protocol.md`](../spec/feature-selection-protocol.md) §6）または **P0** |
+| 仕様横断           | **棚卸し完了（2026-04-24）** — `layer1-decision-layer-spec` §4.4、`feature-selection-protocol` §4.2・§8 項 5、`strategy-and-roadmap`、`results-history` §6.15、`p51_workstream` §3.4.4、`future-work-track` §8.5、`p51_p5_1` §8 が **H1〜H34** を指すよう整合（**2026-04-24** 棚卸し・**2026-04-25** H25 / **H31** / **H32** 追記・**2026-04-26** H26–H30 / **H33** / **H34** 追記） | 変更時のみ差分更新                                                                                                                                                                                                                                                     |
+| P1〜P3・P2-7 Step5 | 既存「残課題」節のとおり。オンデマンド                                                                                                                                                                                                                                                                                                                                               | 変更時のみ evidence 更新                                                                                                                                                                                                                                               |
 
-**棚卸しメモ（P0 外・本節の範囲）**: **(1) A2** は §8.1 行 1〜27 および H1〜H32 の研究正本で完結。**(2) 仕様横断**は上表のリンク集合で相互参照可能な状態とした（新週 P0 には依存しない）。**(3) P1〜P3** は新週到達・運用監査（P0/P1）と切り離し、**着手はオンデマンド**。
+**棚卸しメモ（P0 外・本節の範囲）**: **(1) A2** は §8.1 行 1〜29 および H1〜H34 の研究正本で完結。**(2) 仕様横断**は上表のリンク集合で相互参照可能な状態とした（新週 P0 には依存しない）。**(3) P1〜P3** は新週到達・運用監査（P0/P1）と切り離し、**着手はオンデマンド**。
 
 #### 進行順チェックリスト（本キューの正本）
 
-1. **A2 前走 ON 研究**（上表 1 行目）— **完了**（H1〜H32・§8.1 行1〜27）。
-2. **仕様横断**（上表 2 行目）— **完了**（2026-04-24 棚卸し・索引 H1〜H32 整合（**2026-04-25** H25 / **H31** / **H32**・**2026-04-26** H26–H30 含む））。
+1. **A2 前走 ON 研究**（上表 1 行目）— **完了**（H1〜H34・§8.1 行1〜29）。
+2. **仕様横断**（上表 2 行目）— **完了**（2026-04-24 棚卸し・索引 H1〜H34 整合（**2026-04-25** H25 / **H31** / **H32**・**2026-04-26** H26–H30 / **H33** / **H34** 含む））。
 3. **P1〜P3・P2-7 Step5**（上表 3 行目）— **オンデマンド**（本書「残課題」・インシデント・設定変更駆動。**空実行は不要**）。
 
-**2026-04-26 時点**: 1〜2 は満た済み（A2 は **H32** まで証跡化。H31・H32 は **2026-04-25** 追記）。3 は**待機**（次の着手トリガは **P0** または **新仮説 ablation**）。上表に行を増やすときは本チェックリストの番号と整合させること。
+**2026-04-26 時点**: 1〜2 は満た済み（A2 は **H34** まで証跡化。H31・H32 は **2026-04-25** 追記・**H33/H34** は **2026-04-26** 追記）。3 は**待機**（次の着手トリガは **P0** または **新仮説 ablation**）。上表に行を増やすときは本チェックリストの番号と整合させること。
 
 ### P0 以外タスク（本書全体・推奨着手順）
 
@@ -118,6 +118,10 @@
 **2026-04-25（P0 外・主軸 A・H31）**: **H31**（H20 と同型の `ranking_aux` blend 0.15 + **`ensemble=true`**（既定 LGBM+CatBoost）・`calibration_method=isotonic`・`roi_proxy_weight_mode=none`）をスモーク実走し、[`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) §3.27・[`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 26 に記録（`run_dir`: `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_ensemble_smoke_h31_ensemble_20260426/20260425-072042/`・**mean_logloss_calibrated=0.2317**・`mean_logloss_raw=0.2296`・H20（0.2336）より校正 logloss **改善**・ROI 不足 **`run_meta` ≈0.785**（H20 ≈0.619 より高いが `min_roi` 未満）・`decision` **FAIL**）。TOML: [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_20260426.toml`](../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_20260426.toml)。**付記**: 直後 **`git restore artifacts/models/`** で canonical を戻した。
 
 **2026-04-25（P0 外・主軸 A・H32）**: **H32**（H31 同型 + **`ensemble_lgbm_weight=0.75`**。**0.25 案**は P4-1 検証で LGBM 重み＜CatBoost となり **TOML 不採用**）をスモーク実走し、[`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) §3.28・[`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 27 に記録（`run_dir`: `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w075_smoke_h32_ensemble_lgbm_w075_20260426/20260425-074353/`・**mean_logloss_calibrated=0.2324**・H31（0.2317）より悪化・ROI **`run_meta` ≈0.693**・`decision` **FAIL**）。TOML: [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w075_20260426.toml`](../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w075_20260426.toml)。**付記**: 直後 **`git restore artifacts/models/`** 済み。
+
+**2026-04-26（P0 外推奨順 1）**: **H33**（H32 同型 + **`ensemble_lgbm_weight=0.85`**）をスモーク実走し、[`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) §3.29・[`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 28 に記録（`run_dir`: `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_smoke_h33_ensemble_lgbm_w085_20260426/20260426-143008/`・**mean_logloss_calibrated=0.2298**・H32・H31 より logloss 改善・ROI **`run_meta` ≈0.741**・`decision` **FAIL**）。TOML: [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_20260426.toml`](../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_20260426.toml)。**(2) 棚卸し** `analysis:report-feature-inventory-loader-gap` は**特徴パイプライン未変更**のため**実施せず**（§2.1 着手条件未満）。(3) **P3** 開催日カード検証は証跡完結のため**追加なし**。(4) **T6-10 保留**。(5) **本線**は P0 待ち。
+
+**2026-04-26（P0 外推奨順 1・継続）**: **H34**（H33 同型 + **`calibration_method=none`**）をスモーク実走し、[`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) §3.30・[`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 29 に記録（`run_dir`: `artifacts/backtest/layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_calib_none_smoke_h34_ensemble_lgbm_w085_calib_none_20260426/20260426-144523/`・**mean_logloss_calibrated=0.2276**・H33 より logloss 改善・ROI **`run_meta` ≈0.714**・`decision` **FAIL**）。TOML: [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_calib_none_20260426.toml`](../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_calib_none_20260426.toml)。**(2) 棚卸し** `analysis:report-feature-inventory-loader-gap` は**特徴パイプライン未変更**のため**実施せず**（§2.1 着手条件未満）。(3) **P3** 開催日カード検証は証跡完結のため**追加なし**。(4) **T6-10 保留**。(5) **本線**は P0 待ち。
 
 ### 開発スピード優先の本番デプロイ（週次監査の省略）
 
@@ -402,6 +406,70 @@ uv run task analysis:run-weekly-pipeline -- \
 | `P4-3` | **再学習プロトコル**の明確化・チェックリスト正本化・バッチ実行の容易化（**2026-04-11 トラック完了**・`future-work-track.md` §5.4。**T3-5** は M6 横断の継続義務）（§5）                                                                                                          |
 | `P4-4` | テキスト関連特徴を **グループ一括ではなく列単位**で採否（**2026-04-11 トラック完了**・`future-work-track.md` §6.3・[`p44_p45_p4_track_closure_20260411.md`](../analysis/evidence/p44_p45_p4_track_closure_20260411.md)）（§6）                                                   |
 | `P4-5` | Stage1 + メタの **特徴量選択全面見直し**（**2026-04-11 トラック完了**・`future-work-track.md` §7.3。**T5-8** は任意・M3。正本: `feature-selection-protocol.md`）（§7）                                                                                                           |
+
+#### P4-2 運用拡張: 主力券種選定（T2-8）
+
+正本は `future-work-track.md` **§4.4** とし、本節は実行順チェックリストを持つ。
+
+- [x] **T2-8a データ固定**: `p44_proxy_split20250401`（baseline / drop / c01 / c02 / c03）を固定（証跡: `p42_t2_8_primary_bet_type_selection_20260426.md`）
+- [x] **T2-8b 券種別 KPI 集計**: 初回として観測券種（win / quinella / exacta）の `roi_on_stake`・`n_bets`・`hit_rate`・`profit` を算出（同証跡 §4）
+- [x] **T2-8c 期間分割再現性**: `early/late` 集計を実施し、初回判定を作成（同証跡 §4.2, §5）
+- [x] **T2-8d 判定表作成**: 採用/保留/除外を 8 券種で固定（初版。未観測 5 券種は母数不足保留）（同証跡 §5, §6）
+- [x] **T2-8e 二層ウェイト案**: 暫定案（主力 `exacta` 0.82、探索層合計 0.18）を作成（同証跡 §6）
+- [x] **T2-8f 昇降格ルール**: 4 週再評価・連続 2 回条件を文書化（同証跡 §8）
+- [x] **T2-8g 同期更新**: `strategy-and-roadmap.md` 同期済み、`api-and-data-contract.md` / `optimization-design.md` は契約変更なしで追記不要と判定（同証跡 §9）
+
+追記（2026-04-26）:
+
+- 暫定ウェイト比較 run を 1 本追加し、`p44_proxy_split20250401_weightpilot/stage2_c02` を作成した（同証跡 §11）。
+- 結果は `exacta` 単一集中となり、探索層の約定維持が次課題である（`allocation_zero` の因果分解を継続）。
+- `race_decision.csv` の比較で、pilot は `allocation_zero` が `wide` 以外（`trio` / `win` / `trifecta` / `quinella`）にも拡散することを確認した（同証跡 §12）。
+
+**判定しきい値（初版）**:
+
+- `n_bets >= 400`（母数ゲート）
+- `roi_on_stake >= 1.00` かつ `roi_slippage_3pct >= 1.00`（収益ゲート）
+- `early/late` で ROI 符号一致（安定ゲート）
+
+**実行コマンド（再利用）**:
+
+```bash
+# 1) predictions.csv から 8 券種ポートフォリオを再生成（必要時）
+uv run task analysis:p44-portfolio-from-predictions -- \
+  --predictions <predictions.csv> \
+  --output-dir <output_dir> \
+  --split-date <YYYY-MM-DD>
+
+# 2) 券種フィルタ付き M2 詳細（例: 単勝）
+uv run python scripts/analyze_intraday_race_card_performance.py \
+  --predictions <predictions.csv> \
+  --output-dir <output_dir> \
+  --m2-bets-detail <portfolio_bets.csv> \
+  --m2-bet-type-filter win
+```
+
+**記録先**:
+
+- 新規証跡 1 本（例: `docs/analysis/evidence/p42_t2_8_primary_bet_type_selection_YYYYMMDD.md`）
+- 進行記録は本書の進行順チェックリストへ追記する
+
+#### T2-8v2: L1 / L2 分離再実施
+
+正本は `future-work-track.md` **§4.4**（手順・トラック）および [`p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md`](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) とする。**数値・L2a ゲートの正本**は当該 p42 の **§5.1.2** のみとする（§5.1 の v2.0 表は履歴対照）。v1 証跡（執行中心）は [`p42_t2_8_primary_bet_type_selection_20260426.md`](../analysis/evidence/p42_t2_8_primary_bet_type_selection_20260426.md) である。**注（2026-04-26）**: 予算帯 **5k/18 万** 正本と **max_bet=800/2.1 万** 旧仮定の `portfolio_bets`・KPI 差分は、同一証跡 **§5.1.1**・**§9.4** に併記する。**L2c 試行方針**の改訂議論は `future-work-track` **§4.4.4 項7** と p42 **§7.1a** を正とする。
+
+**次回再評価（目安）**: T2-8f の **4 週間隔**に従い、証跡の最終更新日（2026-04-26）を起点とした **2026-05-24 週**までに、L2a の再集計（`portfolio_bets` 再生成 → p42 §5.1.2 突合 → `gzip` で `tests/fixtures/t2_8_l2a/p44_t2_8v2_l1l2_aligned_20260426_budget5k_portfolio_bets.csv.gz` を更新 → `uv run task t2-8-l2a-gate-check-ci`）を実施する（週次運用カレンダーに合わせ前後してよい）。
+
+**CI ゲート**: `uv run task t2-8-l2a-gate-check-ci`（凍結 `portfolio_bets.csv.gz`）。ローカル artifacts 正本パスは `uv run task t2-8-l2a-gate-check-budget5k`。
+
+- [x] **T2-8h** L1 候補抽出/集計の手順を固定（`scripts/run_t2_8_l1_candidate_summary.py`）
+- [x] **T2-8i** 固定 `predictions.csv` で L1 表を作成（成果物: `artifacts/analysis/t2_8_l1/c02_best_20260426/l1_summary_*.csv`）
+- [x] **T2-8j** 同一 `predictions.csv` で L2a/L2b を併記（`p44_proxy_split20250401/stage2_c02` と `p44_proxy_split20250401_weightpilot/stage2_c02`）
+- [x] **T2-8k** v2 判定表（採用/保留/除外/追加実験）を確定し、v1 との差分を一文で説明する（証跡 §5.1）
+- [x] **T2-8k 改** 予算正本 5k/18 万 L2a 一表（§5.1.2・ゲート。v2.1 主軸4券: `exacta` / `show` / `trio` 核 + `wide` 第4）
+- [x] **T2-8l** 本番反映の要否を確定（v2.0 §5.2 反映なし。§5.1.2 追補後も本番TOML即差分は出さぬ。次L2c）
+- [x] **L2c 試作（硬下限+ソフト+正本+併走）** `milp_min_spend_jpy_by_bet_type` / モード / 2 段再解 / `milp_cbc_time_limit_sec`（`milp_selector` ・`best_portfolio_config.toml` 0 掲示・`p42` §8.4 ）。**券別厳密**`roi_slippage_3pct` 列・集計は実装済（証跡再数値は項7）
+- [x] **ポートフォリオ MILP 運用**（CBC/貪欲フォールバック）: `optimization-design.md` **§9.4.1**。**単体レース MILP 週次 (項5)**: 証跡 `step5_shadow_milp_audit_20260416.md`（P2-7.1 型; `run-weekly-pipeline` ・`--single-race-selector-mode milp` ・`operations-guide` ）
+- [x] **L2a 再実走 + L2c 円試行 + スリッページ代理 + 週次MILP手順**（p42 §7.1a・§5.1.3・§7.2 ・成果物 `artifacts/analysis/t2_8_l2a_kpi_rerun_*` ・`t2_8_l2a_slippage_proxy_l2c_20260426.md` ）
 
 ### P5（異種モデルアンサンブル研究）
 

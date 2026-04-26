@@ -94,6 +94,106 @@
 - **完了定義**: §4.2 の **T2-1〜T2-7** および **T2-6b**（ゲート数値の運用手順正本化）を満たした状態をもって **P4-2 トラック完了**とする。
 - **スコープ外（既に閉鎖済み）**: 枠連専用 `train_all` / M3 データセット拡張は §4.2 項目 3・5 のとおり **P4-2 では扱わない**。
 
+### 4.4 8券種の主力選定・二層運用プロトコル（運用拡張）
+
+**位置づけ**: API/契約/最適化の **8 券種対称設計は維持**しつつ、運用上は v2.1 主軸4券（`exacta` / `show` / `trio` / `wide` 。証跡 [`p42` §5.1.2](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) ）と**非主軸4券**（`win` / `quinella` / `frame_quinella` / `trifecta` ）の二層に、TOML 上の**生`w` 合計**比（主軸4券の和 : 非主軸4券の和）を **0.7 : 0.3**（2026-04-26 合議）とする方針。詳細は**§4.4.3** 。
+
+**証跡上の合議・数値正本**: T2-8v2 の券種合議および L2a の数値・ゲートは、上記 `p42` 証跡の **§5.1.2** を正とする（同証跡 §5.1 の v2.0 表は履歴対照のみである）。
+
+**狙い**: 全券種混在での解釈ノイズを抑え、券種昇降格を再現可能な定量判定に固定すること。
+
+#### 4.4.1 判定単位と入力
+
+- **評価単位**: `PredictionTicket.bet_type`（8 値）
+- **L1 入力（執行非依存）**: 券種候補の母集団（`ev_adj` 等を含む候補行。抽出方法は T2-8v2 正本に従う）
+- **L2 入力（執行依存）**: `portfolio_bets.csv`（`race_id`, `bet_amount`, `profit`, `is_hit`, `bet_type`）
+- **補助入力**: `race_decision.csv`（`allocation_zero` 等） / `portfolio_metrics.csv` / `run_meta.json`
+- **比較窓**: `early/late`（既定 split）に加え、必要時は月次または四半期を併記する
+
+#### 4.4.1a 層分離（L1 / L2）
+
+- **L1（価値推定）**: 予算・MILP 採択前の候補母集団で、券種の相対比較を行う
+- **L2（執行）**: 予算制約と MILP 選抜を通した約定母集団で、実現性能を行う
+- **禁止**: L2 の `allocation_zero` 等の失敗を、単独で L1 の優劣の根拠にしない
+
+#### 4.4.2 券種別指標と採用ゲート
+
+##### 4.4.2.1 L1（候補母集団）
+
+券種 `b` について、少なくとも次を出す（詳細手順: [`p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md`](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md)）。
+
+- `n_candidates_b`
+- `ev_adj` の分位点（P10, P50, P90 など）
+- `n_races_with_candidates_b`
+
+**ゲート例（仮。合議で固定）**
+
+1. 候補母数の枯渇ではない（`n_races_with_candidates` が小さすぎない）
+2. 価値分布が極端に悪い券種を除外候補へ送る
+
+##### 4.4.2.2 L2（約定母集団）
+
+券種 `b` ごとに次を算出し、L2 判定を行う（v1 と同系統。ただし L2a/L2b/L2c の**感度表**必須）。
+
+- `roi_on_stake_b = sum(profit_b) / sum(bet_amount_b)`
+- `hit_rate_b = sum(is_hit_b) / n_bets_b`
+- `n_bets_b`（最低母数）
+- `max_drawdown_b`
+- `roi_slippage_3pct_b`（3% スリッページ条件）
+
+**採用ゲート（L2 初版）**:
+
+1. **母数ゲート**: `n_bets_b >= N_min`（既定 400、運用で合議変更）
+2. **収益ゲート**: `roi_on_stake_b >= 1.00` かつ `roi_slippage_3pct_b >= 1.00`
+3. **安定ゲート**: `early/late` の双方で ROI の符号が同一、かつ片側崩壊（極端 DD）なし
+
+> 注記: しきい値は初期値であり、変更時は `strategy-and-roadmap.md` の正本同期ルールに従うこと。
+
+#### 4.4.3 二層ウェイト配分と昇降格
+
+- v2.1: TOML 上の生`w` において、主軸4券（`exacta` / `show` / `trio` / `wide` ）の和と、非主軸4券（`win` / `quinella` / `frame_quinella` / `trifecta` ）の和の比を 0.7 : 0.3（2026-04-26 合議）とする。`_normalize_weights` 適用後、8 券の生`w` の和は 1 に正規化され、0.7/0.3 という数が正規化後の層分比と厳密一致するとは限らない。TOML 作成では層別和比 0.7:0.3 を満足するよう調整し、`p42` 証跡と併照する。
+- v1 仮置の層比（0.80〜0.90 / 0.10〜0.20）は、v2.1 上記 0.7:0.3 方針へ段階的に置き換える（履歴併記可）。
+- 主軸4票内・非主軸4票内の券別内分比は、KPI・L1/L2・`p42` を併照のうえ合議する。
+- 昇格条件: 非主軸券が連続評価2回で主軸下位を上回る（収益・安定ゲート双方）
+- 降格条件: 主軸券が連続評価2回で収益ゲート未達、または DD 劣化が継続
+- 据え置き条件: 優位差なし（統計的有意差なし、または母数不足）
+
+#### 4.4.4 実行タスク（T2-8）
+
+**T2-8v1（執行中心・2026-04-26 実施）**
+
+**進捗**: **T2-8a〜T2-8g まで一連の作業を実施**し、仮想予算/重み配分の影響（`allocation_zero` 等）が混ざりうることを記録した。証跡: [`p42_t2_8_primary_bet_type_selection_20260426.md`](../analysis/evidence/p42_t2_8_primary_bet_type_selection_20260426.md)。
+
+1. ~~**T2-8a データ固定**~~: **完了（v1）** — `p44_proxy_split20250401` の 5 条件（baseline / drop / c01 / c02 / c03）を固定
+2. ~~**T2-8b KPI 集計**~~: **完了（v1）** — 券種別 `portfolio_bets` 集計
+3. ~~**T2-8c 判定表作成**~~: **完了（v1 初回）** — 観測 3 券種中心の整理
+4. ~~**T2-8d ウェイト案**~~: **完了（v1 暫定）** — `exacta` 主力 0.82 案など（同証跡）
+5. ~~**T2-8e 昇降格ルール正本化**~~: **完了（v1 初版）** — 4 週再評価・連続 2 回（同証跡）
+6. ~~**T2-8f 比較 run**~~: **完了（v1）** — 暫定ウェイトの追試（同証跡 §11）
+7. ~~**T2-8g 原因分解**~~: **完了（v1）** — `race_decision` ベースの `allocation_zero` 比較（同証跡 §12）
+
+**T2-8v2（L1/L2 分離・本番品質向け再実施）**
+
+**正本**: [`p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md`](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md)
+
+1. ~~**T2-8h L1 抽出基盤**~~: **完了（v2.0）** — `scripts/run_t2_8_l1_candidate_summary.py` を追加（候補構築は `portfolio_simulator` と同系統）
+2. ~~**T2-8i L1 集計の実走**~~: **完了（v2.0・主軸 1 本）** — c02 `predictions.csv` × `best_portfolio_config.toml`（証跡 v2 §8）
+3. ~~**T2-8j L2 感度表**~~: **完了（v2.0・L2a/L2b）** — 同一 `predictions.csv`・`split-date=2025-04-01` で併記。**L1 厳密整合**の L2a 正本は `p44_t2_8v2_l1l2_aligned_20260426`（証跡 v2 **§1.3・§9**）。旧 `p44_proxy_split20250401/stage2_c02` は枠番未付帯の**履歴**とし、L2b は `p44_proxy_split20250401_weightpilot/stage2_c02`
+4. ~~**T2-8k 合議**~~: **完了（v2.0）** — v2 判定表・v1 との一文差分を証跡 **§5.1** に確定
+5. ~~**T2-8k 改**~~: **候補表 完了** — 予算正本 5k/18 万 L2a **単一**の券種KPI 表。証跡 **§5.1.2**（v2.1 主軸4券: 核3 `exacta` / `show` / `trio` ＋第4 `wide` 。TOML 直結は §5.2 どおり**未**）
+6. ~~**T2-8l 仕様同期**~~: **完了（v2.0・反映なし）** — 証跡 **§5.2**（保留券種は L2c・候補空は調査優先）。§5.1.2 追補後**も** 即差分**な**し
+7. **v2.1 残り / L2c**: 実装・本番 TOML 掲載・P44 感度再出し（p42 **§7.1a**）・`odds_adj/raw` **代理**（§5.1.3）まで**実施済** (2026-04-26) 。**券別厳密**`roi_slippage_3pct` は `portfolio_simulator._settle_tickets` の `payout_slip_3pct` / `profit_slip_3pct` および `t2_8_l2a_bet_kpi` / `aggregate_t2_8_l2a_bet_type_kpis.py` で**実装済**（2026-04-26）。**証跡表の再数値固定**は p42 **§5.1.2** 表と **CI 凍結入力**（`tests/fixtures/t2_8_l2a/*.csv.gz`・`task t2-8-l2a-gate-check-ci`）で**同期済**（2026-04-26）。**残タスク**は **L2c 円の合議**（現状 `show`/`wide`=200 円試行）の**維持・調整**のみである（再実走したら gzip を差し替え CI を再確認する）
+
+**補足（2026-04-26）**: v1 で観測した `allocation_zero` 拡散は、**L2 制約（特に券種予算）**の影響が大きい。v2 では L1/L2 の結論の混在を防ぐ。契約改定の要否は v2 合議後に再判定する。
+
+#### 4.4.5 完了定義
+
+- L1（候補母集団）の券種比較表が証跡に固定されていること
+- L2（約定母集団）の券種比較表が、**少なくとも L2a/L2b** の感度表として証跡に固定されていること
+- 8 券種の**最終**判定表（採用/保留/除外）が、L1/L2 の整合を説明可能な形で固定されていること
+- 次回再評価日と昇降格ルールが `execution-backlog.md` に記録されていること
+- 本番反映が必要な場合は、`best_portfolio_config.toml` 等の**反映可能な**提案（差分方針）が提示されていること
+
 ---
 
 ## 5. トラック 3（P4-3）: 再学習プロトコル明確化とバッチ化
@@ -272,8 +372,8 @@ Phase B 完走・D2 再実行（**inner OOF 脚間相関が高い**）を踏ま�
 - **正本（詳細）**: [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md)（ワークストリーム A/B/C、やること・やらないこと、 b4 事前ゲート、マイルストーン）
 - **補助**: 本書 §8.6（診断ガイド・脚・メタ・特徴の推奨順）
 - **ペア脚（LGBM + 単一異種）スクリーニング**: §8.3 項 13（T6-10）・[`p51_pairwise_leg_screening_plan_20260422.md`](../analysis/evidence/p51_pairwise_leg_screening_plan_20260422.md)
-- **ワークストリーム A（オフライン・2026-04-24）**: Layer1 純粋レーンで仮説 5/1/3 を反映、`include_optional_joins` 切り離し、フル期間 R1 再採。経路正本: [`a2_optional_joins_and_missing_cols_trace_20260424.md`](../analysis/evidence/a2_optional_joins_and_missing_cols_trace_20260424.md)。個別仮説: `a2_hypothesis{1,3,5}_*_20260424.md`。オペ証跡: [`p51_workstream_a_ops_rerun_20260423.md`](../analysis/evidence/p51_workstream_a_ops_rerun_20260423.md) §3.4.2。前走スカラー ON の R1・メタ鎖: [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md)。採否: 同 **§8.5**。**研究仮説 H1〜H18**: [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) を正本とする。**次手**: **P0 最優先**。**P0 待機中**は [`execution-backlog.md`](../guide/execution-backlog.md) **「P0 以外の前進キュー」**。
-- **P0 以外前進キュー（棚卸し・2026-04-24）**: 上記 A2 の **§8.1 既定プール〜H18**までを [`execution-backlog.md`](../guide/execution-backlog.md) に **完了状態**で記録。仕様横断リンク（本節・§8 項 5・§6.15・§3.4.4・§8 索引）は **H1〜H18** で整合。**次バッチの目安順**は同書 **「P0 以外タスク（本書全体・推奨着手順）」**。
+- **ワークストリーム A（オフライン・2026-04-26）**: Layer1 純粋レーンで仮説 5/1/3 を反映、`include_optional_joins` 切り離し、フル期間 R1 再採。経路正本: [`a2_optional_joins_and_missing_cols_trace_20260424.md`](../analysis/evidence/a2_optional_joins_and_missing_cols_trace_20260424.md)。個別仮説: `a2_hypothesis{1,3,5}_*_20260424.md`。オペ証跡: [`p51_workstream_a_ops_rerun_20260423.md`](../analysis/evidence/p51_workstream_a_ops_rerun_20260423.md) §3.4.2。前走スカラー ON の R1・メタ鎖: [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md)。採否: 同 **§8.5**。**研究仮説 H1〜H34**: [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) を正本とする。**次手**: **P0 最優先**。**P0 待機中**は [`execution-backlog.md`](../guide/execution-backlog.md) **「P0 以外の前進キュー」**。
+- **P0 以外前進キュー（棚卸し・2026-04-26）**: 上記 A2 の **§8.1 既定プール〜H34**までを [`execution-backlog.md`](../guide/execution-backlog.md) に **完了状態**で記録。仕様横断リンク（本節・§8 項 5・§6.15・§3.4.4・§8 索引）は **H1〜H34** で整合。**次バッチの目安順**は同書 **「P0 以外タスク（本書全体・推奨着手順）」**。
 
 ### 8.6 異種スタック（P5-1）診断ガイド
 
@@ -330,7 +430,7 @@ Phase B 完走・D2 再実行（**inner OOF 脚間相関が高い**）を踏ま�
 
 ## 9. 証跡と文書同期
 
-0. **P0 以外の前進キュー**の消化順・完了記録は [`execution-backlog.md`](../guide/execution-backlog.md) **「P0 以外の前進キュー」**の **進行順チェックリスト**を正本とする（2026-04-24: 手順 1〜2 完了・3 オンデマンド待機）。**推奨着手順 1〜5** の**欠落照合**（棚卸し再実行・P3 既完・T6-10 保留・等）は同書 **「2026-04-24 照合（本節 1〜5・漏れ確認）」**。**次に取り得る P0 外タスクの目安順**は同書 **「P0 以外タスク（本書全体・推奨着手順）」**を参照する。
+0. **P0 以外の前進キュー**の消化順・完了記録は [`execution-backlog.md`](../guide/execution-backlog.md) **「P0 以外の前進キュー」**の **進行順チェックリスト**を正本とする（2026-04-26: 手順 1〜2 完了・3 オンデマンド待機）。**推奨着手順 1〜5** の**欠落照合**（棚卸し再実行・P3 既完・T6-10 保留・等）は同書の 2026-04-24〜2026-04-26 記録を正本とする。**次に取り得る P0 外タスクの目安順**は同書 **「P0 以外タスク（本書全体・推奨着手順）」**を参照する。
 1. 各トラックで採否が決まったら `docs/analysis/evidence/` に 1 枚サマリを置き、本書の該当節にリンクを追記する。P4-5 の節目要約は `docs/spec/feature-selection-protocol.md`（全体）・§12 改訂履歴および `docs/history/results-history.md` を参照する。
 2. トラック 2 で券種を増減する場合、 `strategy-and-roadmap.md` の **正本同期ルール**（券種範囲）に従い、`api-and-data-contract.md`・`optimization-design.md`・`system-design.md` を同時更新する。
 3. トラック 3 の R0〜R5 は **`operations-guide.md` §5.0** へ昇格済みである。本書 §5.2 は概要転記のみとする。

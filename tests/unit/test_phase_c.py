@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 import pandas as pd
+import pytest
+from pydantic import ValidationError
 
 from vanguard.analysis.bet_type_calibrator import (
     BetTypeCalibrators,
@@ -262,6 +265,83 @@ class TestMilpSelectorDataFrame:
         params = PortfolioParams()
         result = select_tickets_milp(candidates, params)
         assert result.empty
+
+    def test_milp_min_spend_jpy_by_bet_type_forces_minimum_on_type(self) -> None:
+        """券別下限 (L2c) ありのとき、該当券種の合計購入が floor 円未満にならない (シミュレータ用 MILP)。"""
+        candidates = pd.DataFrame(
+            {
+                "race_id": ["R1"] * 4,
+                "race_date": ["2024-01-01"] * 4,
+                "horse_number": [1, 2, 1, 2],
+                "bet_type": ["win", "win", "show", "show"],
+                "ev_adj": [1.0, 0.9, -0.5, -0.4],
+                "p_hit": [0.3, 0.2, 0.5, 0.4],
+                "odds_adj": [5.0, 2.5, 3.0, 2.0],
+                "bet_amount": [100, 100, 100, 100],
+                "odds_raw": [5.5, 2.8, 3.3, 2.2],
+                "ev_threshold": [0.0] * 4,
+            }
+        )
+        p_loose = PortfolioParams(
+            max_bet_per_race=1000,
+            w_win=0.5,
+            w_show=0.5,
+            max_tickets_per_race_per_type=2,
+        )
+        r0 = select_tickets_milp(candidates, p_loose)
+        show0 = int(r0.loc[r0["bet_type"] == "show", "bet_amount"].sum()) if not r0.empty else 0
+        p_floored = PortfolioParams(
+            max_bet_per_race=1000,
+            w_win=0.5,
+            w_show=0.5,
+            max_tickets_per_race_per_type=2,
+            milp_min_spend_jpy_by_bet_type={"show": 200},
+        )
+        r1 = select_tickets_milp(candidates, p_floored)
+        show1 = int(r1.loc[r1["bet_type"] == "show", "bet_amount"].sum())
+        assert show0 == 0
+        assert show1 >= 200
+
+    def test_milp_hard_infeasible_then_soft_second_call(self) -> None:
+        """硬が None のとき 1 度 soft で `_solve_milp_dataframe` を再試行する。"""
+        from vanguard.analysis import milp_selector
+
+        one = pd.DataFrame(
+            {
+                "race_id": ["R1"],
+                "race_date": ["2024-01-01"],
+                "horse_number": [1],
+                "bet_type": ["win"],
+                "ev_adj": [0.2],
+                "p_hit": [0.3],
+                "odds_adj": [5.0],
+                "bet_amount": [100],
+                "odds_raw": [5.5],
+                "ev_threshold": [0.0],
+            }
+        )
+        p = PortfolioParams(
+            max_bet_per_race=500,
+            w_win=1.0,
+            w_show=0.0,
+            max_tickets_per_race_per_type=2,
+            milp_min_spend_jpy_by_bet_type={"win": 100},
+            milp_min_spend_mode="hard",
+        )
+        ok = one.copy()
+        ok["bet_amount"] = [200]
+        with (
+            mock.patch.object(milp_selector, "_solve_milp_dataframe", side_effect=[None, ok]) as m1,
+        ):
+            out = milp_selector.select_tickets_milp(one, p)
+        assert m1.call_count == 2
+        assert m1.call_args_list[0].kwargs["min_floor_mode"] == "hard"
+        assert m1.call_args_list[1].kwargs["min_floor_mode"] == "soft"
+        assert len(out) == 1
+
+    def test_milp_min_spend_jpy_rejects_negative(self) -> None:
+        with pytest.raises(ValidationError):
+            PortfolioParams(milp_min_spend_jpy_by_bet_type={"show": -1})
 
 
 class TestMilpSelectorApi:

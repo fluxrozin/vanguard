@@ -111,12 +111,18 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument(
         "--include-v0-1-extras",
         action="store_true",
-        help="v0.1 列 (odds_layer1_backtest, log_odds_layer1_over_pre_race_db) 付きの Decision CSV も出し、スタブを v0_1 でも評価する",
+        help=(
+            "v0.1 列 (odds_layer1_backtest, log_odds_layer1_over_pre_race_db) 付きの "
+            "Decision CSV も出し、スタブを v0_1 でも評価する"
+        ),
     )
     p.add_argument(
         "--lgbm-shadow",
         action="store_true",
-        help="LGBM を同梱行に学習し pickle + decision_score 付与 (v0)。--include-v0-1-extras と併用で v0.1 用も同様 (追加 pickle/CSV)",
+        help=(
+            "LGBM を同梱行に学習し pickle + decision_score 付与 (v0)。"
+            "--include-v0-1-extras と併用で v0.1 用も同様 (追加 pickle/CSV)"
+        ),
     )
     return p.parse_args()
 
@@ -218,12 +224,8 @@ def main() -> None:
         p1_0 = args.output_dir / "decision_v0_1_stage1_odds_baseline.csv"
         ds1_0.to_csv(p1_0, index=False)
         stats["decision_v0_1_baseline_path"] = str(p1_0)
-        m1_b = train_decision_logistic_stub(
-            ds1_b, test_size=0.25, random_state=42, min_rows=8, feature_set="v0_1"
-        )
-        m1_0 = train_decision_logistic_stub(
-            ds1_0, test_size=0.25, random_state=42, min_rows=8, feature_set="v0_1"
-        )
+        m1_b = train_decision_logistic_stub(ds1_b, test_size=0.25, random_state=42, min_rows=8, feature_set="v0_1")
+        m1_0 = train_decision_logistic_stub(ds1_0, test_size=0.25, random_state=42, min_rows=8, feature_set="v0_1")
         stats["stub_metrics_bundled_v0_1"] = m1_b
         stats["stub_metrics_baseline_v0_1"] = m1_0
 

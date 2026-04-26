@@ -30,6 +30,9 @@ jobs:
       - name: Run backend quality checks
         run: uv run task quality:backend
 
+      - name: T2-8 L2a revenue gate (budget5k CI fixture)
+        run: uv run task t2-8-l2a-gate-check-ci
+
   frontend-lint-build:
     name: Frontend Lint and Build
     runs-on: ubuntu-latest

@@ -12,9 +12,7 @@ from vanguard.analysis.decision_scorer import score_predictions
 
 
 def _parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(
-        description="学習済み Decision モデルで predictions 行に decision_score を付与"
-    )
+    p = argparse.ArgumentParser(description="学習済み Decision モデルで predictions 行に decision_score を付与")
     p.add_argument(
         "--predictions-path",
         type=Path,

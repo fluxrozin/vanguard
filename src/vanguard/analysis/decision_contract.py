@@ -54,4 +54,9 @@ def decision_dataset_v0_column_order() -> list[str]:
 def decision_dataset_v0_1_column_order() -> list[str]:
     """v0 列 + Layer1 オッズの監査列 + 発走前オッズとの対数差 (ラベル直前)."""
     base = decision_dataset_v0_column_order()
-    return base[:-2] + [ODDS_LAYER1_BACKTEST_COLUMN, LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN] + base[-2:]
+    return [
+        *base[:-2],
+        ODDS_LAYER1_BACKTEST_COLUMN,
+        LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN,
+        *base[-2:],
+    ]

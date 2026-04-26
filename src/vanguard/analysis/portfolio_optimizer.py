@@ -105,6 +105,7 @@ _PORTFOLIO_OPT_CSV_PARAM_KEYS: frozenset[str] = frozenset(
         "tau_trio",
         "tau_trifecta",
         "use_robust_ev",
+        "use_linear_show_odds_when_floored",
     }
 )
 
@@ -349,6 +350,7 @@ def _params_from_dict(params: dict[str, int | float | bool]) -> PortfolioParams:
         tau_trio=float(params.get("tau_trio", 0.0)),
         tau_trifecta=float(params.get("tau_trifecta", 0.0)),
         use_robust_ev=bool(params.get("use_robust_ev", False)),
+        use_linear_show_odds_when_floored=bool(params.get("use_linear_show_odds_when_floored", False)),
     )
 
 

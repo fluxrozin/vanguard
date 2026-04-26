@@ -221,6 +221,15 @@ dev = "uvicorn vanguard.main:app --reload --host 0.0.0.0 --port 8000"
 "analysis:validate-single-race-shadow-guardrails" = "uv run python scripts/validate_single_race_shadow_guardrails.py"
 "analysis:extract-progress-entries-by-week" = "uv run python scripts/extract_progress_entries_by_week.py"
 "analysis:runtime-profile-replay" = "uv run python scripts/evaluate_runtime_profile_replay.py"
+# T2-8 L2a 再集計 (p42 §7.1a 成果物の再生成)
+"t2-8-l2a-kpi-md-a" = "uv run python scripts/aggregate_t2_8_l2a_bet_type_kpis.py --portfolio-bets artifacts/portfolio_opt/p44_t2_8v2_l1l2_rerun_w713pre_l2c0_20260426/portfolio_out/portfolio_bets.csv --output artifacts/analysis/t2_8_l2a_kpi_rerun_w713pre_l2c0_20260426.md"
+"t2-8-l2a-kpi-md-b" = "uv run python scripts/aggregate_t2_8_l2a_bet_type_kpis.py --portfolio-bets artifacts/portfolio_opt/p44_t2_8v2_l1l2_rerun_w713_l2c_show200_wide200_20260426/portfolio_out/portfolio_bets.csv --output artifacts/analysis/t2_8_l2a_kpi_rerun_w713_l2c_show200_wide200_20260426.md"
+"t2-8-l2a-slippage-proxy-a" = "uv run python scripts/aggregate_t2_8_l2a_slippage_proxy.py --portfolio-bets artifacts/portfolio_opt/p44_t2_8v2_l1l2_rerun_w713pre_l2c0_20260426/portfolio_out/portfolio_bets.csv --output artifacts/analysis/t2_8_l2a_slippage_proxy_w713pre_l2c0_20260426.md"
+"t2-8-l2a-slippage-proxy-b" = "uv run python scripts/aggregate_t2_8_l2a_slippage_proxy.py --portfolio-bets artifacts/portfolio_opt/p44_t2_8v2_l1l2_rerun_w713_l2c_show200_wide200_20260426/portfolio_out/portfolio_bets.csv --output artifacts/analysis/t2_8_l2a_slippage_proxy_l2c_20260426.md"
+"t2-8-l2a-kpi-md-budget5k-slipcols" = "uv run python scripts/aggregate_t2_8_l2a_bet_type_kpis.py --portfolio-bets artifacts/portfolio_opt/p44_t2_8v2_l1l2_aligned_20260426_budget5k/portfolio_out/portfolio_bets.csv --output artifacts/analysis/t2_8_l2a_kpi_budget5k_slipcols_20260426.md"
+"t2-8-l2a-gate-check-budget5k" = "uv run python scripts/check_t2_8_l2a_revenue_gates.py --portfolio-bets artifacts/portfolio_opt/p44_t2_8v2_l1l2_aligned_20260426_budget5k/portfolio_out/portfolio_bets.csv"
+# CI 用: `artifacts/**/*.csv` は git 管理外のため、凍結スナップショット（gzip）で同一ゲートを再現する
+"t2-8-l2a-gate-check-ci" = "uv run python scripts/check_t2_8_l2a_revenue_gates.py --portfolio-bets tests/fixtures/t2_8_l2a/p44_t2_8v2_l1l2_aligned_20260426_budget5k_portfolio_bets.csv.gz"
 
 # ==============================================================================
 # deptry — 未使用依存の検出
