@@ -235,6 +235,8 @@ dev = "uvicorn vanguard.main:app --reload --host 0.0.0.0 --port 8000"
 "t2-8-l2a-gate-check-budget5k" = "uv run python scripts/check_t2_8_l2a_revenue_gates.py --portfolio-bets artifacts/portfolio_opt/p44_t2_8v2_l1l2_aligned_20260426_budget5k/portfolio_out/portfolio_bets.csv"
 # CI 用: `artifacts/**/*.csv` は git 管理外のため、凍結スナップショット（gzip）で同一ゲートを再現する
 "t2-8-l2a-gate-check-ci" = "uv run python scripts/check_t2_8_l2a_revenue_gates.py --portfolio-bets tests/fixtures/t2_8_l2a/p44_t2_8v2_l1l2_aligned_20260426_budget5k_portfolio_bets.csv.gz"
+# T2-8f 四週目安の「中間確認」: P44 再実走**なし**で KPI md 再生成・artifacts ゲート・CI 凍結ゲート・type_cap 診断を連続実行する（フル再評価は p42 §7.1 の P44 手順に従う）
+"t2-8-l2a-periodic-smoke" = "uv run python scripts/aggregate_t2_8_l2a_bet_type_kpis.py --portfolio-bets artifacts/portfolio_opt/p44_t2_8v2_l1l2_aligned_20260426_budget5k/portfolio_out/portfolio_bets.csv --output artifacts/analysis/t2_8_l2a_kpi_budget5k_slipcols_20260426.md && uv run python scripts/check_t2_8_l2a_revenue_gates.py --portfolio-bets artifacts/portfolio_opt/p44_t2_8v2_l1l2_aligned_20260426_budget5k/portfolio_out/portfolio_bets.csv && uv run python scripts/check_t2_8_l2a_revenue_gates.py --portfolio-bets tests/fixtures/t2_8_l2a/p44_t2_8v2_l1l2_aligned_20260426_budget5k_portfolio_bets.csv.gz && uv run python scripts/print_milp_bet_type_caps.py"
 # 券別 type_cap 診断 (p42 §9.4.2・`milp_selector` 100 円単位)
 "t2-8-milp-type-caps" = "uv run python scripts/print_milp_bet_type_caps.py"
 
