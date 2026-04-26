@@ -10,6 +10,14 @@ jobs:
   backend-quality:
     name: Backend Quality
     runs-on: ubuntu-latest
+    # import 時に `vanguard.config` が `DatabaseSettings()` を評価する。CI には .env が無いため
+    # ダミーの DB_* のみを渡す（DATABASE_URL は付けない。付けると `test_database_settings_url` が環境に引きずられる）。
+    env:
+      DB_HOST: "127.0.0.1"
+      DB_PORT: "5432"
+      DB_NAME: ci
+      DB_USER: ci
+      DB_PASSWORD: ci
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -62,6 +70,12 @@ jobs:
   api-schema-sync:
     name: API Schema Sync
     runs-on: ubuntu-latest
+    env:
+      DB_HOST: "127.0.0.1"
+      DB_PORT: "5432"
+      DB_NAME: ci
+      DB_USER: ci
+      DB_PASSWORD: ci
     steps:
       - name: Checkout
         uses: actions/checkout@v4
