@@ -3,14 +3,16 @@
 # 予算正本: configs/portfolio/budget_profile_5000_180000.toml (load_params_from_toml)
 # v2.1 層和（生 w）: 主軸4券 : 非主軸4券 = 0.7 : 0.3（2026-04-26 合議）。層内の相対比は
 # 直前最適化値から保持し、層和のみ 0.7/0.3 へ再スケール。future-work-track §4.4.3 / p42 証跡。
+# 2026-04-28: 三連単 trifecta 生 w を 0.02 へ、**非主軸4の** 連闘 quinella から同額減算（主:非=0.7:0.3
+# 不変）。MILP `type_cap` を 100 円台にし 100 円単位執行不能を解消 (p42 §9.4.2)。
 w_win = 0.11132003704658
 w_show = 0.1553153471194017
 w_wide = 0.09244707548982667
 w_frame_quinella = 0.03828917608890145
-w_quinella = 0.1390976854035698
+w_quinella = 0.13039078686451855
 w_exacta = 0.29041090047442597
 w_trio = 0.1618266769163456
-w_trifecta = 0.01129310146094875
+w_trifecta = 0.02
 ev_threshold_win = 0.02944078738120704
 ev_threshold_show = 0.025547467983898967
 ev_threshold_wide = 0.09742100665301145

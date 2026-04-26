@@ -399,6 +399,8 @@ L2c 以降の**ポートフォリオ MILP**運用要約は、次小節とする�
 
 - **Phase C 追補 (2026-04-26)**: `milp_selector`（PuLP + CBC）。`milp_cbc_time_limit_sec` で**時間上限**。非最適・失敗は**貪欲**にフォールバック。L2c の**券別下限**は `milp_min_spend_mode` (hard/soft) と `milp_on_hard_infeasible_try_soft`（硬**不可**時に**1 回**soft）。KPI `roi_slippage_3pct` は`portfolio_simulator` の`portfolio_metrics` 側（MILP 定式**外**）。**単体レース**MILP は`single_race_opt` 系（別枠; 週次: [`step5_shadow_milp_audit_20260416.md`](../analysis/evidence/step5_shadow_milp_audit_20260416.md)）。
 
+- **券別上限と 100 円単位 (2026-04 追補)**: シミュレータ用 MILP は行ごとに購入円＝$100y_i$ を立て、券種 $b$ につき $\sum 100y_i \le \texttt{type\_cap}=\texttt{int}(\texttt{max\_bet\_per\_race} \times w_b)$ 。**`0 < type_cap < 100`** かつその券**のみ**候補がある場合、**正の採択は構造的不可能**となり、該当券の `portfolio_bets` は**0 行**になりうる（証跡: [`p42` §9.4.2](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) ・回帰 `TestMilpSelectorDataFrame::test_milp_type_cap_below_100_yen_prevents_spend` ）。`[milp_min_spend_jpy_by_bet_type]`（**下限**）だけでは解消不能。手元の**診断**: `uv run task t2-8-milp-type-caps` 。
+
 ### 9.5 統合アーキテクチャ詳細（要約）
 
 統合原則:

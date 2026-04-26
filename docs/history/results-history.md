@@ -13,7 +13,7 @@
 
 ## 1. 目的
 
-本書は過去の主要結果と採否判断の履歴を集約する。現行仕様の正本は `docs/guide` と `docs/spec` を参照すること。**2026-03 以降の時系列要約は §6** を参照すること（**§6.15**: Layer1 純粋・前走 ON 研究 H1〜H18・P0 外）。詳細数値・コマンドは `execution-backlog.md` および `docs/analysis/evidence` を正とする。
+本書は過去の主要結果と採否判断の履歴を集約する。現行仕様の正本は `docs/guide` と `docs/spec` を参照すること。**2026-03 以降の時系列要約は §6** を参照すること（**§6.15**: Layer1 純粋・前走 ON 研究 H1〜H18・P0 外。**§6.16**: T2-8v2 合議可決と MILP `type_cap` / 三連単 0 行の確定）。詳細数値・コマンドは `execution-backlog.md` および `docs/analysis/evidence` を正とする。
 
 ## 2. 基準線履歴
 
@@ -227,3 +227,11 @@
 | H18    | **`include_expanded=true`** のスモークは対照より **mean_logloss わずかに悪化**（0.2348 → 0.2352・`decision` **FAIL**）（同証跡 §8.1 行 13）。                                                                                                                                                                                   |
 | 次手   | **§8.1 行1〜13**（H8〜H18 まで）を記録済み。以降は **新仮説**に基づく §8.1 系 ablation または **P0**（[`feature-selection-protocol.md`](../spec/feature-selection-protocol.md) §6）。                                                                                                                                           |
 | 証跡   | [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md)。[`execution-backlog.md`](../guide/execution-backlog.md) **「P0 以外の前進キュー」**（2026-04-24 **棚卸し**・H18 含む）                                                                   |
+
+### 6.16 T2-8v2 合議正本と MILP 券別上限（2026-04-28）
+
+| 項目   | 要約                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 合議   | 数値正本 **§5.1.2** ・`future-work-track` §4.4 等との**横断突合**で**食い違いなし**・**推奨可決**（[`p42` §5](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) ）。                                                                                                                                                                                                                   |
+| 三連単 | 0 行の**主因**（診断時 `type_cap` 56 円）は [§9.4.2](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) 。**2026-04-28** 本番 TOML で生 `w_trifecta=0.02` 等（p42 **§9.4.2 (7)** ）を反映し、P44 正本**再**実走・**`type_cap` 100 円** ・`trifecta` 約定>0 。回帰・`t2-8-milp-type-caps` ・`optimization-design` §9.4.1 。`methodology-and-metrics` §3.3 。`operations-guide` §5.4.3 。 |
+| 次手   | 次回 L2a 定期再評価（4 週目安は [`execution-backlog` T2-8v2](../guide/execution-backlog.md) ）。`w_trifecta` **引上げ＋P44＋`portfolio_bets.gz`** は **2026-04-28** **実施**済（p42 改訂**§10** ）。                                                                                                                                                                                                                |

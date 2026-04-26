@@ -40,7 +40,7 @@
 | **H32** | §8.1 対照と同一スモーク窓で、**H31 と同型**（`ensemble=true`）のまま **`ensemble_lgbm_weight=0.75`**（H31 は **0.5** 既定）にすると、**mean_logloss_calibrated** および **ROI プロキシ**が **H31 と比べて**どう変わるかが観測される。                                                                    | **LGBM/副系（CatBoost）ブレンド比**の感度（P4-1: LGBM 重みは副系以上、**0.25 は設定拒否**）。                                                                                                                    |
 | **H33** | §8.1 対照と **H32 と同一**の `[period]`（フル帯 TOML）で、**H32 と同型**のまま **`ensemble_lgbm_weight=0.85`**（H32=0.75・H31=0.5）にすると、**mean_logloss_calibrated** および **ROI プロキシ**が **H32 と比べて**どう変わるかが観測される。                                                            | LGBM 更に寄り（**0.15 CatBoost 側**）の感度。H32 の 0.75 が H31 より悪化した**反転**が起きるかの確認。                                                                                                           |
 | **H34** | §8.1 対照と **H33 と同一**の `[period]`（フル帯 TOML）で、**H33 と同型**のまま **`calibration_method=none`**（H33 は `isotonic`）にすると、**mean_logloss_calibrated** と **ROI プロキシ**が H33 と比べてどう変わるかが観測される。                                                                      | `ensemble=true` + `ranking_aux=blend` + `lgbm_weight=0.85` を固定し、**校正 ON/OFF**だけの差を切り出す。                                                                                                         |
-| **H35** | §8.1 対照と **H34 と同一**の `[period]`（フル帯 TOML）で、**H34 と同型**のまま **`ensemble_include_xgboost=true`**（H34 は LGBM+CatBoost のみ）にすると、**mean_logloss_calibrated** と **ROI プロキシ**が H34 と比べてどう変わるかが観測される。                                                          | **P4-1 三脚**（XGBoost 追加）が、**校正なし・LGBM 0.85 固定**の窓で **logloss / 執行ゲート**に与える影響を切り出す。                                                                                             |
+| **H35** | §8.1 対照と **H34 と同一**の `[period]`（フル帯 TOML）で、**H34 と同型**のまま **`ensemble_include_xgboost=true`**（H34 は LGBM+CatBoost のみ）にすると、**mean_logloss_calibrated** と **ROI プロキシ**が H34 と比べてどう変わるかが観測される。                                                        | **P4-1 三脚**（XGBoost 追加）が、**校正なし・LGBM 0.85 固定**の窓で **logloss / 執行ゲート**に与える影響を切り出す。                                                                                             |
 
 ## 2. H1 の検証手順（再現）
 
@@ -397,40 +397,40 @@ uv run python -m vanguard.analysis.profitability_runner \
 
 ## 5. 改訂履歴
 
-| 日付       | 内容                                                                                                                                                        |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-04-24 | 初版（H1〜H4・H1 CSV 突合）                                                                                                                                 |
-| 2026-04-24 | H5 追加・§3.1 スモーク結果（フラグ除去は logloss 悪化、コードは非採用）                                                                                     |
-| 2026-04-24 | H6 追加・§3.2（`seed=43` で §8.1 順序再現・3 実走）                                                                                                         |
-| 2026-04-24 | H7 追加・§3.3（`seed=41` で同順序・3 実走）                                                                                                                 |
-| 2026-04-24 | §4: P0 外の横断同期（バックログ・仕様・履歴・p51 §3.4.4）への索引を追記                                                                                     |
-| 2026-04-24 | H8・§3.4（`include_interval_days=false` スモーク・対照より logloss わずかに悪化）                                                                           |
-| 2026-04-24 | H9・§3.5（`include_prev_speed_nishida=false` スモーク・対照より logloss 悪化）・`get_feature_columns` 1 列単位スイッチ                                      |
-| 2026-04-24 | H10・§3.6（`include_prev_position=false`）・H11・§3.7（`include_prev_last_3f=false`）スモーク                                                               |
-| 2026-04-23 | **H12**・§3.8（`include_burden=false`・前走ブロック対照のまま）スモーク。§8.1 行 7・横断索引 **H1〜H12**                                                    |
-| 2026-04-23 | **H13**・§3.9（`tier2=false`）スモーク。§8.1 行 8・横断索引 **H1〜H13**                                                                                     |
-| 2026-04-23 | **H14**・§3.10（`include_cross=true`）スモーク。§8.1 行 9・横断索引 **H1〜H14**                                                                             |
-| 2026-04-24 | **H15**・§3.11（`include_sire_stats=true`）スモーク。§8.1 行 10・横断索引 **H1〜H15**                                                                       |
-| 2026-04-24 | **H16**・§3.12（`include_synthetic=true`）スモーク。§8.1 行 11・横断索引 **H1〜H16**（禁止JSON下で市場系2列は学習外・残り3列が有効）                        |
-| 2026-04-24 | **H17**・§3.13（`include_mining_predictions`+`include_mining`）スモーク。§8.1 行 12・横断索引 **H1〜H17**                                                   |
-| 2026-04-24 | **H18**・§3.14（`include_expanded=true`）スモーク。§8.1 行 13・横断索引 **H1〜H18**                                                                         |
-| 2026-04-24 | §4: `execution-backlog` 棚卸し・`future-work-track` §8.5・`p51_p5_1` §8 を索引に追加                                                                        |
-| 2026-04-24 | §4: `execution-backlog`「進行順チェックリスト」・`future-work-track` §9 項 0                                                                                |
-| 2026-04-24 | **H19**・§3.15・仮説表 **H19**・`a2_prev_scalars` §8.1 行 14（interval のみ + `prev_k` パイロット）                                                         |
-| 2026-04-24 | **H20**・§3.16・仮説表 **H20**・`a2_prev_scalars` §8.1 行 15（`ranking_aux` blend 0.15）                                                                    |
-| 2026-04-24 | **H21**・§3.17・仮説表 **H21**・`a2_prev_scalars` §8.1 行 16（`ranking_aux` blend 0.10・weight 感度）                                                       |
-| 2026-04-24 | **H22**・§3.18・仮説表 **H22**・`a2_prev_scalars` §8.1 行 17（`ranking_aux` blend 0.20・weight 感度高側）                                                   |
-| 2026-04-24 | **H23**・§3.19・仮説表 **H23**・`a2_prev_scalars` §8.1 行 18（`ranking_aux` blend 0.05・weight 感度最低側）                                                 |
-| 2026-04-24 | **H24**・§3.20・仮説表 **H24**・`a2_prev_scalars` §8.1 行 19（`ranking_aux` blend 0.175・H20–H22 補間）・TOML `..._w0175_20260424.toml`                     |
-| 2026-04-25 | **H25**・§3.21・仮説表 **H25**・`a2_prev_scalars` §8.1 行 20（`ranking_aux` blend 0.125・H21–H20 補間）・TOML `..._w0125_20260425.toml`                     |
-| 2026-04-26 | **H26**・§3.22・仮説表 **H26**・`a2_prev_scalars` §8.1 行 21（`ranking_aux` blend 0.1375・H25–H20 中点）・TOML `..._w01375_20260426.toml`                   |
-| 2026-04-26 | **H27**・§3.23・仮説表 **H27**・`a2_prev_scalars` §8.1 行 22（`roi_proxy_weight_mode=linear`・H20 同型）・TOML `..._roi_proxy_linear_20260426.toml`         |
-| 2026-04-26 | **H28**・§3.24・仮説表 **H28**・`a2_prev_scalars` §8.1 行 23（`roi_proxy_weight_mode=sqrt`・H20 同型）・TOML `..._roi_proxy_sqrt_20260426.toml`             |
-| 2026-04-26 | **H29**・§3.25・仮説表 **H29**・`a2_prev_scalars` §8.1 行 24（`calibration_method=platt`・H20 同型）・TOML `..._calib_platt_20260426.toml`                  |
-| 2026-04-26 | **H30**・§3.26・仮説表 **H30**・`a2_prev_scalars` §8.1 行 25（`calibration_method=none`・H20 同型）・TOML `..._calib_none_20260426.toml`                    |
-| 2026-04-25 | **H31**・§3.27・仮説表 **H31**・`a2_prev_scalars` §8.1 行 26（`ensemble=true`・H20 同型）・TOML `..._ensemble_20260426.toml`                                |
-| 2026-04-25 | **H32**・§3.28・仮説表 **H32**・`a2_prev_scalars` §8.1 行 27（`ensemble_lgbm_weight=0.75`・H31 同型）・TOML `..._ensemble_lgbm_w075_20260426.toml`          |
-| 2026-04-26 | **H33**・§3.29・仮説表 **H33**・`a2_prev_scalars` §8.1 行 28（`ensemble_lgbm_weight=0.85`・H32 同型）・TOML `..._ensemble_lgbm_w085_20260426.toml`          |
-| 2026-04-26 | **H34**・§3.30・仮説表 **H34**・`a2_prev_scalars` §8.1 行 29（`calibration_method=none`・H33 同型）・TOML `..._ensemble_lgbm_w085_calib_none_20260426.toml` |
-| 2026-04-26 | **H35**・§3.31・仮説表 **H35**・`a2_prev_scalars` §8.1 行 30（`ensemble_include_xgboost=true`・H34 同型）・TOML `..._ensemble_lgbm_w085_calib_none_xgb_20260426.toml`・`test_layer1_pure_h35_ensemble_xgb_calib_none_toml_loads` |
+| 日付       | 内容                                                                                                                                                                                                                                          |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-04-24 | 初版（H1〜H4・H1 CSV 突合）                                                                                                                                                                                                                   |
+| 2026-04-24 | H5 追加・§3.1 スモーク結果（フラグ除去は logloss 悪化、コードは非採用）                                                                                                                                                                       |
+| 2026-04-24 | H6 追加・§3.2（`seed=43` で §8.1 順序再現・3 実走）                                                                                                                                                                                           |
+| 2026-04-24 | H7 追加・§3.3（`seed=41` で同順序・3 実走）                                                                                                                                                                                                   |
+| 2026-04-24 | §4: P0 外の横断同期（バックログ・仕様・履歴・p51 §3.4.4）への索引を追記                                                                                                                                                                       |
+| 2026-04-24 | H8・§3.4（`include_interval_days=false` スモーク・対照より logloss わずかに悪化）                                                                                                                                                             |
+| 2026-04-24 | H9・§3.5（`include_prev_speed_nishida=false` スモーク・対照より logloss 悪化）・`get_feature_columns` 1 列単位スイッチ                                                                                                                        |
+| 2026-04-24 | H10・§3.6（`include_prev_position=false`）・H11・§3.7（`include_prev_last_3f=false`）スモーク                                                                                                                                                 |
+| 2026-04-23 | **H12**・§3.8（`include_burden=false`・前走ブロック対照のまま）スモーク。§8.1 行 7・横断索引 **H1〜H12**                                                                                                                                      |
+| 2026-04-23 | **H13**・§3.9（`tier2=false`）スモーク。§8.1 行 8・横断索引 **H1〜H13**                                                                                                                                                                       |
+| 2026-04-23 | **H14**・§3.10（`include_cross=true`）スモーク。§8.1 行 9・横断索引 **H1〜H14**                                                                                                                                                               |
+| 2026-04-24 | **H15**・§3.11（`include_sire_stats=true`）スモーク。§8.1 行 10・横断索引 **H1〜H15**                                                                                                                                                         |
+| 2026-04-24 | **H16**・§3.12（`include_synthetic=true`）スモーク。§8.1 行 11・横断索引 **H1〜H16**（禁止JSON下で市場系2列は学習外・残り3列が有効）                                                                                                          |
+| 2026-04-24 | **H17**・§3.13（`include_mining_predictions`+`include_mining`）スモーク。§8.1 行 12・横断索引 **H1〜H17**                                                                                                                                     |
+| 2026-04-24 | **H18**・§3.14（`include_expanded=true`）スモーク。§8.1 行 13・横断索引 **H1〜H18**                                                                                                                                                           |
+| 2026-04-24 | §4: `execution-backlog` 棚卸し・`future-work-track` §8.5・`p51_p5_1` §8 を索引に追加                                                                                                                                                          |
+| 2026-04-24 | §4: `execution-backlog`「進行順チェックリスト」・`future-work-track` §9 項 0                                                                                                                                                                  |
+| 2026-04-24 | **H19**・§3.15・仮説表 **H19**・`a2_prev_scalars` §8.1 行 14（interval のみ + `prev_k` パイロット）                                                                                                                                           |
+| 2026-04-24 | **H20**・§3.16・仮説表 **H20**・`a2_prev_scalars` §8.1 行 15（`ranking_aux` blend 0.15）                                                                                                                                                      |
+| 2026-04-24 | **H21**・§3.17・仮説表 **H21**・`a2_prev_scalars` §8.1 行 16（`ranking_aux` blend 0.10・weight 感度）                                                                                                                                         |
+| 2026-04-24 | **H22**・§3.18・仮説表 **H22**・`a2_prev_scalars` §8.1 行 17（`ranking_aux` blend 0.20・weight 感度高側）                                                                                                                                     |
+| 2026-04-24 | **H23**・§3.19・仮説表 **H23**・`a2_prev_scalars` §8.1 行 18（`ranking_aux` blend 0.05・weight 感度最低側）                                                                                                                                   |
+| 2026-04-24 | **H24**・§3.20・仮説表 **H24**・`a2_prev_scalars` §8.1 行 19（`ranking_aux` blend 0.175・H20–H22 補間）・TOML `..._w0175_20260424.toml`                                                                                                       |
+| 2026-04-25 | **H25**・§3.21・仮説表 **H25**・`a2_prev_scalars` §8.1 行 20（`ranking_aux` blend 0.125・H21–H20 補間）・TOML `..._w0125_20260425.toml`                                                                                                       |
+| 2026-04-26 | **H26**・§3.22・仮説表 **H26**・`a2_prev_scalars` §8.1 行 21（`ranking_aux` blend 0.1375・H25–H20 中点）・TOML `..._w01375_20260426.toml`                                                                                                     |
+| 2026-04-26 | **H27**・§3.23・仮説表 **H27**・`a2_prev_scalars` §8.1 行 22（`roi_proxy_weight_mode=linear`・H20 同型）・TOML `..._roi_proxy_linear_20260426.toml`                                                                                           |
+| 2026-04-26 | **H28**・§3.24・仮説表 **H28**・`a2_prev_scalars` §8.1 行 23（`roi_proxy_weight_mode=sqrt`・H20 同型）・TOML `..._roi_proxy_sqrt_20260426.toml`                                                                                               |
+| 2026-04-26 | **H29**・§3.25・仮説表 **H29**・`a2_prev_scalars` §8.1 行 24（`calibration_method=platt`・H20 同型）・TOML `..._calib_platt_20260426.toml`                                                                                                    |
+| 2026-04-26 | **H30**・§3.26・仮説表 **H30**・`a2_prev_scalars` §8.1 行 25（`calibration_method=none`・H20 同型）・TOML `..._calib_none_20260426.toml`                                                                                                      |
+| 2026-04-25 | **H31**・§3.27・仮説表 **H31**・`a2_prev_scalars` §8.1 行 26（`ensemble=true`・H20 同型）・TOML `..._ensemble_20260426.toml`                                                                                                                  |
+| 2026-04-25 | **H32**・§3.28・仮説表 **H32**・`a2_prev_scalars` §8.1 行 27（`ensemble_lgbm_weight=0.75`・H31 同型）・TOML `..._ensemble_lgbm_w075_20260426.toml`                                                                                            |
+| 2026-04-26 | **H33**・§3.29・仮説表 **H33**・`a2_prev_scalars` §8.1 行 28（`ensemble_lgbm_weight=0.85`・H32 同型）・TOML `..._ensemble_lgbm_w085_20260426.toml`                                                                                            |
+| 2026-04-26 | **H34**・§3.30・仮説表 **H34**・`a2_prev_scalars` §8.1 行 29（`calibration_method=none`・H33 同型）・TOML `..._ensemble_lgbm_w085_calib_none_20260426.toml`                                                                                   |
+| 2026-04-26 | **H35**・§3.31・仮説表 **H35**・`a2_prev_scalars` §8.1 行 30（`ensemble_include_xgboost=true`・H34 同型）・TOML `..._ensemble_lgbm_w085_calib_none_xgb_20260426.toml`・`test_layer1_pure_h35_ensemble_xgb_calib_none_toml_loads`              |
 | 2026-04-27 | §3.31・`task analysis:a2-h35-layer1-smoke` を `pyproject.toml` に追加。ローカル `DB_*` 上書き時は `127.0.0.1:5432` **拒否**。`env -u DB_*` + LAN で **H35 スモーク完走**（`run_dir` `.../20260427-003800/`・**0.2295**）・§8.1 行 30 数値同期 |
