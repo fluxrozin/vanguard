@@ -125,6 +125,8 @@
 
 **2026-04-26（P0 外・主軸 A・H35・準備のみ）**: **H35**（H34 同型 + **`ensemble_include_xgboost=true`**・XGBoost 三脚・P4-1）の TOML [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_calib_none_xgb_20260426.toml`](../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_calib_none_xgb_20260426.toml) を追加し、[`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) §3.31・[`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 30（**未実走**）を同期。**`tests/unit/test_p45_profitability_toml_load.py::test_layer1_pure_h35_ensemble_xgb_calib_none_toml_loads`** で `load_config` を担保。**スモーク実走**（例: `--run-name-suffix _smoke_h35_ensemble_xgb_20260426`・§4 と同一短窓）は **PostgreSQL 接続が必要**— CI/非 DB 環境では未実施。実走後は §3.31・§8.1 行 30・本項を数値で更新する。
 
+**2026-04-27（P0 外・主軸 A・H35・スモーク再試行）**: **`uv run task analysis:a2-h35-layer1-smoke`**（`pyproject.toml` 新設）を実行したが **`127.0.0.1:5432` connection refused** で `profitability_runner` は DataFrame 構築に失敗し **`artifacts/backtest/..._smoke_h35_...` は生成されなかった**。DB 到達後に同タスクを再実行し、[`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) §3.31・[`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 30 を数値で埋める。
+
 ### 開発スピード優先の本番デプロイ（週次監査の省略）
 
 **意図**: コンテナ・API を早く本番相当環境（例: NAS 上の `docker compose`）へ載せ、**P0-A（`run-weekly-pipeline`）や `check-weekly-operation-status` をデプロイ直前に回さない**運用を明示する。
