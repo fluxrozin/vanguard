@@ -40,6 +40,7 @@
 | **H32** | §8.1 対照と同一スモーク窓で、**H31 と同型**（`ensemble=true`）のまま **`ensemble_lgbm_weight=0.75`**（H31 は **0.5** 既定）にすると、**mean_logloss_calibrated** および **ROI プロキシ**が **H31 と比べて**どう変わるかが観測される。                                                                    | **LGBM/副系（CatBoost）ブレンド比**の感度（P4-1: LGBM 重みは副系以上、**0.25 は設定拒否**）。                                                                                                                    |
 | **H33** | §8.1 対照と **H32 と同一**の `[period]`（フル帯 TOML）で、**H32 と同型**のまま **`ensemble_lgbm_weight=0.85`**（H32=0.75・H31=0.5）にすると、**mean_logloss_calibrated** および **ROI プロキシ**が **H32 と比べて**どう変わるかが観測される。                                                            | LGBM 更に寄り（**0.15 CatBoost 側**）の感度。H32 の 0.75 が H31 より悪化した**反転**が起きるかの確認。                                                                                                           |
 | **H34** | §8.1 対照と **H33 と同一**の `[period]`（フル帯 TOML）で、**H33 と同型**のまま **`calibration_method=none`**（H33 は `isotonic`）にすると、**mean_logloss_calibrated** と **ROI プロキシ**が H33 と比べてどう変わるかが観測される。                                                                      | `ensemble=true` + `ranking_aux=blend` + `lgbm_weight=0.85` を固定し、**校正 ON/OFF**だけの差を切り出す。                                                                                                         |
+| **H35** | §8.1 対照と **H34 と同一**の `[period]`（フル帯 TOML）で、**H34 と同型**のまま **`ensemble_include_xgboost=true`**（H34 は LGBM+CatBoost のみ）にすると、**mean_logloss_calibrated** と **ROI プロキシ**が H34 と比べてどう変わるかが観測される。                                                          | **P4-1 三脚**（XGBoost 追加）が、**校正なし・LGBM 0.85 固定**の窓で **logloss / 執行ゲート**に与える影響を切り出す。                                                                                             |
 
 ## 2. H1 の検証手順（再現）
 
@@ -333,9 +334,30 @@
 
 **結論（H34）**: **H33（0.2298）より校正 logloss（=素 logloss）は改善**（0.2298 → 0.2276）するが、**ROI は H33（≈0.741）より悪化**（≈0.714）し、いずれも **min_roi 未満**で **`decision` は FAIL**。この条件では **校正オフは logloss 指標を下げる一方で執行ゲートに不利**という一次示唆である。正本の校正方式は引き続き `isotonic` を維持する（§8.5）。
 
+## 3.31 H35 の検証（H34 同型 + `ensemble_include_xgboost=true`）
+
+- **仮説**: 上表 **H35** 行参照。
+- **TOML**: [`layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_calib_none_xgb_20260426.toml`](../../../configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_calib_none_xgb_20260426.toml)（H34 TOML と同一の `[period]`・前走・`ranking_aux`・`ensemble=true`・`ensemble_lgbm_weight=0.85`・`calibration_method=none`）。差分は **`ensemble_include_xgboost=true`** のみ。
+- **窓**: TOML `[period]` 正本（H31〜H35 フル帯）・`seed=42`（**実走は DB 接続後**に [`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 30 と同期する）。
+- **再現コマンド（スモーク窓の例・§4 と同系）**:
+
+```bash
+uv run python -m vanguard.analysis.profitability_runner \
+  --config configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_calib_none_xgb_20260426.toml \
+  --output-root artifacts/backtest \
+  --run-name-suffix _smoke_h35_ensemble_xgb_20260426 \
+  --train-start 2024-01-01 --train-end 2024-08-31 \
+  --test-start 2024-09-01 --test-end 2025-03-31
+```
+
+- **成果物**: **未実走**（CI/サンドボックスでは PostgreSQL 非接続のため）。`mean_logloss_calibrated`・`run_dir`・`decision` は実走完了後に本節と §8.1 行 30 を更新する。
+- **コード担保**: `tests/unit/test_p45_profitability_toml_load.py::test_layer1_pure_h35_ensemble_xgb_calib_none_toml_loads` で **`load_config` 成功**を確認済みである。
+
+**結論（H35）**: **実走後に記載する**（H34 との logloss / ROI / `decision` 対比）。
+
 ## 4. 次に進める場合（研究のみ）
 
-- **横断同期（P0 外・2026-04-24）**: [`execution-backlog.md`](../../guide/execution-backlog.md)「P0 以外の前進キュー」（**2026-04-24 棚卸し**・**進行順チェックリスト** 1→2 完了・3 オンデマンド）、[`layer1-decision-layer-spec.md`](../../spec/layer1-decision-layer-spec.md) §4.4、[`feature-selection-protocol.md`](../../spec/feature-selection-protocol.md) §8 項 5・§4.2、[`strategy-and-roadmap.md`](../../guide/strategy-and-roadmap.md)、[`results-history.md`](../../history/results-history.md) §6.15、[`p51_workstream_a_ops_rerun_20260423.md`](p51_workstream_a_ops_rerun_20260423.md) §3.4.4、[`p51_p5_1_forward_plan_20260421.md`](p51_p5_1_forward_plan_20260421.md) §8、[`future-work-track.md`](../../spec/future-work-track.md) §8.5。**H12**（`include_burden=false`・2026-04-23 スモーク）は §3.8・[`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 7。**H13**（`tier2=false`）は §3.9・同 §8.1 行 8。**H14**（`include_cross=true`）は §3.10・同 §8.1 行 9。**H15**（`include_sire_stats=true`）は §3.11・同 §8.1 行 10。**H16**（`include_synthetic=true`）は §3.12・同 §8.1 行 11。**H17**（マイニング結合+`include_mining`）は §3.13・同 §8.1 行 12。**H18**（`include_expanded`）は §3.14・同 §8.1 行 13。**H19**（interval のみ + `prev_k` パイロット）は §3.15・同 §8.1 行 14。**H20**（`ranking_aux` blend 0.15）は §3.16・同 §8.1 行 15。**H21**（`ranking_aux` blend 0.10）は §3.17・同 §8.1 行 16。**H22**（`ranking_aux` blend 0.20）は §3.18・同 §8.1 行 17。**H23**（`ranking_aux` blend 0.05）は §3.19・同 §8.1 行 18。**H24**（`ranking_aux` blend 0.175）は §3.20・同 §8.1 行 19。**H25**（`ranking_aux` blend 0.125）は §3.21・同 §8.1 行 20。**H26**（`ranking_aux` blend 0.1375）は §3.22・同 §8.1 行 21。**H27**（H20 同型 + `roi_proxy_weight_mode=linear`）は §3.23・同 §8.1 行 22。**H28**（H20 同型 + `roi_proxy_weight_mode=sqrt`）は §3.24・同 §8.1 行 23。**H29**（H20 同型 + `calibration_method=platt`）は §3.25・同 §8.1 行 24。**H30**（H20 同型 + `calibration_method=none`）は §3.26・同 §8.1 行 25。**H31**（H20 同型 + `ensemble=true`）は §3.27・同 §8.1 行 26。**H32**（H31 同型 + `ensemble_lgbm_weight=0.75`）は §3.28・同 §8.1 行 27。**H33**（H32 同型 + `ensemble_lgbm_weight=0.85`）は §3.29・同 §8.1 行 28。
+- **横断同期（P0 外・2026-04-24）**: [`execution-backlog.md`](../../guide/execution-backlog.md)「P0 以外の前進キュー」（**2026-04-24 棚卸し**・**進行順チェックリスト** 1→2 完了・3 オンデマンド）、[`layer1-decision-layer-spec.md`](../../spec/layer1-decision-layer-spec.md) §4.4、[`feature-selection-protocol.md`](../../spec/feature-selection-protocol.md) §8 項 5・§4.2、[`strategy-and-roadmap.md`](../../guide/strategy-and-roadmap.md)、[`results-history.md`](../../history/results-history.md) §6.15、[`p51_workstream_a_ops_rerun_20260423.md`](p51_workstream_a_ops_rerun_20260423.md) §3.4.4、[`p51_p5_1_forward_plan_20260421.md`](p51_p5_1_forward_plan_20260421.md) §8、[`future-work-track.md`](../../spec/future-work-track.md) §8.5。**H12**（`include_burden=false`・2026-04-23 スモーク）は §3.8・[`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 7。**H13**（`tier2=false`）は §3.9・同 §8.1 行 8。**H14**（`include_cross=true`）は §3.10・同 §8.1 行 9。**H15**（`include_sire_stats=true`）は §3.11・同 §8.1 行 10。**H16**（`include_synthetic=true`）は §3.12・同 §8.1 行 11。**H17**（マイニング結合+`include_mining`）は §3.13・同 §8.1 行 12。**H18**（`include_expanded`）は §3.14・同 §8.1 行 13。**H19**（interval のみ + `prev_k` パイロット）は §3.15・同 §8.1 行 14。**H20**（`ranking_aux` blend 0.15）は §3.16・同 §8.1 行 15。**H21**（`ranking_aux` blend 0.10）は §3.17・同 §8.1 行 16。**H22**（`ranking_aux` blend 0.20）は §3.18・同 §8.1 行 17。**H23**（`ranking_aux` blend 0.05）は §3.19・同 §8.1 行 18。**H24**（`ranking_aux` blend 0.175）は §3.20・同 §8.1 行 19。**H25**（`ranking_aux` blend 0.125）は §3.21・同 §8.1 行 20。**H26**（`ranking_aux` blend 0.1375）は §3.22・同 §8.1 行 21。**H27**（H20 同型 + `roi_proxy_weight_mode=linear`）は §3.23・同 §8.1 行 22。**H28**（H20 同型 + `roi_proxy_weight_mode=sqrt`）は §3.24・同 §8.1 行 23。**H29**（H20 同型 + `calibration_method=platt`）は §3.25・同 §8.1 行 24。**H30**（H20 同型 + `calibration_method=none`）は §3.26・同 §8.1 行 25。**H31**（H20 同型 + `ensemble=true`）は §3.27・同 §8.1 行 26。**H32**（H31 同型 + `ensemble_lgbm_weight=0.75`）は §3.28・同 §8.1 行 27。**H33**（H32 同型 + `ensemble_lgbm_weight=0.85`）は §3.29・同 §8.1 行 28。**H34**（H33 同型 + `calibration_method=none`）は §3.30・同 §8.1 行 29。**H35**（H34 同型 + `ensemble_include_xgboost=true`）は §3.31・同 §8.1 行 30。
 
 - **H2/H3**: 別窓・フル期間での再採は **仮説が変わる場合のみ**（コスト大）。スモーク結果は [`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 を正本とする。
 - **H4**: 新たなメタ runner 実走は不要。**§7.9〜§7.10 の表を再解釈する**だけで足りる。
@@ -369,6 +391,7 @@
 - **H32**: 上記 §3.28 まで実施済み（**H31 同型** + **`ensemble_lgbm_weight=0.75`**・**0.2324**・H31 より logloss 悪化・ROI **≈0.693**（H31 **≈0.785**）・`decision` **FAIL**）。
 - **H33**: 上記 §3.29 まで実施済み（**H32 同型** + **`ensemble_lgbm_weight=0.85`**・**0.2298**・H32 より logloss 改善・H31 より logloss 改善・ROI **≈0.741**（H32 **≈0.693**・H31 **≈0.785**）・`decision` **FAIL**）。
 - **H34**: 上記 §3.30 まで実施済み（**H33 同型** + **`calibration_method=none`**・**0.2276**・H33 より logloss 改善・ROI **≈0.714**（H33 **≈0.741**）・`decision` **FAIL**）。
+- **H35**: §3.31・[`a2_prev_scalars_layer1_pure_r1_20260423.md`](a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 行 30。**TOML 正本**と **`load_config` 単体テスト**まで完了。**スモーク実走は DB 接続後**（本節・§8.1 の数値は実走完了時に同期する）。
 
 ## 5. 改訂履歴
 
@@ -407,3 +430,4 @@
 | 2026-04-25 | **H32**・§3.28・仮説表 **H32**・`a2_prev_scalars` §8.1 行 27（`ensemble_lgbm_weight=0.75`・H31 同型）・TOML `..._ensemble_lgbm_w075_20260426.toml`          |
 | 2026-04-26 | **H33**・§3.29・仮説表 **H33**・`a2_prev_scalars` §8.1 行 28（`ensemble_lgbm_weight=0.85`・H32 同型）・TOML `..._ensemble_lgbm_w085_20260426.toml`          |
 | 2026-04-26 | **H34**・§3.30・仮説表 **H34**・`a2_prev_scalars` §8.1 行 29（`calibration_method=none`・H33 同型）・TOML `..._ensemble_lgbm_w085_calib_none_20260426.toml` |
+| 2026-04-26 | **H35**・§3.31・仮説表 **H35**・`a2_prev_scalars` §8.1 行 30（`ensemble_include_xgboost=true`・H34 同型）・TOML `..._ensemble_lgbm_w085_calib_none_xgb_20260426.toml`・`test_layer1_pure_h35_ensemble_xgb_calib_none_toml_loads`（実走は DB 要） |

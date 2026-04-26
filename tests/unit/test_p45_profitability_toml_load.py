@@ -221,3 +221,19 @@ def test_layer1_pure_lane_reference_toml_loads() -> None:
     assert cfg.model.layer1_pure is True
     assert cfg.model.include_odds is False
     assert cfg.model.layer1_banned_features_json
+
+
+def test_layer1_pure_h35_ensemble_xgb_calib_none_toml_loads() -> None:
+    """A2 H35: H34 同型 + `ensemble_include_xgboost` (TOML 正本が load_config 可能であること)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_"
+        "ensemble_lgbm_w085_calib_none_xgb_20260426.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.calibration_method == "none"
+    expected_run = "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_calib_none_xgb"
+    assert cfg.run.name == expected_run
