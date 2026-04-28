@@ -8,12 +8,13 @@
 - [4. 位置づけ（現行との関係）](#4-位置づけ現行との関係)
 - [5. 詳細ログ](#5-詳細ログ)
 - [6. 2026-03 以降の要約（運用・採否の節目）](#6-2026-03-以降の要約運用採否の節目)
+  - [6.17 週次 P0-A 2026w17 とアーティファクト同期（2026-04-28）](#617-週次-p0-a-2026w17-とアーティファクト同期2026-04-28)
 
 ---
 
 ## 1. 目的
 
-本書は過去の主要結果と採否判断の履歴を集約する。現行仕様の正本は `docs/guide` と `docs/spec` を参照すること。**2026-03 以降の時系列要約は §6** を参照すること（**§6.15**: Layer1 純粋・前走 ON 研究 H1〜H18・P0 外。**§6.16**: T2-8v2 合議可決と MILP `type_cap` / 三連単 0 行の確定・**L2c 200 円維持の確定（2026-04-29）**）。詳細数値・コマンドは `execution-backlog.md` および `docs/analysis/evidence` を正とする。
+本書は過去の主要結果と採否判断の履歴を集約する。現行仕様の正本は `docs/guide` と `docs/spec` を参照すること。**2026-03 以降の時系列要約は §6** を参照すること（**§6.15**: Layer1 純粋・前走 ON 研究 H1〜H18・P0 外。**§6.16**: T2-8v2 合議可決と MILP `type_cap` / 三連単 0 行の確定・**L2c 200 円維持の確定（2026-04-29）**。**§6.17**: 週次 P0-A **2026w17**（`test_end` 延長・メタ再構築・models 同期・**本番反映確認**）。詳細数値・コマンドは `execution-backlog.md` および `docs/analysis/evidence` を正とする。
 
 ## 2. 基準線履歴
 
@@ -237,3 +238,13 @@
 | L2c    | **2026-04-29** `[milp_min_spend_jpy_by_bet_type]` の **`show`/`wide` 各 200 円**（hard）を**当面維持**と**合議確定**（[`p42` §7.1a](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) ・`future-work-track` §4.4.4 項7 ）。`best_portfolio_config.toml` は**据え置き**。額の再検討は **T2-8f** の 4 週目安 L2a 再評価の枠とする。                                                      |
 | 再現   | **2026-04-29** 5k/18 万 L2a 正本 `portfolio_bets` の P44 **MD5 一致**再現と、生 `w_trifecta` 引上げ**後**の **L2c0** 対照を [`p42` §7.1b](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) に記録（KPI/代理: `artifacts/analysis/t2_8_l2a_*_repro_l2c0_budget5k_20260429.md` ）。                                                                                                     |
 | 次手   | 次回 L2a 定期再評価（4 週目安は [`execution-backlog` T2-8v2](../guide/execution-backlog.md) ）。`w_trifecta` **引上げ＋P44＋`portfolio_bets.gz`** は **2026-04-28** **実施**済（p42 改訂**§10** ）。                                                                                                                                                                                                                |
+
+### 6.17 週次 P0-A **2026w17** とアーティファクト同期（2026-04-28）
+
+| 項目               | 内容                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| データ到達         | DB で **2026-04-18〜04-26** の確定寄り行使が利用可能になった前提で、`[period].test_end = "2026-04-26"` に延長（c02・stepe・primary/shadow メタ TOML）。                                                                                                                                                                                                                                                                                                   |
+| Stage1・メタ       | c02 `profitability_runner` Run `artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003/20260428-091107/`。`build_meta_dataset` は **`--partial-predictions-odds-fallback`** 付き（メタ CSV **131524** 行）。stepe Run `.../unified_opt_p24_stepe_catboost_blend_w098_w13/20260428-094738/`。strict 確定オッズ `artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w17_test_end_20260426.csv`（`missing_keys=0`）。 |
+| P0-A 成果物        | `artifacts/monitoring/mvp_weekly/2026w17.json`（`operation_recommendation.action=continue`）。primary のメタ Run `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260428-100629/`。スナップショット `artifacts/monitoring/mvp_weekly/status_snapshots/20260428_p0b_2026w17_check_weekly_operation_status.json`（`overall_ok=true`）。                                                                                        |
+| `artifacts/models` | `operations-guide.md` **§5.1.3**: c02 Run の **`stage1_*` を `artifacts/models/` に同期**。週次パイプライン由来の**券種校正**は同一ディレクトリに最新出力済み。**キャッシュ破棄**: 開発ホストで `docker compose restart api` を実施。                                                                                                                                                                                                                     |
+| 本番反映確認       | **別ホストの本番稼働環境**において、`VANGUARD_MODELS_DIR` と実ファイルの整合および API 再起動（キャッシュ破棄）を **2026-04-28** **確認済**である（`operations-guide.md` §5.1.3 項 3〜4）。                                                                                                                                                                                                                                                               |

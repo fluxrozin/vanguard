@@ -267,7 +267,7 @@
 
 ## 次担当への最短導線
 
-1. 本書 **「現在地」** と `execution-backlog.md` 冒頭 **「ロードマップ上の現在地」**で、**新週 P0** か **T2-8f 四週枠での L2a/L2c 再評価** か **H36+ 新仮説**（Layer1 主軸）かを**確認**する（L2c 200 円は **2026-04-29** **維持確定**済み・[`p42`](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) §7.1a ）
+1. 本書 **「現在地」** と `execution-backlog.md` 冒頭 **「ロードマップ上の現在地」**で、**新週 P0** か **T2-8f 四週枠での L2a/L2c 再評価** か **H53+ 新仮説**（Layer1 主軸）かを**確認**する（L2c 200 円は **2026-04-29** **維持確定**済み・[`p42`](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) §7.1a ）
 2. `docs/guide/execution-backlog.md` を開き、P0/P1 の未完項目から着手する
 3. `docs/guide/operations-guide.md` を開き、該当週の実行コマンドと停止条件を確認する
 4. 本書の `フェーズ計画` と `採用ゲート` を確認し、実施タスクの位置づけを明確化する

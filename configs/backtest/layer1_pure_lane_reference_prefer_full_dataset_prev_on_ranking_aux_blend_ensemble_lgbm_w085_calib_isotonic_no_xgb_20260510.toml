@@ -1,0 +1,83 @@
+# Layer1 純粋・前走 ON + LambdaRank 補助 + GBDT 二脚 + isotonic 校正（H49）。
+# 母艦: `layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_calib_isotonic_xgb_20260504.toml`
+# 差分は **`ensemble_include_xgboost=false`** のみ（0.15 固定の [model] 別次元 ablation）。
+
+[run]
+name = "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_calib_isotonic_no_xgb"
+mode = "odds_time_series_dependent"
+seed = 42
+prefer_minimal_dataset = false
+allow_fallback_minimal_dataset = true
+include_previous_features = true
+include_optional_joins = false
+include_discourse_features = true
+include_structured_comment_features = false
+include_expanded_stats = true
+include_bloodline_features = true
+include_course_features = true
+include_mining_predictions = false
+db_retry_count = 3
+db_retry_wait_seconds = 5.0
+
+[period]
+train_start = "2023-04-01"
+train_end = "2024-10-31"
+test_start = "2025-01-01"
+test_end = "2025-03-31"
+fold_size_days = 21
+
+[model]
+calibration_method = "isotonic"
+include_odds = false
+layer1_pure = true
+layer1_banned_features_json = "configs/layer1_pure/banned_feature_columns.json"
+tier2 = true
+include_structured_comment = false
+structured_comment_ablation = "all"
+include_expanded = false
+include_cross = false
+include_sire_stats = false
+include_synthetic = false
+include_prev_k_pilot = false
+include_prev_scalar_block = true
+include_mining = false
+include_burden = true
+ranking_aux_mode = "blend"
+ranking_aux_weight = 0.15
+roi_proxy_weight_mode = "none"
+ensemble = true
+ensemble_lgbm_weight = 0.85
+ensemble_include_xgboost = false
+lgbm_params = { num_leaves = 31, max_depth = 4, min_child_samples = 40, learning_rate = 0.05, n_estimators = 120 }
+
+[strategy]
+bet_types = ["win"]
+ev_thresholds = [0.30]
+odds_slippage_rates = [0.03]
+max_bets_per_race = 1
+min_odds = 2.0
+max_odds = 30.0
+
+[staking]
+mode = "fixed"
+initial_bankroll = 100000
+fixed_bet_amount = 5
+kelly_fraction = 0.25
+race_allocation_mode = "none"
+bet_type_budget_ratio = { win = 1.0 }
+max_bet_per_ticket = 1000
+max_bet_per_race = 1000
+max_bet_per_day = 3400
+
+[acceptance]
+min_roi = 1.03
+min_roi_under_slippage_3pct = 1.00
+max_drawdown = -0.30
+min_bets = 50
+best_selection_roi_weight = 0.8
+best_selection_drawdown_weight = 0.15
+best_selection_bets_weight = 0.05
+enable_weight_sensitivity = false
+
+[regime]
+enabled = false

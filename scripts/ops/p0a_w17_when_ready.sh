@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # P0-A 用: 新週データ到達・`[period].test_end` 延長・strict 確定オッズ export 完了後に実行する。
-# ISO 2026w17: 2026-04-20（月）〜 2026-04-26（日）。`test_end` は週内の最終レース日に合わせること。
+# 次週実行時: ISO 週と `[period].test_end` を一致させること（例: **2026w18** = 2026-04-27〜05-03）。
 # 正本: docs/guide/execution-backlog.md の P0-B.1。
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
-WEEK_LABEL="${WEEK_LABEL:-2026w17}"
+WEEK_LABEL="${WEEK_LABEL:-2026w18}"
 PRIMARY_CONFIG="${PRIMARY_CONFIG:-configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml}"
 SHADOW_CONFIG="${SHADOW_CONFIG:-configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml}"
 # データ到達後: c02 predictions に対して strict export した CSV パスに差し替える（プレースホルダは w16 正本のままでは不可）
