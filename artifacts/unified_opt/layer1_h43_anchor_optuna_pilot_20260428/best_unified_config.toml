@@ -1,0 +1,19 @@
+[model]
+calibration_method = "isotonic"
+lgbm_params = { colsample_bytree = 0.95779973, num_leaves = 30, reg_alpha = 0.01002838, min_child_samples = 42, subsample = 0.95780093, learning_rate = 0.05043299, n_estimators = 300, min_child_weight = 0.00103636, max_depth = 4, reg_lambda = 0.10433088 }
+roi_proxy_weight_mode = "none"
+ranking_aux_mode = "blend"
+ranking_aux_weight = 0.151517
+include_expanded = false
+include_cross = false
+include_sire_stats = false
+include_mining = false
+include_burden = true
+
+[strategy]
+min_odds = 2.0416
+max_odds = 28.5309
+max_bets_per_race = 1
+
+[period]
+fold_size_days = 21

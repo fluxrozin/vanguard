@@ -252,8 +252,362 @@ def test_layer1_pure_h36_ensemble_xgb_no_ranking_aux_calib_none_toml_loads() -> 
     assert cfg.model.ensemble_include_xgboost is True
     assert cfg.model.ranking_aux_mode == "none"
     assert cfg.model.calibration_method == "none"
+    expected_run = "layer1_pure_lane_reference_full_dataset_prev_on_ensemble_lgbm_w085_calib_none_xgb_no_ranking_aux"
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h37_ensemble_xgb_blend_w010_calib_none_toml_loads() -> None:
+    """A2 H37: H35 三脚同型 + `ranking_aux_weight=0.10` (TOML 正本が load_config 可能であること)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w010_"
+        "ensemble_lgbm_w085_calib_none_xgb_20260429.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.10
+    assert cfg.model.calibration_method == "none"
     expected_run = (
-        "layer1_pure_lane_reference_full_dataset_prev_on_ensemble_lgbm_w085_"
-        "calib_none_xgb_no_ranking_aux"
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w010_ensemble_lgbm_w085_calib_none_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h38_ensemble_xgb_blend_w0125_calib_none_toml_loads() -> None:
+    """A2 H38: H35 三脚同型 + `ranking_aux_weight=0.125` (TOML 正本が load_config 可能であること)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w0125_"
+        "ensemble_lgbm_w085_calib_none_xgb_20260429.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.125
+    assert cfg.model.calibration_method == "none"
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w0125_ensemble_lgbm_w085_calib_none_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h39_ensemble_xgb_blend_w01375_calib_none_toml_loads() -> None:
+    """A2 H39: H35 三脚同型 + `ranking_aux_weight=0.1375` (TOML 正本が load_config 可能であること)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w01375_"
+        "ensemble_lgbm_w085_calib_none_xgb_20260430.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.1375
+    assert cfg.model.calibration_method == "none"
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w01375_ensemble_lgbm_w085_calib_none_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h40_ensemble_xgb_blend_w01125_calib_none_toml_loads() -> None:
+    """A2 H40: H35 三脚同型 + `ranking_aux_weight=0.1125` (TOML 正本が load_config 可能であること)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w01125_"
+        "ensemble_lgbm_w085_calib_none_xgb_20260501.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.1125
+    assert cfg.model.calibration_method == "none"
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w01125_ensemble_lgbm_w085_calib_none_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h41_ensemble_xgb_blend_w013125_calib_none_toml_loads() -> None:
+    """A2 H41: H35 三脚同型 + `ranking_aux_weight=0.13125` (TOML 正本が load_config 可能であること)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w013125_"
+        "ensemble_lgbm_w085_calib_none_xgb_20260502.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.13125
+    assert cfg.model.calibration_method == "none"
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w013125_ensemble_lgbm_w085_calib_none_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h42_ensemble_xgb_blend_w014375_calib_none_toml_loads() -> None:
+    """A2 H42: H35 三脚同型 + `ranking_aux_weight=0.14375` (TOML 正本が load_config 可能であること)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w014375_"
+        "ensemble_lgbm_w085_calib_none_xgb_20260503.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.14375
+    assert cfg.model.calibration_method == "none"
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w014375_ensemble_lgbm_w085_calib_none_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h43_ensemble_xgb_blend_w015_calib_isotonic_toml_loads() -> None:
+    """A2 H43: H35 三脚同型 + `ranking_aux_weight=0.15` 固定で `calibration_method=isotonic`."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_"
+        "calib_isotonic_xgb_20260504.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.15
+    assert cfg.model.calibration_method == "isotonic"
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_calib_isotonic_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h44_ensemble_xgb_blend_w015_lgbm_w075_calib_isotonic_toml_loads() -> None:
+    """A2 H44: H43 同型 + `ensemble_lgbm_weight=0.75` (0.15 固定の [model] 比較)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w075_"
+        "calib_isotonic_xgb_20260505.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.15
+    assert cfg.model.calibration_method == "isotonic"
+    assert cfg.model.ensemble_lgbm_weight == 0.75
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w075_calib_isotonic_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h45_ensemble_xgb_blend_w015_lgbm_w095_calib_isotonic_toml_loads() -> None:
+    """A2 H45: H43 同型 + `ensemble_lgbm_weight=0.95` (0.15 固定の [model] 比較)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w095_"
+        "calib_isotonic_xgb_20260506.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.15
+    assert cfg.model.calibration_method == "isotonic"
+    assert cfg.model.ensemble_lgbm_weight == 0.95
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w095_calib_isotonic_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h46_ensemble_xgb_blend_w015_lgbm_w085_calib_platt_toml_loads() -> None:
+    """A2 H46: H43 同型 + `calibration_method=platt` (0.15 固定の [model] 比較)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_"
+        "calib_platt_xgb_20260507.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.15
+    assert cfg.model.calibration_method == "platt"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_calib_platt_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h47_ensemble_xgb_blend_w0146875_lgbm_w085_calib_isotonic_toml_loads() -> None:
+    """A2 H47: H43 同型 + `ranking_aux_weight=0.146875` (0.15 近傍再微調整)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w0146875_ensemble_lgbm_w085_"
+        "calib_isotonic_xgb_20260508.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.146875
+    assert cfg.model.calibration_method == "isotonic"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w0146875_ensemble_lgbm_w085_"
+        "calib_isotonic_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h48_ensemble_xgb_blend_w0153125_lgbm_w085_calib_isotonic_toml_loads() -> None:
+    """A2 H48: H43 同型 + `ranking_aux_weight=0.153125` (0.15 近傍再微調整)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w0153125_ensemble_lgbm_w085_"
+        "calib_isotonic_xgb_20260509.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.153125
+    assert cfg.model.calibration_method == "isotonic"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w0153125_ensemble_lgbm_w085_"
+        "calib_isotonic_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h49_ensemble_no_xgb_blend_w015_lgbm_w085_calib_isotonic_toml_loads() -> None:
+    """A2 H49: H43 同型 + `ensemble_include_xgboost=false` (0.15 固定の [model] 比較)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_"
+        "calib_isotonic_no_xgb_20260510.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is False
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.15
+    assert cfg.model.calibration_method == "isotonic"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_"
+        "calib_isotonic_no_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h50_ensemble_xgb_blend_w014875_lgbm_w085_calib_isotonic_toml_loads() -> None:
+    """A2 H50: H43 同型 + `ranking_aux_weight=0.14875` (Optuna 提案の手動検証)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w014875_ensemble_lgbm_w085_"
+        "calib_isotonic_xgb_20260511.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.14875
+    assert cfg.model.calibration_method == "isotonic"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w014875_ensemble_lgbm_w085_"
+        "calib_isotonic_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h51_ensemble_xgb_blend_w015366176_lgbm_w085_calib_isotonic_toml_loads() -> None:
+    """A2 H51: H43 同型 + `ranking_aux_weight=0.15366176145774935` (Optuna 再現点の手動検証)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w015366176_ensemble_lgbm_w085_"
+        "calib_isotonic_xgb_20260512.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.15366176145774935
+    assert cfg.model.calibration_method == "isotonic"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w015366176_ensemble_lgbm_w085_"
+        "calib_isotonic_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h52_ensemble_xgb_blend_w0153125_lgbm_w080_calib_isotonic_toml_loads() -> None:
+    """A2 H52: `ranking_aux_weight=0.153125` 固定 + `ensemble_lgbm_weight=0.80` 別次元検証."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w0153125_ensemble_lgbm_w080_"
+        "calib_isotonic_xgb_20260513.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.153125
+    assert cfg.model.calibration_method == "isotonic"
+    assert cfg.model.ensemble_lgbm_weight == 0.80
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w0153125_ensemble_lgbm_w080_"
+        "calib_isotonic_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h53_ensemble_xgb_blend_w0153125_lgbm_w090_calib_isotonic_toml_loads() -> None:
+    """A2 H53: `ranking_aux_weight=0.153125` 固定 + `ensemble_lgbm_weight=0.90` 別次元検証."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w0153125_ensemble_lgbm_w090_"
+        "calib_isotonic_xgb_20260514.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.153125
+    assert cfg.model.calibration_method == "isotonic"
+    assert cfg.model.ensemble_lgbm_weight == 0.90
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w0153125_ensemble_lgbm_w090_"
+        "calib_isotonic_xgb"
     )
     assert cfg.run.name == expected_run

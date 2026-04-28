@@ -239,6 +239,22 @@ def _params_from_trial_around_anchor(
     s = anchor.strategy
     p = anchor.period
     lp = dict(m.lgbm_params)
+    # 軽量 TOML では `lgbm_params` の一部キーが未指定の場合があるため、
+    # フル探索の既定範囲内で欠損キーを補完して局所探索を継続可能にする。
+    default_lgbm_params: dict[str, float | int] = {
+        "num_leaves": 31,
+        "max_depth": 6,
+        "min_child_samples": 40,
+        "min_child_weight": 1e-3,
+        "learning_rate": 0.05,
+        "subsample": 1.0,
+        "colsample_bytree": 1.0,
+        "reg_alpha": 0.01,
+        "reg_lambda": 0.1,
+        "n_estimators": 400,
+    }
+    for k, v in default_lgbm_params.items():
+        lp.setdefault(k, v)
 
     calibration_method = cast(
         CalibrationMethod,
