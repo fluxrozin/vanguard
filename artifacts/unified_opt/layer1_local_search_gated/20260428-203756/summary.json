@@ -1,0 +1,26 @@
+{
+  "anchor_config": "configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w0153125_ensemble_lgbm_w085_calib_isotonic_xgb_20260509.toml",
+  "best_trial": 22,
+  "best_value": -661.4013134330979,
+  "best_params": {
+    "ranking_aux_weight": 0.15335265883971566
+  },
+  "best_user_attrs": {
+    "mean_logloss_calibrated": 0.21392248646741824,
+    "best_roi": 0.6768278965129358,
+    "best_drawdown": -0.030523379131710677,
+    "best_n_bets": 1778,
+    "roi3_best": 0.6768278965129358,
+    "selection_score": 0.18473831043414468,
+    "penalty": 661.586051743532,
+    "objective_score": -661.4013134330979
+  },
+  "n_trials": 40,
+  "period": {
+    "train_start": "2024-01-01",
+    "train_end": "2024-08-31",
+    "test_start": "2024-09-01",
+    "test_end": "2025-03-31",
+    "fold_size_days": 21
+  }
+}

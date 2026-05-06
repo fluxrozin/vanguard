@@ -1,0 +1,182 @@
+{
+  "run_name": "meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13",
+  "fair_compare": false,
+  "started_at": "2026-05-06T20:35:08.695591",
+  "finished_at": "2026-05-06T20:36:46.341684",
+  "config_path": "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml",
+  "input_path": "artifacts/meta_dataset/p44_c02_adoption/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003_meta_dataset.csv",
+  "objective": "huber",
+  "metric": "l1",
+  "rows_scoped": 64391,
+  "n_features": 60,
+  "mean_mae": 0.5661723154563301,
+  "mean_pr_auc": 0.2858630019449392,
+  "best_scenario": {
+    "threshold": -0.6913088396024815,
+    "slippage_rate": 0.03,
+    "trigger_mode": "race_top1",
+    "n_bets": 28,
+    "n_hits": 8,
+    "hit_rate": 0.2857142857142857,
+    "total_bet": 2800,
+    "total_return": 2690,
+    "total_profit": -110,
+    "roi": 0.9607142857142857,
+    "max_drawdown": -0.005688622754491018,
+    "sharpe_ratio": -0.813064280440881,
+    "mean_pred_return": -0.657844411938214,
+    "guardrail_blocked_races": 0,
+    "guardrail_triggered": false,
+    "guardrail_reasons": "",
+    "manual_resume_required": true,
+    "deduped_count": 0,
+    "global_state_blocked_races": 0
+  },
+  "best_roi_proxy_corrected": 0.9607142857142857,
+  "operations": {
+    "correction_factor_reference": 1.0,
+    "correction_factor_warn_drift_pct": 0.08,
+    "correction_factor_stop_drift_pct": 0.12,
+    "correction_factor_warn_consecutive_limit": 2,
+    "bet_size_scale": 1.0,
+    "daily_stop_loss_rate": -1.01,
+    "daily_stop_consecutive_losses": 6,
+    "phase2_unlock_window_weeks": 8,
+    "phase2_unlock_min_roi_proxy_corrected": 1.03,
+    "phase2_unlock_max_drawdown": -0.05,
+    "phase2_unlock_min_bets": 150,
+    "manual_resume_required": true,
+    "operation_mode": "execute",
+    "operation_lane": "t30",
+    "dedupe_mode": "none",
+    "reference_bets_path": null,
+    "stop_scope": "global",
+    "global_stop_state_path": null,
+    "auto_apply_weekly_recommendation": true,
+    "weekly_progress_path": "artifacts/monitoring/mvp_weekly/progress.json",
+    "weekly_recommendation_week_label": null
+  },
+  "text_embedding": {
+    "enabled": true,
+    "target_column": "kb_training_brief",
+    "target_columns": [
+      "kb_training_brief"
+    ],
+    "n_components": 16,
+    "pca_prefix": "emb_pca",
+    "min_samples_for_pca": 200
+  },
+  "feature_control": {
+    "drop_prefixes": [],
+    "drop_columns": []
+  },
+  "operation_checks": {
+    "min_daily_loss_rate": -1.0,
+    "daily_stop_loss_rate_threshold": -1.01,
+    "daily_stop_triggered": false,
+    "max_consecutive_losses": 5,
+    "daily_stop_consecutive_losses_threshold": 6,
+    "losing_streak_triggered": false,
+    "guardrail_blocked_races": 0,
+    "guardrail_triggered": false,
+    "guardrail_reasons": "",
+    "deduped_count": 0,
+    "global_state_blocked_races": 0,
+    "phase2_unlock_ready": false,
+    "phase2_unlock_window_weeks": 8,
+    "phase2_unlock_roi_proxy_corrected": 0.9607142857142857,
+    "phase2_unlock_min_roi_proxy_corrected": 1.03,
+    "phase2_unlock_max_drawdown": -0.05,
+    "phase2_unlock_min_bets": 150,
+    "manual_resume_required": true,
+    "bet_size_scale_base": 1.0,
+    "bet_size_scale_weekly_recommendation": 1.0,
+    "bet_size_scale_applied": 1.0,
+    "fixed_bet_amount_applied": 100,
+    "weekly_recommendation": {
+      "enabled": true,
+      "applied": true,
+      "source_path": "artifacts/monitoring/mvp_weekly/progress.json",
+      "selected_week_label": "2026w17",
+      "recommended_action": "continue",
+      "recommended_reason": "cf_drift_status_ok",
+      "recommended_bet_size_scale": 1.0
+    }
+  },
+  "metrics_by_bet_type": {
+    "win": {
+      "n_bets": 2,
+      "n_hits": 0,
+      "hit_rate": 0.0,
+      "total_bet": 1000,
+      "total_return": 0,
+      "total_profit": -1000,
+      "roi": 0.0
+    },
+    "show": {
+      "n_bets": 37,
+      "n_hits": 10,
+      "hit_rate": 0.2702702702702703,
+      "total_bet": 25600,
+      "total_return": 19164,
+      "total_profit": -6436,
+      "roi": 0.74859375
+    },
+    "wide": {
+      "n_bets": 53,
+      "n_hits": 7,
+      "hit_rate": 0.1320754716981132,
+      "total_bet": 20900,
+      "total_return": 12124,
+      "total_profit": -8776,
+      "roi": 0.5800956937799043
+    },
+    "frame_quinella": {
+      "n_bets": 55,
+      "n_hits": 1,
+      "hit_rate": 0.01818181818181818,
+      "total_bet": 5500,
+      "total_return": 3870,
+      "total_profit": -1630,
+      "roi": 0.7036363636363636
+    },
+    "quinella": {
+      "n_bets": 0,
+      "n_hits": 0,
+      "hit_rate": 0.0,
+      "total_bet": 0,
+      "total_return": 0,
+      "total_profit": 0,
+      "roi": 0.0
+    },
+    "exacta": {
+      "n_bets": 63,
+      "n_hits": 1,
+      "hit_rate": 0.015873015873015872,
+      "total_bet": 85100,
+      "total_return": 65164,
+      "total_profit": -19936,
+      "roi": 0.7657344300822562
+    },
+    "trio": {
+      "n_bets": 67,
+      "n_hits": 3,
+      "hit_rate": 0.04477611940298507,
+      "total_bet": 52300,
+      "total_return": 131631,
+      "total_profit": 79331,
+      "roi": 2.5168451242829826
+    },
+    "trifecta": {
+      "n_bets": 50,
+      "n_hits": 0,
+      "hit_rate": 0.0,
+      "total_bet": 5000,
+      "total_return": 0,
+      "total_profit": -5000,
+      "roi": 0.0
+    }
+  },
+  "metrics_by_bet_type_source_path": "artifacts/monitoring/mvp_weekly/2026w18_metrics_by_bet_type.json",
+  "metrics_by_bet_type_updated_at": "2026-05-06T11:36:55.166330+00:00"
+}

@@ -45,6 +45,10 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--study-name", type=str, default="layer1_local_search")
     parser.add_argument("--ranking-aux-min", type=float, default=0.12)
     parser.add_argument("--ranking-aux-max", type=float, default=0.18)
+    parser.add_argument("--search-ranking-aux", action="store_true")
+    parser.add_argument("--search-ev-threshold", action="store_true")
+    parser.add_argument("--ev-threshold-min", type=float, default=0.2)
+    parser.add_argument("--ev-threshold-max", type=float, default=0.4)
     parser.add_argument("--train-start", type=str, default=None)
     parser.add_argument("--train-end", type=str, default=None)
     parser.add_argument("--test-start", type=str, default=None)
@@ -166,6 +170,13 @@ def main() -> None:
     if args.ranking_aux_min > args.ranking_aux_max:
         msg = "ranking-aux-min は ranking-aux-max 以下である必要がある"
         raise ValueError(msg)
+    if args.ev_threshold_min > args.ev_threshold_max:
+        msg = "ev-threshold-min は ev-threshold-max 以下である必要がある"
+        raise ValueError(msg)
+
+    if not args.search_ranking_aux and not args.search_ev_threshold:
+        # 既存互換: 明示指定がなければ ranking_aux_weight を探索対象にする。
+        args.search_ranking_aux = True
 
     scoped_df = _prepare_scoped_df(cfg)
     logger.info("Layer1 局所探索データを準備", rows=len(scoped_df), n_features=len(scoped_df.columns))
@@ -178,9 +189,18 @@ def main() -> None:
 
     def objective(trial: optuna.Trial) -> float:
         trial_cfg = deepcopy(cfg)
-        w = float(trial.suggest_float("ranking_aux_weight", args.ranking_aux_min, args.ranking_aux_max))
-        trial_cfg.model.ranking_aux_weight = w
-        trial_cfg.model.ranking_aux_mode = "blend" if w > 0.0 else "none"
+        if args.search_ranking_aux:
+            w = float(trial.suggest_float("ranking_aux_weight", args.ranking_aux_min, args.ranking_aux_max))
+            trial_cfg.model.ranking_aux_weight = w
+            trial_cfg.model.ranking_aux_mode = "blend" if w > 0.0 else "none"
+        else:
+            w = float(trial_cfg.model.ranking_aux_weight)
+
+        if args.search_ev_threshold:
+            ev = float(trial.suggest_float("ev_threshold", args.ev_threshold_min, args.ev_threshold_max))
+            trial_cfg.strategy.ev_thresholds = [ev]
+        else:
+            ev = float(trial_cfg.strategy.ev_thresholds[0])
 
         mean_logloss, predictions = _run_wf(trial_cfg, scoped_df)
         selection_score, roi3_best, best_result = _evaluate_predictions(predictions, trial_cfg)
@@ -199,6 +219,7 @@ def main() -> None:
             "Layer1 局所探索 trial 完了",
             trial=trial.number,
             ranking_aux_weight=round(w, 6),
+            ev_threshold=round(ev, 4),
             mean_logloss_calibrated=round(mean_logloss, 6),
             roi3_best=round(float(roi3_best), 6),
             score=round(objective_score, 6),
