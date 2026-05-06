@@ -519,8 +519,7 @@ def test_layer1_pure_h49_ensemble_no_xgb_blend_w015_lgbm_w085_calib_isotonic_tom
     assert cfg.model.calibration_method == "isotonic"
     assert cfg.model.ensemble_lgbm_weight == 0.85
     expected_run = (
-        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_"
-        "calib_isotonic_no_xgb"
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_calib_isotonic_no_xgb"
     )
     assert cfg.run.name == expected_run
 
@@ -609,5 +608,388 @@ def test_layer1_pure_h53_ensemble_xgb_blend_w0153125_lgbm_w090_calib_isotonic_to
     expected_run = (
         "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w0153125_ensemble_lgbm_w090_"
         "calib_isotonic_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h54_ensemble_xgb_blend_w0153125_lgbm_w085_calib_platt_toml_loads() -> None:
+    """A2 H54: `ranking_aux_weight=0.153125` 固定 + `calibration_method=platt` 別次元検証."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w0153125_ensemble_lgbm_w085_"
+        "calib_platt_xgb_20260515.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.153125
+    assert cfg.model.calibration_method == "platt"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w0153125_ensemble_lgbm_w085_calib_platt_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h57_ensemble_xgb_blend_w015335265884_lgbm_w085_calib_isotonic_toml_loads() -> None:
+    """A2 H57: H56 昇格 trial 22 の手動再現."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w015335265884_ensemble_lgbm_w085_"
+        "calib_isotonic_xgb_20260516.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.15335265883971566
+    assert cfg.model.calibration_method == "isotonic"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w015335265884_ensemble_lgbm_w085_"
+        "calib_isotonic_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h58_ensemble_xgb_blend_w015398043800_lgbm_w085_calib_isotonic_toml_loads() -> None:
+    """A2 H58: H56 昇格 trial 3 の手動再現."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w015398043800_ensemble_lgbm_w085_"
+        "calib_isotonic_xgb_20260517.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.153980438
+    assert cfg.model.calibration_method == "isotonic"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w015398043800_ensemble_lgbm_w085_"
+        "calib_isotonic_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h59_ensemble_xgb_blend_w015401726673_lgbm_w085_calib_isotonic_toml_loads() -> None:
+    """A2 H59: H56 昇格 trial 8 の手動再現."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w015401726673_ensemble_lgbm_w085_"
+        "calib_isotonic_xgb_20260518.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.15401726673
+    assert cfg.model.calibration_method == "isotonic"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w015401726673_ensemble_lgbm_w085_"
+        "calib_isotonic_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h60_ensemble_xgb_blend_w014502773510_lgbm_w085_calib_platt_toml_loads() -> None:
+    """A2 H60: H60 方針 platt 昇格 trial 11 の手動再現."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w014502773510_ensemble_lgbm_w085_"
+        "calib_platt_xgb_20260519.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.1450277350973914
+    assert cfg.model.calibration_method == "platt"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w014502773510_ensemble_lgbm_w085_"
+        "calib_platt_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h61_ensemble_xgb_blend_w014511985150_lgbm_w085_calib_platt_toml_loads() -> None:
+    """A2 H61: H60 方針 platt 昇格 trial 16 の手動再現."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w014511985150_ensemble_lgbm_w085_"
+        "calib_platt_xgb_20260520.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.1451198514976578
+    assert cfg.model.calibration_method == "platt"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w014511985150_ensemble_lgbm_w085_"
+        "calib_platt_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h62_ensemble_xgb_blend_w014506859715_lgbm_w085_calib_platt_toml_loads() -> None:
+    """A2 H62: H60 方針 platt 昇格 trial 26 の手動再現."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w014506859715_ensemble_lgbm_w085_"
+        "calib_platt_xgb_20260521.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.1450685971463634
+    assert cfg.model.calibration_method == "platt"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w014506859715_ensemble_lgbm_w085_"
+        "calib_platt_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h63_ensemble_xgb_blend_strategy_platt_trial15_toml_loads() -> None:
+    """A2 H63: H63 方針 platt+戦略、昇格 trial 15 の手動再現."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w015577570573_ev0p3274491986390601_"
+        "ensemble_lgbm_w085_calib_platt_xgb_20260522.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.1557757057321263
+    assert cfg.model.calibration_method == "platt"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    assert cfg.strategy.ev_thresholds == [0.3274491986390601]
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w015577570573_ev0p3274491986390601_"
+        "ensemble_lgbm_w085_calib_platt_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h64_ensemble_xgb_blend_strategy_platt_trial18_toml_loads() -> None:
+    """A2 H64: H63 方針 platt+戦略、昇格 trial 18 の手動再現."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w015992072936_ev0p3388912410314886_"
+        "ensemble_lgbm_w085_calib_platt_xgb_20260523.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.1599207293631829
+    assert cfg.model.calibration_method == "platt"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    assert cfg.strategy.ev_thresholds == [0.3388912410314886]
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w015992072936_ev0p3388912410314886_"
+        "ensemble_lgbm_w085_calib_platt_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h65_ensemble_xgb_blend_strategy_platt_trial17_toml_loads() -> None:
+    """A2 H65: H63 方針 platt+戦略、昇格 trial 17 の手動再現."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w015970352320_ev0p3382853341015034_"
+        "ensemble_lgbm_w085_calib_platt_xgb_20260524.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.1597035231980097
+    assert cfg.model.calibration_method == "platt"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    assert cfg.strategy.ev_thresholds == [0.3382853341015034]
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w015970352320_ev0p3382853341015034_"
+        "ensemble_lgbm_w085_calib_platt_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h66_ensemble_xgb_blend_strategy_platt_trial4_toml_loads() -> None:
+    """A2 H66: H63 方針 platt+戦略、昇格 trial 4 の手動再現."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w015401672518_ev0p32496870933552546_"
+        "ensemble_lgbm_w085_calib_platt_xgb_20260527.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.15401672517614812
+    assert cfg.model.calibration_method == "platt"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    assert cfg.strategy.ev_thresholds == [0.32496870933552546]
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w015401672518_ev0p32496870933552546_"
+        "ensemble_lgbm_w085_calib_platt_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h67_ensemble_xgb_blend_strategy_platt_trial11_toml_loads() -> None:
+    """A2 H67: H63 方針 platt+戦略、昇格 trial 11 の手動再現."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w015388949437_ev0p32647838408953656_"
+        "ensemble_lgbm_w085_calib_platt_xgb_20260528.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.1538894943695223
+    assert cfg.model.calibration_method == "platt"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    assert cfg.strategy.ev_thresholds == [0.32647838408953656]
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w015388949437_ev0p32647838408953656_"
+        "ensemble_lgbm_w085_calib_platt_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h68_ensemble_xgb_blend_strategy_platt_r2_trial14_toml_loads() -> None:
+    """A2 H68: H63 第2帯 R2 Optuna の昇格 trial 14(platt + 戦略単点の手動再現)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w015705925507_ev0p32625951366384764_"
+        "ensemble_lgbm_w085_calib_platt_xgb_20260529.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.157059255067218
+    assert cfg.model.calibration_method == "platt"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    assert cfg.strategy.ev_thresholds == [0.32625951366384764]
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w015705925507_ev0p32625951366384764_"
+        "ensemble_lgbm_w085_calib_platt_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h69_ensemble_xgb_blend_strategy_platt_r2_trial3_toml_loads() -> None:
+    """A2 H69: H63 第2帯 R2 Optuna の昇格 trial 3(platt + 戦略単点の手動再現)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w015732872170_ev0p3235290553070851_"
+        "ensemble_lgbm_w085_calib_platt_xgb_20260530.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.1573287217047842
+    assert cfg.model.calibration_method == "platt"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    assert cfg.strategy.ev_thresholds == [0.3235290553070851]
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w015732872170_ev0p3235290553070851_"
+        "ensemble_lgbm_w085_calib_platt_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h70_ensemble_xgb_blend_strategy_platt_r2_trial10_toml_loads() -> None:
+    """A2 H70: H63 第2帯 R2 Optuna の昇格 trial 10(platt + 戦略単点の手動再現)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w015732819206_ev0p32200737363765375_"
+        "ensemble_lgbm_w085_calib_platt_xgb_20260531.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.15732819205921603
+    assert cfg.model.calibration_method == "platt"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    assert cfg.strategy.ev_thresholds == [0.32200737363765375]
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w015732819206_ev0p32200737363765375_"
+        "ensemble_lgbm_w085_calib_platt_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h71_ensemble_xgb_blend_strategy_platt_r2_trial12_toml_loads() -> None:
+    """A2 H71: H63 第2帯 R2 Optuna の昇格 trial 12(platt + 戦略単点の手動再現)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w015718468809_ev0p32262883807507425_"
+        "ensemble_lgbm_w085_calib_platt_xgb_20260601.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.15718468808778158
+    assert cfg.model.calibration_method == "platt"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    assert cfg.strategy.ev_thresholds == [0.32262883807507425]
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w015718468809_ev0p32262883807507425_"
+        "ensemble_lgbm_w085_calib_platt_xgb"
+    )
+    assert cfg.run.name == expected_run
+
+
+def test_layer1_pure_h72_ensemble_xgb_blend_strategy_platt_r2_trial11_toml_loads() -> None:
+    """A2 H72: H63 第2帯 R2 Optuna の昇格 trial 11(platt + 戦略単点の手動再現)."""
+    rel = (
+        "configs/backtest/"
+        "layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w015749236797_ev0p3218652669013102_"
+        "ensemble_lgbm_w085_calib_platt_xgb_20260602.toml"
+    )
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.ensemble is True
+    assert cfg.model.ensemble_include_xgboost is True
+    assert cfg.model.ranking_aux_mode == "blend"
+    assert cfg.model.ranking_aux_weight == 0.15749236796912788
+    assert cfg.model.calibration_method == "platt"
+    assert cfg.model.ensemble_lgbm_weight == 0.85
+    assert cfg.strategy.ev_thresholds == [0.3218652669013102]
+    expected_run = (
+        "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w015749236797_ev0p3218652669013102_"
+        "ensemble_lgbm_w085_calib_platt_xgb"
     )
     assert cfg.run.name == expected_run

@@ -9,12 +9,13 @@
 - [5. 詳細ログ](#5-詳細ログ)
 - [6. 2026-03 以降の要約（運用・採否の節目）](#6-2026-03-以降の要約運用採否の節目)
   - [6.17 週次 P0-A 2026w17 とアーティファクト同期（2026-04-28）](#617-週次-p0-a-2026w17-とアーティファクト同期2026-04-28)
+  - [6.18 週次 P0-A 2026w18 と shrink 推奨（2026-05-06）](#618-週次-p0-a-2026w18-と-shrink-推奨2026-05-06)
 
 ---
 
 ## 1. 目的
 
-本書は過去の主要結果と採否判断の履歴を集約する。現行仕様の正本は `docs/guide` と `docs/spec` を参照すること。**2026-03 以降の時系列要約は §6** を参照すること（**§6.15**: Layer1 純粋・前走 ON 研究 H1〜H18・P0 外。**§6.16**: T2-8v2 合議可決と MILP `type_cap` / 三連単 0 行の確定・**L2c 200 円維持の確定（2026-04-29）**。**§6.17**: 週次 P0-A **2026w17**（`test_end` 延長・メタ再構築・models 同期・**本番反映確認**）。詳細数値・コマンドは `execution-backlog.md` および `docs/analysis/evidence` を正とする。
+本書は過去の主要結果と採否判断の履歴を集約する。現行仕様の正本は `docs/guide` と `docs/spec` を参照すること。**2026-03 以降の時系列要約は §6** を参照すること（**§6.15**: Layer1 純粋・前走 ON 研究 H1〜H18・P0 外。**§6.16**: T2-8v2 合議可決と MILP `type_cap` / 三連単 0 行の確定・**L2c 200 円維持の確定（2026-04-29）**。**§6.17**: 週次 P0-A **2026w17**（`test_end` 延長・メタ再構築・models 同期・**本番反映確認**）。**§6.18**: 週次 P0-A **2026w18**（`test_end` 2026-05-03 への延長・strict 確定オッズ再生成・`recommended_action=shrink`）。詳細数値・コマンドは `execution-backlog.md` および `docs/analysis/evidence` を正とする。
 
 ## 2. 基準線履歴
 
@@ -248,3 +249,13 @@
 | P0-A 成果物        | `artifacts/monitoring/mvp_weekly/2026w17.json`（`operation_recommendation.action=continue`）。primary のメタ Run `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260428-100629/`。スナップショット `artifacts/monitoring/mvp_weekly/status_snapshots/20260428_p0b_2026w17_check_weekly_operation_status.json`（`overall_ok=true`）。                                                                                        |
 | `artifacts/models` | `operations-guide.md` **§5.1.3**: c02 Run の **`stage1_*` を `artifacts/models/` に同期**。週次パイプライン由来の**券種校正**は同一ディレクトリに最新出力済み。**キャッシュ破棄**: 開発ホストで `docker compose restart api` を実施。                                                                                                                                                                                                                     |
 | 本番反映確認       | **別ホストの本番稼働環境**において、`VANGUARD_MODELS_DIR` と実ファイルの整合および API 再起動（キャッシュ破棄）を **2026-04-28** **確認済**である（`operations-guide.md` §5.1.3 項 3〜4）。                                                                                                                                                                                                                                                               |
+
+### 6.18 週次 P0-A **2026w18** と shrink 推奨（2026-05-06）
+
+| 項目         | 内容                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| データ到達   | DB で **2026-05-02〜05-03** の対象週が利用可能になった前提で、`[period].test_end = "2026-05-03"` に延長（c02・stepe・primary/shadow メタ TOML）。                                                                                                                                                                                                                                                                                                                    |
+| Stage1・メタ | c02 `profitability_runner` Run `artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003/20260506-115516/`。stepe Run `artifacts/backtest/unified_opt_p24_stepe_catboost_blend_w098_w13/20260506-115524/`。strict 確定オッズ `artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w18_test_end_20260503.csv`（`missing_keys=0`）。`build_meta_dataset` は primary/shadow とも **`--partial-predictions-odds-fallback`** を付与。 |
+| P0-A 成果物  | `artifacts/monitoring/mvp_weekly/2026w18.json`（`operation_recommendation.action=shrink`）。primary メタ Run `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260506-203508/`。スナップショット `artifacts/monitoring/mvp_weekly/status_snapshots/20260506_p0b_2026w18_check_weekly_operation_status.json`（`overall_ok=false`）。                                                                                                      |
+| 運用判定     | `recommended_action=shrink`、`rollback_reason=rollback_roi_streak_warn`。`stop` ではない。`overall_ok=false` の主因は `n_bets_not_too_low` と `cf_drift_rate_not_exceeded`（補正係数 NaN 週）である。                                                                                                                                                                                                                                                                |
+| no-bet 監視  | `race_decision` は `BET=72`・`NO_BET=0`。券種別 no-bet 理由分布は **該当なし**。                                                                                                                                                                                                                                                                                                                                                                                     |

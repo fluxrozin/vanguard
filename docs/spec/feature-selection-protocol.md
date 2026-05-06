@@ -209,6 +209,7 @@
 2. **`importance_audit`（permutation / SHAP）**: 監査・候補抽出。fold 横断で安定して弱い列を**削除候補**とする。
 3. **sklearn 参照選択子**（L1 / RFE / Permutation Importance）: `methodology-and-metrics.md` §5.4 に従い、**参照選択子のみを理由に本番拒否しない**。投票は優先度付け用。
 4. **最終採否**: Walk-Forward 上の ablation（列またはグループ）と、§3.1 の運用指標での悪化なしを必須とする。
+5. **Layer1 純粋レーン（H56+）の運用**: 手動 1 本ずつ ablation を連番で増やす方式は停止し、**ゲート付き局所探索**を既定とする。手順は (a) `analysis:a2-layer1-gated-optuna` で局所探索、(b) 上位 3〜5 trial のみを手動検証へ昇格、(c) 連続 2 バッチで採否改善が無い軸は凍結、(d) 証跡の必須同期対象は「昇格 trial のみ」とする。
 
 ---
 
@@ -227,7 +228,7 @@
 2. **メタ**: シナリオ別メタ CSV パス、`run_meta.json` または同等の要約、週次 `mvp_weekly` 相当の比較が可能ならその参照。
 3. **解釈**: 高相関列の単列 ablation が相互作用を過小評価しうる旨（P4-4 の T4-5 と同趣旨）を、該当する場合は証跡に 1 行以上記載する。
 4. **要約**: 節目確定後は `docs/history/results-history.md` に短い要約を、`docs/analysis/evidence/` に詳細を置く（`methodology-and-metrics.md` §6）。
-5. **Layer1 純粋・前走 ON（P0 外の研究）**: §8.1 相当の Stage1 差分・メタ行恒等・シード感度・**前走スカラー3列の単列除外（H9〜H11）**・**負荷ブロック除外（H12）**・**Tier2 除外（H13）**・**クロス ON（H14）**・**種牡 PiT ON（H15・`include_sire_stats=true`）**・**合成 ON（H16・`include_synthetic=true`・禁止列下で市場系2列は学習外）**・**マイニング ON（H17・`include_mining_predictions`+`include_mining`）**・**expanded ON（H18・`include_expanded`）**・**interval のみ + `prev_k` パイロット（H19・`include_prev_scalar_block=false` かつ `include_prev_k_pilot=true`）**・**LambdaRank 補助ブレンド（H20・`ranking_aux_mode=blend` と正の `ranking_aux_weight`・`ensemble=false`）**・**同ブレンドの weight 感度（H21〜H26）**・**三脚系（H35〜H53）**などは、仮説ごとに [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md)（**H1〜H53**・§8.1 表）を正本とし、採否は [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) **§8.5** と [`layer1-decision-layer-spec.md`](layer1-decision-layer-spec.md) §4.4 に従う。キュー上の横断同期は [`execution-backlog.md`](../guide/execution-backlog.md) **「P0 以外の前進キュー」**（2026-04-24 棚卸し済み・**2026-04-28** **H45** まで索引整合）。
+5. **Layer1 純粋・前走 ON（P0 外の研究）**: §8.1 相当の Stage1 差分・メタ行恒等・シード感度・**前走スカラー3列の単列除外（H9〜H11）**・**負荷ブロック除外（H12）**・**Tier2 除外（H13）**・**クロス ON（H14）**・**種牡 PiT ON（H15・`include_sire_stats=true`）**・**合成 ON（H16・`include_synthetic=true`・禁止列下で市場系2列は学習外）**・**マイニング ON（H17・`include_mining_predictions`+`include_mining`）**・**expanded ON（H18・`include_expanded`）**・**interval のみ + `prev_k` パイロット（H19・`include_prev_scalar_block=false` かつ `include_prev_k_pilot=true`）**・**LambdaRank 補助ブレンド（H20・`ranking_aux_mode=blend` と正の `ranking_aux_weight`・`ensemble=false`）**・**同ブレンドの weight 感度（H21〜H26）**・**三脚系（H35〜H62）**・**戦略単点の手動再現（H63〜H72・`strategy.ev_thresholds` 単一点）**などは、仮説の一次整理は [`a2_prev_research_hypotheses_and_h1_verify_20260424.md`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md)（**H1〜H62**）を参照し、**数値表と採否**は [`a2_prev_scalars_layer1_pure_r1_20260423.md`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md)（**§8.1 表**）**§8.5** と [`layer1-decision-layer-spec.md`](layer1-decision-layer-spec.md) §4.4 を正本とする。**H56〜H72 まで §6-5 に沿いゲート付き探索→手動再現を実施**。**2026-04-29 に A2 研究レーンを打ち切り**、`H73+` の追記・新規 ablation は**当面行わない**（再開は合議・[`execution-backlog.md`](../guide/execution-backlog.md)）。キュー上の横断同期は [`execution-backlog.md`](../guide/execution-backlog.md) **「P0 以外の前進キュー」**を正本とする。
 
 ---
 
