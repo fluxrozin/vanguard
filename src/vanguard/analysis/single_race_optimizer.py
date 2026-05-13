@@ -674,7 +674,7 @@ def _solve_single_race_milp(
 
     idx = list(range(len(feasible)))
     prob = pulp.LpProblem("single_race_ticket_selection", pulp.LpMaximize)
-    x = [pulp.LpVariable(f"x_{i}", cat="Binary") for i in idx]
+    x = [prob.add_variable(f"x_{i}", cat="Binary") for i in idx]
     expected_profit = [_ticket_expected_profit(ticket) for ticket in feasible]
 
     prob += pulp.lpSum(x[i] * expected_profit[i] for i in idx)

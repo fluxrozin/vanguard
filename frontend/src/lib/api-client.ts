@@ -283,8 +283,56 @@ export interface WeeklyProgressSummary {
   latest_metrics_by_bet_type?: Record<string, BetTypeMetrics> | null;
 }
 
+export interface WeeklyRecentActionRow {
+  week_label?: string | null;
+  action?: string | null;
+  reason?: string | null;
+  recommended_bet_size_scale?: number | null;
+  guardrail_triggered?: boolean;
+  guardrail_reasons?: string | null;
+}
+
+export interface WeeklyRecentActionsResponse {
+  generated_at?: string;
+  rows: WeeklyRecentActionRow[];
+}
+
+export interface WeeklyRollingHistoryRow {
+  week_label?: string | null;
+  n_bets: number;
+  roi_proxy_corrected: number;
+  max_drawdown: number;
+}
+
+export interface WeeklyRollingHistoryCards {
+  rolling_8w_sharpe?: number | null;
+  rolling_8w_sharpe_diff_prev?: number | null;
+  rolling_8w_mean_roi?: number | null;
+  rolling_8w_mean_roi_diff_prev?: number | null;
+  latest_week_roi?: number | null;
+  latest_week_roi_diff_prev?: number | null;
+}
+
+export interface WeeklyRollingHistoryResponse {
+  generated_at?: string;
+  cards: WeeklyRollingHistoryCards;
+  rows: WeeklyRollingHistoryRow[];
+}
+
 export function fetchWeeklyProgress(): Promise<WeeklyProgressSummary> {
   return fetchJson<WeeklyProgressSummary>("/monitoring/weekly/progress");
+}
+
+export function fetchWeeklyRecentActions(): Promise<WeeklyRecentActionsResponse> {
+  return fetchJson<WeeklyRecentActionsResponse>(
+    "/monitoring/weekly/recent-actions",
+  );
+}
+
+export function fetchWeeklyRollingHistory(): Promise<WeeklyRollingHistoryResponse> {
+  return fetchJson<WeeklyRollingHistoryResponse>(
+    "/monitoring/weekly/rolling-history",
+  );
 }
 
 /** 週次運用 latest は構造が可変のため Record で受け取る */

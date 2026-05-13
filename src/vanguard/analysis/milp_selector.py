@@ -148,8 +148,8 @@ def _solve_milp_dataframe(
 
     prob = pulp.LpProblem("ticket_selection", pulp.LpMaximize)
 
-    x = [pulp.LpVariable(f"x_{i}", cat="Binary") for i in idx]
-    y = [pulp.LpVariable(f"y_{i}", lowBound=0, cat="Integer") for i in idx]
+    x = [prob.add_variable(f"x_{i}", cat="Binary") for i in idx]
+    y = [prob.add_variable(f"y_{i}", lowBound=0, cat="Integer") for i in idx]
 
     obj = pulp.lpSum(y[i] * ev_vals[i] for i in idx)
     use_soft = min_floor_mode == "soft"
@@ -170,7 +170,7 @@ def _solve_milp_dataframe(
         if floor_yen > 0 and type_cap > 0 and floor_yen <= type_cap:
             line = pulp.lpSum(y[i] * 100 for i in bt_indices)
             if use_soft and penalty > 0.0:
-                sbt = pulp.LpVariable(f"smin_{bt}", lowBound=0, cat="Continuous")
+                sbt = prob.add_variable(f"smin_{bt}", lowBound=0, cat="Continuous")
                 slacks.append(sbt)
                 prob += line + sbt >= floor_yen
             else:
@@ -230,7 +230,7 @@ def _solve_milp_tickets(
 
     prob = pulp.LpProblem("api_ticket_selection", pulp.LpMaximize)
 
-    x = [pulp.LpVariable(f"x_{i}", cat="Binary") for i in idx]
+    x = [prob.add_variable(f"x_{i}", cat="Binary") for i in idx]
     obj = pulp.lpSum(x[i] * (candidates[i].expected_return_index - 1.0) for i in idx)
 
     for bt in _MILP_BET_TYPE_ORDER:
@@ -248,7 +248,7 @@ def _solve_milp_tickets(
         floor_yen = int(min_spend.get(bt, 0))
         if floor_yen > 0 and type_cap > 0 and floor_yen <= type_cap:
             if use_soft and penalty > 0.0:
-                sbt = pulp.LpVariable(f"api_smin_{bt}", lowBound=0, cat="Continuous")
+                sbt = prob.add_variable(f"api_smin_{bt}", lowBound=0, cat="Continuous")
                 slacks.append(sbt)
                 prob += line + sbt >= floor_yen
             else:
