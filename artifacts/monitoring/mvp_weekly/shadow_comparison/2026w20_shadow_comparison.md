@@ -1,0 +1,6 @@
+# Weekly Shadow Comparison
+
+| week_label | variant_label | is_primary | run_name | config_path | n_bets | roi_proxy_corrected | max_drawdown | delta_n_bets_vs_primary | delta_roi_proxy_corrected_vs_primary | delta_max_drawdown_vs_primary | run_meta_path | correction_summary_path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026w20 | primary | True | meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13 | configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml | 5 | 1.14 | -0.000998302885095338 | 0 | 0.0 | 0.0 | artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260522-011552/run_meta.json | artifacts/correction_factor/correction_factor_2026w20_week_only/20260522-012036/summary.json |
+| 2026w20 | shadow_meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13 | False | meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13 | configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml | 5 | 1.14 | -0.000998302885095338 | 0 | 0.0 | 0.0 | artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13/20260522-012056/run_meta.json | artifacts/correction_factor/correction_factor_2026w20_week_only_shadow_meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13/20260522-012437/summary.json |
