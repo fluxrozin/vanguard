@@ -1,0 +1,2935 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>馬券の流儀 Vol.04 ・ The Integration Blueprint</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Shippori+Mincho:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #efe5ce;
+        --ink-2: #f6ecd5;
+        --ink-3: #e3d6b2;
+        --paper: #1a140e;
+        --paper-dim: #3d3322;
+        --paper-mute: #6f6043;
+        --gold: #8a6420;
+        --gold-deep: #5e4314;
+        --wine: #7a2532;
+        --wine-glow: #5e1721;
+        --turf: #2f4a26;
+        --turf-soft: #5a7a4c;
+        --rule: #c4b483;
+        --rule-2: #d8c89a;
+        /* Track-specific accent colors */
+        --trackA: #3b6b54;
+        --trackB: #8a6420;
+        --trackC: #7a2532;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        background: var(--ink);
+        color: var(--paper);
+        font-family: "Noto Sans JP", "Shippori Mincho", serif;
+        font-weight: 300;
+        line-height: 1.75;
+        -webkit-font-smoothing: antialiased;
+      }
+      body {
+        background-image:
+          radial-gradient(
+            ellipse 80% 50% at 100% 0%,
+            rgba(59, 107, 84, 0.1),
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 60% 50% at 0% 100%,
+            rgba(122, 37, 50, 0.06),
+            transparent 60%
+          );
+        min-height: 100vh;
+      }
+      .wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      /* ── ヘッダー ── */
+      header {
+        padding: 80px 0 60px;
+        border-bottom: 1px solid var(--rule);
+        position: relative;
+      }
+      .eyebrow {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        letter-spacing: 0.18em;
+        font-size: 14px;
+        color: var(--gold);
+        text-transform: uppercase;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .eyebrow::before,
+      .eyebrow::after {
+        content: "";
+        height: 1px;
+        background: var(--gold-deep);
+        flex: 0 1 60px;
+        opacity: 0.6;
+      }
+      .title {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 700;
+        font-size: clamp(46px, 7vw, 90px);
+        line-height: 1;
+        letter-spacing: -0.02em;
+        margin-bottom: 24px;
+      }
+      .title em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 500;
+        color: var(--gold);
+        display: block;
+        font-size: 0.5em;
+        letter-spacing: 0.02em;
+        margin-top: 8px;
+      }
+      .subtitle {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 400;
+        color: var(--paper-dim);
+        max-width: 780px;
+        line-height: 1.85;
+      }
+      .subtitle strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .subtitle em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .meta {
+        position: absolute;
+        top: 80px;
+        right: 32px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--paper-mute);
+        text-align: right;
+        letter-spacing: 0.1em;
+      }
+      .meta div {
+        margin-bottom: 4px;
+      }
+      .meta b {
+        color: var(--gold);
+        font-weight: 500;
+      }
+
+      /* ── エグゼクティブサマリー ── */
+      .exec {
+        padding: 60px 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      .exec-label {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--gold);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .exec-label::before {
+        content: "";
+        height: 1px;
+        background: var(--gold-deep);
+        flex: 0 1 50px;
+        opacity: 0.6;
+      }
+      .exec-headline {
+        font-family: "Shippori Mincho", serif;
+        font-size: clamp(22px, 3.2vw, 32px);
+        font-weight: 700;
+        line-height: 1.5;
+        letter-spacing: 0.01em;
+        margin-bottom: 36px;
+        max-width: 940px;
+      }
+      .exec-headline em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .exec-thesis {
+        font-family: "Shippori Mincho", serif;
+        font-size: 16px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        max-width: 920px;
+      }
+      .exec-thesis strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .exec-thesis em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+
+      /* ── セクション ── */
+      section {
+        padding: 80px 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      .section-num {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 14px;
+        color: var(--gold);
+        letter-spacing: 0.2em;
+        margin-bottom: 12px;
+        text-transform: uppercase;
+      }
+      .section-title {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        font-size: clamp(30px, 4.5vw, 50px);
+        line-height: 1.15;
+        margin-bottom: 36px;
+        letter-spacing: -0.01em;
+      }
+      .section-title em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 500;
+        color: var(--gold);
+        font-size: 0.5em;
+        display: block;
+        letter-spacing: 0.04em;
+        margin-top: 6px;
+      }
+      .lead {
+        font-family: "Shippori Mincho", serif;
+        font-size: 17px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        max-width: 880px;
+        margin-bottom: 48px;
+      }
+      .lead strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .lead em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .lead code {
+        font-family: "JetBrains Mono", monospace;
+        color: var(--wine);
+        font-size: 0.92em;
+        background: var(--ink-3);
+        padding: 1px 6px;
+        border-radius: 2px;
+      }
+
+      /* ── 衝突カード(3つの本質的課題) ── */
+      .conflict-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-top: 36px;
+      }
+      .conflict {
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        border-left: 3px solid var(--wine);
+      }
+      .conflict-head {
+        padding: 24px 26px 18px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .conflict-no {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--wine);
+        letter-spacing: 0.18em;
+        margin-bottom: 10px;
+      }
+      .conflict-title {
+        font-family: "Shippori Mincho", serif;
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1.4;
+        letter-spacing: 0.01em;
+      }
+      .conflict-body {
+        padding: 22px 26px 26px;
+        flex: 1;
+        font-size: 13.5px;
+        line-height: 1.85;
+        color: var(--paper-dim);
+      }
+      .conflict-body strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .conflict-body em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .conflict-foot {
+        padding: 14px 26px 18px;
+        background: var(--ink-3);
+        border-top: 1px solid var(--rule);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--paper-mute);
+        line-height: 1.7;
+        letter-spacing: 0.02em;
+      }
+      .conflict-foot strong {
+        color: var(--wine);
+        font-weight: 600;
+        font-family: "JetBrains Mono", monospace;
+      }
+      @media (max-width: 880px) {
+        .conflict-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ── 3トラック責務マップ ── */
+      .tracks-map {
+        margin-top: 48px;
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 40px 44px;
+      }
+      .tracks-title {
+        font-family: "Shippori Mincho", serif;
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .tracks-title em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 400;
+        font-size: 14px;
+        margin-left: 10px;
+        letter-spacing: 0.06em;
+      }
+      .tracks-sub {
+        font-size: 13px;
+        color: var(--paper-mute);
+        margin-bottom: 28px;
+        line-height: 1.75;
+      }
+      .tracks-svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      /* ── トラックカード ── */
+      .track-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+        margin-top: 40px;
+      }
+      .track {
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 0;
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 0;
+        position: relative;
+      }
+      .track.a {
+        border-left: 4px solid var(--trackA);
+      }
+      .track.b {
+        border-left: 4px solid var(--trackB);
+      }
+      .track.c {
+        border-left: 4px solid var(--trackC);
+      }
+      .track-side {
+        padding: 32px 30px;
+        border-right: 1px solid var(--rule);
+        background: var(--ink-3);
+      }
+      .track-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+      }
+      .track-tag.a {
+        color: var(--trackA);
+      }
+      .track-tag.b {
+        color: var(--trackB);
+      }
+      .track-tag.c {
+        color: var(--trackC);
+      }
+      .track-name {
+        font-family: "Shippori Mincho", serif;
+        font-size: 26px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        line-height: 1.2;
+        letter-spacing: 0.02em;
+      }
+      .track-en {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 14px;
+        color: var(--gold);
+        margin-bottom: 20px;
+        line-height: 1.5;
+      }
+      .track-meta {
+        padding-top: 16px;
+        border-top: 1px dashed var(--rule);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-size: 12px;
+      }
+      .track-meta-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+      .track-meta-row .lbl {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--paper-mute);
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .track-meta-row .val {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        color: var(--paper);
+      }
+      .track-meta-row .val.a {
+        color: var(--trackA);
+      }
+      .track-meta-row .val.b {
+        color: var(--trackB);
+      }
+      .track-meta-row .val.c {
+        color: var(--trackC);
+      }
+      .track-body {
+        padding: 30px 32px;
+      }
+      .track-section {
+        margin-bottom: 22px;
+      }
+      .track-section:last-child {
+        margin-bottom: 0;
+      }
+      .track-section h4 {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 12px;
+        color: var(--gold);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+        font-weight: 500;
+      }
+      .track-section p {
+        font-size: 13.5px;
+        line-height: 1.85;
+        color: var(--paper-dim);
+      }
+      .track-section p strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .track-section p code {
+        font-family: "JetBrains Mono", monospace;
+        color: var(--wine);
+        font-size: 0.92em;
+        background: var(--ink);
+        padding: 1px 6px;
+        border-radius: 2px;
+      }
+      .track-items {
+        list-style: none;
+        padding: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 24px;
+      }
+      .track-items li {
+        padding: 8px 0;
+        font-size: 13px;
+        color: var(--paper-dim);
+        line-height: 1.6;
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      .track-items li::before {
+        content: "▸";
+        color: var(--gold);
+        font-weight: 700;
+        flex: 0 0 auto;
+      }
+      .track-items li strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      @media (max-width: 880px) {
+        .track {
+          grid-template-columns: 1fr;
+        }
+        .track-side {
+          border-right: none;
+          border-bottom: 1px solid var(--rule);
+        }
+        .track-items {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ── 優先度マトリクス ── */
+      .priority-table-wrap {
+        margin-top: 36px;
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        overflow-x: auto;
+      }
+      .priority-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        min-width: 920px;
+      }
+      .priority-table th {
+        background: var(--ink-3);
+        font-family: "Shippori Mincho", serif;
+        font-weight: 700;
+        text-align: left;
+        padding: 16px 18px;
+        color: var(--paper);
+        border-bottom: 1px solid var(--rule);
+        letter-spacing: 0.04em;
+        font-size: 12.5px;
+      }
+      .priority-table th.center {
+        text-align: center;
+      }
+      .priority-table td {
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--rule);
+        vertical-align: middle;
+        line-height: 1.65;
+        color: var(--paper-dim);
+        font-size: 12px;
+      }
+      .priority-table tr:last-child td {
+        border-bottom: none;
+      }
+      .priority-table td.item {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        color: var(--paper);
+        font-size: 13px;
+        min-width: 200px;
+      }
+      .priority-table td.item .item-sub {
+        display: block;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--paper-mute);
+        font-size: 11px;
+        font-weight: 400;
+        margin-top: 2px;
+        letter-spacing: 0.02em;
+      }
+      .priority-table td.center {
+        text-align: center;
+        font-family: "JetBrains Mono", monospace;
+        font-weight: 600;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+      }
+      .priority-table td.track-cell {
+        text-align: center;
+        font-family: "Shippori Mincho", serif;
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .priority-table td.track-cell.a {
+        color: var(--trackA);
+      }
+      .priority-table td.track-cell.b {
+        color: var(--trackB);
+      }
+      .priority-table td.track-cell.c {
+        color: var(--trackC);
+      }
+      .priority-table td.track-cell.done {
+        color: var(--paper-mute);
+        font-style: italic;
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 500;
+      }
+      .score-low {
+        color: var(--turf);
+        font-weight: 600;
+      }
+      .score-mid {
+        color: var(--gold);
+        font-weight: 600;
+      }
+      .score-high {
+        color: var(--wine);
+        font-weight: 600;
+      }
+      .verdict-cell {
+        font-size: 11.5px;
+        line-height: 1.6;
+        color: var(--paper-dim);
+      }
+
+      /* ── ロードマップ ── */
+      .roadmap-wrap {
+        margin-top: 48px;
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 40px 36px 32px;
+      }
+      .roadmap-title {
+        font-family: "Shippori Mincho", serif;
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .roadmap-title em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 400;
+        font-size: 14px;
+        margin-left: 10px;
+        letter-spacing: 0.06em;
+      }
+      .roadmap-sub {
+        font-size: 13px;
+        color: var(--paper-mute);
+        margin-bottom: 28px;
+        line-height: 1.75;
+      }
+      .gantt {
+        position: relative;
+        overflow-x: auto;
+      }
+      .gantt-inner {
+        min-width: 880px;
+      }
+      .gantt-weeks {
+        display: grid;
+        grid-template-columns: 200px repeat(12, 1fr);
+        gap: 0;
+        margin-bottom: 10px;
+        border-bottom: 1px solid var(--rule);
+        padding-bottom: 8px;
+      }
+      .gantt-weeks div {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--paper-mute);
+        letter-spacing: 0.08em;
+        text-align: center;
+      }
+      .gantt-weeks div:first-child {
+        text-align: left;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 11px;
+        color: var(--gold);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .gantt-row {
+        display: grid;
+        grid-template-columns: 200px repeat(12, 1fr);
+        gap: 0;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px dashed var(--rule);
+        min-height: 42px;
+      }
+      .gantt-row:last-of-type {
+        border-bottom: none;
+      }
+      .gantt-label {
+        font-family: "Shippori Mincho", serif;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--paper);
+        padding-right: 14px;
+        line-height: 1.4;
+      }
+      .gantt-label small {
+        display: block;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 9.5px;
+        font-weight: 400;
+        color: var(--paper-mute);
+        letter-spacing: 0.06em;
+        margin-top: 2px;
+      }
+      .gantt-cell {
+        height: 24px;
+        position: relative;
+        border-right: 1px dashed var(--rule-2);
+      }
+      .gantt-cell:last-child {
+        border-right: none;
+      }
+      .gantt-bar {
+        position: absolute;
+        top: 4px;
+        bottom: 4px;
+        left: 0;
+        right: 0;
+        border-radius: 2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 9px;
+        color: var(--ink);
+        letter-spacing: 0.08em;
+        font-weight: 600;
+        text-transform: uppercase;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .gantt-bar.a {
+        background: var(--trackA);
+      }
+      .gantt-bar.b {
+        background: var(--trackB);
+      }
+      .gantt-bar.c {
+        background: var(--trackC);
+      }
+      .gantt-bar.gate {
+        background: transparent;
+        border: 1.5px dashed var(--paper);
+        color: var(--paper);
+        font-size: 8px;
+      }
+      .gantt-bar.research {
+        background: repeating-linear-gradient(
+          45deg,
+          var(--paper-mute) 0,
+          var(--paper-mute) 4px,
+          transparent 4px,
+          transparent 8px
+        );
+        opacity: 0.6;
+      }
+      .gantt-legend {
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px dashed var(--rule);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        font-size: 11px;
+        color: var(--paper-mute);
+        font-family: "Noto Sans JP", sans-serif;
+      }
+      .gl {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .gl::before {
+        content: "";
+        width: 14px;
+        height: 10px;
+        display: block;
+        border-radius: 2px;
+      }
+      .gl.a::before {
+        background: var(--trackA);
+      }
+      .gl.b::before {
+        background: var(--trackB);
+      }
+      .gl.c::before {
+        background: var(--trackC);
+      }
+      .gl.gate::before {
+        border: 1.5px dashed var(--paper);
+        background: transparent;
+      }
+      .gl.research::before {
+        background: repeating-linear-gradient(
+          45deg,
+          var(--paper-mute) 0,
+          var(--paper-mute) 3px,
+          transparent 3px,
+          transparent 6px
+        );
+        opacity: 0.6;
+      }
+      .gl b {
+        color: var(--paper);
+        font-weight: 600;
+        margin-right: 3px;
+      }
+
+      /* ── Optuna制約 ── */
+      .optuna-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-top: 36px;
+      }
+      .optuna-card {
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 0;
+      }
+      .optuna-card.before {
+        border-left: 3px solid var(--wine);
+      }
+      .optuna-card.after {
+        border-left: 3px solid var(--turf);
+      }
+      .optuna-head {
+        padding: 22px 28px 14px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .optuna-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+      .optuna-tag.before {
+        color: var(--wine);
+      }
+      .optuna-tag.after {
+        color: var(--turf);
+      }
+      .optuna-name {
+        font-family: "Shippori Mincho", serif;
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: 0.01em;
+      }
+      .optuna-body {
+        padding: 22px 28px 28px;
+        font-size: 13px;
+        line-height: 1.85;
+        color: var(--paper-dim);
+      }
+      .optuna-body strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .optuna-code {
+        margin-top: 16px;
+        background: var(--ink);
+        border: 1px dashed var(--rule);
+        padding: 18px 20px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        line-height: 1.75;
+        color: var(--paper-dim);
+      }
+      .optuna-code .ocode-label {
+        display: block;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+        font-weight: 500;
+      }
+      .optuna-code code {
+        color: var(--wine);
+        font-weight: 500;
+      }
+      .optuna-code .comment {
+        color: var(--paper-mute);
+        font-style: italic;
+      }
+      .optuna-code .key {
+        color: var(--turf);
+        font-weight: 600;
+      }
+      @media (max-width: 880px) {
+        .optuna-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ── ステージゲート ── */
+      .gates-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0;
+        margin-top: 36px;
+        border-top: 1px solid var(--rule);
+        border-bottom: 1px solid var(--rule);
+      }
+      .gate {
+        padding: 28px 24px 32px;
+        border-right: 1px solid var(--rule);
+        position: relative;
+      }
+      .gate:last-child {
+        border-right: none;
+      }
+      .gate-num {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 38px;
+        color: var(--gold-deep);
+        line-height: 1;
+        margin-bottom: 14px;
+        opacity: 0.7;
+      }
+      .gate-name {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        line-height: 1.3;
+        letter-spacing: 0.01em;
+      }
+      .gate-en {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-size: 12px;
+        margin-bottom: 16px;
+        letter-spacing: 0.05em;
+      }
+      .gate-criteria {
+        padding: 14px 16px;
+        background: var(--ink-2);
+        border: 1px dashed var(--rule);
+        font-size: 12px;
+        line-height: 1.7;
+        color: var(--paper-dim);
+        margin-bottom: 14px;
+      }
+      .gate-criteria strong {
+        color: var(--paper);
+        font-weight: 600;
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+        font-family: "JetBrains Mono", monospace;
+        color: var(--gold);
+      }
+      .gate-criteria ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .gate-criteria li {
+        padding: 3px 0;
+        display: flex;
+        gap: 6px;
+      }
+      .gate-criteria li::before {
+        content: "·";
+        color: var(--gold);
+        font-weight: 700;
+        flex: 0 0 auto;
+      }
+      .gate-criteria code {
+        font-family: "JetBrains Mono", monospace;
+        color: var(--wine);
+        font-size: 10.5px;
+        background: var(--ink-3);
+        padding: 1px 4px;
+        border-radius: 2px;
+      }
+      .gate-rollback {
+        font-size: 12px;
+        line-height: 1.7;
+        color: var(--paper-dim);
+      }
+      .gate-rollback strong {
+        color: var(--wine);
+        font-weight: 600;
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+        font-family: "JetBrains Mono", monospace;
+      }
+      @media (max-width: 880px) {
+        .gates-grid {
+          grid-template-columns: 1fr;
+        }
+        .gate {
+          border-right: none;
+          border-bottom: 1px solid var(--rule);
+        }
+        .gate:last-child {
+          border-bottom: none;
+        }
+      }
+
+      /* ── 検証鎖 ── */
+      .chain-wrap {
+        margin-top: 36px;
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 36px 40px;
+      }
+      .chain-title {
+        font-family: "Shippori Mincho", serif;
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .chain-title em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 400;
+        font-size: 13px;
+        margin-left: 10px;
+        letter-spacing: 0.06em;
+      }
+      .chain-sub {
+        font-size: 12.5px;
+        color: var(--paper-mute);
+        margin-bottom: 24px;
+        line-height: 1.75;
+      }
+      .chain-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .chain-step {
+        padding: 18px 0;
+        border-bottom: 1px dashed var(--rule);
+        display: grid;
+        grid-template-columns: 30px 220px 1fr 100px;
+        gap: 18px;
+        align-items: center;
+      }
+      .chain-step:last-child {
+        border-bottom: none;
+      }
+      .chain-step-no {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 18px;
+        color: var(--gold);
+        font-weight: 600;
+      }
+      .chain-step-cmd {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        color: var(--paper);
+        font-weight: 500;
+        letter-spacing: 0.02em;
+      }
+      .chain-step-desc {
+        font-size: 12.5px;
+        line-height: 1.7;
+        color: var(--paper-dim);
+      }
+      .chain-step-cost {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--paper-mute);
+        text-align: right;
+        letter-spacing: 0.06em;
+      }
+      .chain-step-cost.high {
+        color: var(--wine);
+      }
+      .chain-step-cost.mid {
+        color: var(--gold);
+      }
+      .chain-step-cost.low {
+        color: var(--turf);
+      }
+      @media (max-width: 880px) {
+        .chain-step {
+          grid-template-columns: 1fr;
+          gap: 6px;
+        }
+        .chain-step-cost {
+          text-align: left;
+        }
+      }
+
+      /* ── 未解決問題 ── */
+      .open-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-top: 36px;
+      }
+      .open-card {
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        border-left: 3px solid var(--paper-mute);
+        padding: 24px 28px;
+      }
+      .open-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--paper-mute);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+      .open-name {
+        font-family: "Shippori Mincho", serif;
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        line-height: 1.4;
+      }
+      .open-body {
+        font-size: 13px;
+        line-height: 1.85;
+        color: var(--paper-dim);
+      }
+      .open-body strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .open-body em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      @media (max-width: 880px) {
+        .open-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ── CODA ── */
+      .coda {
+        padding: 100px 0;
+        text-align: center;
+        border-bottom: 1px solid var(--rule);
+      }
+      .coda-quote {
+        font-family: "Shippori Mincho", serif;
+        font-size: clamp(22px, 3.2vw, 34px);
+        line-height: 1.65;
+        font-weight: 500;
+        max-width: 880px;
+        margin: 0 auto 24px;
+        letter-spacing: 0.02em;
+      }
+      .coda-quote em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .coda-attr {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--paper-mute);
+        font-size: 14px;
+        letter-spacing: 0.15em;
+      }
+
+      footer {
+        padding: 40px 0;
+        text-align: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--paper-mute);
+        letter-spacing: 0.15em;
+      }
+
+      @media (max-width: 880px) {
+        .wrap {
+          padding: 0 20px;
+        }
+        .meta {
+          position: static;
+          text-align: left;
+          margin-bottom: 30px;
+        }
+        .tracks-map {
+          padding: 24px 22px;
+        }
+        .roadmap-wrap {
+          padding: 24px 22px;
+        }
+        .chain-wrap {
+          padding: 24px 22px;
+        }
+        .priority-table {
+          font-size: 11px;
+        }
+        .priority-table th,
+        .priority-table td {
+          padding: 12px 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- ─────────── HEADER ─────────── -->
+      <header>
+        <div class="meta">
+          <div><b>REFERENCE</b></div>
+          <div>BETTING STRATEGY</div>
+          <div>VOL.&nbsp;<b>04</b></div>
+        </div>
+        <div class="eyebrow">From Doctrine to Deployment</div>
+        <h1 class="title">統合の設計図<em>The Integration Blueprint</em></h1>
+        <p class="subtitle">
+          Vol.01〜03は<em>思想</em>を整えた。本巻はそれを<strong
+            >vanguard という実在するシステムにどう移植するか</strong
+          >を設計する。一括移植は失敗する。既存の Optuna 正本、Layer1
+          純粋契約、Meta 鎖、L2a ゲート、週次 P0
+          運用と<em>戦う</em>のではなく、<em>和解する</em>計画を立てる ──
+          それが本巻の主題。
+        </p>
+      </header>
+
+      <!-- ─────────── EXECUTIVE SUMMARY ─────────── -->
+      <div class="exec">
+        <div class="exec-label">Executive Summary ─ 本巻の核となる結論</div>
+        <h2 class="exec-headline">
+          Vol.02
+          を「足す」のではなく、<em>正本を作り直す計画</em>として扱う。<br />3トラック分割
+          + 12週ロードマップ + Optuna 目的関数への制約注入 ──
+          これが摩擦最小の唯一の道。
+        </h2>
+        <p class="exec-thesis">
+          vanguard には既に
+          <code
+            style="
+              font-family: &quot;JetBrains Mono&quot;, monospace;
+              color: var(--wine);
+              background: var(--ink-3);
+              padding: 1px 6px;
+              border-radius: 2px;
+              font-size: 0.92em;
+            "
+            >best_portfolio_config.toml</code
+          >
+          という<strong>数値で勝った正本</strong>がある。Vol.02
+          は<strong>思想で正しい設計</strong>を提示する。両者は同じ目的関数の上で比較されないまま並走している
+          ── これが本質的衝突の正体。解は明快で、<em
+            >Vol.02 の制約を Optuna
+            探索空間に明示注入し、新たな正本を改めて求める</em
+          >。ただし全項目を一度に入れると検証鎖が崩壊するため、<strong
+            >Track A(執行)→ Track B(精度)→ Track C(学習)</strong
+          >の順に分割し、各トラックを独立にゲート通過させる。Track A
+          は4週、Bは追加4週、Cは更に8週以上 ── Cが既存A2棄却歴を覆すには新規
+          ablation 証跡が必須。本巻はこの計画を週単位で具体化する。
+        </p>
+      </div>
+
+      <!-- ─────────── 1. 三つの本質的衝突 ─────────── -->
+      <section>
+        <div class="section-num">— 01</div>
+        <h2 class="section-title">
+          三つの本質的衝突<em>The Three Structural Conflicts</em>
+        </h2>
+        <p class="lead">
+          レビューが特定した衝突は<strong>個別アルゴリズムの未実装ではなく、運用契約レベル</strong>にある。Vol.02
+          を「機能追加」として扱うと、これらの衝突が見えないまま既存正本を壊してしまう。最初に衝突の構造を3つに整理し、以降の設計判断の<em>制約条件</em>として扱う。
+        </p>
+
+        <div class="conflict-grid">
+          <div class="conflict">
+            <div class="conflict-head">
+              <div class="conflict-no">CONFLICT ─ 01</div>
+              <div class="conflict-title">
+                Optuna 正本が<br />別の目的関数で<br />固定済み
+              </div>
+            </div>
+            <div class="conflict-body">
+              既存正本は
+              <strong>ROI / DD / Sharpe / turnover の合成スコア</strong
+              >を最大化した結果として「<code>w_exacta</code>
+              最大」「<code>staking_mode=fixed</code>」「全人気帯から EV
+              上位を拾う」を選んでいる。Vol.02
+              が要求する「中穴党=馬連/三連複中心」「¼ Kelly」「Zone B
+              厚め」は<em>探索空間外</em>。 ドキュメントだけ Vol.02
+              を採用しても、次回 Optuna を回せば<strong
+                >再び Vol.02 と逆の正本</strong
+              >が出る。
+            </div>
+            <div class="conflict-foot">
+              <strong>必須対応:</strong> 目的関数への制約追加 + 探索空間の再設計
+              + 再 Walk-Forward
+            </div>
+          </div>
+
+          <div class="conflict">
+            <div class="conflict-head">
+              <div class="conflict-no">CONFLICT ─ 02</div>
+              <div class="conflict-title">
+                レイヤー責務の<br />未整理 ── Vol.02 の<br />置き場所が決まらない
+              </div>
+            </div>
+            <div class="conflict-body">
+              Vol.02 §03 の項目はレイヤーが混在している ── KL フィルターは
+              <em>Decision</em> 領域、人気帯 loss は <em>Layer1</em> 領域、¼
+              Kelly は <em>Portfolio</em> 領域。一方 vanguard では
+              <strong
+                >Layer1 純粋(市場列禁止)・Decision 未配線・Meta が中継</strong
+              >という非対称な多層構造が運用されている。 計画なしに足すと
+              <strong>KL が features / Meta / Portfolio に重複実装</strong
+              >される。
+            </div>
+            <div class="conflict-foot">
+              <strong>必須対応:</strong> 配置決定の合議 +
+              <code>layer1-decision-layer-spec.md</code> 拡張
+            </div>
+          </div>
+
+          <div class="conflict">
+            <div class="conflict-head">
+              <div class="conflict-no">CONFLICT ─ 03</div>
+              <div class="conflict-title">
+                検証鎖の重量 ──<br />A2 打ち切り後の<br />リソースに合わない
+              </div>
+            </div>
+            <div class="conflict-body">
+              Layer1 に触れる変更は
+              <em
+                >profitability_runner → meta_dataset → meta_model →
+                portfolio_optimizer → L2a → weekly_pipeline → single_race
+                回帰</em
+              >
+              という<strong>全鎖再実行</strong>を要求する。Vol.02 フル取り込みは
+              ≥3つのLayer1変更を含み、A2 打ち切りで縮小したリソースと衝突する。
+              全項目同時実行は<em>非現実的</em>。
+            </div>
+            <div class="conflict-foot">
+              <strong>必須対応:</strong> 分割・順序付け・Layer1
+              に触れる項目の最後送り
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────── 2. 3トラック分割アーキテクチャ ─────────── -->
+      <section>
+        <div class="section-num">— 02</div>
+        <h2 class="section-title">
+          3トラック分割アーキテクチャ<em>Three-Track Architecture</em>
+        </h2>
+        <p class="lead">
+          レビューが提示した3トラックを、<strong>レイヤー責務・検証コスト・既存正本との衝突度</strong>の3軸で再定義する。<em
+            >Track A は既存層を壊さない範囲の改善</em
+          >、<em>Track B は API/Portfolio の精度向上</em>、<em
+            >Track C は Layer1/Meta/Decision の本格再設計</em
+          >。AはBに影響しない、BはCに影響しない ──
+          という<strong>下流→上流の独立性</strong>が設計上の核心。
+        </p>
+
+        <!-- 3トラックの責務マップ -->
+        <div class="tracks-map">
+          <div class="tracks-title">
+            トラックの責務マップ<em>Responsibility Map</em>
+          </div>
+          <div class="tracks-sub">
+            各トラックが触れるレイヤー、要求する再検証、既存正本との衝突度を一目で把握する
+          </div>
+
+          <svg
+            class="tracks-svg"
+            viewBox="0 0 1080 380"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient id="trA" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#3b6b54" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#3b6b54" stop-opacity="0.06" />
+              </linearGradient>
+              <linearGradient id="trB" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#8a6420" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#8a6420" stop-opacity="0.06" />
+              </linearGradient>
+              <linearGradient id="trC" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#7a2532" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#7a2532" stop-opacity="0.06" />
+              </linearGradient>
+            </defs>
+
+            <!-- レイヤー軸 -->
+            <text
+              x="40"
+              y="30"
+              font-family="Cormorant Garamond,serif"
+              font-style="italic"
+              font-size="11"
+              fill="#8a6420"
+              letter-spacing="2"
+            >
+              LAYERS ─ vanguard architecture
+            </text>
+
+            <!-- レイヤー -->
+            <g transform="translate(40, 50)">
+              <!-- Layer1 -->
+              <rect
+                x="0"
+                y="0"
+                width="160"
+                height="60"
+                fill="#e3d6b2"
+                stroke="#c4b483"
+              />
+              <text
+                x="80"
+                y="24"
+                text-anchor="middle"
+                font-family="Shippori Mincho,serif"
+                font-size="13"
+                fill="#1a140e"
+                font-weight="700"
+              >
+                Layer1
+              </text>
+              <text
+                x="80"
+                y="42"
+                text-anchor="middle"
+                font-family="JetBrains Mono,monospace"
+                font-size="9"
+                fill="#6f6043"
+                letter-spacing="0.5"
+              >
+                pure model (no market)
+              </text>
+
+              <!-- Meta -->
+              <rect
+                x="0"
+                y="78"
+                width="160"
+                height="60"
+                fill="#e3d6b2"
+                stroke="#c4b483"
+              />
+              <text
+                x="80"
+                y="102"
+                text-anchor="middle"
+                font-family="Shippori Mincho,serif"
+                font-size="13"
+                fill="#1a140e"
+                font-weight="700"
+              >
+                Meta
+              </text>
+              <text
+                x="80"
+                y="120"
+                text-anchor="middle"
+                font-family="JetBrains Mono,monospace"
+                font-size="9"
+                fill="#6f6043"
+                letter-spacing="0.5"
+              >
+                trigger / NO_BET
+              </text>
+
+              <!-- Decision -->
+              <rect
+                x="0"
+                y="156"
+                width="160"
+                height="60"
+                fill="#efe5ce"
+                stroke="#c4b483"
+                stroke-dasharray="3,2"
+              />
+              <text
+                x="80"
+                y="180"
+                text-anchor="middle"
+                font-family="Shippori Mincho,serif"
+                font-size="13"
+                fill="#1a140e"
+                font-weight="700"
+              >
+                Decision
+              </text>
+              <text
+                x="80"
+                y="198"
+                text-anchor="middle"
+                font-family="JetBrains Mono,monospace"
+                font-size="9"
+                fill="#6f6043"
+                letter-spacing="0.5"
+              >
+                未配線 ─ Shadow
+              </text>
+
+              <!-- Portfolio -->
+              <rect
+                x="0"
+                y="234"
+                width="160"
+                height="60"
+                fill="#e3d6b2"
+                stroke="#c4b483"
+              />
+              <text
+                x="80"
+                y="258"
+                text-anchor="middle"
+                font-family="Shippori Mincho,serif"
+                font-size="13"
+                fill="#1a140e"
+                font-weight="700"
+              >
+                Portfolio
+              </text>
+              <text
+                x="80"
+                y="276"
+                text-anchor="middle"
+                font-family="JetBrains Mono,monospace"
+                font-size="9"
+                fill="#6f6043"
+                letter-spacing="0.5"
+              >
+                Optuna / MILP / Kelly
+              </text>
+            </g>
+
+            <!-- Track A (Portfolio中心) -->
+            <rect
+              x="220"
+              y="234"
+              width="240"
+              height="60"
+              fill="url(#trA)"
+              stroke="#3b6b54"
+              stroke-width="1.5"
+            />
+            <text
+              x="340"
+              y="258"
+              text-anchor="middle"
+              font-family="JetBrains Mono,monospace"
+              font-size="10"
+              fill="#3b6b54"
+              letter-spacing="2"
+              font-weight="600"
+            >
+              TRACK A
+            </text>
+            <text
+              x="340"
+              y="276"
+              text-anchor="middle"
+              font-family="Shippori Mincho,serif"
+              font-size="12"
+              fill="#1a140e"
+              font-weight="600"
+            >
+              Portfolio 執行のみ
+            </text>
+
+            <!-- Track B (Portfolio + Meta) -->
+            <rect
+              x="480"
+              y="78"
+              width="240"
+              height="216"
+              fill="url(#trB)"
+              stroke="#8a6420"
+              stroke-width="1.5"
+            />
+            <text
+              x="600"
+              y="100"
+              text-anchor="middle"
+              font-family="JetBrains Mono,monospace"
+              font-size="10"
+              fill="#8a6420"
+              letter-spacing="2"
+              font-weight="600"
+            >
+              TRACK B
+            </text>
+            <text
+              x="600"
+              y="120"
+              text-anchor="middle"
+              font-family="Shippori Mincho,serif"
+              font-size="12"
+              fill="#1a140e"
+              font-weight="600"
+            >
+              EV 精度 / API 統合
+            </text>
+            <text
+              x="600"
+              y="186"
+              text-anchor="middle"
+              font-family="Cormorant Garamond,serif"
+              font-style="italic"
+              font-size="10"
+              fill="#6f6043"
+            >
+              Meta + Portfolio
+            </text>
+            <text
+              x="600"
+              y="202"
+              text-anchor="middle"
+              font-family="Cormorant Garamond,serif"
+              font-style="italic"
+              font-size="10"
+              fill="#6f6043"
+            >
+              PL同時分布 / キャリブレ
+            </text>
+
+            <!-- Track C (全層) -->
+            <rect
+              x="740"
+              y="0"
+              width="280"
+              height="294"
+              fill="url(#trC)"
+              stroke="#7a2532"
+              stroke-width="1.5"
+            />
+            <text
+              x="880"
+              y="22"
+              text-anchor="middle"
+              font-family="JetBrains Mono,monospace"
+              font-size="10"
+              fill="#7a2532"
+              letter-spacing="2"
+              font-weight="600"
+            >
+              TRACK C
+            </text>
+            <text
+              x="880"
+              y="42"
+              text-anchor="middle"
+              font-family="Shippori Mincho,serif"
+              font-size="12"
+              fill="#1a140e"
+              font-weight="600"
+            >
+              Layer1 / Meta / Decision
+            </text>
+            <text
+              x="880"
+              y="148"
+              text-anchor="middle"
+              font-family="Cormorant Garamond,serif"
+              font-style="italic"
+              font-size="10"
+              fill="#6f6043"
+            >
+              全鎖再 WF
+            </text>
+            <text
+              x="880"
+              y="164"
+              text-anchor="middle"
+              font-family="Cormorant Garamond,serif"
+              font-style="italic"
+              font-size="10"
+              fill="#6f6043"
+            >
+              A2 棄却歴と対峙
+            </text>
+            <text
+              x="880"
+              y="180"
+              text-anchor="middle"
+              font-family="Cormorant Garamond,serif"
+              font-style="italic"
+              font-size="10"
+              fill="#6f6043"
+            >
+              Decision 配線
+            </text>
+
+            <!-- 矢印: 依存関係 -->
+            <line
+              x1="460"
+              y1="264"
+              x2="478"
+              y2="240"
+              stroke="#5e4314"
+              stroke-width="1"
+              marker-end="url(#arrEnd)"
+            />
+            <line
+              x1="720"
+              y1="186"
+              x2="738"
+              y2="148"
+              stroke="#5e4314"
+              stroke-width="1"
+              marker-end="url(#arrEnd)"
+            />
+            <defs>
+              <marker
+                id="arrEnd"
+                markerWidth="6"
+                markerHeight="6"
+                refX="3"
+                refY="3"
+                orient="auto"
+              >
+                <path d="M0,0 L6,3 L0,6 z" fill="#5e4314" />
+              </marker>
+            </defs>
+
+            <!-- 注釈 -->
+            <text
+              x="180"
+              y="335"
+              font-family="Shippori Mincho,serif"
+              font-size="12"
+              fill="#3d3322"
+            >
+              A → B → C の順に積む
+            </text>
+            <text
+              x="180"
+              y="354"
+              font-family="Cormorant Garamond,serif"
+              font-style="italic"
+              font-size="11"
+              fill="#6f6043"
+            >
+              下流から上流へ、各トラックは独立にゲート通過可能
+            </text>
+          </svg>
+        </div>
+
+        <!-- 3トラックカード -->
+        <div class="track-grid">
+          <div class="track a">
+            <div class="track-side">
+              <div class="track-tag a">TRACK ─ A</div>
+              <div class="track-name">Portfolio 執行のみ</div>
+              <div class="track-en">
+                Pure Execution Layer<br />(no Layer1 change)
+              </div>
+              <div class="track-meta">
+                <div class="track-meta-row">
+                  <span class="lbl">期間</span><span class="val a">4週</span>
+                </div>
+                <div class="track-meta-row">
+                  <span class="lbl">検証鎖</span
+                  ><span class="val">portfolio + L2a</span>
+                </div>
+                <div class="track-meta-row">
+                  <span class="lbl">Layer1</span><span class="val">不変</span>
+                </div>
+                <div class="track-meta-row">
+                  <span class="lbl">Optuna</span
+                  ><span class="val a">再実行(制約付き)</span>
+                </div>
+                <div class="track-meta-row">
+                  <span class="lbl">中止リスク</span><span class="val">低</span>
+                </div>
+              </div>
+            </div>
+            <div class="track-body">
+              <div class="track-section">
+                <h4>Mission</h4>
+                <p>
+                  Layer1 の純粋契約を一切壊さず、<strong
+                    >Portfolio 層と運用契約だけ</strong
+                  >で Vol.02 思想の核を取り込む。¼ Kelly、レース skip
+                  強化、執行段の skip リスト(障害/新馬)、soft な Zone B
+                  偏重。これだけで σ 管理と的中率の改善が期待できる。
+                </p>
+              </div>
+              <div class="track-section">
+                <h4>Scope ─ 含まれる項目</h4>
+                <ul class="track-items">
+                  <li>
+                    <strong>¼ Kelly 本番化</strong> ─
+                    <code>staking_mode=fractional_kelly</code>
+                  </li>
+                  <li>
+                    <strong>skip リスト執行版</strong> ─ 障害/新馬/未勝利除外
+                  </li>
+                  <li>
+                    <strong>NO_BET 強化</strong> ─
+                    <code>min_race_ev</code> 引き上げ
+                  </li>
+                  <li>
+                    <strong>Zone B soft weight</strong> ─ EV 計算に rank 補正
+                  </li>
+                  <li>
+                    <strong>レース信頼度</strong> ─ Meta trigger の閾値再設定
+                  </li>
+                  <li><strong>Optuna 制約追加</strong> ─ §03 で詳述</li>
+                </ul>
+              </div>
+              <div class="track-section">
+                <h4>Out of Scope ─ 含まれない項目</h4>
+                <p>
+                  Layer1 の loss 変更、人気帯 weighted loss、PL
+                  同時分布の全面導入、Decision 配線、KL hard filter ── これらは
+                  Track B/C へ送る。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="track b">
+            <div class="track-side">
+              <div class="track-tag b">TRACK ─ B</div>
+              <div class="track-name">EV 精度向上</div>
+              <div class="track-en">
+                Calibration &amp;<br />Joint Distribution
+              </div>
+              <div class="track-meta">
+                <div class="track-meta-row">
+                  <span class="lbl">期間</span><span class="val b">+4週</span>
+                </div>
+                <div class="track-meta-row">
+                  <span class="lbl">検証鎖</span
+                  ><span class="val">meta + portfolio</span>
+                </div>
+                <div class="track-meta-row">
+                  <span class="lbl">Layer1</span><span class="val">不変</span>
+                </div>
+                <div class="track-meta-row">
+                  <span class="lbl">Optuna</span
+                  ><span class="val b">再実行</span>
+                </div>
+                <div class="track-meta-row">
+                  <span class="lbl">中止リスク</span><span class="val">中</span>
+                </div>
+              </div>
+            </div>
+            <div class="track-body">
+              <div class="track-section">
+                <h4>Mission</h4>
+                <p>
+                  Track A の上に積む<strong>精度レイヤー</strong>。Layer1
+                  出力(勝率スカラー)はそのまま、後段で<strong
+                    >同時着順分布の構築・キャリブレーション・券種別 EV
+                    の高精度化</strong
+                  >を担う。複勝校正器の floor 張り付き対策もここ。
+                </p>
+              </div>
+              <div class="track-section">
+                <h4>Scope ─ 含まれる項目</h4>
+                <ul class="track-items">
+                  <li>
+                    <strong>PL → portfolio_simulator</strong> ─
+                    同時分布の本格導入
+                  </li>
+                  <li>
+                    <strong>事後キャリブレーション</strong> ─ isotonic/Platt
+                    採用検討
+                  </li>
+                  <li>
+                    <strong>校正器 floor 対策</strong> ─
+                    複勝1.1張り付きの根本対処
+                  </li>
+                  <li>
+                    <strong>signed KL の Portfolio 注入</strong> ─ soft weight
+                    として
+                  </li>
+                  <li>
+                    <strong>単体レース統一</strong> ─
+                    <code>single_race_optimizer</code> との二系統解消
+                  </li>
+                </ul>
+              </div>
+              <div class="track-section">
+                <h4>依存関係</h4>
+                <p>
+                  Track A の制約付き Optuna
+                  が完了し、新正本が固定された後で着手する。<strong
+                    >A の正本が確定しないと B の改善効果が測定不能</strong
+                  >。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="track c">
+            <div class="track-side">
+              <div class="track-tag c">TRACK ─ C</div>
+              <div class="track-name">Layer1 / Meta /<br />Decision 再設計</div>
+              <div class="track-en">
+                Full Reconstruction<br />(handle with care)
+              </div>
+              <div class="track-meta">
+                <div class="track-meta-row">
+                  <span class="lbl">期間</span
+                  ><span class="val c">8週以上</span>
+                </div>
+                <div class="track-meta-row">
+                  <span class="lbl">検証鎖</span
+                  ><span class="val">全鎖再 WF</span>
+                </div>
+                <div class="track-meta-row">
+                  <span class="lbl">Layer1</span
+                  ><span class="val c">再学習</span>
+                </div>
+                <div class="track-meta-row">
+                  <span class="lbl">Optuna</span
+                  ><span class="val c">再実行(全項目)</span>
+                </div>
+                <div class="track-meta-row">
+                  <span class="lbl">中止リスク</span><span class="val">高</span>
+                </div>
+              </div>
+            </div>
+            <div class="track-body">
+              <div class="track-section">
+                <h4>Mission</h4>
+                <p>
+                  Vol.02 の<strong>最も野心的な項目群</strong>。Layer1
+                  への人気帯 weighted loss、レース信頼度 weighted
+                  loss、race-level 特徴量(脚質構成・馬場バイアス)、そして<strong
+                    >Decision 層の本番配線</strong
+                  >。A2 で棄却済みの <code>roi_proxy_weight</code> を Vol.02
+                  名目で再挑戦するには<em>新規 ablation 証跡</em>が必須。
+                </p>
+              </div>
+              <div class="track-section">
+                <h4>Scope ─ 含まれる項目</h4>
+                <ul class="track-items">
+                  <li>
+                    <strong>人気帯 weighted loss</strong> ─ A2
+                    棄却歴を越える設計
+                  </li>
+                  <li>
+                    <strong>レース信頼度 weighted loss</strong> ─ P5-1
+                    と統合検討
+                  </li>
+                  <li>
+                    <strong>race-level 特徴量</strong> ─
+                    ペース構成、馬場バイアス
+                  </li>
+                  <li>
+                    <strong>異質モデル統合</strong> ─ Transformer/GNN/PL
+                    の本番投入
+                  </li>
+                  <li>
+                    <strong>Decision 配線</strong> ─ Shadow → 本番、KL hard
+                    filter
+                  </li>
+                  <li>
+                    <strong>学習データ skip</strong> ─ 新馬/障害の exclusion
+                  </li>
+                </ul>
+              </div>
+              <div class="track-section">
+                <h4>前提条件 ─ 着手の許可基準</h4>
+                <p>
+                  Track A + B が安定運用に入り、<strong
+                    >新正本が4週以上の Shadow で機能</strong
+                  >していること。A2
+                  打ち切り後のリソース再配分が完了していること。これが満たされない限り
+                  Track C は<em>研究レーン</em>に留める。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────── 3. 優先度マトリクス ─────────── -->
+      <section>
+        <div class="section-num">— 03</div>
+        <h2 class="section-title">
+          9項目の優先度マトリクス<em>Priority Matrix</em>
+        </h2>
+        <p class="lead">
+          Vol.02
+          の主要9項目について、レビューが整理した「技術難度・正本衝突・運用リスク」の3軸を
+          <strong>1〜5 のスコア</strong>に正規化し、<em
+            >総合スコア(難度+衝突+リスク−3)/12</em
+          >
+          をもとに着手順序を決める。総合スコア低い順に Track A、中で Track
+          B、高で Track C。
+        </p>
+
+        <div class="priority-table-wrap">
+          <table class="priority-table">
+            <thead>
+              <tr>
+                <th>Vol.02 項目</th>
+                <th class="center">技術難度</th>
+                <th class="center">正本衝突</th>
+                <th class="center">運用リスク</th>
+                <th class="center">総合</th>
+                <th class="center">トラック</th>
+                <th>処方</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="item">
+                  EV 駆動券種選択<span class="item-sub">§03-03</span>
+                </td>
+                <td class="center"><span class="score-low">1</span></td>
+                <td class="center"><span class="score-low">1</span></td>
+                <td class="center"><span class="score-low">1</span></td>
+                <td class="center"><span class="score-low">0.00</span></td>
+                <td class="track-cell done">完了</td>
+                <td class="verdict-cell">本番中核。精度改善は Track B へ</td>
+              </tr>
+              <tr>
+                <td class="item">
+                  レース特徴量(ペース等)<span class="item-sub"
+                    >§03-01, §06 EASY</span
+                  >
+                </td>
+                <td class="center"><span class="score-mid">3</span></td>
+                <td class="center"><span class="score-low">2</span></td>
+                <td class="center"><span class="score-low">2</span></td>
+                <td class="center"><span class="score-low">0.33</span></td>
+                <td class="track-cell c">C(先行可)</td>
+                <td class="verdict-cell">
+                  最初の低リスク改善。loader/inventory 棚卸し
+                </td>
+              </tr>
+              <tr>
+                <td class="item">
+                  ¼ Kelly 本番化<span class="item-sub">§03-06, V</span>
+                </td>
+                <td class="center"><span class="score-mid">3</span></td>
+                <td class="center"><span class="score-high">4</span></td>
+                <td class="center"><span class="score-high">4</span></td>
+                <td class="center"><span class="score-mid">0.67</span></td>
+                <td class="track-cell a">A</td>
+                <td class="verdict-cell">
+                  A/B 必須、bankroll 更新ルール文書化
+                </td>
+              </tr>
+              <tr>
+                <td class="item">
+                  skip リスト一括<span class="item-sub">§06</span>
+                </td>
+                <td class="center"><span class="score-mid">3</span></td>
+                <td class="center"><span class="score-mid">3</span></td>
+                <td class="center"><span class="score-mid">3</span></td>
+                <td class="center"><span class="score-mid">0.50</span></td>
+                <td class="track-cell a">A→C</td>
+                <td class="verdict-cell">執行版はA、学習版はC。段階導入</td>
+              </tr>
+              <tr>
+                <td class="item">
+                  レース選択 30%<span class="item-sub">§03-05, IV</span>
+                </td>
+                <td class="center"><span class="score-mid">3</span></td>
+                <td class="center"><span class="score-mid">3</span></td>
+                <td class="center"><span class="score-high">4</span></td>
+                <td class="center"><span class="score-mid">0.58</span></td>
+                <td class="track-cell a">A</td>
+                <td class="verdict-cell">
+                  L2a 母数再設計、30%は探索パラメータ化
+                </td>
+              </tr>
+              <tr>
+                <td class="item">
+                  PL → 券種 EV<span class="item-sub">§07-05, II</span>
+                </td>
+                <td class="center"><span class="score-high">5</span></td>
+                <td class="center"><span class="score-mid">3</span></td>
+                <td class="center"><span class="score-mid">3</span></td>
+                <td class="center"><span class="score-mid">0.67</span></td>
+                <td class="track-cell b">B</td>
+                <td class="verdict-cell">
+                  精度改善の大レバー。計算量とのトレードオフ
+                </td>
+              </tr>
+              <tr>
+                <td class="item">
+                  Zone B / KL hard<span class="item-sub">§04, III</span>
+                </td>
+                <td class="center"><span class="score-high">5</span></td>
+                <td class="center"><span class="score-high">5</span></td>
+                <td class="center"><span class="score-mid">3</span></td>
+                <td class="center"><span class="score-high">0.83</span></td>
+                <td class="track-cell b">B(soft) → C(hard)</td>
+                <td class="verdict-cell">
+                  Bでsoft化を試し、CでDecision配線後にhard
+                </td>
+              </tr>
+              <tr>
+                <td class="item">
+                  人気帯 weighted loss<span class="item-sub">§07-02</span>
+                </td>
+                <td class="center"><span class="score-high">5</span></td>
+                <td class="center"><span class="score-high">5</span></td>
+                <td class="center"><span class="score-high">4</span></td>
+                <td class="center"><span class="score-high">0.92</span></td>
+                <td class="track-cell c">C(慎重)</td>
+                <td class="verdict-cell">
+                  A2 棄却歴を越える ablation 証跡必須
+                </td>
+              </tr>
+              <tr>
+                <td class="item">
+                  フォーメーション最適化<span class="item-sub">§03-04</span>
+                </td>
+                <td class="center"><span class="score-high">5</span></td>
+                <td class="center"><span class="score-high">5</span></td>
+                <td class="center"><span class="score-low">2</span></td>
+                <td class="center"><span class="score-mid">0.75</span></td>
+                <td class="track-cell done">後回し</td>
+                <td class="verdict-cell">
+                  MILP との二重最適化、設計選択を要合議
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="lead" style="margin-top: 36px; font-size: 15px">
+          重要なのは
+          <strong
+            >「総合スコアが同じでも、Layer1 に触れるかで全鎖再 WF
+            の有無が変わる」</strong
+          >
+          点。例えば ¼ Kelly と PL 移植は総合スコアが同じ 0.67 だが、前者は
+          Track A(portfolio 単独再 Optuna)で済むのに対し、後者は Track B(meta +
+          portfolio)を要する。表上のスコアではなく、<em>触るレイヤーで分けるのがトラック割の本質</em>。
+        </p>
+      </section>
+
+      <!-- ─────────── 4. Optuna 正本との和解 ─────────── -->
+      <section>
+        <div class="section-num">— 04</div>
+        <h2 class="section-title">
+          Optuna 正本との和解<em>Reconciling with the Optimizer</em>
+        </h2>
+        <p class="lead">
+          最大の衝突 ── Optuna が選んだ「数値で勝った正本」と Vol.02
+          の「思想で正しい設計」を、<strong>同じ目的関数の上で比較</strong>できるようにする。これは
+          Vol.02 を「足す」のではなく、<em
+            >Vol.02 制約を Optuna
+            探索空間に明示注入し、新たな正本を改めて求める</em
+          >ということ。
+        </p>
+
+        <div class="optuna-grid">
+          <div class="optuna-card before">
+            <div class="optuna-head">
+              <div class="optuna-tag before">BEFORE ─ 現行 Optuna</div>
+              <div class="optuna-name">制約なし合成スコア最大化</div>
+            </div>
+            <div class="optuna-body">
+              現行
+              <code
+                style="
+                  font-family: &quot;JetBrains Mono&quot;, monospace;
+                  color: var(--wine);
+                  background: var(--ink-3);
+                  padding: 1px 5px;
+                  border-radius: 2px;
+                "
+                >portfolio_optimizer.py</code
+              >
+              の
+              <code
+                style="
+                  font-family: &quot;JetBrains Mono&quot;, monospace;
+                  color: var(--wine);
+                  background: var(--ink-3);
+                  padding: 1px 5px;
+                  border-radius: 2px;
+                "
+                >_objective_value</code
+              >
+              は
+              <strong>ROI/DD/Sharpe/turnover の加重和</strong
+              >を最大化する。これは「中穴党・¼ Kelly・skip 重視」のような Vol.02
+              思想を <strong>知らない</strong>。 探索空間も
+              <code
+                >w_exacta, w_quinella, ... staking_mode={fixed, kelly},
+                ...</code
+              >
+              と独立に提示されており、Vol.02
+              が要求する<em>制約付き探索</em>になっていない。
+
+              <div class="optuna-code">
+                <span class="ocode-label">objective ─ 現行</span>
+                <span class="key">def</span> objective(trial):<br />
+                &nbsp;&nbsp;params = sample_freely(trial)<br />
+                &nbsp;&nbsp;results = simulate_windows(params)<br />
+                &nbsp;&nbsp;<span class="key">return</span> score(<br />
+                &nbsp;&nbsp;&nbsp;&nbsp;roi,
+                <span class="key">−λ</span>·dd,<br />
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">μ</span>·sharpe,
+                <span class="key">−ν</span>·turnover<br />
+                &nbsp;&nbsp;)<br />
+                <span class="comment"># Vol.02 制約は探索空間外</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="optuna-card after">
+            <div class="optuna-head">
+              <div class="optuna-tag after">AFTER ─ Vol.02 制約注入版</div>
+              <div class="optuna-name">制約付き探索 + 違反ペナルティ</div>
+            </div>
+            <div class="optuna-body">
+              Vol.02
+              思想を<strong>制約として明示</strong>し、違反したらスコアにペナルティを与える。<em>制約を満たした中での最良</em>を選ぶ。
+              探索空間そのものは広く保ち、Vol.02
+              と衝突する解は<strong>ペナルティでフィルタ</strong>される ─
+              ハード制約だと探索が痩せすぎる。
+
+              <div class="optuna-code">
+                <span class="ocode-label">objective ─ Vol.02 制約注入版</span>
+                <span class="key">def</span> objective_v2(trial):<br />
+                &nbsp;&nbsp;params = sample_freely(trial)<br />
+                &nbsp;&nbsp;results = simulate_windows(params)<br />
+                &nbsp;&nbsp;base = score(roi, dd, sharpe, turnover)<br /><br />
+                &nbsp;&nbsp;<span class="comment"
+                  ># Vol.02 制約をペナルティ化</span
+                ><br />
+                &nbsp;&nbsp;p = <span class="key">0</span><br />
+                &nbsp;&nbsp;<span class="key">if</span> w_quinella + w_trio &lt;
+                <span class="key">0.4</span>: p += <span class="key">α₁</span
+                ><br />
+                &nbsp;&nbsp;<span class="key">if</span> skip_rate &lt;
+                <span class="key">0.5</span>: p += <span class="key">α₂</span
+                ><br />
+                &nbsp;&nbsp;<span class="key">if</span> staking_mode !=
+                <span class="key">"kelly"</span>: p +=
+                <span class="key">α₃</span><br />
+                &nbsp;&nbsp;<span class="key">if</span> bet_share[zoneB] &lt;
+                <span class="key">0.5</span>: p += <span class="key">α₄</span
+                ><br /><br />
+                &nbsp;&nbsp;<span class="key">return</span> base − p
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="lead" style="margin-top: 32px; font-size: 15px">
+          ペナルティ係数
+          <code>α₁..α₄</code> は<strong>段階的に強める</strong>。最初は
+          <em>α=0</em>(現行と同じ)、次に<em>α=小</em>で Vol.02
+          寄りの解が拾える程度に、最後に<em>α=大</em>で Vol.02
+          制約をほぼ強制。<strong
+            >α を強めるたびに新しい正本を Shadow 評価し、L2a
+            ゲートを通過するかを確認</strong
+          >する。通らなければ α を戻す。これが「思想と数値の和解」の具体手順。
+        </p>
+      </section>
+
+      <!-- ─────────── 5. 12週ロードマップ ─────────── -->
+      <section>
+        <div class="section-num">— 05</div>
+        <h2 class="section-title">
+          12週ロードマップ<em>The Twelve-Week Plan</em>
+        </h2>
+        <p class="lead">
+          Track A から C
+          へ、<strong>各トラックを独立にゲート通過させながら積み上げる</strong>12週間の計画。各トラックの終わりにはステージゲート(§06)があり、通過しなければ次に進まない。<em>「通過しないなら戻す」</em>を最初から計画に組み込む。
+        </p>
+
+        <div class="roadmap-wrap">
+          <div class="roadmap-title">
+            ガントチャート ─ 週次タスク<em>Weekly Gantt</em>
+          </div>
+          <div class="roadmap-sub">
+            12週間の段階導入計画。各バーは作業期間、破線ボックスはゲート判定、斜線は研究レーン。
+          </div>
+
+          <div class="gantt">
+            <div class="gantt-inner">
+              <div class="gantt-weeks">
+                <div>TASK</div>
+                <div>W1</div>
+                <div>W2</div>
+                <div>W3</div>
+                <div>W4</div>
+                <div>W5</div>
+                <div>W6</div>
+                <div>W7</div>
+                <div>W8</div>
+                <div>W9</div>
+                <div>W10</div>
+                <div>W11</div>
+                <div>W12</div>
+              </div>
+
+              <!-- Track A タスク -->
+              <div class="gantt-row">
+                <div class="gantt-label">
+                  ¼ Kelly Shadow 評価<small>portfolio_optimizer ablation</small>
+                </div>
+                <div class="gantt-cell"><div class="gantt-bar a">A1</div></div>
+                <div class="gantt-cell"><div class="gantt-bar a">A1</div></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+              </div>
+
+              <div class="gantt-row">
+                <div class="gantt-label">
+                  skip リスト執行版<small>障害/新馬 exclude</small>
+                </div>
+                <div class="gantt-cell"><div class="gantt-bar a">A2</div></div>
+                <div class="gantt-cell"><div class="gantt-bar a">A2</div></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+              </div>
+
+              <div class="gantt-row">
+                <div class="gantt-label">
+                  Optuna 制約注入(段階)<small>α₁..α₄ 探索</small>
+                </div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"><div class="gantt-bar a">A3</div></div>
+                <div class="gantt-cell"><div class="gantt-bar a">A3</div></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+              </div>
+
+              <div class="gantt-row">
+                <div class="gantt-label">
+                  ▸ Gate 1: A 通過判定<small>L2a + Shadow ROI 確認</small>
+                </div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell">
+                  <div class="gantt-bar gate">GATE 1</div>
+                </div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+              </div>
+
+              <!-- Track B タスク -->
+              <div class="gantt-row">
+                <div class="gantt-label">
+                  PL → portfolio_simulator<small>同時着順分布の本格導入</small>
+                </div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"><div class="gantt-bar b">B1</div></div>
+                <div class="gantt-cell"><div class="gantt-bar b">B1</div></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+              </div>
+
+              <div class="gantt-row">
+                <div class="gantt-label">
+                  事後キャリブレーション<small>isotonic + floor 対策</small>
+                </div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"><div class="gantt-bar b">B2</div></div>
+                <div class="gantt-cell"><div class="gantt-bar b">B2</div></div>
+                <div class="gantt-cell"><div class="gantt-bar b">B2</div></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+              </div>
+
+              <div class="gantt-row">
+                <div class="gantt-label">
+                  signed KL soft weight<small>Portfolio EV 補正</small>
+                </div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"><div class="gantt-bar b">B3</div></div>
+                <div class="gantt-cell"><div class="gantt-bar b">B3</div></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+              </div>
+
+              <div class="gantt-row">
+                <div class="gantt-label">
+                  ▸ Gate 2: B 通過判定<small>EV 精度 + 校正 ECE 改善</small>
+                </div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell">
+                  <div class="gantt-bar gate">GATE 2</div>
+                </div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+              </div>
+
+              <!-- Track C 研究レーン -->
+              <div class="gantt-row">
+                <div class="gantt-label">
+                  race-level 特徴量(研究)<small>features.py 拡張準備</small>
+                </div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell">
+                  <div class="gantt-bar research">研究</div>
+                </div>
+                <div class="gantt-cell">
+                  <div class="gantt-bar research">研究</div>
+                </div>
+                <div class="gantt-cell">
+                  <div class="gantt-bar research">研究</div>
+                </div>
+                <div class="gantt-cell">
+                  <div class="gantt-bar research">研究</div>
+                </div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"><div class="gantt-bar c">C1</div></div>
+                <div class="gantt-cell"><div class="gantt-bar c">C1</div></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+              </div>
+
+              <div class="gantt-row">
+                <div class="gantt-label">
+                  人気帯 loss ablation<small>A2 棄却歴を越える設計</small>
+                </div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell">
+                  <div class="gantt-bar research">研究</div>
+                </div>
+                <div class="gantt-cell">
+                  <div class="gantt-bar research">研究</div>
+                </div>
+                <div class="gantt-cell">
+                  <div class="gantt-bar research">研究</div>
+                </div>
+                <div class="gantt-cell">
+                  <div class="gantt-bar research">研究</div>
+                </div>
+                <div class="gantt-cell"><div class="gantt-bar c">C2</div></div>
+                <div class="gantt-cell"><div class="gantt-bar c">C2</div></div>
+                <div class="gantt-cell"><div class="gantt-bar c">C2</div></div>
+                <div class="gantt-cell"></div>
+              </div>
+
+              <div class="gantt-row">
+                <div class="gantt-label">
+                  Decision 配線(Shadow)<small>KL hard filter 投入</small>
+                </div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"><div class="gantt-bar c">C3</div></div>
+                <div class="gantt-cell"><div class="gantt-bar c">C3</div></div>
+              </div>
+
+              <div class="gantt-row">
+                <div class="gantt-label">
+                  ▸ Gate 3: C 通過判定<small>全鎖 Shadow + ablation 証跡</small>
+                </div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell"></div>
+                <div class="gantt-cell">
+                  <div class="gantt-bar gate">GATE 3</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="gantt-legend">
+            <span class="gl a"><b>Track A</b> Portfolio 執行</span>
+            <span class="gl b"><b>Track B</b> EV 精度</span>
+            <span class="gl c"><b>Track C</b> Layer1 / Decision</span>
+            <span class="gl gate"><b>Gate</b> ステージゲート判定</span>
+            <span class="gl research"><b>研究</b> 探索・準備フェーズ</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────── 6. ステージゲート ─────────── -->
+      <section>
+        <div class="section-num">— 06</div>
+        <h2 class="section-title">
+          三つのステージゲート<em>The Three Gates</em>
+        </h2>
+        <p class="lead">
+          各トラックの終わりには<strong>「通過基準」と「rollback 条件」</strong
+          >を事前に定義しておく。これがないと、改善か悪化か判別できないまま運用が漂流する。<em>判定基準を始める前に決める</em>のがエンジニアリングの基本規律。
+        </p>
+
+        <div class="gates-grid">
+          <div class="gate">
+            <div class="gate-num">I</div>
+            <div class="gate-name">Gate 1 ─ Track A 通過</div>
+            <div class="gate-en">Portfolio-only changes</div>
+            <div class="gate-criteria">
+              <strong>通過基準</strong>
+              <ul>
+                <li>Shadow 4週間の <code>ROI</code> が現行正本以上</li>
+                <li><code>max_dd</code> が現行正本以下</li>
+                <li>L2a ゲート全券種 PASS</li>
+                <li><code>n_bets</code> 減少率 ≤ 40%</li>
+                <li>
+                  週次 P0 の <code>recommended_action</code> が
+                  <code>continue</code>
+                </li>
+              </ul>
+            </div>
+            <div class="gate-rollback">
+              <strong>Rollback 条件</strong>
+              いずれか1つでも未達 →
+              <code>staking_mode=fixed</code> へ戻し、<code>α</code>
+              係数を半減して再 Optuna。研究レーンに戻す項目を1つ決める。
+            </div>
+          </div>
+
+          <div class="gate">
+            <div class="gate-num">II</div>
+            <div class="gate-name">Gate 2 ─ Track B 通過</div>
+            <div class="gate-en">EV precision &amp; calibration</div>
+            <div class="gate-criteria">
+              <strong>通過基準</strong>
+              <ul>
+                <li>
+                  Brier Score / ECE が現行より <strong>15% 以上改善</strong>
+                </li>
+                <li>複勝 floor 張り付き比率 ≤ 5%</li>
+                <li>PL 導入後の券種EV 安定性(分散)が改善</li>
+                <li>計算時間 ≤ 現行 ×1.3</li>
+                <li>Gate 1 の基準を維持</li>
+              </ul>
+            </div>
+            <div class="gate-rollback">
+              <strong>Rollback 条件</strong>
+              ECE 改善 ≥ 15% を満たさず、かつ計算時間が×1.5 超 → PL を API
+              専用に戻し、Portfolio 側は近似のまま維持。
+            </div>
+          </div>
+
+          <div class="gate">
+            <div class="gate-num">III</div>
+            <div class="gate-name">Gate 3 ─ Track C 通過</div>
+            <div class="gate-en">Layer1 / Decision changes</div>
+            <div class="gate-criteria">
+              <strong>通過基準</strong>
+              <ul>
+                <li>
+                  新規 ablation で人気帯 loss が
+                  <strong>A2 棄却を覆す</strong> ROI 差(≥3%)
+                </li>
+                <li>race-level 特徴の SHAP 寄与 ≥ 既存 top-5 特徴</li>
+                <li>Decision Shadow で false negative 率 ≤ 5%</li>
+                <li>全鎖 Walk-Forward が L2a 全段 PASS</li>
+                <li>Gate 1, 2 の基準を維持</li>
+              </ul>
+            </div>
+            <div class="gate-rollback">
+              <strong>Rollback 条件</strong>
+              ablation 証跡が A2 棄却を覆さない、または Decision Shadow で false
+              negative ≥10% → 該当項目を研究レーンに戻し、Layer1
+              は不変のままに。次の四半期で再評価。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────── 7. 検証鎖の重量 ─────────── -->
+      <section>
+        <div class="section-num">— 07</div>
+        <h2 class="section-title">
+          検証鎖の重量<em>The Validation Chain Cost</em>
+        </h2>
+        <p class="lead">
+          Vol.02
+          取り込みで最も過小評価されがちなのが<strong>検証コスト</strong>。「コード変更1行」でも、それが
+          Layer1 にあれば
+          <em>profitability_runner → ... → single_race 回帰</em>
+          の<strong>全鎖再実行</strong>を要求する。各ステップの実行コストを見積もり、トラック毎に必要な部分鎖を確定する。
+        </p>
+
+        <div class="chain-wrap">
+          <div class="chain-title">
+            完全な検証鎖<em>Full validation chain</em>
+          </div>
+          <div class="chain-sub">
+            下記は Layer1 を変更した場合に必要となる全鎖。Track A/B
+            は途中までで止められる場合がある(◆印が起点)
+          </div>
+
+          <div class="chain-list">
+            <div class="chain-step">
+              <div class="chain-step-no">i</div>
+              <div class="chain-step-cmd">profitability_runner</div>
+              <div class="chain-step-desc">
+                Layer1 モデルの再学習。<strong>Track C のみ</strong>。loss
+                変更/特徴追加/skip 適用などで起動。
+              </div>
+              <div class="chain-step-cost high">~16h / 8GPU</div>
+            </div>
+
+            <div class="chain-step">
+              <div class="chain-step-no">ii</div>
+              <div class="chain-step-cmd">build_meta_dataset</div>
+              <div class="chain-step-desc">
+                Layer1 出力から Meta 用データセット構築。<strong
+                  >Track B/C 起点</strong
+                >。OOF 予測の再生成を伴う。
+              </div>
+              <div class="chain-step-cost mid">~4h</div>
+            </div>
+
+            <div class="chain-step">
+              <div class="chain-step-no">iii</div>
+              <div class="chain-step-cmd">meta_model_runner</div>
+              <div class="chain-step-desc">
+                Meta モデル再学習。<strong>Track B/C</strong
+                >。キャリブレーション層もここで再計算。
+              </div>
+              <div class="chain-step-cost mid">~3h</div>
+            </div>
+
+            <div class="chain-step">
+              <div class="chain-step-no">iv</div>
+              <div class="chain-step-cmd">portfolio_optimizer ◆</div>
+              <div class="chain-step-desc">
+                <strong>Track A 起点</strong>。Optuna で正本決定。Vol.02
+                制約付きで複数試行。
+              </div>
+              <div class="chain-step-cost mid">~6h × n_trials</div>
+            </div>
+
+            <div class="chain-step">
+              <div class="chain-step-no">v</div>
+              <div class="chain-step-cmd">portfolio_simulator</div>
+              <div class="chain-step-desc">
+                Walk-forward 全期間シミュレーション。新正本の ROI/DD/Sharpe
+                を測定。
+              </div>
+              <div class="chain-step-cost mid">~2h</div>
+            </div>
+
+            <div class="chain-step">
+              <div class="chain-step-no">vi</div>
+              <div class="chain-step-cmd">t2-8-l2a-gate-check</div>
+              <div class="chain-step-desc">
+                L2a ゲート判定 CI。券種別 ROI 母数、skip
+                rate、recommended_action を確認。
+              </div>
+              <div class="chain-step-cost low">~30min</div>
+            </div>
+
+            <div class="chain-step">
+              <div class="chain-step-no">vii</div>
+              <div class="chain-step-cmd">run-weekly-pipeline (shadow)</div>
+              <div class="chain-step-desc">
+                本番と並列の Shadow 運用。4週間以上回して安定性確認。
+              </div>
+              <div class="chain-step-cost high">~4週(待ち時間)</div>
+            </div>
+
+            <div class="chain-step">
+              <div class="chain-step-no">viii</div>
+              <div class="chain-step-cmd">single_race regression</div>
+              <div class="chain-step-desc">
+                API・単体レース最適化との回帰確認。契約破壊がないか。
+              </div>
+              <div class="chain-step-cost low">~1h</div>
+            </div>
+          </div>
+        </div>
+
+        <p class="lead" style="margin-top: 32px; font-size: 15px">
+          Track A は <strong>iv → viii のみ</strong>(計算時間 ~10h + Shadow
+          4週)、Track B は <strong>ii → viii</strong>(~15h + Shadow 4週)、Track
+          C は<strong>全鎖 i → viii</strong>(~30h + Shadow 4週以上)。<em
+            >Track C を1回回す時間で、Track A は3回ablationできる</em
+          >
+          ── これが下流から積む合理性の数値的根拠。
+        </p>
+      </section>
+
+      <!-- ─────────── 8. 未解決の論点 ─────────── -->
+      <section>
+        <div class="section-num">— 08</div>
+        <h2 class="section-title">未解決の論点<em>Open Questions</em></h2>
+        <p class="lead">
+          本計画は「実装の道筋」を示すが、いくつかの<strong>事前に合議が必要な論点</strong>を残している。これらが解消されないまま実装に進むと、後段で衝突して計画が崩れる。<em>各論点に対する明示的な合意</em>を
+          Track A 開始前に得ること。
+        </p>
+
+        <div class="open-grid">
+          <div class="open-card">
+            <div class="open-tag">QUESTION ─ 01</div>
+            <div class="open-name">work/ vs docs/ の正本昇格</div>
+            <div class="open-body">
+              Vol.02 を採用するなら、<code
+                style="
+                  font-family: &quot;JetBrains Mono&quot;, monospace;
+                  color: var(--wine);
+                  background: var(--ink-3);
+                  padding: 1px 5px;
+                  border-radius: 2px;
+                "
+                >work/materials</code
+              >
+              の内容は
+              <code
+                style="
+                  font-family: &quot;JetBrains Mono&quot;, monospace;
+                  color: var(--wine);
+                  background: var(--ink-3);
+                  padding: 1px 5px;
+                  border-radius: 2px;
+                "
+                >strategy-and-roadmap.md</code
+              >
+              や
+              <code
+                style="
+                  font-family: &quot;JetBrains Mono&quot;, monospace;
+                  color: var(--wine);
+                  background: var(--ink-3);
+                  padding: 1px 5px;
+                  border-radius: 2px;
+                "
+                >optimization-design.md</code
+              >
+              へ<strong>明示的に昇格</strong>する必要がある。さもないと「資料ではこう、正本ではああ」が恒久化する。<em>誰が、いつ、どの粒度で昇格判断するかの合議が必要</em>。
+            </div>
+          </div>
+
+          <div class="open-card">
+            <div class="open-tag">QUESTION ─ 02</div>
+            <div class="open-name">仲裁者 ─ 数値 vs 思想</div>
+            <div class="open-body">
+              Optuna 正本(数値で勝つ)と Vol.02
+              設計(思想で正しい)が衝突した場合の<strong>最終判断者</strong>を決める必要がある。Vol.02
+              制約注入後、ペナルティ α
+              を強めても新正本が現行を下回るなら、<em>どちらを優先するか</em>。技術判断だけでなく、運用哲学の決定が含まれる。
+            </div>
+          </div>
+
+          <div class="open-card">
+            <div class="open-tag">QUESTION ─ 03</div>
+            <div class="open-name">A2 棄却歴の上書き条件</div>
+            <div class="open-body">
+              過去の A2 で
+              <code>roi_proxy_weight=linear/sqrt</code>
+              等が棄却されている。Vol.02
+              名目で<strong>同じ概念を再導入</strong>する場合、<code
+                style="
+                  font-family: &quot;JetBrains Mono&quot;, monospace;
+                  color: var(--wine);
+                  background: var(--ink-3);
+                  padding: 1px 5px;
+                  border-radius: 2px;
+                "
+                >feature-selection-protocol.md §6</code
+              >
+              の<em>新規 ablation 証跡基準</em
+              >を満たす必要がある。基準を明確にしないと、研究と運用が再び乖離する。
+            </div>
+          </div>
+
+          <div class="open-card">
+            <div class="open-tag">QUESTION ─ 04</div>
+            <div class="open-name">bankroll 更新ルール</div>
+            <div class="open-body">
+              ¼ Kelly 本番化には
+              <code>kelly_bankroll</code>
+              の<strong>定期更新ルール</strong>が必要。週次 P&amp;L
+              を反映するのか、月次か、損失で減らし利益で増やすのか、上限/下限はあるか。これが不文律のままだと運用上の判断ミスを誘発する。<em
+                >operations-guide.md への明文化が前提</em
+              >。
+            </div>
+          </div>
+
+          <div class="open-card">
+            <div class="open-tag">QUESTION ─ 05</div>
+            <div class="open-name">フォーメーション vs MILP</div>
+            <div class="open-body">
+              Vol.02 §03-04 のフォーメーション最適化と既存の top-K + MILP
+              は別パラダイム。両者を<strong>並存させるか、片方を捨てるか、内包するか</strong>。設計選択をしないまま実装が割れると運用説明不能になる。<em
+                >後回しでよいが、Track C 着手前に方針合議が必要</em
+              >。
+            </div>
+          </div>
+
+          <div class="open-card">
+            <div class="open-tag">QUESTION ─ 06</div>
+            <div class="open-name">中止判定の主体</div>
+            <div class="open-body">
+              Gate 1/2/3 で rollback が発動した時、<strong
+                >該当項目を研究レーンに戻すか、Vol.02
+                取り込み自体を中止するか</strong
+              >の判断主体が必要。Gate
+              失敗が2連続したら計画全体を見直す、などのメタルールも事前に決めるべき。<em>計画が独り歩きしないための制動装置</em>。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────── CODA ─────────── -->
+      <div class="coda">
+        <div class="coda-quote">
+          思想は美しい。数値は冷酷だ。<br />
+          両者を<em>同じ目的関数の上で戦わせる</em>こと ─<br />
+          それが運用者の仕事。
+        </div>
+        <div class="coda-attr">— THE INTEGRATION BLUEPRINT —</div>
+      </div>
+
+      <footer>
+        REFERENCE&nbsp;·&nbsp;BETTING&nbsp;STRATEGY&nbsp;·&nbsp;VOL.&nbsp;04&nbsp;·&nbsp;END
+      </footer>
+    </div>
+  </body>
+</html>

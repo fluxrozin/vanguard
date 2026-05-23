@@ -1,0 +1,2621 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      馬券の流儀 Vol.03 (Rev.2) ・ The Zone Doctrine, Implementation-Ready
+    </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Shippori+Mincho:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #efe5ce;
+        --ink-2: #f6ecd5;
+        --ink-3: #e3d6b2;
+        --paper: #1a140e;
+        --paper-dim: #3d3322;
+        --paper-mute: #6f6043;
+        --gold: #8a6420;
+        --gold-deep: #5e4314;
+        --wine: #7a2532;
+        --wine-glow: #5e1721;
+        --turf: #2f4a26;
+        --turf-soft: #5a7a4c;
+        --rule: #c4b483;
+        --rule-2: #d8c89a;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        background: var(--ink);
+        color: var(--paper);
+        font-family: "Noto Sans JP", "Shippori Mincho", serif;
+        font-weight: 300;
+        line-height: 1.75;
+        -webkit-font-smoothing: antialiased;
+      }
+      body {
+        background-image:
+          radial-gradient(
+            ellipse 80% 50% at 100% 0%,
+            rgba(138, 100, 32, 0.1),
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 60% 50% at 0% 100%,
+            rgba(47, 74, 38, 0.06),
+            transparent 60%
+          );
+        min-height: 100vh;
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+
+      /* ── ヘッダー ── */
+      header {
+        padding: 80px 0 60px;
+        border-bottom: 1px solid var(--rule);
+        position: relative;
+      }
+      .eyebrow {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        letter-spacing: 0.18em;
+        font-size: 14px;
+        color: var(--gold);
+        text-transform: uppercase;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .eyebrow::before,
+      .eyebrow::after {
+        content: "";
+        height: 1px;
+        background: var(--gold-deep);
+        flex: 0 1 60px;
+        opacity: 0.6;
+      }
+      .title {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 700;
+        font-size: clamp(46px, 7vw, 90px);
+        line-height: 1;
+        letter-spacing: -0.02em;
+        margin-bottom: 24px;
+      }
+      .title em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 500;
+        color: var(--gold);
+        display: block;
+        font-size: 0.5em;
+        letter-spacing: 0.02em;
+        margin-top: 8px;
+      }
+      .rev-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--wine);
+        background: rgba(122, 37, 50, 0.1);
+        border: 1px solid var(--wine);
+        letter-spacing: 0.15em;
+        margin-bottom: 18px;
+        font-weight: 600;
+      }
+      .subtitle {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 400;
+        color: var(--paper-dim);
+        max-width: 760px;
+        line-height: 1.85;
+      }
+      .subtitle strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .subtitle em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .meta {
+        position: absolute;
+        top: 80px;
+        right: 32px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--paper-mute);
+        text-align: right;
+        letter-spacing: 0.1em;
+      }
+      .meta div {
+        margin-bottom: 4px;
+      }
+      .meta b {
+        color: var(--gold);
+        font-weight: 500;
+      }
+
+      /* ── 改訂ノート ── */
+      .revnote {
+        margin: 60px 0 0;
+        padding: 32px 36px;
+        background: var(--ink-2);
+        border: 1px solid var(--gold-deep);
+        border-left: 3px solid var(--gold);
+        position: relative;
+      }
+      .revnote-label {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 12px;
+        color: var(--gold);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+        font-weight: 600;
+      }
+      .revnote-title {
+        font-family: "Shippori Mincho", serif;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.4;
+        margin-bottom: 14px;
+        letter-spacing: 0.01em;
+      }
+      .revnote-body {
+        font-size: 14.5px;
+        line-height: 1.9;
+        color: var(--paper-dim);
+      }
+      .revnote-body strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .revnote-body em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .revnote-list {
+        margin-top: 18px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .revnote-item {
+        display: grid;
+        grid-template-columns: 60px 1fr;
+        gap: 14px;
+        padding: 12px 16px;
+        background: var(--ink-3);
+        border-radius: 2px;
+        font-size: 13px;
+        line-height: 1.7;
+        color: var(--paper-dim);
+      }
+      .revnote-item .rev-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--wine);
+        letter-spacing: 0.15em;
+        font-weight: 600;
+        align-self: start;
+      }
+      .revnote-item strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+
+      /* ── セクション ── */
+      section {
+        padding: 80px 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      .section-num {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 14px;
+        color: var(--gold);
+        letter-spacing: 0.2em;
+        margin-bottom: 12px;
+        text-transform: uppercase;
+      }
+      .section-title {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        font-size: clamp(30px, 4.5vw, 50px);
+        line-height: 1.15;
+        margin-bottom: 36px;
+        letter-spacing: -0.01em;
+      }
+      .section-title em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 500;
+        color: var(--gold);
+        font-size: 0.5em;
+        display: block;
+        letter-spacing: 0.04em;
+        margin-top: 6px;
+      }
+      .lead {
+        font-family: "Shippori Mincho", serif;
+        font-size: 17px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        max-width: 880px;
+        margin-bottom: 48px;
+      }
+      .lead strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .lead em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .lead code {
+        font-family: "JetBrains Mono", monospace;
+        color: var(--wine);
+        font-size: 0.92em;
+        background: var(--ink-3);
+        padding: 1px 6px;
+        border-radius: 2px;
+      }
+
+      /* ── 旧 vs 新 比較 ── */
+      .diff-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-top: 36px;
+      }
+      .diff {
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 0;
+      }
+      .diff.old {
+        border-left: 3px solid var(--wine);
+        opacity: 0.92;
+      }
+      .diff.new {
+        border-left: 3px solid var(--turf);
+      }
+      .diff-head {
+        padding: 22px 28px 14px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .diff-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+      .diff-tag.old {
+        color: var(--wine);
+      }
+      .diff-tag.new {
+        color: var(--turf);
+      }
+      .diff-name {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: 0.01em;
+      }
+      .diff-body {
+        padding: 22px 28px 26px;
+        font-size: 13.5px;
+        line-height: 1.85;
+        color: var(--paper-dim);
+      }
+      .diff-body strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .diff-body em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .diff-code {
+        margin-top: 14px;
+        background: var(--ink);
+        border: 1px dashed var(--rule);
+        padding: 14px 16px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11.5px;
+        line-height: 1.75;
+        color: var(--paper-dim);
+        letter-spacing: 0.02em;
+      }
+      .diff-code .key {
+        color: var(--turf);
+        font-weight: 600;
+      }
+      .diff-code .var {
+        color: var(--wine);
+        font-weight: 500;
+      }
+      .diff-code .comment {
+        color: var(--paper-mute);
+        font-style: italic;
+      }
+      @media (max-width: 880px) {
+        .diff-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ── rank_ratio 図 ── */
+      .rank-fig {
+        margin-top: 48px;
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 36px 40px;
+      }
+      .rank-fig-title {
+        font-family: "Shippori Mincho", serif;
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .rank-fig-title em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 400;
+        font-size: 13px;
+        margin-left: 10px;
+        letter-spacing: 0.06em;
+      }
+      .rank-fig-sub {
+        font-size: 13px;
+        color: var(--paper-mute);
+        margin-bottom: 24px;
+        line-height: 1.75;
+      }
+      .rank-svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      /* ── KL × Zone 6マス + bet_size ── */
+      .matrix-v2 {
+        margin-top: 36px;
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        overflow-x: auto;
+      }
+      .matrix-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        min-width: 780px;
+      }
+      .matrix-table th {
+        background: var(--ink-3);
+        font-family: "Shippori Mincho", serif;
+        font-weight: 700;
+        text-align: left;
+        padding: 18px 20px;
+        color: var(--paper);
+        border-bottom: 1px solid var(--rule);
+        letter-spacing: 0.04em;
+        font-size: 12.5px;
+      }
+      .matrix-table th.zone-a {
+        color: var(--turf);
+      }
+      .matrix-table th.zone-b {
+        color: var(--gold);
+      }
+      .matrix-table th.zone-c {
+        color: var(--wine);
+      }
+      .matrix-table td {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--rule);
+        vertical-align: top;
+        line-height: 1.7;
+        color: var(--paper-dim);
+        font-size: 12.5px;
+      }
+      .matrix-table tr:last-child td {
+        border-bottom: none;
+      }
+      .matrix-table td.label {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        color: var(--paper);
+        background: var(--ink-3);
+        min-width: 130px;
+        font-size: 13px;
+      }
+      .matrix-table td strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .matrix-table td code {
+        font-family: "JetBrains Mono", monospace;
+        color: var(--wine);
+        font-size: 11px;
+        background: var(--ink);
+        padding: 1px 5px;
+        border-radius: 2px;
+      }
+      .action-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .action-pill {
+        display: inline-block;
+        padding: 3px 10px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 9.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 2px;
+        border-radius: 1px;
+        font-weight: 600;
+        align-self: flex-start;
+      }
+      .action-pill.buy-full {
+        background: rgba(47, 74, 38, 0.2);
+        color: var(--turf);
+        border: 1px solid var(--turf);
+      }
+      .action-pill.buy-half {
+        background: rgba(47, 74, 38, 0.1);
+        color: var(--turf);
+        border: 1px dashed var(--turf);
+      }
+      .action-pill.warn {
+        background: rgba(138, 100, 32, 0.1);
+        color: var(--gold);
+        border: 1px solid var(--gold);
+      }
+      .action-pill.skip {
+        background: rgba(111, 96, 67, 0.08);
+        color: var(--paper-mute);
+        border: 1px solid var(--paper-mute);
+      }
+      .action-pill.danger {
+        background: rgba(122, 37, 50, 0.12);
+        color: var(--wine);
+        border: 1px solid var(--wine);
+      }
+      .action-formula {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10.5px;
+        color: var(--paper-mute);
+        letter-spacing: 0.04em;
+        margin-top: 2px;
+      }
+
+      /* ── レース性質定義 ── */
+      .race-defs {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-top: 36px;
+      }
+      .race-card {
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 0;
+      }
+      .race-head {
+        padding: 20px 24px 14px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .race-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--paper-mute);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+      .race-name {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: 0.01em;
+        color: var(--paper);
+      }
+      .race-body {
+        padding: 18px 24px 22px;
+      }
+      .race-def {
+        margin-bottom: 14px;
+      }
+      .race-def-label {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 11px;
+        color: var(--gold);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+        font-weight: 500;
+      }
+      .race-def-code {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11.5px;
+        line-height: 1.7;
+        color: var(--paper-dim);
+        background: var(--ink);
+        padding: 10px 14px;
+        border-left: 2px solid var(--gold-deep);
+      }
+      .race-def-code .var {
+        color: var(--wine);
+        font-weight: 500;
+      }
+      .race-def-code .key {
+        color: var(--turf);
+        font-weight: 600;
+      }
+      .race-def-code .comment {
+        color: var(--paper-mute);
+        font-style: italic;
+      }
+      .race-alloc {
+        padding-top: 12px;
+        border-top: 1px dashed var(--rule);
+        font-size: 12px;
+        color: var(--paper-dim);
+        line-height: 1.7;
+      }
+      .race-alloc strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      @media (max-width: 880px) {
+        .race-defs {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ── 警戒シグナル二分類 ── */
+      .signal-split {
+        margin-top: 36px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+      .signal-col {
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 0;
+      }
+      .signal-col.executable {
+        border-left: 3px solid var(--turf);
+      }
+      .signal-col.monitor {
+        border-left: 3px solid var(--paper-mute);
+      }
+      .signal-col-head {
+        padding: 22px 28px 14px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .signal-col-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+      .signal-col-tag.executable {
+        color: var(--turf);
+      }
+      .signal-col-tag.monitor {
+        color: var(--paper-mute);
+      }
+      .signal-col-name {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: 0.01em;
+        margin-bottom: 4px;
+      }
+      .signal-col-en {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 12px;
+        color: var(--gold);
+        letter-spacing: 0.05em;
+      }
+      .signal-col-body {
+        padding: 20px 28px 24px;
+      }
+      .signal-row {
+        padding: 14px 0;
+        border-bottom: 1px dashed var(--rule);
+      }
+      .signal-row:last-child {
+        border-bottom: none;
+      }
+      .signal-row-name {
+        font-family: "Shippori Mincho", serif;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--paper);
+        margin-bottom: 4px;
+      }
+      .signal-row-action {
+        font-size: 12px;
+        color: var(--paper-dim);
+        line-height: 1.65;
+        margin-bottom: 6px;
+      }
+      .signal-row-action strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .signal-row-code {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10.5px;
+        color: var(--paper-mute);
+        letter-spacing: 0.04em;
+        background: var(--ink);
+        padding: 4px 8px;
+        border-radius: 1px;
+      }
+      .signal-row-code .var {
+        color: var(--wine);
+        font-weight: 500;
+      }
+      @media (max-width: 880px) {
+        .signal-split {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ── EV しきい値の探索パラメータ化 ── */
+      .threshold-block {
+        margin-top: 36px;
+        background: var(--ink-2);
+        border-left: 3px solid var(--gold);
+        padding: 32px 36px;
+      }
+      .threshold-label {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--gold);
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+        display: block;
+        font-weight: 500;
+      }
+      .threshold-title {
+        font-family: "Shippori Mincho", serif;
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 14px;
+      }
+      .threshold-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 16px;
+        font-size: 13px;
+      }
+      .threshold-table th {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 700;
+        text-align: left;
+        padding: 12px 14px;
+        color: var(--paper);
+        border-bottom: 1px solid var(--rule);
+        font-size: 12.5px;
+        background: var(--ink-3);
+      }
+      .threshold-table th.center {
+        text-align: center;
+      }
+      .threshold-table td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--rule-2);
+        font-size: 12.5px;
+        color: var(--paper-dim);
+        line-height: 1.6;
+      }
+      .threshold-table tr:last-child td {
+        border-bottom: none;
+      }
+      .threshold-table td.zone-name {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        color: var(--paper);
+        font-size: 13px;
+      }
+      .threshold-table td.center {
+        text-align: center;
+        font-family: "JetBrains Mono", monospace;
+        font-weight: 500;
+      }
+      .threshold-table .range {
+        color: var(--gold);
+        font-weight: 600;
+      }
+      .threshold-table .anchor {
+        color: var(--turf);
+        font-weight: 600;
+      }
+      .threshold-explain {
+        font-size: 13px;
+        line-height: 1.85;
+        color: var(--paper-dim);
+        margin-top: 18px;
+      }
+      .threshold-explain strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .threshold-explain em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .threshold-explain code {
+        font-family: "JetBrains Mono", monospace;
+        color: var(--wine);
+        font-size: 0.92em;
+        background: var(--ink);
+        padding: 1px 5px;
+        border-radius: 2px;
+      }
+
+      /* ── 制約分離図 ── */
+      .constraint-split {
+        margin-top: 36px;
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 36px 40px;
+      }
+      .constraint-title {
+        font-family: "Shippori Mincho", serif;
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .constraint-title em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 400;
+        font-size: 13px;
+        margin-left: 10px;
+        letter-spacing: 0.06em;
+      }
+      .constraint-sub {
+        font-size: 13px;
+        color: var(--paper-mute);
+        margin-bottom: 24px;
+        line-height: 1.75;
+      }
+      .constraint-2col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+      .constraint-card {
+        padding: 22px 26px;
+        background: var(--ink);
+        border: 1px solid var(--rule);
+      }
+      .constraint-card.zone {
+        border-top: 3px solid var(--gold);
+      }
+      .constraint-card.ticket {
+        border-top: 3px solid var(--turf);
+      }
+      .constraint-card h4 {
+        font-family: "Shippori Mincho", serif;
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+      .constraint-card h4 .tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--paper-mute);
+        letter-spacing: 0.12em;
+        margin-left: 8px;
+        font-weight: 400;
+        text-transform: uppercase;
+      }
+      .constraint-card p {
+        font-size: 12.5px;
+        line-height: 1.8;
+        color: var(--paper-dim);
+        margin-bottom: 12px;
+      }
+      .constraint-card p strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .constraint-card .ex {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        line-height: 1.7;
+        color: var(--paper-dim);
+        background: var(--ink-3);
+        padding: 12px 14px;
+        border-left: 2px solid var(--gold-deep);
+      }
+      .constraint-card .ex .key {
+        color: var(--turf);
+        font-weight: 600;
+      }
+      .constraint-card .ex .var {
+        color: var(--wine);
+      }
+      @media (max-width: 880px) {
+        .constraint-2col {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ── 馬単の位置づけ ── */
+      .exacta-block {
+        margin-top: 48px;
+        background: var(--ink-3);
+        border-left: 3px solid var(--wine);
+        padding: 32px 36px;
+      }
+      .exacta-label {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--wine);
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+        font-weight: 600;
+        display: block;
+      }
+      .exacta-title {
+        font-family: "Shippori Mincho", serif;
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 14px;
+        line-height: 1.4;
+      }
+      .exacta-body {
+        font-size: 14px;
+        line-height: 1.9;
+        color: var(--paper-dim);
+      }
+      .exacta-body strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .exacta-body em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .exacta-body code {
+        font-family: "JetBrains Mono", monospace;
+        color: var(--wine);
+        font-size: 0.92em;
+        background: var(--ink);
+        padding: 1px 5px;
+        border-radius: 2px;
+      }
+
+      /* ── 改訂日次配分 ── */
+      .daily-block {
+        margin-top: 40px;
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 36px 40px;
+      }
+      .daily-title {
+        font-family: "Shippori Mincho", serif;
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .daily-title em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 400;
+        font-size: 13px;
+        margin-left: 10px;
+        letter-spacing: 0.06em;
+      }
+      .daily-sub {
+        font-size: 13px;
+        color: var(--paper-mute);
+        margin-bottom: 24px;
+        line-height: 1.75;
+      }
+      .daily-svg {
+        width: 100%;
+        height: auto;
+        display: block;
+        max-width: 680px;
+        margin: 0 auto;
+      }
+
+      /* ── CODA ── */
+      .coda {
+        padding: 100px 0;
+        text-align: center;
+        border-bottom: 1px solid var(--rule);
+      }
+      .coda-quote {
+        font-family: "Shippori Mincho", serif;
+        font-size: clamp(22px, 3.2vw, 34px);
+        line-height: 1.65;
+        font-weight: 500;
+        max-width: 880px;
+        margin: 0 auto 24px;
+        letter-spacing: 0.02em;
+      }
+      .coda-quote em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .coda-attr {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--paper-mute);
+        font-size: 14px;
+        letter-spacing: 0.15em;
+      }
+
+      footer {
+        padding: 40px 0;
+        text-align: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--paper-mute);
+        letter-spacing: 0.15em;
+      }
+
+      @media (max-width: 880px) {
+        .wrap {
+          padding: 0 20px;
+        }
+        .meta {
+          position: static;
+          text-align: left;
+          margin-bottom: 30px;
+        }
+        .revnote {
+          padding: 22px 24px;
+        }
+        .rank-fig,
+        .constraint-split,
+        .daily-block {
+          padding: 24px 22px;
+        }
+        .threshold-block,
+        .exacta-block {
+          padding: 22px 24px;
+        }
+        .matrix-table {
+          font-size: 11px;
+        }
+        .matrix-table th,
+        .matrix-table td {
+          padding: 12px 12px;
+        }
+        .threshold-table {
+          font-size: 11px;
+        }
+        .threshold-table th,
+        .threshold-table td {
+          padding: 10px 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- ─────────── HEADER ─────────── -->
+      <header>
+        <div class="meta">
+          <div><b>REFERENCE</b></div>
+          <div>BETTING STRATEGY</div>
+          <div>VOL.&nbsp;<b>03</b></div>
+          <div>REV.&nbsp;<b>2</b></div>
+        </div>
+        <div class="eyebrow">Feedback from the Field</div>
+        <div class="rev-badge">REVISION 2 ─ Implementation-Ready</div>
+        <h1 class="title">
+          Zone Doctrine 改訂版<em>The Implementation-Ready Edition</em>
+        </h1>
+        <p class="subtitle">
+          Vol.03 初版は<em>思想として</em>正しかったが、<strong
+            >vanguard 統合計画書の実装レビュー</strong
+          >で7つの構造的欠陥が露呈した。本改訂は計画書からのフィードバックを反映し、Zone
+          Doctrine を<strong>実装可能な仕様</strong>に落とし込む。
+        </p>
+
+        <!-- 改訂ノート -->
+        <div class="revnote">
+          <div class="revnote-label">
+            Revision Notes ─ 計画書からのフィードバック
+          </div>
+          <div class="revnote-title">
+            初版の「思想として正しい」を「実装として動く」に書き換える
+          </div>
+          <div class="revnote-body">
+            Zone Doctrine の核心 ── <em>Zone は戦場ではなくレンズ</em> ──
+            は不変。だが具体的な数値・閾値・運用ルールは、Optuna
+            制約注入や運用契約の観点から見直す必要があった。以下7つの改訂を反映した。
+          </div>
+          <div class="revnote-list">
+            <div class="revnote-item">
+              <span class="rev-tag">REV ─ 01</span>
+              <span
+                ><strong>Zone 定義を rank_ratio ベース化</strong> ─ popularity
+                の絶対値ではなく
+                <code
+                  style="
+                    font-family: &quot;JetBrains Mono&quot;, monospace;
+                    color: var(--wine);
+                    background: var(--ink);
+                    padding: 1px 5px;
+                    border-radius: 2px;
+                    font-size: 0.92em;
+                  "
+                  >rank / n_horses</code
+                >
+                で正規化。8頭立てと18頭立てで「Zone
+                B」の意味が変わる問題を解消(§01)</span
+              >
+            </div>
+            <div class="revnote-item">
+              <span class="rev-tag">REV ─ 02</span>
+              <span
+                ><strong>KL × Zone 6マスに bet_size スケーリング追加</strong> ─
+                buy/warn/skip
+                の3ラベルに加え、<em>連続的な賭額調整</em>を明示(§02)</span
+              >
+            </div>
+            <div class="revnote-item">
+              <span class="rev-tag">REV ─ 03</span>
+              <span
+                ><strong>EV しきい値を Optuna 探索パラメータ化</strong> ─
+                固定値(A:1.02, B:1.15, C:1.30)から、Phase 0
+                ベースライン計測後に確定する探索範囲へ(§03)</span
+              >
+            </div>
+            <div class="revnote-item">
+              <span class="rev-tag">REV ─ 04</span>
+              <span
+                ><strong>Zone 制約と券種制約を明示分離</strong> ─ Optuna 制約で
+                C1(zone_b_share)と
+                C5(w_quinella+w_trio)の二重課金を解消(§04)</span
+              >
+            </div>
+            <div class="revnote-item">
+              <span class="rev-tag">REV ─ 05</span>
+              <span
+                ><strong>馬単を Protocol B に正式組込み</strong> ─
+                初版では宙吊りだった馬単を、Zone B 主力として明示。ただし単独で
+                <code
+                  style="
+                    font-family: &quot;JetBrains Mono&quot;, monospace;
+                    color: var(--wine);
+                    background: var(--ink);
+                    padding: 1px 5px;
+                    border-radius: 2px;
+                    font-size: 0.92em;
+                  "
+                  >w_exacta ≤ 0.35</code
+                >
+                上限(§05)</span
+              >
+            </div>
+            <div class="revnote-item">
+              <span class="rev-tag">REV ─ 06</span>
+              <span
+                ><strong>レース性質判定を機械可読化</strong> ─ G1/ハンデ/新馬を
+                <code
+                  style="
+                    font-family: &quot;JetBrains Mono&quot;, monospace;
+                    color: var(--wine);
+                    background: var(--ink);
+                    padding: 1px 5px;
+                    border-radius: 2px;
+                    font-size: 0.92em;
+                  "
+                  >race_type</code
+                >
+                列の安定的な分類ルールへ。Optuna
+                の条件付き探索にも使える(§06)</span
+              >
+            </div>
+            <div class="revnote-item">
+              <span class="rev-tag">REV ─ 07</span>
+              <span
+                ><strong>警戒シグナルを「執行可能」と「監視のみ」に分離</strong>
+                ─
+                自動化できるもの(馬場・少頭数)と、人間判断が要るもの(連敗心理・談話)を分け、コードと運用の責任境界を明確化(§07)</span
+              >
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ─────────── REV 01: rank_ratio ─────────── -->
+      <section>
+        <div class="section-num">— 01</div>
+        <h2 class="section-title">
+          Zone 定義の正規化<em>From Absolute to Ratio</em>
+        </h2>
+        <p class="lead">
+          初版では Zone A = 1–3番人気、B = 4–8、C = 9
+          以下と<strong>絶対人気</strong>で定義した。だが
+          <code>portfolio_optimizer</code> の Walk-Forward
+          シミュレーションを通すと、<em>出走頭数の違いで Zone の意味が変わる</em
+          >問題が露呈する。8頭立てに「9番人気以下」は存在せず、18頭立てでは Zone
+          A が全体の17%、Zone B が28%、Zone C が55% と分布が偏る。これは Zone
+          シェア制約を歪める。
+        </p>
+
+        <div class="diff-grid">
+          <div class="diff old">
+            <div class="diff-head">
+              <div class="diff-tag old">BEFORE ─ Vol.03 初版</div>
+              <div class="diff-name">絶対人気による Zone 定義</div>
+            </div>
+            <div class="diff-body">
+              Zone は popularity の絶対値で固定。出走頭数による差を考慮しない。
+              <div class="diff-code">
+                <span class="key">Zone A</span>:
+                <span class="var">popularity ∈ [1, 3]</span><br />
+                <span class="key">Zone B</span>:
+                <span class="var">popularity ∈ [4, 8]</span><br />
+                <span class="key">Zone C</span>:
+                <span class="var">popularity ≥ 9</span><br /><br />
+                <span class="comment"
+                  ># 問題: 8 頭立てで Zone C 存在せず、18 頭立てで Zone B
+                  が圧縮</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="diff new">
+            <div class="diff-head">
+              <div class="diff-tag new">AFTER ─ Rev.2</div>
+              <div class="diff-name">rank_ratio による正規化定義</div>
+            </div>
+            <div class="diff-body">
+              rank を頭数で正規化した
+              <code
+                style="
+                  font-family: &quot;JetBrains Mono&quot;, monospace;
+                  color: var(--wine);
+                  background: var(--ink-3);
+                  padding: 1px 5px;
+                  border-radius: 2px;
+                  font-size: 0.92em;
+                "
+                >rank_ratio</code
+              >
+              で定義し、頭数によらず安定。
+              <div class="diff-code">
+                <span class="var">rank_ratio</span> =
+                <span class="var">popularity</span> /
+                <span class="var">n_horses</span><br /><br />
+                <span class="key">Zone A</span>:
+                <span class="var">rank_ratio ∈ [0, 0.25]</span>
+                <span class="comment"># 上位四分位</span><br />
+                <span class="key">Zone B</span>:
+                <span class="var">rank_ratio ∈ (0.25, 0.60]</span><br />
+                <span class="key">Zone C</span>:
+                <span class="var">rank_ratio &gt; 0.60</span><br /><br />
+                <span class="comment"
+                  ># 18 頭立て: A=1-4位, B=5-10位, C=11位以下</span
+                ><br />
+                <span class="comment"
+                  ># 8 頭立て: A=1-2位, B=3-4位, C=5位以下</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 頭数別の Zone 分布図 -->
+        <div class="rank-fig">
+          <div class="rank-fig-title">
+            頭数別の Zone 分布<em>Distribution by Field Size</em>
+          </div>
+          <div class="rank-fig-sub">
+            同じ rank_ratio 定義で、出走頭数が変わっても各 Zone
+            の馬数が論理的に決まる
+          </div>
+          <svg
+            class="rank-svg"
+            viewBox="0 0 980 280"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <!-- 軸 -->
+            <text
+              x="20"
+              y="30"
+              font-family="Cormorant Garamond,serif"
+              font-style="italic"
+              font-size="11"
+              fill="#8a6420"
+              letter-spacing="2"
+            >
+              FIELD SIZE
+            </text>
+
+            <!-- 8 頭立て -->
+            <text
+              x="70"
+              y="78"
+              font-family="Shippori Mincho,serif"
+              font-size="13"
+              fill="#1a140e"
+              font-weight="600"
+            >
+              8 頭立て
+            </text>
+            <g transform="translate(160, 60)">
+              <rect
+                x="0"
+                y="0"
+                width="100"
+                height="30"
+                fill="#2f4a26"
+                opacity="0.85"
+              />
+              <rect
+                x="100"
+                y="0"
+                width="100"
+                height="30"
+                fill="#8a6420"
+                opacity="0.85"
+              />
+              <rect
+                x="200"
+                y="0"
+                width="200"
+                height="30"
+                fill="#7a2532"
+                opacity="0.85"
+              />
+              <text
+                x="50"
+                y="20"
+                text-anchor="middle"
+                font-family="JetBrains Mono,monospace"
+                font-size="10"
+                fill="#efe5ce"
+                font-weight="600"
+              >
+                A · 2頭
+              </text>
+              <text
+                x="150"
+                y="20"
+                text-anchor="middle"
+                font-family="JetBrains Mono,monospace"
+                font-size="10"
+                fill="#efe5ce"
+                font-weight="600"
+              >
+                B · 2頭
+              </text>
+              <text
+                x="300"
+                y="20"
+                text-anchor="middle"
+                font-family="JetBrains Mono,monospace"
+                font-size="10"
+                fill="#efe5ce"
+                font-weight="600"
+              >
+                C · 4頭
+              </text>
+            </g>
+
+            <!-- 12 頭立て -->
+            <text
+              x="62"
+              y="138"
+              font-family="Shippori Mincho,serif"
+              font-size="13"
+              fill="#1a140e"
+              font-weight="600"
+            >
+              12 頭立て
+            </text>
+            <g transform="translate(160, 120)">
+              <rect
+                x="0"
+                y="0"
+                width="100"
+                height="30"
+                fill="#2f4a26"
+                opacity="0.85"
+              />
+              <rect
+                x="100"
+                y="0"
+                width="200"
+                height="30"
+                fill="#8a6420"
+                opacity="0.85"
+              />
+              <rect
+                x="300"
+                y="0"
+                width="300"
+                height="30"
+                fill="#7a2532"
+                opacity="0.85"
+              />
+              <text
+                x="50"
+                y="20"
+                text-anchor="middle"
+                font-family="JetBrains Mono,monospace"
+                font-size="10"
+                fill="#efe5ce"
+                font-weight="600"
+              >
+                A · 3頭
+              </text>
+              <text
+                x="200"
+                y="20"
+                text-anchor="middle"
+                font-family="JetBrains Mono,monospace"
+                font-size="10"
+                fill="#efe5ce"
+                font-weight="600"
+              >
+                B · 4頭
+              </text>
+              <text
+                x="450"
+                y="20"
+                text-anchor="middle"
+                font-family="JetBrains Mono,monospace"
+                font-size="10"
+                fill="#efe5ce"
+                font-weight="600"
+              >
+                C · 5頭
+              </text>
+            </g>
+
+            <!-- 16 頭立て -->
+            <text
+              x="62"
+              y="198"
+              font-family="Shippori Mincho,serif"
+              font-size="13"
+              fill="#1a140e"
+              font-weight="600"
+            >
+              16 頭立て
+            </text>
+            <g transform="translate(160, 180)">
+              <rect
+                x="0"
+                y="0"
+                width="100"
+                height="30"
+                fill="#2f4a26"
+                opacity="0.85"
+              />
+              <rect
+                x="100"
+                y="0"
+                width="250"
+                height="30"
+                fill="#8a6420"
+                opacity="0.85"
+              />
+              <rect
+                x="350"
+                y="0"
+                width="350"
+                height="30"
+                fill="#7a2532"
+                opacity="0.85"
+              />
+              <text
+                x="50"
+                y="20"
+                text-anchor="middle"
+                font-family="JetBrains Mono,monospace"
+                font-size="10"
+                fill="#efe5ce"
+                font-weight="600"
+              >
+                A · 4頭
+              </text>
+              <text
+                x="225"
+                y="20"
+                text-anchor="middle"
+                font-family="JetBrains Mono,monospace"
+                font-size="10"
+                fill="#efe5ce"
+                font-weight="600"
+              >
+                B · 5頭
+              </text>
+              <text
+                x="525"
+                y="20"
+                text-anchor="middle"
+                font-family="JetBrains Mono,monospace"
+                font-size="10"
+                fill="#efe5ce"
+                font-weight="600"
+              >
+                C · 7頭
+              </text>
+            </g>
+
+            <!-- 18 頭立て -->
+            <text
+              x="62"
+              y="258"
+              font-family="Shippori Mincho,serif"
+              font-size="13"
+              fill="#1a140e"
+              font-weight="600"
+            >
+              18 頭立て
+            </text>
+            <g transform="translate(160, 240)">
+              <rect
+                x="0"
+                y="0"
+                width="100"
+                height="30"
+                fill="#2f4a26"
+                opacity="0.85"
+              />
+              <rect
+                x="100"
+                y="0"
+                width="250"
+                height="30"
+                fill="#8a6420"
+                opacity="0.85"
+              />
+              <rect
+                x="350"
+                y="0"
+                width="450"
+                height="30"
+                fill="#7a2532"
+                opacity="0.85"
+              />
+              <text
+                x="50"
+                y="20"
+                text-anchor="middle"
+                font-family="JetBrains Mono,monospace"
+                font-size="10"
+                fill="#efe5ce"
+                font-weight="600"
+              >
+                A · 4頭
+              </text>
+              <text
+                x="225"
+                y="20"
+                text-anchor="middle"
+                font-family="JetBrains Mono,monospace"
+                font-size="10"
+                fill="#efe5ce"
+                font-weight="600"
+              >
+                B · 6頭
+              </text>
+              <text
+                x="575"
+                y="20"
+                text-anchor="middle"
+                font-family="JetBrains Mono,monospace"
+                font-size="10"
+                fill="#efe5ce"
+                font-weight="600"
+              >
+                C · 8頭
+              </text>
+            </g>
+
+            <!-- 凡例 -->
+            <text
+              x="880"
+              y="78"
+              text-anchor="end"
+              font-family="Cormorant Garamond,serif"
+              font-style="italic"
+              font-size="10"
+              fill="#6f6043"
+            >
+              rank_ratio ≤ 0.25
+            </text>
+            <text
+              x="880"
+              y="138"
+              text-anchor="end"
+              font-family="Cormorant Garamond,serif"
+              font-style="italic"
+              font-size="10"
+              fill="#6f6043"
+            >
+              0.25 &lt; rank_ratio ≤ 0.60
+            </text>
+            <text
+              x="880"
+              y="198"
+              text-anchor="end"
+              font-family="Cormorant Garamond,serif"
+              font-style="italic"
+              font-size="10"
+              fill="#6f6043"
+            >
+              rank_ratio &gt; 0.60
+            </text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- ─────────── REV 02: KL × Zone マトリクス + bet_size ─────────── -->
+      <section>
+        <div class="section-num">— 02</div>
+        <h2 class="section-title">
+          KL × Zone マトリクスの連続化<em>From Labels to Sizing</em>
+        </h2>
+        <p class="lead">
+          初版の解釈マトリクスは
+          <strong>buy / warn / skip</strong>
+          の3ラベルで6マスを埋めた。だが「buy」と一口に言っても、Zone B
+          での乖離(明確なエッジ)と Zone C
+          での乖離(ノイズの可能性)は<em>賭ける額が同じであるべきではない</em>。改訂版では<strong
+            >bet_size の連続的スケーリング</strong
+          >を各マスに導入する。
+        </p>
+
+        <div class="matrix-v2">
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>観測される現象</th>
+                <th class="zone-a">Zone A (rank_ratio ≤ 0.25)</th>
+                <th class="zone-b">Zone B (0.25 &lt; rr ≤ 0.60)</th>
+                <th class="zone-c">Zone C (rank_ratio &gt; 0.60)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="label">
+                  モデル ≫ 市場<br /><span
+                    style="
+                      color: var(--paper-mute);
+                      font-weight: 400;
+                      font-size: 11px;
+                    "
+                    >大きな正の signed_KL</span
+                  >
+                </td>
+                <td>
+                  <div class="action-cell">
+                    <span class="action-pill warn">WARN ─ 0.3× sizing</span>
+                    <span
+                      ><strong>モデル欠陥の疑い</strong
+                      >。<em>強い乖離は赤信号</em>。Zone A は市場効率が高く、KL
+                      が大きい=情報の見落とし可能性大。<code
+                        >signed_kl &gt; θ_high</code
+                      >
+                      なら<strong>完全 skip</strong>に切り替え。</span
+                    >
+                    <span class="action-formula"
+                      >size = base × 0.3 × min(1, θ_high / kl)</span
+                    >
+                  </div>
+                </td>
+                <td>
+                  <div class="action-cell">
+                    <span class="action-pill buy-full">BUY ─ 1.0× sizing</span>
+                    <span
+                      ><strong>真のエッジ</strong>。vanguard の主源泉。<em
+                        >KL に比例して厚張り</em
+                      >。<code>signed_kl</code> が大きいほど Kelly fraction
+                      を増やす(¼ Kelly が標準、最大 ½ Kelly まで)。</span
+                    >
+                    <span class="action-formula"
+                      >size = base × min(2.0, 1 + γ·signed_kl)</span
+                    >
+                  </div>
+                </td>
+                <td>
+                  <div class="action-cell">
+                    <span class="action-pill buy-half"
+                      >DREAM ─ 0.25× sizing</span
+                    >
+                    <span
+                      >ノイズ vs
+                      エッジの判別不能。<em>夢枠として少額のみ</em>。複数件揃った時だけ意味を持つ
+                      ─ 1レースに複数の Zone C 乖離があれば bet_size を最大 0.5×
+                      まで上げる。</span
+                    >
+                    <span class="action-formula"
+                      >size = base × 0.25 × n_positive_signals</span
+                    >
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="label">
+                  モデル ≪ 市場<br /><span
+                    style="
+                      color: var(--paper-mute);
+                      font-weight: 400;
+                      font-size: 11px;
+                    "
+                    >大きな負の signed_KL</span
+                  >
+                </td>
+                <td>
+                  <div class="action-cell">
+                    <span class="action-pill skip">TRUST MARKET</span>
+                    <span
+                      >市場が織り込む情報をモデルが拾えていない。<strong>軸にしない、相手にもしない</strong>。Zone
+                      A での市場優位は構造的に正しい可能性が高い。</span
+                    >
+                    <span class="action-formula">size = 0</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="action-cell">
+                    <span class="action-pill danger">AVOID</span>
+                    <span
+                      >市場が積極的に押している。<strong>調教師談話・馬体異変などモデルが鈍感な特徴量</strong>を疑う。Zone
+                      B でも反対方向の乖離は無視する方が安全。</span
+                    >
+                    <span class="action-formula">size = 0</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="action-cell">
+                    <span class="action-pill skip">SPURIOUS</span>
+                    <span
+                      >大衆の偶発的な買い目集中。本質的にエッジなし。<strong>完全無視</strong>。</span
+                    >
+                    <span class="action-formula">size = 0</span>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="label">
+                  予測 ≈ 市場<br /><span
+                    style="
+                      color: var(--paper-mute);
+                      font-weight: 400;
+                      font-size: 11px;
+                    "
+                    >|signed_KL| 小</span
+                  >
+                </td>
+                <td>
+                  <div class="action-cell">
+                    <span class="action-pill buy-half">HOLD ─ 0.5× sizing</span>
+                    <span
+                      >効率的価格。<strong>単複の資金保全</strong>として薄く張る。EV
+                      しきい値 1.02 を超えれば baseline の半分で。</span
+                    >
+                    <span class="action-formula"
+                      >size = base × 0.5 if EV ≥ θ_A</span
+                    >
+                  </div>
+                </td>
+                <td>
+                  <div class="action-cell">
+                    <span class="action-pill skip">NO EDGE</span>
+                    <span>このZoneでも乖離が無ければ無意味。スキップ。</span>
+                    <span class="action-formula">size = 0</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="action-cell">
+                    <span class="action-pill skip">IGNORE</span>
+                    <span>買う理由なし。</span>
+                    <span class="action-formula">size = 0</span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="lead" style="margin-top: 32px; font-size: 15px">
+          <strong
+            >γ と θ_high はキャリブレーション後に Optuna で探索する。</strong
+          >初期値の目安は <code>γ ≈ 0.5</code>(KL=1.0 で size を 1.5×)、<code
+            >θ_high ≈ 1.5</code
+          >(Zone A でこれを超えたら強制
+          skip)。<em>「buy/warn/skip」は意思決定の入口で、最終的な賭額はキャリブレートされた連続関数</em>であるのが正しい設計。
+        </p>
+      </section>
+
+      <!-- ─────────── REV 03: EV しきい値の探索パラメータ化 ─────────── -->
+      <section>
+        <div class="section-num">— 03</div>
+        <h2 class="section-title">
+          EV しきい値の探索パラメータ化<em>Thresholds as Hyperparameters</em>
+        </h2>
+        <p class="lead">
+          初版は Zone 別 EV しきい値を
+          <code>A: 1.02 / B: 1.15 / C: 1.30</code>
+          と固定値で提示した。これは<em>思想として正しい</em>(Zone B
+          では強いエッジだけ拾う)
+          が、<strong>固定値は実装で必ず最適でない</strong>。控除率、キャリブレーション精度、運用
+          ROI 目標で最適値は変動する。改訂版では Optuna
+          の探索パラメータとして扱う。
+        </p>
+
+        <div class="threshold-block">
+          <span class="threshold-label">Threshold ─ Optuna 探索範囲</span>
+          <div class="threshold-title">Zone 別 EV しきい値の探索仕様</div>
+
+          <table class="threshold-table">
+            <thead>
+              <tr>
+                <th>Zone</th>
+                <th class="center">初版固定値</th>
+                <th class="center">探索範囲 (Rev.2)</th>
+                <th class="center">アンカー値</th>
+                <th>意図</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="zone-name">Zone A</td>
+                <td class="center">1.02</td>
+                <td class="center"><span class="range">[1.00, 1.10]</span></td>
+                <td class="center"><span class="anchor">1.03</span></td>
+                <td>守りで低め。EV ≥ 1.00 でも単複なら買える設計</td>
+              </tr>
+              <tr>
+                <td class="zone-name">Zone B</td>
+                <td class="center">1.15</td>
+                <td class="center"><span class="range">[1.08, 1.25]</span></td>
+                <td class="center"><span class="anchor">1.15</span></td>
+                <td>主力。エッジの強さで動的調整。初期値はアンカー</td>
+              </tr>
+              <tr>
+                <td class="zone-name">Zone C</td>
+                <td class="center">1.30</td>
+                <td class="center"><span class="range">[1.20, 1.50]</span></td>
+                <td class="center"><span class="anchor">1.35</span></td>
+                <td>夢枠。厳しめ。ノイズに引きずられないよう高め</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="threshold-explain">
+            <strong>運用手順:</strong> Phase 0(α=0)でアンカー値固定 →
+            <em>ROI / DD / n_bets のベースライン計測</em> → Phase 1
+            で探索範囲を有効化 → Optuna が最適値を発見 → Phase 2 で
+            <code>w_quinella + w_trio</code> 等の券種制約と併せて最終 tuning。
+            <br /><br />
+            <strong>制約:</strong> 探索中も
+            <code>θ_A &lt; θ_B &lt; θ_C</code> の順序を強制(Zone C が Zone B
+            より緩い設定にならないように)。これは Optuna の
+            <code>conditional sampling</code> または事後フィルタで実装。
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────── REV 04: Zone 制約 vs 券種制約の分離 ─────────── -->
+      <section>
+        <div class="section-num">— 04</div>
+        <h2 class="section-title">
+          Zone 制約と券種制約の分離<em>Separation of Concerns</em>
+        </h2>
+        <p class="lead">
+          Vol.04 §04 と統合計画書 §5.2 では、Optuna
+          目的関数に5つの制約(C1〜C5)を注入する案を示した。<strong
+            >レビューで C1(zone_b_share)と C5(w_quinella +
+            w_trio)が二重課金になる問題</strong
+          >が発覚 ─ 両者は強く相関するため、独立に効かせると Optuna
+          が逃げ場のない局所最適に追い込まれる。改訂版では<em
+            >Zone 軸と券種軸を明示分離</em
+          >する。
+        </p>
+
+        <div class="constraint-split">
+          <div class="constraint-title">
+            制約軸の分離設計<em>Two Independent Axes</em>
+          </div>
+          <div class="constraint-sub">
+            Zone
+            配分(横軸)と券種配分(縦軸)は<strong>独立に評価</strong>する。両者の交差点は
+            <code>bet_share[zone × ticket]</code> のヒートマップで監視する。
+          </div>
+
+          <div class="constraint-2col">
+            <div class="constraint-card zone">
+              <h4>Zone 軸の制約<span class="tag">popularity ベース</span></h4>
+              <p>
+                各 Zone に投じる
+                <strong>金額シェア</strong>の下限/上限を制約。これは
+                <em>馬の選び方</em>を規律する制約。
+              </p>
+              <p>
+                <strong>制約:</strong><br />
+                ・<code>zone_a_share ∈ [0.20, 0.40]</code><br />
+                ・<code>zone_b_share ≥ 0.45</code><br />
+                ・<code>zone_c_share ≤ 0.20</code>
+              </p>
+              <div class="ex">
+                <span class="comment"># 計算例(Rev.2: rank_ratio ベース)</span
+                ><br />
+                <span class="key">def</span> compute_zone_share(bets):<br />
+                &nbsp;&nbsp;<span class="var">rr</span> = popularity /
+                n_horses<br />
+                &nbsp;&nbsp;<span class="key">return</span> {<br />
+                &nbsp;&nbsp;&nbsp;&nbsp;"A": sum(b.amount for b
+                <span class="key">if</span> <span class="var">rr</span> ≤
+                0.25),<br />
+                &nbsp;&nbsp;&nbsp;&nbsp;"B": sum(b.amount for b
+                <span class="key">if</span> 0.25 &lt;
+                <span class="var">rr</span> ≤ 0.60),<br />
+                &nbsp;&nbsp;&nbsp;&nbsp;"C": sum(b.amount for b
+                <span class="key">if</span> <span class="var">rr</span> &gt;
+                0.60),<br />
+                &nbsp;&nbsp;} / total
+              </div>
+            </div>
+
+            <div class="constraint-card ticket">
+              <h4>券種軸の制約<span class="tag">w_* ベース</span></h4>
+              <p>
+                各券種の<strong>探索重み</strong>の下限/上限を制約。これは
+                <em>賭け方</em>を規律する制約。
+              </p>
+              <p>
+                <strong>制約:</strong><br />
+                ・<code>w_quinella ≥ 0.10</code> (馬連下限)<br />
+                ・<code>w_trio ≥ 0.10</code> (三連複下限)<br />
+                ・<code>w_exacta ≤ 0.35</code> (馬単上限 ─ §05)<br />
+                ・<code>w_show ≥ 0.05</code> (複勝 ─ 守り維持)
+              </p>
+              <div class="ex">
+                <span class="comment"># C5(w_quinella+w_trio≥0.25)は削除</span
+                ><br />
+                <span class="comment"
+                  ># 個別に下限を設定する方が偏り防止に有効</span
+                ><br />
+                <span class="key">if</span> w_quinella &lt;
+                <span class="var">0.10</span>:<br />
+                &nbsp;&nbsp;penalty += α₅<br />
+                <span class="key">if</span> w_trio &lt;
+                <span class="var">0.10</span>:<br />
+                &nbsp;&nbsp;penalty += α₆<br />
+                <span class="key">if</span> w_exacta &gt;
+                <span class="var">0.35</span>:<br />
+                &nbsp;&nbsp;penalty += α₇
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="lead" style="margin-top: 32px; font-size: 15px">
+          <strong>二重課金問題の解消:</strong> 旧設計では C1(zone_b_share)+
+          C5(w_quinella+w_trio)が同じ方向の制約を二重に効かせていた。新設計では
+          Zone
+          軸で「<em>中穴の馬</em>を選ぶ規律」、券種軸で「<em>中穴向きの券種</em>を選ぶ規律」を独立に制約し、Optuna
+          が両軸を同時最適化できるようにする。
+        </p>
+      </section>
+
+      <!-- ─────────── REV 05: 馬単の Protocol B 組込み ─────────── -->
+      <section>
+        <div class="section-num">— 05</div>
+        <h2 class="section-title">
+          馬単の Zone Doctrine 内位置づけ<em>Exacta in the Protocol</em>
+        </h2>
+        <p class="lead">
+          初版の Protocol A/B/C には馬単(exacta)が明示されていなかった。だが現行
+          Optuna が
+          <code>w_exacta ≈ 0.29</code>
+          を選んでいる事実は無視できない。改訂版では馬単を
+          <strong>Protocol B(Zone B 主力券種)に正式組込み</strong
+          >し、ただし単独偏重を防ぐ上限を設ける。
+        </p>
+
+        <div class="exacta-block">
+          <span class="exacta-label">Decision ─ Vol.03 Rev.2 の方針</span>
+          <div class="exacta-title">
+            馬単 = Zone B 主力(順序エッジ向け)<br />ただし
+            <code>w_exacta ≤ 0.35</code>
+          </div>
+          <div class="exacta-body">
+            馬単は順序を要求するため一般に馬連より<strong
+              >配当が高く ROI 上振れが出やすい</strong
+            >(現行 Optuna
+            が選んだ理由)。だが的中率は馬連の半分以下で<em>分散も大きい</em>。Vol.03
+            Rev.2 では以下のように位置づける: <br /><br />
+            <strong>1. Zone B 主力券種として認める</strong> ─
+            馬連・三連複と並んで、中穴ゾーンの主力。Protocol B
+            の予算枠から購入。 <br /><br />
+            <strong>2. ただし w_exacta ≤ 0.35 の上限</strong> ─
+            全体予算の3割超を馬単に集中させない。分散管理のため。 <br /><br />
+            <strong>3. 馬単の購入条件:</strong> 1着馬の Zone B
+            確度(エントロピーが低い)+ 2着候補の Zone A/B
+            混合、という<em>明確な順序エッジ</em>がある時のみ。「軸 →
+            相手」の構造が明確でない場合は馬連で代替。 <br /><br />
+            <strong>4. Optuna 制約:</strong> §04 で
+            <code>w_exacta ≤ 0.35</code> をペナルティ化。現行 0.29
+            は範囲内なので、初期影響は無し。Optuna が 0.35
+            超えを選びそうな時だけ効く。
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────── REV 06: レース性質の機械可読化 ─────────── -->
+      <section>
+        <div class="section-num">— 06</div>
+        <h2 class="section-title">
+          レース性質の機械可読化<em>Race Type as a Categorical Feature</em>
+        </h2>
+        <p class="lead">
+          初版 §05 で「G1少頭数 / G2G3 / ハンデ戦 / 3勝2勝クラス /
+          新馬未勝利」の5タイプに分け、Zone
+          配分を変える設計を示した。だがレース性質の判定が<strong>運用粒度で曖昧</strong>(「少頭数」は何頭以下か、「ハンデ戦」はDB列のどこを見るか)。改訂版では機械可読な
+          <code>race_type</code> 列の分類ルールを明示する。
+        </p>
+
+        <div class="race-defs">
+          <div class="race-card">
+            <div class="race-head">
+              <div class="race-tag">RACE TYPE ─ 01</div>
+              <div class="race-name">G1・少頭数</div>
+            </div>
+            <div class="race-body">
+              <div class="race-def">
+                <div class="race-def-label">判定条件</div>
+                <div class="race-def-code">
+                  <span class="var">grade</span> == "G1"
+                  <span class="key">AND</span>
+                  <span class="var">n_horses</span> ≤ 12<br />
+                  <span class="comment"
+                    ># 該当例:
+                    ヴィクトリアマイル、エリザベス女王杯の少頭数開催</span
+                  >
+                </div>
+              </div>
+              <div class="race-alloc">
+                <strong>Zone 配分:</strong> A 50% / B 45% / C 5%<br />
+                <strong>EV しきい値:</strong> θ_A = 1.05(やや高め), θ_B = 1.18,
+                θ_C = 1.45<br />
+                <strong>推奨券種:</strong> 単複厚張り +
+                馬連軸流し、三連系は点数絞る
+              </div>
+            </div>
+          </div>
+
+          <div class="race-card">
+            <div class="race-head">
+              <div class="race-tag">RACE TYPE ─ 02</div>
+              <div class="race-name">重賞・多頭数</div>
+            </div>
+            <div class="race-body">
+              <div class="race-def">
+                <div class="race-def-label">判定条件</div>
+                <div class="race-def-code">
+                  <span class="var">grade</span> ∈ {"G1", "G2", "G3"}
+                  <span class="key">AND</span>
+                  <span class="var">n_horses</span> ≥ 13<br />
+                  <span class="comment"># Zone B の歪みが最大化する領域</span>
+                </div>
+              </div>
+              <div class="race-alloc">
+                <strong>Zone 配分:</strong> A 20% / B 65% / C 15%<br />
+                <strong>EV しきい値:</strong> アンカー値そのまま<br />
+                <strong>推奨券種:</strong>
+                馬連・三連複の軸流し中心、フォーメ活用
+              </div>
+            </div>
+          </div>
+
+          <div class="race-card">
+            <div class="race-head">
+              <div class="race-tag">RACE TYPE ─ 03</div>
+              <div class="race-name">ハンデ戦</div>
+            </div>
+            <div class="race-body">
+              <div class="race-def">
+                <div class="race-def-label">判定条件</div>
+                <div class="race-def-code">
+                  <span class="var">race_kind</span> == "ハンデ"
+                  <span class="key">OR</span><br />
+                  <span class="var">weight_variance</span> ≥ 1.5
+                  <span class="comment"># 斤量分散</span><br />
+                  <span class="comment"
+                    ># DB列なければ斤量の標準偏差から推定</span
+                  >
+                </div>
+              </div>
+              <div class="race-alloc">
+                <strong>Zone 配分:</strong> A 15% / B 55% / C 30%<br />
+                <strong>EV しきい値:</strong> θ_C を 1.30(緩める)<br />
+                <strong>推奨券種:</strong> ワイド大穴・三連複ヒモ広げ・ボックス
+              </div>
+            </div>
+          </div>
+
+          <div class="race-card">
+            <div class="race-head">
+              <div class="race-tag">RACE TYPE ─ 04</div>
+              <div class="race-name">条件戦(3勝・2勝)</div>
+            </div>
+            <div class="race-body">
+              <div class="race-def">
+                <div class="race-def-label">判定条件</div>
+                <div class="race-def-code">
+                  <span class="var">class</span> ∈ {"3勝クラス", "2勝クラス"}
+                  <span class="key">AND</span><br />
+                  <span class="key">NOT</span>
+                  <span class="var">is_handicap</span><br />
+                  <span class="comment"
+                    ># vanguard学習データが最も豊富な領域</span
+                  >
+                </div>
+              </div>
+              <div class="race-alloc">
+                <strong>Zone 配分:</strong> A 25% / B 60% / C 15%<br />
+                <strong>EV しきい値:</strong> アンカー値そのまま<br />
+                <strong>推奨券種:</strong> 馬連・三連複を主力。Zone B フル活用
+              </div>
+            </div>
+          </div>
+
+          <div class="race-card" style="grid-column: 1/-1">
+            <div class="race-head" style="background: rgba(122, 37, 50, 0.06)">
+              <div class="race-tag" style="color: var(--wine)">
+                RACE TYPE ─ 05 ─ SKIP
+              </div>
+              <div class="race-name">新馬・未勝利・障害</div>
+            </div>
+            <div class="race-body">
+              <div class="race-def">
+                <div class="race-def-label">判定条件</div>
+                <div class="race-def-code">
+                  <span class="var">class</span> ∈ {"新馬", "未勝利"}
+                  <span class="key">OR</span>
+                  <span class="var">race_kind</span> == "障害"<br />
+                  <span class="comment"># 学習データ不足 or 別ドメイン</span>
+                </div>
+              </div>
+              <div class="race-alloc">
+                <strong>Zone 配分:</strong> 全 SKIP(本計画では参戦しない)<br />
+                <strong>理由:</strong>
+                過去走の参照が無い/少ない、または平地モデルの分布外。<em>当てる遊び、稼ぐ場所ではない</em>(ベテラン格言)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="lead" style="margin-top: 32px; font-size: 15px">
+          <strong>実装上の留意点:</strong> <code>race_type</code> はレース単位の
+          categorical feature として <code>features.py</code> に追加。Optuna
+          の探索空間に <code>race_type</code> 別の Zone
+          しきい値を条件付きパラメータとして入れることも可能だが、<em
+            >Phase 1 までは race_type をフィルタとしてのみ使い、Phase 2 以降で
+            per-type tuning を解禁</em
+          >するのが安全。
+        </p>
+      </section>
+
+      <!-- ─────────── REV 07: 警戒シグナルの二分類 ─────────── -->
+      <section>
+        <div class="section-num">— 07</div>
+        <h2 class="section-title">
+          警戒シグナルの責務分離<em>Automated vs Manual</em>
+        </h2>
+        <p class="lead">
+          初版 §06
+          で警戒シグナル6種を列挙した。だが<strong>「バンクロールの心理状態」「オッズの急変動」のように機械化が困難なもの</strong>と、<strong>「馬場急変日」「少頭数戦」のように完全自動化できるもの</strong>が混在していた。改訂版では明示的に二分類する。
+        </p>
+
+        <div class="signal-split">
+          <div class="signal-col executable">
+            <div class="signal-col-head">
+              <div class="signal-col-tag executable">
+                EXECUTABLE ─ 自動化可能
+              </div>
+              <div class="signal-col-name">執行可能シグナル</div>
+              <div class="signal-col-en">vanguard が自動判定・自動対処</div>
+            </div>
+            <div class="signal-col-body">
+              <div class="signal-row">
+                <div class="signal-row-name">大荒れ馬場の急変日</div>
+                <div class="signal-row-action">
+                  前レースの<strong>馬場状態が良→稍→重</strong>のように2段階以上遷移していたら、<em>取引量を半減</em>(全
+                  bet_size に 0.5× 適用)
+                </div>
+                <div class="signal-row-code">
+                  <span class="var">track_condition_steps ≥ 2</span> →
+                  multiplier = 0.5
+                </div>
+              </div>
+
+              <div class="signal-row">
+                <div class="signal-row-name">少頭数戦(7頭以下)</div>
+                <div class="signal-row-action">
+                  単複以外を<strong>強制スキップ</strong>。3連系のオッズ歪みが消える
+                </div>
+                <div class="signal-row-code">
+                  <span class="var">n_horses ≤ 7</span> → ticket_filter =
+                  ["win", "show"]
+                </div>
+              </div>
+
+              <div class="signal-row">
+                <div class="signal-row-name">特殊コース(障害・初設定)</div>
+                <div class="signal-row-action">
+                  <strong>原則スキップ</strong>。Race Type 05 と統合
+                </div>
+                <div class="signal-row-code">
+                  <span class="var">race_kind == "障害" OR is_new_course</span>
+                  → SKIP
+                </div>
+              </div>
+
+              <div class="signal-row">
+                <div class="signal-row-name">大量乗り替わり集中</div>
+                <div class="signal-row-action">
+                  出走馬の<strong>過半数が乗り替わり or 休み明け</strong
+                  >なら取引量を 0.5×
+                </div>
+                <div class="signal-row-code">
+                  <span class="var">layoff_ratio ≥ 0.5</span> → multiplier = 0.5
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="signal-col monitor">
+            <div class="signal-col-head">
+              <div class="signal-col-tag monitor">MONITOR ─ 人間判断要</div>
+              <div class="signal-col-name">監視シグナル</div>
+              <div class="signal-col-en">運用者が定期チェック・手動介入</div>
+            </div>
+            <div class="signal-col-body">
+              <div class="signal-row">
+                <div class="signal-row-name">発走直前オッズの急変動</div>
+                <div class="signal-row-action">
+                  市場が直前情報を取り込んでいる兆候。<strong
+                    >vanguard が読めない情報</strong
+                  >の可能性。<em>Decision 配線(Track C)後にのみ機械対応</em
+                  >。それまでは週次 P0 でレポート確認のみ
+                </div>
+                <div class="signal-row-code">
+                  <span class="var">odds_drift &gt; 1.5σ</span> → log only
+                </div>
+              </div>
+
+              <div class="signal-row">
+                <div class="signal-row-name">バンクロールの心理状態</div>
+                <div class="signal-row-action">
+                  「取り返したい」は最大の破滅原因。<strong
+                    >kelly_bankroll の下限到達で自動 fixed 切替</strong
+                  >(計画書 §7.4 の暫定案)。それ以外の心理判断は人間の規律で
+                </div>
+                <div class="signal-row-code">
+                  <span class="var">bankroll &lt; 0.5 × initial</span> → staking
+                  = "fixed"
+                </div>
+              </div>
+
+              <div class="signal-row">
+                <div class="signal-row-name">市場異常(規制・スキャンダル)</div>
+                <div class="signal-row-action">
+                  JRA
+                  の制裁、八百長疑惑、特定厩舎の不振など。<strong>機械では検知困難</strong>。週次
+                  P0 で運用者がニュース確認、必要なら手動 freeze
+                </div>
+                <div class="signal-row-code">manual freeze via API admin</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="lead" style="margin-top: 32px; font-size: 15px">
+          <strong>運用上の含意:</strong> 執行可能シグナル(左)は
+          <code>portfolio_simulator</code>
+          の<em>事前フィルタ</em>として実装し、Track A
+          スコープに含まれる。監視シグナル(右)は
+          <code>operations-guide.md</code> の週次 P0
+          チェックリストに記載し、人間判断のフレームワークとして整備する。<em>機械にやらせるべきこと</em>と<em>人間の規律でカバーすべきこと</em>を混同しない。
+        </p>
+      </section>
+
+      <!-- ─────────── 改訂日次配分 ─────────── -->
+      <section>
+        <div class="section-num">— 08</div>
+        <h2 class="section-title">
+          改訂日次配分<em>Daily Portfolio (Updated)</em>
+        </h2>
+        <p class="lead">
+          初版の
+          <strong>A:30% / B:55% / C:10% / 予備:5%</strong>
+          は思想として正しいが、<em>絶対的な数字として扱うべきではない</em>。改訂版では
+          Optuna が探索する<strong>動的レンジ</strong>として再定義する ─
+          平均値はほぼ同じだが、各 Zone
+          は「下限・アンカー・上限」のトリプレットで管理される。
+        </p>
+
+        <div class="daily-block">
+          <div class="daily-title">
+            Zone 別予算配分の動的レンジ<em>Dynamic Allocation</em>
+          </div>
+          <div class="daily-sub">
+            Optuna の探索範囲として定義。アンカーは初期値、Phase 1/2
+            で動的調整される
+          </div>
+
+          <svg
+            class="daily-svg"
+            viewBox="0 0 680 260"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <!-- 軸 -->
+            <line
+              x1="80"
+              y1="220"
+              x2="640"
+              y2="220"
+              stroke="#5e4314"
+              stroke-width="1"
+            />
+            <text
+              x="40"
+              y="225"
+              font-family="Cormorant Garamond,serif"
+              font-style="italic"
+              font-size="11"
+              fill="#6f6043"
+              letter-spacing="1"
+            >
+              share
+            </text>
+
+            <!-- 目盛 -->
+            <text
+              x="80"
+              y="240"
+              text-anchor="middle"
+              font-family="JetBrains Mono,monospace"
+              font-size="9"
+              fill="#6f6043"
+            >
+              0%
+            </text>
+            <text
+              x="220"
+              y="240"
+              text-anchor="middle"
+              font-family="JetBrains Mono,monospace"
+              font-size="9"
+              fill="#6f6043"
+            >
+              20%
+            </text>
+            <text
+              x="360"
+              y="240"
+              text-anchor="middle"
+              font-family="JetBrains Mono,monospace"
+              font-size="9"
+              fill="#6f6043"
+            >
+              40%
+            </text>
+            <text
+              x="500"
+              y="240"
+              text-anchor="middle"
+              font-family="JetBrains Mono,monospace"
+              font-size="9"
+              fill="#6f6043"
+            >
+              60%
+            </text>
+            <text
+              x="640"
+              y="240"
+              text-anchor="middle"
+              font-family="JetBrains Mono,monospace"
+              font-size="9"
+              fill="#6f6043"
+            >
+              80%
+            </text>
+
+            <!-- Zone A -->
+            <text
+              x="40"
+              y="55"
+              font-family="Shippori Mincho,serif"
+              font-size="13"
+              fill="#1a140e"
+              font-weight="700"
+            >
+              A
+            </text>
+            <!-- range bar -->
+            <rect
+              x="220"
+              y="42"
+              width="140"
+              height="22"
+              fill="#2f4a26"
+              opacity="0.25"
+            />
+            <line
+              x1="220"
+              y1="42"
+              x2="220"
+              y2="64"
+              stroke="#2f4a26"
+              stroke-width="2"
+            />
+            <line
+              x1="360"
+              y1="42"
+              x2="360"
+              y2="64"
+              stroke="#2f4a26"
+              stroke-width="2"
+            />
+            <!-- anchor -->
+            <circle cx="290" cy="53" r="6" fill="#2f4a26" />
+            <text
+              x="226"
+              y="32"
+              font-family="JetBrains Mono,monospace"
+              font-size="9"
+              fill="#2f4a26"
+            >
+              min 20%
+            </text>
+            <text
+              x="296"
+              y="32"
+              font-family="JetBrains Mono,monospace"
+              font-size="9.5"
+              fill="#1a140e"
+              font-weight="700"
+            >
+              anchor 30%
+            </text>
+            <text
+              x="368"
+              y="32"
+              font-family="JetBrains Mono,monospace"
+              font-size="9"
+              fill="#2f4a26"
+            >
+              max 40%
+            </text>
+
+            <!-- Zone B -->
+            <text
+              x="40"
+              y="115"
+              font-family="Shippori Mincho,serif"
+              font-size="13"
+              fill="#1a140e"
+              font-weight="700"
+            >
+              B
+            </text>
+            <rect
+              x="395"
+              y="102"
+              width="175"
+              height="22"
+              fill="#8a6420"
+              opacity="0.30"
+            />
+            <line
+              x1="395"
+              y1="102"
+              x2="395"
+              y2="124"
+              stroke="#8a6420"
+              stroke-width="2"
+            />
+            <line
+              x1="570"
+              y1="102"
+              x2="570"
+              y2="124"
+              stroke="#8a6420"
+              stroke-width="2"
+            />
+            <circle cx="465" cy="113" r="6" fill="#8a6420" />
+            <text
+              x="401"
+              y="92"
+              font-family="JetBrains Mono,monospace"
+              font-size="9"
+              fill="#8a6420"
+            >
+              min 45%
+            </text>
+            <text
+              x="467"
+              y="92"
+              font-family="JetBrains Mono,monospace"
+              font-size="9.5"
+              fill="#1a140e"
+              font-weight="700"
+            >
+              anchor 55%
+            </text>
+            <text
+              x="578"
+              y="92"
+              font-family="JetBrains Mono,monospace"
+              font-size="9"
+              fill="#8a6420"
+            >
+              max 65%
+            </text>
+
+            <!-- Zone C -->
+            <text
+              x="40"
+              y="175"
+              font-family="Shippori Mincho,serif"
+              font-size="13"
+              fill="#1a140e"
+              font-weight="700"
+            >
+              C
+            </text>
+            <rect
+              x="115"
+              y="162"
+              width="105"
+              height="22"
+              fill="#7a2532"
+              opacity="0.30"
+            />
+            <line
+              x1="115"
+              y1="162"
+              x2="115"
+              y2="184"
+              stroke="#7a2532"
+              stroke-width="2"
+            />
+            <line
+              x1="220"
+              y1="162"
+              x2="220"
+              y2="184"
+              stroke="#7a2532"
+              stroke-width="2"
+            />
+            <circle cx="150" cy="173" r="6" fill="#7a2532" />
+            <text
+              x="93"
+              y="152"
+              font-family="JetBrains Mono,monospace"
+              font-size="9"
+              fill="#7a2532"
+            >
+              min 5%
+            </text>
+            <text
+              x="152"
+              y="152"
+              font-family="JetBrains Mono,monospace"
+              font-size="9.5"
+              fill="#1a140e"
+              font-weight="700"
+            >
+              anchor 10%
+            </text>
+            <text
+              x="228"
+              y="152"
+              font-family="JetBrains Mono,monospace"
+              font-size="9"
+              fill="#7a2532"
+            >
+              max 20%
+            </text>
+
+            <!-- caption -->
+            <text
+              x="360"
+              y="265"
+              text-anchor="middle"
+              font-family="Cormorant Garamond,serif"
+              font-style="italic"
+              font-size="11"
+              fill="#6f6043"
+            >
+              Optuna が探索する許容レンジ ─
+              平均は初版とほぼ同じだが、状況により動的に変動する
+            </text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- ─────────── CODA ─────────── -->
+      <div class="coda">
+        <div class="coda-quote">
+          思想は<em>レンズ</em>を提供し、<br />
+          実装は<em>解像度</em>を上げる。<br />
+          どちらが欠けても、世界はぼやけたままだ。
+        </div>
+        <div class="coda-attr">— THE ZONE DOCTRINE, REV.2 —</div>
+      </div>
+
+      <footer>
+        REFERENCE&nbsp;·&nbsp;BETTING&nbsp;STRATEGY&nbsp;·&nbsp;VOL.&nbsp;03&nbsp;·&nbsp;REV.&nbsp;02&nbsp;·&nbsp;END
+      </footer>
+    </div>
+  </body>
+</html>

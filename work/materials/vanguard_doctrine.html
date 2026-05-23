@@ -1,0 +1,3957 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vanguard 改良の思想書 ・ The Architecture of Belief</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Shippori+Mincho:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #efe5ce;
+        --ink-2: #f6ecd5;
+        --ink-3: #e3d6b2;
+        --ink-4: #d0c195;
+        --paper: #1a140e;
+        --paper-dim: #3d3322;
+        --paper-mute: #6f6043;
+        --paper-faint: #9c8c69;
+        --gold: #8a6420;
+        --gold-deep: #5e4314;
+        --gold-bright: #b8893b;
+        --wine: #7a2532;
+        --wine-glow: #5e1721;
+        --turf: #2f4a26;
+        --turf-soft: #5a7a4c;
+        --rule: #c4b483;
+        --rule-2: #d8c89a;
+        --rule-faint: #dccca6;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      html,
+      body {
+        background: var(--ink);
+        color: var(--paper);
+        font-family: "Noto Sans JP", "Shippori Mincho", serif;
+        font-weight: 300;
+        line-height: 1.85;
+        -webkit-font-smoothing: antialiased;
+      }
+      body {
+        background-image:
+          radial-gradient(
+            ellipse 70% 40% at 50% 0%,
+            rgba(138, 100, 32, 0.1),
+            transparent 65%
+          ),
+          radial-gradient(
+            ellipse 50% 40% at 100% 30%,
+            rgba(47, 74, 38, 0.07),
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 50% 40% at 0% 70%,
+            rgba(122, 37, 50, 0.05),
+            transparent 60%
+          );
+        min-height: 100vh;
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+      .wrap-narrow {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      /* ── COVER ─────────────────── */
+      .cover {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 80px 32px 60px;
+        position: relative;
+        border-bottom: 1px solid var(--rule);
+      }
+      .cover-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+      .cover-mark {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--paper-mute);
+        letter-spacing: 0.2em;
+        line-height: 1.8;
+      }
+      .cover-mark b {
+        color: var(--gold);
+        font-weight: 600;
+      }
+      .cover-edition {
+        text-align: right;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--gold-deep);
+        letter-spacing: 0.15em;
+        line-height: 1.7;
+      }
+      .cover-center {
+        max-width: 980px;
+        margin: 0 auto;
+        text-align: center;
+        padding: 60px 0;
+      }
+      .cover-eyebrow {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        letter-spacing: 0.3em;
+        font-size: 13px;
+        color: var(--gold);
+        text-transform: uppercase;
+        margin-bottom: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+      }
+      .cover-eyebrow::before,
+      .cover-eyebrow::after {
+        content: "";
+        height: 1px;
+        background: var(--gold-deep);
+        width: 80px;
+        opacity: 0.6;
+      }
+      .cover-title {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 800;
+        font-size: clamp(54px, 9vw, 128px);
+        line-height: 0.98;
+        letter-spacing: -0.03em;
+        margin-bottom: 32px;
+      }
+      .cover-en {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 500;
+        font-size: clamp(22px, 3.4vw, 40px);
+        color: var(--gold);
+        letter-spacing: 0.02em;
+        line-height: 1.2;
+        margin-bottom: 48px;
+      }
+      .cover-en em {
+        color: var(--gold-bright);
+        font-style: italic;
+      }
+      .cover-tagline {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 400;
+        color: var(--paper-dim);
+        max-width: 680px;
+        margin: 0 auto;
+        line-height: 1.95;
+      }
+      .cover-tagline strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .cover-tagline em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .cover-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding-top: 60px;
+        border-top: 1px solid var(--rule);
+      }
+      .cover-volumes {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--paper-mute);
+        letter-spacing: 0.1em;
+        line-height: 1.8;
+      }
+      .cover-volumes b {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .cover-stamp {
+        display: inline-block;
+        padding: 8px 18px;
+        border: 1px solid var(--wine);
+        color: var(--wine);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.25em;
+        font-weight: 600;
+      }
+      @media (max-width: 880px) {
+        .cover {
+          padding: 40px 20px 30px;
+        }
+        .cover-top {
+          flex-direction: column;
+          gap: 16px;
+        }
+        .cover-edition {
+          text-align: left;
+        }
+        .cover-bottom {
+          flex-direction: column;
+          gap: 24px;
+          align-items: flex-start;
+        }
+      }
+
+      /* ── TOC ─────────────────── */
+      .toc {
+        padding: 80px 0;
+        border-bottom: 1px solid var(--rule);
+        background: linear-gradient(180deg, var(--ink) 0%, var(--ink-2) 100%);
+      }
+      .toc-eyebrow {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        letter-spacing: 0.2em;
+        font-size: 14px;
+        color: var(--gold);
+        text-transform: uppercase;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .toc-eyebrow::before {
+        content: "";
+        height: 1px;
+        background: var(--gold-deep);
+        flex: 0 1 60px;
+        opacity: 0.6;
+      }
+      .toc-title {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 700;
+        font-size: clamp(38px, 5.5vw, 68px);
+        line-height: 1;
+        letter-spacing: -0.02em;
+        margin-bottom: 48px;
+      }
+      .toc-title em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 500;
+        color: var(--gold);
+        display: block;
+        font-size: 0.5em;
+        letter-spacing: 0.04em;
+        margin-top: 10px;
+      }
+      .toc-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0 60px;
+        border-top: 1px solid var(--rule);
+      }
+      .toc-part {
+        padding: 32px 0 24px;
+        border-bottom: 1px solid var(--rule-faint);
+      }
+      .toc-part-head {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+      .toc-part-no {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 18px;
+        color: var(--gold);
+        letter-spacing: 0.18em;
+        font-weight: 600;
+      }
+      .toc-part-name {
+        font-family: "Shippori Mincho", serif;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        line-height: 1.3;
+      }
+      .toc-part-en {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--paper-mute);
+        letter-spacing: 0.06em;
+        margin-bottom: 18px;
+      }
+      .toc-items {
+        list-style: none;
+        padding: 0;
+      }
+      .toc-items li {
+        padding: 6px 0;
+        font-size: 13.5px;
+        line-height: 1.65;
+        color: var(--paper-dim);
+        display: flex;
+        gap: 14px;
+        align-items: baseline;
+      }
+      .toc-items li .sec {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10.5px;
+        color: var(--gold);
+        letter-spacing: 0.06em;
+        flex: 0 0 32px;
+        font-weight: 600;
+      }
+      .toc-items li .name {
+        flex: 1;
+      }
+      .toc-items li:hover .name {
+        color: var(--paper);
+      }
+      @media (max-width: 880px) {
+        .toc-grid {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+      }
+
+      /* ── SECTION ─────────────── */
+      section {
+        padding: 96px 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      .section-frame {
+        display: flex;
+        align-items: baseline;
+        gap: 24px;
+        margin-bottom: 36px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .section-frame .sec-no {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 18px;
+        color: var(--gold);
+        letter-spacing: 0.2em;
+        font-weight: 600;
+        flex: 0 0 auto;
+      }
+      .section-frame .sec-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--paper-mute);
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        margin-left: auto;
+        flex: 0 0 auto;
+      }
+      .section-title {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        font-size: clamp(32px, 4.6vw, 54px);
+        line-height: 1.15;
+        margin-bottom: 28px;
+        letter-spacing: -0.01em;
+      }
+      .section-title em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 500;
+        color: var(--gold);
+        font-size: 0.5em;
+        display: block;
+        letter-spacing: 0.04em;
+        margin-top: 8px;
+      }
+      .lead {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        line-height: 2;
+        color: var(--paper-dim);
+        max-width: 880px;
+        margin-bottom: 48px;
+      }
+      .lead strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .lead em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .lead code {
+        font-family: "JetBrains Mono", monospace;
+        color: var(--wine);
+        font-size: 0.92em;
+        background: var(--ink-3);
+        padding: 1px 6px;
+        border-radius: 2px;
+      }
+      .lead.large {
+        font-size: 21px;
+        line-height: 2;
+      }
+      .prose {
+        font-family: "Shippori Mincho", serif;
+        font-size: 16.5px;
+        line-height: 2;
+        color: var(--paper-dim);
+        max-width: 840px;
+        margin-bottom: 24px;
+      }
+      .prose strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .prose em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .prose code {
+        font-family: "JetBrains Mono", monospace;
+        color: var(--wine);
+        font-size: 0.92em;
+        background: var(--ink-3);
+        padding: 1px 6px;
+        border-radius: 2px;
+      }
+
+      /* PART DIVIDER */
+      .part-divider {
+        padding: 140px 0 100px;
+        background: linear-gradient(
+          180deg,
+          var(--ink) 0%,
+          var(--ink-2) 50%,
+          var(--ink) 100%
+        );
+        text-align: center;
+        border-bottom: 1px solid var(--rule);
+        position: relative;
+      }
+      .part-roman {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 120px;
+        color: var(--gold);
+        opacity: 0.22;
+        line-height: 1;
+        letter-spacing: 0.1em;
+        margin-bottom: 12px;
+      }
+      .part-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        color: var(--gold);
+        letter-spacing: 0.3em;
+        margin-bottom: 24px;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+      .part-name {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 700;
+        font-size: clamp(38px, 5.8vw, 68px);
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+        margin-bottom: 18px;
+      }
+      .part-en {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: clamp(18px, 2.6vw, 24px);
+        color: var(--gold);
+        letter-spacing: 0.04em;
+        margin-bottom: 32px;
+      }
+      .part-tagline {
+        font-family: "Shippori Mincho", serif;
+        font-size: 16px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        max-width: 640px;
+        margin: 0 auto;
+      }
+      .part-tagline strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .part-tagline em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+
+      /* SUB-HEADING */
+      .sub-h {
+        font-family: "Shippori Mincho", serif;
+        font-size: 24px;
+        font-weight: 700;
+        margin: 48px 0 18px;
+        line-height: 1.4;
+        letter-spacing: 0.01em;
+      }
+      .sub-h em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-size: 14px;
+        margin-left: 12px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+      }
+      .sub-h-2 {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 700;
+        margin: 32px 0 14px;
+        line-height: 1.4;
+      }
+      .sub-h-2 em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-size: 13px;
+        margin-left: 10px;
+        font-weight: 500;
+      }
+
+      /* TENET CARDS (basic principles) */
+      .tenets {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0;
+        margin: 40px 0 24px;
+        border-top: 1px solid var(--rule);
+        border-bottom: 1px solid var(--rule);
+      }
+      .tenet {
+        padding: 32px 24px 36px;
+        border-right: 1px solid var(--rule);
+        position: relative;
+      }
+      .tenet:last-child {
+        border-right: none;
+      }
+      .tenet-num {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 42px;
+        color: var(--gold-deep);
+        line-height: 1;
+        margin-bottom: 18px;
+        opacity: 0.7;
+      }
+      .tenet-name {
+        font-family: "Shippori Mincho", serif;
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 6px;
+        letter-spacing: 0.02em;
+        line-height: 1.3;
+      }
+      .tenet-en {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 12px;
+        color: var(--gold);
+        margin-bottom: 14px;
+        letter-spacing: 0.06em;
+      }
+      .tenet-body {
+        font-size: 13.5px;
+        line-height: 1.85;
+        color: var(--paper-dim);
+      }
+      .tenet-body strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      @media (max-width: 880px) {
+        .tenets {
+          grid-template-columns: 1fr 1fr;
+        }
+        .tenet:nth-child(2) {
+          border-right: none;
+        }
+        .tenet:nth-child(1),
+        .tenet:nth-child(2) {
+          border-bottom: 1px solid var(--rule);
+        }
+      }
+
+      /* ZONE CARDS (general 3-column) */
+      .three-col {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+        margin: 36px 0;
+      }
+      .zc {
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .zc.a {
+        border-top: 3px solid var(--turf);
+      }
+      .zc.b {
+        border-top: 3px solid var(--gold);
+      }
+      .zc.c {
+        border-top: 3px solid var(--wine);
+      }
+      .zc-head {
+        padding: 26px 28px 18px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .zc-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+        font-weight: 600;
+      }
+      .zc-tag.a {
+        color: var(--turf);
+      }
+      .zc-tag.b {
+        color: var(--gold);
+      }
+      .zc-tag.c {
+        color: var(--wine);
+      }
+      .zc-name {
+        font-family: "Shippori Mincho", serif;
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 4px;
+        letter-spacing: 0.02em;
+      }
+      .zc-en {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--paper-mute);
+        margin-bottom: 14px;
+      }
+      .zc-stat {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding-top: 14px;
+        border-top: 1px dashed var(--rule);
+      }
+      .zc-stat-cell {
+        font-size: 11px;
+      }
+      .zc-stat-cell .lbl {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--paper-mute);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 3px;
+        font-size: 10px;
+      }
+      .zc-stat-cell .val {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        color: var(--paper);
+        font-size: 14px;
+      }
+      .zc-stat-cell .val.gold {
+        color: var(--gold);
+      }
+      .zc-stat-cell .val.turf {
+        color: var(--turf);
+      }
+      .zc-stat-cell .val.wine {
+        color: var(--wine);
+      }
+      .zc-body {
+        padding: 22px 28px 26px;
+        flex: 1;
+      }
+      .zc-body p {
+        font-size: 13.5px;
+        line-height: 1.85;
+        color: var(--paper-dim);
+        margin-bottom: 12px;
+      }
+      .zc-body p:last-child {
+        margin-bottom: 0;
+      }
+      .zc-body strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .zc-body em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      @media (max-width: 880px) {
+        .three-col {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* TWO-COL */
+      .two-col {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+        margin: 32px 0;
+      }
+      @media (max-width: 880px) {
+        .two-col {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* DIFF/CONTRAST CARDS */
+      .diff {
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .diff.old {
+        border-left: 3px solid var(--wine);
+        opacity: 0.94;
+      }
+      .diff.new {
+        border-left: 3px solid var(--turf);
+      }
+      .diff-head {
+        padding: 22px 28px 14px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .diff-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+      .diff-tag.old {
+        color: var(--wine);
+      }
+      .diff-tag.new {
+        color: var(--turf);
+      }
+      .diff-name {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.4;
+        letter-spacing: 0.01em;
+      }
+      .diff-body {
+        padding: 22px 28px 26px;
+        font-size: 13.5px;
+        line-height: 1.85;
+        color: var(--paper-dim);
+        flex: 1;
+      }
+      .diff-body strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .diff-body em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+
+      /* FORMULA BLOCK */
+      .formula {
+        margin: 32px 0;
+        background: var(--ink-2);
+        border-left: 3px solid var(--gold);
+        padding: 30px 36px;
+      }
+      .formula-label {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--gold);
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+        display: block;
+        font-weight: 500;
+      }
+      .formula-name {
+        font-family: "Shippori Mincho", serif;
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 14px;
+      }
+      .formula-eq {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 18px;
+        background: var(--ink);
+        padding: 22px 26px;
+        border: 1px solid var(--rule);
+        margin: 18px 0;
+        color: var(--paper);
+        letter-spacing: 0.04em;
+        line-height: 1.8;
+        text-align: center;
+        font-weight: 500;
+      }
+      .formula-eq .var {
+        color: var(--gold);
+        font-weight: 600;
+      }
+      .formula-eq .op {
+        color: var(--wine);
+        margin: 0 4px;
+      }
+      .formula-eq .small {
+        font-size: 14px;
+      }
+      .formula-explain {
+        font-size: 14px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        margin-top: 14px;
+      }
+      .formula-explain strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .formula-explain em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .formula-explain code {
+        font-family: "JetBrains Mono", monospace;
+        color: var(--wine);
+        font-size: 0.92em;
+        background: var(--ink-3);
+        padding: 1px 5px;
+        border-radius: 2px;
+      }
+
+      /* CALLOUT */
+      .callout {
+        margin: 36px 0;
+        padding: 30px 36px;
+        background: var(--ink-2);
+        border: 1px solid var(--gold-deep);
+        border-left: 3px solid var(--gold);
+        position: relative;
+      }
+      .callout-label {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--gold);
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+        font-weight: 600;
+      }
+      .callout-body {
+        font-family: "Shippori Mincho", serif;
+        font-size: 16px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+      }
+      .callout-body strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .callout-body em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .callout-body code {
+        font-family: "JetBrains Mono", monospace;
+        color: var(--wine);
+        font-size: 0.92em;
+        background: var(--ink);
+        padding: 1px 5px;
+        border-radius: 2px;
+      }
+      .callout.warn {
+        border-color: var(--wine);
+        border-left-color: var(--wine);
+      }
+      .callout.warn .callout-label {
+        color: var(--wine);
+      }
+
+      /* TABLES */
+      .tbl-wrap {
+        margin: 32px 0;
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        overflow-x: auto;
+      }
+      .tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        min-width: 680px;
+      }
+      .tbl th {
+        background: var(--ink-3);
+        font-family: "Shippori Mincho", serif;
+        font-weight: 700;
+        text-align: left;
+        padding: 16px 18px;
+        color: var(--paper);
+        border-bottom: 1px solid var(--rule);
+        font-size: 12.5px;
+        letter-spacing: 0.04em;
+      }
+      .tbl th.center {
+        text-align: center;
+      }
+      .tbl td {
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--rule);
+        vertical-align: top;
+        line-height: 1.7;
+        color: var(--paper-dim);
+        font-size: 12.5px;
+      }
+      .tbl tr:last-child td {
+        border-bottom: none;
+      }
+      .tbl td.label {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        color: var(--paper);
+        background: var(--ink-3);
+        font-size: 13px;
+        min-width: 140px;
+      }
+      .tbl td.center {
+        text-align: center;
+      }
+      .tbl td strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .tbl td em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .tbl td code {
+        font-family: "JetBrains Mono", monospace;
+        color: var(--wine);
+        font-size: 11px;
+        background: var(--ink);
+        padding: 1px 5px;
+        border-radius: 2px;
+      }
+
+      .pill {
+        display: inline-block;
+        padding: 2px 10px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 600;
+        border-radius: 1px;
+      }
+      .pill.a {
+        background: rgba(47, 74, 38, 0.18);
+        color: var(--turf);
+        border: 1px solid var(--turf);
+      }
+      .pill.b {
+        background: rgba(138, 100, 32, 0.14);
+        color: var(--gold);
+        border: 1px solid var(--gold);
+      }
+      .pill.c {
+        background: rgba(122, 37, 50, 0.12);
+        color: var(--wine);
+        border: 1px solid var(--wine);
+      }
+      .pill.mute {
+        background: rgba(111, 96, 67, 0.08);
+        color: var(--paper-mute);
+        border: 1px solid var(--paper-mute);
+      }
+
+      /* QUOTE / EPIGRAPH */
+      .epigraph {
+        margin: 48px 0;
+        padding: 36px 44px;
+        background: var(--ink-3);
+        border-left: 4px solid var(--gold);
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        line-height: 1.95;
+        color: var(--paper);
+        font-style: italic;
+        font-weight: 500;
+        position: relative;
+      }
+      .epigraph::before {
+        content: '"';
+        position: absolute;
+        top: 6px;
+        left: 14px;
+        font-family: "Cormorant Garamond", serif;
+        font-size: 72px;
+        color: var(--gold);
+        opacity: 0.3;
+        line-height: 1;
+        font-style: italic;
+      }
+      .epigraph em {
+        font-style: normal;
+        font-family: "Cormorant Garamond", serif;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .epigraph-attr {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 13px;
+        color: var(--paper-mute);
+        letter-spacing: 0.1em;
+        text-align: right;
+        margin-top: 14px;
+        font-style: italic;
+        font-weight: 400;
+      }
+
+      /* SIGNAL LIST */
+      .signal-list {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0;
+        margin: 32px 0;
+        border-top: 1px solid var(--rule);
+      }
+      .signal-row {
+        padding: 24px 0;
+        border-bottom: 1px solid var(--rule);
+        display: grid;
+        grid-template-columns: 80px 1fr 1.4fr;
+        gap: 32px;
+        align-items: start;
+      }
+      .signal-row .sig-no {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 36px;
+        color: var(--gold-deep);
+        line-height: 1;
+        opacity: 0.75;
+        font-weight: 600;
+      }
+      .signal-row .sig-no .tier {
+        display: block;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 9px;
+        color: var(--paper-mute);
+        letter-spacing: 0.18em;
+        font-weight: 600;
+        margin-top: 4px;
+        font-style: normal;
+      }
+      .signal-row .sig-no .tier.easy {
+        color: var(--turf);
+      }
+      .signal-row .sig-no .tier.mid {
+        color: var(--gold);
+      }
+      .signal-row .sig-no .tier.hard {
+        color: var(--wine);
+      }
+      .signal-row .sig-meta h3 {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 4px;
+        line-height: 1.35;
+      }
+      .signal-row .sig-meta .sig-en {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 12px;
+        color: var(--gold);
+        margin-bottom: 12px;
+        letter-spacing: 0.04em;
+      }
+      .signal-row .sig-meta p {
+        font-size: 13.5px;
+        line-height: 1.85;
+        color: var(--paper-dim);
+      }
+      .signal-row .sig-meta p strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .signal-row .sig-impl {
+        background: var(--ink-2);
+        padding: 18px 22px;
+        border-left: 2px solid var(--gold-deep);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        line-height: 1.85;
+        color: var(--paper-dim);
+        letter-spacing: 0.02em;
+      }
+      .signal-row .sig-impl .lbl {
+        display: block;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+        font-weight: 500;
+        font-family: "Cormorant Garamond", serif;
+      }
+      .signal-row .sig-impl code {
+        color: var(--wine);
+        font-weight: 500;
+      }
+      @media (max-width: 880px) {
+        .signal-row {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        .signal-row .sig-no {
+          font-size: 24px;
+        }
+      }
+
+      /* MATRIX */
+      .matrix-wrap {
+        margin: 32px 0;
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        overflow-x: auto;
+      }
+      .matrix-tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        min-width: 780px;
+      }
+      .matrix-tbl th {
+        background: var(--ink-3);
+        font-family: "Shippori Mincho", serif;
+        font-weight: 700;
+        text-align: left;
+        padding: 18px 20px;
+        color: var(--paper);
+        border-bottom: 1px solid var(--rule);
+        font-size: 12.5px;
+      }
+      .matrix-tbl th.center {
+        text-align: center;
+      }
+      .matrix-tbl th.zone-a {
+        color: var(--turf);
+      }
+      .matrix-tbl th.zone-b {
+        color: var(--gold);
+      }
+      .matrix-tbl th.zone-c {
+        color: var(--wine);
+      }
+      .matrix-tbl td {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--rule);
+        vertical-align: top;
+        line-height: 1.75;
+        color: var(--paper-dim);
+        font-size: 12.5px;
+      }
+      .matrix-tbl tr:last-child td {
+        border-bottom: none;
+      }
+      .matrix-tbl td.label {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        color: var(--paper);
+        background: var(--ink-3);
+        font-size: 13px;
+      }
+      .matrix-tbl td strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .matrix-tbl td em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .matrix-tbl td code {
+        font-family: "JetBrains Mono", monospace;
+        color: var(--wine);
+        font-size: 11px;
+        background: var(--ink);
+        padding: 1px 5px;
+        border-radius: 2px;
+      }
+      .action-pill {
+        display: inline-block;
+        padding: 3px 10px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 9.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+        border-radius: 1px;
+        font-weight: 600;
+      }
+      .action-pill.buy-full {
+        background: rgba(47, 74, 38, 0.22);
+        color: var(--turf);
+        border: 1px solid var(--turf);
+      }
+      .action-pill.buy-half {
+        background: rgba(47, 74, 38, 0.1);
+        color: var(--turf);
+        border: 1px dashed var(--turf);
+      }
+      .action-pill.warn {
+        background: rgba(138, 100, 32, 0.12);
+        color: var(--gold);
+        border: 1px solid var(--gold);
+      }
+      .action-pill.skip {
+        background: rgba(111, 96, 67, 0.1);
+        color: var(--paper-mute);
+        border: 1px solid var(--paper-mute);
+      }
+      .action-pill.danger {
+        background: rgba(122, 37, 50, 0.12);
+        color: var(--wine);
+        border: 1px solid var(--wine);
+      }
+      .action-formula {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10.5px;
+        color: var(--paper-mute);
+        letter-spacing: 0.04em;
+        margin-top: 6px;
+        display: block;
+      }
+
+      /* SURVIVAL CHART */
+      .survival {
+        margin: 36px 0;
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 36px 40px;
+      }
+      .survival h3 {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .survival h3 em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 400;
+        font-size: 13px;
+        margin-left: 10px;
+      }
+      .survival p.sub {
+        font-size: 13px;
+        color: var(--paper-mute);
+        margin-bottom: 24px;
+        line-height: 1.75;
+      }
+      .surv-row {
+        margin-bottom: 22px;
+      }
+      .surv-row:last-child {
+        margin-bottom: 0;
+      }
+      .surv-row-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 8px;
+      }
+      .surv-row-head .name {
+        font-family: "Shippori Mincho", serif;
+        font-size: 14.5px;
+        font-weight: 600;
+        color: var(--paper);
+      }
+      .surv-row-head .pct {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 16px;
+        color: var(--gold);
+        font-weight: 600;
+      }
+      .surv-bar {
+        height: 11px;
+        background: var(--ink-3);
+        position: relative;
+        overflow: hidden;
+        border-radius: 1px;
+      }
+      .surv-fill {
+        height: 100%;
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+      .surv-fill.turf {
+        background: linear-gradient(
+          90deg,
+          var(--turf) 0%,
+          var(--turf-soft) 100%
+        );
+      }
+      .surv-fill.gold {
+        background: linear-gradient(
+          90deg,
+          var(--gold-deep) 0%,
+          var(--gold) 100%
+        );
+      }
+      .surv-fill.wine {
+        background: linear-gradient(
+          90deg,
+          var(--wine) 0%,
+          var(--wine-glow) 100%
+        );
+      }
+      .surv-note {
+        font-size: 11.5px;
+        color: var(--paper-mute);
+        margin-top: 5px;
+        line-height: 1.65;
+      }
+
+      /* PROTOCOL CARDS */
+      .protocol-stack {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+        margin: 36px 0;
+      }
+      .proto {
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 0;
+      }
+      .proto.a {
+        border-left: 4px solid var(--turf);
+      }
+      .proto.b {
+        border-left: 4px solid var(--gold);
+      }
+      .proto.c {
+        border-left: 4px solid var(--wine);
+      }
+      .proto-side {
+        padding: 30px 32px;
+        background: var(--ink-3);
+        border-right: 1px solid var(--rule);
+      }
+      .proto-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+        font-weight: 600;
+      }
+      .proto-tag.a {
+        color: var(--turf);
+      }
+      .proto-tag.b {
+        color: var(--gold);
+      }
+      .proto-tag.c {
+        color: var(--wine);
+      }
+      .proto-name {
+        font-family: "Shippori Mincho", serif;
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 6px;
+        line-height: 1.2;
+        letter-spacing: 0.02em;
+      }
+      .proto-role {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 14px;
+        color: var(--gold);
+        margin-bottom: 18px;
+        line-height: 1.5;
+      }
+      .proto-meta {
+        padding-top: 16px;
+        border-top: 1px dashed var(--rule);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-size: 12px;
+      }
+      .proto-meta-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+      .proto-meta-row .lbl {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--paper-mute);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .proto-meta-row .val {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        color: var(--paper);
+      }
+      .proto-meta-row .val.a {
+        color: var(--turf);
+      }
+      .proto-meta-row .val.b {
+        color: var(--gold);
+      }
+      .proto-meta-row .val.c {
+        color: var(--wine);
+      }
+      .proto-body {
+        padding: 30px 32px;
+      }
+      .proto-purpose {
+        font-family: "Shippori Mincho", serif;
+        font-size: 15px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        margin-bottom: 20px;
+      }
+      .proto-purpose strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .proto-purpose em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .proto-spec {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px 28px;
+        padding-top: 16px;
+        border-top: 1px solid var(--rule);
+      }
+      .proto-spec-row {
+        padding-bottom: 8px;
+      }
+      .proto-spec-label {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 11px;
+        color: var(--paper-mute);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+        font-weight: 500;
+      }
+      .proto-spec-val {
+        font-size: 13px;
+        line-height: 1.7;
+        color: var(--paper-dim);
+      }
+      .proto-spec-val strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      @media (max-width: 880px) {
+        .proto {
+          grid-template-columns: 1fr;
+        }
+        .proto-side {
+          border-right: none;
+          border-bottom: 1px solid var(--rule);
+        }
+        .proto-spec {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* CODA */
+      .coda {
+        padding: 120px 0;
+        text-align: center;
+        border-bottom: 1px solid var(--rule);
+        background: linear-gradient(180deg, var(--ink-2) 0%, var(--ink) 100%);
+      }
+      .coda-quote {
+        font-family: "Shippori Mincho", serif;
+        font-size: clamp(24px, 3.4vw, 38px);
+        line-height: 1.65;
+        font-weight: 500;
+        max-width: 860px;
+        margin: 0 auto 30px;
+        letter-spacing: 0.01em;
+      }
+      .coda-quote em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .coda-quote strong {
+        color: var(--paper);
+        font-weight: 700;
+      }
+      .coda-attr {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--paper-mute);
+        font-size: 14px;
+        letter-spacing: 0.2em;
+        display: block;
+      }
+
+      footer {
+        padding: 60px 0 80px;
+        text-align: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--paper-mute);
+        letter-spacing: 0.15em;
+        line-height: 1.8;
+      }
+      footer b {
+        color: var(--gold);
+        font-weight: 600;
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 880px) {
+        .wrap,
+        .wrap-narrow {
+          padding: 0 20px;
+        }
+        section {
+          padding: 60px 0;
+        }
+        .survival,
+        .formula,
+        .callout,
+        .matrix-wrap,
+        .tbl-wrap {
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+        .formula-eq {
+          font-size: 14px;
+          padding: 16px 18px;
+        }
+        .tbl,
+        .matrix-tbl {
+          font-size: 11px;
+        }
+        .tbl th,
+        .tbl td,
+        .matrix-tbl th,
+        .matrix-tbl td {
+          padding: 12px 12px;
+        }
+        .protocol-stack .proto-side,
+        .proto-body {
+          padding: 22px 22px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ═══════════════════════════════════════════════════════════════════
+                                 COVER
+═══════════════════════════════════════════════════════════════════════ -->
+    <div class="cover">
+      <div class="cover-top">
+        <div class="cover-mark">
+          <div><b>VANGUARD</b></div>
+          <div>SYSTEM REDESIGN</div>
+          <div>DOCTRINE TREATISE</div>
+        </div>
+        <div class="cover-edition">
+          A Treatise of Principles<br />
+          Not a Plan<br />
+          <em>Volume Final · Unified</em>
+        </div>
+      </div>
+
+      <div class="cover-center">
+        <div class="cover-eyebrow">A Doctrine, Not a Plan</div>
+        <h1 class="cover-title">vanguard 改良の<br />思想書</h1>
+        <div class="cover-en">The Architecture <em>of Belief</em></div>
+        <p class="cover-tagline">
+          Vol.01 から Vol.04 までの議論、計画書レビュー、未勝利戦と連続性の対話
+          ──
+          これらが残した<strong>思考の地層</strong>を、ひとつの体系として再構成する。これは実装の手順書ではなく、<em>何を信じ、何を疑い、何を残すか</em>を巡る試みである。
+        </p>
+      </div>
+
+      <div class="cover-bottom">
+        <div class="cover-volumes">
+          <b>SOURCES</b><br />
+          Vol.01 馬券の流儀 · Vol.02 運用者のための補論<br />
+          Vol.03 Zone Doctrine (Rev.2) · Vol.04 統合の設計図<br />
+          Plan Review · Maiden &amp; Continuity Dialogues
+        </div>
+        <div class="cover-stamp">DOCTRINE NOT PLAN</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+                            TABLE OF CONTENTS
+═══════════════════════════════════════════════════════════════════════ -->
+    <div class="toc">
+      <div class="wrap">
+        <div class="toc-eyebrow">Table of Contents ─ 思想の体系</div>
+        <h2 class="toc-title">
+          六部・二十四章<em>Six Parts &middot; Twenty-Four Chapters</em>
+        </h2>
+
+        <div class="toc-grid">
+          <div class="toc-part">
+            <div class="toc-part-head">
+              <span class="toc-part-no">PROEM</span>
+              <span class="toc-part-name">序章</span>
+            </div>
+            <div class="toc-part-en">Why a Doctrine, Not a Plan</div>
+            <ul class="toc-items">
+              <li>
+                <span class="sec">§00</span
+                ><span class="name">思想として書く理由</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="toc-part">
+            <div class="toc-part-head">
+              <span class="toc-part-no">PART I</span>
+              <span class="toc-part-name">認識論</span>
+            </div>
+            <div class="toc-part-en">The Epistemology of the Market</div>
+            <ul class="toc-items">
+              <li>
+                <span class="sec">§01</span
+                ><span class="name">市場の三層構造とレンズの思想</span>
+              </li>
+              <li>
+                <span class="sec">§02</span
+                ><span class="name">KL divergence と乖離の解釈</span>
+              </li>
+              <li>
+                <span class="sec">§03</span
+                ><span class="name">競馬の連続性 ─ キャリアの一本の軌跡</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="toc-part">
+            <div class="toc-part-head">
+              <span class="toc-part-no">PART II</span>
+              <span class="toc-part-name">戦略論</span>
+            </div>
+            <div class="toc-part-en">The Doctrine of Tickets</div>
+            <ul class="toc-items">
+              <li>
+                <span class="sec">§04</span
+                ><span class="name">8券種の戦略的役割</span>
+              </li>
+              <li>
+                <span class="sec">§05</span
+                ><span class="name">三派閥と生存確率の構造</span>
+              </li>
+              <li>
+                <span class="sec">§06</span
+                ><span class="name">PAT 準拠と購入様式の思想</span>
+              </li>
+              <li>
+                <span class="sec">§07</span
+                ><span class="name">Protocol A/B/C の動的配分</span>
+              </li>
+              <li>
+                <span class="sec">§08</span
+                ><span class="name">馬単の位置づけ ─ 宙吊りを解く</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="toc-part">
+            <div class="toc-part-head">
+              <span class="toc-part-no">PART III</span>
+              <span class="toc-part-name">学習論</span>
+            </div>
+            <div class="toc-part-en">The Philosophy of Prediction</div>
+            <ul class="toc-items">
+              <li>
+                <span class="sec">§09</span
+                ><span class="name">単一モデルという信念</span>
+              </li>
+              <li>
+                <span class="sec">§10</span
+                ><span class="name">ベテラン暗黙知の特徴量化</span>
+              </li>
+              <li>
+                <span class="sec">§11</span
+                ><span class="name">Ensemble の構造的多様性</span>
+              </li>
+              <li>
+                <span class="sec">§12</span
+                ><span class="name">キャリブレーションの哲学</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="toc-part">
+            <div class="toc-part-head">
+              <span class="toc-part-no">PART IV</span>
+              <span class="toc-part-name">規律論</span>
+            </div>
+            <div class="toc-part-en">The Discipline of Sizing</div>
+            <ul class="toc-items">
+              <li>
+                <span class="sec">§13</span
+                ><span class="name">期待値という基準</span>
+              </li>
+              <li>
+                <span class="sec">§14</span
+                ><span class="name">Kelly 基準と ¼ Kelly</span>
+              </li>
+              <li>
+                <span class="sec">§15</span
+                ><span class="name">破産確率と σ の管理</span>
+              </li>
+              <li>
+                <span class="sec">§16</span
+                ><span class="name">レース選別の規律</span>
+              </li>
+              <li>
+                <span class="sec">§17</span
+                ><span class="name">警戒シグナルの責務分離</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="toc-part">
+            <div class="toc-part-head">
+              <span class="toc-part-no">PART V</span>
+              <span class="toc-part-name">統合論</span>
+            </div>
+            <div class="toc-part-en">The Reconciliation</div>
+            <ul class="toc-items">
+              <li>
+                <span class="sec">§18</span
+                ><span class="name">Optuna 正本との対立構造</span>
+              </li>
+              <li>
+                <span class="sec">§19</span
+                ><span class="name">制約注入の哲学</span>
+              </li>
+              <li>
+                <span class="sec">§20</span
+                ><span class="name">三トラックの責務分離</span>
+              </li>
+              <li>
+                <span class="sec">§21</span
+                ><span class="name">仲裁者という問題</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="toc-part" style="grid-column: 1/-1">
+            <div class="toc-part-head">
+              <span class="toc-part-no">PART VI</span>
+              <span class="toc-part-name">運用論</span>
+            </div>
+            <div class="toc-part-en">The Operational Wisdom &middot; Coda</div>
+            <ul
+              class="toc-items"
+              style="
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0 60px;
+              "
+            >
+              <li>
+                <span class="sec">§22</span
+                ><span class="name">ステージゲートの哲学</span>
+              </li>
+              <li>
+                <span class="sec">§23</span
+                ><span class="name">思想の劣化を防ぐ仕組み</span>
+              </li>
+              <li>
+                <span class="sec">§24</span
+                ><span class="name">未解決の論点 ─ Open Questions</span>
+              </li>
+              <li>
+                <span class="sec">CODA</span
+                ><span class="name">何を信じ、何を疑い、何を残すか</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+                               PROEM 序章
+═══════════════════════════════════════════════════════════════════════ -->
+    <section>
+      <div class="wrap">
+        <div class="section-frame">
+          <span class="sec-no">PROEM</span>
+          <span class="sec-tag">§00 ─ Why a Doctrine, Not a Plan</span>
+        </div>
+        <h2 class="section-title">
+          思想として書く理由<em>To Outlive the Plan</em>
+        </h2>
+
+        <p class="lead large">
+          本書はvanguard
+          の改良<strong>計画書ではない</strong>。計画はその時点での最善の手順を記述するが、現実が変われば古びる。<em
+            >思想は時間を生き延びる</em
+          >
+          ──
+          どの計画も、その底にある信念に基づいて立てられる。本書はその信念の方を、できるだけ明示的に書き残す試みである。
+        </p>
+
+        <div class="epigraph">
+          Plans are nothing; <em>planning is everything</em>.<br />
+          But behind every plan lies a doctrine, and the doctrine outlives the
+          plan.
+          <div class="epigraph-attr">— A working principle —</div>
+        </div>
+
+        <h3 class="sub-h">四つの基底原理<em>Four Foundational Tenets</em></h3>
+
+        <p class="prose">
+          vanguard
+          の改良を貫く思想は、突き詰めれば四つの基底原理に還元できる。これらは個別の技法ではなく、技法を選び・組み合わせ・場合によっては棄却する時の<strong>判断軸</strong>として機能する。本書のあらゆる議論は、最終的にこの四つに対応している。
+        </p>
+
+        <div class="tenets">
+          <div class="tenet">
+            <div class="tenet-num">i</div>
+            <div class="tenet-name">市場は均質ではない</div>
+            <div class="tenet-en">The Market is Stratified</div>
+            <div class="tenet-body">
+              人気帯ごとに参加者・情報構造・効率性が異なる。<strong>同じ予測でも観測される場所で意味が変わる</strong>。これが
+              Zone Doctrine の根底にある認識論である。
+            </div>
+          </div>
+          <div class="tenet">
+            <div class="tenet-num">ii</div>
+            <div class="tenet-name">競馬は連続している</div>
+            <div class="tenet-en">Racing is a Continuum</div>
+            <div class="tenet-body">
+              新馬から重賞まで、馬は一本の軌跡を歩む。クラスは分断ではなく観測量の違いに過ぎない。<strong>分離するのは特徴空間が断絶した時だけ</strong>。
+            </div>
+          </div>
+          <div class="tenet">
+            <div class="tenet-num">iii</div>
+            <div class="tenet-name">σ は α より重い</div>
+            <div class="tenet-en">Sigma Outweighs Alpha</div>
+            <div class="tenet-body">
+              期待リターンμを高める努力と同じくらい、分散σを下げる努力をする。<strong
+                >破産確率 P(ruin) ∝ exp(−2μB/σ²) は分散に支配される</strong
+              >。生存が前提、収益はその後。
+            </div>
+          </div>
+          <div class="tenet">
+            <div class="tenet-num">iv</div>
+            <div class="tenet-name">思想と数値を戦わせる</div>
+            <div class="tenet-en">Force a Duel of Doctrine and Data</div>
+            <div class="tenet-body">
+              「数値で勝つ」と「思想として正しい」を別の場所で並走させてはならない。<strong>同じ目的関数の上で戦わせる</strong>。これが
+              Optuna 制約注入の哲学である。
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          この体系の構造<em>The Structure of This Treatise</em>
+        </h3>
+
+        <p class="prose">
+          本書は六部からなる。<strong>第一部「認識論」</strong>は、市場をどう見るかという思想の土台を据える。<strong>第二部「戦略論」</strong>は、何を買い何を買わないかを決める。<strong>第三部「学習論」</strong>は、予測モデルがどう振る舞うべきかを規定する。<strong>第四部「規律論」</strong>は、賭額決定と運用上の自制を設計する。<strong>第五部「統合論」</strong>は、これらの思想を既存システム(Optuna
+          正本)とどう和解させるかを論じる。<strong>第六部「運用論」</strong>は、思想を時間に対して保持し続けるための仕組みを描く。
+        </p>
+
+        <p class="prose">
+          重要な留保がある。本書は<em>網羅的</em>であろうとするが、<em>完全</em>ではあり得ない。実装で初めて露呈する問題はあるし、市場の構造が変われば思想も改訂される。<strong
+            >Vol.03 が Rev.2
+            へと書き換えられたように、本書もまた仮の体系である</strong
+          >。だが仮であっても、明示的に書かれることで、次の改訂は前進になる。書かれないままだと、改良は同じ過ちを繰り返す。
+        </p>
+
+        <div class="callout">
+          <div class="callout-label">Reading This Treatise</div>
+          <div class="callout-body">
+            各章は独立して読めるが、<em>第一部の認識論を理解せずに第五部の統合論を読んでも、なぜそうあるべきかが見えない</em>。順序を守って読むことを推奨する。実装の参照を急ぐ場合は、各章末の
+            <strong>「思想の実装含意」</strong>
+            ボックスを拾い読みすることで、コードに直結する含意を抽出できる。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+                          PART I ─ 認識論
+═══════════════════════════════════════════════════════════════════════ -->
+    <div class="part-divider">
+      <div class="part-roman">I</div>
+      <div class="part-tag">— Part One —</div>
+      <h2 class="part-name">認識論</h2>
+      <div class="part-en">The Epistemology of the Market</div>
+      <p class="part-tagline">
+        予測を立てる前に、<em>市場をどう見るか</em>を決めなければならない。市場は単一の効率的マシンではない。それは<strong>三層の異なる市場が同じレースの同じ瞬間に存在する</strong>異質な構造体である。本部では
+        Zone Doctrine、KL
+        の意味論、そして馬のキャリアを貫く連続性という認識論を構築する。
+      </p>
+    </div>
+
+    <!-- §01 市場の三層構造 -->
+    <section>
+      <div class="wrap">
+        <div class="section-frame">
+          <span class="sec-no">§ 01</span>
+          <span class="sec-tag">PART I ─ EPISTEMOLOGY</span>
+        </div>
+        <h2 class="section-title">
+          市場の三層構造とレンズの思想<em>Three Markets, One Race</em>
+        </h2>
+
+        <p class="lead">
+          馬券市場を「ひとつの効率的市場」と考えるのは誤りである。1番人気と15番人気は、<strong>同じレースの同じ瞬間に存在する別の市場</strong>として振る舞う。参加者の構成、情報の流れ方、価格形成のメカニズムが層ごとに異なり、それぞれに固有のミクロ構造を持つ。<em
+            >この三層を区別せずに同じ確率モデルで扱おうとするから、ensemble
+            が機能不全に陥る</em
+          >。
+        </p>
+
+        <h3 class="sub-h">
+          Zone は「賭ける場所」ではなく「見るためのレンズ」<em
+            >Zones as Lenses, Not Battlegrounds</em
+          >
+        </h3>
+
+        <p class="prose">
+          Vol.03 初版で「Zone B が主戦場」と書いた瞬間に、それは誤読を呼んだ ──
+          「Zone B
+          にしか賭けないのか?」と。これは<strong>レンズと戦場の混同</strong>である。Zoneは賭ける場所ではなく、市場を解像度高く<em>見るためのフィルタ</em>であり、同じ予測結果でも観測される
+          Zone によって意味が変わるのである。
+        </p>
+
+        <p class="prose">
+          この訂正は単なる用語修正ではない。思想全体の構造を変える。vanguard
+          は<em>全 Zone の馬を予測する</em> ── そして Zone
+          別に予測の<strong>意味と行動指針が変わる</strong>。本命を予測しないのではない。本命の予測結果に対しては「市場が織り込み済みであろうから、過度な信頼は禁物」というレンズを通して見るのである。
+        </p>
+
+        <h3 class="sub-h">
+          Rev.2: rank_ratio による定義の再構築<em>From Absolute to Relative</em>
+        </h3>
+
+        <p class="prose">
+          初版では Zone A = 1〜3番人気、B = 4〜8番人気、C =
+          9番以下と<strong>絶対人気</strong>で定義した。だがこれは出走頭数の違いを無視している。8頭立てには「9番人気以下」が存在せず、18頭立てでは
+          Zone A が全体の17%、Zone B が28%、Zone C
+          が55%と分布が大きく偏る。この歪みは Zone シェア制約を破綻させる。
+        </p>
+
+        <div class="two-col">
+          <div class="diff old">
+            <div class="diff-head">
+              <div class="diff-tag old">INITIAL ─ Vol.03 初版</div>
+              <div class="diff-name">絶対人気による Zone 定義</div>
+            </div>
+            <div class="diff-body">
+              popularity
+              の絶対値で固定する単純な定義。直感的だが、出走頭数の違いを反映しない。
+              <div
+                class="formula"
+                style="
+                  margin: 14px 0 0;
+                  padding: 14px 16px;
+                  border-left-width: 2px;
+                "
+              >
+                <div
+                  class="formula-eq"
+                  style="
+                    text-align: left;
+                    padding: 0;
+                    border: none;
+                    font-size: 13px;
+                    margin: 0;
+                  "
+                >
+                  <span class="var">Zone A</span>: popularity ∈ [1, 3]<br />
+                  <span class="var">Zone B</span>: popularity ∈ [4, 8]<br />
+                  <span class="var">Zone C</span>: popularity ≥ 9
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="diff new">
+            <div class="diff-head">
+              <div class="diff-tag new">REVISED ─ Rev.2</div>
+              <div class="diff-name">rank_ratio による正規化定義</div>
+            </div>
+            <div class="diff-body">
+              rank を頭数で正規化した
+              <code>rank_ratio</code> で再定義。頭数によらず安定した境界。
+              <div
+                class="formula"
+                style="
+                  margin: 14px 0 0;
+                  padding: 14px 16px;
+                  border-left-width: 2px;
+                  background: var(--ink);
+                "
+              >
+                <div
+                  class="formula-eq"
+                  style="
+                    text-align: left;
+                    padding: 0;
+                    border: none;
+                    font-size: 13px;
+                    margin: 0;
+                  "
+                >
+                  <span class="var">rank_ratio = popularity / n_horses</span
+                  ><br /><br />
+                  <span class="var">Zone A</span>: rank_ratio ≤ 0.25<br />
+                  <span class="var">Zone B</span>: 0.25 &lt; rank_ratio ≤
+                  0.60<br />
+                  <span class="var">Zone C</span>: rank_ratio &gt; 0.60
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          三つの Zone の本質的差異<em>What Each Zone Truly Is</em>
+        </h3>
+
+        <p class="prose">
+          Zone
+          を理解するとは、<em>参加者・情報・価格形成・モデルの優位性</em>という4つの次元で各層を捉えることである。これは券種選択や賭額決定の全ての前提となる。以下、各
+          Zone の本質を整理する。
+        </p>
+
+        <div class="three-col">
+          <div class="zc a">
+            <div class="zc-head">
+              <div class="zc-tag a">ZONE A ─ HIGH EFFICIENCY</div>
+              <div class="zc-name">本命ゾーン</div>
+              <div class="zc-en">
+                The Efficient Tier &middot; rank_ratio ≤ 0.25
+              </div>
+              <div class="zc-stat">
+                <div class="zc-stat-cell">
+                  <div class="lbl">市場効率</div>
+                  <div class="val turf">高</div>
+                </div>
+                <div class="zc-stat-cell">
+                  <div class="lbl">エッジ</div>
+                  <div class="val">小</div>
+                </div>
+              </div>
+            </div>
+            <div class="zc-body">
+              <p>
+                <strong>参加者:</strong>
+                大衆・専門家・プロ予想家・ファンド資金が集中する層。取引量も最大で、価格形成は最も速く正確に行われる。
+              </p>
+              <p>
+                <strong>情報構造:</strong>
+                共有・<em>市場で織り込み済み</em>。重要な情報は早期に価格に反映される。<strong>わずかな過剰人気バイアス</strong>(favorite-longshot
+                bias)は残るが、構造的優位性はほぼゼロに近い。
+              </p>
+              <p>
+                <strong>vanguard での扱い:</strong>
+                確率の<strong>絶対値</strong>として信頼する。単複の<em>資金保全</em>に使い、Zone
+                B での攻めを支える土台にする。
+              </p>
+            </div>
+          </div>
+
+          <div class="zc b">
+            <div class="zc-head">
+              <div class="zc-tag b">ZONE B ─ ASYMMETRIC</div>
+              <div class="zc-name">中穴ゾーン</div>
+              <div class="zc-en">
+                The Asymmetric Tier &middot; 0.25 &lt; rr ≤ 0.60
+              </div>
+              <div class="zc-stat">
+                <div class="zc-stat-cell">
+                  <div class="lbl">市場効率</div>
+                  <div class="val gold">中</div>
+                </div>
+                <div class="zc-stat-cell">
+                  <div class="lbl">エッジ</div>
+                  <div class="val gold">最大</div>
+                </div>
+              </div>
+            </div>
+            <div class="zc-body">
+              <p>
+                <strong>参加者:</strong>
+                中級者・コアファン・データ派・直感派が混在し、それぞれが異なる解釈を価格に反映させる。
+              </p>
+              <p>
+                <strong>情報構造:</strong>
+                <em>非対称・解釈が分散</em
+                >。同じデータに対し異なる結論が並存する。市場の「迷い」が価格に乗るため、<strong>歪みが最大</strong>になる帯域である。
+              </p>
+              <p>
+                <strong>vanguard での扱い:</strong>
+                確率と市場の<em>乖離(KL)</em>を取りに行く<strong>超過収益の主源泉</strong>。馬連・三連複の軸候補として最有力の馬がここに分布する。
+              </p>
+            </div>
+          </div>
+
+          <div class="zc c">
+            <div class="zc-head">
+              <div class="zc-tag c">ZONE C ─ HEAVY TAIL</div>
+              <div class="zc-name">大穴ゾーン</div>
+              <div class="zc-en">
+                The Tail Tier &middot; rank_ratio &gt; 0.60
+              </div>
+              <div class="zc-stat">
+                <div class="zc-stat-cell">
+                  <div class="lbl">市場効率</div>
+                  <div class="val wine">低</div>
+                </div>
+                <div class="zc-stat-cell">
+                  <div class="lbl">エッジ</div>
+                  <div class="val wine">理論あり</div>
+                </div>
+              </div>
+            </div>
+            <div class="zc-body">
+              <p>
+                <strong>参加者:</strong>
+                少数の穴党・趣味的買い・偶然の買い目集中。取引量が薄く、構造的に過小評価されやすい。
+              </p>
+              <p>
+                <strong>情報構造:</strong>
+                <em>無視・低取引量</em
+                >。市場参加者数が少なく、サンプル不足のためノイズと実エッジの区別が困難。<strong
+                  >longshot bias により構造的にやや高オッズ</strong
+                >。
+              </p>
+              <p>
+                <strong>vanguard での扱い:</strong>
+                条件揃った時のみ<em>夢枠で少額</em>。1日12レース中、買えるのは0〜2レースに限定する。検出には長期サンプルが要る。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          三つの市場ミクロ構造仮説<em>Three Microstructure Hypotheses</em>
+        </h3>
+
+        <p class="prose">
+          なぜ Zone B
+          に歪みが集中するのか。これは経験則だけでなく、<strong>市場ミクロ構造論</strong>から説明できる三つの仮説に支えられている。
+        </p>
+
+        <p class="prose">
+          <strong>仮説1 ─ 情報の非対称性:</strong> Zone A
+          は専門家と大衆の合意が形成される領域で、価格は速やかに収束する。Zone C
+          は誰も真剣に評価しないため価格形成自体が薄い。Zone B
+          は「専門家の評価が分かれる」「データが解釈に依存する」領域で、価格に解釈の幅が反映される。情報非対称性が最大化されるのはこの中間層である。
+        </p>
+
+        <p class="prose">
+          <strong>仮説2 ─ favorite-longshot bias:</strong>
+          行動経済学的に、人間は確率の低い事象を過大評価する傾向がある(プロスペクト理論)。これにより大穴(Zone
+          C)はわずかに過剰評価される一方、本命(Zone
+          A)はわずかに過小評価される。Zone B
+          はこの両方のバイアスから比較的自由で、構造的な歪みが少ない代わりに<em>解釈の歪み</em>が大きい。
+        </p>
+
+        <p class="prose">
+          <strong>仮説3 ─ 取引量とサンプル収束:</strong>
+          統計的優位性を検出するには十分なサンプル数が必要である。Zone A
+          は取引量と的中数が両方多く、市場が自己修正する。Zone C
+          は的中数が極端に少なく、サンプル収束に数年を要する。Zone B
+          は取引量・的中数ともに中庸で、<strong
+            >walk-forward 検証で1年あれば優位性が検出できる</strong
+          >唯一の領域である。
+        </p>
+
+        <div class="callout">
+          <div class="callout-label">Implication ─ 思想の実装含意</div>
+          <div class="callout-body">
+            Zone は <code>features.py</code> 上で
+            <code>rank_ratio = popularity / n_horses</code>
+            として計算される派生特徴量である。これを<em>モデルへの入力</em>として直接使うのではなく、<strong
+              >Portfolio 層での解釈フィルタ</strong
+            >として使う。Layer1 の予測確率は全 Zone
+            共通の関数だが、得られた確率を <code>EV</code> 計算と Kelly sizing
+            に通す段階で、Zone 別の閾値が適用される。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- §02 KL divergence -->
+    <section>
+      <div class="wrap">
+        <div class="section-frame">
+          <span class="sec-no">§ 02</span>
+          <span class="sec-tag">PART I ─ EPISTEMOLOGY</span>
+        </div>
+        <h2 class="section-title">
+          KL divergence と乖離の解釈<em>The Semantics of Divergence</em>
+        </h2>
+
+        <p class="lead">
+          モデル予測 <code>p_model</code> と市場 implied probability
+          <code>p_market</code> のズレ ── KL divergence ──
+          はそれ自体ではエッジを意味しない。<strong>「ズレた原因」がモデル側か市場側かで、取るべき行動が180度変わる</strong>。同じ数値でも、Zone
+          A で観測すれば赤信号、Zone B では青信号、Zone C
+          では黄信号。<em>これを混同するのが自動売買が破滅する最も多いパターン</em>である。
+        </p>
+
+        <h3 class="sub-h">signed KL の導入<em>Why Direction Matters</em></h3>
+
+        <p class="prose">
+          古典的な KL divergence
+          は常に非負であり、ズレの<strong>大きさ</strong>しか測らない。だが運用には方向が必要である
+          ──
+          モデルが市場より<em>強気</em>なのか、<em>弱気</em>なのか。これを保持するのが
+          signed KL である。
+        </p>
+
+        <div class="formula">
+          <span class="formula-label">Formula ─ Signed Divergence</span>
+          <div class="formula-name">符号付き KL divergence</div>
+          <div class="formula-eq">
+            <span class="var">signed_kl(h)</span>
+            <span class="op">=</span> sign<span class="small">(</span
+            ><span class="var"
+              >p<sub>model</sub>(h) − p<sub>market</sub>(h)</span
+            ><span class="small">)</span> <span class="op">×</span> |<span
+              class="var"
+              >KL</span
+            >|
+          </div>
+          <div class="formula-explain">
+            正の signed_kl
+            はモデルがその馬を市場より高く評価していることを、負は逆を意味する。<code
+              >|signed_kl|</code
+            >
+            は乖離の<strong>大きさ</strong>、符号は乖離の<strong>方向</strong>を運ぶ。この2つを保持することで、Zone
+            別解釈マトリクスが意味を持つ。
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          六マスの解釈マトリクス<em>Six-Cell Interpretation Matrix</em>
+        </h3>
+
+        <p class="prose">
+          Zone(3層)× signed_KL の方向(2軸)=
+          6マス。それぞれに異なる行動指針を割り当てる。<strong
+            >「buy / warn / skip」の3ラベルだけでは粗すぎる</strong
+          >
+          ── 同じ「buy」でも Zone B と Zone C で賭けるべき額は違う。Rev.2
+          では各マスに<em>連続的な bet_size スケーリング</em>を導入した。
+        </p>
+
+        <div class="matrix-wrap">
+          <table class="matrix-tbl">
+            <thead>
+              <tr>
+                <th>観測される現象</th>
+                <th class="zone-a">Zone A (rank_ratio ≤ 0.25)</th>
+                <th class="zone-b">Zone B (0.25 &lt; rr ≤ 0.60)</th>
+                <th class="zone-c">Zone C (rank_ratio &gt; 0.60)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="label">
+                  モデル ≫ 市場<br /><span
+                    style="
+                      color: var(--paper-mute);
+                      font-weight: 400;
+                      font-size: 11px;
+                    "
+                    >大きな正の signed_KL</span
+                  >
+                </td>
+                <td>
+                  <span class="action-pill warn">WARN ─ 0.3× sizing</span>
+                  <strong>モデル欠陥の疑い。</strong>Zone A は市場効率が高く、KL
+                  が大きい=情報の見落とし可能性。<code
+                    >signed_kl &gt; θ_high</code
+                  >
+                  なら強制 skip。
+                  <span class="action-formula"
+                    >size = base × 0.3 × min(1, θ_high / |kl|)</span
+                  >
+                </td>
+                <td>
+                  <span class="action-pill buy-full">BUY ─ 1.0× sizing</span>
+                  <strong>真のエッジ。</strong>vanguard の主源泉。KL
+                  に比例して厚張り。<em>¼ Kelly が標準、最大 ½ Kelly まで</em>。
+                  <span class="action-formula"
+                    >size = base × min(2.0, 1 + γ·signed_kl)</span
+                  >
+                </td>
+                <td>
+                  <span class="action-pill buy-half">DREAM ─ 0.25× sizing</span>
+                  ノイズ vs
+                  エッジの判別困難。<em>夢枠として少額</em>。複数件揃った時だけ
+                  bet_size を 0.5× まで上げる。
+                  <span class="action-formula"
+                    >size = base × 0.25 × n_positive_signals</span
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td class="label">
+                  モデル ≪ 市場<br /><span
+                    style="
+                      color: var(--paper-mute);
+                      font-weight: 400;
+                      font-size: 11px;
+                    "
+                    >大きな負の signed_KL</span
+                  >
+                </td>
+                <td>
+                  <span class="action-pill skip">TRUST MARKET</span>
+                  市場が織り込む情報をモデルが拾えていない。<strong>軸にしない、相手にもしない</strong>。Zone
+                  A での市場優位は構造的に正しい。
+                  <span class="action-formula">size = 0</span>
+                </td>
+                <td>
+                  <span class="action-pill danger">AVOID</span>
+                  市場が積極的に押す。<strong>調教師談話・馬体異変などモデルが鈍感な特徴量</strong>を疑う。反対方向の乖離は無視する方が安全。
+                  <span class="action-formula">size = 0</span>
+                </td>
+                <td>
+                  <span class="action-pill skip">SPURIOUS</span>
+                  大衆の偶発的買い目集中。本質的にエッジなし。完全無視。
+                  <span class="action-formula">size = 0</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="label">
+                  予測 ≈ 市場<br /><span
+                    style="
+                      color: var(--paper-mute);
+                      font-weight: 400;
+                      font-size: 11px;
+                    "
+                    >|signed_KL| 小</span
+                  >
+                </td>
+                <td>
+                  <span class="action-pill buy-half">HOLD ─ 0.5× sizing</span>
+                  効率的価格。<em>単複の資金保全</em>として薄く張る。EV しきい値
+                  1.02 を超えれば baseline の半分で。
+                  <span class="action-formula"
+                    >size = base × 0.5 if EV ≥ θ_A</span
+                  >
+                </td>
+                <td>
+                  <span class="action-pill skip">NO EDGE</span>
+                  このZoneでも乖離が無ければ無意味。スキップ。
+                  <span class="action-formula">size = 0</span>
+                </td>
+                <td>
+                  <span class="action-pill skip">IGNORE</span>
+                  買う理由なし。
+                  <span class="action-formula">size = 0</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-h">
+          最も重要な行 ─ Zone A での過剰乖離は罠<em>The Warn Cell</em>
+        </h3>
+
+        <p class="prose">
+          この6マスの中で<strong
+            >運用上最も危険なのが Zone A × モデル ≫ 市場</strong
+          >のマスである。直感的には「市場より自分のモデルが高く評価する人気馬」は「美味しいエッジ」に見える。だがこれは罠である理由がある。
+        </p>
+
+        <p class="prose">
+          Zone A
+          は<em>市場効率が最も高い</em>領域である。大衆・専門家・ファンド全員が情報を投入して価格が形成される。そこで「自分のモデルだけが市場より強気」という現象は、<strong>市場全員が見ているがモデルが見落としている情報</strong>がある可能性が高い。馬体重の異変、調教師談話、騎手の隠れた事情
+          ── これらをモデルが拾えていない時、KL
+          は大きく出るが、それは<em>モデルの欠陥のシグナル</em>であってエッジではない。
+        </p>
+
+        <p class="prose">
+          逆張りで美味しそうに見えるが、それは罠だ。<strong
+            >市場が下手な領域でだけ、市場と争う</strong
+          >
+          ── これが本書の認識論の核心である。
+        </p>
+
+        <div class="callout warn">
+          <div class="callout-label">Counter-Intuitive Rule</div>
+          <div class="callout-body">
+            <strong
+              >Zone A で大きな正の signed_KL
+              を観測したら、その馬は買わないだけでなく、相手選びでも軸候補から外す。</strong
+            >これは見たことのある正しさを<em>諦める</em>規律であり、自分のモデルへの信仰を相対化する規律でもある。エッジに見えるものすべてを取りに行く者は、市場の「未知の情報」によって少しずつ削られていく。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- §03 競馬の連続性 -->
+    <section>
+      <div class="wrap">
+        <div class="section-frame">
+          <span class="sec-no">§ 03</span>
+          <span class="sec-tag">PART I ─ EPISTEMOLOGY</span>
+        </div>
+        <h2 class="section-title">
+          競馬の連続性 ─ キャリアの一本の軌跡<em>Racing as a Continuum</em>
+        </h2>
+
+        <p class="lead">
+          競馬を「クラス別の異なるドメイン」と見るのは構造的な誤認である。一頭の馬は<strong>新馬戦から重賞まで、一本の連続的なキャリア軌跡</strong>を歩む。新馬・未勝利・条件戦・重賞は別の<em>クラス</em>ではあるが、別の<em>ドメイン</em>ではない。同じ馬の能力という潜在変数を、観測量の異なる時点で推定しているに過ぎない。
+        </p>
+
+        <div class="epigraph">
+          新馬と重賞は別の世界ではない。<em>同じ世界の、観測量が異なる時点</em>である。<br />
+          モデルを分けるのは特徴空間が断絶した時だけで、分布が違うからではない。
+          <div class="epigraph-attr">— A guiding principle —</div>
+        </div>
+
+        <h3 class="sub-h">キャリアの軌跡<em>The Trajectory</em></h3>
+
+        <p class="prose">一頭の競走馬は通常、以下の軌跡を辿る:</p>
+
+        <p
+          class="prose"
+          style="
+            font-family: &quot;JetBrains Mono&quot;, monospace;
+            font-size: 14px;
+            text-align: center;
+            background: var(--ink-2);
+            padding: 24px 20px;
+            border-left: 3px solid var(--gold);
+            color: var(--paper);
+          "
+        >
+          新馬戦 → 未勝利戦(0〜複数回) → 1勝クラス → 2勝 → 3勝 → OP → 重賞(G3 →
+          G2 → G1)
+        </p>
+
+        <p class="prose">
+          この軌跡を貫いているのは<strong>同じ馬の能力</strong>という潜在変数である。3勝クラスで好走する馬は、過去に未勝利戦を勝ち上がった同じ馬である。能力は突然変異するのではなく、観測機会を通じて<em>少しずつ明らかになっていく</em>。
+        </p>
+
+        <p class="prose">
+          これは予測モデル設計に決定的な含意を持つ。クラスごとに別モデルを切り替える設計は、<em>同じ馬の能力を、別モデルで別個に推定し直す</em>ことを意味する。これは原理的に非効率である。3勝クラスで観測された能力は、その馬が未勝利時代にも持っていた能力なのだから、両者は同じ予測の対象であるべきだ。
+        </p>
+
+        <h3 class="sub-h">
+          「データがない」は別ドメインではない ─ コールドスタート問題<em
+            >The Cold-Start Reframe</em
+          >
+        </h3>
+
+        <p class="prose">
+          初版で新馬戦・未勝利戦を「特徴空間が断絶している」として独立モジュール(Track
+          D)に分離する案を出した。これは<strong>誤った診断</strong>であった。正しい診断は「特徴空間の断絶ではなく、特徴の観測量の不足」である。
+        </p>
+
+        <p class="prose">
+          この再診断は重要である。なぜなら、観測量の不足は<strong>コールドスタート問題</strong>という、機械学習で既に体系化された問題類型に属するからだ。推薦システムにおける新規ユーザー、信用スコアリングにおける新規借り手、医薬開発における
+          Phase 1 試験 ── これらと同じ問題構造を持つ。
+        </p>
+
+        <p class="prose">
+          コールドスタートに対する解は確立されている:
+          <em
+            >側面情報(side
+            information)を事前分布として使い、観測データが蓄積されるにつれて事後分布を更新する</em
+          >。新馬戦では血統・厩舎・調教が側面情報、レース結果が観測データである。
+        </p>
+
+        <div class="two-col">
+          <div class="diff old">
+            <div class="diff-head">
+              <div class="diff-tag old">MISDIAGNOSIS ─ Track D 分離案</div>
+              <div class="diff-name">「特徴空間の断絶」と見なす</div>
+            </div>
+            <div class="diff-body">
+              新馬戦は過去走データが存在しないため、別ドメインとして<em>独立した未勝利モデル</em>が必要、と判断した。
+              <br /><br />
+              <strong>問題点:</strong>
+              モデルが2つになり、運用負荷が倍。同じ馬の能力を別モデルで別個に推定する非効率。クラスを跨いだ転移学習の利益を失う。
+            </div>
+          </div>
+          <div class="diff new">
+            <div class="diff-head">
+              <div class="diff-tag new">REFRAME ─ コールドスタート問題</div>
+              <div class="diff-name">同じドメインの観測量不足と見なす</div>
+            </div>
+            <div class="diff-body">
+              単一モデルが<em>キャリア段階</em>を特徴量として受け取り、過去走特徴は
+              NaN として LightGBM のネイティブな欠損処理に任せる。
+              <br /><br />
+              <strong>含意:</strong>
+              モデルは1つで済む。データが集まるほど予測が改善するという自然な学習プロセス。クラスの壁は<em>クラス調整済みスピード指数</em>のような相対指標で吸収。
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          キャリア段階を特徴量化する<em>Career Stage as a Feature</em>
+        </h3>
+
+        <p class="prose">
+          連続性を尊重するモデルは、以下のような特徴量設計を持つ。これらは新馬戦から重賞まで同一の意味で利用可能である。
+        </p>
+
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>特徴量カテゴリ</th>
+                <th>具体例</th>
+                <th>新馬戦での扱い</th>
+                <th>重賞での扱い</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="label">キャリア段階</td>
+                <td>
+                  <code>n_races_run</code>(出走回数)<br /><code
+                    >career_stage</code
+                  >(debut/early/established/veteran)<br /><code>age_months</code
+                  >(月齢)
+                </td>
+                <td>n_races_run = 0、age_months から成長段階を推定</td>
+                <td>n_races_run = 10〜30、established / veteran</td>
+              </tr>
+              <tr>
+                <td class="label">血統(常に利用可)</td>
+                <td>
+                  <code>sire_win_rate_dist</code>(父の距離別勝率)<br /><code
+                    >dam_line_aptitude</code
+                  >(母系適性)<br /><code>inbreeding_coefficient</code>
+                </td>
+                <td><strong>主要シグナル</strong>。観測データの代わり</td>
+                <td>補助シグナル。実績の参考</td>
+              </tr>
+              <tr>
+                <td class="label">関係者(常に利用可)</td>
+                <td>
+                  <code>trainer_maiden_winrate</code><br /><code
+                    >jockey_x_trainer_synergy</code
+                  ><br /><code>stable_g1_history</code>
+                </td>
+                <td>厩舎の新馬勝率が強力なシグナル</td>
+                <td>重賞は厩舎の重賞実績が効く</td>
+              </tr>
+              <tr>
+                <td class="label">調教(常に利用可)</td>
+                <td>
+                  <code>workout_last_furlong</code><br /><code
+                    >workout_pattern_match</code
+                  >
+                </td>
+                <td>唯一の能力参照源</td>
+                <td>状態確認の補助</td>
+              </tr>
+              <tr>
+                <td class="label">過去走(条件付き)</td>
+                <td>
+                  <code>past_3f_rank</code>(上り3F順位)<br /><code
+                    >past_class_adjusted_speed</code
+                  ><br /><code>trouble_proxy_score</code>
+                </td>
+                <td><em>NaN</em>(LightGBM が分岐条件として処理)</td>
+                <td><strong>主要シグナル</strong></td>
+              </tr>
+              <tr>
+                <td class="label">相対指標(クラス調整)</td>
+                <td>
+                  <code>speed_figure_class_adj</code><br /><code
+                    >finishing_time_vs_class_avg</code
+                  ><br /><code>rank_ratio_in_race</code>
+                </td>
+                <td>クラス基準が低めに調整</td>
+                <td>クラス基準が高めに調整</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-h">
+          クラスの壁 ─ 唯一の非連続<em>The Only Discontinuity</em>
+        </h3>
+
+        <p class="prose">
+          連続性原理にも一つの真の非連続が存在する:
+          <strong>クラスの壁による相手レベルの変化</strong
+          >である。未勝利戦の上位馬と3勝クラスの上位馬は、同じ「1着」でも意味が違う。前者は平均的な馬の集団で勝ったのに対し、後者は強い馬の集団で勝った。
+        </p>
+
+        <p class="prose">
+          この非連続は「別モデルで対処」するのではなく、<strong>相対的な強さの指標</strong>を特徴量に組み込むことで吸収する。レースタイムの絶対値ではなく、そのクラスの平均からの偏差を使う。スピード指数ではなく、クラス調整済みスピード指数を使う。これはチェスのレーティングシステムと同じ発想
+          ──
+          同じ尺度で全クラスの馬を評価し、クラスの違いはその尺度の分布として表現する。
+        </p>
+
+        <div class="callout">
+          <div class="callout-label">Implication ─ 思想の実装含意</div>
+          <div class="callout-body">
+            単一の Layer1 モデルが全クラスを予測する。<code>race_class</code> や
+            <code>race_type</code>
+            は<em>モデルへの入力特徴量</em>として渡される。クラスごとにモデルを切り替えるのではなく、<strong>クラス情報をモデルに教える</strong>。例外は唯一、特徴空間自体が断絶した場合(例:
+            障害競走 ─ 平地と能力評価軸が別)のみ。 <br /><br />
+            Track D
+            は<em>独立モジュール</em>ではなく、メインモデルへの<strong>血統特徴量とキャリア段階特徴量の追加</strong>として再定義される。これにより
+            Track C の自然な延長となり、運用負荷が大幅に削減される。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+                          PART II ─ 戦略論
+═══════════════════════════════════════════════════════════════════════ -->
+    <div class="part-divider">
+      <div class="part-roman">II</div>
+      <div class="part-tag">— Part Two —</div>
+      <h2 class="part-name">戦略論</h2>
+      <div class="part-en">The Doctrine of Tickets</div>
+      <p class="part-tagline">
+        市場の見方が定まった後、<em>何を買うか</em>を決める。これは券種の選択、買い方の型、賭け手のタイプ、購入様式
+        ──
+        一連の戦略的決定の体系である。本部では8券種の役割、三派閥の生存確率、PAT
+        準拠、Protocol
+        A/B/C、そして<strong>馬単という宙吊りだった券種</strong>の位置づけを論じる。
+      </p>
+    </div>
+
+    <!-- §04 8券種 -->
+    <section>
+      <div class="wrap">
+        <div class="section-frame">
+          <span class="sec-no">§ 04</span>
+          <span class="sec-tag">PART II ─ STRATEGY</span>
+        </div>
+        <h2 class="section-title">
+          8券種の戦略的役割<em>The Eight Instruments</em>
+        </h2>
+
+        <p class="lead">
+          JRA
+          の馬券は<strong>8券種</strong>。それぞれが異なるリスク・リターン特性を持ち、戦略の中で果たす役割も全く違う。重要なのは「どの券種で当てるか」ではなく「<em>どの券種を、どのレースで、どのZoneを取りに行くために使うか</em>」である。8券種を<strong
+            >Defense / Core / Satellite</strong
+          >
+          の三役割に分類し、それぞれの位置づけを明確にする。
+        </p>
+
+        <h3 class="sub-h">
+          控除率という見えない税金<em>The Hidden Tax of Takeout</em>
+        </h3>
+
+        <p class="prose">
+          8券種を語る前に、その<strong>控除率</strong>を見ておく必要がある。JRA
+          は賭け金から券種ごとに一定割合を控除する。これは長期的に賭け手が必ず負ける構造的コストであり、<em>利回りを見ずに投資商品を選ぶようなものではない</em>。
+        </p>
+
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>券種</th>
+                <th class="center">控除率</th>
+                <th class="center">払戻率</th>
+                <th>戦略上の含意</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="label">単勝・複勝</td>
+                <td class="center"><strong>20.0%</strong></td>
+                <td class="center">80.0%</td>
+                <td>
+                  最低控除率。<em>長期回収率で最も有利</em>。守りの中核として使う合理性がある
+                </td>
+              </tr>
+              <tr>
+                <td class="label">枠連・馬連・ワイド</td>
+                <td class="center"><strong>22.5%</strong></td>
+                <td class="center">77.5%</td>
+                <td>
+                  中位控除率。馬連は中核券種としての価値が大、ワイドは保険として優秀
+                </td>
+              </tr>
+              <tr>
+                <td class="label">馬単・三連複</td>
+                <td class="center"><strong>25.0%</strong></td>
+                <td class="center">75.0%</td>
+                <td>
+                  やや高い控除率。<em>予測スキルで上回らないと損</em>。期待値計算が必須
+                </td>
+              </tr>
+              <tr>
+                <td class="label">三連単</td>
+                <td class="center"><strong>27.5%</strong></td>
+                <td class="center">72.5%</td>
+                <td>
+                  最高控除率。<strong>構造化された予測ができる者だけ</strong>に意味がある券種
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-h">三つの役割分類<em>Defense / Core / Satellite</em></h3>
+
+        <p class="prose">
+          8券種を個別に語るのではなく、<em>役割ごとに3つに分類する</em>。これは「ポートフォリオとしての一日」の考え方に直結する。Defense
+          は資金保全、Core は超過収益、Satellite は上振れ枠 ──
+          それぞれが互いに代替しない補完関係にある。
+        </p>
+
+        <div class="three-col">
+          <div class="zc a">
+            <div class="zc-head">
+              <div class="zc-tag a">ROLE ─ DEFENSE</div>
+              <div class="zc-name">生存・検証用</div>
+              <div class="zc-en">Defense Tier</div>
+              <div class="zc-stat">
+                <div class="zc-stat-cell">
+                  <div class="lbl">主な券種</div>
+                  <div class="val turf">複勝・単勝・ワイド</div>
+                </div>
+                <div class="zc-stat-cell">
+                  <div class="lbl">EV しきい値</div>
+                  <div class="val">低</div>
+                </div>
+              </div>
+            </div>
+            <div class="zc-body">
+              <p>
+                <strong>役割:</strong>
+                資金の<em>「守り」</em>。的中率を高く保ち、1日のドローダウンを抑える。Zone
+                A の信頼できる馬に対して使い、Core での攻めを支える土台にする。
+              </p>
+              <p>
+                <strong>使い方:</strong>
+                軸馬への単複併用、ワイドの保険ヒモ、本命の押さえ。控除率が最低の単複を主戦場に。<strong
+                  >EV ≥ 1.02 で買える</strong
+                >(基準が低い)。
+              </p>
+              <p>
+                <strong>vanguard:</strong>
+                検証用としても重要。<em>市場差分の観測ベース</em>として、複勝の的中率を運用全体の校正に使う。
+              </p>
+            </div>
+          </div>
+
+          <div class="zc b">
+            <div class="zc-head">
+              <div class="zc-tag b">ROLE ─ CORE</div>
+              <div class="zc-name">収益主戦場</div>
+              <div class="zc-en">Core Tier</div>
+              <div class="zc-stat">
+                <div class="zc-stat-cell">
+                  <div class="lbl">主な券種</div>
+                  <div class="val gold">馬連・三連複・馬単</div>
+                </div>
+                <div class="zc-stat-cell">
+                  <div class="lbl">EV しきい値</div>
+                  <div class="val gold">中</div>
+                </div>
+              </div>
+            </div>
+            <div class="zc-body">
+              <p>
+                <strong>役割:</strong> <em>「攻め」</em>の主源泉。Zone B
+                の中穴を取りに行く券種群。配当・的中率・点数のバランスが最も取れている領域で、超過収益の大半がここから生まれる。
+              </p>
+              <p>
+                <strong>使い方:</strong>
+                軸1頭ながし、2頭軸ながし、フォーメーション。点数を絞り込み、KL
+                divergence の大きい馬を軸/相手に配置。<strong
+                  >EV ≥ 1.15 を要求</strong
+                >(厳しめに)。
+              </p>
+              <p>
+                <strong>vanguard:</strong>
+                馬連・三連複は同時着順分布の予測精度に強く依存。<em
+                  >PL モデルまたは Gumbel サンプリング</em
+                >が必須の領域。
+              </p>
+            </div>
+          </div>
+
+          <div class="zc c">
+            <div class="zc-head">
+              <div class="zc-tag c">ROLE ─ SATELLITE</div>
+              <div class="zc-name">上振れ枠</div>
+              <div class="zc-en">Satellite Tier</div>
+              <div class="zc-stat">
+                <div class="zc-stat-cell">
+                  <div class="lbl">主な券種</div>
+                  <div class="val wine">三連単・穴ワイド</div>
+                </div>
+                <div class="zc-stat-cell">
+                  <div class="lbl">EV しきい値</div>
+                  <div class="val wine">高</div>
+                </div>
+              </div>
+            </div>
+            <div class="zc-body">
+              <p>
+                <strong>役割:</strong> <em>「夢」</em>枠。Zone C
+                の大穴を、条件揃った時のみ少額で。理論的にエッジはあるが分散が極大化するため、<strong>主戦場にしない</strong>。
+              </p>
+              <p>
+                <strong>使い方:</strong>
+                三連単フォーメーション、ワイド大穴。<em>1日12レース中、買えるのは0〜2レース</em>。<strong
+                  >EV ≥ 1.30 を要求</strong
+                >(極めて厳しく)。
+              </p>
+              <p>
+                <strong>vanguard:</strong>
+                総予算を小さく固定し破産リスクを抑える。<em>1〜2%以内に限定</em>。穴の絞り込みは多シグナル合致(複数特徴量が同方向)で行う。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          8券種の個別位置づけ<em>Instrument-by-Instrument</em>
+        </h3>
+
+        <p class="prose">
+          ここからは各券種の位置づけを個別に整理する。各々が三役割(Defense /
+          Core / Satellite)のどこに属し、どの Zone
+          を取りに行くか、どの局面で使うかを明示する。
+        </p>
+
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>券種</th>
+                <th class="center">控除率</th>
+                <th class="center">役割</th>
+                <th>戦略上の位置づけ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="label">
+                  複勝<br /><span
+                    style="
+                      color: var(--paper-mute);
+                      font-weight: 400;
+                      font-size: 11px;
+                    "
+                    >Place / Top-3</span
+                  >
+                </td>
+                <td class="center">20%</td>
+                <td class="center"><span class="pill a">Defense</span></td>
+                <td>
+                  資金保全の<strong>主柱</strong>。控除率最低で、軸馬への単複併用で確実な回収。<em>穴党も中穴の補強として活用</em>。Zone
+                  A の信頼度を金額に変える。
+                </td>
+              </tr>
+              <tr>
+                <td class="label">
+                  ワイド<br /><span
+                    style="
+                      color: var(--paper-mute);
+                      font-weight: 400;
+                      font-size: 11px;
+                    "
+                    >Quinella Place</span
+                  >
+                </td>
+                <td class="center">22.5%</td>
+                <td class="center"><span class="pill a">Defense</span></td>
+                <td>
+                  保険つき攻め。<em>大穴+人気の組合せ</em>で意外な高配当。Zone B
+                  の穴党的拾い方にも使える。馬連の押さえとして優秀。
+                </td>
+              </tr>
+              <tr>
+                <td class="label">
+                  単勝<br /><span
+                    style="
+                      color: var(--paper-mute);
+                      font-weight: 400;
+                      font-size: 11px;
+                    "
+                    >Win</span
+                  >
+                </td>
+                <td class="center">20%</td>
+                <td class="center"><span class="pill a">Defense</span></td>
+                <td>
+                  確信の表明。<em>計算の透明性が最高</em>(オッズそのまま)。期待値勝負の純粋形。Zone
+                  B の中穴で勝ち切れる馬を発見した時に厚く張る。
+                </td>
+              </tr>
+              <tr>
+                <td class="label">
+                  枠連<br /><span
+                    style="
+                      color: var(--paper-mute);
+                      font-weight: 400;
+                      font-size: 11px;
+                    "
+                    >Bracket Quinella</span
+                  >
+                </td>
+                <td class="center">22.5%</td>
+                <td class="center"><span class="pill mute">Marginal</span></td>
+                <td>
+                  <strong>本計画では主戦力に置かない</strong
+                  >。同枠に有力馬が固まった時の歪み狙いとして局所的に活用余地あるが、Optuna
+                  探索空間でも重みは小さい。
+                </td>
+              </tr>
+              <tr>
+                <td class="label">
+                  馬連<br /><span
+                    style="
+                      color: var(--paper-mute);
+                      font-weight: 400;
+                      font-size: 11px;
+                    "
+                    >Quinella</span
+                  >
+                </td>
+                <td class="center">22.5%</td>
+                <td class="center"><span class="pill b">Core</span></td>
+                <td>
+                  <strong>中核券種の本命</strong
+                  >。配当・的中率・点数のバランス最良。Zone B
+                  の主戦場。軸1頭ながしが定番、点数管理しやすい。
+                </td>
+              </tr>
+              <tr>
+                <td class="label">
+                  馬単<br /><span
+                    style="
+                      color: var(--paper-mute);
+                      font-weight: 400;
+                      font-size: 11px;
+                    "
+                    >Exacta</span
+                  >
+                </td>
+                <td class="center">25%</td>
+                <td class="center"><span class="pill b">Core</span></td>
+                <td>
+                  順序エッジ用の Core。<em>w_exacta ≤ 0.35 の上限</em
+                  >を設けて偏重を防ぐ。1着決め打ちの確度が高い時に。詳細は §08。
+                </td>
+              </tr>
+              <tr>
+                <td class="label">
+                  三連複<br /><span
+                    style="
+                      color: var(--paper-mute);
+                      font-weight: 400;
+                      font-size: 11px;
+                    "
+                    >Trio</span
+                  >
+                </td>
+                <td class="center">25%</td>
+                <td class="center"><span class="pill b">Core</span></td>
+                <td>
+                  <strong>中穴党の主戦場</strong
+                  >。順序を問わないため的中の柔軟性が高い。<em>2頭軸ながし</em>が定番。点数管理とフォーメーションが鍵。
+                </td>
+              </tr>
+              <tr>
+                <td class="label">
+                  三連単<br /><span
+                    style="
+                      color: var(--paper-mute);
+                      font-weight: 400;
+                      font-size: 11px;
+                    "
+                    >Trifecta</span
+                  >
+                </td>
+                <td class="center">27.5%</td>
+                <td class="center"><span class="pill c">Satellite</span></td>
+                <td>
+                  構造化予測者だけの武器。<em>フォーメーション</em>で構造化(1着候補→2着→3着)が必須。穴党の最終兵器。資金の<strong>1〜2%以内</strong>に限定。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <div class="callout-label">Implication ─ 思想の実装含意</div>
+          <div class="callout-body">
+            Optuna の探索空間に <code>w_show</code> / <code>w_quinella</code> /
+            <code>w_exacta</code> / <code>w_trio</code> /
+            <code>w_trifecta</code>
+            等の券種重みを置き、<em>役割別の下限制約</em>を加える。具体的には
+            Defense(複勝)の下限、Core(馬連・三連複)の下限、Satellite(三連単)の上限。これにより「役割バランス」を
+            Optuna が自然に保つ。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- §05 三派閥 -->
+    <section>
+      <div class="wrap">
+        <div class="section-frame">
+          <span class="sec-no">§ 05</span>
+          <span class="sec-tag">PART II ─ STRATEGY</span>
+        </div>
+        <h2 class="section-title">
+          三派閥と生存確率の構造<em>Three Schools, Three Survival Rates</em>
+        </h2>
+
+        <p class="lead">
+          競馬の賭け手は実は<strong>三派閥</strong>に分かれる ──
+          本命党・中穴党・穴党。それぞれが暗黙に異なる「許容するリスク」を持ち、長期的な生存確率も大きく異なる。「どの戦略が当たるか」ではなく「<em>どの戦略が破産しないか</em>」と「<em>どの戦略がプラス収支を実現できるか</em>」──
+          この二つは別物で、両立しない場合すらある。
+        </p>
+
+        <h3 class="sub-h">三派閥の本質<em>The Three Schools</em></h3>
+
+        <div class="three-col">
+          <div class="zc a">
+            <div class="zc-head">
+              <div class="zc-tag a">SCHOOL ─ 01 ─ LOW VARIANCE</div>
+              <div class="zc-name">本命党</div>
+              <div class="zc-en">Favorite-focused</div>
+              <div class="zc-stat">
+                <div class="zc-stat-cell">
+                  <div class="lbl">的中率</div>
+                  <div class="val turf">40–60%</div>
+                </div>
+                <div class="zc-stat-cell">
+                  <div class="lbl">平均配当</div>
+                  <div class="val">1.6–3.0×</div>
+                </div>
+                <div class="zc-stat-cell">
+                  <div class="lbl">5年生存率</div>
+                  <div class="val turf">≈ 78%</div>
+                </div>
+                <div class="zc-stat-cell">
+                  <div class="lbl">ROI 天井</div>
+                  <div class="val">95%</div>
+                </div>
+              </div>
+            </div>
+            <div class="zc-body">
+              <p>
+                <strong>戦法:</strong>
+                1〜3番人気を軸に、単勝・複勝・馬連でコツコツ積み上げる。的中率を高く保つことで精神的にも安定。控除率の低い単複を主戦場にできる。
+              </p>
+              <p>
+                <strong>運命:</strong>
+                <em>生存はするが勝てない</em>。市場効率の高い Zone A
+                に張り付くため、ROI
+                は長期的に控除率に支配されて80〜95%に収束する。
+              </p>
+            </div>
+          </div>
+
+          <div class="zc b">
+            <div class="zc-head">
+              <div class="zc-tag b">SCHOOL ─ 02 ─ THE SWEET SPOT</div>
+              <div class="zc-name">中穴党</div>
+              <div class="zc-en">Mid-tier hunter</div>
+              <div class="zc-stat">
+                <div class="zc-stat-cell">
+                  <div class="lbl">的中率</div>
+                  <div class="val gold">20–35%</div>
+                </div>
+                <div class="zc-stat-cell">
+                  <div class="lbl">平均配当</div>
+                  <div class="val gold">4–25×</div>
+                </div>
+                <div class="zc-stat-cell">
+                  <div class="lbl">5年生存率</div>
+                  <div class="val gold">≈ 55%</div>
+                </div>
+                <div class="zc-stat-cell">
+                  <div class="lbl">ROI 天井</div>
+                  <div class="val gold">120%+</div>
+                </div>
+              </div>
+            </div>
+            <div class="zc-body">
+              <p>
+                <strong>戦法:</strong>
+                4〜8番人気の「実力はあるが人気がない」馬を軸にする最も合理的な派閥。情報非対称性が最大の価格帯。馬連・三連複・条件付き馬単を主戦場。
+              </p>
+              <p>
+                <strong>運命:</strong>
+                <em>死ぬ者は死ぬが、生存者は勝つ</em
+                >。プラス収支に到達できる唯一の派閥。vanguard が陣取るべき戦場。
+              </p>
+            </div>
+          </div>
+
+          <div class="zc c">
+            <div class="zc-head">
+              <div class="zc-tag c">SCHOOL ─ 03 ─ HEAVY TAIL</div>
+              <div class="zc-name">穴党</div>
+              <div class="zc-en">Long-shot specialist</div>
+              <div class="zc-stat">
+                <div class="zc-stat-cell">
+                  <div class="lbl">的中率</div>
+                  <div class="val wine">3–10%</div>
+                </div>
+                <div class="zc-stat-cell">
+                  <div class="lbl">平均配当</div>
+                  <div class="val">20–300×</div>
+                </div>
+                <div class="zc-stat-cell">
+                  <div class="lbl">5年生存率</div>
+                  <div class="val wine">≈ 18%</div>
+                </div>
+                <div class="zc-stat-cell">
+                  <div class="lbl">ROI 天井</div>
+                  <div class="val">理論130%+</div>
+                </div>
+              </div>
+            </div>
+            <div class="zc-body">
+              <p>
+                <strong>戦法:</strong>
+                二桁人気の激走を待つ職人。回収率は青天井だが的中率は一桁%。三連単フォーメーション、ワイドの大穴ヒモ、馬単裏目買い。
+              </p>
+              <p>
+                <strong>運命:</strong>
+                <em>5年で8割退場、生存者の上位は爆勝ち</em
+                >。理論的にエッジはあるが、検出する前に資金が尽きるリスクが大きい。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          5年生存率の実証<em>The Five-Year Survival Probability</em>
+        </h3>
+
+        <div class="survival">
+          <h3>三派閥の累積生存率<em>5-Year Cumulative Survival</em></h3>
+          <p class="sub">
+            バンクロールを維持し、長期で破産していない確率(規律ありの上手いプレイヤーを仮定)
+          </p>
+
+          <div class="surv-row">
+            <div class="surv-row-head">
+              <span class="name">本命党</span><span class="pct">≈ 78%</span>
+            </div>
+            <div class="surv-bar">
+              <div class="surv-fill turf" style="width: 78%"></div>
+            </div>
+            <div class="surv-note">
+              生存するが期待値は控除率に支配され、長期ROIは80〜95%に収束する傾向。儲けは出ない
+            </div>
+          </div>
+
+          <div class="surv-row">
+            <div class="surv-row-head">
+              <span class="name">中穴党</span><span class="pct">≈ 55%</span>
+            </div>
+            <div class="surv-bar">
+              <div class="surv-fill gold" style="width: 55%"></div>
+            </div>
+            <div class="surv-note">
+              破産する者は破産するが、生存者はプラス収支に到達できる唯一のゾーン
+              ─ 真の優位性が取れる
+            </div>
+          </div>
+
+          <div class="surv-row">
+            <div class="surv-row-head">
+              <span class="name">穴党</span><span class="pct">≈ 18%</span>
+            </div>
+            <div class="surv-bar">
+              <div class="surv-fill wine" style="width: 18%"></div>
+            </div>
+            <div class="surv-note">
+              5年後に立っている者は2割。生存者の上位2%は ROI 150%超に到達する
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          「生存」と「勝利」の不一致<em>Survival is Not Profit</em>
+        </h3>
+
+        <p class="prose">
+          この生存率の表が示すのは、<strong>生存と勝利は別物</strong>だという冷酷な事実である。本命党は最も長く生き残るが、控除率に削られて<em>儲けに辿り着かない</em>。穴党は理論的には勝てるが、勝つ前に<em>資金が尽きる</em>。
+        </p>
+
+        <p class="prose">
+          中穴党だけが、「生き残ること」と「勝つこと」が同じ方向を向いている派閥である。これは偶然ではなく、§01
+          で論じた市場の三層構造から導かれる<strong>構造的帰結</strong>である ──
+          情報非対称性が最大の Zone B
+          に張ることで、市場効率の壁(本命党)も分散の壁(穴党)も避けることができる。
+        </p>
+
+        <div class="epigraph">
+          本命党は<em>控除率</em>に殺される。<br />
+          穴党は<em>分散</em>に殺される。<br />
+          中穴党だけが、両者を回避できる場所にいる。
+          <div class="epigraph-attr">— The verdict on three schools —</div>
+        </div>
+
+        <div class="callout">
+          <div class="callout-label">Implication ─ 思想の実装含意</div>
+          <div class="callout-body">
+            vanguard は<strong>中穴党向けに設計する</strong>。ただし「Zone B
+            にしか賭けない」のではなく、Zone A は<em>守りの単複</em>として、Zone
+            C は<em>夢枠</em>として、Zone B を主戦場として三層全てを扱う。これは
+            <strong>Protocol A / B / C の動的配分</strong
+            >(§07)として具体化される。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- §06 PAT準拠 -->
+    <section>
+      <div class="wrap">
+        <div class="section-frame">
+          <span class="sec-no">§ 06</span>
+          <span class="sec-tag">PART II ─ STRATEGY</span>
+        </div>
+        <h2 class="section-title">
+          PAT 準拠と購入様式の思想<em>From Strategy to Ticket Entry</em>
+        </h2>
+
+        <p class="lead">
+          予測がいかに精度高くとも、<strong>投票画面に入力できる単位</strong>まで落とされなければ実行できない。JRA-PAT(電話・インターネット投票)は<em>通常・ながし・ボックス・フォーメーション・マルチ</em>の5方式を提供しており、これがvanguardの最終出力スキーマの境界条件となる。<em>思想は投票画面まで落とさなければならない</em>。
+        </p>
+
+        <h3 class="sub-h">5つの購入方式<em>The Five Patterns</em></h3>
+
+        <p class="prose">
+          PAT
+          の5方式はそれぞれ異なる戦略思想を体現している。<strong>軸が決まっているか</strong>、<strong>順序を要求するか</strong>、<strong
+            >点数を絞れるか</strong
+          >
+          ── これらの軸で分類すると次のようになる。
+        </p>
+
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>方式</th>
+                <th>本質</th>
+                <th>典型用途</th>
+                <th>vanguard 出力例</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="label">通常投票</td>
+                <td>1点ずつ指定する基本形。最も精密な点数制御が可能</td>
+                <td>単複の本線・金額調整。「軸 + 数点の押さえ」</td>
+                <td><code>単勝 5 ¥3,000</code> + <code>複勝 5 ¥7,000</code></td>
+              </tr>
+              <tr>
+                <td class="label">ながし</td>
+                <td>
+                  軸を固定し相手を流す。軸の信頼度が高く相手が複数いる場合
+                </td>
+                <td>軸1頭ながし、軸2頭ながし(マルチ含む)</td>
+                <td><code>馬連 ながし 軸5 → 1,3,8,10</code> = 4点</td>
+              </tr>
+              <tr>
+                <td class="label">ボックス</td>
+                <td>選んだ馬の全組合せ。軸不明だが候補範囲は狭い場合</td>
+                <td>4〜5頭ボックス。「この中で決まる」と読めた時</td>
+                <td><code>三連複 BOX 1,3,5,8</code> = 4点</td>
+              </tr>
+              <tr>
+                <td class="label">フォーメーション</td>
+                <td>1着/2着/3着を別グループで指定。<em>点数効率最良</em></td>
+                <td>三連単。1着候補・2着候補・3着候補を構造化</td>
+                <td><code>三連単 5 → 1,3 → 1,3,8,10</code> = 6点</td>
+              </tr>
+              <tr>
+                <td class="label">マルチ</td>
+                <td>順序を網羅。<em>三連単2頭軸ながし×マルチ = 24点</em></td>
+                <td>「2頭は必ず3着以内」と読めるが順序不明な時</td>
+                <td><code>三連単 1,5 ⇄ 3,8 マルチ</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-h">
+          レース解像度 → 券種 → PAT方式 の対応<em>Resolution to Schema</em>
+        </h3>
+
+        <p class="prose">
+          vanguardの出力は<strong>レースの解像度(予測の自信度)</strong>から始まって、券種選択を経て、最終的に
+          PAT 入力単位に落とされる。この変換は機械的にはできない ──
+          レース毎に解像度が異なるからである。
+        </p>
+
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>レース解像度</th>
+                <th>軸の状態</th>
+                <th>推奨券種</th>
+                <th>推奨PAT方式</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="label">
+                  高解像度<br /><span
+                    style="
+                      color: var(--paper-mute);
+                      font-weight: 400;
+                      font-size: 11px;
+                    "
+                    >本命に強い自信</span
+                  >
+                </td>
+                <td>軸1頭が明確</td>
+                <td>単勝・複勝・馬連・馬単</td>
+                <td><strong>通常 + ながし</strong></td>
+              </tr>
+              <tr>
+                <td class="label">
+                  中解像度<br /><span
+                    style="
+                      color: var(--paper-mute);
+                      font-weight: 400;
+                      font-size: 11px;
+                    "
+                    >上位2〜3頭拮抗</span
+                  >
+                </td>
+                <td>軸2頭、相手数頭</td>
+                <td>馬連・三連複</td>
+                <td><strong>2頭軸ながし</strong>、軸2マルチ</td>
+              </tr>
+              <tr>
+                <td class="label">
+                  低解像度<br /><span
+                    style="
+                      color: var(--paper-mute);
+                      font-weight: 400;
+                      font-size: 11px;
+                    "
+                    >上位4〜6頭混戦</span
+                  >
+                </td>
+                <td>軸不明、候補は狭い</td>
+                <td>馬連・三連複</td>
+                <td><strong>ボックス</strong></td>
+              </tr>
+              <tr>
+                <td class="label">
+                  特殊解像度<br /><span
+                    style="
+                      color: var(--paper-mute);
+                      font-weight: 400;
+                      font-size: 11px;
+                    "
+                    >穴に強いサイン</span
+                  >
+                </td>
+                <td>1着穴+ヒモは人気</td>
+                <td>三連単・穴ワイド</td>
+                <td><strong>フォーメーション</strong></td>
+              </tr>
+              <tr>
+                <td class="label">
+                  解像度不足<br /><span
+                    style="
+                      color: var(--paper-mute);
+                      font-weight: 400;
+                      font-size: 11px;
+                    "
+                    >どこから来てもおかしくない</span
+                  >
+                </td>
+                <td>軸も相手も不確実</td>
+                <td>─</td>
+                <td><strong>見送り(SKIP)</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-h">PAT準拠の意味<em>What PAT Compliance Demands</em></h3>
+
+        <p class="prose">
+          PAT
+          準拠とは、単に「投票画面で入力可能」というだけではない。<strong>4つの規律</strong>が含まれる。
+        </p>
+
+        <p class="prose">
+          <strong>① 点数の機械的計算可能性:</strong>
+          ながし、ボックス、フォーメーションの点数は予め計算可能でなければならない。例えば三連単2頭軸ながしマルチ(軸2頭+相手4頭)は
+          <code>3! × 4 = 24点</code>
+          である。<em>「だいたい何点」では発注できない</em>。
+        </p>
+
+        <p class="prose">
+          <strong>② 1点あたり金額の整数倍:</strong> JRA-PAT
+          は1点あたり<code>100円</code>単位の整数倍でしか発注できない。Kelly
+          sizing で算出された <code>¥7,632</code> を
+          <code>¥7,600</code> に丸める処理が出力段に必要。
+        </p>
+
+        <p class="prose">
+          <strong>③ 同レース内の重複排除:</strong>
+          同じ馬を複数券種で重複して買うのは時に冗長(例:
+          単勝・複勝・ワイドで全部本命)。<em>役割分担を明確にする</em>規律。
+        </p>
+
+        <p class="prose">
+          <strong>④ レース毎の上限管理:</strong>
+          1レースに張る総額は<strong>バンクロールの2〜5%</strong>を超えない。これは
+          PAT の入力単位ではなく、運用上の規律として出力段で強制する。
+        </p>
+
+        <div class="callout">
+          <div class="callout-label">Implication ─ 思想の実装含意</div>
+          <div class="callout-body">
+            vanguard の最終出力スキーマは
+            <code>{race_id, ticket_type, method, picks, amount}</code>
+            の構造を持ち、<code>method</code> は
+            <em>normal / nagashi / box / formation / multi</em> の5値。Portfolio
+            層は MILP 解を得た後、これを PAT
+            スキーマに正規化する変換器を通す。<strong>変換器は最終出力直前の唯一の場所で実行される</strong>。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- §07 Protocol A/B/C -->
+    <section>
+      <div class="wrap">
+        <div class="section-frame">
+          <span class="sec-no">§ 07</span>
+          <span class="sec-tag">PART II ─ STRATEGY</span>
+        </div>
+        <h2 class="section-title">
+          Protocol A/B/C の動的配分<em>The Daily Portfolio as Doctrine</em>
+        </h2>
+
+        <p class="lead">
+          Zone A/B/C
+          それぞれに対応する<strong>運用プロトコル</strong>を定める。これは「Zone
+          A にいくら、Zone B にいくら、Zone C
+          にいくら」という固定配分ではない。<em>動的レンジとアンカー値</em>で表現される
+          ── Optuna
+          が状況に応じて配分を動かせる空間として設計する。本命党的な堅実買いだけでも、穴党的な一発狙いだけでも、長期期待値は伸びない。3つの異なるリスク特性を組み合わせるのがポートフォリオの本質である。
+        </p>
+
+        <h3 class="sub-h">三つの Protocol<em>The Three Protocols</em></h3>
+
+        <div class="protocol-stack">
+          <div class="proto a">
+            <div class="proto-side">
+              <div class="proto-tag a">PROTOCOL ─ A</div>
+              <div class="proto-name">本命の守り</div>
+              <div class="proto-role">Defensive ─ 資金保全と分散低減</div>
+              <div class="proto-meta">
+                <div class="proto-meta-row">
+                  <span class="lbl">Zone</span
+                  ><span class="val a">A (rank_ratio ≤ 0.25)</span>
+                </div>
+                <div class="proto-meta-row">
+                  <span class="lbl">配分アンカー</span
+                  ><span class="val a">30%</span>
+                </div>
+                <div class="proto-meta-row">
+                  <span class="lbl">配分レンジ</span
+                  ><span class="val">[20%, 40%]</span>
+                </div>
+              </div>
+            </div>
+            <div class="proto-body">
+              <div class="proto-purpose">
+                Zone A
+                の役割は<strong>「勝つこと」ではなく「負けすぎないこと」</strong>。1日のセッションでドローダウンを抑え、Zone
+                B
+                でリスクを取れる<em>心理的・資金的余裕</em>を作る。市場と争わず、市場に寄り添う買い方。
+              </div>
+              <div class="proto-spec">
+                <div class="proto-spec-row">
+                  <div class="proto-spec-label">主使用券種</div>
+                  <div class="proto-spec-val">
+                    単勝・<strong>複勝</strong>・ワイド軸
+                  </div>
+                </div>
+                <div class="proto-spec-row">
+                  <div class="proto-spec-label">買い方の型</div>
+                  <div class="proto-spec-val">
+                    単複併用・<strong>1点厚張り</strong>
+                  </div>
+                </div>
+                <div class="proto-spec-row">
+                  <div class="proto-spec-label">EV しきい値</div>
+                  <div class="proto-spec-val">
+                    EV ≥ <strong>1.02</strong>(低めでOK)
+                  </div>
+                </div>
+                <div class="proto-spec-row">
+                  <div class="proto-spec-label">的中率目安</div>
+                  <div class="proto-spec-val">
+                    <strong>50〜70%</strong>(複勝)
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="proto b">
+            <div class="proto-side">
+              <div class="proto-tag b">PROTOCOL ─ B</div>
+              <div class="proto-name">中穴の攻め</div>
+              <div class="proto-role">Offensive ─ 超過収益の主源泉</div>
+              <div class="proto-meta">
+                <div class="proto-meta-row">
+                  <span class="lbl">Zone</span
+                  ><span class="val b">B (0.25 &lt; rr ≤ 0.60)</span>
+                </div>
+                <div class="proto-meta-row">
+                  <span class="lbl">配分アンカー</span
+                  ><span class="val b">55%</span>
+                </div>
+                <div class="proto-meta-row">
+                  <span class="lbl">配分レンジ</span
+                  ><span class="val">[45%, 65%]</span>
+                </div>
+              </div>
+            </div>
+            <div class="proto-body">
+              <div class="proto-purpose">
+                Zone B
+                が<strong>真の超過収益源</strong>。市場の歪みを最大限に取りに行く。ただし「Zone
+                B に賭ける」ではなく、<em
+                  >「Zone B で乖離した馬を軸/相手にする」</em
+                >が正しい設計。馬連・三連複の組み立ての中心。
+              </div>
+              <div class="proto-spec">
+                <div class="proto-spec-row">
+                  <div class="proto-spec-label">主使用券種</div>
+                  <div class="proto-spec-val">
+                    <strong>馬連</strong>・三連複・馬単
+                  </div>
+                </div>
+                <div class="proto-spec-row">
+                  <div class="proto-spec-label">買い方の型</div>
+                  <div class="proto-spec-val">
+                    軸1頭ながし・<strong>2頭軸ながし</strong>・フォーメ
+                  </div>
+                </div>
+                <div class="proto-spec-row">
+                  <div class="proto-spec-label">EV しきい値</div>
+                  <div class="proto-spec-val">
+                    EV ≥ <strong>1.15</strong>(高めに設定)
+                  </div>
+                </div>
+                <div class="proto-spec-row">
+                  <div class="proto-spec-label">的中率目安</div>
+                  <div class="proto-spec-val"><strong>20〜35%</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="proto c">
+            <div class="proto-side">
+              <div class="proto-tag c">PROTOCOL ─ C</div>
+              <div class="proto-name">大穴の夢枠</div>
+              <div class="proto-role">Optional ─ 条件揃った時のみ</div>
+              <div class="proto-meta">
+                <div class="proto-meta-row">
+                  <span class="lbl">Zone</span
+                  ><span class="val c">C (rank_ratio &gt; 0.60)</span>
+                </div>
+                <div class="proto-meta-row">
+                  <span class="lbl">配分アンカー</span
+                  ><span class="val c">10%</span>
+                </div>
+                <div class="proto-meta-row">
+                  <span class="lbl">配分レンジ</span
+                  ><span class="val">[5%, 20%]</span>
+                </div>
+              </div>
+            </div>
+            <div class="proto-body">
+              <div class="proto-purpose">
+                Zone C
+                は<strong>「常に買う」ではなく「条件が揃った時だけ買う」</strong>。穴馬の激走条件(展開的恩恵、コース替わり、騎手強化、休み明け鉄砲駆け)が複数揃った場合のみ。<em>1日12レース中、買えるのは0〜2レース</em>。
+              </div>
+              <div class="proto-spec">
+                <div class="proto-spec-row">
+                  <div class="proto-spec-label">主使用券種</div>
+                  <div class="proto-spec-val">
+                    三連単フォーメ・<strong>ワイド大穴</strong>
+                  </div>
+                </div>
+                <div class="proto-spec-row">
+                  <div class="proto-spec-label">買い方の型</div>
+                  <div class="proto-spec-val">穴 ⇒ 人気 のヒモ流し</div>
+                </div>
+                <div class="proto-spec-row">
+                  <div class="proto-spec-label">EV しきい値</div>
+                  <div class="proto-spec-val">
+                    EV ≥ <strong>1.30</strong>(極めて厳格)
+                  </div>
+                </div>
+                <div class="proto-spec-row">
+                  <div class="proto-spec-label">的中率目安</div>
+                  <div class="proto-spec-val">
+                    <strong>3〜8%</strong>(分散を許容)
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">動的レンジという思想<em>Why Range, Not Fixed</em></h3>
+
+        <p class="prose">
+          初版 Vol.03 では
+          <code>A:30% / B:55% / C:10% / 予備:5%</code>
+          という<strong>固定値</strong>で配分を示した。これは思想として正しいが、固定値として扱うのは硬直的すぎる。改訂版は<em
+            >各 Zone を「下限・アンカー・上限」のトリプレット</em
+          >として表現する。これにより以下が可能になる:
+        </p>
+
+        <p class="prose">
+          <strong>第一に、状況依存:</strong> Zone B で良いシグナルが多い日は B
+          が65%まで膨らみ、Zone C で条件が揃わなければ C
+          はゼロになる。固定配分では取れない柔軟性。<strong
+            >第二に、Optuna 制約:</strong
+          >
+          アンカー値は探索の出発点、レンジは制約の境界となる。Optuna
+          は「思想に反しない範囲で」最適化する。<strong
+            >第三に、緩やかな進化:</strong
+          >
+          運用実績から「もっと B を厚くした方が ROI
+          が出る」と判明したら、アンカーを55→58%にずらすだけで反映できる。
+        </p>
+
+        <h3 class="sub-h">
+          レース性質別の配分調整<em>Race-Type Adjustments</em>
+        </h3>
+
+        <p class="prose">
+          全レースで同じ Zone 配分を使うのは間違い。<strong
+            >レースの性質によって、どの Zone が効くかが構造的に違う</strong
+          >。G1
+          の少頭数戦と未勝利のフルゲートでは、市場の効率性も分散の出方も全く別物。<em
+            >race_type</em
+          >
+          別に Zone 配分のアンカーを変える。
+        </p>
+
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>レース性質</th>
+                <th>判定条件</th>
+                <th>Zone 配分(アンカー)</th>
+                <th>EV しきい値の調整</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="label">G1・少頭数</td>
+                <td><code>grade == "G1" AND n_horses ≤ 12</code></td>
+                <td>A 50% / B 45% / C 5%</td>
+                <td>θ_A = 1.05 (やや高め)</td>
+              </tr>
+              <tr>
+                <td class="label">重賞・多頭数</td>
+                <td><code>grade ∈ {G1,G2,G3} AND n_horses ≥ 13</code></td>
+                <td>A 20% / B 65% / C 15%</td>
+                <td>アンカー値そのまま</td>
+              </tr>
+              <tr>
+                <td class="label">ハンデ戦</td>
+                <td><code>race_kind == "ハンデ" OR weight_var ≥ 1.5</code></td>
+                <td>A 15% / B 55% / C 30%</td>
+                <td>θ_C = 1.20 (緩める)</td>
+              </tr>
+              <tr>
+                <td class="label">条件戦(3勝・2勝)</td>
+                <td><code>class ∈ {3勝,2勝} AND NOT handicap</code></td>
+                <td>A 25% / B 60% / C 15%</td>
+                <td>アンカー値そのまま(主戦場)</td>
+              </tr>
+              <tr>
+                <td class="label">新馬・未勝利・障害</td>
+                <td>
+                  <code>class ∈ {新馬,未勝利} OR race_kind == "障害"</code>
+                </td>
+                <td><strong>全 SKIP</strong></td>
+                <td>該当馬は §03 の連続性モデルで予測するが、執行スコープ外</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <div class="callout-label">Implication ─ 思想の実装含意</div>
+          <div class="callout-body">
+            <code>race_type</code> 判定は
+            <code>features.py</code> でレース単位の categorical feature
+            として計算される。Portfolio 層はこの値を見て、Optuna の探索範囲を
+            <em>race_type 別</em> に切り替える(conditional
+            parameter)。これにより「G1
+            では本命厚め、ハンデ戦では穴も拾う」を機械化できる。 <br /><br />
+            ただし、<em>per-race-type tuning は段階導入する</em>。Phase 1 までは
+            race_type をフィルタとしてのみ使い、Phase 2 以降で per-type
+            探索を解禁する。早すぎる per-type 化は過学習を招く。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- §08 馬単 -->
+    <section>
+      <div class="wrap">
+        <div class="section-frame">
+          <span class="sec-no">§ 08</span>
+          <span class="sec-tag">PART II ─ STRATEGY</span>
+        </div>
+        <h2 class="section-title">
+          馬単の位置づけ ─ 宙吊りを解く<em>Placing the Exacta</em>
+        </h2>
+
+        <p class="lead">
+          初版の Protocol A/B/C
+          には<strong>馬単(exacta)が明示されていなかった</strong>。これは戦略思想の欠落であった。一方、現行
+          Optuna は
+          <code>w_exacta ≈ 0.29</code>
+          を選んでおり、馬単が実際に重要な券種であることを数値が示している。この乖離
+          ── 思想上の宙吊りと数値上の重要性 ── をどう解くか。
+        </p>
+
+        <h3 class="sub-h">
+          なぜ馬単が宙吊りになったか<em>Why the Exacta Was Forgotten</em>
+        </h3>
+
+        <p class="prose">
+          Vol.03
+          初版が馬単を見落とした理由は、思想の構造そのものにある。<strong>馬連と三連複が「中穴党の主戦場」</strong>として強調されたため、馬連の派生形(順序付き)である馬単は<em>馬連の劣化版</em>として扱われた。だがこれは誤認である。
+        </p>
+
+        <p class="prose">
+          馬単は<strong>馬連の劣化版ではなく、別の戦略的役割</strong>を持つ。馬連は「上位2頭の組合せ」を当てる券種だが、馬単は「1着
+          →
+          2着の順序」を当てる券種である。両者は同じ的中事象ではない。<em>順序エッジ</em>を取りに行く時、馬単は馬連より強い。
+        </p>
+
+        <h3 class="sub-h">
+          馬単の正しい位置づけ<em>Exacta as Core / Order-Aware</em>
+        </h3>
+
+        <div class="callout">
+          <div class="callout-label">Decision ─ Rev.2 の方針</div>
+          <div class="callout-body">
+            <strong>馬単 = Zone B 主力(順序エッジ向け)</strong><br />
+            ただし <code>w_exacta ≤ 0.35</code> の上限を設ける
+          </div>
+        </div>
+
+        <p class="prose">
+          馬単は順序を要求するため一般に馬連より<strong
+            >配当が高く ROI 上振れが出やすい</strong
+          >(現行 Optuna
+          が選んだ理由)。だが的中率は馬連の半分以下で<em>分散も大きい</em>。本書では馬単を以下のように位置づける。
+        </p>
+
+        <p class="prose">
+          <strong>1. Protocol B (中穴の攻め)に正式に組み込む。</strong
+          >馬連・三連複と並んで Zone B の主力券種である。Protocol B
+          の予算枠から購入する。
+        </p>
+
+        <p class="prose">
+          <strong
+            >2. ただし <code>w_exacta ≤ 0.35</code> の上限を設ける。</strong
+          >全体予算の3割超を馬単に集中させない ── 分散管理のため。これは Optuna
+          制約として強制する。
+        </p>
+
+        <p class="prose">
+          <strong>3. 馬単の購入条件:</strong>
+          1着馬の確度が明確に高く(エントロピーが低い)、かつ2着候補が Zone A/B
+          の混合という、<em>順序エッジが明確</em>な時のみ。「軸→相手」の構造が明確でない場合は馬連で代替する。
+        </p>
+
+        <p class="prose">
+          <strong>4. 数値的根拠との整合:</strong> 現行 0.29
+          は範囲内なので、初期影響は無し。Optuna が次回探索で 0.35
+          超えを選びそうな時だけ制約が効く。これは「現行を否定せず、暴走を防ぐ」設計である。
+        </p>
+
+        <h3 class="sub-h">
+          他の宙吊り券種の整理<em>Tying Up Other Loose Ends</em>
+        </h3>
+
+        <p class="prose">
+          馬単を整理した流れで、宙吊りだった他の券種についても明示しておく。
+        </p>
+
+        <p class="prose">
+          <strong>枠連:</strong>
+          本計画では主戦力に置かない。同枠に有力馬が複数いる時の歪み狙いとして局所的価値はあるが、現代では馬連が代替する。Optuna
+          探索でも <code>w_bracket ≤ 0.05</code> の上限を設ける。
+        </p>
+
+        <p class="prose">
+          <strong>ワイドの戦略的価値:</strong> Defense
+          役割の中で重要度が高い券種。<em>「保険つき攻め」</em>として、本命+穴の組合せで意外な高配当を狙える。本書では
+          Protocol A の主要券種として複勝と並ぶ位置づけ。
+        </p>
+
+        <div class="callout">
+          <div class="callout-label">Implication ─ 思想の実装含意</div>
+          <div class="callout-body">
+            Optuna の探索空間に
+            <em>券種別の下限/上限制約</em>を明示する。具体的には: <br /><br />
+            ・<code>w_quinella ≥ 0.10</code>(馬連下限、Zone B 主力維持)<br />
+            ・<code>w_trio ≥ 0.10</code>(三連複下限、Zone B 主力維持)<br />
+            ・<code>w_exacta ≤ 0.35</code>(馬単上限、偏重防止)<br />
+            ・<code>w_show ≥ 0.05</code>(複勝下限、Defense 維持)<br />
+            ・<code>w_bracket ≤ 0.05</code>(枠連上限、現代不要)<br />
+            ・<code>w_trifecta ≤ 0.15</code>(三連単上限、Satellite 規律)
+            <br /><br />
+            これらは§19「制約注入の哲学」で展開する Optuna
+            目的関数の<em>券種軸</em>に該当する。Zone 軸とは独立に効く。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+                          PART III ─ 学習論
+═══════════════════════════════════════════════════════════════════════ -->
+    <div class="part-divider">
+      <div class="part-roman">III</div>
+      <div class="part-tag">— Part Three —</div>
+      <h2 class="part-name">学習論</h2>
+      <div class="part-en">The Philosophy of Prediction</div>
+      <p class="part-tagline">
+        認識論と戦略論が定まった後、<em>予測モデルがどう振る舞うべきか</em>を論じる。単一モデルという信念、ベテラン暗黙知の特徴量化、ensemble
+        の構造的多様性、そしてキャリブレーションという、予測の<strong>誠実さ</strong>に関わる規律
+        ── これらが学習論の主題である。
+      </p>
+    </div>
+  </body>
+</html>
