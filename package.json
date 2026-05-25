@@ -3,13 +3,17 @@
   "private": true,
   "scripts": {
     "lint:md": "markdownlint-cli2 \"**/*.md\" \"**/*.mdc\"",
+    "lint:html": "html-validate \"work/**/*.html\" \".crossnote/**/*.html\"",
     "format:text": "prettier --write \"README.md\" \"docs/**/*.md\" \".github/**/*.{yml,yaml}\" \"*.json\" \".markdownlint-cli2.jsonc\"",
     "format:text:check": "prettier --check \"README.md\" \"docs/**/*.md\" \".github/**/*.{yml,yaml}\" \"*.json\" \".markdownlint-cli2.jsonc\"",
+    "format:html": "prettier --write \"work/**/*.html\" \".crossnote/**/*.html\"",
+    "format:html:check": "prettier --check \"work/**/*.html\" \".crossnote/**/*.html\"",
     "format:md": "npm run format:text",
     "format:md:check": "npm run format:text:check"
   },
   "devDependencies": {
-    "markdownlint-cli2": "^0.21.0",
-    "prettier": "^3.5.3"
+    "html-validate": "^11.2.0",
+    "markdownlint-cli2": "^0.22.1",
+    "prettier": "^3.8.3"
   }
 }

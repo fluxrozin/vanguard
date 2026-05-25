@@ -1,0 +1,10 @@
+{
+  "extends": ["html-validate:recommended"],
+  "rules": {
+    "no-inline-style": "off",
+    "doctype-style": "off",
+    "script-type": "off",
+    "long-title": "off",
+    "void-style": ["error", { "style": "selfclosing" }]
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { format, isValid, parseISO } from "date-fns";
 import { useSearchParams } from "next/navigation";
 import { DateSelector } from "@/components/date-selector";
@@ -53,11 +53,27 @@ function HomePageContent() {
 
   const dateStr = format(date, "yyyy-MM-dd");
 
+  const courseCodes = useMemo(
+    () => Array.from(new Set(races.map((r) => r.course_cd))).sort(),
+    [races],
+  );
+  const activeCourseCd =
+    selectedCourseCd && courseCodes.includes(selectedCourseCd)
+      ? selectedCourseCd
+      : (courseCodes[0] ?? "");
+
+  const [fetchDateStr, setFetchDateStr] = useState(dateStr);
+  if (dateStr !== fetchDateStr) {
+    setFetchDateStr(dateStr);
+    setLoading(true);
+    setError(null);
+  }
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     params.set("date", dateStr);
-    if (selectedCourseCd) {
-      params.set("course", selectedCourseCd);
+    if (activeCourseCd) {
+      params.set("course", activeCourseCd);
     } else {
       params.delete("course");
     }
@@ -65,54 +81,40 @@ function HomePageContent() {
     if (nextUrl !== `${window.location.pathname}${window.location.search}`) {
       window.history.replaceState(null, "", nextUrl);
     }
-  }, [dateStr, selectedCourseCd]);
+  }, [dateStr, activeCourseCd]);
 
   useEffect(() => {
-    if (races.length === 0) {
-      return;
-    }
-    const codes = Array.from(new Set(races.map((r) => r.course_cd))).sort();
-    if (!selectedCourseCd || !codes.includes(selectedCourseCd)) {
-      setSelectedCourseCd(codes[0] ?? "");
-    }
-  }, [races, selectedCourseCd]);
-
-  useEffect(() => {
-    async function loadAvailableDates() {
-      try {
-        const dates = await fetchRaceDates();
+    void fetchRaceDates()
+      .then((dates) => {
         setAvailableDates(dates.map((d) => d.race_date));
-      } catch {
+      })
+      .catch(() => {
         // 日付一覧取得失敗時は日付制限なしで動作させる
-      }
-    }
-    loadAvailableDates();
-  }, []);
-
-  const loadRaces = useCallback(async (d: string, signal: AbortSignal) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await fetchRacesByDate(d, { signal });
-      setRaces(data);
-    } catch (e) {
-      if (signal.aborted) {
-        return;
-      }
-      setError(e instanceof Error ? e.message : "データの取得に失敗しました");
-      setRaces([]);
-    } finally {
-      if (!signal.aborted) {
-        setLoading(false);
-      }
-    }
+      });
   }, []);
 
   useEffect(() => {
     const ac = new AbortController();
-    void loadRaces(dateStr, ac.signal);
+    void fetchRacesByDate(dateStr, { signal: ac.signal })
+      .then((data) => {
+        if (!ac.signal.aborted) {
+          setRaces(data);
+        }
+      })
+      .catch((e) => {
+        if (ac.signal.aborted) {
+          return;
+        }
+        setError(e instanceof Error ? e.message : "データの取得に失敗しました");
+        setRaces([]);
+      })
+      .finally(() => {
+        if (!ac.signal.aborted) {
+          setLoading(false);
+        }
+      });
     return () => ac.abort();
-  }, [dateStr, loadRaces]);
+  }, [dateStr]);
 
   return (
     <div className="space-y-6">
@@ -143,7 +145,7 @@ function HomePageContent() {
         <RaceList
           races={races}
           date={dateStr}
-          selectedCourseCd={selectedCourseCd}
+          selectedCourseCd={activeCourseCd}
           onCourseChange={setSelectedCourseCd}
         />
       )}

@@ -1,0 +1,2104 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vanguard 思想書 Vol.III ・ 手段編</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&amp;family=Shippori+Mincho:wght@400;500;600;700;800&amp;family=Noto+Sans+JP:wght@300;400;500;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #efe5ce;
+        --ink-2: #f6ecd5;
+        --ink-3: #e3d6b2;
+        --paper: #1a140e;
+        --paper-dim: #3d3322;
+        --paper-mute: #6f6043;
+        --gold: #8a6420;
+        --gold-deep: #5e4314;
+        --wine: #7a2532;
+        --wine-glow: #5e1721;
+        --turf: #2f4a26;
+        --rule: #c4b483;
+        --rule-2: #d8c89a;
+        --accent: #6b5424;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        background: var(--ink);
+        color: var(--paper);
+        font-family: "Noto Sans JP", "Shippori Mincho", serif;
+        font-weight: 300;
+        line-height: 1.85;
+        -webkit-font-smoothing: antialiased;
+      }
+      body {
+        background-image:
+          radial-gradient(
+            ellipse 80% 50% at 50% 0%,
+            rgba(107, 84, 36, 0.08),
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 50% 40% at 0% 100%,
+            rgba(122, 37, 50, 0.05),
+            transparent 60%
+          );
+        min-height: 100vh;
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        color: var(--gold-deep);
+        text-decoration: underline;
+      }
+      strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      em.it {
+        font-style: italic;
+        color: var(--accent);
+      }
+      code {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.9em;
+        background: var(--ink-3);
+        padding: 1px 6px;
+        border-radius: 2px;
+        color: var(--paper);
+      }
+      .cover {
+        padding: 110px 0 90px;
+        border-bottom: 2px solid var(--rule);
+        background: linear-gradient(
+          180deg,
+          rgba(107, 84, 36, 0.04) 0%,
+          transparent 100%
+        );
+      }
+      .cover-inner {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+      .cover-eyebrow {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        letter-spacing: 0.18em;
+        font-size: 14px;
+        color: var(--accent);
+        text-transform: uppercase;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .cover-eyebrow::before,
+      .cover-eyebrow::after {
+        content: "";
+        height: 1px;
+        background: var(--gold-deep);
+        flex: 0 1 60px;
+        opacity: 0.6;
+      }
+      .cover-title {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 700;
+        font-size: clamp(48px, 7vw, 92px);
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        margin-bottom: 28px;
+      }
+      .cover-title em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 500;
+        color: var(--accent);
+        display: block;
+        font-size: 0.5em;
+        letter-spacing: 0.02em;
+        margin-top: 12px;
+      }
+      .cover-tagline {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 400;
+        color: var(--paper-dim);
+        max-width: 760px;
+        line-height: 1.95;
+        margin-bottom: 40px;
+      }
+      .cover-meta {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+        margin-top: 48px;
+        padding-top: 32px;
+        border-top: 1px solid var(--rule);
+      }
+      .cover-meta-item {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        line-height: 1.6;
+      }
+      .cover-meta-item .label {
+        display: block;
+        color: var(--paper-mute);
+        letter-spacing: 0.18em;
+        margin-bottom: 4px;
+      }
+      .cover-meta-item .value {
+        color: var(--paper);
+        font-weight: 500;
+      }
+      .toc {
+        padding: 64px 0 56px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .toc-title {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 14px;
+        color: var(--accent);
+        letter-spacing: 0.2em;
+        text-align: center;
+        margin-bottom: 28px;
+      }
+      .toc-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px 32px;
+      }
+      .toc-grid a {
+        display: flex;
+        gap: 14px;
+        align-items: baseline;
+        padding: 8px 0;
+        font-family: "Shippori Mincho", serif;
+        font-size: 15px;
+        color: var(--paper);
+        border-bottom: 1px dotted var(--rule-2);
+      }
+      .toc-grid a .sec {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--accent);
+        font-size: 13px;
+        letter-spacing: 0.05em;
+        flex: 0 0 60px;
+      }
+      .toc-grid a:hover {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      section {
+        padding: 90px 0 80px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .section-frame {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--accent);
+        letter-spacing: 0.2em;
+        margin-bottom: 14px;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .section-frame .sec-no {
+        color: var(--gold-deep);
+        font-weight: 600;
+      }
+      .section-frame .sec-tag {
+        color: var(--paper-mute);
+        font-style: normal;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.16em;
+      }
+      .section-title {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        font-size: clamp(32px, 4.5vw, 52px);
+        line-height: 1.15;
+        margin-bottom: 36px;
+        letter-spacing: -0.01em;
+      }
+      .section-title em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 500;
+        color: var(--accent);
+        font-size: 0.5em;
+        display: block;
+        letter-spacing: 0.04em;
+        margin-top: 8px;
+      }
+      .lead {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        max-width: 820px;
+        margin-bottom: 40px;
+      }
+      .lead strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .prose {
+        font-family: "Shippori Mincho", serif;
+        font-size: 16px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        max-width: 820px;
+        margin-bottom: 24px;
+      }
+      .prose strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .sub-h {
+        font-family: "Shippori Mincho", serif;
+        font-size: 22px;
+        font-weight: 600;
+        margin: 48px 0 18px;
+        color: var(--paper);
+      }
+      .sub-h em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 500;
+        color: var(--accent);
+        font-size: 14px;
+        margin-left: 12px;
+        letter-spacing: 0.06em;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 24px 0 32px;
+        font-size: 14px;
+      }
+      th {
+        text-align: left;
+        padding: 12px 14px;
+        background: var(--ink-2);
+        border-bottom: 2px solid var(--rule);
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--paper);
+        letter-spacing: 0.04em;
+      }
+      td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--rule);
+        font-family: "Shippori Mincho", serif;
+        font-size: 13.5px;
+        line-height: 1.7;
+        color: var(--paper-dim);
+        vertical-align: top;
+      }
+      td strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      td.center,
+      th.center {
+        text-align: center;
+      }
+      td.mono,
+      th.mono {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        letter-spacing: 0.04em;
+      }
+      .pill {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 12px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+      .pill-school-honmei {
+        background: rgba(138, 100, 32, 0.12);
+        color: var(--gold-deep);
+        border: 1px solid var(--gold);
+      }
+      .pill-school-naka {
+        background: rgba(47, 74, 38, 0.12);
+        color: var(--turf);
+        border: 1px solid var(--turf);
+      }
+      .pill-school-ana {
+        background: rgba(122, 37, 50, 0.12);
+        color: var(--wine);
+        border: 1px solid var(--wine);
+      }
+      .callout {
+        background: var(--ink-2);
+        border-left: 3px solid var(--accent);
+        padding: 24px 28px;
+        margin: 28px 0;
+      }
+      .callout.gap {
+        border-left-color: var(--wine);
+      }
+      .callout.ok {
+        border-left-color: var(--turf);
+      }
+      .callout-label {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--accent);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+        font-weight: 500;
+      }
+      .callout.gap .callout-label {
+        color: var(--wine);
+      }
+      .callout.ok .callout-label {
+        color: var(--turf);
+      }
+      .callout-body {
+        font-family: "Shippori Mincho", serif;
+        font-size: 15px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+      }
+      .callout-body strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+        margin: 28px 0 36px;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+        margin: 28px 0 36px;
+      }
+      .card {
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 26px 24px;
+      }
+      .card-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--paper-mute);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+      .card-title {
+        font-family: "Shippori Mincho", serif;
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        line-height: 1.3;
+      }
+      .card-subtitle {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 12px;
+        color: var(--accent);
+        margin-bottom: 14px;
+        letter-spacing: 0.04em;
+      }
+      .card-body {
+        font-size: 13.5px;
+        line-height: 1.85;
+        color: var(--paper-dim);
+        font-family: "Shippori Mincho", serif;
+      }
+      .card-body strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .bet-card {
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 28px 26px;
+        position: relative;
+      }
+      .bet-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--accent);
+      }
+      .bet-card.honmei::before {
+        background: var(--gold);
+      }
+      .bet-card.naka::before {
+        background: var(--turf);
+      }
+      .bet-card.ana::before {
+        background: var(--wine);
+      }
+      .bet-num {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 36px;
+        color: var(--gold-deep);
+        opacity: 0.85;
+        line-height: 1;
+        margin-bottom: 12px;
+      }
+      .bet-name-ja {
+        font-family: "Shippori Mincho", serif;
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .bet-name-en {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--accent);
+        font-size: 13px;
+        margin-bottom: 16px;
+        letter-spacing: 0.04em;
+      }
+      .bet-attr {
+        margin: 16px 0 12px;
+        padding-top: 14px;
+        border-top: 1px dashed var(--rule-2);
+        font-size: 12.5px;
+        line-height: 1.85;
+        color: var(--paper-dim);
+        font-family: "Shippori Mincho", serif;
+      }
+      .bet-attr strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .bet-attr .label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--paper-mute);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        display: inline-block;
+        width: 70px;
+      }
+      .quote {
+        font-family: "Shippori Mincho", serif;
+        font-size: 24px;
+        line-height: 1.7;
+        color: var(--paper);
+        text-align: center;
+        max-width: 880px;
+        margin: 60px auto;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+      }
+      .quote em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--accent);
+        font-weight: 500;
+      }
+      .quote-attr {
+        margin-top: 18px;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--paper-mute);
+        font-size: 13px;
+        letter-spacing: 0.18em;
+        text-align: center;
+      }
+      .epigraph {
+        margin: 56px auto 0;
+        max-width: 720px;
+        padding: 28px 32px;
+        background: var(--ink-2);
+        border-top: 1px solid var(--rule);
+        border-bottom: 1px solid var(--rule);
+      }
+      .epigraph-text {
+        font-family: "Shippori Mincho", serif;
+        font-style: italic;
+        font-size: 15px;
+        color: var(--paper-dim);
+        line-height: 1.95;
+        text-align: center;
+      }
+      .epigraph-attr {
+        margin-top: 14px;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--paper-mute);
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        text-align: center;
+      }
+      .footer-stamp {
+        padding: 56px 0;
+        text-align: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--paper-mute);
+        letter-spacing: 0.2em;
+        border-top: 2px solid var(--rule);
+      }
+      .footer-stamp .signoff {
+        margin-top: 16px;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--paper-dim);
+        letter-spacing: 0.06em;
+      }
+      ul {
+        font-family: "Shippori Mincho", serif;
+        font-size: 15px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        padding-left: 24px;
+        margin: 14px 0 24px;
+      }
+      ul li {
+        margin-bottom: 8px;
+      }
+      ul li strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      ol {
+        font-family: "Shippori Mincho", serif;
+        font-size: 15px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        padding-left: 26px;
+        margin: 14px 0 24px;
+      }
+      ol li {
+        margin-bottom: 10px;
+      }
+      ol li strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      hr {
+        border: none;
+        border-top: 1px dashed var(--rule-2);
+        margin: 36px 0;
+      }
+      @media (max-width: 880px) {
+        .wrap,
+        .cover-inner {
+          padding: 0 20px;
+        }
+        .cover-meta {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .toc-grid {
+          grid-template-columns: 1fr;
+        }
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="cover">
+      <div class="cover-inner">
+        <div class="cover-eyebrow">
+          Vanguard Doctrine ／ Volume Three ／ Means of Wagering
+        </div>
+        <h1 class="cover-title">
+          手段編<em>Eight Bets, Five Modes, Four Steps</em>
+        </h1>
+        <p class="cover-tagline">
+          認識編が地図を、計量編が観測量を残した。本巻は<strong>執行段階の道具立て</strong>を記す。8
+          券種それぞれの役割、PAT 5
+          方式の出力スキーマ、四段論法の物理的具現、除外と裏目（NEGATIVE
+          SELECTION）、集合知としての予想印、レース別戦略テンプレ ─
+          思想を券に落とすための材料を集める。
+        </p>
+        <div class="cover-meta">
+          <div class="cover-meta-item">
+            <span class="label">Series</span>
+            <span class="value">Vanguard 思想書（全 5 巻）</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Volume</span>
+            <span class="value">Vol.III ／ 手段編</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Audience</span>
+            <span class="value">Portfolio 設計者・資金管理者</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Status</span>
+            <span class="value">Draft v1.0</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Sources</span>
+            <span class="value">Vol.01 §02–§04 / Vol.04 §05</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Position</span>
+            <span class="value">work/thought/（思想素材集）</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Compiled</span>
+            <span class="value">2026-05-24</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Type</span>
+            <span class="value">Doctrine, Not a Plan</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <nav class="toc">
+        <div class="toc-title">― Table of Contents ―</div>
+        <div class="toc-grid">
+          <a href="#recap"
+            ><span class="sec">§00</span> Vol.II からの引き継ぎ</a
+          >
+          <a href="#bettypes"><span class="sec">§01</span> 八券種の役割表</a>
+          <a href="#pat"><span class="sec">§02</span> PAT 5 方式の出力</a>
+          <a href="#fourstep"
+            ><span class="sec">§03</span> 四段論法の物理的具現</a
+          >
+          <a href="#negative"
+            ><span class="sec">§04</span> 除外と裏目（NEGATIVE SELECTION）</a
+          >
+          <a href="#marks"><span class="sec">§05</span> 集合知としての予想印</a>
+          <a href="#templates"
+            ><span class="sec">§06</span> レース別戦略テンプレ</a
+          >
+          <a href="#coda"><span class="sec">§07</span> Coda — 手段編の結論</a>
+          <a href="#appendix-a"><span class="sec">付録 A</span> 8 券種一覧表</a>
+          <a href="#appendix-b"
+            ><span class="sec">付録 B</span> PAT 5 方式テンプレ</a
+          >
+        </div>
+      </nav>
+
+      <section id="recap">
+        <div class="section-frame">
+          <span class="sec-no">§ 00</span>
+          <span class="sec-tag">RECAP — FROM VOLUME II</span>
+        </div>
+        <h2 class="section-title">
+          Vol.II からの引き継ぎ<em>From Coordinates to Choices</em>
+        </h2>
+
+        <p class="lead">
+          計量編が定めた<strong>Zone × signed KL の 6 マス</strong
+          >を、本巻は<strong>8 券種の役割表</strong>に展開する。6 マスの上に 8
+          券種を重ね、PAT 5
+          方式の出力スキーマで券に落とす。これが手段編の中心的な構造である。
+        </p>
+
+        <h3 class="sub-h">引き継ぐ装置<em>Inventory</em></h3>
+        <ul>
+          <li>
+            <strong>6 マス決定マトリクス</strong> ─ Zone (A/B/C) × signed KL
+            (+/−)。本巻の券種選択の主要参照。
+          </li>
+          <li>
+            <strong>三派閥（本命党 / 中穴党 / 穴党）</strong> ─ Vanguard
+            が同時に持つ三つのモード。レース毎・馬券毎に切り替える。
+          </li>
+          <li>
+            <strong>race_type 5 分類</strong> ─ 執行スコープのフィルタ。Decision
+            層が hard filter として読む。
+          </li>
+          <li>
+            <strong>10 暗黙知特徴量</strong> ─
+            軸馬選択・相手選択・除外判定の根拠。
+          </li>
+          <li>
+            <strong>四段論法の不変順序</strong> ─ 軸 → 相手 → 券種 →
+            資金。本巻が物理的具現として記述。
+          </li>
+        </ul>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it">A bet is a question to the market.</em><br />
+            馬券は市場への問いである。
+          </p>
+          <p class="epigraph-attr">— Vol.III の出発点</p>
+        </div>
+      </section>
+
+      <section id="bettypes">
+        <div class="section-frame">
+          <span class="sec-no">§ 01</span>
+          <span class="sec-tag">EIGHT BET TYPES — THE ROLE TABLE</span>
+        </div>
+        <h2 class="section-title">
+          八券種の役割表<em>The Role of Each Bet Type</em>
+        </h2>
+
+        <p class="lead">
+          JRA の 8 券種それぞれに、Vanguard
+          が割り振る役割を記す。「何を予測するか」「どの Zone
+          と相性がよいか」「どの派閥のスタンスに対応するか」を一つの表に統合する。これは
+          Portfolio EV ＋ 思想 filter が参照する規律であり、Decision
+          層が読む解釈テーブルである。
+        </p>
+
+        <div class="grid-2">
+          <div class="bet-card honmei">
+            <div class="bet-num">i</div>
+            <div class="bet-name-ja">単勝（WIN）</div>
+            <div class="bet-name-en">Win — Picking the Winner</div>
+            <p>
+              軸馬を一頭に絞り、その馬の勝利のみに賭ける最も基本的な券種。
+              <strong>1 着確率の純粋な勝負</strong>。
+            </p>
+            <div class="bet-attr">
+              <div>
+                <span class="label">SCHOOL</span>
+                <span class="pill pill-school-honmei">本命党</span> / 中穴党
+              </div>
+              <div><span class="label">ZONE</span> A・B（C は推奨せず）</div>
+              <div><span class="label">CELL</span> A+, B+ で BUY 候補</div>
+              <div>
+                <span class="label">注意</span> Zone A の単勝は EV
+                ハードル高め。複勝の方が σ が小さい
+              </div>
+            </div>
+          </div>
+
+          <div class="bet-card honmei">
+            <div class="bet-num">ii</div>
+            <div class="bet-name-ja">複勝（PLACE）</div>
+            <div class="bet-name-en">Place — Top-3 Finish</div>
+            <p>
+              指定馬の<strong>3 着以内</strong
+              >に賭ける。<strong>ヒット率最大・回収率最小</strong>の券種。本命党の主軸であり、σ
+              抑制の中心装置。
+            </p>
+            <div class="bet-attr">
+              <div>
+                <span class="label">SCHOOL</span>
+                <span class="pill pill-school-honmei">本命党</span>
+              </div>
+              <div><span class="label">ZONE</span> A・B</div>
+              <div><span class="label">CELL</span> A+, B+ で厚張り候補</div>
+              <div>
+                <span class="label">注意</span> Zone A
+                の複勝厚張りが本書の中心戦略
+              </div>
+            </div>
+          </div>
+
+          <div class="bet-card naka">
+            <div class="bet-num">iii</div>
+            <div class="bet-name-ja">枠連</div>
+            <div class="bet-name-en">Bracket Quinella</div>
+            <p>
+              枠番（1–8
+              枠）の組合せに賭ける。<strong>同枠内のどちらが来てもよい</strong>。少頭数のレースでは選択肢が極端に狭まる。
+            </p>
+            <div class="bet-attr">
+              <div><span class="label">SCHOOL</span> 限定的</div>
+              <div><span class="label">ZONE</span> A・B（C は推奨せず）</div>
+              <div>
+                <span class="label">CELL</span> 通常は馬連の方が EV 純粋
+              </div>
+              <div>
+                <span class="label">注意</span> 思想 filter
+                で<strong>上限</strong>を設定。枠連厚張りは禁止
+              </div>
+            </div>
+          </div>
+
+          <div class="bet-card naka">
+            <div class="bet-num">iv</div>
+            <div class="bet-name-ja">馬連</div>
+            <div class="bet-name-en">Quinella — Top-2 Pair</div>
+            <p>
+              <strong>1–2 着の馬の組合せ</strong
+              >に賭ける（順序問わず）。中穴党の中心。EV
+              純度が高く、Plackett–Luce joint 確率が直接活きる。
+            </p>
+            <div class="bet-attr">
+              <div>
+                <span class="label">SCHOOL</span>
+                <span class="pill pill-school-naka">中穴党</span>
+              </div>
+              <div><span class="label">ZONE</span> B 中心、A まれに</div>
+              <div>
+                <span class="label">CELL</span> B+ で BUY、相手選択の主役
+              </div>
+              <div>
+                <span class="label">注意</span> 思想 filter
+                で<strong>下限</strong>を設定（過小化禁止）
+              </div>
+            </div>
+          </div>
+
+          <div class="bet-card naka">
+            <div class="bet-num">v</div>
+            <div class="bet-name-ja">馬単</div>
+            <div class="bet-name-en">Exacta — Ordered Top-2</div>
+            <p>
+              <strong>1–2 着の順序付き組合せ</strong
+              >に賭ける。馬連より配当大、ヒット率小。軸馬を 1
+              着に置く確信があるとき。
+            </p>
+            <div class="bet-attr">
+              <div>
+                <span class="label">SCHOOL</span>
+                <span class="pill pill-school-naka">中穴党</span>
+              </div>
+              <div><span class="label">ZONE</span> B 中心</div>
+              <div><span class="label">CELL</span> B+ で BUY、軸 1 着固定</div>
+              <div>
+                <span class="label">注意</span> 思想 filter
+                で<strong>上限</strong>を設定（過大化禁止）
+              </div>
+            </div>
+          </div>
+
+          <div class="bet-card naka">
+            <div class="bet-num">vi</div>
+            <div class="bet-name-ja">三連複（ワイド含む文脈）</div>
+            <div class="bet-name-en">Trio — Top-3 Set</div>
+            <p>
+              <strong>1–3 着の組合せ</strong
+              >に賭ける（順序問わず）。中穴党のもう一つの主軸。馬連より配当大、複勝より配当大。
+            </p>
+            <div class="bet-attr">
+              <div>
+                <span class="label">SCHOOL</span>
+                <span class="pill pill-school-naka">中穴党</span> / 穴党
+              </div>
+              <div><span class="label">ZONE</span> B 中心、C 流し対象</div>
+              <div><span class="label">CELL</span> B+, C+（DREAM）で BUY</div>
+              <div>
+                <span class="label">注意</span> 思想 filter
+                で<strong>下限</strong>を設定（中穴党の規律）
+              </div>
+            </div>
+          </div>
+
+          <div class="bet-card ana">
+            <div class="bet-num">vii</div>
+            <div class="bet-name-ja">三連単</div>
+            <div class="bet-name-en">Trifecta — Ordered Top-3</div>
+            <p>
+              <strong>1–3 着の順序付き組合せ</strong
+              >。最も難しく、最も高配当。穴党の主軸。少額流しの DREAM 対象。
+            </p>
+            <div class="bet-attr">
+              <div>
+                <span class="label">SCHOOL</span>
+                <span class="pill pill-school-ana">穴党</span>
+              </div>
+              <div><span class="label">ZONE</span> C 中心、B も</div>
+              <div><span class="label">CELL</span> C+ DREAM、B+ で本格中心</div>
+              <div>
+                <span class="label">注意</span> 思想 filter
+                で<strong>上限</strong>（暴走を防ぐ）
+              </div>
+            </div>
+          </div>
+
+          <div class="bet-card ana">
+            <div class="bet-num">viii</div>
+            <div class="bet-name-ja">WIN5</div>
+            <div class="bet-name-en">WIN5 — 5-Race Parlay</div>
+            <p>
+              <strong>5 レース連続単勝</strong
+              >。極端な低ヒット率・極端な高回収率（キャリー時）。Vanguard
+              は通常運用には組み込まない。Special Mode のみ。
+            </p>
+            <div class="bet-attr">
+              <div><span class="label">SCHOOL</span> 特別</div>
+              <div><span class="label">ZONE</span> 主に A・B の組合せ</div>
+              <div><span class="label">CELL</span> 通常運用外</div>
+              <div>
+                <span class="label">注意</span> Special Mode で
+                <code>kelly_bankroll</code> の 1% 以下に厳格制限
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          思想 filter の上限・下限<em>Doctrine Filter Bounds</em>
+        </h3>
+        <p class="prose">
+          上の「注意」欄に出てくる「思想 filter で上限／下限を設定」は、Optuna
+          penalty 注入の具体形である（Vol.II §02 末尾、Vol.IV §05
+          で詳述）。八券種それぞれに対して、Portfolio
+          配分比率の上限・下限を思想として置く。
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 14%">券種</th>
+              <th style="width: 18%">配分の下限</th>
+              <th style="width: 18%">配分の上限</th>
+              <th>思想的根拠</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>馬連</strong></td>
+              <td class="mono">w_quinella_min = 0.10</td>
+              <td class="mono">—</td>
+              <td>中穴党の中心は馬連。EV 純度の高い券種を最低限確保する。</td>
+            </tr>
+            <tr>
+              <td><strong>三連複</strong></td>
+              <td class="mono">w_trio_min = 0.10</td>
+              <td class="mono">—</td>
+              <td>中穴党のもう一つの中心。馬連と並べる二本柱。</td>
+            </tr>
+            <tr>
+              <td><strong>複勝</strong></td>
+              <td class="mono">w_show_min = 0.05</td>
+              <td class="mono">—</td>
+              <td>本命党スタンスとしての σ 抑制装置。Zone A の防御。</td>
+            </tr>
+            <tr>
+              <td><strong>馬単</strong></td>
+              <td class="mono">—</td>
+              <td class="mono">w_exacta_max = 0.30</td>
+              <td>過大化禁止。順序固定は σ が大きく、誇張を防ぐ。</td>
+            </tr>
+            <tr>
+              <td><strong>三連単</strong></td>
+              <td class="mono">—</td>
+              <td class="mono">w_trifecta_max = 0.30</td>
+              <td>暴走を防ぐ。穴党スタンスを許可しつつ、上限で σ 制限。</td>
+            </tr>
+            <tr>
+              <td><strong>枠連</strong></td>
+              <td class="mono">—</td>
+              <td class="mono">w_frame_quinella_max = 0.20</td>
+              <td>馬連の純度に劣るため、配分上限を置く。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">
+          6 マス × 8 券種の対応<em>Six Cells, Eight Types</em>
+        </h3>
+        <p class="prose">
+          Vol.II §03 の 6 マスを、本巻の 8
+          券種と組み合わせる。各マスの主役券種は次の通り。
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 14%">CELL</th>
+              <th style="width: 24%">主役券種</th>
+              <th style="width: 22%">補助券種</th>
+              <th>規律</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono"><strong>A+ TRUST</strong></td>
+              <td>複勝・馬連</td>
+              <td>馬単（軸 1 着確信時）</td>
+              <td>厚張りせず、通常 EV。Zone A 単勝は ハードル高め。</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>A− SKIP</strong></td>
+              <td>—</td>
+              <td>—</td>
+              <td>買わない。軸からも外す。</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>B+ BUY</strong></td>
+              <td>馬連・三連複・馬単</td>
+              <td>三連単（高 EV 時のみ）</td>
+              <td><strong>主戦場</strong>。EV 倍率 1.10–1.20。</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>B− FADE</strong></td>
+              <td>—</td>
+              <td>—</td>
+              <td>連系・三連複から外す。三連単流し相手から外す。</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>C+ DREAM</strong></td>
+              <td>三連単流し・三連複流し</td>
+              <td>馬単（条件付き）</td>
+              <td>
+                少額のみ。EV 倍率 1.30+。<code>kelly_bankroll</code> の 0.5%
+                上限。
+              </td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>C− SPURIOUS</strong></td>
+              <td>—</td>
+              <td>—</td>
+              <td>買わない。三連単流し相手から外す。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >A bet type is not a choice of weapon. It is a choice of
+              question.</em
+            ><br />
+            券種は武器の選択ではない。 問いの選択である。
+          </p>
+          <p class="epigraph-attr">— 8 券種役割表の本質</p>
+        </div>
+      </section>
+
+      <section id="pat">
+        <div class="section-frame">
+          <span class="sec-no">§ 02</span>
+          <span class="sec-tag">PAT — FIVE OUTPUT SCHEMAS</span>
+        </div>
+        <h2 class="section-title">
+          PAT 5 方式の出力<em>Five Wagering Schemas</em>
+        </h2>
+
+        <p class="lead">
+          JRA の即 PAT が許す<strong>5 つの購入方式</strong>を、Vanguard
+          が出力する券の<strong>形</strong>として正書化する。Vanguard の MILP
+          出力（点買い）は、これらの方式に翻訳されて初めて、人間が買える券になる。
+        </p>
+
+        <h3 class="sub-h">5 方式の定義<em>The Five Modes</em></h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 14%">方式</th>
+              <th style="width: 26%">構造</th>
+              <th style="width: 22%">特徴</th>
+              <th>Vanguard での扱い</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>通常</strong></td>
+              <td><strong>1 点買い</strong>。一つの組合せに金額を指定。</td>
+              <td>最も柔軟。MILP 解の各点が直接対応。</td>
+              <td>
+                MILP の <code>tickets</code>
+                出力。各 BetTicket に金額が紐付く。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>ながし</strong></td>
+              <td>
+                <strong>軸馬固定 + 相手複数</strong>。「軸 4 → 相手 1, 5, 7,
+                11」のような形。
+              </td>
+              <td>
+                軸が決まっているとき、相手を網羅する。<br />三連単の流しは穴党の主用具。
+              </td>
+              <td>
+                <strong>翻訳出力</strong>として加える。同一軸の複数 ticket
+                をまとめて流し表記する。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>ボックス</strong></td>
+              <td>
+                <strong>選択馬の全組合せ</strong>。「3, 7, 9, 12 BOX」で 6
+                通り。
+              </td>
+              <td>順序問わず・軸を決めない。三連複ボックスが典型。</td>
+              <td>
+                <strong>翻訳出力</strong
+                >として加える。同一馬群の全組合せを発見し、ボックス表記に圧縮する。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>フォーメーション</strong></td>
+              <td>
+                <strong>各着順位置に複数候補</strong>。「1 着 = 4, 7 / 2 着 = 5,
+                9, 11 / 3 着 = 1, 8, 12」の形。
+              </td>
+              <td>
+                順序を区別しつつ、複数候補を並列許容。三連単での主要表記。
+              </td>
+              <td>
+                <strong>翻訳出力</strong
+                >として加える。各着位置の馬集合を解析し、フォーメーション表記に圧縮する。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>応援馬券</strong></td>
+              <td>単勝＋複勝のセット買い。</td>
+              <td>ヒット率向上策。本命党のスタンスに対応。</td>
+              <td>通常運用には含めない。Special Mode で扱う場合のみ。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">翻訳の責務<em>Translation Responsibility</em></h3>
+        <p class="prose">
+          MILP
+          は<strong>点買い</strong>として最適解を返す。だがベテランは流し・ボックス・フォーメーションで券を買う。Vanguard
+          は<strong>同等な点買いセットを、人間が買いやすい方式に翻訳する</strong>責務を持つ。
+        </p>
+
+        <ul>
+          <li>
+            <strong>「翻訳」は数値を変えない</strong> ─
+            点買いセットとして見たとき、金額の総和・期待リターン・ペイオフ分布は<strong>厳密に同一</strong>。
+          </li>
+          <li>
+            <strong>「翻訳」は人間の負担を減らす</strong> ─ 12
+            点を「フォーメーション 2 × 3 × 4」と書ければ、PAT
+            入力の手間と入力誤りリスクが減る。
+          </li>
+          <li>
+            <strong>「翻訳」は思想 filter とは独立</strong> ─ 思想 filter
+            は<strong>配分比率</strong>を制約する。翻訳は<strong>表現形式</strong>を整える。両者の責務は分離する。
+          </li>
+        </ul>
+
+        <h3 class="sub-h">PAT 出力スキーマ<em>The Output Schema</em></h3>
+        <p class="prose">
+          実装上は、Decision 層が次の構造を出力する。<strong
+            >PAT ファイル形式</strong
+          >に近い JSON（または CSV）。
+        </p>
+
+        <pre
+          class="mono"
+          style="
+            font-family: &quot;JetBrains Mono&quot;, monospace;
+            background: var(--ink-2);
+            border: 1px solid var(--rule);
+            border-left: 3px solid var(--accent);
+            padding: 22px 28px;
+            font-size: 13px;
+            line-height: 1.85;
+            overflow-x: auto;
+          "
+        >
+{
+  "race_id": "202604011008",
+  "tickets": [
+    {
+      "mode": "通常",
+      "bet_type": "馬連",
+      "horses": [4, 7],
+      "stake": 1000
+    },
+    {
+      "mode": "ながし",
+      "bet_type": "三連単",
+      "axis": [4],
+      "to_2nd": [7, 9, 11],
+      "to_3rd": [1, 5, 7, 9, 11, 12],
+      "stake_per_combination": 100
+    },
+    {
+      "mode": "ボックス",
+      "bet_type": "三連複",
+      "horses": [4, 7, 9, 11],
+      "stake_per_combination": 200
+    },
+    {
+      "mode": "フォーメーション",
+      "bet_type": "三連単",
+      "to_1st": [4, 7],
+      "to_2nd": [4, 5, 7, 9],
+      "to_3rd": [1, 4, 5, 7, 9, 11, 12],
+      "stake_per_combination": 100
+    }
+  ],
+  "total_stake": 9700,
+  "decision_score": 0.62,
+  "doctrine_alignment": {
+    "zone_a_share": 0.05,
+    "zone_b_share": 0.65,
+    "zone_c_share": 0.30
+  }
+}</pre
+        >
+
+        <p class="prose">
+          上のスキーマは思想素材であり、実装上は
+          <code>Sequence[BetTicket]</code>
+          を中間表現として保ち、出力時にこの形に翻訳する。<strong
+            >翻訳ロジックは独立した Pure Function</strong
+          >として実装し、ユニットテストで「点買い等価性」を保証する。
+        </p>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >Five wagering schemas. One mathematical truth. Translation
+              changes the form, not the substance.</em
+            ><br />
+            5 つの方式、 1 つの数理的真実。 翻訳は形を変えるが、
+            実体は変えない。
+          </p>
+          <p class="epigraph-attr">— PAT 5 方式の本質</p>
+        </div>
+      </section>
+
+      <section id="fourstep">
+        <div class="section-frame">
+          <span class="sec-no">§ 03</span>
+          <span class="sec-tag">FOUR-STEP — PHYSICAL EMBODIMENT</span>
+        </div>
+        <h2 class="section-title">
+          四段論法の物理的具現<em>The Doctrine Made Concrete</em>
+        </h2>
+
+        <p class="lead">
+          認識編 §07 が提示した<strong>軸 → 相手 → 券種 → 資金</strong
+          >の四段論法を、Vanguard
+          の三層パイプラインの中で<strong>物理的に具現</strong>する。本章はこの具現の図解と、各段階の責務分離を正書化する。
+        </p>
+
+        <h3 class="sub-h">四段とパイプラインの対応<em>Stage Mapping</em></h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 14%">四段</th>
+              <th style="width: 26%">Vanguard 層</th>
+              <th style="width: 26%">主入力</th>
+              <th>主出力</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>i. 軸馬</strong></td>
+              <td class="mono">Layer1 + 校正</td>
+              <td>L3 + L2 直接特徴量、暗黙知 9 種、敗因タクソノミー</td>
+              <td><code>p_pred</code>, <code>calibrated_p</code>, SHAP</td>
+            </tr>
+            <tr>
+              <td><strong>ii. 相手</strong></td>
+              <td class="mono">Stage1 + Meta + Joint</td>
+              <td>per-horse calibrated_p、race-meta、Plackett–Luce 推定</td>
+              <td>馬連 joint、三連複 joint、三連単 joint</td>
+            </tr>
+            <tr>
+              <td><strong>iii. 券種</strong></td>
+              <td class="mono">Portfolio + 思想 filter</td>
+              <td>Joint 確率、odds、Zone レンズ、6 マスマトリクス</td>
+              <td>各 BetType の EV 候補、MILP 入力</td>
+            </tr>
+            <tr>
+              <td><strong>iv. 資金</strong></td>
+              <td class="mono">Stake + Decision 層</td>
+              <td>MILP 解、kelly_bankroll、odds_flow_signed、採用ゲート状態</td>
+              <td>BetTicket リスト、PAT 5 方式翻訳出力、Decision スコア</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">
+          順序逆転の具体例<em>Order Reversal — The Three Temptations</em>
+        </h3>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-label">TEMPTATION 01</div>
+            <div class="card-title">資金 → 券種</div>
+            <div class="card-body">
+              「連敗中なので単勝で取り返す」。<strong>資金状況が券種選択にバイアスをかける</strong>。<br />Vanguard
+              の対策: <code>kelly_bankroll</code> は
+              <code>fractional_kelly</code> 計算の入力でしかない。Decision
+              スコアや EV 計算は資金状況を読まない。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">TEMPTATION 02</div>
+            <div class="card-title">相手 → 軸</div>
+            <div class="card-body">
+              「この穴馬を絡めたいから軸を変える」。<strong
+                >Stage1 出力の信用を Meta が覆す</strong
+              >。<br />Vanguard の対策: Stage1 と Meta は責務分離。Stage1 は
+              per-horse 評価のみ、Meta は joint 評価のみ。Meta が per-horse の
+              <code>calibrated_p</code>
+              を書き換えない。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">TEMPTATION 03</div>
+            <div class="card-title">券種 → 相手</div>
+            <div class="card-body">
+              「三連単で一発を狙うために、相手を増やす」。<strong>リスク許容度から候補数を逆算</strong>。<br />Vanguard
+              の対策: 候補数は EV 計算と MILP
+              上限が決定する。三連単のために馬連の相手を増やすことは構造的に不可能。
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          順序が守られたときの利点<em>Why the Order Matters</em>
+        </h3>
+        <ul>
+          <li>
+            <strong>説明可能性</strong> ─
+            「なぜこの馬券を買ったか」を、各段階に分解して説明できる。「Stage1
+            で軸が立った」「Meta で相手が絞れた」「Portfolio で EV
+            が立った」「Decision で資金を割いた」。
+          </li>
+          <li>
+            <strong>修正可能性</strong> ─
+            問題があったとき、どの段階で何が壊れたかを切り分けられる。Stage1
+            の校正ずれと、Portfolio の EV 計算ミスは別の問題として修正できる。
+          </li>
+          <li>
+            <strong>思想と数値の決闘</strong> ─ Optuna penalty
+            注入は「相手」段階または「券種」段階で効く。「軸」は連続性原理を守り、「資金」は
+            σ 規律を守る。各段階に固有の規律が割り振られる。
+          </li>
+        </ul>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >Order is not an aesthetic. Order is the substance of
+              prediction.</em
+            ><br />
+            順序は美学ではない。 予測の実体である。
+          </p>
+          <p class="epigraph-attr">— 四段論法の物理的具現</p>
+        </div>
+      </section>
+
+      <section id="negative">
+        <div class="section-frame">
+          <span class="sec-no">§ 04</span>
+          <span class="sec-tag">NEGATIVE SELECTION</span>
+        </div>
+        <h2 class="section-title">除外と裏目<em>The Art of Eliminating</em></h2>
+
+        <p class="lead">
+          ベテランは「来る馬を当てる」よりも、「<strong>来ない馬を確信を持って外す</strong>」ことに時間をかける。これは消去法ではなく、<strong>積極的な確信の生産</strong>である。本章は「外す」を
+          Vanguard の規律として正書化する。
+        </p>
+
+        <h3 class="sub-h">
+          NEGATIVE SELECTION の三相<em>Three Phases of Elimination</em>
+        </h3>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-label">PHASE 01 — 除外</div>
+            <div class="card-title">明確な棄却</div>
+            <div class="card-body">
+              「この馬は買わない」。<br /><br />
+              <strong>判定根拠</strong>:<br />
+              ・Zone C × signed KL ≥ 0 でない（SPURIOUS）<br />
+              ・前走 CONDITION_OFF 連続 + 馬体重 z 悪化<br />
+              ・race_type が SKIP（障害・地方交流）<br />
+              ・<code>relative_strength_rank</code> が下位 60% 以下
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">PHASE 02 — 裏目</div>
+            <div class="card-title">外す対抗</div>
+            <div class="card-body">
+              「この馬は中穴帯にいるが、来ない」。<br /><br />
+              <strong>判定根拠</strong>:<br />
+              ・Zone B × signed KL &lt; 0（FADE_OPPOSITION）<br />
+              ・前走 PACE_UNFAVOR ＋ 今回展開も逆風<br />
+              ・<code>jockey_change_direction</code> が大幅マイナス<br />
+              ・<code>stable_form_4w_score</code> が極端に低い
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">PHASE 03 — 警戒</div>
+            <div class="card-title">条件付き買い</div>
+            <div class="card-body">
+              「買うが、警戒する」。<br /><br />
+              <strong>判定根拠</strong>:<br />
+              ・Zone A × signed KL &gt; 0 だが MILP 上限ギリギリ<br />
+              ・暗黙知 10 のうち 3 つ以上が警告方向<br />
+              ・<code>travel_first_time</code> ＋ 長距離輸送<br />
+              ・天候急変で<code>turf_condition_softness</code> が変動見込
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">除外を装置化する<em>Mechanizing Elimination</em></h3>
+        <p class="prose">
+          除外は<strong>Decision 層 hard filter</strong
+          >として装置化される。NO_BET ハードフィルタの主要な発火源である。
+        </p>
+
+        <pre
+          class="mono"
+          style="
+            font-family: &quot;JetBrains Mono&quot;, monospace;
+            background: var(--ink-2);
+            border: 1px solid var(--rule);
+            border-left: 3px solid var(--accent);
+            padding: 22px 28px;
+            font-size: 13px;
+            line-height: 1.85;
+            overflow-x: auto;
+          "
+        >
+def hard_filter_negative_selection(horse_features) -> bool:
+    """True を返したら、その馬は対象から外す（裏目）。"""
+
+    # PHASE 01 - 除外
+    if zone(horse) == "C" and signed_kl(horse) &lt; 0:
+        return True   # SPURIOUS
+    if (prev_loss(horse, k=2) == "CONDITION_OFF" and
+        body_weight_z_3runs(horse) &lt; -1.5):
+        return True   # 気配急悪化
+    if race_type(race) == "SKIP":
+        return True   # 障害・地方
+
+    # PHASE 02 - 裏目
+    if zone(horse) == "B" and signed_kl(horse) &lt; -theta_high:
+        return True   # FADE_OPPOSITION
+    if (prev_loss(horse, k=1) == "PACE_UNFAVOR" and
+        pace_alignment(horse, race) == "UNFAVOR"):
+        return True   # 二度目の展開不利
+
+    return False  # 通常通り評価
+
+# 警戒（PHASE 03）は別関数。Decision スコアを下げるが、買わないわけではない。</pre
+        >
+
+        <h3 class="sub-h">
+          ベテランの「捨てる 10 状況」を 15 状況に拡張<em
+            >Ten → Fifteen Refusals</em
+          >
+        </h3>
+        <p class="prose">
+          Vol.01 §04 が示した「ベテランが捨てる 10 状況」を、本書は次の 15
+          状況に拡張する。
+        </p>
+
+        <ol>
+          <li>
+            <strong>当日のテレビ解説に流される</strong> ─
+            締切後の情報は意思決定に使えない。
+          </li>
+          <li>
+            <strong>SNS の他者の予想に流される</strong> ─
+            自分の予想精度を損なう。
+          </li>
+          <li>
+            <strong>長距離輸送明けの初戦のうち、調教時計が出ていない馬</strong>
+            ─ 観測不足の領域。
+          </li>
+          <li>
+            <strong>馬体重発表が直前すぎる馬</strong> ─
+            検算する時間がない情報には賭けない。
+          </li>
+          <li>
+            <strong>パドックを見られない条件のレース</strong> ─ L1
+            の最低限すら欠ける。
+          </li>
+          <li>
+            <strong>連敗中の取り返し賭け</strong> ─ 規律違反の最大の供給源。
+          </li>
+          <li>
+            <strong>本場でも開催外の場外賭け</strong> ─
+            ベテランは情報量が均質な場でのみ賭ける。
+          </li>
+          <li>
+            <strong>不慣れな券種への突発参加</strong> ─
+            規律外の券種を初めて買うレースは外す。
+          </li>
+          <li>
+            <strong>3 強構図の崩れたレース</strong> ─
+            「きっと来るだろう」だけで軸を据えるリスク。
+          </li>
+          <li>
+            <strong>馬群が固まる多頭数戦の不安定枠</strong> ─
+            進路ふさがれリスクの大きい馬。
+          </li>
+          <li>
+            <strong>新馬戦の超大穴推奨</strong> ─
+            観測量が少なすぎて、大穴推奨は思想の暴走。
+          </li>
+          <li>
+            <strong>同コンビ初顔合わせの大穴</strong> ─
+            <code>jockey_trainer_synergy_te</code>
+            が欠損する馬の大穴推奨は危険。
+          </li>
+          <li>
+            <strong>連続騎手乗替えで信頼度が積み上がっていない馬</strong> ─
+            陣営の自信度が見えない。
+          </li>
+          <li>
+            <strong
+              >馬場急変が予報されたレースで、その馬場特性が未経験の馬</strong
+            >
+            ─ 観測量の不足。
+          </li>
+          <li>
+            <strong
+              >休み明け 1 戦目で叩き専という陣営方針が透けて見える馬</strong
+            >
+            ─ 陣営自身が「仕上がっていない」と語っている。
+          </li>
+        </ol>
+
+        <p class="prose">
+          15 状況のうち、項目 1–8 は<strong>運用者の心理規律</strong>（Vol.IV
+          §07）に対応し、項目 9–15 は<strong>馬個別の判定</strong>として暗黙知
+          10 特徴量＋敗因タクソノミーで装置化される。
+        </p>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >To eliminate is not to lose information. It is to refuse the
+              illusion of choice.</em
+            ><br />
+            外すことは情報を失うことではない。 選択肢の幻想を拒むことである。
+          </p>
+          <p class="epigraph-attr">— NEGATIVE SELECTION の本質</p>
+        </div>
+      </section>
+
+      <section id="marks">
+        <div class="section-frame">
+          <span class="sec-no">§ 05</span>
+          <span class="sec-tag">FORECAST MARKS — COLLECTIVE WISDOM</span>
+        </div>
+        <h2 class="section-title">
+          集合知としての予想印<em>The Mathematization of Marks</em>
+        </h2>
+
+        <p class="lead">
+          競馬新聞の予想印（◎・○・▲・△・☆・×）は、ベテラン記者の<strong>合議的予想</strong>の表記である。Vanguard
+          はこれを<strong>外部集合知</strong>として活用する。Layer1
+          純粋契約には市場由来量を入れないが、予想印は<strong>市場由来ではない</strong>（記者の判断）。
+        </p>
+
+        <h3 class="sub-h">予想印の意味<em>Mark Semantics</em></h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 14%">印</th>
+              <th style="width: 18%">記号化</th>
+              <th style="width: 22%">通常の意味</th>
+              <th>Vanguard での扱い</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="center">◎</td>
+              <td class="mono">mark_main</td>
+              <td>本命（記者が最も評価）</td>
+              <td>同記者・複数記者の◎集中度を集計</td>
+            </tr>
+            <tr>
+              <td class="center">○</td>
+              <td class="mono">mark_sub</td>
+              <td>対抗（次点評価）</td>
+              <td>馬連・馬単・三連複の相手候補の傍証</td>
+            </tr>
+            <tr>
+              <td class="center">▲</td>
+              <td class="mono">mark_third</td>
+              <td>単穴（強い穴推奨）</td>
+              <td>Zone B 中位の妙味を持つ馬の傍証</td>
+            </tr>
+            <tr>
+              <td class="center">△</td>
+              <td class="mono">mark_minor</td>
+              <td>連下（弱い相手評価）</td>
+              <td>軽い相手候補。三連複流しの裾野</td>
+            </tr>
+            <tr>
+              <td class="center">☆</td>
+              <td class="mono">mark_star</td>
+              <td>記者個人推奨（穴）</td>
+              <td>Zone C の DREAM 候補の傍証として軽く読む</td>
+            </tr>
+            <tr>
+              <td class="center">×</td>
+              <td class="mono">mark_x</td>
+              <td>注意馬・連下次点</td>
+              <td>三連単流しの相手候補の最下層として参考</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">
+          集合度の特徴量化<em>Mark Aggregation Features</em>
+        </h3>
+        <p class="prose">
+          予想印は<strong>個別記者の主観</strong>だが、<strong>集合した分布</strong>は集合知としての価値を持つ。Vanguard
+          は次の集計量を特徴量化する。
+        </p>
+
+        <ul>
+          <li>
+            <strong><code>mark_main_count</code></strong> ─
+            ◎の総数（複数新聞集計）。
+          </li>
+          <li>
+            <strong><code>mark_main_concentration</code></strong> ─
+            ◎が一頭に集中している度合い（Herfindahl 指数の逆）。
+          </li>
+          <li>
+            <strong><code>mark_aggregate_score</code></strong> ─ ◎=5, ○=3, ▲=2,
+            △=1, ☆=1, ×=0.5 で重み付き合計。
+          </li>
+          <li>
+            <strong><code>mark_main_share_top3</code></strong> ─ ◎集中度上位 3
+            頭で全体の何 % を占めるか。3 強構図の検出。
+          </li>
+        </ul>
+
+        <h3 class="sub-h">
+          Layer1 純粋契約との関係<em>Pure Contract Coherence</em>
+        </h3>
+        <div class="callout">
+          <div class="callout-label">予想印は学習可</div>
+          <div class="callout-body">
+            予想印は<strong>市場由来量ではない</strong>（記者の主観）。<strong
+              >Layer1 純粋契約の禁止列に追加しない</strong
+            >。学習行列に加えてよい。<br /><br />
+            ただし、<strong>予想印の集合知が市場と相関する</strong>事実には注意する。SHAP
+            上位に予想印関連特徴量が来ること自体は問題ないが、<strong
+              >予想印が <code>final_odds</code> と高相関する場合</strong
+            >は、Layer1 が間接的に市場を学習している可能性がある。SHAP と
+            <code>final_odds</code> 相関を四半期ごとに確認する。
+          </div>
+        </div>
+
+        <h3 class="sub-h">記者の派閥<em>The Journalists' Schools</em></h3>
+        <p class="prose">
+          競馬新聞の記者にも本命党・中穴党・穴党の派閥がある。Vanguard
+          は次の集計でこれを観測する。
+        </p>
+        <ul>
+          <li>
+            <strong>本命党記者</strong>: ◎が常に人気上位 3
+            頭以内に集中する記者。<code>jockey_main_score</code> が安定する。
+          </li>
+          <li>
+            <strong>中穴党記者</strong>: ◎が 4–8
+            番人気帯に多く分布する記者。Zone B への目利きが活きる。
+          </li>
+          <li>
+            <strong>穴党記者</strong>: ◎を 10 番以下に振ることもある記者。Zone C
+            で当たれば有用、外れも多い。
+          </li>
+        </ul>
+        <p class="prose">
+          記者派閥の集計は<strong>過去 3 年・記者ごと</strong
+          >の◎人気帯分布から推定する。Vanguard
+          は記者派閥に応じた重み付けで集合知を読む。「穴党記者の◎が一頭に集中している大穴」は、Zone
+          C DREAM の有力な傍証となる。
+        </p>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >Marks are not predictions. They are the journalist's vote.</em
+            ><br />
+            印は予測ではない。 記者の投票である。
+          </p>
+          <p class="epigraph-attr">— 予想印の集合知化</p>
+        </div>
+      </section>
+
+      <section id="templates">
+        <div class="section-frame">
+          <span class="sec-no">§ 06</span>
+          <span class="sec-tag">RACE-TYPE STRATEGY TEMPLATES</span>
+        </div>
+        <h2 class="section-title">
+          レース別戦略テンプレ<em>Templates per Race Type</em>
+        </h2>
+
+        <p class="lead">
+          race_type 5 分類に対して、Vanguard
+          が採るべき<strong>戦略テンプレート</strong>を残す。これは具体的な閾値を強制するものではなく、<strong>思想的な指針</strong>としてレース選択・券種選択・配分の傾向を示す。
+        </p>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">TEMPLATE 01 — G1_small</div>
+            <div class="card-title">G1 / 12 頭以下</div>
+            <div class="card-body">
+              <strong>派閥</strong>: 本命党中心。<br />
+              <strong>主力券種</strong>: 複勝厚張り＋馬連 2
+              軸＋三連複ボックス（少数頭数のみ）。<br />
+              <strong>EV ハードル</strong>: 1.05–1.10。<br />
+              <strong>典型</strong>: 桜花賞・有馬記念のような少頭数 G1。3
+              強構図が明確。<br />
+              <strong>規律</strong>: Zone A
+              の複勝厚張りを許可。三連単は通常買わない。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">TEMPLATE 02 — G1_large</div>
+            <div class="card-title">G1 / 13 頭以上</div>
+            <div class="card-body">
+              <strong>派閥</strong>: 三派閥同時。<br />
+              <strong>主力券種</strong>:
+              馬連・三連複中心、三連単フォーメーション少額。<br />
+              <strong>EV ハードル</strong>: 1.10。<br />
+              <strong>典型</strong>: 日本ダービー・ジャパンカップのような多頭数
+              G1。<br />
+              <strong>規律</strong>:
+              展開と荒れ要素が増えるため、複数券種で多面的に攻める。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">TEMPLATE 03 — OP_G2_G3</div>
+            <div class="card-title">OP / G2 / G3</div>
+            <div class="card-body">
+              <strong>派閥</strong>: 中穴党中心。<br />
+              <strong>主力券種</strong>: 馬連 2 軸＋馬単軸 1
+              着固定＋三連複ボックス。<br />
+              <strong>EV ハードル</strong>: 1.10。<br />
+              <strong>典型</strong>: 重賞中堅・OP 特別。Vanguard の主戦場。<br />
+              <strong>規律</strong>: Zone B+ BUY
+              を中心に、レースぶりの安定が重要。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">TEMPLATE 04 — CONDITIONAL</div>
+            <div class="card-title">条件戦・新馬・未勝利</div>
+            <div class="card-body">
+              <strong>派閥</strong>: 三派閥同時、ただし配分は控えめ。<br />
+              <strong>主力券種</strong>: 馬連・三連複・馬単。新馬は単複中心。<br />
+              <strong>EV ハードル</strong>: 1.15（より厳しめ）。<br />
+              <strong>典型</strong>: 1 勝・2 勝・3 勝クラス。<br />
+              <strong>規律</strong>: サンプルが豊富で Layer1
+              の主要学習領域だが、配分は重賞より控えめに。
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">季節と曜日のテンプレ<em>Calendar Tweaks</em></h3>
+        <ul>
+          <li>
+            <strong>春クラシック（4–5 月）</strong>: 3 歳 G1
+            が連続するため、Zone A の複勝厚張りで σ
+            抑制を最優先。新馬戦・未勝利戦の配分を一時的に下げる。
+          </li>
+          <li>
+            <strong>夏期（7–9 月）</strong>:
+            重賞少なく、新馬・条件戦が中心。Vanguard は Zone B
+            中穴党モードを主軸に、暗黙知特徴量の SHAP 寄与をモニタする。
+          </li>
+          <li>
+            <strong>秋古馬戦線（10–11 月）</strong>: G1 の連続。Zone A
+            の複勝とZone B の馬連を二本柱に置く。
+          </li>
+          <li>
+            <strong>冬季・年末（12 月）</strong>:
+            有馬記念・ホープフルステークスなど。寒さで馬体重に変動が出やすく、暗黙知
+            i（馬体重 z）の重みを上げる。
+          </li>
+          <li>
+            <strong>祝日特別レース</strong>:
+            通常より購入金額が増えやすい。<strong>規律違反の供給源</strong>。連敗停止のトリガを通常より厳しく。
+          </li>
+        </ul>
+
+        <h3 class="sub-h">特殊条件テンプレ<em>Edge Cases</em></h3>
+        <ul>
+          <li>
+            <strong>馬場不良開催</strong> ─
+            <code>turf_condition_softness</code> &gt; 0.7 のとき、Zone B
+            配分を下げ、Zone A 複勝の比重を上げる。馬場経験馬を優先。
+          </li>
+          <li>
+            <strong>大雪・台風による開催変更</strong> ─ 原則
+            NO_BET。観測量と予測の前提条件が崩れるため。
+          </li>
+          <li>
+            <strong>持ち時計重視のレース（Aコース末週など）</strong> ─
+            <code>prev_time_delta</code>
+            の重みを上げる。展開要素より能力差が出やすい。
+          </li>
+          <li>
+            <strong>逃げ不在のレース</strong> ─
+            <code>pace_scenario_prob[SLOW]</code> &gt; 0.50
+            予測。先行型を中心に組み立てる、後方差し馬を割引。
+          </li>
+        </ul>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >Templates are not laws. They are the shape of past wisdom.</em
+            ><br />
+            テンプレは法ではない。 過去の知恵の形である。
+          </p>
+          <p class="epigraph-attr">— レース別戦略テンプレの本質</p>
+        </div>
+      </section>
+
+      <section id="coda">
+        <div class="section-frame">
+          <span class="sec-no">§ 07</span>
+          <span class="sec-tag">CODA — VOLUME THREE</span>
+        </div>
+        <h2 class="section-title">
+          手段編の結論<em>Coda — From Coordinates to Tickets</em>
+        </h2>
+
+        <p class="lead">
+          手段編は、計量編が定めた 6 マスの上に<strong
+            >8 券種・5 PAT 方式・4
+            段論法・除外規律・予想印・レーステンプレ</strong
+          >を重ねた。これらは思想を券に落とすための材料である。具体的なベットの形は、Vol.IV
+          の規律と Vol.V の統合の責務である。
+        </p>
+
+        <h3 class="sub-h">引き継ぐもの<em>What We Carry to Volume IV</em></h3>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">CARRY FORWARD 01</div>
+            <div class="card-title">8 券種役割表 × 6 マス</div>
+            <div class="card-body">
+              本巻の役割表は、Vol.IV
+              の規律編で<strong>採用ゲートと連動</strong>させる。各券種の配分上限・下限は、Optuna
+              penalty 注入の対象となる。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">CARRY FORWARD 02</div>
+            <div class="card-title">PAT 5 方式翻訳</div>
+            <div class="card-body">
+              翻訳ロジックは数値を変えない Pure Function として実装。Vol.V
+              統合編で正本仕様にマッピングする。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">CARRY FORWARD 03</div>
+            <div class="card-title">15 状況の NEGATIVE SELECTION</div>
+            <div class="card-body">
+              項目 1–8 は心理規律（Vol.IV §07）、項目 9–15 は Decision 層 hard
+              filter（Vol.IV §06）に渡される。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">CARRY FORWARD 04</div>
+            <div class="card-title">予想印集合知</div>
+            <div class="card-body">
+              <code>mark_main_concentration</code> 等 4 集計量は Layer1
+              学習可能。記者派閥の集計は別途、特徴量化を Vol.IV で議論。
+            </div>
+          </div>
+        </div>
+
+        <div class="quote">
+          手段は思想を裏切らない。
+          <em>裏切れるとすれば、それは運用の側</em> である。
+          <div class="quote-attr">— Vanguard Doctrine, Volume III, Coda</div>
+        </div>
+      </section>
+
+      <section id="appendix-a">
+        <div class="section-frame">
+          <span class="sec-no">付録 III-A</span>
+          <span class="sec-tag">EIGHT BET TYPES — COMPACT TABLE</span>
+        </div>
+        <h2 class="section-title">
+          8 券種一覧表<em>Compact Eight-Bet Reference</em>
+        </h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 14%">券種</th>
+              <th style="width: 8%" class="center">EN</th>
+              <th style="width: 14%" class="center">主 Zone</th>
+              <th style="width: 14%" class="center">主 CELL</th>
+              <th style="width: 16%" class="center">配分制約</th>
+              <th>典型場面</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>単勝</strong></td>
+              <td class="mono center">WIN</td>
+              <td class="mono center">A・B</td>
+              <td class="mono center">A+, B+</td>
+              <td class="mono center">—</td>
+              <td>軸馬の 1 着確信が極めて強いとき</td>
+            </tr>
+            <tr>
+              <td><strong>複勝</strong></td>
+              <td class="mono center">PLC</td>
+              <td class="mono center">A・B</td>
+              <td class="mono center">A+, B+</td>
+              <td class="mono center">w_show_min ≥ 0.05</td>
+              <td>本命党スタンス、Zone A 厚張り</td>
+            </tr>
+            <tr>
+              <td><strong>枠連</strong></td>
+              <td class="mono center">FQ</td>
+              <td class="mono center">A・B</td>
+              <td class="mono center">—</td>
+              <td class="mono center">w_frame_max ≤ 0.20</td>
+              <td>同枠両頭買いの妙味があるとき</td>
+            </tr>
+            <tr>
+              <td><strong>馬連</strong></td>
+              <td class="mono center">QN</td>
+              <td class="mono center">B</td>
+              <td class="mono center">B+</td>
+              <td class="mono center">w_quinella_min ≥ 0.10</td>
+              <td>中穴党の中心、相手選択の主役</td>
+            </tr>
+            <tr>
+              <td><strong>馬単</strong></td>
+              <td class="mono center">EX</td>
+              <td class="mono center">B</td>
+              <td class="mono center">B+</td>
+              <td class="mono center">w_exacta_max ≤ 0.30</td>
+              <td>軸 1 着確信があるとき</td>
+            </tr>
+            <tr>
+              <td><strong>三連複</strong></td>
+              <td class="mono center">TR</td>
+              <td class="mono center">B・C</td>
+              <td class="mono center">B+, C+</td>
+              <td class="mono center">w_trio_min ≥ 0.10</td>
+              <td>中穴党のもう一つの中心、流しの裾野</td>
+            </tr>
+            <tr>
+              <td><strong>三連単</strong></td>
+              <td class="mono center">TF</td>
+              <td class="mono center">B・C</td>
+              <td class="mono center">B+, C+</td>
+              <td class="mono center">w_trifecta_max ≤ 0.30</td>
+              <td>穴党の主軸、少額流し</td>
+            </tr>
+            <tr>
+              <td><strong>WIN5</strong></td>
+              <td class="mono center">W5</td>
+              <td class="mono center">特別</td>
+              <td class="mono center">通常運用外</td>
+              <td class="mono center">≤ 1% bankroll</td>
+              <td>Special Mode のみ、キャリー時</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="appendix-b">
+        <div class="section-frame">
+          <span class="sec-no">付録 III-B</span>
+          <span class="sec-tag">PAT — FIVE OUTPUT TEMPLATES</span>
+        </div>
+        <h2 class="section-title">
+          PAT 5 方式テンプレ<em>Five Wagering Templates</em>
+        </h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 14%">方式</th>
+              <th style="width: 22%">スキーマ要素</th>
+              <th>使用シーン</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>通常</strong></td>
+              <td class="mono">horses[], stake</td>
+              <td>MILP 解の点買い直接出力。EV 計算と完全一致する形。</td>
+            </tr>
+            <tr>
+              <td><strong>ながし</strong></td>
+              <td class="mono">axis[], to_*[], stake_per_combination</td>
+              <td>軸馬固定の三連単・馬連等。穴党スタンスの主用具。</td>
+            </tr>
+            <tr>
+              <td><strong>ボックス</strong></td>
+              <td class="mono">horses[], stake_per_combination</td>
+              <td>三連複ボックスが典型。順序問わず、軸を決めない。</td>
+            </tr>
+            <tr>
+              <td><strong>フォーメーション</strong></td>
+              <td class="mono">
+                to_1st[], to_2nd[], to_3rd[], stake_per_combination
+              </td>
+              <td>三連単での主要表記。各着位置に複数候補を並列許容。</td>
+            </tr>
+            <tr>
+              <td><strong>応援馬券</strong></td>
+              <td class="mono">horse, stake (single + place)</td>
+              <td>Special Mode のみ。通常運用には含めない。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="prose">
+          5 方式すべてに共通する不変条件:
+          <strong
+            >翻訳前の点買いセットと翻訳後の表記が、ペイオフ分布として厳密に一致する</strong
+          >。翻訳ロジックは Pure Function
+          として独立し、ユニットテストで等価性を保証する。
+        </p>
+      </section>
+
+      <footer class="footer-stamp">
+        <div>VANGUARD ・ DOCTRINE ・ VOLUME III ・ MEANS</div>
+        <div>WORK / THOUGHT ／ MATERIAL FOR THE CANONICAL SPEC</div>
+        <div class="signoff">
+          <em>From coordinates to tickets. The doctrine made buyable.</em>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

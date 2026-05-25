@@ -315,36 +315,73 @@ export default function MonitoringPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
+  const reload = useCallback(() => {
     setLoading(true);
     setError(null);
-    try {
-      const [p, l, ra, rh] = await Promise.all([
-        fetchWeeklyProgress(),
-        fetchWeeklyLatest(),
-        fetchWeeklyRecentActions(),
-        fetchWeeklyRollingHistory(),
-      ]);
-      setProgress(p);
-      setLatest(l);
-      setRecentActions(ra.rows ?? []);
-      setRollingCards(rh.cards ?? null);
-      setRollingRows(rh.rows ?? []);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "データの取得に失敗した");
-      setProgress(null);
-      setLatest(null);
-      setRecentActions([]);
-      setRollingCards(null);
-      setRollingRows([]);
-    } finally {
-      setLoading(false);
-    }
+    void Promise.all([
+      fetchWeeklyProgress(),
+      fetchWeeklyLatest(),
+      fetchWeeklyRecentActions(),
+      fetchWeeklyRollingHistory(),
+    ])
+      .then(([p, l, ra, rh]) => {
+        setProgress(p);
+        setLatest(l);
+        setRecentActions(ra.rows ?? []);
+        setRollingCards(rh.cards ?? null);
+        setRollingRows(rh.rows ?? []);
+      })
+      .catch((e) => {
+        setError(e instanceof Error ? e.message : "データの取得に失敗した");
+        setProgress(null);
+        setLatest(null);
+        setRecentActions([]);
+        setRollingCards(null);
+        setRollingRows([]);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let canceled = false;
+    void Promise.all([
+      fetchWeeklyProgress(),
+      fetchWeeklyLatest(),
+      fetchWeeklyRecentActions(),
+      fetchWeeklyRollingHistory(),
+    ])
+      .then(([p, l, ra, rh]) => {
+        if (canceled) {
+          return;
+        }
+        setProgress(p);
+        setLatest(l);
+        setRecentActions(ra.rows ?? []);
+        setRollingCards(rh.cards ?? null);
+        setRollingRows(rh.rows ?? []);
+      })
+      .catch((e) => {
+        if (canceled) {
+          return;
+        }
+        setError(e instanceof Error ? e.message : "データの取得に失敗した");
+        setProgress(null);
+        setLatest(null);
+        setRecentActions([]);
+        setRollingCards(null);
+        setRollingRows([]);
+      })
+      .finally(() => {
+        if (!canceled) {
+          setLoading(false);
+        }
+      });
+    return () => {
+      canceled = true;
+    };
+  }, []);
 
   if (loading) {
     return (
@@ -389,7 +426,7 @@ export default function MonitoringPage() {
             </p>
             <button
               type="button"
-              onClick={load}
+              onClick={reload}
               className="text-primary mt-4 text-sm hover:underline"
             >
               再読み込み

@@ -57,7 +57,7 @@ from vanguard.exceptions import DbConnectionError
 logger = structlog.get_logger()
 
 RunMode = Literal["odds_time_series_dependent", "odds_time_series_independent"]
-StakingMode = Literal["fixed", "fractional_kelly"]
+StakingMode = Literal["fixed", "fractional_kelly", "halt"]
 RaceAllocationMode = Literal["none", "ev_proportional", "equal"]
 BetType = Literal["win", "place"]
 StructuredCommentAblationMode = Literal[

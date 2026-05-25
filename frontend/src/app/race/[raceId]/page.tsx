@@ -376,7 +376,6 @@ export default function RaceDetailPage() {
   const [singleRacePreset, setSingleRacePreset] =
     useState<SingleRacePresetButtonKey>("standard");
   const singleRacePresetRef = useRef<SingleRacePresetButtonKey>("standard");
-  singleRacePresetRef.current = singleRacePreset;
   const [singleRacePresetForms, setSingleRacePresetForms] = useState<
     Record<SingleRacePresetButtonKey, SingleRaceOptionForm>
   >(() => initialSingleRacePresetForms());
@@ -396,7 +395,18 @@ export default function RaceDetailPage() {
   const [racePredictLocalPrefsReady, setRacePredictLocalPrefsReady] =
     useState(false);
   const singleRacePresetFormsRef = useRef(singleRacePresetForms);
-  singleRacePresetFormsRef.current = singleRacePresetForms;
+  const [localPrefsApplied, setLocalPrefsApplied] = useState(false);
+  const [syncedPredictionVersion, setSyncedPredictionVersion] = useState<
+    string | null
+  >(null);
+
+  useEffect(() => {
+    singleRacePresetRef.current = singleRacePreset;
+  }, [singleRacePreset]);
+
+  useEffect(() => {
+    singleRacePresetFormsRef.current = singleRacePresetForms;
+  }, [singleRacePresetForms]);
   const patchSingleRaceOptions = useCallback(
     (patch: Partial<SingleRaceOptionForm>) => {
       setSingleRaceOptions((prev) => {
@@ -423,8 +433,78 @@ export default function RaceDetailPage() {
       prediction.prediction_version === predictionVersionFromUrl);
   const pollingTokenRef = useRef(0);
   const activeJobIdRef = useRef<string | null>(null);
-  const predictionRef = useRef(prediction);
-  predictionRef.current = prediction;
+
+  const predictionQueryKey = `${raceId ?? ""}:${predictionVersionFromUrl ?? ""}`;
+  const predictionCacheHit =
+    raceId != null &&
+    (predictionVersionFromUrl == null
+      ? prediction?.race_id === raceId
+      : prediction?.race_id === raceId &&
+        prediction.prediction_version === predictionVersionFromUrl);
+  const [syncedPredictionQueryKey, setSyncedPredictionQueryKey] =
+    useState(predictionQueryKey);
+  if (predictionQueryKey !== syncedPredictionQueryKey) {
+    setSyncedPredictionQueryKey(predictionQueryKey);
+    if (!predictionCacheHit) {
+      setPredictionQueryLoading(true);
+    }
+  }
+  if (predictionCacheHit && predictionQueryLoading) {
+    setPredictionQueryLoading(false);
+  }
+
+  const evaluationSyncKey =
+    raceId &&
+    prediction &&
+    prediction.race_id === raceId &&
+    (predictionVersionFromUrl == null ||
+      prediction.prediction_version === predictionVersionFromUrl)
+      ? `${raceId}:${prediction.prediction_version}`
+      : "";
+  const [syncedEvaluationKey, setSyncedEvaluationKey] = useState("");
+  if (evaluationSyncKey !== syncedEvaluationKey) {
+    setSyncedEvaluationKey(evaluationSyncKey);
+    setPredictionEvaluation(null);
+    setPredictionEvaluationError(null);
+    setPredictionEvaluationLoading(false);
+  }
+
+  const [loadedRaceId, setLoadedRaceId] = useState(raceId);
+  if (raceId !== loadedRaceId) {
+    setLoadedRaceId(raceId);
+    setLoading(true);
+    setError(null);
+  }
+
+  if (singleRacePresetsHydrated && !localPrefsApplied) {
+    setLocalPrefsApplied(true);
+    const prefs = loadRacePredictUiPrefs();
+    if (prefs) {
+      setStrategyMode(prefs.strategy_mode);
+      setSingleRacePreset(prefs.single_race_preset);
+      setSingleRaceAccordionValue(prefs.single_race_accordion);
+      setSingleRaceOptions({
+        ...singleRacePresetForms[prefs.single_race_preset],
+      });
+    }
+    setRacePredictLocalPrefsReady(true);
+  }
+
+  if (prediction && prediction.prediction_version !== syncedPredictionVersion) {
+    setSyncedPredictionVersion(prediction.prediction_version);
+    const mode = prediction.strategy_summary.strategy_mode;
+    setStrategyMode(mode);
+    const preset = prediction.single_race_preset;
+    if (
+      mode === "single_race_opt" &&
+      preset != null &&
+      SINGLE_RACE_PRESET_KEYS.includes(preset as SingleRacePresetButtonKey)
+    ) {
+      const key = preset as SingleRacePresetButtonKey;
+      setSingleRacePreset(key);
+      setSingleRaceOptions({ ...singleRacePresetForms[key] });
+    }
+  }
 
   const loadDetail = useCallback(async (id: string) => {
     setLoading(true);
@@ -440,8 +520,30 @@ export default function RaceDetailPage() {
   }, []);
 
   useEffect(() => {
-    if (raceId) loadDetail(raceId);
-  }, [raceId, loadDetail]);
+    if (!raceId) {
+      return;
+    }
+    let canceled = false;
+    void fetchRaceDetail(raceId)
+      .then((data) => {
+        if (!canceled) {
+          setRace(data);
+        }
+      })
+      .catch((e) => {
+        if (!canceled) {
+          setError(getErrorMessage(e, "データの取得に失敗しました"));
+        }
+      })
+      .finally(() => {
+        if (!canceled) {
+          setLoading(false);
+        }
+      });
+    return () => {
+      canceled = true;
+    };
+  }, [raceId]);
 
   useEffect(() => {
     let canceled = false;
@@ -494,21 +596,6 @@ export default function RaceDetailPage() {
   }, []);
 
   useEffect(() => {
-    if (!singleRacePresetsHydrated) {
-      return;
-    }
-    const prefs = loadRacePredictUiPrefs();
-    if (prefs) {
-      setStrategyMode(prefs.strategy_mode);
-      setSingleRacePreset(prefs.single_race_preset);
-      setSingleRaceAccordionValue(prefs.single_race_accordion);
-      const forms = singleRacePresetFormsRef.current;
-      setSingleRaceOptions({ ...forms[prefs.single_race_preset] });
-    }
-    setRacePredictLocalPrefsReady(true);
-  }, [singleRacePresetsHydrated]);
-
-  useEffect(() => {
     if (!racePredictLocalPrefsReady) {
       return;
     }
@@ -556,28 +643,27 @@ export default function RaceDetailPage() {
   );
 
   useEffect(() => {
+    if (!raceId || predictionCacheHit) {
+      return;
+    }
     let canceled = false;
-    async function loadPredictionByQuery(
-      id: string,
-      predictionVersion: string | null,
-    ): Promise<void> {
-      setPredictionQueryLoading(true);
+    void (async () => {
       try {
-        const loaded = predictionVersion
-          ? await fetchPredictionByVersion(id, predictionVersion)
-          : await fetchLatestPrediction(id);
+        const loaded = predictionVersionFromUrl
+          ? await fetchPredictionByVersion(raceId, predictionVersionFromUrl)
+          : await fetchLatestPrediction(raceId);
         if (!canceled) {
           setPrediction(loaded);
           setPredictionError(null);
         }
       } catch (e) {
-        if (predictionVersion) {
+        if (predictionVersionFromUrl) {
           try {
-            const latest = await fetchLatestPrediction(id);
+            const latest = await fetchLatestPrediction(raceId);
             if (!canceled) {
               setPrediction(latest);
               setPredictionError(
-                `指定バージョン(${predictionVersion})が見つからないため最新予測を表示しました`,
+                `指定バージョン(${predictionVersionFromUrl})が見つからないため最新予測を表示しました`,
               );
             }
             return;
@@ -596,36 +682,14 @@ export default function RaceDetailPage() {
           setPredictionQueryLoading(false);
         }
       }
-    }
-    if (!raceId) {
-      return () => {
-        canceled = true;
-      };
-    }
-    const pv = predictionVersionFromUrl;
-    const current = predictionRef.current;
-    if (
-      pv != null &&
-      current != null &&
-      current.race_id === raceId &&
-      current.prediction_version === pv
-    ) {
-      setPredictionQueryLoading(false);
-      return () => {
-        canceled = true;
-      };
-    }
-    void loadPredictionByQuery(raceId, predictionVersionFromUrl);
+    })();
     return () => {
       canceled = true;
     };
-  }, [raceId, predictionVersionFromUrl]);
+  }, [raceId, predictionVersionFromUrl, predictionCacheHit]);
 
   useEffect(() => {
     let canceled = false;
-    setPredictionEvaluation(null);
-    setPredictionEvaluationError(null);
-    setPredictionEvaluationLoading(false);
 
     if (!raceId || !prediction || prediction.race_id !== raceId) {
       return () => {
@@ -648,24 +712,20 @@ export default function RaceDetailPage() {
       };
     }
 
-    void (async () => {
-      try {
-        const stored = await fetchStoredPredictionEvaluation(
-          raceId,
-          prediction.prediction_version,
-        );
+    void fetchStoredPredictionEvaluation(raceId, prediction.prediction_version)
+      .then((stored) => {
         if (!canceled) {
           setPredictionEvaluation(stored);
           setPredictionEvaluationError(null);
         }
-      } catch (e) {
+      })
+      .catch((e) => {
         if (!canceled) {
           setPredictionEvaluationError(
             getErrorMessage(e, "保存済み評価の取得に失敗しました"),
           );
         }
-      }
-    })();
+      });
 
     return () => {
       canceled = true;
@@ -689,45 +749,26 @@ export default function RaceDetailPage() {
     [raceId, router, searchParams],
   );
 
-  const refreshPredictionSnapshots = useCallback(async (): Promise<void> => {
+  useEffect(() => {
     if (!raceId) {
-      setPredictionSnapshots([]);
       return;
     }
-    try {
-      const rows = await fetchPredictionSnapshots(raceId);
-      setPredictionSnapshots(rows);
-    } catch {
-      setPredictionSnapshots([]);
-    }
-  }, [raceId]);
-
-  useEffect(() => {
-    void refreshPredictionSnapshots();
-  }, [raceId, refreshPredictionSnapshots]);
-
-  useEffect(() => {
-    if (prediction?.prediction_version) {
-      void refreshPredictionSnapshots();
-    }
-  }, [prediction?.prediction_version, refreshPredictionSnapshots]);
-
-  useEffect(() => {
-    if (!prediction) return;
-    const mode = prediction.strategy_summary.strategy_mode;
-    setStrategyMode(mode);
-    const preset = prediction.single_race_preset;
-    if (
-      mode === "single_race_opt" &&
-      preset != null &&
-      SINGLE_RACE_PRESET_KEYS.includes(preset as SingleRacePresetButtonKey)
-    ) {
-      const key = preset as SingleRacePresetButtonKey;
-      setSingleRacePreset(key);
-      const forms = singleRacePresetFormsRef.current;
-      setSingleRaceOptions({ ...forms[key] });
-    }
-  }, [prediction]);
+    let canceled = false;
+    void fetchPredictionSnapshots(raceId)
+      .then((rows) => {
+        if (!canceled) {
+          setPredictionSnapshots(rows);
+        }
+      })
+      .catch(() => {
+        if (!canceled) {
+          setPredictionSnapshots([]);
+        }
+      });
+    return () => {
+      canceled = true;
+    };
+  }, [raceId, prediction?.prediction_version]);
 
   const setPendingJob = useCallback(
     (jobId: string): void => {

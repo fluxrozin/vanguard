@@ -11,6 +11,7 @@ import tomllib
 from datetime import UTC, date, datetime
 from itertools import islice
 from pathlib import Path
+from typing import cast
 
 
 def _parse_args() -> argparse.Namespace:
@@ -65,6 +66,11 @@ def _parse_args() -> argparse.Namespace:
         "--runtime-correction-profile-path",
         default="",
         help="UI runtime 補正プロファイル TOML パス。指定時は週次サマリへ記録する。",
+    )
+    parser.add_argument(
+        "--shadow-weekly-path",
+        default="",
+        help="P1 Shadow Kelly 比較用の週次 JSON パス (指定時 staking_mode_shadow_diff を出力)",
     )
     return parser.parse_args()
 
@@ -799,6 +805,71 @@ def _extract_realized_pnl_decomposition(*, week_label: str, output_dir: Path) ->
     }
 
 
+def _load_doctrine_penalty_alpha(*, portfolio_config_path: Path | None = None) -> float:
+    """best_portfolio_config.toml から doctrine_alpha を読む (未設定時 0.0)."""
+    path = portfolio_config_path or Path("artifacts/portfolio_opt/best_portfolio_config.toml")
+    if not path.is_file():
+        return 0.0
+    try:
+        payload = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError, ValueError):
+        return 0.0
+    value = _as_str_object_dict(payload).get("doctrine_alpha")
+    if value is None:
+        return 0.0
+    return _to_float(value, default=0.0)
+
+
+def _extract_doctrine_alignment(
+    *,
+    week_label: str,
+    output_dir: Path,
+    weekly_roi: float,
+    portfolio_config_path: Path | None = None,
+) -> dict[str, object]:
+    """portfolio_bets.csv から doctrine_alignment 週次ブロックを構築する."""
+    from vanguard.analysis.doctrine_alignment import build_doctrine_alignment_block
+
+    portfolio_bets_path = output_dir / f"{week_label}_portfolio_bets.csv"
+    block = build_doctrine_alignment_block(
+        portfolio_bets_path=portfolio_bets_path,
+        weekly_roi=weekly_roi,
+        doctrine_penalty_alpha=_load_doctrine_penalty_alpha(portfolio_config_path=portfolio_config_path),
+    )
+    return cast(dict[str, object], block)
+
+
+def _extract_shadow_metrics(summary: dict[str, object]) -> dict[str, float | int]:
+    """週次サマリから P1 Shadow 比較指標を抽出する."""
+    return {
+        "roi_proxy_corrected": _to_float(summary.get("roi_proxy_corrected", 0.0)),
+        "max_drawdown": _to_float(summary.get("max_drawdown", 0.0)),
+        "n_bets": _to_int(summary.get("n_bets", 0)),
+    }
+
+
+def _extract_staking_mode_shadow_diff(
+    *,
+    prod_summary: dict[str, object],
+    shadow_weekly_path: Path,
+) -> dict[str, object]:
+    """prod / shadow 週次 JSON から staking_mode_shadow_diff を構築する."""
+    from vanguard.analysis.doctrine_shadow_diff import ShadowMetrics, build_staking_mode_shadow_diff
+
+    if not shadow_weekly_path.is_file():
+        return {
+            "available": False,
+            "reason": "shadow_weekly_not_found",
+            "shadow_weekly_path": str(shadow_weekly_path),
+        }
+
+    shadow_summary = _as_str_object_dict(_load_json(shadow_weekly_path))
+    prod_metrics = cast(ShadowMetrics, _extract_shadow_metrics(prod_summary))
+    shadow_metrics = cast(ShadowMetrics, _extract_shadow_metrics(shadow_summary))
+    diff = build_staking_mode_shadow_diff(prod=prod_metrics, kelly_full=shadow_metrics)
+    return {"available": True, "reason": "ok", "shadow_weekly_path": str(shadow_weekly_path), **diff}
+
+
 def _extract_no_bet_monitoring(*, run_meta_path: Path, week_label: str, output_dir: Path) -> dict[str, object]:
     """race_decision.csv から見送り監査値を抽出する."""
     race_decision_path = run_meta_path.parent / "race_decision.csv"
@@ -1282,6 +1353,11 @@ def main() -> None:
         week_label=args.week_label,
         output_dir=output_dir,
     )
+    doctrine_alignment = _extract_doctrine_alignment(
+        week_label=args.week_label,
+        output_dir=output_dir,
+        weekly_roi=roi_proxy_corrected,
+    )
     no_bet_monitoring = _extract_no_bet_monitoring(
         run_meta_path=run_meta_path,
         week_label=args.week_label,
@@ -1323,6 +1399,8 @@ def main() -> None:
         "metrics_source": metrics_source,
         "slippage_band_monitoring": slippage_band_monitoring,
         "realized_pnl_decomposition": realized_pnl_decomposition,
+        "doctrine_alignment": doctrine_alignment,
+        "zone_share": doctrine_alignment.get("zone_share", {"A": 0.0, "B": 0.0, "C": 0.0}),
         "no_bet_monitoring": no_bet_monitoring,
         "guardrail_monitoring": guardrail_monitoring,
         "guardrail_triggered": bool(guardrail_monitoring.get("guardrail_triggered", False)),
@@ -1337,6 +1415,12 @@ def main() -> None:
         "dynamic_blend_monitoring": dynamic_blend_monitoring,
         "runtime_correction_monitoring": runtime_correction_monitoring,
     }
+    shadow_weekly_raw = str(args.shadow_weekly_path).strip()
+    if shadow_weekly_raw:
+        weekly_summary["staking_mode_shadow_diff"] = _extract_staking_mode_shadow_diff(
+            prod_summary=weekly_summary,
+            shadow_weekly_path=Path(shadow_weekly_raw),
+        )
     eligible, reason = _is_cg1_count_eligible(weekly_summary)
     weekly_summary["cg1_count_eligible"] = eligible
     weekly_summary["cg1_count_exclusion_reason"] = reason
@@ -1423,6 +1507,7 @@ def main() -> None:
         "latest_metrics_by_bet_type": latest_mbt_summary,
         "latest_runtime_correction_monitoring": runtime_correction_monitoring,
         "latest_realized_pnl_decomposition": realized_pnl_decomposition,
+        "latest_doctrine_alignment": doctrine_alignment,
         "rolling_stability": rolling_stability,
         "entries": entries_sorted,
     }
