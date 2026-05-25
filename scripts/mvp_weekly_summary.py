@@ -11,6 +11,7 @@ import tomllib
 from datetime import UTC, date, datetime
 from itertools import islice
 from pathlib import Path
+from typing import cast
 
 
 def _parse_args() -> argparse.Namespace:
@@ -799,6 +800,40 @@ def _extract_realized_pnl_decomposition(*, week_label: str, output_dir: Path) ->
     }
 
 
+def _load_doctrine_penalty_alpha(*, portfolio_config_path: Path | None = None) -> float:
+    """best_portfolio_config.toml から doctrine_alpha を読む (未設定時 0.0)."""
+    path = portfolio_config_path or Path("artifacts/portfolio_opt/best_portfolio_config.toml")
+    if not path.is_file():
+        return 0.0
+    try:
+        payload = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError, ValueError):
+        return 0.0
+    value = _as_str_object_dict(payload).get("doctrine_alpha")
+    if value is None:
+        return 0.0
+    return _to_float(value, default=0.0)
+
+
+def _extract_doctrine_alignment(
+    *,
+    week_label: str,
+    output_dir: Path,
+    weekly_roi: float,
+    portfolio_config_path: Path | None = None,
+) -> dict[str, object]:
+    """portfolio_bets.csv から doctrine_alignment 週次ブロックを構築する."""
+    from vanguard.analysis.doctrine_alignment import build_doctrine_alignment_block
+
+    portfolio_bets_path = output_dir / f"{week_label}_portfolio_bets.csv"
+    block = build_doctrine_alignment_block(
+        portfolio_bets_path=portfolio_bets_path,
+        weekly_roi=weekly_roi,
+        doctrine_penalty_alpha=_load_doctrine_penalty_alpha(portfolio_config_path=portfolio_config_path),
+    )
+    return cast(dict[str, object], block)
+
+
 def _extract_no_bet_monitoring(*, run_meta_path: Path, week_label: str, output_dir: Path) -> dict[str, object]:
     """race_decision.csv から見送り監査値を抽出する."""
     race_decision_path = run_meta_path.parent / "race_decision.csv"
@@ -1282,6 +1317,11 @@ def main() -> None:
         week_label=args.week_label,
         output_dir=output_dir,
     )
+    doctrine_alignment = _extract_doctrine_alignment(
+        week_label=args.week_label,
+        output_dir=output_dir,
+        weekly_roi=roi_proxy_corrected,
+    )
     no_bet_monitoring = _extract_no_bet_monitoring(
         run_meta_path=run_meta_path,
         week_label=args.week_label,
@@ -1323,6 +1363,8 @@ def main() -> None:
         "metrics_source": metrics_source,
         "slippage_band_monitoring": slippage_band_monitoring,
         "realized_pnl_decomposition": realized_pnl_decomposition,
+        "doctrine_alignment": doctrine_alignment,
+        "zone_share": doctrine_alignment.get("zone_share", {"A": 0.0, "B": 0.0, "C": 0.0}),
         "no_bet_monitoring": no_bet_monitoring,
         "guardrail_monitoring": guardrail_monitoring,
         "guardrail_triggered": bool(guardrail_monitoring.get("guardrail_triggered", False)),
@@ -1423,6 +1465,7 @@ def main() -> None:
         "latest_metrics_by_bet_type": latest_mbt_summary,
         "latest_runtime_correction_monitoring": runtime_correction_monitoring,
         "latest_realized_pnl_decomposition": realized_pnl_decomposition,
+        "latest_doctrine_alignment": doctrine_alignment,
         "rolling_stability": rolling_stability,
         "entries": entries_sorted,
     }
