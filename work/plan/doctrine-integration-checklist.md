@@ -13,7 +13,7 @@
 | P1    | ¼ Kelly 本番活性化                        | 🟡     | 運用 | W1         | —      | `docs/analysis/evidence/doctrine_integration_P1_*.md`                     |
 | P2    | Zone Doctrine（rank_ratio）薄い導入       | 🟡     | モデル | W1         | —      | `docs/analysis/evidence/doctrine_integration_P2_*.md`                     |
 | P3    | signed KL × Zone 6 マスの Portfolio 注入  | ⚪     | —    | W5         | —      | `docs/analysis/evidence/doctrine_integration_P3_*.md`                     |
-| P4    | Optuna penalty 注入（doctrine_penalty）   | ⚪     | —    | W2         | —      | `docs/analysis/evidence/doctrine_integration_P4_*.md`                     |
+| P4    | Optuna penalty 注入（doctrine_penalty）   | 🟡     | Optuna | W2         | —      | `docs/analysis/evidence/doctrine_integration_P4_*.md`                     |
 | P5    | Decision 層段階配線                       | ⚪     | —    | W11        | —      | `docs/analysis/evidence/doctrine_integration_P5_*.md`                     |
 | P6    | race_type 5 分類と三段スコープ            | ⚪     | —    | W6         | —      | `docs/analysis/evidence/doctrine_integration_P6_*.md`                     |
 | P7    | 連敗停止の自動化（auto-halt triggers）    | 🟡     | 運用 | W1         | —      | `docs/analysis/evidence/doctrine_integration_P7_*.md`                     |
@@ -32,9 +32,9 @@
 各 Phase の着手前に [`doctrine-integration-runbook.md`](./doctrine-integration-runbook.md) の該当節「着手前チェックリスト」を参照し、すべてのチェックが `[x]` になってから着手する。本書では各 Phase の着手判定のみを記録する。
 
 - [x] P1 着手判定（Plan §5.1 / runbook §1.2）— W1 Phase 1.A 実装中（[evidence](../../docs/analysis/evidence/doctrine_integration_W0_kickoff_20260525.md)）
-- [x] P2 着手判定（Plan §5.2 / runbook §2.2）— zone.py 雛形完了
+- [x] P2 着手判定（Plan §5.2 / runbook §2.2）— zone 列付与・PortfolioParams 拡張完了
 - [ ] P3 着手判定（Plan §5.3 / runbook §3.2、要 P2 完了）
-- [ ] P4 着手判定（Plan §5.4 / runbook §4.2）
+- [x] P4 着手判定（Plan §5.4 / runbook §4.2）— Baseline `_doctrine_penalty` 実装完了
 - [ ] P5 着手判定（Plan §5.5 / runbook §5.2、要 P3 完了）
 - [ ] P6 着手判定（Plan §5.6 / runbook §6.2）
 - [x] P7 着手判定（Plan §5.7 / runbook §7.2、P1 と同一 PR セット）— auto_halt.py 実装完了

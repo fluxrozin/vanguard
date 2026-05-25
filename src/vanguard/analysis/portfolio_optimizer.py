@@ -25,6 +25,15 @@ from vanguard.analysis.portfolio_simulator import (
 
 logger = structlog.get_logger()
 
+DOCTRINE_BOUNDS: dict[str, float] = {
+    "w_quinella_min": 0.10,
+    "w_trio_min": 0.10,
+    "w_show_min": 0.05,
+    "w_exacta_max": 0.30,
+    "w_trifecta_max": 0.30,
+    "w_frame_quinella_max": 0.20,
+}
+
 # `portfolio_trials.csv` の行から `_params_from_dict` へ渡す平面キー (監査用 user_attr は除外)
 _PORTFOLIO_OPT_CSV_PARAM_KEYS: frozenset[str] = frozenset(
     {
@@ -146,14 +155,49 @@ def _to_toml_value(v: object) -> str:
     return repr(v)
 
 
+def _doctrine_penalty(
+    params: PortfolioParams,
+    *,
+    zone_share_actual: dict[str, float] | None = None,
+    kl_violation: float = 0.0,
+    alpha: float = 0.0,
+    beta_zone: float = 1.0,
+    beta_kl: float = 1.0,
+) -> float:
+    """段階的に強める penalty。alpha=0 で現行と同じ挙動 (リグレッションなし)."""
+    if alpha <= 0.0:
+        return 0.0
+    penalty = 0.0
+    penalty += beta_zone * max(0.0, DOCTRINE_BOUNDS["w_quinella_min"] - params.w_quinella) ** 2
+    penalty += beta_zone * max(0.0, DOCTRINE_BOUNDS["w_trio_min"] - params.w_trio) ** 2
+    penalty += beta_zone * max(0.0, DOCTRINE_BOUNDS["w_show_min"] - params.w_show) ** 2
+    penalty += beta_zone * max(0.0, params.w_exacta - DOCTRINE_BOUNDS["w_exacta_max"]) ** 2
+    penalty += beta_zone * max(0.0, params.w_trifecta - DOCTRINE_BOUNDS["w_trifecta_max"]) ** 2
+    penalty += beta_zone * max(0.0, params.w_frame_quinella - DOCTRINE_BOUNDS["w_frame_quinella_max"]) ** 2
+    if zone_share_actual is not None:
+        for zone_label, share in zone_share_actual.items():
+            lo = params.zone_share_min.get(zone_label, 0.0)
+            hi = params.zone_share_max.get(zone_label, 1.0)
+            penalty += beta_zone * max(0.0, lo - share) ** 2
+            penalty += beta_zone * max(0.0, share - hi) ** 2
+    penalty += beta_kl * max(0.0, kl_violation) ** 2
+    return alpha * penalty
+
+
 def _objective_value(
     metrics_df: pd.DataFrame,
     *,
+    params: PortfolioParams | None = None,
     lambda_dd: float,
     mu_sharpe: float,
     nu_turnover: float,
     dd_limit: float,
     min_bets: int,
+    doctrine_alpha: float = 0.0,
+    beta_zone: float = 1.0,
+    beta_kl: float = 1.0,
+    zone_share_actual: dict[str, float] | None = None,
+    kl_violation: float = 0.0,
 ) -> float:
     if metrics_df.empty:
         return -1e9
@@ -163,7 +207,17 @@ def _objective_value(
     min_dd = float(metrics_df["max_drawdown"].min())
     dd_penalty = max(0.0, dd_limit - min_dd)
     bets_penalty = 0.0 if int(metrics_df["n_bets"].sum()) >= min_bets else 0.5
-    return roi - lambda_dd * dd_penalty + mu_sharpe * sharpe - nu_turnover * turnover - bets_penalty
+    base = roi - lambda_dd * dd_penalty + mu_sharpe * sharpe - nu_turnover * turnover - bets_penalty
+    if params is None:
+        return base
+    return base - _doctrine_penalty(
+        params,
+        zone_share_actual=zone_share_actual,
+        kl_violation=kl_violation,
+        alpha=doctrine_alpha,
+        beta_zone=beta_zone,
+        beta_kl=beta_kl,
+    )
 
 
 def _params_from_trial(trial: optuna.Trial, *, has_calibrators: bool = False) -> PortfolioParams:
@@ -424,6 +478,7 @@ def run_optimization(
 
     def objective(trial: optuna.Trial) -> float:
         params = _params_from_trial(trial, has_calibrators=has_calibrators)
+        doctrine_alpha = trial.suggest_categorical("doctrine_alpha", [0.0])
         results = simulate_windows(
             window_to_path,
             params=params,
@@ -433,11 +488,13 @@ def run_optimization(
         metrics_df = pd.DataFrame([{"window": r.window, **asdict(r.metrics)} for r in results])
         score = _objective_value(
             metrics_df,
+            params=params,
             lambda_dd=lambda_dd,
             mu_sharpe=mu_sharpe,
             nu_turnover=nu_turnover,
             dd_limit=dd_limit,
             min_bets=min_bets,
+            doctrine_alpha=doctrine_alpha,
         )
         for r in results:
             window = r.window
