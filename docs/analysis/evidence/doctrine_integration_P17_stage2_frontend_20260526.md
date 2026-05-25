@@ -65,9 +65,17 @@ legacy ルートレイアウト `frontend/src/app/layout.tsx` ヘッダーに **
 | Gate 1 forward / Doctrine W1 週次 | DB 出走 0 件（[data wait](./doctrine_integration_p0_w22_data_wait_20260526.md)） |
 | P17 Stage 3 試用                  | Stage 2 クロージャ後の次フェーズ                                                 |
 
+## マージ
+
+| 項目      | 値                                                              |
+| --------- | --------------------------------------------------------------- |
+| PR        | [#4](https://github.com/fluxrozin/vanguard/pull/4)              |
+| マージ日  | 2026-05-26                                                      |
+| merge SHA | `26ec025d756d5c959b4c5463c72672e8aa2f492e`（CI fix: `198219b`） |
+| ブランチ  | `feat/doctrine-P17-stage2-frontend` → `main`                    |
+
 ## 次手
 
-1. **PR**: P17 Stage 2 frontend + 正本同期（checklist §5.14 / execution-backlog）
+1. **Stage 3**: 内部試用・フィードバック収集（[kickoff](./doctrine_integration_P17_stage3_trial_kickoff_20260526.md)・Plan W14）
 2. **データ到達後**: P0 w22 / Doctrine W1 `2026w23` 週次
 3. **任意 follow-up**: Storybook 最小導入（3 コンポーネント）
-4. **Stage 3**: 運用試用・フィードバック収集（Plan W14）

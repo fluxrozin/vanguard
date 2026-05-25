@@ -13,7 +13,7 @@
 
 ## 今週の優先タスク
 
-**Doctrine Integration（2026-05-26 更新）**: **P17 Stage 2** v2 UI **実装クローズ**（`frontend/src/app/v2/*`・[Stage2 evidence](../analysis/evidence/doctrine_integration_P17_stage2_frontend_20260526.md)）。legacy ヘッダーから `/v2` 試用導線追加。**PLAY 週次除外**配線済。**次手**: (1) Stage 2 PR + 正本同期、(2) **P17 Stage 3 試用**（DB 不要で着手可）、(3) Storybook follow-up（任意）、(4) **P0 2026w22** / **Doctrine W1 2026w23** は DB 出走 0 件で保留（[data wait](../analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md)）。Stage 1 API は PR #3 マージ済（[Stage1 evidence](../analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)）。
+**Doctrine Integration（2026-05-26 更新）**: **P17 Stage 2** v2 UI **PR #4 マージ済**（`main` @ `26ec025`・[Stage2 evidence](../analysis/evidence/doctrine_integration_P17_stage2_frontend_20260526.md)）。legacy ヘッダーから `/v2` 試用導線追加。**PLAY 週次除外**配線済。**次手**: (1) **P17 Stage 3 内部試用**（DB 不要・[kickoff](../analysis/evidence/doctrine_integration_P17_stage3_trial_kickoff_20260526.md)）、(2) Storybook follow-up（任意）、(3) **P0 2026w22** / **Doctrine W1 2026w23** は DB 出走 0 件で保留（[data wait](../analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md)）。Stage 1 API は PR #3 マージ済（[Stage1 evidence](../analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)）。
 
 本書は実行順と完了条件の正本とする。背景方針は `docs/guide/strategy-and-roadmap.md`、運用手順の詳細は `docs/guide/operations-guide.md` を参照すること。**Layer1 純粋レーン**（Meta/Decision 境界・`layer1_pure`・禁止列 JSON・棚卸し手順）の正本は [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md)（補助: `scripts/dump_layer1_feature_inventory.py`（`uv run task analysis:dump-layer1-feature-inventory`、`--layer1-pure` で学習列に揃える）、既定禁止リスト・テンプレ `configs/layer1_pure/banned_feature_columns*.json`、参照 TOML `configs/backtest/layer1_pure_lane_reference.toml`、Decision 行スキーマ・v0 ビルド `src/vanguard/analysis/decision_contract.py` / `decision_dataset.py`（`uv run task analysis:build-decision-dataset-schema`、`scripts/build_decision_dataset.py --predictions-path ... --output-path ... [--join-odds-snapshot t6] [--include-v0-1-extras]`）、学習スタブ `decision_stub_train.py`（`uv run task analysis:train-decision-stub -- --dataset-path ... [--feature-set v0_1]`）・LightGBM `decision_train.py`（`uv run task analysis:train-decision-lgbm -- --dataset-path ... [--feature-set v0_1]`）・Shadow スコア `decision_scorer`（`uv run task analysis:score-decision-predictions -- --predictions-path ... --model-path ... --output-path ...`））。
 
@@ -382,13 +382,13 @@ bash scripts/run_doctrine_layer_a_weekly.sh YYYYwWW
 
 | 項目           | 状態                                                                                                                                                           |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| マージ済 PR    | `#1` P1 ⅛ Kelly（2026-05-25）/ `#2` W0 follow-up（2026-05-26）/ `#3` P17 Stage 1 API（2026-05-26）→ `main`                                                     |
-| 次 PR 候補     | P17 Stage 2 frontend（`frontend/src/app/v2/`）+ 正本同期 / Storybook follow-up（任意）/ P0 w22・Doctrine W1 週次（DB 到達後）                                  |
-| チェックリスト | [doctrine-integration-checklist.md](../../work/plan/doctrine-integration-checklist.md) §5.14 Stage 2 クローズ（Storybook 延期）/ §5.16 PLAY 除外（2026-05-26） |
+| マージ済 PR    | `#1` P1 ⅛ Kelly（2026-05-25）/ `#2` W0 follow-up（2026-05-26）/ `#3` P17 Stage 1 API（2026-05-26）/ `#4` P17 Stage 2 frontend（2026-05-26 `@26ec025`）→ `main` |
+| 次 PR 候補     | Storybook follow-up（任意）/ P17 Stage 3 UX レビュー evidence / P0 w22・Doctrine W1 週次（DB 到達後）                                                          |
+| チェックリスト | [doctrine-integration-checklist.md](../../work/plan/doctrine-integration-checklist.md) §5.14 Stage 2 マージ済（Storybook 延期）/ Stage 3 試用着手可            |
 
 ### P17 Stage 3 試用 kickoff（DB 不要）
 
-Stage 2 PR マージ後に着手する。正本: runbook §17 Stage 3 / [kickoff evidence](../analysis/evidence/doctrine_integration_P17_stage3_trial_kickoff_20260526.md)。
+**PR #4 マージ済**（2026-05-26 `@26ec025`）。正本: runbook §17 Stage 3 / [kickoff evidence](../analysis/evidence/doctrine_integration_P17_stage3_trial_kickoff_20260526.md)。
 
 | 区分 | 確認内容                                                                                                               |
 | ---- | ---------------------------------------------------------------------------------------------------------------------- |

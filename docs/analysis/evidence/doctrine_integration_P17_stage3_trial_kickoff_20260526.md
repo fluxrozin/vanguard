@@ -6,9 +6,9 @@ Plan §5.17 Stage 3 / runbook §17 Stage 3 に基づく **内部試用**の着�
 
 ## 前提
 
-- [ ] Stage 2 frontend PR が `main` にマージ済
+- [x] Stage 2 frontend PR が `main` にマージ済 — **PR #4** @ `26ec025`（2026-05-26）
 - [ ] `docker compose up` で Web UI が起動可能
-- [ ] Stage 1 API（session_mode / play sessions / mutation preview）が稼働
+- [x] Stage 1 API（session_mode / play sessions / mutation preview）が稼働 — PR #3 マージ済
 
 ## PRO フロー確認項目
 

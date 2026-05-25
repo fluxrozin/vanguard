@@ -42,7 +42,7 @@
 | P14   | Plackett-Luce 同時分布の Portfolio 移植                                                                        | ⚪   | —                   | A10 (W15)        | —                                                   | `docs/analysis/evidence/doctrine_integration_P14_*.md`                                                                                                                                        |
 | P15   | PAT 5 方式翻訳（凍結）                                                                                         | 🚫   | —                   | —                | —                                                   | 着手しない（Plan §6.2.5 / §10 #5）                                                                                                                                                            |
 | P16   | Operator UX Doctrine（v2.3 縮小: Stage 0–1 まで）                                                              | ✅   | API                 | A1 (W5)          | A1 (W7)                                             | [Stage1](../../docs/analysis/evidence/doctrine_integration_P16_stage1_api_mapping_20260525.md) / [Stage0](../../docs/analysis/evidence/doctrine_integration_P16_stage0_labels_20260525.md)    |
-| P17   | **Web UI 全面新設計**（PRO/PLAY 2 vessel + Operator UX Doctrine UI + 影響プレビュー + `single_race_opt` 廃止） | 🟡   | API + BE + Frontend | A1 (W1) Stage 0a | A10 (W15) Stage 4 リリース / A10 (W16) Stage 5 観察 | [Stage2](../../docs/analysis/evidence/doctrine_integration_P17_stage2_frontend_20260526.md) / [Stage1](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md) / [Stage0b](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b) |
+| P17   | **Web UI 全面新設計**（PRO/PLAY 2 vessel + Operator UX Doctrine UI + 影響プレビュー + `single_race_opt` 廃止） | 🟡   | API + BE + Frontend | A1 (W1) Stage 3 試用 | A10 (W15) Stage 4 リリース / A10 (W16) Stage 5 観察 | [Stage3 kickoff](../../docs/analysis/evidence/doctrine_integration_P17_stage3_trial_kickoff_20260526.md) / [Stage2 PR #4](../../docs/analysis/evidence/doctrine_integration_P17_stage2_frontend_20260526.md) / [Stage1](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md) |
 
 > **Plan v2.3 補注**: P17 は v2.3 改訂で「Web UI 全面新設計」へスコープ拡大。既存 UI 全面凍結・`single_race_opt` 廃止・統計は新 PRO mode 起点でリセット。**本期 16 週でリリースまで**を目標とし、Gate 4 通過判定の前提に「P17 リリース完了 + 新統計 forward 観察体制確立」を含める。Frontend 担当・バックエンド担当が専属で全 16 週担当する前提（Plan §5.17 / §10 #18）。
 
@@ -197,7 +197,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [ ] P11: `DecisionInputContract` の `assert_legal_input` が時間軸ガード違反を `ValueError` で投げる
 - [ ] P11: 直前情報の Decision スコア寄与が 0.20 を超えない
 - [ ] 凍結項目: 調教タイム系（暗黙知 iii・iv）に着手していない
-- [x] **P17 Stage 2 完了**: 新 UI 全画面（PRO ダッシュボード・PRO 1 レース・PLAY 全画面・設定・監視）の Frontend 実装完了、ESLint / Prettier / TypeScript 全 PASS — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage2_frontend_20260526.md)（2026-05-26）。Storybook は未導入のため **Stage 2 クロージャ時点では延期**（同 evidence §Storybook）
+- [x] **P17 Stage 2 完了**: 新 UI 全画面（PRO ダッシュボード・PRO 1 レース・PLAY 全画面・設定・監視）の Frontend 実装完了、ESLint / Prettier / TypeScript 全 PASS — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage2_frontend_20260526.md)（2026-05-26）。**PR #4 マージ済**（`main` @ `26ec025`）。Storybook は未導入のため **Stage 2 クロージャ時点では延期**（同 evidence §Storybook）
 
 #### 3.3.2 通過判定結果
 
@@ -489,6 +489,8 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] **P17 Stage 2: 監視画面（mvp_weekly + auto-halt 状態）実装** — PRO ダッシュボード `v2-auto-halt-card.tsx` + `v2-monitoring.ts`
 - [ ] **P17 Stage 2: Storybook で各コンポーネントが個別表示可能** — **延期**（プロジェクト未導入・Next.js 16 + Tailwind v4 初期化コスト。Stage 3 試用前の follow-up PR とする）— [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage2_frontend_20260526.md) §Storybook
 - [x] P17 Stage 2: ESLint / Prettier / TypeScript すべて PASS — `uv run task quality:frontend`（2026-05-26）
+- [x] **P17 Stage 2: PR #4 マージ** — `main` @ `26ec025`（2026-05-26）
+- [ ] **P17 Stage 3: 内部試用**（1 週間・DB 不要）— [kickoff evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage3_trial_kickoff_20260526.md)（着手可）
 - [ ] **P17 Stage 4: `frontend/app/` を `frontend/app/legacy/` にリネーム + `frontend/app/v2/` を `frontend/app/` に昇格**
 
 ### 5.15 `docs/spec/methodology-and-metrics.md`（DD 4 視点）
