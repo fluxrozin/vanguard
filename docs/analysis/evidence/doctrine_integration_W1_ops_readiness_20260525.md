@@ -19,22 +19,35 @@ W1（2026-06-01 起算）層 A forward 開始前に、週次パイプライン�
 ```bash
 uv run task analysis:run-weekly-pipeline -- \
   --week-label YYYYwWW \
-  --run-config-path <meta_model_runner TOML> \
-  --portfolio-config-path configs/portfolio/budget_profile_5000_180000.toml
+  --run-config-path configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml \
+  --portfolio-config-path configs/portfolio/budget_profile_5000_180000.toml \
+  --count-for-cg1
 ```
 
 - 正本 TOML: `configs/portfolio/budget_profile_5000_180000.toml`（W1 時点 `staking_mode=fixed`）
+- **W1 週ラベル**: `2026w23`（[week map](./doctrine_integration_W1_week_map_20260525.md)）
 - 出力: `artifacts/monitoring/mvp_weekly/YYYYwWW.json`
 - **禁止**: 層 B replay で `progress.json` を上書きしない（runbook §0.8.2）
+
+### 1b. 層 A 一括（推奨）
+
+```bash
+uv run task analysis:check-doctrine-w1-preflight
+bash scripts/run_doctrine_layer_a_weekly.sh 2026w23
+uv run task analysis:check-doctrine-gate1-forward
+```
 
 ### 2. Shadow Kelly 並走（P1）
 
 ```bash
-uv run task analysis:run-weekly-pipeline -- \
+uv run task analysis:rerun-portfolio-audit-week -- \
   --week-label YYYYwWW \
-  --run-config-path <同一 meta TOML> \
+  --run-meta-path <primary 週次 JSON の run_meta_path> \
   --portfolio-config-path configs/portfolio/budget_profile_5000_180000_shadow_kelly_full.toml \
-  --variant-label shadow_kelly_full
+  --variant-label shadow_kelly_full \
+  --no-sync-run-meta
+
+uv run task analysis:build-doctrine-shadow-weekly-json -- --week-label YYYYwWW
 ```
 
 - Shadow TOML: `fractional_kelly` / `kelly_fraction=0.25` / `kelly_bankroll=857000`
@@ -85,14 +98,16 @@ uv run task analysis:update-kelly-bankroll -- \
 
 ## readiness 判定
 
-| 項目                | 状態                                                                                     |
-| ------------------- | ---------------------------------------------------------------------------------------- |
-| prod / shadow TOML  | ✅                                                                                       |
-| run_shadow_kelly.sh | ✅                                                                                       |
-| auto_halt 配線      | ✅                                                                                       |
-| bankroll CLI        | ✅                                                                                       |
-| 層 B リハーサル     | ✅                                                                                       |
-| 層 A 初週データ     | ⏳ W1 到達待ち（**2026-06-01**）                                                         |
-| PR push             | ⏳ Git 認証要（`feat/doctrine-P1-quarter-kelly-shadow`）                                 |
-| §10 延期日程        | ✅ [deferred schedule](./doctrine_integration_s10_deferred_council_schedule_20260525.md) |
-| P16 Stage 0 ラベル  | ✅ Draft — [P16 Stage0](./doctrine_integration_P16_stage0_labels_20260525.md)            |
+| 項目                      | 状態                                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------------------- |
+| prod / shadow TOML        | ✅                                                                                       |
+| run_shadow_kelly.sh       | ✅                                                                                       |
+| auto_halt 配線            | ✅                                                                                       |
+| bankroll CLI              | ✅                                                                                       |
+| 層 B リハーサル           | ✅                                                                                       |
+| 層 A 初週データ           | ⏳ W1 到達待ち（**2026-06-01**）                                                         |
+| PR push                   | ⏳ Git 認証要（`feat/doctrine-P1-quarter-kelly-shadow`）                                 |
+| §10 延期日程              | ✅ [deferred schedule](./doctrine_integration_s10_deferred_council_schedule_20260525.md) |
+| P16 Stage 0 ラベル        | ✅ Draft — [P16 Stage0](./doctrine_integration_P16_stage0_labels_20260525.md)            |
+| W1 週ラベル対応           | ✅ [week map](./doctrine_integration_W1_week_map_20260525.md)（W1=**2026w23**）          |
+| 層 A オーケストレーション | ✅ `run_doctrine_layer_a_weekly.sh` / `check-doctrine-gate1-forward`                     |

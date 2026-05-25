@@ -339,12 +339,12 @@ P0-A 実施記録（2026w14・2026w15）と 2026w14 運用フォロー記録は�
 
 ### W1–W4 タスク分解
 
-| 週     | 日付目安     | Phase / ゲート                | 必須作業                                           | 完了条件                          | 消化 |
-| ------ | ------------ | ----------------------------- | -------------------------------------------------- | --------------------------------- | ---- |
-| **W1** | 2026-06-01〜 | P1 Shadow 開始 / P7 / P2 観測 | prod + shadow 週次・P13 初回・zone_share 出力      | Shadow ROI が prod ±5% 内（記録） | [ ]  |
-| **W2** | 2026-06-08〜 | P4 Baseline 確認              | 週次継続・P4 forward は **α=0.0 記録のみ**         | Optuna Baseline ±2% 内（層 B 済） | [ ]  |
-| **W3** | 2026-06-15〜 | P1 半移行準備                 | Shadow 4 週集計・⅛ Kelly 合議                      | 採用ゲート 4 週 PASS 判定         | [ ]  |
-| **W4** | 2026-06-22〜 | **Gate 1** / P13 本番化       | 三者合議・P1 ⅛ Kelly 可否・doctrine_alignment 2 週 | Gate 1 checklist §3.1 PASS        | [ ]  |
+| 週     | 日付目安                   | Phase / ゲート                | 必須作業                                           | 完了条件                          | 消化 |
+| ------ | -------------------------- | ----------------------------- | -------------------------------------------------- | --------------------------------- | ---- |
+| **W1** | 2026-06-01〜 (**2026w23**) | P1 Shadow 開始 / P7 / P2 観測 | prod + shadow 週次・P13 初回・zone_share 出力      | Shadow ROI が prod ±5% 内（記録） | [ ]  |
+| **W2** | 2026-06-08〜 (**2026w24**) | P4 Baseline 確認              | 週次継続・P4 forward は **α=0.0 記録のみ**         | Optuna Baseline ±2% 内（層 B 済） | [ ]  |
+| **W3** | 2026-06-15〜 (**2026w25**) | P1 半移行準備                 | Shadow 4 週集計・⅛ Kelly 合議                      | 採用ゲート 4 週 PASS 判定         | [ ]  |
+| **W4** | 2026-06-22〜 (**2026w26**) | **Gate 1** / P13 本番化       | 三者合議・P1 ⅛ Kelly 可否・doctrine_alignment 2 週 | Gate 1 checklist §3.1 PASS        | [ ]  |
 
 ### 週次コマンド（プレースホルダ `YYYYwWW`）
 
@@ -352,18 +352,19 @@ P0-A 実施記録（2026w14・2026w15）と 2026w14 運用フォロー記録は�
 # 1. 本番
 uv run task analysis:run-weekly-pipeline -- \
   --week-label YYYYwWW \
-  --run-config-path configs/meta_model_runner/production.toml \
+  --run-config-path configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml \
   --portfolio-config-path configs/portfolio/budget_profile_5000_180000.toml
 
 # 2. Shadow Kelly
-uv run task analysis:run-weekly-pipeline -- \
+uv run task analysis:rerun-portfolio-audit-week -- \
   --week-label YYYYwWW \
-  --run-config-path configs/meta_model_runner/production.toml \
+  --run-meta-path <primary 週次 JSON の run_meta_path> \
   --portfolio-config-path configs/portfolio/budget_profile_5000_180000_shadow_kelly_full.toml \
-  --variant-label shadow_kelly_full
+  --variant-label shadow_kelly_full \
+  --no-sync-run-meta
 
-# 3. 差分
-bash scripts/run_shadow_kelly.sh $(date +%Y%m%d) YYYYwWW
+# 3. 一括（preflight + prod + shadow + 差分 + Gate1 進捗）
+bash scripts/run_doctrine_layer_a_weekly.sh YYYYwWW
 ```
 
 詳細: [doctrine_integration_W1_ops_readiness_20260525.md](../analysis/evidence/doctrine_integration_W1_ops_readiness_20260525.md)

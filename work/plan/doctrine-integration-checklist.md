@@ -37,6 +37,8 @@
 - [x] P4 着手判定（Plan §5.4 / runbook §4.2）— Baseline `_doctrine_penalty` 実装完了
 - [x] P4 W0 Soft Optuna 50 trials 完走 — [evidence](../../docs/analysis/evidence/doctrine_integration_P4_soft_20260525.md)（best=α=0.0）
 - [x] W1 層 A 週次運用手順確認 — [evidence](../../docs/analysis/evidence/doctrine_integration_W1_ops_readiness_20260525.md)
+- [x] W1 週ラベル対応（W1=2026w23）— [week map](../../docs/analysis/evidence/doctrine_integration_W1_week_map_20260525.md)
+- [x] 層 A オーケストレーション — `scripts/run_doctrine_layer_a_weekly.sh` / `check_doctrine_gate1_forward.py`
 - [x] P4 W0/W1 運用方針（Baseline α=0.0 固定）— [evidence](../../docs/analysis/evidence/doctrine_integration_P4_policy_council_20260525.md)
 - [ ] P5 着手判定（Plan §5.5 / runbook §5.2、要 P3 完了）
 - [ ] P6 着手判定（Plan §5.6 / runbook §6.2）
