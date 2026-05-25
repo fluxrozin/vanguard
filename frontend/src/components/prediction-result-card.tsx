@@ -132,11 +132,12 @@ type BetType = LatestPredictionResponse["tickets"][number]["bet_type"];
 const PAT_BET_TYPE_ORDER: Record<BetType, number> = {
   win: 0,
   show: 1,
-  quinella: 2,
-  wide: 3,
-  exacta: 4,
-  trio: 5,
-  trifecta: 6,
+  wide: 2,
+  frame_quinella: 3,
+  quinella: 4,
+  exacta: 5,
+  trio: 6,
+  trifecta: 7,
 };
 
 type PairGroup = {

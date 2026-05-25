@@ -24,7 +24,7 @@ uv run task analysis:run-weekly-pipeline -- \
   --count-for-cg1
 ```
 
-- 正本 TOML: `configs/portfolio/budget_profile_5000_180000.toml`（W1 時点 `staking_mode=fixed`）
+- 正本 TOML: `configs/portfolio/budget_profile_5000_180000.toml`（**⅛ Kelly**: `staking_mode=fractional_kelly`・`kelly_fraction=0.125` — [P1 Prod GO](./doctrine_integration_P1_prod_go_20260525.md)）
 - **W1 週ラベル**: `2026w23`（[week map](./doctrine_integration_W1_week_map_20260525.md)）
 - 出力: `artifacts/monitoring/mvp_weekly/YYYYwWW.json`
 - **禁止**: 層 B replay で `progress.json` を上書きしない（runbook §0.8.2）
@@ -105,7 +105,9 @@ uv run task analysis:update-kelly-bankroll -- \
 | auto_halt 配線            | ✅                                                                                       |
 | bankroll CLI              | ✅                                                                                       |
 | 層 B リハーサル           | ✅                                                                                       |
-| 層 A 初週データ           | ⏳ W1 到達待ち（**2026-06-01**）                                                         |
+| 層 A 初週データ           | ⏳ **2026w23** 到達待ち（予測 CSV・`race_date` が 2026-06-01 以降）                      |
+| forward 週マップ          | ✅ Plan 正本 w23/w24 — [revert](./doctrine_integration_forward_week_revert_20260525.md)  |
+| w19/w20 パイロット        | ✅ 観測のみ（採用ゲート未達・正式 forward に含めない）                                   |
 | PR push                   | ⏳ Git 認証要（`feat/doctrine-P1-quarter-kelly-shadow`）                                 |
 | §10 延期日程              | ✅ [deferred schedule](./doctrine_integration_s10_deferred_council_schedule_20260525.md) |
 | P16 Stage 0 ラベル        | ✅ Draft — [P16 Stage0](./doctrine_integration_P16_stage0_labels_20260525.md)            |

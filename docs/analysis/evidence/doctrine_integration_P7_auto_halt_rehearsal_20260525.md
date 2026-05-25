@@ -6,21 +6,21 @@ Gate 1 通過条件「P7: auto-halt の 4 トリガが Shadow で正しく発火
 
 ## データソース
 
-| 項目 | パス |
-| ---- | ---- |
-| リハーサル JSON | `artifacts/portfolio_sim_shadow/gate1_rehearsal_20260525/gate1_rehearsal_20260525.json` |
-| 集計 JSON | `artifacts/portfolio_sim_shadow/gate1_rehearsal_20260525/auto_halt_rehearsal_summary.json` |
-| 再生成 | `uv run task analysis:summarize-doctrine-auto-halt-rehearsal` |
-| ユニットテスト | `tests/unit/analysis/test_auto_halt.py` |
+| 項目            | パス                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------ |
+| リハーサル JSON | `artifacts/portfolio_sim_shadow/gate1_rehearsal_20260525/gate1_rehearsal_20260525.json`    |
+| 集計 JSON       | `artifacts/portfolio_sim_shadow/gate1_rehearsal_20260525/auto_halt_rehearsal_summary.json` |
+| 再生成          | `uv run task analysis:summarize-doctrine-auto-halt-rehearsal`                              |
+| ユニットテスト  | `tests/unit/analysis/test_auto_halt.py`                                                    |
 
 ## 4 トリガ定義（正本: `auto_halt.py`）
 
-| トリガ | 条件 | ステータス |
-| ------ | ---- | ---------- |
-| `consecutive_losses_20` | 連敗 ≥ 20 | halt |
-| `rolling_50_roi_below_0_85` | 直近 50 点 ROI < 0.85 | halt |
-| `rolling_100_drawdown_25pct` | 直近 100 点 DD < -25% | halt |
-| `weekly_roi_below_0_7` | 当週 ROI < 0.7 | warn |
+| トリガ                       | 条件                  | ステータス |
+| ---------------------------- | --------------------- | ---------- |
+| `consecutive_losses_20`      | 連敗 ≥ 20             | halt       |
+| `rolling_50_roi_below_0_85`  | 直近 50 点 ROI < 0.85 | halt       |
+| `rolling_100_drawdown_25pct` | 直近 100 点 DD < -25% | halt       |
+| `weekly_roi_below_0_7`       | 当週 ROI < 0.7        | warn       |
 
 ## 層 B リハーサル集計
 
@@ -31,13 +31,13 @@ Gate 1 通過条件「P7: auto-halt の 4 トリガが Shadow で正しく発火
 
 ### 代表週
 
-| 週 | lane | status | triggered |
-| -- | ---- | ------ | --------- |
-| w12 | prod/shadow | halt | `rolling_100_drawdown_25pct` |
-| w18 | prod/shadow | halt | `consecutive_losses_20`, `rolling_50_roi_below_0_85` |
-| w19 | prod/shadow | warn | `weekly_roi_below_0_7` |
-| w14 | prod/shadow | halt | 4 トリガすべて（合成履歴の重複発火例） |
-| w06–w11 | prod/shadow | active | （非発火確認） |
+| 週      | lane        | status | triggered                                            |
+| ------- | ----------- | ------ | ---------------------------------------------------- |
+| w12     | prod/shadow | halt   | `rolling_100_drawdown_25pct`                         |
+| w18     | prod/shadow | halt   | `consecutive_losses_20`, `rolling_50_roi_below_0_85` |
+| w19     | prod/shadow | warn   | `weekly_roi_below_0_7`                               |
+| w14     | prod/shadow | halt   | 4 トリガすべて（合成履歴の重複発火例）               |
+| w06–w11 | prod/shadow | active | （非発火確認）                                       |
 
 ## ユニットテスト
 

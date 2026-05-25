@@ -16,7 +16,14 @@ from pydantic import BaseModel, Field, field_validator
 
 from vanguard.analysis.metrics_utils import compute_drawdown, compute_sharpe_ratio
 from vanguard.analysis.pandas_datetime import as_normalized_timestamp
-from vanguard.analysis.zone import ZoneLabel, resolve_rank_ratio
+from vanguard.analysis.race_type import classify_race_type_from_df
+from vanguard.analysis.zone import (
+    ZoneLabel,
+    implied_probability,
+    kl_zone_multiplier,
+    resolve_rank_ratio,
+    signed_kl,
+)
 
 if TYPE_CHECKING:
     from vanguard.analysis.bet_type_calibrator import BetTypeCalibrators
@@ -199,6 +206,15 @@ class PortfolioParams(BaseModel):
     zone_min_ev_c: float = 1.30
     zone_share_min: dict[str, float] = Field(default_factory=lambda: {"A": 0.10, "B": 0.30, "C": 0.00})
     zone_share_max: dict[str, float] = Field(default_factory=lambda: {"A": 0.40, "B": 0.70, "C": 0.20})
+
+    # --- Doctrine P3: signed KL x Zone 6 マス (既定無効で現行数値不変) ---
+    kl_filter_enabled: bool = False
+    kl_theta_high: float = 0.10
+    kl_gamma: float = 2.0
+
+    # --- Doctrine P6: race_type 5 分類 (既定無効) ---
+    race_type_filter_enabled: bool = False
+    race_type_skip_set: set[str] = Field(default_factory=lambda: {"SKIP"})
 
     # --- Phase C: ロバスト最適化 ---
     tau_win: float = 0.0
@@ -1089,6 +1105,57 @@ def _apply_zone_ev_filter(candidates: pd.DataFrame, params: PortfolioParams) -> 
     return candidates[candidates["ev_adj"] >= min_ev].copy()
 
 
+def attach_signed_kl_columns_to_candidates(
+    candidates: pd.DataFrame,
+    *,
+    race_win_odds: list[float],
+    params: PortfolioParams,
+) -> pd.DataFrame:
+    """候補に implied_prob_normalized / signed_kl / kl_zone_multiplier を付与する (Plan §5.3)."""
+    if candidates.empty:
+        return candidates
+    out = candidates.copy()
+    implied_list: list[float] = []
+    skl_list: list[float] = []
+    mult_list: list[float] = []
+    for _, row in out.iterrows():
+        odds_raw = float(row.get("odds_raw", 0.0) or 0.0)
+        p_hit = float(row.get("p_hit", 0.0) or 0.0)
+        zone_label = str(row.get("zone", "C"))
+        if odds_raw <= 0 or zone_label not in ("A", "B", "C"):
+            implied_list.append(float("nan"))
+            skl_list.append(0.0)
+            mult_list.append(1.0)
+            continue
+        others = [o for o in race_win_odds if o > 0 and o != odds_raw]
+        p_impl = implied_probability(odds_raw, others if others else None)
+        skl_val = signed_kl(p_hit, p_impl)
+        mult = kl_zone_multiplier(
+            cast(ZoneLabel, zone_label),
+            skl_val,
+            theta_high=params.kl_theta_high,
+            gamma=params.kl_gamma,
+        )
+        implied_list.append(p_impl)
+        skl_list.append(skl_val)
+        mult_list.append(mult)
+    out["implied_prob_normalized"] = implied_list
+    out["signed_kl"] = skl_list
+    out["kl_zone_multiplier"] = mult_list
+    return out
+
+
+def _apply_kl_zone_ev_scale(candidates: pd.DataFrame, params: PortfolioParams) -> pd.DataFrame:
+    """kl_filter_enabled=True のとき ev_adj に kl_zone_multiplier を乗じる."""
+    if not params.kl_filter_enabled or candidates.empty:
+        return candidates
+    if "ev_adj" not in candidates.columns or "kl_zone_multiplier" not in candidates.columns:
+        return candidates
+    out = candidates.copy()
+    out["ev_adj"] = out["ev_adj"] * out["kl_zone_multiplier"]
+    return out[out["kl_zone_multiplier"] > 0.0].copy()
+
+
 def compute_zone_share(tickets: pd.DataFrame) -> dict[str, float]:
     """選択済み ticket の zone 別 bet_amount シェアを返す."""
     if tickets.empty or "zone" not in tickets.columns or "bet_amount" not in tickets.columns:
@@ -1227,8 +1294,22 @@ def _simulate_window_one_race(
     n_horses = len(race_df)
     race_candidates = attach_zone_columns_to_candidates(race_candidates, n_horses=n_horses)
     race_candidates = _apply_zone_ev_filter(race_candidates, params)
+    win_odds = pd.to_numeric(race_df["odds"], errors="coerce").dropna().tolist() if "odds" in race_df.columns else []
+    race_candidates = attach_signed_kl_columns_to_candidates(
+        race_candidates,
+        race_win_odds=[float(x) for x in win_odds if float(x) > 0],
+        params=params,
+    )
+    race_candidates = _apply_kl_zone_ev_scale(race_candidates, params)
+
+    race_type_label = classify_race_type_from_df(race_df)
+    if not race_candidates.empty:
+        race_candidates = race_candidates.copy()
+        race_candidates["race_type"] = race_type_label
 
     reasons = _race_no_bet_reasons(race_df, race_candidates, params)
+    if params.race_type_filter_enabled and race_type_label in params.race_type_skip_set:
+        reasons.append("race_type_skip")
     if decision_scores is not None and decision_score_threshold > 0.0:
         race_scores = decision_scores.loc[decision_scores["race_id"].astype(str) == str(race_id), "decision_score"]
         if race_scores.empty or float(race_scores.max()) < decision_score_threshold:

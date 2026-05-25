@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-05-21T16:20:36.736414+00:00",
-  "audit_path": "artifacts/correction_factor/weekly/slippage_band_audit_20260522.csv",
+  "generated_at": "2026-05-25T16:16:38.695310+00:00",
+  "audit_path": "artifacts/correction_factor/weekly/slippage_band_audit_20260526.csv",
   "parameters": {
     "min_bets_per_band": 50,
     "min_real_confirmed_ratio": 0.3,
@@ -17,9 +17,9 @@
     "3.5-10": {
       "base_rate": 0.03,
       "recommended_rate": 0.03,
-      "total_bets": 5,
-      "rows_with_bets": 1,
-      "weighted_slippage_impact_band": 0.0359999999999998,
+      "total_bets": 10,
+      "rows_with_bets": 2,
+      "weighted_slippage_impact_band": 0.039999999999999904,
       "weighted_real_confirmed_ratio": 1.0,
       "decision": "keep_base_insufficient_bets"
     },

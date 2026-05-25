@@ -59,3 +59,49 @@ def resolve_rank_ratio(popularity: object, n_horses: int) -> tuple[float, ZoneLa
         pass
     ratio = pop_int / n_horses
     return ratio, zone_of(ratio)
+
+
+def implied_probability(odds: float, others_odds: list[float] | None = None) -> float:
+    """市場 implied probability。控除率は近似的に正規化で吸収する.
+
+    others_odds が与えられた場合は同一レース内で合計 1.0 に正規化する。
+    """
+    if odds <= 0:
+        raise ValueError("odds must be positive")
+    raw = 1.0 / odds
+    if not others_odds:
+        return raw
+    total = sum(1.0 / o for o in [odds, *others_odds] if o > 0)
+    return raw / total if total > 0 else raw
+
+
+def signed_kl(p_pred: float, p_implied: float, eps: float = 1e-6) -> float:
+    """Vol.II §03 の signed KL.
+
+    符号: p_pred > p_implied のとき正 (モデルが過小評価と判定).
+    """
+    p = max(min(p_pred, 1 - eps), eps)
+    q = max(min(p_implied, 1 - eps), eps)
+    return math.log(p / q) * abs(p - q)
+
+
+def kl_zone_multiplier(
+    zone: ZoneLabel,
+    signed_kl_value: float,
+    *,
+    theta_high: float = 0.10,
+    gamma: float = 2.0,
+) -> float:
+    """6 マスごとの EV 倍率関数 (Vol.II §03 / Plan §5.3.1)."""
+    skl = signed_kl_value
+    if zone == "A":
+        return 1.00 if skl >= 0 else 0.00
+    if zone == "B":
+        if skl >= 0:
+            ratio = min(skl / theta_high, 1.0)
+            return 1.0 + 0.20 * ratio
+        return 0.50
+    if skl >= theta_high:
+        ratio = min(skl / (theta_high * gamma), 1.0)
+        return 1.30 + 0.20 * ratio
+    return 0.00

@@ -870,6 +870,41 @@ def _extract_staking_mode_shadow_diff(
     return {"available": True, "reason": "ok", "shadow_weekly_path": str(shadow_weekly_path), **diff}
 
 
+def _extract_p12_transparency(*, run_meta_path: Path) -> tuple[dict[str, object], dict[str, object]]:
+    """race_decision.csv から P12 no_bet_breakdown / triage_breakdown を構築する."""
+    from vanguard.analysis.doctrine_weekly_transparency import build_no_bet_breakdown, build_triage_breakdown
+
+    empty_no_bet: dict[str, object] = {
+        "ev_insufficient_count": 0,
+        "milp_infeasible_count": 0,
+        "decision_score_below_count": 0,
+        "race_type_skip_count": 0,
+        "total_no_bet": 0,
+        "total_races": 0,
+        "no_bet_rate": 0.0,
+    }
+    empty_triage: dict[str, object] = {
+        "engagement_zone_races": 0,
+        "monitoring_zone_races": 0,
+        "exclusion_zone_races": 0,
+    }
+    race_decision_path = run_meta_path.parent / "race_decision.csv"
+    if not race_decision_path.is_file():
+        return empty_no_bet, empty_triage
+    rows: list[dict[str, str]] = []
+    with race_decision_path.open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if isinstance(row, dict):
+                rows.append({k: str(v) if v is not None else "" for k, v in row.items()})
+    if not rows:
+        return empty_no_bet, empty_triage
+    return cast(
+        tuple[dict[str, object], dict[str, object]],
+        (build_no_bet_breakdown(rows), build_triage_breakdown(rows)),
+    )
+
+
 def _extract_no_bet_monitoring(*, run_meta_path: Path, week_label: str, output_dir: Path) -> dict[str, object]:
     """race_decision.csv から見送り監査値を抽出する."""
     race_decision_path = run_meta_path.parent / "race_decision.csv"
@@ -1358,6 +1393,7 @@ def main() -> None:
         output_dir=output_dir,
         weekly_roi=roi_proxy_corrected,
     )
+    no_bet_breakdown, triage_breakdown = _extract_p12_transparency(run_meta_path=run_meta_path)
     no_bet_monitoring = _extract_no_bet_monitoring(
         run_meta_path=run_meta_path,
         week_label=args.week_label,
@@ -1401,6 +1437,8 @@ def main() -> None:
         "realized_pnl_decomposition": realized_pnl_decomposition,
         "doctrine_alignment": doctrine_alignment,
         "zone_share": doctrine_alignment.get("zone_share", {"A": 0.0, "B": 0.0, "C": 0.0}),
+        "no_bet_breakdown": no_bet_breakdown,
+        "triage_breakdown": triage_breakdown,
         "no_bet_monitoring": no_bet_monitoring,
         "guardrail_monitoring": guardrail_monitoring,
         "guardrail_triggered": bool(guardrail_monitoring.get("guardrail_triggered", False)),

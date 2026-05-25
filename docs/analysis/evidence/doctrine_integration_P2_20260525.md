@@ -32,13 +32,13 @@ def _apply_zone_ev_filter(candidates: pd.DataFrame, params: PortfolioParams) -> 
 
 Gate 1 リハーサル（[gate1_rehearsal_20260525.md](./doctrine_integration_gate1_rehearsal_20260525.md)）の prod variant から集計:
 
-| ストラタ | 週 | Zone A | Zone B | Zone C |
-| -------- | -- | ------ | ------ | ------ |
-| early | w06 | 0.21 | 0.55 | 0.24 |
-| early | w07 | 0.22 | 0.65 | 0.12 |
-| early | w08 | 0.20 | 0.70 | 0.10 |
-| mid | w10-w13 | 0.20〜0.30 | 0.62〜0.70 | 0.00〜0.14 |
-| late | w18-w20 | 0.19〜0.63 | 0.36〜0.65 | 0.01〜0.17 |
+| ストラタ | 週      | Zone A     | Zone B     | Zone C     |
+| -------- | ------- | ---------- | ---------- | ---------- |
+| early    | w06     | 0.21       | 0.55       | 0.24       |
+| early    | w07     | 0.22       | 0.65       | 0.12       |
+| early    | w08     | 0.20       | 0.70       | 0.10       |
+| mid      | w10-w13 | 0.20〜0.30 | 0.62〜0.70 | 0.00〜0.14 |
+| late     | w18-w20 | 0.19〜0.63 | 0.36〜0.65 | 0.01〜0.17 |
 
 Zone B が主シェア（約 55〜70%）。w19 のみ Zone A 偏重（0.63）でレジーム外挿の例として記録する。
 

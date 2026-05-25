@@ -2,11 +2,11 @@
 
 ## 出席（三者合議）
 
-| 役割 | 判定 |
-| ---- | ---- |
-| 運用責任者 | 承認 |
+| 役割         | 判定 |
+| ------------ | ---- |
+| 運用責任者   | 承認 |
 | モデル責任者 | 承認 |
-| 思想責任者 | 承認 |
+| 思想責任者   | 承認 |
 
 **前提資料**: [doctrine_integration_s10_council_brief_20260525.md](./doctrine_integration_s10_council_brief_20260525.md)
 
@@ -22,14 +22,14 @@ Vanguard 正本命名は **Stage1 / Meta / Portfolio** とする。Doctrine 資�
 
 ### #2 Zone 境界・DOCTRINE_BOUNDS — **可決**
 
-| 項目 | 決議 |
-| ---- | ---- |
-| Zone 境界 | **0.25 / 0.60** を確定（Vol.II 思想値） |
-| `zone_share_min/max` | 現行 `PortfolioParams` 既定を維持（A:0.10–0.40, B:0.30–0.70, C:0.00–0.20） |
-| 観測期（Gate 1〜2） | `zone_filter_enabled=False` の間、`zone_share_within_anchor=false` は**警報のみ**。Gate 不通過理由にしない |
-| `theta_high` / `gamma` | **P3 着手まで据置**（0.10 / 2.0） |
-| `DOCTRINE_BOUNDS` | `portfolio_optimizer.py` 現行値を確定 |
-| 四半期調整 | walk-forward 集計に応じ ±0.05 単位で見直し（§8.2 可変条件） |
+| 項目                   | 決議                                                                                                       |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Zone 境界              | **0.25 / 0.60** を確定（Vol.II 思想値）                                                                    |
+| `zone_share_min/max`   | 現行 `PortfolioParams` 既定を維持（A:0.10–0.40, B:0.30–0.70, C:0.00–0.20）                                 |
+| 観測期（Gate 1〜2）    | `zone_filter_enabled=False` の間、`zone_share_within_anchor=false` は**警報のみ**。Gate 不通過理由にしない |
+| `theta_high` / `gamma` | **P3 着手まで据置**（0.10 / 2.0）                                                                          |
+| `DOCTRINE_BOUNDS`      | `portfolio_optimizer.py` 現行値を確定                                                                      |
+| 四半期調整             | walk-forward 集計に応じ ±0.05 単位で見直し（§8.2 可変条件）                                                |
 
 **正本反映**: `docs/guide/operations-guide.md` §4.3.2、`work/plan/doctrine-integration-checklist.md` §4.2
 
@@ -51,26 +51,26 @@ Vanguard 正本命名は **Stage1 / Meta / Portfolio** とする。Doctrine 資�
 
 ## P1 暫定決議（異論なし）
 
-| # | 結論 |
-| - | ---- |
-| 4 | Defense/Core/Satellite Enum 追加は**保留** |
-| 5 | PAT Pure Function は**準備のみ**、本番接続は実発注解凍まで禁止 |
-| 6 | 調教タイム iii・iv は**導入しない** |
-| 7 | A2 棄却項目は **P5-1 完了まで凍結** |
-| 8 | 純粋関数モジュール共有（`zone.py` 実装済みを前例） |
-| 12 | Hard α=0.20 で ROI 低下時は**思想改訂**（Tenet iv）。W13 最終決闘で再確認 |
-| 14 | UX 理由ラベル 1:1 対応・**上書き機能なし**（W5 までに文言確定） |
+| #   | 結論                                                                      |
+| --- | ------------------------------------------------------------------------- |
+| 4   | Defense/Core/Satellite Enum 追加は**保留**                                |
+| 5   | PAT Pure Function は**準備のみ**、本番接続は実発注解凍まで禁止            |
+| 6   | 調教タイム iii・iv は**導入しない**                                       |
+| 7   | A2 棄却項目は **P5-1 完了まで凍結**                                       |
+| 8   | 純粋関数モジュール共有（`zone.py` 実装済みを前例）                        |
+| 12  | Hard α=0.20 で ROI 低下時は**思想改訂**（Tenet iv）。W13 最終決闘で再確認 |
+| 14  | UX 理由ラベル 1:1 対応・**上書き機能なし**（W5 までに文言確定）           |
 
 ---
 
 ## 延期
 
-| # | 再開 |
-| - | ---- |
-| 10 | Gate 2 通過後の四半期合議 |
-| 11 | 四半期常設議題（P12 装置化と並走） |
-| 13 | 2026 Q3 四半期（`quarter_2026q3_present_position.md`） |
-| 15 | Gate 2 前 WF 集計 |
+| #   | 再開                                                   |
+| --- | ------------------------------------------------------ |
+| 10  | Gate 2 通過後の四半期合議                              |
+| 11  | 四半期常設議題（P12 装置化と並走）                     |
+| 13  | 2026 Q3 四半期（`quarter_2026q3_present_position.md`） |
+| 15  | Gate 2 前 WF 集計                                      |
 
 ---
 
