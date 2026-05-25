@@ -700,6 +700,9 @@
         <div class="toc-title">― Table of Contents ―</div>
         <div class="toc-grid">
           <a href="#recap"><span class="sec">§00</span> 全巻からの引き継ぎ</a>
+          <a href="#hierarchy-of-optima"
+            ><span class="sec">§00-a</span> 全体最適と単体最適の階層</a
+          >
           <a href="#matrix"
             ><span class="sec">§01</span> 16 思想項目の受容地図</a
           >
@@ -714,7 +717,13 @@
             ><span class="sec">§05</span> 直前情報と Decision 層</a
           >
           <a href="#bias"><span class="sec">§06</span> 市場の構造的歪み</a>
+          <a href="#operator-ux"
+            ><span class="sec">§06-a</span> Operator UX Doctrine</a
+          >
           <a href="#dictionary"><span class="sec">§07</span> 命名翻訳辞書</a>
+          <a href="#present-position"
+            ><span class="sec">§07-a</span> 現在地トレース：shrink フェーズ</a
+          >
           <a href="#coda"
             ><span class="sec">§08</span> Coda — 受容と拒絶と引受</a
           >
@@ -796,6 +805,86 @@
             思想は素材が目指すもの。 正本は素材が成るもの。
           </p>
           <p class="epigraph-attr">— Vol.V の出発点</p>
+        </div>
+      </section>
+
+      <section id="hierarchy-of-optima">
+        <div class="section-frame">
+          <span class="sec-no">§ 00-a</span>
+          <span class="sec-tag">HIERARCHY OF OPTIMA</span>
+        </div>
+        <h2 class="section-title">
+          全体最適と単体最適の階層<em>The Hierarchy of Optima</em>
+        </h2>
+
+        <p class="lead">
+          受容地図（§01）に入る前に、Vanguard
+          が引き受けている<strong>最も基底的な構造関係</strong>を述べておく。全体最適と単体最適は「バランスをとるもの」ではなく、明確な<strong>主従・階層関係</strong>にある。問題はバランスではなく、<strong>上位ルールを下位の誘惑に崩させない</strong>という規律の堅持にある。
+        </p>
+
+        <h3 class="sub-h">階層の構造<em>The Structure</em></h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th>階層</th>
+              <th>位置</th>
+              <th>役割</th>
+              <th>Vanguard 上の対応</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>全体最適</strong></td>
+              <td>上位・不変</td>
+              <td>長期回収率をプラスに保つ</td>
+              <td>North Star ／ 採用ゲート ／ 停止条件</td>
+            </tr>
+            <tr>
+              <td>├ 参加レースの選別</td>
+              <td>制約 ①（質）</td>
+              <td>期待値フィルター</td>
+              <td>EV ゲート ／ NO_BET 規律</td>
+            </tr>
+            <tr>
+              <td>├ 賭け金の配分</td>
+              <td>制約 ②（量）</td>
+              <td>資金管理</td>
+              <td>¼ Kelly ／ MILP 上限</td>
+            </tr>
+            <tr>
+              <td>└ <strong>単体最適</strong></td>
+              <td>下位・可変</td>
+              <td>選んだレース内での最善の馬券</td>
+              <td><code>single_race_opt</code> 内の馬券構成</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="prose">
+          単体最適は<strong>上位制約の支配を受けて初めて意味を持つ</strong>。三つの制約（質・量・時間）を通過したレースだけが単体最適化の土俵に上がれる。詳細は
+          Vol.IV §04-a「3 つの制約：入口・量・時間」を参照すること。
+        </p>
+
+        <div class="callout gold">
+          <div class="callout-label">CORE</div>
+          <p class="callout-body">
+            両者は<strong>「バランスをとるもの」ではない</strong>。全体最適が上位の不変制約として単体最適を支配する。Vanguard
+            における「全体最適は上位、単体最適は下位」という設計判断は、Vol.V
+            が引き受ける<strong>最も基底的な階層関係</strong>であり、本巻以降のあらゆる和解（§03）・責務分離（§04）・UX
+            設計（§06-a）の土台になる。
+          </p>
+        </div>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >Balance is a metaphor for those who haven't decided which one is
+              superior.</em
+            ><br />
+            バランスとは、 どちらが上位かを決めていない者の比喩である。
+          </p>
+          <p class="epigraph-attr">— 階層の本質</p>
         </div>
       </section>
 
@@ -1770,6 +1859,151 @@
         </div>
       </section>
 
+      <section id="operator-ux">
+        <div class="section-frame">
+          <span class="sec-no">§ 06-a</span>
+          <span class="sec-tag">OPERATOR UX DOCTRINE</span>
+        </div>
+        <h2 class="section-title">
+          Operator UX Doctrine<em>The Tactical Surface, The Strategic Core</em>
+        </h2>
+
+        <p class="lead">
+          Vanguard
+          のユーザーには<strong>単体レース最適化の見た目</strong>で操作させ、バックグラウンドでは<strong>全体最適化の制約</strong>を適用する。これは
+          UI
+          上の便宜ではなく、<strong>戦術と戦略の責任分離</strong>を運用面に具現する設計方針である。本節はその
+          UX 原則をドクトリンとして残す。
+        </p>
+
+        <h3 class="sub-h">
+          三層のレイヤー<em>Three Layers of the Operator's World</em>
+        </h3>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-label">LAYER 01 ／ ユーザーが見る世界</div>
+            <div class="card-title">単体レース面</div>
+            <p class="card-body">
+              「このレース、買うか見送るか」—
+              単体レースの予測・推奨・理由だけが表示される。<strong>ポートフォリオ全体の残予算や今週の見送り率は見えない</strong>。ユーザーが扱うのは
+              戦術レベルのみ。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">LAYER 02 ／ システムが処理する世界</div>
+            <div class="card-title">全体最適制約面</div>
+            <p class="card-body">
+              EV ゲート・資金上限・券種別 MILP
+              制約・ガードレール（日次停止／週次停止／rollback）が自動適用される。ユーザーは結果（BET
+              ／
+              NO_BET）だけを受け取る。<strong>戦略レベルはシステムが保持する</strong>。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">LAYER 03 ／ ユーザーへの返却</div>
+            <div class="card-title">理由ラベル開示面</div>
+            <p class="card-body">
+              「EV ゲート未達」「今週の予算上限に達した」「ガードレール発火中」—
+              <strong>理由の種別だけ出す</strong
+              >。数値の詳細は出さない。これが信頼性と簡潔さの最適解である。
+            </p>
+          </div>
+        </div>
+
+        <h3 class="sub-h">この設計の良い点<em>Why It Works</em></h3>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">UX</div>
+            <div class="card-title">認知負荷と意思決定の分離</div>
+            <p class="card-body">
+              「このレースどうする？」と考えるとき、頭の中はすでに単体モード。<strong>全体情報を同時に見せても判断の助けにならない</strong>。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">設計</div>
+            <div class="card-title">見送りの自然な表現</div>
+            <p class="card-body">
+              全体最適由来の no-bet か単体 EV
+              由来かを<strong>ユーザーが区別する必要がない</strong>。「パス」の一言で完結する。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">規律</div>
+            <div class="card-title">ルール破りの自然な防止</div>
+            <p class="card-body">
+              全体最適制約が UI
+              から見えないため、ユーザーが<strong>「この制約だけ外したい」という発想になりにくい</strong>。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">戦略</div>
+            <div class="card-title">戦術と戦略の責任分離</div>
+            <p class="card-body">
+              ユーザーは戦術レベル（どのレースに関心を持つか）を担い、<strong>システムが戦略レベル（全体設計の維持）を保持する</strong>。
+            </p>
+          </div>
+        </div>
+
+        <h3 class="sub-h">論点になりうる点<em>Open Tensions</em></h3>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">! 透明性</div>
+            <div class="card-title">ブラックボックス化のリスク</div>
+            <p class="card-body">
+              制約が全く見えないと「なぜ買わないのか」が不明で、<strong>システムへの信頼が損なわれる</strong>。理由ラベルの最低限開示が必要である。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">! 設計</div>
+            <div class="card-title">上書き機能の誘惑</div>
+            <p class="card-body">
+              「このレースは絶対いける」という確信が生まれたとき、制約を回避したくなる。<strong>上書き機能を作るなら理由の記録が必須</strong>。感情的な賭けの温床になりやすい。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">△ 実装</div>
+            <div class="card-title">2 経路の制約統合</div>
+            <p class="card-body">
+              <code>single_race_opt</code> と <code>long_horizon</code>
+              が別経路である現状で「見た目は単体、裏は全体」にするには、<strong>両経路が同一の制約フレームを参照</strong>している必要がある。アーキテクチャの確認ポイント。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">△ 信頼</div>
+            <div class="card-title">shrink フェーズ中の体験</div>
+            <p class="card-body">
+              現在のような shrink
+              推奨期間中、ユーザーには「なぜ全然買えないのか」に見える。<strong>フェーズ状態の大まかな開示</strong>は検討の余地がある（§07-a
+              参照）。
+            </p>
+          </div>
+        </div>
+
+        <div class="callout gold">
+          <div class="callout-label">CORE</div>
+          <p class="callout-body">
+            「ユーザーは戦術レベルで操作し、戦略レベルはシステムが保持する」という分離は正しい。ただし<strong>理由の可視性（ラベルレベルで十分）を最低限担保しないと、ユーザーがシステムを信頼できなくなる</strong>。Operator
+            UX Doctrine
+            の核は、<strong>制約を隠すことではなく、制約の種別だけを開示することにある</strong>。
+          </p>
+        </div>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >Hide the math, but never hide the reason. A trusted system is one
+              that can name its silence.</em
+            ><br />
+            数式は隠してよい、 理由は隠してはならない。 信頼されるシステムとは、
+            自らの沈黙に名前を付けられるシステムである。
+          </p>
+          <p class="epigraph-attr">— Operator UX の本質</p>
+        </div>
+      </section>
+
       <section id="dictionary">
         <div class="section-frame">
           <span class="sec-no">§ 07</span>
@@ -1907,6 +2141,197 @@
             二つの言語、一つの実体。 翻訳は実体を共有させる。
           </p>
           <p class="epigraph-attr">— 命名翻訳辞書の本質</p>
+        </div>
+      </section>
+
+      <section id="present-position">
+        <div class="section-frame">
+          <span class="sec-no">§ 07-a</span>
+          <span class="sec-tag">PRESENT POSITION — A WEEK-IN-REVIEW</span>
+        </div>
+        <h2 class="section-title">
+          現在地トレース：shrink フェーズ<em>Present Position</em>
+        </h2>
+
+        <p class="lead">
+          思想と現行コードの距離を測る本巻の締めくくりとして、<strong
+            >2026w18 時点の現在地</strong
+          >を残す。本節は固定的な仕様ではなく、Coda（§08）に入る前の<strong>「思想がいま実装の上でどう動いているか」のスナップショット</strong>である。
+        </p>
+
+        <h3 class="sub-h">North Star の 5 本柱<em>The Five Pillars</em></h3>
+
+        <p class="prose">
+          Vanguard が保持する不変の評価軸である。これらは Vol.IV
+          で定義された規律（DD・採用ゲート・NO_BET）と Vol.V §00-a
+          の階層構造の現行コード側の具現と読める。
+        </p>
+
+        <ul>
+          <li>
+            <strong>再現可能性</strong
+            >：実行時点で利用可能な情報のみ使用（Layer1 / Decision 分離、§04
+            参照）
+          </li>
+          <li>
+            <strong>収益性</strong>：
+            <code>roi_proxy_corrected &gt;= 1.00</code>
+          </li>
+          <li>
+            <strong>生存性</strong>：
+            <code>max_drawdown &gt;= -0.20</code>（単券種）／
+            <code>-0.30</code>（複合）
+          </li>
+          <li><strong>安定性</strong>：seed・期間差分で崩壊しないこと</li>
+          <li>
+            <strong>運用性</strong>：週次運用を CLI / UI で再現可能であること
+          </li>
+        </ul>
+
+        <p class="prose">
+          5
+          本柱のいずれにも<strong>「的中率」が登場しない</strong>のが要点である。これは
+          Vol.IV §02-b「期待値による参加選別」の結論と完全に一致する。
+        </p>
+
+        <h3 class="sub-h">
+          ベテラン思想 ⇔ 現行コードの整合点と未消化点<em>Reception Notes</em>
+        </h3>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">
+              <span class="pill pill-ok">KEEP</span> ／ 一致
+            </div>
+            <div class="card-title">ドローダウンの使い方</div>
+            <p class="card-body">
+              採用ゲートと停止条件に配置。<strong
+                >単券種 −0.20、複合 −0.30 と階層ごとに閾値を変えている</strong
+              >。Vol.IV の「DD は規律の前提」を実装に翻訳できている。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">
+              <span class="pill pill-ok">KEEP</span> ／ 一致
+            </div>
+            <div class="card-title">3 層制約の実装</div>
+            <p class="card-body">
+              <strong
+                >EV ゲート（入口）→ 分数 Kelly + MILP 上限（資金管理）→
+                馬券構成（単体最適）</strong
+              >の順に制約が入る。Vol.IV §04-a の三制約と一致。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">
+              <span class="pill pill-ok">KEEP</span> ／ 一致
+            </div>
+            <div class="card-title">Layer1 / Decision 分離</div>
+            <p class="card-body">
+              <strong
+                >「実行時点で利用可能な情報のみ」を禁止列リストとしてコード契約で強制</strong
+              >。タイムトラベル防止が仕様化されている。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">
+              <span class="pill pill-ok">KEEP</span> ／ 一致
+            </div>
+            <div class="card-title">見送り理由の可視化</div>
+            <p class="card-body">
+              <code>no_bet_rate</code> ／ <code>guardrail_reasons</code> ／
+              <code>rollback_reason</code>
+              が週次で監査される。<strong>「捨てる判断」を検証可能</strong>にしている。Operator
+              UX Doctrine（§06-a）の理由ラベル開示と整合。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">
+              <span class="pill pill-partial">PARTIAL</span> ／ 複雑化リスク
+            </div>
+            <div class="card-title">single_race_opt の立ち位置</div>
+            <p class="card-body">
+              <code>long_horizon</code>
+              との 2 モード共存が複雑。<strong
+                >2 経路が同一の制約フレームを参照しているかの継続確認</strong
+              >が必要である（§06-a 論点と同根）。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">
+              <span class="pill pill-partial">PARTIAL</span> ／ 運用コスト
+            </div>
+            <div class="card-title">文書整合コスト（T3-5）</div>
+            <p class="card-body">
+              <strong
+                >正本文書が多数に分散し変更時の同時更新義務が継続義務として残る</strong
+              >。少人数運用では最大のリスクの一つである。
+            </p>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          2026w18 のスナップショット<em>Snapshot, 2026w18</em>
+        </h3>
+
+        <div class="grid-4">
+          <div class="card">
+            <div class="card-label">ROI_PROXY_CORRECTED</div>
+            <div class="card-title">1.2544</div>
+            <p class="card-body">
+              <span class="pill pill-ok">PASS</span> ／ North Star 収益性
+              <code>&gt;= 1.00</code> を満たす。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">MAX DRAWDOWN</div>
+            <div class="card-title">−0.011</div>
+            <p class="card-body">
+              <span class="pill pill-ok">PASS</span> ／ 単券種閾値
+              <code>−0.20</code> を大幅に下回る浅さ。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">N_BETS</div>
+            <div class="card-title">152</div>
+            <p class="card-body">
+              <span class="pill pill-diff">NEUTRAL</span>
+              ／ サンプル規模。安定性評価には継続観察が必要。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">推奨アクション</div>
+            <div class="card-title">shrink</div>
+            <p class="card-body">
+              <span class="pill pill-partial">CAUTION</span> ／
+              ガードレール発火による縮退中。<strong>異常ではなく規律の発動</strong>である。
+            </p>
+          </div>
+        </div>
+
+        <div class="callout gold">
+          <div class="callout-label">CORE</div>
+          <p class="callout-body">
+            直近の shrink
+            は<strong>ガードレールが機能している証拠</strong>であり、システム異常ではない。w12
+            ／ w13 の的中ゼロ週で<strong
+              >補正係数 NaN
+              を「補正対象外・前週暗黙適用禁止」と明文化した</strong
+            >のは細かい配慮の好例である。Vanguard
+            は思想（Vol.I–IV）と実装（現行コード）の間に、本節が示すような<strong>「数値で語れる和解」</strong>を保ち続けねばならない。
+          </p>
+        </div>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >A guardrail that fires is not a failure. It is the system keeping
+              its promise.</em
+            ><br />
+            発火するガードレールは失敗ではない。
+            システムが約束を守っている姿である。
+          </p>
+          <p class="epigraph-attr">— 現在地トレースの本質</p>
         </div>
       </section>
 

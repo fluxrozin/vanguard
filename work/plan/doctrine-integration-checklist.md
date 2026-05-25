@@ -25,6 +25,7 @@
 | P13   | doctrine_alignment 週次レポート           | ⚪     | —    | W4         | —      | `docs/analysis/evidence/doctrine_integration_P13_*.md`                    |
 | P14   | Plackett-Luce 同時分布の Portfolio 移植   | ⚪     | —    | W15        | —      | `docs/analysis/evidence/doctrine_integration_P14_*.md`                    |
 | P15   | PAT 5 方式翻訳（凍結）                    | 🚫     | —    | —          | —      | 着手しない（Plan §6.2.5 / §10 #5）                                        |
+| P16   | Operator UX Doctrine（P5 並走）           | ⚪     | —    | W5         | —      | `docs/analysis/evidence/doctrine_integration_P16_*.md`                    |
 
 ## 2. Phase 着手前確認チェックリスト
 
@@ -44,6 +45,15 @@
 - [ ] P12 着手判定（Plan §5.12 / runbook §12.2、要 P6 Phase 1 完了）
 - [ ] P13 着手判定（Plan §5.13 / runbook §13.2、要 P2 完了）
 - [ ] P14 着手判定（Plan §5.14 / runbook §14.2）
+- [ ] P16 着手判定（Plan §5.16 / runbook §16.2、要 §10 #14 ラベル文言確定）
+
+### 2.1 3 制約 PASS セルフチェック共通（Plan §4.6 / runbook §0.6）
+
+各 Phase の着手判定の前提として、3 制約 PASS セルフチェックを共通実行する。Phase 個別に判定するのではなく、本書ではグローバルに 1 回確認すれば足りる。
+
+- [ ] 質（入口）: EV ゲート・採用ゲート・Layer1 純粋契約を緩める方向にしていないか（全 Phase 共通）
+- [ ] 量（資金）: ¼ Kelly・MILP 上限・DD ガードレールの 5 重防御を毀損しないか（全 Phase 共通）
+- [ ] 時間（精神）: 運用負荷・週次運用工数・合議負荷を不当に増やしていないか（全 Phase 共通）
 
 ## 3. Gate 通過判定チェックリスト
 
@@ -126,6 +136,7 @@
 - [ ] P11: `DecisionInputContract` の `assert_legal_input` が時間軸ガード違反を `ValueError` で投げる
 - [ ] P11: 直前情報の Decision スコア寄与が 0.20 を超えない
 - [ ] 凍結項目: 調教タイム系（暗黙知 iii・iv）に着手していない
+- [ ] **P16 Stage 4 本番固定**: UI 採用判定 PASS、`webui-guide.md` が Stable に格上げ、UI 起因の誤判定なし
 
 #### 3.3.2 通過判定結果
 
@@ -133,7 +144,7 @@
 - [ ] 判定者署名: ____________
 - [ ] 判定結果: 通過 / 不通過
 - [ ] 通過の場合: P4 Hard α=0.20 開始、P5 Stage 2 Shadow 開始
-- [ ] 不通過の場合: 該当特徴量を撤回（Plan §9 思想ロールバック手順）
+- [ ] 不通過の場合: 該当特徴量を撤回（Plan §9 思想ロールバック手順）。P16 のみ不通過の場合は P16 だけを Stage 2 v0.1 へ巻き戻し、Gate 3 の他項目は判定継続
 
 ### 3.4 Gate 4 — Decision 本番起動 + PL 通過判定（計画週: W16）
 
@@ -242,6 +253,37 @@
 - [ ] 結論: ____________
 - [ ] 推奨: Hard α=0.20 で ROI が下がる場合は思想を改訂（Tenet iv に従う）、改訂手順は Plan §9
 
+### 4.13 #13 現在地トレース（Plan §2.5）のレビュー頻度・記録様式
+
+- [ ] 合議実施: ⚪
+- [ ] 結論: ____________
+- [ ] 推奨: 四半期合議で `roi_proxy_corrected` / `max_drawdown` / `n_bets` / 推奨アクション（shrink / hold / expand）の 4 指標を更新
+- [ ] 証跡パス: `docs/analysis/evidence/quarter_<yyyy>q<n>_present_position.md`
+- [ ] Plan §2.5 の現在地トレース表を改訂
+
+### 4.14 #14 P16 Operator UX 理由ラベル文言体系・上書き機能の可否
+
+- [ ] 合議実施: ⚪
+- [ ] 結論: ____________
+- [ ] 理由ラベル文言を `guardrail_reasons` キーと 1:1 対応で確定（W5 まで）
+- [ ] 上書き機能は本期では実装しない（仮に実装する場合も `override_reason` 必須化）
+- [ ] 確定したラベル文言を `docs/spec/webui-guide.md` と `frontend/src/constants/no-bet-labels.ts` に正本化
+
+### 4.15 #15 DD 期間・回復時間の閾値（Plan §9.1.2）
+
+- [ ] 合議実施: ⚪
+- [ ] 結論: ____________
+- [ ] 初期値: DD 期間 8 週 / 回復時間 DD 発生からの 3 倍
+- [ ] Gate 2 までの walk-forward 集計で見直しの合議を実施
+- [ ] 確定した閾値を `docs/spec/methodology-and-metrics.md` §5 評価軸と Plan §9.1.2 に正本化
+
+### 4.16 現在地トレース履歴（四半期更新）
+
+| 四半期      | `roi_proxy_corrected` | `max_drawdown` | `n_bets` | 推奨アクション | 証跡                                                                         |
+| ----------- | --------------------- | -------------- | -------- | -------------- | ---------------------------------------------------------------------------- |
+| 2026 Q2 初期 | 1.2544                | −0.011         | 152      | shrink         | Vol.V §07-a 2026w18 スナップショット（Plan §2.5）                            |
+| 例: 2026 Q3 | —                     | —              | —        | —              | `docs/analysis/evidence/quarter_2026q3_present_position.md`                  |
+
 ## 5. 正本同期チェックリスト（Plan §11.1）
 
 各 Phase 完了に伴い、`docs/spec/` 等の正本を同期させる PR を起票する。同期 PR は Phase 完了 PR と分離する（runbook §16.1）。
@@ -325,11 +367,30 @@
 - [ ] P9: race-meta 出力（`pace_scenario_prob_*`・`track_bias_pred_*`）を `prefix` に追加
 - [ ] P11: `body_weight_today_z` を `exact` に追加
 
+### 5.13 `docs/spec/webui-guide.md`
+
+- [ ] P16 Stage 0: Operator UX Doctrine 節を新設（Vol.V §06-a 転写）
+- [ ] P16 Stage 0: 理由ラベル文言体系を確定（合議事項 #14 と連動）
+- [ ] P16 Stage 1: API スキーマ（`no_bet_label`）を反映
+- [ ] P16 Stage 4: 本番固定後に Status を Draft → Stable へ格上げ
+
+### 5.14 `frontend/` 配下
+
+- [ ] P16 Stage 1: OpenAPI 型生成完了（`npm --prefix frontend run types:generate:api`）
+- [ ] P16 Stage 2: 理由ラベル表示コンポーネント実装（shadcn/ui のバッジ＋ Tooltip）
+- [ ] P16 Stage 2: shrink フェーズインジケータを dashboard ヘッダに実装
+- [ ] P16 Stage 4: ESLint / Prettier / TypeScript すべて PASS
+
+### 5.15 `docs/spec/methodology-and-metrics.md`（DD 4 視点）
+
+- [ ] Plan §3.0.3 DD 4 視点フレーム（深さ・長さ・回復速度・閾値）を §5 評価軸に転記
+- [ ] DD 期間・回復時間の閾値（合議事項 #15）を確定し本書に明記
+
 ## 6. アーカイブチェックリスト（W16 完走時）
 
 Plan §11.3 のアーカイブ手順を順次実行する。
 
-- [ ] §5 採用導入策 P1〜P14 が本番化された項目は §11.1 同期先正本に転記済み
+- [ ] §5 採用導入策 P1〜P14・P16 が本番化された項目は §11.1 同期先正本に転記済み
 - [ ] §7.4 P-H1〜P-H3 の是正状況を `docs/history/results-history.md` §6 に追記済み
 - [ ] 本 `work/plan/` 配下の 4 文書（README / plan / runbook / roadmap / checklist）を `docs/history/doctrine-integration-plan-2026q3.md`（パス末尾の四半期は完走時点に合わせる）に移動
   - [ ] README.md は移動先で「doctrine-integration-archive/README.md」等にリネーム

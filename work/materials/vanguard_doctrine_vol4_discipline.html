@@ -639,10 +639,19 @@
           >
           <a href="#kelly"><span class="sec">§01</span> σ 管理と ¼ Kelly</a>
           <a href="#ruin"><span class="sec">§02</span> P(ruin) は比喩である</a>
+          <a href="#drawdown-views"
+            ><span class="sec">§02-a</span> ドローダウンの 4 視点</a
+          >
+          <a href="#ev-selection"
+            ><span class="sec">§02-b</span> 期待値による参加選別</a
+          >
           <a href="#nobet"
             ><span class="sec">§03</span> NO_BET 規律と「待ち」</a
           >
           <a href="#gates"><span class="sec">§04</span> 採用ゲートの構造</a>
+          <a href="#three-constraints"
+            ><span class="sec">§04-a</span> 3 つの制約：入口・量・時間</a
+          >
           <a href="#chain"><span class="sec">§05</span> 検証鎖の長さ</a>
           <a href="#time"><span class="sec">§06</span> 時間軸規律</a>
           <a href="#psyche"><span class="sec">§07</span> 心理規律</a>
@@ -992,6 +1001,157 @@
             コードに変えてはならない。
           </p>
           <p class="epigraph-attr">— P(ruin) 比喩定数化禁止</p>
+        </div>
+      </section>
+
+      <section id="drawdown-views">
+        <div class="section-frame">
+          <span class="sec-no">§ 02-a</span>
+          <span class="sec-tag">DRAWDOWN VIEWED FROM FOUR SIDES</span>
+        </div>
+        <h2 class="section-title">
+          ドローダウンの 4 視点<em>Four Views on Drawdown</em>
+        </h2>
+
+        <p class="lead">
+          ドローダウンは<strong>全体最適の評価指標</strong>である。単体レースには「連敗」という概念が存在せず、ドローダウンは時系列の連続性があって初めて意味を持つ。回収率は方向を示し、的中率は安心を与えるが、<strong
+            >「いつ・どこまで・どれだけ長く・どう戻るか」を語るのは DD
+            だけである</strong
+          >。本節は、DD を四つの視点から分解する。
+        </p>
+
+        <h3 class="sub-h">四つの視点<em>The Four Faces of Drawdown</em></h3>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">METRIC ／ 深さ</div>
+            <div class="card-title">最大ドローダウン</div>
+            <p class="card-body">
+              最悪期に資金がどこまで削られるか。<strong
+                >回収率 105 ％でも最大 DD が 60
+                ％なら途中退場リスクが高い</strong
+              >。深さは「生き残れる賭け方か」を測る最初のふるい。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">METRIC ／ 長さ</div>
+            <div class="card-title">ドローダウン期間</div>
+            <p class="card-body">
+              苦しい時期がどれだけ続くか。<strong>人間の精神的耐久性の限界を測る指標</strong>でもある。長期の谷は数値以上に運用者を消耗させる。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">METRIC ／ 速度</div>
+            <div class="card-title">回復までの時間</div>
+            <p class="card-body">
+              損失を取り戻すのにどれだけかかるか。<strong>長期運用の継続判断に直結する</strong>。回復が遅い戦略は、深さが浅くてもサイズダウンの判断を要する。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">META ／ 設計値</div>
+            <div class="card-title">生存可能性の閾値</div>
+            <p class="card-body">
+              システムが理論上正しくても、<strong>人間が耐えられなければ途中でルールを破る</strong>。DD
+              はその閾値を設計段階で決めるために使う。Vanguard の単券種
+              −0.20／複合 −0.30 はその具現である。
+            </p>
+          </div>
+        </div>
+
+        <div class="callout gold">
+          <div class="callout-label">CORE</div>
+          <p class="callout-body">
+            DD を「結果指標」として読むのは半面しか見ていない。<strong
+              >DD は『どこまでなら規律を守れるか』という設計値である</strong
+            >。回収率 105 ％でも DD −60 ％の戦略は、人が耐えられず、
+            ルールが破られて回収率は実現しない。Vol.IV が DD
+            に与える地位は、評価でも結果でもなく、<strong>規律の前提</strong>である。
+          </p>
+        </div>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >Drawdown is not the cost of risk-taking. It is the price of
+              staying in the game.</em
+            ><br />
+            ドローダウンはリスクを取る代価ではない。
+            退場せず居続けるための値段である。
+          </p>
+          <p class="epigraph-attr">— ドローダウンの本質</p>
+        </div>
+      </section>
+
+      <section id="ev-selection">
+        <div class="section-frame">
+          <span class="sec-no">§ 02-b</span>
+          <span class="sec-tag">SELECTION BY EXPECTED VALUE</span>
+        </div>
+        <h2 class="section-title">
+          期待値による参加選別<em>Selection by Expected Value</em>
+        </h2>
+
+        <p class="lead">
+          ベテランがレースを絞るのは<strong>当てやすいレースを選んでいるのではない</strong>。期待値の高い勝負だけに資金を投下するという、資金管理・リスク管理の発想である。「絞る」は的中率を上げるための行為ではなく、<strong>長期回収率を維持するための行為</strong>である。
+        </p>
+
+        <h3 class="sub-h">
+          三つの指標、見えるものと見えないもの<em>What Each Metric Hides</em>
+        </h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th>指標</th>
+              <th>分かること</th>
+              <th>見えないこと</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>回収率</strong></td>
+              <td>長期的な収益性</td>
+              <td>途中の苦しさ・資金曲線</td>
+            </tr>
+            <tr>
+              <td><strong>的中率</strong></td>
+              <td>当たりやすさ</td>
+              <td>資金の増減パターン</td>
+            </tr>
+            <tr>
+              <td><strong>ドローダウン</strong></td>
+              <td>生存可能性・精神的耐久性</td>
+              <td>—（直接評価可能）</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="prose">
+          回収率は方向を示すが谷を語らない。的中率は安心を与えるが収益を語らない。<strong
+            >DD だけが運用者の生存可能性を語る</strong
+          >。三つを同時に見て初めて、参加レースを絞ることの意味が定義される。
+        </p>
+
+        <div class="callout gold">
+          <div class="callout-label">CORE</div>
+          <p class="callout-body">
+            目標は<strong>「年間を通じた回収率プラス」</strong>であり、的中率はあくまで手段に過ぎない。単勝一点・的中率
+            20〜30 ％台でも回収率 100 ％超えは設計できる。<strong
+              >絞ること（NO_BET
+              の選択）は規律であり、外したくないという感情の処理ではない</strong
+            >。
+          </p>
+        </div>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >A high hit rate flatters the operator. A high yield pays the
+              bills.</em
+            ><br />
+            的中率は運用者の自尊心を満たす。 回収率は生活費を払う。
+          </p>
+          <p class="epigraph-attr">— 期待値選別の本質</p>
         </div>
       </section>
 
@@ -1431,6 +1591,77 @@
             緩むゲートはゲートではない。
           </p>
           <p class="epigraph-attr">— 採用ゲートの本質</p>
+        </div>
+      </section>
+
+      <section id="three-constraints">
+        <div class="section-frame">
+          <span class="sec-no">§ 04-a</span>
+          <span class="sec-tag">THREE CONSTRAINTS ON SINGLE-RACE OPTIMUM</span>
+        </div>
+        <h2 class="section-title">
+          3 つの制約：入口・量・時間<em>Three Constraints</em>
+        </h2>
+
+        <p class="lead">
+          採用ゲートは「個別馬モデル」を絞り込むためのものだが、<strong>単体レース最適化を許す前段</strong>にも、同じ思想に基づく三つの制約が存在する。<strong>質（入口）・量（資金）・時間（精神）</strong>の三つを通過したレースだけが、単体最適化の土俵に上がれる。
+        </p>
+
+        <h3 class="sub-h">
+          三つの門<em>Three Gates Before the Single-Race Optimum</em>
+        </h3>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-label">① 質 ／ 入口の制約</div>
+            <div class="card-title">参加基準フィルター</div>
+            <p class="card-body">
+              自分の分析が市場オッズに対して優位性を持つか。<strong>得意条件への合致</strong>。不確定要素が許容範囲内か。ここを通過しないレースは、単体最適の土俵にすら上がれない。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">② 量 ／ 資金管理</div>
+            <div class="card-title">賭け金上限ルール</div>
+            <p class="card-body">
+              総資金の何
+              ％以内という上限を全体から逆算して決定。<strong>単体レースの期待値がどれだけ高くても原則として破らない</strong>。「最悪の連敗シナリオでも退場しない」ための設計。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">③ 時間 ／ 見落とされがちな制約</div>
+            <div class="card-title">時間・精神資源の管理</div>
+            <p class="card-body">
+              深く分析できるレース数には限界がある。<strong>精神的疲弊は次の判断精度を下げる</strong>ため、これも全体最適に影響する重要な変数である。
+            </p>
+          </div>
+        </div>
+
+        <div class="callout ok">
+          <div class="callout-label">PASS — 許容範囲</div>
+          <p class="callout-body">
+            ①②③をすべて通過して初めて、<strong>単体レース内での馬券構成の最適化が許される</strong>。単体最適化が許されるのはここだけである。Vanguard
+            の <code>single_race_opt</code> モードは、この
+            三段の入口を経て初めて起動する設計でなければならない。
+          </p>
+        </div>
+
+        <div class="callout gold">
+          <div class="callout-label">CORE</div>
+          <p class="callout-body">
+            制約は「負けを限定する」ために存在しているのではない。<strong>判断の質を長期的に維持するため</strong>に存在している。①②が崩れると、③でどれだけ最適化しても長期生存できない。Vol.IV
+            が三制約を採用ゲートの直後に置く理由はここにある。
+          </p>
+        </div>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >Optimization without admission is gambling. Admission without
+              optimization is abstinence.</em
+            ><br />
+            入場審査なき最適化は賭博である。 最適化なき入場は禁欲である。
+          </p>
+          <p class="epigraph-attr">— 三制約の役割</p>
         </div>
       </section>
 

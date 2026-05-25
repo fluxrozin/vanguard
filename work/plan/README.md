@@ -1,6 +1,8 @@
 # Vanguard Doctrine Integration — 計画書一式
 
-本ディレクトリは [`work/materials/`](../materials/) 配下の Vanguard 思想書（Doctrine 全 5 巻）を、現行 Vanguard システム（`docs/spec/` 正本仕様・`src/vanguard/` 実装）へ段階的に統合するための計画文書群である。
+本ディレクトリは [`work/materials/`](../materials/) 配下の Vanguard 思想書（Doctrine 全 5 巻）を、現行 Vanguard システム（`docs/spec/` 正本仕様・`src/vanguard/` 実装・`frontend/` UI）へ段階的に統合するための計画文書群である。
+
+**直近の改訂（2026-05-25）**: Doctrine Vol.IV / Vol.V に追加された 6 つの新節（Vol.IV §02-a DD 4 視点・§02-b 期待値選別・§04-a 3 制約／Vol.V §00-a 階層構造・§06-a Operator UX Doctrine・§07-a 現在地トレース）を計画書 4 文書に同期反映し、新規 Phase P16 Operator UX Doctrine を追加した（plan.md v2.1）。
 
 ## 1. 文書構成
 
@@ -29,11 +31,13 @@
 
 ## 3. 読み順（初見の場合）
 
-1. `plan.md` §0〜§4 を読む（30 分）。思想と Vanguard の対応を把握する。
-2. `plan.md` §5（P1〜P15）と `plan.md` §7（16 週ロードマップ）を流し読み（30 分）。
-3. 担当する Phase Pn について `runbook.md` 該当節を熟読（15 分）。
+1. `plan.md` §0〜§4 を読む（30 分）。思想と Vanguard の対応を把握する（**§0.3 不変条件 7 原則・§3.0 受容地図の前提（階層・3 制約・DD 4 視点）を必ず読む**）。
+2. `plan.md` §5（P1〜P16）と `plan.md` §7（16 週ロードマップ）を流し読み（30 分）。
+3. 担当する Phase Pn について `runbook.md` 該当節を熟読（15 分）。**着手前は必ず `runbook.md` §0.6 3 制約 PASS セルフチェックを実施する**。
 4. `roadmap.md` で今週の自分の位置と前後の依存を確認（10 分）。
 5. 着手前に `checklist.md` の事前条件を確認、完了時に事後条件にチェックを入れる。
+
+なお、P16 Operator UX Doctrine の担当者は `docs/spec/webui-guide.md` と `frontend/` の同時更新が必要である。Frontend / バックエンド双方の責任範囲を `plan.md` §5.16 と `roadmap.md` §7 役割分担で確認すること。
 
 ## 4. 改訂・同期の方針
 
@@ -51,4 +55,6 @@
 - 上位（中長期方針）: [`docs/guide/strategy-and-roadmap.md`](../../docs/guide/strategy-and-roadmap.md)
 - 直近キュー: [`docs/guide/execution-backlog.md`](../../docs/guide/execution-backlog.md)
 - 仕様正本: [`docs/spec/`](../../docs/spec/) 配下（同期対象は `plan.md` §11.1）
+- UI 仕様正本: [`docs/spec/webui-guide.md`](../../docs/spec/webui-guide.md)（P16 Operator UX Doctrine の同期先）
+- Frontend 実装: [`frontend/`](../../frontend/)（P16 Stage 2 以降の改修対象）
 - 入力資料: [`work/materials/`](../materials/) 配下の Doctrine 全 5 巻
