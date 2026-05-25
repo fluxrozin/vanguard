@@ -470,6 +470,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] P16 Stage 1: API `no_bet_reason_code` 拡張 + portfolio マッピング — `portfolio_no_bet_reason.py` / `prediction.py`（OpenAPI 同期は PR 前に `api:export-openapi`）
 - [x] **P17 Stage 0a 画面棚卸し**: 既存 UI 全画面の機能列挙・データ要件・遷移図を `webui-guide.md` v3.0 Draft の付録「現行 UI 棚卸し」節に追記 — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage0a_inventory_20260526.md)（§8.1–§8.5）
 - [x] **P17 Stage 0b 設計凍結**: PRO/PLAY 2 vessel・影響プレビュー UX・理由ラベル UI・shrink フェーズ表示・`single_race_opt` 廃止方針・統計連続性方針を v3.0 Draft に統合 — [§9 Frozen](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b) / [minutes](../../docs/analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)
+- [x] **P17 v3.0 ビジュアル方針（Frozen supplement）**: ゼロベース・モバイルファースト・netkeiba 参考（視覚/UX のみ）を §9.8 に追記 — [§9.8](../../docs/spec/webui-guide.md#98-visual--responsive-design-policy凍結追記) / [evidence](../../docs/analysis/evidence/doctrine_integration_P17_visual_design_policy_20260526.md)（2026-05-26）
 - [x] **P17 Stage 1 バックエンド配線**: `session_mode` / PLAY セッション / mutation preview-commit / Deprecation ヘッダ — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)（PR #3）
 - [ ] **P17 Stage 4 リリース**: `webui-guide.md` v3.0 Stable 格上げ（旧 §3.4 / Operator UX 節を v3.0 に統合済みで吸収）
 - [x] **`webui-guide.md` 注記**: 既存 UI 凍結・`single_race_opt` 廃止予告 — §1.1（2026-05-25 追記）
@@ -488,6 +489,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] **P17 Stage 2: 一時調整 UI で期限選択必須化**（期限なし永続化を不可能化）— `v2-portfolio-settings.tsx` `temporary_guardrail` 期限必須
 - [x] **P17 Stage 2: 監視画面（mvp_weekly + auto-halt 状態）実装** — PRO ダッシュボード `v2-auto-halt-card.tsx` + `v2-monitoring.ts`
 - [ ] **P17 Stage 2: Storybook で各コンポーネントが個別表示可能** — **延期**（プロジェクト未導入・Next.js 16 + Tailwind v4 初期化コスト。Stage 3 試用前の follow-up PR とする）— [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage2_frontend_20260526.md) §Storybook
+- [ ] **P17 Stage 2 follow-up: `/v2/*` ビジュアルリフレッシュ**（§9.8 準拠 — ゼロベース配色・モバイルファースト・netkeiba 参考パターン）— [evidence](../../docs/analysis/evidence/doctrine_integration_P17_visual_design_policy_20260526.md)（Stage 3 試用中または Stage 4 前）
 - [x] P17 Stage 2: ESLint / Prettier / TypeScript すべて PASS — `uv run task quality:frontend`（2026-05-26）
 - [x] **P17 Stage 2: PR #4 マージ** — `main` @ `26ec025`（2026-05-26）
 - [ ] **P17 Stage 3: 内部試用**（1 週間・DB 不要）— [kickoff evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage3_trial_kickoff_20260526.md)（着手可）
