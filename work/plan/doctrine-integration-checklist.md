@@ -390,6 +390,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] Plan §5.13 doctrine_alignment 監視を §6 監視設計に追記 — §6.3
 - [x] **Plan §5.17 P17 PRO/PLAY 2 vessel の器分離原則を新章として追記** — §7.3
 - [x] Plan §8 不変条件 / 可変条件を §3 設計原則に追記 — §3.1.2
+- [x] **予測正本・Meta live**: §9.3 第2段 Meta live ファイル・リアルタイム推論フロー（Stage1→Meta live→Portfolio）・`meta_inference_engine.invalidate_cache()` — [§9.3](../../docs/spec/system-design.md#93-推論バンドル契約artifactsmodels)（2026-05-26）
 
 ### 5.2 `docs/spec/optimization-design.md`
 
@@ -421,6 +422,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 ### 5.6 `docs/spec/future-work-track.md`
 
 - [x] Plan §5.4 Optuna penalty Hard 段階で v2.1 比率と矛盾が出た場合の §4.4 同期手順 — §4.4.6
+- [x] **Meta live 推論（リアルタイム経路）**: 中長期トラック追補 §5.5 — [future-work-track §5.5](../../docs/spec/future-work-track.md#55-追補-meta-live-推論リアルタイム経路2026-05-26)（2026-05-26）
 
 ### 5.7 `docs/guide/strategy-and-roadmap.md`
 
@@ -436,10 +438,15 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] **Plan §5.16.7 影響プレビュー 3 種ミューテーション UX 規律**（パラメータ変更・入出金・一時調整）を新節として追記 — §5.7
 - [x] Plan §5.12 三段トリアージのモニタリング運用を追記 — §5.6
 - [x] Plan §9 思想ロールバック手順を新節として追記 — §5.8
+- [x] **予測正本ポリシー**（採用ゲート vs PRO UI の二層正本）— §5.0（2026-05-26）
+- [x] **Meta live 成果物一覧・R5 キャッシュ破棄** — §5.1.1（2026-05-26）
+- [x] **予測ソース乖離監査手順** — §5.2.2（2026-05-26）
+- [x] **`VANGUARD_UI_PREDICTION_MODE` 本番明示** — §5.0.0.1（2026-05-26）
 
 ### 5.9 `docs/guide/execution-backlog.md`
 
 - [x] Plan §7.2 ロードマップの各週タスクをキューに分解（W1 着手前に実施）— [execution-backlog §Doctrine](../../docs/guide/execution-backlog.md#doctrine-integration-週次キューw1w4)
+- [x] **予測ソース乖離監査**コマンド索引・P0-A チェック項目 — [execution-backlog §実行コマンド](../../docs/guide/execution-backlog.md#実行コマンド)（2026-05-26）
 - [ ] 各 Phase 完了時にキューを消化マーク
 
 ### 5.10 `configs/portfolio/budget_profile_5000_180000.toml`
@@ -474,6 +481,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] **P17 Stage 1 バックエンド配線**: `session_mode` / PLAY セッション / mutation preview-commit / Deprecation ヘッダ — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)（PR #3）
 - [ ] **P17 Stage 4 リリース**: `webui-guide.md` v3.0 Stable 格上げ（旧 §3.4 / Operator UX 節を v3.0 に統合済みで吸収）
 - [x] **`webui-guide.md` 注記**: 既存 UI 凍結・`single_race_opt` 廃止予告 — §1.1（2026-05-25 追記）
+- [x] **採用経路の必須表示**（`strategy_name`・`fallback_used`・分前・`realtime_ml_diagnostics`）— §3.2.1（2026-05-26）
 
 ### 5.14 `frontend/` 配下
 
@@ -488,6 +496,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] **P17 Stage 2: 途中切替の明示確認モーダル実装** — `v2-nav.tsx` AlertDialog
 - [x] **P17 Stage 2: 一時調整 UI で期限選択必須化**（期限なし永続化を不可能化）— `v2-portfolio-settings.tsx` `temporary_guardrail` 期限必須
 - [x] **P17 Stage 2: 監視画面（mvp_weekly + auto-halt 状態）実装** — PRO ダッシュボード `v2-auto-halt-card.tsx` + `v2-monitoring.ts`
+- [x] **予測正本ポリシー UI**: 採用経路・fallback・分前の常時表示 — `prediction-source-audit.tsx` / `prediction-source-labels.ts`（2026-05-26）
 - [ ] **P17 Stage 2: Storybook で各コンポーネントが個別表示可能** — **延期**（プロジェクト未導入・Next.js 16 + Tailwind v4 初期化コスト。Stage 3 試用前の follow-up PR とする）— [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage2_frontend_20260526.md) §Storybook
 - [ ] **P17 Stage 2 follow-up: `/v2/*` ビジュアルリフレッシュ**（§9.8 準拠 — ゼロベース配色・モバイルファースト・netkeiba 参考パターン）— [evidence](../../docs/analysis/evidence/doctrine_integration_P17_visual_design_policy_20260526.md)（Stage 3 試用中または Stage 4 前）
 - [x] P17 Stage 2: ESLint / Prettier / TypeScript すべて PASS — `uv run task quality:frontend`（2026-05-26）
@@ -517,6 +526,15 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 ### 5.18 `docs/spec/api-and-data-contract.md`
 
 - [x] **P17 Stage 1**: §4.5 `session_mode` / `play_session_id` / `pro_race_tactic`、§4.13 PLAY セッション API、§4.14 mutation API、§6.3 実装済み反映 — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)（2026-05-26）
+- [x] **§6.2 リアルタイム ML 内部パイプライン**（Stage1→Meta live→Portfolio）— [§6.2](../../docs/spec/api-and-data-contract.md#62-リアルタイム-ml-推論規約)（2026-05-26）
+
+### 5.19 `src/vanguard/`（予測正本・Meta live）
+
+- [x] Meta live 推論: `meta_inference_engine.py` / `meta_live_features.py` / `meta_feature_derivation.py` — 2026-05-26
+- [x] R3 デプロイ成果物: `meta_deployment.py` / `persist_meta_deployment_artifacts` — 2026-05-26
+- [x] リアルタイム配線: `prediction_service._build_realtime_candidates` — 2026-05-26
+- [x] 乖離監査: `scripts/audit_prediction_source_divergence.py` / `analysis:audit-prediction-source-divergence` — 2026-05-26
+- [x] 単体テスト: `tests/unit/test_meta_feature_derivation.py` / `tests/unit/test_meta_inference_engine.py` — 2026-05-26
 
 ## 6. アーカイブチェックリスト（W16 完走時）
 

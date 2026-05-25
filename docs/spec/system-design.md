@@ -353,11 +353,36 @@ flowchart TD
 - `stage1_ranking_aux.json` と `stage1_ranker.joblib` の片方のみ存在する場合、警告のうえ補助ブレンドは無効化する
 - `stage1_tree_ensemble.json` があるが、正の重みに対応する副系 `joblib` が無い場合、警告のうえ**ツリー加重を無効化**し `stage1_model`（主に LGBM）のみで続行する
 
+#### 第2段 Meta live ファイル（`meta_inference_engine`）
+
+R3（`meta_model_runner`）完了時に `persist_meta_deployment_artifacts` が `VANGUARD_MODELS_DIR` へ出力する。配置先は第1段と同一ディレクトリとする。
+
+必須（3 点が揃うときのみ Meta live が有効）:
+
+- `meta_model.joblib`
+- `meta_feature_columns.json`
+- `meta_feature_fill_values.json`
+
+任意:
+
+- `meta_embedding_pca.joblib`（テキスト embedding PCA 有効時）
+- `meta_deployment_meta.json`（run 名・schema 版。監査用）
+
+実装挙動の補足（`src/vanguard/services/meta_inference_engine.py`）:
+
+- 上記必須 3 ファイルのいずれかが無い場合、**Meta live はスキップ**され Stage1 出力のまま Portfolio へ渡る（後方互換）
+- `meta_live_features.build_single_race_meta_frame` が DB スナップショットと Stage1 出力から Meta 特徴量を構築する
+- `meta_scores_from_pred_return` で `pred_return` をレース内スコアに変換し、Portfolio 入力の `pred_proba` 相当として用いる
+- 推論失敗時も Stage1 のみにフォールバックする（HTTP エラーにはしない）
+
 #### リアルタイム推論の処理フロー（要約）
 
 1. `realtime_features.build_single_race_features` が DB から当該レースの特徴量を構築する
 2. `inference_engine.predict_race` が第1段成果物を適用し、馬番と校正後確率のリストを返す
-3. `prediction_service._build_realtime_candidates` が券種別の確率・オッズ推定に **券種校正バンドル**（次項）を用い（無い場合は `PortfolioParams` 由来のフォールバック式）、チケット候補を組み立てる
+3. `meta_inference_engine.apply_meta_to_stage1_predictions` が **Meta live 成果物が揃っている場合** Stage1 出力を Meta 層で調整する（未配置・失敗時は Stage1 のまま）
+4. `prediction_service._build_realtime_candidates` が券種別の確率・オッズ推定に **券種校正バンドル**（次項）を用い（無い場合は `PortfolioParams` 由来のフォールバック式）、チケット候補を組み立てる
+
+パイプライン CSV 経路（第2ソース）は引き続き `predictions_meta.csv` の **`pred_proba`（バッチ Meta 済み）** を読む。リアルタイムとパイプラインの数値一致は保証されない（予測正本ポリシーは `docs/guide/operations-guide.md` §5.0、乖離監査は同 §5.2.2）。
 
 #### 券種校正バンドル（同一ディレクトリ）
 
@@ -369,7 +394,7 @@ flowchart TD
   - オッズ系: `show_odds_calibrator.joblib`, `quinella_odds_calibrator.joblib`, `exacta_odds_calibrator.joblib`, `trio_odds_calibrator.joblib`, `trifecta_odds_calibrator.joblib`
 - `wide_cooccurrence.json` は校正オブジェクトが構築されたあとで参照する。無い場合はコード既定の共起係数を用いる
 
-モデルファイルを差し替えたあと、プロセス内キャッシュを破棄する必要がある（`inference_engine.invalidate_cache()`）。手続きの正本は `docs/guide/operations-guide.md` §5 とする。
+モデルファイルを差し替えたあと、プロセス内キャッシュを破棄する必要がある（`inference_engine.invalidate_cache()` および **`meta_inference_engine.invalidate_cache()`**）。手続きの正本は `docs/guide/operations-guide.md` §5 とする。
 
 #### パイプライン経路の成果物（API）
 

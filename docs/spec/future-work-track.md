@@ -223,14 +223,14 @@
 
 **チェックリストの正本は `docs/guide/operations-guide.md` §5.0** に昇格済み（P4-3 / **T3-1 完了**）。下表は概要の転記であり、コマンド例・注意の更新は §5.0 に従うこと。
 
-| 段  | 内容                                                                       | 主成果物                                | リーク・整合注意                                 |
-| --- | -------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------ |
-| R0  | 前提: `period.test_end`・`predictions.csv` キー・確定オッズ CSV の版を固定 | TOML・パス一覧                          | `export-confirmed-odds-for-predictions --strict` |
-| R1  | Stage1: `profitability_runner`（walk-forward・TE fold 内のみ）             | `predictions.csv`, `stage1_*`           | オッズは t6 正本                                 |
-| R2  | メタ入力: `build_meta_dataset`                                             | メタ CSV, `confirmed_missing=0`         | R1 の `predictions` と同一キー集合               |
-| R3  | メタ学習: `meta_model_run` / optimizer                                     | `run_meta.json`, `predictions_meta.csv` | 第1段列との整合                                  |
-| R4  | 週次系: `run_weekly_pipeline`（校正再フィット含む）                        | `mvp_weekly/*.json` 等                  | primary/shadow 設定の明示                        |
-| R5  | デプロイ: `VANGUARD_MODELS_DIR` 同期・**API 再起動またはキャッシュ無効化** | 稼働確認                                | §5.1.3 既存                                      |
+| 段  | 内容                                                                                                   | 主成果物                                | リーク・整合注意                                                                   |
+| --- | ------------------------------------------------------------------------------------------------------ | --------------------------------------- | ---------------------------------------------------------------------------------- |
+| R0  | 前提: `period.test_end`・`predictions.csv` キー・確定オッズ CSV の版を固定                             | TOML・パス一覧                          | `export-confirmed-odds-for-predictions --strict`                                   |
+| R1  | Stage1: `profitability_runner`（walk-forward・TE fold 内のみ）                                         | `predictions.csv`, `stage1_*`           | オッズは t6 正本                                                                   |
+| R2  | メタ入力: `build_meta_dataset`                                                                         | メタ CSV, `confirmed_missing=0`         | R1 の `predictions` と同一キー集合                                                 |
+| R3  | メタ学習: `meta_model_run` / optimizer                                                                 | `run_meta.json`, `predictions_meta.csv` | 第1段列との整合                                                                    |
+| R4  | 週次系: `run_weekly_pipeline`（校正再フィット含む）                                                    | `mvp_weekly/*.json` 等                  | primary/shadow 設定の明示                                                          |
+| R5  | デプロイ: `VANGUARD_MODELS_DIR` 同期（`stage1_*`・**`meta_*`**）・**API 再起動またはキャッシュ無効化** | 稼働確認                                | §5.1.1・§5.1.3。`inference_engine` と **`meta_inference_engine`** のキャッシュ破棄 |
 
 ### 5.3 タスク一覧
 
@@ -244,6 +244,31 @@
 
 - **完了定義**: **T3-1**（§5.0 チェックリスト）・**T3-2**（ラッパー見送りの決定と §5.0.3 記録）・**T3-3**（先頭 structlog）・**T3-4**（§5.0.4 版管理）が揃った状態をもって **P4-3 トラック完了**とする。
 - **T3-5** は P4-3 の「未完了タスク」ではなく、**M6 横断のドキュメント継続義務**である。以後も §5.3 のとおり変更時に正本を同期する。
+
+### 5.5 追補: Meta live 推論（リアルタイム経路・2026-05-26）
+
+#### 5.5.1 背景
+
+週次パイプラインは **Stage1 → Meta → Portfolio** である一方、リアルタイム API 経路は長期間 **Stage1 のみ** で Portfolio に渡しており、採用ゲート正本（`predictions_meta.csv`）と PRO 当日正本（`POST /api/races/{race_id}/predict`）の数値乖離の主因であった。予測正本の二層整理と UI 可視化は `operations-guide.md` §5.0・`webui-guide.md` §3.2.1 を正本とする。
+
+#### 5.5.2 実装状態（完了）
+
+| 要素                 | 正本                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| Meta live 推論       | `src/vanguard/services/meta_inference_engine.py`・`meta_live_features.py`               |
+| 派生特徴量           | `src/vanguard/analysis/meta_feature_derivation.py`                                      |
+| R3 完了時デプロイ    | `meta_deployment.persist_meta_deployment_artifacts` → `VANGUARD_MODELS_DIR` の `meta_*` |
+| リアルタイム配線     | `prediction_service._build_realtime_candidates`（Stage1 後に Meta 調整を試行）          |
+| 推論バンドル契約     | `system-design.md` §9.3                                                                 |
+| API 内部パイプライン | `api-and-data-contract.md` §6.2                                                         |
+
+**後方互換**: `meta_model.joblib` / `meta_feature_columns.json` / `meta_feature_fill_values.json` のいずれかが無い場合、Meta live はスキップされ Stage1 のみで続行する。
+
+#### 5.5.3 継続運用
+
+- R3 再実行または Meta 更新後は R5 で **`meta_*` を `stage1_*` とセットで同期**し、API を再起動する（`operations-guide.md` §5.1.1）。
+- Stage1/Meta 更新後および新週 P0 完了後は **`analysis:audit-prediction-source-divergence`** でリアルタイムとパイプライン CSV の乖離を記録する（`operations-guide.md` §5.2.2・`execution-backlog.md` 実行コマンド表）。
+- パイプライン CSV 経路は引き続きバッチ Meta 済み `pred_proba` を用いる。**完全一致は設計上保証しない**（鮮度・特徴量構築経路の差）。
 
 ---
 

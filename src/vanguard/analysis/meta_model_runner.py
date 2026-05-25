@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field
 from sklearn.decomposition import PCA
 from sklearn.metrics import average_precision_score, mean_absolute_error
 
+from vanguard.analysis.meta_deployment import persist_meta_deployment_artifacts
 from vanguard.analysis.metrics_utils import compute_drawdown, compute_sharpe_ratio
 from vanguard.analysis.pandas_datetime import as_normalized_timestamp
 from vanguard.db.connection import get_connection
@@ -1314,6 +1315,8 @@ def run(config_path: Path, output_root: Path, *, overrides: RunnerOverrides | No
         },
     }
     (run_dir / "run_meta.json").write_text(json.dumps(run_meta, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    persist_meta_deployment_artifacts(scoped_df=scoped_with_embeddings, cfg=cfg)
 
     logger.info("メタモデルラン完了", run_dir=str(run_dir))
     return run_dir

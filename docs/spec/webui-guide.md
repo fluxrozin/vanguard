@@ -67,6 +67,19 @@ P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で
 - `computed_minutes_before` / `applied_minutes_before` は予測レスポンスに含まれる（発走前分数の補正根拠）
 - `single_race_opt_monitoring.selector_mode` や `runtime_minute_bucket` の**週次集計**は、REST 予測 JSON には含まれない。必要なら `artifacts/monitoring/mvp_weekly/` の成果物または `GET /api/monitoring/weekly/*` を参照する（単レース選択の実効モードはサーバ側 `VANGUARD_SINGLE_RACE_SELECTOR_MODE` または `PortfolioParams.single_race_selector_mode` に依存）
 
+#### 3.2.1 採用経路の必須表示（P17・予測正本ポリシー）
+
+PRO レース詳細の予測結果カードでは、BET/NO_BET と**独立して**次を常時表示する（`operations-guide.md` §5.0 参照）。
+
+| フィールド                                           | 表示                                                              |
+| ---------------------------------------------------- | ----------------------------------------------------------------- |
+| `strategy_summary.strategy_name`                     | 採用経路ラベル（リアルタイム ML / パイプライン CSV / オッズ近似） |
+| `fallback_used`                                      | `true` のとき警告バッジ（劣化モード）                             |
+| `computed_minutes_before` / `applied_minutes_before` | 発走までの残り分 / 参照オッズの分前                               |
+| `realtime_ml_diagnostics`                            | `attempted=true` かつ `success=false` のとき失敗理由              |
+
+`portfolio_opt_realtime` 以外を採用した場合、週次監査正本（パイプライン）と一致しない可能性がある旨を **`fallback_used` または経路ラベル**でユーザーが判別できること。
+
 ### 3.3 障害対応
 
 - API エラー時はユーザー向けメッセージと再試行導線を表示する

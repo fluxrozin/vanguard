@@ -9,6 +9,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ReasonLabelBadge } from "@/components/v2/reason-label-badge";
+import { PredictionSourceAudit } from "@/components/v2/prediction-source-audit";
 import { getBetTypeLabel } from "@/lib/bet-types";
 import {
   formatTicketSelectionCompact,
@@ -40,6 +41,8 @@ export function V2PredictionResult({ prediction }: V2PredictionResultProps) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
+        <PredictionSourceAudit prediction={prediction} />
+
         {!isBet && (
           <div className="space-y-2">
             <p className="text-muted-foreground text-xs font-medium">
@@ -151,7 +154,7 @@ export function V2PredictionResult({ prediction }: V2PredictionResultProps) {
 
         {prediction.fallback_used && (
           <p className="text-muted-foreground text-xs">
-            フォールバックモデルを使用した予測である
+            フォールバック経路で生成した予測である（採用経路ブロックを参照）
           </p>
         )}
       </CardContent>

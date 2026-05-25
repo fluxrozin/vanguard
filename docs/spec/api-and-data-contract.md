@@ -464,7 +464,7 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 
 | 試行順 | ソース           | strategy_name            | 条件                                                                                                                                                                         |
 | ------ | ---------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1      | リアルタイム ML  | `portfolio_opt_realtime` | `stage1_model.joblib` 等が利用可能かつ特徴量生成・推論から候補が得られる                                                                                                     |
+| 1      | リアルタイム ML  | `portfolio_opt_realtime` | `stage1_model.joblib` 等が利用可能かつ特徴量生成・Stage1 推論（＋ **Meta live 可**）から候補が得られる                                                                       |
 | 2      | パイプライン CSV | `portfolio_opt_pipeline` | 解決済み `predictions_meta.csv`（`VANGUARD_PIPELINE_PREDICTIONS_PATH` または `VANGUARD_PIPELINE_PREDICTIONS_META_RUN_NAME` 配下の最新）に当該 `race_id` があり候補が得られる |
 | 3      | オッズ近似       | `portfolio_opt_fallback` | 上記いずれでも候補が得られない（限定開放モード時は `portfolio_opt_limited`）                                                                                                 |
 
@@ -473,10 +473,21 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 | 試行順 | ソース           | strategy_name            | 条件                                                                         |
 | ------ | ---------------- | ------------------------ | ---------------------------------------------------------------------------- |
 | 1      | パイプライン CSV | `portfolio_opt_pipeline` | 同上                                                                         |
-| 2      | リアルタイム ML  | `portfolio_opt_realtime` | 同上                                                                         |
+| 2      | リアルタイム ML  | `portfolio_opt_realtime` | 同上（Stage1→Meta live 可→Portfolio）                                        |
 | 3      | オッズ近似       | `portfolio_opt_fallback` | 上記いずれでも候補が得られない（限定開放モード時は `portfolio_opt_limited`） |
 
 `strategy_summary.strategy_name` の `portfolio_opt_realtime` / `portfolio_opt_pipeline` は、**実際に採用した候補** がリアルタイム由来かパイプライン CSV 由来かを表す（オッズ近似採用時は上表のとおり `portfolio_opt_fallback` または `portfolio_opt_limited`）。
+
+#### リアルタイム ML 内部パイプライン
+
+`portfolio_opt_realtime` 採用時、サーバ内部では次の順で候補を構築する（いずれも HTTP 200 のまま、段階失敗は次段へフォールバック）。
+
+1. DB から特徴量構築（`realtime_features`）
+2. Stage1 推論（`inference_engine`・`stage1_*` 成果物）
+3. Meta live 調整（`meta_inference_engine`・`meta_model.joblib` / `meta_feature_columns.json` / `meta_feature_fill_values.json` が揃う場合のみ。未配置・失敗時は Stage1 のまま）
+4. 券種校正・Portfolio 最適化（`prediction_service._build_realtime_candidates`）
+
+パイプライン CSV 経路は `predictions_meta.csv` の **`pred_proba`（バッチ Meta 済み）** を入力とする。リアルタイムとパイプラインの勝率ベクトル一致は保証されない。採用経路の表示要件は `webui-guide.md` §3.2.1、監査手順は `operations-guide.md` §5.0・§5.2.2 を正本とする。
 
 失敗時動作:
 

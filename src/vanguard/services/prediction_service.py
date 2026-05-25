@@ -70,6 +70,7 @@ from vanguard.models.race import RaceDetail, RaceEntry
 from vanguard.models.session import SessionMode
 from vanguard.services.inference_engine import get_bet_type_calibrators
 from vanguard.services.inference_engine import predict_race as ml_predict_race
+from vanguard.services.meta_inference_engine import apply_meta_to_stage1_predictions
 from vanguard.services.play_session_service import (
     compute_play_race_budget_jpy,
     deduct_play_session_budget,
@@ -2585,6 +2586,10 @@ def _build_realtime_candidates(
         )
 
     predictions = outcome.predictions
+    meta_adjusted = apply_meta_to_stage1_predictions(detail, predictions)
+    if meta_adjusted is not None:
+        predictions = meta_adjusted
+
     name_by_hn = {entry.horse_number: entry.horse_name for entry in detail.entries}
     pop_by_hn: dict[int, float | None] = {
         entry.horse_number: float(entry.popularity) if entry.popularity is not None else None

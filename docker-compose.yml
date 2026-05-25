@@ -27,6 +27,8 @@ services:
       - VANGUARD_SINGLE_RACE_UI_OVERRIDES_PATH=/app/var/single_race_ui_overrides.json
       # 予測履歴スナップショット（再起動後も /prediction/snapshots および latest で復元）
       - VANGUARD_PREDICTION_SNAPSHOTS_DIR=/app/var/predictions
+      # PRO 本番: リアルタイム ML 優先（operations-guide.md §5.0.0.1）
+      - VANGUARD_UI_PREDICTION_MODE=realtime_first
       # structlog / uvicorn のログ行時刻を JST に揃える（Vector の ./logs/*.log は message のみ出力）
       - TZ=Asia/Tokyo
     volumes:

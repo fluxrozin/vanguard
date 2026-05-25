@@ -227,7 +227,7 @@
 - **省略してはならないもの（最低限）**:
   - main への取り込み前の **品質ゲート**（`uv run task quality` 相当。CI が PR/push で実行する）
   - デプロイ後の **API ヘルス**（CD 内の `curl` 等。手動デプロイ時も同等を確認する）
-  - **`artifacts/models`・ポートフォリオ TOML・環境変数**を変えたときの整合と **`docker compose restart api`**（`operations-guide.md` §5.1）
+  - **`artifacts/models`（`stage1_*`・`meta_*`）・ポートフォリオ TOML・環境変数**を変えたときの整合と **`docker compose restart api`**（`operations-guide.md` §5.1）
 - **リスク**: `mvp_weekly`・補正係数・`recommended_action` が「最新週の運用正本」とずれたままになる。**実資金・対外向けの厳密運用**に切り替える前に、到達済み新週で **P0-A を埋め戻す**こと。多モデル受入（`check-weekly-operation-status`）は `operations-guide.md` §3.8 を参照。
 
 ### P0-A 新週到達後トラック（最優先）
@@ -237,6 +237,7 @@
 - [ ] `analysis:run-weekly-pipeline` を実行する
 - [ ] `mvp_weekly/<week>.json` の `recommended_action` / `rollback_reason` を確認する
 - [ ] `race_decision.csv` と券種別 no-bet 理由の分布を確認する
+- [ ] Stage1/Meta 更新後または新週 P0 完了後: `analysis:audit-prediction-source-divergence` でリアルタイムとパイプライン CSV の乖離を記録する（`operations-guide.md` §5.0.0.2・§5.2.2）
 
 ### P0-B 新週待機中トラック（先行着手）
 
@@ -434,6 +435,7 @@ bash scripts/run_doctrine_layer_a_weekly.sh YYYYwWW
 | テスト                        | `uv run task test`                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | 週次実行（primary + shadow）  | `uv run task analysis:run-weekly-pipeline -- --week-label "<YYYYwWW>" --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" --count-for-cg1`                                                                                                                                       |
 | 週次判定確認                  | `uv run task analysis:check-weekly-operation-status -- --week-label "<YYYYwWW>"`（スナップショットのみ: `--output-json <path> --no-fail-on-check`）                                                                                                                                                                                                                                                                                        |
+| 予測ソース乖離監査            | `uv run task analysis:audit-prediction-source-divergence -- --predictions-meta-path "<predictions_meta.csv>" [--max-races 100] --output-path "artifacts/monitoring/prediction_source_divergence_<YYYYMMDD>.json"`（手順・閾値: `operations-guide.md` §5.2.2。Stage1/Meta 更新後・新週 P0 完了後）                                                                                                                                          |
 | 帯別スリッページ再キャリブ    | `uv run task analysis:calibrate-band-slippage -- --audit-path "<slippage_band_audit.csv>" [--run-name-regex "<re>"] [--min-bets-per-band 30] --output-path "<json>"`（手順・正本 CSV 例: [`slippage-30plus-recalibration-20260330.md`](../analysis/evidence/phase45/slippage-30plus-recalibration-20260330.md) §6）                                                                                                                        |
 | 多週 shadow 監査              | `operations-guide.md` §3.6（`--comparison-output-dir`、長期 `WEEKS`、運用ゲート付き例）。`uv run task analysis:run-weekly-shadow-batch -- ...`                                                                                                                                                                                                                                                                                             |
 | メタ再学習                    | `uv run task analysis:meta-model-run -- --config <TOML>`                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -452,6 +454,7 @@ bash scripts/run_doctrine_layer_a_weekly.sh YYYYwWW
 ```bash
 # 週次・監査
 uv run task analysis:calibrate-band-slippage -- --audit-path <slippage_band_audit.csv> --run-name-regex "<re>" --min-bets-per-band 30 --output-path <json>
+uv run task analysis:audit-prediction-source-divergence -- --predictions-meta-path <predictions_meta.csv> --max-races 100 --output-path artifacts/monitoring/prediction_source_divergence_<YYYYMMDD>.json
 uv run task analysis:check-backtest-data-readiness -- --config <TOML>
 uv run task analysis:build-shadow-weekly-comparison-report -- --week-from <YYYYwWW> --week-to <YYYYwWW>
 uv run python scripts/mvp_weekly_summary.py --week-label <YYYYwWW> --run-meta-path <run_meta.json> --correction-summary-path <summary.json> --count-for-cg1
