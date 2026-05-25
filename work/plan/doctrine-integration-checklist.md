@@ -22,7 +22,7 @@
 | P10   | 敗因タクソノミー 6 値                     | ⚪     | —    | W7         | —      | `docs/analysis/evidence/doctrine_integration_P10_*.md`                    |
 | P11   | Pre-Off 情報チャネル（Decision 専用）     | ⚪     | —    | W11        | —      | `docs/analysis/evidence/doctrine_integration_P11_*.md`                    |
 | P12   | 三段トリアージと NO_BET 透明化            | ⚪     | —    | W8         | —      | `docs/analysis/evidence/doctrine_integration_P12_*.md`                    |
-| P13   | doctrine_alignment 週次レポート           | ⚪     | —    | W4         | —      | `docs/analysis/evidence/doctrine_integration_P13_*.md`                    |
+| P13   | doctrine_alignment 週次レポート           | 🟡     | —    | W4         | —      | `docs/analysis/evidence/doctrine_integration_P13_*.md`                    |
 | P14   | Plackett-Luce 同時分布の Portfolio 移植   | ⚪     | —    | W15        | —      | `docs/analysis/evidence/doctrine_integration_P14_*.md`                    |
 | P15   | PAT 5 方式翻訳（凍結）                    | 🚫     | —    | —          | —      | 着手しない（Plan §6.2.5 / §10 #5）                                        |
 | P16   | Operator UX Doctrine（P5 並走）           | ⚪     | —    | W5         | —      | `docs/analysis/evidence/doctrine_integration_P16_*.md`                    |
@@ -43,7 +43,7 @@
 - [ ] P10 着手判定（Plan §5.10 / runbook §10.2）
 - [ ] P11 着手判定（Plan §5.11 / runbook §11.2、要 P3 + P5 Phase 5.B 完了）
 - [ ] P12 着手判定（Plan §5.12 / runbook §12.2、要 P6 Phase 1 完了）
-- [ ] P13 着手判定（Plan §5.13 / runbook §13.2、要 P2 完了）
+- [x] P13 着手判定（Plan §5.13 / runbook §13.2、要 P2 完了）— `doctrine_alignment.py` + mvp_weekly 連携完了
 - [ ] P14 着手判定（Plan §5.14 / runbook §14.2）
 - [ ] P16 着手判定（Plan §5.16 / runbook §16.2、要 §10 #14 ラベル文言確定）
 
