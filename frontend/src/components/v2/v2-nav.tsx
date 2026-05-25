@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useState } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,6 +19,7 @@ import {
   readV2Session,
   type V2Vessel,
 } from "@/lib/v2-session";
+import { useV2Session } from "@/lib/use-v2-session";
 import { cn } from "@/lib/utils";
 
 const ROOT_ITEMS = [
@@ -38,20 +39,6 @@ const PLAY_SUB_ITEMS = [
   { href: "/v2/play/races", label: "レース選択", exact: false },
 ] as const;
 
-function subscribeV2Session(onStoreChange: () => void): () => void {
-  const handler = () => onStoreChange();
-  window.addEventListener("v2-session-change", handler);
-  return () => window.removeEventListener("v2-session-change", handler);
-}
-
-function getV2SessionSnapshot() {
-  return readV2Session();
-}
-
-function getV2SessionServerSnapshot() {
-  return null;
-}
-
 function isActive(pathname: string, href: string, exact: boolean): boolean {
   return exact
     ? pathname === href
@@ -61,11 +48,7 @@ function isActive(pathname: string, href: string, exact: boolean): boolean {
 export function V2Nav() {
   const pathname = usePathname();
   const router = useRouter();
-  const session = useSyncExternalStore(
-    subscribeV2Session,
-    getV2SessionSnapshot,
-    getV2SessionServerSnapshot,
-  );
+  const session = useV2Session();
   const [pendingVesselSwitch, setPendingVesselSwitch] = useState<{
     target: V2Vessel;
     href: string;

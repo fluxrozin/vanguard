@@ -15,13 +15,13 @@ import {
   usePlaySessionBalance,
   useV2RacePredict,
 } from "@/lib/use-v2-race-predict";
+import { useV2Session } from "@/lib/use-v2-session";
 import {
   formatJstTimestamp,
   formatDataVersionTimestamp,
   formatLastUpdatedText,
   gradeColors,
 } from "@/lib/format-utils";
-import { readV2Session } from "@/lib/v2-session";
 
 function V2PlayRaceDetailContent() {
   const params = useParams<{ raceId: string }>();
@@ -30,7 +30,7 @@ function V2PlayRaceDetailContent() {
   const raceId = params.raceId;
   const backDate = searchParams.get("date") ?? "";
   const backCourse = searchParams.get("course") ?? "";
-  const session = readV2Session();
+  const session = useV2Session();
   const playSessionId = session?.playSessionId;
 
   const backHref = (() => {

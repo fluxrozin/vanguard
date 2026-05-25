@@ -60,10 +60,11 @@ function V2RaceListPageContent({
   );
   const [races, setRaces] = useState<RaceSummary[]>([]);
   const [availableDates, setAvailableDates] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [resolvedDateStr, setResolvedDateStr] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const dateStr = format(date, "yyyy-MM-dd");
+  const loading = resolvedDateStr !== dateStr;
 
   const courseCodes = useMemo(
     () => Array.from(new Set(races.map((r) => r.course_cd))).sort(),
@@ -73,13 +74,6 @@ function V2RaceListPageContent({
     selectedCourseCd && courseCodes.includes(selectedCourseCd)
       ? selectedCourseCd
       : (courseCodes[0] ?? "");
-
-  const [fetchDateStr, setFetchDateStr] = useState(dateStr);
-  if (dateStr !== fetchDateStr) {
-    setFetchDateStr(dateStr);
-    setLoading(true);
-    setError(null);
-  }
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -111,6 +105,7 @@ function V2RaceListPageContent({
       .then((data) => {
         if (!ac.signal.aborted) {
           setRaces(data);
+          setError(null);
         }
       })
       .catch((e) => {
@@ -122,7 +117,7 @@ function V2RaceListPageContent({
       })
       .finally(() => {
         if (!ac.signal.aborted) {
-          setLoading(false);
+          setResolvedDateStr(dateStr);
         }
       });
     return () => ac.abort();

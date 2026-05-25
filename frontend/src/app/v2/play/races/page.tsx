@@ -7,11 +7,11 @@ import { V2RaceListPage } from "@/components/v2/v2-race-list-page";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePlaySessionBalance } from "@/lib/use-v2-race-predict";
-import { readV2Session } from "@/lib/v2-session";
+import { useV2Session } from "@/lib/use-v2-session";
 
 export default function V2PlayRacesPage() {
   const router = useRouter();
-  const session = readV2Session();
+  const session = useV2Session();
   const playSessionId = session?.playSessionId;
   const { remaining, loading } = usePlaySessionBalance(playSessionId);
 

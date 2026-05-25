@@ -16,22 +16,18 @@ import {
   clearV2Session,
   declarePlaySession,
   declareProSession,
-  readV2Session,
-  type V2SessionState,
 } from "@/lib/v2-session";
+import { useV2Session } from "@/lib/use-v2-session";
 
 export default function V2ModeSelectionPage() {
   const router = useRouter();
-  const [session, setSession] = useState<V2SessionState | null>(() =>
-    typeof window === "undefined" ? null : readV2Session(),
-  );
+  const session = useV2Session();
   const [playBudget, setPlayBudget] = useState("5000");
   const [playLoading, setPlayLoading] = useState(false);
   const [playError, setPlayError] = useState<string | null>(null);
 
   const handlePro = useCallback(() => {
-    const next = declareProSession();
-    setSession(next);
+    declareProSession();
     router.push("/v2/pro");
   }, [router]);
 
@@ -45,8 +41,7 @@ export default function V2ModeSelectionPage() {
     setPlayError(null);
     void startPlaySession({ initial_budget_jpy: budget })
       .then((record) => {
-        const next = declarePlaySession(record.session_id);
-        setSession(next);
+        declarePlaySession(record.session_id);
         router.push("/v2/play");
       })
       .catch((e) => {
@@ -61,7 +56,6 @@ export default function V2ModeSelectionPage() {
 
   const handleClearSession = useCallback(() => {
     clearV2Session();
-    setSession(null);
     setPlayError(null);
   }, []);
 

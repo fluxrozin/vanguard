@@ -60,7 +60,7 @@ export function useV2RacePredict({
   const predictionVersionFromUrl = searchParams.get("pv");
 
   const [race, setRace] = useState<RaceDetail | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loadedRaceId, setLoadedRaceId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshInfo, setRefreshInfo] = useState<RefreshRaceResponse | null>(
     null,
@@ -71,7 +71,9 @@ export function useV2RacePredict({
     null,
   );
   const [predictionError, setPredictionError] = useState<string | null>(null);
-  const [predictionQueryLoading, setPredictionQueryLoading] = useState(false);
+  const [resolvedPredictionKey, setResolvedPredictionKey] = useState<
+    string | null
+  >(null);
   const [pendingJobId, setPendingJobId] = useState<string | null>(null);
   const [jobNotice, setJobNotice] = useState<string | null>(null);
 
@@ -91,17 +93,9 @@ export function useV2RacePredict({
       ? prediction?.race_id === raceId
       : prediction?.race_id === raceId &&
         prediction.prediction_version === predictionVersionFromUrl;
-  const [syncedPredictionQueryKey, setSyncedPredictionQueryKey] =
-    useState(predictionQueryKey);
-  if (predictionQueryKey !== syncedPredictionQueryKey) {
-    setSyncedPredictionQueryKey(predictionQueryKey);
-    if (!predictionCacheHit) {
-      setPredictionQueryLoading(true);
-    }
-  }
-  if (predictionCacheHit && predictionQueryLoading) {
-    setPredictionQueryLoading(false);
-  }
+  const loading = loadedRaceId !== raceId;
+  const predictionQueryLoading =
+    !predictionCacheHit && resolvedPredictionKey !== predictionQueryKey;
 
   const replaceQueryParams = useCallback(
     (updates: Record<string, string | null>): void => {
@@ -241,19 +235,13 @@ export function useV2RacePredict({
     [],
   );
 
-  const [loadedRaceId, setLoadedRaceId] = useState(raceId);
-  if (raceId !== loadedRaceId) {
-    setLoadedRaceId(raceId);
-    setLoading(true);
-    setError(null);
-  }
-
   useEffect(() => {
     let canceled = false;
     void fetchRaceDetail(raceId)
       .then((data) => {
         if (!canceled) {
           setRace(data);
+          setError(null);
         }
       })
       .catch((e) => {
@@ -263,7 +251,7 @@ export function useV2RacePredict({
       })
       .finally(() => {
         if (!canceled) {
-          setLoading(false);
+          setLoadedRaceId(raceId);
         }
       });
     return () => {
@@ -308,14 +296,19 @@ export function useV2RacePredict({
         }
       } finally {
         if (!canceled) {
-          setPredictionQueryLoading(false);
+          setResolvedPredictionKey(predictionQueryKey);
         }
       }
     })();
     return () => {
       canceled = true;
     };
-  }, [raceId, predictionVersionFromUrl, predictionCacheHit]);
+  }, [
+    raceId,
+    predictionVersionFromUrl,
+    predictionCacheHit,
+    predictionQueryKey,
+  ]);
 
   useEffect(() => {
     const jobIdFromQuery = searchParams.get("jid");
@@ -377,23 +370,14 @@ export function useV2RacePredict({
 
 /** PLAY セッション残額を取得する */
 export function usePlaySessionBalance(playSessionId: string | undefined) {
-  const [remaining, setRemaining] = useState<number | null>(null);
-  const [loading, setLoading] = useState(Boolean(playSessionId));
   const [reloadToken, setReloadToken] = useState(0);
-
-  const [syncedSessionId, setSyncedSessionId] = useState(playSessionId);
-  if (playSessionId !== syncedSessionId) {
-    setSyncedSessionId(playSessionId);
-    if (!playSessionId) {
-      setRemaining(null);
-      setLoading(false);
-    } else {
-      setLoading(true);
-    }
-  }
+  const [snapshot, setSnapshot] = useState<{
+    sessionId: string;
+    token: number;
+    remaining: number | null;
+  } | null>(null);
 
   const reload = useCallback(() => {
-    setLoading(true);
     setReloadToken((value) => value + 1);
   }, []);
 
@@ -405,23 +389,36 @@ export function usePlaySessionBalance(playSessionId: string | undefined) {
     void fetchPlaySession(playSessionId)
       .then((record) => {
         if (!canceled) {
-          setRemaining(record.remaining_budget_jpy);
+          setSnapshot({
+            sessionId: playSessionId,
+            token: reloadToken,
+            remaining: record.remaining_budget_jpy,
+          });
         }
       })
       .catch(() => {
         if (!canceled) {
-          setRemaining(null);
-        }
-      })
-      .finally(() => {
-        if (!canceled) {
-          setLoading(false);
+          setSnapshot({
+            sessionId: playSessionId,
+            token: reloadToken,
+            remaining: null,
+          });
         }
       });
     return () => {
       canceled = true;
     };
   }, [playSessionId, reloadToken]);
+
+  const remaining =
+    snapshot != null && snapshot.sessionId === playSessionId
+      ? snapshot.remaining
+      : null;
+  const loading =
+    playSessionId != null &&
+    (snapshot == null ||
+      snapshot.sessionId !== playSessionId ||
+      snapshot.token !== reloadToken);
 
   return { remaining, loading, reload };
 }
