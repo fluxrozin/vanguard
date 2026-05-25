@@ -1,0 +1,39 @@
+"""ポートフォリオ mutation preview / commit API (P17 Stage 1)."""
+
+from __future__ import annotations
+
+from fastapi import APIRouter, HTTPException, status
+
+from vanguard.models.portfolio_mutation import (
+    PortfolioMutationCommitRequest,
+    PortfolioMutationCommitResponse,
+    PortfolioMutationPreviewRequest,
+    PortfolioMutationPreviewResponse,
+)
+from vanguard.services.portfolio_mutation_service import commit_portfolio_mutation, preview_portfolio_mutation
+
+router = APIRouter(tags=["portfolio"])
+
+
+@router.post("/portfolio/mutation/preview", response_model=PortfolioMutationPreviewResponse)
+def post_portfolio_mutation_preview(body: PortfolioMutationPreviewRequest) -> PortfolioMutationPreviewResponse:
+    """パラメータ変更の影響プレビューを計算する."""
+    try:
+        return preview_portfolio_mutation(body)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={"code": "MUTATION_PREVIEW_INVALID", "message": str(exc), "details": {}},
+        ) from exc
+
+
+@router.post("/portfolio/mutation/commit", response_model=PortfolioMutationCommitResponse)
+def post_portfolio_mutation_commit(body: PortfolioMutationCommitRequest) -> PortfolioMutationCommitResponse:
+    """preview_hash 検証後に mutation を確定する."""
+    try:
+        return commit_portfolio_mutation(body)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={"code": "MUTATION_COMMIT_REJECTED", "message": str(exc), "details": {}},
+        ) from exc
