@@ -36,6 +36,49 @@ class DoctrineAlignmentBlock(TypedDict):
     loss_week_labels: dict[str, int]
 
 
+def compute_signed_kl_distribution(
+    tickets: pd.DataFrame,
+    *,
+    theta_high: float = 0.10,
+) -> SignedKlDistribution:
+    """ticket 行の zone / signed_kl から 6 マス集計を返す (Plan §5.3)."""
+    empty = _empty_signed_kl_distribution()
+    if tickets.empty or "zone" not in tickets.columns or "signed_kl" not in tickets.columns:
+        return empty
+    work = tickets.copy()
+    work["zone"] = work["zone"].astype(str)
+    work["signed_kl"] = pd.to_numeric(work["signed_kl"], errors="coerce").fillna(0.0)
+    a_plus = a_minus = b_plus = b_minus = c_plus = c_minus = 0
+    for zone in ("A", "B", "C"):
+        zdf = work[work["zone"] == zone]
+        if zdf.empty:
+            continue
+        for skl in zdf["signed_kl"]:
+            skl_f = float(skl)
+            if zone == "A":
+                if skl_f >= 0:
+                    a_plus += 1
+                else:
+                    a_minus += 1
+            elif zone == "B":
+                if skl_f >= 0:
+                    b_plus += 1
+                else:
+                    b_minus += 1
+            elif skl_f >= theta_high:
+                c_plus += 1
+            else:
+                c_minus += 1
+    return {
+        "cell_a_plus_count": a_plus,
+        "cell_a_minus_skip_count": a_minus,
+        "cell_b_plus_buy_count": b_plus,
+        "cell_b_minus_fade_count": b_minus,
+        "cell_c_plus_dream_count": c_plus,
+        "cell_c_minus_spurious_count": c_minus,
+    }
+
+
 def _empty_signed_kl_distribution() -> SignedKlDistribution:
     return {
         "cell_a_plus_count": 0,
@@ -142,6 +185,11 @@ def build_doctrine_alignment_block(
             tickets[col] = pd.to_numeric(tickets[col], errors="coerce")
 
     zone_share = compute_zone_share(tickets) if "zone" in tickets.columns else {"A": 0.0, "B": 0.0, "C": 0.0}
+    skl_dist = (
+        compute_signed_kl_distribution(tickets, theta_high=(params.kl_theta_high if params else 0.10))
+        if params is not None
+        else compute_signed_kl_distribution(tickets)
+    )
     hit_rate, avg_payout = _compute_hit_rate_and_payout(rows)
     halt_history = build_auto_halt_history_from_bet_rows(rows, weekly_roi=weekly_roi)
     halt_result = auto_halt_check(halt_history)
@@ -151,7 +199,7 @@ def build_doctrine_alignment_block(
         "reason": "ok" if "zone" in tickets.columns else "zone_column_missing",
         "zone_share": zone_share,
         "zone_share_within_anchor": zone_share_within_anchor(zone_share, params=params),
-        "signed_kl_distribution": _empty_signed_kl_distribution(),
+        "signed_kl_distribution": skl_dist,
         "school_classification": classify_school(hit_rate=hit_rate, avg_payout_multiplier=avg_payout),
         "hit_rate": hit_rate,
         "avg_payout_multiplier": avg_payout,

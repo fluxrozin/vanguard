@@ -814,7 +814,8 @@ def test_build_prediction_payload_single_race_mode_returns_no_bet_when_profit_to
         strategy_mode="single_race_opt",
     )
     assert payload.decision == "NO_BET"
-    assert payload.no_bet_reason_code == "EV_BELOW_THRESHOLD"
+    assert payload.no_bet_reason_code == "SINGLE_RACE_PROFIT_GATE"
+    assert payload.no_bet_reason_label == "単体レース期待利益しきい値未達"
     assert payload.no_bet_reason is not None
     assert "期待利益しきい値未達" in payload.no_bet_reason
     assert payload.strategy_summary.strategy_mode == "single_race_opt"

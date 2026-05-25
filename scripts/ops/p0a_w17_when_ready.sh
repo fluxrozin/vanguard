@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
-WEEK_LABEL="${WEEK_LABEL:-2026w21}"
+WEEK_LABEL="${WEEK_LABEL:-2026w22}"
 PRIMARY_CONFIG="${PRIMARY_CONFIG:-configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml}"
 SHADOW_CONFIG="${SHADOW_CONFIG:-configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml}"
 # データ到達後: c02 predictions に対して strict export した CSV パスに差し替える（プレースホルダは w16 正本のままでは不可）

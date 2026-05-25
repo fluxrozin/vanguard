@@ -298,12 +298,12 @@ uv run task analysis:update-kelly-bankroll -- --month-label YYYY-MM --month-end-
 
 Gate 1〜2（`zone_filter_enabled=False`）の間は、`doctrine_alignment.zone_share_within_anchor` が `false` でも **Gate 不通過理由にしない**。週次 JSON で記録し、四半期合議で anchor 調整を検討する。
 
-| パラメータ | 合議確定値（2026-05-25） |
-| ---------- | ------------------------ |
-| Zone 境界（rank_ratio） | A≤0.25, B≤0.60, C>0.60（`zone.py`） |
-| zone_share_min/max | A:0.10–0.40, B:0.30–0.70, C:0.00–0.20 |
-| `theta_high` / `gamma` | P3 着手まで据置（0.10 / 2.0） |
-| `DOCTRINE_BOUNDS` | `portfolio_optimizer.py` 正本 |
+| パラメータ              | 合議確定値（2026-05-25）              |
+| ----------------------- | ------------------------------------- |
+| Zone 境界（rank_ratio） | A≤0.25, B≤0.60, C>0.60（`zone.py`）   |
+| zone_share_min/max      | A:0.10–0.40, B:0.30–0.70, C:0.00–0.20 |
+| `theta_high` / `gamma`  | P3 着手まで据置（0.10 / 2.0）         |
+| `DOCTRINE_BOUNDS`       | `portfolio_optimizer.py` 正本         |
 
 **四半期調整手順（Gate 2 前ミニ合議 2026-05-25 確定）**:
 
@@ -317,12 +317,12 @@ Gate 1〜2（`zone_filter_enabled=False`）の間は、`doctrine_alignment.zone_
 
 #### 4.3.3 Doctrine Integration Gate 中止規約（Plan §10 #9）
 
-| 項目 | 規則 |
-| ---- | ---- |
-| 判定者 | 各 Gate ごとに運用・モデル・思想の三者合議 |
-| 中止検討 | **3 Gate 連続不通過**で 16 週ロードマップ全体の中止を検討する |
-| 証跡 | 不通過 Gate ごとに `docs/analysis/evidence/doctrine_integration_gate<N>_fail_<yyyymmdd>.md` |
-| 層 B replay | 過去週リハーサルの PASS/FAIL は Gate 代替にならない（Plan §4.7） |
+| 項目        | 規則                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------- |
+| 判定者      | 各 Gate ごとに運用・モデル・思想の三者合議                                                  |
+| 中止検討    | **3 Gate 連続不通過**で 16 週ロードマップ全体の中止を検討する                               |
+| 証跡        | 不通過 Gate ごとに `docs/analysis/evidence/doctrine_integration_gate<N>_fail_<yyyymmdd>.md` |
+| 層 B replay | 過去週リハーサルの PASS/FAIL は Gate 代替にならない（Plan §4.7）                            |
 
 合議議事録: `docs/analysis/evidence/doctrine_integration_s10_council_minutes_20260525.md`
 
@@ -330,14 +330,14 @@ Gate 1〜2（`zone_filter_enabled=False`）の間は、`doctrine_alignment.zone_
 
 `staking_mode = halt` または auto-halt 発火後の復帰は **四半期合議（運用・モデル・思想の三者）のみ** で行う。個人判断での TOML 復帰は禁止する。
 
-| 手順 | 内容 |
-| ---- | ---- |
-| 1. 記録 | 発火週の `*_auto_halt_precheck.json` と週次レポートを保存する |
-| 2. 原因分析 | 発火トリガ（4 halt / 1 warn）と当週 ROI・DD・連敗を突合する |
-| 3. 是正 | モデル drift・補正係数・Portfolio 設定のいずれかを特定し、是正案を文書化する |
-| 4. 合議 | 三者合議で「復帰可 / 継続 halt / 縮小運用」のいずれかを決議する |
-| 5. 復帰実行 | 合議可決時のみ `staking_mode` を TOML で更新する（`fixed` または Shadow Kelly 再開） |
-| 6. 証跡 | 決議と実行を `docs/analysis/evidence/doctrine_integration_P7_recovery_<yyyymmdd>.md` に起票する |
+| 手順        | 内容                                                                                            |
+| ----------- | ----------------------------------------------------------------------------------------------- |
+| 1. 記録     | 発火週の `*_auto_halt_precheck.json` と週次レポートを保存する                                   |
+| 2. 原因分析 | 発火トリガ（4 halt / 1 warn）と当週 ROI・DD・連敗を突合する                                     |
+| 3. 是正     | モデル drift・補正係数・Portfolio 設定のいずれかを特定し、是正案を文書化する                    |
+| 4. 合議     | 三者合議で「復帰可 / 継続 halt / 縮小運用」のいずれかを決議する                                 |
+| 5. 復帰実行 | 合議可決時のみ `staking_mode` を TOML で更新する（`fixed` または Shadow Kelly 再開）            |
+| 6. 証跡     | 決議と実行を `docs/analysis/evidence/doctrine_integration_P7_recovery_<yyyymmdd>.md` に起票する |
 
 **warn（`weekly_roi_below_0_7`）**: 購入継続可。週次レポートで監視し、2 週連続 warn で合議を招集する。
 
@@ -513,8 +513,42 @@ flowchart TD
 
 ### 5.2 予測品質の監査
 
+> **過渡期タブー記録（2026-05-25 追記）**: `single_race_opt` は `work/plan/doctrine-integration-plan.md` v2.3（P17 Stage 4 リリース）で **廃止**が確定した。§5.2.0 を起こし、Plan §5.17.0 で整理した過渡期タブー 4 件と本期間中の採用ゲート評価補正方針を記録する。`single_race_opt_monitoring` 関連の監査値（本節 1〜2 番）はリリース完了まで運用するが、Plan §5.17 ロードマップに従って段階的に新統計に置き換える。
+
+#### 5.2.0 `single_race_opt_monitoring` 過渡期タブー記録（P17 Stage 0a〜Stage 4）
+
+`single_race_opt_monitoring` は v2.3 改訂以降 **過渡期のみ**運用する。新統計（PRO mode）の起点設定までの間、本節の補正方針に従って採用ゲート評価を行う。
+
+##### 5.2.0.1 過渡期タブー 4 件（Plan §5.17.0 の要約）
+
+| #   | タブー                                                                                                                                | 該当箇所                                                                        | 解消時点                                                                                                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| T-1 | **統計の混入**: `single_race_opt_monitoring` は `artifacts/monitoring/mvp_weekly/<week>.json` の ROI / DD / n_bets 集計に混入し続ける | `src/vanguard/services/prediction_service.py`・`scripts/run_weekly_pipeline.py` | P17 Stage 4 リリース時点で `artifacts/legacy_single_race/<yyyymmdd>/` にスナップショット保存（読み取り専用） |
+| T-2 | **器の分離なし**: 本格モード（`long_horizon`）と単レース運用が同一の予算・MILP・採用ゲートに統合されている                            | `PortfolioParams.single_race_*`・MILP 制約                                      | P17 Stage 2 で PRO / PLAY 2 vessel に再構成                                                                  |
+| T-3 | **モード宣言なし**: API リクエスト時点でユーザが「本気か遊びか」を意図表明する仕組みがない                                            | `POST /api/races/{race_id}/predict` の `mode` パラメータ                        | P17 Stage 2 でセッション意図宣言 UI / API を導入                                                             |
+| T-4 | **数値開示の越境**: `realtime_ml_diagnostics` 等で内部数値が UI に漏れる経路が残る                                                    | `docs/spec/api-and-data-contract.md` §5.6                                       | P17 Stage 2 で Operator UX Doctrine v3.0 に統合                                                              |
+
+##### 5.2.0.2 採用ゲート評価への補正方針（Gate 1〜3 適用）
+
+`docs/guide/execution-backlog.md` の T2-8 系採用ゲート / `mvp_weekly` 採用判定で `single_race_opt_monitoring` が混入している週については、以下の補正方針を適用する。
+
+1. **混入の事実を必ず証跡に明示**する。`docs/analysis/evidence/` に該当週の評価メモを書く際、「`single_race_opt_monitoring` 混入週」と冒頭に記録する。
+2. **`n_bets` 過小化検出**: `validate-single-race-shadow-guardrails` の `--min-n-bets-ratio` を **`0.5` 据え置き**（§5.2.1 既定）とし、shadow guardrail 違反を無視しない。ただし、shadow が落ちた週でも `single_race_opt_monitoring` 起因か否かを `selector_mode` で峻別する。
+3. **採用ゲート PASS 判定**: 採用ゲートの主指標（ROI / DD / 採用率）は **`long_horizon` 単独**で評価する。`single_race_opt` 混入分は判定対象外として明示記録する。PASS 判定文書（`docs/analysis/evidence/<gate>_adoption_<date>.md`）に「`single_race_opt` 混入分を除外した値」を明記する。
+4. **Stage 4 リリース時点での統計リセット**: P17 Stage 4 リリース直後に新統計が立ち上がるため、リセット前の `mvp_weekly` 系成果物は `artifacts/legacy_single_race/<yyyymmdd>/` にスナップショット保存し、forward 観察は **新 PRO mode 起点**でゼロから再開する（Plan §5.17.6.3 統計連続性方針）。
+5. **採用ゲート再評価**: P17 Stage 5 観察以降、`n_bets >= 150` を満たした時点で改めて新統計の採用ゲート判定を行う。Stage 5 観察 1 週では足りない場合、次クォーター四半期合議に持ち越す（README 「アーカイブ条件」参照）。
+
+##### 5.2.0.3 観察期間と参照先
+
+- 過渡期: P17 Stage 0a 開始（2026-05-25）〜 Stage 4 リリース完了
+- 観察開始: Stage 4 リリース直後（新 PRO mode 起点）
+- 採用ゲート再評価: 新 PRO mode で `n_bets >= 150` 達成時点（Stage 5 観察 1 週で足りないため次クォーター持ち越し前提）
+- 関連文書: `work/plan/doctrine-integration-plan.md` §5.17・`docs/spec/webui-guide.md` §1.1
+
+**監査チェックリスト**:
+
 1. `long_horizon` と `single_race_opt` の監査値を分離記録すること
-2. `single_race_opt_monitoring.selector_mode` を週次 JSON で確認すること
+2. `single_race_opt_monitoring.selector_mode` を週次 JSON で確認すること（過渡期のみ・§5.2.0.2 補正方針に従う）
 3. `dynamic_blend_monitoring` の選定可否と重みを監査すること
 
 #### 5.2.1 Step5: `single_race_opt` shadow guardrail（`validate-single-race-shadow-guardrails`）

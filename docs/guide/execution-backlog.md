@@ -13,13 +13,13 @@
 
 ## 今週の優先タスク
 
-**Doctrine Integration（2026-05-25）**: W0 完了。層 A は **2026-06-01（W1）** から。週次タスクの正本は下記 [Doctrine Integration 週次キュー](#doctrine-integration-週次キューw1w4)。PR ブランチ `feat/doctrine-P1-quarter-kelly-shadow` は **push 要 Git 認証**（リモート PR は手動または `gh` 導入後）。
+**Doctrine Integration（2026-05-26 更新）**: W0 完了。**Gate 1 セッション A** 可決（層 A 2 週短縮・**⅛ Kelly 本番**）。層 A 正式 forward は **W1=2026w23 / W2=2026w24**。**P17 Stage 0a** 完了・**Stage 0b 凍結草案**起票（[§9](../spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b) / [pack](../analysis/evidence/doctrine_integration_P17_stage0b_council_pack_20260526.md)）。**P0 2026w22**・**Doctrine W1** は DB 出走 0 件で **データ到達待ち**。`feat/doctrine-P1-quarter-kelly-shadow` は main マージ済。**follow-up PR**: `feat/doctrine-w0-followup`。
 
 本書は実行順と完了条件の正本とする。背景方針は `docs/guide/strategy-and-roadmap.md`、運用手順の詳細は `docs/guide/operations-guide.md` を参照すること。**Layer1 純粋レーン**（Meta/Decision 境界・`layer1_pure`・禁止列 JSON・棚卸し手順）の正本は [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md)（補助: `scripts/dump_layer1_feature_inventory.py`（`uv run task analysis:dump-layer1-feature-inventory`、`--layer1-pure` で学習列に揃える）、既定禁止リスト・テンプレ `configs/layer1_pure/banned_feature_columns*.json`、参照 TOML `configs/backtest/layer1_pure_lane_reference.toml`、Decision 行スキーマ・v0 ビルド `src/vanguard/analysis/decision_contract.py` / `decision_dataset.py`（`uv run task analysis:build-decision-dataset-schema`、`scripts/build_decision_dataset.py --predictions-path ... --output-path ... [--join-odds-snapshot t6] [--include-v0-1-extras]`）、学習スタブ `decision_stub_train.py`（`uv run task analysis:train-decision-stub -- --dataset-path ... [--feature-set v0_1]`）・LightGBM `decision_train.py`（`uv run task analysis:train-decision-lgbm -- --dataset-path ... [--feature-set v0_1]`）・Shadow スコア `decision_scorer`（`uv run task analysis:score-decision-predictions -- --predictions-path ... --model-path ... --output-path ...`））。
 
 ### メインエンジニアリング軸（Layer1 / Decision）
 
-**ロードマップ上の現在地（2026-05-22 更新）**: **週次 P0-A `2026w20`** は **2026-05-22** **実施済**（`mvp_weekly/2026w20.json`・`results-history` §6.20）。**前週** **2026w19** は **2026-05-13** 実施済（§6.19）。T2-8v2 鎖（本番生 `w_trifecta` 引上げ・P44 再実走・`t2-8-l2a-gate-check-ci` ・`p42` **§9.4.2 (7)** ）**完了**。**L2c 円**（`show`/`wide` **各 200 円**・hard）は **2026-04-29** に**維持で合議確定**（`future-work-track` §4.4.4 項7・`p42` **§7.1a** ）。**次の分岐**は (1) **次週到達後の P0**（プレースホルダ **`2026w21`**・P0-B.1）、 (2) **T2-8f の 4 週目安**での L2a 定期再評価（目安 **2026-05-26** 前後・そのときに L2c 額を再検討**しうる**）、 (3) ~~Layer1 純粋・A2 前走 ON の**新仮説連番（H73+）**~~ — **2026-04-29 に打ち切り**（下記 **「A2 前走 ON 研究レーン打ち切り」**・再開は合議で明示するまで**着手しない**）。**主系は新週 P0**（(1)）。**正本**は本節のメインエンジニアリング軸と [`strategy-and-roadmap.md`](strategy-and-roadmap.md#現在地2026-04-28-更新)「現在地」 。
+**ロードマップ上の現在地（2026-05-25 更新）**: **週次 P0-A `2026w21`** は **2026-05-25** **実施済**（`mvp_weekly/2026w21.json`・`results-history` §6.21）。**前週** **2026w20** は **2026-05-22** 実施済（§6.20）。T2-8v2 鎖（本番生 `w_trifecta` 引上げ・P44 再実走・`t2-8-l2a-gate-check-ci` ・`p42` **§9.4.2 (7)** ）**完了**。**L2c 円**（`show`/`wide` **各 200 円**・hard）は **2026-04-29** に**維持で合議確定**（`future-work-track` §4.4.4 項7・`p42` **§7.1a** ）。**次の分岐**は (1) **次週到達後の P0**（プレースホルダ **`2026w22`**・P0-B.1）、 (2) **T2-8f の 4 週目安**での L2a 定期再評価（目安 **2026-05-26** 前後・そのときに L2c 額を再検討**しうる**）、 (3) ~~Layer1 純粋・A2 前走 ON の**新仮説連番（H73+）**~~ — **2026-04-29 に打ち切り**（下記 **「A2 前走 ON 研究レーン打ち切り」**・再開は合議で明示するまで**着手しない**）。**主系は新週 P0**（(1)）。**正本**は本節のメインエンジニアリング軸と [`strategy-and-roadmap.md`](strategy-and-roadmap.md#現在地2026-04-28-更新)「現在地」 。
 
 **優先リソースの正本**は **Layer1（能力）と Decision（買い判断）の分離**（[`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md) **§1.1**）とする。着手の目安は次のとおりである。(a) 禁止 JSON の棚卸し・`layer1_pure=true` 検証ランで学習列を固定する。(b) Decision のデータ契約（§3）と実装境界を evidence に起こしてからコードへ進む。(c) Meta 入力に市場列を増やす場合は仕様 §3 と [`meta_market_column_boundary_20260423.md`](../analysis/evidence/meta_market_column_boundary_20260423.md) のチェックリストで合議する。**2026-04-25 前進**: (a) の **参照 TOML 相当の静的突合**（禁止 JSON ∩ 学習列インベントリ＝違反 0）を [`layer1_pure_banned_inventory_alignment_20260425.md`](../analysis/evidence/layer1_pure_banned_inventory_alignment_20260425.md) に記録。(c) の準備として同証跡と [`meta_market_column_boundary_20260423.md`](../analysis/evidence/meta_market_column_boundary_20260423.md) §5 を同期。Decision スキーマ CLI `analysis:build-decision-dataset-schema` を再実行し JSON 正本と一致を確認。
 
@@ -240,36 +240,44 @@
 
 ### P0-B 新週待機中トラック（先行着手）
 
-全項目完了済み（相互参照維持・rollback 基準行・次週テンプレ更新・スナップショット手順・連系補助 CSV 検証）。**2026w20** の P0-A は **2026-05-22** 実施済みである。次週の P0-B.1 プレースホルダは **2026w21** とする。
+全項目完了済み（相互参照維持・rollback 基準行・次週テンプレ更新・スナップショット手順・連系補助 CSV 検証）。**2026w21** の P0-A は **2026-05-25** 実施済みである。次週の P0-B.1 プレースホルダは **2026w22** とする。
+
+**2026-05-25 完走**: [`scripts/ops/p0a_w21_full_chain.sh`](../../scripts/ops/p0a_w21_full_chain.sh) で R1→R4 一巡。ログ `logs/p0a_w21_20260525_rerun.log`。証跡 [`p0a_w21_prep_20260525.md`](../analysis/evidence/p0a_w21_prep_20260525.md)・[`results-history.md`](../history/results-history.md) §6.21。
 
 #### P0-B.1 次週実行テンプレート（プレースホルダ）
 
-現在のプレースホルダ週は **2026w21** である（ISO: 2026-05-18〜05-24）。前週 **2026w20** の P0-A は **2026-05-22** 実施済み（証跡: `mvp_weekly/2026w20.json`・確定オッズ正本 `artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w20_test_end_20260517.csv`・[`results-history.md`](../history/results-history.md) §6.20）。
+現在のプレースホルダ週は **2026w22** である（ISO: 2026-05-25〜05-31）。前週 **2026w21** の P0-A は **2026-05-25** 実施済み（証跡: `mvp_weekly/2026w21.json`・確定オッズ正本 `artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w21_test_end_20260524.csv`・[`results-history.md`](../history/results-history.md) §6.21）。
 
-| 項目                      | 値                                                                                                                                                                                                                                                                                    |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `week-label`              | `2026w21`                                                                                                                                                                                                                                                                             |
-| primary `run-config-path` | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`                                                                                                                                                                                                         |
-| shadow `run-config-path`  | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml`                                                                                                                                                                                              |
-| 確定オッズ（現行正本）    | 直近完了週: `artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w20_test_end_20260517.csv`（`test_end=2026-05-17`）。**次週**はメタ・`week-label` が週末日をカバえるよう `[period].test_end` を延長したうえで c02 `predictions.csv` に対し `--strict` 再 export した CSV を指定する |
+| 項目                      | 値                                                                                                                                                                                                         |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `week-label`              | `2026w22`                                                                                                                                                                                                  |
+| primary `run-config-path` | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`                                                                                                                              |
+| shadow `run-config-path`  | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml`                                                                                                                   |
+| 確定オッズ（現行正本）    | 直近完了週: `artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w21_test_end_20260524.csv`（`test_end=2026-05-24`）。**次週**は `[period].test_end` 延長後 c02 `predictions.csv` に `--strict` 再 export |
 
 ```bash
-# 週次パイプライン（新週到達後に P0-A で実行）
+# 次週到達後: test_end 延長 → 全鎖（p0a_w21_full_chain.sh を WEEK_LABEL=2026w22 等で流用可）
+WEEK_LABEL=2026w22 TEST_END=2026-05-31 WEEK_PROBE_START=2026-05-25 WEEK_PROBE_END=2026-05-31 \
+  bash scripts/ops/p0a_w21_full_chain.sh 2>&1 | tee logs/p0a_w22_$(date +%Y%m%d).log
+```
+
+```bash
+# 週次パイプラインのみ（R1/R2/strict export 完了後）
 uv run task analysis:run-weekly-pipeline -- \
-  --week-label "2026w21" \
+  --week-label "2026w22" \
   --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
   --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" \
-  --confirmed-odds-source "artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w20_test_end_20260517.csv" \
+  --confirmed-odds-source "artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w21_test_end_20260524.csv" \
   --count-for-cg1
 
 # 週次ヘルスチェック → スナップショット保存（待機中・異常週も JSON 残す）
 uv run task analysis:check-weekly-operation-status -- \
-  --week-label "2026w21" \
-  --output-json "artifacts/monitoring/mvp_weekly/status_snapshots/$(date +%Y%m%d)_p0b_2026w21_check_weekly_operation_status.json" \
+  --week-label "2026w22" \
+  --output-json "artifacts/monitoring/mvp_weekly/status_snapshots/$(date +%Y%m%d)_p0b_2026w22_check_weekly_operation_status.json" \
   --no-fail-on-check
 ```
 
-- **補助スクリプト（データ到達後）**: [`scripts/ops/p0a_w17_when_ready.sh`](../../scripts/ops/p0a_w17_when_ready.sh) — リポジトリルートで `CONFIRMED_ODDS=<strict export の CSV>` を渡して実行（既定 `WEEK_LABEL=2026w21`。週が変わる場合は上書き）。
+- **補助スクリプト（データ到達後）**: [`scripts/ops/p0a_w21_full_chain.sh`](../../scripts/ops/p0a_w21_full_chain.sh)（**推奨・全鎖**・`WEEK_LABEL` / `TEST_END` で週を差し替え可）、[`scripts/ops/p0a_w17_when_ready.sh`](../../scripts/ops/p0a_w17_when_ready.sh)（R4 のみ・`CONFIRMED_ODDS` 要設定）
 
 #### P0-B.2 rollback / 推奨アクション記録（手動追記）
 
@@ -287,6 +295,7 @@ uv run task analysis:check-weekly-operation-status -- \
 | 2026-05-06 | 2026w18    | shrink             | rollback_roi_streak_warn | warn    | P0-A。`test_end=2026-05-03` へ延長し c02/stepe **profitability**・strict `full_confirmed_odds_p0a_2026w18_test_end_20260503.csv`・`build_meta_dataset`（primary/shadow とも **partial fallback**）・`meta_model_runner`（primary/shadow）・`run-weekly-pipeline` を一巡。`mvp_weekly/2026w18.json`: `recommended_action=shrink`、`rollback_reason=rollback_roi_streak_warn`。`check-weekly-operation-status`: `overall_ok=false`（`n_bets_not_too_low` と `cf_drift_rate_not_exceeded`）。                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | 2026-05-13 | 2026w19    | continue           | rollback_status_ok       | ok      | P0-A。`test_end=2026-05-10` へ延長し c02/stepe **profitability**（c02 Run `.../20260513-175610/`・stepe Run `.../20260513-180547/`）・strict `full_confirmed_odds_p0a_2026w19_test_end_20260510.csv`（`missing_keys=0`）・`build_meta_dataset`（primary/shadow とも **partial fallback**）・`run-weekly-pipeline`・券種校正再学習。`mvp_weekly/2026w19.json`: `recommended_action=continue`、`rollback_reason=rollback_status_ok`。`check-weekly-operation-status`: `overall_ok=true`。`race_decision.csv`: **BET=72**・**NO_BET=0**。スナップショット `artifacts/monitoring/mvp_weekly/status_snapshots/20260513_p0b_2026w19_check_weekly_operation_status.json`。primary メタ Run `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260513-183327/`。**別ホスト本番**の `artifacts/models` 同期・`docker compose restart api` は運用側で実施すること（`operations-guide.md` §5.1.3）。                                              |
 | 2026-05-22 | 2026w20    | continue           | rollback_status_ok       | ok      | P0-A。`test_end=2026-05-17` へ延長し c02/stepe **profitability**（c02 Run `.../20260521-211407/`・stepe Run `.../20260521-231024/`）・strict `full_confirmed_odds_p0a_2026w20_test_end_20260517.csv`（`missing_keys=0`）・`build_meta_dataset`（primary/shadow とも **partial fallback**・メタ CSV **134499** 行）・`run-weekly-pipeline`・券種校正再学習。`mvp_weekly/2026w20.json`: `recommended_action=continue`、`rollback_reason=rollback_status_ok`。`check-weekly-operation-status`: `overall_ok=true`。週次 `n_bets`=**5**。`race_decision.csv`: **BET=72**・**NO_BET=0**。スナップショット `artifacts/monitoring/mvp_weekly/status_snapshots/20260522_p0b_2026w20_check_weekly_operation_status.json`。primary メタ Run `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260522-011552/`。**別ホスト本番**の `artifacts/models` 同期・`docker compose restart api` は運用側で実施すること（`operations-guide.md` §5.1.3）。 |
+| 2026-05-25 | 2026w21    | continue           | rollback_status_ok       | ok      | P0-A。`test_end=2026-05-24` へ延長。全鎖 `p0a_w21_full_chain.sh`（c02 Run `.../20260525-222850/` `decision=PASS`・stepe Run `.../20260525-224622/`）・strict `full_confirmed_odds_p0a_2026w21_test_end_20260524.csv`（`missing_keys=0`）・メタ CSV **135570** 行。`mvp_weekly/2026w21.json`: `recommended_action=continue`・補正 NaN 週。`check-weekly-operation-status`: `overall_ok=false`（`cf_drift_rate` NaN）。週次 `n_bets`=**2**。`race_decision.csv`: **BET=72**・**NO_BET=0**。スナップショット `artifacts/monitoring/mvp_weekly/status_snapshots/20260525_p0b_2026w21_check_weekly_operation_status.json`。primary メタ Run `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260525-233600/`。**別ホスト本番**の `artifacts/models` 同期・`docker compose restart api` は運用側で実施すること（`operations-guide.md` §5.1.3）。                                                                                           |
 
 P0-A 実施記録（2026w14・2026w15）と 2026w14 運用フォロー記録は本書末尾「詳細実施ログ」に移動した。
 
@@ -302,7 +311,7 @@ P0-A 実施記録（2026w14・2026w15）と 2026w14 運用フォロー記録は�
 #### M6 手続・ゲート
 
 - **P0-A の `[ ]`**: **新週データ到達後にのみ**実施するテンプレートである。未到達週にチェックを付けないのが正しい。
-- **新週到達**: 2026w16 は **2026-04-21**、**2026w17** は **2026-04-28**、**2026w18** は **2026-05-06**、**2026w19** は **2026-05-13**、**2026w20** は **2026-05-22** に P0-A 実施済み（`results-history` §6.17〜§6.20）。次 placeholder は **2026w21**（P0-B.1）
+- **新週到達**: 2026w16 は **2026-04-21**、**2026w17** は **2026-04-28**、**2026w18** は **2026-05-06**、**2026w19** は **2026-05-13**、**2026w20** は **2026-05-22**、**2026w21** は **2026-05-25** に P0-A 実施済み（`results-history` §6.17〜§6.21）。次 placeholder は **2026w22**（P0-B.1）
 - **T5-8**: ゲート記録手続と M3 位置づけを [`m6_followup_closure_20260410.md`](../analysis/evidence/m6_followup_closure_20260410.md) §1 に固定済み
 - **T3-5**: `strategy-and-roadmap.md` の正本同期ルール。P4-3 トラックの「未完了タスク」ではない
 - **週次アンサンブル比率セレクタ**: P4-1 ではスコープ外。再開時の索引は同証跡 §2
@@ -329,7 +338,7 @@ P0-A 実施記録（2026w14・2026w15）と 2026w14 運用フォロー記録は�
 
 ### 毎週の推奨実行順（層 A）
 
-1. **本番週次** — `configs/portfolio/budget_profile_5000_180000.toml`（`staking_mode=fixed`）
+1. **本番週次** — `configs/portfolio/budget_profile_5000_180000.toml`（`staking_mode=fractional_kelly`・`kelly_fraction=0.125`）
 2. **Shadow Kelly** — `budget_profile_5000_180000_shadow_kelly_full.toml` + `--variant-label shadow_kelly_full`
 3. **P1 差分 JSON** — `scripts/run_shadow_kelly.sh` または `compare_shadow_kelly_week.py`
 4. **auto-halt / P13** — `YYYYwWW_auto_halt_precheck.json` と週次 JSON 内 `doctrine_alignment`
@@ -339,12 +348,12 @@ P0-A 実施記録（2026w14・2026w15）と 2026w14 運用フォロー記録は�
 
 ### W1–W4 タスク分解
 
-| 週     | 日付目安                   | Phase / ゲート                | 必須作業                                           | 完了条件                          | 消化 |
-| ------ | -------------------------- | ----------------------------- | -------------------------------------------------- | --------------------------------- | ---- |
-| **W1** | 2026-06-01〜 (**2026w23**) | P1 Shadow 開始 / P7 / P2 観測 | prod + shadow 週次・P13 初回・zone_share 出力      | Shadow ROI が prod ±5% 内（記録） | [ ]  |
-| **W2** | 2026-06-08〜 (**2026w24**) | P4 Baseline 確認              | 週次継続・P4 forward は **α=0.0 記録のみ**         | Optuna Baseline ±2% 内（層 B 済） | [ ]  |
-| **W3** | 2026-06-15〜 (**2026w25**) | P1 半移行準備                 | Shadow 4 週集計・⅛ Kelly 合議                      | 採用ゲート 4 週 PASS 判定         | [ ]  |
-| **W4** | 2026-06-22〜 (**2026w26**) | **Gate 1** / P13 本番化       | 三者合議・P1 ⅛ Kelly 可否・doctrine_alignment 2 週 | Gate 1 checklist §3.1 PASS        | [ ]  |
+| 週     | 日付目安                   | Phase / ゲート                | 必須作業                                                | 完了条件                          | 消化 |
+| ------ | -------------------------- | ----------------------------- | ------------------------------------------------------- | --------------------------------- | ---- |
+| **W1** | 2026-06-01〜 (**2026w23**) | P1 Shadow 開始 / P7 / P2 観測 | prod + shadow 週次・P13 初回・zone_share 出力           | Shadow ROI が prod ±5% 内（記録） | [ ]  |
+| **W2** | 2026-06-08〜 (**2026w24**) | P4 Baseline 確認              | 週次継続・P4 forward は **α=0.0 記録のみ**              | Optuna Baseline ±2% 内（層 B 済） | [ ]  |
+| **W3** | 2026-06-15〜 (**2026w25**) | P1 半移行準備                 | Shadow 4 週集計・⅛ Kelly 合議                           | 採用ゲート 4 週 PASS 判定         | [ ]  |
+| **W4** | 2026-06-22〜 (**2026w26**) | **Gate 1 セッション B** / P13 | 三者合議（w23–w24 連続2週 PASS 後）・doctrine_alignment | Gate 1 checklist §3.1 PASS        | [ ]  |
 
 ### 週次コマンド（プレースホルダ `YYYYwWW`）
 
@@ -371,11 +380,18 @@ bash scripts/run_doctrine_layer_a_weekly.sh YYYYwWW
 
 ### PR / ブランチ
 
-| 項目         | 状態                                                                        |
-| ------------ | --------------------------------------------------------------------------- |
-| ブランチ     | `feat/doctrine-P1-quarter-kelly-shadow`                                     |
-| 最新コミット | W0 完了（Gate1 リハーサル・§10 正本・P4 Soft）                              |
-| push / PR    | ⏳ Git 認証要（`git push -u origin feat/doctrine-P1-quarter-kelly-shadow`） |
+| 項目         | 状態                                                                                    |
+| ------------ | --------------------------------------------------------------------------------------- |
+| マージ済 PR  | `#1 feat/doctrine-P1-quarter-kelly-shadow` → `main`（2026-05-25 マージ）                |
+| ローカル差分 | W0 残作業・P17 Stage 0a・artifacts 等が **未コミット** — follow-up ブランチで PR 起票要 |
+| 次 PR 候補   | `feat/doctrine-w0-followup`（W0 残作業 + P17 Stage 0a/0b + evidence） — **起票中**      |
+
+### データ到達待ち（2026-05-26 プローブ）
+
+| キュー      | 週      | DB 出走行（2026-05-25〜05-31） | 次アクション                                                     |
+| ----------- | ------- | ------------------------------ | ---------------------------------------------------------------- |
+| P0-B.1      | 2026w22 | **0 件** — 実行保留            | 週末レース反映後 `p0a_w21_full_chain.sh`（`WEEK_LABEL=2026w22`） |
+| Doctrine W1 | 2026w23 | **未到達**（6/1 以降）         | `bash scripts/run_doctrine_layer_a_weekly.sh 2026w23`            |
 
 ### 関連 evidence（W0 完了分）
 
@@ -383,6 +399,12 @@ bash scripts/run_doctrine_layer_a_weekly.sh YYYYwWW
 - P4 方針（Baseline 固定）: [doctrine_integration_P4_policy_council_20260525.md](../analysis/evidence/doctrine_integration_P4_policy_council_20260525.md)
 - §10 延期日程: [doctrine_integration_s10_deferred_council_schedule_20260525.md](../analysis/evidence/doctrine_integration_s10_deferred_council_schedule_20260525.md)
 - P16 Stage 0 ラベル: [doctrine_integration_P16_stage0_labels_20260525.md](../analysis/evidence/doctrine_integration_P16_stage0_labels_20260525.md)
+- Gate 1 セッション A: [doctrine_integration_gate1_council_minutes_20260525.md](../analysis/evidence/doctrine_integration_gate1_council_minutes_20260525.md)
+- 層 A forward 進捗: [doctrine_integration_gate1_forward_20260525.md](../analysis/evidence/doctrine_integration_gate1_forward_20260525.md)
+- forward 週マップ復帰: [doctrine_integration_forward_week_revert_20260525.md](../analysis/evidence/doctrine_integration_forward_week_revert_20260525.md)
+- P17 着手: [doctrine_integration_P17_kickoff_minutes_20260525.md](../analysis/evidence/doctrine_integration_P17_kickoff_minutes_20260525.md)
+- P17 Stage 0a: [doctrine_integration_P17_stage0a_inventory_20260526.md](../analysis/evidence/doctrine_integration_P17_stage0a_inventory_20260526.md)
+- P17 Stage 0b 草案: [doctrine_integration_P17_stage0b_freeze_draft_20260526.md](../analysis/evidence/doctrine_integration_P17_stage0b_freeze_draft_20260526.md) / [council pack](../analysis/evidence/doctrine_integration_P17_stage0b_council_pack_20260526.md)
 
 ---
 

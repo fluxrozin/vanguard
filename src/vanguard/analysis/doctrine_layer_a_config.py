@@ -10,7 +10,7 @@ SHADOW_KELLY_PORTFOLIO_CONFIG = Path("configs/portfolio/budget_profile_5000_1800
 MVP_WEEKLY_DIR = Path("artifacts/monitoring/mvp_weekly")
 SHADOW_VARIANT_LABEL = "shadow_kelly_full"
 
-# Plan W1 起算 2026-06-01 → ISO 週 2026w23 (w20=2026-05-11..17 基準)
+# Plan W1 起算 2026-06-01 → ISO 週 2026w23 — [week map] + [revert decision]
 DOCTRINE_FORWARD_WEEKS: dict[str, str] = {
     "W1": "2026w23",
     "W2": "2026w24",

@@ -1,0 +1,14 @@
+{
+  "week_label": "2026w21",
+  "variant_label": "primary",
+  "status": "halt",
+  "triggered": [
+    "consecutive_losses_20",
+    "rolling_50_roi_below_0_85",
+    "rolling_100_drawdown_25pct"
+  ],
+  "should_halt": true,
+  "staking_mode_resolved": "halt",
+  "prior_bet_count": 1994,
+  "prior_weekly_roi": 1.14
+}

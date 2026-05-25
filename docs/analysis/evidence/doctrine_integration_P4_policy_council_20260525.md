@@ -6,12 +6,12 @@
 
 ## 背景
 
-| 項目 | 値 |
-| ---- | -- |
-| Soft Optuna | 50 trials 完走 |
-| best trial | #36, score=1.196, **α=0.0** |
-| best α=0.05 | score=-0.42（Baseline 未達） |
-| DOCTRINE_BOUNDS | best trial **すべて OK** |
+| 項目            | 値                           |
+| --------------- | ---------------------------- |
+| Soft Optuna     | 50 trials 完走               |
+| best trial      | #36, score=1.196, **α=0.0**  |
+| best α=0.05     | score=-0.42（Baseline 未達） |
+| DOCTRINE_BOUNDS | best trial **すべて OK**     |
 
 ## 議論
 
@@ -21,13 +21,13 @@
 
 ## 決議（P0）
 
-| 項目 | 決定 |
-| ---- | ---- |
-| W1〜W3 本番 `doctrine_alpha` | **0.0 固定**（penalty 実装は維持、効果は無効） |
-| Shadow forward | prod/shadow 週次で **記録のみ**（α=0.05 専用 TOML は W1 では作らない） |
-| `best_portfolio_config.toml` | **現行 v2.1 維持** |
-| Gate 1 evidence | 「P4 penalty 実装済み・Soft Optuna 完走・**Soft 採用見送り**」と記載 |
-| W2 Baseline-only Optuna | Phase 4.A ±2% 正式判定を **同一 8 券種パイプライン**で実施 |
+| 項目                         | 決定                                                                   |
+| ---------------------------- | ---------------------------------------------------------------------- |
+| W1〜W3 本番 `doctrine_alpha` | **0.0 固定**（penalty 実装は維持、効果は無効）                         |
+| Shadow forward               | prod/shadow 週次で **記録のみ**（α=0.05 専用 TOML は W1 では作らない） |
+| `best_portfolio_config.toml` | **現行 v2.1 維持**                                                     |
+| Gate 1 evidence              | 「P4 penalty 実装済み・Soft Optuna 完走・**Soft 採用見送り**」と記載   |
+| W2 Baseline-only Optuna      | Phase 4.A ±2% 正式判定を **同一 8 券種パイプライン**で実施             |
 
 ## 正本反映
 

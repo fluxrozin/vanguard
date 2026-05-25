@@ -1,0 +1,78 @@
+{
+  "doctrine_forward_weeks": {
+    "W1": "2026w23",
+    "W2": "2026w24",
+    "W3": "2026w25",
+    "W4": "2026w26"
+  },
+  "weeks": [
+    {
+      "week_label": "2026w23",
+      "prod_weekly_exists": false,
+      "shadow_weekly_exists": false,
+      "shadow_diff_exists": false,
+      "adoption_gate_pass": false,
+      "p1_shadow_pass": false,
+      "doctrine_alignment_present": false
+    },
+    {
+      "week_label": "2026w24",
+      "prod_weekly_exists": false,
+      "shadow_weekly_exists": false,
+      "shadow_diff_exists": false,
+      "adoption_gate_pass": false,
+      "p1_shadow_pass": false,
+      "doctrine_alignment_present": false
+    },
+    {
+      "week_label": "2026w25",
+      "prod_weekly_exists": false,
+      "shadow_weekly_exists": false,
+      "shadow_diff_exists": false,
+      "adoption_gate_pass": false,
+      "p1_shadow_pass": false,
+      "doctrine_alignment_present": false
+    },
+    {
+      "week_label": "2026w26",
+      "prod_weekly_exists": false,
+      "shadow_weekly_exists": false,
+      "shadow_diff_exists": false,
+      "adoption_gate_pass": false,
+      "p1_shadow_pass": false,
+      "doctrine_alignment_present": false
+    }
+  ],
+  "zone_share_forward": {
+    "anchor": {
+      "A": {
+        "min": 0.1,
+        "max": 0.4
+      },
+      "B": {
+        "min": 0.3,
+        "max": 0.7
+      },
+      "C": {
+        "min": 0.0,
+        "max": 0.2
+      }
+    },
+    "weeks": [],
+    "summary": {
+      "n_weeks": 0,
+      "within_anchor_weeks": 0,
+      "outside_anchor_weeks": 0
+    }
+  },
+  "summary": {
+    "prod_forward_weeks_completed": 0,
+    "p1_shadow_pass_weeks": 0,
+    "p13_alignment_streak": 0,
+    "p13_gate_ready": false,
+    "gate1_layer_a_started": false,
+    "zone_share_forward_weeks": 0,
+    "zone_share_within_anchor_weeks": 0
+  },
+  "generated_at": "2026-05-25T16:26:18.755519+00:00"
+}

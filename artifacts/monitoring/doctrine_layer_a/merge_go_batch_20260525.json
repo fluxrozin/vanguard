@@ -1,0 +1,48 @@
+{
+  "generated_at": "2026-05-25T12:39:48.655905+00:00",
+  "layer": "B",
+  "method": "gate1_rehearsal_portfolio_audit",
+  "mid4_weeks": [
+    "2026w10",
+    "2026w11",
+    "2026w12",
+    "2026w13"
+  ],
+  "exit_codes": {
+    "gate1_rehearsal": 0
+  },
+  "p1_mid4_shadow": {
+    "weeks": [
+      {
+        "week_label": "2026w10",
+        "status": "PASS",
+        "n_bets_diff_pct": 0.0,
+        "pass": true
+      },
+      {
+        "week_label": "2026w11",
+        "status": "PASS",
+        "n_bets_diff_pct": 0.0,
+        "pass": true
+      },
+      {
+        "week_label": "2026w12",
+        "status": "PASS",
+        "n_bets_diff_pct": 0.0,
+        "pass": true
+      },
+      {
+        "week_label": "2026w13",
+        "status": "PASS",
+        "n_bets_diff_pct": 0.0,
+        "pass": true
+      }
+    ],
+    "pass_weeks": 4,
+    "required_weeks": 4,
+    "pass": true,
+    "rehearsal_json": "artifacts/portfolio_sim_shadow/gate1_rehearsal_20260525/gate1_rehearsal_20260525.json"
+  },
+  "merge_go_ready": true,
+  "note": "9週バッチは run-weekly-shadow-batch ではなく rehearsal 3ストラタで代替"
+}

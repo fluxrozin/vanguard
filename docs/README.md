@@ -76,14 +76,14 @@
 
 Vanguard 正本命名は **Stage1 / Meta / Portfolio** である。Doctrine 資料の Track A/B/C は以下の対応表でのみ使用する。
 
-| Doctrine 側 | Vanguard 正本 | 備考 |
-| ----------- | ------------- | ---- |
-| Layer1（純粋） | Stage1 / Layer1 純粋レーン | |
-| Meta（中継） | Meta（Stage2） | |
-| Decision | Decision 層 | Shadow / 段階配線（Plan §5.5） |
-| Track A / B / C | Stage1 / Meta / Portfolio | **コード・運用 doc では Track 語を使わない** |
-| Track D | — | 不採用（Tenet ii） |
-| rank_ratio | `popularity / n_horses` | Portfolio 観測専用。Layer1 禁止列 |
-| Zone A / B / C | 同名 | 境界 0.25 / 0.60（§10 #2 合議確定） |
+| Doctrine 側     | Vanguard 正本              | 備考                                         |
+| --------------- | -------------------------- | -------------------------------------------- |
+| Layer1（純粋）  | Stage1 / Layer1 純粋レーン |                                              |
+| Meta（中継）    | Meta（Stage2）             |                                              |
+| Decision        | Decision 層                | Shadow / 段階配線（Plan §5.5）               |
+| Track A / B / C | Stage1 / Meta / Portfolio  | **コード・運用 doc では Track 語を使わない** |
+| Track D         | —                          | 不採用（Tenet ii）                           |
+| rank_ratio      | `popularity / n_horses`    | Portfolio 観測専用。Layer1 禁止列            |
+| Zone A / B / C  | 同名                       | 境界 0.25 / 0.60（§10 #2 合議確定）          |
 
 詳細は `work/plan/doctrine-integration-plan.md` §11.4 を参照する。

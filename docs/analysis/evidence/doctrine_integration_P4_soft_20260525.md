@@ -8,21 +8,21 @@ Plan §5.4 Phase 4.B（Soft）の **W0 オフライン Optuna** を 50 trials �
 
 ## 実行条件
 
-| 項目 | 値 |
-| ---- | -- |
+| 項目     | 値                                                                                                                                                             |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | コマンド | `uv run python -m vanguard.analysis.portfolio_optimizer --doctrine-alpha-stage soft --trials 50 --output-root artifacts/portfolio_opt/soft_20260525/ --jobs 4` |
-| 入力 OOF | `artifacts/baseline/oof_predictions_2024_2025.csv` / `2023_2024.csv` |
-| trials | 50 COMPLETE（+4 FAIL 初期 `popularity out of range`、修正後レジューム） |
-| 完了時刻 | 2026-05-25 18:40 |
+| 入力 OOF | `artifacts/baseline/oof_predictions_2024_2025.csv` / `2023_2024.csv`                                                                                           |
+| trials   | 50 COMPLETE（+4 FAIL 初期 `popularity out of range`、修正後レジューム）                                                                                        |
+| 完了時刻 | 2026-05-25 18:40                                                                                                                                               |
 
 ## 成果物
 
-| ファイル | パス |
-| -------- | ---- |
-| trials CSV | `artifacts/portfolio_opt/soft_20260525/portfolio_trials.csv` |
+| ファイル    | パス                                                               |
+| ----------- | ------------------------------------------------------------------ |
+| trials CSV  | `artifacts/portfolio_opt/soft_20260525/portfolio_trials.csv`       |
 | best config | `artifacts/portfolio_opt/soft_20260525/best_portfolio_config.toml` |
-| metrics | `artifacts/portfolio_opt/soft_20260525/portfolio_metrics.csv` |
-| study DB | `artifacts/portfolio_opt/soft_20260525/optuna_study.db` |
+| metrics     | `artifacts/portfolio_opt/soft_20260525/portfolio_metrics.csv`      |
+| study DB    | `artifacts/portfolio_opt/soft_20260525/optuna_study.db`            |
 
 再集計:
 
@@ -33,31 +33,31 @@ uv run task analysis:summarize-doctrine-auto-halt-rehearsal  # 別用途
 
 ## Best trial（#36, doctrine_alpha=0.0）
 
-| 指標 | 2023_2024 | 2024_2025 |
-| ---- | --------- | --------- |
+| 指標              | 2023_2024 | 2024_2025 |
+| ----------------- | --------- | --------- |
 | roi_slippage_3pct | **1.812** | **0.851** |
-| max_drawdown | -0.149 | -0.352 |
-| sharpe | 3.45 | -0.87 |
-| n_bets | 915 | 862 |
-| objective score | **1.196** | — |
+| max_drawdown      | -0.149    | -0.352    |
+| sharpe            | 3.45      | -0.87     |
+| n_bets            | 915       | 862       |
+| objective score   | **1.196** | —         |
 
 ### DOCTRINE_BOUNDS（best trial 生 w）
 
-| 制約 | 閾値 | 値 | 判定 |
-| ---- | ---- | -- | ---- |
-| w_quinella ≥ | 0.10 | 0.186 | OK |
-| w_trio ≥ | 0.10 | 0.137 | OK |
-| w_show ≥ | 0.05 | 0.335 | OK |
-| w_exacta ≤ | 0.30 | 0.062 | OK |
-| w_trifecta ≤ | 0.30 | 0.295 | OK |
-| w_frame_quinella ≤ | 0.20 | 0.198 | OK |
+| 制約               | 閾値 | 値    | 判定 |
+| ------------------ | ---- | ----- | ---- |
+| w_quinella ≥       | 0.10 | 0.186 | OK   |
+| w_trio ≥           | 0.10 | 0.137 | OK   |
+| w_show ≥           | 0.05 | 0.335 | OK   |
+| w_exacta ≤         | 0.30 | 0.062 | OK   |
+| w_trifecta ≤       | 0.30 | 0.295 | OK   |
+| w_frame_quinella ≤ | 0.20 | 0.198 | OK   |
 
 ## Soft（α=0.05）vs Baseline（α=0.0）
 
-| 段階 | trials | best score | best mean roi3* |
-| ---- | ------ | ---------- | --------------- |
-| α=0.0 | 37 | **1.196** | 1.332 |
-| α=0.05 | 13 | -0.421 | 0.824 |
+| 段階   | trials | best score | best mean roi3\* |
+| ------ | ------ | ---------- | ---------------- |
+| α=0.0  | 37     | **1.196**  | 1.332            |
+| α=0.05 | 13     | -0.421     | 0.824            |
 
 \* `(2023_2024_roi3 + 2024_2025_roi3) / 2`
 
@@ -71,13 +71,13 @@ uv run task analysis:summarize-doctrine-auto-halt-rehearsal  # 別用途
 
 ## Gate 1 向け判定
 
-| 条件 | W0 状態 |
-| ---- | ------- |
-| Soft Optuna 完走 | **PASS**（50/50 COMPLETE） |
-| best が DOCTRINE_BOUNDS 充足 | **PASS** |
-| Soft α=0.05 が Baseline を上回る | **未達**（best=α=0.0） |
-| Shadow 4 週採用ゲート PASS | **未着手**（層 A・W1 以降） |
-| `best_portfolio_config.toml` 置換 | **見送り** |
+| 条件                              | W0 状態                     |
+| --------------------------------- | --------------------------- |
+| Soft Optuna 完走                  | **PASS**（50/50 COMPLETE）  |
+| best が DOCTRINE_BOUNDS 充足      | **PASS**                    |
+| Soft α=0.05 が Baseline を上回る  | **未達**（best=α=0.0）      |
+| Shadow 4 週採用ゲート PASS        | **未着手**（層 A・W1 以降） |
+| `best_portfolio_config.toml` 置換 | **見送り**                  |
 
 ## 次アクション
 
