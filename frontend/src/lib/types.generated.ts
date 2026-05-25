@@ -4,2310 +4,2154 @@
  */
 
 export interface paths {
-  "/api/monitoring/weekly/progress": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/monitoring/weekly/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Weekly Progress
+         * @description 週次運用の進捗(progress.json)の要約を返す.
+         *
+         *     CG1 累積件数、直近推奨アクション、ガードレール状態、券種別指標
+         *     (latest_metrics_by_bet_type) を返す。
+         *     entries は省略し、直近の週次サマリは /weekly/latest で取得すること。
+         */
+        get: operations["get_weekly_progress_api_monitoring_weekly_progress_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Get Weekly Progress
-     * @description 週次運用の進捗(progress.json)の要約を返す.
-     *
-     *     CG1 累積件数、直近推奨アクション、ガードレール状態、券種別指標
-     *     (latest_metrics_by_bet_type) を返す。
-     *     entries は省略し、直近の週次サマリは /weekly/latest で取得すること。
-     */
-    get: operations["get_weekly_progress_api_monitoring_weekly_progress_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/monitoring/weekly/recent-actions": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/monitoring/weekly/recent-actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Weekly Recent Actions
+         * @description 週次の推奨アクション推移(直近5週)を返す.
+         */
+        get: operations["get_weekly_recent_actions_api_monitoring_weekly_recent_actions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Get Weekly Recent Actions
-     * @description 週次の推奨アクション推移(直近5週)を返す.
-     */
-    get: operations["get_weekly_recent_actions_api_monitoring_weekly_recent_actions_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/monitoring/weekly/rolling-history": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/monitoring/weekly/rolling-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Weekly Rolling History
+         * @description ローリング安定性のカード値と過去8週系列を返す.
+         */
+        get: operations["get_weekly_rolling_history_api_monitoring_weekly_rolling_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Get Weekly Rolling History
-     * @description ローリング安定性のカード値と過去8週系列を返す.
-     */
-    get: operations["get_weekly_rolling_history_api_monitoring_weekly_rolling_history_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/monitoring/weekly/latest": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/monitoring/weekly/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Weekly Latest
+         * @description 最新週の週次サマリ({week_label}.json)を返す.
+         *
+         *     progress.json の entries から最新の week_label を特定し、
+         *     対応する {week_label}.json を読み込む. 該当ファイルが無い場合は progress の
+         *     最新エントリ情報のみ返す.
+         */
+        get: operations["get_weekly_latest_api_monitoring_weekly_latest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Get Weekly Latest
-     * @description 最新週の週次サマリ({week_label}.json)を返す.
-     *
-     *     progress.json の entries から最新の week_label を特定し、
-     *     対応する {week_label}.json を読み込む. 該当ファイルが無い場合は progress の
-     *     最新エントリ情報のみ返す.
-     */
-    get: operations["get_weekly_latest_api_monitoring_weekly_latest_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/races/dates": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/races/dates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Race Dates
+         * @description 開催日一覧を返す.
+         */
+        get: operations["list_race_dates_api_races_dates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * List Race Dates
-     * @description 開催日一覧を返す.
-     */
-    get: operations["list_race_dates_api_races_dates_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/races": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/races": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Races
+         * @description 指定日のレース一覧を返す.
+         */
+        get: operations["list_races_api_races_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * List Races
-     * @description 指定日のレース一覧を返す.
-     */
-    get: operations["list_races_api_races_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/races/{race_id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/races/{race_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Race
+         * @description レース詳細 (出馬表付き) を返す.
+         */
+        get: operations["get_race_api_races__race_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Get Race
-     * @description レース詳細 (出馬表付き) を返す.
-     */
-    get: operations["get_race_api_races__race_id__get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/predictions/single-race-options": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/predictions/single-race-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Single Race Option Presets
+         * @description 単体レース最適化モードのプリセット一覧を取得する.
+         */
+        get: operations["fetch_single_race_option_presets_api_predictions_single_race_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Fetch Single Race Option Presets
-     * @description 単体レース最適化モードのプリセット一覧を取得する.
-     */
-    get: operations["fetch_single_race_option_presets_api_predictions_single_race_options_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/predictions/single-race-ui-overrides": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/predictions/single-race-ui-overrides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Single Race Ui Overrides
+         * @description 単体レース UI 用の保存済みプリセット (JSON) を取得する.
+         */
+        get: operations["fetch_single_race_ui_overrides_api_predictions_single_race_ui_overrides_get"];
+        /**
+         * Put Single Race Ui Overrides
+         * @description 単体レース UI 用プリセットを JSON に保存する.
+         */
+        put: operations["put_single_race_ui_overrides_api_predictions_single_race_ui_overrides_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Fetch Single Race Ui Overrides
-     * @description 単体レース UI 用の保存済みプリセット (JSON) を取得する.
-     */
-    get: operations["fetch_single_race_ui_overrides_api_predictions_single_race_ui_overrides_get"];
-    /**
-     * Put Single Race Ui Overrides
-     * @description 単体レース UI 用プリセットを JSON に保存する.
-     */
-    put: operations["put_single_race_ui_overrides_api_predictions_single_race_ui_overrides_put"];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/races/{race_id}/refresh": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/races/{race_id}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Race
+         * @description 対象レースの最新データを再同期する.
+         */
+        post: operations["refresh_race_api_races__race_id__refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Refresh Race
-     * @description 対象レースの最新データを再同期する.
-     */
-    post: operations["refresh_race_api_races__race_id__refresh_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/races/{race_id}/predict": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/races/{race_id}/predict": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Predict Race
+         * @description 対象レースの予測ジョブを起動する.
+         */
+        post: operations["predict_race_api_races__race_id__predict_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Predict Race
-     * @description 対象レースの予測ジョブを起動する.
-     */
-    post: operations["predict_race_api_races__race_id__predict_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/jobs/{job_id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Job Status
+         * @description ジョブ状態を取得する.
+         */
+        get: operations["fetch_job_status_api_jobs__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Fetch Job Status
-     * @description ジョブ状態を取得する.
-     */
-    get: operations["fetch_job_status_api_jobs__job_id__get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/races/{race_id}/prediction/latest": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/races/{race_id}/prediction/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Latest Prediction
+         * @description 対象レースの直近予測結果を取得する.
+         */
+        get: operations["fetch_latest_prediction_api_races__race_id__prediction_latest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Fetch Latest Prediction
-     * @description 対象レースの直近予測結果を取得する.
-     */
-    get: operations["fetch_latest_prediction_api_races__race_id__prediction_latest_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/races/{race_id}/prediction/snapshots": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/races/{race_id}/prediction/snapshots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Prediction Snapshots
+         * @description ディスク保存済みの予測スナップショット一覧を返す (新しい順).
+         */
+        get: operations["fetch_prediction_snapshots_api_races__race_id__prediction_snapshots_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Fetch Prediction Snapshots
-     * @description ディスク保存済みの予測スナップショット一覧を返す (新しい順).
-     */
-    get: operations["fetch_prediction_snapshots_api_races__race_id__prediction_snapshots_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/races/{race_id}/prediction/{prediction_version}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/races/{race_id}/prediction/{prediction_version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Prediction By Version
+         * @description 対象レースの指定バージョン予測結果を取得する.
+         */
+        get: operations["fetch_prediction_by_version_api_races__race_id__prediction__prediction_version__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Fetch Prediction By Version
-     * @description 対象レースの指定バージョン予測結果を取得する.
-     */
-    get: operations["fetch_prediction_by_version_api_races__race_id__prediction__prediction_version__get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/races/{race_id}/prediction/{prediction_version}/evaluation": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/races/{race_id}/prediction/{prediction_version}/evaluation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Stored Prediction Evaluation
+         * @description ディスク保存済みの評価結果を返す (未保存時は 404).
+         */
+        get: operations["fetch_stored_prediction_evaluation_api_races__race_id__prediction__prediction_version__evaluation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Fetch Stored Prediction Evaluation
-     * @description ディスク保存済みの評価結果を返す (未保存時は 404).
-     */
-    get: operations["fetch_stored_prediction_evaluation_api_races__race_id__prediction__prediction_version__evaluation_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/races/{race_id}/prediction/evaluate": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/races/{race_id}/prediction/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Evaluate Prediction Endpoint
+         * @description 保存済み BET 予測の購入候補を確定払戻と突合せし回収率等を返す.
+         */
+        post: operations["evaluate_prediction_endpoint_api_races__race_id__prediction_evaluate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Evaluate Prediction Endpoint
-     * @description 保存済み BET 予測の購入候補を確定払戻と突合せし回収率等を返す.
-     */
-    post: operations["evaluate_prediction_endpoint_api_races__race_id__prediction_evaluate_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/portfolio/mutation/preview": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/portfolio/mutation/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Portfolio Mutation Preview
+         * @description パラメータ変更の影響プレビューを計算する.
+         */
+        post: operations["post_portfolio_mutation_preview_api_portfolio_mutation_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Post Portfolio Mutation Preview
-     * @description パラメータ変更の影響プレビューを計算する.
-     */
-    post: operations["post_portfolio_mutation_preview_api_portfolio_mutation_preview_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/portfolio/mutation/commit": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/portfolio/mutation/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Portfolio Mutation Commit
+         * @description preview_hash 検証後に mutation を確定する.
+         */
+        post: operations["post_portfolio_mutation_commit_api_portfolio_mutation_commit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Post Portfolio Mutation Commit
-     * @description preview_hash 検証後に mutation を確定する.
-     */
-    post: operations["post_portfolio_mutation_commit_api_portfolio_mutation_commit_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/play/sessions": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/play/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Play Session
+         * @description PLAY セッションを開始する.
+         */
+        post: operations["start_play_session_api_play_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Start Play Session
-     * @description PLAY セッションを開始する.
-     */
-    post: operations["start_play_session_api_play_sessions_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/play/sessions/{session_id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/play/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Play Session
+         * @description PLAY セッション状態を取得する.
+         */
+        get: operations["fetch_play_session_api_play_sessions__session_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Fetch Play Session
-     * @description PLAY セッション状態を取得する.
-     */
-    get: operations["fetch_play_session_api_play_sessions__session_id__get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    /**
-     * AdoptionGateRelation
-     * @description 採用ゲート閾値との関係.
-     */
-    AdoptionGateRelation: {
-      /**
-       * Roi Proxy Corrected Min
-       * @default 1
-       */
-      roi_proxy_corrected_min: number;
-      /**
-       * Max Drawdown Min
-       * @default -0.2
-       */
-      max_drawdown_min: number;
-      /**
-       * Max Drawdown Composite Min
-       * @default -0.3
-       */
-      max_drawdown_composite_min: number;
-      /**
-       * N Bets Min
-       * @default 150
-       */
-      n_bets_min: number;
-      /**
-       * Current Max Drawdown
-       * @description 直近週次の max_drawdown (参考)
-       */
-      current_max_drawdown?: number | null;
-      /**
-       * Dd Headroom Jpy
-       * @description 1 レース上限増加が DD 余地を圧迫しないかの参考指標
-       */
-      dd_headroom_jpy?: number | null;
-      /**
-       * Within Adoption Gate
-       * @description 直近週次が採用ゲート PASS か
-       */
-      within_adoption_gate?: boolean | null;
+    schemas: {
+        /**
+         * AdoptionGateRelation
+         * @description 採用ゲート閾値との関係.
+         */
+        AdoptionGateRelation: {
+            /**
+             * Roi Proxy Corrected Min
+             * @default 1
+             */
+            roi_proxy_corrected_min: number;
+            /**
+             * Max Drawdown Min
+             * @default -0.2
+             */
+            max_drawdown_min: number;
+            /**
+             * Max Drawdown Composite Min
+             * @default -0.3
+             */
+            max_drawdown_composite_min: number;
+            /**
+             * N Bets Min
+             * @default 150
+             */
+            n_bets_min: number;
+            /**
+             * Current Max Drawdown
+             * @description 直近週次の max_drawdown (参考)
+             */
+            current_max_drawdown?: number | null;
+            /**
+             * Dd Headroom Jpy
+             * @description 1 レース上限増加が DD 余地を圧迫しないかの参考指標
+             */
+            dd_headroom_jpy?: number | null;
+            /**
+             * Within Adoption Gate
+             * @description 直近週次が採用ゲート PASS か
+             */
+            within_adoption_gate?: boolean | null;
+        };
+        /**
+         * ApiErrorDetail
+         * @description 統一エラー形式.
+         */
+        ApiErrorDetail: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Details */
+            details?: {
+                [key: string]: string | number | boolean | null;
+            };
+        };
+        /**
+         * EvaluatePredictionRequest
+         * @description 評価モード API のリクエスト.
+         */
+        EvaluatePredictionRequest: {
+            /**
+             * Prediction Version
+             * @description 評価対象の prediction_version。省略時は直近予測
+             */
+            prediction_version?: string | null;
+        };
+        /**
+         * EvaluatedTicketResult
+         * @description 評価モード: 1 枚の購入候補に対する払戻突合せ結果.
+         */
+        EvaluatedTicketResult: {
+            /**
+             * Ticket Index
+             * @description 予測レスポンス tickets 配列上のインデックス
+             */
+            ticket_index: number;
+            /**
+             * Bet Type
+             * @enum {string}
+             */
+            bet_type: "win" | "show" | "wide" | "frame_quinella" | "quinella" | "exacta" | "trio" | "trifecta";
+            /** Horse Number */
+            horse_number: number;
+            /** Horse Number 2 */
+            horse_number_2?: number | null;
+            /** Horse Number 3 */
+            horse_number_3?: number | null;
+            /**
+             * Recommended Bet Unit
+             * @description 評価に用いた投資額(円)
+             */
+            recommended_bet_unit: number;
+            /**
+             * Is Hit
+             * @description 的中したか
+             */
+            is_hit: boolean;
+            /**
+             * Payout Amount Per 100
+             * @description 100 円あたり払戻金額(JRA 形式)。不的中時は 0
+             */
+            payout_amount_per_100: number;
+            /**
+             * Return Jpy
+             * @description 払戻金合計(円・切り捨て)
+             */
+            return_jpy: number;
+            /**
+             * Profit Jpy
+             * @description 損益(円)=払戻-投資
+             */
+            profit_jpy: number;
+        };
+        /**
+         * EvaluationResultPlace
+         * @description 評価 UI 向け: 確定着順 1〜3 位(参考表示).
+         */
+        EvaluationResultPlace: {
+            /**
+             * Finish Position
+             * @description 着順
+             */
+            finish_position: number;
+            /**
+             * Horse Number
+             * @description 馬番
+             */
+            horse_number: number;
+            /**
+             * Horse Name
+             * @description 馬名
+             * @default
+             */
+            horse_name: string;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * JobStatusResponse
+         * @description ジョブ状態レスポンス.
+         */
+        JobStatusResponse: {
+            /** Job Id */
+            job_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "succeeded" | "failed" | "canceled";
+            /** Progress Pct */
+            progress_pct: number;
+            /** Race Id */
+            race_id: string;
+            /** Started At */
+            started_at?: string | null;
+            /** Finished At */
+            finished_at?: string | null;
+            result?: components["schemas"]["PredictionResultPayload"] | null;
+            error?: components["schemas"]["ApiErrorDetail"] | null;
+        };
+        /**
+         * LatestPredictionResponse
+         * @description 直近予測の取得レスポンス.
+         */
+        LatestPredictionResponse: {
+            /** Race Id */
+            race_id: string;
+            /** Prediction Version */
+            prediction_version: string;
+            /** Generated At */
+            generated_at: string;
+            /** Data Version */
+            data_version: string;
+            /** Snapshot At */
+            snapshot_at: string;
+            /** Fallback Used */
+            fallback_used: boolean;
+            realtime_ml_diagnostics?: components["schemas"]["RealtimeMlDiagnostics"];
+            /** Computed Minutes Before */
+            computed_minutes_before?: number | null;
+            /** Applied Minutes Before */
+            applied_minutes_before?: number | null;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "BET" | "NO_BET" | "ERROR";
+            /** No Bet Reason Code */
+            no_bet_reason_code?: ("EV_BELOW_THRESHOLD" | "ODDS_UNAVAILABLE" | "EMPTY_ENTRIES" | "WIN_EV_BELOW_THRESHOLD" | "SHOW_EV_BELOW_THRESHOLD" | "WIDE_EV_BELOW_THRESHOLD" | "FRAME_QUINELLA_EV_BELOW_THRESHOLD" | "QUINELLA_EV_BELOW_THRESHOLD" | "EXACTA_EV_BELOW_THRESHOLD" | "TRIO_EV_BELOW_THRESHOLD" | "TRIFECTA_EV_BELOW_THRESHOLD" | "FALLBACK_CIRCUIT_OPEN" | "RACE_TYPE_SKIP" | "ALLOCATION_ZERO" | "DECISION_SCORE_BELOW_THRESHOLD" | "MIN_CONFIDENCE_GAP" | "DAILY_BUDGET_LIMIT" | "NO_CANDIDATE" | "ODDS_DROP_SKIP" | "ODDS_VOLATILITY_SKIP" | "FEATURE_MISSING_SKIP" | "SINGLE_RACE_PROFIT_GATE" | "SINGLE_RACE_TICKET_GATE" | "SINGLE_RACE_P10_GATE" | "SINGLE_RACE_CONCENTRATION_GATE") | null;
+            /** No Bet Reason Label */
+            no_bet_reason_label?: string | null;
+            /** No Bet Next Action */
+            no_bet_next_action?: string | null;
+            /** No Bet Reason Code By Bet Type */
+            no_bet_reason_code_by_bet_type?: {
+                [key: string]: "EV_BELOW_THRESHOLD" | "ODDS_UNAVAILABLE" | "EMPTY_ENTRIES" | "WIN_EV_BELOW_THRESHOLD" | "SHOW_EV_BELOW_THRESHOLD" | "WIDE_EV_BELOW_THRESHOLD" | "FRAME_QUINELLA_EV_BELOW_THRESHOLD" | "QUINELLA_EV_BELOW_THRESHOLD" | "EXACTA_EV_BELOW_THRESHOLD" | "TRIO_EV_BELOW_THRESHOLD" | "TRIFECTA_EV_BELOW_THRESHOLD" | "FALLBACK_CIRCUIT_OPEN" | "RACE_TYPE_SKIP" | "ALLOCATION_ZERO" | "DECISION_SCORE_BELOW_THRESHOLD" | "MIN_CONFIDENCE_GAP" | "DAILY_BUDGET_LIMIT" | "NO_CANDIDATE" | "ODDS_DROP_SKIP" | "ODDS_VOLATILITY_SKIP" | "FEATURE_MISSING_SKIP" | "SINGLE_RACE_PROFIT_GATE" | "SINGLE_RACE_TICKET_GATE" | "SINGLE_RACE_P10_GATE" | "SINGLE_RACE_CONCENTRATION_GATE";
+            } | null;
+            /** No Bet Reason Label By Bet Type */
+            no_bet_reason_label_by_bet_type?: {
+                [key: string]: string;
+            } | null;
+            /** No Bet Next Action By Bet Type */
+            no_bet_next_action_by_bet_type?: {
+                [key: string]: string;
+            } | null;
+            /** No Bet Status By Bet Type */
+            no_bet_status_by_bet_type?: {
+                [key: string]: "warn" | "stop";
+            } | null;
+            /** No Bet Reason */
+            no_bet_reason?: string | null;
+            /** Tickets */
+            tickets: components["schemas"]["PredictionTicket"][];
+            /** Reference Tickets */
+            reference_tickets?: components["schemas"]["PredictionTicket"][] | null;
+            strategy_summary: components["schemas"]["PredictionStrategySummary"];
+            /**
+             * Bet Recommendation Score
+             * @description レース単位のBET推奨の総合スコア(100点満点・整数)。Plackett-Luce 着順のモンテカルロに用いる勝率は、リアルタイムMLで候補を生成した場合はML出力をレース内で正規化した周辺勝率、それ以外は出馬表オッズの逆数正規化である。同一レース内の結合構造に沿って合計損益の平均・標準偏差と少なくとも1枚的中確率を推定して正規化・重み付き合成する。単勝のみかつ馬番が互いに異なるときは的中確率を排他的和 min(1,sum p) で厳密化する。勝率が使えないときは券間独立近似にフォールバックする。見送り等は0。フォールバック経由時は内部スケールを1段下げて控えめに補正する
+             * @default 0
+             */
+            bet_recommendation_score: number;
+            /**
+             * Bet Recommendation Stars
+             * @description bet_recommendation_score を20点幅で量子化した表示用の強さ(1〜5)。見送り等は0。API ではスコアと整合するようサーバーが設定する
+             * @default 0
+             */
+            bet_recommendation_stars: number;
+            /**
+             * Single Race Preset
+             * @description 単体レース最適化実行時の UI プリセット。long_horizon または旧データ時は null
+             */
+            single_race_preset?: ("conservative" | "standard" | "diversify" | "aggressive" | "gamble") | null;
+            /** @description 単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null */
+            single_race_applied_options?: components["schemas"]["SingleRaceOptionPreset"] | null;
+            /**
+             * Session Mode
+             * @description 本格モード (pro) または遊びモード (play)
+             * @default pro
+             * @enum {string}
+             */
+            session_mode: "pro" | "play";
+            /**
+             * Play Session Id
+             * @description PLAY セッション ID (play 時のみ)
+             */
+            play_session_id?: string | null;
+            /**
+             * Pro Race Tactic
+             * @description PRO 1 レース戦術プリセット (v3.0)
+             */
+            pro_race_tactic?: ("conservative" | "standard" | "diversify" | "aggressive" | "gamble") | null;
+        };
+        /**
+         * PlaySessionRecord
+         * @description PLAY mode セッション状態.
+         */
+        PlaySessionRecord: {
+            /** Session Id */
+            session_id: string;
+            /** Initial Budget Jpy */
+            initial_budget_jpy: number;
+            /** Remaining Budget Jpy */
+            remaining_budget_jpy: number;
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
+            /**
+             * Session Mode
+             * @default play
+             * @constant
+             */
+            session_mode: "play";
+        };
+        /**
+         * PlaySessionStartRequest
+         * @description PLAY セッション開始リクエスト.
+         */
+        PlaySessionStartRequest: {
+            /**
+             * Initial Budget Jpy
+             * @description 今日の遊び予算 (円)
+             */
+            initial_budget_jpy: number;
+        };
+        /**
+         * PortfolioMutationCommitRequest
+         * @description mutation 確定リクエスト.
+         */
+        PortfolioMutationCommitRequest: {
+            /** Preview Hash */
+            preview_hash: string;
+            /**
+             * Mutation Kind
+             * @enum {string}
+             */
+            mutation_kind: "parameter_change" | "bankroll_adjustment" | "temporary_guardrail";
+        };
+        /**
+         * PortfolioMutationCommitResponse
+         * @description mutation 確定応答.
+         */
+        PortfolioMutationCommitResponse: {
+            /** Preview Hash */
+            preview_hash: string;
+            /**
+             * Mutation Kind
+             * @enum {string}
+             */
+            mutation_kind: "parameter_change" | "bankroll_adjustment" | "temporary_guardrail";
+            /** Applied At */
+            applied_at: string;
+            /** Runtime Override Path */
+            runtime_override_path: string;
+        };
+        /**
+         * PortfolioMutationPreviewRequest
+         * @description 影響プレビュー入力.
+         */
+        PortfolioMutationPreviewRequest: {
+            /**
+             * Mutation Kind
+             * @enum {string}
+             */
+            mutation_kind: "parameter_change" | "bankroll_adjustment" | "temporary_guardrail";
+            /** Max Bet Per Race */
+            max_bet_per_race?: number | null;
+            /** Max Bet Per Day */
+            max_bet_per_day?: number | null;
+            /** Kelly Bankroll */
+            kelly_bankroll?: number | null;
+            /**
+             * Bankroll Delta Jpy
+             * @description 入金 (+) / 出金 (-)
+             */
+            bankroll_delta_jpy?: number | null;
+            /**
+             * Bet Size Scale
+             * @description 一時調整乗数
+             */
+            bet_size_scale?: number | null;
+            /**
+             * Temporary Until
+             * @description 一時調整の期限 (必須: temporary_guardrail)
+             */
+            temporary_until?: string | null;
+        };
+        /**
+         * PortfolioMutationPreviewResponse
+         * @description 影響プレビュー応答 (必須開示 3 項目).
+         */
+        PortfolioMutationPreviewResponse: {
+            /** Preview Hash */
+            preview_hash: string;
+            /**
+             * Mutation Kind
+             * @enum {string}
+             */
+            mutation_kind: "parameter_change" | "bankroll_adjustment" | "temporary_guardrail";
+            /** Max Bet Per Race Before Jpy */
+            max_bet_per_race_before_jpy: number;
+            /** Max Bet Per Race After Jpy */
+            max_bet_per_race_after_jpy: number;
+            /** Max Bet Per Race Delta Jpy */
+            max_bet_per_race_delta_jpy: number;
+            /** Max Bet Per Race Delta Pct */
+            max_bet_per_race_delta_pct: number;
+            /** Past 4 Week Avg Stake Before Jpy */
+            past_4_week_avg_stake_before_jpy: number | null;
+            /** Past 4 Week Avg Stake After Jpy */
+            past_4_week_avg_stake_after_jpy: number | null;
+            adoption_gate: components["schemas"]["AdoptionGateRelation"];
+            /** Expires At */
+            expires_at: string;
+        };
+        /**
+         * PredictRaceAccepted
+         * @description 予測ジョブ起動レスポンス.
+         */
+        PredictRaceAccepted: {
+            /** Job Id */
+            job_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running";
+            /** Race Id */
+            race_id: string;
+            /** Data Version */
+            data_version: string;
+            /** Snapshot At */
+            snapshot_at: string;
+            /** Fallback Used */
+            fallback_used: boolean;
+        };
+        /**
+         * PredictRaceRequest
+         * @description 予測ジョブ起動リクエスト.
+         */
+        PredictRaceRequest: {
+            /**
+             * Use Latest Data
+             * @default true
+             */
+            use_latest_data: boolean;
+            /**
+             * Allow Fallback
+             * @default true
+             */
+            allow_fallback: boolean;
+            /**
+             * Session Mode
+             * @description 本格モード (pro) または遊びモード (play)
+             * @default pro
+             * @enum {string}
+             */
+            session_mode: "pro" | "play";
+            /**
+             * Play Session Id
+             * @description session_mode=play 時に必須。POST /api/play/sessions で発行
+             */
+            play_session_id?: string | null;
+            /**
+             * Strategy Mode
+             * @default long_horizon
+             * @enum {string}
+             */
+            strategy_mode: "long_horizon" | "single_race_opt";
+            /**
+             * Pro Race Tactic
+             * @description PRO 1 レース戦術プリセット (v3.0)。指定時 single_race_preset に写し single_race_opt にする
+             */
+            pro_race_tactic?: ("conservative" | "standard" | "diversify" | "aggressive" | "gamble") | null;
+            single_race_overrides?: components["schemas"]["SingleRaceOverrides"] | null;
+            /**
+             * Single Race Preset
+             * @description 単体レース最適化時に UI で選んでいたプリセット鍵 (スナップショット保存・復元用)
+             */
+            single_race_preset?: ("conservative" | "standard" | "diversify" | "aggressive" | "gamble") | null;
+            /** Idempotency Key */
+            idempotency_key?: string | null;
+        };
+        /**
+         * PredictionEvaluationResponse
+         * @description 評価モード API のレスポンス.
+         */
+        PredictionEvaluationResponse: {
+            /** Race Id */
+            race_id: string;
+            /** Prediction Version */
+            prediction_version: string;
+            /** Total Stake Jpy */
+            total_stake_jpy: number;
+            /** Total Return Jpy */
+            total_return_jpy: number;
+            /** Total Profit Jpy */
+            total_profit_jpy: number;
+            /**
+             * Recovery Rate
+             * @description 回収率=total_return_jpy/total_stake_jpy。投資 0 のとき 0
+             */
+            recovery_rate: number;
+            /**
+             * Result Places
+             * @description 確定着順 1〜3 位(参考)。DB 未取得時は空
+             */
+            result_places?: components["schemas"]["EvaluationResultPlace"][];
+            /** Tickets */
+            tickets: components["schemas"]["EvaluatedTicketResult"][];
+        };
+        /**
+         * PredictionResultPayload
+         * @description ジョブ成功時の予測結果.
+         */
+        PredictionResultPayload: {
+            /** Race Id */
+            race_id: string;
+            /** Prediction Version */
+            prediction_version: string;
+            /** Generated At */
+            generated_at: string;
+            /** Data Version */
+            data_version: string;
+            /** Snapshot At */
+            snapshot_at: string;
+            /** Fallback Used */
+            fallback_used: boolean;
+            realtime_ml_diagnostics?: components["schemas"]["RealtimeMlDiagnostics"];
+            /** Computed Minutes Before */
+            computed_minutes_before?: number | null;
+            /** Applied Minutes Before */
+            applied_minutes_before?: number | null;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "BET" | "NO_BET" | "ERROR";
+            /** No Bet Reason Code */
+            no_bet_reason_code?: ("EV_BELOW_THRESHOLD" | "ODDS_UNAVAILABLE" | "EMPTY_ENTRIES" | "WIN_EV_BELOW_THRESHOLD" | "SHOW_EV_BELOW_THRESHOLD" | "WIDE_EV_BELOW_THRESHOLD" | "FRAME_QUINELLA_EV_BELOW_THRESHOLD" | "QUINELLA_EV_BELOW_THRESHOLD" | "EXACTA_EV_BELOW_THRESHOLD" | "TRIO_EV_BELOW_THRESHOLD" | "TRIFECTA_EV_BELOW_THRESHOLD" | "FALLBACK_CIRCUIT_OPEN" | "RACE_TYPE_SKIP" | "ALLOCATION_ZERO" | "DECISION_SCORE_BELOW_THRESHOLD" | "MIN_CONFIDENCE_GAP" | "DAILY_BUDGET_LIMIT" | "NO_CANDIDATE" | "ODDS_DROP_SKIP" | "ODDS_VOLATILITY_SKIP" | "FEATURE_MISSING_SKIP" | "SINGLE_RACE_PROFIT_GATE" | "SINGLE_RACE_TICKET_GATE" | "SINGLE_RACE_P10_GATE" | "SINGLE_RACE_CONCENTRATION_GATE") | null;
+            /** No Bet Reason Label */
+            no_bet_reason_label?: string | null;
+            /** No Bet Next Action */
+            no_bet_next_action?: string | null;
+            /** No Bet Reason Code By Bet Type */
+            no_bet_reason_code_by_bet_type?: {
+                [key: string]: "EV_BELOW_THRESHOLD" | "ODDS_UNAVAILABLE" | "EMPTY_ENTRIES" | "WIN_EV_BELOW_THRESHOLD" | "SHOW_EV_BELOW_THRESHOLD" | "WIDE_EV_BELOW_THRESHOLD" | "FRAME_QUINELLA_EV_BELOW_THRESHOLD" | "QUINELLA_EV_BELOW_THRESHOLD" | "EXACTA_EV_BELOW_THRESHOLD" | "TRIO_EV_BELOW_THRESHOLD" | "TRIFECTA_EV_BELOW_THRESHOLD" | "FALLBACK_CIRCUIT_OPEN" | "RACE_TYPE_SKIP" | "ALLOCATION_ZERO" | "DECISION_SCORE_BELOW_THRESHOLD" | "MIN_CONFIDENCE_GAP" | "DAILY_BUDGET_LIMIT" | "NO_CANDIDATE" | "ODDS_DROP_SKIP" | "ODDS_VOLATILITY_SKIP" | "FEATURE_MISSING_SKIP" | "SINGLE_RACE_PROFIT_GATE" | "SINGLE_RACE_TICKET_GATE" | "SINGLE_RACE_P10_GATE" | "SINGLE_RACE_CONCENTRATION_GATE";
+            } | null;
+            /** No Bet Reason Label By Bet Type */
+            no_bet_reason_label_by_bet_type?: {
+                [key: string]: string;
+            } | null;
+            /** No Bet Next Action By Bet Type */
+            no_bet_next_action_by_bet_type?: {
+                [key: string]: string;
+            } | null;
+            /** No Bet Status By Bet Type */
+            no_bet_status_by_bet_type?: {
+                [key: string]: "warn" | "stop";
+            } | null;
+            /** No Bet Reason */
+            no_bet_reason?: string | null;
+            /** Tickets */
+            tickets: components["schemas"]["PredictionTicket"][];
+            /** Reference Tickets */
+            reference_tickets?: components["schemas"]["PredictionTicket"][] | null;
+            strategy_summary: components["schemas"]["PredictionStrategySummary"];
+            /**
+             * Bet Recommendation Score
+             * @description レース単位のBET推奨の総合スコア(100点満点・整数)。Plackett-Luce 着順のモンテカルロに用いる勝率は、リアルタイムMLで候補を生成した場合はML出力をレース内で正規化した周辺勝率、それ以外は出馬表オッズの逆数正規化である。同一レース内の結合構造に沿って合計損益の平均・標準偏差と少なくとも1枚的中確率を推定して正規化・重み付き合成する。単勝のみかつ馬番が互いに異なるときは的中確率を排他的和 min(1,sum p) で厳密化する。勝率が使えないときは券間独立近似にフォールバックする。見送り等は0。フォールバック経由時は内部スケールを1段下げて控えめに補正する
+             * @default 0
+             */
+            bet_recommendation_score: number;
+            /**
+             * Bet Recommendation Stars
+             * @description bet_recommendation_score を20点幅で量子化した表示用の強さ(1〜5)。見送り等は0。API ではスコアと整合するようサーバーが設定する
+             * @default 0
+             */
+            bet_recommendation_stars: number;
+            /**
+             * Single Race Preset
+             * @description 単体レース最適化実行時の UI プリセット。long_horizon または未送信時は null
+             */
+            single_race_preset?: ("conservative" | "standard" | "diversify" | "aggressive" | "gamble") | null;
+            /** @description 単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null */
+            single_race_applied_options?: components["schemas"]["SingleRaceOptionPreset"] | null;
+            /**
+             * Session Mode
+             * @description 本格モード (pro) または遊びモード (play)
+             * @default pro
+             * @enum {string}
+             */
+            session_mode: "pro" | "play";
+            /**
+             * Play Session Id
+             * @description PLAY セッション ID (play 時のみ)
+             */
+            play_session_id?: string | null;
+            /**
+             * Pro Race Tactic
+             * @description PRO 1 レース戦術プリセット (v3.0)
+             */
+            pro_race_tactic?: ("conservative" | "standard" | "diversify" | "aggressive" | "gamble") | null;
+        };
+        /**
+         * PredictionSnapshotListItem
+         * @description ディスク保存済み予測スナップショット一覧の1行.
+         */
+        PredictionSnapshotListItem: {
+            /** Prediction Version */
+            prediction_version: string;
+            /** Generated At */
+            generated_at: string;
+            /** Snapshot At */
+            snapshot_at: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "BET" | "NO_BET" | "ERROR";
+            /**
+             * Strategy Mode
+             * @enum {string}
+             */
+            strategy_mode: "long_horizon" | "single_race_opt";
+            /** Single Race Preset */
+            single_race_preset?: ("conservative" | "standard" | "diversify" | "aggressive" | "gamble") | null;
+        };
+        /**
+         * PredictionStrategySummary
+         * @description 予測戦略サマリー.
+         */
+        PredictionStrategySummary: {
+            /** Strategy Name */
+            strategy_name: string;
+            /**
+             * Strategy Mode
+             * @default long_horizon
+             * @enum {string}
+             */
+            strategy_mode: "long_horizon" | "single_race_opt";
+            /**
+             * Objective Name
+             * @default long_horizon_survivability
+             */
+            objective_name: string;
+            /** Objective Score */
+            objective_score?: number | null;
+            /** N Tickets */
+            n_tickets: number;
+            /** Total Recommended Bet */
+            total_recommended_bet: number;
+            /**
+             * Budget Per Race
+             * @description レース当たり予算上限(円)
+             */
+            budget_per_race: number;
+            /**
+             * Budget Per Day
+             * @description 日次予算上限(円)
+             */
+            budget_per_day: number;
+            /** Caution Message */
+            caution_message: string;
+            /** Source Path */
+            source_path?: string | null;
+            /**
+             * Grade Special Target
+             * @default false
+             */
+            grade_special_target: boolean;
+            /**
+             * Grade Special Applied
+             * @default false
+             */
+            grade_special_applied: boolean;
+            /** Grade Special Reason */
+            grade_special_reason?: string | null;
+        };
+        /**
+         * PredictionTicket
+         * @description 購入候補チケット.
+         */
+        PredictionTicket: {
+            /** Race Id */
+            race_id: string;
+            /** Horse Number */
+            horse_number: number;
+            /** Horse Name */
+            horse_name: string;
+            /**
+             * Horse Number 2
+             * @description 組み合わせ券の2頭目(通常は馬番。`bet_type=frame_quinella` のとき枠番)
+             */
+            horse_number_2?: number | null;
+            /**
+             * Horse Name 2
+             * @description 組み合わせ券の2頭目馬名
+             */
+            horse_name_2?: string | null;
+            /**
+             * Horse Number 3
+             * @description 三連系の3頭目馬番
+             */
+            horse_number_3?: number | null;
+            /**
+             * Horse Name 3
+             * @description 三連系の3頭目馬名
+             */
+            horse_name_3?: string | null;
+            /**
+             * Bet Type
+             * @default win
+             * @enum {string}
+             */
+            bet_type: "win" | "show" | "wide" | "frame_quinella" | "quinella" | "exacta" | "trio" | "trifecta";
+            /** Confidence */
+            confidence: number;
+            /**
+             * Expected Return Index
+             * @description 相対期待値指標
+             */
+            expected_return_index: number;
+            /**
+             * Recommended Bet Unit
+             * @description 推奨投資額(円)
+             */
+            recommended_bet_unit: number;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+        };
+        /**
+         * RaceDate
+         * @description 開催日.
+         */
+        RaceDate: {
+            /**
+             * Race Date
+             * Format: date
+             */
+            race_date: string;
+        };
+        /**
+         * RaceDetail
+         * @description レース詳細 + 出馬表.
+         */
+        RaceDetail: {
+            /** Race Id */
+            race_id: string;
+            /** Race Name */
+            race_name: string;
+            /** Race Number */
+            race_number: number;
+            /**
+             * Race Date
+             * Format: date
+             */
+            race_date: string;
+            /**
+             * Start Time
+             * @default --:--
+             */
+            start_time: string;
+            /**
+             * Round Number
+             * @description 開催回 (races.round_number)
+             */
+            round_number?: number | null;
+            /**
+             * Day Number
+             * @description 開催日目 (races.day_number)
+             */
+            day_number?: number | null;
+            /** Course Name */
+            course_name: string;
+            /** Track Type */
+            track_type: string;
+            /** Distance */
+            distance: number;
+            /** Track Condition */
+            track_condition: string;
+            /** Weather */
+            weather: string;
+            /**
+             * Grade
+             * @default
+             */
+            grade: string;
+            /** Starter Count */
+            starter_count: number;
+            /**
+             * Data Division
+             * @description 代表データ区分 (race_entries から先勝ち。一覧の番号バッジ色に使用)
+             */
+            data_division?: string | null;
+            /** Entries */
+            entries: components["schemas"]["RaceEntry"][];
+            /** Db Data Timestamp */
+            db_data_timestamp?: string | null;
+            /** Db Data Timestamp Min */
+            db_data_timestamp_min?: string | null;
+            /** Db Data Timestamp Max */
+            db_data_timestamp_max?: string | null;
+            /** Db Timestamp Source */
+            db_timestamp_source?: string | null;
+        };
+        /**
+         * RaceEntry
+         * @description 出馬表の 1 行 (1 頭分).
+         */
+        RaceEntry: {
+            /**
+             * Bracket Number
+             * @description 枠番
+             */
+            bracket_number: number;
+            /**
+             * Horse Number
+             * @description 馬番
+             */
+            horse_number: number;
+            /**
+             * Horse Name
+             * @description 馬名
+             */
+            horse_name: string;
+            /**
+             * Sex
+             * @description 性別
+             */
+            sex: string;
+            /**
+             * Age
+             * @description 馬齢
+             */
+            age: number;
+            /**
+             * Jockey Name
+             * @description 騎手名
+             */
+            jockey_name: string;
+            /**
+             * Trainer Name
+             * @description 調教師名
+             */
+            trainer_name: string;
+            /**
+             * Impost Weight
+             * @description 斤量
+             */
+            impost_weight: number;
+            /**
+             * Body Weight
+             * @description 馬体重 (kg)
+             */
+            body_weight?: number | null;
+            /**
+             * Weight Diff
+             * @description 馬体重増減
+             * @default
+             */
+            weight_diff: string;
+            /**
+             * Odds
+             * @description 単勝オッズ
+             */
+            odds?: number | null;
+            /**
+             * Popularity
+             * @description 人気順
+             */
+            popularity?: number | null;
+            /**
+             * Finish Position
+             * @description 確定着順 (race_entries.post_final_position。レース未確定・未取得時は null)
+             */
+            finish_position?: number | null;
+        };
+        /**
+         * RaceSummary
+         * @description レース一覧用のサマリー情報.
+         */
+        RaceSummary: {
+            /** Race Id */
+            race_id: string;
+            /** Race Name */
+            race_name: string;
+            /**
+             * Race Number
+             * @description レース番号 (race_id 末尾 2 桁)
+             */
+            race_number: number;
+            /**
+             * Course Cd
+             * @description 競馬場コード
+             */
+            course_cd: string;
+            /**
+             * Course Name
+             * @description 競馬場名
+             */
+            course_name: string;
+            /**
+             * Start Time
+             * @description 発走時刻
+             */
+            start_time: string;
+            /**
+             * Track Type
+             * @description 芝/ダ
+             */
+            track_type: string;
+            /** Distance */
+            distance: number;
+            /**
+             * Track Condition
+             * @description 馬場状態
+             */
+            track_condition: string;
+            /**
+             * Weather
+             * @description 天気
+             */
+            weather: string;
+            /**
+             * Grade
+             * @description グレード
+             * @default
+             */
+            grade: string;
+            /**
+             * Starter Count
+             * @description 出走頭数
+             */
+            starter_count: number;
+            /**
+             * Data Division
+             * @description 代表データ区分 (race_entries から 7,6,5,4,3,2,1,0,9,A,B の先勝ち。一覧の番号バッジ色に使用)
+             */
+            data_division?: string | null;
+        };
+        /**
+         * RealtimeMlDiagnostics
+         * @description リアルタイム ML 推論の試行結果. UI 向け診断.
+         */
+        RealtimeMlDiagnostics: {
+            /**
+             * Attempted
+             * @description リアルタイム ML 推論を実行したか
+             * @default false
+             */
+            attempted: boolean;
+            /**
+             * Success
+             * @description attempted=True のとき、購入候補生成まで成功したか(推論自体は成功でも券種制約で空になり得る)
+             * @default false
+             */
+            success: boolean;
+            /**
+             * Failure Code
+             * @description 失敗時の機械可読コード (例: engine_unavailable, feature_build_failed, empty_features, inference_failed, empty_predictions, prediction_sum_non_positive, no_valid_odds_runners, empty_ticket_candidates)
+             */
+            failure_code?: string | null;
+            /**
+             * Failure Message
+             * @description UI 表示用の日本語メッセージ
+             */
+            failure_message?: string | null;
+            /**
+             * Failure Detail Code
+             * @description failure_code 直下の補足コード (例: empty_features 時の DB 状況区分)
+             */
+            failure_detail_code?: string | null;
+            /**
+             * Failure Detail Message
+             * @description failure_message を補足する日本語の詳細説明 (UI で併記する)
+             */
+            failure_detail_message?: string | null;
+        };
+        /**
+         * RefreshRaceResponse
+         * @description 最新データ再同期レスポンス.
+         */
+        RefreshRaceResponse: {
+            /** Race Id */
+            race_id: string;
+            /**
+             * Refresh Status
+             * @enum {string}
+             */
+            refresh_status: "success" | "partial" | "failed";
+            /** Data Version */
+            data_version: string;
+            /** Snapshot At */
+            snapshot_at: string;
+            /** Updated Fields */
+            updated_fields?: string[];
+            /** Warnings */
+            warnings?: string[];
+        };
+        /**
+         * SingleRaceOptionPreset
+         * @description 単体レース最適化モードのオプション値.
+         */
+        SingleRaceOptionPreset: {
+            /** Max Bet Per Race */
+            max_bet_per_race: number;
+            /** Max Tickets Total */
+            max_tickets_total: number;
+            /** Max Tickets Per Bet Type */
+            max_tickets_per_bet_type: number;
+            /** Min Expected Return Index */
+            min_expected_return_index: number;
+            /** Max Share Per Bet Type */
+            max_share_per_bet_type: number;
+            /** Min Total Expected Profit Jpy */
+            min_total_expected_profit_jpy: number;
+            /**
+             * Cover Pass Enabled
+             * @description 第1段選抜後に残予算でカバー通過を有効にするか
+             * @default false
+             */
+            cover_pass_enabled: boolean;
+            /**
+             * Cover Pass Extra Budget Jpy
+             * @description カバー通過 ON 時の第2段専用の上乗せ予算(円)。第1段の max_bet_per_race に加算される
+             * @default 0
+             */
+            cover_pass_extra_budget_jpy: number;
+            /**
+             * Objective Or Hit Weight
+             * @description OR 的中(独立近似)の目的重み。0 で従来の期待利益優先のみ
+             * @default 0
+             */
+            objective_or_hit_weight: number;
+        };
+        /**
+         * SingleRaceOptionPresetsResponse
+         * @description 単体レース最適化モードのプリセット一覧.
+         */
+        SingleRaceOptionPresetsResponse: {
+            conservative: components["schemas"]["SingleRaceOptionPreset"];
+            standard: components["schemas"]["SingleRaceOptionPreset"];
+            diversify: components["schemas"]["SingleRaceOptionPreset"];
+            aggressive: components["schemas"]["SingleRaceOptionPreset"];
+            gamble: components["schemas"]["SingleRaceOptionPreset"];
+        };
+        /**
+         * SingleRaceOverrides
+         * @description 単体レース最適化モードの上書き設定.
+         */
+        SingleRaceOverrides: {
+            /** Max Bet Per Race */
+            max_bet_per_race?: number | null;
+            /** Max Tickets Total */
+            max_tickets_total?: number | null;
+            /** Max Tickets Per Bet Type */
+            max_tickets_per_bet_type?: number | null;
+            /** Min Expected Return Index */
+            min_expected_return_index?: number | null;
+            /** Max Share Per Bet Type */
+            max_share_per_bet_type?: number | null;
+            /** Min Total Expected Profit Jpy */
+            min_total_expected_profit_jpy?: number | null;
+            /**
+             * Cover Pass Enabled
+             * @description True のとき第1段後に残予算でカバー通過(相関抑制・的中寄り)を試みる
+             */
+            cover_pass_enabled?: boolean | null;
+            /**
+             * Cover Pass Extra Budget Jpy
+             * @description カバー通過 ON 時に第1段予算へ上乗せする第2段専用枠(円)。未指定時はポートフォリオ既定
+             */
+            cover_pass_extra_budget_jpy?: number | null;
+            /**
+             * Objective Or Hit Weight
+             * @description confidence を券別的中確率の代理とした OR 的中目的の重み。正で限界貪欲(MILP 非使用)
+             */
+            objective_or_hit_weight?: number | null;
+        };
+        /**
+         * SingleRaceUiOverridesEnvelope
+         * @description 単体レース UI プリセットの永続化状態.
+         */
+        SingleRaceUiOverridesEnvelope: {
+            /**
+             * Persistence Enabled
+             * @description JSON ファイルへの保存が有効か
+             */
+            persistence_enabled: boolean;
+            /** @description 保存済みプリセット。ファイルが無い・未設定のときは null */
+            presets?: components["schemas"]["SingleRaceOptionPresetsResponse"] | null;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
+        };
     };
-    /**
-     * ApiErrorDetail
-     * @description 統一エラー形式.
-     */
-    ApiErrorDetail: {
-      /** Code */
-      code: string;
-      /** Message */
-      message: string;
-      /** Details */
-      details?: {
-        [key: string]: string | number | boolean | null;
-      };
-    };
-    /**
-     * EvaluatePredictionRequest
-     * @description 評価モード API のリクエスト.
-     */
-    EvaluatePredictionRequest: {
-      /**
-       * Prediction Version
-       * @description 評価対象の prediction_version。省略時は直近予測
-       */
-      prediction_version?: string | null;
-    };
-    /**
-     * EvaluatedTicketResult
-     * @description 評価モード: 1 枚の購入候補に対する払戻突合せ結果.
-     */
-    EvaluatedTicketResult: {
-      /**
-       * Ticket Index
-       * @description 予測レスポンス tickets 配列上のインデックス
-       */
-      ticket_index: number;
-      /**
-       * Bet Type
-       * @enum {string}
-       */
-      bet_type:
-        | "win"
-        | "show"
-        | "wide"
-        | "frame_quinella"
-        | "quinella"
-        | "exacta"
-        | "trio"
-        | "trifecta";
-      /** Horse Number */
-      horse_number: number;
-      /** Horse Number 2 */
-      horse_number_2?: number | null;
-      /** Horse Number 3 */
-      horse_number_3?: number | null;
-      /**
-       * Recommended Bet Unit
-       * @description 評価に用いた投資額(円)
-       */
-      recommended_bet_unit: number;
-      /**
-       * Is Hit
-       * @description 的中したか
-       */
-      is_hit: boolean;
-      /**
-       * Payout Amount Per 100
-       * @description 100 円あたり払戻金額(JRA 形式)。不的中時は 0
-       */
-      payout_amount_per_100: number;
-      /**
-       * Return Jpy
-       * @description 払戻金合計(円・切り捨て)
-       */
-      return_jpy: number;
-      /**
-       * Profit Jpy
-       * @description 損益(円)=払戻-投資
-       */
-      profit_jpy: number;
-    };
-    /**
-     * EvaluationResultPlace
-     * @description 評価 UI 向け: 確定着順 1〜3 位(参考表示).
-     */
-    EvaluationResultPlace: {
-      /**
-       * Finish Position
-       * @description 着順
-       */
-      finish_position: number;
-      /**
-       * Horse Number
-       * @description 馬番
-       */
-      horse_number: number;
-      /**
-       * Horse Name
-       * @description 馬名
-       * @default
-       */
-      horse_name: string;
-    };
-    /** HTTPValidationError */
-    HTTPValidationError: {
-      /** Detail */
-      detail?: components["schemas"]["ValidationError"][];
-    };
-    /**
-     * JobStatusResponse
-     * @description ジョブ状態レスポンス.
-     */
-    JobStatusResponse: {
-      /** Job Id */
-      job_id: string;
-      /**
-       * Status
-       * @enum {string}
-       */
-      status: "queued" | "running" | "succeeded" | "failed" | "canceled";
-      /** Progress Pct */
-      progress_pct: number;
-      /** Race Id */
-      race_id: string;
-      /** Started At */
-      started_at?: string | null;
-      /** Finished At */
-      finished_at?: string | null;
-      result?: components["schemas"]["PredictionResultPayload"] | null;
-      error?: components["schemas"]["ApiErrorDetail"] | null;
-    };
-    /**
-     * LatestPredictionResponse
-     * @description 直近予測の取得レスポンス.
-     */
-    LatestPredictionResponse: {
-      /** Race Id */
-      race_id: string;
-      /** Prediction Version */
-      prediction_version: string;
-      /** Generated At */
-      generated_at: string;
-      /** Data Version */
-      data_version: string;
-      /** Snapshot At */
-      snapshot_at: string;
-      /** Fallback Used */
-      fallback_used: boolean;
-      realtime_ml_diagnostics?: components["schemas"]["RealtimeMlDiagnostics"];
-      /** Computed Minutes Before */
-      computed_minutes_before?: number | null;
-      /** Applied Minutes Before */
-      applied_minutes_before?: number | null;
-      /**
-       * Decision
-       * @enum {string}
-       */
-      decision: "BET" | "NO_BET" | "ERROR";
-      /** No Bet Reason Code */
-      no_bet_reason_code?:
-        | (
-            | "EV_BELOW_THRESHOLD"
-            | "ODDS_UNAVAILABLE"
-            | "EMPTY_ENTRIES"
-            | "WIN_EV_BELOW_THRESHOLD"
-            | "SHOW_EV_BELOW_THRESHOLD"
-            | "WIDE_EV_BELOW_THRESHOLD"
-            | "FRAME_QUINELLA_EV_BELOW_THRESHOLD"
-            | "QUINELLA_EV_BELOW_THRESHOLD"
-            | "EXACTA_EV_BELOW_THRESHOLD"
-            | "TRIO_EV_BELOW_THRESHOLD"
-            | "TRIFECTA_EV_BELOW_THRESHOLD"
-            | "FALLBACK_CIRCUIT_OPEN"
-            | "RACE_TYPE_SKIP"
-            | "ALLOCATION_ZERO"
-            | "DECISION_SCORE_BELOW_THRESHOLD"
-            | "MIN_CONFIDENCE_GAP"
-            | "DAILY_BUDGET_LIMIT"
-            | "NO_CANDIDATE"
-            | "ODDS_DROP_SKIP"
-            | "ODDS_VOLATILITY_SKIP"
-            | "FEATURE_MISSING_SKIP"
-            | "SINGLE_RACE_PROFIT_GATE"
-            | "SINGLE_RACE_TICKET_GATE"
-            | "SINGLE_RACE_P10_GATE"
-            | "SINGLE_RACE_CONCENTRATION_GATE"
-          )
-        | null;
-      /** No Bet Reason Label */
-      no_bet_reason_label?: string | null;
-      /** No Bet Next Action */
-      no_bet_next_action?: string | null;
-      /** No Bet Reason Code By Bet Type */
-      no_bet_reason_code_by_bet_type?: {
-        [key: string]:
-          | "EV_BELOW_THRESHOLD"
-          | "ODDS_UNAVAILABLE"
-          | "EMPTY_ENTRIES"
-          | "WIN_EV_BELOW_THRESHOLD"
-          | "SHOW_EV_BELOW_THRESHOLD"
-          | "WIDE_EV_BELOW_THRESHOLD"
-          | "FRAME_QUINELLA_EV_BELOW_THRESHOLD"
-          | "QUINELLA_EV_BELOW_THRESHOLD"
-          | "EXACTA_EV_BELOW_THRESHOLD"
-          | "TRIO_EV_BELOW_THRESHOLD"
-          | "TRIFECTA_EV_BELOW_THRESHOLD"
-          | "FALLBACK_CIRCUIT_OPEN"
-          | "RACE_TYPE_SKIP"
-          | "ALLOCATION_ZERO"
-          | "DECISION_SCORE_BELOW_THRESHOLD"
-          | "MIN_CONFIDENCE_GAP"
-          | "DAILY_BUDGET_LIMIT"
-          | "NO_CANDIDATE"
-          | "ODDS_DROP_SKIP"
-          | "ODDS_VOLATILITY_SKIP"
-          | "FEATURE_MISSING_SKIP"
-          | "SINGLE_RACE_PROFIT_GATE"
-          | "SINGLE_RACE_TICKET_GATE"
-          | "SINGLE_RACE_P10_GATE"
-          | "SINGLE_RACE_CONCENTRATION_GATE";
-      } | null;
-      /** No Bet Reason Label By Bet Type */
-      no_bet_reason_label_by_bet_type?: {
-        [key: string]: string;
-      } | null;
-      /** No Bet Next Action By Bet Type */
-      no_bet_next_action_by_bet_type?: {
-        [key: string]: string;
-      } | null;
-      /** No Bet Status By Bet Type */
-      no_bet_status_by_bet_type?: {
-        [key: string]: "warn" | "stop";
-      } | null;
-      /** No Bet Reason */
-      no_bet_reason?: string | null;
-      /** Tickets */
-      tickets: components["schemas"]["PredictionTicket"][];
-      /** Reference Tickets */
-      reference_tickets?: components["schemas"]["PredictionTicket"][] | null;
-      strategy_summary: components["schemas"]["PredictionStrategySummary"];
-      /**
-       * Bet Recommendation Score
-       * @description レース単位のBET推奨の総合スコア(100点満点・整数)。Plackett-Luce 着順のモンテカルロに用いる勝率は、リアルタイムMLで候補を生成した場合はML出力をレース内で正規化した周辺勝率、それ以外は出馬表オッズの逆数正規化である。同一レース内の結合構造に沿って合計損益の平均・標準偏差と少なくとも1枚的中確率を推定して正規化・重み付き合成する。単勝のみかつ馬番が互いに異なるときは的中確率を排他的和 min(1,sum p) で厳密化する。勝率が使えないときは券間独立近似にフォールバックする。見送り等は0。フォールバック経由時は内部スケールを1段下げて控えめに補正する
-       * @default 0
-       */
-      bet_recommendation_score: number;
-      /**
-       * Bet Recommendation Stars
-       * @description bet_recommendation_score を20点幅で量子化した表示用の強さ(1〜5)。見送り等は0。API ではスコアと整合するようサーバーが設定する
-       * @default 0
-       */
-      bet_recommendation_stars: number;
-      /**
-       * Single Race Preset
-       * @description 単体レース最適化実行時の UI プリセット。long_horizon または旧データ時は null
-       */
-      single_race_preset?:
-        | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
-        | null;
-      /** @description 単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null */
-      single_race_applied_options?:
-        | components["schemas"]["SingleRaceOptionPreset"]
-        | null;
-      /**
-       * Session Mode
-       * @description 本格モード (pro) または遊びモード (play)
-       * @default pro
-       * @enum {string}
-       */
-      session_mode: "pro" | "play";
-      /**
-       * Play Session Id
-       * @description PLAY セッション ID (play 時のみ)
-       */
-      play_session_id?: string | null;
-      /**
-       * Pro Race Tactic
-       * @description PRO 1 レース戦術プリセット (v3.0)
-       */
-      pro_race_tactic?:
-        | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
-        | null;
-    };
-    /**
-     * PlaySessionRecord
-     * @description PLAY mode セッション状態.
-     */
-    PlaySessionRecord: {
-      /** Session Id */
-      session_id: string;
-      /** Initial Budget Jpy */
-      initial_budget_jpy: number;
-      /** Remaining Budget Jpy */
-      remaining_budget_jpy: number;
-      /** Created At */
-      created_at: string;
-      /** Updated At */
-      updated_at: string;
-      /**
-       * Session Mode
-       * @default play
-       * @constant
-       */
-      session_mode: "play";
-    };
-    /**
-     * PlaySessionStartRequest
-     * @description PLAY セッション開始リクエスト.
-     */
-    PlaySessionStartRequest: {
-      /**
-       * Initial Budget Jpy
-       * @description 今日の遊び予算 (円)
-       */
-      initial_budget_jpy: number;
-    };
-    /**
-     * PortfolioMutationCommitRequest
-     * @description mutation 確定リクエスト.
-     */
-    PortfolioMutationCommitRequest: {
-      /** Preview Hash */
-      preview_hash: string;
-      /**
-       * Mutation Kind
-       * @enum {string}
-       */
-      mutation_kind:
-        | "parameter_change"
-        | "bankroll_adjustment"
-        | "temporary_guardrail";
-    };
-    /**
-     * PortfolioMutationCommitResponse
-     * @description mutation 確定応答.
-     */
-    PortfolioMutationCommitResponse: {
-      /** Preview Hash */
-      preview_hash: string;
-      /**
-       * Mutation Kind
-       * @enum {string}
-       */
-      mutation_kind:
-        | "parameter_change"
-        | "bankroll_adjustment"
-        | "temporary_guardrail";
-      /** Applied At */
-      applied_at: string;
-      /** Runtime Override Path */
-      runtime_override_path: string;
-    };
-    /**
-     * PortfolioMutationPreviewRequest
-     * @description 影響プレビュー入力.
-     */
-    PortfolioMutationPreviewRequest: {
-      /**
-       * Mutation Kind
-       * @enum {string}
-       */
-      mutation_kind:
-        | "parameter_change"
-        | "bankroll_adjustment"
-        | "temporary_guardrail";
-      /** Max Bet Per Race */
-      max_bet_per_race?: number | null;
-      /** Max Bet Per Day */
-      max_bet_per_day?: number | null;
-      /** Kelly Bankroll */
-      kelly_bankroll?: number | null;
-      /**
-       * Bankroll Delta Jpy
-       * @description 入金 (+) / 出金 (-)
-       */
-      bankroll_delta_jpy?: number | null;
-      /**
-       * Bet Size Scale
-       * @description 一時調整乗数
-       */
-      bet_size_scale?: number | null;
-      /**
-       * Temporary Until
-       * @description 一時調整の期限 (必須: temporary_guardrail)
-       */
-      temporary_until?: string | null;
-    };
-    /**
-     * PortfolioMutationPreviewResponse
-     * @description 影響プレビュー応答 (必須開示 3 項目).
-     */
-    PortfolioMutationPreviewResponse: {
-      /** Preview Hash */
-      preview_hash: string;
-      /**
-       * Mutation Kind
-       * @enum {string}
-       */
-      mutation_kind:
-        | "parameter_change"
-        | "bankroll_adjustment"
-        | "temporary_guardrail";
-      /** Max Bet Per Race Before Jpy */
-      max_bet_per_race_before_jpy: number;
-      /** Max Bet Per Race After Jpy */
-      max_bet_per_race_after_jpy: number;
-      /** Max Bet Per Race Delta Jpy */
-      max_bet_per_race_delta_jpy: number;
-      /** Max Bet Per Race Delta Pct */
-      max_bet_per_race_delta_pct: number;
-      /** Past 4 Week Avg Stake Before Jpy */
-      past_4_week_avg_stake_before_jpy: number | null;
-      /** Past 4 Week Avg Stake After Jpy */
-      past_4_week_avg_stake_after_jpy: number | null;
-      adoption_gate: components["schemas"]["AdoptionGateRelation"];
-      /** Expires At */
-      expires_at: string;
-    };
-    /**
-     * PredictRaceAccepted
-     * @description 予測ジョブ起動レスポンス.
-     */
-    PredictRaceAccepted: {
-      /** Job Id */
-      job_id: string;
-      /**
-       * Status
-       * @enum {string}
-       */
-      status: "queued" | "running";
-      /** Race Id */
-      race_id: string;
-      /** Data Version */
-      data_version: string;
-      /** Snapshot At */
-      snapshot_at: string;
-      /** Fallback Used */
-      fallback_used: boolean;
-    };
-    /**
-     * PredictRaceRequest
-     * @description 予測ジョブ起動リクエスト.
-     */
-    PredictRaceRequest: {
-      /**
-       * Use Latest Data
-       * @default true
-       */
-      use_latest_data: boolean;
-      /**
-       * Allow Fallback
-       * @default true
-       */
-      allow_fallback: boolean;
-      /**
-       * Session Mode
-       * @description 本格モード (pro) または遊びモード (play)
-       * @default pro
-       * @enum {string}
-       */
-      session_mode: "pro" | "play";
-      /**
-       * Play Session Id
-       * @description session_mode=play 時に必須。POST /api/play/sessions で発行
-       */
-      play_session_id?: string | null;
-      /**
-       * Strategy Mode
-       * @default long_horizon
-       * @enum {string}
-       */
-      strategy_mode: "long_horizon" | "single_race_opt";
-      /**
-       * Pro Race Tactic
-       * @description PRO 1 レース戦術プリセット (v3.0)。指定時 single_race_preset に写し single_race_opt にする
-       */
-      pro_race_tactic?:
-        | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
-        | null;
-      single_race_overrides?:
-        | components["schemas"]["SingleRaceOverrides"]
-        | null;
-      /**
-       * Single Race Preset
-       * @description 単体レース最適化時に UI で選んでいたプリセット鍵 (スナップショット保存・復元用)
-       */
-      single_race_preset?:
-        | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
-        | null;
-      /** Idempotency Key */
-      idempotency_key?: string | null;
-    };
-    /**
-     * PredictionEvaluationResponse
-     * @description 評価モード API のレスポンス.
-     */
-    PredictionEvaluationResponse: {
-      /** Race Id */
-      race_id: string;
-      /** Prediction Version */
-      prediction_version: string;
-      /** Total Stake Jpy */
-      total_stake_jpy: number;
-      /** Total Return Jpy */
-      total_return_jpy: number;
-      /** Total Profit Jpy */
-      total_profit_jpy: number;
-      /**
-       * Recovery Rate
-       * @description 回収率=total_return_jpy/total_stake_jpy。投資 0 のとき 0
-       */
-      recovery_rate: number;
-      /**
-       * Result Places
-       * @description 確定着順 1〜3 位(参考)。DB 未取得時は空
-       */
-      result_places?: components["schemas"]["EvaluationResultPlace"][];
-      /** Tickets */
-      tickets: components["schemas"]["EvaluatedTicketResult"][];
-    };
-    /**
-     * PredictionResultPayload
-     * @description ジョブ成功時の予測結果.
-     */
-    PredictionResultPayload: {
-      /** Race Id */
-      race_id: string;
-      /** Prediction Version */
-      prediction_version: string;
-      /** Generated At */
-      generated_at: string;
-      /** Data Version */
-      data_version: string;
-      /** Snapshot At */
-      snapshot_at: string;
-      /** Fallback Used */
-      fallback_used: boolean;
-      realtime_ml_diagnostics?: components["schemas"]["RealtimeMlDiagnostics"];
-      /** Computed Minutes Before */
-      computed_minutes_before?: number | null;
-      /** Applied Minutes Before */
-      applied_minutes_before?: number | null;
-      /**
-       * Decision
-       * @enum {string}
-       */
-      decision: "BET" | "NO_BET" | "ERROR";
-      /** No Bet Reason Code */
-      no_bet_reason_code?:
-        | (
-            | "EV_BELOW_THRESHOLD"
-            | "ODDS_UNAVAILABLE"
-            | "EMPTY_ENTRIES"
-            | "WIN_EV_BELOW_THRESHOLD"
-            | "SHOW_EV_BELOW_THRESHOLD"
-            | "WIDE_EV_BELOW_THRESHOLD"
-            | "FRAME_QUINELLA_EV_BELOW_THRESHOLD"
-            | "QUINELLA_EV_BELOW_THRESHOLD"
-            | "EXACTA_EV_BELOW_THRESHOLD"
-            | "TRIO_EV_BELOW_THRESHOLD"
-            | "TRIFECTA_EV_BELOW_THRESHOLD"
-            | "FALLBACK_CIRCUIT_OPEN"
-            | "RACE_TYPE_SKIP"
-            | "ALLOCATION_ZERO"
-            | "DECISION_SCORE_BELOW_THRESHOLD"
-            | "MIN_CONFIDENCE_GAP"
-            | "DAILY_BUDGET_LIMIT"
-            | "NO_CANDIDATE"
-            | "ODDS_DROP_SKIP"
-            | "ODDS_VOLATILITY_SKIP"
-            | "FEATURE_MISSING_SKIP"
-            | "SINGLE_RACE_PROFIT_GATE"
-            | "SINGLE_RACE_TICKET_GATE"
-            | "SINGLE_RACE_P10_GATE"
-            | "SINGLE_RACE_CONCENTRATION_GATE"
-          )
-        | null;
-      /** No Bet Reason Label */
-      no_bet_reason_label?: string | null;
-      /** No Bet Next Action */
-      no_bet_next_action?: string | null;
-      /** No Bet Reason Code By Bet Type */
-      no_bet_reason_code_by_bet_type?: {
-        [key: string]:
-          | "EV_BELOW_THRESHOLD"
-          | "ODDS_UNAVAILABLE"
-          | "EMPTY_ENTRIES"
-          | "WIN_EV_BELOW_THRESHOLD"
-          | "SHOW_EV_BELOW_THRESHOLD"
-          | "WIDE_EV_BELOW_THRESHOLD"
-          | "FRAME_QUINELLA_EV_BELOW_THRESHOLD"
-          | "QUINELLA_EV_BELOW_THRESHOLD"
-          | "EXACTA_EV_BELOW_THRESHOLD"
-          | "TRIO_EV_BELOW_THRESHOLD"
-          | "TRIFECTA_EV_BELOW_THRESHOLD"
-          | "FALLBACK_CIRCUIT_OPEN"
-          | "RACE_TYPE_SKIP"
-          | "ALLOCATION_ZERO"
-          | "DECISION_SCORE_BELOW_THRESHOLD"
-          | "MIN_CONFIDENCE_GAP"
-          | "DAILY_BUDGET_LIMIT"
-          | "NO_CANDIDATE"
-          | "ODDS_DROP_SKIP"
-          | "ODDS_VOLATILITY_SKIP"
-          | "FEATURE_MISSING_SKIP"
-          | "SINGLE_RACE_PROFIT_GATE"
-          | "SINGLE_RACE_TICKET_GATE"
-          | "SINGLE_RACE_P10_GATE"
-          | "SINGLE_RACE_CONCENTRATION_GATE";
-      } | null;
-      /** No Bet Reason Label By Bet Type */
-      no_bet_reason_label_by_bet_type?: {
-        [key: string]: string;
-      } | null;
-      /** No Bet Next Action By Bet Type */
-      no_bet_next_action_by_bet_type?: {
-        [key: string]: string;
-      } | null;
-      /** No Bet Status By Bet Type */
-      no_bet_status_by_bet_type?: {
-        [key: string]: "warn" | "stop";
-      } | null;
-      /** No Bet Reason */
-      no_bet_reason?: string | null;
-      /** Tickets */
-      tickets: components["schemas"]["PredictionTicket"][];
-      /** Reference Tickets */
-      reference_tickets?: components["schemas"]["PredictionTicket"][] | null;
-      strategy_summary: components["schemas"]["PredictionStrategySummary"];
-      /**
-       * Bet Recommendation Score
-       * @description レース単位のBET推奨の総合スコア(100点満点・整数)。Plackett-Luce 着順のモンテカルロに用いる勝率は、リアルタイムMLで候補を生成した場合はML出力をレース内で正規化した周辺勝率、それ以外は出馬表オッズの逆数正規化である。同一レース内の結合構造に沿って合計損益の平均・標準偏差と少なくとも1枚的中確率を推定して正規化・重み付き合成する。単勝のみかつ馬番が互いに異なるときは的中確率を排他的和 min(1,sum p) で厳密化する。勝率が使えないときは券間独立近似にフォールバックする。見送り等は0。フォールバック経由時は内部スケールを1段下げて控えめに補正する
-       * @default 0
-       */
-      bet_recommendation_score: number;
-      /**
-       * Bet Recommendation Stars
-       * @description bet_recommendation_score を20点幅で量子化した表示用の強さ(1〜5)。見送り等は0。API ではスコアと整合するようサーバーが設定する
-       * @default 0
-       */
-      bet_recommendation_stars: number;
-      /**
-       * Single Race Preset
-       * @description 単体レース最適化実行時の UI プリセット。long_horizon または未送信時は null
-       */
-      single_race_preset?:
-        | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
-        | null;
-      /** @description 単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null */
-      single_race_applied_options?:
-        | components["schemas"]["SingleRaceOptionPreset"]
-        | null;
-      /**
-       * Session Mode
-       * @description 本格モード (pro) または遊びモード (play)
-       * @default pro
-       * @enum {string}
-       */
-      session_mode: "pro" | "play";
-      /**
-       * Play Session Id
-       * @description PLAY セッション ID (play 時のみ)
-       */
-      play_session_id?: string | null;
-      /**
-       * Pro Race Tactic
-       * @description PRO 1 レース戦術プリセット (v3.0)
-       */
-      pro_race_tactic?:
-        | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
-        | null;
-    };
-    /**
-     * PredictionSnapshotListItem
-     * @description ディスク保存済み予測スナップショット一覧の1行.
-     */
-    PredictionSnapshotListItem: {
-      /** Prediction Version */
-      prediction_version: string;
-      /** Generated At */
-      generated_at: string;
-      /** Snapshot At */
-      snapshot_at: string;
-      /**
-       * Decision
-       * @enum {string}
-       */
-      decision: "BET" | "NO_BET" | "ERROR";
-      /**
-       * Strategy Mode
-       * @enum {string}
-       */
-      strategy_mode: "long_horizon" | "single_race_opt";
-      /** Single Race Preset */
-      single_race_preset?:
-        | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
-        | null;
-    };
-    /**
-     * PredictionStrategySummary
-     * @description 予測戦略サマリー.
-     */
-    PredictionStrategySummary: {
-      /** Strategy Name */
-      strategy_name: string;
-      /**
-       * Strategy Mode
-       * @default long_horizon
-       * @enum {string}
-       */
-      strategy_mode: "long_horizon" | "single_race_opt";
-      /**
-       * Objective Name
-       * @default long_horizon_survivability
-       */
-      objective_name: string;
-      /** Objective Score */
-      objective_score?: number | null;
-      /** N Tickets */
-      n_tickets: number;
-      /** Total Recommended Bet */
-      total_recommended_bet: number;
-      /**
-       * Budget Per Race
-       * @description レース当たり予算上限(円)
-       */
-      budget_per_race: number;
-      /**
-       * Budget Per Day
-       * @description 日次予算上限(円)
-       */
-      budget_per_day: number;
-      /** Caution Message */
-      caution_message: string;
-      /** Source Path */
-      source_path?: string | null;
-      /**
-       * Grade Special Target
-       * @default false
-       */
-      grade_special_target: boolean;
-      /**
-       * Grade Special Applied
-       * @default false
-       */
-      grade_special_applied: boolean;
-      /** Grade Special Reason */
-      grade_special_reason?: string | null;
-    };
-    /**
-     * PredictionTicket
-     * @description 購入候補チケット.
-     */
-    PredictionTicket: {
-      /** Race Id */
-      race_id: string;
-      /** Horse Number */
-      horse_number: number;
-      /** Horse Name */
-      horse_name: string;
-      /**
-       * Horse Number 2
-       * @description 組み合わせ券の2頭目(通常は馬番。`bet_type=frame_quinella` のとき枠番)
-       */
-      horse_number_2?: number | null;
-      /**
-       * Horse Name 2
-       * @description 組み合わせ券の2頭目馬名
-       */
-      horse_name_2?: string | null;
-      /**
-       * Horse Number 3
-       * @description 三連系の3頭目馬番
-       */
-      horse_number_3?: number | null;
-      /**
-       * Horse Name 3
-       * @description 三連系の3頭目馬名
-       */
-      horse_name_3?: string | null;
-      /**
-       * Bet Type
-       * @default win
-       * @enum {string}
-       */
-      bet_type:
-        | "win"
-        | "show"
-        | "wide"
-        | "frame_quinella"
-        | "quinella"
-        | "exacta"
-        | "trio"
-        | "trifecta";
-      /** Confidence */
-      confidence: number;
-      /**
-       * Expected Return Index
-       * @description 相対期待値指標
-       */
-      expected_return_index: number;
-      /**
-       * Recommended Bet Unit
-       * @description 推奨投資額(円)
-       */
-      recommended_bet_unit: number;
-      /**
-       * Reason
-       * @default
-       */
-      reason: string;
-    };
-    /**
-     * RaceDate
-     * @description 開催日.
-     */
-    RaceDate: {
-      /**
-       * Race Date
-       * Format: date
-       */
-      race_date: string;
-    };
-    /**
-     * RaceDetail
-     * @description レース詳細 + 出馬表.
-     */
-    RaceDetail: {
-      /** Race Id */
-      race_id: string;
-      /** Race Name */
-      race_name: string;
-      /** Race Number */
-      race_number: number;
-      /**
-       * Race Date
-       * Format: date
-       */
-      race_date: string;
-      /**
-       * Start Time
-       * @default --:--
-       */
-      start_time: string;
-      /**
-       * Round Number
-       * @description 開催回 (races.round_number)
-       */
-      round_number?: number | null;
-      /**
-       * Day Number
-       * @description 開催日目 (races.day_number)
-       */
-      day_number?: number | null;
-      /** Course Name */
-      course_name: string;
-      /** Track Type */
-      track_type: string;
-      /** Distance */
-      distance: number;
-      /** Track Condition */
-      track_condition: string;
-      /** Weather */
-      weather: string;
-      /**
-       * Grade
-       * @default
-       */
-      grade: string;
-      /** Starter Count */
-      starter_count: number;
-      /**
-       * Data Division
-       * @description 代表データ区分 (race_entries から先勝ち。一覧の番号バッジ色に使用)
-       */
-      data_division?: string | null;
-      /** Entries */
-      entries: components["schemas"]["RaceEntry"][];
-      /** Db Data Timestamp */
-      db_data_timestamp?: string | null;
-      /** Db Data Timestamp Min */
-      db_data_timestamp_min?: string | null;
-      /** Db Data Timestamp Max */
-      db_data_timestamp_max?: string | null;
-      /** Db Timestamp Source */
-      db_timestamp_source?: string | null;
-    };
-    /**
-     * RaceEntry
-     * @description 出馬表の 1 行 (1 頭分).
-     */
-    RaceEntry: {
-      /**
-       * Bracket Number
-       * @description 枠番
-       */
-      bracket_number: number;
-      /**
-       * Horse Number
-       * @description 馬番
-       */
-      horse_number: number;
-      /**
-       * Horse Name
-       * @description 馬名
-       */
-      horse_name: string;
-      /**
-       * Sex
-       * @description 性別
-       */
-      sex: string;
-      /**
-       * Age
-       * @description 馬齢
-       */
-      age: number;
-      /**
-       * Jockey Name
-       * @description 騎手名
-       */
-      jockey_name: string;
-      /**
-       * Trainer Name
-       * @description 調教師名
-       */
-      trainer_name: string;
-      /**
-       * Impost Weight
-       * @description 斤量
-       */
-      impost_weight: number;
-      /**
-       * Body Weight
-       * @description 馬体重 (kg)
-       */
-      body_weight?: number | null;
-      /**
-       * Weight Diff
-       * @description 馬体重増減
-       * @default
-       */
-      weight_diff: string;
-      /**
-       * Odds
-       * @description 単勝オッズ
-       */
-      odds?: number | null;
-      /**
-       * Popularity
-       * @description 人気順
-       */
-      popularity?: number | null;
-      /**
-       * Finish Position
-       * @description 確定着順 (race_entries.post_final_position。レース未確定・未取得時は null)
-       */
-      finish_position?: number | null;
-    };
-    /**
-     * RaceSummary
-     * @description レース一覧用のサマリー情報.
-     */
-    RaceSummary: {
-      /** Race Id */
-      race_id: string;
-      /** Race Name */
-      race_name: string;
-      /**
-       * Race Number
-       * @description レース番号 (race_id 末尾 2 桁)
-       */
-      race_number: number;
-      /**
-       * Course Cd
-       * @description 競馬場コード
-       */
-      course_cd: string;
-      /**
-       * Course Name
-       * @description 競馬場名
-       */
-      course_name: string;
-      /**
-       * Start Time
-       * @description 発走時刻
-       */
-      start_time: string;
-      /**
-       * Track Type
-       * @description 芝/ダ
-       */
-      track_type: string;
-      /** Distance */
-      distance: number;
-      /**
-       * Track Condition
-       * @description 馬場状態
-       */
-      track_condition: string;
-      /**
-       * Weather
-       * @description 天気
-       */
-      weather: string;
-      /**
-       * Grade
-       * @description グレード
-       * @default
-       */
-      grade: string;
-      /**
-       * Starter Count
-       * @description 出走頭数
-       */
-      starter_count: number;
-      /**
-       * Data Division
-       * @description 代表データ区分 (race_entries から 7,6,5,4,3,2,1,0,9,A,B の先勝ち。一覧の番号バッジ色に使用)
-       */
-      data_division?: string | null;
-    };
-    /**
-     * RealtimeMlDiagnostics
-     * @description リアルタイム ML 推論の試行結果. UI 向け診断.
-     */
-    RealtimeMlDiagnostics: {
-      /**
-       * Attempted
-       * @description リアルタイム ML 推論を実行したか
-       * @default false
-       */
-      attempted: boolean;
-      /**
-       * Success
-       * @description attempted=True のとき、購入候補生成まで成功したか(推論自体は成功でも券種制約で空になり得る)
-       * @default false
-       */
-      success: boolean;
-      /**
-       * Failure Code
-       * @description 失敗時の機械可読コード (例: engine_unavailable, feature_build_failed, empty_features, inference_failed, empty_predictions, prediction_sum_non_positive, no_valid_odds_runners, empty_ticket_candidates)
-       */
-      failure_code?: string | null;
-      /**
-       * Failure Message
-       * @description UI 表示用の日本語メッセージ
-       */
-      failure_message?: string | null;
-      /**
-       * Failure Detail Code
-       * @description failure_code 直下の補足コード (例: empty_features 時の DB 状況区分)
-       */
-      failure_detail_code?: string | null;
-      /**
-       * Failure Detail Message
-       * @description failure_message を補足する日本語の詳細説明 (UI で併記する)
-       */
-      failure_detail_message?: string | null;
-    };
-    /**
-     * RefreshRaceResponse
-     * @description 最新データ再同期レスポンス.
-     */
-    RefreshRaceResponse: {
-      /** Race Id */
-      race_id: string;
-      /**
-       * Refresh Status
-       * @enum {string}
-       */
-      refresh_status: "success" | "partial" | "failed";
-      /** Data Version */
-      data_version: string;
-      /** Snapshot At */
-      snapshot_at: string;
-      /** Updated Fields */
-      updated_fields?: string[];
-      /** Warnings */
-      warnings?: string[];
-    };
-    /**
-     * SingleRaceOptionPreset
-     * @description 単体レース最適化モードのオプション値.
-     */
-    SingleRaceOptionPreset: {
-      /** Max Bet Per Race */
-      max_bet_per_race: number;
-      /** Max Tickets Total */
-      max_tickets_total: number;
-      /** Max Tickets Per Bet Type */
-      max_tickets_per_bet_type: number;
-      /** Min Expected Return Index */
-      min_expected_return_index: number;
-      /** Max Share Per Bet Type */
-      max_share_per_bet_type: number;
-      /** Min Total Expected Profit Jpy */
-      min_total_expected_profit_jpy: number;
-      /**
-       * Cover Pass Enabled
-       * @description 第1段選抜後に残予算でカバー通過を有効にするか
-       * @default false
-       */
-      cover_pass_enabled: boolean;
-      /**
-       * Cover Pass Extra Budget Jpy
-       * @description カバー通過 ON 時の第2段専用の上乗せ予算(円)。第1段の max_bet_per_race に加算される
-       * @default 0
-       */
-      cover_pass_extra_budget_jpy: number;
-      /**
-       * Objective Or Hit Weight
-       * @description OR 的中(独立近似)の目的重み。0 で従来の期待利益優先のみ
-       * @default 0
-       */
-      objective_or_hit_weight: number;
-    };
-    /**
-     * SingleRaceOptionPresetsResponse
-     * @description 単体レース最適化モードのプリセット一覧.
-     */
-    SingleRaceOptionPresetsResponse: {
-      conservative: components["schemas"]["SingleRaceOptionPreset"];
-      standard: components["schemas"]["SingleRaceOptionPreset"];
-      diversify: components["schemas"]["SingleRaceOptionPreset"];
-      aggressive: components["schemas"]["SingleRaceOptionPreset"];
-      gamble: components["schemas"]["SingleRaceOptionPreset"];
-    };
-    /**
-     * SingleRaceOverrides
-     * @description 単体レース最適化モードの上書き設定.
-     */
-    SingleRaceOverrides: {
-      /** Max Bet Per Race */
-      max_bet_per_race?: number | null;
-      /** Max Tickets Total */
-      max_tickets_total?: number | null;
-      /** Max Tickets Per Bet Type */
-      max_tickets_per_bet_type?: number | null;
-      /** Min Expected Return Index */
-      min_expected_return_index?: number | null;
-      /** Max Share Per Bet Type */
-      max_share_per_bet_type?: number | null;
-      /** Min Total Expected Profit Jpy */
-      min_total_expected_profit_jpy?: number | null;
-      /**
-       * Cover Pass Enabled
-       * @description True のとき第1段後に残予算でカバー通過(相関抑制・的中寄り)を試みる
-       */
-      cover_pass_enabled?: boolean | null;
-      /**
-       * Cover Pass Extra Budget Jpy
-       * @description カバー通過 ON 時に第1段予算へ上乗せする第2段専用枠(円)。未指定時はポートフォリオ既定
-       */
-      cover_pass_extra_budget_jpy?: number | null;
-      /**
-       * Objective Or Hit Weight
-       * @description confidence を券別的中確率の代理とした OR 的中目的の重み。正で限界貪欲(MILP 非使用)
-       */
-      objective_or_hit_weight?: number | null;
-    };
-    /**
-     * SingleRaceUiOverridesEnvelope
-     * @description 単体レース UI プリセットの永続化状態.
-     */
-    SingleRaceUiOverridesEnvelope: {
-      /**
-       * Persistence Enabled
-       * @description JSON ファイルへの保存が有効か
-       */
-      persistence_enabled: boolean;
-      /** @description 保存済みプリセット。ファイルが無い・未設定のときは null */
-      presets?: components["schemas"]["SingleRaceOptionPresetsResponse"] | null;
-    };
-    /** ValidationError */
-    ValidationError: {
-      /** Location */
-      loc: (string | number)[];
-      /** Message */
-      msg: string;
-      /** Error Type */
-      type: string;
-      /** Input */
-      input?: unknown;
-      /** Context */
-      ctx?: Record<string, never>;
-    };
-  };
-  responses: never;
-  parameters: never;
-  requestBodies: never;
-  headers: never;
-  pathItems: never;
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  get_weekly_progress_api_monitoring_weekly_progress_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    get_weekly_progress_api_monitoring_weekly_progress_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    get_weekly_recent_actions_api_monitoring_weekly_recent_actions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": {
-            [key: string]: unknown;
-          };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
         };
-      };
     };
-  };
-  get_weekly_recent_actions_api_monitoring_weekly_recent_actions_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    get_weekly_rolling_history_api_monitoring_weekly_rolling_history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    get_weekly_latest_api_monitoring_weekly_latest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": {
-            [key: string]: unknown;
-          };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
         };
-      };
     };
-  };
-  get_weekly_rolling_history_api_monitoring_weekly_rolling_history_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    list_race_dates_api_races_dates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RaceDate"][];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    list_races_api_races_get: {
+        parameters: {
+            query: {
+                /** @description レース開催日 (YYYY-MM-DD) */
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": {
-            [key: string]: unknown;
-          };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RaceSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-      };
     };
-  };
-  get_weekly_latest_api_monitoring_weekly_latest_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    get_race_api_races__race_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                race_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RaceDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    fetch_single_race_option_presets_api_predictions_single_race_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": {
-            [key: string]: unknown;
-          };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SingleRaceOptionPresetsResponse"];
+                };
+            };
         };
-      };
     };
-  };
-  list_race_dates_api_races_dates_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    fetch_single_race_ui_overrides_api_predictions_single_race_ui_overrides_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SingleRaceUiOverridesEnvelope"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    put_single_race_ui_overrides_api_predictions_single_race_ui_overrides_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["RaceDate"][];
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SingleRaceOptionPresetsResponse"];
+            };
         };
-      };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SingleRaceUiOverridesEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-  };
-  list_races_api_races_get: {
-    parameters: {
-      query: {
-        /** @description レース開催日 (YYYY-MM-DD) */
-        date: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
+    refresh_race_api_races__race_id__refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                race_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefreshRaceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    predict_race_api_races__race_id__predict_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                race_id: string;
+            };
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["RaceSummary"][];
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PredictRaceRequest"];
+            };
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PredictRaceAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
     };
-  };
-  get_race_api_races__race_id__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        race_id: string;
-      };
-      cookie?: never;
+    fetch_job_status_api_jobs__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobStatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    fetch_latest_prediction_api_races__race_id__prediction_latest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                race_id: string;
+            };
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["RaceDetail"];
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LatestPredictionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
     };
-  };
-  fetch_single_race_option_presets_api_predictions_single_race_options_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    fetch_prediction_snapshots_api_races__race_id__prediction_snapshots_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                race_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PredictionSnapshotListItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    fetch_prediction_by_version_api_races__race_id__prediction__prediction_version__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                race_id: string;
+                prediction_version: string;
+            };
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["SingleRaceOptionPresetsResponse"];
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LatestPredictionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-      };
     };
-  };
-  fetch_single_race_ui_overrides_api_predictions_single_race_ui_overrides_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    fetch_stored_prediction_evaluation_api_races__race_id__prediction__prediction_version__evaluation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                race_id: string;
+                prediction_version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PredictionEvaluationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    evaluate_prediction_endpoint_api_races__race_id__prediction_evaluate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                race_id: string;
+            };
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["SingleRaceUiOverridesEnvelope"];
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EvaluatePredictionRequest"] | null;
+            };
         };
-      };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PredictionEvaluationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-  };
-  put_single_race_ui_overrides_api_predictions_single_race_ui_overrides_put: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    post_portfolio_mutation_preview_api_portfolio_mutation_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortfolioMutationPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioMutationPreviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["SingleRaceOptionPresetsResponse"];
-      };
+    post_portfolio_mutation_commit_api_portfolio_mutation_commit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortfolioMutationCommitRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioMutationCommitResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    start_play_session_api_play_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["SingleRaceUiOverridesEnvelope"];
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaySessionStartRequest"];
+            };
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaySessionRecord"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
     };
-  };
-  refresh_race_api_races__race_id__refresh_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        race_id: string;
-      };
-      cookie?: never;
+    fetch_play_session_api_play_sessions__session_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaySessionRecord"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["RefreshRaceResponse"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  predict_race_api_races__race_id__predict_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        race_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["PredictRaceRequest"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      202: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["PredictRaceAccepted"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  fetch_job_status_api_jobs__job_id__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        job_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["JobStatusResponse"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  fetch_latest_prediction_api_races__race_id__prediction_latest_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        race_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["LatestPredictionResponse"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  fetch_prediction_snapshots_api_races__race_id__prediction_snapshots_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        race_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["PredictionSnapshotListItem"][];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  fetch_prediction_by_version_api_races__race_id__prediction__prediction_version__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        race_id: string;
-        prediction_version: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["LatestPredictionResponse"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  fetch_stored_prediction_evaluation_api_races__race_id__prediction__prediction_version__evaluation_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        race_id: string;
-        prediction_version: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["PredictionEvaluationResponse"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  evaluate_prediction_endpoint_api_races__race_id__prediction_evaluate_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        race_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        "application/json":
-          | components["schemas"]["EvaluatePredictionRequest"]
-          | null;
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["PredictionEvaluationResponse"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  post_portfolio_mutation_preview_api_portfolio_mutation_preview_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["PortfolioMutationPreviewRequest"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["PortfolioMutationPreviewResponse"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  post_portfolio_mutation_commit_api_portfolio_mutation_commit_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["PortfolioMutationCommitRequest"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["PortfolioMutationCommitResponse"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  start_play_session_api_play_sessions_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["PlaySessionStartRequest"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["PlaySessionRecord"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  fetch_play_session_api_play_sessions__session_id__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        session_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["PlaySessionRecord"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
 }

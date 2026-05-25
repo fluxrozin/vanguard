@@ -390,18 +390,18 @@ bash scripts/run_doctrine_layer_a_weekly.sh YYYYwWW
 
 Stage 2 PR マージ後に着手する。正本: runbook §17 Stage 3 / [kickoff evidence](../analysis/evidence/doctrine_integration_P17_stage3_trial_kickoff_20260526.md)。
 
-| 区分 | 確認内容 |
-| ---- | -------- |
-| 起動 | `docker compose up` → legacy ヘッダー「v2 UI（試用）」または `/v2` 直アクセス |
-| PRO | セッション宣言 → ダッシュボード（shrink / auto-halt）→ レース詳細（理由ラベル）→ 設定（mutation preview 2 段階ガード） |
-| PLAY | セッション開始・残額 → レース予測（`session_mode=play`）→ 設定（読み取り専用） |
-| 分離 | `uv run pytest tests/unit/test_play_session_isolation.py -v` を PASS |
-| 完了 | 1 週試用後 `P17_ux_review_<yyyymmdd>.md` を起票（運用責任者 1 名以上） |
+| 区分 | 確認内容                                                                                                               |
+| ---- | ---------------------------------------------------------------------------------------------------------------------- |
+| 起動 | `docker compose up` → legacy ヘッダー「v2 UI（試用）」または `/v2` 直アクセス                                          |
+| PRO  | セッション宣言 → ダッシュボード（shrink / auto-halt）→ レース詳細（理由ラベル）→ 設定（mutation preview 2 段階ガード） |
+| PLAY | セッション開始・残額 → レース予測（`session_mode=play`）→ 設定（読み取り専用）                                         |
+| 分離 | `uv run pytest tests/unit/test_play_session_isolation.py -v` を PASS                                                   |
+| 完了 | 1 週試用後 `P17_ux_review_<yyyymmdd>.md` を起票（運用責任者 1 名以上）                                                 |
 
 ### データ到達待ち（2026-05-26 プローブ・再確認済）
 
-| キュー      | 週      | DB 出走行 | 次アクション                                                                                                               |
-| ----------- | ------- | --------- | -------------------------------------------------------------------------------------------------------------------------- |
+| キュー      | 週      | DB 出走行                                | 次アクション                                                                                                               |
+| ----------- | ------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | P0-B.1      | 2026w22 | **0 件**（2026-05-25〜05-31） — 実行保留 | 週末レース反映後 `p0a_w21_full_chain.sh`（[wait](../analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md)） |
 | Doctrine W1 | 2026w23 | **0 件**（2026-06-01〜06-07） — 実行保留 | `bash scripts/run_doctrine_layer_a_weekly.sh 2026w23`                                                                      |
 
