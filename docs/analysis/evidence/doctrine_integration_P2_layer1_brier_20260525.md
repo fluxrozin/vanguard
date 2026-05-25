@@ -22,13 +22,13 @@ uv run pytest tests/unit/test_layer1_pure_guard.py tests/unit/analysis/test_port
 
 ## 検証結果（2026-05-25）
 
-| 項目 | 結果 |
-| ---- | ---- |
-| `rank_ratio` ∈ banned exact | ✅ |
-| `rank_ratio` ∈ Layer1 training cols | ❌（不在＝期待） |
+| 項目                                     | 結果                     |
+| ---------------------------------------- | ------------------------ |
+| `rank_ratio` ∈ banned exact              | ✅                       |
+| `rank_ratio` ∈ Layer1 training cols      | ❌（不在＝期待）         |
 | `odds_rank_ratio` ∈ Layer1 training cols | ❌（layer1_pure で除外） |
-| `assert_layer1_training_columns_pure` | ✅ PASS |
-| `structural_invariant` | ✅ **true** |
+| `assert_layer1_training_columns_pure`    | ✅ PASS                  |
+| `structural_invariant`                   | ✅ **true**              |
 
 ## Portfolio 側リグレッション
 

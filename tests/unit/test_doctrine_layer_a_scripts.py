@@ -120,5 +120,5 @@ def test_render_gate1_forward_evidence_contains_week_map() -> None:
         },
         generated_at="2026-05-25T00:00:00+00:00",
     )
-    assert "2026w23" in markdown
+    assert DOCTRINE_FORWARD_WEEKS["W1"] in markdown
     assert "層 A forward" in markdown

@@ -1,0 +1,67 @@
+{
+  "ready": true,
+  "doctrine_forward_weeks": {
+    "W1": "2026w23",
+    "W2": "2026w24",
+    "W3": "2026w25",
+    "W4": "2026w26"
+  },
+  "w1_first_forward_week": "2026w23",
+  "checks": [
+    {
+      "name": "primary_run_config",
+      "ok": true,
+      "detail": "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml"
+    },
+    {
+      "name": "prod_portfolio",
+      "ok": true,
+      "detail": "configs/portfolio/budget_profile_5000_180000.toml"
+    },
+    {
+      "name": "shadow_portfolio",
+      "ok": true,
+      "detail": "configs/portfolio/budget_profile_5000_180000_shadow_kelly_full.toml"
+    },
+    {
+      "name": "script:run_shadow_kelly.sh",
+      "ok": true,
+      "detail": "scripts/run_shadow_kelly.sh"
+    },
+    {
+      "name": "script:compare_shadow_kelly_week.py",
+      "ok": true,
+      "detail": "scripts/compare_shadow_kelly_week.py"
+    },
+    {
+      "name": "script:run_doctrine_layer_a_weekly.py",
+      "ok": true,
+      "detail": "scripts/run_doctrine_layer_a_weekly.py"
+    },
+    {
+      "name": "script:build_doctrine_shadow_weekly_json.py",
+      "ok": true,
+      "detail": "scripts/build_doctrine_shadow_weekly_json.py"
+    },
+    {
+      "name": "script:check_doctrine_gate1_forward.py",
+      "ok": true,
+      "detail": "scripts/check_doctrine_gate1_forward.py"
+    },
+    {
+      "name": "script:export_doctrine_gate1_forward_evidence.py",
+      "ok": true,
+      "detail": "scripts/export_doctrine_gate1_forward_evidence.py"
+    },
+    {
+      "name": "mvp_weekly_dir",
+      "ok": true,
+      "detail": "artifacts/monitoring/mvp_weekly"
+    },
+    {
+      "name": "latest_prod_weekly_reference",
+      "ok": true,
+      "detail": "2026w20.json (P0 最新・W1 前の参照週)"
+    }
+  ]
+}

@@ -12,7 +12,7 @@
           "monitoring"
         ],
         "summary": "Get Weekly Progress",
-        "description": "週次運用の進捗(progress.json)の要約を返す.\n\nCG1 累積件数、直近推奨アクション、ガードレール状態を返す。\nentries は省略し、直近の週次サマリは /weekly/latest で取得すること。",
+        "description": "週次運用の進捗(progress.json)の要約を返す.\n\nCG1 累積件数、直近推奨アクション、ガードレール状態、券種別指標\n(latest_metrics_by_bet_type) を返す。\nentries は省略し、直近の週次サマリは /weekly/latest で取得すること。",
         "operationId": "get_weekly_progress_api_monitoring_weekly_progress_get",
         "responses": {
           "200": {
@@ -23,6 +23,54 @@
                   "additionalProperties": true,
                   "type": "object",
                   "title": "Response Get Weekly Progress Api Monitoring Weekly Progress Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/monitoring/weekly/recent-actions": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Get Weekly Recent Actions",
+        "description": "週次の推奨アクション推移(直近5週)を返す.",
+        "operationId": "get_weekly_recent_actions_api_monitoring_weekly_recent_actions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Weekly Recent Actions Api Monitoring Weekly Recent Actions Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/monitoring/weekly/rolling-history": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Get Weekly Rolling History",
+        "description": "ローリング安定性のカード値と過去8週系列を返す.",
+        "operationId": "get_weekly_rolling_history_api_monitoring_weekly_rolling_history_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Weekly Rolling History Api Monitoring Weekly Rolling History Get"
                 }
               }
             }
@@ -728,6 +776,7 @@
               "win",
               "show",
               "wide",
+              "frame_quinella",
               "quinella",
               "exacta",
               "trio",
@@ -998,11 +1047,25 @@
                   "WIN_EV_BELOW_THRESHOLD",
                   "SHOW_EV_BELOW_THRESHOLD",
                   "WIDE_EV_BELOW_THRESHOLD",
+                  "FRAME_QUINELLA_EV_BELOW_THRESHOLD",
                   "QUINELLA_EV_BELOW_THRESHOLD",
                   "EXACTA_EV_BELOW_THRESHOLD",
                   "TRIO_EV_BELOW_THRESHOLD",
                   "TRIFECTA_EV_BELOW_THRESHOLD",
-                  "FALLBACK_CIRCUIT_OPEN"
+                  "FALLBACK_CIRCUIT_OPEN",
+                  "RACE_TYPE_SKIP",
+                  "ALLOCATION_ZERO",
+                  "DECISION_SCORE_BELOW_THRESHOLD",
+                  "MIN_CONFIDENCE_GAP",
+                  "DAILY_BUDGET_LIMIT",
+                  "NO_CANDIDATE",
+                  "ODDS_DROP_SKIP",
+                  "ODDS_VOLATILITY_SKIP",
+                  "FEATURE_MISSING_SKIP",
+                  "SINGLE_RACE_PROFIT_GATE",
+                  "SINGLE_RACE_TICKET_GATE",
+                  "SINGLE_RACE_P10_GATE",
+                  "SINGLE_RACE_CONCENTRATION_GATE"
                 ]
               },
               {
@@ -1045,11 +1108,25 @@
                     "WIN_EV_BELOW_THRESHOLD",
                     "SHOW_EV_BELOW_THRESHOLD",
                     "WIDE_EV_BELOW_THRESHOLD",
+                    "FRAME_QUINELLA_EV_BELOW_THRESHOLD",
                     "QUINELLA_EV_BELOW_THRESHOLD",
                     "EXACTA_EV_BELOW_THRESHOLD",
                     "TRIO_EV_BELOW_THRESHOLD",
                     "TRIFECTA_EV_BELOW_THRESHOLD",
-                    "FALLBACK_CIRCUIT_OPEN"
+                    "FALLBACK_CIRCUIT_OPEN",
+                    "RACE_TYPE_SKIP",
+                    "ALLOCATION_ZERO",
+                    "DECISION_SCORE_BELOW_THRESHOLD",
+                    "MIN_CONFIDENCE_GAP",
+                    "DAILY_BUDGET_LIMIT",
+                    "NO_CANDIDATE",
+                    "ODDS_DROP_SKIP",
+                    "ODDS_VOLATILITY_SKIP",
+                    "FEATURE_MISSING_SKIP",
+                    "SINGLE_RACE_PROFIT_GATE",
+                    "SINGLE_RACE_TICKET_GATE",
+                    "SINGLE_RACE_P10_GATE",
+                    "SINGLE_RACE_CONCENTRATION_GATE"
                   ]
                 },
                 "propertyNames": {
@@ -1057,6 +1134,7 @@
                     "win",
                     "show",
                     "wide",
+                    "frame_quinella",
                     "quinella",
                     "exacta",
                     "trio",
@@ -1082,6 +1160,7 @@
                     "win",
                     "show",
                     "wide",
+                    "frame_quinella",
                     "quinella",
                     "exacta",
                     "trio",
@@ -1107,6 +1186,7 @@
                     "win",
                     "show",
                     "wide",
+                    "frame_quinella",
                     "quinella",
                     "exacta",
                     "trio",
@@ -1136,6 +1216,7 @@
                     "win",
                     "show",
                     "wide",
+                    "frame_quinella",
                     "quinella",
                     "exacta",
                     "trio",
@@ -1486,11 +1567,25 @@
                   "WIN_EV_BELOW_THRESHOLD",
                   "SHOW_EV_BELOW_THRESHOLD",
                   "WIDE_EV_BELOW_THRESHOLD",
+                  "FRAME_QUINELLA_EV_BELOW_THRESHOLD",
                   "QUINELLA_EV_BELOW_THRESHOLD",
                   "EXACTA_EV_BELOW_THRESHOLD",
                   "TRIO_EV_BELOW_THRESHOLD",
                   "TRIFECTA_EV_BELOW_THRESHOLD",
-                  "FALLBACK_CIRCUIT_OPEN"
+                  "FALLBACK_CIRCUIT_OPEN",
+                  "RACE_TYPE_SKIP",
+                  "ALLOCATION_ZERO",
+                  "DECISION_SCORE_BELOW_THRESHOLD",
+                  "MIN_CONFIDENCE_GAP",
+                  "DAILY_BUDGET_LIMIT",
+                  "NO_CANDIDATE",
+                  "ODDS_DROP_SKIP",
+                  "ODDS_VOLATILITY_SKIP",
+                  "FEATURE_MISSING_SKIP",
+                  "SINGLE_RACE_PROFIT_GATE",
+                  "SINGLE_RACE_TICKET_GATE",
+                  "SINGLE_RACE_P10_GATE",
+                  "SINGLE_RACE_CONCENTRATION_GATE"
                 ]
               },
               {
@@ -1533,11 +1628,25 @@
                     "WIN_EV_BELOW_THRESHOLD",
                     "SHOW_EV_BELOW_THRESHOLD",
                     "WIDE_EV_BELOW_THRESHOLD",
+                    "FRAME_QUINELLA_EV_BELOW_THRESHOLD",
                     "QUINELLA_EV_BELOW_THRESHOLD",
                     "EXACTA_EV_BELOW_THRESHOLD",
                     "TRIO_EV_BELOW_THRESHOLD",
                     "TRIFECTA_EV_BELOW_THRESHOLD",
-                    "FALLBACK_CIRCUIT_OPEN"
+                    "FALLBACK_CIRCUIT_OPEN",
+                    "RACE_TYPE_SKIP",
+                    "ALLOCATION_ZERO",
+                    "DECISION_SCORE_BELOW_THRESHOLD",
+                    "MIN_CONFIDENCE_GAP",
+                    "DAILY_BUDGET_LIMIT",
+                    "NO_CANDIDATE",
+                    "ODDS_DROP_SKIP",
+                    "ODDS_VOLATILITY_SKIP",
+                    "FEATURE_MISSING_SKIP",
+                    "SINGLE_RACE_PROFIT_GATE",
+                    "SINGLE_RACE_TICKET_GATE",
+                    "SINGLE_RACE_P10_GATE",
+                    "SINGLE_RACE_CONCENTRATION_GATE"
                   ]
                 },
                 "propertyNames": {
@@ -1545,6 +1654,7 @@
                     "win",
                     "show",
                     "wide",
+                    "frame_quinella",
                     "quinella",
                     "exacta",
                     "trio",
@@ -1570,6 +1680,7 @@
                     "win",
                     "show",
                     "wide",
+                    "frame_quinella",
                     "quinella",
                     "exacta",
                     "trio",
@@ -1595,6 +1706,7 @@
                     "win",
                     "show",
                     "wide",
+                    "frame_quinella",
                     "quinella",
                     "exacta",
                     "trio",
@@ -1624,6 +1736,7 @@
                     "win",
                     "show",
                     "wide",
+                    "frame_quinella",
                     "quinella",
                     "exacta",
                     "trio",
@@ -1920,7 +2033,7 @@
               }
             ],
             "title": "Horse Number 2",
-            "description": "組み合わせ券の2頭目馬番"
+            "description": "組み合わせ券の2頭目(通常は馬番。`bet_type=frame_quinella` のとき枠番)"
           },
           "horse_name_2": {
             "anyOf": [
@@ -1964,6 +2077,7 @@
               "win",
               "show",
               "wide",
+              "frame_quinella",
               "quinella",
               "exacta",
               "trio",

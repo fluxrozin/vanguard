@@ -215,11 +215,11 @@
 
 Plan §10 #7 / 合議議事録 [`doctrine_integration_s10_council_minutes_20260525.md`](../analysis/evidence/doctrine_integration_s10_council_minutes_20260525.md) に基づき、以下を **P5-1 異種モデル ensemble 研究完了まで凍結**とする。
 
-| 棄却項目 | 根拠 | 再挑戦条件 |
-| -------- | ---- | ---------- |
-| `roi_proxy_weight_mode=linear` | A2 H27 スモークで H20 より悪化 | P5-1 完了 + Walk-Forward ablation で §3.1 悪化なし |
-| `roi_proxy_weight_mode=sqrt` | A2 H28 スモークで H20 より悪化 | 同上 |
-| 人気帯 weighted loss の Layer1 再導入 | A2 棄却歴・H1〜H72 研究レーン打ち切り（2026-04-29） | 同上 |
+| 棄却項目                              | 根拠                                                | 再挑戦条件                                         |
+| ------------------------------------- | --------------------------------------------------- | -------------------------------------------------- |
+| `roi_proxy_weight_mode=linear`        | A2 H27 スモークで H20 より悪化                      | P5-1 完了 + Walk-Forward ablation で §3.1 悪化なし |
+| `roi_proxy_weight_mode=sqrt`          | A2 H28 スモークで H20 より悪化                      | 同上                                               |
+| 人気帯 weighted loss の Layer1 再導入 | A2 棄却歴・H1〜H72 研究レーン打ち切り（2026-04-29） | 同上                                               |
 
 **規律**: 上記は Doctrine Integration 期間中の Layer1 / Stage1 変更 PR でブロッカーとする。解除は合議 + `execution-backlog.md` 更新を要する。
 

@@ -60,3 +60,25 @@ def decision_dataset_v0_1_column_order() -> list[str]:
         LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN,
         *base[-2:],
     ]
+
+
+# --- Doctrine P3: v0.2 列 (Portfolio / Zone 観測層。本番 Decision 配線は P5) ---
+RANK_RATIO_COLUMN = "rank_ratio"
+ZONE_LABEL_COLUMN = "zone_label"
+IMPLIED_PROB_NORMALIZED_COLUMN = "implied_prob_normalized"
+SIGNED_KL_COLUMN = "signed_kl"
+KL_ZONE_MULTIPLIER_COLUMN = "kl_zone_multiplier"
+
+
+def decision_dataset_v0_2_column_order() -> list[str]:
+    """v0.1 列 + Zone Doctrine / signed KL 列 (Plan §5.3 / §5.5.2)."""
+    base = decision_dataset_v0_1_column_order()
+    insert_at = base.index(LABEL_REALIZED_PROFIT_UNITS)
+    doctrine_cols = [
+        RANK_RATIO_COLUMN,
+        ZONE_LABEL_COLUMN,
+        IMPLIED_PROB_NORMALIZED_COLUMN,
+        SIGNED_KL_COLUMN,
+        KL_ZONE_MULTIPLIER_COLUMN,
+    ]
+    return [*base[:insert_at], *doctrine_cols, *base[insert_at:]]

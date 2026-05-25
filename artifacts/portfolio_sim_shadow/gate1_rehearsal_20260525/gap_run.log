@@ -1,0 +1,10 @@
+   Building vanguard @ file:///home/aoki/projects/vanguard
+      Built vanguard @ file:///home/aoki/projects/vanguard
+Uninstalled 1 package in 0.30ms
+Installed 1 package in 0.92ms
+2026-05-25 17:13:19 [info     ] portfolio-audit-only 実行        variant=rehearsal_20260525_prod week_label=2026w09
+2026-05-25 17:13:21 [info     ] portfolio-audit-only 実行        variant=rehearsal_20260525_shadow_kelly week_label=2026w09
+2026-05-25 17:13:25 [info     ] portfolio-audit-only 実行        variant=rehearsal_20260525_prod week_label=2026w14
+2026-05-25 17:13:28 [info     ] portfolio-audit-only 実行        variant=rehearsal_20260525_shadow_kelly week_label=2026w14
+2026-05-25 17:13:31 [info     ] リハーサル集計を出力                     path=artifacts/portfolio_sim_shadow/gate1_rehearsal_20260525/gate1_rehearsal_20260525.json status=PASS
+{"status": "PASS", "output_root": "artifacts/portfolio_sim_shadow/gate1_rehearsal_20260525"}

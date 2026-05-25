@@ -1,6 +1,6 @@
 # Vanguard Doctrine Integration — 実施手順書
 
-本書は [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)（以下「Plan」）の §5（採用導入策 P1〜P16）と §7（16 週ロードマップ・Gate 1〜4）を、コードと正本仕様に落とすための実施手順書である。
+本書は [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)（以下「Plan」）の §5（採用導入策 P1〜P17）と §7（16 週ロードマップ・Gate 1〜4）を、コードと正本仕様に落とすための実施手順書である。Plan v2.3（2026-05-25 改訂）で **「Web UI 全面新設計」への方針転換**が確定し、§16 P16 は理由ラベル正本・API 配線確定（Stage 0–1）に縮小、§17 P17 は **Web UI 全面新設計**（PRO/PLAY 2 vessel + Operator UX Doctrine の UI 具現 + Vol.VI §04 影響プレビュー + 既存 `single_race_opt` 廃止 + `frontend/` 全画面の白紙再構築）へ拡大した。本期 16 週でリリースまで持っていく。
 
 - 各 Phase Pn には **前提条件 → 着手前確認 → 作業手順 → 完了チェック → 検証 → ロールバック** の 6 ブロックを揃える。
 - 完了チェック項目は GitHub Markdown のタスクリスト（`- [ ]`）として記述し、進行中の PR / Issue で逐次マークすること。
@@ -40,15 +40,15 @@ uv run task quality:web          # Frontend + Docs + HTML
 
 ### 0.4 共通の検証アーティファクト保存先
 
-| 種別                       | 保存先                                                                            |
-| -------------------------- | --------------------------------------------------------------------------------- |
-| Phase 完了ログ             | `docs/analysis/evidence/doctrine_integration_P<n>_<yyyymmdd>.md`                  |
-| Shadow ラン結果            | `artifacts/portfolio_sim_shadow/P<n>_<yyyymmdd>/`                                 |
-| WFwd 結果                  | `artifacts/wfwd/P<n>_<yyyymmdd>/`                                                 |
-| 週次レポート               | `artifacts/monitoring/mvp_weekly/<yyyy>W<ww>.json`                                |
-| Gate 判定証跡              | `docs/analysis/evidence/doctrine_integration_gate<n>_<yyyymmdd>.md`               |
-| 複数時期リハーサル（層 B） | `docs/analysis/evidence/doctrine_integration_<phase>_rehearsal_<yyyymmdd>.md`    |
-| 思想ロールバック証跡       | `docs/analysis/evidence/doctrine_rollback_<topic>_<yyyymmdd>.md`                  |
+| 種別                       | 保存先                                                                        |
+| -------------------------- | ----------------------------------------------------------------------------- |
+| Phase 完了ログ             | `docs/analysis/evidence/doctrine_integration_P<n>_<yyyymmdd>.md`              |
+| Shadow ラン結果            | `artifacts/portfolio_sim_shadow/P<n>_<yyyymmdd>/`                             |
+| WFwd 結果                  | `artifacts/wfwd/P<n>_<yyyymmdd>/`                                             |
+| 週次レポート               | `artifacts/monitoring/mvp_weekly/<yyyy>W<ww>.json`                            |
+| Gate 判定証跡              | `docs/analysis/evidence/doctrine_integration_gate<n>_<yyyymmdd>.md`           |
+| 複数時期リハーサル（層 B） | `docs/analysis/evidence/doctrine_integration_<phase>_rehearsal_<yyyymmdd>.md` |
+| 思想ロールバック証跡       | `docs/analysis/evidence/doctrine_rollback_<topic>_<yyyymmdd>.md`              |
 
 ### 0.5 共通のロールバック手順骨子
 
@@ -74,14 +74,29 @@ uv run task quality:web          # Frontend + Docs + HTML
 
 Phase 検証で DD を評価する際は、`max_drawdown` 単体ではなく次の 4 視点を併読する。Phase 個別の「検証」節では既存の `max_drawdown` PASS を確認したうえで、必要に応じて以下を週次レポート（§5.13 doctrine_alignment）から拾う。
 
-| 視点         | 確認方法                                                                                          |
-| ------------ | ------------------------------------------------------------------------------------------------- |
-| 深さ         | `max_drawdown` 値が採用ゲート閾値内（単券種 ≥ −0.20、複合 ≥ −0.30）                                |
-| 長さ         | DD 期間（連続水面下週数）が **8 週**を超えていないか                                              |
-| 回復速度     | 回復までの時間が DD 発生からの **3 倍**を超えていないか                                          |
-| 閾値         | 採用ゲート閾値そのものを緩める提案が合議に上がっていないか                                       |
+| 視点     | 確認方法                                                            |
+| -------- | ------------------------------------------------------------------- |
+| 深さ     | `max_drawdown` 値が採用ゲート閾値内（単券種 ≥ −0.20、複合 ≥ −0.30） |
+| 長さ     | DD 期間（連続水面下週数）が **8 週**を超えていないか                |
+| 回復速度 | 回復までの時間が DD 発生からの **3 倍**を超えていないか             |
+| 閾値     | 採用ゲート閾値そのものを緩める提案が合議に上がっていないか          |
 
 二つ以上の視点が同時に違反している場合は Plan §9 思想ロールバック手順に切り替える。
+
+**Vol.VI 付録 B との対応（Plan §5.7.4）**: ガードレールトリガは時間窓ごとに統合されている。短窓 shrink（週次 ROI < 0.80 等）・長窓 halt（rolling 50 ROI < 0.85 等）の採否ごとの境界は Plan §10 合議事項 #16 で扱う。本節では DD 4 視点と短窓トリガを混同しないこと（DD 4 視点は評価フレーム、トリガは作動条件）。
+
+### 0.7.1 資金統治 4 層スタックの設計契約（Plan §3.0.4 / §0.3 不変条件 #8 / Vol.VI §02 / §05）
+
+Phase 実装で資金管理に関わる変更（§5.1 P1・§5.7 P7・§5.13 P13・§5.16 P16・§5.17 P17）を行う際は、4 層スタックの責務境界を保つ。
+
+| 層               | 責務                                        | 実装位置（例）                                 | 本書での扱い                 |
+| ---------------- | ------------------------------------------- | ---------------------------------------------- | ---------------------------- |
+| ① パラメータ層   | 設定値・前提（ロジックではない）            | `PortfolioParams` / `configs/portfolio/*.toml` | §16 P16 影響プレビューの対象 |
+| ② 賭け金計算層   | 1 レース金額決定（主軸・σ 抑制）            | `compute_fractional_kelly_stake`               | §1 P1                        |
+| ③ 券種配分層     | 8 券種への内部配分                          | `portfolio.py` MILP                            | §3 P3・§4 P4                 |
+| ④ ガードレール層 | **②③ に乗数として作用**（基本ロジック不変） | `auto_halt.py` / `monitoring/mvp_weekly`       | §7 P7・§13 P13               |
+
+**設計契約**: ④ ガードレールの発火は ②③ のロジックを書き換えない。`stake_after_guardrail = stake * guardrail_multiplier` の乗数として作用するのみで、状態が回復すれば乗数は 1.0 に戻る。可逆性こそが長期運用の前提である（§0.3 不変条件 #8 / Plan §5.7.0）。
 
 ### 0.8 複数時期検証（Plan §4.7）
 
@@ -89,11 +104,11 @@ Gate 前の頑健性確認は **過去週 replay（層 B）** と **forward 連�
 
 #### 0.8.1 推奨ストラタ
 
-| ストラタ | 参考 `week_label` | 主な確認 |
-| -------- | ----------------- | -------- |
+| ストラタ | 参考 `week_label` | 主な確認                                      |
+| -------- | ----------------- | --------------------------------------------- |
 | 早期     | w06〜w08          | 装置スモーク・JSON スキーマ・リグレッション 0 |
-| 中期     | w10〜w13          | Gate 同型の連続4週集計（P1 / P13） |
-| 後期     | 直近完了週帯      | 直近レジーム・auto-halt 履歴累積 |
+| 中期     | w10〜w13          | Gate 同型の連続4週集計（P1 / P13）            |
+| 後期     | 直近完了週帯      | 直近レジーム・auto-halt 履歴累積              |
 
 各 Gate 着手前に、当該 Phase に関係するストラタを **すべて** 実行する。標準データレンジは `operations-guide.md` §3.6 の **2026w06〜w14** とする。
 
@@ -136,9 +151,55 @@ uv run task analysis:run-weekly-shadow-batch -- \
 
 #### 0.8.3 層 A（forward 正式判定）
 
-Gate checklist §3 の **連続4週** 条件は、新週到達後の本番週次パイプライン（`operations-guide.md` §3）でのみ満たす。層 B 完了は Gate 会議の **前提条件** とし、Gate 会議の **代替** とはしない。
+Gate checklist §3 の forward 条件は、新週到達後の本番週次パイプライン（`operations-guide.md` §3）でのみ満たす。**加速トラック**（Plan §4.7.6）では Gate 1–3 は **連続2週**、Gate 4 / P5 Stage 3 は **連続4週**。標準トラックは Gate ごと **連続4週**。層 B 完了は Gate 会議の **前提条件** とし、Gate 会議の **代替** とはしない。
 
-**forward 週マップ（正本）**: W1=`2026w23` … W4=`2026w26` — [week map](../../docs/analysis/evidence/doctrine_integration_W1_week_map_20260525.md)
+### 0.9 加速トラックの日次ループ（Plan §4.7.6 / §7.5）
+
+**目的**: 実装と過去週検証を **カレンダー週待ちにせず**進め、本番反映だけ層 A で拘束する。
+
+#### 0.9.1 1 営業日の標準ループ
+
+```text
+1. 実装 / PR（該当 Phase の runbook 節）
+2. uv run task quality:backend（変更範囲）
+3. 層 B: 9週バッチ または 当該週だけ rerun-portfolio-audit-week
+4. 必要なら WFwd / 単体テスト
+5. PASS → merge_go evidence 起票 → merge
+6. Prod GO 条件を満たした Phase のみ TOML 本番反映（合議・checklist §0 参照）
+7. 金曜: 層 A 当週があれば run_doctrine_layer_a_weekly.sh
+```
+
+#### 0.9.2 Merge GO バッチ（A1 初日・新 Phase 配線後）
+
+```bash
+# 全週 primary vs shadow（progress.json 非更新）
+uv run task analysis:run-weekly-shadow-batch -- \
+  --iso-year 2026 --week-from 6 --week-to 14 \
+  --run-config-path configs/portfolio/budget_profile_5000_180000.toml \
+  --shadow-config-path configs/portfolio/budget_profile_5000_180000_shadow_kelly_full.toml \
+  --comparison-output-dir "artifacts/monitoring/mvp_weekly/shadow_comparison/runs/doctrine_merge_go_<phase>_<yyyymmdd>"
+
+# Gate 1 用・中期4週のみ（P1 Shadow 判定）
+uv run task analysis:run-weekly-shadow-batch -- \
+  --week-labels "2026w10,2026w11,2026w12,2026w13" \
+  --run-config-path configs/portfolio/budget_profile_5000_180000.toml \
+  --shadow-config-path configs/portfolio/budget_profile_5000_180000_shadow_kelly_full.toml \
+  --comparison-output-dir "artifacts/monitoring/mvp_weekly/shadow_comparison/runs/doctrine_p1_mid4_<yyyymmdd>"
+```
+
+#### 0.9.3 証跡の分離
+
+| 判定      | ファイル例                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------ |
+| Merge GO  | `docs/analysis/evidence/doctrine_integration_P3_merge_go_20260526.md`                      |
+| Prod GO   | `docs/analysis/evidence/doctrine_integration_P3_prod_go_20260610.md`                       |
+| Gate 正式 | `docs/analysis/evidence/doctrine_integration_gate2_20260715.md`（§B 層 B 表 + §A 層 A 表） |
+
+#### 0.9.4 Gate 待ち中の実装
+
+Gate N の層 A が未完了でも、Gate N+1 の Phase は **層 B で PASS 次第 merge してよい**。`kl_filter_enabled` 等の本番フラグは checklist の Prod GO 行まで `False` 既定を維持する。
+
+**forward 週マップ（正本）**: W1=`2026w23` … W4=`2026w26` — [week map](../../docs/analysis/evidence/doctrine_integration_W1_week_map_20260525.md)。w19/w20 前倒し試行は [観測のみ](../../docs/analysis/evidence/doctrine_integration_forward_week_revert_20260525.md)（Gate 正式判定に不使用）。
 
 **毎週（層 A）**:
 
@@ -151,26 +212,27 @@ uv run task analysis:export-doctrine-gate1-forward-evidence
 
 `run_doctrine_layer_a_weekly.sh` は以下を順に実行する。
 
-1. 本番週次（`staking_mode=fixed`）
+1. 本番週次（`staking_mode=fractional_kelly`・`kelly_fraction=0.125`・Gate1 セッション A 反映済み）
 2. Shadow Kelly 再監査 + shadow 週次 JSON 生成
 3. `staking_mode_shadow_diff` を prod 週次 JSON にパッチ + standalone 差分 JSON 出力
 4. Gate 1 forward 進捗 JSON + markdown evidence 更新
 
 **出力**:
 
-| 成果物 | パス |
-| ------ | ---- |
-| prod 週次 | `artifacts/monitoring/mvp_weekly/YYYYwWW.json`（`doctrine_alignment` / `zone_share` / `staking_mode_shadow_diff`） |
-| shadow 週次 | `artifacts/monitoring/mvp_weekly/YYYYwWW_shadow_kelly_full.json` |
-| P1 差分 | `artifacts/monitoring/mvp_weekly/YYYYwWW_staking_mode_shadow_diff.json` |
-| Gate 1 進捗 | `artifacts/monitoring/doctrine_layer_a/gate1_forward_status.json` |
-| 中間 evidence | `docs/analysis/evidence/doctrine_integration_gate1_forward_<yyyymmdd>.md` |
+| 成果物        | パス                                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------ |
+| prod 週次     | `artifacts/monitoring/mvp_weekly/YYYYwWW.json`（`doctrine_alignment` / `zone_share` / `staking_mode_shadow_diff`） |
+| shadow 週次   | `artifacts/monitoring/mvp_weekly/YYYYwWW_shadow_kelly_full.json`                                                   |
+| P1 差分       | `artifacts/monitoring/mvp_weekly/YYYYwWW_staking_mode_shadow_diff.json`                                            |
+| Gate 1 進捗   | `artifacts/monitoring/doctrine_layer_a/gate1_forward_status.json`                                                  |
+| 中間 evidence | `docs/analysis/evidence/doctrine_integration_gate1_forward_<yyyymmdd>.md`                                          |
 
 **規律**:
 
 - 層 B replay で `progress.json` を上書きしない（§0.8.2）
 - `zone_share_within_anchor=false` は観測期警報のみ（Gate 不通過理由にしない）
 - W4 三者合議の正式 evidence は `doctrine_integration_gate1_<yyyymmdd>.md` を別途起票する
+- **合議準備（Gate 1）**: [gate1_council_pack](../../docs/analysis/evidence/doctrine_integration_gate1_council_pack_20260525.md) と [議事録テンプレ](../../docs/analysis/evidence/doctrine_integration_gate1_council_ballot_20260525.md)。セッション A（2週短縮・⅛ Kelly Prod GO）を層 A データ到達前に可決してよい
 
 ## 1. Phase P1 — ¼ Kelly 本番活性化
 
@@ -183,6 +245,7 @@ uv run task analysis:export-doctrine-gate1-forward-evidence
 - 依存タスクなし（最先行）。
 - ただし **P7（連敗停止自動化）と同一 PR セット**で進める（Plan §5.1.3）。
 - 必要環境変数: 本番予算（`VG_BUDGET_PROFILE=5000_180000`）が読める状態。
+- **Vol.VI §03 採用順序の遵守**: Shadow → 採用ゲート確認 → 合議 → 本番切替 → 月初 bankroll リバランスの順序は不可逆。本書 §1.3 Phase 1.A〜1.C は Vol.VI §03 と完全一致しており、順序を入れ替えない。本 Phase は同時に Vol.VI §02 4 層スタックの **② 賭け金計算層** の本番起動でもある（Plan §3.0.4）。
 
 ### 1.2 着手前チェックリスト
 
@@ -247,13 +310,13 @@ uv run python -m vanguard.analysis.backtest \
 
 ### 1.6 bankroll 更新ルール（合議事項 §10 #3 と連動）
 
-| 項目     | 規則                                                                                                              |
-| -------- | ----------------------------------------------------------------------------------------------------------------- |
-| 更新粒度 | 月初（毎月初週、前月確定 P&L を反映）                                                                              |
-| 増えた場合 | 前月末純資金 > `kelly_bankroll` のとき、差分の **50%** を反映                                                    |
-| 減った場合 | 前月末純資金 < `kelly_bankroll` のとき、差分の **100%** を反映                                                   |
-| 下限     | `kelly_bankroll < kelly_bankroll_initial × 0.5` で `staking_mode = "fixed"` に自動フォールバック＋ halt           |
-| 記録     | `artifacts/monitoring/bankroll_log.jsonl` に月次更新ログ                                                          |
+| 項目       | 規則                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| 更新粒度   | 月初（毎月初週、前月確定 P&L を反映）                                                                   |
+| 増えた場合 | 前月末純資金 > `kelly_bankroll` のとき、差分の **50%** を反映                                           |
+| 減った場合 | 前月末純資金 < `kelly_bankroll` のとき、差分の **100%** を反映                                          |
+| 下限       | `kelly_bankroll < kelly_bankroll_initial × 0.5` で `staking_mode = "fixed"` に自動フォールバック＋ halt |
+| 記録       | `artifacts/monitoring/bankroll_log.jsonl` に月次更新ログ                                                |
 
 ```bash
 # 月初: 前月末純資金を反映（dry-run 推奨）
@@ -635,32 +698,52 @@ uv run task quality:backend
 **優先度**: P1 同等（σ 管理の安全弁）  
 **担当レイヤ**: Decision
 
+### 7.0 乗数原理の設計契約（Plan §5.7.0 / §0.3 不変条件 #8 / Vol.VI §02 / §05）
+
+本 Phase で実装するすべてのトリガは、`stake_after_guardrail = stake * guardrail_multiplier` の **乗数として作用するのみ** で、②③（賭け金計算層・券種配分層）のロジックを書き換えない。
+
+| 状態        | multiplier     | 該当トリガ                                                 |
+| ----------- | -------------- | ---------------------------------------------------------- |
+| 正常        | 1.0            | （何も覚えていない）                                       |
+| 短窓 shrink | 0.5            | 週次 ROI < 0.80 等（採否は Plan §10 #16 合議）             |
+| 短窓 halt   | 0.0            | 日次損失率 > 5% / 連敗 ≥ 5（採否は Plan §10 #16 合議）     |
+| 長窓 halt   | 0.0 + 合議復帰 | rolling 50 ROI < 0.85 / rolling 100 DD < −0.25 / 連敗 ≥ 20 |
+
+**実装規律**: `auto_halt_check()` の戻り値は `(should_halt: bool, multiplier: float, reason: str)` の 3 要素に統一し、`portfolio_simulator` 側で `stake *= multiplier` を一行で適用できる構造にする。基本ロジック（`compute_fractional_kelly_stake` 等）は書き換えない。
+
 ### 7.1 前提・依存
 
 - **P1 と同一 PR セット**（Plan §5.7.1）。片方だけ動かさない。
+- Vol.VI 付録 B 短窓トリガ（日次損失率 > 5% halt / 連敗 ≥ 5 halt / 週次 ROI < 0.80 shrink）の採否は Plan §10 合議事項 #16 で扱う。**本 Phase の初版実装は現行 4 トリガに限定**し、Gate 1 通過判定の前提として短窓トリガ採否の合議結果を反映する設計とする。
 
 ### 7.2 着手前チェックリスト
 
 - [ ] Plan §5.7.1 のトリガ 4 種（consecutive_losses_20・rolling_50_roi_below_0_85・rolling_100_drawdown_25pct・weekly_roi_below_0_7）を理解した
 - [ ] `staking_mode` Literal 拡張（`"fixed" | "fractional_kelly" | "halt"`）の必要性を確認した
 - [ ] 復帰判断が合議のみ（個人判断不可）であることを `docs/guide/operations-guide.md` に正本化する合意を得た
+- [ ] **Plan §5.7.4 Vol.VI 付録 B トリガ統合表との差分**を確認し、短窓トリガ採否を §10 合議事項 #16 として保留することを合意した
+- [ ] 乗数原理（§7.0）に従い、`auto_halt_check()` が ②③ のロジックを書き換えない構造であることを設計確認した
 
 ### 7.3 作業手順
 
-1. **`src/vanguard/analysis/auto_halt.py` 新規作成**: Plan §5.7.1 のトリガ定義をデータクラスとして実装。
+1. **`src/vanguard/analysis/auto_halt.py` 新規作成**: Plan §5.7.1 のトリガ定義をデータクラスとして実装。シグネチャは `auto_halt_check(history) -> (should_halt: bool, multiplier: float, reason: str)` とし、短窓トリガ採用時に shrink（multiplier=0.5）を追加できる拡張点を用意する。
 2. **PortfolioParams 拡張**: `staking_mode: Literal["fixed", "fractional_kelly", "halt"]` に拡張（P1 同時）。
-3. **Decision 層に組み込み**: `decision_scorer` または `portfolio_simulator` の冒頭で `auto_halt_check(history)` を呼び、トリガ発火時に `staking_mode = "halt"` へ自動切替＋ structlog 警告ログ。
-4. **復帰手順の正本化**: `docs/guide/operations-guide.md` に「auto-halt 発火時の復帰は四半期合議のみ・個人判断不可」を明記。
-5. **単体テスト**: `tests/unit/analysis/test_auto_halt.py` を作成。各トリガの発火・非発火境界をテスト。
+3. **Decision 層に組み込み**: `decision_scorer` または `portfolio_simulator` の冒頭で `auto_halt_check(history)` を呼び、トリガ発火時に `staking_mode = "halt"` へ自動切替＋ structlog 警告ログ。shrink の場合は `staking_mode` を変えず、計算後の stake に multiplier を乗算する経路を実装する（乗数原理 §7.0）。
+4. **復帰手順の正本化**: `docs/guide/operations-guide.md` に「auto-halt 発火時の復帰は四半期合議のみ・個人判断不可」を明記。Vol.V §06-a が示した「ガードレール発火は失敗ではなく装置が機能している証拠」の運用文化も同節に書く。
+5. **単体テスト**: `tests/unit/analysis/test_auto_halt.py` を作成。各トリガの発火・非発火境界をテスト。multiplier=1.0 / 0.5 / 0.0 の境界も含める。
+6. **Vol.VI 付録 B 差分の合議準備**: Plan §10 合議事項 #16 用の比較表（現行 4 トリガ × Vol.VI 付録 B 全 7 トリガ）を `docs/analysis/evidence/doctrine_integration_P7_trigger_diff_<yyyymmdd>.md` に起票し、Gate 1 前合議に提出する。
 
 ### 7.4 完了チェックリスト
 
 - [ ] `auto_halt.py` に 4 トリガが実装された
+- [ ] `auto_halt_check()` の戻り値が `(should_halt, multiplier, reason)` の 3 要素に統一された
 - [ ] `staking_mode` Literal が `"halt"` を含むよう拡張された
 - [ ] Decision 層で auto-halt が稼働し、structlog 警告が出ることを確認した
 - [ ] `docs/guide/operations-guide.md` に復帰手順（合議のみ）が正本化された
 - [ ] 単体テスト 4 トリガすべてが PASS
 - [ ] P1 と同一 PR セットでマージされた
+- [ ] Vol.VI 付録 B トリガ統合表との差分表（§7.3 ステップ 6）を起票し、Plan §10 合議事項 #16 用に提出した
+- [ ] 乗数原理に従い `compute_fractional_kelly_stake` 等の基本ロジックが書き換えられていないことを差分レビューで確認した
 
 ### 7.5 検証
 
@@ -1059,90 +1142,250 @@ time uv run python -m vanguard.analysis.backtest \
 - [ ] 凍結項目尊重の方針を `docs/spec/api-and-data-contract.md`（将来）に明記する準備のみ
 - [ ] 着手しないこと自体を本書と Plan §10 #5 で明確にした
 
-## 16. Phase P16 — Operator UX Doctrine の段階導入
+## 16. Phase P16 — Operator UX Doctrine の段階導入（v2.3 で縮小: Stage 0–1 のみ）
 
-**Plan 参照**: §5.16 / §10 #14  
-**優先度**: 中（P5 並走）  
-**担当レイヤ**: Spec + Frontend（バックエンドは P5 と同源）
+**Plan 参照**: §5.16 / §10 #14・#17  
+**優先度**: 低（既完了）  
+**担当レイヤ**: Spec + API
+
+Plan v2.3（2026-05-25 改訂）で本 Phase は **理由ラベル正本確定（Stage 0）と API 配線（Stage 1）の 2 段階で完了**する。Stage 2–4（UI 実装・運用者試用・本番固定）と Vol.VI §04 影響プレビュー UI の実装は **§17 P17「Web UI 全面新設計」に統合**した（Plan §5.17）。本書 §16 は Stage 0–1 の正本として残す。
 
 ### 16.1 前提・依存
 
-- P5 Decision 層段階配線（§5.5）の Stage 0 仕様策定が並走可能なところまで進んでいる（`decision_score`・`guardrail_reasons` キー一覧の確定）。
-- §0.6 3 制約 PASS セルフチェックに合格していること（特に「時間」: 運用負荷増を §5.13 doctrine_alignment で監視可能か）。
+- P5 Decision 層段階配線（§5.5）の Stage 0 仕様策定が並走可能なところまで進んでいること（`decision_score`・`guardrail_reasons` キー一覧の確定）。
 - Frontend ビルド・型生成パイプライン（`uv run task api:export-openapi` → `npm --prefix frontend run types:generate:api`）が CI で稼働。
 
-### 16.2 着手前チェックリスト
+### 16.2 着手前チェックリスト（Stage 0–1）
 
-- [ ] §0.6 3 制約 PASS セルフチェック完了
-- [ ] `frontend/` の依存関係が最新（`npm ci` 済み）
-- [ ] `docs/spec/webui-guide.md` の現状節構成を把握
-- [ ] `guardrail_reasons` キー一覧（P5 / P7 由来）を運用責任者と共有
-- [ ] 理由ラベル文言原案（§5.16 Stage 0）を 1 ページにまとめた
+- [x] §0.6 3 制約 PASS セルフチェック完了
+- [x] `docs/spec/webui-guide.md` の現状節構成を把握（v3.0 全面再構成は §17 P17 で実施）
+- [x] `guardrail_reasons` キー一覧（P5 / P7 由来）を運用責任者と共有
+- [x] 理由ラベル文言原案（§5.16 Stage 0）を 1 ページにまとめた
 
-### 16.3 作業手順
+### 16.3 作業手順（Stage 0–1）
 
-#### Stage 0 — 仕様策定（W5）
+#### Stage 0 — 仕様策定（W5 / 既完了）
 
-1. `docs/spec/webui-guide.md` に「Operator UX Doctrine」節を新設する。出典は Plan §5.16 と Vol.V §06-a。
+1. `docs/spec/webui-guide.md` に「Operator UX Doctrine」節を新設する（Draft）。出典は Plan §5.16 と Vol.V §06-a。
 2. 理由ラベル文言体系を `frontend/` のラベル定数（例: `frontend/src/constants/no-bet-labels.ts`）と 1:1 対応で確定する。
 3. 仕様 PR を起票し、運用責任者・モデル責任者・思想責任者で合議（Plan §10 #14）。
 
-#### Stage 1 — API 配線（W6–W7）
+#### Stage 1 — API 配線（W6–W7 / 既完了）
 
-1. `src/vanguard/services/prediction_service.py` に `no_bet_label: Literal[...]` を出力するよう拡張。
+1. `src/vanguard/services/prediction_service.py` に `no_bet_reason_code` / `no_bet_reason_label` を出力するよう拡張。
 2. `uv run task api:export-openapi` で OpenAPI スキーマを更新。
 3. `npm --prefix frontend run types:generate:api` で frontend 型を再生成し、CI の `api-schema-sync` job を PASS させる。
 4. バックエンドユニットテスト追加（`tests/unit/services/test_prediction_service_no_bet_label.py`）。
 
-#### Stage 2 — Frontend v0.1（W8–W9）
+#### Stage 2–4 → §17 P17 へ移管（v2.3 改訂）
 
-1. `frontend/src/components/` に理由ラベル表示コンポーネントを実装（shadcn/ui のバッジ＋ Tooltip）。**数値は出さない**。
-2. dashboard ヘッダに shrink フェーズインジケータを追加（フェーズ名のみ表示、数値は出さない）。
-3. `uv run task quality:frontend` を PASS させる。
+UI 実装・運用者試用・本番固定・Vol.VI §04 影響プレビュー UI / API はすべて **§17 P17「Web UI 全面新設計」** で扱う（Plan §5.17.4–§5.17.7 を参照）。`webui-guide.md` の Draft → Stable 格上げも §17 P17 Stage 4 リリース時点で実施する。
 
-#### Stage 3 — UX 採用判定（W10）
+### 16.4 完了チェックリスト（Stage 0–1）
 
-1. 運用責任者 1 名以上による 2 週試用。
-2. 「理由ラベルだけで意思決定できるか」を `docs/analysis/evidence/W10_ux_review.md` に証跡として残す。
-3. 改善要望が出たら Stage 2 へ戻して反映する。
-
-#### Stage 4 — 本番固定（W11）
-
-1. UI 採用判定 PASS（Plan §7.2 W11 行）を確認。
-2. `docs/spec/webui-guide.md` の Status を Draft → Stable に格上げ。
-3. Plan §7.3 の P16 中止条件をモニタリング項目として `docs/analysis/evidence/doctrine_integration_P16_<yyyymmdd>.md` に記録。
-
-### 16.4 完了チェックリスト
-
-- [ ] `docs/spec/webui-guide.md` に Operator UX Doctrine 節を新設
-- [ ] 理由ラベル文言と `guardrail_reasons` キーが 1:1 対応
-- [ ] API に `no_bet_label` 出力を追加・OpenAPI 同期完了
-- [ ] Frontend v0.1 リリース（ESLint / Prettier / TypeScript PASS）
-- [ ] shrink フェーズインジケータが dashboard ヘッダで動作
-- [ ] 運用責任者試用 2 週分の証跡（`W10_ux_review.md`）
-- [ ] UI 採用判定 PASS の証跡（`doctrine_integration_P16_<yyyymmdd>.md`）
-- [ ] `webui-guide.md` の Status を Stable に格上げ
+- [x] `docs/spec/webui-guide.md` に Operator UX Doctrine 節を新設（Draft）
+- [x] 理由ラベル文言と `guardrail_reasons` キーが 1:1 対応
+- [x] API に `no_bet_reason_code` / `no_bet_reason_label` 出力を追加・OpenAPI 同期完了
+- [x] frontend 型生成が `api-schema-sync` job で PASS
+- [x] バックエンドユニットテスト追加
 
 ### 16.5 検証
 
 ```bash
-uv run task quality:web          # Frontend + Docs + HTML
+uv run task quality:backend      # Stage 1 のユニットテスト含む
 uv run task api:export-openapi   # API スキーマ同期確認（差分なし）
 npm --prefix frontend run types:generate:api
 ```
 
-UI 起因の誤判定を運用責任者がレビューで検出した場合は §16.6 ロールバックへ。
-
 ### 16.6 ロールバック
 
-1. UI 起因の誤発注・誤見送りが 2 週連続で発生した場合（Plan §9.1.3）、Stage 2 v0.1 のコミットへリバート。
-2. バックエンドの `no_bet_label` 出力は維持する（裏側の評価を継続するため）。
-3. `docs/analysis/evidence/doctrine_rollback_P16_<yyyymmdd>.md` に経緯と再導入条件を記録。
-4. `webui-guide.md` の Status を Stable → Draft に降格。
+Stage 0–1 で起票した `no_bet_reason_code` / `no_bet_reason_label` のラベル文言が `guardrail_reasons` キーと整合せず運用者が解釈を誤る事例が報告された場合（Plan §9.1.3）、ラベル文言の修正 PR を起票する。バックエンドの `no_bet_reason_*` 出力構造そのものは維持する（§17 P17 がこの API 出力を前提に新 UI を構築するため）。
 
-## 17. Phase 横断の規律
+## 17. Phase P17 — Web UI 全面新設計（PRO/PLAY 2 vessel + Operator UX Doctrine の UI 具現）
 
-### 17.1 各 Phase 完了時の共通アクション
+**Plan 参照**: §5.17 / §10 #14・#17・#18  
+**優先度**: 高（**Frontend 専属クリティカルパス**・本期 16 週でリリース）  
+**担当レイヤ**: Spec + API + Frontend + バックエンド（統計分離）
+
+Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へスコープ拡大した。**既存 Web UI を全面凍結し、白紙再設計に踏み切る**。スコープには PRO/PLAY 2 vessel（Vol.VI §06–§08）・Operator UX Doctrine の UI 具現（Vol.V §06-a）・Vol.VI §04 影響プレビュー UI・既存 `single_race_opt` の廃止・既存 `frontend/` 全画面の白紙再構築を含む（Plan §5.17）。本期 16 週でリリースを目標とし、Gate 4 通過判定の前提に P17 リリース完了 + 新統計 forward 観察体制確立を含める。
+
+### 17.1 前提・依存
+
+- P16 Stage 0–1 が完了している（理由ラベル正本・API 配線が確定済み）。
+- Plan §10 合議事項 #18 で P17 着手判定が PASS している（v2.3 で本期 16 週リリース採用・統計リセット採用を確定済み）。
+- Vol.VI §06–§08 の器分離原則（別ストレージ・統計混入禁止・セッション宣言）を仕様 PR 起票前に運用責任者と共有。
+- Vol.VI §04 影響プレビュー仕様（パラメータ変更・入出金・一時調整の 3 種ミューテーション、必須開示 3 項目）を共有。
+- 既存 UI 全面凍結の合意（バグ修正も最小限・新設計に集中、Plan §11.1 / `docs/spec/webui-guide.md` 注記）。
+- 既存 `single_race_opt` 廃止の合意と統計連続性方針（旧統計は `artifacts/legacy_single_race/` にスナップショット・新統計は新 PRO mode 起点でリセット、Plan §5.17.6.3）。
+
+### 17.2 着手前チェックリスト
+
+- [ ] Plan §5.17 設計契約（PRO/PLAY の責務境界表）を理解した
+- [ ] Plan §5.17.0 過渡期タブー 4 件（統計混入・器の分離なし・モード宣言なし・数値開示の越境）を理解した
+- [ ] Plan §5.17.6.3 統計連続性方針（新統計起点リセット・旧統計スナップショット）を理解した
+- [ ] PLAY mode のデータが本格モード統計（採用ゲート ROI/DD/n_bets）に **絶対に混入しない** ことを単体テストで保証する設計を確認した
+- [ ] `artifacts/play_mode/<session_id>/` および `artifacts/legacy_single_race/<yyyymmdd>/` の新設ストレージレイアウトを合意した
+- [ ] セッション開始時の宣言フロー（PRO/PLAY 二択）の UX 原案を共有した
+- [ ] 途中切替が明示確認モーダル必須（衝動的切替の構造的防止）であることを合意した
+- [ ] 既存 `frontend/app/` を `frontend/app/legacy/` にリネームし、新 UI を `frontend/app/v2/` に並走実装する手順を合意した
+- [ ] Vol.VI §04 影響プレビュー必須開示 3 項目（1 レース上限変更額・過去 4 週再計算・採用ゲート関係）の算出方法を確認した
+- [ ] §0.6 3 制約 PASS セルフチェック完了（特に「質」: 統計混入による採用ゲート信頼性毀損を防げるか）
+
+### 17.3 作業手順
+
+#### Stage 0a — 画面棚卸し（W1–W2）
+
+1. 既存 UI 全画面の機能列挙・データ要件・遷移図を作成する。出力は `docs/spec/webui-guide.md` v3.0 Draft の付録「現行 UI 棚卸し」節。
+2. 新設計の画面一覧・遷移図・コンポーネント階層・状態管理戦略を仕様化する（PRO ダッシュボード・PRO 1 レース・PLAY 全画面・設定・監視）。
+3. shadcn/ui 資産・OpenAPI 同期パイプラインの流用範囲を確定する（コンポーネントは流用可、画面構成は新規）。
+4. 画面一覧 PR を起票し、運用責任者・モデル責任者・Frontend 担当でレビュー。
+
+#### Stage 0b — 設計凍結（W3–W4）
+
+1. PRO/PLAY 2 vessel フロー（セッション宣言・途中切替確認・残額表示）の最終仕様を凍結する。
+2. Vol.VI §04 影響プレビュー UX（パラメータ変更・入出金・一時調整の 3 種ミューテーション）の UI 仕様を凍結する。
+3. 理由ラベル UI（`no_bet_reason_*` API レスポンスを Badge + Tooltip で表示）・shrink フェーズ表示の仕様を凍結する。
+4. 既存 `single_race_opt` 廃止方針と統計連続性方針（Plan §5.17.6.3）を `docs/guide/operations-guide.md` の過渡期タブー記録節に明文化する。
+5. 仕様凍結 PR を運用責任者・モデル責任者・思想責任者の三者合議で承認する（Plan §10 #18）。
+
+#### Stage 1 — バックエンド配線（W5–W8）
+
+1. `PortfolioParams`（または `SessionContext`）に `session_mode: Literal["pro", "play"]` を導入。既定は `"pro"`。
+2. PLAY mode 用ストレージ `artifacts/play_mode/<session_id>/` の新設と、本格モード集計（`mvp_weekly` / `bankroll_log.jsonl`）から `session_mode == "play"` を除外するフィルタを実装する。
+3. PLAY mode の予算変換ロジックを実装: ユーザー入力「今日の遊び予算」→「1 レース予算 = 残額 × 30%（上限）」の自動変換。残額が 1 レース上限を下回った場合は残額に張り付く挙動。
+4. **`POST /api/portfolio/mutation/preview` を新設**: 入力に変更後パラメータ、出力に必須開示 3 項目（1 レース上限変更額・過去 4 週再計算・採用ゲート関係）を返す。preview と commit を分離し、commit 側は preview 応答の hash を引数に取って 2 段階を強制する。
+5. 既存 `single_race_opt` 系 API に `Deprecation` ヘッダを追加し、廃止予告を OpenAPI に反映する。
+6. MILP エンジン側は **書き換えない**（エンジン共通の原則）。`session_mode` に応じて呼び出し側（`prediction_service` / `play_session_service`）が予算と統計記録先を切り替える。
+7. `uv run task api:export-openapi` → `npm --prefix frontend run types:generate:api`。
+8. 単体テスト追加:
+   - `tests/unit/services/test_play_session_isolation.py`: `session_mode == "play"` のレース結果が `mvp_weekly/<week>.json` の採用ゲート集計に絶対に含まれないことを保証。
+   - `tests/unit/services/test_portfolio_mutation_preview.py`: 「プレビューなし commit が拒否される」「必須 3 項目すべてが応答に含まれる」を保証。
+
+#### Stage 2 — フロントエンド実装（W9–W13）
+
+新 UI は `frontend/app/v2/` 配下に並走実装する。既存 `frontend/app/` は凍結し、バグ修正のみ最小限で受け入れる。
+
+1. **PRO ダッシュボード**（W9）: 週次サマリ・理由ラベル Badge・shrink フェーズインジケータ。数値は出さない（理由ラベルのみ）。
+2. **PRO 1 レース画面**（W10 前半）: 旧 `single_race_opt` の置換。3 層 UX（User / System / Output）に従い、System 層内部数値は隠す。
+3. **PLAY 全画面**（W10–W11）: セッション宣言ダイアログ（shadcn/ui の `AlertDialog`）・残額表示のみ・自動セッション終了・途中切替確認モーダル（「**今日の遊びモードの記録は本格モードの統計に含まれません**」）。
+4. **設定画面**（W12）: 影響プレビュー 2 段階ガード・一時調整期限選択必須化（期限なしの永続化を UI 上で不可能にする）。
+5. **監視画面**（W13）: `mvp_weekly` 週次レポートと auto-halt 状態の表示。
+6. Storybook で各コンポーネントが個別表示可能であることを確認する。
+7. `uv run task quality:frontend` を PASS させる。
+
+#### Stage 3 — 試用（W14）
+
+1. 運用責任者 1 名以上による 1 週試用。
+2. 統計分離単体テスト全件 PASS を確認する（`test_play_session_isolation.py` を含む）。
+3. Vol.V §06-a 4 論点・Vol.VI §04 影響プレビュー・§06–§08 PRO/PLAY 規律のすべてが UI で表現できているかをレビューする。
+4. `docs/analysis/evidence/P17_ux_review_<yyyymmdd>.md` に証跡として残す。
+5. 改善要望が出たら Stage 2 へ戻して反映する（W13 までに完了しない場合は Plan §10 合議事項 #18 で緊急合議）。
+
+#### Stage 4 — リリース（W15）
+
+1. UI 採用判定 PASS（Plan §7.2 W15 行）を確認する。
+2. **既存 UI 隔離**: `git mv frontend/app frontend/app/legacy`。
+3. **新 UI 昇格**: `git mv frontend/app/v2 frontend/app`。
+4. 旧 `single_race_opt` 系 API を停止する（`410 Gone` ステータスで返す）。
+5. **旧統計スナップショット**: `artifacts/monitoring/mvp_weekly/` の Stage 4 リリース時点のスナップショットを `artifacts/legacy_single_race/<yyyymmdd>/` に読み取り専用で保存する（Plan §5.17.6.3）。
+6. `docs/spec/webui-guide.md` の Status を Draft → Stable に格上げ（v3.0）。
+7. Plan §7.3 の P17 中止条件をモニタリング項目として `docs/analysis/evidence/doctrine_integration_P17_<yyyymmdd>.md` に記録。
+
+#### Stage 5 — 観察（W16・Gate 4 前）
+
+1. 新 PRO mode 統計が 1 週分蓄積される（n_bets ≥ 50・PRO mode のみ）。
+2. PLAY mode 混入ゼロを `mvp_weekly/<week>.json` の集計で確認する。
+3. 旧 `single_race_opt` 系 API へのアクセスがゼロであることを Stage 4 リリース後のアクセスログで確認する。
+4. Gate 4 通過判定の前提として「新統計 forward 観察体制」が確立していることを確認する。
+5. Gate 4 議事録に「新統計での採用ゲート PASS / FAIL 確定は次クォーター四半期合議に持ち越し」と明記する（Plan §5.17.6.3）。
+
+### 17.4 完了チェックリスト
+
+#### Stage 0 (W1–W4)
+
+- [ ] 既存 UI 全画面の棚卸し（機能列挙・データ要件・遷移図）が完了
+- [ ] 新設計の画面一覧・遷移図・コンポーネント階層・状態管理戦略が仕様化
+- [ ] `docs/spec/webui-guide.md` v3.0 Draft が起票
+- [ ] PRO/PLAY フロー・影響プレビュー UX・理由ラベル UI・shrink 表示・`single_race_opt` 廃止方針・統計連続性方針が凍結
+- [ ] 三者合議（運用・モデル・思想）で凍結 PR 承認
+
+#### Stage 1 (W5–W8)
+
+- [ ] `session_mode` フィールドが導入され、本格モード集計から `play` が除外される
+- [ ] `artifacts/play_mode/<session_id>/` の新設ストレージが稼働
+- [ ] `POST /api/portfolio/mutation/preview` 新設、commit が preview の hash を引数に取り 2 段階を強制
+- [ ] 既存 `single_race_opt` 系 API に `Deprecation` ヘッダ追加
+- [ ] OpenAPI 同期完了（`api-schema-sync` job PASS）
+- [ ] 統計分離単体テスト（`test_play_session_isolation.py`）が PASS
+- [ ] 影響プレビュー単体テスト（`test_portfolio_mutation_preview.py`）が PASS
+- [ ] MILP エンジンが書き換えられていない（差分レビューで確認・`session_mode` 引数追加に限定）
+
+#### Stage 2 (W9–W13)
+
+- [ ] `frontend/app/v2/` 配下に新 UI 全画面が並走実装される
+- [ ] PRO ダッシュボード（週次サマリ・理由ラベル Badge・shrink フェーズインジケータ）が動作
+- [ ] PRO 1 レース画面（旧 `single_race_opt` 置換）が動作
+- [ ] PLAY セッション宣言ダイアログが起動時に動作
+- [ ] PLAY mode 画面で 1 レース予算の数字が表示されない（残額のみ表示）
+- [ ] 途中切替に明示確認モーダルが挟まる（API レベルでも未確認 commit が拒否される）
+- [ ] 設定画面のパラメータ変更が「プレビュー → 確定」の 2 段階ガードで動作
+- [ ] 一時調整 UI で期限なしを許容しない（コードレベルで強制）
+- [ ] 監視画面で `mvp_weekly` と auto-halt 状態が表示される
+- [ ] Storybook で各コンポーネントが個別表示可能
+- [ ] ESLint / Prettier / TypeScript すべて PASS
+
+#### Stage 3 (W14)
+
+- [ ] 運用責任者 1 名以上による 1 週試用完了
+- [ ] 統計分離単体テスト全件 PASS（Stage 3 試用環境）
+- [ ] `docs/analysis/evidence/P17_ux_review_<yyyymmdd>.md` に証跡
+
+#### Stage 4 (W15)
+
+- [ ] UI 採用判定 PASS
+- [ ] `frontend/app/` を `frontend/app/legacy/` にリネーム済み
+- [ ] `frontend/app/v2/` を `frontend/app/` に昇格済み
+- [ ] 旧 `single_race_opt` 系 API が `410 Gone`
+- [ ] 旧統計が `artifacts/legacy_single_race/<yyyymmdd>/` にスナップショット保存
+- [ ] `docs/spec/webui-guide.md` の Status を Stable に格上げ（v3.0）
+
+#### Stage 5 (W16・Gate 4 前)
+
+- [ ] 新 PRO mode 統計が 1 週分蓄積され、PLAY mode 混入ゼロを確認
+- [ ] 旧 `single_race_opt` 系 API へのアクセスがゼロ
+- [ ] Gate 4 議事録に「新統計での採用ゲート PASS / FAIL 確定は次クォーター四半期合議に持ち越し」と明記
+
+### 17.5 検証
+
+```bash
+uv run pytest tests/unit/services/test_play_session_isolation.py -v
+uv run pytest tests/unit/services/test_portfolio_mutation_preview.py -v
+uv run task quality:backend
+uv run task quality:web
+uv run task api:export-openapi
+npm --prefix frontend run types:generate:api
+```
+
+確認指標:
+
+- PLAY mode のレース結果が `mvp_weekly/<week>.json` の `n_bets`・ROI 集計に含まれていないこと（単体テストで保証）
+- `bankroll_log.jsonl` 月次更新スクリプトが PLAY mode の入出金を反映しないこと
+- MILP エンジン関数の差分が `session_mode` 引数の追加に限定されている（コアロジックの書き換えがゼロ）
+- 影響プレビュー UI を経由しないパラメータ変更が UI / API レベルで拒否される（e2e テスト）
+- 旧 `single_race_opt` 系 API へのアクセスログが Stage 4 リリース後にゼロ
+
+### 17.6 ロールバック
+
+1. **PLAY mode のデータが本格モード統計に混入した場合**（最重大ロールバック条件、Plan §9.1.3）、`git mv frontend/app frontend/app/v2_emergency` && `git mv frontend/app/legacy frontend/app` で旧 UI に巻き戻す。`webui-guide.md` Status を Stable → Draft に降格。混入データは本格モード統計から削除し、`docs/analysis/evidence/doctrine_rollback_P17_<yyyymmdd>.md` に記録。
+2. UI 起因の誤発注・誤見送りが 2 週連続で発生した場合（Plan §9.1.3）、上記 1 と同じ巻き戻し手順を実施。バックエンドの `no_bet_reason_*` 出力は維持する（裏側の評価を継続するため）。
+3. PLAY mode セッションが本格モードの auto-halt（§7 P7）に誤って影響を与えた場合、`session_mode` フィルタの実装ミスとして緊急修正 PR を起票。
+4. **影響プレビュー UI を経由しないパラメータ変更が検出された場合**（バックエンドが 2 段階を強制できていない実装ミス）は緊急修正 PR を起票し、preview API が必須であることを e2e テストで保証してから再リリースする。
+5. **W13 までに Stage 2 が完了しない場合**、Plan §10 合議事項 #18 で緊急合議。スコープを「PRO mode 全画面 + PLAY mode セッション宣言のみ」に絞るか、Gate 4 通過判定を保留して次クォーター持ち越しに戻すかを決定。
+6. **旧 `single_race_opt` 系 API への参照がリリース後に検出された場合**、`410 Gone` を維持しつつ運用ガイドで対応指示を明示。バックエンド側で旧 API パスのアクセスログを Stage 5 観察週中に監視する。
+
+## 18. Phase 横断の規律
+
+### 18.1 各 Phase 完了時の共通アクション
 
 1. PR が merge された直後に、本書の該当 Phase の **完了チェックリスト** を `[x]` で埋める。
 2. [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) の Phase 進捗テーブルを更新する。
@@ -1150,14 +1393,14 @@ UI 起因の誤判定を運用責任者がレビューで検出した場合は �
 4. Plan §11.1 の正本同期表に従い、`docs/spec/` の関連節を更新する PR を別途起票する（**Phase 完了 PR と分離**）。
 5. `docs/analysis/evidence/doctrine_integration_P<n>_<yyyymmdd>.md` に Phase 完了レポートを保存する。
 
-### 17.2 Gate 通過時の共通アクション
+### 18.2 Gate 通過時の共通アクション
 
 1. Plan §7.2 の Gate 1〜4 の通過条件を [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) Gate 章で確認する。
 2. `docs/analysis/evidence/doctrine_integration_gate<n>_<yyyymmdd>.md` に Gate 判定証跡を起票する。
 3. `docs/history/results-history.md` §6 に節目記録を 1 段落追記する（`.cursor/rules/docs-maintenance.mdc` 準拠）。
 4. 四半期合議の議事録（`docs/analysis/evidence/doctrine_council_<yyyymmdd>.md`）に Gate 判定結果を残す。
 
-### 17.3 思想ロールバック発火時の共通アクション
+### 18.3 思想ロールバック発火時の共通アクション
 
 Plan §9 の 5 ステップを厳格に守る。とりわけ次を守る。
 
@@ -1167,13 +1410,13 @@ Plan §9 の 5 ステップを厳格に守る。とりわけ次を守る。
 4. **素材集の改訂**: 該当 Vol を改訂、または「撤回した思想」として記録。改訂前の `work/materials/` 配下のスナップショットを `work/materials/_archive/<yyyymmdd>/` に保存。
 5. **撤回後の監視**: 4 週・8 週・12 週後の ROI / DD / n_bets を確認。Plan §9.1.2 の DD 4 視点条件で「深さ・長さ・回復速度」を併読する。
 
-### 17.4 凍結項目尊重
+### 18.4 凍結項目尊重
 
 - 実発注 API（P15）と調教タイム系特徴量（P8 iii・iv）には **着手しない**。
 - 解凍は `docs/guide/strategy-and-roadmap.md` の凍結項目改訂とセットで合議する。
 - 本書の各 Phase で凍結項目に触れる箇所には、必ず「凍結項目のため未着手」と明記する。
 
-### 17.5 現在地トレース四半期レビュー（Plan §2.5 / §10 #13）
+### 18.5 現在地トレース四半期レビュー（Plan §2.5 / §10 #13）
 
 Vol.V §07-a の現在地トレースは四半期合議で更新する。
 
@@ -1181,26 +1424,27 @@ Vol.V §07-a の現在地トレースは四半期合議で更新する。
 2. `docs/analysis/evidence/quarter_<yyyy>q<n>_present_position.md` に証跡を保存。
 3. Plan §2.5 の現在地トレース表を改訂し、改訂日を §12 改訂履歴に追記する。
 
-## 18. 各 Phase の概算工数（参考）
+## 19. 各 Phase の概算工数（参考）
 
-| Phase | 概算工数（人日） | 主な所要時間の内訳                                |
-| ----- | ---------------- | ------------------------------------------------- |
-| P1    | 8                | Shadow 4 週 + 半移行 4 週 + フル 1 週 + 合議 0.5 |
-| P2    | 7                | 関数実装 1 + テスト 1 + WFwd 3 + 観測リリース 2  |
-| P3    | 9                | 関数実装 2 + テスト 1 + Shadow 4 + 合議 0.5     |
-| P4    | 16               | Baseline 1 + Soft 4 + Firm 4 + Hard 4 + 合議 1  |
-| P5    | 14               | v0.2 列実装 3 + 学習 3 + Shadow 4 + 合議 1 + 本番 0.5 |
-| P6    | 6                | 関数実装 1 + Phase 1 1 + Phase 2 Shadow 4        |
-| P7    | 4                | トリガ実装 2 + テスト 1 + Decision 連動 1（P1 PR セット内）|
-| P8    | 14               | 9 特徴量 × 1.5 人日 + 1 特徴量（Decision） 1     |
-| P9    | 8                | race-meta 学習 4 + Decision 配線 2 + 評価 2      |
-| P10   | 6                | 関数 2 + テスト 1 + WFwd 3                       |
-| P11   | 4                | DecisionInputContract 1 + 列追加 1 + テスト 2    |
-| P12   | 3                | 週次レポート 2 + 合議 template 1                  |
-| P13   | 5                | レポート 2 + ダッシュボード 3                     |
-| P14   | 6                | 抽出 1 + テスト 1 + Shadow 3 + ベンチマーク 1    |
-| P15   | 0                | 保留                                              |
-| P16   | 14               | 仕様 1 + API 3 + Frontend 5 + 試用 2 + 採用判定 1 + 合議 2 |
-| 合計  | **約 124 人日**  | 16 週で 1 名フル稼働相当（=80 人日）＋合議余裕＋ P16 並走 |
+| Phase                               | 概算工数（人日） | 主な所要時間の内訳                                                                                                               |
+| ----------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| P1                                  | 8                | Shadow 4 週 + 半移行 4 週 + フル 1 週 + 合議 0.5                                                                                 |
+| P2                                  | 7                | 関数実装 1 + テスト 1 + WFwd 3 + 観測リリース 2                                                                                  |
+| P3                                  | 9                | 関数実装 2 + テスト 1 + Shadow 4 + 合議 0.5                                                                                      |
+| P4                                  | 16               | Baseline 1 + Soft 4 + Firm 4 + Hard 4 + 合議 1                                                                                   |
+| P5                                  | 14               | v0.2 列実装 3 + 学習 3 + Shadow 4 + 合議 1 + 本番 0.5                                                                            |
+| P6                                  | 6                | 関数実装 1 + Phase 1 1 + Phase 2 Shadow 4                                                                                        |
+| P7                                  | 5                | トリガ実装 2 + テスト 1 + Decision 連動 1 + Vol.VI 付録 B 差分表 1（P1 PR セット内）                                             |
+| P8                                  | 14               | 9 特徴量 × 1.5 人日 + 1 特徴量（Decision） 1                                                                                     |
+| P9                                  | 8                | race-meta 学習 4 + Decision 配線 2 + 評価 2                                                                                      |
+| P10                                 | 6                | 関数 2 + テスト 1 + WFwd 3                                                                                                       |
+| P11                                 | 4                | DecisionInputContract 1 + 列追加 1 + テスト 2                                                                                    |
+| P12                                 | 3                | 週次レポート 2 + 合議 template 1                                                                                                 |
+| P13                                 | 5                | レポート 2 + ダッシュボード 3                                                                                                    |
+| P14                                 | 6                | 抽出 1 + テスト 1 + Shadow 3 + ベンチマーク 1                                                                                    |
+| P15                                 | 0                | 保留                                                                                                                             |
+| P16（v2.3 縮小: Stage 0–1）         | 4 （既完了）     | 仕様 1 + API 3（Stage 2–4 は P17 へ移管）                                                                                        |
+| P17（v2.3 拡大: Web UI 全面新設計） | 60               | Stage 0a 4 + Stage 0b 6 + Stage 1 14 + Stage 2 27 + Stage 3 3 + Stage 4 2 + Stage 5 2 + 合議余裕 2（本期 16 週リリースを目標）   |
+| 合計（P17 拡大反映後）              | **約 185 人日**  | 16 週で 1 名フル稼働相当（=80 人日）+ Frontend 専属 1 名フル稼働（=80 人日）+ 合議余裕。**P17 は Frontend 専属クリティカルパス** |
 
-凍結期間（オフシーズン）・合議待ち時間を含めて 16 週で消化する設計である。複数人体制ならば短縮可。P16 は P5 と並走させるため、Frontend 担当者がいる場合は実質的なクリティカルパスへの追加負荷は小さい。
+凍結期間（オフシーズン）・合議待ち時間を含めて 16 週で消化する設計である。**P17 は v2.3 で本期 16 週リリースに拡大したため、Frontend 担当者が専属で確保できることが前提**である。Backend 系（P1–P15）と P17 を兼任する場合は、Plan §10 合議事項 #18 でスコープ縮小（PRO mode 全画面 + PLAY セッション宣言のみ）か次クォーター持ち越しの判断を W13 までに実施する。

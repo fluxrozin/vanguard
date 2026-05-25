@@ -38,6 +38,7 @@ from vanguard.analysis.single_race_optimizer import (
     resolve_single_race_budget,
     scale_single_race_selected_stakes,
 )
+from vanguard.models.portfolio_no_bet_reason import resolve_no_bet_reason_code
 from vanguard.models.prediction import (
     ALL_BET_TYPES,
     ApiErrorDetail,
@@ -1987,7 +1988,7 @@ def _build_prediction_payload_from_resolved_candidates(
         reference_tickets: list[PredictionTicket] | None = None
     else:
         decision = "NO_BET"
-        no_bet_reason_code = "EV_BELOW_THRESHOLD"
+        no_bet_reason_code = resolve_no_bet_reason_code(gate_reasons=tuple(gate_reasons or ()))
         no_bet_reason_label = get_no_bet_reason_label(no_bet_reason_code)
         no_bet_next_action = get_no_bet_next_action(no_bet_reason_code)
         no_bet_reason_code_by_bet_type = _build_ev_below_threshold_reason_codes()
@@ -2228,7 +2229,7 @@ def _build_prediction_payload_odds_approximation_fallback(
         reference_tickets = None
     else:
         decision = "NO_BET"
-        no_bet_reason_code = "EV_BELOW_THRESHOLD"
+        no_bet_reason_code = resolve_no_bet_reason_code(gate_reasons=tuple(gate_reasons or ()))
         no_bet_reason_label = get_no_bet_reason_label(no_bet_reason_code)
         no_bet_next_action = get_no_bet_next_action(no_bet_reason_code)
         no_bet_reason_code_by_bet_type = _build_ev_below_threshold_reason_codes()
