@@ -17,6 +17,7 @@ from typing import cast
 import pandas as pd
 import structlog
 
+from vanguard.analysis.auto_halt import load_auto_halt_history_from_mvp_weekly, resolve_staking_mode_with_auto_halt
 from vanguard.analysis.portfolio_simulator import (
     compute_metrics_by_bet_type,
     load_params_from_toml,
@@ -1168,6 +1169,24 @@ def _run_portfolio_audit(
         logger.warning("予測CSVに必須列が不足しているため券種別監査をスキップ", missing=list(missing))
         return None
 
+    monitoring_dir = Path("artifacts/monitoring/mvp_weekly")
+    progress_path = monitoring_dir / "progress.json"
+    halt_history = load_auto_halt_history_from_mvp_weekly(
+        monitoring_dir=monitoring_dir,
+        progress_path=progress_path,
+        before_week_label=week_label,
+    )
+    params, halt_result = resolve_staking_mode_with_auto_halt(params, halt_history)
+    if halt_result.status != "active":
+        logger.warning(
+            "auto_halt_precheck",
+            week_label=week_label,
+            status=halt_result.status,
+            triggered=list(halt_result.triggered),
+            staking_mode=params.staking_mode,
+            prior_bet_count=len(halt_history.bet_wins),
+        )
+
     from vanguard.analysis.bet_type_calibrator import load_calibrators
 
     calibrators = load_calibrators(Path("models"))
@@ -1198,6 +1217,25 @@ def _run_portfolio_audit(
     output_dir.mkdir(parents=True, exist_ok=True)
 
     suffix = "" if variant_label == "primary" else f"_{variant_label}"
+    halt_audit_path = output_dir / f"{week_label}{suffix}_auto_halt_precheck.json"
+    halt_audit_path.write_text(
+        json.dumps(
+            {
+                "week_label": week_label,
+                "variant_label": variant_label,
+                "status": halt_result.status,
+                "triggered": list(halt_result.triggered),
+                "should_halt": halt_result.should_halt,
+                "staking_mode_resolved": params.staking_mode,
+                "prior_bet_count": len(halt_history.bet_wins),
+                "prior_weekly_roi": halt_history.weekly_roi,
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
     metrics_path = output_dir / f"{week_label}{suffix}_metrics_by_bet_type.json"
     metrics_path.write_text(json.dumps(metrics_by_bet_type, ensure_ascii=False, indent=2), encoding="utf-8")
 

@@ -37,13 +37,13 @@
 - [x] P4 着手判定（Plan §5.4 / runbook §4.2）— Baseline `_doctrine_penalty` 実装完了
 - [ ] P5 着手判定（Plan §5.5 / runbook §5.2、要 P3 完了）
 - [ ] P6 着手判定（Plan §5.6 / runbook §6.2）
-- [x] P7 着手判定（Plan §5.7 / runbook §7.2、P1 と同一 PR セット）— auto_halt.py 実装完了
+- [x] P7 着手判定（Plan §5.7 / runbook §7.2、P1 と同一 PR セット）— auto_halt.py + run_weekly_pipeline 配線完了
 - [ ] P8 着手判定（Plan §5.8 / runbook §8.2、要 P3 完了）
 - [ ] P9 着手判定（Plan §5.9 / runbook §9.2）
 - [ ] P10 着手判定（Plan §5.10 / runbook §10.2）
 - [ ] P11 着手判定（Plan §5.11 / runbook §11.2、要 P3 + P5 Phase 5.B 完了）
 - [ ] P12 着手判定（Plan §5.12 / runbook §12.2、要 P6 Phase 1 完了）
-- [x] P13 着手判定（Plan §5.13 / runbook §13.2、要 P2 完了）— `doctrine_alignment.py` + mvp_weekly 連携完了
+- [x] P13 着手判定（Plan §5.13 / runbook §13.2、要 P2 完了）— [evidence](../../docs/analysis/evidence/doctrine_integration_P13_20260525.md)
 - [ ] P14 着手判定（Plan §5.14 / runbook §14.2）
 - [ ] P16 着手判定（Plan §5.16 / runbook §16.2、要 §10 #14 ラベル文言確定）
 

@@ -8,7 +8,7 @@ from typing import TypedDict
 
 import pandas as pd
 
-from vanguard.analysis.auto_halt import AutoHaltHistory, auto_halt_check
+from vanguard.analysis.auto_halt import auto_halt_check, build_auto_halt_history_from_bet_rows
 from vanguard.analysis.portfolio_simulator import PortfolioParams, compute_zone_share
 
 
@@ -104,28 +104,6 @@ def _compute_hit_rate_and_payout(rows: list[dict[str, str]]) -> tuple[float, flo
     return hit_rate, avg_payout
 
 
-def _build_auto_halt_history(rows: list[dict[str, str]], *, weekly_roi: float) -> AutoHaltHistory:
-    bet_wins: list[bool] = []
-    bet_rois: list[float] = []
-    equity_curve: list[float] = [1.0]
-    cumulative = 1.0
-    for row in rows:
-        bet_amount = float(row.get("bet_amount", 0.0) or 0.0)
-        profit = float(row.get("profit", 0.0) or 0.0)
-        if bet_amount <= 0.0:
-            continue
-        bet_wins.append(profit > 0.0)
-        bet_rois.append(max(0.0, (bet_amount + profit) / bet_amount))
-        cumulative += profit / max(bet_amount, 1.0)
-        equity_curve.append(cumulative)
-    return AutoHaltHistory(
-        bet_wins=bet_wins,
-        bet_rois=bet_rois,
-        weekly_roi=weekly_roi,
-        equity_curve=equity_curve,
-    )
-
-
 def _compute_loss_week_labels(rows: list[dict[str, str]]) -> dict[str, int]:
     total_profit = sum(float(row.get("profit", 0.0) or 0.0) for row in rows)
     if total_profit >= 0.0:
@@ -165,7 +143,7 @@ def build_doctrine_alignment_block(
 
     zone_share = compute_zone_share(tickets) if "zone" in tickets.columns else {"A": 0.0, "B": 0.0, "C": 0.0}
     hit_rate, avg_payout = _compute_hit_rate_and_payout(rows)
-    halt_history = _build_auto_halt_history(rows, weekly_roi=weekly_roi)
+    halt_history = build_auto_halt_history_from_bet_rows(rows, weekly_roi=weekly_roi)
     halt_result = auto_halt_check(halt_history)
 
     return {

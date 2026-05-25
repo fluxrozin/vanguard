@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from vanguard.analysis.portfolio_optimizer import DOCTRINE_BOUNDS, _doctrine_penalty
+from vanguard.analysis.portfolio_optimizer import DOCTRINE_BOUNDS, _doctrine_penalty, resolve_doctrine_alpha_search
 from vanguard.analysis.portfolio_simulator import PortfolioParams
 
 
@@ -41,3 +41,14 @@ class TestDoctrinePenalty:
     def test_soft_boundary_quinella_min_is_zero(self) -> None:
         params = _compliant_params(w_quinella=DOCTRINE_BOUNDS["w_quinella_min"])
         assert _doctrine_penalty(params, alpha=0.05) == 0.0
+
+
+class TestResolveDoctrineAlphaSearch:
+    def test_baseline_stage(self) -> None:
+        assert resolve_doctrine_alpha_search("baseline") == [0.0]
+
+    def test_soft_stage(self) -> None:
+        assert resolve_doctrine_alpha_search("soft") == [0.0, 0.05]
+
+    def test_unknown_stage_falls_back_to_baseline(self) -> None:
+        assert resolve_doctrine_alpha_search("unknown") == [0.0]
