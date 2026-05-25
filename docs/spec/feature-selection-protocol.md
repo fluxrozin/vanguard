@@ -223,6 +223,18 @@ Plan §10 #7 / 合議議事録 [`doctrine_integration_s10_council_minutes_202605
 
 **規律**: 上記は Doctrine Integration 期間中の Layer1 / Stage1 変更 PR でブロッカーとする。解除は合議 + `execution-backlog.md` 更新を要する。
 
+### 6.2 暗黙知 10 特徴量の ablation 要件（P8・Plan §5.8）
+
+1. **1 列ずつ**追加（同時複数追加禁止）
+2. 各列: Walk-Forward → SHAP 方向 → Brier 比較 → evidence 1 枚
+3. iii・iv（調教タイム系）は合議 #6 まで **着手禁止**
+4. ix `odds_flow_signed` は Decision v0.2 のみ（Layer1 禁止列 JSON に `exact` 追加）
+5. 四半期 SHAP 方向逆転検出時は Plan §9 ロールバック手順
+
+### 6.3 敗因タクソノミー 6 値（P10）
+
+`LOSS_REASON_CODES` 6 値の one-hot / 3 走集計は §3.1 採用ゲートを満たす ablation 証跡必須。SHAP 方向は Vol.II §05 と整合すること。
+
 ---
 
 ## 7. メタ層（`feature_control`）
@@ -345,6 +357,16 @@ Plan §10 #7 / 合議議事録 [`doctrine_integration_s10_council_minutes_202605
 | 中   | 前走 SELECT とビュー（スカラー + JSONB・談話） | 対応済み   |
 | 低   | `interval_days` と前走定義の整合検証           | 文書化済み |
 | 低   | 5 走生列パイロット、`race_entry_stats` 大量列  | 段階導入中 |
+
+### 11.8 Pre-Off チャネル時間軸規律（P11・Plan §5.11）
+
+Decision 層のみが読む Pre-Off 列（`body_weight_today_z`・`odds_flow_signed` 等）は **Layer1 学習行列に載せない**。`DecisionInputContract.assert_legal_input` で post-race 列混入を拒否する。
+
+- 直前情報の Decision スコア寄与上限: **0.20**
+- Layer1 と逆方向の単一ソース flow は boost/penalty しない（警戒読み）
+- 複数ソース一致時のみ強い boost/penalty を許す
+
+正本: [`layer1-decision-layer-spec.md`](layer1-decision-layer-spec.md) §3.1。
 
 ---
 

@@ -63,6 +63,17 @@
 
 **MILP 券種別上限制約の手元確認**（任意）: `milp_selector` では `type_cap = int(max_bet_per_race * w_b)` かつ 100 円単位の定式上、**0 &lt; type_cap &lt; 100** の券は正の採択が**できない**（[`p42` §9.4.2](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) ・`optimization-design` §9.4.1）。`best_portfolio_config` と予算正本のマージ後の券別円の目安は `uv run task t2-8-milp-type-caps` 。
 
+### 3.4 ドローダウン 4 視点（Doctrine・Vol.IV §02-a）
+
+| 視点     | 指標               | ロールバック参考（Plan §9.1.2）      |
+| -------- | ------------------ | ------------------------------------ |
+| 深さ     | `max_drawdown`     | 単 -0.20 / 複合 -0.30（採用ゲート）  |
+| 長さ     | DD 連続週数        | **8 週**超で手続開始検討             |
+| 回復速度 | 高値更新までの週数 | DD 発生から **3 倍**超で手続開始検討 |
+| 閾値     | 設計限界           | 採用ゲート緩和提案＝設計超過サイン   |
+
+`max_drawdown` 単体ではなく四側面を併読する。閾値の正式確定は合議 #15（Gate 2 前 WF、暫定 8 週 / 3 倍）。
+
 ## 4. 特徴量辞書
 
 ### 4.1 特徴量グループ
@@ -95,6 +106,24 @@
 - **P4-4 c02 本番反映（2026-04-11）**: 構造化コメントは **`structured_comment_ablation = "custom"`** と **`structured_comment_keep_features`**（**`sc_prev_excuse`・`sc_prev_excuse_type_ord` を含まない**）を **`configs/backtest/p44_stage2_high_n_cell/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003.toml`** に従う（他の `[model]`・`[period]` は Trial 67 系本番 TOML と整合。戦略グリッドは当該 TOML の **1x1（EV 0.30・スリッページ 3%）**）。週次 primary メタの **`[data] input_path`** は同証跡 §E。証跡: `docs/analysis/evidence/p44_c02_adoption_section34_20260411.md`・[`p44_stage2_baseline_portfolio_20260411.md`](../analysis/evidence/p44_stage2_baseline_portfolio_20260411.md) **§4**
 - DB 物理列とローダ・モデル正本のギャップ棚卸しは同書 §2.1 および `uv run task analysis:report-feature-inventory-loader-gap` を参照する
 - **当該レースの事後列・前走の意味・拡張時の注意**は [`feature-selection-protocol.md` §11](feature-selection-protocol.md#11-リーク境界と前走データ) を参照する
+
+### 4.4 Doctrine 暗黙知 10 特徴量（P8・Plan §5.8）
+
+| #         | 特徴量                                         | Layer1            | 状態                |
+| --------- | ---------------------------------------------- | ----------------- | ------------------- |
+| i         | `body_weight_z_3runs`                          | 可                | 段階 A              |
+| ii        | `jockey_change_direction`                      | 可                | 段階 A              |
+| iii–iv    | `workout_time_z` / `workout_consistency_score` | 可                | **凍結**（合議 #6） |
+| v–viii, x | 距離差・脚質・休養・タイム差・form_peak        | 可                | 段階 B/C            |
+| ix        | `odds_flow_signed`                             | **Decision のみ** | P11 連動            |
+
+導入は **1 列ずつ** WF → SHAP → Brier。四半期 SHAP 方向監視。詳細 ablation 要件は `feature-selection-protocol.md` §6.2。
+
+### 4.5 敗因タクソノミー 6 値（P10・Plan §5.10）
+
+`LOSS_REASON_CODES`: `NORMAL` / `PACE_UNFAVOR` / `POSITION_LOSS` / `TROUBLE` / `TRACK_BIAS` / `CONDITION_OFF`。
+
+Layer1 学習可（市場列非参照）。`prev_loss_*` one-hot と `loss_*_count_3runs` 集計。Decision READ（展開負け巻き返し等）は Shadow で検証。
 
 ## 5. テキスト特徴量規約
 
@@ -161,6 +190,11 @@
 **推奨**: `vote_count == 3` は「複数視点で残った」**参考ラベル**とし、最終採否は既存の WF / ablation / 運用ゲートに従う。
 
 **実装**: `src/vanguard/analysis/sklearn_reference_selection.py`、実行例は `scripts/screening_sklearn_reference_selectors.py`。`race_date <= train_end_date` の行のみで学習し、カットオフ以降は評価に使わない。
+
+### 5.5 Doctrine 監視指標（P13 / P10）
+
+- **school_classification**（週次 `doctrine_alignment`）: 本命党 / 中穴党 / 穴党。可視化のみ・自動配分変更禁止
+- **敗因 6 値**: §4.5 導入時 SHAP 方向が Vol.II §05 と逆転した列は思想ロールバック（`operations-guide.md` §5.4）
 
 ## 6. 研究トラック管理
 

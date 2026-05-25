@@ -36,6 +36,21 @@
 - 調教タイム系特徴量
 - 実ブローカ発注 API
 
+### Doctrine Integration 優先度（Plan §7.1・2026-05-26 同期）
+
+**正本**: [`work/plan/doctrine-integration-plan.md`](../../work/plan/doctrine-integration-plan.md)・[`doctrine-integration-checklist.md`](../../work/plan/doctrine-integration-checklist.md)。
+
+| 優先 | Phase                         | 状態（加速 A\*）                |
+| ---- | ----------------------------- | ------------------------------- |
+| P0   | P1 ⅛ Kelly 本番・P7 auto-halt | 本番 ⅛ 反映済・Gate 1 層 A 待ち |
+| P0   | P17 Web UI 全面新設計         | Stage 0b Frozen → Stage 1 待ち  |
+| P1   | P2–P4 Zone/KL/penalty         | 実装 merge GO・Shadow/Prod 段階 |
+| P2   | P5–P14 Decision/暗黙知/PL     | Gate 連動で段階着手             |
+
+**Rollback 凍結（合議 #6・#7）**: 調教タイム系（暗黙知 iii・iv）は Doctrine 期間中導入しない。A2 棄却項目（`roi_proxy_weight` linear/sqrt 等）は P5-1 完了まで再挑戦禁止（`feature-selection-protocol.md` §6.1）。
+
+**中止条件（Plan §7.3）**: 3 Gate 連続不通過でロードマップ中止検討。P17 PLAY 統計混入は最重大ロールバック（`operations-guide.md` §5.8）。
+
 ## 現在地（2026-04-28 更新）
 
 ### サマリ

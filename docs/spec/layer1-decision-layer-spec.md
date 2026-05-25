@@ -33,6 +33,22 @@
 - **v0.1（R&D オプトイン）**は v0 に、Layer1 行のオッズ監査列 `odds_layer1_backtest` および、Layer1 行と発走前の対数差 `log_odds_layer1_over_pre_race_db` を**ラベル手前**に加える。これらは **Layer1 学習用 `get_feature_columns` には入れない**（Decision / Shadow 専用）。`build_decision_dataset_from_predictions(..., include_v0_1_extras=True)`・`decision_stub_train` / `decision_train` の `feature_set=v0_1`・`decision_scorer`・R&D スモーク `scripts/phase_a_decision_r_d_smoke.py`（`analysis:phase-a-decision-r-d-smoke`）の対象。DB 同梱 `db_pre_race_odds` 等の入出力境界は `docs/analysis/evidence/layer1_predictions_db_columns_bundle_outline_20260424.md` を正本の補助とする。
 - **本番** walk-forward 既定や `profitability_runner` への**自動**差し込みの要否は別合議（`execution-backlog`・`meta_market_column_boundary_20260423`）。
 
+### 2.2 Decision v0.2 列（P5・Plan §5.5.2）
+
+v0.1 オプション列に加え、Doctrine Phase 5 で次を追加する（`decision_contract.py` 正本）。
+
+| 列                        | 由来             | Layer1            |
+| ------------------------- | ---------------- | ----------------- |
+| `rank_ratio`              | Vol.II §02       | 禁止              |
+| `zone_label`              | A/B/C            | 禁止              |
+| `implied_prob_normalized` | 市場正規化       | 禁止              |
+| `signed_kl`               | Vol.II §03       | 禁止              |
+| `kl_zone_multiplier`      | 6 マス倍率       | 禁止              |
+| `body_weight_today_z`     | Pre-Off（P11）   | 禁止              |
+| `odds_flow_signed`        | Pre-Off（P8 ix） | **Decision のみ** |
+
+本番 `decision_score_threshold > 0` は Stage 2 Shadow → Stage 3 合議（§4.4.1）でのみ。
+
 ## 3. タイムトラベル防止（生命線）
 
 次の **2 行はドキュメント最上段の表として固定**し、実装・学習データ生成のレビューで毎回照合する。
@@ -45,6 +61,18 @@
 **絶対ルール**: 上記 2 つの時刻・情報源を **一致させてはならない**。一致すると、未来のオッズ変動や確定情報が **入力に漏れ**、バックテストだけ過大評価になる。
 
 Layer1 純粋レーンでは **確定後オッズを特徴に入れない**。Layer2 のラベル定義に使う確定オッズは **入力行列から除外**する。
+
+### 3.1 DecisionInputContract（P11・Plan §5.11）
+
+`DecisionInputContract`（`decision_contract.py`）は時間軸別入力を固定する。
+
+| 集合                 | 例                                        | 規律                         |
+| -------------------- | ----------------------------------------- | ---------------------------- |
+| `PRE_RACE_FEATURES`  | `calibrated_p`・暗黙知 Layer1 可 9 種     | 発走前スナップまで           |
+| `PRE_OFF_FEATURES`   | `body_weight_today_z`・`odds_flow_signed` | Decision のみ・寄与上限 0.20 |
+| `POST_RACE_FEATURES` | `loss_reason_code`・確定着順              | 教師・事後分析のみ           |
+
+`assert_legal_input(decision_time, features)` は post-race 列の混入を `ValueError` で拒否する。Pre-Off 全体の Decision スコア寄与は **0.20 超過禁止**（Plan §5.11.3）。
 
 ## 4. Layer1 純粋レーン（`layer1_pure`）
 
@@ -82,6 +110,18 @@ Layer1 純粋レーンでは **確定後オッズを特徴に入れない**。La
 
 - **`exact`**: 列名の完全一致で禁止する文字列の配列。
 - **`prefixes`**: 列名がこのいずれかで **始まる** 場合に禁止する接頭辞の配列（例: `implied_`）。
+
+## 5A. race_type 5 分類と三段スコープ（P6・Plan §5.6）
+
+`classify_race_type(race_meta)` の 5 値: `G1_small` / `G1_large` / `OP_G2_G3` / `CONDITIONAL` / `SKIP`（障害・地方）。
+
+| スコープ | race_type                                            | Layer1           | Decision / 執行           |
+| -------- | ---------------------------------------------------- | ---------------- | ------------------------- |
+| 参戦圏   | G1_small / G1_large / OP_G2_G3 / CONDITIONAL（通常） | 予測             | ticket 出力・閾値適用     |
+| 監視圏   | CONDITIONAL（min_ev 緩和対象）                       | 予測             | 抑制・Shadow 追跡         |
+| 除外圏   | SKIP                                                 | 学習データに含む | hard filter → 必ず NO_BET |
+
+`race_type_filter_enabled=False` 既定。本番投入手順: `operations-guide.md` §5.3（Doctrine）。
 
 ## 6. 関連ドキュメント
 

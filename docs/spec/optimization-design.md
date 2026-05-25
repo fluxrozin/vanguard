@@ -465,3 +465,56 @@ uv run task analysis:run-m3-flow -- --jobs 4 --trials 30
 ### 9.10 判定履歴の優先ルール（転記）
 
 本節は、過去の `No-Go` 判定（16.4/16.5）に対する後続更新を扱う。採否の現在地は最新更新を優先する。
+
+## 10. Doctrine Integration（Plan §5.1–§5.4 / §5.14 転記）
+
+正本計画: [`work/plan/doctrine-integration-plan.md`](../../work/plan/doctrine-integration-plan.md)。実装モジュール: `zone.py`・`portfolio_optimizer._doctrine_penalty`・`plackett_luce.py`（P14）。
+
+### 10.1 ¼ Kelly 段階移行（P1・Vol.VI §03）
+
+| Phase        | 設定                                                          | 判定                                   |
+| ------------ | ------------------------------------------------------------- | -------------------------------------- |
+| Shadow W1–W2 | 本番 `fixed`、Shadow `fractional_kelly`/`kelly_fraction=0.25` | Shadow ROI ±5%・DD ≤ 本番              |
+| 半移行 W3    | 本番 `kelly_fraction=0.125`                                   | 4 週採用ゲート PASS                    |
+| フル W4+     | `kelly_fraction=0.25`                                         | 継続 PASS。2 週 ROI<1 で Rollback 検討 |
+
+bankroll 更新: `operations-guide.md` §4.3.1。本番 TOML: `configs/portfolio/budget_profile_5000_180000.toml`。
+
+### 10.2 Zone Doctrine（P2）
+
+- `rank_ratio = popularity / n_horses`（境界 A≤0.25, B≤0.60, C>0.60）
+- `zone_filter_enabled=False` 既定（観測専用）。Layer1 禁止列に `rank_ratio`
+- `zone_min_ev_{a,b,c}`・`zone_share_min/max` は合議確定（§10 #2）
+
+### 10.3 signed KL × Zone 6 マス（P3）
+
+- `signed_kl(p_pred, p_implied)`・`kl_zone_multiplier(zone, skl)`（`theta_high=0.10`, `gamma=2.0` 据置）
+- `kl_filter_enabled=False` 既定。Layer1 禁止: `signed_kl`・`kl_zone_multiplier`・`implied_prob_normalized`
+- EV 調整: `ev_adj *= kl_zone_multiplier`（0 マスは NO_BET）
+
+### 10.4 doctrine_penalty（P4）
+
+`final_score_with_penalty = final_score - α · doctrine_penalty`
+
+| 段階     | α    | 備考                                 |
+| -------- | ---- | ------------------------------------ |
+| Baseline | 0.00 | 現行 ±2%                             |
+| Soft     | 0.05 | Gate 1 見送り確定（2026-05-25）      |
+| Firm     | 0.10 | Gate 2 以降                          |
+| Hard     | 0.20 | 上限。不通過時 Firm 復帰 or 思想改訂 |
+
+`DOCTRINE_BOUNDS`: `w_quinella_min=0.10`・`w_trio_min=0.10`・`w_show_min=0.05`・`w_exacta_max=0.30`・`w_trifecta_max=0.30`・`w_frame_quinella_max=0.20`。Firm 以降は [`future-work-track.md`](future-work-track.md) §4.4 v2.1 二層（0.7:0.3）との整合を合議する。
+
+### 10.5 Plackett-Luce Portfolio（P14）
+
+- `joint_distribution_mode: "independent" | "plackett_luce"`（採用時のみ本番 TOML 反映）
+- 計算時間 ≤ 現行 × 1.3。MC サンプル `plackett_luce_mc_samples`（1000–5000）
+
+### 10.6 4 層スタック × コード参照（Vol.VI 付録 A）
+
+| 層             | モジュール / 設定                                                               |
+| -------------- | ------------------------------------------------------------------------------- |
+| ① パラメータ   | `portfolio_optimizer.py`・`artifacts/portfolio_opt/best_portfolio_config.toml`  |
+| ② 賭け金       | `portfolio_simulator._compute_kelly_bet_amount`・`PortfolioParams.staking_mode` |
+| ③ 券種配分     | `milp_selector`・`prediction_service._build_ticket_candidates`                  |
+| ④ ガードレール | `auto_halt.py`・週次 `rollback_status` / `recommended_action`                   |

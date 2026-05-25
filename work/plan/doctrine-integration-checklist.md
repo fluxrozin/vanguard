@@ -353,18 +353,19 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [ ] 合議実施: **W7（A3）**（暫定 **2026-07-07 週**）— Plan v2.3 で §5.17.4 確定済み、実装合議のみ
 - [ ] 結論: \***\*\_\_\_\_\*\***
 - [ ] 採用案: `POST /api/portfolio/mutation/preview` 新設、設定画面の 2 段階ガード（プレビュー → 確定）、プレビュー省略の即時変更を API レベルで拒否（preview と commit を分離・hash で 2 段階強制）
-- [ ] 正本反映: `docs/spec/webui-guide.md` v3.0（P17 Stage 0b 設計凍結時に統合済み）/ `docs/spec/api-spec.md`
+- [x] 正本反映（webui）: `docs/spec/webui-guide.md` §9.3–§9.5（Stage 0b **Frozen**）— [§9](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b)
+- [x] 正本反映（api Draft）: `docs/spec/api-and-data-contract.md` §6.3 — Stage 1 実装待ち
 
 ### 4.18 #18 **P17 Web UI 全面新設計の着手判定**（v2.3 改訂）
 
 - [x] **合議実施: 2026-05-25**（Stage 0a 着手判定）
 - [x] 結論: **着手可決**（全面凍結・統計リセット・16 週リリース方針を確認）
-- [ ] **採用案（v2.3 で確定済み）**: 既存 Web UI 全面凍結・`single_race_opt` 廃止・統計は新 PRO mode 起点でリセット・本期 16 週でリリース（Stage 0a W1–W2、Stage 0b W3–W4、Stage 1 W5–W8、Stage 2 W9–W13、Stage 3 W14、Stage 4 W15、Stage 5 W16）
-- [ ] **Stage 0b 設計凍結合議**（W4 / A2 まで）: PRO/PLAY フロー・影響プレビュー UX・理由ラベル UI・shrink 表示・統計連続性方針を凍結 PR で承認
+- [x] **採用案（v2.3 で確定済み）**: 既存 Web UI 全面凍結・`single_race_opt` 廃止・統計は新 PRO mode 起点でリセット・本期 16 週でリリース（Stage 0a W1–W2、Stage 0b W3–W4、Stage 1 W5–W8、Stage 2 W9–W13、Stage 3 W14、Stage 4 W15、Stage 5 W16）— [kickoff pack](../../docs/analysis/evidence/doctrine_integration_P17_kickoff_pack_20260525.md)
+- [x] **Stage 0b 設計凍結合議**（W4 / A2 まで）: PRO/PLAY フロー・影響プレビュー UX・理由ラベル UI・shrink 表示・統計連続性方針を凍結 PR で承認 — 2026-05-26 可決 — [§9 Frozen](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b) / [minutes](../../docs/analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)
 - [ ] **W13 緊急合議**（Stage 2 遅延時のみ）: スコープ縮小（PRO mode 全画面 + PLAY セッション宣言のみ）か Gate 4 通過判定保留・次クォーター持ち越しかを決定
-- [ ] **新統計採用ゲート評価**: Stage 5 観察 1 週のみでは n_bets ≥ 150 を満たさない可能性が高いため、Gate 4 通過判定では「P17 リリース完了 + 新統計 forward 観察体制確立」までを射程とし、新統計での採用ゲート PASS / FAIL 確定は次クォーター四半期合議に持ち越す
-- [ ] 器分離原則の確認: 別ストレージ（`artifacts/play_mode/<session_id>/`）・旧統計スナップショット（`artifacts/legacy_single_race/<yyyymmdd>/`）・本格モード統計への混入禁止・MILP エンジン共有
-- [ ] 正本反映: `docs/spec/webui-guide.md` v3.0（全面再構成）/ `docs/spec/system-design.md` 器分離原則 / `docs/guide/operations-guide.md` 過渡期タブー記録・統計連続性方針
+- [x] **新統計採用ゲート評価**: Stage 5 観察 1 週のみでは n_bets ≥ 150 を満たさない可能性が高いため、Gate 4 通過判定では「P17 リリース完了 + 新統計 forward 観察体制確立」までを射程とし、新統計での採用ゲート PASS / FAIL 確定は次クォーター四半期合議に持ち越す — §3.4.1 / Plan §5.17.6.3 / `operations-guide.md` §5.2.0.2 項 5
+- [x] 器分離原則の確認: 別ストレージ（`artifacts/play_mode/<session_id>/`）・旧統計スナップショット（`artifacts/legacy_single_race/<yyyymmdd>/`）・本格モード統計への混入禁止・MILP エンジン共有 — [§9.2 vessel 分離](../../docs/spec/webui-guide.md#92-vessel-分離)
+- [x] 正本反映（一部）: `webui-guide.md` v3.0 Draft §9 **Frozen** / `operations-guide.md` §5.2.0 過渡期タブー — **`system-design.md` 器分離は §5.1 未**
 
 ### 4.19 現在地トレース履歴（四半期更新）
 
@@ -379,61 +380,61 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 ### 5.1 `docs/spec/system-design.md`
 
-- [ ] Plan §0.3 不変条件を §3.1 設計原則に転記（**Vol.VI §02 / §05 由来「乗数原理」を含む 8 原則**）
-- [ ] Plan §2 四基底原理採点を新章として転記
-- [ ] Plan §3.0.4 資金統治の階層フレーム（3 層予算階層・4 層スタック）を §3 設計原則の新節として転記
-- [ ] Plan §4 和解 4 パターンを新章として転記
-- [ ] Plan §5.5 Decision 配線の Stage 移行を §4.4 に追記
-- [ ] Plan §5.9 race-meta 層を新章として追記
-- [ ] Plan §5.13 doctrine_alignment 監視を §6 監視設計に追記
-- [ ] **Plan §5.17 P17 PRO/PLAY 2 vessel の器分離原則を新章として追記**（別ストレージ・統計混入禁止・MILP エンジン共有）
-- [ ] Plan §8 不変条件 / 可変条件を §3 設計原則に追記
+- [x] Plan §0.3 不変条件を §3.1 設計原則に転記（**Vol.VI §02 / §05 由来「乗数原理」を含む 8 原則**）— §3.1.1
+- [x] Plan §2 四基底原理採点を新章として転記 — §3.3
+- [x] Plan §3.0.4 資金統治の階層フレーム（3 層予算階層・4 層スタック）を §3 設計原則の新節として転記 — §3.4
+- [x] Plan §4 和解 4 パターンを新章として転記 — §3.5
+- [x] Plan §5.5 Decision 配線の Stage 移行を §4.4 に追記 — §4.4.1
+- [x] Plan §5.9 race-meta 層を新章として追記 — §4.5
+- [x] Plan §5.13 doctrine_alignment 監視を §6 監視設計に追記 — §6.3
+- [x] **Plan §5.17 P17 PRO/PLAY 2 vessel の器分離原則を新章として追記** — §7.3
+- [x] Plan §8 不変条件 / 可変条件を §3 設計原則に追記 — §3.1.2
 
 ### 5.2 `docs/spec/optimization-design.md`
 
-- [ ] Plan §5.1 ¼ Kelly の段階移行ルールを §4 / §5 に追記（**Vol.VI §03 採用順序**を補強）
-- [ ] Plan §5.2 Zone Doctrine を新節として追記
-- [ ] Plan §5.3 signed KL × Zone を新節として追記
-- [ ] Plan §5.4 doctrine_penalty の数式を §9 詳細式に転記
-- [ ] Plan §5.14 PL Portfolio を §4.1 に追記
-- [ ] **Vol.VI 付録 A: 4 層スタック × Vanguard コード参照表**を新節として転記（Plan §11.5）
+- [x] Plan §5.1 ¼ Kelly の段階移行ルールを §4 / §5 に追記 — §10.1
+- [x] Plan §5.2 Zone Doctrine を新節として追記 — §10.2
+- [x] Plan §5.3 signed KL × Zone を新節として追記 — §10.3
+- [x] Plan §5.4 doctrine_penalty の数式を §9 詳細式に転記 — §10.4
+- [x] Plan §5.14 PL Portfolio を §4.1 に追記 — §10.5
+- [x] **Vol.VI 付録 A: 4 層スタック × Vanguard コード参照表**を新節として転記 — §10.6
 
 ### 5.3 `docs/spec/layer1-decision-layer-spec.md`
 
-- [ ] Plan §5.5 Decision 配線の v0.2 列定義を §2.1 に転記
-- [ ] Plan §5.6 race_type 5 分類と三段スコープを新節に追記
-- [ ] Plan §5.11 DecisionInputContract を §3 に追記
+- [x] Plan §5.5 Decision 配線の v0.2 列定義を §2.1 に転記 — §2.2
+- [x] Plan §5.6 race_type 5 分類と三段スコープを新節に追記 — §5A
+- [x] Plan §5.11 DecisionInputContract を §3 に追記 — §3.1
 
 ### 5.4 `docs/spec/methodology-and-metrics.md`
 
-- [ ] Plan §5.8 暗黙知 10 特徴量を §4 特徴量辞書に追記
-- [ ] Plan §5.10 敗因タクソノミーを §4 / §5 に追記
-- [ ] Plan §5.13 school_classification 監視指標を追記
+- [x] Plan §5.8 暗黙知 10 特徴量を §4 特徴量辞書に追記 — §4.4
+- [x] Plan §5.10 敗因タクソノミーを §4 / §5 に追記 — §4.5・§5.5
+- [x] Plan §5.13 school_classification 監視指標を追記 — §5.5
 
 ### 5.5 `docs/spec/feature-selection-protocol.md`
 
-- [ ] Plan §5.8 暗黙知 10 特徴量の ablation 証跡要件を §6 に追記
-- [ ] Plan §5.10 敗因タクソノミーの 6 値分類を追記
-- [ ] Plan §5.11 Pre-Off チャネルの時間軸規律を §11 に追記
+- [x] Plan §5.8 暗黙知 10 特徴量の ablation 証跡要件を §6 に追記 — §6.2
+- [x] Plan §5.10 敗因タクソノミーの 6 値分類を追記 — §6.3
+- [x] Plan §5.11 Pre-Off チャネルの時間軸規律を §11 に追記 — §11.8
 
 ### 5.6 `docs/spec/future-work-track.md`
 
-- [ ] Plan §5.4 Optuna penalty Hard 段階で v2.1 比率と矛盾が出た場合の §4.4 同期手順
+- [x] Plan §5.4 Optuna penalty Hard 段階で v2.1 比率と矛盾が出た場合の §4.4 同期手順 — §4.4.6
 
 ### 5.7 `docs/guide/strategy-and-roadmap.md`
 
-- [ ] Plan §7.1 優先度の変更時に同期
-- [ ] Plan §7.3 Rollback 発火時の凍結項目（合議事項 #6・#7）の改訂
+- [x] Plan §7.1 優先度の変更時に同期 — 「Doctrine Integration 優先度」節
+- [x] Plan §7.3 Rollback 発火時の凍結項目（合議事項 #6・#7）の改訂 — 同節 Rollback 凍結
 
 ### 5.8 `docs/guide/operations-guide.md`
 
-- [ ] Plan §5.1.4 bankroll 更新ルール（合議事項 #3）を新節として追記
-- [ ] Plan §5.6 race_type 5 分類の本番投入手順を追記
-- [ ] Plan §5.7 auto-halt 復帰手順を新節として追記
-- [ ] **Plan §5.7.4 Vol.VI 付録 B トリガ統合表との差分**（短窓トリガ採否合議結果）を auto-halt 節に追記（合議 #16 確定後）
-- [ ] **Plan §5.16.7 影響プレビュー 3 種ミューテーション UX 規律**（パラメータ変更・入出金・一時調整）を新節として追記
-- [ ] Plan §5.12 三段トリアージのモニタリング運用を追記
-- [ ] Plan §9 思想ロールバック手順を新節として追記
+- [x] Plan §5.1.4 bankroll 更新ルール（合議事項 #3）を新節として追記 — §4.3.1
+- [x] Plan §5.6 race_type 5 分類の本番投入手順を追記 — §5.5
+- [x] Plan §5.7 auto-halt 復帰手順を新節として追記 — §4.3.4
+- [x] **Plan §5.7.4 Vol.VI 付録 B トリガ統合表との差分**（短窓トリガ採否合議結果）を auto-halt 節に追記 — §4.2 項 4 注記 / [trigger_diff](../../docs/analysis/evidence/doctrine_integration_P7_trigger_diff_20260525.md)
+- [x] **Plan §5.16.7 影響プレビュー 3 種ミューテーション UX 規律**（パラメータ変更・入出金・一時調整）を新節として追記 — §5.7
+- [x] Plan §5.12 三段トリアージのモニタリング運用を追記 — §5.6
+- [x] Plan §9 思想ロールバック手順を新節として追記 — §5.8
 
 ### 5.9 `docs/guide/execution-backlog.md`
 
@@ -469,7 +470,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] **P17 Stage 0a 画面棚卸し**: 既存 UI 全画面の機能列挙・データ要件・遷移図を `webui-guide.md` v3.0 Draft の付録「現行 UI 棚卸し」節に追記 — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage0a_inventory_20260526.md)（§8.1–§8.5）
 - [x] **P17 Stage 0b 設計凍結**: PRO/PLAY 2 vessel・影響プレビュー UX・理由ラベル UI・shrink フェーズ表示・`single_race_opt` 廃止方針・統計連続性方針を v3.0 Draft に統合 — [§9 Frozen](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b) / [minutes](../../docs/analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)
 - [ ] **P17 Stage 4 リリース**: `webui-guide.md` v3.0 Stable 格上げ（旧 §3.4 / Operator UX 節を v3.0 に統合済みで吸収）
-- [ ] **`webui-guide.md` 注記**: 既存 UI 凍結・`single_race_opt` 廃止予告（v2.3 改訂直後に追記、本書 `webui_freeze` TODO で実施）
+- [x] **`webui-guide.md` 注記**: 既存 UI 凍結・`single_race_opt` 廃止予告 — §1.1（2026-05-25 追記）
 
 ### 5.14 `frontend/` 配下
 
@@ -490,8 +491,8 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 ### 5.15 `docs/spec/methodology-and-metrics.md`（DD 4 視点）
 
-- [ ] Plan §3.0.3 DD 4 視点フレーム（深さ・長さ・回復速度・閾値）を §5 評価軸に転記
-- [ ] DD 期間・回復時間の閾値（合議事項 #15）を確定し本書に明記
+- [x] Plan §3.0.3 DD 4 視点フレーム（深さ・長さ・回復速度・閾値）を §5 評価軸に転記 — §3.4
+- [x] DD 期間・回復時間の閾値（合議事項 #15）を確定し本書に明記 — §3.4（暫定 8 週 / 3 倍・Gate 2 前 WF 見直し）
 
 ### 5.16 `artifacts/play_mode/`（P17 新規ストレージ）
 
@@ -505,7 +506,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 ### 5.17 翻訳辞書 / Glossary（Plan §11.4・Vol.VI 付録 C）
 
-- [ ] **Vol.VI 付録 C 7 用語**（主軸／4 層スタック／乗数原理／本格モード／遊びモード／影響プレビュー／セッション宣言）を `docs/README.md` §7 翻訳辞書または `docs/spec/glossary.md` に転記
+- [x] **Vol.VI 付録 C 7 用語**（主軸／4 層スタック／乗数原理／本格モード／遊びモード／影響プレビュー／セッション宣言）を `docs/README.md` §7 翻訳辞書または `docs/spec/glossary.md` に転記 — [`docs/README.md`](../../docs/README.md) §7 追補
 
 ## 6. アーカイブチェックリスト（W16 完走時）
 

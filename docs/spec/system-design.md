@@ -19,11 +19,73 @@
 2. 予測責務と執行責務を分離すること
 3. 監査可能な成果物を常に残すこと
 
+#### 3.1.1 Doctrine 統合の不変条件（8 原則）
+
+[`work/plan/doctrine-integration-plan.md`](../../work/plan/doctrine-integration-plan.md) §0.3 を正本とする。合議でも緩めない。
+
+| 原則                | 内容                                                                                                                                          |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 全体最適 ⊳ 単体最適 | North Star・採用ゲート・停止条件が `single_race_opt` 内の最適化を支配する。2 経路は同一 EV ゲート・¼ Kelly・MILP 上限・ガードレールを参照する |
+| Layer1 純粋契約     | 禁止列は増やすのみ。市場由来列を Layer1 学習行列に混ぜない                                                                                    |
+| Decision 段階主義   | 本番 `decision_score_threshold > 0` は Shadow＋採用ゲート＋合議でのみ                                                                         |
+| Optuna 和解         | 思想制約は探索禁止ではなく `doctrine_penalty` 注入（α 段階 0→0.20）                                                                           |
+| 後方互換フラグ      | 新機能は `*_enabled=False` 既定。リグレッション確認後に既定変更                                                                               |
+| 採用ゲート          | `roi_proxy_corrected ≥ 1.00`・`max_drawdown ≥ -0.20`（複合 -0.30）・`n_bets ≥ 150` を緩めない                                                 |
+| 比喩定数化禁止      | 説話的数値をコード定数にしない                                                                                                                |
+| ガードレールは乗数  | ②③賭け金・券種配分の結果に乗数のみ。回復時 1.0 に戻る（P7 auto-halt / P13 監視）                                                              |
+
+**横断フレーム**: DD 4 視点（深さ・長さ・回復速度・閾値）・3 制約（質・量・時間）・資金統治階層（§3.4）は [`methodology-and-metrics.md`](methodology-and-metrics.md) §3.4 および本書 §3.4 を参照する。
+
+#### 3.1.2 不変条件と可変条件の境界（Plan §8）
+
+**不変（撤回不可）**: Tenet ii 連続性・Tenet iii σ>α 方針・Layer1 純粋・四段論法順序（Stage1→Meta→Portfolio→Decision）・2 経路統合・DD 4 視点評価。
+
+**可変（四半期合議）**: Zone 境界 0.25/0.60・`theta_high`/`gamma`・`DOCTRINE_BOUNDS` 各券種上下限・Optuna α（上限 0.20 内）・暗黙知集合・追加採用ゲート（brier_per_zone 等）。
+
 ### 3.2 システム境界
 
 - 外部システム: データソース、外部連携基盤
 - 内部コンテキスト: 予測、執行判定、監視、UI/API
 - 依存方向: API 層はドメイン層へ依存し、逆依存を避ける
+
+### 3.3 四基底原理採点（Doctrine Plan §2）
+
+| Tenet        | 判定                 | 主処方                                           |
+| ------------ | -------------------- | ------------------------------------------------ |
+| i 階層化     | 未達                 | P2 Zone Doctrine（`rank_ratio`・Portfolio 解釈） |
+| ii 連続性    | 達成                 | 単一 Layer1・Track D 不採用を不変条件で保護      |
+| iii σ>α      | 設計達成・運用進行中 | P1 ¼ Kelly（現本番 ⅛）・P7 auto-halt             |
+| iv 思想⇔数値 | 未達                 | P4 `doctrine_penalty` 段階注入                   |
+
+### 3.4 資金統治の階層フレーム（Vol.VI §01–§02）
+
+**3 層予算階層**（時間軸配分ではなくレース単位比率＋状態管理）:
+
+| 層              | 役割                             | Vanguard 参照                                                          |
+| --------------- | -------------------------------- | ---------------------------------------------------------------------- |
+| I 年間          | 長期生存・bankroll 正本          | `kelly_bankroll`・`bankroll_log.jsonl`（`operations-guide.md` §4.3.1） |
+| II 1 レース上限 | **主軸**・感情的歪み排除         | `kelly_fraction`・`kelly_max_bet_per_ticket`                           |
+| III 日次・週次  | **精神状態管理**（予算ではない） | P7 auto-halt・`doctrine_alignment` 週次                                |
+
+**4 層スタック**（コード参照は [`optimization-design.md`](optimization-design.md) §10.1）:
+
+| 層             | 役割            | 実装                                   |
+| -------------- | --------------- | -------------------------------------- |
+| ① パラメータ   | 探索・TOML 正本 | `best_portfolio_config.toml`・Optuna   |
+| ② 賭け金計算   | σ 抑制中核      | `_compute_kelly_bet_amount` / P1       |
+| ③ 券種配分     | MILP・EV ゲート | `portfolio_optimizer`・`milp_selector` |
+| ④ ガードレール | ②③への乗数のみ  | `auto_halt.py`・週次 rollback          |
+
+### 3.5 和解の 4 パターン（Doctrine Plan §4）
+
+| パターン                | 構造                         | 典型 Phase       |
+| ----------------------- | ---------------------------- | ---------------- |
+| 01 Optuna penalty       | `score - α·doctrine_penalty` | P2/P3/P4         |
+| 02 Decision hard filter | veto / NO_BET                | P5/P6/P7/P12     |
+| 03 層別特徴配置         | L1 pure ⊕ Decision-only      | P2/P3/P8/P11     |
+| 04 採用ゲート＋検証鎖   | WF→Shadow→Gate→合議→本番     | P1/P5/P8/P14/P17 |
+
+全 Phase 着手前に **3 制約 PASS**（質・量・時間）を確認する（Plan §4.6・checklist §2.1）。
 
 ## 4. 予測パイプライン
 
@@ -50,6 +112,20 @@
 **Layer1**（Stage1 勝率・特徴契約・`layer1_pure`）を**能力の正本**とし、**Decision**（`predictions` 由来の列のみで学習する LightGBM 等の買い判断補助）は **研究・Shadow・バックテスト用の任意層**とする。責務分離・禁止列・タイムトラベル境界の正本は [`layer1-decision-layer-spec.md`](layer1-decision-layer-spec.md) **§1.1** および **§3** とする。
 
 `portfolio_simulator` の `simulate_window` / `simulate_windows` は、オフライン検証用に **`decision_scores` と `decision_score_threshold`（閾値未満を除外）** をオプションで受け取れる。**本番で閾値を有効化するか**は walk-forward 等の証跡で固定する。現状の運用判断は [`decision_layer_shadow_evaluation_20260424.md`](../analysis/evidence/decision_layer_shadow_evaluation_20260424.md) **§8.6** に従い、**`decision_score_threshold > 0` は入れない**（引数・コードは将来用に温存）。資源配分の正本は [`execution-backlog.md`](../guide/execution-backlog.md) のメインエンジニアリング軸と [`future-work-track.md`](future-work-track.md) §1 とする。
+
+#### 4.4.1 Decision 段階配線（P5・Plan §5.5）
+
+| Stage     | 本番状態                                   | 移行条件                                             |
+| --------- | ------------------------------------------ | ---------------------------------------------------- |
+| 1（現在） | `decision_score_threshold = 0`（バイパス） | —                                                    |
+| 2 Shadow  | 閾値 0.5 を Shadow 4 週                    | Brier/ECE 劣化なし・採用ゲート                       |
+| 3 本番    | TOML へ閾値反映                            | false_negative_rate < 5%・合議 4 条件（Plan §5.5.4） |
+
+v0.2 列（`rank_ratio`・`zone_label`・`signed_kl`・`kl_zone_multiplier`・Pre-Off 列）は [`layer1-decision-layer-spec.md`](layer1-decision-layer-spec.md) §2.2 を正本とする。
+
+### 4.5 race-meta 層（P9・Plan §5.9）
+
+per-horse Layer1 とは独立した **レース単位**予測層である。`pace_scenario_prob`（5 値）・`track_bias_pred` 等を出力し、**Layer1 入力には混ぜない**（因果方向保護）。Decision 層が per-horse `calibrated_p` と race-meta を独立に読む。実装正本: `src/vanguard/analysis/race_meta.py`（予定）。Phase 1 は学習のみ、Phase 2 で Decision 連動、Phase 3 で本番。
 
 ## 5. 成果物とインターフェース契約
 
@@ -81,12 +157,37 @@
 - 自動解除を禁止し、復旧判定を手動化すること
 - 再実行後の比較結果を監査証跡として残すこと
 
+### 6.3 doctrine_alignment 週次監視（P13・Plan §5.13）
+
+週次 JSON（`artifacts/monitoring/mvp_weekly/<week>.json`）の `doctrine_alignment` ブロックを正本とする。
+
+| フィールド                                | 用途                                                    |
+| ----------------------------------------- | ------------------------------------------------------- |
+| `zone_share` / `zone_share_within_anchor` | Zone 配分・anchor 警報（Gate 不通過理由にしない観測期） |
+| `signed_kl_distribution`                  | 6 マス件数（Cell A±/B±/C±）                             |
+| `school_classification`                   | 本命党/中穴党/穴党（**監視のみ**・自動配分変更しない）  |
+| `auto_halt_status`                        | active / warn / halt                                    |
+| `doctrine_penalty_alpha`                  | 現行 α 段階                                             |
+
+週次損失は `SYSTEM_LOSS` / `OVERRIDE_LOSS` / `DISCIPLINE_LOSS` / `EXTERNAL_LOSS` に分類して記録する（Plan §5.13.3）。NO_BET 内訳は P12 `no_bet_breakdown` を併読する。
+
 ## 7. Web UI 実運用境界
 
 - UI は操作導線と状態可視化の責務を持つ
 - ドメイン判定は API/サービス層で実施する
 - 分前バケット・オッズ帯補正の適用結果を表示可能とする
 - **M5 マイルストーン完了**（O5）の根拠と CLI/UI 境界は [`m1_m5_product_ops_milestone_closure_20260411.md`](../analysis/evidence/m1_m5_product_ops_milestone_closure_20260411.md) §6 と `webui-guide.md` §7.8 を正本とする
+
+### 7.3 PRO / PLAY 2 vessel 器分離（P17・Plan §5.17）
+
+| 観点         | PRO mode（`session_mode=pro`）     | PLAY mode（`session_mode=play`）       |
+| ------------ | ---------------------------------- | -------------------------------------- |
+| ストレージ   | `mvp_weekly`・`bankroll_log.jsonl` | `artifacts/play_mode/<session_id>/`    |
+| 統計         | 採用ゲート・forward 正本           | **本格統計に混入禁止**                 |
+| ガードレール | auto-halt・¼ Kelly・MILP 上限あり  | なし（残額のみ・セッション終了で消滅） |
+| MILP         | 共有エンジン                       | 同一エンジン・別予算器                 |
+
+**禁止**: PLAY を「制約緩和 PRO」として実装しない。過渡期 `single_race_opt_monitoring` は `operations-guide.md` §5.2.0・Stage 4 で legacy スナップショット化。UI/API 正本: [`webui-guide.md`](webui-guide.md) §9 **Frozen**。
 
 ### 7.1 UI 予測フロー
 

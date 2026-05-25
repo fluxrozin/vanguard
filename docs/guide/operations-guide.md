@@ -258,6 +258,7 @@ uv run task analysis:check-weekly-operation-status -- \
    - `rolling_roi(window=50) < 0.85` → `halt`
    - `rolling_drawdown(window=100) < -0.25` → `halt`
    - `weekly_roi < 0.7` → `warn`（購入継続可・週次レポートで監視）
+   - **Vol.VI 付録 B 短窓 3 種**（連敗 5・ドローダウン 15% 等）は **Gate 2 まで見送り**（Plan §10 #16 合議 2026-05-25）。現行 4 トリガのみを本番正本とする — [trigger_diff](../analysis/evidence/doctrine_integration_P7_trigger_diff_20260525.md)
 5. 見送り率:
    - `no_bet_rate >= 0.20` が 2 週連続で `warn`
    - `no_bet_rate >= 0.35` が 2 週連続で `stop`
@@ -609,6 +610,42 @@ flowchart TD
 2. メタデータセット再構築（`build_meta_dataset`）→ 第2段実行（`uv run task analysis:meta-model-run -- --config <TOML>` 等。コマンド正本は `docs/guide/execution-backlog.md`）
 3. 週次パイプライン（§3）で校正・監査 JSON を更新する運用
 4. API 再起動または `invalidate_cache()`（§5.1.3）
+
+### 5.5 race_type 5 分類の本番投入（Doctrine P6）
+
+1. `race_type_filter_enabled=False` 既定のまま Shadow 4 週で SKIP 件数・採用ゲートを確認
+2. 本番反映は Gate 2 合議後。`race_type_skip_set={"SKIP"}` で障害・地方を hard filter
+3. 参戦/監視/除外の三段スコープは週次 `triage_breakdown` で監視（§5.6）
+4. Layer1 は SKIP レースも学習データに含める（Tenet ii）
+
+### 5.6 三段トリアージ・NO_BET 透明化（Doctrine P12）
+
+週次 JSON に以下を必須とする（実装: P12 merge GO 済み・本番週次待ち）。
+
+| ブロック           | 内容                                                            |
+| ------------------ | --------------------------------------------------------------- |
+| `no_bet_breakdown` | EV 不足 / MILP 不可 / decision_score 不足 / race_type SKIP 内訳 |
+| `triage_breakdown` | 参戦圏・監視圏・除外圏レース数                                  |
+
+NO_BET 比率が想定より高い場合は四半期合議（個人判断で閾値緩和禁止）。Shadow で「買っていたら」追跡可。
+
+### 5.7 影響プレビュー UX 規律（Vol.VI §04 / P17）
+
+**3 種ミューテーション**（パラメータ変更・入出金・一時調整）はすべて:
+
+1. `POST /api/portfolio/mutation/preview` で必須 3 項目（1 レース上限変化・4 週 stake 再計算・採用ゲート関係）を表示
+2. `preview_hash` 付き `POST /api/portfolio/mutation/commit` のみ許可（省略 commit は 422）
+3. 一時調整は **期限必須**（永続化不可）
+
+UI 正本: [`webui-guide.md`](../spec/webui-guide.md) §9.3–§9.5。API 正本: [`api-and-data-contract.md`](../spec/api-and-data-contract.md) §6.3。
+
+### 5.8 思想ロールバック手順（Doctrine Plan §9）
+
+**開始条件**（いずれか系統）: α=0.20 でも ROI 不改善・Zone Brier 劣化・SHAP 四半期逆転・8 週採用ゲート未達・DD 4 視点で 2 項目以上同時発火・P17 PLAY 統計混入（最重大）。
+
+**5 ステップ**: (1) `docs/analysis/evidence/doctrine_rollback_<topic>_<yyyymmdd>.md` 起票 (2) 三者合議 (3) α 段階降下 (4) 思想素材改訂記録 (5) 4/8/12 週事後検証。
+
+**撤回不可**: Tenet ii/iii 方針・Layer1 純粋・四段論法順序・比喩定数化禁止（Plan §9.3）。
 
 ## 6. 変更管理
 

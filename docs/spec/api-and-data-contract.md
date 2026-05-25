@@ -466,6 +466,19 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 
 リアルタイム ML が読み込む成果物の一覧、券種校正のロード条件、差し替え後のキャッシュ破棄手順は **`docs/spec/system-design.md` §9.3** および **`docs/guide/operations-guide.md` §5.1** を正本とする。**パイプライン経路の成果物、ポートフォリオ設定、現行採用 TOML、API 全体としての一体更新方針**は **`docs/guide/operations-guide.md` §5.4** を正本とする。
 
+### 6.3 ポートフォリオ mutation preview / commit（P17 Stage 1・Draft）
+
+**Status**: 設計凍結（[`webui-guide.md`](webui-guide.md) §9）。実装は P17 Stage 1。
+
+| エンドポイント                         | 役割                                                                                    |
+| -------------------------------------- | --------------------------------------------------------------------------------------- |
+| `POST /api/portfolio/mutation/preview` | 3 種ミューテーション（パラメータ・入出金・一時調整）の影響を計算。`preview_hash` を返す |
+| `POST /api/portfolio/mutation/commit`  | **`preview_hash` 必須**。省略・不一致は **422**                                         |
+
+**必須レスポンス項目**: (1) 1 レース上限の変化 (2) 過去 4 週 stake 再計算概要 (3) 採用ゲート（ROI/DD/n_bets）への関係。
+
+`session_mode: "pro" | "play"` は predict 系 API と併せて P17 Stage 1 で導入する。PLAY セッション成果物は `artifacts/play_mode/<session_id>/` に隔離する。
+
 ## 7. データ契約
 
 ### 7.1 設計原則
