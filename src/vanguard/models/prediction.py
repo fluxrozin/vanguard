@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
-from typing import Literal, cast
+from typing import Literal, Self, cast
 
 from pydantic import BaseModel, Field, model_validator
+
+from vanguard.models.session import SessionMode
 
 BetType = Literal["win", "show", "wide", "frame_quinella", "quinella", "exacta", "trio", "trifecta"]
 PredictionDecision = Literal["BET", "NO_BET", "ERROR"]
 StrategyMode = Literal["long_horizon", "single_race_opt"]
-SingleRacePresetKey = Literal["conservative", "standard", "diversify", "aggressive", "gamble"]
+ProRaceTactic = Literal["conservative", "standard", "diversify", "aggressive", "gamble"]
+SingleRacePresetKey = ProRaceTactic
 NoBetStatus = Literal["warn", "stop"]
 NoBetReasonCode = Literal[
     "EV_BELOW_THRESHOLD",
@@ -211,13 +214,33 @@ class PredictRaceRequest(BaseModel):
 
     use_latest_data: bool = True
     allow_fallback: bool = True
+    session_mode: SessionMode = Field(default="pro", description="本格モード (pro) または遊びモード (play)")
+    play_session_id: str | None = Field(
+        default=None,
+        description="session_mode=play 時に必須。POST /api/play/sessions で発行",
+    )
     strategy_mode: StrategyMode = "long_horizon"
+    pro_race_tactic: ProRaceTactic | None = Field(
+        default=None,
+        description="PRO 1 レース戦術プリセット (v3.0)。指定時 single_race_preset に写し single_race_opt にする",
+    )
     single_race_overrides: SingleRaceOverrides | None = None
     single_race_preset: SingleRacePresetKey | None = Field(
         default=None,
         description="単体レース最適化時に UI で選んでいたプリセット鍵 (スナップショット保存・復元用)",
     )
     idempotency_key: str | None = None
+
+    @model_validator(mode="after")
+    def _validate_session_and_pro_race_tactic(self) -> Self:
+        if self.session_mode == "play" and not self.play_session_id:
+            msg = "session_mode=play では play_session_id が必須である"
+            raise ValueError(msg)
+        if self.pro_race_tactic is not None:
+            if self.single_race_preset is None:
+                self.single_race_preset = self.pro_race_tactic
+            self.strategy_mode = "single_race_opt"
+        return self
 
 
 class PredictRaceAccepted(BaseModel):
@@ -451,6 +474,9 @@ class PredictionResultPayload(BaseModel):
         default=None,
         description="単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null",
     )
+    session_mode: SessionMode = Field(default="pro", description="本格モード (pro) または遊びモード (play)")
+    play_session_id: str | None = Field(default=None, description="PLAY セッション ID (play 時のみ)")
+    pro_race_tactic: ProRaceTactic | None = Field(default=None, description="PRO 1 レース戦術プリセット (v3.0)")
 
     @model_validator(mode="before")
     @classmethod
@@ -540,6 +566,9 @@ class LatestPredictionResponse(BaseModel):
         default=None,
         description="単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null",
     )
+    session_mode: SessionMode = Field(default="pro", description="本格モード (pro) または遊びモード (play)")
+    play_session_id: str | None = Field(default=None, description="PLAY セッション ID (play 時のみ)")
+    pro_race_tactic: ProRaceTactic | None = Field(default=None, description="PRO 1 レース戦術プリセット (v3.0)")
 
     @model_validator(mode="before")
     @classmethod

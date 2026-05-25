@@ -3,8 +3,9 @@
 from typing import Annotated
 
 import structlog
-from fastapi import APIRouter, Body, HTTPException, status
+from fastapi import APIRouter, Body, HTTPException, Response, status
 
+from vanguard.api.deprecation import attach_single_race_deprecation
 from vanguard.models.prediction import (
     EvaluatePredictionRequest,
     JobStatusResponse,
@@ -41,8 +42,9 @@ logger = structlog.get_logger(__name__)
 
 
 @router.get("/predictions/single-race-options", response_model=SingleRaceOptionPresetsResponse)
-def fetch_single_race_option_presets() -> SingleRaceOptionPresetsResponse:
+def fetch_single_race_option_presets(response: Response) -> SingleRaceOptionPresetsResponse:
     """単体レース最適化モードのプリセット一覧を取得する."""
+    attach_single_race_deprecation(response)
     return get_single_race_option_presets()
 
 
@@ -50,8 +52,9 @@ def fetch_single_race_option_presets() -> SingleRaceOptionPresetsResponse:
     "/predictions/single-race-ui-overrides",
     response_model=SingleRaceUiOverridesEnvelope,
 )
-def fetch_single_race_ui_overrides() -> SingleRaceUiOverridesEnvelope:
+def fetch_single_race_ui_overrides(response: Response) -> SingleRaceUiOverridesEnvelope:
     """単体レース UI 用の保存済みプリセット (JSON) を取得する."""
+    attach_single_race_deprecation(response)
     return read_single_race_ui_overrides_envelope()
 
 
@@ -61,8 +64,10 @@ def fetch_single_race_ui_overrides() -> SingleRaceUiOverridesEnvelope:
 )
 def put_single_race_ui_overrides(
     body: SingleRaceOptionPresetsResponse,
+    response: Response,
 ) -> SingleRaceUiOverridesEnvelope:
     """単体レース UI 用プリセットを JSON に保存する."""
+    attach_single_race_deprecation(response)
     try:
         write_single_race_ui_overrides(body)
     except ValueError as exc:
@@ -94,8 +99,10 @@ def refresh_race(race_id: str) -> RefreshRaceResponse:
 
 
 @router.post("/races/{race_id}/predict", response_model=PredictRaceAccepted, status_code=status.HTTP_202_ACCEPTED)
-def predict_race(race_id: str, req: PredictRaceRequest) -> PredictRaceAccepted:
+def predict_race(race_id: str, req: PredictRaceRequest, response: Response) -> PredictRaceAccepted:
     """対象レースの予測ジョブを起動する."""
+    if req.strategy_mode == "single_race_opt":
+        attach_single_race_deprecation(response)
     try:
         return start_prediction_job(
             race_id=race_id,
@@ -103,6 +110,9 @@ def predict_race(race_id: str, req: PredictRaceRequest) -> PredictRaceAccepted:
             strategy_mode=req.strategy_mode,
             single_race_overrides=req.single_race_overrides,
             single_race_preset=req.single_race_preset,
+            session_mode=req.session_mode,
+            play_session_id=req.play_session_id,
+            pro_race_tactic=req.pro_race_tactic,
         )
     except ValueError as exc:
         raise HTTPException(

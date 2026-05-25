@@ -1,0 +1,125 @@
+"""ポートフォリオ mutation preview / commit の単体テスト (P17 Stage 1)."""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from vanguard.main import app
+from vanguard.models.portfolio_mutation import PortfolioMutationCommitRequest, PortfolioMutationPreviewRequest
+from vanguard.services.portfolio_mutation_service import commit_portfolio_mutation, preview_portfolio_mutation
+
+
+@pytest.fixture
+def client() -> TestClient:
+    return TestClient(app)
+
+
+def test_preview_includes_required_three_disclosure_fields(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """プレビュー応答に必須 3 項目がすべて含まれること."""
+    monkeypatch.chdir(tmp_path)
+    response = preview_portfolio_mutation(
+        PortfolioMutationPreviewRequest(
+            mutation_kind="parameter_change",
+            max_bet_per_race=6000,
+        )
+    )
+    assert response.preview_hash
+    assert response.max_bet_per_race_delta_jpy == 1000
+    assert response.max_bet_per_race_delta_pct == pytest.approx(20.0)
+    assert response.past_4_week_avg_stake_before_jpy is None or response.past_4_week_avg_stake_before_jpy >= 0
+    assert response.adoption_gate.roi_proxy_corrected_min == 1.0
+    assert response.adoption_gate.max_drawdown_min == -0.20
+    assert response.adoption_gate.n_bets_min == 150
+
+
+def test_commit_without_preview_hash_rejected(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """プレビューなし commit が拒否されること."""
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(ValueError, match="preview_hash"):
+        commit_portfolio_mutation(
+            PortfolioMutationCommitRequest(
+                preview_hash="invalid_hash_not_found",
+                mutation_kind="parameter_change",
+            )
+        )
+
+
+def test_commit_requires_matching_preview_hash(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """有効 preview_hash のみ commit できること."""
+    monkeypatch.chdir(tmp_path)
+    preview = preview_portfolio_mutation(
+        PortfolioMutationPreviewRequest(
+            mutation_kind="parameter_change",
+            max_bet_per_race=5500,
+        )
+    )
+    committed = commit_portfolio_mutation(
+        PortfolioMutationCommitRequest(
+            preview_hash=preview.preview_hash,
+            mutation_kind="parameter_change",
+        )
+    )
+    assert committed.preview_hash == preview.preview_hash
+    assert Path(committed.runtime_override_path).is_file()
+
+
+def test_temporary_guardrail_requires_until_date() -> None:
+    """一時調整は期限なしを拒否すること."""
+    with pytest.raises(ValueError, match="temporary_until"):
+        PortfolioMutationPreviewRequest(
+            mutation_kind="temporary_guardrail",
+            bet_size_scale=0.5,
+        )
+
+
+def test_mutation_preview_api_returns_422_on_invalid_commit(
+    client: TestClient,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """API が preview 省略 commit を 422 で拒否すること."""
+    monkeypatch.chdir(tmp_path)
+    response = client.post(
+        "/api/portfolio/mutation/commit",
+        json={"preview_hash": "deadbeef" * 4, "mutation_kind": "parameter_change"},
+    )
+    assert response.status_code == 422
+
+
+def test_mutation_preview_api_roundtrip(client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """preview → commit API ラウンドトリップが成功すること."""
+    monkeypatch.chdir(tmp_path)
+    preview_resp = client.post(
+        "/api/portfolio/mutation/preview",
+        json={"mutation_kind": "parameter_change", "max_bet_per_race": 5200},
+    )
+    assert preview_resp.status_code == 200
+    body = preview_resp.json()
+    assert "preview_hash" in body
+    assert "max_bet_per_race_delta_jpy" in body
+    assert "adoption_gate" in body
+
+    commit_resp = client.post(
+        "/api/portfolio/mutation/commit",
+        json={"preview_hash": body["preview_hash"], "mutation_kind": "parameter_change"},
+    )
+    assert commit_resp.status_code == 200
+
+
+def test_temporary_guardrail_preview_with_expiry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """一時調整プレビューが期限付きで受理されること."""
+    monkeypatch.chdir(tmp_path)
+    until = date.today() + timedelta(days=7)
+    response = preview_portfolio_mutation(
+        PortfolioMutationPreviewRequest(
+            mutation_kind="temporary_guardrail",
+            bet_size_scale=0.5,
+            temporary_until=until,
+        )
+    )
+    assert response.mutation_kind == "temporary_guardrail"
+    assert response.max_bet_per_race_after_jpy == 2500

@@ -697,10 +697,242 @@
           }
         }
       }
+    },
+    "/api/portfolio/mutation/preview": {
+      "post": {
+        "tags": [
+          "portfolio"
+        ],
+        "summary": "Post Portfolio Mutation Preview",
+        "description": "パラメータ変更の影響プレビューを計算する.",
+        "operationId": "post_portfolio_mutation_preview_api_portfolio_mutation_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortfolioMutationPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioMutationPreviewResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/portfolio/mutation/commit": {
+      "post": {
+        "tags": [
+          "portfolio"
+        ],
+        "summary": "Post Portfolio Mutation Commit",
+        "description": "preview_hash 検証後に mutation を確定する.",
+        "operationId": "post_portfolio_mutation_commit_api_portfolio_mutation_commit_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortfolioMutationCommitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioMutationCommitResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/play/sessions": {
+      "post": {
+        "tags": [
+          "play-sessions"
+        ],
+        "summary": "Start Play Session",
+        "description": "PLAY セッションを開始する.",
+        "operationId": "start_play_session_api_play_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaySessionStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaySessionRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/play/sessions/{session_id}": {
+      "get": {
+        "tags": [
+          "play-sessions"
+        ],
+        "summary": "Fetch Play Session",
+        "description": "PLAY セッション状態を取得する.",
+        "operationId": "fetch_play_session_api_play_sessions__session_id__get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaySessionRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AdoptionGateRelation": {
+        "properties": {
+          "roi_proxy_corrected_min": {
+            "type": "number",
+            "title": "Roi Proxy Corrected Min",
+            "default": 1.0
+          },
+          "max_drawdown_min": {
+            "type": "number",
+            "title": "Max Drawdown Min",
+            "default": -0.2
+          },
+          "max_drawdown_composite_min": {
+            "type": "number",
+            "title": "Max Drawdown Composite Min",
+            "default": -0.3
+          },
+          "n_bets_min": {
+            "type": "integer",
+            "title": "N Bets Min",
+            "default": 150
+          },
+          "current_max_drawdown": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Max Drawdown",
+            "description": "直近週次の max_drawdown (参考)"
+          },
+          "dd_headroom_jpy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dd Headroom Jpy",
+            "description": "1 レース上限増加が DD 余地を圧迫しないかの参考指標"
+          },
+          "within_adoption_gate": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Within Adoption Gate",
+            "description": "直近週次が採用ゲート PASS か"
+          }
+        },
+        "type": "object",
+        "title": "AdoptionGateRelation",
+        "description": "採用ゲート閾値との関係."
+      },
       "ApiErrorDetail": {
         "properties": {
           "code": {
@@ -1311,6 +1543,47 @@
               }
             ],
             "description": "単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null"
+          },
+          "session_mode": {
+            "type": "string",
+            "enum": [
+              "pro",
+              "play"
+            ],
+            "title": "Session Mode",
+            "description": "本格モード (pro) または遊びモード (play)",
+            "default": "pro"
+          },
+          "play_session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Play Session Id",
+            "description": "PLAY セッション ID (play 時のみ)"
+          },
+          "pro_race_tactic": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "conservative",
+                  "standard",
+                  "diversify",
+                  "aggressive",
+                  "gamble"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pro Race Tactic",
+            "description": "PRO 1 レース戦術プリセット (v3.0)"
           }
         },
         "type": "object",
@@ -1327,6 +1600,294 @@
         ],
         "title": "LatestPredictionResponse",
         "description": "直近予測の取得レスポンス."
+      },
+      "PlaySessionRecord": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "initial_budget_jpy": {
+            "type": "integer",
+            "minimum": 100.0,
+            "title": "Initial Budget Jpy"
+          },
+          "remaining_budget_jpy": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Remaining Budget Jpy"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          },
+          "session_mode": {
+            "type": "string",
+            "const": "play",
+            "title": "Session Mode",
+            "default": "play"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "initial_budget_jpy",
+          "remaining_budget_jpy",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PlaySessionRecord",
+        "description": "PLAY mode セッション状態."
+      },
+      "PlaySessionStartRequest": {
+        "properties": {
+          "initial_budget_jpy": {
+            "type": "integer",
+            "minimum": 100.0,
+            "title": "Initial Budget Jpy",
+            "description": "今日の遊び予算 (円)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "initial_budget_jpy"
+        ],
+        "title": "PlaySessionStartRequest",
+        "description": "PLAY セッション開始リクエスト."
+      },
+      "PortfolioMutationCommitRequest": {
+        "properties": {
+          "preview_hash": {
+            "type": "string",
+            "minLength": 16,
+            "title": "Preview Hash"
+          },
+          "mutation_kind": {
+            "type": "string",
+            "enum": [
+              "parameter_change",
+              "bankroll_adjustment",
+              "temporary_guardrail"
+            ],
+            "title": "Mutation Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "preview_hash",
+          "mutation_kind"
+        ],
+        "title": "PortfolioMutationCommitRequest",
+        "description": "mutation 確定リクエスト."
+      },
+      "PortfolioMutationCommitResponse": {
+        "properties": {
+          "preview_hash": {
+            "type": "string",
+            "title": "Preview Hash"
+          },
+          "mutation_kind": {
+            "type": "string",
+            "enum": [
+              "parameter_change",
+              "bankroll_adjustment",
+              "temporary_guardrail"
+            ],
+            "title": "Mutation Kind"
+          },
+          "applied_at": {
+            "type": "string",
+            "title": "Applied At"
+          },
+          "runtime_override_path": {
+            "type": "string",
+            "title": "Runtime Override Path"
+          }
+        },
+        "type": "object",
+        "required": [
+          "preview_hash",
+          "mutation_kind",
+          "applied_at",
+          "runtime_override_path"
+        ],
+        "title": "PortfolioMutationCommitResponse",
+        "description": "mutation 確定応答."
+      },
+      "PortfolioMutationPreviewRequest": {
+        "properties": {
+          "mutation_kind": {
+            "type": "string",
+            "enum": [
+              "parameter_change",
+              "bankroll_adjustment",
+              "temporary_guardrail"
+            ],
+            "title": "Mutation Kind"
+          },
+          "max_bet_per_race": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 100.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Bet Per Race"
+          },
+          "max_bet_per_day": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 100.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Bet Per Day"
+          },
+          "kelly_bankroll": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kelly Bankroll"
+          },
+          "bankroll_delta_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bankroll Delta Jpy",
+            "description": "入金 (+) / 出金 (-)"
+          },
+          "bet_size_scale": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bet Size Scale",
+            "description": "一時調整乗数"
+          },
+          "temporary_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temporary Until",
+            "description": "一時調整の期限 (必須: temporary_guardrail)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mutation_kind"
+        ],
+        "title": "PortfolioMutationPreviewRequest",
+        "description": "影響プレビュー入力."
+      },
+      "PortfolioMutationPreviewResponse": {
+        "properties": {
+          "preview_hash": {
+            "type": "string",
+            "title": "Preview Hash"
+          },
+          "mutation_kind": {
+            "type": "string",
+            "enum": [
+              "parameter_change",
+              "bankroll_adjustment",
+              "temporary_guardrail"
+            ],
+            "title": "Mutation Kind"
+          },
+          "max_bet_per_race_before_jpy": {
+            "type": "integer",
+            "title": "Max Bet Per Race Before Jpy"
+          },
+          "max_bet_per_race_after_jpy": {
+            "type": "integer",
+            "title": "Max Bet Per Race After Jpy"
+          },
+          "max_bet_per_race_delta_jpy": {
+            "type": "integer",
+            "title": "Max Bet Per Race Delta Jpy"
+          },
+          "max_bet_per_race_delta_pct": {
+            "type": "number",
+            "title": "Max Bet Per Race Delta Pct"
+          },
+          "past_4_week_avg_stake_before_jpy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Past 4 Week Avg Stake Before Jpy"
+          },
+          "past_4_week_avg_stake_after_jpy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Past 4 Week Avg Stake After Jpy"
+          },
+          "adoption_gate": {
+            "$ref": "#/components/schemas/AdoptionGateRelation"
+          },
+          "expires_at": {
+            "type": "string",
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "preview_hash",
+          "mutation_kind",
+          "max_bet_per_race_before_jpy",
+          "max_bet_per_race_after_jpy",
+          "max_bet_per_race_delta_jpy",
+          "max_bet_per_race_delta_pct",
+          "past_4_week_avg_stake_before_jpy",
+          "past_4_week_avg_stake_after_jpy",
+          "adoption_gate",
+          "expires_at"
+        ],
+        "title": "PortfolioMutationPreviewResponse",
+        "description": "影響プレビュー応答 (必須開示 3 項目)."
       },
       "PredictRaceAccepted": {
         "properties": {
@@ -1383,6 +1944,28 @@
             "title": "Allow Fallback",
             "default": true
           },
+          "session_mode": {
+            "type": "string",
+            "enum": [
+              "pro",
+              "play"
+            ],
+            "title": "Session Mode",
+            "description": "本格モード (pro) または遊びモード (play)",
+            "default": "pro"
+          },
+          "play_session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Play Session Id",
+            "description": "session_mode=play 時に必須。POST /api/play/sessions で発行"
+          },
           "strategy_mode": {
             "type": "string",
             "enum": [
@@ -1391,6 +1974,25 @@
             ],
             "title": "Strategy Mode",
             "default": "long_horizon"
+          },
+          "pro_race_tactic": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "conservative",
+                  "standard",
+                  "diversify",
+                  "aggressive",
+                  "gamble"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pro Race Tactic",
+            "description": "PRO 1 レース戦術プリセット (v3.0)。指定時 single_race_preset に写し single_race_opt にする"
           },
           "single_race_overrides": {
             "anyOf": [
@@ -1831,6 +2433,47 @@
               }
             ],
             "description": "単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null"
+          },
+          "session_mode": {
+            "type": "string",
+            "enum": [
+              "pro",
+              "play"
+            ],
+            "title": "Session Mode",
+            "description": "本格モード (pro) または遊びモード (play)",
+            "default": "pro"
+          },
+          "play_session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Play Session Id",
+            "description": "PLAY セッション ID (play 時のみ)"
+          },
+          "pro_race_tactic": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "conservative",
+                  "standard",
+                  "diversify",
+                  "aggressive",
+                  "gamble"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pro Race Tactic",
+            "description": "PRO 1 レース戦術プリセット (v3.0)"
           }
         },
         "type": "object",

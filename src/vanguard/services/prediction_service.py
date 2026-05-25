@@ -53,6 +53,7 @@ from vanguard.models.prediction import (
     PredictionTicket,
     PredictRaceAccepted,
     PredictRaceRequest,
+    ProRaceTactic,
     RealtimeMlDiagnostics,
     RefreshRaceResponse,
     SingleRaceOptionPreset,
@@ -66,8 +67,15 @@ from vanguard.models.prediction import (
     get_no_bet_reason_label,
 )
 from vanguard.models.race import RaceDetail, RaceEntry
+from vanguard.models.session import SessionMode
 from vanguard.services.inference_engine import get_bet_type_calibrators
 from vanguard.services.inference_engine import predict_race as ml_predict_race
+from vanguard.services.play_session_service import (
+    compute_play_race_budget_jpy,
+    deduct_play_session_budget,
+    load_play_session,
+    write_play_prediction_snapshot,
+)
 from vanguard.services.prediction_snapshot_store import (
     load_latest_prediction_snapshot_from_disk,
     read_prediction_snapshot,
@@ -1580,6 +1588,57 @@ def refresh_race_data(*, race_id: str) -> RefreshRaceResponse:
     return response
 
 
+def _attach_session_metadata(
+    payload: PredictionResultPayload,
+    *,
+    session_mode: SessionMode,
+    play_session_id: str | None,
+    pro_race_tactic: ProRaceTactic | None,
+) -> PredictionResultPayload:
+    """PredictionResultPayload に session コンテキストを付与する."""
+    return payload.model_copy(
+        update={
+            "session_mode": session_mode,
+            "play_session_id": play_session_id,
+            "pro_race_tactic": pro_race_tactic,
+        }
+    )
+
+
+def _payload_to_latest_response(payload: PredictionResultPayload) -> LatestPredictionResponse:
+    """PredictionResultPayload から LatestPredictionResponse を構築する."""
+    return LatestPredictionResponse(
+        race_id=payload.race_id,
+        prediction_version=payload.prediction_version,
+        generated_at=payload.generated_at,
+        data_version=payload.data_version,
+        snapshot_at=payload.snapshot_at,
+        fallback_used=payload.fallback_used,
+        realtime_ml_diagnostics=payload.realtime_ml_diagnostics,
+        computed_minutes_before=payload.computed_minutes_before,
+        applied_minutes_before=payload.applied_minutes_before,
+        decision=payload.decision,
+        no_bet_reason_code=payload.no_bet_reason_code,
+        no_bet_reason_label=payload.no_bet_reason_label,
+        no_bet_next_action=payload.no_bet_next_action,
+        no_bet_reason_code_by_bet_type=payload.no_bet_reason_code_by_bet_type,
+        no_bet_reason_label_by_bet_type=payload.no_bet_reason_label_by_bet_type,
+        no_bet_next_action_by_bet_type=payload.no_bet_next_action_by_bet_type,
+        no_bet_status_by_bet_type=payload.no_bet_status_by_bet_type,
+        no_bet_reason=payload.no_bet_reason,
+        tickets=payload.tickets,
+        reference_tickets=payload.reference_tickets,
+        strategy_summary=payload.strategy_summary,
+        bet_recommendation_score=payload.bet_recommendation_score,
+        bet_recommendation_stars=payload.bet_recommendation_stars,
+        single_race_preset=payload.single_race_preset,
+        single_race_applied_options=payload.single_race_applied_options,
+        session_mode=payload.session_mode,
+        play_session_id=payload.play_session_id,
+        pro_race_tactic=payload.pro_race_tactic,
+    )
+
+
 def start_prediction_job(
     *,
     race_id: str,
@@ -1587,12 +1646,29 @@ def start_prediction_job(
     strategy_mode: StrategyMode = "long_horizon",
     single_race_overrides: PredictRaceRequest.SingleRaceOverrides | None = None,
     single_race_preset: SingleRacePresetKey | None = None,
+    session_mode: SessionMode = "pro",
+    play_session_id: str | None = None,
+    pro_race_tactic: ProRaceTactic | None = None,
 ) -> PredictRaceAccepted:
     """予測ジョブを起動し、受理レスポンスを返す."""
     detail = get_race_detail(race_id)
     if detail is None:
         msg = f"レースが見つからない: {race_id}"
         raise ValueError(msg)
+
+    play_budget_per_race: int | None = None
+    if session_mode == "play":
+        if not play_session_id:
+            msg = "session_mode=play では play_session_id が必須である"
+            raise ValueError(msg)
+        play_session = load_play_session(play_session_id)
+        if play_session is None:
+            msg = f"PLAY セッションが存在しない: {play_session_id}"
+            raise ValueError(msg)
+        if play_session.remaining_budget_jpy <= 0:
+            msg = "PLAY セッション残額が 0 のため予測できない"
+            raise ValueError(msg)
+        play_budget_per_race = compute_play_race_budget_jpy(remaining_budget_jpy=play_session.remaining_budget_jpy)
 
     started_at = _now_iso()
     data_version = _build_data_version(race_id=race_id, snapshot_at=started_at)
@@ -1623,34 +1699,16 @@ def start_prediction_job(
             strategy_mode=strategy_mode,
             single_race_overrides=single_race_overrides,
             single_race_preset=single_race_preset,
+            session_mode=session_mode,
+            play_session_id=play_session_id,
+            pro_race_tactic=pro_race_tactic,
+            play_budget_per_race=play_budget_per_race,
         )
-        latest = LatestPredictionResponse(
-            race_id=payload.race_id,
-            prediction_version=payload.prediction_version,
-            generated_at=payload.generated_at,
-            data_version=payload.data_version,
-            snapshot_at=payload.snapshot_at,
-            fallback_used=payload.fallback_used,
-            realtime_ml_diagnostics=payload.realtime_ml_diagnostics,
-            computed_minutes_before=payload.computed_minutes_before,
-            applied_minutes_before=payload.applied_minutes_before,
-            decision=payload.decision,
-            no_bet_reason_code=payload.no_bet_reason_code,
-            no_bet_reason_label=payload.no_bet_reason_label,
-            no_bet_next_action=payload.no_bet_next_action,
-            no_bet_reason_code_by_bet_type=payload.no_bet_reason_code_by_bet_type,
-            no_bet_reason_label_by_bet_type=payload.no_bet_reason_label_by_bet_type,
-            no_bet_next_action_by_bet_type=payload.no_bet_next_action_by_bet_type,
-            no_bet_status_by_bet_type=payload.no_bet_status_by_bet_type,
-            no_bet_reason=payload.no_bet_reason,
-            tickets=payload.tickets,
-            reference_tickets=payload.reference_tickets,
-            strategy_summary=payload.strategy_summary,
-            bet_recommendation_score=payload.bet_recommendation_score,
-            bet_recommendation_stars=payload.bet_recommendation_stars,
-            single_race_preset=payload.single_race_preset,
-            single_race_applied_options=payload.single_race_applied_options,
-        )
+        latest = _payload_to_latest_response(payload)
+        if session_mode == "play" and play_session_id is not None and payload.decision == "BET":
+            spent_jpy = sum(ticket.recommended_bet_unit for ticket in payload.tickets)
+            if spent_jpy > 0:
+                deduct_play_session_budget(session_id=play_session_id, spent_jpy=spent_jpy)
         with _store_lock:
             _jobs[job_id] = JobStatusResponse(
                 job_id=job_id,
@@ -1666,7 +1724,10 @@ def start_prediction_job(
             race_predictions = _predictions_by_race.setdefault(race_id, {})
             race_predictions[latest.prediction_version] = latest
         try:
-            write_prediction_snapshot(latest)
+            if session_mode == "play" and play_session_id is not None:
+                write_play_prediction_snapshot(session_id=play_session_id, latest=latest)
+            else:
+                write_prediction_snapshot(latest)
         except OSError as exc:
             logger.warning(
                 "予測スナップショットの保存に失敗した",
@@ -2311,6 +2372,10 @@ def _build_prediction_payload(
     strategy_mode: StrategyMode = "long_horizon",
     single_race_overrides: PredictRaceRequest.SingleRaceOverrides | None = None,
     single_race_preset: SingleRacePresetKey | None = None,
+    session_mode: SessionMode = "pro",
+    play_session_id: str | None = None,
+    pro_race_tactic: ProRaceTactic | None = None,
+    play_budget_per_race: int | None = None,
 ) -> PredictionResultPayload:
     single_race_preset_for_response: SingleRacePresetKey | None = (
         single_race_preset if strategy_mode == "single_race_opt" else None
@@ -2349,6 +2414,17 @@ def _build_prediction_payload(
             budget_per_race = min(budget_per_race, budget_override)
         if params.single_race_cover_pass_enabled:
             budget_per_race += max(0, int(params.single_race_cover_pass_extra_budget_jpy))
+    if play_budget_per_race is not None:
+        budget_per_race = play_budget_per_race
+        budget_per_day = play_budget_per_race
+
+    def _finalize(payload: PredictionResultPayload) -> PredictionResultPayload:
+        return _attach_session_metadata(
+            payload,
+            session_mode=session_mode,
+            play_session_id=play_session_id,
+            pro_race_tactic=pro_race_tactic or single_race_preset_for_response,
+        )
 
     candidate_tickets, source_path, bet_rating_win_probs, fallback_used, realtime_ml_diagnostics = (
         _resolve_primary_candidate_tickets_for_payload(
@@ -2372,40 +2448,68 @@ def _build_prediction_payload(
             fallback_used=fallback_used,
             telemetry=fallback_telemetry,
         )
-        return _build_no_bet_payload(
-            detail=detail,
-            data_version=data_version,
-            snapshot_at=snapshot_at,
-            fallback_used=fallback_used,
-            realtime_ml_diagnostics=realtime_ml_diagnostics,
-            computed_minutes_before=computed_minutes_before,
-            applied_minutes_before=applied_minutes_before,
-            reason_code="FALLBACK_CIRCUIT_OPEN",
-            reason=(
-                "フォールバック異常が閾値を超過したため自動停止"
-                f"(window={fallback_telemetry['window']},"
-                f"fallbacks={fallback_telemetry['recent_fallback_count']},"
-                f"consecutive={fallback_telemetry['consecutive_fallback_count']})"
-            ),
-            budget_per_race=budget_per_race,
-            budget_per_day=budget_per_day,
-            strategy_mode=strategy_mode,
-            single_race_preset=single_race_preset_for_response,
-            single_race_applied_options=single_race_applied_options,
+        return _finalize(
+            _build_no_bet_payload(
+                detail=detail,
+                data_version=data_version,
+                snapshot_at=snapshot_at,
+                fallback_used=fallback_used,
+                realtime_ml_diagnostics=realtime_ml_diagnostics,
+                computed_minutes_before=computed_minutes_before,
+                applied_minutes_before=applied_minutes_before,
+                reason_code="FALLBACK_CIRCUIT_OPEN",
+                reason=(
+                    "フォールバック異常が閾値を超過したため自動停止"
+                    f"(window={fallback_telemetry['window']},"
+                    f"fallbacks={fallback_telemetry['recent_fallback_count']},"
+                    f"consecutive={fallback_telemetry['consecutive_fallback_count']})"
+                ),
+                budget_per_race=budget_per_race,
+                budget_per_day=budget_per_day,
+                strategy_mode=strategy_mode,
+                single_race_preset=single_race_preset_for_response,
+                single_race_applied_options=single_race_applied_options,
+            )
         )
 
     if candidate_tickets:
-        return _build_prediction_payload_from_resolved_candidates(
+        return _finalize(
+            _build_prediction_payload_from_resolved_candidates(
+                detail=detail,
+                data_version=data_version,
+                snapshot_at=snapshot_at,
+                fallback_used=fallback_used,
+                realtime_ml_diagnostics=realtime_ml_diagnostics,
+                computed_minutes_before=computed_minutes_before,
+                applied_minutes_before=applied_minutes_before,
+                candidate_tickets=candidate_tickets,
+                source_path=source_path,
+                bet_rating_win_probs=bet_rating_win_probs,
+                params=params,
+                strategy_mode=strategy_mode,
+                single_race_preset_for_response=single_race_preset_for_response,
+                single_race_applied_options=single_race_applied_options,
+                objective_name=objective_name,
+                show_wide_enabled=show_wide_enabled,
+                grade_special_target=grade_special_target,
+                ev_thresholds=ev_thresholds,
+                budget_per_race=budget_per_race,
+                budget_per_day=budget_per_day,
+                budget_override=budget_override,
+                max_tickets_override=max_tickets_override,
+            )
+        )
+
+    return _finalize(
+        _build_prediction_payload_odds_approximation_fallback(
             detail=detail,
             data_version=data_version,
             snapshot_at=snapshot_at,
+            allow_fallback=allow_fallback,
             fallback_used=fallback_used,
             realtime_ml_diagnostics=realtime_ml_diagnostics,
             computed_minutes_before=computed_minutes_before,
             applied_minutes_before=applied_minutes_before,
-            candidate_tickets=candidate_tickets,
-            source_path=source_path,
-            bet_rating_win_probs=bet_rating_win_probs,
             params=params,
             strategy_mode=strategy_mode,
             single_race_preset_for_response=single_race_preset_for_response,
@@ -2413,39 +2517,17 @@ def _build_prediction_payload(
             objective_name=objective_name,
             show_wide_enabled=show_wide_enabled,
             grade_special_target=grade_special_target,
+            limited_release_mode=limited_release_mode,
             ev_thresholds=ev_thresholds,
             budget_per_race=budget_per_race,
             budget_per_day=budget_per_day,
             budget_override=budget_override,
             max_tickets_override=max_tickets_override,
+            runtime_odds_factor=runtime_odds_factor,
+            runtime_slippage_rate=runtime_slippage_rate,
+            runtime_minute_bucket=runtime_minute_bucket,
+            runtime_correction_profile=runtime_correction_profile,
         )
-
-    return _build_prediction_payload_odds_approximation_fallback(
-        detail=detail,
-        data_version=data_version,
-        snapshot_at=snapshot_at,
-        allow_fallback=allow_fallback,
-        fallback_used=fallback_used,
-        realtime_ml_diagnostics=realtime_ml_diagnostics,
-        computed_minutes_before=computed_minutes_before,
-        applied_minutes_before=applied_minutes_before,
-        params=params,
-        strategy_mode=strategy_mode,
-        single_race_preset_for_response=single_race_preset_for_response,
-        single_race_applied_options=single_race_applied_options,
-        objective_name=objective_name,
-        show_wide_enabled=show_wide_enabled,
-        grade_special_target=grade_special_target,
-        limited_release_mode=limited_release_mode,
-        ev_thresholds=ev_thresholds,
-        budget_per_race=budget_per_race,
-        budget_per_day=budget_per_day,
-        budget_override=budget_override,
-        max_tickets_override=max_tickets_override,
-        runtime_odds_factor=runtime_odds_factor,
-        runtime_slippage_rate=runtime_slippage_rate,
-        runtime_minute_bucket=runtime_minute_bucket,
-        runtime_correction_profile=runtime_correction_profile,
     )
 
 

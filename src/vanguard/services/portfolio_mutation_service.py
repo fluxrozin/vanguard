@@ -1,0 +1,247 @@
+"""ポートフォリオ mutation preview / commit サービス (P17 Stage 1)."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import tomllib
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+import structlog
+
+from vanguard.analysis.portfolio_toml import budget_profile_toml_path
+from vanguard.models.portfolio_mutation import (
+    AdoptionGateRelation,
+    PortfolioMutationCommitRequest,
+    PortfolioMutationCommitResponse,
+    PortfolioMutationPreviewRequest,
+    PortfolioMutationPreviewResponse,
+)
+
+logger = structlog.get_logger(__name__)
+
+PREVIEW_STORE_DIR = Path("artifacts/portfolio_mutation_previews")
+RUNTIME_OVERRIDE_PATH = Path("artifacts/portfolio_runtime/active_overrides.toml")
+MVP_WEEKLY_DIR = Path("artifacts/monitoring/mvp_weekly")
+PREVIEW_TTL = timedelta(hours=1)
+
+_WEEK_LABEL_PATTERN = re.compile(r"^\d{4}w\d{2}$", re.IGNORECASE)
+
+
+def _now_iso() -> str:
+    return datetime.now(tz=UTC).isoformat()
+
+
+def _load_budget_profile() -> dict[str, Any]:
+    path = budget_profile_toml_path()
+    if not path.is_file():
+        return {"max_bet_per_race": 5000, "max_bet_per_day": 180000, "kelly_bankroll": 100_000}
+    with path.open("rb") as handle:
+        return dict(tomllib.load(handle))
+
+
+def _apply_mutation_to_profile(
+    profile: dict[str, Any],
+    request: PortfolioMutationPreviewRequest,
+) -> dict[str, Any]:
+    updated = dict(profile)
+    if request.mutation_kind == "parameter_change":
+        if request.max_bet_per_race is not None:
+            updated["max_bet_per_race"] = request.max_bet_per_race
+        if request.max_bet_per_day is not None:
+            updated["max_bet_per_day"] = request.max_bet_per_day
+    elif request.mutation_kind == "bankroll_adjustment":
+        if request.kelly_bankroll is not None:
+            updated["kelly_bankroll"] = request.kelly_bankroll
+        elif request.bankroll_delta_jpy is not None:
+            current = int(updated.get("kelly_bankroll", 100_000))
+            updated["kelly_bankroll"] = max(1, current + request.bankroll_delta_jpy)
+    elif request.mutation_kind == "temporary_guardrail":
+        scale = request.bet_size_scale if request.bet_size_scale is not None else 1.0
+        current_max = int(updated.get("max_bet_per_race", 5000))
+        updated["max_bet_per_race"] = max(100, int(current_max * scale))
+        updated["temporary_guardrail_until"] = request.temporary_until.isoformat() if request.temporary_until else None
+        updated["temporary_bet_size_scale"] = scale
+    return updated
+
+
+def _list_recent_mvp_weekly_files(*, limit: int = 4) -> list[Path]:
+    if not MVP_WEEKLY_DIR.is_dir():
+        return []
+    candidates = [
+        path
+        for path in MVP_WEEKLY_DIR.glob("*.json")
+        if path.name != "progress.json" and _WEEK_LABEL_PATTERN.match(path.stem)
+    ]
+    candidates.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    return candidates[:limit]
+
+
+def _avg_stake_from_weekly(path: Path) -> float | None:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    n_bets = int(data.get("n_bets", 0) or 0)
+    if n_bets <= 0:
+        return None
+    total_bet = data.get("realized_pnl_decomposition", {}).get("total_bet")
+    if total_bet is None:
+        total_bet = data.get("total_bet")
+    if total_bet is None:
+        return None
+    return float(total_bet) / float(n_bets)
+
+
+def _compute_past_4_week_avg_stake(max_bet_per_race: int) -> tuple[float | None, float | None]:
+    """過去 4 週の平均 stake と新 max_bet 下の再計算概算."""
+    files = _list_recent_mvp_weekly_files(limit=4)
+    stakes = [value for path in files if (value := _avg_stake_from_weekly(path)) is not None]
+    if not stakes:
+        return None, None
+    before = sum(stakes) / len(stakes)
+    profile = _load_budget_profile()
+    current_max = int(profile.get("max_bet_per_race", 5000))
+    if current_max <= 0:
+        return before, before
+    ratio = max_bet_per_race / current_max
+    after = before * ratio
+    return before, after
+
+
+def _build_adoption_gate_relation(*, max_bet_delta_jpy: int) -> AdoptionGateRelation:
+    files = _list_recent_mvp_weekly_files(limit=1)
+    current_dd: float | None = None
+    within_gate: bool | None = None
+    if files:
+        try:
+            latest = json.loads(files[0].read_text(encoding="utf-8"))
+            current_dd = float(latest.get("max_drawdown", 0))
+            roi = float(latest.get("roi_proxy_corrected", 0))
+            n_bets = int(latest.get("n_bets", 0))
+            within_gate = roi >= 1.0 and current_dd >= -0.20 and n_bets >= 150
+        except (OSError, json.JSONDecodeError, TypeError, ValueError):
+            pass
+    dd_headroom = None
+    if current_dd is not None:
+        dd_headroom = (-0.20 - current_dd) * 100_000 - max_bet_delta_jpy
+    return AdoptionGateRelation(
+        current_max_drawdown=current_dd,
+        dd_headroom_jpy=dd_headroom,
+        within_adoption_gate=within_gate,
+    )
+
+
+def _canonical_preview_payload(
+    *,
+    request: PortfolioMutationPreviewRequest,
+    before_max: int,
+    after_max: int,
+) -> dict[str, Any]:
+    return {
+        "mutation_kind": request.mutation_kind,
+        "max_bet_per_race_before_jpy": before_max,
+        "max_bet_per_race_after_jpy": after_max,
+        "request": request.model_dump(mode="json"),
+    }
+
+
+def _preview_hash(payload: dict[str, Any]) -> str:
+    canonical = json.dumps(payload, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _store_preview(*, preview_hash: str, payload: dict[str, Any], response: PortfolioMutationPreviewResponse) -> None:
+    PREVIEW_STORE_DIR.mkdir(parents=True, exist_ok=True)
+    record = {
+        "preview_hash": preview_hash,
+        "payload": payload,
+        "response": response.model_dump(mode="json"),
+        "stored_at": _now_iso(),
+    }
+    path = PREVIEW_STORE_DIR / f"{preview_hash}.json"
+    path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def _load_stored_preview(preview_hash: str) -> dict[str, Any] | None:
+    path = PREVIEW_STORE_DIR / f"{preview_hash}.json"
+    if not path.is_file():
+        return None
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    stored_at = record.get("stored_at")
+    if isinstance(stored_at, str):
+        try:
+            stored_dt = datetime.fromisoformat(stored_at)
+            if datetime.now(tz=UTC) - stored_dt > PREVIEW_TTL:
+                return None
+        except ValueError:
+            return None
+    return record
+
+
+def preview_portfolio_mutation(request: PortfolioMutationPreviewRequest) -> PortfolioMutationPreviewResponse:
+    """mutation の影響プレビューを計算し preview_hash を返す."""
+    profile = _load_budget_profile()
+    before_max = int(profile.get("max_bet_per_race", 5000))
+    updated = _apply_mutation_to_profile(profile, request)
+    after_max = int(updated.get("max_bet_per_race", before_max))
+    delta_jpy = after_max - before_max
+    delta_pct = (delta_jpy / before_max * 100.0) if before_max > 0 else 0.0
+    stake_before, stake_after = _compute_past_4_week_avg_stake(after_max)
+    adoption_gate = _build_adoption_gate_relation(max_bet_delta_jpy=delta_jpy)
+    expires_at = (datetime.now(tz=UTC) + PREVIEW_TTL).isoformat()
+    payload = _canonical_preview_payload(request=request, before_max=before_max, after_max=after_max)
+    preview_hash = _preview_hash(payload)
+    response = PortfolioMutationPreviewResponse(
+        preview_hash=preview_hash,
+        mutation_kind=request.mutation_kind,
+        max_bet_per_race_before_jpy=before_max,
+        max_bet_per_race_after_jpy=after_max,
+        max_bet_per_race_delta_jpy=delta_jpy,
+        max_bet_per_race_delta_pct=round(delta_pct, 4),
+        past_4_week_avg_stake_before_jpy=stake_before,
+        past_4_week_avg_stake_after_jpy=stake_after,
+        adoption_gate=adoption_gate,
+        expires_at=expires_at,
+    )
+    _store_preview(preview_hash=preview_hash, payload=payload, response=response)
+    logger.info("mutation preview を生成", preview_hash=preview_hash, mutation_kind=request.mutation_kind)
+    return response
+
+
+def commit_portfolio_mutation(request: PortfolioMutationCommitRequest) -> PortfolioMutationCommitResponse:
+    """preview_hash 検証後に mutation を確定する."""
+    if not request.preview_hash.strip():
+        msg = "preview_hash が必須である"
+        raise ValueError(msg)
+    stored = _load_stored_preview(request.preview_hash)
+    if stored is None:
+        msg = "preview_hash が無効または期限切れである"
+        raise ValueError(msg)
+    stored_payload = stored.get("payload", {})
+    if stored_payload.get("mutation_kind") != request.mutation_kind:
+        msg = "preview_hash と mutation_kind が一致しない"
+        raise ValueError(msg)
+    preview_request = PortfolioMutationPreviewRequest.model_validate(stored_payload.get("request", {}))
+    updated = _apply_mutation_to_profile(_load_budget_profile(), preview_request)
+    RUNTIME_OVERRIDE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    lines = [f"{key} = {json.dumps(value, ensure_ascii=False)}" for key, value in sorted(updated.items())]
+    RUNTIME_OVERRIDE_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    applied_at = _now_iso()
+    logger.info(
+        "mutation commit を適用",
+        preview_hash=request.preview_hash,
+        path=str(RUNTIME_OVERRIDE_PATH),
+    )
+    return PortfolioMutationCommitResponse(
+        preview_hash=request.preview_hash,
+        mutation_kind=request.mutation_kind,
+        applied_at=applied_at,
+        runtime_override_path=str(RUNTIME_OVERRIDE_PATH),
+    )
