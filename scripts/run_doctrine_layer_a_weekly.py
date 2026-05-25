@@ -17,6 +17,7 @@ from vanguard.analysis.doctrine_layer_a_config import (
     SHADOW_KELLY_PORTFOLIO_CONFIG,
     SHADOW_VARIANT_LABEL,
 )
+from vanguard.analysis.doctrine_layer_a_patch import patch_prod_weekly_with_shadow_diff
 
 logger = structlog.get_logger()
 
@@ -114,6 +115,14 @@ def run_layer_a_weekly(
             dry_run=dry_run,
         )
 
+        if not dry_run:
+            patch_prod_weekly_with_shadow_diff(
+                prod_weekly_path=prod_weekly,
+                shadow_weekly_path=shadow_weekly,
+                p1_diff_output_path=diff_out,
+                mvp_weekly_diff_path=MVP_WEEKLY_DIR / f"{week_label}_staking_mode_shadow_diff.json",
+            )
+
     if not dry_run:
         _run(
             [
@@ -121,6 +130,15 @@ def run_layer_a_weekly(
                 "run",
                 "python",
                 "scripts/check_doctrine_gate1_forward.py",
+            ],
+            dry_run=False,
+        )
+        _run(
+            [
+                "uv",
+                "run",
+                "python",
+                "scripts/export_doctrine_gate1_forward_evidence.py",
             ],
             dry_run=False,
         )

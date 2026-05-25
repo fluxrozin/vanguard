@@ -138,6 +138,40 @@ uv run task analysis:run-weekly-shadow-batch -- \
 
 Gate checklist §3 の **連続4週** 条件は、新週到達後の本番週次パイプライン（`operations-guide.md` §3）でのみ満たす。層 B 完了は Gate 会議の **前提条件** とし、Gate 会議の **代替** とはしない。
 
+**forward 週マップ（正本）**: W1=`2026w23` … W4=`2026w26` — [week map](../../docs/analysis/evidence/doctrine_integration_W1_week_map_20260525.md)
+
+**毎週（層 A）**:
+
+```bash
+# W1 到達後
+uv run task analysis:check-doctrine-w1-preflight
+bash scripts/run_doctrine_layer_a_weekly.sh 2026w23   # YYYYwWW を当該週に置換
+uv run task analysis:export-doctrine-gate1-forward-evidence
+```
+
+`run_doctrine_layer_a_weekly.sh` は以下を順に実行する。
+
+1. 本番週次（`staking_mode=fixed`）
+2. Shadow Kelly 再監査 + shadow 週次 JSON 生成
+3. `staking_mode_shadow_diff` を prod 週次 JSON にパッチ + standalone 差分 JSON 出力
+4. Gate 1 forward 進捗 JSON + markdown evidence 更新
+
+**出力**:
+
+| 成果物 | パス |
+| ------ | ---- |
+| prod 週次 | `artifacts/monitoring/mvp_weekly/YYYYwWW.json`（`doctrine_alignment` / `zone_share` / `staking_mode_shadow_diff`） |
+| shadow 週次 | `artifacts/monitoring/mvp_weekly/YYYYwWW_shadow_kelly_full.json` |
+| P1 差分 | `artifacts/monitoring/mvp_weekly/YYYYwWW_staking_mode_shadow_diff.json` |
+| Gate 1 進捗 | `artifacts/monitoring/doctrine_layer_a/gate1_forward_status.json` |
+| 中間 evidence | `docs/analysis/evidence/doctrine_integration_gate1_forward_<yyyymmdd>.md` |
+
+**規律**:
+
+- 層 B replay で `progress.json` を上書きしない（§0.8.2）
+- `zone_share_within_anchor=false` は観測期警報のみ（Gate 不通過理由にしない）
+- W4 三者合議の正式 evidence は `doctrine_integration_gate1_<yyyymmdd>.md` を別途起票する
+
 ## 1. Phase P1 — ¼ Kelly 本番活性化
 
 **Plan 参照**: §5.1 / §2.2 / §7.2 W1–W5  

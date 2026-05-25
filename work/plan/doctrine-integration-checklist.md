@@ -50,7 +50,7 @@
 - [ ] P12 着手判定（Plan §5.12 / runbook §12.2、要 P6 Phase 1 完了）
 - [x] P13 着手判定（Plan §5.13 / runbook §13.2、要 P2 完了）— [evidence](../../docs/analysis/evidence/doctrine_integration_P13_20260525.md)
 - [ ] P14 着手判定（Plan §5.14 / runbook §14.2）
-- [ ] P16 着手判定（Plan §5.16 / runbook §16.2、要 §10 #14 ラベル文言確定）
+- [ ] P16 着手判定（Plan §5.16 / runbook §16.2、要 §10 #14 ラベル文言確定）— Stage 0 Draft 完了 [evidence](../../docs/analysis/evidence/doctrine_integration_P16_stage0_labels_20260525.md)。Stage 1（Web UI 実装）は §10 #14 合議後
 
 ### 2.1 3 制約 PASS セルフチェック共通（Plan §4.6 / runbook §0.6）
 
