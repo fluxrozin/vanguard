@@ -41,6 +41,10 @@ artifacts/**/*.pkl
 artifacts/**/*.pickle
 artifacts/**/*.joblib
 
+# Walk-Forward / profitability / meta / correction_factor のタイムスタンプ Run
+# （`<run.name>/<YYYYmmdd-HHMMSS>/`。再現は TOML + 手順。既存の追跡済み Run はそのまま）
+artifacts/**/20[0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9]/
+
 # 週次 shadow バッチの実行単位出力（`--comparison-output-dir`、再現は手順から行う）
 artifacts/monitoring/mvp_weekly/shadow_comparison/runs/
 
