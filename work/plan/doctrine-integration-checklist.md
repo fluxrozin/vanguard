@@ -10,13 +10,13 @@
 
 | Phase | タイトル                                  | 状態   | 担当 | 着手予定週 | 完了週 | 主証跡パス                                                                |
 | ----- | ----------------------------------------- | ------ | ---- | ---------- | ------ | ------------------------------------------------------------------------- |
-| P1    | ¼ Kelly 本番活性化                        | ⚪     | —    | W1         | —      | `docs/analysis/evidence/doctrine_integration_P1_*.md`                     |
-| P2    | Zone Doctrine（rank_ratio）薄い導入       | ⚪     | —    | W1         | —      | `docs/analysis/evidence/doctrine_integration_P2_*.md`                     |
+| P1    | ¼ Kelly 本番活性化                        | 🟡     | 運用 | W1         | —      | `docs/analysis/evidence/doctrine_integration_P1_*.md`                     |
+| P2    | Zone Doctrine（rank_ratio）薄い導入       | 🟡     | モデル | W1         | —      | `docs/analysis/evidence/doctrine_integration_P2_*.md`                     |
 | P3    | signed KL × Zone 6 マスの Portfolio 注入  | ⚪     | —    | W5         | —      | `docs/analysis/evidence/doctrine_integration_P3_*.md`                     |
 | P4    | Optuna penalty 注入（doctrine_penalty）   | ⚪     | —    | W2         | —      | `docs/analysis/evidence/doctrine_integration_P4_*.md`                     |
 | P5    | Decision 層段階配線                       | ⚪     | —    | W11        | —      | `docs/analysis/evidence/doctrine_integration_P5_*.md`                     |
 | P6    | race_type 5 分類と三段スコープ            | ⚪     | —    | W6         | —      | `docs/analysis/evidence/doctrine_integration_P6_*.md`                     |
-| P7    | 連敗停止の自動化（auto-halt triggers）    | ⚪     | —    | W1         | —      | `docs/analysis/evidence/doctrine_integration_P7_*.md`                     |
+| P7    | 連敗停止の自動化（auto-halt triggers）    | 🟡     | 運用 | W1         | —      | `docs/analysis/evidence/doctrine_integration_P7_*.md`                     |
 | P8    | 暗黙知 10 特徴量                          | ⚪     | —    | W9         | —      | `docs/analysis/evidence/doctrine_integration_P8_*.md`                     |
 | P9    | race-meta 層（pace_scenario_prob）        | ⚪     | —    | W10        | —      | `docs/analysis/evidence/doctrine_integration_P9_*.md`                     |
 | P10   | 敗因タクソノミー 6 値                     | ⚪     | —    | W7         | —      | `docs/analysis/evidence/doctrine_integration_P10_*.md`                    |
@@ -31,13 +31,13 @@
 
 各 Phase の着手前に [`doctrine-integration-runbook.md`](./doctrine-integration-runbook.md) の該当節「着手前チェックリスト」を参照し、すべてのチェックが `[x]` になってから着手する。本書では各 Phase の着手判定のみを記録する。
 
-- [ ] P1 着手判定（Plan §5.1 / runbook §1.2）
-- [ ] P2 着手判定（Plan §5.2 / runbook §2.2）
+- [x] P1 着手判定（Plan §5.1 / runbook §1.2）— W1 Phase 1.A 実装中（[evidence](../../docs/analysis/evidence/doctrine_integration_W0_kickoff_20260525.md)）
+- [x] P2 着手判定（Plan §5.2 / runbook §2.2）— zone.py 雛形完了
 - [ ] P3 着手判定（Plan §5.3 / runbook §3.2、要 P2 完了）
 - [ ] P4 着手判定（Plan §5.4 / runbook §4.2）
 - [ ] P5 着手判定（Plan §5.5 / runbook §5.2、要 P3 完了）
 - [ ] P6 着手判定（Plan §5.6 / runbook §6.2）
-- [ ] P7 着手判定（Plan §5.7 / runbook §7.2、P1 と同一 PR セット）
+- [x] P7 着手判定（Plan §5.7 / runbook §7.2、P1 と同一 PR セット）— auto_halt.py 実装完了
 - [ ] P8 着手判定（Plan §5.8 / runbook §8.2、要 P3 完了）
 - [ ] P9 着手判定（Plan §5.9 / runbook §9.2）
 - [ ] P10 着手判定（Plan §5.10 / runbook §10.2）
@@ -51,9 +51,9 @@
 
 各 Phase の着手判定の前提として、3 制約 PASS セルフチェックを共通実行する。Phase 個別に判定するのではなく、本書ではグローバルに 1 回確認すれば足りる。
 
-- [ ] 質（入口）: EV ゲート・採用ゲート・Layer1 純粋契約を緩める方向にしていないか（全 Phase 共通）
-- [ ] 量（資金）: ¼ Kelly・MILP 上限・DD ガードレールの 5 重防御を毀損しないか（全 Phase 共通）
-- [ ] 時間（精神）: 運用負荷・週次運用工数・合議負荷を不当に増やしていないか（全 Phase 共通）
+- [x] 質（入口）: EV ゲート・採用ゲート・Layer1 純粋契約を緩める方向にしていないか（全 Phase 共通）
+- [x] 量（資金）: ¼ Kelly・MILP 上限・DD ガードレールの 5 重防御を毀損しないか（全 Phase 共通）
+- [x] 時間（精神）: 運用負荷・週次運用工数・合議負荷を不当に増やしていないか（全 Phase 共通）
 
 ## 3. Gate 通過判定チェックリスト
 

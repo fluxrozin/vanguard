@@ -64,7 +64,7 @@ gantt
     Decision 本番 + PL      :crit, g4, 2026-09-21, 1d
 ```
 
-> 上記の `dateFormat` は 2026-06-01 を W1 月曜と仮定した参考値である。実際の起算日は合議で確定すること。
+> 上記の `dateFormat` は **W1 = 2026-06-01（月）** を起算日として合議確定した参考値である（W0 キックオフ: [`doctrine_integration_W0_kickoff_20260525.md`](../../docs/analysis/evidence/doctrine_integration_W0_kickoff_20260525.md)）。
 
 ## 2. Phase 依存グラフ
 

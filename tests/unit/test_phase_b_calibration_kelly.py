@@ -208,6 +208,20 @@ class TestStakingModeSwitch:
         params = PortfolioParams()
         assert params.staking_mode == "fixed"
 
+    def test_halt_mode_selects_no_tickets(self) -> None:
+        """halt モードでは購入候補を空にすること."""
+        candidates = pd.DataFrame(
+            {
+                "bet_type": ["win"],
+                "ev_adj": [0.5],
+                "p_hit": [0.4],
+                "odds_adj": [3.0],
+            }
+        )
+        params = PortfolioParams(staking_mode="halt", ev_threshold_win=-1.0)
+        selected = _select_tickets(candidates, params)
+        assert selected.empty
+
 
 class TestSimulatorServiceConsistency:
     """portfolio_simulator と prediction_service の推定式が一致すること."""

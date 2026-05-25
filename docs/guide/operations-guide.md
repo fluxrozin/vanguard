@@ -253,15 +253,20 @@ uv run task analysis:check-weekly-operation-status -- \
    - `warn`: `rollback_roi_streak_warn` / `rollback_guardrail_streak_warn`（2 週連続）
    - `stop`: `rollback_guardrail_streak` または `rollback_roi_streak_and_guardrail_streak`（3 週連続）
    - `rollback_roi_streak` 単独は `warn` に留め、`operation_recommendation.action=shrink` で継続運用する
-4. 見送り率:
+4. **Doctrine auto-halt**（`src/vanguard/analysis/auto_halt.py`・Plan §5.7）:
+   - `consecutive_losses >= 20` → `staking_mode = halt`（合議による復帰のみ）
+   - `rolling_roi(window=50) < 0.85` → `halt`
+   - `rolling_drawdown(window=100) < -0.25` → `halt`
+   - `weekly_roi < 0.7` → `warn`（購入継続可・週次レポートで監視）
+5. 見送り率:
    - `no_bet_rate >= 0.20` が 2 週連続で `warn`
    - `no_bet_rate >= 0.35` が 2 週連続で `stop`
    - `consecutive_no_bet_races >= 12` で当週 `warn`
    - 券種別 `no_bet_rate_by_bet_type[bet_type]` も同閾値で `warn/stop` 判定する
-5. 運用母集団:
+6. 運用母集団:
    - rollback 連続判定は `week_label` 接尾辞なしの primary 週のみを対象とする
    - `-fast-r*` 等の shadow 系は監査専用として分離する
-6. Phase2 開始条件（転記）:
+7. Phase2 開始条件（転記）:
    - 直近 8 週 `max_drawdown >= -0.05` を満たすこと
 
 ### 4.3 復旧条件
@@ -269,6 +274,17 @@ uv run task analysis:check-weekly-operation-status -- \
 - 自動解除は行わないこと
 - 原因、是正、再実行結果を記録したうえで再開判定すること
 - 再開時は `check-weekly-operation-status` の結果を保存すること
+- **auto-halt 発火後の復帰は四半期合議のみ**とする。個人判断での `staking_mode` 復帰は禁止する（Plan §5.7.2）
+
+#### 4.3.1 bankroll 更新ルール（¼ Kelly 本番移行時・Plan §5.1.4）
+
+| 項目       | 規則                                                                            |
+| ---------- | ------------------------------------------------------------------------------- |
+| 更新粒度   | 月初（毎月初週、前月確定 P&L を反映）                                           |
+| 増えた場合 | 前月末純資金 > `kelly_bankroll` のとき、差分の **50%** を反映                   |
+| 減った場合 | 前月末純資金 < `kelly_bankroll` のとき、差分の **100%** を反映                  |
+| 下限       | `kelly_bankroll < 初期 × 0.5` で `staking_mode = fixed` へフォールバック＋ halt |
+| 記録       | `artifacts/monitoring/bankroll_log.jsonl` に月次更新ログ                        |
 
 ### 4.4 ローリング安定性モニタ（soft monitor）
 

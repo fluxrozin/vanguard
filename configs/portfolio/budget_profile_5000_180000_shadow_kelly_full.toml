@@ -1,0 +1,11 @@
+# P1 Shadow 用: 本番 fixed のまま並走評価する ¼ Kelly 設定
+# 本番正本 (budget_profile_5000_180000.toml) とは別ファイルとして Shadow 専用に使う
+max_bet_per_race = 5000
+max_bet_per_day = 180000
+max_tickets_per_race_per_type = 5
+fixed_bet_amount = 1500
+staking_mode = "fractional_kelly"
+kelly_fraction = 0.25
+kelly_bankroll = 857000
+kelly_max_bet_per_ticket = 5000
+grade_special = { enabled = true, target_grade_cds = ["A", "B", "C", "D"], relaxable_no_bet_reasons = ["min_race_ev", "min_confidence_gap"], bet_amount_multiplier = 1.25, max_bet_per_ticket_grade = 938, max_bet_per_race_grade = 1875, max_bet_per_day_grade = 7714, grade_budget_ratio_per_day = 0.15 }
