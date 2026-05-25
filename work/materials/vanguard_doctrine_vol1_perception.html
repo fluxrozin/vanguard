@@ -1,0 +1,2774 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vanguard 思想書 Vol.I ・ 認識編</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&amp;family=Shippori+Mincho:wght@400;500;600;700;800&amp;family=Noto+Sans+JP:wght@300;400;500;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #efe5ce;
+        --ink-2: #f6ecd5;
+        --ink-3: #e3d6b2;
+        --paper: #1a140e;
+        --paper-dim: #3d3322;
+        --paper-mute: #6f6043;
+        --gold: #8a6420;
+        --gold-deep: #5e4314;
+        --wine: #7a2532;
+        --wine-glow: #5e1721;
+        --turf: #2f4a26;
+        --rule: #c4b483;
+        --rule-2: #d8c89a;
+        --accent: var(--gold);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        background: var(--ink);
+        color: var(--paper);
+        font-family: "Noto Sans JP", "Shippori Mincho", serif;
+        font-weight: 300;
+        line-height: 1.85;
+        -webkit-font-smoothing: antialiased;
+      }
+      body {
+        background-image:
+          radial-gradient(
+            ellipse 80% 50% at 50% 0%,
+            rgba(138, 100, 32, 0.08),
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 50% 40% at 0% 100%,
+            rgba(122, 37, 50, 0.05),
+            transparent 60%
+          );
+        min-height: 100vh;
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+      .serif {
+        font-family: "Shippori Mincho", "Cormorant Garamond", serif;
+      }
+      .display {
+        font-family: "Cormorant Garamond", serif;
+      }
+      .it {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+      }
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        color: var(--gold-deep);
+        text-decoration: underline;
+      }
+      strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      em.it {
+        font-style: italic;
+        color: var(--accent);
+      }
+      code {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.9em;
+        background: var(--ink-3);
+        padding: 1px 6px;
+        border-radius: 2px;
+        color: var(--paper);
+      }
+      .cover {
+        padding: 110px 0 90px;
+        border-bottom: 2px solid var(--rule);
+        position: relative;
+        background: linear-gradient(
+          180deg,
+          rgba(138, 100, 32, 0.04) 0%,
+          transparent 100%
+        );
+      }
+      .cover-inner {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+      .cover-eyebrow {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        letter-spacing: 0.18em;
+        font-size: 14px;
+        color: var(--accent);
+        text-transform: uppercase;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .cover-eyebrow::before,
+      .cover-eyebrow::after {
+        content: "";
+        height: 1px;
+        background: var(--gold-deep);
+        flex: 0 1 60px;
+        opacity: 0.6;
+      }
+      .cover-title {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 700;
+        font-size: clamp(48px, 7vw, 92px);
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        margin-bottom: 28px;
+      }
+      .cover-title em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 500;
+        color: var(--accent);
+        display: block;
+        font-size: 0.5em;
+        letter-spacing: 0.02em;
+        margin-top: 12px;
+      }
+      .cover-tagline {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 400;
+        color: var(--paper-dim);
+        max-width: 760px;
+        line-height: 1.95;
+        margin-bottom: 40px;
+      }
+      .cover-meta {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+        margin-top: 48px;
+        padding-top: 32px;
+        border-top: 1px solid var(--rule);
+      }
+      .cover-meta-item {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        line-height: 1.6;
+      }
+      .cover-meta-item .label {
+        display: block;
+        color: var(--paper-mute);
+        letter-spacing: 0.18em;
+        margin-bottom: 4px;
+      }
+      .cover-meta-item .value {
+        color: var(--paper);
+        font-weight: 500;
+      }
+      .toc {
+        padding: 64px 0 56px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .toc-title {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 14px;
+        color: var(--accent);
+        letter-spacing: 0.2em;
+        text-align: center;
+        margin-bottom: 28px;
+      }
+      .toc-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px 32px;
+      }
+      .toc-grid a {
+        display: flex;
+        gap: 14px;
+        align-items: baseline;
+        padding: 8px 0;
+        font-family: "Shippori Mincho", serif;
+        font-size: 15px;
+        color: var(--paper);
+        border-bottom: 1px dotted var(--rule-2);
+      }
+      .toc-grid a .sec {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--accent);
+        font-size: 13px;
+        letter-spacing: 0.05em;
+        flex: 0 0 60px;
+      }
+      .toc-grid a:hover {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      section {
+        padding: 90px 0 80px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .section-frame {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--accent);
+        letter-spacing: 0.2em;
+        margin-bottom: 14px;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .section-frame .sec-no {
+        color: var(--gold-deep);
+        font-weight: 600;
+      }
+      .section-frame .sec-tag {
+        color: var(--paper-mute);
+        font-style: normal;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.16em;
+      }
+      .section-title {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        font-size: clamp(32px, 4.5vw, 52px);
+        line-height: 1.15;
+        margin-bottom: 36px;
+        letter-spacing: -0.01em;
+      }
+      .section-title em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 500;
+        color: var(--accent);
+        font-size: 0.5em;
+        display: block;
+        letter-spacing: 0.04em;
+        margin-top: 8px;
+      }
+      .lead {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        max-width: 820px;
+        margin-bottom: 40px;
+      }
+      .lead strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .prose {
+        font-family: "Shippori Mincho", serif;
+        font-size: 16px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        max-width: 820px;
+        margin-bottom: 24px;
+      }
+      .prose strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .sub-h {
+        font-family: "Shippori Mincho", serif;
+        font-size: 22px;
+        font-weight: 600;
+        margin: 48px 0 18px;
+        color: var(--paper);
+      }
+      .sub-h em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 500;
+        color: var(--accent);
+        font-size: 14px;
+        margin-left: 12px;
+        letter-spacing: 0.06em;
+      }
+      .sub-h-2 {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 600;
+        margin: 32px 0 14px;
+        color: var(--paper);
+        letter-spacing: 0.02em;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 24px 0 32px;
+        font-size: 14px;
+      }
+      th {
+        text-align: left;
+        padding: 12px 14px;
+        background: var(--ink-2);
+        border-bottom: 2px solid var(--rule);
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--paper);
+        letter-spacing: 0.04em;
+      }
+      td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--rule);
+        font-family: "Shippori Mincho", serif;
+        font-size: 13.5px;
+        line-height: 1.7;
+        color: var(--paper-dim);
+        vertical-align: top;
+      }
+      td strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      td.center,
+      th.center {
+        text-align: center;
+      }
+      td.mono,
+      th.mono {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        letter-spacing: 0.04em;
+      }
+      .pill {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 12px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+      .pill-ok {
+        background: rgba(47, 74, 38, 0.15);
+        color: var(--turf);
+        border: 1px solid var(--turf);
+      }
+      .pill-partial {
+        background: rgba(138, 100, 32, 0.12);
+        color: var(--gold-deep);
+        border: 1px solid var(--gold);
+      }
+      .pill-diff {
+        background: rgba(110, 96, 67, 0.12);
+        color: var(--paper-mute);
+        border: 1px solid var(--paper-mute);
+      }
+      .pill-gap {
+        background: rgba(122, 37, 50, 0.12);
+        color: var(--wine);
+        border: 1px solid var(--wine);
+      }
+      .pill-sev-h {
+        background: rgba(94, 23, 33, 0.12);
+        color: var(--wine-glow);
+        border: 1px solid var(--wine-glow);
+      }
+      .pill-sev-m {
+        background: rgba(138, 100, 32, 0.12);
+        color: var(--gold-deep);
+        border: 1px solid var(--gold-deep);
+      }
+      .pill-sev-l {
+        background: rgba(47, 74, 38, 0.12);
+        color: var(--turf);
+        border: 1px solid var(--turf);
+      }
+      .callout {
+        background: var(--ink-2);
+        border-left: 3px solid var(--accent);
+        padding: 24px 28px;
+        margin: 28px 0;
+      }
+      .callout.gap {
+        border-left-color: var(--wine);
+      }
+      .callout.ok {
+        border-left-color: var(--turf);
+      }
+      .callout-label {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--accent);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+        font-weight: 500;
+      }
+      .callout.gap .callout-label {
+        color: var(--wine);
+      }
+      .callout.ok .callout-label {
+        color: var(--turf);
+      }
+      .callout-body {
+        font-family: "Shippori Mincho", serif;
+        font-size: 15px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+      }
+      .callout-body strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .callout-body p + p {
+        margin-top: 14px;
+      }
+      .tenets {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 28px;
+        margin: 36px 0 40px;
+      }
+      .tenet {
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 32px 28px 28px;
+        position: relative;
+      }
+      .tenet::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--accent);
+      }
+      .tenet-num {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 56px;
+        color: var(--gold-deep);
+        line-height: 1;
+        margin-bottom: 14px;
+        opacity: 0.85;
+      }
+      .tenet-name {
+        font-family: "Shippori Mincho", serif;
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .tenet-en {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--accent);
+        font-size: 15px;
+        margin-bottom: 16px;
+        letter-spacing: 0.03em;
+      }
+      .tenet-body {
+        font-family: "Shippori Mincho", serif;
+        font-size: 14px;
+        line-height: 1.85;
+        color: var(--paper-dim);
+      }
+      .tenet-body strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .pillars {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0;
+        border-top: 1px solid var(--rule);
+        border-bottom: 1px solid var(--rule);
+        margin: 36px 0;
+      }
+      .pillar {
+        padding: 32px 22px 36px;
+        border-right: 1px solid var(--rule);
+        position: relative;
+      }
+      .pillar:last-child {
+        border-right: none;
+      }
+      .pillar-num {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 44px;
+        color: var(--gold-deep);
+        line-height: 1;
+        margin-bottom: 16px;
+        opacity: 0.85;
+      }
+      .pillar-name {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        letter-spacing: 0.02em;
+      }
+      .pillar-name span {
+        display: block;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 12px;
+        color: var(--accent);
+        font-weight: 400;
+        letter-spacing: 0.1em;
+        margin-top: 4px;
+      }
+      .pillar-desc {
+        font-size: 13.5px;
+        line-height: 1.75;
+        color: var(--paper-dim);
+        font-family: "Shippori Mincho", serif;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+        margin: 28px 0 36px;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+        margin: 28px 0 36px;
+      }
+      .card {
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 26px 24px;
+      }
+      .card-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--paper-mute);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+      .card-title {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        line-height: 1.3;
+      }
+      .card-body {
+        font-size: 13.5px;
+        line-height: 1.85;
+        color: var(--paper-dim);
+        font-family: "Shippori Mincho", serif;
+      }
+      .card-body strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .quote {
+        font-family: "Shippori Mincho", serif;
+        font-size: 24px;
+        line-height: 1.7;
+        color: var(--paper);
+        text-align: center;
+        max-width: 880px;
+        margin: 60px auto;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+      }
+      .quote em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--accent);
+        font-weight: 500;
+      }
+      .quote-attr {
+        margin-top: 18px;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--paper-mute);
+        font-size: 13px;
+        letter-spacing: 0.18em;
+        text-align: center;
+      }
+      .epigraph {
+        margin: 56px auto 0;
+        max-width: 720px;
+        padding: 28px 32px;
+        background: var(--ink-2);
+        border-top: 1px solid var(--rule);
+        border-bottom: 1px solid var(--rule);
+      }
+      .epigraph-text {
+        font-family: "Shippori Mincho", serif;
+        font-style: italic;
+        font-size: 15px;
+        color: var(--paper-dim);
+        line-height: 1.95;
+        text-align: center;
+      }
+      .epigraph-attr {
+        margin-top: 14px;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--paper-mute);
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        text-align: center;
+      }
+      .anti-tenet {
+        margin-top: 24px;
+        padding-top: 18px;
+        border-top: 1px dashed var(--rule);
+        font-family: "Shippori Mincho", serif;
+        font-size: 13px;
+        line-height: 1.8;
+        color: var(--paper-mute);
+      }
+      .anti-tenet strong {
+        color: var(--wine);
+        font-weight: 600;
+      }
+      .layer-stack {
+        display: grid;
+        grid-template-columns: 100px 1fr;
+        gap: 0;
+        margin: 32px 0;
+        border: 1px solid var(--rule);
+      }
+      .layer-row {
+        display: contents;
+      }
+      .layer-row > * {
+        padding: 22px 22px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .layer-row:last-child > * {
+        border-bottom: none;
+      }
+      .layer-num {
+        background: var(--ink-2);
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 32px;
+        color: var(--gold-deep);
+        text-align: center;
+        line-height: 1;
+        padding: 28px 0;
+        border-right: 1px solid var(--rule);
+      }
+      .layer-content h4 {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: var(--paper);
+      }
+      .layer-content h4 span {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--accent);
+        font-size: 13px;
+        margin-left: 10px;
+        letter-spacing: 0.04em;
+      }
+      .layer-content p {
+        font-family: "Shippori Mincho", serif;
+        font-size: 14px;
+        line-height: 1.85;
+        color: var(--paper-dim);
+      }
+      .layer-content p strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .verdict-strip {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0;
+        margin: 32px 0;
+        border-top: 1px solid var(--rule);
+        border-bottom: 1px solid var(--rule);
+      }
+      .verdict-cell {
+        padding: 24px 18px;
+        text-align: center;
+        border-right: 1px solid var(--rule);
+      }
+      .verdict-cell:last-child {
+        border-right: none;
+      }
+      .verdict-cell .vlbl {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 12px;
+        color: var(--accent);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+      .verdict-cell .vval {
+        font-family: "Shippori Mincho", serif;
+        font-size: 22px;
+        font-weight: 600;
+        color: var(--paper);
+        line-height: 1.3;
+      }
+      .verdict-cell .vsub {
+        font-family: "Shippori Mincho", serif;
+        font-size: 12px;
+        color: var(--paper-mute);
+        margin-top: 6px;
+        line-height: 1.5;
+      }
+      .footer-stamp {
+        padding: 56px 0;
+        text-align: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--paper-mute);
+        letter-spacing: 0.2em;
+        border-top: 2px solid var(--rule);
+      }
+      .footer-stamp .signoff {
+        margin-top: 16px;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--paper-dim);
+        letter-spacing: 0.06em;
+      }
+      .glossary {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 0;
+        border: 1px solid var(--rule);
+      }
+      .glossary-row {
+        display: contents;
+      }
+      .glossary-row > * {
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .glossary-row:last-child > * {
+        border-bottom: none;
+      }
+      .glossary-term {
+        background: var(--ink-2);
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--paper);
+        border-right: 1px solid var(--rule);
+      }
+      .glossary-term .en {
+        display: block;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 400;
+        color: var(--accent);
+        font-size: 12px;
+        margin-top: 4px;
+        letter-spacing: 0.04em;
+      }
+      .glossary-def {
+        font-family: "Shippori Mincho", serif;
+        font-size: 13.5px;
+        line-height: 1.85;
+        color: var(--paper-dim);
+      }
+      .glossary-def strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      ul {
+        font-family: "Shippori Mincho", serif;
+        font-size: 15px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        padding-left: 24px;
+        margin: 14px 0 24px;
+      }
+      ul li {
+        margin-bottom: 8px;
+      }
+      ul li strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      ol {
+        font-family: "Shippori Mincho", serif;
+        font-size: 15px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        padding-left: 26px;
+        margin: 14px 0 24px;
+      }
+      ol li {
+        margin-bottom: 10px;
+      }
+      ol li strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      hr {
+        border: none;
+        border-top: 1px dashed var(--rule-2);
+        margin: 36px 0;
+      }
+      @media (max-width: 880px) {
+        .wrap,
+        .cover-inner {
+          padding: 0 20px;
+        }
+        .cover-meta {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .toc-grid {
+          grid-template-columns: 1fr;
+        }
+        .tenets {
+          grid-template-columns: 1fr;
+        }
+        .pillars {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .pillar:nth-child(2) {
+          border-right: none;
+        }
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+        .verdict-strip {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .verdict-cell:nth-child(2) {
+          border-right: none;
+        }
+        .layer-stack {
+          grid-template-columns: 70px 1fr;
+        }
+        .glossary {
+          grid-template-columns: 130px 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="cover">
+      <div class="cover-inner">
+        <div class="cover-eyebrow">
+          Vanguard Doctrine ／ Volume One ／ The Foundations
+        </div>
+        <h1 class="cover-title">認識編<em>How We See the Market</em></h1>
+        <p class="cover-tagline">
+          ベテラン競馬師の戦略を Vanguard
+          にコード化するための思想素材集、その第一巻。<strong>「市場をどう見るか」「ベテランは何を見ているか」</strong>を、四つの基底原理と観察境界の三層構造によって整理する。実装計画ではなく、思想の前提として残す書である。
+        </p>
+        <div class="cover-meta">
+          <div class="cover-meta-item">
+            <span class="label">Series</span>
+            <span class="value">Vanguard 思想書（全 5 巻）</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Volume</span>
+            <span class="value">Vol.I ／ 認識編</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Audience</span>
+            <span class="value">全関係者・新規参加者</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Status</span>
+            <span class="value">Draft v1.0</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Sources</span>
+            <span class="value">Vol.01–Vol.04 ／ Doctrine §00–§08</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Position</span>
+            <span class="value">work/thought/（思想素材集）</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Compiled</span>
+            <span class="value">2026-05-24</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Type</span>
+            <span class="value">Doctrine, Not a Plan</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <nav class="toc">
+        <div class="toc-title">― Table of Contents ―</div>
+        <div class="toc-grid">
+          <a href="#proem"><span class="sec">§00</span> 思想と数値の戦場</a>
+          <a href="#tenets"><span class="sec">§01</span> 四つの基底原理</a>
+          <a href="#continuum"
+            ><span class="sec">§02</span> 競馬は連続している（Tenet ii）</a
+          >
+          <a href="#stratified"
+            ><span class="sec">§03</span> 市場は均質ではない（Tenet i）</a
+          >
+          <a href="#sigma"
+            ><span class="sec">§04</span> σ は α より重い（Tenet iii）</a
+          >
+          <a href="#duel"
+            ><span class="sec">§05</span> 思想と数値を戦わせる（Tenet iv）</a
+          >
+          <a href="#observation"
+            ><span class="sec">§06</span> 観察境界の三層理論</a
+          >
+          <a href="#fourstep"
+            ><span class="sec">§07</span> 軸馬・相手・券種・資金の四段論法</a
+          >
+          <a href="#coda"><span class="sec">§08</span> Coda — 認識編の結論</a>
+          <a href="#appendix"
+            ><span class="sec">付録</span> 用語集（Volume I）</a
+          >
+        </div>
+      </nav>
+
+      <section id="proem">
+        <div class="section-frame">
+          <span class="sec-no">§ 00</span>
+          <span class="sec-tag">PROEM — WHY A DOCTRINE, NOT A PLAN</span>
+        </div>
+        <h2 class="section-title">
+          思想と数値の戦場<em>Where Doctrine Meets Data</em>
+        </h2>
+
+        <p class="lead">
+          本書は、Vanguard
+          を「動かす」ためのマニュアルではない。動かす根拠、動かさない根拠、動かしてよい状況と動かしてはならない状況を、<strong>思想として書き残す試み</strong>である。<br /><br />
+          原点は単純である。<strong>ベテラン競馬師の戦略を、再現可能なコードに翻訳する</strong>。これが
+          Vanguard
+          の出自であり、本書はその思想的支柱を担う。コードはやがて陳腐化し、TOML
+          の数値は四半期ごとに書き換わるが、<strong>「なぜそう動かすか」の理由</strong>だけは、書物として残らねばならない。
+        </p>
+
+        <h3 class="sub-h">本書の射程<em>What This Volume Answers</em></h3>
+        <p class="prose">認識編が答える問いは三つである。</p>
+        <ol>
+          <li>
+            <strong>市場をどう見るか</strong>
+            ─
+            予測すべき対象としての競馬市場が、どのような構造を持っているかを定義する。
+          </li>
+          <li>
+            <strong>ベテランは何を見ているか</strong>
+            ─
+            熟練ファンの暗黙知のうち、観察対象として何を選び、何を捨てているかを記述する。
+          </li>
+          <li>
+            <strong>Vanguard はどの土俵で戦うか</strong>
+            ─ Vanguard
+            が引き受ける戦場と、引き受けない戦場の境界を、四つの基底原理として定式化する。
+          </li>
+        </ol>
+
+        <h3 class="sub-h">
+          本シリーズの位置<em>This Volume in the Series</em>
+        </h3>
+        <p class="prose">
+          本書は <strong>Vanguard 思想書（全 5 巻）</strong> の第 I
+          巻である。各巻は単独でも読めるよう自己完結的に書かれているが、思想の前提を共有するため認識編（本巻）を最初に読むことを推奨する。
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 12%">巻</th>
+              <th style="width: 24%">題</th>
+              <th style="width: 32%">対象</th>
+              <th>本書（Vol.I）との関係</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono"><strong>Vol.I</strong></td>
+              <td><strong>認識編</strong></td>
+              <td>全関係者・新規参加者</td>
+              <td>思想の前提（本巻）</td>
+            </tr>
+            <tr>
+              <td class="mono">Vol.II</td>
+              <td>計量編</td>
+              <td>モデル開発者・特徴量設計者</td>
+              <td>本巻 §06 の観察を計量に落とす</td>
+            </tr>
+            <tr>
+              <td class="mono">Vol.III</td>
+              <td>手段編</td>
+              <td>Portfolio 設計者・資金管理者</td>
+              <td>本巻 §07 の四段論法を 8 券種に展開</td>
+            </tr>
+            <tr>
+              <td class="mono">Vol.IV</td>
+              <td>規律編</td>
+              <td>運用責任者・採用ゲート判定者</td>
+              <td>本巻 §04 σ &gt; α の運用化</td>
+            </tr>
+            <tr>
+              <td class="mono">Vol.V</td>
+              <td>統合編</td>
+              <td>アーキテクト・正本仕様保守者</td>
+              <td>本巻の思想を現行 Vanguard に和解させる</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">三つの核心メッセージ<em>Three Core Messages</em></h3>
+
+        <div class="callout">
+          <div class="callout-label">i. 思想の半分は既に受け入れている</div>
+          <div class="callout-body">
+            EV 駆動・NO_BET 規律・¼ Kelly コード・isotonic / Platt 校正・8
+            BetType 実装・Layer1/Decision 分離仕様・採用ゲート（ROI / DD /
+            n_bets）は、ベテラン戦略を実装で満たしている。<strong
+              >Vanguard
+              は思想を後付けする必要はない。既に思想を実装している</strong
+            >ことを、まず認識する必要がある。
+          </div>
+        </div>
+
+        <div class="callout gap">
+          <div class="callout-label">
+            ii. もう半分はコードがあるが本番に届いていない
+          </div>
+          <div class="callout-body">
+            ¼ Kelly は実装済みだが本番
+            <code>staking_mode=fixed</code>。Decision 層は契約・スコアラ・Shadow
+            評価まで揃っているが <code>decision_score_threshold = 0</code>
+            で実質非配線。Plackett–Luce は推奨スコアにあるが Portfolio EV
+            には移植されていない。<strong>これらは「決断の不在」であって「実装の不足」ではない</strong>。
+          </div>
+        </div>
+
+        <div class="callout">
+          <div class="callout-label">iii. 残る思想は翻訳を要する</div>
+          <div class="callout-body">
+            Zone Doctrine の <code>rank_ratio</code>、signed KL 6 マス、PAT 5
+            方式出力スキーマ、Track A/B/C
+            命名は、現行設計（Stage1/Meta/Portfolio・MILP
+            点買い・<code>odds_rank_ratio</code>）と<strong>同型ではない</strong>。これらは「足す」のではなく、Optuna
+            の探索空間と Decision 層の責務に翻訳して注入する必要がある。
+          </div>
+        </div>
+
+        <h3 class="sub-h">本書が守るべき不変条件<em>The Invariants</em></h3>
+        <p class="prose">
+          本書 §01–§07
+          のすべての主張は、次の六つの不変条件を満たしている。これらは思想ではなく、思想を運用するための<strong>規律</strong>である。
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 28%">不変条件</th>
+              <th>内容</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Layer1 純粋契約の維持</strong></td>
+              <td>
+                <code>layer1_pure=true</code>
+                下の禁止列を増やしこそすれ、減らさない。市場由来列（オッズ・人気・インプライド）を
+                Layer1 学習行列に直接混ぜない。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Decision 配線の段階主義</strong></td>
+              <td>
+                本番 <code>decision_score_threshold &gt; 0</code> の有効化は
+                Shadow
+                評価を経た合議でのみ行う。コードと契約は先行整備してよいが、本番ゲートは保守する。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Optuna との和解は penalty で</strong></td>
+              <td>
+                思想由来の制約は「Optuna 探索空間の禁止」ではなく「目的関数への
+                penalty 注入」として導入する。α=0 から段階的に引き上げる。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>後方互換のフラグ既定</strong></td>
+              <td>
+                新フィーチャは <code>*_enabled: bool = False</code>
+                を既定とする。既存ランの数値が動かないことをリグレッションテストで確認してから既定値を変える。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>既存採用ゲートを上書きしない</strong></td>
+              <td>
+                <code>roi_proxy_corrected &ge; 1.00</code>・<code
+                  >max_drawdown &ge; -0.20</code
+                >・<code>n_bets &ge; 150</code>
+                の採用ゲートは、本書の導入策では緩めない。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>資料の比喩を定数化しない</strong></td>
+              <td>
+                「5 年生存率 78/55/18%」「P(ruin) ∝
+                exp(-2μB/σ²)」のような説話的数値は思想を伝える比喩として読み、コードのハードコーディング定数にしない。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            計画は何ものでもない。計画することがすべてだ。<br />
+            だが、すべての計画の背後には<em class="it">教義</em>があり、
+            教義は計画より長く生きる。
+          </p>
+          <p class="epigraph-attr">— adapted from Dwight D. Eisenhower</p>
+        </div>
+      </section>
+
+      <section id="tenets">
+        <div class="section-frame">
+          <span class="sec-no">§ 01</span>
+          <span class="sec-tag">FOUR FOUNDATIONAL TENETS</span>
+        </div>
+        <h2 class="section-title">
+          四つの基底原理<em>Four Foundational Tenets</em>
+        </h2>
+
+        <p class="lead">
+          Vanguard
+          が引き受ける思想の基底は、四つの原理に還元される。これらは個別技法ではなく<strong>判断軸</strong>である。新しい特徴量を入れるか、新しい券種を採用するか、新しい
+          Optuna 制約を加えるか ─
+          いずれの判断も、最終的にはこの四つの原理のいずれかに照らして説明できなければならない。
+        </p>
+
+        <p class="prose">
+          四つの原理は、Doctrine Treatise §00 と Vol.02 §01
+          が掲げる思想の核を、Vanguard
+          の語彙で再構成したものである。<strong>現時点では四つに固定する</strong>が、再現可能性（Tenet
+          v 候補）・説明可能性（Tenet vi 候補）への拡張余地は残しておく（Vol.V
+          付録 V-C に合議事項として記録する）。
+        </p>
+
+        <div class="tenets">
+          <div class="tenet">
+            <div class="tenet-num">i</div>
+            <div class="tenet-name">市場は均質ではない</div>
+            <div class="tenet-en">The Market is Stratified</div>
+            <div class="tenet-body">
+              競馬市場には<strong>レンズ</strong>がある。1 番人気・4 番人気・10
+              番人気で同じ EV
+              閾値を適用するのは、視力検査表をすべて同じ大きさで読もうとするのと同じ誤りである。市場は
+              Zone A（鉄板帯）・Zone B（中穴帯）・Zone
+              C（大穴帯）という三つの相を持ち、各 Zone
+              は<strong>戦場ではなくレンズ</strong>として機能する。Vanguard は全
+              Zone を予測する。だが解釈と執行は Zone ごとに変わる。
+              <div class="anti-tenet">
+                <strong>逆 Tenet</strong>
+                ─ 「全 Zone を均質に扱えばよい」（レンズと戦場の混同）
+              </div>
+            </div>
+          </div>
+
+          <div class="tenet">
+            <div class="tenet-num">ii</div>
+            <div class="tenet-name">競馬は連続している</div>
+            <div class="tenet-en">Racing is a Continuum</div>
+            <div class="tenet-body">
+              新馬戦から重賞まで、3 歳春から 7
+              歳秋まで、芝からダートまで、競走馬の能力空間は<strong>連続的に繋がっている</strong>。クラスごとに別モデルを学習させるのは、連続体を任意の場所で切断して、切断面が境界であるかのように扱う誤謬である。Vanguard
+              は単一モデルで全クラス・全年齢を予測する。これは設計の単純さではなく、思想の核である。
+              <div class="anti-tenet">
+                <strong>逆 Tenet</strong>
+                ─ 「クラスごとに別モデルを学習させればよい」（Track D 誤診）
+              </div>
+            </div>
+          </div>
+
+          <div class="tenet">
+            <div class="tenet-num">iii</div>
+            <div class="tenet-name">σ は α より重い</div>
+            <div class="tenet-en">Sigma Outweighs Alpha</div>
+            <div class="tenet-body">
+              長期生存を決めるのはリターンの平均（α）ではなく、リターンの分散（σ）である。同じ期待リターンでも、σ
+              が 2 倍になれば破産確率は指数的に跳ね上がる。¼ Kelly・連敗停止・DD
+              ガード・MILP 上限 ─ これらはすべて<strong
+                >α を諦めて σ を抑える</strong
+              >装置である。ベテランが「資金の 2–5%
+              以内」と口を揃えるのは経験則だが、その裏には正確に ¼ Kelly
+              に近い数理がある。
+              <div class="anti-tenet">
+                <strong>逆 Tenet</strong>
+                ─ 「α が大きければ σ は無視できる」（破産確率の楽観）
+              </div>
+            </div>
+          </div>
+
+          <div class="tenet">
+            <div class="tenet-num">iv</div>
+            <div class="tenet-name">思想と数値を戦わせる</div>
+            <div class="tenet-en">Force a Duel of Doctrine and Data</div>
+            <div class="tenet-body">
+              思想は美しいが、数値は冷酷である。両者を同じ目的関数の上で戦わせる
+              ─
+              これが運用者の仕事である。「思想が正しいから数値を捨てる」のは思想原理主義、「数値が勝てば思想を捨てる」のは
+              Optuna 原理主義。Vanguard
+              はそのどちらでもない。<strong>禁止ではなく罰金で戦わせる</strong>。Optuna
+              探索空間に思想を直接埋め込むのではなく、目的関数の penalty
+              項として注入し、数値正本に「思想を上回る根拠」を要求する。
+              <div class="anti-tenet">
+                <strong>逆 Tenet（両極）</strong>
+                ─ 「数値が勝てば思想を捨てる」（Optuna 原理主義）／<br />
+                「思想が美しければ数値を捨てる」（思想原理主義）
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          四つの原理 × 現行 Vanguard 採点<em>The Scoring</em>
+        </h3>
+        <p class="prose">
+          四つの基底原理に対して、現行 Vanguard
+          がどこまで到達しているかを採点する。<strong
+            >Tenet ii だけが達成、ii は設計達成・運用未達、i と iv
+            は未達</strong
+          >。本書はこの採点を出発点とする。
+        </p>
+
+        <div class="verdict-strip">
+          <div class="verdict-cell">
+            <div class="vlbl">Tenet i</div>
+            <div class="vval">未達</div>
+            <div class="vsub">
+              全馬・全クラス単一関数。Zone レンズが Portfolio に未配線。
+            </div>
+          </div>
+          <div class="verdict-cell">
+            <div class="vlbl">Tenet ii</div>
+            <div class="vval" style="color: var(--turf)">達成</div>
+            <div class="vsub">
+              単一 LightGBM が新馬から重賞まで予測。Track D 誤診を最初から回避。
+            </div>
+          </div>
+          <div class="verdict-cell">
+            <div class="vlbl">Tenet iii</div>
+            <div class="vval" style="color: var(--gold-deep)">
+              設計達成・運用未達
+            </div>
+            <div class="vsub">
+              Kelly コードあり。本番 <code>staking_mode=fixed</code>。
+            </div>
+          </div>
+          <div class="verdict-cell">
+            <div class="vlbl">Tenet iv</div>
+            <div class="vval">未達</div>
+            <div class="vsub">
+              Optuna に思想由来制約が未注入。事後的整合のみ。
+            </div>
+          </div>
+        </div>
+
+        <p class="prose">
+          以下、§02–§05 で各原理を順に展開する。展開の順序は判定の重い順 ─
+          達成済みの ii から始め、設計達成・運用未達の iii、未達の i・iv
+          へと進む。
+        </p>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it">A doctrine without a duel is a slogan.</em><br />
+            戦いを引き受けない思想は、ただのスローガンである。
+          </p>
+          <p class="epigraph-attr">— Vol.04 §08 Q02 への本書の応答</p>
+        </div>
+      </section>
+
+      <section id="continuum">
+        <div class="section-frame">
+          <span class="sec-no">§ 02</span>
+          <span class="sec-tag">TENET II — RACING IS A CONTINUUM</span>
+        </div>
+        <h2 class="section-title">
+          競馬は連続している<em>Racing is a Continuum</em>
+        </h2>
+
+        <p class="lead">
+          Tenet ii は四つの基底原理のうち、現行 Vanguard
+          が<strong>既に達成している</strong>唯一の原理である。だがそれは「最初から正しかった」のではなく、「資料側がいったん誤診し、撤回した方向に
+          Vanguard
+          が偶然進まなかった」だけかもしれない。本章はこの偶然を、<strong>不変条件として明示的に守る</strong>ための章である。
+        </p>
+
+        <h3 class="sub-h">ステートメント<em>The Statement</em></h3>
+        <p class="prose">
+          競走馬の能力空間は、新馬戦から重賞まで、3 歳春から 7 歳秋まで、芝
+          1200m からダート 2000m
+          まで、<strong>連続的に繋がっている</strong>。連続体の任意の場所で切断して、切断面が境界であるかのように扱うのは誤謬である。
+        </p>
+        <p class="prose">より具体的には次のとおり。</p>
+
+        <ol>
+          <li>
+            <strong>クラスは段階ではなく、軌跡上の点である。</strong>
+            新馬→未勝利→1 勝→2 勝→3
+            勝→OP→重賞は、別々の世界ではなく、同じ能力空間における<strong>軌跡</strong>である。各クラスを別モデルで予測するのは、連続軌跡を点列に量子化する誤謬である。
+          </li>
+          <li>
+            <strong>馬齢は線形ではないが、連続である。</strong>
+            3 歳春の馬と 4 歳秋の馬は別の馬だが、<strong
+              >3 歳春の馬は 4 歳秋の馬の過去の姿</strong
+            >である。馬齢×距離×コースの三軸で見たとき、能力曲線は滑らかで、断絶しない。
+          </li>
+          <li>
+            <strong>距離適性も連続である。</strong>
+            1600m の馬と 2000m の馬は別の馬だが、<strong
+              >同じ馬の 1600m と 2000m は連続的に繋がる</strong
+            >。距離延長・短縮の構造は、各馬の固有曲線として連続的に表現できる。
+          </li>
+          <li>
+            <strong>馬場種別の違いも、断絶ではなく連続である。</strong>
+            芝とダートは別世界に見えるが、ダート巧者には芝の素質を持つ馬がいる。<strong>馬場種別替わりは確率的なシフトであって、別世界への転居ではない</strong>。
+          </li>
+        </ol>
+
+        <h3 class="sub-h">
+          連続性原理の現行 Vanguard 実装<em>Where It Lives</em>
+        </h3>
+        <p class="prose">
+          Vanguard は次の設計選択によって、連続性原理を構造的に守っている。
+        </p>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">Implementation 01</div>
+            <div class="card-title">単一 LightGBM モデル</div>
+            <div class="card-body">
+              新馬戦から G1
+              まで、すべての出走馬を<strong>同一のモデルで予測</strong>する。クラス別モデル分割は採用していない。クラス情報は<code>grade_ord</code>・<code
+                >class_change</code
+              >
+              という特徴量として注入され、モデルが<strong>連続体の中で適切に重み付ける</strong>。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">Implementation 02</div>
+            <div class="card-title">キャリア軌跡の特徴量化</div>
+            <div class="card-body">
+              <code>grade_ord</code
+              >（最高出走クラス）・<code>class_change</code>（前走比のクラス差）・血統
+              TE（target encoding）・<code>interval_days</code>（前走間隔） ─
+              これらが<strong>軌跡上の現在地</strong>を符号化する。馬は地点で予測されるのではなく、軌跡で予測される。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">Implementation 03</div>
+            <div class="card-title">Track D 撤回への偶然の整合</div>
+            <div class="card-body">
+              Doctrine §03 が「Track
+              D（新馬・未勝利の独立モジュール）は誤った診断であった」と自ら撤回した方向に、現行
+              Vanguard
+              は最初から進んだ。<strong>新馬戦は「特徴空間の断絶」ではなく「観測量の不足」</strong>＝コールドスタート問題であり、これは連続体の中の点として扱える。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">Implementation 04</div>
+            <div class="card-title">障害戦の例外的扱い</div>
+            <div class="card-body">
+              障害（<code>track_type=2</code>）は学習データに含めたまま、<strong
+                >執行スコープでのみ skip</strong
+              >
+              する。学習＝連続体（Tenet ii
+              守る）／執行＝範囲限定（実用上の規律）の二段構えで、思想と運用を両立させる。詳細は
+              Vol.II §04。
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          連続性原理が他原理に与える制約<em>Implications for Other Tenets</em>
+        </h3>
+        <p class="prose">
+          Tenet ii が達成されているからこそ、他の原理が成立する。Tenet ii
+          は単独では機能せず、<strong>他原理の前提条件</strong>として働く。
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 22%">他原理</th>
+              <th>Tenet ii による前提</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Tenet i 階層化</strong></td>
+              <td>
+                Zone レンズは「同じ予測モデルが Zone
+                別に異なる解釈を受ける」ことが前提。<strong
+                  >Zone
+                  ごとに別モデルだったら、レンズではなく戦場の分割になってしまう</strong
+                >。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Tenet iii σ &gt; α</strong></td>
+              <td>
+                σ
+                管理は「同一バンクロールの中での」分散管理である。クラス別バンクロール分割は<strong>連続性を破壊する</strong>。Vanguard
+                は単一の <code>kelly_bankroll</code> で全クラスを管理する。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Tenet iv 思想 ⇔ 数値</strong></td>
+              <td>
+                Optuna penalty
+                注入は「単一目的関数」の上で行う。<strong>クラスごとに別目的関数を持ったら、思想と数値の決闘の場が失われる</strong>。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">連続性原理の境界<em>The Limits of Continuity</em></h3>
+        <p class="prose">
+          連続性は無条件ではない。次の境界では、連続性が成り立たない、または成り立たせる根拠が薄い。
+        </p>
+
+        <ul>
+          <li>
+            <strong>障害競走</strong> ─
+            飛越という固有の能力次元が加わるため、平地と同じ能力空間で予測することの正当性は薄い。<strong>学習に含めるが執行スコープから外す</strong>のはこの境界の現れ。
+          </li>
+          <li>
+            <strong>新馬戦</strong> ─ 観測量がほぼ 0
+            のため、連続体の中で位置を特定できない。これは<strong>連続性の否定ではなく、観測の不足</strong>であり、コールドスタート問題として扱う。
+          </li>
+          <li>
+            <strong>障害騎手の影響</strong> ─
+            平地騎手と障害騎手は別技能で、騎手の連続性は成り立たない。<strong
+              >騎手次元では Track 別の処理が必要</strong
+            >になる場面がある。
+          </li>
+          <li>
+            <strong>地方所属馬の交流戦</strong> ─
+            中央のレース格付けと地方の格付けは別体系のため、<strong>所属次元の連続性は弱い</strong>。中央↔地方の交差は別途処理する。
+          </li>
+        </ul>
+
+        <div class="callout">
+          <div class="callout-label">Tenet ii の運用規律</div>
+          <div class="callout-body">
+            <strong>連続性原理は不変条件として守る</strong
+            >。新たに「クラス別モデル分割」「年齢別モデル分割」「距離別モデル分割」を提案する場合、それは<strong>連続性原理の改訂</strong>を意味する。提案者は次の二つを示す責任を負う:<br /><br />
+            (i)
+            連続体としてはどうしても捉えられない<strong>真の断絶</strong>の存在を、ablation
+            証跡で立証すること。<br />
+            (ii) 分割モデルが単一モデルを Brier / ECE
+            で凌駕することを、walk-forward で示すこと。<br /><br />
+            この二条件を満たさない分割提案は、<strong
+              >本書 §01 Tenet ii の改訂</strong
+            >として合議に付す（Vol.V 付録 V-C に記録）。
+          </div>
+        </div>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it">A horse is not a class. A horse is a trajectory.</em
+            ><br />
+            馬はクラスではない。馬は軌跡である。
+          </p>
+          <p class="epigraph-attr">— Doctrine §03 への本書の応答</p>
+        </div>
+      </section>
+
+      <section id="stratified">
+        <div class="section-frame">
+          <span class="sec-no">§ 03</span>
+          <span class="sec-tag">TENET I — THE MARKET IS STRATIFIED</span>
+        </div>
+        <h2 class="section-title">
+          市場は均質ではない<em>The Market is Stratified</em>
+        </h2>
+
+        <p class="lead">
+          Tenet i は現行 Vanguard が<strong>未達</strong>の原理である。Layer1
+          は全馬・全クラスを単一関数で予測しており（これは Tenet ii
+          として正しい）、しかし<strong
+            >Portfolio も人気帯別の解釈フィルタを持たない</strong
+          >ため、Zone
+          レンズが効いていない状態である。本章はこの未達を、いかに守るべき不変条件のもとで解決するかを論じる。
+        </p>
+
+        <h3 class="sub-h">ステートメント<em>The Statement</em></h3>
+        <p class="prose">
+          競馬市場は<strong>三つの相</strong>を持つ。それぞれの相は、観察対象としての馬や、解釈フィルタとしての
+          EV 計算、執行段としての券種選択 ─
+          すべてにおいて<strong>異なる規律</strong>を要求する。これらの相を「戦場の分割」と誤読してはならない。Vanguard
+          は<strong>全 Zone を予測する</strong>。だが Zone
+          ごとに、解釈と執行が変わる。
+        </p>
+
+        <div class="grid-3">
+          <div class="card" style="border-top: 3px solid var(--gold)">
+            <div class="card-label">ZONE A — 鉄板帯</div>
+            <div class="card-title">Trap or Trust?</div>
+            <div class="card-body">
+              <strong>rank_ratio &le; 0.25</strong>（人気上位
+              25%）。市場が最も効率的な相。エッジは小さく、人気馬が外れると損失が大きい。<strong
+                >Zone A
+                では「市場が間違っている」より「自分が間違っている」確率の方が高い</strong
+              >。HOLD・TRUST_MARKET が基本で、買うのは特殊条件下のみ。
+            </div>
+          </div>
+          <div class="card" style="border-top: 3px solid var(--turf)">
+            <div class="card-label">ZONE B — 中穴帯</div>
+            <div class="card-title">The Sweet Spot</div>
+            <div class="card-body">
+              <strong>0.25 &lt; rank_ratio &le; 0.60</strong>（人気
+              25–60%）。市場の歪みが最も大きい価格帯。LightGBM
+              が市場を超えるエッジを取れる中心領域。<strong
+                >Vanguard が陣取るべき戦場</strong
+              >はここ以外にない。BUY シグナルが立つマスはここに最も多い。
+            </div>
+          </div>
+          <div class="card" style="border-top: 3px solid var(--wine)">
+            <div class="card-label">ZONE C — 大穴帯</div>
+            <div class="card-title">Dream or Spurious?</div>
+            <div class="card-body">
+              <strong>rank_ratio &gt; 0.60</strong>（人気 60%
+              以下）。サンプル不足でモデルが学べない領域。<strong>分散が極大で、エッジ検出に数千〜数万レースを要する</strong>。理論的にはエッジがあるが、検出する前に資金が尽きる。DREAM（少額の夢）と
+              SPURIOUS（偽信号の無視）の二択が基本。
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          なぜ rank_ratio なのか<em>Why a Ratio, Not an Absolute Rank</em>
+        </h3>
+        <p class="prose">
+          Vol.03 初版は Zone を絶対人気順位（1–3 番／4–8 番／9
+          番以下）で定義していた。これは Vol.03 Rev.2 で<strong
+            >rank_ratio = popularity / n_horses</strong
+          >
+          に改訂された。理由は単純である ─
+          <strong>少頭数戦と多頭数戦で「3 番人気」の意味が壊れる</strong
+          >からである。
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 14%">出走頭数</th>
+              <th class="center">3 番人気の rank_ratio</th>
+              <th class="center">8 番人気の rank_ratio</th>
+              <th>意味</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">8 頭立て</td>
+              <td class="center mono">0.375</td>
+              <td class="center mono">1.000</td>
+              <td>3 番人気は Zone B、8 番人気は Zone C 末端</td>
+            </tr>
+            <tr>
+              <td class="mono">12 頭立て</td>
+              <td class="center mono">0.250</td>
+              <td class="center mono">0.667</td>
+              <td>3 番人気は Zone A 境界、8 番人気は Zone C</td>
+            </tr>
+            <tr>
+              <td class="mono">16 頭立て</td>
+              <td class="center mono">0.188</td>
+              <td class="center mono">0.500</td>
+              <td>3 番人気は Zone A 内、8 番人気は Zone B 内</td>
+            </tr>
+            <tr>
+              <td class="mono">18 頭立て</td>
+              <td class="center mono">0.167</td>
+              <td class="center mono">0.444</td>
+              <td>3 番人気は Zone A、8 番人気は Zone B</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="prose">
+          絶対順位「3 番人気」は、8 頭立てでは Zone B 境界、18 頭立てでは Zone A
+          中核と、<strong>意味が変わってしまう</strong>。比率定義はこの矛盾を解消する。Vanguard
+          が Zone
+          を実装する際は、<strong>必ず比率定義（<code>rank_ratio</code>）を採用</strong>する。閾値の具体値（0.25
+          / 0.60）は思想値（doctrine-anchored）で、合議で動かしうるが、Optuna
+          に投げない。
+        </p>
+
+        <h3 class="sub-h">
+          Zone はレンズであって戦場ではない<em>Lens, Not Battlefield</em>
+        </h3>
+        <p class="prose">
+          ここが Tenet i の核心である。Zone B を「主戦場」と呼ぶと、<strong
+            >Zone A と Zone C を予測しなくてよい</strong
+          >という誤読を招く。これは Vol.03 初版が陥り、Doctrine §01
+          が明示的に否定した誤謬である。
+        </p>
+
+        <div class="callout gap">
+          <div class="callout-label">棄却される主張</div>
+          <div class="callout-body">
+            <strong>「Zone B が主戦場である」（Vol.03 初版）</strong> ─ Doctrine
+            §01 で「レンズと戦場の混同」として否定済み。<br /><br />
+            正しくは、Vanguard は<strong>全 Zone を予測する</strong>。Layer1
+            は全馬を予測対象とし、ablation は全 Zone で行い、Brier は全 Zone
+            を母集団として評価する。<strong
+              >Zone 別に異なるのは「予測の解釈と執行段の意思決定」</strong
+            >である。
+          </div>
+        </div>
+
+        <p class="prose">
+          したがって Tenet i を達成するための導入は、<strong
+            >Layer1 純粋契約を一切壊さない</strong
+          >。Zone レンズは Portfolio 解釈層と Decision 層でのみ働く。Layer1 は
+          Tenet ii（連続性）の領域として保護される。
+        </p>
+
+        <h3 class="sub-h">
+          現行 Vanguard の未達状況<em>Where the Gap Lies</em>
+        </h3>
+        <p class="prose">Tenet i に関する現行 Vanguard の状態を整理する。</p>
+
+        <ul>
+          <li>
+            <strong><code>odds_rank_ratio</code> は features.py に存在</strong>
+            ─ だが<strong>Layer1 純粋レーンでは禁止列</strong>であり、Portfolio
+            でも参照されていない（部分受容・本番未配線）。
+          </li>
+          <li>
+            <strong><code>ODDS_ZONES</code> は backtest.py に存在</strong> ─
+            だが研究用集計のみで、運用配分や閾値分離には繋がっていない。
+          </li>
+          <li>
+            <strong>Zone 別 EV 閾値は未実装</strong> ─ 単一の
+            <code>min_race_ev</code> がすべての Zone を支配しており、Zone ごとの
+            EV ハードルが分離されていない。
+          </li>
+          <li>
+            <strong>signed KL × Zone マトリクスは未実装</strong> ─ Vol.III §03
+            で完全に新規導入する。
+          </li>
+        </ul>
+
+        <p class="prose">
+          Tenet i の達成は、Vol.II §02–§03（Zone Doctrine と signed
+          KL）で計量化され、Vol.V §01–§03（受容地図と和解の 4
+          パターン）で正本転記される。本巻はその<strong>哲学的根拠</strong>のみを残す。
+        </p>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it">The market is not a place. It is a lens.</em><br />
+            市場は場所ではない。レンズである。
+          </p>
+          <p class="epigraph-attr">— Doctrine §01 の本質</p>
+        </div>
+      </section>
+
+      <section id="sigma">
+        <div class="section-frame">
+          <span class="sec-no">§ 04</span>
+          <span class="sec-tag">TENET III — SIGMA OUTWEIGHS ALPHA</span>
+        </div>
+        <h2 class="section-title">
+          σ は α より重い<em>Sigma Outweighs Alpha</em>
+        </h2>
+
+        <p class="lead">
+          長期生存を決めるのはリターンの平均（α）ではなく、リターンの分散（σ）である。これは<strong>凸性のジェンセン不等式</strong>が示す数学的事実であって、根性論や保守主義ではない。Vanguard
+          はこの原理を ¼ Kelly・連敗停止・DD ガード・MILP
+          上限・採用ゲートの五重で守っている ─ コードはすべて存在する。<strong
+            >本番が
+            <code>fixed</code>
+            で動いていることだけが、この原理の運用未達である</strong
+          >。
+        </p>
+
+        <h3 class="sub-h">ステートメント<em>The Statement</em></h3>
+        <p class="prose">
+          単純化したモデルで、対数資産の長期成長率は次のように展開できる。
+        </p>
+
+        <div class="callout">
+          <div class="callout-label">long-run growth approximation</div>
+          <div class="callout-body">
+            <code>g ≈ μ − σ² / (2B)</code>
+            <br /><br />
+            ここで <code>μ</code> は期待リターン（α）、<code>σ</code>
+            はリターン分散（σ）、<code>B</code>
+            はバンクロール。期待リターンが同じでも、σ が 2
+            倍になれば、長期成長率に効くペナルティは <strong>4 倍</strong>
+            になる。
+            <br /><br />
+            破産確率は近似的に <code>P(ruin) ∝ exp(-2μB / σ²)</code>
+            に従う（Vol.04
+            §01）。これは厳密公式ではなく<strong>説話的比喩</strong>として読むべきで、コードのハードコーディング定数にはしない（§00
+            不変条件 vi）。だが「σ
+            が大きいと破産確率が指数的に跳ね上がる」という方向性の事実は、運用判断の支柱に置いてよい。
+          </div>
+        </div>
+
+        <p class="prose">
+          ベテラン競馬師が経験則として語る「資金の 2–5%
+          以内に賭金を抑える」という規律は、この近似に対する解の経験的探索である。Kelly
+          の f<sup>*</sup> を
+          <strong>1/4</strong> に削ると、最大ドローダウン期待値はおおよそ Kelly
+          比率の二乗に比例して縮む。<strong
+            >α の縮みは線形・σ の縮みは線形・破産確率の縮みは指数</strong
+          >
+          ─ これが ¼ Kelly が「経験的最適」となる構造である。
+        </p>
+
+        <h3 class="sub-h">
+          σ 管理の五重防御<em>Five Layers of Variance Discipline</em>
+        </h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 6%">層</th>
+              <th style="width: 22%">装置</th>
+              <th style="width: 22%">現行 Vanguard 状態</th>
+              <th>守る σ の次元</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono center">1</td>
+              <td><strong>¼ Kelly</strong></td>
+              <td>
+                コード実装済み<br /><span class="pill pill-gap"
+                  >本番 fixed</span
+                >
+              </td>
+              <td>
+                単発投資の分散。Kelly f<sup>*</sup> から 1/4
+                に縮めることで、ドローダウン期待値を 1/16 程度に圧縮する。
+              </td>
+            </tr>
+            <tr>
+              <td class="mono center">2</td>
+              <td><strong>連敗停止 (P(ruin) 的判断)</strong></td>
+              <td>
+                個別運用にて手動<br /><span class="pill pill-gap"
+                  >自動化未配線</span
+                >
+              </td>
+              <td>
+                時系列の分散。20 連敗・直近 50 戦 ROI &lt; 0.85
+                等の異常値で執行停止する規律。資金が尽きる前に止まる仕組み。
+              </td>
+            </tr>
+            <tr>
+              <td class="mono center">3</td>
+              <td><strong>DD ガード（採用ゲート）</strong></td>
+              <td>
+                <span class="pill pill-ok">運用済み</span>
+              </td>
+              <td>
+                バックテストの分散。<code>max_drawdown &ge; -0.20</code>
+                を採用要件として既に運用中。
+              </td>
+            </tr>
+            <tr>
+              <td class="mono center">4</td>
+              <td><strong>MILP 上限</strong></td>
+              <td>
+                <span class="pill pill-ok">運用済み</span>
+              </td>
+              <td>
+                単レース内分散。<code>max_total_stake</code>・<code>max_horses</code>・<code
+                  >max_tickets</code
+                >
+                により、単レースで失える額を有界化。
+              </td>
+            </tr>
+            <tr>
+              <td class="mono center">5</td>
+              <td><strong>NO_BET 規律</strong></td>
+              <td>
+                <span class="pill pill-ok">運用済み</span>
+              </td>
+              <td>
+                参加母集団の分散。<code>min_race_ev</code>・MILP
+                の解なし・Decision スコア下限により、見送りを 1
+                つの強い意思決定として確立。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">σ &gt; α の運用未達<em>Where the Gap Lies</em></h3>
+        <p class="prose">
+          Vanguard の σ 管理装置はほぼ揃っている。<strong
+            >運用未達は ¼ Kelly の本番起動だけ</strong
+          >である。本番
+          <code>staking_mode = "fixed"</code>
+          のままでは、レース別 EV
+          や対数効用の出口で得たエッジを、ステーク段で平均化してしまう。これは「コードが
+          Tenet iii を語り、本番が α 至上主義を黙って続けている」状態である。
+        </p>
+
+        <div class="callout gap">
+          <div class="callout-label">運用未達の三項目</div>
+          <div class="callout-body">
+            <strong>(i)</strong> 本番 <code>staking_mode</code> が
+            <code>fixed</code>。<code>fractional_kelly</code> に切り替えるための
+            Shadow 評価が未実施。<br />
+            <strong>(ii)</strong> 連敗停止の自動化が未配線。20 連敗 / 直近 50 戦
+            ROI &lt; 0.85 / 直近 100 戦 DD &lt; -25% などのトリガを、Decision
+            層から発火させる仕掛けが未実装。<br />
+            <strong>(iii)</strong> bankroll の月初リバランス（資金変動を反映した
+            kelly_bankroll 更新）が手動運用。
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          σ の比喩を定数化しない規律<em>The Metaphor Discipline</em>
+        </h3>
+        <p class="prose">
+          Vol.04 §01・§09 が示す「5 年生存率 78%/55%/18%」「P(ruin) ∝
+          exp(-2μB/σ²)」のような数値は、思想を伝える比喩であって、コードの定数ではない。<strong>比喩を定数化することは、思想の劣化である</strong>。Vanguard
+          の TOML に
+          <code>five_year_survival_rate = 0.78</code>
+          という定数が現れたら、それは思想の死を意味する。
+        </p>
+        <p class="prose">
+          代わりに、σ
+          管理は<strong>採用ゲートで実証的に運用</strong>する。<code>max_drawdown</code>・<code>n_bets</code>・<code
+            >roi_proxy_corrected</code
+          >
+          という三つの実証的定数で、思想を運用に翻訳する。これらは Optuna
+          で動かさず、合議で動かす。
+        </p>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >The man who survives is not the man with the highest expected
+              return. The man who survives is the man with the smallest
+              variance.</em
+            ><br />
+            生き残るのは、期待値が最も高い者ではない。
+            分散が最も小さい者である。
+          </p>
+          <p class="epigraph-attr">— Vol.04 §01 の本質</p>
+        </div>
+      </section>
+
+      <section id="duel">
+        <div class="section-frame">
+          <span class="sec-no">§ 05</span>
+          <span class="sec-tag">TENET IV — DOCTRINE × DATA</span>
+        </div>
+        <h2 class="section-title">
+          思想と数値を戦わせる<em>Force a Duel of Doctrine and Data</em>
+        </h2>
+
+        <p class="lead">
+          思想と数値、どちらを優先するか ─
+          この問いは、ベテラン競馬師の世界では永遠に決着しない。Vanguard
+          が引き受けるのは「決着させない」立場である。<strong>禁止ではなく罰金で戦わせる</strong>。Optuna
+          に思想由来の制約を直接埋め込まず、目的関数の penalty
+          項として注入し、数値正本に「思想を上回る根拠」を要求する。
+        </p>
+
+        <h3 class="sub-h">
+          二つの原理主義<em>Two Forms of Fundamentalism</em>
+        </h3>
+
+        <div class="grid-2">
+          <div class="card" style="border-left: 3px solid var(--wine)">
+            <div class="card-label">FAILURE MODE 01</div>
+            <div class="card-title">思想原理主義</div>
+            <div class="card-body">
+              「思想が美しいから数値を捨てる」立場。たとえば「単勝・複勝・三連複以外を許容しない」「人気
+              5 番以下は買わない」「Kelly は使わず固定額で」など、<strong
+                >思想を Optuna の禁止域として埋め込む</strong
+              >方針がこれにあたる。<br /><br />
+              <strong>失敗様式</strong>:
+              数値が思想に挑戦する余地を最初から閉ざすため、思想の自己検証ができなくなる。思想の根拠が経験則だった場合、その根拠を更新する手段が失われる。
+            </div>
+          </div>
+          <div class="card" style="border-left: 3px solid var(--wine)">
+            <div class="card-label">FAILURE MODE 02</div>
+            <div class="card-title">Optuna 原理主義</div>
+            <div class="card-body">
+              「数値が勝てば思想を捨てる」立場。Optuna 出力の
+              <code>final_score</code> のみで採否を決める。<strong
+                >思想（Zone レンズ・連続性・¼ Kelly）も Optuna
+                の探索対象</strong
+              >とし、勝った構成を採用する。<br /><br />
+              <strong>失敗様式</strong>: バックテスト DD
+              が小さくとも本番では大きく出る場合（= Out-of-sample
+              過学習）の検出が遅れる。Walk-forward
+              で勝つ構成が、稀少なドローダウン局面を経験していないだけのこともある。
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          Optuna penalty 注入による和解<em>Reconciliation via Penalty</em>
+        </h3>
+        <p class="prose">
+          Vanguard は両極を避けて、第三の道を取る。<strong
+            >思想由来の制約を、Optuna 探索空間の禁止ではなく、目的関数の penalty
+            項として注入する</strong
+          >。
+        </p>
+
+        <p class="prose">疑似コードで示せば、次のような構造になる。</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 28%">構成要素</th>
+              <th>役割</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono"><strong>final_score</strong></td>
+              <td>
+                既存の Optuna
+                目的（ROI・Sharpe・複合スコア）。<strong>変えない</strong>。
+              </td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>doctrine_penalty</strong></td>
+              <td>
+                思想由来の制約違反量を集約した penalty
+                項。複勝下限・連複下限・三連単上限・枠連上限など。
+              </td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>α</strong></td>
+              <td>
+                penalty
+                係数。<code>0.0</code>（無効）から始めて段階的に上げる。本番投入は
+                Shadow 評価＋合議。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>ペナルティ付き目的</strong></td>
+              <td class="mono">
+                final_score_with_penalty = final_score - α · doctrine_penalty
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="prose">
+          この構造は、思想と数値の関係に三つの効能をもたらす。
+        </p>
+
+        <ol>
+          <li>
+            <strong>段階主義が可能</strong> ─ α を 0 から 0.05・0.10
+            と上げていくことで、思想を徐々に効かせられる。Optuna
+            探索空間の禁止と違い、効かせ方を連続的に制御できる。
+          </li>
+          <li>
+            <strong>α=0 でリグレッション保証</strong> ─ α=0 のとき、Optuna
+            は思想を一切無視する元の振る舞いに戻る。<strong>後方互換のフラグ既定</strong>が自動的に実現される。
+          </li>
+          <li>
+            <strong>思想が「勝てない」ことを許容</strong> ─ α を上げて ROI
+            が大幅に下がるなら、思想は撤回または改訂する。<strong
+              >Optuna の数値が、思想を反証する装置になる</strong
+            >。これが本来の Tenet iv である。
+          </li>
+        </ol>
+
+        <h3 class="sub-h">
+          Decision 層という第三の場<em>The Decision Layer as Arena</em>
+        </h3>
+        <p class="prose">
+          Optuna penalty 注入だけでは、決闘の場が一つしかない。Vanguard
+          は<strong>決闘の場を二段に分ける</strong>。
+        </p>
+
+        <ul>
+          <li>
+            <strong>第一の場（Optuna penalty）</strong> ─ 学習・探索段階。Optuna
+            は ROI を見つつ、α
+            倍された思想罰金を払う。「思想が高すぎる罰金で勝てなくなる」なら、思想の改訂が示唆される。
+          </li>
+          <li>
+            <strong>第二の場（Decision 層 hard filter）</strong> ─
+            執行段階。Optuna の最終解が思想の最低限を満たすかを Decision
+            スコアで再判定する。NO_BET ハードフィルタは、ここで効く。
+          </li>
+        </ul>
+
+        <p class="prose">
+          二段階にすることで、<strong>「学習で勝てた思想」と「執行で守る思想」が分離</strong>される。学習段では思想を試し、執行段では思想を守る
+          ─ これが Tenet iv の運用化である。
+        </p>
+
+        <h3 class="sub-h">
+          現行 Vanguard の未達状況<em>Where the Gap Lies</em>
+        </h3>
+        <ul>
+          <li>
+            <strong>Optuna penalty 注入は未実装</strong> ─
+            <code>compute_optuna_score</code>
+            はあるが、思想 penalty 項は無い。本書が提案する <code>α=0</code>
+            既定の段階導入が必要（Vol.II §02 で計量化）。
+          </li>
+          <li>
+            <strong>Decision 層 hard filter は契約に存在</strong> ─ だが本番
+            <code>decision_score_threshold = 0</code> で実質非配線。Tenet iv
+            の執行段は休眠中（Vol.IV §06 で再起動の手順を論じる）。
+          </li>
+          <li>
+            <strong>思想撤回の合議手順は未整備</strong> ─ 「α を上げて ROI
+            が大幅に下がった場合、思想を撤回するか penalty
+            を緩めるか」を決める合議の手順が未文書化（Vol.V 付録 V-C
+            で雛形を残す）。
+          </li>
+        </ul>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >Doctrine without doubt is dogma. Data without doctrine is
+              noise.</em
+            ><br />
+            疑いを許さない思想は教条になる。 思想を持たない数値は雑音になる。
+          </p>
+          <p class="epigraph-attr">— 本書による定義</p>
+        </div>
+      </section>
+
+      <section id="observation">
+        <div class="section-frame">
+          <span class="sec-no">§ 06</span>
+          <span class="sec-tag">THREE-LAYER OBSERVATION</span>
+        </div>
+        <h2 class="section-title">
+          観察境界の三層理論<em>Three Layers of Observation</em>
+        </h2>
+
+        <p class="lead">
+          ベテラン競馬師が「何を見ているか」を、Vanguard
+          の語彙で再構成する。観察対象は<strong>三つの層</strong>に分かれる。<strong
+            >直接観察 / 間接的代理 / 直接数値</strong
+          >。Vanguard は層 1 を担当できないが、層 2・層 3
+          で<strong>暗黙知の翻訳</strong>を引き受ける。本章は、Layer1
+          が学ぶべきものと学べないもの、Decision
+          層が読むべきものと読まないものの境界を明示する。
+        </p>
+
+        <h3 class="sub-h">
+          観察境界の発見的定式化<em>An Inductive Reconstruction</em>
+        </h3>
+        <p class="prose">
+          ベテランファンの観察言語を仔細に観察すると、彼らが言及する対象は、入手の難易度と直接性によって階層化されている。本書はこの階層を<strong>観察境界</strong>と呼ぶ。
+        </p>
+
+        <div class="layer-stack">
+          <div class="layer-row">
+            <div class="layer-num">L1</div>
+            <div class="layer-content">
+              <h4>直接観察<span>Direct Observation — Veteran-only</span></h4>
+              <p>
+                <strong
+                  >パドック気配・馬体気配・返し馬・厩舎発の香り・厩務員の表情・新聞印・予想印の合議</strong
+                >。これらは現場や紙面でのみ得られ、デジタル化が原理的に困難な情報である。Vanguard
+                は<strong>原則として直接アクセスできない</strong>。代わりに、これらが影響したであろう「<strong>痕跡</strong>」を間接的代理（L2）で観測する。
+              </p>
+            </div>
+          </div>
+          <div class="layer-row">
+            <div class="layer-num">L2</div>
+            <div class="layer-content">
+              <h4>
+                間接的代理<span>Indirect Proxy — Vanguard's Specialty</span>
+              </h4>
+              <p>
+                <strong
+                  >馬体重 z-score・騎手乗り替わり方向（昇級か降級か）・調教
+                  z-score・距離変更幅・脚質連続性・休み明け展開・前走時計差・勝馬投票の最終
+                  flow（人気 fluctuation の方向）</strong
+                >。直接観察できない L1
+                を、過去のデータから「ベテランが感じる差を生んだ可能性のある観測量」として代理する層。<strong
+                  >Vanguard が最大の貢献を果たせる領域</strong
+                >であり、Vol.II §07 の「暗黙知特徴量」が住む場所。
+              </p>
+            </div>
+          </div>
+          <div class="layer-row">
+            <div class="layer-num">L3</div>
+            <div class="layer-content">
+              <h4>
+                直接数値<span>Direct Numerical — Universally Available</span>
+              </h4>
+              <p>
+                <strong
+                  >オッズ・人気・着順・タイム・上がり 3F・血統
+                  ID・斤量・馬場状態・天候・距離・コース・グレード</strong
+                >。JV-Data 等のデジタル配信で安定的に入手できる、現行 Vanguard
+                の主たる学習データ。Layer1
+                の主原料でもある。<strong>全員が見ている領域だが、見方の差で勝負がつく</strong>。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          層境界における Vanguard の戦略<em>Strategic Stance per Layer</em>
+        </h3>
+        <p class="prose">各層に対して、Vanguard は次の戦略をとる。</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 12%">層</th>
+              <th style="width: 28%">戦略</th>
+              <th>具体的な実装方針</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono center"><strong>L1</strong></td>
+              <td><strong>諦める</strong></td>
+              <td>
+                直接観察は Vanguard
+                の射程外。だが「諦める」とは「無視する」ではなく、「<strong
+                  >L2 の代理を通じて間接的に拾う</strong
+                >」を意味する。L1 そのものを学習行列に乗せようとしない。
+              </td>
+            </tr>
+            <tr>
+              <td class="mono center"><strong>L2</strong></td>
+              <td><strong>翻訳する</strong></td>
+              <td>
+                ベテランの観察対象を「観測可能な量」に翻訳する。馬体気配 →
+                馬体重 z-score。返し馬 → 直前オッズ flow 変化（オッズ自体を
+                Layer1 に入れない・Decision のみで使う）。調教場の手応え →
+                調教時計の z-score・栗東 /
+                美浦の所属差。<strong>翻訳は損失を伴う</strong>が、L1
+                を諦める対価として受け入れる。
+              </td>
+            </tr>
+            <tr>
+              <td class="mono center"><strong>L3</strong></td>
+              <td><strong>誰よりも丁寧に扱う</strong></td>
+              <td>
+                直接数値は誰でも見られる。差は「見方」で生じる。L3 を Layer1
+                純粋契約で学び、市場由来列（オッズ・人気）を Decision
+                層でのみ参照する設計こそが、Vanguard が L3
+                から非自明なエッジを引き出す装置である。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">負けの分類学<em>Loss Reason Taxonomy</em></h3>
+        <p class="prose">
+          ベテランは負けたレースの<strong>負け方を分類する</strong>。「実力負け」「展開負け」「位置取り負け」「不利」「馬場負け」
+          ─
+          これらは、観察境界の三層を通じてはじめて区別できる視点である。同じ着順でも、<strong>負け方によって次走への信頼度が変わる</strong>。
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 22%">負け方</th>
+              <th style="width: 18%">観察層</th>
+              <th>Vanguard での扱い</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>実力負け</strong></td>
+              <td class="mono">L3 直接数値</td>
+              <td>着差・上がり・走破時計の素直な評価。再評価不要。</td>
+            </tr>
+            <tr>
+              <td><strong>展開負け（PACE_UNFAVOR）</strong></td>
+              <td class="mono">L3 → L2</td>
+              <td>
+                ペース指数・先行率・後方位置から、次走の展開で信頼度を上げる候補。<code
+                  >pace_scenario_prob</code
+                >
+                による補正候補。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>位置取り負け（POSITION_LOSS）</strong></td>
+              <td class="mono">L2 間接代理</td>
+              <td>
+                通過順位・進路・コーナーロス。レース履歴特徴量で復元する。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>不利（TROUBLE）</strong></td>
+              <td class="mono">L2 / L1 端</td>
+              <td>テキスト備考や人手アノテーション。Vol.II §05 で扱う。</td>
+            </tr>
+            <tr>
+              <td><strong>馬場負け（TRACK_BIAS）</strong></td>
+              <td class="mono">L2 間接代理</td>
+              <td>内外有利・前後有利の bias 推定値で割引／割増。</td>
+            </tr>
+            <tr>
+              <td><strong>気配負け（CONDITION_OFF）</strong></td>
+              <td class="mono">L2 ← L1</td>
+              <td>
+                馬体重 z-score・パドック印を代理として、調子の悪さを推定。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="prose">
+          負けの分類を Decision 層が読めるようにすれば、Layer1
+          が「実力で負けた」と判定した馬と「展開で負けた」馬を、別の確信度で扱える。これが暗黙知の最も深い翻訳である（Vol.II
+          §05 で計量化）。
+        </p>
+
+        <h3 class="sub-h">
+          ベテランが捨てる領域<em>What Veterans Refuse to Look At</em>
+        </h3>
+        <p class="prose">
+          観察境界は「見るもの」だけでなく「<strong>見ないもの</strong>」も定義する。ベテランは次の対象を意図的に視界から外す。
+        </p>
+
+        <ul>
+          <li>
+            <strong>当日のテレビ解説</strong> ─
+            締切後の情報は意思決定に使えない（時間軸規律）。
+          </li>
+          <li>
+            <strong>SNS の他者の予想</strong> ─
+            印象に流されやすく、自分の予想精度を損なう（心理規律）。
+          </li>
+          <li>
+            <strong>長距離移動明けの初戦のうち、調教時計が出ていない馬</strong>
+            ─ 観測不足の領域。賭けない。
+          </li>
+          <li>
+            <strong>馬体重発表が直前すぎる馬</strong> ─
+            検算する時間がない情報には賭けない。
+          </li>
+          <li>
+            <strong>パドックを見られない条件のレース</strong> ─ L1
+            の最低限すら欠ける場合、賭けない。
+          </li>
+        </ul>
+
+        <p class="prose">
+          Vanguard
+          も<strong>諦める対象を明示</strong>することで、無理な学習を避ける。「観測できない領域は学習しない」「学習データに含まれない条件は推論しない」「推論できない条件は執行しない」
+          ─ これが NO_BET 規律と観察境界の橋渡しである。
+        </p>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >To know what one cannot observe is the beginning of an honest
+              prediction.</em
+            ><br />
+            観察できないものを「観察できない」と認めることが、
+            正直な予測の始まりである。
+          </p>
+          <p class="epigraph-attr">— 観察境界の三層理論</p>
+        </div>
+      </section>
+
+      <section id="fourstep">
+        <div class="section-frame">
+          <span class="sec-no">§ 07</span>
+          <span class="sec-tag">FOUR-STEP DOCTRINE</span>
+        </div>
+        <h2 class="section-title">
+          軸馬・相手・券種・資金の四段論法<em>The Four-Step Doctrine</em>
+        </h2>
+
+        <p class="lead">
+          Vol.01 が提示した「予想の四段階」は、Vanguard
+          の<strong>三層パイプライン</strong>と完全に同型である。これは偶然ではなく、人間の実用的予想活動が辿る論理がそもそも四段階で構造化されているからである。本章はこの四段論法を
+          Vanguard の語彙で正書化する。
+        </p>
+
+        <h3 class="sub-h">四つの柱<em>The Four Pillars</em></h3>
+
+        <div class="pillars">
+          <div class="pillar">
+            <div class="pillar-num">i</div>
+            <div class="pillar-name">
+              軸馬を選ぶ <span>Choose the Anchor</span>
+            </div>
+            <div class="pillar-desc">
+              レースで信頼すべき中心馬を選ぶ。Layer1 出力の
+              <code>p_pred</code>・<code>calibrated_p</code>・SHAP
+              判断材料・連続性原理に従う直接数値の総合評価。<strong
+                >Vanguard では Layer1 + 校正の責務</strong
+              >。
+            </div>
+          </div>
+          <div class="pillar">
+            <div class="pillar-num">ii</div>
+            <div class="pillar-name">
+              相手を絞る <span>Constrain the Field</span>
+            </div>
+            <div class="pillar-desc">
+              軸馬以外の対抗馬を、軸馬と独立に評価する。Plackett–Luce 同時分布 /
+              馬連 joint / 三連複 joint で展開する候補列挙。<strong
+                >Vanguard では候補列挙＋EV 算出の責務</strong
+              >。
+            </div>
+          </div>
+          <div class="pillar">
+            <div class="pillar-num">iii</div>
+            <div class="pillar-name">
+              券種を選ぶ <span>Pick the Bet Type</span>
+            </div>
+            <div class="pillar-desc">
+              レース性格・自分の自信度・資金状況に応じて、8
+              券種から最適な型を選ぶ。重賞 G1 は三連単中心、平場は馬連 /
+              馬単、新馬戦は単複中心など。<strong
+                >Vanguard では Portfolio EV ＋
+                思想ベースの券種フィルタの責務</strong
+              >。
+            </div>
+          </div>
+          <div class="pillar">
+            <div class="pillar-num">iv</div>
+            <div class="pillar-name">
+              資金を割る <span>Allocate the Capital</span>
+            </div>
+            <div class="pillar-desc">
+              レースに賭ける総額・各点への分配を決める。¼ Kelly・MILP
+              上限・連敗停止・採用ゲート・Decision スコア閾値。<strong
+                >Vanguard では Stake 段＋ Decision 層の責務</strong
+              >。
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">Vanguard の三層との対応<em>Pipeline Mapping</em></h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 22%">四段論法</th>
+              <th style="width: 22%">Vanguard 層</th>
+              <th>主たる出力</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>i. 軸馬</strong></td>
+              <td class="mono">Layer1 + 校正</td>
+              <td>
+                <code>calibrated_p</code>・SHAP・連続性原理に整合的な単一関数。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>ii. 相手</strong></td>
+              <td class="mono">Stage1 + Meta + Joint</td>
+              <td>
+                Plackett–Luce、馬連 joint、三連複・三連単 joint ─
+                同時分布の整合性。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>iii. 券種</strong></td>
+              <td class="mono">Portfolio + 思想 filter</td>
+              <td>
+                EV 算出・MILP 候補・Zone レンズ・思想 filter（Vol.III §02）。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>iv. 資金</strong></td>
+              <td class="mono">Stake + Decision 層</td>
+              <td>
+                <code>fractional_kelly</code> + 採用ゲート + Decision スコア +
+                Shadow 評価。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">
+          四段論法を破る誘惑<em>Three Temptations to Break the Order</em>
+        </h3>
+
+        <ol>
+          <li>
+            <strong>「資金から軸馬を決める」誘惑</strong> ─
+            連敗中に「単勝で取り返したい」と考え、券種から軸馬を逆算する。<strong>四段の順序を破壊する</strong>。Vanguard
+            は資金状況を
+            <code>kelly_bankroll</code>
+            の更新として反映するが、券種選択にバイアスをかけない。
+          </li>
+          <li>
+            <strong>「相手から軸馬を決める」誘惑</strong> ─
+            「この穴馬を絡めたいから、軸馬を変える」。これは Stage1
+            出力の信用を、Meta
+            判定で覆す行為。<strong>軸の独立性が失われる</strong>。
+          </li>
+          <li>
+            <strong>「券種から相手を決める」誘惑</strong> ─
+            「三連単で一発を狙うために、相手を増やす」。これは EV
+            計算ではなく、リスク許容度から候補数を逆算する行為。<strong
+              >σ 管理が破綻する</strong
+            >。
+          </li>
+        </ol>
+
+        <p class="prose">
+          四段の順序は不変条件である。順序が逆転した瞬間、思想は破綻する。Vanguard
+          のパイプライン設計は、この順序を<strong>構造的に強制する</strong>仕掛けである。
+        </p>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >Anchor first, opponents next, type third, capital last.</em
+            ><br />
+            軸馬が先、相手が次、券種が三番目、資金が最後である。<br />
+            この順序が逆転したとき、思想は破綻する。
+          </p>
+          <p class="epigraph-attr">— Vol.01 §02 への本書の翻訳</p>
+        </div>
+      </section>
+
+      <section id="coda">
+        <div class="section-frame">
+          <span class="sec-no">§ 08</span>
+          <span class="sec-tag">CODA — VOLUME ONE</span>
+        </div>
+        <h2 class="section-title">
+          認識編の結論<em>Coda — What We Carry Forward</em>
+        </h2>
+
+        <p class="lead">
+          認識編が定めたのは、<strong>Vanguard が引き受ける戦場の地図</strong
+          >である。地図は領土ではないが、領土を歩くために必要である。Vol.II
+          以降は、この地図の上で具体的な計量・手段・規律・統合を論じる。本章は、本巻が引き継ぐべきものの最終確認である。
+        </p>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">CARRY FORWARD 01</div>
+            <div class="card-title">四つの基底原理</div>
+            <div class="card-body">
+              <strong>i. 階層化（Stratified）</strong>・<strong
+                >ii. 連続体（Continuum）</strong
+              >・<strong>iii. σ &gt; α</strong>・<strong>iv. 思想 ⇔ 数値</strong
+              >。新しい特徴量・新しい券種・新しい採用基準を導入する判断は、すべてこの四つの照らしの下で説明される必要がある。<strong>不変条件として全巻共通に守る</strong>。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">CARRY FORWARD 02</div>
+            <div class="card-title">観察境界の三層</div>
+            <div class="card-body">
+              <strong>L1 直接観察 / L2 間接代理 / L3 直接数値</strong>。Vanguard
+              は L1 を諦め、L2 を翻訳し、L3 を最も丁寧に扱う。L2
+              は<strong>暗黙知特徴量の住む場所</strong>であり、Vol.II §07
+              で計量化する。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">CARRY FORWARD 03</div>
+            <div class="card-title">四段論法の不変順序</div>
+            <div class="card-body">
+              <strong>軸 → 相手 → 券種 → 資金</strong
+              >。順序は構造的に強制する。Vanguard のパイプライン設計（Layer1 +
+              校正 → Stage1 + Meta → Portfolio →
+              Stake/Decision）はこの順序の物理的具現である。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">CARRY FORWARD 04</div>
+            <div class="card-title">和解の枠組み</div>
+            <div class="card-body">
+              思想と数値の関係は、<strong>禁止ではなく罰金</strong>。Optuna
+              penalty 注入＋Decision 層 hard filter
+              の<strong>二段の決闘場</strong>を持つ。学習で試し、執行で守る。詳細は
+              Vol.V §03。
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          本書がやらないこと<em>What This Volume Does NOT Do</em>
+        </h3>
+        <ul>
+          <li>
+            <strong>具体的な閾値の決定</strong> ─
+            <code>theta_high</code>・<code>gamma</code>・<code
+              >kelly_fraction</code
+            >
+            等の<strong>具体値</strong>は本書には書かない。Vol.II / Vol.IV
+            と合議に委ねる。
+          </li>
+          <li>
+            <strong>コードへの直接マッピング</strong> ─ 「<code
+              >src/vanguard/analysis/zone.py</code
+            >
+            に何を書くか」は本書の射程外。実装計画は
+            <code>work/plan/doctrine-integration-plan.md</code>
+            に分離されている。
+          </li>
+          <li>
+            <strong>具体的なバックテスト結果の引用</strong> ─ 「ROI が +12.4%
+            になった」のような数値は思想書には書かない。比喩を定数化しない規律（§00
+            不変条件 vi）を本書自身が守る。
+          </li>
+          <li>
+            <strong>週次タスクの記述</strong> ─ 「Week 5 で Track A
+            を完了する」のような時間軸の記述は実装計画の領分。本書は<strong>長期に残るもの</strong>のみ書く。
+          </li>
+        </ul>
+
+        <h3 class="sub-h">次巻への橋渡し<em>Bridge to Volume II</em></h3>
+        <p class="prose">
+          認識編が定めた地図を、計量編は<strong>具体的な観測量と数式</strong>に翻訳する。Tenet
+          i の Zone レンズは <code>rank_ratio</code>・閾値 0.25 / 0.60
+          になり、Tenet iii の σ &gt; α は <code>fractional_kelly</code>・<code
+            >kelly_fraction</code
+          >
+          0.25 になり、観察境界の L2 は<strong>10 種類の暗黙知特徴量</strong
+          >に展開される。
+        </p>
+
+        <p class="prose">
+          だが計量化された数値は、思想の根拠ではなく結果である。<strong
+            >本巻が 定めた根拠を、計量編が忘れないこと</strong
+          >
+          ─ これが認識編から計量編に渡す最大の責任である。
+        </p>
+
+        <div class="quote">
+          地図は領土ではないが、 <em>領土を歩くために必要</em> である。
+          <div class="quote-attr">— Vanguard Doctrine, Volume I, Coda</div>
+        </div>
+      </section>
+
+      <section id="appendix">
+        <div class="section-frame">
+          <span class="sec-no">付録 I-A</span>
+          <span class="sec-tag">GLOSSARY (VOLUME I)</span>
+        </div>
+        <h2 class="section-title">用語集<em>Glossary — Volume I</em></h2>
+
+        <p class="lead">
+          認識編で頻出する用語の定義を集める。<strong
+            >本書の語と現行 Vanguard の語が重なるが意味が違う場合</strong
+          >は、特に注記する。Vol.V 付録 V-B に全巻共通の用語集（60
+          語）を別途置く。
+        </p>
+
+        <div class="glossary">
+          <div class="glossary-row">
+            <div class="glossary-term">
+              基底原理 <span class="en">tenet, foundational</span>
+            </div>
+            <div class="glossary-def">
+              Vanguard
+              の判断軸として、個別技法ではなく<strong>判断の根拠</strong>として機能する原理。本書では四つに固定する。Tenet
+              i 階層化・ii 連続体・iii σ &gt; α・iv 思想 ⇔ 数値。
+            </div>
+          </div>
+          <div class="glossary-row">
+            <div class="glossary-term">
+              Zone Doctrine <span class="en">zone doctrine</span>
+            </div>
+            <div class="glossary-def">
+              人気帯（rank_ratio）に応じて<strong>解釈フィルタを変える</strong>運用思想。<code
+                >Zone A</code
+              >（&le; 0.25）／<code>Zone B</code>（0.25–0.60）／<code
+                >Zone C</code
+              >（&gt; 0.60）。レンズであって戦場ではない（Tenet i）。
+            </div>
+          </div>
+          <div class="glossary-row">
+            <div class="glossary-term">
+              rank_ratio <span class="en">rank_ratio</span>
+            </div>
+            <div class="glossary-def">
+              <code>popularity / n_horses</code>。少頭数戦と多頭数戦で「3
+              番人気」の意味が壊れる問題に対する補正。Vol.03 Rev.2
+              で絶対人気順位から比率に改訂された。
+            </div>
+          </div>
+          <div class="glossary-row">
+            <div class="glossary-term">
+              連続性原理 <span class="en">continuum principle</span>
+            </div>
+            <div class="glossary-def">
+              競走馬の能力空間が新馬戦から重賞まで連続している、という前提。<strong>クラス別モデル分割を否定する</strong>。Tenet
+              ii。
+            </div>
+          </div>
+          <div class="glossary-row">
+            <div class="glossary-term">
+              Track D 誤診 <span class="en">Track D misdiagnosis</span>
+            </div>
+            <div class="glossary-def">
+              新馬・未勝利戦に独立モジュールを設ける案。Doctrine §03
+              で「特徴空間の断絶ではなく観測量の不足だった」と自己撤回された。本書では連続性原理の不変条件として明示的に守る。
+            </div>
+          </div>
+          <div class="glossary-row">
+            <div class="glossary-term">
+              ¼ Kelly <span class="en">fractional Kelly</span>
+            </div>
+            <div class="glossary-def">
+              Kelly 基準 f<sup>*</sup> の
+              <code>1/4</code> をベットサイズの上限とする規律。σ
+              管理装置の中心。Vanguard
+              にコード実装あり、本番起動が運用未達（§04）。
+            </div>
+          </div>
+          <div class="glossary-row">
+            <div class="glossary-term">
+              採用ゲート <span class="en">adoption gate</span>
+            </div>
+            <div class="glossary-def">
+              モデル採用の判定基準。<code>roi_proxy_corrected &ge; 1.00</code
+              >・<code>max_drawdown &ge; -0.20</code>・<code
+                >n_bets &ge; 150</code
+              >。緩めない（§00 不変条件 v）。
+            </div>
+          </div>
+          <div class="glossary-row">
+            <div class="glossary-term">
+              観察境界 <span class="en">observation boundary</span>
+            </div>
+            <div class="glossary-def">
+              ベテランの観察対象を、入手の難易度で三層に分けた境界。<strong
+                >L1 直接観察 / L2 間接代理 / L3 直接数値</strong
+              >。Vanguard は L1 を諦め、L2 を翻訳し、L3 を最丁寧に扱う。
+            </div>
+          </div>
+          <div class="glossary-row">
+            <div class="glossary-term">
+              暗黙知特徴量 <span class="en">tacit-knowledge feature</span>
+            </div>
+            <div class="glossary-def">
+              観察境界 L2 に住む特徴量。馬体重 z-score・調教
+              z-score・乗り替わり方向など。Vol.II §07 で 10 種類を計量化する。
+            </div>
+          </div>
+          <div class="glossary-row">
+            <div class="glossary-term">
+              負けの分類学 <span class="en">loss reason taxonomy</span>
+            </div>
+            <div class="glossary-def">
+              敗因を
+              <code
+                >PACE_UNFAVOR / POSITION_LOSS / TROUBLE / TRACK_BIAS /
+                CONDITION_OFF</code
+              >
+              などに分類する枠組み。Decision 層が読むための観察境界。
+            </div>
+          </div>
+          <div class="glossary-row">
+            <div class="glossary-term">
+              四段論法 <span class="en">four-step doctrine</span>
+            </div>
+            <div class="glossary-def">
+              <strong>軸 → 相手 → 券種 → 資金</strong>の不変順序。Vanguard
+              の三層パイプラインがこの順序の物理的具現である。順序逆転は思想の破綻。
+            </div>
+          </div>
+          <div class="glossary-row">
+            <div class="glossary-term">
+              Optuna penalty 注入
+              <span class="en">optuna penalty injection</span>
+            </div>
+            <div class="glossary-def">
+              思想由来の制約を Optuna 探索空間の禁止ではなく、目的関数の penalty
+              項として注入する手法。<code
+                >final_score − α · doctrine_penalty</code
+              >。Tenet iv の運用化。
+            </div>
+          </div>
+          <div class="glossary-row">
+            <div class="glossary-term">
+              Decision 層 <span class="en">decision layer</span>
+            </div>
+            <div class="glossary-def">
+              Portfolio 出力に対する執行可否の最終判定層。NO_BET
+              ハードフィルタ・思想ベース下限・Shadow 評価。本番
+              <code>decision_score_threshold = 0</code> で実質非配線。
+            </div>
+          </div>
+          <div class="glossary-row">
+            <div class="glossary-term">
+              Layer1 純粋契約 <span class="en">layer1 pure contract</span>
+            </div>
+            <div class="glossary-def">
+              Layer1
+              学習行列に市場由来列（オッズ・人気・インプライド）を直接混ぜない、という契約。<code
+                >layer1_pure=true</code
+              >
+              の禁止列リストで強制される。<strong>増やしこそすれ減らさない</strong>（§00
+              不変条件 i）。
+            </div>
+          </div>
+          <div class="glossary-row">
+            <div class="glossary-term">
+              比喩定数化禁止
+              <span class="en">no-metaphor-as-constant</span>
+            </div>
+            <div class="glossary-def">
+              「5 年生存率 78%」「P(ruin) ∝
+              exp(-2μB/σ²)」のような説話的数値をコード定数にしない規律。比喩は思想を伝える装置であって、運用の閾値ではない。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer-stamp">
+        <div>VANGUARD ・ DOCTRINE ・ VOLUME I ・ PERCEPTION</div>
+        <div>WORK / THOUGHT ／ MATERIAL FOR THE CANONICAL SPEC</div>
+        <div class="signoff">
+          <em>We carry the map, knowing that the map is not the territory.</em>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

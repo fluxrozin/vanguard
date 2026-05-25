@@ -51,6 +51,7 @@
 11. UI 仕様: `docs/spec/webui-guide.md`
 12. 履歴参照: `docs/history/results-history.md`
 13. 詳細証跡: `docs/analysis/evidence/`
+14. 当面の作業計画: `work/plan/doctrine-integration-plan.md`（思想体系統合計画書・12 週ロードマップ。完走後は `docs/history/` にアーカイブ）
 
 ## 4. 移行中ドキュメントの扱い
 
