@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from vanguard.analysis.zone import compute_rank_ratio, zone_of
+from vanguard.analysis.zone import compute_rank_ratio, resolve_rank_ratio, zone_of
 
 
 class TestComputeRankRatio:
@@ -39,3 +39,20 @@ class TestComputeRankRatio:
     def test_invalid_popularity_high(self) -> None:
         with pytest.raises(ValueError, match="popularity"):
             compute_rank_ratio(11, 10)
+
+
+class TestResolveRankRatio:
+    def test_clamps_high_popularity(self) -> None:
+        ratio, zone = resolve_rank_ratio(99, 10)
+        assert ratio == pytest.approx(1.0)
+        assert zone == "C"
+
+    def test_clamps_zero_popularity(self) -> None:
+        ratio, zone = resolve_rank_ratio(0, 10)
+        assert ratio == pytest.approx(0.1)
+        assert zone == "A"
+
+    def test_nan_popularity_defaults_to_zone_c(self) -> None:
+        ratio, zone = resolve_rank_ratio(float("nan"), 10)
+        assert ratio == pytest.approx(1.0)
+        assert zone == "C"

@@ -13,7 +13,7 @@
 | P1    | ¼ Kelly 本番活性化                        | 🟡     | 運用 | W1         | —      | `docs/analysis/evidence/doctrine_integration_P1_*.md`                     |
 | P2    | Zone Doctrine（rank_ratio）薄い導入       | 🟡     | モデル | W1         | —      | `docs/analysis/evidence/doctrine_integration_P2_*.md`                     |
 | P3    | signed KL × Zone 6 マスの Portfolio 注入  | ⚪     | —    | W5         | —      | `docs/analysis/evidence/doctrine_integration_P3_*.md`                     |
-| P4    | Optuna penalty 注入（doctrine_penalty）   | 🟡     | Optuna | W2         | —      | `docs/analysis/evidence/doctrine_integration_P4_*.md`                     |
+| P4    | Optuna penalty 注入（doctrine_penalty）   | 🟡     | Optuna | W2         | —      | [P4 Soft W0](../../docs/analysis/evidence/doctrine_integration_P4_soft_20260525.md) |
 | P5    | Decision 層段階配線                       | ⚪     | —    | W11        | —      | `docs/analysis/evidence/doctrine_integration_P5_*.md`                     |
 | P6    | race_type 5 分類と三段スコープ            | ⚪     | —    | W6         | —      | `docs/analysis/evidence/doctrine_integration_P6_*.md`                     |
 | P7    | 連敗停止の自動化（auto-halt triggers）    | 🟡     | 運用 | W1         | —      | `docs/analysis/evidence/doctrine_integration_P7_*.md`                     |
@@ -35,6 +35,9 @@
 - [x] P2 着手判定（Plan §5.2 / runbook §2.2）— zone 列付与・PortfolioParams 拡張完了
 - [ ] P3 着手判定（Plan §5.3 / runbook §3.2、要 P2 完了）
 - [x] P4 着手判定（Plan §5.4 / runbook §4.2）— Baseline `_doctrine_penalty` 実装完了
+- [x] P4 W0 Soft Optuna 50 trials 完走 — [evidence](../../docs/analysis/evidence/doctrine_integration_P4_soft_20260525.md)（best=α=0.0）
+- [x] W1 層 A 週次運用手順確認 — [evidence](../../docs/analysis/evidence/doctrine_integration_W1_ops_readiness_20260525.md)
+- [x] P4 W0/W1 運用方針（Baseline α=0.0 固定）— [evidence](../../docs/analysis/evidence/doctrine_integration_P4_policy_council_20260525.md)
 - [ ] P5 着手判定（Plan §5.5 / runbook §5.2、要 P3 完了）
 - [ ] P6 着手判定（Plan §5.6 / runbook §6.2）
 - [x] P7 着手判定（Plan §5.7 / runbook §7.2、P1 と同一 PR セット）— auto_halt.py + run_weekly_pipeline 配線完了
@@ -65,9 +68,9 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 | 中期     | w10〜w13 | P1 Shadow 連続4週・P7 precheck |
 | 後期     | 直近完了週帯 | 全 Phase のレジーム外挿 |
 
-- [ ] Plan §4.7 の 2 層（層 A / 層 B）の役割分離を理解した
-- [ ] 層 B replay で本番 `progress.json` を上書きしない手順を確認した（runbook §0.8.2）
-- [ ] Gate 1 前: 3 ストラタの rehearsal evidence を起票した（`*_rehearsal_<yyyymmdd>.md`）
+- [x] Plan §4.7 の 2 層（層 A / 層 B）の役割分離を理解した
+- [x] 層 B replay で本番 `progress.json` を上書きしない手順を確認した（runbook §0.8.2）
+- [x] Gate 1 前: 3 ストラタの rehearsal evidence を起票した（[evidence](../../docs/analysis/evidence/doctrine_integration_gate1_rehearsal_20260525.md)）
 - [ ] Gate 2 前: P3 / P6 関連ストラタの rehearsal evidence を起票した
 - [ ] Gate 3 前: P8 / P5 関連ストラタの rehearsal evidence を起票した
 - [ ] Gate 4 前: P5 Stage 2 / P14 関連ストラタの rehearsal evidence を起票した
@@ -90,11 +93,11 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
   - [ ] `roi_proxy_corrected ≥ 1.00`
   - [ ] `max_drawdown ≥ -0.20`（複合は -0.30）
   - [ ] `n_bets ≥ 150`
-- [ ] P7: auto-halt の 4 トリガがすべて Shadow で正しく発火・非発火を判定できることを確認
-- [ ] P7: `docs/guide/operations-guide.md` に復帰手順（合議のみ）が正本化された
-- [ ] P2: `zone_filter_enabled=False` のままで Layer1 OOF Brier が完全一致
-- [ ] P2: `configs/layer1_pure/banned_feature_columns.json` に `rank_ratio` が追加された
-- [ ] P4 Soft: Shadow 4 週で採用ゲート PASS、Baseline 比で ROI 差分 ±2% 以内
+- [x] P7: auto-halt の 4 トリガがすべて Shadow で正しく発火・非発火を判定できることを確認 — [evidence](../../docs/analysis/evidence/doctrine_integration_P7_auto_halt_rehearsal_20260525.md)（層 B 12 週 prod/shadow + ユニットテスト）
+- [x] P7: `docs/guide/operations-guide.md` に復帰手順（合議のみ）が正本化された — §4.3.4
+- [x] P2: `zone_filter_enabled=False` のままで Layer1 OOF Brier が完全一致 — [evidence](../../docs/analysis/evidence/doctrine_integration_P2_layer1_brier_20260525.md)（構造的不変 + 検証スクリプト PASS）
+- [x] P2: `configs/layer1_pure/banned_feature_columns.json` に `rank_ratio` が追加された
+- [ ] P4 Soft: Shadow 4 週で採用ゲート PASS、Baseline 比で ROI 差分 ±2% 以内 — オフライン Optuna 完走 [evidence](../../docs/analysis/evidence/doctrine_integration_P4_soft_20260525.md)（best=α=0.0。**層 A forward 4 週は未着手**）
 - [ ] P13: `doctrine_alignment` ブロックが週次レポートに 2 週以上連続で出力された
 
 #### 3.1.2 通過判定結果
@@ -191,110 +194,97 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [ ] 通過の場合: 完走レポート作成、四半期合議で次クォーター計画策定、Plan §11.3 アーカイブ手順実行
 - [ ] 不通過の場合: 中止判断、未完了 Phase を `docs/history/` に「未到達」として記録
 
-## 4. 合議事項チェックリスト（Plan §10 12 件）
+## 4. 合議事項チェックリスト（Plan §10 15 件）
 
 各合議事項について、合議実施日・結論・正本反映先を記録する。
 
+**論点整理（合議前）**: [doctrine_integration_s10_council_brief_20260525.md](../../docs/analysis/evidence/doctrine_integration_s10_council_brief_20260525.md)  
+**第 1 回合議（2026-05-25）**: [議事録](../../docs/analysis/evidence/doctrine_integration_s10_council_minutes_20260525.md)
+
 ### 4.1 #1 命名統一（Track A/B/C か Stage1/Meta/Portfolio か）
 
-- [ ] 合議実施: ⚪
-- [ ] 結論: ____________
-- [ ] 推奨: Stage1/Meta/Portfolio を採用（Plan §6.4 / runbook §0 共通規律と整合）
-- [ ] 翻訳辞書（Plan §11.4）を維持する旨を `docs/spec/glossary.md` または `docs/README.md` に転記
+- [x] 合議実施: 2026-05-25
+- [x] 結論: Vanguard 正本は Stage1/Meta/Portfolio。Track A/B/C は Doctrine 翻訳表のみ
+- [x] 翻訳辞書（Plan §11.4）を `docs/README.md` §7 に転記
 
 ### 4.2 #2 Zone 境界・signed KL の `theta_high`/`gamma`・`DOCTRINE_BOUNDS`
 
-- [ ] 合議実施: ⚪
-- [ ] 結論: ____________
-- [ ] 初期値（Vol.II 思想値）を採用するか合議で調整するかを決定
-- [ ] 四半期合議で walk-forward 集計に応じて調整するルールを `docs/guide/operations-guide.md` に正本化
+- [x] 合議実施: 2026-05-25
+- [x] 結論: 境界 0.25/0.60・DOCTRINE_BOUNDS 現行値確定。観測期 anchor 違反は警報のみ。theta/gamma は P3 まで据置
+- [x] 観測期ルールを `docs/guide/operations-guide.md` §4.3.2 に正本化
+- [x] Gate 2 前 WF 集計 evidence — [P2 zone_share WF](../../docs/analysis/evidence/doctrine_integration_P2_zone_share_wf_20260525.md)
+- [x] 四半期合議で walk-forward 集計に応じて anchor を調整 — [anchor 再合議 2026-05-25](../../docs/analysis/evidence/doctrine_integration_P2_anchor_review_20260525.md)（**現行維持**）
 
 ### 4.3 #3 bankroll 更新ルール
 
-- [ ] 合議実施: ⚪
-- [ ] 結論: ____________
-- [ ] runbook §1.6 の提案（月初・上限 50% 反映・下限 100% 反映・0.5× で fixed フォールバック）を採用するか合議で決定
-- [ ] 採用案を `docs/guide/operations-guide.md` に正本化
+- [x] 合議実施: 2026-05-25
+- [x] 結論: `operations-guide.md` §4.3.1 を bankroll 正本とする。2.0× 上限は四半期見直し
+- [x] 採用案を `docs/guide/operations-guide.md` §4.3.1 に正本化（合議確定注記追記済み）
+- [x] `bankroll_log.jsonl` 更新スクリプト — `scripts/update_kelly_bankroll.py` / `uv run task analysis:update-kelly-bankroll`
+- [x] W0 初回ログ — `artifacts/monitoring/bankroll_log.jsonl`（2026-05 bootstrap, initial=857000）
 
 ### 4.4 #4 Defense/Core/Satellite ラベル追加可否
 
-- [ ] 合議実施: ⚪
-- [ ] 結論: ____________
-- [ ] 推奨: 保留（Plan §6.4 / Optuna penalty で同等の規律が実現できるため）
+- [x] 合議実施: 2026-05-25（暫定）
+- [x] 結論: **保留**（Optuna penalty / DOCTRINE_BOUNDS で代替）
 
 ### 4.5 #5 PAT 5 方式翻訳 Pure Function の準備可否
 
-- [ ] 合議実施: ⚪
-- [ ] 結論: ____________
-- [ ] 推奨: 将来のための準備のみ可、本番接続は実発注解凍まで保留（Plan §10 #5）
+- [x] 合議実施: 2026-05-25（暫定）
+- [x] 結論: 準備のみ可。本番接続は実発注解凍まで禁止
 
 ### 4.6 #6 調教タイム系特徴量の解凍タイミング
 
-- [ ] 合議実施: ⚪
-- [ ] 結論: ____________
-- [ ] 推奨: P8 暗黙知 iii・iv は導入しない、解凍合議は `docs/guide/strategy-and-roadmap.md` の凍結項目改訂と連動
+- [x] 合議実施: 2026-05-25（暫定）
+- [x] 結論: P8 暗黙知 iii・iv は導入しない
 
 ### 4.7 #7 A2 棄却項目の再挑戦条件
 
-- [ ] 合議実施: ⚪
-- [ ] 結論: ____________
-- [ ] 推奨: P5-1 異種モデル ensemble 完了まで凍結（Plan §6.2.3）
-- [ ] 条件を `docs/spec/feature-selection-protocol.md` §6 に明確化
+- [x] 合議実施: 2026-05-25（暫定）
+- [x] 結論: P5-1 異種モデル ensemble 完了まで凍結
+- [x] 条件を `docs/spec/feature-selection-protocol.md` §6.1 に明確化
 
 ### 4.8 #8 Decision 配線の責任分界
 
-- [ ] 合議実施: ⚪
-- [ ] 結論: ____________
-- [ ] 推奨: `zone.py` / `signed_kl.py` / `plackett_luce.py` / `race_meta.py` を純粋関数モジュールとして共有、Portfolio と API の両方から import
+- [x] 合議実施: 2026-05-25（暫定）
+- [x] 結論: 純粋関数モジュール共有（`zone.py` 実装済みを前例）
 
 ### 4.9 #9 中止判定の主体
 
-- [ ] 合議実施: ⚪
-- [ ] 結論: ____________
-- [ ] 推奨: Gate 単位判定を `docs/guide/operations-guide.md` に正本化、4 ゲート全敗でロードマップ全体中止
+- [x] 合議実施: 2026-05-25
+- [x] 結論: Gate 単位三者合議。**3 Gate 連続不通過**でロードマップ中止を検討
+- [x] `docs/guide/operations-guide.md` §4.3.3 に正本化
 
 ### 4.10 #10 brier_per_zone / ece_per_zone / shap_direction_consistency の採用ゲート追加
 
-- [ ] 合議実施: ⚪
+- [ ] 合議実施: 延期（Gate 2 通過後の四半期合議）
 - [ ] 結論: ____________
-- [ ] Gate 2 通過後の四半期合議で正式採否を決定（Plan §8.2 可変条件）
 
 ### 4.11 #11 機会損失の意図的受容（受容項目 #16）の運用責任者教育
 
-- [ ] 合議実施: ⚪
+- [ ] 合議実施: 延期（四半期常設）
 - [ ] 結論: ____________
-- [ ] P12 三段トリアージ装置化と P13 doctrine_alignment レポートで「待ち」を制度化
-- [ ] 心理規律の文化的育成は四半期合議の議題に常設
 
 ### 4.12 #12 思想と数値の最終決闘での仲裁者
 
-- [ ] 合議実施: ⚪
-- [ ] 結論: ____________
-- [ ] 推奨: Hard α=0.20 で ROI が下がる場合は思想を改訂（Tenet iv に従う）、改訂手順は Plan §9
+- [x] 合議実施: 2026-05-25（暫定）
+- [x] 結論: Hard α=0.20 で ROI 低下時は思想改訂（Tenet iv）。W13 で最終確認
 
 ### 4.13 #13 現在地トレース（Plan §2.5）のレビュー頻度・記録様式
 
-- [ ] 合議実施: ⚪
+- [ ] 合議実施: 延期（2026 Q3 四半期）
 - [ ] 結論: ____________
-- [ ] 推奨: 四半期合議で `roi_proxy_corrected` / `max_drawdown` / `n_bets` / 推奨アクション（shrink / hold / expand）の 4 指標を更新
-- [ ] 証跡パス: `docs/analysis/evidence/quarter_<yyyy>q<n>_present_position.md`
-- [ ] Plan §2.5 の現在地トレース表を改訂
 
 ### 4.14 #14 P16 Operator UX 理由ラベル文言体系・上書き機能の可否
 
-- [ ] 合議実施: ⚪
-- [ ] 結論: ____________
-- [ ] 理由ラベル文言を `guardrail_reasons` キーと 1:1 対応で確定（W5 まで）
-- [ ] 上書き機能は本期では実装しない（仮に実装する場合も `override_reason` 必須化）
-- [ ] 確定したラベル文言を `docs/spec/webui-guide.md` と `frontend/src/constants/no-bet-labels.ts` に正本化
+- [x] 合議実施: 2026-05-25（暫定）
+- [x] 結論: 理由ラベル 1:1 対応。上書き機能は本期実装しない
+- [ ] W5 までに `docs/spec/webui-guide.md` / `frontend/src/constants/no-bet-labels.ts` に正本化
 
 ### 4.15 #15 DD 期間・回復時間の閾値（Plan §9.1.2）
 
-- [ ] 合議実施: ⚪
+- [ ] 合議実施: 延期（Gate 2 前 WF 集計）
 - [ ] 結論: ____________
-- [ ] 初期値: DD 期間 8 週 / 回復時間 DD 発生からの 3 倍
-- [ ] Gate 2 までの walk-forward 集計で見直しの合議を実施
-- [ ] 確定した閾値を `docs/spec/methodology-and-metrics.md` §5 評価軸と Plan §9.1.2 に正本化
 
 ### 4.16 現在地トレース履歴（四半期更新）
 
@@ -374,7 +364,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 ### 5.11 `artifacts/portfolio_opt/best_portfolio_config.toml`
 
-- [ ] P4 Soft: 新最適化結果に置換
+- [ ] P4 Soft: 新最適化結果に置換 — **見送り**（best=α=0.0、本番 v2.1 config との差分大。[P4 evidence](../../docs/analysis/evidence/doctrine_integration_P4_soft_20260525.md)）
 - [ ] P4 Firm: 新最適化結果に置換（採用時）
 - [ ] P4 Hard: 新最適化結果に置換（採用時）
 

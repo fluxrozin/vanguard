@@ -221,6 +221,20 @@ uv run python -m vanguard.analysis.backtest \
 | 下限     | `kelly_bankroll < kelly_bankroll_initial × 0.5` で `staking_mode = "fixed"` に自動フォールバック＋ halt           |
 | 記録     | `artifacts/monitoring/bankroll_log.jsonl` に月次更新ログ                                                          |
 
+```bash
+# 月初: 前月末純資金を反映（dry-run 推奨）
+uv run task analysis:update-kelly-bankroll -- \
+  --month-label 2026-05 \
+  --month-end-net-worth 900000 \
+  --dry-run
+
+# 合議・確認後にログ追記 + TOML 更新
+uv run task analysis:update-kelly-bankroll -- \
+  --month-label 2026-05 \
+  --month-end-net-worth 900000 \
+  --write-toml
+```
+
 ### 1.7 ロールバック
 
 - ¼ Kelly 後 2 週連続で `roi_proxy_corrected < 1.00` の場合、`kelly_fraction = 0.125` に戻す。

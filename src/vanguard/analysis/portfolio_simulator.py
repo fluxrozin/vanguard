@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from vanguard.analysis.metrics_utils import compute_drawdown, compute_sharpe_ratio
 from vanguard.analysis.pandas_datetime import as_normalized_timestamp
-from vanguard.analysis.zone import ZoneLabel, compute_rank_ratio, zone_of
+from vanguard.analysis.zone import ZoneLabel, resolve_rank_ratio
 
 if TYPE_CHECKING:
     from vanguard.analysis.bet_type_calibrator import BetTypeCalibrators
@@ -1071,10 +1071,9 @@ def attach_zone_columns_to_candidates(candidates: pd.DataFrame, *, n_horses: int
     rank_ratios: list[float] = []
     zones: list[ZoneLabel] = []
     for popularity in out["popularity"]:
-        pop_int = round(float(popularity))
-        ratio = compute_rank_ratio(pop_int, n_horses)
+        ratio, zone = resolve_rank_ratio(popularity, n_horses)
         rank_ratios.append(ratio)
-        zones.append(zone_of(ratio))
+        zones.append(zone)
     out["rank_ratio"] = rank_ratios
     out["zone"] = zones
     return out

@@ -286,6 +286,65 @@ uv run task analysis:check-weekly-operation-status -- \
 | 下限       | `kelly_bankroll < 初期 × 0.5` で `staking_mode = fixed` へフォールバック＋ halt |
 | 記録       | `artifacts/monitoring/bankroll_log.jsonl` に月次更新ログ                        |
 
+**合議確定（Plan §10 #3・2026-05-25）**: 上記規則を bankroll 正本とする。絶対上限 2.0× のハードキャップは四半期合議で再検討する。
+
+```bash
+uv run task analysis:update-kelly-bankroll -- --month-label YYYY-MM --month-end-net-worth <円> --dry-run
+```
+
+`--write-toml` で `configs/portfolio/budget_profile_5000_180000.toml` の `kelly_bankroll` を更新する。手順詳細は `doctrine-integration-runbook.md` §1.6。
+
+#### 4.3.2 Zone share anchor（観測期・Plan §10 #2）
+
+Gate 1〜2（`zone_filter_enabled=False`）の間は、`doctrine_alignment.zone_share_within_anchor` が `false` でも **Gate 不通過理由にしない**。週次 JSON で記録し、四半期合議で anchor 調整を検討する。
+
+| パラメータ | 合議確定値（2026-05-25） |
+| ---------- | ------------------------ |
+| Zone 境界（rank_ratio） | A≤0.25, B≤0.60, C>0.60（`zone.py`） |
+| zone_share_min/max | A:0.10–0.40, B:0.30–0.70, C:0.00–0.20 |
+| `theta_high` / `gamma` | P3 着手まで据置（0.10 / 2.0） |
+| `DOCTRINE_BOUNDS` | `portfolio_optimizer.py` 正本 |
+
+**四半期調整手順（Gate 2 前ミニ合議 2026-05-25 確定）**:
+
+1. `uv run task analysis:summarize-doctrine-zone-share` で walk-forward 集計 JSON を更新する
+2. 標準レンジ（w06–w14 prod）で anchor 内週数を確認する（2026-05-25 時点: 9 週中 6 週内）
+3. 三者合議で ±0.05 単位の調整要否を決める。**単独週の边际超過（例: B=0.704）だけでは調整しない**
+4. 決議は `docs/analysis/evidence/doctrine_integration_P2_anchor_review_<yyyymmdd>.md` に起票する
+5. Gate 1〜2 観測期は anchor 外れを Gate 不通過理由にしない（警報のみ）
+
+**2026-05-25 決議**: anchor **現行維持** — [anchor 再合議 evidence](../analysis/evidence/doctrine_integration_P2_anchor_review_20260525.md)
+
+#### 4.3.3 Doctrine Integration Gate 中止規約（Plan §10 #9）
+
+| 項目 | 規則 |
+| ---- | ---- |
+| 判定者 | 各 Gate ごとに運用・モデル・思想の三者合議 |
+| 中止検討 | **3 Gate 連続不通過**で 16 週ロードマップ全体の中止を検討する |
+| 証跡 | 不通過 Gate ごとに `docs/analysis/evidence/doctrine_integration_gate<N>_fail_<yyyymmdd>.md` |
+| 層 B replay | 過去週リハーサルの PASS/FAIL は Gate 代替にならない（Plan §4.7） |
+
+合議議事録: `docs/analysis/evidence/doctrine_integration_s10_council_minutes_20260525.md`
+
+#### 4.3.4 auto-halt 復帰手順（Plan §5.7.2）
+
+`staking_mode = halt` または auto-halt 発火後の復帰は **四半期合議（運用・モデル・思想の三者）のみ** で行う。個人判断での TOML 復帰は禁止する。
+
+| 手順 | 内容 |
+| ---- | ---- |
+| 1. 記録 | 発火週の `*_auto_halt_precheck.json` と週次レポートを保存する |
+| 2. 原因分析 | 発火トリガ（4 halt / 1 warn）と当週 ROI・DD・連敗を突合する |
+| 3. 是正 | モデル drift・補正係数・Portfolio 設定のいずれかを特定し、是正案を文書化する |
+| 4. 合議 | 三者合議で「復帰可 / 継続 halt / 縮小運用」のいずれかを決議する |
+| 5. 復帰実行 | 合議可決時のみ `staking_mode` を TOML で更新する（`fixed` または Shadow Kelly 再開） |
+| 6. 証跡 | 決議と実行を `docs/analysis/evidence/doctrine_integration_P7_recovery_<yyyymmdd>.md` に起票する |
+
+**warn（`weekly_roi_below_0_7`）**: 購入継続可。週次レポートで監視し、2 週連続 warn で合議を招集する。
+
+**bankroll 下限連動**: `kelly_bankroll < 初期 × 0.5` の場合は §4.3.1 に従い `staking_mode = fixed` へフォールバックし、bankroll 復帰と合議復帰を同時に記録する。
+
+層 B 確認 evidence: [P7 auto-halt rehearsal](../analysis/evidence/doctrine_integration_P7_auto_halt_rehearsal_20260525.md)
+
 ### 4.4 ローリング安定性モニタ（soft monitor）
 
 8 週ローリング hard gate（全窓 pass 必須）は撤回し、soft monitor を `progress.json` へ出力する。
