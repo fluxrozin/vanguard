@@ -63,7 +63,7 @@ class GradeSpecialConfig(BaseModel):
     grade_budget_ratio_per_day: float = 0.0
 
 
-StakingMode = Literal["fixed", "fractional_kelly"]
+StakingMode = Literal["fixed", "fractional_kelly", "halt"]
 
 
 def _default_liquidity_pool_sizes_by_bet_type() -> dict[BetType, int]:
@@ -1061,6 +1061,8 @@ def _compute_kelly_bet_amount(p_hit: float, odds_adj: float, *, params: Portfoli
 def _select_tickets(race_candidates: pd.DataFrame, params: PortfolioParams) -> pd.DataFrame:
     if race_candidates.empty:
         return race_candidates
+    if params.staking_mode == "halt":
+        return race_candidates.iloc[0:0].copy()
     weights = _normalize_weights(params)
     selected_chunks: list[pd.DataFrame] = []
     for bet_type, type_df in race_candidates.groupby("bet_type", sort=False):

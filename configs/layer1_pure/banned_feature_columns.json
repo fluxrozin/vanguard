@@ -4,6 +4,7 @@
     "popularity",
     "implied_prob",
     "odds_rank_ratio",
+    "rank_ratio",
     "ability_vs_market",
     "extra_eval_vs_market",
     "extra_eval_x_odds_rank",

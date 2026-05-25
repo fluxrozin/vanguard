@@ -625,6 +625,8 @@ def _compute_kelly_bet_amount(p_hit: float, odds_adj: float, *, params: Portfoli
 
 def _compute_bet_amount(odds_adj: float, *, params: PortfolioParams, p_hit: float | None = None) -> int:
     """購入額を算出する(portfolio_simulator と同一ロジック, 100円単位に丸め)."""
+    if params.staking_mode == "halt":
+        return 0
     if params.staking_mode == "fractional_kelly" and p_hit is not None:
         return _compute_kelly_bet_amount(p_hit, odds_adj, params=params)
     base = params.fixed_bet_amount
