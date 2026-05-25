@@ -73,7 +73,7 @@
 - [ ] P14 着手判定（Plan §5.14 / runbook §14.2）
 - [x] P16 着手判定（Plan §5.16 / runbook §16.2、要 §10 #14 ラベル文言確定）— Stage 0–1 既完了 [evidence](../../docs/analysis/evidence/doctrine_integration_P16_stage0_labels_20260525.md)（v2.3 で Stage 2–4 は P17 へ移管）
 - [x] **P17 着手判定（Plan §5.17 / runbook §17.2 / §10 #18・v2.3 改訂）** — 2026-05-25 可決 — [pack](../../docs/analysis/evidence/doctrine_integration_P17_kickoff_pack_20260525.md) / [議事録](../../docs/analysis/evidence/doctrine_integration_P17_kickoff_minutes_20260525.md)
-- [ ] **P17 Stage 0b 設計凍結合議**（Plan §5.17 / §10 #18） — W4 (A2) までに PRO/PLAY フロー・影響プレビュー UX・理由ラベル UI・shrink 表示・`single_race_opt` 廃止方針・統計連続性方針を凍結 PR で承認 — [草案 pack](../../docs/analysis/evidence/doctrine_integration_P17_stage0b_council_pack_20260526.md) 起票済・合議待ち
+- [x] **P17 Stage 0b 設計凍結合議**（Plan §5.17 / §10 #18） — 2026-05-26 可決 — [minutes](../../docs/analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md) / [pack](../../docs/analysis/evidence/doctrine_integration_P17_stage0b_council_pack_20260526.md) / [§9 Frozen](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b)
 - [ ] **W13 緊急合議 #18**（Stage 2 遅延時のみ） — スコープ縮小（PRO mode 全画面 + PLAY セッション宣言のみ）か Gate 4 通過判定保留・次クォーター持ち越しかを決定
 
 ### 2.1 3 制約 PASS セルフチェック共通（Plan §4.6 / runbook §0.6）
@@ -467,7 +467,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] P16 Stage 0: 理由ラベル文言体系を確定（合議事項 #14 と連動）— [evidence](../../docs/analysis/evidence/doctrine_integration_P16_stage0_labels_20260525.md)
 - [x] P16 Stage 1: API `no_bet_reason_code` 拡張 + portfolio マッピング — `portfolio_no_bet_reason.py` / `prediction.py`（OpenAPI 同期は PR 前に `api:export-openapi`）
 - [x] **P17 Stage 0a 画面棚卸し**: 既存 UI 全画面の機能列挙・データ要件・遷移図を `webui-guide.md` v3.0 Draft の付録「現行 UI 棚卸し」節に追記 — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage0a_inventory_20260526.md)（§8.1–§8.5）
-- [ ] **P17 Stage 0b 設計凍結**: PRO/PLAY 2 vessel・影響プレビュー UX・理由ラベル UI・shrink フェーズ表示・`single_race_opt` 廃止方針・統計連続性方針を v3.0 Draft に統合（Vol.VI §04 / §06–§08 + Vol.V §06-a の統合転写）— **草案 PR 起票済** [§9](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b) / [draft](../../docs/analysis/evidence/doctrine_integration_P17_stage0b_freeze_draft_20260526.md) / [pack](../../docs/analysis/evidence/doctrine_integration_P17_stage0b_council_pack_20260526.md)（**三者合議承認待ち**）
+- [x] **P17 Stage 0b 設計凍結**: PRO/PLAY 2 vessel・影響プレビュー UX・理由ラベル UI・shrink フェーズ表示・`single_race_opt` 廃止方針・統計連続性方針を v3.0 Draft に統合 — [§9 Frozen](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b) / [minutes](../../docs/analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)
 - [ ] **P17 Stage 4 リリース**: `webui-guide.md` v3.0 Stable 格上げ（旧 §3.4 / Operator UX 節を v3.0 に統合済みで吸収）
 - [ ] **`webui-guide.md` 注記**: 既存 UI 凍結・`single_race_opt` 廃止予告（v2.3 改訂直後に追記、本書 `webui_freeze` TODO で実施）
 

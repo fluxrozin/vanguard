@@ -26,6 +26,7 @@ Plan §5.17 Stage 0b（W3–W4 / 加速 A2）の**合議前草案**である。P
 ## 完了判定（合議後に更新）
 
 - [x] 凍結草案 PR 起票（webui-guide §9）
-- [ ] 三者合議承認
-- [ ] webui-guide §9 Status → **Frozen**
-- [ ] checklist §5.13 Stage 0b `[x]`
+- [x] 三者合議承認 — [minutes](./doctrine_integration_P17_stage0b_council_minutes_20260526.md)
+- [x] webui-guide §9 Status → **Frozen**
+- [x] checklist §5.13 Stage 0b `[x]`
+- [ ] Stage 1 起票（`session_mode`・mutation preview API）

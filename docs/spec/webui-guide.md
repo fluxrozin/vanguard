@@ -432,7 +432,7 @@ layout.tsx
 
 ## 9. v3.0 Draft — 設計凍結（P17 Stage 0b）
 
-Status: **Draft（合議前）**（2026-05-26 起票。A2 / W4 三者合議 §10 #18 で凍結 PR を承認する）。
+Status: **Frozen**（2026-05-26 三者合議可決 — [minutes](../analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)）。
 
 正本 evidence: [`doctrine_integration_P17_stage0b_freeze_draft_20260526.md`](../analysis/evidence/doctrine_integration_P17_stage0b_freeze_draft_20260526.md)
 
@@ -538,4 +538,4 @@ PRO 1 レースの「戦術プリセット」（保守/標準/…）は **UI ラ
 | P17-0b-4 | §9.5 廃止             | Stage 4 で 410 + legacy スナップショット     |
 | P17-0b-5 | §9.6 統計             | 新 PRO 起点リセット。Gate 4 は体制確立まで   |
 
-**合議後**: 本節 Status を **Frozen** に格上げし、checklist §5.13 の Stage 0b を `[x]` にする。
+**合議後**: 本節 Status を **Frozen** に格上げし、checklist §5.13 の Stage 0b を `[x]` にする。→ **2026-05-26 可決済**（[minutes](../analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)）
