@@ -38,6 +38,40 @@
 - API エラー時はユーザー向けメッセージと再試行導線を表示する
 - モデル未配置時はフォールバック挙動を明示する
 
+### 3.4 Operator UX Doctrine（P16 Stage 0・Draft）
+
+Vol.V §06-a の転写。Status: **Draft**（Stage 4 本番固定後に Stable へ格上げ）。
+
+#### 3.4.1 設計原則
+
+- **数式は隠してよい、理由は隠してはならない**: EV 値・Kelly 比率・MILP 制約値などの内部数値は UI に出さない。種別ラベル（例: 「期待値ゲート未達」）は必ず出す。
+- **戦術の見た目・戦略の中身**: `single_race_opt` の見た目を保ち、全体最適制約はバックグラウンドで適用する。
+- **上書き機能**: 本期は実装しない（Plan §10 #14）。将来実装する場合も `override_reason` 記録を必須とする。
+
+#### 3.4.2 3 層 UX
+
+| Layer    | ユーザーへの表現                                |
+| -------- | ----------------------------------------------- |
+| LAYER 01 | 単体レースの BET / NO_BET と理由ラベルのみ      |
+| LAYER 02 | EV ゲート・予算・ガードレールは非表示で自動適用 |
+| LAYER 03 | 理由種別ラベルのみ返却（数値詳細なし）          |
+
+#### 3.4.3 理由ラベル正本
+
+| 出力源                                           | 正本                                                                | Frontend                                     |
+| ------------------------------------------------ | ------------------------------------------------------------------- | -------------------------------------------- |
+| API `no_bet_reason_code` / `no_bet_reason_label` | `src/vanguard/models/prediction.py`                                 | API 応答を優先                               |
+| `guardrail_reasons`（日次・パイプ区切り）        | `frontend/src/constants/no-bet-labels.ts` `GUARDRAIL_REASON_LABELS` | Stage 2 で Badge 表示                        |
+| 週次 rollback / no_bet reason                    | 同上 `ROLLBACK_REASON_LABELS`                                       | `/monitoring` shrink インジケータ（Stage 2） |
+| Portfolio 内部 reason                            | 同上 `PORTFOLIO_NO_BET_REASON_LABELS`                               | race_decision 監査用                         |
+
+対応表の evidence: `docs/analysis/evidence/doctrine_integration_P16_stage0_labels_20260525.md`
+
+#### 3.4.4 shrink フェーズ表示（Stage 2 予定）
+
+- dashboard ヘッダに「通常運用 / 縮退中」のフェーズ名のみ表示する（数値は出さない）
+- 入力: 週次 JSON の `recommended_action` / `rollback_reason`（`GET /api/monitoring/weekly/*`）
+
 ## 4. API 連携仕様
 
 ### 4.1 主要エンドポイント

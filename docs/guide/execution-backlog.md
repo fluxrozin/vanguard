@@ -3,6 +3,7 @@
 ## 目次
 
 - [今週の優先タスク](#今週の優先タスク)
+- [Doctrine Integration 週次キュー（W1–W4）](#doctrine-integration-週次キューw1w4)
 - [実行コマンド](#実行コマンド)
 - [完了条件](#完了条件)
 - [残課題](#残課題)
@@ -11,6 +12,8 @@
 ---
 
 ## 今週の優先タスク
+
+**Doctrine Integration（2026-05-25）**: W0 完了。層 A は **2026-06-01（W1）** から。週次タスクの正本は下記 [Doctrine Integration 週次キュー](#doctrine-integration-週次キューw1w4)。PR ブランチ `feat/doctrine-P1-quarter-kelly-shadow` は **push 要 Git 認証**（リモート PR は手動または `gh` 導入後）。
 
 本書は実行順と完了条件の正本とする。背景方針は `docs/guide/strategy-and-roadmap.md`、運用手順の詳細は `docs/guide/operations-guide.md` を参照すること。**Layer1 純粋レーン**（Meta/Decision 境界・`layer1_pure`・禁止列 JSON・棚卸し手順）の正本は [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md)（補助: `scripts/dump_layer1_feature_inventory.py`（`uv run task analysis:dump-layer1-feature-inventory`、`--layer1-pure` で学習列に揃える）、既定禁止リスト・テンプレ `configs/layer1_pure/banned_feature_columns*.json`、参照 TOML `configs/backtest/layer1_pure_lane_reference.toml`、Decision 行スキーマ・v0 ビルド `src/vanguard/analysis/decision_contract.py` / `decision_dataset.py`（`uv run task analysis:build-decision-dataset-schema`、`scripts/build_decision_dataset.py --predictions-path ... --output-path ... [--join-odds-snapshot t6] [--include-v0-1-extras]`）、学習スタブ `decision_stub_train.py`（`uv run task analysis:train-decision-stub -- --dataset-path ... [--feature-set v0_1]`）・LightGBM `decision_train.py`（`uv run task analysis:train-decision-lgbm -- --dataset-path ... [--feature-set v0_1]`）・Shadow スコア `decision_scorer`（`uv run task analysis:score-decision-predictions -- --predictions-path ... --model-path ... --output-path ...`））。
 
@@ -315,6 +318,72 @@ P0-A 実施記録（2026w14・2026w15）と 2026w14 運用フォロー記録は�
 
 - **3 脚（LGBM+XGB+Cat）**: Stage A/B 完走（2026-04-16〜17）。脚数切り分け実験で **logloss は脚数によらず不変**（0.2055〜0.2057）。**棚上げ**。再開条件: 新特徴・新モデル追加時（[`ensemble_leg_isolation_plan_20260419.md`](../analysis/evidence/ensemble_leg_isolation_plan_20260419.md) §9–§10）
 - **P5-1（異種モデルアンサンブル）**: GBDT 族の多様性不足を踏まえ、異なる帰納バイアスのモデルで OOF スタッキングを研究。PyTorch 導入済み。正本: `future-work-track.md` §8・**§8.5**。**完了**: b3 正本再実行・`ensemble_diverse_meta_c` 感度・Phase B **単系脚 b3→b2→b1** 実走と集計（[`p51_phase_b_run_order_and_toml_index_20260419.md`](../analysis/evidence/p51_phase_b_run_order_and_toml_index_20260419.md) §5・2026-04-21）、[`future-work-track.md` §8.6](../spec/future-work-track.md)。**次（詳細計画）**: [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md) — **主軸は特徴・本番近似メタ（ワークストリーム A）**、P5-1 は仮説付き限定実験・任意 **b4**（事前ゲートあり）。**ワークストリーム B1（D2 の Ridge / ET 単脚切除）**: **2026-04-21 実走完了**（[`p51_b1_d2_leg_removal_ablation_20260421.md`](../analysis/evidence/p51_b1_d2_leg_removal_ablation_20260421.md) §6–§7）。**B2（D2 の meta_c 0.5/0.1）**: 同日実走完了（[`p51_b2_d2_meta_c_sensitivity_20260421.md`](../analysis/evidence/p51_b2_d2_meta_c_sensitivity_20260421.md)）。**B3（D2 の ridge_c 0.5/2.0）**: 同日実走完了（[`p51_b3_d2_ridge_c_sensitivity_20260421.md`](../analysis/evidence/p51_b3_d2_ridge_c_sensitivity_20260421.md)）。**b4 全科**（[`diverse_b4_ridge_et_mlp_all_phase_b.toml`](../../configs/backtest/diverse_ensemble/diverse_b4_ridge_et_mlp_all_phase_b.toml)）: 事前ゲート・起動記録 [`p51_b4_run_gate_and_launch_20260421.md`](../analysis/evidence/p51_b4_run_gate_and_launch_20260421.md)（2026-04-21 `profitability_runner` 起動・**長時間**・完了後に同証跡 §5 へ `run_dir` 等を追記）。Phase A 対照は [`p51_sequential_d2_c02_and_config_20260419.md`](../analysis/evidence/p51_sequential_d2_c02_and_config_20260419.md)。**T6-10 ペア脚（LGBM + 単一異種）**: 計画 [`p51_pairwise_leg_screening_plan_20260422.md`](../analysis/evidence/p51_pairwise_leg_screening_plan_20260422.md)。**2026-04-23** — TOML 3 本・優先度順 1〜3（ridge / extra_trees / mlp）実走・順 4〜6 打ち切り: [`p51_t6_10_pair_leg_screening_runs_20260423.md`](../analysis/evidence/p51_t6_10_pair_leg_screening_runs_20260423.md)
+
+---
+
+## Doctrine Integration 週次キュー（W1–W4）
+
+**正本**: [`work/plan/doctrine-integration-plan.md`](../../work/plan/doctrine-integration-plan.md) §7.2、[`doctrine-integration-runbook.md`](../../work/plan/doctrine-integration-runbook.md)、[`doctrine-integration-checklist.md`](../../work/plan/doctrine-integration-checklist.md)
+
+**起算**: W1 = **2026-06-01**（月）。Gate 1 合議 = **W4（2026-06-22 週）**。
+
+### 毎週の推奨実行順（層 A）
+
+1. **本番週次** — `configs/portfolio/budget_profile_5000_180000.toml`（`staking_mode=fixed`）
+2. **Shadow Kelly** — `budget_profile_5000_180000_shadow_kelly_full.toml` + `--variant-label shadow_kelly_full`
+3. **P1 差分 JSON** — `scripts/run_shadow_kelly.sh` または `compare_shadow_kelly_week.py`
+4. **auto-halt / P13** — `YYYYwWW_auto_halt_precheck.json` と週次 JSON 内 `doctrine_alignment`
+5. **zone_share**（W1–W2）— `uv run task analysis:summarize-doctrine-zone-share`（観測専用）
+
+**禁止**: 層 B replay で本番 `progress.json` を上書きしない（runbook §0.8.2）。
+
+### W1–W4 タスク分解
+
+| 週     | 日付目安     | Phase / ゲート                | 必須作業                                           | 完了条件                          | 消化 |
+| ------ | ------------ | ----------------------------- | -------------------------------------------------- | --------------------------------- | ---- |
+| **W1** | 2026-06-01〜 | P1 Shadow 開始 / P7 / P2 観測 | prod + shadow 週次・P13 初回・zone_share 出力      | Shadow ROI が prod ±5% 内（記録） | [ ]  |
+| **W2** | 2026-06-08〜 | P4 Baseline 確認              | 週次継続・P4 forward は **α=0.0 記録のみ**         | Optuna Baseline ±2% 内（層 B 済） | [ ]  |
+| **W3** | 2026-06-15〜 | P1 半移行準備                 | Shadow 4 週集計・⅛ Kelly 合議                      | 採用ゲート 4 週 PASS 判定         | [ ]  |
+| **W4** | 2026-06-22〜 | **Gate 1** / P13 本番化       | 三者合議・P1 ⅛ Kelly 可否・doctrine_alignment 2 週 | Gate 1 checklist §3.1 PASS        | [ ]  |
+
+### 週次コマンド（プレースホルダ `YYYYwWW`）
+
+```bash
+# 1. 本番
+uv run task analysis:run-weekly-pipeline -- \
+  --week-label YYYYwWW \
+  --run-config-path configs/meta_model_runner/production.toml \
+  --portfolio-config-path configs/portfolio/budget_profile_5000_180000.toml
+
+# 2. Shadow Kelly
+uv run task analysis:run-weekly-pipeline -- \
+  --week-label YYYYwWW \
+  --run-config-path configs/meta_model_runner/production.toml \
+  --portfolio-config-path configs/portfolio/budget_profile_5000_180000_shadow_kelly_full.toml \
+  --variant-label shadow_kelly_full
+
+# 3. 差分
+bash scripts/run_shadow_kelly.sh $(date +%Y%m%d) YYYYwWW
+```
+
+詳細: [doctrine_integration_W1_ops_readiness_20260525.md](../analysis/evidence/doctrine_integration_W1_ops_readiness_20260525.md)
+
+### PR / ブランチ
+
+| 項目         | 状態                                                                        |
+| ------------ | --------------------------------------------------------------------------- |
+| ブランチ     | `feat/doctrine-P1-quarter-kelly-shadow`                                     |
+| 最新コミット | W0 完了（Gate1 リハーサル・§10 正本・P4 Soft）                              |
+| push / PR    | ⏳ Git 認証要（`git push -u origin feat/doctrine-P1-quarter-kelly-shadow`） |
+
+### 関連 evidence（W0 完了分）
+
+- Gate 1 リハーサル: [doctrine_integration_gate1_rehearsal_20260525.md](../analysis/evidence/doctrine_integration_gate1_rehearsal_20260525.md)
+- P4 方針（Baseline 固定）: [doctrine_integration_P4_policy_council_20260525.md](../analysis/evidence/doctrine_integration_P4_policy_council_20260525.md)
+- §10 延期日程: [doctrine_integration_s10_deferred_council_schedule_20260525.md](../analysis/evidence/doctrine_integration_s10_deferred_council_schedule_20260525.md)
+- P16 Stage 0 ラベル: [doctrine_integration_P16_stage0_labels_20260525.md](../analysis/evidence/doctrine_integration_P16_stage0_labels_20260525.md)
+
+---
 
 ## 実行コマンド
 
