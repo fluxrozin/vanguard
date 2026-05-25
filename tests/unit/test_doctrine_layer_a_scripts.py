@@ -7,9 +7,15 @@ from pathlib import Path
 
 import pandas as pd
 from scripts.build_doctrine_shadow_weekly_json import build_shadow_weekly_json, metrics_from_portfolio_bets
-from scripts.check_doctrine_gate1_forward import adoption_gate_pass, p1_shadow_pass, summarize_gate1_forward
 from scripts.check_doctrine_w1_preflight import run_preflight
+from scripts.export_doctrine_gate1_forward_evidence import render_gate1_forward_evidence
 
+from vanguard.analysis.doctrine_gate1_forward import (
+    adoption_gate_pass,
+    p1_shadow_pass,
+    summarize_gate1_forward,
+    zone_share_within_anchor,
+)
 from vanguard.analysis.doctrine_layer_a_config import DOCTRINE_FORWARD_WEEKS
 
 
@@ -76,3 +82,43 @@ def test_summarize_gate1_forward_empty_dir(tmp_path: Path) -> None:
 def test_preflight_includes_forward_week_map() -> None:
     payload = run_preflight(output_json=None)
     assert payload["w1_first_forward_week"] == DOCTRINE_FORWARD_WEEKS["W1"]
+
+
+def test_zone_share_within_anchor() -> None:
+    assert zone_share_within_anchor({"A": 0.20, "B": 0.50, "C": 0.10})
+    assert not zone_share_within_anchor({"A": 0.05, "B": 0.50, "C": 0.10})
+
+
+def test_summarize_gate1_forward_includes_zone_share(tmp_path: Path) -> None:
+    week_label = DOCTRINE_FORWARD_WEEKS["W1"]
+    (tmp_path / f"{week_label}.json").write_text(
+        json.dumps(
+            {
+                "week_label": week_label,
+                "roi_proxy_corrected": 1.05,
+                "max_drawdown": -0.05,
+                "n_bets": 200,
+                "doctrine_alignment": {"zone_share": {"A": 0.2, "B": 0.6, "C": 0.2}},
+                "zone_share": {"A": 0.2, "B": 0.6, "C": 0.2},
+            }
+        ),
+        encoding="utf-8",
+    )
+    payload = summarize_gate1_forward(mvp_dir=tmp_path)
+    assert payload["summary"]["zone_share_forward_weeks"] == 1
+    assert payload["zone_share_forward"]["summary"]["within_anchor_weeks"] == 1
+
+
+def test_render_gate1_forward_evidence_contains_week_map() -> None:
+    weeks = [{"week_label": label, "prod_weekly_exists": False} for label in DOCTRINE_FORWARD_WEEKS.values()]
+    markdown = render_gate1_forward_evidence(
+        payload={
+            "doctrine_forward_weeks": DOCTRINE_FORWARD_WEEKS,
+            "weeks": weeks,
+            "zone_share_forward": {"summary": {}},
+            "summary": {"gate1_layer_a_started": False},
+        },
+        generated_at="2026-05-25T00:00:00+00:00",
+    )
+    assert "2026w23" in markdown
+    assert "層 A forward" in markdown

@@ -40,6 +40,7 @@ def run_preflight(*, output_json: Path | None = None) -> dict[str, object]:
         Path("scripts/run_doctrine_layer_a_weekly.py"),
         Path("scripts/build_doctrine_shadow_weekly_json.py"),
         Path("scripts/check_doctrine_gate1_forward.py"),
+        Path("scripts/export_doctrine_gate1_forward_evidence.py"),
     )
     for script in script_paths:
         ok = script.is_file()
