@@ -1,0 +1,726 @@
+{
+  "rehearsal_id": "20260525",
+  "generated_at": "2026-05-25T08:13:31.300534+00:00",
+  "layer": "B",
+  "prod_portfolio_toml": "configs/portfolio/budget_profile_5000_180000.toml",
+  "shadow_portfolio_toml": "configs/portfolio/budget_profile_5000_180000_shadow_kelly_full.toml",
+  "variants": {
+    "prod": "rehearsal_20260525_prod",
+    "shadow": "rehearsal_20260525_shadow_kelly"
+  },
+  "strata": {
+    "early": {
+      "week_labels": [
+        "2026w06",
+        "2026w07",
+        "2026w08"
+      ],
+      "weeks": [
+        {
+          "week_label": "2026w06",
+          "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260522-011552/run_meta.json",
+          "prod": {
+            "week_label": "2026w06",
+            "variant": "rehearsal_20260525_prod",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260522-011552/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w06_rehearsal_20260525_prod_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w06_rehearsal_20260525_prod_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w06_rehearsal_20260525_prod_portfolio_bets.csv",
+            "n_bets": 36,
+            "total_bet": 59000.0,
+            "zone_share": {
+              "A": 0.211864406779661,
+              "B": 0.5508474576271186,
+              "C": 0.23728813559322035
+            },
+            "auto_halt_status": "active",
+            "error": null
+          },
+          "shadow": {
+            "week_label": "2026w06",
+            "variant": "rehearsal_20260525_shadow_kelly",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260522-011552/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w06_rehearsal_20260525_shadow_kelly_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w06_rehearsal_20260525_shadow_kelly_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w06_rehearsal_20260525_shadow_kelly_portfolio_bets.csv",
+            "n_bets": 36,
+            "total_bet": 59000.0,
+            "zone_share": {
+              "A": 0.211864406779661,
+              "B": 0.5508474576271186,
+              "C": 0.23728813559322035
+            },
+            "auto_halt_status": "active",
+            "error": null
+          },
+          "status": "PASS",
+          "staking_mode_shadow_diff": {
+            "prod": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 36
+            },
+            "kelly_full": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 36
+            },
+            "roi_proxy_diff_pct": 0.0,
+            "max_drawdown_diff": 0.0,
+            "n_bets_diff_pct": 0.0
+          }
+        },
+        {
+          "week_label": "2026w07",
+          "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260522-011552/run_meta.json",
+          "prod": {
+            "week_label": "2026w07",
+            "variant": "rehearsal_20260525_prod",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260522-011552/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w07_rehearsal_20260525_prod_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w07_rehearsal_20260525_prod_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w07_rehearsal_20260525_prod_portfolio_bets.csv",
+            "n_bets": 95,
+            "total_bet": 160900.0,
+            "zone_share": {
+              "A": 0.22249844623990056,
+              "B": 0.6532007458048478,
+              "C": 0.12430080795525171
+            },
+            "auto_halt_status": "active",
+            "error": null
+          },
+          "shadow": {
+            "week_label": "2026w07",
+            "variant": "rehearsal_20260525_shadow_kelly",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260522-011552/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w07_rehearsal_20260525_shadow_kelly_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w07_rehearsal_20260525_shadow_kelly_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w07_rehearsal_20260525_shadow_kelly_portfolio_bets.csv",
+            "n_bets": 95,
+            "total_bet": 160900.0,
+            "zone_share": {
+              "A": 0.22249844623990056,
+              "B": 0.6532007458048478,
+              "C": 0.12430080795525171
+            },
+            "auto_halt_status": "active",
+            "error": null
+          },
+          "status": "PASS",
+          "staking_mode_shadow_diff": {
+            "prod": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 95
+            },
+            "kelly_full": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 95
+            },
+            "roi_proxy_diff_pct": 0.0,
+            "max_drawdown_diff": 0.0,
+            "n_bets_diff_pct": 0.0
+          }
+        },
+        {
+          "week_label": "2026w08",
+          "run_meta_path": "artifacts/meta_model/meta_model_t503_weekly_w10_v1/20260310-075449/run_meta.json",
+          "prod": {
+            "week_label": "2026w08",
+            "variant": "rehearsal_20260525_prod",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t503_weekly_w10_v1/20260310-075449/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w08_rehearsal_20260525_prod_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w08_rehearsal_20260525_prod_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w08_rehearsal_20260525_prod_portfolio_bets.csv",
+            "n_bets": 73,
+            "total_bet": 122600.0,
+            "zone_share": {
+              "A": 0.19902120717781402,
+              "B": 0.6998368678629691,
+              "C": 0.10114192495921696
+            },
+            "auto_halt_status": "active",
+            "error": null
+          },
+          "shadow": {
+            "week_label": "2026w08",
+            "variant": "rehearsal_20260525_shadow_kelly",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t503_weekly_w10_v1/20260310-075449/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w08_rehearsal_20260525_shadow_kelly_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w08_rehearsal_20260525_shadow_kelly_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w08_rehearsal_20260525_shadow_kelly_portfolio_bets.csv",
+            "n_bets": 73,
+            "total_bet": 122600.0,
+            "zone_share": {
+              "A": 0.19902120717781402,
+              "B": 0.6998368678629691,
+              "C": 0.10114192495921696
+            },
+            "auto_halt_status": "active",
+            "error": null
+          },
+          "status": "PASS",
+          "staking_mode_shadow_diff": {
+            "prod": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 73
+            },
+            "kelly_full": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 73
+            },
+            "roi_proxy_diff_pct": 0.0,
+            "max_drawdown_diff": 0.0,
+            "n_bets_diff_pct": 0.0
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    "mid": {
+      "week_labels": [
+        "2026w10",
+        "2026w11",
+        "2026w12",
+        "2026w13"
+      ],
+      "weeks": [
+        {
+          "week_label": "2026w10",
+          "run_meta_path": "artifacts/meta_model/meta_model_t503_weekly_w10_v1/20260310-075449/run_meta.json",
+          "prod": {
+            "week_label": "2026w10",
+            "variant": "rehearsal_20260525_prod",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t503_weekly_w10_v1/20260310-075449/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w10_rehearsal_20260525_prod_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w10_rehearsal_20260525_prod_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w10_rehearsal_20260525_prod_portfolio_bets.csv",
+            "n_bets": 62,
+            "total_bet": 105600.0,
+            "zone_share": {
+              "A": 0.20454545454545456,
+              "B": 0.6543560606060606,
+              "C": 0.14109848484848486
+            },
+            "auto_halt_status": "active",
+            "error": null
+          },
+          "shadow": {
+            "week_label": "2026w10",
+            "variant": "rehearsal_20260525_shadow_kelly",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t503_weekly_w10_v1/20260310-075449/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w10_rehearsal_20260525_shadow_kelly_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w10_rehearsal_20260525_shadow_kelly_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w10_rehearsal_20260525_shadow_kelly_portfolio_bets.csv",
+            "n_bets": 62,
+            "total_bet": 105600.0,
+            "zone_share": {
+              "A": 0.20454545454545456,
+              "B": 0.6543560606060606,
+              "C": 0.14109848484848486
+            },
+            "auto_halt_status": "active",
+            "error": null
+          },
+          "status": "PASS",
+          "staking_mode_shadow_diff": {
+            "prod": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 62
+            },
+            "kelly_full": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 62
+            },
+            "roi_proxy_diff_pct": 0.0,
+            "max_drawdown_diff": 0.0,
+            "n_bets_diff_pct": 0.0
+          }
+        },
+        {
+          "week_label": "2026w11",
+          "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260331-224258/run_meta.json",
+          "prod": {
+            "week_label": "2026w11",
+            "variant": "rehearsal_20260525_prod",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260331-224258/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w11_rehearsal_20260525_prod_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w11_rehearsal_20260525_prod_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w11_rehearsal_20260525_prod_portfolio_bets.csv",
+            "n_bets": 75,
+            "total_bet": 124800.0,
+            "zone_share": {
+              "A": 0.2956730769230769,
+              "B": 0.7043269230769231,
+              "C": 0.0
+            },
+            "auto_halt_status": "active",
+            "error": null
+          },
+          "shadow": {
+            "week_label": "2026w11",
+            "variant": "rehearsal_20260525_shadow_kelly",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260331-224258/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w11_rehearsal_20260525_shadow_kelly_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w11_rehearsal_20260525_shadow_kelly_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w11_rehearsal_20260525_shadow_kelly_portfolio_bets.csv",
+            "n_bets": 75,
+            "total_bet": 124800.0,
+            "zone_share": {
+              "A": 0.2956730769230769,
+              "B": 0.7043269230769231,
+              "C": 0.0
+            },
+            "auto_halt_status": "active",
+            "error": null
+          },
+          "status": "PASS",
+          "staking_mode_shadow_diff": {
+            "prod": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 75
+            },
+            "kelly_full": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 75
+            },
+            "roi_proxy_diff_pct": 0.0,
+            "max_drawdown_diff": 0.0,
+            "n_bets_diff_pct": 0.0
+          }
+        },
+        {
+          "week_label": "2026w12",
+          "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260331-224444/run_meta.json",
+          "prod": {
+            "week_label": "2026w12",
+            "variant": "rehearsal_20260525_prod",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260331-224444/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w12_rehearsal_20260525_prod_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w12_rehearsal_20260525_prod_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w12_rehearsal_20260525_prod_portfolio_bets.csv",
+            "n_bets": 91,
+            "total_bet": 152300.0,
+            "zone_share": {
+              "A": 0.2639527248850952,
+              "B": 0.6217990807616546,
+              "C": 0.11424819435325016
+            },
+            "auto_halt_status": "halt",
+            "error": null
+          },
+          "shadow": {
+            "week_label": "2026w12",
+            "variant": "rehearsal_20260525_shadow_kelly",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260331-224444/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w12_rehearsal_20260525_shadow_kelly_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w12_rehearsal_20260525_shadow_kelly_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w12_rehearsal_20260525_shadow_kelly_portfolio_bets.csv",
+            "n_bets": 91,
+            "total_bet": 152300.0,
+            "zone_share": {
+              "A": 0.2639527248850952,
+              "B": 0.6217990807616546,
+              "C": 0.11424819435325016
+            },
+            "auto_halt_status": "halt",
+            "error": null
+          },
+          "status": "PASS",
+          "staking_mode_shadow_diff": {
+            "prod": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 91
+            },
+            "kelly_full": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 91
+            },
+            "roi_proxy_diff_pct": 0.0,
+            "max_drawdown_diff": 0.0,
+            "n_bets_diff_pct": 0.0
+          }
+        },
+        {
+          "week_label": "2026w13",
+          "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260331-223648/run_meta.json",
+          "prod": {
+            "week_label": "2026w13",
+            "variant": "rehearsal_20260525_prod",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260331-223648/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w13_rehearsal_20260525_prod_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w13_rehearsal_20260525_prod_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w13_rehearsal_20260525_prod_portfolio_bets.csv",
+            "n_bets": 77,
+            "total_bet": 129000.0,
+            "zone_share": {
+              "A": 0.23255813953488372,
+              "B": 0.6976744186046512,
+              "C": 0.06976744186046512
+            },
+            "auto_halt_status": "halt",
+            "error": null
+          },
+          "shadow": {
+            "week_label": "2026w13",
+            "variant": "rehearsal_20260525_shadow_kelly",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260331-223648/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w13_rehearsal_20260525_shadow_kelly_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w13_rehearsal_20260525_shadow_kelly_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w13_rehearsal_20260525_shadow_kelly_portfolio_bets.csv",
+            "n_bets": 77,
+            "total_bet": 129000.0,
+            "zone_share": {
+              "A": 0.23255813953488372,
+              "B": 0.6976744186046512,
+              "C": 0.06976744186046512
+            },
+            "auto_halt_status": "halt",
+            "error": null
+          },
+          "status": "PASS",
+          "staking_mode_shadow_diff": {
+            "prod": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 77
+            },
+            "kelly_full": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 77
+            },
+            "roi_proxy_diff_pct": 0.0,
+            "max_drawdown_diff": 0.0,
+            "n_bets_diff_pct": 0.0
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    "late": {
+      "week_labels": [
+        "2026w18",
+        "2026w19",
+        "2026w20"
+      ],
+      "weeks": [
+        {
+          "week_label": "2026w18",
+          "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260506-203508/run_meta.json",
+          "prod": {
+            "week_label": "2026w18",
+            "variant": "rehearsal_20260525_prod",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260506-203508/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w18_rehearsal_20260525_prod_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w18_rehearsal_20260525_prod_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w18_rehearsal_20260525_prod_portfolio_bets.csv",
+            "n_bets": 74,
+            "total_bet": 124000.0,
+            "zone_share": {
+              "A": 0.18548387096774194,
+              "B": 0.6459677419354839,
+              "C": 0.1685483870967742
+            },
+            "auto_halt_status": "halt",
+            "error": null
+          },
+          "shadow": {
+            "week_label": "2026w18",
+            "variant": "rehearsal_20260525_shadow_kelly",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260506-203508/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w18_rehearsal_20260525_shadow_kelly_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w18_rehearsal_20260525_shadow_kelly_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w18_rehearsal_20260525_shadow_kelly_portfolio_bets.csv",
+            "n_bets": 74,
+            "total_bet": 124000.0,
+            "zone_share": {
+              "A": 0.18548387096774194,
+              "B": 0.6459677419354839,
+              "C": 0.1685483870967742
+            },
+            "auto_halt_status": "halt",
+            "error": null
+          },
+          "status": "PASS",
+          "staking_mode_shadow_diff": {
+            "prod": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 74
+            },
+            "kelly_full": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 74
+            },
+            "roi_proxy_diff_pct": 0.0,
+            "max_drawdown_diff": 0.0,
+            "n_bets_diff_pct": 0.0
+          }
+        },
+        {
+          "week_label": "2026w19",
+          "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260513-183327/run_meta.json",
+          "prod": {
+            "week_label": "2026w19",
+            "variant": "rehearsal_20260525_prod",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260513-183327/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w19_rehearsal_20260525_prod_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w19_rehearsal_20260525_prod_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w19_rehearsal_20260525_prod_portfolio_bets.csv",
+            "n_bets": 159,
+            "total_bet": 270900.0,
+            "zone_share": {
+              "A": 0.6286452565522332,
+              "B": 0.35658914728682173,
+              "C": 0.014765596160944998
+            },
+            "auto_halt_status": "warn",
+            "error": null
+          },
+          "shadow": {
+            "week_label": "2026w19",
+            "variant": "rehearsal_20260525_shadow_kelly",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260513-183327/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w19_rehearsal_20260525_shadow_kelly_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w19_rehearsal_20260525_shadow_kelly_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w19_rehearsal_20260525_shadow_kelly_portfolio_bets.csv",
+            "n_bets": 159,
+            "total_bet": 270900.0,
+            "zone_share": {
+              "A": 0.6286452565522332,
+              "B": 0.35658914728682173,
+              "C": 0.014765596160944998
+            },
+            "auto_halt_status": "warn",
+            "error": null
+          },
+          "status": "PASS",
+          "staking_mode_shadow_diff": {
+            "prod": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 159
+            },
+            "kelly_full": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 159
+            },
+            "roi_proxy_diff_pct": 0.0,
+            "max_drawdown_diff": 0.0,
+            "n_bets_diff_pct": 0.0
+          }
+        },
+        {
+          "week_label": "2026w20",
+          "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260522-011552/run_meta.json",
+          "prod": {
+            "week_label": "2026w20",
+            "variant": "rehearsal_20260525_prod",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260522-011552/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w20_rehearsal_20260525_prod_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w20_rehearsal_20260525_prod_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w20_rehearsal_20260525_prod_portfolio_bets.csv",
+            "n_bets": 72,
+            "total_bet": 116600.0,
+            "zone_share": {
+              "A": 0.1998284734133791,
+              "B": 0.6286449399656947,
+              "C": 0.17152658662092624
+            },
+            "auto_halt_status": "active",
+            "error": null
+          },
+          "shadow": {
+            "week_label": "2026w20",
+            "variant": "rehearsal_20260525_shadow_kelly",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260522-011552/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w20_rehearsal_20260525_shadow_kelly_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w20_rehearsal_20260525_shadow_kelly_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w20_rehearsal_20260525_shadow_kelly_portfolio_bets.csv",
+            "n_bets": 72,
+            "total_bet": 116600.0,
+            "zone_share": {
+              "A": 0.1998284734133791,
+              "B": 0.6286449399656947,
+              "C": 0.17152658662092624
+            },
+            "auto_halt_status": "active",
+            "error": null
+          },
+          "status": "PASS",
+          "staking_mode_shadow_diff": {
+            "prod": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 72
+            },
+            "kelly_full": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 72
+            },
+            "roi_proxy_diff_pct": 0.0,
+            "max_drawdown_diff": 0.0,
+            "n_bets_diff_pct": 0.0
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    "gap": {
+      "week_labels": [
+        "2026w09",
+        "2026w14"
+      ],
+      "weeks": [
+        {
+          "week_label": "2026w09",
+          "run_meta_path": "artifacts/meta_model/meta_model_t503_weekly_w10_v1/20260310-075449/run_meta.json",
+          "prod": {
+            "week_label": "2026w09",
+            "variant": "rehearsal_20260525_prod",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t503_weekly_w10_v1/20260310-075449/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w09_rehearsal_20260525_prod_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w09_rehearsal_20260525_prod_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w09_rehearsal_20260525_prod_portfolio_bets.csv",
+            "n_bets": 74,
+            "total_bet": 128100.0,
+            "zone_share": {
+              "A": 0.20218579234972678,
+              "B": 0.5964090554254489,
+              "C": 0.20140515222482436
+            },
+            "auto_halt_status": "active",
+            "error": null
+          },
+          "shadow": {
+            "week_label": "2026w09",
+            "variant": "rehearsal_20260525_shadow_kelly",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t503_weekly_w10_v1/20260310-075449/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w09_rehearsal_20260525_shadow_kelly_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w09_rehearsal_20260525_shadow_kelly_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w09_rehearsal_20260525_shadow_kelly_portfolio_bets.csv",
+            "n_bets": 74,
+            "total_bet": 128100.0,
+            "zone_share": {
+              "A": 0.20218579234972678,
+              "B": 0.5964090554254489,
+              "C": 0.20140515222482436
+            },
+            "auto_halt_status": "active",
+            "error": null
+          },
+          "status": "PASS",
+          "staking_mode_shadow_diff": {
+            "prod": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 74
+            },
+            "kelly_full": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 74
+            },
+            "roi_proxy_diff_pct": 0.0,
+            "max_drawdown_diff": 0.0,
+            "n_bets_diff_pct": 0.0
+          }
+        },
+        {
+          "week_label": "2026w14",
+          "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260411-124300/run_meta.json",
+          "prod": {
+            "week_label": "2026w14",
+            "variant": "rehearsal_20260525_prod",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260411-124300/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w14_rehearsal_20260525_prod_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w14_rehearsal_20260525_prod_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w14_rehearsal_20260525_prod_portfolio_bets.csv",
+            "n_bets": 53,
+            "total_bet": 83000.0,
+            "zone_share": {
+              "A": 0.3240963855421687,
+              "B": 0.5975903614457831,
+              "C": 0.0783132530120482
+            },
+            "auto_halt_status": "halt",
+            "error": null
+          },
+          "shadow": {
+            "week_label": "2026w14",
+            "variant": "rehearsal_20260525_shadow_kelly",
+            "status": "PASS",
+            "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260411-124300/run_meta.json",
+            "metrics_path": "artifacts/monitoring/mvp_weekly/2026w14_rehearsal_20260525_shadow_kelly_metrics_by_bet_type.json",
+            "halt_precheck_path": "artifacts/monitoring/mvp_weekly/2026w14_rehearsal_20260525_shadow_kelly_auto_halt_precheck.json",
+            "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w14_rehearsal_20260525_shadow_kelly_portfolio_bets.csv",
+            "n_bets": 53,
+            "total_bet": 83000.0,
+            "zone_share": {
+              "A": 0.3240963855421687,
+              "B": 0.5975903614457831,
+              "C": 0.0783132530120482
+            },
+            "auto_halt_status": "halt",
+            "error": null
+          },
+          "status": "PASS",
+          "staking_mode_shadow_diff": {
+            "prod": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 53
+            },
+            "kelly_full": {
+              "roi_proxy_corrected": 0.0,
+              "max_drawdown": 0.0,
+              "n_bets": 53
+            },
+            "roi_proxy_diff_pct": 0.0,
+            "max_drawdown_diff": 0.0,
+            "n_bets_diff_pct": 0.0
+          }
+        }
+      ],
+      "status": "PASS"
+    }
+  },
+  "status": "PASS"
+}

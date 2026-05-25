@@ -1,0 +1,10 @@
+{
+  "banned_json": "configs/layer1_pure/banned_feature_columns.json",
+  "rank_ratio_in_banned_exact": true,
+  "rank_ratio_in_layer1_training_columns": false,
+  "odds_rank_ratio_in_layer1_training_columns": false,
+  "layer1_training_column_count": 135,
+  "layer1_pure_violations": [],
+  "structural_invariant": true,
+  "interpretation": "rank_ratio は Portfolio 層 (zone.py) のみで計算され、Layer1 get_feature_columns には存在しない。banned JSON への追加は防御的登録であり WF 学習行列を変えないため OOF Brier は不変。"
+}
