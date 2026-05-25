@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from vanguard.analysis.metrics_utils import compute_drawdown, compute_sharpe_ratio
 from vanguard.analysis.pandas_datetime import as_normalized_timestamp
+from vanguard.analysis.zone import ZoneLabel, compute_rank_ratio, zone_of
 
 if TYPE_CHECKING:
     from vanguard.analysis.bet_type_calibrator import BetTypeCalibrators
@@ -190,6 +191,14 @@ class PortfolioParams(BaseModel):
         dict[BetType, int],
         Field(default_factory=_default_liquidity_pool_sizes_by_bet_type),
     )
+
+    # --- Doctrine P2: Zone Doctrine (既定無効で現行数値不変) ---
+    zone_filter_enabled: bool = False
+    zone_min_ev_a: float = 1.05
+    zone_min_ev_b: float = 1.10
+    zone_min_ev_c: float = 1.30
+    zone_share_min: dict[str, float] = Field(default_factory=lambda: {"A": 0.10, "B": 0.30, "C": 0.00})
+    zone_share_max: dict[str, float] = Field(default_factory=lambda: {"A": 0.40, "B": 0.70, "C": 0.20})
 
     # --- Phase C: ロバスト最適化 ---
     tau_win: float = 0.0
@@ -1046,6 +1055,52 @@ def _format_no_bet_reason(
     return "|".join(tokens)
 
 
+def _zone_min_ev_for_label(zone: str, params: PortfolioParams) -> float:
+    if zone == "A":
+        return params.zone_min_ev_a
+    if zone == "B":
+        return params.zone_min_ev_b
+    return params.zone_min_ev_c
+
+
+def attach_zone_columns_to_candidates(candidates: pd.DataFrame, *, n_horses: int) -> pd.DataFrame:
+    """候補 dataframe に rank_ratio / zone 列を付与する (Plan §5.2)."""
+    if candidates.empty or "popularity" not in candidates.columns:
+        return candidates
+    out = candidates.copy()
+    rank_ratios: list[float] = []
+    zones: list[ZoneLabel] = []
+    for popularity in out["popularity"]:
+        pop_int = round(float(popularity))
+        ratio = compute_rank_ratio(pop_int, n_horses)
+        rank_ratios.append(ratio)
+        zones.append(zone_of(ratio))
+    out["rank_ratio"] = rank_ratios
+    out["zone"] = zones
+    return out
+
+
+def _apply_zone_ev_filter(candidates: pd.DataFrame, params: PortfolioParams) -> pd.DataFrame:
+    """zone_filter_enabled=True のとき Zone 別 EV ハードルで候補を絞る."""
+    if not params.zone_filter_enabled or candidates.empty:
+        return candidates
+    if "zone" not in candidates.columns or "ev_adj" not in candidates.columns:
+        return candidates
+    min_ev = candidates["zone"].map(lambda z: _zone_min_ev_for_label(str(z), params) - 1.0)
+    return candidates[candidates["ev_adj"] >= min_ev].copy()
+
+
+def compute_zone_share(tickets: pd.DataFrame) -> dict[str, float]:
+    """選択済み ticket の zone 別 bet_amount シェアを返す."""
+    if tickets.empty or "zone" not in tickets.columns or "bet_amount" not in tickets.columns:
+        return {"A": 0.0, "B": 0.0, "C": 0.0}
+    total = float(tickets["bet_amount"].sum())
+    if total <= 0:
+        return {"A": 0.0, "B": 0.0, "C": 0.0}
+    grouped = tickets.groupby("zone", sort=False)["bet_amount"].sum()
+    return {label: float(grouped.get(label, 0.0)) / total for label in ("A", "B", "C")}
+
+
 def _compute_kelly_bet_amount(p_hit: float, odds_adj: float, *, params: PortfolioParams) -> int:
     """分数 Kelly でベット額を算出する (100円単位丸め)."""
     b = odds_adj - 1.0
@@ -1170,6 +1225,9 @@ def _simulate_window_one_race(
         if any(not c.empty for c in candidates)
         else pd.DataFrame()
     )
+    n_horses = len(race_df)
+    race_candidates = attach_zone_columns_to_candidates(race_candidates, n_horses=n_horses)
+    race_candidates = _apply_zone_ev_filter(race_candidates, params)
 
     reasons = _race_no_bet_reasons(race_df, race_candidates, params)
     if decision_scores is not None and decision_score_threshold > 0.0:
