@@ -49,6 +49,7 @@ def test_repo_default_banned_feature_columns_json_loads() -> None:
     assert path.is_file()
     exact, prefixes = load_layer1_banned_spec(path)
     assert "log_odds" in exact
+    assert "rank_ratio" in exact
     assert "implied_" in prefixes
 
 
@@ -74,6 +75,17 @@ def test_get_feature_columns_layer1_pure_strips_market_proxies() -> None:
     assert "market_consensus" not in syn_pure
     assert "odds_deviation" not in syn_pure
     assert "weather_ord" in syn_pure
+
+
+def test_rank_ratio_not_in_layer1_pure_feature_columns() -> None:
+    """P2: rank_ratio は Portfolio 専用であり Layer1 学習列に入らないこと."""
+    from vanguard.analysis.features import get_feature_columns
+
+    pure = get_feature_columns(layer1_pure=True, include_synthetic=True, expanded=True, tier2=True)
+    assert "rank_ratio" not in pure
+    assert "odds_rank_ratio" not in pure
+    path = _REPO_ROOT / "configs/layer1_pure/banned_feature_columns.json"
+    assert_layer1_training_columns_pure(pure, banned_path=path)
 
 
 def test_assert_pure_ok_empty_ban(tmp_path: Path) -> None:

@@ -7,6 +7,7 @@ import pytest
 
 from vanguard.analysis.portfolio_simulator import (
     PortfolioParams,
+    _apply_zone_ev_filter,
     _build_single_candidates,
     attach_zone_columns_to_candidates,
     compute_zone_share,
@@ -43,6 +44,22 @@ class TestAttachZoneColumns:
         fav = enriched.loc[enriched["popularity"] == 1.0].iloc[0]
         assert fav["zone"] == "A"
         assert fav["rank_ratio"] == pytest.approx(0.25)
+
+
+class TestZoneEvFilterRegression:
+    def test_zone_filter_disabled_leaves_candidates_unchanged(self) -> None:
+        params = PortfolioParams(ev_threshold_win=-1.0, zone_filter_enabled=False)
+        candidates = _build_single_candidates(_sample_race_df(), params, bet_type="win")
+        enriched = attach_zone_columns_to_candidates(candidates, n_horses=4)
+        filtered = _apply_zone_ev_filter(enriched, params)
+        pd.testing.assert_frame_equal(filtered, enriched)
+
+    def test_zone_filter_enabled_may_reduce_rows(self) -> None:
+        params = PortfolioParams(ev_threshold_win=-1.0, zone_filter_enabled=True, zone_min_ev_c=999.0)
+        candidates = _build_single_candidates(_sample_race_df(), params, bet_type="win")
+        enriched = attach_zone_columns_to_candidates(candidates, n_horses=4)
+        filtered = _apply_zone_ev_filter(enriched, params)
+        assert len(filtered) <= len(enriched)
 
 
 class TestComputeZoneShare:

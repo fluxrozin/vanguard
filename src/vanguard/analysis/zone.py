@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Literal
+import math
+from typing import Any, Literal, cast
 
 ZoneLabel = Literal["A", "B", "C"]
 
@@ -39,3 +40,22 @@ def zone_of(rank_ratio: float) -> ZoneLabel:
     if rank_ratio <= ZONE_THRESHOLD_B:
         return "B"
     return "C"
+
+
+def resolve_rank_ratio(popularity: object, n_horses: int) -> tuple[float, ZoneLabel]:
+    """候補行の popularity から rank_ratio / zone を返す (不正値はクランプ).
+
+    Portfolio 観測専用。OOF や欠損 popularity で Optuna / 週次 replay が停止しないよう、
+    `compute_rank_ratio` とは別に寛容な解決を行う。
+    """
+    if n_horses <= 0:
+        return 1.0, "C"
+    pop_int = n_horses
+    try:
+        pop_raw = float(cast(Any, popularity))
+        if math.isfinite(pop_raw):
+            pop_int = max(1, min(round(pop_raw), n_horses))
+    except (TypeError, ValueError):
+        pass
+    ratio = pop_int / n_horses
+    return ratio, zone_of(ratio)

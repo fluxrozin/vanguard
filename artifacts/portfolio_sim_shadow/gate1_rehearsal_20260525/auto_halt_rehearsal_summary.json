@@ -1,0 +1,216 @@
+{
+  "source": "artifacts/portfolio_sim_shadow/gate1_rehearsal_20260525/gate1_rehearsal_20260525.json",
+  "rows": [
+    {
+      "stratum": "early",
+      "week_label": "2026w06",
+      "lane": "prod",
+      "status": "active",
+      "triggered": []
+    },
+    {
+      "stratum": "early",
+      "week_label": "2026w06",
+      "lane": "shadow",
+      "status": "active",
+      "triggered": []
+    },
+    {
+      "stratum": "early",
+      "week_label": "2026w07",
+      "lane": "prod",
+      "status": "active",
+      "triggered": []
+    },
+    {
+      "stratum": "early",
+      "week_label": "2026w07",
+      "lane": "shadow",
+      "status": "active",
+      "triggered": []
+    },
+    {
+      "stratum": "early",
+      "week_label": "2026w08",
+      "lane": "prod",
+      "status": "active",
+      "triggered": []
+    },
+    {
+      "stratum": "early",
+      "week_label": "2026w08",
+      "lane": "shadow",
+      "status": "active",
+      "triggered": []
+    },
+    {
+      "stratum": "mid",
+      "week_label": "2026w10",
+      "lane": "prod",
+      "status": "active",
+      "triggered": []
+    },
+    {
+      "stratum": "mid",
+      "week_label": "2026w10",
+      "lane": "shadow",
+      "status": "active",
+      "triggered": []
+    },
+    {
+      "stratum": "mid",
+      "week_label": "2026w11",
+      "lane": "prod",
+      "status": "active",
+      "triggered": []
+    },
+    {
+      "stratum": "mid",
+      "week_label": "2026w11",
+      "lane": "shadow",
+      "status": "active",
+      "triggered": []
+    },
+    {
+      "stratum": "mid",
+      "week_label": "2026w12",
+      "lane": "prod",
+      "status": "halt",
+      "triggered": [
+        "rolling_100_drawdown_25pct"
+      ]
+    },
+    {
+      "stratum": "mid",
+      "week_label": "2026w12",
+      "lane": "shadow",
+      "status": "halt",
+      "triggered": [
+        "rolling_100_drawdown_25pct"
+      ]
+    },
+    {
+      "stratum": "mid",
+      "week_label": "2026w13",
+      "lane": "prod",
+      "status": "halt",
+      "triggered": [
+        "rolling_100_drawdown_25pct",
+        "weekly_roi_below_0_7"
+      ]
+    },
+    {
+      "stratum": "mid",
+      "week_label": "2026w13",
+      "lane": "shadow",
+      "status": "halt",
+      "triggered": [
+        "rolling_100_drawdown_25pct",
+        "weekly_roi_below_0_7"
+      ]
+    },
+    {
+      "stratum": "late",
+      "week_label": "2026w18",
+      "lane": "prod",
+      "status": "halt",
+      "triggered": [
+        "consecutive_losses_20",
+        "rolling_50_roi_below_0_85"
+      ]
+    },
+    {
+      "stratum": "late",
+      "week_label": "2026w18",
+      "lane": "shadow",
+      "status": "halt",
+      "triggered": [
+        "consecutive_losses_20",
+        "rolling_50_roi_below_0_85"
+      ]
+    },
+    {
+      "stratum": "late",
+      "week_label": "2026w19",
+      "lane": "prod",
+      "status": "warn",
+      "triggered": [
+        "weekly_roi_below_0_7"
+      ]
+    },
+    {
+      "stratum": "late",
+      "week_label": "2026w19",
+      "lane": "shadow",
+      "status": "warn",
+      "triggered": [
+        "weekly_roi_below_0_7"
+      ]
+    },
+    {
+      "stratum": "late",
+      "week_label": "2026w20",
+      "lane": "prod",
+      "status": "active",
+      "triggered": []
+    },
+    {
+      "stratum": "late",
+      "week_label": "2026w20",
+      "lane": "shadow",
+      "status": "active",
+      "triggered": []
+    },
+    {
+      "stratum": "gap",
+      "week_label": "2026w09",
+      "lane": "prod",
+      "status": "active",
+      "triggered": []
+    },
+    {
+      "stratum": "gap",
+      "week_label": "2026w09",
+      "lane": "shadow",
+      "status": "active",
+      "triggered": []
+    },
+    {
+      "stratum": "gap",
+      "week_label": "2026w14",
+      "lane": "prod",
+      "status": "halt",
+      "triggered": [
+        "consecutive_losses_20",
+        "rolling_50_roi_below_0_85",
+        "rolling_100_drawdown_25pct",
+        "weekly_roi_below_0_7"
+      ]
+    },
+    {
+      "stratum": "gap",
+      "week_label": "2026w14",
+      "lane": "shadow",
+      "status": "halt",
+      "triggered": [
+        "consecutive_losses_20",
+        "rolling_50_roi_below_0_85",
+        "rolling_100_drawdown_25pct",
+        "weekly_roi_below_0_7"
+      ]
+    }
+  ],
+  "trigger_hits": {
+    "consecutive_losses_20": 4,
+    "rolling_50_roi_below_0_85": 4,
+    "rolling_100_drawdown_25pct": 6,
+    "weekly_roi_below_0_7": 6
+  },
+  "summary": {
+    "n_checks": 24,
+    "halt_weeks": 8,
+    "warn_weeks": 2,
+    "all_halt_triggers_observed": true,
+    "warn_trigger_observed": true
+  }
+}
