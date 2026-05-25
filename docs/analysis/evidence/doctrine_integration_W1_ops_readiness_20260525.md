@@ -6,10 +6,10 @@ W1（2026-06-01 起算）層 A forward 開始前に、週次パイプライン�
 
 ## 起算・Gate スケジュール
 
-| 項目 | 日付 |
-| ---- | ---- |
-| W1 開始 | 2026-06-01（月） |
-| Gate 1 合議 | W4（2026-06-22 週） |
+| 項目            | 日付                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------ |
+| W1 開始         | 2026-06-01（月）                                                                     |
+| Gate 1 合議     | W4（2026-06-22 週）                                                                  |
 | 層 B リハーサル | ✅ [gate1_rehearsal_20260525.md](./doctrine_integration_gate1_rehearsal_20260525.md) |
 
 ## 層 A 週次フロー（毎週）
@@ -53,11 +53,11 @@ uv run python scripts/compare_shadow_kelly_week.py \
 
 ### 4. auto-halt / P13 確認
 
-| 確認項目 | パス / 条件 |
-| -------- | ----------- |
-| auto-halt precheck | `artifacts/monitoring/mvp_weekly/YYYYwWW_auto_halt_precheck.json` |
-| doctrine_alignment | 週次 JSON 内 `doctrine_alignment` ブロック（**P13 2 週カウント**） |
-| 採用ゲート | `roi_proxy_corrected ≥ 1.00` / `max_drawdown ≥ -0.20` / `n_bets ≥ 150` |
+| 確認項目           | パス / 条件                                                            |
+| ------------------ | ---------------------------------------------------------------------- |
+| auto-halt precheck | `artifacts/monitoring/mvp_weekly/YYYYwWW_auto_halt_precheck.json`      |
+| doctrine_alignment | 週次 JSON 内 `doctrine_alignment` ブロック（**P13 2 週カウント**）     |
+| 採用ゲート         | `roi_proxy_corrected ≥ 1.00` / `max_drawdown ≥ -0.20` / `n_bets ≥ 150` |
 
 ### 5. bankroll（月初のみ）
 
@@ -73,11 +73,11 @@ uv run task analysis:update-kelly-bankroll -- \
 
 ## W1 マイルストーン
 
-| 週 | 作業 |
-| -- | ---- |
-| W1 | 層 A 開始・prod+shadow 週次・P13 初回確認 |
-| W3 | P1 ⅛ Kelly 半移行（Shadow 4 週 PASS 後） |
-| W4 | Gate 1 三者合議 |
+| 週  | 作業                                      |
+| --- | ----------------------------------------- |
+| W1  | 層 A 開始・prod+shadow 週次・P13 初回確認 |
+| W3  | P1 ⅛ Kelly 半移行（Shadow 4 週 PASS 後）  |
+| W4  | Gate 1 三者合議                           |
 
 ## P4 運用方針（合議）
 
@@ -85,11 +85,14 @@ uv run task analysis:update-kelly-bankroll -- \
 
 ## readiness 判定
 
-| 項目 | 状態 |
-| ---- | ---- |
-| prod / shadow TOML | ✅ |
-| run_shadow_kelly.sh | ✅ |
-| auto_halt 配線 | ✅ |
-| bankroll CLI | ✅ |
-| 層 B リハーサル | ✅ |
-| 層 A 初週データ | ⏳ W1 到達待ち |
+| 項目                | 状態                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| prod / shadow TOML  | ✅                                                                                       |
+| run_shadow_kelly.sh | ✅                                                                                       |
+| auto_halt 配線      | ✅                                                                                       |
+| bankroll CLI        | ✅                                                                                       |
+| 層 B リハーサル     | ✅                                                                                       |
+| 層 A 初週データ     | ⏳ W1 到達待ち（**2026-06-01**）                                                         |
+| PR push             | ⏳ Git 認証要（`feat/doctrine-P1-quarter-kelly-shadow`）                                 |
+| §10 延期日程        | ✅ [deferred schedule](./doctrine_integration_s10_deferred_council_schedule_20260525.md) |
+| P16 Stage 0 ラベル  | ✅ Draft — [P16 Stage0](./doctrine_integration_P16_stage0_labels_20260525.md)            |

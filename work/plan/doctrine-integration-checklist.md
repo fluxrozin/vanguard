@@ -25,7 +25,7 @@
 | P13   | doctrine_alignment 週次レポート           | 🟡     | —    | W4         | —      | `docs/analysis/evidence/doctrine_integration_P13_*.md`                    |
 | P14   | Plackett-Luce 同時分布の Portfolio 移植   | ⚪     | —    | W15        | —      | `docs/analysis/evidence/doctrine_integration_P14_*.md`                    |
 | P15   | PAT 5 方式翻訳（凍結）                    | 🚫     | —    | —          | —      | 着手しない（Plan §6.2.5 / §10 #5）                                        |
-| P16   | Operator UX Doctrine（P5 並走）           | ⚪     | —    | W5         | —      | `docs/analysis/evidence/doctrine_integration_P16_*.md`                    |
+| P16   | Operator UX Doctrine（P5 並走）           | 🟡     | —    | W5         | —      | [P16 Stage0](../../docs/analysis/evidence/doctrine_integration_P16_stage0_labels_20260525.md) |
 
 ## 2. Phase 着手前確認チェックリスト
 
@@ -259,11 +259,13 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 - [ ] 合議実施: 延期（Gate 2 通過後の四半期合議）
 - [ ] 結論: ____________
+- [x] 次回日程 — [deferred schedule](../../docs/analysis/evidence/doctrine_integration_s10_deferred_council_schedule_20260525.md)（暫定 **2026-08-18 週**）
 
 ### 4.11 #11 機会損失の意図的受容（受容項目 #16）の運用責任者教育
 
 - [ ] 合議実施: 延期（四半期常設）
 - [ ] 結論: ____________
+- [x] 次回日程 — 同上（暫定 **2026-08-04 週**・W6 四半期中間）
 
 ### 4.12 #12 思想と数値の最終決闘での仲裁者
 
@@ -274,17 +276,19 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 - [ ] 合議実施: 延期（2026 Q3 四半期）
 - [ ] 結論: ____________
+- [x] 次回日程 — [deferred schedule](../../docs/analysis/evidence/doctrine_integration_s10_deferred_council_schedule_20260525.md)（暫定 **2026-09-15 週**）
 
 ### 4.14 #14 P16 Operator UX 理由ラベル文言体系・上書き機能の可否
 
 - [x] 合議実施: 2026-05-25（暫定）
 - [x] 結論: 理由ラベル 1:1 対応。上書き機能は本期実装しない
-- [ ] W5 までに `docs/spec/webui-guide.md` / `frontend/src/constants/no-bet-labels.ts` に正本化
+- [x] W5 までに `docs/spec/webui-guide.md` / `frontend/src/constants/no-bet-labels.ts` に正本化 — [P16 Stage0 evidence](../../docs/analysis/evidence/doctrine_integration_P16_stage0_labels_20260525.md)（**Draft**）
 
 ### 4.15 #15 DD 期間・回復時間の閾値（Plan §9.1.2）
 
 - [ ] 合議実施: 延期（Gate 2 前 WF 集計）
 - [ ] 結論: ____________
+- [x] 次回日程 — [deferred schedule](../../docs/analysis/evidence/doctrine_integration_s10_deferred_council_schedule_20260525.md)（暫定 **2026-08-04 週**・Gate 2 前）
 
 ### 4.16 現在地トレース履歴（四半期更新）
 
@@ -352,7 +356,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 ### 5.9 `docs/guide/execution-backlog.md`
 
-- [ ] Plan §7.2 ロードマップの各週タスクをキューに分解（W1 着手前に実施）
+- [x] Plan §7.2 ロードマップの各週タスクをキューに分解（W1 着手前に実施）— [execution-backlog §Doctrine](../../docs/guide/execution-backlog.md#doctrine-integration-週次キューw1w4)
 - [ ] 各 Phase 完了時にキューを消化マーク
 
 ### 5.10 `configs/portfolio/budget_profile_5000_180000.toml`
@@ -378,13 +382,14 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 ### 5.13 `docs/spec/webui-guide.md`
 
-- [ ] P16 Stage 0: Operator UX Doctrine 節を新設（Vol.V §06-a 転写）
-- [ ] P16 Stage 0: 理由ラベル文言体系を確定（合議事項 #14 と連動）
+- [x] P16 Stage 0: Operator UX Doctrine 節を新設（Vol.V §06-a 転写）— §3.4 Draft
+- [x] P16 Stage 0: 理由ラベル文言体系を確定（合議事項 #14 と連動）— [evidence](../../docs/analysis/evidence/doctrine_integration_P16_stage0_labels_20260525.md)
 - [ ] P16 Stage 1: API スキーマ（`no_bet_label`）を反映
 - [ ] P16 Stage 4: 本番固定後に Status を Draft → Stable へ格上げ
 
 ### 5.14 `frontend/` 配下
 
+- [x] P16 Stage 0: 理由ラベル定数下書き — `frontend/src/constants/no-bet-labels.ts`
 - [ ] P16 Stage 1: OpenAPI 型生成完了（`npm --prefix frontend run types:generate:api`）
 - [ ] P16 Stage 2: 理由ラベル表示コンポーネント実装（shadcn/ui のバッジ＋ Tooltip）
 - [ ] P16 Stage 2: shrink フェーズインジケータを dashboard ヘッダに実装
