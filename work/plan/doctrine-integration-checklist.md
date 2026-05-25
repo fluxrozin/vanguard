@@ -55,6 +55,25 @@
 - [x] 量（資金）: ¼ Kelly・MILP 上限・DD ガードレールの 5 重防御を毀損しないか（全 Phase 共通）
 - [x] 時間（精神）: 運用負荷・週次運用工数・合議負荷を不当に増やしていないか（全 Phase 共通）
 
+### 2.2 複数時期検証（Plan §4.7 / runbook §0.8）
+
+Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離する。各 Gate 着手前に、当該 Phase に関係するストラタを **すべて** 実行し、rehearsal evidence を起票する。
+
+| ストラタ | 参考週 | 対象 Phase（例） |
+| -------- | ------ | ---------------- |
+| 早期     | w06〜w08 | P2 装置・P13 スキーマ |
+| 中期     | w10〜w13 | P1 Shadow 連続4週・P7 precheck |
+| 後期     | 直近完了週帯 | 全 Phase のレジーム外挿 |
+
+- [ ] Plan §4.7 の 2 層（層 A / 層 B）の役割分離を理解した
+- [ ] 層 B replay で本番 `progress.json` を上書きしない手順を確認した（runbook §0.8.2）
+- [ ] Gate 1 前: 3 ストラタの rehearsal evidence を起票した（`*_rehearsal_<yyyymmdd>.md`）
+- [ ] Gate 2 前: P3 / P6 関連ストラタの rehearsal evidence を起票した
+- [ ] Gate 3 前: P8 / P5 関連ストラタの rehearsal evidence を起票した
+- [ ] Gate 4 前: P5 Stage 2 / P14 関連ストラタの rehearsal evidence を起票した
+
+**規律**: checklist §3 の Gate 通過条件（連続4週 forward）は層 A のみで満たす。層 B の結果を Gate 正式 evidence に混在させない。
+
 ## 3. Gate 通過判定チェックリスト
 
 ### 3.1 Gate 1 — σ 管理通過判定（計画週: W4）

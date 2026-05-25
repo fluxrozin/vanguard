@@ -5,6 +5,7 @@
 - 各 Phase Pn には **前提条件 → 着手前確認 → 作業手順 → 完了チェック → 検証 → ロールバック** の 6 ブロックを揃える。
 - 完了チェック項目は GitHub Markdown のタスクリスト（`- [ ]`）として記述し、進行中の PR / Issue で逐次マークすること。
 - 本書は「どう動かすか」のみを記す。**「なぜ動かすか」は Plan を、「いつ動かすか」は [`doctrine-integration-roadmap.md`](./doctrine-integration-roadmap.md) を、「動かしたか」は [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) を参照する**。
+- Gate 前の複数時期検証（過去週 replay）は Plan §4.7 / 本書 §0.8 を正本とする。
 
 ## 0. 共通の準備と規律
 
@@ -46,6 +47,7 @@ uv run task quality:web          # Frontend + Docs + HTML
 | WFwd 結果                  | `artifacts/wfwd/P<n>_<yyyymmdd>/`                                                 |
 | 週次レポート               | `artifacts/monitoring/mvp_weekly/<yyyy>W<ww>.json`                                |
 | Gate 判定証跡              | `docs/analysis/evidence/doctrine_integration_gate<n>_<yyyymmdd>.md`               |
+| 複数時期リハーサル（層 B） | `docs/analysis/evidence/doctrine_integration_<phase>_rehearsal_<yyyymmdd>.md`    |
 | 思想ロールバック証跡       | `docs/analysis/evidence/doctrine_rollback_<topic>_<yyyymmdd>.md`                  |
 
 ### 0.5 共通のロールバック手順骨子
@@ -80,6 +82,61 @@ Phase 検証で DD を評価する際は、`max_drawdown` 単体ではなく次�
 | 閾値         | 採用ゲート閾値そのものを緩める提案が合議に上がっていないか                                       |
 
 二つ以上の視点が同時に違反している場合は Plan §9 思想ロールバック手順に切り替える。
+
+### 0.8 複数時期検証（Plan §4.7）
+
+Gate 前の頑健性確認は **過去週 replay（層 B）** と **forward 連続4週（層 A・Gate 正式）** を分離する。層 B の PASS を Gate 通過の代わりにしない。
+
+#### 0.8.1 推奨ストラタ
+
+| ストラタ | 参考 `week_label` | 主な確認 |
+| -------- | ----------------- | -------- |
+| 早期     | w06〜w08          | 装置スモーク・JSON スキーマ・リグレッション 0 |
+| 中期     | w10〜w13          | Gate 同型の連続4週集計（P1 / P13） |
+| 後期     | 直近完了週帯      | 直近レジーム・auto-halt 履歴累積 |
+
+各 Gate 着手前に、当該 Phase に関係するストラタを **すべて** 実行する。標準データレンジは `operations-guide.md` §3.6 の **2026w06〜w14** とする。
+
+#### 0.8.2 実行手順（層 B・過去週 replay）
+
+**規律**: 本番 `artifacts/monitoring/mvp_weekly/progress.json` を上書きしない。出力は `artifacts/portfolio_sim_shadow/` または `shadow_comparison/runs/<実行ID>/` に分離する。
+
+- **Portfolio 装置 replay**（P1 / P2 / P7 / P13）— 週ごとに `--portfolio-audit-only` で prod / shadow TOML を実行する。
+
+```bash
+# 例: 中期 w12・prod
+uv run task analysis:rerun-portfolio-audit-week -- \
+  --week-label 2026w12 \
+  --run-meta-path <既存 run_meta.json> \
+  --portfolio-config-path configs/portfolio/budget_profile_5000_180000.toml \
+  --no-sync-run-meta
+
+# 例: 同一週・shadow
+uv run task analysis:rerun-portfolio-audit-week -- \
+  --week-label 2026w12 \
+  --run-meta-path <既存 run_meta.json> \
+  --portfolio-config-path configs/portfolio/budget_profile_5000_180000_shadow_kelly_full.toml \
+  --variant-label shadow_kelly_full \
+  --no-sync-run-meta
+```
+
+- **P1 差分 JSON** — 週次 JSON が揃う場合は `scripts/compare_shadow_kelly_week.py` または `bash scripts/run_shadow_kelly.sh <date> <week_label>` を用いる。
+- **多週 shadow 一括** — `operations-guide.md` §3.6.1（`--run-weekly-summary` なし）でストラタ内の週を列挙実行する。
+
+```bash
+uv run task analysis:run-weekly-shadow-batch -- \
+  --week-labels "2026w06,2026w07,2026w08" \
+  --run-config-path "<primary TOML>" \
+  --shadow-config-path "<shadow TOML>" \
+  --comparison-output-dir "artifacts/monitoring/mvp_weekly/shadow_comparison/runs/doctrine_rehearsal_early_<yyyymmdd>"
+```
+
+- **auto-halt 履歴** — ストラタ内の週を **古い順** に replay し、`*_auto_halt_precheck.json` の発火 / 非発火を記録する。
+- **evidence 起票** — `docs/analysis/evidence/doctrine_integration_<phase>_rehearsal_<yyyymmdd>.md` にストラタ別 PASS/FAIL 表を記載する（Gate 正式 evidence とは別ファイル）。
+
+#### 0.8.3 層 A（forward 正式判定）
+
+Gate checklist §3 の **連続4週** 条件は、新週到達後の本番週次パイプライン（`operations-guide.md` §3）でのみ満たす。層 B 完了は Gate 会議の **前提条件** とし、Gate 会議の **代替** とはしない。
 
 ## 1. Phase P1 — ¼ Kelly 本番活性化
 
