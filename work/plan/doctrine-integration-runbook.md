@@ -1,6 +1,6 @@
 # Vanguard Doctrine Integration — 実施手順書
 
-本書は [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)（以下「Plan」）の §5（採用導入策 P1〜P15）と §7（16 週ロードマップ・Gate 1〜4）を、コードと正本仕様に落とすための実施手順書である。
+本書は [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)（以下「Plan」）の §5（採用導入策 P1〜P16）と §7（16 週ロードマップ・Gate 1〜4）を、コードと正本仕様に落とすための実施手順書である。
 
 - 各 Phase Pn には **前提条件 → 着手前確認 → 作業手順 → 完了チェック → 検証 → ロールバック** の 6 ブロックを揃える。
 - 完了チェック項目は GitHub Markdown のタスクリスト（`- [ ]`）として記述し、進行中の PR / Issue で逐次マークすること。
@@ -55,6 +55,31 @@ uv run task quality:web          # Frontend + Docs + HTML
 3. `uv run task quality:backend` で数値再現性を確認。
 4. `docs/analysis/evidence/doctrine_rollback_P<n>_<yyyymmdd>.md` に経緯・撤回理由・再導入条件を記録。
 5. [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) の該当 Phase を `rolled back` 状態へ更新。
+
+### 0.6 3 制約 PASS セルフチェック（Plan §4.6 / Vol.IV §04-a）
+
+各 Phase の着手前に、Plan §4.6 横断フレームに従い 3 制約セルフチェックを行う。これは各 Phase 個別の手順ではなく、**着手判断の前提**として全 Phase 共通で必ず実施する。
+
+```text
+□ 質（入口）: 本 Phase は EV ゲート・採用ゲート・Layer1 純粋契約を緩める方向にしていないか
+□ 量（資金）: 本 Phase は ¼ Kelly・MILP 上限・DD ガードレールの 5 重防御を毀損しないか
+□ 時間（精神）: 本 Phase は運用負荷・週次運用工数・合議負荷を不当に増やしていないか
+```
+
+3 つすべてに `✓` が付かない限り、Phase 着手は保留する。違反項目があれば §10 合議事項として扱い、Plan §10 に記録する。各 Phase の **「前提・依存」節は、本セルフチェックの PASS を黙示的に要求する**（個別節で再掲しないが、本節を参照することと等価）。
+
+### 0.7 DD 4 視点による評価規律（Plan §3.0.3 / §9.1.2 / Vol.IV §02-a）
+
+Phase 検証で DD を評価する際は、`max_drawdown` 単体ではなく次の 4 視点を併読する。Phase 個別の「検証」節では既存の `max_drawdown` PASS を確認したうえで、必要に応じて以下を週次レポート（§5.13 doctrine_alignment）から拾う。
+
+| 視点         | 確認方法                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------- |
+| 深さ         | `max_drawdown` 値が採用ゲート閾値内（単券種 ≥ −0.20、複合 ≥ −0.30）                                |
+| 長さ         | DD 期間（連続水面下週数）が **8 週**を超えていないか                                              |
+| 回復速度     | 回復までの時間が DD 発生からの **3 倍**を超えていないか                                          |
+| 閾値         | 採用ゲート閾値そのものを緩める提案が合議に上がっていないか                                       |
+
+二つ以上の視点が同時に違反している場合は Plan §9 思想ロールバック手順に切り替える。
 
 ## 1. Phase P1 — ¼ Kelly 本番活性化
 
@@ -929,9 +954,90 @@ time uv run python -m vanguard.analysis.backtest \
 - [ ] 凍結項目尊重の方針を `docs/spec/api-and-data-contract.md`（将来）に明記する準備のみ
 - [ ] 着手しないこと自体を本書と Plan §10 #5 で明確にした
 
-## 16. Phase 横断の規律
+## 16. Phase P16 — Operator UX Doctrine の段階導入
 
-### 16.1 各 Phase 完了時の共通アクション
+**Plan 参照**: §5.16 / §10 #14  
+**優先度**: 中（P5 並走）  
+**担当レイヤ**: Spec + Frontend（バックエンドは P5 と同源）
+
+### 16.1 前提・依存
+
+- P5 Decision 層段階配線（§5.5）の Stage 0 仕様策定が並走可能なところまで進んでいる（`decision_score`・`guardrail_reasons` キー一覧の確定）。
+- §0.6 3 制約 PASS セルフチェックに合格していること（特に「時間」: 運用負荷増を §5.13 doctrine_alignment で監視可能か）。
+- Frontend ビルド・型生成パイプライン（`uv run task api:export-openapi` → `npm --prefix frontend run types:generate:api`）が CI で稼働。
+
+### 16.2 着手前チェックリスト
+
+- [ ] §0.6 3 制約 PASS セルフチェック完了
+- [ ] `frontend/` の依存関係が最新（`npm ci` 済み）
+- [ ] `docs/spec/webui-guide.md` の現状節構成を把握
+- [ ] `guardrail_reasons` キー一覧（P5 / P7 由来）を運用責任者と共有
+- [ ] 理由ラベル文言原案（§5.16 Stage 0）を 1 ページにまとめた
+
+### 16.3 作業手順
+
+#### Stage 0 — 仕様策定（W5）
+
+1. `docs/spec/webui-guide.md` に「Operator UX Doctrine」節を新設する。出典は Plan §5.16 と Vol.V §06-a。
+2. 理由ラベル文言体系を `frontend/` のラベル定数（例: `frontend/src/constants/no-bet-labels.ts`）と 1:1 対応で確定する。
+3. 仕様 PR を起票し、運用責任者・モデル責任者・思想責任者で合議（Plan §10 #14）。
+
+#### Stage 1 — API 配線（W6–W7）
+
+1. `src/vanguard/services/prediction_service.py` に `no_bet_label: Literal[...]` を出力するよう拡張。
+2. `uv run task api:export-openapi` で OpenAPI スキーマを更新。
+3. `npm --prefix frontend run types:generate:api` で frontend 型を再生成し、CI の `api-schema-sync` job を PASS させる。
+4. バックエンドユニットテスト追加（`tests/unit/services/test_prediction_service_no_bet_label.py`）。
+
+#### Stage 2 — Frontend v0.1（W8–W9）
+
+1. `frontend/src/components/` に理由ラベル表示コンポーネントを実装（shadcn/ui のバッジ＋ Tooltip）。**数値は出さない**。
+2. dashboard ヘッダに shrink フェーズインジケータを追加（フェーズ名のみ表示、数値は出さない）。
+3. `uv run task quality:frontend` を PASS させる。
+
+#### Stage 3 — UX 採用判定（W10）
+
+1. 運用責任者 1 名以上による 2 週試用。
+2. 「理由ラベルだけで意思決定できるか」を `docs/analysis/evidence/W10_ux_review.md` に証跡として残す。
+3. 改善要望が出たら Stage 2 へ戻して反映する。
+
+#### Stage 4 — 本番固定（W11）
+
+1. UI 採用判定 PASS（Plan §7.2 W11 行）を確認。
+2. `docs/spec/webui-guide.md` の Status を Draft → Stable に格上げ。
+3. Plan §7.3 の P16 中止条件をモニタリング項目として `docs/analysis/evidence/doctrine_integration_P16_<yyyymmdd>.md` に記録。
+
+### 16.4 完了チェックリスト
+
+- [ ] `docs/spec/webui-guide.md` に Operator UX Doctrine 節を新設
+- [ ] 理由ラベル文言と `guardrail_reasons` キーが 1:1 対応
+- [ ] API に `no_bet_label` 出力を追加・OpenAPI 同期完了
+- [ ] Frontend v0.1 リリース（ESLint / Prettier / TypeScript PASS）
+- [ ] shrink フェーズインジケータが dashboard ヘッダで動作
+- [ ] 運用責任者試用 2 週分の証跡（`W10_ux_review.md`）
+- [ ] UI 採用判定 PASS の証跡（`doctrine_integration_P16_<yyyymmdd>.md`）
+- [ ] `webui-guide.md` の Status を Stable に格上げ
+
+### 16.5 検証
+
+```bash
+uv run task quality:web          # Frontend + Docs + HTML
+uv run task api:export-openapi   # API スキーマ同期確認（差分なし）
+npm --prefix frontend run types:generate:api
+```
+
+UI 起因の誤判定を運用責任者がレビューで検出した場合は §16.6 ロールバックへ。
+
+### 16.6 ロールバック
+
+1. UI 起因の誤発注・誤見送りが 2 週連続で発生した場合（Plan §9.1.3）、Stage 2 v0.1 のコミットへリバート。
+2. バックエンドの `no_bet_label` 出力は維持する（裏側の評価を継続するため）。
+3. `docs/analysis/evidence/doctrine_rollback_P16_<yyyymmdd>.md` に経緯と再導入条件を記録。
+4. `webui-guide.md` の Status を Stable → Draft に降格。
+
+## 17. Phase 横断の規律
+
+### 17.1 各 Phase 完了時の共通アクション
 
 1. PR が merge された直後に、本書の該当 Phase の **完了チェックリスト** を `[x]` で埋める。
 2. [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) の Phase 進捗テーブルを更新する。
@@ -939,14 +1045,14 @@ time uv run python -m vanguard.analysis.backtest \
 4. Plan §11.1 の正本同期表に従い、`docs/spec/` の関連節を更新する PR を別途起票する（**Phase 完了 PR と分離**）。
 5. `docs/analysis/evidence/doctrine_integration_P<n>_<yyyymmdd>.md` に Phase 完了レポートを保存する。
 
-### 16.2 Gate 通過時の共通アクション
+### 17.2 Gate 通過時の共通アクション
 
 1. Plan §7.2 の Gate 1〜4 の通過条件を [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) Gate 章で確認する。
 2. `docs/analysis/evidence/doctrine_integration_gate<n>_<yyyymmdd>.md` に Gate 判定証跡を起票する。
 3. `docs/history/results-history.md` §6 に節目記録を 1 段落追記する（`.cursor/rules/docs-maintenance.mdc` 準拠）。
 4. 四半期合議の議事録（`docs/analysis/evidence/doctrine_council_<yyyymmdd>.md`）に Gate 判定結果を残す。
 
-### 16.3 思想ロールバック発火時の共通アクション
+### 17.3 思想ロールバック発火時の共通アクション
 
 Plan §9 の 5 ステップを厳格に守る。とりわけ次を守る。
 
@@ -954,15 +1060,23 @@ Plan §9 の 5 ステップを厳格に守る。とりわけ次を守る。
 2. **三者合議**: 運用責任者・モデル責任者・思想責任者（複数兼任可だが「3 つの目」が必須）。
 3. **段階的撤回**: Optuna α は 0.20 → 0.10 → 0.05 → 0 と段階的に下げる（一気に 0 にしない）。
 4. **素材集の改訂**: 該当 Vol を改訂、または「撤回した思想」として記録。改訂前の `work/materials/` 配下のスナップショットを `work/materials/_archive/<yyyymmdd>/` に保存。
-5. **撤回後の監視**: 4 週・8 週・12 週後の ROI / DD / n_bets を確認。
+5. **撤回後の監視**: 4 週・8 週・12 週後の ROI / DD / n_bets を確認。Plan §9.1.2 の DD 4 視点条件で「深さ・長さ・回復速度」を併読する。
 
-### 16.4 凍結項目尊重
+### 17.4 凍結項目尊重
 
 - 実発注 API（P15）と調教タイム系特徴量（P8 iii・iv）には **着手しない**。
 - 解凍は `docs/guide/strategy-and-roadmap.md` の凍結項目改訂とセットで合議する。
 - 本書の各 Phase で凍結項目に触れる箇所には、必ず「凍結項目のため未着手」と明記する。
 
-## 17. 各 Phase の概算工数（参考）
+### 17.5 現在地トレース四半期レビュー（Plan §2.5 / §10 #13）
+
+Vol.V §07-a の現在地トレースは四半期合議で更新する。
+
+1. 四半期末に `roi_proxy_corrected` / `max_drawdown` / `n_bets` / 推奨アクション（shrink / hold / expand）の 4 指標を集計。
+2. `docs/analysis/evidence/quarter_<yyyy>q<n>_present_position.md` に証跡を保存。
+3. Plan §2.5 の現在地トレース表を改訂し、改訂日を §12 改訂履歴に追記する。
+
+## 18. 各 Phase の概算工数（参考）
 
 | Phase | 概算工数（人日） | 主な所要時間の内訳                                |
 | ----- | ---------------- | ------------------------------------------------- |
@@ -981,6 +1095,7 @@ Plan §9 の 5 ステップを厳格に守る。とりわけ次を守る。
 | P13   | 5                | レポート 2 + ダッシュボード 3                     |
 | P14   | 6                | 抽出 1 + テスト 1 + Shadow 3 + ベンチマーク 1    |
 | P15   | 0                | 保留                                              |
-| 合計  | **約 110 人日**  | 16 週で 1 名フル稼働相当（=80 人日）＋合議余裕    |
+| P16   | 14               | 仕様 1 + API 3 + Frontend 5 + 試用 2 + 採用判定 1 + 合議 2 |
+| 合計  | **約 124 人日**  | 16 週で 1 名フル稼働相当（=80 人日）＋合議余裕＋ P16 並走 |
 
-凍結期間（オフシーズン）・合議待ち時間を含めて 16 週で消化する設計である。複数人体制ならば短縮可。
+凍結期間（オフシーズン）・合議待ち時間を含めて 16 週で消化する設計である。複数人体制ならば短縮可。P16 は P5 と並走させるため、Frontend 担当者がいる場合は実質的なクリティカルパスへの追加負荷は小さい。
