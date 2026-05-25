@@ -849,6 +849,9 @@ export default function RaceDetailPage() {
               single_race_preset: status.result.single_race_preset ?? null,
               single_race_applied_options:
                 status.result.single_race_applied_options ?? null,
+              session_mode: status.result.session_mode ?? "pro",
+              play_session_id: status.result.play_session_id ?? null,
+              pro_race_tactic: status.result.pro_race_tactic ?? null,
             });
             setPredictionError(null);
             setJobNotice(null);

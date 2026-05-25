@@ -13,6 +13,22 @@ from itertools import islice
 from pathlib import Path
 from typing import cast
 
+from vanguard.services.pro_mode_stats_filter import exclude_play_from_mvp_weekly_bet_rows
+
+
+def _load_pro_mode_portfolio_bet_rows(*, portfolio_bets_path: Path) -> list[dict[str, str]]:
+    """portfolio_bets.csv を読み込み PLAY mode 行を PRO 集計から除外する."""
+    if not portfolio_bets_path.exists():
+        return []
+    rows: list[dict[str, str]] = []
+    with portfolio_bets_path.open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if isinstance(row, dict):
+                rows.append({k: str(v) if v is not None else "" for k, v in row.items()})
+    filtered = exclude_play_from_mvp_weekly_bet_rows(rows)
+    return [{k: str(v) if v is not None else "" for k, v in row.items()} for row in filtered]
+
 
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="MVP週次監査サマリを集計する")
@@ -679,14 +695,10 @@ def _extract_grade_special_bet_amount_monitoring(*, week_label: str, output_dir:
             "bet_amount_monitoring_reason": "portfolio_bets_not_found",
         }
 
-    rows: list[dict[str, str]] = []
-    with portfolio_bets_path.open(encoding="utf-8", newline="") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            if isinstance(row, dict):
-                rows.append({k: str(v) if v is not None else "" for k, v in row.items()})
+    rows = _load_pro_mode_portfolio_bet_rows(portfolio_bets_path=portfolio_bets_path)
 
     if not rows:
+        reason = "portfolio_bets_not_found" if not portfolio_bets_path.exists() else "portfolio_bets_empty"
         return {
             "portfolio_bets_path": str(portfolio_bets_path),
             "total_bet_amount": 0,
@@ -695,7 +707,7 @@ def _extract_grade_special_bet_amount_monitoring(*, week_label: str, output_dir:
             "grade_special_applied_total_bet_amount": 0,
             "grade_special_applied_bet_amount_share": 0.0,
             "bet_amount_monitoring_status": "unavailable",
-            "bet_amount_monitoring_reason": "portfolio_bets_empty",
+            "bet_amount_monitoring_reason": reason,
         }
 
     total_bet_amount = 0
@@ -738,17 +750,13 @@ def _extract_realized_pnl_decomposition(*, week_label: str, output_dir: Path) ->
             "portfolio_bets_path": str(portfolio_bets_path),
         }
 
-    rows: list[dict[str, str]] = []
-    with portfolio_bets_path.open(encoding="utf-8", newline="") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            if isinstance(row, dict):
-                rows.append({k: str(v) if v is not None else "" for k, v in row.items()})
+    rows = _load_pro_mode_portfolio_bet_rows(portfolio_bets_path=portfolio_bets_path)
 
     if not rows:
+        reason = "portfolio_bets_not_found" if not portfolio_bets_path.exists() else "portfolio_bets_empty"
         return {
             "available": False,
-            "reason": "portfolio_bets_empty",
+            "reason": reason,
             "portfolio_bets_path": str(portfolio_bets_path),
         }
 
@@ -831,8 +839,14 @@ def _extract_doctrine_alignment(
     from vanguard.analysis.doctrine_alignment import build_doctrine_alignment_block
 
     portfolio_bets_path = output_dir / f"{week_label}_portfolio_bets.csv"
+    pro_mode_rows = (
+        _load_pro_mode_portfolio_bet_rows(portfolio_bets_path=portfolio_bets_path)
+        if portfolio_bets_path.exists()
+        else None
+    )
     block = build_doctrine_alignment_block(
         portfolio_bets_path=portfolio_bets_path,
+        portfolio_bets_rows=pro_mode_rows,
         weekly_roi=weekly_roi,
         doctrine_penalty_alpha=_load_doctrine_penalty_alpha(portfolio_config_path=portfolio_config_path),
     )

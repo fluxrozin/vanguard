@@ -57,6 +57,12 @@ export default function RootLayout({
               >
                 週次状況
               </Link>
+              <Link
+                href="/v2"
+                className="text-muted-foreground hover:text-foreground transition-colors"
+              >
+                v2 UI（試用）
+              </Link>
             </nav>
           </div>
         </header>

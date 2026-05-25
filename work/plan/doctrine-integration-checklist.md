@@ -42,7 +42,7 @@
 | P14   | Plackett-Luce 同時分布の Portfolio 移植                                                                        | ⚪   | —                   | A10 (W15)        | —                                                   | `docs/analysis/evidence/doctrine_integration_P14_*.md`                                                                                                                                        |
 | P15   | PAT 5 方式翻訳（凍結）                                                                                         | 🚫   | —                   | —                | —                                                   | 着手しない（Plan §6.2.5 / §10 #5）                                                                                                                                                            |
 | P16   | Operator UX Doctrine（v2.3 縮小: Stage 0–1 まで）                                                              | ✅   | API                 | A1 (W5)          | A1 (W7)                                             | [Stage1](../../docs/analysis/evidence/doctrine_integration_P16_stage1_api_mapping_20260525.md) / [Stage0](../../docs/analysis/evidence/doctrine_integration_P16_stage0_labels_20260525.md)    |
-| P17   | **Web UI 全面新設計**（PRO/PLAY 2 vessel + Operator UX Doctrine UI + 影響プレビュー + `single_race_opt` 廃止） | 🟡   | API + BE + Frontend | A1 (W1) Stage 0a | A10 (W15) Stage 4 リリース / A10 (W16) Stage 5 観察 | [Stage1](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md) / [Stage0b](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b) |
+| P17   | **Web UI 全面新設計**（PRO/PLAY 2 vessel + Operator UX Doctrine UI + 影響プレビュー + `single_race_opt` 廃止） | 🟡   | API + BE + Frontend | A1 (W1) Stage 0a | A10 (W15) Stage 4 リリース / A10 (W16) Stage 5 観察 | [Stage2](../../docs/analysis/evidence/doctrine_integration_P17_stage2_frontend_20260526.md) / [Stage1](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md) / [Stage0b](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b) |
 
 > **Plan v2.3 補注**: P17 は v2.3 改訂で「Web UI 全面新設計」へスコープ拡大。既存 UI 全面凍結・`single_race_opt` 廃止・統計は新 PRO mode 起点でリセット。**本期 16 週でリリースまで**を目標とし、Gate 4 通過判定の前提に「P17 リリース完了 + 新統計 forward 観察体制確立」を含める。Frontend 担当・バックエンド担当が専属で全 16 週担当する前提（Plan §5.17 / §10 #18）。
 
@@ -197,7 +197,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [ ] P11: `DecisionInputContract` の `assert_legal_input` が時間軸ガード違反を `ValueError` で投げる
 - [ ] P11: 直前情報の Decision スコア寄与が 0.20 を超えない
 - [ ] 凍結項目: 調教タイム系（暗黙知 iii・iv）に着手していない
-- [ ] **P17 Stage 2 完了**: 新 UI 全画面（PRO ダッシュボード・PRO 1 レース・PLAY 全画面・設定・監視）の Frontend 実装完了、ESLint / Prettier / TypeScript 全 PASS、Storybook で個別表示可能
+- [x] **P17 Stage 2 完了**: 新 UI 全画面（PRO ダッシュボード・PRO 1 レース・PLAY 全画面・設定・監視）の Frontend 実装完了、ESLint / Prettier / TypeScript 全 PASS — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage2_frontend_20260526.md)（2026-05-26）。Storybook は未導入のため **Stage 2 クロージャ時点では延期**（同 evidence §Storybook）
 
 #### 3.3.2 通過判定結果
 
@@ -353,7 +353,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [ ] 合議実施: **W7（A3）**（暫定 **2026-07-07 週**）— Plan v2.3 で §5.17.4 確定済み、実装合議のみ
 - [ ] 結論: \***\*\_\_\_\_\*\***
 - [x] 採用案（API 部分）: `POST /api/portfolio/mutation/preview` / `commit` 新設、preview と commit 分離・`preview_hash` 必須（422）— PR #3 / [Stage1 evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)
-- [ ] 採用案（UI 部分）: 設定画面の 2 段階ガード（プレビュー → 確定）— P17 Stage 2
+- [x] 採用案（UI 部分）: 設定画面の 2 段階ガード（プレビュー → 確定）— P17 Stage 2 — `v2-portfolio-settings.tsx`（2026-05-26）
 - [x] 正本反映（webui）: `docs/spec/webui-guide.md` §9.3–§9.5（Stage 0b **Frozen**）— [§9](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b)
 - [x] 正本反映（api）: `docs/spec/api-and-data-contract.md` §4.13–§4.14 / §6.3 — Stage 1 実装済み（2026-05-26）
 
@@ -478,17 +478,17 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 - [x] P16 Stage 0: 理由ラベル定数下書き — `frontend/src/constants/no-bet-labels.ts`
 - [x] P16 Stage 1: OpenAPI 型生成完了 — [evidence](../../docs/analysis/evidence/doctrine_integration_P16_stage1_api_mapping_20260525.md)（`api:export-openapi` + `types:generate:api` 2026-05-25）
-- [ ] **P17 Stage 2: 新 UI 全画面を `frontend/app/v2/` 配下に並走実装**（PRO ダッシュボード・PRO 1 レース・PLAY 全画面・設定画面・監視画面）
-- [ ] **P17 Stage 2: 理由ラベル表示コンポーネント実装**（shadcn/ui の Badge + Tooltip、数値非表示）
-- [ ] **P17 Stage 2: shrink フェーズインジケータ実装**（フェーズ名のみ表示）
-- [ ] **P17 Stage 2: 影響プレビュー UI（設定画面の 2 段階ガード）実装**
-- [ ] **P17 Stage 2: セッション宣言ダイアログ（shadcn/ui AlertDialog）実装**
-- [ ] **P17 Stage 2: PLAY mode 画面（残額のみ表示・自動セッション終了）実装**
-- [ ] **P17 Stage 2: 途中切替の明示確認モーダル実装**
-- [ ] **P17 Stage 2: 一時調整 UI で期限選択必須化**（期限なし永続化を不可能化）
-- [ ] **P17 Stage 2: 監視画面（mvp_weekly + auto-halt 状態）実装**
-- [ ] **P17 Stage 2: Storybook で各コンポーネントが個別表示可能**
-- [ ] P17 Stage 2: ESLint / Prettier / TypeScript すべて PASS
+- [x] **P17 Stage 2: 新 UI 全画面を `frontend/src/app/v2/` 配下に並走実装**（PRO ダッシュボード・PRO 1 レース・PLAY 全画面・設定画面・監視要約）— [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage2_frontend_20260526.md)（2026-05-26）
+- [x] **P17 Stage 2: 理由ラベル表示コンポーネント実装**（shadcn/ui の Badge + Tooltip、数値非表示）— `reason-label-badge.tsx`
+- [x] **P17 Stage 2: shrink フェーズインジケータ実装**（フェーズ名のみ表示）— `shrink-phase-indicator.tsx`
+- [x] **P17 Stage 2: 影響プレビュー UI（設定画面の 2 段階ガード）実装** — `v2-portfolio-settings.tsx`（preview → AlertDialog commit）
+- [x] **P17 Stage 2: セッション宣言 UI 実装**（モード選択 `/v2` + vessel 切替 AlertDialog）— `v2/page.tsx` / `v2-nav.tsx`
+- [x] **P17 Stage 2: PLAY mode 画面（残額のみ表示・自動セッション終了）実装** — `v2/play/*`
+- [x] **P17 Stage 2: 途中切替の明示確認モーダル実装** — `v2-nav.tsx` AlertDialog
+- [x] **P17 Stage 2: 一時調整 UI で期限選択必須化**（期限なし永続化を不可能化）— `v2-portfolio-settings.tsx` `temporary_guardrail` 期限必須
+- [x] **P17 Stage 2: 監視画面（mvp_weekly + auto-halt 状態）実装** — PRO ダッシュボード `v2-auto-halt-card.tsx` + `v2-monitoring.ts`
+- [ ] **P17 Stage 2: Storybook で各コンポーネントが個別表示可能** — **延期**（プロジェクト未導入・Next.js 16 + Tailwind v4 初期化コスト。Stage 3 試用前の follow-up PR とする）— [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage2_frontend_20260526.md) §Storybook
+- [x] P17 Stage 2: ESLint / Prettier / TypeScript すべて PASS — `uv run task quality:frontend`（2026-05-26）
 - [ ] **P17 Stage 4: `frontend/app/` を `frontend/app/legacy/` にリネーム + `frontend/app/v2/` を `frontend/app/` に昇格**
 
 ### 5.15 `docs/spec/methodology-and-metrics.md`（DD 4 視点）
@@ -499,7 +499,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 ### 5.16 `artifacts/play_mode/`（P17 新規ストレージ）
 
 - [x] **P17 Stage 1: `artifacts/play_mode/<session_id>/` ディレクトリレイアウト**を作成（本格モード集計と分離）— PR #3
-- [ ] **P17 Stage 1 follow-up: 週次集計（`scripts/mvp_weekly_summary.py` / `bankroll_log.jsonl`）への PLAY 除外フィルタ配線**（モジュール `pro_mode_stats_filter.py` は実装済）
+- [x] **P17 Stage 1 follow-up: 週次集計（`scripts/mvp_weekly_summary.py` / `bankroll_log.jsonl`）への PLAY 除外フィルタ配線** — `pro_mode_stats_filter.py` + `test_weekly_scripts.py` PLAY 除外テスト（2026-05-26）
 - [x] **P17 Stage 1: 統計分離単体テスト**（`tests/unit/services/test_play_session_isolation.py`）が PASS — PR #3
 - [x] **P17 Stage 1: 影響プレビュー API 単体テスト**（`tests/unit/services/test_portfolio_mutation_preview.py`）が PASS（preview 省略 commit が拒否される / 必須 3 項目が応答に含まれる）— PR #3
 - [ ] **P17 Stage 4: 旧統計スナップショット作成**（`artifacts/legacy_single_race/<yyyymmdd>/` に読み取り専用で保存・Plan §5.17.6.3 統計連続性方針）

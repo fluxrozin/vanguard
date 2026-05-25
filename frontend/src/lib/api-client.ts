@@ -4,6 +4,12 @@ import type {
   EvaluatePredictionRequestInput,
   JobStatusResponse,
   LatestPredictionResponse,
+  PlaySessionRecord,
+  PlaySessionStartRequest,
+  PortfolioMutationCommitRequest,
+  PortfolioMutationCommitResponse,
+  PortfolioMutationPreviewRequest,
+  PortfolioMutationPreviewResponse,
   PredictRaceAccepted,
   PredictRaceRequestInput,
   PredictRaceRequest,
@@ -161,6 +167,9 @@ export function predictRace(
     use_latest_data: req.use_latest_data ?? true,
     allow_fallback: req.allow_fallback ?? true,
     strategy_mode: req.strategy_mode ?? "long_horizon",
+    session_mode: req.session_mode ?? "pro",
+    play_session_id: req.play_session_id ?? null,
+    pro_race_tactic: req.pro_race_tactic ?? null,
     single_race_overrides: req.single_race_overrides,
     single_race_preset: req.single_race_preset ?? null,
     idempotency_key: req.idempotency_key ?? null,
@@ -338,4 +347,39 @@ export function fetchWeeklyRollingHistory(): Promise<WeeklyRollingHistoryRespons
 /** 週次運用 latest は構造が可変のため Record で受け取る */
 export function fetchWeeklyLatest(): Promise<Record<string, unknown>> {
   return fetchJson<Record<string, unknown>>("/monitoring/weekly/latest");
+}
+
+export function startPlaySession(
+  body: PlaySessionStartRequest,
+): Promise<PlaySessionRecord> {
+  return postJson<PlaySessionStartRequest, PlaySessionRecord>(
+    "/play/sessions",
+    body,
+  );
+}
+
+export function fetchPlaySession(
+  sessionId: string,
+): Promise<PlaySessionRecord> {
+  return fetchJson<PlaySessionRecord>(
+    `/play/sessions/${encodeURIComponent(sessionId)}`,
+  );
+}
+
+export function previewPortfolioMutation(
+  body: PortfolioMutationPreviewRequest,
+): Promise<PortfolioMutationPreviewResponse> {
+  return postJson<
+    PortfolioMutationPreviewRequest,
+    PortfolioMutationPreviewResponse
+  >("/portfolio/mutation/preview", body);
+}
+
+export function commitPortfolioMutation(
+  body: PortfolioMutationCommitRequest,
+): Promise<PortfolioMutationCommitResponse> {
+  return postJson<
+    PortfolioMutationCommitRequest,
+    PortfolioMutationCommitResponse
+  >("/portfolio/mutation/commit", body);
 }

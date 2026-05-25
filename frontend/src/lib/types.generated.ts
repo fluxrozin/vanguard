@@ -356,10 +356,131 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/portfolio/mutation/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Portfolio Mutation Preview
+         * @description パラメータ変更の影響プレビューを計算する.
+         */
+        post: operations["post_portfolio_mutation_preview_api_portfolio_mutation_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portfolio/mutation/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Portfolio Mutation Commit
+         * @description preview_hash 検証後に mutation を確定する.
+         */
+        post: operations["post_portfolio_mutation_commit_api_portfolio_mutation_commit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/play/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Play Session
+         * @description PLAY セッションを開始する.
+         */
+        post: operations["start_play_session_api_play_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/play/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Play Session
+         * @description PLAY セッション状態を取得する.
+         */
+        get: operations["fetch_play_session_api_play_sessions__session_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AdoptionGateRelation
+         * @description 採用ゲート閾値との関係.
+         */
+        AdoptionGateRelation: {
+            /**
+             * Roi Proxy Corrected Min
+             * @default 1
+             */
+            roi_proxy_corrected_min: number;
+            /**
+             * Max Drawdown Min
+             * @default -0.2
+             */
+            max_drawdown_min: number;
+            /**
+             * Max Drawdown Composite Min
+             * @default -0.3
+             */
+            max_drawdown_composite_min: number;
+            /**
+             * N Bets Min
+             * @default 150
+             */
+            n_bets_min: number;
+            /**
+             * Current Max Drawdown
+             * @description 直近週次の max_drawdown (参考)
+             */
+            current_max_drawdown?: number | null;
+            /**
+             * Dd Headroom Jpy
+             * @description 1 レース上限増加が DD 余地を圧迫しないかの参考指標
+             */
+            dd_headroom_jpy?: number | null;
+            /**
+             * Within Adoption Gate
+             * @description 直近週次が採用ゲート PASS か
+             */
+            within_adoption_gate?: boolean | null;
+        };
         /**
          * ApiErrorDetail
          * @description 統一エラー形式.
@@ -557,6 +678,146 @@ export interface components {
             single_race_preset?: ("conservative" | "standard" | "diversify" | "aggressive" | "gamble") | null;
             /** @description 単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null */
             single_race_applied_options?: components["schemas"]["SingleRaceOptionPreset"] | null;
+            /**
+             * Session Mode
+             * @description 本格モード (pro) または遊びモード (play)
+             * @default pro
+             * @enum {string}
+             */
+            session_mode: "pro" | "play";
+            /**
+             * Play Session Id
+             * @description PLAY セッション ID (play 時のみ)
+             */
+            play_session_id?: string | null;
+            /**
+             * Pro Race Tactic
+             * @description PRO 1 レース戦術プリセット (v3.0)
+             */
+            pro_race_tactic?: ("conservative" | "standard" | "diversify" | "aggressive" | "gamble") | null;
+        };
+        /**
+         * PlaySessionRecord
+         * @description PLAY mode セッション状態.
+         */
+        PlaySessionRecord: {
+            /** Session Id */
+            session_id: string;
+            /** Initial Budget Jpy */
+            initial_budget_jpy: number;
+            /** Remaining Budget Jpy */
+            remaining_budget_jpy: number;
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
+            /**
+             * Session Mode
+             * @default play
+             * @constant
+             */
+            session_mode: "play";
+        };
+        /**
+         * PlaySessionStartRequest
+         * @description PLAY セッション開始リクエスト.
+         */
+        PlaySessionStartRequest: {
+            /**
+             * Initial Budget Jpy
+             * @description 今日の遊び予算 (円)
+             */
+            initial_budget_jpy: number;
+        };
+        /**
+         * PortfolioMutationCommitRequest
+         * @description mutation 確定リクエスト.
+         */
+        PortfolioMutationCommitRequest: {
+            /** Preview Hash */
+            preview_hash: string;
+            /**
+             * Mutation Kind
+             * @enum {string}
+             */
+            mutation_kind: "parameter_change" | "bankroll_adjustment" | "temporary_guardrail";
+        };
+        /**
+         * PortfolioMutationCommitResponse
+         * @description mutation 確定応答.
+         */
+        PortfolioMutationCommitResponse: {
+            /** Preview Hash */
+            preview_hash: string;
+            /**
+             * Mutation Kind
+             * @enum {string}
+             */
+            mutation_kind: "parameter_change" | "bankroll_adjustment" | "temporary_guardrail";
+            /** Applied At */
+            applied_at: string;
+            /** Runtime Override Path */
+            runtime_override_path: string;
+        };
+        /**
+         * PortfolioMutationPreviewRequest
+         * @description 影響プレビュー入力.
+         */
+        PortfolioMutationPreviewRequest: {
+            /**
+             * Mutation Kind
+             * @enum {string}
+             */
+            mutation_kind: "parameter_change" | "bankroll_adjustment" | "temporary_guardrail";
+            /** Max Bet Per Race */
+            max_bet_per_race?: number | null;
+            /** Max Bet Per Day */
+            max_bet_per_day?: number | null;
+            /** Kelly Bankroll */
+            kelly_bankroll?: number | null;
+            /**
+             * Bankroll Delta Jpy
+             * @description 入金 (+) / 出金 (-)
+             */
+            bankroll_delta_jpy?: number | null;
+            /**
+             * Bet Size Scale
+             * @description 一時調整乗数
+             */
+            bet_size_scale?: number | null;
+            /**
+             * Temporary Until
+             * @description 一時調整の期限 (必須: temporary_guardrail)
+             */
+            temporary_until?: string | null;
+        };
+        /**
+         * PortfolioMutationPreviewResponse
+         * @description 影響プレビュー応答 (必須開示 3 項目).
+         */
+        PortfolioMutationPreviewResponse: {
+            /** Preview Hash */
+            preview_hash: string;
+            /**
+             * Mutation Kind
+             * @enum {string}
+             */
+            mutation_kind: "parameter_change" | "bankroll_adjustment" | "temporary_guardrail";
+            /** Max Bet Per Race Before Jpy */
+            max_bet_per_race_before_jpy: number;
+            /** Max Bet Per Race After Jpy */
+            max_bet_per_race_after_jpy: number;
+            /** Max Bet Per Race Delta Jpy */
+            max_bet_per_race_delta_jpy: number;
+            /** Max Bet Per Race Delta Pct */
+            max_bet_per_race_delta_pct: number;
+            /** Past 4 Week Avg Stake Before Jpy */
+            past_4_week_avg_stake_before_jpy: number | null;
+            /** Past 4 Week Avg Stake After Jpy */
+            past_4_week_avg_stake_after_jpy: number | null;
+            adoption_gate: components["schemas"]["AdoptionGateRelation"];
+            /** Expires At */
+            expires_at: string;
         };
         /**
          * PredictRaceAccepted
@@ -595,11 +856,28 @@ export interface components {
              */
             allow_fallback: boolean;
             /**
+             * Session Mode
+             * @description 本格モード (pro) または遊びモード (play)
+             * @default pro
+             * @enum {string}
+             */
+            session_mode: "pro" | "play";
+            /**
+             * Play Session Id
+             * @description session_mode=play 時に必須。POST /api/play/sessions で発行
+             */
+            play_session_id?: string | null;
+            /**
              * Strategy Mode
              * @default long_horizon
              * @enum {string}
              */
             strategy_mode: "long_horizon" | "single_race_opt";
+            /**
+             * Pro Race Tactic
+             * @description PRO 1 レース戦術プリセット (v3.0)。指定時 single_race_preset に写し single_race_opt にする
+             */
+            pro_race_tactic?: ("conservative" | "standard" | "diversify" | "aggressive" | "gamble") | null;
             single_race_overrides?: components["schemas"]["SingleRaceOverrides"] | null;
             /**
              * Single Race Preset
@@ -712,6 +990,23 @@ export interface components {
             single_race_preset?: ("conservative" | "standard" | "diversify" | "aggressive" | "gamble") | null;
             /** @description 単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null */
             single_race_applied_options?: components["schemas"]["SingleRaceOptionPreset"] | null;
+            /**
+             * Session Mode
+             * @description 本格モード (pro) または遊びモード (play)
+             * @default pro
+             * @enum {string}
+             */
+            session_mode: "pro" | "play";
+            /**
+             * Play Session Id
+             * @description PLAY セッション ID (play 時のみ)
+             */
+            play_session_id?: string | null;
+            /**
+             * Pro Race Tactic
+             * @description PRO 1 レース戦術プリセット (v3.0)
+             */
+            pro_race_tactic?: ("conservative" | "standard" | "diversify" | "aggressive" | "gamble") | null;
         };
         /**
          * PredictionSnapshotListItem
@@ -1716,6 +2011,136 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PredictionEvaluationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_portfolio_mutation_preview_api_portfolio_mutation_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortfolioMutationPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioMutationPreviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_portfolio_mutation_commit_api_portfolio_mutation_commit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortfolioMutationCommitRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioMutationCommitResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_play_session_api_play_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaySessionStartRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaySessionRecord"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fetch_play_session_api_play_sessions__session_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaySessionRecord"];
                 };
             };
             /** @description Validation Error */
