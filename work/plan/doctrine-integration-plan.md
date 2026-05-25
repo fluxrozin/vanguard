@@ -13,7 +13,7 @@ Doctrine は思想素材集（Doctrine, Not a Plan）であり、本書は実装
 1. **何を受け入れるか**: Doctrine が掲げる 16 思想項目のうち、現行 Vanguard が未実装ないし本番未配線で、採用に値する思想は何か。
 2. **何を翻訳して受け入れるか**: Doctrine の語彙と現行 Vanguard の語彙が一致しないとき、どのレイヤで・どの順序で・どの安全弁とともに和解させるか。
 3. **何を受け入れないか**: Doctrine が提示しても、現行のエンジニアリング証跡と矛盾するため棄却すべき主張、または Vanguard の不変条件に反するため拒絶すべき主張は何か。
-4. **どのような順序で本番化するか**: 16 週ロードマップと検証鎖（仕様 → テスト → 実装 → WFwd → Shadow → ゲート → 合議 → 本番 → 事後評価）の各環をどう敷くか。
+4. **どのような順序で本番化するか**: 16 週ロードマップと検証鎖（仕様 → テスト → 実装 → WFwd → Shadow → ゲート → 合議 → 本番 → 事後評価）の各環をどう敷くか。Gate 前の複数時期リハーサルは §4.7 を正本とする。
 
 ### 0.2 本書と既存正本との関係
 
@@ -293,7 +293,7 @@ Doctrine Vol.V §03 が示す 4 つの和解パターンは、本書のすべて
 - 新規 Optuna 制約（§5.4 doctrine_penalty）
 - 思想ロールバック（§9）
 
-**規律**: 鎖を短絡しない。緩めない（採用ゲート）。
+**規律**: 鎖を短絡しない。緩めない（採用ゲート）。Gate 前の頑健性確認は §4.7 の複数時期検証方針に従う。
 
 ### 4.5 各導入策のパターン適用表
 
@@ -327,6 +327,61 @@ Doctrine Vol.V §03 が示す 4 つの和解パターンは、本書のすべて
 | ③ 時間（精神）| 運用負荷・週次運用工数・合議負荷を増やしていないか（増やすなら §5.13 doctrine_alignment で監視）|
 
 3 制約のいずれかが不合格の場合は、当該 Phase の着手を保留し §10 合議事項として扱う。これは特定の和解パターンに紐づかないため、runbook の各 Phase「前提・依存」節に「**3 制約 PASS**」項目として明記する。
+
+### 4.7 複数時期検証方針（Gate 前リハーサルと forward 正式判定）
+
+§4.4 の検証鎖において、**単一の連続4週ブロックだけ**ではレジーム偏り（開催密度・相場・連敗パターン・補正係数 NaN 週）を見逃しうる。本書は **2 層の週次検証** を一般方針として採用する。
+
+#### 4.7.1 2 層の役割分離
+
+| 層 | 名称 | 目的 | 週の取り方 | Gate 正式条件との関係 |
+| -- | ---- | ---- | ---------- | --------------------- |
+| **A** | **forward 正式判定** | 本番採用・Gate 通過の可否 | **新週到達後**の **連続4週**（checklist §3 各 Gate） | **Gate 通過の正本** |
+| **B** | **複数時期リハーサル** | 実装・パラメータの頑健性確認 | **過去週 replay**（非連続・複数ストラタ可） | **Gate の代わりにはならない** |
+
+**規律**:
+
+- 層 B で PASS しても層 A を省略しない。
+- 層 B の結果を Gate 正式 evidence に混在させない（§11.2 の証跡命名を厳守）。
+- 層 B は `execution-backlog.md` の「新週以外の検証」および `operations-guide.md` §3.6 の多週 shadow 監査と整合する。
+
+#### 4.7.2 推奨ストラタ（過去週 replay）
+
+利用可能データの範囲内で、**最低3ストラタ** に分けて replay する。標準レンジは `operations-guide.md` §3.6 の **2026w06〜w14（9週）** を正本とし、それより前（例: w04）はメタ walk-forward 窓の都合で 0 件停止しうるため除外する。
+
+| ストラタ | 例（参考） | 主な確認 |
+| -------- | ---------- | -------- |
+| **早期** | w06〜w08 | 装置スモーク（JSON スキーマ・列付与・リグレッション 0） |
+| **中期** | w10〜w13 | Gate 同型の **連続4週** 集計（P1 Shadow 差分・P13 連続2週出力） |
+| **後期** | 直近完了週帯（例: w18〜w20） | 直近レジームでの再現・auto-halt 履歴累積 |
+
+各 Gate 着手前に、当該 Phase に関係するストラタを **すべて** 実行する。1 ストラタのみの PASS では Gate 前 GO 判断としない。
+
+#### 4.7.3 Phase 別の複数時期確認項目
+
+| Phase | 単一4週の弱点 | 複数時期で追加確認するもの |
+| ----- | ------------- | -------------------------- |
+| P1 | 1 レジームで ±5% 内に偶然収まる | 各ストラタの ROI / DD / n_bets 差分分布 |
+| P7 | 発火週を含まない | 悪化週（連敗多）と正常週の両方で precheck JSON |
+| P2 / P13 | zone 配分が 1 パターン | 早期 / 後期で `zone_share`・anchor 内外比率 |
+| P3 / P4 | 1 窓への過適合 | OOF 2 窓 + 過去週 portfolio replay |
+| P5 | false negative の見逃し | Shadow 週を G1 週・通常週に分散 |
+
+#### 4.7.4 実行経路（技術的正本）
+
+| 経路 | 用途 | 正本 |
+| ---- | ---- | ---- |
+| 単体 / 結合テスト | 境界値・リグレッション | `uv run task quality:backend` |
+| walk-forward / OOF | Layer1・Optuna・zone 分布 | Plan 各 Phase の WFwd 節 |
+| `--portfolio-audit-only` | Doctrine 装置の週次 replay（軽量） | `runbook` §0.8 |
+| 多週 shadow バッチ | primary / shadow 比較（`progress.json` 非更新可） | `operations-guide.md` §3.6.1 |
+| フル週次パイプライン | forward 正式判定（層 A） | `operations-guide.md` §3 |
+
+**規律**: 層 B の replay では **`progress.json` 本番正本を上書きしない**。別 `--comparison-output-dir` または `--no-sync-run-meta` を用いる（runbook §0.8.2）。
+
+#### 4.7.5 オフシーズン・サンプル不足
+
+roadmap §6.3 に従い、開催が薄い期間は Gate 判定を保留できる。Shadow 評価期間がオフシーズンを跨ぐ場合は **4 週 → 6 週** に延長する。層 B のストラタ数は維持し、各ストラタ内の週数を増やしてサンプルを確保する。
 
 ## 5. 採用導入策（モジュール別・具体策）
 
@@ -1370,7 +1425,8 @@ Tenet ii 連続性原理・Tenet iii σ > α の方針・Layer1 純粋契約・�
 | 種別                         | 配置先                                                                         |
 | ---------------------------- | ------------------------------------------------------------------------------ |
 | Phase ごとのスモーク / Shadow | `docs/analysis/evidence/doctrine_integration_<phase>_<yyyymmdd>.md`            |
-| Gate 通過判定                | `docs/analysis/evidence/doctrine_integration_gate<n>_<yyyymmdd>.md`            |
+| 複数時期リハーサル（層 B）   | `docs/analysis/evidence/doctrine_integration_<phase>_rehearsal_<yyyymmdd>.md` |
+| Gate 通過判定（層 A・正式）  | `docs/analysis/evidence/doctrine_integration_gate<n>_<yyyymmdd>.md`            |
 | 設計議論                     | `docs/analysis/evidence/doctrine_integration_design_<topic>_<yyyymmdd>.md`     |
 | 思想ロールバック             | `docs/analysis/evidence/doctrine_rollback_<topic>_<yyyymmdd>.md`               |
 | 大型ログ                     | `artifacts/monitoring/mvp_weekly/<week>.json` の `doctrine_alignment` ブロック |

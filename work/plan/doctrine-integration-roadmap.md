@@ -125,6 +125,16 @@ graph LR
 - 円形ノード: Gate（赤枠は通過判定の合議が必要）
 - 矢印: 前提依存（着手前に完了させる必要があるもの）
 
+### 2.1 検証タイムライン（Plan §4.7）
+
+| 時期 | 層 | 内容 |
+| ---- | -- | ---- |
+| **W0〜W1 前** | 層 B | 過去週 replay（3 ストラタ）で装置・Shadow 差分を確認。Gate 待ちを不要にする |
+| **W1 木〜** | 層 A 開始 | forward Shadow 週次追跡（P1） |
+| **各 Gate 週** | 層 A 正式 | 連続4週 PASS を合議で判定（checklist §3） |
+
+W1 木の「Shadow ラン開始」は forward 週次である。W0 中に層 B（過去週 w06〜w14 等）でリハーサルを完了しておくと、Gate 1 までのリスクを下げられる（runbook §0.8）。
+
 ## 3. 週別タスク詳細
 
 各週の主担当タスク、並走タスク、判定ゲートを示す。
@@ -136,7 +146,7 @@ graph LR
 | W1 月        | P1 Shadow 設定 TOML 作成                     | P2 zone.py 雛形作成          | `budget_profile_5000_180000_shadow_kelly_full.toml` 作成        |
 | W1 火        | P7 auto_halt.py 新規実装                     | P2 単体テスト記述            | 4 トリガ定義済み                                                |
 | W1 水        | P1 + P7 PR セット作成                        | P2 PR 作成                   | PR 起票・レビュー依頼                                          |
-| W1 木        | P1 Shadow ラン開始                           | P2 banned_feature 更新       | Shadow run 起動・週次ログ追跡開始                              |
+| W1 木        | P1 Shadow ラン開始（forward）                | 層 B 過去週 replay 完了確認  | Shadow run 起動・週次ログ追跡開始                              |
 | W1 金        | 進捗共有・調整                               | —                            | Slack/合議で第 1 週レビュー                                    |
 
 ### 3.2 W2
