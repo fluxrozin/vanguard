@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from vanguard.analysis.auto_halt import (
     AutoHaltHistory,
     auto_halt_check,
+    build_auto_halt_history_from_bet_rows,
     count_consecutive_losses,
+    load_auto_halt_history_from_mvp_weekly,
     resolve_staking_mode_with_auto_halt,
     rolling_drawdown,
     rolling_roi,
@@ -98,3 +102,53 @@ class TestResolveStakingMode:
         resolved, result = resolve_staking_mode_with_auto_halt(params, history)
         assert resolved.staking_mode == "fixed"
         assert result.status == "active"
+
+
+class TestBuildAutoHaltHistoryFromBetRows:
+    def test_appends_to_base(self) -> None:
+        base = AutoHaltHistory(bet_wins=[True], bet_rois=[1.2], equity_curve=[1.0, 1.1])
+        extended = build_auto_halt_history_from_bet_rows(
+            [{"bet_amount": "1000", "profit": "-1000"}],
+            weekly_roi=0.8,
+            base=base,
+        )
+        assert len(extended.bet_wins) == 2
+        assert extended.bet_wins[-1] is False
+        assert extended.weekly_roi == 0.8
+
+
+class TestLoadAutoHaltHistoryFromMvpWeekly:
+    def test_loads_prior_weeks_only(self, tmp_path: Path) -> None:
+        import json
+
+        monitoring_dir = tmp_path / "mvp_weekly"
+        monitoring_dir.mkdir()
+        (monitoring_dir / "2026w10_portfolio_bets.csv").write_text(
+            "bet_amount,profit,is_hit\n1000,-1000,0\n",
+            encoding="utf-8",
+        )
+        (monitoring_dir / "2026w11_portfolio_bets.csv").write_text(
+            "bet_amount,profit,is_hit\n1000,500,1\n",
+            encoding="utf-8",
+        )
+        progress_path = monitoring_dir / "progress.json"
+        progress_path.write_text(
+            json.dumps(
+                {
+                    "entries": [
+                        {"week_label": "2026w10", "roi_proxy_corrected": 0.65},
+                        {"week_label": "2026w11", "roi_proxy_corrected": 1.05},
+                        {"week_label": "2026w12", "roi_proxy_corrected": 1.10},
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+
+        history = load_auto_halt_history_from_mvp_weekly(
+            monitoring_dir=monitoring_dir,
+            progress_path=progress_path,
+            before_week_label="2026w12",
+        )
+        assert len(history.bet_wins) == 2
+        assert history.weekly_roi == pytest.approx(1.05)

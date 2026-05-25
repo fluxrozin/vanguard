@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import sys
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Literal
 
 import structlog
@@ -133,6 +135,91 @@ def auto_halt_check(history: AutoHaltHistory) -> AutoHaltCheckResult:
     if warn_names:
         return AutoHaltCheckResult(status="warn", triggered=tuple(triggered), should_halt=False)
     return AutoHaltCheckResult(status="active", triggered=tuple(triggered), should_halt=False)
+
+
+def build_auto_halt_history_from_bet_rows(
+    rows: list[dict[str, str]],
+    *,
+    weekly_roi: float | None = None,
+    base: AutoHaltHistory | None = None,
+) -> AutoHaltHistory:
+    """portfolio_bets 行から AutoHaltHistory を構築する (base があれば末尾に連結)."""
+    bet_wins = list(base.bet_wins) if base else []
+    bet_rois = list(base.bet_rois) if base else []
+    equity_curve = list(base.equity_curve) if base else [1.0]
+    cumulative = equity_curve[-1] if equity_curve else 1.0
+
+    for row in rows:
+        bet_amount = float(row.get("bet_amount", 0.0) or 0.0)
+        profit = float(row.get("profit", 0.0) or 0.0)
+        if bet_amount <= 0.0:
+            continue
+        bet_wins.append(profit > 0.0)
+        bet_rois.append(max(0.0, (bet_amount + profit) / bet_amount))
+        cumulative += profit / max(bet_amount, 1.0)
+        equity_curve.append(cumulative)
+
+    resolved_weekly_roi = weekly_roi if weekly_roi is not None else (base.weekly_roi if base else None)
+    return AutoHaltHistory(
+        bet_wins=bet_wins,
+        bet_rois=bet_rois,
+        weekly_roi=resolved_weekly_roi,
+        equity_curve=equity_curve,
+    )
+
+
+def load_auto_halt_history_from_mvp_weekly(
+    *,
+    monitoring_dir: Path,
+    progress_path: Path,
+    before_week_label: str | None = None,
+) -> AutoHaltHistory:
+    """progress.json と過週 portfolio_bets.csv から累積 auto-halt 履歴を読み込む."""
+    entries: list[dict[str, object]] = []
+    if progress_path.is_file():
+        try:
+            progress = json.loads(progress_path.read_text(encoding="utf-8"))
+            raw_entries = progress.get("entries", [])
+            if isinstance(raw_entries, list):
+                entries = sorted(
+                    [{str(k): v for k, v in entry.items()} for entry in raw_entries if isinstance(entry, dict)],
+                    key=lambda entry: str(entry.get("week_label", "")),
+                )
+        except (OSError, json.JSONDecodeError, ValueError):
+            entries = []
+
+    history = AutoHaltHistory()
+    last_weekly_roi: float | None = None
+    for entry in entries:
+        week_label = str(entry.get("week_label", ""))
+        if not week_label:
+            continue
+        if before_week_label is not None and week_label >= before_week_label:
+            break
+
+        bets_path = monitoring_dir / f"{week_label}_portfolio_bets.csv"
+        if not bets_path.is_file():
+            continue
+
+        rows: list[dict[str, str]] = []
+        with bets_path.open(encoding="utf-8", newline="") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                if isinstance(row, dict):
+                    rows.append({k: str(v) if v is not None else "" for k, v in row.items()})
+
+        roi_raw = entry.get("roi_proxy_corrected")
+        week_roi = float(roi_raw) if isinstance(roi_raw, (int, float)) else None
+        if week_roi is not None:
+            last_weekly_roi = week_roi
+        history = build_auto_halt_history_from_bet_rows(rows, weekly_roi=week_roi, base=history)
+
+    return AutoHaltHistory(
+        bet_wins=history.bet_wins,
+        bet_rois=history.bet_rois,
+        weekly_roi=last_weekly_roi,
+        equity_curve=history.equity_curve,
+    )
 
 
 def resolve_staking_mode_with_auto_halt(

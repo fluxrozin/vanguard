@@ -531,6 +531,39 @@ def test_extract_doctrine_alignment_from_portfolio_bets(tmp_path: Path) -> None:
     assert result["auto_halt_status"] in {"active", "warn", "halt"}
 
 
+def test_extract_staking_mode_shadow_diff_from_weekly_json(tmp_path: Path) -> None:
+    """prod / shadow 週次 JSON から staking_mode_shadow_diff を構築できること."""
+    module = _load_module(
+        "mvp_weekly_summary_for_test_shadow_diff",
+        Path("scripts/mvp_weekly_summary.py"),
+    )
+    prod_summary = {
+        "week_label": "2026w13",
+        "roi_proxy_corrected": 1.0,
+        "max_drawdown": -0.05,
+        "n_bets": 100,
+    }
+    shadow_path = tmp_path / "2026w13_shadow.json"
+    shadow_path.write_text(
+        json.dumps(
+            {
+                "week_label": "2026w13",
+                "roi_proxy_corrected": 1.05,
+                "max_drawdown": -0.04,
+                "n_bets": 95,
+            }
+        ),
+        encoding="utf-8",
+    )
+    result = module._extract_staking_mode_shadow_diff(
+        prod_summary=prod_summary,
+        shadow_weekly_path=shadow_path,
+    )
+    assert result["available"] is True
+    assert result["roi_proxy_diff_pct"] == pytest.approx(5.0)
+    assert result["n_bets_diff_pct"] == pytest.approx(-5.0)
+
+
 def test_build_no_bet_recommendation_warns_on_streak() -> None:
     """見送り率の連続超過で warn 判定になること."""
     module = _load_module(
