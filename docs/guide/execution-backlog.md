@@ -13,7 +13,7 @@
 
 ## 今週の優先タスク
 
-**Doctrine Integration（2026-05-26 更新）**: W0 完了。**Gate 1 セッション A** 可決（層 A 2 週短縮・**⅛ Kelly 本番**）。層 A 正式 forward は **W1=2026w23 / W2=2026w24**。**P17 Stage 0a** 完了・**Stage 0b 凍結草案**起票（[§9](../spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b) / [pack](../analysis/evidence/doctrine_integration_P17_stage0b_council_pack_20260526.md)）。**P0 2026w22**・**Doctrine W1** は DB 出走 0 件で **データ到達待ち**。`feat/doctrine-P1-quarter-kelly-shadow` は main マージ済。**follow-up PR**: `feat/doctrine-w0-followup`。
+**Doctrine Integration（2026-05-26 更新）**: W0 follow-up PR 起票中（`feat/doctrine-w0-followup`）。**P17 Stage 0b** 三者合議可決（[minutes](../analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)・webui §9 **Frozen**）。**P0 2026w22**・**Doctrine W1 2026w23** は DB 出走 0 件で保留（[data wait](../analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md)）。
 
 本書は実行順と完了条件の正本とする。背景方針は `docs/guide/strategy-and-roadmap.md`、運用手順の詳細は `docs/guide/operations-guide.md` を参照すること。**Layer1 純粋レーン**（Meta/Decision 境界・`layer1_pure`・禁止列 JSON・棚卸し手順）の正本は [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md)（補助: `scripts/dump_layer1_feature_inventory.py`（`uv run task analysis:dump-layer1-feature-inventory`、`--layer1-pure` で学習列に揃える）、既定禁止リスト・テンプレ `configs/layer1_pure/banned_feature_columns*.json`、参照 TOML `configs/backtest/layer1_pure_lane_reference.toml`、Decision 行スキーマ・v0 ビルド `src/vanguard/analysis/decision_contract.py` / `decision_dataset.py`（`uv run task analysis:build-decision-dataset-schema`、`scripts/build_decision_dataset.py --predictions-path ... --output-path ... [--join-odds-snapshot t6] [--include-v0-1-extras]`）、学習スタブ `decision_stub_train.py`（`uv run task analysis:train-decision-stub -- --dataset-path ... [--feature-set v0_1]`）・LightGBM `decision_train.py`（`uv run task analysis:train-decision-lgbm -- --dataset-path ... [--feature-set v0_1]`）・Shadow スコア `decision_scorer`（`uv run task analysis:score-decision-predictions -- --predictions-path ... --model-path ... --output-path ...`））。
 
@@ -348,12 +348,12 @@ P0-A 実施記録（2026w14・2026w15）と 2026w14 運用フォロー記録は�
 
 ### W1–W4 タスク分解
 
-| 週     | 日付目安                   | Phase / ゲート                | 必須作業                                                | 完了条件                          | 消化 |
-| ------ | -------------------------- | ----------------------------- | ------------------------------------------------------- | --------------------------------- | ---- |
-| **W1** | 2026-06-01〜 (**2026w23**) | P1 Shadow 開始 / P7 / P2 観測 | prod + shadow 週次・P13 初回・zone_share 出力           | Shadow ROI が prod ±5% 内（記録） | [ ]  |
-| **W2** | 2026-06-08〜 (**2026w24**) | P4 Baseline 確認              | 週次継続・P4 forward は **α=0.0 記録のみ**              | Optuna Baseline ±2% 内（層 B 済） | [ ]  |
-| **W3** | 2026-06-15〜 (**2026w25**) | P1 半移行準備                 | Shadow 4 週集計・⅛ Kelly 合議                           | 採用ゲート 4 週 PASS 判定         | [ ]  |
-| **W4** | 2026-06-22〜 (**2026w26**) | **Gate 1 セッション B** / P13 | 三者合議（w23–w24 連続2週 PASS 後）・doctrine_alignment | Gate 1 checklist §3.1 PASS        | [ ]  |
+| 週     | 日付目安                   | Phase / ゲート                | 必須作業                                                | 完了条件                          | 消化       |
+| ------ | -------------------------- | ----------------------------- | ------------------------------------------------------- | --------------------------------- | ---------- |
+| **W1** | 2026-06-01〜 (**2026w23**) | P1 Shadow 開始 / P7 / P2 観測 | prod + shadow 週次・P13 初回・zone_share 出力           | Shadow ROI が prod ±5% 内（記録） | ⏳ DB 0 件 |
+| **W2** | 2026-06-08〜 (**2026w24**) | P4 Baseline 確認              | 週次継続・P4 forward は **α=0.0 記録のみ**              | Optuna Baseline ±2% 内（層 B 済） | [ ]        |
+| **W3** | 2026-06-15〜 (**2026w25**) | P1 半移行準備                 | Shadow 4 週集計・⅛ Kelly 合議                           | 採用ゲート 4 週 PASS 判定         | [ ]        |
+| **W4** | 2026-06-22〜 (**2026w26**) | **Gate 1 セッション B** / P13 | 三者合議（w23–w24 連続2週 PASS 後）・doctrine_alignment | Gate 1 checklist §3.1 PASS        | [ ]        |
 
 ### 週次コマンド（プレースホルダ `YYYYwWW`）
 
@@ -384,14 +384,14 @@ bash scripts/run_doctrine_layer_a_weekly.sh YYYYwWW
 | ------------ | --------------------------------------------------------------------------------------- |
 | マージ済 PR  | `#1 feat/doctrine-P1-quarter-kelly-shadow` → `main`（2026-05-25 マージ）                |
 | ローカル差分 | W0 残作業・P17 Stage 0a・artifacts 等が **未コミット** — follow-up ブランチで PR 起票要 |
-| 次 PR 候補   | `feat/doctrine-w0-followup`（W0 残作業 + P17 Stage 0a/0b + evidence） — **起票中**      |
+| 次 PR 候補   | `feat/doctrine-w0-followup` — **PR 起票中**                                             |
 
 ### データ到達待ち（2026-05-26 プローブ）
 
-| キュー      | 週      | DB 出走行（2026-05-25〜05-31） | 次アクション                                                     |
-| ----------- | ------- | ------------------------------ | ---------------------------------------------------------------- |
-| P0-B.1      | 2026w22 | **0 件** — 実行保留            | 週末レース反映後 `p0a_w21_full_chain.sh`（`WEEK_LABEL=2026w22`） |
-| Doctrine W1 | 2026w23 | **未到達**（6/1 以降）         | `bash scripts/run_doctrine_layer_a_weekly.sh 2026w23`            |
+| キュー      | 週      | DB 出走行（2026-05-25〜05-31） | 次アクション                                                                                                               |
+| ----------- | ------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| P0-B.1      | 2026w22 | **0 件** — 実行保留            | 週末レース反映後 `p0a_w21_full_chain.sh`（[wait](../analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md)） |
+| Doctrine W1 | 2026w23 | **0 件** — 実行保留            | `bash scripts/run_doctrine_layer_a_weekly.sh 2026w23`                                                                      |
 
 ### 関連 evidence（W0 完了分）
 
@@ -404,7 +404,8 @@ bash scripts/run_doctrine_layer_a_weekly.sh YYYYwWW
 - forward 週マップ復帰: [doctrine_integration_forward_week_revert_20260525.md](../analysis/evidence/doctrine_integration_forward_week_revert_20260525.md)
 - P17 着手: [doctrine_integration_P17_kickoff_minutes_20260525.md](../analysis/evidence/doctrine_integration_P17_kickoff_minutes_20260525.md)
 - P17 Stage 0a: [doctrine_integration_P17_stage0a_inventory_20260526.md](../analysis/evidence/doctrine_integration_P17_stage0a_inventory_20260526.md)
-- P17 Stage 0b 草案: [doctrine_integration_P17_stage0b_freeze_draft_20260526.md](../analysis/evidence/doctrine_integration_P17_stage0b_freeze_draft_20260526.md) / [council pack](../analysis/evidence/doctrine_integration_P17_stage0b_council_pack_20260526.md)
+- P17 Stage 0b 可決: [doctrine_integration_P17_stage0b_council_minutes_20260526.md](../analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)
+- P0/w23 データ待ち: [doctrine_integration_p0_w22_data_wait_20260526.md](../analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md)
 
 ---
 
