@@ -54,3 +54,28 @@ export type SingleRaceOptionPresetsResponse =
   SingleRaceOptionPresetsResponse200;
 export type SingleRaceOptionPreset = Schemas["SingleRaceOptionPreset"];
 export type SingleRaceUiOverridesEnvelope = SingleRaceUiOverridesEnvelope200;
+
+type PlaySessionStartBody =
+  ApiPaths["/api/play/sessions"]["post"]["requestBody"]["content"]["application/json"];
+type PlaySessionRecord200 =
+  ApiPaths["/api/play/sessions"]["post"]["responses"][201]["content"]["application/json"];
+type PlaySessionFetch200 =
+  ApiPaths["/api/play/sessions/{session_id}"]["get"]["responses"][200]["content"]["application/json"];
+type PortfolioMutationPreviewBody =
+  ApiPaths["/api/portfolio/mutation/preview"]["post"]["requestBody"]["content"]["application/json"];
+type PortfolioMutationPreview200 =
+  ApiPaths["/api/portfolio/mutation/preview"]["post"]["responses"][200]["content"]["application/json"];
+type PortfolioMutationCommitBody =
+  ApiPaths["/api/portfolio/mutation/commit"]["post"]["requestBody"]["content"]["application/json"];
+type PortfolioMutationCommit200 =
+  ApiPaths["/api/portfolio/mutation/commit"]["post"]["responses"][200]["content"]["application/json"];
+
+export type SessionMode = Schemas["PredictRaceRequest"]["session_mode"];
+export type PlaySessionStartRequest = PlaySessionStartBody;
+export type PlaySessionRecord = PlaySessionRecord200 | PlaySessionFetch200;
+export type PortfolioMutationPreviewRequest = PortfolioMutationPreviewBody;
+export type PortfolioMutationPreviewResponse = PortfolioMutationPreview200;
+export type PortfolioMutationCommitRequest = PortfolioMutationCommitBody;
+export type PortfolioMutationCommitResponse = PortfolioMutationCommit200;
+export type PortfolioMutationKind =
+  PortfolioMutationPreviewRequest["mutation_kind"];

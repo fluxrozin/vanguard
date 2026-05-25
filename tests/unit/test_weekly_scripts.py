@@ -506,6 +506,135 @@ def test_extract_realized_pnl_decomposition_returns_unavailable_when_missing(tmp
     assert result["reason"] == "portfolio_bets_not_found"
 
 
+def test_load_pro_mode_portfolio_bet_rows_excludes_play(tmp_path: Path) -> None:
+    """PLAY mode 行が PRO 集計用 portfolio_bets 読込から除外されること."""
+    module = _load_module(
+        "mvp_weekly_summary_for_test_pro_mode_filter",
+        Path("scripts/mvp_weekly_summary.py"),
+    )
+    portfolio_bets = tmp_path / "2026w13_portfolio_bets.csv"
+    pd.DataFrame(
+        [
+            {"session_mode": "pro", "bet_amount": 100, "race_id": "R1"},
+            {"session_mode": "play", "bet_amount": 999, "race_id": "R2"},
+            {"bet_amount": 50, "race_id": "R3"},
+        ]
+    ).to_csv(portfolio_bets, index=False)
+
+    rows = module._load_pro_mode_portfolio_bet_rows(portfolio_bets_path=portfolio_bets)
+    assert len(rows) == 2
+    assert {row["race_id"] for row in rows} == {"R1", "R3"}
+    assert all(row.get("session_mode", "pro") != "play" for row in rows)
+
+
+def test_extract_realized_pnl_decomposition_excludes_play_mode_rows(tmp_path: Path) -> None:
+    """実現PnL分解が PLAY mode 行を集計から除外すること."""
+    module = _load_module(
+        "mvp_weekly_summary_for_test_realized_pnl_play_filter",
+        Path("scripts/mvp_weekly_summary.py"),
+    )
+    portfolio_bets = tmp_path / "2026w13_portfolio_bets.csv"
+    pd.DataFrame(
+        [
+            {
+                "session_mode": "pro",
+                "bet_amount": 100,
+                "profit": 20,
+                "ev_adj": 1.1,
+                "p_hit": 0.2,
+                "odds_raw": 5.0,
+                "odds_adj": 4.5,
+            },
+            {
+                "session_mode": "play",
+                "bet_amount": 900,
+                "profit": -900,
+                "ev_adj": 0.5,
+                "p_hit": 0.1,
+                "odds_raw": 10.0,
+                "odds_adj": 9.0,
+            },
+        ]
+    ).to_csv(portfolio_bets, index=False)
+
+    result = module._extract_realized_pnl_decomposition(week_label="2026w13", output_dir=tmp_path)
+    assert result["available"] is True
+    assert result["total_bet_amount"] == 100
+    assert result["realized_profit"] == 20.0
+    assert result["rows_total"] == 1
+
+
+def test_extract_grade_special_bet_amount_monitoring_excludes_play_mode_rows(tmp_path: Path) -> None:
+    """重賞賭け額監視が PLAY mode 行を集計から除外すること."""
+    module = _load_module(
+        "mvp_weekly_summary_for_test_grade_special_play_filter",
+        Path("scripts/mvp_weekly_summary.py"),
+    )
+    portfolio_bets = tmp_path / "2026w13_portfolio_bets.csv"
+    pd.DataFrame(
+        [
+            {
+                "session_mode": "pro",
+                "bet_amount": 200,
+                "grade_cd": "A",
+                "grade_special_applied": "true",
+            },
+            {
+                "session_mode": "play",
+                "bet_amount": 800,
+                "grade_cd": "A",
+                "grade_special_applied": "true",
+            },
+        ]
+    ).to_csv(portfolio_bets, index=False)
+
+    result = module._extract_grade_special_bet_amount_monitoring(week_label="2026w13", output_dir=tmp_path)
+    assert result["bet_amount_monitoring_status"] == "ok"
+    assert result["total_bet_amount"] == 200
+    assert result["grade_target_total_bet_amount"] == 200
+    assert result["grade_special_applied_total_bet_amount"] == 200
+
+
+def test_extract_doctrine_alignment_excludes_play_mode_rows(tmp_path: Path) -> None:
+    """doctrine_alignment が PLAY mode 行を集計から除外すること."""
+    module = _load_module(
+        "mvp_weekly_summary_for_test_doctrine_alignment_play_filter",
+        Path("scripts/mvp_weekly_summary.py"),
+    )
+    portfolio_bets = tmp_path / "2026w13_portfolio_bets.csv"
+    pd.DataFrame(
+        [
+            {
+                "session_mode": "pro",
+                "bet_amount": 1000,
+                "profit": 500,
+                "is_hit": 1,
+                "zone": "A",
+                "popularity": 1,
+            },
+            {
+                "session_mode": "play",
+                "bet_amount": 1000,
+                "profit": -1000,
+                "is_hit": 0,
+                "zone": "C",
+                "popularity": 10,
+            },
+        ]
+    ).to_csv(portfolio_bets, index=False)
+
+    result = module._extract_doctrine_alignment(
+        week_label="2026w13",
+        output_dir=tmp_path,
+        weekly_roi=1.05,
+    )
+    assert result["available"] is True
+    assert result["zone_share"]["A"] == pytest.approx(1.0)
+    assert result["zone_share"]["B"] == pytest.approx(0.0)
+    assert result["zone_share"]["C"] == pytest.approx(0.0)
+    assert result["hit_rate"] == pytest.approx(1.0)
+
+
 def test_extract_doctrine_alignment_from_portfolio_bets(tmp_path: Path) -> None:
     """portfolio_bets.csv から doctrine_alignment ブロックを構築できること."""
     module = _load_module(

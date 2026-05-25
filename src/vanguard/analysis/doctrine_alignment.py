@@ -160,9 +160,10 @@ def build_doctrine_alignment_block(
     weekly_roi: float,
     doctrine_penalty_alpha: float = 0.0,
     params: PortfolioParams | None = None,
+    portfolio_bets_rows: list[dict[str, str]] | None = None,
 ) -> DoctrineAlignmentBlock:
     """portfolio_bets.csv から doctrine_alignment ブロックを構築する."""
-    rows = _load_portfolio_bets_rows(portfolio_bets_path)
+    rows = _load_portfolio_bets_rows(portfolio_bets_path) if portfolio_bets_rows is None else portfolio_bets_rows
     if not rows:
         return {
             "available": False,
