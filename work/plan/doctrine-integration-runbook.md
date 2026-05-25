@@ -1303,22 +1303,23 @@ Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へ�
 
 #### Stage 0 (W1–W4)
 
-- [ ] 既存 UI 全画面の棚卸し（機能列挙・データ要件・遷移図）が完了
-- [ ] 新設計の画面一覧・遷移図・コンポーネント階層・状態管理戦略が仕様化
-- [ ] `docs/spec/webui-guide.md` v3.0 Draft が起票
-- [ ] PRO/PLAY フロー・影響プレビュー UX・理由ラベル UI・shrink 表示・`single_race_opt` 廃止方針・統計連続性方針が凍結
-- [ ] 三者合議（運用・モデル・思想）で凍結 PR 承認
+- [x] 既存 UI 全画面の棚卸し（機能列挙・データ要件・遷移図）が完了
+- [x] 新設計の画面一覧・遷移図・コンポーネント階層・状態管理戦略が仕様化
+- [x] `docs/spec/webui-guide.md` v3.0 Draft が起票
+- [x] PRO/PLAY フロー・影響プレビュー UX・理由ラベル UI・shrink 表示・`single_race_opt` 廃止方針・統計連続性方針が凍結
+- [x] 三者合議（運用・モデル・思想）で凍結 PR 承認
 
 #### Stage 1 (W5–W8)
 
-- [ ] `session_mode` フィールドが導入され、本格モード集計から `play` が除外される
-- [ ] `artifacts/play_mode/<session_id>/` の新設ストレージが稼働
-- [ ] `POST /api/portfolio/mutation/preview` 新設、commit が preview の hash を引数に取り 2 段階を強制
-- [ ] 既存 `single_race_opt` 系 API に `Deprecation` ヘッダ追加
-- [ ] OpenAPI 同期完了（`api-schema-sync` job PASS）
-- [ ] 統計分離単体テスト（`test_play_session_isolation.py`）が PASS
-- [ ] 影響プレビュー単体テスト（`test_portfolio_mutation_preview.py`）が PASS
-- [ ] MILP エンジンが書き換えられていない（差分レビューで確認・`session_mode` 引数追加に限定）
+- [x] `session_mode` フィールドが API 層に導入され、`pro_mode_stats_filter` と PLAY ストレージ隔離が稼働
+- [ ] 週次集計（`scripts/mvp_weekly_summary.py`）への PLAY 除外フィルタ配線（follow-up）
+- [x] `artifacts/play_mode/<session_id>/` の新設ストレージが稼働
+- [x] `POST /api/portfolio/mutation/preview` 新設、commit が preview の hash を引数に取り 2 段階を強制
+- [x] 既存 `single_race_opt` 系 API に `Deprecation` ヘッダ追加
+- [x] OpenAPI 同期完了（PR #3 マージ・`artifacts/openapi/openapi.json` 更新）
+- [x] 統計分離単体テスト（`test_play_session_isolation.py`）が PASS
+- [x] 影響プレビュー単体テスト（`test_portfolio_mutation_preview.py`）が PASS
+- [x] MILP エンジンが書き換えられていない（差分レビューで確認・`session_mode` 引数追加に限定）
 
 #### Stage 2 (W9–W13)
 

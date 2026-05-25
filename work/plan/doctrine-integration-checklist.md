@@ -42,7 +42,7 @@
 | P14   | Plackett-Luce 同時分布の Portfolio 移植                                                                        | ⚪   | —                   | A10 (W15)        | —                                                   | `docs/analysis/evidence/doctrine_integration_P14_*.md`                                                                                                                                        |
 | P15   | PAT 5 方式翻訳（凍結）                                                                                         | 🚫   | —                   | —                | —                                                   | 着手しない（Plan §6.2.5 / §10 #5）                                                                                                                                                            |
 | P16   | Operator UX Doctrine（v2.3 縮小: Stage 0–1 まで）                                                              | ✅   | API                 | A1 (W5)          | A1 (W7)                                             | [Stage1](../../docs/analysis/evidence/doctrine_integration_P16_stage1_api_mapping_20260525.md) / [Stage0](../../docs/analysis/evidence/doctrine_integration_P16_stage0_labels_20260525.md)    |
-| P17   | **Web UI 全面新設計**（PRO/PLAY 2 vessel + Operator UX Doctrine UI + 影響プレビュー + `single_race_opt` 廃止） | 🟡   | API + BE + Frontend | A1 (W1) Stage 0a | A10 (W15) Stage 4 リリース / A10 (W16) Stage 5 観察 | [Stage0a](../../docs/analysis/evidence/doctrine_integration_P17_stage0a_inventory_20260526.md) / [kickoff](../../docs/analysis/evidence/doctrine_integration_P17_kickoff_minutes_20260525.md) |
+| P17   | **Web UI 全面新設計**（PRO/PLAY 2 vessel + Operator UX Doctrine UI + 影響プレビュー + `single_race_opt` 廃止） | 🟡   | API + BE + Frontend | A1 (W1) Stage 0a | A10 (W15) Stage 4 リリース / A10 (W16) Stage 5 観察 | [Stage1](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md) / [Stage0b](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b) |
 
 > **Plan v2.3 補注**: P17 は v2.3 改訂で「Web UI 全面新設計」へスコープ拡大。既存 UI 全面凍結・`single_race_opt` 廃止・統計は新 PRO mode 起点でリセット。**本期 16 週でリリースまで**を目標とし、Gate 4 通過判定の前提に「P17 リリース完了 + 新統計 forward 観察体制確立」を含める。Frontend 担当・バックエンド担当が専属で全 16 週担当する前提（Plan §5.17 / §10 #18）。
 
@@ -352,9 +352,10 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 - [ ] 合議実施: **W7（A3）**（暫定 **2026-07-07 週**）— Plan v2.3 で §5.17.4 確定済み、実装合議のみ
 - [ ] 結論: \***\*\_\_\_\_\*\***
-- [ ] 採用案: `POST /api/portfolio/mutation/preview` 新設、設定画面の 2 段階ガード（プレビュー → 確定）、プレビュー省略の即時変更を API レベルで拒否（preview と commit を分離・hash で 2 段階強制）
+- [x] 採用案（API 部分）: `POST /api/portfolio/mutation/preview` / `commit` 新設、preview と commit 分離・`preview_hash` 必須（422）— PR #3 / [Stage1 evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)
+- [ ] 採用案（UI 部分）: 設定画面の 2 段階ガード（プレビュー → 確定）— P17 Stage 2
 - [x] 正本反映（webui）: `docs/spec/webui-guide.md` §9.3–§9.5（Stage 0b **Frozen**）— [§9](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b)
-- [x] 正本反映（api Draft）: `docs/spec/api-and-data-contract.md` §6.3 — Stage 1 実装待ち
+- [x] 正本反映（api）: `docs/spec/api-and-data-contract.md` §4.13–§4.14 / §6.3 — Stage 1 実装済み（2026-05-26）
 
 ### 4.18 #18 **P17 Web UI 全面新設計の着手判定**（v2.3 改訂）
 
@@ -469,6 +470,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] P16 Stage 1: API `no_bet_reason_code` 拡張 + portfolio マッピング — `portfolio_no_bet_reason.py` / `prediction.py`（OpenAPI 同期は PR 前に `api:export-openapi`）
 - [x] **P17 Stage 0a 画面棚卸し**: 既存 UI 全画面の機能列挙・データ要件・遷移図を `webui-guide.md` v3.0 Draft の付録「現行 UI 棚卸し」節に追記 — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage0a_inventory_20260526.md)（§8.1–§8.5）
 - [x] **P17 Stage 0b 設計凍結**: PRO/PLAY 2 vessel・影響プレビュー UX・理由ラベル UI・shrink フェーズ表示・`single_race_opt` 廃止方針・統計連続性方針を v3.0 Draft に統合 — [§9 Frozen](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b) / [minutes](../../docs/analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)
+- [x] **P17 Stage 1 バックエンド配線**: `session_mode` / PLAY セッション / mutation preview-commit / Deprecation ヘッダ — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)（PR #3）
 - [ ] **P17 Stage 4 リリース**: `webui-guide.md` v3.0 Stable 格上げ（旧 §3.4 / Operator UX 節を v3.0 に統合済みで吸収）
 - [x] **`webui-guide.md` 注記**: 既存 UI 凍結・`single_race_opt` 廃止予告 — §1.1（2026-05-25 追記）
 
@@ -496,10 +498,10 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 ### 5.16 `artifacts/play_mode/`（P17 新規ストレージ）
 
-- [ ] **P17 Stage 1: `artifacts/play_mode/<session_id>/` ディレクトリレイアウト**を作成（本格モード集計と分離）
-- [ ] **P17 Stage 1: 本格モード集計（`mvp_weekly` / `bankroll_log.jsonl`）から `session_mode == "play"` を除外するフィルタを実装**
-- [ ] **P17 Stage 1: 統計分離単体テスト**（`tests/unit/services/test_play_session_isolation.py`）が PASS
-- [ ] **P17 Stage 1: 影響プレビュー API 単体テスト**（`tests/unit/services/test_portfolio_mutation_preview.py`）が PASS（preview 省略 commit が拒否される / 必須 3 項目が応答に含まれる）
+- [x] **P17 Stage 1: `artifacts/play_mode/<session_id>/` ディレクトリレイアウト**を作成（本格モード集計と分離）— PR #3
+- [ ] **P17 Stage 1 follow-up: 週次集計（`scripts/mvp_weekly_summary.py` / `bankroll_log.jsonl`）への PLAY 除外フィルタ配線**（モジュール `pro_mode_stats_filter.py` は実装済）
+- [x] **P17 Stage 1: 統計分離単体テスト**（`tests/unit/services/test_play_session_isolation.py`）が PASS — PR #3
+- [x] **P17 Stage 1: 影響プレビュー API 単体テスト**（`tests/unit/services/test_portfolio_mutation_preview.py`）が PASS（preview 省略 commit が拒否される / 必須 3 項目が応答に含まれる）— PR #3
 - [ ] **P17 Stage 4: 旧統計スナップショット作成**（`artifacts/legacy_single_race/<yyyymmdd>/` に読み取り専用で保存・Plan §5.17.6.3 統計連続性方針）
 - [ ] **P17 Stage 4: 旧 `single_race_opt` 系 API を `410 Gone` に停止**
 - [ ] **P17 Stage 5: 新 PRO mode 統計が 1 週分蓄積され PLAY mode 混入ゼロを確認**（W16 Gate 4 前）
@@ -507,6 +509,10 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 ### 5.17 翻訳辞書 / Glossary（Plan §11.4・Vol.VI 付録 C）
 
 - [x] **Vol.VI 付録 C 7 用語**（主軸／4 層スタック／乗数原理／本格モード／遊びモード／影響プレビュー／セッション宣言）を `docs/README.md` §7 翻訳辞書または `docs/spec/glossary.md` に転記 — [`docs/README.md`](../../docs/README.md) §7 追補
+
+### 5.18 `docs/spec/api-and-data-contract.md`
+
+- [x] **P17 Stage 1**: §4.5 `session_mode` / `play_session_id` / `pro_race_tactic`、§4.13 PLAY セッション API、§4.14 mutation API、§6.3 実装済み反映 — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)（2026-05-26）
 
 ## 6. アーカイブチェックリスト（W16 完走時）
 

@@ -140,6 +140,9 @@
   - `strategy_mode` (`long_horizon | single_race_opt`, default `long_horizon`)
   - `single_race_overrides` (`object | null`, optional) — `single_race_opt` 時の上書き（`max_bet_per_race` 等。詳細は OpenAPI `PredictRaceRequest.SingleRaceOverrides`）
   - `single_race_preset` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — UI で選んだプリセット鍵。`single_race_opt` 時のみレスポンスに記録されスナップショットに保存される。`long_horizon` 時は無視され `null` として扱われる
+  - `session_mode` (`pro | play`, default `pro`) — 本格モード / 遊びモード。PLAY 時は `play_session_id` 必須
+  - `play_session_id` (`string | null`, optional) — `session_mode=play` 時に必須。`POST /api/play/sessions` で発行
+  - `pro_race_tactic` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — PRO 1 レース戦術（v3.0）。指定時は `single_race_preset` へ写し、`single_race_opt` 内部マップにも反映
   - `idempotency_key` (`string | null`) — **現行実装では未参照**
 - response: `202 Accepted`
   - `job_id` (`string`)
@@ -220,6 +223,30 @@
 
 - 用途: 週次運用 JSON（`artifacts/monitoring/mvp_weekly/`）の閲覧
 - response: `200 OK`（要約または週次サマリオブジェクト）。ファイル未整備時は `404` 等になり得る
+
+### 4.13 `POST /api/play/sessions` / `GET /api/play/sessions/{session_id}`（P17 Stage 1）
+
+- 用途: PLAY mode セッションの開始・状態取得
+- `POST /api/play/sessions`:
+  - request body: `initial_budget_jpy` (`integer`, ≥ 100) — 今日の遊び予算
+  - response: `201 Created`（`PlaySessionRecord`）
+  - 成果物は `artifacts/play_mode/<session_id>/` に隔離保存
+- `GET /api/play/sessions/{session_id}`:
+  - response: `200 OK`（`PlaySessionRecord`）
+  - errors: `404 Not Found` — `PLAY_SESSION_NOT_FOUND`
+
+### 4.14 `POST /api/portfolio/mutation/preview` / `POST /api/portfolio/mutation/commit`（P17 Stage 1）
+
+- 用途: ポートフォリオ設定変更の影響プレビューと 2 段階確定（Vol.VI §04）
+- `POST /api/portfolio/mutation/preview`:
+  - request body: `mutation_kind` (`parameter_change | bankroll_adjustment | temporary_guardrail`) と種別に応じたフィールド（`temporary_guardrail` では `temporary_until`・`bet_size_scale` 必須）
+  - response: `200 OK` — 必須開示 3 項目（1 レース上限の変化・過去 4 週 stake 再計算概要・採用ゲート関係）と `preview_hash`
+- `POST /api/portfolio/mutation/commit`:
+  - request body: `preview_hash`（必須）・`mutation_kind`
+  - response: `200 OK` — `runtime_override_path`（既定: `artifacts/portfolio_runtime/active_overrides.toml`）
+  - errors: `422 Unprocessable Content` — `preview_hash` 省略・不一致・期限切れ
+
+詳細契約は §6.3 を参照。
 
 ## 5. I/O 詳細契約
 
@@ -466,18 +493,37 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 
 リアルタイム ML が読み込む成果物の一覧、券種校正のロード条件、差し替え後のキャッシュ破棄手順は **`docs/spec/system-design.md` §9.3** および **`docs/guide/operations-guide.md` §5.1** を正本とする。**パイプライン経路の成果物、ポートフォリオ設定、現行採用 TOML、API 全体としての一体更新方針**は **`docs/guide/operations-guide.md` §5.4** を正本とする。
 
-### 6.3 ポートフォリオ mutation preview / commit（P17 Stage 1・Draft）
+### 6.3 ポートフォリオ mutation preview / commit・session_mode（P17 Stage 1・実装済み）
 
-**Status**: 設計凍結（[`webui-guide.md`](webui-guide.md) §9）。実装は P17 Stage 1。
+**Status**: 実装済み（2026-05-26、PR #3 / [`doctrine_integration_P17_stage1_api_20260526.md`](../analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)）。設計凍結は [`webui-guide.md`](webui-guide.md) §9。
 
 | エンドポイント                         | 役割                                                                                    |
 | -------------------------------------- | --------------------------------------------------------------------------------------- |
 | `POST /api/portfolio/mutation/preview` | 3 種ミューテーション（パラメータ・入出金・一時調整）の影響を計算。`preview_hash` を返す |
-| `POST /api/portfolio/mutation/commit`  | **`preview_hash` 必須**。省略・不一致は **422**                                         |
+| `POST /api/portfolio/mutation/commit`  | **`preview_hash` 必須**。省略・不一致・期限切れは **422**                               |
+| `POST /api/play/sessions`              | PLAY セッション開始（`initial_budget_jpy`）                                             |
+| `GET /api/play/sessions/{session_id}`  | PLAY セッション状態取得                                                                 |
 
-**必須レスポンス項目**: (1) 1 レース上限の変化 (2) 過去 4 週 stake 再計算概要 (3) 採用ゲート（ROI/DD/n_bets）への関係。
+**mutation 種別** (`mutation_kind`):
 
-`session_mode: "pro" | "play"` は predict 系 API と併せて P17 Stage 1 で導入する。PLAY セッション成果物は `artifacts/play_mode/<session_id>/` に隔離する。
+| 値                    | 入力フィールド（主要）                                    |
+| --------------------- | --------------------------------------------------------- |
+| `parameter_change`    | `max_bet_per_race` / `max_bet_per_day` / `kelly_bankroll` |
+| `bankroll_adjustment` | `bankroll_delta_jpy`（入金 + / 出金 −）                   |
+| `temporary_guardrail` | `bet_size_scale`・`temporary_until`（**必須**）           |
+
+**必須プレビュー応答項目**: (1) 1 レース上限の変化 (`max_bet_per_race_*`) (2) 過去 4 週 stake 再計算概要 (`past_4_week_avg_stake_*`) (3) 採用ゲート関係 (`adoption_gate`)。
+
+**commit 先**: `artifacts/portfolio_runtime/active_overrides.toml`（`PortfolioMutationCommitResponse.runtime_override_path`）。
+
+**session_mode** (`pro` | `play`, 既定 `pro`):
+
+- predict 系リクエスト / ジョブ結果 / スナップショットに付与（`PortfolioParams` ではなく API 層の `PredictRaceRequest` / `SessionContext` 相当）
+- `play` 時は `play_session_id` 必須。成果物は `artifacts/play_mode/<session_id>/` に隔離
+- `pro_race_tactic` は PRO 1 レース戦術プリセット（`single_race_preset` への写し + `single_race_opt` 内部マップ）
+- 本格モード集計フィルタ: `src/vanguard/services/pro_mode_stats_filter.py`（週次 `scripts/mvp_weekly_summary.py` への配線は follow-up）
+
+**Deprecation**: 既存 `single_race_opt` 系 API（§4.11 等）は `Deprecation` ヘッダで廃止予告（Stage 4 で `410 Gone`）。
 
 ## 7. データ契約
 

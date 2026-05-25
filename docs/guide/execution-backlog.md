@@ -13,7 +13,7 @@
 
 ## 今週の優先タスク
 
-**Doctrine Integration（2026-05-26 更新）**: W0 follow-up **PR #2 マージ済**（`main` @ `4622cd8`）。**Plan §11.1 正本同期**（spec / guide / README）を 2026-05-26 に一括反映。**P17 Stage 0b** 三者合議可決（[minutes](../analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)・webui §9 **Frozen**）。**P0 2026w22**・**Doctrine W1 2026w23** は DB 出走 0 件で保留（[data wait](../analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md)）。
+**Doctrine Integration（2026-05-26 更新）**: **P17 Stage 1** バックエンド配線 **PR #3 マージ済**（`main` @ `303e9ad`・[Stage1 evidence](../analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)）。**P17 Stage 0b** 三者合議可決（[minutes](../analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)・webui §9 **Frozen**）。**次手**: P17 Stage 2（`frontend/app/v2/`）または週次 `mvp_weekly_summary` への PLAY 除外配線。**P0 2026w22**・**Doctrine W1 2026w23** は DB 出走 0 件で保留（[data wait](../analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md)）。
 
 本書は実行順と完了条件の正本とする。背景方針は `docs/guide/strategy-and-roadmap.md`、運用手順の詳細は `docs/guide/operations-guide.md` を参照すること。**Layer1 純粋レーン**（Meta/Decision 境界・`layer1_pure`・禁止列 JSON・棚卸し手順）の正本は [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md)（補助: `scripts/dump_layer1_feature_inventory.py`（`uv run task analysis:dump-layer1-feature-inventory`、`--layer1-pure` で学習列に揃える）、既定禁止リスト・テンプレ `configs/layer1_pure/banned_feature_columns*.json`、参照 TOML `configs/backtest/layer1_pure_lane_reference.toml`、Decision 行スキーマ・v0 ビルド `src/vanguard/analysis/decision_contract.py` / `decision_dataset.py`（`uv run task analysis:build-decision-dataset-schema`、`scripts/build_decision_dataset.py --predictions-path ... --output-path ... [--join-odds-snapshot t6] [--include-v0-1-extras]`）、学習スタブ `decision_stub_train.py`（`uv run task analysis:train-decision-stub -- --dataset-path ... [--feature-set v0_1]`）・LightGBM `decision_train.py`（`uv run task analysis:train-decision-lgbm -- --dataset-path ... [--feature-set v0_1]`）・Shadow スコア `decision_scorer`（`uv run task analysis:score-decision-predictions -- --predictions-path ... --model-path ... --output-path ...`））。
 
@@ -380,11 +380,11 @@ bash scripts/run_doctrine_layer_a_weekly.sh YYYYwWW
 
 ### PR / ブランチ
 
-| 項目           | 状態                                                                                                                           |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| マージ済 PR    | `#1 feat/doctrine-P1-quarter-kelly-shadow`（2026-05-25）/ `#2 feat/doctrine-w0-followup`（2026-05-26）→ `main`                 |
-| 次 PR 候補     | P17 Stage 1（`session_mode` API・mutation preview）または P0 w22 / Doctrine W1 週次 evidence（DB 到達後）                      |
-| チェックリスト | [doctrine-integration-checklist.md](../../work/plan/doctrine-integration-checklist.md) §4.18 / §5.13 整合済（2026-05-26 更新） |
+| 項目           | 状態                                                                                                                              |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| マージ済 PR    | `#1` P1 ⅛ Kelly（2026-05-25）/ `#2` W0 follow-up（2026-05-26）/ `#3` P17 Stage 1 API（2026-05-26）→ `main`                        |
+| 次 PR 候補     | P17 Stage 2（`frontend/app/v2/` 新 UI）/ 正本同期（本更新）/ P0 w22・Doctrine W1 週次（DB 到達後）                                |
+| チェックリスト | [doctrine-integration-checklist.md](../../work/plan/doctrine-integration-checklist.md) §4.17 / §5.16 / §5.18 整合済（2026-05-26） |
 
 ### データ到達待ち（2026-05-26 プローブ）
 
@@ -405,6 +405,7 @@ bash scripts/run_doctrine_layer_a_weekly.sh YYYYwWW
 - P17 着手: [doctrine_integration_P17_kickoff_minutes_20260525.md](../analysis/evidence/doctrine_integration_P17_kickoff_minutes_20260525.md)
 - P17 Stage 0a: [doctrine_integration_P17_stage0a_inventory_20260526.md](../analysis/evidence/doctrine_integration_P17_stage0a_inventory_20260526.md)
 - P17 Stage 0b 可決: [doctrine_integration_P17_stage0b_council_minutes_20260526.md](../analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)
+- P17 Stage 1 API: [doctrine_integration_P17_stage1_api_20260526.md](../analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)
 - P0/w23 データ待ち: [doctrine_integration_p0_w22_data_wait_20260526.md](../analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md)
 
 ---
