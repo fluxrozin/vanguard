@@ -105,9 +105,9 @@ uv run task analysis:update-kelly-bankroll -- \
 | auto_halt 配線            | ✅                                                                                       |
 | bankroll CLI              | ✅                                                                                       |
 | 層 B リハーサル           | ✅                                                                                       |
-| 層 A 初週データ           | ⏳ **2026w23** 到達待ち（予測 CSV・`race_date` が 2026-06-01 以降）                        |
-| forward 週マップ          | ✅ Plan 正本 w23/w24 — [revert](./doctrine_integration_forward_week_revert_20260525.md)   |
-| w19/w20 パイロット        | ✅ 観測のみ（採用ゲート未達・正式 forward に含めない）                                    |
+| 層 A 初週データ           | ⏳ **2026w23** 到達待ち（予測 CSV・`race_date` が 2026-06-01 以降）                      |
+| forward 週マップ          | ✅ Plan 正本 w23/w24 — [revert](./doctrine_integration_forward_week_revert_20260525.md)  |
+| w19/w20 パイロット        | ✅ 観測のみ（採用ゲート未達・正式 forward に含めない）                                   |
 | PR push                   | ⏳ Git 認証要（`feat/doctrine-P1-quarter-kelly-shadow`）                                 |
 | §10 延期日程              | ✅ [deferred schedule](./doctrine_integration_s10_deferred_council_schedule_20260525.md) |
 | P16 Stage 0 ラベル        | ✅ Draft — [P16 Stage0](./doctrine_integration_P16_stage0_labels_20260525.md)            |

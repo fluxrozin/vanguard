@@ -6,21 +6,21 @@ Plan v2.3 §0.3 不変条件 #8 / runbook §7.0 に基づき、現行 `auto_halt
 
 ## レビュー対象
 
-| ファイル | 役割 |
-| -------- | ---- |
-| `src/vanguard/analysis/auto_halt.py` | トリガ評価 |
-| `scripts/run_weekly_pipeline.py` | `resolve_staking_mode_with_auto_halt` 呼び出し |
-| `src/vanguard/analysis/portfolio_simulator.py` | `_select_tickets` / Kelly 計算 |
+| ファイル                                       | 役割                                           |
+| ---------------------------------------------- | ---------------------------------------------- |
+| `src/vanguard/analysis/auto_halt.py`           | トリガ評価                                     |
+| `scripts/run_weekly_pipeline.py`               | `resolve_staking_mode_with_auto_halt` 呼び出し |
+| `src/vanguard/analysis/portfolio_simulator.py` | `_select_tickets` / Kelly 計算                 |
 
 ## 結論
 
-| 項目 | Gate 1 時点の判定 |
-| ---- | ----------------- |
-| Kelly / fixed 計算式 | **未変更**（`staking_mode != halt` 時は従来どおり） |
+| 項目                   | Gate 1 時点の判定                                                   |
+| ---------------------- | ------------------------------------------------------------------- |
+| Kelly / fixed 計算式   | **未変更**（`staking_mode != halt` 時は従来どおり）                 |
 | EV 閾値・MILP 候補生成 | **未変更**（halt 時は `_select_tickets` が空 DataFrame を返すのみ） |
-| 長窓 halt | `staking_mode=halt` 相当 **multiplier=0**（購入ゼロ） |
-| 短窓 shrink（0.5） | **未実装**（#16 見送りと整合） |
-| warn | ログのみ。賭け金乗算なし |
+| 長窓 halt              | `staking_mode=halt` 相当 **multiplier=0**（購入ゼロ）               |
+| 短窓 shrink（0.5）     | **未実装**（#16 見送りと整合）                                      |
+| warn                   | ログのみ。賭け金乗算なし                                            |
 
 ## 根拠（コード）
 
