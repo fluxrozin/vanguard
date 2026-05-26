@@ -256,6 +256,7 @@ function V2PlayRaceDetailContent() {
             <Button
               type="button"
               variant="play"
+              className="w-full"
               onClick={handlePredict}
               disabled={
                 predicting ||

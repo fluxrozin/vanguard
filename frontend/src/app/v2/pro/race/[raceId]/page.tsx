@@ -224,6 +224,7 @@ function V2ProRaceDetailContent() {
             <Button
               type="button"
               variant="pro"
+              className="w-full"
               onClick={handlePredict}
               disabled={predicting}
             >

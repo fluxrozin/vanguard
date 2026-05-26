@@ -78,11 +78,11 @@ interface RaceCardTableProps {
 function predictionMarkClassName(mark: VanguardPredictionMark): string {
   switch (mark) {
     case "◎":
-      return "text-emerald-700 text-base font-bold";
+      return "text-emerald-700 text-3xl leading-none font-bold";
     case "○":
-      return "text-foreground text-sm font-semibold";
+      return "text-foreground text-[1.75rem] leading-none font-semibold";
     case "△":
-      return "text-muted-foreground text-sm font-medium";
+      return "text-muted-foreground text-[1.75rem] leading-none font-medium";
   }
 }
 
@@ -303,7 +303,7 @@ export function RaceCardTable({ entries, prediction }: RaceCardTableProps) {
         id: "finish_position",
         accessorFn: (row) => row.finish_position ?? Number.POSITIVE_INFINITY,
         header: () => (
-          <span className="inline-block w-full px-0 py-2 text-right text-xs leading-tight font-medium">
+          <span className="inline-block w-full px-0 py-2 text-center text-xs leading-tight font-medium">
             着順
             <br />
             {sortIndicator("finish_position")}
@@ -357,11 +357,11 @@ export function RaceCardTable({ entries, prediction }: RaceCardTableProps) {
                       : id === "prediction_mark"
                         ? "w-9 max-w-9 p-0 text-center md:w-10"
                         : id === "odds"
-                          ? "w-24 p-1 pr-0.5 text-right"
+                          ? "w-16 max-w-16 p-1 pr-0.5 text-right"
                           : id === "body_weight"
-                            ? "w-20 max-w-20 p-1 pl-0.5 text-right"
+                            ? "w-16 max-w-16 p-1 pr-0.5 text-right"
                             : id === "finish_position"
-                              ? "w-14 p-1 text-right"
+                              ? "w-9 max-w-9 p-0 text-center md:w-10"
                               : id === "horse_name"
                                 ? cn("p-1 text-left text-xs font-medium")
                                 : "text-xs font-medium";
@@ -371,11 +371,11 @@ export function RaceCardTable({ entries, prediction }: RaceCardTableProps) {
                       <button
                         type="button"
                         className={
-                          id === "bracket_number" || id === "horse_number"
+                          id === "bracket_number" ||
+                          id === "horse_number" ||
+                          id === "finish_position"
                             ? "w-full min-w-0"
-                            : id === "odds" ||
-                                id === "body_weight" ||
-                                id === "finish_position"
+                            : id === "odds" || id === "body_weight"
                               ? "w-full text-right"
                               : "w-full text-left"
                         }
@@ -437,17 +437,17 @@ export function RaceCardTable({ entries, prediction }: RaceCardTableProps) {
                             ? cn("h-14 p-2 align-middle", dataCellBg)
                             : id === "odds"
                               ? cn(
-                                  "h-14 w-24 p-2 pr-1 text-right align-middle",
+                                  "h-14 w-16 max-w-16 p-1 pr-0.5 text-right align-middle",
                                   dataCellBg,
                                 )
                               : id === "body_weight"
                                 ? cn(
-                                    "h-14 w-20 max-w-20 p-2 pl-1 text-right align-middle",
+                                    "h-14 w-16 max-w-16 p-1 pr-0.5 text-right align-middle",
                                     dataCellBg,
                                   )
                                 : id === "finish_position"
                                   ? cn(
-                                      "h-14 p-2 text-right align-middle",
+                                      "h-14 w-9 max-w-9 p-0 text-center align-middle md:w-10 md:max-w-10",
                                       dataCellBg,
                                     )
                                   : cn("h-14 align-middle", dataCellBg);

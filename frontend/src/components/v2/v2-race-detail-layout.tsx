@@ -31,7 +31,7 @@ export function V2RaceDetailLayout({
 
         <section
           aria-label="予測"
-          className="min-w-0 space-y-0 md:space-y-6 lg:sticky lg:top-[calc(var(--v2-site-header-height)+1rem)] lg:z-10"
+          className="min-w-0 space-y-5 md:space-y-6 lg:sticky lg:top-[calc(var(--v2-site-header-height)+1rem)] lg:z-10"
         >
           {predictionPanel}
         </section>

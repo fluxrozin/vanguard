@@ -43,7 +43,7 @@ export function PlayRaceStanceField({
   return (
     <div className="space-y-2" data-testid="play-race-stance-field">
       <p className="text-xs font-medium">買い方</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex w-full gap-2">
         {PLAY_RACE_STANCE_UI_CHOICES.map((choice) => {
           const isSelected = value === choice.value;
           const budgetLabel = formatStanceBudget(
@@ -56,7 +56,7 @@ export function PlayRaceStanceField({
               variant={isSelected ? "default" : "outline"}
               size="sm"
               disabled={disabled}
-              className="h-auto min-h-8 flex-col gap-0.5 py-1"
+              className="h-auto min-h-8 min-w-0 flex-1 flex-col gap-0.5 py-1"
               onClick={() => onChange(choice.value)}
             >
               <span>{choice.label}</span>
