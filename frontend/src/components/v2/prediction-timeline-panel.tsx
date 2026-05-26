@@ -54,7 +54,7 @@ function TimelineOptionLines({
       <p className="text-foreground text-xs leading-snug font-medium">
         {formatPredictionTimelineChip(row)}
       </p>
-      <p className="text-muted-foreground mt-0.5 text-[11px] tabular-nums">
+      <p className="text-muted-foreground mt-0.5 font-mono text-[11px] tabular-nums">
         {formatPredictionTimelineMeta(row)}
       </p>
     </div>
@@ -234,6 +234,8 @@ export function PredictionTimelinePanel({
                       onClick={() => handleSelect(row.prediction_version)}
                       className={cn(
                         "hover:bg-muted/60 w-full rounded-md px-2 py-2 text-left transition-colors",
+                        // 採用済の履歴は success-bg で薄背景強調 (Stage 3b §5.1)
+                        row.is_adopted && "bg-emerald-50",
                         isSelected && "bg-primary/5 ring-primary/30 ring-1",
                         actionsDisabled && "cursor-not-allowed opacity-60",
                       )}

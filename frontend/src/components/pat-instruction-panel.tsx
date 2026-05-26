@@ -39,11 +39,12 @@ export function PatInstructionPanel({
         ? "PAT買い方（参考）"
         : "PAT買い方指示";
   return (
+    // モバイル時は画面端から端まで広げ、PC で角丸 + 強調 border をつける (Stage 3b §5.1)。
     <div
       className={
         isReference
-          ? "rounded-md border border-amber-200 bg-amber-50/60 p-3"
-          : "rounded-md border-2 border-emerald-200 bg-emerald-50/80 p-3"
+          ? "-mx-4 border-y border-amber-200 bg-amber-50/60 p-3 md:mx-0 md:rounded-md md:border"
+          : "-mx-4 border-y-2 border-emerald-200 bg-emerald-50/80 p-3 md:mx-0 md:rounded-md md:border-2"
       }
     >
       {race != null ? (

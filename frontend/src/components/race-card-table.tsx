@@ -57,6 +57,26 @@ export function RaceCardTable({ entries }: RaceCardTableProps) {
     { id: "horse_number", desc: false },
   ]);
 
+  // 1 人気行強調 / 最低オッズ強調 (Stage 3b §5.1)
+  const minOdds = useMemo<number | null>(() => {
+    let v: number | null = null;
+    for (const e of entries) {
+      if (e.odds == null) continue;
+      if (v == null || e.odds < v) v = e.odds;
+    }
+    return v;
+  }, [entries]);
+
+  const isTopFavorite = useCallback(
+    (entry: RaceEntry): boolean => entry.popularity === 1,
+    [],
+  );
+  const isMinOdds = useCallback(
+    (entry: RaceEntry): boolean =>
+      entry.odds != null && minOdds != null && entry.odds === minOdds,
+    [minOdds],
+  );
+
   const sortIndicator = useCallback(
     (key: SortKey): string => {
       const target = sorting.find((item) => item.id === key);
@@ -126,10 +146,16 @@ export function RaceCardTable({ entries }: RaceCardTableProps) {
               <p className="text-sm leading-tight font-semibold text-blue-900">
                 {entry.horse_name}
               </p>
-              <p className="text-muted-foreground text-xs">
-                {entry.sex}
-                {entry.age} {normalizeJockeyName(entry.jockey_name)}{" "}
-                {entry.impost_weight.toFixed(1)}
+              {/* §2.4: モバイル時は性齢/騎手/斤量を改行 2 段で詰める。font-mono tabular-nums で桁揃え */}
+              <p className="text-muted-foreground text-xs leading-snug">
+                <span className="font-mono tabular-nums">
+                  {entry.sex}
+                  {entry.age}
+                </span>{" "}
+                {normalizeJockeyName(entry.jockey_name)}{" "}
+                <span className="font-mono tabular-nums">
+                  {entry.impost_weight.toFixed(1)}
+                </span>
               </p>
             </div>
           );
@@ -156,10 +182,15 @@ export function RaceCardTable({ entries }: RaceCardTableProps) {
           }
           return (
             <div className="space-y-0.5">
-              <p className="font-mono text-sm leading-tight font-semibold">
+              <p
+                className={cn(
+                  "font-mono text-sm leading-tight font-semibold tabular-nums",
+                  isMinOdds(entry) && "text-rose-600",
+                )}
+              >
                 {entry.odds.toFixed(1)}
               </p>
-              <p className="text-muted-foreground text-xs">
+              <p className="text-muted-foreground font-mono text-xs tabular-nums">
                 {entry.popularity ?? CELL_NUM_MISSING}人気
               </p>
             </div>
@@ -187,10 +218,10 @@ export function RaceCardTable({ entries }: RaceCardTableProps) {
           }
           return (
             <div className="space-y-0.5">
-              <p className="text-sm leading-tight font-semibold">
+              <p className="font-mono text-sm leading-tight font-semibold tabular-nums">
                 {entry.body_weight}
               </p>
-              <p className="text-muted-foreground text-xs">
+              <p className="text-muted-foreground font-mono text-xs tabular-nums">
                 ({entry.weight_diff})
               </p>
             </div>
@@ -225,7 +256,7 @@ export function RaceCardTable({ entries }: RaceCardTableProps) {
         sortingFn: "basic",
       },
     ],
-    [sortIndicator],
+    [sortIndicator, isMinOdds],
   );
 
   // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table の公式フック利用である
@@ -239,7 +270,8 @@ export function RaceCardTable({ entries }: RaceCardTableProps) {
   });
 
   return (
-    <div className="rounded-lg border">
+    // モバイルは画面端まで広げ、PC で角丸 + border をつける (Stage 3b §3.3.3)。
+    <div className="overflow-hidden border-y md:rounded-lg md:border">
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
@@ -293,7 +325,13 @@ export function RaceCardTable({ entries }: RaceCardTableProps) {
         <TableBody>
           {table.getRowModel().rows.length > 0 ? (
             table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id} className="h-12">
+              <TableRow
+                key={row.id}
+                className={cn(
+                  "h-12",
+                  isTopFavorite(row.original) && "bg-sky-50 hover:bg-sky-100",
+                )}
+              >
                 {row.getVisibleCells().map((cell) => {
                   const id = cell.column.id as SortKey | string;
                   const cellClass =

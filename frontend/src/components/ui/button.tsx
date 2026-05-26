@@ -19,6 +19,10 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
+        // Vanguard 独自バリアント (Stage 3b §3.1.1 / §3.1.1a)。
+        // PRO はネイビー白文字 (AAA 11.2:1)、PLAY はコーラル黒文字 (AAA 6.4:1) を必須とする。
+        pro: "bg-vg-pro-primary text-vg-pro-on-primary hover:bg-vg-pro-primary-hover focus-visible:ring-vg-pro-accent",
+        play: "bg-vg-play-primary text-vg-play-on-primary font-semibold hover:bg-vg-play-primary-hover focus-visible:ring-vg-play-accent",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",

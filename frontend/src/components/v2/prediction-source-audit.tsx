@@ -7,9 +7,12 @@ import {
 } from "@/constants/prediction-source-labels";
 import { formatYen } from "@/lib/format-utils";
 import type { LatestPredictionResponse } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 interface PredictionSourceAuditProps {
   prediction: LatestPredictionResponse;
+  /** Stage 3b §5.1: vessel ごとに strategy badge のアクセント色を切替 */
+  vessel?: "pro" | "play";
 }
 
 function formatMinutesOffset(value: number | null | undefined): string {
@@ -28,8 +31,14 @@ function formatAppliedOddsMinutesLabel(
   return `発走 ${value} 分前 時点`;
 }
 
+const VESSEL_ACCENT_BADGE: Record<"pro" | "play", string> = {
+  pro: "border-vg-pro-accent/40 text-vg-pro-primary",
+  play: "border-vg-play-accent/40 text-vg-play-accent",
+};
+
 export function PredictionSourceAudit({
   prediction,
+  vessel = "pro",
 }: PredictionSourceAuditProps) {
   const strategyName = prediction.strategy_summary.strategy_name;
   const isDegraded =
@@ -39,11 +48,15 @@ export function PredictionSourceAudit({
     <div
       className="space-y-2 rounded-md border px-3 py-2 text-xs"
       data-testid="prediction-source-audit"
+      data-vessel={vessel}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-foreground font-medium">
+        <Badge
+          variant="outline"
+          className={cn("font-medium", VESSEL_ACCENT_BADGE[vessel])}
+        >
           {getStrategyNameLabel(strategyName)}
-        </span>
+        </Badge>
         {prediction.fallback_used && (
           <Badge variant="outline" className="border-amber-400 text-amber-800">
             フォールバック
@@ -60,7 +73,7 @@ export function PredictionSourceAudit({
         参照オッズ:{" "}
         {formatAppliedOddsMinutesLabel(prediction.applied_minutes_before)}
       </p>
-      <p className="text-muted-foreground tabular-nums">
+      <p className="text-muted-foreground font-mono tabular-nums">
         レース予算上限: {formatYen(prediction.strategy_summary.budget_per_race)}{" "}
         / 推奨合計:{" "}
         {formatYen(prediction.strategy_summary.total_recommended_bet)}
