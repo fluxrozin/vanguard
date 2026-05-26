@@ -19,6 +19,10 @@ node_modules/
 # 単体レース最適化 UI プリセット上書き（シングルユーザー・Git 管理外）
 var/single_race_ui_overrides.json
 var/predictions/
+var/play_mode/
+
+# PLAY セッションの誤配置残骸（正本は var/play_mode/）
+artifacts/play_mode/
 
 # Docker 実行時ログ（Vector がプロジェクトルートの logs/ に出力）
 logs/*
