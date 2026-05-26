@@ -354,8 +354,10 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [ ] 結論: \***\*\_\_\_\_\*\***
 - [x] 採用案（API 部分）: `POST /api/portfolio/mutation/preview` / `commit` 新設、preview と commit 分離・`preview_hash` 必須（422）— PR #3 / [Stage1 evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)
 - [x] 採用案（UI 部分）: 設定画面の 2 段階ガード（プレビュー → 確定）— P17 Stage 2 — `v2-portfolio-settings.tsx`（2026-05-26）
+- [x] **follow-up（2026-05-26）**: PRO 設定 UX — `GET /api/portfolio/budget`、effective 予算 merge、有効値サマリ・プリフィル、日本語ラベル、`bankroll_delta` UI 削除、1 画面フォーム（タブ廃止・差分自動判定）— [§9.4.1–§9.4.3](../../docs/spec/webui-guide.md#941-予算設定の正本レイヤfollow-up-2026-05-26) / §6.3
 - [x] 正本反映（webui）: `docs/spec/webui-guide.md` §9.3–§9.5（Stage 0b **Frozen**）— [§9](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b)
 - [x] 正本反映（api）: `docs/spec/api-and-data-contract.md` §4.13–§4.14 / §6.3 — Stage 1 実装済み（2026-05-26）
+- [x] 正本反映（api follow-up）: §4.14 / §6.3 — `GET /api/portfolio/budget`・effective merge・`PortfolioBudgetSnapshot`（2026-05-26）
 
 ### 4.18 #18 **P17 Web UI 全面新設計の着手判定**（v2.3 改訂）
 
@@ -452,6 +454,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 ### 5.10 `configs/portfolio/budget_profile_5000_180000.toml`
 
 - [x] Phase 1.B: `staking_mode="fractional_kelly"`・`kelly_fraction=0.125` 反映 — [P1 Prod GO](../../docs/analysis/evidence/doctrine_integration_P1_prod_go_20260525.md)（2026-05-25 セッション A）
+- [x] **P17 follow-up**: UI / mutation API の予算正本として参照。有効値は `active_overrides.toml` とマージ — [§9.4.1](../../docs/spec/webui-guide.md#941-予算設定の正本レイヤfollow-up-2026-05-26)（2026-05-26）
 - [ ] Phase 1.C: `kelly_fraction=0.25` 反映
 - [ ] P5 Stage 3: `decision_score_threshold` 本番値反映
 - [ ] P14: `joint_distribution_mode="plackett_luce"`（採用時）
@@ -480,6 +483,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] **P17 v3.0 ビジュアル方針（Frozen supplement）**: ゼロベース・モバイルファースト・netkeiba 参考（視覚/UX のみ）を §9.8 に追記 — [§9.8](../../docs/spec/webui-guide.md#98-visual--responsive-design-policy凍結追記) / [evidence](../../docs/analysis/evidence/doctrine_integration_P17_visual_design_policy_20260526.md)（2026-05-26）
 - [x] **P17 §9.8.6 1 レース 2 カラム配置**: モバイル縦積み / PC 横並びを仕様凍結 + `V2RaceDetailLayout` 実装 — [§9.8.6](../../docs/spec/webui-guide.md#986-1-レース画面--出馬表--予測パネルレスポンシブ配置)（2026-05-26）
 - [x] **P17 §9.8.7 カラーモード（初版ライトのみ）**: ダークモード切替・OS 連動は Stage 4 非搭載 — [§9.8.7](../../docs/spec/webui-guide.md#987-カラーモードテーマ)（2026-05-26）
+- [x] **P17 PRO 設定 UX follow-up**: §9.4.1–§9.4.3 — 予算レイヤ・1 画面フォーム・有効値 API — `v2-portfolio-settings.tsx` / `portfolio_mutation_service.py`（2026-05-26）
 - [x] **P17 Stage 1 バックエンド配線**: `session_mode` / PLAY セッション / mutation preview-commit / Deprecation ヘッダ — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)（PR #3）
 - [ ] **P17 Stage 4 リリース**: `webui-guide.md` v3.0 Stable 格上げ（旧 §3.4 / Operator UX 節を v3.0 に統合済みで吸収）
 - [x] **`webui-guide.md` 注記**: 既存 UI 凍結・`single_race_opt` 廃止予告 — §1.1（2026-05-25 追記）
@@ -503,6 +507,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] **P17 Stage 2 follow-up: 予測履歴 UI（PRO/PLAY 同等）** — `PredictionTimelinePanel` — [§9.10](../../docs/spec/webui-guide.md#910-予測履歴prediction-timeline--pro--play-同等-ux)（2026-05-26）
 - [x] **P17 Stage 2 follow-up: PAT 買い方 v3 統一** — `PatInstructionPanel` — [§9.9.6](../../docs/spec/webui-guide.md#996-推奨馬券pat-買い方の表示形式)（2026-05-26）
 - [x] **P17 Stage 2 follow-up: PLAY 購入分離** — 分析と購入確定/見送り分離 — `api-and-data-contract.md` §4.13（2026-05-26）
+- [x] **P17 Stage 2 follow-up: PRO 設定 UX** — `GET /api/portfolio/budget`、有効値表示・プリフィル、1 画面フォーム（タブ廃止）、日本語ラベル — [§9.4.2](../../docs/spec/webui-guide.md#942-pro-設定画面prosettings--follow-up-2026-05-26)（2026-05-26）
 - [ ] **P17 Stage 2: Storybook で各コンポーネントが個別表示可能** — **延期**（プロジェクト未導入・Next.js 16 + Tailwind v4 初期化コスト。Stage 3 試用前の follow-up PR とする）— [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage2_frontend_20260526.md) §Storybook
 - [ ] **P17 Stage 2 follow-up: `/v2/*` ビジュアルリフレッシュ**（§9.8 準拠 — **ライトパレット**・netkeiba 参考パターン。**§9.8.6 1 レース 2 カラム配置は `V2RaceDetailLayout` で実装済**）— [§9.8.6](../../docs/spec/webui-guide.md#986-1-レース画面--出馬表--予測パネルレスポンシブ配置) / [§9.8.7](../../docs/spec/webui-guide.md#987-カラーモードテーマ) / [evidence](../../docs/analysis/evidence/doctrine_integration_P17_visual_design_policy_20260526.md)（Stage 3 試用中または Stage 4 前）
 - [x] P17 Stage 2: ESLint / Prettier / TypeScript すべて PASS — `uv run task quality:frontend`（2026-05-26）
@@ -530,6 +535,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] **P17 Stage 1 follow-up: 週次集計（`scripts/mvp_weekly_summary.py` / `bankroll_log.jsonl`）への PLAY 除外フィルタ配線** — `pro_mode_stats_filter.py` + `test_weekly_scripts.py` PLAY 除外テスト（2026-05-26）
 - [x] **P17 Stage 1: 統計分離単体テスト**（`tests/unit/services/test_play_session_isolation.py`）が PASS — PR #3
 - [x] **P17 Stage 1: 影響プレビュー API 単体テスト**（`tests/unit/services/test_portfolio_mutation_preview.py`）が PASS（preview 省略 commit が拒否される / 必須 3 項目が応答に含まれる）— PR #3
+- [x] **P17 follow-up: 予算 API テスト** — `GET /api/portfolio/budget`・runtime override マージ・effective before — `test_portfolio_mutation_preview.py`（2026-05-26）
 - [ ] **P17 Stage 4: 旧統計スナップショット作成**（`artifacts/legacy_single_race/<yyyymmdd>/` に読み取り専用で保存・Plan §5.17.6.3 統計連続性方針）
 - [ ] **P17 Stage 4: 旧 `single_race_opt` 系 API を `410 Gone` に停止**
 - [ ] **P17 Stage 5: 新 PRO mode 統計が 1 週分蓄積され PLAY mode 混入ゼロを確認**（W16 Gate 4 前）
@@ -543,6 +549,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] **P17 Stage 1**: §4.5 `session_mode` / `play_session_id` / `pro_race_tactic`、§4.13 PLAY セッション API、§4.14 mutation API、§6.3 実装済み反映 — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)（2026-05-26）
 - [x] **P17 follow-up**: §4.13 PLAY 予測スナップショット読取 API、§4.8 `PredictionSnapshotListItem` 拡張 — `api-and-data-contract.md`（2026-05-26）
 - [x] **P17 follow-up**: §9.9.6 PAT・§9.10 予測履歴 UX — `webui-guide.md`（2026-05-26）
+- [x] **P17 follow-up**: §9.4.1–§9.4.3 PRO 設定 UX / §4.14 / §6.3 予算 API — `webui-guide.md` / `api-and-data-contract.md`（2026-05-26）
 - [x] **§6.2 リアルタイム ML 内部パイプライン**（Stage1→Meta live→Portfolio）— [§6.2](../../docs/spec/api-and-data-contract.md#62-リアルタイム-ml-推論規約)（2026-05-26）
 
 ### 5.19 `src/vanguard/`（予測正本・Meta live）

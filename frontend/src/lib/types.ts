@@ -61,6 +61,8 @@ type PlaySessionRecord200 =
   ApiPaths["/api/play/sessions"]["post"]["responses"][201]["content"]["application/json"];
 type PlaySessionFetch200 =
   ApiPaths["/api/play/sessions/{session_id}"]["get"]["responses"][200]["content"]["application/json"];
+type PortfolioBudget200 =
+  ApiPaths["/api/portfolio/budget"]["get"]["responses"][200]["content"]["application/json"];
 type PortfolioMutationPreviewBody =
   ApiPaths["/api/portfolio/mutation/preview"]["post"]["requestBody"]["content"]["application/json"];
 type PortfolioMutationPreview200 =
@@ -75,6 +77,7 @@ export type PlaySessionStartRequest = PlaySessionStartBody;
 export type PlaySessionRecord = PlaySessionRecord200 | PlaySessionFetch200;
 export type PlayRaceDecision = Schemas["PlayRaceDecision"];
 export type PlayRaceDecisionRequest = Schemas["PlayRaceDecisionRequest"];
+export type PortfolioBudgetSnapshot = PortfolioBudget200;
 export type PortfolioMutationPreviewRequest = PortfolioMutationPreviewBody;
 export type PortfolioMutationPreviewResponse = PortfolioMutationPreview200;
 export type PortfolioMutationCommitRequest = PortfolioMutationCommitBody;

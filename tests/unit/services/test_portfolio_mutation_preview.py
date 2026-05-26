@@ -10,7 +10,11 @@ from fastapi.testclient import TestClient
 
 from vanguard.main import app
 from vanguard.models.portfolio_mutation import PortfolioMutationCommitRequest, PortfolioMutationPreviewRequest
-from vanguard.services.portfolio_mutation_service import commit_portfolio_mutation, preview_portfolio_mutation
+from vanguard.services.portfolio_mutation_service import (
+    RUNTIME_OVERRIDE_PATH,
+    commit_portfolio_mutation,
+    preview_portfolio_mutation,
+)
 
 
 @pytest.fixture
@@ -123,3 +127,68 @@ def test_temporary_guardrail_preview_with_expiry(tmp_path: Path, monkeypatch: py
     )
     assert response.mutation_kind == "temporary_guardrail"
     assert response.max_bet_per_race_after_jpy == 2500
+
+
+def test_get_portfolio_budget_api_returns_defaults(
+    client: TestClient,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """GET /api/portfolio/budget がデフォルト予算を返すこと."""
+    monkeypatch.chdir(tmp_path)
+    missing_profile = tmp_path / "missing_budget_profile.toml"
+    monkeypatch.setattr(
+        "vanguard.services.portfolio_mutation_service.budget_profile_toml_path",
+        lambda: missing_profile,
+    )
+    response = client.get("/api/portfolio/budget")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["kelly_bankroll_jpy"] == 100_000
+    assert body["max_bet_per_race_jpy"] == 5000
+    assert body["max_bet_per_day_jpy"] == 180_000
+    assert body["has_runtime_override"] is False
+
+
+def test_preview_uses_runtime_override_as_base(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """runtime override 適用後の有効値を before としてプレビューすること."""
+    monkeypatch.chdir(tmp_path)
+    RUNTIME_OVERRIDE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    RUNTIME_OVERRIDE_PATH.write_text("max_bet_per_race = 6000\n", encoding="utf-8")
+
+    response = preview_portfolio_mutation(
+        PortfolioMutationPreviewRequest(
+            mutation_kind="parameter_change",
+            max_bet_per_race=7000,
+        )
+    )
+    assert response.max_bet_per_race_before_jpy == 6000
+    assert response.max_bet_per_race_after_jpy == 7000
+    assert response.max_bet_per_race_delta_jpy == 1000
+
+
+def test_get_portfolio_budget_reflects_runtime_override(
+    client: TestClient,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """GET /api/portfolio/budget が override をマージして返すこと."""
+    monkeypatch.chdir(tmp_path)
+    missing_profile = tmp_path / "missing_budget_profile.toml"
+    monkeypatch.setattr(
+        "vanguard.services.portfolio_mutation_service.budget_profile_toml_path",
+        lambda: missing_profile,
+    )
+    RUNTIME_OVERRIDE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    RUNTIME_OVERRIDE_PATH.write_text(
+        "kelly_bankroll = 900000\nmax_bet_per_race = 6000\n",
+        encoding="utf-8",
+    )
+    response = client.get("/api/portfolio/budget")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["kelly_bankroll_jpy"] == 900_000
+    assert body["max_bet_per_race_jpy"] == 6000
+    assert body["max_bet_per_day_jpy"] == 180_000
+    assert body["has_runtime_override"] is True
+    assert body["runtime_override_path"] is not None

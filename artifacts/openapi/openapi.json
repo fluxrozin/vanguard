@@ -698,6 +698,28 @@
         }
       }
     },
+    "/api/portfolio/budget": {
+      "get": {
+        "tags": [
+          "portfolio"
+        ],
+        "summary": "Get Portfolio Budget",
+        "description": "有効な PRO 予算設定 (budget_profile + runtime override) を返す.",
+        "operationId": "get_portfolio_budget_api_portfolio_budget_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioBudgetSnapshot"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/portfolio/mutation/preview": {
       "post": {
         "tags": [
@@ -2006,6 +2028,107 @@
         "title": "PlaySessionStartRequest",
         "description": "PLAY セッション開始リクエスト."
       },
+      "PortfolioBudgetSnapshot": {
+        "properties": {
+          "kelly_bankroll_jpy": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Kelly Bankroll Jpy",
+            "description": "有効な総資金 (Kelly 母数)"
+          },
+          "max_bet_per_race_jpy": {
+            "type": "integer",
+            "minimum": 100.0,
+            "title": "Max Bet Per Race Jpy",
+            "description": "有効な 1 レース上限"
+          },
+          "max_bet_per_day_jpy": {
+            "type": "integer",
+            "minimum": 100.0,
+            "title": "Max Bet Per Day Jpy",
+            "description": "有効な 1 日上限"
+          },
+          "kelly_fraction": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kelly Fraction",
+            "description": "Kelly 分数 (参考)"
+          },
+          "staking_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staking Mode",
+            "description": "staking_mode (参考)"
+          },
+          "has_runtime_override": {
+            "type": "boolean",
+            "title": "Has Runtime Override",
+            "description": "runtime override が適用されているか"
+          },
+          "temporary_guardrail_until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temporary Guardrail Until",
+            "description": "一時調整の期限 (ISO date)"
+          },
+          "temporary_bet_size_scale": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temporary Bet Size Scale",
+            "description": "一時調整乗数 (参考)"
+          },
+          "budget_profile_path": {
+            "type": "string",
+            "title": "Budget Profile Path"
+          },
+          "runtime_override_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Override Path",
+            "description": "override ファイルパス"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kelly_bankroll_jpy",
+          "max_bet_per_race_jpy",
+          "max_bet_per_day_jpy",
+          "has_runtime_override",
+          "budget_profile_path"
+        ],
+        "title": "PortfolioBudgetSnapshot",
+        "description": "PRO 設定 UI 向けの有効予算スナップショット (budget_profile + runtime override)."
+      },
       "PortfolioMutationCommitRequest": {
         "properties": {
           "preview_hash": {
@@ -2190,6 +2313,14 @@
             "type": "number",
             "title": "Max Bet Per Race Delta Pct"
           },
+          "kelly_bankroll_before_jpy": {
+            "type": "integer",
+            "title": "Kelly Bankroll Before Jpy"
+          },
+          "kelly_bankroll_after_jpy": {
+            "type": "integer",
+            "title": "Kelly Bankroll After Jpy"
+          },
           "past_4_week_avg_stake_before_jpy": {
             "anyOf": [
               {
@@ -2228,6 +2359,8 @@
           "max_bet_per_race_after_jpy",
           "max_bet_per_race_delta_jpy",
           "max_bet_per_race_delta_pct",
+          "kelly_bankroll_before_jpy",
+          "kelly_bankroll_after_jpy",
           "past_4_week_avg_stake_before_jpy",
           "past_4_week_avg_stake_after_jpy",
           "adoption_gate",

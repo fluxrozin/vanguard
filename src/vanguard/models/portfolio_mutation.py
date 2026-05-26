@@ -47,6 +47,21 @@ class AdoptionGateRelation(BaseModel):
     within_adoption_gate: bool | None = Field(default=None, description="直近週次が採用ゲート PASS か")
 
 
+class PortfolioBudgetSnapshot(BaseModel):
+    """PRO 設定 UI 向けの有効予算スナップショット (budget_profile + runtime override)."""
+
+    kelly_bankroll_jpy: int = Field(ge=1, description="有効な総資金 (Kelly 母数)")
+    max_bet_per_race_jpy: int = Field(ge=100, description="有効な 1 レース上限")
+    max_bet_per_day_jpy: int = Field(ge=100, description="有効な 1 日上限")
+    kelly_fraction: float | None = Field(default=None, description="Kelly 分数 (参考)")
+    staking_mode: str | None = Field(default=None, description="staking_mode (参考)")
+    has_runtime_override: bool = Field(description="runtime override が適用されているか")
+    temporary_guardrail_until: str | None = Field(default=None, description="一時調整の期限 (ISO date)")
+    temporary_bet_size_scale: float | None = Field(default=None, description="一時調整乗数 (参考)")
+    budget_profile_path: str
+    runtime_override_path: str | None = Field(default=None, description="override ファイルパス")
+
+
 class PortfolioMutationPreviewResponse(BaseModel):
     """影響プレビュー応答 (必須開示 3 項目)."""
 
@@ -56,6 +71,8 @@ class PortfolioMutationPreviewResponse(BaseModel):
     max_bet_per_race_after_jpy: int
     max_bet_per_race_delta_jpy: int
     max_bet_per_race_delta_pct: float
+    kelly_bankroll_before_jpy: int
+    kelly_bankroll_after_jpy: int
     past_4_week_avg_stake_before_jpy: float | None
     past_4_week_avg_stake_after_jpy: float | None
     adoption_gate: AdoptionGateRelation

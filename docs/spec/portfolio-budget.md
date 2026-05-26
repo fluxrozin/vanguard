@@ -13,6 +13,16 @@
   ( `portfolio_toml.BUDGET_PROFILE_TOML_KEYS` が集合として保持 )
   に該当する**実験 TOML 上の行は重複扱いとなり、読み捨てられる。**
 
+## runtime override（P17 PRO 設定 UI）
+
+- Web UI（`/pro/settings`）で確定した変更は
+  `artifacts/portfolio_runtime/active_overrides.toml` に書き込む。
+- **有効予算** = 正本 TOML + runtime override のマージ（override 優先）。
+  参照 API: `GET /api/portfolio/budget`（[`api-and-data-contract.md`](api-and-data-contract.md) §6.3）。
+- UI 仕様: [`webui-guide.md`](webui-guide.md) §9.4。
+- **注意**: ライブ予測 API は現状 `best_portfolio_config.toml` のみ参照。
+  effective 予算の予測への配線は未完了（§9.4.3 既知ギャップ）。
+
 ## 例外 (単一ファイル)
 
 - `max_bet_per_day` 等が**本系と異なる** M3 枝用の TOML

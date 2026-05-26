@@ -356,6 +356,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/portfolio/budget": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Portfolio Budget
+     * @description 有効な PRO 予算設定 (budget_profile + runtime override) を返す.
+     */
+    get: operations["get_portfolio_budget_api_portfolio_budget_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/portfolio/mutation/preview": {
     parameters: {
       query?: never;
@@ -943,6 +963,59 @@ export interface components {
       initial_budget_jpy: number;
     };
     /**
+     * PortfolioBudgetSnapshot
+     * @description PRO 設定 UI 向けの有効予算スナップショット (budget_profile + runtime override).
+     */
+    PortfolioBudgetSnapshot: {
+      /**
+       * Kelly Bankroll Jpy
+       * @description 有効な総資金 (Kelly 母数)
+       */
+      kelly_bankroll_jpy: number;
+      /**
+       * Max Bet Per Race Jpy
+       * @description 有効な 1 レース上限
+       */
+      max_bet_per_race_jpy: number;
+      /**
+       * Max Bet Per Day Jpy
+       * @description 有効な 1 日上限
+       */
+      max_bet_per_day_jpy: number;
+      /**
+       * Kelly Fraction
+       * @description Kelly 分数 (参考)
+       */
+      kelly_fraction?: number | null;
+      /**
+       * Staking Mode
+       * @description staking_mode (参考)
+       */
+      staking_mode?: string | null;
+      /**
+       * Has Runtime Override
+       * @description runtime override が適用されているか
+       */
+      has_runtime_override: boolean;
+      /**
+       * Temporary Guardrail Until
+       * @description 一時調整の期限 (ISO date)
+       */
+      temporary_guardrail_until?: string | null;
+      /**
+       * Temporary Bet Size Scale
+       * @description 一時調整乗数 (参考)
+       */
+      temporary_bet_size_scale?: number | null;
+      /** Budget Profile Path */
+      budget_profile_path: string;
+      /**
+       * Runtime Override Path
+       * @description override ファイルパス
+       */
+      runtime_override_path?: string | null;
+    };
+    /**
      * PortfolioMutationCommitRequest
      * @description mutation 確定リクエスト.
      */
@@ -1036,6 +1109,10 @@ export interface components {
       max_bet_per_race_delta_jpy: number;
       /** Max Bet Per Race Delta Pct */
       max_bet_per_race_delta_pct: number;
+      /** Kelly Bankroll Before Jpy */
+      kelly_bankroll_before_jpy: number;
+      /** Kelly Bankroll After Jpy */
+      kelly_bankroll_after_jpy: number;
       /** Past 4 Week Avg Stake Before Jpy */
       past_4_week_avg_stake_before_jpy: number | null;
       /** Past 4 Week Avg Stake After Jpy */
@@ -2353,6 +2430,26 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_portfolio_budget_api_portfolio_budget_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PortfolioBudgetSnapshot"];
         };
       };
     };

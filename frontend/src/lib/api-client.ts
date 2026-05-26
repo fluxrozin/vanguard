@@ -7,6 +7,7 @@ import type {
   PlaySessionRecord,
   PlaySessionStartRequest,
   PlayRaceDecisionRequest,
+  PortfolioBudgetSnapshot,
   PortfolioMutationCommitRequest,
   PortfolioMutationCommitResponse,
   PortfolioMutationPreviewRequest,
@@ -413,6 +414,10 @@ export function passPlayRace(
     `/play/sessions/${encodeURIComponent(sessionId)}/pass`,
     body,
   );
+}
+
+export function fetchPortfolioBudget(): Promise<PortfolioBudgetSnapshot> {
+  return fetchJson<PortfolioBudgetSnapshot>("/portfolio/budget");
 }
 
 export function previewPortfolioMutation(

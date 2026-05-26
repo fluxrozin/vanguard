@@ -5,14 +5,25 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, status
 
 from vanguard.models.portfolio_mutation import (
+    PortfolioBudgetSnapshot,
     PortfolioMutationCommitRequest,
     PortfolioMutationCommitResponse,
     PortfolioMutationPreviewRequest,
     PortfolioMutationPreviewResponse,
 )
-from vanguard.services.portfolio_mutation_service import commit_portfolio_mutation, preview_portfolio_mutation
+from vanguard.services.portfolio_mutation_service import (
+    commit_portfolio_mutation,
+    get_portfolio_budget_snapshot,
+    preview_portfolio_mutation,
+)
 
 router = APIRouter(tags=["portfolio"])
+
+
+@router.get("/portfolio/budget", response_model=PortfolioBudgetSnapshot)
+def get_portfolio_budget() -> PortfolioBudgetSnapshot:
+    """有効な PRO 予算設定 (budget_profile + runtime override) を返す."""
+    return get_portfolio_budget_snapshot()
 
 
 @router.post("/portfolio/mutation/preview", response_model=PortfolioMutationPreviewResponse)

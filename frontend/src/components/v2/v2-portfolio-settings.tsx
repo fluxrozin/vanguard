@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,36 +27,15 @@ import {
 } from "@/components/ui/card";
 import {
   commitPortfolioMutation,
+  fetchPortfolioBudget,
   previewPortfolioMutation,
 } from "@/lib/api-client";
 import type {
-  PortfolioMutationKind,
+  PortfolioBudgetSnapshot,
   PortfolioMutationPreviewRequest,
   PortfolioMutationPreviewResponse,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-const MUTATION_KIND_OPTIONS: {
-  value: PortfolioMutationKind;
-  label: string;
-  description: string;
-}[] = [
-  {
-    value: "parameter_change",
-    label: "パラメータ変更",
-    description: "1 レース上限・日次上限（total_bankroll 連動は kelly 側）",
-  },
-  {
-    value: "bankroll_adjustment",
-    label: "資金調整",
-    description: "kelly_bankroll の直接指定または入出金差分",
-  },
-  {
-    value: "temporary_guardrail",
-    label: "一時調整（ガードレール乗数）",
-    description: "bet_size_scale を期限付きで適用（期限必須）",
-  },
-];
 
 const inputClassName =
   "border-input bg-background w-full rounded-md border px-3 py-2 text-sm";
@@ -73,6 +58,13 @@ function parseOptionalFloat(raw: string): number | undefined {
   return Number.isFinite(value) ? value : undefined;
 }
 
+function formatYenPlain(value: number | null | undefined): string {
+  if (value == null || !Number.isFinite(value)) {
+    return "—";
+  }
+  return `${value.toLocaleString("ja-JP")} 円`;
+}
+
 function formatYen(value: number | null | undefined): string {
   if (value == null || !Number.isFinite(value)) {
     return "—";
@@ -81,14 +73,171 @@ function formatYen(value: number | null | undefined): string {
   return `${sign}${value.toLocaleString("ja-JP")} 円`;
 }
 
+type MutationDetection =
+  | { status: "ok"; request: PortfolioMutationPreviewRequest }
+  | { status: "none" | "multiple" | "loading"; message: string };
+
+function detectMutationRequest(
+  budget: PortfolioBudgetSnapshot | null,
+  fields: {
+    maxBetPerRace: string;
+    maxBetPerDay: string;
+    kellyBankroll: string;
+    betSizeScale: string;
+    temporaryUntil: string;
+  },
+): MutationDetection {
+  if (!budget) {
+    return { status: "loading", message: "現在の設定を読み込み中である" };
+  }
+
+  const maxBetPerRace = parseOptionalInt(fields.maxBetPerRace);
+  const maxBetPerDay = parseOptionalInt(fields.maxBetPerDay);
+  const kellyBankroll = parseOptionalInt(fields.kellyBankroll);
+  const betSizeScale = parseOptionalFloat(fields.betSizeScale);
+  const currentUntil = budget.temporary_guardrail_until?.slice(0, 10) ?? "";
+  const currentScale = budget.temporary_bet_size_scale ?? 1;
+
+  if (
+    maxBetPerRace == null ||
+    maxBetPerDay == null ||
+    kellyBankroll == null ||
+    betSizeScale == null
+  ) {
+    return { status: "none", message: "数値を正しく入力すること" };
+  }
+
+  const paramsChanged =
+    maxBetPerRace !== budget.max_bet_per_race_jpy ||
+    maxBetPerDay !== budget.max_bet_per_day_jpy;
+  const bankrollChanged = kellyBankroll !== budget.kelly_bankroll_jpy;
+  const guardrailChanged =
+    fields.temporaryUntil !== "" &&
+    (fields.temporaryUntil !== currentUntil || betSizeScale !== currentScale);
+
+  const changeCount =
+    Number(paramsChanged) + Number(bankrollChanged) + Number(guardrailChanged);
+
+  if (changeCount === 0) {
+    return { status: "none", message: "変更がありません" };
+  }
+  if (changeCount > 1) {
+    return {
+      status: "multiple",
+      message:
+        "ベット上限・総資金・一時調整は同時に変更できない。1 種類ずつプレビューすること",
+    };
+  }
+
+  if (paramsChanged) {
+    return {
+      status: "ok",
+      request: {
+        mutation_kind: "parameter_change",
+        max_bet_per_race: maxBetPerRace,
+        max_bet_per_day: maxBetPerDay,
+      },
+    };
+  }
+
+  if (bankrollChanged) {
+    return {
+      status: "ok",
+      request: {
+        mutation_kind: "bankroll_adjustment",
+        kelly_bankroll: kellyBankroll,
+      },
+    };
+  }
+
+  if (!fields.temporaryUntil) {
+    return {
+      status: "none",
+      message: "一時調整では期限日を指定すること",
+    };
+  }
+
+  return {
+    status: "ok",
+    request: {
+      mutation_kind: "temporary_guardrail",
+      bet_size_scale: betSizeScale,
+      temporary_until: fields.temporaryUntil,
+    },
+  };
+}
+
+function CurrentBudgetSummary({
+  budget,
+  loading,
+}: {
+  budget: PortfolioBudgetSnapshot | null;
+  loading: boolean;
+}) {
+  if (loading) {
+    return (
+      <p className="text-muted-foreground text-sm">現在の設定を読み込み中…</p>
+    );
+  }
+  if (!budget) {
+    return (
+      <p className="text-muted-foreground text-sm">現在の設定を取得できない</p>
+    );
+  }
+  return (
+    <div className="space-y-3 text-sm">
+      <dl className="grid gap-2 sm:grid-cols-3">
+        <div className="rounded-md border p-3">
+          <dt className="text-muted-foreground text-xs">総資金</dt>
+          <dd className="mt-1 font-medium tabular-nums">
+            {formatYenPlain(budget.kelly_bankroll_jpy)}
+          </dd>
+        </div>
+        <div className="rounded-md border p-3">
+          <dt className="text-muted-foreground text-xs">1 レース上限</dt>
+          <dd className="mt-1 font-medium tabular-nums">
+            {formatYenPlain(budget.max_bet_per_race_jpy)}
+          </dd>
+        </div>
+        <div className="rounded-md border p-3">
+          <dt className="text-muted-foreground text-xs">1 日上限</dt>
+          <dd className="mt-1 font-medium tabular-nums">
+            {formatYenPlain(budget.max_bet_per_day_jpy)}
+          </dd>
+        </div>
+      </dl>
+      {budget.has_runtime_override && (
+        <p className="text-muted-foreground text-xs">
+          runtime override 適用中
+          {budget.temporary_guardrail_until
+            ? `（一時調整期限: ${budget.temporary_guardrail_until}）`
+            : ""}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function PreviewMandatoryItems({
   preview,
 }: {
   preview: PortfolioMutationPreviewResponse;
 }) {
   const gate = preview.adoption_gate;
+  const kellyDelta =
+    preview.kelly_bankroll_after_jpy - preview.kelly_bankroll_before_jpy;
   return (
     <div className="space-y-4 text-sm">
+      {preview.mutation_kind === "bankroll_adjustment" && (
+        <div className="rounded-md border p-3">
+          <p className="font-medium">総資金の変更</p>
+          <p className="text-muted-foreground mt-1 tabular-nums">
+            {formatYenPlain(preview.kelly_bankroll_before_jpy)} →{" "}
+            {formatYenPlain(preview.kelly_bankroll_after_jpy)}（
+            {formatYen(kellyDelta)}）
+          </p>
+        </div>
+      )}
       <div className="rounded-md border p-3">
         <p className="font-medium">1. 1 レース上限の変更</p>
         <p className="text-muted-foreground mt-1 tabular-nums">
@@ -138,14 +287,37 @@ function PreviewMandatoryItems({
   );
 }
 
+function SettingsSection({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="space-y-3 border-t pt-4 first:border-t-0 first:pt-0">
+      <div className="space-y-1">
+        <h3 className="text-sm font-medium">{title}</h3>
+        {description && (
+          <p className="text-muted-foreground text-xs">{description}</p>
+        )}
+      </div>
+      {children}
+    </section>
+  );
+}
+
 export function V2PortfolioSettings() {
-  const [mutationKind, setMutationKind] =
-    useState<PortfolioMutationKind>("parameter_change");
+  const [budget, setBudget] = useState<PortfolioBudgetSnapshot | null>(null);
+  const [budgetRefreshToken, setBudgetRefreshToken] = useState(0);
+  const [budgetLoadedToken, setBudgetLoadedToken] = useState(-1);
+  const budgetLoading = budgetLoadedToken !== budgetRefreshToken;
   const [maxBetPerRace, setMaxBetPerRace] = useState("");
   const [maxBetPerDay, setMaxBetPerDay] = useState("");
   const [kellyBankroll, setKellyBankroll] = useState("");
-  const [bankrollDelta, setBankrollDelta] = useState("");
-  const [betSizeScale, setBetSizeScale] = useState("0.5");
+  const [betSizeScale, setBetSizeScale] = useState("1");
   const [temporaryUntil, setTemporaryUntil] = useState("");
 
   const [preview, setPreview] =
@@ -169,69 +341,70 @@ export function V2PortfolioSettings() {
     setCommitSuccess(null);
   }, []);
 
-  const buildPreviewRequest =
-    useCallback((): PortfolioMutationPreviewRequest | null => {
-      const base = { mutation_kind: mutationKind };
-      if (mutationKind === "parameter_change") {
-        const max_bet_per_race = parseOptionalInt(maxBetPerRace);
-        const max_bet_per_day = parseOptionalInt(maxBetPerDay);
-        if (max_bet_per_race == null && max_bet_per_day == null) {
-          return null;
+  useEffect(() => {
+    let cancelled = false;
+    void fetchPortfolioBudget()
+      .then((snapshot) => {
+        if (cancelled) {
+          return;
         }
-        return { ...base, max_bet_per_race, max_bet_per_day };
-      }
-      if (mutationKind === "bankroll_adjustment") {
-        const kelly_bankroll = parseOptionalInt(kellyBankroll);
-        const bankroll_delta_jpy = parseOptionalInt(bankrollDelta);
-        if (kelly_bankroll == null && bankroll_delta_jpy == null) {
-          return null;
+        setBudget(snapshot);
+        setMaxBetPerRace(String(snapshot.max_bet_per_race_jpy));
+        setMaxBetPerDay(String(snapshot.max_bet_per_day_jpy));
+        setKellyBankroll(String(snapshot.kelly_bankroll_jpy));
+        setBetSizeScale(String(snapshot.temporary_bet_size_scale ?? 1));
+        setTemporaryUntil(
+          snapshot.temporary_guardrail_until?.slice(0, 10) ?? "",
+        );
+      })
+      .catch((e) => {
+        if (cancelled) {
+          return;
         }
-        return { ...base, kelly_bankroll, bankroll_delta_jpy };
-      }
-      const scale = parseOptionalFloat(betSizeScale);
-      if (scale == null || !temporaryUntil) {
-        return null;
-      }
-      return {
-        ...base,
-        bet_size_scale: scale,
-        temporary_until: temporaryUntil,
-      };
-    }, [
-      mutationKind,
+        setBudget(null);
+        setError(e instanceof Error ? e.message : "現在値の取得に失敗した");
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setBudgetLoadedToken(budgetRefreshToken);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [budgetRefreshToken]);
+
+  const mutationDetection = useMemo(
+    () =>
+      detectMutationRequest(budget, {
+        maxBetPerRace,
+        maxBetPerDay,
+        kellyBankroll,
+        betSizeScale,
+        temporaryUntil,
+      }),
+    [
+      budget,
       maxBetPerRace,
       maxBetPerDay,
       kellyBankroll,
-      bankrollDelta,
       betSizeScale,
       temporaryUntil,
-    ]);
+    ],
+  );
 
-  const validationHint = useMemo(() => {
-    if (mutationKind === "temporary_guardrail") {
-      if (!temporaryUntil) {
-        return "一時調整では期限日を指定すること（未指定は API が拒否する）";
-      }
-      if (parseOptionalFloat(betSizeScale) == null) {
-        return "bet_size_scale（0〜1）を入力すること";
-      }
-    }
-    if (buildPreviewRequest() == null) {
-      return "プレビューするには、変更する項目を 1 つ以上入力すること";
-    }
-    return null;
-  }, [mutationKind, temporaryUntil, betSizeScale, buildPreviewRequest]);
+  const validationHint =
+    mutationDetection.status === "ok" ? null : mutationDetection.message;
 
   const handlePreview = useCallback(() => {
-    const body = buildPreviewRequest();
-    if (!body) {
+    if (mutationDetection.status !== "ok") {
       setError(validationHint ?? "入力が不足している");
       return;
     }
     setPreviewLoading(true);
     setError(null);
     setCommitSuccess(null);
-    void previewPortfolioMutation(body)
+    void previewPortfolioMutation(mutationDetection.request)
       .then((response) => {
         setPreview(response);
       })
@@ -242,7 +415,7 @@ export function V2PortfolioSettings() {
       .finally(() => {
         setPreviewLoading(false);
       });
-  }, [buildPreviewRequest, validationHint]);
+  }, [mutationDetection, validationHint]);
 
   const handleCommit = useCallback(() => {
     if (!preview) {
@@ -260,6 +433,7 @@ export function V2PortfolioSettings() {
         );
         setPreview(null);
         setCommitOpen(false);
+        setBudgetRefreshToken((token) => token + 1);
       })
       .catch((e) => {
         setError(e instanceof Error ? e.message : "確定に失敗した");
@@ -281,38 +455,33 @@ export function V2PortfolioSettings() {
 
       <Card>
         <CardHeader>
+          <CardTitle className="text-base">現在の設定</CardTitle>
+          <CardDescription>
+            budget_profile と runtime override を反映した有効値
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <CurrentBudgetSummary budget={budget} loading={budgetLoading} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle className="text-base">1. 編集</CardTitle>
-          <CardDescription>変更種別を選び、値を入力する</CardDescription>
+          <CardDescription>
+            変更したい項目のみ編集する。一度に 1
+            種類の変更のみプレビューできる。
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex flex-wrap gap-2">
-            {MUTATION_KIND_OPTIONS.map((opt) => (
-              <Button
-                key={opt.value}
-                type="button"
-                size="sm"
-                variant={mutationKind === opt.value ? "default" : "outline"}
-                onClick={() => {
-                  setMutationKind(opt.value);
-                  clearPreview();
-                }}
-              >
-                {opt.label}
-              </Button>
-            ))}
-          </div>
-          <p className="text-muted-foreground text-xs">
-            {
-              MUTATION_KIND_OPTIONS.find((o) => o.value === mutationKind)
-                ?.description
-            }
-          </p>
-
-          {mutationKind === "parameter_change" && (
+          <SettingsSection
+            title="ベット上限"
+            description="1 レース・1 日あたりの購入上限"
+          >
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block text-sm">
                 <span className="text-muted-foreground mb-1 block">
-                  max_bet_per_race（円）
+                  1 レース上限（円）
                 </span>
                 <input
                   type="number"
@@ -328,7 +497,7 @@ export function V2PortfolioSettings() {
               </label>
               <label className="block text-sm">
                 <span className="text-muted-foreground mb-1 block">
-                  max_bet_per_day（円）
+                  1 日上限（円）
                 </span>
                 <input
                   type="number"
@@ -343,49 +512,38 @@ export function V2PortfolioSettings() {
                 />
               </label>
             </div>
-          )}
+          </SettingsSection>
 
-          {mutationKind === "bankroll_adjustment" && (
+          <SettingsSection
+            title="総資金"
+            description="Kelly 計算の母数。月初の正規更新はスクリプト、ここは臨時調整用"
+          >
+            <label className="block text-sm">
+              <span className="text-muted-foreground mb-1 block">
+                総資金（円）
+              </span>
+              <input
+                type="number"
+                min={1}
+                step={1000}
+                value={kellyBankroll}
+                onChange={(e) => {
+                  setKellyBankroll(e.target.value);
+                  clearPreview();
+                }}
+                className={inputClassName}
+              />
+            </label>
+          </SettingsSection>
+
+          <SettingsSection
+            title="一時調整"
+            description="縮小稼働時のベットサイズ乗数。期限を空にするとこの種別の変更には含めない"
+          >
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block text-sm">
                 <span className="text-muted-foreground mb-1 block">
-                  kelly_bankroll（円・直接指定）
-                </span>
-                <input
-                  type="number"
-                  min={1}
-                  step={1000}
-                  value={kellyBankroll}
-                  onChange={(e) => {
-                    setKellyBankroll(e.target.value);
-                    clearPreview();
-                  }}
-                  className={inputClassName}
-                />
-              </label>
-              <label className="block text-sm">
-                <span className="text-muted-foreground mb-1 block">
-                  入出金差分（円・+入金 / -出金）
-                </span>
-                <input
-                  type="number"
-                  step={1000}
-                  value={bankrollDelta}
-                  onChange={(e) => {
-                    setBankrollDelta(e.target.value);
-                    clearPreview();
-                  }}
-                  className={inputClassName}
-                />
-              </label>
-            </div>
-          )}
-
-          {mutationKind === "temporary_guardrail" && (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block text-sm">
-                <span className="text-muted-foreground mb-1 block">
-                  bet_size_scale（0〜1）
+                  ベットサイズ乗数（0〜1）
                 </span>
                 <input
                   type="number"
@@ -401,9 +559,7 @@ export function V2PortfolioSettings() {
                 />
               </label>
               <label className="block text-sm">
-                <span className="text-muted-foreground mb-1 block">
-                  期限日（必須）
-                </span>
+                <span className="text-muted-foreground mb-1 block">期限日</span>
                 <input
                   type="date"
                   min={minDate}
@@ -413,11 +569,10 @@ export function V2PortfolioSettings() {
                     clearPreview();
                   }}
                   className={inputClassName}
-                  required
                 />
               </label>
             </div>
-          )}
+          </SettingsSection>
 
           {validationHint && (
             <p className="text-muted-foreground text-xs">{validationHint}</p>
@@ -426,7 +581,11 @@ export function V2PortfolioSettings() {
           <Button
             type="button"
             onClick={handlePreview}
-            disabled={previewLoading || validationHint != null}
+            disabled={
+              previewLoading ||
+              budgetLoading ||
+              mutationDetection.status !== "ok"
+            }
           >
             {previewLoading ? "プレビュー中…" : "2. プレビューを表示"}
           </Button>

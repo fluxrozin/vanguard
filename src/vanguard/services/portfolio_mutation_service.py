@@ -15,6 +15,7 @@ import structlog
 from vanguard.analysis.portfolio_toml import budget_profile_toml_path
 from vanguard.models.portfolio_mutation import (
     AdoptionGateRelation,
+    PortfolioBudgetSnapshot,
     PortfolioMutationCommitRequest,
     PortfolioMutationCommitResponse,
     PortfolioMutationPreviewRequest,
@@ -35,12 +36,68 @@ def _now_iso() -> str:
     return datetime.now(tz=UTC).isoformat()
 
 
+def _default_budget_profile() -> dict[str, Any]:
+    return {"max_bet_per_race": 5000, "max_bet_per_day": 180000, "kelly_bankroll": 100_000}
+
+
 def _load_budget_profile() -> dict[str, Any]:
     path = budget_profile_toml_path()
     if not path.is_file():
-        return {"max_bet_per_race": 5000, "max_bet_per_day": 180000, "kelly_bankroll": 100_000}
+        return _default_budget_profile()
     with path.open("rb") as handle:
         return dict(tomllib.load(handle))
+
+
+def _load_runtime_override_dict() -> dict[str, Any]:
+    """commit が書き込む active_overrides.toml を読む."""
+    if not RUNTIME_OVERRIDE_PATH.is_file():
+        return {}
+    raw: dict[str, Any] = {}
+    for line in RUNTIME_OVERRIDE_PATH.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        value = value.strip()
+        try:
+            raw[key] = json.loads(value)
+        except json.JSONDecodeError:
+            raw[key] = value
+    return raw
+
+
+def _load_effective_budget_profile() -> dict[str, Any]:
+    """budget_profile を正本とし、runtime override があれば上書きする."""
+    profile = _load_budget_profile()
+    overrides = _load_runtime_override_dict()
+    if not overrides:
+        return profile
+    return {**profile, **overrides}
+
+
+def get_portfolio_budget_snapshot() -> PortfolioBudgetSnapshot:
+    """UI 向けに有効予算を返す."""
+    profile_path = budget_profile_toml_path()
+    effective = _load_effective_budget_profile()
+    overrides = _load_runtime_override_dict()
+    kelly_fraction = effective.get("kelly_fraction")
+    bet_scale = effective.get("temporary_bet_size_scale")
+    until_raw = effective.get("temporary_guardrail_until")
+    until_str = str(until_raw) if until_raw is not None else None
+    staking = effective.get("staking_mode")
+    return PortfolioBudgetSnapshot(
+        kelly_bankroll_jpy=int(effective.get("kelly_bankroll", 100_000)),
+        max_bet_per_race_jpy=int(effective.get("max_bet_per_race", 5000)),
+        max_bet_per_day_jpy=int(effective.get("max_bet_per_day", 180_000)),
+        kelly_fraction=float(kelly_fraction) if isinstance(kelly_fraction, int | float) else None,
+        staking_mode=str(staking) if staking is not None else None,
+        has_runtime_override=bool(overrides),
+        temporary_guardrail_until=until_str,
+        temporary_bet_size_scale=float(bet_scale) if isinstance(bet_scale, int | float) else None,
+        budget_profile_path=str(profile_path),
+        runtime_override_path=str(RUNTIME_OVERRIDE_PATH) if overrides else None,
+    )
 
 
 def _apply_mutation_to_profile(
@@ -103,7 +160,7 @@ def _compute_past_4_week_avg_stake(max_bet_per_race: int) -> tuple[float | None,
     if not stakes:
         return None, None
     before = sum(stakes) / len(stakes)
-    profile = _load_budget_profile()
+    profile = _load_effective_budget_profile()
     current_max = int(profile.get("max_bet_per_race", 5000))
     if current_max <= 0:
         return before, before
@@ -187,10 +244,12 @@ def _load_stored_preview(preview_hash: str) -> dict[str, Any] | None:
 
 def preview_portfolio_mutation(request: PortfolioMutationPreviewRequest) -> PortfolioMutationPreviewResponse:
     """mutation の影響プレビューを計算し preview_hash を返す."""
-    profile = _load_budget_profile()
+    profile = _load_effective_budget_profile()
     before_max = int(profile.get("max_bet_per_race", 5000))
+    before_kelly = int(profile.get("kelly_bankroll", 100_000))
     updated = _apply_mutation_to_profile(profile, request)
     after_max = int(updated.get("max_bet_per_race", before_max))
+    after_kelly = int(updated.get("kelly_bankroll", before_kelly))
     delta_jpy = after_max - before_max
     delta_pct = (delta_jpy / before_max * 100.0) if before_max > 0 else 0.0
     stake_before, stake_after = _compute_past_4_week_avg_stake(after_max)
@@ -205,6 +264,8 @@ def preview_portfolio_mutation(request: PortfolioMutationPreviewRequest) -> Port
         max_bet_per_race_after_jpy=after_max,
         max_bet_per_race_delta_jpy=delta_jpy,
         max_bet_per_race_delta_pct=round(delta_pct, 4),
+        kelly_bankroll_before_jpy=before_kelly,
+        kelly_bankroll_after_jpy=after_kelly,
         past_4_week_avg_stake_before_jpy=stake_before,
         past_4_week_avg_stake_after_jpy=stake_after,
         adoption_gate=adoption_gate,
@@ -229,7 +290,7 @@ def commit_portfolio_mutation(request: PortfolioMutationCommitRequest) -> Portfo
         msg = "preview_hash と mutation_kind が一致しない"
         raise ValueError(msg)
     preview_request = PortfolioMutationPreviewRequest.model_validate(stored_payload.get("request", {}))
-    updated = _apply_mutation_to_profile(_load_budget_profile(), preview_request)
+    updated = _apply_mutation_to_profile(_load_effective_budget_profile(), preview_request)
     RUNTIME_OVERRIDE_PATH.parent.mkdir(parents=True, exist_ok=True)
     lines = [f"{key} = {json.dumps(value, ensure_ascii=False)}" for key, value in sorted(updated.items())]
     RUNTIME_OVERRIDE_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")

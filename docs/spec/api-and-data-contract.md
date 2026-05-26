@@ -254,18 +254,22 @@
 
 **PLAY 予測と残額**: `POST /api/races/{race_id}/predict`（`session_mode=play`）は分析のみであり、**購入確定までは残額を減算しない**。`NO_BET` は自動的に `passed` となる。成功時の予測 JSON は `VANGUARD_PLAY_MODE_DIR` 配下に保存され、**API 再起動後も** §4.13 の PLAY 読取 API で復元できる（PRO は §4.7–§4.9 + `var/predictions/`）。
 
-### 4.14 `POST /api/portfolio/mutation/preview` / `POST /api/portfolio/mutation/commit`（P17 Stage 1）
+### 4.14 ポートフォリオ予算・mutation API（P17 Stage 1 + follow-up 2026-05-26）
 
-- 用途: ポートフォリオ設定変更の影響プレビューと 2 段階確定（Vol.VI §04）
+- 用途: PRO 予算設定の参照、変更影響プレビュー、2 段階確定（Vol.VI §04）
+- `GET /api/portfolio/budget`:
+  - response: `200 OK` — `PortfolioBudgetSnapshot`（有効値: `budget_profile` + `active_overrides` マージ）
+  - 主要フィールド: `kelly_bankroll_jpy`, `max_bet_per_race_jpy`, `max_bet_per_day_jpy`, `has_runtime_override`, `temporary_guardrail_until`, `temporary_bet_size_scale`, `budget_profile_path`, `runtime_override_path`
 - `POST /api/portfolio/mutation/preview`:
   - request body: `mutation_kind` (`parameter_change | bankroll_adjustment | temporary_guardrail`) と種別に応じたフィールド（`temporary_guardrail` では `temporary_until`・`bet_size_scale` 必須）
-  - response: `200 OK` — 必須開示 3 項目（1 レース上限の変化・過去 4 週 stake 再計算概要・採用ゲート関係）と `preview_hash`
+  - **before 計算の正本**: 有効予算（§6.3 予算レイヤ参照）。Stage 1 時点の `budget_profile` のみ読込から follow-up で変更
+  - response: `200 OK` — 必須開示 3 項目、`kelly_bankroll_before_jpy` / `kelly_bankroll_after_jpy`、`preview_hash`
 - `POST /api/portfolio/mutation/commit`:
   - request body: `preview_hash`（必須）・`mutation_kind`
   - response: `200 OK` — `runtime_override_path`（既定: `artifacts/portfolio_runtime/active_overrides.toml`）
   - errors: `422 Unprocessable Content` — `preview_hash` 省略・不一致・期限切れ
 
-詳細契約は §6.3 を参照。
+詳細契約は §6.3 を参照。UI 仕様は [`webui-guide.md`](webui-guide.md) §9.4。
 
 ## 5. I/O 詳細契約
 
@@ -523,28 +527,51 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 
 リアルタイム ML が読み込む成果物の一覧、券種校正のロード条件、差し替え後のキャッシュ破棄手順は **`docs/spec/system-design.md` §9.3** および **`docs/guide/operations-guide.md` §5.1** を正本とする。**パイプライン経路の成果物、ポートフォリオ設定、現行採用 TOML、API 全体としての一体更新方針**は **`docs/guide/operations-guide.md` §5.4** を正本とする。
 
-### 6.3 ポートフォリオ mutation preview / commit・session_mode（P17 Stage 1・実装済み）
+### 6.3 ポートフォリオ予算・mutation・session_mode（P17 Stage 1 + follow-up 2026-05-26）
 
-**Status**: 実装済み（2026-05-26、PR #3 / [`doctrine_integration_P17_stage1_api_20260526.md`](../analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)）。設計凍結は [`webui-guide.md`](webui-guide.md) §9。
+**Status**: 実装済み（Stage 1: 2026-05-26 PR #3 / [`doctrine_integration_P17_stage1_api_20260526.md`](../analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)。予算読取・effective merge: 2026-05-26 follow-up）。設計凍結は [`webui-guide.md`](webui-guide.md) §9.4。
 
-| エンドポイント                         | 役割                                                                                    |
-| -------------------------------------- | --------------------------------------------------------------------------------------- |
-| `POST /api/portfolio/mutation/preview` | 3 種ミューテーション（パラメータ・入出金・一時調整）の影響を計算。`preview_hash` を返す |
-| `POST /api/portfolio/mutation/commit`  | **`preview_hash` 必須**。省略・不一致・期限切れは **422**                               |
-| `POST /api/play/sessions`              | PLAY セッション開始（`initial_budget_jpy`）                                             |
-| `GET /api/play/sessions/{session_id}`  | PLAY セッション状態取得                                                                 |
+#### 6.3.1 予算レイヤ
 
-**mutation 種別** (`mutation_kind`):
+| レイヤ           | パス                                                 | mutation / UI の関係                   |
+| ---------------- | ---------------------------------------------------- | -------------------------------------- |
+| 予算正本         | `configs/portfolio/budget_profile_5000_180000.toml`  | 参照正本。UI commit では直接更新しない |
+| runtime override | `artifacts/portfolio_runtime/active_overrides.toml`  | `commit` の書込先（JSON 値行形式）     |
+| 券種戦略         | `artifacts/portfolio_opt/best_portfolio_config.toml` | mutation 対象外                        |
 
-| 値                    | 入力フィールド（主要）                                    |
-| --------------------- | --------------------------------------------------------- |
-| `parameter_change`    | `max_bet_per_race` / `max_bet_per_day` / `kelly_bankroll` |
-| `bankroll_adjustment` | `bankroll_delta_jpy`（入金 + / 出金 −）                   |
-| `temporary_guardrail` | `bet_size_scale`・`temporary_until`（**必須**）           |
+**有効予算** = 予算正本 TOML + runtime override のシャローマージ（override 優先）。実装: `portfolio_mutation_service._load_effective_budget_profile()`。
 
-**必須プレビュー応答項目**: (1) 1 レース上限の変化 (`max_bet_per_race_*`) (2) 過去 4 週 stake 再計算概要 (`past_4_week_avg_stake_*`) (3) 採用ゲート関係 (`adoption_gate`)。
+#### 6.3.2 エンドポイント
+
+| エンドポイント                         | 役割                                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------------------- |
+| `GET /api/portfolio/budget`            | 有効予算スナップショット（UI マウント時・commit 後再取得）                            |
+| `POST /api/portfolio/mutation/preview` | 3 種ミューテーションの影響を **有効予算** を before として計算。`preview_hash` を返す |
+| `POST /api/portfolio/mutation/commit`  | **`preview_hash` 必須**。省略・不一致・期限切れは **422**                             |
+| `POST /api/play/sessions`              | PLAY セッション開始（`initial_budget_jpy`）                                           |
+| `GET /api/play/sessions/{session_id}`  | PLAY セッション状態取得                                                               |
+
+#### 6.3.3 mutation 種別
+
+| 値                    | 入力フィールド（主要）                                                              |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| `parameter_change`    | `max_bet_per_race` / `max_bet_per_day`（部分指定可）                                |
+| `bankroll_adjustment` | `kelly_bankroll`（直接指定。**UI はこちらのみ**）。`bankroll_delta_jpy` は API 残置 |
+| `temporary_guardrail` | `bet_size_scale`・`temporary_until`（**必須**）                                     |
+
+#### 6.3.4 プレビュー応答
+
+**必須項目**: (1) 1 レース上限の変化 (`max_bet_per_race_*`) (2) 過去 4 週 stake 再計算概要 (`past_4_week_avg_stake_*`) (3) 採用ゲート関係 (`adoption_gate`)。
+
+**follow-up 追加**: `kelly_bankroll_before_jpy` / `kelly_bankroll_after_jpy`（資金調整プレビュー用）。
 
 **commit 先**: `artifacts/portfolio_runtime/active_overrides.toml`（`PortfolioMutationCommitResponse.runtime_override_path`）。
+
+#### 6.3.5 既知ギャップ
+
+ライブ予測（`prediction_service._load_portfolio_params()`）は **`best_portfolio_config.toml` のみ**参照。`budget_profile` / `active_overrides` の effective 予算は **予測実行時未反映**（[`webui-guide.md`](webui-guide.md) §9.4.3）。
+
+#### 6.3.6 session_mode
 
 **session_mode** (`pro` | `play`, 既定 `pro`):
 
