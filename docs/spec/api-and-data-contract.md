@@ -142,7 +142,7 @@
   - `single_race_preset` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — UI で選んだプリセット鍵。`single_race_opt` 時のみレスポンスに記録されスナップショットに保存される。`long_horizon` 時は無視され `null` として扱われる
   - `session_mode` (`pro | play`, default `pro`) — 本格モード / 遊びモード。PLAY 時は `play_session_id` 必須
   - `play_session_id` (`string | null`, optional) — `session_mode=play` 時に必須。`POST /api/play/sessions` で発行
-  - `pro_race_tactic` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — PRO 1 レース戦術（v3.0）。指定時は `single_race_preset` へ写し、`single_race_opt` 内部マップにも反映
+  - `pro_race_tactic` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — PRO 1 レース戦術（v3.0）。指定時は `single_race_preset` へ写し、`strategy_mode=single_race_opt` に切替。v2（`session_mode=pro|play`）では **PRO 有効 `max_bet_per_race` 基準**でプリセット数値を適用（[`webui-guide.md`](webui-guide.md) §9.4.5）
   - `idempotency_key` (`string | null`) — **現行実装では未参照**
 - response: `202 Accepted`
   - `job_id` (`string`)
@@ -189,7 +189,7 @@
 - 用途: 直近成功予測の復元取得（プロセス内に無い場合は `VANGUARD_PREDICTION_SNAPSHOTS_DIR` 配下の JSON から読み込む）
 - response: `200 OK`（`LatestPredictionResponse`。ジョブ成功時の `PredictionResultPayload` と同一形状）
   - トップレベル: `race_id`, `prediction_version`, `generated_at`, `data_version`, `snapshot_at`, `fallback_used`, `computed_minutes_before`, `applied_minutes_before`, `decision`, `no_bet_reason*` 各種, `tickets`, `reference_tickets`, `bet_recommendation_score`, `bet_recommendation_stars`, `single_race_preset`（`string | null`）
-  - `strategy_summary` (`PredictionStrategySummary`): `strategy_name`, `strategy_mode`, `objective_name`, `objective_score`, `n_tickets`, `total_recommended_bet`, `budget_per_race`, `budget_per_day`, `caution_message`, `source_path`, `grade_special_*` 等
+  - `strategy_summary` (`PredictionStrategySummary`): `strategy_name`, `strategy_mode`, `objective_name`, `objective_score`, `n_tickets`, `total_recommended_bet`, `budget_per_race`, `budget_per_day`, `caution_message`, `source_path`, `grade_special_*` 等。v2（`session_mode=pro|play`）では `grade_special_target` は常に `false`（§9.4.5）
 - errors:
   - `404 Not Found`
 
@@ -512,7 +512,7 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 3. Meta live 調整（`meta_inference_engine`・`meta_model.joblib` / `meta_feature_columns.json` / `meta_feature_fill_values.json` が揃う場合のみ。未配置・失敗時は Stage1 のまま）
 4. 券種校正・Portfolio 最適化（`prediction_service._build_realtime_candidates`）
 
-パイプライン CSV 経路は `predictions_meta.csv` の **`pred_proba`（バッチ Meta 済み）** を入力とする。リアルタイムとパイプラインの勝率ベクトル一致は保証されない。採用経路の表示要件は `webui-guide.md` §3.2.1、監査手順は `operations-guide.md` §5.0・§5.2.2 を正本とする。
+パイプライン CSV 経路は `predictions_meta.csv` の **`pred_proba`（バッチ Meta 済み）** を入力とする。リアルタイムとパイプラインの勝率ベクトル一致は保証されない。予測種別の表示要件は `webui-guide.md` §3.2.1、監査手順は `operations-guide.md` §5.0・§5.2.2 を正本とする。
 
 失敗時動作:
 
@@ -589,7 +589,7 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 
 - predict 系リクエスト / ジョブ結果 / スナップショットに付与（`PortfolioParams` ではなく API 層の `PredictRaceRequest` / `SessionContext` 相当）
 - `play` 時は `play_session_id` 必須。予測スナップショットは `VANGUARD_PLAY_MODE_DIR/{session_id}/predictions/` に隔離（本格 `var/predictions/` へは二重保存しない）
-- `pro_race_tactic` は PRO 1 レース戦術プリセット（`single_race_preset` への写し + `single_race_opt` 内部マップ）
+- `pro_race_tactic` は PRO 1 レース戦術プリセット（`single_race_preset` への写し + 内部 `single_race_opt`）。v2 では重賞特例を無効化し PRO 有効予算を cap とする（§9.4.5 / [`webui-guide.md`](webui-guide.md)）
 - 本格モード集計フィルタ: `src/vanguard/services/pro_mode_stats_filter.py`（週次 `scripts/mvp_weekly_summary.py` への配線は follow-up）
 
 **Deprecation**: 既存 `single_race_opt` 系 API（§4.11 等）は `Deprecation` ヘッダで廃止予告（Stage 4 で `410 Gone`）。

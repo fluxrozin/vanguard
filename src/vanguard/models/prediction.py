@@ -73,58 +73,58 @@ NO_BET_STOP_REASON_CODES: frozenset[NoBetReasonCode] = frozenset(
     {"ODDS_UNAVAILABLE", "EMPTY_ENTRIES", "FALLBACK_CIRCUIT_OPEN"}
 )
 NO_BET_REASON_LABELS: dict[NoBetReasonCode, str] = {
-    "EV_BELOW_THRESHOLD": "期待値しきい値未達",
-    "ODDS_UNAVAILABLE": "オッズ未取得",
-    "EMPTY_ENTRIES": "出馬情報なし",
-    "WIN_EV_BELOW_THRESHOLD": "単勝の期待値しきい値未達",
-    "SHOW_EV_BELOW_THRESHOLD": "複勝の期待値しきい値未達",
-    "WIDE_EV_BELOW_THRESHOLD": "ワイドの期待値しきい値未達",
-    "FRAME_QUINELLA_EV_BELOW_THRESHOLD": "枠連の期待値しきい値未達",
-    "QUINELLA_EV_BELOW_THRESHOLD": "馬連の期待値しきい値未達",
-    "EXACTA_EV_BELOW_THRESHOLD": "馬単の期待値しきい値未達",
-    "TRIO_EV_BELOW_THRESHOLD": "三連複の期待値しきい値未達",
-    "TRIFECTA_EV_BELOW_THRESHOLD": "三連単の期待値しきい値未達",
-    "FALLBACK_CIRCUIT_OPEN": "フォールバック回数上限超過",
-    "RACE_TYPE_SKIP": "レース種別除外 (障害・地方)",
-    "ALLOCATION_ZERO": "配分ゼロ (MILP 不可)",
-    "DECISION_SCORE_BELOW_THRESHOLD": "Decision スコア未達",
-    "MIN_CONFIDENCE_GAP": "信頼度差不足",
-    "DAILY_BUDGET_LIMIT": "日次予算上限到達",
-    "NO_CANDIDATE": "購入候補なし",
-    "ODDS_DROP_SKIP": "オッズ急落スキップ",
-    "ODDS_VOLATILITY_SKIP": "オッズ変動スキップ",
-    "FEATURE_MISSING_SKIP": "特徴量欠損スキップ",
-    "SINGLE_RACE_PROFIT_GATE": "単体レース期待利益しきい値未達",
-    "SINGLE_RACE_TICKET_GATE": "単体レース券種数ゲート未達",
-    "SINGLE_RACE_P10_GATE": "単体レース下位利益ゲート未達",
-    "SINGLE_RACE_CONCENTRATION_GATE": "単体レース集中度ゲート未達",
+    "EV_BELOW_THRESHOLD": "現時点では優位性が低いため",
+    "ODDS_UNAVAILABLE": "オッズを取得できなかったため",
+    "EMPTY_ENTRIES": "出馬情報がないため",
+    "WIN_EV_BELOW_THRESHOLD": "単勝は優位性が低いため",
+    "SHOW_EV_BELOW_THRESHOLD": "複勝は優位性が低いため",
+    "WIDE_EV_BELOW_THRESHOLD": "ワイドは優位性が低いため",
+    "FRAME_QUINELLA_EV_BELOW_THRESHOLD": "枠連は優位性が低いため",
+    "QUINELLA_EV_BELOW_THRESHOLD": "馬連は優位性が低いため",
+    "EXACTA_EV_BELOW_THRESHOLD": "馬単は優位性が低いため",
+    "TRIO_EV_BELOW_THRESHOLD": "三連複は優位性が低いため",
+    "TRIFECTA_EV_BELOW_THRESHOLD": "三連単は優位性が低いため",
+    "FALLBACK_CIRCUIT_OPEN": "フォールバック異常が継続しているため",
+    "RACE_TYPE_SKIP": "対象外レースのため",
+    "ALLOCATION_ZERO": "配分できないため",
+    "DECISION_SCORE_BELOW_THRESHOLD": "判断スコアが不足しているため",
+    "MIN_CONFIDENCE_GAP": "信頼度差が不足しているため",
+    "DAILY_BUDGET_LIMIT": "日次予算上限に達したため",
+    "NO_CANDIDATE": "購入候補がないため",
+    "ODDS_DROP_SKIP": "オッズが急落したため",
+    "ODDS_VOLATILITY_SKIP": "オッズ変動が大きいため",
+    "FEATURE_MISSING_SKIP": "特徴量が欠損しているため",
+    "SINGLE_RACE_PROFIT_GATE": "期待利益が不足しているため",
+    "SINGLE_RACE_TICKET_GATE": "券種数条件を満たさないため",
+    "SINGLE_RACE_P10_GATE": "下位利益条件を満たさないため",
+    "SINGLE_RACE_CONCENTRATION_GATE": "集中度上限を超えるため",
 }
-NO_BET_NEXT_ACTIONS: dict[NoBetReasonCode, str] = {
-    "EV_BELOW_THRESHOLD": "現時点では優位性が弱いため、見送りを継続すること",
-    "ODDS_UNAVAILABLE": "最新データを取得してから再予測すること",
-    "EMPTY_ENTRIES": "出馬情報の更新後に再予測すること",
-    "WIN_EV_BELOW_THRESHOLD": "単勝は見送り、他券種の更新後再評価を検討すること",
-    "SHOW_EV_BELOW_THRESHOLD": "複勝は見送り、他券種の更新後再評価を検討すること",
-    "WIDE_EV_BELOW_THRESHOLD": "ワイドは見送り、相関条件の改善後に再評価すること",
-    "FRAME_QUINELLA_EV_BELOW_THRESHOLD": "枠連は見送り、他券種の更新後再評価を検討すること",
-    "QUINELLA_EV_BELOW_THRESHOLD": "馬連は見送り、他券種の更新後再評価を検討すること",
-    "EXACTA_EV_BELOW_THRESHOLD": "馬単は見送り、他券種の更新後再評価を検討すること",
-    "TRIO_EV_BELOW_THRESHOLD": "三連複は見送り、他券種の更新後再評価を検討すること",
-    "TRIFECTA_EV_BELOW_THRESHOLD": "三連単は見送り、他券種の更新後再評価を検討すること",
-    "FALLBACK_CIRCUIT_OPEN": "フォールバック異常が継続しているため手動点検完了まで停止すること",
-    "RACE_TYPE_SKIP": "対象外レースのため見送りを継続すること",
-    "ALLOCATION_ZERO": "配分不可のため他レースまたは条件変更後に再評価すること",
-    "DECISION_SCORE_BELOW_THRESHOLD": "Decision スコア改善後に再評価すること",
-    "MIN_CONFIDENCE_GAP": "信頼度差が不足しているため見送りを継続すること",
-    "DAILY_BUDGET_LIMIT": "日次予算上限のため当日は追加購入を見送ること",
-    "NO_CANDIDATE": "購入候補が無いため見送りを継続すること",
-    "ODDS_DROP_SKIP": "オッズ急落のため再取得後に再評価すること",
-    "ODDS_VOLATILITY_SKIP": "オッズ変動が大きいため安定後に再評価すること",
-    "FEATURE_MISSING_SKIP": "特徴量欠損のためデータ更新後に再評価すること",
-    "SINGLE_RACE_PROFIT_GATE": "期待利益が不足しているため条件変更後に再評価すること",
-    "SINGLE_RACE_TICKET_GATE": "券種数条件を満たさないため設定見直し後に再評価すること",
-    "SINGLE_RACE_P10_GATE": "下位利益条件を満たさないため見送りを継続すること",
-    "SINGLE_RACE_CONCENTRATION_GATE": "集中度上限を超えるため配分見直し後に再評価すること",
+NO_BET_NEXT_ACTIONS: dict[NoBetReasonCode, str | None] = {
+    "EV_BELOW_THRESHOLD": None,
+    "ODDS_UNAVAILABLE": "最新データを取得してから再予測する",
+    "EMPTY_ENTRIES": "出馬情報の更新後に再予測する",
+    "WIN_EV_BELOW_THRESHOLD": None,
+    "SHOW_EV_BELOW_THRESHOLD": None,
+    "WIDE_EV_BELOW_THRESHOLD": None,
+    "FRAME_QUINELLA_EV_BELOW_THRESHOLD": None,
+    "QUINELLA_EV_BELOW_THRESHOLD": None,
+    "EXACTA_EV_BELOW_THRESHOLD": None,
+    "TRIO_EV_BELOW_THRESHOLD": None,
+    "TRIFECTA_EV_BELOW_THRESHOLD": None,
+    "FALLBACK_CIRCUIT_OPEN": "手動点検完了まで停止する",
+    "RACE_TYPE_SKIP": None,
+    "ALLOCATION_ZERO": "条件変更後に再評価する",
+    "DECISION_SCORE_BELOW_THRESHOLD": "改善後に再評価する",
+    "MIN_CONFIDENCE_GAP": None,
+    "DAILY_BUDGET_LIMIT": None,
+    "NO_CANDIDATE": None,
+    "ODDS_DROP_SKIP": "再取得後に再評価する",
+    "ODDS_VOLATILITY_SKIP": "安定後に再評価する",
+    "FEATURE_MISSING_SKIP": "データ更新後に再評価する",
+    "SINGLE_RACE_PROFIT_GATE": "条件変更後に再評価する",
+    "SINGLE_RACE_TICKET_GATE": "設定見直し後に再評価する",
+    "SINGLE_RACE_P10_GATE": None,
+    "SINGLE_RACE_CONCENTRATION_GATE": "配分見直し後に再評価する",
 }
 
 
@@ -147,8 +147,8 @@ def get_no_bet_reason_label(reason_code: NoBetReasonCode) -> str:
     return NO_BET_REASON_LABELS[reason_code]
 
 
-def get_no_bet_next_action(reason_code: NoBetReasonCode) -> str:
-    """見送り理由コードの推奨次アクションを返す."""
+def get_no_bet_next_action(reason_code: NoBetReasonCode) -> str | None:
+    """見送り理由コードの推奨次アクションを返す。理由のみで足りる場合は None。"""
     return NO_BET_NEXT_ACTIONS[reason_code]
 
 
@@ -161,9 +161,14 @@ def build_no_bet_reason_label_by_bet_type(
 
 def build_no_bet_next_action_by_bet_type(
     reason_code_by_bet_type: dict[BetType, NoBetReasonCode],
-) -> dict[BetType, str]:
-    """券種別見送り理由コードから次アクションを返す."""
-    return {bet_type: get_no_bet_next_action(code) for bet_type, code in reason_code_by_bet_type.items()}
+) -> dict[BetType, str] | None:
+    """券種別見送り理由コードから次アクションを返す。理由のみで足りる券種は省略する。"""
+    out: dict[BetType, str] = {}
+    for bet_type, code in reason_code_by_bet_type.items():
+        action = get_no_bet_next_action(code)
+        if action:
+            out[bet_type] = action
+    return out or None
 
 
 class ApiErrorDetail(BaseModel):
@@ -518,6 +523,14 @@ class PredictionSnapshotListItem(BaseModel):
     ticket_count: int = Field(default=0, ge=0, description="推奨馬券点数 (BET 時 tickets、NO_BET 時 reference)")
 
 
+class PredictionSnapshotDeleteResponse(BaseModel):
+    """予測履歴削除 API のレスポンス."""
+
+    race_id: str
+    deleted_count: int = Field(ge=0)
+    deleted_versions: list[str] = Field(default_factory=list)
+
+
 class LatestPredictionResponse(BaseModel):
     """直近予測の取得レスポンス."""
 
@@ -584,3 +597,22 @@ class LatestPredictionResponse(BaseModel):
         if isinstance(data, dict):
             return _coerce_bet_recommendation_fields(cast(dict[str, object], data))
         return data
+
+
+def refresh_no_bet_display_labels(latest: LatestPredictionResponse) -> LatestPredictionResponse:
+    """見送り理由コードから表示ラベル等を再生成する (保存済みスナップショットの文言更新用)."""
+    updates: dict[str, object] = {}
+    if latest.no_bet_reason_code is not None:
+        updates["no_bet_reason_label"] = get_no_bet_reason_label(latest.no_bet_reason_code)
+        updates["no_bet_next_action"] = get_no_bet_next_action(latest.no_bet_reason_code)
+    if latest.no_bet_reason_code_by_bet_type:
+        updates["no_bet_reason_label_by_bet_type"] = build_no_bet_reason_label_by_bet_type(
+            latest.no_bet_reason_code_by_bet_type
+        )
+        updates["no_bet_next_action_by_bet_type"] = build_no_bet_next_action_by_bet_type(
+            latest.no_bet_reason_code_by_bet_type
+        )
+        updates["no_bet_status_by_bet_type"] = build_no_bet_status_by_bet_type(latest.no_bet_reason_code_by_bet_type)
+    if not updates:
+        return latest
+    return latest.model_copy(update=updates)

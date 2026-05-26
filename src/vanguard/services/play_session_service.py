@@ -11,14 +11,21 @@ import structlog
 from pydantic import ValidationError
 
 from vanguard.config import settings_api
-from vanguard.models.prediction import LatestPredictionResponse, PredictionSnapshotListItem
+from vanguard.models.prediction import (
+    LatestPredictionResponse,
+    PredictionSnapshotListItem,
+    refresh_no_bet_display_labels,
+)
 from vanguard.models.session import (
     PLAY_RACE_BUDGET_RATIO,
     PlayRaceDecision,
     PlayRaceDecisionStatus,
     PlaySessionRecord,
 )
-from vanguard.services.prediction_snapshot_store import snapshot_list_item_from_latest
+from vanguard.services.prediction_snapshot_store import (
+    snapshot_list_item_from_latest,
+    validate_prediction_version,
+)
 
 logger = structlog.get_logger(__name__)
 
@@ -119,7 +126,7 @@ def load_play_prediction_snapshot(
     if not path.is_file():
         return None
     try:
-        return LatestPredictionResponse.model_validate(json.loads(path.read_text(encoding="utf-8")))
+        latest = LatestPredictionResponse.model_validate(json.loads(path.read_text(encoding="utf-8")))
     except (OSError, json.JSONDecodeError, ValidationError) as exc:
         logger.warning(
             "PLAY 予測スナップショットの読込に失敗",
@@ -129,6 +136,7 @@ def load_play_prediction_snapshot(
             error=str(exc),
         )
         return None
+    return refresh_no_bet_display_labels(latest)
 
 
 def get_play_race_decision(record: PlaySessionRecord, race_id: str) -> PlayRaceDecision | None:
@@ -351,3 +359,141 @@ def get_play_prediction_by_version(
         race_id=race_id,
         prediction_version=prediction_version,
     )
+
+
+def _play_race_decision_for_version(
+    record: PlaySessionRecord,
+    *,
+    race_id: str,
+    prediction_version: str,
+) -> PlayRaceDecision | None:
+    decision = record.race_decisions.get(race_id)
+    if decision is None or decision.prediction_version != prediction_version:
+        return None
+    return decision
+
+
+def _assert_play_snapshot_deletable(
+    record: PlaySessionRecord,
+    *,
+    race_id: str,
+    prediction_version: str,
+) -> None:
+    decision = _play_race_decision_for_version(
+        record,
+        race_id=race_id,
+        prediction_version=prediction_version,
+    )
+    if decision is not None and decision.status in ("committed", "passed"):
+        raise PlaySessionServiceError(
+            "PLAY_PREDICTION_HISTORY_LOCKED",
+            "購入確定または見送り確定済みの履歴は削除できない",
+        )
+
+
+def _clear_play_race_decision_if_version(
+    record: PlaySessionRecord,
+    *,
+    race_id: str,
+    prediction_version: str,
+) -> PlaySessionRecord:
+    decision = _play_race_decision_for_version(
+        record,
+        race_id=race_id,
+        prediction_version=prediction_version,
+    )
+    if decision is None:
+        return record
+    decisions = dict(record.race_decisions)
+    decisions.pop(race_id, None)
+    updated = record.model_copy(update={"race_decisions": decisions, "updated_at": _now_iso()})
+    save_play_session(updated)
+    return updated
+
+
+def _unlink_play_prediction_snapshot_file(
+    *,
+    session_id: str,
+    race_id: str,
+    prediction_version: str,
+) -> bool:
+    path = play_predictions_dir(session_id) / race_id / f"{prediction_version}.json"
+    if not path.is_file():
+        return False
+    path.unlink()
+    return True
+
+
+def remove_play_prediction_snapshot(
+    *,
+    session_id: str,
+    race_id: str,
+    prediction_version: str,
+) -> bool:
+    """PLAY セッション内の単一予測スナップショットを削除する."""
+    record = load_play_session(session_id)
+    if record is None:
+        raise PlaySessionServiceError("PLAY_SESSION_NOT_FOUND", "PLAY セッションが存在しない")
+    validate_prediction_version(prediction_version)
+    _assert_play_snapshot_deletable(
+        record,
+        race_id=race_id,
+        prediction_version=prediction_version,
+    )
+    deleted = _unlink_play_prediction_snapshot_file(
+        session_id=session_id,
+        race_id=race_id,
+        prediction_version=prediction_version,
+    )
+    if deleted:
+        _clear_play_race_decision_if_version(
+            record,
+            race_id=race_id,
+            prediction_version=prediction_version,
+        )
+        logger.info(
+            "PLAY 予測スナップショットを削除",
+            session_id=session_id,
+            race_id=race_id,
+            prediction_version=prediction_version,
+        )
+    return deleted
+
+
+def remove_all_play_prediction_snapshots(*, session_id: str, race_id: str) -> list[str]:
+    """PLAY セッション内のレース別予測スナップショットをすべて削除する."""
+    record = load_play_session(session_id)
+    if record is None:
+        raise PlaySessionServiceError("PLAY_SESSION_NOT_FOUND", "PLAY セッションが存在しない")
+    decision = record.race_decisions.get(race_id)
+    if decision is not None and decision.status in ("committed", "passed"):
+        raise PlaySessionServiceError(
+            "PLAY_PREDICTION_HISTORY_LOCKED",
+            "購入確定または見送り確定済みの履歴は削除できない",
+        )
+    race_dir = play_predictions_dir(session_id) / race_id
+    if not race_dir.is_dir():
+        return []
+    deleted_versions: list[str] = []
+    for path in sorted(race_dir.glob("*.json")):
+        prediction_version = path.stem
+        if _unlink_play_prediction_snapshot_file(
+            session_id=session_id,
+            race_id=race_id,
+            prediction_version=prediction_version,
+        ):
+            deleted_versions.append(prediction_version)
+    if deleted_versions:
+        if decision is not None:
+            decisions = dict(record.race_decisions)
+            decisions.pop(race_id, None)
+            save_play_session(
+                record.model_copy(update={"race_decisions": decisions, "updated_at": _now_iso()}),
+            )
+        logger.info(
+            "PLAY 予測スナップショットを一括削除",
+            session_id=session_id,
+            race_id=race_id,
+            deleted_count=len(deleted_versions),
+        )
+    return deleted_versions

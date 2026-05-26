@@ -11,12 +11,17 @@ import structlog
 from pydantic import ValidationError
 
 from vanguard.config import settings_api
-from vanguard.models.prediction import LatestPredictionResponse, PredictionSnapshotListItem
+from vanguard.models.prediction import (
+    LatestPredictionResponse,
+    PredictionSnapshotListItem,
+    refresh_no_bet_display_labels,
+)
 from vanguard.models.session import PlayRaceDecisionStatus
 
 logger = structlog.get_logger(__name__)
 
 _SAFE_RACE_ID_PATTERN = re.compile(r"^[a-zA-Z0-9._-]+$")
+_SAFE_PREDICTION_VERSION_PATTERN = re.compile(r"^[a-zA-Z0-9._-]+$")
 
 
 def _race_dir_name(race_id: str) -> str:
@@ -35,6 +40,58 @@ def _race_snapshot_dir(race_id: str) -> Path:
 def race_snapshot_dir_for_race(race_id: str) -> Path:
     """レース単位の予測スナップショットディレクトリ (評価サイドカー等とパスを共有する)."""
     return _race_snapshot_dir(race_id)
+
+
+def validate_prediction_version(prediction_version: str) -> None:
+    if not _SAFE_PREDICTION_VERSION_PATTERN.fullmatch(prediction_version) or ".." in prediction_version:
+        msg = "prediction_version が不正である"
+        raise ValueError(msg)
+
+
+def _unlink_prediction_snapshot_files(*, race_dir: Path, prediction_version: str) -> bool:
+    path = race_dir / f"{prediction_version}.json"
+    if not path.is_file():
+        return False
+    path.unlink()
+    evaluation_path = race_dir / f"{prediction_version}.evaluation.json"
+    if evaluation_path.is_file():
+        evaluation_path.unlink()
+    return True
+
+
+def delete_prediction_snapshot(*, race_id: str, prediction_version: str) -> bool:
+    """単一予測スナップショット (評価サイドカー含む) を削除する."""
+    validate_prediction_version(prediction_version)
+    race_dir = _race_snapshot_dir(race_id)
+    deleted = _unlink_prediction_snapshot_files(race_dir=race_dir, prediction_version=prediction_version)
+    if deleted:
+        logger.info(
+            "予測スナップショットを削除",
+            race_id=race_id,
+            prediction_version=prediction_version,
+        )
+    return deleted
+
+
+def delete_all_prediction_snapshots(*, race_id: str) -> list[str]:
+    """レース単位の予測スナップショットをすべて削除する."""
+    race_dir = _race_snapshot_dir(race_id)
+    if not race_dir.is_dir():
+        return []
+    deleted_versions: list[str] = []
+    for path in sorted(race_dir.glob("*.json")):
+        if path.name.endswith(".evaluation.json"):
+            continue
+        prediction_version = path.stem
+        if _unlink_prediction_snapshot_files(race_dir=race_dir, prediction_version=prediction_version):
+            deleted_versions.append(prediction_version)
+    if deleted_versions:
+        logger.info(
+            "予測スナップショットを一括削除",
+            race_id=race_id,
+            deleted_count=len(deleted_versions),
+        )
+    return deleted_versions
 
 
 def write_prediction_snapshot(latest: LatestPredictionResponse) -> None:
@@ -82,7 +139,7 @@ def _parse_snapshot_file(*, path: Path, expected_race_id: str) -> LatestPredicti
             file_race_id=latest.race_id,
         )
         return None
-    return latest
+    return refresh_no_bet_display_labels(latest)
 
 
 def snapshot_list_item_from_latest(

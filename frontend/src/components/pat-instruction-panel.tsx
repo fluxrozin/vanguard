@@ -29,13 +29,9 @@ export function PatInstructionPanel({
       ? formatPatPanelRaceHeading(race)
       : isReference
         ? "PAT買い方（参考・購入非推奨）"
-        : "PAT買い方指示 ― 場外でそのまま入力";
+        : "PAT買い方指示";
   const headingDesktopSub =
-    race != null
-      ? isReference
-        ? "購入非推奨（参考表示）"
-        : "場外 PAT でそのまま入力"
-      : null;
+    race != null && isReference ? "購入非推奨（参考表示）" : null;
   const headingMobile =
     race != null
       ? formatPatPanelRaceHeading(race)

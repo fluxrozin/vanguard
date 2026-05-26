@@ -488,7 +488,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] **P17 Stage 1 バックエンド配線**: `session_mode` / PLAY セッション / mutation preview-commit / Deprecation ヘッダ — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)（PR #3）
 - [ ] **P17 Stage 4 リリース**: `webui-guide.md` v3.0 Stable 格上げ（旧 §3.4 / Operator UX 節を v3.0 に統合済みで吸収）
 - [x] **`webui-guide.md` 注記**: 既存 UI 凍結・`single_race_opt` 廃止予告 — §1.1（2026-05-25 追記）
-- [x] **採用経路の必須表示**（`strategy_name`・`fallback_used`・分前・`realtime_ml_diagnostics`）— §3.2.1（2026-05-26）
+- [x] **採用経路の必須表示**（予測種別・fallback・分前・`realtime_ml_diagnostics`）— §3.2.1（2026-05-26）
 
 ### 5.14 `frontend/` 配下
 
@@ -503,7 +503,9 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] **P17 Stage 2: 途中切替の明示確認モーダル実装** — `v2-nav.tsx` AlertDialog
 - [x] **P17 Stage 2: 一時調整 UI で期限選択必須化**（期限なし永続化を不可能化）— `v2-portfolio-settings.tsx` `temporary_guardrail` 期限必須
 - [x] **P17 Stage 2: 監視画面（mvp_weekly + auto-halt 状態）実装** — PRO ダッシュボード `v2-auto-halt-card.tsx` + `v2-monitoring.ts`
-- [x] **予測正本ポリシー UI**: 採用経路・fallback・分前の常時表示 — `prediction-source-audit.tsx` / `prediction-source-labels.ts`（2026-05-26）
+- [x] **予測正本ポリシー UI**: 予測種別・fallback・分前の常時表示 — `prediction-source-audit.tsx` / `prediction-source-labels.ts`（2026-05-26）
+- [x] **§9.9 ユーザー向け表記 follow-up**: 購入推奨/見送り（`prediction-decision-labels.ts`）、券種別見送り理由、PAT 場外注記削除、内部メタ説明削除 — §9.9.2 / §9.9.6（2026-05-26）
+- [x] **§9.4.5 v2 予算・戦術**: PRO 有効予算配線、重賞特例無効、`pro_race_tactic` プリセット適用、`ProRaceTacticField` — `prediction_service.py` / `pro-race-tactic-field.tsx`（2026-05-26）
 - [x] **P17 Stage 2 follow-up: PLAY 予測読取 API**（`GET .../play/sessions/.../prediction/*` — PRO と対称）— `play_sessions.py`（2026-05-26）
 - [x] **P17 Stage 2 follow-up: 予測履歴 UI（PRO/PLAY 同等）** — `PredictionTimelinePanel` — [§9.10](../../docs/spec/webui-guide.md#910-予測履歴prediction-timeline--pro--play-同等-ux)（2026-05-26）
 - [x] **P17 Stage 2 follow-up: PAT 買い方 v3 統一** — `PatInstructionPanel` — [§9.9.6](../../docs/spec/webui-guide.md#996-推奨馬券pat-買い方の表示形式)（2026-05-26）

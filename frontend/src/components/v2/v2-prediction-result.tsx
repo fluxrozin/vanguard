@@ -11,6 +11,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PatInstructionPanel } from "@/components/pat-instruction-panel";
 import { ReasonLabelBadge } from "@/components/v2/reason-label-badge";
 import { PredictionSourceAudit } from "@/components/v2/prediction-source-audit";
+import { getPredictionDecisionLabel } from "@/constants/prediction-decision-labels";
+import { resolveNoBetReasonLabel } from "@/constants/no-bet-labels";
 import { getBetTypeLabel } from "@/lib/bet-types";
 import {
   getNoBetStatusClass,
@@ -31,7 +33,7 @@ export function V2PredictionResult({
 }: V2PredictionResultProps) {
   const isBet = prediction.decision === "BET";
   const betTypeEntries = Object.entries(
-    prediction.no_bet_reason_label_by_bet_type ?? {},
+    prediction.no_bet_reason_code_by_bet_type ?? {},
   );
   const ticketsToShow = isBet
     ? prediction.tickets
@@ -43,7 +45,7 @@ export function V2PredictionResult({
         <CardTitle className="flex flex-wrap items-center gap-2 text-base">
           予測結果
           <Badge variant={isBet ? "default" : "secondary"}>
-            {isBet ? "BET" : "NO_BET"}
+            {getPredictionDecisionLabel(prediction.decision)}
           </Badge>
         </CardTitle>
       </CardHeader>
@@ -56,14 +58,13 @@ export function V2PredictionResult({
               見送り理由
             </p>
             <ReasonLabelBadge
-              label={prediction.no_bet_reason_label ?? ""}
+              label=""
               code={prediction.no_bet_reason_code}
-              hint={prediction.no_bet_next_action}
               variant="outline"
             />
             {prediction.no_bet_next_action && (
               <p className="text-muted-foreground text-xs">
-                次のアクション: {prediction.no_bet_next_action}
+                次にできること: {prediction.no_bet_next_action}
               </p>
             )}
           </div>
@@ -77,39 +78,39 @@ export function V2PredictionResult({
           >
             <AccordionItem value="bet-type-reasons" className="border-none">
               <AccordionTrigger className="hover:no-underline">
-                券種別 NO_BET 理由
+                券種別の見送り理由
               </AccordionTrigger>
               <AccordionContent className="space-y-2">
-                {betTypeEntries.map(([betType, label]) => {
-                  const code =
-                    prediction.no_bet_reason_code_by_bet_type?.[betType];
+                {betTypeEntries.map(([betType, code]) => {
                   const status = prediction.no_bet_status_by_bet_type?.[
                     betType
                   ] as NoBetStatus | undefined;
                   const nextAction =
                     prediction.no_bet_next_action_by_bet_type?.[betType];
+                  const reasonText = resolveNoBetReasonLabel(code);
                   return (
-                    <div
-                      key={betType}
-                      className="flex flex-wrap items-center gap-2"
-                    >
-                      <span className="text-muted-foreground text-xs">
-                        {getBetTypeLabel(betType)}
-                      </span>
-                      {status && (
-                        <Badge
-                          variant="outline"
-                          className={getNoBetStatusClass(status)}
-                        >
-                          {getNoBetStatusLabel(status)}
+                    <div key={betType} className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {status && (
+                          <Badge
+                            variant="outline"
+                            className={getNoBetStatusClass(status)}
+                          >
+                            {getNoBetStatusLabel(status)}
+                          </Badge>
+                        )}
+                        <Badge variant="secondary">
+                          {getBetTypeLabel(betType)}
                         </Badge>
+                        <span className="text-foreground text-xs">
+                          {reasonText}
+                        </span>
+                      </div>
+                      {nextAction && (
+                        <p className="text-muted-foreground pl-0 text-xs">
+                          次にできること: {nextAction}
+                        </p>
                       )}
-                      <ReasonLabelBadge
-                        label={label}
-                        code={code}
-                        hint={nextAction}
-                        variant="secondary"
-                      />
                     </div>
                   );
                 })}
@@ -129,7 +130,7 @@ export function V2PredictionResult({
         {prediction.realtime_ml_diagnostics?.attempted &&
           !prediction.realtime_ml_diagnostics.success && (
             <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
-              <p className="font-medium">リアルタイム ML 失敗</p>
+              <p className="font-medium">リアルタイム予測を実行できなかった</p>
               {prediction.realtime_ml_diagnostics.failure_message && (
                 <p className="mt-1 text-xs">
                   {prediction.realtime_ml_diagnostics.failure_message}
@@ -145,7 +146,7 @@ export function V2PredictionResult({
 
         {prediction.fallback_used && (
           <p className="text-muted-foreground text-xs">
-            フォールバック経路で生成した予測である（採用経路ブロックを参照）
+            代替経路で生成した予測である（上の予測種別を参照）
           </p>
         )}
       </CardContent>

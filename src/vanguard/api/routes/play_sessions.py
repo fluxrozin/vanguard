@@ -5,7 +5,11 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
 
-from vanguard.models.prediction import LatestPredictionResponse, PredictionSnapshotListItem
+from vanguard.models.prediction import (
+    LatestPredictionResponse,
+    PredictionSnapshotDeleteResponse,
+    PredictionSnapshotListItem,
+)
 from vanguard.models.session import PlaySessionRecord
 from vanguard.services.play_session_service import (
     PlaySessionServiceError,
@@ -16,6 +20,8 @@ from vanguard.services.play_session_service import (
     list_play_prediction_snapshots,
     load_play_session,
     pass_play_race_purchase,
+    remove_all_play_prediction_snapshots,
+    remove_play_prediction_snapshot,
 )
 
 router = APIRouter(tags=["play-sessions"])
@@ -38,7 +44,7 @@ def _play_service_http_error(exc: PlaySessionServiceError) -> HTTPException:
     status_code = status.HTTP_400_BAD_REQUEST
     if exc.code == "PLAY_SESSION_NOT_FOUND":
         status_code = status.HTTP_404_NOT_FOUND
-    elif exc.code == "PLAY_RACE_ALREADY_RESOLVED":
+    elif exc.code in ("PLAY_RACE_ALREADY_RESOLVED", "PLAY_PREDICTION_HISTORY_LOCKED"):
         status_code = status.HTTP_409_CONFLICT
     return HTTPException(
         status_code=status_code,
@@ -87,6 +93,127 @@ def fetch_play_prediction_snapshots(session_id: str, race_id: str) -> list[Predi
             },
         )
     return list_play_prediction_snapshots(session_id=session_id, race_id=race_id)
+
+
+@router.delete(
+    "/play/sessions/{session_id}/races/{race_id}/prediction/snapshots",
+    response_model=PredictionSnapshotDeleteResponse,
+)
+def delete_all_play_prediction_snapshots_endpoint(
+    session_id: str,
+    race_id: str,
+) -> PredictionSnapshotDeleteResponse:
+    """PLAY セッション内の当該レース予測履歴をすべて削除する."""
+    return _delete_all_play_prediction_snapshots(session_id=session_id, race_id=race_id)
+
+
+@router.post(
+    "/play/sessions/{session_id}/races/{race_id}/prediction/snapshots/delete",
+    response_model=PredictionSnapshotDeleteResponse,
+)
+def delete_all_play_prediction_snapshots_post_endpoint(
+    session_id: str,
+    race_id: str,
+) -> PredictionSnapshotDeleteResponse:
+    """PLAY セッション内の当該レース予測履歴をすべて削除する (DELETE 非対応プロキシ向け)."""
+    return _delete_all_play_prediction_snapshots(session_id=session_id, race_id=race_id)
+
+
+def _delete_all_play_prediction_snapshots(
+    *,
+    session_id: str,
+    race_id: str,
+) -> PredictionSnapshotDeleteResponse:
+    try:
+        deleted_versions = remove_all_play_prediction_snapshots(session_id=session_id, race_id=race_id)
+    except PlaySessionServiceError as exc:
+        raise _play_service_http_error(exc) from exc
+    return PredictionSnapshotDeleteResponse(
+        race_id=race_id,
+        deleted_count=len(deleted_versions),
+        deleted_versions=deleted_versions,
+    )
+
+
+@router.delete(
+    "/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}",
+    response_model=PredictionSnapshotDeleteResponse,
+)
+def delete_play_prediction_snapshot_endpoint(
+    session_id: str,
+    race_id: str,
+    prediction_version: str,
+) -> PredictionSnapshotDeleteResponse:
+    """PLAY セッション内の指定版予測履歴を削除する."""
+    return _delete_play_prediction_snapshot(
+        session_id=session_id,
+        race_id=race_id,
+        prediction_version=prediction_version,
+    )
+
+
+@router.post(
+    "/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}/delete",
+    response_model=PredictionSnapshotDeleteResponse,
+)
+def delete_play_prediction_snapshot_post_endpoint(
+    session_id: str,
+    race_id: str,
+    prediction_version: str,
+) -> PredictionSnapshotDeleteResponse:
+    """PLAY セッション内の指定版予測履歴を削除する (DELETE 非対応プロキシ向け)."""
+    return _delete_play_prediction_snapshot(
+        session_id=session_id,
+        race_id=race_id,
+        prediction_version=prediction_version,
+    )
+
+
+def _delete_play_prediction_snapshot(
+    *,
+    session_id: str,
+    race_id: str,
+    prediction_version: str,
+) -> PredictionSnapshotDeleteResponse:
+    try:
+        deleted = remove_play_prediction_snapshot(
+            session_id=session_id,
+            race_id=race_id,
+            prediction_version=prediction_version,
+        )
+    except PlaySessionServiceError as exc:
+        raise _play_service_http_error(exc) from exc
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={
+                "code": "INVALID_PREDICTION_VERSION",
+                "message": str(exc),
+                "details": {
+                    "session_id": session_id,
+                    "race_id": race_id,
+                    "prediction_version": prediction_version,
+                },
+            },
+        ) from exc
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={
+                "code": "PREDICTION_NOT_FOUND",
+                "message": "指定予測が存在しない",
+                "details": {
+                    "session_id": session_id,
+                    "race_id": race_id,
+                    "prediction_version": prediction_version,
+                },
+            },
+        )
+    return PredictionSnapshotDeleteResponse(
+        race_id=race_id,
+        deleted_count=1,
+        deleted_versions=[prediction_version],
+    )
 
 
 @router.get(

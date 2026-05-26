@@ -92,12 +92,17 @@ function V2PlayRaceDetailContent() {
     onPredict,
     selectPredictionVersion,
     reloadPredictionSnapshots,
+    deleteSelectedSnapshot,
+    deleteAllSnapshots,
+    snapshotsDeleting,
+    snapshotsDeleteError,
   } = useV2RacePredict({
     raceId,
     vessel: "play",
     playSessionId,
     predictRequest,
     onPredictSuccess: reloadSession,
+    onSnapshotsMutated: reloadSession,
   });
 
   const raceDecision: PlayRaceDecision | undefined =
@@ -213,15 +218,18 @@ function V2PlayRaceDetailContent() {
       entryTable={<RaceCardTable entries={race.entries} />}
       predictionPanel={
         <>
-          {(predictionSnapshots.length > 0 || predictionVersionFromUrl) &&
-            !snapshotsLoading && (
-              <PredictionTimelinePanel
-                items={predictionSnapshots}
-                selectedVersion={predictionVersionFromUrl}
-                onSelect={selectPredictionVersion}
-                disabled={predicting}
-              />
-            )}
+          {!snapshotsLoading && (
+            <PredictionTimelinePanel
+              items={predictionSnapshots}
+              selectedVersion={predictionVersionFromUrl}
+              onSelect={selectPredictionVersion}
+              disabled={predicting}
+              deleting={snapshotsDeleting}
+              deleteError={snapshotsDeleteError}
+              onDeleteSelected={deleteSelectedSnapshot}
+              onDeleteAll={deleteAllSnapshots}
+            />
+          )}
 
           {prediction && (
             <div
@@ -265,8 +273,7 @@ function V2PlayRaceDetailContent() {
             </CardHeader>
             <CardContent className="space-y-3">
               <p className="text-muted-foreground text-xs">
-                予測は分析のみである。BET
-                時は結果確認後に購入確定または見送りを選ぶ。残額の控除は購入確定時のみ行う。
+                予測は分析のみである。購入推奨のときは結果確認後に購入確定または見送りを選ぶ。残額の控除は購入確定時のみ行う。
               </p>
               <Button
                 type="button"

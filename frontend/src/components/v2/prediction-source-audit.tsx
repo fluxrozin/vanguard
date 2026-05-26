@@ -12,11 +12,20 @@ interface PredictionSourceAuditProps {
   prediction: LatestPredictionResponse;
 }
 
-function formatMinutesBefore(value: number | null | undefined): string {
+function formatMinutesOffset(value: number | null | undefined): string {
   if (value == null) {
     return "—";
   }
-  return `${value} 分前`;
+  return `${value} 分`;
+}
+
+function formatAppliedOddsMinutesLabel(
+  value: number | null | undefined,
+): string {
+  if (value == null) {
+    return "—";
+  }
+  return `発走 ${value} 分前 時点`;
 }
 
 export function PredictionSourceAudit({
@@ -32,10 +41,9 @@ export function PredictionSourceAudit({
       data-testid="prediction-source-audit"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-muted-foreground font-medium">採用経路</span>
-        <Badge variant={isDegraded ? "secondary" : "default"}>
+        <span className="text-foreground font-medium">
           {getStrategyNameLabel(strategyName)}
-        </Badge>
+        </span>
         {prediction.fallback_used && (
           <Badge variant="outline" className="border-amber-400 text-amber-800">
             フォールバック
@@ -43,13 +51,14 @@ export function PredictionSourceAudit({
         )}
         {isDegraded && !prediction.fallback_used && (
           <Badge variant="outline" className="border-amber-400 text-amber-800">
-            監査正本と異なる経路
+            通常と異なる経路
           </Badge>
         )}
       </div>
       <p className="text-muted-foreground">
-        発走まで: {formatMinutesBefore(prediction.computed_minutes_before)} /
-        参照オッズ: {formatMinutesBefore(prediction.applied_minutes_before)}
+        発走まで: {formatMinutesOffset(prediction.computed_minutes_before)} /
+        参照オッズ:{" "}
+        {formatAppliedOddsMinutesLabel(prediction.applied_minutes_before)}
       </p>
       <p className="text-muted-foreground tabular-nums">
         レース予算上限: {formatYen(prediction.strategy_summary.budget_per_race)}{" "}
@@ -58,7 +67,7 @@ export function PredictionSourceAudit({
       </p>
       {isDegraded && (
         <p className="text-amber-800 dark:text-amber-200">
-          週次採用ゲートの正本（パイプライン）と数値が一致しない場合がある。当日判断は本表示の経路を正とする。
+          リアルタイム予測以外の経路で生成している。推奨内容が通常と異なる場合がある。
         </p>
       )}
     </div>

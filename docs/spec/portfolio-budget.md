@@ -29,10 +29,18 @@
 - 環境変数: `VANGUARD_PORTFOLIO_RUNTIME_OVERRIDE_PATH` /
   `VANGUARD_PORTFOLIO_MUTATION_PREVIEW_DIR`（[`docker-compose.yml`](../../docker-compose.yml) 参照）。
 
-### 既知ギャップ
+### v2 ライブ予測（PRO / PLAY Web UI）
 
-- ライブ予測 API は現状 `best_portfolio_config.toml` のみ参照。
-  effective 予算の予測への配線は未完了（[`webui-guide.md`](webui-guide.md) §9.4.3）。
+`session_mode=pro|play` のライブ予測では次を正とする（詳細: [`webui-guide.md`](webui-guide.md) §9.4.5）。
+
+| 項目         | ルール                                                                            |
+| ------------ | --------------------------------------------------------------------------------- |
+| 有効予算     | 正本 TOML + `active_overrides.toml` を `_load_portfolio_params()` でマージ        |
+| 1 レース cap | PRO 有効 `max_bet_per_race`（戦術時も PRO cap で上限）                            |
+| 重賞特例     | v2 では **無効**（`grade_special_target=false`）                                  |
+| 戦術         | `pro_race_tactic` 指定時のみ `single_race_opt`。プリセット数値は PRO 有効予算基準 |
+
+バックテスト・legacy UI は従来の重賞特例・`single_race_max_bet_per_race` 既定値を引き続き利用しうる。
 
 ## 例外 (単一ファイル)
 

@@ -513,8 +513,8 @@ def test_predict_returns_no_bet_when_threshold_not_met(monkeypatch) -> None:
     assert job_body["result"]["bet_recommendation_stars"] == 0
     assert job_body["result"]["bet_recommendation_score"] == 0
     assert job_body["result"]["no_bet_reason_code"] == "EV_BELOW_THRESHOLD"
-    assert job_body["result"]["no_bet_reason_label"] == "期待値しきい値未達"
-    assert job_body["result"]["no_bet_next_action"] == "現時点では優位性が弱いため、見送りを継続すること"
+    assert job_body["result"]["no_bet_reason_label"] == "現時点では優位性が低いため"
+    assert job_body["result"]["no_bet_next_action"] is None
     assert job_body["result"]["no_bet_reason_code_by_bet_type"] == {
         "win": "WIN_EV_BELOW_THRESHOLD",
         "show": "SHOW_EV_BELOW_THRESHOLD",
@@ -526,25 +526,16 @@ def test_predict_returns_no_bet_when_threshold_not_met(monkeypatch) -> None:
         "trifecta": "TRIFECTA_EV_BELOW_THRESHOLD",
     }
     assert job_body["result"]["no_bet_reason_label_by_bet_type"] == {
-        "win": "単勝の期待値しきい値未達",
-        "show": "複勝の期待値しきい値未達",
-        "wide": "ワイドの期待値しきい値未達",
-        "frame_quinella": "枠連の期待値しきい値未達",
-        "quinella": "馬連の期待値しきい値未達",
-        "exacta": "馬単の期待値しきい値未達",
-        "trio": "三連複の期待値しきい値未達",
-        "trifecta": "三連単の期待値しきい値未達",
+        "win": "単勝は優位性が低いため",
+        "show": "複勝は優位性が低いため",
+        "wide": "ワイドは優位性が低いため",
+        "frame_quinella": "枠連は優位性が低いため",
+        "quinella": "馬連は優位性が低いため",
+        "exacta": "馬単は優位性が低いため",
+        "trio": "三連複は優位性が低いため",
+        "trifecta": "三連単は優位性が低いため",
     }
-    assert job_body["result"]["no_bet_next_action_by_bet_type"] == {
-        "win": "単勝は見送り、他券種の更新後再評価を検討すること",
-        "show": "複勝は見送り、他券種の更新後再評価を検討すること",
-        "wide": "ワイドは見送り、相関条件の改善後に再評価すること",
-        "frame_quinella": "枠連は見送り、他券種の更新後再評価を検討すること",
-        "quinella": "馬連は見送り、他券種の更新後再評価を検討すること",
-        "exacta": "馬単は見送り、他券種の更新後再評価を検討すること",
-        "trio": "三連複は見送り、他券種の更新後再評価を検討すること",
-        "trifecta": "三連単は見送り、他券種の更新後再評価を検討すること",
-    }
+    assert job_body["result"]["no_bet_next_action_by_bet_type"] is None
     assert job_body["result"]["no_bet_status_by_bet_type"] == {
         "win": "warn",
         "show": "warn",
@@ -841,7 +832,7 @@ def test_build_prediction_payload_single_race_mode_returns_no_bet_when_profit_to
     )
     assert payload.decision == "NO_BET"
     assert payload.no_bet_reason_code == "SINGLE_RACE_PROFIT_GATE"
-    assert payload.no_bet_reason_label == "単体レース期待利益しきい値未達"
+    assert payload.no_bet_reason_label == "期待利益が不足しているため"
     assert payload.no_bet_reason is not None
     assert "期待利益しきい値未達" in payload.no_bet_reason
     assert payload.strategy_summary.strategy_mode == "single_race_opt"
@@ -872,8 +863,8 @@ def test_predict_returns_no_bet_when_odds_unavailable_and_fallback_disabled(monk
     assert job_body["status"] == "succeeded"
     assert job_body["result"]["decision"] == "NO_BET"
     assert job_body["result"]["no_bet_reason_code"] == "ODDS_UNAVAILABLE"
-    assert job_body["result"]["no_bet_reason_label"] == "オッズ未取得"
-    assert job_body["result"]["no_bet_next_action"] == "最新データを取得してから再予測すること"
+    assert job_body["result"]["no_bet_reason_label"] == "オッズを取得できなかったため"
+    assert job_body["result"]["no_bet_next_action"] == "最新データを取得してから再予測する"
     assert job_body["result"]["no_bet_reason_code_by_bet_type"] == {
         "win": "ODDS_UNAVAILABLE",
         "show": "ODDS_UNAVAILABLE",
@@ -885,24 +876,24 @@ def test_predict_returns_no_bet_when_odds_unavailable_and_fallback_disabled(monk
         "trifecta": "ODDS_UNAVAILABLE",
     }
     assert job_body["result"]["no_bet_reason_label_by_bet_type"] == {
-        "win": "オッズ未取得",
-        "show": "オッズ未取得",
-        "wide": "オッズ未取得",
-        "frame_quinella": "オッズ未取得",
-        "quinella": "オッズ未取得",
-        "exacta": "オッズ未取得",
-        "trio": "オッズ未取得",
-        "trifecta": "オッズ未取得",
+        "win": "オッズを取得できなかったため",
+        "show": "オッズを取得できなかったため",
+        "wide": "オッズを取得できなかったため",
+        "frame_quinella": "オッズを取得できなかったため",
+        "quinella": "オッズを取得できなかったため",
+        "exacta": "オッズを取得できなかったため",
+        "trio": "オッズを取得できなかったため",
+        "trifecta": "オッズを取得できなかったため",
     }
     assert job_body["result"]["no_bet_next_action_by_bet_type"] == {
-        "win": "最新データを取得してから再予測すること",
-        "show": "最新データを取得してから再予測すること",
-        "wide": "最新データを取得してから再予測すること",
-        "frame_quinella": "最新データを取得してから再予測すること",
-        "quinella": "最新データを取得してから再予測すること",
-        "exacta": "最新データを取得してから再予測すること",
-        "trio": "最新データを取得してから再予測すること",
-        "trifecta": "最新データを取得してから再予測すること",
+        "win": "最新データを取得してから再予測する",
+        "show": "最新データを取得してから再予測する",
+        "wide": "最新データを取得してから再予測する",
+        "frame_quinella": "最新データを取得してから再予測する",
+        "quinella": "最新データを取得してから再予測する",
+        "exacta": "最新データを取得してから再予測する",
+        "trio": "最新データを取得してから再予測する",
+        "trifecta": "最新データを取得してから再予測する",
     }
     assert job_body["result"]["no_bet_status_by_bet_type"] == {
         "win": "stop",
@@ -943,8 +934,8 @@ def test_predict_returns_no_bet_when_entries_empty(monkeypatch) -> None:
     assert job_body["status"] == "succeeded"
     assert job_body["result"]["decision"] == "NO_BET"
     assert job_body["result"]["no_bet_reason_code"] == "EMPTY_ENTRIES"
-    assert job_body["result"]["no_bet_reason_label"] == "出馬情報なし"
-    assert job_body["result"]["no_bet_next_action"] == "出馬情報の更新後に再予測すること"
+    assert job_body["result"]["no_bet_reason_label"] == "出馬情報がないため"
+    assert job_body["result"]["no_bet_next_action"] == "出馬情報の更新後に再予測する"
     assert job_body["result"]["no_bet_reason_code_by_bet_type"] == {
         "win": "EMPTY_ENTRIES",
         "show": "EMPTY_ENTRIES",
@@ -956,24 +947,24 @@ def test_predict_returns_no_bet_when_entries_empty(monkeypatch) -> None:
         "trifecta": "EMPTY_ENTRIES",
     }
     assert job_body["result"]["no_bet_reason_label_by_bet_type"] == {
-        "win": "出馬情報なし",
-        "show": "出馬情報なし",
-        "wide": "出馬情報なし",
-        "frame_quinella": "出馬情報なし",
-        "quinella": "出馬情報なし",
-        "exacta": "出馬情報なし",
-        "trio": "出馬情報なし",
-        "trifecta": "出馬情報なし",
+        "win": "出馬情報がないため",
+        "show": "出馬情報がないため",
+        "wide": "出馬情報がないため",
+        "frame_quinella": "出馬情報がないため",
+        "quinella": "出馬情報がないため",
+        "exacta": "出馬情報がないため",
+        "trio": "出馬情報がないため",
+        "trifecta": "出馬情報がないため",
     }
     assert job_body["result"]["no_bet_next_action_by_bet_type"] == {
-        "win": "出馬情報の更新後に再予測すること",
-        "show": "出馬情報の更新後に再予測すること",
-        "wide": "出馬情報の更新後に再予測すること",
-        "frame_quinella": "出馬情報の更新後に再予測すること",
-        "quinella": "出馬情報の更新後に再予測すること",
-        "exacta": "出馬情報の更新後に再予測すること",
-        "trio": "出馬情報の更新後に再予測すること",
-        "trifecta": "出馬情報の更新後に再予測すること",
+        "win": "出馬情報の更新後に再予測する",
+        "show": "出馬情報の更新後に再予測する",
+        "wide": "出馬情報の更新後に再予測する",
+        "frame_quinella": "出馬情報の更新後に再予測する",
+        "quinella": "出馬情報の更新後に再予測する",
+        "exacta": "出馬情報の更新後に再予測する",
+        "trio": "出馬情報の更新後に再予測する",
+        "trifecta": "出馬情報の更新後に再予測する",
     }
     assert job_body["result"]["no_bet_status_by_bet_type"] == {
         "win": "stop",

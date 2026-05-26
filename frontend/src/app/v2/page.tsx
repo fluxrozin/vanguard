@@ -102,7 +102,7 @@ export default function V2ModeSelectionPage() {
           <CardHeader>
             <CardTitle>PRO</CardTitle>
             <CardDescription>
-              週次サマリ・採用ゲート・本格統計。内部数値は隠し、理由ラベルのみ表示する。
+              週次サマリ・採用ゲート・本格統計。
             </CardDescription>
           </CardHeader>
           <CardContent>

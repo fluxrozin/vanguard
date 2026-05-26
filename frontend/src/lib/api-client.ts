@@ -23,6 +23,7 @@ import type {
   SingleRaceOptionPresetsResponse,
   SingleRaceUiOverridesEnvelope,
   PredictionSnapshotListItem,
+  PredictionSnapshotDeleteResponse,
 } from "./types";
 
 const API_BASE =
@@ -211,6 +212,25 @@ export function fetchPredictionSnapshots(
   );
 }
 
+export function deletePredictionSnapshot(
+  raceId: string,
+  predictionVersion: string,
+): Promise<PredictionSnapshotDeleteResponse> {
+  return postJson<Record<string, never>, PredictionSnapshotDeleteResponse>(
+    `/races/${raceId}/prediction/${encodeURIComponent(predictionVersion)}/delete`,
+    {},
+  );
+}
+
+export function deleteAllPredictionSnapshots(
+  raceId: string,
+): Promise<PredictionSnapshotDeleteResponse> {
+  return postJson<Record<string, never>, PredictionSnapshotDeleteResponse>(
+    `/races/${raceId}/prediction/snapshots/delete`,
+    {},
+  );
+}
+
 export function fetchPlayPredictionSnapshots(
   sessionId: string,
   raceId: string,
@@ -236,6 +256,27 @@ export function fetchPlayPredictionByVersion(
 ): Promise<LatestPredictionResponse> {
   return fetchJson<LatestPredictionResponse>(
     `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/${encodeURIComponent(predictionVersion)}`,
+  );
+}
+
+export function deletePlayPredictionSnapshot(
+  sessionId: string,
+  raceId: string,
+  predictionVersion: string,
+): Promise<PredictionSnapshotDeleteResponse> {
+  return postJson<Record<string, never>, PredictionSnapshotDeleteResponse>(
+    `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/${encodeURIComponent(predictionVersion)}/delete`,
+    {},
+  );
+}
+
+export function deleteAllPlayPredictionSnapshots(
+  sessionId: string,
+  raceId: string,
+): Promise<PredictionSnapshotDeleteResponse> {
+  return postJson<Record<string, never>, PredictionSnapshotDeleteResponse>(
+    `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/snapshots/delete`,
+    {},
   );
 }
 

@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 async function forwardRequest(
   request: Request,
   context: RouteContext,
-  method: "GET" | "POST" | "PUT",
+  method: "GET" | "POST" | "PUT" | "DELETE",
 ): Promise<Response> {
   const { path } = await context.params;
   if (!path || path.length === 0) {
@@ -70,4 +70,11 @@ export async function PUT(
   context: RouteContext,
 ): Promise<Response> {
   return forwardRequest(request, context, "PUT");
+}
+
+export async function DELETE(
+  request: Request,
+  context: RouteContext,
+): Promise<Response> {
+  return forwardRequest(request, context, "DELETE");
 }

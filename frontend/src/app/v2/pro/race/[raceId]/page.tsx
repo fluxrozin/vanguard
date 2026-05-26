@@ -82,6 +82,10 @@ function V2ProRaceDetailContent() {
     pendingJobId,
     onPredict,
     selectPredictionVersion,
+    deleteSelectedSnapshot,
+    deleteAllSnapshots,
+    snapshotsDeleting,
+    snapshotsDeleteError,
   } = useV2RacePredict({
     raceId,
     vessel: "pro",
@@ -188,15 +192,18 @@ function V2ProRaceDetailContent() {
       entryTable={<RaceCardTable entries={race.entries} />}
       predictionPanel={
         <>
-          {(predictionSnapshots.length > 0 || predictionVersionFromUrl) &&
-            !snapshotsLoading && (
-              <PredictionTimelinePanel
-                items={predictionSnapshots}
-                selectedVersion={predictionVersionFromUrl}
-                onSelect={handleSelectPredictionVersion}
-                disabled={predicting}
-              />
-            )}
+          {!snapshotsLoading && (
+            <PredictionTimelinePanel
+              items={predictionSnapshots}
+              selectedVersion={predictionVersionFromUrl}
+              onSelect={handleSelectPredictionVersion}
+              disabled={predicting}
+              deleting={snapshotsDeleting}
+              deleteError={snapshotsDeleteError}
+              onDeleteSelected={deleteSelectedSnapshot}
+              onDeleteAll={deleteAllSnapshots}
+            />
+          )}
 
           {prediction && (
             <div

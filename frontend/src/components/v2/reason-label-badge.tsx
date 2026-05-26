@@ -7,7 +7,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { resolvePortfolioNoBetReasonLabel } from "@/constants/no-bet-labels";
+import { resolveNoBetReasonLabel } from "@/constants/no-bet-labels";
 import { cn } from "@/lib/utils";
 
 interface ReasonLabelBadgeProps {
@@ -27,9 +27,9 @@ export function ReasonLabelBadge({
   variant = "secondary",
   className,
 }: ReasonLabelBadgeProps) {
-  const displayLabel =
-    label.trim() ||
-    (code ? resolvePortfolioNoBetReasonLabel(code) : "理由未設定");
+  const displayLabel = code
+    ? resolveNoBetReasonLabel(code)
+    : label.trim() || "理由未設定";
   const tooltipText = hint?.trim() || displayLabel;
 
   return (

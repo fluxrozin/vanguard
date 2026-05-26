@@ -34,8 +34,7 @@ export function ProRaceTacticField({
         <p className="text-xs font-medium">正本戦略</p>
         <p className="text-sm font-medium">長期運用</p>
         <p className="text-muted-foreground text-xs">
-          採用ゲートと同じポートフォリオ経路。PRO 設定の予算・Kelly
-          が適用される。
+          採用ゲートと同じポートフォリオ経路。PRO 設定の予算が適用される。
         </p>
       </div>
       <div className="space-y-2 border-t pt-3">

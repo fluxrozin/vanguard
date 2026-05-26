@@ -11,6 +11,7 @@ from vanguard.models.prediction import (
     JobStatusResponse,
     LatestPredictionResponse,
     PredictionEvaluationResponse,
+    PredictionSnapshotDeleteResponse,
     PredictionSnapshotListItem,
     PredictRaceAccepted,
     PredictRaceRequest,
@@ -29,6 +30,8 @@ from vanguard.services.prediction_service import (
     get_prediction_by_version,
     get_single_race_option_presets,
     refresh_race_data,
+    remove_all_prediction_snapshots,
+    remove_prediction_snapshot,
     start_prediction_job,
 )
 from vanguard.services.prediction_snapshot_store import list_prediction_snapshots
@@ -164,6 +167,85 @@ def fetch_latest_prediction(race_id: str) -> LatestPredictionResponse:
 def fetch_prediction_snapshots(race_id: str) -> list[PredictionSnapshotListItem]:
     """ディスク保存済みの予測スナップショット一覧を返す (新しい順)."""
     return list_prediction_snapshots(race_id=race_id)
+
+
+@router.delete(
+    "/races/{race_id}/prediction/snapshots",
+    response_model=PredictionSnapshotDeleteResponse,
+)
+def delete_all_prediction_snapshots_endpoint(race_id: str) -> PredictionSnapshotDeleteResponse:
+    """対象レースの予測履歴をすべて削除する."""
+    return _delete_all_prediction_snapshots(race_id=race_id)
+
+
+@router.post(
+    "/races/{race_id}/prediction/snapshots/delete",
+    response_model=PredictionSnapshotDeleteResponse,
+)
+def delete_all_prediction_snapshots_post_endpoint(race_id: str) -> PredictionSnapshotDeleteResponse:
+    """対象レースの予測履歴をすべて削除する (DELETE 非対応プロキシ向け)."""
+    return _delete_all_prediction_snapshots(race_id=race_id)
+
+
+def _delete_all_prediction_snapshots(*, race_id: str) -> PredictionSnapshotDeleteResponse:
+    deleted_versions = remove_all_prediction_snapshots(race_id=race_id)
+    return PredictionSnapshotDeleteResponse(
+        race_id=race_id,
+        deleted_count=len(deleted_versions),
+        deleted_versions=deleted_versions,
+    )
+
+
+@router.delete(
+    "/races/{race_id}/prediction/{prediction_version}",
+    response_model=PredictionSnapshotDeleteResponse,
+)
+def delete_prediction_snapshot_endpoint(
+    race_id: str,
+    prediction_version: str,
+) -> PredictionSnapshotDeleteResponse:
+    """対象レースの指定版予測履歴を削除する."""
+    return _delete_prediction_snapshot(race_id=race_id, prediction_version=prediction_version)
+
+
+@router.post(
+    "/races/{race_id}/prediction/{prediction_version}/delete",
+    response_model=PredictionSnapshotDeleteResponse,
+)
+def delete_prediction_snapshot_post_endpoint(
+    race_id: str,
+    prediction_version: str,
+) -> PredictionSnapshotDeleteResponse:
+    """対象レースの指定版予測履歴を削除する (DELETE 非対応プロキシ向け)."""
+    return _delete_prediction_snapshot(race_id=race_id, prediction_version=prediction_version)
+
+
+def _delete_prediction_snapshot(*, race_id: str, prediction_version: str) -> PredictionSnapshotDeleteResponse:
+    try:
+        deleted = remove_prediction_snapshot(race_id=race_id, prediction_version=prediction_version)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={
+                "code": "INVALID_PREDICTION_VERSION",
+                "message": str(exc),
+                "details": {"race_id": race_id, "prediction_version": prediction_version},
+            },
+        ) from exc
+    if not deleted:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "code": "PREDICTION_NOT_FOUND",
+                "message": "指定予測が存在しない",
+                "details": {"race_id": race_id, "prediction_version": prediction_version},
+            },
+        )
+    return PredictionSnapshotDeleteResponse(
+        race_id=race_id,
+        deleted_count=1,
+        deleted_versions=[prediction_version],
+    )
 
 
 @router.get("/races/{race_id}/prediction/{prediction_version}", response_model=LatestPredictionResponse)

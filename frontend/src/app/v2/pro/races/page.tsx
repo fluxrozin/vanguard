@@ -21,7 +21,7 @@ export default function V2ProRacesPage() {
     <div className="space-y-4">
       <V2RaceListPage
         title="PRO レース一覧"
-        description="本格モードのレース選択。理由ラベルのみ表示する 3 層 UX へ進む。"
+        description="本格モードのレース選択。"
         buildRaceHref={(raceId, date, courseCd) => {
           const p = new URLSearchParams({ date, course: courseCd });
           return `/v2/pro/race/${raceId}?${p.toString()}`;

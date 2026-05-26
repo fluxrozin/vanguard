@@ -1,8 +1,18 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -21,6 +31,10 @@ interface PredictionTimelinePanelProps {
   selectedVersion: string | null;
   onSelect: (predictionVersion: string | null) => void;
   disabled?: boolean;
+  deleting?: boolean;
+  deleteError?: string | null;
+  onDeleteSelected?: () => Promise<void>;
+  onDeleteAll?: () => Promise<void>;
 }
 
 function TimelineOptionLines({
@@ -30,18 +44,36 @@ function TimelineOptionLines({
   row: PredictionSnapshotListItem;
   className?: string;
 }) {
-  const meta = formatPredictionTimelineMeta(row);
   return (
     <div className={cn("min-w-0 flex-1 text-left", className)}>
       <p className="text-foreground text-xs leading-snug font-medium">
         {formatPredictionTimelineChip(row)}
       </p>
-      {meta ? (
-        <p className="text-muted-foreground mt-0.5 text-[11px] tabular-nums">
-          {meta}
-        </p>
-      ) : null}
+      <p className="text-muted-foreground mt-0.5 text-[11px] tabular-nums">
+        {formatPredictionTimelineMeta(row)}
+      </p>
     </div>
+  );
+}
+
+function TimelineActionLink({
+  children,
+  disabled,
+  onClick,
+}: {
+  children: ReactNode;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="text-muted-foreground hover:text-foreground text-xs underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -50,8 +82,14 @@ export function PredictionTimelinePanel({
   selectedVersion,
   onSelect,
   disabled = false,
+  deleting = false,
+  deleteError = null,
+  onDeleteSelected,
+  onDeleteAll,
 }: PredictionTimelinePanelProps) {
   const [open, setOpen] = useState(false);
+  const [deleteSelectedOpen, setDeleteSelectedOpen] = useState(false);
+  const [deleteAllOpen, setDeleteAllOpen] = useState(false);
 
   const effectiveSelection =
     selectedVersion ?? items[0]?.prediction_version ?? null;
@@ -65,13 +103,21 @@ export function PredictionTimelinePanel({
   );
 
   if (items.length === 0 && selectedVersion == null) {
-    return null;
+    return (
+      <div className="space-y-2">
+        <p className="text-muted-foreground text-xs font-medium">
+          予測履歴（0 件）
+        </p>
+      </div>
+    );
   }
 
   const latestVersion = items[0]?.prediction_version ?? null;
   const onLatest =
     selectedVersion == null ||
     (latestVersion != null && effectiveSelection === latestVersion);
+  const actionsDisabled = disabled || deleting;
+  const canDelete = Boolean(onDeleteSelected ?? onDeleteAll);
 
   const handleSelect = (predictionVersion: string): void => {
     if (predictionVersion === latestVersion) {
@@ -82,6 +128,22 @@ export function PredictionTimelinePanel({
     setOpen(false);
   };
 
+  const confirmDeleteSelected = async (): Promise<void> => {
+    if (!onDeleteSelected) {
+      return;
+    }
+    await onDeleteSelected();
+    setDeleteSelectedOpen(false);
+  };
+
+  const confirmDeleteAll = async (): Promise<void> => {
+    if (!onDeleteAll) {
+      return;
+    }
+    await onDeleteAll();
+    setDeleteAllOpen(false);
+  };
+
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -89,16 +151,32 @@ export function PredictionTimelinePanel({
           予測履歴
           {items.length > 0 ? `（${items.length} 件）` : ""}
         </p>
-        {items.length > 1 && (
-          <button
-            type="button"
-            className="text-muted-foreground hover:text-foreground text-xs underline-offset-2 hover:underline disabled:opacity-50"
-            disabled={disabled || onLatest}
-            onClick={() => onSelect(null)}
-          >
-            最新を表示
-          </button>
-        )}
+        <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+          {items.length > 1 && (
+            <TimelineActionLink
+              disabled={actionsDisabled || onLatest}
+              onClick={() => onSelect(null)}
+            >
+              最新を表示
+            </TimelineActionLink>
+          )}
+          {canDelete && selectedRow && onDeleteSelected && (
+            <TimelineActionLink
+              disabled={actionsDisabled}
+              onClick={() => setDeleteSelectedOpen(true)}
+            >
+              この履歴を削除
+            </TimelineActionLink>
+          )}
+          {canDelete && items.length > 0 && onDeleteAll && (
+            <TimelineActionLink
+              disabled={actionsDisabled}
+              onClick={() => setDeleteAllOpen(true)}
+            >
+              履歴をすべて削除
+            </TimelineActionLink>
+          )}
+        </div>
       </div>
 
       {items.length > 1 && selectedRow ? (
@@ -107,7 +185,7 @@ export function PredictionTimelinePanel({
             <Button
               type="button"
               variant="outline"
-              disabled={disabled}
+              disabled={actionsDisabled}
               className="h-auto w-full justify-between gap-2 px-3 py-2 text-left font-normal"
               aria-label="予測履歴を選択"
             >
@@ -134,12 +212,12 @@ export function PredictionTimelinePanel({
                       type="button"
                       role="option"
                       aria-selected={isSelected}
-                      disabled={disabled}
+                      disabled={actionsDisabled}
                       onClick={() => handleSelect(row.prediction_version)}
                       className={cn(
                         "hover:bg-muted/60 w-full rounded-md px-2 py-2 text-left transition-colors",
                         isSelected && "bg-primary/5 ring-primary/30 ring-1",
-                        disabled && "cursor-not-allowed opacity-60",
+                        actionsDisabled && "cursor-not-allowed opacity-60",
                       )}
                     >
                       <TimelineOptionLines row={row} />
@@ -156,6 +234,8 @@ export function PredictionTimelinePanel({
         </div>
       ) : null}
 
+      {deleteError && <p className="text-destructive text-xs">{deleteError}</p>}
+
       {selectedVersion != null &&
         !items.some((row) => row.prediction_version === selectedVersion) && (
           <div className="rounded-md border border-amber-300 bg-amber-50/80 px-3 py-2 text-left">
@@ -164,6 +244,71 @@ export function PredictionTimelinePanel({
             </p>
           </div>
         )}
+
+      <AlertDialog
+        open={deleteSelectedOpen}
+        onOpenChange={setDeleteSelectedOpen}
+      >
+        <AlertDialogContent
+          onCloseAutoFocus={(event) => event.preventDefault()}
+        >
+          <AlertDialogHeader>
+            <AlertDialogTitle>予測履歴を削除</AlertDialogTitle>
+            <AlertDialogDescription>
+              表示中の予測履歴 1 件を削除する。ディスクに保存された JSON
+              から復元できなくなる。
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {selectedRow && (
+            <div className="rounded-md border px-3 py-2">
+              <TimelineOptionLines row={selectedRow} />
+            </div>
+          )}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>
+              キャンセル
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleting}
+              onClick={(event) => {
+                event.preventDefault();
+                void confirmDeleteSelected();
+              }}
+            >
+              {deleting ? "削除中..." : "削除する"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={deleteAllOpen} onOpenChange={setDeleteAllOpen}>
+        <AlertDialogContent
+          onCloseAutoFocus={(event) => event.preventDefault()}
+        >
+          <AlertDialogHeader>
+            <AlertDialogTitle>予測履歴をすべて削除</AlertDialogTitle>
+            <AlertDialogDescription>
+              このレースの予測履歴 {items.length}{" "}
+              件をすべて削除する。取り消せない。
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>
+              キャンセル
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={(event) => {
+                event.preventDefault();
+                void confirmDeleteAll();
+              }}
+            >
+              {deleting ? "削除中..." : "すべて削除する"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

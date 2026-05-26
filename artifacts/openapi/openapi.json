@@ -532,9 +532,100 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "predictions"
+        ],
+        "summary": "Delete All Prediction Snapshots Endpoint",
+        "description": "対象レースの予測履歴をすべて削除する.",
+        "operationId": "delete_all_prediction_snapshots_endpoint_api_races__race_id__prediction_snapshots_delete",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionSnapshotDeleteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/races/{race_id}/prediction/{prediction_version}": {
+      "delete": {
+        "tags": [
+          "predictions"
+        ],
+        "summary": "Delete Prediction Snapshot Endpoint",
+        "description": "対象レースの指定版予測履歴を削除する.",
+        "operationId": "delete_prediction_snapshot_endpoint_api_races__race_id__prediction__prediction_version__delete",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "prediction_version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Prediction Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionSnapshotDeleteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
       "get": {
         "tags": [
           "predictions"
@@ -943,16 +1034,14 @@
             }
           }
         }
-      }
-    },
-    "/api/play/sessions/{session_id}/races/{race_id}/prediction/latest": {
-      "get": {
+      },
+      "delete": {
         "tags": [
           "play-sessions"
         ],
-        "summary": "Fetch Latest Play Prediction",
-        "description": "PLAY セッション内の直近予測結果を取得する.",
-        "operationId": "fetch_latest_play_prediction_api_play_sessions__session_id__races__race_id__prediction_latest_get",
+        "summary": "Delete All Play Prediction Snapshots Endpoint",
+        "description": "PLAY セッション内の当該レース予測履歴をすべて削除する.",
+        "operationId": "delete_all_play_prediction_snapshots_endpoint_api_play_sessions__session_id__races__race_id__prediction_snapshots_delete",
         "parameters": [
           {
             "name": "session_id",
@@ -979,7 +1068,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LatestPredictionResponse"
+                  "$ref": "#/components/schemas/PredictionSnapshotDeleteResponse"
                 }
               }
             }
@@ -998,6 +1087,65 @@
       }
     },
     "/api/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}": {
+      "delete": {
+        "tags": [
+          "play-sessions"
+        ],
+        "summary": "Delete Play Prediction Snapshot Endpoint",
+        "description": "PLAY セッション内の指定版予測履歴を削除する.",
+        "operationId": "delete_play_prediction_snapshot_endpoint_api_play_sessions__session_id__races__race_id__prediction__prediction_version__delete",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "prediction_version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Prediction Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionSnapshotDeleteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
       "get": {
         "tags": [
           "play-sessions"
@@ -1031,6 +1179,58 @@
             "schema": {
               "type": "string",
               "title": "Prediction Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LatestPredictionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/play/sessions/{session_id}/races/{race_id}/prediction/latest": {
+      "get": {
+        "tags": [
+          "play-sessions"
+        ],
+        "summary": "Fetch Latest Play Prediction",
+        "description": "PLAY セッション内の直近予測結果を取得する.",
+        "operationId": "fetch_latest_play_prediction_api_play_sessions__session_id__races__race_id__prediction_latest_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
             }
           }
         ],
@@ -2970,6 +3170,33 @@
         ],
         "title": "PredictionResultPayload",
         "description": "ジョブ成功時の予測結果."
+      },
+      "PredictionSnapshotDeleteResponse": {
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "title": "Race Id"
+          },
+          "deleted_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Deleted Count"
+          },
+          "deleted_versions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Deleted Versions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_id",
+          "deleted_count"
+        ],
+        "title": "PredictionSnapshotDeleteResponse",
+        "description": "予測履歴削除 API のレスポンス."
       },
       "PredictionSnapshotListItem": {
         "properties": {

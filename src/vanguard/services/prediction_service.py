@@ -80,6 +80,8 @@ from vanguard.services.play_session_service import (
     write_play_prediction_snapshot,
 )
 from vanguard.services.prediction_snapshot_store import (
+    delete_all_prediction_snapshots,
+    delete_prediction_snapshot,
     load_latest_prediction_snapshot_from_disk,
     read_prediction_snapshot,
     write_prediction_snapshot,
@@ -2075,6 +2077,39 @@ def get_prediction_by_version(*, race_id: str, prediction_version: str) -> Lates
         return None
     _hydrate_prediction_in_cache(loaded, update_latest_if_newer=True)
     return loaded
+
+
+def evict_prediction_from_cache(*, race_id: str, prediction_version: str | None = None) -> None:
+    """メモリ上の予測キャッシュから指定版またはレース全体を除去する."""
+    with _store_lock:
+        if prediction_version is None:
+            _predictions_by_race.pop(race_id, None)
+            _latest_predictions.pop(race_id, None)
+            return
+        race_predictions = _predictions_by_race.get(race_id)
+        if race_predictions is not None:
+            race_predictions.pop(prediction_version, None)
+            if not race_predictions:
+                _predictions_by_race.pop(race_id, None)
+        current = _latest_predictions.get(race_id)
+        if current is not None and current.prediction_version == prediction_version:
+            _latest_predictions.pop(race_id, None)
+
+
+def remove_prediction_snapshot(*, race_id: str, prediction_version: str) -> bool:
+    """ディスクとキャッシュから単一予測スナップショットを削除する."""
+    deleted = delete_prediction_snapshot(race_id=race_id, prediction_version=prediction_version)
+    if deleted:
+        evict_prediction_from_cache(race_id=race_id, prediction_version=prediction_version)
+    return deleted
+
+
+def remove_all_prediction_snapshots(*, race_id: str) -> list[str]:
+    """ディスクとキャッシュからレース単位の予測スナップショットをすべて削除する."""
+    deleted_versions = delete_all_prediction_snapshots(race_id=race_id)
+    if deleted_versions:
+        evict_prediction_from_cache(race_id=race_id, prediction_version=None)
+    return deleted_versions
 
 
 def _infer_updated_fields(detail: RaceDetail) -> list[str]:

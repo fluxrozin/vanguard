@@ -14,6 +14,8 @@ from vanguard.models.prediction import (
     PredictionStrategySummary,
 )
 from vanguard.services.prediction_snapshot_store import (
+    delete_all_prediction_snapshots,
+    delete_prediction_snapshot,
     list_prediction_snapshots,
     load_latest_prediction_snapshot_from_disk,
     read_prediction_snapshot,
@@ -64,6 +66,33 @@ def test_write_read_roundtrip(mocker: MockerFixture, tmp_path: Path) -> None:
     assert loaded is not None
     assert loaded.prediction_version == "pred_aaaabbbb"
     assert loaded.race_id == race_id
+
+
+def test_read_refreshes_stale_no_bet_labels(mocker: MockerFixture, tmp_path: Path) -> None:
+    """保存済みの古い見送り理由ラベルを読込時に正本へ更新すること."""
+    mocker.patch.object(settings_api, "prediction_snapshots_dir", tmp_path)
+    race_id = "202605010811"
+    race_dir = tmp_path / race_id
+    race_dir.mkdir(parents=True)
+    stale_payload = {
+        **_minimal_latest(
+            race_id=race_id,
+            prediction_version="pred_stale001",
+            generated_at="2026-05-10T12:00:00+09:00",
+        ).model_dump(),
+        "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+        "no_bet_reason_label": "現時点では優位性が弱いため",
+        "no_bet_reason_code_by_bet_type": {"win": "WIN_EV_BELOW_THRESHOLD"},
+        "no_bet_reason_label_by_bet_type": {"win": "単勝は優位性が弱いため"},
+    }
+    (race_dir / "pred_stale001.json").write_text(
+        __import__("json").dumps(stale_payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    loaded = read_prediction_snapshot(race_id=race_id, prediction_version="pred_stale001")
+    assert loaded is not None
+    assert loaded.no_bet_reason_label == "現時点では優位性が低いため"
+    assert loaded.no_bet_reason_label_by_bet_type == {"win": "単勝は優位性が低いため"}
 
 
 def test_list_sorted_newest_first(mocker: MockerFixture, tmp_path: Path) -> None:
@@ -129,3 +158,60 @@ def test_api_get_snapshots(mocker: MockerFixture, tmp_path: Path) -> None:
     assert len(body) == 1
     assert body[0]["prediction_version"] == "pred_api0001"
     assert body[0]["decision"] == "NO_BET"
+
+
+def test_delete_prediction_snapshot_removes_file(mocker: MockerFixture, tmp_path: Path) -> None:
+    """単一スナップショット削除で JSON が消えること."""
+    mocker.patch.object(settings_api, "prediction_snapshots_dir", tmp_path)
+    race_id = "202605010811"
+    write_prediction_snapshot(
+        _minimal_latest(
+            race_id=race_id,
+            prediction_version="pred_delete001",
+            generated_at="2026-05-10T11:00:00+09:00",
+        )
+    )
+    assert delete_prediction_snapshot(race_id=race_id, prediction_version="pred_delete001") is True
+    assert read_prediction_snapshot(race_id=race_id, prediction_version="pred_delete001") is None
+
+
+def test_delete_all_prediction_snapshots(mocker: MockerFixture, tmp_path: Path) -> None:
+    """一括削除ですべてのスナップショットが消えること."""
+    mocker.patch.object(settings_api, "prediction_snapshots_dir", tmp_path)
+    race_id = "202605010811"
+    write_prediction_snapshot(
+        _minimal_latest(
+            race_id=race_id,
+            prediction_version="pred_old1111",
+            generated_at="2026-05-10T10:00:00+09:00",
+        )
+    )
+    write_prediction_snapshot(
+        _minimal_latest(
+            race_id=race_id,
+            prediction_version="pred_new2222",
+            generated_at="2026-05-10T14:00:00+09:00",
+        )
+    )
+    deleted = delete_all_prediction_snapshots(race_id=race_id)
+    assert sorted(deleted) == ["pred_new2222", "pred_old1111"]
+    assert list_prediction_snapshots(race_id=race_id) == []
+
+
+def test_api_delete_prediction_snapshot(mocker: MockerFixture, tmp_path: Path) -> None:
+    """POST /prediction/{version}/delete が 200 を返すこと."""
+    mocker.patch.object(settings_api, "prediction_snapshots_dir", tmp_path)
+    race_id = "202605010811"
+    write_prediction_snapshot(
+        _minimal_latest(
+            race_id=race_id,
+            prediction_version="pred_api_del01",
+            generated_at="2026-05-10T11:00:00+09:00",
+        )
+    )
+    client = TestClient(app)
+    res = client.post(f"/api/races/{race_id}/prediction/pred_api_del01/delete")
+    assert res.status_code == 200
+    body = res.json()
+    assert body["deleted_count"] == 1
+    assert body["deleted_versions"] == ["pred_api_del01"]

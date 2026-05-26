@@ -6,12 +6,7 @@ import {
 import { formatJstTimestamp, formatYen } from "@/lib/format-utils";
 import type { PredictionSnapshotListItem } from "@/lib/types";
 
-const DECISION_LABELS: Record<PredictionSnapshotListItem["decision"], string> =
-  {
-    BET: "購入推奨",
-    NO_BET: "見送り",
-    ERROR: "エラー",
-  };
+import { getPredictionDecisionLabel } from "@/constants/prediction-decision-labels";
 
 const PURCHASE_STATUS_LABELS = {
   pending: "購入待ち",
@@ -40,22 +35,19 @@ export function formatPredictionTimelineChip(
   row: PredictionSnapshotListItem,
 ): string {
   const time = formatJstTimestamp(row.generated_at);
-  const decision = DECISION_LABELS[row.decision];
+  const decision = getPredictionDecisionLabel(row.decision);
   const strategy = strategyLabel(row);
   return `${time} · ${decision} · ${strategy}`;
 }
 
-/** 予測履歴の補助行（点数・金額・PLAY 確定状態） */
+/** 予測履歴の補助行（点数・金額・PLAY 確定状態）。見送り時も 0 点・0 円で 2 行固定 */
 export function formatPredictionTimelineMeta(
   row: PredictionSnapshotListItem,
 ): string {
-  const parts: string[] = [];
-  if (row.ticket_count > 0) {
-    parts.push(`${row.ticket_count} 点`);
-  }
-  if (row.total_recommended_bet > 0) {
-    parts.push(formatYen(row.total_recommended_bet));
-  }
+  const parts: string[] = [
+    `${row.ticket_count} 点`,
+    formatYen(row.total_recommended_bet),
+  ];
   if (row.purchase_status) {
     parts.push(PURCHASE_STATUS_LABELS[row.purchase_status]);
   }

@@ -1,10 +1,10 @@
-/** 予測 API `strategy_summary.strategy_name` の表示ラベル（operations-guide.md §5.0 正本） */
+/** 予測 API `strategy_summary.strategy_name` のユーザー向け表示ラベル */
 
 export const STRATEGY_NAME_LABELS: Record<string, string> = {
-  portfolio_opt_realtime: "リアルタイム ML",
-  portfolio_opt_pipeline: "パイプライン CSV",
-  portfolio_opt_fallback: "オッズ近似",
-  portfolio_opt_limited: "限定開放",
+  portfolio_opt_realtime: "リアルタイム予測",
+  portfolio_opt_pipeline: "保存データ予測",
+  portfolio_opt_fallback: "簡易予測",
+  portfolio_opt_limited: "試用予測",
 };
 
 export function getStrategyNameLabel(strategyName: string): string {

@@ -32,6 +32,38 @@ export const ROLLBACK_REASON_LABELS = {
   no_bet_status_ok: "見送り率正常",
 } as const;
 
+/**
+ * API `no_bet_reason_code` の表示ラベル正本。
+ * バックエンド: `src/vanguard/models/prediction.py` の `NO_BET_REASON_LABELS` と整合すること。
+ */
+export const NO_BET_REASON_LABELS = {
+  EV_BELOW_THRESHOLD: "現時点では優位性が低いため",
+  ODDS_UNAVAILABLE: "オッズを取得できなかったため",
+  EMPTY_ENTRIES: "出馬情報がないため",
+  WIN_EV_BELOW_THRESHOLD: "単勝は優位性が低いため",
+  SHOW_EV_BELOW_THRESHOLD: "複勝は優位性が低いため",
+  WIDE_EV_BELOW_THRESHOLD: "ワイドは優位性が低いため",
+  FRAME_QUINELLA_EV_BELOW_THRESHOLD: "枠連は優位性が低いため",
+  QUINELLA_EV_BELOW_THRESHOLD: "馬連は優位性が低いため",
+  EXACTA_EV_BELOW_THRESHOLD: "馬単は優位性が低いため",
+  TRIO_EV_BELOW_THRESHOLD: "三連複は優位性が低いため",
+  TRIFECTA_EV_BELOW_THRESHOLD: "三連単は優位性が低いため",
+  FALLBACK_CIRCUIT_OPEN: "フォールバック異常が継続しているため",
+  RACE_TYPE_SKIP: "対象外レースのため",
+  ALLOCATION_ZERO: "配分できないため",
+  DECISION_SCORE_BELOW_THRESHOLD: "判断スコアが不足しているため",
+  MIN_CONFIDENCE_GAP: "信頼度差が不足しているため",
+  DAILY_BUDGET_LIMIT: "日次予算上限に達したため",
+  NO_CANDIDATE: "購入候補がないため",
+  ODDS_DROP_SKIP: "オッズが急落したため",
+  ODDS_VOLATILITY_SKIP: "オッズ変動が大きいため",
+  FEATURE_MISSING_SKIP: "特徴量が欠損しているため",
+  SINGLE_RACE_PROFIT_GATE: "期待利益が不足しているため",
+  SINGLE_RACE_TICKET_GATE: "券種数条件を満たさないため",
+  SINGLE_RACE_P10_GATE: "下位利益条件を満たさないため",
+  SINGLE_RACE_CONCENTRATION_GATE: "集中度上限を超えるため",
+} as const;
+
 /** portfolio_simulator が race_decision CSV に記録する内部 reason コード */
 export const PORTFOLIO_NO_BET_REASON_LABELS = {
   min_race_ev: "期待値ゲート未達",
@@ -50,6 +82,7 @@ export const PORTFOLIO_NO_BET_REASON_LABELS = {
 
 export type GuardrailReasonKey = keyof typeof GUARDRAIL_REASON_LABELS;
 export type RollbackReasonKey = keyof typeof ROLLBACK_REASON_LABELS;
+export type NoBetReasonCode = keyof typeof NO_BET_REASON_LABELS;
 export type PortfolioNoBetReasonKey =
   keyof typeof PORTFOLIO_NO_BET_REASON_LABELS;
 
@@ -111,6 +144,17 @@ export function resolveRollbackReasonLabel(reason: string): string {
     return "券種別見送り率警戒";
   }
   return trimmed;
+}
+
+/** API `no_bet_reason_code` を UI ラベルに変換する (保存済み文言より優先) */
+export function resolveNoBetReasonLabel(
+  code: string | null | undefined,
+): string {
+  const trimmed = code?.trim() ?? "";
+  if (!trimmed) {
+    return "理由未設定";
+  }
+  return NO_BET_REASON_LABELS[trimmed as NoBetReasonCode] ?? trimmed;
 }
 
 /** portfolio 内部 reason を UI ラベルに変換する */

@@ -47,6 +47,11 @@ export type JobStatusResponse = JobStatusResponse200;
 export type LatestPredictionResponse = LatestPredictionResponse200;
 export type PredictionByVersionResponse = PredictionByVersionResponse200;
 export type PredictionSnapshotListItem = PredictionSnapshotsResponse200[number];
+export interface PredictionSnapshotDeleteResponse {
+  race_id: string;
+  deleted_count: number;
+  deleted_versions: string[];
+}
 export type PredictionEvaluationResponse = PredictionEvaluationResponse200;
 export type EvaluatePredictionRequest = Schemas["EvaluatePredictionRequest"];
 export type EvaluatePredictionRequestInput = Partial<EvaluatePredictionRequest>;
