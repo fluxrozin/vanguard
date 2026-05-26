@@ -38,6 +38,7 @@ services:
       - TZ=Asia/Tokyo
     volumes:
       - ./artifacts:/app/artifacts:ro
+      - ./configs:/app/configs:ro
       - ./var:/app/var
     restart: unless-stopped
 

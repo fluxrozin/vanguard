@@ -1729,15 +1729,17 @@ def load_params_from_toml(
                 data = tomllib.load(f)
     else:
         bpath = budget_profile_toml_path()
-        if use_default_budget_profile and not bpath.is_file():
-            msg = f"予算正本 TOML が必須である: {bpath} (use_default_budget_profile=True)。clone を確認する。"
+        has_budget = bpath.is_file()
+        has_override = runtime_override_path is not None and Path(runtime_override_path).is_file()
+        if not path.is_file():
+            msg = f"実験 TOML が無い: {path}"
             raise FileNotFoundError(msg)
-        if use_default_budget_profile and bpath.is_file() and path.is_file() and path.resolve() != bpath.resolve():
+        if use_default_budget_profile and path.resolve() != bpath.resolve() and (has_budget or has_override):
             with path.open("rb") as f:
                 experiment = tomllib.load(f)
             data = merge_experiment_with_effective_budget(
                 experiment,
-                budget_path=bpath,
+                budget_path=bpath if has_budget else None,
                 override_path=runtime_override_path,
             )
         else:

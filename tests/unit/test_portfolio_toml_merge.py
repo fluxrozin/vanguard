@@ -109,6 +109,26 @@ def test_prediction_service_loads_runtime_override(tmp_path: Path, monkeypatch: 
     assert params.max_bet_per_race == 2500
 
 
+def test_load_params_without_budget_profile_falls_back_to_experiment_only(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Docker 想定: 予算正本・override が無いときは実験 TOML のみ読む (旧挙動)."""
+    experiment_path = tmp_path / "best.toml"
+    experiment_path.write_text("w_win = 0.5\nw_show = 0.5\n", encoding="utf-8")
+    missing_budget = tmp_path / "missing_budget.toml"
+    monkeypatch.setattr(
+        "vanguard.analysis.portfolio_toml.budget_profile_toml_path",
+        lambda: missing_budget,
+    )
+
+    from vanguard.analysis.portfolio_simulator import load_params_from_toml
+
+    params = load_params_from_toml(experiment_path, use_default_budget_profile=True)
+    assert params.w_win == 0.5
+    assert params.max_bet_per_race == 2000
+
+
 def test_load_params_budget_profile_path_overrides_to_800() -> None:
     """``budget_profile_path`` で旧 800/21000 円プロファイルを取り込めること。"""
     b800 = Path("configs/portfolio/budget_profile_800_21000.toml")
