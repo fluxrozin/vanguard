@@ -672,6 +672,19 @@ def _compute_bet_amount(odds_adj: float, *, params: PortfolioParams, p_hit: floa
     return max(100, (base // 100) * 100)
 
 
+def _resolve_recommended_bet_unit(
+    odds_adj: float,
+    *,
+    params: PortfolioParams,
+    p_hit: float | None = None,
+) -> int | None:
+    """執行可能な購入額を返す. 100 円未満は None (portfolio_simulator の bet_amount>0 除外に相当)."""
+    amount = _compute_bet_amount(odds_adj, params=params, p_hit=p_hit)
+    if amount < _BET_UNIT_JPY:
+        return None
+    return amount
+
+
 def _parse_bool_env(name: str, *, default: bool = False) -> bool:
     value = os.getenv(name)
     if value is None:
@@ -1122,6 +1135,8 @@ def _select_tickets_with_risk_control(
         for c in type_candidates:
             if count >= effective_max:
                 break
+            if c.recommended_bet_unit < _BET_UNIT_JPY:
+                continue
             if spending + c.recommended_bet_unit > type_cap:
                 continue
             selected.append(c)
@@ -1283,27 +1298,52 @@ def _build_ticket_candidates(
     top_for_single = sorted_runners[:5]
     top_for_pair = sorted_runners[: max(params.wide_pair_topk, params.quinella_pair_topk)]
 
+    def append_candidate(
+        *,
+        bet_type: BetType,
+        horse_number: int,
+        horse_name: str,
+        confidence: float,
+        expected_return_index: float,
+        odds_adj: float,
+        reason: str,
+        p_hit: float | None = None,
+        horse_number_2: int | None = None,
+        horse_name_2: str | None = None,
+    ) -> None:
+        bet_unit = _resolve_recommended_bet_unit(odds_adj, params=params, p_hit=p_hit)
+        if bet_unit is None:
+            return
+        candidates.append(
+            PredictionTicket(
+                race_id=race_id,
+                horse_number=horse_number,
+                horse_name=horse_name,
+                horse_number_2=horse_number_2,
+                horse_name_2=horse_name_2,
+                bet_type=bet_type,
+                confidence=round(_clip(confidence, low=0.0, high=1.0), 4),
+                expected_return_index=round(expected_return_index, 4),
+                recommended_bet_unit=bet_unit,
+                reason=reason,
+            )
+        )
+
     for horse_number, horse_name, win_probability, win_odds, _pop in top_for_single:
         single_odds_factor, single_slippage_rate = resolve_runtime_for_odds(win_odds)
         corrected_win_odds = win_odds * single_odds_factor
         if params.min_odds_win <= corrected_win_odds <= params.max_odds_win:
             odds_adj = corrected_win_odds * (1.0 - single_slippage_rate)
             eri = win_probability * odds_adj
-            candidates.append(
-                PredictionTicket(
-                    race_id=race_id,
-                    horse_number=horse_number,
-                    horse_name=horse_name,
-                    bet_type="win",
-                    confidence=round(_clip(win_probability, low=0.0, high=1.0), 4),
-                    expected_return_index=round(eri, 4),
-                    recommended_bet_unit=_compute_bet_amount(
-                        odds_adj,
-                        params=params,
-                        p_hit=win_probability,
-                    ),
-                    reason=f"単勝EV={eri:.3f}(勝率x調整後オッズ)/{reason_suffix}",
-                )
+            append_candidate(
+                bet_type="win",
+                horse_number=horse_number,
+                horse_name=horse_name,
+                confidence=win_probability,
+                expected_return_index=eri,
+                odds_adj=odds_adj,
+                p_hit=win_probability,
+                reason=f"単勝EV={eri:.3f}(勝率x調整後オッズ)/{reason_suffix}",
             )
 
         show_odds_raw = _estimate_show_odds(win_odds, params=params) * single_odds_factor
@@ -1311,21 +1351,15 @@ def _build_ticket_candidates(
             show_probability = _estimate_show_probability(win_probability, params=params)
             show_odds_adj = show_odds_raw * (1.0 - single_slippage_rate)
             show_eri = show_probability * show_odds_adj
-            candidates.append(
-                PredictionTicket(
-                    race_id=race_id,
-                    horse_number=horse_number,
-                    horse_name=horse_name,
-                    bet_type="show",
-                    confidence=round(_clip(show_probability, low=0.0, high=1.0), 4),
-                    expected_return_index=round(show_eri, 4),
-                    recommended_bet_unit=_compute_bet_amount(
-                        show_odds_adj,
-                        params=params,
-                        p_hit=show_probability,
-                    ),
-                    reason=f"複勝EV={show_eri:.3f}(推定複勝確率x調整後オッズ)/{reason_suffix}",
-                )
+            append_candidate(
+                bet_type="show",
+                horse_number=horse_number,
+                horse_name=horse_name,
+                confidence=show_probability,
+                expected_return_index=show_eri,
+                odds_adj=show_odds_adj,
+                p_hit=show_probability,
+                reason=f"複勝EV={show_eri:.3f}(推定複勝確率x調整後オッズ)/{reason_suffix}",
             )
 
     for (hn_1, name_1, wp_1, odds_1, pop_1), (hn_2, name_2, wp_2, odds_2, pop_2) in combinations(top_for_pair, 2):
@@ -1346,23 +1380,17 @@ def _build_ticket_candidates(
         wide_odds_adj = wide_odds_raw * (1.0 - wide_slippage_rate)
         wide_eri = wide_probability * wide_odds_adj
         pair_label = f"{hn_1}-{hn_2}"
-        candidates.append(
-            PredictionTicket(
-                race_id=race_id,
-                horse_number=hn_1,
-                horse_name=name_1,
-                horse_number_2=hn_2,
-                horse_name_2=name_2,
-                bet_type="wide",
-                confidence=round(_clip(wide_probability, low=0.0, high=1.0), 4),
-                expected_return_index=round(wide_eri, 4),
-                recommended_bet_unit=_compute_bet_amount(
-                    wide_odds_adj,
-                    params=params,
-                    p_hit=wide_probability,
-                ),
-                reason=f"ワイド{pair_label} EV={wide_eri:.3f}(推定ペア確率x調整後オッズ)/{reason_suffix}",
-            )
+        append_candidate(
+            bet_type="wide",
+            horse_number=hn_1,
+            horse_name=name_1,
+            horse_number_2=hn_2,
+            horse_name_2=name_2,
+            confidence=wide_probability,
+            expected_return_index=wide_eri,
+            odds_adj=wide_odds_adj,
+            p_hit=wide_probability,
+            reason=f"ワイド{pair_label} EV={wide_eri:.3f}(推定ペア確率x調整後オッズ)/{reason_suffix}",
         )
 
     for (hn_1, name_1, wp_1, odds_1, _pop_1), (hn_2, name_2, wp_2, odds_2, _pop_2) in combinations(
@@ -1377,23 +1405,17 @@ def _build_ticket_candidates(
             quinella_probability = _estimate_quinella_pair_probability(wp_1, wp_2, params=params)
             quinella_odds_adj = quinella_odds_raw * (1.0 - quinella_slippage_rate)
             quinella_eri = quinella_probability * quinella_odds_adj
-            candidates.append(
-                PredictionTicket(
-                    race_id=race_id,
-                    horse_number=hn_1,
-                    horse_name=name_1,
-                    horse_number_2=hn_2,
-                    horse_name_2=name_2,
-                    bet_type="quinella",
-                    confidence=round(_clip(quinella_probability, low=0.0, high=1.0), 4),
-                    expected_return_index=round(quinella_eri, 4),
-                    recommended_bet_unit=_compute_bet_amount(
-                        quinella_odds_adj,
-                        params=params,
-                        p_hit=quinella_probability,
-                    ),
-                    reason=f"馬連{pair_label} EV={quinella_eri:.3f}(推定ペア確率x調整後オッズ)/{reason_suffix}",
-                )
+            append_candidate(
+                bet_type="quinella",
+                horse_number=hn_1,
+                horse_name=name_1,
+                horse_number_2=hn_2,
+                horse_name_2=name_2,
+                confidence=quinella_probability,
+                expected_return_index=quinella_eri,
+                odds_adj=quinella_odds_adj,
+                p_hit=quinella_probability,
+                reason=f"馬連{pair_label} EV={quinella_eri:.3f}(推定ペア確率x調整後オッズ)/{reason_suffix}",
             )
 
         exacta_odds_raw_pre = _estimate_exacta_odds(odds_1, odds_2, params=params)
@@ -1403,23 +1425,17 @@ def _build_ticket_candidates(
             exacta_probability = _estimate_exacta_pair_probability(wp_1, wp_2, params=params)
             exacta_odds_adj = exacta_odds_raw * (1.0 - exacta_slippage_rate)
             exacta_eri = exacta_probability * exacta_odds_adj
-            candidates.append(
-                PredictionTicket(
-                    race_id=race_id,
-                    horse_number=hn_1,
-                    horse_name=name_1,
-                    horse_number_2=hn_2,
-                    horse_name_2=name_2,
-                    bet_type="exacta",
-                    confidence=round(_clip(exacta_probability, low=0.0, high=1.0), 4),
-                    expected_return_index=round(exacta_eri, 4),
-                    recommended_bet_unit=_compute_bet_amount(
-                        exacta_odds_adj,
-                        params=params,
-                        p_hit=exacta_probability,
-                    ),
-                    reason=f"馬単{hn_1}->{hn_2} EV={exacta_eri:.3f}(推定順序確率x調整後オッズ)/{reason_suffix}",
-                )
+            append_candidate(
+                bet_type="exacta",
+                horse_number=hn_1,
+                horse_name=name_1,
+                horse_number_2=hn_2,
+                horse_name_2=name_2,
+                confidence=exacta_probability,
+                expected_return_index=exacta_eri,
+                odds_adj=exacta_odds_adj,
+                p_hit=exacta_probability,
+                reason=f"馬単{hn_1}->{hn_2} EV={exacta_eri:.3f}(推定順序確率x調整後オッズ)/{reason_suffix}",
             )
 
     return candidates

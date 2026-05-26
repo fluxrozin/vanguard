@@ -422,6 +422,32 @@ def test_build_ticket_candidates_applies_runtime_odds_factor() -> None:
     assert scaled_win.expected_return_index < base_win.expected_return_index
 
 
+def test_build_ticket_candidates_skips_sub_minimum_kelly_stake() -> None:
+    """fractional_kelly で 100 円未満の購入額候補は除外され ValidationError にならないこと."""
+    params = PortfolioParams(
+        staking_mode="fractional_kelly",
+        kelly_fraction=0.125,
+        kelly_bankroll=100_000,
+    )
+    runners = [(1, "A", 0.02, 8.0, 5.0)]
+    candidates = prediction_service._build_ticket_candidates(
+        race_id="202605010803",
+        runners=runners,
+        reason_suffix="test",
+        params=params,
+    )
+    assert candidates == []
+    params_fixed = PortfolioParams(staking_mode="fixed", fixed_bet_amount=1500)
+    fixed_candidates = prediction_service._build_ticket_candidates(
+        race_id="202605010803",
+        runners=runners,
+        reason_suffix="test",
+        params=params_fixed,
+    )
+    assert fixed_candidates
+    assert all(ticket.recommended_bet_unit >= 100 for ticket in fixed_candidates)
+
+
 def test_build_ticket_candidates_applies_runtime_odds_band_profile() -> None:
     """分前バケット+オッズ帯の係数が候補生成に反映されること."""
     params = PortfolioParams()
