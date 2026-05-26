@@ -7,7 +7,7 @@ Plan §5.17 Stage 3 / runbook §17 Stage 3 に基づく **内部試用**の着�
 ## 前提
 
 - [x] Stage 2 frontend PR が `main` にマージ済 — **PR #4** @ `26ec025`（2026-05-26）
-- [ ] `docker compose up` で Web UI が起動可能
+- [x] `docker compose up` で Web UI が起動可能 — **2026-05-26 確認**: `DOCKER_BUILDKIT=0 docker compose up api frontend -d`（`.dockerignore` 追加後）。`127.0.0.1:8000`（API）・`127.0.0.1:3000/v2/pro`（Frontend）とも 200
 - [x] Stage 1 API（session_mode / play sessions / mutation preview）が稼働 — PR #3 マージ済
 
 **UX 仕様追補（2026-05-26）**: [`doctrine_integration_P17_mode_ux_pro_default_20260526.md`](doctrine_integration_P17_mode_ux_pro_default_20260526.md) — 起動は本格既定・遊びは例外導線（`webui-guide.md` §9.2.1）。§9.2.1 実装 follow-up 完了後、下表のルート期待値を更新すること。
@@ -35,13 +35,15 @@ Plan §5.17 Stage 3 / runbook §17 Stage 3 に基づく **内部試用**の着�
 | 5   | PLAY 設定が読み取り専用系として表示される                             | `/v2/play/settings`                 |
 | 6   | PRO/PLAY 統計分離（PLAY が週次集計に混入しない）をコード上確認済      | `mvp_weekly_summary.py` + unit test |
 
-- [x] 自動テスト（試用前）: `uv run pytest tests/unit/test_play_session_isolation.py -v` — 2026-05-26
+- [x] 自動テスト（試用前）: `uv run pytest tests/unit/services/test_play_session_isolation.py -v` — 2026-05-26
 - [x] 自動テスト（試用前）: `uv run task quality:frontend` — 2026-05-26
+- [x] **試用着手（2026-05-26）**: Docker フルスタック — [P17_ux_review_20260526.md](P17_ux_review_20260526.md)
+- [x] **試用完了（2026-05-26）**: 運用者確認 — 問題なし。UX 採用判定 **PASS**。Stage 4 着手可 — 同上 ux review
 
 ## 試用完了後の証跡
 
-- `docs/analysis/evidence/P17_ux_review_<yyyymmdd>.md` に Vol.V §06-a 4 論点・Vol.VI §04 影響プレビュー・§06–§08 PRO/PLAY 規律の UI レビュー結果を記録する
-- 改善要望があれば Stage 2 へ差し戻し（W13 まで未完了なら Plan §10 #18 合議）
+- [x] [`P17_ux_review_20260526.md`](P17_ux_review_20260526.md) — Vol.V §06-a / Vol.VI §04 / §06–§08 レビュー完了
+- [x] Stage 2 への差し戻し: **不要**
 
 ## DB プローブ（参考・2026-05-26 再確認）
 
