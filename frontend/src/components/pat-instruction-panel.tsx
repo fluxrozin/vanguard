@@ -43,8 +43,8 @@ export function PatInstructionPanel({
     <div
       className={
         isReference
-          ? "-mx-4 border-y border-amber-200 bg-amber-50/60 p-3 md:mx-0 md:rounded-md md:border"
-          : "-mx-4 border-y-2 border-emerald-200 bg-emerald-50/80 p-3 md:mx-0 md:rounded-md md:border-2"
+          ? "w-full border-y border-amber-200 bg-amber-50/60 p-3 md:rounded-md md:border"
+          : "w-full border-y-2 border-emerald-200 bg-emerald-50/80 p-3 md:rounded-md md:border-2"
       }
     >
       {race != null ? (
@@ -76,7 +76,7 @@ export function PatInstructionPanel({
           {headingMobile}
         </p>
       </div>
-      <div className="space-y-2 font-mono">
+      <div className="font-numeric space-y-2">
         {lines.map((line) => (
           <div
             key={line.key}
@@ -101,7 +101,7 @@ export function PatInstructionPanel({
         <span className="text-muted-foreground text-xs font-medium">
           合計購入金額（推奨投資の合計）
         </span>
-        <span className="text-foreground font-mono text-sm font-semibold tabular-nums">
+        <span className="text-foreground font-numeric text-sm font-semibold tabular-nums">
           {formatYen(totalRecommendedJpy)}
         </span>
       </div>

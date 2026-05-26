@@ -319,6 +319,80 @@ export function formatRaceDisplayName(race: {
 }
 
 /**
+ * レース詳細 sticky ヘッダ 1 行目: 日付（曜・JST）。
+ * 例: `2026年5月26日(月)`
+ */
+export function formatRaceHeaderDate(raceDate: string): string {
+  const dateStr = (raceDate ?? "").trim();
+  if (!dateStr) return "--";
+  const instant = new Date(`${dateStr}T12:00:00+09:00`);
+  if (Number.isNaN(instant.getTime())) return dateStr;
+  const dateFmt = new Intl.DateTimeFormat("ja-JP", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+  const weekdayFmt = new Intl.DateTimeFormat("ja-JP", {
+    timeZone: "Asia/Tokyo",
+    weekday: "narrow",
+  });
+  return `${dateFmt.format(instant)}(${weekdayFmt.format(instant)})`;
+}
+
+/**
+ * レース詳細 sticky ヘッダ 1 行目: 発走時刻ラベル。
+ * 例: `15:40 発走`
+ */
+export function formatRaceStartTimeLabel(startTime: string): string {
+  const timeRaw = (startTime ?? "").trim();
+  if (!timeRaw || timeRaw === "--:--") return "--";
+  const timeShort = /^\d{1,2}:\d{2}/.test(timeRaw)
+    ? timeRaw.slice(0, 5)
+    : timeRaw;
+  return `${timeShort} 発走`;
+}
+
+/**
+ * レース詳細 sticky ヘッダ 1 行目: 開催回・競馬場・日目。
+ * 例: `2回 東京 10日目`（回/日目が欠けるときは競馬場名のみ）
+ */
+export function formatRaceMeetingDayLabel(
+  race: Pick<RaceDetail, "course_name" | "round_number" | "day_number">,
+): string {
+  const course = race.course_name?.trim() || "--";
+  const roundNum = race.round_number;
+  const dayNum = race.day_number;
+  const hasMeeting =
+    roundNum != null &&
+    dayNum != null &&
+    Number.isFinite(roundNum) &&
+    Number.isFinite(dayNum) &&
+    roundNum > 0 &&
+    dayNum > 0;
+  if (hasMeeting) {
+    return `${roundNum}回 ${course} ${dayNum}日目`;
+  }
+  return course;
+}
+
+/** sticky ヘッダ 1 行目: 日時 + 開催表記（モバイルまで表示する部分） */
+export function formatRaceStickyHeaderMetaBase(race: RaceDetail): string {
+  const date = formatRaceHeaderDate(race.race_date);
+  const time = formatRaceStartTimeLabel(race.start_time);
+  const meeting = formatRaceMeetingDayLabel(race);
+  return `${date} ${time}\u3000${meeting}`;
+}
+
+/** sticky ヘッダ 1 行目: 天候以降（md 以上で表示） */
+export function formatRaceStickyHeaderMetaTail(race: RaceDetail): string {
+  const weather = race.weather?.trim() || "--";
+  const track = race.track_condition?.trim() || "--";
+  const count = race.starter_count > 0 ? `${race.starter_count}頭` : "--";
+  return `\u3000${weather}\u3000${track}\u3000${count}`;
+}
+
+/**
  * PAT パネル見出し用: 日付（曜・JST）・発走時刻・開催表記・R。
  * round_number / day_number が両方あるときは「3回中山3日 3R」形式とする。
  * レース名は {@link formatRaceDisplayName} で別行に出す（重複を避けるため本行には含めない）。

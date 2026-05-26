@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { V2AutoHaltCard } from "@/components/v2/v2-auto-halt-card";
@@ -22,7 +21,6 @@ import {
   type WeeklyProgressSummary,
   type WeeklyRecentActionRow,
 } from "@/lib/api-client";
-import { PlayModeStartDialog } from "@/components/v2/play-mode-start-dialog";
 import {
   parseAutoHaltFromLatest,
   parseHitRateContextFromLatest,
@@ -58,12 +56,12 @@ interface KpiTileProps {
 
 function KpiTile({ label, value, hint }: KpiTileProps) {
   return (
-    <Card>
+    <Card variant="edge">
       <CardHeader className="pb-2">
         <CardDescription>{label}</CardDescription>
       </CardHeader>
       <CardContent>
-        <p className="text-vg-pro-primary font-mono text-3xl font-semibold tabular-nums">
+        <p className="text-vg-pro-primary font-numeric text-3xl font-semibold tabular-nums">
           {value}
         </p>
         {hint ? (
@@ -185,7 +183,7 @@ export default function V2ProDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 px-4 md:px-0">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight">本格ホーム</h1>
           <p className="text-muted-foreground text-sm">
@@ -196,7 +194,7 @@ export default function V2ProDashboardPage() {
       </div>
 
       {error && (
-        <Card className="border-destructive">
+        <Card variant="edge" className="border-destructive">
           <CardContent className="pt-6">
             <p className="text-destructive text-sm">{error}</p>
             <Button
@@ -212,7 +210,7 @@ export default function V2ProDashboardPage() {
       )}
 
       {/* Stage 3b §5.2: 3 列 KPI グリッド (PC)。モバイルは縦積み */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-0 md:grid-cols-3 md:gap-6">
         <KpiTile
           label="累積 n_bets"
           value={formatCount(progress?.cg1_cumulative_n_bets)}
@@ -237,12 +235,12 @@ export default function V2ProDashboardPage() {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-0 md:grid-cols-2 md:gap-6 lg:grid-cols-2">
         <V2AutoHaltCard snapshot={autoHalt} />
         <V2HitRateContextCard snapshot={hitRateContext} />
       </div>
 
-      <Card>
+      <Card variant="edge">
         <CardHeader>
           <CardTitle>週次サマリ（CG-1）</CardTitle>
           <CardDescription>
@@ -251,21 +249,21 @@ export default function V2ProDashboardPage() {
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
           {progress?.generated_at && (
-            <p className="text-muted-foreground font-mono text-xs tabular-nums">
+            <p className="text-muted-foreground font-numeric text-xs tabular-nums">
               更新: {progress.generated_at}
             </p>
           )}
         </CardContent>
       </Card>
 
-      <Card>
+      <Card variant="edge">
         <CardHeader>
           <CardTitle>直近週の推奨アクション</CardTitle>
         </CardHeader>
         <CardContent className="text-sm">
           {recentRow ? (
             <p>
-              <span className="font-mono tabular-nums">
+              <span className="font-numeric tabular-nums">
                 {recentRow.week_label ?? "—"}
               </span>
               : {recentRow.action ?? "—"}
@@ -274,21 +272,6 @@ export default function V2ProDashboardPage() {
           ) : (
             <p className="text-muted-foreground">データなし</p>
           )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>導線</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          <Button variant="pro" size="sm" asChild>
-            <Link href="/v2/pro/races">レース一覧</Link>
-          </Button>
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/v2/pro/settings">設定</Link>
-          </Button>
-          <PlayModeStartDialog />
         </CardContent>
       </Card>
     </div>

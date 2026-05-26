@@ -20,13 +20,12 @@ export default function V2ProRacesPage() {
         title="レース一覧"
         description="予測したいレースを選ぶ。"
         sessionMode="pro"
-        vessel="pro"
         buildRaceHref={(raceId, date, courseCd) => {
           const p = new URLSearchParams({ date, course: courseCd });
           return `/v2/pro/race/${raceId}?${p.toString()}`;
         }}
       />
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 px-4 md:px-0">
         <Button variant="outline" size="sm" asChild>
           <Link href="/v2/pro">ホームへ</Link>
         </Button>

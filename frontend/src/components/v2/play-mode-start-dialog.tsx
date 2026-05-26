@@ -15,11 +15,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { startPlaySession } from "@/lib/api-client";
 import { declarePlaySession } from "@/lib/v2-session";
+import { V2_PLAY_HOME_PATH } from "@/lib/v2-route-guards";
+import { cn } from "@/lib/utils";
 
 type PlayModeStartDialogProps = {
   triggerLabel?: string;
   triggerVariant?: "default" | "outline" | "secondary" | "ghost";
   triggerSize?: "default" | "sm" | "lg";
+  triggerClassName?: string;
 };
 
 /** 本格画面から遊びモードを開始する（予算入力 + 確認）。 */
@@ -27,6 +30,7 @@ export function PlayModeStartDialog({
   triggerLabel = "遊びモードで試す",
   triggerVariant = "outline",
   triggerSize = "sm",
+  triggerClassName,
 }: PlayModeStartDialogProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -53,7 +57,7 @@ export function PlayModeStartDialog({
       .then((record) => {
         declarePlaySession(record.session_id);
         setOpen(false);
-        router.push("/v2/play");
+        router.push(V2_PLAY_HOME_PATH);
       })
       .catch(() => {
         setPlayError("開始に失敗しました。時間をおいて再度お試しください");
@@ -66,7 +70,11 @@ export function PlayModeStartDialog({
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogTrigger asChild>
-        <Button variant={triggerVariant} size={triggerSize}>
+        <Button
+          variant={triggerVariant}
+          size={triggerSize}
+          className={cn(triggerClassName)}
+        >
           {triggerLabel}
         </Button>
       </AlertDialogTrigger>
@@ -90,7 +98,7 @@ export function PlayModeStartDialog({
                   step={100}
                   value={playBudget}
                   onChange={(e) => setPlayBudget(e.target.value)}
-                  className="border-input bg-background w-full rounded-md border px-3 py-2 font-mono tabular-nums"
+                  className="border-input bg-background font-numeric w-full rounded-md border px-3 py-2 tabular-nums"
                 />
               </label>
               {playError && (

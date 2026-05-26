@@ -132,57 +132,65 @@ export function RaceList({
               {sortedActiveRaces.map((race) => {
                 const hasGradeBadge = Boolean(race.grade?.trim());
                 const isNextRace = race.race_id === nextRaceId;
+                const raceHref = `/race/${race.race_id}?date=${date}&course=${activeCourseCd}`;
                 return (
                   <TableRow
                     key={race.race_id}
                     className={cn(
-                      "border-b transition-colors",
+                      "border-b",
                       isNextRace
-                        ? // 番号バッジの黄土(amber)と同系の淡色
-                          "bg-amber-50/90 hover:bg-amber-100 dark:bg-amber-950/35 dark:hover:bg-amber-950/50"
+                        ? "bg-amber-50/90 dark:bg-amber-950/35"
                         : hasGradeBadge
-                          ? // G バッジ(赤/青/緑)と喧嘩しにくい淡い黄 + 青/赤番号とも併せやすい彩度低め
-                            "bg-yellow-50/95 hover:bg-yellow-100 dark:bg-yellow-950/30 dark:hover:bg-yellow-950/45"
-                          : "hover:bg-muted/50 data-[state=selected]:bg-muted",
+                          ? "bg-yellow-50/95 dark:bg-yellow-950/30"
+                          : undefined,
                     )}
                   >
-                    <TableCell className="text-center">
-                      <div
-                        className={cn(
-                          "mx-auto",
-                          raceNumberBadgeClassName(
-                            isNextRace,
-                            race.data_division,
-                          ),
-                        )}
-                      >
-                        {race.race_number}R
-                      </div>
-                    </TableCell>
-                    <TableCell>
+                    <TableCell colSpan={2} className="p-0">
                       <Link
-                        href={`/race/${race.race_id}?date=${date}&course=${activeCourseCd}`}
-                        className="block space-y-1"
+                        href={raceHref}
+                        className={cn(
+                          "flex w-full items-center transition-colors hover:no-underline",
+                          isNextRace
+                            ? "hover:bg-amber-100 dark:hover:bg-amber-950/50"
+                            : hasGradeBadge
+                              ? "hover:bg-yellow-100 dark:hover:bg-yellow-950/45"
+                              : "hover:bg-muted/50",
+                        )}
+                        aria-label={`${race.race_number}R ${formatRaceDisplayName(race)}の出馬表`}
                       >
-                        <div className="flex items-center gap-2">
-                          <span className="font-medium">
-                            {formatRaceDisplayName(race)}
+                        <span className="flex shrink-0 justify-center px-2 py-2">
+                          <span
+                            className={cn(
+                              raceNumberBadgeClassName(
+                                isNextRace,
+                                race.data_division,
+                              ),
+                            )}
+                          >
+                            {race.race_number}R
                           </span>
-                          {hasGradeBadge && (
-                            <Badge
-                              className={
-                                gradeColors[race.grade.trim()] ??
-                                "bg-gray-500 text-white"
-                              }
-                            >
-                              {race.grade.trim()}
-                            </Badge>
-                          )}
-                        </div>
-                        <p className="text-muted-foreground text-xs">
-                          {race.start_time} 発走 / {race.track_type}
-                          {race.distance}m / {race.starter_count}頭
-                        </p>
+                        </span>
+                        <span className="min-w-0 flex-1 space-y-1 px-2 py-2">
+                          <span className="flex items-center gap-2">
+                            <span className="font-medium">
+                              {formatRaceDisplayName(race)}
+                            </span>
+                            {hasGradeBadge && (
+                              <Badge
+                                className={
+                                  gradeColors[race.grade.trim()] ??
+                                  "bg-gray-500 text-white"
+                                }
+                              >
+                                {race.grade.trim()}
+                              </Badge>
+                            )}
+                          </span>
+                          <span className="text-muted-foreground block text-xs">
+                            {race.start_time} 発走 / {race.track_type}
+                            {race.distance}m / {race.starter_count}頭
+                          </span>
+                        </span>
                       </Link>
                     </TableCell>
                   </TableRow>

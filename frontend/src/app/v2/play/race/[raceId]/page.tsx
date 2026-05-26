@@ -4,31 +4,27 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, Wallet } from "lucide-react";
 import { PlayRaceStanceField } from "@/components/v2/play-race-stance-field";
 import { PredictionTimelinePanel } from "@/components/v2/prediction-timeline-panel";
-import { RaceNumberBadge } from "@/components/v2/race-number-badge";
 import { V2PredictionResult } from "@/components/v2/v2-prediction-result";
 import { V2RaceDetailLayout } from "@/components/v2/v2-race-detail-layout";
-import { Badge } from "@/components/ui/badge";
+import { V2RaceStickyHeader } from "@/components/v2/v2-race-sticky-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RaceCardTable } from "@/components/race-card-table";
-import { fetchRacesByDate } from "@/lib/api-client";
-import type { RaceSummary } from "@/lib/types";
+import { useV2RacePredict } from "@/lib/use-v2-race-predict";
+import { useV2PlaySession } from "@/lib/v2-play-session-context";
+import { useV2RaceSiblingNav } from "@/lib/use-v2-race-sibling-nav";
 import {
-  usePlaySessionRecord,
-  useV2RacePredict,
-} from "@/lib/use-v2-race-predict";
-import { redirectUnlessPlaySession } from "@/lib/v2-route-guards";
+  redirectUnlessPlaySession,
+  returnToProHome,
+} from "@/lib/v2-route-guards";
 import { useV2Session } from "@/lib/use-v2-session";
 import {
   formatJstTimestamp,
   formatDataVersionTimestamp,
-  formatLastUpdatedText,
   formatYen,
-  gradeColors,
 } from "@/lib/format-utils";
 import type { PlayRaceDecision } from "@/lib/types";
 import type { PlayRaceStanceUiKey } from "@/constants/play-race-stance";
@@ -43,32 +39,9 @@ function V2PlayRaceDetailContent() {
   const predictionVersionFromUrl = searchParams.get("pv");
   const session = useV2Session();
   const playSessionId = session?.playSessionId;
+
   const [playRaceStance, setPlayRaceStance] =
     useState<PlayRaceStanceUiKey>("normal");
-  const [sameDayRaces, setSameDayRaces] = useState<RaceSummary[]>([]);
-
-  useEffect(() => {
-    if (!backDate) return;
-    let cancelled = false;
-    void fetchRacesByDate(backDate)
-      .then((rows) => {
-        if (!cancelled) setSameDayRaces(rows);
-      })
-      .catch(() => {
-        if (!cancelled) setSameDayRaces([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [backDate]);
-
-  const backHref = (() => {
-    const p = new URLSearchParams();
-    if (backDate) p.set("date", backDate);
-    if (backCourse) p.set("course", backCourse);
-    const query = p.toString();
-    return query ? `/v2/play/races?${query}` : "/v2/play/races";
-  })();
 
   useEffect(() => {
     redirectUnlessPlaySession(router);
@@ -79,13 +52,7 @@ function V2PlayRaceDetailContent() {
     remaining,
     loading: sessionLoading,
     reload: reloadSession,
-  } = usePlaySessionRecord(playSessionId);
-
-  useEffect(() => {
-    if (remaining != null && remaining <= 0) {
-      router.replace("/v2/play");
-    }
-  }, [remaining, router]);
+  } = useV2PlaySession();
 
   const predictRequest = useMemo(
     () => ({
@@ -127,6 +94,15 @@ function V2PlayRaceDetailContent() {
     onSnapshotsMutated: reloadSession,
   });
 
+  const { prevRace, nextRace, buildSiblingHref, isCurrentNextRace } =
+    useV2RaceSiblingNav({
+      raceId,
+      backDate,
+      backCourse,
+      raceBasePath: "/v2/play/race",
+      raceDate: race?.race_date,
+    });
+
   const raceDecision: PlayRaceDecision | undefined =
     playRecord?.race_decisions?.[raceId];
   const isRaceResolved =
@@ -156,169 +132,55 @@ function V2PlayRaceDetailContent() {
   }
 
   if (remaining != null && remaining <= 0) {
+    const racesHref =
+      backDate && backCourse
+        ? `/v2/play/races?date=${encodeURIComponent(backDate)}&course=${encodeURIComponent(backCourse)}`
+        : "/v2/play/races";
+
     return (
-      <div className="space-y-4">
+      <div className="space-y-4 px-4 md:px-0">
         <p className="text-sm font-medium text-amber-700">
-          予算を使い切った。残額画面へ戻る。
+          予算を使い切った。レース選択はできない。
         </p>
-        <Button variant="outline" size="sm" asChild>
-          <Link href="/v2/play">残額を確認</Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" asChild>
+            <Link href={racesHref}>レース選択へ</Link>
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => returnToProHome(router)}
+          >
+            本格運用に戻る
+          </Button>
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="space-y-4">
-        <Link href={backHref}>
-          <Button variant="ghost" size="sm">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            レース一覧に戻る
-          </Button>
-        </Link>
-        <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-lg border p-4 text-sm">
-          {error}
-        </div>
+      <div className="border-destructive/50 bg-destructive/10 text-destructive w-full border-y px-4 py-4 text-sm md:rounded-lg md:border md:px-6">
+        {error}
       </div>
     );
   }
 
   if (!race) return null;
 
-  // Stage 3b §5.3: 同日同 course の前後レース raceId を計算 (◀R / R▶ ナビ用)
-  const currentSummary = sameDayRaces.find((r) => r.race_id === race.race_id);
-  const sameCourseRaces = currentSummary
-    ? sameDayRaces.filter((r) => r.course_cd === currentSummary.course_cd)
-    : [];
-  const sortedSameCourse = [...sameCourseRaces].sort(
-    (a, b) => a.race_number - b.race_number,
-  );
-  const currentIdx = sortedSameCourse.findIndex(
-    (r) => r.race_id === race.race_id,
-  );
-  const prevRace = currentIdx > 0 ? sortedSameCourse[currentIdx - 1] : null;
-  const nextRace =
-    currentIdx >= 0 && currentIdx < sortedSameCourse.length - 1
-      ? sortedSameCourse[currentIdx + 1]
-      : null;
-  const buildSiblingHref = (raceIdToGo: string): string => {
-    const p = new URLSearchParams();
-    if (backDate) p.set("date", backDate);
-    if (backCourse) p.set("course", backCourse);
-    const query = p.toString();
-    return query
-      ? `/v2/play/race/${raceIdToGo}?${query}`
-      : `/v2/play/race/${raceIdToGo}`;
-  };
-
   return (
     <V2RaceDetailLayout
-      toolbar={
-        <div className="space-y-2">
-          {/* Stage 3b §5.3: 残額バナーを上部 sticky で常時表示 (コーラル subtle bg) */}
-          {remaining != null && (
-            <div className="bg-vg-play-subtle-bg border-vg-play-primary/30 sticky top-16 z-30 -mx-4 flex items-center justify-between gap-3 border-y px-4 py-2 md:mx-0 md:rounded-md md:border">
-              <span className="flex items-center gap-2 text-xs font-medium text-neutral-900">
-                <Wallet
-                  aria-hidden="true"
-                  className="text-vg-play-accent size-4"
-                />
-                残額
-              </span>
-              <span className="text-vg-play-accent font-mono text-lg font-semibold tabular-nums">
-                {remaining.toLocaleString("ja-JP")} 円
-              </span>
-            </div>
-          )}
-          <Link href={backHref} className="inline-block">
-            <Button variant="ghost" size="sm">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              レース一覧に戻る
-            </Button>
-          </Link>
-        </div>
-      }
       raceHeader={
-        <Card className="border-vg-play-primary/30">
-          <CardHeader>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <CardTitle className="flex flex-wrap items-center gap-3">
-                <RaceNumberBadge
-                  vessel="play"
-                  size="lg"
-                  label={race.race_number}
-                />
-                <span className="text-xl font-semibold">{race.race_name}</span>
-                {race.grade && (
-                  <Badge
-                    className={
-                      gradeColors[race.grade] ?? "bg-gray-500 text-white"
-                    }
-                  >
-                    {race.grade}
-                  </Badge>
-                )}
-              </CardTitle>
-              <div className="flex items-center gap-1.5">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  asChild
-                  disabled={!prevRace}
-                  aria-label="前のレース"
-                >
-                  {prevRace ? (
-                    <Link href={buildSiblingHref(prevRace.race_id)}>
-                      <ArrowLeft className="size-4" />
-                      <span className="font-mono tabular-nums">
-                        {prevRace.race_number}R
-                      </span>
-                    </Link>
-                  ) : (
-                    <span aria-disabled="true" className="opacity-40">
-                      <ArrowLeft className="size-4" />
-                      <span>前</span>
-                    </span>
-                  )}
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  asChild
-                  disabled={!nextRace}
-                  aria-label="次のレース"
-                >
-                  {nextRace ? (
-                    <Link href={buildSiblingHref(nextRace.race_id)}>
-                      <span className="font-mono tabular-nums">
-                        {nextRace.race_number}R
-                      </span>
-                      <ArrowRight className="size-4" />
-                    </Link>
-                  ) : (
-                    <span aria-disabled="true" className="opacity-40">
-                      <span>次</span>
-                      <ArrowRight className="size-4" />
-                    </span>
-                  )}
-                </Button>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            <span>{race.course_name}</span>
-            <span className="font-mono tabular-nums">
-              {race.track_type}
-              {race.distance}m
-            </span>
-            <span className="font-mono tabular-nums">
-              {race.starter_count}頭
-            </span>
-            <span className="font-mono tabular-nums">{race.race_date}</span>
-            <span>最終更新: {formatLastUpdatedText(race)}</span>
-          </CardContent>
-        </Card>
+        <V2RaceStickyHeader
+          race={race}
+          vessel="play"
+          prevRace={prevRace}
+          nextRace={nextRace}
+          buildSiblingHref={buildSiblingHref}
+          isNextRace={isCurrentNextRace}
+          dataDivision={race.data_division}
+        />
       }
       entryTable={<RaceCardTable entries={race.entries} />}
       predictionPanel={
@@ -347,7 +209,6 @@ function V2PlayRaceDetailContent() {
             >
               <V2PredictionResult
                 prediction={prediction}
-                race={race}
                 playPurchase={
                   showPurchasePanel && playSessionId
                     ? {
@@ -380,7 +241,7 @@ function V2PlayRaceDetailContent() {
             </div>
           )}
 
-          <Card>
+          <Card variant="edge">
             <CardHeader className="pb-3">
               <CardTitle className="text-base">予測実行</CardTitle>
             </CardHeader>

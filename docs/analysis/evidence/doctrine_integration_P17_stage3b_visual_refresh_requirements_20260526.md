@@ -1,14 +1,15 @@
-# Doctrine Integration P17 Stage 3b — `/v2/*` ビジュアルリフレッシュ要件書 v1.0 — 2026-05-26
+# Doctrine Integration P17 Stage 3b — `/v2/*` ビジュアルリフレッシュ要件書 v1.1 — 2026-05-26
 
 **正本**: [`webui-guide.md`](../../spec/webui-guide.md) §9.8（特に §9.8.8 / §9.8.9）
 
-| 項目                 | 値                                                                                                                              |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Status               | **v1.0**（実装 PR ① 着手前の正本）                                                                                              |
-| 確定日               | **2026-05-26**                                                                                                                  |
-| coordinator レビュー | **完了**（A〜E 一括方針合議で確定）                                                                                             |
-| 次工程               | **実装 PR ①**（デザイントークン + `globals.css` + edge-to-edge ユーティリティ）                                                 |
-| 差分起源 (v0.1→v1.0) | PRO/PLAY HEX 確定（§3.1.1a）+ C/D 技術調査結果取り込み（§3.2 / §3.5 / §6.1）+ §13・§14 新設（実装 PR 着手前準備事項・品質基盤） |
+| 項目                 | 値                                                                                                                     |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Status               | **v1.1**（PR ①〜④ 実装完了 + 試用中フォローアップ反映）                                                                |
+| 確定日               | **2026-05-26**                                                                                                         |
+| coordinator レビュー | **完了**（A〜E 一括方針合議で確定）                                                                                    |
+| 次工程               | **マージ + Stage 4 ルート昇格**（checklist §5.14）                                                                     |
+| 差分起源 (v1.0→v1.1) | 実装記録（§15）+ edge-to-edge route group 分離 + `RaceCardTable` 枠列+馬番列（枠列のみ枠色背景・PC/モバイル共通）を正本化 |
+| 実装 evidence        | [`doctrine_integration_P17_stage3b_frontend_20260526.md`](./doctrine_integration_P17_stage3b_frontend_20260526.md)     |
 
 **位置づけ**: 本書は §9.8（Frozen supplement）を**ビジュアル設計レベルで詳細化**する正本要件書である。`webui-guide.md` の §9.8.1–§9.8.7 と矛盾を持ち込まず、§9.8.8（デザイントークン）・§9.8.9（コンポーネント別ビジュアル仕様）の正本詳細を構成する。
 
@@ -22,6 +23,7 @@
 
 - v3.0 ビジュアル方針: [`doctrine_integration_P17_visual_design_policy_20260526.md`](./doctrine_integration_P17_visual_design_policy_20260526.md)
 - Stage 2 Frontend 実装記録: [`doctrine_integration_P17_stage2_frontend_20260526.md`](./doctrine_integration_P17_stage2_frontend_20260526.md)
+- **Stage 3b Frontend 実装記録**: [`doctrine_integration_P17_stage3b_frontend_20260526.md`](./doctrine_integration_P17_stage3b_frontend_20260526.md)
 
 ---
 
@@ -194,20 +196,27 @@ PLAY primary `#f97316` (`orange-500`) は**黒文字運用を必須**とする�
 
 #### 3.1.4 JRA 標準枠番 8 色（正本）
 
-`RaceCardTable` の馬番セルに適用する。実装は `frontend/src/components/race-card-table.tsx` の `bracketFrameCellClass` に既存である（Stage 2 で実装済）。本書ではそれを**正本値として固定**する。
+`RaceCardTable` の**「枠」列セル**に適用する。実装は `frontend/src/components/race-card-table.tsx` の `bracketFrameCellClass` を正本とする。
 
-| 枠番 | 背景 HEX  | Tailwind        | 文字 HEX  | Tailwind           | 備考                                         |
-| ---- | --------- | --------------- | --------- | ------------------ | -------------------------------------------- |
-| 1    | `#ffffff` | `bg-white`      | `#0a0a0a` | `text-neutral-950` | 1px gray-300 border 必須（背景紙色との区別） |
-| 2    | `#000000` | `bg-black`      | `#ffffff` | `text-white`       | —                                            |
-| 3    | `#ef4444` | `bg-red-500`    | `#ffffff` | `text-white`       | netkeiba 純粋赤 `#e60012` は採用しない       |
-| 4    | `#3b82f6` | `bg-blue-500`   | `#ffffff` | `text-white`       | PRO `primary` (`#1e3a8a`) より明るい青を採用 |
-| 5    | `#facc15` | `bg-yellow-400` | `#0a0a0a` | `text-neutral-950` | コントラスト確保のため黒文字                 |
-| 6    | `#22c55e` | `bg-green-500`  | `#0a0a0a` | `text-neutral-950` | Stage 2 既存実装に合わせる                   |
-| 7    | `#f97316` | `bg-orange-500` | `#0a0a0a` | `text-neutral-950` | PLAY `accent` と色相が近い（行内で識別容易） |
-| 8    | `#f472b6` | `bg-pink-400`   | `#0a0a0a` | `text-neutral-950` | —                                            |
+**表示規範（v1.1 確定・netkeiba 参考 §2.3 / §2.4）**:
 
-**アクセシビリティ補強**: 色のみに依存しないため、`aria-label="枠1番"` を `RaceNumberBadge` に必須付与する（§7）。
+- **バッジ禁止**: 枠色は角丸バッジではなく **`TableCell` 全面背景** とする。
+- **枠列 + 馬番列**: 「枠」「馬番」を**別列**で表示する（モバイル/PC 共通）。枠色は**「枠」列のみ**に適用し、「馬番」列は通常背景とする。
+- **1 人気行**: 枠色セルの背景色は維持し、他列のみ `bg-sky-50` で薄青ハイライトする。
+- **a11y**: 「枠」列に `aria-label="枠N番"`、「馬番」列に `aria-label="馬番N"` を必須付与する（§7）。
+
+| 枠番 | 背景 HEX  | Tailwind        | 文字 HEX  | Tailwind           | 備考                                           |
+| ---- | --------- | --------------- | --------- | ------------------ | ---------------------------------------------- |
+| 1    | `#ffffff` | `bg-white`      | `#0a0a0a` | `text-neutral-950` | `border-x border-neutral-300` 必須（紙色区別） |
+| 2    | `#000000` | `bg-black`      | `#ffffff` | `text-white`       | —                                              |
+| 3    | `#ef4444` | `bg-red-500`    | `#ffffff` | `text-white`       | netkeiba 純粋赤 `#e60012` は採用しない         |
+| 4    | `#3b82f6` | `bg-blue-500`   | `#ffffff` | `text-white`       | PRO `primary` (`#1e3a8a`) より明るい青を採用   |
+| 5    | `#facc15` | `bg-yellow-400` | `#0a0a0a` | `text-neutral-950` | コントラスト確保のため黒文字                   |
+| 6    | `#22c55e` | `bg-green-500`  | `#0a0a0a` | `text-neutral-950` | Stage 2 既存実装に合わせる                     |
+| 7    | `#f97316` | `bg-orange-500` | `#0a0a0a` | `text-neutral-950` | PLAY `accent` と色相が近い（行内で識別容易）   |
+| 8    | `#f472b6` | `bg-pink-400`   | `#0a0a0a` | `text-neutral-950` | —                                              |
+
+**アクセシビリティ補強**: 色のみに依存しないため、上記 `aria-label` を必須とする（§7）。`RaceNumberBadge`（レース R バッジ）とは別コンポーネントである。
 
 #### 3.1.5 意図的に採用しない色
 
@@ -433,21 +442,21 @@ PR ② 着手前時点で `frontend/src/` 配下で実際にインポートさ�
 
 ### 5.1 共通コンポーネント（PR ② 対象）
 
-| コンポーネント                 | 現状の課題                                                                     | リフレッシュ後の目標                                                                                                                                                                                                                                                     | 優先度 |
-| ------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
-| **`RaceNumberBadge`** （新規） | 現在は各画面で個別実装。色 / サイズ / モード対応がバラバラ                     | 新規コンポーネント。`vessel: "pro" \| "play"` prop で背景色切替（PRO=ネイビー / PLAY=コーラル）。サイズ `sm/md/lg`。文字は白 + `font-semibold tabular-nums`。`aria-label="第N R"` 必須                                                                                   | **P0** |
-| **`RaceCardTable`**            | 既に枠番 8 色実装済（既実装）。モバイル時の列幅未調整・edge-to-edge 未対応     | **モバイル時 edge-to-edge + `border-b` 区切り**、列圧縮（馬番 / 馬名+性齢/騎手/斤量 改行 2 段 / オッズ / 馬体重）。**PC 時 card-with-shadow + 全列表示**。1 人気行に `bg-sky-50` + 最低オッズ `text-rose-600 font-semibold`。`font-mono tabular-nums` を数値セル全面適用 | **P0** |
-| **`ReasonLabelBadge`**         | shadcn `Badge` のまま。色のバリエーションが定数化されていない                  | `variant: "no_bet" \| "evidence" \| "warning"` を独自バリアントとして整備。Tooltip 内文言は §9.9.2 マッピング表を正本に                                                                                                                                                  | **P1** |
-| **`ShrinkPhaseIndicator`**     | フェーズ名のみ表示は実装済。色トークンが ad hoc                                | `phase: "normal" \| "shrink" \| "halt"` に応じ `success` / `warning` / `destructive` トークンを適用。**数値は出さない**（§9.3）。`Pause` / `AlertCircle` アイコンを左に                                                                                                  | **P1** |
-| **`PatInstructionPanel`**      | compact 表記は実装済（§9.9.6）。モバイル時 padding 過大・PC 時カード化が不統一 | **モバイル時 edge-to-edge + `border-b`**、PC 時 `rounded-lg shadow-sm`。compact 文字は `font-mono tabular-nums`                                                                                                                                                          | **P0** |
-| **`PredictionTimelinePanel`**  | 履歴チップは横スクロール実装済。デザイントークン未統合                         | **モバイル時 edge-to-edge** で履歴チップ並べ、PC 時カード内縦リスト。`is_adopted` 行を `success-bg` で薄背景強調。日時は `font-mono tabular-nums`                                                                                                                        | **P0** |
-| **`PredictionSourceAudit`**    | 表示要素は揃っているが、Badge スタイルがモード色未対応                         | Badge のアクセント色を vessel ごとに切替（PRO=ネイビー / PLAY=コーラル）                                                                                                                                                                                                 | **P1** |
-| **`V2Nav`** （ヘッダ）         | グローバルナビは shadcn 既定。PRO/PLAY 文脈でのヘッダ帯色が無い                | ヘッダ帯背景を **vessel 色**（PRO=`bg-blue-900` + `text-white` / **PLAY=`bg-orange-500` + `text-neutral-900`**（黒文字必須・§3.1.1a））。モバイル時は `sticky top-0 z-40`                                                                                                | **P0** |
-| **`V2LayoutShell`**            | コンテナ余白がモバイルでも PC 既定                                             | §3.3.3 edge-to-edge 原則を適用。モバイル `w-full px-0`、PC `max-w-screen-xl mx-auto px-6`                                                                                                                                                                                | **P0** |
-| **`V2RaceDetailLayout`**       | 2 カラム配置は実装済（§9.8.6）。配色未統合                                     | レースヘッダカードを モード色 + 大型 R バッジ + GI/WIN5 小バッジ並びにリファクタ。モバイル時はカードを edge-to-edge シートに切り替え                                                                                                                                     | **P0** |
-| **`Button`** (shadcn 拡張)     | shadcn 既定 variant のみ。モード色 CTA がない                                  | `variant: "pro" \| "play"` を追加。PRO: `bg-blue-900 hover:bg-blue-800 text-white`。**PLAY: `bg-orange-500 hover:bg-orange-600 text-neutral-900 font-semibold`**（黒文字必須・§3.1.1a）                                                                                  | **P0** |
-| **`Card`** (shadcn 拡張)       | shadcn 既定 `rounded-xl shadow-sm` のまま                                      | 既定は維持。`variant: "edge"`（モバイル edge-to-edge 用）を追加 — `rounded-none shadow-none border-0 border-b border-neutral-200`                                                                                                                                        | **P1** |
-| アイコン整備 (`lucide-react`)  | サブセットが未確定                                                             | §3.5.2 のサブセットを `frontend/src/components/icons/index.ts` 等で集約（barrel export）                                                                                                                                                                                 | **P2** |
+| コンポーネント                 | 現状の課題                                                                     | リフレッシュ後の目標                                                                                                                                                                                                                | 優先度    |
+| ------------------------------ | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| **`RaceNumberBadge`** （新規） | 現在は各画面で個別実装。色 / サイズ / モード対応がバラバラ                     | 新規コンポーネント。`vessel: "pro" \| "play"` prop で背景色切替（PRO=ネイビー / PLAY=コーラル）。サイズ `sm/md/lg`。文字は白 + `font-semibold tabular-nums`。`aria-label="第N R"` 必須                                              | **P0**    |
+| **`RaceCardTable`**            | 既に枠番 8 色実装済（既実装）。モバイル時の列幅未調整・edge-to-edge 未対応     | **edge-to-edge + `border-y` 区切り**。列: **枠**（枠色セル全面背景）/ **馬番**（通常背景）/ 馬名+性齢/騎手/斤量 2 段 / オッズ / 馬体重 / 着順。1 人気行は枠色セル維持 + 他列 `bg-sky-50` + 最低オッズ `text-rose-600 font-semibold` | **P0** ✅ |
+| **`ReasonLabelBadge`**         | shadcn `Badge` のまま。色のバリエーションが定数化されていない                  | `variant: "no_bet" \| "evidence" \| "warning"` を独自バリアントとして整備。Tooltip 内文言は §9.9.2 マッピング表を正本に                                                                                                             | **P1**    |
+| **`ShrinkPhaseIndicator`**     | フェーズ名のみ表示は実装済。色トークンが ad hoc                                | `phase: "normal" \| "shrink" \| "halt"` に応じ `success` / `warning` / `destructive` トークンを適用。**数値は出さない**（§9.3）。`Pause` / `AlertCircle` アイコンを左に                                                             | **P1**    |
+| **`PatInstructionPanel`**      | compact 表記は実装済（§9.9.6）。モバイル時 padding 過大・PC 時カード化が不統一 | **モバイル時 edge-to-edge + `border-b`**、PC 時 `rounded-lg shadow-sm`。compact 文字は `font-mono tabular-nums`                                                                                                                     | **P0**    |
+| **`PredictionTimelinePanel`**  | 履歴チップは横スクロール実装済。デザイントークン未統合                         | **モバイル時 edge-to-edge** で履歴チップ並べ、PC 時カード内縦リスト。`is_adopted` 行を `success-bg` で薄背景強調。日時は `font-mono tabular-nums`                                                                                   | **P0**    |
+| **`PredictionSourceAudit`**    | 表示要素は揃っているが、Badge スタイルがモード色未対応                         | Badge のアクセント色を vessel ごとに切替（PRO=ネイビー / PLAY=コーラル）                                                                                                                                                            | **P1**    |
+| **`V2Nav`** （ヘッダ）         | グローバルナビは shadcn 既定。PRO/PLAY 文脈でのヘッダ帯色が無い                | ヘッダ帯背景を **vessel 色**（PRO=`bg-blue-900` + `text-white` / **PLAY=`bg-orange-500` + `text-neutral-900`**（黒文字必須・§3.1.1a））。モバイル時は `sticky top-0 z-40`                                                           | **P0**    |
+| **`V2LayoutShell`**            | コンテナ余白がモバイルでも PC 既定                                             | §3.3.3 edge-to-edge 原則。**ルート layout から v2 を分離**（`(legacy)/layout.tsx` に従来 UI の `container px-4` を隔離）。v2 は `w-full` + モバイル `px-0`、PC `max-w-screen-xl mx-auto px-8`                                       | **P0** ✅ |
+| **`V2RaceDetailLayout`**       | 2 カラム配置は実装済（§9.8.6）。配色未統合                                     | レースヘッダカードを モード色 + 大型 R バッジ + GI/WIN5 小バッジ並びにリファクタ。モバイル時はカードを edge-to-edge シートに切り替え                                                                                                | **P0**    |
+| **`Button`** (shadcn 拡張)     | shadcn 既定 variant のみ。モード色 CTA がない                                  | `variant: "pro" \| "play"` を追加。PRO: `bg-blue-900 hover:bg-blue-800 text-white`。**PLAY: `bg-orange-500 hover:bg-orange-600 text-neutral-900 font-semibold`**（黒文字必須・§3.1.1a）                                             | **P0**    |
+| **`Card`** (shadcn 拡張)       | shadcn 既定 `rounded-xl shadow-sm` のまま                                      | 既定は維持。`variant: "edge"`（モバイル edge-to-edge 用）を追加 — `rounded-none shadow-none border-0 border-b border-neutral-200`                                                                                                   | **P1**    |
+| アイコン整備 (`lucide-react`)  | サブセットが未確定                                                             | §3.5.2 のサブセットを `frontend/src/components/icons/index.ts` 等で集約（barrel export）                                                                                                                                            | **P2**    |
 
 ### 5.2 PRO 画面（PR ③ 対象）
 
@@ -641,6 +650,7 @@ W4: PR ④ （PLAY 画面）          ← PR ②, PR ③ 依存（共通変更�
 | 想定矛盾                                                                                                           | 吸収方針                                                                                                                                                |
 | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | edge-to-edge による「カードが浮かない」モバイル UI と shadcn `<Card>` 既定スタイル（`rounded-xl shadow-sm`）の衝突 | `Card` に `variant: "edge"` を追加（§5.1）。既定 `<Card>` は PC 向けに残し、モバイル時は明示的に `variant="edge"` を当てる                              |
+| ルート `layout.tsx` の `container px-4` が `/v2/*` の全幅表示を阻害する                                            | **v1.1 確定**: `(legacy)/layout.tsx` に従来 UI を隔離し、v2 はルート padding なし（§15.2.1）                                                            |
 | netkeiba 1 人気強調（薄水色 bg + 赤太字）と §9.9 内部数値非表示の境界                                              | 1 人気強調はオッズ・人気の**事実情報の表示**であり、内部閾値 / 内部スコアではない。`webui-guide.md` §9.9 でも許容（明記済）                             |
 | PRO/PLAY 色対比が強すぎモード誤認の逆方向（PLAY を「警告色」と誤認）になる可能性                                   | PLAY primary `#f97316` (`orange-500`) は警告 `#f59e0b` (`amber-500`)・破壊 `#e11d48` (`rose-600`) と色相が異なる。ユーザー試用（Stage 3b 終了時）で確認 |
 
@@ -662,13 +672,13 @@ W4: PR ④ （PLAY 画面）          ← PR ②, PR ③ 依存（共通変更�
 
 ### 10.2 残課題（PR 中に確定する性質のもの）
 
-| ID  | 残課題                                                          | 起票方針                                                       | 状態 |
-| --- | --------------------------------------------------------------- | -------------------------------------------------------------- | ---- |
-| Q-3 | 出馬表モバイル時の列セット最終決定                              | PR ② 実装着手時に試作 → ユーザー試用で確定                     | open |
-| Q-4 | `RaceNumberBadge` 新規実装の API（`vessel` / `size` / `label`） | PR ② 設計時に確定                                              | open |
-| Q-5 | 1 レース画面モバイルの `◀R / R▶` 切替 UI のスワイプ対応         | PR ③ で必要なら follow-up                                      | open |
-| Q-6 | PLAY 残額 sticky バナーの位置（top sticky / bottom sticky）     | PR ④ で UX 検証                                                | open |
-| Q-7 | Storybook 未導入のため目視確認の体系化                          | Stage 3b 完了後の別 follow-up（チェックリスト §5.14 既存項目） | open |
+| ID  | 残課題                                                          | 起票方針                                                       | 状態                                                                                |
+| --- | --------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Q-3 | 出馬表モバイル時の列セット最終決定                              | PR ② 実装着手時に試作 → ユーザー試用で確定                     | **closed**（2026-05-26 — 枠/馬番/馬名/オッズ/馬体重/着順・枠列に枠色背景・§15.2.2） |
+| Q-4 | `RaceNumberBadge` 新規実装の API（`vessel` / `size` / `label`） | PR ② 設計時に確定                                              | open                                                                                |
+| Q-5 | 1 レース画面モバイルの `◀R / R▶` 切替 UI のスワイプ対応         | PR ③ で必要なら follow-up                                      | open                                                                                |
+| Q-6 | PLAY 残額 sticky バナーの位置（top sticky / bottom sticky）     | PR ④ で UX 検証                                                | open                                                                                |
+| Q-7 | Storybook 未導入のため目視確認の体系化                          | Stage 3b 完了後の別 follow-up（チェックリスト §5.14 既存項目） | open                                                                                |
 
 **Closed（2026-05-26 ユーザー合議で確定済）**:
 
@@ -922,3 +932,43 @@ All matched files use Prettier code style!
 | TypeScript | clean           | 0 件 |
 
 PR ①〜④ では本 baseline を維持し、新規 lint warning / type error をゼロのままに保つ。退行が検出された場合は PR 内で同時修正する。
+
+---
+
+## 15. 実装記録（v1.1 追記 — 2026-05-26）
+
+PR ①〜④ および試用中フォローアップの詳細は **[`doctrine_integration_P17_stage3b_frontend_20260526.md`](./doctrine_integration_P17_stage3b_frontend_20260526.md)** を正本とする。本節はサマリのみ記載する。
+
+### 15.1 PR ①〜④ 完了
+
+| PR  | コミット  | 状態 |
+| --- | --------- | ---- |
+| ①   | `4f28439` | 完了 |
+| ②   | `2d0073e` | 完了 |
+| ③   | `8dc23ec` | 完了 |
+| ④   | `9bbd07d` | 完了 |
+
+ブランチ: `feat/doctrine-P17-stage3b-visual-refresh`（マージ前）。
+
+### 15.2 試用中フォローアップ（目視確認反映）
+
+#### 15.2.1 edge-to-edge 全幅
+
+- ルート `app/layout.tsx` から `container px-4` と従来ヘッダを除去
+- `(legacy)/layout.tsx` 新設 — `/` / `monitoring` / `race/*` のみ従来 UI レイアウト
+- `V2LayoutShell` — v2 ヘッダ帯 `w-full`、本体モバイル `px-0`
+- 子コンポーネントの `-mx-4` 相殺パターンを廃止
+
+#### 15.2.2 出馬表枠色 — セル全面背景
+
+- `RaceCardTable`: **枠列**に JRA 8 色を **TableCell 全面背景**、「馬番」列は通常背景（PC/モバイル共通・両列必須）
+- 1 人気行: 枠色セルは維持、他列のみ `bg-sky-50`
+- `aria-label="枠N番"` / `aria-label="馬番N"`
+
+### 15.3 残課題
+
+- §13.5 BEFORE/AFTER スクショ手動撮影
+- Q-5（◀R / R▶ スワイプ）/ Q-6（残額 sticky 位置）/ Q-7（Storybook）
+- `main` マージ → Stage 4 ルート昇格
+
+**末尾（v1.1）**: 本書 v1.1 は §15 実装記録・§3.1.4 枠色表示規範・§9.2 route group 吸収方針・Q-3 closed を追記した。PR ①〜④ + 試用中フォローアップ完了を正本化する。

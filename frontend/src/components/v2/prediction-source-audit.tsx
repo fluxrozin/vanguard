@@ -31,6 +31,12 @@ function formatAppliedOddsMinutesLabel(
   return `発走 ${value} 分前 時点`;
 }
 
+function isPastRacePostTime(
+  computedMinutesBefore: number | null | undefined,
+): boolean {
+  return computedMinutesBefore != null && computedMinutesBefore <= 0;
+}
+
 const VESSEL_ACCENT_BADGE: Record<"pro" | "play", string> = {
   pro: "border-vg-pro-accent/40 text-vg-pro-primary",
   play: "border-vg-play-accent/40 text-vg-play-accent",
@@ -43,6 +49,7 @@ export function PredictionSourceAudit({
   const strategyName = prediction.strategy_summary.strategy_name;
   const isDegraded =
     prediction.fallback_used || !isCanonicalRealtimeStrategy(strategyName);
+  const isPastPostTime = isPastRacePostTime(prediction.computed_minutes_before);
 
   return (
     <div
@@ -67,13 +74,23 @@ export function PredictionSourceAudit({
             通常と異なる経路
           </Badge>
         )}
+        {isPastPostTime && <Badge variant="destructive">発走時刻超過</Badge>}
       </div>
       <p className="text-muted-foreground">
-        発走まで: {formatMinutesOffset(prediction.computed_minutes_before)} /
-        参照オッズ:{" "}
-        {formatAppliedOddsMinutesLabel(prediction.applied_minutes_before)}
+        {isPastPostTime ? (
+          <>
+            参照オッズ:{" "}
+            {formatAppliedOddsMinutesLabel(prediction.applied_minutes_before)}
+          </>
+        ) : (
+          <>
+            発走まで: {formatMinutesOffset(prediction.computed_minutes_before)}{" "}
+            / 参照オッズ:{" "}
+            {formatAppliedOddsMinutesLabel(prediction.applied_minutes_before)}
+          </>
+        )}
       </p>
-      <p className="text-muted-foreground font-mono tabular-nums">
+      <p className="text-muted-foreground font-numeric tabular-nums">
         レース予算上限: {formatYen(prediction.strategy_summary.budget_per_race)}{" "}
         / 推奨合計:{" "}
         {formatYen(prediction.strategy_summary.total_recommended_bet)}

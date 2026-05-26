@@ -54,7 +54,7 @@ function TimelineOptionLines({
       <p className="text-foreground text-xs leading-snug font-medium">
         {formatPredictionTimelineChip(row)}
       </p>
-      <p className="text-muted-foreground mt-0.5 font-mono text-[11px] tabular-nums">
+      <p className="text-muted-foreground font-numeric mt-0.5 text-[11px] tabular-nums">
         {formatPredictionTimelineMeta(row)}
       </p>
     </div>
@@ -116,7 +116,7 @@ export function PredictionTimelinePanel({
 
   if (items.length === 0 && selectedVersion == null) {
     return (
-      <div className="space-y-2">
+      <div className="space-y-2 px-4 md:px-0">
         <p className="text-muted-foreground text-xs font-medium">
           予測履歴（0 件）
         </p>
@@ -161,7 +161,7 @@ export function PredictionTimelinePanel({
   };
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 px-4 md:px-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-muted-foreground text-xs font-medium">
           予測履歴

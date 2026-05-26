@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { format, isValid, parseISO } from "date-fns";
 import { useSearchParams } from "next/navigation";
 import { DateSelector } from "@/components/date-selector";
@@ -30,13 +30,13 @@ function parseInitialDateFromParams(params: {
 function V2RaceListPageSkeleton() {
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 px-4 sm:flex-row sm:items-center sm:justify-between md:px-0">
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-10 w-full max-w-xs rounded-md" />
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="divide-y md:overflow-hidden md:rounded-lg md:border">
         {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton key={i} className="h-28 w-full rounded-xl" />
+          <Skeleton key={i} className="h-20 w-full rounded-none" />
         ))}
       </div>
     </div>
@@ -47,23 +47,17 @@ interface V2RaceListPageProps {
   title: string;
   description?: string;
   buildRaceHref: (raceId: string, date: string, courseCd: string) => string;
-  headerExtra?: ReactNode;
   sessionMode?: "pro" | "play";
   playSessionId?: string;
-  /** Stage 3b §5.2 / §5.3: vessel で R バッジ色を切替 (省略時は sessionMode に追従) */
-  vessel?: "pro" | "play";
 }
 
 function V2RaceListPageContent({
   title,
   description,
   buildRaceHref,
-  headerExtra,
   sessionMode = "pro",
   playSessionId,
-  vessel,
 }: V2RaceListPageProps) {
-  const resolvedVessel = vessel ?? sessionMode;
   const searchParams = useSearchParams();
   const [date, setDate] = useState<Date>(() =>
     parseInitialDateFromParams(searchParams),
@@ -177,13 +171,12 @@ function V2RaceListPageContent({
   return (
     <TooltipProvider>
       <div className="space-y-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-4 px-4 sm:flex-row sm:items-start sm:justify-between md:px-0">
           <div className="space-y-1">
             <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
             {description && (
               <p className="text-muted-foreground text-sm">{description}</p>
             )}
-            {headerExtra}
           </div>
           <DateSelector
             date={date}
@@ -193,15 +186,15 @@ function V2RaceListPageContent({
         </div>
 
         {loading && (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="divide-y md:overflow-hidden md:rounded-lg md:border">
             {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-28 w-full rounded-xl" />
+              <Skeleton key={i} className="h-20 w-full rounded-none" />
             ))}
           </div>
         )}
 
         {error && (
-          <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-lg border p-4 text-sm">
+          <div className="border-destructive/50 bg-destructive/10 text-destructive w-full border-y px-4 py-4 text-sm md:rounded-lg md:border md:px-6">
             {error}
           </div>
         )}
@@ -214,7 +207,6 @@ function V2RaceListPageContent({
             onCourseChange={setSelectedCourseCd}
             buildRaceHref={buildRaceHref}
             operationalStatusByRaceId={operationalStatusByRaceId}
-            vessel={resolvedVessel}
           />
         )}
       </div>

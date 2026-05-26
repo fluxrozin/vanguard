@@ -9,8 +9,8 @@ const cardVariants = cva(
     variants: {
       variant: {
         default: "rounded-xl border shadow-sm",
-        // Stage 3b §5.1: モバイル edge-to-edge 用。角丸/影/側面 border を落とし、下 border のみで区切る。
-        edge: "rounded-none shadow-none border-0 border-b border-neutral-200",
+        // Stage 3b §5.1: モバイル edge-to-edge（角丸・影なし）。PC (md+) では通常カード型に復帰する。
+        edge: "rounded-none border-x-0 border-t-0 shadow-none gap-4 border-b border-neutral-200 py-4 md:gap-6 md:rounded-xl md:border md:py-6 md:shadow-sm",
       },
     },
     defaultVariants: {
@@ -39,7 +39,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-header"
       className={cn(
-        "@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6",
+        "@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-4 has-data-[slot=card-action]:grid-cols-[1fr_auto] md:px-6 [.border-b]:pb-6",
         className,
       )}
       {...props}
@@ -84,7 +84,7 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-content"
-      className={cn("px-6", className)}
+      className={cn("px-4 md:px-6", className)}
       {...props}
     />
   );
@@ -94,7 +94,10 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-footer"
-      className={cn("flex items-center px-6 [.border-t]:pt-6", className)}
+      className={cn(
+        "flex items-center px-4 md:px-6 [.border-t]:pt-6",
+        className,
+      )}
       {...props}
     />
   );

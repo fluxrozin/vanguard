@@ -43,7 +43,6 @@ import type {
   PortfolioMutationPreviewRequest,
   PortfolioMutationPreviewResponse,
 } from "@/lib/types";
-import { PlayModeStartDialog } from "@/components/v2/play-mode-start-dialog";
 import { cn } from "@/lib/utils";
 
 const inputClassName =
@@ -55,15 +54,6 @@ function parseOptionalInt(raw: string): number | undefined {
     return undefined;
   }
   const value = Number.parseInt(trimmed, 10);
-  return Number.isFinite(value) ? value : undefined;
-}
-
-function parseOptionalFloat(raw: string): number | undefined {
-  const trimmed = raw.trim();
-  if (!trimmed) {
-    return undefined;
-  }
-  const value = Number.parseFloat(trimmed);
   return Number.isFinite(value) ? value : undefined;
 }
 
@@ -92,27 +82,17 @@ function detectMutationRequest(
     maxBetPerRace: string;
     maxBetPerDay: string;
     kellyBankroll: string;
-    betSizeScale: string;
-    temporaryUntil: string;
   },
 ): MutationDetection {
   if (!budget) {
-    return { status: "loading", message: "現在の設定を読み込み中である" };
+    return { status: "loading", message: "設定を読み込み中である" };
   }
 
   const maxBetPerRace = parseOptionalInt(fields.maxBetPerRace);
   const maxBetPerDay = parseOptionalInt(fields.maxBetPerDay);
   const kellyBankroll = parseOptionalInt(fields.kellyBankroll);
-  const betSizeScale = parseOptionalFloat(fields.betSizeScale);
-  const currentUntil = budget.temporary_guardrail_until?.slice(0, 10) ?? "";
-  const currentScale = budget.temporary_bet_size_scale ?? 1;
 
-  if (
-    maxBetPerRace == null ||
-    maxBetPerDay == null ||
-    kellyBankroll == null ||
-    betSizeScale == null
-  ) {
+  if (maxBetPerRace == null || maxBetPerDay == null || kellyBankroll == null) {
     return { status: "none", message: "数値を正しく入力すること" };
   }
 
@@ -120,12 +100,8 @@ function detectMutationRequest(
     maxBetPerRace !== budget.max_bet_per_race_jpy ||
     maxBetPerDay !== budget.max_bet_per_day_jpy;
   const bankrollChanged = kellyBankroll !== budget.kelly_bankroll_jpy;
-  const guardrailChanged =
-    fields.temporaryUntil !== "" &&
-    (fields.temporaryUntil !== currentUntil || betSizeScale !== currentScale);
 
-  const changeCount =
-    Number(paramsChanged) + Number(bankrollChanged) + Number(guardrailChanged);
+  const changeCount = Number(paramsChanged) + Number(bankrollChanged);
 
   if (changeCount === 0) {
     return { status: "none", message: "変更がありません" };
@@ -134,7 +110,7 @@ function detectMutationRequest(
     return {
       status: "multiple",
       message:
-        "ベット上限・総資金・一時調整は同時に変更できない。1 種類ずつプレビューすること",
+        "ベット上限と総資金は同時に変更できない。どちらか一方だけ編集すること",
     };
   }
 
@@ -149,92 +125,13 @@ function detectMutationRequest(
     };
   }
 
-  if (bankrollChanged) {
-    return {
-      status: "ok",
-      request: {
-        mutation_kind: "bankroll_adjustment",
-        kelly_bankroll: kellyBankroll,
-      },
-    };
-  }
-
-  if (!fields.temporaryUntil) {
-    return {
-      status: "none",
-      message: "一時調整では期限日を指定すること",
-    };
-  }
-
   return {
     status: "ok",
     request: {
-      mutation_kind: "temporary_guardrail",
-      bet_size_scale: betSizeScale,
-      temporary_until: fields.temporaryUntil,
+      mutation_kind: "bankroll_adjustment",
+      kelly_bankroll: kellyBankroll,
     },
   };
-}
-
-function CurrentBudgetSummary({
-  budget,
-  loading,
-}: {
-  budget: PortfolioBudgetSnapshot | null;
-  loading: boolean;
-}) {
-  if (loading) {
-    return (
-      <p className="text-muted-foreground text-sm">現在の設定を読み込み中…</p>
-    );
-  }
-  if (!budget) {
-    return (
-      <p className="text-muted-foreground text-sm">現在の設定を取得できない</p>
-    );
-  }
-  return (
-    <div className="space-y-3 text-sm">
-      {/* Stage 3b §5.2: プレビュー必須 3 項目を text-3xl + font-mono tabular-nums で強調 */}
-      <dl className="grid gap-2 sm:grid-cols-3">
-        <div className="rounded-md border p-3">
-          <dt className="text-muted-foreground text-xs">総資金</dt>
-          <dd className="text-vg-pro-primary mt-1 font-mono text-3xl font-semibold tabular-nums">
-            {formatYenPlain(budget.kelly_bankroll_jpy)}
-          </dd>
-        </div>
-        <div className="rounded-md border p-3">
-          <dt className="text-muted-foreground text-xs">1 レース上限</dt>
-          <dd className="text-vg-pro-primary mt-1 font-mono text-3xl font-semibold tabular-nums">
-            {formatYenPlain(budget.max_bet_per_race_jpy)}
-          </dd>
-        </div>
-        <div className="rounded-md border p-3">
-          <dt className="text-muted-foreground text-xs">1 日上限</dt>
-          <dd className="text-vg-pro-primary mt-1 font-mono text-3xl font-semibold tabular-nums">
-            {formatYenPlain(budget.max_bet_per_day_jpy)}
-          </dd>
-        </div>
-      </dl>
-      {budget.pro_race_tactic_budget_caps &&
-        Object.keys(budget.pro_race_tactic_budget_caps).length > 0 && (
-          <p className="text-muted-foreground text-xs">
-            1 レース上限は標準・分散・積極の絶対上限である。保守はその 60%
-            目安（
-            {formatYenPlain(budget.pro_race_tactic_budget_caps.conservative)}
-            ）。
-          </p>
-        )}
-      {budget.has_runtime_override && (
-        <p className="text-muted-foreground text-xs">
-          画面からの設定上書きが適用中
-          {budget.temporary_guardrail_until
-            ? `（一時調整期限: ${budget.temporary_guardrail_until.slice(0, 10)}）`
-            : ""}
-        </p>
-      )}
-    </div>
-  );
 }
 
 function operationSafetyBadgeClass(level: OperationSafetyLevel): string {
@@ -352,8 +249,6 @@ export function V2PortfolioSettings() {
   const [maxBetPerRace, setMaxBetPerRace] = useState("");
   const [maxBetPerDay, setMaxBetPerDay] = useState("");
   const [kellyBankroll, setKellyBankroll] = useState("");
-  const [betSizeScale, setBetSizeScale] = useState("1");
-  const [temporaryUntil, setTemporaryUntil] = useState("");
 
   const [preview, setPreview] =
     useState<PortfolioMutationPreviewResponse | null>(null);
@@ -362,14 +257,6 @@ export function V2PortfolioSettings() {
   const [error, setError] = useState<string | null>(null);
   const [commitOpen, setCommitOpen] = useState(false);
   const [commitSuccess, setCommitSuccess] = useState<string | null>(null);
-
-  const minDate = useMemo(() => {
-    const today = new Date();
-    const y = today.getFullYear();
-    const m = String(today.getMonth() + 1).padStart(2, "0");
-    const d = String(today.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
-  }, []);
 
   const clearPreview = useCallback(() => {
     setPreview(null);
@@ -387,10 +274,6 @@ export function V2PortfolioSettings() {
         setMaxBetPerRace(String(snapshot.max_bet_per_race_jpy));
         setMaxBetPerDay(String(snapshot.max_bet_per_day_jpy));
         setKellyBankroll(String(snapshot.kelly_bankroll_jpy));
-        setBetSizeScale(String(snapshot.temporary_bet_size_scale ?? 1));
-        setTemporaryUntil(
-          snapshot.temporary_guardrail_until?.slice(0, 10) ?? "",
-        );
       })
       .catch((e) => {
         if (cancelled) {
@@ -415,17 +298,8 @@ export function V2PortfolioSettings() {
         maxBetPerRace,
         maxBetPerDay,
         kellyBankroll,
-        betSizeScale,
-        temporaryUntil,
       }),
-    [
-      budget,
-      maxBetPerRace,
-      maxBetPerDay,
-      kellyBankroll,
-      betSizeScale,
-      temporaryUntil,
-    ],
+    [budget, maxBetPerRace, maxBetPerDay, kellyBankroll],
   );
 
   const validationHint =
@@ -479,7 +353,7 @@ export function V2PortfolioSettings() {
   }, [preview]);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-2xl min-w-0 space-y-6 px-4 md:px-0">
       <div className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight">設定</h1>
         <p className="text-muted-foreground text-sm">
@@ -487,30 +361,28 @@ export function V2PortfolioSettings() {
         </p>
       </div>
 
-      <Card>
+      <Card variant="edge">
         <CardHeader>
-          <CardTitle className="text-base">現在の設定</CardTitle>
+          <CardTitle className="text-base">編集</CardTitle>
           <CardDescription>
-            budget_profile と runtime override を反映した有効値
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <CurrentBudgetSummary budget={budget} loading={budgetLoading} />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">1. 編集</CardTitle>
-          <CardDescription>
-            変更したい項目のみ編集する。一度に 1
-            種類の変更のみプレビューできる。
+            有効値がフォームに反映される。ベット上限と総資金は同時に変更できない。
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          {budgetLoading && (
+            <p className="text-muted-foreground text-sm">設定を読み込み中…</p>
+          )}
+
           <SettingsSection
             title="ベット上限"
-            description="1 レース・1 日あたりの購入上限"
+            description={
+              budget?.pro_race_tactic_budget_caps &&
+              Object.keys(budget.pro_race_tactic_budget_caps).length > 0
+                ? `1 レース・1 日あたりの購入上限。1 レース上限は標準・分散・積極の絶対上限（保守目安 ${formatYenPlain(budget.pro_race_tactic_budget_caps.conservative)}）${budget.has_runtime_override ? "。runtime override 適用中（有効値は上記に反映済み）" : ""}`
+                : budget?.has_runtime_override
+                  ? "1 レース・1 日あたりの購入上限。runtime override 適用中（有効値は上記に反映済み）"
+                  : "1 レース・1 日あたりの購入上限。縮小時は 1 レース上限を下げる"
+            }
           >
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block text-sm">
@@ -522,6 +394,7 @@ export function V2PortfolioSettings() {
                   min={100}
                   step={100}
                   value={maxBetPerRace}
+                  disabled={budgetLoading}
                   onChange={(e) => {
                     setMaxBetPerRace(e.target.value);
                     clearPreview();
@@ -538,6 +411,7 @@ export function V2PortfolioSettings() {
                   min={100}
                   step={1000}
                   value={maxBetPerDay}
+                  disabled={budgetLoading}
                   onChange={(e) => {
                     setMaxBetPerDay(e.target.value);
                     clearPreview();
@@ -561,6 +435,7 @@ export function V2PortfolioSettings() {
                 min={1}
                 step={1000}
                 value={kellyBankroll}
+                disabled={budgetLoading}
                 onChange={(e) => {
                   setKellyBankroll(e.target.value);
                   clearPreview();
@@ -568,44 +443,6 @@ export function V2PortfolioSettings() {
                 className={inputClassName}
               />
             </label>
-          </SettingsSection>
-
-          <SettingsSection
-            title="一時調整"
-            description="縮小稼働時のベットサイズ乗数。期限を空にするとこの種別の変更には含めない"
-          >
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block text-sm">
-                <span className="text-muted-foreground mb-1 block">
-                  ベットサイズ乗数（0〜1）
-                </span>
-                <input
-                  type="number"
-                  min={0}
-                  max={1}
-                  step={0.05}
-                  value={betSizeScale}
-                  onChange={(e) => {
-                    setBetSizeScale(e.target.value);
-                    clearPreview();
-                  }}
-                  className={inputClassName}
-                />
-              </label>
-              <label className="block text-sm">
-                <span className="text-muted-foreground mb-1 block">期限日</span>
-                <input
-                  type="date"
-                  min={minDate}
-                  value={temporaryUntil}
-                  onChange={(e) => {
-                    setTemporaryUntil(e.target.value);
-                    clearPreview();
-                  }}
-                  className={inputClassName}
-                />
-              </label>
-            </div>
           </SettingsSection>
 
           {validationHint && (
@@ -621,7 +458,7 @@ export function V2PortfolioSettings() {
               mutationDetection.status !== "ok"
             }
           >
-            {previewLoading ? "プレビュー中…" : "2. プレビューを表示"}
+            {previewLoading ? "プレビュー中…" : "プレビューを表示"}
           </Button>
         </CardContent>
       </Card>
@@ -633,15 +470,15 @@ export function V2PortfolioSettings() {
       )}
 
       {commitSuccess && (
-        <p className="text-sm text-emerald-700" role="status">
+        <p className="text-sm break-words text-emerald-700" role="status">
           {commitSuccess}
         </p>
       )}
 
       {preview && (
-        <Card className="border-primary/40">
+        <Card variant="edge" className="border-primary/40">
           <CardHeader>
-            <CardTitle className="text-base">2. プレビュー</CardTitle>
+            <CardTitle className="text-base">プレビュー</CardTitle>
             <CardDescription>
               変更内容と運用上の目安を確認する。問題なければ確定する。
             </CardDescription>
@@ -654,7 +491,7 @@ export function V2PortfolioSettings() {
               disabled={commitLoading}
               onClick={() => setCommitOpen(true)}
             >
-              3. この変更を適用する
+              この変更を適用する
             </Button>
           </CardContent>
         </Card>
@@ -685,10 +522,6 @@ export function V2PortfolioSettings() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
-      <div className="flex flex-wrap gap-2 border-t pt-6">
-        <PlayModeStartDialog triggerVariant="outline" />
-      </div>
     </div>
   );
 }

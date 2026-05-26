@@ -38,7 +38,7 @@ export function V2AutoHaltCard({ snapshot, className }: V2AutoHaltCardProps) {
       : "—";
 
   return (
-    <Card className={cn(className)}>
+    <Card variant="edge" className={cn(className)}>
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2">
           auto-halt

@@ -56,7 +56,7 @@ export function PlayRaceStanceField({
           {value === "all_in" ? (
             <>
               このレース上限目安:{" "}
-              <span className="text-foreground font-mono font-medium tabular-nums">
+              <span className="text-foreground font-numeric font-medium tabular-nums">
                 {allInCap?.toLocaleString("ja-JP")} 円
               </span>
               （残額フル）
@@ -64,7 +64,7 @@ export function PlayRaceStanceField({
           ) : (
             <>
               このレース上限目安:{" "}
-              <span className="text-foreground font-mono font-medium tabular-nums">
+              <span className="text-foreground font-numeric font-medium tabular-nums">
                 {normalCap?.toLocaleString("ja-JP")} 円
               </span>
               （残額の 30%）

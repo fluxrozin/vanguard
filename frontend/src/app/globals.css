@@ -72,6 +72,8 @@
   --vg-play-accent: #c2410c;
   --vg-play-subtle-bg: #fff7ed;
   --vg-play-on-primary: #171717;
+  /* V2LayoutShell ヘッダ実測までの fallback（ResizeObserver で上書き） */
+  --v2-site-header-height: 7rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -149,6 +151,15 @@
 }
 
 @layer utilities {
+  /*
+   * 数値表示: Geist Sans + tabular-nums（桁揃え）。
+   * Geist Mono のスラッシュ付き 0 は和文 UI では読みにくいため、Mono ではなく Sans を使う。
+   */
+  .font-numeric {
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
   /*
    * `.list-edge` (Stage 3b §3.3.3): モバイルファーストの edge-to-edge レイアウトユーティリティ。
    * モバイル (< md) では画面端から端まで広がるリスト/シート型 (`w-full px-0`)、
