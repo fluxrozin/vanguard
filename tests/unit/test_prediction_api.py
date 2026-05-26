@@ -526,14 +526,14 @@ def test_predict_returns_no_bet_when_threshold_not_met(monkeypatch) -> None:
         "trifecta": "TRIFECTA_EV_BELOW_THRESHOLD",
     }
     assert job_body["result"]["no_bet_reason_label_by_bet_type"] == {
-        "win": "単勝は優位性が低いため",
-        "show": "複勝は優位性が低いため",
-        "wide": "ワイドは優位性が低いため",
-        "frame_quinella": "枠連は優位性が低いため",
-        "quinella": "馬連は優位性が低いため",
-        "exacta": "馬単は優位性が低いため",
-        "trio": "三連複は優位性が低いため",
-        "trifecta": "三連単は優位性が低いため",
+        "win": "優位性が低いため",
+        "show": "優位性が低いため",
+        "wide": "優位性が低いため",
+        "frame_quinella": "優位性が低いため",
+        "quinella": "優位性が低いため",
+        "exacta": "優位性が低いため",
+        "trio": "優位性が低いため",
+        "trifecta": "優位性が低いため",
     }
     assert job_body["result"]["no_bet_next_action_by_bet_type"] is None
     assert job_body["result"]["no_bet_status_by_bet_type"] == {

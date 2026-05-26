@@ -112,6 +112,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/races/operational-status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Race Operational Status
+     * @description 指定日のレース運用ステータス (予測・購入・評価) を返す.
+     */
+    get: operations["list_race_operational_status_api_races_operational_status_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/races": {
     parameters: {
       query?: never;
@@ -290,6 +310,54 @@ export interface paths {
     get: operations["fetch_prediction_snapshots_api_races__race_id__prediction_snapshots_get"];
     put?: never;
     post?: never;
+    /**
+     * Delete All Prediction Snapshots Endpoint
+     * @description 対象レースの予測履歴をすべて削除する.
+     */
+    delete: operations["delete_all_prediction_snapshots_endpoint_api_races__race_id__prediction_snapshots_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/races/{race_id}/prediction/adopted": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fetch Pro Adopted Prediction
+     * @description PRO レースの採用予測メタデータを返す.
+     */
+    get: operations["fetch_pro_adopted_prediction_api_races__race_id__prediction_adopted_get"];
+    /**
+     * Put Pro Adopted Prediction
+     * @description PRO レースの採用予測を手動指定する.
+     */
+    put: operations["put_pro_adopted_prediction_api_races__race_id__prediction_adopted_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/races/{race_id}/prediction/snapshots/delete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Delete All Prediction Snapshots Post Endpoint
+     * @description 対象レースの予測履歴をすべて削除する (DELETE 非対応プロキシ向け).
+     */
+    post: operations["delete_all_prediction_snapshots_post_endpoint_api_races__race_id__prediction_snapshots_delete_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -310,6 +378,30 @@ export interface paths {
     get: operations["fetch_prediction_by_version_api_races__race_id__prediction__prediction_version__get"];
     put?: never;
     post?: never;
+    /**
+     * Delete Prediction Snapshot Endpoint
+     * @description 対象レースの指定版予測履歴を削除する.
+     */
+    delete: operations["delete_prediction_snapshot_endpoint_api_races__race_id__prediction__prediction_version__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/races/{race_id}/prediction/{prediction_version}/delete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Delete Prediction Snapshot Post Endpoint
+     * @description 対象レースの指定版予測履歴を削除する (DELETE 非対応プロキシ向け).
+     */
+    post: operations["delete_prediction_snapshot_post_endpoint_api_races__race_id__prediction__prediction_version__delete_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -470,26 +562,30 @@ export interface paths {
     get: operations["fetch_play_prediction_snapshots_api_play_sessions__session_id__races__race_id__prediction_snapshots_get"];
     put?: never;
     post?: never;
-    delete?: never;
+    /**
+     * Delete All Play Prediction Snapshots Endpoint
+     * @description PLAY セッション内の当該レース予測履歴をすべて削除する.
+     */
+    delete: operations["delete_all_play_prediction_snapshots_endpoint_api_play_sessions__session_id__races__race_id__prediction_snapshots_delete"];
     options?: never;
     head?: never;
     patch?: never;
     trace?: never;
   };
-  "/api/play/sessions/{session_id}/races/{race_id}/prediction/latest": {
+  "/api/play/sessions/{session_id}/races/{race_id}/prediction/snapshots/delete": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /**
-     * Fetch Latest Play Prediction
-     * @description PLAY セッション内の直近予測結果を取得する.
-     */
-    get: operations["fetch_latest_play_prediction_api_play_sessions__session_id__races__race_id__prediction_latest_get"];
+    get?: never;
     put?: never;
-    post?: never;
+    /**
+     * Delete All Play Prediction Snapshots Post Endpoint
+     * @description PLAY セッション内の当該レース予測履歴をすべて削除する (DELETE 非対応プロキシ向け).
+     */
+    post: operations["delete_all_play_prediction_snapshots_post_endpoint_api_play_sessions__session_id__races__race_id__prediction_snapshots_delete_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -508,6 +604,50 @@ export interface paths {
      * @description PLAY セッション内の指定バージョン予測結果を取得する.
      */
     get: operations["fetch_play_prediction_by_version_api_play_sessions__session_id__races__race_id__prediction__prediction_version__get"];
+    put?: never;
+    post?: never;
+    /**
+     * Delete Play Prediction Snapshot Endpoint
+     * @description PLAY セッション内の指定版予測履歴を削除する.
+     */
+    delete: operations["delete_play_prediction_snapshot_endpoint_api_play_sessions__session_id__races__race_id__prediction__prediction_version__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}/delete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Delete Play Prediction Snapshot Post Endpoint
+     * @description PLAY セッション内の指定版予測履歴を削除する (DELETE 非対応プロキシ向け).
+     */
+    post: operations["delete_play_prediction_snapshot_post_endpoint_api_play_sessions__session_id__races__race_id__prediction__prediction_version__delete_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/play/sessions/{session_id}/races/{race_id}/prediction/latest": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fetch Latest Play Prediction
+     * @description PLAY セッション内の直近予測結果を取得する.
+     */
+    get: operations["fetch_latest_play_prediction_api_play_sessions__session_id__races__race_id__prediction_latest_get"];
     put?: never;
     post?: never;
     delete?: never;
@@ -882,6 +1022,11 @@ export interface components {
       pro_race_tactic?:
         | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
         | null;
+      /**
+       * Play Race Stance
+       * @description PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal
+       */
+      play_race_stance?: ("normal" | "all_in") | null;
     };
     /**
      * PlayRaceDecision
@@ -1192,6 +1337,11 @@ export interface components {
       single_race_preset?:
         | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
         | null;
+      /**
+       * Play Race Stance
+       * @description PLAY のみ: normal=残額30%分散 / all_in=残額フル+勝負買い
+       */
+      play_race_stance?: ("normal" | "all_in") | null;
       /** Idempotency Key */
       idempotency_key?: string | null;
     };
@@ -1374,6 +1524,23 @@ export interface components {
       pro_race_tactic?:
         | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
         | null;
+      /**
+       * Play Race Stance
+       * @description PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal
+       */
+      play_race_stance?: ("normal" | "all_in") | null;
+    };
+    /**
+     * PredictionSnapshotDeleteResponse
+     * @description 予測履歴削除 API のレスポンス.
+     */
+    PredictionSnapshotDeleteResponse: {
+      /** Race Id */
+      race_id: string;
+      /** Deleted Count */
+      deleted_count: number;
+      /** Deleted Versions */
+      deleted_versions?: string[];
     };
     /**
      * PredictionSnapshotListItem
@@ -1415,6 +1582,11 @@ export interface components {
         | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
         | null;
       /**
+       * Play Race Stance
+       * @description PLAY のみ: normal / all_in
+       */
+      play_race_stance?: ("normal" | "all_in") | null;
+      /**
        * Purchase Status
        * @description PLAY のみ: 当該 run がセッション上の最新確定対象のときの購入状態
        */
@@ -1427,10 +1599,16 @@ export interface components {
       total_recommended_bet: number;
       /**
        * Ticket Count
-       * @description 推奨馬券点数 (BET 時 tickets、NO_BET 時 reference)
+       * @description 推奨馬券点数 (BET 時 tickets のみ。NO_BET 時は 0)
        * @default 0
        */
       ticket_count: number;
+      /**
+       * Is Adopted
+       * @description PRO のみ: 当該 run がレースの採用予測である
+       * @default false
+       */
+      is_adopted: boolean;
     };
     /**
      * PredictionStrategySummary
@@ -1545,6 +1723,31 @@ export interface components {
        * @default
        */
       reason: string;
+    };
+    /**
+     * ProAdoptedPredictionResponse
+     * @description PRO レースの採用予測メタデータ.
+     */
+    ProAdoptedPredictionResponse: {
+      /** Race Id */
+      race_id: string;
+      /** Prediction Version */
+      prediction_version: string;
+      /** Adopted At */
+      adopted_at: string;
+      /**
+       * Source
+       * @enum {string}
+       */
+      source: "auto" | "manual";
+    };
+    /**
+     * PutProAdoptedPredictionRequest
+     * @description PRO 採用予測の手動指定リクエスト.
+     */
+    PutProAdoptedPredictionRequest: {
+      /** Prediction Version */
+      prediction_version: string;
     };
     /**
      * RaceDate
@@ -1692,6 +1895,46 @@ export interface components {
        * @description 確定着順 (race_entries.post_final_position。レース未確定・未取得時は null)
        */
       finish_position?: number | null;
+    };
+    /**
+     * RaceOperationalStatusItem
+     * @description レース一覧向けの運用ステータス (1 レース 1 行).
+     */
+    RaceOperationalStatusItem: {
+      /** Race Id */
+      race_id: string;
+      /**
+       * Has Prediction
+       * @description 予測スナップショットが 1 件以上ある
+       * @default false
+       */
+      has_prediction: boolean;
+      /**
+       * Snapshot Count
+       * @description 予測 run 件数
+       * @default 0
+       */
+      snapshot_count: number;
+      /**
+       * Adopted Prediction Version
+       * @description PRO: 採用予測の prediction_version
+       */
+      adopted_prediction_version?: string | null;
+      /**
+       * Purchase Status
+       * @description PLAY: race_decisions の購入状態 (確定対象 run があるとき)
+       */
+      purchase_status?: ("pending" | "committed" | "passed") | null;
+      /**
+       * Purchase Prediction Version
+       * @description PLAY: race_decisions が指す prediction_version
+       */
+      purchase_prediction_version?: string | null;
+      /**
+       * Evaluation Outcome
+       * @description PRO 採用版または PLAY 購入確定版の評価結果 (的中/外れ)
+       */
+      evaluation_outcome?: ("hit" | "miss") | null;
     };
     /**
      * RaceSummary
@@ -2038,6 +2281,42 @@ export interface operations {
       };
     };
   };
+  list_race_operational_status_api_races_operational_status_get: {
+    parameters: {
+      query: {
+        /** @description レース開催日 (YYYY-MM-DD) */
+        date: string;
+        /** @description 本格 (pro) または遊び (play) */
+        session_mode?: "pro" | "play";
+        /** @description session_mode=play 時に必須 */
+        play_session_id?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RaceOperationalStatusItem"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   list_races_api_races_get: {
     parameters: {
       query: {
@@ -2333,6 +2612,134 @@ export interface operations {
       };
     };
   };
+  delete_all_prediction_snapshots_endpoint_api_races__race_id__prediction_snapshots_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        race_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PredictionSnapshotDeleteResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  fetch_pro_adopted_prediction_api_races__race_id__prediction_adopted_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        race_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProAdoptedPredictionResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  put_pro_adopted_prediction_api_races__race_id__prediction_adopted_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        race_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PutProAdoptedPredictionRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProAdoptedPredictionResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_all_prediction_snapshots_post_endpoint_api_races__race_id__prediction_snapshots_delete_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        race_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PredictionSnapshotDeleteResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   fetch_prediction_by_version_api_races__race_id__prediction__prediction_version__get: {
     parameters: {
       query?: never;
@@ -2352,6 +2759,70 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["LatestPredictionResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_prediction_snapshot_endpoint_api_races__race_id__prediction__prediction_version__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        race_id: string;
+        prediction_version: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PredictionSnapshotDeleteResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_prediction_snapshot_post_endpoint_api_races__race_id__prediction__prediction_version__delete_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        race_id: string;
+        prediction_version: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PredictionSnapshotDeleteResponse"];
         };
       };
       /** @description Validation Error */
@@ -2616,13 +3087,78 @@ export interface operations {
       };
     };
   };
-  fetch_latest_play_prediction_api_play_sessions__session_id__races__race_id__prediction_latest_get: {
+  delete_all_play_prediction_snapshots_endpoint_api_play_sessions__session_id__races__race_id__prediction_snapshots_delete: {
     parameters: {
       query?: never;
       header?: never;
       path: {
         session_id: string;
         race_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PredictionSnapshotDeleteResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_all_play_prediction_snapshots_post_endpoint_api_play_sessions__session_id__races__race_id__prediction_snapshots_delete_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+        race_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PredictionSnapshotDeleteResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  fetch_play_prediction_by_version_api_play_sessions__session_id__races__race_id__prediction__prediction_version__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+        race_id: string;
+        prediction_version: string;
       };
       cookie?: never;
     };
@@ -2648,7 +3184,7 @@ export interface operations {
       };
     };
   };
-  fetch_play_prediction_by_version_api_play_sessions__session_id__races__race_id__prediction__prediction_version__get: {
+  delete_play_prediction_snapshot_endpoint_api_play_sessions__session_id__races__race_id__prediction__prediction_version__delete: {
     parameters: {
       query?: never;
       header?: never;
@@ -2656,6 +3192,71 @@ export interface operations {
         session_id: string;
         race_id: string;
         prediction_version: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PredictionSnapshotDeleteResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_play_prediction_snapshot_post_endpoint_api_play_sessions__session_id__races__race_id__prediction__prediction_version__delete_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+        race_id: string;
+        prediction_version: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PredictionSnapshotDeleteResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  fetch_latest_play_prediction_api_play_sessions__session_id__races__race_id__prediction_latest_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+        race_id: string;
       };
       cookie?: never;
     };

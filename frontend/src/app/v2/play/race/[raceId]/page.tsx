@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Suspense, useCallback, useEffect, useMemo } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { V2PlayPurchasePanel } from "@/components/v2/v2-play-purchase-panel";
+import { PlayRaceStanceField } from "@/components/v2/play-race-stance-field";
 import { PredictionTimelinePanel } from "@/components/v2/prediction-timeline-panel";
 import { V2PredictionResult } from "@/components/v2/v2-prediction-result";
 import { V2RaceDetailLayout } from "@/components/v2/v2-race-detail-layout";
@@ -18,6 +18,7 @@ import {
   usePlaySessionRecord,
   useV2RacePredict,
 } from "@/lib/use-v2-race-predict";
+import { redirectUnlessPlaySession } from "@/lib/v2-route-guards";
 import { useV2Session } from "@/lib/use-v2-session";
 import {
   formatJstTimestamp,
@@ -27,6 +28,7 @@ import {
   gradeColors,
 } from "@/lib/format-utils";
 import type { PlayRaceDecision } from "@/lib/types";
+import type { PlayRaceStanceUiKey } from "@/constants/play-race-stance";
 
 function V2PlayRaceDetailContent() {
   const params = useParams<{ raceId: string }>();
@@ -38,6 +40,8 @@ function V2PlayRaceDetailContent() {
   const predictionVersionFromUrl = searchParams.get("pv");
   const session = useV2Session();
   const playSessionId = session?.playSessionId;
+  const [playRaceStance, setPlayRaceStance] =
+    useState<PlayRaceStanceUiKey>("normal");
 
   const backHref = (() => {
     const p = new URLSearchParams();
@@ -48,9 +52,7 @@ function V2PlayRaceDetailContent() {
   })();
 
   useEffect(() => {
-    if (!session || session.vessel !== "play" || !session.playSessionId) {
-      router.replace("/v2");
-    }
+    redirectUnlessPlaySession(router);
   }, [router, session]);
 
   const {
@@ -71,8 +73,9 @@ function V2PlayRaceDetailContent() {
       session_mode: "play" as const,
       strategy_mode: "long_horizon" as const,
       play_session_id: playSessionId ?? null,
+      play_race_stance: playRaceStance,
     }),
-    [playSessionId],
+    [playSessionId, playRaceStance],
   );
 
   const {
@@ -137,10 +140,10 @@ function V2PlayRaceDetailContent() {
     return (
       <div className="space-y-4">
         <p className="text-sm font-medium text-amber-700">
-          残額 0 — セッション終了。モード選択へ戻る。
+          予算を使い切った。残額画面へ戻る。
         </p>
         <Button variant="outline" size="sm" asChild>
-          <Link href="/v2/play">PLAY セッションへ</Link>
+          <Link href="/v2/play">残額を確認</Link>
         </Button>
       </div>
     );
@@ -240,16 +243,20 @@ function V2PlayRaceDetailContent() {
               }
               aria-busy={predictionQueryLoading}
             >
-              <V2PredictionResult prediction={prediction} race={race} />
+              <V2PredictionResult
+                prediction={prediction}
+                race={race}
+                playPurchase={
+                  showPurchasePanel && playSessionId
+                    ? {
+                        playSessionId,
+                        remainingJpy: remaining,
+                        onResolved: handlePurchaseResolved,
+                      }
+                    : undefined
+                }
+              />
             </div>
-          )}
-
-          {showPurchasePanel && playSessionId && prediction && (
-            <V2PlayPurchasePanel
-              playSessionId={playSessionId}
-              prediction={prediction}
-              onResolved={handlePurchaseResolved}
-            />
           )}
 
           {raceDecision?.status === "committed" && (
@@ -259,22 +266,29 @@ function V2PlayRaceDetailContent() {
             </div>
           )}
 
-          {raceDecision?.status === "passed" && !showPurchasePanel && (
+          {raceDecision?.status === "passed" && (
             <div className="bg-muted/40 text-muted-foreground rounded-md border p-3 text-sm">
-              {prediction?.decision === "NO_BET"
-                ? "システム見送り — 残額は変わらない。"
-                : "見送り確定済み — 残額は控除していない。"}
+              見送り確定済み — 残額は控除していない。
+            </div>
+          )}
+
+          {prediction?.decision === "NO_BET" && !isRaceResolved && (
+            <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+              現時点では購入推奨なし。オッズ更新後に再予測できる。残額は確定まで変わらない。
             </div>
           )}
 
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">予測実行（PLAY）</CardTitle>
+              <CardTitle className="text-base">予測実行</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <p className="text-muted-foreground text-xs">
-                予測は分析のみである。購入推奨のときは結果確認後に購入確定または見送りを選ぶ。残額の控除は購入確定時のみ行う。
-              </p>
+              <PlayRaceStanceField
+                value={playRaceStance}
+                onChange={setPlayRaceStance}
+                disabled={predicting || isRaceResolved}
+                remainingJpy={remaining}
+              />
               <Button
                 type="button"
                 onClick={handlePredict}
@@ -284,7 +298,7 @@ function V2PlayRaceDetailContent() {
                   (remaining != null && remaining <= 0)
                 }
               >
-                {predicting ? "データ更新・予測中..." : "予測実行（分析）"}
+                {predicting ? "データ更新・予測中..." : "予測実行"}
               </Button>
 
               {refreshInfo && (

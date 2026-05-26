@@ -24,6 +24,8 @@ import type {
   SingleRaceUiOverridesEnvelope,
   PredictionSnapshotListItem,
   PredictionSnapshotDeleteResponse,
+  ProAdoptedPredictionResponse,
+  RaceOperationalStatusItem,
 } from "./types";
 
 const API_BASE =
@@ -148,6 +150,44 @@ export function fetchRacesByDate(
   return fetchJson<RaceSummary[]>(
     `/races?date=${encodeURIComponent(date)}`,
     init,
+  );
+}
+
+export function fetchRaceOperationalStatus(
+  params: {
+    date: string;
+    sessionMode?: "pro" | "play";
+    playSessionId?: string;
+  },
+  init?: RequestInit,
+): Promise<RaceOperationalStatusItem[]> {
+  const search = new URLSearchParams({ date: params.date });
+  if (params.sessionMode) {
+    search.set("session_mode", params.sessionMode);
+  }
+  if (params.playSessionId) {
+    search.set("play_session_id", params.playSessionId);
+  }
+  return fetchJson<RaceOperationalStatusItem[]>(
+    `/races/operational-status?${search.toString()}`,
+    init,
+  );
+}
+
+export function putProAdoptedPrediction(
+  raceId: string,
+  predictionVersion: string,
+): Promise<ProAdoptedPredictionResponse> {
+  return fetchJson<ProAdoptedPredictionResponse>(
+    `/races/${raceId}/prediction/adopted`,
+    {
+      method: "PUT",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json",
+      },
+      body: JSON.stringify({ prediction_version: predictionVersion }),
+    },
   );
 }
 

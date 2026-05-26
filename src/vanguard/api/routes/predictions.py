@@ -15,6 +15,8 @@ from vanguard.models.prediction import (
     PredictionSnapshotListItem,
     PredictRaceAccepted,
     PredictRaceRequest,
+    ProAdoptedPredictionResponse,
+    PutProAdoptedPredictionRequest,
     RefreshRaceResponse,
     SingleRaceOptionPresetsResponse,
     SingleRaceUiOverridesEnvelope,
@@ -28,10 +30,12 @@ from vanguard.services.prediction_service import (
     get_job_status,
     get_latest_prediction,
     get_prediction_by_version,
+    get_pro_adopted_prediction,
     get_single_race_option_presets,
     refresh_race_data,
     remove_all_prediction_snapshots,
     remove_prediction_snapshot,
+    set_pro_adopted_prediction,
     start_prediction_job,
 )
 from vanguard.services.prediction_snapshot_store import list_prediction_snapshots
@@ -116,6 +120,7 @@ def predict_race(race_id: str, req: PredictRaceRequest, response: Response) -> P
             session_mode=req.session_mode,
             play_session_id=req.play_session_id,
             pro_race_tactic=req.pro_race_tactic,
+            play_race_stance=req.play_race_stance,
         )
     except ValueError as exc:
         raise HTTPException(
@@ -167,6 +172,47 @@ def fetch_latest_prediction(race_id: str) -> LatestPredictionResponse:
 def fetch_prediction_snapshots(race_id: str) -> list[PredictionSnapshotListItem]:
     """ディスク保存済みの予測スナップショット一覧を返す (新しい順)."""
     return list_prediction_snapshots(race_id=race_id)
+
+
+@router.get(
+    "/races/{race_id}/prediction/adopted",
+    response_model=ProAdoptedPredictionResponse,
+)
+def fetch_pro_adopted_prediction(race_id: str) -> ProAdoptedPredictionResponse:
+    """PRO レースの採用予測メタデータを返す."""
+    adopted = get_pro_adopted_prediction(race_id=race_id)
+    if adopted is None:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "code": "ADOPTED_PREDICTION_NOT_FOUND",
+                "message": "採用予測が設定されていない",
+                "details": {"race_id": race_id},
+            },
+        )
+    return adopted
+
+
+@router.put(
+    "/races/{race_id}/prediction/adopted",
+    response_model=ProAdoptedPredictionResponse,
+)
+def put_pro_adopted_prediction(
+    race_id: str,
+    body: PutProAdoptedPredictionRequest,
+) -> ProAdoptedPredictionResponse:
+    """PRO レースの採用予測を手動指定する."""
+    try:
+        return set_pro_adopted_prediction(race_id=race_id, prediction_version=body.prediction_version)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={
+                "code": "INVALID_ADOPTED_PREDICTION",
+                "message": str(exc),
+                "details": {"race_id": race_id, "prediction_version": body.prediction_version},
+            },
+        ) from exc
 
 
 @router.delete(

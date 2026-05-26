@@ -128,6 +128,90 @@
         }
       }
     },
+    "/api/races/operational-status": {
+      "get": {
+        "tags": [
+          "races"
+        ],
+        "summary": "List Race Operational Status",
+        "description": "指定日のレース運用ステータス (予測・購入・評価) を返す.",
+        "operationId": "list_race_operational_status_api_races_operational_status_get",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "レース開催日 (YYYY-MM-DD)",
+              "title": "Date"
+            },
+            "description": "レース開催日 (YYYY-MM-DD)"
+          },
+          {
+            "name": "session_mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pro",
+                "play"
+              ],
+              "type": "string",
+              "description": "本格 (pro) または遊び (play)",
+              "default": "pro",
+              "title": "Session Mode"
+            },
+            "description": "本格 (pro) または遊び (play)"
+          },
+          {
+            "name": "play_session_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "session_mode=play 時に必須",
+              "title": "Play Session Id"
+            },
+            "description": "session_mode=play 時に必須"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RaceOperationalStatusItem"
+                  },
+                  "title": "Response List Race Operational Status Api Races Operational Status Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/races": {
       "get": {
         "tags": [
@@ -575,6 +659,143 @@
         }
       }
     },
+    "/api/races/{race_id}/prediction/adopted": {
+      "get": {
+        "tags": [
+          "predictions"
+        ],
+        "summary": "Fetch Pro Adopted Prediction",
+        "description": "PRO レースの採用予測メタデータを返す.",
+        "operationId": "fetch_pro_adopted_prediction_api_races__race_id__prediction_adopted_get",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProAdoptedPredictionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "predictions"
+        ],
+        "summary": "Put Pro Adopted Prediction",
+        "description": "PRO レースの採用予測を手動指定する.",
+        "operationId": "put_pro_adopted_prediction_api_races__race_id__prediction_adopted_put",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutProAdoptedPredictionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProAdoptedPredictionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/races/{race_id}/prediction/snapshots/delete": {
+      "post": {
+        "tags": [
+          "predictions"
+        ],
+        "summary": "Delete All Prediction Snapshots Post Endpoint",
+        "description": "対象レースの予測履歴をすべて削除する (DELETE 非対応プロキシ向け).",
+        "operationId": "delete_all_prediction_snapshots_post_endpoint_api_races__race_id__prediction_snapshots_delete_post",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionSnapshotDeleteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/races/{race_id}/prediction/{prediction_version}": {
       "delete": {
         "tags": [
@@ -660,6 +881,58 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LatestPredictionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/races/{race_id}/prediction/{prediction_version}/delete": {
+      "post": {
+        "tags": [
+          "predictions"
+        ],
+        "summary": "Delete Prediction Snapshot Post Endpoint",
+        "description": "対象レースの指定版予測履歴を削除する (DELETE 非対応プロキシ向け).",
+        "operationId": "delete_prediction_snapshot_post_endpoint_api_races__race_id__prediction__prediction_version__delete_post",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "prediction_version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Prediction Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionSnapshotDeleteResponse"
                 }
               }
             }
@@ -1086,6 +1359,58 @@
         }
       }
     },
+    "/api/play/sessions/{session_id}/races/{race_id}/prediction/snapshots/delete": {
+      "post": {
+        "tags": [
+          "play-sessions"
+        ],
+        "summary": "Delete All Play Prediction Snapshots Post Endpoint",
+        "description": "PLAY セッション内の当該レース予測履歴をすべて削除する (DELETE 非対応プロキシ向け).",
+        "operationId": "delete_all_play_prediction_snapshots_post_endpoint_api_play_sessions__session_id__races__race_id__prediction_snapshots_delete_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionSnapshotDeleteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}": {
       "delete": {
         "tags": [
@@ -1189,6 +1514,67 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LatestPredictionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}/delete": {
+      "post": {
+        "tags": [
+          "play-sessions"
+        ],
+        "summary": "Delete Play Prediction Snapshot Post Endpoint",
+        "description": "PLAY セッション内の指定版予測履歴を削除する (DELETE 非対応プロキシ向け).",
+        "operationId": "delete_play_prediction_snapshot_post_endpoint_api_play_sessions__session_id__races__race_id__prediction__prediction_version__delete_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "prediction_version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Prediction Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionSnapshotDeleteResponse"
                 }
               }
             }
@@ -2081,6 +2467,22 @@
             ],
             "title": "Pro Race Tactic",
             "description": "PRO 1 レース戦術プリセット (v3.0)"
+          },
+          "play_race_stance": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "all_in"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Play Race Stance",
+            "description": "PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal"
           }
         },
         "type": "object",
@@ -2703,6 +3105,22 @@
             "title": "Single Race Preset",
             "description": "単体レース最適化時に UI で選んでいたプリセット鍵 (スナップショット保存・復元用)"
           },
+          "play_race_stance": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "all_in"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Play Race Stance",
+            "description": "PLAY のみ: normal=残額30%分散 / all_in=残額フル+勝負買い"
+          },
           "idempotency_key": {
             "anyOf": [
               {
@@ -3154,6 +3572,22 @@
             ],
             "title": "Pro Race Tactic",
             "description": "PRO 1 レース戦術プリセット (v3.0)"
+          },
+          "play_race_stance": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "all_in"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Play Race Stance",
+            "description": "PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal"
           }
         },
         "type": "object",
@@ -3276,6 +3710,22 @@
             "title": "Pro Race Tactic",
             "description": "PRO 1 レース戦術プリセット"
           },
+          "play_race_stance": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "all_in"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Play Race Stance",
+            "description": "PLAY のみ: normal / all_in"
+          },
           "purchase_status": {
             "anyOf": [
               {
@@ -3304,8 +3754,14 @@
             "type": "integer",
             "minimum": 0.0,
             "title": "Ticket Count",
-            "description": "推奨馬券点数 (BET 時 tickets、NO_BET 時 reference)",
+            "description": "推奨馬券点数 (BET 時 tickets のみ。NO_BET 時は 0)",
             "default": 0
+          },
+          "is_adopted": {
+            "type": "boolean",
+            "title": "Is Adopted",
+            "description": "PRO のみ: 当該 run がレースの採用予測である",
+            "default": false
           }
         },
         "type": "object",
@@ -3530,6 +3986,53 @@
         ],
         "title": "PredictionTicket",
         "description": "購入候補チケット."
+      },
+      "ProAdoptedPredictionResponse": {
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "title": "Race Id"
+          },
+          "prediction_version": {
+            "type": "string",
+            "title": "Prediction Version"
+          },
+          "adopted_at": {
+            "type": "string",
+            "title": "Adopted At"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "manual"
+            ],
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_id",
+          "prediction_version",
+          "adopted_at",
+          "source"
+        ],
+        "title": "ProAdoptedPredictionResponse",
+        "description": "PRO レースの採用予測メタデータ."
+      },
+      "PutProAdoptedPredictionRequest": {
+        "properties": {
+          "prediction_version": {
+            "type": "string",
+            "title": "Prediction Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "prediction_version"
+        ],
+        "title": "PutProAdoptedPredictionRequest",
+        "description": "PRO 採用予測の手動指定リクエスト."
       },
       "RaceDate": {
         "properties": {
@@ -3817,6 +4320,90 @@
         ],
         "title": "RaceEntry",
         "description": "出馬表の 1 行 (1 頭分)."
+      },
+      "RaceOperationalStatusItem": {
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "title": "Race Id"
+          },
+          "has_prediction": {
+            "type": "boolean",
+            "title": "Has Prediction",
+            "description": "予測スナップショットが 1 件以上ある",
+            "default": false
+          },
+          "snapshot_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Snapshot Count",
+            "description": "予測 run 件数",
+            "default": 0
+          },
+          "adopted_prediction_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adopted Prediction Version",
+            "description": "PRO: 採用予測の prediction_version"
+          },
+          "purchase_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "committed",
+                  "passed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchase Status",
+            "description": "PLAY: race_decisions の購入状態 (確定対象 run があるとき)"
+          },
+          "purchase_prediction_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchase Prediction Version",
+            "description": "PLAY: race_decisions が指す prediction_version"
+          },
+          "evaluation_outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "hit",
+                  "miss"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluation Outcome",
+            "description": "PRO 採用版または PLAY 購入確定版の評価結果 (的中/外れ)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_id"
+        ],
+        "title": "RaceOperationalStatusItem",
+        "description": "レース一覧向けの運用ステータス (1 レース 1 行)."
       },
       "RaceSummary": {
         "properties": {

@@ -11,7 +11,7 @@ export const gradeColors: Record<string, string> = {
 export type NoBetStatus = "warn" | "stop";
 
 export function getNoBetStatusLabel(status: NoBetStatus): string {
-  return status === "stop" ? "STOP" : "WARN";
+  return status === "stop" ? "停止" : "警告";
 }
 
 export function getNoBetStatusClass(status: NoBetStatus): string {

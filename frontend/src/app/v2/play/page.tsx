@@ -14,7 +14,11 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchPlaySession } from "@/lib/api-client";
 import type { PlaySessionRecord } from "@/lib/types";
-import { clearV2Session, readV2Session } from "@/lib/v2-session";
+import {
+  redirectUnlessPlaySession,
+  returnToProHome,
+} from "@/lib/v2-route-guards";
+import { readV2Session } from "@/lib/v2-session";
 
 export default function V2PlayHubPage() {
   const router = useRouter();
@@ -23,9 +27,11 @@ export default function V2PlayHubPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!redirectUnlessPlaySession(router)) {
+      return;
+    }
     const session = readV2Session();
-    if (!session || session.vessel !== "play" || !session.playSessionId) {
-      router.replace("/v2");
+    if (!session?.playSessionId) {
       return;
     }
     let canceled = false;
@@ -36,9 +42,9 @@ export default function V2PlayHubPage() {
           setError(null);
         }
       })
-      .catch((e) => {
+      .catch(() => {
         if (!canceled) {
-          setError(e instanceof Error ? e.message : "セッション取得に失敗した");
+          setError("残額を取得できなかった");
           setRecord(null);
         }
       })
@@ -60,29 +66,29 @@ export default function V2PlayHubPage() {
 
   return (
     <div className="mx-auto max-w-lg space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight">PLAY セッション</h1>
+      <h1 className="text-2xl font-bold tracking-tight">遊びモード</h1>
 
-      {error && <p className="text-destructive text-sm">{error}</p>}
+      {error && (
+        <p className="text-destructive text-sm">
+          残額を取得できなかった。時間をおいて再度お試しください。
+        </p>
+      )}
 
       {record && (
         <Card>
           <CardHeader>
             <CardTitle>残額</CardTitle>
-            <CardDescription>
-              内部 1 レース予算は非表示。残額 0 で次レースへ進めない（終了 or
-              リチャージは続きで実装）。
-            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <p className="text-3xl font-semibold tabular-nums">
               {record.remaining_budget_jpy.toLocaleString("ja-JP")} 円
             </p>
             <p className="text-muted-foreground text-sm">
-              開始予算: {record.initial_budget_jpy.toLocaleString("ja-JP")} 円
+              開始時: {record.initial_budget_jpy.toLocaleString("ja-JP")} 円
             </p>
             {ended && (
               <p className="text-sm font-medium text-amber-700">
-                残額 0 — セッション終了。次レースへ進めない。
+                予算を使い切った。レース選択はできない。
               </p>
             )}
           </CardContent>
@@ -92,22 +98,19 @@ export default function V2PlayHubPage() {
       {ended && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">セッション終了</CardTitle>
+            <CardTitle className="text-base">今日の遊びは終了</CardTitle>
             <CardDescription>
-              残額 0 のため PLAY セッションは終了した。モード選択へ戻り PRO
-              または新しい PLAY を宣言できる。
+              残額が 0
+              円になった。本格運用に戻るか、本格ホームから新しい予算で遊びモードを始められる。
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
+          <CardContent>
             <Button
               variant="default"
               size="sm"
-              onClick={() => {
-                clearV2Session();
-                router.replace("/v2");
-              }}
+              onClick={() => returnToProHome(router)}
             >
-              モード選択へ
+              本格運用に戻る
             </Button>
           </CardContent>
         </Card>
@@ -119,9 +122,6 @@ export default function V2PlayHubPage() {
             <Link href="/v2/play/races">レース選択</Link>
           </Button>
         )}
-        <Button variant="ghost" size="sm" asChild>
-          <Link href="/v2">モード選択へ</Link>
-        </Button>
       </div>
     </div>
   );

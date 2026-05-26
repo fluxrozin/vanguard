@@ -1,3 +1,4 @@
+import { playRaceStanceLabel } from "@/constants/play-race-stance";
 import {
   PRO_RACE_TACTIC_LABELS,
   isProRaceTacticKey,
@@ -15,6 +16,9 @@ const PURCHASE_STATUS_LABELS = {
 } as const;
 
 function strategyLabel(row: PredictionSnapshotListItem): string {
+  if (row.session_mode === "play") {
+    return playRaceStanceLabel(row.play_race_stance ?? "normal");
+  }
   if (row.pro_race_tactic && isProRaceTacticKey(row.pro_race_tactic)) {
     return PRO_RACE_TACTIC_LABELS[row.pro_race_tactic as ProRaceTacticKey];
   }
@@ -31,7 +35,7 @@ export function formatPredictionTimelineChip(
   const time = formatJstTimestamp(row.generated_at);
   const decision = getPredictionDecisionLabel(row.decision);
   const strategy = strategyLabel(row);
-  return `${time} · ${decision} · ${strategy}`;
+  return `${time} · ${strategy} · ${decision}`;
 }
 
 /** 予測履歴の補助行（点数・金額・PLAY 確定状態）。見送り時も 0 点・0 円で 2 行固定 */
@@ -44,6 +48,9 @@ export function formatPredictionTimelineMeta(
   ];
   if (row.purchase_status) {
     parts.push(PURCHASE_STATUS_LABELS[row.purchase_status]);
+  }
+  if (row.is_adopted) {
+    parts.push("採用");
   }
   return parts.join(" · ");
 }

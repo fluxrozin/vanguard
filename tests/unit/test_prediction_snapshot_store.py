@@ -12,6 +12,7 @@ from vanguard.main import app
 from vanguard.models.prediction import (
     LatestPredictionResponse,
     PredictionStrategySummary,
+    PredictionTicket,
 )
 from vanguard.services.prediction_snapshot_store import (
     delete_all_prediction_snapshots,
@@ -19,7 +20,11 @@ from vanguard.services.prediction_snapshot_store import (
     list_prediction_snapshots,
     load_latest_prediction_snapshot_from_disk,
     read_prediction_snapshot,
+    read_pro_adopted_prediction,
+    resolve_default_pro_prediction_version,
+    snapshot_list_item_from_latest,
     write_prediction_snapshot,
+    write_pro_adopted_prediction,
 )
 
 
@@ -50,6 +55,41 @@ def _minimal_latest(
         bet_recommendation_score=0,
         bet_recommendation_stars=0,
     )
+
+
+def test_snapshot_list_item_no_bet_ignores_reference_tickets() -> None:
+    """見送り run の履歴行は reference_tickets を点数・金額に含めないこと."""
+    latest = _minimal_latest(
+        race_id="202605010811",
+        prediction_version="pred_ref001",
+        generated_at="2026-05-10T12:00:00+09:00",
+    ).model_copy(
+        update={
+            "reference_tickets": [
+                PredictionTicket(
+                    race_id="202605010811",
+                    horse_number=1,
+                    horse_name="テスト",
+                    bet_type="win",
+                    confidence=0.3,
+                    expected_return_index=1.1,
+                    recommended_bet_unit=500,
+                ),
+            ],
+            "strategy_summary": PredictionStrategySummary(
+                strategy_name="unit_test",
+                strategy_mode="long_horizon",
+                n_tickets=1,
+                total_recommended_bet=500,
+                budget_per_race=2000,
+                budget_per_day=30000,
+                caution_message="",
+            ),
+        },
+    )
+    row = snapshot_list_item_from_latest(latest)
+    assert row.ticket_count == 0
+    assert row.total_recommended_bet == 0
 
 
 def test_write_read_roundtrip(mocker: MockerFixture, tmp_path: Path) -> None:
@@ -92,7 +132,7 @@ def test_read_refreshes_stale_no_bet_labels(mocker: MockerFixture, tmp_path: Pat
     loaded = read_prediction_snapshot(race_id=race_id, prediction_version="pred_stale001")
     assert loaded is not None
     assert loaded.no_bet_reason_label == "現時点では優位性が低いため"
-    assert loaded.no_bet_reason_label_by_bet_type == {"win": "単勝は優位性が低いため"}
+    assert loaded.no_bet_reason_label_by_bet_type == {"win": "優位性が低いため"}
 
 
 def test_list_sorted_newest_first(mocker: MockerFixture, tmp_path: Path) -> None:
@@ -215,3 +255,141 @@ def test_api_delete_prediction_snapshot(mocker: MockerFixture, tmp_path: Path) -
     body = res.json()
     assert body["deleted_count"] == 1
     assert body["deleted_versions"] == ["pred_api_del01"]
+
+
+def _bet_latest(
+    *,
+    race_id: str,
+    prediction_version: str,
+    generated_at: str,
+) -> LatestPredictionResponse:
+    return LatestPredictionResponse(
+        race_id=race_id,
+        prediction_version=prediction_version,
+        generated_at=generated_at,
+        data_version="dv_test",
+        snapshot_at=generated_at,
+        fallback_used=False,
+        decision="BET",
+        tickets=[
+            PredictionTicket(
+                race_id=race_id,
+                horse_number=1,
+                horse_name="テスト",
+                bet_type="win",
+                confidence=0.3,
+                expected_return_index=1.1,
+                recommended_bet_unit=500,
+            ),
+        ],
+        strategy_summary=PredictionStrategySummary(
+            strategy_name="unit_test",
+            strategy_mode="long_horizon",
+            n_tickets=1,
+            total_recommended_bet=500,
+            budget_per_race=2000,
+            budget_per_day=30000,
+            caution_message="",
+        ),
+        bet_recommendation_score=50,
+        bet_recommendation_stars=3,
+    )
+
+
+def test_bet_snapshot_auto_adopts(mocker: MockerFixture, tmp_path: Path) -> None:
+    """BET 保存時に自動採用されること."""
+    mocker.patch.object(settings_api, "prediction_snapshots_dir", tmp_path)
+    race_id = "202605010811"
+    write_prediction_snapshot(
+        _bet_latest(
+            race_id=race_id,
+            prediction_version="pred_bet001",
+            generated_at="2026-05-10T12:00:00+09:00",
+        )
+    )
+    adopted = read_pro_adopted_prediction(race_id=race_id)
+    assert adopted is not None
+    assert adopted.prediction_version == "pred_bet001"
+    assert adopted.source == "auto"
+    rows = list_prediction_snapshots(race_id=race_id)
+    assert rows[0].is_adopted is True
+
+
+def test_manual_adopt_and_default_version(mocker: MockerFixture, tmp_path: Path) -> None:
+    """手動採用が一覧と既定版解決に反映されること."""
+    mocker.patch.object(settings_api, "prediction_snapshots_dir", tmp_path)
+    race_id = "202605010811"
+    write_prediction_snapshot(
+        _bet_latest(
+            race_id=race_id,
+            prediction_version="pred_old1111",
+            generated_at="2026-05-10T10:00:00+09:00",
+        )
+    )
+    write_prediction_snapshot(
+        _bet_latest(
+            race_id=race_id,
+            prediction_version="pred_new2222",
+            generated_at="2026-05-10T14:00:00+09:00",
+        )
+    )
+    write_pro_adopted_prediction(
+        race_id=race_id,
+        prediction_version="pred_old1111",
+        source="manual",
+    )
+    assert resolve_default_pro_prediction_version(race_id=race_id) == "pred_old1111"
+    rows = list_prediction_snapshots(race_id=race_id)
+    adopted_rows = [row for row in rows if row.is_adopted]
+    assert len(adopted_rows) == 1
+    assert adopted_rows[0].prediction_version == "pred_old1111"
+
+
+def test_delete_adopted_snapshot_clears_adopted(mocker: MockerFixture, tmp_path: Path) -> None:
+    """採用版削除時に adopted.json も消えること."""
+    mocker.patch.object(settings_api, "prediction_snapshots_dir", tmp_path)
+    race_id = "202605010811"
+    write_prediction_snapshot(
+        _bet_latest(
+            race_id=race_id,
+            prediction_version="pred_bet002",
+            generated_at="2026-05-10T12:00:00+09:00",
+        )
+    )
+    assert delete_prediction_snapshot(race_id=race_id, prediction_version="pred_bet002") is True
+    assert read_pro_adopted_prediction(race_id=race_id) is None
+
+
+def test_api_adopted_prediction_endpoints(mocker: MockerFixture, tmp_path: Path) -> None:
+    """採用予測 GET/PUT API が動作すること."""
+    mocker.patch.object(settings_api, "prediction_snapshots_dir", tmp_path)
+    race_id = "202605010811"
+    write_prediction_snapshot(
+        _bet_latest(
+            race_id=race_id,
+            prediction_version="pred_adopt01",
+            generated_at="2026-05-10T12:00:00+09:00",
+        )
+    )
+    client = TestClient(app)
+    get_res = client.get(f"/api/races/{race_id}/prediction/adopted")
+    assert get_res.status_code == 200
+    assert get_res.json()["prediction_version"] == "pred_adopt01"
+
+    write_prediction_snapshot(
+        _bet_latest(
+            race_id=race_id,
+            prediction_version="pred_adopt02",
+            generated_at="2026-05-10T13:00:00+09:00",
+        )
+    )
+    put_res = client.put(
+        f"/api/races/{race_id}/prediction/adopted",
+        json={"prediction_version": "pred_adopt01"},
+    )
+    assert put_res.status_code == 200
+    assert put_res.json()["source"] == "manual"
+    snapshots = client.get(f"/api/races/{race_id}/prediction/snapshots")
+    adopted_rows = [row for row in snapshots.json() if row["is_adopted"]]
+    assert len(adopted_rows) == 1
+    assert adopted_rows[0]["prediction_version"] == "pred_adopt01"

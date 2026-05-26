@@ -43,6 +43,7 @@ import type {
   PortfolioMutationPreviewRequest,
   PortfolioMutationPreviewResponse,
 } from "@/lib/types";
+import { PlayModeStartDialog } from "@/components/v2/play-mode-start-dialog";
 import { cn } from "@/lib/utils";
 
 const inputClassName =
@@ -470,10 +471,9 @@ export function V2PortfolioSettings() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight">PRO 設定</h1>
+        <h1 className="text-2xl font-bold tracking-tight">設定</h1>
         <p className="text-muted-foreground text-sm">
-          影響プレビュー 2 段階ガード（編集 → プレビュー必須 3 項目 → 確定）。
-          PLAY mode では利用不可。
+          変更内容を確認してから保存する。
         </p>
       </div>
 
@@ -674,6 +674,10 @@ export function V2PortfolioSettings() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <div className="flex flex-wrap gap-2 border-t pt-6">
+        <PlayModeStartDialog triggerVariant="outline" />
+      </div>
     </div>
   );
 }

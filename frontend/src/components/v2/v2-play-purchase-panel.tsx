@@ -2,22 +2,24 @@
 
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { commitPlayPurchase, passPlayRace } from "@/lib/api-client";
 import { formatYen, getErrorMessage } from "@/lib/format-utils";
 import type { LatestPredictionResponse } from "@/lib/types";
 
-interface V2PlayPurchasePanelProps {
+interface V2PlayPurchaseActionsProps {
   playSessionId: string;
   prediction: LatestPredictionResponse;
+  remainingJpy?: number | null;
   onResolved: () => void;
 }
 
-export function V2PlayPurchasePanel({
+/** PLAY 購入確定 / 見送り確定ボタン（予測結果カード内に埋め込む） */
+export function V2PlayPurchaseActions({
   playSessionId,
   prediction,
+  remainingJpy = null,
   onResolved,
-}: V2PlayPurchasePanelProps) {
+}: V2PlayPurchaseActionsProps) {
   const [submitting, setSubmitting] = useState<"purchase" | "pass" | null>(
     null,
   );
@@ -27,6 +29,8 @@ export function V2PlayPurchasePanel({
     (sum, ticket) => sum + ticket.recommended_bet_unit,
     0,
   );
+  const raceBudgetCap = prediction.strategy_summary.budget_per_race;
+  const isAllIn = prediction.play_race_stance === "all_in";
 
   const handlePurchase = useCallback(async () => {
     setSubmitting("purchase");
@@ -71,45 +75,43 @@ export function V2PlayPurchasePanel({
   ]);
 
   return (
-    <Card className="border-primary/30">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base">購入判断（PLAY）</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3 text-sm">
+    <div className="space-y-3 text-sm">
+      <p>
+        推奨合計:{" "}
+        <span className="font-semibold tabular-nums">
+          {formatYen(totalStake)}
+        </span>
+      </p>
+      {isAllIn && remainingJpy != null && (
         <p className="text-muted-foreground text-xs">
-          予測は分析のみである。残額の控除は購入確定時のみ行う。
+          勝負モード — このレース上限 {formatYen(raceBudgetCap)} /
+          確定後の残額目安 {formatYen(Math.max(0, remainingJpy - totalStake))}
         </p>
-        <p>
-          推奨合計:{" "}
-          <span className="font-semibold tabular-nums">
-            {formatYen(totalStake)}
-          </span>
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            onClick={() => void handlePurchase()}
-            disabled={submitting != null || totalStake <= 0}
-          >
-            {submitting === "purchase"
-              ? "確定中..."
-              : `推奨に従う（${formatYen(totalStake)}）`}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => void handlePass()}
-            disabled={submitting != null}
-          >
-            {submitting === "pass" ? "記録中..." : "見送る（残額そのまま）"}
-          </Button>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          onClick={() => void handlePurchase()}
+          disabled={submitting != null || totalStake <= 0}
+        >
+          {submitting === "purchase"
+            ? "確定中..."
+            : `推奨に従う（${formatYen(totalStake)}）`}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => void handlePass()}
+          disabled={submitting != null}
+        >
+          {submitting === "pass" ? "記録中..." : "見送る（残額そのまま）"}
+        </Button>
+      </div>
+      {error && (
+        <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-md border p-3 text-sm">
+          {error}
         </div>
-        {error && (
-          <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-md border p-3 text-sm">
-            {error}
-          </div>
-        )}
-      </CardContent>
-    </Card>
+      )}
+    </div>
   );
 }

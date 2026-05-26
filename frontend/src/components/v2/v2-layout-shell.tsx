@@ -15,14 +15,11 @@ export function V2LayoutShell({
         <div className="container mx-auto space-y-2 px-4 py-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Link
-              href="/v2"
+              href="/v2/pro"
               className="text-lg font-bold tracking-tight hover:opacity-80"
             >
-              Vanguard <span className="text-primary">v3</span>
+              Vanguard
             </Link>
-            <p className="text-muted-foreground text-xs">
-              P17 Stage 2（並走: /v2/*）
-            </p>
           </div>
           <V2Nav />
         </div>

@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 
 SessionMode = Literal["pro", "play"]
 PlayRaceDecisionStatus = Literal["pending", "committed", "passed"]
+PlayRaceStance = Literal["normal", "all_in"]
 
 PLAY_RACE_BUDGET_RATIO = 0.30
 

@@ -21,8 +21,9 @@ import {
   type WeeklyProgressSummary,
   type WeeklyRecentActionRow,
 } from "@/lib/api-client";
+import { PlayModeStartDialog } from "@/components/v2/play-mode-start-dialog";
 import { parseAutoHaltFromLatest } from "@/lib/v2-monitoring";
-import { readV2Session } from "@/lib/v2-session";
+import { syncProSessionForRoute } from "@/lib/v2-route-guards";
 
 function toStringField(
   record: Record<string, unknown> | null,
@@ -56,10 +57,7 @@ export default function V2ProDashboardPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const session = readV2Session();
-    if (!session || session.vessel !== "pro") {
-      router.replace("/v2");
-    }
+    syncProSessionForRoute(router);
   }, [router]);
 
   const reload = useCallback(() => {
@@ -146,9 +144,7 @@ export default function V2ProDashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight">
-            PRO ダッシュボード
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight">本格ホーム</h1>
           <p className="text-muted-foreground text-sm">
             週次サマリと shrink フェーズ（数値は非表示・フェーズ名のみ）
           </p>
@@ -230,11 +226,9 @@ export default function V2ProDashboardPage() {
             <Link href="/v2/pro/races">レース一覧</Link>
           </Button>
           <Button variant="outline" size="sm" asChild>
-            <Link href="/v2/pro/settings">設定・影響プレビュー</Link>
+            <Link href="/v2/pro/settings">設定</Link>
           </Button>
-          <Button variant="ghost" size="sm" asChild>
-            <Link href="/v2">モード選択へ</Link>
-          </Button>
+          <PlayModeStartDialog />
         </CardContent>
       </Card>
     </div>

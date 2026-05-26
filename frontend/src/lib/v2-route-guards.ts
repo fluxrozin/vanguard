@@ -1,0 +1,44 @@
+import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
+
+import { declareProSession, readV2Session } from "@/lib/v2-session";
+
+/** PRO 画面: 遊びセッション中なら PLAY へ。未宣言なら PRO を暗黙宣言する。 */
+export function syncProSessionForRoute(router: AppRouterInstance): void {
+  const session = readV2Session();
+  if (session?.vessel === "play") {
+    router.replace("/v2/play");
+    return;
+  }
+  if (!session || session.vessel !== "pro") {
+    declareProSession();
+  }
+}
+
+/** PLAY 画面: 有効な遊びセッションがなければ本格ホームへ。 */
+export function redirectUnlessPlaySession(router: AppRouterInstance): boolean {
+  const session = readV2Session();
+  if (!session || session.vessel !== "play" || !session.playSessionId) {
+    router.replace("/v2/pro");
+    return false;
+  }
+  return true;
+}
+
+/** `/v2` ルート: 遊び中なら PLAY、それ以外は PRO へ。 */
+export function redirectV2Root(router: AppRouterInstance): void {
+  const session = readV2Session();
+  if (session?.vessel === "play" && session.playSessionId) {
+    router.replace("/v2/play");
+    return;
+  }
+  if (!session || session.vessel !== "pro") {
+    declareProSession();
+  }
+  router.replace("/v2/pro");
+}
+
+/** 遊び終了後など: 本格運用へ戻る。 */
+export function returnToProHome(router: AppRouterInstance): void {
+  declareProSession();
+  router.replace("/v2/pro");
+}

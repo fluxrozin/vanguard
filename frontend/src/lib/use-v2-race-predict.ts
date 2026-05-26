@@ -8,6 +8,7 @@ import {
   fetchPlaySession,
   fetchRaceDetail,
   predictRace,
+  putProAdoptedPrediction,
   refreshRaceData,
 } from "@/lib/api-client";
 import { getErrorMessage } from "@/lib/format-utils";
@@ -22,6 +23,7 @@ import {
 } from "@/lib/preserve-scroll-position";
 import {
   createPredictionSnapshotClient,
+  type PredictionSnapshotClient,
   type PredictionVessel,
 } from "@/lib/prediction-snapshot-client";
 import type {
@@ -71,6 +73,10 @@ export interface UseV2RacePredictResult {
   deleteAllSnapshots: () => Promise<void>;
   snapshotsDeleting: boolean;
   snapshotsDeleteError: string | null;
+  adoptPredictionVersion: (predictionVersion: string) => Promise<void>;
+  adoptingPrediction: boolean;
+  adoptPredictionError: string | null;
+  defaultSnapshotVersion: string | null;
   replaceQueryParams: (updates: Record<string, string | null>) => void;
 }
 
@@ -92,10 +98,12 @@ export function useV2RacePredict({
   const recentlyDeletedVersionsRef = useRef(new Set<string>());
   const snapshotScopeTrackRef = useRef(snapshotScopeKey);
 
-  const snapshotClient = useMemo(
-    () => createPredictionSnapshotClient(vessel, playSessionId),
-    [vessel, playSessionId],
-  );
+  const snapshotClient = useMemo((): PredictionSnapshotClient | null => {
+    if (vessel === "play" && !playSessionId) {
+      return null;
+    }
+    return createPredictionSnapshotClient(vessel, playSessionId);
+  }, [vessel, playSessionId]);
 
   const [race, setRace] = useState<RaceDetail | null>(null);
   const [loadedRaceId, setLoadedRaceId] = useState<string | null>(null);
@@ -125,6 +133,10 @@ export function useV2RacePredict({
   const [snapshotsDeleteError, setSnapshotsDeleteError] = useState<
     string | null
   >(null);
+  const [adoptingPrediction, setAdoptingPrediction] = useState(false);
+  const [adoptPredictionError, setAdoptPredictionError] = useState<
+    string | null
+  >(null);
 
   const predictRequestRef = useRef(predictRequest);
   const onPredictSuccessRef = useRef(onPredictSuccess);
@@ -139,6 +151,12 @@ export function useV2RacePredict({
   const predictionQueryKey = `${snapshotScopeKey}:${predictionVersionFromUrl ?? ""}`;
   const latestSnapshotVersion =
     predictionSnapshots[0]?.prediction_version ?? null;
+  const adoptedSnapshotVersion = useMemo(() => {
+    const adoptedRow = predictionSnapshots.find((row) => row.is_adopted);
+    return adoptedRow?.prediction_version ?? latestSnapshotVersion;
+  }, [predictionSnapshots, latestSnapshotVersion]);
+  const defaultSnapshotVersion =
+    vessel === "pro" ? adoptedSnapshotVersion : latestSnapshotVersion;
   const snapshotsSettled = snapshotsLoadedKey === snapshotScopeKey;
   const snapshotsEmpty = snapshotsSettled && predictionSnapshots.length === 0;
   const predictionCacheHit = (() => {
@@ -151,13 +169,13 @@ export function useV2RacePredict({
     if (predictionVersionFromUrl == null) {
       if (!snapshotsSettled) {
         return (
-          latestSnapshotVersion == null ||
-          prediction.prediction_version === latestSnapshotVersion
+          defaultSnapshotVersion == null ||
+          prediction.prediction_version === defaultSnapshotVersion
         );
       }
       return (
-        latestSnapshotVersion != null &&
-        prediction.prediction_version === latestSnapshotVersion
+        defaultSnapshotVersion != null &&
+        prediction.prediction_version === defaultSnapshotVersion
       );
     }
     return prediction.prediction_version === predictionVersionFromUrl;
@@ -247,6 +265,9 @@ export function useV2RacePredict({
   );
 
   const deleteSelectedSnapshot = useCallback(async (): Promise<void> => {
+    if (!snapshotClient) {
+      return;
+    }
     const version =
       predictionVersionFromUrl ?? predictionSnapshots[0]?.prediction_version;
     if (!version) {
@@ -281,6 +302,9 @@ export function useV2RacePredict({
   ]);
 
   const deleteAllSnapshots = useCallback(async (): Promise<void> => {
+    if (!snapshotClient) {
+      return;
+    }
     await runWithScrollPreserved(async () => {
       setSnapshotsDeleting(true);
       setSnapshotsDeleteError(null);
@@ -314,6 +338,34 @@ export function useV2RacePredict({
     snapshotClient,
     snapshotScopeKey,
   ]);
+
+  const adoptPredictionVersion = useCallback(
+    async (predictionVersion: string): Promise<void> => {
+      if (vessel !== "pro") {
+        return;
+      }
+      setAdoptingPrediction(true);
+      setAdoptPredictionError(null);
+      try {
+        await putProAdoptedPrediction(raceId, predictionVersion);
+        reloadSnapshots();
+        if (
+          predictionVersionFromUrl == null ||
+          predictionVersionFromUrl === predictionVersion
+        ) {
+          setResolvedPredictionKey(null);
+        }
+        onSnapshotsMutatedRef.current?.();
+      } catch (e) {
+        setAdoptPredictionError(
+          getErrorMessage(e, "採用予測の更新に失敗しました"),
+        );
+      } finally {
+        setAdoptingPrediction(false);
+      }
+    },
+    [predictionVersionFromUrl, raceId, reloadSnapshots, vessel],
+  );
 
   const selectPredictionVersion = useCallback(
     (predictionVersion: string | null): void => {
@@ -401,6 +453,7 @@ export function useV2RacePredict({
               session_mode: status.result.session_mode ?? "pro",
               play_session_id: status.result.play_session_id ?? null,
               pro_race_tactic: status.result.pro_race_tactic ?? null,
+              play_race_stance: status.result.play_race_stance ?? null,
             });
             setPredictionError(null);
             setJobNotice(null);
@@ -473,7 +526,7 @@ export function useV2RacePredict({
   }, [raceId]);
 
   useEffect(() => {
-    if (vessel === "play" && !playSessionId) {
+    if (!snapshotClient) {
       return;
     }
     let canceled = false;
@@ -515,7 +568,7 @@ export function useV2RacePredict({
   ]);
 
   useEffect(() => {
-    if (vessel === "play" && !playSessionId) {
+    if (!snapshotClient) {
       return;
     }
     if (predictionCacheHit) {
@@ -532,7 +585,7 @@ export function useV2RacePredict({
     let canceled = false;
     void (async () => {
       const requestedVersion =
-        predictionVersionFromUrl ?? latestSnapshotVersion;
+        predictionVersionFromUrl ?? defaultSnapshotVersion;
       let targetVersion = requestedVersion;
       if (targetVersion == null) {
         if (!canceled) {
@@ -543,14 +596,14 @@ export function useV2RacePredict({
         return;
       }
       if (recentlyDeletedVersionsRef.current.has(targetVersion)) {
-        targetVersion = latestSnapshotVersion;
+        targetVersion = defaultSnapshotVersion;
       } else if (
         snapshotsSettled &&
         !predictionSnapshots.some(
           (row) => row.prediction_version === targetVersion,
         )
       ) {
-        targetVersion = latestSnapshotVersion;
+        targetVersion = defaultSnapshotVersion;
       }
       if (targetVersion == null) {
         if (!canceled) {
@@ -606,7 +659,7 @@ export function useV2RacePredict({
     snapshotClient,
     snapshotsSettled,
     snapshotsEmpty,
-    latestSnapshotVersion,
+    defaultSnapshotVersion,
   ]);
 
   useEffect(() => {
@@ -671,6 +724,10 @@ export function useV2RacePredict({
     deleteAllSnapshots,
     snapshotsDeleting,
     snapshotsDeleteError,
+    adoptPredictionVersion,
+    adoptingPrediction,
+    adoptPredictionError,
+    defaultSnapshotVersion,
     replaceQueryParams,
   };
 }

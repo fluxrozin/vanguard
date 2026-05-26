@@ -89,3 +89,20 @@ export type PortfolioMutationCommitRequest = PortfolioMutationCommitBody;
 export type PortfolioMutationCommitResponse = PortfolioMutationCommit200;
 export type PortfolioMutationKind =
   PortfolioMutationPreviewRequest["mutation_kind"];
+
+export interface ProAdoptedPredictionResponse {
+  race_id: string;
+  prediction_version: string;
+  adopted_at: string;
+  source: "auto" | "manual";
+}
+
+export interface RaceOperationalStatusItem {
+  race_id: string;
+  has_prediction: boolean;
+  snapshot_count: number;
+  adopted_prediction_version?: string | null;
+  purchase_status?: "pending" | "committed" | "passed" | null;
+  purchase_prediction_version?: string | null;
+  evaluation_outcome?: "hit" | "miss" | null;
+}

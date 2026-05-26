@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { V2LayoutShell } from "@/components/v2/v2-layout-shell";
 
 export const metadata: Metadata = {
-  title: "Vanguard v3 — 運用 UI",
-  description: "PRO / PLAY 2 vessel 運用 UI（P17 Stage 2）",
+  title: "Vanguard — 運用",
+  description: "本格運用と遊びモード",
 };
 
 /** セッション依存 UI のため静的生成しない（RSC ナビゲーション安定化） */

@@ -35,6 +35,11 @@ interface PredictionTimelinePanelProps {
   deleteError?: string | null;
   onDeleteSelected?: () => Promise<void>;
   onDeleteAll?: () => Promise<void>;
+  defaultVersion?: string | null;
+  enableAdopt?: boolean;
+  onAdopt?: (predictionVersion: string) => Promise<void>;
+  adopting?: boolean;
+  adoptError?: string | null;
 }
 
 function TimelineOptionLines({
@@ -86,13 +91,20 @@ export function PredictionTimelinePanel({
   deleteError = null,
   onDeleteSelected,
   onDeleteAll,
+  defaultVersion = null,
+  enableAdopt = false,
+  onAdopt,
+  adopting = false,
+  adoptError = null,
 }: PredictionTimelinePanelProps) {
   const [open, setOpen] = useState(false);
   const [deleteSelectedOpen, setDeleteSelectedOpen] = useState(false);
   const [deleteAllOpen, setDeleteAllOpen] = useState(false);
 
-  const effectiveSelection =
-    selectedVersion ?? items[0]?.prediction_version ?? null;
+  const effectiveDefaultVersion =
+    defaultVersion ?? items[0]?.prediction_version ?? null;
+
+  const effectiveSelection = selectedVersion ?? effectiveDefaultVersion;
 
   const selectedRow = useMemo(
     () =>
@@ -113,14 +125,27 @@ export function PredictionTimelinePanel({
   }
 
   const latestVersion = items[0]?.prediction_version ?? null;
-  const onLatest =
+  const onDefaultView =
     selectedVersion == null ||
-    (latestVersion != null && effectiveSelection === latestVersion);
-  const actionsDisabled = disabled || deleting;
+    (effectiveDefaultVersion != null &&
+      effectiveSelection === effectiveDefaultVersion);
+  const defaultViewLabel =
+    enableAdopt && effectiveDefaultVersion !== latestVersion
+      ? "採用を表示"
+      : "最新を表示";
+  const actionsDisabled = disabled || deleting || adopting;
   const canDelete = Boolean(onDeleteSelected ?? onDeleteAll);
+  const canAdoptSelected =
+    enableAdopt &&
+    Boolean(onAdopt) &&
+    selectedRow != null &&
+    !selectedRow.is_adopted;
 
   const handleSelect = (predictionVersion: string): void => {
-    if (predictionVersion === latestVersion) {
+    if (
+      effectiveDefaultVersion != null &&
+      predictionVersion === effectiveDefaultVersion
+    ) {
       onSelect(null);
     } else {
       onSelect(predictionVersion);
@@ -154,10 +179,20 @@ export function PredictionTimelinePanel({
         <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
           {items.length > 1 && (
             <TimelineActionLink
-              disabled={actionsDisabled || onLatest}
+              disabled={actionsDisabled || onDefaultView}
               onClick={() => onSelect(null)}
             >
-              最新を表示
+              {defaultViewLabel}
+            </TimelineActionLink>
+          )}
+          {canAdoptSelected && selectedRow && onAdopt && (
+            <TimelineActionLink
+              disabled={actionsDisabled}
+              onClick={() => {
+                void onAdopt(selectedRow.prediction_version);
+              }}
+            >
+              {adopting ? "採用中..." : "この run を採用"}
             </TimelineActionLink>
           )}
           {canDelete && selectedRow && onDeleteSelected && (
@@ -235,6 +270,7 @@ export function PredictionTimelinePanel({
       ) : null}
 
       {deleteError && <p className="text-destructive text-xs">{deleteError}</p>}
+      {adoptError && <p className="text-destructive text-xs">{adoptError}</p>}
 
       {selectedVersion != null &&
         !items.some((row) => row.prediction_version === selectedVersion) && (

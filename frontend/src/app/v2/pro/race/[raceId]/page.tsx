@@ -25,7 +25,7 @@ import {
   formatLastUpdatedText,
   gradeColors,
 } from "@/lib/format-utils";
-import { readV2Session } from "@/lib/v2-session";
+import { syncProSessionForRoute } from "@/lib/v2-route-guards";
 
 function V2ProRaceDetailContent() {
   const params = useParams<{ raceId: string }>();
@@ -51,10 +51,7 @@ function V2ProRaceDetailContent() {
     raceTacticOverride !== undefined ? raceTacticOverride : null;
 
   useEffect(() => {
-    const session = readV2Session();
-    if (!session || session.vessel !== "pro") {
-      router.replace("/v2");
-    }
+    syncProSessionForRoute(router);
   }, [router]);
 
   const predictRequest = useMemo(
@@ -86,6 +83,10 @@ function V2ProRaceDetailContent() {
     deleteAllSnapshots,
     snapshotsDeleting,
     snapshotsDeleteError,
+    adoptPredictionVersion,
+    adoptingPrediction,
+    adoptPredictionError,
+    defaultSnapshotVersion,
   } = useV2RacePredict({
     raceId,
     vessel: "pro",
@@ -198,6 +199,11 @@ function V2ProRaceDetailContent() {
               deleteError={snapshotsDeleteError}
               onDeleteSelected={deleteSelectedSnapshot}
               onDeleteAll={deleteAllSnapshots}
+              defaultVersion={defaultSnapshotVersion}
+              enableAdopt
+              onAdopt={adoptPredictionVersion}
+              adopting={adoptingPrediction}
+              adoptError={adoptPredictionError}
             />
           )}
 

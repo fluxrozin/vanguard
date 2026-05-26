@@ -7,6 +7,7 @@ import { V2RaceListPage } from "@/components/v2/v2-race-list-page";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePlaySessionBalance } from "@/lib/use-v2-race-predict";
+import { redirectUnlessPlaySession } from "@/lib/v2-route-guards";
 import { useV2Session } from "@/lib/use-v2-session";
 
 export default function V2PlayRacesPage() {
@@ -16,9 +17,7 @@ export default function V2PlayRacesPage() {
   const { remaining, loading } = usePlaySessionBalance(playSessionId);
 
   useEffect(() => {
-    if (!session || session.vessel !== "play" || !session.playSessionId) {
-      router.replace("/v2");
-    }
+    redirectUnlessPlaySession(router);
   }, [router, session]);
 
   useEffect(() => {
@@ -35,11 +34,10 @@ export default function V2PlayRacesPage() {
     return (
       <div className="space-y-4">
         <p className="text-sm font-medium text-amber-700">
-          残額 0 —
-          次レースへ進めない。セッション終了またはリチャージが必要である。
+          予算を使い切った。レース選択はできない。
         </p>
         <Button variant="outline" size="sm" asChild>
-          <Link href="/v2/play">PLAY セッションへ</Link>
+          <Link href="/v2/play">残額を確認</Link>
         </Button>
       </div>
     );
@@ -48,8 +46,10 @@ export default function V2PlayRacesPage() {
   return (
     <div className="space-y-4">
       <V2RaceListPage
-        title="PLAY レース選択"
-        description="使い切りセッション中のレース選択。残額 0 で自動終了する。"
+        title="レース選択"
+        description="予測したいレースを選ぶ。"
+        sessionMode="play"
+        playSessionId={playSessionId}
         buildRaceHref={(raceId, date, courseCd) => {
           const p = new URLSearchParams({ date, course: courseCd });
           return `/v2/play/race/${raceId}?${p.toString()}`;
@@ -67,7 +67,7 @@ export default function V2PlayRacesPage() {
       />
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" size="sm" asChild>
-          <Link href="/v2/play">PLAY セッション</Link>
+          <Link href="/v2/play">残額を確認</Link>
         </Button>
       </div>
     </div>

@@ -504,7 +504,9 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] **P17 Stage 2: 一時調整 UI で期限選択必須化**（期限なし永続化を不可能化）— `v2-portfolio-settings.tsx` `temporary_guardrail` 期限必須
 - [x] **P17 Stage 2: 監視画面（mvp_weekly + auto-halt 状態）実装** — PRO ダッシュボード `v2-auto-halt-card.tsx` + `v2-monitoring.ts`
 - [x] **予測正本ポリシー UI**: 予測種別・fallback・分前の常時表示 — `prediction-source-audit.tsx` / `prediction-source-labels.ts`（2026-05-26）
-- [x] **§9.9 ユーザー向け表記 follow-up**: 購入推奨/見送り（`prediction-decision-labels.ts`）、券種別見送り理由、PAT 場外注記削除、内部メタ説明削除 — §9.9.2 / §9.9.6（2026-05-26）
+- [x] **§9.2.1 モード UX 仕様追補**（PRO 既定・PLAY 例外・ユーザー向け表記）— [evidence](../../docs/analysis/evidence/doctrine_integration_P17_mode_ux_pro_default_20260526.md) / `webui-guide.md` §9.2.1–§9.2.2（2026-05-26）
+- [x] **§9.2.1 実装 follow-up**: `/v2` → `/v2/pro` リダイレクト、PLAY 二次導線、ナビから PLAY 常時タブ削除 — `v2/page.tsx` / `v2-nav.tsx` / `play-mode-start-dialog.tsx` / `v2-route-guards.ts`（2026-05-26）
+- [x] **§9.9 ユーザー向け表記 follow-up（第 1 弾）**: モード選択・PLAY ハブの平易化 — `v2/page.tsx` / `v2-nav.tsx` / `v2/play/*`（2026-05-26）
 - [x] **§9.4.5 v2 予算・戦術**: PRO 有効予算配線、重賞特例無効、`pro_race_tactic` プリセット適用、`ProRaceTacticField` — `prediction_service.py` / `pro-race-tactic-field.tsx`（2026-05-26）
 - [x] **§9.4.5.1 戦術 UI follow-up**: 4 択（標準/保守/分散/積極）、見出し「戦術」、カード「予測実行」、`aggressive` 中間プリセット — `webui-guide.md` / `pro-race-tactic.ts` / `prediction_service.py`（2026-05-26）
 - [x] **見送り理由表記 follow-up**: 「優位性が低い」統一、券種別レイアウト、スナップショットラベル再生成 — `prediction.py` / `no-bet-labels.ts` / `V2PredictionResult`（2026-05-26）

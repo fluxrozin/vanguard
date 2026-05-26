@@ -94,6 +94,11 @@ def compute_play_race_budget_jpy(*, remaining_budget_jpy: int) -> int:
     return min(remaining_budget_jpy, max(capped, 100))
 
 
+def compute_play_all_in_race_budget_jpy(*, remaining_budget_jpy: int) -> int:
+    """PLAY 勝負モード: 残額をそのレースの予算上限とする."""
+    return max(0, remaining_budget_jpy)
+
+
 def deduct_play_session_budget(*, session_id: str, spent_jpy: int) -> PlaySessionRecord:
     """PLAY セッション残額を減算する."""
     record = load_play_session(session_id)
@@ -145,7 +150,7 @@ def get_play_race_decision(record: PlaySessionRecord, race_id: str) -> PlayRaceD
 
 
 def is_play_race_resolved(record: PlaySessionRecord, race_id: str) -> bool:
-    """レースが committed / passed で確定済みか."""
+    """レースがユーザー確定済みか (購入確定 committed / 見送り確定 passed)."""
     decision = get_play_race_decision(record, race_id)
     return decision is not None and decision.status in ("committed", "passed")
 
@@ -172,12 +177,27 @@ def _upsert_play_race_decision(
     return updated
 
 
+def _clear_play_race_decision(record: PlaySessionRecord, race_id: str) -> PlaySessionRecord:
+    """未確定の race_decisions エントリを削除する."""
+    if race_id not in record.race_decisions:
+        return record
+    decisions = dict(record.race_decisions)
+    decisions.pop(race_id, None)
+    updated = record.model_copy(update={"race_decisions": decisions, "updated_at": _now_iso()})
+    save_play_session(updated)
+    return updated
+
+
 def register_play_prediction_outcome(
     *,
     session_id: str,
     latest: LatestPredictionResponse,
 ) -> PlaySessionRecord:
-    """予測完了後にレース状態を pending(BET) または passed(NO_BET) として記録する."""
+    """予測完了後に BET のみ pending として記録する.
+
+    NO_BET は分析結果でありユーザー確定ではない。pending が残っている場合は解除する。
+    再予測のロックは購入確定 (committed) または見送り確定 (passed) のみ。
+    """
     record = load_play_session(session_id)
     if record is None:
         msg = f"PLAY セッションが存在しない: {session_id}"
@@ -191,12 +211,10 @@ def register_play_prediction_outcome(
             prediction_version=latest.prediction_version,
             status="pending",
         )
-    return _upsert_play_race_decision(
-        record,
-        race_id=latest.race_id,
-        prediction_version=latest.prediction_version,
-        status="passed",
-    )
+    existing = get_play_race_decision(record, latest.race_id)
+    if existing is not None and existing.status == "pending":
+        return _clear_play_race_decision(record, latest.race_id)
+    return record
 
 
 def commit_play_race_purchase(

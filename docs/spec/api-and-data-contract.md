@@ -142,7 +142,8 @@
   - `single_race_preset` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — UI で選んだプリセット鍵。`single_race_opt` 時のみレスポンスに記録されスナップショットに保存される。`long_horizon` 時は無視され `null` として扱われる
   - `session_mode` (`pro | play`, default `pro`) — 本格モード / 遊びモード。PLAY 時は `play_session_id` 必須
   - `play_session_id` (`string | null`, optional) — `session_mode=play` 時に必須。`POST /api/play/sessions` で発行
-  - `pro_race_tactic` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — PRO 1 レース戦術（v3.0）。指定時は `single_race_preset` へ写し、`strategy_mode=single_race_opt` に切替。v2（`session_mode=pro|play`）では **PRO 有効 `max_bet_per_race` 基準**でプリセット数値を適用（[`webui-guide.md`](webui-guide.md) §9.4.5）。**v3 UI から送るのは `null`（標準）/ `conservative` / `diversify` / `aggressive` のみ**（`standard` / `gamble` は legacy 互換）
+  - `play_race_stance` (`normal | all_in | null`, optional, default `normal`) — **PLAY のみ**。`normal`=残額 30% cap + `long_horizon` / `all_in`=残額フル cap + `single_race_opt`（内部 `gamble` プリセット）。`pro_race_tactic` との同時指定は不可
+  - `pro_race_tactic` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — PRO 1 レース戦術（v3.0）。**PLAY では指定不可**
   - `idempotency_key` (`string | null`) — **現行実装では未参照**
 - response: `202 Accepted`
   - `job_id` (`string`)
@@ -199,7 +200,21 @@
 - 保存先: `VANGUARD_PREDICTION_SNAPSHOTS_DIR`（既定 `var/predictions/{race_id}/{prediction_version}.json`）
 - response: `200 OK` — `PredictionSnapshotListItem[]`
   - 必須: `prediction_version`, `generated_at`, `snapshot_at`, `decision`, `strategy_mode`, `single_race_preset`
-  - 拡張（2026-05-26）: `session_mode`（PRO は `pro`）, `pro_race_tactic`, `purchase_status`（PRO は常に `null`）, `total_recommended_bet`, `ticket_count`
+  - 拡張（2026-05-26）: `session_mode`（PRO は `pro`）, `pro_race_tactic`, `purchase_status`（PRO は常に `null`）, `total_recommended_bet`, `ticket_count`, `is_adopted`（PRO のみ。採用 run は `true`）
+
+### 4.8.1 PRO 採用予測
+
+- 正本: `var/predictions/{race_id}/adopted.json` — `race_id`, `prediction_version`, `adopted_at`, `source`（`auto` | `manual`）
+- **自動採用**: PRO で BET 予測スナップショット保存時に当該 `prediction_version` を採用する（NO_BET は採用を変更しない）
+- `GET /api/races/{race_id}/prediction/adopted` — `200` / `404 ADOPTED_PREDICTION_NOT_FOUND`
+- `PUT /api/races/{race_id}/prediction/adopted` — body `{ "prediction_version": "..." }`。`400 INVALID_ADOPTED_PREDICTION`（版が存在しない）
+- UI 既定表示: URL `pv` 省略時は **採用版**（未設定時は最新 run）。`POST .../prediction/evaluate` の `prediction_version` 省略時も採用版を優先する
+
+### 4.8.2 レース運用ステータス（一覧）
+
+- `GET /api/races/operational-status?date=YYYY-MM-DD&session_mode=pro|play&play_session_id=...`
+- response: `RaceOperationalStatusItem[]` — `has_prediction`, `snapshot_count`, `adopted_prediction_version`（PRO）, `purchase_status` / `purchase_prediction_version`（PLAY）, `evaluation_outcome`（`hit` | `miss` | 省略）
+- errors: `400 INVALID_OPERATIONAL_STATUS_REQUEST`（`session_mode=play` で `play_session_id` 未指定）
 
 ### 4.9 `GET /api/races/{race_id}/prediction/{prediction_version}`
 
@@ -225,7 +240,7 @@
 ### 4.10 `POST /api/races/{race_id}/prediction/evaluate`
 
 - 用途: 保存済み **BET** 予測の `tickets` を DB の確定払戻（`payouts`）と突合せし、払戻・損益・回収率を返す（UI 評価モード）
-- request body: `EvaluatePredictionRequest`（JSON、省略可）— `prediction_version`（`string | null`）。省略時は当該レースの直近予測を評価する
+- request body: `EvaluatePredictionRequest`（JSON、省略可）— `prediction_version`（`string | null`）。省略時は当該レースの **採用予測**（未設定時は直近 run）を評価する
 - response: `200 OK` — `PredictionEvaluationResponse`（`total_stake_jpy`, `total_return_jpy`, `total_profit_jpy`, `recovery_rate`, `tickets` 各 `EvaluatedTicketResult`）
 - errors:
   - `404 Not Found` — `PREDICTION_NOT_FOUND` / `PAYOUTS_NOT_FOUND`（当該レースの払戻行が 1 件も無い場合）
@@ -273,7 +288,7 @@
   - response: `200 OK`（更新後 `PlaySessionRecord`）
   - errors: `404` `PLAY_SESSION_NOT_FOUND` / `400` `PLAY_PURCHASE_NOT_APPLICABLE` / `409` `PLAY_RACE_ALREADY_RESOLVED`
 
-**PLAY 予測と残額**: `POST /api/races/{race_id}/predict`（`session_mode=play`）は分析のみであり、**購入確定までは残額を減算しない**。`NO_BET` は自動的に `passed` となる。成功時の予測 JSON は `VANGUARD_PLAY_MODE_DIR` 配下に保存され、**API 再起動後も** §4.13 の PLAY 読取 API で復元できる（PRO は §4.7–§4.9 + `var/predictions/`）。
+**PLAY 予測と残額**: `POST /api/races/{race_id}/predict`（`session_mode=play`）は分析のみであり、**購入確定までは残額を減算しない**。`BET` 時は `race_decisions` を `pending` とし、**購入確定 (`committed`) または見送り確定 (`passed`) まで同一レースの再予測を許可**する。`NO_BET` は分析結果のみで `race_decisions` を確定しない（直前オッズ更新後の再予測を想定）。成功時の予測 JSON は `VANGUARD_PLAY_MODE_DIR` 配下に保存され、**API 再起動後も** §4.13 の PLAY 読取 API で復元できる（PRO は §4.7–§4.9 + `var/predictions/`）。
 
 ### 4.14 ポートフォリオ予算・mutation API（P17 Stage 1 + follow-up 2026-05-26）
 

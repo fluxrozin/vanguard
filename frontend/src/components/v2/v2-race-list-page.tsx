@@ -6,8 +6,13 @@ import { useSearchParams } from "next/navigation";
 import { DateSelector } from "@/components/date-selector";
 import { V2RaceList } from "@/components/v2/v2-race-list";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchRaceDates, fetchRacesByDate } from "@/lib/api-client";
-import type { RaceSummary } from "@/lib/types";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import {
+  fetchRaceDates,
+  fetchRaceOperationalStatus,
+  fetchRacesByDate,
+} from "@/lib/api-client";
+import type { RaceOperationalStatusItem, RaceSummary } from "@/lib/types";
 
 function parseInitialDateFromParams(params: {
   get(name: string): string | null;
@@ -43,6 +48,8 @@ interface V2RaceListPageProps {
   description?: string;
   buildRaceHref: (raceId: string, date: string, courseCd: string) => string;
   headerExtra?: ReactNode;
+  sessionMode?: "pro" | "play";
+  playSessionId?: string;
 }
 
 function V2RaceListPageContent({
@@ -50,6 +57,8 @@ function V2RaceListPageContent({
   description,
   buildRaceHref,
   headerExtra,
+  sessionMode = "pro",
+  playSessionId,
 }: V2RaceListPageProps) {
   const searchParams = useSearchParams();
   const [date, setDate] = useState<Date>(() =>
@@ -59,6 +68,9 @@ function V2RaceListPageContent({
     () => searchParams.get("course") ?? "",
   );
   const [races, setRaces] = useState<RaceSummary[]>([]);
+  const [operationalStatuses, setOperationalStatuses] = useState<
+    RaceOperationalStatusItem[]
+  >([]);
   const [availableDates, setAvailableDates] = useState<string[]>([]);
   const [resolvedDateStr, setResolvedDateStr] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +86,15 @@ function V2RaceListPageContent({
     selectedCourseCd && courseCodes.includes(selectedCourseCd)
       ? selectedCourseCd
       : (courseCodes[0] ?? "");
+
+  const operationalStatusByRaceId = useMemo(() => {
+    return operationalStatuses.reduce<
+      Record<string, RaceOperationalStatusItem>
+    >((acc, row) => {
+      acc[row.race_id] = row;
+      return acc;
+    }, {});
+  }, [operationalStatuses]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -123,47 +144,76 @@ function V2RaceListPageContent({
     return () => ac.abort();
   }, [dateStr]);
 
+  useEffect(() => {
+    if (sessionMode === "play" && !playSessionId) {
+      return;
+    }
+    const ac = new AbortController();
+    void fetchRaceOperationalStatus(
+      {
+        date: dateStr,
+        sessionMode,
+        playSessionId,
+      },
+      { signal: ac.signal },
+    )
+      .then((rows) => {
+        if (!ac.signal.aborted) {
+          setOperationalStatuses(rows);
+        }
+      })
+      .catch(() => {
+        if (!ac.signal.aborted) {
+          setOperationalStatuses([]);
+        }
+      });
+    return () => ac.abort();
+  }, [dateStr, sessionMode, playSessionId]);
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-          {description && (
-            <p className="text-muted-foreground text-sm">{description}</p>
-          )}
-          {headerExtra}
+    <TooltipProvider>
+      <div className="space-y-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="space-y-1">
+            <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+            {description && (
+              <p className="text-muted-foreground text-sm">{description}</p>
+            )}
+            {headerExtra}
+          </div>
+          <DateSelector
+            date={date}
+            onDateChange={setDate}
+            availableDates={availableDates}
+          />
         </div>
-        <DateSelector
-          date={date}
-          onDateChange={setDate}
-          availableDates={availableDates}
-        />
+
+        {loading && (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className="h-28 w-full rounded-xl" />
+            ))}
+          </div>
+        )}
+
+        {error && (
+          <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-lg border p-4 text-sm">
+            {error}
+          </div>
+        )}
+
+        {!loading && !error && (
+          <V2RaceList
+            races={races}
+            date={dateStr}
+            selectedCourseCd={activeCourseCd}
+            onCourseChange={setSelectedCourseCd}
+            buildRaceHref={buildRaceHref}
+            operationalStatusByRaceId={operationalStatusByRaceId}
+          />
+        )}
       </div>
-
-      {loading && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-28 w-full rounded-xl" />
-          ))}
-        </div>
-      )}
-
-      {error && (
-        <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-lg border p-4 text-sm">
-          {error}
-        </div>
-      )}
-
-      {!loading && !error && (
-        <V2RaceList
-          races={races}
-          date={dateStr}
-          selectedCourseCd={activeCourseCd}
-          onCourseChange={setSelectedCourseCd}
-          buildRaceHref={buildRaceHref}
-        />
-      )}
-    </div>
+    </TooltipProvider>
   );
 }
 

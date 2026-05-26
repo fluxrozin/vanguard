@@ -7,8 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { formatRaceDisplayName } from "@/lib/format-utils";
 import { raceNumberBadgeClassName } from "@/lib/race-number-badge";
-import type { RaceSummary } from "@/lib/types";
+import type { RaceOperationalStatusItem, RaceSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { V2RaceOperationalStatusIcon } from "@/components/v2/v2-race-operational-status-icon";
 
 function raceStartLocal(raceDateYmd: string, startTime: string): Date | null {
   const trimmed = startTime.trim();
@@ -34,6 +35,7 @@ interface V2RaceListProps {
   selectedCourseCd: string;
   onCourseChange: (courseCd: string) => void;
   buildRaceHref: (raceId: string, date: string, courseCd: string) => string;
+  operationalStatusByRaceId?: Record<string, RaceOperationalStatusItem>;
 }
 
 export function V2RaceList({
@@ -42,6 +44,7 @@ export function V2RaceList({
   selectedCourseCd,
   onCourseChange,
   buildRaceHref,
+  operationalStatusByRaceId,
 }: V2RaceListProps) {
   const grouped = useMemo(() => {
     return races.reduce<
@@ -183,6 +186,11 @@ export function V2RaceList({
                           {race.distance}m / {race.starter_count}頭
                         </p>
                       </Link>
+                    </TableCell>
+                    <TableCell className="w-12 text-center">
+                      <V2RaceOperationalStatusIcon
+                        status={operationalStatusByRaceId?.[race.race_id]}
+                      />
                     </TableCell>
                   </TableRow>
                 );

@@ -17,6 +17,7 @@ from vanguard.models.prediction import (
 from vanguard.repositories.payout_repository import PayoutRow, fetch_payouts_for_race
 from vanguard.repositories.race_repository import fetch_race_result_top_places
 from vanguard.services.prediction_service import get_latest_prediction, get_prediction_by_version
+from vanguard.services.prediction_snapshot_store import resolve_default_pro_prediction_version
 
 _PAIR_UNORDERED_TYPES = frozenset({"wide", "quinella", "umaren"})
 _PAIR_ORDERED_TYPES = frozenset({"exacta", "umatan"})
@@ -217,7 +218,11 @@ def evaluate_stored_prediction(
     if prediction_version:
         pred = get_prediction_by_version(race_id=race_id, prediction_version=prediction_version)
     else:
-        pred = get_latest_prediction(race_id=race_id)
+        version = resolve_default_pro_prediction_version(race_id=race_id)
+        if version is not None:
+            pred = get_prediction_by_version(race_id=race_id, prediction_version=version)
+        else:
+            pred = get_latest_prediction(race_id=race_id)
     if pred is None:
         raise ValueError("PREDICTION_NOT_FOUND")
     if pred.race_id != race_id:

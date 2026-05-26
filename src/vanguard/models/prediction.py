@@ -6,7 +6,7 @@ from typing import Literal, Self, cast
 
 from pydantic import BaseModel, Field, model_validator
 
-from vanguard.models.session import PlayRaceDecisionStatus, SessionMode
+from vanguard.models.session import PlayRaceDecisionStatus, PlayRaceStance, SessionMode
 
 BetType = Literal["win", "show", "wide", "frame_quinella", "quinella", "exacta", "trio", "trifecta"]
 PredictionDecision = Literal["BET", "NO_BET", "ERROR"]
@@ -76,14 +76,14 @@ NO_BET_REASON_LABELS: dict[NoBetReasonCode, str] = {
     "EV_BELOW_THRESHOLD": "現時点では優位性が低いため",
     "ODDS_UNAVAILABLE": "オッズを取得できなかったため",
     "EMPTY_ENTRIES": "出馬情報がないため",
-    "WIN_EV_BELOW_THRESHOLD": "単勝は優位性が低いため",
-    "SHOW_EV_BELOW_THRESHOLD": "複勝は優位性が低いため",
-    "WIDE_EV_BELOW_THRESHOLD": "ワイドは優位性が低いため",
-    "FRAME_QUINELLA_EV_BELOW_THRESHOLD": "枠連は優位性が低いため",
-    "QUINELLA_EV_BELOW_THRESHOLD": "馬連は優位性が低いため",
-    "EXACTA_EV_BELOW_THRESHOLD": "馬単は優位性が低いため",
-    "TRIO_EV_BELOW_THRESHOLD": "三連複は優位性が低いため",
-    "TRIFECTA_EV_BELOW_THRESHOLD": "三連単は優位性が低いため",
+    "WIN_EV_BELOW_THRESHOLD": "優位性が低いため",
+    "SHOW_EV_BELOW_THRESHOLD": "優位性が低いため",
+    "WIDE_EV_BELOW_THRESHOLD": "優位性が低いため",
+    "FRAME_QUINELLA_EV_BELOW_THRESHOLD": "優位性が低いため",
+    "QUINELLA_EV_BELOW_THRESHOLD": "優位性が低いため",
+    "EXACTA_EV_BELOW_THRESHOLD": "優位性が低いため",
+    "TRIO_EV_BELOW_THRESHOLD": "優位性が低いため",
+    "TRIFECTA_EV_BELOW_THRESHOLD": "優位性が低いため",
     "FALLBACK_CIRCUIT_OPEN": "フォールバック異常が継続しているため",
     "RACE_TYPE_SKIP": "対象外レースのため",
     "ALLOCATION_ZERO": "配分できないため",
@@ -234,6 +234,10 @@ class PredictRaceRequest(BaseModel):
         default=None,
         description="単体レース最適化時に UI で選んでいたプリセット鍵 (スナップショット保存・復元用)",
     )
+    play_race_stance: PlayRaceStance | None = Field(
+        default=None,
+        description="PLAY のみ: normal=残額30%分散 / all_in=残額フル+勝負買い",
+    )
     idempotency_key: str | None = None
 
     @model_validator(mode="after")
@@ -241,6 +245,20 @@ class PredictRaceRequest(BaseModel):
         if self.session_mode == "play" and not self.play_session_id:
             msg = "session_mode=play では play_session_id が必須である"
             raise ValueError(msg)
+        if self.session_mode == "play":
+            if self.pro_race_tactic is not None:
+                msg = "session_mode=play では pro_race_tactic は指定できない"
+                raise ValueError(msg)
+            stance: PlayRaceStance = self.play_race_stance or "normal"
+            self.play_race_stance = stance
+            if stance == "all_in":
+                self.strategy_mode = "single_race_opt"
+                if self.single_race_preset is None:
+                    self.single_race_preset = "gamble"
+            else:
+                self.strategy_mode = "long_horizon"
+                self.single_race_preset = None
+            return self
         if self.pro_race_tactic is not None:
             if self.single_race_preset is None:
                 self.single_race_preset = self.pro_race_tactic
@@ -482,6 +500,10 @@ class PredictionResultPayload(BaseModel):
     session_mode: SessionMode = Field(default="pro", description="本格モード (pro) または遊びモード (play)")
     play_session_id: str | None = Field(default=None, description="PLAY セッション ID (play 時のみ)")
     pro_race_tactic: ProRaceTactic | None = Field(default=None, description="PRO 1 レース戦術プリセット (v3.0)")
+    play_race_stance: PlayRaceStance | None = Field(
+        default=None,
+        description="PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal",
+    )
 
     @model_validator(mode="before")
     @classmethod
@@ -515,12 +537,63 @@ class PredictionSnapshotListItem(BaseModel):
     single_race_preset: SingleRacePresetKey | None = None
     session_mode: SessionMode = Field(default="pro", description="本格 (pro) または遊び (play)")
     pro_race_tactic: ProRaceTactic | None = Field(default=None, description="PRO 1 レース戦術プリセット")
+    play_race_stance: PlayRaceStance | None = Field(
+        default=None,
+        description="PLAY のみ: normal / all_in",
+    )
     purchase_status: PlayRaceDecisionStatus | None = Field(
         default=None,
         description="PLAY のみ: 当該 run がセッション上の最新確定対象のときの購入状態",
     )
     total_recommended_bet: int = Field(default=0, ge=0, description="推奨投資合計 (円)")
-    ticket_count: int = Field(default=0, ge=0, description="推奨馬券点数 (BET 時 tickets、NO_BET 時 reference)")
+    ticket_count: int = Field(default=0, ge=0, description="推奨馬券点数 (BET 時 tickets のみ。NO_BET 時は 0)")
+    is_adopted: bool = Field(
+        default=False,
+        description="PRO のみ: 当該 run がレースの採用予測である",
+    )
+
+
+AdoptedPredictionSource = Literal["auto", "manual"]
+RaceEvaluationOutcome = Literal["hit", "miss"]
+
+
+class ProAdoptedPredictionResponse(BaseModel):
+    """PRO レースの採用予測メタデータ."""
+
+    race_id: str
+    prediction_version: str
+    adopted_at: str
+    source: AdoptedPredictionSource
+
+
+class PutProAdoptedPredictionRequest(BaseModel):
+    """PRO 採用予測の手動指定リクエスト."""
+
+    prediction_version: str
+
+
+class RaceOperationalStatusItem(BaseModel):
+    """レース一覧向けの運用ステータス (1 レース 1 行)."""
+
+    race_id: str
+    has_prediction: bool = Field(default=False, description="予測スナップショットが 1 件以上ある")
+    snapshot_count: int = Field(default=0, ge=0, description="予測 run 件数")
+    adopted_prediction_version: str | None = Field(
+        default=None,
+        description="PRO: 採用予測の prediction_version",
+    )
+    purchase_status: PlayRaceDecisionStatus | None = Field(
+        default=None,
+        description="PLAY: race_decisions の購入状態 (確定対象 run があるとき)",
+    )
+    purchase_prediction_version: str | None = Field(
+        default=None,
+        description="PLAY: race_decisions が指す prediction_version",
+    )
+    evaluation_outcome: RaceEvaluationOutcome | None = Field(
+        default=None,
+        description="PRO 採用版または PLAY 購入確定版の評価結果 (的中/外れ)",
+    )
 
 
 class PredictionSnapshotDeleteResponse(BaseModel):
@@ -590,6 +663,10 @@ class LatestPredictionResponse(BaseModel):
     session_mode: SessionMode = Field(default="pro", description="本格モード (pro) または遊びモード (play)")
     play_session_id: str | None = Field(default=None, description="PLAY セッション ID (play 時のみ)")
     pro_race_tactic: ProRaceTactic | None = Field(default=None, description="PRO 1 レース戦術プリセット (v3.0)")
+    play_race_stance: PlayRaceStance | None = Field(
+        default=None,
+        description="PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal",
+    )
 
     @model_validator(mode="before")
     @classmethod

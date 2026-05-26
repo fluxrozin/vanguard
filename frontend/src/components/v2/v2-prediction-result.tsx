@@ -9,6 +9,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PatInstructionPanel } from "@/components/pat-instruction-panel";
+import { V2PlayPurchaseActions } from "@/components/v2/v2-play-purchase-panel";
 import { ReasonLabelBadge } from "@/components/v2/reason-label-badge";
 import { PredictionSourceAudit } from "@/components/v2/prediction-source-audit";
 import { getPredictionDecisionLabel } from "@/constants/prediction-decision-labels";
@@ -25,11 +26,18 @@ interface V2PredictionResultProps {
   prediction: LatestPredictionResponse;
   /** 指定時は PAT 見出しをレース日時・レース名表記にする */
   race?: RaceDetail | null;
+  /** PLAY のみ: 表示中 run が購入待ちのとき購入判断 UI を結果カード内に出す */
+  playPurchase?: {
+    playSessionId: string;
+    remainingJpy?: number | null;
+    onResolved: () => void;
+  };
 }
 
 export function V2PredictionResult({
   prediction,
   race,
+  playPurchase,
 }: V2PredictionResultProps) {
   const isBet = prediction.decision === "BET";
   const betTypeEntries = Object.entries(
@@ -125,6 +133,20 @@ export function V2PredictionResult({
             isReference={!isBet}
             race={race}
           />
+        )}
+
+        {playPurchase && isBet && (
+          <div className="space-y-3 border-t pt-4">
+            <p className="text-muted-foreground text-xs font-medium">
+              購入判断
+            </p>
+            <V2PlayPurchaseActions
+              playSessionId={playPurchase.playSessionId}
+              prediction={prediction}
+              remainingJpy={playPurchase.remainingJpy}
+              onResolved={playPurchase.onResolved}
+            />
+          </div>
         )}
 
         {prediction.realtime_ml_diagnostics?.attempted &&

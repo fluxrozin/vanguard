@@ -3,9 +3,12 @@
 import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, status
 
+from vanguard.models.prediction import RaceOperationalStatusItem
 from vanguard.models.race import RaceDate, RaceDetail, RaceSummary
+from vanguard.models.session import SessionMode
+from vanguard.services.race_operational_status_service import get_race_operational_statuses
 from vanguard.services.race_service import get_race_dates, get_race_detail, get_races_by_date
 
 router = APIRouter(prefix="/races", tags=["races"])
@@ -15,6 +18,33 @@ router = APIRouter(prefix="/races", tags=["races"])
 def list_race_dates() -> list[RaceDate]:
     """開催日一覧を返す."""
     return get_race_dates()
+
+
+@router.get("/operational-status", response_model=list[RaceOperationalStatusItem])
+def list_race_operational_status(
+    date: Annotated[datetime.date, Query(description="レース開催日 (YYYY-MM-DD)")],
+    session_mode: Annotated[SessionMode, Query(description="本格 (pro) または遊び (play)")] = "pro",
+    play_session_id: Annotated[
+        str | None,
+        Query(description="session_mode=play 時に必須"),
+    ] = None,
+) -> list[RaceOperationalStatusItem]:
+    """指定日のレース運用ステータス (予測・購入・評価) を返す."""
+    try:
+        return get_race_operational_statuses(
+            race_date=date,
+            session_mode=session_mode,
+            play_session_id=play_session_id,
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={
+                "code": "INVALID_OPERATIONAL_STATUS_REQUEST",
+                "message": str(exc),
+                "details": {"session_mode": session_mode},
+            },
+        ) from exc
 
 
 @router.get("", response_model=list[RaceSummary])

@@ -1,0 +1,100 @@
+"""レース運用ステータス集約のユニットテスト."""
+
+from __future__ import annotations
+
+import datetime
+from pathlib import Path
+
+import pytest
+from pytest_mock import MockerFixture
+
+from tests.unit.test_prediction_snapshot_store import _bet_latest, _minimal_latest
+from vanguard.config import settings_api
+from vanguard.models.race import RaceSummary
+from vanguard.services.prediction_snapshot_store import write_prediction_snapshot
+from vanguard.services.race_operational_status_service import get_race_operational_statuses
+
+
+def test_operational_status_pro_has_prediction(mocker: MockerFixture, tmp_path: Path) -> None:
+    """PRO モードで予測済みステータスが返ること."""
+    mocker.patch.object(settings_api, "prediction_snapshots_dir", tmp_path)
+    race_date = datetime.date(2026, 5, 10)
+    race_id = "202605010811"
+    mocker.patch(
+        "vanguard.services.race_operational_status_service.get_races_by_date",
+        return_value=[
+            RaceSummary(
+                race_id=race_id,
+                race_name="テスト",
+                race_number=11,
+                course_cd="05",
+                course_name="東京",
+                start_time="15:40",
+                track_type="芝",
+                distance=1600,
+                track_condition="良",
+                weather="晴",
+                grade="G1",
+                starter_count=16,
+                data_division="JRA",
+            ),
+        ],
+    )
+    write_prediction_snapshot(
+        _minimal_latest(
+            race_id=race_id,
+            prediction_version="pred_status01",
+            generated_at="2026-05-10T12:00:00+09:00",
+        )
+    )
+    rows = get_race_operational_statuses(race_date=race_date, session_mode="pro")
+    assert len(rows) == 1
+    assert rows[0].race_id == race_id
+    assert rows[0].has_prediction is True
+    assert rows[0].snapshot_count == 1
+
+
+def test_operational_status_pro_adopted_version(mocker: MockerFixture, tmp_path: Path) -> None:
+    """PRO 採用版が operational status に含まれること."""
+    mocker.patch.object(settings_api, "prediction_snapshots_dir", tmp_path)
+    race_date = datetime.date(2026, 5, 10)
+    race_id = "202605010811"
+    mocker.patch(
+        "vanguard.services.race_operational_status_service.get_races_by_date",
+        return_value=[
+            RaceSummary(
+                race_id=race_id,
+                race_name="テスト",
+                race_number=11,
+                course_cd="05",
+                course_name="東京",
+                start_time="15:40",
+                track_type="芝",
+                distance=1600,
+                track_condition="良",
+                weather="晴",
+                grade="G1",
+                starter_count=16,
+                data_division="JRA",
+            ),
+        ],
+    )
+    write_prediction_snapshot(
+        _bet_latest(
+            race_id=race_id,
+            prediction_version="pred_status_bet",
+            generated_at="2026-05-10T12:00:00+09:00",
+        )
+    )
+    rows = get_race_operational_statuses(race_date=race_date, session_mode="pro")
+    assert rows[0].adopted_prediction_version == "pred_status_bet"
+
+
+def test_operational_status_play_requires_session_id() -> None:
+    """PLAY モードで session_id 未指定は ValueError であること."""
+    with pytest.raises(ValueError, match="play_session_id"):
+        get_race_operational_statuses(
+            race_date=datetime.date(2026, 5, 10),
+            session_mode="play",
+            play_session_id=None,
+        )
