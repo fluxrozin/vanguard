@@ -223,8 +223,17 @@ function V2PlayRaceDetailContent() {
               />
             )}
 
-          {prediction && !predictionQueryLoading && (
-            <V2PredictionResult prediction={prediction} race={race} />
+          {prediction && (
+            <div
+              className={
+                predictionQueryLoading
+                  ? "pointer-events-none opacity-60 transition-opacity"
+                  : undefined
+              }
+              aria-busy={predictionQueryLoading}
+            >
+              <V2PredictionResult prediction={prediction} race={race} />
+            </div>
           )}
 
           {showPurchasePanel && playSessionId && prediction && (

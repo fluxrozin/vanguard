@@ -435,10 +435,14 @@ export default function RaceDetailPage() {
   const activeJobIdRef = useRef<string | null>(null);
 
   const predictionQueryKey = `${raceId ?? ""}:${predictionVersionFromUrl ?? ""}`;
+  const latestSnapshotVersion =
+    predictionSnapshots[0]?.prediction_version ?? null;
   const predictionCacheHit =
     raceId != null &&
     (predictionVersionFromUrl == null
-      ? prediction?.race_id === raceId
+      ? prediction?.race_id === raceId &&
+        (latestSnapshotVersion == null ||
+          prediction.prediction_version === latestSnapshotVersion)
       : prediction?.race_id === raceId &&
         prediction.prediction_version === predictionVersionFromUrl);
   const [syncedPredictionQueryKey, setSyncedPredictionQueryKey] =
@@ -744,7 +748,9 @@ export default function RaceDetailPage() {
         }
       }
       const query = nextParams.toString();
-      router.replace(query ? `/race/${raceId}?${query}` : `/race/${raceId}`);
+      router.replace(query ? `/race/${raceId}?${query}` : `/race/${raceId}`, {
+        scroll: false,
+      });
     },
     [raceId, router, searchParams],
   );

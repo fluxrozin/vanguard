@@ -113,9 +113,13 @@ export function useV2RacePredict({
 
   const snapshotScopeKey = `${vessel}:${playSessionId ?? ""}:${raceId}`;
   const predictionQueryKey = `${snapshotScopeKey}:${predictionVersionFromUrl ?? ""}`;
+  const latestSnapshotVersion =
+    predictionSnapshots[0]?.prediction_version ?? null;
   const predictionCacheHit =
     predictionVersionFromUrl == null
-      ? prediction?.race_id === raceId
+      ? prediction?.race_id === raceId &&
+        (latestSnapshotVersion == null ||
+          prediction.prediction_version === latestSnapshotVersion)
       : prediction?.race_id === raceId &&
         prediction.prediction_version === predictionVersionFromUrl;
   const loading = loadedRaceId !== raceId;
@@ -142,6 +146,7 @@ export function useV2RacePredict({
         query
           ? `${window.location.pathname}?${query}`
           : window.location.pathname,
+        { scroll: false },
       );
     },
     [router, searchParams],
