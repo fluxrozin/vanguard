@@ -2,24 +2,27 @@
 
 本ディレクトリは [`work/materials/`](../materials/) 配下の Vanguard 思想書（Doctrine 全 5 巻 + 補巻 Vol.VI 資金編）を、現行 Vanguard システム（`docs/spec/` 正本仕様・`src/vanguard/` 実装・`frontend/` UI）へ段階的に統合するための計画文書群である。
 
-**直近の改訂（2026-05-25 同日内追補・plan.md v2.3 / Web UI 全面新設計への転換）**: 既存 `single_race_opt` の過渡期タブー 4 件を受け、Vol.VI §06–§08 PRO/PLAY 規律と Vol.V §06-a Operator UX Doctrine を両立させるために、**既存 Web UI を全面凍結し白紙再設計**する方針を採用した。
+**直近の改訂（2026-05-26 同日内追補・plan.md v2.6 / Doctrine Vol.III §07 / Vol.IV §07 拡張 / Vol.VI §06–§08 拡張 の同期統合）**: Doctrine 4 件の改訂を本書に同期した。**本期は実装非破壊**を維持し、新規実装が必要な要件は次クォーター四半期合議に持ち越す判断を採用した。
 
-- **P16 を Stage 0–1 に縮小**: 理由ラベル正本・API 配線確定（既完了）まで。UI 具現は P17 へ統合。
-- **P17 を「Web UI 全面新設計」へスコープ拡大**: PRO/PLAY 2 vessel + Operator UX Doctrine の UI 具現 + Vol.VI §04 影響プレビュー UI + 既存 `single_race_opt` 廃止 + `frontend/` 全画面の白紙再構築。**本期 16 週でリリース**。
-- **Stage 構成（v2.3）**: Stage 0a 画面棚卸し（W1–W2）/ Stage 0b 設計凍結（W3–W4）/ Stage 1 バックエンド配線（W5–W8）/ Stage 2 フロントエンド実装（W9–W13）/ Stage 3 試用（W14）/ Stage 4 リリース（W15）/ Stage 5 観察（W16）。
-- **統計連続性方針**: 旧統計は `artifacts/legacy_single_race/<yyyymmdd>/` にスナップショット保存（読み取り専用）、新統計は新 PRO mode 起点でリセット。Gate 4 採用ゲート評価は新統計で行う（信頼性は Stage 5 観察 1 週分に限定的）。
-- **Gate 4 通過判定の前提**: 「P17 リリース完了 + 新統計 forward 観察体制確立」を含める（v2.2 の Gate 4 除外規定を撤回）。新統計での採用ゲート PASS / FAIL 確定は次クォーター四半期合議に持ち越し。加速トラック（A1–A10）は P1〜P15 側の実装・層 B・層 A 短縮を指し、P17 の W1–W16 は短縮しない。
+- **§3.1 受容地図に #19 戦術プリセット・#20 ユーザー裁量心理の吸収装置 を追加**（18 → 20 項目）。#19 は PRO mode 既実装の doctrine 後追い文書化、#20 は心理吸収三装置のうち (a) 的中率文脈表示のみ本期着手・(b) 最大連敗事前開示・(c) 裁量枠隔離は持ち越し。
+- **§5.13.4 を新設**: `hit_rate_context` 戦術別期待レンジ表・心理的下限 0.15・規律「監視のみで配分自動変更なし」。
+- **§5.17.6.5 doctrine 整合表を追記**: 戦術プリセット 4 不変要素（EV ゲート・¼ Kelly・ガードレール・Layer1 純粋契約）が §0.3 不変条件と完全整合することを明示。PLAY × プリセット直交性も構造的に保証されていることを確認。
+- **§8.1 不変条件**: 戦術プリセット 4 不変要素（同型再宣言）・「見送り ≠ 裁量スキップ」の構造的差異を追加。
+- **§10 合議事項 #19–#21 を新規追加**: #19 最大連敗事前開示 UI（次クォーター持ち越し）・#20 裁量枠隔離（次クォーター採否決定）・#21 戦術プリセット切替タイミングの doctrine/実装乖離（中間案 (C) 切替頻度監視を初期推奨）。
+- **§11.1 同期先**: `methodology-and-metrics.md`・`webui-guide.md`・`optimization-design.md` の 3 件を追加同期対象として登録。
 
-なお同日先行で行った plan.md v2.1（Vol.IV/V 追加 6 新節同期・P16 新設）・v2.2（Vol.VI 統合・8 不変条件・資金統治 4 層スタック・P17 新設）も継続反映されている。Vol.VI §02 / §05「ガードレール乗数原理」（不変条件 #8）・§3.0.4「資金統治の階層フレーム」（3 層予算階層 × 4 層スタック）・P1（Vol.VI §03 採用順序）・P7（乗数原理）・§10 合議事項 #16（短窓トリガ採否）は前バージョンから継承。
+**前版（v2.3）の継続反映**: 既存 `single_race_opt` の過渡期タブー 4 件を受けた **既存 Web UI 全面凍結・P17 Web UI 全面新設計** の方針（Stage 0a–5 / 本期 16 週リリース・統計は新 PRO mode 起点でリセット・Gate 4 通過判定の前提に「P17 リリース完了 + 新統計 forward 観察体制確立」を含める）は継続有効である。加速トラック（A1–A10）は P1〜P15 側の実装・層 B・層 A 短縮を指し、P17 の W1–W16 は短縮しない。
+
+なお同日先行で行った plan.md v2.1（Vol.IV/V 追加 6 新節同期・P16 新設）・v2.2（Vol.VI 統合・8 不変条件・資金統治 4 層スタック・P17 新設）・v2.4（P17 Stage 2 follow-up: 予測履歴・PAT・PLAY 購入分離）・v2.5（戦術 4 択 UI・積極中間プリセット）も継続反映されている。
 
 ## 1. 文書構成
 
-| #   | 文書                                                                    | 役割              | 主な利用者                       |
-| --- | ----------------------------------------------------------------------- | ----------------- | -------------------------------- |
-| 1   | [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)        | 戦略文書（v2.3）  | 全員（最初に読む）               |
-| 2   | [`doctrine-integration-runbook.md`](./doctrine-integration-runbook.md)  | 実施手順書        | 実装担当（日次）                 |
-| 3   | [`doctrine-integration-roadmap.md`](./doctrine-integration-roadmap.md)  | ロードマップ      | PM / 運用責任者（週次）          |
-| 4   | [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) | チェックリスト | Gate 判定者・合議参加者（節目）  |
+| #   | 文書                                                                       | 役割                                    | 主な利用者                      |
+| --- | -------------------------------------------------------------------------- | --------------------------------------- | ------------------------------- |
+| 1   | [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)           | 戦略文書（v2.6）                        | 全員（最初に読む）              |
+| 2   | [`doctrine-integration-runbook.md`](./doctrine-integration-runbook.md)     | 実施手順書                              | 実装担当（日次）                |
+| 3   | [`doctrine-integration-roadmap.md`](./doctrine-integration-roadmap.md)     | ロードマップ                            | PM / 運用責任者（週次）         |
+| 4   | [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) | チェックリスト（v2.6 で合議事項 21 件） | Gate 判定者・合議参加者（節目） |
 
 ## 2. 文書間の責務分担
 
@@ -56,7 +59,7 @@
 
 ## 5. アーカイブ条件
 
-16 週ロードマップが完走（または中止）したら、`plan.md` §11.3 のアーカイブ手順に従い、本ディレクトリの 5 文書を `docs/history/` 配下にまとめて移動する。`work/materials/` 配下の Doctrine 全 5 巻 + 補巻 Vol.VI 資金編は思想素材集として `work/materials/` に残す。**P17 は本期 Stage 0a〜Stage 5 まで完走する想定**であるが、新統計での採用ゲート PASS / FAIL 確定（n_bets ≥ 150 を満たすか）は Stage 5 観察 1 週では足りないため、次クォーター四半期合議に持ち越す。`docs/analysis/evidence/doctrine_integration_P17_next_quarter_handover_<yyyymmdd>.md` に引き継ぎ事項を起票し、次クォーター計画書から参照する。
+16 週ロードマップが完走（または中止）したら、`plan.md` §11.3 のアーカイブ手順に従い、本ディレクトリの 5 文書を `docs/history/` 配下にまとめて移動する。`work/materials/` 配下の Doctrine 全 5 巻 + 補巻 Vol.VI 資金編は思想素材集として `work/materials/` に残す。**P17 は本期 Stage 0a〜Stage 5 まで完走する想定**であるが、新統計での採用ゲート PASS / FAIL 確定（n*bets ≥ 150 を満たすか）は Stage 5 観察 1 週では足りないため、次クォーター四半期合議に持ち越す。`docs/analysis/evidence/doctrine_integration_P17_next_quarter_handover*<yyyymmdd>.md` に引き継ぎ事項を起票し、次クォーター計画書から参照する。
 
 ## 6. 関連正本
 
