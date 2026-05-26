@@ -216,7 +216,7 @@ function V2ProRaceDetailContent() {
 
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">予測実行（PRO）</CardTitle>
+              <CardTitle className="text-base">予測実行</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <ProRaceTacticField

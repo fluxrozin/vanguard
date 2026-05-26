@@ -506,6 +506,9 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] **予測正本ポリシー UI**: 予測種別・fallback・分前の常時表示 — `prediction-source-audit.tsx` / `prediction-source-labels.ts`（2026-05-26）
 - [x] **§9.9 ユーザー向け表記 follow-up**: 購入推奨/見送り（`prediction-decision-labels.ts`）、券種別見送り理由、PAT 場外注記削除、内部メタ説明削除 — §9.9.2 / §9.9.6（2026-05-26）
 - [x] **§9.4.5 v2 予算・戦術**: PRO 有効予算配線、重賞特例無効、`pro_race_tactic` プリセット適用、`ProRaceTacticField` — `prediction_service.py` / `pro-race-tactic-field.tsx`（2026-05-26）
+- [x] **§9.4.5.1 戦術 UI follow-up**: 4 択（標準/保守/分散/積極）、見出し「戦術」、カード「予測実行」、`aggressive` 中間プリセット — `webui-guide.md` / `pro-race-tactic.ts` / `prediction_service.py`（2026-05-26）
+- [x] **見送り理由表記 follow-up**: 「優位性が低い」統一、券種別レイアウト、スナップショットラベル再生成 — `prediction.py` / `no-bet-labels.ts` / `V2PredictionResult`（2026-05-26）
+- [x] **予測履歴削除 follow-up**: DELETE+POST 削除 API、スクロール維持、削除済み版 GET 抑止 — `use-v2-race-predict.ts` / `api/[[...path]]/route.ts` — [§9.10](../../docs/spec/webui-guide.md#910-予測履歴prediction-timeline--pro--play-同等-ux)（2026-05-26）
 - [x] **P17 Stage 2 follow-up: PLAY 予測読取 API**（`GET .../play/sessions/.../prediction/*` — PRO と対称）— `play_sessions.py`（2026-05-26）
 - [x] **P17 Stage 2 follow-up: 予測履歴 UI（PRO/PLAY 同等）** — `PredictionTimelinePanel` — [§9.10](../../docs/spec/webui-guide.md#910-予測履歴prediction-timeline--pro--play-同等-ux)（2026-05-26）
 - [x] **P17 Stage 2 follow-up: PAT 買い方 v3 統一** — `PatInstructionPanel` — [§9.9.6](../../docs/spec/webui-guide.md#996-推奨馬券pat-買い方の表示形式)（2026-05-26）
@@ -558,6 +561,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 - [x] **P17 Stage 1**: §4.5 `session_mode` / `play_session_id` / `pro_race_tactic`、§4.13 PLAY セッション API、§4.14 mutation API、§6.3 実装済み反映 — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)（2026-05-26）
 - [x] **P17 follow-up**: §4.13 PLAY 予測スナップショット読取 API、§4.8 `PredictionSnapshotListItem` 拡張 — `api-and-data-contract.md`（2026-05-26）
+- [x] **P17 follow-up**: §9.4.5.1 戦術 UI・§9.10 履歴削除 UX — `webui-guide.md` / `api-and-data-contract.md` §4.9.1（2026-05-26）
 - [x] **P17 follow-up**: §9.9.6 PAT・§9.10 予測履歴 UX — `webui-guide.md`（2026-05-26）
 - [x] **P17 follow-up**: §9.4.1–§9.4.3 PRO 設定 UX / §4.14 / §6.3 予算 API — `webui-guide.md` / `api-and-data-contract.md`（2026-05-26）
 - [x] **P17 follow-up**: §9.4.4 / §6.3.5 mutation ランタイム書込（`var/portfolio_*`）— Docker ro 回避（2026-05-26）

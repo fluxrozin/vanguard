@@ -142,7 +142,7 @@
   - `single_race_preset` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — UI で選んだプリセット鍵。`single_race_opt` 時のみレスポンスに記録されスナップショットに保存される。`long_horizon` 時は無視され `null` として扱われる
   - `session_mode` (`pro | play`, default `pro`) — 本格モード / 遊びモード。PLAY 時は `play_session_id` 必須
   - `play_session_id` (`string | null`, optional) — `session_mode=play` 時に必須。`POST /api/play/sessions` で発行
-  - `pro_race_tactic` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — PRO 1 レース戦術（v3.0）。指定時は `single_race_preset` へ写し、`strategy_mode=single_race_opt` に切替。v2（`session_mode=pro|play`）では **PRO 有効 `max_bet_per_race` 基準**でプリセット数値を適用（[`webui-guide.md`](webui-guide.md) §9.4.5）
+  - `pro_race_tactic` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — PRO 1 レース戦術（v3.0）。指定時は `single_race_preset` へ写し、`strategy_mode=single_race_opt` に切替。v2（`session_mode=pro|play`）では **PRO 有効 `max_bet_per_race` 基準**でプリセット数値を適用（[`webui-guide.md`](webui-guide.md) §9.4.5）。**v3 UI から送るのは `null`（標準）/ `conservative` / `diversify` / `aggressive` のみ**（`standard` / `gamble` は legacy 互換）
   - `idempotency_key` (`string | null`) — **現行実装では未参照**
 - response: `202 Accepted`
   - `job_id` (`string`)
@@ -208,6 +208,20 @@
 - errors:
   - `404 Not Found`
 
+### 4.9.1 予測履歴削除（PRO）
+
+- 用途: v3 `PredictionTimelinePanel` から当該レースのスナップショット JSON を削除する
+- **1 件削除**:
+  - `DELETE /api/races/{race_id}/prediction/{prediction_version}`
+  - `POST /api/races/{race_id}/prediction/{prediction_version}/delete` — DELETE 非対応プロキシ（Next.js 等）向け
+- **全削除**:
+  - `DELETE /api/races/{race_id}/prediction/snapshots`
+  - `POST /api/races/{race_id}/prediction/snapshots/delete`
+- response: `200 OK` — `PredictionSnapshotDeleteResponse`（`race_id`, `deleted_count`, `deleted_versions[]`）
+- errors:
+  - `404 Not Found` — `PREDICTION_NOT_FOUND`（1 件削除で対象版が無い）
+  - `400 Bad Request` — `INVALID_PREDICTION_VERSION`（版 ID 形式不正）
+
 ### 4.10 `POST /api/races/{race_id}/prediction/evaluate`
 
 - 用途: 保存済み **BET** 予測の `tickets` を DB の確定払戻（`payouts`）と突合せし、払戻・損益・回収率を返す（UI 評価モード）
@@ -219,8 +233,11 @@
 
 ### 4.11 `GET /api/predictions/single-race-options`
 
-- 用途: `single_race_opt` 用プリセット（保守/標準/分散/攻め/勝負）の取得
-- response: `200 OK` — `conservative` / `standard` / `diversify` / `aggressive` / `gamble` 各 `SingleRaceOptionPreset`（`gamble` は UI 表示「勝負」、`diversify` は UI 表示「分散」で `cover_pass_enabled=true` が既定）
+- 用途: `single_race_opt` 用プリセットの取得（legacy UI および戦術内部写しの正本）
+- response: `200 OK` — `conservative` / `standard` / `diversify` / `aggressive` / `gamble` 各 `SingleRaceOptionPreset`
+  - **v3 UI 表示**: 標準（`pro_race_tactic=null`）/ 保守 / 分散 / 積極（API `aggressive`）
+  - **legacy UI 表示**: 上記に加え API `standard`・`gamble`（勝負）。`diversify` は分散で `cover_pass_enabled=true` が既定
+  - **`aggressive` 数値**: 旧攻め相当（内部 strike スケール）と `gamble` の**中間値**（50% 線形補間）。詳細は [`webui-guide.md`](webui-guide.md) §9.4.5.1
 
 ### 4.12 `GET /api/monitoring/weekly/progress` / `GET /api/monitoring/weekly/latest`
 
@@ -242,6 +259,10 @@
   - `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/latest` — `LatestPredictionResponse`（404 `PREDICTION_NOT_FOUND`）
   - `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}` — 版指定（404 `PREDICTION_NOT_FOUND`）
   - 保存先: `VANGUARD_PLAY_MODE_DIR/{session_id}/predictions/{race_id}/{prediction_version}.json`
+  - **PLAY 予測履歴削除（PRO §4.9.1 と対称）**:
+    - `DELETE /api/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}` または `POST .../{prediction_version}/delete`
+    - `DELETE /api/play/sessions/{session_id}/races/{race_id}/prediction/snapshots` または `POST .../snapshots/delete`
+    - response: `PredictionSnapshotDeleteResponse`
   - errors（共通）: `404` `PLAY_SESSION_NOT_FOUND`（セッション不存在）
 - `POST /api/play/sessions/{session_id}/purchase`:
   - request body: `race_id`, `prediction_version` — BET 予測に対する購入確定（推奨額合計を残額から控除）
@@ -400,6 +421,7 @@
 2. `decision=NO_BET` は `no_bet_reason` を必ず表示する
 3. `decision=BET` のみ `tickets` を購入候補として表示する
 4. `reference_tickets` は「参考候補（購入非推奨）」として表示する
+5. EV ゲート系ラベルは **「優位性が低い」** を用いる（`NO_BET_REASON_LABELS` / `no-bet-labels.ts`）。旧「弱い」表記は禁止。スナップショット読込時は `refresh_no_bet_display_labels()` で再生成する
 
 ### 5.6 `RealtimeMlDiagnostics` 契約（リアルタイム ML 診断）
 
@@ -759,6 +781,8 @@ uv run python scripts/stage1_data_inventory.py
 | `GET /api/races/{race_id}/prediction/latest`                                          | `200` / `404`         | `decision`, `tickets`, `reference_tickets`, `bet_recommendation_score`, `bet_recommendation_stars`, `strategy_summary`（`strategy_name`, `total_recommended_bet` 等）が契約どおりであること |
 | `GET /api/races/{race_id}/prediction/snapshots`                                       | `200`                 | `PredictionSnapshotListItem[]` が `generated_at` 降順。拡張フィールド（`session_mode`, `ticket_count`, `total_recommended_bet` 等）を含むこと                                               |
 | `GET /api/races/{race_id}/prediction/{prediction_version}`                            | `200` / `404`         | `prediction/latest` と同一スキーマで返却されること                                                                                                                                          |
+| `DELETE /api/races/{race_id}/prediction/{prediction_version}`                         | `200` / `404`         | `PredictionSnapshotDeleteResponse`。ディスク上 JSON も削除されること                                                                                                                        |
+| `POST /api/races/{race_id}/prediction/snapshots/delete`                               | `200`                 | 当該レースの全スナップショット削除。`deleted_versions` が返ること                                                                                                                           |
 | `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/snapshots`            | `200` / `404`         | PLAY セッションスコープで一覧。`404` は `PLAY_SESSION_NOT_FOUND`                                                                                                                            |
 | `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/latest`               | `200` / `404`         | PRO `latest` と同一スキーマ。PLAY JSON は `var/play_mode/` から読むこと                                                                                                                     |
 | `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}` | `200` / `404`         | 版指定。ディスク上の PLAY スナップショットと一致すること                                                                                                                                    |

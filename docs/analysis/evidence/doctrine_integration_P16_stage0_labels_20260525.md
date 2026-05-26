@@ -52,6 +52,10 @@ Plan §5.16 Stage 0（W5 目標）の前倒し作業として、§10 合議 #14 
 
 完全一覧は `frontend/src/constants/no-bet-labels.ts` の `PORTFOLIO_NO_BET_REASON_LABELS` を正本とする。
 
+## follow-up（2026-05-26）
+
+EV ゲート系の API / UI ラベルを **「優位性が低い」** に統一した（旧「弱い」禁止）。スナップショット JSON 読込時は `refresh_no_bet_display_labels()` で再生成する。仕様正本: `webui-guide.md` §5.2 / §9.9.2、`api-and-data-contract.md` §5.5。
+
 ## API no_bet_reason_code（既存・変更なし）
 
 `prediction.py` の `NoBetReasonCode` → 日本語ラベルは API が `no_bet_reason_label` として返す。Frontend は API 応答を優先し、定数はフォールバックと monitoring 向けに使う。

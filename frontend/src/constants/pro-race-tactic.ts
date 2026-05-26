@@ -31,7 +31,7 @@ export const PRO_RACE_TACTIC_UI_CHOICES: ReadonlyArray<{
   value: ProRaceTacticUiKey | null;
   label: string;
 }> = [
-  { value: null, label: "標準（戦術なし）" },
+  { value: null, label: "標準" },
   { value: "conservative", label: "保守" },
   { value: "diversify", label: "分散" },
   { value: "aggressive", label: "積極" },
