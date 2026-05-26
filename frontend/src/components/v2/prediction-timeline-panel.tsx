@@ -124,15 +124,6 @@ export function PredictionTimelinePanel({
     );
   }
 
-  const latestVersion = items[0]?.prediction_version ?? null;
-  const onDefaultView =
-    selectedVersion == null ||
-    (effectiveDefaultVersion != null &&
-      effectiveSelection === effectiveDefaultVersion);
-  const defaultViewLabel =
-    enableAdopt && effectiveDefaultVersion !== latestVersion
-      ? "採用を表示"
-      : "最新を表示";
   const actionsDisabled = disabled || deleting || adopting;
   const canDelete = Boolean(onDeleteSelected ?? onDeleteAll);
   const canAdoptSelected =
@@ -177,14 +168,6 @@ export function PredictionTimelinePanel({
           {items.length > 0 ? `（${items.length} 件）` : ""}
         </p>
         <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
-          {items.length > 1 && (
-            <TimelineActionLink
-              disabled={actionsDisabled || onDefaultView}
-              onClick={() => onSelect(null)}
-            >
-              {defaultViewLabel}
-            </TimelineActionLink>
-          )}
           {canAdoptSelected && selectedRow && onAdopt && (
             <TimelineActionLink
               disabled={actionsDisabled}
@@ -192,7 +175,7 @@ export function PredictionTimelinePanel({
                 void onAdopt(selectedRow.prediction_version);
               }}
             >
-              {adopting ? "採用中..." : "この run を採用"}
+              {adopting ? "採用中..." : "この予測を採用"}
             </TimelineActionLink>
           )}
           {canDelete && selectedRow && onDeleteSelected && (
@@ -208,7 +191,7 @@ export function PredictionTimelinePanel({
               disabled={actionsDisabled}
               onClick={() => setDeleteAllOpen(true)}
             >
-              履歴をすべて削除
+              履歴を全削除
             </TimelineActionLink>
           )}
         </div>
@@ -291,8 +274,7 @@ export function PredictionTimelinePanel({
           <AlertDialogHeader>
             <AlertDialogTitle>予測履歴を削除</AlertDialogTitle>
             <AlertDialogDescription>
-              表示中の予測履歴 1 件を削除する。ディスクに保存された JSON
-              から復元できなくなる。
+              表示中の予測履歴 1 件を削除する。削除後は元に戻せない。
             </AlertDialogDescription>
           </AlertDialogHeader>
           {selectedRow && (
@@ -325,7 +307,7 @@ export function PredictionTimelinePanel({
             <AlertDialogTitle>予測履歴をすべて削除</AlertDialogTitle>
             <AlertDialogDescription>
               このレースの予測履歴 {items.length}{" "}
-              件をすべて削除する。取り消せない。
+              件をすべて削除する。削除後は元に戻せない。
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -87,6 +87,8 @@ def _load_effective_budget_profile() -> dict[str, Any]:
 
 def get_portfolio_budget_snapshot() -> PortfolioBudgetSnapshot:
     """UI 向けに有効予算を返す."""
+    from vanguard.services.prediction_service import get_pro_race_tactic_budget_caps
+
     profile_path = budget_profile_toml_path()
     effective = _load_effective_budget_profile()
     overrides = _load_runtime_override_dict()
@@ -106,6 +108,7 @@ def get_portfolio_budget_snapshot() -> PortfolioBudgetSnapshot:
         temporary_bet_size_scale=float(bet_scale) if isinstance(bet_scale, int | float) else None,
         budget_profile_path=str(profile_path),
         runtime_override_path=str(_runtime_override_path()) if overrides else None,
+        pro_race_tactic_budget_caps=get_pro_race_tactic_budget_caps(),
     )
 
 

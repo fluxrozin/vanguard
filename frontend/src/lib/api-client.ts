@@ -213,6 +213,7 @@ export function predictRace(
     session_mode: req.session_mode ?? "pro",
     play_session_id: req.play_session_id ?? null,
     pro_race_tactic: req.pro_race_tactic ?? null,
+    play_race_stance: req.play_race_stance ?? null,
     single_race_overrides: req.single_race_overrides,
     single_race_preset: req.single_race_preset ?? null,
     idempotency_key: req.idempotency_key ?? null,

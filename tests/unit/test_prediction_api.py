@@ -1036,6 +1036,7 @@ def test_fetch_single_race_option_presets_endpoint(monkeypatch) -> None:
         prediction_service,
         "_portfolio_params_cache",
         PortfolioParams(
+            max_bet_per_race=2400,
             single_race_max_bet_per_race=2400,
             single_race_max_tickets_total=5,
             single_race_max_tickets_per_bet_type=3,
@@ -1094,6 +1095,7 @@ conservative_min_profit_floor_jpy = 300
         prediction_service,
         "_portfolio_params_cache",
         PortfolioParams(
+            max_bet_per_race=2000,
             single_race_max_bet_per_race=2000,
             single_race_max_tickets_total=5,
             single_race_max_tickets_per_bet_type=3,
@@ -1605,6 +1607,70 @@ def test_v2_pro_race_tactic_conservative_scales_pro_budget(monkeypatch) -> None:
     assert payload.strategy_summary.budget_per_race == 600
     assert payload.single_race_applied_options is not None
     assert payload.single_race_applied_options.max_bet_per_race == 600
+
+
+def test_v2_pro_race_tactic_diversify_respects_pro_ceiling(monkeypatch) -> None:
+    """v2 戦術「分散」はカバー通過上乗せ後も PRO 有効予算を超えないこと."""
+    monkeypatch.delenv("VANGUARD_UI_PREDICTION_MODE", raising=False)
+    monkeypatch.delenv("VANGUARD_LIMITED_RELEASE_MODE", raising=False)
+    monkeypatch.setattr(
+        prediction_service,
+        "_portfolio_params_cache",
+        PortfolioParams(max_bet_per_race=5000, single_race_max_bet_per_race=3000),
+    )
+    detail = _sample_race_detail()
+    realtime_ticket = PredictionTicket(
+        race_id=detail.race_id,
+        horse_number=1,
+        horse_name="リアルタイム",
+        bet_type="win",
+        confidence=0.6,
+        expected_return_index=1.2,
+        recommended_bet_unit=100,
+    )
+    monkeypatch.setattr(
+        prediction_service,
+        "_build_realtime_candidates",
+        lambda _d, params, **_kwargs: (
+            [realtime_ticket],
+            RealtimeMlDiagnostics(attempted=True, success=True),
+            {1: 1.0},
+        ),
+    )
+    monkeypatch.setattr(
+        prediction_service,
+        "_build_pipeline_candidates",
+        lambda _d, params, **_kwargs: ([], None),
+    )
+
+    payload = prediction_service._build_prediction_payload(
+        detail=detail,
+        data_version="v1",
+        snapshot_at="2026-03-31T12:00:00+00:00",
+        allow_fallback=True,
+        session_mode="pro",
+        strategy_mode="single_race_opt",
+        pro_race_tactic="diversify",
+    )
+    assert payload.strategy_summary.budget_per_race == 5000
+    assert payload.single_race_applied_options is not None
+    assert payload.single_race_applied_options.cover_pass_enabled is True
+
+
+def test_get_pro_race_tactic_budget_caps_respects_pro_ceiling(monkeypatch) -> None:
+    """戦術別 cap 一覧は PRO 有効予算を絶対天井とすること."""
+    monkeypatch.setattr(
+        prediction_service,
+        "_portfolio_params_cache",
+        PortfolioParams(max_bet_per_race=5000, single_race_max_bet_per_race=3000),
+    )
+    caps = prediction_service.get_pro_race_tactic_budget_caps()
+    assert caps == {
+        "standard": 5000,
+        "conservative": 3000,
+        "diversify": 5000,
+        "aggressive": 5000,
+    }
 
 
 def test_single_race_opt_skips_grade_special_bet_sizing(monkeypatch) -> None:

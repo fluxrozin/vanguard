@@ -346,7 +346,27 @@ def build_single_race_option_presets(*, params: PortfolioParams) -> SingleRaceOp
 
 def get_single_race_option_presets() -> SingleRaceOptionPresetsResponse:
     """単体レース最適化モードの推奨プリセットを返す."""
-    return build_single_race_option_presets(params=_load_portfolio_params())
+    params = _load_portfolio_params()
+    pro_cap = max(params.max_bet_per_race, 0)
+    base_for_presets = params.model_copy(update={"single_race_max_bet_per_race": pro_cap})
+    return build_single_race_option_presets(params=base_for_presets)
+
+
+def get_pro_race_tactic_budget_caps(*, params: PortfolioParams | None = None) -> dict[str, int]:
+    """v2 PRO 戦術ごとの 1 レース予算上限 (設定上限を絶対天井とする)."""
+    loaded = params or _load_portfolio_params()
+    pro_ceiling = max(loaded.max_bet_per_race, 0)
+    caps: dict[str, int] = {"standard": pro_ceiling}
+    for tactic in ("conservative", "diversify", "aggressive"):
+        applied = _apply_pro_race_tactic_preset(params=loaded, pro_race_tactic=tactic)
+        caps[tactic] = _resolve_live_race_budget_cap(
+            params=applied,
+            strategy_mode="single_race_opt",
+            grade_special_target=False,
+            budget_override=None,
+            pro_race_ceiling=pro_ceiling,
+        )
+    return caps
 
 
 def _single_race_params_from_option_preset(
@@ -1305,6 +1325,7 @@ def _resolve_live_race_budget_cap(
     grade_special_target: bool,
     budget_override: int | None,
     single_race_budget_override: int | None = None,
+    pro_race_ceiling: int | None = None,
 ) -> int:
     """予測で実際に使う 1 レース予算上限を解決する."""
     if strategy_mode == "single_race_opt":
@@ -1321,6 +1342,8 @@ def _resolve_live_race_budget_cap(
         scaled_grade_cap = _scaled_grade_special_race_cap(params=params)
         if scaled_grade_cap is not None:
             cap = min(cap, scaled_grade_cap)
+    if pro_race_ceiling is not None:
+        cap = min(cap, max(pro_race_ceiling, 0))
     return max(cap, 0)
 
 
@@ -2843,12 +2866,18 @@ def _build_prediction_payload(
     else:
         max_tickets_override = None
         budget_override = None
+    pro_race_ceiling = (
+        max(params.max_bet_per_race, 0)
+        if _uses_v2_simple_budget(session_mode=session_mode) and session_mode == "pro" and pro_race_tactic is not None
+        else None
+    )
     budget_per_race = _resolve_live_race_budget_cap(
         params=params,
         strategy_mode=strategy_mode,
         grade_special_target=grade_special_target,
         budget_override=budget_override,
         single_race_budget_override=None,
+        pro_race_ceiling=pro_race_ceiling,
     )
     if play_budget_per_race is not None:
         budget_per_race = play_budget_per_race

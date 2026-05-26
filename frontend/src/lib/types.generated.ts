@@ -1159,6 +1159,13 @@ export interface components {
        * @description override ファイルパス
        */
       runtime_override_path?: string | null;
+      /**
+       * Pro Race Tactic Budget Caps
+       * @description v2 PRO 戦術ごとの 1 レース予算上限 (standard / conservative / diversify / aggressive)
+       */
+      pro_race_tactic_budget_caps?: {
+        [key: string]: number;
+      };
     };
     /**
      * PortfolioMutationCommitRequest

@@ -26,6 +26,9 @@ import {
   gradeColors,
 } from "@/lib/format-utils";
 import { syncProSessionForRoute } from "@/lib/v2-route-guards";
+import { fetchPortfolioBudget } from "@/lib/api-client";
+import type { PortfolioBudgetSnapshot } from "@/lib/types";
+import type { ProRaceTacticBudgetCaps } from "@/components/v2/pro-race-tactic-field";
 
 function V2ProRaceDetailContent() {
   const params = useParams<{ raceId: string }>();
@@ -46,6 +49,8 @@ function V2ProRaceDetailContent() {
   const [raceTacticOverride, setRaceTacticOverride] = useState<
     ProRaceTacticUiKey | null | undefined
   >(undefined);
+  const [portfolioBudget, setPortfolioBudget] =
+    useState<PortfolioBudgetSnapshot | null>(null);
 
   const predictTactic =
     raceTacticOverride !== undefined ? raceTacticOverride : null;
@@ -53,6 +58,32 @@ function V2ProRaceDetailContent() {
   useEffect(() => {
     syncProSessionForRoute(router);
   }, [router]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchPortfolioBudget()
+      .then((snapshot) => {
+        if (!cancelled) {
+          setPortfolioBudget(snapshot);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setPortfolioBudget(null);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const tacticBudgetCaps = useMemo((): ProRaceTacticBudgetCaps | null => {
+    const caps = portfolioBudget?.pro_race_tactic_budget_caps;
+    if (!caps || Object.keys(caps).length === 0) {
+      return null;
+    }
+    return caps as ProRaceTacticBudgetCaps;
+  }, [portfolioBudget?.pro_race_tactic_budget_caps]);
 
   const predictRequest = useMemo(
     () => ({
@@ -229,6 +260,7 @@ function V2ProRaceDetailContent() {
                 value={displayedRaceTactic}
                 onChange={setRaceTacticOverride}
                 disabled={predicting}
+                tacticBudgetCaps={tacticBudgetCaps}
               />
               <Button
                 type="button"

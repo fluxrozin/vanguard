@@ -215,6 +215,15 @@ function CurrentBudgetSummary({
           </dd>
         </div>
       </dl>
+      {budget.pro_race_tactic_budget_caps &&
+        Object.keys(budget.pro_race_tactic_budget_caps).length > 0 && (
+          <p className="text-muted-foreground text-xs">
+            1 レース上限は標準・分散・積極の絶対上限である。保守はその 60%
+            目安（
+            {formatYenPlain(budget.pro_race_tactic_budget_caps.conservative)}
+            ）。
+          </p>
+        )}
       {budget.has_runtime_override && (
         <p className="text-muted-foreground text-xs">
           画面からの設定上書きが適用中

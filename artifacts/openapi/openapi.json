@@ -2718,6 +2718,14 @@
             ],
             "title": "Runtime Override Path",
             "description": "override ファイルパス"
+          },
+          "pro_race_tactic_budget_caps": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Pro Race Tactic Budget Caps",
+            "description": "v2 PRO 戦術ごとの 1 レース予算上限 (standard / conservative / diversify / aggressive)"
           }
         },
         "type": "object",
