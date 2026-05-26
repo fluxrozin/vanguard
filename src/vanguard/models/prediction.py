@@ -6,7 +6,7 @@ from typing import Literal, Self, cast
 
 from pydantic import BaseModel, Field, model_validator
 
-from vanguard.models.session import SessionMode
+from vanguard.models.session import PlayRaceDecisionStatus, SessionMode
 
 BetType = Literal["win", "show", "wide", "frame_quinella", "quinella", "exacta", "trio", "trifecta"]
 PredictionDecision = Literal["BET", "NO_BET", "ERROR"]
@@ -508,6 +508,14 @@ class PredictionSnapshotListItem(BaseModel):
     decision: PredictionDecision
     strategy_mode: StrategyMode
     single_race_preset: SingleRacePresetKey | None = None
+    session_mode: SessionMode = Field(default="pro", description="本格 (pro) または遊び (play)")
+    pro_race_tactic: ProRaceTactic | None = Field(default=None, description="PRO 1 レース戦術プリセット")
+    purchase_status: PlayRaceDecisionStatus | None = Field(
+        default=None,
+        description="PLAY のみ: 当該 run がセッション上の最新確定対象のときの購入状態",
+    )
+    total_recommended_bet: int = Field(default=0, ge=0, description="推奨投資合計 (円)")
+    ticket_count: int = Field(default=0, ge=0, description="推奨馬券点数 (BET 時 tickets、NO_BET 時 reference)")
 
 
 class LatestPredictionResponse(BaseModel):

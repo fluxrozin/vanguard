@@ -478,6 +478,8 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] **P17 Stage 0a 画面棚卸し**: 既存 UI 全画面の機能列挙・データ要件・遷移図を `webui-guide.md` v3.0 Draft の付録「現行 UI 棚卸し」節に追記 — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage0a_inventory_20260526.md)（§8.1–§8.5）
 - [x] **P17 Stage 0b 設計凍結**: PRO/PLAY 2 vessel・影響プレビュー UX・理由ラベル UI・shrink フェーズ表示・`single_race_opt` 廃止方針・統計連続性方針を v3.0 Draft に統合 — [§9 Frozen](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b) / [minutes](../../docs/analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)
 - [x] **P17 v3.0 ビジュアル方針（Frozen supplement）**: ゼロベース・モバイルファースト・netkeiba 参考（視覚/UX のみ）を §9.8 に追記 — [§9.8](../../docs/spec/webui-guide.md#98-visual--responsive-design-policy凍結追記) / [evidence](../../docs/analysis/evidence/doctrine_integration_P17_visual_design_policy_20260526.md)（2026-05-26）
+- [x] **P17 §9.8.6 1 レース 2 カラム配置**: モバイル縦積み / PC 横並びを仕様凍結 + `V2RaceDetailLayout` 実装 — [§9.8.6](../../docs/spec/webui-guide.md#986-1-レース画面--出馬表--予測パネルレスポンシブ配置)（2026-05-26）
+- [x] **P17 §9.8.7 カラーモード（初版ライトのみ）**: ダークモード切替・OS 連動は Stage 4 非搭載 — [§9.8.7](../../docs/spec/webui-guide.md#987-カラーモードテーマ)（2026-05-26）
 - [x] **P17 Stage 1 バックエンド配線**: `session_mode` / PLAY セッション / mutation preview-commit / Deprecation ヘッダ — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)（PR #3）
 - [ ] **P17 Stage 4 リリース**: `webui-guide.md` v3.0 Stable 格上げ（旧 §3.4 / Operator UX 節を v3.0 に統合済みで吸収）
 - [x] **`webui-guide.md` 注記**: 既存 UI 凍結・`single_race_opt` 廃止予告 — §1.1（2026-05-25 追記）
@@ -497,8 +499,12 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] **P17 Stage 2: 一時調整 UI で期限選択必須化**（期限なし永続化を不可能化）— `v2-portfolio-settings.tsx` `temporary_guardrail` 期限必須
 - [x] **P17 Stage 2: 監視画面（mvp_weekly + auto-halt 状態）実装** — PRO ダッシュボード `v2-auto-halt-card.tsx` + `v2-monitoring.ts`
 - [x] **予測正本ポリシー UI**: 採用経路・fallback・分前の常時表示 — `prediction-source-audit.tsx` / `prediction-source-labels.ts`（2026-05-26）
+- [x] **P17 Stage 2 follow-up: PLAY 予測読取 API**（`GET .../play/sessions/.../prediction/*` — PRO と対称）— `play_sessions.py`（2026-05-26）
+- [x] **P17 Stage 2 follow-up: 予測履歴 UI（PRO/PLAY 同等）** — `PredictionTimelinePanel` — [§9.10](../../docs/spec/webui-guide.md#910-予測履歴prediction-timeline--pro--play-同等-ux)（2026-05-26）
+- [x] **P17 Stage 2 follow-up: PAT 買い方 v3 統一** — `PatInstructionPanel` — [§9.9.6](../../docs/spec/webui-guide.md#996-推奨馬券pat-買い方の表示形式)（2026-05-26）
+- [x] **P17 Stage 2 follow-up: PLAY 購入分離** — 分析と購入確定/見送り分離 — `api-and-data-contract.md` §4.13（2026-05-26）
 - [ ] **P17 Stage 2: Storybook で各コンポーネントが個別表示可能** — **延期**（プロジェクト未導入・Next.js 16 + Tailwind v4 初期化コスト。Stage 3 試用前の follow-up PR とする）— [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage2_frontend_20260526.md) §Storybook
-- [ ] **P17 Stage 2 follow-up: `/v2/*` ビジュアルリフレッシュ**（§9.8 準拠 — ゼロベース配色・モバイルファースト・netkeiba 参考パターン）— [evidence](../../docs/analysis/evidence/doctrine_integration_P17_visual_design_policy_20260526.md)（Stage 3 試用中または Stage 4 前）
+- [ ] **P17 Stage 2 follow-up: `/v2/*` ビジュアルリフレッシュ**（§9.8 準拠 — **ライトパレット**・netkeiba 参考パターン。**§9.8.6 1 レース 2 カラム配置は `V2RaceDetailLayout` で実装済**）— [§9.8.6](../../docs/spec/webui-guide.md#986-1-レース画面--出馬表--予測パネルレスポンシブ配置) / [§9.8.7](../../docs/spec/webui-guide.md#987-カラーモードテーマ) / [evidence](../../docs/analysis/evidence/doctrine_integration_P17_visual_design_policy_20260526.md)（Stage 3 試用中または Stage 4 前）
 - [x] P17 Stage 2: ESLint / Prettier / TypeScript すべて PASS — `uv run task quality:frontend`（2026-05-26）
 - [x] **P17 Stage 2: PR #4 マージ** — `main` @ `26ec025`（2026-05-26）
 - [ ] **P17 Stage 3: 内部試用**（1 週間・DB 不要）— [kickoff evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage3_trial_kickoff_20260526.md)（着手可）
@@ -509,9 +515,18 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] Plan §3.0.3 DD 4 視点フレーム（深さ・長さ・回復速度・閾値）を §5 評価軸に転記 — §3.4
 - [x] DD 期間・回復時間の閾値（合議事項 #15）を確定し本書に明記 — §3.4（暫定 8 週 / 3 倍・Gate 2 前 WF 見直し）
 
-### 5.16 `artifacts/play_mode/`（P17 新規ストレージ）
+### 5.16 `var/play_mode/`（P17 PLAY ランタイムストレージ）
 
-- [x] **P17 Stage 1: `artifacts/play_mode/<session_id>/` ディレクトリレイアウト**を作成（本格モード集計と分離）— PR #3
+- [x] **P17 Stage 1: `var/play_mode/{session_id}/` ディレクトリレイアウト**を作成（本格モード集計と分離）— PR #3
+- [x] **P17 follow-up: PLAY 予測 JSON** — `{session_id}/predictions/{race_id}/{prediction_version}.json` + 読取 API（2026-05-26）
+
+### 5.16b `var/predictions/`（PRO 予測スナップショット）
+
+- [x] **Docker bind mount** — `./var:/app/var`（`docker-compose.yml`）。再起動後も PRO `latest` / `snapshots` で復元
+- [x] **v3 予測履歴 UI** — PRO/PLAY 共通 `PredictionTimelinePanel`（§9.10）
+
+### 5.16c 週次集計・統計分離（PLAY 行の除外）
+
 - [x] **P17 Stage 1 follow-up: 週次集計（`scripts/mvp_weekly_summary.py` / `bankroll_log.jsonl`）への PLAY 除外フィルタ配線** — `pro_mode_stats_filter.py` + `test_weekly_scripts.py` PLAY 除外テスト（2026-05-26）
 - [x] **P17 Stage 1: 統計分離単体テスト**（`tests/unit/services/test_play_session_isolation.py`）が PASS — PR #3
 - [x] **P17 Stage 1: 影響プレビュー API 単体テスト**（`tests/unit/services/test_portfolio_mutation_preview.py`）が PASS（preview 省略 commit が拒否される / 必須 3 項目が応答に含まれる）— PR #3
@@ -526,6 +541,8 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 ### 5.18 `docs/spec/api-and-data-contract.md`
 
 - [x] **P17 Stage 1**: §4.5 `session_mode` / `play_session_id` / `pro_race_tactic`、§4.13 PLAY セッション API、§4.14 mutation API、§6.3 実装済み反映 — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)（2026-05-26）
+- [x] **P17 follow-up**: §4.13 PLAY 予測スナップショット読取 API、§4.8 `PredictionSnapshotListItem` 拡張 — `api-and-data-contract.md`（2026-05-26）
+- [x] **P17 follow-up**: §9.9.6 PAT・§9.10 予測履歴 UX — `webui-guide.md`（2026-05-26）
 - [x] **§6.2 リアルタイム ML 内部パイプライン**（Stage1→Meta live→Portfolio）— [§6.2](../../docs/spec/api-and-data-contract.md#62-リアルタイム-ml-推論規約)（2026-05-26）
 
 ### 5.19 `src/vanguard/`（予測正本・Meta live）

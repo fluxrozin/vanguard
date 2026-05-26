@@ -1,4 +1,4 @@
-# 思想体系統合計画書 v2.3 — Vanguard Doctrine Integration Plan
+# 思想体系統合計画書 v2.4 — Vanguard Doctrine Integration Plan
 
 ## 0. 文書の目的・位置づけ
 
@@ -1277,6 +1277,7 @@ Vol.VI §04 の予算ミューテーション 3 種と影響プレビュー必�
 | 最適化エンジン | **MILP（両モード共通）**         | **MILP（両モード共通）**                       |
 | ガードレール   | あり（日次／週次／DD／連敗）     | **なし**（使い切り残高のみ）                   |
 | 統計・履歴     | 本格モード統計に記録             | **本格モード統計に混入しない**（別ストレージ） |
+| 予測スナップショット | `var/predictions/{race_id}/`（`VANGUARD_PREDICTION_SNAPSHOTS_DIR`） | `var/play_mode/{session_id}/predictions/{race_id}/`（`VANGUARD_PLAY_MODE_DIR`） |
 | 採用ゲート評価 | 対象（ROI / DD / n_bets を更新） | **対象外**（ゲート評価に使わない）             |
 
 **器の分離の意味**:
@@ -1305,6 +1306,12 @@ User View   : 今日の残り = 700 円 ／ このレース: 見送り or 200 �
 - **表示は「今日の残り」のみ**。1 レース予算の数字をユーザーに直接見せない（時間軸予算思考の侵入を防ぐ）。
 - **残額が 1 レース上限を下回った場合**: 上限比率はそのまま、上限額が残額に張り付く。最後の 1 レースが極端に小さくなる挙動は仕様であり、欠陥ではない。
 - **使い切ったら自動でセッション終了**。残額 0 の状態でレース選択画面に留まらせない。次のレースに進むには明示的なリチャージ操作を要求する。
+
+**PLAY 購入分離**（Stage 2 follow-up・2026-05-26 確定）:
+
+- **予測実行（分析）**は残額を控除しない。MILP 結果の閲覧・履歴参照のみを行う。
+- **購入確定**（`POST .../purchase`）または**見送り確定**（`POST .../pass`）の API 呼び出し時のみ、推奨 stake 合計を残額から控除する。
+- 本規律は Vol.VI §07「使い切り残高のみ」の器分離を UI/API 両面で担保する。詳細契約は `docs/spec/api-and-data-contract.md` §4.13 を正本とする。
 
 #### 5.17.3 モード切り替えの UX 規律（Vol.VI §08）
 
@@ -1346,6 +1353,9 @@ P16 で API 配線まで完了した Operator UX Doctrine の UI 具現を本 Ph
 | パラメータ変更       | 上限比率 2% → 2.5%         | **影響プレビュー必須**。確定にもう一段の確認を挟む。プレビュー省略の即時変更は API 側でも拒否する（バックエンドが 2 段階を強制）。  |
 | 入金・出金           | 利益確定で出金・追加入金   | `total_bankroll` を更新すると ② が自動追従する。**月初リバランスとの整合**を運用ガイダンスとして UI に表示（runbook §1.6 と整合）。 |
 | 一時的な調整         | 今週だけ賭け金を半減したい | ④ ガードレール乗数として実装する。**期限を強制**し、期限到来で自動解除。永続化禁止（コードレベルで強制）。                          |
+| **推奨馬券（PAT 買い方）**（§9.9.6） | 馬名付きリスト表示 | v3 では **`PatInstructionPanel`** に統一。PAT 5 方式の手順行（券種・式・点数・金額）を正本表示とし、legacy の馬名リストは v3 非継承。 |
+| **予測履歴（Prediction Timeline）**（§9.10） | legacy `/race/[raceId]` の native `<select>` | v3 では **`PredictionTimelinePanel`** を PRO/PLAY 1 レース画面に共通配置。`?pv=` で選択 run、`?jid=` でジョブ復元。snapshots / latest / version 読取は vessel 別 API を `prediction-snapshot-client.ts` で切替。 |
+| **カラーモード**（§9.8.7） | ダーク/ライト切替・OS 連動 | v3 初版（Stage 4）は **ライトモードのみ**。テーマ切替 UI・`prefers-color-scheme` 連動は初版非搭載。ダークモードは follow-up（Stage 4 以降）で検討可。 |
 
 #### 5.17.5 段階移行（本期 16 週でリリース）
 
@@ -1353,8 +1363,8 @@ P16 で API 配線まで完了した Operator UX Doctrine の UI 具現を本 Ph
 | ------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Stage 0a 画面棚卸し**        | W1–W2  | 既存 UI 全画面の棚卸し・新設計の画面一覧・遷移図・コンポーネント階層・状態管理戦略を仕様化                                                                                                                                                                                                  | 画面一覧・遷移図 PR レビュー通過。`docs/spec/webui-guide.md` v3.0 Draft 起票。                                                                       |
 | **Stage 0b 設計凍結**          | W3–W4  | PRO/PLAY 2 vessel フロー・影響プレビュー UX・理由ラベル UI・shrink フェーズ表示・既存 `single_race_opt` 廃止方針・統計連続性方針（§5.17.6.3）を仕様凍結                                                                                                                                     | 仕様凍結 PR を運用責任者・モデル責任者・思想責任者の三者合議で承認（§10 合議事項 #18）。                                                             |
-| **Stage 1 バックエンド配線**   | W5–W8  | `session_mode: Literal["pro", "play"]` 導入・PLAY mode 用ストレージ（`artifacts/play_mode/<session_id>/`）新設・統計分離フィルタ実装・`POST /api/portfolio/mutation/preview` 新設（preview と commit を分離・hash で 2 段階強制）・`single_race_opt` 廃止予告 API（`Deprecation` ヘッダ）   | OpenAPI スキーマと frontend 型生成が一致。本格モード統計に PLAY mode 混入なしを単体テストで保証。プレビュー省略の commit が API レベルで拒否される。 |
-| **Stage 2 フロントエンド実装** | W9–W13 | 新 UI 全画面実装: PRO ダッシュボード（週次・理由ラベル・shrink）・PRO 1 レース・PLAY 全画面（セッション宣言・残額表示・自動終了・途中切替確認）・設定画面（影響プレビュー 2 段階ガード・一時調整期限必須化）・監視画面（mvp_weekly + auto-halt 状態）。`frontend/app/v2/` 配下に並走実装。  | ESLint / Prettier / TypeScript すべて PASS。全画面の動作確認。Storybook で各コンポーネントが個別表示可能。                                           |
+| **Stage 1 バックエンド配線**   | W5–W8  | `session_mode: Literal["pro", "play"]` 導入・PLAY mode 用ランタイムストレージ（`var/play_mode/<session_id>/`）新設・PRO 予測スナップショット（`var/predictions/`）・統計分離フィルタ実装・`POST /api/portfolio/mutation/preview` 新設（preview と commit を分離・hash で 2 段階強制）・`single_race_opt` 廃止予告 API（`Deprecation` ヘッダ）   | OpenAPI スキーマと frontend 型生成が一致。本格モード統計に PLAY mode 混入なしを単体テストで保証。プレビュー省略の commit が API レベルで拒否される。Docker `./var:/app/var` bind mount で再起動後もセッション JSON が維持される。 |
+| **Stage 2 フロントエンド実装** | W9–W13 | 新 UI 全画面実装: PRO ダッシュボード（週次・理由ラベル・shrink）・PRO 1 レース・PLAY 全画面（セッション宣言・残額表示・購入分離・自動終了・途中切替確認）・**予測履歴 UX（`PredictionTimelinePanel`）**・**PAT 買い方（`PatInstructionPanel`）**・設定画面（影響プレビュー 2 段階ガード・一時調整期限必須化）・監視画面（mvp_weekly + auto-halt 状態）。`frontend/app/v2/` 配下に並走実装。  | ESLint / Prettier / TypeScript すべて PASS。全画面の動作確認。Storybook はプロジェクト未導入のため Stage 3 前 follow-up とする（checklist §5.14）。                                           |
 | **Stage 3 試用**               | W14    | 運用責任者 1 名以上による 1 週試用。統計分離単体テスト全件 PASS。Vol.V §06-a 4 論点・Vol.VI §04 影響プレビュー・§06–§08 PRO/PLAY 規律のすべてが UI で表現できているかをレビュー。                                                                                                           | `docs/analysis/evidence/P17_ux_review_<yyyymmdd>.md` に証跡。改善要望が出たら Stage 2 へ戻して反映。                                                 |
 | **Stage 4 リリース**           | W15    | 新 UI 本番固定。`frontend/app/` を `frontend/app/legacy/` にリネーム、`frontend/app/v2/` を `frontend/app/` に昇格。既存 `single_race_opt` API を停止（`410 Gone`）。旧統計を `artifacts/legacy_single_race/` にスナップショット保存。`webui-guide.md` を Draft → Stable に格上げ（v3.0）。 | UI 採用判定 PASS。本番動作確認。旧 UI へのアクセスがゼロであることをアクセスログで確認。                                                             |
 | **Stage 5 観察（Gate 4 前）**  | W16    | 新 PRO mode 統計が 1 週分蓄積される（n_bets ≥ 50・PRO mode のみ）。Gate 4 通過判定の前提として「新統計 forward 観察体制」が確立していることを確認。                                                                                                                                         | 新 PRO mode 統計が `mvp_weekly/<week>.json` に正しく集計され、PLAY mode 混入ゼロが運用観察で確認できる。                                             |
@@ -1367,7 +1377,7 @@ P16 で API 配線まで完了した Operator UX Doctrine の UI 具現を本 Ph
 | --- | ---- | -------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | 4 日 | Stage 0a 画面棚卸し: 既存全画面の機能列挙・データ要件・遷移図を作成                                                              |
 | 2   | 6 日 | Stage 0b 設計凍結: `docs/spec/webui-guide.md` v3.0 Draft（PRO/PLAY・影響プレビュー・理由ラベル・shrink・`single_race_opt` 廃止） |
-| 3   | 5 日 | Stage 1: `session_mode` 導入・`artifacts/play_mode/<session_id>/` ストレージ・統計分離フィルタ                                   |
+| 3   | 5 日 | Stage 1: `session_mode` 導入・`var/play_mode/<session_id>/` ランタイムストレージ・統計分離フィルタ                                   |
 | 4   | 3 日 | Stage 1: PLAY mode 予算変換ロジック（残額の 30% 上限・残額表示）                                                                 |
 | 5   | 4 日 | Stage 1: `POST /api/portfolio/mutation/preview` と commit の 2 段階分離・hash 強制                                               |
 | 6   | 2 日 | Stage 1: `single_race_opt` 系 API に `Deprecation` ヘッダ追加・OpenAPI 同期                                                      |
@@ -1379,11 +1389,15 @@ P16 で API 配線まで完了した Operator UX Doctrine の UI 具現を本 Ph
 | 12  | 3 日 | Stage 3 試用 1 週分の証跡（`docs/analysis/evidence/P17_ux_review_<yyyymmdd>.md`）                                                |
 | 13  | 2 日 | Stage 4 リリース手順実行（旧 UI → legacy リネーム、新 UI 昇格、旧統計スナップショット）                                          |
 | 14  | 2 日 | Stage 5 観察 1 週分・Gate 4 通過判定前提の確認                                                                                   |
+| 15  | 2 日 | Stage 2 follow-up: PLAY 予測読取 API（PRO 対称: snapshots / latest / `{prediction_version}`）— `play_sessions.py`                  |
+| 16  | 2 日 | Stage 2 follow-up: `PredictionTimelinePanel` + `prediction-snapshot-client.ts`（PRO/PLAY 共通・§9.10）                           |
+| 17  | 1 日 | Stage 2 follow-up: `PatInstructionPanel` + `pat-instruction-lines.ts`（§9.9.6 PAT 買い方 v3 統一）                               |
+| 18  | 2 日 | Stage 2 follow-up: PLAY 購入分離（分析 vs 購入確定/見送り）— `V2PlayPurchasePanel` + API §4.13                                     |
 
 ##### 5.17.6.2 統計分離の単体テスト要件
 
 - PLAY mode のレース結果が `mvp_weekly/<week>.json` の採用ゲート集計（ROI / DD / n_bets）に **絶対に含まれない** ことを単体テストで保証する。
-- `artifacts/play_mode/<session_id>/` 配下のデータは `docs/analysis/evidence/` に転記されない（思想素材集との明示的な分離）。
+- `var/play_mode/<session_id>/` 配下のランタイム JSON は `docs/analysis/evidence/` に転記されない（思想素材集との明示的な分離）。`artifacts/` は週次集計・監視成果物用であり、PLAY セッション状態の正本ではない（v2.4 で `artifacts/play_mode/` 誤記を訂正）。
 - `bankroll_log.jsonl` 月次更新スクリプトは PLAY mode の入出金を反映しない（PLAY mode は「使い切り」が前提）。
 - 旧 `single_race_opt_monitoring` のデータが新 PRO mode 統計に混入しないことを Stage 4 リリース後の単体テストで保証する。
 
@@ -1401,6 +1415,46 @@ P16 で API 配線まで完了した Operator UX Doctrine の UI 具現を本 Ph
 | 採用ゲート閾値の継承                  | `roi_proxy_corrected ≥ 1.00` / `max_drawdown ≥ −0.20`（複合 −0.30）/ `n_bets ≥ 150` は不変。新統計でこれを満たすかを Gate 4 で判定。                                          |
 
 リスク認識: Gate 4 通過判定時点（W16）の新統計は **1 週分のみ**であり、n_bets ≥ 150 を満たさない可能性が高い。この場合、Gate 4 は **「P17 リリース完了 + 新統計 forward 観察体制確立」までを通過判定の射程**とし、新統計での採用ゲート PASS / FAIL 確定は次クォーター四半期合議に持ち越す（§7.5 加速ロードマップ脚注・§9.1 ロールバック条件にも反映）。
+
+##### 5.17.6.4 予測履歴・PAT 表示・PLAY 購入分離（Stage 2 follow-up・2026-05-26 確定）
+
+Stage 2 初回マージ後に、PRO/PLAY 対称の予測履歴 UX・PAT 買い方統一・PLAY 購入分離を follow-up として本番反映した。設計上の要点を本節に固定する。
+
+**ストレージ正本（書き込みは vessel 分離を維持）**:
+
+| vessel | 正本パス | 環境変数 | 備考 |
+| ------ | -------- | -------- | ---- |
+| PRO | `var/predictions/{race_id}/{prediction_version}.json` | `VANGUARD_PREDICTION_SNAPSHOTS_DIR` | 再起動後も `latest` / `snapshots` で復元 |
+| PLAY | `var/play_mode/{session_id}/predictions/{race_id}/{prediction_version}.json` | `VANGUARD_PLAY_MODE_DIR` | PRO の `var/predictions/` へ二重保存しない |
+
+Docker Compose は `./var:/app/var` を bind mount し、API / frontend コンテナ再起動後も上記 JSON が維持される。v2.2–v2.3 で `artifacts/play_mode/` と記載していた PLAY ランタイム正本は **`var/play_mode/` への誤記**であり、v2.4 で訂正する（`artifacts/` は週次監視・legacy スナップショット用）。
+
+**読み取り API（PRO/PLAY 対称）**:
+
+| 操作 | PRO | PLAY |
+| ---- | --- | ---- |
+| 一覧 | `GET /api/races/{race_id}/prediction/snapshots` | `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/snapshots` |
+| 最新 | `GET .../prediction/latest` | 同上（play プレフィックス） |
+| 版指定 | `GET .../prediction/{prediction_version}` | 同上 |
+
+`PredictionSnapshotListItem` は `session_mode` / `pro_race_tactic` / `purchase_status` / `total_recommended_bet` / `ticket_count` を含む（`api-and-data-contract.md` §4.8–4.9）。フロントは `prediction-snapshot-client.ts` が vessel に応じて API を切替える。
+
+**予測履歴 UX（§9.10）**:
+
+- 共通コンポーネント: `PredictionTimelinePanel`（PRO/PLAY 1 レース画面に配置）。
+- URL クエリ: `?pv=` = 選択中の prediction run、`?jid=` = 非同期ジョブ復元。
+- legacy `/race/[raceId]` の native `<select>` による版切替は v3 非継承。
+
+**PAT 買い方（§9.9.6）**:
+
+- 共通コンポーネント: `PatInstructionPanel` + `pat-instruction-lines.ts`。
+- v3 推奨馬券は PAT 手順行（券種・式・点数・金額）を正本表示とし、馬名付きリストは廃止。
+
+**PLAY 購入分離**:
+
+- 予測 = 分析のみ（残額非控除）。購入確定 / 見送り確定 API 呼び出し時のみ stake 合計を控除（§5.17.2 補注・`api-and-data-contract.md` §4.13）。
+
+**正本同期先**: `docs/spec/webui-guide.md` §9.9.6 / §9.10、`docs/spec/api-and-data-contract.md` §4.8–4.9 / §4.13 / §6.3、`docs/spec/system-design.md` §7.3 vessel 表。実装証跡: `docs/analysis/evidence/doctrine_integration_P17_stage{1,2,3}_*.md`（2026-05-26 更新）。
 
 #### 5.17.7 ロールバック
 
@@ -1743,7 +1797,9 @@ Tenet ii 連続性原理・Tenet iii σ > α の方針・Layer1 純粋契約・�
 | `docs/spec/system-design.md`（追加同期）             | **§3.0.4 資金統治 4 層スタック × 3 層予算階層**（Vol.VI §01–§02）・**§5.17 P17 器分離の設計原則（別ストレージ・統計混入禁止）**                                                                                                        | Vol.VI §02 / §06                   |
 | `docs/guide/operations-guide.md`（追加同期）         | §5.17.4 影響プレビュー（パラメータ変更／入出金／一時調整 3 種の UX 規律）・§5.7.4 Vol.VI 付録 B トリガ統合表（短窓トリガ採否は §10 #16）・**§5.17.0 過渡期タブー（`single_race_opt_monitoring` 統計混入）と §5.17.6.3 統計連続性方針** | Vol.VI §04 / §05 / 付録 B / §06    |
 | `docs/spec/optimization-design.md`（追加同期）       | **付録 A: 4 層スタック × Vanguard コード参照表**（Vol.VI 付録 A）の新節                                                                                                                                                                | Vol.VI 付録 A                      |
-| `artifacts/play_mode/`（新規ストレージ）             | §5.17 P17 PLAY mode の session_id 別ストレージ（本格モード統計と分離・採用ゲート集計から除外）                                                                                                                                         | Vol.VI §06                         |
+| `var/play_mode/`（ランタイムストレージ）             | §5.17 P17 PLAY mode の session_id 別 JSON（セッション状態・予測スナップショット）。本格モード統計と分離・採用ゲート集計から除外。Docker `./var:/app/var` bind mount                                                                 | Vol.VI §06                         |
+| `var/predictions/`（PRO 予測スナップショット）       | §5.17.6.4 PRO 予測 JSON 正本（`VANGUARD_PREDICTION_SNAPSHOTS_DIR`）。再起動後も latest / snapshots で復元                                                                                                                           | 本書 v2.4                          |
+| `docs/spec/api-and-data-contract.md`（追加同期）     | §5.17.6.4 PLAY 予測読取 API・`PredictionSnapshotListItem` 拡張・PLAY 購入分離契約（§4.8–4.9 / §4.13）                                                                                                                                | 本書 v2.4                          |
 | `artifacts/legacy_single_race/`（新規ストレージ）    | **§5.17.6.3 統計連続性方針**: Stage 4 リリース時点で旧 `single_race_opt` 系の統計を読み取り専用スナップショットとして保存（Gate 4 評価では参考値として並記）                                                                           | Vol.VI §06 / 本書 v2.3             |
 
 ### 11.2 証跡の配置
@@ -1850,6 +1906,7 @@ Doctrine 側の用語と Vanguard 側の用語の対応表。新規参加者が 
 | §5.17 P17 Web UI 全面新設計（PRO/PLAY 2 vessel + Operator UX Doctrine 統合） | `docs/spec/webui-guide.md` v3.0（全面再構成: 画面一覧・PRO/PLAY 規律・影響プレビュー・理由ラベル）+ `docs/spec/system-design.md`（器分離原則） | HIGH         | Vol.VI §04 / §06–§08 / Vol.V §06-a |
 | §5.17.0 過渡期タブー整理                                                     | `docs/guide/operations-guide.md`（`single_race_opt_monitoring` 統計混入・採用ゲート補正方針）                                                  | HIGH         | 本書 v2.3                          |
 | §5.17.6.3 統計連続性方針                                                     | `docs/guide/operations-guide.md`（Gate 4 評価方針・旧統計スナップショット手順）                                                                | HIGH         | 本書 v2.3                          |
+| §5.17.6.4 予測履歴・PAT・PLAY 購入分離                                       | `docs/spec/webui-guide.md` §9.9.6 / §9.10 + `docs/spec/api-and-data-contract.md` §4.8–4.9 / §4.13 + `docs/spec/system-design.md` §7.3       | HIGH         | 本書 v2.4                          |
 | Vol.VI 付録 A コード参照表                                                   | `docs/spec/optimization-design.md`（新節）                                                                                                     | MEDIUM       | Vol.VI 付録 A                      |
 | §8 不変条件 / 可変条件                                                       | `docs/spec/system-design.md`（§3 設計原則）                                                                                                    | HIGH         | Vol.IV §08 / Vol.VI §02            |
 | §9 思想ロールバック手順                                                      | `docs/guide/operations-guide.md`（新節）                                                                                                       | MEDIUM       | Vol.IV §08                         |
@@ -1872,3 +1929,4 @@ Doctrine 側の用語と Vanguard 側の用語の対応表。新規参加者が 
 | 2026-05-25 | v2.1 改訂。Vol.IV / Vol.V に追加された 6 つの新節（Vol.IV §02-a DD 4 視点・§02-b 期待値選別・§04-a 3 制約／Vol.V §00-a 階層構造・§06-a Operator UX Doctrine・§07-a 現在地トレース）を同期反映。§0.3 不変条件に「全体最適 ⊳ 単体最適」を追加し 7 原則化。§3.0 受容地図の前提を新設（階層構造・3 制約・DD 4 視点）。§3.1 受容地図に #17 Operator UX Doctrine を追加、§5.16 P16 段階導入を新設。§7 ロードマップに W5–W11 並走で P16 を組み込み、§8 不変条件に「階層」「2 経路統合」「DD 4 視点」を追加。§9.1 ロールバック条件を 3 系統（数値・DD 4 視点・UX）に再構成。§10 合議事項に #13–#15 を追加。§11.1 同期先に `docs/spec/webui-guide.md` と `frontend/` を追加、§11.5 転記マトリクスに新節 6 つを追加。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | 2026-05-25 | v2.2 改訂（同日内追補）。補巻 Vol.VI 資金編（`vanguard_doctrine_vol6_treasury.html`、Draft v1.0）を同期反映。§0.3 不変条件に「ガードレールは乗数として作用する」（Vol.VI §02 / §05）を追加し 8 原則化。§3.0.4 受容地図の前提に「資金統治の階層フレーム」（3 層予算階層 × 4 層スタック）を新設。§3.1 受容地図に #18 PRO/PLAY 2 vessel を追加。§5.1 P1 に Vol.VI §03 採用順序を補注。§5.7 P7 に §5.7.0 乗数原理の設計契約・§5.7.4 Vol.VI 付録 B トリガ統合表との差分を追加。§5.16 P16 に §5.16.7 Vol.VI §04 影響プレビュー義務化を吸収（Stage 1〜2 に API・UI 要件を追加）。**§5.17 P17 PRO/PLAY 2 vessel（遊びモード）の段階導入を新設**（Stage 0〜2 を本期内・Stage 3〜4 を次クォーター持ち越し）。§7.1 優先度に P17 を追加、§7.2 標準 16 週に W12–W15 で P17 Stage 0–2、§7.5 加速 10 週に A9–A10 で P17 Stage 0–1 を組み込み。§7.3 中止条件に「P17 統計汚染」「P17 着手保留」を追加。§9.1.3 UX 系条件に P17 関連 2 件を追加。§10 合議事項に #16（Vol.VI 付録 B 短窓トリガ採否）・#17（影響プレビュー実装方針）・#18（P17 着手判定）を追加。§11.1 同期先に `artifacts/play_mode/` を新規追加・既存先に Vol.VI 関連注記追加、§11.4 翻訳辞書に Vol.VI 付録 C 7 用語を追加、§11.5 転記マトリクスに Vol.VI 由来の 5 行を追加。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | 2026-05-25 | v2.3 改訂（同日内追補・**Web UI 全面新設計への方針転換**）。既存の `single_race_opt` モードが Vol.VI §06–§08 PRO/PLAY 規律に対する過渡期タブー 4 件（統計混入・器の分離なし・モード宣言なし・数値開示の越境）を抱えていることを発端に、**既存 Web UI を全面凍結し白紙再設計に踏み切る**方針を採用。§3.1 受容地図 #17 / #18 を統合再編し、**P16 を理由ラベル正本・API 配線確定（Stage 0–1）まで縮小**、**P17 を「Web UI 全面新設計」へスコープ拡大**（PRO/PLAY 2 vessel + Operator UX Doctrine の UI 具現 + Vol.VI §04 影響プレビュー + 既存 `single_race_opt` 廃止 + `frontend/` 全画面の白紙再構築）。§4.5 P16 / P17 パターン適用、§5.16 タスク / 段階移行表を Stage 0–1 のみに縮小、§5.16.7 影響プレビューを §5.17 へ移管。**§5.17 を全面書き換え**: §5.17.0 過渡期タブー整理を新設、§5.17.4 Operator UX Doctrine の UI 具現を統合、§5.17.5 段階移行を Stage 0a / 0b / 1 / 2 / 3 / 4 / 5 の 7 段階に再構成（W1–W16）、§5.17.6.1 タスクを 14 件に拡張、§5.17.6.3 統計連続性方針（旧統計は `artifacts/legacy_single_race/` にスナップショット保存・新統計は新 PRO mode 起点でリセット・Gate 4 採用ゲート評価は新統計で）を新設、§5.17.7 ロールバックに Stage 2 遅延・旧 API 参照残存条件を追加。§7.2 標準 16 週の W1–W16 を P17 主導に再配置、§7.5 加速 10 週の A1–A10 で P17 を Frontend 専属クリティカルパスとして全週担当。§7.3 中止条件で P17 統計汚染・Stage 2 遅延・旧 API 参照残存を再定義し、Gate 4 通過判定の前提に「P17 リリース完了 + 新統計 forward 観察体制確立」を含める（v2.2 の Gate 4 除外規定を撤回）。§9.1.3 UX 系条件に旧 API アクセス残存を追加。§10 合議事項 #14（P16 → P17）・#17（§5.17.4 確定済み）・#18（v2.3 で本期 16 週リリース採用・統計リセット採用）を更新。§11.1 同期先に `artifacts/legacy_single_race/` を新規追加・`docs/spec/webui-guide.md` を v3.0 全面再構成扱いに改訂・`frontend/` を `frontend/app/v2/` 並走実装＋リネーム手順に改訂。§11.5 転記マトリクス: §5.16 縮小・§5.17 拡大・§5.17.0 / §5.17.6.3 を追加。 |
+| 2026-05-26 | v2.4 改訂（P17 Stage 2 follow-up 同期）。**§5.17.6.4 予測履歴・PAT 表示・PLAY 購入分離**を新設（PRO/PLAY 対称読取 API・`PredictionTimelinePanel`・`PatInstructionPanel`・購入分離契約・Docker 再起動後のスナップショット復元）。§5.17.1 設計契約表に予測スナップショット行を追加。§5.17.2 に PLAY 購入分離を追記。§5.17.4 に PAT / 予測履歴 UX 行を追加。§5.17.5 Stage 1–2 判定基準を follow-up 反映。§5.17.6.1 タスク 15–18 を追加。**`artifacts/play_mode/` を `var/play_mode/` に訂正**（ランタイム正本は `var/`、§11.1 に `var/predictions/` を追加）。§11.5 転記マトリクスに §5.17.6.4 を追加。 |

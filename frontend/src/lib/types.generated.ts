@@ -436,6 +436,106 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/play/sessions/{session_id}/races/{race_id}/prediction/snapshots": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fetch Play Prediction Snapshots
+     * @description PLAY セッション内の保存済み予測スナップショット一覧を返す (新しい順).
+     */
+    get: operations["fetch_play_prediction_snapshots_api_play_sessions__session_id__races__race_id__prediction_snapshots_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/play/sessions/{session_id}/races/{race_id}/prediction/latest": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fetch Latest Play Prediction
+     * @description PLAY セッション内の直近予測結果を取得する.
+     */
+    get: operations["fetch_latest_play_prediction_api_play_sessions__session_id__races__race_id__prediction_latest_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fetch Play Prediction By Version
+     * @description PLAY セッション内の指定バージョン予測結果を取得する.
+     */
+    get: operations["fetch_play_prediction_by_version_api_play_sessions__session_id__races__race_id__prediction__prediction_version__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/play/sessions/{session_id}/purchase": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Purchase Play Race
+     * @description BET 予測に対する購入を確定し、推奨額分を残額から控除する.
+     */
+    post: operations["purchase_play_race_api_play_sessions__session_id__purchase_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/play/sessions/{session_id}/pass": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Pass Play Race
+     * @description BET 予測を見送り確定する. 残額は控除しない.
+     */
+    post: operations["pass_play_race_api_play_sessions__session_id__pass_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -764,6 +864,45 @@ export interface components {
         | null;
     };
     /**
+     * PlayRaceDecision
+     * @description PLAY 1 レースの分析→購入確定状態.
+     */
+    PlayRaceDecision: {
+      /** Race Id */
+      race_id: string;
+      /** Prediction Version */
+      prediction_version: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "pending" | "committed" | "passed";
+      /**
+       * Spent Jpy
+       * @description committed 時の控除額
+       * @default 0
+       */
+      spent_jpy: number;
+      /** Updated At */
+      updated_at: string;
+    };
+    /**
+     * PlayRaceDecisionRequest
+     * @description PLAY 1 レースの購入確定 / 見送り確定リクエスト.
+     */
+    PlayRaceDecisionRequest: {
+      /**
+       * Race Id
+       * @description レース ID
+       */
+      race_id: string;
+      /**
+       * Prediction Version
+       * @description 対象予測バージョン
+       */
+      prediction_version: string;
+    };
+    /**
      * PlaySessionRecord
      * @description PLAY mode セッション状態.
      */
@@ -784,6 +923,13 @@ export interface components {
        * @constant
        */
       session_mode: "play";
+      /**
+       * Race Decisions
+       * @description race_id -> 分析・購入確定状態 (pending / committed / passed)
+       */
+      race_decisions?: {
+        [key: string]: components["schemas"]["PlayRaceDecision"];
+      };
     };
     /**
      * PlaySessionStartRequest
@@ -1177,6 +1323,37 @@ export interface components {
       single_race_preset?:
         | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
         | null;
+      /**
+       * Session Mode
+       * @description 本格 (pro) または遊び (play)
+       * @default pro
+       * @enum {string}
+       */
+      session_mode: "pro" | "play";
+      /**
+       * Pro Race Tactic
+       * @description PRO 1 レース戦術プリセット
+       */
+      pro_race_tactic?:
+        | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
+        | null;
+      /**
+       * Purchase Status
+       * @description PLAY のみ: 当該 run がセッション上の最新確定対象のときの購入状態
+       */
+      purchase_status?: ("pending" | "committed" | "passed") | null;
+      /**
+       * Total Recommended Bet
+       * @description 推奨投資合計 (円)
+       * @default 0
+       */
+      total_recommended_bet: number;
+      /**
+       * Ticket Count
+       * @description 推奨馬券点数 (BET 時 tickets、NO_BET 時 reference)
+       * @default 0
+       */
+      ticket_count: number;
     };
     /**
      * PredictionStrategySummary
@@ -2289,6 +2466,173 @@ export interface operations {
       cookie?: never;
     };
     requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PlaySessionRecord"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  fetch_play_prediction_snapshots_api_play_sessions__session_id__races__race_id__prediction_snapshots_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+        race_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PredictionSnapshotListItem"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  fetch_latest_play_prediction_api_play_sessions__session_id__races__race_id__prediction_latest_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+        race_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LatestPredictionResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  fetch_play_prediction_by_version_api_play_sessions__session_id__races__race_id__prediction__prediction_version__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+        race_id: string;
+        prediction_version: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LatestPredictionResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  purchase_play_race_api_play_sessions__session_id__purchase_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PlayRaceDecisionRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PlaySessionRecord"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  pass_play_race_api_play_sessions__session_id__pass_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PlayRaceDecisionRequest"];
+      };
+    };
     responses: {
       /** @description Successful Response */
       200: {

@@ -12,6 +12,7 @@ from pydantic import ValidationError
 
 from vanguard.config import settings_api
 from vanguard.models.prediction import LatestPredictionResponse, PredictionSnapshotListItem
+from vanguard.models.session import PlayRaceDecisionStatus
 
 logger = structlog.get_logger(__name__)
 
@@ -84,6 +85,28 @@ def _parse_snapshot_file(*, path: Path, expected_race_id: str) -> LatestPredicti
     return latest
 
 
+def snapshot_list_item_from_latest(
+    latest: LatestPredictionResponse,
+    *,
+    purchase_status: PlayRaceDecisionStatus | None = None,
+) -> PredictionSnapshotListItem:
+    """保存済み予測 JSON から一覧行を組み立てる."""
+    tickets = latest.tickets if latest.decision == "BET" else (latest.reference_tickets or [])
+    return PredictionSnapshotListItem(
+        prediction_version=latest.prediction_version,
+        generated_at=latest.generated_at,
+        snapshot_at=latest.snapshot_at,
+        decision=latest.decision,
+        strategy_mode=latest.strategy_summary.strategy_mode,
+        single_race_preset=latest.single_race_preset,
+        session_mode=latest.session_mode,
+        pro_race_tactic=latest.pro_race_tactic,
+        purchase_status=purchase_status,
+        total_recommended_bet=latest.strategy_summary.total_recommended_bet,
+        ticket_count=len(tickets),
+    )
+
+
 def list_prediction_snapshots(*, race_id: str) -> list[PredictionSnapshotListItem]:
     """レース単位の保存済みスナップショット一覧を新しい順で返す."""
     race_dir = _race_snapshot_dir(race_id)
@@ -96,16 +119,7 @@ def list_prediction_snapshots(*, race_id: str) -> list[PredictionSnapshotListIte
         latest = _parse_snapshot_file(path=path, expected_race_id=race_id)
         if latest is None:
             continue
-        rows.append(
-            PredictionSnapshotListItem(
-                prediction_version=latest.prediction_version,
-                generated_at=latest.generated_at,
-                snapshot_at=latest.snapshot_at,
-                decision=latest.decision,
-                strategy_mode=latest.strategy_summary.strategy_mode,
-                single_race_preset=latest.single_race_preset,
-            )
-        )
+        rows.append(snapshot_list_item_from_latest(latest))
     rows.sort(key=lambda r: r.generated_at, reverse=True)
     return rows
 

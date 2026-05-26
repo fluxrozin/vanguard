@@ -8,27 +8,34 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PatInstructionPanel } from "@/components/pat-instruction-panel";
 import { ReasonLabelBadge } from "@/components/v2/reason-label-badge";
 import { PredictionSourceAudit } from "@/components/v2/prediction-source-audit";
 import { getBetTypeLabel } from "@/lib/bet-types";
 import {
-  formatTicketSelectionCompact,
-  formatYen,
   getNoBetStatusClass,
   getNoBetStatusLabel,
   type NoBetStatus,
 } from "@/lib/format-utils";
-import type { LatestPredictionResponse } from "@/lib/types";
+import type { LatestPredictionResponse, RaceDetail } from "@/lib/types";
 
 interface V2PredictionResultProps {
   prediction: LatestPredictionResponse;
+  /** 指定時は PAT 見出しをレース日時・レース名表記にする */
+  race?: RaceDetail | null;
 }
 
-export function V2PredictionResult({ prediction }: V2PredictionResultProps) {
+export function V2PredictionResult({
+  prediction,
+  race,
+}: V2PredictionResultProps) {
   const isBet = prediction.decision === "BET";
   const betTypeEntries = Object.entries(
     prediction.no_bet_reason_label_by_bet_type ?? {},
   );
+  const ticketsToShow = isBet
+    ? prediction.tickets
+    : (prediction.reference_tickets ?? []);
 
   return (
     <Card>
@@ -111,28 +118,12 @@ export function V2PredictionResult({ prediction }: V2PredictionResultProps) {
           </Accordion>
         )}
 
-        {isBet && prediction.tickets.length > 0 && (
-          <div className="space-y-2">
-            <p className="text-muted-foreground text-xs font-medium">
-              推奨馬券（{prediction.tickets.length} 点）
-            </p>
-            <ul className="divide-y rounded-md border">
-              {prediction.tickets.map((ticket, index) => (
-                <li
-                  key={`${ticket.bet_type}-${index}`}
-                  className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
-                >
-                  <span>
-                    {getBetTypeLabel(ticket.bet_type)}{" "}
-                    {formatTicketSelectionCompact(ticket)}
-                  </span>
-                  <span className="tabular-nums">
-                    {formatYen(ticket.recommended_bet_unit)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+        {ticketsToShow.length > 0 && (
+          <PatInstructionPanel
+            tickets={ticketsToShow}
+            isReference={!isBet}
+            race={race}
+          />
         )}
 
         {prediction.realtime_ml_diagnostics?.attempted &&

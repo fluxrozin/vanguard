@@ -6,17 +6,18 @@ P17 Stage 1（runbook §17.3）のバックエンド配線を `feat/doctrine-P17
 
 ## 実装範囲
 
-| 項目                                   | 状態 | 備考                                                                    |
-| -------------------------------------- | ---- | ----------------------------------------------------------------------- |
-| `session_mode` (`pro` / `play`)        | ✅   | `PredictRaceRequest` / 予測レスポンス                                   |
-| `pro_race_tactic`                      | ✅   | `single_race_preset` への写し + `single_race_opt` 内部マップ            |
-| PLAY ストレージ                        | ✅   | `artifacts/play_mode/<session_id>/`                                     |
-| 本格集計フィルタ                       | ✅   | `pro_mode_stats_filter.py`                                              |
-| `POST /api/portfolio/mutation/preview` | ✅   | 必須 3 項目 + `preview_hash`                                            |
-| `POST /api/portfolio/mutation/commit`  | ✅   | `preview_hash` 必須 (422)                                               |
-| `POST /api/play/sessions`              | ✅   | PLAY セッション開始                                                     |
-| `single_race_opt` Deprecation ヘッダ   | ✅   | GET/PUT single-race-\* , predict(single_race_opt)                       |
-| 単体テスト                             | ✅   | `test_play_session_isolation.py` / `test_portfolio_mutation_preview.py` |
+| 項目                                   | 状態 | 備考                                                                                                        |
+| -------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------- |
+| `session_mode` (`pro` / `play`)        | ✅   | `PredictRaceRequest` / 予測レスポンス                                                                       |
+| `pro_race_tactic`                      | ✅   | `single_race_preset` への写し + `single_race_opt` 内部マップ                                                |
+| PLAY ストレージ                        | ✅   | `var/play_mode/{session_id}/`（`session.json` + `predictions/`。Docker `./var` bind mount）                 |
+| PLAY 予測読取 API                      | ✅   | `GET .../play/sessions/{sid}/races/{race_id}/prediction/{snapshots,latest,version}`（2026-05-26 follow-up） |
+| 本格集計フィルタ                       | ✅   | `pro_mode_stats_filter.py`                                                                                  |
+| `POST /api/portfolio/mutation/preview` | ✅   | 必須 3 項目 + `preview_hash`                                                                                |
+| `POST /api/portfolio/mutation/commit`  | ✅   | `preview_hash` 必須 (422)                                                                                   |
+| `POST /api/play/sessions`              | ✅   | PLAY セッション開始                                                                                         |
+| `single_race_opt` Deprecation ヘッダ   | ✅   | GET/PUT single-race-\* , predict(single_race_opt)                                                           |
+| 単体テスト                             | ✅   | `test_play_session_isolation.py` / `test_portfolio_mutation_preview.py`                                     |
 
 ## 検証
 

@@ -18,17 +18,20 @@ Plan §5.17 Stage 3 / runbook §17 Stage 3 に基づく **内部試用**の着�
 | 2   | 週次 progress・shrink フェーズ・auto-halt が表示される                 | `/v2/pro`                             |
 | 3   | レース一覧から 1 レース詳細へ遷移できる                                | `/v2/pro/races` → `/v2/pro/race/[id]` |
 | 4   | 理由ラベル（数値非表示）・Tooltip が表示される                         | レース詳細                            |
-| 5   | 設定で mutation preview → AlertDialog commit の 2 段階ガードが動作する | `/v2/pro/settings`                    |
-| 6   | vessel 切替時に確認ダイアログが出る                                    | `v2-nav`                              |
+| 5   | **予測履歴**（Timeline）で過去 run を選択でき PAT 表示が切り替わる     | `/v2/pro/race/[id]`（§9.10）          |
+| 6   | 設定で mutation preview → AlertDialog commit の 2 段階ガードが動作する | `/v2/pro/settings`                    |
+| 7   | vessel 切替時に確認ダイアログが出る                                    | `v2-nav`                              |
 
 ## PLAY フロー確認項目
 
-| #   | 確認内容                                                         | ルート                              |
-| --- | ---------------------------------------------------------------- | ----------------------------------- |
-| 1   | PLAY セッション開始・残額表示・自動終了条件が UI に反映される    | `/v2` → `/v2/play`                  |
-| 2   | PLAY レース選択・1 レース予測が session_mode=play で動作する     | `/v2/play/races` → race detail      |
-| 3   | PLAY 設定が読み取り専用系として表示される                        | `/v2/play/settings`                 |
-| 4   | PRO/PLAY 統計分離（PLAY が週次集計に混入しない）をコード上確認済 | `mvp_weekly_summary.py` + unit test |
+| #   | 確認内容                                                              | ルート                              |
+| --- | --------------------------------------------------------------------- | ----------------------------------- |
+| 1   | PLAY セッション開始・残額表示・自動終了条件が UI に反映される         | `/v2` → `/v2/play`                  |
+| 2   | PLAY レース選択・1 レース予測が session_mode=play で動作する          | `/v2/play/races` → race detail      |
+| 3   | **予測履歴**・PAT・購入確定/見送りが PRO と同等 UX で動作する         | `/v2/play/race/[id]`（§9.10）       |
+| 4   | **Docker 再起動後**も PLAY 予測履歴が `var/play_mode/` から復元される | `docker compose restart api` 後     |
+| 5   | PLAY 設定が読み取り専用系として表示される                             | `/v2/play/settings`                 |
+| 6   | PRO/PLAY 統計分離（PLAY が週次集計に混入しない）をコード上確認済      | `mvp_weekly_summary.py` + unit test |
 
 ## 自動テスト（試用前）
 

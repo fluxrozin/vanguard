@@ -866,6 +866,281 @@
           }
         }
       }
+    },
+    "/api/play/sessions/{session_id}/races/{race_id}/prediction/snapshots": {
+      "get": {
+        "tags": [
+          "play-sessions"
+        ],
+        "summary": "Fetch Play Prediction Snapshots",
+        "description": "PLAY セッション内の保存済み予測スナップショット一覧を返す (新しい順).",
+        "operationId": "fetch_play_prediction_snapshots_api_play_sessions__session_id__races__race_id__prediction_snapshots_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PredictionSnapshotListItem"
+                  },
+                  "title": "Response Fetch Play Prediction Snapshots Api Play Sessions  Session Id  Races  Race Id  Prediction Snapshots Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/play/sessions/{session_id}/races/{race_id}/prediction/latest": {
+      "get": {
+        "tags": [
+          "play-sessions"
+        ],
+        "summary": "Fetch Latest Play Prediction",
+        "description": "PLAY セッション内の直近予測結果を取得する.",
+        "operationId": "fetch_latest_play_prediction_api_play_sessions__session_id__races__race_id__prediction_latest_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LatestPredictionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}": {
+      "get": {
+        "tags": [
+          "play-sessions"
+        ],
+        "summary": "Fetch Play Prediction By Version",
+        "description": "PLAY セッション内の指定バージョン予測結果を取得する.",
+        "operationId": "fetch_play_prediction_by_version_api_play_sessions__session_id__races__race_id__prediction__prediction_version__get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "prediction_version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Prediction Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LatestPredictionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/play/sessions/{session_id}/purchase": {
+      "post": {
+        "tags": [
+          "play-sessions"
+        ],
+        "summary": "Purchase Play Race",
+        "description": "BET 予測に対する購入を確定し、推奨額分を残額から控除する.",
+        "operationId": "purchase_play_race_api_play_sessions__session_id__purchase_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlayRaceDecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaySessionRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/play/sessions/{session_id}/pass": {
+      "post": {
+        "tags": [
+          "play-sessions"
+        ],
+        "summary": "Pass Play Race",
+        "description": "BET 予測を見送り確定する. 残額は控除しない.",
+        "operationId": "pass_play_race_api_play_sessions__session_id__pass_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlayRaceDecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaySessionRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1601,6 +1876,70 @@
         "title": "LatestPredictionResponse",
         "description": "直近予測の取得レスポンス."
       },
+      "PlayRaceDecision": {
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "title": "Race Id"
+          },
+          "prediction_version": {
+            "type": "string",
+            "title": "Prediction Version"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "committed",
+              "passed"
+            ],
+            "title": "Status"
+          },
+          "spent_jpy": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Spent Jpy",
+            "description": "committed 時の控除額",
+            "default": 0
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_id",
+          "prediction_version",
+          "status",
+          "updated_at"
+        ],
+        "title": "PlayRaceDecision",
+        "description": "PLAY 1 レースの分析→購入確定状態."
+      },
+      "PlayRaceDecisionRequest": {
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Race Id",
+            "description": "レース ID"
+          },
+          "prediction_version": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Prediction Version",
+            "description": "対象予測バージョン"
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_id",
+          "prediction_version"
+        ],
+        "title": "PlayRaceDecisionRequest",
+        "description": "PLAY 1 レースの購入確定 / 見送り確定リクエスト."
+      },
       "PlaySessionRecord": {
         "properties": {
           "session_id": {
@@ -1630,6 +1969,14 @@
             "const": "play",
             "title": "Session Mode",
             "default": "play"
+          },
+          "race_decisions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PlayRaceDecision"
+            },
+            "type": "object",
+            "title": "Race Decisions",
+            "description": "race_id -> 分析・購入確定状態 (pending / committed / passed)"
           }
         },
         "type": "object",
@@ -2539,6 +2886,66 @@
               }
             ],
             "title": "Single Race Preset"
+          },
+          "session_mode": {
+            "type": "string",
+            "enum": [
+              "pro",
+              "play"
+            ],
+            "title": "Session Mode",
+            "description": "本格 (pro) または遊び (play)",
+            "default": "pro"
+          },
+          "pro_race_tactic": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "conservative",
+                  "standard",
+                  "diversify",
+                  "aggressive",
+                  "gamble"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pro Race Tactic",
+            "description": "PRO 1 レース戦術プリセット"
+          },
+          "purchase_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "committed",
+                  "passed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchase Status",
+            "description": "PLAY のみ: 当該 run がセッション上の最新確定対象のときの購入状態"
+          },
+          "total_recommended_bet": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Recommended Bet",
+            "description": "推奨投資合計 (円)",
+            "default": 0
+          },
+          "ticket_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Ticket Count",
+            "description": "推奨馬券点数 (BET 時 tickets、NO_BET 時 reference)",
+            "default": 0
           }
         },
         "type": "object",

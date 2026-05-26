@@ -35,6 +35,10 @@ P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で
 
 機能凍結（§9.1–§9.7）に加え、**ビジュアル・レスポンシブ設計方針**を §9.8 に凍結追記した。ゼロベース設計・モバイルファースト・netkeiba 参考（視覚/UX のみ）を規範とする。正本 evidence: [`doctrine_integration_P17_visual_design_policy_20260526.md`](../analysis/evidence/doctrine_integration_P17_visual_design_policy_20260526.md)。
 
+**2026-05-26 追記**: 1 レース画面の **出馬表 × 予測パネル** レスポンシブ配置を §9.8.6 に凍結追記した（モバイル縦積み / PC 横並びダッシュボード）。
+
+**2026-05-26 追記**: v3.0 初版の **カラーモードはライトのみ** を §9.8.7 に凍結追記した（ダークモード切替・OS 連動は初版非搭載）。
+
 ## 2. 画面構成
 
 ### 2.1 基本画面
@@ -187,9 +191,10 @@ Vol.V §06-a の転写。Status: **Draft**（Stage 4 本番固定後に Stable �
 
 状態遷移上の必須要件:
 
-- 失敗時は `job_id` を保持して復元可能とする
+- 失敗時は `job_id` を保持して復元可能とする（URL `jid` + `localStorage`）
 - フォールバック実行時は UI で明示表示する
-- URL `pv=<prediction_version>` 指定時は該当バージョンを優先取得し、未存在時は latest へフォールバックする
+- URL `pv=<prediction_version>` 指定時は **vessel スコープ内**で該当版を優先取得し、未存在時は latest へフォールバックする（§9.10）
+- PRO / PLAY 1 レース詳細では **同一の予測履歴 UI**（`PredictionTimelinePanel`）を用いる（§9.10）
 
 ### 7.3 予測モード詳細（運用固定）
 
@@ -217,8 +222,16 @@ Vol.V §06-a の転写。Status: **Draft**（Stage 4 本番固定後に Stable �
 
 予測復元 API:
 
-- `GET /api/races/{race_id}/prediction/latest`
-- `GET /api/races/{race_id}/prediction/{prediction_version}`
+- **PRO**（`var/predictions/`）:
+  - `GET /api/races/{race_id}/prediction/latest`
+  - `GET /api/races/{race_id}/prediction/{prediction_version}`
+  - `GET /api/races/{race_id}/prediction/snapshots`
+- **PLAY**（`var/play_mode/{session_id}/predictions/` — セッションスコープ）:
+  - `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/latest`
+  - `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}`
+  - `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/snapshots`
+
+Frontend は `createPredictionSnapshotClient(vessel, playSessionId)` で上記を切り替える（`frontend/src/lib/prediction-snapshot-client.ts`）。契約詳細は `api-and-data-contract.md` §4.7–§4.9・§4.13。
 
 ### 7.5 エラー表示・フォールバック方針（詳細）
 
@@ -430,15 +443,15 @@ layout.tsx
 
 ### 8.5 PRO / PLAY 2 vessel マップ草案（Stage 0b 凍結前）
 
-| 現行（凍結 v2.x）                | PRO mode（v3.0 目標）                                         | PLAY mode（v3.0 目標）                            |
-| -------------------------------- | ------------------------------------------------------------- | ------------------------------------------------- |
-| `/` レース一覧                   | PRO ダッシュボード + レース一覧                               | セッション宣言後の PLAY レース選択                |
-| `/race/[id]` + `long_horizon`    | PRO 1 レース画面（3 層 UX・内部数値非表示）                   | PLAY 1 レース（残額中心・簡素 UI）                |
-| `/race/[id]` + `single_race_opt` | PRO 1 レースに統合（プリセットは PRO 内「戦術」として再設計） | PLAY 専用フロー（器分離・統計非混入）             |
-| `/monitoring`                    | PRO 監視（`mvp_weekly` 正本・auto-halt 状態）                 | PLAY セッション統計のみ（`artifacts/play_mode/`） |
-| モード切替（同一画面内トグル）   | **廃止** → セッション開始時の vessel 宣言                     | 同上                                              |
-| `PUT single-race-ui-overrides`   | 影響プレビュー 2 段階ガードへ置換（Vol.VI §04）               | PLAY では永続 override 禁止                       |
-| ヘッダー「予測 / 週次状況」      | PRO: 予測・監視・設定                                         | PLAY: セッション・残額のみ                        |
+| 現行（凍結 v2.x）                | PRO mode（v3.0 目標）                                         | PLAY mode（v3.0 目標）                                      |
+| -------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------- |
+| `/` レース一覧                   | PRO ダッシュボード + レース一覧                               | セッション宣言後の PLAY レース選択                          |
+| `/race/[id]` + `long_horizon`    | PRO 1 レース画面（3 層 UX・内部数値非表示）                   | PLAY 1 レース（残額中心・簡素 UI）                          |
+| `/race/[id]` + `single_race_opt` | PRO 1 レースに統合（プリセットは PRO 内「戦術」として再設計） | PLAY 専用フロー（器分離・統計非混入）                       |
+| `/monitoring`                    | PRO 監視（`mvp_weekly` 正本・auto-halt 状態）                 | PLAY セッション統計のみ（`var/play_mode/`・本格統計非混入） |
+| モード切替（同一画面内トグル）   | **廃止** → セッション開始時の vessel 宣言                     | 同上                                                        |
+| `PUT single-race-ui-overrides`   | 影響プレビュー 2 段階ガードへ置換（Vol.VI §04）               | PLAY では永続 override 禁止                                 |
+| ヘッダー「予測 / 週次状況」      | PRO: 予測・監視・設定                                         | PLAY: セッション・残額のみ                                  |
 
 ### 8.6 Stage 0a 完了基準（Plan §5.17）
 
@@ -449,7 +462,7 @@ layout.tsx
 
 ## 9. v3.0 Draft — 設計凍結（P17 Stage 0b）
 
-Status: **Frozen**（2026-05-26 三者合議可決 — [minutes](../analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)）。**Frozen supplement 2026-05-26**: §9.8 ビジュアル方針（ユーザー意思決定 — [evidence](../analysis/evidence/doctrine_integration_P17_visual_design_policy_20260526.md)）。
+Status: **Frozen**（2026-05-26 三者合議可決 — [minutes](../analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)）。**Frozen supplement 2026-05-26**: §9.8 ビジュアル方針（ユーザー意思決定 — [evidence](../analysis/evidence/doctrine_integration_P17_visual_design_policy_20260526.md)）。**Frozen supplement 2026-05-26**: §9.9 ユーザー向け表記規約（用語・日時）。**Frozen supplement 2026-05-26**: §9.9.6 PAT 買い方表示。**Frozen supplement 2026-05-26**: §9.10 予測履歴（PRO/PLAY 同等 UX）。**Frozen supplement 2026-05-26**: §9.8.7 カラーモード（初版ライトのみ）。
 
 正本 evidence: [`doctrine_integration_P17_stage0b_freeze_draft_20260526.md`](../analysis/evidence/doctrine_integration_P17_stage0b_freeze_draft_20260526.md)
 
@@ -498,13 +511,16 @@ flowchart TD
 
 ### 9.3 Operator UX — 理由ラベル・shrink 表示（凍結案）
 
-| 要素                      | 表示場所               | 表示内容                                                                   | 非表示                 |
-| ------------------------- | ---------------------- | -------------------------------------------------------------------------- | ---------------------- |
-| `no_bet_reason_label`     | PRO/PLAY 1 レース結果  | 種別ラベル + `no_bet_next_action`                                          | EV・Kelly・MILP 内部値 |
-| 券種別 NO_BET             | 同上（アコーディオン） | `no_bet_*_by_bet_type` ラベル                                              | 閾値数値               |
-| shrink フェーズ           | PRO ダッシュボード     | `recommended_action` / `bet_size_scale` / ガードレール理由の**フェーズ名** | 乗数の生値             |
-| auto-halt                 | PRO ダッシュボード     | 発火トリガ名 + 復帰は合議のみ（operations-guide §4.3.4）                   | —                      |
-| `realtime_ml_diagnostics` | 1 レース（失敗時のみ） | 既存 v2.x 同等                                                             | —                      |
+| 要素                      | 表示場所               | 表示内容                                                                         | 非表示                      |
+| ------------------------- | ---------------------- | -------------------------------------------------------------------------------- | --------------------------- |
+| `no_bet_reason_label`     | PRO/PLAY 1 レース結果  | 種別ラベル + `no_bet_next_action`                                                | EV・Kelly・MILP 内部値      |
+| 券種別 NO_BET             | 同上（アコーディオン） | `no_bet_*_by_bet_type` ラベル                                                    | 閾値数値                    |
+| shrink フェーズ           | PRO ダッシュボード     | `recommended_action` / `bet_size_scale` / ガードレール理由の**フェーズ名**       | 乗数の生値                  |
+| auto-halt                 | PRO ダッシュボード     | 発火トリガ名 + 復帰は合議のみ（operations-guide §4.3.4）                         | —                           |
+| `realtime_ml_diagnostics` | 1 レース（失敗時のみ） | 既存 v2.x 同等                                                                   | —                           |
+| 予測履歴（Timeline）      | PRO/PLAY 1 レース      | `PredictionTimelinePanel` — 実行日時・購入推奨/見送り・戦略・点数・金額（§9.10） | `prediction_version` 生表示 |
+| 推奨馬券（PAT）           | PRO/PLAY 1 レース      | `PatInstructionPanel` compact 表記（§9.9.6）                                     | 馬名付き 1 点 1 行          |
+| PLAY 購入確定             | PLAY 1 レースのみ      | `V2PlayPurchasePanel` — 表示中 run と `race_decisions` 一致時のみ                | —                           |
 
 正本ラベル: `frontend/src/constants/no-bet-labels.ts`（P16 Stage 0）。v3.0 では Badge + Tooltip コンポーネントに統一（Stage 2）。
 
@@ -614,13 +630,210 @@ netkeiba のレース一覧 UI を **視覚・UX の参考**として用いる�
 | ルート・遷移     | §9.1   | 不変更。ビジュアルのみ刷新                                                    |
 | セッションフロー | §9.2   | 不変更。vessel 宣言 UI の見た目のみ §9.8 に従う                               |
 | Operator UX      | §9.3   | 不変更（理由ラベル・shrink 表示規律は維持）。Badge/Tooltip のスタイルのみ刷新 |
+| ユーザー向け表記 | §9.9   | 不変更（用語・日時規範）。新 UI でも §9.9 準拠必須                            |
 | 影響プレビュー   | §9.4   | 不変更（2 段階ガード・必須 3 項目）。フォーム/ダイアログの見た目のみ刷新      |
 | 廃止方針         | §9.5   | 不変更                                                                        |
 | 統計連続性       | §9.6   | 不変更                                                                        |
 | 合議決議         | §9.7   | 不変更。§9.8 は Stage 0b 合議後の **Frozen supplement** である                |
 
+#### 9.8.6 1 レース画面 — 出馬表 × 予測パネル（レスポンシブ配置）
+
+Status: **Frozen supplement**（2026-05-26 ユーザー意思決定）。
+
+**対象ルート**: `/pro/race/[raceId]`・`/play/race/[raceId]`（並走実装: `/v2/pro/race/*`・`/v2/play/race/*`）。
+
+**対象ブロック**:
+
+| ブロック         | 内容                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| **レースヘッダ** | レース番号・名称・条件・最終更新等（全幅）                                            |
+| **出馬表**       | `RaceCardTable` 相当 — 馬番・馬名・オッズ等の一覧                                     |
+| **予測パネル**   | 予測実行 UI（戦術/PLAY 残額）・ジョブ状態・**3 層 UX 結果**（理由ラベル・券種別内訳） |
+
+§9.3 の Operator UX 規律（内部数値非表示・理由ラベル必須）は**不変更**。
+
+##### モバイル（`< lg` / 1024px 未満）
+
+- **縦積み + 縦スクロール**を正とする。
+- 表示順（上 → 下）: レースヘッダ → **出馬表** → **予測パネル**（実行 UI → 予測結果）。
+- タブや画面切替で出馬表と予測を**排他表示しない**（同一ページ内でスクロールして両方に到達できること）。
+- 出馬表は横スクロール可能なテーブルでよい（§9.8.2 タッチ操作優先）。
+
+##### PC（`lg` 以上 / ≥ 1024px）
+
+- **ダッシュボード型 2 カラム**を正とする（画面幅を活かした横並び）。
+- レースヘッダは **全幅**（2 カラムの上）。
+- 本文: **左カラム = 出馬表**、**右カラム = 予測パネル**（実行 UI + 結果）。
+- 左右は **同一画面内で同時表示**する。モバイル用のタブ切替にフォールバックしない。
+- 左カラム（出馬表）は必要に応じ `overflow-y: auto` と最大高（例: `calc(100vh - ヘッダ)`）で**独立スクロール**可能とする。
+- 右カラム（予測パネル）は `lg:sticky lg:top-*` による**追従表示**を許容する（実装詳細は follow-up PR で調整可）。
+
+##### レイアウト模式図
+
+```text
+【モバイル — 縦スクロール】          【PC — lg+ ダッシュボード 2 カラム】
+
+┌─────────────────────┐            ┌──────────────────────────────────┐
+│ レースヘッダ（全幅）  │            │ レースヘッダ（全幅）                │
+├─────────────────────┤            ├─────────────────┬────────────────┤
+│ 出馬表               │            │ 出馬表           │ 予測パネル      │
+│ （縦に続く）         │            │ （左・scroll可） │ （右・sticky可）│
+├─────────────────────┤            │                 │ ・実行 UI       │
+│ 予測パネル           │            │                 │ ・理由ラベル    │
+│ ・実行 UI            │            │                 │                │
+│ ・予測結果           │            └─────────────────┴────────────────┘
+└─────────────────────┘
+```
+
+##### 実装メモ
+
+- 予測パネル内の配置順: **予測実行 UI → 予測履歴（`PredictionTimelinePanel`）→ 予測結果（PAT 含む）→ PLAY 購入 / PRO 評価**（§9.10）
+- Stage 2 並走実装の正本レイアウトコンポーネント: `frontend/src/components/v2/v2-race-detail-layout.tsx`
+
+- Tailwind: モバイル `flex flex-col gap-*`、PC `lg:grid lg:grid-cols-2 lg:items-start lg:gap-8`（または同等の flex 2 カラム）。
+- 共通レイアウトコンポーネント（例: `V2RaceDetailLayout`）で PRO / PLAY の 1 レース画面を揃える。
+- 配色・netkeiba 参考の視覚刷新は §9.8.3 と **別 PR** でもよいが、**本節の配置規範はビジュアルリフレッシュ PR の必須要件**とする。
+
+#### 9.8.7 カラーモード（テーマ）
+
+Status: **Frozen supplement**（2026-05-26 ユーザー意思決定 — [evidence](../analysis/evidence/doctrine_integration_P17_visual_design_policy_20260526.md)）。
+
+v3.0 UI（`/v2/*` 並走実装を含む）の**初版リリース（P17 Stage 4）**は **ライトモードのみ** を搭載する。
+
+| 観点                         | 規範                                                                                                                                                                 |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 初版スコープ                 | **ライトモードのみ**。ダークモードは v3.0 初版の搭載対象外とする                                                                                                     |
+| UI 要件                      | テーマ切替トグル・ダーク/ライト選択 UI を **実装しない**                                                                                                             |
+| OS / ブラウザ連動            | `prefers-color-scheme: dark` による **自動ダーク切替を v3 ルートで有効化しない**。`<html>` に `.dark` クラスを付与しない                                             |
+| 配色設計                     | netkeiba 参考（§9.8.3）・ゼロベース配色（§9.8.1）は **ライトパレットを正** とする                                                                                    |
+| shadcn/ui 共有コンポーネント | スキャフォールド由来の `dark:` Tailwind 修飾子は残存しうるが、v3 画面の**見た目の正本はライト表示**とする。ビジュアルリフレッシュ PR（§9.8.5）でライト配色を確定する |
+| legacy UI                    | `frontend/app/legacy/` 側の既存ダーク対応は v3 初版スコープ外（隔離維持）                                                                                            |
+| 将来                         | ダークモードは **follow-up**（Stage 4 以降・別 Phase）として検討可。初版リリースの採用判定条件には含めない                                                           |
+
 #### 9.8.5 実装上の注記
 
-- 現行 `frontend/src/app/v2/*`（Stage 2）は **機能実装が先行**しており、本ビジュアル方針への完全準拠は **follow-up PR** で段階的に行う。
-- Stage 3 内部試用中または Stage 4 リリース前に、**ビジュアルリフレッシュ PR**（ゼロベース配色・モバイルファーストレイアウト・netkeiba 参考パターンの適用）を起票する。
+- 現行 `frontend/src/app/v2/*`（Stage 2）は **機能実装が先行**しており、§9.8.6 配置規範および §9.8.3 視覚方針への完全準拠は **follow-up PR** で段階的に行う。
+- Stage 3 内部試用中または Stage 4 リリース前に、**ビジュアルリフレッシュ PR**（§9.8.6 配置・§9.8.7 ライト配色・モバイルファースト・netkeiba 参考パターン）を起票する。
 - ビジュアル刷新 PR では §9.1–§9.7 のルート・API 契約・Operator UX 規律を **変更しない**こと。
+- **ユーザー向け表記**（§9.9）は Stage 2 時点でも follow-up で順次適用する。内部キーの生表示は v3.0 リリース前に解消すること。
+
+### 9.9 ユーザー向け表記規約（用語・日時）
+
+Status: **Frozen supplement**（2026-05-26 ユーザー意思決定）。
+
+本節は v3.0 UI（`/v2/*` 並走実装を含む）における**ユーザー可視テキスト**の規範である。§9.3 Operator UX（内部数値非表示・理由ラベル必須）を**補完**し、API・監視 JSON・ログ由来の**識別子・略語・生 ISO 日時**を UI に出さないことを定める。
+
+#### 9.9.1 基本原則
+
+1. **内部キー禁止**: JSON フィールド名（`snake_case`）、DB/API 識別子、監視用コードを**そのままラベルや本文に表示しない**。
+2. **ユーザー向け日本語**: 画面文言は**日本語**とし、運用者が日常語で理解できる表現に**翻訳**する（§3.4・§9.3 の理由ラベル規律と整合）。
+3. **日時は必ず整形**: ISO 8601 生文字列・マイクロ秒付き UTC・Unix epoch を**ユーザー向け UI に出さない**。表示前に **JST** へ変換し、読みやすい形式に統一する。
+4. **正本は Frontend 整形層**: 日時・週ラベル・監視用語の変換は `frontend/src/lib/format-utils.ts` および `frontend/src/constants/*-labels.ts` に集約し、各画面で ad hoc に `toString()` や生 JSON キーを使わない。
+
+#### 9.9.2 禁止例と翻訳（代表）
+
+| 内部・禁止表示（例）                    | ユーザー向け表示（例）                                        | 備考                                          |
+| --------------------------------------- | ------------------------------------------------------------- | --------------------------------------------- |
+| `n_bets` / `cg1_cumulative_n_bets`      | **購入件数** / **累積購入件数**                               | 「n_bets」「件数 n_bets」等の混在禁止         |
+| `2026w17` / `week_label`                | **2026年 第17週**                                             | ISO 週番号は括弧内に `(2026-W17)` 可          |
+| `rollback_reason` / `rollback_status`   | **運用状態** + 理由ラベル（`ROLLBACK_REASON_LABELS` 経由）    | 生コード（`rollback_roi_streak_warn` 等）禁止 |
+| `recommended_action`                    | **通常運用** / **縮退中** 等のフェーズ名（§9.3 shrink 表示）  | `shrink` / `continue` 等の生値禁止            |
+| `session_mode` / `play_session_id`      | **PRO** / **PLAY**（モード名のみ）                            | セッション ID は UI 非表示                    |
+| `job_id` / `prediction_version`         | **非表示**（開発・サポート用コピーは別途検討可）              | ジョブ復元用 URL クエリは可、本文ラベル禁止   |
+| `race_id`（12 桁）                      | レース名・**N R**・競馬場名                                   | 識別子単体の見出し禁止                        |
+| `BET` / `NO_BET`（単独英字）            | **購入推奨** / **見送り**                                     | Badge でも内部 enum 名をそのまま出さない      |
+| `data_version` / `snapshot_at` 生文字列 | **最終更新: 2026/05/25 16:17**（JST）                         | 下記 §9.9.3                                   |
+| `EV_BELOW_THRESHOLD` 等 reason code     | `no_bet_reason_label` または定数表の日本語ラベル              | §9.3・`no-bet-labels.ts`                      |
+| `portfolio_opt_realtime` 等 strategy 名 | **採用経路**の短い説明ラベル（`prediction-source-labels.ts`） | パイプライン内部名禁止                        |
+| `max_drawdown` / `roi_proxy` 等         | **非表示**（数値・略語とも）                                  | Gate 閾値は設定プレビュー時のみ §9.4 例外     |
+
+上表は代表例である。**新規 API フィールドを UI に載せる前**に、本節または `format-utils` / 定数ラベルへマッピングを追加すること。
+
+#### 9.9.3 日時・データ世代の表示形式
+
+**禁止**（ユーザー向け UI）:
+
+```text
+更新: 2026-05-25T16:17:04.071126+00:00
+2026-05-25T16:17:04Z
+1716652624
+```
+
+**必須**:
+
+| 用途                 | 形式（JST）                                       | 実装参照（Frontend）             |
+| -------------------- | ------------------------------------------------- | -------------------------------- |
+| 日時（一般）         | `yyyy/MM/dd HH:mm`                                | `formatJstTimestamp`             |
+| 日付のみ             | `yyyy/MM/dd` または `yyyy年M月d日`                | 一覧・日付ピッカー連動           |
+| 発走時刻             | `HH:mm 発走`                                      | レース一覧・出馬表               |
+| データ世代・最終更新 | **最終更新: yyyy/MM/dd HH:mm**                    | `formatLastUpdatedText`          |
+| データ世代（詳細行） | **データ世代: yyyy/MM/dd HH:mm**                  | `formatDataVersionTimestamp`     |
+| 週次サマリの対象週   | **2026年 第17週**（必要なら `(5/25〜5/31)` 併記） | 週ラベル変換ヘルパ（実装で追加） |
+
+- **タイムゾーン**: ユーザー向け表示は **Asia/Tokyo（JST）** を正とする（Docker / ログが UTC でも UI は JST）。
+- **秒・マイクロ秒**: 通常 UI では省略。監査・デバッグ専用パネル（将来）のみ秒まで可。
+- **相対時刻**（「3 分前」）: 補助表示として可。単独表示の場合も絶対日時をツールチップ等で併記すること。
+
+#### 9.9.4 適用範囲と例外
+
+| 対象                                        | 適用                                                     |
+| ------------------------------------------- | -------------------------------------------------------- |
+| `/v2/*`（PRO / PLAY 全画面）                | ✅                                                       |
+| Stage 4 以降の `/pro/*`・`/play/*` 本番 UI  | ✅                                                       |
+| `/monitoring` legacy                        | 凍結（v3 PRO ダッシュボード移行時に §9.9 準拠）          |
+| API エラーレスポンスの `code` フィールド    | ユーザー向けメッセージに翻訳。`code` 単体表示禁止        |
+| URL クエリ（`date`, `course`, `pv`, `jid`） | 機械可読用途のため可。**画面ラベルにクエリ名を出さない** |
+| 設定・影響プレビュー（§9.4）                | プレビュー段階の**円・%** は許可。内部キー名は禁止       |
+
+#### 9.9.5 §9.1–§9.8 との関係
+
+| 層          | 本節との関係                                                          |
+| ----------- | --------------------------------------------------------------------- |
+| §9.3        | 内部数値非表示・理由ラベル必須 — **本節は用語・日時の具体化**         |
+| §9.8        | ビジュアル・レイアウト — 本節は**文言・フォーマット**（見た目と独立） |
+| §3.4 / §5.2 | legacy 見送り表示規約 — v3 では本節 §9.9 が正本                       |
+
+**Stage 2 既知ギャップ**（follow-up で解消）: PRO ダッシュボードの `n_bets` 生表示、ジョブ通知内 `job_id` 露出等。Stage 3 試用チェックリストに §9.9 準拠確認を含めること。
+
+#### 9.9.6 推奨馬券（PAT 買い方）の表示形式
+
+Status: **Frozen supplement**（2026-05-26 — legacy `PatInstructionPanel` と v3 共通）。
+
+v3（`/v2/*`）および legacy の**推奨馬券・参考候補**は、場外 PAT 入力用の **compact 表記**で表示する。馬名・枠色・人気等は**出さない**。
+
+| 項目               | 規範                                                                                                             |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| 正本コンポーネント | `PatInstructionPanel`（`frontend/src/components/pat-instruction-panel.tsx`）                                     |
+| 行生成ロジック     | `buildPatInstructionLines`（`frontend/src/lib/pat-instruction-lines.ts`）                                        |
+| compact 表記       | `formatPatInstruction().compact` — 例: `3 - 7`、`1 > 3,5`、`1,3,5`                                               |
+| 軸馬グルーピング   | ワイド/馬連: 軸流し、馬単: 1着/2着流し、三連: 1-2着固定で3着流し、単勝/複勝: 馬番まとめ                          |
+| 禁止               | `formatTicketSelectionCompact`（馬名付き）による 1 点 1 行リストを推奨馬券の主表示に使うこと                     |
+| 見出し             | レース詳細では `formatPatPanelRaceHeading` + `formatRaceDisplayName`。NO_BET 参考候補は amber 枠・「購入非推奨」 |
+| 合計               | 各行の推奨投資額合計を **合計購入金額（推奨投資の合計）** として表示                                             |
+
+legacy `PredictionResultCard` と v3 `V2PredictionResult` は同一 `PatInstructionPanel` を共有すること。
+
+#### 9.10 予測履歴（Prediction Timeline）— PRO / PLAY 同等 UX
+
+Status: **Frozen supplement**（2026-05-26）。
+
+PRO と PLAY の 1 レース画面（`/v2/pro/race/*`・`/v2/play/race/*`）は **同一の予測履歴 UX** を用いる。legacy `/race/[raceId]` の native `<select>` は v3 では**継承しない**。
+
+| 項目                   | 規範                                                                                                      |
+| ---------------------- | --------------------------------------------------------------------------------------------------------- |
+| 正本コンポーネント     | `PredictionTimelinePanel`（`frontend/src/components/v2/prediction-timeline-panel.tsx`）                   |
+| データ取得             | `useV2RacePredict({ vessel, playSessionId, ... })` + `createPredictionSnapshotClient`                     |
+| 一覧 API               | PRO: `GET .../prediction/snapshots` / PLAY: `GET .../play/sessions/{sid}/races/{id}/prediction/snapshots` |
+| 本文 API               | PRO: `latest` または `{version}` / PLAY: セッションスコープの `latest` または `{version}`                 |
+| URL 正本               | `?pv=` = 選択中 run（`prediction_version`）。`?jid=` = 実行中ジョブ（履歴 UI とは独立）                   |
+| 既定表示               | `pv` 省略時は **最新 run**（`generated_at` 最大）                                                         |
+| フォールバック         | 指定 `pv` が無い → latest 表示 + 警告（legacy 同等）                                                      |
+| 永続化                 | Docker 再起動後も `./var/predictions/`（PRO）・`./var/play_mode/`（PLAY）から復元                         |
+| モバイル               | 横スクロール可能な履歴チップ（§9.8.2）                                                                    |
+| PC                     | 予測パネル内の縦リスト（同一コンポーネント・`lg:` でレイアウト切替）                                      |
+| ラベル                 | §9.9 — `formatJstTimestamp` + 購入推奨/見送り + 戦略名。`prediction-timeline-labels.ts`                   |
+| PLAY 追加表示          | 当該 run がセッション確定対象のとき `purchase_status` を **購入待ち / 購入確定 / 見送り確定** と表示      |
+| PRO 評価               | `POST .../prediction/evaluate` は PRO のみ。表示中 run と URL `pv` 一致時のみ実行（legacy 同等）          |
+| 配置順（予測パネル内） | 予測実行 UI の下 → **予測履歴** → 予測結果（`V2PredictionResult` / PAT）→ PLAY 購入パネルまたは PRO 評価  |
+
+**vessel 分離（不変）**: PLAY 予測 JSON を PRO 用 `var/predictions/` に二重保存しない。読取 API のみ PRO/PLAY 対称とする。

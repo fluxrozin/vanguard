@@ -73,8 +73,9 @@ from vanguard.services.inference_engine import predict_race as ml_predict_race
 from vanguard.services.meta_inference_engine import apply_meta_to_stage1_predictions
 from vanguard.services.play_session_service import (
     compute_play_race_budget_jpy,
-    deduct_play_session_budget,
+    is_play_race_resolved,
     load_play_session,
+    register_play_prediction_outcome,
     write_play_prediction_snapshot,
 )
 from vanguard.services.prediction_snapshot_store import (
@@ -1669,6 +1670,9 @@ def start_prediction_job(
         if play_session.remaining_budget_jpy <= 0:
             msg = "PLAY セッション残額が 0 のため予測できない"
             raise ValueError(msg)
+        if is_play_race_resolved(play_session, race_id):
+            msg = "PLAY セッションでこのレースは確定済みのため再予測できない"
+            raise ValueError(msg)
         play_budget_per_race = compute_play_race_budget_jpy(remaining_budget_jpy=play_session.remaining_budget_jpy)
 
     started_at = _now_iso()
@@ -1706,10 +1710,6 @@ def start_prediction_job(
             play_budget_per_race=play_budget_per_race,
         )
         latest = _payload_to_latest_response(payload)
-        if session_mode == "play" and play_session_id is not None and payload.decision == "BET":
-            spent_jpy = sum(ticket.recommended_bet_unit for ticket in payload.tickets)
-            if spent_jpy > 0:
-                deduct_play_session_budget(session_id=play_session_id, spent_jpy=spent_jpy)
         with _store_lock:
             _jobs[job_id] = JobStatusResponse(
                 job_id=job_id,
@@ -1727,6 +1727,7 @@ def start_prediction_job(
         try:
             if session_mode == "play" and play_session_id is not None:
                 write_play_prediction_snapshot(session_id=play_session_id, latest=latest)
+                register_play_prediction_outcome(session_id=play_session_id, latest=latest)
             else:
                 write_prediction_snapshot(latest)
         except OSError as exc:

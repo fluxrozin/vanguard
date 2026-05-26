@@ -21,6 +21,16 @@ Stage 0b 合議（2026-05-26）で §9.1–§9.7 の**機能凍結**は可決済
 | P17-VIS-3 | 外部参考           | **netkeiba レース一覧**を視覚/UX 参考（色遣い・余白・配置密度）。データ/API 結合禁止 |
 | P17-VIS-4 | §9.1–§9.7 との関係 | 機能凍結は**不変更**。本決定はビジュアル層の追加規範のみ                             |
 | P17-VIS-5 | 既存 `/v2/*` 実装  | 機能は維持。**ビジュアルリフレッシュ PR**を follow-up で起票                         |
+| P17-VIS-6 | 1 レース画面配置   | **モバイル**: 出馬表 → 予測パネル縦積み。**PC (`lg+`)**: 左出馬表・右予測の 2 カラム |
+| P17-VIS-7 | カラーモード       | **初版ライトのみ** — ダークモード切替・OS 連動は Stage 4 時点では非搭載              |
+
+---
+
+## §9.8.6 1 レース画面（2026-05-26 追記）
+
+- 正本: [`webui-guide.md`](../../spec/webui-guide.md) §9.8.6
+- 実装: `frontend/src/components/v2/v2-race-detail-layout.tsx`（PRO/PLAY 1 レース共通）
+- PC ではタブ切替ではなく**ダッシュボード型横並び**（同一画面内で出馬表と予測を同時表示）
 
 ---
 
@@ -42,7 +52,10 @@ Stage 0b 合議（2026-05-26）で §9.1–§9.7 の**機能凍結**は可決済
 - [x] `webui-guide.md` §1.1.4 追記（変更履歴）
 - [x] `doctrine-integration-checklist.md` §5.13 同期
 - [x] `execution-backlog.md` P17 次 PR 候補にビジュアルリフレッシュ追記
-- [ ] follow-up PR: `/v2/*` ビジュアルリフレッシュ（Stage 3 試用中または Stage 4 前）
+- [x] `webui-guide.md` §9.8.6 追記（1 レース 2 カラム配置）
+- [x] `V2RaceDetailLayout` 実装（PRO/PLAY 1 レース）
+- [x] `webui-guide.md` §9.8.7 追記（初版ライトモードのみ）
+- [ ] follow-up PR: `/v2/*` 配色・netkeiba 視覚刷新（Stage 3 試用中または Stage 4 前。**ライトパレット正本** — §9.8.7）
 
 ---
 

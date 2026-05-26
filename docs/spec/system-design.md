@@ -180,12 +180,14 @@ per-horse Layer1 とは独立した **レース単位**予測層である。`pac
 
 ### 7.3 PRO / PLAY 2 vessel 器分離（P17・Plan §5.17）
 
-| 観点         | PRO mode（`session_mode=pro`）     | PLAY mode（`session_mode=play`）       |
-| ------------ | ---------------------------------- | -------------------------------------- |
-| ストレージ   | `mvp_weekly`・`bankroll_log.jsonl` | `artifacts/play_mode/<session_id>/`    |
-| 統計         | 採用ゲート・forward 正本           | **本格統計に混入禁止**                 |
-| ガードレール | auto-halt・¼ Kelly・MILP 上限あり  | なし（残額のみ・セッション終了で消滅） |
-| MILP         | 共有エンジン                       | 同一エンジン・別予算器                 |
+| 観点         | PRO mode（`session_mode=pro`）                                   | PLAY mode（`session_mode=play`）                          |
+| ------------ | ---------------------------------------------------------------- | --------------------------------------------------------- |
+| ストレージ   | `mvp_weekly`・`bankroll_log.jsonl`・予測 JSON `var/predictions/` | セッション JSON + 予測 JSON `var/play_mode/{session_id}/` |
+| 統計         | 採用ゲート・forward 正本                                         | **本格統計に混入禁止**                                    |
+| 予測履歴 API | §4.7–§4.9（グローバル race スコープ）                            | §4.13 PLAY 読取（session + race スコープ）                |
+| 予測履歴 UI  | `PredictionTimelinePanel`（§9.10）                               | 同上（PRO と同等）                                        |
+| ガードレール | auto-halt・¼ Kelly・MILP 上限あり                                | なし（残額のみ・セッション終了で消滅）                    |
+| MILP         | 共有エンジン                                                     | 同一エンジン・別予算器                                    |
 
 **禁止**: PLAY を「制約緩和 PRO」として実装しない。過渡期 `single_race_opt_monitoring` は `operations-guide.md` §5.2.0・Stage 4 で legacy スナップショット化。UI/API 正本: [`webui-guide.md`](webui-guide.md) §9 **Frozen**。
 

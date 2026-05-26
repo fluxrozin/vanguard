@@ -1,7 +1,14 @@
 import type { NextConfig } from "next";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// frontend/ をトレース root に固定し、standalone を `.next/standalone/server.js` に統一する
+// （monorepo 親 lockfile 検出時の `standalone/frontend/` ネストを避け、Docker COPY と一致させる）
+const frontendDir = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  outputFileTracingRoot: frontendDir,
   devIndicators: false,
   async headers() {
     return [

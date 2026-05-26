@@ -88,14 +88,14 @@ Vanguard 正本命名は **Stage1 / Meta / Portfolio** である。Doctrine 資�
 
 **Vol.VI 付録 C — 7 用語**（Plan §11.4 追補）:
 
-| Doctrine / 資金編       | Vanguard 正本                                                 | 備考                                                             |
-| ----------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------- |
-| 主軸（Sovereign Layer） | 1 レース比率（`kelly_fraction` × `kelly_max_bet_per_ticket`） | §3.0.4 資金統治                                                  |
-| 4 層スタック            | パラメータ・賭け金・券種配分・ガードレール                    | [`optimization-design.md`](spec/optimization-design.md) §10.6    |
-| 乗数原理                | ガードレールは stake に乗算のみ                               | P7 auto-halt                                                     |
-| 本格モード / Pro Mode   | `session_mode=pro`                                            | P17 §9 Frozen                                                    |
-| 遊びモード / Play Mode  | `session_mode=play`・`artifacts/play_mode/`                   | 本格統計混入禁止                                                 |
-| 影響プレビュー          | `POST .../mutation/preview` → `preview_hash`                  | [`api-and-data-contract.md`](spec/api-and-data-contract.md) §6.3 |
-| セッション宣言          | PRO/PLAY をセッション開始時に一度宣言                         | [`webui-guide.md`](spec/webui-guide.md) §9.4                     |
+| Doctrine / 資金編       | Vanguard 正本                                                                 | 備考                                                             |
+| ----------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 主軸（Sovereign Layer） | 1 レース比率（`kelly_fraction` × `kelly_max_bet_per_ticket`）                 | §3.0.4 資金統治                                                  |
+| 4 層スタック            | パラメータ・賭け金・券種配分・ガードレール                                    | [`optimization-design.md`](spec/optimization-design.md) §10.6    |
+| 乗数原理                | ガードレールは stake に乗算のみ                                               | P7 auto-halt                                                     |
+| 本格モード / Pro Mode   | `session_mode=pro`                                                            | P17 §9 Frozen                                                    |
+| 遊びモード / Play Mode  | `session_mode=play`・`var/play_mode/`（予測スナップショット・セッション状態） | 本格統計混入禁止・PRO `var/predictions/` へ二重保存禁止          |
+| 影響プレビュー          | `POST .../mutation/preview` → `preview_hash`                                  | [`api-and-data-contract.md`](spec/api-and-data-contract.md) §6.3 |
+| セッション宣言          | PRO/PLAY をセッション開始時に一度宣言                                         | [`webui-guide.md`](spec/webui-guide.md) §9.4                     |
 
 詳細は `work/plan/doctrine-integration-plan.md` §11.4 を参照する。

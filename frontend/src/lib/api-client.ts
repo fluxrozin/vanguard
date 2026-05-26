@@ -6,6 +6,7 @@ import type {
   LatestPredictionResponse,
   PlaySessionRecord,
   PlaySessionStartRequest,
+  PlayRaceDecisionRequest,
   PortfolioMutationCommitRequest,
   PortfolioMutationCommitResponse,
   PortfolioMutationPreviewRequest,
@@ -209,6 +210,34 @@ export function fetchPredictionSnapshots(
   );
 }
 
+export function fetchPlayPredictionSnapshots(
+  sessionId: string,
+  raceId: string,
+): Promise<PredictionSnapshotListItem[]> {
+  return fetchJson<PredictionSnapshotListItem[]>(
+    `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/snapshots`,
+  );
+}
+
+export function fetchLatestPlayPrediction(
+  sessionId: string,
+  raceId: string,
+): Promise<LatestPredictionResponse> {
+  return fetchJson<LatestPredictionResponse>(
+    `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/latest`,
+  );
+}
+
+export function fetchPlayPredictionByVersion(
+  sessionId: string,
+  raceId: string,
+  predictionVersion: string,
+): Promise<LatestPredictionResponse> {
+  return fetchJson<LatestPredictionResponse>(
+    `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/${encodeURIComponent(predictionVersion)}`,
+  );
+}
+
 export function evaluatePrediction(
   raceId: string,
   req: EvaluatePredictionRequestInput = {},
@@ -363,6 +392,26 @@ export function fetchPlaySession(
 ): Promise<PlaySessionRecord> {
   return fetchJson<PlaySessionRecord>(
     `/play/sessions/${encodeURIComponent(sessionId)}`,
+  );
+}
+
+export function commitPlayPurchase(
+  sessionId: string,
+  body: PlayRaceDecisionRequest,
+): Promise<PlaySessionRecord> {
+  return postJson<PlayRaceDecisionRequest, PlaySessionRecord>(
+    `/play/sessions/${encodeURIComponent(sessionId)}/purchase`,
+    body,
+  );
+}
+
+export function passPlayRace(
+  sessionId: string,
+  body: PlayRaceDecisionRequest,
+): Promise<PlaySessionRecord> {
+  return postJson<PlayRaceDecisionRequest, PlaySessionRecord>(
+    `/play/sessions/${encodeURIComponent(sessionId)}/pass`,
+    body,
   );
 }
 

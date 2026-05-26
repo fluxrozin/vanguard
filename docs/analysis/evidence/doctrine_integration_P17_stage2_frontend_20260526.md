@@ -11,23 +11,27 @@ P17 Stage 2（Plan §5.17 / checklist §5.14）の v2 UI を `frontend/src/app/v
 | `/v2`                    | セッション宣言（PRO / PLAY モード選択）                                |
 | `/v2/pro`                | PRO ダッシュボード（週次 progress・shrink・auto-halt・recent actions） |
 | `/v2/pro/races`          | PRO レース一覧                                                         |
-| `/v2/pro/race/[raceId]`  | PRO 1 レース（理由ラベル・予測結果）                                   |
+| `/v2/pro/race/[raceId]`  | PRO 1 レース（理由ラベル・予測結果・**予測履歴**・PAT）                |
 | `/v2/pro/settings`       | 設定（影響プレビュー 2 段階ガード・一時調整期限必須）                  |
 | `/v2/play`               | PLAY セッション（残額表示・自動終了）                                  |
 | `/v2/play/races`         | PLAY レース選択                                                        |
-| `/v2/play/race/[raceId]` | PLAY 1 レース                                                          |
+| `/v2/play/race/[raceId]` | PLAY 1 レース（**予測履歴**・PAT・購入確定/見送り）                    |
 | `/v2/play/settings`      | PLAY 設定（読み取り専用系）                                            |
 
 ## 主要コンポーネント
 
-| コンポーネント             | ファイル                                   | 備考                                  |
-| -------------------------- | ------------------------------------------ | ------------------------------------- |
-| 理由ラベル Badge + Tooltip | `components/v2/reason-label-badge.tsx`     | 数値非表示・`no_bet_reason_code` 解決 |
-| shrink フェーズ            | `components/v2/shrink-phase-indicator.tsx` | フェーズ名のみ                        |
-| 影響プレビュー             | `components/v2/v2-portfolio-settings.tsx`  | preview → AlertDialog commit          |
-| vessel 切替確認            | `components/v2/v2-nav.tsx`                 | AlertDialog                           |
-| auto-halt カード           | `components/v2/v2-auto-halt-card.tsx`      | `mvp_weekly` latest から抽出          |
-| セッション保持             | `lib/v2-session.ts`                        | PRO / PLAY vessel                     |
+| コンポーネント             | ファイル                                      | 備考                                     |
+| -------------------------- | --------------------------------------------- | ---------------------------------------- |
+| 理由ラベル Badge + Tooltip | `components/v2/reason-label-badge.tsx`        | 数値非表示・`no_bet_reason_code` 解決    |
+| shrink フェーズ            | `components/v2/shrink-phase-indicator.tsx`    | フェーズ名のみ                           |
+| 影響プレビュー             | `components/v2/v2-portfolio-settings.tsx`     | preview → AlertDialog commit             |
+| vessel 切替確認            | `components/v2/v2-nav.tsx`                    | AlertDialog                              |
+| auto-halt カード           | `components/v2/v2-auto-halt-card.tsx`         | `mvp_weekly` latest から抽出             |
+| セッション保持             | `lib/v2-session.ts`                           | PRO / PLAY vessel                        |
+| 予測履歴（Timeline）       | `components/v2/prediction-timeline-panel.tsx` | PRO/PLAY 同等 UX（2026-05-26 follow-up） |
+| PAT 買い方                 | `components/pat-instruction-panel.tsx`        | legacy と v3 共通 compact 表記           |
+| 予測 API アダプタ          | `lib/prediction-snapshot-client.ts`           | vessel 別 snapshots/latest/version       |
+| PLAY 購入確定              | `components/v2/v2-play-purchase-panel.tsx`    | 分析と購入分離・残額控除は確定時のみ     |
 
 ## バックエンド follow-up（Stage 1 残）
 

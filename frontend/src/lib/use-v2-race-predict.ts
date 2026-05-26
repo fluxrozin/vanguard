@@ -1,12 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   fetchJobStatus,
-  fetchLatestPrediction,
   fetchPlaySession,
-  fetchPredictionByVersion,
   fetchRaceDetail,
   predictRace,
   refreshRaceData,
@@ -17,9 +15,15 @@ import {
   loadPredictionJobId,
   savePredictionJobId,
 } from "@/lib/prediction-job";
+import {
+  createPredictionSnapshotClient,
+  type PredictionVessel,
+} from "@/lib/prediction-snapshot-client";
 import type {
   LatestPredictionResponse,
+  PlaySessionRecord,
   PredictRaceRequestInput,
+  PredictionSnapshotListItem,
   RaceDetail,
   RefreshRaceResponse,
 } from "@/lib/types";
@@ -30,6 +34,8 @@ const MAX_JOB_POLL_INTERVAL_MS = 2000;
 
 export interface UseV2RacePredictOptions {
   raceId: string;
+  vessel: PredictionVessel;
+  playSessionId?: string;
   predictRequest: PredictRaceRequestInput;
   onPredictSuccess?: () => void;
 }
@@ -44,20 +50,31 @@ export interface UseV2RacePredictResult {
   prediction: LatestPredictionResponse | null;
   predictionError: string | null;
   predictionQueryLoading: boolean;
+  predictionSnapshots: PredictionSnapshotListItem[];
+  snapshotsLoading: boolean;
   jobNotice: string | null;
   pendingJobId: string | null;
   onPredict: () => Promise<void>;
+  selectPredictionVersion: (predictionVersion: string | null) => void;
+  reloadPredictionSnapshots: () => void;
   replaceQueryParams: (updates: Record<string, string | null>) => void;
 }
 
 export function useV2RacePredict({
   raceId,
+  vessel,
+  playSessionId,
   predictRequest,
   onPredictSuccess,
 }: UseV2RacePredictOptions): UseV2RacePredictResult {
   const router = useRouter();
   const searchParams = useSearchParams();
   const predictionVersionFromUrl = searchParams.get("pv");
+
+  const snapshotClient = useMemo(
+    () => createPredictionSnapshotClient(vessel, playSessionId),
+    [vessel, playSessionId],
+  );
 
   const [race, setRace] = useState<RaceDetail | null>(null);
   const [loadedRaceId, setLoadedRaceId] = useState<string | null>(null);
@@ -74,6 +91,13 @@ export function useV2RacePredict({
   const [resolvedPredictionKey, setResolvedPredictionKey] = useState<
     string | null
   >(null);
+  const [predictionSnapshots, setPredictionSnapshots] = useState<
+    PredictionSnapshotListItem[]
+  >([]);
+  const [snapshotsReloadToken, setSnapshotsReloadToken] = useState(0);
+  const [snapshotsLoadedKey, setSnapshotsLoadedKey] = useState<string | null>(
+    null,
+  );
   const [pendingJobId, setPendingJobId] = useState<string | null>(null);
   const [jobNotice, setJobNotice] = useState<string | null>(null);
 
@@ -87,7 +111,8 @@ export function useV2RacePredict({
     onPredictSuccessRef.current = onPredictSuccess;
   }, [predictRequest, onPredictSuccess]);
 
-  const predictionQueryKey = `${raceId}:${predictionVersionFromUrl ?? ""}`;
+  const snapshotScopeKey = `${vessel}:${playSessionId ?? ""}:${raceId}`;
+  const predictionQueryKey = `${snapshotScopeKey}:${predictionVersionFromUrl ?? ""}`;
   const predictionCacheHit =
     predictionVersionFromUrl == null
       ? prediction?.race_id === raceId
@@ -96,6 +121,11 @@ export function useV2RacePredict({
   const loading = loadedRaceId !== raceId;
   const predictionQueryLoading =
     !predictionCacheHit && resolvedPredictionKey !== predictionQueryKey;
+  const snapshotsLoading = snapshotsLoadedKey !== snapshotScopeKey;
+
+  const reloadSnapshots = useCallback(() => {
+    setSnapshotsReloadToken((value) => value + 1);
+  }, []);
 
   const replaceQueryParams = useCallback(
     (updates: Record<string, string | null>): void => {
@@ -115,6 +145,13 @@ export function useV2RacePredict({
       );
     },
     [router, searchParams],
+  );
+
+  const selectPredictionVersion = useCallback(
+    (predictionVersion: string | null): void => {
+      replaceQueryParams({ pv: predictionVersion });
+    },
+    [replaceQueryParams],
   );
 
   const clearPendingJob = useCallback((): void => {
@@ -199,6 +236,7 @@ export function useV2RacePredict({
             });
             setPredictionError(null);
             setJobNotice(null);
+            reloadSnapshots();
             onPredictSuccessRef.current?.();
             return;
           }
@@ -224,7 +262,7 @@ export function useV2RacePredict({
         }
       }
     },
-    [clearPendingJob, replaceQueryParams],
+    [clearPendingJob, replaceQueryParams, reloadSnapshots],
   );
 
   useEffect(
@@ -260,6 +298,43 @@ export function useV2RacePredict({
   }, [raceId]);
 
   useEffect(() => {
+    if (vessel === "play" && !playSessionId) {
+      return;
+    }
+    let canceled = false;
+    void snapshotClient
+      .fetchSnapshots(raceId)
+      .then((rows) => {
+        if (!canceled) {
+          setPredictionSnapshots(rows);
+        }
+      })
+      .catch(() => {
+        if (!canceled) {
+          setPredictionSnapshots([]);
+        }
+      })
+      .finally(() => {
+        if (!canceled) {
+          setSnapshotsLoadedKey(snapshotScopeKey);
+        }
+      });
+    return () => {
+      canceled = true;
+    };
+  }, [
+    raceId,
+    vessel,
+    playSessionId,
+    snapshotClient,
+    snapshotScopeKey,
+    snapshotsReloadToken,
+  ]);
+
+  useEffect(() => {
+    if (vessel === "play" && !playSessionId) {
+      return;
+    }
     if (predictionCacheHit) {
       return;
     }
@@ -267,8 +342,11 @@ export function useV2RacePredict({
     void (async () => {
       try {
         const loaded = predictionVersionFromUrl
-          ? await fetchPredictionByVersion(raceId, predictionVersionFromUrl)
-          : await fetchLatestPrediction(raceId);
+          ? await snapshotClient.fetchByVersion(
+              raceId,
+              predictionVersionFromUrl,
+            )
+          : await snapshotClient.fetchLatest(raceId);
         if (!canceled) {
           setPrediction(loaded);
           setPredictionError(null);
@@ -276,11 +354,11 @@ export function useV2RacePredict({
       } catch (e) {
         if (predictionVersionFromUrl) {
           try {
-            const latest = await fetchLatestPrediction(raceId);
+            const latest = await snapshotClient.fetchLatest(raceId);
             if (!canceled) {
               setPrediction(latest);
               setPredictionError(
-                `指定バージョン(${predictionVersionFromUrl})が見つからないため最新予測を表示しました`,
+                `指定した履歴が見つからないため最新の予測を表示した`,
               );
             }
             return;
@@ -305,9 +383,12 @@ export function useV2RacePredict({
     };
   }, [
     raceId,
+    vessel,
+    playSessionId,
     predictionVersionFromUrl,
     predictionCacheHit,
     predictionQueryKey,
+    snapshotClient,
   ]);
 
   useEffect(() => {
@@ -361,20 +442,24 @@ export function useV2RacePredict({
     prediction,
     predictionError,
     predictionQueryLoading,
+    predictionSnapshots,
+    snapshotsLoading,
     jobNotice,
     pendingJobId,
     onPredict,
+    selectPredictionVersion,
+    reloadPredictionSnapshots: reloadSnapshots,
     replaceQueryParams,
   };
 }
 
-/** PLAY セッション残額を取得する */
-export function usePlaySessionBalance(playSessionId: string | undefined) {
+/** PLAY セッション状態（残額・レース確定状態）を取得する */
+export function usePlaySessionRecord(playSessionId: string | undefined) {
   const [reloadToken, setReloadToken] = useState(0);
   const [snapshot, setSnapshot] = useState<{
     sessionId: string;
     token: number;
-    remaining: number | null;
+    record: PlaySessionRecord | null;
   } | null>(null);
 
   const reload = useCallback(() => {
@@ -392,7 +477,7 @@ export function usePlaySessionBalance(playSessionId: string | undefined) {
           setSnapshot({
             sessionId: playSessionId,
             token: reloadToken,
-            remaining: record.remaining_budget_jpy,
+            record,
           });
         }
       })
@@ -401,7 +486,7 @@ export function usePlaySessionBalance(playSessionId: string | undefined) {
           setSnapshot({
             sessionId: playSessionId,
             token: reloadToken,
-            remaining: null,
+            record: null,
           });
         }
       });
@@ -410,15 +495,22 @@ export function usePlaySessionBalance(playSessionId: string | undefined) {
     };
   }, [playSessionId, reloadToken]);
 
-  const remaining =
+  const record =
     snapshot != null && snapshot.sessionId === playSessionId
-      ? snapshot.remaining
+      ? snapshot.record
       : null;
+  const remaining = record?.remaining_budget_jpy ?? null;
   const loading =
     playSessionId != null &&
     (snapshot == null ||
       snapshot.sessionId !== playSessionId ||
       snapshot.token !== reloadToken);
 
+  return { record, remaining, loading, reload };
+}
+
+/** PLAY セッション残額を取得する */
+export function usePlaySessionBalance(playSessionId: string | undefined) {
+  const { remaining, loading, reload } = usePlaySessionRecord(playSessionId);
   return { remaining, loading, reload };
 }

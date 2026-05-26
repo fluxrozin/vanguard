@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 SessionMode = Literal["pro", "play"]
+PlayRaceDecisionStatus = Literal["pending", "committed", "passed"]
 
 PLAY_RACE_BUDGET_RATIO = 0.30
 
@@ -21,6 +22,16 @@ class SessionContext(BaseModel):
     )
 
 
+class PlayRaceDecision(BaseModel):
+    """PLAY 1 レースの分析→購入確定状態."""
+
+    race_id: str
+    prediction_version: str
+    status: PlayRaceDecisionStatus
+    spent_jpy: int = Field(default=0, ge=0, description="committed 時の控除額")
+    updated_at: str
+
+
 class PlaySessionRecord(BaseModel):
     """PLAY mode セッション状態."""
 
@@ -30,3 +41,7 @@ class PlaySessionRecord(BaseModel):
     created_at: str
     updated_at: str
     session_mode: Literal["play"] = "play"
+    race_decisions: dict[str, PlayRaceDecision] = Field(
+        default_factory=dict,
+        description="race_id -> 分析・購入確定状態 (pending / committed / passed)",
+    )
