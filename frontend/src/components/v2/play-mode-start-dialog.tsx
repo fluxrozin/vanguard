@@ -70,14 +70,16 @@ export function PlayModeStartDialog({
           {triggerLabel}
         </Button>
       </AlertDialogTrigger>
-      <AlertDialogContent>
+      {/* Stage 3b §5.3: コーラル基調 + rounded-2xl + 確認文を強調 */}
+      <AlertDialogContent className="border-vg-play-primary/30 rounded-2xl shadow-lg">
         <AlertDialogHeader>
           <AlertDialogTitle>遊びモードを始めますか？</AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div className="space-y-3 text-sm">
-              <p>
-                遊びモードの記録は本格運用の成績には含まれない。今日使う予算だけを入力する。
+              <p className="bg-vg-play-subtle-bg border-vg-play-primary/30 rounded-md border px-3 py-2 text-sm font-medium text-neutral-900">
+                遊びモードの記録は本格運用の成績に含まれない。
               </p>
+              <p>今日使う予算だけを入力する。</p>
               <label className="block">
                 <span className="text-muted-foreground mb-1 block">
                   今日の予算（円）
@@ -88,7 +90,7 @@ export function PlayModeStartDialog({
                   step={100}
                   value={playBudget}
                   onChange={(e) => setPlayBudget(e.target.value)}
-                  className="border-input bg-background w-full rounded-md border px-3 py-2"
+                  className="border-input bg-background w-full rounded-md border px-3 py-2 font-mono tabular-nums"
                 />
               </label>
               {playError && (
@@ -101,7 +103,7 @@ export function PlayModeStartDialog({
           <AlertDialogCancel disabled={playLoading}>
             キャンセル
           </AlertDialogCancel>
-          <Button disabled={playLoading} onClick={handleStart}>
+          <Button variant="play" disabled={playLoading} onClick={handleStart}>
             {playLoading ? "開始中…" : "遊びモードを始める"}
           </Button>
         </AlertDialogFooter>

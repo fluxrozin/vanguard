@@ -78,12 +78,12 @@ export function V2PlayPurchaseActions({
     <div className="space-y-3 text-sm">
       <p>
         推奨合計:{" "}
-        <span className="font-semibold tabular-nums">
+        <span className="font-mono font-semibold tabular-nums">
           {formatYen(totalStake)}
         </span>
       </p>
       {isAllIn && remainingJpy != null && (
-        <p className="text-muted-foreground text-xs">
+        <p className="text-muted-foreground font-mono text-xs tabular-nums">
           勝負モード — このレース上限 {formatYen(raceBudgetCap)} /
           確定後の残額目安 {formatYen(Math.max(0, remainingJpy - totalStake))}
         </p>
@@ -91,6 +91,7 @@ export function V2PlayPurchaseActions({
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
+          variant="play"
           onClick={() => void handlePurchase()}
           disabled={submitting != null || totalStake <= 0}
         >

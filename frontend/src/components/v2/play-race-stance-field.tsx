@@ -39,7 +39,8 @@ export function PlayRaceStanceField({
             <Button
               key={choice.value}
               type="button"
-              variant={isSelected ? "default" : "outline"}
+              // Stage 3b §5.3: 選択中は PLAY コーラルで強調
+              variant={isSelected ? "play" : "outline"}
               size="sm"
               disabled={disabled}
               className="h-8"
@@ -55,7 +56,7 @@ export function PlayRaceStanceField({
           {value === "all_in" ? (
             <>
               このレース上限目安:{" "}
-              <span className="text-foreground font-medium tabular-nums">
+              <span className="text-foreground font-mono font-medium tabular-nums">
                 {allInCap?.toLocaleString("ja-JP")} 円
               </span>
               （残額フル）
@@ -63,7 +64,7 @@ export function PlayRaceStanceField({
           ) : (
             <>
               このレース上限目安:{" "}
-              <span className="text-foreground font-medium tabular-nums">
+              <span className="text-foreground font-mono font-medium tabular-nums">
                 {normalCap?.toLocaleString("ja-JP")} 円
               </span>
               （残額の 30%）

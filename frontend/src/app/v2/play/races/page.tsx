@@ -49,6 +49,7 @@ export default function V2PlayRacesPage() {
         title="レース選択"
         description="予測したいレースを選ぶ。"
         sessionMode="play"
+        vessel="play"
         playSessionId={playSessionId}
         buildRaceHref={(raceId, date, courseCd) => {
           const p = new URLSearchParams({ date, course: courseCd });
@@ -56,9 +57,9 @@ export default function V2PlayRacesPage() {
         }}
         headerExtra={
           remaining != null ? (
-            <p className="text-sm tabular-nums">
+            <p className="bg-vg-play-subtle-bg border-vg-play-primary/30 inline-block rounded-md border px-3 py-1.5 text-sm">
               残額:{" "}
-              <span className="font-semibold">
+              <span className="text-vg-play-accent font-mono font-semibold tabular-nums">
                 {remaining.toLocaleString("ja-JP")} 円
               </span>
             </p>
