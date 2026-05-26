@@ -9,6 +9,8 @@ from pydantic import BaseModel, Field, model_validator
 from vanguard.models.session import PlayRaceDecisionStatus, PlayRaceStance, SessionMode
 
 BetType = Literal["win", "show", "wide", "frame_quinella", "quinella", "exacta", "trio", "trifecta"]
+EntryMarkKind = Literal["honmei", "aite", "sankou"]
+MarkBasis = Literal["pre_budget_ev_win", "budget_tickets"]
 PredictionDecision = Literal["BET", "NO_BET", "ERROR"]
 StrategyMode = Literal["long_horizon", "single_race_opt"]
 ProRaceTactic = Literal["conservative", "standard", "diversify", "aggressive", "gamble"]
@@ -504,6 +506,16 @@ class PredictionResultPayload(BaseModel):
         default=None,
         description="PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal",
     )
+    entry_marks: dict[int, EntryMarkKind] | None = Field(
+        default=None,
+        description="出馬表「予想」列用の馬番→印種別。honmei=◎ / aite=○ / sankou=△。― の馬はキーを持たない",
+    )
+    mark_basis: MarkBasis | None = Field(
+        default=None,
+        description=(
+            "entry_marks の導出根拠。新規予測は pre_budget_ev_win。旧スナップショットは budget_tickets または null"
+        ),
+    )
 
     @model_validator(mode="before")
     @classmethod
@@ -666,6 +678,16 @@ class LatestPredictionResponse(BaseModel):
     play_race_stance: PlayRaceStance | None = Field(
         default=None,
         description="PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal",
+    )
+    entry_marks: dict[int, EntryMarkKind] | None = Field(
+        default=None,
+        description="出馬表「予想」列用の馬番→印種別。honmei=◎ / aite=○ / sankou=△。― の馬はキーを持たない",
+    )
+    mark_basis: MarkBasis | None = Field(
+        default=None,
+        description=(
+            "entry_marks の導出根拠。新規予測は pre_budget_ev_win。旧スナップショットは budget_tickets または null"
+        ),
     )
 
     @model_validator(mode="before")

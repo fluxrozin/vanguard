@@ -1027,6 +1027,18 @@ export interface components {
        * @description PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal
        */
       play_race_stance?: ("normal" | "all_in") | null;
+      /**
+       * Entry Marks
+       * @description 出馬表「予想」列用の馬番→印種別。honmei=◎ / aite=○ / sankou=△。― の馬はキーを持たない
+       */
+      entry_marks?: {
+        [key: string]: "honmei" | "aite" | "sankou";
+      } | null;
+      /**
+       * Mark Basis
+       * @description entry_marks の導出根拠。新規予測は pre_budget_ev_win。旧スナップショットは budget_tickets または null
+       */
+      mark_basis?: ("pre_budget_ev_win" | "budget_tickets") | null;
     };
     /**
      * PlayRaceDecision
@@ -1536,6 +1548,18 @@ export interface components {
        * @description PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal
        */
       play_race_stance?: ("normal" | "all_in") | null;
+      /**
+       * Entry Marks
+       * @description 出馬表「予想」列用の馬番→印種別。honmei=◎ / aite=○ / sankou=△。― の馬はキーを持たない
+       */
+      entry_marks?: {
+        [key: string]: "honmei" | "aite" | "sankou";
+      } | null;
+      /**
+       * Mark Basis
+       * @description entry_marks の導出根拠。新規予測は pre_budget_ev_win。旧スナップショットは budget_tickets または null
+       */
+      mark_basis?: ("pre_budget_ev_win" | "budget_tickets") | null;
     };
     /**
      * PredictionSnapshotDeleteResponse

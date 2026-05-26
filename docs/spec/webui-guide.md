@@ -49,6 +49,10 @@ P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で
 
 **2026-05-26 追記（Stage 3b UX フォローアップ第 2 弾）**: PLAY 残額をサイトヘッダ常時表示（開始時予算併記）・PLAY 残額ハブ/設定画面廃止・出馬表 **「予想」列**（Vanguard 推奨印）・レース一覧行全体クリック・`V2RaceStickyHeader`・予測履歴 0 件非表示・予測実行 UI の section 化・戦術/買い方ボタン内上限表示 等 — §9.2.1 / §9.4.5.1 / §9.4.6 / §9.8.6 / §9.8.9 / §9.10 / §9.10.2。
 
+**2026-05-26 追記**: 出馬表「予想」列の **予算執行前 EV 印**（`mark_basis: pre_budget_ev_win`）仕様を §9.10.3 に正本化。現行の予算後印は §9.10.2（legacy）として分離。
+
+**2026-05-27 追記**: 出馬表「予想」列の EV 印 API（`entry_marks` / `mark_basis: pre_budget_ev_win`）およびフロント `entry_marks` 優先表示を実装完了。§9.10.3 を実装済に更新。旧スナップショットは §9.10.2 フォールバックを維持。
+
 ## 2. 画面構成
 
 ### 2.1 基本画面
@@ -879,7 +883,7 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定）。
 | ブロック         | 内容                                                                                                                          |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | **レースヘッダ** | `V2RaceStickyHeader` — 2 行 sticky（開催メタ + R バッジ/レース名/前後レース）。PLAY 残額は **サイトヘッダ帯**（§9.2.1a）      |
-| **出馬表**       | `RaceCardTable` — §9.10.2（**予想**列含む）                                                                                   |
+| **出馬表**       | `RaceCardTable` — §9.10.2 / §9.10.3（**予想**列含む）                                                                         |
 | **予測パネル**   | 予測履歴（`PredictionTimelinePanel`）→ 結果（`V2PredictionResult`）→ 実行 UI（§9.4.5.1 `ProRaceTacticField` / §9.4.6 買い方） |
 
 §9.3 の Operator UX 規律（内部数値非表示・理由ラベル必須）は**不変更**。
@@ -1042,22 +1046,22 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定 — [evidenc
 
 ##### 9.8.9.1 共通コンポーネント（PR ② スコープ・抜粋）
 
-| コンポーネント             | リフレッシュ後の目標（サマリ）                                                                                                                                                                                                                           | 優先度    |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| `RaceNumberBadge` （新規） | `vessel: "pro" \| "play"` で背景色切替（PRO=ネイビー / PLAY=コーラル）。`aria-label="第N R"` 必須                                                                                                                                                        | **P0**    |
-| `RaceCardTable`            | **edge-to-edge** + 列: **枠** / **馬番** / 馬名+性齢/騎手/斤量 2 段 / **予想**（§9.10.2）/ オッズ / 馬体重 / 着順。一覧 R バッジは `md` サイズ（`RaceNumberBadge`）。1 人気行は枠色セル維持 + 他列 `bg-sky-50`、最低オッズ `text-rose-600 font-semibold` | **P0** ✅ |
-| `V2RaceList`               | レース一覧行 **全体クリック**で出馬表へ（`colSpan` + 内部 `Link`）。運用状態アイコン列含む                                                                                                                                                               | **P0** ✅ |
-| `PatInstructionPanel`      | **モバイル時 edge-to-edge + `border-b`**、PC 時 `rounded-lg shadow-sm`。compact 文字は `font-mono tabular-nums`                                                                                                                                          | **P0**    |
-| `PredictionTimelinePanel`  | **モバイル時 edge-to-edge** で履歴チップ並べ、PC 時カード内縦リスト。`is_adopted` 行を `success-bg` 強調                                                                                                                                                 | **P0**    |
-| `V2Nav` ヘッダ             | ヘッダ帯背景を **vessel 色**（PRO=`bg-blue-900` + `text-white` / **PLAY=`bg-orange-500` + `text-neutral-900`**（黒文字必須・§9.8.8.1））。モバイル時 `sticky top-0`                                                                                      | **P0**    |
-| `V2LayoutShell`            | §9.8.8.5 edge-to-edge。**`(legacy)` route group 分離** + モバイル `px-0`、PC `max-w-screen-xl mx-auto px-8`                                                                                                                                              | **P0** ✅ |
-| `V2RaceDetailLayout`       | レースヘッダカードをモード色 + 大型 R バッジ + GI/WIN5 小バッジ並びに。モバイル時はカードを edge-to-edge シートに切り替え                                                                                                                                | **P0**    |
-| `Button` (shadcn 拡張)     | `variant: "pro" \| "play"` を追加                                                                                                                                                                                                                        | **P0**    |
-| `Card` (shadcn 拡張)       | `variant: "edge"`（モバイル edge-to-edge 用 — `rounded-none shadow-none border-0 border-b border-neutral-200`）を追加                                                                                                                                    | **P1**    |
-| `ShrinkPhaseIndicator`     | `phase: "normal" \| "shrink" \| "halt"` で `success` / `warning` / `destructive` を適用。数値非表示（§9.3）                                                                                                                                              | **P1**    |
-| `ReasonLabelBadge`         | 独自 `variant` 整備（`no_bet` / `evidence` / `warning`）                                                                                                                                                                                                 | **P1**    |
-| `PredictionSourceAudit`    | Badge アクセント色を vessel ごとに切替                                                                                                                                                                                                                   | **P1**    |
-| アイコン barrel export     | `frontend/src/components/icons/index.ts`（新規）                                                                                                                                                                                                         | **P2**    |
+| コンポーネント             | リフレッシュ後の目標（サマリ）                                                                                                                                                                                                                                                        | 優先度    |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| `RaceNumberBadge` （新規） | `vessel: "pro" \| "play"` で背景色切替（PRO=ネイビー / PLAY=コーラル）。`aria-label="第N R"` 必須                                                                                                                                                                                     | **P0**    |
+| `RaceCardTable`            | **edge-to-edge** + 列: **枠** / **馬番** / 馬名+性齢/騎手/斤量 2 段 / **予想**（§9.10.3 正本、§9.10.2 フォールバック）/ オッズ / 馬体重 / 着順。一覧 R バッジは `md` サイズ（`RaceNumberBadge`）。1 人気行は枠色セル維持 + 他列 `bg-sky-50`、最低オッズ `text-rose-600 font-semibold` | **P0** ✅ |
+| `V2RaceList`               | レース一覧行 **全体クリック**で出馬表へ（`colSpan` + 内部 `Link`）。運用状態アイコン列含む                                                                                                                                                                                            | **P0** ✅ |
+| `PatInstructionPanel`      | **モバイル時 edge-to-edge + `border-b`**、PC 時 `rounded-lg shadow-sm`。compact 文字は `font-mono tabular-nums`                                                                                                                                                                       | **P0**    |
+| `PredictionTimelinePanel`  | **モバイル時 edge-to-edge** で履歴チップ並べ、PC 時カード内縦リスト。`is_adopted` 行を `success-bg` 強調                                                                                                                                                                              | **P0**    |
+| `V2Nav` ヘッダ             | ヘッダ帯背景を **vessel 色**（PRO=`bg-blue-900` + `text-white` / **PLAY=`bg-orange-500` + `text-neutral-900`**（黒文字必須・§9.8.8.1））。モバイル時 `sticky top-0`                                                                                                                   | **P0**    |
+| `V2LayoutShell`            | §9.8.8.5 edge-to-edge。**`(legacy)` route group 分離** + モバイル `px-0`、PC `max-w-screen-xl mx-auto px-8`                                                                                                                                                                           | **P0** ✅ |
+| `V2RaceDetailLayout`       | レースヘッダカードをモード色 + 大型 R バッジ + GI/WIN5 小バッジ並びに。モバイル時はカードを edge-to-edge シートに切り替え                                                                                                                                                             | **P0**    |
+| `Button` (shadcn 拡張)     | `variant: "pro" \| "play"` を追加                                                                                                                                                                                                                                                     | **P0**    |
+| `Card` (shadcn 拡張)       | `variant: "edge"`（モバイル edge-to-edge 用 — `rounded-none shadow-none border-0 border-b border-neutral-200`）を追加                                                                                                                                                                 | **P1**    |
+| `ShrinkPhaseIndicator`     | `phase: "normal" \| "shrink" \| "halt"` で `success` / `warning` / `destructive` を適用。数値非表示（§9.3）                                                                                                                                                                           | **P1**    |
+| `ReasonLabelBadge`         | 独自 `variant` 整備（`no_bet` / `evidence` / `warning`）                                                                                                                                                                                                                              | **P1**    |
+| `PredictionSourceAudit`    | Badge アクセント色を vessel ごとに切替                                                                                                                                                                                                                                                | **P1**    |
+| アイコン barrel export     | `frontend/src/components/icons/index.ts`（新規）                                                                                                                                                                                                                                      | **P2**    |
 
 ##### 9.8.9.2 PRO 画面群（PR ③ スコープ・抜粋）
 
@@ -1251,23 +1255,89 @@ PRO / PLAY レース一覧（`/v2/pro/races`・`/v2/play/races`）の各行右�
 - API: `GET /api/races/operational-status?date=&session_mode=&play_session_id=`
 - PRO の評価対象: **採用版**（`adopted.json`）。PLAY の評価対象: **購入確定版**（`race_decisions`）
 
-#### 9.10.2 出馬表「予想」列（Vanguard 推奨印）
+#### 9.10.2 出馬表「予想」列 — 予算後印（legacy・フォールバック）
 
-Status: **Frozen supplement**（2026-05-26 UX follow-up）。
+Status: **Frozen supplement**（2026-05-26 UX follow-up）。**正本は §9.10.3**（EV 印・実装済）。本節は API に `entry_marks` が無い旧スナップショット向けフォールバックロジック（`buildLegacyVanguardPredictionMarksByHorse`）の記録である。
 
-v3 PRO / PLAY 1 レース画面の `RaceCardTable` に、**表示中の予測 run** があるときのみ **「予想」列** を挿入する（馬名ブロックとオッズの間）。netkeiba の予想印・ML 勝率・confidence 数値は **表示しない**（§9.3 内部数値非表示と整合）。
+v3 PRO / PLAY 1 レース画面の `RaceCardTable` に、**表示中の予測 run** があるときのみ **「予想」列** を挿入する（馬名ブロックとオッズの間）。netkeiba の予想印・ML 勝率・confidence / ERI 数値は **表示しない**（§9.3 内部数値非表示と整合）。印は **Vanguard 独自体系**であり netkeiba 予想印ではない。
 
-| 印  | 意味         | 導出（`race-prediction-marks.ts`）                                                  |
+| 印  | 意味         | 導出（`mark_basis=budget_tickets`・`race-prediction-marks.ts`）                     |
 | --- | ------------ | ----------------------------------------------------------------------------------- |
 | ◎   | 本推奨の軸   | 本推奨チケット（`decision=BET` の `tickets`）の `horse_number` うち、推奨額合計最大 |
 | ○   | 本推奨の相手 | 本推奨チケットに含まれるが ◎ 以外の馬                                               |
 | △   | 参考         | 見送り（`decision≠BET`）時の `reference_tickets` のみに含まれる馬                   |
 | ―   | 推奨なし     | 上記いずれにも該当しない馬（セルは em dash）                                        |
 
+| 項目           | 規範                                                                                                           |
+| -------------- | -------------------------------------------------------------------------------------------------------------- |
+| データソース   | `prediction.tickets`（MILP・予算上限後の採用券）および NO_BET 時の `reference_tickets`                         |
+| 表示条件       | `prediction` prop が非 null（予測 run 読込済）。未実行時は列自体を出さない                                     |
+| フォールバック | API に `entry_marks` が無い旧スナップショットでは本節ロジック（`buildVanguardPredictionMarksByHorse`）を用いる |
+| 金額           | **非表示**（印のみ）                                                                                           |
+| タイポ         | **Geist Mono**（`font-mono tabular-nums`）。列ヘッダ「予想」も同様                                             |
+| a11y           | `vanguardPredictionMarkAriaLabel()` — ◎=本推奨の軸 / ○=本推奨の相手 / △=参考 / ―=推奨なし                      |
+| 配線           | `/v2/pro/race/[raceId]`・`/v2/play/race/[raceId]` から `LatestPredictionResponse` を `RaceCardTable` に渡す    |
+| 一覧記号との差 | §9.10.1 の ◎×購待見予 は**レース単位の運用状態**。本節の ◎○△ は**馬単位の推奨印**であり別体系である            |
+
+#### 9.10.3 出馬表「予想」列 — 予算執行前 EV 印（正本・実装済）
+
+Status: **実装済**（2026-05-27）。新規予測 run は API 正本 `entry_marks` を優先表示。旧スナップショットは §9.10.2 にフォールバック。
+
+##### 目的と役割分担（案 A）
+
+| UI 領域                         | 表示内容                       | データソース                                    |
+| ------------------------------- | ------------------------------ | ----------------------------------------------- |
+| 出馬表「予想」列                | **誰が EV 的に強いか**（◎○△―） | 予算執行前 `executable_candidates` の単勝 EV 印 |
+| 予測結果パネル / PAT 買い方表示 | **実際にいくら買うか**         | 予算・MILP 後の `prediction.tickets`（採用券）  |
+
+戦術プリセットや買い方（`play_race_stance` 等）の変更だけでは印は変わらない。**再予測**が必要である。複式券（馬連・三連複等）は印導出に使わず、**単勝（`bet_type=win`）の `expected_return_index`（ERI）のみ**を正とする。
+
+##### 印定義（`mark_basis: pre_budget_ev_win`）
+
+サーバーが予測パイプライン内で導出し、API 正本フィールド `entry_marks` として返す。
+
+1. `candidate_tickets` を EV 閾値（`min_expected_return_index` 等）でフィルタ → **`executable_candidates`**
+2. **`bet_type=win` のみ**対象。同一馬番に複数 win 候補がある場合は **`max(expected_return_index)`** をその馬の代表 ERI とする
+3. 代表 ERI **降順**でランク付け:
+   - **1 位 = ◎**（`honmei`）
+   - **2 位以降で閾値通過 = ○**（`aite`）。暫定ルール: **閾値通過した全 `win` 候補のうち ◎ 以外は ○**（実装時に上位 N 頭 cap を設ける場合は本節を改定する）
+   - **△**（`sankou`）: **`reference_candidates`**（閾値未満）にのみ含まれ、`executable_candidates` の win 候補に**含まれない**馬
+   - **―**: 上記いずれにも該当しない馬（`entry_marks` にキーなし → フロントは em dash 表示）
+
+**◎ の tie-break**: 同一 ERI の場合は **`horse_number` 昇順**で 1 頭のみ ◎ とする（deterministic）。
+
+##### API フィールド
+
+`PredictionResultPayload` および `LatestPredictionResponse` に以下を返す。
+
+```python
+entry_marks: dict[int, Literal["honmei", "aite", "sankou"]] | None = None
+mark_basis: Literal["pre_budget_ev_win", "budget_tickets"] | None = None
+```
+
+| フィールド    | 意味                                                                                            |
+| ------------- | ----------------------------------------------------------------------------------------------- |
+| `entry_marks` | 馬番 → 印種別。`honmei`=◎ / `aite`=○ / `sankou`=△。― の馬はキーを持たない                       |
+| `mark_basis`  | 印の導出根拠。新規予測は `pre_budget_ev_win`。旧スナップショットは `budget_tickets` または null |
+
+OpenAPI エクスポート・`types:generate:api` は API 実装と同一バッチで実施済である。
+
+##### フロント表示
+
+| 優先順位 | 条件                                         | 表示ロジック                                                   |
+| -------- | -------------------------------------------- | -------------------------------------------------------------- |
+| 1        | `entry_marks` が非 null                      | API 正本を ◎○△ にマッピングして表示                            |
+| 2        | `entry_marks` が無い（旧スナップショット等） | §9.10.2 `buildVanguardPredictionMarksByHorse` にフォールバック |
+
+##### 共通 UI 規範（§9.10.2 と共有）
+
 | 項目           | 規範                                                                                                        |
 | -------------- | ----------------------------------------------------------------------------------------------------------- |
-| 表示条件       | `prediction` prop が非 null（予測 run 読込済）。未実行時は列自体を出さない                                  |
-| 金額           | **非表示**（印のみ）                                                                                        |
+| 表示条件       | `prediction` prop が非 null。未実行時は列自体を出さない                                                     |
+| 数値非表示     | ERI / confidence / 推奨額は **印のみ**表示（§9.3）                                                          |
+| タイポ         | **Geist Mono**（`font-mono tabular-nums`）。列ヘッダ「予想」も同様                                          |
 | a11y           | `vanguardPredictionMarkAriaLabel()` — ◎=本推奨の軸 / ○=本推奨の相手 / △=参考 / ―=推奨なし                   |
 | 配線           | `/v2/pro/race/[raceId]`・`/v2/play/race/[raceId]` から `LatestPredictionResponse` を `RaceCardTable` に渡す |
-| 一覧記号との差 | §9.10.1 の ◎×購待見予 は**レース単位の運用状態**。本節の ◎○△ は**馬単位の推奨印**であり別体系である         |
+| 一覧記号との差 | §9.10.1 のレース単位記号と本節の馬単位印は別体系                                                            |
+
+実装 evidence: [`doctrine_integration_P17_stage3b_frontend_20260526.md`](../analysis/evidence/doctrine_integration_P17_stage3b_frontend_20260526.md) §7。

@@ -53,8 +53,7 @@ export function PlayRaceStanceField({
             <Button
               key={choice.value}
               type="button"
-              // Stage 3b §5.3: 選択中は PLAY コーラルで強調
-              variant={isSelected ? "play" : "outline"}
+              variant={isSelected ? "default" : "outline"}
               size="sm"
               disabled={disabled}
               className="h-auto min-h-8 flex-col gap-0.5 py-1"
@@ -64,9 +63,9 @@ export function PlayRaceStanceField({
               {budgetLabel && (
                 <span
                   className={cn(
-                    "font-numeric text-[10px] font-normal tabular-nums",
+                    "text-[10px] font-normal tabular-nums",
                     isSelected
-                      ? "text-vg-play-on-primary/80"
+                      ? "text-primary-foreground/80"
                       : "text-muted-foreground",
                   )}
                 >

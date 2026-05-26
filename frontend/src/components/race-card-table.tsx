@@ -201,7 +201,7 @@ export function RaceCardTable({ entries, prediction }: RaceCardTableProps) {
             {
               id: "prediction_mark",
               header: () => (
-                <span className="inline-block w-full px-0 py-2 text-center text-xs leading-tight font-medium">
+                <span className="inline-block w-full px-0 py-2 text-center font-mono text-xs leading-tight font-medium">
                   予想
                 </span>
               ),
@@ -212,7 +212,7 @@ export function RaceCardTable({ entries, prediction }: RaceCardTableProps) {
                 );
                 if (mark == null) {
                   return (
-                    <span className="text-muted-foreground font-numeric text-sm tabular-nums">
+                    <span className="text-muted-foreground font-mono text-sm tabular-nums">
                       {CELL_NUM_MISSING}
                     </span>
                   );
@@ -220,7 +220,7 @@ export function RaceCardTable({ entries, prediction }: RaceCardTableProps) {
                 return (
                   <span
                     className={cn(
-                      "font-numeric tabular-nums",
+                      "font-mono tabular-nums",
                       predictionMarkClassName(mark),
                     )}
                     aria-label={vanguardPredictionMarkAriaLabel(mark)}

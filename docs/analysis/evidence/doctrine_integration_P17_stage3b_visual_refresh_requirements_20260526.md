@@ -964,13 +964,21 @@ PR ①〜④ および試用中フォローアップの詳細は **[`doctrine_in
 - `RaceCardTable`: **枠列**に JRA 8 色を **TableCell 全面背景**、「馬番」列は通常背景（PC/モバイル共通・両列必須）
 - 1 人気行: 枠色セルは維持、他列のみ `bg-sky-50`
 - `aria-label="枠N番"` / `aria-label="馬番N"`
-- **予想列**（§9.10.2）: Vanguard 推奨印 ◎○△ — [frontend evidence §6](./doctrine_integration_P17_stage3b_frontend_20260526.md)
+- **予想列**（§9.10.2 legacy）: Vanguard 推奨印 ◎○△ — [frontend evidence §6](./doctrine_integration_P17_stage3b_frontend_20260526.md)
 
 #### 15.2.3 UX フォローアップ第 2 弾
 
 - PLAY 残額 → サイトヘッダ `V2PlayBalanceBar`（`/play` ハブ・`/play/settings` 廃止）
 - レース一覧行全体クリック / sticky ヘッダ改善 / 予測履歴 0 件非表示 / 予測実行 section 化
 - 詳細: [frontend evidence §6](./doctrine_integration_P17_stage3b_frontend_20260526.md)
+
+#### 15.2.4 予算執行前 EV 印（`entry_marks`）
+
+Status: **closed**（2026-05-27）。
+
+- API `entry_marks` + `mark_basis: pre_budget_ev_win` 導出、フロント `entry_marks` 優先表示
+- 旧スナップショットは §9.10.2 フォールバック — [`webui-guide.md` §9.10.3](../../spec/webui-guide.md#9103-出馬表予想列--予算執行前-ev-印正本実装済) / [frontend evidence §7](./doctrine_integration_P17_stage3b_frontend_20260526.md)
+- テスト: `tests/unit/services/test_entry_marks.py`
 
 ### 15.3 残課題
 

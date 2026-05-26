@@ -3,6 +3,33 @@ import type { LatestPredictionResponse, PredictionTicket } from "@/lib/types";
 /** Vanguard 独自の推奨印（netkeiba 印とは無関係） */
 export type VanguardPredictionMark = "◎" | "○" | "△";
 
+type EntryMarkKind = "honmei" | "aite" | "sankou";
+
+function entryMarkKindToDisplay(kind: EntryMarkKind): VanguardPredictionMark {
+  switch (kind) {
+    case "honmei":
+      return "◎";
+    case "aite":
+      return "○";
+    case "sankou":
+      return "△";
+  }
+}
+
+function buildEntryMarksByHorseFromApi(
+  prediction: LatestPredictionResponse,
+): Map<number, VanguardPredictionMark> {
+  const result = new Map<number, VanguardPredictionMark>();
+  const entryMarks = prediction.entry_marks;
+  if (entryMarks == null) {
+    return result;
+  }
+  for (const [horseKey, kind] of Object.entries(entryMarks)) {
+    result.set(Number(horseKey), entryMarkKindToDisplay(kind));
+  }
+  return result;
+}
+
 export function vanguardPredictionMarkAriaLabel(
   mark: VanguardPredictionMark | null,
 ): string {
@@ -54,11 +81,27 @@ function pickPrimaryHorse(primaryStake: Map<number, number>): number | null {
 /**
  * 表示中予測 run から馬番ごとの Vanguard 推奨印を導出する。
  *
+ * 優先順位:
+ * 1. API 正本 `entry_marks`（§9.10.3 予算執行前 EV 印）
+ * 2. legacy: `tickets` / `reference_tickets` から導出（§9.10.2）
+ */
+export function buildVanguardPredictionMarksByHorse(
+  prediction: LatestPredictionResponse,
+): Map<number, VanguardPredictionMark> {
+  if (prediction.entry_marks != null) {
+    return buildEntryMarksByHorseFromApi(prediction);
+  }
+  return buildLegacyVanguardPredictionMarksByHorse(prediction);
+}
+
+/**
+ * §9.10.2 legacy: 予算後チケットから印を導出する。
+ *
  * - ◎: 本推奨チケットの軸（`horse_number`）のうち推奨額合計最大
  * - ○: 本推奨に含まれるが ◎ 以外
  * - △: 見送り時の参考券のみに含まれる
  */
-export function buildVanguardPredictionMarksByHorse(
+function buildLegacyVanguardPredictionMarksByHorse(
   prediction: LatestPredictionResponse,
 ): Map<number, VanguardPredictionMark> {
   const result = new Map<number, VanguardPredictionMark>();

@@ -566,6 +566,7 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
   - [x] **PR ①〜④ 実装**（デザイントークン / 共通コンポーネント / PRO 画面 / PLAY 画面）— ブランチ `feat/doctrine-P17-stage3b-visual-refresh` @ `4f28439`〜`9bbd07d`（2026-05-26）
   - [x] **試用中フォローアップ** — edge-to-edge 全幅（`(legacy)/layout.tsx` route group 分離）/ `RaceCardTable` 枠列+馬番列（枠列のみ枠色背景・PC/モバイル共通）— [frontend evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage3b_frontend_20260526.md) §2（2026-05-26）
   - [x] **UX フォローアップ第 2 弾** — PLAY 残額ヘッダ（`V2PlayBalanceBar`）/ `/play`・`/play/settings` 廃止 / 出馬表予想列 / レース一覧・詳細 UX — [frontend evidence §6](../../docs/analysis/evidence/doctrine_integration_P17_stage3b_frontend_20260526.md) / `webui-guide.md` §9.2.1a・§9.10.2（2026-05-26）
+  - [x] **出馬表 EV 印（予算執行前）** — API `entry_marks` + `mark_basis: pre_budget_ev_win` 導出、フロント `entry_marks` 優先表示、旧スナップショットは §9.10.2 フォールバック — [§9.10.3](../../docs/spec/webui-guide.md#9103-出馬表予想列--予算執行前-ev-印正本未実装) / [frontend evidence §7](../../docs/analysis/evidence/doctrine_integration_P17_stage3b_frontend_20260526.md)
   - [x] **要件書 v1.1 + webui-guide §9.8.8/§9.8.9 同期** — 実装記録 §15 / 枠色表示規範 / route group 分離（2026-05-26）
   - [ ] **`main` マージ** — PR レビュー + CI 通過後
   - [ ] **§13.5 AFTER スクショ手動撮影** — BEFORE 比較（ユーザー手動）
