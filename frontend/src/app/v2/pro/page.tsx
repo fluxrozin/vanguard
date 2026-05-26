@@ -50,6 +50,44 @@ function toBooleanField(
   return record[key] === true;
 }
 
+interface KpiTileProps {
+  label: string;
+  value: string;
+  hint?: string;
+}
+
+function KpiTile({ label, value, hint }: KpiTileProps) {
+  return (
+    <Card>
+      <CardHeader className="pb-2">
+        <CardDescription>{label}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <p className="text-vg-pro-primary font-mono text-3xl font-semibold tabular-nums">
+          {value}
+        </p>
+        {hint ? (
+          <p className="text-muted-foreground mt-1 text-xs">{hint}</p>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+}
+
+function formatRate(value: number | null | undefined): string {
+  if (value == null || !Number.isFinite(value)) {
+    return "—";
+  }
+  return `${(value * 100).toFixed(1)}%`;
+}
+
+function formatCount(value: number | null | undefined): string {
+  if (value == null || !Number.isFinite(value)) {
+    return "—";
+  }
+  return value.toLocaleString("ja-JP");
+}
+
 export default function V2ProDashboardPage() {
   const router = useRouter();
   const [progress, setProgress] = useState<WeeklyProgressSummary | null>(null);
@@ -173,9 +211,36 @@ export default function V2ProDashboardPage() {
         </Card>
       )}
 
-      <V2AutoHaltCard snapshot={autoHalt} />
+      {/* Stage 3b §5.2: 3 列 KPI グリッド (PC)。モバイルは縦積み */}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <KpiTile
+          label="累積 n_bets"
+          value={formatCount(progress?.cg1_cumulative_n_bets)}
+          hint={
+            progress?.cg1_target_n_bets != null
+              ? `目標 ${formatCount(progress.cg1_target_n_bets)}`
+              : undefined
+          }
+        />
+        <KpiTile
+          label="達成率 (CG-1)"
+          value={formatRate(progress?.cg1_progress_rate)}
+        />
+        <KpiTile
+          label="直近見送り率"
+          value={formatRate(progress?.latest_no_bet_rate)}
+          hint={
+            progress?.latest_rollback_status
+              ? `ロールバック: ${progress.latest_rollback_status}`
+              : undefined
+          }
+        />
+      </div>
 
-      <V2HitRateContextCard snapshot={hitRateContext} />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <V2AutoHaltCard snapshot={autoHalt} />
+        <V2HitRateContextCard snapshot={hitRateContext} />
+      </div>
 
       <Card>
         <CardHeader>
@@ -185,23 +250,8 @@ export default function V2ProDashboardPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
-          <p>
-            累積 n_bets: {progress?.cg1_cumulative_n_bets ?? "—"} /{" "}
-            {progress?.cg1_target_n_bets ?? "—"}
-          </p>
-          {progress?.cg1_progress_rate != null && (
-            <p>達成率: {(progress.cg1_progress_rate * 100).toFixed(1)}%</p>
-          )}
-          {progress?.latest_no_bet_rate != null && (
-            <p>
-              直近見送り率: {(progress.latest_no_bet_rate * 100).toFixed(1)}%
-            </p>
-          )}
-          {progress?.latest_rollback_status && (
-            <p>ロールバック状態: {progress.latest_rollback_status}</p>
-          )}
           {progress?.generated_at && (
-            <p className="text-muted-foreground text-xs">
+            <p className="text-muted-foreground font-mono text-xs tabular-nums">
               更新: {progress.generated_at}
             </p>
           )}
@@ -215,7 +265,10 @@ export default function V2ProDashboardPage() {
         <CardContent className="text-sm">
           {recentRow ? (
             <p>
-              {recentRow.week_label ?? "—"}: {recentRow.action ?? "—"}
+              <span className="font-mono tabular-nums">
+                {recentRow.week_label ?? "—"}
+              </span>
+              : {recentRow.action ?? "—"}
               {recentRow.reason ? `（${recentRow.reason}）` : ""}
             </p>
           ) : (
@@ -229,7 +282,7 @@ export default function V2ProDashboardPage() {
           <CardTitle>導線</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
-          <Button variant="default" size="sm" asChild>
+          <Button variant="pro" size="sm" asChild>
             <Link href="/v2/pro/races">レース一覧</Link>
           </Button>
           <Button variant="outline" size="sm" asChild>

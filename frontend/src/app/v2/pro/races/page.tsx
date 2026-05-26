@@ -20,6 +20,7 @@ export default function V2ProRacesPage() {
         title="レース一覧"
         description="予測したいレースを選ぶ。"
         sessionMode="pro"
+        vessel="pro"
         buildRaceHref={(raceId, date, courseCd) => {
           const p = new URLSearchParams({ date, course: courseCd });
           return `/v2/pro/race/${raceId}?${p.toString()}`;

@@ -6,9 +6,9 @@ import { isSameDay, parse, setHours, setMinutes } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { formatRaceDisplayName } from "@/lib/format-utils";
-import { raceNumberBadgeClassName } from "@/lib/race-number-badge";
 import type { RaceOperationalStatusItem, RaceSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { RaceNumberBadge } from "@/components/v2/race-number-badge";
 import { V2RaceOperationalStatusIcon } from "@/components/v2/v2-race-operational-status-icon";
 
 function raceStartLocal(raceDateYmd: string, startTime: string): Date | null {
@@ -36,6 +36,8 @@ interface V2RaceListProps {
   onCourseChange: (courseCd: string) => void;
   buildRaceHref: (raceId: string, date: string, courseCd: string) => string;
   operationalStatusByRaceId?: Record<string, RaceOperationalStatusItem>;
+  /** Stage 3b §5.2 / §5.3: 大 R バッジの色を切替 (PRO=ネイビー / PLAY=コーラル) */
+  vessel?: "pro" | "play";
 }
 
 export function V2RaceList({
@@ -45,6 +47,7 @@ export function V2RaceList({
   onCourseChange,
   buildRaceHref,
   operationalStatusByRaceId,
+  vessel = "pro",
 }: V2RaceListProps) {
   const grouped = useMemo(() => {
     return races.reduce<
@@ -129,75 +132,72 @@ export function V2RaceList({
         </div>
       </div>
 
-      <div className="py-4">
-        <div className="overflow-hidden rounded-lg border">
-          <Table>
-            <TableBody>
-              {sortedActiveRaces.map((race) => {
-                const hasGradeBadge = Boolean(race.grade?.trim());
-                const isNextRace = race.race_id === nextRaceId;
-                return (
-                  <TableRow
-                    key={race.race_id}
-                    className={cn(
-                      "border-b transition-colors",
-                      isNextRace
-                        ? "bg-amber-50/90 hover:bg-amber-100 dark:bg-amber-950/35 dark:hover:bg-amber-950/50"
-                        : hasGradeBadge
-                          ? "bg-yellow-50/95 hover:bg-yellow-100 dark:bg-yellow-950/30 dark:hover:bg-yellow-950/45"
-                          : "hover:bg-muted/50 data-[state=selected]:bg-muted",
-                    )}
-                  >
-                    <TableCell className="text-center">
-                      <div
-                        className={cn(
-                          "mx-auto",
-                          raceNumberBadgeClassName(
-                            isNextRace,
-                            race.data_division,
-                          ),
+      {/*
+       * Stage 3b §5.2 / §3.3.3: モバイル時 edge-to-edge + border-b 区切り、
+       * PC 時は max-width 内で角丸 + border のテーブル。
+       */}
+      <div className="-mx-4 overflow-hidden border-y md:mx-0 md:my-4 md:rounded-lg md:border">
+        <Table>
+          <TableBody>
+            {sortedActiveRaces.map((race) => {
+              const hasGradeBadge = Boolean(race.grade?.trim());
+              const isNextRace = race.race_id === nextRaceId;
+              return (
+                <TableRow
+                  key={race.race_id}
+                  className={cn(
+                    "border-b transition-colors",
+                    isNextRace
+                      ? "bg-amber-50/90 hover:bg-amber-100"
+                      : hasGradeBadge
+                        ? "bg-yellow-50/95 hover:bg-yellow-100"
+                        : "hover:bg-muted/50 data-[state=selected]:bg-muted",
+                  )}
+                >
+                  <TableCell className="w-16 px-3 text-center">
+                    <RaceNumberBadge
+                      vessel={vessel}
+                      size="lg"
+                      label={race.race_number}
+                      className="mx-auto"
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Link
+                      href={buildRaceHref(race.race_id, date, activeCourseCd)}
+                      className="block space-y-1"
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold md:text-base">
+                          {formatRaceDisplayName(race)}
+                        </span>
+                        {hasGradeBadge && (
+                          <Badge
+                            className={
+                              gradeColors[race.grade.trim()] ??
+                              "bg-gray-500 text-white"
+                            }
+                          >
+                            {race.grade.trim()}
+                          </Badge>
                         )}
-                      >
-                        {race.race_number}R
                       </div>
-                    </TableCell>
-                    <TableCell>
-                      <Link
-                        href={buildRaceHref(race.race_id, date, activeCourseCd)}
-                        className="block space-y-1"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="font-medium">
-                            {formatRaceDisplayName(race)}
-                          </span>
-                          {hasGradeBadge && (
-                            <Badge
-                              className={
-                                gradeColors[race.grade.trim()] ??
-                                "bg-gray-500 text-white"
-                              }
-                            >
-                              {race.grade.trim()}
-                            </Badge>
-                          )}
-                        </div>
-                        <p className="text-muted-foreground text-xs">
-                          {race.start_time} 発走 / {race.track_type}
-                          {race.distance}m / {race.starter_count}頭
-                        </p>
-                      </Link>
-                    </TableCell>
-                    <TableCell className="w-12 text-center">
-                      <V2RaceOperationalStatusIcon
-                        status={operationalStatusByRaceId?.[race.race_id]}
-                      />
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
+                      <p className="text-muted-foreground font-mono text-xs tabular-nums">
+                        {race.start_time} 発走 / {race.track_type}
+                        {race.distance}m / {race.starter_count}頭
+                      </p>
+                    </Link>
+                  </TableCell>
+                  <TableCell className="w-12 px-3 text-center">
+                    <V2RaceOperationalStatusIcon
+                      status={operationalStatusByRaceId?.[race.race_id]}
+                    />
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
       </div>
     </div>
   );

@@ -50,6 +50,8 @@ interface V2RaceListPageProps {
   headerExtra?: ReactNode;
   sessionMode?: "pro" | "play";
   playSessionId?: string;
+  /** Stage 3b §5.2 / §5.3: vessel で R バッジ色を切替 (省略時は sessionMode に追従) */
+  vessel?: "pro" | "play";
 }
 
 function V2RaceListPageContent({
@@ -59,7 +61,9 @@ function V2RaceListPageContent({
   headerExtra,
   sessionMode = "pro",
   playSessionId,
+  vessel,
 }: V2RaceListPageProps) {
+  const resolvedVessel = vessel ?? sessionMode;
   const searchParams = useSearchParams();
   const [date, setDate] = useState<Date>(() =>
     parseInitialDateFromParams(searchParams),
@@ -210,6 +214,7 @@ function V2RaceListPageContent({
             onCourseChange={setSelectedCourseCd}
             buildRaceHref={buildRaceHref}
             operationalStatusByRaceId={operationalStatusByRaceId}
+            vessel={resolvedVessel}
           />
         )}
       </div>

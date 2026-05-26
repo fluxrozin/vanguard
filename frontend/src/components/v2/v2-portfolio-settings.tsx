@@ -195,22 +195,23 @@ function CurrentBudgetSummary({
   }
   return (
     <div className="space-y-3 text-sm">
+      {/* Stage 3b §5.2: プレビュー必須 3 項目を text-3xl + font-mono tabular-nums で強調 */}
       <dl className="grid gap-2 sm:grid-cols-3">
         <div className="rounded-md border p-3">
           <dt className="text-muted-foreground text-xs">総資金</dt>
-          <dd className="mt-1 font-medium tabular-nums">
+          <dd className="text-vg-pro-primary mt-1 font-mono text-3xl font-semibold tabular-nums">
             {formatYenPlain(budget.kelly_bankroll_jpy)}
           </dd>
         </div>
         <div className="rounded-md border p-3">
           <dt className="text-muted-foreground text-xs">1 レース上限</dt>
-          <dd className="mt-1 font-medium tabular-nums">
+          <dd className="text-vg-pro-primary mt-1 font-mono text-3xl font-semibold tabular-nums">
             {formatYenPlain(budget.max_bet_per_race_jpy)}
           </dd>
         </div>
         <div className="rounded-md border p-3">
           <dt className="text-muted-foreground text-xs">1 日上限</dt>
-          <dd className="mt-1 font-medium tabular-nums">
+          <dd className="text-vg-pro-primary mt-1 font-mono text-3xl font-semibold tabular-nums">
             {formatYenPlain(budget.max_bet_per_day_jpy)}
           </dd>
         </div>
@@ -660,7 +661,8 @@ export function V2PortfolioSettings() {
       )}
 
       <AlertDialog open={commitOpen} onOpenChange={setCommitOpen}>
-        <AlertDialogContent>
+        {/* Stage 3b §5.2: 確定ダイアログを rounded-2xl + shadow-lg で強調 */}
+        <AlertDialogContent className="rounded-2xl shadow-lg">
           <AlertDialogHeader>
             <AlertDialogTitle>変更の確定</AlertDialogTitle>
             <AlertDialogDescription>
