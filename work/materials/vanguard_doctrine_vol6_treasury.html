@@ -1577,6 +1577,124 @@
             遊びモードを<strong>「制約を緩めた本格モード」として実装してはならない</strong>。緩めた実装は長期統計を壊し、採用ゲートの信頼性を毀損する。器を分離し、ガードレールを持たない代わりに統計にも残さない。この対称性が遊びモードの設計契約である。
           </p>
         </div>
+
+        <h3 class="sub-h">
+          モード × 戦術プリセットの直交性<em
+            >Vessel × Bundle, Orthogonal but Constrained</em
+          >
+        </h3>
+
+        <p class="prose">
+          本格モード／遊びモードは<strong>器</strong>（Vol.VI
+          §06）、戦術プリセット（保守・標準・分散・積極）は<strong>束</strong>（Vol.III
+          §07）である。両者は原則として<strong>直交</strong>するが、思想整合性のため<strong
+            >遊びモード × 積極プリセットの組合せは禁止</strong
+          >する。これは Vol.IV §07 の心理規律
+          ─「裁量介入したくなる心理を構造的に防ぐ」─
+          を、器と束の組合せ層に下ろした条文である。
+        </p>
+
+        <h3 class="sub-h">
+          プリセット可用性マトリクス<em>Availability Matrix</em>
+        </h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 28%">プリセット</th>
+              <th style="width: 28%">📊 本格モード</th>
+              <th>🎯 遊びモード</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>標準</strong>（戦術なし）</td>
+              <td>
+                <span class="pill pill-keep">利用可</span> システム推奨そのまま
+              </td>
+              <td><span class="pill pill-keep">利用可</span> 既定値</td>
+            </tr>
+            <tr>
+              <td><strong>保守</strong></td>
+              <td><span class="pill pill-keep">利用可</span></td>
+              <td><span class="pill pill-keep">利用可（推奨）</span></td>
+            </tr>
+            <tr>
+              <td><strong>分散</strong></td>
+              <td><span class="pill pill-keep">利用可</span></td>
+              <td><span class="pill pill-keep">利用可</span></td>
+            </tr>
+            <tr>
+              <td><strong>積極</strong></td>
+              <td><span class="pill pill-keep">利用可</span></td>
+              <td>
+                <span class="pill pill-reject">非表示</span>
+                遊びモードの趣旨と不整合
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">
+          積極を遊びモードで非表示にする理由<em
+            >Why Aggressive Is Hidden in Play</em
+          >
+        </h3>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">REASON 01</div>
+            <div class="card-title">的中率の心理的下限を割る</div>
+            <p class="card-body">
+              積極プリセットの的中率帯は Vol.IV §07 の<strong
+                >心理的下限 15% に到達する／割る</strong
+              >水準である。<strong>ガードレールを持たない遊びモード</strong>でこの帯域を許容すると、連敗時に資金を一気に焼き切る確率が跳ね上がる。「気軽に楽しむ」器に積極の
+              σ を載せるのは、器の設計契約と矛盾する。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">REASON 02</div>
+            <div class="card-title">統計に残らないことのリスク</div>
+            <p class="card-body">
+              遊びモードは<strong>本格モード統計に混入しない</strong>（§06）。積極プリセットの低的中率・高分散は長期評価でのみ意味を持つが、遊びモードは長期評価対象外。「<strong
+                >記録に残らない場で σ を引き受ける</strong
+              >」のは、心理規律の三装置（Vol.IV
+              §07）のうち「裁量枠の隔離」と<strong>逆方向</strong>に作用する設計となる。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">REASON 03</div>
+            <div class="card-title">遊びモードの「意図」との不整合</div>
+            <p class="card-body">
+              Vol.VI §08
+              で論じる<strong>セッション開始時の意図宣言</strong>では、遊びモードは「<strong>気軽に楽しむ</strong>」を選び取る器である。積極は「<strong>期待値を最大化する</strong>」を選ぶ束
+              ─
+              宣言した意図と提示する束が論理的に衝突する。器と束の意図整合は資金編が保証する。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">REASON 04</div>
+            <div class="card-title">UI 上は完全に非表示にする</div>
+            <p class="card-body">
+              「グレーアウトして選択不可」ではなく<strong>選択肢そのものを表示しない</strong>。Vol.V
+              §06-a Operator UX Doctrine
+              の「操作の重みは結果の重みに比例させる」原則に従い、<strong>選べないものは見せない</strong>。間違った文脈で誘惑を残さないことが
+              UI 規律である。
+            </p>
+          </div>
+        </div>
+
+        <div class="callout gold">
+          <div class="callout-label">CONTRACT</div>
+          <p class="callout-body">
+            器（モード）と束（プリセット）は原則直交だが、<strong>器の設計契約に違反する組合せは束の側を非表示にして閉じる</strong>。これは
+            Vol.III §07
+            で定めた「プリセットは制約条件の束」という性格の必然的な帰結である。<strong
+              >遊びモード ×
+              積極の禁止は、ユーザーの自由の制限ではなく、器の整合性の保護</strong
+            >である。本格モードでは積極を含む全プリセットが利用可能であり、選択の自由は本格モードの側で完全に担保される。
+          </p>
+        </div>
       </section>
 
       <section id="play-flow">
@@ -1813,12 +1931,58 @@
           </div>
         </div>
 
+        <h3 class="sub-h">
+          戦術プリセット切り替えの同型規律<em
+            >Preset Switching, Same Discipline</em
+          >
+        </h3>
+
+        <p class="prose">
+          器（モード）の切り替え規律はそのまま<strong>束（戦術プリセット）の切り替え規律</strong>に転写される。Vol.III
+          §07
+          で定めたプリセット切り替えタイミング表は、本節のモード切り替え規律と同型である。<strong>セッション開始時の意図宣言を、器・束を一括して行う</strong>ことが、資金編の
+          UX 規律として整合する形である。
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 30%">切り替え対象</th>
+              <th style="width: 28%">推奨タイミング</th>
+              <th>禁止タイミング</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>モード</strong>（本格 ／ 遊び）</td>
+              <td>セッション開始時のみ</td>
+              <td>レース中・日中途中</td>
+            </tr>
+            <tr>
+              <td>
+                <strong>戦術プリセット</strong>（保守 ／ 標準 ／ 分散 ／ 積極）
+              </td>
+              <td>セッション開始時／週の区切り</td>
+              <td>レース中・日中途中</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout gap">
+          <div class="callout-label">SESSION DECLARATION ENRICHED</div>
+          <p class="callout-body">
+            セッション開始時の宣言フローは、本節までで定めた「モードの宣言」に加えて<strong>「戦術プリセットの宣言」</strong>を直列に挟む。<strong>遊びモードを選んだ瞬間に、プリセット候補から積極が消える</strong>（Vol.VI
+            §06
+            のマトリクス）。器と束の整合は、宣言フローの並びそのものに織り込む。
+          </p>
+        </div>
+
         <div class="callout">
           <div class="callout-label">CORE</div>
           <p class="callout-body">
             切り替えは<strong>セッション開始時に一度だけ</strong>。その日の意図を最初に宣言させることで、感情的な途中切り替えを構造的に防ぐ。切り替えボタンはヘッダーに常時露出させない。これは
             Vol.V §06-a Operator UX Doctrine
-            の「<strong>操作の重みは結果の重みに比例させる</strong>」原則を、モード切り替えに適用した条文である。
+            の「<strong>操作の重みは結果の重みに比例させる</strong>」原則を、モード切り替え・プリセット切り替えの両方に適用した条文である。
           </p>
         </div>
 

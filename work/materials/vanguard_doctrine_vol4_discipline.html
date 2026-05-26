@@ -2156,6 +2156,258 @@
           </li>
         </ul>
 
+        <h3 class="sub-h">
+          ベテランの「見送り」とユーザーの「裁量スキップ」<em
+            >Two Acts That Look the Same, Diverge in Structure</em
+          >
+        </h3>
+
+        <p class="prose">
+          ベテランは予測したレースでも見送ることがある。一方で Vanguard
+          はユーザーの裁量スキップを原則禁ずる ─
+          一見矛盾するが、構造を見れば矛盾していない。<strong>両者は表層が同じで、内部構造が真逆</strong>である。
+        </p>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">SURFACE / 同じ動作</div>
+            <div class="card-title">ベテランの「見送り」</div>
+            <div class="card-body">
+              オッズの直前変動、騎手交代、馬場急変、ガードレール発火 ─
+              いずれも<strong>「自分の中のシステム」が見送りを出力した</strong>状態。これは見送りの形をした<strong>システムの内部判定</strong>であり、Vanguard
+              の NO_BET と同質の決定である。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">SURFACE / 同じ動作</div>
+            <div class="card-title">ユーザーの「裁量スキップ」</div>
+            <div class="card-body">
+              「なんとなく嫌な予感」「今日は調子が悪い」「もう連敗したくない」 ─
+              これらは<strong>システムの外側から判断を否定する</strong>行為である。バックテストと実運用が乖離し、長期評価が機能しなくなる。同じ「買わない」でも、構造的には別物。
+            </div>
+          </div>
+        </div>
+
+        <div class="callout gold">
+          <div class="callout-label">DOCTRINE</div>
+          <div class="callout-body">
+            ベテランの「見送り」は<strong>システムの出力</strong>である。ユーザーの「裁量スキップ」は<strong>システムの否定</strong>である。両者の境界は「見送り判定がシステムの内側で行われたか、外側で行われたか」の一点である。<br /><br />
+            したがって正しい設計の方向は「裁量スキップを禁止する」ことではなく、<strong>ベテランが見送る理由をすべてシステムに内包する</strong>ことである。オッズ直前変動・騎手変更・馬場悪化等を入力として取り込めていれば、ユーザーが裁量でスキップする必要はそもそも生まれない。<strong>裁量スキップが頻発するなら、それは規律の欠如ではなく、システムが取りこぼしている情報がある設計上の未完成サイン</strong>である。
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          スキップ三分類と対処<em>The Taxonomy of Skipping</em>
+        </h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 36%">スキップの種類</th>
+              <th style="width: 16%">評価</th>
+              <th>対処</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>感情・直感による見送り</td>
+              <td><span class="pill pill-gap">不可</span></td>
+              <td>
+                記録を義務化し、OVERRIDE_LOSS
+                として可視化する。コストを設計に取り込む。
+              </td>
+            </tr>
+            <tr>
+              <td>直前情報の変化による見送り</td>
+              <td><span class="pill pill-partial">条件付</span></td>
+              <td>
+                理由を構造化記録（オッズ
+                shift／騎手変更／馬場急変等）し、システムの入力チャネルへフィードバック。長期的に
+                Decision 層が吸収する。
+              </td>
+            </tr>
+            <tr>
+              <td>ガードレール発火による見送り</td>
+              <td><span class="pill pill-ok">正常</span></td>
+              <td>Vol.IV §03 NO_BET 規律の正常動作。記録するが対処は不要。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">
+          連敗時の規律破綻メカニズム<em
+            >The Four-Step Erosion During Drawdown</em
+          >
+        </h3>
+
+        <p class="prose">
+          的中率が構造的に低いシステムでは、確率的に連敗が発生する。これはシステムの異常ではない
+          ─
+          にもかかわらず、人間の脳は連敗を「ランダムな確率変動」として受容できず、<strong>システムの欠陥または自分の直感の優位性</strong>として解釈する。これが裁量介入衝動の発生源である。<strong>この心理を「規律の欠如」として運用者に押し付けるだけでは、設計として不完全</strong>である。
+        </p>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">STEP 01 ／ トリガー</div>
+            <div class="card-title">連続で外れる</div>
+            <div class="card-body">
+              的中率の低いプリセット（Vol.III §07
+              積極）では確率的に必然。<strong>異常ではない</strong>が、ユーザーは異常と感じる。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">STEP 02 ／ 心理反応</div>
+            <div class="card-title">
+              「システムがおかしい」「自分の方が正しい」
+            </div>
+            <div class="card-body">
+              連敗をランダムな確率変動ではなく<strong>システムの欠陥または自分の直感の優位性</strong>として解釈する。最も発火しやすい誤帰属である。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">STEP 03 ／ 行動</div>
+            <div class="card-title">裁量スキップ・追加賭け・離脱</div>
+            <div class="card-body">
+              実運用がバックテストから乖離し、システム評価が不能になる。長期期待値を回収できないまま運用が終わる。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">STEP 04 ／ 設計の方向</div>
+            <div class="card-title">心理をシステムが吸収する</div>
+            <div class="card-body">
+              禁止ではなく、<strong>不安・不満をシステムの外に漏らさない設計</strong>へ転換する。ユーザーをシステムに留めるための明示的装置を組み込む。
+            </div>
+          </div>
+        </div>
+
+        <div class="callout gold">
+          <div class="callout-label">CORE</div>
+          <div class="callout-body">
+            「<strong>裁量介入を防ぐ仕組みを作る</strong>」から「<strong>裁量介入したくなる心理をシステムが吸収する</strong>」へ。これは心理規律の設計思想を一段引き上げる転換である。装置が「待たせる」のと同じ責任構造で、装置が「不安を引き受ける」べきである。
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          心理吸収の三装置<em>Three Mechanisms That Absorb the Urge</em>
+        </h3>
+
+        <p class="prose">
+          ユーザー心理を制度的に吸収するための装置を三つ定める。これらは Vol.III
+          §07 の戦術プリセット選択、Vol.VI §06
+          のモード選択と並ぶ、<strong>心理規律を装置に置き換える運用層</strong>である。
+        </p>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-label">MECHANISM 01</div>
+            <div class="card-title">的中率を文脈付きで表示する</div>
+            <div class="card-body">
+              数字だけ見せると不安を増幅する。<strong>期待レンジ・バックテスト平均と並べて「正常範囲内」を伝える</strong>。<br /><br />
+              悪例: 「今週の的中率 22%」<br />
+              良例: 「22%（期待レンジ 18–28%・BT 平均 23%）→ 正常」<br /><br />
+              実装上は、週次レポートの的中率指標に必ず<strong>期待レンジ帯と平均値を併記</strong>する。単独数値を出さない。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">MECHANISM 02</div>
+            <div class="card-title">最大連敗・最長低迷期間を事前開示</div>
+            <div class="card-body">
+              プリセット選択時・初回セットアップ時に「<strong
+                >このプリセットは最大 N 連敗・最長 W 週の低迷期がある</strong
+              >」を明示する。<br /><br />
+              「想定外の苦しさ」が「<strong>想定内の苦しさ</strong>」になるだけで心理的耐久性は大きく変わる。バックテスト由来の最大連敗・最大ドローダウン期間を、戦術プリセットごとに事前提示する。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">MECHANISM 03</div>
+            <div class="card-title">裁量枠を隔離して許容する</div>
+            <div class="card-body">
+              禁止ではなく、<strong>週次で総資金の 1% 以内の裁量枠</strong
+              >を別管理で許容する。Vol.VI
+              の本格モード統計には混入させない（遊びモードと同じ器の分離）。<br /><br />
+              システムとの成績比較を可視化することで、<strong>ユーザー自身が裁量介入の無意味さを学習</strong>する。三装置の中でもっとも逆説的だが、長期的に最も効く設計である。
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          的中率は制約条件、目的関数ではない<em
+            >Hit Rate as a Constraint, Not an Objective</em
+          >
+        </h3>
+
+        <p class="prose">
+          的中率を上げることは、回収率向上に直結しない。にもかかわらず的中率をある程度重視すべき理由は、回収率の最適化ではなく<strong>ユーザーの心理的継続性の担保</strong>である。<strong>目的関数と制約条件の取り違え</strong>が、設計を歪める最大要因となる。
+        </p>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">× 目的関数として置くと</div>
+            <div class="card-title">回収率との衝突</div>
+            <div class="card-body">
+              的中率最大化を目指すと低オッズ券種に偏り、結果として<strong>回収率が下がる</strong>。期待値の観点から非合理である。North
+              Star 構造（Vol.II）と整合しない。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">✓ 制約条件として置くと</div>
+            <div class="card-title">回収率最大化の範囲を守れる</div>
+            <div class="card-body">
+              <code>hit_rate ≥ X%</code>
+              を<strong>下限制約</strong>にして、その範囲で<strong>回収率を最大化</strong>する。Vanguard
+              の North Star 構造と整合し、プリセットごとに X
+              を変える設計が自然になる。
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">単勝換算の的中率参考帯<em>Reference Bands</em></h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 36%">参考帯</th>
+              <th style="width: 18%">単勝換算</th>
+              <th>位置づけ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ランダム（情報なし）</td>
+              <td class="mono center">〜8%</td>
+              <td>下限ノイズ帯。これより低いと優位性が無い。</td>
+            </tr>
+            <tr>
+              <td><strong>心理的下限</strong></td>
+              <td class="mono center">15%</td>
+              <td>これを下回ると裁量介入衝動が制御困難になる目安。</td>
+            </tr>
+            <tr>
+              <td>本格モード × 標準／積極の目標</td>
+              <td class="mono center">18–25%</td>
+              <td>EV ベースで運用する場合の到達目標帯。</td>
+            </tr>
+            <tr>
+              <td>遊びモード／保守プリセットの目標</td>
+              <td class="mono center">25–35%</td>
+              <td>心理継続性を優先する束。期待回収率は本格より低くてよい。</td>
+            </tr>
+            <tr>
+              <td>複勝換算（参考）</td>
+              <td class="mono center">35–45%</td>
+              <td>保守プリセットの主力券種で実効的に観測される帯域。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <div class="callout-label">PRESET INTERLOCK</div>
+          <p class="callout-body">
+            遊びモードと保守プリセットは<strong>的中率の下限制約を厳しくする代わりに、期待回収率は本格・標準より低くなることを許容する</strong>。モード（Vol.VI）と戦術プリセット（Vol.III
+            §07）の組み合わせで<strong>制約条件の閾値が決まる</strong>のが、規律編が想定する整合的な設計である。
+          </p>
+        </div>
+
         <h3 class="sub-h">四半期合議の文化<em>Quarterly Council</em></h3>
         <p class="prose">
           心理規律の最大の支柱は、<strong>四半期ごとの合議</strong>である。個人で判断しない、合議で動く文化を育てる。合議のアジェンダ:
@@ -2166,6 +2418,14 @@
           <li>NO_BET 比率と「待ち」の妥当性。</li>
           <li>SHAP の方向変動と特徴量の継続採用判断。</li>
           <li>OVERRIDE_LOSS / DISCIPLINE_LOSS の事例レビュー。</li>
+          <li>
+            <strong>的中率の期待レンジ更新</strong
+            >（プリセット別・モード別の心理的下限の見直し）。
+          </li>
+          <li>
+            <strong>裁量枠の運用ログレビュー</strong
+            >（システム比較成績の確認、隔離設計の継続妥当性）。
+          </li>
           <li>新規思想提案・思想撤回提案の議論。</li>
         </ul>
 

@@ -1884,9 +1884,323 @@ def hard_filter_negative_selection(horse_features) -> bool:
         </div>
       </section>
 
-      <section id="coda">
+      <section id="tactical-presets">
         <div class="section-frame">
           <span class="sec-no">§ 07</span>
+          <span class="sec-tag">TACTICAL PRESETS</span>
+        </div>
+        <h2 class="section-title">
+          戦術プリセット<em>Constraint Bundles, Not Free Parameters</em>
+        </h2>
+
+        <p class="lead">
+          手段編の最後に、§01–§06
+          で展開した八券種・四段論法・レース別テンプレを、ユーザーが実際に選び取る形に束ねる装置を残す。<strong>戦術プリセットは「保守・標準・分散・積極」の四束</strong>であり、その実体は<strong>制約条件のセット</strong>である。ユーザーにパラメータを直接触らせる代わりに、思想として整合する制約条件の組み合わせから一つを選ばせる。UI
+          の簡潔さと設計の堅牢さを同時に守るための束ね方を、本節で定義する。
+        </p>
+
+        <h3 class="sub-h">
+          プリセットの正体<em>What a Preset Actually Is</em>
+        </h3>
+
+        <p class="prose">
+          戦術プリセットは「戦略の切り替え」ではない。Vanguard
+          の戦略レベル（全体最適・EV
+          ゲート・MILP・ガードレール）は<strong>全プリセットを通じて単一</strong>である。プリセットが触るのは、<strong>戦術レベルのパラメータ束</strong>─
+          軸馬数・馬の性質・主力券種・レース予算上限比率・的中率制約 ─
+          のみである。エンジンは共通、束ねる紐が違う。これは Vol.VI §06
+          の本格モードと遊びモード（器は違うがエンジンは共通）と同じ責任分離の原則を、戦術側に下ろした構造である。
+        </p>
+
+        <div class="callout gap">
+          <div class="callout-label">不変要素 — 全プリセット共通</div>
+          <p class="callout-body">
+            次の四項目は全プリセットで<strong>変更不可</strong>である。これらを触れる形にした瞬間に全体最適の根幹が崩れ、プリセットの組み合わせがエッジを溶かす自由パラメータに堕ちる。<br /><br />
+            ① <strong>EV ゲート（期待値フィルター）</strong> ─ Vol.IV §02-b
+            の参加選別ロジック。<br />
+            ② <strong>ケリー計算（¼ Kelly）</strong> ─ Vol.IV §01・Vol.VI §03
+            のステーク決定。<br />
+            ③ <strong>ガードレール発火条件</strong> ─ Vol.IV §02・Vol.VI §05
+            の停止規律。<br />
+            ④ <strong>タイムトラベル防止（Layer1 純粋契約）</strong> ─ Vol.II
+            §00 の禁止列。<br /><br />
+            これらは<strong>戦術プリセットの外側にある戦略の最低境界</strong>であり、合議でしか動かせない。
+          </p>
+        </div>
+
+        <h3 class="sub-h">プリセットが触る要素<em>The Variable Surface</em></h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 22%">変更する要素</th>
+              <th>保守</th>
+              <th>標準</th>
+              <th>分散</th>
+              <th>積極</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>レース予算（上限比率）</strong></td>
+              <td>標準の 50–70%</td>
+              <td>システム推奨</td>
+              <td>標準と同じ</td>
+              <td>標準と同じ</td>
+            </tr>
+            <tr>
+              <td><strong>軸馬の数</strong></td>
+              <td>EV 上位 1 頭</td>
+              <td>EV 上位 1–2 頭</td>
+              <td>EV 上位 3–4 頭</td>
+              <td>EV 上位 1 頭</td>
+            </tr>
+            <tr>
+              <td><strong>馬の性質</strong></td>
+              <td>本命寄り</td>
+              <td>EV ベース</td>
+              <td>問わない</td>
+              <td>高オッズ寄り（EV 判断の結果）</td>
+            </tr>
+            <tr>
+              <td><strong>主な券種</strong></td>
+              <td>複勝・ワイド</td>
+              <td>主軸 0.7 ／ 非主軸 0.3</td>
+              <td>ワイド・三連複</td>
+              <td>単勝・馬単</td>
+            </tr>
+            <tr>
+              <td><strong>的中率の制約</strong></td>
+              <td>厳しい（高）</td>
+              <td>標準</td>
+              <td>やや厳しい（高）</td>
+              <td>緩い（低）</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">
+          三プリセットの軸<em>The Three Axes of Differentiation</em>
+        </h3>
+
+        <p class="prose">
+          「標準」はシステム推奨のままであり戦術選択ではない。実質的な選択肢は<strong>保守・分散・積極の三プリセット</strong>である。三者は目的関数で差別化される
+          ─
+          当初の素朴な定義では保守と分散が「的中率重視」で被り、積極の「穴馬指定」が
+          EV ゲートと衝突していた。整理し直す。
+        </p>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-label">PRESET 01 ／ CONSERVATIVE</div>
+            <div class="card-title">保守</div>
+            <div class="card-subtitle">目的：ドローダウン最小化</div>
+            <div class="card-body">
+              <strong>軸馬</strong>: EV 上位 1 頭に絞る。<br />
+              <strong>馬の性質</strong>: 本命寄り（Zone A 中心）。<br />
+              <strong>主力券種</strong>: 複勝・ワイド中心。<br />
+              <strong>レース予算</strong>: 標準の 50–70% に縮小。<br />
+              <strong>1 点あたり</strong>: 大（点数少）。<br />
+              <strong>的中率</strong>: 中〜高、当たり回収は中。<br /><br />
+              <strong>適合</strong>:
+              「長く続けたい」「連敗が怖い」「はじめての人」。心理的継続性を最優先する束。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">PRESET 02 ／ SPREAD</div>
+            <div class="card-title">分散</div>
+            <div class="card-subtitle">目的：的中頻度最大化</div>
+            <div class="card-body">
+              <strong>軸馬</strong>: EV 上位 3–4 頭をカバー。<br />
+              <strong>馬の性質</strong>: 問わない（EV で選ぶ）。<br />
+              <strong>主力券種</strong>: ワイド・三連複。<br />
+              <strong>レース予算</strong>: 標準と同じ。<br />
+              <strong>1 点あたり</strong>: 小（点数多）。<br />
+              <strong>的中率</strong>: 高、当たり回収は中低。<br /><br />
+              <strong>適合</strong>:
+              「よく当てたい」「当たり続ける体験を重視」「レースを楽しみたい」。Zone
+              B 中位 × ワイド・三連複の組合せで頻度を稼ぐ束。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">PRESET 03 ／ AGGRESSIVE</div>
+            <div class="card-title">積極</div>
+            <div class="card-subtitle">目的：期待値最大化</div>
+            <div class="card-body">
+              <strong>軸馬</strong>: EV 上位 1 頭に集中。<br />
+              <strong>馬の性質</strong>: 高オッズ寄り（EV 判断の結果）。<br />
+              <strong>主力券種</strong>: 単勝・馬単中心。<br />
+              <strong>レース予算</strong>: 標準と同じ。<br />
+              <strong>1 点あたり</strong>: 大（点数少）。<br />
+              <strong>的中率</strong>: 低、当たり回収は高。<br /><br />
+              <strong>適合</strong>:
+              「期待値を最大化したい」「連敗に耐えられる」「モデルを信頼している」。σ
+              を引き受けて α を狙う束。
+            </div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <div class="callout-label">積極プリセットの規律</div>
+          <p class="callout-body">
+            積極プリセットの「高オッズ寄り」は<strong>ユーザーが穴馬を指定する</strong>ことではなく、<strong
+              >システムの EV 判断の結果として高オッズ馬が選ばれる</strong
+            >ことを意味する。EV
+            ゲートを通過しない馬は、積極プリセットでも採用しない。<strong
+              >積極は「穴党モード」ではなく、「EV ベースで Zone B 下位〜Zone C
+              を許容する束」</strong
+            >である。Zone Doctrine（Vol.II
+            §02）の階層化を、戦術選択の側から尊重する条文である。
+          </p>
+        </div>
+
+        <h3 class="sub-h">
+          トレードオフ表<em>What You Gain, What You Give Up</em>
+        </h3>
+
+        <p class="prose">
+          ユーザーが三プリセットを選ぶ際の判断軸は「<strong>何が良いか</strong>」ではなく「<strong>何を優先するか</strong>」である。次表は得失を一覧化する。
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 18%">指標</th>
+              <th style="width: 27%">保守</th>
+              <th style="width: 27%">分散</th>
+              <th>積極</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>的中率</strong></td>
+              <td class="mono center">中〜高</td>
+              <td class="mono center">高</td>
+              <td class="mono center">低</td>
+            </tr>
+            <tr>
+              <td><strong>最大回収</strong></td>
+              <td class="mono center">中</td>
+              <td class="mono center">中低</td>
+              <td class="mono center">高</td>
+            </tr>
+            <tr>
+              <td><strong>ドローダウン耐性</strong></td>
+              <td class="mono center">高</td>
+              <td class="mono center">中</td>
+              <td class="mono center">低</td>
+            </tr>
+            <tr>
+              <td><strong>継続しやすさ</strong></td>
+              <td class="mono center">高</td>
+              <td class="mono center">中〜高</td>
+              <td class="mono center">低</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">
+          プリセットと既存ドクトリンの結節点<em
+            >How Presets Bind to the Existing Doctrine</em
+          >
+        </h3>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">BIND 01 ／ Vol.II</div>
+            <div class="card-title">Zone Doctrine との対応</div>
+            <p class="card-body">
+              保守は Zone A 中心、分散は Zone B 中位を厚く、積極は Zone B
+              下位〜Zone C を許容。プリセットは<strong
+                >Zone 配分の重み付けプロファイル</strong
+              >である。Zone そのものを書き換えるものではない。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">BIND 02 ／ Vol.IV</div>
+            <div class="card-title">心理規律との対応</div>
+            <p class="card-body">
+              プリセット選択は、Vol.IV §07
+              で論じる<strong>ユーザーの心理的継続性</strong>を制約として扱う仕組みである。的中率の心理的下限がプリセットごとに違うため、選択は「裁量介入したくなる心理」を構造的に吸収する装置でもある。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">BIND 03 ／ Vol.VI</div>
+            <div class="card-title">モード × プリセットの直交性</div>
+            <p class="card-body">
+              本格モード／遊びモードは「器」、戦術プリセットは「束」。両者は直交するが、<strong>遊びモードでは積極プリセットを非表示にする</strong>（Vol.VI
+              §06）。器と束の組み合わせ規律は資金編で扱う。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">BIND 04 ／ Vol.V</div>
+            <div class="card-title">Operator UX Doctrine との整合</div>
+            <p class="card-body">
+              プリセットは Vol.V §06-a
+              で述べた<strong>「戦術の見た目で操作させ、戦略はシステムが保持する」</strong>の運用形である。ユーザーが触るのは束の選択だけ、その背後の制約構造は固定である。
+            </p>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          切り替えの規律<em>The Discipline of Switching</em>
+        </h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 30%">切り替えタイミング</th>
+              <th style="width: 18%">判定</th>
+              <th>理由</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>レース中</td>
+              <td><span class="pill pill-school-ana">不可</span></td>
+              <td>
+                結果を見てから戦術を変えることになる。事後選択は思想の否定。
+              </td>
+            </tr>
+            <tr>
+              <td>日中途中</td>
+              <td><span class="pill pill-school-ana">不可</span></td>
+              <td>当日の統計が汚染される。Walk-forward 評価の単位を壊す。</td>
+            </tr>
+            <tr>
+              <td><strong>セッション開始時</strong></td>
+              <td><span class="pill pill-school-honmei">推奨</span></td>
+              <td>
+                その日の意図を宣言させる。Vol.VI §08 の宣言 UX と同じ思想。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>週の区切り</strong></td>
+              <td><span class="pill pill-school-honmei">推奨</span></td>
+              <td>
+                バックテストとの比較単位に合致する。プリセット別 ROI
+                を評価可能。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >A preset is not a parameter to tune; it is a constraint bundle to
+              declare.</em
+            ><br />
+            プリセットとは調整すべきパラメータではない。
+            宣言すべき制約条件の束である。
+          </p>
+          <p class="epigraph-attr">— 戦術プリセットの本質</p>
+        </div>
+      </section>
+
+      <section id="coda">
+        <div class="section-frame">
+          <span class="sec-no">§ 08</span>
           <span class="sec-tag">CODA — VOLUME THREE</span>
         </div>
         <h2 class="section-title">
@@ -1896,7 +2210,7 @@ def hard_filter_negative_selection(horse_features) -> bool:
         <p class="lead">
           手段編は、計量編が定めた 6 マスの上に<strong
             >8 券種・5 PAT 方式・4
-            段論法・除外規律・予想印・レーステンプレ</strong
+            段論法・除外規律・予想印・レーステンプレ・戦術プリセット</strong
           >を重ねた。これらは思想を券に落とすための材料である。具体的なベットの形は、Vol.IV
           の規律と Vol.V の統合の責務である。
         </p>
@@ -1935,6 +2249,16 @@ def hard_filter_negative_selection(horse_features) -> bool:
             <div class="card-body">
               <code>mark_main_concentration</code> 等 4 集計量は Layer1
               学習可能。記者派閥の集計は別途、特徴量化を Vol.IV で議論。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">CARRY FORWARD 05</div>
+            <div class="card-title">戦術プリセット（保守・分散・積極）</div>
+            <div class="card-body">
+              プリセットは制約条件の束として Vol.IV §07
+              の心理規律と直結し、Vol.VI §06 のモード（器）と直交する。<strong
+                >EV ゲート・ケリー・ガードレール・タイムトラベル防止</strong
+              >の四不変要素は、プリセット選択でも一切動かさない。
             </div>
           </div>
         </div>
