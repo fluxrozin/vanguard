@@ -83,6 +83,84 @@ def test_commit_requires_matching_preview_hash(tmp_path: Path, monkeypatch: pyte
     assert Path(committed.runtime_override_path).is_file()
 
 
+def test_commit_writes_runtime_override_delta_only(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """commit は予算正本との差分のみ active_overrides に書き込むこと。"""
+    budget_dir = tmp_path / "configs" / "portfolio"
+    budget_dir.mkdir(parents=True)
+    budget_path = budget_dir / "budget_profile_5000_180000.toml"
+    budget_path.write_text(
+        "max_bet_per_race = 5000\nmax_bet_per_day = 180000\nkelly_bankroll = 100000\n",
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        "vanguard.services.portfolio_mutation_service.budget_profile_toml_path",
+        lambda: budget_path,
+    )
+
+    preview = preview_portfolio_mutation(
+        PortfolioMutationPreviewRequest(
+            mutation_kind="parameter_change",
+            max_bet_per_race=5500,
+        )
+    )
+    committed = commit_portfolio_mutation(
+        PortfolioMutationCommitRequest(
+            preview_hash=preview.preview_hash,
+            mutation_kind="parameter_change",
+        )
+    )
+    override_text = Path(committed.runtime_override_path).read_text(encoding="utf-8")
+    assert "max_bet_per_race" in override_text
+    assert "max_bet_per_day" not in override_text
+    assert "kelly_bankroll" not in override_text
+
+
+def test_commit_then_prediction_loads_updated_max_bet_per_race(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """PRO commit 後の予測ロードで max_bet_per_race が反映されること。"""
+    budget_dir = tmp_path / "configs" / "portfolio"
+    budget_dir.mkdir(parents=True)
+    budget_path = budget_dir / "budget_profile_5000_180000.toml"
+    budget_path.write_text(
+        "max_bet_per_race = 5000\nmax_bet_per_day = 180000\n",
+        encoding="utf-8",
+    )
+    experiment_path = tmp_path / "best.toml"
+    experiment_path.write_text("w_win = 0.5\nw_show = 0.5\n", encoding="utf-8")
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("VANGUARD_PORTFOLIO_CONFIG_PATH", str(experiment_path))
+    monkeypatch.setattr(
+        "vanguard.analysis.portfolio_toml.budget_profile_toml_path",
+        lambda: budget_path,
+    )
+
+    preview = preview_portfolio_mutation(
+        PortfolioMutationPreviewRequest(
+            mutation_kind="parameter_change",
+            max_bet_per_race=7200,
+        )
+    )
+    commit_portfolio_mutation(
+        PortfolioMutationCommitRequest(
+            preview_hash=preview.preview_hash,
+            mutation_kind="parameter_change",
+        )
+    )
+
+    from vanguard.services import prediction_service
+
+    prediction_service.invalidate_portfolio_params_cache()
+    params = prediction_service._load_portfolio_params()
+    assert params.max_bet_per_race == 7200
+
+
 def test_temporary_guardrail_requires_until_date() -> None:
     """一時調整は期限なしを拒否すること."""
     with pytest.raises(ValueError, match="temporary_until"):

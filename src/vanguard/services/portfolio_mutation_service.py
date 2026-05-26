@@ -16,6 +16,8 @@ from vanguard.analysis.portfolio_toml import (
     budget_profile_toml_path,
     load_effective_budget_dict,
     load_runtime_override_dict,
+    resolve_runtime_path,
+    runtime_override_delta_from_effective,
 )
 from vanguard.config import settings_api
 from vanguard.models.portfolio_mutation import (
@@ -36,7 +38,7 @@ _WEEK_LABEL_PATTERN = re.compile(r"^\d{4}w\d{2}$", re.IGNORECASE)
 
 
 def _runtime_override_path() -> Path:
-    return settings_api.portfolio_runtime_override_path
+    return resolve_runtime_path(settings_api.portfolio_runtime_override_path)
 
 
 def _preview_store_dir() -> Path:
@@ -57,6 +59,17 @@ def _load_budget_profile() -> dict[str, Any]:
         return _default_budget_profile()
     with path.open("rb") as handle:
         return dict(tomllib.load(handle))
+
+
+def _write_runtime_override_delta(delta: dict[str, Any], override_path: Path) -> None:
+    """runtime override を差分のみ書込 (空ならファイル削除)."""
+    if not delta:
+        if override_path.is_file():
+            override_path.unlink()
+        return
+    override_path.parent.mkdir(parents=True, exist_ok=True)
+    lines = [f"{key} = {json.dumps(value, ensure_ascii=False)}" for key, value in sorted(delta.items())]
+    override_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def _load_runtime_override_dict() -> dict[str, Any]:
@@ -287,11 +300,11 @@ def commit_portfolio_mutation(request: PortfolioMutationCommitRequest) -> Portfo
         msg = "preview_hash と mutation_kind が一致しない"
         raise ValueError(msg)
     preview_request = PortfolioMutationPreviewRequest.model_validate(stored_payload.get("request", {}))
+    budget_base = _load_budget_profile()
     updated = _apply_mutation_to_profile(_load_effective_budget_profile(), preview_request)
     override_path = _runtime_override_path()
-    override_path.parent.mkdir(parents=True, exist_ok=True)
-    lines = [f"{key} = {json.dumps(value, ensure_ascii=False)}" for key, value in sorted(updated.items())]
-    override_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    delta = runtime_override_delta_from_effective(updated, budget_base=budget_base)
+    _write_runtime_override_delta(delta, override_path)
     from vanguard.services.prediction_service import invalidate_portfolio_params_cache
 
     invalidate_portfolio_params_cache()

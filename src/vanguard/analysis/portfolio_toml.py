@@ -36,6 +36,13 @@ def budget_profile_toml_path() -> Path:
     return p.resolve()
 
 
+def resolve_runtime_path(path: Path) -> Path:
+    """runtime 用相対パスを cwd 基準で絶対化する (Docker /app 想定)."""
+    if path.is_absolute():
+        return path.resolve()
+    return (Path.cwd() / path).resolve()
+
+
 def _load_toml_file(path: Path) -> dict[str, Any]:
     with path.open("rb") as f:
         return tomllib.load(f)
@@ -61,10 +68,11 @@ def load_toml_merged(
 
 def load_runtime_override_dict(override_path: Path) -> dict[str, Any]:
     """PRO 設定 commit 先 TOML (JSON 値行形式) を読む."""
-    if not override_path.is_file():
+    resolved = resolve_runtime_path(override_path)
+    if not resolved.is_file():
         return {}
     raw: dict[str, Any] = {}
-    for line in override_path.read_text(encoding="utf-8").splitlines():
+    for line in resolved.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line or line.startswith("#"):
             continue
@@ -88,7 +96,8 @@ def load_effective_budget_dict(
     profile: dict[str, Any] = _load_toml_file(bpath) if bpath.is_file() else {}
     if override_path is None:
         return profile
-    overrides = load_runtime_override_dict(override_path)
+    resolved_override = resolve_runtime_path(override_path)
+    overrides = load_runtime_override_dict(resolved_override)
     if not overrides:
         return profile
     return {**profile, **overrides}
@@ -103,3 +112,91 @@ def merge_experiment_with_effective_budget(
     """実験 TOML dict に有効予算 (正本 + runtime override) をマージする."""
     effective = load_effective_budget_dict(budget_path=budget_path, override_path=override_path)
     return merge_toml_experiment_with_budget(effective, experiment)
+
+
+RUNTIME_OVERRIDE_EXTRA_KEYS: frozenset[str] = frozenset(
+    {
+        "temporary_bet_size_scale",
+        "temporary_guardrail_until",
+    }
+)
+
+
+def runtime_override_delta_from_effective(
+    effective: dict[str, Any],
+    *,
+    budget_base: dict[str, Any],
+) -> dict[str, Any]:
+    """予算正本との差分のみを runtime override として永続化する dict を返す."""
+    persist_keys = set(BUDGET_PROFILE_TOML_KEYS) | RUNTIME_OVERRIDE_EXTRA_KEYS
+    delta: dict[str, Any] = {}
+    for key in persist_keys:
+        if key not in effective:
+            continue
+        if effective.get(key) != budget_base.get(key):
+            delta[key] = effective[key]
+    return delta
+
+
+def load_budget_profile_base_dict() -> dict[str, Any]:
+    """runtime override を含まない予算正本 dict を返す."""
+    bpath = budget_profile_toml_path()
+    if not bpath.is_file():
+        return {}
+    return _load_toml_file(bpath)
+
+
+def budget_profile_base_max_bet_per_race() -> int:
+    """予算正本の max_bet_per_race (override なし). 無いとき 5000."""
+    base = load_budget_profile_base_dict()
+    return int(base.get("max_bet_per_race", 5000))
+
+
+def budget_profile_base_max_bet_per_day() -> int:
+    """予算正本の max_bet_per_day (override なし). 無いとき 180_000."""
+    base = load_budget_profile_base_dict()
+    return int(base.get("max_bet_per_day", 180_000))
+
+
+def scale_budget_profile_cap(
+    *,
+    cap: int,
+    base_total: int,
+    effective_total: int,
+) -> int:
+    """正本 cap を有効予算 (PRO 設定) への変更比率でスケールする."""
+    if cap <= 0:
+        return cap
+    if base_total <= 0:
+        return cap
+    scaled = max(100, round(cap * effective_total / base_total))
+    if effective_total > 0:
+        return min(scaled, effective_total)
+    return scaled
+
+
+def overlay_effective_budget_on_params(
+    params: Any,
+    *,
+    override_path: Path | None = None,
+) -> Any:
+    """PortfolioParams に runtime override (active_overrides.toml) を必ず上書き適用する."""
+    from vanguard.analysis.portfolio_simulator import PortfolioParams
+
+    if override_path is None:
+        from vanguard.config import settings_api
+
+        override_path = settings_api.portfolio_runtime_override_path
+
+    effective = load_effective_budget_dict(override_path=override_path)
+    if not effective:
+        return params
+
+    updates: dict[str, Any] = {}
+    for key in BUDGET_PROFILE_TOML_KEYS:
+        if key in effective:
+            updates[key] = effective[key]
+    if not updates:
+        return params
+    merged = {**params.model_dump(), **updates}
+    return PortfolioParams.model_validate(merged)

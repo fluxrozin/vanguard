@@ -5,6 +5,7 @@ import {
   getStrategyNameLabel,
   isCanonicalRealtimeStrategy,
 } from "@/constants/prediction-source-labels";
+import { formatYen } from "@/lib/format-utils";
 import type { LatestPredictionResponse } from "@/lib/types";
 
 interface PredictionSourceAuditProps {
@@ -49,6 +50,11 @@ export function PredictionSourceAudit({
       <p className="text-muted-foreground">
         発走まで: {formatMinutesBefore(prediction.computed_minutes_before)} /
         参照オッズ: {formatMinutesBefore(prediction.applied_minutes_before)}
+      </p>
+      <p className="text-muted-foreground tabular-nums">
+        レース予算上限: {formatYen(prediction.strategy_summary.budget_per_race)}{" "}
+        / 推奨合計:{" "}
+        {formatYen(prediction.strategy_summary.total_recommended_bet)}
       </p>
       {isDegraded && (
         <p className="text-amber-800 dark:text-amber-200">

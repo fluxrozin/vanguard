@@ -99,6 +99,7 @@ _pipeline_predictions_cache_mtime_ns: int | None = None
 _daily_budget_usage_jpy: dict[str, int] = {}
 _grade_special_daily_budget_usage_jpy: dict[str, int] = {}
 _portfolio_params_cache: PortfolioParams | None = None
+_portfolio_params_cache_key: tuple[str, int, int, int, int, str] | None = None
 _fallback_events: deque[bool] = deque(maxlen=200)
 _fallback_consecutive_count = 0
 _fallback_circuit_open = False
@@ -165,9 +166,8 @@ def _single_race_preset_profile() -> dict[str, float]:
     return profile
 
 
-def get_single_race_option_presets() -> SingleRaceOptionPresetsResponse:
-    """単体レース最適化モードの推奨プリセットを返す."""
-    params = _load_portfolio_params()
+def build_single_race_option_presets(*, params: PortfolioParams) -> SingleRaceOptionPresetsResponse:
+    """``PortfolioParams`` を基準に戦術プリセット各種の数値を組み立てる."""
     profile = _single_race_preset_profile()
     cover_extra_base = max(0, int(params.single_race_cover_pass_extra_budget_jpy))
     or_hit_w = max(0.0, float(params.single_race_objective_or_hit_weight))
@@ -243,6 +243,46 @@ def get_single_race_option_presets() -> SingleRaceOptionPresetsResponse:
         diversify=diversify,
         aggressive=aggressive,
         gamble=gamble,
+    )
+
+
+def get_single_race_option_presets() -> SingleRaceOptionPresetsResponse:
+    """単体レース最適化モードの推奨プリセットを返す."""
+    return build_single_race_option_presets(params=_load_portfolio_params())
+
+
+def _single_race_params_from_option_preset(
+    *,
+    params: PortfolioParams,
+    preset: SingleRaceOptionPreset,
+) -> PortfolioParams:
+    """``SingleRaceOptionPreset`` を ``PortfolioParams`` の単体レース制約へ写す."""
+    pro_cap = max(params.max_bet_per_race, 0)
+    max_bet = min(preset.max_bet_per_race, pro_cap)
+    return params.model_copy(
+        update={
+            "single_race_max_bet_per_race": max_bet,
+            "single_race_max_tickets_total": preset.max_tickets_total,
+            "single_race_max_tickets_per_bet_type": preset.max_tickets_per_bet_type,
+            "single_race_min_expected_return_index": preset.min_expected_return_index,
+            "single_race_max_share_per_bet_type": preset.max_share_per_bet_type,
+            "single_race_min_total_expected_profit_jpy": preset.min_total_expected_profit_jpy,
+            "single_race_cover_pass_enabled": preset.cover_pass_enabled,
+            "single_race_cover_pass_extra_budget_jpy": preset.cover_pass_extra_budget_jpy,
+            "single_race_objective_or_hit_weight": preset.objective_or_hit_weight,
+        }
+    )
+
+
+def _apply_pro_race_tactic_preset(*, params: PortfolioParams, pro_race_tactic: ProRaceTactic) -> PortfolioParams:
+    """v2 戦術プリセット: PRO 有効予算を標準の基準に各戦術の数値を上書き適用する."""
+    pro_cap = max(params.max_bet_per_race, 0)
+    base_for_presets = params.model_copy(update={"single_race_max_bet_per_race": pro_cap})
+    presets = build_single_race_option_presets(params=base_for_presets)
+    preset = getattr(presets, pro_race_tactic)
+    return _single_race_params_from_option_preset(
+        params=params,
+        preset=preset,
     )
 
 
@@ -354,26 +394,58 @@ def _single_race_applied_options_from_params(*, params: PortfolioParams) -> Sing
 def invalidate_portfolio_params_cache() -> None:
     """PRO 設定 commit 後など、ポートフォリオパラメータの再読込を促す."""
     global _portfolio_params_cache
+    global _portfolio_params_cache_key
     _portfolio_params_cache = None
+    _portfolio_params_cache_key = None
+
+
+def _portfolio_params_cache_mtime_key() -> tuple[str, int, int, int, int, str]:
+    from vanguard.analysis.portfolio_toml import budget_profile_toml_path, resolve_runtime_path
+
+    config_path = Path(os.getenv(_PORTFOLIO_CONFIG_ENV_KEY, _PORTFOLIO_CONFIG_DEFAULT_PATH))
+    override_path = resolve_runtime_path(settings_api.portfolio_runtime_override_path)
+    budget_path = budget_profile_toml_path()
+
+    def _stat_key(path: Path) -> tuple[int, int]:
+        if not path.is_file():
+            return (0, 0)
+        stat = path.stat()
+        return (stat.st_mtime_ns, stat.st_size)
+
+    override_digest = ""
+    if override_path.is_file():
+        override_digest = hashlib.sha256(override_path.read_bytes()).hexdigest()
+
+    exp_key = _stat_key(config_path)
+    budget_key = _stat_key(budget_path)
+    return (
+        str(config_path.resolve()),
+        exp_key[0],
+        exp_key[1],
+        budget_key[0],
+        budget_key[1],
+        override_digest,
+    )
 
 
 def _load_portfolio_params() -> PortfolioParams:
     """最適化済みポートフォリオパラメータをロードする (予算正本 + runtime override をマージ)."""
     global _portfolio_params_cache
-    if _portfolio_params_cache is not None:
+    global _portfolio_params_cache_key
+    mtime_key = _portfolio_params_cache_mtime_key()
+    if _portfolio_params_cache is not None and (
+        _portfolio_params_cache_key is None or _portfolio_params_cache_key == mtime_key
+    ):
         return _portfolio_params_cache
     config_path = Path(os.getenv(_PORTFOLIO_CONFIG_ENV_KEY, _PORTFOLIO_CONFIG_DEFAULT_PATH))
-    override_path = settings_api.portfolio_runtime_override_path
+    from vanguard.analysis.portfolio_toml import overlay_effective_budget_on_params, resolve_runtime_path
+
+    override_path = resolve_runtime_path(settings_api.portfolio_runtime_override_path)
     if config_path.exists():
         _portfolio_params_cache = load_params_from_toml(
             config_path,
             use_default_budget_profile=True,
             runtime_override_path=override_path,
-        )
-        logger.info(
-            "ポートフォリオ設定をロード",
-            path=str(config_path),
-            runtime_override_path=str(override_path) if override_path.is_file() else None,
         )
     else:
         from vanguard.analysis.portfolio_toml import load_effective_budget_dict
@@ -382,13 +454,27 @@ def _load_portfolio_params() -> PortfolioParams:
         if effective:
             filtered = {k: v for k, v in effective.items() if k in PortfolioParams.model_fields}
             _portfolio_params_cache = PortfolioParams.model_validate(filtered)
-            logger.info(
-                "実験 TOML 未検出のため有効予算のみロード",
-                runtime_override_path=str(override_path) if override_path.is_file() else None,
-            )
         else:
             _portfolio_params_cache = PortfolioParams()
             logger.warning("ポートフォリオ設定が未検出のためデフォルト値を使用", path=str(config_path))
+    _portfolio_params_cache = overlay_effective_budget_on_params(
+        _portfolio_params_cache,
+        override_path=override_path,
+    )
+    _portfolio_params_cache_key = mtime_key
+    override_max_bet = None
+    if override_path.is_file():
+        from vanguard.analysis.portfolio_toml import load_runtime_override_dict
+
+        override_max_bet = load_runtime_override_dict(override_path).get("max_bet_per_race")
+    logger.info(
+        "ポートフォリオ予算を解決",
+        max_bet_per_race=_portfolio_params_cache.max_bet_per_race,
+        max_bet_per_day=_portfolio_params_cache.max_bet_per_day,
+        staking_mode=_portfolio_params_cache.staking_mode,
+        runtime_override_path=str(override_path) if override_path.is_file() else None,
+        runtime_override_max_bet_per_race=override_max_bet,
+    )
     return _portfolio_params_cache
 
 
@@ -1002,6 +1088,11 @@ def _is_grade_special_target_for_race(*, detail: RaceDetail, params: PortfolioPa
     return (grade_code in targets) or (grade_name in targets)
 
 
+def _uses_v2_simple_budget(*, session_mode: SessionMode) -> bool:
+    """v2 Web UI (pro/play) では PRO 有効予算のみを使い重賞特例を適用しない。"""
+    return session_mode in ("pro", "play")
+
+
 def _should_apply_grade_special(*, strategy_mode: StrategyMode) -> bool:
     """重賞特例を予測レスポンスへ反映するか.
 
@@ -1030,6 +1121,83 @@ def _scale_prediction_tickets_to_cap(*, tickets: list[PredictionTicket], cap: in
     return scaled
 
 
+def _finalize_selected_tickets_budget(
+    *,
+    tickets: list[PredictionTicket],
+    budget_per_race: int,
+    race_id: str,
+) -> list[PredictionTicket]:
+    """重賞倍率等の後処理後も、1 レース予算上限を超えないよう推奨額を調整する."""
+    if not tickets or budget_per_race <= 0:
+        return tickets
+    total = sum(ticket.recommended_bet_unit for ticket in tickets)
+    if total <= budget_per_race:
+        return tickets
+    scaled = _scale_prediction_tickets_to_cap(tickets=tickets, cap=budget_per_race)
+    logger.info(
+        "レース予算上限で推奨額を調整",
+        race_id=race_id,
+        budget_per_race=budget_per_race,
+        total_before=total,
+        total_after=sum(ticket.recommended_bet_unit for ticket in scaled),
+    )
+    return scaled
+
+
+def _scaled_grade_special_race_cap(*, params: PortfolioParams) -> int | None:
+    """PRO 有効 max_bet_per_race に合わせて重賞レース cap をスケールする."""
+    from vanguard.analysis.portfolio_toml import budget_profile_base_max_bet_per_race, scale_budget_profile_cap
+
+    max_race_grade = int(params.grade_special.max_bet_per_race_grade)
+    if max_race_grade <= 0:
+        return None
+    return scale_budget_profile_cap(
+        cap=max_race_grade,
+        base_total=budget_profile_base_max_bet_per_race(),
+        effective_total=max(params.max_bet_per_race, 0),
+    )
+
+
+def _scaled_grade_special_ticket_cap(*, params: PortfolioParams) -> int | None:
+    """PRO 有効 max_bet_per_race に合わせて重賞 1 点 cap をスケールする."""
+    from vanguard.analysis.portfolio_toml import budget_profile_base_max_bet_per_race, scale_budget_profile_cap
+
+    max_ticket_grade = int(params.grade_special.max_bet_per_ticket_grade)
+    if max_ticket_grade <= 0:
+        return None
+    return scale_budget_profile_cap(
+        cap=max_ticket_grade,
+        base_total=budget_profile_base_max_bet_per_race(),
+        effective_total=max(params.max_bet_per_race, 0),
+    )
+
+
+def _resolve_live_race_budget_cap(
+    *,
+    params: PortfolioParams,
+    strategy_mode: StrategyMode,
+    grade_special_target: bool,
+    budget_override: int | None,
+    single_race_budget_override: int | None = None,
+) -> int:
+    """予測で実際に使う 1 レース予算上限を解決する."""
+    if strategy_mode == "single_race_opt":
+        cap = resolve_single_race_budget(params=params)
+    else:
+        cap = max(params.max_bet_per_race, 0)
+    if budget_override is not None:
+        cap = min(cap, budget_override)
+    if single_race_budget_override is not None and strategy_mode == "single_race_opt":
+        cap = min(cap, single_race_budget_override)
+    if strategy_mode == "single_race_opt" and params.single_race_cover_pass_enabled:
+        cap += max(0, int(params.single_race_cover_pass_extra_budget_jpy))
+    if grade_special_target and _should_apply_grade_special(strategy_mode=strategy_mode):
+        scaled_grade_cap = _scaled_grade_special_race_cap(params=params)
+        if scaled_grade_cap is not None:
+            cap = min(cap, scaled_grade_cap)
+    return max(cap, 0)
+
+
 def _apply_grade_special_bet_sizing(
     *, tickets: list[PredictionTicket], params: PortfolioParams
 ) -> list[PredictionTicket]:
@@ -1049,8 +1217,8 @@ def _apply_grade_special_bet_sizing(
     if not out:
         return []
 
-    max_ticket = int(params.grade_special.max_bet_per_ticket_grade)
-    if max_ticket > 0:
+    max_ticket = _scaled_grade_special_ticket_cap(params=params)
+    if max_ticket is not None and max_ticket > 0:
         capped_by_ticket: list[PredictionTicket] = []
         for ticket in out:
             adjusted = min(ticket.recommended_bet_unit, max_ticket)
@@ -1062,17 +1230,25 @@ def _apply_grade_special_bet_sizing(
     if not out:
         return []
 
-    max_race = int(params.grade_special.max_bet_per_race_grade)
-    if max_race > 0:
+    max_race = _scaled_grade_special_race_cap(params=params)
+    if max_race is not None and max_race > 0:
         out = _scale_prediction_tickets_to_cap(tickets=out, cap=max_race)
     return out
 
 
 def _resolve_grade_day_budget_cap(*, params: PortfolioParams) -> int:
+    from vanguard.analysis.portfolio_toml import budget_profile_base_max_bet_per_day, scale_budget_profile_cap
+
     caps: list[int] = []
     raw_cap = int(params.grade_special.max_bet_per_day_grade)
     if raw_cap > 0:
-        caps.append(raw_cap)
+        caps.append(
+            scale_budget_profile_cap(
+                cap=raw_cap,
+                base_total=budget_profile_base_max_bet_per_day(),
+                effective_total=max(params.max_bet_per_day, 0),
+            )
+        )
     ratio = float(params.grade_special.grade_budget_ratio_per_day)
     if ratio > 0:
         caps.append(max(0, int(params.max_bet_per_day * ratio)))
@@ -2040,7 +2216,7 @@ def _build_prediction_payload_from_resolved_candidates(
         candidates=executable_candidates,
         params=params,
         strategy_mode=strategy_mode,
-        total_budget_override=budget_override,
+        total_budget_override=budget_per_race,
         max_tickets_by_type_override=max_tickets_override,
     )
     tickets = _maybe_append_single_race_cover(
@@ -2077,6 +2253,11 @@ def _build_prediction_payload_from_resolved_candidates(
         elif pre_special_total > 0 and post_day_limit_total <= 0:
             grade_special_reason = "grade_special_bet_sizing_scaled_to_zero"
     tickets = _apply_daily_budget_limit(race_date=detail.race_date, tickets=tickets)
+    tickets = _finalize_selected_tickets_budget(
+        tickets=tickets,
+        budget_per_race=budget_per_race,
+        race_id=detail.race_id,
+    )
     reference_candidates = [x for x in candidate_tickets if x.expected_return_index < ev_thresholds[x.bet_type]]
     total_bet = sum(x.recommended_bet_unit for x in tickets)
 
@@ -2271,7 +2452,7 @@ def _build_prediction_payload_odds_approximation_fallback(
         candidates=executable_candidates,
         params=params,
         strategy_mode=strategy_mode,
-        total_budget_override=budget_override,
+        total_budget_override=budget_per_race,
         max_tickets_by_type_override=max_tickets_override,
     )
     tickets = _maybe_append_single_race_cover(
@@ -2308,6 +2489,11 @@ def _build_prediction_payload_odds_approximation_fallback(
         elif pre_special_total > 0 and post_day_limit_total <= 0:
             grade_special_reason = "grade_special_bet_sizing_scaled_to_zero"
     tickets = _apply_daily_budget_limit(race_date=detail.race_date, tickets=tickets)
+    tickets = _finalize_selected_tickets_budget(
+        tickets=tickets,
+        budget_per_race=budget_per_race,
+        race_id=detail.race_id,
+    )
     reference_candidates = [x for x in all_candidates if x.expected_return_index < ev_thresholds[x.bet_type]]
 
     total_bet = sum(x.recommended_bet_unit for x in tickets)
@@ -2428,6 +2614,8 @@ def _build_prediction_payload(
     params = _load_portfolio_params()
     if strategy_mode == "single_race_opt":
         params = _apply_single_race_overrides(params=params, overrides=single_race_overrides)
+    if pro_race_tactic is not None and _uses_v2_simple_budget(session_mode=session_mode):
+        params = _apply_pro_race_tactic_preset(params=params, pro_race_tactic=pro_race_tactic)
     single_race_applied_options: SingleRaceOptionPreset | None = (
         _single_race_applied_options_from_params(params=params) if strategy_mode == "single_race_opt" else None
     )
@@ -2435,6 +2623,8 @@ def _build_prediction_payload(
     fallback_used = False
     show_wide_enabled = _is_show_wide_enabled_for_race(race_id=detail.race_id)
     grade_special_target = _is_grade_special_target_for_race(detail=detail, params=params)
+    if _uses_v2_simple_budget(session_mode=session_mode):
+        grade_special_target = False
     limited_release_mode = _is_limited_release_mode()
     ui_prediction_mode = _resolve_ui_prediction_mode()
     runtime_correction_profile = _runtime_minute_correction_profile()
@@ -2452,15 +2642,24 @@ def _build_prediction_payload(
     else:
         max_tickets_override = None
         budget_override = None
-    if strategy_mode == "single_race_opt":
-        budget_per_race = resolve_single_race_budget(params=params)
-        if budget_override is not None:
-            budget_per_race = min(budget_per_race, budget_override)
-        if params.single_race_cover_pass_enabled:
-            budget_per_race += max(0, int(params.single_race_cover_pass_extra_budget_jpy))
+    budget_per_race = _resolve_live_race_budget_cap(
+        params=params,
+        strategy_mode=strategy_mode,
+        grade_special_target=grade_special_target,
+        budget_override=budget_override,
+        single_race_budget_override=None,
+    )
     if play_budget_per_race is not None:
         budget_per_race = play_budget_per_race
         budget_per_day = play_budget_per_race
+    logger.info(
+        "予測予算上限を解決",
+        race_id=detail.race_id,
+        budget_per_race=budget_per_race,
+        budget_per_day=budget_per_day,
+        max_bet_per_race=params.max_bet_per_race,
+        grade_special_target=grade_special_target,
+    )
 
     def _finalize(payload: PredictionResultPayload) -> PredictionResultPayload:
         return _attach_session_metadata(

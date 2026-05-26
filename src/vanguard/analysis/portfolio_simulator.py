@@ -1706,6 +1706,8 @@ def load_params_from_toml(
     from vanguard.analysis.portfolio_toml import (
         budget_profile_toml_path,
         merge_experiment_with_effective_budget,
+        overlay_effective_budget_on_params,
+        resolve_runtime_path,
     )
 
     if budget_profile_path is not None:
@@ -1730,7 +1732,7 @@ def load_params_from_toml(
     else:
         bpath = budget_profile_toml_path()
         has_budget = bpath.is_file()
-        has_override = runtime_override_path is not None and Path(runtime_override_path).is_file()
+        has_override = runtime_override_path is not None and resolve_runtime_path(runtime_override_path).is_file()
         if not path.is_file():
             msg = f"実験 TOML が無い: {path}"
             raise FileNotFoundError(msg)
@@ -1745,6 +1747,11 @@ def load_params_from_toml(
         else:
             with path.open("rb") as f:
                 data = tomllib.load(f)
+    resolved_override = resolve_runtime_path(runtime_override_path) if runtime_override_path is not None else None
+    if resolved_override is not None and resolved_override.is_file():
+        filtered_pre = {k: v for k, v in data.items() if k in PortfolioParams.model_fields}
+        params_pre = PortfolioParams.model_validate(filtered_pre)
+        return overlay_effective_budget_on_params(params_pre, override_path=resolved_override)
     filtered: dict = {k: v for k, v in data.items() if k in PortfolioParams.model_fields}
     return PortfolioParams.model_validate(filtered)
 

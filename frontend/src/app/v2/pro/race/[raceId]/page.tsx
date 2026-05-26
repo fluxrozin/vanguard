@@ -7,6 +7,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { V2PredictionResult } from "@/components/v2/v2-prediction-result";
 import { PredictionTimelinePanel } from "@/components/v2/prediction-timeline-panel";
+import { ProRaceTacticField } from "@/components/v2/pro-race-tactic-field";
 import { V2RaceDetailLayout } from "@/components/v2/v2-race-detail-layout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,8 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RaceCardTable } from "@/components/race-card-table";
 import {
-  PRO_RACE_TACTIC_KEYS,
-  PRO_RACE_TACTIC_LABELS,
+  isProRaceTacticKey,
   type ProRaceTacticKey,
 } from "@/constants/pro-race-tactic";
 import { useV2RacePredict } from "@/lib/use-v2-race-predict";
@@ -26,8 +26,6 @@ import {
   gradeColors,
 } from "@/lib/format-utils";
 import { readV2Session } from "@/lib/v2-session";
-
-type ProStrategyChoice = "long_horizon" | ProRaceTacticKey;
 
 function V2ProRaceDetailContent() {
   const params = useParams<{ raceId: string }>();
@@ -45,8 +43,12 @@ function V2ProRaceDetailContent() {
     return query ? `/v2/pro/races?${query}` : "/v2/pro/races";
   })();
 
-  const [strategyChoice, setStrategyChoice] =
-    useState<ProStrategyChoice>("long_horizon");
+  const [raceTacticOverride, setRaceTacticOverride] = useState<
+    ProRaceTacticKey | null | undefined
+  >(undefined);
+
+  const predictTactic =
+    raceTacticOverride !== undefined ? raceTacticOverride : null;
 
   useEffect(() => {
     const session = readV2Session();
@@ -56,19 +58,12 @@ function V2ProRaceDetailContent() {
   }, [router]);
 
   const predictRequest = useMemo(
-    () =>
-      strategyChoice === "long_horizon"
-        ? {
-            session_mode: "pro" as const,
-            strategy_mode: "long_horizon" as const,
-            pro_race_tactic: null,
-          }
-        : {
-            session_mode: "pro" as const,
-            strategy_mode: "long_horizon" as const,
-            pro_race_tactic: strategyChoice,
-          },
-    [strategyChoice],
+    () => ({
+      session_mode: "pro" as const,
+      strategy_mode: "long_horizon" as const,
+      pro_race_tactic: predictTactic,
+    }),
+    [predictTactic],
   );
 
   const {
@@ -92,6 +87,25 @@ function V2ProRaceDetailContent() {
     vessel: "pro",
     predictRequest,
   });
+
+  const displayedRaceTactic = useMemo((): ProRaceTacticKey | null => {
+    if (raceTacticOverride !== undefined) {
+      return raceTacticOverride;
+    }
+    const tactic = prediction?.pro_race_tactic;
+    if (tactic && isProRaceTacticKey(tactic)) {
+      return tactic;
+    }
+    return null;
+  }, [raceTacticOverride, prediction?.pro_race_tactic]);
+
+  const handleSelectPredictionVersion = useCallback(
+    (predictionVersion: string | null) => {
+      setRaceTacticOverride(undefined);
+      selectPredictionVersion(predictionVersion);
+    },
+    [selectPredictionVersion],
+  );
 
   const handlePredict = useCallback(() => {
     void onPredict();
@@ -179,7 +193,7 @@ function V2ProRaceDetailContent() {
               <PredictionTimelinePanel
                 items={predictionSnapshots}
                 selectedVersion={predictionVersionFromUrl}
-                onSelect={selectPredictionVersion}
+                onSelect={handleSelectPredictionVersion}
                 disabled={predicting}
               />
             )}
@@ -202,39 +216,11 @@ function V2ProRaceDetailContent() {
               <CardTitle className="text-base">予測実行（PRO）</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="space-y-1">
-                <p className="text-muted-foreground text-xs font-medium">
-                  運用方針
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    variant={
-                      strategyChoice === "long_horizon" ? "default" : "outline"
-                    }
-                    size="sm"
-                    onClick={() => setStrategyChoice("long_horizon")}
-                    disabled={predicting}
-                  >
-                    長期運用
-                  </Button>
-                  {PRO_RACE_TACTIC_KEYS.map((key) => (
-                    <Button
-                      key={key}
-                      type="button"
-                      variant={strategyChoice === key ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setStrategyChoice(key)}
-                      disabled={predicting}
-                    >
-                      {PRO_RACE_TACTIC_LABELS[key]}
-                    </Button>
-                  ))}
-                </div>
-                <p className="text-muted-foreground text-xs">
-                  内部数値（EV・Kelly・MILP）は非表示。理由ラベルのみ表示する。
-                </p>
-              </div>
+              <ProRaceTacticField
+                value={displayedRaceTactic}
+                onChange={setRaceTacticOverride}
+                disabled={predicting}
+              />
               <Button
                 type="button"
                 onClick={handlePredict}

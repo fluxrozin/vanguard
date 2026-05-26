@@ -20,13 +20,19 @@ const PURCHASE_STATUS_LABELS = {
 } as const;
 
 function strategyLabel(row: PredictionSnapshotListItem): string {
+  const base = "長期運用";
   if (
     row.pro_race_tactic &&
     PRO_RACE_TACTIC_KEYS.includes(row.pro_race_tactic)
   ) {
-    return PRO_RACE_TACTIC_LABELS[row.pro_race_tactic as ProRaceTacticKey];
+    const tactic =
+      PRO_RACE_TACTIC_LABELS[row.pro_race_tactic as ProRaceTacticKey];
+    return `${base} · ${tactic}`;
   }
-  return row.strategy_mode === "single_race_opt" ? "単体最適化" : "長期運用";
+  if (row.strategy_mode === "single_race_opt") {
+    return "単体最適化";
+  }
+  return base;
 }
 
 /** 予測履歴チップ・一覧行の短いラベル */
