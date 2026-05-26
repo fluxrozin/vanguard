@@ -9,6 +9,16 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --color-vg-pro-primary: var(--vg-pro-primary);
+  --color-vg-pro-primary-hover: var(--vg-pro-primary-hover);
+  --color-vg-pro-accent: var(--vg-pro-accent);
+  --color-vg-pro-subtle-bg: var(--vg-pro-subtle-bg);
+  --color-vg-pro-on-primary: var(--vg-pro-on-primary);
+  --color-vg-play-primary: var(--vg-play-primary);
+  --color-vg-play-primary-hover: var(--vg-play-primary-hover);
+  --color-vg-play-accent: var(--vg-play-accent);
+  --color-vg-play-subtle-bg: var(--vg-play-subtle-bg);
+  --color-vg-play-on-primary: var(--vg-play-on-primary);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,6 +59,19 @@
 
 :root {
   --radius: 0.625rem;
+  /* Vanguard 独自デザイントークン (Stage 3b §3.1.1 / §3.1.1a) */
+  /* PRO: ネイビー基調 (Tailwind blue-900 相当) + 白文字運用 (AAA 11.2:1) */
+  --vg-pro-primary: #1e3a8a;
+  --vg-pro-primary-hover: #1e40af;
+  --vg-pro-accent: #2563eb;
+  --vg-pro-subtle-bg: #eff6ff;
+  --vg-pro-on-primary: #ffffff;
+  /* PLAY: コーラル基調 (Tailwind orange-500 相当) + 黒文字運用必須 (AAA 6.4:1) */
+  --vg-play-primary: #f97316;
+  --vg-play-primary-hover: #ea580c;
+  --vg-play-accent: #c2410c;
+  --vg-play-subtle-bg: #fff7ed;
+  --vg-play-on-primary: #171717;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -122,5 +145,16 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  /*
+   * `.list-edge` (Stage 3b §3.3.3): モバイルファーストの edge-to-edge レイアウトユーティリティ。
+   * モバイル (< md) では画面端から端まで広がるリスト/シート型 (`w-full px-0`)、
+   * PC (md+) では中央寄せの max-width コンテナ + カード型に切り替える。
+   */
+  .list-edge {
+    @apply md:bg-card w-full px-0 md:mx-auto md:max-w-screen-xl md:rounded-lg md:border md:px-6 md:shadow-sm;
   }
 }
