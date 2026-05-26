@@ -18,6 +18,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -30,6 +31,13 @@ import {
   fetchPortfolioBudget,
   previewPortfolioMutation,
 } from "@/lib/api-client";
+import { formatJstTimestamp } from "@/lib/format-utils";
+import {
+  summarizeAvgBetEstimate,
+  summarizeMaxBetChange,
+  summarizeOperationSafety,
+  type OperationSafetyLevel,
+} from "@/lib/portfolio-preview-copy";
 import type {
   PortfolioBudgetSnapshot,
   PortfolioMutationPreviewRequest,
@@ -208,9 +216,9 @@ function CurrentBudgetSummary({
       </dl>
       {budget.has_runtime_override && (
         <p className="text-muted-foreground text-xs">
-          runtime override 適用中
+          画面からの設定上書きが適用中
           {budget.temporary_guardrail_until
-            ? `（一時調整期限: ${budget.temporary_guardrail_until}）`
+            ? `（一時調整期限: ${budget.temporary_guardrail_until.slice(0, 10)}）`
             : ""}
         </p>
       )}
@@ -218,19 +226,48 @@ function CurrentBudgetSummary({
   );
 }
 
+function operationSafetyBadgeClass(level: OperationSafetyLevel): string {
+  if (level === "ok") {
+    return "border-emerald-300 bg-emerald-50 text-emerald-900";
+  }
+  if (level === "caution") {
+    return "border-amber-300 bg-amber-50 text-amber-950";
+  }
+  return "border-muted bg-muted/40 text-muted-foreground";
+}
+
 function PreviewMandatoryItems({
   preview,
 }: {
   preview: PortfolioMutationPreviewResponse;
 }) {
-  const gate = preview.adoption_gate;
   const kellyDelta =
     preview.kelly_bankroll_after_jpy - preview.kelly_bankroll_before_jpy;
+  const maxBetChange = summarizeMaxBetChange(preview);
+  const avgBet = summarizeAvgBetEstimate(
+    preview.past_4_week_avg_stake_before_jpy,
+    preview.past_4_week_avg_stake_after_jpy,
+  );
+  const safety = summarizeOperationSafety(
+    preview.adoption_gate,
+    preview.max_bet_per_race_delta_jpy,
+  );
+
   return (
     <div className="space-y-4 text-sm">
+      <div
+        className={cn(
+          "rounded-md border p-3",
+          operationSafetyBadgeClass(safety.level),
+        )}
+      >
+        <p className="font-medium">{safety.title}</p>
+        <p className="mt-1 opacity-90">{safety.detail}</p>
+      </div>
+
       {preview.mutation_kind === "bankroll_adjustment" && (
         <div className="rounded-md border p-3">
-          <p className="font-medium">総資金の変更</p>
+          <p className="font-medium">総資金</p>
           <p className="text-muted-foreground mt-1 tabular-nums">
             {formatYenPlain(preview.kelly_bankroll_before_jpy)} →{" "}
             {formatYenPlain(preview.kelly_bankroll_after_jpy)}（
@@ -238,50 +275,37 @@ function PreviewMandatoryItems({
           </p>
         </div>
       )}
+
       <div className="rounded-md border p-3">
-        <p className="font-medium">1. 1 レース上限の変更</p>
+        <p className="font-medium">{maxBetChange.title}</p>
         <p className="text-muted-foreground mt-1 tabular-nums">
-          {preview.max_bet_per_race_before_jpy.toLocaleString("ja-JP")} 円 →{" "}
-          {preview.max_bet_per_race_after_jpy.toLocaleString("ja-JP")} 円（
-          {formatYen(preview.max_bet_per_race_delta_jpy)} /{" "}
-          {preview.max_bet_per_race_delta_pct > 0 ? "+" : ""}
-          {preview.max_bet_per_race_delta_pct.toFixed(1)}%)
+          {maxBetChange.body}
         </p>
       </div>
+
       <div className="rounded-md border p-3">
-        <p className="font-medium">2. 過去 4 週の 1 レース平均 stake 再計算</p>
-        <p className="text-muted-foreground mt-1 tabular-nums">
-          {preview.past_4_week_avg_stake_before_jpy != null
-            ? `${Math.round(preview.past_4_week_avg_stake_before_jpy).toLocaleString("ja-JP")} 円`
-            : "—"}{" "}
-          →{" "}
-          {preview.past_4_week_avg_stake_after_jpy != null
-            ? `${Math.round(preview.past_4_week_avg_stake_after_jpy).toLocaleString("ja-JP")} 円`
-            : "—"}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="font-medium">1 レースあたりの平均購入額（目安）</p>
+          {!avgBet.hasData && (
+            <Badge variant="outline" className="text-xs font-normal">
+              試算不可
+            </Badge>
+          )}
+        </div>
+        {avgBet.hasData ? (
+          <p className="text-muted-foreground mt-1 tabular-nums">
+            {avgBet.beforeLabel} → {avgBet.afterLabel}
+          </p>
+        ) : (
+          <p className="text-muted-foreground mt-1">{avgBet.detail}</p>
+        )}
+        {avgBet.hasData && (
+          <p className="text-muted-foreground mt-2 text-xs">{avgBet.detail}</p>
+        )}
       </div>
-      <div className="rounded-md border p-3">
-        <p className="font-medium">3. 採用ゲート閾値との関係（DD 余地）</p>
-        <ul className="text-muted-foreground mt-2 list-inside list-disc space-y-1">
-          <li>
-            直近 max_drawdown:{" "}
-            {gate.current_max_drawdown != null
-              ? `${(gate.current_max_drawdown * 100).toFixed(1)}%`
-              : "—"}
-          </li>
-          <li>DD 余地（参考）: {formatYen(gate.dd_headroom_jpy)}</li>
-          <li>
-            採用ゲート PASS:{" "}
-            {gate.within_adoption_gate == null
-              ? "—"
-              : gate.within_adoption_gate
-                ? "はい"
-                : "いいえ"}
-          </li>
-        </ul>
-      </div>
+
       <p className="text-muted-foreground text-xs">
-        プレビュー有効期限: {preview.expires_at}
+        プレビュー有効期限: {formatJstTimestamp(preview.expires_at)}
       </p>
     </div>
   );
@@ -609,7 +633,7 @@ export function V2PortfolioSettings() {
           <CardHeader>
             <CardTitle className="text-base">2. プレビュー</CardTitle>
             <CardDescription>
-              必須 3 項目。確定には preview_hash が必要である。
+              変更内容と運用上の目安を確認する。問題なければ確定する。
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -631,8 +655,7 @@ export function V2PortfolioSettings() {
           <AlertDialogHeader>
             <AlertDialogTitle>変更の確定</AlertDialogTitle>
             <AlertDialogDescription>
-              プレビュー内容（必須 3 項目）を確認した上で runtime override
-              に書き込む。取消不可の運用変更である。
+              プレビュー内容を確認した上で設定を反映する。確定後の取り消しはできない。
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

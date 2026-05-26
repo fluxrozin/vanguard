@@ -540,11 +540,14 @@ OpenAPI 正本: `PortfolioBudgetSnapshot` / `PortfolioMutationPreviewResponse`�
 
 PRO 設定 UI が触るのは **予算層のみ**である。券種戦略 TOML とは分離する。
 
-| レイヤ           | パス                                                 | 内容                                                                                                 | UI からの更新                                                                                 |
-| ---------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| 予算正本         | `configs/portfolio/budget_profile_5000_180000.toml`  | `kelly_bankroll`（年間予算・Kelly 母数）、`max_bet_per_race`、`max_bet_per_day`、`kelly_fraction` 等 | **直接は書かない**（参照のみ）。月初の正規更新は `uv run task analysis:update-kelly-bankroll` |
-| runtime override | `artifacts/portfolio_runtime/active_overrides.toml`  | UI で確定した mutation の書き込み先                                                                  | **commit で上書き**                                                                           |
-| 券種戦略         | `artifacts/portfolio_opt/best_portfolio_config.toml` | 券種重み・EV 閾値等                                                                                  | **触らない**                                                                                  |
+| レイヤ           | パス                                                  | 内容                                                                                                 | UI からの更新                                                                                 |
+| ---------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 予算正本         | `configs/portfolio/budget_profile_5000_180000.toml`   | `kelly_bankroll`（年間予算・Kelly 母数）、`max_bet_per_race`、`max_bet_per_day`、`kelly_fraction` 等 | **直接は書かない**（参照のみ）。月初の正規更新は `uv run task analysis:update-kelly-bankroll` |
+| runtime override | `var/portfolio_runtime/active_overrides.toml`         | UI commit で確定した mutation の上書きキー                                                           | **commit で上書き**                                                                           |
+| preview 一時保存 | `var/portfolio_mutation_previews/{preview_hash}.json` | `preview_hash` 検証用（TTL 1 時間）                                                                  | preview API が自動作成。**commit 後も参照**                                                   |
+| 券種戦略         | `artifacts/portfolio_opt/best_portfolio_config.toml`  | 券種重み・EV 閾値等                                                                                  | **触らない**                                                                                  |
+
+**Docker**: `./artifacts` は **read-only** マウントのため、runtime override / preview 一時保存は **`./var` bind mount 配下のみ**に書く（§9.4.4）。`artifacts/portfolio_runtime/` 等への書込は PermissionError → API **500** となる。
 
 **有効値** = 予算正本を読み、`active_overrides.toml` が存在すれば同一キーを上書きマージした結果。`preview` / `commit` の before 計算および `GET /api/portfolio/budget` はこの有効値を正とする。
 
@@ -576,12 +579,14 @@ PRO 設定 UI が触るのは **予算層のみ**である。券種戦略 TOML �
 **UI 2 段階ガード**（Stage 2 凍結 — 構造は維持）:
 
 1. **編集** — 上記 3 セクション
-2. **プレビュー** — 必須 3 項目を表示（Plan §5.17.4）:
-   - 1 レース上限の変更額（円・%）
-   - 過去 4 週の 1 レース平均 stake 再計算
-   - 採用ゲート閾値との関係（DD 余地）
-   - （資金調整時）総資金の before → after
-3. **確定** — 「この変更を適用する」二次確認。`preview_hash` を commit に添付
+2. **プレビュー** — 必須 3 項目を**ユーザー向け日本語**で表示（Plan §5.17.4 / §9.9）。内部キー名・監視略語（`stake` / `max_drawdown` / `DD` / `採用ゲート PASS` 等）は **禁止**
+   - **運用上の見通し**（総合）— 現時点の運用基準の範囲内 / 注意 / 週次実績不足のいずれかを先頭に表示
+   - **1 レースあたりの購入上限** — 変更前 → 変更後（円・%）
+   - **1 レースあたりの平均購入額（目安）** — 直近 4 週実績に基づく試算。データ不足時は「試算不可」と理由文（`— → —` のみ禁止）
+   - （資金調整時）**総資金** before → after
+3. **確定** — 「この変更を適用する」二次確認
+
+**実装**: 文言変換は `frontend/src/lib/portfolio-preview-copy.ts`、表示は `PreviewMandatoryItems`（`v2-portfolio-settings.tsx`）。日時は `formatJstTimestamp`（§9.9.3）。
 
 **一時調整**（ガードレール乗数）: 期限日必須（date picker）。期限なしで `temporary_guardrail` としてプレビューすることは UI・API 双方で不可。
 
@@ -596,6 +601,17 @@ PRO 設定 UI が触るのは **予算層のみ**である。券種戦略 TOML �
 | 正規の年間予算更新     | UI 資金調整は臨時用。月初は `analysis:update-kelly-bankroll`（50% / 100% ルール）                                                               |
 
 予測実行時に UI で変更した予算上限を反映するには、別タスクで予測パイプラインへの effective budget 配線が必要である。
+
+#### 9.4.4 PRO mutation ランタイム書込（Docker follow-up 2026-05-26）
+
+PLAY セッション（`VANGUARD_PLAY_MODE_DIR`）と同様、mutation preview / commit の書込先は **Git 管理外の `var/`** とする。`docker-compose.yml` では `./artifacts:/app/artifacts:ro` のため `artifacts/` 配下へは書けない。
+
+| 環境変数                                   | ホスト既定                                    | コンテナ（compose 既定）                           |
+| ------------------------------------------ | --------------------------------------------- | -------------------------------------------------- |
+| `VANGUARD_PORTFOLIO_RUNTIME_OVERRIDE_PATH` | `var/portfolio_runtime/active_overrides.toml` | `/app/var/portfolio_runtime/active_overrides.toml` |
+| `VANGUARD_PORTFOLIO_MUTATION_PREVIEW_DIR`  | `var/portfolio_mutation_previews`             | `/app/var/portfolio_mutation_previews`             |
+
+実装: `src/vanguard/config.py` `ApiSettings` / `portfolio_mutation_service.py`。`.gitignore` で `var/portfolio_runtime/`・`var/portfolio_mutation_previews/` を除外する。
 
 ### 9.5 `single_race_opt` 廃止方針（凍結案）
 
@@ -788,20 +804,20 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定）。
 
 #### 9.9.2 禁止例と翻訳（代表）
 
-| 内部・禁止表示（例）                    | ユーザー向け表示（例）                                        | 備考                                          |
-| --------------------------------------- | ------------------------------------------------------------- | --------------------------------------------- |
-| `n_bets` / `cg1_cumulative_n_bets`      | **購入件数** / **累積購入件数**                               | 「n_bets」「件数 n_bets」等の混在禁止         |
-| `2026w17` / `week_label`                | **2026年 第17週**                                             | ISO 週番号は括弧内に `(2026-W17)` 可          |
-| `rollback_reason` / `rollback_status`   | **運用状態** + 理由ラベル（`ROLLBACK_REASON_LABELS` 経由）    | 生コード（`rollback_roi_streak_warn` 等）禁止 |
-| `recommended_action`                    | **通常運用** / **縮退中** 等のフェーズ名（§9.3 shrink 表示）  | `shrink` / `continue` 等の生値禁止            |
-| `session_mode` / `play_session_id`      | **PRO** / **PLAY**（モード名のみ）                            | セッション ID は UI 非表示                    |
-| `job_id` / `prediction_version`         | **非表示**（開発・サポート用コピーは別途検討可）              | ジョブ復元用 URL クエリは可、本文ラベル禁止   |
-| `race_id`（12 桁）                      | レース名・**N R**・競馬場名                                   | 識別子単体の見出し禁止                        |
-| `BET` / `NO_BET`（単独英字）            | **購入推奨** / **見送り**                                     | Badge でも内部 enum 名をそのまま出さない      |
-| `data_version` / `snapshot_at` 生文字列 | **最終更新: 2026/05/25 16:17**（JST）                         | 下記 §9.9.3                                   |
-| `EV_BELOW_THRESHOLD` 等 reason code     | `no_bet_reason_label` または定数表の日本語ラベル              | §9.3・`no-bet-labels.ts`                      |
-| `portfolio_opt_realtime` 等 strategy 名 | **採用経路**の短い説明ラベル（`prediction-source-labels.ts`） | パイプライン内部名禁止                        |
-| `max_drawdown` / `roi_proxy` 等         | **非表示**（数値・略語とも）                                  | Gate 閾値は設定プレビュー時のみ §9.4 例外     |
+| 内部・禁止表示（例）                    | ユーザー向け表示（例）                                        | 備考                                                                                  |
+| --------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `n_bets` / `cg1_cumulative_n_bets`      | **購入件数** / **累積購入件数**                               | 「n_bets」「件数 n_bets」等の混在禁止                                                 |
+| `2026w17` / `week_label`                | **2026年 第17週**                                             | ISO 週番号は括弧内に `(2026-W17)` 可                                                  |
+| `rollback_reason` / `rollback_status`   | **運用状態** + 理由ラベル（`ROLLBACK_REASON_LABELS` 経由）    | 生コード（`rollback_roi_streak_warn` 等）禁止                                         |
+| `recommended_action`                    | **通常運用** / **縮退中** 等のフェーズ名（§9.3 shrink 表示）  | `shrink` / `continue` 等の生値禁止                                                    |
+| `session_mode` / `play_session_id`      | **PRO** / **PLAY**（モード名のみ）                            | セッション ID は UI 非表示                                                            |
+| `job_id` / `prediction_version`         | **非表示**（開発・サポート用コピーは別途検討可）              | ジョブ復元用 URL クエリは可、本文ラベル禁止                                           |
+| `race_id`（12 桁）                      | レース名・**N R**・競馬場名                                   | 識別子単体の見出し禁止                                                                |
+| `BET` / `NO_BET`（単独英字）            | **購入推奨** / **見送り**                                     | Badge でも内部 enum 名をそのまま出さない                                              |
+| `data_version` / `snapshot_at` 生文字列 | **最終更新: 2026/05/25 16:17**（JST）                         | 下記 §9.9.3                                                                           |
+| `EV_BELOW_THRESHOLD` 等 reason code     | `no_bet_reason_label` または定数表の日本語ラベル              | §9.3・`no-bet-labels.ts`                                                              |
+| `portfolio_opt_realtime` 等 strategy 名 | **採用経路**の短い説明ラベル（`prediction-source-labels.ts`） | パイプライン内部名禁止                                                                |
+| `max_drawdown` / `roi_proxy` 等         | **非表示**（数値・略語とも）                                  | 設定プレビュー（§9.4）では **要約文**に翻訳してよい（生の metric 名・PASS/FAIL 禁止） |
 
 上表は代表例である。**新規 API フィールドを UI に載せる前**に、本節または `format-utils` / 定数ラベルへマッピングを追加すること。
 

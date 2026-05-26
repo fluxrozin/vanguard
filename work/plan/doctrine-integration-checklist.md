@@ -355,6 +355,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] 採用案（API 部分）: `POST /api/portfolio/mutation/preview` / `commit` 新設、preview と commit 分離・`preview_hash` 必須（422）— PR #3 / [Stage1 evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)
 - [x] 採用案（UI 部分）: 設定画面の 2 段階ガード（プレビュー → 確定）— P17 Stage 2 — `v2-portfolio-settings.tsx`（2026-05-26）
 - [x] **follow-up（2026-05-26）**: PRO 設定 UX — `GET /api/portfolio/budget`、effective 予算 merge、有効値サマリ・プリフィル、日本語ラベル、`bankroll_delta` UI 削除、1 画面フォーム（タブ廃止・差分自動判定）— [§9.4.1–§9.4.3](../../docs/spec/webui-guide.md#941-予算設定の正本レイヤfollow-up-2026-05-26) / §6.3
+- [x] **follow-up（2026-05-26）**: mutation 書込を `var/` へ移行（Docker `artifacts` ro による preview 500 修正）— [§9.4.4](../../docs/spec/webui-guide.md#944-pro-mutation-ランタイム書込docker-follow-up-2026-05-26) / §6.3.5
 - [x] 正本反映（webui）: `docs/spec/webui-guide.md` §9.3–§9.5（Stage 0b **Frozen**）— [§9](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b)
 - [x] 正本反映（api）: `docs/spec/api-and-data-contract.md` §4.13–§4.14 / §6.3 — Stage 1 実装済み（2026-05-26）
 - [x] 正本反映（api follow-up）: §4.14 / §6.3 — `GET /api/portfolio/budget`・effective merge・`PortfolioBudgetSnapshot`（2026-05-26）
@@ -530,6 +531,13 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] **Docker bind mount** — `./var:/app/var`（`docker-compose.yml`）。再起動後も PRO `latest` / `snapshots` で復元
 - [x] **v3 予測履歴 UI** — PRO/PLAY 共通 `PredictionTimelinePanel`（§9.10）
 
+### 5.16d `var/portfolio_runtime/`・`var/portfolio_mutation_previews/`（PRO 設定 mutation 書込）
+
+- [x] **runtime override** — `VANGUARD_PORTFOLIO_RUNTIME_OVERRIDE_PATH`（既定 `var/portfolio_runtime/active_overrides.toml`）。UI commit 先
+- [x] **preview 一時保存** — `VANGUARD_PORTFOLIO_MUTATION_PREVIEW_DIR`（既定 `var/portfolio_mutation_previews/`）。`artifacts/` ro 回避（2026-05-26）
+- [x] **Docker compose 配線** — `docker-compose.yml` env + `./var` bind mount — [§9.4.4](../../docs/spec/webui-guide.md#944-pro-mutation-ランタイム書込docker-follow-up-2026-05-26) / §6.3.5
+- [x] **`.gitignore`** — `var/portfolio_runtime/`・`var/portfolio_mutation_previews/` を Git 管理外に追加
+
 ### 5.16c 週次集計・統計分離（PLAY 行の除外）
 
 - [x] **P17 Stage 1 follow-up: 週次集計（`scripts/mvp_weekly_summary.py` / `bankroll_log.jsonl`）への PLAY 除外フィルタ配線** — `pro_mode_stats_filter.py` + `test_weekly_scripts.py` PLAY 除外テスト（2026-05-26）
@@ -550,6 +558,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] **P17 follow-up**: §4.13 PLAY 予測スナップショット読取 API、§4.8 `PredictionSnapshotListItem` 拡張 — `api-and-data-contract.md`（2026-05-26）
 - [x] **P17 follow-up**: §9.9.6 PAT・§9.10 予測履歴 UX — `webui-guide.md`（2026-05-26）
 - [x] **P17 follow-up**: §9.4.1–§9.4.3 PRO 設定 UX / §4.14 / §6.3 予算 API — `webui-guide.md` / `api-and-data-contract.md`（2026-05-26）
+- [x] **P17 follow-up**: §9.4.4 / §6.3.5 mutation ランタイム書込（`var/portfolio_*`）— Docker ro 回避（2026-05-26）
 - [x] **§6.2 リアルタイム ML 内部パイプライン**（Stage1→Meta live→Portfolio）— [§6.2](../../docs/spec/api-and-data-contract.md#62-リアルタイム-ml-推論規約)（2026-05-26）
 
 ### 5.19 `src/vanguard/`（予測正本・Meta live）

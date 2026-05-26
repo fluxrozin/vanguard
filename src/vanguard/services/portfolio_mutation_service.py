@@ -13,6 +13,7 @@ from typing import Any
 import structlog
 
 from vanguard.analysis.portfolio_toml import budget_profile_toml_path
+from vanguard.config import settings_api
 from vanguard.models.portfolio_mutation import (
     AdoptionGateRelation,
     PortfolioBudgetSnapshot,
@@ -24,12 +25,18 @@ from vanguard.models.portfolio_mutation import (
 
 logger = structlog.get_logger(__name__)
 
-PREVIEW_STORE_DIR = Path("artifacts/portfolio_mutation_previews")
-RUNTIME_OVERRIDE_PATH = Path("artifacts/portfolio_runtime/active_overrides.toml")
 MVP_WEEKLY_DIR = Path("artifacts/monitoring/mvp_weekly")
 PREVIEW_TTL = timedelta(hours=1)
 
 _WEEK_LABEL_PATTERN = re.compile(r"^\d{4}w\d{2}$", re.IGNORECASE)
+
+
+def _runtime_override_path() -> Path:
+    return settings_api.portfolio_runtime_override_path
+
+
+def _preview_store_dir() -> Path:
+    return settings_api.portfolio_mutation_preview_dir
 
 
 def _now_iso() -> str:
@@ -50,10 +57,11 @@ def _load_budget_profile() -> dict[str, Any]:
 
 def _load_runtime_override_dict() -> dict[str, Any]:
     """commit が書き込む active_overrides.toml を読む."""
-    if not RUNTIME_OVERRIDE_PATH.is_file():
+    override_path = _runtime_override_path()
+    if not override_path.is_file():
         return {}
     raw: dict[str, Any] = {}
-    for line in RUNTIME_OVERRIDE_PATH.read_text(encoding="utf-8").splitlines():
+    for line in override_path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line or line.startswith("#"):
             continue
@@ -96,7 +104,7 @@ def get_portfolio_budget_snapshot() -> PortfolioBudgetSnapshot:
         temporary_guardrail_until=until_str,
         temporary_bet_size_scale=float(bet_scale) if isinstance(bet_scale, int | float) else None,
         budget_profile_path=str(profile_path),
-        runtime_override_path=str(RUNTIME_OVERRIDE_PATH) if overrides else None,
+        runtime_override_path=str(_runtime_override_path()) if overrides else None,
     )
 
 
@@ -212,19 +220,20 @@ def _preview_hash(payload: dict[str, Any]) -> str:
 
 
 def _store_preview(*, preview_hash: str, payload: dict[str, Any], response: PortfolioMutationPreviewResponse) -> None:
-    PREVIEW_STORE_DIR.mkdir(parents=True, exist_ok=True)
+    preview_dir = _preview_store_dir()
+    preview_dir.mkdir(parents=True, exist_ok=True)
     record = {
         "preview_hash": preview_hash,
         "payload": payload,
         "response": response.model_dump(mode="json"),
         "stored_at": _now_iso(),
     }
-    path = PREVIEW_STORE_DIR / f"{preview_hash}.json"
+    path = preview_dir / f"{preview_hash}.json"
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def _load_stored_preview(preview_hash: str) -> dict[str, Any] | None:
-    path = PREVIEW_STORE_DIR / f"{preview_hash}.json"
+    path = _preview_store_dir() / f"{preview_hash}.json"
     if not path.is_file():
         return None
     try:
@@ -291,18 +300,19 @@ def commit_portfolio_mutation(request: PortfolioMutationCommitRequest) -> Portfo
         raise ValueError(msg)
     preview_request = PortfolioMutationPreviewRequest.model_validate(stored_payload.get("request", {}))
     updated = _apply_mutation_to_profile(_load_effective_budget_profile(), preview_request)
-    RUNTIME_OVERRIDE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    override_path = _runtime_override_path()
+    override_path.parent.mkdir(parents=True, exist_ok=True)
     lines = [f"{key} = {json.dumps(value, ensure_ascii=False)}" for key, value in sorted(updated.items())]
-    RUNTIME_OVERRIDE_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    override_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     applied_at = _now_iso()
     logger.info(
         "mutation commit を適用",
         preview_hash=request.preview_hash,
-        path=str(RUNTIME_OVERRIDE_PATH),
+        path=str(override_path),
     )
     return PortfolioMutationCommitResponse(
         preview_hash=request.preview_hash,
         mutation_kind=request.mutation_kind,
         applied_at=applied_at,
-        runtime_override_path=str(RUNTIME_OVERRIDE_PATH),
+        runtime_override_path=str(override_path),
     )

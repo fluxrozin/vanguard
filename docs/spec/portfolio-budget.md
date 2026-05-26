@@ -15,13 +15,24 @@
 
 ## runtime override（P17 PRO 設定 UI）
 
-- Web UI（`/pro/settings`）で確定した変更は
-  `artifacts/portfolio_runtime/active_overrides.toml` に書き込む。
+- Web UI（`/pro/settings`）で **commit** 確定した変更は
+  `var/portfolio_runtime/active_overrides.toml` に書き込む。
+- **preview** 時の `preview_hash` は
+  `var/portfolio_mutation_previews/{preview_hash}.json` に一時保存する（TTL 1 時間）。
 - **有効予算** = 正本 TOML + runtime override のマージ（override 優先）。
   参照 API: `GET /api/portfolio/budget`（[`api-and-data-contract.md`](api-and-data-contract.md) §6.3）。
 - UI 仕様: [`webui-guide.md`](webui-guide.md) §9.4。
-- **注意**: ライブ予測 API は現状 `best_portfolio_config.toml` のみ参照。
-  effective 予算の予測への配線は未完了（§9.4.3 既知ギャップ）。
+
+### Docker 実行時
+
+- `./artifacts` は read-only のため、上記 **2 パスは `var/` 配下が正**である。
+- 環境変数: `VANGUARD_PORTFOLIO_RUNTIME_OVERRIDE_PATH` /
+  `VANGUARD_PORTFOLIO_MUTATION_PREVIEW_DIR`（[`docker-compose.yml`](../../docker-compose.yml) 参照）。
+
+### 既知ギャップ
+
+- ライブ予測 API は現状 `best_portfolio_config.toml` のみ参照。
+  effective 予算の予測への配線は未完了（[`webui-guide.md`](webui-guide.md) §9.4.3）。
 
 ## 例外 (単一ファイル)
 

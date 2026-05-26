@@ -29,6 +29,9 @@ services:
       - VANGUARD_PREDICTION_SNAPSHOTS_DIR=/app/var/predictions
       # PLAY mode セッション（artifacts は ro マウントのため var 配下に保存）
       - VANGUARD_PLAY_MODE_DIR=/app/var/play_mode
+      # PRO 設定 mutation（preview 一時保存・runtime override。artifacts は ro）
+      - VANGUARD_PORTFOLIO_RUNTIME_OVERRIDE_PATH=/app/var/portfolio_runtime/active_overrides.toml
+      - VANGUARD_PORTFOLIO_MUTATION_PREVIEW_DIR=/app/var/portfolio_mutation_previews
       # PRO 本番: リアルタイム ML 優先（operations-guide.md §5.0.0.1）
       - VANGUARD_UI_PREDICTION_MODE=realtime_first
       # structlog / uvicorn のログ行時刻を JST に揃える（Vector の ./logs/*.log は message のみ出力）

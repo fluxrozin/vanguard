@@ -148,6 +148,18 @@ class ApiSettings(BaseSettings):
             "PLAY mode セッション状態・予測スナップショットの保存先。Docker では書き込み可能な var 配下を推奨。"
         ),
     )
+    portfolio_runtime_override_path: Path = Field(
+        default_factory=lambda: Path("var/portfolio_runtime/active_overrides.toml"),
+        alias="VANGUARD_PORTFOLIO_RUNTIME_OVERRIDE_PATH",
+        description=(
+            "PRO 設定 UI commit 先の runtime override TOML。Docker では artifacts が ro のため var 配下を推奨。"
+        ),
+    )
+    portfolio_mutation_preview_dir: Path = Field(
+        default_factory=lambda: Path("var/portfolio_mutation_previews"),
+        alias="VANGUARD_PORTFOLIO_MUTATION_PREVIEW_DIR",
+        description="mutation preview_hash の一時保存先。Docker では var 配下を推奨。",
+    )
     pipeline_predictions_path: Path | None = Field(
         default=None,
         alias="VANGUARD_PIPELINE_PREDICTIONS_PATH",

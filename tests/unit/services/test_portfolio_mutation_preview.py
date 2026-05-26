@@ -8,18 +8,30 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from vanguard.config import settings_api
 from vanguard.main import app
 from vanguard.models.portfolio_mutation import PortfolioMutationCommitRequest, PortfolioMutationPreviewRequest
-from vanguard.services.portfolio_mutation_service import (
-    RUNTIME_OVERRIDE_PATH,
-    commit_portfolio_mutation,
-    preview_portfolio_mutation,
-)
+from vanguard.services.portfolio_mutation_service import commit_portfolio_mutation, preview_portfolio_mutation
 
 
 @pytest.fixture
 def client() -> TestClient:
     return TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def portfolio_mutation_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """テストごとに var 相当パスを tmp へ向ける."""
+    monkeypatch.setattr(
+        settings_api,
+        "portfolio_runtime_override_path",
+        tmp_path / "portfolio_runtime" / "active_overrides.toml",
+    )
+    monkeypatch.setattr(
+        settings_api,
+        "portfolio_mutation_preview_dir",
+        tmp_path / "portfolio_mutation_previews",
+    )
 
 
 def test_preview_includes_required_three_disclosure_fields(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -153,8 +165,9 @@ def test_get_portfolio_budget_api_returns_defaults(
 def test_preview_uses_runtime_override_as_base(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """runtime override 適用後の有効値を before としてプレビューすること."""
     monkeypatch.chdir(tmp_path)
-    RUNTIME_OVERRIDE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    RUNTIME_OVERRIDE_PATH.write_text("max_bet_per_race = 6000\n", encoding="utf-8")
+    override_path = settings_api.portfolio_runtime_override_path
+    override_path.parent.mkdir(parents=True, exist_ok=True)
+    override_path.write_text("max_bet_per_race = 6000\n", encoding="utf-8")
 
     response = preview_portfolio_mutation(
         PortfolioMutationPreviewRequest(
@@ -179,8 +192,9 @@ def test_get_portfolio_budget_reflects_runtime_override(
         "vanguard.services.portfolio_mutation_service.budget_profile_toml_path",
         lambda: missing_profile,
     )
-    RUNTIME_OVERRIDE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    RUNTIME_OVERRIDE_PATH.write_text(
+    override_path = settings_api.portfolio_runtime_override_path
+    override_path.parent.mkdir(parents=True, exist_ok=True)
+    override_path.write_text(
         "kelly_bankroll = 900000\nmax_bet_per_race = 6000\n",
         encoding="utf-8",
     )

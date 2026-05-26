@@ -263,10 +263,12 @@
 - `POST /api/portfolio/mutation/preview`:
   - request body: `mutation_kind` (`parameter_change | bankroll_adjustment | temporary_guardrail`) と種別に応じたフィールド（`temporary_guardrail` では `temporary_until`・`bet_size_scale` 必須）
   - **before 計算の正本**: 有効予算（§6.3 予算レイヤ参照）。Stage 1 時点の `budget_profile` のみ読込から follow-up で変更
+  - **副作用**: `VANGUARD_PORTFOLIO_MUTATION_PREVIEW_DIR` 配下に preview レコードを書込（TTL 1 時間）
   - response: `200 OK` — 必須開示 3 項目、`kelly_bankroll_before_jpy` / `kelly_bankroll_after_jpy`、`preview_hash`
+  - errors: 書込先が read-only の場合は **500**（Docker で `artifacts/` に書こうとした場合。§6.3.5 参照）
 - `POST /api/portfolio/mutation/commit`:
   - request body: `preview_hash`（必須）・`mutation_kind`
-  - response: `200 OK` — `runtime_override_path`（既定: `artifacts/portfolio_runtime/active_overrides.toml`）
+  - response: `200 OK` — `runtime_override_path`（既定: `var/portfolio_runtime/active_overrides.toml`）
   - errors: `422 Unprocessable Content` — `preview_hash` 省略・不一致・期限切れ
 
 詳細契約は §6.3 を参照。UI 仕様は [`webui-guide.md`](webui-guide.md) §9.4。
@@ -533,11 +535,12 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 
 #### 6.3.1 予算レイヤ
 
-| レイヤ           | パス                                                 | mutation / UI の関係                   |
-| ---------------- | ---------------------------------------------------- | -------------------------------------- |
-| 予算正本         | `configs/portfolio/budget_profile_5000_180000.toml`  | 参照正本。UI commit では直接更新しない |
-| runtime override | `artifacts/portfolio_runtime/active_overrides.toml`  | `commit` の書込先（JSON 値行形式）     |
-| 券種戦略         | `artifacts/portfolio_opt/best_portfolio_config.toml` | mutation 対象外                        |
+| レイヤ           | パス                                                  | mutation / UI の関係                              |
+| ---------------- | ----------------------------------------------------- | ------------------------------------------------- |
+| 予算正本         | `configs/portfolio/budget_profile_5000_180000.toml`   | 参照正本。UI commit では直接更新しない            |
+| runtime override | `var/portfolio_runtime/active_overrides.toml`         | `commit` の書込先（JSON 値行形式）                |
+| preview 一時保存 | `var/portfolio_mutation_previews/{preview_hash}.json` | `preview` が作成。`commit` で hash 検証（TTL 1h） |
+| 券種戦略         | `artifacts/portfolio_opt/best_portfolio_config.toml`  | mutation 対象外                                   |
 
 **有効予算** = 予算正本 TOML + runtime override のシャローマージ（override 優先）。実装: `portfolio_mutation_service._load_effective_budget_profile()`。
 
@@ -565,13 +568,22 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 
 **follow-up 追加**: `kelly_bankroll_before_jpy` / `kelly_bankroll_after_jpy`（資金調整プレビュー用）。
 
-**commit 先**: `artifacts/portfolio_runtime/active_overrides.toml`（`PortfolioMutationCommitResponse.runtime_override_path`）。
+#### 6.3.5 ランタイム書込（Docker）
 
-#### 6.3.5 既知ギャップ
+`docker-compose.yml` は `./artifacts:/app/artifacts:ro` とする。mutation の書込は **`./var:/app/var` bind mount 配下のみ**とする（PLAY mode の `VANGUARD_PLAY_MODE_DIR` と同型）。
+
+| 環境変数                                   | ホスト既定                                    | compose 内パス                                     |
+| ------------------------------------------ | --------------------------------------------- | -------------------------------------------------- |
+| `VANGUARD_PORTFOLIO_RUNTIME_OVERRIDE_PATH` | `var/portfolio_runtime/active_overrides.toml` | `/app/var/portfolio_runtime/active_overrides.toml` |
+| `VANGUARD_PORTFOLIO_MUTATION_PREVIEW_DIR`  | `var/portfolio_mutation_previews`             | `/app/var/portfolio_mutation_previews`             |
+
+**禁止**: Stage 1 実装にあった `artifacts/portfolio_runtime/`・`artifacts/portfolio_mutation_previews/` への書込（ro マウントで **500 Internal Server Error**）。
+
+#### 6.3.6 既知ギャップ
 
 ライブ予測（`prediction_service._load_portfolio_params()`）は **`best_portfolio_config.toml` のみ**参照。`budget_profile` / `active_overrides` の effective 予算は **予測実行時未反映**（[`webui-guide.md`](webui-guide.md) §9.4.3）。
 
-#### 6.3.6 session_mode
+#### 6.3.7 session_mode
 
 **session_mode** (`pro` | `play`, 既定 `pro`):
 
