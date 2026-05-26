@@ -36,9 +36,10 @@ uv run task quality:backend
 
 ## 未了（Gate 1 向け）
 
-- [ ] 本番週次パイプラインで `doctrine_alignment` が 2 週以上連続出力された
-- [ ] P3 完了後に `signed_kl_distribution` を実データで埋める
-- [ ] `docs/spec/methodology-and-metrics.md` §6 監視設計への転記（checklist §5.4）
+- [x] 層 B 後期 2 週連続 `doctrine_alignment` 出力（w19, w20）— [layer_b_streak_20260526](./doctrine_integration_P13_layer_b_streak_20260526.md)
+- [ ] 層 A forward 1 週以上（W1=2026w23 DB 到達待ち）
+- [ ] P3 完了後に `signed_kl_distribution` を実データで埋める（w19/w20 は実データ済）
+- [x] `docs/spec/methodology-and-metrics.md` §3.5 戦術別期待レンジ — 2026-05-26 同期済
 
 ## 関連コミット
 

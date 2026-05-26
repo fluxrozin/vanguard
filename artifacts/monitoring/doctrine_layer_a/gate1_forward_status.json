@@ -43,6 +43,24 @@
       "doctrine_alignment_present": false
     }
   ],
+  "p13_progress": {
+    "layer_b_late_weeks": [
+      "2026w19",
+      "2026w20"
+    ],
+    "layer_b_streak": 2,
+    "layer_a_forward_weeks": [
+      "2026w23",
+      "2026w24",
+      "2026w25",
+      "2026w26"
+    ],
+    "layer_a_streak": 0,
+    "layer_a_completed_weeks": 0,
+    "accelerated_ready": false,
+    "forward_only_ready": false,
+    "gate_ready": false
+  },
   "zone_share_forward": {
     "anchor": {
       "A": {
@@ -70,9 +88,12 @@
     "p1_shadow_pass_weeks": 0,
     "p13_alignment_streak": 0,
     "p13_gate_ready": false,
+    "p13_accelerated_ready": false,
+    "p13_layer_b_streak": 2,
+    "p13_layer_a_completed": 0,
     "gate1_layer_a_started": false,
     "zone_share_forward_weeks": 0,
     "zone_share_within_anchor_weeks": 0
   },
-  "generated_at": "2026-05-25T16:26:18.755519+00:00"
+  "generated_at": "2026-05-26T09:44:04.669844+00:00"
 }

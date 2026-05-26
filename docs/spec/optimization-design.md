@@ -518,3 +518,18 @@ bankroll 更新: `operations-guide.md` §4.3.1。本番 TOML: `configs/portfolio
 | ② 賭け金       | `portfolio_simulator._compute_kelly_bet_amount`・`PortfolioParams.staking_mode` |
 | ③ 券種配分     | `milp_selector`・`prediction_service._build_ticket_candidates`                  |
 | ④ ガードレール | `auto_halt.py`・週次 `rollback_status` / `recommended_action`                   |
+
+### 10.7 MILP 制約と戦術プリセットの分離原則（Plan §5.17.6.5・Vol.III §07）
+
+PRO 1 レースの **4 戦術プリセット**（`conservative` / `standard` / `diversify` / `aggressive`）は **② 賭け金計算層のパラメータ束**のみを切替える。`build_single_race_option_presets` / `_apply_pro_race_tactic_preset` が担当し、以下には触れない。
+
+| 不変要素              | 戦術プリセットとの関係                                         |
+| --------------------- | -------------------------------------------------------------- |
+| EV ゲート             | プリセット経由では変更不可（Optuna penalty で別軸）            |
+| ¼ Kelly               | 全プリセット共通 `kelly_fraction = 0.25`                       |
+| ガードレール          | ④ 層。プリセットは触れない                                     |
+| Layer1 純粋契約       | 予測実行時パラメータのみ。学習行列は不変                       |
+| ポートフォリオ MILP   | **標準**（`pro_race_tactic=null`）= `long_horizon` MILP 正本   |
+| 単体レース最適化 MILP | **保守 / 分散 / 積極** 指定時のみ `single_race_opt` に内部切替 |
+
+**禁止**: 戦術プリセット選択を Optuna 探索の自由パラメータとみなすこと。プリセットは制約条件のセットである（Plan §3.1 #19）。

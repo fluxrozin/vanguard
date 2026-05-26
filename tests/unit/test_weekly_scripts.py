@@ -658,6 +658,9 @@ def test_extract_doctrine_alignment_from_portfolio_bets(tmp_path: Path) -> None:
     assert result["zone_share"]["B"] == pytest.approx(0.5)
     assert result["doctrine_penalty_alpha"] == 0.0
     assert result["auto_halt_status"] in {"active", "warn", "halt"}
+    assert "hit_rate_context" in result
+    assert result["hit_rate_context"]["verdict"] in {"normal", "above_high", "below_low"}
+    assert result["tactic_switch_count"] == 0
 
 
 def test_extract_staking_mode_shadow_diff_from_weekly_json(tmp_path: Path) -> None:

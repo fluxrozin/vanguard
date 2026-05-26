@@ -9,6 +9,9 @@ import pytest
 from vanguard.analysis.doctrine_alignment import (
     build_doctrine_alignment_block,
     classify_school,
+    compute_hit_rate_context,
+    compute_tactic_switch_count,
+    infer_dominant_pro_race_tactic,
     zone_share_within_anchor,
 )
 
@@ -29,6 +32,61 @@ class TestZoneShareWithinAnchor:
     def test_outside_default_anchor(self) -> None:
         share = {"A": 0.05, "B": 0.50, "C": 0.10}
         assert zone_share_within_anchor(share) is False
+
+
+class TestHitRateContext:
+    def test_normal_verdict(self) -> None:
+        ctx = compute_hit_rate_context(0.23, "standard")
+        assert ctx["verdict"] == "normal"
+        assert ctx["tactic_baseline_key"] == "standard"
+
+    def test_below_low_verdict(self) -> None:
+        ctx = compute_hit_rate_context(0.10, "standard")
+        assert ctx["verdict"] == "below_low"
+
+    def test_above_high_verdict(self) -> None:
+        ctx = compute_hit_rate_context(0.35, "standard")
+        assert ctx["verdict"] == "above_high"
+
+    def test_psychological_floor_two_week_breach(self) -> None:
+        ctx = compute_hit_rate_context(0.12, "standard", previous_week_hit_rate=0.14)
+        assert ctx["psychological_floor_breached"] is True
+
+    def test_psychological_floor_single_week_not_breach(self) -> None:
+        ctx = compute_hit_rate_context(0.12, "standard", previous_week_hit_rate=0.20)
+        assert ctx["psychological_floor_breached"] is False
+
+
+class TestTacticSwitchCount:
+    def test_counts_race_to_race_switches(self) -> None:
+        rows = [
+            {
+                "race_id": "r1",
+                "race_date": "2026-06-01",
+                "pro_race_tactic": "conservative",
+                "bet_amount": "1000",
+                "profit": "0",
+                "is_hit": "0",
+            },
+            {
+                "race_id": "r2",
+                "race_date": "2026-06-01",
+                "pro_race_tactic": "aggressive",
+                "bet_amount": "1000",
+                "profit": "0",
+                "is_hit": "0",
+            },
+            {
+                "race_id": "r3",
+                "race_date": "2026-06-02",
+                "pro_race_tactic": "aggressive",
+                "bet_amount": "1000",
+                "profit": "0",
+                "is_hit": "0",
+            },
+        ]
+        assert compute_tactic_switch_count(rows) == 1
+        assert infer_dominant_pro_race_tactic(rows) == "aggressive"
 
 
 class TestBuildDoctrineAlignmentBlock:
@@ -54,3 +112,5 @@ class TestBuildDoctrineAlignmentBlock:
         assert block["zone_share"]["A"] == pytest.approx(1 / 3)
         assert block["auto_halt_status"] in {"active", "warn", "halt"}
         assert block["school_classification"] != ""
+        assert block["hit_rate_context"]["verdict"] in {"normal", "above_high", "below_low"}
+        assert block["tactic_switch_count"] == 0

@@ -1,0 +1,56 @@
+{
+  "generated_at": "2026-05-26T09:44:04.384738+00:00",
+  "doctrine_forward_weeks": {
+    "W1": "2026w23",
+    "W2": "2026w24",
+    "W3": "2026w25",
+    "W4": "2026w26"
+  },
+  "weeks": [
+    {
+      "doctrine_week": "W1",
+      "week_label": "2026w23",
+      "week_start": "2026-06-01",
+      "week_end": "2026-06-07",
+      "db_entry_rows": 0,
+      "db_ready": false,
+      "probe_error": null,
+      "prod_weekly_exists": false
+    },
+    {
+      "doctrine_week": "W2",
+      "week_label": "2026w24",
+      "week_start": "2026-06-08",
+      "week_end": "2026-06-14",
+      "db_entry_rows": 0,
+      "db_ready": false,
+      "probe_error": null,
+      "prod_weekly_exists": false
+    },
+    {
+      "doctrine_week": "W3",
+      "week_label": "2026w25",
+      "week_start": "2026-06-15",
+      "week_end": "2026-06-21",
+      "db_entry_rows": 0,
+      "db_ready": false,
+      "probe_error": null,
+      "prod_weekly_exists": false
+    },
+    {
+      "doctrine_week": "W4",
+      "week_label": "2026w26",
+      "week_start": "2026-06-22",
+      "week_end": "2026-06-28",
+      "db_entry_rows": 0,
+      "db_ready": false,
+      "probe_error": null,
+      "prod_weekly_exists": false
+    }
+  ],
+  "summary": {
+    "db_ready_count": 0,
+    "first_db_ready_week": null,
+    "w1_ready": false
+  }
+}

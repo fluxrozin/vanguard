@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { V2AutoHaltCard } from "@/components/v2/v2-auto-halt-card";
+import { V2HitRateContextCard } from "@/components/v2/v2-hit-rate-context-card";
 import { ShrinkPhaseIndicator } from "@/components/v2/shrink-phase-indicator";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,7 +23,10 @@ import {
   type WeeklyRecentActionRow,
 } from "@/lib/api-client";
 import { PlayModeStartDialog } from "@/components/v2/play-mode-start-dialog";
-import { parseAutoHaltFromLatest } from "@/lib/v2-monitoring";
+import {
+  parseAutoHaltFromLatest,
+  parseHitRateContextFromLatest,
+} from "@/lib/v2-monitoring";
 import { syncProSessionForRoute } from "@/lib/v2-route-guards";
 
 function toStringField(
@@ -116,6 +120,7 @@ export default function V2ProDashboardPage() {
   }, []);
 
   const autoHalt = parseAutoHaltFromLatest(latest);
+  const hitRateContext = parseHitRateContextFromLatest(latest);
 
   const shrinkInput = {
     recommendedAction:
@@ -169,6 +174,8 @@ export default function V2ProDashboardPage() {
       )}
 
       <V2AutoHaltCard snapshot={autoHalt} />
+
+      <V2HitRateContextCard snapshot={hitRateContext} />
 
       <Card>
         <CardHeader>

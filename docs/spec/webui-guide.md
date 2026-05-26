@@ -712,6 +712,25 @@ v3 UI からは **`standard` / `gamble` を直接選ばない**（legacy API・�
 
 実装: `build_single_race_option_presets()` が strike と gamble を 50% 線形補間する（`_blend_single_race_presets`）。
 
+#### 9.4.5.2 戦術プリセット doctrine 整合（v2.6 同期・Vol.III §07）
+
+| Doctrine 要素                 | v3 実装                                                                | 整合性                   |
+| ----------------------------- | ---------------------------------------------------------------------- | ------------------------ |
+| 4 不変要素（EV/¼Kelly/GR/L1） | プリセットは ② 賭け金層のみ。EV・Kelly・ガードレール・Layer1 は不変    | **整合**                 |
+| PLAY × プリセット直交性       | PLAY は `play_race_stance` のみ。`pro_race_tactic` 禁止（§9.4.6）      | **構造的に整合**         |
+| 心理吸収 (b)(c)               | 最大連敗開示・裁量枠隔離は次クォーター（Plan §10 #19–#20）             | **本期非着手**           |
+| 的中率文脈 (a)                | PRO ホーム `V2HitRateContextCard` が `hit_rate_context.verdict` を表示 | **整合**（Plan §5.13.4） |
+
+正本: `methodology-and-metrics.md` §3.5（期待レンジ表）・`doctrine_alignment.py`。
+
+#### 9.4.5.3 推奨される使い方（戦術切替・Plan §10 #21）
+
+実装は **レース毎** に `pro_race_tactic` を変更可能である。Doctrine Vol.III §07 の切替規律（セッション開始時／週の区切り）は **推奨** として以下を UI に明示する。
+
+- **推奨**: 週の初回 PRO 予測前、またはセッション開始時に戦術を決め、週を通して維持する
+- **許容**: レース毎の切替（実装どおり）。過度な切替は週次 `tactic_switch_count` で監視し、四半期合議のレビュー対象とする
+- **禁止**: 連敗直後の衝動的切替を「改善」とみなすこと（verdict が `below_low` の週は設定変更を控える）
+
 #### 9.4.6 PLAY 買い方（通常 / 勝負 — follow-up 2026-05-26）
 
 PLAY 1 レース（`/v2/play/race/[raceId]`）の予測実行カード内で **レースごと** に買い方を選ぶ。PRO の 4 戦術とは別フィールド（`play_race_stance`）。

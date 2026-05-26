@@ -35,12 +35,8 @@ Plan §5.17 Stage 3 / runbook §17 Stage 3 に基づく **内部試用**の着�
 | 5   | PLAY 設定が読み取り専用系として表示される                             | `/v2/play/settings`                 |
 | 6   | PRO/PLAY 統計分離（PLAY が週次集計に混入しない）をコード上確認済      | `mvp_weekly_summary.py` + unit test |
 
-## 自動テスト（試用前）
-
-```bash
-uv run pytest tests/unit/test_play_session_isolation.py -v
-uv run task quality:frontend
-```
+- [x] 自動テスト（試用前）: `uv run pytest tests/unit/test_play_session_isolation.py -v` — 2026-05-26
+- [x] 自動テスト（試用前）: `uv run task quality:frontend` — 2026-05-26
 
 ## 試用完了後の証跡
 

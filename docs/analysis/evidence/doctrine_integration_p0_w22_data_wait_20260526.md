@@ -14,6 +14,9 @@
 ## コマンド（到達後）
 
 ```bash
+# 到達確認
+uv run task analysis:probe-doctrine-forward-weeks
+
 # P0 w22
 WEEK_LABEL=2026w22 TEST_END=2026-05-31 WEEK_PROBE_START=2026-05-25 WEEK_PROBE_END=2026-05-31 \
   bash scripts/ops/p0a_w21_full_chain.sh 2>&1 | tee logs/p0a_w22_$(date +%Y%m%d).log
@@ -21,6 +24,8 @@ WEEK_LABEL=2026w22 TEST_END=2026-05-31 WEEK_PROBE_START=2026-05-25 WEEK_PROBE_EN
 # Doctrine W1
 bash scripts/run_doctrine_layer_a_weekly.sh 2026w23
 ```
+
+プローブ出力: `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`
 
 ## 次トリガ
 

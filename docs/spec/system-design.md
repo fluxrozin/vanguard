@@ -161,13 +161,15 @@ per-horse Layer1 とは独立した **レース単位**予測層である。`pac
 
 週次 JSON（`artifacts/monitoring/mvp_weekly/<week>.json`）の `doctrine_alignment` ブロックを正本とする。
 
-| フィールド                                | 用途                                                    |
-| ----------------------------------------- | ------------------------------------------------------- |
-| `zone_share` / `zone_share_within_anchor` | Zone 配分・anchor 警報（Gate 不通過理由にしない観測期） |
-| `signed_kl_distribution`                  | 6 マス件数（Cell A±/B±/C±）                             |
-| `school_classification`                   | 本命党/中穴党/穴党（**監視のみ**・自動配分変更しない）  |
-| `auto_halt_status`                        | active / warn / halt                                    |
-| `doctrine_penalty_alpha`                  | 現行 α 段階                                             |
+| フィールド                                | 用途                                                       |
+| ----------------------------------------- | ---------------------------------------------------------- |
+| `zone_share` / `zone_share_within_anchor` | Zone 配分・anchor 警報（Gate 不通過理由にしない観測期）    |
+| `signed_kl_distribution`                  | 6 マス件数（Cell A±/B±/C±）                                |
+| `school_classification`                   | 本命党/中穴党/穴党（**監視のみ**・自動配分変更しない）     |
+| `auto_halt_status`                        | active / warn / halt                                       |
+| `doctrine_penalty_alpha`                  | 現行 α 段階                                                |
+| `hit_rate_context`                        | 的中率 verdict（正常 / やや高い / 想定外）・心理的下限監視 |
+| `tactic_switch_count`                     | 週内 pro_race_tactic 切替回数（§10 #21-C 監視）            |
 
 週次損失は `SYSTEM_LOSS` / `OVERRIDE_LOSS` / `DISCIPLINE_LOSS` / `EXTERNAL_LOSS` に分類して記録する（Plan §5.13.3）。NO_BET 内訳は P12 `no_bet_breakdown` を併読する。
 

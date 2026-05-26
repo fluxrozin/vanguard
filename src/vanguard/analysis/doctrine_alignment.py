@@ -21,6 +21,26 @@ class SignedKlDistribution(TypedDict):
     cell_c_minus_spurious_count: int
 
 
+class ExpectedHitRateRange(TypedDict):
+    low: float
+    high: float
+
+
+class TacticHitRateBaseline(TypedDict):
+    expected_range: ExpectedHitRateRange
+    backtest_mean: float
+
+
+class HitRateContext(TypedDict):
+    current: float
+    expected_range: ExpectedHitRateRange
+    backtest_mean: float
+    verdict: str
+    tactic_baseline_key: str
+    psychological_floor: float
+    psychological_floor_breached: bool
+
+
 class DoctrineAlignmentBlock(TypedDict):
     available: bool
     reason: str
@@ -34,6 +54,31 @@ class DoctrineAlignmentBlock(TypedDict):
     auto_halt_triggered: list[str]
     doctrine_penalty_alpha: float
     loss_week_labels: dict[str, int]
+    hit_rate_context: HitRateContext
+    tactic_switch_count: int
+
+
+PSYCHOLOGICAL_HIT_RATE_FLOOR = 0.15
+
+# walk-forward Q1/Q3 初期値. 正本: docs/spec/methodology-and-metrics.md §3.5
+DEFAULT_TACTIC_HIT_RATE_BASELINES: dict[str, TacticHitRateBaseline] = {
+    "standard": {
+        "expected_range": {"low": 0.18, "high": 0.28},
+        "backtest_mean": 0.23,
+    },
+    "conservative": {
+        "expected_range": {"low": 0.22, "high": 0.32},
+        "backtest_mean": 0.27,
+    },
+    "diversify": {
+        "expected_range": {"low": 0.16, "high": 0.26},
+        "backtest_mean": 0.21,
+    },
+    "aggressive": {
+        "expected_range": {"low": 0.12, "high": 0.22},
+        "backtest_mean": 0.17,
+    },
+}
 
 
 def compute_signed_kl_distribution(
@@ -154,6 +199,112 @@ def _compute_loss_week_labels(rows: list[dict[str, str]]) -> dict[str, int]:
     return {"SYSTEM_LOSS": 1}
 
 
+def _normalize_pro_race_tactic(raw: str) -> str:
+    tactic = raw.strip().lower()
+    if tactic in {"", "null", "none"}:
+        return "standard"
+    return tactic
+
+
+def infer_dominant_pro_race_tactic(rows: list[dict[str, str]]) -> str:
+    """週内の pro_race_tactic 最頻値を返す。列欠落時は standard."""
+    if not rows or "pro_race_tactic" not in rows[0]:
+        return "standard"
+    race_tactics: dict[tuple[str, str], str] = {}
+    for row in rows:
+        race_id = row.get("race_id", "").strip()
+        if not race_id:
+            continue
+        race_date = row.get("race_date", "").strip()
+        race_tactics[(race_date, race_id)] = _normalize_pro_race_tactic(row.get("pro_race_tactic", ""))
+    if not race_tactics:
+        return "standard"
+    counts: dict[str, int] = {}
+    for tactic in race_tactics.values():
+        counts[tactic] = counts.get(tactic, 0) + 1
+    return max(counts, key=lambda key: counts[key])
+
+
+def compute_tactic_switch_count(rows: list[dict[str, str]]) -> int:
+    """レース順の pro_race_tactic 切替回数. Plan §10 #21-C 監視."""
+    if not rows or "pro_race_tactic" not in rows[0]:
+        return 0
+    race_tactics: dict[tuple[str, str], str] = {}
+    for row in rows:
+        race_id = row.get("race_id", "").strip()
+        if not race_id:
+            continue
+        race_date = row.get("race_date", "").strip()
+        race_tactics[(race_date, race_id)] = _normalize_pro_race_tactic(row.get("pro_race_tactic", ""))
+    ordered = sorted(race_tactics.items(), key=lambda item: (item[0][0], item[0][1]))
+    if len(ordered) <= 1:
+        return 0
+    switches = 0
+    prev_tactic = ordered[0][1]
+    for _, tactic in ordered[1:]:
+        if tactic != prev_tactic:
+            switches += 1
+        prev_tactic = tactic
+    return switches
+
+
+def compute_hit_rate_context(
+    hit_rate: float,
+    tactic_key: str,
+    baseline_table: dict[str, TacticHitRateBaseline] | None = None,
+    *,
+    psychological_floor: float = PSYCHOLOGICAL_HIT_RATE_FLOOR,
+    previous_week_hit_rate: float | None = None,
+) -> HitRateContext:
+    """Plan §5.13.4: 的中率を戦術別期待レンジと併記する. 監視のみ・配分自動変更なし."""
+    table = baseline_table or DEFAULT_TACTIC_HIT_RATE_BASELINES
+    baseline_key = tactic_key if tactic_key in table else "standard"
+    baseline = table[baseline_key]
+    low = baseline["expected_range"]["low"]
+    high = baseline["expected_range"]["high"]
+    if hit_rate > high:
+        verdict = "above_high"
+    elif hit_rate < low:
+        verdict = "below_low"
+    else:
+        verdict = "normal"
+    below_floor_this_week = hit_rate < psychological_floor
+    below_floor_prev = previous_week_hit_rate is not None and previous_week_hit_rate < psychological_floor
+    return {
+        "current": hit_rate,
+        "expected_range": {"low": low, "high": high},
+        "backtest_mean": baseline["backtest_mean"],
+        "verdict": verdict,
+        "tactic_baseline_key": baseline_key,
+        "psychological_floor": psychological_floor,
+        "psychological_floor_breached": below_floor_this_week and below_floor_prev,
+    }
+
+
+def _empty_doctrine_alignment_block(
+    *,
+    reason: str,
+    doctrine_penalty_alpha: float,
+) -> DoctrineAlignmentBlock:
+    hit_rate_context = compute_hit_rate_context(0.0, "standard")
+    return {
+        "available": False,
+        "reason": reason,
+        "zone_share": {"A": 0.0, "B": 0.0, "C": 0.0},
+        "zone_share_within_anchor": True,
+        "signed_kl_distribution": _empty_signed_kl_distribution(),
+        "school_classification": "unclassified",
+        "hit_rate": 0.0,
+        "avg_payout_multiplier": 0.0,
+        "auto_halt_status": "active",
+        "auto_halt_triggered": [],
+        "doctrine_penalty_alpha": doctrine_penalty_alpha,
+        "loss_week_labels": {},
+        "hit_rate_context": hit_rate_context,
+        "tactic_switch_count": 0,
+    }
+
+
 def build_doctrine_alignment_block(
     *,
     portfolio_bets_path: Path,
@@ -161,24 +312,15 @@ def build_doctrine_alignment_block(
     doctrine_penalty_alpha: float = 0.0,
     params: PortfolioParams | None = None,
     portfolio_bets_rows: list[dict[str, str]] | None = None,
+    previous_week_hit_rate: float | None = None,
 ) -> DoctrineAlignmentBlock:
     """portfolio_bets.csv から doctrine_alignment ブロックを構築する."""
     rows = _load_portfolio_bets_rows(portfolio_bets_path) if portfolio_bets_rows is None else portfolio_bets_rows
     if not rows:
-        return {
-            "available": False,
-            "reason": "portfolio_bets_not_found",
-            "zone_share": {"A": 0.0, "B": 0.0, "C": 0.0},
-            "zone_share_within_anchor": True,
-            "signed_kl_distribution": _empty_signed_kl_distribution(),
-            "school_classification": "unclassified",
-            "hit_rate": 0.0,
-            "avg_payout_multiplier": 0.0,
-            "auto_halt_status": "active",
-            "auto_halt_triggered": [],
-            "doctrine_penalty_alpha": doctrine_penalty_alpha,
-            "loss_week_labels": {},
-        }
+        return _empty_doctrine_alignment_block(
+            reason="portfolio_bets_not_found",
+            doctrine_penalty_alpha=doctrine_penalty_alpha,
+        )
 
     tickets = pd.DataFrame(rows)
     for col in ("bet_amount", "profit", "is_hit", "popularity"):
@@ -194,6 +336,12 @@ def build_doctrine_alignment_block(
     hit_rate, avg_payout = _compute_hit_rate_and_payout(rows)
     halt_history = build_auto_halt_history_from_bet_rows(rows, weekly_roi=weekly_roi)
     halt_result = auto_halt_check(halt_history)
+    dominant_tactic = infer_dominant_pro_race_tactic(rows)
+    hit_rate_context = compute_hit_rate_context(
+        hit_rate,
+        dominant_tactic,
+        previous_week_hit_rate=previous_week_hit_rate,
+    )
 
     return {
         "available": True,
@@ -208,4 +356,6 @@ def build_doctrine_alignment_block(
         "auto_halt_triggered": list(halt_result.triggered),
         "doctrine_penalty_alpha": doctrine_penalty_alpha,
         "loss_week_labels": _compute_loss_week_labels(rows),
+        "hit_rate_context": hit_rate_context,
+        "tactic_switch_count": compute_tactic_switch_count(rows),
     }

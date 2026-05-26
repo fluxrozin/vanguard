@@ -404,7 +404,7 @@ bash scripts/run_doctrine_layer_a_weekly.sh YYYYwWW
 | キュー      | 週      | DB 出走行                                | 次アクション                                                                                                               |
 | ----------- | ------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | P0-B.1      | 2026w22 | **0 件**（2026-05-25〜05-31） — 実行保留 | 週末レース反映後 `p0a_w21_full_chain.sh`（[wait](../analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md)） |
-| Doctrine W1 | 2026w23 | **0 件**（2026-06-01〜06-07） — 実行保留 | `bash scripts/run_doctrine_layer_a_weekly.sh 2026w23`                                                                      |
+| Doctrine W1 | 2026w23 | **0 件**（2026-06-01〜06-07） — 実行保留 | `uv run task analysis:probe-doctrine-forward-weeks` → 到達後 `bash scripts/run_doctrine_layer_a_weekly.sh 2026w23`         |
 
 ### 関連 evidence（W0 完了分）
 

@@ -14,6 +14,7 @@ from vanguard.analysis.doctrine_gate1_forward import (
     adoption_gate_pass,
     p1_shadow_pass,
     summarize_gate1_forward,
+    summarize_p13_progress,
     zone_share_within_anchor,
 )
 from vanguard.analysis.doctrine_layer_a_config import DOCTRINE_FORWARD_WEEKS
@@ -107,6 +108,58 @@ def test_summarize_gate1_forward_includes_zone_share(tmp_path: Path) -> None:
     payload = summarize_gate1_forward(mvp_dir=tmp_path)
     assert payload["summary"]["zone_share_forward_weeks"] == 1
     assert payload["zone_share_forward"]["summary"]["within_anchor_weeks"] == 1
+
+
+def test_backfill_doctrine_alignment_weekly(tmp_path: Path) -> None:
+    import pandas as pd
+    from scripts.backfill_doctrine_alignment_weekly import backfill_doctrine_alignment_for_week
+
+    bets = tmp_path / "2026w99_portfolio_bets.csv"
+    pd.DataFrame(
+        [
+            {
+                "bet_amount": 1000,
+                "profit": 500,
+                "is_hit": 1,
+                "zone": "A",
+                "popularity": 1,
+            }
+        ]
+    ).to_csv(bets, index=False)
+    weekly = tmp_path / "2026w99.json"
+    weekly.write_text(
+        json.dumps({"week_label": "2026w99", "roi_proxy_corrected": 1.05}),
+        encoding="utf-8",
+    )
+    block = backfill_doctrine_alignment_for_week(
+        week_label="2026w99",
+        mvp_dir=tmp_path,
+        portfolio_config_path=Path("configs/portfolio/budget_profile_5000_180000.toml"),
+    )
+    payload = json.loads(weekly.read_text(encoding="utf-8"))
+    assert payload["doctrine_alignment"]["available"] is True
+    assert "hit_rate_context" in block
+
+
+def test_summarize_p13_progress_accelerated_path(tmp_path: Path) -> None:
+    for week_label in ("2026w19", "2026w20"):
+        (tmp_path / f"{week_label}.json").write_text(
+            json.dumps({"week_label": week_label, "doctrine_alignment": {"available": True}}),
+            encoding="utf-8",
+        )
+    payload = summarize_p13_progress(mvp_dir=tmp_path)
+    assert payload["layer_b_streak"] == 2
+    assert payload["accelerated_ready"] is False
+    assert payload["layer_a_completed_weeks"] == 0
+
+    w1 = DOCTRINE_FORWARD_WEEKS["W1"]
+    (tmp_path / f"{w1}.json").write_text(
+        json.dumps({"week_label": w1, "doctrine_alignment": {"available": True}}),
+        encoding="utf-8",
+    )
+    payload = summarize_p13_progress(mvp_dir=tmp_path)
+    assert payload["accelerated_ready"] is True
+    assert payload["gate_ready"] is True
 
 
 def test_render_gate1_forward_evidence_contains_week_map() -> None:

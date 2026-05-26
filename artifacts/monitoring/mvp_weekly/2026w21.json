@@ -134,7 +134,20 @@
     "doctrine_penalty_alpha": 0.0,
     "loss_week_labels": {
       "SYSTEM_LOSS": 1
-    }
+    },
+    "hit_rate_context": {
+      "current": 0.07803468208092486,
+      "expected_range": {
+        "low": 0.18,
+        "high": 0.28
+      },
+      "backtest_mean": 0.23,
+      "verdict": "below_low",
+      "tactic_baseline_key": "standard",
+      "psychological_floor": 0.15,
+      "psychological_floor_breached": false
+    },
+    "tactic_switch_count": 0
   },
   "zone_share": {
     "A": 0.16300634455832114,

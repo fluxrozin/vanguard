@@ -132,7 +132,20 @@
       "rolling_100_drawdown_25pct"
     ],
     "doctrine_penalty_alpha": 0.0,
-    "loss_week_labels": {}
+    "loss_week_labels": {},
+    "hit_rate_context": {
+      "current": 0.3472222222222222,
+      "expected_range": {
+        "low": 0.18,
+        "high": 0.28
+      },
+      "backtest_mean": 0.23,
+      "verdict": "above_high",
+      "tactic_baseline_key": "standard",
+      "psychological_floor": 0.15,
+      "psychological_floor_breached": false
+    },
+    "tactic_switch_count": 0
   },
   "zone_share": {
     "A": 0.1998284734133791,

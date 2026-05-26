@@ -18,6 +18,9 @@ from vanguard.analysis.doctrine_layer_a_config import (
     P13_MIN_CONSECUTIVE_WEEKS,
 )
 
+# Plan §4.7.2 後期ストラタ: P13 層 B replay の連続週. 加速トラック
+P13_LAYER_B_LATE_WEEKS: tuple[str, ...] = ("2026w19", "2026w20")
+
 DEFAULT_ZONE_SHARE_ANCHORS: dict[str, tuple[float, float]] = {
     "A": (0.10, 0.40),
     "B": (0.30, 0.70),
@@ -157,6 +160,49 @@ def _week_status(*, week_label: str, mvp_dir: Path) -> dict[str, Any]:
     return status
 
 
+def _week_has_doctrine_alignment(*, week_label: str, mvp_dir: Path) -> bool:
+    prod_path = mvp_dir / f"{week_label}.json"
+    if not prod_path.is_file():
+        return False
+    prod = _load_json(prod_path)
+    alignment = prod.get("doctrine_alignment")
+    return isinstance(alignment, dict) and bool(alignment.get("available", True))
+
+
+def _longest_consecutive_streak(*, week_labels: list[str], mvp_dir: Path) -> int:
+    streak = 0
+    best = 0
+    for week_label in week_labels:
+        if _week_has_doctrine_alignment(week_label=week_label, mvp_dir=mvp_dir):
+            streak += 1
+            best = max(best, streak)
+        else:
+            streak = 0
+    return best
+
+
+def summarize_p13_progress(*, mvp_dir: Path = MVP_WEEKLY_DIR) -> dict[str, Any]:
+    """P13 加速条件: 層 B 2週 replay + 層 A 1週 forward."""
+    layer_b_streak = _longest_consecutive_streak(week_labels=list(P13_LAYER_B_LATE_WEEKS), mvp_dir=mvp_dir)
+    layer_a_labels = list(DOCTRINE_FORWARD_WEEKS.values())
+    layer_a_streak = _longest_consecutive_streak(week_labels=layer_a_labels, mvp_dir=mvp_dir)
+    layer_a_completed = sum(
+        1 for label in layer_a_labels if _week_has_doctrine_alignment(week_label=label, mvp_dir=mvp_dir)
+    )
+    accelerated_ready = layer_b_streak >= P13_MIN_CONSECUTIVE_WEEKS and layer_a_completed >= 1
+    forward_only_ready = layer_a_streak >= P13_MIN_CONSECUTIVE_WEEKS
+    return {
+        "layer_b_late_weeks": list(P13_LAYER_B_LATE_WEEKS),
+        "layer_b_streak": layer_b_streak,
+        "layer_a_forward_weeks": layer_a_labels,
+        "layer_a_streak": layer_a_streak,
+        "layer_a_completed_weeks": layer_a_completed,
+        "accelerated_ready": accelerated_ready,
+        "forward_only_ready": forward_only_ready,
+        "gate_ready": accelerated_ready or forward_only_ready,
+    }
+
+
 def summarize_gate1_forward(*, mvp_dir: Path = MVP_WEEKLY_DIR) -> dict[str, Any]:
     weeks = [_week_status(week_label=label, mvp_dir=mvp_dir) for label in DOCTRINE_FORWARD_WEEKS.values()]
 
@@ -182,9 +228,12 @@ def summarize_gate1_forward(*, mvp_dir: Path = MVP_WEEKLY_DIR) -> dict[str, Any]
     ]
     within_anchor_weeks = sum(1 for row in zone_share_rows if row.get("within_anchor"))
 
+    p13_progress = summarize_p13_progress(mvp_dir=mvp_dir)
+
     return {
         "doctrine_forward_weeks": DOCTRINE_FORWARD_WEEKS,
         "weeks": weeks,
+        "p13_progress": p13_progress,
         "zone_share_forward": {
             "anchor": {k: {"min": v[0], "max": v[1]} for k, v in DEFAULT_ZONE_SHARE_ANCHORS.items()},
             "weeks": zone_share_rows,
@@ -198,7 +247,10 @@ def summarize_gate1_forward(*, mvp_dir: Path = MVP_WEEKLY_DIR) -> dict[str, Any]
             "prod_forward_weeks_completed": prod_exists,
             "p1_shadow_pass_weeks": shadow_pass_weeks,
             "p13_alignment_streak": alignment_streak,
-            "p13_gate_ready": alignment_streak >= P13_MIN_CONSECUTIVE_WEEKS,
+            "p13_gate_ready": p13_progress["gate_ready"],
+            "p13_accelerated_ready": p13_progress["accelerated_ready"],
+            "p13_layer_b_streak": p13_progress["layer_b_streak"],
+            "p13_layer_a_completed": p13_progress["layer_a_completed_weeks"],
             "gate1_layer_a_started": prod_exists > 0,
             "zone_share_forward_weeks": len(zone_share_rows),
             "zone_share_within_anchor_weeks": within_anchor_weeks,

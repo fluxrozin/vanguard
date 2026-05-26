@@ -138,6 +138,8 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] P2: `configs/layer1_pure/banned_feature_columns.json` に `rank_ratio` が追加された
 - [x] P4 Soft: Gate 1 では **penalty 採用見送り**（実装済み・Optuna 完走・α=0.0 固定）— [P4_soft](../../docs/analysis/evidence/doctrine_integration_P4_soft_20260525.md) / [Gate1-A3 議事録](../../docs/analysis/evidence/doctrine_integration_gate1_council_minutes_20260525.md)
 - [ ] P13: `doctrine_alignment` ブロックが週次レポートに 2 週以上連続で出力された（**加速: 層 B 2週 replay + 層 A 1週でも可**）
+  - [x] **層 B 後期 2 週連続**（w19, w20）— [evidence](../../docs/analysis/evidence/doctrine_integration_P13_layer_b_streak_20260526.md)（2026-05-26）
+  - [ ] **層 A forward 1 週以上**（W1=2026w23 DB 到達待ち）
 
 #### 3.1.2 通過判定結果
 
@@ -249,7 +251,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 - [x] 合議準備パックを三者に配布した — [pack](../../docs/analysis/evidence/doctrine_integration_gate1_council_pack_20260525.md)
 - [x] セッション A（層 A 2週短縮 + ⅛ Kelly Prod GO）を実施した — [議事録](../../docs/analysis/evidence/doctrine_integration_gate1_council_minutes_20260525.md)
-- [ ] セッション B（Gate 1 正式・層 A 2週 PASS 後）を実施した — **W1=w23 / W2=w24** で予測 CSV 到達後に週次実行 → 連続2週 PASS 待ち（w19/w20 は観測のみ・正式判定に不使用）
+- [ ] セッション B（Gate 1 正式・層 A 2週 PASS 後）を実施した — **W1=w23 / W2=w24** で DB 到達後に `run_doctrine_layer_a_weekly.sh` 実行（2026-05-26 プローブ: w23/w24 とも **0 行**・preflight ✅ / dry-run ✅）
 
 ### 4.1 #1 命名統一（Track A/B/C か Stage1/Meta/Portfolio か）
 
@@ -406,9 +408,8 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 - [ ] 整合案 A: doctrine 通り `pro_race_tactic` をセッション宣言時に固定する実装変更（P17 Stage 0b 凍結仕様の改訂が必要・本期スコープ外）
 - [ ] 整合案 B: 実装通り「レース毎自由・推奨はセッション開始時」を doctrine 側の弱い規律として再定式化（Vol.III §07 切替規律表を「推奨」と「許容」の 2 段階に doctrine 改訂）
 - [ ] **整合案 C（本書初期推奨）**: 「戦術プリセット切替頻度」を §5.13 doctrine_alignment 週次レポートで監視し、過度な切替（例: 同一日に 3 種以上の切替）を四半期合議のレビュー対象とする
-- [ ] C 採用時の実装: `doctrine_alignment.tactic_switch_count` を週次集計に追加（実装難度: 低・本期 P13 で吸収可能）
-- [ ] 推奨: **本期は C 中間案を初期推奨**として実装。doctrine 整合性を保ちつつ運用負荷を最小化する。最終確定は次の四半期合議
-- [ ] doctrine 側の同期: `webui-guide.md` v3.0 UX ガイダンス節に「推奨される使い方」（セッション開始時／週の区切り）を追記（§11.1 同期先）
+- [x] C 採用時の実装: `doctrine_alignment.tactic_switch_count` を週次集計に追加（実装難度: 低・本期 P13 で吸収可能）— `doctrine_alignment.py`（2026-05-26）
+- [x] doctrine 側の同期: `webui-guide.md` v3.0 UX ガイダンス節に「推奨される使い方」（セッション開始時／週の区切り）を追記 — §9.4.5.3（2026-05-26）
 
 ### 4.22 現在地トレース履歴（四半期更新）
 
@@ -430,6 +431,7 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 - [x] Plan §5.5 Decision 配線の Stage 移行を §4.4 に追記 — §4.4.1
 - [x] Plan §5.9 race-meta 層を新章として追記 — §4.5
 - [x] Plan §5.13 doctrine_alignment 監視を §6 監視設計に追記 — §6.3
+- [x] **Plan §5.13.4 `hit_rate_context` / `tactic_switch_count` フィールド** — §6.3 拡張（2026-05-26）
 - [x] **Plan §5.17 P17 PRO/PLAY 2 vessel の器分離原則を新章として追記** — §7.3
 - [x] Plan §8 不変条件 / 可変条件を §3 設計原則に追記 — §3.1.2
 - [x] **予測正本・Meta live**: §9.3 第2段 Meta live ファイル・リアルタイム推論フロー（Stage1→Meta live→Portfolio）・`meta_inference_engine.invalidate_cache()` — [§9.3](../../docs/spec/system-design.md#93-推論バンドル契約artifactsmodels)（2026-05-26）
@@ -442,6 +444,7 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 - [x] Plan §5.4 doctrine_penalty の数式を §9 詳細式に転記 — §10.4
 - [x] Plan §5.14 PL Portfolio を §4.1 に追記 — §10.5
 - [x] **Vol.VI 付録 A: 4 層スタック × Vanguard コード参照表**を新節として転記 — §10.6
+- [x] **Plan §5.17.6.5 MILP 制約と戦術プリセットの分離原則** — §10.7（2026-05-26）
 
 ### 5.3 `docs/spec/layer1-decision-layer-spec.md`
 
@@ -454,6 +457,7 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 - [x] Plan §5.8 暗黙知 10 特徴量を §4 特徴量辞書に追記 — §4.4
 - [x] Plan §5.10 敗因タクソノミーを §4 / §5 に追記 — §4.5・§5.5
 - [x] Plan §5.13 school_classification 監視指標を追記 — §5.5
+- [x] **Plan §5.13.4 `hit_rate_context` 戦術別期待レンジ表** — §3.5（2026-05-26）
 
 ### 5.5 `docs/spec/feature-selection-protocol.md`
 
@@ -548,6 +552,7 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 - [x] **§9.9 ユーザー向け表記 follow-up（第 1 弾）**: モード選択・PLAY ハブの平易化 — `v2/page.tsx` / `v2-nav.tsx` / `v2/play/*`（2026-05-26）
 - [x] **§9.4.5 v2 予算・戦術**: PRO 有効予算配線、重賞特例無効、`pro_race_tactic` プリセット適用、`ProRaceTacticField` — `prediction_service.py` / `pro-race-tactic-field.tsx`（2026-05-26）
 - [x] **§9.4.5.1 戦術 UI follow-up**: 4 択（標準/保守/分散/積極）、見出し「戦術」、カード「予測実行」、`aggressive` 中間プリセット — `webui-guide.md` / `pro-race-tactic.ts` / `prediction_service.py`（2026-05-26）
+- [x] **§9.4.5.2–§9.4.5.3 v2.6 doctrine 整合**: 戦術プリセット doctrine 表・推奨される使い方・`V2HitRateContextCard` — `webui-guide.md` / `v2-hit-rate-context-card.tsx`（2026-05-26）
 - [x] **見送り理由表記 follow-up**: 「優位性が低い」統一、券種別レイアウト、スナップショットラベル再生成 — `prediction.py` / `no-bet-labels.ts` / `V2PredictionResult`（2026-05-26）
 - [x] **予測履歴削除 follow-up**: DELETE+POST 削除 API、スクロール維持、削除済み版 GET 抑止 — `use-v2-race-predict.ts` / `api/[[...path]]/route.ts` — [§9.10](../../docs/spec/webui-guide.md#910-予測履歴prediction-timeline--pro--play-同等-ux)（2026-05-26）
 - [x] **P17 Stage 2 follow-up: PLAY 予測読取 API**（`GET .../play/sessions/.../prediction/*` — PRO と対称）— `play_sessions.py`（2026-05-26）

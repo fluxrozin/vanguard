@@ -6,6 +6,7 @@
 - [2. モデル運用規約](#2-モデル運用規約)
 - [3. 評価指標](#3-評価指標)
   - [3.3 ポートフォリオの 3% ストレスと Stage1 のスリッページ](#33-ポートフォリオの-3-ストレスと-stage1-のスリッページ)
+  - [3.5 戦術別期待レンジと心理的下限（Plan §5.13.4・Vol.IV §07 拡張）](#35-戦術別期待レンジと心理的下限plan-5134voliv-07-拡張)
 - [4. 特徴量辞書](#4-特徴量辞書)
 - [5. テキスト特徴量規約](#5-テキスト特徴量規約)
 - [6. 研究トラック管理](#6-研究トラック管理)
@@ -73,6 +74,26 @@
 | 閾値     | 設計限界           | 採用ゲート緩和提案＝設計超過サイン   |
 
 `max_drawdown` 単体ではなく四側面を併読する。閾値の正式確定は合議 #15（Gate 2 前 WF、暫定 8 週 / 3 倍）。
+
+### 3.5 戦術別期待レンジと心理的下限（Plan §5.13.4・Vol.IV §07 拡張）
+
+週次 JSON `doctrine_alignment.hit_rate_context` の正本表。`expected_range` は walk-forward 集計の四分位（Q1 / Q3）を初期値とし、**四半期合議**で更新する。`psychological_floor = 0.15` は思想値（§10 合議で改訂提案可）。
+
+| `tactic_baseline_key` | `expected_range.low` | `expected_range.high` | `backtest_mean` |
+| --------------------- | -------------------- | --------------------- | --------------- |
+| `standard`            | 0.18                 | 0.28                  | 0.23            |
+| `conservative`        | 0.22                 | 0.32                  | 0.27            |
+| `diversify`           | 0.16                 | 0.26                  | 0.21            |
+| `aggressive`          | 0.12                 | 0.22                  | 0.17            |
+
+**判定規律**（監視のみ・配分自動変更禁止）:
+
+- `verdict = normal`: `low ≤ current ≤ high`
+- `verdict = above_high`: `current > high`（短期的偏差として記録。Optuna penalty 段階引き上げ判断には使わない）
+- `verdict = below_low`: `current < low`（想定外の苦しさの可能性）
+- `psychological_floor_breached = true`: `current < 0.15` を **2 週連続**で下回った場合
+
+実装: `src/vanguard/analysis/doctrine_alignment.py` の `DEFAULT_TACTIC_HIT_RATE_BASELINES` / `compute_hit_rate_context`。UI は verdict ラベルのみ（「正常」「やや高い」「想定外」）。
 
 ## 4. 特徴量辞書
 
