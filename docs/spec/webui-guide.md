@@ -39,6 +39,12 @@ P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で
 
 **2026-05-26 追記**: v3.0 初版の **カラーモードはライトのみ** を §9.8.7 に凍結追記した（ダークモード切替・OS 連動は初版非搭載）。
 
+**2026-05-26 追記**: P17 Stage 3b ビジュアルリフレッシュ要件 v0.1 を §9.8.8（デザイントークン）・§9.8.9（コンポーネント別ビジュアル仕様）に Frozen supplement として追記した。正本 evidence: [`doctrine_integration_P17_stage3b_visual_refresh_requirements_20260526.md`](../analysis/evidence/doctrine_integration_P17_stage3b_visual_refresh_requirements_20260526.md)。
+
+**2026-05-26 追記**: §9.8.8 PRO/PLAY primary HEX 確定（PRO=`#1e3a8a` 白文字運用 / PLAY=`#f97316` **黒文字運用必須**）。コントラスト測定の誤りで暫定 `#ff7a45` 白文字運用案は不採用とした。詳細は evidence §3.1.1a / §12.3。
+
+**2026-05-26 追記**: P17 Stage 3b ビジュアルリフレッシュ要件書を **v1.0** に格上げ。A〜E 一括合議で実装 PR 着手前準備事項（§13）・品質基盤（§14）を確定し、roadmap §1.1 加速トラックに Stage 3b（PR ①〜④）を A8〜A10 で圧縮配置した（Stage 4 リリースは A10 末で不変）。詳細は evidence §13.1。
+
 ## 2. 画面構成
 
 ### 2.1 基本画面
@@ -471,7 +477,7 @@ layout.tsx
 
 ## 9. v3.0 Draft — 設計凍結（P17 Stage 0b）
 
-Status: **Frozen**（2026-05-26 三者合議可決 — [minutes](../analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)）。**Frozen supplement 2026-05-26**: §9.8 ビジュアル方針（ユーザー意思決定 — [evidence](../analysis/evidence/doctrine_integration_P17_visual_design_policy_20260526.md)）。**Frozen supplement 2026-05-26**: §9.9 ユーザー向け表記規約（用語・日時）。**Frozen supplement 2026-05-26**: §9.9.6 PAT 買い方表示。**Frozen supplement 2026-05-26**: §9.10 予測履歴（PRO/PLAY 同等 UX）。**Frozen supplement 2026-05-26**: §9.8.7 カラーモード（初版ライトのみ）。**Frozen supplement 2026-05-26**: §9.2.1 モード UX（PRO 既定・PLAY 例外）— [evidence](../analysis/evidence/doctrine_integration_P17_mode_ux_pro_default_20260526.md)。
+Status: **Frozen**（2026-05-26 三者合議可決 — [minutes](../analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)）。**Frozen supplement 2026-05-26**: §9.8 ビジュアル方針（ユーザー意思決定 — [evidence](../analysis/evidence/doctrine_integration_P17_visual_design_policy_20260526.md)）。**Frozen supplement 2026-05-26**: §9.9 ユーザー向け表記規約（用語・日時）。**Frozen supplement 2026-05-26**: §9.9.6 PAT 買い方表示。**Frozen supplement 2026-05-26**: §9.10 予測履歴（PRO/PLAY 同等 UX）。**Frozen supplement 2026-05-26**: §9.8.7 カラーモード（初版ライトのみ）。**Frozen supplement 2026-05-26**: §9.2.1 モード UX（PRO 既定・PLAY 例外）— [evidence](../analysis/evidence/doctrine_integration_P17_mode_ux_pro_default_20260526.md)。**Frozen supplement 2026-05-26**: §9.8.8 / §9.8.9 ビジュアルリフレッシュ要件 v0.1（デザイントークン・コンポーネント別仕様）— [evidence](../analysis/evidence/doctrine_integration_P17_stage3b_visual_refresh_requirements_20260526.md)。
 
 正本 evidence: [`doctrine_integration_P17_stage0b_freeze_draft_20260526.md`](../analysis/evidence/doctrine_integration_P17_stage0b_freeze_draft_20260526.md)
 
@@ -914,6 +920,144 @@ v3.0 UI（`/v2/*` 並走実装を含む）の**初版リリース（P17 Stage 4�
 | shadcn/ui 共有コンポーネント | スキャフォールド由来の `dark:` Tailwind 修飾子は残存しうるが、v3 画面の**見た目の正本はライト表示**とする。ビジュアルリフレッシュ PR（§9.8.5）でライト配色を確定する |
 | legacy UI                    | `frontend/app/legacy/` 側の既存ダーク対応は v3 初版スコープ外（隔離維持）                                                                                            |
 | 将来                         | ダークモードは **follow-up**（Stage 4 以降・別 Phase）として検討可。初版リリースの採用判定条件には含めない                                                           |
+
+#### 9.8.8 デザイントークン（P17 Stage 3b ビジュアルリフレッシュ要件 v0.1）
+
+Status: **Frozen supplement**（2026-05-26 ユーザー意思決定 — [evidence](../analysis/evidence/doctrine_integration_P17_stage3b_visual_refresh_requirements_20260526.md)）。
+
+本節は §9.8.1〜§9.8.7 を**変更しない**。v3.0 ビジュアルリフレッシュ PR（PR ①〜④）の**デザイントークン正本**を凍結追記する。詳細（HEX 候補・採用理由・代替案）は evidence §3 を参照。
+
+##### 9.8.8.1 ブランド色（PRO / PLAY 視覚対比） — 2026-05-26 ユーザー合議で確定
+
+| トークン                  | HEX       | Tailwind 既定相当 | 用途・運用                                                                                  |
+| ------------------------- | --------- | ----------------- | ------------------------------------------------------------------------------------------- |
+| `--vg-pro-primary`        | `#1e3a8a` | `blue-900`        | PRO ヘッダ帯・選択 Tab・主要 CTA 背景。**白文字運用**（AAA 11.2:1）                         |
+| `--vg-pro-primary-hover`  | `#1e40af` | `blue-800`        | PRO 主要 CTA hover                                                                          |
+| `--vg-pro-accent`         | `#2563eb` | `blue-600`        | PRO リンク・focus ring                                                                      |
+| `--vg-pro-subtle-bg`      | `#eff6ff` | `blue-50`         | PRO カード hover・選択行背景                                                                |
+| `--vg-play-primary`       | `#f97316` | `orange-500`      | PLAY ヘッダ帯・選択 Tab・主要 CTA 背景。**黒文字運用必須**（`text-neutral-900`・AAA 6.4:1） |
+| `--vg-play-primary-hover` | `#ea580c` | `orange-600`      | PLAY 主要 CTA hover（黒文字運用維持）                                                       |
+| `--vg-play-accent`        | `#c2410c` | `orange-700`      | PLAY リンク・focus ring。**白文字運用に切替えたい場合の代替 primary**（AA 5.6:1）           |
+| `--vg-play-subtle-bg`     | `#fff7ed` | `orange-50`       | PLAY カード hover・残額バナー薄背景                                                         |
+
+- PLAY primary `#f97316` は **Tailwind 標準色 `orange-500`** であり、独自 CSS 変数なしでも `bg-orange-500` で参照可能である。
+- **PLAY 黒文字運用は必須**である。PLAY CTA・ヘッダ帯・残額 sticky・PLAY 一覧の R バッジ等、`bg-orange-500` 上のテキスト/アイコンは `text-neutral-900` を既定とする。白文字運用に切替えたい場合は背景を `#c2410c` (`orange-700`) へ置換が必須である（黒文字運用と混在させない）。詳細・コントラスト比根拠は evidence §3.1.1a。
+- **意図的に採用しない色**: netkeiba 純粋赤 `#e60012`（ブランド配色不正利用回避 — §9.8.3）。R バッジは PRO/PLAY のモード色で着色する。
+
+##### 9.8.8.2 ニュートラル・ステート色
+
+ニュートラル: Tailwind `neutral-50` (`#fafafa`) 〜 `neutral-950` (`#0a0a0a`) スケールを正本とする。ステート色: `success` = `emerald-600` (`#059669`) / `warning` = `amber-500` (`#f59e0b`) / `destructive` = `rose-600` (`#e11d48`) / `info` = `sky-600` (`#0284c7`) / `featured-bg` = `yellow-50` (`#fefce8`)。
+
+shrink / halt フェーズは色のみで状態を伝えず、**フェーズ名ラベル**と必ず併用する（§9.3 規律）。
+
+##### 9.8.8.3 JRA 標準枠番 8 色（正本）
+
+`RaceCardTable` の馬番セルに適用する。Stage 2 既存実装 `frontend/src/components/race-card-table.tsx` の `bracketFrameCellClass` を**そのまま正本値として固定**する。
+
+| 枠番 | 背景 HEX  | Tailwind        | 文字 HEX  | Tailwind           | 備考                                         |
+| ---- | --------- | --------------- | --------- | ------------------ | -------------------------------------------- |
+| 1    | `#ffffff` | `bg-white`      | `#0a0a0a` | `text-neutral-950` | 1px gray-300 border 必須（背景紙色との区別） |
+| 2    | `#000000` | `bg-black`      | `#ffffff` | `text-white`       | —                                            |
+| 3    | `#ef4444` | `bg-red-500`    | `#ffffff` | `text-white`       | netkeiba 純粋赤 `#e60012` は採用しない       |
+| 4    | `#3b82f6` | `bg-blue-500`   | `#ffffff` | `text-white`       | PRO `primary` (`#1e3a8a`) より明るい青を採用 |
+| 5    | `#facc15` | `bg-yellow-400` | `#0a0a0a` | `text-neutral-950` | コントラスト確保のため黒文字                 |
+| 6    | `#22c55e` | `bg-green-500`  | `#0a0a0a` | `text-neutral-950` | Stage 2 既存実装に合わせる                   |
+| 7    | `#f97316` | `bg-orange-500` | `#0a0a0a` | `text-neutral-950` | PLAY `accent` と色相が近い（行内で識別容易） |
+| 8    | `#f472b6` | `bg-pink-400`   | `#0a0a0a` | `text-neutral-950` | —                                            |
+
+**アクセシビリティ**: 色のみに依存しないため `aria-label="枠N番"` を必須付与する（evidence §7）。
+
+##### 9.8.8.4 タイポグラフィ
+
+- フォント: **Geist Sans (UI)** / **Geist Mono (数値)** — Next.js 16 既定。`globals.css` の `@theme inline` 既存値を維持する。
+- **数値表示の規律**: 馬番・枠番・オッズ・馬体重・斤量・予測点数・推奨金額・残額・時刻・最終更新日時は `font-mono` + `tabular-nums` を**必須**とする。
+- スケール: Tailwind 既定 `text-xs` (12px) / `text-sm` (14px) / `text-base` (16px) / `text-lg` (18px) / `text-xl` (20px) / `text-2xl` (24px) / `text-3xl` (30px)。
+- ウェイト: 見出し `font-semibold` (600) / ボタン `font-medium` (500) / 本文 `font-normal` (400) / 数値強調 `font-semibold` (600)。
+
+##### 9.8.8.5 スペーシング・グリッド + モバイル edge-to-edge 原則
+
+- 基本単位: Tailwind デフォルト 4px グリッド。
+- カード padding: モバイル `p-4` (16px) / PC `p-6` (24px)。セクション gap: モバイル `gap-4` / PC `gap-6` 〜 `gap-8`。
+- PC コンテナ: `max-w-screen-xl mx-auto px-6 md:px-8`（最大幅 1280px）。
+
+**モバイル edge-to-edge 原則**（追加観察反映・2026-05-26）:
+
+netkeiba モバイルは**画面全幅レイアウト**であり、Vanguard も**リスト/シート型コンポーネントは画面端から端まで広げる**ことを正本とする。具体には、モバイル（`< md` / 768px 未満）のコンテナ水平 padding を **0**（`px-0`）または最小（`px-2`）とし、行間は `border-b border-neutral-200` のみで区切り、カードを `margin` で浮かせない。横スクロールは回避し、出馬表は列を絞って `tabular-nums` + 改行 2 段で全幅収納する。例外として入力フォーム・AlertDialog・モーダル・トースト等の**操作系**は水平 padding を残す。PC（`md+`）では中央寄せ max-width コンテナに戻し、カードレイアウトに切替える（**レイアウトメタファ自体を画面サイズで切替える**）。適用対象は `RaceCardTable` / `PredictionTimelinePanel` / `PatInstructionPanel` / `/v2/pro/races` 一覧 / `/v2/play/races` 一覧 等のリスト系コンポーネント全般である。
+
+##### 9.8.8.6 エレベーション（shadow / radius / border）
+
+| 用途                              | shadow                    | radius                     | border                             |
+| --------------------------------- | ------------------------- | -------------------------- | ---------------------------------- |
+| **モバイル リスト要素**           | **なし**（`shadow-none`） | **なし**（`rounded-none`） | `border-b border-neutral-200` のみ |
+| **PC カード（基本）**             | `shadow-sm`               | `rounded-md` (6px)         | `border border-neutral-200`        |
+| **PC パネル（ダッシュボード等）** | `shadow-md`               | `rounded-lg` (8px)         | `border border-neutral-200`        |
+| **ダイアログ・モーダル**          | `shadow-lg`               | `rounded-2xl`              | なし（影で浮かせる）               |
+| **トースト・ポップオーバー**      | `shadow-md`               | `rounded-md`               | `border border-neutral-200`        |
+
+border 既定は 1px solid `neutral-200` (`#e5e5e5`)。border の色を **モード色に変えない**（PRO/PLAY 識別はヘッダ帯・CTA 色で行う）。
+
+##### 9.8.8.7 アイコン体系
+
+`lucide-react` を正本とする。サイズは 16px / 20px / 24px の 3 段階。詳細サブセット（`Trophy` / `Flag` / `Settings` / `Play` / `Pause` / `AlertTriangle` / `AlertCircle` / `Check` / `X` / `ChevronDown` / `ChevronRight` / `History` / `Clock` / `Calendar` / `Coins` / `Wallet` / `ArrowLeft` / `ArrowRight` / `Sparkles` 等）は evidence §3.5.2 を参照。
+
+#### 9.8.9 コンポーネント別ビジュアル仕様（P17 Stage 3b ビジュアルリフレッシュ要件 v0.1）
+
+Status: **Frozen supplement**（2026-05-26 ユーザー意思決定 — [evidence](../analysis/evidence/doctrine_integration_P17_stage3b_visual_refresh_requirements_20260526.md)）。
+
+本節は §9.8.8 と対をなし、ビジュアルリフレッシュ PR（PR ①〜④）における**コンポーネント別の BEFORE/AFTER と優先度**のサマリを正本とする。詳細・想定行数・段階 PR 分割・残課題は evidence §5 / §6 / §10 を参照。
+
+##### 9.8.9.1 共通コンポーネント（PR ② スコープ・抜粋）
+
+| コンポーネント             | リフレッシュ後の目標（サマリ）                                                                                                                                                                                   | 優先度 |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `RaceNumberBadge` （新規） | `vessel: "pro" \| "play"` で背景色切替（PRO=ネイビー / PLAY=コーラル）。`aria-label="第N R"` 必須                                                                                                                | **P0** |
+| `RaceCardTable`            | **モバイル時 edge-to-edge + `border-b` 区切り**、列圧縮（馬番 / 馬名+性齢/騎手/斤量 / オッズ / 馬体重）。**PC 時 card-with-shadow + 全列表示**。1 人気行に `bg-sky-50`、最低オッズ `text-rose-600 font-semibold` | **P0** |
+| `PatInstructionPanel`      | **モバイル時 edge-to-edge + `border-b`**、PC 時 `rounded-lg shadow-sm`。compact 文字は `font-mono tabular-nums`                                                                                                  | **P0** |
+| `PredictionTimelinePanel`  | **モバイル時 edge-to-edge** で履歴チップ並べ、PC 時カード内縦リスト。`is_adopted` 行を `success-bg` 強調                                                                                                         | **P0** |
+| `V2Nav` ヘッダ             | ヘッダ帯背景を **vessel 色**（PRO=`bg-blue-900` + `text-white` / **PLAY=`bg-orange-500` + `text-neutral-900`**（黒文字必須・§9.8.8.1））。モバイル時 `sticky top-0`                                              | **P0** |
+| `V2LayoutShell`            | §9.8.8.5 edge-to-edge 原則を適用。モバイル `w-full px-0`、PC `max-w-screen-xl mx-auto px-6`                                                                                                                      | **P0** |
+| `V2RaceDetailLayout`       | レースヘッダカードをモード色 + 大型 R バッジ + GI/WIN5 小バッジ並びに。モバイル時はカードを edge-to-edge シートに切り替え                                                                                        | **P0** |
+| `Button` (shadcn 拡張)     | `variant: "pro" \| "play"` を追加                                                                                                                                                                                | **P0** |
+| `Card` (shadcn 拡張)       | `variant: "edge"`（モバイル edge-to-edge 用 — `rounded-none shadow-none border-0 border-b border-neutral-200`）を追加                                                                                            | **P1** |
+| `ShrinkPhaseIndicator`     | `phase: "normal" \| "shrink" \| "halt"` で `success` / `warning` / `destructive` を適用。数値非表示（§9.3）                                                                                                      | **P1** |
+| `ReasonLabelBadge`         | 独自 `variant` 整備（`no_bet` / `evidence` / `warning`）                                                                                                                                                         | **P1** |
+| `PredictionSourceAudit`    | Badge アクセント色を vessel ごとに切替                                                                                                                                                                           | **P1** |
+| アイコン barrel export     | `frontend/src/components/icons/index.ts`（新規）                                                                                                                                                                 | **P2** |
+
+##### 9.8.9.2 PRO 画面群（PR ③ スコープ・抜粋）
+
+| ルート                           | リフレッシュ後の目標（サマリ）                                                                                                                        | 優先度 |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `/v2/pro` ダッシュボード         | **3 列パステル KPI グリッド**（PC）+ shrink/halt に warning/destructive トークン + 週次 KPI `text-3xl tabular-nums`。モバイル時は edge-to-edge 縦積み | **P0** |
+| `/v2/pro/races` 一覧             | **モバイル時 edge-to-edge + `border-b` 区切り**、各行に**大 R バッジ**（PRO ネイビー）+ 運用状態アイコン。PC 時は **2 列カードグリッド**              | **P0** |
+| `/v2/pro/race/[raceId]` 1 レース | レースヘッダカードを netkeiba PC 参考に近づけ + モバイル時 `◀R / R▶` 切替 + `RaceCardTable` 全幅収納                                                  | **P0** |
+| `/v2/pro/settings`               | 1 画面フォーム維持（§9.4.2）。プレビュー必須 3 項目は `text-3xl tabular-nums`。確定ダイアログは `rounded-2xl shadow-lg`                               | **P1** |
+| `/v2/pro/predictions` 履歴       | 独立ページ版は将来 follow-up                                                                                                                          | **P2** |
+
+##### 9.8.9.3 PLAY 画面群（PR ④ スコープ・抜粋）
+
+| ルート                            | リフレッシュ後の目標（サマリ）                                                                          | 優先度 |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------- | ------ |
+| `/v2/play` ハブ                   | **PLAY コーラル基調**ヘッダ帯。残額表示を `text-3xl tabular-nums` + コーラル                            | **P0** |
+| `/v2/play` 起動ダイアログ         | コーラル基調 CTA + 「**遊びモードの記録は本格運用の成績に含まれない**」確認文（§9.2.2 既定）            | **P0** |
+| `/v2/play/races` 一覧             | **モバイル edge-to-edge + R バッジ コーラル色**。PRO とのモード視覚差を確保                             | **P0** |
+| `/v2/play/race/[raceId]` 1 レース | レースヘッダ R バッジ・CTA をコーラル色化。**残額バナー**を上部 sticky で常時表示（コーラル subtle bg） | **P0** |
+| `/v2/play/settings`               | コーラル基調で `initial_budget_jpy` 等を表示（編集不可）                                                | **P1** |
+
+##### 9.8.9.4 段階 PR 分割（既決 4 PR・加速トラック A8〜A10 圧縮配置）
+
+| PR  | 内容                                                           | 想定行数   | 加速トラック配置                              |
+| --- | -------------------------------------------------------------- | ---------- | --------------------------------------------- |
+| ①   | デザイントークン + `globals.css` + `.list-edge` ユーティリティ | 80–150 行  | A8 開始（3 日）                               |
+| ②   | 共通コンポーネント（§9.8.9.1）                                 | 500–800 行 | A8 末〜A9 前半（4 日）                        |
+| ③   | PRO 画面群（§9.8.9.2）                                         | 600–900 行 | A9 中盤（4 日）                               |
+| ④   | PLAY 画面群（§9.8.9.3）                                        | 400–600 行 | A9 末〜A10 前半（4 日・Stage 4 リリース直前） |
+
+詳細（対象ファイル単位・依存関係・ロールバック方針・段階リリース中の見た目混在・C-1〜C-5 技術調査結果）は evidence §6 / §13 / §14 を参照。roadmap 配置の正本は [`doctrine-integration-roadmap.md`](../../work/plan/doctrine-integration-roadmap.md) §1.1 加速トラック gantt である。
+
+##### 9.8.9.5 モード視覚差の二重保護
+
+PRO/PLAY 両者の 1 レース画面 / 一覧画面はレイアウト構造が同型のため、**ヘッダ帯色 + R バッジ色 + 主要 CTA 色**の 3 点でモード差を担保する。§9.2.2 のモード文言（「本格運用」「遊びモード」）と併せて二重で誤認を防ぐ。
 
 #### 9.8.5 実装上の注記
 

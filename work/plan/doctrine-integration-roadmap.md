@@ -25,6 +25,11 @@ gantt
     Stage 3 試用                  :p17d, after p17c, 7d
     Stage 4 リリース              :p17e, after p17d, 7d
     Stage 5 観察                  :p17f, after p17e, 7d
+    section Stage 3b ビジュアルリフレッシュ（A8〜A10 圧縮）
+    PR ① トークン               :p17vr1, 2026-07-20, 3d
+    PR ② 共通コンポーネント       :p17vr2, after p17vr1, 4d
+    PR ③ PRO 画面群              :p17vr3, after p17vr2, 4d
+    PR ④ PLAY 画面群             :p17vr4, after p17vr3, 4d
     section 層 A forward
     Gate1 forward 2週            :a1f, 2026-06-01, 14d
     Gate2 forward 2週            :a5f, 2026-06-29, 14d
@@ -40,6 +45,8 @@ gantt
 > P17（Web UI 全面新設計）は v2.3 で本期 16 週リリースに拡大。**Frontend 専属クリティカルパス**として A1–A10 全期間を担当する。Gate 4 通過判定の前提に「P17 リリース完了 + 新統計 forward 観察体制確立」を含める（Plan §5.17 / §10 #18）。
 >
 > 起算 **A1 = 2026-06-01** は W1 と同一。層 B バッチは **営業日 1〜2 日**で w06〜w14 を消化する前提（runbook §0.9）。
+>
+> **Stage 3b ビジュアルリフレッシュ（2026-05-26 追記）**: Stage 3 試用 PASS（A7 末・完了済）を受け、Stage 3b として `/v2/*` 全画面のビジュアルリフレッシュ（PRO=`#1e3a8a` 白文字運用 / PLAY=`#f97316` 黒文字運用必須・モバイル edge-to-edge 原則）を **A8〜A10 に圧縮**して実施する（4 PR・約 15 日）。Stage 4 リリース（A10 末）の**直前に Stage 3b 完了**を配置することで、Gate 4 通過判定（P17 リリース完了 + 新統計 forward 観察体制確立）の前提を満たす。圧縮依存パス: Stage 3 PASS → Stage 3b（PR ①〜④）→ Stage 4 リリース → Stage 5 観察。要件書 v1.0: [`doctrine_integration_P17_stage3b_visual_refresh_requirements_20260526.md`](../../docs/analysis/evidence/doctrine_integration_P17_stage3b_visual_refresh_requirements_20260526.md) §13.1。
 
 ### 1.2 標準トラック（16 週・参照）
 
@@ -198,9 +205,9 @@ graph LR
 | **A5**  | Gate 1 evidence 整理 / **P17 Stage 1 完了・Stage 2 着手（PRO ダッシュボード）**                              | forward 週1–2 集計                        | **▸ Gate 1** → ¼ Kelly                                               |
 | **A6**  | P3・P6 Prod GO 準備 / **P17 Stage 2 PRO 1 レース画面**                                                       | G2 forward 週1                            | —                                                                    |
 | **A7**  | P10 WF / P12 レポート / **P17 Stage 2 PLAY 全画面**                                                          | G2 forward 週2                            | —                                                                    |
-| **A8**  | P8 C/D / P11 / P5 学習 / **P17 Stage 2 設定・監視画面**                                                      | G3 forward 週1                            | **▸ Gate 2**                                                         |
-| **A9**  | P4 Hard / P5 Stage 2 Shadow B / **P17 Stage 3 試用 1 週**                                                    | G3 週2 + G4 週1                           | **▸ Gate 3**                                                         |
-| **A10** | P14 / P5 disagreement / **P17 Stage 4 リリース + Stage 5 観察 1 週**                                         | G4 forward **4週**                        | **▸ Gate 4**（P17 リリース完了 + 新統計 forward 観察体制確立を含む） |
+| **A8**  | P8 C/D / P11 / P5 学習 / **P17 Stage 2 設定・監視画面** / **P17 Stage 3b PR ① トークン + PR ② 共通コンポーネント着手** | G3 forward 週1                            | **▸ Gate 2**                                                         |
+| **A9**  | P4 Hard / P5 Stage 2 Shadow B / **P17 Stage 3 試用 1 週** / **P17 Stage 3b PR ② 完 + PR ③ PRO 画面群**             | G3 週2 + G4 週1                           | **▸ Gate 3**                                                         |
+| **A10** | P14 / P5 disagreement / **P17 Stage 3b PR ④ PLAY 画面群 → Stage 4 リリース + Stage 5 観察 1 週**                       | G4 forward **4週**                        | **▸ Gate 4**（P17 リリース完了 + 新統計 forward 観察体制確立を含む） |
 
 **A1 の初日バッチ例**（runbook §0.9）:
 
