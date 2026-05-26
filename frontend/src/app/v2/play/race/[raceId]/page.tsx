@@ -10,7 +10,6 @@ import { V2PredictionResult } from "@/components/v2/v2-prediction-result";
 import { V2RaceDetailLayout } from "@/components/v2/v2-race-detail-layout";
 import { V2RaceStickyHeader } from "@/components/v2/v2-race-sticky-header";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RaceCardTable } from "@/components/race-card-table";
 import { useV2RacePredict } from "@/lib/use-v2-race-predict";
@@ -182,7 +181,9 @@ function V2PlayRaceDetailContent() {
           dataDivision={race.data_division}
         />
       }
-      entryTable={<RaceCardTable entries={race.entries} />}
+      entryTable={
+        <RaceCardTable entries={race.entries} prediction={prediction ?? null} />
+      }
       predictionPanel={
         <>
           {!snapshotsLoading && (
@@ -241,61 +242,60 @@ function V2PlayRaceDetailContent() {
             </div>
           )}
 
-          <Card variant="edge">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">予測実行</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <PlayRaceStanceField
-                value={playRaceStance}
-                onChange={setPlayRaceStance}
-                disabled={predicting || isRaceResolved}
-                remainingJpy={remaining}
-              />
-              <Button
-                type="button"
-                variant="play"
-                onClick={handlePredict}
-                disabled={
-                  predicting ||
-                  isRaceResolved ||
-                  (remaining != null && remaining <= 0)
-                }
-              >
-                {predicting ? "データ更新・予測中..." : "予測実行"}
-              </Button>
+          <section
+            aria-label="予測実行"
+            className="space-y-3 px-4 text-sm md:px-0"
+          >
+            <h3 className="text-base font-semibold">予測実行</h3>
+            <PlayRaceStanceField
+              value={playRaceStance}
+              onChange={setPlayRaceStance}
+              disabled={predicting || isRaceResolved}
+              remainingJpy={remaining}
+            />
+            <Button
+              type="button"
+              variant="play"
+              onClick={handlePredict}
+              disabled={
+                predicting ||
+                isRaceResolved ||
+                (remaining != null && remaining <= 0)
+              }
+            >
+              {predicting ? "データ更新・予測中..." : "予測実行"}
+            </Button>
 
-              {refreshInfo && (
-                <div className="bg-muted/40 rounded-md border p-3 text-sm">
-                  <p>最終更新: {formatJstTimestamp(refreshInfo.snapshot_at)}</p>
-                  <p className="hidden sm:block">
-                    データ世代:{" "}
-                    {formatDataVersionTimestamp(refreshInfo.data_version)}
+            {refreshInfo && (
+              <div className="bg-muted/40 rounded-md border p-3 text-sm">
+                <p>最終更新: {formatJstTimestamp(refreshInfo.snapshot_at)}</p>
+                <p className="hidden sm:block">
+                  データ世代:{" "}
+                  {formatDataVersionTimestamp(refreshInfo.data_version)}
+                </p>
+              </div>
+            )}
+            {refreshError && (
+              <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-md border p-3 text-sm">
+                {refreshError}
+              </div>
+            )}
+            {predictionError && (
+              <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-md border p-3 text-sm">
+                {predictionError}
+              </div>
+            )}
+            {jobNotice && (
+              <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                {jobNotice}
+                {pendingJobId && (
+                  <p className="mt-1 text-xs break-all">
+                    job_id: {pendingJobId}
                   </p>
-                </div>
-              )}
-              {refreshError && (
-                <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-md border p-3 text-sm">
-                  {refreshError}
-                </div>
-              )}
-              {predictionError && (
-                <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-md border p-3 text-sm">
-                  {predictionError}
-                </div>
-              )}
-              {jobNotice && (
-                <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-                  {jobNotice}
-                  {pendingJobId && (
-                    <p className="mt-1 text-xs break-all">
-                      job_id: {pendingJobId}
-                    </p>
-                  )}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                )}
+              </div>
+            )}
+          </section>
         </>
       }
     />

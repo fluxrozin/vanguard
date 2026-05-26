@@ -565,6 +565,7 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
   - [x] **要件書 v1.0 起票・確定**（デザイントークン・netkeiba 参考マッピング・PR 分割計画・全画面 BEFORE/AFTER）— [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage3b_visual_refresh_requirements_20260526.md) / `webui-guide.md` §9.8.8–§9.8.9（2026-05-26）・**PRO/PLAY HEX 確定済**（PRO=`#1e3a8a` 白文字 / PLAY=`#f97316` 黒文字運用必須・evidence §3.1.1a）・**A〜E 一括合議完了**（B-1 roadmap 圧縮 A8〜A10 / B-2 Docker compose 流用 / B-3 Storybook 延期継続 / B-4 single-dev レビュー / B-5 BEFORE スクショ手動撮影 / C-1〜C-5 技術調査確定 / D-1〜D-4 品質基盤確定 — evidence §13 / §14）
   - [x] **PR ①〜④ 実装**（デザイントークン / 共通コンポーネント / PRO 画面 / PLAY 画面）— ブランチ `feat/doctrine-P17-stage3b-visual-refresh` @ `4f28439`〜`9bbd07d`（2026-05-26）
   - [x] **試用中フォローアップ** — edge-to-edge 全幅（`(legacy)/layout.tsx` route group 分離）/ `RaceCardTable` 枠列+馬番列（枠列のみ枠色背景・PC/モバイル共通）— [frontend evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage3b_frontend_20260526.md) §2（2026-05-26）
+  - [x] **UX フォローアップ第 2 弾** — PLAY 残額ヘッダ（`V2PlayBalanceBar`）/ `/play`・`/play/settings` 廃止 / 出馬表予想列 / レース一覧・詳細 UX — [frontend evidence §6](../../docs/analysis/evidence/doctrine_integration_P17_stage3b_frontend_20260526.md) / `webui-guide.md` §9.2.1a・§9.10.2（2026-05-26）
   - [x] **要件書 v1.1 + webui-guide §9.8.8/§9.8.9 同期** — 実装記録 §15 / 枠色表示規範 / route group 分離（2026-05-26）
   - [ ] **`main` マージ** — PR レビュー + CI 通過後
   - [ ] **§13.5 AFTER スクショ手動撮影** — BEFORE 比較（ユーザー手動）

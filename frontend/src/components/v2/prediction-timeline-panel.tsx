@@ -115,13 +115,7 @@ export function PredictionTimelinePanel({
   );
 
   if (items.length === 0 && selectedVersion == null) {
-    return (
-      <div className="space-y-2 px-4 md:px-0">
-        <p className="text-muted-foreground text-xs font-medium">
-          予測履歴（0 件）
-        </p>
-      </div>
-    );
+    return null;
   }
 
   const actionsDisabled = disabled || deleting || adopting;

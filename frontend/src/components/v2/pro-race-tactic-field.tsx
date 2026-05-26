@@ -81,11 +81,6 @@ export function ProRaceTacticField({
           );
         })}
       </div>
-      {tacticBudgetCaps && (
-        <p className="text-muted-foreground text-[11px]">
-          保守は設定上限の 60% 目安。分散・積極も設定の 1 レース上限を超えない。
-        </p>
-      )}
     </div>
   );
 }

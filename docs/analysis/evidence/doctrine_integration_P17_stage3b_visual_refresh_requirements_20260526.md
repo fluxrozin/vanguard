@@ -2,14 +2,14 @@
 
 **正本**: [`webui-guide.md`](../../spec/webui-guide.md) §9.8（特に §9.8.8 / §9.8.9）
 
-| 項目                 | 値                                                                                                                     |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Status               | **v1.1**（PR ①〜④ 実装完了 + 試用中フォローアップ反映）                                                                |
-| 確定日               | **2026-05-26**                                                                                                         |
-| coordinator レビュー | **完了**（A〜E 一括方針合議で確定）                                                                                    |
-| 次工程               | **マージ + Stage 4 ルート昇格**（checklist §5.14）                                                                     |
+| 項目                 | 値                                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Status               | **v1.1**（PR ①〜④ 実装完了 + 試用中フォローアップ反映）                                                                   |
+| 確定日               | **2026-05-26**                                                                                                            |
+| coordinator レビュー | **完了**（A〜E 一括方針合議で確定）                                                                                       |
+| 次工程               | **マージ + Stage 4 ルート昇格**（checklist §5.14）                                                                        |
 | 差分起源 (v1.0→v1.1) | 実装記録（§15）+ edge-to-edge route group 分離 + `RaceCardTable` 枠列+馬番列（枠列のみ枠色背景・PC/モバイル共通）を正本化 |
-| 実装 evidence        | [`doctrine_integration_P17_stage3b_frontend_20260526.md`](./doctrine_integration_P17_stage3b_frontend_20260526.md)     |
+| 実装 evidence        | [`doctrine_integration_P17_stage3b_frontend_20260526.md`](./doctrine_integration_P17_stage3b_frontend_20260526.md)        |
 
 **位置づけ**: 本書は §9.8（Frozen supplement）を**ビジュアル設計レベルで詳細化**する正本要件書である。`webui-guide.md` の §9.8.1–§9.8.7 と矛盾を持ち込まず、§9.8.8（デザイントークン）・§9.8.9（コンポーネント別ビジュアル仕様）の正本詳細を構成する。
 
@@ -380,23 +380,23 @@ PR ② 着手前時点で `frontend/src/` 配下で実際にインポートさ�
 
 下記を PR ② で barrel export（`frontend/src/components/icons/index.ts` 新規）に追加する候補とする。実装時に必要に応じ削減・拡張してよい。
 
-| アイコン名           | 用途                                | 投入 PR |
-| -------------------- | ----------------------------------- | ------- |
-| `Trophy` / `Flag`    | レース一覧・ナビアクセント          | PR ②/③  |
-| `Settings`           | 設定ページタブ                      | PR ②/③  |
-| `Play`               | 予測実行 CTA アイコン               | PR ②/③  |
-| `Pause`              | shrink フェーズ Indicator           | PR ②    |
-| `AlertTriangle`      | warning state（週次実績不足等）     | PR ②    |
-| `AlertCircle`        | destructive state・auto-halt        | PR ②    |
-| `Check`              | success state・採用済               | PR ②    |
-| `X`                  | ダイアログ閉じる・タグ削除          | PR ②    |
-| `ChevronRight`       | Tab 次へ・行展開誘導                | PR ②/③  |
-| `History` / `Clock`  | 予測履歴・最終更新                  | PR ②    |
-| `MapPin`             | 会場名アイコン                      | PR ③    |
-| `Calendar`           | 日付ピッカー（既存 `CalendarIcon`） | PR ③    |
-| `Coins` / `Wallet`   | 予算・残額表示                      | PR ③/④  |
-| `ArrowRight`         | レース切替（モバイル `R▶`）         | PR ③/④  |
-| `Sparkles` / `Dice5` | PLAY ハブ・残額バナーのアクセント   | PR ④    |
+| アイコン名           | 用途                                                | 投入 PR           |
+| -------------------- | --------------------------------------------------- | ----------------- |
+| `Trophy` / `Flag`    | レース一覧・ナビアクセント                          | PR ②/③            |
+| `Settings`           | 設定ページタブ                                      | PR ②/③            |
+| `Play`               | 予測実行 CTA アイコン                               | PR ②/③            |
+| `Pause`              | shrink フェーズ Indicator                           | PR ②              |
+| `AlertTriangle`      | warning state（週次実績不足等）                     | PR ②              |
+| `AlertCircle`        | destructive state・auto-halt                        | PR ②              |
+| `Check`              | success state・採用済                               | PR ②              |
+| `X`                  | ダイアログ閉じる・タグ削除                          | PR ②              |
+| `ChevronRight`       | Tab 次へ・行展開誘導                                | PR ②/③            |
+| `History` / `Clock`  | 予測履歴・最終更新                                  | PR ②              |
+| `MapPin`             | 会場名アイコン                                      | PR ③              |
+| `Calendar`           | 日付ピッカー（既存 `CalendarIcon`）                 | PR ③              |
+| `Coins` / `Wallet`   | 予算・残額表示                                      | PR ③/④            |
+| `ArrowRight`         | レース切替（モバイル `R▶`）                         | PR ③/④            |
+| `Sparkles` / `Dice5` | PLAY 起動・残額帯（`V2PlayBalanceBar`）のアクセント | PR ④ + UX 第 2 弾 |
 
 合計 **既存 7 + 追加 17 = 24 アイコン**を Stage 3b 終了時点の正本サブセットとする。
 
@@ -460,23 +460,23 @@ PR ② 着手前時点で `frontend/src/` 配下で実際にインポートさ�
 
 ### 5.2 PRO 画面（PR ③ 対象）
 
-| ルート                           | 主要コンポーネント                                                                                               | 現状の課題                                                      | リフレッシュ後の目標                                                                                                                                                                        | 優先度 |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `/v2/pro` ダッシュボード         | `V2AutoHaltCard` / `ShrinkPhaseIndicator` / `V2HitRateContextCard` / 週次 KPI                                    | 単一カラム縦積み・KPI 配色なし                                  | **3 列パステル KPI グリッド**（PC、netkeiba サイドバー参考）+ shrink/halt は warning/destructive トークン適用 + 週次 KPI に `text-3xl tabular-nums`。モバイル時は edge-to-edge 縦積み       | **P0** |
-| `/v2/pro/races` 一覧             | `V2RaceListPage` / `V2RaceList`                                                                                  | 1 列リスト・配色なし・edge-to-edge 未対応                       | **モバイル時 edge-to-edge + `border-b` 区切り**、各行に**大 R バッジ**（PRO ネイビー）+ レース名太字 + メタ行 + `V2RaceOperationalStatusIcon`（◎×購待見予）。PC 時は **2 列カードグリッド** | **P0** |
-| `/v2/pro/race/[raceId]` 1 レース | `V2RaceDetailLayout` / `RaceCardTable` / `V2PredictionResult` / `ProRaceTacticField` / `PredictionTimelinePanel` | レイアウトは実装済（§9.8.6）。配色・バッジ・edge-to-edge 未調整 | レースヘッダカードを netkeiba PC 参考に近づけ（大 R バッジ + レース名 + グレード badge + メタ行）+ モバイル時 `◀R / R▶` 切替 + `RaceCardTable` 全幅収納（§5.1）                             | **P0** |
-| `/v2/pro/settings`               | `V2PortfolioSettings`                                                                                            | shadcn 既定 Form のみ                                           | 1 画面フォーム維持（§9.4.2）。プレビュー必須 3 項目は `text-3xl tabular-nums` で強調。確定ダイアログは `rounded-2xl shadow-lg`                                                              | **P1** |
-| `/v2/pro/predictions` 履歴       | `PredictionTimelinePanel`（ページ版）                                                                            | 単独ページ版が無く、`/v2/pro/race/[raceId]` 内蔵のみ            | （将来）独立ページとして PRO ダッシュボードから到達。本リフレッシュではスコープ外（**P2**）                                                                                                 | **P2** |
+| ルート                           | 主要コンポーネント                                                                                               | 現状の課題                                                      | リフレッシュ後の目標                                                                                                                                                                        | 優先度    |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| `/v2/pro` ダッシュボード         | `V2AutoHaltCard` / `ShrinkPhaseIndicator` / `V2HitRateContextCard` / 週次 KPI                                    | 単一カラム縦積み・KPI 配色なし                                  | **3 列パステル KPI グリッド**（PC、netkeiba サイドバー参考）+ shrink/halt は warning/destructive トークン適用 + 週次 KPI に `text-3xl tabular-nums`。モバイル時は edge-to-edge 縦積み       | **P0**    |
+| `/v2/pro/races` 一覧             | `V2RaceListPage` / `V2RaceList`                                                                                  | 1 列リスト・配色なし・edge-to-edge 未対応                       | **モバイル時 edge-to-edge + `border-b` 区切り**、各行に**大 R バッジ**（PRO ネイビー）+ レース名太字 + メタ行 + `V2RaceOperationalStatusIcon`（◎×購待見予）。PC 時は **2 列カードグリッド** | **P0**    |
+| `/v2/pro/race/[raceId]` 1 レース | `V2RaceDetailLayout` / `RaceCardTable` / `V2PredictionResult` / `ProRaceTacticField` / `PredictionTimelinePanel` | レイアウトは実装済（§9.8.6）。配色・バッジ・edge-to-edge 未調整 | `V2RaceStickyHeader` + **予想列** + 予測実行 section 化 + モバイル前後レース番号のみ                                                                                                        | **P0** ✅ |
+| `/v2/pro/settings`               | `V2PortfolioSettings`                                                                                            | shadcn 既定 Form のみ                                           | 1 画面フォーム維持（§9.4.2）。プレビュー必須 3 項目は `text-3xl tabular-nums` で強調。確定ダイアログは `rounded-2xl shadow-lg`                                                              | **P1**    |
+| `/v2/pro/predictions` 履歴       | `PredictionTimelinePanel`（ページ版）                                                                            | 単独ページ版が無く、`/v2/pro/race/[raceId]` 内蔵のみ            | （将来）独立ページとして PRO ダッシュボードから到達。本リフレッシュではスコープ外（**P2**）                                                                                                 | **P2**    |
 
-### 5.3 PLAY 画面（PR ④ 対象）
+### 5.3 PLAY 画面（PR ④ 対象 + UX 第 2 弾で改定）
 
-| ルート                            | 主要コンポーネント                                                                                                                        | 現状の課題                            | リフレッシュ後の目標                                                                                    | 優先度 |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------ |
-| `/v2/play` ハブ                   | `V2/play/page.tsx`                                                                                                                        | shadcn 既定カード。PRO との視覚差なし | **PLAY コーラル基調**ヘッダ帯。残額表示を `text-3xl tabular-nums` + コーラル                            | **P0** |
-| `/v2/play` 起動ダイアログ         | `PlayModeStartDialog`                                                                                                                     | shadcn AlertDialog 既定               | コーラル基調 CTA + 「**遊びモードの記録は本格運用の成績に含まれない**」確認文（§9.2.2 既定）            | **P0** |
-| `/v2/play/races` 一覧             | `V2RaceListPage` / `V2RaceList`（PRO 共通）                                                                                               | PRO と完全同一見た目                  | **モバイル edge-to-edge + R バッジ コーラル色**。PRO とのモード視覚差を確保                             | **P0** |
-| `/v2/play/race/[raceId]` 1 レース | `V2RaceDetailLayout` / `RaceCardTable` / `V2PredictionResult` / `PlayRaceStanceField` / `V2PlayPurchasePanel` / `PredictionTimelinePanel` | PRO と完全同一見た目                  | レースヘッダ R バッジ・CTA をコーラル色化。**残額バナー**を上部 sticky で常時表示（コーラル subtle bg） | **P0** |
-| `/v2/play/settings`               | `V2/play/settings/page.tsx`                                                                                                               | 読取専用画面・配色なし                | コーラル基調で `initial_budget_jpy` 等を表示（編集不可）                                                | **P1** |
+| ルート                            | 主要コンポーネント                                                                                                                        | 現状の課題                              | リフレッシュ後の目標                                                         | 優先度    |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------------- | --------- |
+| `/v2/play`                        | `V2/play/page.tsx`                                                                                                                        | 残額ハブとして独立画面だった            | **`/v2/play/races` へリダイレクト**（残額はサイトヘッダ `V2PlayBalanceBar`） | **P0** ✅ |
+| `/v2/play` 起動ダイアログ         | `PlayModeStartDialog`                                                                                                                     | shadcn AlertDialog 既定                 | コーラル基調 CTA + 確認文（§9.2.2）。開始後 **`/v2/play/races`**             | **P0** ✅ |
+| `/v2/play/races` 一覧             | `V2RaceListPage` / `V2RaceList`                                                                                                           | PRO と完全同一見た目                    | **edge-to-edge** + R バッジ コーラル + **行全体クリック**                    | **P0** ✅ |
+| `/v2/play/race/[raceId]` 1 レース | `V2RaceDetailLayout` / `RaceCardTable` / `V2PredictionResult` / `PlayRaceStanceField` / `V2PlayPurchasePanel` / `PredictionTimelinePanel` | sticky 残額バナーがレースヘッダにあった | 残額は**サイトヘッダ**。**予想列**（§9.10.2）。予測実行 section 化           | **P0** ✅ |
+| `/v2/play/settings`               | `V2/play/settings/page.tsx`                                                                                                               | 読取専用画面                            | **廃止** — `/v2/play/races` リダイレクト（開始予算はヘッダ帯で表示）         | **—** ✅  |
 
 > **モード視覚差の二重保護**: PRO/PLAY 両者の 1 レース画面 / 一覧画面はレイアウト構造が同型のため、**ヘッダ帯色 + R バッジ色 + 主要 CTA 色**の 3 点でモード差を担保する。§9.2.2 のモード文言と併せ、二重で誤認を防ぐ（§10 リスクと整合）。
 
@@ -573,7 +573,7 @@ PR ② 着手前時点で `frontend/src/` 配下で実際にインポートさ�
 | 想定行数     | 400〜600 行                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | 着手週       | Stage 3b W4                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ロールバック | ページ単位で Git revert 可能                                                                                                                                                                                                                                                                                                                                                                                                             |
-| 品質ゲート   | `uv run task quality:frontend` + 目視（PLAY ハブ・残額・1 レース・設定）+ §9.2.2 モード文言確認                                                                                                                                                                                                                                                                                                                                          |
+| 品質ゲート   | `uv run task quality:frontend` + 目視（PLAY 一覧・ヘッダ残額・1 レース）+ §9.2.2 モード文言確認                                                                                                                                                                                                                                                                                                                                          |
 
 ### 6.5 PR 間の依存・週次プラン
 
@@ -827,17 +827,17 @@ Stage 3 試用で使用した `docker-compose.yml` をそのまま PR ①〜④ 
 
 Playwright / Puppeteer は本プロジェクトに未導入である。AI assistant は自動撮影できないため、ユーザーが Stage 3 試用環境（Docker compose 起動済）で**手動撮影**する。各 URL はモバイル / PC の 2 サイズで撮影することを推奨する。
 
-| ルート                   | 撮影タイミング | 用途                                                    | 完了 |
-| ------------------------ | -------------- | ------------------------------------------------------- | ---- |
-| `/v2/pro`                | PR ① 着手前    | PRO ダッシュボード BEFORE                               | [ ]  |
-| `/v2/pro/races`          | PR ① 着手前    | PRO 一覧 BEFORE                                         | [ ]  |
-| `/v2/pro/race/[raceId]`  | PR ① 着手前    | PRO 1 レース BEFORE（モバイル縦積み / PC 2 カラム両方） | [ ]  |
-| `/v2/pro/settings`       | PR ① 着手前    | PRO 設定 BEFORE                                         | [ ]  |
-| `/v2/pro/predictions`    | PR ① 着手前    | PRO 履歴 BEFORE（独立ページがあれば）                   | [ ]  |
-| `/v2/play`               | PR ① 着手前    | PLAY ハブ BEFORE                                        | [ ]  |
-| `/v2/play/races`         | PR ① 着手前    | PLAY 一覧 BEFORE                                        | [ ]  |
-| `/v2/play/race/[raceId]` | PR ① 着手前    | PLAY 1 レース BEFORE                                    | [ ]  |
-| `/v2/play/settings`      | PR ① 着手前    | PLAY 設定 BEFORE                                        | [ ]  |
+| ルート                   | 撮影タイミング | 用途                                                                                         | 完了 |
+| ------------------------ | -------------- | -------------------------------------------------------------------------------------------- | ---- |
+| `/v2/pro`                | PR ① 着手前    | PRO ダッシュボード BEFORE                                                                    | [ ]  |
+| `/v2/pro/races`          | PR ① 着手前    | PRO 一覧 BEFORE                                                                              | [ ]  |
+| `/v2/pro/race/[raceId]`  | PR ① 着手前    | PRO 1 レース BEFORE（モバイル縦積み / PC 2 カラム両方）                                      | [ ]  |
+| `/v2/pro/settings`       | PR ① 着手前    | PRO 設定 BEFORE                                                                              | [ ]  |
+| `/v2/pro/predictions`    | PR ① 着手前    | PRO 履歴 BEFORE（独立ページがあれば）                                                        | [ ]  |
+| `/v2/play`               | PR ① 着手前    | PLAY ハブ BEFORE（**UX 第 2 弾で `/races` リダイレクトに変更** — AFTER は `/v2/play/races`） | [ ]  |
+| `/v2/play/races`         | PR ① 着手前    | PLAY 一覧 BEFORE                                                                             | [ ]  |
+| `/v2/play/race/[raceId]` | PR ① 着手前    | PLAY 1 レース BEFORE                                                                         | [ ]  |
+| `/v2/play/settings`      | —              | **スキップ**（UX 第 2 弾で画面廃止。残額はヘッダ帯）                                         | —    |
 
 **撮影スクリプト案**（任意・OS 標準スクリーンショット機能で代替可）:
 
@@ -964,11 +964,18 @@ PR ①〜④ および試用中フォローアップの詳細は **[`doctrine_in
 - `RaceCardTable`: **枠列**に JRA 8 色を **TableCell 全面背景**、「馬番」列は通常背景（PC/モバイル共通・両列必須）
 - 1 人気行: 枠色セルは維持、他列のみ `bg-sky-50`
 - `aria-label="枠N番"` / `aria-label="馬番N"`
+- **予想列**（§9.10.2）: Vanguard 推奨印 ◎○△ — [frontend evidence §6](./doctrine_integration_P17_stage3b_frontend_20260526.md)
+
+#### 15.2.3 UX フォローアップ第 2 弾
+
+- PLAY 残額 → サイトヘッダ `V2PlayBalanceBar`（`/play` ハブ・`/play/settings` 廃止）
+- レース一覧行全体クリック / sticky ヘッダ改善 / 予測履歴 0 件非表示 / 予測実行 section 化
+- 詳細: [frontend evidence §6](./doctrine_integration_P17_stage3b_frontend_20260526.md)
 
 ### 15.3 残課題
 
 - §13.5 BEFORE/AFTER スクショ手動撮影
-- Q-5（◀R / R▶ スワイプ）/ Q-6（残額 sticky 位置）/ Q-7（Storybook）
+- Q-5（◀R / R▶ スワイプ）/ Q-7（Storybook）
 - `main` マージ → Stage 4 ルート昇格
 
-**末尾（v1.1）**: 本書 v1.1 は §15 実装記録・§3.1.4 枠色表示規範・§9.2 route group 吸収方針・Q-3 closed を追記した。PR ①〜④ + 試用中フォローアップ完了を正本化する。
+**末尾（v1.1 + UX 第 2 弾追記）**: 本書 v1.1 は §15 実装記録・§3.1.4 枠色表示規範・§9.2 route group 吸収方針・Q-3 closed を追記した。§15.2.3 / §5.3 改定で UX フォローアップ第 2 弾（PLAY 残額ヘッダ・予想列等）を正本化する。

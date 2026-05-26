@@ -99,14 +99,14 @@ export function V2RaceStickyHeader({
             >
               {prevRace ? (
                 <Link href={buildSiblingHref(prevRace.race_id)}>
-                  <ArrowLeft className="size-4" />
+                  <ArrowLeft className="hidden size-4 md:block" />
                   <span className="font-numeric tabular-nums">
                     {prevRace.race_number}R
                   </span>
                 </Link>
               ) : (
                 <span aria-disabled="true" className="opacity-40">
-                  <ArrowLeft className="size-4" />
+                  <ArrowLeft className="hidden size-4 md:block" />
                   <span>前</span>
                 </span>
               )}
@@ -123,12 +123,12 @@ export function V2RaceStickyHeader({
                   <span className="font-numeric tabular-nums">
                     {nextRace.race_number}R
                   </span>
-                  <ArrowRight className="size-4" />
+                  <ArrowRight className="hidden size-4 md:block" />
                 </Link>
               ) : (
                 <span aria-disabled="true" className="opacity-40">
                   <span>次</span>
-                  <ArrowRight className="size-4" />
+                  <ArrowRight className="hidden size-4 md:block" />
                 </span>
               )}
             </Button>

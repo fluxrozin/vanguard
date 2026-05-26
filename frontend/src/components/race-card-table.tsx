@@ -18,7 +18,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import type { RaceEntry } from "@/lib/types";
+import type { LatestPredictionResponse, RaceEntry } from "@/lib/types";
+import {
+  buildVanguardPredictionMarksByHorse,
+  getVanguardPredictionMark,
+  shouldShowPredictionMarkColumn,
+  vanguardPredictionMarkAriaLabel,
+  type VanguardPredictionMark,
+} from "@/lib/race-prediction-marks";
 
 /** 表セル内の数値欠損・未確定 (U+2015 HORIZONTAL BAR。ASCII の `--` より帳票・和文 UI で一般的) */
 const CELL_NUM_MISSING = "\u2015";
@@ -57,15 +64,29 @@ function normalizeJockeyName(value: string): string {
 type SortKey =
   | "bracket_number"
   | "horse_number"
+  | "prediction_mark"
   | "odds"
   | "body_weight"
   | "finish_position";
 
 interface RaceCardTableProps {
   entries: RaceEntry[];
+  /** 表示中の予測 run。指定時のみ「予想」列を出す */
+  prediction?: LatestPredictionResponse | null;
 }
 
-export function RaceCardTable({ entries }: RaceCardTableProps) {
+function predictionMarkClassName(mark: VanguardPredictionMark): string {
+  switch (mark) {
+    case "◎":
+      return "text-emerald-700 text-base font-bold";
+    case "○":
+      return "text-foreground text-sm font-semibold";
+    case "△":
+      return "text-muted-foreground text-sm font-medium";
+  }
+}
+
+export function RaceCardTable({ entries, prediction }: RaceCardTableProps) {
   const [sorting, setSorting] = useState<SortingState>([]);
 
   // 1 人気行強調 / 最低オッズ強調 (Stage 3b §5.1)
@@ -86,6 +107,15 @@ export function RaceCardTable({ entries }: RaceCardTableProps) {
     (entry: RaceEntry): boolean =>
       entry.odds != null && minOdds != null && entry.odds === minOdds,
     [minOdds],
+  );
+
+  const showPredictionColumn = shouldShowPredictionMarkColumn(prediction);
+  const marksByHorse = useMemo(
+    () =>
+      prediction != null
+        ? buildVanguardPredictionMarksByHorse(prediction)
+        : new Map<number, VanguardPredictionMark>(),
+    [prediction],
   );
 
   const sortIndicator = useCallback(
@@ -166,6 +196,42 @@ export function RaceCardTable({ entries }: RaceCardTableProps) {
           );
         },
       },
+      ...(showPredictionColumn
+        ? [
+            {
+              id: "prediction_mark",
+              header: () => (
+                <span className="inline-block w-full px-0 py-2 text-center text-xs leading-tight font-medium">
+                  予想
+                </span>
+              ),
+              cell: ({ row }: { row: { original: RaceEntry } }) => {
+                const mark = getVanguardPredictionMark(
+                  marksByHorse,
+                  row.original.horse_number,
+                );
+                if (mark == null) {
+                  return (
+                    <span className="text-muted-foreground font-numeric text-sm tabular-nums">
+                      {CELL_NUM_MISSING}
+                    </span>
+                  );
+                }
+                return (
+                  <span
+                    className={cn(
+                      "font-numeric tabular-nums",
+                      predictionMarkClassName(mark),
+                    )}
+                    aria-label={vanguardPredictionMarkAriaLabel(mark)}
+                  >
+                    {mark}
+                  </span>
+                );
+              },
+            } satisfies ColumnDef<RaceEntry>,
+          ]
+        : []),
       {
         id: "odds",
         accessorFn: (row) => row.odds ?? Number.POSITIVE_INFINITY,
@@ -261,7 +327,7 @@ export function RaceCardTable({ entries }: RaceCardTableProps) {
         sortingFn: "basic",
       },
     ],
-    [sortIndicator, isMinOdds],
+    [sortIndicator, isMinOdds, showPredictionColumn, marksByHorse],
   );
 
   // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table の公式フック利用である
@@ -288,15 +354,17 @@ export function RaceCardTable({ entries }: RaceCardTableProps) {
                     ? "w-9 max-w-9 p-0 text-center md:w-10"
                     : id === "horse_number"
                       ? "w-9 max-w-9 p-0 text-center md:w-10"
-                      : id === "odds"
-                        ? "w-24 p-1 pr-0.5 text-right"
-                        : id === "body_weight"
-                          ? "w-20 max-w-20 p-1 pl-0.5 text-right"
-                          : id === "finish_position"
-                            ? "w-14 p-1 text-right"
-                            : id === "horse_name"
-                              ? "p-1 text-left text-xs font-medium"
-                              : "text-xs font-medium";
+                      : id === "prediction_mark"
+                        ? "w-9 max-w-9 p-0 text-center md:w-10"
+                        : id === "odds"
+                          ? "w-24 p-1 pr-0.5 text-right"
+                          : id === "body_weight"
+                            ? "w-20 max-w-20 p-1 pl-0.5 text-right"
+                            : id === "finish_position"
+                              ? "w-14 p-1 text-right"
+                              : id === "horse_name"
+                                ? cn("p-1 text-left text-xs font-medium")
+                                : "text-xs font-medium";
                 return (
                   <TableHead key={header.id} className={alignClass}>
                     {header.isPlaceholder ? null : (
@@ -360,24 +428,29 @@ export function RaceCardTable({ entries }: RaceCardTableProps) {
                               ? "bg-sky-50 hover:bg-sky-100"
                               : "hover:bg-muted/50",
                           )
-                        : id === "horse_name"
-                          ? cn("h-14 p-2 align-middle", dataCellBg)
-                          : id === "odds"
-                            ? cn(
-                                "h-14 w-24 p-2 pr-1 text-right align-middle",
-                                dataCellBg,
-                              )
-                            : id === "body_weight"
+                        : id === "prediction_mark"
+                          ? cn(
+                              "h-14 w-9 max-w-9 p-0 text-center align-middle md:w-10 md:max-w-10",
+                              dataCellBg,
+                            )
+                          : id === "horse_name"
+                            ? cn("h-14 p-2 align-middle", dataCellBg)
+                            : id === "odds"
                               ? cn(
-                                  "h-14 w-20 max-w-20 p-2 pl-1 text-right align-middle",
+                                  "h-14 w-24 p-2 pr-1 text-right align-middle",
                                   dataCellBg,
                                 )
-                              : id === "finish_position"
+                              : id === "body_weight"
                                 ? cn(
-                                    "h-14 p-2 text-right align-middle",
+                                    "h-14 w-20 max-w-20 p-2 pl-1 text-right align-middle",
                                     dataCellBg,
                                   )
-                                : cn("h-14 align-middle", dataCellBg);
+                                : id === "finish_position"
+                                  ? cn(
+                                      "h-14 p-2 text-right align-middle",
+                                      dataCellBg,
+                                    )
+                                  : cn("h-14 align-middle", dataCellBg);
                     const ariaLabel = isBracketCol
                       ? `枠${bracket}番`
                       : isHorseCol
@@ -401,7 +474,10 @@ export function RaceCardTable({ entries }: RaceCardTableProps) {
             })
           ) : (
             <TableRow>
-              <TableCell colSpan={6} className="h-12 text-center">
+              <TableCell
+                colSpan={showPredictionColumn ? 7 : 6}
+                className="h-12 text-center"
+              >
                 出馬データがありません
               </TableCell>
             </TableRow>

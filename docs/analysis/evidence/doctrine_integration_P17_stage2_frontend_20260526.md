@@ -18,6 +18,8 @@ P17 Stage 2（Plan §5.17 / checklist §5.14）の v2 UI を `frontend/src/app/v
 | `/v2/play/race/[raceId]` | PLAY 1 レース（**予測履歴**・PAT・購入確定/見送り）                    |
 | `/v2/play/settings`      | PLAY 設定（読み取り専用系）                                            |
 
+> **2026-05-26 UX 第 2 弾で改定**（Stage 3b follow-up）: `/v2/play` は `/v2/play/races` へリダイレクト、`/v2/play/settings` は廃止。残額はサイトヘッダ `V2PlayBalanceBar`（§9.2.1a）。正本は [`webui-guide.md`](../../spec/webui-guide.md) および [Stage 3b frontend evidence §6](./doctrine_integration_P17_stage3b_frontend_20260526.md)。
+
 ## 主要コンポーネント
 
 | コンポーネント             | ファイル                                      | 備考                                     |
