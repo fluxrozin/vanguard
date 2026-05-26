@@ -592,15 +592,15 @@ PRO 設定 UI が触るのは **予算層のみ**である。券種戦略 TOML �
 
 **PLAY mode**: 影響プレビュー対象外（使い切りセッション。`total_bankroll` 連動なし）。
 
-#### 9.4.3 既知ギャップ（follow-up 2026-05-26）
+#### 9.4.3 予算レイヤとライブ予測（2026-05-26 配線済み）
 
-| 項目                   | 状態                                                                                                                                            |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| 設定 UI / mutation API | `budget_profile` + `active_overrides` を有効値として参照・書込                                                                                  |
-| ライブ予測 API         | `prediction_service._load_portfolio_params()` は **`best_portfolio_config.toml` のみ**読込。`budget_profile` / `active_overrides` は **未配線** |
-| 正規の年間予算更新     | UI 資金調整は臨時用。月初は `analysis:update-kelly-bankroll`（50% / 100% ルール）                                                               |
+| 項目                   | 状態                                                                                                                                                       |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 設定 UI / mutation API | `budget_profile` + `active_overrides` を有効値として参照・書込                                                                                             |
+| ライブ予測 API         | `prediction_service._load_portfolio_params()` が `best_portfolio_config.toml` に **予算正本 + `active_overrides` をマージ**して読込。commit 後はキャッシュを破棄 |
+| 正規の年間予算更新     | UI 資金調整は臨時用。月初は `analysis:update-kelly-bankroll`（50% / 100% ルール）                                                                        |
 
-予測実行時に UI で変更した予算上限を反映するには、別タスクで予測パイプラインへの effective budget 配線が必要である。
+実装: `load_params_from_toml(..., runtime_override_path=...)` / `portfolio_toml.load_effective_budget_dict()`。
 
 #### 9.4.4 PRO mutation ランタイム書込（Docker follow-up 2026-05-26）
 

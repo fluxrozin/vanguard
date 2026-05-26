@@ -30,7 +30,7 @@ from vanguard.analysis.bet_type_calibrator import (
     predict_show_probability,
 )
 from vanguard.analysis.milp_selector import select_tickets_milp_api
-from vanguard.analysis.portfolio_simulator import PortfolioParams
+from vanguard.analysis.portfolio_simulator import PortfolioParams, load_params_from_toml
 from vanguard.analysis.single_race_optimizer import (
     append_single_race_cover_pass,
     optimize_single_race_tickets,
@@ -38,6 +38,7 @@ from vanguard.analysis.single_race_optimizer import (
     resolve_single_race_budget,
     scale_single_race_selected_stakes,
 )
+from vanguard.config import settings_api
 from vanguard.models.portfolio_no_bet_reason import resolve_no_bet_reason_code
 from vanguard.models.prediction import (
     ALL_BET_TYPES,
@@ -350,19 +351,44 @@ def _single_race_applied_options_from_params(*, params: PortfolioParams) -> Sing
     )
 
 
+def invalidate_portfolio_params_cache() -> None:
+    """PRO 設定 commit 後など、ポートフォリオパラメータの再読込を促す."""
+    global _portfolio_params_cache
+    _portfolio_params_cache = None
+
+
 def _load_portfolio_params() -> PortfolioParams:
-    """最適化済みポートフォリオパラメータをロードする."""
+    """最適化済みポートフォリオパラメータをロードする (予算正本 + runtime override をマージ)."""
     global _portfolio_params_cache
     if _portfolio_params_cache is not None:
         return _portfolio_params_cache
     config_path = Path(os.getenv(_PORTFOLIO_CONFIG_ENV_KEY, _PORTFOLIO_CONFIG_DEFAULT_PATH))
+    override_path = settings_api.portfolio_runtime_override_path
     if config_path.exists():
-        raw = _parse_portfolio_config(config_path)
-        _portfolio_params_cache = PortfolioParams.model_validate(raw)
-        logger.info("ポートフォリオ設定をロード", path=str(config_path))
+        _portfolio_params_cache = load_params_from_toml(
+            config_path,
+            use_default_budget_profile=True,
+            runtime_override_path=override_path,
+        )
+        logger.info(
+            "ポートフォリオ設定をロード",
+            path=str(config_path),
+            runtime_override_path=str(override_path) if override_path.is_file() else None,
+        )
     else:
-        _portfolio_params_cache = PortfolioParams()
-        logger.warning("ポートフォリオ設定が未検出のためデフォルト値を使用", path=str(config_path))
+        from vanguard.analysis.portfolio_toml import load_effective_budget_dict
+
+        effective = load_effective_budget_dict(override_path=override_path)
+        if effective:
+            filtered = {k: v for k, v in effective.items() if k in PortfolioParams.model_fields}
+            _portfolio_params_cache = PortfolioParams.model_validate(filtered)
+            logger.info(
+                "実験 TOML 未検出のため有効予算のみロード",
+                runtime_override_path=str(override_path) if override_path.is_file() else None,
+            )
+        else:
+            _portfolio_params_cache = PortfolioParams()
+            logger.warning("ポートフォリオ設定が未検出のためデフォルト値を使用", path=str(config_path))
     return _portfolio_params_cache
 
 

@@ -1677,6 +1677,7 @@ def load_params_from_toml(
     *,
     use_default_budget_profile: bool = True,
     budget_profile_path: Path | None = None,
+    runtime_override_path: Path | None = None,
 ) -> PortfolioParams:
     """TOML 設定から PortfolioParams をロードする.
 
@@ -1690,6 +1691,9 @@ def load_params_from_toml(
     マージする (旧 800/21000 円枠の再現等)。指定時は ``use_default_budget_profile`` を
     無視して**常に**マージする。
 
+    ``runtime_override_path`` を指定すると、予算正本の上に PRO 設定 UI commit 先
+    (``active_overrides.toml``) をシャローマージしてから実験 TOML と結合する。
+
     L2c: ``[milp_min_spend_jpy_by_bet_type]`` および ``milp_min_spend_mode`` 等
     (MILP 週辺) を実験 TOML に書くとマージ後に ``PortfolioParams`` へ入る
     (予算正本側に同名キーは無い) 。
@@ -1699,7 +1703,10 @@ def load_params_from_toml(
     """
     import tomllib
 
-    from vanguard.analysis.portfolio_toml import budget_profile_toml_path, load_toml_merged
+    from vanguard.analysis.portfolio_toml import (
+        budget_profile_toml_path,
+        merge_experiment_with_effective_budget,
+    )
 
     if budget_profile_path is not None:
         bpath = Path(budget_profile_path).resolve()
@@ -1709,14 +1716,30 @@ def load_params_from_toml(
         if not path.is_file():
             msg = f"実験 TOML が無い: {path}"
             raise FileNotFoundError(msg)
-        data = load_toml_merged(path, bpath) if path.resolve() != bpath.resolve() else tomllib.load(path.open("rb"))
+        if path.resolve() != bpath.resolve():
+            with path.open("rb") as f:
+                experiment = tomllib.load(f)
+            data = merge_experiment_with_effective_budget(
+                experiment,
+                budget_path=bpath,
+                override_path=runtime_override_path,
+            )
+        else:
+            with path.open("rb") as f:
+                data = tomllib.load(f)
     else:
         bpath = budget_profile_toml_path()
         if use_default_budget_profile and not bpath.is_file():
             msg = f"予算正本 TOML が必須である: {bpath} (use_default_budget_profile=True)。clone を確認する。"
             raise FileNotFoundError(msg)
         if use_default_budget_profile and bpath.is_file() and path.is_file() and path.resolve() != bpath.resolve():
-            data = load_toml_merged(path, bpath)
+            with path.open("rb") as f:
+                experiment = tomllib.load(f)
+            data = merge_experiment_with_effective_budget(
+                experiment,
+                budget_path=bpath,
+                override_path=runtime_override_path,
+            )
         else:
             with path.open("rb") as f:
                 data = tomllib.load(f)

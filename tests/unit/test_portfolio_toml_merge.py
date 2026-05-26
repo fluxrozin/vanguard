@@ -57,6 +57,58 @@ def test_load_params_merges_repo_budget_profile() -> None:
     assert p.grade_special.max_bet_per_race_grade == 1875
 
 
+def test_load_params_applies_runtime_override(tmp_path: Path) -> None:
+    """runtime override の max_bet_per_race が load_params_from_toml 経由で反映されること。"""
+    budget_path = tmp_path / "budget.toml"
+    budget_path.write_text(
+        "max_bet_per_race = 5000\nmax_bet_per_day = 180000\n",
+        encoding="utf-8",
+    )
+    experiment_path = tmp_path / "experiment.toml"
+    experiment_path.write_text("w_win = 0.5\nw_show = 0.5\n", encoding="utf-8")
+    override_path = tmp_path / "active_overrides.toml"
+    override_path.write_text("max_bet_per_race = 3000\n", encoding="utf-8")
+
+    from vanguard.analysis.portfolio_simulator import load_params_from_toml
+
+    params = load_params_from_toml(
+        experiment_path,
+        budget_profile_path=budget_path,
+        runtime_override_path=override_path,
+    )
+    assert params.max_bet_per_race == 3000
+    assert params.max_bet_per_day == 180_000
+    assert params.w_win == 0.5
+
+
+def test_prediction_service_loads_runtime_override(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """_load_portfolio_params が runtime override をマージすること。"""
+    budget_path = tmp_path / "budget.toml"
+    budget_path.write_text(
+        "max_bet_per_race = 5000\nmax_bet_per_day = 180000\n",
+        encoding="utf-8",
+    )
+    experiment_path = tmp_path / "best.toml"
+    experiment_path.write_text("w_win = 0.5\nw_show = 0.5\n", encoding="utf-8")
+    override_path = tmp_path / "active_overrides.toml"
+    override_path.write_text("max_bet_per_race = 2500\n", encoding="utf-8")
+
+    monkeypatch.setenv("VANGUARD_PORTFOLIO_CONFIG_PATH", str(experiment_path))
+    monkeypatch.setattr(
+        "vanguard.analysis.portfolio_toml.budget_profile_toml_path",
+        lambda: budget_path,
+    )
+
+    from vanguard.config import settings_api
+    from vanguard.services import prediction_service
+
+    monkeypatch.setattr(settings_api, "portfolio_runtime_override_path", override_path)
+
+    prediction_service.invalidate_portfolio_params_cache()
+    params = prediction_service._load_portfolio_params()
+    assert params.max_bet_per_race == 2500
+
+
 def test_load_params_budget_profile_path_overrides_to_800() -> None:
     """``budget_profile_path`` で旧 800/21000 円プロファイルを取り込めること。"""
     b800 = Path("configs/portfolio/budget_profile_800_21000.toml")

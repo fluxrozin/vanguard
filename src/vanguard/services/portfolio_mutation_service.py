@@ -12,7 +12,11 @@ from typing import Any
 
 import structlog
 
-from vanguard.analysis.portfolio_toml import budget_profile_toml_path
+from vanguard.analysis.portfolio_toml import (
+    budget_profile_toml_path,
+    load_effective_budget_dict,
+    load_runtime_override_dict,
+)
 from vanguard.config import settings_api
 from vanguard.models.portfolio_mutation import (
     AdoptionGateRelation,
@@ -57,31 +61,15 @@ def _load_budget_profile() -> dict[str, Any]:
 
 def _load_runtime_override_dict() -> dict[str, Any]:
     """commit が書き込む active_overrides.toml を読む."""
-    override_path = _runtime_override_path()
-    if not override_path.is_file():
-        return {}
-    raw: dict[str, Any] = {}
-    for line in override_path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
-            continue
-        key, _, value = line.partition("=")
-        key = key.strip()
-        value = value.strip()
-        try:
-            raw[key] = json.loads(value)
-        except json.JSONDecodeError:
-            raw[key] = value
-    return raw
+    return load_runtime_override_dict(_runtime_override_path())
 
 
 def _load_effective_budget_profile() -> dict[str, Any]:
     """budget_profile を正本とし、runtime override があれば上書きする."""
-    profile = _load_budget_profile()
-    overrides = _load_runtime_override_dict()
-    if not overrides:
-        return profile
-    return {**profile, **overrides}
+    return load_effective_budget_dict(
+        budget_path=budget_profile_toml_path(),
+        override_path=_runtime_override_path(),
+    )
 
 
 def get_portfolio_budget_snapshot() -> PortfolioBudgetSnapshot:
@@ -304,6 +292,9 @@ def commit_portfolio_mutation(request: PortfolioMutationCommitRequest) -> Portfo
     override_path.parent.mkdir(parents=True, exist_ok=True)
     lines = [f"{key} = {json.dumps(value, ensure_ascii=False)}" for key, value in sorted(updated.items())]
     override_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    from vanguard.services.prediction_service import invalidate_portfolio_params_cache
+
+    invalidate_portfolio_params_cache()
     applied_at = _now_iso()
     logger.info(
         "mutation commit を適用",

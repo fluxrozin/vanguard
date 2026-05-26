@@ -25,6 +25,8 @@ var/portfolio_mutation_previews/
 
 # PLAY セッションの誤配置残骸（正本は var/play_mode/）
 artifacts/play_mode/
+# PRO mutation preview の誤配置残骸（正本は var/portfolio_mutation_previews/）
+artifacts/portfolio_mutation_previews/
 
 # Docker 実行時ログ（Vector がプロジェクトルートの logs/ に出力）
 logs/*

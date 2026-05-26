@@ -579,9 +579,9 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 
 **禁止**: Stage 1 実装にあった `artifacts/portfolio_runtime/`・`artifacts/portfolio_mutation_previews/` への書込（ro マウントで **500 Internal Server Error**）。
 
-#### 6.3.6 既知ギャップ
+#### 6.3.6 ライブ予測への反映
 
-ライブ予測（`prediction_service._load_portfolio_params()`）は **`best_portfolio_config.toml` のみ**参照。`budget_profile` / `active_overrides` の effective 予算は **予測実行時未反映**（[`webui-guide.md`](webui-guide.md) §9.4.3）。
+ライブ予測（`prediction_service._load_portfolio_params()`）は `best_portfolio_config.toml` に **予算正本 + `active_overrides` の effective 予算**をマージして読込む。PRO 設定 commit 時は `invalidate_portfolio_params_cache()` で再読込する（[`webui-guide.md`](webui-guide.md) §9.4.3）。
 
 #### 6.3.7 session_mode
 

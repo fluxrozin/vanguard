@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -56,3 +57,49 @@ def load_toml_merged(
 ) -> dict[str, Any]:
     """2 TOML を正本付きで結合 (同一キーは予算正本)."""
     return merge_toml_experiment_with_budget(_load_toml_file(budget_path), _load_toml_file(experiment_path))
+
+
+def load_runtime_override_dict(override_path: Path) -> dict[str, Any]:
+    """PRO 設定 commit 先 TOML (JSON 値行形式) を読む."""
+    if not override_path.is_file():
+        return {}
+    raw: dict[str, Any] = {}
+    for line in override_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        value = value.strip()
+        try:
+            raw[key] = json.loads(value)
+        except json.JSONDecodeError:
+            raw[key] = value
+    return raw
+
+
+def load_effective_budget_dict(
+    *,
+    budget_path: Path | None = None,
+    override_path: Path | None = None,
+) -> dict[str, Any]:
+    """予算正本 TOML に runtime override をシャローマージした dict を返す."""
+    bpath = budget_path or budget_profile_toml_path()
+    profile: dict[str, Any] = _load_toml_file(bpath) if bpath.is_file() else {}
+    if override_path is None:
+        return profile
+    overrides = load_runtime_override_dict(override_path)
+    if not overrides:
+        return profile
+    return {**profile, **overrides}
+
+
+def merge_experiment_with_effective_budget(
+    experiment: dict[str, Any],
+    *,
+    budget_path: Path | None = None,
+    override_path: Path | None = None,
+) -> dict[str, Any]:
+    """実験 TOML dict に有効予算 (正本 + runtime override) をマージする."""
+    effective = load_effective_budget_dict(budget_path=budget_path, override_path=override_path)
+    return merge_toml_experiment_with_budget(effective, experiment)
