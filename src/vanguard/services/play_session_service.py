@@ -10,12 +10,11 @@ from pathlib import Path
 import structlog
 from pydantic import ValidationError
 
+from vanguard.config import settings_api
 from vanguard.models.prediction import LatestPredictionResponse
 from vanguard.models.session import PLAY_RACE_BUDGET_RATIO, PlaySessionRecord
 
 logger = structlog.get_logger(__name__)
-
-PLAY_MODE_BASE_DIR = Path("artifacts/play_mode")
 
 
 def _now_iso() -> str:
@@ -24,7 +23,7 @@ def _now_iso() -> str:
 
 def play_session_dir(session_id: str) -> Path:
     """PLAY セッションのルートディレクトリ."""
-    return PLAY_MODE_BASE_DIR / session_id
+    return settings_api.play_mode_dir / session_id
 
 
 def play_session_state_path(session_id: str) -> Path:

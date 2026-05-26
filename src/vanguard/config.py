@@ -141,6 +141,13 @@ class ApiSettings(BaseSettings):
         alias="VANGUARD_PREDICTION_SNAPSHOTS_DIR",
         description="レース別予測スナップショット JSON を置くディレクトリ。再起動後も履歴取得に用いる。",
     )
+    play_mode_dir: Path = Field(
+        default_factory=lambda: Path("var/play_mode"),
+        alias="VANGUARD_PLAY_MODE_DIR",
+        description=(
+            "PLAY mode セッション状態・予測スナップショットの保存先。Docker では書き込み可能な var 配下を推奨。"
+        ),
+    )
     pipeline_predictions_path: Path | None = Field(
         default=None,
         alias="VANGUARD_PIPELINE_PREDICTIONS_PATH",

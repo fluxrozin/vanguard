@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from vanguard.config import settings_api
 from vanguard.models.prediction import LatestPredictionResponse, PredictionStrategySummary, PredictionTicket
 from vanguard.models.session import SessionMode
 from vanguard.services.play_session_service import create_play_session, write_play_prediction_snapshot
@@ -70,8 +71,9 @@ def test_play_snapshot_not_written_to_pro_snapshot_dir(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """PLAY 予測は artifacts/play_mode/ に隔離され mvp_weekly 集計対象にならないこと."""
-    monkeypatch.chdir(tmp_path)
+    """PLAY 予測は play_mode 専用ストレージに隔離され mvp_weekly 集計対象にならないこと."""
+    play_dir = tmp_path / "play_mode"
+    monkeypatch.setattr(settings_api, "play_mode_dir", play_dir)
     session = create_play_session(initial_budget_jpy=5000)
     latest = _sample_latest(session_mode="play", play_session_id=session.session_id)
     path = write_play_prediction_snapshot(session_id=session.session_id, latest=latest)
