@@ -21,6 +21,7 @@ import {
   captureScrollPosition,
   restoreScrollPositionAfterUpdate,
 } from "@/lib/preserve-scroll-position";
+import { mapPredictionResultToLatestResponse } from "@/lib/prediction-result-mapper";
 import {
   createPredictionSnapshotClient,
   type PredictionSnapshotClient,
@@ -415,46 +416,7 @@ export function useV2RacePredict({
               pv: status.result.prediction_version,
               jid: null,
             });
-            setPrediction({
-              race_id: status.result.race_id,
-              prediction_version: status.result.prediction_version,
-              generated_at: status.result.generated_at,
-              data_version: status.result.data_version,
-              snapshot_at: status.result.snapshot_at,
-              fallback_used: status.result.fallback_used,
-              realtime_ml_diagnostics: status.result
-                .realtime_ml_diagnostics ?? {
-                attempted: false,
-                success: false,
-              },
-              computed_minutes_before: status.result.computed_minutes_before,
-              applied_minutes_before: status.result.applied_minutes_before,
-              decision: status.result.decision,
-              no_bet_reason_code: status.result.no_bet_reason_code,
-              no_bet_reason_label: status.result.no_bet_reason_label,
-              no_bet_next_action: status.result.no_bet_next_action,
-              no_bet_reason_code_by_bet_type:
-                status.result.no_bet_reason_code_by_bet_type,
-              no_bet_reason_label_by_bet_type:
-                status.result.no_bet_reason_label_by_bet_type,
-              no_bet_next_action_by_bet_type:
-                status.result.no_bet_next_action_by_bet_type,
-              no_bet_status_by_bet_type:
-                status.result.no_bet_status_by_bet_type,
-              no_bet_reason: status.result.no_bet_reason,
-              tickets: status.result.tickets,
-              reference_tickets: status.result.reference_tickets,
-              strategy_summary: status.result.strategy_summary,
-              bet_recommendation_score: status.result.bet_recommendation_score,
-              bet_recommendation_stars: status.result.bet_recommendation_stars,
-              single_race_preset: status.result.single_race_preset ?? null,
-              single_race_applied_options:
-                status.result.single_race_applied_options ?? null,
-              session_mode: status.result.session_mode ?? "pro",
-              play_session_id: status.result.play_session_id ?? null,
-              pro_race_tactic: status.result.pro_race_tactic ?? null,
-              play_race_stance: status.result.play_race_stance ?? null,
-            });
+            setPrediction(mapPredictionResultToLatestResponse(status.result));
             setPredictionError(null);
             setJobNotice(null);
             reloadSnapshots();
