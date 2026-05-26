@@ -15,8 +15,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RaceCardTable } from "@/components/race-card-table";
 import {
-  isProRaceTacticKey,
-  type ProRaceTacticKey,
+  normalizeProRaceTacticForUi,
+  type ProRaceTacticUiKey,
 } from "@/constants/pro-race-tactic";
 import { useV2RacePredict } from "@/lib/use-v2-race-predict";
 import {
@@ -44,7 +44,7 @@ function V2ProRaceDetailContent() {
   })();
 
   const [raceTacticOverride, setRaceTacticOverride] = useState<
-    ProRaceTacticKey | null | undefined
+    ProRaceTacticUiKey | null | undefined
   >(undefined);
 
   const predictTactic =
@@ -92,15 +92,11 @@ function V2ProRaceDetailContent() {
     predictRequest,
   });
 
-  const displayedRaceTactic = useMemo((): ProRaceTacticKey | null => {
+  const displayedRaceTactic = useMemo((): ProRaceTacticUiKey | null => {
     if (raceTacticOverride !== undefined) {
       return raceTacticOverride;
     }
-    const tactic = prediction?.pro_race_tactic;
-    if (tactic && isProRaceTacticKey(tactic)) {
-      return tactic;
-    }
-    return null;
+    return normalizeProRaceTacticForUi(prediction?.pro_race_tactic ?? null);
   }, [raceTacticOverride, prediction?.pro_race_tactic]);
 
   const handleSelectPredictionVersion = useCallback(

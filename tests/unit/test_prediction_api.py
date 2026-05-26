@@ -1072,6 +1072,12 @@ def test_fetch_single_race_option_presets_endpoint(monkeypatch) -> None:
     assert body["diversify"]["objective_or_hit_weight"] == 3520.0
     assert body["aggressive"]["objective_or_hit_weight"] == 3520.0
     assert body["gamble"]["objective_or_hit_weight"] == 3520.0
+    assert body["aggressive"]["max_bet_per_race"] == 4400
+    assert body["aggressive"]["max_tickets_total"] == 14
+    assert body["aggressive"]["max_tickets_per_bet_type"] == 12
+    assert body["aggressive"]["min_expected_return_index"] == 1.01
+    assert body["aggressive"]["max_share_per_bet_type"] == 0.82
+    assert body["aggressive"]["min_total_expected_profit_jpy"] == 20
 
 
 def test_fetch_single_race_option_presets_can_use_env_profile(monkeypatch) -> None:
@@ -1098,7 +1104,7 @@ conservative_min_profit_floor_jpy = 300
     )
     body = prediction_service.get_single_race_option_presets().model_dump()
     assert body["conservative"]["max_bet_per_race"] == 1000
-    assert body["aggressive"]["max_bet_per_race"] == 4000
+    assert body["aggressive"]["max_bet_per_race"] == 4500
     assert body["conservative"]["min_total_expected_profit_jpy"] == 300
     assert body["gamble"]["max_bet_per_race"] == 5000
     assert body["gamble"]["max_tickets_total"] == 20

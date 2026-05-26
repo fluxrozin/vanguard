@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  ApiClientError,
   fetchJobStatus,
   fetchPlaySession,
   fetchRaceDetail,
@@ -35,6 +36,10 @@ import type {
 const MAX_JOB_POLL_ATTEMPTS = 45;
 const INITIAL_JOB_POLL_INTERVAL_MS = 500;
 const MAX_JOB_POLL_INTERVAL_MS = 2000;
+
+function isPredictionNotFoundError(error: unknown): boolean {
+  return error instanceof ApiClientError && error.status === 404;
+}
 
 export interface UseV2RacePredictOptions {
   raceId: string;
@@ -77,9 +82,15 @@ export function useV2RacePredict({
   onPredictSuccess,
   onSnapshotsMutated,
 }: UseV2RacePredictOptions): UseV2RacePredictResult {
+  const snapshotScopeKey = `${vessel}:${playSessionId ?? ""}:${raceId}`;
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const predictionVersionFromUrl = searchParams.get("pv");
+  const pollingTokenRef = useRef(0);
+  const activeJobIdRef = useRef<string | null>(null);
+  const recentlyDeletedVersionsRef = useRef(new Set<string>());
+  const snapshotScopeTrackRef = useRef(snapshotScopeKey);
 
   const snapshotClient = useMemo(
     () => createPredictionSnapshotClient(vessel, playSessionId),
@@ -115,8 +126,6 @@ export function useV2RacePredict({
     string | null
   >(null);
 
-  const pollingTokenRef = useRef(0);
-  const activeJobIdRef = useRef<string | null>(null);
   const predictRequestRef = useRef(predictRequest);
   const onPredictSuccessRef = useRef(onPredictSuccess);
   const onSnapshotsMutatedRef = useRef(onSnapshotsMutated);
@@ -127,7 +136,6 @@ export function useV2RacePredict({
     onSnapshotsMutatedRef.current = onSnapshotsMutated;
   }, [predictRequest, onPredictSuccess, onSnapshotsMutated]);
 
-  const snapshotScopeKey = `${vessel}:${playSessionId ?? ""}:${raceId}`;
   const predictionQueryKey = `${snapshotScopeKey}:${predictionVersionFromUrl ?? ""}`;
   const latestSnapshotVersion =
     predictionSnapshots[0]?.prediction_version ?? null;
@@ -185,13 +193,32 @@ export function useV2RacePredict({
     [router, searchParams],
   );
 
+  const markSnapshotsDeleted = useCallback(
+    (deletedVersions: string[]) => {
+      const deletedSet = new Set(deletedVersions);
+      for (const version of deletedVersions) {
+        recentlyDeletedVersionsRef.current.add(version);
+      }
+      setPredictionSnapshots((rows) => {
+        const next = rows.filter(
+          (row) => !deletedSet.has(row.prediction_version),
+        );
+        if (next.length === 0) {
+          setPrediction(null);
+          setPredictionError(null);
+          setResolvedPredictionKey(`${snapshotScopeKey}:`);
+        }
+        return next;
+      });
+    },
+    [snapshotScopeKey],
+  );
+
   const resetPredictionAfterDelete = useCallback(
     (deletedVersions: string[]) => {
       const deletedSet = new Set(deletedVersions);
       const viewingVersion =
-        predictionVersionFromUrl ??
-        predictionSnapshots[0]?.prediction_version ??
-        null;
+        predictionVersionFromUrl ?? prediction?.prediction_version ?? null;
       if (viewingVersion == null || !deletedSet.has(viewingVersion)) {
         return;
       }
@@ -200,7 +227,11 @@ export function useV2RacePredict({
       // 表示中のカードは維持し、最新取得完了まで opacity で待つ（レイアウトシフト抑制）
       setResolvedPredictionKey(null);
     },
-    [predictionSnapshots, predictionVersionFromUrl, replaceQueryParams],
+    [
+      prediction?.prediction_version,
+      predictionVersionFromUrl,
+      replaceQueryParams,
+    ],
   );
 
   const runWithScrollPreserved = useCallback(
@@ -226,6 +257,7 @@ export function useV2RacePredict({
       setSnapshotsDeleteError(null);
       try {
         const result = await snapshotClient.deleteByVersion(raceId, version);
+        markSnapshotsDeleted(result.deleted_versions);
         resetPredictionAfterDelete(result.deleted_versions);
         reloadSnapshots();
         onSnapshotsMutatedRef.current?.();
@@ -242,6 +274,7 @@ export function useV2RacePredict({
     predictionSnapshots,
     raceId,
     reloadSnapshots,
+    markSnapshotsDeleted,
     resetPredictionAfterDelete,
     runWithScrollPreserved,
     snapshotClient,
@@ -253,6 +286,11 @@ export function useV2RacePredict({
       setSnapshotsDeleteError(null);
       try {
         await snapshotClient.deleteAll(raceId);
+        for (const row of predictionSnapshots) {
+          recentlyDeletedVersionsRef.current.add(row.prediction_version);
+        }
+        setPredictionSnapshots([]);
+        setSnapshotsLoadedKey(snapshotScopeKey);
         replaceQueryParams({ pv: null });
         setPrediction(null);
         setPredictionError(null);
@@ -269,6 +307,7 @@ export function useV2RacePredict({
     });
   }, [
     raceId,
+    predictionSnapshots,
     reloadSnapshots,
     replaceQueryParams,
     runWithScrollPreserved,
@@ -394,6 +433,13 @@ export function useV2RacePredict({
     [clearPendingJob, replaceQueryParams, reloadSnapshots],
   );
 
+  useEffect(() => {
+    if (snapshotScopeTrackRef.current !== snapshotScopeKey) {
+      snapshotScopeTrackRef.current = snapshotScopeKey;
+      recentlyDeletedVersionsRef.current = new Set();
+    }
+  }, [snapshotScopeKey]);
+
   useEffect(
     () => () => {
       pollingTokenRef.current += 1;
@@ -446,6 +492,9 @@ export function useV2RacePredict({
       .catch(() => {
         if (!canceled) {
           setPredictionSnapshots([]);
+          setPrediction(null);
+          setPredictionError(null);
+          setResolvedPredictionKey(`${snapshotScopeKey}:`);
         }
       })
       .finally(() => {
@@ -472,38 +521,68 @@ export function useV2RacePredict({
     if (predictionCacheHit) {
       return;
     }
+    // 履歴一覧確定前に latest を叩くと全削除直後などで 404 になる
+    if (predictionVersionFromUrl == null && !snapshotsSettled) {
+      return;
+    }
+    if (snapshotsEmpty) {
+      return;
+    }
+
     let canceled = false;
     void (async () => {
+      const requestedVersion =
+        predictionVersionFromUrl ?? latestSnapshotVersion;
+      let targetVersion = requestedVersion;
+      if (targetVersion == null) {
+        if (!canceled) {
+          setPrediction(null);
+          setPredictionError(null);
+          setResolvedPredictionKey(predictionQueryKey);
+        }
+        return;
+      }
+      if (recentlyDeletedVersionsRef.current.has(targetVersion)) {
+        targetVersion = latestSnapshotVersion;
+      } else if (
+        snapshotsSettled &&
+        !predictionSnapshots.some(
+          (row) => row.prediction_version === targetVersion,
+        )
+      ) {
+        targetVersion = latestSnapshotVersion;
+      }
+      if (targetVersion == null) {
+        if (!canceled) {
+          setPrediction(null);
+          setPredictionError(null);
+          setResolvedPredictionKey(predictionQueryKey);
+        }
+        return;
+      }
+      if (
+        requestedVersion != null &&
+        targetVersion !== requestedVersion &&
+        predictionVersionFromUrl != null
+      ) {
+        replaceQueryParams({ pv: null });
+      }
       try {
-        const loaded = predictionVersionFromUrl
-          ? await snapshotClient.fetchByVersion(
-              raceId,
-              predictionVersionFromUrl,
-            )
-          : await snapshotClient.fetchLatest(raceId);
+        const loaded = await snapshotClient.fetchByVersion(
+          raceId,
+          targetVersion,
+        );
         if (!canceled) {
           setPrediction(loaded);
           setPredictionError(null);
         }
       } catch (e) {
-        if (predictionVersionFromUrl) {
-          try {
-            const latest = await snapshotClient.fetchLatest(raceId);
-            if (!canceled) {
-              setPrediction(latest);
-              setPredictionError(
-                `指定した履歴が見つからないため最新の予測を表示した`,
-              );
-            }
-            return;
-          } catch {
-            // latest 取得にも失敗した場合は下の共通処理に流す
-          }
-        }
         if (!canceled) {
           setPrediction(null);
           setPredictionError(
-            getErrorMessage(e, "予測結果の取得に失敗しました"),
+            isPredictionNotFoundError(e)
+              ? null
+              : getErrorMessage(e, "予測結果の取得に失敗しました"),
           );
         }
       } finally {
@@ -522,7 +601,12 @@ export function useV2RacePredict({
     predictionVersionFromUrl,
     predictionCacheHit,
     predictionQueryKey,
+    predictionSnapshots,
+    replaceQueryParams,
     snapshotClient,
+    snapshotsSettled,
+    snapshotsEmpty,
+    latestSnapshotVersion,
   ]);
 
   useEffect(() => {

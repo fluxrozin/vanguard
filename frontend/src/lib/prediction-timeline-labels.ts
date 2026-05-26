@@ -1,6 +1,6 @@
 import {
-  PRO_RACE_TACTIC_KEYS,
   PRO_RACE_TACTIC_LABELS,
+  isProRaceTacticKey,
   type ProRaceTacticKey,
 } from "@/constants/pro-race-tactic";
 import { formatJstTimestamp, formatYen } from "@/lib/format-utils";
@@ -15,19 +15,13 @@ const PURCHASE_STATUS_LABELS = {
 } as const;
 
 function strategyLabel(row: PredictionSnapshotListItem): string {
-  const base = "長期運用";
-  if (
-    row.pro_race_tactic &&
-    PRO_RACE_TACTIC_KEYS.includes(row.pro_race_tactic)
-  ) {
-    const tactic =
-      PRO_RACE_TACTIC_LABELS[row.pro_race_tactic as ProRaceTacticKey];
-    return `${base} · ${tactic}`;
+  if (row.pro_race_tactic && isProRaceTacticKey(row.pro_race_tactic)) {
+    return PRO_RACE_TACTIC_LABELS[row.pro_race_tactic as ProRaceTacticKey];
   }
   if (row.strategy_mode === "single_race_opt") {
     return "単体最適化";
   }
-  return base;
+  return "標準";
 }
 
 /** 予測履歴チップ・一覧行の短いラベル */
