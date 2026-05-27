@@ -1,0 +1,20 @@
+{
+  "exacta": {
+    "n_bets": 62,
+    "n_hits": 1,
+    "hit_rate": 0.016129032258064516,
+    "total_bet": 6200,
+    "total_return": 4018,
+    "total_profit": -2182,
+    "roi": 0.6480645161290323
+  },
+  "win": {
+    "n_bets": 3,
+    "n_hits": 0,
+    "hit_rate": 0.0,
+    "total_bet": 300,
+    "total_return": 0,
+    "total_profit": -300,
+    "roi": 0.0
+  }
+}

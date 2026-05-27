@@ -6,10 +6,8 @@ from datetime import date
 from pathlib import Path
 
 from fastapi.testclient import TestClient
-from pytest_mock import MockerFixture
 
 from vanguard.analysis.portfolio_simulator import GradeSpecialConfig, PortfolioParams
-from vanguard.config import settings_api
 from vanguard.main import app
 from vanguard.models.prediction import PredictionTicket, RealtimeMlDiagnostics
 from vanguard.models.race import RaceDetail, RaceEntry
@@ -1030,55 +1028,13 @@ def test_prediction_by_version_returns_not_found(monkeypatch) -> None:
     assert detail["details"]["prediction_version"] == "pred_not_exists"
 
 
-def test_fetch_single_race_option_presets_endpoint(monkeypatch) -> None:
-    """単体レース最適化プリセット取得 API が期待構造を返すこと."""
-    monkeypatch.setattr(
-        prediction_service,
-        "_portfolio_params_cache",
-        PortfolioParams(
-            max_bet_per_race=2400,
-            single_race_max_bet_per_race=2400,
-            single_race_max_tickets_total=5,
-            single_race_max_tickets_per_bet_type=3,
-            single_race_min_expected_return_index=1.04,
-            single_race_max_share_per_bet_type=0.55,
-            single_race_min_total_expected_profit_jpy=80,
-            single_race_cover_pass_extra_budget_jpy=400,
-            single_race_objective_or_hit_weight=3520.0,
-        ),
-    )
+def test_fetch_single_race_option_presets_endpoint() -> None:
+    """P17 Stage 4: 旧 single_race_opt 専用 API は 410 Gone であること."""
     client = TestClient(app)
     response = client.get("/api/predictions/single-race-options")
-    assert response.status_code == 200
-    body = response.json()
-    assert set(body.keys()) == {"conservative", "standard", "diversify", "aggressive", "gamble"}
-    assert body["standard"]["cover_pass_enabled"] is False
-    assert body["standard"]["cover_pass_extra_budget_jpy"] == 400
-    assert body["diversify"]["cover_pass_enabled"] is True
-    assert body["diversify"]["cover_pass_extra_budget_jpy"] == 1000
-    assert body["gamble"]["max_bet_per_race"] == 5000
-    assert body["gamble"]["max_tickets_total"] == 20
-    assert body["gamble"]["max_tickets_per_bet_type"] == 20
-    assert body["gamble"]["min_expected_return_index"] == 1.0
-    assert body["gamble"]["max_share_per_bet_type"] == 0.95
-    assert body["gamble"]["min_total_expected_profit_jpy"] == 0
-    assert body["standard"]["max_bet_per_race"] == 2400
-    assert body["standard"]["max_tickets_total"] == 5
-    assert body["standard"]["max_tickets_per_bet_type"] == 3
-    assert body["standard"]["min_expected_return_index"] == 1.04
-    assert body["standard"]["max_share_per_bet_type"] == 0.55
-    assert body["standard"]["min_total_expected_profit_jpy"] == 80
-    assert body["standard"]["objective_or_hit_weight"] == 3520.0
-    assert body["conservative"]["objective_or_hit_weight"] == 3520.0
-    assert body["diversify"]["objective_or_hit_weight"] == 3520.0
-    assert body["aggressive"]["objective_or_hit_weight"] == 3520.0
-    assert body["gamble"]["objective_or_hit_weight"] == 3520.0
-    assert body["aggressive"]["max_bet_per_race"] == 4400
-    assert body["aggressive"]["max_tickets_total"] == 14
-    assert body["aggressive"]["max_tickets_per_bet_type"] == 12
-    assert body["aggressive"]["min_expected_return_index"] == 1.01
-    assert body["aggressive"]["max_share_per_bet_type"] == 0.82
-    assert body["aggressive"]["min_total_expected_profit_jpy"] == 20
+    assert response.status_code == 410
+    detail = response.json()["detail"]
+    assert detail["code"] == "SINGLE_RACE_OPT_RETIRED"
 
 
 def test_fetch_single_race_option_presets_can_use_env_profile(monkeypatch) -> None:
@@ -1112,48 +1068,21 @@ conservative_min_profit_floor_jpy = 300
     assert body["gamble"]["max_tickets_total"] == 20
 
 
-def test_fetch_single_race_ui_overrides_when_persistence_disabled(
-    mocker: MockerFixture,
-) -> None:
-    """永続化パス未設定時は persistence_enabled=False で返すこと."""
-    mocker.patch.object(settings_api, "single_race_ui_overrides_path", None)
+def test_fetch_single_race_ui_overrides_returns_gone() -> None:
+    """P17 Stage 4: 旧 single_race UI overrides GET は 410 Gone であること."""
     client = TestClient(app)
     response = client.get("/api/predictions/single-race-ui-overrides")
-    assert response.status_code == 200
-    body = response.json()
-    assert body["persistence_enabled"] is False
-    assert body["presets"] is None
+    assert response.status_code == 410
+    assert response.json()["detail"]["code"] == "SINGLE_RACE_OPT_RETIRED"
 
 
-def test_put_single_race_ui_overrides_fails_when_persistence_disabled(
-    mocker: MockerFixture,
-) -> None:
-    """永続化パス未設定時は PUT が 400 であること."""
-    mocker.patch.object(settings_api, "single_race_ui_overrides_path", None)
+def test_put_single_race_ui_overrides_returns_gone() -> None:
+    """P17 Stage 4: 旧 single_race UI overrides PUT は 410 Gone であること."""
     client = TestClient(app)
     presets = prediction_service.get_single_race_option_presets().model_dump(mode="json")
     response = client.put("/api/predictions/single-race-ui-overrides", json=presets)
-    assert response.status_code == 400
-    detail = response.json()["detail"]
-    assert detail["code"] == "SINGLE_RACE_UI_OVERRIDES_DISABLED"
-
-
-def test_single_race_ui_overrides_roundtrip(tmp_path: Path, mocker: MockerFixture) -> None:
-    """JSON への PUT と GET が往復一致すること."""
-    path = tmp_path / "ui_overrides.json"
-    mocker.patch.object(settings_api, "single_race_ui_overrides_path", path)
-    client = TestClient(app)
-    presets = prediction_service.get_single_race_option_presets().model_dump(mode="json")
-    put_res = client.put("/api/predictions/single-race-ui-overrides", json=presets)
-    assert put_res.status_code == 200
-    put_body = put_res.json()
-    assert put_body["persistence_enabled"] is True
-    assert put_body["presets"] is not None
-    assert put_body["presets"]["gamble"]["max_bet_per_race"] == 5000
-    get_res = client.get("/api/predictions/single-race-ui-overrides")
-    assert get_res.status_code == 200
-    assert get_res.json() == put_body
-    assert path.is_file()
+    assert response.status_code == 410
+    assert response.json()["detail"]["code"] == "SINGLE_RACE_OPT_RETIRED"
 
 
 def test_single_race_selector_mode_can_switch_to_milp(monkeypatch) -> None:

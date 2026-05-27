@@ -10,6 +10,12 @@ const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: frontendDir,
   devIndicators: false,
+  async redirects() {
+    return [
+      { source: "/v2", destination: "/pro", permanent: true },
+      { source: "/v2/:path*", destination: "/:path*", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

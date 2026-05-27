@@ -17,11 +17,11 @@ import { cn } from "@/lib/utils";
 type Vessel = "pro" | "play";
 
 function detectVesselFromPathname(pathname: string): Vessel {
-  return pathname.startsWith("/v2/play") ? "play" : "pro";
+  return pathname.startsWith("/play") ? "play" : "pro";
 }
 
 function isRaceDetailPath(pathname: string): boolean {
-  return /^\/v2\/(?:pro|play)\/race\/[^/]+/.test(pathname);
+  return /^\/(?:pro|play)\/race\/[^/]+/.test(pathname);
 }
 
 function V2PlayBalanceBarSlot() {
@@ -62,7 +62,7 @@ function V2LayoutShellInner({
         <div className="mx-auto w-full max-w-screen-xl space-y-2 px-4 py-3 md:px-8 md:py-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Link
-              href={isPlay ? V2_PLAY_HOME_PATH : "/v2/pro"}
+              href={isPlay ? V2_PLAY_HOME_PATH : "/pro"}
               className="text-lg font-bold tracking-tight transition-opacity hover:opacity-80"
             >
               Vanguard
@@ -92,7 +92,7 @@ function V2LayoutShellInner({
 }
 
 /**
- * `/v2/*` 配下のクライアントレイアウト。Server Layout から分離し RSC 境界を安定化する。
+ * PRO/PLAY 本体のクライアントレイアウト。Server Layout から分離し RSC 境界を安定化する。
  *
  * Stage 3b §3.3.3: ヘッダ帯は viewport 全幅、本体はモバイル `px-0`（edge-to-edge）、
  * PC で `max-w-screen-xl mx-auto px-8` の中央寄せカード型に切り替える。

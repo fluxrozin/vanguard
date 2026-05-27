@@ -1,28 +1,34 @@
-type V2Vessel = "pro" | "play";
+import type { PredictionVessel } from "@/lib/prediction-snapshot-client";
 
-const RACES_PATH: Record<V2Vessel, string> = {
-  pro: "/v2/pro/races",
-  play: "/v2/play/races",
+type V2Vessel = PredictionVessel;
+
+export const V2_RACE_LIST_PATHS: Record<V2Vessel, string> = {
+  pro: "/pro/races",
+  play: "/play/races",
 };
 
 export function getV2RaceListPath(vessel: V2Vessel): string {
-  return RACES_PATH[vessel];
+  return V2_RACE_LIST_PATHS[vessel];
 }
 
 export function isV2RaceDetailPath(pathname: string): boolean {
-  return /^\/v2\/(?:pro|play)\/race\/[^/]+/.test(pathname);
+  return /^\/(?:pro|play)\/race\/[^/]+/.test(pathname);
 }
 
 export function detectV2VesselFromRaceDetailPath(
   pathname: string,
 ): V2Vessel | null {
-  if (pathname.startsWith("/v2/play/race/")) return "play";
-  if (pathname.startsWith("/v2/pro/race/")) return "pro";
+  return vesselFromRaceDetailPath(pathname);
+}
+
+export function vesselFromRaceDetailPath(pathname: string): V2Vessel | null {
+  if (pathname.startsWith("/play/race/")) return "play";
+  if (pathname.startsWith("/pro/race/")) return "pro";
   return null;
 }
 
 /**
- * v2 レース一覧 URL。`date` / `course` があればクエリに付与する。
+ * レース一覧 URL。`date` / `course` があればクエリに付与する。
  */
 export function buildV2RaceListHref(
   vessel: V2Vessel,

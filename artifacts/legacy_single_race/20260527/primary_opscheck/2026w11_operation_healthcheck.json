@@ -1,0 +1,43 @@
+{
+  "week_label": "2026w11",
+  "recommended_action": "stop",
+  "operation_reason": "cf_drift_status_ok|rollback_guardrail_streak",
+  "rollback_reason": "rollback_guardrail_streak",
+  "guardrail_reasons": "daily_stop_consecutive_losses",
+  "n_bets": 3,
+  "no_bet_rate": 0.0,
+  "lookback_weeks": 4,
+  "overall_ok": false,
+  "findings": [
+    {
+      "check": "recommended_action_allowed",
+      "ok": false,
+      "actual": "stop",
+      "allowed": [
+        "continue",
+        "shrink"
+      ]
+    },
+    {
+      "check": "rollback_not_streak",
+      "ok": false,
+      "actual": "rollback_guardrail_streak"
+    },
+    {
+      "check": "n_bets_not_too_low",
+      "ok": true,
+      "actual": 3,
+      "baseline_median": 4.0,
+      "ratio": 0.75,
+      "threshold_ratio": 0.5
+    },
+    {
+      "check": "no_bet_rate_not_worsened",
+      "ok": true,
+      "actual": 0.0,
+      "baseline_median": 0.0,
+      "diff": 0.0,
+      "threshold_diff": 0.1
+    }
+  ]
+}

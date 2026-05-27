@@ -14,7 +14,7 @@ interface UseV2RaceSiblingNavOptions {
   raceId: string;
   backDate: string;
   backCourse: string;
-  /** 例: `/v2/pro/race` / `/v2/play/race` */
+  /** 例: `/pro/race` / `/play/race` */
   raceBasePath: string;
   /** URL に date が無いときの fallback（RaceDetail.race_date） */
   raceDate?: string | null;

@@ -1,0 +1,37 @@
+{
+  "report_json": "artifacts/models/p3_5_predictions_redesign/20260331-102502/redesign_report.json",
+  "thresholds": {
+    "roi_delta_min": -0.02,
+    "n_bets_ratio_min": 0.9,
+    "p10_delta_min": -0.02,
+    "max_drawdown_delta_min": -0.03
+  },
+  "n_candidates": 11,
+  "n_feasible": 5,
+  "selection_reason": "feasible_max_roi_delta",
+  "selected": {
+    "blend_weight_teacher": 0.3,
+    "teacher_best": {
+      "ev_threshold": 0.0,
+      "slippage_rate": 0.0,
+      "n_bets": 850,
+      "roi_proxy_corrected": 0.9436470588235294,
+      "max_drawdown": -0.01424871751619849,
+      "p10_race_roi": 0.0,
+      "total_profit": -4790.0
+    },
+    "candidate_best": {
+      "ev_threshold": 0.1,
+      "slippage_rate": 0.03,
+      "n_bets": 859,
+      "roi_proxy_corrected": 1.1885040745052387,
+      "max_drawdown": -0.011926933915162696,
+      "p10_race_roi": 0.0,
+      "total_profit": 16192.499999999993
+    },
+    "roi_delta": 0.24485701568170926,
+    "n_bets_ratio": 1.0105882352941176,
+    "p10_delta": 0.0,
+    "max_drawdown_delta": 0.002321783601035793
+  }
+}

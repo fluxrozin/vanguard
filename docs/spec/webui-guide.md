@@ -1,5 +1,7 @@
 # WebUI ガイド（統合版）
 
+**Status**: **Stable (v3.0)** — P17 Stage 4 リリース（2026-05-27）。PRO/PLAY 新 UI は `/pro`・`/play` を正本とし、旧 UI は `/legacy` に隔離する。
+
 ## 1. 目的
 
 本書は WebUI の設計・運用・API 連携の正本である。運用フローは `docs/guide/operations-guide.md` を参照すること。
@@ -17,7 +19,7 @@
 | 単レース統計         | §3.2 `single_race_opt_monitoring`（mvp_weekly に混入） | **PRO mode 統計のみ採用ゲート集計**・PLAY mode は `artifacts/play_mode/<session_id>/` に分離    |
 | Operator UX Doctrine | §3.4 Draft（理由ラベル・shrink フェーズ）              | 新 UI に統合実装（v3.0 で Stable 格上げ）                                                       |
 | パラメータ変更フロー | §3.x 即時変更を許容                                    | **Vol.VI §04 影響プレビュー 2 段階ガード**（preview → commit、hash 強制）                       |
-| `frontend/` 配置     | `frontend/app/`（既存）                                | P17 Stage 2 で `frontend/app/v2/` に並走実装 → Stage 4 リリースで legacy 隔離・新 UI 昇格       |
+| `frontend/` 配置     | `frontend/src/app/legacy/`（旧 UI・参照のみ）          | Stage 4 完了: 新 UI は `frontend/src/app/(operator)/`（URL `/pro`・`/play`）。`/v2/*` は恒久リダイレクト |
 
 ### 1.1.2 `single_race_opt` 廃止予告
 
