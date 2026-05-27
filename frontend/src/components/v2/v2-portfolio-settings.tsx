@@ -110,7 +110,7 @@ function detectMutationRequest(
     return {
       status: "multiple",
       message:
-        "ベット上限と総資金は同時に変更できない。どちらか一方だけ編集すること",
+        "購入上限と総資金は同時に変更できない。どちらか一方だけ編集すること",
     };
   }
 
@@ -221,21 +221,14 @@ function PreviewMandatoryItems({
 
 function SettingsSection({
   title,
-  description,
   children,
 }: {
   title: string;
-  description?: string;
   children: ReactNode;
 }) {
   return (
     <section className="space-y-3 border-t pt-4 first:border-t-0 first:pt-0">
-      <div className="space-y-1">
-        <h3 className="text-sm font-medium">{title}</h3>
-        {description && (
-          <p className="text-muted-foreground text-xs">{description}</p>
-        )}
-      </div>
+      <h3 className="text-sm font-medium">{title}</h3>
       {children}
     </section>
   );
@@ -354,36 +347,15 @@ export function V2PortfolioSettings() {
 
   return (
     <div className="mx-auto max-w-2xl min-w-0 space-y-6 px-4 md:px-0">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight">設定</h1>
-        <p className="text-muted-foreground text-sm">
-          変更内容を確認してから保存する。
-        </p>
-      </div>
+      <h1 className="text-2xl font-bold tracking-tight">設定</h1>
 
       <Card variant="edge">
-        <CardHeader>
-          <CardTitle className="text-base">編集</CardTitle>
-          <CardDescription>
-            有効値がフォームに反映される。ベット上限と総資金は同時に変更できない。
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 pt-6">
           {budgetLoading && (
             <p className="text-muted-foreground text-sm">設定を読み込み中…</p>
           )}
 
-          <SettingsSection
-            title="ベット上限"
-            description={
-              budget?.pro_race_tactic_budget_caps &&
-              Object.keys(budget.pro_race_tactic_budget_caps).length > 0
-                ? `1 レース・1 日あたりの購入上限。1 レース上限は標準・分散・積極の絶対上限（保守目安 ${formatYenPlain(budget.pro_race_tactic_budget_caps.conservative)}）${budget.has_runtime_override ? "。runtime override 適用中（有効値は上記に反映済み）" : ""}`
-                : budget?.has_runtime_override
-                  ? "1 レース・1 日あたりの購入上限。runtime override 適用中（有効値は上記に反映済み）"
-                  : "1 レース・1 日あたりの購入上限。縮小時は 1 レース上限を下げる"
-            }
-          >
+          <SettingsSection title="購入上限">
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block text-sm">
                 <span className="text-muted-foreground mb-1 block">
@@ -422,10 +394,7 @@ export function V2PortfolioSettings() {
             </div>
           </SettingsSection>
 
-          <SettingsSection
-            title="総資金"
-            description="Kelly 計算の母数。月初の正規更新はスクリプト、ここは臨時調整用"
-          >
+          <SettingsSection title="総資金">
             <label className="block text-sm">
               <span className="text-muted-foreground mb-1 block">
                 総資金（円）
