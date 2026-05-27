@@ -54,5 +54,54 @@
     "engagement_zone_races": 11,
     "monitoring_zone_races": 37,
     "exclusion_zone_races": 0
+  },
+  "doctrine_alignment": {
+    "available": true,
+    "reason": "ok",
+    "zone_share": {
+      "A": 0.20218579234972678,
+      "B": 0.5964090554254489,
+      "C": 0.20140515222482436
+    },
+    "zone_share_within_anchor": false,
+    "signed_kl_distribution": {
+      "cell_a_plus_count": 18,
+      "cell_a_minus_skip_count": 0,
+      "cell_b_plus_buy_count": 44,
+      "cell_b_minus_fade_count": 0,
+      "cell_c_plus_dream_count": 0,
+      "cell_c_minus_spurious_count": 12
+    },
+    "school_classification": "unclassified",
+    "hit_rate": 0.22972972972972974,
+    "avg_payout_multiplier": 2.895368962956133,
+    "auto_halt_status": "halt",
+    "auto_halt_triggered": [
+      "rolling_50_roi_below_0_85",
+      "rolling_100_drawdown_25pct",
+      "weekly_roi_below_0_7"
+    ],
+    "doctrine_penalty_alpha": 0.0,
+    "loss_week_labels": {
+      "SYSTEM_LOSS": 1
+    },
+    "hit_rate_context": {
+      "current": 0.22972972972972974,
+      "expected_range": {
+        "low": 0.18,
+        "high": 0.28
+      },
+      "backtest_mean": 0.23,
+      "verdict": "normal",
+      "tactic_baseline_key": "standard",
+      "psychological_floor": 0.15,
+      "psychological_floor_breached": false
+    },
+    "tactic_switch_count": 0
+  },
+  "zone_share": {
+    "A": 0.20218579234972678,
+    "B": 0.5964090554254489,
+    "C": 0.20140515222482436
   }
 }

@@ -13,23 +13,23 @@ env -u DB_HOST -u DB_PORT -u DB_NAME -u DB_USER -u DB_PASSWORD \
 
 ## 結果
 
-| week_label | json | portfolio_bets | 結果     | hit_rate_verdict |
-| ---------- | ---- | -------------- | -------- | ---------------- |
-| 2026w06    | —    | —              | **skip** | ファイル欠落     |
-| 2026w07    | —    | —              | **skip** | ファイル欠落     |
-| 2026w08    | Y    | —              | **skip** | portfolio 欠落   |
-| 2026w09    | Y    | —              | **skip** | portfolio 欠落   |
-| 2026w10    | Y    | —              | **skip** | portfolio 欠落   |
-| 2026w11    | Y    | Y              | **ok**   | below_low        |
-| 2026w12    | Y    | Y              | **ok**   | below_low        |
-| 2026w13    | Y    | Y              | **ok**   | below_low        |
-| 2026w14    | Y    | Y              | **ok**   | below_low        |
-| 2026w18    | Y    | Y              | **ok**   | below_low        |
-| 2026w19    | Y    | Y              | **ok**   | normal           |
-| 2026w20    | Y    | Y              | **ok**   | above_high       |
-| 2026w21    | Y    | Y              | **ok**   | below_low        |
+| week_label | json | portfolio_bets | 結果   | hit_rate_verdict |
+| ---------- | ---- | -------------- | ------ | ---------------- |
+| 2026w06    | Y    | Y              | **ok** | normal           |
+| 2026w07    | Y    | Y              | **ok** | normal           |
+| 2026w08    | Y    | Y              | **ok** | normal           |
+| 2026w09    | Y    | Y              | **ok** | normal           |
+| 2026w10    | Y    | Y              | **ok** | normal           |
+| 2026w11    | Y    | Y              | **ok** | below_low        |
+| 2026w12    | Y    | Y              | **ok** | below_low        |
+| 2026w13    | Y    | Y              | **ok** | below_low        |
+| 2026w14    | Y    | Y              | **ok** | below_low        |
+| 2026w18    | Y    | Y              | **ok** | below_low        |
+| 2026w19    | Y    | Y              | **ok** | normal           |
+| 2026w20    | Y    | Y              | **ok** | above_high       |
+| 2026w21    | Y    | Y              | **ok** | below_low        |
 
-**所見**: w11–w14 / w18–w21 は 8 週すべて `available=true` で再追記完了。w06–w07 は週次成果物未整備。w08–w10 は JSON のみ残存（portfolio CSV なし）のため backfill 対象外。
+**所見**: w06–w14 / w18–w21 は 13 週すべて `available=true` で再追記完了。w06–w10 は [Option B 修復](./doctrine_integration_w06_w10_artifacts_remediation_20260527.md)（2026-05-27）で canonical portfolio 生成後に backfill 済み。
 
 ## 参照
 

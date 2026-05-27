@@ -1,0 +1,10 @@
+{
+  "week_label": "2026w06",
+  "variant_label": "primary",
+  "status": "active",
+  "triggered": [],
+  "should_halt": false,
+  "staking_mode_resolved": "fractional_kelly",
+  "prior_bet_count": 0,
+  "prior_weekly_roi": null
+}

@@ -124,6 +124,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] Gate 2 前: P3 / P6 関連ストラタの rehearsal evidence を起票した（[evidence](../../docs/analysis/evidence/doctrine_integration_gate2_rehearsal_20260527.md)）
 - [x] Gate 3 前: P8 / P5 関連ストラタの rehearsal evidence を起票した（[evidence](../../docs/analysis/evidence/doctrine_integration_gate3_rehearsal_20260527.md) — P8 未着手で **部分 PASS**）
 - [x] Gate 4 前: P5 Stage 2 / P14 関連ストラタの rehearsal evidence を起票した（[skeleton](../../docs/analysis/evidence/doctrine_integration_gate4_rehearsal_20260527.md) — forward 待ち **FAIL**）
+- [x] 早期ストラタ w06–w08: canonical 週次 JSON + `{week}_portfolio_bets.csv` + `doctrine_alignment` スキーマ — **層 B 充足**（2026w06–w10）— [Option B 修復](../../docs/analysis/evidence/doctrine_integration_w06_w10_artifacts_remediation_20260527.md) §8（2026-05-27）
 
 **規律**: Gate 正式の forward は層 A のみ。層 B を Gate evidence に混在させない。加速トラックでは **Gate 1–3 は層 A 連続2週**（§0）、**Gate 4 / P5 Stage 3 は連続4週**。
 
@@ -191,7 +192,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] P6: SKIP filter（障害・地方）の効果が 4 週で確認できた — **2026-05-27 部分合議で案 D waiver 可決**（配線確認済み・数値効果は次クォーター forward 待ち；P6 Prod GO は SKIP 週 Shadow まで延期）— [minutes](../../docs/analysis/evidence/doctrine_integration_gate2_p6_council_minutes_20260527.md) / [pack](../../docs/analysis/evidence/doctrine_integration_gate2_p6_council_pack_20260527.md) / [supplement](../../docs/analysis/evidence/doctrine_integration_P6_phase2_shadow_supplement_20260527.md)
 - [ ] P6: 採用ゲート `n_bets ≥ 150` を割っていない
 - [x] P10: 敗因 SHAP / Gate 2 #8 — **2026-05-27 部分合議 案 B 可決**（**部分充足**: counts 3 列のみ Layer1・pace/position マイナス SHAP；one-hot 6 列は Layer1 除外）— [minutes](../../docs/analysis/evidence/doctrine_integration_gate2_p10_council_minutes_20260527.md) / [pack](../../docs/analysis/evidence/doctrine_integration_gate2_p10_council_pack_20260527.md) / [batch](../../docs/analysis/evidence/doctrine_integration_P10_prev_loss_ablation_batch_20260527.md)
-- [x] P12: NO_BET 三発火源内訳が週次レポートで透明化された — **層 B 部分充足**（2026w08–w14・w19–w21；w06–w07 欠落）— [P12 batch](../../docs/analysis/evidence/doctrine_integration_P12_no_bet_breakdown_batch_20260527.md)
+- [x] P12: NO_BET 三発火源内訳が週次レポートで透明化された — **層 B 充足**（2026w06–w14・w19–w21）— [P12 batch](../../docs/analysis/evidence/doctrine_integration_P12_no_bet_breakdown_batch_20260527.md) / [w06–w10 修復](../../docs/analysis/evidence/doctrine_integration_w06_w10_artifacts_remediation_20260527.md) §8
 - [ ] P4 Firm: Soft 比で ROI 改善 or DD 改善のいずれかを満たす — **層 B gate10 PASS** [firm_bounded](../../docs/analysis/evidence/doctrine_integration_P4_firm_bounded_20260527.md)（Gate 2 候補=bounded TOML；raw/clip は研究証跡；層 A 正式判定待ち）
 
 #### 3.2.2 通過判定結果
