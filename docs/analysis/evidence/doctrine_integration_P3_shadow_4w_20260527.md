@@ -40,8 +40,8 @@ bash scripts/run_doctrine_gate2_rehearsal.sh 20260527 mid
 
 ## 未了
 
-- [ ] Prod GO（本番 `kl_filter_enabled=true`）— Gate 1 通過後
-- [ ] Gate 2 正式: Cell A- 事後検証・Zone Brier/ECE
+- [x] Prod GO（本番 `kl_filter_enabled=true`）— [prod go](./doctrine_integration_P3_prod_go_20260527.md)（2026-05-27 合議可決）
+- [ ] Gate 2 正式: Cell A- 事後検証・Zone Brier/ECE — forward 監視（G2-P3-2/3 waiver）
 
 ## 正本 JSON
 

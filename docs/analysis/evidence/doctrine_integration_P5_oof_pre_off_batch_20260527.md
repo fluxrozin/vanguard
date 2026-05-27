@@ -39,7 +39,7 @@ uv run python scripts/run_p5_oof_full_batch.py \
 
 - [x] Phase 5.B 全 OOF Brier（v0_2 / v0_2_race_meta — 初回 batch）
 - [x] Phase 5.B pre_off feature_set 学習 + Brier 同等確認（本証跡）
-- [ ] P3 Prod GO 後の本番 threshold>0 配線
+- [ ] 本番 threshold>0 配線 — P3 Prod GO **充足済**・**P5 合議待ち**
 - [ ] P5 Stage 2 / Stage 3（層 A forward）
 
 ## 参照

@@ -38,12 +38,12 @@ uv run task analysis:p5-stage2-shadow-sweep
 ## 解釈
 
 - 層 B パイプラインは完走。低閾値（0.05–0.10）では FNR ゲートを満たす。
-- v0_1 モデル・本番 Stage 3 反映は P3 Prod GO + v0_2 合議後（Plan §5.5.4）。
+- v0_1 モデル・本番 Stage 3 反映は **P5 本番着手判定合議**後（Plan §5.5.4）。P3 Prod GO は **充足済**。
 
 ## 未完了（Gate / 本番）
 
 - [x] v0_2 + signed KL / pre_off 入力での FNR 再評価 — [FNR pre_off](./doctrine_integration_P5_fnr_pre_off_20260527.md)
-- [ ] P3 Prod GO 後の本番 threshold>0 配線
+- [ ] 本番 threshold>0 配線 — P3 Prod GO **充足済**・**P5 合議待ち**
 
 ## 参照
 

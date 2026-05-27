@@ -23,4 +23,5 @@
 
 ## Prod GO / Gate 2
 
-- 本番 `kl_filter_enabled=true` は **Gate 1 通過後** (checklist §3.2)
+- [x] 本番 `kl_filter_enabled=true` — **2026-05-27 Prod GO 可決** — [prod go](./doctrine_integration_P3_prod_go_20260527.md) / [minutes](./doctrine_integration_gate2_p3_council_minutes_20260527.md)
+- [ ] Gate 2 正式 — Cell A- 事後・Zone Brier（G2-P3-2/3 waiver・forward 待ち）

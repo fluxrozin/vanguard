@@ -1,0 +1,191 @@
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  AUTO_HALT_STATUS_LABELS,
+  resolveAutoHaltTriggerLabel,
+} from "@/constants/auto-halt-labels";
+import { resolveHitRateVerdictLabel } from "@/constants/hit-rate-context-labels";
+import {
+  formatPercent,
+  formatShareRecord,
+  type DoctrineAlignmentSnapshot,
+} from "@/lib/v2-doctrine-alignment";
+import { parseHitRateContextFromLatest } from "@/lib/v2-monitoring";
+import { cn } from "@/lib/utils";
+
+interface V2DoctrineAlignmentPanelProps {
+  snapshot: DoctrineAlignmentSnapshot;
+  latest: Record<string, unknown> | null;
+  className?: string;
+}
+
+function MetricRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="border-border/60 flex flex-wrap items-baseline justify-between gap-2 border-b py-2 last:border-0">
+      <span className="text-muted-foreground text-sm">{label}</span>
+      <span className="font-numeric text-sm font-medium tabular-nums">
+        {value}
+      </span>
+    </div>
+  );
+}
+
+export function V2DoctrineAlignmentPanel({
+  snapshot,
+  latest,
+  className,
+}: V2DoctrineAlignmentPanelProps) {
+  const hitRateContext = parseHitRateContextFromLatest(latest);
+  const haltLabel =
+    snapshot.autoHaltStatus != null
+      ? (AUTO_HALT_STATUS_LABELS[snapshot.autoHaltStatus] ??
+        snapshot.autoHaltStatus)
+      : "—";
+
+  return (
+    <div className={cn("space-y-4", className)}>
+      <Card variant="edge">
+        <CardHeader>
+          <CardTitle className="flex flex-wrap items-center gap-2">
+            Doctrine Alignment
+            {snapshot.weekLabel ? (
+              <Badge variant="secondary">{snapshot.weekLabel}</Badge>
+            ) : null}
+            {!snapshot.available ? (
+              <Badge variant="outline">データ待ち</Badge>
+            ) : null}
+          </CardTitle>
+          <CardDescription>
+            監視専用。school_classification 等は自動配分を変更しない（Plan
+            §5.13.2）。
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-1">
+          {snapshot.reason && !snapshot.available ? (
+            <p className="text-muted-foreground mb-3 text-sm">
+              {snapshot.reason}
+            </p>
+          ) : null}
+          <MetricRow label="的中率" value={formatPercent(snapshot.hitRate)} />
+          <MetricRow
+            label="平均払戻倍率"
+            value={
+              snapshot.avgPayoutMultiplier != null
+                ? snapshot.avgPayoutMultiplier.toFixed(3)
+                : "—"
+            }
+          />
+          <MetricRow
+            label="school 分類"
+            value={snapshot.schoolClassification ?? "—"}
+          />
+          <MetricRow
+            label="doctrine α"
+            value={snapshot.doctrinePenaltyAlpha?.toFixed(2) ?? "—"}
+          />
+          <MetricRow
+            label="Zone 配分"
+            value={formatShareRecord(snapshot.zoneShare)}
+          />
+          <MetricRow
+            label="anchor 内"
+            value={
+              snapshot.zoneShareWithinAnchor == null
+                ? "—"
+                : snapshot.zoneShareWithinAnchor
+                  ? "はい"
+                  : "いいえ"
+            }
+          />
+        </CardContent>
+      </Card>
+
+      <Card variant="edge">
+        <CardHeader>
+          <CardTitle>signed KL 6 マス</CardTitle>
+          <CardDescription>Cell A± / B± / C± 件数（観測専用）</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {snapshot.signedKl ? (
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-3">
+              {(
+                [
+                  ["A+", snapshot.signedKl.cell_a_plus_count],
+                  ["A− skip", snapshot.signedKl.cell_a_minus_skip_count],
+                  ["B+ buy", snapshot.signedKl.cell_b_plus_buy_count],
+                  ["B− fade", snapshot.signedKl.cell_b_minus_fade_count],
+                  ["C+ dream", snapshot.signedKl.cell_c_plus_dream_count],
+                  [
+                    "C− spurious",
+                    snapshot.signedKl.cell_c_minus_spurious_count,
+                  ],
+                ] as const
+              ).map(([label, count]) => (
+                <div key={label}>
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="font-numeric font-medium tabular-nums">
+                    {count}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="text-muted-foreground text-sm">—</p>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card variant="edge">
+        <CardHeader>
+          <CardTitle>規律・心理監視</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-1">
+          <MetricRow label="auto-halt" value={haltLabel} />
+          {snapshot.autoHaltTriggered.length > 0 ? (
+            <ul className="text-muted-foreground list-inside list-disc py-2 text-sm">
+              {snapshot.autoHaltTriggered.map((trigger) => (
+                <li key={trigger}>{resolveAutoHaltTriggerLabel(trigger)}</li>
+              ))}
+            </ul>
+          ) : null}
+          <MetricRow
+            label="的中率 verdict"
+            value={
+              hitRateContext.available
+                ? resolveHitRateVerdictLabel(hitRateContext.verdict)
+                : "—"
+            }
+          />
+          <MetricRow
+            label="戦術切替（週内）"
+            value={snapshot.tacticSwitchCount?.toString() ?? "—"}
+          />
+          <MetricRow
+            label="切替レビュー"
+            value={snapshot.tacticSwitchReviewRequired ? "要レビュー" : "—"}
+          />
+        </CardContent>
+      </Card>
+
+      {Object.keys(snapshot.lossWeekLabels).length > 0 ? (
+        <Card variant="edge">
+          <CardHeader>
+            <CardTitle>週次損失分類</CardTitle>
+            <CardDescription>Plan §5.13.3 — 4 区分カウント</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-1">
+            {Object.entries(snapshot.lossWeekLabels).map(([label, count]) => (
+              <MetricRow key={label} label={label} value={String(count)} />
+            ))}
+          </CardContent>
+        </Card>
+      ) : null}
+    </div>
+  );
+}

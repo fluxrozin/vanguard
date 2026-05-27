@@ -235,6 +235,38 @@ def apply_pre_off_score_adjustment(
     return adjusted, pd.DataFrame(contrib_rows, index=predictions.index)
 
 
+def _build_prev_loss_read_frame(
+    predictions: pd.DataFrame,
+    *,
+    feature_set: str,
+) -> pd.DataFrame:
+    """P10 READ 用に race-meta / Pre-Off / prev_loss 列を揃えた DataFrame を構築する."""
+    from vanguard.analysis.decision_dataset import build_decision_dataset_from_predictions
+    from vanguard.analysis.decision_prev_loss_read import ensure_prev_loss_columns
+    from vanguard.analysis.decision_read_shadow import normalize_weekly_predictions_for_decision
+    from vanguard.analysis.pre_off_features import compute_pre_off_columns_from_predictions
+
+    include_race_meta = feature_set in ("v0_2_race_meta", "v0_2_race_meta_pre_off")
+    include_pre_off = feature_set in ("v0_2_pre_off", "v0_2_race_meta_pre_off")
+    normalized = normalize_weekly_predictions_for_decision(predictions)
+    decision_df = build_decision_dataset_from_predictions(
+        normalized,
+        include_v0_2_extras=True,
+        include_race_meta=include_race_meta,
+        include_pre_off_extras=include_pre_off,
+    )
+    work = ensure_prev_loss_columns(normalized)
+    merge_keys = ["race_id", "horse_number"]
+    if all(k in decision_df.columns for k in merge_keys):
+        extra_cols = [c for c in decision_df.columns if c not in work.columns]
+        work = work.merge(decision_df[[*merge_keys, *extra_cols]], on=merge_keys, how="left")
+    if include_pre_off or BODY_WEIGHT_TODAY_Z_COLUMN not in work.columns:
+        pre_off = compute_pre_off_columns_from_predictions(normalized)
+        for col, values in pre_off.items():
+            work[col] = values
+    return work
+
+
 def score_predictions(
     predictions: pd.DataFrame,
     model_path: Path,
@@ -242,6 +274,7 @@ def score_predictions(
     threshold: float = 0.5,
     feature_set: str | None = None,
     apply_pre_off: bool = False,
+    apply_prev_loss_read: bool = False,
 ) -> pd.DataFrame:
     """predictions に ``decision_score`` と ``decision_recommend`` を付与して返す.
 
@@ -251,6 +284,7 @@ def score_predictions(
         threshold: ``decision_recommend`` を ``BET`` にするスコア閾値.
         feature_set: 明示上書き。省略時は学習済みモデルの ``n_features_in_`` から推測.
         apply_pre_off: True なら Pre-Off 調整 (§5.11.3) をスコアへ加算する.
+        apply_prev_loss_read: True なら P10 DECISION READ 01-04 (§5.10.4) を加算する.
 
     Returns:
         入力の全列 + ``decision_score`` + ``decision_recommend`` を持つ DataFrame.
@@ -263,6 +297,12 @@ def score_predictions(
 
     if apply_pre_off:
         proba, _ = apply_pre_off_score_adjustment(proba, predictions)
+
+    if apply_prev_loss_read:
+        from vanguard.analysis.decision_prev_loss_read import apply_prev_loss_read_score_adjustment
+
+        read_frame = _build_prev_loss_read_frame(predictions, feature_set=fs)
+        proba, _ = apply_prev_loss_read_score_adjustment(proba, read_frame)
 
     out = predictions.copy()
     out[DECISION_SCORE_COLUMN] = proba

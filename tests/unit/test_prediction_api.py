@@ -7,6 +7,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from tests.conftest import patch_portfolio_params
 from vanguard.analysis.portfolio_simulator import GradeSpecialConfig, PortfolioParams
 from vanguard.main import app
 from vanguard.models.prediction import PredictionTicket, RealtimeMlDiagnostics
@@ -771,9 +772,8 @@ def test_build_prediction_payload_single_race_mode_returns_no_bet_when_profit_to
     """単体レース最適化モードで期待利益下限を満たさない場合は見送りになること."""
     monkeypatch.delenv("VANGUARD_UI_PREDICTION_MODE", raising=False)
     monkeypatch.delenv("VANGUARD_LIMITED_RELEASE_MODE", raising=False)
-    monkeypatch.setattr(
-        prediction_service,
-        "_portfolio_params_cache",
+    patch_portfolio_params(
+        monkeypatch,
         PortfolioParams(
             max_bet_per_race=3000,
             single_race_max_bet_per_race=3000,
@@ -1047,9 +1047,8 @@ aggressive_budget_scale = 2.0
 conservative_min_profit_floor_jpy = 300
         """.strip(),
     )
-    monkeypatch.setattr(
-        prediction_service,
-        "_portfolio_params_cache",
+    patch_portfolio_params(
+        monkeypatch,
         PortfolioParams(
             max_bet_per_race=2000,
             single_race_max_bet_per_race=2000,
@@ -1446,9 +1445,8 @@ def test_v2_pro_race_tactic_uses_pro_max_bet_not_single_race_default(monkeypatch
     """v2 戦術プリセットでは single_race デフォルト 3000 円ではなく PRO 有効予算を使うこと."""
     monkeypatch.delenv("VANGUARD_UI_PREDICTION_MODE", raising=False)
     monkeypatch.delenv("VANGUARD_LIMITED_RELEASE_MODE", raising=False)
-    monkeypatch.setattr(
-        prediction_service,
-        "_portfolio_params_cache",
+    patch_portfolio_params(
+        monkeypatch,
         PortfolioParams(max_bet_per_race=1000, single_race_max_bet_per_race=3000),
     )
     detail = _sample_race_detail()
@@ -1494,9 +1492,8 @@ def test_v2_pro_race_tactic_conservative_scales_pro_budget(monkeypatch) -> None:
     """v2 戦術「保守」は PRO 有効予算を基準に縮小 cap を使うこと."""
     monkeypatch.delenv("VANGUARD_UI_PREDICTION_MODE", raising=False)
     monkeypatch.delenv("VANGUARD_LIMITED_RELEASE_MODE", raising=False)
-    monkeypatch.setattr(
-        prediction_service,
-        "_portfolio_params_cache",
+    patch_portfolio_params(
+        monkeypatch,
         PortfolioParams(max_bet_per_race=1000, single_race_max_bet_per_race=3000),
     )
     detail = _sample_race_detail()

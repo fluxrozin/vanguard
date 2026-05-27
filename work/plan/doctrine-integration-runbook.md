@@ -192,12 +192,12 @@ uv run task analysis:run-weekly-shadow-batch -- \
 | 判定      | ファイル例                                                                                 |
 | --------- | ------------------------------------------------------------------------------------------ |
 | Merge GO  | `docs/analysis/evidence/doctrine_integration_P3_merge_go_20260526.md`                      |
-| Prod GO   | `docs/analysis/evidence/doctrine_integration_P3_prod_go_20260610.md`                       |
+| Prod GO   | `docs/analysis/evidence/doctrine_integration_P3_prod_go_20260527.md`（可決済）             |
 | Gate 正式 | `docs/analysis/evidence/doctrine_integration_gate2_20260715.md`（§B 層 B 表 + §A 層 A 表） |
 
 #### 0.9.4 Gate 待ち中の実装
 
-Gate N の層 A が未完了でも、Gate N+1 の Phase は **層 B で PASS 次第 merge してよい**。`kl_filter_enabled` 等の本番フラグは checklist の Prod GO 行まで `False` 既定を維持する。
+Gate N の層 A が未完了でも、Gate N+1 の Phase は **層 B で PASS 次第 merge してよい**。`kl_filter_enabled` 等の本番フラグは checklist の Prod GO 行まで `False` 既定を維持する（**P3 は 2026-05-27 Prod GO 可決済** — [P3 prod go](../../docs/analysis/evidence/doctrine_integration_P3_prod_go_20260527.md)）。
 
 **forward 週マップ（正本）**: W1=`2026w23` … W4=`2026w26` — [week map](../../docs/analysis/evidence/doctrine_integration_W1_week_map_20260525.md)。w19/w20 前倒し試行は [観測のみ](../../docs/analysis/evidence/doctrine_integration_forward_week_revert_20260525.md)（Gate 正式判定に不使用）。
 
@@ -439,13 +439,14 @@ uv run python -m vanguard.analysis.backtest \
 
 ### 3.4 完了チェックリスト
 
-- [ ] `zone.py` に `implied_probability` / `signed_kl` / `kl_zone_multiplier` の 3 関数が実装された
-- [ ] `tests/unit/analysis/test_signed_kl.py` の 6 マス 12 ケース以上が PASS
-- [ ] `PortfolioParams.kl_filter_enabled` 既定 False で現行値が動かないことを確認した
-- [ ] `decision_dataset_v0_2_column_order()` が定義され、列順テスト（`tests/unit/analysis/test_decision_contract.py`）が PASS
-- [ ] Layer1 純粋契約の禁止列に signed_kl 系 3 列が追加された
-- [ ] Shadow ラン 4 週で 6 マス内訳 JSON が出力された（`signed_kl_distribution` ブロック）
-- [ ] Cell A- SKIP 件数・Cell B+ BUY 件数の事後検証で「Cell A- skip → 不的中の skip」の方向が確認できた
+- [x] `zone.py` に `implied_probability` / `signed_kl` / `kl_zone_multiplier` の 3 関数が実装された
+- [x] `tests/unit/analysis/test_signed_kl.py` の 6 マス 12 ケース以上が PASS
+- [x] `PortfolioParams.kl_filter_enabled` 既定 False で Merge GO 時の後方互換を確認した
+- [x] `decision_dataset_v0_2_column_order()` が定義され、列順テスト（`tests/unit/analysis/test_decision_contract.py`）が PASS
+- [x] Layer1 純粋契約の禁止列に signed_kl 系 3 列が追加された
+- [x] Shadow ラン 4 週で 6 マス内訳 JSON が出力された（`signed_kl_distribution` ブロック）— [shadow_4w](../../docs/analysis/evidence/doctrine_integration_P3_shadow_4w_20260527.md)
+- [ ] Cell A- SKIP 件数・Cell B+ BUY 件数の事後検証 — **G2-P3-2 waiver**（forward W1–W4）
+- [x] **Prod GO**: `best_portfolio_config.toml` に `kl_filter_enabled=true` — [prod go](../../docs/analysis/evidence/doctrine_integration_P3_prod_go_20260527.md)（2026-05-27）
 
 ### 3.5 検証
 
@@ -943,7 +944,7 @@ uv run python scripts/train_race_meta.py --start 2024-01-01 --end 2025-12-31
 - [ ] 6 つの one-hot 列と 3 つの集計列が Layer1 学習に流れた
 - [ ] 単体テスト 12 ケース以上が PASS
 - [ ] Layer1 OOF Brier 改善が evidence に保存された
-- [ ] Plan §5.10.4 の 4 つの DECISION READ（展開負け巻き返し・不利明け信頼・気配負け警戒・馬場負け巻き返し）が Decision 層 boost / penalty として実装された
+- [x] Plan §5.10.4 の 4 つの DECISION READ（展開負け巻き返し・不利明け信頼・気配負け警戒・馬場負け巻き返し）が Decision 層 boost / penalty として実装された — [decision read](../../docs/analysis/evidence/doctrine_integration_P10_decision_read_20260527.md)
 
 ### 10.5 検証
 
@@ -1075,7 +1076,7 @@ jq '.no_bet_breakdown, .triage_breakdown' \
 - [ ] 週次レポートに `doctrine_alignment` ブロックが出力された
 - [ ] school_classification の判定が運用者に共有された
 - [ ] 4 区分の loss 記録が週次レポートに含まれた
-- [ ] フロントエンド Doctrine Alignment ページが追加された
+- [x] フロントエンド Doctrine Alignment ページが追加された — `/pro/doctrine` + `V2DoctrineAlignmentPanel`（2026-05-27）
 - [ ] **自動配分変更しない**ことを `docs/spec/system-design.md` §6 監視設計に明記した
 
 ### 13.5 検証
@@ -1357,7 +1358,7 @@ Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へ�
 - [ ] 設定画面のパラメータ変更が「プレビュー → 確定」の 2 段階ガードで動作
 - [ ] 一時調整 UI で期限なしを許容しない（コードレベルで強制）
 - [ ] 監視画面で `mvp_weekly` と auto-halt 状態が表示される
-- [ ] Storybook で各コンポーネントが個別表示可能
+- [x] Storybook で各コンポーネントが個別表示可能 — `@storybook/nextjs-vite` 10.4.1 + `ReasonLabelBadge` / `V2AutoHaltCard` / `ShrinkPhaseIndicator` stories（2026-05-27）
 - [ ] ESLint / Prettier / TypeScript すべて PASS
 
 #### Stage 3 (W14)

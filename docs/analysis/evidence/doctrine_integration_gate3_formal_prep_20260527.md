@@ -23,13 +23,13 @@ checklist §3.3 の Gate 3 通過条件について、**層 B 完了項目** vs 
 | 13  | 凍結: 調教タイム系 iii・iv 未着手           | B   | 確認     | —                   | **PASS** — [P8 prep](./doctrine_integration_P8_kickoff_prep_20260527.md)                       |
 | 14  | P17 Stage 2 Frontend 完了                   | B   | CI       | —                   | **PASS** — PR #4 マージ済                                                                      |
 | 15  | Gate 3 層 A 連続2週（加速）正式判定         | A   | weekly   | **w23 待ち**        | 未実行                                                                                         |
-| 16  | P8 / P11 **本番着手判定**                   | A   | Prod GO  | **P3 Prod GO 待ち** | 層 B readiness 完了 — [readiness](./doctrine_integration_P8_P11_layer_b_readiness_20260527.md) |
+| 16  | P8 / P11 **本番着手判定**                   | B   | 合議     | 層 A 正式待ち         | P3 Prod GO **充足済** — 層 B readiness 完了 — [readiness](./doctrine_integration_P8_P11_layer_b_readiness_20260527.md) · **着手判定合議待ち** |
 
 ## 層 A forward データが必要な項目
 
 - **層 A 週次**: W1–W2（2026w23–w24）連続2週 — `scripts/run_doctrine_layer_a_weekly.sh`
 - **Gate 3 合議**: 運用責任者 + モデル責任者 + 思想責任者
-- **P8 / P11 Prod 配線**: P3 Prod GO 後の threshold>0 有効化
+- **P8 / P11 Prod 配線**: P3 Prod GO **充足済** — threshold>0 は P5 / P8 / P11 **着手判定合議**後
 
 ## 層 B 完了サマリ（2026-05-27）
 

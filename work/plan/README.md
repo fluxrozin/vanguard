@@ -2,7 +2,7 @@
 
 本ディレクトリは [`work/materials/`](../materials/) 配下の Vanguard 思想書（Doctrine 全 5 巻 + 補巻 Vol.VI 資金編）を、現行 Vanguard システム（`docs/spec/` 正本仕様・`src/vanguard/` 実装・`frontend/` UI）へ段階的に統合するための計画文書群である。
 
-**直近の改訂（2026-05-27 実装監査追補）**: `src/vanguard/`・`configs/`・`frontend/`・`scripts/` を精査し、checklist §0.1「実装監査スナップショット」・roadmap §9.0「現在地」・plan §2.5.1 を同期した。**本番 prod TOML に doctrine 反映済みは P1（⅛ Kelly）のみ**。P3 KL filter / P6 race_type filter / P5 decision threshold / P4 Firm α は Shadow または既定 OFF。P17 は Stage 4 リリース済み・Stage 5 観察中（HTTP 監視 PASS、新 PRO 統計 1 週は w23 DB 待ち）。Gate 1–3 正式判定は層 A forward（w23+）待ち。
+**直近の改訂（2026-05-27 P3 Prod GO 追補）**: checklist §0.1・§4.17g・正本 prod TOML を同期。**本番 prod TOML に doctrine 反映済みは P1（⅛ Kelly）+ P3（kl_filter）**。P6 race_type filter / P5 decision threshold / P4 Firm α は Shadow または既定 OFF。P17 Stage 4 リリース済・Stage 5 観察中。Gate 1–3 **正式**判定は層 A forward（w23+）待ち。P5 / P8 / P11 **着手判定合議**は P3 Prod GO 充足済（G2-P3-4）。
 
 **前回改訂（2026-05-26 同日内追補・plan.md v2.6 / Doctrine Vol.III §07 / Vol.IV §07 拡張 / Vol.VI §06–§08 拡張 の同期統合）**: Doctrine 4 件の改訂を本書に同期した。**本期は実装非破壊**を維持し、新規実装が必要な要件は次クォーター四半期合議に持ち越す判断を採用した。
 

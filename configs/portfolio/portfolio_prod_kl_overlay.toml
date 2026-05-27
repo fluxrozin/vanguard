@@ -1,0 +1,7 @@
+# P3 Prod GO 参照: signed KL x Zone 6 マス filter
+# 本番反映先: artifacts/portfolio_opt/best_portfolio_config.toml
+#   ※ [milp_min_spend_jpy_by_bet_type] セクションより前（ルートレベル）に配置すること
+# Shadow 正本: configs/portfolio/budget_profile_5000_180000_shadow_kl.toml（同一 3 キー）
+kl_filter_enabled = true
+kl_theta_high = 0.10
+kl_gamma = 2.0

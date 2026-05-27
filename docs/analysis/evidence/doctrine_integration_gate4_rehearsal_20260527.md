@@ -64,7 +64,7 @@ Plan §4.7 / runbook §0.8.2 に基づく Gate 4 前 **層 B リハーサル**�
 ## ブロッカー（forward wait）
 
 1. **DB 出走未到達**: w23–w26 が 0 行 — `run_doctrine_layer_a_weekly.sh` 未実行
-2. **P5 Stage 3**: 本番 threshold>0 は P3 Prod GO + Gate 3 正式未通過
+2. **P5 Stage 3**: 本番 threshold>0 は P3 Prod GO **充足済** + **P5 合議** + Gate 3 正式未通過
 3. **P14**: EV 改善未達 — **案 A waiver 可決**（[minutes](./doctrine_integration_gate4_p14_council_minutes_20260527.md)・`independent` 維持）
 4. **P17 Stage 5**: 新 PRO 週次 JSON は forward 週到達後
 5. **新統計採用ゲート**: 次クォーター持ち越し（Plan §5.17.6.3）

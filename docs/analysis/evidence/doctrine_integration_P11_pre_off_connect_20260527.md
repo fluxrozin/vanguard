@@ -31,7 +31,7 @@ uv run task quality:backend
 ## 未完了（本番）
 
 - [x] `decision_train` feature_set 拡張（v0_2_pre_off / v0_2_race_meta_pre_off）— [pre_off batch](./doctrine_integration_P5_oof_pre_off_batch_20260527.md)
-- [ ] 本番 `decision_score_threshold > 0` 有効化（P3 Prod GO 後）
+- [ ] 本番 `decision_score_threshold > 0` 有効化 — P3 Prod GO **充足済**・**P5 合議待ち**
 
 ## 参照
 

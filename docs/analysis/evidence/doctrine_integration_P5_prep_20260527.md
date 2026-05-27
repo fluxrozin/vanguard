@@ -2,7 +2,7 @@
 
 ## 概要
 
-runbook §5 Phase 5.A（v0.2 列本書き出し）および Phase 5.B（v0.2 LightGBM 学習 hook）の **準備実装**を完了した。本番 Decision 配線（Stage 2 Shadow / Stage 3 本番）は **P3 Prod GO + Gate 3 合議後**とする。
+runbook §5 Phase 5.A（v0.2 列本書き出し）および Phase 5.B（v0.2 LightGBM 学習 hook）の **準備実装**を完了した。P3 Prod GO は **2026-05-27 充足済**。本番 Decision 配線（Stage 3 threshold>0）は **P5 本番着手判定合議 + Gate 3 正式**後とする。
 
 ## 実装内容
 
@@ -45,11 +45,11 @@ uv run python scripts/train_decision_lgbm.py \
 | `test_decision_dataset_v0_2.py` | **PASS**（4 tests）                                                                         |
 | w10 parquet 書き出し            | **PASS** — 666 rows × 25 cols                                                               |
 | v0_2 LightGBM hook              | **single_class**（週次 CSV に `win_payout` 教師なし — OOF 学習は profitability run 連結後） |
-| P3 Prod GO                      | **未達** — portfolio Shadow TOML 接続は deferred                                            |
+| P3 Prod GO                      | **充足済**（2026-05-27）— [prod go](./doctrine_integration_P3_prod_go_20260527.md)          |
 
 ## ブロッカー / 依存
 
-- **P3 Prod GO**: 本番 `decision_score_threshold > 0` は Prod GO 後（Shadow replay は [stage2 sweep](./doctrine_integration_P5_stage2_shadow_sweep_20260527.md) で **16/16 OK**）
+- **P3 Prod GO**: **充足済**（2026-05-27）。本番 `decision_score_threshold > 0` は **P5 本番着手判定合議**待ち（Shadow replay は [stage2 sweep](./doctrine_integration_P5_stage2_shadow_sweep_20260527.md) で **16/16 OK**）
 
 ## 次アクション
 

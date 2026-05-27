@@ -489,7 +489,7 @@ bankroll 更新: `operations-guide.md` §4.3.1。本番 TOML: `configs/portfolio
 ### 10.3 signed KL × Zone 6 マス（P3）
 
 - `signed_kl(p_pred, p_implied)`・`kl_zone_multiplier(zone, skl)`（`theta_high=0.10`, `gamma=2.0` 据置）
-- `kl_filter_enabled=False` 既定。Layer1 禁止: `signed_kl`・`kl_zone_multiplier`・`implied_prob_normalized`
+- **本番**: `kl_filter_enabled=true`（`best_portfolio_config.toml` — [P3 prod go](../../docs/analysis/evidence/doctrine_integration_P3_prod_go_20260527.md) 2026-05-27）。コード既定は `False`（Merge GO 後方互換）。Layer1 禁止: `signed_kl`・`kl_zone_multiplier`・`implied_prob_normalized`
 - EV 調整: `ev_adj *= kl_zone_multiplier`（0 マスは NO_BET）
 
 ### 10.4 doctrine_penalty（P4）

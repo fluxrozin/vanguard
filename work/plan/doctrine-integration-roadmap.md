@@ -496,13 +496,13 @@ W0（2026-05-25 キックオフ）から **実装・層 B は計画どおり先�
 | 領域               | 状態                                                                                  | 根拠                                                                                               |
 | ------------------ | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | **層 B 実装**      | P2/P3/P6/P10/P12/P13 Merge GO 済。P4 Firm bounded・P9 Phase 1–2・P5 v0.2 準備完了     | checklist §0.1 / §2                                                                                |
-| **本番 prod**      | **P1 ⅛ Kelly のみ** ON。KL / zone / race_type / decision / Firm α は OFF または未記載 | `configs/portfolio/budget_profile_5000_180000.toml`                                                |
+| **本番 prod**      | **P1 ⅛ Kelly + P3 kl_filter** ON。race_type / decision threshold / Firm α は OFF または未記載 | `budget_profile_5000_180000.toml` + `best_portfolio_config.toml` — [P3 prod go](../../docs/analysis/evidence/doctrine_integration_P3_prod_go_20260527.md) |
 | **P17**            | Stage 4 リリース済（PR #6）。Stage 5: HTTP 410/200 PASS、新 PRO 統計 1 週は w23 待ち  | [Stage5 monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md) |
-| **Gate 正式**      | Gate 1–3 **延期**（`w1_ready: false`）。2026-05-27 部分合議 4 件可決                  | [Gate2 prep](../../docs/analysis/evidence/doctrine_integration_gate2_formal_prep_20260527.md)      |
+| **Gate 正式**      | Gate 1–3 **延期**（`w1_ready: false`）。2026-05-27 部分合議 **P3 Prod GO 含む** | [Gate2 prep](../../docs/analysis/evidence/doctrine_integration_gate2_formal_prep_20260527.md) / [P3 prod go](../../docs/analysis/evidence/doctrine_integration_P3_prod_go_20260527.md) |
 | **未着手**         | P8 / P11 / P14                                                                        | コードなし                                                                                         |
 | **加速カレンダー** | A1=2026-06-01 起算。DB 到達前に層 B で消化可能な作業を継続                            | §3A                                                                                                |
 
-**次のクリティカルパス**: (1) w23 DB 到達 → `run_doctrine_layer_a_weekly.sh` → Gate 1 セッション B (2) P10 残 5 列 SHAP ablation (3) P5 全 OOF batch (4) P17 Stage 5 統計 1 週蓄積
+**次のクリティカルパス**: (1) w23 DB 到達 → `run_doctrine_layer_a_weekly.sh` → Gate 1 セッション B (2) **P5 / P8 / P11 着手判定合議**（P3 Prod GO 充足済） (3) P17 Stage 5 統計 1 週蓄積
 
 ### 9.1 週次進捗会議
 

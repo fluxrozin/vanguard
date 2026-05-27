@@ -134,7 +134,8 @@ per-horse Layer1 とは独立した **レース単位**予測層である。`pac
 1. 設定: `configs/backtest/*.toml`
 2. 実行成果物: `run_meta.json`, `predictions.csv`, `progress.json`
 3. 監査成果物: `mvp_weekly/*.json`, 比較レポート
-4. **（任意・研究 / Decision R&D）** `predictions.csv` へ Walk-Forward 直後の **export 専用列**（Layer1 学習用 `get_feature_columns` には**含めない**）を**同一ファイル**に同梱しうる。第 1 号の例: `race_entries.odds_anomaly` 由来の `db_pre_race_odds` / `db_minutes_before_snapshot` / `db_odds_snapshot_key`（TOML `bundle_db_pre_race_odds_in_predictions`）。**境界**・ラベル **(A)〜(F)**: [`docs/analysis/evidence/layer1_predictions_db_columns_bundle_outline_20260424.md`](../analysis/evidence/layer1_predictions_db_columns_bundle_outline_20260424.md)、メタ同梱は別ゲート（`meta_market_column_boundary_20260423.md`）。
+4. **PRO / PLAY 2 vessel 器分離（P17）**: 採用ゲート・forward 正本は PRO のみ（`mvp_weekly/`・`bankroll_log.jsonl`・`var/predictions/`）。PLAY は `var/play_mode/{session_id}/` に隔離し本格統計へ混入させない。詳細は §7.3・[`webui-guide.md`](webui-guide.md) §9.2。
+5. **（任意・研究 / Decision R&D）** `predictions.csv` へ Walk-Forward 直後の **export 専用列**（Layer1 学習用 `get_feature_columns` には**含めない**）を**同一ファイル**に同梱しうる。第 1 号の例: `race_entries.odds_anomaly` 由来の `db_pre_race_odds` / `db_minutes_before_snapshot` / `db_odds_snapshot_key`（TOML `bundle_db_pre_race_odds_in_predictions`）。**境界**・ラベル **(A)〜(F)**: [`docs/analysis/evidence/layer1_predictions_db_columns_bundle_outline_20260424.md`](../analysis/evidence/layer1_predictions_db_columns_bundle_outline_20260424.md)、メタ同梱は別ゲート（`meta_market_column_boundary_20260423.md`）。
 
 ### 5.2 推論契約
 

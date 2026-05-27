@@ -84,6 +84,10 @@ milp_min_spend_mode = "hard"
 milp_on_hard_infeasible_try_soft = true
 milp_min_spend_soft_penalty_per_yen = 0.0001
 milp_cbc_time_limit_sec = 5.0
+# P3 Prod GO: signed KL x Zone 6 マス filter（合議 2026-05-27 G2-P3-1 可決）
+kl_filter_enabled = true
+kl_theta_high = 0.10
+kl_gamma = 2.0
 [milp_min_spend_jpy_by_bet_type]
 # L2c 試行 (2026-04-26): 主軸第4(wide) と母数軸(show) にのみ小下限。合議で調整可
 win = 0
