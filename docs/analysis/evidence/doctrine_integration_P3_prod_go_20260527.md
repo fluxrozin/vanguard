@@ -6,20 +6,20 @@ Gate 2 / P3 Prod GO 合議（[議事録](./doctrine_integration_gate2_p3_council
 
 ## 合議
 
-| 項目    | 内容                                                                                                      |
-| ------- | --------------------------------------------------------------------------------------------------------- |
-| 決議 ID | G2-P3-1（Prod GO）/ G2-P3-2〜3（forward waiver）/ G2-P3-4（着手判定解禁）                                 |
-| 三者    | 運用・モデル・思想 — すべて承認                                                                           |
-| 前提    | 層 B 中期 w10–w13 Shadow 4/4 PASS — [P3 shadow 4w](./doctrine_integration_P3_shadow_4w_20260527.md)      |
-| パック  | [P3 prod go council pack](./doctrine_integration_P3_prod_go_council_pack_20260527.md)                     |
+| 項目    | 内容                                                                                                |
+| ------- | --------------------------------------------------------------------------------------------------- |
+| 決議 ID | G2-P3-1（Prod GO）/ G2-P3-2〜3（forward waiver）/ G2-P3-4（着手判定解禁）                           |
+| 三者    | 運用・モデル・思想 — すべて承認                                                                     |
+| 前提    | 層 B 中期 w10–w13 Shadow 4/4 PASS — [P3 shadow 4w](./doctrine_integration_P3_shadow_4w_20260527.md) |
+| パック  | [P3 prod go council pack](./doctrine_integration_P3_prod_go_council_pack_20260527.md)               |
 
 ## 設定変更
 
-| キー                 | 変更前           | 変更後   |
-| -------------------- | ---------------- | -------- |
-| `kl_filter_enabled`  | `false`（既定）  | `true`   |
-| `kl_theta_high`      | `0.10`（既定）   | `0.10`   |
-| `kl_gamma`           | `2.0`（既定）    | `2.0`    |
+| キー                | 変更前          | 変更後 |
+| ------------------- | --------------- | ------ |
+| `kl_filter_enabled` | `false`（既定） | `true` |
+| `kl_theta_high`     | `0.10`（既定）  | `0.10` |
+| `kl_gamma`          | `2.0`（既定）   | `2.0`  |
 
 **正本**: `artifacts/portfolio_opt/best_portfolio_config.toml`  
 **参照 overlay**: `configs/portfolio/portfolio_prod_kl_overlay.toml`  
@@ -27,12 +27,12 @@ Gate 2 / P3 Prod GO 合議（[議事録](./doctrine_integration_gate2_p3_council
 
 ## 層 B 根拠（再掲）
 
-| 指標              | 値                                              |
-| ----------------- | ----------------------------------------------- |
-| mid4 n_bets       | prod 305 → P3 291（−14、4.6%）                  |
-| Cell C- skip      | w10/w12/w13 で観測                             |
-| 計算時間比        | 1.02×（≤1.3× PASS）                             |
-| Cell B+ ROI delta | 平均 +0.0029（層 B 参考）                       |
+| 指標              | 値                             |
+| ----------------- | ------------------------------ |
+| mid4 n_bets       | prod 305 → P3 291（−14、4.6%） |
+| Cell C- skip      | w10/w12/w13 で観測             |
+| 計算時間比        | 1.02×（≤1.3× PASS）            |
+| Cell B+ ROI delta | 平均 +0.0029（層 B 参考）      |
 
 ## 未了（forward 監視）
 

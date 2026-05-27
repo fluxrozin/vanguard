@@ -6,19 +6,19 @@ Next.js 16 + Tailwind v4 環境向けに Storybook 10.4.1（`@storybook/nextjs-v
 
 ## 構成
 
-| 項目 | 内容 |
-| ---- | ---- |
-| 設定 | `frontend/.storybook/main.ts` · `preview.ts` |
-| 依存 | `storybook@10.4.1` · `@storybook/nextjs-vite@10.4.1` · `@storybook/addon-a11y` |
-| ESLint | `eslint-plugin-storybook` flat recommended |
-| taskipy | `web:storybook` · `web:storybook:build` |
+| 項目    | 内容                                                                           |
+| ------- | ------------------------------------------------------------------------------ |
+| 設定    | `frontend/.storybook/main.ts` · `preview.ts`                                   |
+| 依存    | `storybook@10.4.1` · `@storybook/nextjs-vite@10.4.1` · `@storybook/addon-a11y` |
+| ESLint  | `eslint-plugin-storybook` flat recommended                                     |
+| taskipy | `web:storybook` · `web:storybook:build`                                        |
 
 ## Stories
 
-| コンポーネント | ファイル |
-| -------------- | -------- |
-| `ReasonLabelBadge` | `reason-label-badge.stories.tsx` |
-| `V2AutoHaltCard` | `v2-auto-halt-card.stories.tsx` |
+| コンポーネント         | ファイル                             |
+| ---------------------- | ------------------------------------ |
+| `ReasonLabelBadge`     | `reason-label-badge.stories.tsx`     |
+| `V2AutoHaltCard`       | `v2-auto-halt-card.stories.tsx`      |
 | `ShrinkPhaseIndicator` | `shrink-phase-indicator.stories.tsx` |
 
 ## 起動
