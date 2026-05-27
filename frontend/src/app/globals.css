@@ -19,6 +19,15 @@
   --color-vg-play-accent: var(--vg-play-accent);
   --color-vg-play-subtle-bg: var(--vg-play-subtle-bg);
   --color-vg-play-on-primary: var(--vg-play-on-primary);
+  --color-vg-success-bg: var(--vg-success-bg);
+  --color-vg-success-fg: var(--vg-success-fg);
+  --color-vg-success-border: var(--vg-success-border);
+  --color-vg-warning-bg: var(--vg-warning-bg);
+  --color-vg-warning-fg: var(--vg-warning-fg);
+  --color-vg-warning-border: var(--vg-warning-border);
+  --color-vg-destructive-bg: var(--vg-destructive-bg);
+  --color-vg-destructive-fg: var(--vg-destructive-fg);
+  --color-vg-destructive-border: var(--vg-destructive-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -72,6 +81,16 @@
   --vg-play-accent: #c2410c;
   --vg-play-subtle-bg: #fff7ed;
   --vg-play-on-primary: #171717;
+  /* ステート色（§9.8.8.2 success / warning / destructive 相当） */
+  --vg-success-bg: #ecfdf5;
+  --vg-success-fg: #065f46;
+  --vg-success-border: #a7f3d0;
+  --vg-warning-bg: #fffbeb;
+  --vg-warning-fg: #78350f;
+  --vg-warning-border: #fcd34d;
+  --vg-destructive-bg: #fff1f2;
+  --vg-destructive-fg: #9f1239;
+  --vg-destructive-border: #fda4af;
   /* V2LayoutShell ヘッダ実測までの fallback（ResizeObserver で上書き） */
   --v2-site-header-height: 7rem;
   --background: oklch(1 0 0);

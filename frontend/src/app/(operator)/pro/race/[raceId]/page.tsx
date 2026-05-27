@@ -196,6 +196,8 @@ function V2ProRaceDetailContent() {
               adoptError: adoptPredictionError,
             }}
             prediction={prediction}
+            race={race}
+            vessel="pro"
             predictionQueryLoading={predictionQueryLoading}
           />
 

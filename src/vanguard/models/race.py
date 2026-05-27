@@ -139,9 +139,17 @@ class RaceDetail(BaseModel):
     course_name: str
     track_type: str
     distance: int
+    course_label: str = Field(
+        default="",
+        description="コース回り・幅の表示用。例 (右 B)、(左)、(直)。未取得時は空文字",
+    )
     track_condition: str
     weather: str
     grade: str = ""
+    condition_line: str = Field(
+        default="",
+        description="競走条件の表示行。例 サラ系3歳 オープン (国際) 牝(指) 馬齢。未取得時は空文字",
+    )
     starter_count: int
     data_division: str | None = Field(
         default=None,

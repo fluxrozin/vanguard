@@ -5,8 +5,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   formatRaceDisplayName,
+  formatRaceStickyHeaderConditionLine,
   formatRaceStickyHeaderMetaBase,
-  formatRaceStickyHeaderMetaTail,
+  formatRaceStickyHeaderRaceSubtitle,
   gradeColors,
 } from "@/lib/format-utils";
 import type { RaceDetail, RaceSummary } from "@/lib/types";
@@ -28,8 +29,8 @@ interface V2RaceStickyHeaderProps {
 /**
  * レース詳細のスクロール追従ヘッダ（2 行）。
  *
- * 1 行目: 日時 + 開催表記 +（md 以上）天候 / 馬場 / 頭数
- * 2 行目: R バッジ + レース名 + グレード badge + 前後レースリンク（右詰め）
+ * 1 行目: 日時 + 開催表記 +（md 以上）条件行（クラス・年齢・牝限定等）
+ * 2 行目: R バッジ + レース名（2 段: 名称 + 芝/ダ・距離・コース・頭数・天候・馬場）+ グレード + 前後レース
  */
 export function V2RaceStickyHeader({
   race,
@@ -43,7 +44,11 @@ export function V2RaceStickyHeader({
 }: V2RaceStickyHeaderProps) {
   const isPlay = vessel === "play";
   const metaBase = formatRaceStickyHeaderMetaBase(race);
-  const metaTail = formatRaceStickyHeaderMetaTail(race);
+  const conditionLine = formatRaceStickyHeaderConditionLine(race);
+  const raceSubtitle = formatRaceStickyHeaderRaceSubtitle(race);
+  const metaAriaLabel = conditionLine
+    ? `${metaBase}\u3000${conditionLine}`
+    : metaBase;
   const gradeLabel = race.grade?.trim() ?? "";
 
   return (
@@ -57,12 +62,15 @@ export function V2RaceStickyHeader({
       <div className="space-y-2 px-4 py-3 md:px-0">
         <p
           className="text-muted-foreground truncate text-sm md:overflow-visible md:whitespace-normal"
-          aria-label={`${metaBase}${metaTail}`}
+          aria-label={metaAriaLabel}
         >
           <span className="font-numeric tabular-nums">{metaBase}</span>
-          <span className="font-numeric hidden tabular-nums md:inline">
-            {metaTail}
-          </span>
+          {conditionLine ? (
+            <span className="hidden md:inline">
+              {"\u3000"}
+              {conditionLine}
+            </span>
+          ) : null}
         </p>
 
         <div className="flex min-w-0 items-center gap-3">
@@ -74,20 +82,28 @@ export function V2RaceStickyHeader({
             label={race.race_number}
             className="h-10 w-12 text-xl"
           />
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            <h1 className="min-w-0 truncate text-lg font-semibold">
-              {formatRaceDisplayName(race)}
-            </h1>
-            {gradeLabel ? (
-              <Badge
-                className={cn(
-                  "shrink-0",
-                  gradeColors[gradeLabel] ?? "bg-gray-500 text-white",
-                )}
-              >
-                {gradeLabel}
-              </Badge>
-            ) : null}
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <div className="flex min-w-0 items-center gap-2">
+              <h1 className="min-w-0 truncate text-lg font-semibold">
+                {formatRaceDisplayName(race)}
+              </h1>
+              {gradeLabel ? (
+                <Badge
+                  className={cn(
+                    "shrink-0",
+                    gradeColors[gradeLabel] ?? "bg-gray-500 text-white",
+                  )}
+                >
+                  {gradeLabel}
+                </Badge>
+              ) : null}
+            </div>
+            <p
+              className="text-muted-foreground font-numeric truncate text-xs tabular-nums"
+              aria-label={raceSubtitle}
+            >
+              {raceSubtitle}
+            </p>
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-1.5">
             <Button

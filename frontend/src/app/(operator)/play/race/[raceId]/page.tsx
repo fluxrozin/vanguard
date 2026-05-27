@@ -198,6 +198,8 @@ function V2PlayRaceDetailContent() {
               onDeleteAll: deleteAllSnapshots,
             }}
             prediction={prediction}
+            race={race}
+            vessel="play"
             predictionQueryLoading={predictionQueryLoading}
             playPurchase={
               showPurchasePanel && playSessionId

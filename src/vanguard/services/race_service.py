@@ -28,6 +28,7 @@ from vanguard.repositories.race_repository import (
     fetch_race_info,
     fetch_races_by_date,
 )
+from vanguard.services.race_condition_label import build_race_condition_line
 
 logger = structlog.get_logger()
 _RACE_DATES_CACHE_TTL_SEC = 300.0
@@ -81,6 +82,53 @@ def _format_weight_diff(weight_diff: int | None, sign: str | None) -> str:
 def _resolve_track_type(track_cd: str) -> str:
     """track_cd から芝/ダを判定する."""
     return TRACK_TYPES.get(track_cd, "芝" if int(track_cd) < 50 else "ダ")
+
+
+_TRACK_ROTATION_RIGHT = frozenset({17, 18, 19, 20, 21, 22, 24, 26, 28})
+_TRACK_ROTATION_LEFT = frozenset({11, 12, 13, 14, 15, 16, 23, 25, 27, 53})
+_TRACK_ROTATION_STRAIGHT = frozenset({10, 29})
+
+
+def _resolve_track_rotation(track_cd: str) -> str:
+    """track_cd から回り(左/右/直)を返す。判定不能時は空文字."""
+    raw = (track_cd or "").strip()
+    if not raw:
+        return ""
+    try:
+        code = int(raw)
+    except ValueError:
+        return ""
+    if code in _TRACK_ROTATION_STRAIGHT:
+        return "直"
+    if code in _TRACK_ROTATION_RIGHT:
+        return "右"
+    if code in _TRACK_ROTATION_LEFT:
+        return "左"
+    return ""
+
+
+def _resolve_course_width(course_type_cd: str | None) -> str:
+    """course_type_cd からコース幅 A-E を返す."""
+    raw = (course_type_cd or "").strip()
+    if not raw:
+        return ""
+    letter = raw[0].upper()
+    if letter in "ABCDE":
+        return letter
+    return ""
+
+
+def _build_course_label(track_cd: str, course_type_cd: str | None) -> str:
+    """UI 表示用のコース括弧表記を組み立てる。例 (右 B)、(左)、(直)."""
+    rotation = _resolve_track_rotation(track_cd)
+    width = _resolve_course_width(course_type_cd)
+    if not rotation and not width:
+        return ""
+    if rotation and width:
+        return f"({rotation} {width})"
+    if rotation:
+        return f"({rotation})"
+    return f"({width})"
 
 
 def _build_race_name(
@@ -220,9 +268,17 @@ def get_race_detail(race_id: str) -> RaceDetail | None:
         course_name=COURSE_NAMES.get(info["course_cd"], info["course_cd"]),
         track_type=_resolve_track_type(info["track_cd"]),
         distance=info["distance"],
+        course_label=_build_course_label(info["track_cd"], info.get("course_type_cd")),
         track_condition=TRACK_CONDITION_NAMES.get(info.get("track_condition_cd") or "", "不明"),
         weather=WEATHER_NAMES.get(info.get("weather_cd") or "", "不明"),
         grade=GRADE_NAMES.get(info.get("grade_cd") or "", ""),
+        condition_line=build_race_condition_line(
+            race_type_cd=info.get("race_type_cd"),
+            qualification_cd=info.get("qualification_cd"),
+            weight_class_cd=info.get("weight_class_cd"),
+            eligibility_codes=info.get("eligibility_codes"),
+            eligibility_name=info.get("eligibility_name"),
+        ),
         starter_count=info.get("starter_count") or 0,
         data_division=info.get("data_division"),
         entries=entries,

@@ -3,7 +3,7 @@
 import type { ComponentProps } from "react";
 import { PredictionTimelinePanel } from "@/components/v2/prediction-timeline-panel";
 import { V2PredictionResult } from "@/components/v2/v2-prediction-result";
-import type { LatestPredictionResponse } from "@/lib/types";
+import type { LatestPredictionResponse, RaceDetail } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type PredictionTimelinePanelProps = ComponentProps<
@@ -14,6 +14,8 @@ interface V2PredictionResultPanelProps {
   snapshotsLoading: boolean;
   timeline: PredictionTimelinePanelProps;
   prediction: LatestPredictionResponse | null;
+  race?: RaceDetail | null;
+  vessel?: "pro" | "play";
   predictionQueryLoading?: boolean;
   playPurchase?: ComponentProps<typeof V2PredictionResult>["playPurchase"];
 }
@@ -23,6 +25,8 @@ export function V2PredictionResultPanel({
   snapshotsLoading,
   timeline,
   prediction,
+  race = null,
+  vessel = "pro",
   predictionQueryLoading = false,
   playPurchase,
 }: V2PredictionResultPanelProps) {
@@ -56,6 +60,8 @@ export function V2PredictionResultPanel({
         >
           <V2PredictionResult
             prediction={prediction}
+            race={race}
+            vessel={vessel}
             playPurchase={playPurchase}
           />
         </div>

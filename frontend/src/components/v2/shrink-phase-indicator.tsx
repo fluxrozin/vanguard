@@ -1,6 +1,7 @@
 import { AlertCircle, Pause, Play } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { VG_STATE_BADGE } from "@/lib/vg-state-badge";
 import { cn } from "@/lib/utils";
 import {
   resolveShrinkPhaseLabel,
@@ -28,12 +29,9 @@ function deriveShrinkPhase(
 }
 
 const PHASE_CLASS: Record<ShrinkPhase, string> = {
-  // success トークン (emerald-600 系)
-  normal: "bg-emerald-50 text-emerald-800 border-emerald-200",
-  // warning トークン (amber-500 系)
-  shrink: "bg-amber-50 text-amber-900 border-amber-300",
-  // destructive トークン (rose-600 系)
-  halt: "bg-rose-50 text-rose-800 border-rose-300",
+  normal: VG_STATE_BADGE.success,
+  shrink: VG_STATE_BADGE.warning,
+  halt: VG_STATE_BADGE.destructive,
 };
 
 const PHASE_ICON: Record<ShrinkPhase, typeof Pause> = {

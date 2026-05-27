@@ -64,10 +64,16 @@ class RaceInfoRow(TypedDict):
     start_time: str
     course_cd: str
     track_cd: str
+    course_type_cd: str | None
     distance: int
     track_condition_cd: str
     weather_cd: str
     grade_cd: str | None
+    race_type_cd: str | None
+    qualification_cd: str | None
+    weight_class_cd: str | None
+    eligibility_codes: list[str] | None
+    eligibility_name: str | None
     starter_count: int
     data_division: str | None
     round_number: int | None
@@ -187,10 +193,16 @@ SELECT
     r.day_number,
     r.course_cd,
     r.track_cd,
+    r.course_type_cd,
     r.distance,
     COALESCE(r.track_condition_cd, '0') AS track_condition_cd,
     r.weather_cd,
     r.grade_cd,
+    r.race_type_cd,
+    r.qualification_cd,
+    r.weight_class_cd,
+    r.eligibility_codes,
+    r.eligibility_name,
     COALESCE(
         NULLIF(r.starter_count, 0),
         (

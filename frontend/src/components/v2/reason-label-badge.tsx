@@ -8,6 +8,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { resolveNoBetReasonLabel } from "@/constants/no-bet-labels";
+import { VG_STATE_BADGE } from "@/lib/vg-state-badge";
 import { cn } from "@/lib/utils";
 
 /**
@@ -41,8 +42,8 @@ interface ReasonLabelBadgeProps {
 
 const VARIANT_CLASS: Partial<Record<ReasonLabelVariant, string>> = {
   no_bet: "bg-neutral-100 text-neutral-700 border-neutral-200",
-  evidence: "bg-emerald-50 text-emerald-800 border-emerald-200",
-  warning: "bg-amber-50 text-amber-900 border-amber-200",
+  evidence: VG_STATE_BADGE.success,
+  warning: VG_STATE_BADGE.warning,
 };
 
 const SHADCN_VARIANTS = new Set([

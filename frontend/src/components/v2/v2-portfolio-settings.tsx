@@ -176,7 +176,7 @@ function PreviewMandatoryItems({
       {preview.mutation_kind === "bankroll_adjustment" && (
         <div className="rounded-md border p-3">
           <p className="font-medium">総資金</p>
-          <p className="text-muted-foreground mt-1 tabular-nums">
+          <p className="text-muted-foreground font-numeric mt-1 text-3xl tabular-nums">
             {formatYenPlain(preview.kelly_bankroll_before_jpy)} →{" "}
             {formatYenPlain(preview.kelly_bankroll_after_jpy)}（
             {formatYen(kellyDelta)}）
@@ -186,7 +186,7 @@ function PreviewMandatoryItems({
 
       <div className="rounded-md border p-3">
         <p className="font-medium">{maxBetChange.title}</p>
-        <p className="text-muted-foreground mt-1 tabular-nums">
+        <p className="text-muted-foreground font-numeric mt-1 text-3xl tabular-nums">
           {maxBetChange.body}
         </p>
       </div>
@@ -201,7 +201,7 @@ function PreviewMandatoryItems({
           )}
         </div>
         {avgBet.hasData ? (
-          <p className="text-muted-foreground mt-1 tabular-nums">
+          <p className="text-muted-foreground font-numeric mt-1 text-3xl tabular-nums">
             {avgBet.beforeLabel} → {avgBet.afterLabel}
           </p>
         ) : (

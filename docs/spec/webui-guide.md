@@ -68,6 +68,12 @@ P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で
 
 **2026-05-27 追記**: 出馬表「予想」列の EV 印 API（`entry_marks` / `mark_basis: pre_budget_ev_win`）およびフロント `entry_marks` 優先表示を実装完了。§9.10.3 を実装済に更新。旧スナップショットは §9.10.2 フォールバックを維持。
 
+**2026-05-28 追記**: §9.8.9 — PAT パネル・予測履歴 UI・P1 ステートトークン統一を実装。`/pro/predictions` 独立ページ（P2）を追加。
+
+**2026-05-28 追記**: [P17 UI 合議](../analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md) — Stage 3b フォローアップ完了可決。§10 #19 本実装延期・#20 本期構想のみ・#21 整合案 C 正式可決。
+
+**2026-05-28 追記**: §9.8.9 — **WIN5 バッジは非採用**（netkeiba 参考の馬券種バッジは仕様に含めない）。**`/pro/races` 一覧はテーブル + edge-to-edge の現行 `V2RaceList` を正**とし、PC 2 列カードグリッドは採用しない。§9.8.9.6。
+
 ## 2. 画面構成
 
 ### 2.1 基本画面
@@ -761,12 +767,13 @@ v3 UI からは **`standard` / `gamble` を直接選ばない**（legacy API・�
 
 #### 9.4.5.2 戦術プリセット doctrine 整合（v2.6 同期・Vol.III §07）
 
-| Doctrine 要素                 | v3 実装                                                                | 整合性                   |
-| ----------------------------- | ---------------------------------------------------------------------- | ------------------------ |
-| 4 不変要素（EV/¼Kelly/GR/L1） | プリセットは ② 賭け金層のみ。EV・Kelly・ガードレール・Layer1 は不変    | **整合**                 |
-| PLAY × プリセット直交性       | PLAY は `play_race_stance` のみ。`pro_race_tactic` 禁止（§9.4.6）      | **構造的に整合**         |
-| 心理吸収 (b)(c)               | 最大連敗開示・裁量枠隔離は次クォーター（Plan §10 #19–#20）             | **本期非着手**           |
-| 的中率文脈 (a)                | PRO ホーム `V2HitRateContextCard` が `hit_rate_context.verdict` を表示 | **整合**（Plan §5.13.4） |
+| Doctrine 要素                 | v3 実装                                                                                                                                                                            | 整合性                   |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| 4 不変要素（EV/¼Kelly/GR/L1） | プリセットは ② 賭け金層のみ。EV・Kelly・ガードレール・Layer1 は不変                                                                                                                | **整合**                 |
+| PLAY × プリセット直交性       | PLAY は `play_race_stance` のみ。`pro_race_tactic` 禁止（§9.4.6）                                                                                                                  | **構造的に整合**         |
+| 心理吸収 (b)                  | 最大連敗開示 UI は **本実装延期**（2026-09 GO/NO-GO）。Stage 5 後 BT 暫定テーブル準備 — [UI minutes](../analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md) | **準備中**               |
+| 心理吸収 (c)                  | 裁量枠隔離は本期構想のみ。OVERRIDE_LOSS 記録継続（Plan §10 #20）                                                                                                                   | **本期非着手**           |
+| 的中率文脈 (a)                | PRO ホーム `V2HitRateContextCard` が `hit_rate_context.verdict` を表示                                                                                                             | **整合**（Plan §5.13.4） |
 
 正本: `methodology-and-metrics.md` §3.5（期待レンジ表）・`doctrine_alignment.py`。
 
@@ -1067,27 +1074,27 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定 — [evidenc
 | `RaceNumberBadge` （新規） | `vessel: "pro" \| "play"` で背景色切替（PRO=ネイビー / PLAY=コーラル）。`aria-label="第N R"` 必須                                                                                                                                                                                     | **P0**    |
 | `RaceCardTable`            | **edge-to-edge** + 列: **枠** / **馬番** / 馬名+性齢/騎手/斤量 2 段 / **予想**（§9.10.3 正本、§9.10.2 フォールバック）/ オッズ / 馬体重 / 着順。一覧 R バッジは `md` サイズ（`RaceNumberBadge`）。1 人気行は枠色セル維持 + 他列 `bg-sky-50`、最低オッズ `text-rose-600 font-semibold` | **P0** ✅ |
 | `V2RaceList`               | レース一覧行 **全体クリック**で出馬表へ（`colSpan` + 内部 `Link`）。運用状態アイコン列含む                                                                                                                                                                                            | **P0** ✅ |
-| `PatInstructionPanel`      | **モバイル時 edge-to-edge + `border-b`**、PC 時 `rounded-lg shadow-sm`。compact 文字は `font-mono tabular-nums`                                                                                                                                                                       | **P0**    |
-| `PredictionTimelinePanel`  | **モバイル時 edge-to-edge** で履歴チップ並べ、PC 時カード内縦リスト。`is_adopted` 行を `success-bg` 強調                                                                                                                                                                              | **P0**    |
+| `PatInstructionPanel`      | **モバイル時 edge-to-edge + `border-b`**、PC 時 `rounded-lg shadow-sm`。compact 文字は `font-mono tabular-nums`                                                                                                                                                                       | **P0** ✅ |
+| `PredictionTimelinePanel`  | **モバイル時 edge-to-edge** で履歴チップ並べ、PC 時カード内縦リスト。`is_adopted` 行を `success-bg` 強調                                                                                                                                                                              | **P0** ✅ |
 | `V2Nav` ヘッダ             | ヘッダ帯背景を **vessel 色**（PRO=`bg-blue-900` + `text-white` / **PLAY=`bg-orange-500` + `text-neutral-900`**（黒文字必須・§9.8.8.1））。モバイル時 `sticky top-0`                                                                                                                   | **P0**    |
 | `V2LayoutShell`            | §9.8.8.5 edge-to-edge。**`(legacy)` route group 分離** + モバイル `px-0`、PC `max-w-screen-xl mx-auto px-8`                                                                                                                                                                           | **P0** ✅ |
-| `V2RaceDetailLayout`       | レースヘッダカードをモード色 + 大型 R バッジ + GI/WIN5 小バッジ並びに。モバイル時はカードを edge-to-edge シートに切り替え                                                                                                                                                             | **P0**    |
+| `V2RaceDetailLayout`       | §9.8.6 の 2 カラム配置 + `V2RaceStickyHeader`（大型 R バッジ・グレード badge。**WIN5 バッジは非採用** §9.8.9.6）                                                                                                                                                                      | **P0** ✅ |
 | `Button` (shadcn 拡張)     | `variant: "pro" \| "play"` を追加                                                                                                                                                                                                                                                     | **P0**    |
 | `Card` (shadcn 拡張)       | `variant: "edge"`（モバイル edge-to-edge 用 — `rounded-none shadow-none border-0 border-b border-neutral-200`）を追加                                                                                                                                                                 | **P1**    |
-| `ShrinkPhaseIndicator`     | `phase: "normal" \| "shrink" \| "halt"` で `success` / `warning` / `destructive` を適用。数値非表示（§9.3）                                                                                                                                                                           | **P1**    |
-| `ReasonLabelBadge`         | 独自 `variant` 整備（`no_bet` / `evidence` / `warning`）                                                                                                                                                                                                                              | **P1**    |
-| `PredictionSourceAudit`    | Badge アクセント色を vessel ごとに切替                                                                                                                                                                                                                                                | **P1**    |
+| `ShrinkPhaseIndicator`     | `phase: "normal" \| "shrink" \| "halt"` で `success` / `warning` / `destructive` を適用。数値非表示（§9.3）                                                                                                                                                                           | **P1** ✅ |
+| `ReasonLabelBadge`         | 独自 `variant` 整備（`no_bet` / `evidence` / `warning`）                                                                                                                                                                                                                              | **P1** ✅ |
+| `PredictionSourceAudit`    | Badge アクセント色を vessel ごとに切替                                                                                                                                                                                                                                                | **P1** ✅ |
 | アイコン barrel export     | `frontend/src/components/icons/index.ts`（新規）                                                                                                                                                                                                                                      | **P2**    |
 
 ##### 9.8.9.2 PRO 画面群（PR ③ スコープ・抜粋）
 
-| ルート                           | リフレッシュ後の目標（サマリ）                                                                                                                        | 優先度    |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| `/v2/pro` ダッシュボード         | **3 列パステル KPI グリッド**（PC）+ shrink/halt に warning/destructive トークン + 週次 KPI `text-3xl tabular-nums`。モバイル時は edge-to-edge 縦積み | **P0**    |
-| `/v2/pro/races` 一覧             | **モバイル時 edge-to-edge + `border-b` 区切り**、各行に**大 R バッジ**（PRO ネイビー）+ 運用状態アイコン。PC 時は **2 列カードグリッド**              | **P0**    |
-| `/v2/pro/race/[raceId]` 1 レース | `V2RaceStickyHeader` + `RaceCardTable`（予想列）+ 予測パネル section 化。モバイル前後レースは番号のみ                                                 | **P0** ✅ |
-| `/v2/pro/settings`               | 1 画面フォーム維持（§9.4.2）。プレビュー必須 3 項目は `text-3xl tabular-nums`。確定ダイアログは `rounded-2xl shadow-lg`                               | **P1**    |
-| `/v2/pro/predictions` 履歴       | 独立ページ版は将来 follow-up                                                                                                                          | **P2**    |
+| ルート                           | リフレッシュ後の目標（サマリ）                                                                                                                                     | 優先度    |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
+| `/v2/pro` ダッシュボード         | **3 列パステル KPI グリッド**（PC）+ shrink/halt に warning/destructive トークン + 週次 KPI `text-3xl tabular-nums`。モバイル時は edge-to-edge 縦積み              | **P0**    |
+| `/pro/races` 一覧                | **テーブル行**（`V2RaceList`）: モバイル edge-to-edge + 行全体クリック + 大 R バッジ（PRO ネイビー）+ 運用状態アイコン。**PC 2 列カードグリッドは非採用** §9.8.9.6 | **P0** ✅ |
+| `/v2/pro/race/[raceId]` 1 レース | `V2RaceStickyHeader` + `RaceCardTable`（予想列）+ 予測パネル section 化。モバイル前後レースは番号のみ                                                              | **P0** ✅ |
+| `/v2/pro/settings`               | 1 画面フォーム維持（§9.4.2）。プレビュー必須 3 項目は `text-3xl tabular-nums`。確定ダイアログは `rounded-2xl shadow-lg`                                            | **P1** ✅ |
+| `/pro/predictions` 履歴          | 日付・会場・レース選択 + `PredictionTimelinePanel`。出馬表へ `?pv=` 連携。ナビ「予測履歴」から到達                                                                 | **P2** ✅ |
 
 ##### 9.8.9.3 PLAY 画面群（PR ④ スコープ・抜粋）
 
@@ -1115,6 +1122,17 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定 — [evidenc
 ##### 9.8.9.5 モード視覚差の二重保護
 
 PRO/PLAY 両者の 1 レース画面 / 一覧画面はレイアウト構造が同型のため、**ヘッダ帯色 + R バッジ色 + 主要 CTA 色**の 3 点でモード差を担保する。§9.2.2 のモード文言（「本格運用」「遊びモード」）と併せて二重で誤認を防ぐ。
+
+##### 9.8.9.6 netkeiba 参考からの除外（2026-05-28 確定）
+
+Stage 3b 要件書の netkeiba 観察に含まれる次のパターンは、**v3.0 正本仕様に採用しない**。
+
+| 項目                                                                            | 扱い                                                                                                 |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **WIN5 バッジ**（および netkeiba 型の馬券種小バッジをレースヘッダに並べる要件） | **非採用**。重賞は既存の **グレード badge**（G1/G2/G3 等）のみ。WIN5 対象レースの特別表示は行わない  |
+| **PRO レース一覧の PC 2 列カードグリッド**                                      | **非採用**。正は **`V2RaceList` のテーブル行**（会場タブ + edge-to-edge + 行全体クリック）の現行実装 |
+
+evidence の netkeiba スクショ記述は参考資料として残してよいが、未実装ギャップではない。
 
 #### 9.8.5 実装上の注記
 

@@ -75,8 +75,8 @@ export function PatInstructionPanel({
 
       <div
         className={cn(
-          "divide-border font-numeric divide-y overflow-hidden rounded-md border",
-          isReference ? "border-amber-200" : "border-border",
+          "list-edge divide-border font-numeric divide-y overflow-hidden",
+          isReference && "md:border-amber-200",
         )}
       >
         {lines.map((line) => (
@@ -90,7 +90,7 @@ export function PatInstructionPanel({
             >
               {getBetTypeLabel(line.betType)}
             </Badge>
-            <span className="text-foreground text-lg leading-none font-bold tracking-wide tabular-nums">
+            <span className="text-foreground font-mono text-lg leading-none font-semibold tracking-wide tabular-nums">
               {line.compact}
             </span>
             <span className="text-muted-foreground hidden text-xs sm:inline">

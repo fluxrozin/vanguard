@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 
 import {
@@ -13,17 +12,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import {
   formatPredictionTimelineChip,
   formatPredictionTimelineMeta,
 } from "@/lib/prediction-timeline-labels";
 import type { PredictionSnapshotListItem } from "@/lib/types";
+import { VG_STATE_ROW } from "@/lib/vg-state-badge";
 import { cn } from "@/lib/utils";
 
 interface PredictionTimelinePanelProps {
@@ -97,7 +91,6 @@ export function PredictionTimelinePanel({
   adopting = false,
   adoptError = null,
 }: PredictionTimelinePanelProps) {
-  const [open, setOpen] = useState(false);
   const [deleteSelectedOpen, setDeleteSelectedOpen] = useState(false);
   const [deleteAllOpen, setDeleteAllOpen] = useState(false);
 
@@ -135,7 +128,6 @@ export function PredictionTimelinePanel({
     } else {
       onSelect(predictionVersion);
     }
-    setOpen(false);
   };
 
   const confirmDeleteSelected = async (): Promise<void> => {
@@ -191,57 +183,65 @@ export function PredictionTimelinePanel({
         </div>
       </div>
 
-      {items.length > 1 && selectedRow ? (
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={actionsDisabled}
-              className="h-auto w-full justify-between gap-2 px-3 py-2 text-left font-normal"
-              aria-label="予測履歴を選択"
-            >
-              <TimelineOptionLines row={selectedRow} />
-              <ChevronDown
-                className={cn(
-                  "text-muted-foreground size-4 shrink-0 transition-transform",
-                  open && "rotate-180",
-                )}
-              />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent
-            align="start"
-            className="max-h-72 w-[var(--radix-popover-trigger-width)] overflow-y-auto p-1"
+      {items.length > 1 ? (
+        <>
+          <div
+            className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:hidden"
+            role="listbox"
+            aria-label="予測履歴"
           >
-            <ul className="space-y-0.5" role="listbox" aria-label="予測履歴">
-              {items.map((row) => {
-                const isSelected =
-                  row.prediction_version === effectiveSelection;
-                return (
-                  <li key={row.prediction_version}>
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      disabled={actionsDisabled}
-                      onClick={() => handleSelect(row.prediction_version)}
-                      className={cn(
-                        "hover:bg-muted/60 w-full rounded-md px-2 py-2 text-left transition-colors",
-                        // 採用済の履歴は success-bg で薄背景強調 (Stage 3b §5.1)
-                        row.is_adopted && "bg-emerald-50",
-                        isSelected && "bg-primary/5 ring-primary/30 ring-1",
-                        actionsDisabled && "cursor-not-allowed opacity-60",
-                      )}
-                    >
-                      <TimelineOptionLines row={row} />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </PopoverContent>
-        </Popover>
+            {items.map((row) => {
+              const isSelected = row.prediction_version === effectiveSelection;
+              return (
+                <button
+                  key={row.prediction_version}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  disabled={actionsDisabled}
+                  onClick={() => handleSelect(row.prediction_version)}
+                  className={cn(
+                    "border-border shrink-0 rounded-md border px-3 py-2 text-left transition-colors",
+                    row.is_adopted && VG_STATE_ROW.success,
+                    isSelected && "ring-primary/30 bg-primary/5 ring-1",
+                    actionsDisabled && "cursor-not-allowed opacity-60",
+                  )}
+                >
+                  <TimelineOptionLines row={row} className="min-w-[10rem]" />
+                </button>
+              );
+            })}
+          </div>
+          <ul
+            className="border-border hidden space-y-0 divide-y rounded-lg border md:block"
+            role="listbox"
+            aria-label="予測履歴"
+          >
+            {items.map((row) => {
+              const isSelected = row.prediction_version === effectiveSelection;
+              return (
+                <li key={row.prediction_version}>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    disabled={actionsDisabled}
+                    onClick={() => handleSelect(row.prediction_version)}
+                    className={cn(
+                      "hover:bg-muted/60 w-full px-3 py-2 text-left transition-colors first:rounded-t-lg last:rounded-b-lg",
+                      row.is_adopted && VG_STATE_ROW.success,
+                      isSelected &&
+                        "bg-primary/5 ring-primary/30 ring-1 ring-inset",
+                      actionsDisabled && "cursor-not-allowed opacity-60",
+                    )}
+                  >
+                    <TimelineOptionLines row={row} />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       ) : selectedRow ? (
         <div className="border-border bg-background rounded-md border px-3 py-2">
           <TimelineOptionLines row={selectedRow} />

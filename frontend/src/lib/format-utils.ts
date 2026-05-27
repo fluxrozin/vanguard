@@ -376,6 +376,11 @@ export function formatRaceMeetingDayLabel(
   return course;
 }
 
+/** sticky ヘッダ 1 行目: 条件行（md 以上。API の condition_line） */
+export function formatRaceStickyHeaderConditionLine(race: RaceDetail): string {
+  return race.condition_line?.trim() ?? "";
+}
+
 /** sticky ヘッダ 1 行目: 日時 + 開催表記（モバイルまで表示する部分） */
 export function formatRaceStickyHeaderMetaBase(race: RaceDetail): string {
   const date = formatRaceHeaderDate(race.race_date);
@@ -384,12 +389,19 @@ export function formatRaceStickyHeaderMetaBase(race: RaceDetail): string {
   return `${date} ${time}\u3000${meeting}`;
 }
 
-/** sticky ヘッダ 1 行目: 天候以降（md 以上で表示） */
-export function formatRaceStickyHeaderMetaTail(race: RaceDetail): string {
-  const weather = race.weather?.trim() || "--";
-  const track = race.track_condition?.trim() || "--";
+/**
+ * sticky ヘッダ 2 行目（レース名直下）: 芝/ダ・距離・コース・頭数・天候・馬場。
+ * 例: `芝2400m(右 B) / 16頭 / 曇 / 良`
+ */
+export function formatRaceStickyHeaderRaceSubtitle(race: RaceDetail): string {
+  const track = race.track_type?.trim() || "--";
+  const distance = race.distance > 0 ? `${race.distance}m` : "--";
+  const courseLabel = race.course_label?.trim() ?? "";
   const count = race.starter_count > 0 ? `${race.starter_count}頭` : "--";
-  return `\u3000${weather}\u3000${track}\u3000${count}`;
+  const weather = race.weather?.trim() || "--";
+  const trackCondition = race.track_condition?.trim() || "--";
+  const distancePart = `${track}${distance}${courseLabel}`;
+  return `${distancePart} / ${count} / ${weather} / ${trackCondition}`;
 }
 
 /**

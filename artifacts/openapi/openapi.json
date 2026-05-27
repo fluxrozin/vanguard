@@ -4189,6 +4189,12 @@
             "type": "integer",
             "title": "Distance"
           },
+          "course_label": {
+            "type": "string",
+            "title": "Course Label",
+            "description": "コース回り・幅の表示用。例 (右 B)、(左)、(直)。未取得時は空文字",
+            "default": ""
+          },
           "track_condition": {
             "type": "string",
             "title": "Track Condition"
@@ -4200,6 +4206,12 @@
           "grade": {
             "type": "string",
             "title": "Grade",
+            "default": ""
+          },
+          "condition_line": {
+            "type": "string",
+            "title": "Condition Line",
+            "description": "競走条件の表示行。例 サラ系3歳 オープン (国際) 牝(指) 馬齢。未取得時は空文字",
             "default": ""
           },
           "starter_count": {

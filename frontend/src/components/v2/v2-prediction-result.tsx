@@ -18,10 +18,12 @@ import {
   getNoBetStatusLabel,
   type NoBetStatus,
 } from "@/lib/format-utils";
-import type { LatestPredictionResponse } from "@/lib/types";
+import type { LatestPredictionResponse, RaceDetail } from "@/lib/types";
 
 interface V2PredictionResultProps {
   prediction: LatestPredictionResponse;
+  race?: RaceDetail | null;
+  vessel?: "pro" | "play";
   /** PLAY のみ: 表示中 run が購入待ちのとき購入判断 UI を結果内に出す */
   playPurchase?: {
     playSessionId: string;
@@ -32,6 +34,8 @@ interface V2PredictionResultProps {
 
 export function V2PredictionResult({
   prediction,
+  race = null,
+  vessel = "pro",
   playPurchase,
 }: V2PredictionResultProps) {
   const isBet = prediction.decision === "BET";
@@ -44,7 +48,7 @@ export function V2PredictionResult({
 
   return (
     <div className="space-y-4">
-      <PredictionSourceAudit prediction={prediction} />
+      <PredictionSourceAudit prediction={prediction} vessel={vessel} />
 
       {!isBet && (
         <div className="space-y-2">
@@ -110,7 +114,11 @@ export function V2PredictionResult({
       )}
 
       {ticketsToShow.length > 0 && (
-        <PatInstructionPanel tickets={ticketsToShow} isReference={!isBet} />
+        <PatInstructionPanel
+          tickets={ticketsToShow}
+          isReference={!isBet}
+          race={race}
+        />
       )}
 
       {playPurchase && isBet && (

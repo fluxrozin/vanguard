@@ -58,6 +58,7 @@ export function V2Nav({ vessel, racesHref }: V2NavProps = {}) {
   const proItems = [
     { href: "/pro", label: "ホーム", exact: true as const },
     { href: proRacesHref, label: "レース一覧", exact: false as const },
+    { href: "/pro/predictions", label: "予測履歴", exact: false as const },
     { href: "/pro/doctrine", label: "Doctrine", exact: true as const },
   ];
 

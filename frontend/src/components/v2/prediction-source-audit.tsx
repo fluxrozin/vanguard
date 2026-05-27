@@ -8,6 +8,7 @@ import {
 import { getPredictionDecisionLabel } from "@/constants/prediction-decision-labels";
 import { formatYen } from "@/lib/format-utils";
 import type { LatestPredictionResponse } from "@/lib/types";
+import { VG_STATE_BADGE } from "@/lib/vg-state-badge";
 import { cn } from "@/lib/utils";
 
 interface PredictionSourceAuditProps {
@@ -71,12 +72,12 @@ export function PredictionSourceAudit({
           {getStrategyNameLabel(strategyName)}
         </Badge>
         {prediction.fallback_used && (
-          <Badge variant="outline" className="border-amber-400 text-amber-800">
+          <Badge variant="outline" className={VG_STATE_BADGE.warning}>
             フォールバック
           </Badge>
         )}
         {isDegraded && !prediction.fallback_used && (
-          <Badge variant="outline" className="border-amber-400 text-amber-800">
+          <Badge variant="outline" className={VG_STATE_BADGE.warning}>
             通常と異なる経路
           </Badge>
         )}
@@ -102,7 +103,7 @@ export function PredictionSourceAudit({
         {formatYen(prediction.strategy_summary.total_recommended_bet)}
       </p>
       {isDegraded && (
-        <p className="text-amber-800 dark:text-amber-200">
+        <p className="text-vg-warning-fg">
           リアルタイム予測以外の経路で生成している。推奨内容が通常と異なる場合がある。
         </p>
       )}
