@@ -10,12 +10,14 @@ from __future__ import annotations
 
 import pickle
 from pathlib import Path
+from typing import Protocol, cast
 
 import numpy as np
 import pandas as pd
 import structlog
 
 from vanguard.analysis.decision_contract import (
+    BODY_WEIGHT_TODAY_Z_COLUMN,
     CONFIDENCE_GAP_COLUMN,
     EXPECTED_VALUE_COLUMN,
     IMPLIED_PROB_PRE_RACE_COLUMN,
@@ -23,7 +25,36 @@ from vanguard.analysis.decision_contract import (
     LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN,
     MINUTES_BEFORE_SNAPSHOT_COLUMN,
     N_RUNNERS_COLUMN,
+    ODDS_FLOW_SIGNED_COLUMN,
     PRE_RACE_ODDS_VALUE_COLUMN,
+    DecisionInputContract,
+)
+from vanguard.analysis.decision_train import (
+    FEATURE_COLUMNS as _TRAIN_FEATURE_COLUMNS,
+)
+from vanguard.analysis.decision_train import (
+    FEATURE_COLUMNS_V0_1 as _TRAIN_FEATURE_COLUMNS_V0_1,
+)
+from vanguard.analysis.decision_train import (
+    FEATURE_COLUMNS_V0_2 as _TRAIN_FEATURE_COLUMNS_V0_2,
+)
+from vanguard.analysis.decision_train import (
+    FEATURE_COLUMNS_V0_2_PRE_OFF as _TRAIN_FEATURE_COLUMNS_V0_2_PRE_OFF,
+)
+from vanguard.analysis.decision_train import (
+    FEATURE_COLUMNS_V0_2_RACE_META as _TRAIN_FEATURE_COLUMNS_V0_2_RACE_META,
+)
+from vanguard.analysis.decision_train import (
+    FEATURE_COLUMNS_V0_2_RACE_META_PRE_OFF as _TRAIN_FEATURE_COLUMNS_V0_2_RACE_META_PRE_OFF,
+)
+from vanguard.analysis.decision_train import (
+    FeatureSet,
+    _columns_for_feature_set,
+    _prepare_feature_matrix,
+)
+from vanguard.analysis.pre_off_features import (
+    compute_pre_off_columns_from_predictions,
+    compute_pre_off_score_contributions,
 )
 
 logger = structlog.get_logger()
@@ -32,16 +63,21 @@ DECISION_SCORE_COLUMN = "decision_score"
 DECISION_RECOMMEND_COLUMN = "decision_recommend"
 
 # ``decision_train.FEATURE_COLUMNS`` / ``build_decision_dataset`` の v0 列と同順
-_FEATURE_COLUMNS: tuple[str, ...] = (
-    LAYER1_PROB_PLACEHOLDER,
-    PRE_RACE_ODDS_VALUE_COLUMN,
-    MINUTES_BEFORE_SNAPSHOT_COLUMN,
-    IMPLIED_PROB_PRE_RACE_COLUMN,
-    CONFIDENCE_GAP_COLUMN,
-    EXPECTED_VALUE_COLUMN,
-    N_RUNNERS_COLUMN,
-)
-_FEATURE_COLUMNS_V0_1: tuple[str, ...] = (*_FEATURE_COLUMNS, LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN)
+_FEATURE_COLUMNS: tuple[str, ...] = _TRAIN_FEATURE_COLUMNS
+_FEATURE_COLUMNS_V0_1: tuple[str, ...] = _TRAIN_FEATURE_COLUMNS_V0_1
+
+_FEATURE_SET_BY_N: dict[int, FeatureSet] = {
+    len(_TRAIN_FEATURE_COLUMNS): "v0",
+    len(_TRAIN_FEATURE_COLUMNS_V0_1): "v0_1",
+    len(_TRAIN_FEATURE_COLUMNS_V0_2): "v0_2",
+    len(_TRAIN_FEATURE_COLUMNS_V0_2_RACE_META): "v0_2_race_meta",
+    len(_TRAIN_FEATURE_COLUMNS_V0_2_PRE_OFF): "v0_2_pre_off",
+    len(_TRAIN_FEATURE_COLUMNS_V0_2_RACE_META_PRE_OFF): "v0_2_race_meta_pre_off",
+}
+
+
+class _DecisionClassifier(Protocol):
+    def predict_proba(self, x: object) -> np.ndarray: ...
 
 
 def _pre_race_odds_array(
@@ -69,12 +105,41 @@ def _pre_race_odds_array(
 
 def _infer_feature_set_from_model(model: object) -> str:
     n = int(getattr(model, "n_features_in_", 0) or 0)
-    if n == len(_FEATURE_COLUMNS):
-        return "v0"
-    if n == len(_FEATURE_COLUMNS_V0_1):
-        return "v0_1"
-    msg = f"学習列数が {n} (想定 {len(_FEATURE_COLUMNS)} または {len(_FEATURE_COLUMNS_V0_1)})"
+    fs = _FEATURE_SET_BY_N.get(n)
+    if fs is not None:
+        return fs
+    msg = f"学習列数が {n} (想定 {sorted(_FEATURE_SET_BY_N.keys())})"
     raise ValueError(msg)
+
+
+def _predict_proba_from_predictions(
+    predictions: pd.DataFrame,
+    clf: _DecisionClassifier,
+    *,
+    feature_set: FeatureSet,
+) -> np.ndarray:
+    """predictions から feature_set に応じた確率を推論する."""
+    if feature_set in ("v0", "v0_1"):
+        features = _derive_decision_features(predictions, feature_set=feature_set)
+        cols = _columns_for_feature_set(feature_set)
+        proba: np.ndarray = clf.predict_proba(features[list(cols)])[:, 1]
+        return proba
+
+    from vanguard.analysis.decision_dataset import build_decision_dataset_from_predictions
+    from vanguard.analysis.decision_read_shadow import normalize_weekly_predictions_for_decision
+
+    include_race_meta = feature_set in ("v0_2_race_meta", "v0_2_race_meta_pre_off")
+    include_pre_off = feature_set in ("v0_2_pre_off", "v0_2_race_meta_pre_off")
+    normalized = normalize_weekly_predictions_for_decision(predictions)
+    decision_df = build_decision_dataset_from_predictions(
+        normalized,
+        include_v0_2_extras=True,
+        include_race_meta=include_race_meta,
+        include_pre_off_extras=include_pre_off,
+    )
+    x = _prepare_feature_matrix(decision_df, feature_set=feature_set)
+    cols = _columns_for_feature_set(feature_set)
+    return clf.predict_proba(x[list(cols)])[:, 1]
 
 
 def _derive_decision_features(predictions: pd.DataFrame, *, feature_set: str = "v0") -> pd.DataFrame:
@@ -133,34 +198,71 @@ def _derive_decision_features(predictions: pd.DataFrame, *, feature_set: str = "
     return pd.DataFrame(out_dict, index=predictions.index)
 
 
+def apply_pre_off_score_adjustment(
+    base_scores: np.ndarray,
+    predictions: pd.DataFrame,
+    *,
+    apply_cap: bool = True,
+) -> tuple[np.ndarray, pd.DataFrame]:
+    """Pre-Off 特徴量に基づき Decision スコアへ capped 調整を加える (Plan §5.11.3).
+
+    Args:
+        base_scores: モデル出力確率 (0-1)。
+        predictions: Pre-Off 列の算出元。
+        apply_cap: True なら寄与上限 0.20 を検証する。
+
+    Returns:
+        調整後スコアと行ごとの寄与 DataFrame。
+    """
+    pre_off = compute_pre_off_columns_from_predictions(predictions)
+    flow = pre_off[ODDS_FLOW_SIGNED_COLUMN]
+    bw_z = pre_off[BODY_WEIGHT_TODAY_Z_COLUMN]
+    adjusted = base_scores.astype(np.float64, copy=True)
+    contrib_rows: list[dict[str, float]] = []
+    for i in range(len(predictions)):
+        contribs = compute_pre_off_score_contributions(
+            float(flow[i]) if np.isfinite(flow[i]) else float("nan"),
+            float(bw_z[i]) if np.isfinite(bw_z[i]) else float("nan"),
+        )
+        if apply_cap and contribs:
+            DecisionInputContract.assert_pre_off_contribution_cap(contribs)
+        delta = sum(contribs.values())
+        adjusted[i] = float(np.clip(adjusted[i] + delta, 0.0, 1.0))
+        row = {ODDS_FLOW_SIGNED_COLUMN: 0.0, BODY_WEIGHT_TODAY_Z_COLUMN: 0.0, "pre_off_delta": delta}
+        for key, value in contribs.items():
+            row[key] = value
+        contrib_rows.append(row)
+    return adjusted, pd.DataFrame(contrib_rows, index=predictions.index)
+
+
 def score_predictions(
     predictions: pd.DataFrame,
     model_path: Path,
     *,
     threshold: float = 0.5,
     feature_set: str | None = None,
+    apply_pre_off: bool = False,
 ) -> pd.DataFrame:
     """predictions に ``decision_score`` と ``decision_recommend`` を付与して返す.
 
     Args:
         predictions: ``pred_proba`` と ``odds`` を含む DataFrame (同梱 ``db_pre_race_odds`` があれば反映).
-        model_path: 学習済み決定用モデル (7 特徴 ``v0`` または 8 特徴 ``v0_1``) の pickle パス.
+        model_path: 学習済み決定用モデルの pickle パス (v0 / v0_1 / v0_2 系).
         threshold: ``decision_recommend`` を ``BET`` にするスコア閾値.
-        feature_set: 明示上書き。省略時は学習済みモデルの ``n_features_in_`` から v0 / v0.1 を推測.
+        feature_set: 明示上書き。省略時は学習済みモデルの ``n_features_in_`` から推測.
+        apply_pre_off: True なら Pre-Off 調整 (§5.11.3) をスコアへ加算する.
 
     Returns:
         入力の全列 + ``decision_score`` + ``decision_recommend`` を持つ DataFrame.
     """
     with model_path.open("rb") as f:
-        clf = pickle.load(f)
-    fs = str(feature_set) if feature_set is not None else _infer_feature_set_from_model(clf)
-    feature_cols: tuple[str, ...] = _FEATURE_COLUMNS if fs == "v0" else _FEATURE_COLUMNS_V0_1
-    if fs not in ("v0", "v0_1"):
-        msg = f"未知の feature_set: {fs!r}"
-        raise ValueError(msg)
+        clf = cast(_DecisionClassifier, pickle.load(f))
+    fs_raw = str(feature_set) if feature_set is not None else _infer_feature_set_from_model(clf)
+    fs = cast(FeatureSet, fs_raw)
+    proba = _predict_proba_from_predictions(predictions, clf, feature_set=fs)
 
-    features = _derive_decision_features(predictions, feature_set=fs)
-    proba = clf.predict_proba(features[list(feature_cols)])[:, 1]
+    if apply_pre_off:
+        proba, _ = apply_pre_off_score_adjustment(proba, predictions)
 
     out = predictions.copy()
     out[DECISION_SCORE_COLUMN] = proba

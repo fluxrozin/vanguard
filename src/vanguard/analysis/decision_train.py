@@ -18,6 +18,7 @@ from sklearn.metrics import accuracy_score, brier_score_loss, log_loss, roc_auc_
 from sklearn.model_selection import GroupShuffleSplit, train_test_split
 
 from vanguard.analysis.decision_contract import (
+    BODY_WEIGHT_TODAY_Z_COLUMN,
     CONFIDENCE_GAP_COLUMN,
     DECISION_ROW_KEYS,
     EXPECTED_VALUE_COLUMN,
@@ -29,19 +30,22 @@ from vanguard.analysis.decision_contract import (
     LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN,
     MINUTES_BEFORE_SNAPSHOT_COLUMN,
     N_RUNNERS_COLUMN,
+    ODDS_FLOW_SIGNED_COLUMN,
     PRE_RACE_ODDS_VALUE_COLUMN,
     RANK_RATIO_COLUMN,
     SIGNED_KL_COLUMN,
     ZONE_LABEL_COLUMN,
     decision_dataset_v0_1_column_order,
     decision_dataset_v0_2_column_order,
+    decision_dataset_v0_2_pre_off_column_order,
     decision_dataset_v0_2_race_meta_column_order,
+    decision_dataset_v0_2_race_meta_pre_off_column_order,
     decision_dataset_v0_column_order,
 )
 from vanguard.analysis.decision_race_meta_wiring import decision_race_meta_column_names
 
 SplitMode = Literal["stratified_row", "group_race_id"]
-FeatureSet = Literal["v0", "v0_1", "v0_2", "v0_2_race_meta"]
+FeatureSet = Literal["v0", "v0_1", "v0_2", "v0_2_race_meta", "v0_2_pre_off", "v0_2_race_meta_pre_off"]
 
 FEATURE_COLUMNS: tuple[str, ...] = (
     LAYER1_PROB_PLACEHOLDER,
@@ -69,6 +73,18 @@ FEATURE_COLUMNS_V0_2_RACE_META: tuple[str, ...] = (
     *tuple(decision_race_meta_column_names()),
 )
 
+FEATURE_COLUMNS_V0_2_PRE_OFF: tuple[str, ...] = (
+    *FEATURE_COLUMNS_V0_2,
+    BODY_WEIGHT_TODAY_Z_COLUMN,
+    ODDS_FLOW_SIGNED_COLUMN,
+)
+
+FEATURE_COLUMNS_V0_2_RACE_META_PRE_OFF: tuple[str, ...] = (
+    *FEATURE_COLUMNS_V0_2_RACE_META,
+    BODY_WEIGHT_TODAY_Z_COLUMN,
+    ODDS_FLOW_SIGNED_COLUMN,
+)
+
 _ZONE_ORD_MAP: dict[str, float] = {"A": 0.0, "B": 1.0, "C": 2.0}
 
 
@@ -81,6 +97,10 @@ def _columns_for_feature_set(feature_set: FeatureSet) -> tuple[str, ...]:
         return FEATURE_COLUMNS_V0_2
     if feature_set == "v0_2_race_meta":
         return FEATURE_COLUMNS_V0_2_RACE_META
+    if feature_set == "v0_2_pre_off":
+        return FEATURE_COLUMNS_V0_2_PRE_OFF
+    if feature_set == "v0_2_race_meta_pre_off":
+        return FEATURE_COLUMNS_V0_2_RACE_META_PRE_OFF
     msg = f"未知の feature_set: {feature_set!r}"
     raise ValueError(msg)
 
@@ -92,7 +112,11 @@ def _required_columns_for_feature_set(feature_set: FeatureSet) -> list[str]:
         return decision_dataset_v0_1_column_order()
     if feature_set == "v0_2":
         return decision_dataset_v0_2_column_order()
-    return decision_dataset_v0_2_race_meta_column_order()
+    if feature_set == "v0_2_pre_off":
+        return decision_dataset_v0_2_pre_off_column_order()
+    if feature_set == "v0_2_race_meta":
+        return decision_dataset_v0_2_race_meta_column_order()
+    return decision_dataset_v0_2_race_meta_pre_off_column_order()
 
 
 _DEFAULT_LGB_PARAMS: dict[str, Any] = {
@@ -143,7 +167,7 @@ def _prepare_feature_matrix(df: pd.DataFrame, *, feature_set: FeatureSet) -> pd.
         x[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN] = pd.to_numeric(
             df[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN], errors="coerce"
         ).fillna(0.0)
-    if feature_set in ("v0_2", "v0_2_race_meta"):
+    if feature_set in ("v0_2", "v0_2_race_meta", "v0_2_pre_off", "v0_2_race_meta_pre_off"):
         x[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN] = pd.to_numeric(
             df[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN], errors="coerce"
         ).fillna(0.0)
@@ -155,7 +179,10 @@ def _prepare_feature_matrix(df: pd.DataFrame, *, feature_set: FeatureSet) -> pd.
         )
         x[SIGNED_KL_COLUMN] = pd.to_numeric(df[SIGNED_KL_COLUMN], errors="coerce").fillna(0.0)
         x[KL_ZONE_MULTIPLIER_COLUMN] = pd.to_numeric(df[KL_ZONE_MULTIPLIER_COLUMN], errors="coerce").fillna(1.0)
-    if feature_set == "v0_2_race_meta":
+    if feature_set in ("v0_2_pre_off", "v0_2_race_meta_pre_off"):
+        x[BODY_WEIGHT_TODAY_Z_COLUMN] = pd.to_numeric(df[BODY_WEIGHT_TODAY_Z_COLUMN], errors="coerce").fillna(0.0)
+        x[ODDS_FLOW_SIGNED_COLUMN] = pd.to_numeric(df[ODDS_FLOW_SIGNED_COLUMN], errors="coerce").fillna(0.0)
+    if feature_set in ("v0_2_race_meta", "v0_2_race_meta_pre_off"):
         for col in decision_race_meta_column_names():
             x[col] = pd.to_numeric(df[col], errors="coerce").fillna(0.0)
     keys = _columns_for_feature_set(feature_set)

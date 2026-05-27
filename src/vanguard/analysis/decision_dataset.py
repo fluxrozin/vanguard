@@ -31,6 +31,7 @@ from vanguard.analysis.decision_contract import (
     MINUTES_BEFORE_SNAPSHOT_COLUMN,
     N_RUNNERS_COLUMN,
     ODDS_LAYER1_BACKTEST_COLUMN,
+    PACE_CONTROLLER_STRENGTH_COLUMN,
     PRE_RACE_ODDS_SNAPSHOT_TAG_COLUMN,
     PRE_RACE_ODDS_VALUE_COLUMN,
     RANK_RATIO_COLUMN,
@@ -38,13 +39,16 @@ from vanguard.analysis.decision_contract import (
     ZONE_LABEL_COLUMN,
     decision_dataset_v0_1_column_order,
     decision_dataset_v0_2_column_order,
+    decision_dataset_v0_2_pre_off_column_order,
     decision_dataset_v0_2_race_meta_column_order,
+    decision_dataset_v0_2_race_meta_pre_off_column_order,
     decision_dataset_v0_column_order,
 )
 from vanguard.analysis.decision_race_meta_wiring import (
     decision_race_meta_column_names,
     flatten_race_meta_for_decision_row,
 )
+from vanguard.analysis.pre_off_features import compute_pre_off_columns_from_predictions
 from vanguard.analysis.race_meta_constants import RACE_META_FEATURE_COLUMNS
 from vanguard.analysis.race_meta_inference import DEFAULT_RACE_META_MODEL_DIR
 from vanguard.analysis.zone import implied_probability, kl_zone_multiplier, resolve_rank_ratio, signed_kl
@@ -334,6 +338,29 @@ def join_race_meta_columns_to_decision_dataset(
     return work[[*ordered, *extra]].copy()
 
 
+def attach_pre_off_columns_to_decision_dataset(
+    decision_df: pd.DataFrame,
+    predictions: pd.DataFrame,
+) -> pd.DataFrame:
+    """Decision 行へ Pre-Off 列を付与し列順を v0.2+pre_off に揃える (Plan §5.11 / P8 Phase 8.D)."""
+    if decision_df.empty:
+        return decision_df.copy()
+    pre_race = pd.to_numeric(decision_df[PRE_RACE_ODDS_VALUE_COLUMN], errors="coerce").to_numpy(dtype=np.float64)
+    pre_off_cols = compute_pre_off_columns_from_predictions(predictions, pre_race_odds=pre_race)
+    work = decision_df.copy()
+    for col, values in pre_off_cols.items():
+        work[col] = values
+    if RANK_RATIO_COLUMN in work.columns:
+        if PACE_CONTROLLER_STRENGTH_COLUMN in work.columns:
+            ordered = decision_dataset_v0_2_race_meta_pre_off_column_order()
+        else:
+            ordered = decision_dataset_v0_2_pre_off_column_order()
+    else:
+        ordered = list(work.columns)
+    extra = [c for c in work.columns if c not in ordered]
+    return work[[*ordered, *extra]].copy()
+
+
 def build_decision_dataset_from_predictions(
     predictions: pd.DataFrame,
     *,
@@ -345,6 +372,7 @@ def build_decision_dataset_from_predictions(
     include_v0_1_extras: bool = False,
     include_v0_2_extras: bool = False,
     include_race_meta: bool = False,
+    include_pre_off_extras: bool = False,
     race_meta_model_dir: Path | None = None,
 ) -> pd.DataFrame:
     """``profitability_runner`` 互換の predictions から Decision v0 列を構築する.
@@ -365,7 +393,12 @@ def build_decision_dataset_from_predictions(
     ``include_v0_2_extras=True`` のとき v0.1 を含む v0.2 列 (Zone/signed KL) を付与する (Plan §5.5.2)。
 
     ``include_race_meta=True`` のとき、race-meta 列を race 単位で broadcast する (Plan §5.9 Phase 2)。
+
+    ``include_pre_off_extras=True`` のとき Pre-Off 列 (``body_weight_today_z`` / ``odds_flow_signed``) を付与する。
+    v0.2 列が前提 (``include_v0_2_extras`` を内包)。
     """
+    if include_pre_off_extras:
+        include_v0_2_extras = True
     if include_v0_2_extras:
         include_v0_1_extras = True
     base = _prepare_predictions_subset(predictions)
@@ -501,4 +534,6 @@ def build_decision_dataset_from_predictions(
             predictions,
             model_dir=resolved_model_dir,
         )
+    if include_pre_off_extras:
+        out = attach_pre_off_columns_to_decision_dataset(out, predictions)
     return out

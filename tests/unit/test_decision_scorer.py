@@ -10,7 +10,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from vanguard.analysis.decision_contract import LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN
+from vanguard.analysis.decision_contract import (
+    BODY_WEIGHT_TODAY_Z_COLUMN,
+    LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN,
+    ODDS_FLOW_SIGNED_COLUMN,
+)
 from vanguard.analysis.decision_scorer import (
     DECISION_RECOMMEND_COLUMN,
     DECISION_SCORE_COLUMN,
@@ -20,6 +24,7 @@ from vanguard.analysis.decision_scorer import (
     score_predictions,
     score_race_decision,
 )
+from vanguard.analysis.pre_off_features import compute_pre_off_score_contributions
 
 
 def _make_predictions(n: int = 10) -> pd.DataFrame:
@@ -161,6 +166,50 @@ class TestScorePredictions:
         scored = score_predictions(pred, model_path)
         assert len(scored) == len(pred)
         assert (scored[DECISION_SCORE_COLUMN] >= 0.0).all() & (scored[DECISION_SCORE_COLUMN] <= 1.0).all()
+
+    def test_infers_v0_2_fifteen_feature_model(self) -> None:
+        """15 学習列の v0_2 モデルで ``score_predictions`` が通る."""
+        pred_path = Path("artifacts/monitoring/mvp_weekly/2026w10_predictions_meta_week.csv")
+        model_path = Path("artifacts/decision_dataset/p5_fnr_shadow_v0_2_20260527/decision_lgbm_v0_2.pkl")
+        if not pred_path.is_file() or not model_path.is_file():
+            pytest.skip("v0_2 検証用 artifacts 未配置")
+        pred = pd.read_csv(pred_path, nrows=120)
+        with model_path.open("rb") as f:
+            clf = pickle.load(f)
+        assert _infer_feature_set_from_model(clf) == "v0_2"
+        scored = score_predictions(pred, model_path, feature_set="v0_2")
+        assert len(scored) == len(pred)
+        assert (scored[DECISION_SCORE_COLUMN] >= 0.0).all() & (scored[DECISION_SCORE_COLUMN] <= 1.0).all()
+
+
+class TestPreOffScoring:
+    """Pre-Off 調整のテスト."""
+
+    def test_single_source_weaker_than_dual_aligned(self) -> None:
+        """odds_flow 単独の寄与が body_weight 一致時より弱いこと."""
+        single = compute_pre_off_score_contributions(0.4, float("nan"))
+        dual = compute_pre_off_score_contributions(0.4, 2.0)
+        assert abs(single[ODDS_FLOW_SIGNED_COLUMN]) <= abs(dual[ODDS_FLOW_SIGNED_COLUMN]) + abs(
+            dual[BODY_WEIGHT_TODAY_Z_COLUMN]
+        )
+
+    def test_score_predictions_apply_pre_off(self, tmp_path: Path) -> None:
+        """apply_pre_off=True でスコア列が付与されること."""
+        from sklearn.linear_model import LogisticRegression
+
+        pred = _make_predictions(20)
+        pred["db_pre_race_odds"] = pred["odds"] * 1.05
+        features = _derive_decision_features(pred)
+        y = (pred["pred_proba"] > 0.3).astype(int)
+        clf = LogisticRegression(max_iter=200)
+        clf.fit(features, y)
+        model_path = tmp_path / "m.pkl"
+        with model_path.open("wb") as f:
+            pickle.dump(clf, f)
+        base = score_predictions(pred, model_path)
+        adjusted = score_predictions(pred, model_path, apply_pre_off=True)
+        assert ODDS_FLOW_SIGNED_COLUMN not in adjusted.columns
+        assert len(adjusted) == len(base)
 
 
 class TestScoreRaceDecision:

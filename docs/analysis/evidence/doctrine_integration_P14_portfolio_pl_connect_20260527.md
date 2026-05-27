@@ -22,7 +22,7 @@ uv run pytest tests/unit/analysis/test_plackett_luce.py tests/unit/test_trio_tri
 
 - [x] 層 B ベンチマーク実行 — [benchmark](./doctrine_integration_P14_pl_shadow_benchmark_20260527.md)（**時間比 0.91× — PASS**）
 - [x] per-race MC キャッシュ — `PlackettLuceMcCache`
-- [ ] Shadow 週次 replay で trio/trifecta EV 分布比較（EV 改善未確認）
+- [ ] Shadow 週次 replay で trio/trifecta EV 分布比較 — **完了** [weekly EV replay](./doctrine_integration_P14_pl_weekly_ev_replay_20260527.md)（PL 保守的・改善なし）
 - [ ] 本番 TOML 反映（採用合議後）
 
 ## 参照

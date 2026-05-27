@@ -35,13 +35,13 @@ run_dir: `artifacts/backtest/layer1_pure_P8_body_weight_z_3runs_only_smoke_P8_bo
 ## 解釈
 
 - パイプライン配線（前走ロード → stats → merge → Layer1 学習）は健全である。
-- Phase 8.A **完了**・Phase 8.B **完了**（v–vii）・Phase 8.C **完了**（viii–x）。残り Phase D（`odds_flow_signed`）。
+- Phase 8.A **完了**・Phase 8.B **完了**（v–vii）・Phase 8.C **完了**（viii–x）・Phase 8.D **完了**（ix）。
 
 ## 未完了
 
 - [x] P8 Phase 8.B（v–vii）— [distance](./doctrine_integration_P8_distance_change_signed_20260527.md) / [style](./doctrine_integration_P8_style_consistency_20260527.md) / [rest](./doctrine_integration_P8_rest_pattern_20260527.md)
 - [x] P8 Phase 8.C（viii–x）— [prev_time_delta](./doctrine_integration_P8_prev_time_delta_20260527.md) / [form_peak_index](./doctrine_integration_P8_form_peak_index_20260527.md)
-- [ ] P8 Phase D（`odds_flow_signed`）
+- [x] P8 Phase 8.D（`odds_flow_signed`）— [8.D](./doctrine_integration_P8_odds_flow_signed_20260527.md)
 
 ## 参照
 

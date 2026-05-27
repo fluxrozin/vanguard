@@ -1,0 +1,1406 @@
+{
+  "generated_at": "2026-05-27T14:23:09.332940+00:00",
+  "model_path": "artifacts/decision_dataset/p5_fnr_shadow_v0_2_20260527/decision_lgbm_v0_2.pkl",
+  "threshold": 0.05,
+  "week_labels": [
+    "2026w10",
+    "2026w11",
+    "2026w12",
+    "2026w13"
+  ],
+  "weeks_analyzed": [
+    "2026w10",
+    "2026w11",
+    "2026w12",
+    "2026w13"
+  ],
+  "aggregate": {
+    "n_weeks": 4,
+    "total_races": 264,
+    "total_agreement_rate": 0.38636363636363635,
+    "total_rule_bet_decision_nobet": 160,
+    "total_rule_nobet_decision_bet": 2
+  },
+  "weeks": [
+    {
+      "week_label": "2026w10",
+      "n_races_snapshot": 48,
+      "threshold": 0.05,
+      "compare": {
+        "status": "ok",
+        "n_races": 48,
+        "agree_bet": 12,
+        "agree_nobet": 8,
+        "rule_bet_decision_nobet": 27,
+        "rule_nobet_decision_bet": 1,
+        "agreement_rate": 0.4166666666666667,
+        "rule_bet_decision_nobet_race_ids": [
+          "202603070601",
+          "202603070602",
+          "202603070604",
+          "202603070606",
+          "202603070610",
+          "202603070611",
+          "202603070612",
+          "202603070905",
+          "202603070906",
+          "202603070907",
+          "202603070909",
+          "202603070911",
+          "202603070912",
+          "202603080601",
+          "202603080602",
+          "202603080604",
+          "202603080606",
+          "202603080608",
+          "202603080609",
+          "202603080610",
+          "202603080611",
+          "202603080612",
+          "202603080901",
+          "202603080903",
+          "202603080910",
+          "202603080911",
+          "202603080912"
+        ],
+        "rule_nobet_decision_bet_race_ids": [
+          "202603080902"
+        ]
+      },
+      "rule_bet_decision_nobet_detail": [
+        {
+          "race_id": "202603070601",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.33774300005535995,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603070602",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.4550869654844525,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603070604",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3396740894588754,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603070606",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.27046702707293085,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603070610",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2384482047046534,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603070611",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.21673212563018127,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603070612",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3771701765549654,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603070905",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.21495199754013192,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603070906",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.24793612819277103,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603070907",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.48218803563138235,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603070909",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.4534844917786993,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603070911",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.14592020109595483,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603070912",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3771701765549654,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603080601",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2434475985538463,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603080602",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.29034266356634136,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603080604",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2497988778687444,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603080606",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.29034266356634136,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603080608",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.4032078317262448,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603080609",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.4556792090697696,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603080610",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2219357454994621,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603080611",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.40292144879091535,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603080612",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.17079706385059112,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603080901",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.30503147268020864,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603080903",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3496647391543063,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603080910",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.24900829507762834,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603080911",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.1636483141817594,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603080912",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.23037183627460728,
+          "no_bet_reason": "nan"
+        }
+      ],
+      "rule_nobet_decision_bet_detail": [
+        {
+          "race_id": "202603080902",
+          "portfolio_decision": "NO_BET",
+          "decision_recommend_race": "BET",
+          "decision_score_max": 0.5088073803693902,
+          "no_bet_reason": "exacta:min_confidence_gap|trifecta:min_confidence_gap"
+        }
+      ]
+    },
+    {
+      "week_label": "2026w11",
+      "n_races_snapshot": 72,
+      "threshold": 0.05,
+      "compare": {
+        "status": "ok",
+        "n_races": 72,
+        "agree_bet": 8,
+        "agree_nobet": 15,
+        "rule_bet_decision_nobet": 48,
+        "rule_nobet_decision_bet": 1,
+        "agreement_rate": 0.3194444444444444,
+        "rule_bet_decision_nobet_race_ids": [
+          "202603140601",
+          "202603140602",
+          "202603140603",
+          "202603140606",
+          "202603140608",
+          "202603140609",
+          "202603140610",
+          "202603140611",
+          "202603140701",
+          "202603140702",
+          "202603140703",
+          "202603140704",
+          "202603140705",
+          "202603140706",
+          "202603140707",
+          "202603140709",
+          "202603140902",
+          "202603140903",
+          "202603140904",
+          "202603140905",
+          "202603140907",
+          "202603140909",
+          "202603140910",
+          "202603140912",
+          "202603150602",
+          "202603150603",
+          "202603150604",
+          "202603150606",
+          "202603150607",
+          "202603150609",
+          "202603150610",
+          "202603150611",
+          "202603150612",
+          "202603150705",
+          "202603150706",
+          "202603150707",
+          "202603150709",
+          "202603150710",
+          "202603150711",
+          "202603150712",
+          "202603150901",
+          "202603150903",
+          "202603150904",
+          "202603150905",
+          "202603150907",
+          "202603150910",
+          "202603150911",
+          "202603150912"
+        ],
+        "rule_nobet_decision_bet_race_ids": [
+          "202603140607"
+        ]
+      },
+      "rule_bet_decision_nobet_detail": [
+        {
+          "race_id": "202603140601",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2291357795433837,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140602",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.24798521878902804,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140603",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3771701765549654,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140606",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.30292986257629356,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140608",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3364184100241329,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140609",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.41976652497151545,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140610",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.30292986257629356,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140611",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2434475985538463,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140701",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.4555521930865692,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140702",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.23933033348805033,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140703",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.24170849788468796,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140704",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2887815996182237,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140705",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.23145591018536446,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140706",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.24703205873276293,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140707",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.4556792090697696,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140709",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.302360717824573,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140902",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3365537848675194,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140903",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.4542012369568428,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140904",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2581237175739392,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140905",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2841696927324039,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140907",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.26725430057778693,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140909",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.1466944419444948,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140910",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3255140697328288,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603140912",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3862486297559407,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150602",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3014239940229413,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150603",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.4345144343996651,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150604",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2384464107922457,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150606",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.1710239345960749,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150607",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2291357795433837,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150609",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2350841663805767,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150610",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.45351162927967265,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150611",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.4703197173135461,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150612",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2233450260216847,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150705",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3744353561846099,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150706",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.1582293857803295,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150707",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.14093256498949616,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150709",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.12788739480495648,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150710",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.28362699925963897,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150711",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.24461987133273977,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150712",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.1521216923208726,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150901",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.21878252944109686,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150903",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.28845427635143883,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150904",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.34057768637570035,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150905",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.20101295154439847,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150907",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.24716212603088006,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150910",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2986842543744381,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150911",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.1710239345960749,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603150912",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.23960222826311042,
+          "no_bet_reason": "nan"
+        }
+      ],
+      "rule_nobet_decision_bet_detail": [
+        {
+          "race_id": "202603140607",
+          "portfolio_decision": "NO_BET",
+          "decision_recommend_race": "BET",
+          "decision_score_max": 0.5975137306548738,
+          "no_bet_reason": "exacta:allocation_zero|trio:allocation_zero|trifecta:allocation_zero"
+        }
+      ]
+    },
+    {
+      "week_label": "2026w12",
+      "n_races_snapshot": 72,
+      "threshold": 0.05,
+      "compare": {
+        "status": "ok",
+        "n_races": 72,
+        "agree_bet": 13,
+        "agree_nobet": 19,
+        "rule_bet_decision_nobet": 40,
+        "rule_nobet_decision_bet": 0,
+        "agreement_rate": 0.4444444444444444,
+        "rule_bet_decision_nobet_race_ids": [
+          "202603210602",
+          "202603210603",
+          "202603210606",
+          "202603210607",
+          "202603210608",
+          "202603210609",
+          "202603210611",
+          "202603210612",
+          "202603210702",
+          "202603210706",
+          "202603210707",
+          "202603210708",
+          "202603210710",
+          "202603210904",
+          "202603210906",
+          "202603210907",
+          "202603210908",
+          "202603210910",
+          "202603210911",
+          "202603210912",
+          "202603220602",
+          "202603220603",
+          "202603220604",
+          "202603220606",
+          "202603220608",
+          "202603220609",
+          "202603220610",
+          "202603220701",
+          "202603220702",
+          "202603220704",
+          "202603220706",
+          "202603220711",
+          "202603220902",
+          "202603220904",
+          "202603220905",
+          "202603220906",
+          "202603220907",
+          "202603220910",
+          "202603220911",
+          "202603220912"
+        ],
+        "rule_nobet_decision_bet_race_ids": []
+      },
+      "rule_bet_decision_nobet_detail": [
+        {
+          "race_id": "202603210602",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3978040607119958,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603210603",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3346045270911682,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603210606",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.402793865273199,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603210607",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2385616436382076,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603210608",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.4103636102529773,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603210609",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.32229660699897833,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603210611",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2926097434021347,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603210612",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.4457998934049835,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603210702",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2572340218366243,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603210706",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3683022159217402,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603210707",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.23139890551353673,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603210708",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2450145395531673,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603210710",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2787507330498905,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603210904",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3374616880850993,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603210906",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3771701765549654,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603210907",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3848818305525436,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603210908",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2484227315810131,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603210910",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.17108066350011686,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603210911",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.33433125588256446,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603210912",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3744353561846099,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603220602",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.4948676742714557,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603220603",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.24947180096733593,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603220604",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.4195648594911249,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603220606",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.38567587717192087,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603220608",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3629475906263647,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603220609",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2887815996182237,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603220610",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.41976652497151545,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603220701",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.40977539662128326,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603220702",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.23139890551353673,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603220704",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2907539997713912,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603220706",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3586827455089906,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603220711",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.13113547704280754,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603220902",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.28003007900565374,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603220904",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.41760947457968395,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603220905",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2212706366940097,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603220906",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2502168209089846,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603220907",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3711595816443913,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603220910",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.19072233763547536,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603220911",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.30311973022325206,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603220912",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.18529320427178134,
+          "no_bet_reason": "nan"
+        }
+      ],
+      "rule_nobet_decision_bet_detail": []
+    },
+    {
+      "week_label": "2026w13",
+      "n_races_snapshot": 72,
+      "threshold": 0.05,
+      "compare": {
+        "status": "ok",
+        "n_races": 72,
+        "agree_bet": 9,
+        "agree_nobet": 18,
+        "rule_bet_decision_nobet": 45,
+        "rule_nobet_decision_bet": 0,
+        "agreement_rate": 0.375,
+        "rule_bet_decision_nobet_race_ids": [
+          "202603280602",
+          "202603280603",
+          "202603280606",
+          "202603280608",
+          "202603280609",
+          "202603280610",
+          "202603280611",
+          "202603280706",
+          "202603280707",
+          "202603280708",
+          "202603280709",
+          "202603280710",
+          "202603280711",
+          "202603280901",
+          "202603280902",
+          "202603280904",
+          "202603280905",
+          "202603280906",
+          "202603280907",
+          "202603280908",
+          "202603280910",
+          "202603280912",
+          "202603290601",
+          "202603290602",
+          "202603290603",
+          "202603290604",
+          "202603290605",
+          "202603290606",
+          "202603290607",
+          "202603290608",
+          "202603290611",
+          "202603290701",
+          "202603290704",
+          "202603290705",
+          "202603290707",
+          "202603290708",
+          "202603290710",
+          "202603290711",
+          "202603290712",
+          "202603290903",
+          "202603290906",
+          "202603290907",
+          "202603290909",
+          "202603290911",
+          "202603290912"
+        ],
+        "rule_nobet_decision_bet_race_ids": []
+      },
+      "rule_bet_decision_nobet_detail": [
+        {
+          "race_id": "202603280602",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.32416502510899486,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280603",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3372582672488371,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280606",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.36625501291256013,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280608",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.45503139676280147,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280609",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.34554813704437815,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280610",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.4683622067922393,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280611",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2478654912527703,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280706",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.23139890551353673,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280707",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.21828678620207598,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280708",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.26297125318776626,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280709",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.19535487450317485,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280710",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2423756714793264,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280711",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2640724465849246,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280901",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.33496108902366484,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280902",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.4584784027367651,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280904",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3355811257768843,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280905",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2566732282407224,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280906",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.33467565381284786,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280907",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.376881832063858,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280908",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.36625501291256013,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280910",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2776193707750201,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603280912",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.40977539662128326,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290601",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3971797930916183,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290602",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.19984477730039993,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290603",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3744353561846099,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290604",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.23176289709488354,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290605",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2094667967824228,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290606",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.48032199912221607,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290607",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.21606838341828857,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290608",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.24275972565018816,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290611",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.14061297443974927,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290701",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.40823940142597104,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290704",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2421926186156907,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290705",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.4015028616240529,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290707",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.24461987133273977,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290708",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2603573733669315,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290710",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.3320138185495152,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290711",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2149859777637716,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290712",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.4887532966197289,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290903",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.18837131101386098,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290906",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.2591880398201049,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290907",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.23851398519098754,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290909",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.15630363454961518,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290911",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.25140432448812966,
+          "no_bet_reason": "nan"
+        },
+        {
+          "race_id": "202603290912",
+          "portfolio_decision": "BET",
+          "decision_recommend_race": "NO_BET",
+          "decision_score_max": 0.1975045349687093,
+          "no_bet_reason": "nan"
+        }
+      ],
+      "rule_nobet_decision_bet_detail": []
+    }
+  ]
+}

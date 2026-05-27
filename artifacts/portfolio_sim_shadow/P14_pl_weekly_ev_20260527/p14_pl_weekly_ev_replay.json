@@ -1,0 +1,108 @@
+{
+  "generated_at": "2026-05-27T14:14:23.394892+00:00",
+  "layer": "B",
+  "week_labels": [
+    "2026w10",
+    "2026w11",
+    "2026w12",
+    "2026w13"
+  ],
+  "mc_samples": 1000,
+  "weekly_results": [
+    {
+      "week_label": "2026w10",
+      "status": "ok",
+      "n_races": 48,
+      "n_prediction_rows": 666,
+      "independent": {
+        "n_candidates": 6720,
+        "n_races_with_candidates": 48,
+        "trio_mean_ev": -0.6038066976623445,
+        "trifecta_mean_ev": 0.3286687078493529
+      },
+      "plackett_luce": {
+        "n_candidates": 6720,
+        "n_races_with_candidates": 48,
+        "trio_mean_ev": -0.7649742552083334,
+        "trifecta_mean_ev": -0.7088842881944444
+      },
+      "ev_delta": {
+        "trio_mean_ev": -0.161168,
+        "trifecta_mean_ev": -1.037553
+      }
+    },
+    {
+      "week_label": "2026w11",
+      "status": "ok",
+      "n_races": 72,
+      "n_prediction_rows": 1038,
+      "independent": {
+        "n_candidates": 10080,
+        "n_races_with_candidates": 72,
+        "trio_mean_ev": -0.5291670489789396,
+        "trifecta_mean_ev": 0.24275939812149083
+      },
+      "plackett_luce": {
+        "n_candidates": 10080,
+        "n_races_with_candidates": 72,
+        "trio_mean_ev": -0.7387737499999999,
+        "trifecta_mean_ev": -0.7438599143518518
+      },
+      "ev_delta": {
+        "trio_mean_ev": -0.209607,
+        "trifecta_mean_ev": -0.986619
+      }
+    },
+    {
+      "week_label": "2026w12",
+      "status": "ok",
+      "n_races": 72,
+      "n_prediction_rows": 1013,
+      "independent": {
+        "n_candidates": 10080,
+        "n_races_with_candidates": 72,
+        "trio_mean_ev": -0.5437161574942255,
+        "trifecta_mean_ev": 0.2957855091169808
+      },
+      "plackett_luce": {
+        "n_candidates": 10080,
+        "n_races_with_candidates": 72,
+        "trio_mean_ev": -0.7405323715277777,
+        "trifecta_mean_ev": -0.7204698194444444
+      },
+      "ev_delta": {
+        "trio_mean_ev": -0.196816,
+        "trifecta_mean_ev": -1.016255
+      }
+    },
+    {
+      "week_label": "2026w13",
+      "status": "ok",
+      "n_races": 72,
+      "n_prediction_rows": 986,
+      "independent": {
+        "n_candidates": 10080,
+        "n_races_with_candidates": 72,
+        "trio_mean_ev": -0.5282956395998144,
+        "trifecta_mean_ev": 0.2730554191955876
+      },
+      "plackett_luce": {
+        "n_candidates": 10080,
+        "n_races_with_candidates": 72,
+        "trio_mean_ev": -0.7250956631944444,
+        "trifecta_mean_ev": -0.7221327407407407
+      },
+      "ev_delta": {
+        "trio_mean_ev": -0.1968,
+        "trifecta_mean_ev": -0.995188
+      }
+    }
+  ],
+  "aggregate": {
+    "n_weeks_ok": 4,
+    "trio_mean_ev_delta_avg": -0.191098,
+    "trifecta_mean_ev_delta_avg": -1.008904,
+    "pl_ev_improvement": false,
+    "interpretation": "PL より independent が高 EV（PL は保守的）"
+  }
+}

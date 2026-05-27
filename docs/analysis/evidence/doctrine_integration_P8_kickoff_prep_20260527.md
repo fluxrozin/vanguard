@@ -2,7 +2,7 @@
 
 ## 概要
 
-Gate 3 正式のブロッカーである **P8 暗黙知 10 特徴量**について、runbook §8 の着手前確認を完了し、**Phase 8.A（i–ii）・8.B（v–vii）・8.C（viii–x）** の層 B 実装を完了した。残りは **Phase 8.D**（`odds_flow_signed`）のみ。
+Gate 3 正式のブロッカーである **P8 暗黙知 10 特徴量**について、runbook §8 の着手前確認を完了し、**Phase 8.A（i–ii）・8.B（v–vii）・8.C（viii–x）・8.D（ix）** の層 B 実装を完了した。
 
 ## 着手前確認（runbook §8.2）
 
@@ -23,13 +23,13 @@ Gate 3 正式のブロッカーである **P8 暗黙知 10 特徴量**につい�
 | 8.B vii  | `rest_pattern`            | ✅   | [evidence](./doctrine_integration_P8_rest_pattern_20260527.md)（`interval_days` 冗長） |
 | 8.C viii | `prev_time_delta`         | ✅   | [evidence](./doctrine_integration_P8_prev_time_delta_20260527.md)（gain 13/57）        |
 | 8.C x    | `form_peak_index`         | ✅   | [evidence](./doctrine_integration_P8_form_peak_index_20260527.md)（SHAP 17/57）        |
+| 8.D ix   | `odds_flow_signed`        | ✅   | [evidence](./doctrine_integration_P8_odds_flow_signed_20260527.md)（Decision のみ）    |
 
 ## 未完了
 
-| Phase | 内容                                                               |
-| ----- | ------------------------------------------------------------------ |
-| 8.D   | ix `odds_flow_signed`（Decision のみ・Layer1 禁止列追加）          |
-| Gate  | Phase D 完了 + P3 Prod GO 後の **P8 着手判定** [x]（checklist §2） |
+| Phase | 内容                                                   |
+| ----- | ------------------------------------------------------ |
+| Gate  | **P8 着手判定**（P3 Prod GO 後）— 層 B 10 特徴量完走済 |
 
 ## 参照
 

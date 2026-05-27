@@ -22,9 +22,9 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--random-state", type=int, default=42)
     p.add_argument(
         "--feature-set",
-        choices=("v0", "v0_1", "v0_2", "v0_2_race_meta"),
+        choices=("v0", "v0_1", "v0_2", "v0_2_race_meta", "v0_2_pre_off", "v0_2_race_meta_pre_off"),
         default="v0",
-        help="v0: 従来7特徴。v0_1: log_odds 追加。v0_2: Zone/signed KL 追加",
+        help="v0: 従来7特徴。v0_1: log_odds 追加。v0_2: Zone/signed KL 追加。v0_2_pre_off: Pre-Off 列追加",
     )
     return p.parse_args()
 

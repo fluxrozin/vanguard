@@ -37,7 +37,18 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--thresholds", default=",".join(str(t) for t in DEFAULT_THRESHOLDS))
     p.add_argument("--oof-predictions-path", type=Path, default=DEFAULT_OOF_PRED)
     p.add_argument("--output-dir", type=Path, default=DEFAULT_OUT)
-    p.add_argument("--feature-set", default="v0_1", choices=("v0", "v0_1", "v0_2", "v0_2_race_meta"))
+    p.add_argument(
+        "--feature-set",
+        default="v0_1",
+        choices=(
+            "v0",
+            "v0_1",
+            "v0_2",
+            "v0_2_race_meta",
+            "v0_2_pre_off",
+            "v0_2_race_meta_pre_off",
+        ),
+    )
     return p.parse_args()
 
 
@@ -53,10 +64,12 @@ def _build_decision_dataset(predictions_path: Path, output_path: Path, *, featur
         str(output_path),
         "--include-v0-1-extras",
     ]
-    if feature_set in ("v0_2", "v0_2_race_meta"):
+    if feature_set in ("v0_2", "v0_2_race_meta", "v0_2_pre_off", "v0_2_race_meta_pre_off"):
         cmd.append("--include-v0-2-extras")
-    if feature_set == "v0_2_race_meta":
+    if feature_set in ("v0_2_race_meta", "v0_2_race_meta_pre_off"):
         cmd.append("--include-race-meta")
+    if feature_set in ("v0_2_pre_off", "v0_2_race_meta_pre_off"):
+        cmd.append("--include-pre-off-extras")
     result = subprocess.run(cmd, check=False, text=True, capture_output=True)
     if result.returncode != 0:
         sys.stderr.write(result.stdout)
@@ -87,13 +100,51 @@ def _train_model(dataset_path: Path, model_path: Path, metrics_path: Path, *, fe
     return json.loads(metrics_path.read_text(encoding="utf-8"))
 
 
-def _score_predictions(predictions_path: Path, model_path: Path, output_path: Path) -> pd.DataFrame:
+def _score_predictions(
+    predictions_path: Path,
+    model_path: Path,
+    output_path: Path,
+    *,
+    feature_set: str,
+) -> pd.DataFrame:
+    import pickle
+
+    import numpy as np
+
     from vanguard.analysis.decision_read_shadow import normalize_weekly_predictions_for_decision
-    from vanguard.analysis.decision_scorer import score_predictions
 
     preds = pd.read_csv(predictions_path)
     preds = normalize_weekly_predictions_for_decision(preds)
-    scored = score_predictions(preds, model_path=model_path)
+
+    if feature_set in ("v0", "v0_1"):
+        from vanguard.analysis.decision_scorer import score_predictions
+
+        scored = score_predictions(preds, model_path=model_path, feature_set=feature_set)
+        scored.to_csv(output_path, index=False)
+        return scored
+
+    from typing import cast
+
+    from vanguard.analysis.decision_dataset import build_decision_dataset_from_predictions
+    from vanguard.analysis.decision_train import FeatureSet, _columns_for_feature_set, _prepare_feature_matrix
+
+    include_race_meta = feature_set in ("v0_2_race_meta", "v0_2_race_meta_pre_off")
+    include_pre_off = feature_set in ("v0_2_pre_off", "v0_2_race_meta_pre_off")
+    decision_df = build_decision_dataset_from_predictions(
+        preds,
+        include_v0_2_extras=True,
+        include_race_meta=include_race_meta,
+        include_pre_off_extras=include_pre_off,
+    )
+    fs = cast(FeatureSet, feature_set)
+    with model_path.open("rb") as f:
+        clf = pickle.load(f)
+    x = _prepare_feature_matrix(decision_df, feature_set=fs)
+    cols = _columns_for_feature_set(fs)
+    proba = clf.predict_proba(x[list(cols)])[:, 1]
+    scored = preds.copy()
+    scored["decision_score"] = proba
+    scored["decision_recommend"] = np.where(proba >= 0.5, "BET", "NO_BET")
     scored.to_csv(output_path, index=False)
     return scored
 
@@ -103,6 +154,7 @@ def _weekly_fnr(
     week_label: str,
     model_path: Path,
     thresholds: tuple[float, ...],
+    feature_set: str,
 ) -> dict[str, Any]:
     from vanguard.analysis.decision_fnr import (
         aggregate_race_max_decision_score,
@@ -120,7 +172,12 @@ def _weekly_fnr(
         }
     bets = pd.read_csv(bets_path)
     race_profits = aggregate_race_profit_from_portfolio_bets(bets)
-    scored = _score_predictions(pred_path, model_path, Path(tempfile.gettempdir()) / f"{week_label}_scored.csv")
+    scored = _score_predictions(
+        pred_path,
+        model_path,
+        Path(tempfile.gettempdir()) / f"{week_label}_scored.csv",
+        feature_set=feature_set,
+    )
     race_scores = aggregate_race_max_decision_score(scored)
     fnr = compute_false_negative_rate_sweep(
         race_profits=race_profits,
@@ -158,7 +215,13 @@ def run_layer_b(
     train_metrics = _train_model(dataset_path, model_path, metrics_path, feature_set=feature_set)
 
     weekly_results = [
-        _weekly_fnr(week_label=label, model_path=model_path, thresholds=thresholds) for label in week_labels
+        _weekly_fnr(
+            week_label=label,
+            model_path=model_path,
+            thresholds=thresholds,
+            feature_set=feature_set,
+        )
+        for label in week_labels
     ]
     ok_weeks = [w for w in weekly_results if w.get("status") == "ok"]
     all_pass = bool(ok_weeks) and all(w["fnr"]["all_pass_under_5pct"] for w in ok_weeks)

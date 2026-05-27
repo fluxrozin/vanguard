@@ -26,7 +26,7 @@ OOF_PATHS: dict[str, Path] = {
 }
 
 
-def _build_parquet(*, predictions_path: Path, output_path: Path) -> None:
+def _build_parquet(*, predictions_path: Path, output_path: Path, include_pre_off: bool = False) -> None:
     cmd = [
         "uv",
         "run",
@@ -39,6 +39,8 @@ def _build_parquet(*, predictions_path: Path, output_path: Path) -> None:
         "--include-v0-2-extras",
         "--include-race-meta",
     ]
+    if include_pre_off:
+        cmd.append("--include-pre-off-extras")
     logger.info("decision dataset ビルド", cmd=" ".join(cmd))
     result = subprocess.run(cmd, check=False, text=True, capture_output=True)
     if result.returncode != 0:
@@ -84,12 +86,15 @@ def run_batch(*, output_root: Path) -> dict[str, object]:
     pd.concat(frames, ignore_index=True).to_csv(combined_pred, index=False)
     combined_parquet = output_root / "decision_combined.parquet"
     _build_parquet(predictions_path=combined_pred, output_path=combined_parquet)
+    combined_pre_off_parquet = output_root / "decision_combined_pre_off.parquet"
+    _build_parquet(predictions_path=combined_pred, output_path=combined_pre_off_parquet, include_pre_off=True)
 
     metrics: dict[str, object] = {}
-    for feature_set in ("v0_1", "v0_2", "v0_2_race_meta"):
+    for feature_set in ("v0_1", "v0_2", "v0_2_race_meta", "v0_2_pre_off", "v0_2_race_meta_pre_off"):
+        dataset_path = combined_pre_off_parquet if "pre_off" in feature_set else combined_parquet
         metrics_path = output_root / f"metrics_{feature_set}_combined.json"
         metrics[feature_set] = _train(
-            dataset_path=combined_parquet,
+            dataset_path=dataset_path,
             feature_set=feature_set,
             metrics_path=metrics_path,
         )
@@ -97,11 +102,14 @@ def run_batch(*, output_root: Path) -> dict[str, object]:
     v01 = _metric_dict(metrics.get("v0_1"))
     v02 = _metric_dict(metrics.get("v0_2"))
     v02rm = _metric_dict(metrics.get("v0_2_race_meta"))
+    v02po = _metric_dict(metrics.get("v0_2_pre_off"))
+    v02rmpo = _metric_dict(metrics.get("v0_2_race_meta_pre_off"))
     summary = {
         "generated_at": datetime.now(tz=UTC).isoformat(),
         "output_root": str(output_root),
         "period_parquets": period_parquets,
         "combined_parquet": str(combined_parquet),
+        "combined_pre_off_parquet": str(combined_pre_off_parquet),
         "combined_rows": int(pd.read_parquet(combined_parquet).shape[0]),
         "metrics": metrics,
         "comparison": {
@@ -110,6 +118,8 @@ def run_batch(*, output_root: Path) -> dict[str, object]:
             "v0_2_race_meta_vs_v0_1_log_loss_delta": _delta(v02rm, v01, "log_loss"),
             "v0_2_race_meta_vs_v0_1_brier_delta": _delta(v02rm, v01, "brier_score"),
             "v0_2_race_meta_vs_v0_2_brier_delta": _delta(v02rm, v02, "brier_score"),
+            "v0_2_pre_off_vs_v0_2_brier_delta": _delta(v02po, v02, "brier_score"),
+            "v0_2_race_meta_pre_off_vs_v0_2_race_meta_brier_delta": _delta(v02rmpo, v02rm, "brier_score"),
         },
     }
     summary_path = output_root / "p5_oof_full_batch_summary.json"

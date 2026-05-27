@@ -1,0 +1,234 @@
+{
+  "generated_at": "2026-05-27T14:20:21.802215+00:00",
+  "layer": "B",
+  "feature_set": "v0_2_race_meta",
+  "thresholds": [
+    0.05,
+    0.1,
+    0.2,
+    0.5
+  ],
+  "week_labels": [
+    "2026w10",
+    "2026w11",
+    "2026w12",
+    "2026w13"
+  ],
+  "train_metrics": {
+    "status": "ok",
+    "model": "lightgbm",
+    "feature_set": "v0_2_race_meta",
+    "split_mode": "group_race_id",
+    "split_trial": 0,
+    "n_rows": 57186,
+    "n_train": 42798,
+    "n_test": 14388,
+    "accuracy": 0.9275090353072004,
+    "log_loss": 0.20422224377297638,
+    "brier_score": 0.05788942248304777,
+    "feature_columns": [
+      "layer1_p_win",
+      "odds_pre_race",
+      "minutes_before_snapshot",
+      "implied_prob_pre_race",
+      "confidence_gap",
+      "expected_value",
+      "n_runners",
+      "log_odds_layer1_over_pre_race_db",
+      "rank_ratio",
+      "zone_ord",
+      "implied_prob_normalized",
+      "signed_kl",
+      "kl_zone_multiplier",
+      "pace_scenario_prob_SUPER_HIGH",
+      "pace_scenario_prob_HIGH",
+      "pace_scenario_prob_MIDDLE",
+      "pace_scenario_prob_SLOW",
+      "pace_scenario_prob_SUPER_SLOW",
+      "pace_controller_strength"
+    ],
+    "feature_importance_gain": {
+      "layer1_p_win": 2091.890806411842,
+      "odds_pre_race": 21984.758449460107,
+      "minutes_before_snapshot": 0.0,
+      "implied_prob_pre_race": 9676.495081262514,
+      "confidence_gap": 1112.4436536256142,
+      "expected_value": 1841.4069851538557,
+      "n_runners": 431.3260502724662,
+      "log_odds_layer1_over_pre_race_db": 0.0,
+      "rank_ratio": 1335.9693249757534,
+      "zone_ord": 3.227779984474182,
+      "implied_prob_normalized": 21432.04688575818,
+      "signed_kl": 1101.855567993972,
+      "kl_zone_multiplier": 643.7057346160325,
+      "pace_scenario_prob_SUPER_HIGH": 543.0214984478654,
+      "pace_scenario_prob_HIGH": 216.88000631677264,
+      "pace_scenario_prob_MIDDLE": 171.75218334794044,
+      "pace_scenario_prob_SLOW": 440.57420831699716,
+      "pace_scenario_prob_SUPER_SLOW": 0.0,
+      "pace_controller_strength": 0.0
+    },
+    "n_estimators_actual": 200,
+    "model_output_path": "artifacts/decision_dataset/p5_fnr_shadow_v0_2_race_meta_20260527/decision_lgbm_v0_2_race_meta.pkl",
+    "n_races_total": 4198,
+    "n_races_train": 3148,
+    "n_races_test": 1050,
+    "roc_auc": 0.8401715331838576
+  },
+  "weekly_results": [
+    {
+      "week_label": "2026w10",
+      "status": "ok",
+      "portfolio_bet_races": 39,
+      "fnr": {
+        "thresholds": [
+          {
+            "threshold": 0.05,
+            "portfolio_bet_races": 39,
+            "false_negative_count": 0,
+            "false_negative_rate": 0.0,
+            "blocked_races": 0
+          },
+          {
+            "threshold": 0.1,
+            "portfolio_bet_races": 39,
+            "false_negative_count": 0,
+            "false_negative_rate": 0.0,
+            "blocked_races": 0
+          },
+          {
+            "threshold": 0.2,
+            "portfolio_bet_races": 39,
+            "false_negative_count": 0,
+            "false_negative_rate": 0.0,
+            "blocked_races": 4
+          },
+          {
+            "threshold": 0.5,
+            "portfolio_bet_races": 39,
+            "false_negative_count": 3,
+            "false_negative_rate": 0.07692307692307693,
+            "blocked_races": 29
+          }
+        ],
+        "all_pass_under_5pct": false
+      }
+    },
+    {
+      "week_label": "2026w11",
+      "status": "ok",
+      "portfolio_bet_races": 56,
+      "fnr": {
+        "thresholds": [
+          {
+            "threshold": 0.05,
+            "portfolio_bet_races": 56,
+            "false_negative_count": 0,
+            "false_negative_rate": 0.0,
+            "blocked_races": 0
+          },
+          {
+            "threshold": 0.1,
+            "portfolio_bet_races": 56,
+            "false_negative_count": 0,
+            "false_negative_rate": 0.0,
+            "blocked_races": 0
+          },
+          {
+            "threshold": 0.2,
+            "portfolio_bet_races": 56,
+            "false_negative_count": 3,
+            "false_negative_rate": 0.05357142857142857,
+            "blocked_races": 9
+          },
+          {
+            "threshold": 0.5,
+            "portfolio_bet_races": 56,
+            "false_negative_count": 15,
+            "false_negative_rate": 0.26785714285714285,
+            "blocked_races": 48
+          }
+        ],
+        "all_pass_under_5pct": false
+      }
+    },
+    {
+      "week_label": "2026w12",
+      "status": "ok",
+      "portfolio_bet_races": 53,
+      "fnr": {
+        "thresholds": [
+          {
+            "threshold": 0.05,
+            "portfolio_bet_races": 53,
+            "false_negative_count": 0,
+            "false_negative_rate": 0.0,
+            "blocked_races": 0
+          },
+          {
+            "threshold": 0.1,
+            "portfolio_bet_races": 53,
+            "false_negative_count": 0,
+            "false_negative_rate": 0.0,
+            "blocked_races": 0
+          },
+          {
+            "threshold": 0.2,
+            "portfolio_bet_races": 53,
+            "false_negative_count": 0,
+            "false_negative_rate": 0.0,
+            "blocked_races": 4
+          },
+          {
+            "threshold": 0.5,
+            "portfolio_bet_races": 53,
+            "false_negative_count": 10,
+            "false_negative_rate": 0.18867924528301888,
+            "blocked_races": 39
+          }
+        ],
+        "all_pass_under_5pct": false
+      }
+    },
+    {
+      "week_label": "2026w13",
+      "status": "ok",
+      "portfolio_bet_races": 54,
+      "fnr": {
+        "thresholds": [
+          {
+            "threshold": 0.05,
+            "portfolio_bet_races": 54,
+            "false_negative_count": 0,
+            "false_negative_rate": 0.0,
+            "blocked_races": 0
+          },
+          {
+            "threshold": 0.1,
+            "portfolio_bet_races": 54,
+            "false_negative_count": 0,
+            "false_negative_rate": 0.0,
+            "blocked_races": 0
+          },
+          {
+            "threshold": 0.2,
+            "portfolio_bet_races": 54,
+            "false_negative_count": 1,
+            "false_negative_rate": 0.018518518518518517,
+            "blocked_races": 4
+          },
+          {
+            "threshold": 0.5,
+            "portfolio_bet_races": 54,
+            "false_negative_count": 14,
+            "false_negative_rate": 0.25925925925925924,
+            "blocked_races": 44
+          }
+        ],
+        "all_pass_under_5pct": false
+      }
+    }
+  ],
+  "all_weeks_pass_under_5pct": false,
+  "model_path": "artifacts/decision_dataset/p5_fnr_shadow_v0_2_race_meta_20260527/decision_lgbm_v0_2_race_meta.pkl"
+}

@@ -39,9 +39,17 @@ def _parse_args() -> argparse.Namespace:
     )
     p.add_argument(
         "--feature-set",
-        choices=("auto", "v0", "v0_1"),
+        choices=(
+            "auto",
+            "v0",
+            "v0_1",
+            "v0_2",
+            "v0_2_race_meta",
+            "v0_2_pre_off",
+            "v0_2_race_meta_pre_off",
+        ),
         default="auto",
-        help="auto: 学習済みの特徴数 (7/8) から推測。v0 / v0_1 で上書き",
+        help="auto: 学習済みの特徴数から推測。明示指定で上書き",
     )
     return p.parse_args()
 

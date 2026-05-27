@@ -12,7 +12,9 @@ import pandas as pd
 from vanguard.analysis.decision_contract import (
     decision_dataset_v0_1_column_order,
     decision_dataset_v0_2_column_order,
+    decision_dataset_v0_2_pre_off_column_order,
     decision_dataset_v0_2_race_meta_column_order,
+    decision_dataset_v0_2_race_meta_pre_off_column_order,
     decision_dataset_v0_column_order,
 )
 from vanguard.analysis.decision_dataset import (
@@ -79,6 +81,11 @@ def _parse_args() -> argparse.Namespace:
         action="store_true",
         help="race-meta 列 (pace_scenario_prob_*, pace_controller_strength) を broadcast する",
     )
+    p.add_argument(
+        "--include-pre-off-extras",
+        action="store_true",
+        help="Pre-Off 列 (body_weight_today_z, odds_flow_signed) を付与する (v0.2 を内包)",
+    )
     return p.parse_args()
 
 
@@ -104,6 +111,14 @@ def main() -> None:
             "v0_2_race_meta": {
                 "version": "0.2+race_meta",
                 "columns": decision_dataset_v0_2_race_meta_column_order(),
+            },
+            "v0_2_pre_off": {
+                "version": "0.2+pre_off",
+                "columns": decision_dataset_v0_2_pre_off_column_order(),
+            },
+            "v0_2_race_meta_pre_off": {
+                "version": "0.2+race_meta+pre_off",
+                "columns": decision_dataset_v0_2_race_meta_pre_off_column_order(),
             },
         }
         sys.stdout.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
@@ -134,6 +149,7 @@ def main() -> None:
         include_v0_1_extras=bool(args.include_v0_1_extras),
         include_v0_2_extras=bool(args.include_v0_2_extras),
         include_race_meta=bool(args.include_race_meta),
+        include_pre_off_extras=bool(args.include_pre_off_extras),
     )
     _write_dataset(built, args.output_path)
     sys.stderr.write(f"rows={len(built)} cols={len(built.columns)} -> {args.output_path}\n")

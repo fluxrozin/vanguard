@@ -42,7 +42,7 @@ uv run task analysis:p5-stage2-shadow-sweep
 
 ## 未完了（Gate / 本番）
 
-- [ ] v0_2 + signed KL 入力での FNR 再評価
+- [x] v0_2 + signed KL / pre_off 入力での FNR 再評価 — [FNR pre_off](./doctrine_integration_P5_fnr_pre_off_20260527.md)
 - [ ] P3 Prod GO 後の本番 threshold>0 配線
 
 ## 参照

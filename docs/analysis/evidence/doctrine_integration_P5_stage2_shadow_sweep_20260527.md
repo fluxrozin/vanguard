@@ -50,8 +50,9 @@ uv run python scripts/run_p5_stage2_shadow_sweep.py --run-replay
 ## 残ブロッカー（本番 Stage 3 GO 前）
 
 1. P3 Prod GO（checklist §2 P5 本番着手判定）
-2. 不一致レース（disagreement）事後解析テンプレ
-3. v0_2 + signed KL 入力での FNR 再評価
+2. ~~不一致レース（disagreement）事後解析テンプレ~~ — [disagreement](./doctrine_integration_P5_disagreement_shadow_20260527.md)（層 B 完了）
+
+- [x] v0_2 + signed KL 入力での FNR 再評価 — [FNR v0_2](./doctrine_integration_P5_fnr_v0_2_20260527.md) / [FNR pre_off](./doctrine_integration_P5_fnr_pre_off_20260527.md)
 
 ## 参照
 

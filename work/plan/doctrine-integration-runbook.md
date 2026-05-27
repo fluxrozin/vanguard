@@ -608,7 +608,7 @@ uv run python -m vanguard.analysis.portfolio_optimizer \
 - [x] Phase 5.B: FNR 層 B 集計（thr ≤ 0.10 で全週 < 5%）— [FNR layer B](../../docs/analysis/evidence/doctrine_integration_P5_fnr_shadow_layer_b_20260527.md)
 - [x] Phase 5.C: 4 段階閾値スイープ + FNR + **portfolio replay 16/16** — [stage2 sweep](../../docs/analysis/evidence/doctrine_integration_P5_stage2_shadow_sweep_20260527.md)
 - [ ] Phase 5.C: portfolio 週次 replay で ROI / DD / n_bets 三採用ゲートを確認（replay 配線済・採用ゲート集計は未）
-- [ ] Phase 5.C: 不一致レース事後解析レポートが evidence に保存された
+- [x] Phase 5.C: 不一致レース事後解析レポートが evidence に保存された — [disagreement](../../docs/analysis/evidence/doctrine_integration_P5_disagreement_shadow_20260527.md)（層 B w10–w13；層 A ROI 付き再解析は forward 後）
 - [ ] Phase 5.D: 合議で 4 条件 PASS が確認され、議事録が `docs/analysis/evidence/doctrine_council_<yyyymmdd>.md` に残された
 - [ ] Phase 5.D: 本番 `decision_score_threshold > 0` が反映された
 - [ ] 本番反映後 4 週で false negative rate < 5% を維持

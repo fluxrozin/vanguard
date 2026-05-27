@@ -114,6 +114,28 @@ def decision_dataset_v0_2_race_meta_column_order() -> list[str]:
     return [*base[:insert_at], *decision_race_meta_column_order(), *base[insert_at:]]
 
 
+def decision_pre_off_column_names() -> list[str]:
+    """Pre-Off チャネル列 (Plan §5.11 / P8 Phase 8.D)."""
+    return [BODY_WEIGHT_TODAY_Z_COLUMN, ODDS_FLOW_SIGNED_COLUMN]
+
+
+def decision_dataset_v0_2_pre_off_column_order() -> list[str]:
+    """v0.2 列 + Pre-Off 列 (Plan §5.11 / §5.8 Phase 8.D)."""
+    base = decision_dataset_v0_2_column_order()
+    insert_at = base.index(LABEL_REALIZED_PROFIT_UNITS)
+    return [*base[:insert_at], *decision_pre_off_column_names(), *base[insert_at:]]
+
+
+def decision_dataset_v0_2_race_meta_pre_off_column_order() -> list[str]:
+    """v0.2 + race-meta + Pre-Off 列."""
+    base = decision_dataset_v0_2_race_meta_column_order()
+    insert_at = base.index(LABEL_REALIZED_PROFIT_UNITS)
+    pre_off = decision_pre_off_column_names()
+    without_pre_off = [c for c in base if c not in pre_off]
+    insert_at = without_pre_off.index(LABEL_REALIZED_PROFIT_UNITS)
+    return [*without_pre_off[:insert_at], *pre_off, *without_pre_off[insert_at:]]
+
+
 # --- Doctrine P11: Pre-Off 入力契約 (Plan §5.11) ---
 BODY_WEIGHT_Z_3RUNS_COLUMN = "body_weight_z_3runs"
 BODY_WEIGHT_TODAY_Z_COLUMN = "body_weight_today_z"

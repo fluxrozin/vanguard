@@ -12,7 +12,9 @@
     "extra_eval_vs_market",
     "extra_eval_x_odds_rank",
     "market_consensus",
-    "odds_deviation"
+    "odds_deviation",
+    "odds_flow_signed",
+    "body_weight_today_z"
   ],
   "prefixes": [
     "implied_",

@@ -7,13 +7,17 @@ import pandas as pd
 import pytest
 
 from vanguard.analysis.decision_contract import (
+    BODY_WEIGHT_TODAY_Z_COLUMN,
     LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN,
+    ODDS_FLOW_SIGNED_COLUMN,
     decision_dataset_v0_1_column_order,
+    decision_dataset_v0_2_pre_off_column_order,
     decision_dataset_v0_column_order,
 )
 from vanguard.analysis.decision_train import (
     FEATURE_COLUMNS,
     FEATURE_COLUMNS_V0_1,
+    FEATURE_COLUMNS_V0_2_PRE_OFF,
     train_decision_lgbm,
     validate_decision_frame,
 )
@@ -63,6 +67,19 @@ def _sample_v0_1_frame(n: int, *, seed: int = 0) -> pd.DataFrame:
     base["odds_layer1_backtest"] = o_l1
     base[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN] = log_d
     return base[decision_dataset_v0_1_column_order()]
+
+
+def _sample_v0_2_pre_off_frame(n: int, *, seed: int = 0) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
+    base = _sample_v0_1_frame(n, seed=seed)
+    base["rank_ratio"] = rng.uniform(0.05, 0.95, size=n)
+    base["zone_label"] = rng.choice(["A", "B", "C"], size=n)
+    base["implied_prob_normalized"] = rng.uniform(0.05, 0.4, size=n)
+    base["signed_kl"] = rng.uniform(-0.2, 0.2, size=n)
+    base["kl_zone_multiplier"] = rng.uniform(0.8, 1.2, size=n)
+    base[BODY_WEIGHT_TODAY_Z_COLUMN] = rng.uniform(-1.5, 1.5, size=n)
+    base[ODDS_FLOW_SIGNED_COLUMN] = rng.uniform(-0.3, 0.3, size=n)
+    return base[decision_dataset_v0_2_pre_off_column_order()]
 
 
 def test_validate_decision_frame_ok() -> None:
@@ -146,3 +163,13 @@ def test_train_decision_lgbm_v0_1_feature_set() -> None:
     assert out["feature_set"] == "v0_1"
     assert set(out["feature_importance_gain"]) == set(FEATURE_COLUMNS_V0_1)
     assert out["n_estimators_actual"] == 200
+
+
+def test_train_decision_lgbm_v0_2_pre_off_feature_set() -> None:
+    """v0.2+Pre-Off 列付き DataFrame を feature_set=v0_2_pre_off で学習できること."""
+    df = _sample_v0_2_pre_off_frame(50, seed=5)
+    validate_decision_frame(df, feature_set="v0_2_pre_off")
+    out = train_decision_lgbm(df, min_rows=8, random_state=1, split_mode="group_race_id", feature_set="v0_2_pre_off")
+    assert out["status"] == "ok"
+    assert out["feature_set"] == "v0_2_pre_off"
+    assert set(out["feature_importance_gain"]) == set(FEATURE_COLUMNS_V0_2_PRE_OFF)

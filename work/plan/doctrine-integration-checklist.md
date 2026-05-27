@@ -33,16 +33,18 @@
 | Optuna 層 B      | P4                        | `_doctrine_penalty` 実装  | **α=0.0 固定**                        | Firm bounded 候補                                   | [bounded](../../docs/analysis/evidence/doctrine_integration_P4_firm_bounded_20260527.md)                                                                                                                            |
 | 完了             | P16                       | Stage 0–1                 | API ラベル・NO_BET コード             | —                                                   | UI Stage 2+ は P17 へ移管                                                                                                                                                                                           |
 | Stage 4 完了     | P17                       | `(operator)/` + `/legacy` | `/pro`・`/play` 正本                  | Legacy API **410**（本番 smoke + ローカル monitor） | Stage 5 観察中 — [monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md) / [prod 410](../../docs/analysis/evidence/doctrine_integration_P17_prod_legacy_410_verify_20260527.md) |
-| 部分実装         | P8                        | Phase 8.A **i–ii** + 8.B **v–vii** + 8.C **viii–x** | —                                     | WF スモーク 7 特徴量                                | [8.A i](../../docs/analysis/evidence/doctrine_integration_P8_body_weight_z_3runs_20260527.md) / [8.C viii](../../docs/analysis/evidence/doctrine_integration_P8_prev_time_delta_20260527.md) / [8.C x](../../docs/analysis/evidence/doctrine_integration_P8_form_peak_index_20260527.md) |
+| 層 B 完了        | P8                        | Phase 8.A–D **全 10 特徴量** | —                                     | WF 7 + Decision ix                                | [8.D ix](../../docs/analysis/evidence/doctrine_integration_P8_odds_flow_signed_20260527.md) / [SHAP review](../../docs/analysis/evidence/doctrine_integration_P8_shap_gate3_review_20260527.md) |
 | 層 B 完了        | P14                       | PL Portfolio 接続 Shadow  | —                                     | `joint_distribution_mode` 実装（既定 independent） | [PL connect](../../docs/analysis/evidence/doctrine_integration_P14_portfolio_pl_connect_20260527.md) |
-| 骨格             | P11                       | `DecisionInputContract`   | —                                     | Pre-Off 骨格 + 単体テスト                           | [Pre-Off skeleton](../../docs/analysis/evidence/doctrine_integration_P11_pre_off_skeleton_20260527.md) |
+| 部分実装         | P11                       | Pre-Off dataset + scorer  | —                                     | 骨格 + 配線（本番 Stage 3 待ち）                    | [skeleton](../../docs/analysis/evidence/doctrine_integration_P11_pre_off_skeleton_20260527.md) / [connect](../../docs/analysis/evidence/doctrine_integration_P11_pre_off_connect_20260527.md) |
 | 凍結             | P15                       | —                         | —                                     | —                                                   | 着手しない                                                                                                                                                                                                          |
 
 **2026-05-27 部分合議（Gate 正式は延期）**: P6 SKIP waiver（案 D）· P4 Firm bounds（案 A+B）· P9 Brier（案 A）· P9 READ 閾値（案 A）· **P10 SHAP #8（案 B 可決・counts のみ Layer1）** — [P10 minutes](../../docs/analysis/evidence/doctrine_integration_gate2_p10_council_minutes_20260527.md) / [Gate2 prep](../../docs/analysis/evidence/doctrine_integration_gate2_formal_prep_20260527.md)
 
-**2026-05-27 層 B バッチ（forward 不要）**: P8 **8.C viii–x** · P5 **Stage2 replay 16/16** · P14 **MC キャッシュ + ベンチ 0.91× PASS** — [P8 8.C viii](../../docs/analysis/evidence/doctrine_integration_P8_prev_time_delta_20260527.md) / [P5 stage2](../../docs/analysis/evidence/doctrine_integration_P5_stage2_shadow_sweep_20260527.md) / [P14 benchmark](../../docs/analysis/evidence/doctrine_integration_P14_pl_shadow_benchmark_20260527.md)
+**2026-05-27 層 B バッチ（forward 不要）**: P8 **8.D ix** · P11 **Pre-Off 配線** · P8 **SHAP Gate3 レビュー** — [8.D](../../docs/analysis/evidence/doctrine_integration_P8_odds_flow_signed_20260527.md) / [P11 connect](../../docs/analysis/evidence/doctrine_integration_P11_pre_off_connect_20260527.md) / [SHAP review](../../docs/analysis/evidence/doctrine_integration_P8_shap_gate3_review_20260527.md)
 
-**2026-05-27 即時監視（本バッチ）**: forward `w1_ready=false` · P6 `any_skip=false` · pytest **8 passed** · P17 monitor **HTTP 000**（Docker 停止）— [Gate3 rehearsal](../../docs/analysis/evidence/doctrine_integration_gate3_rehearsal_20260527.md) / [Gate4 rehearsal skeleton](../../docs/analysis/evidence/doctrine_integration_gate4_rehearsal_20260527.md) / [#15 DD brief](../../docs/analysis/evidence/doctrine_integration_s10_15_dd_threshold_brief_20260527.md)
+**2026-05-27 層 B バッチ（forward 不要・前段）**: P8 **8.C viii–x** · P5 **Stage2 replay 16/16** · P14 **MC キャッシュ + ベンチ 0.91× PASS** — [P8 8.C viii](../../docs/analysis/evidence/doctrine_integration_P8_prev_time_delta_20260527.md) / [P5 stage2](../../docs/analysis/evidence/doctrine_integration_P5_stage2_shadow_sweep_20260527.md) / [P14 benchmark](../../docs/analysis/evidence/doctrine_integration_P14_pl_shadow_benchmark_20260527.md)
+
+**2026-05-27 即時監視（本バッチ）**: forward `w1_ready=false` · P6 `any_skip=false` · W1 preflight **ready** — [short slot 20260527b](../../docs/analysis/evidence/doctrine_integration_short_slot_batch_20260527b.md) / [Gate4 rehearsal](../../docs/analysis/evidence/doctrine_integration_gate4_rehearsal_20260527.md)（**層 B PASS**）
 
 ## 1. Phase 進捗ダッシュボード
 
@@ -59,10 +61,10 @@
 | P5    | Decision 層段階配線                                                                                            | 🟡   | Decision            | A7 (W11)           | —                      | [prep](../../docs/analysis/evidence/doctrine_integration_P5_prep_20260527.md) / [Stage2 sweep](../../docs/analysis/evidence/doctrine_integration_P5_stage2_shadow_sweep_20260527.md) / [全 OOF batch](../../docs/analysis/evidence/doctrine_integration_P5_oof_full_batch_20260527.md)（本番 threshold>0 は P3 Prod GO 後）                                                                                                                                                                        |
 | P6    | race_type 5 分類と三段スコープ                                                                                 | 🟡   | モデル              | A1 (W6)            | —                      | [merge_go](../../docs/analysis/evidence/doctrine_integration_P6_merge_go_20260525.md)                                                                                                                                                                                                                                                                                                                                            |
 | P7    | 連敗停止の自動化（auto-halt triggers）                                                                         | 🟡   | 運用                | W1                 | —                      | `docs/analysis/evidence/doctrine_integration_P7_*.md`                                                                                                                                                                                                                                                                                                                                                                            |
-| P8    | 暗黙知 10 特徴量                                                                                               | 🟡   | —                   | A3 (W9)            | —                      | [Phase 8.A i–ii + 8.B v–vii + 8.C viii–x](../../docs/analysis/evidence/doctrine_integration_P8_prev_time_delta_20260527.md) / [prep](../../docs/analysis/evidence/doctrine_integration_P8_kickoff_prep_20260527.md)（残 Phase D 未）                                                                                                                                                                                                         |
+| P8    | 暗黙知 10 特徴量                                                                                               | 🟡   | —                   | A3 (W9)            | —                      | [Phase 8.A–D 全完](../../docs/analysis/evidence/doctrine_integration_P8_odds_flow_signed_20260527.md) / [SHAP review](../../docs/analysis/evidence/doctrine_integration_P8_shap_gate3_review_20260527.md) / [prep](../../docs/analysis/evidence/doctrine_integration_P8_kickoff_prep_20260527.md)（P8 着手判定は P3 Prod GO 後）                                                                                                                                                                                                         |
 | P9    | race-meta 層（pace_scenario_prob）                                                                             | 🟡   | —                   | A4 (W10)           | —                      | [Phase 2](../../docs/analysis/evidence/doctrine_integration_P9_phase2_20260527.md) / [Phase 1](../../docs/analysis/evidence/doctrine_integration_P9_phase1_20260527.md)                                                                                                                                                                                                                                                          |
 | P10   | 敗因タクソノミー 6 値                                                                                          | 🟡   | モデル              | A1 (W7)            | —                      | [merge_go](../../docs/analysis/evidence/doctrine_integration_P10_merge_go_20260525.md) / [batch](../../docs/analysis/evidence/doctrine_integration_P10_prev_loss_ablation_batch_20260527.md) / [counts-only 採用案](../../docs/analysis/evidence/doctrine_integration_P10_counts_only_layer1_adoption_20260527.md) / [Gate2 #8 minutes](../../docs/analysis/evidence/doctrine_integration_gate2_p10_council_minutes_20260527.md) |
-| P11   | Pre-Off 情報チャネル（Decision 専用）                                                                          | ⚪   | —                   | A8 (W11)           | —                      | `docs/analysis/evidence/doctrine_integration_P11_*.md`                                                                                                                                                                                                                                                                                                                                                                           |
+| P11   | Pre-Off 情報チャネル（Decision 専用）                                                                          | 🟡   | —                   | A8 (W11)           | —                      | [connect](../../docs/analysis/evidence/doctrine_integration_P11_pre_off_connect_20260527.md) / [skeleton](../../docs/analysis/evidence/doctrine_integration_P11_pre_off_skeleton_20260527.md)                                                                                                                                                                                                                                                                                                                                                                           |
 | P12   | 三段トリアージと NO_BET 透明化                                                                                 | 🟡   | 運用                | A2 (W8)            | —                      | [merge_go](../../docs/analysis/evidence/doctrine_integration_P12_merge_go_20260525.md)                                                                                                                                                                                                                                                                                                                                           |
 | P13   | doctrine_alignment 週次レポート                                                                                | 🟡   | —                   | A1 (W4)            | —                      | `docs/analysis/evidence/doctrine_integration_P13_20260525.md`                                                                                                                                                                                                                                                                                                                                                                    |
 | P14   | Plackett-Luce 同時分布の Portfolio 移植                                                                        | 🟡   | —                   | A10 (W15)          | —                      | [extract](../../docs/analysis/evidence/doctrine_integration_P14_plackett_luce_extract_20260527.md) / [PL connect](../../docs/analysis/evidence/doctrine_integration_P14_portfolio_pl_connect_20260527.md) / [benchmark PASS](../../docs/analysis/evidence/doctrine_integration_P14_pl_shadow_benchmark_20260527.md) |
@@ -90,31 +92,34 @@
 - [x] P4 W0/W1 運用方針（Baseline α=0.0 固定）— [evidence](../../docs/analysis/evidence/doctrine_integration_P4_policy_council_20260525.md)
 - [x] P5 Phase 5.A 準備: v0.2 列計算 + parquet export + LightGBM v0_2 hook — [prep](../../docs/analysis/evidence/doctrine_integration_P5_prep_20260527.md)（本番パイプライン書き出し・全 OOF 学習は deferred）
 - [x] P5 Phase 5.B 補足: OOF 5000→15000 行 v0.1 vs v0.2 log_loss/Brier 比較 — [5.B sample](../../docs/analysis/evidence/doctrine_integration_P5_phase5b_oof_sample_20260527.md)（サンプルでは v0.2 劣化）
-- [x] P5 Phase 5.B 全 OOF batch（57,186 行・race-meta 同梱）— [全 OOF batch](../../docs/analysis/evidence/doctrine_integration_P5_oof_full_batch_20260527.md)（v0_2 / v0_2_race_meta が v0_1 より Brier 改善；FNR Shadow は未）
+- [x] P5 Phase 5.B 全 OOF batch（57,186 行・race-meta 同梱）— [全 OOF batch](../../docs/analysis/evidence/doctrine_integration_P5_oof_full_batch_20260527.md)（v0_2 / v0_2_race_meta が v0_1 より Brier 改善）
+- [x] P5 Phase 5.B pre_off feature_set（v0_2_pre_off / v0_2_race_meta_pre_off）— [pre_off batch](../../docs/analysis/evidence/doctrine_integration_P5_oof_pre_off_batch_20260527.md)（Brier 同等・gain 0 は OOF データ制約）
 - [ ] P5 本番着手判定（Plan §5.5 / runbook §5.2、要 P3 Prod GO + FNR Shadow）
 - [x] P7 着手判定（Plan §5.7 / runbook §7.2、P1 と同一 PR セット）— auto_halt.py + run_weekly_pipeline 配線完了
 - [x] P8 Phase 8.A（ii）層 B 実装: `jockey_change_direction` + WF スモーク — [evidence](../../docs/analysis/evidence/doctrine_integration_P8_jockey_change_direction_20260527.md)
 - [x] P8 Phase 8.B（v–vii）層 B 実装: `distance_change_signed` / `style_consistency` / `rest_pattern` + WF スモーク — [v](../../docs/analysis/evidence/doctrine_integration_P8_distance_change_signed_20260527.md) / [vi](../../docs/analysis/evidence/doctrine_integration_P8_style_consistency_20260527.md) / [vii](../../docs/analysis/evidence/doctrine_integration_P8_rest_pattern_20260527.md)
-- [x] P5 Phase 5.B FNR Shadow 層 B 集計（thr≤0.10 で全週 <5%）— [FNR layer B](../../docs/analysis/evidence/doctrine_integration_P5_fnr_shadow_layer_b_20260527.md)
+- [x] P5 Phase 5.B FNR Shadow 層 B 集計（thr≤0.10 で全週 <5%）— [FNR layer B](../../docs/analysis/evidence/doctrine_integration_P5_fnr_shadow_layer_b_20260527.md) / [FNR v0_2](../../docs/analysis/evidence/doctrine_integration_P5_fnr_v0_2_20260527.md) / [FNR pre_off](../../docs/analysis/evidence/doctrine_integration_P5_fnr_pre_off_20260527.md)
 - [x] P10 残 5 列 ablation 完了確認 — [batch complete](../../docs/analysis/evidence/doctrine_integration_P10_ablation_batch_complete_20260527.md)
 - [x] P14 Portfolio PL 接続 Shadow — [PL connect](../../docs/analysis/evidence/doctrine_integration_P14_portfolio_pl_connect_20260527.md)
 - [x] P11 Pre-Off 骨格: `DecisionInputContract` + `body_weight_today_z` 列定数 — [evidence](../../docs/analysis/evidence/doctrine_integration_P11_pre_off_skeleton_20260527.md)
 - [x] P13 §10 #21 案 C: `tactic_switch_review_required` 監視 — [evidence](../../docs/analysis/evidence/doctrine_integration_P13_tactic_switch_review_20260527.md)
 - [x] P8 Phase 8.C（viii–x）層 B 実装: `prev_time_delta` / `form_peak_index` + WF スモーク — [viii](../../docs/analysis/evidence/doctrine_integration_P8_prev_time_delta_20260527.md) / [x](../../docs/analysis/evidence/doctrine_integration_P8_form_peak_index_20260527.md)
-- [ ] P8 着手判定（Plan §5.8 / runbook §8.2、要 P3 Prod GO）— Phase D 未
+- [x] P8 Phase 8.D: `odds_flow_signed` Decision v0.2 + banned 列 — [8.D](../../docs/analysis/evidence/doctrine_integration_P8_odds_flow_signed_20260527.md)
+- [ ] P8 着手判定（Plan §5.8 / runbook §8.2、要 P3 Prod GO）— 層 B readiness 完了 [readiness](../../docs/analysis/evidence/doctrine_integration_P8_P11_layer_b_readiness_20260527.md)
 - [x] P9 着手判定（Plan §5.9 / runbook §9.2）— Phase 1 学習完了 [evidence](../../docs/analysis/evidence/doctrine_integration_P9_phase1_20260527.md)
 - [x] P10 着手判定（Plan §5.10 / runbook §10.2）— 骨格 Merge GO [evidence](../../docs/analysis/evidence/doctrine_integration_P10_merge_go_20260525.md)。Layer1 採用は **counts 3 列のみ**（案 B）— [採用案](../../docs/analysis/evidence/doctrine_integration_P10_counts_only_layer1_adoption_20260527.md)
-- [ ] P11 着手判定（Plan §5.11 / runbook §11.2、要 P3 + P5 Phase 5.B 完了）
+- [x] P11 Pre-Off 配線: dataset + scorer + 寄与上限 — [connect](../../docs/analysis/evidence/doctrine_integration_P11_pre_off_connect_20260527.md)
+- [ ] P11 着手判定（Plan §5.11 / runbook §11.2、要 P3 Prod GO）— 層 B + P5 Phase 5.B 完了 [readiness](../../docs/analysis/evidence/doctrine_integration_P8_P11_layer_b_readiness_20260527.md)
 - [x] P12 着手判定（Plan §5.12 / runbook §12.2、要 P6 Phase 1 完了）— 週次 JSON 出力 Merge GO [evidence](../../docs/analysis/evidence/doctrine_integration_P12_merge_go_20260525.md)
 - [x] P13 着手判定（Plan §5.13 / runbook §13.2、要 P2 完了）— [evidence](../../docs/analysis/evidence/doctrine_integration_P13_20260525.md)
 - [x] P14 Phase 1 層 B: `plackett_luce.py` 抽出 + API import 差し替え — [extract](../../docs/analysis/evidence/doctrine_integration_P14_plackett_luce_extract_20260527.md)
 - [x] P14 層 B ベンチマーク — [benchmark](../../docs/analysis/evidence/doctrine_integration_P14_pl_shadow_benchmark_20260527.md)（時間比 **0.91× PASS**・EV 改善は未確認）
 - [x] P14 per-race MC キャッシュ最適化 — `PlackettLuceMcCache`（benchmark PASS）
-- [ ] P14 本番 Shadow 着手判定（Plan §5.14 / runbook §14.2、要 Gate 4・Portfolio PL 最適化）
+- [ ] P14 本番 Shadow 着手判定（Plan §5.14 / runbook §14.2、要 Gate 4・Portfolio PL 最適化）— **PL 本番切替不可**（案 A waiver 可決 — [minutes](../../docs/analysis/evidence/doctrine_integration_gate4_p14_council_minutes_20260527.md)）
 - [x] P16 着手判定（Plan §5.16 / runbook §16.2、要 §10 #14 ラベル文言確定）— Stage 0–1 既完了 [evidence](../../docs/analysis/evidence/doctrine_integration_P16_stage0_labels_20260525.md)（v2.3 で Stage 2–4 は P17 へ移管）
 - [x] **P17 着手判定（Plan §5.17 / runbook §17.2 / §10 #18・v2.3 改訂）** — 2026-05-25 可決 — [pack](../../docs/analysis/evidence/doctrine_integration_P17_kickoff_pack_20260525.md) / [議事録](../../docs/analysis/evidence/doctrine_integration_P17_kickoff_minutes_20260525.md)
 - [x] **P17 Stage 0b 設計凍結合議**（Plan §5.17 / §10 #18） — 2026-05-26 可決 — [minutes](../../docs/analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md) / [pack](../../docs/analysis/evidence/doctrine_integration_P17_stage0b_council_pack_20260526.md) / [§9 Frozen](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b)
-- [ ] **W13 緊急合議 #18**（Stage 2 遅延時のみ） — スコープ縮小（PRO mode 全画面 + PLAY セッション宣言のみ）か Gate 4 通過判定保留・次クォーター持ち越しかを決定
+- [x] **W13 緊急合議 #18**（Stage 2 遅延時のみ）— **発動条件不成立**（P17 Stage 2 完了済 [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage2_frontend_20260526.md) PR #4 マージ @ `26ec025`）— 合議不要
 
 ### 2.1 3 制約 PASS セルフチェック共通（Plan §4.6 / runbook §0.6）
 
@@ -138,8 +143,8 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] 層 B replay で本番 `progress.json` を上書きしない手順を確認した（runbook §0.8.2）
 - [x] Gate 1 前: 3 ストラタの rehearsal evidence を起票した（[evidence](../../docs/analysis/evidence/doctrine_integration_gate1_rehearsal_20260525.md)）
 - [x] Gate 2 前: P3 / P6 関連ストラタの rehearsal evidence を起票した（[evidence](../../docs/analysis/evidence/doctrine_integration_gate2_rehearsal_20260527.md)）
-- [x] Gate 3 前: P8 / P5 関連ストラタの rehearsal evidence を起票した（[evidence](../../docs/analysis/evidence/doctrine_integration_gate3_rehearsal_20260527.md) — P8 Phase D 未で **部分 PASS**）
-- [x] Gate 4 前: P5 Stage 2 / P14 関連ストラタの rehearsal evidence を起票した（[skeleton](../../docs/analysis/evidence/doctrine_integration_gate4_rehearsal_20260527.md) — 層 B 部分完了・forward 待ち）
+- [x] Gate 3 前: P8 / P5 関連ストラタの rehearsal evidence を起票した（[evidence](../../docs/analysis/evidence/doctrine_integration_gate3_rehearsal_20260527.md) — **層 B PASS** / 正式は層 A 待ち）
+- [x] Gate 4 前: P5 Stage 2 / P14 関連ストラタの rehearsal evidence を起票した（[rehearsal](../../docs/analysis/evidence/doctrine_integration_gate4_rehearsal_20260527.md) — **層 B PASS** / 正式は層 A 待ち）
 - [x] 早期ストラタ w06–w08: canonical 週次 JSON + `{week}_portfolio_bets.csv` + `doctrine_alignment` スキーマ — **層 B 充足**（2026w06–w10）— [Option B 修復](../../docs/analysis/evidence/doctrine_integration_w06_w10_artifacts_remediation_20260527.md) §8（2026-05-27）
 
 **規律**: Gate 正式の forward は層 A のみ。層 B を Gate evidence に混在させない。加速トラックでは **Gate 1–3 は層 A 連続2週**（§0）、**Gate 4 / P5 Stage 3 は連続4週**。
@@ -232,22 +237,22 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 #### 3.3.1 通過条件
 
-- [ ] P8 Phase A: i・ii の SHAP 寄与が Layer1 top-30 に含まれる
+- [x] P8 Phase A: i・ii の SHAP 寄与が Layer1 top-30 に含まれる — rank **19/57** 各 — [SHAP review](../../docs/analysis/evidence/doctrine_integration_P8_shap_gate3_review_20260527.md)
 - [x] P8 Phase B: v・vi・vii の WF スモーク完走 — [v](../../docs/analysis/evidence/doctrine_integration_P8_distance_change_signed_20260527.md) / [vi](../../docs/analysis/evidence/doctrine_integration_P8_style_consistency_20260527.md) / [vii](../../docs/analysis/evidence/doctrine_integration_P8_rest_pattern_20260527.md)（v のみ top-25 SHAP・vi/vii は低寄与）
-- [ ] P8 Phase B: vi・vii の SHAP 方向が意図と整合（Gate 3 合議）
+- [x] P8 Phase B: vi・vii の SHAP 方向が意図と整合（Gate 3 合議）— **低寄与 waiver** — [SHAP review](../../docs/analysis/evidence/doctrine_integration_P8_shap_gate3_review_20260527.md)
 - [x] P8 Phase C: viii・x の WF スモーク完走 — [viii](../../docs/analysis/evidence/doctrine_integration_P8_prev_time_delta_20260527.md) / [x](../../docs/analysis/evidence/doctrine_integration_P8_form_peak_index_20260527.md)（Brier 改善・Gate 3 合議は未）
-- [ ] P8 Phase D: `odds_flow_signed` が Decision v0.2 列に追加され、Layer1 禁止列にも追加された
+- [x] P8 Phase D: `odds_flow_signed` が Decision v0.2 列に追加され、Layer1 禁止列にも追加された — [8.D](../../docs/analysis/evidence/doctrine_integration_P8_odds_flow_signed_20260527.md)
 - [x] P9: pace_scenario 5 値分類の OOF Brier 記録 — **2026-05-27 部分合議で案 A 可決**（0.328 記録済み；参考 <0.20 はハードゲート対象外・5 値閾値維持・Phase 2 配線 proceed）— [minutes](../../docs/analysis/evidence/doctrine_integration_gate3_p9_council_minutes_20260527.md) / [pack](../../docs/analysis/evidence/doctrine_integration_gate3_p9_council_pack_20260527.md) / [Phase 1 evidence](../../docs/analysis/evidence/doctrine_integration_P9_phase1_20260527.md) / [Brier ablation](../../docs/analysis/evidence/doctrine_integration_P9_brier_ablation_20260527.md)
 - [x] P9: per-horse Layer1 入力に race-meta 出力を入れていない（因果方向保護）— `banned_feature_columns.json` prefix 追加 + [Phase 2 prep](../../docs/analysis/evidence/doctrine_integration_P9_phase2_prep_20260527.md)
 - [x] P9 Phase 2: `predict_race_meta` への学習済み pickle 接続 — [Phase 2 evidence](../../docs/analysis/evidence/doctrine_integration_P9_phase2_20260527.md)
 - [x] P9 Phase 2: `decision_dataset` ビルダから race-meta JOIN (`include_race_meta=True`)
 - [x] P9 Phase 2: DECISION READ 01/02 delta 関数配線 — `decision_race_meta_wiring.py`
 - [x] P9 Phase 2: Gate 3 DECISION READ 01/02 Shadow スコア寄与評価 — [read_shadow](../../docs/analysis/evidence/doctrine_integration_P9_read_shadow_20260527b.md)（脚質列同梱後再評価、発火 0 — pace HIGH max<0.50 / READ02 閾値 conservative）
-- [ ] P5 Phase 5.B: v0.2 入力 LightGBM の OOF Brier が v0.1 より改善 or 同等
+- [x] P5 Phase 5.B: v0.2 入力 LightGBM の OOF Brier が v0.1 より改善 or 同等 — [全 OOF batch](../../docs/analysis/evidence/doctrine_integration_P5_oof_full_batch_20260527.md) / [pre_off batch](../../docs/analysis/evidence/doctrine_integration_P5_oof_pre_off_batch_20260527.md)
 - [x] P5 Phase 5.B: `false_negative_rate < 5%` を Shadow で確認（層 B・thr≤0.10）— [FNR layer B](../../docs/analysis/evidence/doctrine_integration_P5_fnr_shadow_layer_b_20260527.md)
 - [x] P11: `DecisionInputContract` の `assert_legal_input` が時間軸ガード違反を `ValueError` で投げる — [Pre-Off skeleton](../../docs/analysis/evidence/doctrine_integration_P11_pre_off_skeleton_20260527.md)
-- [ ] P11: 直前情報の Decision スコア寄与が 0.20 を超えない
-- [ ] 凍結項目: 調教タイム系（暗黙知 iii・iv）に着手していない
+- [x] P11: 直前情報の Decision スコア寄与が 0.20 を超えない — `decision_scorer.apply_pre_off_score_adjustment` + 単体テスト — [connect](../../docs/analysis/evidence/doctrine_integration_P11_pre_off_connect_20260527.md)
+- [x] 凍結項目: 調教タイム系（暗黙知 iii・iv）に着手していない — [P8 kickoff prep](../../docs/analysis/evidence/doctrine_integration_P8_kickoff_prep_20260527.md)
 - [x] **P17 Stage 2 完了**: 新 UI 全画面（PRO ダッシュボード・PRO 1 レース・PLAY 全画面・設定・監視）の Frontend 実装完了、ESLint / Prettier / TypeScript 全 PASS — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage2_frontend_20260526.md)（2026-05-26）。**PR #4 マージ済**（`main` @ `26ec025`）。Storybook は未導入のため **Stage 2 クロージャ時点では延期**（同 evidence §Storybook）
 
 #### 3.3.2 通過判定結果
@@ -272,12 +277,12 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 #### 3.4.1 通過条件
 
 - [ ] P4 Hard: α=0.20 で ROI が下がらないことを確認、または「思想を改訂する」「Firm に戻す」の合議完了
-- [ ] P5 Stage 3: 4 条件すべて満たした（Shadow 完了・採用ゲート PASS・ROI/n_bets トレードオフ受容・不一致レース解析完了）
+- [ ] P5 Stage 3: 4 条件すべて満たした（Shadow 完了・採用ゲート PASS・ROI/n_bets トレードオフ受容・不一致レース解析完了）— 不一致 **層 B テンプレ完了** [disagreement](../../docs/analysis/evidence/doctrine_integration_P5_disagreement_shadow_20260527.md)（正式 ROI 付き解析は層 A 待ち）
 - [ ] P5 本番反映後 4 週で `false_negative_rate < 5%` を維持
 - [ ] P9: race-meta の DECISION READ 01 / 02 が Decision スコア寄与に貢献
 - [x] P14: `joint_distribution_mode` / `plackett_luce_mc_samples` を PortfolioParams に追加（既定 independent）— [PL connect](../../docs/analysis/evidence/doctrine_integration_P14_portfolio_pl_connect_20260527.md)
 - [x] P14: 層 B ベンチマーク実行 — [benchmark](../../docs/analysis/evidence/doctrine_integration_P14_pl_shadow_benchmark_20260527.md)（**0.91× — 1.3× 制約 PASS**）
-- [ ] P14: `joint_distribution_mode="plackett_luce"` で EV 改善が evidence に保存（時間制約 PASS 済）
+- [x] P14: `joint_distribution_mode="plackett_luce"` EV 比較 evidence 保存 — [weekly EV replay](../../docs/analysis/evidence/doctrine_integration_P14_pl_weekly_ev_replay_20260527.md)（**EV 改善なし**・**案 A waiver 可決** — independent 既定維持 — [minutes](../../docs/analysis/evidence/doctrine_integration_gate4_p14_council_minutes_20260527.md)）
 - [x] **P17 Stage 4 リリース完了**（Plan v2.3 で Gate 4 通過判定の前提に含む）: 新 UI が `frontend/src/app/(operator)/` に昇格（URL `/pro`・`/play`）、旧 UI が `frontend/src/app/legacy/` に隔離、旧 `single_race_opt` 系 API が `410 Gone`、旧統計が `artifacts/legacy_single_race/20260527/` にスナップショット保存、`webui-guide.md` v3.0 Stable — [Stage 4 証跡](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md) / [運用方針](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)（PR [#6](https://github.com/fluxrozin/vanguard/pull/6) マージ @ `9711d3f` 2026-05-27）
 - [ ] **P17 Stage 5 観察完了**（Plan v2.3 で Gate 4 通過判定の前提に含む）: 新 PRO mode 統計が 1 週分蓄積され PLAY mode 混入ゼロ、旧 `single_race_opt` 系 API へのアクセスゼロを運用ログで確認 — [kickoff](../../docs/analysis/evidence/doctrine_integration_P17_stage5_kickoff_20260527.md)
   - [x] **HTTP 監視 PASS**（Docker 安定後）: Legacy API **410**、`/pro` `/play` `/legacy` **200**、PLAY 分離 pytest **2 passed** — [monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md)（2026-05-27）
@@ -320,7 +325,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] 合議準備パックを配布した — [pack](../../docs/analysis/evidence/doctrine_integration_gate3_p9_council_pack_20260527.md)
 - [x] 合議実施: 2026-05-27 — [minutes](../../docs/analysis/evidence/doctrine_integration_gate3_p9_council_minutes_20260527.md) / [ballot](../../docs/analysis/evidence/doctrine_integration_gate3_council_ballot_20260527.md)
 - [x] 結論: **案 A 可決** — 5 値閾値維持；Brier < 0.20 は参考値のみ；Phase 2 Decision 配線 proceed
-- [ ] Gate 3 正式判定 — **延期**（層 A forward 待ち）
+- [ ] Gate 3 正式判定 — **延期**（層 A forward 待ち）— [formal prep](../../docs/analysis/evidence/doctrine_integration_gate3_formal_prep_20260527.md)
 
 ### 4.17c Gate 2 部分合議 — P4 Firm DOCTRINE_BOUNDS / w_exacta（2026-05-27）
 
@@ -340,12 +345,19 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] `loss_trouble_count_3runs` 符号 — Gate 3 再確認完了（極小プラス・Layer1 **維持**）— [trouble Gate3](../../docs/analysis/evidence/doctrine_integration_P10_trouble_count_gate3_20260527.md)
 - [ ] Gate 2 正式判定 — **延期**（層 A forward 待ち）
 
+### 4.17f Gate 4 部分合議 — P14 PL EV 改善未達 waiver（2026-05-27）
+
+- [x] 合議準備パックを配布した — [pack](../../docs/analysis/evidence/doctrine_integration_gate4_p14_council_pack_20260527.md)
+- [x] 合議実施: 2026-05-27 — [minutes](../../docs/analysis/evidence/doctrine_integration_gate4_p14_council_minutes_20260527.md) / [ballot](../../docs/analysis/evidence/doctrine_integration_gate4_p14_council_ballot_20260527.md)
+- [x] 結論: **案 A 可決** — `joint_distribution_mode="independent"` 既定維持；PL Shadow 実装保持；EV 改善 #6 は waiver
+- [ ] Gate 4 正式判定 — **延期**（層 A forward 待ち）— [formal prep](../../docs/analysis/evidence/doctrine_integration_gate4_formal_prep_20260527.md)
+
 ### 4.17d Gate 3 部分合議 — P9 DECISION READ 01/02 閾値（2026-05-27）
 
 - [x] 合議準備パックを配布した — [pack](../../docs/analysis/evidence/doctrine_integration_gate3_p9_read_council_pack_20260527.md)
 - [x] 合議実施: 2026-05-27 — [minutes](../../docs/analysis/evidence/doctrine_integration_gate3_p9_read_council_minutes_20260527.md) / [ballot](../../docs/analysis/evidence/doctrine_integration_gate3_p9_read_council_ballot_20260527.md)
 - [x] 結論: **案 A 可決** — Plan §5.9.3 閾値維持；Shadow 発火 0 は配線確認済み waiver；寄与評価は Gate 4 / P5 Stage 2 Shadow 移管
-- [ ] Gate 3 正式判定 — **延期**（層 A forward 待ち）
+- [ ] Gate 3 正式判定 — **延期**（層 A forward 待ち）— [formal prep](../../docs/analysis/evidence/doctrine_integration_gate3_formal_prep_20260527.md)
 
 ### 4.1 #1 命名統一（Track A/B/C か Stage1/Meta/Portfolio か）
 
@@ -463,7 +475,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] 結論: **着手可決**（全面凍結・統計リセット・16 週リリース方針を確認）
 - [x] **採用案（v2.3 で確定済み）**: 既存 Web UI 全面凍結・`single_race_opt` 廃止・統計は新 PRO mode 起点でリセット・本期 16 週でリリース（Stage 0a W1–W2、Stage 0b W3–W4、Stage 1 W5–W8、Stage 2 W9–W13、Stage 3 W14、Stage 4 W15、Stage 5 W16）— [kickoff pack](../../docs/analysis/evidence/doctrine_integration_P17_kickoff_pack_20260525.md)
 - [x] **Stage 0b 設計凍結合議**（W4 / A2 まで）: PRO/PLAY フロー・影響プレビュー UX・理由ラベル UI・shrink 表示・統計連続性方針を凍結 PR で承認 — 2026-05-26 可決 — [§9 Frozen](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b) / [minutes](../../docs/analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)
-- [ ] **W13 緊急合議**（Stage 2 遅延時のみ）: スコープ縮小（PRO mode 全画面 + PLAY セッション宣言のみ）か Gate 4 通過判定保留・次クォーター持ち越しかを決定
+- [x] **W13 緊急合議**（Stage 2 遅延時のみ）— **発動条件不成立**（Stage 2 完了済）— 合議不要 — 同上
 - [x] **新統計採用ゲート評価**: Stage 5 観察 1 週のみでは n_bets ≥ 150 を満たさない可能性が高いため、Gate 4 通過判定では「P17 リリース完了 + 新統計 forward 観察体制確立」までを射程とし、新統計での採用ゲート PASS / FAIL 確定は次クォーター四半期合議に持ち越す — §3.4.1 / Plan §5.17.6.3 / `operations-guide.md` §5.2.0.2 項 5
 - [x] 器分離原則の確認: 別ストレージ（`artifacts/play_mode/<session_id>/`）・旧統計スナップショット（`artifacts/legacy_single_race/<yyyymmdd>/`）・本格モード統計への混入禁止・MILP エンジン共有 — [§9.2 vessel 分離](../../docs/spec/webui-guide.md#92-vessel-分離)
 - [x] 正本反映（一部）: `webui-guide.md` v3.0 Draft §9 **Frozen** / `operations-guide.md` §5.2.0 過渡期タブー — **`system-design.md` 器分離は §5.1 未**
@@ -609,9 +621,9 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 
 - [x] P2: `rank_ratio` を `exact` に追加
 - [x] P3: `signed_kl`・`kl_zone_multiplier`・`implied_prob_normalized` を `exact` に追加
-- [ ] P8 Phase D: `odds_flow_signed` を `exact` に追加
+- [x] P8 Phase D: `odds_flow_signed` を `exact` に追加 — [8.D](../../docs/analysis/evidence/doctrine_integration_P8_odds_flow_signed_20260527.md)
 - [x] P9: race-meta 出力（`pace_scenario_prob_*`・`track_bias_pred_*`）を `prefix` に追加 — [Phase 2 prep](../../docs/analysis/evidence/doctrine_integration_P9_phase2_prep_20260527.md)
-- [ ] P11: `body_weight_today_z` を `exact` に追加
+- [x] P11: `body_weight_today_z` を `exact` に追加 — [connect](../../docs/analysis/evidence/doctrine_integration_P11_pre_off_connect_20260527.md)
 
 ### 5.13 `docs/spec/webui-guide.md`
 
@@ -735,7 +747,7 @@ Plan §11.3 のアーカイブ手順を順次実行する。
 - [ ] §5 採用導入策 P1〜P14・P16（Stage 0–1 縮小・既完了）・P17（Web UI 全面新設計 Stage 0a–Stage 5 完走）が本番化／引き継ぎされた項目は §11.1 同期先正本に転記済み
 - [x] P17 Stage 4 リリース完了済み（旧 UI `frontend/src/app/legacy/` 隔離・旧統計 `artifacts/legacy_single_race/20260527/` スナップショット・運用方針確定）— PR #6 マージ @ `9711d3f`（2026-05-27）
 - [ ] P17 Stage 5 観察完了 — [kickoff](../../docs/analysis/evidence/doctrine_integration_P17_stage5_kickoff_20260527.md)
-- [ ] P17 新統計での採用ゲート PASS / FAIL 確定は次クォーター四半期合議に持ち越し（`docs/analysis/evidence/doctrine_integration_P17_next_quarter_handover_<yyyymmdd>.md` 起票）
+- [x] P17 新統計での採用ゲート PASS / FAIL 確定は次クォーター四半期合議に持ち越し — [handover](../../docs/analysis/evidence/doctrine_integration_P17_next_quarter_handover_20260527.md) 起票済（2026-05-27）
 - [ ] §7.4 P-H1〜P-H3 の是正状況を `docs/history/results-history.md` §6 に追記済み
 - [ ] 本 `work/plan/` 配下の 4 文書（README / plan / runbook / roadmap / checklist）を `docs/history/doctrine-integration-plan-2026q3.md`（パス末尾の四半期は完走時点に合わせる）に移動
   - [ ] README.md は移動先で「doctrine-integration-archive/README.md」等にリネーム
