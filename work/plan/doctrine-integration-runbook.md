@@ -687,6 +687,11 @@ uv run task quality:backend
 - 障害レース・地方所属レースが正しく SKIP に分類されている
 - G1 分類が 12 頭以下 / 13 頭以上で `G1_small` / `G1_large` に分かれる
 
+**Gate 2 §3.2.1 SKIP 4 週効果 — waiver（2026-05-27 部分合議 案 D 可決）**
+
+- DB 全期間 SKIP 0 件の場合、配線確認（単体テスト + Phase 2 Shadow 層 B）を §3.2.1 充足とみなす。数値 ROI/DD 効果は **次クォーター forward 待ち**（[minutes](../../docs/analysis/evidence/doctrine_integration_gate2_p6_council_minutes_20260527.md)）。
+- **再評価トリガ**: 週次 `uv run task analysis:probe-p6-skip-races` で `track_cd` 30–49 出現を検知した週に、層 B Shadow replay を実行し evidence を起票する。Prod GO は SKIP 週 replay 後の三者再合議まで延期。
+
 ### 6.6 ロールバック
 
 - Phase 2 で SKIP filter により採用ゲート `n_bets ≥ 150` を割る場合、`race_type_skip_set` を空集合に戻す。
@@ -893,8 +898,9 @@ uv run python scripts/train_race_meta.py --start 2024-01-01 --end 2025-12-31
 
 確認指標:
 
-- pace_scenario 5 値分類の Brier < 0.20（参考値）
+- pace_scenario 5 値分類の OOF Brier を evidence に記録する（**2026-05-27 部分合議 案 A**: Brier < 0.20 は **参考値のみ** — ハードゲートにしない；Vol.II §06 既定 5 値閾値を維持 — [minutes](../../docs/analysis/evidence/doctrine_integration_gate3_p9_council_minutes_20260527.md)）
 - per-horse Layer1 入力に `pace_scenario_prob`・`track_bias_pred` が含まれていないことを `banned_feature_columns.json` の `prefix` 設定で保証
+- Phase 2 配線後: DECISION READ 01/02 の Decision スコア寄与を evidence に保存し、Gate 3 正式合議の評価材料とする
 
 ### 9.6 ロールバック
 
