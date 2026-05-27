@@ -10,10 +10,19 @@ echo "API_BASE=${API_BASE} FRONTEND_BASE=${FRONTEND_BASE}"
 echo
 
 echo "--- Legacy single-race API (expect 410) ---"
+# Stage 4 以降は GET single-race-options / single-race-ui-overrides のみ 410。
+# /single-race-predict はルート未登録のため監視対象外（404 になりうる）。
 for path in \
   "/api/predictions/single-race-options" \
-  "/api/predictions/single-race-predict"; do
-  code=$(curl -s -o /dev/null -w "%{http_code}" "${API_BASE}${path}" || echo "000")
+  "/api/predictions/single-race-ui-overrides"; do
+  code="000"
+  for _ in 1 2 3 4 5; do
+    code=$(curl -s -o /dev/null -w "%{http_code}" --connect-timeout 2 "${API_BASE}${path}" 2>/dev/null || true)
+    if [[ "${code}" != "000" ]]; then
+      break
+    fi
+    sleep 1
+  done
   echo "${path}: HTTP ${code}"
 done
 echo

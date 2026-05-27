@@ -32,15 +32,15 @@ Plan §5.17 Stage 5 / runbook §17 Stage 5 に基づく **新 PRO mode 統計の
 
 ## Stage 5 完了条件（runbook §17.4 / 運用方針 §4.1）
 
-| #   | 条件                                                | 確認方法                                             | 状態 |
-| --- | --------------------------------------------------- | ---------------------------------------------------- | ---- |
-| 1   | PR #6 マージ・本番再デプロイ                        | `main` + `https://keiba-lab.com` デプロイ            | [x]  |
-| 2   | 新 PRO 統計 **1 週分**蓄積（n_bets ≥ 50・PRO のみ） | `artifacts/monitoring/mvp_weekly/<week>.json`        | [ ]  |
-| 3   | PLAY mode 混入ゼロ                                  | 週次 JSON + `pro_mode_stats_filter` 単体テスト       | [ ]  |
-| 4   | 旧 `single-race-*` API アクセスゼロ（410 のみ）     | API アクセスログ                                     | [ ]  |
-| 5   | `/legacy` アクセス実質ゼロ                          | フロントアクセスログ（削除 GO 前提・追加 1〜2 週可） | [ ]  |
-| 6   | `/pro`・`/play` でロールバック要因なし              | 運用者確認（§5 スモーク PASS）                       | [x]  |
-| 7   | Gate 4 議事録に新統計採用ゲート持ち越しを明記       | Gate 4 evidence 起票時                               | [ ]  |
+| #   | 条件                                                | 確認方法                                             | 状態                                                                                                                                                                                       |
+| --- | --------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | PR #6 マージ・本番再デプロイ                        | `main` + `https://keiba-lab.com` デプロイ            | [x]                                                                                                                                                                                        |
+| 2   | 新 PRO 統計 **1 週分**蓄積（n_bets ≥ 50・PRO のみ） | `artifacts/monitoring/mvp_weekly/<week>.json`        | [ ]                                                                                                                                                                                        |
+| 3   | PLAY mode 混入ゼロ                                  | 週次 JSON + `pro_mode_stats_filter` 単体テスト       | [ ]                                                                                                                                                                                        |
+| 4   | 旧 `single-race-*` API アクセスゼロ（410 のみ）     | API アクセスログ + 挙動確認                          | [x] 挙動 **410 確認済**（[prod verify](doctrine_integration_P17_prod_legacy_410_verify_20260527.md)・[smoke](doctrine_integration_P17_stage5_smoke_20260527.md)）／[ ] 観察週ログ **0 件** |
+| 5   | `/legacy` アクセス実質ゼロ                          | フロントアクセスログ（削除 GO 前提・追加 1〜2 週可） | [ ]                                                                                                                                                                                        |
+| 6   | `/pro`・`/play` でロールバック要因なし              | 運用者確認（§5 スモーク PASS）                       | [x]                                                                                                                                                                                        |
+| 7   | Gate 4 議事録に新統計採用ゲート持ち越しを明記       | Gate 4 evidence 起票時                               | [ ]                                                                                                                                                                                        |
 
 ## 手動スモーク（デプロイ直後）
 
@@ -69,22 +69,23 @@ uv run task analysis:probe-doctrine-forward-weeks
 
 ## ログ監視（観察週中）
 
-| 対象                                 | 期待                                   | 2026-05-27 状態 |
-| ------------------------------------ | -------------------------------------- | --------------- |
+| 対象                                 | 期待                                   | 2026-05-27 状態                                 |
+| ------------------------------------ | -------------------------------------- | ----------------------------------------------- |
 | `GET /api/predictions/single-race-*` | **410 のみ**（クライアント再試行なし） | 自動集約 **未設定**（手動 curl / 本番ログ確認） |
-| `/legacy/*` フロント                 | 実質ゼロ（自分以外のアクセスなし）     | 自動集約 **未設定** |
-| `POST .../predict`                   | `session_mode=pro` / `play` が意図通り | アプリログ structlog のみ |
+| `/legacy/*` フロント                 | 実質ゼロ（自分以外のアクセスなし）     | 自動集約 **未設定**                             |
+| `POST .../predict`                   | `session_mode=pro` / `play` が意図通り | アプリログ structlog のみ                       |
 
 ### 2026-05-27 プローブ更新（第 2 弾）
 
-| 確認 | 結果 |
-| --- | --- |
-| `uv run pytest tests/unit/services/test_play_session_isolation.py -v` | **2 passed** |
-| `uv run task analysis:probe-doctrine-forward-weeks` | w23–w26 **0 行**（forward 未到達） |
-| `scripts/monitor_p17_stage5.sh` / `uv run task analysis:monitor-p17-stage5` | 新設 — legacy 410 + PLAY 隔離 + forward probe を一括実行 |
-| forward probe JSON | `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json` 更新済 |
-| Docker/API 410・legacy ログ | 専用ダッシュボード未構築 — 手動 curl + 週次 JSON + monitor スクリプトで代替継続 |
-| `run_doctrine_layer_a_weekly.sh` | forward 週未到達のため **未実行**（w22/w23 とも DB 0 行） |
+| 確認                                                                        | 結果                                                                                                                                               |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `uv run pytest tests/unit/services/test_play_session_isolation.py -v`       | **2 passed**                                                                                                                                       |
+| `uv run task analysis:probe-doctrine-forward-weeks`                         | w23–w26 **0 行**（forward 未到達）                                                                                                                 |
+| `scripts/monitor_p17_stage5.sh` / `uv run task analysis:monitor-p17-stage5` | 新設 — legacy 410 + PLAY 隔離 + forward probe を一括実行                                                                                           |
+| ローカル Docker `monitor-p17-stage5`（2026-05-27T17:45）                    | legacy **410×2**・`/pro` `/play` `/legacy` **200**・PLAY pytest **2 passed** — [monitor 証跡](doctrine_integration_P17_stage5_monitor_20260527.md) |
+| forward probe JSON                                                          | `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json` 更新済                                                                      |
+| Docker/API 410・legacy ログ                                                 | 専用ダッシュボード未構築 — 手動 curl + 週次 JSON + monitor スクリプトで代替継続                                                                    |
+| `run_doctrine_layer_a_weekly.sh`                                            | forward 週未到達のため **未実行**（w22/w23 とも DB 0 行）                                                                                          |
 
 **所見**: 専用ログ監視ダッシュボード・アラートは未構築。Stage 5 観察期は [運用方針 §5](doctrine_integration_P17_legacy_ui_ops_policy_20260527.md) の手動スモーク + `monitor_p17_stage5.sh` + 週次 JSON 確認で代替する。forward 週（2026w23）到達後に `mvp_weekly_summary` で PLAY 混入を再確認する。
 
@@ -97,12 +98,12 @@ uv run task analysis:probe-doctrine-forward-weeks
 
 ## 定期監視ログ（2026-05-27）
 
-| タスク | 結果 |
-| --- | --- |
-| `analysis:monitor-p17-stage5` | PLAY 分離テスト 2 PASS |
+| タスク                                  | 結果                                    |
+| --------------------------------------- | --------------------------------------- |
+| `analysis:monitor-p17-stage5`           | PLAY 分離テスト 2 PASS                  |
 | `analysis:probe-doctrine-forward-weeks` | w23–w26 **DB 0 行**（`w1_ready=false`） |
-| `analysis:probe-p6-skip-races` | `any_skip=false` |
-| 層 A weekly | **未実行**（forward 週未到達） |
+| `analysis:probe-p6-skip-races`          | `any_skip=false`                        |
+| 層 A weekly                             | **未実行**（forward 週未到達）          |
 
 正本 JSON: `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`
 
