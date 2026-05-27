@@ -10,7 +10,9 @@ from vanguard.analysis.doctrine_alignment import (
     build_doctrine_alignment_block,
     classify_school,
     compute_hit_rate_context,
+    compute_tactic_distinct_per_day_max,
     compute_tactic_switch_count,
+    compute_tactic_switch_review_required,
     infer_dominant_pro_race_tactic,
     zone_share_within_anchor,
 )
@@ -87,6 +89,24 @@ class TestTacticSwitchCount:
         ]
         assert compute_tactic_switch_count(rows) == 1
         assert infer_dominant_pro_race_tactic(rows) == "aggressive"
+
+
+class TestTacticSwitchReview:
+    def test_review_required_when_three_tactics_same_day(self) -> None:
+        rows = [
+            {"race_id": "r1", "race_date": "2026-06-01", "pro_race_tactic": "conservative"},
+            {"race_id": "r2", "race_date": "2026-06-01", "pro_race_tactic": "standard"},
+            {"race_id": "r3", "race_date": "2026-06-01", "pro_race_tactic": "aggressive"},
+        ]
+        assert compute_tactic_distinct_per_day_max(rows) == 3
+        assert compute_tactic_switch_review_required(rows) is True
+
+    def test_review_not_required_for_two_tactics(self) -> None:
+        rows = [
+            {"race_id": "r1", "race_date": "2026-06-01", "pro_race_tactic": "conservative"},
+            {"race_id": "r2", "race_date": "2026-06-01", "pro_race_tactic": "standard"},
+        ]
+        assert compute_tactic_switch_review_required(rows) is False
 
 
 class TestBuildDoctrineAlignmentBlock:

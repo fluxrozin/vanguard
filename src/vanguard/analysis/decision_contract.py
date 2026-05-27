@@ -6,6 +6,10 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
+DecisionTimeAxis = Literal["pre_race", "pre_off", "post_race"]
+
 # 行の一意性 (馬単位の意思決定を想定)
 DECISION_ROW_KEYS: tuple[str, ...] = ("race_id", "horse_number")
 
@@ -108,3 +112,80 @@ def decision_dataset_v0_2_race_meta_column_order() -> list[str]:
     base = decision_dataset_v0_2_column_order()
     insert_at = base.index(LABEL_REALIZED_PROFIT_UNITS)
     return [*base[:insert_at], *decision_race_meta_column_order(), *base[insert_at:]]
+
+
+# --- Doctrine P11: Pre-Off 入力契約 (Plan §5.11) ---
+BODY_WEIGHT_Z_3RUNS_COLUMN = "body_weight_z_3runs"
+BODY_WEIGHT_TODAY_Z_COLUMN = "body_weight_today_z"
+ODDS_FLOW_SIGNED_COLUMN = "odds_flow_signed"
+PADDOCK_NOTE_COLUMN = "paddock_note"
+
+PRE_OFF_FEATURE_CONTRIBUTION_CAP = 0.20
+
+
+class DecisionInputContract:
+    """時間軸別入力の契約 (Vol.IV §06 / Plan §5.11)."""
+
+    PRE_RACE_FEATURES: frozenset[str] = frozenset(
+        {
+            "calibrated_p",
+            "pred_proba",
+            "layer1_p_win",
+            "shap_top_features",
+            BODY_WEIGHT_Z_3RUNS_COLUMN,
+            "jockey_change_direction",
+            "workout_time_z",
+            "workout_consistency_score",
+            "distance_change_signed",
+            "style_consistency",
+            "rest_pattern",
+            "prev_time_delta",
+            "form_peak_index",
+            RANK_RATIO_COLUMN,
+            ZONE_LABEL_COLUMN,
+            IMPLIED_PROB_NORMALIZED_COLUMN,
+            SIGNED_KL_COLUMN,
+            KL_ZONE_MULTIPLIER_COLUMN,
+        }
+    )
+    PRE_OFF_FEATURES: frozenset[str] = frozenset(
+        {
+            BODY_WEIGHT_TODAY_Z_COLUMN,
+            ODDS_FLOW_SIGNED_COLUMN,
+            PADDOCK_NOTE_COLUMN,
+        }
+    )
+    POST_RACE_FEATURES: frozenset[str] = frozenset(
+        {
+            "result_position",
+            "post_final_position",
+            "running_time",
+            "passing_orders",
+            "loss_reason_code",
+            LABEL_REALIZED_PROFIT_UNITS,
+            LABEL_REALIZED_ROI,
+        }
+    )
+
+    @classmethod
+    def assert_legal_input(cls, decision_time: DecisionTimeAxis, features: set[str]) -> None:
+        """締切前の Decision 計算に post-race 列が混入していれば ``ValueError``."""
+        if decision_time == "post_race":
+            return
+        post_race_hits = features & cls.POST_RACE_FEATURES
+        if post_race_hits:
+            msg = f"post-race 特徴量は {decision_time} では使用不可: {sorted(post_race_hits)}"
+            raise ValueError(msg)
+        if decision_time == "pre_race":
+            pre_off_hits = features & cls.PRE_OFF_FEATURES
+            if pre_off_hits:
+                msg = f"pre-off 特徴量は pre_race では使用不可: {sorted(pre_off_hits)}"
+                raise ValueError(msg)
+
+    @classmethod
+    def assert_pre_off_contribution_cap(cls, contributions: dict[str, float]) -> None:
+        """Pre-Off 特徴量の Decision スコア寄与合計が上限を超えれば ``ValueError``."""
+        total = sum(abs(contributions.get(name, 0.0)) for name in cls.PRE_OFF_FEATURES)
+        if total > PRE_OFF_FEATURE_CONTRIBUTION_CAP + 1.0e-9:
+            msg = f"pre-off 寄与合計 {total:.4f} が上限 {PRE_OFF_FEATURE_CONTRIBUTION_CAP} を超過"
+            raise ValueError(msg)

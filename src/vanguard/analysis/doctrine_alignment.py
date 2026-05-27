@@ -56,6 +56,8 @@ class DoctrineAlignmentBlock(TypedDict):
     loss_week_labels: dict[str, int]
     hit_rate_context: HitRateContext
     tactic_switch_count: int
+    tactic_switch_review_required: bool
+    tactic_distinct_per_day_max: int
 
 
 PSYCHOLOGICAL_HIT_RATE_FLOOR = 0.15
@@ -248,6 +250,32 @@ def compute_tactic_switch_count(rows: list[dict[str, str]]) -> int:
     return switches
 
 
+def compute_tactic_distinct_per_day_max(rows: list[dict[str, str]]) -> int:
+    """同一日の distinct pro_race_tactic 数の最大値 (Plan §10 #21 案 C)."""
+    if not rows or "pro_race_tactic" not in rows[0]:
+        return 0
+    by_date: dict[str, set[str]] = {}
+    for row in rows:
+        race_id = row.get("race_id", "").strip()
+        if not race_id:
+            continue
+        race_date = row.get("race_date", "").strip()
+        tactic = _normalize_pro_race_tactic(row.get("pro_race_tactic", ""))
+        by_date.setdefault(race_date, set()).add(tactic)
+    if not by_date:
+        return 0
+    return max(len(tactics) for tactics in by_date.values())
+
+
+def compute_tactic_switch_review_required(
+    rows: list[dict[str, str]],
+    *,
+    min_distinct_per_day: int = 3,
+) -> bool:
+    """同一日に ``min_distinct_per_day`` 種以上の tactic があれば四半期合議レビュー対象."""
+    return compute_tactic_distinct_per_day_max(rows) >= min_distinct_per_day
+
+
 def compute_hit_rate_context(
     hit_rate: float,
     tactic_key: str,
@@ -302,6 +330,8 @@ def _empty_doctrine_alignment_block(
         "loss_week_labels": {},
         "hit_rate_context": hit_rate_context,
         "tactic_switch_count": 0,
+        "tactic_switch_review_required": False,
+        "tactic_distinct_per_day_max": 0,
     }
 
 
@@ -358,4 +388,6 @@ def build_doctrine_alignment_block(
         "loss_week_labels": _compute_loss_week_labels(rows),
         "hit_rate_context": hit_rate_context,
         "tactic_switch_count": compute_tactic_switch_count(rows),
+        "tactic_switch_review_required": compute_tactic_switch_review_required(rows),
+        "tactic_distinct_per_day_max": compute_tactic_distinct_per_day_max(rows),
     }

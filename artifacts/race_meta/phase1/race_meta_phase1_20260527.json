@@ -1,24 +1,58 @@
 {
-  "generated_at": "2026-05-27T09:47:16.052612+00:00",
+  "generated_at": "2026-05-27T12:54:16.769671+00:00",
   "phase": 1,
-  "status": "dry_run",
+  "status": "trained",
   "train_range": {
     "start": "2024-01-01",
-    "end": "2024-12-31"
+    "end": "2025-12-31"
   },
+  "n_races": 6863,
+  "n_races_labeled": 6863,
+  "feature_columns": [
+    "distance",
+    "starter_count",
+    "track_type",
+    "track_condition_ord",
+    "grade_ord",
+    "weather_ord",
+    "pace_pressure",
+    "field_strength",
+    "n_front_runners",
+    "sum_stalker_prob",
+    "sum_closer_prob",
+    "straight_distance_norm",
+    "elevation_diff_norm"
+  ],
   "models": {
     "pace_scenario": {
       "type": "lightgbm_multiclass",
-      "trained": false
+      "trained": true,
+      "classes": [
+        "SUPER_HIGH",
+        "HIGH",
+        "MIDDLE",
+        "SLOW",
+        "SUPER_SLOW"
+      ]
     },
     "track_bias_inner_outer": {
       "type": "lightgbm_regression",
-      "trained": false
+      "trained": true
     },
     "track_bias_front_back": {
       "type": "lightgbm_regression",
-      "trained": false
+      "trained": true
     }
   },
-  "note": "Phase 1: 学習のみ。Decision 配線は Phase 2。Layer1 入力への混入禁止。"
+  "oof_metrics": {
+    "pace_scenario_brier": 0.3281451167586798,
+    "track_bias_inner_outer_mae": 0.14434576823715722,
+    "track_bias_front_back_mae": 0.1616511101857106
+  },
+  "pace_scenario_distribution": {
+    "MIDDLE": 4704,
+    "HIGH": 2153,
+    "SLOW": 4,
+    "SUPER_HIGH": 2
+  }
 }

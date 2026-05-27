@@ -6,18 +6,18 @@ Gate 3 正式のブロッカーである **P8 暗黙知 10 特徴量**につい�
 
 ## 着手前確認（runbook §8.2）
 
-| 項目 | 状態 |
-| --- | --- |
-| 調教タイム系 iii・iv は凍結（§10 #6） | ✅ 合意済 |
-| `feature-selection-protocol.md` §6 ablation 要件 | ✅ 確認 |
+| 項目                                                | 状態              |
+| --------------------------------------------------- | ----------------- |
+| 調教タイム系 iii・iv は凍結（§10 #6）               | ✅ 合意済         |
+| `feature-selection-protocol.md` §6 ablation 要件    | ✅ 確認           |
 | 9 種 Layer1 可・`odds_flow_signed` は Decision のみ | ✅ Plan §5.8 照合 |
 
 ## 依存と層 B で進められる範囲
 
-| 依存 | 状態 | 層 B で可能な作業 |
-| --- | --- | --- |
-| P3 完了（v0.2 列） | Merge GO 済・Prod GO 未 | `odds_flow_signed` 設計レビューのみ |
-| 1 特徴量ずつ Layer1 追加 | 未着手 | Phase 8.A: `body_weight_z_3runs` 実装 + 単体テスト + WFwd |
+| 依存                     | 状態                    | 層 B で可能な作業                                         |
+| ------------------------ | ----------------------- | --------------------------------------------------------- |
+| P3 完了（v0.2 列）       | Merge GO 済・Prod GO 未 | `odds_flow_signed` 設計レビューのみ                       |
+| 1 特徴量ずつ Layer1 追加 | 未着手                  | Phase 8.A: `body_weight_z_3runs` 実装 + 単体テスト + WFwd |
 
 ## 推奨着手順（forward 不要）
 

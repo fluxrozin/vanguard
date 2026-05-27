@@ -62,9 +62,9 @@ Plan §4.7 / runbook §0.8.2 に基づき、Gate 3 前の **層 B（過去週 re
 
 ### 中期（w10〜w13）— P5 Decision v0.2 — 部分 PASS
 
-| 週  | v0.2 parquet export  | LightGBM v0_2 hook               | P8 ablation | 判定          |
-| --- | -------------------- | -------------------------------- | ----------- | ------------- |
-| w10 | **PASS**（666 rows） | single_class（教師なし・想定内） | 未着手      | **部分 PASS** |
+| 週  | v0.2 parquet export   | LightGBM v0_2 hook               | P8 ablation | 判定          |
+| --- | --------------------- | -------------------------------- | ----------- | ------------- |
+| w10 | **PASS**（666 rows）  | single_class（教師なし・想定内） | 未着手      | **部分 PASS** |
 | w11 | **PASS**（1038 rows） | single_class                     | 未着手      | PASS          |
 | w12 | **PASS**（1013 rows） | single_class                     | 未着手      | PASS          |
 | w13 | **PASS**（986 rows）  | single_class                     | 未着手      | PASS          |

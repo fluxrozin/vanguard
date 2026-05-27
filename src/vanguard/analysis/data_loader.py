@@ -1772,6 +1772,10 @@ def build_backtest_dataframe(
     include_previous_features: bool = True,
     include_prev_loss_features: bool = False,
     include_body_weight_z_3runs: bool = False,
+    include_jockey_change_direction: bool = False,
+    include_distance_change_signed: bool = False,
+    include_style_consistency: bool = False,
+    include_rest_pattern: bool = False,
     include_optional_joins: bool = True,
     include_discourse_features: bool = True,
     include_structured_comment_features: bool = False,
@@ -1855,6 +1859,40 @@ def build_backtest_dataframe(
 
             bw_stats = build_body_weight_z_3runs_stats(all_prev)
             df = merge_body_weight_z_3runs(df, bw_stats)
+
+        if include_jockey_change_direction and all_prev is not None:
+            from vanguard.analysis.implicit_knowledge_features import (
+                build_jockey_win_rate_lookup,
+                build_prev_jockey_frame,
+                merge_jockey_change_direction,
+            )
+
+            prev_jockey = build_prev_jockey_frame(all_prev)
+            jockey_lookup = build_jockey_win_rate_lookup(df)
+            df = merge_jockey_change_direction(df, jockey_lookup, prev_jockey=prev_jockey)
+
+        if include_distance_change_signed and all_prev is not None:
+            from vanguard.analysis.implicit_knowledge_features import (
+                build_prev_distance_frame,
+                merge_distance_change_signed,
+            )
+
+            prev_dist = build_prev_distance_frame(all_prev)
+            df = merge_distance_change_signed(df, prev_dist)
+
+        if include_style_consistency and all_prev is not None:
+            from vanguard.analysis.implicit_knowledge_features import (
+                build_style_consistency_stats,
+                merge_style_consistency,
+            )
+
+            style_stats = build_style_consistency_stats(all_prev)
+            df = merge_style_consistency(df, style_stats)
+
+        if include_rest_pattern:
+            from vanguard.analysis.implicit_knowledge_features import merge_rest_pattern
+
+            df = merge_rest_pattern(df)
 
     if include_optional_joins:
         # 6. 談話評価(race_entries_extra)の結合

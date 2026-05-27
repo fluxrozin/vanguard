@@ -4,10 +4,16 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from vanguard.analysis.decision_contract import (
+    BODY_WEIGHT_TODAY_Z_COLUMN,
     DECISION_ROW_KEYS,
+    LABEL_REALIZED_PROFIT_UNITS,
+    ODDS_FLOW_SIGNED_COLUMN,
     PACE_CONTROLLER_STRENGTH_COLUMN,
     PACE_SCENARIO_PROB_COLUMN_PREFIX,
+    DecisionInputContract,
     decision_dataset_v0_2_column_order,
     decision_dataset_v0_2_race_meta_column_order,
     decision_race_meta_column_order,
@@ -85,3 +91,34 @@ def test_decision_read_02_delta() -> None:
         < 0
     )
     assert compute_decision_read_02_delta(pace_controller_strength=0.5, pace_scenario_prob_super_slow=0.35) == 0
+
+
+def test_decision_input_contract_rejects_post_race_features() -> None:
+    with pytest.raises(ValueError, match="post-race"):
+        DecisionInputContract.assert_legal_input(
+            "pre_race",
+            {LABEL_REALIZED_PROFIT_UNITS, "pred_proba"},
+        )
+
+
+def test_decision_input_contract_rejects_pre_off_in_pre_race() -> None:
+    with pytest.raises(ValueError, match="pre-off"):
+        DecisionInputContract.assert_legal_input(
+            "pre_race",
+            {BODY_WEIGHT_TODAY_Z_COLUMN, "pred_proba"},
+        )
+
+
+def test_decision_input_contract_allows_pre_off_features() -> None:
+    DecisionInputContract.assert_legal_input(
+        "pre_off",
+        {ODDS_FLOW_SIGNED_COLUMN, "pred_proba"},
+    )
+
+
+def test_decision_input_contract_pre_off_contribution_cap() -> None:
+    DecisionInputContract.assert_pre_off_contribution_cap({ODDS_FLOW_SIGNED_COLUMN: 0.10})
+    with pytest.raises(ValueError, match="pre-off 寄与合計"):
+        DecisionInputContract.assert_pre_off_contribution_cap(
+            {ODDS_FLOW_SIGNED_COLUMN: 0.15, BODY_WEIGHT_TODAY_Z_COLUMN: 0.10}
+        )

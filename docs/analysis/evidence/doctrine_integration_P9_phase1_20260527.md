@@ -43,8 +43,21 @@ Plan §5.9 / runbook §9 Phase 1（race-meta 学習のみ）の本格実装完�
 
 ## 成果物パス
 
-- メタ JSON: `artifacts/race_meta/phase1/race_meta_phase1_20260527.json`
+- メタ JSON: `artifacts/race_meta/phase1/race_meta_phase1_20260527.json`（`status=trained`、再実行 2026-05-27 21:54 UTC）
 - モデル pickle: `artifacts/race_meta/phase1/models/*.pkl`
+
+## 再確認（2026-05-27 タスク 4）
+
+```bash
+uv run python scripts/train_race_meta.py --start 2024-01-01 --end 2025-12-31
+```
+
+| 指標                         | 値    |
+| ---------------------------- | ----- |
+| `n_races_labeled`            | 6863  |
+| `pace_scenario_brier`        | 0.328 |
+| `track_bias_inner_outer_mae` | 0.144 |
+| `track_bias_front_back_mae`  | 0.162 |
 
 ## 検証コマンド
 

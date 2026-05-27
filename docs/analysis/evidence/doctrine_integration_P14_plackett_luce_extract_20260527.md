@@ -6,12 +6,12 @@
 
 ## 変更
 
-| 項目 | 内容 |
-| --- | --- |
-| 新規 | `src/vanguard/analysis/plackett_luce.py` — `sample_plackett_luce_ranking()` |
-| 新規 | `tests/unit/analysis/test_plackett_luce.py` |
+| 項目     | 内容                                                                                                 |
+| -------- | ---------------------------------------------------------------------------------------------------- |
+| 新規     | `src/vanguard/analysis/plackett_luce.py` — `sample_plackett_luce_ranking()`                          |
+| 新規     | `tests/unit/analysis/test_plackett_luce.py`                                                          |
 | 差し替え | `prediction_service.py` → `from vanguard.analysis.plackett_luce import sample_plackett_luce_ranking` |
-| 削除 | `prediction_service._sample_plackett_luce_ranking`（ローカル関数） |
+| 削除     | `prediction_service._sample_plackett_luce_ranking`（ローカル関数）                                   |
 
 ## テスト
 

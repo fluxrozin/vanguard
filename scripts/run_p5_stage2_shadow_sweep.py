@@ -48,6 +48,11 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--meta-fallback", type=Path, default=DEFAULT_META_FALLBACK)
     p.add_argument("--dry-run", action="store_true", help="コマンド列のみ出力し実行しない")
     p.add_argument(
+        "--run-fnr",
+        action="store_true",
+        help="層 B FNR 集計 (scripts/run_p5_fnr_shadow_layer_b.py) を実行する",
+    )
+    p.add_argument(
         "--output-dir",
         type=Path,
         default=Path("artifacts/decision_dataset/p5_stage2_shadow_sweep_20260527"),
@@ -133,14 +138,38 @@ def main() -> None:
     plan_path = args.output_dir / "p5_stage2_shadow_sweep_plan.json"
     plan_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
     logger.info("スイープ計画を出力", path=str(plan_path), n_commands=len(plan["commands"]))
+    if args.run_fnr:
+        fnr_cmd = [
+            "uv",
+            "run",
+            "python",
+            "scripts/run_p5_fnr_shadow_layer_b.py",
+            "--week-labels",
+            ",".join(weeks),
+            "--output-dir",
+            str(args.output_dir / "fnr_layer_b"),
+        ]
+        logger.info("FNR 層 B 集計を実行", cmd=" ".join(fnr_cmd))
+        result = subprocess.run(fnr_cmd, check=False, text=True)
+        if result.returncode != 0:
+            raise SystemExit(result.returncode)
+        fnr_summary_path = args.output_dir / "fnr_layer_b" / "p5_fnr_shadow_summary.json"
+        if fnr_summary_path.is_file():
+            fnr_payload = json.loads(fnr_summary_path.read_text(encoding="utf-8"))
+            plan["fnr_layer_b"] = {
+                "summary_path": str(fnr_summary_path),
+                "all_weeks_pass_under_5pct": fnr_payload.get("all_weeks_pass_under_5pct"),
+                "weekly_results": fnr_payload.get("weekly_results"),
+            }
+            plan["status"] = "FNR_LAYER_B"
+            plan_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
     if args.dry_run:
         print(json.dumps({"dry_run": True, "plan_path": str(plan_path)}, ensure_ascii=False))  # noqa: T201
         return
-    for entry in plan["commands"]:
-        logger.info("実行", week=entry["week_label"], threshold=entry["threshold"])
-        result = subprocess.run(entry["cmd"], check=False, text=True)
-        if result.returncode != 0:
-            raise SystemExit(result.returncode)
+    logger.info(
+        "portfolio replay は Shadow TOML 未接続のためスキップ。FNR は --run-fnr を使用",
+        fnr_hint="uv run python scripts/run_p5_fnr_shadow_layer_b.py",
+    )
 
 
 if __name__ == "__main__":

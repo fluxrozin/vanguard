@@ -18,13 +18,13 @@ TOML: `configs/backtest/layer1_pure_P10_prev_loss_{trouble,normal,position,track
 
 ## 結果サマリ
 
-| 列 | run_dir suffix | WF 5-fold 完了 | profitability decision |
-| --- | --- | --- | --- |
-| trouble | `20260527-194623` | ✅ mean_logloss_cal≈0.236 | FAIL（採用ゲート・想定内） |
-| normal | `20260527-195443` | ✅ | FAIL |
-| position | `20260527-200158` | ✅ | FAIL |
-| track_bias | `20260527-200914` | ✅ | FAIL |
-| condition | `20260527-201644` | ✅ | FAIL |
+| 列         | run_dir suffix    | WF 5-fold 完了            | profitability decision     |
+| ---------- | ----------------- | ------------------------- | -------------------------- |
+| trouble    | `20260527-194623` | ✅ mean_logloss_cal≈0.236 | FAIL（採用ゲート・想定内） |
+| normal     | `20260527-195443` | ✅                        | FAIL                       |
+| position   | `20260527-200158` | ✅                        | FAIL                       |
+| track_bias | `20260527-200914` | ✅                        | FAIL                       |
+| condition  | `20260527-201644` | ✅                        | FAIL                       |
 
 **解釈**: スモーク目的は **パイプライン・Layer1 57 特徴量配線の健全性** であり、`decision=FAIL` は ROI 採用ゲート未達として記録する。one-hot 6 列は Layer1 母艦から除外済（合議案 B）。
 

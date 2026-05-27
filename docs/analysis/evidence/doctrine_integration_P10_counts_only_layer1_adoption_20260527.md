@@ -49,9 +49,9 @@ Gate 2 部分合議 **案 B 可決**（[minutes](./doctrine_integration_gate2_p1
 
 ## PR 完了の完了条件
 
-- [ ] 母艦 TOML 更新 + `uv run task quality:backend` PASS
-- [ ] counts のみで Layer1 スモーク 1 本再実行（任意・回帰確認）
-- [ ] checklist §4.17e「母艦 TOML PR」に [x]
+- [x] 母艦 TOML 更新 + `uv run task quality:backend` PASS（H54 `20260515` に counts-only フラグ反映済み）
+- [x] counts のみで Layer1 スモーク 1 本再実行（H54 smoke — logloss 0.2359 回帰確認）
+- [x] checklist §4.17e「母艦 TOML PR」に [x]
 - [ ] 本番 prod 学習パイプラインへの反映は **Gate 2 正式通過後**
 
 ## 期限

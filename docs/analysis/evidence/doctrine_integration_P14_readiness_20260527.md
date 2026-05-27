@@ -6,19 +6,19 @@ Plan §5.14 / runbook §14 の **着手前チェック** を実施し、P14 Plac
 
 ## 着手前確認（runbook §14.2）
 
-| 項目 | 確認結果 |
-| --- | --- |
+| 項目                                               | 確認結果                                      |
+| -------------------------------------------------- | --------------------------------------------- |
 | `prediction_service._sample_plackett_luce_ranking` | ✅ 存在（`prediction_service.py` L3325 付近） |
-| `portfolio_simulator` の `joint_distribution_mode` | ❌ **未実装**（独立近似のみ） |
-| 既存 API PL サンプラ | 単体レース推論で利用中 |
+| `portfolio_simulator` の `joint_distribution_mode` | ❌ **未実装**（独立近似のみ）                 |
+| 既存 API PL サンプラ                               | 単体レース推論で利用中                        |
 
 ## 着手判定
 
-| 判定 | 内容 |
-| --- | --- |
+| 判定                         | 内容                                                                               |
+| ---------------------------- | ---------------------------------------------------------------------------------- |
 | **条件付き GO（層 B 準備）** | Phase 1: `plackett_luce.py` 抽出 + API import 差し替えは **forward 不要** で着手可 |
-| **本番 Shadow GO** | Gate 4 前提・P5 Stage 2 以降。計算時間 ≤ 現行×1.3 の WFwd 必須 |
-| checklist §2 P14 着手判定 | **未** — 抽出 PR マージ後に [x] |
+| **本番 Shadow GO**           | Gate 4 前提・P5 Stage 2 以降。計算時間 ≤ 現行×1.3 の WFwd 必須                     |
+| checklist §2 P14 着手判定    | **未** — 抽出 PR マージ後に [x]                                                    |
 
 ## 推奨 Phase 1（次 PR）
 

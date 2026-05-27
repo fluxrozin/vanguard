@@ -6,13 +6,13 @@ Plan §5.8 Phase 8.A（特徴量 i）として、直近3走馬体重 z-score 列
 
 ## 実装
 
-| 層 | ファイル |
-| --- | --- |
-| 特徴量計算 | `src/vanguard/analysis/implicit_knowledge_features.py` |
-| DB 結合 | `data_loader.build_backtest_dataframe(include_body_weight_z_3runs=...)` |
-| 特徴量リスト | `features.get_feature_columns(include_body_weight_z_3runs=...)` |
-| WF | `model.run_walk_forward` / `profitability_runner.RunConfig` |
-| 単体 | `tests/unit/analysis/test_implicit_knowledge_features.py` |
+| 層           | ファイル                                                                |
+| ------------ | ----------------------------------------------------------------------- |
+| 特徴量計算   | `src/vanguard/analysis/implicit_knowledge_features.py`                  |
+| DB 結合      | `data_loader.build_backtest_dataframe(include_body_weight_z_3runs=...)` |
+| 特徴量リスト | `features.get_feature_columns(include_body_weight_z_3runs=...)`         |
+| WF           | `model.run_walk_forward` / `profitability_runner.RunConfig`             |
+| 単体         | `tests/unit/analysis/test_implicit_knowledge_features.py`               |
 
 ## 実行
 
@@ -25,12 +25,12 @@ run_dir: `artifacts/backtest/layer1_pure_P8_body_weight_z_3runs_only_smoke_P8_bo
 
 ## 結果
 
-| 指標 | 値 |
-| --- | --- |
-| WF 5-fold 完了 | ✅ mean_logloss_calibrated ≈ 0.2362 |
-| n_features（静的） | 57 |
-| profitability decision | FAIL（ROI 採用ゲート・スモーク想定内） |
-| SHAP rank `body_weight_z_3runs` | 19 / top-25 内 |
+| 指標                            | 値                                     |
+| ------------------------------- | -------------------------------------- |
+| WF 5-fold 完了                  | ✅ mean_logloss_calibrated ≈ 0.2362    |
+| n_features（静的）              | 57                                     |
+| profitability decision          | FAIL（ROI 採用ゲート・スモーク想定内） |
+| SHAP rank `body_weight_z_3runs` | 19 / top-25 内                         |
 
 ## 解釈
 
