@@ -1973,6 +1973,7 @@ def run_walk_forward(
     include_prev_loss_track_bias: bool = False,
     include_prev_loss_condition: bool = False,
     include_prev_loss_counts: bool = False,
+    include_body_weight_z_3runs: bool = False,
     importance_audit_enabled: bool = False,
     importance_audit_top_n: int = 20,
     permutation_n_repeats: int = 3,
@@ -2092,6 +2093,7 @@ def run_walk_forward(
         include_prev_loss_track_bias=include_prev_loss_track_bias,
         include_prev_loss_condition=include_prev_loss_condition,
         include_prev_loss_counts=include_prev_loss_counts,
+        include_body_weight_z_3runs=include_body_weight_z_3runs,
         layer1_pure=layer1_pure,
     )
     te_cols = get_target_encoding_columns()

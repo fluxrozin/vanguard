@@ -19,6 +19,7 @@ import numpy as np
 import pandas as pd
 import structlog
 
+from vanguard.analysis.implicit_knowledge_features import BODY_WEIGHT_Z_3RUNS_COLUMN
 from vanguard.analysis.loader_merged_column_sets import PREV_K_POSITION_PILOT_COLUMNS
 from vanguard.analysis.prev_loss_features import PREV_LOSS_COUNT_COLUMNS, PREV_LOSS_ONE_HOT_COLUMNS
 
@@ -67,6 +68,9 @@ _PREV_AND_INTERVAL_COLS = [
 # P10 敗因タクソノミー (Plan §5.10) — ``include_prev_loss_block`` 時のみホワイトリストに追加
 _PREV_LOSS_ONE_HOT_COLS = list(PREV_LOSS_ONE_HOT_COLUMNS)
 _PREV_LOSS_COUNT_COLS = list(PREV_LOSS_COUNT_COLUMNS)
+
+# P8 暗黙知 (Plan §5.8)
+_IMPLICIT_KNOWLEDGE_COLS = [BODY_WEIGHT_Z_3RUNS_COLUMN]
 
 # データ観測可否 (未結合・全欠損と値 0 を区別するための弱い主効果)
 _DATA_AVAILABILITY_FLAG_COLS = [
@@ -469,6 +473,7 @@ def get_feature_columns(
     include_prev_loss_track_bias: bool = False,
     include_prev_loss_condition: bool = False,
     include_prev_loss_counts: bool = False,
+    include_body_weight_z_3runs: bool = False,
     layer1_pure: bool = False,
 ) -> list[str]:
     """モデルに使用する特徴量カラム名を返す.
@@ -576,6 +581,8 @@ def get_feature_columns(
         cols = cols + [c for c in _PREV_LOSS_ONE_HOT_COLS if flag_by_col.get(c, False)]
         if include_prev_loss_counts:
             cols = cols + _PREV_LOSS_COUNT_COLS
+    if include_body_weight_z_3runs:
+        cols = cols + _IMPLICIT_KNOWLEDGE_COLS
     if layer1_pure:
         cols = [c for c in cols if c not in LAYER1_PURE_CODE_EXCLUDED_FEATURES]
     return cols

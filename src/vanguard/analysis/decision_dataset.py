@@ -174,7 +174,8 @@ def aggregate_race_features_from_predictions(predictions: pd.DataFrame) -> dict[
     out: dict[str, dict[str, object]] = {}
     for race_id, race_df in base.groupby("race_id", sort=False):
         first = race_df.iloc[0]
-        starter_count = int(pd.to_numeric(first.get("starter_count"), errors="coerce") or len(race_df))
+        starter_raw = pd.to_numeric(first.get("starter_count"), errors="coerce")
+        starter_count = int(starter_raw) if pd.notna(starter_raw) else len(race_df)
         front_prob = (
             pd.to_numeric(race_df["horse_front_runner_prob"], errors="coerce").fillna(0.0)
             if "horse_front_runner_prob" in race_df.columns

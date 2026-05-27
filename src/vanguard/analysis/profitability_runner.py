@@ -80,6 +80,7 @@ class RunConfig(BaseModel):
     allow_fallback_minimal_dataset: bool = True
     include_previous_features: bool = False
     include_prev_loss_features: bool = False
+    include_body_weight_z_3runs: bool = False
     include_optional_joins: bool = False
     include_discourse_features: bool = True
     include_structured_comment_features: bool = False
@@ -526,6 +527,7 @@ def _build_base_dataframe_with_retry(cfg: ProfitabilityConfig) -> pd.DataFrame:
                     end_date=end_date,
                     include_previous_features=cfg.run.include_previous_features,
                     include_prev_loss_features=cfg.run.include_prev_loss_features,
+                    include_body_weight_z_3runs=cfg.run.include_body_weight_z_3runs,
                     include_optional_joins=cfg.run.include_optional_joins,
                     include_discourse_features=cfg.run.include_discourse_features,
                     include_structured_comment_features=cfg.run.include_structured_comment_features,
@@ -1572,6 +1574,9 @@ def _profitability_build_walk_forward_predictions(cfg: ProfitabilityConfig) -> t
     if cfg.run.include_prev_loss_features and not cfg.run.include_previous_features:
         msg = "include_prev_loss_features=true のとき include_previous_features=true が必要"
         raise ValueError(msg)
+    if cfg.run.include_body_weight_z_3runs and not cfg.run.include_previous_features:
+        msg = "include_body_weight_z_3runs=true のとき include_previous_features=true が必要"
+        raise ValueError(msg)
     feat_df = _apply_structured_comment_ablation(
         feat_df,
         enabled=cfg.model.include_structured_comment,
@@ -1612,6 +1617,7 @@ def _profitability_build_walk_forward_predictions(cfg: ProfitabilityConfig) -> t
         include_prev_loss_track_bias=cfg.model.include_prev_loss_track_bias,
         include_prev_loss_condition=cfg.model.include_prev_loss_condition,
         include_prev_loss_counts=cfg.model.include_prev_loss_counts,
+        include_body_weight_z_3runs=cfg.run.include_body_weight_z_3runs,
         include_mining=cfg.model.include_mining,
         include_burden=cfg.model.include_burden,
         importance_audit_enabled=cfg.model.importance_audit_enabled,

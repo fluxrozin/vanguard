@@ -14,7 +14,7 @@ from typing import Any, Literal
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
-from sklearn.metrics import accuracy_score, log_loss, roc_auc_score
+from sklearn.metrics import accuracy_score, brier_score_loss, log_loss, roc_auc_score
 from sklearn.model_selection import GroupShuffleSplit, train_test_split
 
 from vanguard.analysis.decision_contract import (
@@ -35,11 +35,13 @@ from vanguard.analysis.decision_contract import (
     ZONE_LABEL_COLUMN,
     decision_dataset_v0_1_column_order,
     decision_dataset_v0_2_column_order,
+    decision_dataset_v0_2_race_meta_column_order,
     decision_dataset_v0_column_order,
 )
+from vanguard.analysis.decision_race_meta_wiring import decision_race_meta_column_names
 
 SplitMode = Literal["stratified_row", "group_race_id"]
-FeatureSet = Literal["v0", "v0_1", "v0_2"]
+FeatureSet = Literal["v0", "v0_1", "v0_2", "v0_2_race_meta"]
 
 FEATURE_COLUMNS: tuple[str, ...] = (
     LAYER1_PROB_PLACEHOLDER,
@@ -62,6 +64,11 @@ FEATURE_COLUMNS_V0_2: tuple[str, ...] = (
     KL_ZONE_MULTIPLIER_COLUMN,
 )
 
+FEATURE_COLUMNS_V0_2_RACE_META: tuple[str, ...] = (
+    *FEATURE_COLUMNS_V0_2,
+    *tuple(decision_race_meta_column_names()),
+)
+
 _ZONE_ORD_MAP: dict[str, float] = {"A": 0.0, "B": 1.0, "C": 2.0}
 
 
@@ -72,6 +79,8 @@ def _columns_for_feature_set(feature_set: FeatureSet) -> tuple[str, ...]:
         return FEATURE_COLUMNS_V0_1
     if feature_set == "v0_2":
         return FEATURE_COLUMNS_V0_2
+    if feature_set == "v0_2_race_meta":
+        return FEATURE_COLUMNS_V0_2_RACE_META
     msg = f"未知の feature_set: {feature_set!r}"
     raise ValueError(msg)
 
@@ -81,7 +90,9 @@ def _required_columns_for_feature_set(feature_set: FeatureSet) -> list[str]:
         return decision_dataset_v0_column_order()
     if feature_set == "v0_1":
         return decision_dataset_v0_1_column_order()
-    return decision_dataset_v0_2_column_order()
+    if feature_set == "v0_2":
+        return decision_dataset_v0_2_column_order()
+    return decision_dataset_v0_2_race_meta_column_order()
 
 
 _DEFAULT_LGB_PARAMS: dict[str, Any] = {
@@ -132,7 +143,7 @@ def _prepare_feature_matrix(df: pd.DataFrame, *, feature_set: FeatureSet) -> pd.
         x[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN] = pd.to_numeric(
             df[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN], errors="coerce"
         ).fillna(0.0)
-    if feature_set == "v0_2":
+    if feature_set in ("v0_2", "v0_2_race_meta"):
         x[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN] = pd.to_numeric(
             df[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN], errors="coerce"
         ).fillna(0.0)
@@ -144,6 +155,9 @@ def _prepare_feature_matrix(df: pd.DataFrame, *, feature_set: FeatureSet) -> pd.
         )
         x[SIGNED_KL_COLUMN] = pd.to_numeric(df[SIGNED_KL_COLUMN], errors="coerce").fillna(0.0)
         x[KL_ZONE_MULTIPLIER_COLUMN] = pd.to_numeric(df[KL_ZONE_MULTIPLIER_COLUMN], errors="coerce").fillna(1.0)
+    if feature_set == "v0_2_race_meta":
+        for col in decision_race_meta_column_names():
+            x[col] = pd.to_numeric(df[col], errors="coerce").fillna(0.0)
     keys = _columns_for_feature_set(feature_set)
     return x[list(keys)]
 
@@ -265,6 +279,7 @@ def train_decision_lgbm(
         )
     )
 
+    clipped_proba = np.clip(proba, 1.0e-15, 1.0 - 1.0e-15)
     out: dict[str, Any] = {
         "status": "ok",
         "model": "lightgbm",
@@ -275,7 +290,8 @@ def train_decision_lgbm(
         "n_train": len(x_train),
         "n_test": len(x_test),
         "accuracy": float(accuracy_score(y_test, pred)),
-        "log_loss": float(log_loss(y_test, np.clip(proba, 1.0e-15, 1.0 - 1.0e-15))),
+        "log_loss": float(log_loss(y_test, clipped_proba)),
+        "brier_score": float(brier_score_loss(y_test, clipped_proba)),
         "feature_columns": list(feat_cols),
         "feature_importance_gain": importance_gain,
         "n_estimators_actual": clf.n_estimators,

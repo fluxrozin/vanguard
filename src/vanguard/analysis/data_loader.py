@@ -1771,6 +1771,7 @@ def build_backtest_dataframe(
     *,
     include_previous_features: bool = True,
     include_prev_loss_features: bool = False,
+    include_body_weight_z_3runs: bool = False,
     include_optional_joins: bool = True,
     include_discourse_features: bool = True,
     include_structured_comment_features: bool = False,
@@ -1845,6 +1846,15 @@ def build_backtest_dataframe(
 
             prev_loss = build_prev_loss_feature_frame(all_prev)
             df = merge_prev_loss_features(df, prev_loss)
+
+        if include_body_weight_z_3runs and all_prev is not None:
+            from vanguard.analysis.implicit_knowledge_features import (
+                build_body_weight_z_3runs_stats,
+                merge_body_weight_z_3runs,
+            )
+
+            bw_stats = build_body_weight_z_3runs_stats(all_prev)
+            df = merge_body_weight_z_3runs(df, bw_stats)
 
     if include_optional_joins:
         # 6. 談話評価(race_entries_extra)の結合

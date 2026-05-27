@@ -30,6 +30,7 @@ from vanguard.analysis.bet_type_calibrator import (
     predict_show_probability,
 )
 from vanguard.analysis.milp_selector import select_tickets_milp_api
+from vanguard.analysis.plackett_luce import sample_plackett_luce_ranking
 from vanguard.analysis.portfolio_simulator import PortfolioParams, load_params_from_toml
 from vanguard.analysis.single_race_optimizer import (
     append_single_race_cover_pass,
@@ -3322,31 +3323,6 @@ def _bet_rating_mc_seed(*, race_id: str, tickets: Sequence[PredictionTicket]) ->
     return int(hashlib.sha256(parts).hexdigest()[:16], 16)
 
 
-def _sample_plackett_luce_ranking(
-    rng: random.Random,
-    horse_weights: dict[int, float],
-) -> list[int]:
-    """Plackett-Luce で全馬の着順 (先頭が1着) を1本サンプルする。"""
-    remaining = [h for h, w in horse_weights.items() if w > 1e-18]
-    if not remaining:
-        return []
-    weights = {h: max(horse_weights[h], 1e-18) for h in remaining}
-    ranking: list[int] = []
-    while remaining:
-        s = sum(weights[h] for h in remaining)
-        u = rng.random() * s
-        cum = 0.0
-        pick = remaining[-1]
-        for h in remaining:
-            cum += weights[h]
-            if u <= cum:
-                pick = h
-                break
-        ranking.append(pick)
-        remaining.remove(pick)
-    return ranking
-
-
 def _ticket_is_hit_for_ranking(
     ticket: PredictionTicket,
     rank: list[int],
@@ -3421,7 +3397,7 @@ def _portfolio_metrics_plackett_mc(
     profits: list[float] = []
     any_hits: list[float] = []
     for _ in range(n_samples):
-        rank = _sample_plackett_luce_ranking(rng, horse_weights)
+        rank = sample_plackett_luce_ranking(rng, horse_weights)
         total_p = 0.0
         any_hit = False
         for t in tickets:
