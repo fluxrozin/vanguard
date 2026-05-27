@@ -158,6 +158,9 @@ def portfolio_trials_csv_row_to_params_dict(row: Mapping[str, object]) -> dict[s
 
 def _to_toml_value(v: object) -> str:
     """Python の値を TOML リテラルに変換する."""
+    if isinstance(v, set | frozenset):
+        inner = ", ".join(_to_toml_value(x) for x in sorted(v, key=str))
+        return "[" + inner + "]"
     if isinstance(v, dict):
         inner = ", ".join(f"{k} = {_to_toml_value(val)}" for k, val in v.items())
         return "{" + inner + "}"

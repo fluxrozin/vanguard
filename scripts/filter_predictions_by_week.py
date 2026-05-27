@@ -10,6 +10,8 @@ from pathlib import Path
 import pandas as pd
 import structlog
 
+from vanguard.analysis.weekly_predictions_export import ensure_decision_style_columns
+
 logger = structlog.get_logger()
 
 
@@ -18,6 +20,11 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--week-label", required=True, help="週識別子 (例: 2026w10)")
     parser.add_argument("--input-path", required=True, help="入力 predictions_meta.csv")
     parser.add_argument("--output-path", required=True, help="出力先 CSV")
+    parser.add_argument(
+        "--no-enrich-style-from-db",
+        action="store_true",
+        help="Decision Shadow 用脚質列の DB 補完をスキップする",
+    )
     return parser.parse_args()
 
 
@@ -87,6 +94,7 @@ def main() -> None:
     mask = (race_day >= week_start) & (race_day <= week_end)
     out = df.loc[mask].copy()
     out = _ensure_runtime_minute_columns(out)
+    out = ensure_decision_style_columns(out, enrich_from_db=not args.no_enrich_style_from_db)
     out.to_csv(out_path, index=False)
 
     logger.info(

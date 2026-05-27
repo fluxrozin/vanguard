@@ -1637,7 +1637,7 @@ def save_results(results: list[WindowSimulationResult], params: PortfolioParams,
         else {}
     )
     meta = {
-        "params": params.model_dump(),
+        "params": {k: (sorted(v) if isinstance(v, set) else v) for k, v in params.model_dump().items()},
         "skip_rate": float(np.mean([m["skip_rate"] for m in all_metrics])) if all_metrics else 0.0,
         "skip_by_reason": reason_summary,
         "skipped_race_count": int(sum(m["skipped_race_count"] for m in all_metrics)),

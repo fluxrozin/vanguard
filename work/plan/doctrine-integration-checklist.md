@@ -169,7 +169,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [ ] P6: 採用ゲート `n_bets ≥ 150` を割っていない
 - [ ] P10: 敗因 6 値の SHAP 方向が思想と整合
 - [ ] P12: NO_BET 三発火源内訳が週次レポートで透明化された
-- [ ] P4 Firm: Soft 比で ROI 改善 or DD 改善のいずれかを満たす — 層 B replay 完了 [firm_shadow](../../docs/analysis/evidence/doctrine_integration_P4_firm_shadow_20260527.md)（**gate10 未達**: Soft=Firm 完全一致、再 Optuna 要）
+- [ ] P4 Firm: Soft 比で ROI 改善 or DD 改善のいずれかを満たす — **層 B gate10 PASS** [firm_optuna](../../docs/analysis/evidence/doctrine_integration_P4_firm_optuna_20260527.md)（α=0.10 Optuna 50 trials、層 A 正式判定待ち）
 
 #### 3.2.2 通過判定結果
 
@@ -200,7 +200,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] P9 Phase 2: `predict_race_meta` への学習済み pickle 接続 — [Phase 2 evidence](../../docs/analysis/evidence/doctrine_integration_P9_phase2_20260527.md)
 - [x] P9 Phase 2: `decision_dataset` ビルダから race-meta JOIN (`include_race_meta=True`)
 - [x] P9 Phase 2: DECISION READ 01/02 delta 関数配線 — `decision_race_meta_wiring.py`
-- [x] P9 Phase 2: Gate 3 DECISION READ 01/02 Shadow スコア寄与評価 — [read_shadow](../../docs/analysis/evidence/doctrine_integration_P9_read_shadow_20260527.md)（層 B w10–w13、発火 0 件 — 脚質列未同梱 / 閾値 conservative）
+- [x] P9 Phase 2: Gate 3 DECISION READ 01/02 Shadow スコア寄与評価 — [read_shadow](../../docs/analysis/evidence/doctrine_integration_P9_read_shadow_20260527b.md)（脚質列同梱後再評価、発火 0 — pace HIGH max<0.50 / READ02 閾値 conservative）
 - [ ] P5 Phase 5.B: v0.2 入力 LightGBM の OOF Brier が v0.1 より改善 or 同等
 - [ ] P5 Phase 5.B: `false_negative_rate < 5%` を Shadow で確認
 - [ ] P11: `DecisionInputContract` の `assert_legal_input` が時間軸ガード違反を `ValueError` で投げる
