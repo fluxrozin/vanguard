@@ -44,6 +44,19 @@ def _extract_race_number(race_id: str) -> int:
         return 0
 
 
+_UNMEASURABLE_BODY_WEIGHT = 999
+
+
+def _normalize_body_weight(body_weight: int | None) -> int | None:
+    """馬体重を API 向けに正規化する.
+
+    JV では 999 が計量不能を表すため、UI では欠損 (null) として扱う。
+    """
+    if body_weight is None or body_weight == _UNMEASURABLE_BODY_WEIGHT:
+        return None
+    return body_weight
+
+
 def _format_weight_diff(weight_diff: int | None, sign: str | None) -> str:
     """馬体重増減を文字列に整形する.
 
@@ -51,10 +64,14 @@ def _format_weight_diff(weight_diff: int | None, sign: str | None) -> str:
     weight_diff が負整数のまま格納され、かつ sign も '-' となることがある。
     その場合 ``-`` + ``-4`` となり UI 上でマイナスが二重に見えるため、
     負の数値は符号カラムに依存せず絶対値から ``-`` のみ付与する。
+
+    ``weight_diff == 999`` は計量不能を表す JV センチネルであり、空文字を返す。
     """
     if weight_diff is None or weight_diff == 0:
         return "0"
     magnitude = abs(weight_diff)
+    if magnitude == _UNMEASURABLE_BODY_WEIGHT:
+        return ""
     if weight_diff < 0:
         return f"-{magnitude}"
     prefix = "-" if sign == "-" else "+"
@@ -176,7 +193,7 @@ def get_race_detail(race_id: str) -> RaceDetail | None:
             jockey_name=row.get("jockey_name") or "",
             trainer_name=row.get("trainer_name") or "",
             impost_weight=row.get("impost_weight") or 0.0,
-            body_weight=row.get("body_weight"),
+            body_weight=_normalize_body_weight(row.get("body_weight")),
             weight_diff=_format_weight_diff(row.get("weight_diff"), row.get("weight_diff_sign")),
             odds=row.get("odds"),
             popularity=row.get("popularity"),

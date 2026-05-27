@@ -83,7 +83,7 @@ function V2LayoutShellInner({
       <main
         className={cn(
           "mx-auto w-full max-w-screen-xl min-w-0 flex-1 px-0 md:px-8",
-          isRaceDetail ? "pb-4 md:pb-6" : "py-4 md:py-6",
+          isRaceDetail ? "pb-12 md:pb-16" : "pt-4 pb-12 md:pt-6 md:pb-16",
         )}
       >
         {children}

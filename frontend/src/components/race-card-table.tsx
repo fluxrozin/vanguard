@@ -30,6 +30,21 @@ import {
 /** 表セル内の数値欠損・未確定 (U+2015 HORIZONTAL BAR。ASCII の `--` より帳票・和文 UI で一般的) */
 const CELL_NUM_MISSING = "\u2015";
 
+/** JV センチネル: 馬体重・増減が計量不能のとき DB に 999 が入る */
+const BODY_WEIGHT_UNMEASURABLE = 999;
+
+function isBodyWeightMissing(bodyWeight: number | null | undefined): boolean {
+  return bodyWeight == null || bodyWeight === BODY_WEIGHT_UNMEASURABLE;
+}
+
+function isWeightDiffUnmeasurable(weightDiff: string): boolean {
+  if (!weightDiff) {
+    return true;
+  }
+  const magnitude = weightDiff.replace(/^[+-]/, "");
+  return magnitude === String(BODY_WEIGHT_UNMEASURABLE);
+}
+
 /** JRA 標準枠番 8 色 — 「枠」列セル全面背景（§3.1.4） */
 const bracketFrameCellClass: Record<number, string> = {
   1: "bg-white text-neutral-950",
@@ -270,7 +285,10 @@ export function RaceCardTable({ entries, prediction }: RaceCardTableProps) {
       },
       {
         id: "body_weight",
-        accessorFn: (row) => row.body_weight ?? Number.POSITIVE_INFINITY,
+        accessorFn: (row) =>
+          isBodyWeightMissing(row.body_weight)
+            ? Number.POSITIVE_INFINITY
+            : row.body_weight!,
         header: () => (
           <span className="inline-block px-2 py-2 text-right text-xs leading-tight font-medium">
             馬体重
@@ -280,20 +298,23 @@ export function RaceCardTable({ entries, prediction }: RaceCardTableProps) {
         ),
         cell: ({ row }) => {
           const entry = row.original;
-          if (entry.body_weight == null) {
+          if (isBodyWeightMissing(entry.body_weight)) {
             return (
               <span className="text-muted-foreground font-numeric text-sm tabular-nums">
                 {CELL_NUM_MISSING}
               </span>
             );
           }
+          const weightDiffDisplay = isWeightDiffUnmeasurable(entry.weight_diff)
+            ? CELL_NUM_MISSING
+            : entry.weight_diff;
           return (
             <div className="space-y-0.5">
               <p className="font-numeric text-sm leading-tight font-semibold tabular-nums">
                 {entry.body_weight}
               </p>
               <p className="text-muted-foreground font-numeric text-xs tabular-nums">
-                ({entry.weight_diff})
+                ({weightDiffDisplay})
               </p>
             </div>
           );

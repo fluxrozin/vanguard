@@ -210,22 +210,28 @@ function V2PlayRaceDetailContent() {
             }
           />
 
-          {raceDecision?.status === "committed" && (
-            <div className="rounded-md border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900">
-              購入確定済み — {formatYen(raceDecision.spent_jpy)}{" "}
-              を残額から控除した。
-            </div>
-          )}
+          {(raceDecision?.status === "committed" ||
+            raceDecision?.status === "passed" ||
+            (prediction?.decision === "NO_BET" && !isRaceResolved)) && (
+            <div className="space-y-3 px-4 md:px-0">
+              {raceDecision?.status === "committed" && (
+                <div className="rounded-md border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900">
+                  購入確定済み — {formatYen(raceDecision.spent_jpy)}{" "}
+                  を残額から控除した。
+                </div>
+              )}
 
-          {raceDecision?.status === "passed" && (
-            <div className="bg-muted/40 text-muted-foreground rounded-md border p-3 text-sm">
-              見送り確定済み — 残額は控除していない。
-            </div>
-          )}
+              {raceDecision?.status === "passed" && (
+                <div className="bg-muted/40 text-muted-foreground rounded-md border p-3 text-sm">
+                  見送り確定済み — 残額は控除していない。
+                </div>
+              )}
 
-          {prediction?.decision === "NO_BET" && !isRaceResolved && (
-            <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-              現時点では購入推奨なし。オッズ更新後に再予測できる。残額は確定まで変わらない。
+              {prediction?.decision === "NO_BET" && !isRaceResolved && (
+                <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                  現時点では購入推奨なし。オッズ更新後に再予測できる。残額は確定まで変わらない。
+                </div>
+              )}
             </div>
           )}
 
