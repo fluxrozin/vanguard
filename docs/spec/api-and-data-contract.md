@@ -246,13 +246,12 @@
   - `404 Not Found` — `PREDICTION_NOT_FOUND` / `PAYOUTS_NOT_FOUND`（当該レースの払戻行が 1 件も無い場合）
   - `400 Bad Request` — `EVALUATION_NOT_APPLICABLE` / `RACE_MISMATCH`（見送り・チケット 0 件・レース不一致）
 
-### 4.11 `GET /api/predictions/single-race-options`
+### 4.11 `GET /api/predictions/single-race-options`（Stage 4: **410 Gone**）
 
-- 用途: `single_race_opt` 用プリセットの取得（legacy UI および戦術内部写しの正本）
-- response: `200 OK` — `conservative` / `standard` / `diversify` / `aggressive` / `gamble` 各 `SingleRaceOptionPreset`
-  - **v3 UI 表示**: 標準（`pro_race_tactic=null`）/ 保守 / 分散 / 積極（API `aggressive`）
-  - **legacy UI 表示**: 上記に加え API `standard`・`gamble`（勝負）。`diversify` は分散で `cover_pass_enabled=true` が既定
-  - **`aggressive` 数値**: 旧攻め相当（内部 strike スケール）と `gamble` の**中間値**（50% 線形補間）。詳細は [`webui-guide.md`](webui-guide.md) §9.4.5.1
+- **Stage 4 以降**: `410 Gone` — `detail.code` = `SINGLE_RACE_OPT_RETIRED`。legacy UI からの呼び出しは廃止。本番 UI は `/pro`・`/play`（[`webui-guide.md`](webui-guide.md) §1.1.4）。
+- 同様に `GET/PUT /api/predictions/single-race-ui-overrides` も **410 Gone**。
+- **内部**: PRO 戦術・PLAY 等は `POST /api/races/{race_id}/predict` 経由で `single_race_opt` エンジンを利用しうる（REST プリセット取得とは分離）。
+- （履歴）用途: `single_race_opt` 用プリセット。v3 戦術表示は `pro_race_tactic` / §9.4.5.1。旧 `200 OK` スキーマは OpenAPI に docstring 用に残置。
 
 ### 4.12 `GET /api/monitoring/weekly/progress` / `GET /api/monitoring/weekly/latest`
 
@@ -629,7 +628,7 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 - `pro_race_tactic` は PRO 1 レース戦術プリセット（`single_race_preset` への写し + 内部 `single_race_opt`）。v2 では重賞特例を無効化し PRO 有効予算を cap とする（§9.4.5 / [`webui-guide.md`](webui-guide.md)）
 - 本格モード集計フィルタ: `src/vanguard/services/pro_mode_stats_filter.py`（週次 `scripts/mvp_weekly_summary.py` への配線は follow-up）
 
-**Deprecation**: 既存 `single_race_opt` 系 API（§4.11 等）は `Deprecation` ヘッダで廃止予告（Stage 4 で `410 Gone`）。
+**single_race_opt REST（Stage 4 以降）**: §4.11 および `single-race-ui-overrides` は **`410 Gone`**（`SINGLE_RACE_OPT_RETIRED`）。運用・削除方針は [legacy UI 運用証跡](../analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)。
 
 ## 7. データ契約
 

@@ -1,0 +1,129 @@
+{
+  "cg1_cumulative_n_bets": 301,
+  "cg1_target_n_bets": 300,
+  "rollback_policy_eval": {
+    "recent_window": [
+      "2026w11-fast-r3",
+      "2026w10-fast-r3",
+      "2026w09-fast-r3",
+      "2026w08-fast-r3",
+      "2026w07-fast-r3",
+      "2026w06-fast-r3"
+    ],
+    "consecutive_roi_lt_1": 0,
+    "consecutive_guard_triggered": 6,
+    "rollback_required": true
+  },
+  "weekly_guard_breakdown": [
+    {
+      "week": "2026w11-fast-r3",
+      "n_bets": 183,
+      "roi_proxy_corrected": 1.6444444444444444,
+      "roi_scenario": 1.114207650273224,
+      "guard_triggered": "True",
+      "guard_reasons": "daily_stop_consecutive_losses|daily_stop_loss_rate",
+      "race_decision_exists": false,
+      "race_decision_rows": 0,
+      "run_dir": "artifacts/meta_model/meta_model_t503_weekly_operation_emb_training_dm_tm_burden_fast_launch_v1/20260319-152035"
+    },
+    {
+      "week": "2026w10-fast-r3",
+      "n_bets": 183,
+      "roi_proxy_corrected": 1.58,
+      "roi_scenario": 1.114207650273224,
+      "guard_triggered": "True",
+      "guard_reasons": "daily_stop_consecutive_losses|daily_stop_loss_rate",
+      "race_decision_exists": false,
+      "race_decision_rows": 0,
+      "run_dir": "artifacts/meta_model/meta_model_t503_weekly_operation_emb_training_dm_tm_burden_fast_launch_v1/20260319-152157"
+    },
+    {
+      "week": "2026w09-fast-r3",
+      "n_bets": 183,
+      "roi_proxy_corrected": 1.2875,
+      "roi_scenario": 1.114207650273224,
+      "guard_triggered": "True",
+      "guard_reasons": "daily_stop_consecutive_losses|daily_stop_loss_rate",
+      "race_decision_exists": false,
+      "race_decision_rows": 0,
+      "run_dir": "artifacts/meta_model/meta_model_t503_weekly_operation_emb_training_dm_tm_burden_fast_launch_v1/20260319-153246"
+    },
+    {
+      "week": "2026w08-fast-r3",
+      "n_bets": 183,
+      "roi_proxy_corrected": 1.2,
+      "roi_scenario": 1.114207650273224,
+      "guard_triggered": "True",
+      "guard_reasons": "daily_stop_consecutive_losses|daily_stop_loss_rate",
+      "race_decision_exists": false,
+      "race_decision_rows": 0,
+      "run_dir": "artifacts/meta_model/meta_model_t503_weekly_operation_emb_training_dm_tm_burden_fast_launch_v1/20260319-153405"
+    },
+    {
+      "week": "2026w07-fast-r3",
+      "n_bets": 183,
+      "roi_proxy_corrected": 0.9125,
+      "roi_scenario": 1.114207650273224,
+      "guard_triggered": "True",
+      "guard_reasons": "daily_stop_consecutive_losses|daily_stop_loss_rate",
+      "race_decision_exists": false,
+      "race_decision_rows": 0,
+      "run_dir": "artifacts/meta_model/meta_model_t503_weekly_operation_emb_training_dm_tm_burden_fast_launch_v1/20260319-153527"
+    },
+    {
+      "week": "2026w06-fast-r3",
+      "n_bets": 183,
+      "roi_proxy_corrected": 0.0,
+      "roi_scenario": 1.114207650273224,
+      "guard_triggered": "True",
+      "guard_reasons": "daily_stop_consecutive_losses|daily_stop_loss_rate",
+      "race_decision_exists": false,
+      "race_decision_rows": 0,
+      "run_dir": "artifacts/meta_model/meta_model_t503_weekly_operation_emb_training_dm_tm_burden_fast_launch_v1/20260319-153649"
+    },
+    {
+      "week": "2026w05-fast-r3",
+      "n_bets": 183,
+      "roi_proxy_corrected": 0.95,
+      "roi_scenario": 1.114207650273224,
+      "guard_triggered": "True",
+      "guard_reasons": "daily_stop_consecutive_losses|daily_stop_loss_rate",
+      "race_decision_exists": false,
+      "race_decision_rows": 0,
+      "run_dir": "artifacts/meta_model/meta_model_t503_weekly_operation_emb_training_dm_tm_burden_fast_launch_v1/20260319-153806"
+    },
+    {
+      "week": "2026w04-fast-r3",
+      "n_bets": 183,
+      "roi_proxy_corrected": 0.9333333333333333,
+      "roi_scenario": 1.114207650273224,
+      "guard_triggered": "True",
+      "guard_reasons": "daily_stop_consecutive_losses|daily_stop_loss_rate",
+      "race_decision_exists": false,
+      "race_decision_rows": 0,
+      "run_dir": "artifacts/meta_model/meta_model_t503_weekly_operation_emb_training_dm_tm_burden_fast_launch_v1/20260319-153926"
+    },
+    {
+      "week": "2026w03-fast-r3",
+      "n_bets": 183,
+      "roi_proxy_corrected": 0.6142857142857143,
+      "roi_scenario": 1.114207650273224,
+      "guard_triggered": "True",
+      "guard_reasons": "daily_stop_consecutive_losses|daily_stop_loss_rate",
+      "race_decision_exists": false,
+      "race_decision_rows": 0,
+      "run_dir": "artifacts/meta_model/meta_model_t503_weekly_operation_emb_training_dm_tm_burden_fast_launch_v1/20260319-154044"
+    },
+    {
+      "week": "2026w02-fast-r3",
+      "n_bets": 183,
+      "roi_proxy_corrected": 1.8363636363636364,
+      "roi_scenario": 1.114207650273224,
+      "guard_triggered": "True",
+      "guard_reasons": "daily_stop_consecutive_losses|daily_stop_loss_rate",
+      "race_decision_exists": false,
+      "race_decision_rows": 0,
+      "run_dir": "artifacts/meta_model/meta_model_t503_weekly_operation_emb_training_dm_tm_burden_fast_launch_v1/20260319-154204"
+    }
+  ]
+}

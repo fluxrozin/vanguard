@@ -46,8 +46,8 @@ export function V2Nav({ vessel, racesHref }: V2NavProps = {}) {
   // 親から明示指定がない場合は pathname / session から推定する
   const resolvedVessel: Vessel =
     vessel ??
-    (pathname.startsWith("/v2/play") ||
-    (session?.vessel === "play" && pathname.startsWith("/v2/play"))
+    (pathname.startsWith("/play") ||
+    (session?.vessel === "play" && pathname.startsWith("/play"))
       ? "play"
       : "pro");
   const inPlay = resolvedVessel === "play";
@@ -80,9 +80,9 @@ export function V2Nav({ vessel, racesHref }: V2NavProps = {}) {
   const playRacesHref = racesHref ?? V2_PLAY_HOME_PATH;
 
   const proItems = [
-    { href: "/v2/pro", label: "ホーム", exact: true as const },
+    { href: "/pro", label: "ホーム", exact: true as const },
     { href: proRacesHref, label: "レース一覧", exact: false as const },
-    { href: "/v2/pro/settings", label: "設定", exact: false as const },
+    { href: "/pro/settings", label: "設定", exact: false as const },
   ];
 
   const playItems = [
@@ -115,9 +115,7 @@ export function V2Nav({ vessel, racesHref }: V2NavProps = {}) {
                 key={item.label}
                 href={item.href}
                 onClick={
-                  item.href.startsWith("/v2/pro")
-                    ? handleProNavClick
-                    : undefined
+                  item.href.startsWith("/pro") ? handleProNavClick : undefined
                 }
                 className={cn(
                   "transition-colors",

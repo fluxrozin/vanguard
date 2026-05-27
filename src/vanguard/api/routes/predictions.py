@@ -1,11 +1,11 @@
 """予測実行関連の API エンドポイント."""
 
-from typing import Annotated
+from typing import Annotated, NoReturn
 
 import structlog
 from fastapi import APIRouter, Body, HTTPException, Response, status
 
-from vanguard.api.deprecation import attach_single_race_deprecation
+from vanguard.api.deprecation import attach_single_race_deprecation, raise_single_race_gone
 from vanguard.models.prediction import (
     EvaluatePredictionRequest,
     JobStatusResponse,
@@ -31,7 +31,6 @@ from vanguard.services.prediction_service import (
     get_latest_prediction,
     get_prediction_by_version,
     get_pro_adopted_prediction,
-    get_single_race_option_presets,
     refresh_race_data,
     remove_all_prediction_snapshots,
     remove_prediction_snapshot,
@@ -39,30 +38,26 @@ from vanguard.services.prediction_service import (
     start_prediction_job,
 )
 from vanguard.services.prediction_snapshot_store import list_prediction_snapshots
-from vanguard.services.single_race_ui_overrides_store import (
-    read_single_race_ui_overrides_envelope,
-    write_single_race_ui_overrides,
-)
 
 router = APIRouter(tags=["predictions"])
 logger = structlog.get_logger(__name__)
 
 
 @router.get("/predictions/single-race-options", response_model=SingleRaceOptionPresetsResponse)
-def fetch_single_race_option_presets(response: Response) -> SingleRaceOptionPresetsResponse:
-    """単体レース最適化モードのプリセット一覧を取得する."""
-    attach_single_race_deprecation(response)
-    return get_single_race_option_presets()
+def fetch_single_race_option_presets(response: Response) -> NoReturn:
+    """単体レース最適化モードのプリセット一覧を取得する (Stage 4: 410 Gone)."""
+    del response
+    raise_single_race_gone()
 
 
 @router.get(
     "/predictions/single-race-ui-overrides",
     response_model=SingleRaceUiOverridesEnvelope,
 )
-def fetch_single_race_ui_overrides(response: Response) -> SingleRaceUiOverridesEnvelope:
-    """単体レース UI 用の保存済みプリセット (JSON) を取得する."""
-    attach_single_race_deprecation(response)
-    return read_single_race_ui_overrides_envelope()
+def fetch_single_race_ui_overrides(response: Response) -> NoReturn:
+    """単体レース UI 用の保存済みプリセット (JSON) を取得する (Stage 4: 410 Gone)."""
+    del response
+    raise_single_race_gone()
 
 
 @router.put(
@@ -72,21 +67,10 @@ def fetch_single_race_ui_overrides(response: Response) -> SingleRaceUiOverridesE
 def put_single_race_ui_overrides(
     body: SingleRaceOptionPresetsResponse,
     response: Response,
-) -> SingleRaceUiOverridesEnvelope:
-    """単体レース UI 用プリセットを JSON に保存する."""
-    attach_single_race_deprecation(response)
-    try:
-        write_single_race_ui_overrides(body)
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail={
-                "code": "SINGLE_RACE_UI_OVERRIDES_DISABLED",
-                "message": str(exc),
-                "details": {},
-            },
-        ) from exc
-    return read_single_race_ui_overrides_envelope()
+) -> NoReturn:
+    """単体レース UI 用プリセットを JSON に保存する (Stage 4: 410 Gone)."""
+    del body, response
+    raise_single_race_gone()
 
 
 @router.post("/races/{race_id}/refresh", response_model=RefreshRaceResponse)

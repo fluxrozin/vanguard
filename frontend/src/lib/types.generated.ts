@@ -181,7 +181,7 @@ export interface paths {
         };
         /**
          * Fetch Single Race Option Presets
-         * @description 単体レース最適化モードのプリセット一覧を取得する.
+         * @description 単体レース最適化モードのプリセット一覧を取得する (Stage 4: 410 Gone).
          */
         get: operations["fetch_single_race_option_presets_api_predictions_single_race_options_get"];
         put?: never;
@@ -201,12 +201,12 @@ export interface paths {
         };
         /**
          * Fetch Single Race Ui Overrides
-         * @description 単体レース UI 用の保存済みプリセット (JSON) を取得する.
+         * @description 単体レース UI 用の保存済みプリセット (JSON) を取得する (Stage 4: 410 Gone).
          */
         get: operations["fetch_single_race_ui_overrides_api_predictions_single_race_ui_overrides_get"];
         /**
          * Put Single Race Ui Overrides
-         * @description 単体レース UI 用プリセットを JSON に保存する.
+         * @description 単体レース UI 用プリセットを JSON に保存する (Stage 4: 410 Gone).
          */
         put: operations["put_single_race_ui_overrides_api_predictions_single_race_ui_overrides_put"];
         post?: never;

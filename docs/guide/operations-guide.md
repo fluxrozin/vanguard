@@ -572,7 +572,17 @@ flowchart TD
 4. **Stage 4 リリース時点での統計リセット**: P17 Stage 4 リリース直後に新統計が立ち上がるため、リセット前の `mvp_weekly` 系成果物は `artifacts/legacy_single_race/<yyyymmdd>/` にスナップショット保存し、forward 観察は **新 PRO mode 起点**でゼロから再開する（Plan §5.17.6.3 統計連続性方針）。
 5. **採用ゲート再評価**: P17 Stage 5 観察以降、`n_bets >= 150` を満たした時点で改めて新統計の採用ゲート判定を行う。Stage 5 観察 1 週では足りない場合、次クォーター四半期合議に持ち越す（README 「アーカイブ条件」参照）。
 
-##### 5.2.0.3 観察期間と参照先
+##### 5.2.0.3 P17 Stage 4 以降の Web UI 運用
+
+**2026-05-27 確定**（[運用方針証跡](../analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)）。
+
+1. **本番の入口は `/pro`・`/play` のみ**とする。ホーム・ブックマークを旧 `/` や `/race/*` のままにしない。
+2. **旧 UI** は **`/legacy`**（必要時のみ・長期運用モード）。`single_race_opt` 系 REST は **410** — 単体最適化 UI は使わない。
+3. **旧統計** は `artifacts/legacy_single_race/20260527/` を参照する（`mvp_weekly` の Stage 4 時点スナップショット）。
+4. **レガシー UI のソース削除**は Stage 5 観察とアクセスログ確認後に別 PR で判断する（即時削除しない）。
+5. 手動確認・削除 GO 条件は運用方針証跡 §4–§5 を正本とする。
+
+##### 5.2.0.4 観察期間と参照先
 
 - 過渡期: P17 Stage 0a 開始（2026-05-25）〜 Stage 4 リリース完了
 - 観察開始: Stage 4 リリース直後（新 PRO mode 起点）

@@ -34,6 +34,8 @@ interface RaceListProps {
   date: string;
   selectedCourseCd: string;
   onCourseChange: (courseCd: string) => void;
+  /** レース詳細のパス接頭辞（legacy は `/legacy/race`） */
+  raceBasePath?: string;
 }
 
 export function RaceList({
@@ -41,6 +43,7 @@ export function RaceList({
   date,
   selectedCourseCd,
   onCourseChange,
+  raceBasePath = "/legacy/race",
 }: RaceListProps) {
   const grouped = useMemo(() => {
     return races.reduce<
@@ -132,7 +135,7 @@ export function RaceList({
               {sortedActiveRaces.map((race) => {
                 const hasGradeBadge = Boolean(race.grade?.trim());
                 const isNextRace = race.race_id === nextRaceId;
-                const raceHref = `/race/${race.race_id}?date=${date}&course=${activeCourseCd}`;
+                const raceHref = `${raceBasePath}/${race.race_id}?date=${date}&course=${activeCourseCd}`;
                 return (
                   <TableRow
                     key={race.race_id}

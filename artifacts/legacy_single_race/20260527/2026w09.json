@@ -1,0 +1,44 @@
+{
+  "week_label": "2026w09",
+  "generated_at": "2026-03-09T23:13:41.532650+00:00",
+  "run_meta_path": "artifacts/meta_model/meta_model_t503_weekly_w10_v1/20260310-075449/run_meta.json",
+  "correction_summary_path": "artifacts/correction_factor/correction_factor_2026w09_week_only/20260310-081019/summary.json",
+  "count_for_cg1": false,
+  "n_bets": 15,
+  "roi_proxy_corrected": 0.24533333333333332,
+  "max_drawdown": -0.003340725806451554,
+  "correction_factor_conservative": 1.0,
+  "cf_ref": 1.0,
+  "cf_drift_rate": 0.0,
+  "cf_drift_status": "ok",
+  "ratio_days_used": 1,
+  "traceability": {
+    "target_week": {
+      "iso_year": "2026",
+      "iso_week": "09",
+      "week_start": "2026-02-23",
+      "week_end": "2026-03-01"
+    },
+    "data_range": {
+      "predictions_path": "artifacts/monitoring/mvp_weekly/2026w09_predictions_meta_week.csv",
+      "row_count": 1026,
+      "parsed_race_date_rows": 1026,
+      "unique_race_dates": 2,
+      "data_range_start": "2026-02-28",
+      "data_range_end": "2026-03-01",
+      "latest_race_dates_sample": [
+        "2026-03-01",
+        "2026-02-28"
+      ]
+    },
+    "latest_race_date_in_target_week": true
+  },
+  "operation_recommendation": {
+    "action": "continue",
+    "recommended_bet_size_scale": 1.0,
+    "reason": "cf_drift_status_ok"
+  },
+  "metrics_source": "correction_summary.metrics_t30",
+  "cg1_count_eligible": false,
+  "cg1_count_exclusion_reason": "count_for_cg1_false"
+}
