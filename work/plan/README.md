@@ -2,7 +2,9 @@
 
 本ディレクトリは [`work/materials/`](../materials/) 配下の Vanguard 思想書（Doctrine 全 5 巻 + 補巻 Vol.VI 資金編）を、現行 Vanguard システム（`docs/spec/` 正本仕様・`src/vanguard/` 実装・`frontend/` UI）へ段階的に統合するための計画文書群である。
 
-**直近の改訂（2026-05-26 同日内追補・plan.md v2.6 / Doctrine Vol.III §07 / Vol.IV §07 拡張 / Vol.VI §06–§08 拡張 の同期統合）**: Doctrine 4 件の改訂を本書に同期した。**本期は実装非破壊**を維持し、新規実装が必要な要件は次クォーター四半期合議に持ち越す判断を採用した。
+**直近の改訂（2026-05-27 実装監査追補）**: `src/vanguard/`・`configs/`・`frontend/`・`scripts/` を精査し、checklist §0.1「実装監査スナップショット」・roadmap §9.0「現在地」・plan §2.5.1 を同期した。**本番 prod TOML に doctrine 反映済みは P1（⅛ Kelly）のみ**。P3 KL filter / P6 race_type filter / P5 decision threshold / P4 Firm α は Shadow または既定 OFF。P17 は Stage 4 リリース済み・Stage 5 観察中（HTTP 監視 PASS、新 PRO 統計 1 週は w23 DB 待ち）。Gate 1–3 正式判定は層 A forward（w23+）待ち。
+
+**前回改訂（2026-05-26 同日内追補・plan.md v2.6 / Doctrine Vol.III §07 / Vol.IV §07 拡張 / Vol.VI §06–§08 拡張 の同期統合）**: Doctrine 4 件の改訂を本書に同期した。**本期は実装非破壊**を維持し、新規実装が必要な要件は次クォーター四半期合議に持ち越す判断を採用した。
 
 - **§3.1 受容地図に #19 戦術プリセット・#20 ユーザー裁量心理の吸収装置 を追加**（18 → 20 項目）。#19 は PRO mode 既実装の doctrine 後追い文書化、#20 は心理吸収三装置のうち (a) 的中率文脈表示のみ本期着手・(b) 最大連敗事前開示・(c) 裁量枠隔離は持ち越し。
 - **§5.13.4 を新設**: `hit_rate_context` 戦術別期待レンジ表・心理的下限 0.15・規律「監視のみで配分自動変更なし」。
@@ -48,7 +50,7 @@
 4. `roadmap.md` で今週の自分の位置と前後の依存を確認（10 分）。
 5. 着手前に `checklist.md` の事前条件を確認、完了時に事後条件にチェックを入れる。
 
-なお、**P17 Web UI 全面新設計の担当者**は `docs/spec/webui-guide.md` v3.0 と `frontend/app/v2/` の同時新規構築が必要である。Frontend 専属 / バックエンド専属の責任範囲を `plan.md` §5.17 と `roadmap.md` §7 役割分担で確認すること。**P17 はバックエンドの統計分離（`artifacts/play_mode/`）と影響プレビュー API（preview / commit 2 段階分離）が伴うため、(1) 本格モード統計への混入禁止 (2) プレビュー省略 commit の API レベル拒否 を単体テストで保証する規律を最優先で守る**。既存 UI は v2.3 改訂以降は全面凍結（バグ修正も最小限）であり、新機能追加は P17 Stage 4 リリース後の新 UI に対してのみ受け入れる。
+なお、**P17 Web UI 全面新設計の担当者**は `docs/spec/webui-guide.md` v3.0 Stable と `frontend/src/app/(operator)/`（URL `/pro`・`/play`）の正本運用を参照する。Stage 2 並走期の `frontend/src/app/v2/` は Stage 4 で `(operator)/` に昇格済みである。Frontend 専属 / バックエンド専属の責任範囲を `plan.md` §5.17 と `roadmap.md` §7 役割分担で確認すること。**P17 はバックエンドの統計分離（`var/play_mode/`）と影響プレビュー API（preview / commit 2 段階分離）が伴うため、(1) 本格モード統計への混入禁止 (2) プレビュー省略 commit の API レベル拒否 を単体テストで保証する規律を最優先で守る**。既存 UI は `frontend/src/app/legacy/` に隔離（参照用）であり、新機能追加は P17 Stage 4 以降の新 UI に対してのみ受け入れる。
 
 ## 4. 改訂・同期の方針
 
@@ -66,10 +68,11 @@
 - 上位（中長期方針）: [`docs/guide/strategy-and-roadmap.md`](../../docs/guide/strategy-and-roadmap.md)
 - 直近キュー: [`docs/guide/execution-backlog.md`](../../docs/guide/execution-backlog.md)
 - 仕様正本: [`docs/spec/`](../../docs/spec/) 配下（同期対象は `plan.md` §11.1）
-- UI 仕様正本: [`docs/spec/webui-guide.md`](../../docs/spec/webui-guide.md)（P17 Web UI 全面新設計 v3.0 の同期先）
+- UI 仕様正本: [`docs/spec/webui-guide.md`](../../docs/spec/webui-guide.md)（P17 Web UI 全面新設計 v3.0 Stable）
 - Frontend 実装: [`frontend/`](../../frontend/)（新 UI: `frontend/src/app/(operator)/` → URL `/pro`・`/play`。旧 UI: `frontend/src/app/legacy/` → URL `/legacy/*`）
+- 実装監査スナップショット: [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) §0.1（2026-05-27）
 - P17 Stage 4 証跡: [`doctrine_integration_P17_stage4_release_20260527.md`](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md)
+- P17 Stage 5 監視: [`doctrine_integration_P17_stage5_monitor_20260527.md`](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md)
 - P17 レガシー UI 運用・削除方針: [`doctrine_integration_P17_legacy_ui_ops_policy_20260527.md`](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)（本番は `/pro`・`/play`、レガシー UI コード削除は Stage 5 観察後）
-- P17 統計分離ストレージ: [`artifacts/play_mode/`](../../artifacts/play_mode/)（本格モード統計に混入させない）
 - P17 旧統計スナップショット: `artifacts/legacy_single_race/<yyyymmdd>/`（Stage 4 リリース時点で読み取り専用・Plan §5.17.6.3）
 - 入力資料: [`work/materials/`](../materials/) 配下の Doctrine 全 5 巻 + 補巻 Vol.VI 資金編

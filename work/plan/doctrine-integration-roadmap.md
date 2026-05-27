@@ -196,17 +196,17 @@ graph LR
 
 ## 3A. 加速週別タスク（A1–A10）
 
-| 週      | 層 B（1〜3 営業日で回す）                                                                                    | 層 A（カレンダー）                        | Gate / 本番                                                          |
-| ------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------- | -------------------------------------------------------------------- |
-| **A1**  | `run-weekly-shadow-batch` 全週 + P3 実装 merge / P6・P10 着手 / **P17 Stage 0a 画面棚卸し（Frontend 専属）** | `run_doctrine_layer_a_weekly.sh` 週1      | —                                                                    |
-| **A2**  | P6・P12・P10 merge / P4 Firm オフライン / **P17 Stage 0b 設計凍結（三者合議）**                              | 週2 + B 中期 w10–w13 で P1 Shadow 4週判定 | **⅛ Kelly** Prod GO                                                  |
-| **A3**  | P3 `kl_filter` Shadow B / P8 i・ii / **P17 Stage 1 BE 配線着手（`session_mode` 導入）**                      | —                                         | —                                                                    |
-| **A4**  | P8 v–vii / P9 学習 / P5 v0.2 列 / **P17 Stage 1 影響プレビュー API・統計分離フィルタ**                       | —                                         | —                                                                    |
-| **A5**  | Gate 1 evidence 整理 / **P17 Stage 1 完了・Stage 2 着手（PRO ダッシュボード）**                              | forward 週1–2 集計                        | **▸ Gate 1** → ¼ Kelly                                               |
-| **A6**  | P3・P6 Prod GO 準備 / **P17 Stage 2 PRO 1 レース画面**                                                       | G2 forward 週1                            | —                                                                    |
-| **A7**  | P10 WF / P12 レポート / **P17 Stage 2 PLAY 全画面**                                                          | G2 forward 週2                            | —                                                                    |
+| 週      | 層 B（1〜3 営業日で回す）                                                                                              | 層 A（カレンダー）                        | Gate / 本番                                                          |
+| ------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------- |
+| **A1**  | `run-weekly-shadow-batch` 全週 + P3 実装 merge / P6・P10 着手 / **P17 Stage 0a 画面棚卸し（Frontend 専属）**           | `run_doctrine_layer_a_weekly.sh` 週1      | —                                                                    |
+| **A2**  | P6・P12・P10 merge / P4 Firm オフライン / **P17 Stage 0b 設計凍結（三者合議）**                                        | 週2 + B 中期 w10–w13 で P1 Shadow 4週判定 | **⅛ Kelly** Prod GO                                                  |
+| **A3**  | P3 `kl_filter` Shadow B / P8 i・ii / **P17 Stage 1 BE 配線着手（`session_mode` 導入）**                                | —                                         | —                                                                    |
+| **A4**  | P8 v–vii / P9 学習 / P5 v0.2 列 / **P17 Stage 1 影響プレビュー API・統計分離フィルタ**                                 | —                                         | —                                                                    |
+| **A5**  | Gate 1 evidence 整理 / **P17 Stage 1 完了・Stage 2 着手（PRO ダッシュボード）**                                        | forward 週1–2 集計                        | **▸ Gate 1** → ¼ Kelly                                               |
+| **A6**  | P3・P6 Prod GO 準備 / **P17 Stage 2 PRO 1 レース画面**                                                                 | G2 forward 週1                            | —                                                                    |
+| **A7**  | P10 WF / P12 レポート / **P17 Stage 2 PLAY 全画面**                                                                    | G2 forward 週2                            | —                                                                    |
 | **A8**  | P8 C/D / P11 / P5 学習 / **P17 Stage 2 設定・監視画面** / **P17 Stage 3b PR ① トークン + PR ② 共通コンポーネント着手** | G3 forward 週1                            | **▸ Gate 2**                                                         |
-| **A9**  | P4 Hard / P5 Stage 2 Shadow B / **P17 Stage 3 試用 1 週** / **P17 Stage 3b PR ② 完 + PR ③ PRO 画面群**             | G3 週2 + G4 週1                           | **▸ Gate 3**                                                         |
+| **A9**  | P4 Hard / P5 Stage 2 Shadow B / **P17 Stage 3 試用 1 週** / **P17 Stage 3b PR ② 完 + PR ③ PRO 画面群**                 | G3 週2 + G4 週1                           | **▸ Gate 3**                                                         |
 | **A10** | P14 / P5 disagreement / **P17 Stage 3b PR ④ PLAY 画面群 → Stage 4 リリース + Stage 5 観察 1 週**                       | G4 forward **4週**                        | **▸ Gate 4**（P17 リリース完了 + 新統計 forward 観察体制確立を含む） |
 
 **A1 の初日バッチ例**（runbook §0.9）:
@@ -424,19 +424,19 @@ W1: P1 Shadow 開始 → W3: ⅛ Kelly → W4: Gate 1 → W5: P3 → W8: Gate 2
 
 各 Phase の中止判断は Plan §7.3 に従う。
 
-| 状況                                                | 対応                                                                                                                                                                                         |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Gate 1 失敗 1 回                                    | 当該タスクを research レーンに戻し、ロードマップ続行                                                                                                                                         |
-| Gate 1 失敗 2 連続                                  | 計画全体を見直し、Plan §5 の優先順位を入れ替え                                                                                                                                               |
-| Gate 1 未達                                         | `staking_mode=fixed` に戻し、auto-halt のみ残す。Optuna penalty α を半減                                                                                                                     |
-| Gate 2 未達                                         | signed KL を Portfolio から外し、Decision のみで読む構成へ後退                                                                                                                               |
-| Gate 3 未達                                         | 当該特徴量を撤回（Plan §9 思想ロールバック）、Layer1 学習列から除去                                                                                                                          |
-| Gate 4 未達                                         | Decision を Stage 2 に戻し、`decision_score_threshold=0` 復帰                                                                                                                                |
-| P17 UI 起因の誤判定（2 週連続）                     | 新 UI を `frontend/app/legacy/` に巻き戻し、`webui-guide.md` を Stable → Draft に降格。バックエンドの `no_bet_reason_*` 出力は維持                                                           |
-| P17 統計汚染（PLAY mode 混入）                      | **最重大ロールバック条件**。新 UI を `frontend/app/legacy/` に巻き戻し、`webui-guide.md` を Stable → Draft に降格、`session_mode` フィルタ実装を緊急修正。混入データは本格モード統計から削除 |
-| P17 Stage 2 遅延（W13 までに完了せず）              | Plan §10 合議事項 #18 で緊急合議。スコープ縮小（PRO mode 全画面 + PLAY セッション宣言のみ）か Gate 4 通過判定を保留して次クォーター持ち越しかを決定                                          |
-| 旧 `single_race_opt` API 参照残存（リリース後検出） | `410 Gone` を維持しつつ運用ガイドで対応指示を明示。Stage 5 観察週中にバックエンド側で旧 API パスのアクセスログを監視                                                                         |
-| 4 ゲート全敗                                        | 本ロードマップ全体を中止、Plan §7.4 P-H1〜P-H3 のみ別線で継続                                                                                                                                |
+| 状況                                                | 対応                                                                                                                                                                                             |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Gate 1 失敗 1 回                                    | 当該タスクを research レーンに戻し、ロードマップ続行                                                                                                                                             |
+| Gate 1 失敗 2 連続                                  | 計画全体を見直し、Plan §5 の優先順位を入れ替え                                                                                                                                                   |
+| Gate 1 未達                                         | `staking_mode=fixed` に戻し、auto-halt のみ残す。Optuna penalty α を半減                                                                                                                         |
+| Gate 2 未達                                         | signed KL を Portfolio から外し、Decision のみで読む構成へ後退                                                                                                                                   |
+| Gate 3 未達                                         | 当該特徴量を撤回（Plan §9 思想ロールバック）、Layer1 学習列から除去                                                                                                                              |
+| Gate 4 未達                                         | Decision を Stage 2 に戻し、`decision_score_threshold=0` 復帰                                                                                                                                    |
+| P17 UI 起因の誤判定（2 週連続）                     | 新 UI を `frontend/src/app/legacy/` に巻き戻し、`webui-guide.md` を Stable → Draft に降格。バックエンドの `no_bet_reason_*` 出力は維持                                                           |
+| P17 統計汚染（PLAY mode 混入）                      | **最重大ロールバック条件**。新 UI を `frontend/src/app/legacy/` に巻き戻し、`webui-guide.md` を Stable → Draft に降格、`session_mode` フィルタ実装を緊急修正。混入データは本格モード統計から削除 |
+| P17 Stage 2 遅延（W13 までに完了せず）              | Plan §10 合議事項 #18 で緊急合議。スコープ縮小（PRO mode 全画面 + PLAY セッション宣言のみ）か Gate 4 通過判定を保留して次クォーター持ち越しかを決定                                              |
+| 旧 `single_race_opt` API 参照残存（リリース後検出） | `410 Gone` を維持しつつ運用ガイドで対応指示を明示。Stage 5 観察週中にバックエンド側で旧 API パスのアクセスログを監視                                                                             |
+| 4 ゲート全敗                                        | 本ロードマップ全体を中止、Plan §7.4 P-H1〜P-H3 のみ別線で継続                                                                                                                                    |
 
 ### 6.3 凍結期間（オフシーズン）の取り扱い
 
@@ -448,16 +448,16 @@ JRA 開催が薄い期間（年末年始・夏季休止期間）は、運用指�
 
 ## 7. 役割分担（参考）
 
-| 役割                             | 主担当 Phase                                                                                                       | 主な責任                                                                                                                                                                                                                                                                                                 |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 運用責任者                       | P1・P7・P5 Stage 3 合議・P12・**P17 Stage 3 試用 / Stage 4 リリース受け入れ**                                      | 本番反映の判断、auto-halt 復帰判断、合議の主催、UX 受け入れ試用                                                                                                                                                                                                                                          |
-| モデル責任者                     | P2・P3・P6・P8・P9・P10                                                                                            | 特徴量・Layer1・race-meta の設計、ablation 証跡                                                                                                                                                                                                                                                          |
-| 思想責任者                       | Plan §6 棄却項目の守り、§9 ロールバック判断                                                                        | Doctrine 全 5 巻の解釈、思想 vs 数値の最終仲裁                                                                                                                                                                                                                                                           |
-| Optuna 担当                      | P4                                                                                                                 | α 段階遷移、best_portfolio_config の管理                                                                                                                                                                                                                                                                 |
-| Decision 担当                    | P5・P11                                                                                                            | Decision 層配線、契約クラス、Stage 2/3 評価                                                                                                                                                                                                                                                              |
-| **Frontend 担当（P17 専属）**    | **P17 全 Stage（0a 画面棚卸し / 0b 設計凍結 / 2 全画面実装 / 4 リリース手順）**                                    | `frontend/app/v2/` 配下に新 UI 全画面を白紙構築、shadcn/ui コンポーネント、Storybook、リリース時の `frontend/app/legacy/` 隔離手順、`webui-guide.md` v3.0 同期                                                                                                                                           |
-| **バックエンド担当（P17 専属）** | **P17 Stage 1 全期間（`session_mode` 配線・別ストレージ・統計分離フィルタ・影響プレビュー API・旧 API 廃止予告）** | `artifacts/play_mode/<session_id>/` の新設、本格モード集計から PLAY mode 除外、`POST /api/portfolio/mutation/preview`、preview / commit 2 段階分離（hash 強制）、`single_race_opt` 廃止予告（Deprecation ヘッダ）、単体テスト（`test_play_session_isolation.py` / `test_portfolio_mutation_preview.py`） |
-| インフラ・運用                   | 監視ダッシュボード、週次レポート、CI/CD                                                                            | P13 ダッシュボード、各 Phase 完了時の同期 PR                                                                                                                                                                                                                                                             |
+| 役割                             | 主担当 Phase                                                                                                       | 主な責任                                                                                                                                                                                                                                                                                    |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 運用責任者                       | P1・P7・P5 Stage 3 合議・P12・**P17 Stage 3 試用 / Stage 4 リリース受け入れ**                                      | 本番反映の判断、auto-halt 復帰判断、合議の主催、UX 受け入れ試用                                                                                                                                                                                                                             |
+| モデル責任者                     | P2・P3・P6・P8・P9・P10                                                                                            | 特徴量・Layer1・race-meta の設計、ablation 証跡                                                                                                                                                                                                                                             |
+| 思想責任者                       | Plan §6 棄却項目の守り、§9 ロールバック判断                                                                        | Doctrine 全 5 巻の解釈、思想 vs 数値の最終仲裁                                                                                                                                                                                                                                              |
+| Optuna 担当                      | P4                                                                                                                 | α 段階遷移、best_portfolio_config の管理                                                                                                                                                                                                                                                    |
+| Decision 担当                    | P5・P11                                                                                                            | Decision 層配線、契約クラス、Stage 2/3 評価                                                                                                                                                                                                                                                 |
+| **Frontend 担当（P17 専属）**    | **P17 全 Stage（0a 画面棚卸し / 0b 設計凍結 / 2 全画面実装 / 4 リリース手順）**                                    | `frontend/src/app/(operator)/`（正本 `/pro`・`/play`）+ `frontend/src/components/v2/`。Stage 4 で旧 UI を `frontend/src/app/legacy/` に隔離済み。`webui-guide.md` v3.0 Stable 同期                                                                                                          |
+| **バックエンド担当（P17 専属）** | **P17 Stage 1 全期間（`session_mode` 配線・別ストレージ・統計分離フィルタ・影響プレビュー API・旧 API 廃止予告）** | `var/play_mode/<session_id>/` の新設、本格モード集計から PLAY mode 除外、`POST /api/portfolio/mutation/preview`、preview / commit 2 段階分離（hash 強制）、`single_race_opt` **410 Gone**（Stage 4）、単体テスト（`test_play_session_isolation.py` / `test_portfolio_mutation_preview.py`） |
+| インフラ・運用                   | 監視ダッシュボード、週次レポート、CI/CD                                                                            | P13 ダッシュボード、各 Phase 完了時の同期 PR                                                                                                                                                                                                                                                |
 
 3 名以下の小規模チームでは「運用 + モデル」「Decision + Optuna」「思想 + インフラ」のように兼任する。**思想責任者だけは独立確保**（Plan §17.3 三者合議の独立性確保のため）が望ましい。**P17 は Frontend 担当・バックエンド担当の 2 名が専属で全 16 週担当する前提**である。Backend 系（P1–P15）との兼任は推奨せず、兼任を許容する場合は W13 までに緊急合議 #18 でスコープ縮小（PRO mode 全画面 + PLAY セッション宣言のみ）か持ち越し判断を行う。**P17 統計分離の単体テストと差分レビューは必ず別担当が行う**（自己レビュー回避）。
 
@@ -488,6 +488,21 @@ Optuna は本番マシン以外（オフライン）で走らせ、結果 TOML �
 合計で 16 週 × 5 GB 程度を見込む。
 
 ## 9. 進捗追跡
+
+### 9.0 現在地（コード監査 2026-05-27）
+
+W0（2026-05-25 キックオフ）から **実装・層 B は計画どおり先行**、**層 A forward と Gate 正式判定は DB 未到達で待機**している。
+
+| 領域               | 状態                                                                                  | 根拠                                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **層 B 実装**      | P2/P3/P6/P10/P12/P13 Merge GO 済。P4 Firm bounded・P9 Phase 1–2・P5 v0.2 準備完了     | checklist §0.1 / §2                                                                                |
+| **本番 prod**      | **P1 ⅛ Kelly のみ** ON。KL / zone / race_type / decision / Firm α は OFF または未記載 | `configs/portfolio/budget_profile_5000_180000.toml`                                                |
+| **P17**            | Stage 4 リリース済（PR #6）。Stage 5: HTTP 410/200 PASS、新 PRO 統計 1 週は w23 待ち  | [Stage5 monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md) |
+| **Gate 正式**      | Gate 1–3 **延期**（`w1_ready: false`）。2026-05-27 部分合議 4 件可決                  | [Gate2 prep](../../docs/analysis/evidence/doctrine_integration_gate2_formal_prep_20260527.md)      |
+| **未着手**         | P8 / P11 / P14                                                                        | コードなし                                                                                         |
+| **加速カレンダー** | A1=2026-06-01 起算。DB 到達前に層 B で消化可能な作業を継続                            | §3A                                                                                                |
+
+**次のクリティカルパス**: (1) w23 DB 到達 → `run_doctrine_layer_a_weekly.sh` → Gate 1 セッション B (2) P10 残 5 列 SHAP ablation (3) P5 全 OOF batch (4) P17 Stage 5 統計 1 週蓄積
 
 ### 9.1 週次進捗会議
 

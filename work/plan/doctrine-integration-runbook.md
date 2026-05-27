@@ -1290,7 +1290,7 @@ Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へ�
 
 #### Stage 4 — リリース（W15）
 
-**実装正本（2026-05-27）**: PR #6 — [Stage 4 証跡](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md)。配置は `frontend/src/app/(operator)/`（新 UI）と `frontend/src/app/legacy/`（旧 UI）。
+**実装正本（2026-05-27）**: PR #6 — [Stage 4 証跡](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md)。配置は `frontend/src/app/(operator)/`（新 UI・URL `/pro`・`/play`）と `frontend/src/app/legacy/`（旧 UI・URL `/legacy/*`）。Stage 2 並走期の `frontend/src/app/v2/` は Stage 4 で `(operator)/` に昇格済みである。
 
 1. UI 採用判定 PASS（Plan §7.2 W15 行）を確認する。
 2. **既存 UI 隔離**: `frontend/src/app/legacy/` に旧 UI（URL `/legacy/*`）。

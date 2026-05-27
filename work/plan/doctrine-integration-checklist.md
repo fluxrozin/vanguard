@@ -18,6 +18,26 @@
 - [x] 加速トラックを Plan §7.5 / roadmap §1.1 に反映した
 - [x] Gate 1 合議で **層 A 2週短縮**を有効化した（Plan §4.7.6 条件 1〜4 の確認）— [セッション A 議事録](../../docs/analysis/evidence/doctrine_integration_gate1_council_minutes_20260525.md)（条件 3 は層 A 週次待ち）
 
+### 0.1 実装監査スナップショット（2026-05-27）
+
+`src/vanguard/`・`configs/`・`frontend/`・`scripts/` を精査した結果である。Gate 正式判定は本書 §3 を正本とし、本節は**コードと prod TOML の現状**のみを記す。
+
+**層 A 共通ブロッカー**: `forward_week_probe_latest.json` で `w1_ready: false`（w23–w26 DB 0 行）。`run_doctrine_layer_a_weekly.sh` は未到達のため未実行 — [forward probe](../../docs/analysis/evidence/doctrine_integration_gate1_forward_20260526.md) / [P0 data wait](../../docs/analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md)
+
+| 区分             | Phase                     | コード                    | 本番 prod TOML                        | Shadow / 研究                             | 備考                                                                                                                                                                              |
+| ---------------- | ------------------------- | ------------------------- | ------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Merge GO 済      | P2, P3, P6, P10, P12, P13 | ✅                        | filter **OFF**（既定）                | P3 KL / P6 race_type は Shadow TOML       | Layer1 純粋契約維持                                                                                                                                                               |
+| 本番 ON          | P1                        | ✅                        | **⅛ Kelly**（`kelly_fraction=0.125`） | ¼ Kelly Shadow TOML 並走                  | Gate 1 正式・¼ フルは層 A 待ち                                                                                                                                                    |
+| 準備のみ         | P5                        | v0.2 列・train hook       | `decision_score_threshold=0`          | OOF サンプル比較のみ                      | [prep](../../docs/analysis/evidence/doctrine_integration_P5_prep_20260527.md) / [5.B sample](../../docs/analysis/evidence/doctrine_integration_P5_phase5b_oof_sample_20260527.md) |
+| 部分合議 proceed | P9                        | Phase 1–2 実装済          | 未本番                                | READ Shadow 発火 0（waiver）              | Gate 3 部分合議 4 件可決（2026-05-27）                                                                                                                                            |
+| Optuna 層 B      | P4                        | `_doctrine_penalty` 実装  | **α=0.0 固定**                        | Firm bounded 候補                         | [bounded](../../docs/analysis/evidence/doctrine_integration_P4_firm_bounded_20260527.md)                                                                                          |
+| 完了             | P16                       | Stage 0–1                 | API ラベル・NO_BET コード             | —                                         | UI Stage 2+ は P17 へ移管                                                                                                                                                         |
+| Stage 4 完了     | P17                       | `(operator)/` + `/legacy` | `/pro`・`/play` 正本                  | Legacy API **410**（Docker 安定後確認済） | Stage 5 観察中 — [monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md)                                                                      |
+| 未着手           | P8, P11, P14              | ❌                        | —                                     | —                                         | 仕様・Plan のみ                                                                                                                                                                   |
+| 凍結             | P15                       | —                         | —                                     | —                                         | 着手しない                                                                                                                                                                        |
+
+**2026-05-27 部分合議（Gate 正式は延期）**: P6 SKIP waiver（案 D）· P4 Firm bounds（案 A+B）· P9 Brier（案 A）· P9 READ 閾値（案 A）— [Gate2 prep](../../docs/analysis/evidence/doctrine_integration_gate2_formal_prep_20260527.md)
+
 ## 1. Phase 進捗ダッシュボード
 
 > **着手予定週**列は加速トラック（A*）を示す。括弧内は標準 16 週（W*）の旧値。
@@ -29,20 +49,20 @@
 | P1    | ¼ Kelly 本番活性化                                                                                             | 🟡   | 運用                | W1                 | —                      | [⅛ Kelly Prod GO](../../docs/analysis/evidence/doctrine_integration_P1_prod_go_20260525.md) / Gate1 正式は層 A 待ち                                                                                                                                                                                  |
 | P2    | Zone Doctrine（rank_ratio）薄い導入                                                                            | 🟡   | モデル              | W1                 | —                      | `docs/analysis/evidence/doctrine_integration_P2_*.md`                                                                                                                                                                                                                                                |
 | P3    | signed KL × Zone 6 マスの Portfolio 注入                                                                       | 🟡   | モデル              | A1 (W5)            | —                      | [merge_go](../../docs/analysis/evidence/doctrine_integration_P3_merge_go_20260525.md)                                                                                                                                                                                                                |
-| P4    | Optuna penalty 注入（doctrine_penalty）                                                                        | 🟡   | Optuna              | A2 (W2)            | —                      | [P4 Soft W0](../../docs/analysis/evidence/doctrine_integration_P4_soft_20260525.md)                                                                                                                                                                                                                  |
-| P5    | Decision 層段階配線                                                                                            | ⚪   | —                   | A7 (W11)           | —                      | `docs/analysis/evidence/doctrine_integration_P5_*.md`                                                                                                                                                                                                                                                |
+| P4    | Optuna penalty 注入（doctrine_penalty）                                                                        | 🟡   | Optuna              | A2 (W2)            | —                      | [Soft W0](../../docs/analysis/evidence/doctrine_integration_P4_soft_20260525.md) / [Firm bounded](../../docs/analysis/evidence/doctrine_integration_P4_firm_bounded_20260527.md)                                                                                                                     |
+| P5    | Decision 層段階配線                                                                                            | 🟡   | Decision            | A7 (W11)           | —                      | [prep](../../docs/analysis/evidence/doctrine_integration_P5_prep_20260527.md) / [5.B sample](../../docs/analysis/evidence/doctrine_integration_P5_phase5b_oof_sample_20260527.md)（本番 threshold>0 は未）                                                                                           |
 | P6    | race_type 5 分類と三段スコープ                                                                                 | 🟡   | モデル              | A1 (W6)            | —                      | [merge_go](../../docs/analysis/evidence/doctrine_integration_P6_merge_go_20260525.md)                                                                                                                                                                                                                |
 | P7    | 連敗停止の自動化（auto-halt triggers）                                                                         | 🟡   | 運用                | W1                 | —                      | `docs/analysis/evidence/doctrine_integration_P7_*.md`                                                                                                                                                                                                                                                |
 | P8    | 暗黙知 10 特徴量                                                                                               | ⚪   | —                   | A3 (W9)            | —                      | `docs/analysis/evidence/doctrine_integration_P8_*.md`                                                                                                                                                                                                                                                |
 | P9    | race-meta 層（pace_scenario_prob）                                                                             | 🟡   | —                   | A4 (W10)           | —                      | [Phase 2](../../docs/analysis/evidence/doctrine_integration_P9_phase2_20260527.md) / [Phase 1](../../docs/analysis/evidence/doctrine_integration_P9_phase1_20260527.md)                                                                                                                              |
-| P10   | 敗因タクソノミー 6 値                                                                                          | 🟡   | モデル              | A1 (W7)            | —                      | [merge_go](../../docs/analysis/evidence/doctrine_integration_P10_merge_go_20260525.md)                                                                                                                                                                                                               |
+| P10   | 敗因タクソノミー 6 値                                                                                          | 🟡   | モデル              | A1 (W7)            | —                      | [merge_go](../../docs/analysis/evidence/doctrine_integration_P10_merge_go_20260525.md) / [pace ablation](../../docs/analysis/evidence/doctrine_integration_P10_prev_loss_pace_ablation_20260527.md)（SHAP 方向 Gate 2 未達）                                                                         |
 | P11   | Pre-Off 情報チャネル（Decision 専用）                                                                          | ⚪   | —                   | A8 (W11)           | —                      | `docs/analysis/evidence/doctrine_integration_P11_*.md`                                                                                                                                                                                                                                               |
 | P12   | 三段トリアージと NO_BET 透明化                                                                                 | 🟡   | 運用                | A2 (W8)            | —                      | [merge_go](../../docs/analysis/evidence/doctrine_integration_P12_merge_go_20260525.md)                                                                                                                                                                                                               |
 | P13   | doctrine_alignment 週次レポート                                                                                | 🟡   | —                   | A1 (W4)            | —                      | `docs/analysis/evidence/doctrine_integration_P13_20260525.md`                                                                                                                                                                                                                                        |
 | P14   | Plackett-Luce 同時分布の Portfolio 移植                                                                        | ⚪   | —                   | A10 (W15)          | —                      | `docs/analysis/evidence/doctrine_integration_P14_*.md`                                                                                                                                                                                                                                               |
 | P15   | PAT 5 方式翻訳（凍結）                                                                                         | 🚫   | —                   | —                  | —                      | 着手しない（Plan §6.2.5 / §10 #5）                                                                                                                                                                                                                                                                   |
 | P16   | Operator UX Doctrine（v2.3 縮小: Stage 0–1 まで）                                                              | ✅   | API                 | A1 (W5)            | A1 (W7)                | [Stage1](../../docs/analysis/evidence/doctrine_integration_P16_stage1_api_mapping_20260525.md) / [Stage0](../../docs/analysis/evidence/doctrine_integration_P16_stage0_labels_20260525.md)                                                                                                           |
-| P17   | **Web UI 全面新設計**（PRO/PLAY 2 vessel + Operator UX Doctrine UI + 影響プレビュー + `single_race_opt` 廃止） | 🟡   | API + BE + Frontend | A10 Stage 5 観察中 | A10 (W16) Stage 5 完了 | [Stage4](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md) / [Stage5 kickoff](../../docs/analysis/evidence/doctrine_integration_P17_stage5_kickoff_20260527.md) / [運用方針](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md) |
+| P17   | **Web UI 全面新設計**（PRO/PLAY 2 vessel + Operator UX Doctrine UI + 影響プレビュー + `single_race_opt` 廃止） | 🟡   | API + BE + Frontend | A10 Stage 5 観察中 | A10 (W16) Stage 5 完了 | [Stage4](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md) / [Stage5 monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md) / [運用方針](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md) |
 
 > **Plan v2.3 補注**: P17 は v2.3 改訂で「Web UI 全面新設計」へスコープ拡大。既存 UI 全面凍結・`single_race_opt` 廃止・統計は新 PRO mode 起点でリセット。**本期 16 週でリリースまで**を目標とし、Gate 4 通過判定の前提に「P17 リリース完了 + 新統計 forward 観察体制確立」を含める。Frontend 担当・バックエンド担当が専属で全 16 週担当する前提（Plan §5.17 / §10 #18）。
 
@@ -62,8 +82,9 @@
 - [x] forward 週マップ **Plan 正本復帰**（W1=2026w23, W2=2026w24）— [revert](../../docs/analysis/evidence/doctrine_integration_forward_week_revert_20260525.md)
 - [x] 層 A オーケストレーション — `scripts/run_doctrine_layer_a_weekly.sh` / `check_doctrine_gate1_forward.py`
 - [x] P4 W0/W1 運用方針（Baseline α=0.0 固定）— [evidence](../../docs/analysis/evidence/doctrine_integration_P4_policy_council_20260525.md)
-- [x] P5 Phase 5.A 準備: v0.2 列計算 + parquet export + LightGBM v0_2 hook — [prep](../../docs/analysis/evidence/doctrine_integration_P5_prep_20260527.md)（本番パイプライン書き出し・OOF 学習は deferred）
-- [ ] P5 着手判定（Plan §5.5 / runbook §5.2、要 P3 Prod GO）
+- [x] P5 Phase 5.A 準備: v0.2 列計算 + parquet export + LightGBM v0_2 hook — [prep](../../docs/analysis/evidence/doctrine_integration_P5_prep_20260527.md)（本番パイプライン書き出し・全 OOF 学習は deferred）
+- [x] P5 Phase 5.B 補足: OOF 5000 行 v0.1 vs v0.2 log_loss 比較 skeleton — [5.B sample](../../docs/analysis/evidence/doctrine_integration_P5_phase5b_oof_sample_20260527.md)（v0.2 +0.006 悪化・race-meta 未同梱・正式 Brier 比較は未）
+- [ ] P5 本番着手判定（Plan §5.5 / runbook §5.2、要 P3 Prod GO + 全 OOF batch）
 - [x] P7 着手判定（Plan §5.7 / runbook §7.2、P1 と同一 PR セット）— auto_halt.py + run_weekly_pipeline 配線完了
 - [ ] P8 着手判定（Plan §5.8 / runbook §8.2、要 P3 完了）
 - [x] P9 着手判定（Plan §5.9 / runbook §9.2）— Phase 1 学習完了 [evidence](../../docs/analysis/evidence/doctrine_integration_P9_phase1_20260527.md)
@@ -167,7 +188,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [ ] P3: 計算時間制約（現行 × 1.3 以内）を遵守
 - [x] P6: SKIP filter（障害・地方）の効果が 4 週で確認できた — **2026-05-27 部分合議で案 D waiver 可決**（配線確認済み・数値効果は次クォーター forward 待ち；P6 Prod GO は SKIP 週 Shadow まで延期）— [minutes](../../docs/analysis/evidence/doctrine_integration_gate2_p6_council_minutes_20260527.md) / [pack](../../docs/analysis/evidence/doctrine_integration_gate2_p6_council_pack_20260527.md) / [supplement](../../docs/analysis/evidence/doctrine_integration_P6_phase2_shadow_supplement_20260527.md)
 - [ ] P6: 採用ゲート `n_bets ≥ 150` を割っていない
-- [ ] P10: 敗因 6 値の SHAP 方向が思想と整合
+- [ ] P10: 敗因 6 値の SHAP 方向が思想と整合 — **pace 1 列 ablation 済・未達**（符号 +2.57e-05）— [pace ablation](../../docs/analysis/evidence/doctrine_integration_P10_prev_loss_pace_ablation_20260527.md)。残 5 one-hot は TOML 準備済
 - [ ] P12: NO_BET 三発火源内訳が週次レポートで透明化された
 - [ ] P4 Firm: Soft 比で ROI 改善 or DD 改善のいずれかを満たす — **層 B gate10 PASS** [firm_bounded](../../docs/analysis/evidence/doctrine_integration_P4_firm_bounded_20260527.md)（Gate 2 候補=bounded TOML；raw/clip は研究証跡；層 A 正式判定待ち）
 
@@ -184,6 +205,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 **前提**: P8（暗黙知 Phase A〜D 完了）・P9（race-meta 学習）・P5 Phase 5.A（v0.2 列実装）・P5 Phase 5.B（v0.2 学習）・P11（Pre-Off DecisionInputContract）。
 
 - [x] P5 Phase 5.A 準備: v0.2 列実装 + parquet export — [prep](../../docs/analysis/evidence/doctrine_integration_P5_prep_20260527.md)
+- [x] P5 Phase 5.B 補足: OOF 5000 行 v0.1 vs v0.2 比較 skeleton — [5.B sample](../../docs/analysis/evidence/doctrine_integration_P5_phase5b_oof_sample_20260527.md)（**正式 Brier 比較・false_negative_rate は未**）
 
 **通過判定者**: 運用責任者 + モデル責任者 + 思想責任者の三者合議。
 
@@ -236,6 +258,9 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [ ] P14: 三連単・三連複 EV 推定値の改善が evidence に保存
 - [x] **P17 Stage 4 リリース完了**（Plan v2.3 で Gate 4 通過判定の前提に含む）: 新 UI が `frontend/src/app/(operator)/` に昇格（URL `/pro`・`/play`）、旧 UI が `frontend/src/app/legacy/` に隔離、旧 `single_race_opt` 系 API が `410 Gone`、旧統計が `artifacts/legacy_single_race/20260527/` にスナップショット保存、`webui-guide.md` v3.0 Stable — [Stage 4 証跡](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md) / [運用方針](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)（PR [#6](https://github.com/fluxrozin/vanguard/pull/6) マージ @ `9711d3f` 2026-05-27）
 - [ ] **P17 Stage 5 観察完了**（Plan v2.3 で Gate 4 通過判定の前提に含む）: 新 PRO mode 統計が 1 週分蓄積され PLAY mode 混入ゼロ、旧 `single_race_opt` 系 API へのアクセスゼロを運用ログで確認 — [kickoff](../../docs/analysis/evidence/doctrine_integration_P17_stage5_kickoff_20260527.md)
+  - [x] **HTTP 監視 PASS**（Docker 安定後）: Legacy API **410**、`/pro` `/play` `/legacy` **200**、PLAY 分離 pytest **2 passed** — [monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md)（2026-05-27）
+  - [ ] **新 PRO 統計 1 週蓄積**（w23 DB 到達待ち）
+  - [ ] **本番アクセスログで旧 API ゼロ確認**（forward 週到達後）
 - [ ] **Gate 4 議事録に明記**: 「新統計での採用ゲート PASS / FAIL 確定は次クォーター四半期合議に持ち越し」（新統計が 1 週分のみで n_bets ≥ 150 を満たさない可能性が高いため、Plan §5.17.6.3）
 - [ ] 全 16 週のロードマップが完走（または明確な中止判断）
 
@@ -388,8 +413,8 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 ### 4.17 #17 P17 影響プレビュー UI（Vol.VI §04）実装方針
 
-- [ ] 合議実施: **W7（A3）**（暫定 **2026-07-07 週**）— Plan v2.3 で §5.17.4 確定済み、実装合議のみ
-- [ ] 結論: \***\*\_\_\_\_\*\***
+- [x] 合議実施: **2026-05-26**（Plan v2.3 §5.17.4 確定済み・実装は Stage 1–2 で完了）
+- [x] 結論: **preview / commit 2 段階分離・`preview_hash` 必須（422）・設定画面 2 段階ガード** — [Stage1 API](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md) / `v2-portfolio-settings.tsx`
 - [x] 採用案（API 部分）: `POST /api/portfolio/mutation/preview` / `commit` 新設、preview と commit 分離・`preview_hash` 必須（422）— PR #3 / [Stage1 evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)
 - [x] 採用案（UI 部分）: 設定画面の 2 段階ガード（プレビュー → 確定）— P17 Stage 2 — `v2-portfolio-settings.tsx`（2026-05-26）
 - [x] **follow-up（2026-05-26）**: PRO 設定 UX — `GET /api/portfolio/budget`、effective 予算 merge、有効値サマリ・プリフィル、日本語ラベル、`bankroll_delta` UI 削除、1 画面フォーム（タブ廃止・差分自動判定）— [§9.4.1–§9.4.3](../../docs/spec/webui-guide.md#941-予算設定の正本レイヤfollow-up-2026-05-26) / §6.3
@@ -542,7 +567,8 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 ### 5.11 `artifacts/portfolio_opt/best_portfolio_config.toml`
 
 - [ ] P4 Soft: 新最適化結果に置換 — **見送り**（best=α=0.0、本番 v2.1 config との差分大。[P4 evidence](../../docs/analysis/evidence/doctrine_integration_P4_soft_20260525.md)）
-- [ ] P4 Firm: 新最適化結果に置換（採用時）
+- [x] P4 Firm: bounded replay 勝者 TOML 起票 — [firm bounded](../../docs/analysis/evidence/doctrine_integration_P4_firm_bounded_20260527.md)（Gate 2 候補・**本番 prod 未反映**）
+- [ ] P4 Firm: 新最適化結果を本番 prod に置換（Gate 2 正式通過後）
 - [ ] P4 Hard: 新最適化結果に置換（採用時）
 
 ### 5.12 `configs/layer1_pure/banned_feature_columns.json`
@@ -644,7 +670,7 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 - [x] **P17 follow-up: 予算 API テスト** — `GET /api/portfolio/budget`・runtime override マージ・effective before — `test_portfolio_mutation_preview.py`（2026-05-26）
 - [x] **P17 Stage 4: 旧統計スナップショット作成**（`artifacts/legacy_single_race/20260527/` — `scripts/snapshot_legacy_single_race_stats.py`・Plan §5.17.6.3）
 - [x] **P17 Stage 4: 旧 `single_race_opt` 系 API を `410 Gone` に停止** — `predictions.py` + `test_prediction_api.py`（2026-05-27）
-- [ ] **P17 Stage 5: 新 PRO mode 統計が 1 週分蓄積され PLAY mode 混入ゼロを確認**（W16 Gate 4 前）— [kickoff](../../docs/analysis/evidence/doctrine_integration_P17_stage5_kickoff_20260527.md) 進行中（2026-05-27〜）
+- [ ] **P17 Stage 5: 新 PRO mode 統計が 1 週分蓄積され PLAY mode 混入ゼロを確認**（W16 Gate 4 前）— [kickoff](../../docs/analysis/evidence/doctrine_integration_P17_stage5_kickoff_20260527.md) / [monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md)（HTTP 監視 PASS・統計 1 週は w23 待ち）
 
 ### 5.17 翻訳辞書 / Glossary（Plan §11.4・Vol.VI 付録 C）
 
