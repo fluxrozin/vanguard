@@ -153,10 +153,6 @@ export function V2Nav({ vessel, racesHref }: V2NavProps = {}) {
               )}
             />
           )}
-
-          <Link href="/" className={cn("transition-colors", inactiveLinkClass)}>
-            従来 UI
-          </Link>
         </div>
       </nav>
 
