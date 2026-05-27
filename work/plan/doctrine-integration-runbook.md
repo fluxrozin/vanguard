@@ -607,12 +607,12 @@ uv run python -m vanguard.analysis.portfolio_optimizer \
 - [x] Phase 5.B: 全 OOF batch 完了 — [全 OOF batch](../../docs/analysis/evidence/doctrine_integration_P5_oof_full_batch_20260527.md)（v0_2 / v0_2_race_meta が v0_1 より Brier 改善）
 - [x] Phase 5.B: FNR 層 B 集計（thr ≤ 0.10 で全週 < 5%）— [FNR layer B](../../docs/analysis/evidence/doctrine_integration_P5_fnr_shadow_layer_b_20260527.md)
 - [x] Phase 5.C: 4 段階閾値スイープ + FNR + **portfolio replay 16/16** — [stage2 sweep](../../docs/analysis/evidence/doctrine_integration_P5_stage2_shadow_sweep_20260527.md)
-- [ ] Phase 5.C: portfolio 週次 replay で ROI / DD / n_bets 三採用ゲートを確認（replay 配線済・採用ゲート集計は未）
+- [x] Phase 5.C: portfolio 週次 replay で ROI / DD / n_bets 三採用ゲートを確認 — [adoption gate](../../docs/analysis/evidence/doctrine_integration_P5_stage2_adoption_gate_20260527.md)（層 B mid4 **gate 未達**・記録済）
 - [x] Phase 5.C: 不一致レース事後解析レポートが evidence に保存された — [disagreement](../../docs/analysis/evidence/doctrine_integration_P5_disagreement_shadow_20260527.md)（層 B w10–w13；層 A ROI 付き再解析は forward 後）
 - [ ] Phase 5.D: 合議で 4 条件 PASS が確認され、議事録が `docs/analysis/evidence/doctrine_council_<yyyymmdd>.md` に残された
 - [ ] Phase 5.D: 本番 `decision_score_threshold > 0` が反映された
 - [ ] 本番反映後 4 週で false negative rate < 5% を維持
-- [ ] `docs/spec/layer1-decision-layer-spec.md` §2.1 に v0.2 列定義が転記された
+- [x] `docs/spec/layer1-decision-layer-spec.md` §2.1 に v0.2 列定義が転記された — [§2.1 v0.2](../../docs/spec/layer1-decision-layer-spec.md#21-decision-行スキーマv0-正本v01-オプション)
 - [ ] Gate 4 判定証跡 `docs/analysis/evidence/doctrine_integration_gate4_<yyyymmdd>.md` が起票された
 
 ### 5.5 検証
@@ -625,6 +625,10 @@ uv run task quality:backend
 uv run task analysis:p5-stage2-shadow-sweep
 # portfolio replay のみ
 uv run python scripts/run_p5_stage2_shadow_sweep.py --run-replay
+# 採用ゲート横断集計（ROI / DD / n_bets）
+uv run task analysis:p5-stage2-adoption-gate-report
+# 不一致レース事後解析
+uv run task analysis:p5-disagreement-shadow-report
 ```
 
 確認指標:

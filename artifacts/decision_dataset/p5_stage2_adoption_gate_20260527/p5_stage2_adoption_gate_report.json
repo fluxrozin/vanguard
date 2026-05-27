@@ -1,0 +1,344 @@
+{
+  "generated_at": "2026-05-27T14:30:45.665499+00:00",
+  "week_labels": [
+    "2026w10",
+    "2026w11",
+    "2026w12",
+    "2026w13"
+  ],
+  "prod_baseline": {
+    "weekly": [
+      {
+        "week_label": "2026w10",
+        "n_bets": 52,
+        "roi_proxy_corrected": 0.5243814071771946,
+        "max_drawdown": -0.2599125868832266,
+        "missing": false,
+        "adoption_gate_pass": false,
+        "roi_ok": false,
+        "dd_ok": false,
+        "n_bets_ok": false
+      },
+      {
+        "week_label": "2026w11",
+        "n_bets": 73,
+        "roi_proxy_corrected": 1.1557668620769415,
+        "max_drawdown": 0.0,
+        "missing": false,
+        "adoption_gate_pass": false,
+        "roi_ok": true,
+        "dd_ok": true,
+        "n_bets_ok": false
+      },
+      {
+        "week_label": "2026w12",
+        "n_bets": 81,
+        "roi_proxy_corrected": 0.4453909603538407,
+        "max_drawdown": -0.697153047646231,
+        "missing": false,
+        "adoption_gate_pass": false,
+        "roi_ok": false,
+        "dd_ok": false,
+        "n_bets_ok": false
+      },
+      {
+        "week_label": "2026w13",
+        "n_bets": 71,
+        "roi_proxy_corrected": 0.8545487074606619,
+        "max_drawdown": -0.1860839392835976,
+        "missing": false,
+        "adoption_gate_pass": false,
+        "roi_ok": false,
+        "dd_ok": true,
+        "n_bets_ok": false
+      }
+    ],
+    "aggregate_4w": {
+      "n_bets": 277,
+      "roi_proxy_corrected": 0.7504132063893265,
+      "max_drawdown": -1.1938978751146527,
+      "adoption_gate_pass": false,
+      "roi_ok": false,
+      "dd_ok": false,
+      "n_bets_ok": true
+    }
+  },
+  "thresholds": [
+    {
+      "threshold": 0.05,
+      "weekly": [
+        {
+          "week_label": "2026w10",
+          "variant_label": "gate3_p5_p5_stage2_thr_005_2026w10",
+          "n_bets": 52,
+          "roi_proxy_corrected": 0.5243814071771946,
+          "max_drawdown": -0.2599125868832266,
+          "missing": false,
+          "adoption_gate_pass": false,
+          "roi_ok": false,
+          "dd_ok": false,
+          "n_bets_ok": false
+        },
+        {
+          "week_label": "2026w11",
+          "variant_label": "gate3_p5_p5_stage2_thr_005_2026w11",
+          "n_bets": 73,
+          "roi_proxy_corrected": 1.1557668620769415,
+          "max_drawdown": 0.0,
+          "missing": false,
+          "adoption_gate_pass": false,
+          "roi_ok": true,
+          "dd_ok": true,
+          "n_bets_ok": false
+        },
+        {
+          "week_label": "2026w12",
+          "variant_label": "gate3_p5_p5_stage2_thr_005_2026w12",
+          "n_bets": 81,
+          "roi_proxy_corrected": 0.4453909603538407,
+          "max_drawdown": -0.697153047646231,
+          "missing": false,
+          "adoption_gate_pass": false,
+          "roi_ok": false,
+          "dd_ok": false,
+          "n_bets_ok": false
+        },
+        {
+          "week_label": "2026w13",
+          "variant_label": "gate3_p5_p5_stage2_thr_005_2026w13",
+          "n_bets": 71,
+          "roi_proxy_corrected": 0.8545487074606619,
+          "max_drawdown": -0.1860839392835976,
+          "missing": false,
+          "adoption_gate_pass": false,
+          "roi_ok": false,
+          "dd_ok": true,
+          "n_bets_ok": false
+        }
+      ],
+      "aggregate_4w": {
+        "n_bets": 277,
+        "roi_proxy_corrected": 0.7504132063893265,
+        "max_drawdown": -1.1938978751146527,
+        "adoption_gate_pass": false,
+        "roi_ok": false,
+        "dd_ok": false,
+        "n_bets_ok": true
+      },
+      "weeks_pass_count": 0,
+      "weeks_total": 4,
+      "delta_vs_prod_4w": {
+        "n_bets": 0,
+        "roi_proxy_corrected": 0.0,
+        "max_drawdown": 0.0
+      }
+    },
+    {
+      "threshold": 0.1,
+      "weekly": [
+        {
+          "week_label": "2026w10",
+          "variant_label": "gate3_p5_p5_stage2_thr_01_2026w10",
+          "n_bets": 52,
+          "roi_proxy_corrected": 0.5243814071771946,
+          "max_drawdown": -0.2599125868832266,
+          "missing": false,
+          "adoption_gate_pass": false,
+          "roi_ok": false,
+          "dd_ok": false,
+          "n_bets_ok": false
+        },
+        {
+          "week_label": "2026w11",
+          "variant_label": "gate3_p5_p5_stage2_thr_01_2026w11",
+          "n_bets": 73,
+          "roi_proxy_corrected": 1.1557668620769415,
+          "max_drawdown": 0.0,
+          "missing": false,
+          "adoption_gate_pass": false,
+          "roi_ok": true,
+          "dd_ok": true,
+          "n_bets_ok": false
+        },
+        {
+          "week_label": "2026w12",
+          "variant_label": "gate3_p5_p5_stage2_thr_01_2026w12",
+          "n_bets": 81,
+          "roi_proxy_corrected": 0.4453909603538407,
+          "max_drawdown": -0.697153047646231,
+          "missing": false,
+          "adoption_gate_pass": false,
+          "roi_ok": false,
+          "dd_ok": false,
+          "n_bets_ok": false
+        },
+        {
+          "week_label": "2026w13",
+          "variant_label": "gate3_p5_p5_stage2_thr_01_2026w13",
+          "n_bets": 71,
+          "roi_proxy_corrected": 0.8545487074606619,
+          "max_drawdown": -0.1860839392835976,
+          "missing": false,
+          "adoption_gate_pass": false,
+          "roi_ok": false,
+          "dd_ok": true,
+          "n_bets_ok": false
+        }
+      ],
+      "aggregate_4w": {
+        "n_bets": 277,
+        "roi_proxy_corrected": 0.7504132063893265,
+        "max_drawdown": -1.1938978751146527,
+        "adoption_gate_pass": false,
+        "roi_ok": false,
+        "dd_ok": false,
+        "n_bets_ok": true
+      },
+      "weeks_pass_count": 0,
+      "weeks_total": 4,
+      "delta_vs_prod_4w": {
+        "n_bets": 0,
+        "roi_proxy_corrected": 0.0,
+        "max_drawdown": 0.0
+      }
+    },
+    {
+      "threshold": 0.2,
+      "weekly": [
+        {
+          "week_label": "2026w10",
+          "variant_label": "gate3_p5_p5_stage2_thr_02_2026w10",
+          "n_bets": 48,
+          "roi_proxy_corrected": 0.5537174299563385,
+          "max_drawdown": -0.21584566275036135,
+          "missing": false,
+          "adoption_gate_pass": false,
+          "roi_ok": false,
+          "dd_ok": false,
+          "n_bets_ok": false
+        },
+        {
+          "week_label": "2026w11",
+          "variant_label": "gate3_p5_p5_stage2_thr_02_2026w11",
+          "n_bets": 70,
+          "roi_proxy_corrected": 1.1635497882751034,
+          "max_drawdown": 0.0,
+          "missing": false,
+          "adoption_gate_pass": false,
+          "roi_ok": true,
+          "dd_ok": true,
+          "n_bets_ok": false
+        },
+        {
+          "week_label": "2026w12",
+          "variant_label": "gate3_p5_p5_stage2_thr_02_2026w12",
+          "n_bets": 79,
+          "roi_proxy_corrected": 0.453575786577801,
+          "max_drawdown": -0.6750762295876386,
+          "missing": false,
+          "adoption_gate_pass": false,
+          "roi_ok": false,
+          "dd_ok": false,
+          "n_bets_ok": false
+        },
+        {
+          "week_label": "2026w13",
+          "variant_label": "gate3_p5_p5_stage2_thr_02_2026w13",
+          "n_bets": 70,
+          "roi_proxy_corrected": 0.8398586468597099,
+          "max_drawdown": -0.18878979576701724,
+          "missing": false,
+          "adoption_gate_pass": false,
+          "roi_ok": false,
+          "dd_ok": true,
+          "n_bets_ok": false
+        }
+      ],
+      "aggregate_4w": {
+        "n_bets": 267,
+        "roi_proxy_corrected": 0.756329625803099,
+        "max_drawdown": -1.1111038526056716,
+        "adoption_gate_pass": false,
+        "roi_ok": false,
+        "dd_ok": false,
+        "n_bets_ok": true
+      },
+      "weeks_pass_count": 0,
+      "weeks_total": 4,
+      "delta_vs_prod_4w": {
+        "n_bets": -10,
+        "roi_proxy_corrected": 0.005916419413772522,
+        "max_drawdown": 0.08279402250898116
+      }
+    },
+    {
+      "threshold": 0.5,
+      "weekly": [
+        {
+          "week_label": "2026w10",
+          "variant_label": "gate3_p5_p5_stage2_thr_05_2026w10",
+          "n_bets": 17,
+          "roi_proxy_corrected": 0.8332349306869147,
+          "max_drawdown": -0.002258218985166138,
+          "missing": false,
+          "adoption_gate_pass": false,
+          "roi_ok": false,
+          "dd_ok": true,
+          "n_bets_ok": false
+        },
+        {
+          "week_label": "2026w11",
+          "variant_label": "gate3_p5_p5_stage2_thr_05_2026w11",
+          "n_bets": 17,
+          "roi_proxy_corrected": 2.592852054238506,
+          "max_drawdown": 0.0,
+          "missing": false,
+          "adoption_gate_pass": false,
+          "roi_ok": true,
+          "dd_ok": true,
+          "n_bets_ok": false
+        },
+        {
+          "week_label": "2026w12",
+          "variant_label": "gate3_p5_p5_stage2_thr_05_2026w12",
+          "n_bets": 26,
+          "roi_proxy_corrected": 0.37887674830808893,
+          "max_drawdown": -0.15290718467825878,
+          "missing": false,
+          "adoption_gate_pass": false,
+          "roi_ok": false,
+          "dd_ok": true,
+          "n_bets_ok": false
+        },
+        {
+          "week_label": "2026w13",
+          "variant_label": "gate3_p5_p5_stage2_thr_05_2026w13",
+          "n_bets": 13,
+          "roi_proxy_corrected": 0.6858890885167463,
+          "max_drawdown": -0.001100206313589796,
+          "missing": false,
+          "adoption_gate_pass": false,
+          "roi_ok": false,
+          "dd_ok": true,
+          "n_bets_ok": false
+        }
+      ],
+      "aggregate_4w": {
+        "n_bets": 73,
+        "roi_proxy_corrected": 1.067844244583955,
+        "max_drawdown": -0.23554688350920758,
+        "adoption_gate_pass": false,
+        "roi_ok": true,
+        "dd_ok": false,
+        "n_bets_ok": false
+      },
+      "weeks_pass_count": 0,
+      "weeks_total": 4,
+      "delta_vs_prod_4w": {
+        "n_bets": -204,
+        "roi_proxy_corrected": 0.3174310381946286,
+        "max_drawdown": 0.9583509916054451
+      }
+    }
+  ]
+}

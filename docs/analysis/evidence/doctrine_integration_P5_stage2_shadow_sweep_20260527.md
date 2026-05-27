@@ -6,7 +6,11 @@ runbook §5.3 Phase 5.C（4 段階閾値 Shadow）の **Shadow TOML 接続 + por
 
 ## スクリプト
 
-`scripts/run_p5_stage2_shadow_sweep.py`
+| スクリプト                                      | 用途                                    |
+| ----------------------------------------------- | --------------------------------------- |
+| `scripts/run_p5_stage2_shadow_sweep.py`         | FNR + portfolio replay 一括             |
+| `scripts/run_p5_stage2_adoption_gate_report.py` | 採用ゲート横断集計（ROI / DD / n_bets） |
+| `scripts/run_p5_disagreement_shadow_report.py`  | 不一致レース事後解析                    |
 
 ```bash
 # FNR + replay 一括
@@ -14,6 +18,12 @@ uv run task analysis:p5-stage2-shadow-sweep
 
 # replay のみ
 uv run python scripts/run_p5_stage2_shadow_sweep.py --run-replay
+
+# 採用ゲート横断集計
+uv run task analysis:p5-stage2-adoption-gate-report
+
+# 不一致レース事後解析
+uv run task analysis:p5-disagreement-shadow-report
 ```
 
 計画 JSON: `artifacts/decision_dataset/p5_stage2_shadow_sweep_20260527/p5_stage2_shadow_sweep_plan.json`
@@ -51,6 +61,7 @@ uv run python scripts/run_p5_stage2_shadow_sweep.py --run-replay
 
 1. P3 Prod GO（checklist §2 P5 本番着手判定）
 2. ~~不一致レース（disagreement）事後解析テンプレ~~ — [disagreement](./doctrine_integration_P5_disagreement_shadow_20260527.md)（層 B 完了）
+3. ~~採用ゲート横断集計~~ — [adoption gate](./doctrine_integration_P5_stage2_adoption_gate_20260527.md)（層 B 記録済・gate 未達）
 
 - [x] v0_2 + signed KL 入力での FNR 再評価 — [FNR v0_2](./doctrine_integration_P5_fnr_v0_2_20260527.md) / [FNR pre_off](./doctrine_integration_P5_fnr_pre_off_20260527.md)
 

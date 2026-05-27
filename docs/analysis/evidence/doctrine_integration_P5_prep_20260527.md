@@ -56,8 +56,8 @@ uv run python scripts/train_decision_lgbm.py \
 - [x] 全 OOF batch（57,186 行）— [全 OOF batch](./doctrine_integration_P5_oof_full_batch_20260527.md)
 - [x] FNR 層 B 集計（thr ≤ 0.10）— [FNR layer B](./doctrine_integration_P5_fnr_shadow_layer_b_20260527.md)
 - [x] Stage 2 Shadow TOML + portfolio replay — [stage2 sweep](./doctrine_integration_P5_stage2_shadow_sweep_20260527.md)
-- [ ] ROI / DD / n_bets 三採用ゲート集計（replay 成果物の横断分析）
-- [ ] 不一致レース事後解析（P3 Prod GO 後）
+- [x] ROI / DD / n_bets 三採用ゲート集計 — [adoption gate](./doctrine_integration_P5_stage2_adoption_gate_20260527.md)（層 B mid4 **gate 未達**・層 A 再評価待ち）
+- [x] 不一致レース事後解析 — [disagreement](./doctrine_integration_P5_disagreement_shadow_20260527.md)（層 B 完了）
 
 ## 参照
 

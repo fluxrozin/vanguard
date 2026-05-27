@@ -33,12 +33,12 @@ checklist §3.3 の Gate 3 通過条件について、**層 B 完了項目** vs 
 
 ## 層 B 完了サマリ（2026-05-27）
 
-| 領域 | 状態             | 根拠                                                                                              |
-| ---- | ---------------- | ------------------------------------------------------------------------------------------------- |
-| P8   | **層 B PASS**    | Phase 8.A–D 全完 — [rehearsal](./doctrine_integration_gate3_rehearsal_20260527.md)                |
-| P5   | **層 B PASS**    | 全 OOF + pre_off + FNR — [pre_off batch](./doctrine_integration_P5_oof_pre_off_batch_20260527.md) |
-| P11  | **層 B PASS**    | skeleton + connect — [connect](./doctrine_integration_P11_pre_off_connect_20260527.md)            |
-| P9   | **部分 proceed** | 部分合議 4 件可決 — 正式は層 A 待ち                                                               |
+| 領域 | 状態             | 根拠                                                                                                                                                                                  |
+| ---- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P8   | **層 B PASS**    | Phase 8.A–D 全完 — [rehearsal](./doctrine_integration_gate3_rehearsal_20260527.md)                                                                                                    |
+| P5   | **層 B PASS**    | Stage2 replay + adoption gate 記録 — [sweep](./doctrine_integration_P5_stage2_shadow_sweep_20260527.md) / [adoption gate](./doctrine_integration_P5_stage2_adoption_gate_20260527.md) |
+| P11  | **層 B PASS**    | skeleton + connect — [connect](./doctrine_integration_P11_pre_off_connect_20260527.md)                                                                                                |
+| P9   | **部分 proceed** | 部分合議 4 件可決 — 正式は層 A 待ち                                                                                                                                                   |
 
 ## 2026-05-27 プローブ状況
 

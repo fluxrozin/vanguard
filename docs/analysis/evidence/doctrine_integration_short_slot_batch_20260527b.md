@@ -44,3 +44,14 @@
 | `check-doctrine-w1-preflight`  | `ready: true`, `w1_week: 2026w23`      | 0    |
 
 変更なし — 層 A 待ち継続。
+
+## 追記（2026-05-27 — 層 B ドキュメント同期バッチ）
+
+| 作業                       | 証跡                                                                                                                         |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| P5 採用ゲート横断集計      | [adoption gate](./doctrine_integration_P5_stage2_adoption_gate_20260527.md)                                                  |
+| P5 disagreement 解析       | [disagreement](./doctrine_integration_P5_disagreement_shadow_20260527.md)                                                    |
+| §2.1 v0.2 feature_set 転記 | [layer1-decision-layer-spec §2.1](../../docs/spec/layer1-decision-layer-spec.md#21-decision-行スキーマv0-正本v01-オプション) |
+| Gate 4 P14 waiver 可決反映 | [minutes](./doctrine_integration_gate4_p14_council_minutes_20260527.md)                                                      |
+
+forward プローブ: **変更なし**（`w1_ready=false`）。

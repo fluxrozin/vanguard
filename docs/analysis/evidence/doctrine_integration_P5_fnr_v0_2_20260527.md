@@ -2,7 +2,7 @@
 
 ## 概要
 
-signed KL + Zone 入力の `v0_2` / `v0_2_race_meta` feature_set で w10–w13 の FNR を再集計した。[Stage2 sweep](./doctrine_integration_P5_stage2_shadow_sweep_20260527.md) 残ブロッカー #3 の完走である。
+signed KL + Zone 入力の `v0_2` / `v0_2_race_meta` feature_set で w10–w13 の FNR を再集計した。[Stage2 sweep](./doctrine_integration_P5_stage2_shadow_sweep_20260527.md) 残タスク（v0_2 FNR 再評価）の完走である。
 
 ## 実行
 

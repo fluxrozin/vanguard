@@ -32,8 +32,19 @@
 - **v0** は、馬キー、Layer1 由来勝率（プレースホルダ名 `layer1_p_win`）、**発走前**に定義するオッズ・分タグ、派生（インプライド、ギャップ、EV、出走頭数）、**確定後**の教師（損益・ROI）を含む。§3 の 2 行表と整合させる。`build_decision_dataset_from_predictions`（既定 `include_v0_1_extras=False`）が v0 行列の組み立てに相当する。
 - **v0.1（R&D オプトイン）**は v0 に、Layer1 行のオッズ監査列 `odds_layer1_backtest` および、Layer1 行と発走前の対数差 `log_odds_layer1_over_pre_race_db` を**ラベル手前**に加える。これらは **Layer1 学習用 `get_feature_columns` には入れない**（Decision / Shadow 専用）。`build_decision_dataset_from_predictions(..., include_v0_1_extras=True)`・`decision_stub_train` / `decision_train` の `feature_set=v0_1`・`decision_scorer`・R&D スモーク `scripts/phase_a_decision_r_d_smoke.py`（`analysis:phase-a-decision-r-d-smoke`）の対象。DB 同梱 `db_pre_race_odds` 等の入出力境界は `docs/analysis/evidence/layer1_predictions_db_columns_bundle_outline_20260424.md` を正本の補助とする。
 - **本番** walk-forward 既定や `profitability_runner` への**自動**差し込みの要否は別合議（`execution-backlog`・`meta_market_column_boundary_20260423`）。
+- **v0.2（P5・Plan §5.5.2）**は v0.1 に Zone Doctrine / signed KL 列を加える。正本列順は `decision_dataset_v0_2_column_order()`。学習用 **feature_set**（`decision_train.FeatureSet`）は次のとおり。
 
-### 2.2 Decision v0.2 列（P5・Plan §5.5.2）
+| feature_set              | 学習列数 | 追加列（v0.1 比）                                                                      |
+| ------------------------ | -------- | -------------------------------------------------------------------------------------- |
+| `v0_2`                   | 15       | `rank_ratio`・`zone_ord`・`implied_prob_normalized`・`signed_kl`・`kl_zone_multiplier` |
+| `v0_2_race_meta`         | 18       | 上記 + race-meta 3 列（`pace_scenario_*` 等）                                          |
+| `v0_2_pre_off`           | 17       | 上記 + Pre-Off 2 列（`body_weight_today_z`・`odds_flow_signed`）                       |
+| `v0_2_race_meta_pre_off` | 20       | race-meta + Pre-Off 併載                                                               |
+
+- v0.2 系は **Layer1 学習禁止**（§2.2 表・`banned_feature_columns.json`）。`build_decision_dataset_from_predictions(..., include_v0_2_extras=True)`・`decision_train` / `decision_scorer`（`n_features_in_` 自動推論）・Shadow replay が対象。
+- Pre-Off 列の時間軸・寄与上限は §3.1 `DecisionInputContract` を正本とする。
+
+### 2.2 Decision v0.2 列（P5・Plan §5.5.2）— 列意味早見
 
 v0.1 オプション列に加え、Doctrine Phase 5 で次を追加する（`decision_contract.py` 正本）。
 
@@ -178,3 +189,4 @@ Layer1 純粋レーンでは **確定後オッズを特徴に入れない**。La
 | 2026-04-25 | §4.4: **H32**（H31 同型 + `ensemble_lgbm_weight=0.75`）・§8.1 行 27・**H1〜H32**（証跡 §3.28）・本文仮説索引を H32 まで更新                                     |
 | 2026-04-26 | **§2.1** 追加: Decision 行 v0 / v0.1 のコード正本・境界（Layer1 学習に v0.1 列を載せない・本番 WF 接続は別合議）                                                |
 | 2026-04-26 | §1.1 項 2: v0.1 オプトインと §2.1 への言及を追記                                                                                                                |
+| 2026-05-27 | **§2.1** 追記: v0.2 / v0_2_race_meta / v0_2_pre_off / v0_2_race_meta_pre_off の **feature_set** 表（P5・Plan §5.5.2）。§2.2 を列意味早見にリネーム              |
