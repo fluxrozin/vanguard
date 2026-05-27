@@ -9,8 +9,8 @@ Plan §5.17 Stage 5 / runbook §17 Stage 5 に基づく **新 PRO mode 統計の
 - [x] Stage 4 PR #6 が `main` にマージ済 — **Merge** @ `9711d3f`（2026-05-27）
 - [x] Stage 3 UX review PASS — [P17_ux_review_20260526.md](P17_ux_review_20260526.md)
 - [x] 運用方針（選択肢 A）確定 — [legacy UI 運用方針](doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)
-- [ ] 本番再デプロイ完了（`docker compose up --build -d` 等）
-- [ ] 手動スモーク PASS — 運用方針証跡 §5
+- [x] 本番再デプロイ完了（`https://keiba-lab.com` — push + `docker compose up --build -d`）
+- [x] 手動スモーク PASS — [smoke 証跡](doctrine_integration_P17_stage5_smoke_20260527.md) / 運用方針 §5
 
 ## 観察期間
 
@@ -32,17 +32,19 @@ Plan §5.17 Stage 5 / runbook §17 Stage 5 に基づく **新 PRO mode 統計の
 
 ## Stage 5 完了条件（runbook §17.4 / 運用方針 §4.1）
 
-| #   | 条件                                                | 確認方法                                             | 状態      |
-| --- | --------------------------------------------------- | ---------------------------------------------------- | --------- |
-| 1   | PR #6 マージ・本番再デプロイ                        | `main` @ `9711d3f` + デプロイログ                    | [x] / [ ] |
-| 2   | 新 PRO 統計 **1 週分**蓄積（n_bets ≥ 50・PRO のみ） | `artifacts/monitoring/mvp_weekly/<week>.json`        | [ ]       |
-| 3   | PLAY mode 混入ゼロ                                  | 週次 JSON + `pro_mode_stats_filter` 単体テスト       | [ ]       |
-| 4   | 旧 `single-race-*` API アクセスゼロ（410 のみ）     | API アクセスログ                                     | [ ]       |
-| 5   | `/legacy` アクセス実質ゼロ                          | フロントアクセスログ（削除 GO 前提・追加 1〜2 週可） | [ ]       |
-| 6   | `/pro`・`/play` でロールバック要因なし              | 運用者確認                                           | [ ]       |
-| 7   | Gate 4 議事録に新統計採用ゲート持ち越しを明記       | Gate 4 evidence 起票時                               | [ ]       |
+| #   | 条件                                                | 確認方法                                             | 状態 |
+| --- | --------------------------------------------------- | ---------------------------------------------------- | ---- |
+| 1   | PR #6 マージ・本番再デプロイ                        | `main` + `https://keiba-lab.com` デプロイ            | [x]  |
+| 2   | 新 PRO 統計 **1 週分**蓄積（n_bets ≥ 50・PRO のみ） | `artifacts/monitoring/mvp_weekly/<week>.json`        | [ ]  |
+| 3   | PLAY mode 混入ゼロ                                  | 週次 JSON + `pro_mode_stats_filter` 単体テスト       | [ ]  |
+| 4   | 旧 `single-race-*` API アクセスゼロ（410 のみ）     | API アクセスログ                                     | [ ]  |
+| 5   | `/legacy` アクセス実質ゼロ                          | フロントアクセスログ（削除 GO 前提・追加 1〜2 週可） | [ ]  |
+| 6   | `/pro`・`/play` でロールバック要因なし              | 運用者確認（§5 スモーク PASS）                       | [x]  |
+| 7   | Gate 4 議事録に新統計採用ゲート持ち越しを明記       | Gate 4 evidence 起票時                               | [ ]  |
 
 ## 手動スモーク（デプロイ直後）
+
+- [x] **2026-05-27 PASS** — ローカル Docker + 本番 `https://keiba-lab.com` — [smoke 証跡](doctrine_integration_P17_stage5_smoke_20260527.md)
 
 運用方針証跡 [§5](doctrine_integration_P17_legacy_ui_ops_policy_20260527.md#5-手動確認チェックリストpr-6-マージ本番デプロイ後) を正本とする。
 

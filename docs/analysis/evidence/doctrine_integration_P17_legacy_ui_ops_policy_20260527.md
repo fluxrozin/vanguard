@@ -74,41 +74,46 @@ Stage 4 初回実装後、レガシー UI 内の「レース一覧」「戻る�
 
 ## 5. 手動確認チェックリスト（PR #6 マージ・本番デプロイ後）
 
-ローカルまたは本番: フロント `http://127.0.0.1:3000`（Docker）、API `http://127.0.0.1:8000`。
+確認先: ローカル Docker（`127.0.0.1:3000` / `:8000`）および本番 **`https://keiba-lab.com`**（Cloudflare Access ログイン後）。
+
+**結果**: 2026-05-27 運用者確認 — **すべて PASS** — [smoke 証跡](doctrine_integration_P17_stage5_smoke_20260527.md)
 
 ### 5.1 リダイレクト
 
-- [ ] `/` → `/pro`（シークレットウィンドウ推奨）
-- [ ] `/v2/pro/races` → `/pro/races`（301）
-- [ ] `/play` → `/play/races`
-- [ ] `/monitoring` → `/legacy/monitoring`
-- [ ] `/race/{id}` → `/legacy/race/{id}`
+- [x] `/` → `/pro`（シークレットウィンドウ推奨）
+- [x] `/v2/pro/races` → `/pro/races`（301）
+- [x] `/play` → `/play/races`
+- [x] `/monitoring` → `/legacy/monitoring`
+- [x] `/race/{id}` → `/legacy/race/{id}`
 
 ### 5.2 新 UI スモーク（DB 接続環境）
 
-- [ ] `/pro` ダッシュボード表示
-- [ ] `/pro/races` → `/pro/race/{id}` → 予測 1 回成功（410 ではない）
-- [ ] PLAY 開始 → `/play/races` → 予測 1 回成功
+- [x] `/pro` ダッシュボード表示
+- [x] `/pro/races` → `/pro/race/{id}` → 予測 1 回成功（410 ではない）
+- [x] PLAY 開始 → `/play/races` → 予測 1 回成功
 
 ### 5.3 レガシー（参照用）
 
-- [ ] `/legacy` 一覧表示
-- [ ] レース行クリック → URL が **`/legacy/race/...`** のまま（`/pro` に飛ばない）
-- [ ] 「レース一覧に戻る」→ **`/legacy`**
+- [x] `/legacy` 一覧表示
+- [x] レース行クリック → URL が **`/legacy/race/...`** のまま（`/pro` に飛ばない）
+- [x] 「レース一覧に戻る」→ **`/legacy`**
 
 ### 5.4 API
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/api/predictions/single-race-options
-# 期待: 410
+# 期待: 410 — 本番も同一（/api リバプロ経由）
 ```
+
+- [x] 旧 `single-race-*` GET → **410**
+- [x] `POST .../predict` → **202**（410 ではない）
 
 ## 6. Stage 5 観察（進行中）
 
 **kickoff**: [doctrine_integration_P17_stage5_kickoff_20260527.md](doctrine_integration_P17_stage5_kickoff_20260527.md)（2026-05-27、PR #6 マージ @ `9711d3f`）
 
 - [x] PR #6 `main` マージ
-- [ ] 本番再デプロイ + §5 手動スモーク
+- [x] 本番再デプロイ + §5 手動スモーク — [smoke 証跡](doctrine_integration_P17_stage5_smoke_20260527.md)（2026-05-27、`https://keiba-lab.com` 含む）
 - [ ] 新 PRO mode 統計 1 週分蓄積
 - [ ] PLAY 混入ゼロ（`mvp_weekly`）
 - [ ] 旧 `single-race-*` API アクセスゼロ（ログ）

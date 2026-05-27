@@ -1362,7 +1362,7 @@ Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へ�
 - [x] 旧統計 `artifacts/legacy_single_race/20260527/`
 - [x] `docs/spec/webui-guide.md` Stable（v3.0）
 - [x] [運用方針証跡](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md) 起票
-- [ ] PR #6 `main` マージ・本番デプロイ
+- [ ] PR #6 `main` マージ・本番デプロイ — **マージ済** @ `9711d3f`。**デプロイ + §5 スモーク PASS** — [smoke](../../docs/analysis/evidence/doctrine_integration_P17_stage5_smoke_20260527.md)（2026-05-27）
 
 #### Stage 5 (W16・Gate 4 前)
 
