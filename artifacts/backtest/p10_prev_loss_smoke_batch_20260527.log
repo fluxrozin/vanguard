@@ -1,0 +1,329 @@
+=== START analysis:p10-prev-loss-trouble-smoke 2026-05-27T17:56:00+09:00 ===
+   Building vanguard @ file:///home/aoki/projects/vanguard
+      Built vanguard @ file:///home/aoki/projects/vanguard
+Uninstalled 1 package in 0.26ms
+Installed 1 package in 0.47ms
+2026-05-27 17:56:02 [info     ] 再学習段 R1 入出力パス (T3-3)           config_path=/home/aoki/projects/vanguard/configs/backtest/layer1_pure_P10_prev_loss_trouble_only_20260527.toml output_root=/home/aoki/projects/vanguard/artifacts/backtest phase=R1 run_name=layer1_pure_P10_prev_loss_trouble_only_smoke_P10_prev_loss_trouble_20260527 test_end=2025-03-31
+2026-05-27 17:56:02 [info     ] 利益見積もりラン開始                     mode=odds_time_series_dependent run_name=layer1_pure_P10_prev_loss_trouble_only_smoke_P10_prev_loss_trouble_20260527
+2026-05-27 17:56:02 [info     ] バックテスト用 DataFrame の構築を開始
+2026-05-27 17:56:02 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 17:56:04 [debug    ] DB 接続を閉じた
+2026-05-27 17:56:04 [info     ] 出走馬データをロード                     end_date=2025-03-31 races=4318 rows=59133 start_date=2024-01-01
+2026-05-27 17:56:04 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 17:56:05 [debug    ] DB 接続を閉じた
+2026-05-27 17:56:05 [info     ] 払戻データをロード                      place=273639 win=91302
+2026-05-27 17:56:05 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 17:58:56 [debug    ] DB 接続を閉じた
+2026-05-27 17:58:56 [info     ] 出走時点統計をロード                     end_date=2025-03-31 rows=59133 start_date=2024-01-01
+2026-05-27 17:58:57 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:00:53 [debug    ] DB 接続を閉じた
+2026-05-27 18:00:53 [info     ] 前走データをロード                      rows=53097
+2026-05-27 18:01:13 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:02:33 [debug    ] DB 接続を閉じた
+2026-05-27 18:02:33 [info     ] 条件マッチ拡張統計をロード                  end_date=2025-03-31 rows=59133 start_date=2024-01-01
+2026-05-27 18:02:33 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:02:35 [debug    ] DB 接続を閉じた
+2026-05-27 18:02:35 [info     ] 血統コードをロード                      end_date=2025-03-31 rows=59133 start_date=2024-01-01
+2026-05-27 18:02:45 [info     ] 複数走トレンド特徴量を計算                  rows=53097
+2026-05-27 18:02:46 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:02:46 [debug    ] DB 接続を閉じた
+2026-05-27 18:02:46 [info     ] コース情報をロード                      rows=117
+2026-05-27 18:02:46 [info     ] バックテスト用 DataFrame 構築完了         columns=131 races=4318 rows=59133
+2026-05-27 18:02:48 [info     ] 特徴量生成完了                        n_features=89 n_rows=59133 null_rate=3.5%
+2026-05-27 18:02:48 [info     ] Walk-Forward 開始                calibration=platt ensemble=True ensemble_catboost_share_of_secondary=0.5 ensemble_diverse_meta_c=None ensemble_diverse_models=None ensemble_diverse_oof_inner_splits=None ensemble_diverse_ridge_c=None ensemble_diverse_stacking=False ensemble_include_xgboost=True ensemble_lgbm_weight=0.85 ensemble_mode=blend ensemble_oof_stacking=False ensemble_oof_stacking_inner_splits=None fold_size=21 n_dates=134 n_static=55 n_te=2 ranking_aux_mode=blend ranking_aux_weight=0.153125 stage1_classifier=lightgbm target=target_win
+2026-05-27 18:02:48 [info     ] Fold 開始                        fold_id=0 fold_seq=1 fold_total=5 progress_ratio=20.0% test_end='2024-06-23 00:00:00' test_start='2024-04-14 00:00:00' train_end='2024-04-13 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:02:48 [info     ] Fold 学習開始                      calibration=platt fold_id=0 n_features=57 n_test=9734 n_train=11349 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:02:53 [info     ] Fold 学習完了                      elapsed_sec=3.8 ensemble=True ensemble_include_xgboost=True fold_id=0
+2026-05-27 18:02:54 [info     ] Fold 完了                        elapsed_sec=6.1 fold_id=0 fold_seq=1 fold_total=5 logloss_cal=0.2366 logloss_raw=0.2355 n_test=9734 n_train=11349 progress_ratio=20.0% test='2024-04-14 00:00:00~2024-06-23 00:00:00' train='2024-01-06 00:00:00~2024-04-13 00:00:00'
+2026-05-27 18:02:54 [info     ] Fold 開始                        fold_id=1 fold_seq=2 fold_total=5 progress_ratio=40.0% test_end='2024-09-07 00:00:00' test_start='2024-06-29 00:00:00' train_end='2024-06-23 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:02:54 [info     ] Fold 学習開始                      calibration=platt fold_id=1 n_features=57 n_test=9103 n_train=19512 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:02:59 [info     ] Fold 学習完了                      elapsed_sec=3.5 ensemble=True ensemble_include_xgboost=True fold_id=1
+2026-05-27 18:03:00 [info     ] Fold 完了                        elapsed_sec=6.0 fold_id=1 fold_seq=2 fold_total=5 logloss_cal=0.2470 logloss_raw=0.2408 n_test=9103 n_train=19512 progress_ratio=40.0% test='2024-06-29 00:00:00~2024-09-07 00:00:00' train='2024-01-06 00:00:00~2024-06-23 00:00:00'
+2026-05-27 18:03:00 [info     ] Fold 開始                        fold_id=2 fold_seq=3 fold_total=5 progress_ratio=60.0% test_end='2024-11-10 00:00:00' test_start='2024-09-08 00:00:00' train_end='2024-09-07 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:03:00 [info     ] Fold 学習開始                      calibration=platt fold_id=2 n_features=57 n_test=7998 n_train=26991 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:03:07 [info     ] Fold 学習完了                      elapsed_sec=4.7 ensemble=True ensemble_include_xgboost=True fold_id=2
+2026-05-27 18:03:08 [info     ] Fold 完了                        elapsed_sec=8.5 fold_id=2 fold_seq=3 fold_total=5 logloss_cal=0.2460 logloss_raw=0.2402 n_test=7998 n_train=26991 progress_ratio=60.0% test='2024-09-08 00:00:00~2024-11-10 00:00:00' train='2024-01-06 00:00:00~2024-09-07 00:00:00'
+2026-05-27 18:03:08 [info     ] Fold 開始                        fold_id=3 fold_seq=4 fold_total=5 progress_ratio=80.0% test_end='2025-01-25 00:00:00' test_start='2024-11-16 00:00:00' train_end='2024-11-10 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:03:08 [info     ] Fold 学習開始                      calibration=platt fold_id=3 n_features=57 n_test=8954 n_train=33794 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:03:15 [info     ] Fold 学習完了                      elapsed_sec=4.6 ensemble=True ensemble_include_xgboost=True fold_id=3
+2026-05-27 18:03:16 [info     ] Fold 完了                        elapsed_sec=7.7 fold_id=3 fold_seq=4 fold_total=5 logloss_cal=0.2219 logloss_raw=0.2158 n_test=8954 n_train=33794 progress_ratio=80.0% test='2024-11-16 00:00:00~2025-01-25 00:00:00' train='2024-01-06 00:00:00~2024-11-10 00:00:00'
+2026-05-27 18:03:16 [info     ] Fold 開始                        fold_id=4 fold_seq=5 fold_total=5 progress_ratio=100.0% test_end='2025-03-30 00:00:00' test_start='2025-01-26 00:00:00' train_end='2025-01-25 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:03:16 [info     ] Fold 学習開始                      calibration=platt fold_id=4 n_features=57 n_test=9294 n_train=40400 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:03:26 [info     ] Fold 学習完了                      elapsed_sec=6.4 ensemble=True ensemble_include_xgboost=True fold_id=4
+2026-05-27 18:03:27 [info     ] Fold 完了                        elapsed_sec=10.7 fold_id=4 fold_seq=5 fold_total=5 logloss_cal=0.2296 logloss_raw=0.2227 n_test=9294 n_train=40400 progress_ratio=100.0% test='2025-01-26 00:00:00~2025-03-30 00:00:00' train='2024-01-06 00:00:00~2025-01-25 00:00:00'
+2026-05-27 18:03:27 [info     ] Walk-Forward 完了                mean_logloss_calibrated=0.2362 mean_logloss_raw=0.2310 n_folds=5 total_predictions=45083
+2026-05-27 18:03:27 [warning  ] ranking補助と CatBoost アンサンブル併用時は推論用アーティファクトを保存しない ranking_aux_mode=blend
+2026-05-27 18:03:27 [info     ] 再学習段 R1 実行ディレクトリ確定 (T3-3)      phase=R1 predictions_csv=/home/aoki/projects/vanguard/artifacts/backtest/layer1_pure_P10_prev_loss_trouble_only_smoke_P10_prev_loss_trouble_20260527/20260527-175602/predictions.csv run_dir=/home/aoki/projects/vanguard/artifacts/backtest/layer1_pure_P10_prev_loss_trouble_only_smoke_P10_prev_loss_trouble_20260527/20260527-175602
+2026-05-27 18:03:34 [info     ] 利益見積もりラン完了                     decision=FAIL run_dir=artifacts/backtest/layer1_pure_P10_prev_loss_trouble_only_smoke_P10_prev_loss_trouble_20260527/20260527-175602
+=== END trouble 2026-05-27T18:03:36+09:00 ===
+=== START analysis:p10-prev-loss-normal-smoke 2026-05-27T18:03:36+09:00 ===
+2026-05-27 18:03:38 [info     ] 再学習段 R1 入出力パス (T3-3)           config_path=/home/aoki/projects/vanguard/configs/backtest/layer1_pure_P10_prev_loss_normal_only_20260527.toml output_root=/home/aoki/projects/vanguard/artifacts/backtest phase=R1 run_name=layer1_pure_P10_prev_loss_normal_only_smoke_P10_prev_loss_normal_20260527 test_end=2025-03-31
+2026-05-27 18:03:38 [info     ] 利益見積もりラン開始                     mode=odds_time_series_dependent run_name=layer1_pure_P10_prev_loss_normal_only_smoke_P10_prev_loss_normal_20260527
+2026-05-27 18:03:38 [info     ] バックテスト用 DataFrame の構築を開始
+2026-05-27 18:03:39 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:03:40 [debug    ] DB 接続を閉じた
+2026-05-27 18:03:40 [info     ] 出走馬データをロード                     end_date=2025-03-31 races=4318 rows=59133 start_date=2024-01-01
+2026-05-27 18:03:40 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:03:42 [debug    ] DB 接続を閉じた
+2026-05-27 18:03:42 [info     ] 払戻データをロード                      place=273639 win=91302
+2026-05-27 18:03:42 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:06:19 [debug    ] DB 接続を閉じた
+2026-05-27 18:06:19 [info     ] 出走時点統計をロード                     end_date=2025-03-31 rows=59133 start_date=2024-01-01
+2026-05-27 18:06:19 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:08:10 [debug    ] DB 接続を閉じた
+2026-05-27 18:08:10 [info     ] 前走データをロード                      rows=53097
+2026-05-27 18:08:30 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:09:51 [debug    ] DB 接続を閉じた
+2026-05-27 18:09:51 [info     ] 条件マッチ拡張統計をロード                  end_date=2025-03-31 rows=59133 start_date=2024-01-01
+2026-05-27 18:09:51 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:09:53 [debug    ] DB 接続を閉じた
+2026-05-27 18:09:53 [info     ] 血統コードをロード                      end_date=2025-03-31 rows=59133 start_date=2024-01-01
+2026-05-27 18:10:03 [info     ] 複数走トレンド特徴量を計算                  rows=53097
+2026-05-27 18:10:04 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:10:04 [debug    ] DB 接続を閉じた
+2026-05-27 18:10:04 [info     ] コース情報をロード                      rows=117
+2026-05-27 18:10:04 [info     ] バックテスト用 DataFrame 構築完了         columns=131 races=4318 rows=59133
+2026-05-27 18:10:05 [info     ] 特徴量生成完了                        n_features=89 n_rows=59133 null_rate=3.5%
+2026-05-27 18:10:05 [info     ] Walk-Forward 開始                calibration=platt ensemble=True ensemble_catboost_share_of_secondary=0.5 ensemble_diverse_meta_c=None ensemble_diverse_models=None ensemble_diverse_oof_inner_splits=None ensemble_diverse_ridge_c=None ensemble_diverse_stacking=False ensemble_include_xgboost=True ensemble_lgbm_weight=0.85 ensemble_mode=blend ensemble_oof_stacking=False ensemble_oof_stacking_inner_splits=None fold_size=21 n_dates=134 n_static=55 n_te=2 ranking_aux_mode=blend ranking_aux_weight=0.153125 stage1_classifier=lightgbm target=target_win
+2026-05-27 18:10:05 [info     ] Fold 開始                        fold_id=0 fold_seq=1 fold_total=5 progress_ratio=20.0% test_end='2024-06-23 00:00:00' test_start='2024-04-14 00:00:00' train_end='2024-04-13 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:10:06 [info     ] Fold 学習開始                      calibration=platt fold_id=0 n_features=57 n_test=9734 n_train=11349 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:10:11 [info     ] Fold 学習完了                      elapsed_sec=3.5 ensemble=True ensemble_include_xgboost=True fold_id=0
+2026-05-27 18:10:12 [info     ] Fold 完了                        elapsed_sec=6.1 fold_id=0 fold_seq=1 fold_total=5 logloss_cal=0.2363 logloss_raw=0.2354 n_test=9734 n_train=11349 progress_ratio=20.0% test='2024-04-14 00:00:00~2024-06-23 00:00:00' train='2024-01-06 00:00:00~2024-04-13 00:00:00'
+2026-05-27 18:10:12 [info     ] Fold 開始                        fold_id=1 fold_seq=2 fold_total=5 progress_ratio=40.0% test_end='2024-09-07 00:00:00' test_start='2024-06-29 00:00:00' train_end='2024-06-23 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:10:12 [info     ] Fold 学習開始                      calibration=platt fold_id=1 n_features=57 n_test=9103 n_train=19512 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:10:17 [info     ] Fold 学習完了                      elapsed_sec=3.5 ensemble=True ensemble_include_xgboost=True fold_id=1
+2026-05-27 18:10:17 [info     ] Fold 完了                        elapsed_sec=5.8 fold_id=1 fold_seq=2 fold_total=5 logloss_cal=0.2474 logloss_raw=0.2409 n_test=9103 n_train=19512 progress_ratio=40.0% test='2024-06-29 00:00:00~2024-09-07 00:00:00' train='2024-01-06 00:00:00~2024-06-23 00:00:00'
+2026-05-27 18:10:17 [info     ] Fold 開始                        fold_id=2 fold_seq=3 fold_total=5 progress_ratio=60.0% test_end='2024-11-10 00:00:00' test_start='2024-09-08 00:00:00' train_end='2024-09-07 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:10:17 [info     ] Fold 学習開始                      calibration=platt fold_id=2 n_features=57 n_test=7998 n_train=26991 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:10:23 [info     ] Fold 学習完了                      elapsed_sec=3.8 ensemble=True ensemble_include_xgboost=True fold_id=2
+2026-05-27 18:10:24 [info     ] Fold 完了                        elapsed_sec=6.2 fold_id=2 fold_seq=3 fold_total=5 logloss_cal=0.2460 logloss_raw=0.2400 n_test=7998 n_train=26991 progress_ratio=60.0% test='2024-09-08 00:00:00~2024-11-10 00:00:00' train='2024-01-06 00:00:00~2024-09-07 00:00:00'
+2026-05-27 18:10:24 [info     ] Fold 開始                        fold_id=3 fold_seq=4 fold_total=5 progress_ratio=80.0% test_end='2025-01-25 00:00:00' test_start='2024-11-16 00:00:00' train_end='2024-11-10 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:10:24 [info     ] Fold 学習開始                      calibration=platt fold_id=3 n_features=57 n_test=8954 n_train=33794 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:10:31 [info     ] Fold 学習完了                      elapsed_sec=4.8 ensemble=True ensemble_include_xgboost=True fold_id=3
+2026-05-27 18:10:32 [info     ] Fold 完了                        elapsed_sec=8.1 fold_id=3 fold_seq=4 fold_total=5 logloss_cal=0.2220 logloss_raw=0.2159 n_test=8954 n_train=33794 progress_ratio=80.0% test='2024-11-16 00:00:00~2025-01-25 00:00:00' train='2024-01-06 00:00:00~2024-11-10 00:00:00'
+2026-05-27 18:10:32 [info     ] Fold 開始                        fold_id=4 fold_seq=5 fold_total=5 progress_ratio=100.0% test_end='2025-03-30 00:00:00' test_start='2025-01-26 00:00:00' train_end='2025-01-25 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:10:32 [info     ] Fold 学習開始                      calibration=platt fold_id=4 n_features=57 n_test=9294 n_train=40400 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:10:40 [info     ] Fold 学習完了                      elapsed_sec=5.1 ensemble=True ensemble_include_xgboost=True fold_id=4
+2026-05-27 18:10:41 [info     ] Fold 完了                        elapsed_sec=9.1 fold_id=4 fold_seq=5 fold_total=5 logloss_cal=0.2296 logloss_raw=0.2228 n_test=9294 n_train=40400 progress_ratio=100.0% test='2025-01-26 00:00:00~2025-03-30 00:00:00' train='2024-01-06 00:00:00~2025-01-25 00:00:00'
+2026-05-27 18:10:41 [info     ] Walk-Forward 完了                mean_logloss_calibrated=0.2363 mean_logloss_raw=0.2310 n_folds=5 total_predictions=45083
+2026-05-27 18:10:41 [warning  ] ranking補助と CatBoost アンサンブル併用時は推論用アーティファクトを保存しない ranking_aux_mode=blend
+2026-05-27 18:10:41 [info     ] 再学習段 R1 実行ディレクトリ確定 (T3-3)      phase=R1 predictions_csv=/home/aoki/projects/vanguard/artifacts/backtest/layer1_pure_P10_prev_loss_normal_only_smoke_P10_prev_loss_normal_20260527/20260527-180338/predictions.csv run_dir=/home/aoki/projects/vanguard/artifacts/backtest/layer1_pure_P10_prev_loss_normal_only_smoke_P10_prev_loss_normal_20260527/20260527-180338
+2026-05-27 18:10:49 [info     ] 利益見積もりラン完了                     decision=FAIL run_dir=artifacts/backtest/layer1_pure_P10_prev_loss_normal_only_smoke_P10_prev_loss_normal_20260527/20260527-180338
+=== END normal 2026-05-27T18:10:49+09:00 ===
+=== START analysis:p10-prev-loss-position-smoke 2026-05-27T18:10:49+09:00 ===
+2026-05-27 18:10:51 [info     ] 再学習段 R1 入出力パス (T3-3)           config_path=/home/aoki/projects/vanguard/configs/backtest/layer1_pure_P10_prev_loss_position_only_20260527.toml output_root=/home/aoki/projects/vanguard/artifacts/backtest phase=R1 run_name=layer1_pure_P10_prev_loss_position_only_smoke_P10_prev_loss_position_20260527 test_end=2025-03-31
+2026-05-27 18:10:51 [info     ] 利益見積もりラン開始                     mode=odds_time_series_dependent run_name=layer1_pure_P10_prev_loss_position_only_smoke_P10_prev_loss_position_20260527
+2026-05-27 18:10:51 [info     ] バックテスト用 DataFrame の構築を開始
+2026-05-27 18:10:51 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:10:53 [debug    ] DB 接続を閉じた
+2026-05-27 18:10:53 [info     ] 出走馬データをロード                     end_date=2025-03-31 races=4318 rows=59133 start_date=2024-01-01
+2026-05-27 18:10:53 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:10:54 [debug    ] DB 接続を閉じた
+2026-05-27 18:10:54 [info     ] 払戻データをロード                      place=273639 win=91302
+2026-05-27 18:10:55 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:13:35 [debug    ] DB 接続を閉じた
+2026-05-27 18:13:35 [info     ] 出走時点統計をロード                     end_date=2025-03-31 rows=59133 start_date=2024-01-01
+2026-05-27 18:13:35 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:15:32 [debug    ] DB 接続を閉じた
+2026-05-27 18:15:32 [info     ] 前走データをロード                      rows=53097
+2026-05-27 18:15:52 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:17:06 [debug    ] DB 接続を閉じた
+2026-05-27 18:17:06 [info     ] 条件マッチ拡張統計をロード                  end_date=2025-03-31 rows=59133 start_date=2024-01-01
+2026-05-27 18:17:06 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:17:07 [debug    ] DB 接続を閉じた
+2026-05-27 18:17:07 [info     ] 血統コードをロード                      end_date=2025-03-31 rows=59133 start_date=2024-01-01
+2026-05-27 18:17:17 [info     ] 複数走トレンド特徴量を計算                  rows=53097
+2026-05-27 18:17:18 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:17:18 [debug    ] DB 接続を閉じた
+2026-05-27 18:17:18 [info     ] コース情報をロード                      rows=117
+2026-05-27 18:17:18 [info     ] バックテスト用 DataFrame 構築完了         columns=131 races=4318 rows=59133
+2026-05-27 18:17:19 [info     ] 特徴量生成完了                        n_features=89 n_rows=59133 null_rate=3.5%
+2026-05-27 18:17:19 [info     ] Walk-Forward 開始                calibration=platt ensemble=True ensemble_catboost_share_of_secondary=0.5 ensemble_diverse_meta_c=None ensemble_diverse_models=None ensemble_diverse_oof_inner_splits=None ensemble_diverse_ridge_c=None ensemble_diverse_stacking=False ensemble_include_xgboost=True ensemble_lgbm_weight=0.85 ensemble_mode=blend ensemble_oof_stacking=False ensemble_oof_stacking_inner_splits=None fold_size=21 n_dates=134 n_static=55 n_te=2 ranking_aux_mode=blend ranking_aux_weight=0.153125 stage1_classifier=lightgbm target=target_win
+2026-05-27 18:17:19 [info     ] Fold 開始                        fold_id=0 fold_seq=1 fold_total=5 progress_ratio=20.0% test_end='2024-06-23 00:00:00' test_start='2024-04-14 00:00:00' train_end='2024-04-13 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:17:19 [info     ] Fold 学習開始                      calibration=platt fold_id=0 n_features=57 n_test=9734 n_train=11349 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:17:23 [info     ] Fold 学習完了                      elapsed_sec=2.7 ensemble=True ensemble_include_xgboost=True fold_id=0
+2026-05-27 18:17:24 [info     ] Fold 完了                        elapsed_sec=5.0 fold_id=0 fold_seq=1 fold_total=5 logloss_cal=0.2366 logloss_raw=0.2364 n_test=9734 n_train=11349 progress_ratio=20.0% test='2024-04-14 00:00:00~2024-06-23 00:00:00' train='2024-01-06 00:00:00~2024-04-13 00:00:00'
+2026-05-27 18:17:24 [info     ] Fold 開始                        fold_id=1 fold_seq=2 fold_total=5 progress_ratio=40.0% test_end='2024-09-07 00:00:00' test_start='2024-06-29 00:00:00' train_end='2024-06-23 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:17:24 [info     ] Fold 学習開始                      calibration=platt fold_id=1 n_features=57 n_test=9103 n_train=19512 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:17:30 [info     ] Fold 学習完了                      elapsed_sec=3.9 ensemble=True ensemble_include_xgboost=True fold_id=1
+2026-05-27 18:17:30 [info     ] Fold 完了                        elapsed_sec=6.2 fold_id=1 fold_seq=2 fold_total=5 logloss_cal=0.2469 logloss_raw=0.2406 n_test=9103 n_train=19512 progress_ratio=40.0% test='2024-06-29 00:00:00~2024-09-07 00:00:00' train='2024-01-06 00:00:00~2024-06-23 00:00:00'
+2026-05-27 18:17:30 [info     ] Fold 開始                        fold_id=2 fold_seq=3 fold_total=5 progress_ratio=60.0% test_end='2024-11-10 00:00:00' test_start='2024-09-08 00:00:00' train_end='2024-09-07 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:17:30 [info     ] Fold 学習開始                      calibration=platt fold_id=2 n_features=57 n_test=7998 n_train=26991 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:17:38 [info     ] Fold 学習完了                      elapsed_sec=3.6 ensemble=True ensemble_include_xgboost=True fold_id=2
+2026-05-27 18:17:38 [info     ] Fold 完了                        elapsed_sec=8.0 fold_id=2 fold_seq=3 fold_total=5 logloss_cal=0.2466 logloss_raw=0.2405 n_test=7998 n_train=26991 progress_ratio=60.0% test='2024-09-08 00:00:00~2024-11-10 00:00:00' train='2024-01-06 00:00:00~2024-09-07 00:00:00'
+2026-05-27 18:17:38 [info     ] Fold 開始                        fold_id=3 fold_seq=4 fold_total=5 progress_ratio=80.0% test_end='2025-01-25 00:00:00' test_start='2024-11-16 00:00:00' train_end='2024-11-10 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:17:39 [info     ] Fold 学習開始                      calibration=platt fold_id=3 n_features=57 n_test=8954 n_train=33794 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:17:54 [info     ] Fold 学習完了                      elapsed_sec=12.0 ensemble=True ensemble_include_xgboost=True fold_id=3
+2026-05-27 18:17:55 [info     ] Fold 完了                        elapsed_sec=16.1 fold_id=3 fold_seq=4 fold_total=5 logloss_cal=0.2222 logloss_raw=0.2159 n_test=8954 n_train=33794 progress_ratio=80.0% test='2024-11-16 00:00:00~2025-01-25 00:00:00' train='2024-01-06 00:00:00~2024-11-10 00:00:00'
+2026-05-27 18:17:55 [info     ] Fold 開始                        fold_id=4 fold_seq=5 fold_total=5 progress_ratio=100.0% test_end='2025-03-30 00:00:00' test_start='2025-01-26 00:00:00' train_end='2025-01-25 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:17:55 [info     ] Fold 学習開始                      calibration=platt fold_id=4 n_features=57 n_test=9294 n_train=40400 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:18:03 [info     ] Fold 学習完了                      elapsed_sec=6.5 ensemble=True ensemble_include_xgboost=True fold_id=4
+2026-05-27 18:18:04 [info     ] Fold 完了                        elapsed_sec=9.6 fold_id=4 fold_seq=5 fold_total=5 logloss_cal=0.2298 logloss_raw=0.2229 n_test=9294 n_train=40400 progress_ratio=100.0% test='2025-01-26 00:00:00~2025-03-30 00:00:00' train='2024-01-06 00:00:00~2025-01-25 00:00:00'
+2026-05-27 18:18:04 [info     ] Walk-Forward 完了                mean_logloss_calibrated=0.2364 mean_logloss_raw=0.2313 n_folds=5 total_predictions=45083
+2026-05-27 18:18:04 [warning  ] ranking補助と CatBoost アンサンブル併用時は推論用アーティファクトを保存しない ranking_aux_mode=blend
+2026-05-27 18:18:04 [info     ] 再学習段 R1 実行ディレクトリ確定 (T3-3)      phase=R1 predictions_csv=/home/aoki/projects/vanguard/artifacts/backtest/layer1_pure_P10_prev_loss_position_only_smoke_P10_prev_loss_position_20260527/20260527-181051/predictions.csv run_dir=/home/aoki/projects/vanguard/artifacts/backtest/layer1_pure_P10_prev_loss_position_only_smoke_P10_prev_loss_position_20260527/20260527-181051
+2026-05-27 18:18:12 [info     ] 利益見積もりラン完了                     decision=FAIL run_dir=artifacts/backtest/layer1_pure_P10_prev_loss_position_only_smoke_P10_prev_loss_position_20260527/20260527-181051
+=== END position 2026-05-27T18:18:12+09:00 ===
+=== START analysis:p10-prev-loss-track-bias-smoke 2026-05-27T18:18:12+09:00 ===
+2026-05-27 18:18:14 [info     ] 再学習段 R1 入出力パス (T3-3)           config_path=/home/aoki/projects/vanguard/configs/backtest/layer1_pure_P10_prev_loss_track_bias_only_20260527.toml output_root=/home/aoki/projects/vanguard/artifacts/backtest phase=R1 run_name=layer1_pure_P10_prev_loss_track_bias_only_smoke_P10_prev_loss_track_bias_20260527 test_end=2025-03-31
+2026-05-27 18:18:14 [info     ] 利益見積もりラン開始                     mode=odds_time_series_dependent run_name=layer1_pure_P10_prev_loss_track_bias_only_smoke_P10_prev_loss_track_bias_20260527
+2026-05-27 18:18:14 [info     ] バックテスト用 DataFrame の構築を開始
+2026-05-27 18:18:14 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:18:15 [debug    ] DB 接続を閉じた
+2026-05-27 18:18:15 [info     ] 出走馬データをロード                     end_date=2025-03-31 races=4318 rows=59133 start_date=2024-01-01
+2026-05-27 18:18:15 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:18:17 [debug    ] DB 接続を閉じた
+2026-05-27 18:18:17 [info     ] 払戻データをロード                      place=273639 win=91302
+2026-05-27 18:18:17 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:20:57 [debug    ] DB 接続を閉じた
+2026-05-27 18:20:57 [info     ] 出走時点統計をロード                     end_date=2025-03-31 rows=59133 start_date=2024-01-01
+2026-05-27 18:20:57 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:22:48 [debug    ] DB 接続を閉じた
+2026-05-27 18:22:48 [info     ] 前走データをロード                      rows=53097
+2026-05-27 18:23:08 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:24:32 [debug    ] DB 接続を閉じた
+2026-05-27 18:24:32 [info     ] 条件マッチ拡張統計をロード                  end_date=2025-03-31 rows=59133 start_date=2024-01-01
+2026-05-27 18:24:32 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:24:34 [debug    ] DB 接続を閉じた
+2026-05-27 18:24:34 [info     ] 血統コードをロード                      end_date=2025-03-31 rows=59133 start_date=2024-01-01
+2026-05-27 18:24:44 [info     ] 複数走トレンド特徴量を計算                  rows=53097
+2026-05-27 18:24:45 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:24:45 [debug    ] DB 接続を閉じた
+2026-05-27 18:24:45 [info     ] コース情報をロード                      rows=117
+2026-05-27 18:24:45 [info     ] バックテスト用 DataFrame 構築完了         columns=131 races=4318 rows=59133
+2026-05-27 18:24:46 [info     ] 特徴量生成完了                        n_features=89 n_rows=59133 null_rate=3.5%
+2026-05-27 18:24:46 [info     ] Walk-Forward 開始                calibration=platt ensemble=True ensemble_catboost_share_of_secondary=0.5 ensemble_diverse_meta_c=None ensemble_diverse_models=None ensemble_diverse_oof_inner_splits=None ensemble_diverse_ridge_c=None ensemble_diverse_stacking=False ensemble_include_xgboost=True ensemble_lgbm_weight=0.85 ensemble_mode=blend ensemble_oof_stacking=False ensemble_oof_stacking_inner_splits=None fold_size=21 n_dates=134 n_static=55 n_te=2 ranking_aux_mode=blend ranking_aux_weight=0.153125 stage1_classifier=lightgbm target=target_win
+2026-05-27 18:24:46 [info     ] Fold 開始                        fold_id=0 fold_seq=1 fold_total=5 progress_ratio=20.0% test_end='2024-06-23 00:00:00' test_start='2024-04-14 00:00:00' train_end='2024-04-13 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:24:47 [info     ] Fold 学習開始                      calibration=platt fold_id=0 n_features=57 n_test=9734 n_train=11349 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:24:53 [info     ] Fold 学習完了                      elapsed_sec=3.2 ensemble=True ensemble_include_xgboost=True fold_id=0
+2026-05-27 18:24:54 [info     ] Fold 完了                        elapsed_sec=7.6 fold_id=0 fold_seq=1 fold_total=5 logloss_cal=0.2362 logloss_raw=0.2352 n_test=9734 n_train=11349 progress_ratio=20.0% test='2024-04-14 00:00:00~2024-06-23 00:00:00' train='2024-01-06 00:00:00~2024-04-13 00:00:00'
+2026-05-27 18:24:54 [info     ] Fold 開始                        fold_id=1 fold_seq=2 fold_total=5 progress_ratio=40.0% test_end='2024-09-07 00:00:00' test_start='2024-06-29 00:00:00' train_end='2024-06-23 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:24:54 [info     ] Fold 学習開始                      calibration=platt fold_id=1 n_features=57 n_test=9103 n_train=19512 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:24:59 [info     ] Fold 学習完了                      elapsed_sec=3.6 ensemble=True ensemble_include_xgboost=True fold_id=1
+2026-05-27 18:25:00 [info     ] Fold 完了                        elapsed_sec=6.1 fold_id=1 fold_seq=2 fold_total=5 logloss_cal=0.2468 logloss_raw=0.2406 n_test=9103 n_train=19512 progress_ratio=40.0% test='2024-06-29 00:00:00~2024-09-07 00:00:00' train='2024-01-06 00:00:00~2024-06-23 00:00:00'
+2026-05-27 18:25:00 [info     ] Fold 開始                        fold_id=2 fold_seq=3 fold_total=5 progress_ratio=60.0% test_end='2024-11-10 00:00:00' test_start='2024-09-08 00:00:00' train_end='2024-09-07 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:25:00 [info     ] Fold 学習開始                      calibration=platt fold_id=2 n_features=57 n_test=7998 n_train=26991 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:25:09 [info     ] Fold 学習完了                      elapsed_sec=5.6 ensemble=True ensemble_include_xgboost=True fold_id=2
+2026-05-27 18:25:10 [info     ] Fold 完了                        elapsed_sec=10.2 fold_id=2 fold_seq=3 fold_total=5 logloss_cal=0.2460 logloss_raw=0.2400 n_test=7998 n_train=26991 progress_ratio=60.0% test='2024-09-08 00:00:00~2024-11-10 00:00:00' train='2024-01-06 00:00:00~2024-09-07 00:00:00'
+2026-05-27 18:25:10 [info     ] Fold 開始                        fold_id=3 fold_seq=4 fold_total=5 progress_ratio=80.0% test_end='2025-01-25 00:00:00' test_start='2024-11-16 00:00:00' train_end='2024-11-10 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:25:11 [info     ] Fold 学習開始                      calibration=platt fold_id=3 n_features=57 n_test=8954 n_train=33794 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:25:19 [info     ] Fold 学習完了                      elapsed_sec=4.8 ensemble=True ensemble_include_xgboost=True fold_id=3
+2026-05-27 18:25:20 [info     ] Fold 完了                        elapsed_sec=9.3 fold_id=3 fold_seq=4 fold_total=5 logloss_cal=0.2220 logloss_raw=0.2158 n_test=8954 n_train=33794 progress_ratio=80.0% test='2024-11-16 00:00:00~2025-01-25 00:00:00' train='2024-01-06 00:00:00~2024-11-10 00:00:00'
+2026-05-27 18:25:20 [info     ] Fold 開始                        fold_id=4 fold_seq=5 fold_total=5 progress_ratio=100.0% test_end='2025-03-30 00:00:00' test_start='2025-01-26 00:00:00' train_end='2025-01-25 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:25:20 [info     ] Fold 学習開始                      calibration=platt fold_id=4 n_features=57 n_test=9294 n_train=40400 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:25:32 [info     ] Fold 学習完了                      elapsed_sec=8.9 ensemble=True ensemble_include_xgboost=True fold_id=4
+2026-05-27 18:25:34 [info     ] Fold 完了                        elapsed_sec=14.0 fold_id=4 fold_seq=5 fold_total=5 logloss_cal=0.2298 logloss_raw=0.2230 n_test=9294 n_train=40400 progress_ratio=100.0% test='2025-01-26 00:00:00~2025-03-30 00:00:00' train='2024-01-06 00:00:00~2025-01-25 00:00:00'
+2026-05-27 18:25:34 [info     ] Walk-Forward 完了                mean_logloss_calibrated=0.2362 mean_logloss_raw=0.2309 n_folds=5 total_predictions=45083
+2026-05-27 18:25:34 [warning  ] ranking補助と CatBoost アンサンブル併用時は推論用アーティファクトを保存しない ranking_aux_mode=blend
+2026-05-27 18:25:34 [info     ] 再学習段 R1 実行ディレクトリ確定 (T3-3)      phase=R1 predictions_csv=/home/aoki/projects/vanguard/artifacts/backtest/layer1_pure_P10_prev_loss_track_bias_only_smoke_P10_prev_loss_track_bias_20260527/20260527-181814/predictions.csv run_dir=/home/aoki/projects/vanguard/artifacts/backtest/layer1_pure_P10_prev_loss_track_bias_only_smoke_P10_prev_loss_track_bias_20260527/20260527-181814
+2026-05-27 18:25:42 [info     ] 利益見積もりラン完了                     decision=FAIL run_dir=artifacts/backtest/layer1_pure_P10_prev_loss_track_bias_only_smoke_P10_prev_loss_track_bias_20260527/20260527-181814
+=== END track-bias 2026-05-27T18:25:42+09:00 ===
+=== START analysis:p10-prev-loss-condition-smoke 2026-05-27T18:25:42+09:00 ===
+2026-05-27 18:25:44 [info     ] 再学習段 R1 入出力パス (T3-3)           config_path=/home/aoki/projects/vanguard/configs/backtest/layer1_pure_P10_prev_loss_condition_only_20260527.toml output_root=/home/aoki/projects/vanguard/artifacts/backtest phase=R1 run_name=layer1_pure_P10_prev_loss_condition_only_smoke_P10_prev_loss_condition_20260527 test_end=2025-03-31
+2026-05-27 18:25:44 [info     ] 利益見積もりラン開始                     mode=odds_time_series_dependent run_name=layer1_pure_P10_prev_loss_condition_only_smoke_P10_prev_loss_condition_20260527
+2026-05-27 18:25:44 [info     ] バックテスト用 DataFrame の構築を開始
+2026-05-27 18:25:44 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:25:46 [debug    ] DB 接続を閉じた
+2026-05-27 18:25:46 [info     ] 出走馬データをロード                     end_date=2025-03-31 races=4318 rows=59133 start_date=2024-01-01
+2026-05-27 18:25:46 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:25:47 [debug    ] DB 接続を閉じた
+2026-05-27 18:25:47 [info     ] 払戻データをロード                      place=273639 win=91302
+2026-05-27 18:25:47 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:28:24 [debug    ] DB 接続を閉じた
+2026-05-27 18:28:24 [info     ] 出走時点統計をロード                     end_date=2025-03-31 rows=59133 start_date=2024-01-01
+2026-05-27 18:28:24 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:30:24 [debug    ] DB 接続を閉じた
+2026-05-27 18:30:24 [info     ] 前走データをロード                      rows=53097
+2026-05-27 18:30:45 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:31:57 [debug    ] DB 接続を閉じた
+2026-05-27 18:31:57 [info     ] 条件マッチ拡張統計をロード                  end_date=2025-03-31 rows=59133 start_date=2024-01-01
+2026-05-27 18:31:57 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:31:58 [debug    ] DB 接続を閉じた
+2026-05-27 18:31:58 [info     ] 血統コードをロード                      end_date=2025-03-31 rows=59133 start_date=2024-01-01
+2026-05-27 18:32:09 [info     ] 複数走トレンド特徴量を計算                  rows=53097
+2026-05-27 18:32:09 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:32:09 [debug    ] DB 接続を閉じた
+2026-05-27 18:32:09 [info     ] コース情報をロード                      rows=117
+2026-05-27 18:32:09 [info     ] バックテスト用 DataFrame 構築完了         columns=131 races=4318 rows=59133
+2026-05-27 18:32:11 [info     ] 特徴量生成完了                        n_features=89 n_rows=59133 null_rate=3.5%
+2026-05-27 18:32:11 [info     ] Walk-Forward 開始                calibration=platt ensemble=True ensemble_catboost_share_of_secondary=0.5 ensemble_diverse_meta_c=None ensemble_diverse_models=None ensemble_diverse_oof_inner_splits=None ensemble_diverse_ridge_c=None ensemble_diverse_stacking=False ensemble_include_xgboost=True ensemble_lgbm_weight=0.85 ensemble_mode=blend ensemble_oof_stacking=False ensemble_oof_stacking_inner_splits=None fold_size=21 n_dates=134 n_static=55 n_te=2 ranking_aux_mode=blend ranking_aux_weight=0.153125 stage1_classifier=lightgbm target=target_win
+2026-05-27 18:32:11 [info     ] Fold 開始                        fold_id=0 fold_seq=1 fold_total=5 progress_ratio=20.0% test_end='2024-06-23 00:00:00' test_start='2024-04-14 00:00:00' train_end='2024-04-13 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:32:11 [info     ] Fold 学習開始                      calibration=platt fold_id=0 n_features=57 n_test=9734 n_train=11349 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:32:16 [info     ] Fold 学習完了                      elapsed_sec=3.6 ensemble=True ensemble_include_xgboost=True fold_id=0
+2026-05-27 18:32:17 [info     ] Fold 完了                        elapsed_sec=5.6 fold_id=0 fold_seq=1 fold_total=5 logloss_cal=0.2364 logloss_raw=0.2354 n_test=9734 n_train=11349 progress_ratio=20.0% test='2024-04-14 00:00:00~2024-06-23 00:00:00' train='2024-01-06 00:00:00~2024-04-13 00:00:00'
+2026-05-27 18:32:17 [info     ] Fold 開始                        fold_id=1 fold_seq=2 fold_total=5 progress_ratio=40.0% test_end='2024-09-07 00:00:00' test_start='2024-06-29 00:00:00' train_end='2024-06-23 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:32:17 [info     ] Fold 学習開始                      calibration=platt fold_id=1 n_features=57 n_test=9103 n_train=19512 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:32:20 [info     ] Fold 学習完了                      elapsed_sec=2.5 ensemble=True ensemble_include_xgboost=True fold_id=1
+2026-05-27 18:32:21 [info     ] Fold 完了                        elapsed_sec=4.4 fold_id=1 fold_seq=2 fold_total=5 logloss_cal=0.2469 logloss_raw=0.2407 n_test=9103 n_train=19512 progress_ratio=40.0% test='2024-06-29 00:00:00~2024-09-07 00:00:00' train='2024-01-06 00:00:00~2024-06-23 00:00:00'
+2026-05-27 18:32:21 [info     ] Fold 開始                        fold_id=2 fold_seq=3 fold_total=5 progress_ratio=60.0% test_end='2024-11-10 00:00:00' test_start='2024-09-08 00:00:00' train_end='2024-09-07 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:32:21 [info     ] Fold 学習開始                      calibration=platt fold_id=2 n_features=57 n_test=7998 n_train=26991 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:32:28 [info     ] Fold 学習完了                      elapsed_sec=5.2 ensemble=True ensemble_include_xgboost=True fold_id=2
+2026-05-27 18:32:28 [info     ] Fold 完了                        elapsed_sec=7.4 fold_id=2 fold_seq=3 fold_total=5 logloss_cal=0.2460 logloss_raw=0.2403 n_test=7998 n_train=26991 progress_ratio=60.0% test='2024-09-08 00:00:00~2024-11-10 00:00:00' train='2024-01-06 00:00:00~2024-09-07 00:00:00'
+2026-05-27 18:32:28 [info     ] Fold 開始                        fold_id=3 fold_seq=4 fold_total=5 progress_ratio=80.0% test_end='2025-01-25 00:00:00' test_start='2024-11-16 00:00:00' train_end='2024-11-10 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:32:29 [info     ] Fold 学習開始                      calibration=platt fold_id=3 n_features=57 n_test=8954 n_train=33794 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:33:10 [info     ] Fold 学習完了                      elapsed_sec=40.0 ensemble=True ensemble_include_xgboost=True fold_id=3
+2026-05-27 18:33:11 [info     ] Fold 完了                        elapsed_sec=43.0 fold_id=3 fold_seq=4 fold_total=5 logloss_cal=0.2220 logloss_raw=0.2158 n_test=8954 n_train=33794 progress_ratio=80.0% test='2024-11-16 00:00:00~2025-01-25 00:00:00' train='2024-01-06 00:00:00~2024-11-10 00:00:00'
+2026-05-27 18:33:11 [info     ] Fold 開始                        fold_id=4 fold_seq=5 fold_total=5 progress_ratio=100.0% test_end='2025-03-30 00:00:00' test_start='2025-01-26 00:00:00' train_end='2025-01-25 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:33:12 [info     ] Fold 学習開始                      calibration=platt fold_id=4 n_features=57 n_test=9294 n_train=40400 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:35:08 [info     ] Fold 学習完了                      elapsed_sec=71.3 ensemble=True ensemble_include_xgboost=True fold_id=4
+2026-05-27 18:35:09 [info     ] Fold 完了                        elapsed_sec=117.8 fold_id=4 fold_seq=5 fold_total=5 logloss_cal=0.2295 logloss_raw=0.2227 n_test=9294 n_train=40400 progress_ratio=100.0% test='2025-01-26 00:00:00~2025-03-30 00:00:00' train='2024-01-06 00:00:00~2025-01-25 00:00:00'
+2026-05-27 18:35:09 [info     ] Walk-Forward 完了                mean_logloss_calibrated=0.2362 mean_logloss_raw=0.2310 n_folds=5 total_predictions=45083
+2026-05-27 18:35:09 [warning  ] ranking補助と CatBoost アンサンブル併用時は推論用アーティファクトを保存しない ranking_aux_mode=blend
+2026-05-27 18:35:10 [info     ] 再学習段 R1 実行ディレクトリ確定 (T3-3)      phase=R1 predictions_csv=/home/aoki/projects/vanguard/artifacts/backtest/layer1_pure_P10_prev_loss_condition_only_smoke_P10_prev_loss_condition_20260527/20260527-182544/predictions.csv run_dir=/home/aoki/projects/vanguard/artifacts/backtest/layer1_pure_P10_prev_loss_condition_only_smoke_P10_prev_loss_condition_20260527/20260527-182544
+2026-05-27 18:35:17 [info     ] 利益見積もりラン完了                     decision=FAIL run_dir=artifacts/backtest/layer1_pure_P10_prev_loss_condition_only_smoke_P10_prev_loss_condition_20260527/20260527-182544
+=== END condition 2026-05-27T18:35:18+09:00 ===
+=== START analysis:p10-prev-loss-counts-smoke 2026-05-27T18:35:18+09:00 ===
+2026-05-27 18:35:20 [info     ] 再学習段 R1 入出力パス (T3-3)           config_path=/home/aoki/projects/vanguard/configs/backtest/layer1_pure_P10_prev_loss_counts_only_20260527.toml output_root=/home/aoki/projects/vanguard/artifacts/backtest phase=R1 run_name=layer1_pure_P10_prev_loss_counts_only_smoke_P10_prev_loss_counts_20260527 test_end=2025-03-31
+2026-05-27 18:35:20 [info     ] 利益見積もりラン開始                     mode=odds_time_series_dependent run_name=layer1_pure_P10_prev_loss_counts_only_smoke_P10_prev_loss_counts_20260527
+2026-05-27 18:35:20 [info     ] バックテスト用 DataFrame の構築を開始
+2026-05-27 18:35:20 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:35:21 [debug    ] DB 接続を閉じた
+2026-05-27 18:35:21 [info     ] 出走馬データをロード                     end_date=2025-03-31 races=4318 rows=59133 start_date=2024-01-01
+2026-05-27 18:35:21 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:35:23 [debug    ] DB 接続を閉じた
+2026-05-27 18:35:23 [info     ] 払戻データをロード                      place=273639 win=91302
+2026-05-27 18:35:23 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:38:00 [debug    ] DB 接続を閉じた
+2026-05-27 18:38:00 [info     ] 出走時点統計をロード                     end_date=2025-03-31 rows=59133 start_date=2024-01-01
+2026-05-27 18:38:00 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:40:10 [debug    ] DB 接続を閉じた
+2026-05-27 18:40:10 [info     ] 前走データをロード                      rows=53097
+2026-05-27 18:40:31 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:41:44 [debug    ] DB 接続を閉じた
+2026-05-27 18:41:44 [info     ] 条件マッチ拡張統計をロード                  end_date=2025-03-31 rows=59133 start_date=2024-01-01
+2026-05-27 18:41:44 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:41:46 [debug    ] DB 接続を閉じた
+2026-05-27 18:41:46 [info     ] 血統コードをロード                      end_date=2025-03-31 rows=59133 start_date=2024-01-01
+2026-05-27 18:41:57 [info     ] 複数走トレンド特徴量を計算                  rows=53097
+2026-05-27 18:41:57 [debug    ] DB 接続を確立                       dbname=jvstable_db host=192.168.1.10
+2026-05-27 18:41:57 [debug    ] DB 接続を閉じた
+2026-05-27 18:41:57 [info     ] コース情報をロード                      rows=117
+2026-05-27 18:41:57 [info     ] バックテスト用 DataFrame 構築完了         columns=131 races=4318 rows=59133
+2026-05-27 18:41:59 [info     ] 特徴量生成完了                        n_features=89 n_rows=59133 null_rate=3.5%
+2026-05-27 18:41:59 [info     ] Walk-Forward 開始                calibration=platt ensemble=True ensemble_catboost_share_of_secondary=0.5 ensemble_diverse_meta_c=None ensemble_diverse_models=None ensemble_diverse_oof_inner_splits=None ensemble_diverse_ridge_c=None ensemble_diverse_stacking=False ensemble_include_xgboost=True ensemble_lgbm_weight=0.85 ensemble_mode=blend ensemble_oof_stacking=False ensemble_oof_stacking_inner_splits=None fold_size=21 n_dates=134 n_static=57 n_te=2 ranking_aux_mode=blend ranking_aux_weight=0.153125 stage1_classifier=lightgbm target=target_win
+2026-05-27 18:41:59 [info     ] Fold 開始                        fold_id=0 fold_seq=1 fold_total=5 progress_ratio=20.0% test_end='2024-06-23 00:00:00' test_start='2024-04-14 00:00:00' train_end='2024-04-13 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:41:59 [info     ] Fold 学習開始                      calibration=platt fold_id=0 n_features=59 n_test=9734 n_train=11349 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:42:30 [info     ] Fold 学習完了                      elapsed_sec=26.6 ensemble=True ensemble_include_xgboost=True fold_id=0
+2026-05-27 18:42:31 [info     ] Fold 完了                        elapsed_sec=31.8 fold_id=0 fold_seq=1 fold_total=5 logloss_cal=0.2359 logloss_raw=0.2349 n_test=9734 n_train=11349 progress_ratio=20.0% test='2024-04-14 00:00:00~2024-06-23 00:00:00' train='2024-01-06 00:00:00~2024-04-13 00:00:00'
+2026-05-27 18:42:31 [info     ] Fold 開始                        fold_id=1 fold_seq=2 fold_total=5 progress_ratio=40.0% test_end='2024-09-07 00:00:00' test_start='2024-06-29 00:00:00' train_end='2024-06-23 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:42:31 [info     ] Fold 学習開始                      calibration=platt fold_id=1 n_features=59 n_test=9103 n_train=19512 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:42:38 [info     ] Fold 学習完了                      elapsed_sec=4.3 ensemble=True ensemble_include_xgboost=True fold_id=1
+2026-05-27 18:42:39 [info     ] Fold 完了                        elapsed_sec=8.2 fold_id=1 fold_seq=2 fold_total=5 logloss_cal=0.2463 logloss_raw=0.2401 n_test=9103 n_train=19512 progress_ratio=40.0% test='2024-06-29 00:00:00~2024-09-07 00:00:00' train='2024-01-06 00:00:00~2024-06-23 00:00:00'
+2026-05-27 18:42:39 [info     ] Fold 開始                        fold_id=2 fold_seq=3 fold_total=5 progress_ratio=60.0% test_end='2024-11-10 00:00:00' test_start='2024-09-08 00:00:00' train_end='2024-09-07 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:42:39 [info     ] Fold 学習開始                      calibration=platt fold_id=2 n_features=59 n_test=7998 n_train=26991 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:42:48 [info     ] Fold 学習完了                      elapsed_sec=4.7 ensemble=True ensemble_include_xgboost=True fold_id=2
+2026-05-27 18:42:48 [info     ] Fold 完了                        elapsed_sec=9.6 fold_id=2 fold_seq=3 fold_total=5 logloss_cal=0.2466 logloss_raw=0.2401 n_test=7998 n_train=26991 progress_ratio=60.0% test='2024-09-08 00:00:00~2024-11-10 00:00:00' train='2024-01-06 00:00:00~2024-09-07 00:00:00'
+2026-05-27 18:42:48 [info     ] Fold 開始                        fold_id=3 fold_seq=4 fold_total=5 progress_ratio=80.0% test_end='2025-01-25 00:00:00' test_start='2024-11-16 00:00:00' train_end='2024-11-10 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:42:49 [info     ] Fold 学習開始                      calibration=platt fold_id=3 n_features=59 n_test=8954 n_train=33794 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:42:57 [info     ] Fold 学習完了                      elapsed_sec=4.7 ensemble=True ensemble_include_xgboost=True fold_id=3
+2026-05-27 18:42:58 [info     ] Fold 完了                        elapsed_sec=9.2 fold_id=3 fold_seq=4 fold_total=5 logloss_cal=0.2212 logloss_raw=0.2152 n_test=8954 n_train=33794 progress_ratio=80.0% test='2024-11-16 00:00:00~2025-01-25 00:00:00' train='2024-01-06 00:00:00~2024-11-10 00:00:00'
+2026-05-27 18:42:58 [info     ] Fold 開始                        fold_id=4 fold_seq=5 fold_total=5 progress_ratio=100.0% test_end='2025-03-30 00:00:00' test_start='2025-01-26 00:00:00' train_end='2025-01-25 00:00:00' train_start='2024-01-06 00:00:00'
+2026-05-27 18:42:58 [info     ] Fold 学習開始                      calibration=platt fold_id=4 n_features=59 n_test=9294 n_train=40400 roi_proxy_weight_mode=none stage1_classifier=lightgbm
+2026-05-27 18:43:11 [info     ] Fold 学習完了                      elapsed_sec=7.3 ensemble=True ensemble_include_xgboost=True fold_id=4
+2026-05-27 18:43:12 [info     ] Fold 完了                        elapsed_sec=14.4 fold_id=4 fold_seq=5 fold_total=5 logloss_cal=0.2293 logloss_raw=0.2228 n_test=9294 n_train=40400 progress_ratio=100.0% test='2025-01-26 00:00:00~2025-03-30 00:00:00' train='2024-01-06 00:00:00~2025-01-25 00:00:00'
+2026-05-27 18:43:12 [info     ] Walk-Forward 完了                mean_logloss_calibrated=0.2359 mean_logloss_raw=0.2306 n_folds=5 total_predictions=45083
+2026-05-27 18:43:12 [warning  ] ranking補助と CatBoost アンサンブル併用時は推論用アーティファクトを保存しない ranking_aux_mode=blend
+2026-05-27 18:43:12 [info     ] 再学習段 R1 実行ディレクトリ確定 (T3-3)      phase=R1 predictions_csv=/home/aoki/projects/vanguard/artifacts/backtest/layer1_pure_P10_prev_loss_counts_only_smoke_P10_prev_loss_counts_20260527/20260527-183520/predictions.csv run_dir=/home/aoki/projects/vanguard/artifacts/backtest/layer1_pure_P10_prev_loss_counts_only_smoke_P10_prev_loss_counts_20260527/20260527-183520
+2026-05-27 18:43:20 [info     ] 利益見積もりラン完了                     decision=FAIL run_dir=artifacts/backtest/layer1_pure_P10_prev_loss_counts_only_smoke_P10_prev_loss_counts_20260527/20260527-183520
+=== END counts 2026-05-27T18:43:20+09:00 ===
+=== BATCH DONE 2026-05-27T18:43:20+09:00 ===
