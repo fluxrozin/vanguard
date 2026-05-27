@@ -66,7 +66,7 @@ w10 診断: `style_pred` 分布 — 差し 264 / 追込 246 / 逃げ 156（666 r
 
 - [ ] READ 01 閾値感度（HIGH 0.40 / 0.35）ablation
 - [ ] READ 02 閾値感度（controller 0.70 / SUPER_SLOW 0.25）
-- [ ] P5 Stage 2 Shadow 時に Decision scorer へ delta 合成配線
+- [x] P5 Stage 2 Shadow 計画 + FNR 層 B — [stage2 sweep](./doctrine_integration_P5_stage2_shadow_sweep_20260527.md)（portfolio replay・Decision scorer delta 合成は未）
 
 ## 参照
 

@@ -35,12 +35,12 @@ run_dir: `artifacts/backtest/layer1_pure_P8_body_weight_z_3runs_only_smoke_P8_bo
 ## 解釈
 
 - パイプライン配線（前走ロード → stats → merge → Layer1 学習）は健全である。
-- Gate 3 正式の **P8 Phase A–D 全完了** は未達（残り 9 特徴量・ablation・Decision 列は別 Phase）。
+- Phase 8.A **完了**・Phase 8.B **完了**（v–vii）。残り Phase C–D（viii・x・`odds_flow_signed`）。
 
 ## 未完了
 
-- [ ] P8 Phase B–D（v・vi・vii 等）
-- [ ] P3 Prod GO 後の着手判定 [x]（checklist §2）
+- [x] P8 Phase 8.B（v–vii）— [distance](./doctrine_integration_P8_distance_change_signed_20260527.md) / [style](./doctrine_integration_P8_style_consistency_20260527.md) / [rest](./doctrine_integration_P8_rest_pattern_20260527.md)
+- [ ] P8 Phase C–D（viii・x・`odds_flow_signed`）
 - [ ] `odds_flow_signed` Decision 列（Phase D）
 
 ## 参照

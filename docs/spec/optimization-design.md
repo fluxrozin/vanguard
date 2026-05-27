@@ -509,6 +509,7 @@ bankroll 更新: `operations-guide.md` §4.3.1。本番 TOML: `configs/portfolio
 
 - `joint_distribution_mode: "independent" | "plackett_luce"`（採用時のみ本番 TOML 反映）
 - 計算時間 ≤ 現行 × 1.3。MC サンプル `plackett_luce_mc_samples`（1000–5000）
+- **2026-05-27 層 B ベンチ**: 現実装は **178×** で制約 **FAIL** — [benchmark](../analysis/evidence/doctrine_integration_P14_pl_shadow_benchmark_20260527.md)。検証: `uv run task analysis:p14-pl-shadow-benchmark`
 
 ### 10.6 4 層スタック × コード参照（Vol.VI 付録 A）
 

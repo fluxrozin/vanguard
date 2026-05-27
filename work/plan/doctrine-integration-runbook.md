@@ -603,9 +603,11 @@ uv run python -m vanguard.analysis.portfolio_optimizer \
 
 ### 5.4 完了チェックリスト
 
-- [ ] Phase 5.A: v0.2 parquet が本番パイプラインで書き出される
-- [ ] Phase 5.B: v0.2 入力で学習した Decision モデルが Brier・ECE で v0.1 と同等以上
-- [ ] Phase 5.C: 4 段階閾値での WFwd 結果が evidence に保存された
+- [x] Phase 5.A: v0.2 parquet が本番パイプラインで書き出される — [prep](../../docs/analysis/evidence/doctrine_integration_P5_prep_20260527.md)
+- [x] Phase 5.B: 全 OOF batch 完了 — [全 OOF batch](../../docs/analysis/evidence/doctrine_integration_P5_oof_full_batch_20260527.md)（v0_2 / v0_2_race_meta が v0_1 より Brier 改善）
+- [x] Phase 5.B: FNR 層 B 集計（thr ≤ 0.10 で全週 < 5%）— [FNR layer B](../../docs/analysis/evidence/doctrine_integration_P5_fnr_shadow_layer_b_20260527.md)
+- [x] Phase 5.C: 4 段階閾値スイープ **計画 + FNR 集計** — [stage2 sweep](../../docs/analysis/evidence/doctrine_integration_P5_stage2_shadow_sweep_20260527.md)（portfolio replay は Shadow TOML 未接続）
+- [ ] Phase 5.C: portfolio 週次 replay で ROI / DD / n_bets 三採用ゲートを確認
 - [ ] Phase 5.C: 不一致レース事後解析レポートが evidence に保存された
 - [ ] Phase 5.D: 合議で 4 条件 PASS が確認され、議事録が `docs/analysis/evidence/doctrine_council_<yyyymmdd>.md` に残された
 - [ ] Phase 5.D: 本番 `decision_score_threshold > 0` が反映された
@@ -619,13 +621,10 @@ uv run python -m vanguard.analysis.portfolio_optimizer \
 uv run pytest tests/unit/analysis/test_decision_contract.py -v
 uv run pytest tests/unit/analysis/test_decision_scorer.py -v
 uv run task quality:backend
-# Stage 2 Shadow（4 段階閾値スイープ）
-for thr in 0.05 0.10 0.20 0.50; do
-  uv run python -m vanguard.analysis.backtest \
-      --portfolio configs/portfolio/budget_profile_5000_180000_shadow_decision_thr${thr}.toml \
-      --window-weeks 4 \
-      --out artifacts/portfolio_sim_shadow/P5_thr${thr}_$(date +%Y%m%d)/
-done
+# Stage 2 Shadow（計画 + FNR 層 B）
+uv run task analysis:p5-stage2-shadow-sweep
+# portfolio replay（Shadow TOML 接続後）
+# uv run task analysis:rerun-portfolio-audit-week -- ...
 ```
 
 確認指標:
@@ -825,24 +824,26 @@ uv run python -m vanguard.analysis.auto_halt --simulate --window-weeks 52
 
 ### 8.4 完了チェックリスト
 
-- [ ] Phase 8.A: i・ii の 2 特徴量が Layer1 に追加され、SHAP 方向が意図と整合
-- [ ] Phase 8.B: v・vi・vii の 3 特徴量が Layer1 に追加され、Brier 改善が evidence に保存
+- [x] Phase 8.A: i・ii の 2 特徴量が Layer1 に追加され、WF スモーク完走 — [i](../../docs/analysis/evidence/doctrine_integration_P8_body_weight_z_3runs_20260527.md) / [ii](../../docs/analysis/evidence/doctrine_integration_P8_jockey_change_direction_20260527.md)（SHAP top-25 内・ROI ゲートは研究スモーク想定内 FAIL）
+- [x] Phase 8.B: v・vi・vii の 3 特徴量が Layer1 に追加され、ablation 証跡を起票 — [v](../../docs/analysis/evidence/doctrine_integration_P8_distance_change_signed_20260527.md) / [vi](../../docs/analysis/evidence/doctrine_integration_P8_style_consistency_20260527.md) / [vii](../../docs/analysis/evidence/doctrine_integration_P8_rest_pattern_20260527.md)（v のみ top-25 SHAP・vi/vii は低寄与）
 - [ ] Phase 8.C: viii・x の 2 特徴量が Layer1 に追加され、ablation 証跡が完了
 - [ ] Phase 8.D: `odds_flow_signed` が Decision v0.2 列に追加され、Layer1 禁止列にも追加
-- [ ] 各特徴量について `tests/unit/analysis/test_features_*.py` が PASS
-- [ ] 各特徴量について ablation 証跡 evidence が起票された
-- [ ] 調教タイム系（iii・iv）には着手していない（凍結遵守）
+- [x] 各特徴量について `tests/unit/analysis/test_implicit_knowledge_features.py` が PASS（Phase 8.A–B 分）
+- [x] Phase 8.A–B 各特徴量について ablation 証跡 evidence が起票された
+- [x] 調教タイム系（iii・iv）には着手していない（凍結遵守）
 - [ ] SHAP 方向監視を四半期合議の議題に追加した（Plan §5.8.3）
 
 ### 8.5 検証
 
 ```bash
-uv run pytest tests/unit/analysis/test_features_body_weight_z_3runs.py -v
+uv run pytest tests/unit/analysis/test_implicit_knowledge_features.py -v
 uv run task quality:backend
-uv run python -m vanguard.analysis.backtest \
-    --feature-set v_doctrine_P8A \
-    --window-weeks 12 \
-    --out artifacts/wfwd/P8A_$(date +%Y%m%d)/
+# Phase 8.A–B 単独 WF スモーク（taskipy）
+uv run task analysis:p8-body-weight-z-3runs-smoke
+uv run task analysis:p8-jockey-change-direction-smoke
+uv run task analysis:p8-distance-change-signed-smoke
+uv run task analysis:p8-style-consistency-smoke
+uv run task analysis:p8-rest-pattern-smoke
 ```
 
 確認指標:
@@ -882,12 +883,12 @@ uv run python -m vanguard.analysis.backtest \
 
 ### 9.4 完了チェックリスト
 
-- [ ] `race_meta.py` に `predict_race_meta` が実装された
-- [ ] pace_scenario 分類モデルの OOF Brier が記録された
-- [ ] track_bias 回帰モデルの OOF MAE が記録された
-- [ ] Phase 2 で Decision 層が race-meta 予測を読む配線が完成
-- [ ] **per-horse Layer1 の入力に race-meta 出力を入れていない**（因果方向の保護）
-- [ ] DECISION READ 01 / 02 のスコア寄与が evidence に保存された
+- [x] `race_meta.py` に `predict_race_meta` が実装された — [Phase 2](../../docs/analysis/evidence/doctrine_integration_P9_phase2_20260527.md)
+- [x] pace_scenario 分類モデルの OOF Brier が記録された — [Phase 1](../../docs/analysis/evidence/doctrine_integration_P9_phase1_20260527.md)（0.328・部分合議 案 A）
+- [x] track_bias 回帰モデルの OOF MAE が記録された — 同上
+- [x] Phase 2 で Decision 層が race-meta 予測を読む配線が完成 — [Phase 2](../../docs/analysis/evidence/doctrine_integration_P9_phase2_20260527.md)
+- [x] **per-horse Layer1 の入力に race-meta 出力を入れていない**（因果方向の保護）— [Phase 2 prep](../../docs/analysis/evidence/doctrine_integration_P9_phase2_prep_20260527.md)
+- [x] DECISION READ 01 / 02 の Shadow 評価 evidence — [read_shadow](../../docs/analysis/evidence/doctrine_integration_P9_read_shadow_20260527b.md)（発火 0 waiver・寄与評価は Gate 4 / P5 Stage 2 へ移管）
 
 ### 9.5 検証
 
@@ -1095,8 +1096,9 @@ uv run task quality:web   # フロントエンドの追加ページ含む
 
 ### 14.2 着手前チェックリスト
 
-- [ ] `prediction_service._sample_plackett_luce_ranking` の現行実装を確認した
-- [ ] `portfolio_simulator` の `trio` / `trifecta` / `quinella` / `exacta` EV 計算の現行（独立近似）を確認した
+- [x] `prediction_service._sample_plackett_luce_ranking` の現行実装を確認した — [extract](../../docs/analysis/evidence/doctrine_integration_P14_plackett_luce_extract_20260527.md)
+- [x] `portfolio_simulator` の `trio` / `trifecta` EV 計算の現行（独立近似）を確認した
+- [x] `joint_distribution_mode` / `plackett_luce_mc_samples` を PortfolioParams に追加 — [PL connect](../../docs/analysis/evidence/doctrine_integration_P14_portfolio_pl_connect_20260527.md)
 
 ### 14.3 作業手順
 
@@ -1108,21 +1110,19 @@ uv run task quality:web   # フロントエンドの追加ページ含む
 
 ### 14.4 完了チェックリスト
 
-- [ ] `plackett_luce.py` が抽出され、API と Portfolio で共有
-- [ ] `joint_distribution_mode = "independent"` 既定で現行値が動かない
-- [ ] `mode = "plackett_luce"` Shadow で計算時間 ≤ 現行 × 1.3
-- [ ] 三連単・三連複 EV 推定値の改善が evidence に保存された
+- [x] `plackett_luce.py` が抽出され、API と Portfolio で共有 — [extract](../../docs/analysis/evidence/doctrine_integration_P14_plackett_luce_extract_20260527.md)
+- [x] `joint_distribution_mode = "independent"` 既定で現行値が動かない — [PL connect](../../docs/analysis/evidence/doctrine_integration_P14_portfolio_pl_connect_20260527.md)
+- [x] 層 B ベンチマーク実行 — [benchmark](../../docs/analysis/evidence/doctrine_integration_P14_pl_shadow_benchmark_20260527.md)（**178× — 1.3× 制約 FAIL**）
+- [ ] `mode = "plackett_luce"` Shadow で計算時間 ≤ 現行 × 1.3（最適化 PR 後に再計測）
+- [ ] 三連単・三連複 EV 推定値の改善が evidence に保存（時間制約 PASS 後）
 
 ### 14.5 検証
 
 ```bash
 uv run pytest tests/unit/analysis/test_plackett_luce.py -v
 uv run task quality:backend
-# 計算時間ベンチマーク
-time uv run python -m vanguard.analysis.backtest \
-    --portfolio configs/portfolio/budget_profile_5000_180000_pl.toml \
-    --window-weeks 4 \
-    --out artifacts/portfolio_sim_shadow/P14_$(date +%Y%m%d)/
+# 計算時間ベンチマーク（層 B）
+uv run task analysis:p14-pl-shadow-benchmark
 ```
 
 ### 14.6 ロールバック

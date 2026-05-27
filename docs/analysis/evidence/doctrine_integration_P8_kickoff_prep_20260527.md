@@ -2,7 +2,7 @@
 
 ## 概要
 
-Gate 3 正式のブロッカーである **P8 暗黙知 10 特徴量**について、runbook §8 の着手前確認を完了し、**Phase 8.A（i・ii）からの実装着手条件**を整理した。コードは未着手（checklist §1 P8 ⚪ 維持）。
+Gate 3 正式のブロッカーである **P8 暗黙知 10 特徴量**について、runbook §8 の着手前確認を完了し、**Phase 8.A（i–ii）および Phase 8.B（v–vii）** の層 B 実装を完了した。
 
 ## 着手前確認（runbook §8.2）
 
@@ -12,25 +12,26 @@ Gate 3 正式のブロッカーである **P8 暗黙知 10 特徴量**につい�
 | `feature-selection-protocol.md` §6 ablation 要件    | ✅ 確認           |
 | 9 種 Layer1 可・`odds_flow_signed` は Decision のみ | ✅ Plan §5.8 照合 |
 
-## 依存と層 B で進められる範囲
+## 完了（2026-05-27 層 B バッチ）
 
-| 依存                     | 状態                    | 層 B で可能な作業                                         |
-| ------------------------ | ----------------------- | --------------------------------------------------------- |
-| P3 完了（v0.2 列）       | Merge GO 済・Prod GO 未 | `odds_flow_signed` 設計レビューのみ                       |
-| 1 特徴量ずつ Layer1 追加 | 未着手                  | Phase 8.A: `body_weight_z_3runs` 実装 + 単体テスト + WFwd |
+| Phase   | 特徴量                    | 状態 | 証跡                                                                                   |
+| ------- | ------------------------- | ---- | -------------------------------------------------------------------------------------- |
+| 8.A i   | `body_weight_z_3runs`     | ✅   | [evidence](./doctrine_integration_P8_body_weight_z_3runs_20260527.md)                  |
+| 8.A ii  | `jockey_change_direction` | ✅   | [evidence](./doctrine_integration_P8_jockey_change_direction_20260527.md)              |
+| 8.B v   | `distance_change_signed`  | ✅   | [evidence](./doctrine_integration_P8_distance_change_signed_20260527.md)               |
+| 8.B vi  | `style_consistency`       | ✅   | [evidence](./doctrine_integration_P8_style_consistency_20260527.md)（低 SHAP 寄与）    |
+| 8.B vii | `rest_pattern`            | ✅   | [evidence](./doctrine_integration_P8_rest_pattern_20260527.md)（`interval_days` 冗長） |
 
-## 推奨着手順（forward 不要）
+## 未完了
 
-1. `tests/unit/analysis/test_features_body_weight_z_3runs.py`（新規）+ `features.py` 関数追加
-2. WFwd 1 特徴量 ablation → `doctrine_integration_P8_body_weight_z_3runs_<date>.md`
-3. Phase 8.B（v・vi・vii）へ同サイクル
-
-## 着手判定
-
-- [ ] **P8 着手判定**（checklist §2）— **P3 Prod GO 後**に [x] へ更新する（現状は準備完了のみ）
-- Gate 3 正式: P8 Phase A–D 完了が必須のため、本準備だけでは Gate 3 不可
+| Phase | 内容                                                                 |
+| ----- | -------------------------------------------------------------------- |
+| 8.C   | viii `prev_time_delta`・x `form_peak_index`                          |
+| 8.D   | ix `odds_flow_signed`（Decision のみ・Layer1 禁止列追加）            |
+| Gate  | Phase C–D 完了 + P3 Prod GO 後の **P8 着手判定** [x]（checklist §2） |
 
 ## 参照
 
 - Plan §5.8 / runbook §8
 - [gate3 rehearsal](./doctrine_integration_gate3_rehearsal_20260527.md)
+- [checklist §2](../../../work/plan/doctrine-integration-checklist.md)

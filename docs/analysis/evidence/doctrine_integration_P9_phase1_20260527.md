@@ -66,12 +66,12 @@ uv run pytest tests/unit/analysis/test_race_meta.py tests/unit/analysis/test_rac
 uv run python scripts/train_race_meta.py --start 2024-01-01 --end 2025-12-31
 ```
 
-## 未了（Phase 2 前）
+## 未了（Phase 3 本番）
 
-- [ ] `predict_race_meta` への学習済みモデル接続
-- [ ] `banned_feature_columns.json` に race-meta prefix 追加
-- [ ] Decision 層 DECISION READ 01 / 02 配線
-- [ ] Brier 参考値 (< 0.20) への改善または Gate 3 合議での許容判定
+- [x] `predict_race_meta` への学習済みモデル接続 — [Phase 2](./doctrine_integration_P9_phase2_20260527.md)
+- [x] `banned_feature_columns.json` に race-meta prefix 追加 — [Phase 2 prep](./doctrine_integration_P9_phase2_prep_20260527.md)
+- [x] Decision 層 DECISION READ 01 / 02 配線 — [Phase 2](./doctrine_integration_P9_phase2_20260527.md)
+- [x] Brier 参考値 (< 0.20) — **2026-05-27 部分合議 案 A 可決**（0.328 記録・ハードゲート対象外）
 
 ## 設計契約
 

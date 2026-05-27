@@ -66,7 +66,7 @@ Brier は `realized_profit_units > 0` ラベル・同一 group*race_id 分割で
 
 - [ ] OOF 全件 v0.2 parquet + race-meta enrichment batch（profitability run + DB — 多時間）
 - [ ] `decision_train` に Brier 出力追加（metrics JSON へ）
-- [ ] P3 Prod GO 後 Stage 2 Shadow 4 段階閾値スイープ
+- [x] P3 Prod GO 後 Stage 2 Shadow 4 段階閾値スイープ — [stage2 sweep](./doctrine_integration_P5_stage2_shadow_sweep_20260527.md)（FNR 完了・portfolio replay 未）
 
 ## 完了（本バッチ 2026-05-27）
 

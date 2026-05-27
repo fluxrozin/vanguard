@@ -45,18 +45,19 @@ uv run python scripts/train_decision_lgbm.py \
 | `test_decision_dataset_v0_2.py` | **PASS**（4 tests）                                                                         |
 | w10 parquet 書き出し            | **PASS** — 666 rows × 25 cols                                                               |
 | v0_2 LightGBM hook              | **single_class**（週次 CSV に `win_payout` 教師なし — OOF 学習は profitability run 連結後） |
-| P3 Prod GO                      | **未達** — Stage 2 Shadow 本番配線は deferred                                               |
+| P3 Prod GO                      | **未達** — portfolio Shadow TOML 接続は deferred                                            |
 
 ## ブロッカー / 依存
 
-- **教師ラベル**: 週次 `predictions_meta_week.csv` は Shadow 評価用であり `win_payout` を含まない。Phase 5.B 本格学習は profitability OOF / 学習 run の predictions 連結が必要である。
-- **P3 Prod GO**: Gate 3 一部条件は P5 Phase 5.B 完了待ち（checklist §3.3）。
+- **portfolio replay**: Shadow TOML への `decision_score_threshold` 反映が未接続（[stage2 sweep](./doctrine_integration_P5_stage2_shadow_sweep_20260527.md)）
+- **P3 Prod GO**: 本番 `decision_score_threshold > 0` は Prod GO 後
 
 ## 次アクション
 
-- [ ] profitability run から v0.2 parquet バッチ書き出し（2023_2024 / 2024_2025）
-- [ ] v0.1 vs v0.2 OOF Brier 比較（Phase 5.B）
-- [ ] Stage 2 Shadow 4 段階閾値スイープ（P3 Prod GO 後）
+- [x] 全 OOF batch（57,186 行）— [全 OOF batch](./doctrine_integration_P5_oof_full_batch_20260527.md)
+- [x] FNR 層 B 集計（thr ≤ 0.10）— [FNR layer B](./doctrine_integration_P5_fnr_shadow_layer_b_20260527.md)
+- [x] Stage 2 Shadow 計画 + FNR — [stage2 sweep](./doctrine_integration_P5_stage2_shadow_sweep_20260527.md)
+- [ ] Shadow TOML + portfolio 週次 replay（P3 Prod GO 後）
 
 ## 参照
 

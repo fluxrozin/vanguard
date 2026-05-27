@@ -21,9 +21,10 @@ uv run pytest tests/unit/analysis/test_plackett_luce.py -q
 
 ## 未完了（本番 Shadow / Portfolio）
 
-- [ ] `portfolio_simulator` の `joint_distribution_mode="plackett_luce"`
-- [ ] Gate 4 前提の計算時間 ≤ 現行×1.3 計測
-- [ ] 三連単・三連複 EV 改善 evidence
+- [x] `portfolio_simulator` の `joint_distribution_mode="plackett_luce"` — [PL connect](./doctrine_integration_P14_portfolio_pl_connect_20260527.md)
+- [x] 層 B ベンチマーク計測 — [benchmark](./doctrine_integration_P14_pl_shadow_benchmark_20260527.md)（**178× — FAIL**）
+- [ ] 計算時間 ≤ 現行×1.3（最適化 PR 後）
+- [ ] 三連単・三連複 EV 改善 evidence（時間制約 PASS 後）
 
 ## checklist 連動
 
