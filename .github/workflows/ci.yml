@@ -31,6 +31,7 @@ jobs:
         uses: astral-sh/setup-uv@v8.1.0
         with:
           enable-cache: true
+          cache-suffix: backend-quality
 
       - name: Install backend dependencies
         run: uv sync --frozen --all-groups
@@ -89,6 +90,7 @@ jobs:
         uses: astral-sh/setup-uv@v8.1.0
         with:
           enable-cache: true
+          cache-suffix: api-schema-sync
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
