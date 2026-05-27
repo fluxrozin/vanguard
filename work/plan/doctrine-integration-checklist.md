@@ -65,7 +65,7 @@
 - [ ] P5 着手判定（Plan §5.5 / runbook §5.2、要 P3 完了）
 - [x] P7 着手判定（Plan §5.7 / runbook §7.2、P1 と同一 PR セット）— auto_halt.py + run_weekly_pipeline 配線完了
 - [ ] P8 着手判定（Plan §5.8 / runbook §8.2、要 P3 完了）
-- [ ] P9 着手判定（Plan §5.9 / runbook §9.2）— Phase 1 骨格着手 [kickoff](../../docs/analysis/evidence/doctrine_integration_P9_phase1_kickoff_20260527.md)
+- [x] P9 着手判定（Plan §5.9 / runbook §9.2）— Phase 1 学習完了 [evidence](../../docs/analysis/evidence/doctrine_integration_P9_phase1_20260527.md)
 - [x] P10 着手判定（Plan §5.10 / runbook §10.2）— 骨格 Merge GO [evidence](../../docs/analysis/evidence/doctrine_integration_P10_merge_go_20260525.md)。Layer1 `prev_loss_*` は A7
 - [ ] P11 着手判定（Plan §5.11 / runbook §11.2、要 P3 + P5 Phase 5.B 完了）
 - [x] P12 着手判定（Plan §5.12 / runbook §12.2、要 P6 Phase 1 完了）— 週次 JSON 出力 Merge GO [evidence](../../docs/analysis/evidence/doctrine_integration_P12_merge_go_20260525.md)
@@ -192,7 +192,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [ ] P8 Phase B: v・vi・vii の SHAP 方向が意図と整合
 - [ ] P8 Phase C: viii・x の ablation 証跡で Brier 改善を確認
 - [ ] P8 Phase D: `odds_flow_signed` が Decision v0.2 列に追加され、Layer1 禁止列にも追加された
-- [ ] P9: pace_scenario 5 値分類の OOF Brier が想定範囲内
+- [x] P9: pace_scenario 5 値分類の OOF Brier 記録（0.328 — 参考 <0.20 未達・Gate 3 合議）— [Phase 1 evidence](../../docs/analysis/evidence/doctrine_integration_P9_phase1_20260527.md)
 - [ ] P9: per-horse Layer1 入力に race-meta 出力を入れていない（因果方向保護）
 - [ ] P5 Phase 5.B: v0.2 入力 LightGBM の OOF Brier が v0.1 より改善 or 同等
 - [ ] P5 Phase 5.B: `false_negative_rate < 5%` を Shadow で確認

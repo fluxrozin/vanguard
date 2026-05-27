@@ -77,6 +77,15 @@ uv run task analysis:mvp-weekly-summary -- --week 2026w23
 | `/legacy/*` フロント                 | 実質ゼロ（自分以外のアクセスなし）     | 自動集約 **未設定** |
 | `POST .../predict`                   | `session_mode=pro` / `play` が意図通り | アプリログ structlog のみ |
 
+### 2026-05-27 プローブ更新
+
+| 確認 | 結果 |
+| --- | --- |
+| `uv run pytest tests/unit/services/test_play_session_isolation.py -v` | **2 passed** |
+| `uv run task analysis:probe-doctrine-forward-weeks` | w23–w26 **0 行**（forward 未到達） |
+| forward probe JSON | `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json` 更新済 |
+| Docker/API 410・legacy ログ | 専用ダッシュボード未構築 — 手動 curl + 週次 JSON で代替継続 |
+
 **所見**: 専用ログ監視ダッシュボード・アラートは未構築。Stage 5 観察期は [運用方針 §5](doctrine_integration_P17_legacy_ui_ops_policy_20260527.md) の手動スモーク + 週次 JSON 確認で代替する。forward 週（2026w23）到達後に `mvp_weekly_summary` で PLAY 混入を再確認する。
 
 ## Stage 5 完了後のアクション
