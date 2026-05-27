@@ -38,6 +38,8 @@
 
 **2026-05-27 部分合議（Gate 正式は延期）**: P6 SKIP waiver（案 D）· P4 Firm bounds（案 A+B）· P9 Brier（案 A）· P9 READ 閾値（案 A）· **P10 SHAP #8（案 B 可決・counts のみ Layer1）** — [P10 minutes](../../docs/analysis/evidence/doctrine_integration_gate2_p10_council_minutes_20260527.md) / [Gate2 prep](../../docs/analysis/evidence/doctrine_integration_gate2_formal_prep_20260527.md)
 
+**2026-05-27 層 B バッチ（forward 不要）**: Gate2 P3 補完（ROI+計算時間）· P10 one-hot 5 列スモーク · Gate3 w11–w13 parquet · P5 Stage2 スイープ草案 · P8/P14 着手準備 — [Gate2 P3 supplement](../../docs/analysis/evidence/doctrine_integration_gate2_p3_layer_b_supplement_20260527.md) / [Gate3 w11–w13](../../docs/analysis/evidence/doctrine_integration_gate3_decision_dataset_w11_w13_20260527.md) / [P10 smokes](../../docs/analysis/evidence/doctrine_integration_P10_onehot_smokes_20260527.md) / [P5 Stage2 draft](../../docs/analysis/evidence/doctrine_integration_P5_stage2_shadow_sweep_draft_20260527.md) / [P8 prep](../../docs/analysis/evidence/doctrine_integration_P8_kickoff_prep_20260527.md) / [P14 readiness](../../docs/analysis/evidence/doctrine_integration_P14_readiness_20260527.md)
+
 **2026-05-27 即時監視（本バッチ）**: forward `w1_ready=false` · P6 `any_skip=false` · pytest **8 passed** · P17 monitor **HTTP 000**（Docker 停止）— [Gate3 rehearsal](../../docs/analysis/evidence/doctrine_integration_gate3_rehearsal_20260527.md) / [Gate4 rehearsal skeleton](../../docs/analysis/evidence/doctrine_integration_gate4_rehearsal_20260527.md) / [#15 DD brief](../../docs/analysis/evidence/doctrine_integration_s10_15_dd_threshold_brief_20260527.md)
 
 ## 1. Phase 進捗ダッシュボード
@@ -88,13 +90,13 @@
 - [x] P5 Phase 5.B 補足: OOF 5000→15000 行 v0.1 vs v0.2 log_loss/Brier 比較 — [5.B sample](../../docs/analysis/evidence/doctrine_integration_P5_phase5b_oof_sample_20260527.md)（v0.2 劣化・race-meta 未同梱・全 OOF batch / FNR は未）
 - [ ] P5 本番着手判定（Plan §5.5 / runbook §5.2、要 P3 Prod GO + 全 OOF batch）
 - [x] P7 着手判定（Plan §5.7 / runbook §7.2、P1 と同一 PR セット）— auto_halt.py + run_weekly_pipeline 配線完了
-- [ ] P8 着手判定（Plan §5.8 / runbook §8.2、要 P3 完了）
+- [ ] P8 着手判定（Plan §5.8 / runbook §8.2、要 P3 Prod GO）— 層 B 準備完了 [prep](../../docs/analysis/evidence/doctrine_integration_P8_kickoff_prep_20260527.md)
 - [x] P9 着手判定（Plan §5.9 / runbook §9.2）— Phase 1 学習完了 [evidence](../../docs/analysis/evidence/doctrine_integration_P9_phase1_20260527.md)
 - [x] P10 着手判定（Plan §5.10 / runbook §10.2）— 骨格 Merge GO [evidence](../../docs/analysis/evidence/doctrine_integration_P10_merge_go_20260525.md)。Layer1 採用は **counts 3 列のみ**（案 B）— [採用案](../../docs/analysis/evidence/doctrine_integration_P10_counts_only_layer1_adoption_20260527.md)
 - [ ] P11 着手判定（Plan §5.11 / runbook §11.2、要 P3 + P5 Phase 5.B 完了）
 - [x] P12 着手判定（Plan §5.12 / runbook §12.2、要 P6 Phase 1 完了）— 週次 JSON 出力 Merge GO [evidence](../../docs/analysis/evidence/doctrine_integration_P12_merge_go_20260525.md)
 - [x] P13 着手判定（Plan §5.13 / runbook §13.2、要 P2 完了）— [evidence](../../docs/analysis/evidence/doctrine_integration_P13_20260525.md)
-- [ ] P14 着手判定（Plan §5.14 / runbook §14.2）
+- [ ] P14 着手判定（Plan §5.14 / runbook §14.2）— 層 B 条件付き GO（`plackett_luce.py` 抽出） [readiness](../../docs/analysis/evidence/doctrine_integration_P14_readiness_20260527.md)
 - [x] P16 着手判定（Plan §5.16 / runbook §16.2、要 §10 #14 ラベル文言確定）— Stage 0–1 既完了 [evidence](../../docs/analysis/evidence/doctrine_integration_P16_stage0_labels_20260525.md)（v2.3 で Stage 2–4 は P17 へ移管）
 - [x] **P17 着手判定（Plan §5.17 / runbook §17.2 / §10 #18・v2.3 改訂）** — 2026-05-25 可決 — [pack](../../docs/analysis/evidence/doctrine_integration_P17_kickoff_pack_20260525.md) / [議事録](../../docs/analysis/evidence/doctrine_integration_P17_kickoff_minutes_20260525.md)
 - [x] **P17 Stage 0b 設計凍結合議**（Plan §5.17 / §10 #18） — 2026-05-26 可決 — [minutes](../../docs/analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md) / [pack](../../docs/analysis/evidence/doctrine_integration_P17_stage0b_council_pack_20260526.md) / [§9 Frozen](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b)

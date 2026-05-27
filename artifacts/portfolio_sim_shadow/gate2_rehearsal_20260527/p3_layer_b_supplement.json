@@ -1,0 +1,300 @@
+{
+  "rehearsal_id": "20260527",
+  "layer": "B",
+  "weeks": [
+    {
+      "prod_path": "artifacts/monitoring/mvp_weekly/2026w06_gate2_20260527_prod_portfolio_bets.csv",
+      "p3_path": "artifacts/monitoring/mvp_weekly/2026w06_gate2_20260527_p3_kl_portfolio_bets.csv",
+      "cell_b_plus_prod": {
+        "n_bets": 22,
+        "roi": 0.4437651821862349,
+        "hit_rate": 0.18181818181818182,
+        "total_profit": -18077.631578947367
+      },
+      "cell_b_plus_p3": {
+        "n_bets": 25,
+        "roi": 0.4862184067246155,
+        "hit_rate": 0.2,
+        "total_profit": -19523.70054446461
+      },
+      "cell_a_minus_prod_only": {
+        "n_bets": 0,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "total_profit": 0.0
+      },
+      "p3_skipped_tickets": {
+        "n_bets": 0,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "total_profit": 0.0
+      },
+      "b_plus_roi_delta": 0.04245322453838063,
+      "week_label": "2026w06"
+    },
+    {
+      "prod_path": "artifacts/monitoring/mvp_weekly/2026w07_gate2_20260527_prod_portfolio_bets.csv",
+      "p3_path": "artifacts/monitoring/mvp_weekly/2026w07_gate2_20260527_p3_kl_portfolio_bets.csv",
+      "cell_b_plus_prod": {
+        "n_bets": 62,
+        "roi": 0.5292596260279329,
+        "hit_rate": 0.22580645161290322,
+        "total_profit": -49474.81330446426
+      },
+      "cell_b_plus_p3": {
+        "n_bets": 65,
+        "roi": 0.5741236403849026,
+        "hit_rate": 0.24615384615384617,
+        "total_profit": -47101.925373429774
+      },
+      "cell_a_minus_prod_only": {
+        "n_bets": 0,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "total_profit": 0.0
+      },
+      "p3_skipped_tickets": {
+        "n_bets": 0,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "total_profit": 0.0
+      },
+      "b_plus_roi_delta": 0.04486401435696974,
+      "week_label": "2026w07"
+    },
+    {
+      "prod_path": "artifacts/monitoring/mvp_weekly/2026w08_gate2_20260527_prod_portfolio_bets.csv",
+      "p3_path": "artifacts/monitoring/mvp_weekly/2026w08_gate2_20260527_p3_kl_portfolio_bets.csv",
+      "cell_b_plus_prod": {
+        "n_bets": 50,
+        "roi": 0.4873221163357898,
+        "hit_rate": 0.22,
+        "total_profit": -43987.76241838923
+      },
+      "cell_b_plus_p3": {
+        "n_bets": 52,
+        "roi": 0.509026257874525,
+        "hit_rate": 0.23076923076923078,
+        "total_profit": -43598.46830074218
+      },
+      "cell_a_minus_prod_only": {
+        "n_bets": 0,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "total_profit": 0.0
+      },
+      "p3_skipped_tickets": {
+        "n_bets": 0,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "total_profit": 0.0
+      },
+      "b_plus_roi_delta": 0.021704141538735233,
+      "week_label": "2026w08"
+    },
+    {
+      "prod_path": "artifacts/monitoring/mvp_weekly/2026w09_gate2_20260527_prod_portfolio_bets.csv",
+      "p3_path": "artifacts/monitoring/mvp_weekly/2026w09_gate2_20260527_p3_kl_portfolio_bets.csv",
+      "cell_b_plus_prod": {
+        "n_bets": 44,
+        "roi": 0.7615059295450443,
+        "hit_rate": 0.25,
+        "total_profit": -18220.94698275862
+      },
+      "cell_b_plus_p3": {
+        "n_bets": 48,
+        "roi": 0.6812535482112573,
+        "hit_rate": 0.22916666666666666,
+        "total_profit": -27220.946982758625
+      },
+      "cell_a_minus_prod_only": {
+        "n_bets": 0,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "total_profit": 0.0
+      },
+      "p3_skipped_tickets": {
+        "n_bets": 0,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "total_profit": 0.0
+      },
+      "b_plus_roi_delta": -0.08025238133378698,
+      "week_label": "2026w09"
+    },
+    {
+      "prod_path": "artifacts/monitoring/mvp_weekly/2026w14_gate2_20260527_prod_portfolio_bets.csv",
+      "p3_path": "artifacts/monitoring/mvp_weekly/2026w14_gate2_20260527_p3_kl_portfolio_bets.csv",
+      "cell_b_plus_prod": {
+        "n_bets": 32,
+        "roi": 1.4253700244261331,
+        "hit_rate": 0.34375,
+        "total_profit": 21098.353211536203
+      },
+      "cell_b_plus_p3": {
+        "n_bets": 32,
+        "roi": 1.4253700244261331,
+        "hit_rate": 0.34375,
+        "total_profit": 21098.353211536203
+      },
+      "cell_a_minus_prod_only": {
+        "n_bets": 0,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "total_profit": 0.0
+      },
+      "p3_skipped_tickets": {
+        "n_bets": 0,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "total_profit": 0.0
+      },
+      "b_plus_roi_delta": 0.0,
+      "week_label": "2026w14"
+    },
+    {
+      "prod_path": "artifacts/monitoring/mvp_weekly/2026w10_gate2_20260527_prod_portfolio_bets.csv",
+      "p3_path": "artifacts/monitoring/mvp_weekly/2026w10_gate2_20260527_p3_kl_portfolio_bets.csv",
+      "cell_b_plus_prod": {
+        "n_bets": 40,
+        "roi": 0.37175677371748783,
+        "hit_rate": 0.15,
+        "total_profit": -43411.60693612159
+      },
+      "cell_b_plus_p3": {
+        "n_bets": 41,
+        "roi": 0.35877643943964255,
+        "hit_rate": 0.14634146341463414,
+        "total_profit": -45911.60693612159
+      },
+      "cell_a_minus_prod_only": {
+        "n_bets": 0,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "total_profit": 0.0
+      },
+      "p3_skipped_tickets": {
+        "n_bets": 0,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "total_profit": 0.0
+      },
+      "b_plus_roi_delta": -0.012980334277845285,
+      "week_label": "2026w10"
+    },
+    {
+      "prod_path": "artifacts/monitoring/mvp_weekly/2026w11_gate2_20260527_prod_portfolio_bets.csv",
+      "p3_path": "artifacts/monitoring/mvp_weekly/2026w11_gate2_20260527_p3_kl_portfolio_bets.csv",
+      "cell_b_plus_prod": {
+        "n_bets": 52,
+        "roi": 0.5806226888010385,
+        "hit_rate": 0.23076923076923078,
+        "total_profit": -36863.26565438871
+      },
+      "cell_b_plus_p3": {
+        "n_bets": 54,
+        "roi": 0.6047332407809746,
+        "hit_rate": 0.24074074074074073,
+        "total_profit": -35929.74841300941
+      },
+      "cell_a_minus_prod_only": {
+        "n_bets": 0,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "total_profit": 0.0
+      },
+      "p3_skipped_tickets": {
+        "n_bets": 0,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "total_profit": 0.0
+      },
+      "b_plus_roi_delta": 0.024110551979936057,
+      "week_label": "2026w11"
+    },
+    {
+      "prod_path": "artifacts/monitoring/mvp_weekly/2026w12_gate2_20260527_prod_portfolio_bets.csv",
+      "p3_path": "artifacts/monitoring/mvp_weekly/2026w12_gate2_20260527_p3_kl_portfolio_bets.csv",
+      "cell_b_plus_prod": {
+        "n_bets": 56,
+        "roi": 0.4719459195306142,
+        "hit_rate": 0.19642857142857142,
+        "total_profit": -50006.721420450835
+      },
+      "cell_b_plus_p3": {
+        "n_bets": 56,
+        "roi": 0.4719459195306142,
+        "hit_rate": 0.19642857142857142,
+        "total_profit": -50006.721420450835
+      },
+      "cell_a_minus_prod_only": {
+        "n_bets": 0,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "total_profit": 0.0
+      },
+      "p3_skipped_tickets": {
+        "n_bets": 1,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "total_profit": -2500.0
+      },
+      "b_plus_roi_delta": 0.0,
+      "week_label": "2026w12"
+    },
+    {
+      "prod_path": "artifacts/monitoring/mvp_weekly/2026w13_gate2_20260527_prod_portfolio_bets.csv",
+      "p3_path": "artifacts/monitoring/mvp_weekly/2026w13_gate2_20260527_p3_kl_portfolio_bets.csv",
+      "cell_b_plus_prod": {
+        "n_bets": 55,
+        "roi": 0.498134734929362,
+        "hit_rate": 0.21818181818181817,
+        "total_profit": -45167.87385635742
+      },
+      "cell_b_plus_p3": {
+        "n_bets": 56,
+        "roi": 0.4846716339853251,
+        "hit_rate": 0.21428571428571427,
+        "total_profit": -47667.87385635743
+      },
+      "cell_a_minus_prod_only": {
+        "n_bets": 0,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "total_profit": 0.0
+      },
+      "p3_skipped_tickets": {
+        "n_bets": 0,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "total_profit": 0.0
+      },
+      "b_plus_roi_delta": -0.01346310094403691,
+      "week_label": "2026w13"
+    }
+  ],
+  "cell_b_plus_summary": {
+    "n_weeks": 9,
+    "mid4_weeks": 4,
+    "mid4_positive_roi_delta_weeks": 1,
+    "mean_b_plus_roi_delta": 0.0029373462064836093,
+    "pass_heuristic": true
+  },
+  "benchmark": {
+    "week_label": "2026w10",
+    "portfolio_audit_p3_kl_sec": 2.7662728559989773,
+    "predictions": {
+      "n_prediction_rows": 666
+    },
+    "portfolio_audit_prod_sec": 2.715560347000064,
+    "time_constraint_ratio": 1.018674786238846,
+    "pass_time_heuristic": true,
+    "decision_scorer": {
+      "status": "model_missing",
+      "path": "artifacts/decision_dataset/v0_2_shadow_20260527/decision_lgbm_v0_2.pkl"
+    },
+    "interpretation": {
+      "gate2_time_constraint_note": "OOF Decision pickle 未生成のため scorer 計測は保留。"
+    }
+  }
+}

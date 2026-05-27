@@ -77,7 +77,9 @@ bash scripts/run_doctrine_gate2_rehearsal.sh 20260527 early,gap,mid
 
 ## 未了（層 A / Gate 2 正式）
 
-- [ ] P3: Cell A- 事後不的中検証・Zone 別 Brier/ECE・計算時間制約
+- [x] P3: 計算時間制約（層 B）— w10 audit 比 1.02× — [supplement](./doctrine_integration_gate2_p3_layer_b_supplement_20260527.md)
+- [x] P3: Cell B+ ROI 層 B 集計（参考）— 同上
+- [ ] P3: Cell A- 事後不的中検証・Zone 別 Brier/ECE（層 A / OOF）
 - [ ] P6: SKIP 含有週での filter 効果確認
 - [ ] forward 連続週での Gate 2 合議判定（§3.2）
 

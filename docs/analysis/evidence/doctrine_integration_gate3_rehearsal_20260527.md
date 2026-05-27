@@ -65,9 +65,9 @@ Plan §4.7 / runbook §0.8.2 に基づき、Gate 3 前の **層 B（過去週 re
 | 週  | v0.2 parquet export  | LightGBM v0_2 hook               | P8 ablation | 判定          |
 | --- | -------------------- | -------------------------------- | ----------- | ------------- |
 | w10 | **PASS**（666 rows） | single_class（教師なし・想定内） | 未着手      | **部分 PASS** |
-| w11 | 未実行               | —                                | 未着手      | DEFERRED      |
-| w12 | 未実行               | —                                | 未着手      | DEFERRED      |
-| w13 | 未実行               | —                                | 未着手      | DEFERRED      |
+| w11 | **PASS**（1038 rows） | single_class                     | 未着手      | PASS          |
+| w12 | **PASS**（1013 rows） | single_class                     | 未着手      | PASS          |
+| w13 | **PASS**（986 rows）  | single_class                     | 未着手      | PASS          |
 
 **確認**: `decision_dataset` ビルダが v0.2 + race-meta 列を shadow 週次 CSV から書き出せること（[prep](./doctrine_integration_P5_prep_20260527.md)）。
 

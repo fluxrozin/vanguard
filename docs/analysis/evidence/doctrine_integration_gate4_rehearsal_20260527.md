@@ -73,8 +73,8 @@ Gate 4 層 B 一括 replay（P5 Shadow / P14 PL）は **P5 Stage 2 配線 + P14 
 
 ## 次アクション（層 B）
 
-1. [ ] P5 Stage 2 Shadow スクリプト草案 + w10–w13 replay（P3 Prod GO 後）
-2. [ ] P14 実装着手判定（Plan §5.14 / runbook §14.2）
+1. [x] P5 Stage 2 Shadow スクリプト草案 — [draft](./doctrine_integration_P5_stage2_shadow_sweep_draft_20260527.md)（実行は P3 Prod GO 後）
+2. [x] P14 実装着手判定（層 B 準備）— [readiness](./doctrine_integration_P14_readiness_20260527.md)（`plackett_luce.py` 抽出は条件付き GO）
 3. [ ] forward 週到達後: `analysis:monitor-p17-stage5` 週次 + `mvp_weekly_summary`
 4. [ ] 本 skeleton を replay 完了後に PASS/FAIL 表を更新し Gate 4 正式 evidence へ分離
 
