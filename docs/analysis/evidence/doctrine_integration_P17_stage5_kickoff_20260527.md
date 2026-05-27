@@ -57,14 +57,12 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/api/predictions/sin
 ## 週次確認コマンド（観察週終了時）
 
 ```bash
-# PRO 集計から PLAY 除外の単体テスト
+# PRO 集計から PLAY 除外の単体テスト + legacy 410 + forward probe（一括）
+uv run task analysis:monitor-p17-stage5
+
+# 個別実行
 uv run pytest tests/unit/services/test_play_session_isolation.py -v
-
-# 週次集計（forward 週ラベルに合わせる）
-uv run task analysis:mvp-weekly-summary -- --week 2026w23
-
-# 週次 JSON で session_mode / PLAY 混入を目視
-# artifacts/monitoring/mvp_weekly/2026w23.json
+uv run task analysis:probe-doctrine-forward-weeks
 ```
 
 **PLAY 混入チェック**: 週次 JSON 内の bet 行に `session_mode: "play"` が含まれていないこと。`mvp_weekly_summary.py` は `exclude_play_from_mvp_weekly_bet_rows` で除外済みである。
@@ -77,16 +75,18 @@ uv run task analysis:mvp-weekly-summary -- --week 2026w23
 | `/legacy/*` フロント                 | 実質ゼロ（自分以外のアクセスなし）     | 自動集約 **未設定** |
 | `POST .../predict`                   | `session_mode=pro` / `play` が意図通り | アプリログ structlog のみ |
 
-### 2026-05-27 プローブ更新
+### 2026-05-27 プローブ更新（第 2 弾）
 
 | 確認 | 結果 |
 | --- | --- |
 | `uv run pytest tests/unit/services/test_play_session_isolation.py -v` | **2 passed** |
 | `uv run task analysis:probe-doctrine-forward-weeks` | w23–w26 **0 行**（forward 未到達） |
+| `scripts/monitor_p17_stage5.sh` / `uv run task analysis:monitor-p17-stage5` | 新設 — legacy 410 + PLAY 隔離 + forward probe を一括実行 |
 | forward probe JSON | `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json` 更新済 |
-| Docker/API 410・legacy ログ | 専用ダッシュボード未構築 — 手動 curl + 週次 JSON で代替継続 |
+| Docker/API 410・legacy ログ | 専用ダッシュボード未構築 — 手動 curl + 週次 JSON + monitor スクリプトで代替継続 |
+| `run_doctrine_layer_a_weekly.sh` | forward 週未到達のため **未実行**（w22/w23 とも DB 0 行） |
 
-**所見**: 専用ログ監視ダッシュボード・アラートは未構築。Stage 5 観察期は [運用方針 §5](doctrine_integration_P17_legacy_ui_ops_policy_20260527.md) の手動スモーク + 週次 JSON 確認で代替する。forward 週（2026w23）到達後に `mvp_weekly_summary` で PLAY 混入を再確認する。
+**所見**: 専用ログ監視ダッシュボード・アラートは未構築。Stage 5 観察期は [運用方針 §5](doctrine_integration_P17_legacy_ui_ops_policy_20260527.md) の手動スモーク + `monitor_p17_stage5.sh` + 週次 JSON 確認で代替する。forward 週（2026w23）到達後に `mvp_weekly_summary` で PLAY 混入を再確認する。
 
 ## Stage 5 完了後のアクション
 

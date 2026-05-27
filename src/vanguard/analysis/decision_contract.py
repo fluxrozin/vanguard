@@ -69,6 +69,25 @@ IMPLIED_PROB_NORMALIZED_COLUMN = "implied_prob_normalized"
 SIGNED_KL_COLUMN = "signed_kl"
 KL_ZONE_MULTIPLIER_COLUMN = "kl_zone_multiplier"
 
+# --- Doctrine P9: race-meta 列 (Decision READ 01/02。Layer1 入力禁止 — Plan §5.9.2) ---
+PACE_SCENARIO_PROB_COLUMN_PREFIX = "pace_scenario_prob_"
+PACE_CONTROLLER_STRENGTH_COLUMN = "pace_controller_strength"
+
+
+def pace_scenario_prob_column(label: str) -> str:
+    """5 値 pace_scenario 確率列名を返す (例: ``pace_scenario_prob_HIGH``)."""
+    return f"{PACE_SCENARIO_PROB_COLUMN_PREFIX}{label}"
+
+
+def decision_race_meta_column_order() -> list[str]:
+    """race-meta 層から Decision 行へ broadcast する列 (Plan §5.9 Phase 2)."""
+    from vanguard.analysis.race_meta import PACE_SCENARIO_LABELS
+
+    return [
+        *[pace_scenario_prob_column(label) for label in PACE_SCENARIO_LABELS],
+        PACE_CONTROLLER_STRENGTH_COLUMN,
+    ]
+
 
 def decision_dataset_v0_2_column_order() -> list[str]:
     """v0.1 列 + Zone Doctrine / signed KL 列 (Plan §5.3 / §5.5.2)."""
@@ -82,3 +101,10 @@ def decision_dataset_v0_2_column_order() -> list[str]:
         KL_ZONE_MULTIPLIER_COLUMN,
     ]
     return [*base[:insert_at], *doctrine_cols, *base[insert_at:]]
+
+
+def decision_dataset_v0_2_race_meta_column_order() -> list[str]:
+    """v0.2 列 + race-meta 列 (Plan §5.9 Phase 2 設計。P5 本番書き出し前)."""
+    base = decision_dataset_v0_2_column_order()
+    insert_at = base.index(LABEL_REALIZED_PROFIT_UNITS)
+    return [*base[:insert_at], *decision_race_meta_column_order(), *base[insert_at:]]

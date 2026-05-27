@@ -1,0 +1,40 @@
+{
+  "generated_at": "2026-05-27T03:01:05.643590+00:00",
+  "probes": [
+    {
+      "period_label": "2024-2025",
+      "start": "2024-01-01",
+      "end": "2025-12-31",
+      "track_type_2_races": 0,
+      "track_cd_30_49_races": 0,
+      "jra_track_false_races": null,
+      "jra_track_column_error": "column re.jra_track does not exist\nLINE 6:           AND re.jra_track = false\n                      ^\n",
+      "skip_races_found": false
+    },
+    {
+      "period_label": "2020-2023",
+      "start": "2020-01-01",
+      "end": "2023-12-31",
+      "track_type_2_races": 0,
+      "track_cd_30_49_races": 0,
+      "jra_track_false_races": null,
+      "jra_track_column_error": "column re.jra_track does not exist\nLINE 6:           AND re.jra_track = false\n                      ^\n",
+      "skip_races_found": false
+    },
+    {
+      "period_label": "full_table_sample",
+      "start": "1900-01-01",
+      "end": "2099-12-31",
+      "track_type_2_races": 0,
+      "track_cd_30_49_races": 0,
+      "jra_track_false_races": null,
+      "jra_track_column_error": "column re.jra_track does not exist\nLINE 6:           AND re.jra_track = false\n                      ^\n",
+      "skip_races_found": false
+    }
+  ],
+  "summary": {
+    "any_skip_races_in_db": false,
+    "jra_track_column_available": false,
+    "recommendation": "gate2_council_waiver_path_D"
+  }
+}

@@ -164,7 +164,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [ ] P3: Cell C-（SPURIOUS）の skip 件数が想定範囲内（過剰 skip でない）
 - [ ] P3: Zone 別 Brier・ECE が現行と同等以上
 - [ ] P3: 計算時間制約（現行 × 1.3 以内）を遵守
-- [ ] P6: SKIP filter（障害・地方）の効果が 4 週で確認できた
+- [ ] P6: SKIP filter（障害・地方）の効果が 4 週で確認できた — **DB 全期間 0 件・waiver 案 D 推奨** — [supplement 拡張プローブ](../../docs/analysis/evidence/doctrine_integration_P6_phase2_shadow_supplement_20260527.md)
 - [ ] P6: 採用ゲート `n_bets ≥ 150` を割っていない
 - [ ] P10: 敗因 6 値の SHAP 方向が思想と整合
 - [ ] P12: NO_BET 三発火源内訳が週次レポートで透明化された
@@ -192,8 +192,8 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [ ] P8 Phase B: v・vi・vii の SHAP 方向が意図と整合
 - [ ] P8 Phase C: viii・x の ablation 証跡で Brier 改善を確認
 - [ ] P8 Phase D: `odds_flow_signed` が Decision v0.2 列に追加され、Layer1 禁止列にも追加された
-- [x] P9: pace_scenario 5 値分類の OOF Brier 記録（0.328 — 参考 <0.20 未達・Gate 3 合議）— [Phase 1 evidence](../../docs/analysis/evidence/doctrine_integration_P9_phase1_20260527.md)
-- [ ] P9: per-horse Layer1 入力に race-meta 出力を入れていない（因果方向保護）
+- [x] P9: pace_scenario 5 値分類の OOF Brier 記録（0.328 — 参考 <0.20 未達・Gate 3 合議）— [Phase 1 evidence](../../docs/analysis/evidence/doctrine_integration_P9_phase1_20260527.md) / [Brier ablation](../../docs/analysis/evidence/doctrine_integration_P9_brier_ablation_20260527.md)（relaxed 閾値 ablation 0.160 は 2 有効クラス化 — **合議案 A 維持推奨**）
+- [x] P9: per-horse Layer1 入力に race-meta 出力を入れていない（因果方向保護）— `banned_feature_columns.json` prefix 追加 + [Phase 2 prep](../../docs/analysis/evidence/doctrine_integration_P9_phase2_prep_20260527.md)
 - [ ] P5 Phase 5.B: v0.2 入力 LightGBM の OOF Brier が v0.1 より改善 or 同等
 - [ ] P5 Phase 5.B: `false_negative_rate < 5%` を Shadow で確認
 - [ ] P11: `DecisionInputContract` の `assert_legal_input` が時間軸ガード違反を `ValueError` で投げる
@@ -514,7 +514,7 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 - [x] P2: `rank_ratio` を `exact` に追加
 - [x] P3: `signed_kl`・`kl_zone_multiplier`・`implied_prob_normalized` を `exact` に追加
 - [ ] P8 Phase D: `odds_flow_signed` を `exact` に追加
-- [ ] P9: race-meta 出力（`pace_scenario_prob_*`・`track_bias_pred_*`）を `prefix` に追加
+- [x] P9: race-meta 出力（`pace_scenario_prob_*`・`track_bias_pred_*`）を `prefix` に追加 — [Phase 2 prep](../../docs/analysis/evidence/doctrine_integration_P9_phase2_prep_20260527.md)
 - [ ] P11: `body_weight_today_z` を `exact` に追加
 
 ### 5.13 `docs/spec/webui-guide.md`

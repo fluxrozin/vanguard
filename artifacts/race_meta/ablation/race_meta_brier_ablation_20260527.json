@@ -1,0 +1,133 @@
+{
+  "generated_at": "2026-05-27T03:08:44.545459+00:00",
+  "train_range": {
+    "start": "2024-01-01",
+    "end": "2025-12-31"
+  },
+  "n_races_labeled": 6863,
+  "brier_reference": 0.2,
+  "baseline_brier": 0.3281451167586798,
+  "best_ablation": {
+    "kind": "threshold_relaxed_middle",
+    "brier": 0.16041655067410543,
+    "meets_reference": true
+  },
+  "ablations": [
+    {
+      "kind": "baseline_5class",
+      "n_classes": 5,
+      "class_labels": [
+        "SUPER_HIGH",
+        "HIGH",
+        "MIDDLE",
+        "SLOW",
+        "SUPER_SLOW"
+      ],
+      "pace_scenario_brier": 0.3281451167586798,
+      "pace_scenario_distribution": {
+        "MIDDLE": 4704,
+        "HIGH": 2153,
+        "SLOW": 4,
+        "SUPER_HIGH": 2
+      },
+      "lgbm_params_extra": {},
+      "threshold_note": "Vol.II §06 既定閾値"
+    },
+    {
+      "kind": "class_weight_balanced",
+      "n_classes": 5,
+      "class_labels": [
+        "SUPER_HIGH",
+        "HIGH",
+        "MIDDLE",
+        "SLOW",
+        "SUPER_SLOW"
+      ],
+      "pace_scenario_brier": 0.3545550040865094,
+      "pace_scenario_distribution": {
+        "MIDDLE": 4704,
+        "HIGH": 2153,
+        "SLOW": 4,
+        "SUPER_HIGH": 2
+      },
+      "lgbm_params_extra": {
+        "class_weight": "balanced"
+      },
+      "threshold_note": "Vol.II §06 既定閾値"
+    },
+    {
+      "kind": "merge_3class_fast_middle_slow",
+      "n_classes": 3,
+      "class_labels": [
+        "FAST",
+        "MIDDLE",
+        "SLOW"
+      ],
+      "pace_scenario_brier": 0.32503302025844255,
+      "pace_scenario_distribution": {
+        "MIDDLE": 4704,
+        "FAST": 2155,
+        "SLOW": 4
+      },
+      "lgbm_params_extra": {},
+      "threshold_note": "SUPER_HIGH+HIGH→FAST, SLOW+SUPER_SLOW→SLOW"
+    },
+    {
+      "kind": "threshold_relaxed_middle",
+      "n_classes": 5,
+      "class_labels": [
+        "SUPER_HIGH",
+        "HIGH",
+        "MIDDLE",
+        "SLOW",
+        "SUPER_SLOW"
+      ],
+      "pace_scenario_brier": 0.16041655067410543,
+      "pace_scenario_distribution": {
+        "MIDDLE": 6158,
+        "HIGH": 705
+      },
+      "lgbm_params_extra": {},
+      "threshold_note": "MIDDLE 帯拡大 (super_high=1.25, high=1.08, middle_low=0.92, slow=0.78)"
+    },
+    {
+      "kind": "threshold_tight_middle",
+      "n_classes": 5,
+      "class_labels": [
+        "SUPER_HIGH",
+        "HIGH",
+        "MIDDLE",
+        "SLOW",
+        "SUPER_SLOW"
+      ],
+      "pace_scenario_brier": 0.3729841410951288,
+      "pace_scenario_distribution": {
+        "HIGH": 4535,
+        "MIDDLE": 2178,
+        "SLOW": 137,
+        "SUPER_HIGH": 13
+      },
+      "lgbm_params_extra": {},
+      "threshold_note": "MIDDLE 帯縮小 (super_high=1.15, high=1.02, middle_low=0.98, slow=0.85)"
+    },
+    {
+      "kind": "merge_3class_plus_class_weight",
+      "n_classes": 3,
+      "class_labels": [
+        "FAST",
+        "MIDDLE",
+        "SLOW"
+      ],
+      "pace_scenario_brier": 0.35163884567918624,
+      "pace_scenario_distribution": {
+        "MIDDLE": 4704,
+        "FAST": 2155,
+        "SLOW": 4
+      },
+      "lgbm_params_extra": {
+        "class_weight": "balanced"
+      },
+      "threshold_note": "SUPER_HIGH+HIGH→FAST, SLOW+SUPER_SLOW→SLOW"
+    }
+  ]
+}
