@@ -95,6 +95,17 @@ uv run task analysis:probe-doctrine-forward-weeks
 3. レガシー UI 削除は **別 PR** — 運用方針 §4 GO 条件を合議で確認（即時削除しない）
 4. Gate 4 通過判定時に「新統計採用ゲートは次クォーター持ち越し」を議事録に明記する
 
+## 定期監視ログ（2026-05-27）
+
+| タスク | 結果 |
+| --- | --- |
+| `analysis:monitor-p17-stage5` | PLAY 分離テスト 2 PASS |
+| `analysis:probe-doctrine-forward-weeks` | w23–w26 **DB 0 行**（`w1_ready=false`） |
+| `analysis:probe-p6-skip-races` | `any_skip=false` |
+| 層 A weekly | **未実行**（forward 週未到達） |
+
+正本 JSON: `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`
+
 ## 参照
 
 - [Stage 4 証跡](doctrine_integration_P17_stage4_release_20260527.md)

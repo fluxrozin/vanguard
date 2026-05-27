@@ -15,7 +15,7 @@ from sklearn.model_selection import GroupKFold
 
 from vanguard.analysis.data_loader import load_courses, load_entry_stats, load_race_entries
 from vanguard.analysis.features import build_features
-from vanguard.analysis.race_meta import PACE_SCENARIO_LABELS
+from vanguard.analysis.race_meta_constants import PACE_SCENARIO_LABELS, RACE_META_FEATURE_COLUMNS
 from vanguard.analysis.race_meta_labels import (
     build_par_time_lookup,
     classify_pace_scenario,
@@ -27,22 +27,6 @@ from vanguard.analysis.race_meta_labels import (
 )
 
 logger = structlog.get_logger()
-
-RACE_META_FEATURE_COLUMNS: tuple[str, ...] = (
-    "distance",
-    "starter_count",
-    "track_type",
-    "track_condition_ord",
-    "grade_ord",
-    "weather_ord",
-    "pace_pressure",
-    "field_strength",
-    "n_front_runners",
-    "sum_stalker_prob",
-    "sum_closer_prob",
-    "straight_distance_norm",
-    "elevation_diff_norm",
-)
 
 
 def _scaled_lgbm_params(base: dict[str, Any], n_rows: int) -> dict[str, Any]:

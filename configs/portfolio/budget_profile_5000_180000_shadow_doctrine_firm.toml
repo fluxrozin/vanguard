@@ -1,0 +1,4 @@
+# P4 Firm Shadow 用: Gate 2 候補 doctrine_alpha=0.10
+# 本番正本 (budget_profile_5000_180000.toml) の予算系キーは load_params_from_toml でマージされる
+# Optuna 重み正本: artifacts/portfolio_opt/firm_shadow_20260527/best_portfolio_config.toml
+doctrine_penalty_stage = "firm"

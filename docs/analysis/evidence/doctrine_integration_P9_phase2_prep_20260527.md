@@ -44,10 +44,10 @@ uv run pytest tests/unit/test_decision_contract.py -v
 
 - 8 ケース PASS（race-meta 列順・READ 01/02 delta・flatten）
 
-## 未了（Phase 2 実装 PR）
+## 未了（Phase 2 本番 PR）
 
-- [ ] `predict_race_meta` への学習済み pickle 接続
-- [ ] `decision_dataset.py` ビルダから race-meta JOIN
+- [x] `predict_race_meta` への学習済み pickle 接続 — [Phase 2 evidence](doctrine_integration_P9_phase2_20260527.md)
+- [x] `decision_dataset.py` ビルダから race-meta JOIN
 - [ ] P5 Decision 学習特徴量への列追加
 - [ ] Gate 3: DECISION READ 01/02 のスコア寄与 Shadow 評価
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from vanguard.analysis.decision_contract import (
     DECISION_ROW_KEYS,
     PACE_CONTROLLER_STRENGTH_COLUMN,
@@ -53,7 +55,7 @@ def test_race_meta_prediction_to_decision_columns() -> None:
     """predict_race_meta 出力が Decision 列 dict に変換できること."""
     from vanguard.analysis.race_meta import predict_race_meta
 
-    pred = predict_race_meta({"n_horses": 12})
+    pred = predict_race_meta({"n_horses": 12, "starter_count": 12}, use_cached_models=False)
     cols = race_meta_prediction_to_decision_columns(pred)
     assert cols["pace_scenario_prob_MIDDLE"] == pred["pace_scenario_prob"]["MIDDLE"]
     assert cols[PACE_CONTROLLER_STRENGTH_COLUMN] == pred["pace_controller_strength"]
@@ -61,7 +63,7 @@ def test_race_meta_prediction_to_decision_columns() -> None:
 
 def test_flatten_race_meta_for_decision_row() -> None:
     """レース特徴量から Decision race-meta 列が取得できること."""
-    cols = flatten_race_meta_for_decision_row({"n_horses": 8})
+    cols = flatten_race_meta_for_decision_row({"n_horses": 8, "starter_count": 8}, model_dir=Path("/nonexistent"))
     assert all(
         col.startswith(PACE_SCENARIO_PROB_COLUMN_PREFIX) or col == PACE_CONTROLLER_STRENGTH_COLUMN for col in cols
     )

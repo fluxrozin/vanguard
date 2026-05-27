@@ -12,6 +12,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -32,8 +34,30 @@ from vanguard.analysis.decision_contract import (
     decision_dataset_v0_1_column_order,
     decision_dataset_v0_column_order,
 )
+from vanguard.analysis.decision_race_meta_wiring import (
+    decision_race_meta_column_names,
+    flatten_race_meta_for_decision_row,
+)
+from vanguard.analysis.race_meta_constants import RACE_META_FEATURE_COLUMNS
+from vanguard.analysis.race_meta_inference import DEFAULT_RACE_META_MODEL_DIR
 
 _DEFAULT_STAKE_JPY = 100.0
+
+_RACE_LEVEL_SOURCE_COLUMNS: tuple[str, ...] = (
+    "distance",
+    "starter_count",
+    "track_type",
+    "track_condition_ord",
+    "grade_ord",
+    "weather_ord",
+    "pace_pressure",
+    "field_strength",
+    "straight_distance_norm",
+    "elevation_diff_norm",
+    "horse_front_runner_prob",
+    "horse_stalker_prob",
+    "horse_closer_prob",
+)
 
 _REQUIRED_PREDICTION_COLS: tuple[str, ...] = (
     "race_id",
@@ -135,6 +159,80 @@ def merge_db_pre_race_odds_snapshot_into_predictions(
     return out
 
 
+def aggregate_race_features_from_predictions(predictions: pd.DataFrame) -> dict[str, dict[str, object]]:
+    """predictions を race_id 単位に集約し race-meta 推論入力 dict を返す."""
+    base = predictions.copy()
+    base["race_id"] = base["race_id"].astype(str)
+    out: dict[str, dict[str, object]] = {}
+    for race_id, race_df in base.groupby("race_id", sort=False):
+        first = race_df.iloc[0]
+        starter_count = int(pd.to_numeric(first.get("starter_count"), errors="coerce") or len(race_df))
+        front_prob = (
+            pd.to_numeric(race_df["horse_front_runner_prob"], errors="coerce").fillna(0.0)
+            if "horse_front_runner_prob" in race_df.columns
+            else pd.Series(0.0, index=race_df.index)
+        )
+        stalk_prob = (
+            pd.to_numeric(race_df["horse_stalker_prob"], errors="coerce").fillna(0.0)
+            if "horse_stalker_prob" in race_df.columns
+            else pd.Series(0.0, index=race_df.index)
+        )
+        closer_prob = (
+            pd.to_numeric(race_df["horse_closer_prob"], errors="coerce").fillna(0.0)
+            if "horse_closer_prob" in race_df.columns
+            else pd.Series(0.0, index=race_df.index)
+        )
+        row: dict[str, object] = {
+            "race_id": str(race_id),
+            "starter_count": starter_count,
+            "n_horses": starter_count,
+            "n_front_runners": float(front_prob.sum()),
+            "sum_stalker_prob": float(stalk_prob.sum()),
+            "sum_closer_prob": float(closer_prob.sum()),
+        }
+        for col in _RACE_LEVEL_SOURCE_COLUMNS:
+            if col in race_df.columns and col not in row:
+                raw = first.get(col)
+                if col.endswith("_prob"):
+                    continue
+                row[col] = raw
+        for col in RACE_META_FEATURE_COLUMNS:
+            row.setdefault(col, 0.0)
+        out[str(race_id)] = row
+    return out
+
+
+def join_race_meta_columns_to_decision_dataset(
+    decision_df: pd.DataFrame,
+    predictions: pd.DataFrame,
+    *,
+    race_features_by_race: dict[str, dict[str, object]] | None = None,
+    model_dir: Path | None = None,
+) -> pd.DataFrame:
+    """Decision 行へ race-meta 列を race 単位 broadcast する (Plan §5.9 Phase 2)."""
+    if decision_df.empty:
+        return decision_df.copy()
+
+    features_by_race = race_features_by_race or aggregate_race_features_from_predictions(predictions)
+    race_meta_cols = decision_race_meta_column_names()
+    base_cols = list(decision_df.columns)
+    insert_at = base_cols.index(LABEL_REALIZED_PROFIT_UNITS)
+    ordered = [*base_cols[:insert_at], *race_meta_cols, *base_cols[insert_at:]]
+    work = decision_df.reindex(columns=ordered)
+    for col in race_meta_cols:
+        work[col] = np.nan
+
+    race_ids = work["race_id"].astype(str)
+    for race_id in race_ids.unique():
+        features = features_by_race.get(str(race_id), {"n_horses": 1})
+        cols = flatten_race_meta_for_decision_row(features, model_dir=model_dir)
+        mask = race_ids == str(race_id)
+        for col, value in cols.items():
+            work.loc[mask, col] = pd.to_numeric(value, errors="coerce")
+    extra = [c for c in decision_df.columns if c not in ordered]
+    return work[[*ordered, *extra]].copy()
+
+
 def build_decision_dataset_from_predictions(
     predictions: pd.DataFrame,
     *,
@@ -144,6 +242,8 @@ def build_decision_dataset_from_predictions(
     allow_predictions_odds_fallback: bool = True,
     stake_jpy: float = _DEFAULT_STAKE_JPY,
     include_v0_1_extras: bool = False,
+    include_race_meta: bool = False,
+    race_meta_model_dir: Path | None = None,
 ) -> pd.DataFrame:
     """``profitability_runner`` 互換の predictions から Decision v0 列を構築する.
 
@@ -159,6 +259,8 @@ def build_decision_dataset_from_predictions(
     ``include_v0_1_extras=True`` のとき、v0.1 列 (``odds_layer1_backtest`` および
     ``log_odds_layer1_over_pre_race_db``) を同梱する。後者は ``log(predictions.odds) - log(odds_pre_race)``
     (両方とも正のとき) で、同値フォールバック行は 0.0 になる。
+
+    ``include_race_meta=True`` のとき、race-meta 列を race 単位で broadcast する (Plan §5.9 Phase 2)。
     """
     base = _prepare_predictions_subset(predictions)
     tw = pd.to_numeric(base["target_win"], errors="coerce").fillna(0).astype(int).eq(1)
@@ -283,4 +385,12 @@ def build_decision_dataset_from_predictions(
     else:
         ordered = decision_dataset_v0_column_order()
     out = pd.DataFrame(rows)
-    return out[ordered].copy()
+    out = out[ordered].copy()
+    if include_race_meta:
+        resolved_model_dir = race_meta_model_dir or DEFAULT_RACE_META_MODEL_DIR
+        out = join_race_meta_columns_to_decision_dataset(
+            out,
+            predictions,
+            model_dir=resolved_model_dir,
+        )
+    return out

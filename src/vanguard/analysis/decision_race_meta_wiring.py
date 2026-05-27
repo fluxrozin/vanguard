@@ -1,11 +1,12 @@
-"""Decision 層への race-meta 配線 (Plan §5.9 Phase 2 設計 / P5 本番配線前).
+"""Decision 層への race-meta 配線 (Plan §5.9 Phase 2 / P5 本番配線前).
 
 per-horse Layer1 入力には race-meta 出力を混入しない。本モジュールは Decision 行への
-JOIN と DECISION READ 01/02 のスケルトンのみを担う。
+JOIN と DECISION READ 01/02 の delta 計算を担う。
 """
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TypedDict
 
 from vanguard.analysis.decision_contract import (
@@ -52,13 +53,15 @@ def race_meta_prediction_to_decision_columns(prediction: RaceMetaPrediction) -> 
 
 def flatten_race_meta_for_decision_row(
     race_features: dict[str, object],
+    *,
+    model_dir: Path | None = None,
 ) -> DecisionRaceMetaColumns:
-    """レース特徴量から race-meta 予測を取得し Decision 列 dict を返す (Phase 2 スタブ).
+    """レース特徴量から race-meta 予測を取得し Decision 列 dict を返す.
 
     Phase 2 では ``predict_race_meta`` → 行 broadcast。P5 本番では学習済みモデル接続後に
     ``decision_dataset`` ビルダから呼び出す。
     """
-    prediction = predict_race_meta(race_features)
+    prediction = predict_race_meta(race_features, model_dir=model_dir)
     return race_meta_prediction_to_decision_columns(prediction)
 
 

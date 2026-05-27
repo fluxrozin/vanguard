@@ -17,7 +17,7 @@ checklist §3.2.1 の Gate 2 通過条件について、**層 A forward 待ち**
 | 7   | P6 n_bets ≥ 150                  | A   | 週次集計              | forward 週            | w23 未到達                                                                                                                                                                                                                   |
 | 8   | P10 SHAP 方向整合                | B   | Layer1 SHAP           | —                     | 部分完了                                                                                                                                                                                                                     |
 | 9   | P12 NO_BET 三発火源透明化        | A   | 週次 JSON             | forward 週            | 配線済み                                                                                                                                                                                                                     |
-| 10  | P4 Firm Soft 比 ROI/DD           | B   | portfolio replay      | —                     | Firm 候補 TOML あり                                                                                                                                                                                                          |
+| 10  | P4 Firm Soft 比 ROI/DD           | B   | portfolio replay      | —                     | Firm 候補 TOML 起票済 [prep](../doctrine_integration_P4_firm_shadow_prep_20260527.md)                                                                                                                                          |
 
 ## 層 A forward データが必要な項目
 
@@ -38,6 +38,7 @@ checklist §3.2.1 の Gate 2 通過条件について、**層 A forward 待ち**
 
 ```json
 {
+  "generated_at": "2026-05-27T03:25:19+00:00",
   "db_ready_count": 0,
   "first_db_ready_week": null,
   "w1_ready": false
@@ -47,6 +48,8 @@ checklist §3.2.1 の Gate 2 通過条件について、**層 A forward 待ち**
 正本: `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`
 
 **w22 / w23**: DB 0 行 — 層 A weekly (`scripts/run_doctrine_layer_a_weekly.sh`) は **未実行**（データ未到達のため正しい）。
+
+**定期監視**（2026-05-27）: `analysis:monitor-p17-stage5` / `analysis:probe-doctrine-forward-weeks` / `analysis:probe-p6-skip-races` 実行済。P6 SKIP 週は `any_skip=false`。
 
 ## Gate 2 合議前タスク
 

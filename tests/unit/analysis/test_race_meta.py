@@ -8,7 +8,10 @@ from vanguard.analysis.race_meta import PACE_SCENARIO_LABELS, predict_race_meta
 
 
 def test_predict_race_meta_returns_all_keys() -> None:
-    result = predict_race_meta({"n_horses": 16, "track_type": 1, "distance": 1600})
+    result = predict_race_meta(
+        {"n_horses": 16, "track_type": 1, "distance": 1600},
+        use_cached_models=False,
+    )
     assert set(result.keys()) == {
         "pace_scenario_prob",
         "pace_controller_horse_idx",
@@ -18,7 +21,7 @@ def test_predict_race_meta_returns_all_keys() -> None:
 
 
 def test_pace_scenario_prob_sums_to_one() -> None:
-    result = predict_race_meta({"n_horses": 12})
+    result = predict_race_meta({"n_horses": 12, "starter_count": 12}, use_cached_models=False)
     probs = result["pace_scenario_prob"]
     assert set(probs.keys()) == set(PACE_SCENARIO_LABELS)
     assert abs(sum(probs.values()) - 1.0) < 1e-9

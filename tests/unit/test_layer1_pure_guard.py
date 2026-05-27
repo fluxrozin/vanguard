@@ -88,6 +88,20 @@ def test_rank_ratio_not_in_layer1_pure_feature_columns() -> None:
     assert_layer1_training_columns_pure(pure, banned_path=path)
 
 
+def test_p9_race_meta_outputs_not_in_layer1_pure() -> None:
+    """P9: race-meta 出力 prefix が Layer1 純粋列に混入しないこと."""
+    from vanguard.analysis.features import get_feature_columns
+
+    pure = get_feature_columns(layer1_pure=True, include_synthetic=True, expanded=True, tier2=True)
+    for col in pure:
+        assert not col.startswith("pace_scenario_prob_")
+        assert not col.startswith("track_bias_pred_")
+    path = _REPO_ROOT / "configs/layer1_pure/banned_feature_columns.json"
+    _exact, prefixes = load_layer1_banned_spec(path)
+    assert "pace_scenario_prob_" in prefixes
+    assert "track_bias_pred_" in prefixes
+
+
 def test_assert_pure_ok_empty_ban(tmp_path: Path) -> None:
     p = tmp_path / "b.json"
     p.write_text(json.dumps({"exact": [], "prefixes": []}), encoding="utf-8")

@@ -34,7 +34,7 @@
 | P6    | race_type 5 分類と三段スコープ                                                                                 | 🟡   | モデル              | A1 (W6)            | —                      | [merge_go](../../docs/analysis/evidence/doctrine_integration_P6_merge_go_20260525.md)                                                                                                                                                                                                                |
 | P7    | 連敗停止の自動化（auto-halt triggers）                                                                         | 🟡   | 運用                | W1                 | —                      | `docs/analysis/evidence/doctrine_integration_P7_*.md`                                                                                                                                                                                                                                                |
 | P8    | 暗黙知 10 特徴量                                                                                               | ⚪   | —                   | A3 (W9)            | —                      | `docs/analysis/evidence/doctrine_integration_P8_*.md`                                                                                                                                                                                                                                                |
-| P9    | race-meta 層（pace_scenario_prob）                                                                             | ⚪   | —                   | A4 (W10)           | —                      | `docs/analysis/evidence/doctrine_integration_P9_*.md`                                                                                                                                                                                                                                                |
+| P9    | race-meta 層（pace_scenario_prob）                                                                             | 🟡   | —                   | A4 (W10)           | —                      | [Phase 2](../../docs/analysis/evidence/doctrine_integration_P9_phase2_20260527.md) / [Phase 1](../../docs/analysis/evidence/doctrine_integration_P9_phase1_20260527.md)                                                                                                                            |
 | P10   | 敗因タクソノミー 6 値                                                                                          | 🟡   | モデル              | A1 (W7)            | —                      | [merge_go](../../docs/analysis/evidence/doctrine_integration_P10_merge_go_20260525.md)                                                                                                                                                                                                               |
 | P11   | Pre-Off 情報チャネル（Decision 専用）                                                                          | ⚪   | —                   | A8 (W11)           | —                      | `docs/analysis/evidence/doctrine_integration_P11_*.md`                                                                                                                                                                                                                                               |
 | P12   | 三段トリアージと NO_BET 透明化                                                                                 | 🟡   | 運用                | A2 (W8)            | —                      | [merge_go](../../docs/analysis/evidence/doctrine_integration_P12_merge_go_20260525.md)                                                                                                                                                                                                               |
@@ -168,7 +168,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [ ] P6: 採用ゲート `n_bets ≥ 150` を割っていない
 - [ ] P10: 敗因 6 値の SHAP 方向が思想と整合
 - [ ] P12: NO_BET 三発火源内訳が週次レポートで透明化された
-- [ ] P4 Firm: Soft 比で ROI 改善 or DD 改善のいずれかを満たす
+- [ ] P4 Firm: Soft 比で ROI 改善 or DD 改善のいずれかを満たす — Shadow 候補起票済 [firm_shadow_prep](../../docs/analysis/evidence/doctrine_integration_P4_firm_shadow_prep_20260527.md)（層 B replay 未実行）
 
 #### 3.2.2 通過判定結果
 
@@ -194,6 +194,10 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [ ] P8 Phase D: `odds_flow_signed` が Decision v0.2 列に追加され、Layer1 禁止列にも追加された
 - [x] P9: pace_scenario 5 値分類の OOF Brier 記録 — **2026-05-27 部分合議で案 A 可決**（0.328 記録済み；参考 <0.20 はハードゲート対象外・5 値閾値維持・Phase 2 配線 proceed）— [minutes](../../docs/analysis/evidence/doctrine_integration_gate3_p9_council_minutes_20260527.md) / [pack](../../docs/analysis/evidence/doctrine_integration_gate3_p9_council_pack_20260527.md) / [Phase 1 evidence](../../docs/analysis/evidence/doctrine_integration_P9_phase1_20260527.md) / [Brier ablation](../../docs/analysis/evidence/doctrine_integration_P9_brier_ablation_20260527.md)
 - [x] P9: per-horse Layer1 入力に race-meta 出力を入れていない（因果方向保護）— `banned_feature_columns.json` prefix 追加 + [Phase 2 prep](../../docs/analysis/evidence/doctrine_integration_P9_phase2_prep_20260527.md)
+- [x] P9 Phase 2: `predict_race_meta` への学習済み pickle 接続 — [Phase 2 evidence](../../docs/analysis/evidence/doctrine_integration_P9_phase2_20260527.md)
+- [x] P9 Phase 2: `decision_dataset` ビルダから race-meta JOIN (`include_race_meta=True`)
+- [x] P9 Phase 2: DECISION READ 01/02 delta 関数配線 — `decision_race_meta_wiring.py`
+- [ ] P9 Phase 2: Gate 3 DECISION READ 01/02 Shadow スコア寄与評価
 - [ ] P5 Phase 5.B: v0.2 入力 LightGBM の OOF Brier が v0.1 より改善 or 同等
 - [ ] P5 Phase 5.B: `false_negative_rate < 5%` を Shadow で確認
 - [ ] P11: `DecisionInputContract` の `assert_legal_input` が時間軸ガード違反を `ValueError` で投げる
