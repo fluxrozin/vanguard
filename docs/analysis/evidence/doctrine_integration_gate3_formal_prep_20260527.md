@@ -6,24 +6,24 @@ checklist §3.3 の Gate 3 通過条件について、**層 B 完了項目** vs 
 
 ## §3.3.1 通過条件チェックリスト
 
-| #   | 条件                                        | 層  | 事前計算 | forward 待ち        | 現状                                                                                           |
-| --- | ------------------------------------------- | --- | -------- | ------------------- | ---------------------------------------------------------------------------------------------- |
-| 1   | P8 Phase A i・ii SHAP top-30                | B   | Layer1   | —                   | **PASS** — rank 19/57 — [SHAP review](./doctrine_integration_P8_shap_gate3_review_20260527.md) |
-| 2   | P8 Phase B v–vii WF スモーク                | B   | ablation | —                   | **PASS** — vi/vii 低寄与 waiver                                                                |
-| 3   | P8 Phase C viii・x WF スモーク              | B   | ablation | —                   | **PASS**                                                                                       |
-| 4   | P8 Phase D `odds_flow_signed`               | B   | dataset  | —                   | **PASS** — [8.D](./doctrine_integration_P8_odds_flow_signed_20260527.md)                       |
-| 5   | P9 pace_scenario OOF Brier                  | B   | 学習     | —                   | **部分合議可決** — [minutes](./doctrine_integration_gate3_p9_council_minutes_20260527.md)      |
-| 6   | P9 race-meta 因果方向保護                   | B   | banned   | —                   | **PASS**                                                                                       |
-| 7   | P9 Phase 2 配線                             | B   | wiring   | —                   | **PASS** — [Phase 2](./doctrine_integration_P9_phase2_20260527.md)                             |
-| 8   | P9 READ 01/02 Shadow                        | B   | shadow   | —                   | **waiver** — 発火 0 — [read_shadow](./doctrine_integration_P9_read_shadow_20260527b.md)        |
-| 9   | P5 Phase 5.B v0.2 OOF Brier ≥ v0.1          | B   | OOF      | —                   | **PASS** — [全 OOF batch](./doctrine_integration_P5_oof_full_batch_20260527.md)                |
-| 10  | P5 Phase 5.B pre_off feature_set Brier 同等 | B   | OOF      | —                   | **PASS** — [pre_off batch](./doctrine_integration_P5_oof_pre_off_batch_20260527.md)            |
-| 11  | P5 FNR Shadow < 5%                          | B   | shadow   | —                   | **PASS** — [FNR layer B](./doctrine_integration_P5_fnr_shadow_layer_b_20260527.md)             |
-| 12  | P11 時間軸ガード + 寄与上限 0.20            | B   | 単体     | —                   | **PASS** — [connect](./doctrine_integration_P11_pre_off_connect_20260527.md)                   |
-| 13  | 凍結: 調教タイム系 iii・iv 未着手           | B   | 確認     | —                   | **PASS** — [P8 prep](./doctrine_integration_P8_kickoff_prep_20260527.md)                       |
-| 14  | P17 Stage 2 Frontend 完了                   | B   | CI       | —                   | **PASS** — PR #4 マージ済                                                                      |
-| 15  | Gate 3 層 A 連続2週（加速）正式判定         | A   | weekly   | **w23 待ち**        | 未実行                                                                                         |
-| 16  | P8 / P11 **本番着手判定**                   | B   | 合議     | 層 A 正式待ち         | P3 Prod GO **充足済** — 層 B readiness 完了 — [readiness](./doctrine_integration_P8_P11_layer_b_readiness_20260527.md) · **着手判定合議待ち** |
+| #   | 条件                                        | 層  | 事前計算 | forward 待ち  | 現状                                                                                                              |
+| --- | ------------------------------------------- | --- | -------- | ------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 1   | P8 Phase A i・ii SHAP top-30                | B   | Layer1   | —             | **PASS** — rank 19/57 — [SHAP review](./doctrine_integration_P8_shap_gate3_review_20260527.md)                    |
+| 2   | P8 Phase B v–vii WF スモーク                | B   | ablation | —             | **PASS** — vi/vii 低寄与 waiver                                                                                   |
+| 3   | P8 Phase C viii・x WF スモーク              | B   | ablation | —             | **PASS**                                                                                                          |
+| 4   | P8 Phase D `odds_flow_signed`               | B   | dataset  | —             | **PASS** — [8.D](./doctrine_integration_P8_odds_flow_signed_20260527.md)                                          |
+| 5   | P9 pace_scenario OOF Brier                  | B   | 学習     | —             | **部分合議可決** — [minutes](./doctrine_integration_gate3_p9_council_minutes_20260527.md)                         |
+| 6   | P9 race-meta 因果方向保護                   | B   | banned   | —             | **PASS**                                                                                                          |
+| 7   | P9 Phase 2 配線                             | B   | wiring   | —             | **PASS** — [Phase 2](./doctrine_integration_P9_phase2_20260527.md)                                                |
+| 8   | P9 READ 01/02 Shadow                        | B   | shadow   | —             | **waiver** — 発火 0 — [read_shadow](./doctrine_integration_P9_read_shadow_20260527b.md)                           |
+| 9   | P5 Phase 5.B v0.2 OOF Brier ≥ v0.1          | B   | OOF      | —             | **PASS** — [全 OOF batch](./doctrine_integration_P5_oof_full_batch_20260527.md)                                   |
+| 10  | P5 Phase 5.B pre_off feature_set Brier 同等 | B   | OOF      | —             | **PASS** — [pre_off batch](./doctrine_integration_P5_oof_pre_off_batch_20260527.md)                               |
+| 11  | P5 FNR Shadow < 5%                          | B   | shadow   | —             | **PASS** — [FNR layer B](./doctrine_integration_P5_fnr_shadow_layer_b_20260527.md)                                |
+| 12  | P11 時間軸ガード + 寄与上限 0.20            | B   | 単体     | —             | **PASS** — [connect](./doctrine_integration_P11_pre_off_connect_20260527.md)                                      |
+| 13  | 凍結: 調教タイム系 iii・iv 未着手           | B   | 確認     | —             | **PASS** — [P8 prep](./doctrine_integration_P8_kickoff_prep_20260527.md)                                          |
+| 14  | P17 Stage 2 Frontend 完了                   | B   | CI       | —             | **PASS** — PR #4 マージ済                                                                                         |
+| 15  | Gate 3 層 A 連続2週（加速）正式判定         | A   | weekly   | **w23 待ち**  | 未実行                                                                                                            |
+| 16  | P8 / P11 **本番着手判定**                   | B   | 合議     | 層 A 正式待ち | **2026-05-28 可決** — [minutes](./doctrine_integration_P5_P8_P11_handover_council_minutes_20260528.md)（P5 含む） |
 
 ## 層 A forward データが必要な項目
 

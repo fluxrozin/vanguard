@@ -66,6 +66,7 @@
 ## 事後反映
 
 - [x] checklist §3.4.1 P14 EV 行 — 案 A 確定
+- [x] checklist §2 — P14 本番 Shadow 着手判定完結（案 A・本番 PL 切替不可）
 - [x] checklist §4 — Gate 4 部分合議節（P14）
 - [x] [gate4 formal prep](./doctrine_integration_gate4_formal_prep_20260527.md) — #6 waiver 追記
 - [ ] Gate 4 正式判定（層 A forward 待ち）

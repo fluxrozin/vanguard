@@ -6,11 +6,11 @@ Plan §5.17.6.3 / checklist §6 に基づき、**新 PRO mode 統計の採用ゲ
 
 ## 引き継ぎ理由
 
-| 項目         | 内容                                                                                                                  |
-| ------------ | --------------------------------------------------------------------------------------------------------------------- |
-| Stage 5 観察 | 1 週のみでは n_bets ≥ 150 を満たさない可能性が高い — [kickoff](./doctrine_integration_P17_stage5_kickoff_20260527.md) |
-| forward 週   | 層 A W1=2026w23（2026-06-01）— DB 未到達のため PRO 週次 JSON 未生成                                                   |
-| Gate 4 合議  | 新統計採用ゲート確定を **次クォーター持ち越し** と明記済 — checklist §3.4.1 #10                                       |
+| 項目         | 内容                                                                                                                                                                 |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stage 5 観察 | 1 週のみでは n_bets ≥ 150 を満たさない可能性が高い — [kickoff](./doctrine_integration_P17_stage5_kickoff_20260527.md)                                                |
+| forward 週   | 層 A W1=2026w23（2026-06-01）— DB 未到達のため PRO 週次 JSON 未生成                                                                                                  |
+| Gate 4 合議  | 新統計採用ゲート確定を **次クォーター持ち越し** と明記 — [stats deferral minutes](./doctrine_integration_gate4_p17_stats_deferral_minutes_20260528.md)（2026-05-28） |
 
 ## 本期完了済み（引き継ぎ不要）
 
@@ -62,8 +62,10 @@ uv run task quality:frontend  # PLAY 分離 pytest 含む
 ## checklist 反映
 
 - [x] §6 P17 next_quarter handover 起票 — 本書
+- [x] §3.4.1 #10 Gate 4 議事録明記 — [stats deferral minutes](./doctrine_integration_gate4_p17_stats_deferral_minutes_20260528.md)（2026-05-28）
+- [x] §4.17j Gate 4 部分合議節 — 同上
 - [ ] §6 P17 Stage 5 観察完了 — forward 週到達後
-- [ ] §6 P17 採用ゲート PASS/FAIL — 次クォーター四半期合議
+- [ ] §6 P17 採用ゲート PASS/FAIL — 次クォーター四半期合議（暫定 2026-09）
 
 ## 参照
 

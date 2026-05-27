@@ -1,0 +1,5 @@
+# P5 Stage 3 Prod GO overlay（合議 G4-P5-D1 可決後に budget_profile へ反映）
+# 正本: docs/analysis/evidence/doctrine_integration_P5_stage3_council_pack_20260528.md §5
+# 現状: 本番未反映（decision_score_threshold 既定 0.0）
+decision_score_threshold = 0.05
+decision_model_path = "artifacts/decision_dataset/p5_fnr_shadow_v0_2_20260527/decision_lgbm_v0_2.pkl"

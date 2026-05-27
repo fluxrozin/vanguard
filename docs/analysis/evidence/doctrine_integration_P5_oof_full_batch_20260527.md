@@ -37,7 +37,7 @@ uv run python scripts/run_p5_oof_full_batch.py
 
 - [x] `false_negative_rate < 5%` Shadow 確認 — [FNR layer B](./doctrine_integration_P5_fnr_shadow_layer_b_20260527.md)
 - [x] pre_off feature_set 学習 — [pre_off batch](./doctrine_integration_P5_oof_pre_off_batch_20260527.md)
-- [ ] 本番 threshold>0 配線 — P3 Prod GO **充足済**・**P5 合議待ち**
+- [ ] 本番 threshold>0 配線 — [Stage3 pack](./doctrine_integration_P5_stage3_council_pack_20260528.md) 配布済・**G4-P5-D1 合議待ち**（層 A 4 週）
 - [ ] P5 Stage 2 / Stage 3（層 A forward）
 
 ## 参照
