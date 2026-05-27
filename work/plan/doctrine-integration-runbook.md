@@ -901,6 +901,7 @@ uv run python scripts/train_race_meta.py --start 2024-01-01 --end 2025-12-31
 - pace_scenario 5 値分類の OOF Brier を evidence に記録する（**2026-05-27 部分合議 案 A**: Brier < 0.20 は **参考値のみ** — ハードゲートにしない；Vol.II §06 既定 5 値閾値を維持 — [minutes](../../docs/analysis/evidence/doctrine_integration_gate3_p9_council_minutes_20260527.md)）
 - per-horse Layer1 入力に `pace_scenario_prob`・`track_bias_pred` が含まれていないことを `banned_feature_columns.json` の `prefix` 設定で保証
 - Phase 2 配線後: DECISION READ 01/02 の Decision スコア寄与を evidence に保存し、Gate 3 正式合議の評価材料とする
+- **2026-05-27 部分合議 案 A（READ 閾値）**: Plan §5.9.3 の閾値（READ 01 HIGH > 0.50 等）を維持。Shadow 発火 0 は **配線確認済み waiver** — [read council minutes](../../docs/analysis/evidence/doctrine_integration_gate3_p9_read_council_minutes_20260527.md)。寄与評価は **Gate 4 / P5 Stage 2 Shadow** へ移管
 
 ### 9.6 ロールバック
 

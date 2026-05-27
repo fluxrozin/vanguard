@@ -1,0 +1,10 @@
+{
+  "week_label": "2026w10",
+  "variant_label": "p4_firm_20260527_clipped_soft",
+  "status": "active",
+  "triggered": [],
+  "should_halt": false,
+  "staking_mode_resolved": "fractional_kelly",
+  "prior_bet_count": 0,
+  "prior_weekly_roi": null
+}

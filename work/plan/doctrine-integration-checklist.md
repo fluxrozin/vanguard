@@ -34,7 +34,7 @@
 | P6    | race_type 5 分類と三段スコープ                                                                                 | 🟡   | モデル              | A1 (W6)            | —                      | [merge_go](../../docs/analysis/evidence/doctrine_integration_P6_merge_go_20260525.md)                                                                                                                                                                                                                |
 | P7    | 連敗停止の自動化（auto-halt triggers）                                                                         | 🟡   | 運用                | W1                 | —                      | `docs/analysis/evidence/doctrine_integration_P7_*.md`                                                                                                                                                                                                                                                |
 | P8    | 暗黙知 10 特徴量                                                                                               | ⚪   | —                   | A3 (W9)            | —                      | `docs/analysis/evidence/doctrine_integration_P8_*.md`                                                                                                                                                                                                                                                |
-| P9    | race-meta 層（pace_scenario_prob）                                                                             | 🟡   | —                   | A4 (W10)           | —                      | [Phase 2](../../docs/analysis/evidence/doctrine_integration_P9_phase2_20260527.md) / [Phase 1](../../docs/analysis/evidence/doctrine_integration_P9_phase1_20260527.md)                                                                                                                            |
+| P9    | race-meta 層（pace_scenario_prob）                                                                             | 🟡   | —                   | A4 (W10)           | —                      | [Phase 2](../../docs/analysis/evidence/doctrine_integration_P9_phase2_20260527.md) / [Phase 1](../../docs/analysis/evidence/doctrine_integration_P9_phase1_20260527.md)                                                                                                                              |
 | P10   | 敗因タクソノミー 6 値                                                                                          | 🟡   | モデル              | A1 (W7)            | —                      | [merge_go](../../docs/analysis/evidence/doctrine_integration_P10_merge_go_20260525.md)                                                                                                                                                                                                               |
 | P11   | Pre-Off 情報チャネル（Decision 専用）                                                                          | ⚪   | —                   | A8 (W11)           | —                      | `docs/analysis/evidence/doctrine_integration_P11_*.md`                                                                                                                                                                                                                                               |
 | P12   | 三段トリアージと NO_BET 透明化                                                                                 | 🟡   | 運用                | A2 (W8)            | —                      | [merge_go](../../docs/analysis/evidence/doctrine_integration_P12_merge_go_20260525.md)                                                                                                                                                                                                               |
@@ -169,7 +169,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [ ] P6: 採用ゲート `n_bets ≥ 150` を割っていない
 - [ ] P10: 敗因 6 値の SHAP 方向が思想と整合
 - [ ] P12: NO_BET 三発火源内訳が週次レポートで透明化された
-- [ ] P4 Firm: Soft 比で ROI 改善 or DD 改善のいずれかを満たす — **層 B gate10 PASS** [firm_optuna](../../docs/analysis/evidence/doctrine_integration_P4_firm_optuna_20260527.md)（α=0.10 Optuna 50 trials、層 A 正式判定待ち）
+- [ ] P4 Firm: Soft 比で ROI 改善 or DD 改善のいずれかを満たす — **層 B gate10 PASS** [firm_bounded](../../docs/analysis/evidence/doctrine_integration_P4_firm_bounded_20260527.md)（Gate 2 候補=bounded TOML；raw/clip は研究証跡；層 A 正式判定待ち）
 
 #### 3.2.2 通過判定結果
 
@@ -272,6 +272,21 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] 合議準備パックを配布した — [pack](../../docs/analysis/evidence/doctrine_integration_gate3_p9_council_pack_20260527.md)
 - [x] 合議実施: 2026-05-27 — [minutes](../../docs/analysis/evidence/doctrine_integration_gate3_p9_council_minutes_20260527.md) / [ballot](../../docs/analysis/evidence/doctrine_integration_gate3_council_ballot_20260527.md)
 - [x] 結論: **案 A 可決** — 5 値閾値維持；Brier < 0.20 は参考値のみ；Phase 2 Decision 配線 proceed
+- [ ] Gate 3 正式判定 — **延期**（層 A forward 待ち）
+
+### 4.17c Gate 2 部分合議 — P4 Firm DOCTRINE_BOUNDS / w_exacta（2026-05-27）
+
+- [x] 合議準備パックを配布した — [pack](../../docs/analysis/evidence/doctrine_integration_gate2_p4_council_pack_20260527.md)
+- [x] 合議実施: 2026-05-27 — [minutes](../../docs/analysis/evidence/doctrine_integration_gate2_p4_council_minutes_20260527.md) / [ballot](../../docs/analysis/evidence/doctrine_integration_gate2_p4_council_ballot_20260527.md)
+- [x] 結論: **案 A+B 可決** — raw best は研究証跡；clip + 制約 Optuna 両方必須；Gate 2 候補は bounds 内 replay 勝者
+- [x] clip + bounded replay evidence — [P4 firm bounded](../../docs/analysis/evidence/doctrine_integration_P4_firm_bounded_20260527.md)（bounded 勝者、50 trials 完走）
+- [ ] Gate 2 正式判定 — **延期**（層 A forward 待ち）
+
+### 4.17d Gate 3 部分合議 — P9 DECISION READ 01/02 閾値（2026-05-27）
+
+- [x] 合議準備パックを配布した — [pack](../../docs/analysis/evidence/doctrine_integration_gate3_p9_read_council_pack_20260527.md)
+- [x] 合議実施: 2026-05-27 — [minutes](../../docs/analysis/evidence/doctrine_integration_gate3_p9_read_council_minutes_20260527.md) / [ballot](../../docs/analysis/evidence/doctrine_integration_gate3_p9_read_council_ballot_20260527.md)
+- [x] 結論: **案 A 可決** — Plan §5.9.3 閾値維持；Shadow 発火 0 は配線確認済み waiver；寄与評価は Gate 4 / P5 Stage 2 Shadow 移管
 - [ ] Gate 3 正式判定 — **延期**（層 A forward 待ち）
 
 ### 4.1 #1 命名統一（Track A/B/C か Stage1/Meta/Portfolio か）

@@ -236,7 +236,12 @@ def _objective_value(
     )
 
 
-def _params_from_trial(trial: optuna.Trial, *, has_calibrators: bool = False) -> PortfolioParams:
+def _params_from_trial(
+    trial: optuna.Trial,
+    *,
+    has_calibrators: bool = False,
+    enforce_doctrine_bounds_sampling: bool = False,
+) -> PortfolioParams:
     show_prob_multiplier = 2.1
     show_prob_cap = 0.98
     show_odds_slope = 0.42
@@ -256,15 +261,19 @@ def _params_from_trial(trial: optuna.Trial, *, has_calibrators: bool = False) ->
 
     use_robust_ev = trial.suggest_categorical("use_robust_ev", [True, False]) if has_calibrators else False
 
+    w_frame_quinella_hi = DOCTRINE_BOUNDS["w_frame_quinella_max"] if enforce_doctrine_bounds_sampling else 0.5
+    w_exacta_hi = DOCTRINE_BOUNDS["w_exacta_max"] if enforce_doctrine_bounds_sampling else 0.5
+    w_trifecta_hi = DOCTRINE_BOUNDS["w_trifecta_max"] if enforce_doctrine_bounds_sampling else 0.3
+
     return PortfolioParams(
         w_win=trial.suggest_float("w_win", 0.2, 0.8),
         w_show=trial.suggest_float("w_show", 0.1, 0.6),
         w_wide=trial.suggest_float("w_wide", 0.0, 0.5),
-        w_frame_quinella=trial.suggest_float("w_frame_quinella", 0.0, 0.5),
+        w_frame_quinella=trial.suggest_float("w_frame_quinella", 0.0, w_frame_quinella_hi),
         w_quinella=trial.suggest_float("w_quinella", 0.0, 0.5),
-        w_exacta=trial.suggest_float("w_exacta", 0.0, 0.5),
+        w_exacta=trial.suggest_float("w_exacta", 0.0, w_exacta_hi),
         w_trio=trial.suggest_float("w_trio", 0.0, 0.4),
-        w_trifecta=trial.suggest_float("w_trifecta", 0.0, 0.3),
+        w_trifecta=trial.suggest_float("w_trifecta", 0.0, w_trifecta_hi),
         ev_threshold_win=trial.suggest_float("ev_threshold_win", -0.02, 0.10),
         ev_threshold_show=trial.suggest_float("ev_threshold_show", -0.02, 0.08),
         ev_threshold_wide=trial.suggest_float("ev_threshold_wide", -0.03, 0.12),
@@ -452,6 +461,7 @@ def run_optimization(
     models_dir: Path | None = None,
     n_jobs: int = 1,
     doctrine_alpha_stage: str = "baseline",
+    enforce_doctrine_bounds_sampling: bool = False,
 ) -> None:
     output_root.mkdir(parents=True, exist_ok=True)
     db_path = output_root / "optuna_study.db"
@@ -494,7 +504,11 @@ def run_optimization(
         logger.warning("枠連オッズのロードに失敗したためポートフォリオ最適化は近似オッズで継続", exc_info=True)
 
     def objective(trial: optuna.Trial) -> float:
-        params = _params_from_trial(trial, has_calibrators=has_calibrators)
+        params = _params_from_trial(
+            trial,
+            has_calibrators=has_calibrators,
+            enforce_doctrine_bounds_sampling=enforce_doctrine_bounds_sampling,
+        )
         doctrine_alpha = trial.suggest_categorical(
             "doctrine_alpha",
             resolve_doctrine_alpha_search(doctrine_alpha_stage),
@@ -591,6 +605,11 @@ def parse_args() -> argparse.Namespace:
         default="baseline",
         help="doctrine_alpha 探索段階 (baseline=0 only, soft=0/0.05, firm=0.10, hard=0.20)",
     )
+    parser.add_argument(
+        "--enforce-doctrine-bounds-sampling",
+        action="store_true",
+        help="w_exacta / w_trifecta / w_frame_quinella の探索上限を DOCTRINE_BOUNDS に合わせる",
+    )
     return parser.parse_args()
 
 
@@ -609,6 +628,7 @@ def main() -> None:
         min_bets=args.min_bets,
         n_jobs=args.jobs,
         doctrine_alpha_stage=str(args.doctrine_alpha_stage),
+        enforce_doctrine_bounds_sampling=bool(args.enforce_doctrine_bounds_sampling),
     )
 
 
