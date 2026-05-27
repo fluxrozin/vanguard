@@ -56,6 +56,8 @@
 
 **2026-05-28 Phase 5.D 第一合議**: G4-P5-D0/D2/D3/D4 **可決** · G4-P5-D1 Prod GO **延期** — [minutes](../../docs/analysis/evidence/doctrine_integration_P5_stage3_council_minutes_20260528.md) / [ballot](../../docs/analysis/evidence/doctrine_integration_P5_stage3_council_ballot_20260528.md)（threshold=0 維持・D1-R1 は層 A 4 週後）
 
+**2026-05-28 P17 UI 合議**: Stage 3b フォローアップ完了 + §10 #19–#21 案 A 一括可決 — [minutes](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md) / [ballot](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_ballot_20260528.md) / [pack](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_pack_20260528.md)
+
 **2026-05-28 事務バッチ（§2 / §3.4）**: P14 **着手判定完結（案 A）** · Gate 4 **新統計採用ゲート次クォーター持ち越し** 議事録明記 — [P14 minutes](../../docs/analysis/evidence/doctrine_integration_gate4_p14_council_minutes_20260527.md) / [P17 stats deferral](../../docs/analysis/evidence/doctrine_integration_gate4_p17_stats_deferral_minutes_20260528.md)
 
 ## 1. Phase 進捗ダッシュボード
@@ -291,7 +293,8 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 #### 3.4.1 通過条件
 
-- [ ] P4 Hard: α=0.20 で ROI が下がらないことを確認、または「思想を改訂する」「Firm に戻す」の合議完了
+- [x] P4 Hard 層 B: Optuna best（36/50 trial）+ w10–w13 replay **PASS**（ROI 改善・DD 悪化は合議保留）— [hard bounded](../../docs/analysis/evidence/doctrine_integration_P4_hard_bounded_20260528.md)（2026-05-28）
+- [ ] P4 Hard 層 A / 合議: α=0.20 本番採用 or Firm 維持 or 思想改訂（DD 悪化を踏まえた三者合議）
 - [ ] P5 Stage 3: 4 条件すべて満たした — **#1 可決** / **#2–4 延期** — [stage3 minutes](../../docs/analysis/evidence/doctrine_integration_P5_stage3_council_minutes_20260528.md)（D1-R1 待ち）
 - [ ] P5 本番反映後 4 週で `false_negative_rate < 5%` を維持
 - [ ] P9: race-meta の DECISION READ 01 / 02 が Decision スコア寄与に貢献
@@ -531,39 +534,56 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 Doctrine Vol.IV §07 拡張で言語化された心理吸収三装置のうち (b)「最大連敗・最長低迷期間の事前開示」を P17 Stage 2 follow-up に組み込むか、次クォーター四半期合議へ持ち越すかを決定する。
 
-- [ ] 合議実施: **次クォーター四半期合議（暫定 2026-09 月）**
-- [ ] 結論: \***\*\_\_\_\_\*\***
-- [ ] 着手判定の前提整備（Stage 5 観察完了後）:
-  - [ ] 戦術プリセット別バックテスト最大連敗・最長低迷期間の正本テーブル（`docs/spec/methodology-and-metrics.md` 新節「戦術別期待レンジと心理的下限」内に併設）
-  - [ ] UI 開示位置の決定（プリセット選択ヒント vs ダッシュボード警報帯）
-  - [ ] 文言テンプレート確定（「想定内の苦しさ」「想定外の苦しさ」表記）
-- [ ] 採用案: P17 Stage 2 follow-up（次クォーター）として `ProRaceTacticField` の `tacticBudgetCaps` 隣に「想定最大連敗 N 戦」を追記
-- [ ] 不採用案: 数値開示を継続せず、`hit_rate_context.verdict` のラベルだけで運用する（§5.13.4 のみで完結）
-- [ ] 推奨: **Stage 5 観察 1 週分のデータで正本テーブルを暫定起票 → 次クォーター合議で本実装可否を決定**（情報密度が UI に見合うかを実データで判断）
+- [x] 合議準備パック配布 — [P17 UI pack](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_pack_20260528.md) 論点 **UI-19**（2026-05-28）
+- [x] 合議実施: **2026-05-28** — [P17 UI minutes](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md)（**UI-19 案 A 可決**）
+- [x] 結論: **本実装延期**（2026-09 四半期 GO/NO-GO）。`hit_rate_context` を本期正本とする
+- [ ] 着手判定の前提整備（**Stage 5 観察後・w23+2 週目安**）:
+  - [ ] 戦術プリセット別バックテスト最大連敗・最長低迷期間の正本テーブル（`methodology-and-metrics.md` §3.5 拡張 + evidence 起票）
+  - [ ] UI 開示位置の決定（プリセット選択ヒント vs ダッシュボード警報帯）— **2026-09 合議**
+  - [ ] 文言テンプレート確定（「想定内の苦しさ」「想定外の苦しさ」表記）— **2026-09 合議**
+- [ ] 本実装候補: `ProRaceTacticField` 隣「想定最大連敗 N 戦」— **2026-09 GO/NO-GO のみ**
+- [x] 不採用（本期）: 数値開示のみで `hit_rate_context` を置き換える案は採用しない
+- [x] 暫定テーブル起票タスク — [UI minutes §5](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md) で承認済み
 
 ### 4.20 #20 **裁量枠の隔離**（v2.6 同期・Vol.IV §07 拡張 心理吸収三装置 (c)）
 
 Doctrine Vol.IV §07 拡張で言語化された心理吸収三装置のうち (c)「裁量枠の隔離」（週次総資金 1% 以内・本格モード統計に混入させない）を新規実装するか、現行の OVERRIDE_LOSS 記録による吸収を継続するかを決定する。本期は構想のみ。
 
-- [ ] 合議実施: **次クォーター四半期合議（暫定 2026-09 月）**
-- [ ] 結論: \***\*\_\_\_\_\*\***
-- [ ] 採用案 A: 第 3 の器として `var/discretionary_budget/<period>/` を新設（PRO/PLAY と並ぶ独立 vessel）
-- [ ] 採用案 B: PRO 内部の sub-vessel として `pro_race_tactic = "discretionary"` を追加（既存 4 択を拡張）
-- [ ] 不採用案: 裁量介入は完全禁止のまま、OVERRIDE_LOSS（§5.13.3）の記録で吸収する現行運用を継続（Doctrine 整合的）
-- [ ] 推奨: **本期は構想のみ・実装は次クォーター以降**。PRO/PLAY 2 vessel（Vol.VI §06）の器分離契約を本期 P17 Stage 4 でリリースし、その安定運用 1 四半期後に第 3 の器導入を再検討する
-- [ ] 影響評価: 採用案 A/B いずれも `mvp_weekly` 統計集計の更新が必要・運用負荷増・採用ゲート n_bets 評価への影響を要分析
+- [x] 合議準備パック配布 — [P17 UI pack](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_pack_20260528.md) 論点 **UI-20**（2026-05-28）
+- [x] 合議実施: **2026-05-28** — [P17 UI minutes](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md)（**UI-20 案 A 可決**）
+- [x] 結論: **本期は構想のみ**。OVERRIDE_LOSS（§5.13.3）記録で吸収。2026-09 四半期で A/B 再議
+- [ ] 採用案 A（次クォーター候補）: `var/discretionary_budget/<period>/` 新 vessel
+- [ ] 採用案 B（次クォーター候補）: `pro_race_tactic = "discretionary"` 拡張
+- [x] 本期運用: OVERRIDE_LOSS 記録継続（不採用案＝本期正とする運用を可決）
+- [x] 器分離: `system-design.md` §7.3 に第 3 vessel は**追記しない**（2026-05-28 合議）
+- [ ] 影響評価（2026-09）: A/B 採用時の `mvp_weekly` 集計・採用ゲート n_bets への影響
 
 ### 4.21 #21 **戦術プリセット切り替えタイミングの doctrine と実装の乖離整合**（v2.6 同期・Vol.III §07 / Vol.VI §08 拡張）
 
 Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区切り」を推奨し「レース中／日中途中」を不可としているが、現行実装では `pro_race_tactic` をレース毎に変更可能である。この乖離をどう整合させるか決定する。
 
-- [ ] 合議実施: **次クォーター四半期合議（暫定 2026-09 月）**
-- [ ] 結論: \***\*\_\_\_\_\*\***
-- [ ] 整合案 A: doctrine 通り `pro_race_tactic` をセッション宣言時に固定する実装変更（P17 Stage 0b 凍結仕様の改訂が必要・本期スコープ外）
-- [ ] 整合案 B: 実装通り「レース毎自由・推奨はセッション開始時」を doctrine 側の弱い規律として再定式化（Vol.III §07 切替規律表を「推奨」と「許容」の 2 段階に doctrine 改訂）
-- [ ] **整合案 C（本書初期推奨）**: 「戦術プリセット切替頻度」を §5.13 doctrine_alignment 週次レポートで監視し、過度な切替（例: 同一日に 3 種以上の切替）を四半期合議のレビュー対象とする
-- [x] C 採用時の実装: `doctrine_alignment.tactic_switch_count` を週次集計に追加（実装難度: 低・本期 P13 で吸収可能）— `doctrine_alignment.py`（2026-05-26）
-- [x] doctrine 側の同期: `webui-guide.md` v3.0 UX ガイダンス節に「推奨される使い方」（セッション開始時／週の区切り）を追記 — §9.4.5.3（2026-05-26）
+- [x] 合議準備パック配布 — [P17 UI pack](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_pack_20260528.md) 論点 **UI-21**（2026-05-28）
+- [x] 合議実施: **2026-05-28** — [P17 UI minutes](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md)（**UI-21 案 A＝整合案 C 正式可決**）
+- [x] 結論: **整合案 C** — レース毎変更を許容、週次 `tactic_switch_review_required` で監視のみ
+- [x] 整合案 A（セッション固定実装）: **本期否決**
+- [ ] 整合案 B（Doctrine「推奨/許容」2 段階化）: **次クォーター候補**（必須ではない）
+- [x] 整合案 C: 週次監視 + 四半期レビュー — [P13 evidence](../../docs/analysis/evidence/doctrine_integration_P13_tactic_switch_review_20260527.md)
+- [x] C 実装: `tactic_switch_review_required` — `doctrine_alignment.py`（2026-05-26）
+- [x] doctrine / UI: §9.4.5.3 推奨される使い方 — `webui-guide.md`（2026-05-26）
+
+### 4.23 P17 UI フォローアップ合議（2026-05-28 パック起票）
+
+Stage 3b 残タスク完了確認と §10 #19–#21 の着手判定を **1 セッション**にまとめる。
+
+- [x] 合議準備パックを配布した — [pack](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_pack_20260528.md) / [ballot](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_ballot_20260528.md)
+- [x] 合議実施: **2026-05-28**
+- [x] 結論:
+  - [x] **UI-P17-1**: Stage 3b フォローアップ完了（PAT / P1 トークン / `/pro/predictions` 含む）— 案 A 可決
+  - [x] **UI-19**: 案 **A** — 本実装延期・暫定 BT テーブル準備承認・2026-09 GO/NO-GO
+  - [x] **UI-20**: 案 **A** — 本期構想のみ・OVERRIDE 継続・2026-09 再議
+  - [x] **UI-21**: 案 **A** — 整合案 C 監視のみ正式可決
+  - [x] **UI-P17-2**: Stage 5 観察継続・legacy 削除は別合議
+- [x] 議事録確定 — [minutes](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md)
 
 ### 4.22 現在地トレース履歴（四半期更新）
 
@@ -682,12 +702,13 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 - [x] **P17 Stage 0b 設計凍結**: PRO/PLAY 2 vessel・影響プレビュー UX・理由ラベル UI・shrink フェーズ表示・`single_race_opt` 廃止方針・統計連続性方針を v3.0 Draft に統合 — [§9 Frozen](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b) / [minutes](../../docs/analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)
 - [x] **P17 v3.0 ビジュアル方針（Frozen supplement）**: ゼロベース・モバイルファースト・netkeiba 参考（視覚/UX のみ）を §9.8 に追記 — [§9.8](../../docs/spec/webui-guide.md#98-visual--responsive-design-policy凍結追記) / [evidence](../../docs/analysis/evidence/doctrine_integration_P17_visual_design_policy_20260526.md)（2026-05-26）
 - [x] **P17 §9.8.6 1 レース 2 カラム配置**: モバイル縦積み / PC 横並びを仕様凍結 + `V2RaceDetailLayout` 実装 — [§9.8.6](../../docs/spec/webui-guide.md#986-1-レース画面--出馬表--予測パネルレスポンシブ配置)（2026-05-26）
-- [x] **P17 §9.8.7 カラーモード（初版ライトのみ）**: ダークモード切替・OS 連動は Stage 4 非搭載 — [§9.8.7](../../docs/spec/webui-guide.md#987-カラーモードテーマ)（2026-05-26）
+- [x] **P17 §9.8.7 カラーモード（ライト固定）**: ダークモードは **非搭載・不実施**（2026-05-28 ユーザー決定。follow-up 再検討も行わない）— [§9.8.7](../../docs/spec/webui-guide.md#987-カラーモードテーマ)
 - [x] **P17 PRO 設定 UX follow-up**: §9.4.1–§9.4.3 — 予算レイヤ・1 画面フォーム・有効値 API — `v2-portfolio-settings.tsx` / `portfolio_mutation_service.py`（2026-05-26）
 - [x] **P17 Stage 1 バックエンド配線**: `session_mode` / PLAY セッション / mutation preview-commit / Deprecation ヘッダ — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)（PR #3）
 - [x] **P17 Stage 4 リリース**: `webui-guide.md` v3.0 Stable 格上げ（旧 §3.4 / Operator UX 節を v3.0 に統合済みで吸収）— [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md)（2026-05-27）
 - [x] **`webui-guide.md` 注記**: 既存 UI 凍結・`single_race_opt` 廃止予告 — §1.1（2026-05-25 追記）
 - [x] **採用経路の必須表示**（予測種別・fallback・分前・`realtime_ml_diagnostics`）— §3.2.1（2026-05-26）
+- [x] **Dev UI 設計起票** — §9.11 Draft（2026-05-28。vessel 非該当・PRO read-only・黒ヘッダー/フッター・モバイル不可）
 
 ### 5.14 `frontend/` 配下
 
@@ -726,7 +747,9 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
   - [x] **出馬表 EV 印（予算執行前）** — API `entry_marks` + `mark_basis: pre_budget_ev_win` 導出、フロント `entry_marks` 優先表示、旧スナップショットは §9.10.2 フォールバック — [§9.10.3](../../docs/spec/webui-guide.md#9103-出馬表予想列--予算執行前-ev-印正本未実装) / [frontend evidence §7](../../docs/analysis/evidence/doctrine_integration_P17_stage3b_frontend_20260526.md)
   - [x] **要件書 v1.1 + webui-guide §9.8.8/§9.8.9 同期** — 実装記録 §15 / 枠色表示規範 / route group 分離（2026-05-26）
   - [x] **`main` マージ** — PR #5 @ `7b2a09c`（2026-05-27）
-  - [ ] **§13.5 AFTER スクショ手動撮影** — BEFORE 比較（ユーザー手動）
+  - [x] **Stage 3b フォローアップ合議完了**（PAT / P1 / `/pro/predictions`）— [UI minutes](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md)（2026-05-28）
+  - [x] **§13.5 AFTER スクショ手動撮影** — **不実施**（2026-05-28 ユーザー決定。設計時 BEFORE のみ残存可）
+  - [ ] **§9.8.9 P2 残**（icons barrel 等）— 次クォーター候補（2026-05-28 UI 合議）
 - [x] P17 Stage 2: ESLint / Prettier / TypeScript すべて PASS — `uv run task quality:frontend`（2026-05-26）
 - [x] **P17 Stage 2: PR #4 マージ** — `main` @ `26ec025`（2026-05-26）
 - [x] **P17 Stage 3: 内部試用**（1 週間・DB 不要）— [kickoff](../../docs/analysis/evidence/doctrine_integration_P17_stage3_trial_kickoff_20260526.md) / [ux review PASS 20260526](../../docs/analysis/evidence/P17_ux_review_20260526.md)（2026-05-26 完了）
@@ -734,6 +757,9 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 - [x] **P17 Stage 4 follow-up: レガシー内リンク修正** — `race-list` / `legacy/race` / 旧 URL 301（`1c2b721`）— [運用方針 §3](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md#3-フォローアップ-レガシー内リンクが-pro-に飛ぶ問題1c2b721)
 - [x] **P17 本番運用方針（選択肢 A）確定** — 日常 `/pro`・`/play`、レガシーは参照用、UI 削除は Stage 5 後 — [運用方針](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)（2026-05-27）
 - [ ] **P17 レガシー UI コード削除** — Stage 5 観察・ログ確認後に別 PR（即時削除しない）
+- [ ] **Dev UI（§9.11）Dev-0**: `VANGUARD_DEV_UI_ENABLED` + middleware + `DevLayoutShell` + env off 時 404 — [§9.11](../../docs/spec/webui-guide.md#911-dev-ui--閲覧専用デバッグ-uidraft未実装)
+- [ ] **Dev UI Dev-1**: `/dev/pro/race/[id]` — 共有 PRO 1 レース + `readOnly` + 内部数値パネル（API `session_mode=pro` 固定）
+- [ ] **Dev UI Dev-2〜3**: `/dev/pro` ダッシュボード・races・settings preview・predictions・doctrine（mutation UI なし）
 
 ### 5.15 `docs/spec/methodology-and-metrics.md`（DD 4 視点）
 

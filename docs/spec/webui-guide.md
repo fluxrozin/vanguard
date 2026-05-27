@@ -54,6 +54,8 @@ P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で
 
 **2026-05-26 追記**: v3.0 初版の **カラーモードはライトのみ** を §9.8.7 に凍結追記した（ダークモード切替・OS 連動は初版非搭載）。
 
+**2026-05-28 追記**: ダークモードは **将来 follow-up も含め非搭載**（ライトモード固定を正本とする）。§9.8.9 の BEFORE/AFTER 比較用 **AFTER スクショ手動撮影は実施しない**（§13.5 evidence 参照の設計時 BEFORE のみ残存可）。
+
 **2026-05-26 追記**: P17 Stage 3b ビジュアルリフレッシュ要件 v0.1 を §9.8.8（デザイントークン）・§9.8.9（コンポーネント別ビジュアル仕様）に Frozen supplement として追記した。正本 evidence: [`doctrine_integration_P17_stage3b_visual_refresh_requirements_20260526.md`](../analysis/evidence/doctrine_integration_P17_stage3b_visual_refresh_requirements_20260526.md)。
 
 **2026-05-26 追記**: §9.8.8 PRO/PLAY primary HEX 確定（PRO=`#1e3a8a` 白文字運用 / PLAY=`#f97316` **黒文字運用必須**）。コントラスト測定の誤りで暫定 `#ff7a45` 白文字運用案は不採用とした。詳細は evidence §3.1.1a / §12.3。
@@ -73,6 +75,8 @@ P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で
 **2026-05-28 追記**: [P17 UI 合議](../analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md) — Stage 3b フォローアップ完了可決。§10 #19 本実装延期・#20 本期構想のみ・#21 整合案 C 正式可決。
 
 **2026-05-28 追記**: §9.8.9 — **WIN5 バッジは非採用**（netkeiba 参考の馬券種バッジは仕様に含めない）。**`/pro/races` 一覧はテーブル + edge-to-edge の現行 `V2RaceList` を正**とし、PC 2 列カードグリッドは採用しない。§9.8.9.6。
+
+**2026-05-28 追記**: **Dev UI**（§9.11）— `/dev` 配下の閲覧専用デバッグ UI の設計方針を起票（**未実装**）。vessel ではなく PRO データの read-only ビュー。ライト配色 + 黒ヘッダー/フッター。モバイル不可。
 
 ## 2. 画面構成
 
@@ -516,23 +520,31 @@ Plan 正本: [`doctrine-integration-plan.md`](../../work/plan/doctrine-integrati
 
 ### 9.1 新 UI ルート設計（凍結案）
 
-| ルート（v3.0）        | vessel | 画面                                                                   | 備考                                                               |
-| --------------------- | ------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `/`                   | PRO    | **本格ホーム**（ダッシュボード）                                       | **起動時デフォルト**。`/pro` へリダイレクト可                      |
-| `/pro`                | PRO    | 本格ダッシュボード（週次サマリ・shrink フェーズ・理由ラベル集約）      | 旧 `/monitoring` を統合。初回アクセスで PRO セッションを暗黙宣言可 |
-| `/pro/races`          | PRO    | レース一覧                                                             | 旧 `/` の PRO 版                                                   |
-| `/pro/race/[raceId]`  | PRO    | PRO 1 レース（3 層 UX）                                                | 正本 **長期運用** + 任意 **戦術**（§9.4.5.1 `ProRaceTacticField`） |
-| `/pro/settings`       | PRO    | 設定（影響プレビュー 2 段階）                                          | 数値はプレビュー時のみ。**遊びモード開始**の補助導線を置いてよい   |
-| `/play`               | PLAY   | **レース選択へリダイレクト**                                           | 旧「残額ハブ」は廃止。`/play/races` が PLAY のホーム（§9.2.1）     |
-| `/play/races`         | PLAY   | レース選択                                                             | 残額 0 ではレース選択不可・**本格運用に戻る**（§9.2.1）            |
-| `/play/race/[raceId]` | PLAY   | PLAY 1 レース                                                          | **買い方** 通常/勝負（§9.4.6）。残額はサイトヘッダ帯（§9.2.1）     |
-| `/play/settings`      | —      | **廃止**（`/play/races` へリダイレクト）                               | 開始時予算・残額はヘッダ帯で表示（§9.2.1）                         |
-| `/legacy`             | —      | 旧 UI トップ（レース一覧）                                             | **参照用**。本番日常は `/pro`                                      |
-| `/legacy/monitoring`  | —      | 旧週次モニタリング                                                     | 同上                                                               |
-| `/legacy/race/[id]`   | —      | 旧 1 レース画面                                                        | **長期運用**のみ推奨。`single_race_opt` は API 410                 |
-| （301）               | —      | `/monitoring` → `/legacy/monitoring`、`/race/:id` → `/legacy/race/:id` | 旧ブックマーク互換（`next.config.ts`）                             |
+| ルート（v3.0）         | vessel | 画面                                                                   | 備考                                                               |
+| ---------------------- | ------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `/`                    | PRO    | **本格ホーム**（ダッシュボード）                                       | **起動時デフォルト**。`/pro` へリダイレクト可                      |
+| `/pro`                 | PRO    | 本格ダッシュボード（週次サマリ・shrink フェーズ・理由ラベル集約）      | 旧 `/monitoring` を統合。初回アクセスで PRO セッションを暗黙宣言可 |
+| `/pro/races`           | PRO    | レース一覧                                                             | 旧 `/` の PRO 版                                                   |
+| `/pro/race/[raceId]`   | PRO    | PRO 1 レース（3 層 UX）                                                | 正本 **長期運用** + 任意 **戦術**（§9.4.5.1 `ProRaceTacticField`） |
+| `/pro/settings`        | PRO    | 設定（影響プレビュー 2 段階）                                          | 数値はプレビュー時のみ。**遊びモード開始**の補助導線を置いてよい   |
+| `/play`                | PLAY   | **レース選択へリダイレクト**                                           | 旧「残額ハブ」は廃止。`/play/races` が PLAY のホーム（§9.2.1）     |
+| `/play/races`          | PLAY   | レース選択                                                             | 残額 0 ではレース選択不可・**本格運用に戻る**（§9.2.1）            |
+| `/play/race/[raceId]`  | PLAY   | PLAY 1 レース                                                          | **買い方** 通常/勝負（§9.4.6）。残額はサイトヘッダ帯（§9.2.1）     |
+| `/play/settings`       | —      | **廃止**（`/play/races` へリダイレクト）                               | 開始時予算・残額はヘッダ帯で表示（§9.2.1）                         |
+| `/legacy`              | —      | 旧 UI トップ（レース一覧）                                             | **参照用**。本番日常は `/pro`                                      |
+| `/legacy/monitoring`   | —      | 旧週次モニタリング                                                     | 同上                                                               |
+| `/legacy/race/[id]`    | —      | 旧 1 レース画面                                                        | **長期運用**のみ推奨。`single_race_opt` は API 410                 |
+| （301）                | —      | `/monitoring` → `/legacy/monitoring`、`/race/:id` → `/legacy/race/:id` | 旧ブックマーク互換（`next.config.ts`）                             |
+| `/dev/pro`             | —      | Dev ダッシュボード（§9.11）                                            | **未実装**。PRO 閲覧専用。`/pro` からの導線なし                    |
+| `/dev/pro/races`       | —      | Dev レース一覧                                                         | 同上                                                               |
+| `/dev/pro/race/[id]`   | —      | Dev PRO 1 レース（内部数値開示）                                       | 同上                                                               |
+| `/dev/pro/settings`    | —      | Dev 設定（preview GET のみ）                                           | mutation commit 不可                                               |
+| `/dev/pro/predictions` | —      | Dev 予測履歴                                                           | 同上                                                               |
+| `/dev/pro/doctrine`    | —      | Dev doctrine 整合パネル                                                | 同上                                                               |
 
 **Stage 4 以降**: `/v2/*` は `/pro`・`/:path*` へ 301。並走実装だった `frontend/src/app/v2/` は `(operator)/` に昇格済み（§1.1.4・[Stage 4 証跡](../analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md)）。
+
+**Dev UI（§9.11）**: `/dev/*` は **Vol.VI の vessel ではない**。API は常に `session_mode=pro` を使用する閲覧専用ルート群である。
 
 ### 9.2 PRO / PLAY セッションフロー（凍結案）
 
@@ -969,7 +981,8 @@ v3.0 UI（`/v2/*` 並走実装を含む）の**初版リリース（P17 Stage 4�
 | 配色設計                     | netkeiba 参考（§9.8.3）・ゼロベース配色（§9.8.1）は **ライトパレットを正** とする                                                                                    |
 | shadcn/ui 共有コンポーネント | スキャフォールド由来の `dark:` Tailwind 修飾子は残存しうるが、v3 画面の**見た目の正本はライト表示**とする。ビジュアルリフレッシュ PR（§9.8.5）でライト配色を確定する |
 | legacy UI                    | `frontend/app/legacy/` 側の既存ダーク対応は v3 初版スコープ外（隔離維持）                                                                                            |
-| 将来                         | ダークモードは **follow-up**（Stage 4 以降・別 Phase）として検討可。初版リリースの採用判定条件には含めない                                                           |
+| 将来                         | ダークモードは **非搭載**（2026-05-28 ユーザー決定）。follow-up・別 Phase への再検討も行わない。v3 UI のカラーモード正本は **ライト固定** とする                     |
+| Dev UI 帯色（§9.11）         | **黒ヘッダー/フッター**（`#171717` 暫定）は **vessel アクセント** であり、§9.8.7 のダークモード非搭載と矛盾しない。本文はライトのまま                                |
 
 #### 9.8.8 デザイントークン（P17 Stage 3b ビジュアルリフレッシュ要件 v1.1）
 
@@ -1375,3 +1388,123 @@ OpenAPI エクスポート・`types:generate:api` は API 実装と同一バッ�
 | 一覧記号との差 | §9.10.1 のレース単位記号と本節の馬単位印は別体系                                                            |
 
 実装 evidence: [`doctrine_integration_P17_stage3b_frontend_20260526.md`](../analysis/evidence/doctrine_integration_P17_stage3b_frontend_20260526.md) §7。
+
+### 9.11 Dev UI — 閲覧専用デバッグ UI（Draft・未実装）
+
+Status: **Draft**（2026-05-28 設計起票。**実装は未着手**）。
+
+#### 9.11.1 目的と位置づけ
+
+本節は **`/dev` 配下**に置く、**開発・障害調査・内部検証用**の Web UI 規範である。日常運用の正本は引き続き **`/pro`・`/play`**（§9.1）とする。
+
+| 観点               | Dev UI                                        | `/pro`・`/play`（Operator UX）      |
+| ------------------ | --------------------------------------------- | ----------------------------------- |
+| 利用者             | 開発者・運用責任者（同一 LAN / デスクトップ） | 運用者                              |
+| データ正本         | **常に PRO 経路**（`session_mode=pro`）       | vessel ごとに pro / play            |
+| Vol.VI vessel      | **該当しない**（第 3 vessel ではない）        | PRO / PLAY 2 vessel                 |
+| 統計・`mvp_weekly` | **書込み禁止**（閲覧のみ）                    | PRO のみ本格統計に計上              |
+| 内部数値           | **開示可**（§9.11.5）                         | §9.3 に従い非表示（理由ラベルのみ） |
+| モバイル           | **不可**（§9.11.4）                           | モバイルファースト（§9.8.2）        |
+| `/pro` からの導線  | **禁止**（§9.11.4）                           | —                                   |
+
+legacy UI（`/legacy/*`）削除後も内部数値を確認できる **後継デバッグ面** として位置づける。Operator UX Doctrine（§9.3）の規律は **Dev UI では緩和**するが、**`/pro` 画面には影響しない**（別ルート・別レイアウト）。
+
+#### 9.11.2 ビジュアル（§9.8.7 との関係）
+
+Dev UI は **ダークモードではない**。§9.8.7 の **ライト配色固定** を維持し、本文（カード・出馬表・予測パネル等）は `/pro` と同型の **ライトパレット** を用いる。
+
+PRO/PLAY と同様、**ヘッダー帯・フッター帯のみ** vessel 色でモード差を表す。
+
+| 部位              | Dev UI 規範                                                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------ |
+| ヘッダー/フッター | **黒**（例: `#171717` / Tailwind `neutral-900`）+ **白文字**。常時 **「DEV — 内部数値表示中」** ラベルを帯内に表示 |
+| 本文              | `bg-background` 等、既存 v3 ライトトークン（§9.8.8）を流用                                                         |
+| `.dark` クラス    | **付与しない**。`prefers-color-scheme` 連動も **しない**（§9.8.7 準拠）                                            |
+
+§9.8.8 の PRO=`#1e3a8a` / PLAY=`#f97316` に加え、Dev 帯色は **`#171717`（暫定）** を正本とする。HEX 確定時は §9.8.8.1 に追記する。
+
+#### 9.11.3 ルートと PRO 閲覧の対応
+
+Dev UI のルートは **`/pro/*` と対称** とし、実装は **PRO ページコンポーネントの共有** を正本とする（コピペによる `/pro` との乖離を禁止）。
+
+| Dev ルート               | 対応する PRO 正本  | 備考                             |
+| ------------------------ | ------------------ | -------------------------------- |
+| `/dev/pro`               | `/pro`             | ダッシュボード + 内部 KPI パネル |
+| `/dev/pro/races`         | `/pro/races`       | レース一覧                       |
+| `/dev/pro/race/[raceId]` | `/pro/race/[id]`   | 1 レース + 内部数値パネル        |
+| `/dev/pro/settings`      | `/pro/settings`    | preview GET のみ（commit 不可）  |
+| `/dev/pro/predictions`   | `/pro/predictions` | 予測履歴                         |
+| `/dev/pro/doctrine`      | `/pro/doctrine`    | doctrine 整合                    |
+
+**API 契約**:
+
+- すべての fetch / predict 系リクエストは **`session_mode: "pro"`** を固定する（`session_mode=dev` は **定義しない**）。
+- 予測スナップショットは `PredictionVessel = "pro"`（`prediction-snapshot-client.ts` の PRO 分岐）を使用する。
+- PLAY セッション（`sessionStorage` の `vessel=play`）中でも **`/dev` では PLAY へリダイレクトしない**（Dev 専用 route guard）。
+
+**フロント実装指針**:
+
+- route group: `frontend/src/app/(dev)/dev/...`
+- レイアウト: `DevLayoutShell`（黒ヘッダー/フッター）。`(operator)/` の `V2LayoutShell` とは分離
+- ページ: `uiMode: "operator" | "dev"` または `readOnly: true` を共有 PRO コンポーネントへ渡す
+- `V2Vessel` 型（`pro` \| `play`）は **拡張しない**
+
+#### 9.11.4 アクセス制御
+
+| 制御              | 規範                                                                                                                                    |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 有効化            | 環境変数 **`VANGUARD_DEV_UI_ENABLED=1`**（本番 Docker では **既定 off**）。`0` / 未設定時は `/dev/*` を **404**                         |
+| モバイル          | **アクセス不可**。Next.js **middleware** で User-Agent / viewport 判定に加え、**サーバー側で拒否**（UI のみの `hidden md:` では不十分） |
+| `/pro` からの導線 | ナビ・フッター・sitemap・運用画面から **リンク禁止**（§9.9.1 の内部キー非表示と同趣旨）                                                 |
+| PLAY リダイレクト | `syncProSessionForRoute` 等の PLAY 退避を **`/dev` では適用しない**                                                                     |
+| sessionStorage    | Dev 中は **`declareProSession` / PLAY 宣言を必須としない**（統計 vessel を汚さない。API は pro 固定で足りる）                           |
+
+#### 9.11.5 閲覧専用（mutation 禁止）
+
+Dev UI は **read-only** である。次の操作 UI は **非表示または無効化** する。
+
+| 禁止操作       | PRO 画面での例                            |
+| -------------- | ----------------------------------------- |
+| 予測実行       | `onPredict`                               |
+| 予測履歴削除   | `deleteSelectedSnapshot` / `deleteAll`    |
+| 採用版更新     | `adoptPredictionVersion`                  |
+| 設定コミット   | `POST .../mutation/commit`                |
+| 遊びモード開始 | `PlayModeStartDialog`                     |
+| PLAY 購入確定  | `V2PlayPurchaseActions`（Dev スコープ外） |
+
+**許可する read 操作**: レース詳細 GET、予測スナップショット GET、監視 JSON GET、`GET /api/portfolio/budget`、影響プレビュー **preview POST**（副作用は preview ファイルのみ・§9.4.4 `var/` 配下）。
+
+第 2 段階で、Dev 有効時のみ API が返す **追加 debug フィールド**（`decision_score`、EV 内訳、ガードレール乗数の生値等）を検討可。第 1 弾は **既存 API レスポンス内の非表示項目を Dev パネルで開示** するだけでも可。
+
+#### 9.11.6 Dev で追加開示する内部数値（代表）
+
+§9.3・§9.9 で `/pro` から隠している項目のうち、Dev で開示する代表例:
+
+| カテゴリ | 開示例（Dev のみ）                                                    |
+| -------- | --------------------------------------------------------------------- |
+| 予測     | `decision_score`、券種別 EV / ERI、MILP 目的スコア、生 `BET`/`NO_BET` |
+| NO_BET   | 閾値数値、`no_bet_reason_code`、券種別生理由                          |
+| shrink   | `bet_size_scale` 乗数、`recommended_action` 生値                      |
+| 予算     | Kelly 比率、ガードレール乗数、runtime override の effective 内訳      |
+| 監視     | `roi_proxy` / `max_drawdown` 等の生 metric（ラベル翻訳は任意）        |
+| 診断     | `realtime_ml_diagnostics` 全文（成功時も可）、raw JSON 折りたたみ     |
+
+Dev パネル内では **生 JSON・内部キー表示を許可** する（§9.9.1 の禁止は **`/pro`・`/play` に限定**）。
+
+#### 9.11.7 §9.3 / §9.8 / legacy との関係
+
+- **§9.3 Operator UX**: `/pro`・`/play` では不変。Dev は別ルートの例外。
+- **§9.8.7 カラーモード**: Dev の黒ヘッダーは **vessel アクセント** であり、ダークモード follow-up ではない（§9.8.7「将来」非搭載決定と矛盾しない）。
+- **`/legacy`**: Dev UI 実装・安定後に legacy 削除を進める場合、legacy が担っていた詳細表示の一部を Dev に移す。
+
+#### 9.11.8 実装フェーズ（目安）
+
+| 段階  | 内容                                                                   | 判定                           |
+| ----- | ---------------------------------------------------------------------- | ------------------------------ |
+| Dev-0 | `VANGUARD_DEV_UI_ENABLED` + middleware + `DevLayoutShell` + 404 骨格   | env off で `/dev` 不可         |
+| Dev-1 | `/dev/pro/race/[id]` + 共有 PRO 1 レース + `readOnly` + 内部数値パネル | PRO 閲覧と同一データ           |
+| Dev-2 | `/dev/pro` ダッシュボード・`/dev/pro/races`                            | 監視 GET 整合                  |
+| Dev-3 | settings preview / doctrine / predictions                              | mutation UI なし               |
+| Dev-4 | API debug フィールド（任意）                                           | Dev 有効時のみサーバー側ゲート |
+
+着手タイミング: P17 Stage 5 観察中〜 legacy 削除前後（checklist §5.14 Dev UI 行を参照）。

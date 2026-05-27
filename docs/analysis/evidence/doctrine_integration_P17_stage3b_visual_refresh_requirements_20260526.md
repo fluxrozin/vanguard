@@ -982,7 +982,7 @@ Status: **closed**（2026-05-27）。
 
 ### 15.3 残課題
 
-- §13.5 BEFORE/AFTER スクショ手動撮影
+- §13.5 BEFORE/AFTER スクショ — **AFTER 不実施**（2026-05-28 ユーザー決定。BEFORE のみ残存可）
 - Q-5（◀R / R▶ スワイプ）/ Q-7（Storybook）
 - `main` マージ → Stage 4 ルート昇格
 

@@ -53,7 +53,7 @@
 | `/pro/predictions` | 独立ページ + ナビ「予測履歴」                                                        |
 | 設定プレビュー     | 必須 3 項目 `text-3xl tabular-nums`                                                  |
 
-**次クォーター候補（本合議でスコープ外）**: icons barrel export（§9.8.9 P2）、ダークモード、視覚回帰 CI。
+**次クォーター候補（本合議でスコープ外）**: icons barrel export（§9.8.9 P2）、視覚回帰 CI。**ダークモード**・**§13.5 AFTER スクショ**は 2026-05-28 ユーザー決定で **不実施**（`webui-guide.md` §9.8.7 / checklist §5.14）。
 
 ---
 

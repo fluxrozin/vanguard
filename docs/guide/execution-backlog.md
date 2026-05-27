@@ -370,6 +370,20 @@ DB 待ち以外で着手可能だった follow-up を消化した。
 
 起動: `uv run task web:storybook`（port 6006）。ビルド: `uv run task web:storybook:build`。
 
+### Dev UI follow-up キュー（2026-05-28 起票・未着手）
+
+正本: [`webui-guide.md` §9.11](../spec/webui-guide.md#911-dev-ui--閲覧専用デバッグ-uidraft未実装)。**vessel ではない** PRO 閲覧専用 UI。ライト本文 + 黒ヘッダー/フッター。`VANGUARD_DEV_UI_ENABLED=1` 時のみ `/dev/*` 到達可。モバイル不可。`/pro` から導線なし。
+
+| 段階  | 内容                                             | 状態 |
+| ----- | ------------------------------------------------ | ---- |
+| Dev-0 | env + middleware + `DevLayoutShell`              | ⏳   |
+| Dev-1 | `/dev/pro/race/[id]` + 内部数値パネル + readOnly | ⏳   |
+| Dev-2 | `/dev/pro` + `/dev/pro/races`                    | ⏳   |
+| Dev-3 | settings preview / predictions / doctrine        | ⏳   |
+| Dev-4 | API debug フィールド（任意・サーバー側ゲート）   | ⏳   |
+
+着手目安: P17 Stage 5 観察中〜 legacy 削除前後（[checklist §5.14](../../work/plan/doctrine-integration-checklist.md)）。
+
 ### 週次コマンド（プレースホルダ `YYYYwWW`）
 
 ```bash
