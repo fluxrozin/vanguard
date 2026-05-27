@@ -62,6 +62,9 @@ artifacts/monitoring/mvp_weekly/slices/
 # 層 B 一時ベンチ（`analyze_gate2_p3_layer_b_supplement.py` 等・正本は portfolio_sim_shadow/）
 artifacts/monitoring/mvp_weekly/*_gate2_bench_*
 
+# P5 全 OOF batch（`run_p5_oof_full_batch.py` 再実行で再生成・正本は evidence の数値表）
+artifacts/decision_dataset/v0_2_p5_oof_full_*
+
 # P4-4: sc 単列 ablation 用の自動生成 TOML (manifest.csv は再生成で復元可なら同梱不要)
 configs/backtest/generated_p44_sc_ablation/*.toml
 configs/backtest/generated_ensemble_three_leg/*.toml
