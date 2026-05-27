@@ -12,7 +12,7 @@ P17 Stage 3b マージ（PR #5 @ `7b2a09c`）後の **Stage 4 ルート昇格リ
 | `1664517` | fix: OpenAPI / `types.generated.ts` 同期、Docs Prettier（CI） |
 | `1c2b721` | fix: レガシー内リンク `/legacy` 揃え、旧 URL 301              |
 
-**PR**: [fluxrozin/vanguard#6](https://github.com/fluxrozin/vanguard/pull/6)（マージ時点で `main` 反映待ち）
+**PR**: [fluxrozin/vanguard#6](https://github.com/fluxrozin/vanguard/pull/6) — **マージ済** @ `9711d3f`（2026-05-27）
 
 ## 実施内容
 
@@ -54,8 +54,11 @@ uv run pytest tests/unit/test_prediction_api.py -k "single_race_option_presets o
 
 ## 次工程（Stage 5）
 
-- PR #6 を `main` にマージし本番再デプロイ
-- 新 PRO mode 統計 1 週分蓄積
-- PLAY 混入ゼロ確認
-- 旧 `single_race_opt` API アクセスゼロ（ログ）
-- レガシー UI 削除 GO 判定（§4 運用方針証跡）
+- [x] PR #6 を `main` にマージ — `9711d3f`（2026-05-27）
+- [ ] 本番再デプロイ + 手動スモーク（運用方針 §5）
+- [ ] 新 PRO mode 統計 1 週分蓄積
+- [ ] PLAY 混入ゼロ確認
+- [ ] 旧 `single_race_opt` API アクセスゼロ（ログ）
+- [ ] レガシー UI 削除 GO 判定（§4 運用方針証跡）
+
+**Stage 5 kickoff**: [doctrine_integration_P17_stage5_kickoff_20260527.md](doctrine_integration_P17_stage5_kickoff_20260527.md)

@@ -42,7 +42,7 @@
 | P14   | Plackett-Luce 同時分布の Portfolio 移植                                                                        | ⚪   | —                   | A10 (W15)            | —                                                   | `docs/analysis/evidence/doctrine_integration_P14_*.md`                                                                                                                                                                                                                                                |
 | P15   | PAT 5 方式翻訳（凍結）                                                                                         | 🚫   | —                   | —                    | —                                                   | 着手しない（Plan §6.2.5 / §10 #5）                                                                                                                                                                                                                                                                    |
 | P16   | Operator UX Doctrine（v2.3 縮小: Stage 0–1 まで）                                                              | ✅   | API                 | A1 (W5)              | A1 (W7)                                             | [Stage1](../../docs/analysis/evidence/doctrine_integration_P16_stage1_api_mapping_20260525.md) / [Stage0](../../docs/analysis/evidence/doctrine_integration_P16_stage0_labels_20260525.md)                                                                                                            |
-| P17   | **Web UI 全面新設計**（PRO/PLAY 2 vessel + Operator UX Doctrine UI + 影響プレビュー + `single_race_opt` 廃止） | 🟡   | API + BE + Frontend | A10 (W15) Stage 4 実装完了（PR #6 マージ待ち） | A10 (W16) Stage 5 観察 | [Stage4](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md) / [運用方針](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md) / [Stage3](../../docs/analysis/evidence/P17_ux_review_20260526.md) |
+| P17   | **Web UI 全面新設計**（PRO/PLAY 2 vessel + Operator UX Doctrine UI + 影響プレビュー + `single_race_opt` 廃止） | 🟡   | API + BE + Frontend | A10 Stage 5 観察中 | A10 (W16) Stage 5 完了 | [Stage4](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md) / [Stage5 kickoff](../../docs/analysis/evidence/doctrine_integration_P17_stage5_kickoff_20260527.md) / [運用方針](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md) |
 
 > **Plan v2.3 補注**: P17 は v2.3 改訂で「Web UI 全面新設計」へスコープ拡大。既存 UI 全面凍結・`single_race_opt` 廃止・統計は新 PRO mode 起点でリセット。**本期 16 週でリリースまで**を目標とし、Gate 4 通過判定の前提に「P17 リリース完了 + 新統計 forward 観察体制確立」を含める。Frontend 担当・バックエンド担当が専属で全 16 週担当する前提（Plan §5.17 / §10 #18）。
 
@@ -227,8 +227,8 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [ ] P9: race-meta の DECISION READ 01 / 02 が Decision スコア寄与に貢献
 - [ ] P14: `joint_distribution_mode = "plackett_luce"` で計算時間 ≤ 現行 × 1.3
 - [ ] P14: 三連単・三連複 EV 推定値の改善が evidence に保存
-- [x] **P17 Stage 4 リリース完了**（Plan v2.3 で Gate 4 通過判定の前提に含む）: 新 UI が `frontend/src/app/(operator)/` に昇格（URL `/pro`・`/play`）、旧 UI が `frontend/src/app/legacy/` に隔離、旧 `single_race_opt` 系 API が `410 Gone`、旧統計が `artifacts/legacy_single_race/20260527/` にスナップショット保存、`webui-guide.md` v3.0 Stable — [Stage 4 証跡](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md) / [運用方針](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)（PR [#6](https://github.com/fluxrozin/vanguard/pull/6)・`main` マージ待ち）
-- [ ] **P17 Stage 5 観察完了**（Plan v2.3 で Gate 4 通過判定の前提に含む）: 新 PRO mode 統計が 1 週分蓄積され PLAY mode 混入ゼロ、旧 `single_race_opt` 系 API へのアクセスゼロを運用ログで確認
+- [x] **P17 Stage 4 リリース完了**（Plan v2.3 で Gate 4 通過判定の前提に含む）: 新 UI が `frontend/src/app/(operator)/` に昇格（URL `/pro`・`/play`）、旧 UI が `frontend/src/app/legacy/` に隔離、旧 `single_race_opt` 系 API が `410 Gone`、旧統計が `artifacts/legacy_single_race/20260527/` にスナップショット保存、`webui-guide.md` v3.0 Stable — [Stage 4 証跡](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md) / [運用方針](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)（PR [#6](https://github.com/fluxrozin/vanguard/pull/6) マージ @ `9711d3f` 2026-05-27）
+- [ ] **P17 Stage 5 観察完了**（Plan v2.3 で Gate 4 通過判定の前提に含む）: 新 PRO mode 統計が 1 週分蓄積され PLAY mode 混入ゼロ、旧 `single_race_opt` 系 API へのアクセスゼロを運用ログで確認 — [kickoff](../../docs/analysis/evidence/doctrine_integration_P17_stage5_kickoff_20260527.md)
 - [ ] **Gate 4 議事録に明記**: 「新統計での採用ゲート PASS / FAIL 確定は次クォーター四半期合議に持ち越し」（新統計が 1 週分のみで n_bets ≥ 150 を満たさない可能性が高いため、Plan §5.17.6.3）
 - [ ] 全 16 週のロードマップが完走（または明確な中止判断）
 
@@ -608,7 +608,7 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 - [x] **P17 follow-up: 予算 API テスト** — `GET /api/portfolio/budget`・runtime override マージ・effective before — `test_portfolio_mutation_preview.py`（2026-05-26）
 - [x] **P17 Stage 4: 旧統計スナップショット作成**（`artifacts/legacy_single_race/20260527/` — `scripts/snapshot_legacy_single_race_stats.py`・Plan §5.17.6.3）
 - [x] **P17 Stage 4: 旧 `single_race_opt` 系 API を `410 Gone` に停止** — `predictions.py` + `test_prediction_api.py`（2026-05-27）
-- [ ] **P17 Stage 5: 新 PRO mode 統計が 1 週分蓄積され PLAY mode 混入ゼロを確認**（W16 Gate 4 前）
+- [ ] **P17 Stage 5: 新 PRO mode 統計が 1 週分蓄積され PLAY mode 混入ゼロを確認**（W16 Gate 4 前）— [kickoff](../../docs/analysis/evidence/doctrine_integration_P17_stage5_kickoff_20260527.md) 進行中（2026-05-27〜）
 
 ### 5.17 翻訳辞書 / Glossary（Plan §11.4・Vol.VI 付録 C）
 
@@ -637,7 +637,8 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 Plan §11.3 のアーカイブ手順を順次実行する。
 
 - [ ] §5 採用導入策 P1〜P14・P16（Stage 0–1 縮小・既完了）・P17（Web UI 全面新設計 Stage 0a–Stage 5 完走）が本番化／引き継ぎされた項目は §11.1 同期先正本に転記済み
-- [x] P17 Stage 4 リリース完了済み（旧 UI `frontend/src/app/legacy/` 隔離・旧統計 `artifacts/legacy_single_race/20260527/` スナップショット・運用方針確定）— PR #6 `main` マージ待ち（2026-05-27）
+- [x] P17 Stage 4 リリース完了済み（旧 UI `frontend/src/app/legacy/` 隔離・旧統計 `artifacts/legacy_single_race/20260527/` スナップショット・運用方針確定）— PR #6 マージ @ `9711d3f`（2026-05-27）
+- [ ] P17 Stage 5 観察完了 — [kickoff](../../docs/analysis/evidence/doctrine_integration_P17_stage5_kickoff_20260527.md)
 - [ ] P17 新統計での採用ゲート PASS / FAIL 確定は次クォーター四半期合議に持ち越し（`docs/analysis/evidence/doctrine_integration_P17_next_quarter_handover_<yyyymmdd>.md` 起票）
 - [ ] §7.4 P-H1〜P-H3 の是正状況を `docs/history/results-history.md` §6 に追記済み
 - [ ] 本 `work/plan/` 配下の 4 文書（README / plan / runbook / roadmap / checklist）を `docs/history/doctrine-integration-plan-2026q3.md`（パス末尾の四半期は完走時点に合わせる）に移動

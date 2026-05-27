@@ -103,8 +103,12 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/api/predictions/sin
 # 期待: 410
 ```
 
-## 6. Stage 5 観察（未完了）
+## 6. Stage 5 観察（進行中）
 
+**kickoff**: [doctrine_integration_P17_stage5_kickoff_20260527.md](doctrine_integration_P17_stage5_kickoff_20260527.md)（2026-05-27、PR #6 マージ @ `9711d3f`）
+
+- [x] PR #6 `main` マージ
+- [ ] 本番再デプロイ + §5 手動スモーク
 - [ ] 新 PRO mode 統計 1 週分蓄積
 - [ ] PLAY 混入ゼロ（`mvp_weekly`）
 - [ ] 旧 `single-race-*` API アクセスゼロ（ログ）

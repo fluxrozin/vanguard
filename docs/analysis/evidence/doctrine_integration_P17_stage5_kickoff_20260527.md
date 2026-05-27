@@ -1,0 +1,90 @@
+# Doctrine Integration P17 — Stage 5 観察 kickoff — 2026-05-27
+
+## 概要
+
+Plan §5.17 Stage 5 / runbook §17 Stage 5 に基づく **新 PRO mode 統計の forward 観察**を開始する。PR #6 マージ（Stage 4 完了）後、本番再デプロイから **1 観察週** を計測し、Gate 4 前提の「新統計 forward 観察体制確立」を証跡化する。
+
+## 前提
+
+- [x] Stage 4 PR #6 が `main` にマージ済 — **Merge** @ `9711d3f`（2026-05-27）
+- [x] Stage 3 UX review PASS — [P17_ux_review_20260526.md](P17_ux_review_20260526.md)
+- [x] 運用方針（選択肢 A）確定 — [legacy UI 運用方針](doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)
+- [ ] 本番再デプロイ完了（`docker compose up --build -d` 等）
+- [ ] 手動スモーク PASS — 運用方針証跡 §5
+
+## 観察期間
+
+| 項目         | 値                                                                              |
+| ------------ | ------------------------------------------------------------------------------- |
+| 観察開始     | **2026-05-27**（Stage 4 マージ日）                                              |
+| 観察終了目安 | **2026-06-03**（1 週間）または最初の PRO 週次集計完了週                         |
+| 対象週ラベル | 最初の forward 週次は **2026w23**（W1=2026-06-01）と重なる可能性あり            |
+| Gate 4 射程  | 新統計での採用ゲート PASS/FAIL **確定は次クォーター持ち越し**（Plan §5.17.6.3） |
+
+## 日常運用の正本
+
+| 用途     | URL                         |
+| -------- | --------------------------- |
+| 本格運用 | **`/pro`**                  |
+| 遊び     | **`/play`**                 |
+| 旧 UI    | **`/legacy`**（参照用のみ） |
+| 使わない | 旧 `single_race_opt` REST   |
+
+## Stage 5 完了条件（runbook §17.4 / 運用方針 §4.1）
+
+| #   | 条件                                                | 確認方法                                             | 状態      |
+| --- | --------------------------------------------------- | ---------------------------------------------------- | --------- |
+| 1   | PR #6 マージ・本番再デプロイ                        | `main` @ `9711d3f` + デプロイログ                    | [x] / [ ] |
+| 2   | 新 PRO 統計 **1 週分**蓄積（n_bets ≥ 50・PRO のみ） | `artifacts/monitoring/mvp_weekly/<week>.json`        | [ ]       |
+| 3   | PLAY mode 混入ゼロ                                  | 週次 JSON + `pro_mode_stats_filter` 単体テスト       | [ ]       |
+| 4   | 旧 `single-race-*` API アクセスゼロ（410 のみ）     | API アクセスログ                                     | [ ]       |
+| 5   | `/legacy` アクセス実質ゼロ                          | フロントアクセスログ（削除 GO 前提・追加 1〜2 週可） | [ ]       |
+| 6   | `/pro`・`/play` でロールバック要因なし              | 運用者確認                                           | [ ]       |
+| 7   | Gate 4 議事録に新統計採用ゲート持ち越しを明記       | Gate 4 evidence 起票時                               | [ ]       |
+
+## 手動スモーク（デプロイ直後）
+
+運用方針証跡 [§5](doctrine_integration_P17_legacy_ui_ops_policy_20260527.md#5-手動確認チェックリストpr-6-マージ本番デプロイ後) を正本とする。
+
+```bash
+# 410 確認
+curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/api/predictions/single-race-options
+# 期待: 410
+```
+
+## 週次確認コマンド（観察週終了時）
+
+```bash
+# PRO 集計から PLAY 除外の単体テスト
+uv run pytest tests/unit/services/test_play_session_isolation.py -v
+
+# 週次集計（forward 週ラベルに合わせる）
+uv run task analysis:mvp-weekly-summary -- --week 2026w23
+
+# 週次 JSON で session_mode / PLAY 混入を目視
+# artifacts/monitoring/mvp_weekly/2026w23.json
+```
+
+**PLAY 混入チェック**: 週次 JSON 内の bet 行に `session_mode: "play"` が含まれていないこと。`mvp_weekly_summary.py` は `exclude_play_from_mvp_weekly_bet_rows` で除外済みである。
+
+## ログ監視（観察週中）
+
+| 対象                                 | 期待                                   |
+| ------------------------------------ | -------------------------------------- |
+| `GET /api/predictions/single-race-*` | **410 のみ**（クライアント再試行なし） |
+| `/legacy/*` フロント                 | 実質ゼロ（自分以外のアクセスなし）     |
+| `POST .../predict`                   | `session_mode=pro` / `play` が意図通り |
+
+## Stage 5 完了後のアクション
+
+1. 本書の完了条件をすべて `[x]` に更新し、**Stage 5 完了 evidence**（`doctrine_integration_P17_stage5_complete_<yyyymmdd>.md`）を起票する
+2. checklist §1 P17 を **✅ 完了**、§3.4.1 P17 Stage 5 を `[x]` に更新する
+3. レガシー UI 削除は **別 PR** — 運用方針 §4 GO 条件を合議で確認（即時削除しない）
+4. Gate 4 通過判定時に「新統計採用ゲートは次クォーター持ち越し」を議事録に明記する
+
+## 参照
+
+- [Stage 4 証跡](doctrine_integration_P17_stage4_release_20260527.md)
+- [legacy UI 運用方針](doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)
+- [operations-guide.md §5.2.0.3–§5.2.0.4](../../guide/operations-guide.md#5203-p17-stage-4-以降の-web-ui-運用)
+- [doctrine-integration-checklist.md](../../../work/plan/doctrine-integration-checklist.md) §3.4.1 / §5.14 / §5.16c
