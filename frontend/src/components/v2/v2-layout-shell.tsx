@@ -6,6 +6,7 @@ import { Suspense, useRef } from "react";
 import { V2NavWithRaceContext } from "@/components/v2/v2-nav-with-race-context";
 import { V2Nav } from "@/components/v2/v2-nav";
 import { V2PlayBalanceBar } from "@/components/v2/v2-play-balance-bar";
+import { V2SiteFooter } from "@/components/v2/v2-site-footer";
 import { useV2SiteHeaderHeight } from "@/lib/use-v2-site-header-height";
 import { V2_PLAY_HOME_PATH } from "@/lib/v2-route-guards";
 import {
@@ -48,7 +49,7 @@ function V2LayoutShellInner({
   useV2SiteHeaderHeight(siteHeaderRef);
 
   return (
-    <div className="bg-background min-h-screen min-w-0">
+    <div className="bg-background flex min-h-screen min-w-0 flex-col">
       <header
         ref={siteHeaderRef}
         className={cn(
@@ -79,14 +80,15 @@ function V2LayoutShellInner({
         </div>
         {isPlay ? <V2PlayBalanceBarSlot /> : null}
       </header>
-      <div
+      <main
         className={cn(
-          "mx-auto w-full max-w-screen-xl min-w-0 px-0 md:px-8",
+          "mx-auto w-full max-w-screen-xl min-w-0 flex-1 px-0 md:px-8",
           isRaceDetail ? "pb-4 md:pb-6" : "py-4 md:py-6",
         )}
       >
         {children}
-      </div>
+      </main>
+      <V2SiteFooter vessel={vessel} />
     </div>
   );
 }
