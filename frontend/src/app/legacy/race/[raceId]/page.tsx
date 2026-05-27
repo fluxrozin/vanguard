@@ -344,7 +344,7 @@ export default function RaceDetailPage() {
     if (backDate) p.set("date", backDate);
     if (backCourse) p.set("course", backCourse);
     const query = p.toString();
-    return query ? `/?${query}` : "/";
+    return query ? `/legacy?${query}` : "/legacy";
   })();
 
   const [race, setRace] = useState<RaceDetail | null>(null);
@@ -749,9 +749,12 @@ export default function RaceDetailPage() {
         }
       }
       const query = nextParams.toString();
-      router.replace(query ? `/race/${raceId}?${query}` : `/race/${raceId}`, {
-        scroll: false,
-      });
+      router.replace(
+        query ? `/legacy/race/${raceId}?${query}` : `/legacy/race/${raceId}`,
+        {
+          scroll: false,
+        },
+      );
     },
     [raceId, router, searchParams],
   );

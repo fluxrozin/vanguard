@@ -14,6 +14,17 @@ const nextConfig: NextConfig = {
     return [
       { source: "/v2", destination: "/pro", permanent: true },
       { source: "/v2/:path*", destination: "/:path*", permanent: true },
+      // Stage 4 以前のブックマーク互換（本番正本は /legacy）
+      {
+        source: "/monitoring",
+        destination: "/legacy/monitoring",
+        permanent: true,
+      },
+      {
+        source: "/race/:raceId",
+        destination: "/legacy/race/:raceId",
+        permanent: true,
+      },
     ];
   },
   async headers() {
