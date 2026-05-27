@@ -1,8 +1,7 @@
 {
-  "generated_at": "2026-05-27T12:24:18.852446+00:00",
-  "status": "FNR_LAYER_B",
+  "generated_at": "2026-05-27T13:29:04.184140+00:00",
+  "status": "REPLAY_DONE",
   "blockers": [
-    "portfolio TOML への decision_score_threshold Shadow 反映が未実装",
     "P3 Prod GO 前は本番 threshold>0 禁止"
   ],
   "thresholds": [
@@ -17,12 +16,18 @@
     "2026w12",
     "2026w13"
   ],
+  "shadow_tomls": {
+    "0.05": "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_005.toml",
+    "0.1": "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_010.toml",
+    "0.2": "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_020.toml",
+    "0.5": "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_050.toml"
+  },
   "commands": [
     {
       "week_label": "2026w10",
       "threshold": 0.05,
       "variant_label": "gate3_p5_p5_stage2_thr_005_2026w10",
-      "note": "decision_score_threshold を Shadow TOML に書く実装は未接続。現状は variant ラベルのみ予約。",
+      "portfolio_config_path": "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_005.toml",
       "cmd": [
         "uv",
         "run",
@@ -36,7 +41,7 @@
         "--predictions-week-path",
         "artifacts/monitoring/mvp_weekly/2026w10_predictions_meta_week.csv",
         "--portfolio-config-path",
-        "configs/portfolio/budget_profile_5000_180000.toml",
+        "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_005.toml",
         "--variant-label",
         "gate3_p5_p5_stage2_thr_005_2026w10",
         "--no-sync-run-meta"
@@ -46,7 +51,7 @@
       "week_label": "2026w10",
       "threshold": 0.1,
       "variant_label": "gate3_p5_p5_stage2_thr_01_2026w10",
-      "note": "decision_score_threshold を Shadow TOML に書く実装は未接続。現状は variant ラベルのみ予約。",
+      "portfolio_config_path": "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_010.toml",
       "cmd": [
         "uv",
         "run",
@@ -60,7 +65,7 @@
         "--predictions-week-path",
         "artifacts/monitoring/mvp_weekly/2026w10_predictions_meta_week.csv",
         "--portfolio-config-path",
-        "configs/portfolio/budget_profile_5000_180000.toml",
+        "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_010.toml",
         "--variant-label",
         "gate3_p5_p5_stage2_thr_01_2026w10",
         "--no-sync-run-meta"
@@ -70,7 +75,7 @@
       "week_label": "2026w10",
       "threshold": 0.2,
       "variant_label": "gate3_p5_p5_stage2_thr_02_2026w10",
-      "note": "decision_score_threshold を Shadow TOML に書く実装は未接続。現状は variant ラベルのみ予約。",
+      "portfolio_config_path": "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_020.toml",
       "cmd": [
         "uv",
         "run",
@@ -84,7 +89,7 @@
         "--predictions-week-path",
         "artifacts/monitoring/mvp_weekly/2026w10_predictions_meta_week.csv",
         "--portfolio-config-path",
-        "configs/portfolio/budget_profile_5000_180000.toml",
+        "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_020.toml",
         "--variant-label",
         "gate3_p5_p5_stage2_thr_02_2026w10",
         "--no-sync-run-meta"
@@ -94,7 +99,7 @@
       "week_label": "2026w10",
       "threshold": 0.5,
       "variant_label": "gate3_p5_p5_stage2_thr_05_2026w10",
-      "note": "decision_score_threshold を Shadow TOML に書く実装は未接続。現状は variant ラベルのみ予約。",
+      "portfolio_config_path": "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_050.toml",
       "cmd": [
         "uv",
         "run",
@@ -108,7 +113,7 @@
         "--predictions-week-path",
         "artifacts/monitoring/mvp_weekly/2026w10_predictions_meta_week.csv",
         "--portfolio-config-path",
-        "configs/portfolio/budget_profile_5000_180000.toml",
+        "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_050.toml",
         "--variant-label",
         "gate3_p5_p5_stage2_thr_05_2026w10",
         "--no-sync-run-meta"
@@ -118,7 +123,7 @@
       "week_label": "2026w11",
       "threshold": 0.05,
       "variant_label": "gate3_p5_p5_stage2_thr_005_2026w11",
-      "note": "decision_score_threshold を Shadow TOML に書く実装は未接続。現状は variant ラベルのみ予約。",
+      "portfolio_config_path": "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_005.toml",
       "cmd": [
         "uv",
         "run",
@@ -132,7 +137,7 @@
         "--predictions-week-path",
         "artifacts/monitoring/mvp_weekly/2026w11_predictions_meta_week.csv",
         "--portfolio-config-path",
-        "configs/portfolio/budget_profile_5000_180000.toml",
+        "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_005.toml",
         "--variant-label",
         "gate3_p5_p5_stage2_thr_005_2026w11",
         "--no-sync-run-meta"
@@ -142,7 +147,7 @@
       "week_label": "2026w11",
       "threshold": 0.1,
       "variant_label": "gate3_p5_p5_stage2_thr_01_2026w11",
-      "note": "decision_score_threshold を Shadow TOML に書く実装は未接続。現状は variant ラベルのみ予約。",
+      "portfolio_config_path": "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_010.toml",
       "cmd": [
         "uv",
         "run",
@@ -156,7 +161,7 @@
         "--predictions-week-path",
         "artifacts/monitoring/mvp_weekly/2026w11_predictions_meta_week.csv",
         "--portfolio-config-path",
-        "configs/portfolio/budget_profile_5000_180000.toml",
+        "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_010.toml",
         "--variant-label",
         "gate3_p5_p5_stage2_thr_01_2026w11",
         "--no-sync-run-meta"
@@ -166,7 +171,7 @@
       "week_label": "2026w11",
       "threshold": 0.2,
       "variant_label": "gate3_p5_p5_stage2_thr_02_2026w11",
-      "note": "decision_score_threshold を Shadow TOML に書く実装は未接続。現状は variant ラベルのみ予約。",
+      "portfolio_config_path": "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_020.toml",
       "cmd": [
         "uv",
         "run",
@@ -180,7 +185,7 @@
         "--predictions-week-path",
         "artifacts/monitoring/mvp_weekly/2026w11_predictions_meta_week.csv",
         "--portfolio-config-path",
-        "configs/portfolio/budget_profile_5000_180000.toml",
+        "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_020.toml",
         "--variant-label",
         "gate3_p5_p5_stage2_thr_02_2026w11",
         "--no-sync-run-meta"
@@ -190,7 +195,7 @@
       "week_label": "2026w11",
       "threshold": 0.5,
       "variant_label": "gate3_p5_p5_stage2_thr_05_2026w11",
-      "note": "decision_score_threshold を Shadow TOML に書く実装は未接続。現状は variant ラベルのみ予約。",
+      "portfolio_config_path": "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_050.toml",
       "cmd": [
         "uv",
         "run",
@@ -204,7 +209,7 @@
         "--predictions-week-path",
         "artifacts/monitoring/mvp_weekly/2026w11_predictions_meta_week.csv",
         "--portfolio-config-path",
-        "configs/portfolio/budget_profile_5000_180000.toml",
+        "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_050.toml",
         "--variant-label",
         "gate3_p5_p5_stage2_thr_05_2026w11",
         "--no-sync-run-meta"
@@ -214,7 +219,7 @@
       "week_label": "2026w12",
       "threshold": 0.05,
       "variant_label": "gate3_p5_p5_stage2_thr_005_2026w12",
-      "note": "decision_score_threshold を Shadow TOML に書く実装は未接続。現状は variant ラベルのみ予約。",
+      "portfolio_config_path": "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_005.toml",
       "cmd": [
         "uv",
         "run",
@@ -228,7 +233,7 @@
         "--predictions-week-path",
         "artifacts/monitoring/mvp_weekly/2026w12_predictions_meta_week.csv",
         "--portfolio-config-path",
-        "configs/portfolio/budget_profile_5000_180000.toml",
+        "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_005.toml",
         "--variant-label",
         "gate3_p5_p5_stage2_thr_005_2026w12",
         "--no-sync-run-meta"
@@ -238,7 +243,7 @@
       "week_label": "2026w12",
       "threshold": 0.1,
       "variant_label": "gate3_p5_p5_stage2_thr_01_2026w12",
-      "note": "decision_score_threshold を Shadow TOML に書く実装は未接続。現状は variant ラベルのみ予約。",
+      "portfolio_config_path": "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_010.toml",
       "cmd": [
         "uv",
         "run",
@@ -252,7 +257,7 @@
         "--predictions-week-path",
         "artifacts/monitoring/mvp_weekly/2026w12_predictions_meta_week.csv",
         "--portfolio-config-path",
-        "configs/portfolio/budget_profile_5000_180000.toml",
+        "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_010.toml",
         "--variant-label",
         "gate3_p5_p5_stage2_thr_01_2026w12",
         "--no-sync-run-meta"
@@ -262,7 +267,7 @@
       "week_label": "2026w12",
       "threshold": 0.2,
       "variant_label": "gate3_p5_p5_stage2_thr_02_2026w12",
-      "note": "decision_score_threshold を Shadow TOML に書く実装は未接続。現状は variant ラベルのみ予約。",
+      "portfolio_config_path": "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_020.toml",
       "cmd": [
         "uv",
         "run",
@@ -276,7 +281,7 @@
         "--predictions-week-path",
         "artifacts/monitoring/mvp_weekly/2026w12_predictions_meta_week.csv",
         "--portfolio-config-path",
-        "configs/portfolio/budget_profile_5000_180000.toml",
+        "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_020.toml",
         "--variant-label",
         "gate3_p5_p5_stage2_thr_02_2026w12",
         "--no-sync-run-meta"
@@ -286,7 +291,7 @@
       "week_label": "2026w12",
       "threshold": 0.5,
       "variant_label": "gate3_p5_p5_stage2_thr_05_2026w12",
-      "note": "decision_score_threshold を Shadow TOML に書く実装は未接続。現状は variant ラベルのみ予約。",
+      "portfolio_config_path": "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_050.toml",
       "cmd": [
         "uv",
         "run",
@@ -300,7 +305,7 @@
         "--predictions-week-path",
         "artifacts/monitoring/mvp_weekly/2026w12_predictions_meta_week.csv",
         "--portfolio-config-path",
-        "configs/portfolio/budget_profile_5000_180000.toml",
+        "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_050.toml",
         "--variant-label",
         "gate3_p5_p5_stage2_thr_05_2026w12",
         "--no-sync-run-meta"
@@ -310,7 +315,7 @@
       "week_label": "2026w13",
       "threshold": 0.05,
       "variant_label": "gate3_p5_p5_stage2_thr_005_2026w13",
-      "note": "decision_score_threshold を Shadow TOML に書く実装は未接続。現状は variant ラベルのみ予約。",
+      "portfolio_config_path": "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_005.toml",
       "cmd": [
         "uv",
         "run",
@@ -324,7 +329,7 @@
         "--predictions-week-path",
         "artifacts/monitoring/mvp_weekly/2026w13_predictions_meta_week.csv",
         "--portfolio-config-path",
-        "configs/portfolio/budget_profile_5000_180000.toml",
+        "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_005.toml",
         "--variant-label",
         "gate3_p5_p5_stage2_thr_005_2026w13",
         "--no-sync-run-meta"
@@ -334,7 +339,7 @@
       "week_label": "2026w13",
       "threshold": 0.1,
       "variant_label": "gate3_p5_p5_stage2_thr_01_2026w13",
-      "note": "decision_score_threshold を Shadow TOML に書く実装は未接続。現状は variant ラベルのみ予約。",
+      "portfolio_config_path": "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_010.toml",
       "cmd": [
         "uv",
         "run",
@@ -348,7 +353,7 @@
         "--predictions-week-path",
         "artifacts/monitoring/mvp_weekly/2026w13_predictions_meta_week.csv",
         "--portfolio-config-path",
-        "configs/portfolio/budget_profile_5000_180000.toml",
+        "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_010.toml",
         "--variant-label",
         "gate3_p5_p5_stage2_thr_01_2026w13",
         "--no-sync-run-meta"
@@ -358,7 +363,7 @@
       "week_label": "2026w13",
       "threshold": 0.2,
       "variant_label": "gate3_p5_p5_stage2_thr_02_2026w13",
-      "note": "decision_score_threshold を Shadow TOML に書く実装は未接続。現状は variant ラベルのみ予約。",
+      "portfolio_config_path": "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_020.toml",
       "cmd": [
         "uv",
         "run",
@@ -372,7 +377,7 @@
         "--predictions-week-path",
         "artifacts/monitoring/mvp_weekly/2026w13_predictions_meta_week.csv",
         "--portfolio-config-path",
-        "configs/portfolio/budget_profile_5000_180000.toml",
+        "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_020.toml",
         "--variant-label",
         "gate3_p5_p5_stage2_thr_02_2026w13",
         "--no-sync-run-meta"
@@ -382,7 +387,7 @@
       "week_label": "2026w13",
       "threshold": 0.5,
       "variant_label": "gate3_p5_p5_stage2_thr_05_2026w13",
-      "note": "decision_score_threshold を Shadow TOML に書く実装は未接続。現状は variant ラベルのみ予約。",
+      "portfolio_config_path": "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_050.toml",
       "cmd": [
         "uv",
         "run",
@@ -396,169 +401,144 @@
         "--predictions-week-path",
         "artifacts/monitoring/mvp_weekly/2026w13_predictions_meta_week.csv",
         "--portfolio-config-path",
-        "configs/portfolio/budget_profile_5000_180000.toml",
+        "configs/portfolio/budget_profile_5000_180000_shadow_decision_thr_050.toml",
         "--variant-label",
         "gate3_p5_p5_stage2_thr_05_2026w13",
         "--no-sync-run-meta"
       ]
     }
   ],
-  "fnr_layer_b": {
-    "summary_path": "artifacts/decision_dataset/p5_stage2_shadow_sweep_20260527/fnr_layer_b/p5_fnr_shadow_summary.json",
-    "all_weeks_pass_under_5pct": false,
-    "weekly_results": [
-      {
-        "week_label": "2026w10",
-        "status": "ok",
-        "portfolio_bet_races": 39,
-        "fnr": {
-          "thresholds": [
-            {
-              "threshold": 0.05,
-              "portfolio_bet_races": 39,
-              "false_negative_count": 0,
-              "false_negative_rate": 0.0,
-              "blocked_races": 0
-            },
-            {
-              "threshold": 0.1,
-              "portfolio_bet_races": 39,
-              "false_negative_count": 0,
-              "false_negative_rate": 0.0,
-              "blocked_races": 0
-            },
-            {
-              "threshold": 0.2,
-              "portfolio_bet_races": 39,
-              "false_negative_count": 0,
-              "false_negative_rate": 0.0,
-              "blocked_races": 3
-            },
-            {
-              "threshold": 0.5,
-              "portfolio_bet_races": 39,
-              "false_negative_count": 3,
-              "false_negative_rate": 0.07692307692307693,
-              "blocked_races": 29
-            }
-          ],
-          "all_pass_under_5pct": false
-        }
-      },
-      {
-        "week_label": "2026w11",
-        "status": "ok",
-        "portfolio_bet_races": 56,
-        "fnr": {
-          "thresholds": [
-            {
-              "threshold": 0.05,
-              "portfolio_bet_races": 56,
-              "false_negative_count": 0,
-              "false_negative_rate": 0.0,
-              "blocked_races": 0
-            },
-            {
-              "threshold": 0.1,
-              "portfolio_bet_races": 56,
-              "false_negative_count": 0,
-              "false_negative_rate": 0.0,
-              "blocked_races": 0
-            },
-            {
-              "threshold": 0.2,
-              "portfolio_bet_races": 56,
-              "false_negative_count": 3,
-              "false_negative_rate": 0.05357142857142857,
-              "blocked_races": 9
-            },
-            {
-              "threshold": 0.5,
-              "portfolio_bet_races": 56,
-              "false_negative_count": 15,
-              "false_negative_rate": 0.26785714285714285,
-              "blocked_races": 48
-            }
-          ],
-          "all_pass_under_5pct": false
-        }
-      },
-      {
-        "week_label": "2026w12",
-        "status": "ok",
-        "portfolio_bet_races": 53,
-        "fnr": {
-          "thresholds": [
-            {
-              "threshold": 0.05,
-              "portfolio_bet_races": 53,
-              "false_negative_count": 0,
-              "false_negative_rate": 0.0,
-              "blocked_races": 0
-            },
-            {
-              "threshold": 0.1,
-              "portfolio_bet_races": 53,
-              "false_negative_count": 0,
-              "false_negative_rate": 0.0,
-              "blocked_races": 0
-            },
-            {
-              "threshold": 0.2,
-              "portfolio_bet_races": 53,
-              "false_negative_count": 0,
-              "false_negative_rate": 0.0,
-              "blocked_races": 3
-            },
-            {
-              "threshold": 0.5,
-              "portfolio_bet_races": 53,
-              "false_negative_count": 10,
-              "false_negative_rate": 0.18867924528301888,
-              "blocked_races": 40
-            }
-          ],
-          "all_pass_under_5pct": false
-        }
-      },
-      {
-        "week_label": "2026w13",
-        "status": "ok",
-        "portfolio_bet_races": 54,
-        "fnr": {
-          "thresholds": [
-            {
-              "threshold": 0.05,
-              "portfolio_bet_races": 54,
-              "false_negative_count": 0,
-              "false_negative_rate": 0.0,
-              "blocked_races": 0
-            },
-            {
-              "threshold": 0.1,
-              "portfolio_bet_races": 54,
-              "false_negative_count": 0,
-              "false_negative_rate": 0.0,
-              "blocked_races": 0
-            },
-            {
-              "threshold": 0.2,
-              "portfolio_bet_races": 54,
-              "false_negative_count": 2,
-              "false_negative_rate": 0.037037037037037035,
-              "blocked_races": 5
-            },
-            {
-              "threshold": 0.5,
-              "portfolio_bet_races": 54,
-              "false_negative_count": 14,
-              "false_negative_rate": 0.25925925925925924,
-              "blocked_races": 46
-            }
-          ],
-          "all_pass_under_5pct": false
-        }
-      }
-    ]
-  }
+  "replay_results": [
+    {
+      "week_label": "2026w10",
+      "threshold": 0.05,
+      "variant_label": "gate3_p5_p5_stage2_thr_005_2026w10",
+      "returncode": 0,
+      "stdout_tail": "最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:09 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:09 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:09 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:09 [info     ] MILP 最適化完了                     n_selected=1 total_bet=2500\n2026-05-27 22:29:09 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:09 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:09 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:10 [info     ] 券種別ベット明細を出力                    n_tickets=52 path=artifacts/monitoring/mvp_weekly/2026w10_gate3_p5_p5_stage2_thr_005_2026w10_portfolio_bets.csv\n2026-05-27 22:29:10 [info     ] 券種別レース判定を出力                    n_rows=48 path=artifacts/portfolio_opt/soft_20260525/race_decision.csv\n2026-05-27 22:29:10 [info     ] 券種別メトリクスを出力                    metrics_by_bet_type={'show': {'n_bets': 33, 'n_hits': 9, 'hit_rate': 0.2727272727272727, 'total_bet': 47700, 'total_return': 33215, 'total_profit': -14485, 'roi': 0.6963312368972746, 'roi_slippage_3pct': 0.6754507337526205}, 'wide': {'n_bets': 2, 'n_hits': 0, 'hit_rate': 0.0, 'total_bet': 2000, 'total_return': 0, 'total_profit': -2000, 'roi': 0.0, 'roi_slippage_3pct': 0.0}, 'win': {'n_bets': 17, 'n_hits': 1, 'hit_rate': 0.058823529411764705, 'total_bet': 40900, 'total_return': 15762, 'total_profit': -25138, 'roi': 0.38537897310513447, 'roi_slippage_3pct': 0.37381418092909535}} n_bets_total=52 path=artifacts/monitoring/mvp_weekly/2026w10_gate3_p5_p5_stage2_thr_005_2026w10_metrics_by_bet_type.json skip_rate=0.1875\n2026-05-27 22:29:10 [info     ] 券種別ポートフォリオ監査のみ完了               metrics_path=artifacts/monitoring/mvp_weekly/2026w10_gate3_p5_p5_stage2_thr_005_2026w10_metrics_by_bet_type.json sync_run_meta=False week_label=2026w10\n",
+      "stderr_tail": ""
+    },
+    {
+      "week_label": "2026w10",
+      "threshold": 0.1,
+      "variant_label": "gate3_p5_p5_stage2_thr_01_2026w10",
+      "returncode": 0,
+      "stdout_tail": "LP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:15 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:15 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:16 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:16 [info     ] MILP 最適化完了                     n_selected=1 total_bet=2500\n2026-05-27 22:29:16 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:16 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:16 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:16 [info     ] 券種別ベット明細を出力                    n_tickets=52 path=artifacts/monitoring/mvp_weekly/2026w10_gate3_p5_p5_stage2_thr_01_2026w10_portfolio_bets.csv\n2026-05-27 22:29:16 [info     ] 券種別レース判定を出力                    n_rows=48 path=artifacts/portfolio_opt/soft_20260525/race_decision.csv\n2026-05-27 22:29:16 [info     ] 券種別メトリクスを出力                    metrics_by_bet_type={'show': {'n_bets': 33, 'n_hits': 9, 'hit_rate': 0.2727272727272727, 'total_bet': 47700, 'total_return': 33215, 'total_profit': -14485, 'roi': 0.6963312368972746, 'roi_slippage_3pct': 0.6754507337526205}, 'wide': {'n_bets': 2, 'n_hits': 0, 'hit_rate': 0.0, 'total_bet': 2000, 'total_return': 0, 'total_profit': -2000, 'roi': 0.0, 'roi_slippage_3pct': 0.0}, 'win': {'n_bets': 17, 'n_hits': 1, 'hit_rate': 0.058823529411764705, 'total_bet': 40900, 'total_return': 15762, 'total_profit': -25138, 'roi': 0.38537897310513447, 'roi_slippage_3pct': 0.37381418092909535}} n_bets_total=52 path=artifacts/monitoring/mvp_weekly/2026w10_gate3_p5_p5_stage2_thr_01_2026w10_metrics_by_bet_type.json skip_rate=0.1875\n2026-05-27 22:29:16 [info     ] 券種別ポートフォリオ監査のみ完了               metrics_path=artifacts/monitoring/mvp_weekly/2026w10_gate3_p5_p5_stage2_thr_01_2026w10_metrics_by_bet_type.json sync_run_meta=False week_label=2026w10\n",
+      "stderr_tail": ""
+    },
+    {
+      "week_label": "2026w10",
+      "threshold": 0.2,
+      "variant_label": "gate3_p5_p5_stage2_thr_02_2026w10",
+      "returncode": 0,
+      "stdout_tail": "ted=1 total_bet=2500\n2026-05-27 22:29:22 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:22 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:22 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:22 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:23 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:23 [info     ] MILP 最適化完了                     n_selected=1 total_bet=2500\n2026-05-27 22:29:23 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:23 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:23 [info     ] 券種別ベット明細を出力                    n_tickets=48 path=artifacts/monitoring/mvp_weekly/2026w10_gate3_p5_p5_stage2_thr_02_2026w10_portfolio_bets.csv\n2026-05-27 22:29:23 [info     ] 券種別レース判定を出力                    n_rows=48 path=artifacts/portfolio_opt/soft_20260525/race_decision.csv\n2026-05-27 22:29:23 [info     ] 券種別メトリクスを出力                    metrics_by_bet_type={'show': {'n_bets': 30, 'n_hits': 9, 'hit_rate': 0.3, 'total_bet': 43800, 'total_return': 33215, 'total_profit': -10585, 'roi': 0.7583333333333333, 'roi_slippage_3pct': 0.735593607305936}, 'wide': {'n_bets': 2, 'n_hits': 0, 'hit_rate': 0.0, 'total_bet': 2000, 'total_return': 0, 'total_profit': -2000, 'roi': 0.0, 'roi_slippage_3pct': 0.0}, 'win': {'n_bets': 16, 'n_hits': 1, 'hit_rate': 0.0625, 'total_bet': 40000, 'total_return': 15762, 'total_profit': -24238, 'roi': 0.39405, 'roi_slippage_3pct': 0.382225}} n_bets_total=48 path=artifacts/monitoring/mvp_weekly/2026w10_gate3_p5_p5_stage2_thr_02_2026w10_metrics_by_bet_type.json skip_rate=0.25\n2026-05-27 22:29:23 [info     ] 券種別ポートフォリオ監査のみ完了               metrics_path=artifacts/monitoring/mvp_weekly/2026w10_gate3_p5_p5_stage2_thr_02_2026w10_metrics_by_bet_type.json sync_run_meta=False week_label=2026w10\n",
+      "stderr_tail": ""
+    },
+    {
+      "week_label": "2026w10",
+      "threshold": 0.5,
+      "variant_label": "gate3_p5_p5_stage2_thr_05_2026w10",
+      "returncode": 0,
+      "stdout_tail": "28 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:29:28 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:29:28 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:29:28 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:29:29 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:29:29 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:29 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:29:29 [info     ] MILP 最適化完了                     n_selected=1 total_bet=2500\n2026-05-27 22:29:30 [info     ] MILP 最適化完了                     n_selected=1 total_bet=2500\n2026-05-27 22:29:30 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:31 [info     ] 券種別ベット明細を出力                    n_tickets=17 path=artifacts/monitoring/mvp_weekly/2026w10_gate3_p5_p5_stage2_thr_05_2026w10_portfolio_bets.csv\n2026-05-27 22:29:31 [info     ] 券種別レース判定を出力                    n_rows=48 path=artifacts/portfolio_opt/soft_20260525/race_decision.csv\n2026-05-27 22:29:31 [info     ] 券種別メトリクスを出力                    metrics_by_bet_type={'show': {'n_bets': 9, 'n_hits': 4, 'hit_rate': 0.4444444444444444, 'total_bet': 13500, 'total_return': 13014, 'total_profit': -486, 'roi': 0.964, 'roi_slippage_3pct': 0.935037037037037}, 'win': {'n_bets': 8, 'n_hits': 1, 'hit_rate': 0.125, 'total_bet': 20000, 'total_return': 15762, 'total_profit': -4238, 'roi': 0.7881, 'roi_slippage_3pct': 0.76445}} n_bets_total=17 path=artifacts/monitoring/mvp_weekly/2026w10_gate3_p5_p5_stage2_thr_05_2026w10_metrics_by_bet_type.json skip_rate=0.7708333333333334\n2026-05-27 22:29:31 [info     ] 券種別ポートフォリオ監査のみ完了               metrics_path=artifacts/monitoring/mvp_weekly/2026w10_gate3_p5_p5_stage2_thr_05_2026w10_metrics_by_bet_type.json sync_run_meta=False week_label=2026w10\n",
+      "stderr_tail": ""
+    },
+    {
+      "week_label": "2026w11",
+      "threshold": 0.05,
+      "variant_label": "gate3_p5_p5_stage2_thr_005_2026w11",
+      "returncode": 0,
+      "stdout_tail": "了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:42 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:43 [info     ] MILP 最適化完了                     n_selected=2 total_bet=2500\n2026-05-27 22:29:43 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:29:43 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:43 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:43 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:43 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:43 [info     ] 券種別ベット明細を出力                    n_tickets=73 path=artifacts/monitoring/mvp_weekly/2026w11_gate3_p5_p5_stage2_thr_005_2026w11_portfolio_bets.csv\n2026-05-27 22:29:43 [info     ] 券種別レース判定を出力                    n_rows=72 path=artifacts/portfolio_opt/soft_20260525/race_decision.csv\n2026-05-27 22:29:43 [info     ] 券種別メトリクスを出力                    metrics_by_bet_type={'show': {'n_bets': 53, 'n_hits': 20, 'hit_rate': 0.37735849056603776, 'total_bet': 78300, 'total_return': 76548, 'total_profit': -1752, 'roi': 0.977624521072797, 'roi_slippage_3pct': 0.948301404853129}, 'wide': {'n_bets': 5, 'n_hits': 1, 'hit_rate': 0.2, 'total_bet': 5000, 'total_return': 6518, 'total_profit': 1518, 'roi': 1.3036, 'roi_slippage_3pct': 1.2644}, 'win': {'n_bets': 15, 'n_hits': 2, 'hit_rate': 0.13333333333333333, 'total_bet': 37500, 'total_return': 60867, 'total_profit': 23367, 'roi': 1.62312, 'roi_slippage_3pct': 1.5744266666666666}} n_bets_total=73 path=artifacts/monitoring/mvp_weekly/2026w11_gate3_p5_p5_stage2_thr_005_2026w11_metrics_by_bet_type.json skip_rate=0.2222222222222222\n2026-05-27 22:29:43 [info     ] 券種別ポートフォリオ監査のみ完了               metrics_path=artifacts/monitoring/mvp_weekly/2026w11_gate3_p5_p5_stage2_thr_005_2026w11_metrics_by_bet_type.json sync_run_meta=False week_label=2026w11\n",
+      "stderr_tail": ""
+    },
+    {
+      "week_label": "2026w11",
+      "threshold": 0.1,
+      "variant_label": "gate3_p5_p5_stage2_thr_01_2026w11",
+      "returncode": 0,
+      "stdout_tail": "適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:53 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:53 [info     ] MILP 最適化完了                     n_selected=2 total_bet=2500\n2026-05-27 22:29:53 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:29:53 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:53 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:53 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:29:54 [info     ] 券種別ベット明細を出力                    n_tickets=73 path=artifacts/monitoring/mvp_weekly/2026w11_gate3_p5_p5_stage2_thr_01_2026w11_portfolio_bets.csv\n2026-05-27 22:29:54 [info     ] 券種別レース判定を出力                    n_rows=72 path=artifacts/portfolio_opt/soft_20260525/race_decision.csv\n2026-05-27 22:29:54 [info     ] 券種別メトリクスを出力                    metrics_by_bet_type={'show': {'n_bets': 53, 'n_hits': 20, 'hit_rate': 0.37735849056603776, 'total_bet': 78300, 'total_return': 76548, 'total_profit': -1752, 'roi': 0.977624521072797, 'roi_slippage_3pct': 0.948301404853129}, 'wide': {'n_bets': 5, 'n_hits': 1, 'hit_rate': 0.2, 'total_bet': 5000, 'total_return': 6518, 'total_profit': 1518, 'roi': 1.3036, 'roi_slippage_3pct': 1.2644}, 'win': {'n_bets': 15, 'n_hits': 2, 'hit_rate': 0.13333333333333333, 'total_bet': 37500, 'total_return': 60867, 'total_profit': 23367, 'roi': 1.62312, 'roi_slippage_3pct': 1.5744266666666666}} n_bets_total=73 path=artifacts/monitoring/mvp_weekly/2026w11_gate3_p5_p5_stage2_thr_01_2026w11_metrics_by_bet_type.json skip_rate=0.2222222222222222\n2026-05-27 22:29:54 [info     ] 券種別ポートフォリオ監査のみ完了               metrics_path=artifacts/monitoring/mvp_weekly/2026w11_gate3_p5_p5_stage2_thr_01_2026w11_metrics_by_bet_type.json sync_run_meta=False week_label=2026w11\n",
+      "stderr_tail": ""
+    },
+    {
+      "week_label": "2026w11",
+      "threshold": 0.2,
+      "variant_label": "gate3_p5_p5_stage2_thr_02_2026w11",
+      "returncode": 0,
+      "stdout_tail": "     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:03 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:03 [info     ] MILP 最適化完了                     n_selected=2 total_bet=2500\n2026-05-27 22:30:03 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:30:03 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:03 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:03 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:03 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:03 [info     ] 券種別ベット明細を出力                    n_tickets=70 path=artifacts/monitoring/mvp_weekly/2026w11_gate3_p5_p5_stage2_thr_02_2026w11_portfolio_bets.csv\n2026-05-27 22:30:03 [info     ] 券種別レース判定を出力                    n_rows=72 path=artifacts/portfolio_opt/soft_20260525/race_decision.csv\n2026-05-27 22:30:03 [info     ] 券種別メトリクスを出力                    metrics_by_bet_type={'show': {'n_bets': 50, 'n_hits': 19, 'hit_rate': 0.38, 'total_bet': 73800, 'total_return': 72120, 'total_profit': -1680, 'roi': 0.9772357723577236, 'roi_slippage_3pct': 0.9479132791327913}, 'wide': {'n_bets': 5, 'n_hits': 1, 'hit_rate': 0.2, 'total_bet': 5000, 'total_return': 6518, 'total_profit': 1518, 'roi': 1.3036, 'roi_slippage_3pct': 1.2644}, 'win': {'n_bets': 15, 'n_hits': 2, 'hit_rate': 0.13333333333333333, 'total_bet': 37500, 'total_return': 60867, 'total_profit': 23367, 'roi': 1.62312, 'roi_slippage_3pct': 1.5744266666666666}} n_bets_total=70 path=artifacts/monitoring/mvp_weekly/2026w11_gate3_p5_p5_stage2_thr_02_2026w11_metrics_by_bet_type.json skip_rate=0.2638888888888889\n2026-05-27 22:30:03 [info     ] 券種別ポートフォリオ監査のみ完了               metrics_path=artifacts/monitoring/mvp_weekly/2026w11_gate3_p5_p5_stage2_thr_02_2026w11_metrics_by_bet_type.json sync_run_meta=False week_label=2026w11\n",
+      "stderr_tail": ""
+    },
+    {
+      "week_label": "2026w11",
+      "threshold": 0.5,
+      "variant_label": "gate3_p5_p5_stage2_thr_05_2026w11",
+      "returncode": 0,
+      "stdout_tail": "=2026-03-14\n2026-05-27 22:30:07 [info     ] MILP 最適化完了                     n_selected=3 total_bet=5000\n2026-05-27 22:30:07 [info     ] MILP 最適化完了                     n_selected=3 total_bet=5000\n2026-05-27 22:30:09 [info     ] MILP 最適化完了                     n_selected=2 total_bet=2500\n2026-05-27 22:30:09 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:30:09 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:10 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:30:10 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:30:11 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:30:11 [info     ] 券種別ベット明細を出力                    n_tickets=17 path=artifacts/monitoring/mvp_weekly/2026w11_gate3_p5_p5_stage2_thr_05_2026w11_portfolio_bets.csv\n2026-05-27 22:30:11 [info     ] 券種別レース判定を出力                    n_rows=72 path=artifacts/portfolio_opt/soft_20260525/race_decision.csv\n2026-05-27 22:30:11 [info     ] 券種別メトリクスを出力                    metrics_by_bet_type={'show': {'n_bets': 8, 'n_hits': 5, 'hit_rate': 0.625, 'total_bet': 12000, 'total_return': 19323, 'total_profit': 7323, 'roi': 1.61025, 'roi_slippage_3pct': 1.562}, 'wide': {'n_bets': 3, 'n_hits': 0, 'hit_rate': 0.0, 'total_bet': 3000, 'total_return': 0, 'total_profit': -3000, 'roi': 0.0, 'roi_slippage_3pct': 0.0}, 'win': {'n_bets': 6, 'n_hits': 2, 'hit_rate': 0.3333333333333333, 'total_bet': 15000, 'total_return': 60867, 'total_profit': 45867, 'roi': 4.0578, 'roi_slippage_3pct': 3.9360666666666666}} n_bets_total=17 path=artifacts/monitoring/mvp_weekly/2026w11_gate3_p5_p5_stage2_thr_05_2026w11_metrics_by_bet_type.json skip_rate=0.8888888888888888\n2026-05-27 22:30:11 [info     ] 券種別ポートフォリオ監査のみ完了               metrics_path=artifacts/monitoring/mvp_weekly/2026w11_gate3_p5_p5_stage2_thr_05_2026w11_metrics_by_bet_type.json sync_run_meta=False week_label=2026w11\n",
+      "stderr_tail": ""
+    },
+    {
+      "week_label": "2026w12",
+      "threshold": 0.05,
+      "variant_label": "gate3_p5_p5_stage2_thr_005_2026w12",
+      "returncode": 0,
+      "stdout_tail": "0\n2026-05-27 22:30:19 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:30:19 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:19 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:20 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:20 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:30:20 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:30:20 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:20 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:20 [info     ] 券種別ベット明細を出力                    n_tickets=81 path=artifacts/monitoring/mvp_weekly/2026w12_gate3_p5_p5_stage2_thr_005_2026w12_portfolio_bets.csv\n2026-05-27 22:30:20 [info     ] 券種別レース判定を出力                    n_rows=72 path=artifacts/portfolio_opt/soft_20260525/race_decision.csv\n2026-05-27 22:30:20 [info     ] 券種別メトリクスを出力                    metrics_by_bet_type={'show': {'n_bets': 51, 'n_hits': 15, 'hit_rate': 0.29411764705882354, 'total_bet': 73800, 'total_return': 61069, 'total_profit': -12731, 'roi': 0.8274932249322493, 'roi_slippage_3pct': 0.8026558265582656}, 'wide': {'n_bets': 9, 'n_hits': 0, 'hit_rate': 0.0, 'total_bet': 8600, 'total_return': 0, 'total_profit': -8600, 'roi': 0.0, 'roi_slippage_3pct': 0.0}, 'win': {'n_bets': 21, 'n_hits': 0, 'hit_rate': 0.0, 'total_bet': 50600, 'total_return': 0, 'total_profit': -50600, 'roi': 0.0, 'roi_slippage_3pct': 0.0}} n_bets_total=81 path=artifacts/monitoring/mvp_weekly/2026w12_gate3_p5_p5_stage2_thr_005_2026w12_metrics_by_bet_type.json skip_rate=0.2638888888888889\n2026-05-27 22:30:20 [info     ] 券種別ポートフォリオ監査のみ完了               metrics_path=artifacts/monitoring/mvp_weekly/2026w12_gate3_p5_p5_stage2_thr_005_2026w12_metrics_by_bet_type.json sync_run_meta=False week_label=2026w12\n",
+      "stderr_tail": ""
+    },
+    {
+      "week_label": "2026w12",
+      "threshold": 0.1,
+      "variant_label": "gate3_p5_p5_stage2_thr_01_2026w12",
+      "returncode": 0,
+      "stdout_tail": "2500\n2026-05-27 22:30:28 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:30:28 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:29 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:29 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:29 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:30:29 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:30:29 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:29 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:29 [info     ] 券種別ベット明細を出力                    n_tickets=81 path=artifacts/monitoring/mvp_weekly/2026w12_gate3_p5_p5_stage2_thr_01_2026w12_portfolio_bets.csv\n2026-05-27 22:30:29 [info     ] 券種別レース判定を出力                    n_rows=72 path=artifacts/portfolio_opt/soft_20260525/race_decision.csv\n2026-05-27 22:30:29 [info     ] 券種別メトリクスを出力                    metrics_by_bet_type={'show': {'n_bets': 51, 'n_hits': 15, 'hit_rate': 0.29411764705882354, 'total_bet': 73800, 'total_return': 61069, 'total_profit': -12731, 'roi': 0.8274932249322493, 'roi_slippage_3pct': 0.8026558265582656}, 'wide': {'n_bets': 9, 'n_hits': 0, 'hit_rate': 0.0, 'total_bet': 8600, 'total_return': 0, 'total_profit': -8600, 'roi': 0.0, 'roi_slippage_3pct': 0.0}, 'win': {'n_bets': 21, 'n_hits': 0, 'hit_rate': 0.0, 'total_bet': 50600, 'total_return': 0, 'total_profit': -50600, 'roi': 0.0, 'roi_slippage_3pct': 0.0}} n_bets_total=81 path=artifacts/monitoring/mvp_weekly/2026w12_gate3_p5_p5_stage2_thr_01_2026w12_metrics_by_bet_type.json skip_rate=0.2638888888888889\n2026-05-27 22:30:29 [info     ] 券種別ポートフォリオ監査のみ完了               metrics_path=artifacts/monitoring/mvp_weekly/2026w12_gate3_p5_p5_stage2_thr_01_2026w12_metrics_by_bet_type.json sync_run_meta=False week_label=2026w12\n",
+      "stderr_tail": ""
+    },
+    {
+      "week_label": "2026w12",
+      "threshold": 0.2,
+      "variant_label": "gate3_p5_p5_stage2_thr_02_2026w12",
+      "returncode": 0,
+      "stdout_tail": "2500\n2026-05-27 22:30:36 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:30:36 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:37 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:37 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:37 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:30:37 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:30:37 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:37 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:37 [info     ] 券種別ベット明細を出力                    n_tickets=79 path=artifacts/monitoring/mvp_weekly/2026w12_gate3_p5_p5_stage2_thr_02_2026w12_portfolio_bets.csv\n2026-05-27 22:30:37 [info     ] 券種別レース判定を出力                    n_rows=72 path=artifacts/portfolio_opt/soft_20260525/race_decision.csv\n2026-05-27 22:30:37 [info     ] 券種別メトリクスを出力                    metrics_by_bet_type={'show': {'n_bets': 49, 'n_hits': 15, 'hit_rate': 0.30612244897959184, 'total_bet': 71400, 'total_return': 61069, 'total_profit': -10331, 'roi': 0.8553081232492997, 'roi_slippage_3pct': 0.8296358543417367}, 'wide': {'n_bets': 9, 'n_hits': 0, 'hit_rate': 0.0, 'total_bet': 8600, 'total_return': 0, 'total_profit': -8600, 'roi': 0.0, 'roi_slippage_3pct': 0.0}, 'win': {'n_bets': 21, 'n_hits': 0, 'hit_rate': 0.0, 'total_bet': 50600, 'total_return': 0, 'total_profit': -50600, 'roi': 0.0, 'roi_slippage_3pct': 0.0}} n_bets_total=79 path=artifacts/monitoring/mvp_weekly/2026w12_gate3_p5_p5_stage2_thr_02_2026w12_metrics_by_bet_type.json skip_rate=0.2916666666666667\n2026-05-27 22:30:37 [info     ] 券種別ポートフォリオ監査のみ完了               metrics_path=artifacts/monitoring/mvp_weekly/2026w12_gate3_p5_p5_stage2_thr_02_2026w12_metrics_by_bet_type.json sync_run_meta=False week_label=2026w12\n",
+      "stderr_tail": ""
+    },
+    {
+      "week_label": "2026w12",
+      "threshold": 0.5,
+      "variant_label": "gate3_p5_p5_stage2_thr_05_2026w12",
+      "returncode": 0,
+      "stdout_tail": "bet=4000\n2026-05-27 22:30:42 [info     ] MILP 最適化完了                     n_selected=3 total_bet=5000\n2026-05-27 22:30:42 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:30:43 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:43 [info     ] MILP 最適化完了                     n_selected=3 total_bet=5000\n2026-05-27 22:30:43 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:30:44 [info     ] MILP 最適化完了                     n_selected=3 total_bet=5000\n2026-05-27 22:30:44 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:45 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:30:45 [info     ] 券種別ベット明細を出力                    n_tickets=26 path=artifacts/monitoring/mvp_weekly/2026w12_gate3_p5_p5_stage2_thr_05_2026w12_portfolio_bets.csv\n2026-05-27 22:30:45 [info     ] 券種別レース判定を出力                    n_rows=72 path=artifacts/portfolio_opt/soft_20260525/race_decision.csv\n2026-05-27 22:30:45 [info     ] 券種別メトリクスを出力                    metrics_by_bet_type={'show': {'n_bets': 13, 'n_hits': 4, 'hit_rate': 0.3076923076923077, 'total_bet': 18600, 'total_return': 16717, 'total_profit': -1883, 'roi': 0.8987634408602151, 'roi_slippage_3pct': 0.8717741935483871}, 'wide': {'n_bets': 4, 'n_hits': 0, 'hit_rate': 0.0, 'total_bet': 3600, 'total_return': 0, 'total_profit': -3600, 'roi': 0.0, 'roi_slippage_3pct': 0.0}, 'win': {'n_bets': 9, 'n_hits': 0, 'hit_rate': 0.0, 'total_bet': 20600, 'total_return': 0, 'total_profit': -20600, 'roi': 0.0, 'roi_slippage_3pct': 0.0}} n_bets_total=26 path=artifacts/monitoring/mvp_weekly/2026w12_gate3_p5_p5_stage2_thr_05_2026w12_metrics_by_bet_type.json skip_rate=0.8194444444444444\n2026-05-27 22:30:45 [info     ] 券種別ポートフォリオ監査のみ完了               metrics_path=artifacts/monitoring/mvp_weekly/2026w12_gate3_p5_p5_stage2_thr_05_2026w12_metrics_by_bet_type.json sync_run_meta=False week_label=2026w12\n",
+      "stderr_tail": ""
+    },
+    {
+      "week_label": "2026w13",
+      "threshold": 0.05,
+      "variant_label": "gate3_p5_p5_stage2_thr_005_2026w13",
+      "returncode": 0,
+      "stdout_tail": "             n_selected=1 total_bet=1500\n2026-05-27 22:30:54 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:30:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:54 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:30:54 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:30:54 [info     ] 券種別ベット明細を出力                    n_tickets=71 path=artifacts/monitoring/mvp_weekly/2026w13_gate3_p5_p5_stage2_thr_005_2026w13_portfolio_bets.csv\n2026-05-27 22:30:54 [info     ] 券種別レース判定を出力                    n_rows=72 path=artifacts/portfolio_opt/soft_20260525/race_decision.csv\n2026-05-27 22:30:54 [info     ] 券種別メトリクスを出力                    metrics_by_bet_type={'show': {'n_bets': 52, 'n_hits': 18, 'hit_rate': 0.34615384615384615, 'total_bet': 76200, 'total_return': 69417, 'total_profit': -6783, 'roi': 0.910984251968504, 'roi_slippage_3pct': 0.8836482939632546}, 'wide': {'n_bets': 3, 'n_hits': 1, 'hit_rate': 0.3333333333333333, 'total_bet': 3000, 'total_return': 3433, 'total_profit': 433, 'roi': 1.1443333333333334, 'roi_slippage_3pct': 1.11}, 'win': {'n_bets': 16, 'n_hits': 1, 'hit_rate': 0.0625, 'total_bet': 36800, 'total_return': 29342, 'total_profit': -7458, 'roi': 0.7973369565217391, 'roi_slippage_3pct': 0.7734239130434782}} n_bets_total=71 path=artifacts/monitoring/mvp_weekly/2026w13_gate3_p5_p5_stage2_thr_005_2026w13_metrics_by_bet_type.json skip_rate=0.25\n2026-05-27 22:30:54 [info     ] 券種別ポートフォリオ監査のみ完了               metrics_path=artifacts/monitoring/mvp_weekly/2026w13_gate3_p5_p5_stage2_thr_005_2026w13_metrics_by_bet_type.json sync_run_meta=False week_label=2026w13\n",
+      "stderr_tail": ""
+    },
+    {
+      "week_label": "2026w13",
+      "threshold": 0.1,
+      "variant_label": "gate3_p5_p5_stage2_thr_01_2026w13",
+      "returncode": 0,
+      "stdout_tail": "                n_selected=1 total_bet=1500\n2026-05-27 22:31:02 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:31:03 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:31:03 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:31:03 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:31:03 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:31:03 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:31:03 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:31:03 [info     ] 券種別ベット明細を出力                    n_tickets=71 path=artifacts/monitoring/mvp_weekly/2026w13_gate3_p5_p5_stage2_thr_01_2026w13_portfolio_bets.csv\n2026-05-27 22:31:03 [info     ] 券種別レース判定を出力                    n_rows=72 path=artifacts/portfolio_opt/soft_20260525/race_decision.csv\n2026-05-27 22:31:03 [info     ] 券種別メトリクスを出力                    metrics_by_bet_type={'show': {'n_bets': 52, 'n_hits': 18, 'hit_rate': 0.34615384615384615, 'total_bet': 76200, 'total_return': 69417, 'total_profit': -6783, 'roi': 0.910984251968504, 'roi_slippage_3pct': 0.8836482939632546}, 'wide': {'n_bets': 3, 'n_hits': 1, 'hit_rate': 0.3333333333333333, 'total_bet': 3000, 'total_return': 3433, 'total_profit': 433, 'roi': 1.1443333333333334, 'roi_slippage_3pct': 1.11}, 'win': {'n_bets': 16, 'n_hits': 1, 'hit_rate': 0.0625, 'total_bet': 36800, 'total_return': 29342, 'total_profit': -7458, 'roi': 0.7973369565217391, 'roi_slippage_3pct': 0.7734239130434782}} n_bets_total=71 path=artifacts/monitoring/mvp_weekly/2026w13_gate3_p5_p5_stage2_thr_01_2026w13_metrics_by_bet_type.json skip_rate=0.25\n2026-05-27 22:31:03 [info     ] 券種別ポートフォリオ監査のみ完了               metrics_path=artifacts/monitoring/mvp_weekly/2026w13_gate3_p5_p5_stage2_thr_01_2026w13_metrics_by_bet_type.json sync_run_meta=False week_label=2026w13\n",
+      "stderr_tail": ""
+    },
+    {
+      "week_label": "2026w13",
+      "threshold": 0.2,
+      "variant_label": "gate3_p5_p5_stage2_thr_02_2026w13",
+      "returncode": 0,
+      "stdout_tail": "  n_selected=1 total_bet=1500\n2026-05-27 22:31:13 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:31:13 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:31:14 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:31:14 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:31:14 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:31:14 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:31:14 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:31:14 [info     ] 券種別ベット明細を出力                    n_tickets=70 path=artifacts/monitoring/mvp_weekly/2026w13_gate3_p5_p5_stage2_thr_02_2026w13_portfolio_bets.csv\n2026-05-27 22:31:14 [info     ] 券種別レース判定を出力                    n_rows=72 path=artifacts/portfolio_opt/soft_20260525/race_decision.csv\n2026-05-27 22:31:14 [info     ] 券種別メトリクスを出力                    metrics_by_bet_type={'show': {'n_bets': 51, 'n_hits': 17, 'hit_rate': 0.3333333333333333, 'total_bet': 74700, 'total_return': 66361, 'total_profit': -8339, 'roi': 0.8883668005354752, 'roi_slippage_3pct': 0.8617135207496653}, 'wide': {'n_bets': 3, 'n_hits': 1, 'hit_rate': 0.3333333333333333, 'total_bet': 3000, 'total_return': 3433, 'total_profit': 433, 'roi': 1.1443333333333334, 'roi_slippage_3pct': 1.11}, 'win': {'n_bets': 16, 'n_hits': 1, 'hit_rate': 0.0625, 'total_bet': 36800, 'total_return': 29342, 'total_profit': -7458, 'roi': 0.7973369565217391, 'roi_slippage_3pct': 0.7734239130434782}} n_bets_total=70 path=artifacts/monitoring/mvp_weekly/2026w13_gate3_p5_p5_stage2_thr_02_2026w13_metrics_by_bet_type.json skip_rate=0.2638888888888889\n2026-05-27 22:31:14 [info     ] 券種別ポートフォリオ監査のみ完了               metrics_path=artifacts/monitoring/mvp_weekly/2026w13_gate3_p5_p5_stage2_thr_02_2026w13_metrics_by_bet_type.json sync_run_meta=False week_label=2026w13\n",
+      "stderr_tail": ""
+    },
+    {
+      "week_label": "2026w13",
+      "threshold": 0.5,
+      "variant_label": "gate3_p5_p5_stage2_thr_05_2026w13",
+      "returncode": 0,
+      "stdout_tail": "ed=2 total_bet=4000\n2026-05-27 22:31:17 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:31:17 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:31:18 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:31:18 [info     ] MILP 最適化完了                     n_selected=2 total_bet=2500\n2026-05-27 22:31:19 [info     ] MILP 最適化完了                     n_selected=2 total_bet=4000\n2026-05-27 22:31:21 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:31:22 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:31:22 [info     ] MILP 最適化完了                     n_selected=1 total_bet=1500\n2026-05-27 22:31:22 [info     ] 券種別ベット明細を出力                    n_tickets=13 path=artifacts/monitoring/mvp_weekly/2026w13_gate3_p5_p5_stage2_thr_05_2026w13_portfolio_bets.csv\n2026-05-27 22:31:22 [info     ] 券種別レース判定を出力                    n_rows=72 path=artifacts/portfolio_opt/soft_20260525/race_decision.csv\n2026-05-27 22:31:22 [info     ] 券種別メトリクスを出力                    metrics_by_bet_type={'show': {'n_bets': 9, 'n_hits': 3, 'hit_rate': 0.3333333333333333, 'total_bet': 13500, 'total_return': 12122, 'total_profit': -1378, 'roi': 0.8979259259259259, 'roi_slippage_3pct': 0.8709629629629629}, 'wide': {'n_bets': 1, 'n_hits': 1, 'hit_rate': 1.0, 'total_bet': 1000, 'total_return': 3433, 'total_profit': 2433, 'roi': 3.433, 'roi_slippage_3pct': 3.33}, 'win': {'n_bets': 3, 'n_hits': 0, 'hit_rate': 0.0, 'total_bet': 7500, 'total_return': 0, 'total_profit': -7500, 'roi': 0.0, 'roi_slippage_3pct': 0.0}} n_bets_total=13 path=artifacts/monitoring/mvp_weekly/2026w13_gate3_p5_p5_stage2_thr_05_2026w13_metrics_by_bet_type.json skip_rate=0.875\n2026-05-27 22:31:22 [info     ] 券種別ポートフォリオ監査のみ完了               metrics_path=artifacts/monitoring/mvp_weekly/2026w13_gate3_p5_p5_stage2_thr_05_2026w13_metrics_by_bet_type.json sync_run_meta=False week_label=2026w13\n",
+      "stderr_tail": ""
+    }
+  ],
+  "replay_ok": 16,
+  "replay_total": 16,
+  "all_replay_ok": true
 }

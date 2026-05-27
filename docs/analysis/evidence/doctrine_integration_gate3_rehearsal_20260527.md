@@ -38,13 +38,13 @@ Plan §4.7 / runbook §0.8.2 に基づき、Gate 3 前の **層 B（過去週 re
 
 ## 層 B ステータス（P8 / P5）
 
-| Phase | 層 B 対象                         | 状態          | 根拠                                                                                                                                                             |
-| ----- | --------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P8    | Phase 8.A i–ii + 8.B v–vii        | **部分 PASS** | [8.A i](./doctrine_integration_P8_body_weight_z_3runs_20260527.md) / [8.B v](./doctrine_integration_P8_distance_change_signed_20260527.md)（Phase C–D 未）       |
-| P5    | v0.2 列 + parquet + LightGBM hook | **PASS**      | [prep](./doctrine_integration_P5_prep_20260527.md) — w10 666×25、単体 4 tests PASS                                                                               |
-| P5    | Phase 5.B 全 OOF batch            | **PASS**      | [全 OOF batch](./doctrine_integration_P5_oof_full_batch_20260527.md)                                                                                             |
-| P5    | `false_negative_rate < 5%` Shadow | **PASS**      | thr ≤ 0.10 — [FNR layer B](./doctrine_integration_P5_fnr_shadow_layer_b_20260527.md) / [stage2 sweep](./doctrine_integration_P5_stage2_shadow_sweep_20260527.md) |
-| P9    | race-meta / READ（Gate 3 関連）   | **部分**      | 部分合議 4 件可決・正式 Gate 3 は **延期**（層 A forward 待ち）                                                                                                  |
+| Phase | 層 B 対象                               | 状態          | 根拠                                                                                                                                                             |
+| ----- | --------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P8    | Phase 8.A i–ii + 8.B v–vii + 8.C viii–x | **部分 PASS** | [8.C viii](./doctrine_integration_P8_prev_time_delta_20260527.md) / [8.C x](./doctrine_integration_P8_form_peak_index_20260527.md)（Phase D 未）                 |
+| P5    | v0.2 列 + parquet + LightGBM hook       | **PASS**      | [prep](./doctrine_integration_P5_prep_20260527.md) — w10 666×25、単体 4 tests PASS                                                                               |
+| P5    | Phase 5.B 全 OOF batch                  | **PASS**      | [全 OOF batch](./doctrine_integration_P5_oof_full_batch_20260527.md)                                                                                             |
+| P5    | `false_negative_rate < 5%` Shadow       | **PASS**      | thr ≤ 0.10 — [FNR layer B](./doctrine_integration_P5_fnr_shadow_layer_b_20260527.md) / [stage2 sweep](./doctrine_integration_P5_stage2_shadow_sweep_20260527.md) |
+| P9    | race-meta / READ（Gate 3 関連）         | **部分**      | 部分合議 4 件可決・正式 Gate 3 は **延期**（層 A forward 待ち）                                                                                                  |
 
 ## ストラタ別結果（runbook §0.8.2）
 
@@ -82,20 +82,20 @@ Plan §4.7 / runbook §0.8.2 に基づき、Gate 3 前の **層 B（過去週 re
 
 ## 全体判定（runbook §0.8.2 PASS/FAIL 表）
 
-| ストラタ / 項目      | 状態          | 備考                                         |
-| -------------------- | ------------- | -------------------------------------------- |
-| early（P13/P2 装置） | **PASS**      | Gate 1 層 B 継承                             |
-| mid（P5 v0.2）       | **部分 PASS** | w10 のみ検証済                               |
-| late（P13 連続）     | **PASS**      | w19–w20 2 週                                 |
-| P8 Phase A–B         | **部分 PASS** | Phase C–D 未 — Gate 3 正式は **層 A 待ち**   |
-| P5 Phase 5.B 正式    | **PASS**      | 全 OOF batch + FNR 層 B                      |
-| P9 部分合議          | **proceed**   | 正式 Gate 3 は層 A 待ち                      |
-| **合計**             | **部分 PASS** | P8 Phase C–D 未 — Gate 3 正式判定は **不可** |
+| ストラタ / 項目      | 状態          | 備考                                       |
+| -------------------- | ------------- | ------------------------------------------ |
+| early（P13/P2 装置） | **PASS**      | Gate 1 層 B 継承                           |
+| mid（P5 v0.2）       | **部分 PASS** | w10 のみ検証済                             |
+| late（P13 連続）     | **PASS**      | w19–w20 2 週                               |
+| P8 Phase A–C         | **部分 PASS** | Phase D 未 — Gate 3 正式は **層 A 待ち**   |
+| P5 Phase 5.B 正式    | **PASS**      | 全 OOF batch + FNR 層 B                    |
+| P9 部分合議          | **proceed**   | 正式 Gate 3 は層 A 待ち                    |
+| **合計**             | **部分 PASS** | P8 Phase D 未 — Gate 3 正式判定は **不可** |
 
 ## 未了（層 A / Gate 3 正式）
 
-- [ ] P8 Phase A–D 完了（SHAP / ablation / `odds_flow_signed`）
-- [ ] P5 Phase 5.B 全 OOF Brier 比較 + `false_negative_rate < 5%` Shadow
+- [ ] P8 Phase D 完了（`odds_flow_signed`）
+- [x] P5 Phase 5.B 全 OOF Brier 比較 + `false_negative_rate < 5%` Shadow
 - [ ] P11 `DecisionInputContract` 時間軸ガード単体 + 寄与上限
 - [ ] forward 連続2週（加速）での Gate 3 合議判定（§3.3）
 

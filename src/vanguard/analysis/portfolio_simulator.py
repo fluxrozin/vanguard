@@ -145,6 +145,8 @@ class PortfolioParams(BaseModel):
     trifecta_prob_multiplier: float = 10.0
     joint_distribution_mode: Literal["independent", "plackett_luce"] = "independent"
     plackett_luce_mc_samples: int = Field(default=1000, ge=100, le=5000)
+    decision_score_threshold: float = Field(default=0.0, ge=0.0, le=1.0)
+    decision_model_path: str | None = None
     odds_slippage_rate_trio: float = 0.05
     odds_slippage_rate_trifecta: float = 0.08
     enable_domain_decay_odds5to10_pop4to6: bool = False
@@ -833,31 +835,23 @@ def _build_trio_trifecta_candidates(
     pl_seed = 0
     mc_samples = params.plackett_luce_mc_samples
     if use_pl:
-        from vanguard.analysis.plackett_luce import (
-            estimate_pl_trifecta_probability,
-            estimate_pl_trio_probability,
-        )
+        from vanguard.analysis.plackett_luce import PlackettLuceMcCache
 
         pl_seed = hash(str(race_df["race_id"].iloc[0])) & 0xFFFFFFFF
         for rec in race_df.to_dict("records"):
             horse_no = int(rec["horse_number"])
             pl_weights[horse_no] = max(float(rec["pred_proba"]), 1e-18)
+        pl_cache = PlackettLuceMcCache(pl_weights, n_samples=mc_samples, seed=pl_seed)
+    else:
+        pl_cache = None
 
     for r_i, r_j, r_k in combinations(records, 3):
         p_raw = float(r_i["pred_proba"]) * float(r_j["pred_proba"]) * float(r_k["pred_proba"])
         h1, h2, h3 = int(r_i["horse_number"]), int(r_j["horse_number"]), int(r_k["horse_number"])
         trio_key = tuple(sorted([h1, h2, h3]))
 
-        if use_pl:
-            trio_prob = min(
-                estimate_pl_trio_probability(
-                    pl_weights,
-                    (h1, h2, h3),
-                    n_samples=mc_samples,
-                    seed=pl_seed,
-                ),
-                0.999,
-            )
+        if use_pl and pl_cache is not None:
+            trio_prob = min(pl_cache.trio_probability((h1, h2, h3)), 0.999)
         else:
             trio_prob = float(
                 predict_trio_probability(
@@ -915,16 +909,8 @@ def _build_trio_trifecta_candidates(
         trifecta_key = (h1, h2, h3)
         p_raw = float(r_i["pred_proba"]) * float(r_j["pred_proba"]) * float(r_k["pred_proba"])
 
-        if use_pl:
-            trifecta_prob = min(
-                estimate_pl_trifecta_probability(
-                    pl_weights,
-                    (h1, h2, h3),
-                    n_samples=mc_samples,
-                    seed=pl_seed,
-                ),
-                0.999,
-            )
+        if use_pl and pl_cache is not None:
+            trifecta_prob = min(pl_cache.trifecta_probability((h1, h2, h3)), 0.999)
         else:
             trifecta_prob = float(
                 predict_trifecta_probability(

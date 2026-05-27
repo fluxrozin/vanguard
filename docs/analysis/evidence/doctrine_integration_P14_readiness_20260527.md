@@ -2,23 +2,23 @@
 
 ## 概要
 
-Plan §5.14 / runbook §14 の **着手前チェック** を実施し、P14 Plackett-Luce Portfolio 移植を **層 B まで完了**した。本番 GO は計算時間制約 **FAIL** のため不可。
+Plan §5.14 / runbook §14 の **着手前チェック** を実施し、P14 Plackett-Luce Portfolio 移植を **層 B まで完了**した。計算時間制約は **per-race MC キャッシュ**（`PlackettLuceMcCache`）導入後 **PASS**（0.91×）。本番 `joint_distribution_mode="plackett_luce"` 採用は EV 改善・Gate 4 合議が別途必要。
 
 ## 着手前確認（runbook §14.2）
 
-| 項目                                               | 確認結果                                                                                     |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `prediction_service._sample_plackett_luce_ranking` | ✅ 抽出済 — [extract](./doctrine_integration_P14_plackett_luce_extract_20260527.md)          |
-| `portfolio_simulator` の `joint_distribution_mode` | ✅ 実装済 — [PL connect](./doctrine_integration_P14_portfolio_pl_connect_20260527.md)        |
-| 計算時間 ≤ 現行 × 1.3                              | ❌ **FAIL**（178×）— [benchmark](./doctrine_integration_P14_pl_shadow_benchmark_20260527.md) |
+| 項目                                               | 確認結果                                                                                      |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `prediction_service._sample_plackett_luce_ranking` | ✅ 抽出済 — [extract](./doctrine_integration_P14_plackett_luce_extract_20260527.md)           |
+| `portfolio_simulator` の `joint_distribution_mode` | ✅ 実装済 — [PL connect](./doctrine_integration_P14_portfolio_pl_connect_20260527.md)         |
+| 計算時間 ≤ 現行 × 1.3                              | ✅ **PASS**（0.91×）— [benchmark](./doctrine_integration_P14_pl_shadow_benchmark_20260527.md) |
 
 ## 着手判定
 
-| 判定               | 内容                                                     |
-| ------------------ | -------------------------------------------------------- |
-| **層 B 完了**      | 抽出 + Portfolio 接続 + ベンチマーク計測済               |
-| **本番 Shadow GO** | **不可** — per-race MC キャッシュ最適化後に再ベンチ必須  |
-| checklist §2 P14   | 層 B ベンチ [x]・本番 Shadow 着手判定 [ ]（Gate 4 前提） |
+| 判定               | 内容                                                                 |
+| ------------------ | -------------------------------------------------------------------- |
+| **層 B 完了**      | 抽出 + Portfolio 接続 + MC キャッシュ + ベンチ PASS                  |
+| **本番 Shadow GO** | **保留** — EV 改善未確認・Gate 4 合議待ち（既定 `independent` 維持） |
+| checklist §2 P14   | 時間制約 [x]・EV 改善 [ ]・本番 Shadow 着手判定 [ ]                  |
 
 ## 参照
 

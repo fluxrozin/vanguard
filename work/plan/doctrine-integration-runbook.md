@@ -606,8 +606,8 @@ uv run python -m vanguard.analysis.portfolio_optimizer \
 - [x] Phase 5.A: v0.2 parquet が本番パイプラインで書き出される — [prep](../../docs/analysis/evidence/doctrine_integration_P5_prep_20260527.md)
 - [x] Phase 5.B: 全 OOF batch 完了 — [全 OOF batch](../../docs/analysis/evidence/doctrine_integration_P5_oof_full_batch_20260527.md)（v0_2 / v0_2_race_meta が v0_1 より Brier 改善）
 - [x] Phase 5.B: FNR 層 B 集計（thr ≤ 0.10 で全週 < 5%）— [FNR layer B](../../docs/analysis/evidence/doctrine_integration_P5_fnr_shadow_layer_b_20260527.md)
-- [x] Phase 5.C: 4 段階閾値スイープ **計画 + FNR 集計** — [stage2 sweep](../../docs/analysis/evidence/doctrine_integration_P5_stage2_shadow_sweep_20260527.md)（portfolio replay は Shadow TOML 未接続）
-- [ ] Phase 5.C: portfolio 週次 replay で ROI / DD / n_bets 三採用ゲートを確認
+- [x] Phase 5.C: 4 段階閾値スイープ + FNR + **portfolio replay 16/16** — [stage2 sweep](../../docs/analysis/evidence/doctrine_integration_P5_stage2_shadow_sweep_20260527.md)
+- [ ] Phase 5.C: portfolio 週次 replay で ROI / DD / n_bets 三採用ゲートを確認（replay 配線済・採用ゲート集計は未）
 - [ ] Phase 5.C: 不一致レース事後解析レポートが evidence に保存された
 - [ ] Phase 5.D: 合議で 4 条件 PASS が確認され、議事録が `docs/analysis/evidence/doctrine_council_<yyyymmdd>.md` に残された
 - [ ] Phase 5.D: 本番 `decision_score_threshold > 0` が反映された
@@ -621,10 +621,10 @@ uv run python -m vanguard.analysis.portfolio_optimizer \
 uv run pytest tests/unit/analysis/test_decision_contract.py -v
 uv run pytest tests/unit/analysis/test_decision_scorer.py -v
 uv run task quality:backend
-# Stage 2 Shadow（計画 + FNR 層 B）
+# Stage 2 Shadow（FNR + replay）
 uv run task analysis:p5-stage2-shadow-sweep
-# portfolio replay（Shadow TOML 接続後）
-# uv run task analysis:rerun-portfolio-audit-week -- ...
+# portfolio replay のみ
+uv run python scripts/run_p5_stage2_shadow_sweep.py --run-replay
 ```
 
 確認指標:
@@ -826,7 +826,7 @@ uv run python -m vanguard.analysis.auto_halt --simulate --window-weeks 52
 
 - [x] Phase 8.A: i・ii の 2 特徴量が Layer1 に追加され、WF スモーク完走 — [i](../../docs/analysis/evidence/doctrine_integration_P8_body_weight_z_3runs_20260527.md) / [ii](../../docs/analysis/evidence/doctrine_integration_P8_jockey_change_direction_20260527.md)（SHAP top-25 内・ROI ゲートは研究スモーク想定内 FAIL）
 - [x] Phase 8.B: v・vi・vii の 3 特徴量が Layer1 に追加され、ablation 証跡を起票 — [v](../../docs/analysis/evidence/doctrine_integration_P8_distance_change_signed_20260527.md) / [vi](../../docs/analysis/evidence/doctrine_integration_P8_style_consistency_20260527.md) / [vii](../../docs/analysis/evidence/doctrine_integration_P8_rest_pattern_20260527.md)（v のみ top-25 SHAP・vi/vii は低寄与）
-- [ ] Phase 8.C: viii・x の 2 特徴量が Layer1 に追加され、ablation 証跡が完了
+- [x] Phase 8.C: viii・x の 2 特徴量が Layer1 に追加され、WF スモーク完走 — [viii](../../docs/analysis/evidence/doctrine_integration_P8_prev_time_delta_20260527.md) / [x](../../docs/analysis/evidence/doctrine_integration_P8_form_peak_index_20260527.md)（Brier 改善・Gate 3 合議は未）
 - [ ] Phase 8.D: `odds_flow_signed` が Decision v0.2 列に追加され、Layer1 禁止列にも追加
 - [x] 各特徴量について `tests/unit/analysis/test_implicit_knowledge_features.py` が PASS（Phase 8.A–B 分）
 - [x] Phase 8.A–B 各特徴量について ablation 証跡 evidence が起票された
@@ -844,6 +844,8 @@ uv run task analysis:p8-jockey-change-direction-smoke
 uv run task analysis:p8-distance-change-signed-smoke
 uv run task analysis:p8-style-consistency-smoke
 uv run task analysis:p8-rest-pattern-smoke
+uv run task analysis:p8-prev-time-delta-smoke
+uv run task analysis:p8-form-peak-index-smoke
 ```
 
 確認指標:
@@ -1112,8 +1114,8 @@ uv run task quality:web   # フロントエンドの追加ページ含む
 
 - [x] `plackett_luce.py` が抽出され、API と Portfolio で共有 — [extract](../../docs/analysis/evidence/doctrine_integration_P14_plackett_luce_extract_20260527.md)
 - [x] `joint_distribution_mode = "independent"` 既定で現行値が動かない — [PL connect](../../docs/analysis/evidence/doctrine_integration_P14_portfolio_pl_connect_20260527.md)
-- [x] 層 B ベンチマーク実行 — [benchmark](../../docs/analysis/evidence/doctrine_integration_P14_pl_shadow_benchmark_20260527.md)（**178× — 1.3× 制約 FAIL**）
-- [ ] `mode = "plackett_luce"` Shadow で計算時間 ≤ 現行 × 1.3（最適化 PR 後に再計測）
+- [x] 層 B ベンチマーク実行 — [benchmark](../../docs/analysis/evidence/doctrine_integration_P14_pl_shadow_benchmark_20260527.md)（**0.91× — 1.3× 制約 PASS**・`PlackettLuceMcCache`）
+- [x] `mode = "plackett_luce"` で計算時間 ≤ 現行 × 1.3 — 同上（EV 改善は未確認）
 - [ ] 三連単・三連複 EV 推定値の改善が evidence に保存（時間制約 PASS 後）
 
 ### 14.5 検証

@@ -8,16 +8,21 @@ import pytest
 from vanguard.analysis.implicit_knowledge_features import (
     BODY_WEIGHT_Z_3RUNS_COLUMN,
     DISTANCE_CHANGE_SIGNED_COLUMN,
+    FORM_PEAK_INDEX_COLUMN,
     JOCKEY_CHANGE_DIRECTION_COLUMN,
+    PREV_TIME_DELTA_COLUMN,
     REST_PATTERN_COLUMN,
     STYLE_CONSISTENCY_COLUMN,
     build_body_weight_z_3runs_stats,
+    build_form_peak_index_stats,
     build_jockey_win_rate_lookup,
     build_style_consistency_stats,
     categorize_rest_pattern,
     merge_body_weight_z_3runs,
     merge_distance_change_signed,
+    merge_form_peak_index,
     merge_jockey_change_direction,
+    merge_prev_time_delta,
     merge_rest_pattern,
     merge_style_consistency,
 )
@@ -137,3 +142,45 @@ def test_merge_rest_pattern_from_interval_days() -> None:
     main = pd.DataFrame({"horse_cd": ["H1"], "race_date": ["2024-01-10"], "interval_days": [35]})
     out = merge_rest_pattern(main)
     assert float(out[REST_PATTERN_COLUMN].iloc[0]) == 1.0
+
+
+def test_merge_prev_time_delta_from_prev_column() -> None:
+    main = pd.DataFrame(
+        {
+            "horse_cd": ["H1"],
+            "race_date": ["2024-01-10"],
+            "prev_time_behind_winner_sec": [1.5],
+        }
+    )
+    out = merge_prev_time_delta(main)
+    assert float(out[PREV_TIME_DELTA_COLUMN].iloc[0]) == pytest.approx(1.5)
+
+
+def test_build_form_peak_index_at_peak() -> None:
+    all_prev = pd.DataFrame(
+        {
+            "horse_cd": ["H1", "H1", "H1"],
+            "target_race_date": ["2024-01-10"] * 3,
+            "prev_rank": [1, 2, 3],
+            "prev_speed_nishida": [110.0, 100.0, 95.0],
+        }
+    )
+    stats = build_form_peak_index_stats(all_prev)
+    main = pd.DataFrame({"horse_cd": ["H1"], "race_date": ["2024-01-10"]})
+    out = merge_form_peak_index(main, stats)
+    assert float(out[FORM_PEAK_INDEX_COLUMN].iloc[0]) == pytest.approx(1.0)
+
+
+def test_build_form_peak_index_below_peak() -> None:
+    all_prev = pd.DataFrame(
+        {
+            "horse_cd": ["H1", "H1"],
+            "target_race_date": ["2024-01-10"] * 2,
+            "prev_rank": [1, 2],
+            "prev_speed_nishida": [90.0, 100.0],
+        }
+    )
+    stats = build_form_peak_index_stats(all_prev)
+    main = pd.DataFrame({"horse_cd": ["H1"], "race_date": ["2024-01-10"]})
+    out = merge_form_peak_index(main, stats)
+    assert float(out[FORM_PEAK_INDEX_COLUMN].iloc[0]) == pytest.approx(0.9)

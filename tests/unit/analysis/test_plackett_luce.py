@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from vanguard.analysis.plackett_luce import (
+    PlackettLuceMcCache,
     estimate_pl_trifecta_probability,
     estimate_pl_trio_probability,
     sample_plackett_luce_ranking,
@@ -31,3 +32,12 @@ def test_estimate_pl_trifecta_leq_trio() -> None:
     trio = estimate_pl_trio_probability(weights, (1, 2, 3), n_samples=3000, seed=7)
     trifecta = estimate_pl_trifecta_probability(weights, (1, 2, 3), n_samples=3000, seed=7)
     assert trifecta <= trio + 1e-9
+
+
+def test_plackett_luce_mc_cache_matches_estimate_functions() -> None:
+    weights = {1: 0.4, 2: 0.3, 3: 0.2, 4: 0.1}
+    cache = PlackettLuceMcCache(weights, n_samples=2000, seed=42)
+    trio_direct = estimate_pl_trio_probability(weights, (1, 2, 3), n_samples=2000, seed=42)
+    trifecta_direct = estimate_pl_trifecta_probability(weights, (1, 2, 3), n_samples=2000, seed=42)
+    assert cache.trio_probability((1, 2, 3)) == trio_direct
+    assert cache.trifecta_probability((1, 2, 3)) == trifecta_direct

@@ -10,6 +10,8 @@ JOCKEY_CHANGE_DIRECTION_COLUMN = "jockey_change_direction"
 DISTANCE_CHANGE_SIGNED_COLUMN = "distance_change_signed"
 STYLE_CONSISTENCY_COLUMN = "style_consistency"
 REST_PATTERN_COLUMN = "rest_pattern"
+PREV_TIME_DELTA_COLUMN = "prev_time_delta"
+FORM_PEAK_INDEX_COLUMN = "form_peak_index"
 
 _RUNNING_STYLE_ORD: dict[str, float] = {"1": 1.0, "2": 2.0, "3": 3.0, "4": 4.0}
 _STYLE_CONSISTENCY_STD_SCALE = 1.5
@@ -318,4 +320,114 @@ def merge_rest_pattern(df: pd.DataFrame) -> pd.DataFrame:
         merged[REST_PATTERN_COLUMN] = np.nan
         return merged
     merged[REST_PATTERN_COLUMN] = categorize_rest_pattern(merged["interval_days"])
+    return merged
+
+
+def build_prev_time_delta_frame(all_prev: pd.DataFrame) -> pd.DataFrame:
+    """直前走 (prev_rank=1) の勝ち馬との時計差を (horse_cd, target_race_date) 単位で返す."""
+    keys = ["horse_cd", "target_race_date"]
+    empty = pd.DataFrame(columns=[*keys, PREV_TIME_DELTA_COLUMN])
+    if all_prev.empty or "prev_time_behind_winner_sec" not in all_prev.columns:
+        return empty
+    work = all_prev.loc[all_prev["prev_rank"] == 1, [*keys, "prev_time_behind_winner_sec"]].copy()
+    if work.empty:
+        return empty
+    work[PREV_TIME_DELTA_COLUMN] = pd.to_numeric(work["prev_time_behind_winner_sec"], errors="coerce")
+    return work.drop(columns=["prev_time_behind_winner_sec"]).drop_duplicates(subset=keys, keep="first")
+
+
+def merge_prev_time_delta(
+    df: pd.DataFrame,
+    prev_time: pd.DataFrame | None = None,
+) -> pd.DataFrame:
+    """メイン DataFrame に ``prev_time_delta`` を left join する."""
+    merged = df.copy()
+    if "prev_time_behind_winner_sec" in merged.columns:
+        merged[PREV_TIME_DELTA_COLUMN] = pd.to_numeric(merged["prev_time_behind_winner_sec"], errors="coerce")
+        return merged
+    if prev_time is None or prev_time.empty:
+        merged[PREV_TIME_DELTA_COLUMN] = np.nan
+        return merged
+    join_df = prev_time[[*["horse_cd", "target_race_date"], PREV_TIME_DELTA_COLUMN]]
+    merged = merged.merge(
+        join_df,
+        left_on=["horse_cd", "race_date"],
+        right_on=["horse_cd", "target_race_date"],
+        how="left",
+    )
+    merged = merged.drop(columns=["target_race_date"], errors="ignore")
+    return merged
+
+
+def _speed_proxy_from_prev_row(row: pd.Series) -> float:
+    """prev_speed_nishida を優先し、無ければ走破時計の逆数を速度代理とする."""
+    speed = pd.to_numeric(row.get("prev_speed_nishida"), errors="coerce")
+    if pd.notna(speed) and float(speed) > 0.0:
+        return float(speed)
+    time_sec = pd.to_numeric(row.get("prev_time_sec"), errors="coerce")
+    if pd.notna(time_sec) and float(time_sec) > 0.0:
+        return 1.0 / float(time_sec)
+    return np.nan
+
+
+def build_form_peak_index_stats(all_prev: pd.DataFrame) -> pd.DataFrame:
+    """直近5走のベスト走破時計に対する最新走の相対強度 ``form_peak_index`` を構築する."""
+    keys = ["horse_cd", "target_race_date"]
+    empty = pd.DataFrame(columns=[*keys, FORM_PEAK_INDEX_COLUMN])
+    if all_prev.empty:
+        return empty
+
+    work = all_prev.loc[all_prev["prev_rank"] <= 5].copy()
+    if work.empty:
+        return empty
+
+    rows: list[dict[str, object]] = []
+    for (horse_cd, target_date), grp in work.groupby(keys, sort=False):
+        latest_row = grp.loc[grp["prev_rank"] == 1]
+        if latest_row.empty:
+            rows.append(
+                {
+                    "horse_cd": horse_cd,
+                    "target_race_date": target_date,
+                    FORM_PEAK_INDEX_COLUMN: np.nan,
+                }
+            )
+            continue
+        latest_speed = _speed_proxy_from_prev_row(latest_row.iloc[0])
+        speeds = grp.apply(_speed_proxy_from_prev_row, axis=1).dropna()
+        if pd.isna(latest_speed) or speeds.empty:
+            rows.append(
+                {
+                    "horse_cd": horse_cd,
+                    "target_race_date": target_date,
+                    FORM_PEAK_INDEX_COLUMN: np.nan,
+                }
+            )
+            continue
+        peak_speed = float(speeds.max())
+        index_val = np.nan if peak_speed <= 1e-12 else float(latest_speed) / peak_speed
+        rows.append(
+            {
+                "horse_cd": horse_cd,
+                "target_race_date": target_date,
+                FORM_PEAK_INDEX_COLUMN: index_val,
+            }
+        )
+    return pd.DataFrame(rows) if rows else empty
+
+
+def merge_form_peak_index(df: pd.DataFrame, stats: pd.DataFrame) -> pd.DataFrame:
+    """メイン DataFrame に ``form_peak_index`` を left join する."""
+    merged = df.copy()
+    if stats.empty:
+        merged[FORM_PEAK_INDEX_COLUMN] = np.nan
+        return merged
+    join_df = stats[["horse_cd", "target_race_date", FORM_PEAK_INDEX_COLUMN]]
+    merged = merged.merge(
+        join_df,
+        left_on=["horse_cd", "race_date"],
+        right_on=["horse_cd", "target_race_date"],
+        how="left",
+    )
+    merged = merged.drop(columns=["target_race_date"], errors="ignore")
     return merged

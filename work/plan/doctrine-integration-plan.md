@@ -932,9 +932,9 @@ Vol.VI 付録 B は時間窓と action でトリガを並べ直した統合表�
 | v    | `distance_change_signed`    | 学習可          | `class_change` あり、距離差は未                                 |
 | vi   | `style_consistency`         | 学習可          | `horse_stalker_prob`・`horse_closer_prob` あり、3 走一貫性は未  |
 | vii  | `rest_pattern`              | 学習可          | `interval_days` あり、カテゴリ化は未                            |
-| viii | `prev_time_delta`           | 学習可          | `prev_last_3f` あり、勝ち馬時計差は未                           |
+| viii | `prev_time_delta`           | 学習可          | **層 B 実装済** — [evidence](../../docs/analysis/evidence/doctrine_integration_P8_prev_time_delta_20260527.md) |
 | ix   | `odds_flow_signed`          | **禁止列**      | 完全に未。Decision 層のみ（§5.11）                              |
-| x    | `form_peak_index`           | 学習可          | 完全に未                                                        |
+| x    | `form_peak_index`           | 学習可          | **層 B 実装済** — [evidence](../../docs/analysis/evidence/doctrine_integration_P8_form_peak_index_20260527.md) |
 
 **注意**: iii・iv（調教時計系）は `docs/guide/strategy-and-roadmap.md` の凍結項目である。本書は凍結方針を尊重し、**凍結解除の合議が確定するまで導入しない**（§10 合議事項 #6）。
 

@@ -85,6 +85,8 @@ class RunConfig(BaseModel):
     include_distance_change_signed: bool = False
     include_style_consistency: bool = False
     include_rest_pattern: bool = False
+    include_prev_time_delta: bool = False
+    include_form_peak_index: bool = False
     include_optional_joins: bool = False
     include_discourse_features: bool = True
     include_structured_comment_features: bool = False
@@ -536,6 +538,8 @@ def _build_base_dataframe_with_retry(cfg: ProfitabilityConfig) -> pd.DataFrame:
                     include_distance_change_signed=cfg.run.include_distance_change_signed,
                     include_style_consistency=cfg.run.include_style_consistency,
                     include_rest_pattern=cfg.run.include_rest_pattern,
+                    include_prev_time_delta=cfg.run.include_prev_time_delta,
+                    include_form_peak_index=cfg.run.include_form_peak_index,
                     include_optional_joins=cfg.run.include_optional_joins,
                     include_discourse_features=cfg.run.include_discourse_features,
                     include_structured_comment_features=cfg.run.include_structured_comment_features,
@@ -1597,6 +1601,12 @@ def _profitability_build_walk_forward_predictions(cfg: ProfitabilityConfig) -> t
     if cfg.run.include_rest_pattern and not cfg.run.include_previous_features:
         msg = "include_rest_pattern=true のとき include_previous_features=true が必要"
         raise ValueError(msg)
+    if cfg.run.include_prev_time_delta and not cfg.run.include_previous_features:
+        msg = "include_prev_time_delta=true のとき include_previous_features=true が必要"
+        raise ValueError(msg)
+    if cfg.run.include_form_peak_index and not cfg.run.include_previous_features:
+        msg = "include_form_peak_index=true のとき include_previous_features=true が必要"
+        raise ValueError(msg)
     feat_df = _apply_structured_comment_ablation(
         feat_df,
         enabled=cfg.model.include_structured_comment,
@@ -1642,6 +1652,8 @@ def _profitability_build_walk_forward_predictions(cfg: ProfitabilityConfig) -> t
         include_distance_change_signed=cfg.run.include_distance_change_signed,
         include_style_consistency=cfg.run.include_style_consistency,
         include_rest_pattern=cfg.run.include_rest_pattern,
+        include_prev_time_delta=cfg.run.include_prev_time_delta,
+        include_form_peak_index=cfg.run.include_form_peak_index,
         include_mining=cfg.model.include_mining,
         include_burden=cfg.model.include_burden,
         importance_audit_enabled=cfg.model.importance_audit_enabled,

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+from dataclasses import dataclass, field
 
 
 def sample_plackett_luce_ranking(
@@ -36,6 +37,38 @@ def sample_plackett_luce_ranking(
         ranking.append(pick)
         remaining.remove(pick)
     return ranking
+
+
+@dataclass
+class PlackettLuceMcCache:
+    """レース単位で ranking MC を1回生成し trio/trifecta 確率を再利用する."""
+
+    horse_weights: dict[int, float]
+    n_samples: int
+    seed: int = 0
+    _rankings: list[list[int]] = field(default_factory=list, init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        rng = random.Random(self.seed)
+        self._rankings = [sample_plackett_luce_ranking(rng, self.horse_weights) for _ in range(self.n_samples)]
+
+    def trio_probability(self, trio_horses: tuple[int, int, int]) -> float:
+        if self.n_samples <= 0:
+            return 0.0
+        target = set(trio_horses)
+        hits = sum(1 for ranking in self._rankings if len(ranking) >= 3 and set(ranking[:3]) == target)
+        return hits / self.n_samples
+
+    def trifecta_probability(self, order: tuple[int, int, int]) -> float:
+        if self.n_samples <= 0:
+            return 0.0
+        h1, h2, h3 = order
+        hits = sum(
+            1
+            for ranking in self._rankings
+            if len(ranking) >= 3 and ranking[0] == h1 and ranking[1] == h2 and ranking[2] == h3
+        )
+        return hits / self.n_samples
 
 
 def estimate_pl_trio_probability(

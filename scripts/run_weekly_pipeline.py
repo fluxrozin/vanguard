@@ -1193,6 +1193,32 @@ def _run_portfolio_audit(
     if calibrators is None:
         calibrators = load_calibrators(Path("artifacts/models"))
 
+    decision_scores: pd.DataFrame | None = None
+    if params.decision_score_threshold > 0.0:
+        from vanguard.analysis.decision_fnr import (
+            DEFAULT_DECISION_SHADOW_MODEL_PATH,
+            load_race_decision_scores_for_portfolio,
+        )
+
+        model_path = (
+            Path(params.decision_model_path) if params.decision_model_path else DEFAULT_DECISION_SHADOW_MODEL_PATH
+        )
+        if model_path.is_file():
+            try:
+                decision_scores = load_race_decision_scores_for_portfolio(pred_df, model_path=model_path)
+            except Exception:
+                logger.warning(
+                    "Decision Shadow スコアリングに失敗したため閾値フィルタをスキップ",
+                    model_path=str(model_path),
+                    exc_info=True,
+                )
+        else:
+            logger.warning(
+                "Decision Shadow モデルが見つからないため閾値フィルタをスキップ",
+                model_path=str(model_path),
+                threshold=params.decision_score_threshold,
+            )
+
     qb_odds_df: pd.DataFrame | None = None
     try:
         from vanguard.analysis.data_loader import load_quinella_bracket_odds_for_prediction_dataframe
@@ -1210,6 +1236,8 @@ def _run_portfolio_audit(
         params,
         calibrators=calibrators,
         quinella_bracket_odds=qb_odds_df,
+        decision_scores=decision_scores,
+        decision_score_threshold=params.decision_score_threshold,
     )
     metrics_by_bet_type = compute_metrics_by_bet_type(result.tickets)
 

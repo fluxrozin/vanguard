@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TypedDict
 
 import pandas as pd
@@ -40,6 +41,26 @@ def aggregate_race_max_decision_score(scored: pd.DataFrame) -> pd.DataFrame:
     work["decision_score"] = pd.to_numeric(work["decision_score"], errors="coerce")
     grouped = work.groupby("race_id", as_index=False)["decision_score"].max()
     return grouped.rename(columns={"decision_score": "max_decision_score"})
+
+
+DEFAULT_DECISION_SHADOW_MODEL_PATH = Path(
+    "artifacts/decision_dataset/p5_stage2_shadow_sweep_20260527/fnr_layer_b/decision_lgbm_v0_1.pkl"
+)
+
+
+def load_race_decision_scores_for_portfolio(
+    predictions: pd.DataFrame,
+    *,
+    model_path: Path,
+) -> pd.DataFrame:
+    """週次 predictions から race 単位 decision_score を構築する (Portfolio Shadow 用)."""
+    from vanguard.analysis.decision_read_shadow import normalize_weekly_predictions_for_decision
+    from vanguard.analysis.decision_scorer import score_predictions
+
+    preds = normalize_weekly_predictions_for_decision(predictions.copy())
+    scored = score_predictions(preds, model_path=model_path)
+    race_max = aggregate_race_max_decision_score(scored)
+    return race_max.rename(columns={"max_decision_score": "decision_score"})
 
 
 def compute_false_negative_rate(

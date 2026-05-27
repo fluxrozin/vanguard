@@ -1978,6 +1978,8 @@ def run_walk_forward(
     include_distance_change_signed: bool = False,
     include_style_consistency: bool = False,
     include_rest_pattern: bool = False,
+    include_prev_time_delta: bool = False,
+    include_form_peak_index: bool = False,
     importance_audit_enabled: bool = False,
     importance_audit_top_n: int = 20,
     permutation_n_repeats: int = 3,
@@ -2102,6 +2104,8 @@ def run_walk_forward(
         include_distance_change_signed=include_distance_change_signed,
         include_style_consistency=include_style_consistency,
         include_rest_pattern=include_rest_pattern,
+        include_prev_time_delta=include_prev_time_delta,
+        include_form_peak_index=include_form_peak_index,
         layer1_pure=layer1_pure,
     )
     te_cols = get_target_encoding_columns()

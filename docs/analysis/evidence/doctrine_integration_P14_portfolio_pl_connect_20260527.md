@@ -6,11 +6,11 @@
 
 ## 実装
 
-| 項目      | 内容                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
-| 純粋関数  | `plackett_luce.estimate_pl_trio_probability` / `estimate_pl_trifecta_probability` |
-| Portfolio | `joint_distribution_mode="plackett_luce"` 時に MC サンプル（既定 N=1000）         |
-| 既定      | `independent`（従来の独立近似 + calibrator）                                      |
+| 項目      | 内容                                                                                    |
+| --------- | --------------------------------------------------------------------------------------- |
+| 純粋関数  | `plackett_luce.estimate_pl_trio_probability` / `estimate_pl_trifecta_probability`       |
+| Portfolio | `joint_distribution_mode="plackett_luce"` 時に `PlackettLuceMcCache`（per-race MC 1回） |
+| 既定      | `independent`（従来の独立近似 + calibrator）                                            |
 
 ## 検証
 
@@ -20,9 +20,9 @@ uv run pytest tests/unit/analysis/test_plackett_luce.py tests/unit/test_trio_tri
 
 ## 未完了（Gate / 本番）
 
-- [x] 層 B ベンチマーク実行 — [benchmark](./doctrine_integration_P14_pl_shadow_benchmark_20260527.md)（**時間比 178× — FAIL**）
-- [ ] 計算時間 ≤ 現行 × 1.3（最適化 PR 後に再計測）
-- [ ] Shadow 週次 replay で trio/trifecta EV 分布比較（時間制約 PASS 後）
+- [x] 層 B ベンチマーク実行 — [benchmark](./doctrine_integration_P14_pl_shadow_benchmark_20260527.md)（**時間比 0.91× — PASS**）
+- [x] per-race MC キャッシュ — `PlackettLuceMcCache`
+- [ ] Shadow 週次 replay で trio/trifecta EV 分布比較（EV 改善未確認）
 - [ ] 本番 TOML 反映（採用合議後）
 
 ## 参照

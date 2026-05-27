@@ -2,7 +2,7 @@
 
 ## 概要
 
-Gate 3 正式のブロッカーである **P8 暗黙知 10 特徴量**について、runbook §8 の着手前確認を完了し、**Phase 8.A（i–ii）および Phase 8.B（v–vii）** の層 B 実装を完了した。
+Gate 3 正式のブロッカーである **P8 暗黙知 10 特徴量**について、runbook §8 の着手前確認を完了し、**Phase 8.A（i–ii）・8.B（v–vii）・8.C（viii–x）** の層 B 実装を完了した。残りは **Phase 8.D**（`odds_flow_signed`）のみ。
 
 ## 着手前確認（runbook §8.2）
 
@@ -14,21 +14,22 @@ Gate 3 正式のブロッカーである **P8 暗黙知 10 特徴量**につい�
 
 ## 完了（2026-05-27 層 B バッチ）
 
-| Phase   | 特徴量                    | 状態 | 証跡                                                                                   |
-| ------- | ------------------------- | ---- | -------------------------------------------------------------------------------------- |
-| 8.A i   | `body_weight_z_3runs`     | ✅   | [evidence](./doctrine_integration_P8_body_weight_z_3runs_20260527.md)                  |
-| 8.A ii  | `jockey_change_direction` | ✅   | [evidence](./doctrine_integration_P8_jockey_change_direction_20260527.md)              |
-| 8.B v   | `distance_change_signed`  | ✅   | [evidence](./doctrine_integration_P8_distance_change_signed_20260527.md)               |
-| 8.B vi  | `style_consistency`       | ✅   | [evidence](./doctrine_integration_P8_style_consistency_20260527.md)（低 SHAP 寄与）    |
-| 8.B vii | `rest_pattern`            | ✅   | [evidence](./doctrine_integration_P8_rest_pattern_20260527.md)（`interval_days` 冗長） |
+| Phase    | 特徴量                    | 状態 | 証跡                                                                                   |
+| -------- | ------------------------- | ---- | -------------------------------------------------------------------------------------- |
+| 8.A i    | `body_weight_z_3runs`     | ✅   | [evidence](./doctrine_integration_P8_body_weight_z_3runs_20260527.md)                  |
+| 8.A ii   | `jockey_change_direction` | ✅   | [evidence](./doctrine_integration_P8_jockey_change_direction_20260527.md)              |
+| 8.B v    | `distance_change_signed`  | ✅   | [evidence](./doctrine_integration_P8_distance_change_signed_20260527.md)               |
+| 8.B vi   | `style_consistency`       | ✅   | [evidence](./doctrine_integration_P8_style_consistency_20260527.md)（低 SHAP 寄与）    |
+| 8.B vii  | `rest_pattern`            | ✅   | [evidence](./doctrine_integration_P8_rest_pattern_20260527.md)（`interval_days` 冗長） |
+| 8.C viii | `prev_time_delta`         | ✅   | [evidence](./doctrine_integration_P8_prev_time_delta_20260527.md)（gain 13/57）        |
+| 8.C x    | `form_peak_index`         | ✅   | [evidence](./doctrine_integration_P8_form_peak_index_20260527.md)（SHAP 17/57）        |
 
 ## 未完了
 
-| Phase | 内容                                                                 |
-| ----- | -------------------------------------------------------------------- |
-| 8.C   | viii `prev_time_delta`・x `form_peak_index`                          |
-| 8.D   | ix `odds_flow_signed`（Decision のみ・Layer1 禁止列追加）            |
-| Gate  | Phase C–D 完了 + P3 Prod GO 後の **P8 着手判定** [x]（checklist §2） |
+| Phase | 内容                                                               |
+| ----- | ------------------------------------------------------------------ |
+| 8.D   | ix `odds_flow_signed`（Decision のみ・Layer1 禁止列追加）          |
+| Gate  | Phase D 完了 + P3 Prod GO 後の **P8 着手判定** [x]（checklist §2） |
 
 ## 参照
 

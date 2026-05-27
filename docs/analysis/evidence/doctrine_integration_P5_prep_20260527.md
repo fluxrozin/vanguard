@@ -49,15 +49,15 @@ uv run python scripts/train_decision_lgbm.py \
 
 ## ブロッカー / 依存
 
-- **portfolio replay**: Shadow TOML への `decision_score_threshold` 反映が未接続（[stage2 sweep](./doctrine_integration_P5_stage2_shadow_sweep_20260527.md)）
-- **P3 Prod GO**: 本番 `decision_score_threshold > 0` は Prod GO 後
+- **P3 Prod GO**: 本番 `decision_score_threshold > 0` は Prod GO 後（Shadow replay は [stage2 sweep](./doctrine_integration_P5_stage2_shadow_sweep_20260527.md) で **16/16 OK**）
 
 ## 次アクション
 
 - [x] 全 OOF batch（57,186 行）— [全 OOF batch](./doctrine_integration_P5_oof_full_batch_20260527.md)
 - [x] FNR 層 B 集計（thr ≤ 0.10）— [FNR layer B](./doctrine_integration_P5_fnr_shadow_layer_b_20260527.md)
-- [x] Stage 2 Shadow 計画 + FNR — [stage2 sweep](./doctrine_integration_P5_stage2_shadow_sweep_20260527.md)
-- [ ] Shadow TOML + portfolio 週次 replay（P3 Prod GO 後）
+- [x] Stage 2 Shadow TOML + portfolio replay — [stage2 sweep](./doctrine_integration_P5_stage2_shadow_sweep_20260527.md)
+- [ ] ROI / DD / n_bets 三採用ゲート集計（replay 成果物の横断分析）
+- [ ] 不一致レース事後解析（P3 Prod GO 後）
 
 ## 参照
 

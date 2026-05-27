@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-05-27T12:26:34.515760+00:00",
+  "generated_at": "2026-05-27T13:07:00.121302+00:00",
   "n_races": 120,
   "n_horses": 16,
   "mc_samples": 1000,
   "elapsed_seconds": {
-    "independent": 0.7562,
-    "plackett_luce": 134.9195,
-    "ratio_pl_over_independent": 178.4257
+    "independent": 2.0153,
+    "plackett_luce": 1.8337,
+    "ratio_pl_over_independent": 0.9099
   },
-  "time_ratio_pass": false,
+  "time_ratio_pass": true,
   "time_ratio_max": 1.3,
   "ev_summary": {
     "independent": {
@@ -20,15 +20,15 @@
     },
     "plackett_luce": {
       "n_candidates": 16800,
-      "trio_mean_ev": -0.8424202113120823,
-      "trifecta_mean_ev": -0.9454643568117187,
-      "trio_mean_p_hit": 0.007040833333333335,
-      "trifecta_mean_p_hit": 0.0011734722222222225
+      "trio_mean_ev": -0.8421624784839683,
+      "trifecta_mean_ev": -0.9452541214173703,
+      "trio_mean_p_hit": 0.007067916666666667,
+      "trifecta_mean_p_hit": 0.0011779861111111112
     }
   },
   "ev_delta": {
-    "trio_mean_ev": -0.224142,
-    "trifecta_mean_ev": -0.341436
+    "trio_mean_ev": -0.223884,
+    "trifecta_mean_ev": -0.341225
   },
-  "status": "FAIL_TIME"
+  "status": "PASS"
 }

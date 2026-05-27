@@ -22,7 +22,9 @@ import structlog
 from vanguard.analysis.implicit_knowledge_features import (
     BODY_WEIGHT_Z_3RUNS_COLUMN,
     DISTANCE_CHANGE_SIGNED_COLUMN,
+    FORM_PEAK_INDEX_COLUMN,
     JOCKEY_CHANGE_DIRECTION_COLUMN,
+    PREV_TIME_DELTA_COLUMN,
     REST_PATTERN_COLUMN,
     STYLE_CONSISTENCY_COLUMN,
 )
@@ -483,6 +485,8 @@ def get_feature_columns(
     include_distance_change_signed: bool = False,
     include_style_consistency: bool = False,
     include_rest_pattern: bool = False,
+    include_prev_time_delta: bool = False,
+    include_form_peak_index: bool = False,
     layer1_pure: bool = False,
 ) -> list[str]:
     """モデルに使用する特徴量カラム名を返す.
@@ -600,6 +604,10 @@ def get_feature_columns(
         cols = [*cols, STYLE_CONSISTENCY_COLUMN]
     if include_rest_pattern:
         cols = [*cols, REST_PATTERN_COLUMN]
+    if include_prev_time_delta:
+        cols = [*cols, PREV_TIME_DELTA_COLUMN]
+    if include_form_peak_index:
+        cols = [*cols, FORM_PEAK_INDEX_COLUMN]
     if layer1_pure:
         cols = [c for c in cols if c not in LAYER1_PURE_CODE_EXCLUDED_FEATURES]
     return cols

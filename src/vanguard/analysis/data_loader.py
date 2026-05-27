@@ -1776,6 +1776,8 @@ def build_backtest_dataframe(
     include_distance_change_signed: bool = False,
     include_style_consistency: bool = False,
     include_rest_pattern: bool = False,
+    include_prev_time_delta: bool = False,
+    include_form_peak_index: bool = False,
     include_optional_joins: bool = True,
     include_discourse_features: bool = True,
     include_structured_comment_features: bool = False,
@@ -1893,6 +1895,24 @@ def build_backtest_dataframe(
             from vanguard.analysis.implicit_knowledge_features import merge_rest_pattern
 
             df = merge_rest_pattern(df)
+
+        if include_prev_time_delta and all_prev is not None:
+            from vanguard.analysis.implicit_knowledge_features import (
+                build_prev_time_delta_frame,
+                merge_prev_time_delta,
+            )
+
+            prev_time = build_prev_time_delta_frame(all_prev)
+            df = merge_prev_time_delta(df, prev_time)
+
+        if include_form_peak_index and all_prev is not None:
+            from vanguard.analysis.implicit_knowledge_features import (
+                build_form_peak_index_stats,
+                merge_form_peak_index,
+            )
+
+            peak_stats = build_form_peak_index_stats(all_prev)
+            df = merge_form_peak_index(df, peak_stats)
 
     if include_optional_joins:
         # 6. 談話評価(race_entries_extra)の結合

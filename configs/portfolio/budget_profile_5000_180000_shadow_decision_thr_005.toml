@@ -1,0 +1,3 @@
+# P5 Shadow: decision_score_threshold = 0.05
+decision_score_threshold = 0.05
+decision_model_path = "artifacts/decision_dataset/p5_stage2_shadow_sweep_20260527/fnr_layer_b/decision_lgbm_v0_1.pkl"
