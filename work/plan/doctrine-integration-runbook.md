@@ -1283,21 +1283,32 @@ Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へ�
 
 #### Stage 4 — リリース（W15）
 
+**実装正本（2026-05-27）**: PR #6 — [Stage 4 証跡](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md)。配置は `frontend/src/app/(operator)/`（新 UI）と `frontend/src/app/legacy/`（旧 UI）。
+
 1. UI 採用判定 PASS（Plan §7.2 W15 行）を確認する。
-2. **既存 UI 隔離**: `git mv frontend/app frontend/app/legacy`。
-3. **新 UI 昇格**: `git mv frontend/app/v2 frontend/app`。
-4. 旧 `single_race_opt` 系 API を停止する（`410 Gone` ステータスで返す）。
-5. **旧統計スナップショット**: `artifacts/monitoring/mvp_weekly/` の Stage 4 リリース時点のスナップショットを `artifacts/legacy_single_race/<yyyymmdd>/` に読み取り専用で保存する（Plan §5.17.6.3）。
-6. `docs/spec/webui-guide.md` の Status を Draft → Stable に格上げ（v3.0）。
-7. Plan §7.3 の P17 中止条件をモニタリング項目として `docs/analysis/evidence/doctrine_integration_P17_<yyyymmdd>.md` に記録。
+2. **既存 UI 隔離**: `frontend/src/app/legacy/` に旧 UI（URL `/legacy/*`）。
+3. **新 UI 昇格**: `frontend/src/app/(operator)/` + ルート `page.tsx`（`/` → `/pro`）。
+4. **`next.config.ts` リダイレクト**: `/v2/*` → `/pro`・`/:path*`。旧ブックマーク `/monitoring`・`/race/:raceId` → `/legacy/*`（follow-up `1c2b721`）。
+5. **レガシー内リンク**: `race-list.tsx` の `raceBasePath`、`legacy/race` の `backHref` / `router.replace` を `/legacy` 配下に揃える（`/pro` 誤遷移防止）。
+6. 旧 `single_race_opt` 系 API を停止する（`410 Gone`・`SINGLE_RACE_OPT_RETIRED`）。
+7. **旧統計スナップショット**: `uv run python scripts/snapshot_legacy_single_race_stats.py` → `artifacts/legacy_single_race/<yyyymmdd>/`（Plan §5.17.6.3）。
+8. `docs/spec/webui-guide.md` の Status を **Stable (v3.0)** に格上げ。
+9. 運用方針を [legacy UI 運用・削除方針](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md) に記録（本番は `/pro`・`/play`、レガシー削除は Stage 5 後）。
+10. OpenAPI 同期（`api:export-openapi` + `types:generate:api`）と CI 通過を確認する。
 
 #### Stage 5 — 観察（W16・Gate 4 前）
 
-1. 新 PRO mode 統計が 1 週分蓄積される（n_bets ≥ 50・PRO mode のみ）。
-2. PLAY mode 混入ゼロを `mvp_weekly/<week>.json` の集計で確認する。
-3. 旧 `single_race_opt` 系 API へのアクセスがゼロであることを Stage 4 リリース後のアクセスログで確認する。
-4. Gate 4 通過判定の前提として「新統計 forward 観察体制」が確立していることを確認する。
-5. Gate 4 議事録に「新統計での採用ゲート PASS / FAIL 確定は次クォーター四半期合議に持ち越し」と明記する（Plan §5.17.6.3）。
+1. PR #6 を `main` にマージし本番再デプロイする。
+2. 新 PRO mode 統計が 1 週分蓄積される（n_bets ≥ 50・PRO mode のみ）。
+3. PLAY mode 混入ゼロを `mvp_weekly/<week>.json` の集計で確認する。
+4. 旧 `single_race_opt` 系 API へのアクセスがゼロであることを Stage 4 リリース後のアクセスログで確認する。
+5. **`/legacy` へのアクセスが実質ゼロ**であることをログで確認する（レガシー UI 削除 GO の前提）。
+6. Gate 4 通過判定の前提として「新統計 forward 観察体制」が確立していることを確認する。
+7. Gate 4 議事録に「新統計での採用ゲート PASS / FAIL 確定は次クォーター四半期合議に持ち越し」と明記する（Plan §5.17.6.3）。
+
+#### Stage 5 後 — レガシー UI 削除（任意・別 PR）
+
+[運用方針証跡 §4](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md#4-レガシー-ui-のコード削除--タイミング延期) の GO 条件を満たした場合のみ実施する。`artifacts/legacy_single_race/` は削除しない。
 
 ### 17.4 完了チェックリスト
 
@@ -1343,18 +1354,27 @@ Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へ�
 
 #### Stage 4 (W15)
 
-- [ ] UI 採用判定 PASS
-- [ ] `frontend/app/` を `frontend/app/legacy/` にリネーム済み
-- [ ] `frontend/app/v2/` を `frontend/app/` に昇格済み
-- [ ] 旧 `single_race_opt` 系 API が `410 Gone`
-- [ ] 旧統計が `artifacts/legacy_single_race/<yyyymmdd>/` にスナップショット保存
-- [ ] `docs/spec/webui-guide.md` の Status を Stable に格上げ（v3.0）
+- [x] UI 採用判定 PASS（Stage 3 UX review）
+- [x] `frontend/src/app/legacy/` 隔離・`(operator)/` 昇格（PR #6）
+- [x] `/v2/*` および旧 `/monitoring`・`/race/:id` リダイレクト
+- [x] レガシー内リンク `/legacy` 揃え（`1c2b721`）
+- [x] 旧 `single_race_opt` 系 API が `410 Gone`
+- [x] 旧統計 `artifacts/legacy_single_race/20260527/`
+- [x] `docs/spec/webui-guide.md` Stable（v3.0）
+- [x] [運用方針証跡](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md) 起票
+- [ ] PR #6 `main` マージ・本番デプロイ
 
 #### Stage 5 (W16・Gate 4 前)
 
 - [ ] 新 PRO mode 統計が 1 週分蓄積され、PLAY mode 混入ゼロを確認
 - [ ] 旧 `single_race_opt` 系 API へのアクセスがゼロ
+- [ ] `/legacy` アクセス実質ゼロ（ログ）
 - [ ] Gate 4 議事録に「新統計での採用ゲート PASS / FAIL 確定は次クォーター四半期合議に持ち越し」と明記
+
+#### レガシー UI 削除（Stage 5 後・任意）
+
+- [ ] [運用方針証跡 §4](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md#4-レガシー-ui-のコード削除--タイミング延期) の GO 条件を合議で確認
+- [ ] 削除 PR 起票・マージ（`frontend/src/app/legacy/` 等）
 
 ### 17.5 検証
 

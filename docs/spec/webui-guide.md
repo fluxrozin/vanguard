@@ -29,6 +29,19 @@ P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で
 - **Stage 4 リリース時点**: `single_race_opt_monitoring` を含む旧統計を `artifacts/legacy_single_race/<yyyymmdd>/` にスナップショット保存（読み取り専用）。新統計は新 PRO mode 起点でリセットする（Plan §5.17.6.3 統計連続性方針）。
 - **Stage 5 観察以降**: 旧 `single_race_opt` 系 API への参照は `410 Gone` 応答 + 運用ガイド指示で対応する。
 
+### 1.1.4 レガシー UI 運用・削除方針（Stage 4 以降）
+
+**2026-05-27 確定**（[運用方針証跡](../analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)）。
+
+| 観点             | 方針                                                                                                              |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 本番正本         | 日常は **`/pro`・`/play` のみ**（§9.1 ルート表）                                                                  |
+| レガシー UI      | **`/legacy/*` に隔離**しソースは残す。参照・長期運用確認用。単体最適化 UI は API 410 のため非推奨                 |
+| 旧統計           | **`artifacts/legacy_single_race/<yyyymmdd>/`** を正本（UI 削除後も参照可）                                        |
+| 旧 URL           | `/monitoring`・`/race/:raceId` は `next.config.ts` で **`/legacy/*` へ 301**（`/` は `/pro` のまま）              |
+| レガシー内リンク | 一覧・戻る・URL 同期は **`/legacy` 配下**（`race-list.tsx` の `raceBasePath`、`legacy/race` の `router.replace`） |
+| コード削除       | **即時削除しない**。Stage 5 観察（ログで `/legacy`・旧 API ヒットゼロ）後に別 PR・合議で GO                       |
+
 ### 1.1.3 新設計の仕様起票位置
 
 新設計仕様（v3.0）は P17 Stage 0a 画面棚卸し（W1–W2）と Stage 0b 設計凍結（W3–W4）で本書に統合する。本節 §1.1 はあくまで **凍結予告と新設計の射程**を運用者と実装者に共有するための過渡期の注記であり、新設計の正本仕様は §1.1 の追記ではなく、本書 v3.0（P17 Stage 0b で凍結 PR を起票）として表現する。
@@ -497,22 +510,23 @@ Plan 正本: [`doctrine-integration-plan.md`](../../work/plan/doctrine-integrati
 
 ### 9.1 新 UI ルート設計（凍結案）
 
-| ルート（v3.0）        | vessel | 画面                                                              | 備考                                                               |
-| --------------------- | ------ | ----------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `/`                   | PRO    | **本格ホーム**（ダッシュボード）                                  | **起動時デフォルト**。`/pro` へリダイレクト可                      |
-| `/pro`                | PRO    | 本格ダッシュボード（週次サマリ・shrink フェーズ・理由ラベル集約） | 旧 `/monitoring` を統合。初回アクセスで PRO セッションを暗黙宣言可 |
-| `/pro/races`          | PRO    | レース一覧                                                        | 旧 `/` の PRO 版                                                   |
-| `/pro/race/[raceId]`  | PRO    | PRO 1 レース（3 層 UX）                                           | 正本 **長期運用** + 任意 **戦術**（§9.4.5.1 `ProRaceTacticField`） |
-| `/pro/settings`       | PRO    | 設定（影響プレビュー 2 段階）                                     | 数値はプレビュー時のみ。**遊びモード開始**の補助導線を置いてよい   |
-| `/play`               | PLAY   | **レース選択へリダイレクト**                                      | 旧「残額ハブ」は廃止。`/play/races` が PLAY のホーム（§9.2.1）     |
-| `/play/races`         | PLAY   | レース選択                                                        | 残額 0 ではレース選択不可・**本格運用に戻る**（§9.2.1）            |
-| `/play/race/[raceId]` | PLAY   | PLAY 1 レース                                                     | **買い方** 通常/勝負（§9.4.6）。残額はサイトヘッダ帯（§9.2.1）     |
-| `/play/settings`      | —      | **廃止**（`/play/races` へリダイレクト）                          | 開始時予算・残額はヘッダ帯で表示（§9.2.1）                         |
-| `/legacy/*`           | —      | 従来 UI（`(legacy)` route group）                                 | Stage 4 まで v3 並走。旧 `/`・`/race/*`・`/monitoring`             |
+| ルート（v3.0）        | vessel | 画面                                                                   | 備考                                                               |
+| --------------------- | ------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `/`                   | PRO    | **本格ホーム**（ダッシュボード）                                       | **起動時デフォルト**。`/pro` へリダイレクト可                      |
+| `/pro`                | PRO    | 本格ダッシュボード（週次サマリ・shrink フェーズ・理由ラベル集約）      | 旧 `/monitoring` を統合。初回アクセスで PRO セッションを暗黙宣言可 |
+| `/pro/races`          | PRO    | レース一覧                                                             | 旧 `/` の PRO 版                                                   |
+| `/pro/race/[raceId]`  | PRO    | PRO 1 レース（3 層 UX）                                                | 正本 **長期運用** + 任意 **戦術**（§9.4.5.1 `ProRaceTacticField`） |
+| `/pro/settings`       | PRO    | 設定（影響プレビュー 2 段階）                                          | 数値はプレビュー時のみ。**遊びモード開始**の補助導線を置いてよい   |
+| `/play`               | PLAY   | **レース選択へリダイレクト**                                           | 旧「残額ハブ」は廃止。`/play/races` が PLAY のホーム（§9.2.1）     |
+| `/play/races`         | PLAY   | レース選択                                                             | 残額 0 ではレース選択不可・**本格運用に戻る**（§9.2.1）            |
+| `/play/race/[raceId]` | PLAY   | PLAY 1 レース                                                          | **買い方** 通常/勝負（§9.4.6）。残額はサイトヘッダ帯（§9.2.1）     |
+| `/play/settings`      | —      | **廃止**（`/play/races` へリダイレクト）                               | 開始時予算・残額はヘッダ帯で表示（§9.2.1）                         |
+| `/legacy`             | —      | 旧 UI トップ（レース一覧）                                             | **参照用**。本番日常は `/pro`                                      |
+| `/legacy/monitoring`  | —      | 旧週次モニタリング                                                     | 同上                                                               |
+| `/legacy/race/[id]`   | —      | 旧 1 レース画面                                                        | **長期運用**のみ推奨。`single_race_opt` は API 410                 |
+| （301）               | —      | `/monitoring` → `/legacy/monitoring`、`/race/:id` → `/legacy/race/:id` | 旧ブックマーク互換（`next.config.ts`）                             |
 
-**並走実装（Stage 2）**: 上記は Stage 4 昇格後の v3 ルートである。`frontend/src/app/v2/` では `/v2/pro/*`・`/v2/play/*` に対応する。過渡期の `/v2` 単体（PRO/PLAY 二択ハブ）は **仕様上非推奨** とし、follow-up で `/v2/pro` へリダイレクトする（§9.2.1）。
-
-実装配置: Stage 2 は `frontend/src/app/v2/` 配下に上記を並走実装する（§1.1.1）。
+**Stage 4 以降**: `/v2/*` は `/pro`・`/:path*` へ 301。並走実装だった `frontend/src/app/v2/` は `(operator)/` に昇格済み（§1.1.4・[Stage 4 証跡](../analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md)）。
 
 ### 9.2 PRO / PLAY セッションフロー（凍結案）
 
@@ -781,12 +795,12 @@ PLAY 1 レース（`/v2/play/race/[raceId]`）の予測実行カード内で **�
 
 ### 9.5 `single_race_opt` 廃止方針（凍結案）
 
-| 段階                | API / UI                                         | 統計                                                                    |
-| ------------------- | ------------------------------------------------ | ----------------------------------------------------------------------- |
-| Stage 0–3（過渡期） | 旧 UI 凍結。`single_race_opt` は legacy のみ動作 | `single_race_opt_monitoring` が `mvp_weekly` に混入しうる（タブー明示） |
-| Stage 1             | `Deprecation` ヘッダ付与                         | 変更なし                                                                |
-| Stage 4             | `single_race_opt` 系 API → **410 Gone**          | 旧統計を `artifacts/legacy_single_race/<yyyymmdd>/` にスナップショット  |
-| Stage 5 以降        | legacy UI は `/legacy` 隔離                      | **新 PRO mode 統計のみ**で Gate 4 評価                                  |
+| 段階                | API / UI                                             | 統計                                                                                                                                                 |
+| ------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stage 0–3（過渡期） | 旧 UI 凍結。`single_race_opt` は legacy のみ動作     | `single_race_opt_monitoring` が `mvp_weekly` に混入しうる（タブー明示）                                                                              |
+| Stage 1             | `Deprecation` ヘッダ付与                             | 変更なし                                                                                                                                             |
+| Stage 4             | `single_race_opt` 系 API → **410 Gone**              | 旧統計を `artifacts/legacy_single_race/<yyyymmdd>/` にスナップショット                                                                               |
+| Stage 5 以降        | legacy UI は `/legacy` 隔離（**ソース削除は別 PR**） | **新 PRO mode 統計のみ**で Gate 4 評価。削除 GO は [運用方針証跡](../analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md) §4 |
 
 PRO 1 レースの戦術は **標準 = 長期運用**、または **保守 / 分散 / 積極** の 4 択ボタン（`ProRaceTacticField`・見出し「戦術」）。**積極**は旧攻めと勝負の中間リスク（予算・点数・ERI 等を両者の中間で補間）。指定時は API 内部で `single_race_opt` に切替え、**PRO 有効予算基準のプリセット数値**を適用する。
 

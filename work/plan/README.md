@@ -67,7 +67,9 @@
 - 直近キュー: [`docs/guide/execution-backlog.md`](../../docs/guide/execution-backlog.md)
 - 仕様正本: [`docs/spec/`](../../docs/spec/) 配下（同期対象は `plan.md` §11.1）
 - UI 仕様正本: [`docs/spec/webui-guide.md`](../../docs/spec/webui-guide.md)（P17 Web UI 全面新設計 v3.0 の同期先）
-- Frontend 実装: [`frontend/`](../../frontend/)（v2.3 改訂以降は全面凍結 → P17 Stage 2 で `frontend/app/v2/` に新 UI 並走実装 → Stage 4 リリースで `frontend/app/legacy/` に旧 UI 隔離・新 UI 昇格）
+- Frontend 実装: [`frontend/`](../../frontend/)（新 UI: `frontend/src/app/(operator)/` → URL `/pro`・`/play`。旧 UI: `frontend/src/app/legacy/` → URL `/legacy/*`）
+- P17 Stage 4 証跡: [`doctrine_integration_P17_stage4_release_20260527.md`](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md)
+- P17 レガシー UI 運用・削除方針: [`doctrine_integration_P17_legacy_ui_ops_policy_20260527.md`](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)（本番は `/pro`・`/play`、レガシー UI コード削除は Stage 5 観察後）
 - P17 統計分離ストレージ: [`artifacts/play_mode/`](../../artifacts/play_mode/)（本格モード統計に混入させない）
 - P17 旧統計スナップショット: `artifacts/legacy_single_race/<yyyymmdd>/`（Stage 4 リリース時点で読み取り専用・Plan §5.17.6.3）
 - 入力資料: [`work/materials/`](../materials/) 配下の Doctrine 全 5 巻 + 補巻 Vol.VI 資金編
