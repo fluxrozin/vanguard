@@ -107,6 +107,20 @@ uv run task analysis:probe-doctrine-forward-weeks
 
 正本 JSON: `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`
 
+### 2026-05-27 観測表（monitor / prod verify / 本バッチ）
+
+| 確認項目                        | 2026-05-27T17:45（Docker 起動） | 本番 prod verify        | 本バッチ T19:13（Docker 停止） |
+| ------------------------------- | ------------------------------- | ----------------------- | ------------------------------ |
+| legacy API HTTP                 | **410×2**                       | **410**（認証後 smoke） | **000**（未起動）              |
+| `/pro` `/play` `/legacy`        | **200×3**                       | 手動 smoke PASS         | **000**                        |
+| PLAY 隔離 pytest                | **2 passed**                    | —                       | **8 passed**（P10+PLAY 同梱）  |
+| forward probe `w1_ready`        | false                           | —                       | false                          |
+| P6 `any_skip`                   | false                           | —                       | false                          |
+| 新 PRO 週次 JSON（#2）          | w23 未到達                      | —                       | w23 未到達                     |
+| 本番旧 API アクセスログ 0（#4） | 手動 curl のみ                  | CF 302（未認証想定内）  | 未集約                         |
+
+**所見**: HTTP 監視は Docker 起動時に [monitor 証跡](doctrine_integration_P17_stage5_monitor_20260527.md) で **410/200 PASS** 済。本番 legacy **410** は [prod verify](doctrine_integration_P17_prod_legacy_410_verify_20260527.md) で確認済。統計 1 週蓄積（#2）とアクセスログ自動集約（#4/#5）は **forward 週到達後**に再評価する。
+
 ## 参照
 
 - [Stage 4 証跡](doctrine_integration_P17_stage4_release_20260527.md)

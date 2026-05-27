@@ -38,6 +38,8 @@
 
 **2026-05-27 部分合議（Gate 正式は延期）**: P6 SKIP waiver（案 D）· P4 Firm bounds（案 A+B）· P9 Brier（案 A）· P9 READ 閾値（案 A）· **P10 SHAP #8（案 B 可決・counts のみ Layer1）** — [P10 minutes](../../docs/analysis/evidence/doctrine_integration_gate2_p10_council_minutes_20260527.md) / [Gate2 prep](../../docs/analysis/evidence/doctrine_integration_gate2_formal_prep_20260527.md)
 
+**2026-05-27 即時監視（本バッチ）**: forward `w1_ready=false` · P6 `any_skip=false` · pytest **8 passed** · P17 monitor **HTTP 000**（Docker 停止）— [Gate3 rehearsal](../../docs/analysis/evidence/doctrine_integration_gate3_rehearsal_20260527.md) / [Gate4 rehearsal skeleton](../../docs/analysis/evidence/doctrine_integration_gate4_rehearsal_20260527.md) / [#15 DD brief](../../docs/analysis/evidence/doctrine_integration_s10_15_dd_threshold_brief_20260527.md)
+
 ## 1. Phase 進捗ダッシュボード
 
 > **着手予定週**列は加速トラック（A*）を示す。括弧内は標準 16 週（W*）の旧値。
@@ -120,8 +122,8 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] 層 B replay で本番 `progress.json` を上書きしない手順を確認した（runbook §0.8.2）
 - [x] Gate 1 前: 3 ストラタの rehearsal evidence を起票した（[evidence](../../docs/analysis/evidence/doctrine_integration_gate1_rehearsal_20260525.md)）
 - [x] Gate 2 前: P3 / P6 関連ストラタの rehearsal evidence を起票した（[evidence](../../docs/analysis/evidence/doctrine_integration_gate2_rehearsal_20260527.md)）
-- [ ] Gate 3 前: P8 / P5 関連ストラタの rehearsal evidence を起票した
-- [ ] Gate 4 前: P5 Stage 2 / P14 関連ストラタの rehearsal evidence を起票した
+- [x] Gate 3 前: P8 / P5 関連ストラタの rehearsal evidence を起票した（[evidence](../../docs/analysis/evidence/doctrine_integration_gate3_rehearsal_20260527.md) — P8 未着手で **部分 PASS**）
+- [x] Gate 4 前: P5 Stage 2 / P14 関連ストラタの rehearsal evidence を起票した（[skeleton](../../docs/analysis/evidence/doctrine_integration_gate4_rehearsal_20260527.md) — forward 待ち **FAIL**）
 
 **規律**: Gate 正式の forward は層 A のみ。層 B を Gate evidence に混在させない。加速トラックでは **Gate 1–3 は層 A 連続2週**（§0）、**Gate 4 / P5 Stage 3 は連続4週**。
 
@@ -414,6 +416,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [ ] 合議実施: 延期（Gate 2 前 WF 集計）
 - [ ] 結論: \***\*\_\_\_\_\*\***
 - [x] 次回日程 — [deferred schedule](../../docs/analysis/evidence/doctrine_integration_s10_deferred_council_schedule_20260525.md)（暫定 **2026-08-04 週**・Gate 2 前）
+- [x] 合議パック入力ドラフト — [#15 DD brief](../../docs/analysis/evidence/doctrine_integration_s10_15_dd_threshold_brief_20260527.md)（P2 zone_share WF 引用・8 週 / 3 倍暫定維持案）
 
 ### 4.16 #16 Vol.VI 付録 B 短窓トリガ採否（Plan §10 #16）
 
