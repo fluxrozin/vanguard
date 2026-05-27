@@ -1,4 +1,4 @@
-"""Decision 学習用データセット: v0 スキーマ JSON と ``predictions.csv`` からの CSV 組み立て."""
+"""Decision 学習用データセット: v0 スキーマ JSON と ``predictions.csv`` からの CSV/Parquet 組み立て."""
 
 from __future__ import annotations
 
@@ -11,16 +11,19 @@ import pandas as pd
 
 from vanguard.analysis.decision_contract import (
     decision_dataset_v0_1_column_order,
+    decision_dataset_v0_2_column_order,
+    decision_dataset_v0_2_race_meta_column_order,
     decision_dataset_v0_column_order,
 )
 from vanguard.analysis.decision_dataset import (
     build_decision_dataset_from_predictions,
     load_pre_race_odds_snapshot_for_predictions,
 )
+from vanguard.analysis.decision_read_shadow import normalize_weekly_predictions_for_decision
 
 
 def _parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Decision データセット (v0 / v0.1)")
+    p = argparse.ArgumentParser(description="Decision データセット (v0 / v0.1 / v0.2)")
     p.add_argument(
         "--schema-only",
         action="store_true",
@@ -36,7 +39,7 @@ def _parse_args() -> argparse.Namespace:
         "--output-path",
         type=Path,
         default=None,
-        help="出力 CSV パス",
+        help="出力 CSV または Parquet パス (.parquet 拡張子で形式判定)",
     )
     p.add_argument(
         "--odds-snapshot-id",
@@ -66,7 +69,25 @@ def _parse_args() -> argparse.Namespace:
         action="store_true",
         help="v0.1 列 (odds_layer1_backtest, log_odds_layer1_over_pre_race_db) を付与する",
     )
+    p.add_argument(
+        "--include-v0-2-extras",
+        action="store_true",
+        help="v0.2 列 (rank_ratio, zone_label, signed_kl 等) を付与する (v0.1 を内包)",
+    )
+    p.add_argument(
+        "--include-race-meta",
+        action="store_true",
+        help="race-meta 列 (pace_scenario_prob_*, pace_controller_strength) を broadcast する",
+    )
     return p.parse_args()
+
+
+def _write_dataset(df: pd.DataFrame, output_path: Path) -> None:
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    if output_path.suffix.lower() == ".parquet":
+        df.to_parquet(output_path, index=False)
+    else:
+        df.to_csv(output_path, index=False)
 
 
 def main() -> None:
@@ -79,6 +100,11 @@ def main() -> None:
             "version": 0,
             "columns": decision_dataset_v0_column_order(),
             "v0_1": {"version": 0.1, "columns": decision_dataset_v0_1_column_order()},
+            "v0_2": {"version": 0.2, "columns": decision_dataset_v0_2_column_order()},
+            "v0_2_race_meta": {
+                "version": "0.2+race_meta",
+                "columns": decision_dataset_v0_2_race_meta_column_order(),
+            },
         }
         sys.stdout.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
         return
@@ -89,6 +115,7 @@ def main() -> None:
         sys.stderr.write(f"入力が見つからない: {args.predictions_path}\n")
         sys.exit(1)
     pred = pd.read_csv(args.predictions_path)
+    pred = normalize_weekly_predictions_for_decision(pred)
     snap_df = None
     snap_label = "t6"
     if args.join_odds_snapshot:
@@ -105,10 +132,11 @@ def main() -> None:
         snapshot_label=snap_label,
         allow_predictions_odds_fallback=not args.no_predictions_odds_fallback,
         include_v0_1_extras=bool(args.include_v0_1_extras),
+        include_v0_2_extras=bool(args.include_v0_2_extras),
+        include_race_meta=bool(args.include_race_meta),
     )
-    args.output_path.parent.mkdir(parents=True, exist_ok=True)
-    built.to_csv(args.output_path, index=False)
-    sys.stderr.write(f"rows={len(built)} -> {args.output_path}\n")
+    _write_dataset(built, args.output_path)
+    sys.stderr.write(f"rows={len(built)} cols={len(built.columns)} -> {args.output_path}\n")
 
 
 if __name__ == "__main__":

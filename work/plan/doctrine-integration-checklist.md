@@ -62,7 +62,8 @@
 - [x] forward 週マップ **Plan 正本復帰**（W1=2026w23, W2=2026w24）— [revert](../../docs/analysis/evidence/doctrine_integration_forward_week_revert_20260525.md)
 - [x] 層 A オーケストレーション — `scripts/run_doctrine_layer_a_weekly.sh` / `check_doctrine_gate1_forward.py`
 - [x] P4 W0/W1 運用方針（Baseline α=0.0 固定）— [evidence](../../docs/analysis/evidence/doctrine_integration_P4_policy_council_20260525.md)
-- [ ] P5 着手判定（Plan §5.5 / runbook §5.2、要 P3 完了）
+- [x] P5 Phase 5.A 準備: v0.2 列計算 + parquet export + LightGBM v0_2 hook — [prep](../../docs/analysis/evidence/doctrine_integration_P5_prep_20260527.md)（本番パイプライン書き出し・OOF 学習は deferred）
+- [ ] P5 着手判定（Plan §5.5 / runbook §5.2、要 P3 Prod GO）
 - [x] P7 着手判定（Plan §5.7 / runbook §7.2、P1 と同一 PR セット）— auto_halt.py + run_weekly_pipeline 配線完了
 - [ ] P8 着手判定（Plan §5.8 / runbook §8.2、要 P3 完了）
 - [x] P9 着手判定（Plan §5.9 / runbook §9.2）— Phase 1 学習完了 [evidence](../../docs/analysis/evidence/doctrine_integration_P9_phase1_20260527.md)
@@ -168,7 +169,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [ ] P6: 採用ゲート `n_bets ≥ 150` を割っていない
 - [ ] P10: 敗因 6 値の SHAP 方向が思想と整合
 - [ ] P12: NO_BET 三発火源内訳が週次レポートで透明化された
-- [ ] P4 Firm: Soft 比で ROI 改善 or DD 改善のいずれかを満たす — Shadow 候補起票済 [firm_shadow_prep](../../docs/analysis/evidence/doctrine_integration_P4_firm_shadow_prep_20260527.md)（層 B replay 未実行）
+- [ ] P4 Firm: Soft 比で ROI 改善 or DD 改善のいずれかを満たす — 層 B replay 完了 [firm_shadow](../../docs/analysis/evidence/doctrine_integration_P4_firm_shadow_20260527.md)（**gate10 未達**: Soft=Firm 完全一致、再 Optuna 要）
 
 #### 3.2.2 通過判定結果
 
@@ -181,6 +182,8 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 ### 3.3 Gate 3 — 暗黙知 + Decision v0.2 通過判定（加速: A9 / 標準: W12）
 
 **前提**: P8（暗黙知 Phase A〜D 完了）・P9（race-meta 学習）・P5 Phase 5.A（v0.2 列実装）・P5 Phase 5.B（v0.2 学習）・P11（Pre-Off DecisionInputContract）。
+
+- [x] P5 Phase 5.A 準備: v0.2 列実装 + parquet export — [prep](../../docs/analysis/evidence/doctrine_integration_P5_prep_20260527.md)
 
 **通過判定者**: 運用責任者 + モデル責任者 + 思想責任者の三者合議。
 
@@ -197,7 +200,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] P9 Phase 2: `predict_race_meta` への学習済み pickle 接続 — [Phase 2 evidence](../../docs/analysis/evidence/doctrine_integration_P9_phase2_20260527.md)
 - [x] P9 Phase 2: `decision_dataset` ビルダから race-meta JOIN (`include_race_meta=True`)
 - [x] P9 Phase 2: DECISION READ 01/02 delta 関数配線 — `decision_race_meta_wiring.py`
-- [ ] P9 Phase 2: Gate 3 DECISION READ 01/02 Shadow スコア寄与評価
+- [x] P9 Phase 2: Gate 3 DECISION READ 01/02 Shadow スコア寄与評価 — [read_shadow](../../docs/analysis/evidence/doctrine_integration_P9_read_shadow_20260527.md)（層 B w10–w13、発火 0 件 — 脚質列未同梱 / 閾値 conservative）
 - [ ] P5 Phase 5.B: v0.2 入力 LightGBM の OOF Brier が v0.1 より改善 or 同等
 - [ ] P5 Phase 5.B: `false_negative_rate < 5%` を Shadow で確認
 - [ ] P11: `DecisionInputContract` の `assert_legal_input` が時間軸ガード違反を `ValueError` で投げる

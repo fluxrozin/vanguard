@@ -1,0 +1,64 @@
+# Doctrine Integration P5 — 準備（Phase 5.A / 5.B skeleton）— 2026-05-27
+
+## 概要
+
+runbook §5 Phase 5.A（v0.2 列本書き出し）および Phase 5.B（v0.2 LightGBM 学習 hook）の **準備実装**を完了した。本番 Decision 配線（Stage 2 Shadow / Stage 3 本番）は **P3 Prod GO + Gate 3 合議後**とする。
+
+## 実装内容
+
+| 項目 | パス / コマンド |
+| --- | --- |
+| v0.2 列計算 | `decision_dataset.py`: `compute_v0_2_doctrine_columns`, `attach_v0_2_doctrine_columns_to_decision_dataset` |
+| ビルダ拡張 | `build_decision_dataset_from_predictions(..., include_v0_2_extras=True, include_race_meta=True)` |
+| Parquet export | `scripts/build_decision_dataset.py --include-v0-2-extras --include-race-meta --output-path *.parquet` |
+| 週次 CSV 正規化 | `decision_read_shadow.normalize_weekly_predictions_for_decision`（`odds_t30`→`odds`, `odds_rank`→`popularity`） |
+| LightGBM v0_2 | `decision_train.py` `feature_set=v0_2` + `scripts/train_decision_lgbm.py --feature-set v0_2` |
+| 単体テスト | `tests/unit/test_decision_dataset_v0_2.py` |
+
+## v0.2 列（Plan §5.5.2）
+
+`rank_ratio` / `zone_label` / `implied_prob_normalized` / `signed_kl` / `kl_zone_multiplier` — ラベル直前に配置。race-meta 列は P9 Phase 2 配線どおりラベル直前（`decision_dataset_v0_2_race_meta_column_order`）。
+
+## 検証コマンド
+
+```bash
+# スキーマ JSON
+uv run task analysis:build-decision-dataset-schema
+
+# 層 B 週次 predictions → v0.2+race-meta parquet（Shadow）
+uv run python scripts/build_decision_dataset.py \
+  --predictions-path artifacts/monitoring/mvp_weekly/2026w10_predictions_meta_week.csv \
+  --output-path artifacts/decision_dataset/v0_2_shadow_20260527/decision_w10.parquet \
+  --include-v0-2-extras --include-race-meta
+
+# LightGBM skeleton（教師ラベル欠損時は single_class で終了 — 想定内）
+uv run python scripts/train_decision_lgbm.py \
+  --dataset-path artifacts/decision_dataset/v0_2_shadow_20260527/decision_w10.parquet \
+  --feature-set v0_2 \
+  --metrics-path artifacts/decision_dataset/v0_2_shadow_20260527/train_w10_v0_2_metrics.json
+```
+
+## 検証結果
+
+| チェック | 結果 |
+| --- | --- |
+| `test_decision_dataset_v0_2.py` | **PASS**（4 tests） |
+| w10 parquet 書き出し | **PASS** — 666 rows × 25 cols |
+| v0_2 LightGBM hook | **single_class**（週次 CSV に `win_payout` 教師なし — OOF 学習は profitability run 連結後） |
+| P3 Prod GO | **未達** — Stage 2 Shadow 本番配線は deferred |
+
+## ブロッカー / 依存
+
+- **教師ラベル**: 週次 `predictions_meta_week.csv` は Shadow 評価用であり `win_payout` を含まない。Phase 5.B 本格学習は profitability OOF / 学習 run の predictions 連結が必要である。
+- **P3 Prod GO**: Gate 3 一部条件は P5 Phase 5.B 完了待ち（checklist §3.3）。
+
+## 次アクション
+
+- [ ] profitability run から v0.2 parquet バッチ書き出し（2023_2024 / 2024_2025）
+- [ ] v0.1 vs v0.2 OOF Brier 比較（Phase 5.B）
+- [ ] Stage 2 Shadow 4 段階閾値スイープ（P3 Prod GO 後）
+
+## 参照
+
+- runbook §5.3 Phase 5.A / 5.B
+- [P9 Phase 2](doctrine_integration_P9_phase2_20260527.md)（race-meta JOIN）

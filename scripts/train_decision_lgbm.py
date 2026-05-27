@@ -22,9 +22,9 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--random-state", type=int, default=42)
     p.add_argument(
         "--feature-set",
-        choices=("v0", "v0_1"),
+        choices=("v0", "v0_1", "v0_2"),
         default="v0",
-        help="v0: 従来7特徴。v0_1: log_odds_layer1_over_pre_race_db を追加 (対応する Decision CSV 必須)",
+        help="v0: 従来7特徴。v0_1: log_odds 追加。v0_2: Zone/signed KL 追加",
     )
     return p.parse_args()
 
@@ -34,7 +34,10 @@ def main() -> None:
     if not args.dataset_path.is_file():
         sys.stderr.write(f"入力が見つからない: {args.dataset_path}\n")
         sys.exit(1)
-    df = pd.read_csv(args.dataset_path)
+    if args.dataset_path.suffix.lower() == ".parquet":
+        df = pd.read_parquet(args.dataset_path)
+    else:
+        df = pd.read_csv(args.dataset_path)
     result = train_decision_lgbm(
         df,
         test_size=args.test_size,

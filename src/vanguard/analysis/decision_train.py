@@ -21,19 +21,25 @@ from vanguard.analysis.decision_contract import (
     CONFIDENCE_GAP_COLUMN,
     DECISION_ROW_KEYS,
     EXPECTED_VALUE_COLUMN,
+    IMPLIED_PROB_NORMALIZED_COLUMN,
     IMPLIED_PROB_PRE_RACE_COLUMN,
+    KL_ZONE_MULTIPLIER_COLUMN,
     LABEL_REALIZED_PROFIT_UNITS,
     LAYER1_PROB_PLACEHOLDER,
     LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN,
     MINUTES_BEFORE_SNAPSHOT_COLUMN,
     N_RUNNERS_COLUMN,
     PRE_RACE_ODDS_VALUE_COLUMN,
+    RANK_RATIO_COLUMN,
+    SIGNED_KL_COLUMN,
+    ZONE_LABEL_COLUMN,
     decision_dataset_v0_1_column_order,
+    decision_dataset_v0_2_column_order,
     decision_dataset_v0_column_order,
 )
 
 SplitMode = Literal["stratified_row", "group_race_id"]
-FeatureSet = Literal["v0", "v0_1"]
+FeatureSet = Literal["v0", "v0_1", "v0_2"]
 
 FEATURE_COLUMNS: tuple[str, ...] = (
     LAYER1_PROB_PLACEHOLDER,
@@ -47,14 +53,35 @@ FEATURE_COLUMNS: tuple[str, ...] = (
 
 FEATURE_COLUMNS_V0_1: tuple[str, ...] = (*FEATURE_COLUMNS, LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN)
 
+FEATURE_COLUMNS_V0_2: tuple[str, ...] = (
+    *FEATURE_COLUMNS_V0_1,
+    RANK_RATIO_COLUMN,
+    "zone_ord",
+    IMPLIED_PROB_NORMALIZED_COLUMN,
+    SIGNED_KL_COLUMN,
+    KL_ZONE_MULTIPLIER_COLUMN,
+)
+
+_ZONE_ORD_MAP: dict[str, float] = {"A": 0.0, "B": 1.0, "C": 2.0}
+
 
 def _columns_for_feature_set(feature_set: FeatureSet) -> tuple[str, ...]:
     if feature_set == "v0":
         return FEATURE_COLUMNS
     if feature_set == "v0_1":
         return FEATURE_COLUMNS_V0_1
+    if feature_set == "v0_2":
+        return FEATURE_COLUMNS_V0_2
     msg = f"未知の feature_set: {feature_set!r}"
     raise ValueError(msg)
+
+
+def _required_columns_for_feature_set(feature_set: FeatureSet) -> list[str]:
+    if feature_set == "v0":
+        return decision_dataset_v0_column_order()
+    if feature_set == "v0_1":
+        return decision_dataset_v0_1_column_order()
+    return decision_dataset_v0_2_column_order()
 
 
 _DEFAULT_LGB_PARAMS: dict[str, Any] = {
@@ -72,8 +99,8 @@ _DEFAULT_LGB_PARAMS: dict[str, Any] = {
 
 
 def validate_decision_frame(df: pd.DataFrame, *, feature_set: FeatureSet = "v0") -> None:
-    """Decision 学習 CSV の必須列 (v0 または v0.1) を確認する."""
-    required = decision_dataset_v0_column_order() if feature_set == "v0" else decision_dataset_v0_1_column_order()
+    """Decision 学習 CSV の必須列 (v0 / v0.1 / v0.2) を確認する."""
+    required = _required_columns_for_feature_set(feature_set)
     missing = [c for c in required if c not in df.columns]
     if missing:
         msg = f"必須列が欠ける: {missing}"
@@ -105,6 +132,18 @@ def _prepare_feature_matrix(df: pd.DataFrame, *, feature_set: FeatureSet) -> pd.
         x[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN] = pd.to_numeric(
             df[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN], errors="coerce"
         ).fillna(0.0)
+    if feature_set == "v0_2":
+        x[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN] = pd.to_numeric(
+            df[LOG_ODDS_LAYER1_OVER_PRE_RACE_COLUMN], errors="coerce"
+        ).fillna(0.0)
+        x[RANK_RATIO_COLUMN] = pd.to_numeric(df[RANK_RATIO_COLUMN], errors="coerce").fillna(1.0)
+        zone_raw = df[ZONE_LABEL_COLUMN].astype(str).str.strip().str.upper()
+        x["zone_ord"] = zone_raw.map(_ZONE_ORD_MAP).fillna(2.0)
+        x[IMPLIED_PROB_NORMALIZED_COLUMN] = pd.to_numeric(df[IMPLIED_PROB_NORMALIZED_COLUMN], errors="coerce").fillna(
+            0.0
+        )
+        x[SIGNED_KL_COLUMN] = pd.to_numeric(df[SIGNED_KL_COLUMN], errors="coerce").fillna(0.0)
+        x[KL_ZONE_MULTIPLIER_COLUMN] = pd.to_numeric(df[KL_ZONE_MULTIPLIER_COLUMN], errors="coerce").fillna(1.0)
     keys = _columns_for_feature_set(feature_set)
     return x[list(keys)]
 
@@ -155,7 +194,7 @@ def train_decision_lgbm(
         split_mode: ``group_race_id`` (既定) は同一 ``race_id`` が学習・検証に跨がらない.
         lgb_params: LightGBM パラメータの上書き.
         model_output_path: 指定時に学習済みモデルを pickle 保存する.
-        feature_set: ``v0_1`` のとき ``log_odds_layer1_over_pre_race_db`` を特徴に加える.
+        feature_set: ``v0_1`` / ``v0_2`` のとき拡張列を特徴に加える.
 
     Returns:
         ステータス・メトリクス・特徴量重要度を含む辞書.

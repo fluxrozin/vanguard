@@ -21,7 +21,9 @@ from vanguard.analysis.data_loader import _validate_snapshot_key, load_odds_snap
 from vanguard.analysis.decision_contract import (
     CONFIDENCE_GAP_COLUMN,
     EXPECTED_VALUE_COLUMN,
+    IMPLIED_PROB_NORMALIZED_COLUMN,
     IMPLIED_PROB_PRE_RACE_COLUMN,
+    KL_ZONE_MULTIPLIER_COLUMN,
     LABEL_REALIZED_PROFIT_UNITS,
     LABEL_REALIZED_ROI,
     LAYER1_PROB_PLACEHOLDER,
@@ -31,7 +33,12 @@ from vanguard.analysis.decision_contract import (
     ODDS_LAYER1_BACKTEST_COLUMN,
     PRE_RACE_ODDS_SNAPSHOT_TAG_COLUMN,
     PRE_RACE_ODDS_VALUE_COLUMN,
+    RANK_RATIO_COLUMN,
+    SIGNED_KL_COLUMN,
+    ZONE_LABEL_COLUMN,
     decision_dataset_v0_1_column_order,
+    decision_dataset_v0_2_column_order,
+    decision_dataset_v0_2_race_meta_column_order,
     decision_dataset_v0_column_order,
 )
 from vanguard.analysis.decision_race_meta_wiring import (
@@ -40,6 +47,7 @@ from vanguard.analysis.decision_race_meta_wiring import (
 )
 from vanguard.analysis.race_meta_constants import RACE_META_FEATURE_COLUMNS
 from vanguard.analysis.race_meta_inference import DEFAULT_RACE_META_MODEL_DIR
+from vanguard.analysis.zone import implied_probability, kl_zone_multiplier, resolve_rank_ratio, signed_kl
 
 _DEFAULT_STAKE_JPY = 100.0
 
@@ -202,6 +210,95 @@ def aggregate_race_features_from_predictions(predictions: pd.DataFrame) -> dict[
     return out
 
 
+def _resolve_popularity_series(predictions: pd.DataFrame) -> pd.Series:
+    """人気順 (1=最人気) を返す。欠損時は同一レース内 odds 順位で近似する."""
+    if "popularity" in predictions.columns:
+        pop = pd.to_numeric(predictions["popularity"], errors="coerce")
+        if pop.notna().any():
+            race_ids = predictions["race_id"].astype(str)
+            fallback = (
+                pd.to_numeric(predictions["odds"], errors="coerce")
+                .groupby(race_ids)
+                .rank(method="first", ascending=True)
+            )
+            return pop.fillna(fallback).clip(lower=1)
+    odds = pd.to_numeric(predictions["odds"], errors="coerce")
+    race_ids = predictions["race_id"].astype(str)
+    return odds.groupby(race_ids).rank(method="first", ascending=True)
+
+
+def compute_v0_2_doctrine_columns(
+    predictions: pd.DataFrame,
+    *,
+    layer1_p: np.ndarray,
+    odds_pre_race: np.ndarray,
+    n_runners: pd.Series,
+) -> dict[str, object]:
+    """Vol.II Zone/signed KL 列を per-horse で計算する (Plan §5.5.2)."""
+    base = predictions.copy()
+    base["race_id"] = base["race_id"].astype(str)
+    popularity = _resolve_popularity_series(base)
+    n = len(base)
+    rank_ratios = np.full(n, np.nan, dtype=np.float64)
+    zone_labels = np.array(["C"] * n, dtype=object)
+    implied_norm = np.full(n, np.nan, dtype=np.float64)
+    skl_vals = np.full(n, 0.0, dtype=np.float64)
+    mult_vals = np.full(n, 1.0, dtype=np.float64)
+
+    race_ids = base["race_id"].astype(str)
+    for race_id in race_ids.unique():
+        mask = race_ids == race_id
+        idx = np.where(mask.to_numpy())[0]
+        n_horses = int(n_runners.iloc[idx[0]])
+        race_odds = odds_pre_race[idx]
+        valid_odds = race_odds[np.isfinite(race_odds) & (race_odds > 0.0)]
+        for i in idx:
+            pop_val = int(popularity.iloc[i])
+            ratio, zone = resolve_rank_ratio(pop_val, n_horses)
+            rank_ratios[i] = ratio
+            zone_labels[i] = zone
+            odds_i = float(odds_pre_race[i])
+            if odds_i <= 0.0 or not np.isfinite(odds_i):
+                continue
+            others = [float(o) for o in valid_odds if float(o) != odds_i and float(o) > 0.0]
+            p_impl = implied_probability(odds_i, others if others else None)
+            implied_norm[i] = p_impl
+            p_pred = float(layer1_p[i])
+            skl = signed_kl(p_pred, p_impl)
+            skl_vals[i] = skl
+            mult_vals[i] = kl_zone_multiplier(zone, skl)
+    return {
+        RANK_RATIO_COLUMN: rank_ratios,
+        ZONE_LABEL_COLUMN: zone_labels,
+        IMPLIED_PROB_NORMALIZED_COLUMN: implied_norm,
+        SIGNED_KL_COLUMN: skl_vals,
+        KL_ZONE_MULTIPLIER_COLUMN: mult_vals,
+    }
+
+
+def attach_v0_2_doctrine_columns_to_decision_dataset(
+    decision_df: pd.DataFrame,
+    predictions: pd.DataFrame,
+) -> pd.DataFrame:
+    """Decision 行へ v0.2 doctrine 列を付与し列順を v0.2 に揃える."""
+    if decision_df.empty:
+        return decision_df.copy()
+    layer1_p = pd.to_numeric(decision_df[LAYER1_PROB_PLACEHOLDER], errors="coerce").to_numpy(dtype=np.float64)
+    odds_pre = pd.to_numeric(decision_df[PRE_RACE_ODDS_VALUE_COLUMN], errors="coerce").to_numpy(dtype=np.float64)
+    n_runners = pd.to_numeric(decision_df[N_RUNNERS_COLUMN], errors="coerce").fillna(1).astype(int)
+    doctrine_cols = compute_v0_2_doctrine_columns(
+        predictions,
+        layer1_p=layer1_p,
+        odds_pre_race=odds_pre,
+        n_runners=n_runners,
+    )
+    work = decision_df.copy()
+    for col, values in doctrine_cols.items():
+        work[col] = values
+    ordered = decision_dataset_v0_2_column_order()
+    return work[ordered].copy()
+
+
 def join_race_meta_columns_to_decision_dataset(
     decision_df: pd.DataFrame,
     predictions: pd.DataFrame,
@@ -217,7 +314,10 @@ def join_race_meta_columns_to_decision_dataset(
     race_meta_cols = decision_race_meta_column_names()
     base_cols = list(decision_df.columns)
     insert_at = base_cols.index(LABEL_REALIZED_PROFIT_UNITS)
-    ordered = [*base_cols[:insert_at], *race_meta_cols, *base_cols[insert_at:]]
+    if RANK_RATIO_COLUMN in decision_df.columns:
+        ordered = decision_dataset_v0_2_race_meta_column_order()
+    else:
+        ordered = [*base_cols[:insert_at], *race_meta_cols, *base_cols[insert_at:]]
     work = decision_df.reindex(columns=ordered)
     for col in race_meta_cols:
         work[col] = np.nan
@@ -242,6 +342,7 @@ def build_decision_dataset_from_predictions(
     allow_predictions_odds_fallback: bool = True,
     stake_jpy: float = _DEFAULT_STAKE_JPY,
     include_v0_1_extras: bool = False,
+    include_v0_2_extras: bool = False,
     include_race_meta: bool = False,
     race_meta_model_dir: Path | None = None,
 ) -> pd.DataFrame:
@@ -260,8 +361,12 @@ def build_decision_dataset_from_predictions(
     ``log_odds_layer1_over_pre_race_db``) を同梱する。後者は ``log(predictions.odds) - log(odds_pre_race)``
     (両方とも正のとき) で、同値フォールバック行は 0.0 になる。
 
+    ``include_v0_2_extras=True`` のとき v0.1 を含む v0.2 列 (Zone/signed KL) を付与する (Plan §5.5.2)。
+
     ``include_race_meta=True`` のとき、race-meta 列を race 単位で broadcast する (Plan §5.9 Phase 2)。
     """
+    if include_v0_2_extras:
+        include_v0_1_extras = True
     base = _prepare_predictions_subset(predictions)
     tw = pd.to_numeric(base["target_win"], errors="coerce").fillna(0).astype(int).eq(1)
     wp = pd.to_numeric(base["win_payout"], errors="coerce")
@@ -386,6 +491,8 @@ def build_decision_dataset_from_predictions(
         ordered = decision_dataset_v0_column_order()
     out = pd.DataFrame(rows)
     out = out[ordered].copy()
+    if include_v0_2_extras:
+        out = attach_v0_2_doctrine_columns_to_decision_dataset(out, predictions)
     if include_race_meta:
         resolved_model_dir = race_meta_model_dir or DEFAULT_RACE_META_MODEL_DIR
         out = join_race_meta_columns_to_decision_dataset(
