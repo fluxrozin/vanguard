@@ -58,8 +58,24 @@ Gate 2 部分合議 **案 B 可決**（[minutes](./doctrine_integration_gate2_p1
 
 合議議事録どおり **2026-06-10** 目安（実装 PR）。
 
+## 母艦 H54 + P10 counts Layer1 スモーク（2026-05-27）
+
+`layer1_pure_lane_reference_*20260515.toml`（P10 counts-only フラグ込み）での回帰確認。
+
+| 指標                       | 値                                                                                          |
+| -------------------------- | ------------------------------------------------------------------------------------------- |
+| task                       | `uv run task analysis:a2-h54-layer1-smoke`                                                  |
+| `mean_logloss_calibrated`  | **0.2359**                                                                                  |
+| `n_features`               | **59**（基線 57 + counts 3）                                                                |
+| `decision`                 | **FAIL**（ROI ゲート — 研究スモーク想定）                                                   |
+| ROI proxy（best scenario） | **0.7323**                                                                                  |
+| run_dir                    | `artifacts/backtest/.../smoke_h54_blend_w0153125_calib_platt_xgb_20260515/20260527-191914/` |
+
+counts-only ablation（0.2359）と **同一 logloss** — 母艦 TOML への counts 3 列付与は数値回帰上問題なし。
+
 ## 参照
 
 - [Gate 2 P10 pack](./doctrine_integration_gate2_p10_council_pack_20260527.md)
 - [P10 merge_go](./doctrine_integration_P10_merge_go_20260525.md)
+- [trouble Gate 3 再確認](./doctrine_integration_P10_trouble_count_gate3_20260527.md)
 - [checklist §4.17e](../../../work/plan/doctrine-integration-checklist.md)

@@ -25,12 +25,14 @@ uv run python scripts/train_decision_lgbm.py \
 
 ## 結果（group_race_id split, n_test=1198）
 
-| feature_set | status | log_loss   | roc_auc | accuracy |
-| ----------- | ------ | ---------- | ------- | -------- |
-| v0_1        | ok     | **0.2244** | 0.830   | 0.917    |
-| v0_2        | ok     | 0.2308     | 0.816   | 0.921    |
+| feature_set | status | log_loss   | brier_score | roc_auc | accuracy |
+| ----------- | ------ | ---------- | ----------- | ------- | -------- |
+| v0_1        | ok     | **0.2244** | **0.06506** | 0.830   | 0.917    |
+| v0_2        | ok     | 0.2308     | 0.06539     | 0.816   | 0.921    |
 
-**解釈**: 5000 行サンプルでは v0.2 Zone/signed KL 列追加が log_loss を **+0.006 悪化**。本番 Brier 比較は全 OOF + race-meta 同梱 batch が必要である。
+**解釈**: 5000 行サンプルでは v0.2 が log_loss **+0.006**・Brier **+0.00033** とともに悪化。Gate 3 の「v0.2 ≤ v0.1」は **本サンプルでは未達**。全 OOF + race-meta 同梱 batch が必要である。
+
+Brier は `realized_profit_units > 0` ラベル・同一 group_race_id 分割で LGBM 予測確率から再計算（2026-05-27 追記）。
 
 ## v0.2 列寄与（gain 上位）
 
@@ -38,17 +40,23 @@ uv run python scripts/train_decision_lgbm.py \
 
 ## ブロッカー
 
-| 項目                                          | 状態                                                           |
-| --------------------------------------------- | -------------------------------------------------------------- |
-| 全 OOF parquet batch（2023_2024 + 2024_2025） | **未実施** — DB/race-meta enrichment 要                        |
-| 正式 Brier 比較スクリプト                     | **未実装** — log_loss を暫定 proxy                             |
-| profitability run 連結                        | OOF baseline CSV は 11 列のみ（Layer1 純粋 walk-forward 出力） |
+| 項目                                          | 状態                                                             |
+| --------------------------------------------- | ---------------------------------------------------------------- |
+| 全 OOF parquet batch（2023_2024 + 2024_2025） | **未実施** — DB/race-meta enrichment 要                          |
+| 正式 Brier 比較スクリプト                     | **部分** — 本証跡で手計算済み；`decision_train` への組み込みは未 |
+| profitability run 連結                        | OOF baseline CSV は 11 列のみ（Layer1 純粋 walk-forward 出力）   |
 
 ## 次アクション
 
 - [ ] OOF 全件 v0.2 parquet + race-meta enrichment batch
-- [ ] `decision_train` に Brier 出力追加
+- [ ] `decision_train` に Brier 出力追加（metrics JSON へ）
 - [ ] P3 Prod GO 後 Stage 2 Shadow 4 段階閾値スイープ
+
+## 完了（本バッチ 2026-05-27）
+
+- [x] `artifacts/decision_dataset/v0_2_p5_batch_20260527/` 再利用（5000 行）
+- [x] v0_1 / v0_2 学習 metrics JSON 確認
+- [x] log_loss + **Brier** 比較表の追記
 
 ## 参照
 

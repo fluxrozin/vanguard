@@ -40,5 +40,19 @@
   },
   "metrics_source": "correction_summary.metrics_t30",
   "cg1_count_eligible": false,
-  "cg1_count_exclusion_reason": "count_for_cg1_false"
+  "cg1_count_exclusion_reason": "count_for_cg1_false",
+  "no_bet_breakdown": {
+    "ev_insufficient_count": 2,
+    "milp_infeasible_count": 6,
+    "decision_score_below_count": 0,
+    "race_type_skip_count": 0,
+    "total_no_bet": 8,
+    "total_races": 48,
+    "no_bet_rate": 0.16666666666666666
+  },
+  "triage_breakdown": {
+    "engagement_zone_races": 11,
+    "monitoring_zone_races": 37,
+    "exclusion_zone_races": 0
+  }
 }

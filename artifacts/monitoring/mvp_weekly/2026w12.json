@@ -274,5 +274,65 @@
   "rollback_reason": "rollback_roi_streak_warn",
   "rollback_consecutive_roi_lt_1_weeks": 3,
   "rollback_consecutive_guardrail_weeks": 0,
-  "non_stop_recommendation_streak_weeks": 40
+  "non_stop_recommendation_streak_weeks": 40,
+  "doctrine_alignment": {
+    "available": true,
+    "reason": "zone_column_missing",
+    "zone_share": {
+      "A": 0.0,
+      "B": 0.0,
+      "C": 0.0
+    },
+    "zone_share_within_anchor": false,
+    "signed_kl_distribution": {
+      "cell_a_plus_count": 0,
+      "cell_a_minus_skip_count": 0,
+      "cell_b_plus_buy_count": 0,
+      "cell_b_minus_fade_count": 0,
+      "cell_c_plus_dream_count": 0,
+      "cell_c_minus_spurious_count": 0
+    },
+    "school_classification": "longshot_gambler",
+    "hit_rate": 0.022058823529411766,
+    "avg_payout_multiplier": 59.123717128074986,
+    "auto_halt_status": "halt",
+    "auto_halt_triggered": [
+      "rolling_100_drawdown_25pct",
+      "weekly_roi_below_0_7"
+    ],
+    "doctrine_penalty_alpha": 0.0,
+    "loss_week_labels": {},
+    "hit_rate_context": {
+      "current": 0.022058823529411766,
+      "expected_range": {
+        "low": 0.18,
+        "high": 0.28
+      },
+      "backtest_mean": 0.23,
+      "verdict": "below_low",
+      "tactic_baseline_key": "standard",
+      "psychological_floor": 0.15,
+      "psychological_floor_breached": false
+    },
+    "tactic_switch_count": 0
+  },
+  "zone_share": {
+    "A": 0.0,
+    "B": 0.0,
+    "C": 0.0
+  },
+  "no_bet_breakdown": {
+    "ev_insufficient_count": 11,
+    "milp_infeasible_count": 6,
+    "decision_score_below_count": 0,
+    "race_type_skip_count": 0,
+    "total_no_bet": 17,
+    "total_races": 72,
+    "no_bet_rate": 0.2361111111111111
+  },
+  "triage_breakdown": {
+    "engagement_zone_races": 18,
+    "monitoring_zone_races": 54,
+    "exclusion_zone_races": 0
+  }
 }
