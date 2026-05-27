@@ -12,13 +12,13 @@
 
 ### 1.1.1 凍結対象と新設計への移行範囲
 
-| 観点                 | 凍結対象（本書 v2.x）                                  | 新設計（本書 v3.0・P17）                                                                        |
-| -------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| 予測モード切替       | §3.1 `long_horizon` ↔ `single_race_opt`                | **PRO / PLAY 2 vessel**（**本格運用が既定**・遊びモードは例外起動・途中切替は明示確認モーダル） |
-| 1 レース運用 UI      | §3.1 `single_race_opt` 詳細設定                        | **PRO mode の 1 レース画面**（3 層 UX・内部数値は隠す）として再実装                             |
-| 単レース統計         | §3.2 `single_race_opt_monitoring`（mvp_weekly に混入） | **PRO mode 統計のみ採用ゲート集計**・PLAY mode は `artifacts/play_mode/<session_id>/` に分離    |
-| Operator UX Doctrine | §3.4 Draft（理由ラベル・shrink フェーズ）              | 新 UI に統合実装（v3.0 で Stable 格上げ）                                                       |
-| パラメータ変更フロー | §3.x 即時変更を許容                                    | **Vol.VI §04 影響プレビュー 2 段階ガード**（preview → commit、hash 強制）                       |
+| 観点                 | 凍結対象（本書 v2.x）                                  | 新設計（本書 v3.0・P17）                                                                                 |
+| -------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| 予測モード切替       | §3.1 `long_horizon` ↔ `single_race_opt`                | **PRO / PLAY 2 vessel**（**本格運用が既定**・遊びモードは例外起動・途中切替は明示確認モーダル）          |
+| 1 レース運用 UI      | §3.1 `single_race_opt` 詳細設定                        | **PRO mode の 1 レース画面**（3 層 UX・内部数値は隠す）として再実装                                      |
+| 単レース統計         | §3.2 `single_race_opt_monitoring`（mvp_weekly に混入） | **PRO mode 統計のみ採用ゲート集計**・PLAY mode は `artifacts/play_mode/<session_id>/` に分離             |
+| Operator UX Doctrine | §3.4 Draft（理由ラベル・shrink フェーズ）              | 新 UI に統合実装（v3.0 で Stable 格上げ）                                                                |
+| パラメータ変更フロー | §3.x 即時変更を許容                                    | **Vol.VI §04 影響プレビュー 2 段階ガード**（preview → commit、hash 強制）                                |
 | `frontend/` 配置     | `frontend/src/app/legacy/`（旧 UI・参照のみ）          | Stage 4 完了: 新 UI は `frontend/src/app/(operator)/`（URL `/pro`・`/play`）。`/v2/*` は恒久リダイレクト |
 
 ### 1.1.2 `single_race_opt` 廃止予告
