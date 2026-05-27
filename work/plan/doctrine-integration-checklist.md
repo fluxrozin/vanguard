@@ -52,8 +52,8 @@
 
 - [x] P1 着手判定（Plan §5.1 / runbook §1.2）— W1 Phase 1.A 実装中（[evidence](../../docs/analysis/evidence/doctrine_integration_W0_kickoff_20260525.md)）
 - [x] P2 着手判定（Plan §5.2 / runbook §2.2）— zone 列付与・PortfolioParams 拡張完了
-- [x] P3 着手判定（Plan §5.3 / runbook §3.2）— 実装 Merge GO [evidence](../../docs/analysis/evidence/doctrine_integration_P3_merge_go_20260525.md)。層 B Shadow / Prod GO は未
-- [x] P6 着手判定（Plan §5.6 / runbook §6.2）— 実装 Merge GO [evidence](../../docs/analysis/evidence/doctrine_integration_P6_merge_go_20260525.md)。Phase 2 filter は未
+- [x] P3 着手判定（Plan §5.3 / runbook §3.2）— 実装 Merge GO [evidence](../../docs/analysis/evidence/doctrine_integration_P3_merge_go_20260525.md)。層 B Shadow 4 週 PASS [shadow_4w](../../docs/analysis/evidence/doctrine_integration_P3_shadow_4w_20260527.md)。Prod GO は未
+- [x] P6 着手判定（Plan §5.6 / runbook §6.2）— 実装 Merge GO [evidence](../../docs/analysis/evidence/doctrine_integration_P6_merge_go_20260525.md)。Phase 2 Shadow 層 B PASS [phase2_shadow](../../docs/analysis/evidence/doctrine_integration_P6_phase2_shadow_20260527.md)（SKIP 含有週効果は未観測）
 - [x] P4 着手判定（Plan §5.4 / runbook §4.2）— Baseline `_doctrine_penalty` 実装完了
 - [x] P4 W0 Soft Optuna 50 trials 完走 — [evidence](../../docs/analysis/evidence/doctrine_integration_P4_soft_20260525.md)（best=α=0.0）
 - [x] W1 層 A 週次運用手順確認 — [evidence](../../docs/analysis/evidence/doctrine_integration_W1_ops_readiness_20260525.md)
@@ -65,7 +65,7 @@
 - [ ] P5 着手判定（Plan §5.5 / runbook §5.2、要 P3 完了）
 - [x] P7 着手判定（Plan §5.7 / runbook §7.2、P1 と同一 PR セット）— auto_halt.py + run_weekly_pipeline 配線完了
 - [ ] P8 着手判定（Plan §5.8 / runbook §8.2、要 P3 完了）
-- [ ] P9 着手判定（Plan §5.9 / runbook §9.2）
+- [ ] P9 着手判定（Plan §5.9 / runbook §9.2）— Phase 1 骨格着手 [kickoff](../../docs/analysis/evidence/doctrine_integration_P9_phase1_kickoff_20260527.md)
 - [x] P10 着手判定（Plan §5.10 / runbook §10.2）— 骨格 Merge GO [evidence](../../docs/analysis/evidence/doctrine_integration_P10_merge_go_20260525.md)。Layer1 `prev_loss_*` は A7
 - [ ] P11 着手判定（Plan §5.11 / runbook §11.2、要 P3 + P5 Phase 5.B 完了）
 - [x] P12 着手判定（Plan §5.12 / runbook §12.2、要 P6 Phase 1 完了）— 週次 JSON 出力 Merge GO [evidence](../../docs/analysis/evidence/doctrine_integration_P12_merge_go_20260525.md)
@@ -97,7 +97,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] Plan §4.7 の 2 層（層 A / 層 B）の役割分離を理解した
 - [x] 層 B replay で本番 `progress.json` を上書きしない手順を確認した（runbook §0.8.2）
 - [x] Gate 1 前: 3 ストラタの rehearsal evidence を起票した（[evidence](../../docs/analysis/evidence/doctrine_integration_gate1_rehearsal_20260525.md)）
-- [ ] Gate 2 前: P3 / P6 関連ストラタの rehearsal evidence を起票した
+- [x] Gate 2 前: P3 / P6 関連ストラタの rehearsal evidence を起票した（[evidence](../../docs/analysis/evidence/doctrine_integration_gate2_rehearsal_20260527.md)）
 - [ ] Gate 3 前: P8 / P5 関連ストラタの rehearsal evidence を起票した
 - [ ] Gate 4 前: P5 Stage 2 / P14 関連ストラタの rehearsal evidence を起票した
 

@@ -1,0 +1,45 @@
+2026-05-27 11:36:28 [info     ] run_meta フォールバックを使用            path=artifacts/portfolio_opt/soft_20260525/run_meta.json week_label=2026w06
+2026-05-27 11:36:28 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_prod week_label=2026w06
+2026-05-27 11:36:33 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_p3_kl week_label=2026w06
+2026-05-27 11:36:35 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_p6_race_type week_label=2026w06
+2026-05-27 11:36:38 [info     ] run_meta フォールバックを使用            path=artifacts/portfolio_opt/soft_20260525/run_meta.json week_label=2026w07
+2026-05-27 11:36:38 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_prod week_label=2026w07
+2026-05-27 11:36:42 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_p3_kl week_label=2026w07
+2026-05-27 11:36:46 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_p6_race_type week_label=2026w07
+2026-05-27 11:36:50 [warning  ] 週次 JSON の run_meta が存在しない      path=artifacts/meta_model/meta_model_t503_weekly_w10_v1/20260310-075449/run_meta.json week_label=2026w08
+2026-05-27 11:36:50 [info     ] run_meta フォールバックを使用            path=artifacts/portfolio_opt/soft_20260525/run_meta.json week_label=2026w08
+2026-05-27 11:36:50 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_prod week_label=2026w08
+2026-05-27 11:36:54 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_p3_kl week_label=2026w08
+2026-05-27 11:36:57 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_p6_race_type week_label=2026w08
+2026-05-27 11:37:00 [warning  ] 週次 JSON の run_meta が存在しない      path=artifacts/meta_model/meta_model_t503_weekly_w10_v1/20260310-075449/run_meta.json week_label=2026w09
+2026-05-27 11:37:00 [info     ] run_meta フォールバックを使用            path=artifacts/portfolio_opt/soft_20260525/run_meta.json week_label=2026w09
+2026-05-27 11:37:00 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_prod week_label=2026w09
+2026-05-27 11:37:04 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_p3_kl week_label=2026w09
+2026-05-27 11:37:08 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_p6_race_type week_label=2026w09
+2026-05-27 11:37:11 [warning  ] 週次 JSON の run_meta が存在しない      path=artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260411-124300/run_meta.json week_label=2026w14
+2026-05-27 11:37:11 [info     ] run_meta フォールバックを使用            path=artifacts/portfolio_opt/soft_20260525/run_meta.json week_label=2026w14
+2026-05-27 11:37:11 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_prod week_label=2026w14
+2026-05-27 11:37:14 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_p3_kl week_label=2026w14
+2026-05-27 11:37:17 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_p6_race_type week_label=2026w14
+2026-05-27 11:37:19 [warning  ] 週次 JSON の run_meta が存在しない      path=artifacts/meta_model/meta_model_t503_weekly_w10_v1/20260310-075449/run_meta.json week_label=2026w10
+2026-05-27 11:37:19 [info     ] run_meta フォールバックを使用            path=artifacts/portfolio_opt/soft_20260525/run_meta.json week_label=2026w10
+2026-05-27 11:37:19 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_prod week_label=2026w10
+2026-05-27 11:37:22 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_p3_kl week_label=2026w10
+2026-05-27 11:37:25 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_p6_race_type week_label=2026w10
+2026-05-27 11:37:27 [warning  ] 週次 JSON の run_meta が存在しない      path=artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260331-224258/run_meta.json week_label=2026w11
+2026-05-27 11:37:27 [info     ] run_meta フォールバックを使用            path=artifacts/portfolio_opt/soft_20260525/run_meta.json week_label=2026w11
+2026-05-27 11:37:27 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_prod week_label=2026w11
+2026-05-27 11:37:31 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_p3_kl week_label=2026w11
+2026-05-27 11:37:34 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_p6_race_type week_label=2026w11
+2026-05-27 11:37:38 [warning  ] 週次 JSON の run_meta が存在しない      path=artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260331-224444/run_meta.json week_label=2026w12
+2026-05-27 11:37:38 [info     ] run_meta フォールバックを使用            path=artifacts/portfolio_opt/soft_20260525/run_meta.json week_label=2026w12
+2026-05-27 11:37:38 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_prod week_label=2026w12
+2026-05-27 11:37:42 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_p3_kl week_label=2026w12
+2026-05-27 11:37:45 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_p6_race_type week_label=2026w12
+2026-05-27 11:37:49 [warning  ] 週次 JSON の run_meta が存在しない      path=artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260331-223648/run_meta.json week_label=2026w13
+2026-05-27 11:37:49 [info     ] run_meta フォールバックを使用            path=artifacts/portfolio_opt/soft_20260525/run_meta.json week_label=2026w13
+2026-05-27 11:37:49 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_prod week_label=2026w13
+2026-05-27 11:37:52 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_p3_kl week_label=2026w13
+2026-05-27 11:37:56 [info     ] portfolio-audit-only 実行        variant=gate2_20260527_p6_race_type week_label=2026w13
+2026-05-27 11:37:59 [info     ] リハーサル集計を出力                     path=artifacts/portfolio_sim_shadow/gate2_rehearsal_20260527/gate2_rehearsal_20260527.json status=FAIL
+{"status": "FAIL", "output_root": "artifacts/portfolio_sim_shadow/gate2_rehearsal_20260527"}

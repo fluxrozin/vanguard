@@ -1,0 +1,5 @@
+# P3 Shadow 用: signed KL x Zone 6 マス filter 有効
+# 本番正本 (budget_profile_5000_180000.toml) の予算系キーは load_params_from_toml でマージされる
+kl_filter_enabled = true
+kl_theta_high = 0.10
+kl_gamma = 2.0

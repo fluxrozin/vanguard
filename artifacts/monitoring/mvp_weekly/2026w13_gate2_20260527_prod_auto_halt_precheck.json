@@ -1,0 +1,13 @@
+{
+  "week_label": "2026w13",
+  "variant_label": "gate2_20260527_prod",
+  "status": "halt",
+  "triggered": [
+    "rolling_100_drawdown_25pct",
+    "weekly_roi_below_0_7"
+  ],
+  "should_halt": true,
+  "staking_mode_resolved": "halt",
+  "prior_bet_count": 272,
+  "prior_weekly_roi": 0.0
+}

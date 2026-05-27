@@ -18,8 +18,8 @@
 
 ## 層 B（未実行時は本節を更新）
 
-- [ ] `analysis:run-doctrine-merge-go-batch` 完走 (`merge_go_ready=true`)
-- [ ] P3 Shadow (`kl_filter_enabled=true`) 4 週相当 (中期 w10–w13)
+- [x] `analysis:run-doctrine-merge-go-batch` 完走 (`merge_go_ready=true`) — [batch](../../artifacts/monitoring/doctrine_layer_a/merge_go_batch_20260525.json)
+- [x] P3 Shadow (`kl_filter_enabled=true`) 4 週相当 (中期 w10–w13) — [shadow_4w](./doctrine_integration_P3_shadow_4w_20260527.md)
 
 ## Prod GO / Gate 2
 

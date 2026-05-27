@@ -71,11 +71,13 @@ uv run task analysis:mvp-weekly-summary -- --week 2026w23
 
 ## ログ監視（観察週中）
 
-| 対象                                 | 期待                                   |
-| ------------------------------------ | -------------------------------------- |
-| `GET /api/predictions/single-race-*` | **410 のみ**（クライアント再試行なし） |
-| `/legacy/*` フロント                 | 実質ゼロ（自分以外のアクセスなし）     |
-| `POST .../predict`                   | `session_mode=pro` / `play` が意図通り |
+| 対象                                 | 期待                                   | 2026-05-27 状態 |
+| ------------------------------------ | -------------------------------------- | --------------- |
+| `GET /api/predictions/single-race-*` | **410 のみ**（クライアント再試行なし） | 自動集約 **未設定**（手動 curl / 本番ログ確認） |
+| `/legacy/*` フロント                 | 実質ゼロ（自分以外のアクセスなし）     | 自動集約 **未設定** |
+| `POST .../predict`                   | `session_mode=pro` / `play` が意図通り | アプリログ structlog のみ |
+
+**所見**: 専用ログ監視ダッシュボード・アラートは未構築。Stage 5 観察期は [運用方針 §5](doctrine_integration_P17_legacy_ui_ops_policy_20260527.md) の手動スモーク + 週次 JSON 確認で代替する。forward 週（2026w23）到達後に `mvp_weekly_summary` で PLAY 混入を再確認する。
 
 ## Stage 5 完了後のアクション
 

@@ -1,0 +1,32 @@
+{
+  "show": {
+    "n_bets": 50,
+    "n_hits": 16,
+    "hit_rate": 0.32,
+    "total_bet": 73800,
+    "total_return": 63355,
+    "total_profit": -10445,
+    "roi": 0.8584688346883469,
+    "roi_slippage_3pct": 0.8327235772357724
+  },
+  "wide": {
+    "n_bets": 1,
+    "n_hits": 0,
+    "hit_rate": 0.0,
+    "total_bet": 1000,
+    "total_return": 0,
+    "total_profit": -1000,
+    "roi": 0.0,
+    "roi_slippage_3pct": 0.0
+  },
+  "win": {
+    "n_bets": 14,
+    "n_hits": 1,
+    "hit_rate": 0.07142857142857142,
+    "total_bet": 35000,
+    "total_return": 17460,
+    "total_profit": -17540,
+    "roi": 0.49885714285714283,
+    "roi_slippage_3pct": 0.4838857142857143
+  }
+}

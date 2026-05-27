@@ -1,0 +1,10 @@
+{
+  "week_label": "2026w07",
+  "variant_label": "gate2_20260527_p3_kl",
+  "status": "active",
+  "triggered": [],
+  "should_halt": false,
+  "staking_mode_resolved": "fractional_kelly",
+  "prior_bet_count": 0,
+  "prior_weekly_roi": null
+}
