@@ -631,6 +631,20 @@ def test_layer1_pure_h54_ensemble_xgb_blend_w0153125_lgbm_w085_calib_platt_toml_
         "layer1_pure_lane_reference_full_dataset_prev_on_ranking_aux_blend_w0153125_ensemble_lgbm_w085_calib_platt_xgb"
     )
     assert cfg.run.name == expected_run
+    assert cfg.run.include_prev_loss_features is True
+    assert cfg.model.include_prev_loss_block is True
+    assert cfg.model.include_prev_loss_counts is True
+    assert cfg.model.include_prev_loss_pace is False
+    assert cfg.model.allow_prev_loss_one_hot_layer1 is False
+
+
+def test_layer1_pure_p10_ablation_one_hot_toml_loads_with_allow_flag() -> None:
+    """P10 1 列 ablation TOML は allow_prev_loss_one_hot_layer1 で load 可能であること."""
+    rel = "configs/backtest/layer1_pure_P10_prev_loss_pace_only_20260527.toml"
+    cfg = load_config(_REPO_ROOT / rel)
+    assert cfg.model.layer1_pure is True
+    assert cfg.model.include_prev_loss_pace is True
+    assert cfg.model.allow_prev_loss_one_hot_layer1 is True
 
 
 def test_layer1_pure_h57_ensemble_xgb_blend_w015335265884_lgbm_w085_calib_isotonic_toml_loads() -> None:

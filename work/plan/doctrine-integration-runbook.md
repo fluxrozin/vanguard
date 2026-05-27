@@ -952,6 +952,7 @@ uv run python -m vanguard.analysis.backtest \
 ### 10.6 ロールバック
 
 - SHAP 方向で `prev_loss_pace=1` がマイナス方向（展開負けが評価を下げる）に効いた場合、判定ロジックを再確認（Plan §5.10.4 の意図と逆方向）。
+- **2026-05-27 部分合議（案 B 可決）**: Layer1 には **`loss_*_count_3runs` 3 列のみ**採用。one-hot 6 列は Layer1 から除外（Decision READ 用に実装は温存）。one-hot を Layer1 に戻す場合は SHAP マイナス確認 + 1 列 ablation + 再合議必須 — [minutes](../../docs/analysis/evidence/doctrine_integration_gate2_p10_council_minutes_20260527.md)。
 
 ## 11. Phase P11 — Pre-Off 情報チャネル（Decision 専用）
 

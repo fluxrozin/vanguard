@@ -1770,6 +1770,7 @@ def build_backtest_dataframe(
     end_date: str | None = None,
     *,
     include_previous_features: bool = True,
+    include_prev_loss_features: bool = False,
     include_optional_joins: bool = True,
     include_discourse_features: bool = True,
     include_structured_comment_features: bool = False,
@@ -1835,6 +1836,15 @@ def build_backtest_dataframe(
             how="left",
         )
         df = df.drop(columns=["target_race_date"], errors="ignore")
+
+        if include_prev_loss_features and all_prev is not None:
+            from vanguard.analysis.prev_loss_features import (
+                build_prev_loss_feature_frame,
+                merge_prev_loss_features,
+            )
+
+            prev_loss = build_prev_loss_feature_frame(all_prev)
+            df = merge_prev_loss_features(df, prev_loss)
 
     if include_optional_joins:
         # 6. 談話評価(race_entries_extra)の結合

@@ -9,6 +9,7 @@ seed = 42
 prefer_minimal_dataset = false
 allow_fallback_minimal_dataset = true
 include_previous_features = true
+include_prev_loss_features = true
 include_optional_joins = false
 include_discourse_features = true
 include_structured_comment_features = false
@@ -48,6 +49,15 @@ roi_proxy_weight_mode = "none"
 ensemble = true
 ensemble_lgbm_weight = 0.85
 ensemble_include_xgboost = true
+# P10 Gate 2 案 B（2026-05-27 合議）: Layer1 は counts 3 列のみ。one-hot は Decision 用にコード温存。
+include_prev_loss_block = true
+include_prev_loss_pace = false
+include_prev_loss_normal = false
+include_prev_loss_position = false
+include_prev_loss_trouble = false
+include_prev_loss_track_bias = false
+include_prev_loss_condition = false
+include_prev_loss_counts = true
 lgbm_params = { num_leaves = 31, max_depth = 4, min_child_samples = 40, learning_rate = 0.05, n_estimators = 120 }
 
 [strategy]

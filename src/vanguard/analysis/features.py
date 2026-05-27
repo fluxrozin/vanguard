@@ -20,6 +20,7 @@ import pandas as pd
 import structlog
 
 from vanguard.analysis.loader_merged_column_sets import PREV_K_POSITION_PILOT_COLUMNS
+from vanguard.analysis.prev_loss_features import PREV_LOSS_COUNT_COLUMNS, PREV_LOSS_ONE_HOT_COLUMNS
 
 logger = structlog.get_logger()
 
@@ -62,6 +63,10 @@ _PREV_AND_INTERVAL_COLS = [
     "prev_speed_nishida",
     "interval_days",
 ]
+
+# P10 敗因タクソノミー (Plan §5.10) — ``include_prev_loss_block`` 時のみホワイトリストに追加
+_PREV_LOSS_ONE_HOT_COLS = list(PREV_LOSS_ONE_HOT_COLUMNS)
+_PREV_LOSS_COUNT_COLS = list(PREV_LOSS_COUNT_COLUMNS)
 
 # データ観測可否 (未結合・全欠損と値 0 を区別するための弱い主効果)
 _DATA_AVAILABILITY_FLAG_COLS = [
@@ -456,6 +461,14 @@ def get_feature_columns(
     include_prev_position: bool = True,
     include_prev_last_3f: bool = True,
     include_prev_speed_nishida: bool = True,
+    include_prev_loss_block: bool = False,
+    include_prev_loss_pace: bool = False,
+    include_prev_loss_normal: bool = False,
+    include_prev_loss_position: bool = False,
+    include_prev_loss_trouble: bool = False,
+    include_prev_loss_track_bias: bool = False,
+    include_prev_loss_condition: bool = False,
+    include_prev_loss_counts: bool = False,
     layer1_pure: bool = False,
 ) -> list[str]:
     """モデルに使用する特徴量カラム名を返す.
@@ -491,6 +504,13 @@ def get_feature_columns(
             `include_prev_scalar_block=True` のときのみ有効。いずれかを False にすると
             当該列をホワイトリストから除外する (§8.1 の **1 列 ablation** 用。既定はすべて True)。
             `include_prev_scalar_block=False` のときは無視される。
+        include_prev_loss_block: True のとき P10 敗因列をホワイトリストに追加する
+            (下位フラグで 1 列ずつ ablation 可能。DataFrame 列は
+            ``include_prev_loss_features=true`` で付与される前提)。
+        include_prev_loss_pace / include_prev_loss_normal / include_prev_loss_position /
+            include_prev_loss_trouble / include_prev_loss_track_bias /
+            include_prev_loss_condition: ``include_prev_loss_block=True`` のときのみ有効。
+        include_prev_loss_counts: True のとき ``loss_*_count_3runs`` 3 列を追加する。
         layer1_pure: True の場合、オッズ・インプライド・市場代理列を
             ホワイトリストから除外する (`layer1-decision-layer-spec.md` §4)。
 
@@ -544,6 +564,18 @@ def get_feature_columns(
         cols = cols + _SYNTHETIC_COLS
     if include_prev_k_pilot:
         cols = cols + list(PREV_K_POSITION_PILOT_COLUMNS)
+    if include_prev_loss_block:
+        flag_by_col = {
+            "prev_loss_normal": include_prev_loss_normal,
+            "prev_loss_pace": include_prev_loss_pace,
+            "prev_loss_position": include_prev_loss_position,
+            "prev_loss_trouble": include_prev_loss_trouble,
+            "prev_loss_track_bias": include_prev_loss_track_bias,
+            "prev_loss_condition": include_prev_loss_condition,
+        }
+        cols = cols + [c for c in _PREV_LOSS_ONE_HOT_COLS if flag_by_col.get(c, False)]
+        if include_prev_loss_counts:
+            cols = cols + _PREV_LOSS_COUNT_COLS
     if layer1_pure:
         cols = [c for c in cols if c not in LAYER1_PURE_CODE_EXCLUDED_FEATURES]
     return cols

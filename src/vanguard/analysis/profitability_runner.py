@@ -79,6 +79,7 @@ class RunConfig(BaseModel):
     prefer_minimal_dataset: bool = False
     allow_fallback_minimal_dataset: bool = True
     include_previous_features: bool = False
+    include_prev_loss_features: bool = False
     include_optional_joins: bool = False
     include_discourse_features: bool = True
     include_structured_comment_features: bool = False
@@ -117,6 +118,16 @@ class ModelConfig(BaseModel):
     include_prev_position: bool = True
     include_prev_last_3f: bool = True
     include_prev_speed_nishida: bool = True
+    include_prev_loss_block: bool = False
+    include_prev_loss_pace: bool = False
+    include_prev_loss_normal: bool = False
+    include_prev_loss_position: bool = False
+    include_prev_loss_trouble: bool = False
+    include_prev_loss_track_bias: bool = False
+    include_prev_loss_condition: bool = False
+    include_prev_loss_counts: bool = False
+    # Gate 2 案 B: layer1_pure では one-hot 6 列を Layer1 に載せない。研究 ablation のみ true。
+    allow_prev_loss_one_hot_layer1: bool = False
     include_mining: bool = False
     include_burden: bool = True
     lgbm_params: dict[str, float | int] = Field(default_factory=dict)
@@ -162,6 +173,25 @@ class ModelConfig(BaseModel):
         return _validate_snapshot_key(v)
 
     @model_validator(mode="after")
+    def _validate_prev_loss_block(self) -> ModelConfig:
+        """P10: block ON 時は少なくとも 1 列をホワイトリストに含める."""
+        if not self.include_prev_loss_block:
+            return self
+        selected = [
+            self.include_prev_loss_pace,
+            self.include_prev_loss_normal,
+            self.include_prev_loss_position,
+            self.include_prev_loss_trouble,
+            self.include_prev_loss_track_bias,
+            self.include_prev_loss_condition,
+            self.include_prev_loss_counts,
+        ]
+        if not any(selected):
+            msg = "include_prev_loss_block=true のとき P10 列フラグを 1 つ以上 true にすること"
+            raise ValueError(msg)
+        return self
+
+    @model_validator(mode="after")
     def _validate_layer1_pure(self) -> ModelConfig:
         """Layer1 純粋レーン: オッズ特徴オフと禁止リスト JSON の両方を強制する."""
         if self.layer1_pure:
@@ -171,6 +201,21 @@ class ModelConfig(BaseModel):
             if not (self.layer1_banned_features_json and str(self.layer1_banned_features_json).strip()):
                 msg = "layer1_pure=true のとき layer1_banned_features_json を指定すること"
                 raise ValueError(msg)
+            if self.include_prev_loss_block and not self.allow_prev_loss_one_hot_layer1:
+                one_hot_enabled = (
+                    self.include_prev_loss_pace
+                    or self.include_prev_loss_normal
+                    or self.include_prev_loss_position
+                    or self.include_prev_loss_trouble
+                    or self.include_prev_loss_track_bias
+                    or self.include_prev_loss_condition
+                )
+                if one_hot_enabled:
+                    msg = (
+                        "layer1_pure=true かつ Gate 2 案 B により prev_loss one-hot 6 列は Layer1 禁止である。"
+                        "ablation 時のみ allow_prev_loss_one_hot_layer1=true を指定すること"
+                    )
+                    raise ValueError(msg)
         return self
 
     @model_validator(mode="after")
@@ -480,6 +525,7 @@ def _build_base_dataframe_with_retry(cfg: ProfitabilityConfig) -> pd.DataFrame:
                     start_date=start_date,
                     end_date=end_date,
                     include_previous_features=cfg.run.include_previous_features,
+                    include_prev_loss_features=cfg.run.include_prev_loss_features,
                     include_optional_joins=cfg.run.include_optional_joins,
                     include_discourse_features=cfg.run.include_discourse_features,
                     include_structured_comment_features=cfg.run.include_structured_comment_features,
@@ -1380,12 +1426,17 @@ def _diverse_inner_oof_leg_correlation(inner_oof: pd.DataFrame, *, method: str) 
 def _build_metric_importance_by_fold_df(
     fold_results: list[FoldResult],
     *,
-    metric: Literal["permutation", "shap"],
+    metric: Literal["permutation", "shap", "shap_signed"],
 ) -> pd.DataFrame:
     """フォールド別の監査重要度を縦持ち DataFrame へ展開する."""
     rows: list[dict[str, float | int | str]] = []
     for fr in fold_results:
-        source = fr.permutation_importances if metric == "permutation" else fr.shap_importances
+        if metric == "permutation":
+            source = fr.permutation_importances
+        elif metric == "shap_signed":
+            source = fr.shap_signed_importances
+        else:
+            source = fr.shap_importances
         for feature, importance in source.items():
             rows.append(
                 {
@@ -1515,6 +1566,12 @@ def _profitability_build_walk_forward_predictions(cfg: ProfitabilityConfig) -> t
             "include_prev_k_pilot が真だが include_previous_features が偽のため、"
             "前走パイロット列が DataFrame に無い可能性がある",
         )
+    if cfg.model.include_prev_loss_block and not cfg.run.include_prev_loss_features:
+        msg = "include_prev_loss_block=true のとき run.include_prev_loss_features=true が必要"
+        raise ValueError(msg)
+    if cfg.run.include_prev_loss_features and not cfg.run.include_previous_features:
+        msg = "include_prev_loss_features=true のとき include_previous_features=true が必要"
+        raise ValueError(msg)
     feat_df = _apply_structured_comment_ablation(
         feat_df,
         enabled=cfg.model.include_structured_comment,
@@ -1547,6 +1604,14 @@ def _profitability_build_walk_forward_predictions(cfg: ProfitabilityConfig) -> t
         include_prev_position=cfg.model.include_prev_position,
         include_prev_last_3f=cfg.model.include_prev_last_3f,
         include_prev_speed_nishida=cfg.model.include_prev_speed_nishida,
+        include_prev_loss_block=cfg.model.include_prev_loss_block,
+        include_prev_loss_pace=cfg.model.include_prev_loss_pace,
+        include_prev_loss_normal=cfg.model.include_prev_loss_normal,
+        include_prev_loss_position=cfg.model.include_prev_loss_position,
+        include_prev_loss_trouble=cfg.model.include_prev_loss_trouble,
+        include_prev_loss_track_bias=cfg.model.include_prev_loss_track_bias,
+        include_prev_loss_condition=cfg.model.include_prev_loss_condition,
+        include_prev_loss_counts=cfg.model.include_prev_loss_counts,
         include_mining=cfg.model.include_mining,
         include_burden=cfg.model.include_burden,
         importance_audit_enabled=cfg.model.importance_audit_enabled,
@@ -1719,6 +1784,15 @@ def _profitability_export_wf_csv_bundle(
         metric="shap",
     )
     shap_importance_by_fold_df.to_csv(run_dir / "feature_importance_shap_by_fold.csv", index=False)
+
+    if wf.shap_signed_importances:
+        shap_signed_df = _build_feature_importance_df(wf.shap_signed_importances)
+        shap_signed_df.to_csv(run_dir / "feature_importance_shap_signed.csv", index=False)
+        shap_signed_by_fold_df = _build_metric_importance_by_fold_df(
+            wf.fold_results,
+            metric="shap_signed",
+        )
+        shap_signed_by_fold_df.to_csv(run_dir / "feature_importance_shap_signed_by_fold.csv", index=False)
 
     if not best_bets.empty:
         best_bets.to_csv(run_dir / "bets_detail.csv", index=False)

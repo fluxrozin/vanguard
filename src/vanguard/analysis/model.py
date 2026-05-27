@@ -114,6 +114,7 @@ class FoldResult:
     feature_importances: dict[str, float] = field(default_factory=dict)
     permutation_importances: dict[str, float] = field(default_factory=dict)
     shap_importances: dict[str, float] = field(default_factory=dict)
+    shap_signed_importances: dict[str, float] = field(default_factory=dict)
 
 
 @dataclass
@@ -148,6 +149,7 @@ class WalkForwardResult:
     feature_importances: dict[str, float]
     permutation_importances: dict[str, float] = field(default_factory=dict)
     shap_importances: dict[str, float] = field(default_factory=dict)
+    shap_signed_importances: dict[str, float] = field(default_factory=dict)
     model_artifacts: ModelArtifacts | None = None
     diverse_inner_oof: pd.DataFrame | None = None
 
@@ -204,6 +206,32 @@ def _compute_shap_importance(
     abs_mean = np.mean(np.abs(main_contrib), axis=0)
     out = {feature_names[idx]: float(abs_mean[idx]) for idx in range(len(feature_names))}
     return dict(sorted(out.items(), key=lambda x: -x[1]))
+
+
+def _compute_shap_mean_contribution(
+    model: lgb.LGBMClassifier,
+    x_test: pd.DataFrame,
+    *,
+    feature_names: list[str],
+    sample_size: int,
+) -> dict[str, float]:
+    """SHAP の平均寄与 (符号付き) を算出する (P10 方向確認用)."""
+    if x_test.empty or not feature_names:
+        return {}
+    sample_n = max(1, min(sample_size, len(x_test)))
+    sample_df = x_test if sample_n == len(x_test) else x_test.sample(sample_n, random_state=_RANDOM_STATE)
+    contrib = model.predict(sample_df, pred_contrib=True)
+    contrib_arr = np.asarray(contrib, dtype=float)
+    if contrib_arr.ndim != 2 or contrib_arr.shape[1] < len(feature_names):
+        return {}
+    main_contrib = contrib_arr[:, : len(feature_names)]
+    mean_signed = np.mean(main_contrib, axis=0)
+    return {feature_names[idx]: float(mean_signed[idx]) for idx in range(len(feature_names))}
+
+
+def _p10_audit_extra_features(all_feature_cols: list[str]) -> list[str]:
+    """P10 列は Gain 上位外でも SHAP 監査に含める."""
+    return [c for c in all_feature_cols if c.startswith("prev_loss_") or c.startswith("loss_")]
 
 
 def _build_lgbm_classifier(
@@ -1796,6 +1824,7 @@ def _finalize_walk_forward_to_result(
     importance_accum: dict[str, float],
     permutation_accum: dict[str, float],
     shap_accum: dict[str, float],
+    shap_signed_accum: dict[str, float],
     importance_audit_enabled: bool,
     all_feature_cols: list[str],
     calibration_method: CalibrationMethod,
@@ -1826,11 +1855,14 @@ def _finalize_walk_forward_to_result(
     sorted_importance = dict(sorted(avg_importance.items(), key=lambda x: -x[1]))
     sorted_permutation_importance: dict[str, float] = {}
     sorted_shap_importance: dict[str, float] = {}
+    sorted_shap_signed_importance: dict[str, float] = {}
     if importance_audit_enabled and n_folds > 0:
         avg_perm = {k: v / n_folds for k, v in permutation_accum.items()}
         avg_shap = {k: v / n_folds for k, v in shap_accum.items()}
+        avg_shap_signed = {k: v / n_folds for k, v in shap_signed_accum.items()}
         sorted_permutation_importance = dict(sorted(avg_perm.items(), key=lambda x: -x[1]))
         sorted_shap_importance = dict(sorted(avg_shap.items(), key=lambda x: -x[1]))
+        sorted_shap_signed_importance = dict(sorted(avg_shap_signed.items(), key=lambda x: -x[1]))
 
     wf_done_kw: dict[str, Any] = {
         "n_folds": n_folds,
@@ -1905,6 +1937,7 @@ def _finalize_walk_forward_to_result(
         feature_importances=sorted_importance,
         permutation_importances=sorted_permutation_importance,
         shap_importances=sorted_shap_importance,
+        shap_signed_importances=sorted_shap_signed_importance,
         model_artifacts=artifacts,
         diverse_inner_oof=diverse_inner_oof_out,
     )
@@ -1932,6 +1965,14 @@ def run_walk_forward(
     include_prev_position: bool = True,
     include_prev_last_3f: bool = True,
     include_prev_speed_nishida: bool = True,
+    include_prev_loss_block: bool = False,
+    include_prev_loss_pace: bool = False,
+    include_prev_loss_normal: bool = False,
+    include_prev_loss_position: bool = False,
+    include_prev_loss_trouble: bool = False,
+    include_prev_loss_track_bias: bool = False,
+    include_prev_loss_condition: bool = False,
+    include_prev_loss_counts: bool = False,
     importance_audit_enabled: bool = False,
     importance_audit_top_n: int = 20,
     permutation_n_repeats: int = 3,
@@ -2043,6 +2084,14 @@ def run_walk_forward(
         include_prev_position=include_prev_position,
         include_prev_last_3f=include_prev_last_3f,
         include_prev_speed_nishida=include_prev_speed_nishida,
+        include_prev_loss_block=include_prev_loss_block,
+        include_prev_loss_pace=include_prev_loss_pace,
+        include_prev_loss_normal=include_prev_loss_normal,
+        include_prev_loss_position=include_prev_loss_position,
+        include_prev_loss_trouble=include_prev_loss_trouble,
+        include_prev_loss_track_bias=include_prev_loss_track_bias,
+        include_prev_loss_condition=include_prev_loss_condition,
+        include_prev_loss_counts=include_prev_loss_counts,
         layer1_pure=layer1_pure,
     )
     te_cols = get_target_encoding_columns()
@@ -2110,6 +2159,7 @@ def run_walk_forward(
     importance_accum: dict[str, float] = {c: 0.0 for c in all_feature_cols}
     permutation_accum: dict[str, float] = {}
     shap_accum: dict[str, float] = {}
+    shap_signed_accum: dict[str, float] = {}
 
     last_lgbm_model: lgb.LGBMClassifier | xgb.XGBClassifier | None = None
     last_ranker: lgb.LGBMRanker | None = None
@@ -2537,10 +2587,14 @@ def run_walk_forward(
 
         permutation_importances: dict[str, float] = {}
         shap_importances: dict[str, float] = {}
+        shap_signed_importances: dict[str, float] = {}
         if importance_audit_enabled:
             gain_sorted = sorted(importances.items(), key=lambda x: -x[1])
             top_n = max(1, min(importance_audit_top_n, len(gain_sorted)))
             audit_features = [name for name, _ in gain_sorted[:top_n]]
+            for extra in _p10_audit_extra_features(all_feature_cols):
+                if extra not in audit_features:
+                    audit_features.append(extra)
             permutation_importances = _compute_permutation_importance(
                 model,
                 x_test,
@@ -2563,10 +2617,21 @@ def run_walk_forward(
                     model_type=type(model).__name__,
                 )
                 shap_importances = {}
+            if isinstance(model, lgb.LGBMClassifier):
+                p10_feats = _p10_audit_extra_features(audit_features)
+                if p10_feats:
+                    shap_signed_importances = _compute_shap_mean_contribution(
+                        model,
+                        x_test,
+                        feature_names=p10_feats,
+                        sample_size=shap_sample_size,
+                    )
             for feat, imp in permutation_importances.items():
                 permutation_accum[feat] = permutation_accum.get(feat, 0.0) + float(imp)
             for feat, imp in shap_importances.items():
                 shap_accum[feat] = shap_accum.get(feat, 0.0) + float(imp)
+            for feat, imp in shap_signed_importances.items():
+                shap_signed_accum[feat] = shap_signed_accum.get(feat, 0.0) + float(imp)
 
         # 予測結果を保存
         output_cols = [
@@ -2624,6 +2689,7 @@ def run_walk_forward(
             feature_importances=importances,
             permutation_importances=permutation_importances,
             shap_importances=shap_importances,
+            shap_signed_importances=shap_signed_importances,
         )
         fold_results.append(fr)
 
@@ -2717,6 +2783,7 @@ def run_walk_forward(
         importance_accum=importance_accum,
         permutation_accum=permutation_accum,
         shap_accum=shap_accum,
+        shap_signed_accum=shap_signed_accum,
         importance_audit_enabled=importance_audit_enabled,
         all_feature_cols=all_feature_cols,
         calibration_method=calibration_method,

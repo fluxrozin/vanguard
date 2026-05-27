@@ -1,0 +1,69 @@
+# P10 1 列 ablation: prev_loss_position のみ (Plan §5.10 / Gate 2 SHAP 向け)
+# 母艦: layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_w0153125_ensemble_lgbm_w085_calib_platt_xgb_20260515.toml
+
+[run]
+name = "layer1_pure_P10_prev_loss_position_only"
+mode = "odds_time_series_dependent"
+seed = 42
+prefer_minimal_dataset = false
+allow_fallback_minimal_dataset = true
+include_previous_features = true
+include_prev_loss_features = true
+include_optional_joins = false
+include_discourse_features = true
+include_structured_comment_features = false
+include_expanded_stats = true
+include_bloodline_features = true
+include_course_features = true
+include_mining_predictions = false
+db_retry_count = 3
+db_retry_wait_seconds = 5.0
+
+[period]
+train_start = "2024-01-01"
+train_end = "2024-08-31"
+test_start = "2024-09-01"
+test_end = "2025-03-31"
+fold_size_days = 21
+
+[model]
+calibration_method = "platt"
+include_odds = false
+layer1_pure = true
+layer1_banned_features_json = "configs/layer1_pure/banned_feature_columns.json"
+tier2 = true
+include_structured_comment = false
+structured_comment_ablation = "all"
+include_expanded = false
+include_cross = false
+include_sire_stats = false
+include_synthetic = false
+include_prev_k_pilot = false
+include_prev_scalar_block = true
+include_mining = false
+include_burden = true
+ranking_aux_mode = "blend"
+ranking_aux_weight = 0.153125
+roi_proxy_weight_mode = "none"
+ensemble = true
+ensemble_lgbm_weight = 0.85
+ensemble_include_xgboost = true
+include_prev_loss_block = true
+include_prev_loss_pace = false
+include_prev_loss_normal = false
+include_prev_loss_position = true
+include_prev_loss_trouble = false
+include_prev_loss_track_bias = false
+include_prev_loss_condition = false
+include_prev_loss_counts = false
+allow_prev_loss_one_hot_layer1 = true
+importance_audit_enabled = true
+importance_audit_top_n = 25
+shap_sample_size = 3000
+lgbm_params = { num_leaves = 31, max_depth = 4, min_child_samples = 40, learning_rate = 0.05, n_estimators = 120 }
+
+[strategy]
+bet_types = ["win"]
+ev_thresholds = [0.30]
+min_roi = 0.0
+max_bets_per_race = 1
