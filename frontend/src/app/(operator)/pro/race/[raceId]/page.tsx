@@ -3,8 +3,7 @@
 import { useRouter } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
-import { V2PredictionResult } from "@/components/v2/v2-prediction-result";
-import { PredictionTimelinePanel } from "@/components/v2/prediction-timeline-panel";
+import { V2PredictionResultPanel } from "@/components/v2/v2-prediction-result-panel";
 import { ProRaceTacticField } from "@/components/v2/pro-race-tactic-field";
 import { V2RaceDetailLayout } from "@/components/v2/v2-race-detail-layout";
 import { V2RaceStickyHeader } from "@/components/v2/v2-race-sticky-header";
@@ -179,36 +178,26 @@ function V2ProRaceDetailContent() {
       }
       predictionPanel={
         <>
-          {!snapshotsLoading && (
-            <PredictionTimelinePanel
-              items={predictionSnapshots}
-              selectedVersion={predictionVersionFromUrl}
-              onSelect={handleSelectPredictionVersion}
-              disabled={predicting}
-              deleting={snapshotsDeleting}
-              deleteError={snapshotsDeleteError}
-              onDeleteSelected={deleteSelectedSnapshot}
-              onDeleteAll={deleteAllSnapshots}
-              defaultVersion={defaultSnapshotVersion}
-              enableAdopt
-              onAdopt={adoptPredictionVersion}
-              adopting={adoptingPrediction}
-              adoptError={adoptPredictionError}
-            />
-          )}
-
-          {prediction && (
-            <div
-              className={
-                predictionQueryLoading
-                  ? "pointer-events-none opacity-60 transition-opacity"
-                  : undefined
-              }
-              aria-busy={predictionQueryLoading}
-            >
-              <V2PredictionResult prediction={prediction} />
-            </div>
-          )}
+          <V2PredictionResultPanel
+            snapshotsLoading={snapshotsLoading}
+            timeline={{
+              items: predictionSnapshots,
+              selectedVersion: predictionVersionFromUrl,
+              onSelect: handleSelectPredictionVersion,
+              disabled: predicting,
+              deleting: snapshotsDeleting,
+              deleteError: snapshotsDeleteError,
+              onDeleteSelected: deleteSelectedSnapshot,
+              onDeleteAll: deleteAllSnapshots,
+              defaultVersion: defaultSnapshotVersion,
+              enableAdopt: true,
+              onAdopt: adoptPredictionVersion,
+              adopting: adoptingPrediction,
+              adoptError: adoptPredictionError,
+            }}
+            prediction={prediction}
+            predictionQueryLoading={predictionQueryLoading}
+          />
 
           <section
             aria-label="予測実行"

@@ -11,7 +11,6 @@ import { PatInstructionPanel } from "@/components/pat-instruction-panel";
 import { V2PlayPurchaseActions } from "@/components/v2/v2-play-purchase-panel";
 import { ReasonLabelBadge } from "@/components/v2/reason-label-badge";
 import { PredictionSourceAudit } from "@/components/v2/prediction-source-audit";
-import { getPredictionDecisionLabel } from "@/constants/prediction-decision-labels";
 import { resolveNoBetReasonLabel } from "@/constants/no-bet-labels";
 import { getBetTypeLabel } from "@/lib/bet-types";
 import {
@@ -44,14 +43,7 @@ export function V2PredictionResult({
     : (prediction.reference_tickets ?? []);
 
   return (
-    <section aria-label="予測結果" className="space-y-4 px-4 text-sm md:px-0">
-      <div className="flex flex-wrap items-center gap-2">
-        <h3 className="text-base font-semibold">予測結果</h3>
-        <Badge variant={isBet ? "default" : "secondary"}>
-          {getPredictionDecisionLabel(prediction.decision)}
-        </Badge>
-      </div>
-
+    <div className="space-y-4">
       <PredictionSourceAudit prediction={prediction} />
 
       {!isBet && (
@@ -155,6 +147,6 @@ export function V2PredictionResult({
           代替経路で生成した予測である（上の予測種別を参照）
         </p>
       )}
-    </section>
+    </div>
   );
 }

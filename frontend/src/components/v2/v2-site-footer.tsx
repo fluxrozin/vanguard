@@ -31,15 +31,19 @@ function isActive(pathname: string, href: string, exact: boolean): boolean {
     : pathname === baseHref || pathname.startsWith(`${baseHref}/`);
 }
 
-const footerLinkClass =
-  "text-muted-foreground transition-colors hover:text-foreground";
-
 /** ページ末尾の二次導線（設定・モード切替）。固定配置は行わない。 */
 export function V2SiteFooter({ vessel }: V2SiteFooterProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [returnToProOpen, setReturnToProOpen] = useState(false);
   const inPlay = vessel === "play";
+
+  const inactiveLinkClass = inPlay
+    ? "text-neutral-900/70 hover:text-neutral-900"
+    : "text-white/70 hover:text-white";
+  const activeLinkClass = inPlay
+    ? "text-neutral-900 font-semibold"
+    : "text-white font-semibold";
 
   const confirmReturnToPro = useCallback(() => {
     setReturnToProOpen(false);
@@ -48,7 +52,14 @@ export function V2SiteFooter({ vessel }: V2SiteFooterProps) {
 
   return (
     <>
-      <footer className="border-border mt-auto border-t">
+      <footer
+        className={cn(
+          "mt-auto w-full border-t border-transparent",
+          inPlay
+            ? "bg-vg-play-primary text-vg-play-on-primary"
+            : "bg-vg-pro-primary text-vg-pro-on-primary",
+        )}
+      >
         <nav
           aria-label="v2 フッターナビ"
           className="mx-auto flex w-full max-w-screen-xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 text-sm md:px-8"
@@ -59,7 +70,8 @@ export function V2SiteFooter({ vessel }: V2SiteFooterProps) {
               variant="ghost"
               size="sm"
               className={cn(
-                "text-muted-foreground hover:text-foreground h-auto px-0 py-0 font-normal hover:bg-transparent",
+                "h-auto px-0 py-0 font-normal hover:bg-transparent",
+                inactiveLinkClass,
               )}
               onClick={() => setReturnToProOpen(true)}
             >
@@ -70,9 +82,10 @@ export function V2SiteFooter({ vessel }: V2SiteFooterProps) {
               <Link
                 href="/pro/settings"
                 className={cn(
-                  footerLinkClass,
-                  isActive(pathname, "/pro/settings", false) &&
-                    "text-foreground font-medium",
+                  "transition-colors",
+                  isActive(pathname, "/pro/settings", false)
+                    ? activeLinkClass
+                    : inactiveLinkClass,
                 )}
               >
                 設定
@@ -82,8 +95,8 @@ export function V2SiteFooter({ vessel }: V2SiteFooterProps) {
                 triggerVariant="ghost"
                 triggerSize="sm"
                 triggerClassName={cn(
-                  footerLinkClass,
                   "h-auto px-0 py-0 font-normal hover:bg-transparent",
+                  inactiveLinkClass,
                 )}
               />
             </>

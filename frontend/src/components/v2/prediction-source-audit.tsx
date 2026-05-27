@@ -5,6 +5,7 @@ import {
   getStrategyNameLabel,
   isCanonicalRealtimeStrategy,
 } from "@/constants/prediction-source-labels";
+import { getPredictionDecisionLabel } from "@/constants/prediction-decision-labels";
 import { formatYen } from "@/lib/format-utils";
 import type { LatestPredictionResponse } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -58,6 +59,11 @@ export function PredictionSourceAudit({
       data-vessel={vessel}
     >
       <div className="flex flex-wrap items-center gap-2">
+        <Badge
+          variant={prediction.decision === "BET" ? "default" : "secondary"}
+        >
+          {getPredictionDecisionLabel(prediction.decision)}
+        </Badge>
         <Badge
           variant="outline"
           className={cn("font-medium", VESSEL_ACCENT_BADGE[vessel])}

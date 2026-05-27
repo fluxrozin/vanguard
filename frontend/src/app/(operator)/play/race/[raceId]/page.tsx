@@ -5,8 +5,7 @@ import { useRouter } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { PlayRaceStanceField } from "@/components/v2/play-race-stance-field";
-import { PredictionTimelinePanel } from "@/components/v2/prediction-timeline-panel";
-import { V2PredictionResult } from "@/components/v2/v2-prediction-result";
+import { V2PredictionResultPanel } from "@/components/v2/v2-prediction-result-panel";
 import { V2RaceDetailLayout } from "@/components/v2/v2-race-detail-layout";
 import { V2RaceStickyHeader } from "@/components/v2/v2-race-sticky-header";
 import { Button } from "@/components/ui/button";
@@ -186,42 +185,30 @@ function V2PlayRaceDetailContent() {
       }
       predictionPanel={
         <>
-          {!snapshotsLoading && (
-            <PredictionTimelinePanel
-              items={predictionSnapshots}
-              selectedVersion={predictionVersionFromUrl}
-              onSelect={selectPredictionVersion}
-              disabled={predicting}
-              deleting={snapshotsDeleting}
-              deleteError={snapshotsDeleteError}
-              onDeleteSelected={deleteSelectedSnapshot}
-              onDeleteAll={deleteAllSnapshots}
-            />
-          )}
-
-          {prediction && (
-            <div
-              className={
-                predictionQueryLoading
-                  ? "pointer-events-none opacity-60 transition-opacity"
-                  : undefined
-              }
-              aria-busy={predictionQueryLoading}
-            >
-              <V2PredictionResult
-                prediction={prediction}
-                playPurchase={
-                  showPurchasePanel && playSessionId
-                    ? {
-                        playSessionId,
-                        remainingJpy: remaining,
-                        onResolved: handlePurchaseResolved,
-                      }
-                    : undefined
-                }
-              />
-            </div>
-          )}
+          <V2PredictionResultPanel
+            snapshotsLoading={snapshotsLoading}
+            timeline={{
+              items: predictionSnapshots,
+              selectedVersion: predictionVersionFromUrl,
+              onSelect: selectPredictionVersion,
+              disabled: predicting,
+              deleting: snapshotsDeleting,
+              deleteError: snapshotsDeleteError,
+              onDeleteSelected: deleteSelectedSnapshot,
+              onDeleteAll: deleteAllSnapshots,
+            }}
+            prediction={prediction}
+            predictionQueryLoading={predictionQueryLoading}
+            playPurchase={
+              showPurchasePanel && playSessionId
+                ? {
+                    playSessionId,
+                    remainingJpy: remaining,
+                    onResolved: handlePurchaseResolved,
+                  }
+                : undefined
+            }
+          />
 
           {raceDecision?.status === "committed" && (
             <div className="rounded-md border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900">
