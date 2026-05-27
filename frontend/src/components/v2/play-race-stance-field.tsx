@@ -1,6 +1,9 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@/components/ui/segmented-control";
 import {
   PLAY_RACE_STANCE_UI_CHOICES,
   type PlayRaceStanceUiKey,
@@ -40,42 +43,52 @@ export function PlayRaceStanceField({
   disabled = false,
   remainingJpy,
 }: PlayRaceStanceFieldProps) {
+  const selectedLabel =
+    PLAY_RACE_STANCE_UI_CHOICES.find((choice) => choice.value === value)
+      ?.label ?? "通常";
+
   return (
     <div className="space-y-2" data-testid="play-race-stance-field">
-      <p className="text-xs font-medium">買い方</p>
-      <div className="flex w-full gap-2">
+      <div className="flex items-baseline gap-2 text-xs">
+        <span className="font-medium">買い方</span>
+        <span className="text-foreground font-semibold">{selectedLabel}</span>
+      </div>
+      <SegmentedControl
+        type="single"
+        value={value}
+        onValueChange={(next) => {
+          if (!next) {
+            return;
+          }
+          onChange(next as PlayRaceStanceUiKey);
+        }}
+        disabled={disabled}
+      >
         {PLAY_RACE_STANCE_UI_CHOICES.map((choice) => {
-          const isSelected = value === choice.value;
           const budgetLabel = formatStanceBudget(
             resolvePlayStanceBudgetCap(choice.value, remainingJpy),
           );
           return (
-            <Button
+            <SegmentedControlItem
               key={choice.value}
-              type="button"
-              variant={isSelected ? "default" : "outline"}
-              size="sm"
-              disabled={disabled}
-              className="h-auto min-h-8 min-w-0 flex-1 flex-col gap-0.5 py-1"
-              onClick={() => onChange(choice.value)}
+              value={choice.value}
+              aria-label={choice.label}
             >
               <span>{choice.label}</span>
               {budgetLabel && (
                 <span
                   className={cn(
-                    "text-[10px] font-normal tabular-nums",
-                    isSelected
-                      ? "text-primary-foreground/80"
-                      : "text-muted-foreground",
+                    "text-muted-foreground/60 text-[10px] font-normal tabular-nums",
+                    "group-data-[state=on]:text-primary-foreground/80",
                   )}
                 >
                   上限 {budgetLabel}
                 </span>
               )}
-            </Button>
+            </SegmentedControlItem>
           );
         })}
-      </div>
+      </SegmentedControl>
     </div>
   );
 }

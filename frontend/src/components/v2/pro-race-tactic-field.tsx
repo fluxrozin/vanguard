@@ -1,11 +1,31 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@/components/ui/segmented-control";
 import {
   PRO_RACE_TACTIC_UI_CHOICES,
   type ProRaceTacticUiKey,
 } from "@/constants/pro-race-tactic";
 import { cn } from "@/lib/utils";
+
+const PRO_RACE_TACTIC_SEGMENT_VALUE = {
+  standard: "standard",
+} as const;
+
+function toProRaceTacticSegmentValue(value: ProRaceTacticUiKey | null): string {
+  return value ?? PRO_RACE_TACTIC_SEGMENT_VALUE.standard;
+}
+
+function fromProRaceTacticSegmentValue(
+  value: string,
+): ProRaceTacticUiKey | null {
+  if (value === PRO_RACE_TACTIC_SEGMENT_VALUE.standard) {
+    return null;
+  }
+  return value as ProRaceTacticUiKey;
+}
 
 export type ProRaceTacticBudgetCaps = Partial<
   Record<ProRaceTacticUiKey | "standard", number>
@@ -42,42 +62,53 @@ export function ProRaceTacticField({
   disabled = false,
   tacticBudgetCaps = null,
 }: ProRaceTacticFieldProps) {
+  const selectedLabel =
+    PRO_RACE_TACTIC_UI_CHOICES.find((choice) => choice.value === value)
+      ?.label ?? "標準";
+
   return (
     <div className="space-y-2" data-testid="pro-race-tactic-field">
-      <p className="text-xs font-medium">戦術</p>
-      <div className="flex w-full gap-2">
+      <div className="flex items-baseline gap-2 text-xs">
+        <span className="font-medium">戦術</span>
+        <span className="text-foreground font-semibold">{selectedLabel}</span>
+      </div>
+      <SegmentedControl
+        type="single"
+        value={toProRaceTacticSegmentValue(value)}
+        onValueChange={(next) => {
+          if (!next) {
+            return;
+          }
+          onChange(fromProRaceTacticSegmentValue(next));
+        }}
+        disabled={disabled}
+      >
         {PRO_RACE_TACTIC_UI_CHOICES.map((choice) => {
-          const selected = value === choice.value;
+          const segmentValue = toProRaceTacticSegmentValue(choice.value);
           const budgetLabel = formatTacticBudget(
             resolveTacticBudgetCap(choice.value, tacticBudgetCaps),
           );
           return (
-            <Button
-              key={choice.label}
-              type="button"
-              variant={selected ? "default" : "outline"}
-              size="sm"
-              disabled={disabled}
-              className="h-auto min-h-8 min-w-0 flex-1 flex-col gap-0.5 py-1"
-              onClick={() => onChange(choice.value)}
+            <SegmentedControlItem
+              key={segmentValue}
+              value={segmentValue}
+              aria-label={choice.label}
             >
               <span>{choice.label}</span>
               {budgetLabel && (
                 <span
                   className={cn(
-                    "text-[10px] font-normal tabular-nums",
-                    selected
-                      ? "text-primary-foreground/80"
-                      : "text-muted-foreground",
+                    "text-muted-foreground/60 text-[10px] font-normal tabular-nums",
+                    "group-data-[state=on]:text-primary-foreground/80",
                   )}
                 >
                   上限 {budgetLabel}
                 </span>
               )}
-            </Button>
+            </SegmentedControlItem>
           );
         })}
-      </div>
+      </SegmentedControl>
     </div>
   );
 }

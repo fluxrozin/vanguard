@@ -120,7 +120,7 @@ function V2PlayRaceDetailContent() {
     reloadPredictionSnapshots();
   }, [reloadSession, reloadPredictionSnapshots]);
 
-  if (loading || sessionLoading) {
+  if (loading) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-8 w-48" />
@@ -130,7 +130,7 @@ function V2PlayRaceDetailContent() {
     );
   }
 
-  if (remaining != null && remaining <= 0) {
+  if (!sessionLoading && remaining != null && remaining <= 0) {
     const racesHref =
       backDate && backCourse
         ? `/play/races?date=${encodeURIComponent(backDate)}&course=${encodeURIComponent(backCourse)}`

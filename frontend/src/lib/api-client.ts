@@ -27,6 +27,7 @@ import type {
   ProAdoptedPredictionResponse,
   RaceOperationalStatusItem,
 } from "./types";
+import { fetchWithReadCache, invalidateReadCache } from "./api-read-cache";
 
 const API_BASE =
   process.env.NODE_ENV === "production"
@@ -140,16 +141,22 @@ async function putJson<TRequest, TResponse>(
 }
 
 export function fetchRaceDates(): Promise<RaceDate[]> {
-  return fetchJson<RaceDate[]>("/races/dates");
+  return fetchWithReadCache(
+    "races:dates",
+    () => fetchJson<RaceDate[]>("/races/dates"),
+    { ttlMs: 120_000 },
+  );
 }
 
 export function fetchRacesByDate(
   date: string,
   init?: RequestInit,
 ): Promise<RaceSummary[]> {
-  return fetchJson<RaceSummary[]>(
-    `/races?date=${encodeURIComponent(date)}`,
-    init,
+  return fetchWithReadCache(
+    `races:date:${date}`,
+    () =>
+      fetchJson<RaceSummary[]>(`/races?date=${encodeURIComponent(date)}`, init),
+    { ttlMs: 120_000 },
   );
 }
 
@@ -178,6 +185,7 @@ export function putProAdoptedPrediction(
   raceId: string,
   predictionVersion: string,
 ): Promise<ProAdoptedPredictionResponse> {
+  invalidateRacePredictionCaches(raceId);
   return fetchJson<ProAdoptedPredictionResponse>(
     `/races/${raceId}/prediction/adopted`,
     {
@@ -192,10 +200,31 @@ export function putProAdoptedPrediction(
 }
 
 export function fetchRaceDetail(raceId: string): Promise<RaceDetail> {
-  return fetchJson<RaceDetail>(`/races/${raceId}`);
+  return fetchWithReadCache(
+    `race:${raceId}`,
+    () => fetchJson<RaceDetail>(`/races/${raceId}`),
+    { ttlMs: 60_000 },
+  );
+}
+
+export function invalidateRaceDetailCache(raceId: string): void {
+  invalidateReadCache(`race:${raceId}`);
+}
+
+export function invalidateRacePredictionCaches(
+  raceId: string,
+  options?: { playSessionId?: string },
+): void {
+  invalidateReadCache(`snapshots:pro:${raceId}`);
+  invalidateReadCache(`prediction:pro:${raceId}:`);
+  if (options?.playSessionId) {
+    invalidateReadCache(`snapshots:play:${options.playSessionId}:${raceId}`);
+    invalidateReadCache(`prediction:play:${options.playSessionId}:${raceId}:`);
+  }
 }
 
 export function refreshRaceData(raceId: string): Promise<RefreshRaceResponse> {
+  invalidateRaceDetailCache(raceId);
   return postJson<Record<string, never>, RefreshRaceResponse>(
     `/races/${raceId}/refresh`,
     {},
@@ -218,6 +247,10 @@ export function predictRace(
     single_race_preset: req.single_race_preset ?? null,
     idempotency_key: req.idempotency_key ?? null,
   };
+  invalidateRaceDetailCache(raceId);
+  invalidateRacePredictionCaches(raceId, {
+    playSessionId: normalizedReq.play_session_id ?? undefined,
+  });
   return postJson<PredictRaceRequest, PredictRaceAccepted>(
     `/races/${raceId}/predict`,
     normalizedReq,
@@ -231,8 +264,11 @@ export function fetchJobStatus(jobId: string): Promise<JobStatusResponse> {
 export function fetchLatestPrediction(
   raceId: string,
 ): Promise<LatestPredictionResponse> {
-  return fetchJson<LatestPredictionResponse>(
-    `/races/${raceId}/prediction/latest`,
+  return fetchWithReadCache(
+    `prediction:pro:${raceId}:latest`,
+    () =>
+      fetchJson<LatestPredictionResponse>(`/races/${raceId}/prediction/latest`),
+    { ttlMs: 30_000 },
   );
 }
 
@@ -240,16 +276,26 @@ export function fetchPredictionByVersion(
   raceId: string,
   predictionVersion: string,
 ): Promise<LatestPredictionResponse> {
-  return fetchJson<LatestPredictionResponse>(
-    `/races/${raceId}/prediction/${encodeURIComponent(predictionVersion)}`,
+  return fetchWithReadCache(
+    `prediction:pro:${raceId}:${predictionVersion}`,
+    () =>
+      fetchJson<LatestPredictionResponse>(
+        `/races/${raceId}/prediction/${encodeURIComponent(predictionVersion)}`,
+      ),
+    { ttlMs: 30_000 },
   );
 }
 
 export function fetchPredictionSnapshots(
   raceId: string,
 ): Promise<PredictionSnapshotListItem[]> {
-  return fetchJson<PredictionSnapshotListItem[]>(
-    `/races/${raceId}/prediction/snapshots`,
+  return fetchWithReadCache(
+    `snapshots:pro:${raceId}`,
+    () =>
+      fetchJson<PredictionSnapshotListItem[]>(
+        `/races/${raceId}/prediction/snapshots`,
+      ),
+    { ttlMs: 30_000 },
   );
 }
 
@@ -257,6 +303,7 @@ export function deletePredictionSnapshot(
   raceId: string,
   predictionVersion: string,
 ): Promise<PredictionSnapshotDeleteResponse> {
+  invalidateRacePredictionCaches(raceId);
   return postJson<Record<string, never>, PredictionSnapshotDeleteResponse>(
     `/races/${raceId}/prediction/${encodeURIComponent(predictionVersion)}/delete`,
     {},
@@ -266,6 +313,7 @@ export function deletePredictionSnapshot(
 export function deleteAllPredictionSnapshots(
   raceId: string,
 ): Promise<PredictionSnapshotDeleteResponse> {
+  invalidateRacePredictionCaches(raceId);
   return postJson<Record<string, never>, PredictionSnapshotDeleteResponse>(
     `/races/${raceId}/prediction/snapshots/delete`,
     {},
@@ -276,8 +324,13 @@ export function fetchPlayPredictionSnapshots(
   sessionId: string,
   raceId: string,
 ): Promise<PredictionSnapshotListItem[]> {
-  return fetchJson<PredictionSnapshotListItem[]>(
-    `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/snapshots`,
+  return fetchWithReadCache(
+    `snapshots:play:${sessionId}:${raceId}`,
+    () =>
+      fetchJson<PredictionSnapshotListItem[]>(
+        `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/snapshots`,
+      ),
+    { ttlMs: 30_000 },
   );
 }
 
@@ -285,8 +338,13 @@ export function fetchLatestPlayPrediction(
   sessionId: string,
   raceId: string,
 ): Promise<LatestPredictionResponse> {
-  return fetchJson<LatestPredictionResponse>(
-    `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/latest`,
+  return fetchWithReadCache(
+    `prediction:play:${sessionId}:${raceId}:latest`,
+    () =>
+      fetchJson<LatestPredictionResponse>(
+        `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/latest`,
+      ),
+    { ttlMs: 30_000 },
   );
 }
 
@@ -295,8 +353,13 @@ export function fetchPlayPredictionByVersion(
   raceId: string,
   predictionVersion: string,
 ): Promise<LatestPredictionResponse> {
-  return fetchJson<LatestPredictionResponse>(
-    `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/${encodeURIComponent(predictionVersion)}`,
+  return fetchWithReadCache(
+    `prediction:play:${sessionId}:${raceId}:${predictionVersion}`,
+    () =>
+      fetchJson<LatestPredictionResponse>(
+        `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/${encodeURIComponent(predictionVersion)}`,
+      ),
+    { ttlMs: 30_000 },
   );
 }
 
@@ -305,6 +368,7 @@ export function deletePlayPredictionSnapshot(
   raceId: string,
   predictionVersion: string,
 ): Promise<PredictionSnapshotDeleteResponse> {
+  invalidateRacePredictionCaches(raceId, { playSessionId: sessionId });
   return postJson<Record<string, never>, PredictionSnapshotDeleteResponse>(
     `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/${encodeURIComponent(predictionVersion)}/delete`,
     {},
@@ -315,6 +379,7 @@ export function deleteAllPlayPredictionSnapshots(
   sessionId: string,
   raceId: string,
 ): Promise<PredictionSnapshotDeleteResponse> {
+  invalidateRacePredictionCaches(raceId, { playSessionId: sessionId });
   return postJson<Record<string, never>, PredictionSnapshotDeleteResponse>(
     `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/snapshots/delete`,
     {},
@@ -473,15 +538,25 @@ export function startPlaySession(
 export function fetchPlaySession(
   sessionId: string,
 ): Promise<PlaySessionRecord> {
-  return fetchJson<PlaySessionRecord>(
-    `/play/sessions/${encodeURIComponent(sessionId)}`,
+  return fetchWithReadCache(
+    `play-session:${sessionId}`,
+    () =>
+      fetchJson<PlaySessionRecord>(
+        `/play/sessions/${encodeURIComponent(sessionId)}`,
+      ),
+    { ttlMs: 15_000 },
   );
+}
+
+export function invalidatePlaySessionCache(sessionId: string): void {
+  invalidateReadCache(`play-session:${sessionId}`);
 }
 
 export function commitPlayPurchase(
   sessionId: string,
   body: PlayRaceDecisionRequest,
 ): Promise<PlaySessionRecord> {
+  invalidatePlaySessionCache(sessionId);
   return postJson<PlayRaceDecisionRequest, PlaySessionRecord>(
     `/play/sessions/${encodeURIComponent(sessionId)}/purchase`,
     body,
@@ -492,6 +567,7 @@ export function passPlayRace(
   sessionId: string,
   body: PlayRaceDecisionRequest,
 ): Promise<PlaySessionRecord> {
+  invalidatePlaySessionCache(sessionId);
   return postJson<PlayRaceDecisionRequest, PlaySessionRecord>(
     `/play/sessions/${encodeURIComponent(sessionId)}/pass`,
     body,
@@ -499,7 +575,11 @@ export function passPlayRace(
 }
 
 export function fetchPortfolioBudget(): Promise<PortfolioBudgetSnapshot> {
-  return fetchJson<PortfolioBudgetSnapshot>("/portfolio/budget");
+  return fetchWithReadCache(
+    "portfolio:budget",
+    () => fetchJson<PortfolioBudgetSnapshot>("/portfolio/budget"),
+    { ttlMs: 60_000 },
+  );
 }
 
 export function previewPortfolioMutation(

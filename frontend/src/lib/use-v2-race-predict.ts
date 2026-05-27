@@ -7,6 +7,8 @@ import {
   fetchJobStatus,
   fetchPlaySession,
   fetchRaceDetail,
+  invalidatePlaySessionCache,
+  invalidateRacePredictionCaches,
   predictRace,
   putProAdoptedPrediction,
   refreshRaceData,
@@ -187,9 +189,10 @@ export function useV2RacePredict({
   const snapshotsLoading = snapshotsLoadedKey !== snapshotScopeKey;
 
   const reloadSnapshots = useCallback(() => {
+    invalidateRacePredictionCaches(raceId, { playSessionId });
     setSnapshotsLoadedKey(null);
     setSnapshotsReloadToken((value) => value + 1);
-  }, []);
+  }, [playSessionId, raceId]);
 
   const replaceQueryParams = useCallback(
     (updates: Record<string, string | null>): void => {
@@ -704,8 +707,11 @@ export function usePlaySessionRecord(playSessionId: string | undefined) {
   } | null>(null);
 
   const reload = useCallback(() => {
+    if (playSessionId) {
+      invalidatePlaySessionCache(playSessionId);
+    }
     setReloadToken((value) => value + 1);
-  }, []);
+  }, [playSessionId]);
 
   useEffect(() => {
     if (!playSessionId) {

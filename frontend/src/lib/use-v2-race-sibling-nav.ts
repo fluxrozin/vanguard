@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { fetchRacesByDate } from "@/lib/api-client";
 import { computeNextRaceId } from "@/lib/race-schedule-utils";
@@ -31,7 +31,6 @@ export function useV2RaceSiblingNav({
   raceBasePath,
   raceDate,
 }: UseV2RaceSiblingNavOptions) {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const vessel = vesselFromRaceBasePath(raceBasePath);
@@ -126,10 +125,9 @@ export function useV2RaceSiblingNav({
     if (!changed) return;
 
     const query = p.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, {
-      scroll: false,
-    });
-  }, [effectiveDate, pathname, resolvedCourse, router, searchParams]);
+    const nextUrl = query ? `${pathname}?${query}` : pathname;
+    window.history.replaceState(null, "", nextUrl);
+  }, [effectiveDate, pathname, resolvedCourse, searchParams]);
 
   return {
     prevRace,

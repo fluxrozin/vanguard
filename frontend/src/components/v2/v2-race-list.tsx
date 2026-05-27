@@ -137,6 +137,7 @@ export function V2RaceList({
                   <TableCell colSpan={3} className="p-0">
                     <Link
                       href={raceHref}
+                      prefetch={false}
                       className={cn(
                         "flex w-full items-center transition-colors hover:no-underline",
                         isNextRace
