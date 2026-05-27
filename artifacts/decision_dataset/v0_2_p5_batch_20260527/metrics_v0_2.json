@@ -44,5 +44,6 @@
   "n_races_total": 374,
   "n_races_train": 280,
   "n_races_test": 94,
-  "roc_auc": 0.8161193013185423
+  "roc_auc": 0.8161193013185423,
+  "brier_score": 0.06539134090255165
 }

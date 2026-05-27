@@ -307,8 +307,8 @@
     "C": 0.0
   },
   "no_bet_breakdown": {
-    "ev_insufficient_count": 11,
-    "milp_infeasible_count": 7,
+    "ev_insufficient_count": 10,
+    "milp_infeasible_count": 8,
     "decision_score_below_count": 0,
     "race_type_skip_count": 0,
     "total_no_bet": 18,

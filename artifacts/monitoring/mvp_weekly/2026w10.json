@@ -42,13 +42,13 @@
   "cg1_count_eligible": true,
   "cg1_count_exclusion_reason": "ok",
   "no_bet_breakdown": {
-    "ev_insufficient_count": 2,
+    "ev_insufficient_count": 3,
     "milp_infeasible_count": 6,
     "decision_score_below_count": 0,
     "race_type_skip_count": 0,
-    "total_no_bet": 8,
+    "total_no_bet": 9,
     "total_races": 48,
-    "no_bet_rate": 0.16666666666666666
+    "no_bet_rate": 0.1875
   },
   "triage_breakdown": {
     "engagement_zone_races": 11,

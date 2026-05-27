@@ -85,7 +85,7 @@
 - [x] 層 A オーケストレーション — `scripts/run_doctrine_layer_a_weekly.sh` / `check_doctrine_gate1_forward.py`
 - [x] P4 W0/W1 運用方針（Baseline α=0.0 固定）— [evidence](../../docs/analysis/evidence/doctrine_integration_P4_policy_council_20260525.md)
 - [x] P5 Phase 5.A 準備: v0.2 列計算 + parquet export + LightGBM v0_2 hook — [prep](../../docs/analysis/evidence/doctrine_integration_P5_prep_20260527.md)（本番パイプライン書き出し・全 OOF 学習は deferred）
-- [x] P5 Phase 5.B 補足: OOF 5000 行 v0.1 vs v0.2 log_loss 比較 skeleton — [5.B sample](../../docs/analysis/evidence/doctrine_integration_P5_phase5b_oof_sample_20260527.md)（v0.2 +0.006 悪化・race-meta 未同梱・正式 Brier 比較は未）
+- [x] P5 Phase 5.B 補足: OOF 5000→15000 行 v0.1 vs v0.2 log_loss/Brier 比較 — [5.B sample](../../docs/analysis/evidence/doctrine_integration_P5_phase5b_oof_sample_20260527.md)（v0.2 劣化・race-meta 未同梱・全 OOF batch / FNR は未）
 - [ ] P5 本番着手判定（Plan §5.5 / runbook §5.2、要 P3 Prod GO + 全 OOF batch）
 - [x] P7 着手判定（Plan §5.7 / runbook §7.2、P1 と同一 PR セット）— auto_halt.py + run_weekly_pipeline 配線完了
 - [ ] P8 着手判定（Plan §5.8 / runbook §8.2、要 P3 完了）
@@ -192,7 +192,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] P6: SKIP filter（障害・地方）の効果が 4 週で確認できた — **2026-05-27 部分合議で案 D waiver 可決**（配線確認済み・数値効果は次クォーター forward 待ち；P6 Prod GO は SKIP 週 Shadow まで延期）— [minutes](../../docs/analysis/evidence/doctrine_integration_gate2_p6_council_minutes_20260527.md) / [pack](../../docs/analysis/evidence/doctrine_integration_gate2_p6_council_pack_20260527.md) / [supplement](../../docs/analysis/evidence/doctrine_integration_P6_phase2_shadow_supplement_20260527.md)
 - [ ] P6: 採用ゲート `n_bets ≥ 150` を割っていない
 - [x] P10: 敗因 SHAP / Gate 2 #8 — **2026-05-27 部分合議 案 B 可決**（**部分充足**: counts 3 列のみ Layer1・pace/position マイナス SHAP；one-hot 6 列は Layer1 除外）— [minutes](../../docs/analysis/evidence/doctrine_integration_gate2_p10_council_minutes_20260527.md) / [pack](../../docs/analysis/evidence/doctrine_integration_gate2_p10_council_pack_20260527.md) / [batch](../../docs/analysis/evidence/doctrine_integration_P10_prev_loss_ablation_batch_20260527.md)
-- [x] P12: NO_BET 三発火源内訳が週次レポートで透明化された — **層 B 充足**（2026w06–w14・w19–w21）— [P12 batch](../../docs/analysis/evidence/doctrine_integration_P12_no_bet_breakdown_batch_20260527.md) / [w06–w10 修復](../../docs/analysis/evidence/doctrine_integration_w06_w10_artifacts_remediation_20260527.md) §8
+- [x] P12: NO_BET 三発火源内訳が週次レポートで透明化された — **層 B 充足**（2026w06–w14・w19–w21）— [P12 batch §再実施](../../docs/analysis/evidence/doctrine_integration_P12_no_bet_breakdown_batch_20260527.md) / [w06–w10 修復](../../docs/analysis/evidence/doctrine_integration_w06_w10_artifacts_remediation_20260527.md) §8（2026-05-27 canonical redo）
 - [ ] P4 Firm: Soft 比で ROI 改善 or DD 改善のいずれかを満たす — **層 B gate10 PASS** [firm_bounded](../../docs/analysis/evidence/doctrine_integration_P4_firm_bounded_20260527.md)（Gate 2 候補=bounded TOML；raw/clip は研究証跡；層 A 正式判定待ち）
 
 #### 3.2.2 通過判定結果
@@ -208,7 +208,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 **前提**: P8（暗黙知 Phase A〜D 完了）・P9（race-meta 学習）・P5 Phase 5.A（v0.2 列実装）・P5 Phase 5.B（v0.2 学習）・P11（Pre-Off DecisionInputContract）。
 
 - [x] P5 Phase 5.A 準備: v0.2 列実装 + parquet export — [prep](../../docs/analysis/evidence/doctrine_integration_P5_prep_20260527.md)
-- [x] P5 Phase 5.B 補足: OOF 5000 行 v0.1 vs v0.2 比較 — [5.B sample](../../docs/analysis/evidence/doctrine_integration_P5_phase5b_oof_sample_20260527.md)（log_loss + **Brier 手計算済み**・v0.2 劣化；全 OOF batch / FNR は未）
+- [x] P5 Phase 5.B 補足: OOF 5000→15000 行 v0.1 vs v0.2 比較 — [5.B sample](../../docs/analysis/evidence/doctrine_integration_P5_phase5b_oof_sample_20260527.md)（log_loss + **Brier metrics JSON 記録済**・v0.2 劣化；全 OOF batch / FNR は未）
 
 **通過判定者**: 運用責任者 + モデル責任者 + 思想責任者の三者合議。
 

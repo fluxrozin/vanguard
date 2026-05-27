@@ -1,10 +1,12 @@
 {
   "week_label": "2026w08",
   "variant_label": "primary",
-  "status": "active",
-  "triggered": [],
-  "should_halt": false,
-  "staking_mode_resolved": "fractional_kelly",
-  "prior_bet_count": 0,
-  "prior_weekly_roi": null
+  "status": "halt",
+  "triggered": [
+    "rolling_50_roi_below_0_85"
+  ],
+  "should_halt": true,
+  "staking_mode_resolved": "halt",
+  "prior_bet_count": 131,
+  "prior_weekly_roi": 1.042857142857143
 }

@@ -4,6 +4,8 @@
 
 Plan §4.7 / runbook §0.8.2 に基づき、Gate 3 前の **層 B（過去週 replay / 準備検証）** を P8 / P5 関連ストラタで整理した。本証跡は Gate 正式判定（層 A）の **前提条件** であり、Gate 通過の **代替** ではない。
 
+**2026-05-27 P12 canonical redo**: w06–w14 の `no_bet_breakdown` を canonical `{week}_portfolio_bets.csv` と整合する audit 出力 `race_decision` から再パッチ済 — [P12 batch §再実施](./doctrine_integration_P12_no_bet_breakdown_batch_20260527.md)（w08–w10 no_bet 件数修正）。
+
 **2026-05-27 即時プローブ**（本バッチ）:
 
 | コマンド                                            | 結果                                                      |

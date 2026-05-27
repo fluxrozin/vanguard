@@ -320,12 +320,12 @@
   },
   "no_bet_breakdown": {
     "ev_insufficient_count": 5,
-    "milp_infeasible_count": 10,
+    "milp_infeasible_count": 11,
     "decision_score_below_count": 0,
     "race_type_skip_count": 0,
-    "total_no_bet": 15,
+    "total_no_bet": 16,
     "total_races": 72,
-    "no_bet_rate": 0.20833333333333334
+    "no_bet_rate": 0.2222222222222222
   },
   "triage_breakdown": {
     "engagement_zone_races": 15,

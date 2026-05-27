@@ -203,11 +203,11 @@ uv run task analysis:run-weekly-shadow-batch -- \
 
 ### 残ブロッカー
 
-| 項目                          | 状態                                                                    |
-| ----------------------------- | ----------------------------------------------------------------------- |
-| w08–w10 `no_bet_breakdown`    | 旧 P12 パッチ（t503 run dir）の値を維持。canonical portfolio は更新済   |
-| w08–w10 `run_meta.json` 欠落  | 層 B 規律のため未復旧（gate2 rehearsal フォールバックで回避）           |
-| P13 早期 w06–w08 層 A forward | Gate 1 必須条件外（加速トラック注記）。層 B スキーマ smoke は本件で充足 |
+| 項目                          | 状態                                                                                                                       |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| w08–w10 `no_bet_breakdown`    | **解消** — 2026-05-27 canonical redo（[P12 batch §再実施](./doctrine_integration_P12_no_bet_breakdown_batch_20260527.md)） |
+| w08–w10 `run_meta.json` 欠落  | 層 B 規律のため未復旧（gate2 rehearsal フォールバックで回避）                                                              |
+| P13 早期 w06–w08 層 A forward | Gate 1 必須条件外（加速トラック注記）。層 B スキーマ smoke は本件で充足                                                    |
 
 **完了条件（§5）**: 5 週すべて canonical JSON + portfolio + `doctrine_alignment.available=true` + w06–w07 `no_bet_breakdown.total_races > 0` — **充足**。
 

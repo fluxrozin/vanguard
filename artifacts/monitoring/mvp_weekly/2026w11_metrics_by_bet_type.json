@@ -1,29 +1,32 @@
 {
-  "exacta": {
-    "n_bets": 67,
-    "n_hits": 2,
-    "hit_rate": 0.029850746268656716,
-    "total_bet": 6700,
-    "total_return": 9382,
-    "total_profit": 2682,
-    "roi": 1.4002985074626866
+  "show": {
+    "n_bets": 53,
+    "n_hits": 20,
+    "hit_rate": 0.37735849056603776,
+    "total_bet": 78300,
+    "total_return": 76548,
+    "total_profit": -1752,
+    "roi": 0.977624521072797,
+    "roi_slippage_3pct": 0.948301404853129
   },
-  "trio": {
-    "n_bets": 66,
+  "wide": {
+    "n_bets": 5,
     "n_hits": 1,
-    "hit_rate": 0.015151515151515152,
-    "total_bet": 6600,
-    "total_return": 3089,
-    "total_profit": -3511,
-    "roi": 0.468030303030303
+    "hit_rate": 0.2,
+    "total_bet": 5000,
+    "total_return": 6518,
+    "total_profit": 1518,
+    "roi": 1.3036,
+    "roi_slippage_3pct": 1.2644
   },
   "win": {
-    "n_bets": 3,
-    "n_hits": 1,
-    "hit_rate": 0.3333333333333333,
-    "total_bet": 300,
-    "total_return": 669,
-    "total_profit": 369,
-    "roi": 2.23
+    "n_bets": 15,
+    "n_hits": 2,
+    "hit_rate": 0.13333333333333333,
+    "total_bet": 37500,
+    "total_return": 60867,
+    "total_profit": 23367,
+    "roi": 1.62312,
+    "roi_slippage_3pct": 1.5744266666666666
   }
 }
