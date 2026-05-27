@@ -1,0 +1,38 @@
+{
+  "status": "ok",
+  "model": "lightgbm",
+  "feature_set": "v0_1",
+  "split_mode": "group_race_id",
+  "split_trial": 0,
+  "n_rows": 5000,
+  "n_train": 3802,
+  "n_test": 1198,
+  "accuracy": 0.9173622704507512,
+  "log_loss": 0.22436228752610965,
+  "feature_columns": [
+    "layer1_p_win",
+    "odds_pre_race",
+    "minutes_before_snapshot",
+    "implied_prob_pre_race",
+    "confidence_gap",
+    "expected_value",
+    "n_runners",
+    "log_odds_layer1_over_pre_race_db"
+  ],
+  "feature_importance_gain": {
+    "layer1_p_win": 1085.8312319872452,
+    "odds_pre_race": 2879.9237698106845,
+    "minutes_before_snapshot": 0.0,
+    "implied_prob_pre_race": 2544.5162024043516,
+    "confidence_gap": 954.2974262899226,
+    "expected_value": 811.5016461270538,
+    "n_runners": 445.83305579589467,
+    "log_odds_layer1_over_pre_race_db": 0.0
+  },
+  "n_estimators_actual": 200,
+  "model_output_path": null,
+  "n_races_total": 374,
+  "n_races_train": 280,
+  "n_races_test": 94,
+  "roc_auc": 0.8297182893008319
+}
