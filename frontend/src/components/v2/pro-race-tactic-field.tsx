@@ -45,7 +45,7 @@ export function ProRaceTacticField({
   return (
     <div className="space-y-2" data-testid="pro-race-tactic-field">
       <p className="text-xs font-medium">戦術</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex w-full gap-2">
         {PRO_RACE_TACTIC_UI_CHOICES.map((choice) => {
           const selected = value === choice.value;
           const budgetLabel = formatTacticBudget(
@@ -58,10 +58,7 @@ export function ProRaceTacticField({
               variant={selected ? "default" : "outline"}
               size="sm"
               disabled={disabled}
-              className={cn(
-                "h-auto min-h-8 flex-col gap-0.5 py-1",
-                choice.value === null && "shrink-0",
-              )}
+              className="h-auto min-h-8 min-w-0 flex-1 flex-col gap-0.5 py-1"
               onClick={() => onChange(choice.value)}
             >
               <span>{choice.label}</span>
@@ -81,11 +78,6 @@ export function ProRaceTacticField({
           );
         })}
       </div>
-      {tacticBudgetCaps && (
-        <p className="text-muted-foreground text-[11px]">
-          保守は設定上限の 60% 目安。分散・積極も設定の 1 レース上限を超えない。
-        </p>
-      )}
     </div>
   );
 }

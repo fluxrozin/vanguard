@@ -167,7 +167,7 @@ function PredictionEvaluationPanel({
           <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
             <span>
               投資計{" "}
-              <span className="font-mono font-semibold tabular-nums">
+              <span className="font-numeric font-semibold tabular-nums">
                 {formatYen(evaluation.total_stake_jpy)}
               </span>
             </span>
@@ -175,7 +175,7 @@ function PredictionEvaluationPanel({
               損益{" "}
               <span
                 className={cn(
-                  "font-mono font-semibold tabular-nums",
+                  "font-numeric font-semibold tabular-nums",
                   evaluation.total_profit_jpy >= 0
                     ? "text-emerald-700 dark:text-emerald-400"
                     : "text-rose-700 dark:text-rose-400",
@@ -187,7 +187,7 @@ function PredictionEvaluationPanel({
             </span>
             <span>
               回収率{" "}
-              <span className="font-mono font-semibold tabular-nums">
+              <span className="font-numeric font-semibold tabular-nums">
                 {(evaluation.recovery_rate * 100).toFixed(1)}%
               </span>
             </span>
@@ -202,7 +202,7 @@ function PredictionEvaluationPanel({
           ) : null}
           {evaluation.tickets.some((t) => t.is_hit) ? (
             <>
-              <div className="space-y-2 font-mono">
+              <div className="font-numeric space-y-2">
                 {[...evaluation.tickets]
                   .filter((row) => row.is_hit)
                   .sort((a, b) => a.ticket_index - b.ticket_index)
@@ -244,7 +244,7 @@ function PredictionEvaluationPanel({
                 <span className="text-muted-foreground text-xs font-medium">
                   合計払戻金額（的中馬券の合計）
                 </span>
-                <span className="text-foreground font-mono text-sm font-semibold tabular-nums">
+                <span className="text-foreground font-numeric text-sm font-semibold tabular-nums">
                   {formatYen(evaluation.total_return_jpy)}
                 </span>
               </div>
@@ -506,7 +506,7 @@ function SingleRaceAppliedOptionsPanel({
             className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5"
           >
             <span className="text-muted-foreground">{row.label}</span>
-            <span className="font-mono font-medium tabular-nums">
+            <span className="font-numeric font-medium tabular-nums">
               {row.value}
             </span>
           </div>
@@ -671,7 +671,7 @@ function RealtimeMlDiagnosticsNotice({
         </p>
       ) : null}
       {diagnostics.failure_code ? (
-        <p className="mt-2 font-mono text-xs opacity-80">
+        <p className="font-numeric mt-2 text-xs opacity-80">
           コード: {diagnostics.failure_code}
           {diagnostics.failure_detail_code
             ? ` / ${diagnostics.failure_detail_code}`

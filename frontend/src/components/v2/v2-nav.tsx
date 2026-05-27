@@ -14,36 +14,43 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { PlayModeStartDialog } from "@/components/v2/play-mode-start-dialog";
 import { declareProSession, readV2Session } from "@/lib/v2-session";
-import { v2ModeLabel } from "@/lib/v2-mode-labels";
 import { useV2Session } from "@/lib/use-v2-session";
-import { returnToProHome } from "@/lib/v2-route-guards";
+import { returnToProHome, V2_PLAY_HOME_PATH } from "@/lib/v2-route-guards";
+import { getV2RaceListPath } from "@/lib/v2-race-list-href";
 import { cn } from "@/lib/utils";
 
-const PRO_SUB_ITEMS = [
-  { href: "/v2/pro", label: "ホーム", exact: true },
-  { href: "/v2/pro/races", label: "レース一覧", exact: false },
-  { href: "/v2/pro/settings", label: "設定", exact: false },
-] as const;
+type Vessel = "pro" | "play";
 
-const PLAY_SUB_ITEMS = [
-  { href: "/v2/play", label: "残額", exact: true },
-  { href: "/v2/play/races", label: "レース選択", exact: false },
-] as const;
-
-function isActive(pathname: string, href: string, exact: boolean): boolean {
-  return exact
-    ? pathname === href
-    : pathname === href || pathname.startsWith(`${href}/`);
+interface V2NavProps {
+  /** 親 page から明示指定する場合に使用する。省略時は pathname から自動判定する。 */
+  vessel?: Vessel;
+  /** レース一覧リンクの上書き（出馬表から date/course を引き継ぐ） */
+  racesHref?: string;
 }
 
-export function V2Nav() {
+function isActive(pathname: string, href: string, exact: boolean): boolean {
+  const baseHref = href.split("?")[0] ?? href;
+  return exact
+    ? pathname === baseHref
+    : pathname === baseHref || pathname.startsWith(`${baseHref}/`);
+}
+
+export function V2Nav({ vessel, racesHref }: V2NavProps = {}) {
   const pathname = usePathname();
   const router = useRouter();
   const session = useV2Session();
   const [returnToProOpen, setReturnToProOpen] = useState(false);
 
-  const inPlay = session?.vessel === "play" && pathname.startsWith("/v2/play");
+  // 親から明示指定がない場合は pathname / session から推定する
+  const resolvedVessel: Vessel =
+    vessel ??
+    (pathname.startsWith("/v2/play") ||
+    (session?.vessel === "play" && pathname.startsWith("/v2/play"))
+      ? "play"
+      : "pro");
+  const inPlay = resolvedVessel === "play";
 
   const handleProNavClick = useCallback((event: React.MouseEvent) => {
     const current = readV2Session();
@@ -62,66 +69,98 @@ export function V2Nav() {
     returnToProHome(router);
   }, [router]);
 
+  const inactiveLinkClass = inPlay
+    ? "text-neutral-900/70 hover:text-neutral-900"
+    : "text-white/70 hover:text-white";
+  const activeLinkClass = inPlay
+    ? "text-neutral-900 font-semibold"
+    : "text-white font-semibold";
+
+  const proRacesHref = racesHref ?? getV2RaceListPath("pro");
+  const playRacesHref = racesHref ?? V2_PLAY_HOME_PATH;
+
+  const proItems = [
+    { href: "/v2/pro", label: "ホーム", exact: true as const },
+    { href: proRacesHref, label: "レース一覧", exact: false as const },
+    { href: "/v2/pro/settings", label: "設定", exact: false as const },
+  ];
+
+  const playItems = [
+    { href: playRacesHref, label: "レース選択", exact: false as const },
+  ];
+
   return (
     <>
-      <nav className="flex flex-wrap items-center gap-3 text-sm">
-        {inPlay ? (
-          <>
-            {PLAY_SUB_ITEMS.map((item) => (
+      <nav
+        aria-label="v2 サブナビゲーション"
+        className="flex flex-wrap items-center gap-3 text-sm"
+      >
+        {inPlay
+          ? playItems.map((item) => (
               <Link
-                key={item.href}
+                key={item.label}
                 href={item.href}
                 className={cn(
                   "transition-colors",
                   isActive(pathname, item.href, item.exact)
-                    ? "text-primary font-medium"
-                    : "text-muted-foreground hover:text-foreground",
+                    ? activeLinkClass
+                    : inactiveLinkClass,
+                )}
+              >
+                {item.label}
+              </Link>
+            ))
+          : proItems.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                onClick={
+                  item.href.startsWith("/v2/pro")
+                    ? handleProNavClick
+                    : undefined
+                }
+                className={cn(
+                  "transition-colors",
+                  isActive(pathname, item.href, item.exact)
+                    ? activeLinkClass
+                    : inactiveLinkClass,
                 )}
               >
                 {item.label}
               </Link>
             ))}
+
+        <div className="ml-auto flex flex-wrap items-center gap-3">
+          {inPlay ? (
             <Button
               type="button"
               variant="ghost"
               size="sm"
-              className="text-muted-foreground hover:text-foreground h-auto px-0 py-0 text-sm font-normal"
+              className={cn(
+                "h-auto px-0 py-0 text-sm font-normal hover:bg-transparent",
+                inactiveLinkClass,
+              )}
               onClick={() => setReturnToProOpen(true)}
             >
-              本格に戻る
+              本格運用モードに戻る
             </Button>
-          </>
-        ) : (
-          PRO_SUB_ITEMS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={handleProNavClick}
-              className={cn(
-                "transition-colors",
-                isActive(pathname, item.href, item.exact)
-                  ? "text-primary font-medium"
-                  : "text-muted-foreground hover:text-foreground",
+          ) : (
+            <PlayModeStartDialog
+              triggerLabel="遊びモード"
+              triggerVariant="ghost"
+              triggerSize="sm"
+              triggerClassName={cn(
+                "h-auto px-0 py-0 text-sm font-normal hover:bg-transparent",
+                inactiveLinkClass,
               )}
-            >
-              {item.label}
-            </Link>
-          ))
-        )}
+            />
+          )}
 
-        <Link
-          href="/"
-          className="text-muted-foreground hover:text-foreground ml-auto transition-colors"
-        >
-          従来 UI
-        </Link>
+          <Link href="/" className={cn("transition-colors", inactiveLinkClass)}>
+            従来 UI
+          </Link>
+        </div>
       </nav>
-
-      {session?.vessel === "play" && (
-        <p className="text-muted-foreground text-xs">
-          現在: {v2ModeLabel(session.vessel)}
-        </p>
-      )}
 
       <AlertDialog open={returnToProOpen} onOpenChange={setReturnToProOpen}>
         <AlertDialogContent>

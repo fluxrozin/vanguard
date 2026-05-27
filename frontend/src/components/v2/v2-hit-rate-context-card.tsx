@@ -31,7 +31,7 @@ export function V2HitRateContextCard({
   className,
 }: V2HitRateContextCardProps) {
   return (
-    <Card className={cn(className)}>
+    <Card variant="edge" className={cn(className)}>
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2">
           的中率コンテキスト

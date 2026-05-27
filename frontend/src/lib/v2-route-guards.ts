@@ -2,11 +2,14 @@ import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.
 
 import { declareProSession, readV2Session } from "@/lib/v2-session";
 
+/** 遊びモードの既定着地（残額専用ハブは廃止しレース選択へ統合） */
+export const V2_PLAY_HOME_PATH = "/v2/play/races";
+
 /** PRO 画面: 遊びセッション中なら PLAY へ。未宣言なら PRO を暗黙宣言する。 */
 export function syncProSessionForRoute(router: AppRouterInstance): void {
   const session = readV2Session();
   if (session?.vessel === "play") {
-    router.replace("/v2/play");
+    router.replace(V2_PLAY_HOME_PATH);
     return;
   }
   if (!session || session.vessel !== "pro") {
@@ -28,7 +31,7 @@ export function redirectUnlessPlaySession(router: AppRouterInstance): boolean {
 export function redirectV2Root(router: AppRouterInstance): void {
   const session = readV2Session();
   if (session?.vessel === "play" && session.playSessionId) {
-    router.replace("/v2/play");
+    router.replace(V2_PLAY_HOME_PATH);
     return;
   }
   if (!session || session.vessel !== "pro") {

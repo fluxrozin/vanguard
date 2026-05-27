@@ -44,8 +44,10 @@ from vanguard.models.prediction import (
     ALL_BET_TYPES,
     ApiErrorDetail,
     BetType,
+    EntryMarkKind,
     JobStatusResponse,
     LatestPredictionResponse,
+    MarkBasis,
     NoBetReasonCode,
     NoBetStatus,
     PredictionDecision,
@@ -2008,7 +2010,51 @@ def _payload_to_latest_response(payload: PredictionResultPayload) -> LatestPredi
         play_session_id=payload.play_session_id,
         pro_race_tactic=payload.pro_race_tactic,
         play_race_stance=payload.play_race_stance,
+        entry_marks=payload.entry_marks,
+        mark_basis=payload.mark_basis,
     )
+
+
+def _max_win_eri_by_horse(candidates: list[PredictionTicket]) -> dict[int, float]:
+    """単勝候補の馬番ごとに max(expected_return_index) を返す."""
+    win_eri_by_horse: dict[int, float] = {}
+    for ticket in candidates:
+        if ticket.bet_type != "win":
+            continue
+        horse_number = ticket.horse_number
+        eri = ticket.expected_return_index
+        current = win_eri_by_horse.get(horse_number)
+        if current is None or eri > current:
+            win_eri_by_horse[horse_number] = eri
+    return win_eri_by_horse
+
+
+def _build_entry_marks_from_candidates(
+    *,
+    executable_candidates: list[PredictionTicket],
+    reference_candidates: list[PredictionTicket],
+) -> dict[int, EntryMarkKind]:
+    """予算執行前 EV 印を executable/reference 候補から導出する (§9.10.3)."""
+    executable_win_eri = _max_win_eri_by_horse(executable_candidates)
+    if not executable_win_eri:
+        honmei_horse: int | None = None
+    else:
+        honmei_horse = min(
+            horse_number for horse_number, eri in executable_win_eri.items() if eri == max(executable_win_eri.values())
+        )
+
+    entry_marks: dict[int, EntryMarkKind] = {}
+    for horse_number in executable_win_eri:
+        if horse_number == honmei_horse:
+            entry_marks[horse_number] = "honmei"
+        else:
+            entry_marks[horse_number] = "aite"
+
+    reference_win_horses = {ticket.horse_number for ticket in reference_candidates if ticket.bet_type == "win"}
+    for horse_number in sorted(reference_win_horses - set(executable_win_eri)):
+        entry_marks[horse_number] = "sankou"
+
+    return entry_marks
 
 
 def start_prediction_job(
@@ -2473,6 +2519,11 @@ def _build_prediction_payload_from_resolved_candidates(
         race_id=detail.race_id,
     )
     reference_candidates = [x for x in candidate_tickets if x.expected_return_index < ev_thresholds[x.bet_type]]
+    entry_marks = _build_entry_marks_from_candidates(
+        executable_candidates=executable_candidates,
+        reference_candidates=reference_candidates,
+    )
+    mark_basis: MarkBasis = "pre_budget_ev_win"
     total_bet = sum(x.recommended_bet_unit for x in tickets)
 
     if tickets:
@@ -2564,6 +2615,8 @@ def _build_prediction_payload_from_resolved_candidates(
         bet_recommendation_stars=bet_rating.stars,
         single_race_preset=single_race_preset_for_response,
         single_race_applied_options=single_race_applied_options,
+        entry_marks=entry_marks,
+        mark_basis=mark_basis,
     )
 
 
@@ -2709,6 +2762,11 @@ def _build_prediction_payload_odds_approximation_fallback(
         race_id=detail.race_id,
     )
     reference_candidates = [x for x in all_candidates if x.expected_return_index < ev_thresholds[x.bet_type]]
+    entry_marks = _build_entry_marks_from_candidates(
+        executable_candidates=executable_candidates,
+        reference_candidates=reference_candidates,
+    )
+    mark_basis: MarkBasis = "pre_budget_ev_win"
 
     total_bet = sum(x.recommended_bet_unit for x in tickets)
     decision: PredictionDecision
@@ -2804,6 +2862,8 @@ def _build_prediction_payload_odds_approximation_fallback(
         bet_recommendation_stars=bet_rating.stars,
         single_race_preset=single_race_preset_for_response,
         single_race_applied_options=single_race_applied_options,
+        entry_marks=entry_marks,
+        mark_basis=mark_basis,
     )
 
 

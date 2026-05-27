@@ -17,6 +17,11 @@ export type PatInstructionLine = {
 
 type BetType = LatestPredictionResponse["tickets"][number]["bet_type"];
 
+/** 1点のみのときは「100円」、複数点のときは「各100円」 */
+function formatPatAmountText(unit: number, purchaseCount: number): string {
+  return purchaseCount > 1 ? `各${unit}円` : `${unit}円`;
+}
+
 const PAT_BET_TYPE_ORDER: Record<BetType, number> = {
   win: 0,
   show: 1,
@@ -105,7 +110,10 @@ function buildExactaFirstFlowLines(
         label: isSecondFlow
           ? `${betTypeLabel} 軸${first}番${sep}相手${secondText}番`
           : `${betTypeLabel} ${first}番${sep}${singleSecond}番`,
-        amountText: `各${group.units[0]}円`,
+        amountText: formatPatAmountText(
+          group.units[0]!,
+          isSecondFlow ? sortedSecond.length : 1,
+        ),
         betType: "exacta",
       },
     ];
@@ -124,7 +132,10 @@ function buildExactaFirstFlowLines(
         label: isSecondFlow
           ? `${betTypeLabel} 軸${first}番${sep}相手${secondText}番`
           : `${betTypeLabel} ${first}番${sep}${singleSecond}番`,
-        amountText: `各${unit}円`,
+        amountText: formatPatAmountText(
+          unit,
+          isSecondFlow ? sortedSecond.length : 1,
+        ),
         betType: "exacta",
       };
     });
@@ -149,7 +160,10 @@ function buildExactaSecondFlowLines(
         label: isFirstFlow
           ? `${betTypeLabel} 相手${sortedFirst.join(",")}番${PAT_HYPHEN_HORSE_SEP}軸${second}番`
           : `${betTypeLabel} ${firstText}番${sep}${second}番`,
-        amountText: `各${group.units[0]}円`,
+        amountText: formatPatAmountText(
+          group.units[0]!,
+          isFirstFlow ? sortedFirst.length : 1,
+        ),
         betType: "exacta",
       },
     ];
@@ -167,7 +181,10 @@ function buildExactaSecondFlowLines(
         label: isFirstFlow
           ? `${betTypeLabel} 相手${sortedFirst.join(",")}番${PAT_HYPHEN_HORSE_SEP}軸${second}番`
           : `${betTypeLabel} ${firstText}番${sep}${second}番`,
-        amountText: `各${unit}円`,
+        amountText: formatPatAmountText(
+          unit,
+          isFirstFlow ? sortedFirst.length : 1,
+        ),
         betType: "exacta",
       };
     });
@@ -193,7 +210,7 @@ function buildPairLine(
           key: `pat-${betType}-${lo}-${hi}`,
           compact: `${lo}${connector}${hi}`,
           label: `${betTypeLabel} ${lo}番${connector}${hi}番`,
-          amountText: `各${group.units[0]}円`,
+          amountText: formatPatAmountText(group.units[0]!, 1),
           betType,
         },
       ];
@@ -204,7 +221,7 @@ function buildPairLine(
         key: `pat-${betType}-${axis}`,
         compact: `${axis}${connector}${partnerText}`,
         label: `${betTypeLabel} 軸${axis}番${connector}相手${partnerText}番`,
-        amountText: `各${group.units[0]}円`,
+        amountText: formatPatAmountText(group.units[0]!, sortedPartners.length),
         betType,
       },
     ];
@@ -222,7 +239,7 @@ function buildPairLine(
           key: `pat-${betType}-${lo}-${hi}-u${unit}`,
           compact: `${lo}${connector}${hi}`,
           label: `${betTypeLabel} ${lo}番${connector}${hi}番`,
-          amountText: `各${unit}円`,
+          amountText: formatPatAmountText(unit, 1),
           betType,
         };
       }
@@ -231,7 +248,7 @@ function buildPairLine(
         key: `pat-${betType}-${axis}-u${unit}`,
         compact: `${axis}${connector}${partnerText}`,
         label: `${betTypeLabel} 軸${axis}番${connector}相手${partnerText}番`,
-        amountText: `各${unit}円`,
+        amountText: formatPatAmountText(unit, sortedPartners.length),
         betType,
       };
     });
@@ -257,7 +274,7 @@ function buildPairPartnerFixedLine(
           key: `pat-${betType}-${lo}-${hi}-pfx${fixedPartner}`,
           compact: `${lo}${connector}${hi}`,
           label: `${betTypeLabel} ${lo}番${connector}${hi}番`,
-          amountText: `各${group.units[0]}円`,
+          amountText: formatPatAmountText(group.units[0]!, 1),
           betType,
         },
       ];
@@ -268,7 +285,7 @@ function buildPairPartnerFixedLine(
         key: `pat-${betType}-pfx${fixedPartner}-${axesText}`,
         compact: `${axesText}${connector}${fixedPartner}`,
         label: `${betTypeLabel} 軸${fixedPartner}番${connector}相手${axesText}番`,
-        amountText: `各${group.units[0]}円`,
+        amountText: formatPatAmountText(group.units[0]!, sortedAxes.length),
         betType,
       },
     ];
@@ -286,7 +303,7 @@ function buildPairPartnerFixedLine(
           key: `pat-${betType}-${lo}-${hi}-pfx${fixedPartner}-u${unit}`,
           compact: `${lo}${connector}${hi}`,
           label: `${betTypeLabel} ${lo}番${connector}${hi}番`,
-          amountText: `各${unit}円`,
+          amountText: formatPatAmountText(unit, 1),
           betType,
         };
       }
@@ -295,7 +312,7 @@ function buildPairPartnerFixedLine(
         key: `pat-${betType}-pfx${fixedPartner}-u${unit}-${axesText}`,
         compact: `${axesText}${connector}${fixedPartner}`,
         label: `${betTypeLabel} 軸${fixedPartner}番${connector}相手${axesText}番`,
-        amountText: `各${unit}円`,
+        amountText: formatPatAmountText(unit, sortedAxes.length),
         betType,
       };
     });
@@ -315,7 +332,10 @@ function buildSingleLine(
         key: `pat-${betType}`,
         compact,
         label: `${betTypeLabel} ${compact}番`,
-        amountText: `各${group.units[0]}円`,
+        amountText: formatPatAmountText(
+          group.units[0]!,
+          sortedSelections.length,
+        ),
         betType,
       },
     ];
@@ -329,7 +349,7 @@ function buildSingleLine(
         key: `pat-${betType}-u${unit}`,
         compact,
         label: `${betTypeLabel} ${compact}番`,
-        amountText: `各${unit}円`,
+        amountText: formatPatAmountText(unit, nums.length),
         betType,
       };
     });
@@ -356,7 +376,7 @@ function buildTripleLine(
         key: `pat-${betType}-${axis}-${second}`,
         compact: `${axis}${connector}${second}${connector}${thirdText}`,
         label: `${betTypeLabel} ${labelBody}`,
-        amountText: `各${group.units[0]}円`,
+        amountText: formatPatAmountText(group.units[0]!, sortedThirds.length),
         betType,
       },
     ];
@@ -372,7 +392,7 @@ function buildTripleLine(
         key: `pat-${betType}-${axis}-${second}-u${unit}`,
         compact: `${axis}${connector}${second}${connector}${thirdText}`,
         label: `${betTypeLabel} ${labelBody}`,
-        amountText: `各${unit}円`,
+        amountText: formatPatAmountText(unit, thirds.length),
         betType,
       };
     });
@@ -654,7 +674,7 @@ export function buildPatInstructionLines(
         key: `pat-${buildTicketKey(ticket)}`,
         compact,
         label,
-        amountText: `${ticket.recommended_bet_unit}円`,
+        amountText: formatPatAmountText(ticket.recommended_bet_unit, 1),
         betType: ticket.bet_type,
       },
     });
