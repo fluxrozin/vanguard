@@ -12,18 +12,18 @@ uv run python scripts/run_p4_firm_shadow_replay.py --replay-id 20260527
 
 ## 規律遵守
 
-| 項目                   | 結果                                              |
-| ---------------------- | ------------------------------------------------- |
-| `progress.json` 非更新 | ✅ `--no-sync-run-meta` + variant `p4_firm_*`   |
-| 本番週次 JSON 非上書き | ✅ variant サフィックス分離                       |
-| Prod GO                | ✅ **禁止** (`prod_go: false`)                    |
+| 項目                   | 結果                                          |
+| ---------------------- | --------------------------------------------- |
+| `progress.json` 非更新 | ✅ `--no-sync-run-meta` + variant `p4_firm_*` |
+| 本番週次 JSON 非上書き | ✅ variant サフィックス分離                   |
+| Prod GO                | ✅ **禁止** (`prod_go: false`)                |
 
 ## 比較正本
 
-|  variant | パス                                                                 |
-| -------- | -------------------------------------------------------------------- |
-| Soft     | `artifacts/portfolio_opt/soft_20260525/best_portfolio_config.toml`   |
-| Firm     | `artifacts/portfolio_opt/firm_shadow_20260527/best_portfolio_config.toml` |
+| variant | パス                                                                      |
+| ------- | ------------------------------------------------------------------------- |
+| Soft    | `artifacts/portfolio_opt/soft_20260525/best_portfolio_config.toml`        |
+| Firm    | `artifacts/portfolio_opt/firm_shadow_20260527/best_portfolio_config.toml` |
 
 ## 週次結果（w10–w13）
 
@@ -38,11 +38,11 @@ uv run python scripts/run_p4_firm_shadow_replay.py --replay-id 20260527
 
 ## Gate 2 #10 判定
 
-| 指標              | Soft   | Firm   | 改善 |
-| ----------------- | ------ | ------ | ---- |
-| mean ROI (4週加重) | 0.545  | 0.545  | ❌   |
-| worst maxDD       | -31485 | -31485 | ❌   |
-| **gate10_pass**   | —      | —      | **未達** |
+| 指標               | Soft   | Firm   | 改善     |
+| ------------------ | ------ | ------ | -------- |
+| mean ROI (4週加重) | 0.545  | 0.545  | ❌       |
+| worst maxDD        | -31485 | -31485 | ❌       |
+| **gate10_pass**    | —      | —      | **未達** |
 
 ## 所見
 

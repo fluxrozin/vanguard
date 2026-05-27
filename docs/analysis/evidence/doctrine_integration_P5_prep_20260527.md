@@ -6,14 +6,14 @@ runbook §5 Phase 5.A（v0.2 列本書き出し）および Phase 5.B（v0.2 Lig
 
 ## 実装内容
 
-| 項目 | パス / コマンド |
-| --- | --- |
-| v0.2 列計算 | `decision_dataset.py`: `compute_v0_2_doctrine_columns`, `attach_v0_2_doctrine_columns_to_decision_dataset` |
-| ビルダ拡張 | `build_decision_dataset_from_predictions(..., include_v0_2_extras=True, include_race_meta=True)` |
-| Parquet export | `scripts/build_decision_dataset.py --include-v0-2-extras --include-race-meta --output-path *.parquet` |
+| 項目            | パス / コマンド                                                                                                 |
+| --------------- | --------------------------------------------------------------------------------------------------------------- |
+| v0.2 列計算     | `decision_dataset.py`: `compute_v0_2_doctrine_columns`, `attach_v0_2_doctrine_columns_to_decision_dataset`      |
+| ビルダ拡張      | `build_decision_dataset_from_predictions(..., include_v0_2_extras=True, include_race_meta=True)`                |
+| Parquet export  | `scripts/build_decision_dataset.py --include-v0-2-extras --include-race-meta --output-path *.parquet`           |
 | 週次 CSV 正規化 | `decision_read_shadow.normalize_weekly_predictions_for_decision`（`odds_t30`→`odds`, `odds_rank`→`popularity`） |
-| LightGBM v0_2 | `decision_train.py` `feature_set=v0_2` + `scripts/train_decision_lgbm.py --feature-set v0_2` |
-| 単体テスト | `tests/unit/test_decision_dataset_v0_2.py` |
+| LightGBM v0_2   | `decision_train.py` `feature_set=v0_2` + `scripts/train_decision_lgbm.py --feature-set v0_2`                    |
+| 単体テスト      | `tests/unit/test_decision_dataset_v0_2.py`                                                                      |
 
 ## v0.2 列（Plan §5.5.2）
 
@@ -40,12 +40,12 @@ uv run python scripts/train_decision_lgbm.py \
 
 ## 検証結果
 
-| チェック | 結果 |
-| --- | --- |
-| `test_decision_dataset_v0_2.py` | **PASS**（4 tests） |
-| w10 parquet 書き出し | **PASS** — 666 rows × 25 cols |
-| v0_2 LightGBM hook | **single_class**（週次 CSV に `win_payout` 教師なし — OOF 学習は profitability run 連結後） |
-| P3 Prod GO | **未達** — Stage 2 Shadow 本番配線は deferred |
+| チェック                        | 結果                                                                                        |
+| ------------------------------- | ------------------------------------------------------------------------------------------- |
+| `test_decision_dataset_v0_2.py` | **PASS**（4 tests）                                                                         |
+| w10 parquet 書き出し            | **PASS** — 666 rows × 25 cols                                                               |
+| v0_2 LightGBM hook              | **single_class**（週次 CSV に `win_payout` 教師なし — OOF 学習は profitability run 連結後） |
+| P3 Prod GO                      | **未達** — Stage 2 Shadow 本番配線は deferred                                               |
 
 ## ブロッカー / 依存
 

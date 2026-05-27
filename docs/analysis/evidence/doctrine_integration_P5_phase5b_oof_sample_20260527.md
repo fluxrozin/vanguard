@@ -25,10 +25,10 @@ uv run python scripts/train_decision_lgbm.py \
 
 ## 結果（group_race_id split, n_test=1198）
 
-| feature_set | status | log_loss | roc_auc | accuracy |
-| --- | --- | --- | --- | --- |
-| v0_1 | ok | **0.2244** | 0.830 | 0.917 |
-| v0_2 | ok | 0.2308 | 0.816 | 0.921 |
+| feature_set | status | log_loss   | roc_auc | accuracy |
+| ----------- | ------ | ---------- | ------- | -------- |
+| v0_1        | ok     | **0.2244** | 0.830   | 0.917    |
+| v0_2        | ok     | 0.2308     | 0.816   | 0.921    |
 
 **解釈**: 5000 行サンプルでは v0.2 Zone/signed KL 列追加が log_loss を **+0.006 悪化**。本番 Brier 比較は全 OOF + race-meta 同梱 batch が必要である。
 
@@ -38,11 +38,11 @@ uv run python scripts/train_decision_lgbm.py \
 
 ## ブロッカー
 
-| 項目 | 状態 |
-| --- | --- |
-| 全 OOF parquet batch（2023_2024 + 2024_2025） | **未実施** — DB/race-meta enrichment 要 |
-| 正式 Brier 比較スクリプト | **未実装** — log_loss を暫定 proxy |
-| profitability run 連結 | OOF baseline CSV は 11 列のみ（Layer1 純粋 walk-forward 出力） |
+| 項目                                          | 状態                                                           |
+| --------------------------------------------- | -------------------------------------------------------------- |
+| 全 OOF parquet batch（2023_2024 + 2024_2025） | **未実施** — DB/race-meta enrichment 要                        |
+| 正式 Brier 比較スクリプト                     | **未実装** — log_loss を暫定 proxy                             |
+| profitability run 連結                        | OOF baseline CSV は 11 列のみ（Layer1 純粋 walk-forward 出力） |
 
 ## 次アクション
 

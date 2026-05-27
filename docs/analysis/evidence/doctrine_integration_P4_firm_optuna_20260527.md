@@ -8,53 +8,53 @@ Gate 2 #10 向けに **doctrine_alpha=0.10 固定**（`--doctrine-alpha-stage fi
 
 ## 実行条件
 
-| 項目 | 値 |
-| --- | --- |
+| 項目     | 値                                                                                                                                                             |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | コマンド | `uv run python -m vanguard.analysis.portfolio_optimizer --doctrine-alpha-stage firm --trials 50 --output-root artifacts/portfolio_opt/firm_20260527/ --jobs 4` |
-| 入力 OOF | `artifacts/baseline/oof_predictions_2024_2025.csv` / `2023_2024.csv` |
-| α 探索 | `[0.10]` のみ（Firm 固定） |
-| trials | **50 COMPLETE** |
+| 入力 OOF | `artifacts/baseline/oof_predictions_2024_2025.csv` / `2023_2024.csv`                                                                                           |
+| α 探索   | `[0.10]` のみ（Firm 固定）                                                                                                                                     |
+| trials   | **50 COMPLETE**                                                                                                                                                |
 
 ## 成果物
 
-| ファイル | パス |
-| --- | --- |
-| trials CSV | `artifacts/portfolio_opt/firm_20260527/portfolio_trials.csv` |
-| best config | `artifacts/portfolio_opt/firm_20260527/best_portfolio_config.toml` |
-| metrics | `artifacts/portfolio_opt/firm_20260527/portfolio_metrics.csv` |
-| study DB | `artifacts/portfolio_opt/firm_20260527/optuna_study.db` |
+| ファイル    | パス                                                                                         |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| trials CSV  | `artifacts/portfolio_opt/firm_20260527/portfolio_trials.csv`                                 |
+| best config | `artifacts/portfolio_opt/firm_20260527/best_portfolio_config.toml`                           |
+| metrics     | `artifacts/portfolio_opt/firm_20260527/portfolio_metrics.csv`                                |
+| study DB    | `artifacts/portfolio_opt/firm_20260527/optuna_study.db`                                      |
 | 層 B replay | `artifacts/portfolio_sim_shadow/p4_firm_optuna_20260527/p4_firm_shadow_20260527_optuna.json` |
 
 ## Best trial（#32, score=0.597, doctrine_alpha=0.10）
 
-| 指標 | 2023_2024 | 2024_2025 |
-| --- | --- | --- |
-| roi_slippage_3pct | 1.049 | 0.986 |
-| max_drawdown | -0.421 | -0.265 |
-| sharpe | 0.931 | 0.274 |
-| n_bets | 1514 | 1428 |
+| 指標              | 2023_2024 | 2024_2025 |
+| ----------------- | --------- | --------- |
+| roi_slippage_3pct | 1.049     | 0.986     |
+| max_drawdown      | -0.421    | -0.265    |
+| sharpe            | 0.931     | 0.274     |
+| n_bets            | 1514      | 1428      |
 
 ### DOCTRINE_BOUNDS（best trial 生 w）
 
-| 制約 | 閾値 | 値 | 判定 |
-| --- | --- | --- | --- |
-| w_quinella ≥ | 0.10 | 0.458 | OK |
-| w_trio ≥ | 0.10 | 0.352 | OK |
-| w_show ≥ | 0.05 | 0.458 | OK |
-| w_exacta ≤ | 0.30 | **0.324** | **違反** |
-| w_trifecta ≤ | 0.30 | 0.255 | OK |
-| w_frame_quinella ≤ | 0.20 | 0.110 | OK |
+| 制約               | 閾値 | 値        | 判定     |
+| ------------------ | ---- | --------- | -------- |
+| w_quinella ≥       | 0.10 | 0.458     | OK       |
+| w_trio ≥           | 0.10 | 0.352     | OK       |
+| w_show ≥           | 0.05 | 0.458     | OK       |
+| w_exacta ≤         | 0.30 | **0.324** | **違反** |
+| w_trifecta ≤       | 0.30 | 0.255     | OK       |
+| w_frame_quinella ≤ | 0.20 | 0.110     | OK       |
 
 **doctrine_penalty（α=0.10）**: ≈ **5.67e-05**（w_exacta 超過由来）
 
 ## 層 B replay（w10–w13, Soft vs Firm Optuna best）
 
-| 指標 | Soft | Firm Optuna | 改善 |
-| --- | --- | --- | --- |
-| mean ROI (4週) | 0.450 | **0.510** | ✅ |
-| worst maxDD | -40462 | **-25705** | ✅ |
-| n_bets 合計 | 854 | 482 | — |
-| **gate10_pass** | — | — | **✅ 達成** |
+| 指標            | Soft   | Firm Optuna | 改善        |
+| --------------- | ------ | ----------- | ----------- |
+| mean ROI (4週)  | 0.450  | **0.510**   | ✅          |
+| worst maxDD     | -40462 | **-25705**  | ✅          |
+| n_bets 合計     | 854    | 482         | —           |
+| **gate10_pass** | —      | —           | **✅ 達成** |
 
 ## 実装上の修正
 
@@ -63,13 +63,13 @@ Gate 2 #10 向けに **doctrine_alpha=0.10 固定**（`--doctrine-alpha-stage fi
 
 ## Gate 2 #10 向け判定
 
-| 条件 | 状態 |
-| --- | --- |
-| Firm Optuna 完走 | **PASS** |
-| penalty > 0 の best | **PASS**（w_exacta 超過） |
-| 層 B ROI or DD 改善 | **PASS** |
-| Prod GO | **禁止** |
-| 層 A forward 正式判定 | **未着手** |
+| 条件                  | 状態                      |
+| --------------------- | ------------------------- |
+| Firm Optuna 完走      | **PASS**                  |
+| penalty > 0 の best   | **PASS**（w_exacta 超過） |
+| 層 B ROI or DD 改善   | **PASS**                  |
+| Prod GO               | **禁止**                  |
+| 層 A forward 正式判定 | **未着手**                |
 
 ## 次アクション
 

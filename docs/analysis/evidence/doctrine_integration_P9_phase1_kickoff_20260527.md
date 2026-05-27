@@ -12,11 +12,11 @@ Plan §5.9 / runbook §9 に基づく race-meta 層 **Phase 1（学習のみ）*
 
 ## 実装（Phase 1 骨格）
 
-| 成果物              | パス                                      | 状態     |
-| ------------------- | ----------------------------------------- | -------- |
-| `predict_race_meta` | `src/vanguard/analysis/race_meta.py`      | 契約定義 |
-| 学習スクリプト骨格  | `scripts/train_race_meta.py`              | skeleton |
-| 単体テスト          | `tests/unit/analysis/test_race_meta.py`   | 3 ケース |
+| 成果物              | パス                                    | 状態     |
+| ------------------- | --------------------------------------- | -------- |
+| `predict_race_meta` | `src/vanguard/analysis/race_meta.py`    | 契約定義 |
+| 学習スクリプト骨格  | `scripts/train_race_meta.py`            | skeleton |
+| 単体テスト          | `tests/unit/analysis/test_race_meta.py` | 3 ケース |
 
 ## 検証
 

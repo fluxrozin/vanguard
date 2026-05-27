@@ -20,22 +20,22 @@ uv run python scripts/evaluate_p9_read_shadow.py --eval-id 20260527b
 
 ## 脚質列同梱
 
-| 列 | ソース |
-| --- | --- |
+| 列                        | ソース                                 |
+| ------------------------- | -------------------------------------- |
 | `horse_front_runner_prob` | DB `entry_stats` + `race_entries` JOIN |
-| `horse_stalker_prob` | 脚質カウント / `horse_race_count` |
-| `horse_closer_prob` | 同上 |
+| `horse_stalker_prob`      | 脚質カウント / `horse_race_count`      |
+| `horse_closer_prob`       | 同上                                   |
 
 w10 診断: `style_pred` 分布 — 差し 264 / 追込 246 / 逃げ 156（666 rows）。
 
 ## 週次結果
 
-| 週 | n_rows | READ 01 fired | READ 02 fired | READ 01 rate | READ 02 rate |
-| --- | --- | --- | --- | --- | --- |
-| w10 | 666 | 0 | 0 | 0.0 | 0.0 |
-| w11 | 1038 | 0 | 0 | 0.0 | 0.0 |
-| w12 | 1013 | 0 | 0 | 0.0 | 0.0 |
-| w13 | 986 | 0 | 0 | 0.0 | 0.0 |
+| 週  | n_rows | READ 01 fired | READ 02 fired | READ 01 rate | READ 02 rate |
+| --- | ------ | ------------- | ------------- | ------------ | ------------ |
+| w10 | 666    | 0             | 0             | 0.0          | 0.0          |
+| w11 | 1038   | 0             | 0             | 0.0          | 0.0          |
+| w12 | 1013   | 0             | 0             | 0.0          | 0.0          |
+| w13 | 986    | 0             | 0             | 0.0          | 0.0          |
 
 **合計**: 3703 rows — READ 01/02 発火 **0 件**（脚質列修正前と同数）
 
@@ -52,11 +52,11 @@ w10 診断: `style_pred` 分布 — 差し 264 / 追込 246 / 逃げ 156（666 r
 
 ## Gate 3 checklist 向け判定
 
-| 条件 | 状態 |
-| --- | --- |
-| 週次 export 脚質列 | ✅ 実装済 |
-| READ 01/02 Shadow 再評価 | ✅ 本 replay 完了 |
-| READ 01 非ゼロ発火 | ❌ — pace HIGH 閾値 ablation 要 |
+| 条件                     | 状態                            |
+| ------------------------ | ------------------------------- |
+| 週次 export 脚質列       | ✅ 実装済                       |
+| READ 01/02 Shadow 再評価 | ✅ 本 replay 完了               |
+| READ 01 非ゼロ発火       | ❌ — pace HIGH 閾値 ablation 要 |
 
 ## 集計 JSON
 

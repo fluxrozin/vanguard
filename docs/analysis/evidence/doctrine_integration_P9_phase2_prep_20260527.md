@@ -17,22 +17,22 @@ Plan §5.9 Phase 2 / runbook §9 の **Decision READ 01/02 配線設計**を起�
 
 `decision_contract.py` に以下を追加:
 
-| 列 | 定数 / 関数 |
-| --- | --- |
-| `pace_scenario_prob_SUPER_HIGH` … `SUPER_SLOW` | `pace_scenario_prob_column(label)` |
-| `pace_controller_strength` | `PACE_CONTROLLER_STRENGTH_COLUMN` |
-| 列順ヘルパ | `decision_race_meta_column_order()` / `decision_dataset_v0_2_race_meta_column_order()` |
+| 列                                             | 定数 / 関数                                                                            |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `pace_scenario_prob_SUPER_HIGH` … `SUPER_SLOW` | `pace_scenario_prob_column(label)`                                                     |
+| `pace_controller_strength`                     | `PACE_CONTROLLER_STRENGTH_COLUMN`                                                      |
+| 列順ヘルパ                                     | `decision_race_meta_column_order()` / `decision_dataset_v0_2_race_meta_column_order()` |
 
 ### 配線スケルトン
 
 `src/vanguard/analysis/decision_race_meta_wiring.py`:
 
-| 関数 | 責務 |
-| --- | --- |
-| `race_meta_prediction_to_decision_columns` | `predict_race_meta` → Decision 行 dict |
-| `flatten_race_meta_for_decision_row` | レース特徴量 → 行 broadcast 用列 |
-| `compute_decision_read_01_delta` | 差し × HIGH > 0.50 → +0.04 |
-| `compute_decision_read_02_delta` | controller > 0.80 × SUPER_SLOW > 0.30 → -0.05 |
+| 関数                                       | 責務                                          |
+| ------------------------------------------ | --------------------------------------------- |
+| `race_meta_prediction_to_decision_columns` | `predict_race_meta` → Decision 行 dict        |
+| `flatten_race_meta_for_decision_row`       | レース特徴量 → 行 broadcast 用列              |
+| `compute_decision_read_01_delta`           | 差し × HIGH > 0.50 → +0.04                    |
+| `compute_decision_read_02_delta`           | controller > 0.80 × SUPER_SLOW > 0.30 → -0.05 |
 
 Plan §5.9.3 の閾値は定数として凍結（Phase 2 本番配線時に P5 scorer から呼び出し）。
 

@@ -31,12 +31,12 @@ bash scripts/run_doctrine_gate2_rehearsal.sh 20260527 mid
 
 ## 判定
 
-| 項目                         | 状態 |
-| ---------------------------- | ---- |
-| 4 週すべて replay 完走       | PASS |
-| P3 n_bets ≤ prod（過剰 skip なし） | PASS |
-| Cell C- 相当の skip が観測   | PASS |
-| `p3_mid4_shadow.pass`        | **true** |
+| 項目                               | 状態     |
+| ---------------------------------- | -------- |
+| 4 週すべて replay 完走             | PASS     |
+| P3 n_bets ≤ prod（過剰 skip なし） | PASS     |
+| Cell C- 相当の skip が観測         | PASS     |
+| `p3_mid4_shadow.pass`              | **true** |
 
 ## 未了
 

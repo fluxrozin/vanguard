@@ -6,14 +6,14 @@ Gate 3 部分合議 **案 A 可決**（[minutes](doctrine_integration_gate3_p9_c
 
 ## 実装
 
-| 成果物 | パス | 状態 |
-| --- | --- | --- |
-| 共有定数 | `src/vanguard/analysis/race_meta_constants.py` | 完了 |
-| 推論モジュール | `src/vanguard/analysis/race_meta_inference.py` | 完了 |
-| 契約 API | `src/vanguard/analysis/race_meta.py` | Phase 2 モデル接続 |
-| Decision JOIN | `src/vanguard/analysis/decision_dataset.py` | `include_race_meta=True` |
-| READ 01/02 | `src/vanguard/analysis/decision_race_meta_wiring.py` | 閾値凍結済 |
-| Layer1 因果保護 | `configs/layer1_pure/banned_feature_columns.json` | prefix 済 |
+| 成果物          | パス                                                 | 状態                     |
+| --------------- | ---------------------------------------------------- | ------------------------ |
+| 共有定数        | `src/vanguard/analysis/race_meta_constants.py`       | 完了                     |
+| 推論モジュール  | `src/vanguard/analysis/race_meta_inference.py`       | 完了                     |
+| 契約 API        | `src/vanguard/analysis/race_meta.py`                 | Phase 2 モデル接続       |
+| Decision JOIN   | `src/vanguard/analysis/decision_dataset.py`          | `include_race_meta=True` |
+| READ 01/02      | `src/vanguard/analysis/decision_race_meta_wiring.py` | 閾値凍結済               |
+| Layer1 因果保護 | `configs/layer1_pure/banned_feature_columns.json`    | prefix 済                |
 
 ## モデル接続
 
@@ -36,10 +36,10 @@ build_decision_dataset_from_predictions(
 
 ## DECISION READ 01/02（Plan §5.9.3）
 
-| READ | 条件 | delta |
-| --- | --- | --- |
-| 01 | style=差し × pace HIGH > 0.50 | +0.04 |
-| 02 | controller > 0.80 × SUPER_SLOW > 0.30 | -0.05 |
+| READ | 条件                                  | delta |
+| ---- | ------------------------------------- | ----- |
+| 01   | style=差し × pace HIGH > 0.50         | +0.04 |
+| 02   | controller > 0.80 × SUPER_SLOW > 0.30 | -0.05 |
 
 P5 Decision scorer への score 寄与 Shadow 評価は **Gate 3 正式**待ち。
 

@@ -6,13 +6,13 @@ Plan §5.9 / runbook §9 Phase 1（race-meta 学習のみ）の本格実装完�
 
 ## 実装
 
-| 成果物 | パス | 状態 |
-| --- | --- | --- |
-| ラベル算出 | `src/vanguard/analysis/race_meta_labels.py` | 完了 |
-| 学習パイプライン | `src/vanguard/analysis/race_meta_train.py` | 完了 |
-| 学習 CLI | `scripts/train_race_meta.py` | 完了 |
-| 契約 API | `src/vanguard/analysis/race_meta.py` | Phase 1 スタブ（モデル未接続） |
-| 単体テスト | `tests/unit/analysis/test_race_meta*.py` | 12 ケース PASS |
+| 成果物           | パス                                        | 状態                           |
+| ---------------- | ------------------------------------------- | ------------------------------ |
+| ラベル算出       | `src/vanguard/analysis/race_meta_labels.py` | 完了                           |
+| 学習パイプライン | `src/vanguard/analysis/race_meta_train.py`  | 完了                           |
+| 学習 CLI         | `scripts/train_race_meta.py`                | 完了                           |
+| 契約 API         | `src/vanguard/analysis/race_meta.py`        | Phase 1 スタブ（モデル未接続） |
+| 単体テスト       | `tests/unit/analysis/test_race_meta*.py`    | 12 ケース PASS                 |
 
 ## データロード
 
@@ -23,21 +23,21 @@ Plan §5.9 / runbook §9 Phase 1（race-meta 学習のみ）の本格実装完�
 
 ## OOF メトリクス
 
-| 指標 | 値 | runbook 参考 |
-| --- | --- | --- |
-| pace_scenario Brier | **0.328** | < 0.20（参考）— **未達** |
-| track_bias inner_outer MAE | **0.144** | — |
-| track_bias front_back MAE | **0.162** | — |
+| 指標                       | 値        | runbook 参考             |
+| -------------------------- | --------- | ------------------------ |
+| pace_scenario Brier        | **0.328** | < 0.20（参考）— **未達** |
+| track_bias inner_outer MAE | **0.144** | —                        |
+| track_bias front_back MAE  | **0.162** | —                        |
 
 ## pace_scenario 分布
 
-| ラベル | 件数 |
-| --- | --- |
-| MIDDLE | 4,704 |
-| HIGH | 2,153 |
-| SLOW | 4 |
-| SUPER_SLOW | 0 |
-| SUPER_HIGH | 2 |
+| ラベル     | 件数  |
+| ---------- | ----- |
+| MIDDLE     | 4,704 |
+| HIGH       | 2,153 |
+| SLOW       | 4     |
+| SUPER_SLOW | 0     |
+| SUPER_HIGH | 2     |
 
 **所見**: SUPER_SLOW / SLOW が極端に少なく、5 値分類のクラス不均衡が Brier 劣化の主因と考えられる。Phase 2 前に閾値調整またはラベル定義の再検討を Gate 3 合議で扱う。
 

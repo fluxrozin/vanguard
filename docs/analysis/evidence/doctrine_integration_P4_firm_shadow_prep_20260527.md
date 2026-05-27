@@ -6,11 +6,11 @@ Gate 2 条件 #10（P4 Firm: Soft 比 ROI/DD）向けに **α=0.10 候補 Shadow
 
 ## Shadow 成果物
 
-| 項目 | パス |
-| --- | --- |
-| Firm 候補 Optuna 重み | `artifacts/portfolio_opt/firm_shadow_20260527/best_portfolio_config.toml` |
-| Portfolio Shadow overlay | `configs/portfolio/budget_profile_5000_180000_shadow_doctrine_firm.toml` |
-| Soft 比較正本 | `artifacts/portfolio_opt/soft_20260525/best_portfolio_config.toml` |
+| 項目                     | パス                                                                      |
+| ------------------------ | ------------------------------------------------------------------------- |
+| Firm 候補 Optuna 重み    | `artifacts/portfolio_opt/firm_shadow_20260527/best_portfolio_config.toml` |
+| Portfolio Shadow overlay | `configs/portfolio/budget_profile_5000_180000_shadow_doctrine_firm.toml`  |
+| Soft 比較正本            | `artifacts/portfolio_opt/soft_20260525/best_portfolio_config.toml`        |
 
 ## 変更点
 

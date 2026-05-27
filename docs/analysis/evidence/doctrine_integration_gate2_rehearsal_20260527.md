@@ -24,11 +24,11 @@ bash scripts/run_doctrine_gate2_rehearsal.sh 20260527 early,gap,mid
 
 ## Shadow TOML
 
-| Phase | ファイル                                                                 |
-| ----- | ------------------------------------------------------------------------ |
-| P3    | `configs/portfolio/budget_profile_5000_180000_shadow_kl.toml`            |
+| Phase | ファイル                                                                    |
+| ----- | --------------------------------------------------------------------------- |
+| P3    | `configs/portfolio/budget_profile_5000_180000_shadow_kl.toml`               |
 | P6    | `configs/portfolio/budget_profile_5000_180000_shadow_race_type_filter.toml` |
-| prod  | `configs/portfolio/budget_profile_5000_180000.toml`（⅛ Kelly）           |
+| prod  | `configs/portfolio/budget_profile_5000_180000.toml`（⅛ Kelly）              |
 
 ## ストラタ別結果
 
@@ -83,8 +83,8 @@ bash scripts/run_doctrine_gate2_rehearsal.sh 20260527 early,gap,mid
 
 ## 関連成果物
 
-| 成果物               | パス                                                       |
-| -------------------- | ---------------------------------------------------------- |
-| リハーサルスクリプト | `scripts/run_doctrine_gate2_rehearsal.py` / `.sh`          |
-| P3 Shadow evidence   | [P3_shadow_4w](./doctrine_integration_P3_shadow_4w_20260527.md) |
+| 成果物               | パス                                                                    |
+| -------------------- | ----------------------------------------------------------------------- |
+| リハーサルスクリプト | `scripts/run_doctrine_gate2_rehearsal.py` / `.sh`                       |
+| P3 Shadow evidence   | [P3_shadow_4w](./doctrine_integration_P3_shadow_4w_20260527.md)         |
 | P6 Shadow evidence   | [P6_phase2_shadow](./doctrine_integration_P6_phase2_shadow_20260527.md) |
