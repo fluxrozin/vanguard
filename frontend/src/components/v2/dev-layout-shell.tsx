@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Suspense } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { Suspense, useCallback } from "react";
 
 import { DevNav } from "@/components/v2/dev-nav";
 import { V2HeaderModeBadge } from "@/components/v2/v2-header-mode-badge";
+import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { returnToProHome } from "@/lib/v2-route-guards";
 import { cn } from "@/lib/utils";
 
 function isRaceDetailPath(pathname: string): boolean {
@@ -22,7 +24,12 @@ export function DevLayoutShell({
   children: React.ReactNode;
 }>) {
   const pathname = usePathname();
+  const router = useRouter();
   const isRaceDetail = isRaceDetailPath(pathname);
+
+  const handleReturnToPro = useCallback(() => {
+    returnToProHome(router);
+  }, [router]);
 
   return (
     <TooltipProvider>
@@ -59,9 +66,20 @@ export function DevLayoutShell({
           {children}
         </main>
         <footer className="mt-auto w-full border-t border-transparent bg-neutral-900 text-white">
-          <div className="mx-auto w-full max-w-screen-xl px-4 py-4 text-xs text-white/70 md:px-8">
-            DEVモード — 閲覧専用
-          </div>
+          <nav
+            aria-label="Dev フッターナビ"
+            className="mx-auto flex w-full max-w-screen-xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 text-sm md:px-8"
+          >
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-auto px-0 py-0 font-normal text-white/70 hover:bg-transparent hover:text-white"
+              onClick={handleReturnToPro}
+            >
+              本格運用モードに戻る
+            </Button>
+          </nav>
         </footer>
       </div>
     </TooltipProvider>

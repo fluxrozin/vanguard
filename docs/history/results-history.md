@@ -304,3 +304,13 @@
 | データ源 | 週次 `mvp_weekly` の `doctrine_alignment` ブロック（`GET /api/monitoring/weekly/latest`）                                                                                                            |
 | 規律     | Plan §5.13.2 — 監視専用（配分自動変更なし）                                                                                                                                                          |
 | 証跡     | [`doctrine_integration_P13_dashboard_integration_20260528.md`](../analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md) · [`webui-guide.md`](../spec/webui-guide.md) §9.12.7 |
+
+### 6.23 旧週次モニタリングの Dev ダッシュボード統合（2026-05-28）
+
+| 項目     | 内容                                                                                                                                                                                                                         |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 背景     | 旧 UI `/legacy/monitoring` の運用監視要素を、Dev 性能ダッシュボードの週次タブへ集約し、日常確認の正本を `/dev/pro` に寄せた。                                                                                                |
+| 統合要素 | CG-1 今週増分（加算対象/対象外）· 推奨アクション直近 5 週テーブル（ローリング・券種別は既存 Dev 週次タブと重複配置）                                                                                                         |
+| 正本     | Dev **`/dev/pro`** 週次タブ（`V2DevDashboardOpsSection` 等）。`/legacy/monitoring` は共有コンポーネントの参照用                                                                                                              |
+| `/pro`   | 変更なし（簡易 KPI + 最新 1 週推奨要約 + 思想整合 + 性能要約）                                                                                                                                                               |
+| 証跡     | [`doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md`](../analysis/evidence/doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md) · [`webui-guide.md`](../spec/webui-guide.md) §9.12.8 |

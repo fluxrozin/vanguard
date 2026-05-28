@@ -1094,6 +1094,7 @@ jq '.no_bet_breakdown, .triage_breakdown' \
 - [ ] school_classification の判定が運用者に共有された
 - [ ] 4 区分の loss 記録が週次レポートに含まれた
 - [x] フロントエンド思想整合 UI — `V2DoctrineAlignmentPanel` をダッシュボードに統合（2026-05-28）。旧 `/pro/doctrine`・`/dev/pro/doctrine` はリダイレクトのみ — [evidence](../../docs/analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md) · `webui-guide.md` §9.12.7
+- [x] 旧 `/legacy/monitoring` の運用監視 UI — CG-1 詳細・推奨 5 週表を Dev `/dev/pro` 週次タブへ統合（2026-05-28）— [evidence](../../docs/analysis/evidence/doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md) · `webui-guide.md` §9.12.8
 - [ ] **自動配分変更しない**ことを `docs/spec/system-design.md` §6 監視設計に明記した
 
 ### 13.5 検証

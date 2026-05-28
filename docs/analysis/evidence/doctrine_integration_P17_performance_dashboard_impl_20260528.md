@@ -15,25 +15,26 @@
 
 ## 2. 主要ファイル
 
-| 領域       | パス                                                               |
-| ---------- | ------------------------------------------------------------------ |
-| Dev 画面   | `frontend/src/app/(dev)/dev/pro/page.tsx`（統合ダッシュボード）    |
-| 旧 URL     | `frontend/src/app/(dev)/dev/pro/performance/page.tsx`（301）       |
-| P13 パネル | `frontend/src/components/v2/v2-doctrine-alignment-panel.tsx`       |
-| 共有 View  | `frontend/src/components/v2/v2-pro-performance-dashboard-view.tsx` |
-| Pro 要約   | `frontend/src/components/v2/v2-performance-pro-summary-card.tsx`   |
-| Pro ホーム | `frontend/src/components/v2/v2-pro-dashboard-view.tsx`             |
-| パーサ     | `frontend/src/lib/v2-performance-dashboard.ts`                     |
-| ラベル     | `frontend/src/constants/performance-summary-labels.ts`             |
-| API        | `src/vanguard/api/routes/monitoring.py` — `GET .../performance`    |
-| 生成       | `src/vanguard/analysis/performance_dashboard_builder.py`           |
-| CLI        | `uv run task analysis:build-performance-dashboard`                 |
+| 領域         | パス                                                                                                                                                                                                              |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dev 画面     | `frontend/src/app/(dev)/dev/pro/page.tsx`（統合ダッシュボード）                                                                                                                                                   |
+| 旧 URL       | `frontend/src/app/(dev)/dev/pro/performance/page.tsx`（301）                                                                                                                                                      |
+| P13 パネル   | `frontend/src/components/v2/v2-doctrine-alignment-panel.tsx`                                                                                                                                                      |
+| 共有 View    | `frontend/src/components/v2/v2-pro-performance-dashboard-view.tsx`                                                                                                                                                |
+| 週次運用監視 | `v2-dev-dashboard-ops-section.tsx` · `v2-cg1-progress-detail-card.tsx` · `v2-weekly-recent-actions-card.tsx` · [legacy monitoring 統合](./doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md) |
+| Pro 要約     | `frontend/src/components/v2/v2-performance-pro-summary-card.tsx`                                                                                                                                                  |
+| Pro ホーム   | `frontend/src/components/v2/v2-pro-dashboard-view.tsx`                                                                                                                                                            |
+| パーサ       | `frontend/src/lib/v2-performance-dashboard.ts`                                                                                                                                                                    |
+| ラベル       | `frontend/src/constants/performance-summary-labels.ts`                                                                                                                                                            |
+| API          | `src/vanguard/api/routes/monitoring.py` — `GET .../performance`                                                                                                                                                   |
+| 生成         | `src/vanguard/analysis/performance_dashboard_builder.py`                                                                                                                                                          |
+| CLI          | `uv run task analysis:build-performance-dashboard`                                                                                                                                                                |
 
 ## 3. Dev UI タブ構成（設計 §12 相当）
 
 **2026-05-28 追補**: Dev の正本ルートは **`/dev/pro`**（旧 `/dev/pro/performance` は 301）。「週次運用」タブに **P13 思想整合**（`V2DoctrineAlignmentPanel`・`#doctrine-alignment`）を統合 — [P13 dashboard integration](./doctrine_integration_P13_dashboard_integration_20260528.md) · [`webui-guide.md`](../../spec/webui-guide.md) §9.12.7
 
-1. **週次運用** — traceability / hit_rate_context / auto-halt / **思想整合（Zone・signed KL）** / 券種別 / ローリング 8 週
+1. **週次運用** — **CG-1 KPI・詳細・推奨 5 週表**（旧 `/legacy/monitoring` 統合 · §9.12.8）/ traceability / hit_rate_context / auto-halt / **思想整合（Zone・signed KL）** / 券種別 / ローリング 8 週 / `DevInternalMetricsPanel`
 2. **Forward Ops** — 検証期間・プリセット別成績・券種別横断・条件別・リスク・グラフ
 3. **モデル性能** — OOF AUC / Log Loss / キャリブレーション（Perf-4）
 4. **順位・ベースライン** — 予測順位別・人気順比較（MVP §15.1）

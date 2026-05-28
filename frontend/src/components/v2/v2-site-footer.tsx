@@ -35,7 +35,7 @@ function isActive(pathname: string, href: string, exact: boolean): boolean {
     : pathname === baseHref || pathname.startsWith(`${baseHref}/`);
 }
 
-/** ページ末尾の二次導線（設定・モード切替）。固定配置は行わない。 */
+/** ページ末尾の二次導線（モード切替・管理者）。設定はヘッダ nav（V2Nav）に配置。 */
 export function V2SiteFooter({
   vessel,
   showAdminLink = false,
@@ -88,17 +88,6 @@ export function V2SiteFooter({
               </Button>
             ) : (
               <>
-                <Link
-                  href="/pro/settings"
-                  className={cn(
-                    "transition-colors",
-                    isActive(pathname, "/pro/settings", false)
-                      ? activeLinkClass
-                      : inactiveLinkClass,
-                  )}
-                >
-                  設定
-                </Link>
                 {showDevLink ? (
                   <Link
                     href={DEV_UI_BASE_PATH}
@@ -124,7 +113,7 @@ export function V2SiteFooter({
               </>
             )}
           </div>
-          {showAdminLink ? (
+          {showAdminLink && !inPlay ? (
             <Link
               href="/pro/admin/users"
               className={cn(

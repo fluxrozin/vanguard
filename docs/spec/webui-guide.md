@@ -78,9 +78,11 @@ P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で
 
 **2026-05-28 追記**: **Dev UI**（§9.11）— `/dev` 配下の閲覧専用デバッグ UI を実装（Dev-0〜Dev-4 完了）。vessel ではなく PRO データの read-only ビュー。
 
-**2026-05-28 追記**: **性能ダッシュボード**（§9.12）— Perf-1〜3 実装完了（Dev `/dev/pro/performance` + Pro 要約カード）。証跡: [`doctrine_integration_P17_performance_dashboard_impl_20260528.md`](../analysis/evidence/doctrine_integration_P17_performance_dashboard_impl_20260528.md)
+**2026-05-28 追記**: **性能ダッシュボード**（§9.12）— Perf-1〜4 実装完了（Dev 正本 **`/dev/pro`**・旧 `/dev/pro/performance` は 301 + Pro 要約カード）。証跡: [`doctrine_integration_P17_performance_dashboard_impl_20260528.md`](../analysis/evidence/doctrine_integration_P17_performance_dashboard_impl_20260528.md)
 
 **2026-05-28 追記**: **P13 思想整合（doctrine_alignment）のダッシュボード統合** — 専用ルート `/pro/doctrine`・`/dev/pro/doctrine` を廃止し、`V2DoctrineAlignmentPanel` を `/pro` および Dev `/dev/pro`（「今週の運用」タブ）へ統合。Zone 配分・signed KL 6 マスを Pro でも表示。旧 URL は `#doctrine-alignment` 付きへクライアントリダイレクト。正本は §9.1・§9.11.3・§9.12.7。証跡: [`doctrine_integration_P13_dashboard_integration_20260528.md`](../analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md)
+
+**2026-05-28 追記**: **旧週次モニタリング（`/legacy/monitoring`）の Dev 統合** — CG-1 今週増分（加算対象/対象外）・推奨アクション推移（直近 5 週テーブル）を Dev `/dev/pro` の「今週の運用」タブ先頭（`V2DevDashboardOpsSection`）へ統合。`/legacy/monitoring` は同一コンポーネントを参照用に残す。正本 §9.11.3・§9.12.8。証跡: [`doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md`](../analysis/evidence/doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md)
 
 ## 2. 画面構成
 
@@ -536,10 +538,10 @@ Plan 正本: [`doctrine-integration-plan.md`](../../work/plan/doctrine-integrati
 | `/play/race/[raceId]`  | PLAY   | PLAY 1 レース                                                          | **買い方** 通常/勝負（§9.4.6）。残額はサイトヘッダ帯（§9.2.1）                                                                  |
 | `/play/settings`       | —      | **廃止**（`/play/races` へリダイレクト）                               | 開始時予算・残額はヘッダ帯で表示（§9.2.1）                                                                                      |
 | `/legacy`              | —      | 旧 UI トップ（レース一覧）                                             | **参照用**。本番日常は `/pro`                                                                                                   |
-| `/legacy/monitoring`   | —      | 旧週次モニタリング                                                     | 同上                                                                                                                            |
+| `/legacy/monitoring`   | —      | 旧週次モニタリング（参照用）                                           | CG-1・推奨アクション 5 週・ローリング・券種別。**正本は Dev `/dev/pro` 週次タブ**（§9.12.8）                                    |
 | `/legacy/race/[id]`    | —      | 旧 1 レース画面                                                        | **長期運用**のみ推奨。`single_race_opt` は API 410                                                                              |
 | （301）                | —      | `/monitoring` → `/legacy/monitoring`、`/race/:id` → `/legacy/race/:id` | 旧ブックマーク互換（`next.config.ts`）                                                                                          |
-| `/dev/pro`             | —      | Dev ダッシュボード（§9.11 + §9.12）                                    | 性能タブ統合。**P13** 思想整合は「今週の運用」タブ。`/pro` からの導線なし                                                       |
+| `/dev/pro`             | —      | Dev ダッシュボード（§9.11 + §9.12）                                    | 性能タブ統合。**週次タブ**に旧 `/legacy/monitoring` 相当（CG-1 詳細・推奨 5 週表）+ **P13** 思想整合。`/pro` からの導線なし     |
 | `/dev/pro/performance` | —      | （301）→ `/dev/pro`                                                    | 旧ブックマーク互換。`?section=` を引き継ぐ                                                                                      |
 | `/dev/pro/races`       | —      | Dev レース一覧                                                         | 同上                                                                                                                            |
 | `/dev/pro/race/[id]`   | —      | Dev PRO 1 レース（内部数値開示）                                       | 同上                                                                                                                            |
@@ -1463,14 +1465,14 @@ PRO/PLAY と同様、**ヘッダー帯・フッター帯のみ** vessel 色で�
 
 Dev UI のルートは **`/pro/*` と対称** とし、実装は **PRO ページコンポーネントの共有** を正本とする（コピペによる `/pro` との乖離を禁止）。
 
-| Dev ルート               | 対応する PRO 正本  | 備考                                                              |
-| ------------------------ | ------------------ | ----------------------------------------------------------------- |
-| `/dev/pro`               | `/pro`             | ダッシュボード + 内部 KPI + **思想整合**（`#doctrine-alignment`） |
-| `/dev/pro/performance`   | `/dev/pro`         | **301 互換**（§9.12 タブ統合済）                                  |
-| `/dev/pro/races`         | `/pro/races`       | レース一覧                                                        |
-| `/dev/pro/race/[raceId]` | `/pro/race/[id]`   | 1 レース + 内部数値パネル                                         |
-| `/dev/pro/settings`      | `/pro/settings`    | preview GET のみ（commit 不可）                                   |
-| `/dev/pro/predictions`   | `/pro/predictions` | 予測履歴                                                          |
+| Dev ルート               | 対応する PRO 正本  | 備考                                                                                                                  |
+| ------------------------ | ------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `/dev/pro`               | `/pro`             | ダッシュボード + **週次運用監視**（CG-1 KPI/詳細・推奨 5 週・traceability 等）+ **思想整合**（`#doctrine-alignment`） |
+| `/dev/pro/performance`   | `/dev/pro`         | **301 互換**（§9.12 タブ統合済）                                                                                      |
+| `/dev/pro/races`         | `/pro/races`       | レース一覧                                                                                                            |
+| `/dev/pro/race/[raceId]` | `/pro/race/[id]`   | 1 レース + 内部数値パネル                                                                                             |
+| `/dev/pro/settings`      | `/pro/settings`    | preview GET のみ（commit 不可）                                                                                       |
+| `/dev/pro/predictions`   | `/pro/predictions` | 予測履歴                                                                                                              |
 
 **P13 思想整合（2026-05-28 統合）**: 専用ルートは廃止。`V2DoctrineAlignmentPanel`（`v2-doctrine-alignment.ts`）を **`/pro` 本文**および Dev **`/dev/pro` の「今週の運用」タブ**に配置する。表示項目: Zone 配分・signed KL 6 マス・school 分類・週次損失 4 区分・戦術切替（週内）等。監視専用（Plan §5.13.2）。Pro では auto-halt / 的中率 verdict は既存カードと重複しないよう `embedded` モードで戦術切替のみ別カード化。
 
@@ -1535,7 +1537,7 @@ Dev パネル内では **生 JSON・内部キー表示を許可** する（§9.9
 
 - **§9.3 Operator UX**: `/pro`・`/play` では不変。Dev は別ルートの例外。
 - **§9.8.7 カラーモード**: Dev の黒ヘッダーは **vessel アクセント** であり、ダークモード follow-up ではない（§9.8.7「将来」非搭載決定と矛盾しない）。
-- **`/legacy`**: Dev UI 実装・安定後に legacy 削除を進める場合、legacy が担っていた詳細表示の一部を Dev に移す。
+- **`/legacy/monitoring`**: **2026-05-28** に CG-1 詳細・推奨アクション 5 週表を Dev `/dev/pro` 週次タブへ統合済み（§9.12.8）。`/legacy/monitoring` は共有コンポーネントの参照用。legacy ルート群のコード削除は Stage 5 観察後に別 PR（§1.1.4）。
 
 #### 9.11.8 実装フェーズ（目安）
 
@@ -1599,15 +1601,15 @@ Dev の性能 UI は **`/dev/pro` に統合**済み。`/dev/pro/performance` は
 
 #### 9.12.5 実装フェーズ（目安）
 
-| 段階   | 内容                                                                         | 判定                                                                                                        |
-| ------ | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Perf-0 | 設計正本 `performance-dashboard-design.md` + 本節 §9.12 起票                 | ✅                                                                                                          |
-| Perf-1 | Dev `/dev/pro/performance` — 券種別表・ローリング 8 週・週次 traceability    | ✅ 既存 weekly API                                                                                          |
-| Perf-2 | `performance_dashboard.json` 生成スクリプト + API + Dev タブ UI（MVP §15.1） | ✅ Forward Ops 集計                                                                                         |
-| Perf-3 | Pro ホーム要約カード（verdict・推奨判定のみ）                                | ✅ §9.3 準拠 · [impl](../analysis/evidence/doctrine_integration_P17_performance_dashboard_impl_20260528.md) |
-| Perf-4 | 条件別分析・グラフ・解釈・モデル性能（§15.2）                                | ✅ [impl](../analysis/evidence/doctrine_integration_Perf4_impl_20260528.md)（2026-05-28 合議可決）          |
-| Perf-5 | 競馬場×距離多軸・4 プリセット BT 比較                                        | 次四半期候補                                                                                                |
-| P13-UI | P13 思想整合パネルのダッシュボード統合（専用ルート廃止）                     | ✅ §9.12.7                                                                                                  |
+| 段階   | 内容                                                                                  | 判定                                                                                                        |
+| ------ | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Perf-0 | 設計正本 `performance-dashboard-design.md` + 本節 §9.12 起票                          | ✅                                                                                                          |
+| Perf-1 | Dev `/dev/pro` 週次タブ — CG-1 詳細・推奨 5 週・券種別・ローリング 8 週・traceability | ✅ 既存 weekly API · §9.12.8                                                                                |
+| Perf-2 | `performance_dashboard.json` 生成スクリプト + API + Dev タブ UI（MVP §15.1）          | ✅ Forward Ops 集計                                                                                         |
+| Perf-3 | Pro ホーム要約カード（verdict・推奨判定のみ）                                         | ✅ §9.3 準拠 · [impl](../analysis/evidence/doctrine_integration_P17_performance_dashboard_impl_20260528.md) |
+| Perf-4 | 条件別分析・グラフ・解釈・モデル性能（§15.2）                                         | ✅ [impl](../analysis/evidence/doctrine_integration_Perf4_impl_20260528.md)（2026-05-28 合議可決）          |
+| Perf-5 | 競馬場×距離多軸・4 プリセット BT 比較                                                 | 次四半期候補                                                                                                |
+| P13-UI | P13 思想整合パネルのダッシュボード統合（専用ルート廃止）                              | ✅ §9.12.7                                                                                                  |
 
 着手タイミング: Doctrine 層 A forward と **並走可**。ただし `mvp_weekly` の n_bets 不足週では Dev 表示が空になりうるため、Phase 1 はバックテスト artifacts の併記を Dev のみ許容する。
 
@@ -1633,4 +1635,23 @@ Plan §5.13（P13 週次レポート）の `doctrine_alignment` ブロックを�
 
 - **§9.3 Operator UX**: `/pro`・`/play` では変更しない。性能数値の生開示は Dev のみ。
 - **§9.11 Dev UI**: 性能ダッシュボードの **フル表示面**。mutation 禁止・`session_mode=pro` 固定は維持。
-- **`/legacy/monitoring`**: Perf-1 までの参考実装。legacy 削除後は Dev 性能面が後継。
+- **`/legacy/monitoring`**: **2026-05-28** 時点で週次監視の**実装正本は Dev `/dev/pro` 週次タブ**（§9.12.8）。legacy ページは同一カードの参照用。legacy ルート削除後も Dev が後継。
+
+#### 9.12.8 旧週次モニタリング（`/legacy/monitoring`）の Dev 統合
+
+**Status**: **Implemented**（2026-05-28）
+
+旧 UI の週次運用状況画面（`frontend/src/app/legacy/monitoring/page.tsx`）が担っていた **運用監視の必須要素**を、Dev 性能ダッシュボードの **「今週の運用」タブ**（`V2ProPerformanceDashboardView` · `showDevOpsPanels=true`）へ統合した。`/pro` ホームは §9.1 のとおり **簡易 KPI + 思想整合 + 性能要約**のままとし、5 週テーブル等の詳細は Dev のみとする。
+
+| 旧 `/legacy/monitoring`                     | Dev 週次タブでの配置           | コンポーネント                                                           |
+| ------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------ |
+| CG-1 累積 + **今週増分**（加算対象/対象外） | 週次タブ先頭（KPI 3 枚の直下） | `V2Cg1ProgressDetailCard`（`latest` の `n_bets` / `cg1_count_eligible`） |
+| 推奨アクション推移（**直近 5 週**）         | 同上                           | `V2WeeklyRecentActionsCard`（`GET .../recent-actions` の `rows` 全件）   |
+| ローリング 8 週安定性                       | 週次タブ後段（既存）           | `V2RollingStabilityCard`                                                 |
+| 券種別指標                                  | 週次タブ（既存・拡張列）       | `V2BetTypeMetricsCard`                                                   |
+
+**Dev 週次タブの追加ブロック**（旧 monitoring に無かったが同一タブに集約）: `V2WeeklyTraceabilityCard` · `V2HitRateContextCard` · `V2AutoHaltCard` · `V2DoctrineAlignmentPanel`（§9.12.7）· `DevInternalMetricsPanel`（`dev_debug`）。
+
+**API**: `GET /api/monitoring/weekly/progress` · `latest` · `recent-actions` · `rolling-history`（データ源 `artifacts/monitoring/mvp_weekly/`）。契約は [`api-and-data-contract.md`](api-and-data-contract.md) §4.12。
+
+**実装**: `v2-dev-dashboard-ops-section.tsx` · `v2-weekly-monitoring-display.ts` · `dashboard-ui-labels.ts`（`cg1DetailTitle` / `recentActionsTitle` 等）。**証跡**: [`doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md`](../analysis/evidence/doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md)

@@ -19,14 +19,14 @@ P17 Stage 4 リリース（[Stage 4 証跡](doctrine_integration_P17_stage4_rele
 
 ## 2. URL 正本（Stage 4）
 
-| URL                                               | 挙動                                            |
-| ------------------------------------------------- | ----------------------------------------------- |
-| `/`                                               | `/pro` へ（遊びセッション中のみ `/play/races`） |
-| `/pro`・`/play/*`                                 | 新 UI 正本                                      |
-| `/v2`・`/v2/*`                                    | `/pro`・`/:path*` へ 301（`next.config.ts`）    |
-| `/legacy`・`/legacy/monitoring`・`/legacy/race/*` | 旧 UI（参照用）                                 |
-| `/monitoring`                                     | `/legacy/monitoring` へ 301                     |
-| `/race/:raceId`                                   | `/legacy/race/:raceId` へ 301（クエリ維持）     |
+| URL                                               | 挙動                                                                                                                                                                          |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                               | `/pro` へ（遊びセッション中のみ `/play/races`）                                                                                                                               |
+| `/pro`・`/play/*`                                 | 新 UI 正本                                                                                                                                                                    |
+| `/v2`・`/v2/*`                                    | `/pro`・`/:path*` へ 301（`next.config.ts`）                                                                                                                                  |
+| `/legacy`・`/legacy/monitoring`・`/legacy/race/*` | 旧 UI（参照用）。週次監視の**実装正本は Dev `/dev/pro` 週次タブ**（2026-05-28 · [monitoring 統合](./doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md)） |
+| `/monitoring`                                     | `/legacy/monitoring` へ 301                                                                                                                                                   |
+| `/race/:raceId`                                   | `/legacy/race/:raceId` へ 301（クエリ維持）                                                                                                                                   |
 
 実装配置: 新 UI `frontend/src/app/(operator)/`、旧 UI `frontend/src/app/legacy/`。
 

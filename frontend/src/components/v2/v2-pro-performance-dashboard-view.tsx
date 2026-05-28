@@ -140,8 +140,8 @@ export function V2ProPerformanceDashboardView({
 }: V2ProPerformanceDashboardViewProps) {
   const [progress, setProgress] = useState<WeeklyProgressSummary | null>(null);
   const [latest, setLatest] = useState<Record<string, unknown> | null>(null);
-  const [recentRow, setRecentRow] = useState<WeeklyRecentActionRow | null>(
-    null,
+  const [recentActions, setRecentActions] = useState<WeeklyRecentActionRow[]>(
+    [],
   );
   const [performanceRaw, setPerformanceRaw] = useState<Record<
     string,
@@ -182,7 +182,7 @@ export function V2ProPerformanceDashboardView({
 
       setProgress(p);
       setLatest(l);
-      setRecentRow(actions.rows?.[0] ?? null);
+      setRecentActions(actions.rows ?? []);
       setRollingCards(rh.cards ?? null);
       setRollingRows(rh.rows ?? []);
 
@@ -196,7 +196,7 @@ export function V2ProPerformanceDashboardView({
       setError(e instanceof Error ? e.message : "データの取得に失敗した");
       setProgress(null);
       setLatest(null);
-      setRecentRow(null);
+      setRecentActions([]);
       setRollingCards(null);
       setRollingRows([]);
       setPerformanceRaw(null);
@@ -235,7 +235,7 @@ export function V2ProPerformanceDashboardView({
         }
         setProgress(p);
         setLatest(l);
-        setRecentRow(actions.rows?.[0] ?? null);
+        setRecentActions(actions.rows ?? []);
         setRollingCards(rh.cards ?? null);
         setRollingRows(rh.rows ?? []);
         if (performanceResult.ok) {
@@ -281,6 +281,7 @@ export function V2ProPerformanceDashboardView({
   const hitRateContext = parseHitRateContextFromLatest(latest);
   const doctrineAlignment = parseDoctrineAlignmentFromLatest(latest);
 
+  const recentRow = recentActions[0] ?? null;
   const shrinkInput = {
     recommendedAction:
       recentRow?.action ?? toStringField(latest, "recommended_action"),
@@ -359,7 +360,8 @@ export function V2ProPerformanceDashboardView({
           {showDevOpsPanels ? (
             <V2DevDashboardOpsSection
               progress={progress}
-              recentRow={recentRow}
+              latest={latest}
+              recentActions={recentActions}
             />
           ) : null}
 

@@ -258,6 +258,8 @@
 - 用途: 週次運用 JSON（`artifacts/monitoring/mvp_weekly/`）の閲覧
 - response: `200 OK`（要約または週次サマリオブジェクト）。ファイル未整備時は `404` 等になり得る
 - 関連: `GET /api/monitoring/weekly/recent-actions` · `GET /api/monitoring/weekly/rolling-history` — 同上データ源
+- `recent-actions`: 直近 **最大 5 週**の推奨アクション行（`action` · `reason` · `recommended_bet_size_scale` · `guardrail_*`）。Dev UI 正本は [`webui-guide.md`](webui-guide.md) §9.12.8（`V2WeeklyRecentActionsCard`）。`/pro` は最新 1 週の要約のみ
+- `latest`: 最新週 JSON。CG-1 今週増分は `n_bets` と `cg1_count_eligible` から Dev が算出（`parseCg1WeeklyIncrement`）
 
 ### 4.12.1 `GET /api/monitoring/performance`
 

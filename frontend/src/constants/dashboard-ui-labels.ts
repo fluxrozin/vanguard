@@ -79,6 +79,11 @@ export const DASHBOARD_COPY = {
   adoptionGateProgress: "採用目標の進捗",
   adoptionGateTarget: "採用目標（150件）",
   cumulativeBets: "累積購入件数",
+  cg1DetailTitle: "Conditional Go #1（件数蓄積）達成度",
+  cg1DetailHint: "累積 n_bets の達成状況（CG-1）",
+  recentActionsTitle: "推奨アクション推移（直近5週）",
+  recentActionsHint:
+    "週次パイプラインの推奨アクション・bet_size_scale・ガードレール",
   weeklyBets: "今週の購入件数",
   correctedRoi: "回収率（補正後）",
   maxDrawdown: "最大ドローダウン",

@@ -875,10 +875,11 @@ Gate 正式（層 A 未到達）・§10 延期 4 件・P4 Hard/OPT・P17 legacy 
 - [x] **P17 レガシー UI コード削除** — **2026-05-28 延期可決**（Stage 5 統計 1 週 + legacy API 0 access 確認後 **別 PR**）— [pending closure minutes](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_minutes_20260528.md)
 - [x] **Dev UI（§9.11）Dev-0**: `VANGUARD_DEV_UI_ENABLED` + middleware + `DevLayoutShell` + env off 時 404 — [§9.11](../../docs/spec/webui-guide.md#911-dev-ui--閲覧専用デバッグ-ui)
 - [x] **Dev UI Dev-1**: `/dev/pro/race/[id]` — 共有 PRO 1 レース + `readOnly` + 内部数値パネル（API `session_mode=pro` 固定）
-- [x] **Dev UI Dev-2〜3**: `/dev/pro` ダッシュボード・races・**`/dev/pro/performance`**・settings preview・predictions・doctrine（mutation UI なし）
+- [x] **Dev UI Dev-2〜3**: `/dev/pro` ダッシュボード・races・settings preview・predictions（思想整合は週次タブ統合 · `/dev/pro/performance` は 301）
+- [x] **旧 `/legacy/monitoring` → Dev 週次タブ統合**（CG-1 詳細・推奨 5 週表）— [evidence](../../docs/analysis/evidence/doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md) · `webui-guide.md` §9.12.8（2026-05-28）
 - [x] **Dev UI Dev-4**: API `dev_debug` フィールド（`VANGUARD_DEV_UI_ENABLED` + `X-Vanguard-Dev-Debug: 1` ゲート）
 - [x] **性能ダッシュボード Perf-0**: 設計正本 [`performance-dashboard-design.md`](../../docs/spec/performance-dashboard-design.md) + [`webui-guide.md` §9.12](../../docs/spec/webui-guide.md#912-性能ダッシュボードperformance-dashboard)（2026-05-28）
-- [x] **性能ダッシュボード Perf-1**: Dev `/dev/pro/performance` — 券種別 KPI・ローリング 8 週・週次 traceability（既存 weekly API）
+- [x] **性能ダッシュボード Perf-1**: Dev `/dev/pro` 週次タブ — CG-1 詳細・推奨 5 週・券種別・ローリング 8 週・traceability（既存 weekly API · §9.12.8）
 - [x] **性能ダッシュボード Perf-2**: `performance_dashboard.json` 生成 + `GET /api/monitoring/performance` + Dev タブ UI（設計正本 §15.1 MVP）
 - [x] **性能ダッシュボード Perf-3**: Pro ホーム要約カード（verdict・推奨判定のみ・§9.3 準拠）— [impl](../../docs/analysis/evidence/doctrine_integration_P17_performance_dashboard_impl_20260528.md)（2026-05-28）
 - [x] **性能ダッシュボード Perf-4**: モデル性能タブ・条件別・リスク・グラフ・Pro 強い条件 1 行 — [合議](./../../docs/analysis/evidence/doctrine_integration_Perf4_council_minutes_20260528.md) / [impl](../../docs/analysis/evidence/doctrine_integration_Perf4_impl_20260528.md)（2026-05-28）
