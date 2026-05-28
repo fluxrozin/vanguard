@@ -1291,7 +1291,7 @@ export interface components {
     };
     /**
      * MePatchRequest
-     * @description 自分のプロフィール更新（表示名のみ）.
+     * @description 自分のプロフィール更新(表示名のみ).
      */
     MePatchRequest: {
       /** Display Name */

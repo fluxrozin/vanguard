@@ -3136,7 +3136,7 @@
           "display_name"
         ],
         "title": "MePatchRequest",
-        "description": "自分のプロフィール更新（表示名のみ）."
+        "description": "自分のプロフィール更新(表示名のみ)."
       },
       "MeResponse": {
         "properties": {
