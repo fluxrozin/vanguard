@@ -12,6 +12,13 @@ import {
   V2PerformanceRankByCard,
 } from "@/components/v2/v2-performance-analysis-cards";
 import {
+  V2PerformanceConditionalCard,
+  V2PerformanceForwardOpsChartsCard,
+  V2PerformanceInterpretationCard,
+  V2PerformanceModelMetricsCard,
+  V2PerformanceRiskCard,
+} from "@/components/v2/v2-performance-perf4-cards";
+import {
   V2PerformancePresetComparisonCard,
   V2PerformanceSummaryCard,
 } from "@/components/v2/v2-performance-forward-ops-cards";
@@ -46,11 +53,17 @@ import {
   type BetTypeMetricsRow,
 } from "@/lib/v2-weekly-performance";
 
-type PerformanceSection = "weekly" | "forward_ops" | "analysis" | "audit";
+type PerformanceSection =
+  | "weekly"
+  | "forward_ops"
+  | "model"
+  | "analysis"
+  | "audit";
 
 const SECTIONS: { id: PerformanceSection; label: string }[] = [
   { id: "weekly", label: "週次運用" },
   { id: "forward_ops", label: "Forward Ops" },
+  { id: "model", label: "モデル性能" },
   { id: "analysis", label: "順位・ベースライン" },
   { id: "audit", label: "監査" },
 ];
@@ -344,6 +357,13 @@ export function V2ProPerformanceDashboardView({
                 snapshot={performance}
                 showExpandedMetrics={showExpandedMetrics}
               />
+              <V2PerformanceConditionalCard
+                snapshot={performance}
+                showExpandedMetrics={showExpandedMetrics}
+              />
+              <V2PerformanceRiskCard snapshot={performance} />
+              <V2PerformanceForwardOpsChartsCard snapshot={performance} />
+              <V2PerformanceInterpretationCard snapshot={performance} />
               <V2BetTypeMetricsCard
                 metrics={forwardOpsBetTypes}
                 showExpandedColumns={showExpandedMetrics}
@@ -351,6 +371,20 @@ export function V2ProPerformanceDashboardView({
                 description="CG1 対象週の portfolio_bets を横断集計した券種別 ROI。"
               />
             </>
+          )}
+        </div>
+      ) : null}
+
+      {!error && section === "model" ? (
+        <div className="space-y-6 px-4 md:px-0">
+          {performanceError ? (
+            <Card variant="edge" className="border-destructive">
+              <CardContent className="pt-6">
+                <p className="text-destructive text-sm">{performanceError}</p>
+              </CardContent>
+            </Card>
+          ) : (
+            <V2PerformanceModelMetricsCard snapshot={performance} />
           )}
         </div>
       ) : null}

@@ -13,7 +13,7 @@
 
 ## 今週の優先タスク
 
-**Doctrine Integration（2026-05-28 更新）**: **P5 Phase 5.D 第一合議** — D1 Prod GO **延期**、thr **0.05** / v0_2 **予定固定**（[minutes](../analysis/evidence/doctrine_integration_P5_stage3_council_minutes_20260528.md)）。**P4 Hard** — Optuna 50t 完走・層 B gate10 **未達** → **Firm bounded 維持**（[hard bounded](../analysis/evidence/doctrine_integration_P4_hard_bounded_20260528.md) / [methodology](../analysis/evidence/doctrine_integration_P4_portfolio_opt_methodology_20260528.md)）。**次**: 日次 forward プローブ → w23 到達後 **G4-P5-D1-R1**・層 A 連続4週。P4-OPT-\* は合議後。
+**Doctrine Integration（2026-05-28 更新）**: **P4-OPT-1〜4 完了** — holdout 窓・interior penalty（[evidence](../analysis/evidence/doctrine_integration_P4_opt_holdout_interior_20260528.md)）· gate10 連動 best 選定・横並び監査（[evidence](../analysis/evidence/doctrine_integration_P4_opt_gate10_20260528.md)）。**P5 Phase 5.D 第一合議** — D1 Prod GO **延期**。**次**: 日次 forward プローブ → w23 到達後 **G4-P5-D1-R1**・層 A 連続4週。
 
 本書は実行順と完了条件の正本とする。背景方針は `docs/guide/strategy-and-roadmap.md`、運用手順の詳細は `docs/guide/operations-guide.md` を参照すること。**Layer1 純粋レーン**（Meta/Decision 境界・`layer1_pure`・禁止列 JSON・棚卸し手順）の正本は [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md)（補助: `scripts/dump_layer1_feature_inventory.py`（`uv run task analysis:dump-layer1-feature-inventory`、`--layer1-pure` で学習列に揃える）、既定禁止リスト・テンプレ `configs/layer1_pure/banned_feature_columns*.json`、参照 TOML `configs/backtest/layer1_pure_lane_reference.toml`、Decision 行スキーマ・v0 ビルド `src/vanguard/analysis/decision_contract.py` / `decision_dataset.py`（`uv run task analysis:build-decision-dataset-schema`、`scripts/build_decision_dataset.py --predictions-path ... --output-path ... [--join-odds-snapshot t6] [--include-v0-1-extras]`）、学習スタブ `decision_stub_train.py`（`uv run task analysis:train-decision-stub -- --dataset-path ... [--feature-set v0_1]`）・LightGBM `decision_train.py`（`uv run task analysis:train-decision-lgbm -- --dataset-path ... [--feature-set v0_1]`）・Shadow スコア `decision_scorer`（`uv run task analysis:score-decision-predictions -- --predictions-path ... --model-path ... --output-path ...`））。
 
@@ -377,12 +377,12 @@ DB 待ち以外で着手可能だった follow-up を消化した。
 
 | ID       | 内容                                          | 状態 |
 | -------- | --------------------------------------------- | ---- |
-| P4-OPT-1 | `mvp_weekly` holdout 窓を objective に追加    | ⏳   |
-| P4-OPT-2 | OOF top-K → replay で gate10 連動 best 選定   | ⏳   |
-| P4-OPT-3 | Hard 段階の bounds 内 doctrine 常時ペナルティ | ⏳   |
-| P4-OPT-4 | trial 1 / 36 / Firm の横並び replay 監査      | ⏳   |
+| P4-OPT-1 | `mvp_weekly` holdout 窓を objective に追加    | ✅   |
+| P4-OPT-2 | OOF top-K → replay で gate10 連動 best 選定   | ✅   |
+| P4-OPT-3 | Hard 段階の bounds 内 doctrine 常時ペナルティ | ✅   |
+| P4-OPT-4 | trial 1 / 36 / Firm の横並び replay 監査      | ✅   |
 
-### Dev UI follow-up キュー（2026-05-28 起票・未着手）
+### Dev UI follow-up キュー（2026-05-28 完了）
 
 正本: [`webui-guide.md` §9.11](../spec/webui-guide.md#911-dev-ui--閲覧専用デバッグ-ui) · 性能ダッシュボードは [`§9.12`](../spec/webui-guide.md#912-性能ダッシュボードperformance-dashboard) / [`performance-dashboard-design.md`](../spec/performance-dashboard-design.md)。**vessel ではない** PRO 閲覧専用 UI。ライト本文 + 黒ヘッダー/フッター。`VANGUARD_DEV_UI_ENABLED=1` 時のみ `/dev/*` 到達可。モバイル不可。`/pro` から導線なし。
 
@@ -390,7 +390,7 @@ DB 待ち以外で着手可能だった follow-up を消化した。
 | ------ | -------------------------------------------------------------------------------- | ---- |
 | Dev-0  | env + middleware + `DevLayoutShell`                                              | ✅   |
 | Dev-1  | `/dev/pro/race/[id]` + 内部数値パネル + readOnly                                 | ✅   |
-| Dev-2  | `/dev/pro` + `/dev/pro/races`                                                    | ✅   |
+| Dev-2  | `/dev/pro` + `/dev/pro/races` + `/dev/pro/performance`                           | ✅   |
 | Dev-3  | settings preview / predictions / doctrine                                        | ✅   |
 | Dev-4  | API debug フィールド（任意・サーバー側ゲート）                                   | ✅   |
 | Perf-0 | 性能ダッシュボード設計正本（`performance-dashboard-design.md` + §9.12）          | ✅   |
@@ -398,9 +398,9 @@ DB 待ち以外で着手可能だった follow-up を消化した。
 | Perf-2 | `performance_dashboard.json` + Dev タブ UI（MVP）                                | ✅   |
 | Perf-3 | Pro ホーム要約カード（verdict のみ）                                             | ✅   |
 
-正本: [`performance-dashboard-design.md`](../spec/performance-dashboard-design.md) · [`webui-guide.md` §9.12](../spec/webui-guide.md#912-性能ダッシュボードperformance-dashboard)
+正本: [`performance-dashboard-design.md`](../spec/performance-dashboard-design.md) · [`webui-guide.md` §9.12](../spec/webui-guide.md#912-性能ダッシュボードperformance-dashboard) · 実装証跡 [`doctrine_integration_P17_performance_dashboard_impl_20260528.md`](../analysis/evidence/doctrine_integration_P17_performance_dashboard_impl_20260528.md)
 
-着手目安: Perf-1 は Dev UI 完了後いつでも。Perf-2 以降は集計パイプライン起票後（[checklist §5.14](../../work/plan/doctrine-integration-checklist.md)）。
+Perf-4 完了（2026-05-28）— [impl](../analysis/evidence/doctrine_integration_Perf4_impl_20260528.md)。Perf-5（競馬場×距離・4プリセット BT）は次四半期候補。**再生成**: `uv run task analysis:build-performance-dashboard`（週次パイプライン完了時も自動実行）。
 
 ### 週次コマンド（プレースホルダ `YYYYwWW`）
 

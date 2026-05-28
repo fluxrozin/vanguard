@@ -18,6 +18,7 @@ import pandas as pd
 import structlog
 
 from vanguard.analysis.auto_halt import load_auto_halt_history_from_mvp_weekly, resolve_staking_mode_with_auto_halt
+from vanguard.analysis.performance_dashboard_builder import refresh_performance_dashboard_json
 from vanguard.analysis.portfolio_simulator import (
     compute_metrics_by_bet_type,
     load_params_from_toml,
@@ -1396,6 +1397,7 @@ def _run_portfolio_audit_only_cli(args: argparse.Namespace) -> None:
         metrics_path=str(metrics_path),
         sync_run_meta=not bool(getattr(args, "no_sync_run_meta", False)),
     )
+    refresh_performance_dashboard_json()
 
 
 def main() -> None:
@@ -1609,6 +1611,7 @@ def main() -> None:
         stage2_feature_ab_decision_path=str(stage2_ab_decision_path) if stage2_ab_decision_path else "",
         operation_approval_audit_path=str(approval_audit_path),
     )
+    refresh_performance_dashboard_json()
 
 
 if __name__ == "__main__":

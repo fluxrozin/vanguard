@@ -144,6 +144,27 @@ per-horse Layer1 とは独立した **レース単位**予測層である。`pac
 - モデル更新時は API/UI の回帰確認を実施すること
 - パイプライン経路は `predictions_meta.csv`（`VANGUARD_PIPELINE_PREDICTIONS_PATH` または `VANGUARD_PIPELINE_PREDICTIONS_META_RUN_NAME` 配下の最新 Run）を参照する。成果物定義・一体更新方針・現行 TOML の正本は `docs/guide/operations-guide.md` §5.4 とする
 
+### 5.3 JRA 8 券種正本（Doctrine v2.7 同期・Vol.III §01 / 付録 III-A）
+
+Vanguard の執行・最適化・API は **JRA 発売 8 券種**を中心とする。Doctrine Vol.III §01（2026-05-28 v2.7 同期）と実装の `BetType` 8 値は、以下の **正本順序** で記述する。
+
+**正本順序**: 単勝 → 複勝 → 枠連 → 馬連 → **ワイド** → 馬単 → 三連複 → 三連単
+
+| 順  | JRA（日本語） | API `bet_type`   | 備考                                                              |
+| --- | ------------- | ---------------- | ----------------------------------------------------------------- |
+| 1   | 単勝          | `win`            | —                                                                 |
+| 2   | 複勝          | `show`           | DB 払戻 `place`                                                   |
+| 3   | 枠連          | `frame_quinella` | 枠番ペア。DB `quinella_bracket`                                   |
+| 4   | 馬連          | `quinella`       | —                                                                 |
+| 5   | ワイド        | `wide`           | v2.7 で doctrine 正本に組み込み。`w_wide_min ≥ 0.10`（Plan §5.4） |
+| 6   | 馬単          | `exacta`         | —                                                                 |
+| 7   | 三連複        | `trio`           | —                                                                 |
+| 8   | 三連単        | `trifecta`       | —                                                                 |
+
+**WIN5（補遺・特別運用券種）**: 通常 8 券種に **含めない**。Doctrine Vol.III §01 末尾「補遺：特別運用券種」として位置づけ、現行実装も **WIN5 非対応**である。Vol.II §02 / Vol.V §03 の歴史的言及は維持する（Plan v2.7 合議方針）。
+
+**戦術プリセットとの関係**: PRO 4 戦術（保守・分散・積極）が各券種をどう扱うかは [`webui-guide.md`](webui-guide.md) §9.4.5.2a 採用券種マトリクスを正本とする。DB キー・表示契約の詳細は [`api-and-data-contract.md`](api-and-data-contract.md) §5.3.1。用語翻訳は [`glossary.md`](glossary.md) §2。
+
 ## 6. 監視設計
 
 ### 6.1 運用監視

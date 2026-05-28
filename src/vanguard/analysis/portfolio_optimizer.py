@@ -7,6 +7,7 @@ import json
 from collections.abc import Mapping
 from dataclasses import asdict
 from pathlib import Path
+from typing import cast
 
 import optuna
 import pandas as pd
@@ -14,14 +15,18 @@ import structlog
 
 from vanguard.analysis.bet_type_calibrator import BetTypeCalibrators, load_calibrators
 from vanguard.analysis.data_loader import load_quinella_bracket_odds_for_prediction_csvs
+from vanguard.analysis.p4_holdout_window import HOLDOUT_WINDOW_LABEL, resolve_holdout_predictions_path
 from vanguard.analysis.portfolio_simulator import (
     ALL_BET_TYPES,
     NoBetConfig,
     PortfolioParams,
+    WindowSimulationResult,
     compute_metrics_by_bet_type,
+    compute_zone_share,
     save_results,
     simulate_windows,
 )
+from vanguard.analysis.zone import ZoneLabel, kl_zone_multiplier
 
 logger = structlog.get_logger()
 
@@ -202,6 +207,65 @@ def _doctrine_penalty(
     return alpha * penalty
 
 
+def _doctrine_interior_penalty(
+    params: PortfolioParams,
+    *,
+    zone_share_actual: dict[str, float],
+    kl_violation: float,
+    beta_zone: float = 1.0,
+    beta_kl: float = 1.0,
+) -> float:
+    """bounds 内でも zone 中心乖離と KL 曝露を常時ペナルティする (P4-OPT-3)."""
+    penalty = 0.0
+    for label in ("A", "B", "C"):
+        share = zone_share_actual.get(label, 0.0)
+        lo = params.zone_share_min.get(label, 0.0)
+        hi = params.zone_share_max.get(label, 1.0)
+        mid = (lo + hi) / 2.0
+        penalty += beta_zone * (share - mid) ** 2
+    penalty += beta_kl * max(0.0, kl_violation) ** 2
+    return penalty
+
+
+def compute_kl_violation_from_tickets(*, tickets: pd.DataFrame, params: PortfolioParams) -> float:
+    """ticket の zone / signed_kl から KL 規律違反度 (0〜1 付近) を算出する."""
+    if tickets.empty or "zone" not in tickets.columns or "signed_kl" not in tickets.columns:
+        return 0.0
+    total_bet = float(tickets["bet_amount"].sum())
+    if total_bet <= 0:
+        return 0.0
+    penalty_mass = 0.0
+    for _, row in tickets.iterrows():
+        zone_raw = str(row["zone"])
+        if zone_raw not in ("A", "B", "C"):
+            continue
+        zone = cast(ZoneLabel, zone_raw)
+        skl = float(row["signed_kl"])
+        bet_amount = float(row["bet_amount"])
+        mult = kl_zone_multiplier(zone, skl, theta_high=params.kl_theta_high)
+        if mult < 1.0:
+            penalty_mass += bet_amount * (1.0 - mult)
+        elif zone == "C" and skl < params.kl_theta_high:
+            penalty_mass += bet_amount * 0.5
+    return penalty_mass / total_bet
+
+
+def aggregate_doctrine_penalty_inputs(
+    results: list[WindowSimulationResult],
+    *,
+    params: PortfolioParams,
+) -> tuple[dict[str, float], float]:
+    """simulate 結果から zone_share_actual と kl_violation を集約する."""
+    ticket_frames = [r.tickets for r in results if not r.tickets.empty]
+    if not ticket_frames:
+        empty_zone = {"A": 0.0, "B": 0.0, "C": 0.0}
+        return empty_zone, 0.0
+    all_tickets = pd.concat(ticket_frames, ignore_index=True)
+    zone_share = compute_zone_share(all_tickets)
+    kl_violation = compute_kl_violation_from_tickets(tickets=all_tickets, params=params)
+    return zone_share, kl_violation
+
+
 def _objective_value(
     metrics_df: pd.DataFrame,
     *,
@@ -216,6 +280,7 @@ def _objective_value(
     beta_kl: float = 1.0,
     zone_share_actual: dict[str, float] | None = None,
     kl_violation: float = 0.0,
+    use_interior_penalty: bool = False,
 ) -> float:
     if metrics_df.empty:
         return -1e9
@@ -228,7 +293,7 @@ def _objective_value(
     base = roi - lambda_dd * dd_penalty + mu_sharpe * sharpe - nu_turnover * turnover - bets_penalty
     if params is None:
         return base
-    return base - _doctrine_penalty(
+    penalty = _doctrine_penalty(
         params,
         zone_share_actual=zone_share_actual,
         kl_violation=kl_violation,
@@ -236,6 +301,15 @@ def _objective_value(
         beta_zone=beta_zone,
         beta_kl=beta_kl,
     )
+    if use_interior_penalty and doctrine_alpha > 0.0 and zone_share_actual is not None:
+        penalty += _doctrine_interior_penalty(
+            params,
+            zone_share_actual=zone_share_actual,
+            kl_violation=kl_violation,
+            beta_zone=beta_zone,
+            beta_kl=beta_kl,
+        )
+    return base - penalty
 
 
 def _params_from_trial(
@@ -464,6 +538,8 @@ def run_optimization(
     n_jobs: int = 1,
     doctrine_alpha_stage: str = "baseline",
     enforce_doctrine_bounds_sampling: bool = False,
+    holdout_week_labels: list[str] | None = None,
+    doctrine_interior_penalty: bool = False,
 ) -> None:
     output_root.mkdir(parents=True, exist_ok=True)
     db_path = output_root / "optuna_study.db"
@@ -494,16 +570,37 @@ def run_optimization(
     else:
         logger.info("校正モデル未検出のためフォールバックパラメータを探索")
 
-    window_to_path = {"2024_2025": input_2024, "2023_2024": input_2023}
+    window_to_path: dict[str, Path] = {"2024_2025": input_2024, "2023_2024": input_2023}
+    holdout_path: Path | None = None
+    if holdout_week_labels:
+        holdout_path = resolve_holdout_predictions_path(
+            week_labels=holdout_week_labels,
+            cache_dir=output_root / "holdout_cache",
+        )
+        window_to_path[HOLDOUT_WINDOW_LABEL] = holdout_path
+        logger.info(
+            "holdout 窓を objective に追加",
+            window=HOLDOUT_WINDOW_LABEL,
+            weeks=holdout_week_labels,
+            path=str(holdout_path),
+        )
+
+    prediction_csvs: list[Path] = [input_2024, input_2023]
+    if holdout_path is not None:
+        prediction_csvs.append(holdout_path)
 
     qb_odds_df: pd.DataFrame | None = None
     try:
         qb_odds_df = load_quinella_bracket_odds_for_prediction_csvs(
-            (input_2024, input_2023),
+            tuple(prediction_csvs),
             statement_timeout_ms=120_000,
         )
     except Exception:
         logger.warning("枠連オッズのロードに失敗したためポートフォリオ最適化は近似オッズで継続", exc_info=True)
+
+    use_interior_penalty = doctrine_interior_penalty or doctrine_alpha_stage == "hard"
+    if use_interior_penalty:
+        logger.info("doctrine interior penalty (P4-OPT-3) を有効化", stage=doctrine_alpha_stage)
 
     def objective(trial: optuna.Trial) -> float:
         params = _params_from_trial(
@@ -522,6 +619,7 @@ def run_optimization(
             quinella_bracket_odds=qb_odds_df,
         )
         metrics_df = pd.DataFrame([{"window": r.window, **asdict(r.metrics)} for r in results])
+        zone_share_actual, kl_violation = aggregate_doctrine_penalty_inputs(results, params=params)
         score = _objective_value(
             metrics_df,
             params=params,
@@ -531,6 +629,9 @@ def run_optimization(
             dd_limit=dd_limit,
             min_bets=min_bets,
             doctrine_alpha=doctrine_alpha,
+            zone_share_actual=zone_share_actual,
+            kl_violation=kl_violation,
+            use_interior_penalty=use_interior_penalty,
         )
         for r in results:
             window = r.window
@@ -545,6 +646,11 @@ def run_optimization(
             trial.set_user_attr(f"{window}_dd", float(metric_row["max_drawdown"]))
             trial.set_user_attr(f"{window}_sharpe", float(metric_row["sharpe_ratio"]))
             trial.set_user_attr(f"{window}_n_bets", int(metric_row["n_bets"]))
+        trial.set_user_attr("zone_share_a", float(zone_share_actual.get("A", 0.0)))
+        trial.set_user_attr("zone_share_b", float(zone_share_actual.get("B", 0.0)))
+        trial.set_user_attr("zone_share_c", float(zone_share_actual.get("C", 0.0)))
+        trial.set_user_attr("kl_violation", float(kl_violation))
+        trial.set_user_attr("doctrine_interior_penalty", use_interior_penalty)
         row: dict[str, object] = {"trial": trial.number, "score": score, **trial.params}
         for key, val in trial.user_attrs.items():
             row[key] = val
@@ -616,11 +722,22 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="w_exacta / w_trifecta / w_frame_quinella の探索上限を DOCTRINE_BOUNDS に合わせる",
     )
+    parser.add_argument(
+        "--holdout-weeks",
+        default="",
+        help="P4-OPT-1: 層 B holdout 窓に使う mvp_weekly 週ラベル (カンマ区切り。例: 2026w10,2026w11,2026w12,2026w13)",
+    )
+    parser.add_argument(
+        "--doctrine-interior-penalty",
+        action="store_true",
+        help="P4-OPT-3: bounds 内でも zone/KL 常時ペナルティ (hard 段階では既定 ON)",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    holdout_week_labels = [w.strip() for w in str(args.holdout_weeks).split(",") if w.strip()]
     run_optimization(
         input_2024=args.input_2024,
         input_2023=args.input_2023,
@@ -635,6 +752,8 @@ def main() -> None:
         n_jobs=args.jobs,
         doctrine_alpha_stage=str(args.doctrine_alpha_stage),
         enforce_doctrine_bounds_sampling=bool(args.enforce_doctrine_bounds_sampling),
+        holdout_week_labels=holdout_week_labels or None,
+        doctrine_interior_penalty=bool(args.doctrine_interior_penalty),
     )
 
 

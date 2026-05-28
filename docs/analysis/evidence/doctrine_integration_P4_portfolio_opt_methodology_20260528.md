@@ -53,16 +53,18 @@ Optuna 最大化: mean(roi_slippage_3pct) - λ_dd·dd_pen - μ·sharpe - ν·tur
 | Gate 4 #1 ROI 非悪化    | **未達**（層 B 正本）                                                                             |
 | 思想改訂                | Hard 不通過は Plan §9 のロールバック手順候補。数値が思想に勝ったわけではなく **ゲート分布で負け** |
 
-## 5. 改善バックログ（コード未着手）
+## 5. 改善バックログ（2026-05-28 実装済み: OPT-1〜4）
 
-優先度は合議で再調整可能である。
+優先度は合議で再調整可能である。実装・層 B 実走: [P4 opt gate10 evidence](./doctrine_integration_P4_opt_gate10_20260528.md)
 
-| ID       | 内容                                                                                            | 期待効果                                 |
-| -------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| P4-OPT-1 | 層 B と同じ `mvp_weekly` 週を **holdout 窓**として objective に追加（学習 2 窓 + holdout 1 窓） | best 選定と gate10 の分布を近づける      |
-| P4-OPT-2 | OOF top-K → 全件同一 `run_p4_firm_shadow_replay` → **gate10 PASS のみ** best 化                 | `study.best` と採用ゲートの二重性解消    |
-| P4-OPT-3 | Hard 段階で bounds 内にも **zone/KL 常時ペナルティ**を効かせる（α の意味を目的関数に反映）      | 「Hard ラベル・Soft 目的」の空洞化を防ぐ |
-| P4-OPT-4 | trial 1 / 36 / Firm bounded の **横並び replay スクリプト**（監査用）                           | 乖離の再現を 1 コマンド化                |
+| ID       | 内容                                                                                            | 状態 |
+| -------- | ----------------------------------------------------------------------------------------------- | ---- |
+| P4-OPT-1 | 層 B と同じ `mvp_weekly` 週を **holdout 窓**として objective に追加（学習 2 窓 + holdout 1 窓） | ✅   |
+| P4-OPT-2 | OOF top-K → 全件同一 `run_p4_firm_shadow_replay` → **gate10 PASS のみ** best 化                 | ✅   |
+| P4-OPT-3 | Hard 段階で bounds 内にも **zone/KL 常時ペナルティ**を効かせる（α の意味を目的関数に反映）      | ✅   |
+| P4-OPT-4 | trial 1 / 36 / Firm bounded の **横並び replay スクリプト**（監査用）                           | ✅   |
+
+実装・スモーク: [OPT-1/3 holdout interior](./doctrine_integration_P4_opt_holdout_interior_20260528.md) · [OPT-2/4 gate10](./doctrine_integration_P4_opt_gate10_20260528.md)
 
 **Prod GO**: 上記いずれも本番 TOML 置換の前提にはしない（Layer B / 合議後）。
 

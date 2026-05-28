@@ -78,7 +78,7 @@ P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で
 
 **2026-05-28 追記**: **Dev UI**（§9.11）— `/dev` 配下の閲覧専用デバッグ UI を実装（Dev-0〜Dev-4 完了）。vessel ではなく PRO データの read-only ビュー。
 
-**2026-05-28 追記**: **性能ダッシュボード**（§9.12）— 設計正本を [`performance-dashboard-design.md`](performance-dashboard-design.md) に起票。UI 実装は未着手。
+**2026-05-28 追記**: **性能ダッシュボード**（§9.12）— Perf-1〜3 実装完了（Dev `/dev/pro/performance` + Pro 要約カード）。証跡: [`doctrine_integration_P17_performance_dashboard_impl_20260528.md`](../analysis/evidence/doctrine_integration_P17_performance_dashboard_impl_20260528.md)
 
 ## 2. 画面構成
 
@@ -782,15 +782,38 @@ v3 UI からは **`standard` / `gamble` を直接選ばない**（legacy API・�
 
 #### 9.4.5.2 戦術プリセット doctrine 整合（v2.6 同期・Vol.III §07）
 
-| Doctrine 要素                 | v3 実装                                                                                                                                                                            | 整合性                   |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| 4 不変要素（EV/¼Kelly/GR/L1） | プリセットは ② 賭け金層のみ。EV・Kelly・ガードレール・Layer1 は不変                                                                                                                | **整合**                 |
-| PLAY × プリセット直交性       | PLAY は `play_race_stance` のみ。`pro_race_tactic` 禁止（§9.4.6）                                                                                                                  | **構造的に整合**         |
-| 心理吸収 (b)                  | 最大連敗開示 UI は **本実装延期**（2026-09 GO/NO-GO）。Stage 5 後 BT 暫定テーブル準備 — [UI minutes](../analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md) | **準備中**               |
-| 心理吸収 (c)                  | 裁量枠隔離は本期構想のみ。OVERRIDE_LOSS 記録継続（Plan §10 #20）                                                                                                                   | **本期非着手**           |
-| 的中率文脈 (a)                | PRO ホーム `V2HitRateContextCard` が `hit_rate_context.verdict` を表示                                                                                                             | **整合**（Plan §5.13.4） |
+| Doctrine 要素                  | v3 実装                                                                                                                                                                            | 整合性                   |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| 4 不変要素（EV/¼Kelly/GR/L1）  | プリセットは ② 賭け金層のみ。EV・Kelly・ガードレール・Layer1 は不変                                                                                                                | **整合**                 |
+| PLAY × プリセット直交性        | PLAY は `play_race_stance` のみ。`pro_race_tactic` 禁止（§9.4.6）                                                                                                                  | **構造的に整合**         |
+| 心理吸収 (b)                   | 最大連敗開示 UI は **本実装延期**（2026-09 GO/NO-GO）。Stage 5 後 BT 暫定テーブル準備 — [UI minutes](../analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md) | **準備中**               |
+| 心理吸収 (c)                   | 裁量枠隔離は本期構想のみ。OVERRIDE_LOSS 記録継続（Plan §10 #20）                                                                                                                   | **本期非着手**           |
+| 的中率文脈 (a)                 | PRO ホーム `V2HitRateContextCard` が `hit_rate_context.verdict` を表示                                                                                                             | **整合**（Plan §5.13.4） |
+| **採用券種マトリクス**（v2.7） | §9.4.5.2a に 8×3 ◎○△✗ を転記。`build_single_race_option_presets` と完全整合                                                                                                        | **整合**（2026-05-28）   |
+| **ワイド組み込み**（v2.7）     | 8 券種正本順序は [`system-design.md`](system-design.md) §5.3・[`glossary.md`](glossary.md) §2。WIN5 は補遺                                                                         | **整合**（2026-05-28）   |
 
 正本: `methodology-and-metrics.md` §3.5（期待レンジ表）・`doctrine_alignment.py`。
+
+#### 9.4.5.2a 採用券種マトリクス（v2.7 追補・Vol.III §07）
+
+Doctrine Vol.III §07「全プリセット × 採用券種マトリクス」を v3.0 正本に転記する。**標準**（`pro_race_tactic=null`）はシステム推奨そのままのため本表から除外する。セル評価（◎ ○ △ ✗）の改訂は四半期合議事項（Plan §8.2）。実装正本は `build_single_race_option_presets()` — 本表と **完全整合**（v2.7 時点でコード変更なし）。
+
+| 券種   | 的中条件              | 保守 | 分散 | 積極 | 選択の理由（要約）                                                       |
+| ------ | --------------------- | ---- | ---- | ---- | ------------------------------------------------------------------------ |
+| 単勝   | 1 着 / 1 頭           | ✗    | ✗    | ◎    | 積極の主役。1 頭集中 × 高オッズ。保守・分散では面的カバーの恩恵がゼロ    |
+| 複勝   | 3 着以内 / 1 頭       | ◎    | △    | ✗    | 保守の主役。分散では低回収のため補助。積極には旨みがない                 |
+| 枠連   | 1・2 着 / 2 枠        | △    | △    | ✗    | レース条件依存が強く標準採用しにくい。同枠複数頭の場面に限り条件付き有効 |
+| 馬連   | 1・2 着 / 2 頭        | △    | ○    | △    | 分散の軸 × 相手流し。積極では馬単が代替                                  |
+| ワイド | 3 着以内 / 2 頭       | ○    | ◎    | ✗    | 面的カバーに最適。保守でも 1 頭軸の安全出口。積極には低オッズすぎる      |
+| 馬単   | 1・2 着 / 2 頭（順）  | ✗    | ✗    | ○    | 着順まで当てる高オッズ券。積極の補助的主力                               |
+| 三連複 | 3 着以内 / 3 頭       | ✗    | ○    | △    | 3〜4 頭カバー時の網。積極では 1 頭集中方針と相性が悪く補助的             |
+| 三連単 | 3 着以内 / 3 頭（順） | ✗    | ✗    | △    | 最高オッズ・点数爆発リスク。積極でも補助的。保守・分散には根本的に不整合 |
+
+**凡例**: ◎ 中心（主たる券種）／ ○ 採用（積極的使用）／ △ 補助（条件次第）／ ✗ 不採用（プリセット目的と不整合）。
+
+**三プリセットの券種差別化**（Vol.III §07 CORE）: 保守は **複勝・ワイド** 中心で的中条件を緩くする。分散は **ワイド・馬連・三連複** で面的カバーを広げる。積極は **単勝・馬単** で 1 頭集中 × 高オッズを狙う。8 券種の API キー・正本順序は [`system-design.md`](system-design.md) §5.3・[`glossary.md`](glossary.md) §2・[`api-and-data-contract.md`](api-and-data-contract.md) §5.3.1。
+
+出典: [`work/materials/vanguard_doctrine_vol3_means.html`](../../work/materials/vanguard_doctrine_vol3_means.html) §07（Plan v2.7 同期・2026-05-28）。
 
 #### 9.4.5.3 推奨される使い方（戦術切替・Plan §10 #21）
 
@@ -1518,7 +1541,7 @@ Dev パネル内では **生 JSON・内部キー表示を許可** する（§9.9
 
 ### 9.12 性能ダッシュボード（Performance Dashboard）
 
-Status: **Draft**（設計正本のみ。UI 未実装）。
+Status: **Implemented（Perf-1〜4）**（2026-05-28）。Perf-5（競馬場×距離・4プリセット BT）は次四半期候補。
 
 #### 9.12.1 目的と正本
 
@@ -1565,13 +1588,14 @@ Dev は PRO コンポーネント共有 + `showInternalMetrics` / `mode: "dev" |
 
 #### 9.12.5 実装フェーズ（目安）
 
-| 段階   | 内容                                                                         | 判定                |
-| ------ | ---------------------------------------------------------------------------- | ------------------- |
-| Perf-0 | 設計正本 `performance-dashboard-design.md` + 本節 §9.12 起票                 | ✅                  |
-| Perf-1 | Dev `/dev/pro/performance` — 券種別表・ローリング 8 週・週次 traceability    | ✅ 既存 weekly API  |
-| Perf-2 | `performance_dashboard.json` 生成スクリプト + API + Dev タブ UI（MVP §15.1） | ✅ Forward Ops 集計 |
-| Perf-3 | Pro ホーム要約カード（verdict・推奨判定のみ）                                | ✅ §9.3 準拠        |
-| Perf-4 | 条件別分析・グラフ・解釈コメント（§15.2 後回し項目）                         | 四半期合議で優先度  |
+| 段階   | 内容                                                                         | 判定                                                                                                        |
+| ------ | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Perf-0 | 設計正本 `performance-dashboard-design.md` + 本節 §9.12 起票                 | ✅                                                                                                          |
+| Perf-1 | Dev `/dev/pro/performance` — 券種別表・ローリング 8 週・週次 traceability    | ✅ 既存 weekly API                                                                                          |
+| Perf-2 | `performance_dashboard.json` 生成スクリプト + API + Dev タブ UI（MVP §15.1） | ✅ Forward Ops 集計                                                                                         |
+| Perf-3 | Pro ホーム要約カード（verdict・推奨判定のみ）                                | ✅ §9.3 準拠 · [impl](../analysis/evidence/doctrine_integration_P17_performance_dashboard_impl_20260528.md) |
+| Perf-4 | 条件別分析・グラフ・解釈・モデル性能（§15.2）                                | ✅ [impl](../analysis/evidence/doctrine_integration_Perf4_impl_20260528.md)（2026-05-28 合議可決）          |
+| Perf-5 | 競馬場×距離多軸・4 プリセット BT 比較                                        | 次四半期候補                                                                                                |
 
 着手タイミング: Doctrine 層 A forward と **並走可**。ただし `mvp_weekly` の n_bets 不足週では Dev 表示が空になりうるため、Phase 1 はバックテスト artifacts の併記を Dev のみ許容する。
 

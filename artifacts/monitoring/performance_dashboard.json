@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-05-28T03:15:04.367933+00:00",
+  "generated_at": "2026-05-28T04:08:33.601290+00:00",
   "data_kind": "forward_ops",
   "validation_period": {
     "start": "2026-02-07",
     "end": "2026-05-24",
-    "n_weeks": 58,
+    "n_weeks": 48,
     "week_labels": [
       "2025w23",
       "2025w24",
@@ -38,24 +38,14 @@
       "2025w52",
       "2026w01",
       "2026w02",
-      "2026w02-fast-r3",
       "2026w03",
-      "2026w03-fast-r3",
       "2026w04",
-      "2026w04-fast-r3",
       "2026w05",
-      "2026w05-fast-r3",
       "2026w06",
-      "2026w06-fast-r3",
       "2026w07",
-      "2026w07-fast-r3",
       "2026w08",
-      "2026w08-fast-r3",
       "2026w09",
-      "2026w09-fast-r3",
       "2026w10",
-      "2026w10-fast-r3",
-      "2026w11-fast-r3",
       "2026w14",
       "2026w15",
       "2026w16",
@@ -73,7 +63,8 @@
     "source": "mvp_weekly",
     "description": "CG1 対象週の portfolio_bets / predictions を横断集計した Forward Ops サマリ",
     "filters": {
-      "count_for_cg1": true
+      "count_for_cg1": true,
+      "canonical_week_label_only": true
     },
     "note": "4 プリセット比較はバックテスト artifact 整備後に拡張する"
   },
@@ -188,28 +179,28 @@
     "rows": [
       {
         "rank": 1,
-        "n_races": 3258,
-        "win_rate": 0.32136279926335176
+        "n_races": 3114,
+        "win_rate": 0.3227360308285164
       },
       {
         "rank": 2,
-        "n_races": 3258,
-        "win_rate": 0.2087170042971148
+        "n_races": 3114,
+        "win_rate": 0.2084136159280668
       },
       {
         "rank": 3,
-        "n_races": 3258,
-        "win_rate": 0.12829957028852057
+        "n_races": 3114,
+        "win_rate": 0.12780989081567115
       },
       {
         "rank": 4,
-        "n_races": 3258,
-        "win_rate": 0.09576427255985268
+        "n_races": 3114,
+        "win_rate": 0.09505459216441875
       },
       {
         "rank": 5,
-        "n_races": 3258,
-        "win_rate": 0.06660527931246163
+        "n_races": 3114,
+        "win_rate": 0.06711624919717406
       }
     ]
   },
@@ -220,25 +211,395 @@
       {
         "key": "model_rank1",
         "label": "モデル1位",
-        "win_rate": 0.32136279926335176,
-        "top3_contains_winner_rate": 0.6623695518723143,
-        "n_races": 3258
+        "win_rate": 0.3227360308285164,
+        "top3_contains_winner_rate": 0.6586384071933205,
+        "n_races": 3114
       },
       {
         "key": "popularity_rank1",
         "label": "人気1位",
-        "win_rate": 0.3139963167587477,
-        "top3_contains_winner_rate": 0.6488643339472069,
-        "n_races": 3258
+        "win_rate": 0.31567116249197175,
+        "top3_contains_winner_rate": 0.649325626204239,
+        "n_races": 3114
       },
       {
         "key": "odds_rank1",
         "label": "オッズ1位(低オッズ)",
-        "win_rate": 0.3139963167587477,
-        "top3_contains_winner_rate": 0.6488643339472069,
-        "n_races": 3258
+        "win_rate": 0.31567116249197175,
+        "top3_contains_winner_rate": 0.649325626204239,
+        "n_races": 3114
       }
     ]
+  },
+  "model_performance": {
+    "available": true,
+    "reason": "ok",
+    "data_kind": "oof_backtest",
+    "source_paths": [
+      "artifacts/baseline/oof_predictions_2023_2024.csv",
+      "artifacts/baseline/oof_predictions_2024_2025.csv"
+    ],
+    "windows": [
+      {
+        "window": "2023_2024",
+        "n_rows": 29340,
+        "win_auc": 0.7968478306820101,
+        "show_auc": 0.7606525440586932,
+        "log_loss": 0.2333297940980668,
+        "brier_score": 0.06330017106735532
+      },
+      {
+        "window": "2024_2025",
+        "n_rows": 27846,
+        "win_auc": 0.8007636411061401,
+        "show_auc": 0.7659295874182133,
+        "log_loss": 0.2322149106676221,
+        "brier_score": 0.06295341248515395
+      }
+    ],
+    "aggregate": {
+      "n_rows": 57186,
+      "win_auc": 0.796402601195796,
+      "show_auc": 0.7605673382760401,
+      "log_loss": 0.2327869157011836,
+      "brier_score": 0.06313132135798626
+    },
+    "calibration_bins": [
+      {
+        "window": "2023_2024",
+        "bin": 1,
+        "mean_pred": 0.03945838458289196,
+        "actual_rate": 0.00732788002726653
+      },
+      {
+        "window": "2023_2024",
+        "bin": 2,
+        "mean_pred": 0.04525470429124365,
+        "actual_rate": 0.02931152010906612
+      },
+      {
+        "window": "2023_2024",
+        "bin": 3,
+        "mean_pred": 0.05067160599865578,
+        "actual_rate": 0.028118609406952964
+      },
+      {
+        "window": "2023_2024",
+        "bin": 4,
+        "mean_pred": 0.060118041766353006,
+        "actual_rate": 0.09202453987730061
+      },
+      {
+        "window": "2023_2024",
+        "bin": 5,
+        "mean_pred": 0.19355864127335798,
+        "actual_rate": 0.2116564417177914
+      },
+      {
+        "window": "2024_2025",
+        "bin": 1,
+        "mean_pred": 0.03958224099741419,
+        "actual_rate": 0.009874326750448833
+      },
+      {
+        "window": "2024_2025",
+        "bin": 2,
+        "mean_pred": 0.044026008367419496,
+        "actual_rate": 0.02082959238642485
+      },
+      {
+        "window": "2024_2025",
+        "bin": 3,
+        "mean_pred": 0.047039877324713125,
+        "actual_rate": 0.03465613216017238
+      },
+      {
+        "window": "2024_2025",
+        "bin": 4,
+        "mean_pred": 0.05613680324813297,
+        "actual_rate": 0.08008619141677141
+      },
+      {
+        "window": "2024_2025",
+        "bin": 5,
+        "mean_pred": 0.1926185514155858,
+        "actual_rate": 0.22122463637996048
+      }
+    ],
+    "interpretation": "OOF 勝利 AUC は人気順ベースライン付近を上回る水準である。"
+  },
+  "conditional_analysis": {
+    "available": true,
+    "reason": "ok",
+    "min_n_bets": 30,
+    "rows": [
+      {
+        "dimension": "odds_band",
+        "bucket": "10〜20",
+        "n_bets": 44,
+        "roi": 0.8821517027863777,
+        "hit_rate": 0.045454545454545456,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "odds_band",
+        "bucket": "20+",
+        "n_bets": 936,
+        "roi": 0.8002505462490895,
+        "hit_rate": 0.013888888888888888,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "odds_band",
+        "bucket": "3.0〜5.0",
+        "n_bets": 191,
+        "roi": 0.9424723829563387,
+        "hit_rate": 0.28272251308900526,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "odds_band",
+        "bucket": "5.0〜10",
+        "n_bets": 116,
+        "roi": 0.8612191103789126,
+        "hit_rate": 0.09482758620689655,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "odds_band",
+        "bucket": "〜3.0",
+        "n_bets": 381,
+        "roi": 0.8184365904365904,
+        "hit_rate": 0.32808398950131235,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "zone",
+        "bucket": "A",
+        "n_bets": 188,
+        "roi": 0.8569407008086254,
+        "hit_rate": 0.2925531914893617,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "zone",
+        "bucket": "B",
+        "n_bets": 614,
+        "roi": 0.6344894874261372,
+        "hit_rate": 0.15798045602605862,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "zone",
+        "bucket": "C",
+        "n_bets": 71,
+        "roi": 1.1957866043613707,
+        "hit_rate": 0.04225352112676056,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "bet_type",
+        "bucket": "exacta",
+        "n_bets": 320,
+        "roi": 0.9908305274971941,
+        "hit_rate": 0.021875,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "bet_type",
+        "bucket": "frame_quinella",
+        "n_bets": 179,
+        "roi": 0.44,
+        "hit_rate": 0.0111731843575419,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "bet_type",
+        "bucket": "show",
+        "n_bets": 497,
+        "roi": 0.8711121733588273,
+        "hit_rate": 0.33400402414486924,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "bet_type",
+        "bucket": "trifecta",
+        "n_bets": 144,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "bet_type",
+        "bucket": "trio",
+        "n_bets": 198,
+        "roi": 0.8492322580645161,
+        "hit_rate": 0.015151515151515152,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "bet_type",
+        "bucket": "wide",
+        "n_bets": 182,
+        "roi": 0.4769726775956284,
+        "hit_rate": 0.10989010989010989,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "bet_type",
+        "bucket": "win",
+        "n_bets": 148,
+        "roi": 0.7657082794307891,
+        "hit_rate": 0.0472972972972973,
+        "sufficient_sample": true
+      }
+    ],
+    "interpretation": "Zone「C」で相対的に好調である。 ただしサンプル偏りに注意する。"
+  },
+  "risk_analysis": {
+    "available": true,
+    "reason": "ok",
+    "max_losing_streak_days": 11,
+    "high_payout_share_top_decile": 0.5382401085194773,
+    "profit_factor": 0.7976743899258665,
+    "interpretation": "日次連敗が 11 日ある。払戻の上位層への依存度が高い。shrink と券種上限の遵守を優先する。"
+  },
+  "forward_ops_charts": {
+    "available": true,
+    "reason": "ok",
+    "cumulative_equity": [
+      {
+        "date": "2026-02-07",
+        "cumulative_profit": -27057
+      },
+      {
+        "date": "2026-02-08",
+        "cumulative_profit": -34001
+      },
+      {
+        "date": "2026-02-10",
+        "cumulative_profit": -58644
+      },
+      {
+        "date": "2026-02-14",
+        "cumulative_profit": -91621
+      },
+      {
+        "date": "2026-02-15",
+        "cumulative_profit": -114864
+      },
+      {
+        "date": "2026-02-21",
+        "cumulative_profit": -140298
+      },
+      {
+        "date": "2026-02-22",
+        "cumulative_profit": -171781
+      },
+      {
+        "date": "2026-02-28",
+        "cumulative_profit": -177168
+      },
+      {
+        "date": "2026-03-01",
+        "cumulative_profit": -219065
+      },
+      {
+        "date": "2026-03-07",
+        "cumulative_profit": -241069
+      },
+      {
+        "date": "2026-03-08",
+        "cumulative_profit": -260686
+      },
+      {
+        "date": "2026-04-04",
+        "cumulative_profit": -236959
+      },
+      {
+        "date": "2026-04-05",
+        "cumulative_profit": -255009
+      },
+      {
+        "date": "2026-04-11",
+        "cumulative_profit": -258175
+      },
+      {
+        "date": "2026-04-12",
+        "cumulative_profit": -254264
+      },
+      {
+        "date": "2026-04-18",
+        "cumulative_profit": -253546
+      },
+      {
+        "date": "2026-04-19",
+        "cumulative_profit": -256746
+      },
+      {
+        "date": "2026-04-25",
+        "cumulative_profit": -201960
+      },
+      {
+        "date": "2026-04-26",
+        "cumulative_profit": -270308
+      },
+      {
+        "date": "2026-05-02",
+        "cumulative_profit": -216744
+      },
+      {
+        "date": "2026-05-03",
+        "cumulative_profit": -233752
+      },
+      {
+        "date": "2026-05-09",
+        "cumulative_profit": -264146
+      },
+      {
+        "date": "2026-05-10",
+        "cumulative_profit": -295040
+      },
+      {
+        "date": "2026-05-16",
+        "cumulative_profit": -286463
+      },
+      {
+        "date": "2026-05-17",
+        "cumulative_profit": -150379
+      },
+      {
+        "date": "2026-05-23",
+        "cumulative_profit": -222849
+      },
+      {
+        "date": "2026-05-24",
+        "cumulative_profit": -251430
+      }
+    ],
+    "monthly_profit": [
+      {
+        "month": "2026-02",
+        "profit": -177168
+      },
+      {
+        "month": "2026-03",
+        "profit": -83518
+      },
+      {
+        "month": "2026-04",
+        "profit": -9621
+      },
+      {
+        "month": "2026-05",
+        "profit": 18878
+      }
+    ]
+  },
+  "interpretation": {
+    "model": "OOF 勝利 AUC は人気順ベースライン付近を上回る水準である。",
+    "conditional": "Zone「C」で相対的に好調である。 ただしサンプル偏りに注意する。",
+    "risk": "日次連敗が 11 日ある。払戻の上位層への依存度が高い。shrink と券種上限の遵守を優先する。"
   },
   "pro_summary": {
     "available": true,
@@ -248,7 +609,8 @@
     "drawdown_verdict": "below_low",
     "overall_verdict": "caution",
     "recommended_preset_label": "本番運用",
-    "recommendation_comment": "回収またはドローダウンが想定を下回っている。shrink フェーズの遵守を優先する。"
+    "recommendation_comment": "回収またはドローダウンが想定を下回っている。shrink フェーズの遵守を優先する。",
+    "strong_condition_label": "Zone「C」で Forward Ops が好調"
   },
   "audit": {
     "source_progress_path": "artifacts/monitoring/mvp_weekly/progress.json",
@@ -300,24 +662,14 @@
       "artifacts/monitoring/mvp_weekly/2025w52_predictions_meta_week.csv",
       "artifacts/monitoring/mvp_weekly/2026w01_predictions_meta_week.csv",
       "artifacts/monitoring/mvp_weekly/2026w02_predictions_meta_week.csv",
-      "artifacts/monitoring/mvp_weekly/2026w02-fast-r3_predictions_meta_week.csv",
       "artifacts/monitoring/mvp_weekly/2026w03_predictions_meta_week.csv",
-      "artifacts/monitoring/mvp_weekly/2026w03-fast-r3_predictions_meta_week.csv",
       "artifacts/monitoring/mvp_weekly/2026w04_predictions_meta_week.csv",
-      "artifacts/monitoring/mvp_weekly/2026w04-fast-r3_predictions_meta_week.csv",
       "artifacts/monitoring/mvp_weekly/2026w05_predictions_meta_week.csv",
-      "artifacts/monitoring/mvp_weekly/2026w05-fast-r3_predictions_meta_week.csv",
       "artifacts/monitoring/mvp_weekly/2026w06_predictions_meta_week.csv",
-      "artifacts/monitoring/mvp_weekly/2026w06-fast-r3_predictions_meta_week.csv",
       "artifacts/monitoring/mvp_weekly/2026w07_predictions_meta_week.csv",
-      "artifacts/monitoring/mvp_weekly/2026w07-fast-r3_predictions_meta_week.csv",
       "artifacts/monitoring/mvp_weekly/2026w08_predictions_meta_week.csv",
-      "artifacts/monitoring/mvp_weekly/2026w08-fast-r3_predictions_meta_week.csv",
       "artifacts/monitoring/mvp_weekly/2026w09_predictions_meta_week.csv",
-      "artifacts/monitoring/mvp_weekly/2026w09-fast-r3_predictions_meta_week.csv",
       "artifacts/monitoring/mvp_weekly/2026w10_predictions_meta_week.csv",
-      "artifacts/monitoring/mvp_weekly/2026w10-fast-r3_predictions_meta_week.csv",
-      "artifacts/monitoring/mvp_weekly/2026w11-fast-r3_predictions_meta_week.csv",
       "artifacts/monitoring/mvp_weekly/2026w14_predictions_meta_week.csv",
       "artifacts/monitoring/mvp_weekly/2026w15_predictions_meta_week.csv",
       "artifacts/monitoring/mvp_weekly/2026w16_predictions_meta_week.csv",
@@ -328,6 +680,18 @@
       "artifacts/monitoring/mvp_weekly/2026w21_predictions_meta_week.csv"
     ],
     "n_portfolio_files_loaded": 13,
-    "n_predictions_files_loaded": 57
+    "n_predictions_files_loaded": 47,
+    "skipped_variant_week_labels": [
+      "2026w02-fast-r3",
+      "2026w03-fast-r3",
+      "2026w04-fast-r3",
+      "2026w05-fast-r3",
+      "2026w06-fast-r3",
+      "2026w07-fast-r3",
+      "2026w08-fast-r3",
+      "2026w09-fast-r3",
+      "2026w10-fast-r3",
+      "2026w11-fast-r3"
+    ]
   }
 }

@@ -1,6 +1,8 @@
 # 競馬予測システム 性能ダッシュボード設計書
 
-**Status**: **Draft**（2026-05-28 `docs/spec/` 正本化。UI 実装は未着手）
+**Status**: **Implemented（Perf-1〜4）**（2026-05-28 MVP §15.1 + §15.2 一括完了。Perf-5 は次四半期候補）
+
+**実装証跡**: [`doctrine_integration_P17_performance_dashboard_impl_20260528.md`](../analysis/evidence/doctrine_integration_P17_performance_dashboard_impl_20260528.md)
 
 **WebUI への載せ方・Dev/Pro 開示差の正本**: [`webui-guide.md`](webui-guide.md) §9.12
 

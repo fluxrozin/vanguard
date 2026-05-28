@@ -1,0 +1,50 @@
+# Vanguard 用語集（Doctrine 翻訳辞書）
+
+## 1. 文書の位置づけ
+
+本書は [`work/plan/doctrine-integration-plan.md`](../../work/plan/doctrine-integration-plan.md) §11.4（Doctrine ↔ Vanguard 命名翻訳辞書）の **spec 正本**である。Track A/B/C 等の骨格翻訳は [`docs/README.md`](../README.md) §7 も併読する。
+
+**v2.7 追補**（2026-05-28）: Vol.III §01 の 8 券種定義に **ワイド** を組み込み、WIN5 を補遺券種として分離した内容を §2 に転記する。
+
+## 2. JRA 8 券種（正本順序・v2.7）
+
+Doctrine Vol.III §01・付録 III-A および Vol.V 用語集と整合する。**通常運用の 8 券種**は次の順序で記述する。
+
+単勝 · 複勝 · 枠連 · 馬連 · **ワイド** · 馬単 · 三連複 · 三連単
+
+| JRA（日本語） | Doctrine / 略称      | API `bet_type`   | 備考                                                              |
+| ------------- | -------------------- | ---------------- | ----------------------------------------------------------------- |
+| 単勝          | —                    | `win`            | —                                                                 |
+| 複勝          | —                    | `show`           | —                                                                 |
+| 枠連          | —                    | `frame_quinella` | 枠番ペア                                                          |
+| 馬連          | —                    | `quinella`       | —                                                                 |
+| ワイド        | Quinella Place（WP） | `wide`           | `w_wide` / `ev_threshold_wide` / `wide_pair_topk` 等（Plan §5.4） |
+| 馬単          | —                    | `exacta`         | —                                                                 |
+| 三連複        | —                    | `trio`           | —                                                                 |
+| 三連単        | —                    | `trifecta`       | —                                                                 |
+
+**WIN5（補遺）**: **5 レース連続単勝パリレイ**の特別運用券種。通常 8 券種に含めない。現行 Vanguard 実装は **非対応**。詳細は [`system-design.md`](system-design.md) §5.3。
+
+API・DB キーの完全対応表は [`api-and-data-contract.md`](api-and-data-contract.md) §5.3.1。
+
+## 3. 戦術プリセット関連（v2.6 / v2.7）
+
+| Doctrine / 英語                                          | Vanguard 正本                                                                 | 備考                                             |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------ |
+| 戦術プリセット / Tactical Preset                         | `pro_race_tactic`（`conservative` / `standard` / `diversify` / `aggressive`） | UI 4 択。`build_single_race_option_presets()`    |
+| 不変要素 4 項目 / Tactical Invariants                    | EV ゲート・¼ Kelly・ガードレール・Layer1 純粋契約                             | プリセット UI から変更不可（Plan §8.1）          |
+| 採用券種マトリクス / Bet Types × Presets Adoption Matrix | [`webui-guide.md`](webui-guide.md) §9.4.5.2a                                  | 8 券種 × 3 プリセット ◎○△✗。セル改訂は四半期合議 |
+| プリセット可用性マトリクス                               | PRO = 4 戦術全可・PLAY = `play_race_stance` のみ                              | PLAY × 積極は構造的に直交（Vol.VI §06）          |
+
+**三プリセットの主力券種**（マトリクス CORE）: 保守＝複勝・ワイド／分散＝ワイド・馬連・三連複／積極＝単勝・馬単。
+
+## 4. その他（Plan §11.4 抜粋）
+
+| Doctrine               | Vanguard 正本                                                                   | 備考                                  |
+| ---------------------- | ------------------------------------------------------------------------------- | ------------------------------------- |
+| rank_ratio             | `popularity / n_horses`                                                         | Layer1 禁止列。Portfolio 観測専用     |
+| 本格モード / Pro Mode  | `session_mode=pro`                                                              | [`webui-guide.md`](webui-guide.md) §9 |
+| 遊びモード / Play Mode | `session_mode=play`                                                             | `var/play_mode/{session_id}/`         |
+| 心理吸収三装置         | (a) `hit_rate_context` ／ (b) 最大連敗開示（延期）／ (c) 裁量枠隔離（構想のみ） | Plan §10 #19–#20                      |
+
+完全一覧は `work/plan/doctrine-integration-plan.md` §11.4 を参照する。

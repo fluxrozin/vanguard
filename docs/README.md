@@ -99,4 +99,4 @@ Vanguard 正本命名は **Stage1 / Meta / Portfolio** である。Doctrine 資�
 | 影響プレビュー          | `POST .../mutation/preview` → `preview_hash`・書込 `var/portfolio_mutation_previews/` | [`api-and-data-contract.md`](spec/api-and-data-contract.md) §6.3 |
 | セッション宣言          | 本格運用を既定（暗黙宣言可）・遊びモードは予算入力で明示開始                          | [`webui-guide.md`](spec/webui-guide.md) §9.2・§9.2.1             |
 
-詳細は `work/plan/doctrine-integration-plan.md` §11.4 を参照する。
+詳細は `work/plan/doctrine-integration-plan.md` §11.4 を参照する。**8 券種正本順序・採用券種マトリクス・v2.7 用語**は [`spec/glossary.md`](spec/glossary.md) を正本とする。

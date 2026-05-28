@@ -86,6 +86,28 @@ def test_build_pro_summary_excludes_raw_numbers() -> None:
     assert "roi" not in summary
 
 
+def test_build_pro_summary_includes_strong_condition_label() -> None:
+    summary = _build_pro_summary(
+        production_preset={
+            "key": "production",
+            "label": "本番運用(Forward Ops)",
+            "available": True,
+            "roi": 0.95,
+            "hit_rate": 0.15,
+            "max_drawdown": -0.1,
+            "monthly_positive_rate": 0.5,
+            "n_bets": 200,
+            "n_races": 80,
+            "total_bet": 100000,
+            "total_return": 95000,
+            "total_profit": -5000,
+        },
+        baseline_rows=cast(list[BaselineRow], []),
+        strong_condition_label="オッズ帯「5.0〜10」で Forward Ops が好調",
+    )
+    assert summary["strong_condition_label"] == "オッズ帯「5.0〜10」で Forward Ops が好調"
+
+
 def test_resolve_overall_verdict_review_when_model_lags() -> None:
     verdict = _resolve_overall_verdict(
         roi_verdict="normal",

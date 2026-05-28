@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal, TypedDict
@@ -12,6 +13,14 @@ import pandas as pd
 import structlog
 
 from vanguard.analysis.metrics_utils import compute_drawdown
+from vanguard.analysis.performance_dashboard_perf4 import (
+    build_interpretation_block,
+    compute_conditional_slices,
+    compute_forward_ops_charts,
+    compute_model_metrics_from_oof,
+    compute_risk_summary,
+    resolve_strong_condition_label,
+)
 from vanguard.analysis.portfolio_simulator import compute_metrics_by_bet_type
 from vanguard.services.pro_mode_stats_filter import exclude_play_from_mvp_weekly_bet_rows
 
@@ -19,6 +28,8 @@ logger = structlog.get_logger()
 
 DEFAULT_MVP_WEEKLY_BASE = Path("artifacts/monitoring/mvp_weekly")
 DEFAULT_OUTPUT_PATH = Path("artifacts/monitoring/performance_dashboard.json")
+
+_CANONICAL_WEEK_LABEL = re.compile(r"^\d{4}w\d{2}$")
 
 BACKTEST_PRESET_KEYS: tuple[tuple[str, str], ...] = (
     ("standard", "標準"),
@@ -68,7 +79,7 @@ class BaselineRow(TypedDict):
     n_races: int
 
 
-class PerformanceDashboardDocument(TypedDict):
+class PerformanceDashboardDocument(TypedDict, total=False):
     generated_at: str
     data_kind: str
     validation_period: dict[str, Any]
@@ -77,6 +88,11 @@ class PerformanceDashboardDocument(TypedDict):
     metrics_by_bet_type: dict[str, BetTypeMetrics]
     rank_by_model: dict[str, Any]
     baseline_comparison: dict[str, Any]
+    model_performance: dict[str, Any]
+    conditional_analysis: dict[str, Any]
+    risk_analysis: dict[str, Any]
+    forward_ops_charts: dict[str, Any]
+    interpretation: dict[str, str]
     pro_summary: dict[str, Any]
     audit: dict[str, Any]
 
@@ -161,6 +177,7 @@ def _build_pro_summary(
     *,
     production_preset: PresetMetrics,
     baseline_rows: list[BaselineRow],
+    strong_condition_label: str | None = None,
 ) -> dict[str, Any]:
     if production_preset.get("available") is not True:
         return {
@@ -172,6 +189,7 @@ def _build_pro_summary(
             "overall_verdict": "insufficient_data",
             "recommended_preset_label": "本番運用",
             "recommendation_comment": "Forward Ops 実績がないため、性能判定は保留する。",
+            "strong_condition_label": None,
         }
 
     n_bets = int(production_preset.get("n_bets", 0))
@@ -199,6 +217,7 @@ def _build_pro_summary(
             roi_verdict=roi_verdict,
             model_verdict=model_verdict,
         ),
+        "strong_condition_label": strong_condition_label,
     }
 
 
@@ -265,6 +284,24 @@ def _load_portfolio_bets_csv(path: Path) -> pd.DataFrame:
             else:
                 frame[column] = pd.to_numeric(frame[column], errors="coerce").fillna(0)
     return frame
+
+
+def is_canonical_cg1_week_label(week_label: str) -> bool:
+    """CG1 集計対象の正規 ISO 週ラベルか (`2026w10` 形式。`-fast-r3` 等の variant は除外)."""
+    return bool(_CANONICAL_WEEK_LABEL.fullmatch(week_label))
+
+
+def refresh_performance_dashboard_json(
+    *,
+    mvp_weekly_base: Path = DEFAULT_MVP_WEEKLY_BASE,
+    output_path: Path = DEFAULT_OUTPUT_PATH,
+) -> PerformanceDashboardDocument | None:
+    """週次パイプライン完了後に performance_dashboard.json を再生成する."""
+    try:
+        return build_performance_dashboard(mvp_weekly_base=mvp_weekly_base, output_path=output_path)
+    except Exception:
+        logger.warning("performance_dashboard 再生成に失敗", exc_info=True)
+        return None
 
 
 def _collect_cg1_entries(progress: dict[str, Any]) -> list[dict[str, Any]]:
@@ -481,6 +518,7 @@ def build_performance_dashboard(
 
     progress = json.loads(progress_path.read_text(encoding="utf-8"))
     cg1_entries = _collect_cg1_entries(progress)
+    skipped_variant_weeks: list[str] = []
 
     portfolio_paths: list[Path] = []
     predictions_paths: list[Path] = []
@@ -492,6 +530,9 @@ def build_performance_dashboard(
     for entry in cg1_entries:
         week_label = entry.get("week_label")
         if isinstance(week_label, str) and week_label:
+            if not is_canonical_cg1_week_label(week_label):
+                skipped_variant_weeks.append(week_label)
+                continue
             week_labels.append(week_label)
 
         portfolio_path = _resolve_portfolio_bets_path(entry=entry, mvp_weekly_base=mvp_weekly_base)
@@ -557,9 +598,25 @@ def build_performance_dashboard(
 
     rank_rows = _compute_rank_by_rows(predictions)
     baseline_rows = _compute_baseline_rows(predictions)
+
+    model_performance = compute_model_metrics_from_oof()
+    conditional_analysis = compute_conditional_slices(tickets)
+    risk_analysis = compute_risk_summary(tickets)
+    forward_ops_charts = compute_forward_ops_charts(tickets)
+    conditional_rows_raw = conditional_analysis.get("rows", [])
+    strong_label = (
+        resolve_strong_condition_label(conditional_rows_raw) if isinstance(conditional_rows_raw, list) else None
+    )
+
     pro_summary = _build_pro_summary(
         production_preset=production_preset,
         baseline_rows=baseline_rows,
+        strong_condition_label=strong_label,
+    )
+    interpretation = build_interpretation_block(
+        model_metrics=model_performance,
+        conditional=conditional_analysis,
+        risk=risk_analysis,
     )
 
     document: PerformanceDashboardDocument = {
@@ -574,7 +631,7 @@ def build_performance_dashboard(
             "available": True,
             "source": "mvp_weekly",
             "description": "CG1 対象週の portfolio_bets / predictions を横断集計した Forward Ops サマリ",
-            "filters": {"count_for_cg1": True},
+            "filters": {"count_for_cg1": True, "canonical_week_label_only": True},
             "note": "4 プリセット比較はバックテスト artifact 整備後に拡張する",
         },
         "presets": [production_preset, *pending_presets],
@@ -589,6 +646,11 @@ def build_performance_dashboard(
             "reason": "ok" if baseline_rows else "predictions_not_found",
             "rows": baseline_rows,
         },
+        "model_performance": model_performance,
+        "conditional_analysis": conditional_analysis,
+        "risk_analysis": risk_analysis,
+        "forward_ops_charts": forward_ops_charts,
+        "interpretation": interpretation,
         "pro_summary": pro_summary,
         "audit": {
             "source_progress_path": str(progress_path),
@@ -596,8 +658,16 @@ def build_performance_dashboard(
             "predictions_paths": [str(path) for path in predictions_paths],
             "n_portfolio_files_loaded": len(ticket_frames),
             "n_predictions_files_loaded": len(prediction_frames),
+            "skipped_variant_week_labels": skipped_variant_weeks,
         },
     }
+
+    if skipped_variant_weeks:
+        logger.info(
+            "CG1 集計から実験 variant 週を除外",
+            skipped=skipped_variant_weeks,
+            n_skipped=len(skipped_variant_weeks),
+        )
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(document, ensure_ascii=False, indent=2), encoding="utf-8")

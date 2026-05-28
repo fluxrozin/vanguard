@@ -102,6 +102,11 @@ export function V2PerformanceProSummaryCard({
             {snapshot.recommendationComment ? (
               <p>{snapshot.recommendationComment}</p>
             ) : null}
+            {snapshot.strongConditionLabel ? (
+              <p className="text-muted-foreground text-xs">
+                強い条件: {snapshot.strongConditionLabel}
+              </p>
+            ) : null}
           </>
         )}
       </CardContent>

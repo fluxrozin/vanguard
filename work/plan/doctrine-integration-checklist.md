@@ -60,6 +60,8 @@
 
 **2026-05-28 事務バッチ（§2 / §3.4）**: P14 **着手判定完結（案 A）** · Gate 4 **新統計採用ゲート次クォーター持ち越し** 議事録明記 — [P14 minutes](../../docs/analysis/evidence/doctrine_integration_gate4_p14_council_minutes_20260527.md) / [P17 stats deferral](../../docs/analysis/evidence/doctrine_integration_gate4_p17_stats_deferral_minutes_20260528.md)
 
+**2026-05-28 保留事項一括合議**: Gate 正式 6 件 **延期可決** · §10 #10/#11/#13/#15 **案 A 可決** · P4 Hard **思想改訂不要** · P4-OPT **2>4>1>3** · P17 legacy **Stage 5 後延期** — [minutes](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_minutes_20260528.md) / [pack](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_pack_20260528.md) / [ballot](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_ballot_20260528.md)
+
 ## 1. Phase 進捗ダッシュボード
 
 > **着手予定週**列は加速トラック（A*）を示す。括弧内は標準 16 週（W*）の旧値。
@@ -297,8 +299,12 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] P4 Hard 層 B replay 完走（audit 4/4 PASS）— 正本 JSON `p4_firm_shadow_20260528_hard50.json`
 - [x] P4 Hard 層 B **gate10**: **未達**（50t best は mid4 で Firm bounded より ROI/DD 悪化）— **Firm bounded 維持**（Hard 本番置換なし）
 - [x] P4 ポートフォリオ Optuna **手法レビュー** — [methodology](../../docs/analysis/evidence/doctrine_integration_P4_portfolio_opt_methodology_20260528.md)（OOF↔replay 分布不一致・`study.best` と gate10 非連動）
-- [ ] P4 Hard 層 A / 合議: 思想改訂の要否（層 B では **数値が思想に勝った事実は未確認**）
-- [ ] P4 最適化改善 P4-OPT-1〜4（holdout / top-K replay / 常時 doctrine_penalty / 横並び監査）— 合議優先度待ち
+- [x] P4 Hard 層 A / 合議: 思想改訂の要否 — **2026-05-28 案 A 可決**（**思想改訂不要**・Firm bounded 維持・Tenet iv 未発動）— [pending closure minutes](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_minutes_20260528.md) / [hard bounded](../../docs/analysis/evidence/doctrine_integration_P4_hard_bounded_20260528.md)
+- [x] P4 最適化改善 P4-OPT-1〜4 — **2026-05-28 優先度可決**: **OPT-2 > OPT-4 > OPT-1 > OPT-3**（Gate 4 前目標: OPT-2+4）— [methodology](../../docs/analysis/evidence/doctrine_integration_P4_portfolio_opt_methodology_20260528.md) / [minutes](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_minutes_20260528.md)
+- [x] **P4-OPT-2** gate10 連動 best 選定 — [opt gate10 evidence](../../docs/analysis/evidence/doctrine_integration_P4_opt_gate10_20260528.md)（2026-05-28・study best=36 / gate10 best=47）
+- [x] **P4-OPT-1** holdout 窓を objective に追加 — [holdout interior evidence](../../docs/analysis/evidence/doctrine_integration_P4_opt_holdout_interior_20260528.md)（2026-05-28・3t スモーク PASS）
+- [x] **P4-OPT-3** Hard interior doctrine penalty — 同上（hard 自動 ON・zone/KL user_attr 記録）
+- [x] **P4-OPT-4** trial 1/36/Firm bounded 横並び監査 — [opt gate10 evidence](../../docs/analysis/evidence/doctrine_integration_P4_opt_gate10_20260528.md)（trial 36 gate10 FAIL・trial 1 PASS）
 - [ ] P5 Stage 3: 4 条件すべて満たした — **#1 可決** / **#2–4 延期** — [stage3 minutes](../../docs/analysis/evidence/doctrine_integration_P5_stage3_council_minutes_20260528.md)（D1-R1 待ち）
 - [ ] P5 本番反映後 4 週で `false_negative_rate < 5%` を維持
 - [ ] P9: race-meta の DECISION READ 01 / 02 が Decision スコア寄与に貢献
@@ -333,7 +339,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 - [x] 合議準備パックを三者に配布した — [pack](../../docs/analysis/evidence/doctrine_integration_gate1_council_pack_20260525.md)
 - [x] セッション A（層 A 2週短縮 + ⅛ Kelly Prod GO）を実施した — [議事録](../../docs/analysis/evidence/doctrine_integration_gate1_council_minutes_20260525.md)
-- [ ] セッション B（Gate 1 正式・層 A 2週 PASS 後）を実施した — **W1=w23 / W2=w24** で DB 到達後に `run_doctrine_layer_a_weekly.sh` 実行（2026-05-26 プローブ: w23/w24 とも **0 行**・preflight ✅ / dry-run ✅）
+- [ ] セッション B（Gate 1 正式・層 A 2週 PASS 後）を実施した — **2026-05-28 延期可決**（[pending closure §4.25](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_minutes_20260528.md)）— W1=w23 / W2=w24 で DB 到達後に `run_doctrine_layer_a_weekly.sh` 実行（2026-05-26 プローブ: w23/w24 とも **0 行**・preflight ✅ / dry-run ✅）
 
 ### 4.17a Gate 2 部分合議 — P6 SKIP filter waiver（2026-05-27）
 
@@ -469,15 +475,15 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 ### 4.10 #10 brier_per_zone / ece_per_zone / shap_direction_consistency の採用ゲート追加
 
-- [ ] 合議実施: 延期（Gate 2 通過後の四半期合議）
-- [ ] 結論: \***\*\_\_\_\_\*\***
-- [x] 次回日程 — [deferred schedule](../../docs/analysis/evidence/doctrine_integration_s10_deferred_council_schedule_20260525.md)（暫定 **2026-08-18 週**）
+- [x] 合議実施: **2026-05-28** — [pending closure minutes](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_minutes_20260528.md)（**S10-10**）
+- [x] 結論: **案 A 可決** — 3 指標を採用ゲート**候補**として原則承認。数値閾値・`operations-guide.md` §4 正本反映は **Gate 2 正式通過後**（暫定 **2026-08-18 週**）
+- [x] 次回日程 — [deferred schedule](../../docs/analysis/evidence/doctrine_integration_s10_deferred_council_schedule_20260525.md)（閾値確定: **2026-08-18 週**）
 
 ### 4.11 #11 機会損失の意図的受容（受容項目 #16）の運用責任者教育
 
-- [ ] 合議実施: 延期（四半期常設）
-- [ ] 結論: \***\*\_\_\_\_\*\***
-- [x] 次回日程 — 同上（暫定 **2026-08-04 週**・W6 四半期中間）
+- [x] 合議実施: **2026-05-28** — [pending closure minutes](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_minutes_20260528.md)（**S10-11**）
+- [x] 結論: **案 A 可決** — Vol.IV §02-a + P12 三発火源の **1 ページ運用ブリーフ**を **2026-08-04 週**配布目標
+- [x] 次回日程 — 同上（配布: **2026-08-04 週**・W6 四半期中間）
 
 ### 4.12 #12 思想と数値の最終決闘での仲裁者
 
@@ -486,9 +492,9 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 ### 4.13 #13 現在地トレース（Plan §2.5）のレビュー頻度・記録様式
 
-- [ ] 合議実施: 延期（2026 Q3 四半期）
-- [ ] 結論: \***\*\_\_\_\_\*\***
-- [x] 次回日程 — [deferred schedule](../../docs/analysis/evidence/doctrine_integration_s10_deferred_council_schedule_20260525.md)（暫定 **2026-09-15 週**）
+- [x] 合議実施: **2026-05-28** — [pending closure minutes](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_minutes_20260528.md)（**S10-13**）
+- [x] 結論: **案 A 可決** — **四半期 1 回**レビュー。記録 = checklist §4.22 行 + `quarter_<yyyymm>_present_position.md`
+- [x] 次回日程 — [deferred schedule](../../docs/analysis/evidence/doctrine_integration_s10_deferred_council_schedule_20260525.md)（初回 Q3: **2026-09-15 週**）
 
 ### 4.14 #14 P17 Operator UX 理由ラベル文言体系・上書き機能の可否
 
@@ -499,9 +505,9 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 ### 4.15 #15 DD 期間・回復時間の閾値（Plan §9.1.2）
 
-- [ ] 合議実施: 延期（Gate 2 前 WF 集計）
-- [ ] 結論: \***\*\_\_\_\_\*\***
-- [x] 次回日程 — [deferred schedule](../../docs/analysis/evidence/doctrine_integration_s10_deferred_council_schedule_20260525.md)（暫定 **2026-08-04 週**・Gate 2 前）
+- [x] 合議実施: **2026-05-28** — [pending closure minutes](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_minutes_20260528.md)（**S10-15**）
+- [x] 結論: **案 A 可決** — DD 長さ **8 週** / 回復 **3 倍** **維持**。計測起点 = 採用ゲート baseline。zone_share anchor 外れは独立警報
+- [x] 次回日程 — [deferred schedule](../../docs/analysis/evidence/doctrine_integration_s10_deferred_council_schedule_20260525.md)（正本反映: **2026-08-04 週**・`methodology-and-metrics.md` §5）
 - [x] 合議パック入力ドラフト — [#15 DD brief](../../docs/analysis/evidence/doctrine_integration_s10_15_dd_threshold_brief_20260527.md)（P2 zone_share WF 引用・8 週 / 3 倍暫定維持案）
 
 ### 4.16 #16 Vol.VI 付録 B 短窓トリガ採否（Plan §10 #16）
@@ -620,8 +626,23 @@ Stage 3b 残タスク完了確認と §10 #19–#21 の着手判定を **1 セ�
 - [x] **Plan §5.17.6.5 冒頭の v2.6 追補注記に v2.7 追補を追加** — 採用券種マトリクス・ワイド組み込み・コード変更不要を明示
 - [x] **Plan §8.2 可変条件「戦術プリセット可変パラメータ束」行に v2.7 追補** — 採用券種マトリクスを正本とし、セル評価改訂は四半期合議事項
 - [x] **Plan §11.4 命名翻訳辞書に v2.7 用語 3 行追加** — ワイド／採用券種マトリクス／WIN5 補遺
-- [ ] 採用券種マトリクスの正本転記（`docs/spec/webui-guide.md` v3.0「戦術プリセット doctrine 整合」節）— **次クォーター候補**（HIGH）
-- [ ] 8 券種定義のワイド込み統一（`docs/spec/system-design.md` / `docs/spec/glossary.md`）— **次クォーター候補**（LOW）
+- [x] 採用券種マトリクスの正本転記（`docs/spec/webui-guide.md` v3.0「戦術プリセット doctrine 整合」節 §9.4.5.2a）— 2026-05-28
+- [x] 8 券種定義のワイド込み統一（`docs/spec/system-design.md` §5.3 / `docs/spec/glossary.md` §2）— 2026-05-28
+
+### 4.25 保留事項一括合議（2026-05-28）
+
+Gate 正式（層 A 未到達）・§10 延期 4 件・P4 Hard/OPT・P17 legacy 等を **1 セッション**に集約した。
+
+- [x] 合議準備パックを配布した — [pack](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_pack_20260528.md) / [ballot](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_ballot_20260528.md)
+- [x] 合議実施: **2026-05-28** — [minutes](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_minutes_20260528.md)
+- [x] 結論 — **Gate 正式 6 件: 延期可決**（`w1_ready=false`、w23–w26 **0 行**）
+  - [x] **G1-SESSION-B** / **G1-FORMAL** — w23–w24 連続2週 PASS 後
+  - [x] **G2-FORMAL** / **G3-FORMAL** — 層 A 連続2週 PASS 後
+  - [x] **G4-FORMAL** / **G4-P5-D1-R1** — 層 A **連続4週** PASS 後（thr **0.05** 予定・本番 **0** 維持）
+- [x] 結論 — **§10 4 件: 案 A 可決**（§4.10–§4.15 更新済）
+- [x] 結論 — **P4-HARD-DOCTRINE**: 思想改訂**不要**・Firm bounded 維持
+- [x] 結論 — **P4-OPT-PRIORITY**: **OPT-2 > OPT-4 > OPT-1 > OPT-3**
+- [x] 結論 — **P17-LEGACY-GO** / **P17-STAGE5** / **P6-PROD-GO** / **P1-PHASE-1C** / **UI-P17-P2**: **延期可決**
 
 ## 5. 正本同期チェックリスト（Plan §11.1）
 
@@ -641,6 +662,7 @@ Stage 3b 残タスク完了確認と §10 #19–#21 の着手判定を **1 セ�
 - [x] **Plan §5.17 器分離を §5.1 成果物契約にも追記** — §5.1 項 4（2026-05-27）
 - [x] Plan §8 不変条件 / 可変条件を §3 設計原則に追記 — §3.1.2
 - [x] **予測正本・Meta live**: §9.3 第2段 Meta live ファイル・リアルタイム推論フロー（Stage1→Meta live→Portfolio）・`meta_inference_engine.invalidate_cache()` — [§9.3](../../docs/spec/system-design.md#93-推論バンドル契約artifactsmodels)（2026-05-26）
+- [x] **Plan v2.7: JRA 8 券種正本（ワイド組み込み・WIN5 補遺）** — [§5.3](../../docs/spec/system-design.md#53-jra-8-券種正本doctrine-v27-同期voliii-01--付録-iii-a)（2026-05-28）
 
 ### 5.2 `docs/spec/optimization-design.md`
 
@@ -740,7 +762,8 @@ Stage 3b 残タスク完了確認と §10 #19–#21 の着手判定を **1 セ�
 - [x] **`webui-guide.md` 注記**: 既存 UI 凍結・`single_race_opt` 廃止予告 — §1.1（2026-05-25 追記）
 - [x] **採用経路の必須表示**（予測種別・fallback・分前・`realtime_ml_diagnostics`）— §3.2.1（2026-05-26）
 - [x] **Dev UI 設計起票** — §9.11 Implemented（Dev-0〜Dev-4）
-- [x] **性能ダッシュボード設計起票** — §9.12 Draft + [`performance-dashboard-design.md`](../../docs/spec/performance-dashboard-design.md)（2026-05-28）
+- [x] **性能ダッシュボード設計起票** — §9.12 Implemented（Perf-1〜3）+ [`performance-dashboard-design.md`](../../docs/spec/performance-dashboard-design.md) + [impl](../../docs/analysis/evidence/doctrine_integration_P17_performance_dashboard_impl_20260528.md)（2026-05-28）
+- [x] **Plan v2.7: 採用券種マトリクス doctrine 転記** — §9.4.5.2a + §9.4.5.2 整合表 2 行（2026-05-28）
 
 ### 5.14 `frontend/` 配下
 
@@ -788,15 +811,16 @@ Stage 3b 残タスク完了確認と §10 #19–#21 の着手判定を **1 セ�
 - [x] **P17 Stage 4: ルート昇格** — `frontend/src/app/legacy/` 隔離 + `(operator)/` 昇格（`/pro`・`/play`）、`/v2/*` 恒久リダイレクト — [Stage 4 証跡](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md)（2026-05-27）
 - [x] **P17 Stage 4 follow-up: レガシー内リンク修正** — `race-list` / `legacy/race` / 旧 URL 301（`1c2b721`）— [運用方針 §3](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md#3-フォローアップ-レガシー内リンクが-pro-に飛ぶ問題1c2b721)
 - [x] **P17 本番運用方針（選択肢 A）確定** — 日常 `/pro`・`/play`、レガシーは参照用、UI 削除は Stage 5 後 — [運用方針](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)（2026-05-27）
-- [ ] **P17 レガシー UI コード削除** — Stage 5 観察・ログ確認後に別 PR（即時削除しない）
+- [x] **P17 レガシー UI コード削除** — **2026-05-28 延期可決**（Stage 5 統計 1 週 + legacy API 0 access 確認後 **別 PR**）— [pending closure minutes](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_minutes_20260528.md)
 - [x] **Dev UI（§9.11）Dev-0**: `VANGUARD_DEV_UI_ENABLED` + middleware + `DevLayoutShell` + env off 時 404 — [§9.11](../../docs/spec/webui-guide.md#911-dev-ui--閲覧専用デバッグ-ui)
 - [x] **Dev UI Dev-1**: `/dev/pro/race/[id]` — 共有 PRO 1 レース + `readOnly` + 内部数値パネル（API `session_mode=pro` 固定）
-- [x] **Dev UI Dev-2〜3**: `/dev/pro` ダッシュボード・races・settings preview・predictions・doctrine（mutation UI なし）
+- [x] **Dev UI Dev-2〜3**: `/dev/pro` ダッシュボード・races・**`/dev/pro/performance`**・settings preview・predictions・doctrine（mutation UI なし）
 - [x] **Dev UI Dev-4**: API `dev_debug` フィールド（`VANGUARD_DEV_UI_ENABLED` + `X-Vanguard-Dev-Debug: 1` ゲート）
 - [x] **性能ダッシュボード Perf-0**: 設計正本 [`performance-dashboard-design.md`](../../docs/spec/performance-dashboard-design.md) + [`webui-guide.md` §9.12](../../docs/spec/webui-guide.md#912-性能ダッシュボードperformance-dashboard)（2026-05-28）
 - [x] **性能ダッシュボード Perf-1**: Dev `/dev/pro/performance` — 券種別 KPI・ローリング 8 週・週次 traceability（既存 weekly API）
 - [x] **性能ダッシュボード Perf-2**: `performance_dashboard.json` 生成 + `GET /api/monitoring/performance` + Dev タブ UI（設計正本 §15.1 MVP）
-- [x] **性能ダッシュボード Perf-3**: Pro ホーム要約カード（verdict・推奨判定のみ・§9.3 準拠）
+- [x] **性能ダッシュボード Perf-3**: Pro ホーム要約カード（verdict・推奨判定のみ・§9.3 準拠）— [impl](../../docs/analysis/evidence/doctrine_integration_P17_performance_dashboard_impl_20260528.md)（2026-05-28）
+- [x] **性能ダッシュボード Perf-4**: モデル性能タブ・条件別・リスク・グラフ・Pro 強い条件 1 行 — [合議](./../../docs/analysis/evidence/doctrine_integration_Perf4_council_minutes_20260528.md) / [impl](../../docs/analysis/evidence/doctrine_integration_Perf4_impl_20260528.md)（2026-05-28）
 
 ### 5.15 `docs/spec/methodology-and-metrics.md`（DD 4 視点）
 
