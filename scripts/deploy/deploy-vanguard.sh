@@ -24,14 +24,14 @@ fi
 
 cd "${project_path}"
 git pull --ff-only
-docker compose up -d --build
+docker compose up -d --build --wait
 docker compose ps
 
-ui_port="${VANGUARD_UI_PORT:-}"
-if [ -z "${ui_port}" ] && [ -f ".env" ]; then
-  ui_port="$(awk -F'=' '/^VANGUARD_UI_PORT=/{print $2; exit}' .env)"
+api_port="${VANGUARD_UI_PORT:-}"
+if [ -z "${api_port}" ] && [ -f ".env" ]; then
+  api_port="$(awk -F'=' '/^VANGUARD_UI_PORT=/{print $2; exit}' .env)"
 fi
-ui_port="${ui_port:-8000}"
+api_port="${api_port:-8000}"
 
-curl --fail --silent --show-error "http://127.0.0.1:${ui_port}/api/races/dates" > /dev/null
+curl --fail --silent --show-error --connect-timeout 5 "http://127.0.0.1:${api_port}/health" > /dev/null
 echo "Deploy completed successfully."

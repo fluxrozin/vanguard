@@ -145,20 +145,22 @@ jobs:
             exit 127
           fi
 
-          ${compose_cmd} up -d --build
+          ${compose_cmd} up -d --build --wait
           ${compose_cmd} ps
 
-          ui_port="${VANGUARD_UI_PORT:-}"
-          if [ -z "${ui_port}" ] && [ -f ".env" ]; then
-            ui_port="$(awk -F'=' '/^VANGUARD_UI_PORT=/{print $2; exit}' .env)"
+          api_port="${VANGUARD_UI_PORT:-}"
+          if [ -z "${api_port}" ] && [ -f ".env" ]; then
+            api_port="$(awk -F'=' '/^VANGUARD_UI_PORT=/{print $2; exit}' .env)"
           fi
-          ui_port="${ui_port:-8000}"
-          health_url="http://127.0.0.1:${ui_port}/api/races/dates"
-          max_attempts=15
-          sleep_seconds=2
+          api_port="${api_port:-8000}"
+          # 認証不要・DB 非依存の /health で API 起動完了を確認する (app-db マイグレーション直後も安定)
+          health_url="http://127.0.0.1:${api_port}/health"
+          max_attempts=30
+          sleep_seconds=3
+          echo "Waiting for API health: ${health_url}"
           attempt=1
           while [ "${attempt}" -le "${max_attempts}" ]; do
-            if curl --fail --silent --show-error "${health_url}" > /dev/null; then
+            if curl --fail --silent --show-error --connect-timeout 5 "${health_url}" > /dev/null; then
               echo "Health check passed: ${health_url}"
               exit 0
             fi
@@ -168,5 +170,6 @@ jobs:
           done
 
           echo "::error::Health check failed after ${max_attempts} attempts: ${health_url}"
+          ${compose_cmd} logs api --tail 120 || true
           exit 56
           EOF
