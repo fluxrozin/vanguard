@@ -293,8 +293,12 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 #### 3.4.1 通過条件
 
-- [x] P4 Hard 層 B: Optuna best（36/50 trial）+ w10–w13 replay **PASS**（ROI 改善・DD 悪化は合議保留）— [hard bounded](../../docs/analysis/evidence/doctrine_integration_P4_hard_bounded_20260528.md)（2026-05-28）
-- [ ] P4 Hard 層 A / 合議: α=0.20 本番採用 or Firm 維持 or 思想改訂（DD 悪化を踏まえた三者合議）
+- [x] P4 Hard Optuna **50/50 trials 完走** — [hard bounded](../../docs/analysis/evidence/doctrine_integration_P4_hard_bounded_20260528.md)（2026-05-28・OOF best trial **36** ≈1.056）
+- [x] P4 Hard 層 B replay 完走（audit 4/4 PASS）— 正本 JSON `p4_firm_shadow_20260528_hard50.json`
+- [x] P4 Hard 層 B **gate10**: **未達**（50t best は mid4 で Firm bounded より ROI/DD 悪化）— **Firm bounded 維持**（Hard 本番置換なし）
+- [x] P4 ポートフォリオ Optuna **手法レビュー** — [methodology](../../docs/analysis/evidence/doctrine_integration_P4_portfolio_opt_methodology_20260528.md)（OOF↔replay 分布不一致・`study.best` と gate10 非連動）
+- [ ] P4 Hard 層 A / 合議: 思想改訂の要否（層 B では **数値が思想に勝った事実は未確認**）
+- [ ] P4 最適化改善 P4-OPT-1〜4（holdout / top-K replay / 常時 doctrine_penalty / 横並び監査）— 合議優先度待ち
 - [ ] P5 Stage 3: 4 条件すべて満たした — **#1 可決** / **#2–4 延期** — [stage3 minutes](../../docs/analysis/evidence/doctrine_integration_P5_stage3_council_minutes_20260528.md)（D1-R1 待ち）
 - [ ] P5 本番反映後 4 週で `false_negative_rate < 5%` を維持
 - [ ] P9: race-meta の DECISION READ 01 / 02 が Decision スコア寄与に貢献
@@ -683,7 +687,7 @@ Stage 3b 残タスク完了確認と §10 #19–#21 の着手判定を **1 セ�
 - [ ] P4 Soft: 新最適化結果に置換 — **見送り**（best=α=0.0、本番 v2.1 config との差分大。[P4 evidence](../../docs/analysis/evidence/doctrine_integration_P4_soft_20260525.md)）
 - [x] P4 Firm: bounded replay 勝者 TOML 起票 — [firm bounded](../../docs/analysis/evidence/doctrine_integration_P4_firm_bounded_20260527.md)（Gate 2 候補・**本番 prod 未反映**）
 - [ ] P4 Firm: 新最適化結果を本番 prod に置換（Gate 2 正式通過後）
-- [ ] P4 Hard: 新最適化結果に置換（採用時）
+- [ ] P4 Hard: 新最適化結果に置換 — **見送り**（層 B gate10 未達・[hard bounded](../../docs/analysis/evidence/doctrine_integration_P4_hard_bounded_20260528.md) / [methodology](../../docs/analysis/evidence/doctrine_integration_P4_portfolio_opt_methodology_20260528.md)）
 
 ### 5.12 `configs/layer1_pure/banned_feature_columns.json`
 

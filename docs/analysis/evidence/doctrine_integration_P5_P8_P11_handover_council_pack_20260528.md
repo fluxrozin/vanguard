@@ -129,7 +129,7 @@
 1. checklist §2 — P5 / P8 / P11 着手判定 `[x]`
 2. [readiness](./doctrine_integration_P8_P11_layer_b_readiness_20260527.md) — 合議完了追記
 3. gate3 formal prep §16 — 着手判定 `[x]`
-4. `execution-backlog.md` — 次優先を P4 Hard / 日次監視 / forward 待ちに更新
+4. [x] `execution-backlog.md` — P4 Hard 層 B 完了（gate10 未達・Firm 維持）/ 次優先は forward・G4-P5-D1-R1 — [hard bounded](./doctrine_integration_P4_hard_bounded_20260528.md) / [methodology](./doctrine_integration_P4_portfolio_opt_methodology_20260528.md)
 5. Phase 5.D 合議パック起票 — **Gate 4 前**（別セッション）
 
 ---

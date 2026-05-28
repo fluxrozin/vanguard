@@ -13,7 +13,7 @@
 
 ## 今週の優先タスク
 
-**Doctrine Integration（2026-05-28 更新）**: **P5 Phase 5.D 第一合議** — D1 Prod GO **延期**、thr **0.05** / v0_2 **予定固定**（[minutes](../analysis/evidence/doctrine_integration_P5_stage3_council_minutes_20260528.md)）。**次**: forward プローブ → w23 到達後 **G4-P5-D1-R1** / P4 Hard 層 B。
+**Doctrine Integration（2026-05-28 更新）**: **P5 Phase 5.D 第一合議** — D1 Prod GO **延期**、thr **0.05** / v0_2 **予定固定**（[minutes](../analysis/evidence/doctrine_integration_P5_stage3_council_minutes_20260528.md)）。**P4 Hard** — Optuna 50t 完走・層 B gate10 **未達** → **Firm bounded 維持**（[hard bounded](../analysis/evidence/doctrine_integration_P4_hard_bounded_20260528.md) / [methodology](../analysis/evidence/doctrine_integration_P4_portfolio_opt_methodology_20260528.md)）。**次**: 日次 forward プローブ → w23 到達後 **G4-P5-D1-R1**・層 A 連続4週。P4-OPT-\* は合議後。
 
 本書は実行順と完了条件の正本とする。背景方針は `docs/guide/strategy-and-roadmap.md`、運用手順の詳細は `docs/guide/operations-guide.md` を参照すること。**Layer1 純粋レーン**（Meta/Decision 境界・`layer1_pure`・禁止列 JSON・棚卸し手順）の正本は [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md)（補助: `scripts/dump_layer1_feature_inventory.py`（`uv run task analysis:dump-layer1-feature-inventory`、`--layer1-pure` で学習列に揃える）、既定禁止リスト・テンプレ `configs/layer1_pure/banned_feature_columns*.json`、参照 TOML `configs/backtest/layer1_pure_lane_reference.toml`、Decision 行スキーマ・v0 ビルド `src/vanguard/analysis/decision_contract.py` / `decision_dataset.py`（`uv run task analysis:build-decision-dataset-schema`、`scripts/build_decision_dataset.py --predictions-path ... --output-path ... [--join-odds-snapshot t6] [--include-v0-1-extras]`）、学習スタブ `decision_stub_train.py`（`uv run task analysis:train-decision-stub -- --dataset-path ... [--feature-set v0_1]`）・LightGBM `decision_train.py`（`uv run task analysis:train-decision-lgbm -- --dataset-path ... [--feature-set v0_1]`）・Shadow スコア `decision_scorer`（`uv run task analysis:score-decision-predictions -- --predictions-path ... --model-path ... --output-path ...`））。
 
@@ -356,19 +356,31 @@ P0-A 実施記録（2026w14・2026w15）と 2026w14 運用フォロー記録は�
 | **W3** | 2026-06-15〜 (**2026w25**) | P1 半移行準備                 | Shadow 4 週集計・⅛ Kelly 合議                           | 採用ゲート 4 週 PASS 判定         | ⏳ DB 0 件 |
 | **W4** | 2026-06-22〜 (**2026w26**) | **Gate 1 セッション B** / P13 | 三者合議（w23–w24 連続2週 PASS 後）・doctrine_alignment | Gate 1 checklist §3.1 PASS        | ⏳ DB 0 件 |
 
-### 層 B follow-up キュー消化（2026-05-27）
+### 層 B follow-up キュー消化（2026-05-28 更新）
 
 DB 待ち以外で着手可能だった follow-up を消化した。
 
-| タスク                                    | 状態 | 証跡                                                                                                                                                                    |
-| ----------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P10 §5.10.4 DECISION READ 01-04           | ✅   | [decision read](../analysis/evidence/doctrine_integration_P10_decision_read_20260527.md)                                                                                |
-| P13 Doctrine Alignment 専用画面           | ✅   | `/pro/doctrine` · `V2DoctrineAlignmentPanel`                                                                                                                            |
-| 正本同期 `system-design.md` §5.1 器分離   | ✅   | [§5.1](../spec/system-design.md#51-成果物契約)                                                                                                                          |
-| Storybook 導入 + 3 コンポーネント stories | ✅   | [storybook](../analysis/evidence/doctrine_integration_P17_storybook_20260527.md)                                                                                        |
-| P3 Prod GO（kl_filter 本番 ON）           | ✅   | [prod go](../analysis/evidence/doctrine_integration_P3_prod_go_20260527.md) / [minutes](../analysis/evidence/doctrine_integration_gate2_p3_council_minutes_20260527.md) |
+| タスク                                    | 状態 | 証跡                                                                                                                                                                                                                    |
+| ----------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P4 Hard Optuna 50t + 層 B replay + gate10 | ✅   | [hard bounded](../analysis/evidence/doctrine_integration_P4_hard_bounded_20260528.md)（gate10 **未達**・Firm 維持） / [methodology](../analysis/evidence/doctrine_integration_P4_portfolio_opt_methodology_20260528.md) |
+| P10 §5.10.4 DECISION READ 01-04           | ✅   | [decision read](../analysis/evidence/doctrine_integration_P10_decision_read_20260527.md)                                                                                                                                |
+| P13 Doctrine Alignment 専用画面           | ✅   | `/pro/doctrine` · `V2DoctrineAlignmentPanel`                                                                                                                                                                            |
+| 正本同期 `system-design.md` §5.1 器分離   | ✅   | [§5.1](../spec/system-design.md#51-成果物契約)                                                                                                                                                                          |
+| Storybook 導入 + 3 コンポーネント stories | ✅   | [storybook](../analysis/evidence/doctrine_integration_P17_storybook_20260527.md)                                                                                                                                        |
+| P3 Prod GO（kl_filter 本番 ON）           | ✅   | [prod go](../analysis/evidence/doctrine_integration_P3_prod_go_20260527.md) / [minutes](../analysis/evidence/doctrine_integration_gate2_p3_council_minutes_20260527.md)                                                 |
 
 起動: `uv run task web:storybook`（port 6006）。ビルド: `uv run task web:storybook:build`。
+
+### P4 ポートフォリオ最適化 — 改善バックログ（2026-05-28・未着手）
+
+層 B gate10 未達の根因整理: [methodology](../analysis/evidence/doctrine_integration_P4_portfolio_opt_methodology_20260528.md)。**本番 TOML 置換の前提にはしない**。
+
+| ID       | 内容                                          | 状態 |
+| -------- | --------------------------------------------- | ---- |
+| P4-OPT-1 | `mvp_weekly` holdout 窓を objective に追加    | ⏳   |
+| P4-OPT-2 | OOF top-K → replay で gate10 連動 best 選定   | ⏳   |
+| P4-OPT-3 | Hard 段階の bounds 内 doctrine 常時ペナルティ | ⏳   |
+| P4-OPT-4 | trial 1 / 36 / Firm の横並び replay 監査      | ⏳   |
 
 ### Dev UI follow-up キュー（2026-05-28 起票・未着手）
 
@@ -409,11 +421,11 @@ bash scripts/run_doctrine_layer_a_weekly.sh YYYYwWW
 
 ### PR / ブランチ
 
-| 項目           | 状態                                                                                                                                                               |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| マージ済 PR    | `#1` P1 ⅛ Kelly（2026-05-25）/ `#2` W0 follow-up（2026-05-26）/ `#3` P17 Stage 1 API（2026-05-26）/ `#4` P17 Stage 2 frontend（2026-05-26 `@26ec025`）→ `main`     |
-| 次 PR 候補     | P0 w22・Doctrine W1 週次（DB 到達後）/ Gate 1 セッション B                                                                                                         |
-| チェックリスト | [doctrine-integration-checklist.md](../../work/plan/doctrine-integration-checklist.md) — P10 READ / P13 UI / Storybook / §5.1 / **P3 Prod GO** **2026-05-27 消化** |
+| 項目           | 状態                                                                                                                                                                               |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| マージ済 PR    | `#1` P1 ⅛ Kelly（2026-05-25）/ `#2` W0 follow-up（2026-05-26）/ `#3` P17 Stage 1 API（2026-05-26）/ `#4` P17 Stage 2 frontend（2026-05-26 `@26ec025`）→ `main`                     |
+| 次 PR 候補     | P0 w22・Doctrine W1 週次（DB 到達後）/ Gate 1 セッション B                                                                                                                         |
+| チェックリスト | [doctrine-integration-checklist.md](../../work/plan/doctrine-integration-checklist.md) — **P4 Hard 層 B 2026-05-28**（gate10 未達・Firm 維持）/ P10 READ / P13 UI / **P3 Prod GO** |
 
 ### P17 Stage 3 試用 kickoff（DB 不要）
 

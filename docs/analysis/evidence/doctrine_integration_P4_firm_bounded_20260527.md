@@ -93,4 +93,5 @@ Gate 2 部分合議（案 A+B 可決）に従い、raw best（w_exacta=0.324 違
 ## 参照
 
 - checklist §4.17c / §3.2.1
+- P4 Hard 層 B（gate10 未達・本番 Hard 見送り）— [hard bounded](./doctrine_integration_P4_hard_bounded_20260528.md) / [methodology](./doctrine_integration_P4_portfolio_opt_methodology_20260528.md)
 - `src/vanguard/analysis/portfolio_optimizer.py` — `DOCTRINE_BOUNDS`, `--enforce-doctrine-bounds-sampling`
