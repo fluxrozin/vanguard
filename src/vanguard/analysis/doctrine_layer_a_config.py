@@ -18,6 +18,9 @@ DOCTRINE_FORWARD_WEEKS: dict[str, str] = {
     "W4": "2026w26",
 }
 
+# execution-backlog P0-B.1 placeholder (update weekly until w23 starts)
+P0_WEEK_LABEL = "2026w22"
+
 ADOPTION_GATE_ROI_MIN = 1.00
 ADOPTION_GATE_MAX_DRAWDOWN_MIN = -0.20
 ADOPTION_GATE_N_BETS_MIN = 150

@@ -1,10 +1,21 @@
 {
-  "generated_at": "2026-05-28T06:06:12.535771+00:00",
+  "generated_at": "2026-05-28T07:35:05.149884+00:00",
   "doctrine_forward_weeks": {
     "W1": "2026w23",
     "W2": "2026w24",
     "W3": "2026w25",
     "W4": "2026w26"
+  },
+  "p0_week_label": "2026w22",
+  "p0_week": {
+    "doctrine_week": null,
+    "week_label": "2026w22",
+    "week_start": "2026-05-25",
+    "week_end": "2026-05-31",
+    "db_entry_rows": 0,
+    "db_ready": false,
+    "probe_error": null,
+    "prod_weekly_exists": false
   },
   "weeks": [
     {
@@ -51,6 +62,7 @@
   "summary": {
     "db_ready_count": 0,
     "first_db_ready_week": null,
-    "w1_ready": false
+    "w1_ready": false,
+    "p0_ready": false
   }
 }

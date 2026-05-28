@@ -53,6 +53,7 @@ d = json.loads(p.read_text())
 s = d.get('summary', {})
 print('db_ready_count:', s.get('db_ready_count'))
 print('first_db_ready_week:', s.get('first_db_ready_week'))
+print('p0_ready:', s.get('p0_ready'))
 for w in d.get('weeks', []):
     print(w['week_label'], 'rows=', w.get('db_entry_rows'), 'ready=', w.get('db_ready'))
 "

@@ -62,6 +62,8 @@
 
 **2026-05-28 保留事項一括合議**: Gate 正式 6 件 **延期可決** · §10 #10/#11/#13/#15 **案 A 可決** · P4 Hard **思想改訂不要** · P4-OPT **2>4>1>3** · P17 legacy **Stage 5 後延期** — [minutes](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_minutes_20260528.md) / [pack](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_pack_20260528.md) / [ballot](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_ballot_20260528.md)
 
+**2026-05-28 レーン1・2 一括消化**: forward プローブ（**w22 `p0_ready` 同梱**）· W1 preflight ✅ · layer A **dry-run w23** ✅ · P17 Stage 5 監視 ✅ · **quality 全 PASS** · origin push — [batch](../../docs/analysis/evidence/doctrine_integration_lane1_lane2_batch_20260528.md)（P0 w22 / 層 A w23 **本実行は DB 0 行で保留**）
+
 ## 1. Phase 進捗ダッシュボード
 
 > **着手予定週**列は加速トラック（A*）を示す。括弧内は標準 16 週（W*）の旧値。

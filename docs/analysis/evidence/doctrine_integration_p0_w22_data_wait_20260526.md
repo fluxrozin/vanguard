@@ -31,3 +31,12 @@ bash scripts/run_doctrine_layer_a_weekly.sh 2026w23
 
 - w22: 2026w22 週の JRA 出走が DB に反映された時点（目安: 週末開催後）
 - w23: 2026-06-01 以降のレースデータ到達後
+
+## 再プローブ（2026-05-28）
+
+| 週ラベル | DB 出走行 | 実行 |
+| --- | --- | --- |
+| 2026w22 | **0** | **保留**（P0-B.1） |
+| 2026w23 | **0** | **保留**（Doctrine W1） |
+
+一括消化: [lane1_lane2 batch](doctrine_integration_lane1_lane2_batch_20260528.md)。プローブ JSON に `p0_week` / `p0_ready` を追加済み。

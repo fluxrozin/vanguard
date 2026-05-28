@@ -72,6 +72,17 @@ Docker 起動中の一括再確認。**HTTP 監視はすべて PASS**（上表�
 
 本番未認証 curl は **302**（Cloudflare Access）— 410 ではないが API 未到達。**410 正本**は Access 認証後 smoke — [prod verify](doctrine_integration_P17_prod_legacy_410_verify_20260527.md)。
 
+## レーン2 一括監視（2026-05-28T16:31 JST）
+
+[lane1_lane2 batch](doctrine_integration_lane1_lane2_batch_20260528.md) より。`docker compose up -d` 後 `monitor_p17_stage5.sh`。
+
+| 項目 | 結果 |
+| --- | --- |
+| Legacy API 2 本 | **410** |
+| `/pro` `/play` `/legacy` | **200** |
+| PLAY pytest | **2 passed** |
+| forward `w1_ready` / `p0_ready` | **false** / **false** |
+
 ## 所見
 
 - 層 A 週次（`run_doctrine_layer_a_weekly.sh`）は **DB 未到達のため未実行**（正しい待機）。
