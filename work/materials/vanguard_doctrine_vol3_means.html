@@ -877,8 +877,32 @@
             </div>
           </div>
 
-          <div class="bet-card naka">
+          <div class="bet-card honmei">
             <div class="bet-num">v</div>
+            <div class="bet-name-ja">ワイド</div>
+            <div class="bet-name-en">Quinella Place — Top-3 Pair</div>
+            <p>
+              指定 2 頭が<strong>共に 3 着以内</strong
+              >に入る組合せ（順不問）に賭ける。馬連よりヒット率高・配当小。<strong>本命党と中穴党を横断する面的カバーの主力</strong>。
+            </p>
+            <div class="bet-attr">
+              <div>
+                <span class="label">SCHOOL</span>
+                <span class="pill pill-school-honmei">本命党</span> / 中穴党
+              </div>
+              <div><span class="label">ZONE</span> A・B</div>
+              <div>
+                <span class="label">CELL</span> A+, B+ で BUY、面的カバー主役
+              </div>
+              <div>
+                <span class="label">注意</span> 思想 filter
+                で<strong>下限</strong>を設定（保守・分散の主力）
+              </div>
+            </div>
+          </div>
+
+          <div class="bet-card naka">
+            <div class="bet-num">vi</div>
             <div class="bet-name-ja">馬単</div>
             <div class="bet-name-en">Exacta — Ordered Top-2</div>
             <p>
@@ -901,8 +925,8 @@
           </div>
 
           <div class="bet-card naka">
-            <div class="bet-num">vi</div>
-            <div class="bet-name-ja">三連複（ワイド含む文脈）</div>
+            <div class="bet-num">vii</div>
+            <div class="bet-name-ja">三連複</div>
             <div class="bet-name-en">Trio — Top-3 Set</div>
             <p>
               <strong>1–3 着の組合せ</strong
@@ -923,7 +947,7 @@
           </div>
 
           <div class="bet-card ana">
-            <div class="bet-num">vii</div>
+            <div class="bet-num">viii</div>
             <div class="bet-name-ja">三連単</div>
             <div class="bet-name-en">Trifecta — Ordered Top-3</div>
             <p>
@@ -940,26 +964,6 @@
               <div>
                 <span class="label">注意</span> 思想 filter
                 で<strong>上限</strong>（暴走を防ぐ）
-              </div>
-            </div>
-          </div>
-
-          <div class="bet-card ana">
-            <div class="bet-num">viii</div>
-            <div class="bet-name-ja">WIN5</div>
-            <div class="bet-name-en">WIN5 — 5-Race Parlay</div>
-            <p>
-              <strong>5 レース連続単勝</strong
-              >。極端な低ヒット率・極端な高回収率（キャリー時）。Vanguard
-              は通常運用には組み込まない。Special Mode のみ。
-            </p>
-            <div class="bet-attr">
-              <div><span class="label">SCHOOL</span> 特別</div>
-              <div><span class="label">ZONE</span> 主に A・B の組合せ</div>
-              <div><span class="label">CELL</span> 通常運用外</div>
-              <div>
-                <span class="label">注意</span> Special Mode で
-                <code>kelly_bankroll</code> の 1% 以下に厳格制限
               </div>
             </div>
           </div>
@@ -1004,6 +1008,14 @@
               <td>本命党スタンスとしての σ 抑制装置。Zone A の防御。</td>
             </tr>
             <tr>
+              <td><strong>ワイド</strong></td>
+              <td class="mono">w_wide_min = 0.10</td>
+              <td class="mono">—</td>
+              <td>
+                保守・分散の主力券種。中穴党〜本命党横断の面的カバーの最低限を確保する。
+              </td>
+            </tr>
+            <tr>
               <td><strong>馬単</strong></td>
               <td class="mono">—</td>
               <td class="mono">w_exacta_max = 0.30</td>
@@ -1044,7 +1056,7 @@
           <tbody>
             <tr>
               <td class="mono"><strong>A+ TRUST</strong></td>
-              <td>複勝・馬連</td>
+              <td>複勝・ワイド・馬連</td>
               <td>馬単（軸 1 着確信時）</td>
               <td>厚張りせず、通常 EV。Zone A 単勝は ハードル高め。</td>
             </tr>
@@ -1056,7 +1068,7 @@
             </tr>
             <tr>
               <td class="mono"><strong>B+ BUY</strong></td>
-              <td>馬連・三連複・馬単</td>
+              <td>馬連・ワイド・三連複・馬単</td>
               <td>三連単（高 EV 時のみ）</td>
               <td><strong>主戦場</strong>。EV 倍率 1.10–1.20。</td>
             </tr>
@@ -1083,6 +1095,24 @@
             </tr>
           </tbody>
         </table>
+
+        <h3 class="sub-h">
+          補遺：特別運用券種<em>Addendum — Special Mode Bet</em>
+        </h3>
+
+        <div class="callout">
+          <div class="callout-label">WIN5 — 5-Race Parlay</div>
+          <p class="callout-body">
+            <strong>5 レース連続単勝</strong
+            >。極端な低ヒット率・極端な高回収率（キャリー時）。<strong
+              >通常 8 券種には含めない</strong
+            >補助券種として位置づける（現行実装も WIN5 非対応）。Vanguard
+            は通常運用には組み込まず、Special Mode 限定とする。Special Mode
+            で扱う場合は <code>kelly_bankroll</code> の 1%
+            以下に厳格制限する。SCHOOL は特別、ZONE は主に A・B の組合せ、CELL
+            は通常運用外。
+          </p>
+        </div>
 
         <div class="epigraph">
           <p class="epigraph-text">
@@ -1966,7 +1996,7 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td><strong>主な券種</strong></td>
               <td>複勝・ワイド</td>
               <td>主軸 0.7 ／ 非主軸 0.3</td>
-              <td>ワイド・三連複</td>
+              <td>ワイド・馬連・三連複</td>
               <td>単勝・馬単</td>
             </tr>
             <tr>
@@ -2013,13 +2043,13 @@ def hard_filter_negative_selection(horse_features) -> bool:
             <div class="card-body">
               <strong>軸馬</strong>: EV 上位 3–4 頭をカバー。<br />
               <strong>馬の性質</strong>: 問わない（EV で選ぶ）。<br />
-              <strong>主力券種</strong>: ワイド・三連複。<br />
+              <strong>主力券種</strong>: ワイド・馬連・三連複。<br />
               <strong>レース予算</strong>: 標準と同じ。<br />
               <strong>1 点あたり</strong>: 小（点数多）。<br />
               <strong>的中率</strong>: 高、当たり回収は中低。<br /><br />
               <strong>適合</strong>:
               「よく当てたい」「当たり続ける体験を重視」「レースを楽しみたい」。Zone
-              B 中位 × ワイド・三連複の組合せで頻度を稼ぐ束。
+              B 中位 × ワイド・馬連・三連複の組合せで頻度を稼ぐ束。
             </div>
           </div>
           <div class="card">
@@ -2185,6 +2215,139 @@ def hard_filter_negative_selection(horse_features) -> bool:
           </tbody>
         </table>
 
+        <h3 class="sub-h">
+          全プリセット × 採用券種マトリクス<em
+            >Bet Types × Presets — Adoption Matrix</em
+          >
+        </h3>
+
+        <p class="prose">
+          §01 で定めた 8
+          券種を、各プリセット（保守・分散・積極）がどう扱うかを一覧で示す。「標準」はシステム推奨そのままのため除外する。<strong
+            >◎ 中心 / ○ 採用 / △ 補助 / ✗ 不採用</strong
+          >の 4
+          段階で評価し、プリセットの目的の差が券種選択に直接反映されることを明示する。
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 10%">券種</th>
+              <th style="width: 18%">的中条件</th>
+              <th style="width: 8%" class="center">保守</th>
+              <th style="width: 8%" class="center">分散</th>
+              <th style="width: 8%" class="center">積極</th>
+              <th>選択の理由</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>単勝</strong></td>
+              <td>1 着 / 1 頭</td>
+              <td class="mono center">✗</td>
+              <td class="mono center">✗</td>
+              <td class="mono center">◎</td>
+              <td>
+                積極の主役。1 頭集中 ×
+                高オッズ狙いに最適。保守・分散では複数頭カバーの恩恵がゼロのため不採用。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>複勝</strong></td>
+              <td>3 着以内 / 1 頭</td>
+              <td class="mono center">◎</td>
+              <td class="mono center">△</td>
+              <td class="mono center">✗</td>
+              <td>
+                保守の主役。的中条件最緩・低オッズ。分散では低回収のため補助。積極では旨みがない。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>枠連</strong></td>
+              <td>1・2 着 / 2 枠（順不問）</td>
+              <td class="mono center">△</td>
+              <td class="mono center">△</td>
+              <td class="mono center">✗</td>
+              <td>
+                全プリセットでレース条件依存が強く標準採用しにくい。同枠複数頭の場面に限り条件付き有効。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>馬連</strong></td>
+              <td>1・2 着 / 2 頭（順不問）</td>
+              <td class="mono center">△</td>
+              <td class="mono center">○</td>
+              <td class="mono center">△</td>
+              <td>
+                分散での軸 × 相手流しに機能。保守は 1
+                頭軸なので点数が少なく補助的。積極では馬単が代替。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>ワイド</strong></td>
+              <td>3 着以内 / 2 頭（順不問）</td>
+              <td class="mono center">○</td>
+              <td class="mono center">◎</td>
+              <td class="mono center">✗</td>
+              <td>
+                複数頭カバーの面的買いに最適。保守でも 1
+                頭軸の安全出口として有効。積極には低オッズすぎる。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>馬単</strong></td>
+              <td>1・2 着 / 2 頭（着順あり）</td>
+              <td class="mono center">✗</td>
+              <td class="mono center">✗</td>
+              <td class="mono center">○</td>
+              <td>
+                着順まで当てるため的中率は下がるがオッズが高い。積極の補助的主力。保守・分散には過剰リスク。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>三連複</strong></td>
+              <td>3 着以内 / 3 頭（順不問）</td>
+              <td class="mono center">✗</td>
+              <td class="mono center">○</td>
+              <td class="mono center">△</td>
+              <td>
+                3〜4 頭カバー時の網として分散に機能。積極では 1
+                頭集中の方針と相性が悪く補助的。保守には不要。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>三連単</strong></td>
+              <td>3 着以内 / 3 頭（着順あり）</td>
+              <td class="mono center">✗</td>
+              <td class="mono center">✗</td>
+              <td class="mono center">△</td>
+              <td>
+                的中条件最難・最高オッズ。積極でも点数爆発のリスクが高く補助的。保守・分散には根本的に不整合。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <div class="callout-label">凡例</div>
+          <p class="callout-body">
+            <strong>◎ 中心</strong> ─ そのプリセットの主たる券種。<br />
+            <strong>○ 採用</strong> ─ 積極的に使用する。<br />
+            <strong>△ 補助</strong> ─ 条件次第で使用。<br />
+            <strong>✗ 不採用</strong> ─ プリセットの目的と不整合。
+          </p>
+        </div>
+
+        <div class="callout gap">
+          <div class="callout-label">CORE — 三プリセットの券種差別化</div>
+          <p class="callout-body">
+            保守は<strong>複勝・ワイド</strong>中心で的中条件を緩くする。分散は<strong>ワイド・馬連・三連複</strong>で面的カバーを広げる。積極は<strong>単勝・馬単</strong>で
+            1 頭集中 × 高オッズを狙う。3
+            プリセットはそれぞれ<strong>全く異なる券種構成</strong>を持ち、目的の差が券種選択に直接反映されている。マトリクスは
+            §01 8 券種役割表と §07 プリセット差別化を橋渡しする規律である。
+          </p>
+        </div>
+
         <div class="epigraph">
           <p class="epigraph-text">
             <em class="it"
@@ -2324,6 +2487,14 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td>中穴党の中心、相手選択の主役</td>
             </tr>
             <tr>
+              <td><strong>ワイド</strong></td>
+              <td class="mono center">WP</td>
+              <td class="mono center">A・B</td>
+              <td class="mono center">A+, B+</td>
+              <td class="mono center">w_wide_min ≥ 0.10</td>
+              <td>保守・分散の主力、面的カバーの中心</td>
+            </tr>
+            <tr>
               <td><strong>馬単</strong></td>
               <td class="mono center">EX</td>
               <td class="mono center">B</td>
@@ -2347,16 +2518,14 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td class="mono center">w_trifecta_max ≤ 0.30</td>
               <td>穴党の主軸、少額流し</td>
             </tr>
-            <tr>
-              <td><strong>WIN5</strong></td>
-              <td class="mono center">W5</td>
-              <td class="mono center">特別</td>
-              <td class="mono center">通常運用外</td>
-              <td class="mono center">≤ 1% bankroll</td>
-              <td>Special Mode のみ、キャリー時</td>
-            </tr>
           </tbody>
         </table>
+
+        <p class="prose">
+          <strong>WIN5</strong> は §01 補遺で扱う特別運用券種であり、通常 8
+          券種には含めない（現行実装も非対応）。Special Mode で扱う場合の制約は
+          §01 補遺・<code>kelly_bankroll</code> 1% 以下を参照。
+        </p>
       </section>
 
       <section id="appendix-b">
