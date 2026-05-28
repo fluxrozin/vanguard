@@ -76,11 +76,11 @@ Docker 起動中の一括再確認。**HTTP 監視はすべて PASS**（上表�
 
 [lane1_lane2 batch](doctrine_integration_lane1_lane2_batch_20260528.md) より。`docker compose up -d` 後 `monitor_p17_stage5.sh`。
 
-| 項目 | 結果 |
-| --- | --- |
-| Legacy API 2 本 | **410** |
-| `/pro` `/play` `/legacy` | **200** |
-| PLAY pytest | **2 passed** |
+| 項目                            | 結果                  |
+| ------------------------------- | --------------------- |
+| Legacy API 2 本                 | **410**               |
+| `/pro` `/play` `/legacy`        | **200**               |
+| PLAY pytest                     | **2 passed**          |
 | forward `w1_ready` / `p0_ready` | **false** / **false** |
 
 ## 所見

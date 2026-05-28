@@ -94,6 +94,7 @@ from vanguard.services.prediction_snapshot_store import (
     write_pro_adopted_prediction,
 )
 from vanguard.services.race_service import get_race_detail, get_race_snapshot_odds_by_minute
+from vanguard.services.tactical_policy import apply_tactical_policy_to_portfolio_params
 
 logger = structlog.get_logger()
 
@@ -396,14 +397,18 @@ def _single_race_params_from_option_preset(
 
 
 def _apply_pro_race_tactic_preset(*, params: PortfolioParams, pro_race_tactic: ProRaceTactic) -> PortfolioParams:
-    """v2 戦術プリセット: PRO 有効予算を標準の基準に各戦術の数値を上書き適用する."""
+    """v2 戦術プリセット: ② 賭け金束 + ③ TacticalPolicy を適用する."""
     pro_cap = max(params.max_bet_per_race, 0)
     base_for_presets = params.model_copy(update={"single_race_max_bet_per_race": pro_cap})
     presets = build_single_race_option_presets(params=base_for_presets)
     preset = getattr(presets, pro_race_tactic)
-    return _single_race_params_from_option_preset(
+    with_risk = _single_race_params_from_option_preset(
         params=params,
         preset=preset,
+    )
+    return apply_tactical_policy_to_portfolio_params(
+        params=with_risk,
+        pro_race_tactic=pro_race_tactic,
     )
 
 

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-05-28T07:48:14.347883+00:00",
+  "generated_at": "2026-05-28T08:51:09.142964+00:00",
   "data_kind": "forward_ops",
   "validation_period": {
     "start": "2026-02-07",
@@ -79,7 +79,7 @@
         "2023_2024": "artifacts/monitoring/preset_backtest_milp_settlement/settlement_supplement_2023_2024.csv",
         "2024_2025": "artifacts/monitoring/preset_backtest_milp_settlement/settlement_supplement_2024_2025.csv"
       },
-      "generated_at": "2026-05-28T06:09:58.232304+00:00"
+      "generated_at": "2026-05-28T08:36:32.688871+00:00"
     }
   },
   "presets": [
@@ -118,52 +118,52 @@
       "key": "conservative",
       "label": "保守",
       "available": true,
-      "roi": 0.9039758294203679,
-      "hit_rate": 0.0302828618968386,
-      "max_drawdown": -2.3765709780642768,
-      "monthly_positive_rate": 0.1875,
-      "n_bets": 3005,
-      "n_races": 2098,
-      "total_bet": 2598200,
-      "total_return": 2348710,
-      "total_profit": -249490,
-      "max_losing_streak_bets": 132,
-      "max_losing_streak_races": 92,
-      "longest_slump_days": 131
+      "roi": 1.1804026423403586,
+      "hit_rate": 0.023890784982935155,
+      "max_drawdown": -0.9099173553719008,
+      "monthly_positive_rate": 0.25,
+      "n_bets": 293,
+      "n_races": 273,
+      "total_bet": 317900,
+      "total_return": 375250,
+      "total_profit": 57350,
+      "max_losing_streak_bets": 103,
+      "max_losing_streak_races": 98,
+      "longest_slump_days": 52
     },
     {
       "key": "diversified",
       "label": "分散",
       "available": true,
-      "roi": 0.8553626610827714,
-      "hit_rate": 0.03725123320292567,
-      "max_drawdown": -3.7610028588624735,
-      "monthly_positive_rate": 0.375,
-      "n_bets": 5879,
-      "n_races": 3044,
-      "total_bet": 10840700,
-      "total_return": 9272730,
-      "total_profit": -1567970,
-      "max_losing_streak_bets": 171,
-      "max_losing_streak_races": 93,
-      "longest_slump_days": 118
+      "roi": 0.6993250548802464,
+      "hit_rate": 0.028735632183908046,
+      "max_drawdown": -6.2805295447206975,
+      "monthly_positive_rate": 0.1875,
+      "n_bets": 1218,
+      "n_races": 1007,
+      "total_bet": 3052100,
+      "total_return": 2134410,
+      "total_profit": -917690,
+      "max_losing_streak_bets": 120,
+      "max_losing_streak_races": 98,
+      "longest_slump_days": 93
     },
     {
       "key": "aggressive",
       "label": "積極",
       "available": true,
-      "roi": 0.8183762594491177,
-      "hit_rate": 0.04169446297531688,
-      "max_drawdown": -5.084032276395045,
-      "monthly_positive_rate": 0.1875,
-      "n_bets": 5996,
-      "n_races": 3375,
-      "total_bet": 9617300,
-      "total_return": 7870570,
-      "total_profit": -1746730,
-      "max_losing_streak_bets": 120,
-      "max_losing_streak_races": 67,
-      "longest_slump_days": 131
+      "roi": 0.8583894853757867,
+      "hit_rate": 0.03942288152814469,
+      "max_drawdown": -2.4528407621346666,
+      "monthly_positive_rate": 0.25,
+      "n_bets": 4921,
+      "n_races": 2801,
+      "total_bet": 5402000,
+      "total_return": 4637020,
+      "total_profit": -764980,
+      "max_losing_streak_bets": 125,
+      "max_losing_streak_races": 62,
+      "longest_slump_days": 118
     }
   ],
   "metrics_by_bet_type": {
@@ -1279,31 +1279,57 @@
       {
         "key": "conservative",
         "label": "保守",
-        "max_losing_streak_bets": 132,
-        "max_losing_streak_races": 92,
-        "longest_slump_days": 131,
-        "n_bets": 3005,
-        "n_races": 2098
+        "max_losing_streak_bets": 103,
+        "max_losing_streak_races": 98,
+        "longest_slump_days": 52,
+        "n_bets": 293,
+        "n_races": 273
       },
       {
         "key": "diversified",
         "label": "分散",
-        "max_losing_streak_bets": 171,
-        "max_losing_streak_races": 93,
-        "longest_slump_days": 118,
-        "n_bets": 5879,
-        "n_races": 3044
+        "max_losing_streak_bets": 120,
+        "max_losing_streak_races": 98,
+        "longest_slump_days": 93,
+        "n_bets": 1218,
+        "n_races": 1007
       },
       {
         "key": "aggressive",
         "label": "積極",
-        "max_losing_streak_bets": 120,
-        "max_losing_streak_races": 67,
-        "longest_slump_days": 131,
-        "n_bets": 5996,
-        "n_races": 3375
+        "max_losing_streak_bets": 125,
+        "max_losing_streak_races": 62,
+        "longest_slump_days": 118,
+        "n_bets": 4921,
+        "n_races": 2801
       }
     ]
+  },
+  "layer_c": {
+    "generated_at": "2026-05-28T08:51:09.187427+00:00",
+    "layer": "C",
+    "t_preset": "2026-05-28",
+    "note": "§4.27 係数 v1 凍結の正本窓。層 O（OOF MILP）は係数決定に使わない。",
+    "available": true,
+    "reason": "no_bets_after_t_preset",
+    "n_bets_total": 0,
+    "n_races_total": 0,
+    "n_bets_unmapped": 0,
+    "date_range": {
+      "start": null,
+      "end": null
+    },
+    "week_labels_in_window": [],
+    "closure_gates": {
+      "c1_layer_o_updated": true,
+      "c2_min_n_bets": 50,
+      "c2_met": false,
+      "c3_min_n_bets_per_tactic": 10,
+      "c3_met": false,
+      "v1_numeric_freeze_ready": false
+    },
+    "tactics": [],
+    "portfolio_bets_paths": []
   },
   "audit": {
     "source_progress_path": "artifacts/monitoring/mvp_weekly/progress.json",

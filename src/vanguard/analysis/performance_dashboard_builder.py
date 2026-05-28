@@ -103,6 +103,7 @@ class PerformanceDashboardDocument(TypedDict, total=False):
     interpretation: dict[str, str]
     pro_summary: dict[str, Any]
     preset_streak_reference: dict[str, Any]
+    layer_c: dict[str, Any]
     audit: dict[str, Any]
 
 
@@ -425,6 +426,12 @@ def _load_portfolio_bets_csv(path: Path) -> pd.DataFrame:
 def is_canonical_cg1_week_label(week_label: str) -> bool:
     """CG1 集計対象の正規 ISO 週ラベルか (`2026w10` 形式。`-fast-r3` 等の variant は除外)."""
     return bool(_CANONICAL_WEEK_LABEL.fullmatch(week_label))
+
+
+def _build_layer_c_block(*, mvp_weekly_base: Path) -> dict[str, Any]:
+    from vanguard.analysis.performance_dashboard_layer_c import build_layer_c_artifact
+
+    return cast(dict[str, Any], build_layer_c_artifact(mvp_weekly_base=mvp_weekly_base))
 
 
 def refresh_performance_dashboard_json(
@@ -795,6 +802,7 @@ def build_performance_dashboard(
         "interpretation": interpretation,
         "pro_summary": pro_summary,
         "preset_streak_reference": _build_preset_streak_reference(backtest_presets),
+        "layer_c": _build_layer_c_block(mvp_weekly_base=mvp_weekly_base),
         "audit": {
             "source_progress_path": str(progress_path),
             "portfolio_bets_paths": [str(path) for path in portfolio_paths],

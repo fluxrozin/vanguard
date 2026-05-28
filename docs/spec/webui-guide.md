@@ -782,21 +782,27 @@ v3 UI からは **`standard` / `gamble` を直接選ばない**（legacy API・�
 
 #### 9.4.5.2 戦術プリセット doctrine 整合（v2.6 同期・Vol.III §07）
 
+**製品哲学（2026-05-28）**: 戦術プリセットは **② リスク束 + ③ TacticalPolicy** である。`build_single_race_option_presets` が ②（予算・点数・ERI 等）を、`tactical_policy.apply_tactical_policy_to_portfolio_params` が ③（`w_*`・券種別 EV 加算・`single_race_objective_*`）を **当該予測リクエストの `PortfolioParams` にのみ**反映する。週次 TOML ファイルは書き換えない。標準（未指定）は週次 `long_horizon` MILP 正本。
+
 | Doctrine 要素                  | v3 実装                                                                                                                                                                                                          | 整合性                   |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| **TacticalPolicy（③）**        | `tactical_policy.py` + `_apply_pro_race_tactic_preset` — [impl](../analysis/evidence/doctrine_integration_tactical_policy_impl_20260528.md)                                                                      | **整合**（2026-05-28）   |
+| **リスクダイヤル（②）**        | `build_single_race_option_presets` → `single_race_*`                                                                                                                             | **整合**                 |
 | 4 不変要素（EV/¼Kelly/GR/L1）  | プリセットは ② 賭け金層のみ。EV・Kelly・ガードレール・Layer1 は不変                                                                                                                                              | **整合**                 |
 | PLAY × プリセット直交性        | PLAY は `play_race_stance` のみ。`pro_race_tactic` 禁止（§9.4.6）                                                                                                                                                | **構造的に整合**         |
 | 心理吸収 (b)                   | 最大連敗開示 UI は **本実装延期**（2026-09 GO/NO-GO）。**暫定テーブル起票済**（`preset_streak_reference` / MILP BT）— [UI minutes](../analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md) | **暫定テーブル済**       |
 | 心理吸収 (c)                   | 裁量枠隔離は本期構想のみ。OVERRIDE_LOSS 記録継続（Plan §10 #20）                                                                                                                                                 | **本期非着手**           |
 | 的中率文脈 (a)                 | PRO ホーム `V2HitRateContextCard` が `hit_rate_context.verdict` を表示                                                                                                                                           | **整合**（Plan §5.13.4） |
-| **採用券種マトリクス**（v2.7） | §9.4.5.2a に 8×3 ◎○△✗ を転記。`build_single_race_option_presets` と完全整合                                                                                                                                      | **整合**（2026-05-28）   |
+| **採用券種マトリクス**（v2.7） | §9.4.5.2a ↔ `tactical_policy._TACTIC_BET_MATRIX`                                                                                                                                                                 | **整合**（2026-05-28）   |
 | **ワイド組み込み**（v2.7）     | 8 券種正本順序は [`system-design.md`](system-design.md) §5.3・[`glossary.md`](glossary.md) §2。WIN5 は補遺                                                                                                       | **整合**（2026-05-28）   |
 
 正本: `methodology-and-metrics.md` §3.5（期待レンジ表）・`doctrine_alignment.py`。
 
-#### 9.4.5.2a 採用券種マトリクス（v2.7 追補・Vol.III §07）
+#### 9.4.5.2a 採用券種マトリクス（UX ガイダンス・Vol.III §07）
 
-Doctrine Vol.III §07「全プリセット × 採用券種マトリクス」を v3.0 正本に転記する。**標準**（`pro_race_tactic=null`）はシステム推奨そのままのため本表から除外する。セル評価（◎ ○ △ ✗）の改訂は四半期合議事項（Plan §8.2）。実装正本は `build_single_race_option_presets()` — 本表と **完全整合**（v2.7 時点でコード変更なし）。
+Doctrine Vol.III §07「全プリセット × 採用券種マトリクス」の **転記**である。**標準**（`pro_race_tactic=null`）は本表から除外する。
+
+**実行契約（2026-05-28）**: 本表の ◎○△✗ は `tactical_policy.py` の `_TACTIC_BET_MATRIX` と一致する（保守・分散・積極の `pro_race_tactic` 指定時のみ）。標準・週次 MILP は週次 TOML `w_*` を使用。セル改訂は四半期合議。実装: [TacticalPolicy impl](../analysis/evidence/doctrine_integration_tactical_policy_impl_20260528.md)。
 
 | 券種   | 的中条件              | 保守 | 分散 | 積極 | 選択の理由（要約）                                                       |
 | ------ | --------------------- | ---- | ---- | ---- | ------------------------------------------------------------------------ |
@@ -811,7 +817,7 @@ Doctrine Vol.III §07「全プリセット × 採用券種マトリクス」を 
 
 **凡例**: ◎ 中心（主たる券種）／ ○ 採用（積極的使用）／ △ 補助（条件次第）／ ✗ 不採用（プリセット目的と不整合）。
 
-**三プリセットの券種差別化**（Vol.III §07 CORE）: 保守は **複勝・ワイド** 中心で的中条件を緩くする。分散は **ワイド・馬連・三連複** で面的カバーを広げる。積極は **単勝・馬単** で 1 頭集中 × 高オッズを狙う。8 券種の API キー・正本順序は [`system-design.md`](system-design.md) §5.3・[`glossary.md`](glossary.md) §2・[`api-and-data-contract.md`](api-and-data-contract.md) §5.3.1。
+**②+③ の分担**: ② は §9.4.5 の数値束（予算・点数・ERI 等）。③ は上表に従い券種重み・EV 加算・単レース目的関数を切替える。8 券種の API キー・正本順序は [`system-design.md`](system-design.md) §5.3・[`glossary.md`](glossary.md) §2・[`api-and-data-contract.md`](api-and-data-contract.md) §5.3.1。
 
 出典: [`work/materials/vanguard_doctrine_vol3_means.html`](../../work/materials/vanguard_doctrine_vol3_means.html) §07（Plan v2.7 同期・2026-05-28）。
 

@@ -1,0 +1,13 @@
+{
+  "week_label": "2026w18",
+  "variant_label": "late_strata_b_plus",
+  "status": "halt",
+  "triggered": [
+    "consecutive_losses_20",
+    "rolling_50_roi_below_0_85"
+  ],
+  "should_halt": true,
+  "staking_mode_resolved": "halt",
+  "prior_bet_count": 1076,
+  "prior_weekly_roi": 0.7
+}

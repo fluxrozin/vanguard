@@ -1,0 +1,142 @@
+{
+  "replay_id": "20260528_optional_firm_bounded",
+  "generated_at": "2026-05-28T08:05:20.783640+00:00",
+  "layer": "B",
+  "week_labels": [
+    "2026w10",
+    "2026w11",
+    "2026w12",
+    "2026w13"
+  ],
+  "soft_portfolio_config": "artifacts/portfolio_opt/firm_bounded_20260527/best_portfolio_config.toml",
+  "firm_portfolio_config": "artifacts/portfolio_opt/firm_bounded_20260527/best_portfolio_config.toml",
+  "variants": {
+    "soft": "p4_firm_20260528_optional_firm_bounded_soft",
+    "firm": "p4_firm_20260528_optional_firm_bounded_firm"
+  },
+  "soft": {
+    "weeks": [
+      {
+        "week_label": "2026w10",
+        "variant": "p4_firm_20260528_optional_firm_bounded_soft",
+        "status": "PASS",
+        "portfolio_config_path": "artifacts/portfolio_opt/firm_bounded_20260527/best_portfolio_config.toml",
+        "run_meta_path": "artifacts/portfolio_opt/soft_20260525/run_meta.json",
+        "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w10_p4_firm_20260528_optional_firm_bounded_soft_portfolio_bets.csv",
+        "n_bets": 153,
+        "roi_proxy_corrected": 0.9972866609062825,
+        "max_drawdown": -122.05615830766783,
+        "error": null
+      },
+      {
+        "week_label": "2026w11",
+        "variant": "p4_firm_20260528_optional_firm_bounded_soft",
+        "status": "PASS",
+        "portfolio_config_path": "artifacts/portfolio_opt/firm_bounded_20260527/best_portfolio_config.toml",
+        "run_meta_path": "artifacts/portfolio_opt/soft_20260525/run_meta.json",
+        "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w11_p4_firm_20260528_optional_firm_bounded_soft_portfolio_bets.csv",
+        "n_bets": 193,
+        "roi_proxy_corrected": 0.9295626825870057,
+        "max_drawdown": -10099.363793236109,
+        "error": null
+      },
+      {
+        "week_label": "2026w12",
+        "variant": "p4_firm_20260528_optional_firm_bounded_soft",
+        "status": "PASS",
+        "portfolio_config_path": "artifacts/portfolio_opt/firm_bounded_20260527/best_portfolio_config.toml",
+        "run_meta_path": "artifacts/portfolio_opt/soft_20260525/run_meta.json",
+        "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w12_p4_firm_20260528_optional_firm_bounded_soft_portfolio_bets.csv",
+        "n_bets": 164,
+        "roi_proxy_corrected": 1.432598180240981,
+        "max_drawdown": 0.0,
+        "error": null
+      },
+      {
+        "week_label": "2026w13",
+        "variant": "p4_firm_20260528_optional_firm_bounded_soft",
+        "status": "PASS",
+        "portfolio_config_path": "artifacts/portfolio_opt/firm_bounded_20260527/best_portfolio_config.toml",
+        "run_meta_path": "artifacts/portfolio_opt/soft_20260525/run_meta.json",
+        "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w13_p4_firm_20260528_optional_firm_bounded_soft_portfolio_bets.csv",
+        "n_bets": 173,
+        "roi_proxy_corrected": 1.7467857505002222,
+        "max_drawdown": 0.0,
+        "error": null
+      }
+    ],
+    "n_bets_total": 683,
+    "mean_roi_proxy_corrected": 1.2725190237979687,
+    "worst_max_drawdown": -10099.363793236109,
+    "status": "PASS"
+  },
+  "firm": {
+    "weeks": [
+      {
+        "week_label": "2026w10",
+        "variant": "p4_firm_20260528_optional_firm_bounded_firm",
+        "status": "PASS",
+        "portfolio_config_path": "artifacts/portfolio_opt/firm_bounded_20260527/best_portfolio_config.toml",
+        "run_meta_path": "artifacts/portfolio_opt/soft_20260525/run_meta.json",
+        "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w10_p4_firm_20260528_optional_firm_bounded_firm_portfolio_bets.csv",
+        "n_bets": 153,
+        "roi_proxy_corrected": 0.9972866609062825,
+        "max_drawdown": -122.05615830766783,
+        "error": null
+      },
+      {
+        "week_label": "2026w11",
+        "variant": "p4_firm_20260528_optional_firm_bounded_firm",
+        "status": "PASS",
+        "portfolio_config_path": "artifacts/portfolio_opt/firm_bounded_20260527/best_portfolio_config.toml",
+        "run_meta_path": "artifacts/portfolio_opt/soft_20260525/run_meta.json",
+        "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w11_p4_firm_20260528_optional_firm_bounded_firm_portfolio_bets.csv",
+        "n_bets": 193,
+        "roi_proxy_corrected": 0.9295626825870057,
+        "max_drawdown": -10099.363793236109,
+        "error": null
+      },
+      {
+        "week_label": "2026w12",
+        "variant": "p4_firm_20260528_optional_firm_bounded_firm",
+        "status": "PASS",
+        "portfolio_config_path": "artifacts/portfolio_opt/firm_bounded_20260527/best_portfolio_config.toml",
+        "run_meta_path": "artifacts/portfolio_opt/soft_20260525/run_meta.json",
+        "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w12_p4_firm_20260528_optional_firm_bounded_firm_portfolio_bets.csv",
+        "n_bets": 164,
+        "roi_proxy_corrected": 1.432598180240981,
+        "max_drawdown": 0.0,
+        "error": null
+      },
+      {
+        "week_label": "2026w13",
+        "variant": "p4_firm_20260528_optional_firm_bounded_firm",
+        "status": "PASS",
+        "portfolio_config_path": "artifacts/portfolio_opt/firm_bounded_20260527/best_portfolio_config.toml",
+        "run_meta_path": "artifacts/portfolio_opt/soft_20260525/run_meta.json",
+        "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w13_p4_firm_20260528_optional_firm_bounded_firm_portfolio_bets.csv",
+        "n_bets": 173,
+        "roi_proxy_corrected": 1.7467857505002222,
+        "max_drawdown": 0.0,
+        "error": null
+      }
+    ],
+    "n_bets_total": 683,
+    "mean_roi_proxy_corrected": 1.2725190237979687,
+    "worst_max_drawdown": -10099.363793236109,
+    "status": "PASS"
+  },
+  "gate10_evaluation": {
+    "soft_mean_roi": 1.2725190237979687,
+    "firm_mean_roi": 1.2725190237979687,
+    "roi_delta": 0.0,
+    "soft_worst_dd": -10099.363793236109,
+    "firm_worst_dd": -10099.363793236109,
+    "dd_delta": 0.0,
+    "roi_improved": false,
+    "dd_improved": false,
+    "gate10_pass": false
+  },
+  "status": "PASS",
+  "prod_go": false
+}

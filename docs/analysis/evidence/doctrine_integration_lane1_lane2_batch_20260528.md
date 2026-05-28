@@ -6,16 +6,16 @@
 
 ## レーン1 — クリティカルパス
 
-| 項目 | 結果 | 備考 |
-| --- | --- | --- |
-| 日次 forward プローブ | ✅ | `uv run task analysis:probe-doctrine-forward-weeks`（**w22 同梱** — `p0_week` 追加） |
-| w22 DB 到達確認 | **0 行** | P0-B.1 **保留**（週末開催後再プローブ） |
-| w23 DB 到達確認 | **0 行** | `w1_ready: false` — layer A **未実行**（正しい待機） |
-| W1 preflight | ✅ | `check_doctrine_w1_preflight.py` → `ready: true` |
-| layer A dry-run（w23） | ✅ | `run_doctrine_layer_a_weekly.sh 2026w23 --dry-run` |
-| P0 w22 全鎖 | ⏸ | DB 0 行のため [wait](doctrine_integration_p0_w22_data_wait_20260526.md) 継続 |
-| 層 A 本番週次 w23 | ⏸ | w23 DB 到達後に実行 |
-| Gate 正式合議 | — | forward PASS まで **着手しない**（延期可決済み） |
+| 項目                   | 結果     | 備考                                                                                 |
+| ---------------------- | -------- | ------------------------------------------------------------------------------------ |
+| 日次 forward プローブ  | ✅       | `uv run task analysis:probe-doctrine-forward-weeks`（**w22 同梱** — `p0_week` 追加） |
+| w22 DB 到達確認        | **0 行** | P0-B.1 **保留**（週末開催後再プローブ）                                              |
+| w23 DB 到達確認        | **0 行** | `w1_ready: false` — layer A **未実行**（正しい待機）                                 |
+| W1 preflight           | ✅       | `check_doctrine_w1_preflight.py` → `ready: true`                                     |
+| layer A dry-run（w23） | ✅       | `run_doctrine_layer_a_weekly.sh 2026w23 --dry-run`                                   |
+| P0 w22 全鎖            | ⏸        | DB 0 行のため [wait](doctrine_integration_p0_w22_data_wait_20260526.md) 継続         |
+| 層 A 本番週次 w23      | ⏸        | w23 DB 到達後に実行                                                                  |
+| Gate 正式合議          | —        | forward PASS まで **着手しない**（延期可決済み）                                     |
 
 ### 到達後トリガ（正本）
 
@@ -33,25 +33,25 @@ uv run task analysis:export-doctrine-gate1-forward-evidence
 
 ## レーン2 — 並走
 
-| 項目 | 結果 | 備考 |
-| --- | --- | --- |
-| P17 Stage 5 監視 | ✅ HTTP | legacy API **410** · `/pro` `/play` `/legacy` **200** |
-| PLAY 分離 pytest | ✅ | **2 passed** |
-| 品質サイクル | ✅ | `uv run task quality` 全 PASS |
-| origin push | ✅ | main **11+ コミット** + 本バッチ |
-| checklist / backlog 同期 | ✅ | 本書 + [P17 monitor 追記](doctrine_integration_P17_stage5_monitor_20260527.md) |
+| 項目                     | 結果    | 備考                                                                           |
+| ------------------------ | ------- | ------------------------------------------------------------------------------ |
+| P17 Stage 5 監視         | ✅ HTTP | legacy API **410** · `/pro` `/play` `/legacy` **200**                          |
+| PLAY 分離 pytest         | ✅      | **2 passed**                                                                   |
+| 品質サイクル             | ✅      | `uv run task quality` 全 PASS                                                  |
+| origin push              | ✅      | main **11+ コミット** + 本バッチ                                               |
+| checklist / backlog 同期 | ✅      | 本書 + [P17 monitor 追記](doctrine_integration_P17_stage5_monitor_20260527.md) |
 
 ### P17 Stage 5（2026-05-28T16:31 JST）
 
 `docker compose up -d` → `bash scripts/monitor_p17_stage5.sh`
 
-| 項目 | 結果 |
-| --- | --- |
-| `single-race-options` | **410** |
-| `single-race-ui-overrides` | **410** |
-| `/pro` `/play` `/legacy` | **200** |
-| PLAY pytest | **2 passed** |
-| forward `w1_ready` | **false**（exit 2 は probe のみ） |
+| 項目                       | 結果                              |
+| -------------------------- | --------------------------------- |
+| `single-race-options`      | **410**                           |
+| `single-race-ui-overrides` | **410**                           |
+| `/pro` `/play` `/legacy`   | **200**                           |
+| PLAY pytest                | **2 passed**                      |
+| forward `w1_ready`         | **false**（exit 2 は probe のみ） |
 
 **未完了（DB/カレンダー依存）**: Gate 4 前提の「新 PRO 統計 1 週蓄積」— w23 週次実行後に再評価。
 

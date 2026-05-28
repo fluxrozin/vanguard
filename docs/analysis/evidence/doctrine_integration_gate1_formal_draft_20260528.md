@@ -58,7 +58,7 @@ checklist §3.1 の Gate 1 通過条件について、**§B（層 B 完了）** 
 }
 ```
 
-正本: `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`（**2026-05-28T07:46 UTC**）
+正本: `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`（**2026-05-28T07:55 UTC** — [batch](./doctrine_integration_pre_data_wait_ops_batch_20260528c.md)）
 
 ### §3.1.1 通過条件チェックリスト（層 A 部分）
 

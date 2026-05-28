@@ -68,6 +68,16 @@
 
 **2026-05-28 日次オペ 1–6**: forward プローブ（w22/w23 **0 行**）· P17 Stage 5 監視 ✅ · layer A dry-run w23 ✅ · **B+-4** w10–w13 再 replay ✅ · Gate 1 正式下書き起票 — [B+-4](../../docs/analysis/evidence/doctrine_integration_layer_b_plus_prod_post_p3_go_20260528.md) / [Gate1 draft](../../docs/analysis/evidence/doctrine_integration_gate1_formal_draft_20260528.md)
 
+**2026-05-28 データ待ち前タスク（§2・3・4 一括）**: **B+-3** w18–w21 · **B+-5** P5 再集計 · **B+-7** Gate 2–4 正式下書き · P6/P4/#16 準備完結 · プローブ再実行 — [batch](../../docs/analysis/evidence/doctrine_integration_pre_data_wait_ops_batch_20260528c.md) / [B+-3](../../docs/analysis/evidence/doctrine_integration_layer_b_plus_late_strata_w18_w21_20260528.md) / [B+-5](../../docs/analysis/evidence/doctrine_integration_P5_layer_b_plus_reaggregate_20260528.md) / [G2 draft](../../docs/analysis/evidence/doctrine_integration_gate2_formal_draft_20260528.md) / [G3 draft](../../docs/analysis/evidence/doctrine_integration_gate3_formal_draft_20260528.md) / [G4 draft](../../docs/analysis/evidence/doctrine_integration_gate4_formal_draft_20260528.md)
+
+**2026-05-28 任意項目一括完了**: P17 HTTP 監視（Docker 後 **410/200**）· **B+-4** w10–w13 再 replay（refresh ラベル）· **P4-OPT** OPT-4/2 再実行（`20260528_optional`）· OPT-1/3 **単体テスト 26 passed** — [optional](../../docs/analysis/evidence/doctrine_integration_optional_items_complete_20260528.md)（Stage 5 統計 1 週・本番旧 API ゼロは **DB/カレンダー待ち**）
+
+**2026-05-28 §10 #23 可決**: 戦術プリセット＝**リスクダイヤル**（② のみ）— [minutes](../../docs/analysis/evidence/doctrine_integration_s10_23_tactic_risk_dial_council_minutes_20260528.md)
+
+**2026-05-28 TacticalPolicy 実装**: ②+③ 接続（`tactical_policy.py`）· マトリクス＝コード正本 — [impl](../../docs/analysis/evidence/doctrine_integration_tactical_policy_impl_20260528.md)
+
+**2026-05-28 §10 #24 可決**: 層 C（`T_preset=2026-05-28`）— [minutes](../../docs/analysis/evidence/doctrine_integration_s10_24_preset_layer_c_council_minutes_20260528.md) · [T_preset](../../docs/analysis/evidence/doctrine_integration_preset_T_preset_20260528.md)
+
 ## 1. Phase 進捗ダッシュボード
 
 > **着手予定週**列は加速トラック（A*）を示す。括弧内は標準 16 週（W*）の旧値。
@@ -319,7 +329,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] P14: `joint_distribution_mode="plackett_luce"` EV 比較 evidence 保存 — [weekly EV replay](../../docs/analysis/evidence/doctrine_integration_P14_pl_weekly_ev_replay_20260527.md)（**EV 改善なし**・**案 A waiver 可決** — independent 既定維持 — [minutes](../../docs/analysis/evidence/doctrine_integration_gate4_p14_council_minutes_20260527.md)）
 - [x] **P17 Stage 4 リリース完了**（Plan v2.3 で Gate 4 通過判定の前提に含む）: 新 UI が `frontend/src/app/(operator)/` に昇格（URL `/pro`・`/play`）、旧 UI が `frontend/src/app/legacy/` に隔離、旧 `single_race_opt` 系 API が `410 Gone`、旧統計が `artifacts/legacy_single_race/20260527/` にスナップショット保存、`webui-guide.md` v3.0 Stable — [Stage 4 証跡](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md) / [運用方針](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)（PR [#6](https://github.com/fluxrozin/vanguard/pull/6) マージ @ `9711d3f` 2026-05-27）
 - [ ] **P17 Stage 5 観察完了**（Plan v2.3 で Gate 4 通過判定の前提に含む）: 新 PRO mode 統計が 1 週分蓄積され PLAY mode 混入ゼロ、旧 `single_race_opt` 系 API へのアクセスゼロを運用ログで確認 — [kickoff](../../docs/analysis/evidence/doctrine_integration_P17_stage5_kickoff_20260527.md)
-  - [x] **HTTP 監視 PASS**（Docker 安定後）: Legacy API **410**、`/pro` `/play` `/legacy` **200**、PLAY 分離 pytest **2 passed** — [monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md)（2026-05-27）
+  - [x] **HTTP 監視 PASS**（Docker 安定後）: Legacy API **410**、`/pro` `/play` `/legacy` **200**、PLAY 分離 pytest **2 passed** — [monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md)（2026-05-27）/ [optional 再監視](../../docs/analysis/evidence/doctrine_integration_optional_items_complete_20260528.md) §1（2026-05-28）
   - [x] **本番 legacy 410 挙動** — Access 認証後 smoke **410**；未認証 curl は CF **302**（想定内）— [prod 410 verify](../../docs/analysis/evidence/doctrine_integration_P17_prod_legacy_410_verify_20260527.md)
   - [ ] **新 PRO 統計 1 週蓄積**（w23 DB 到達待ち）
   - [ ] **本番アクセスログで旧 API ゼロ確認**（forward 週到達後）
@@ -587,6 +597,34 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 - [x] C 実装: `tactic_switch_review_required` — `doctrine_alignment.py`（2026-05-26）
 - [x] doctrine / UI: §9.4.5.3 推奨される使い方 — `webui-guide.md`（2026-05-26）
 
+### 4.27 #23 **戦術プリセット製品哲学 — リスクダイヤル**（2026-05-28 可決）
+
+ゼロベース検討のうえ、戦術プリセットを **リスクダイヤル**（② 賭け金層のみ）とするか、**買い方の型**（③ 券種マトリクス実装）とするかを決定する。
+
+- [x] 合議実施 — [minutes](../../docs/analysis/evidence/doctrine_integration_s10_23_tactic_risk_dial_council_minutes_20260528.md)（**2026-05-28**）
+- [x] 結論: **案 A 可決** — **リスクダイヤル**（現行 `build_single_race_option_presets` を正本）
+- [x] 結論: **案 B 否決** — §10 #23 時点（後続で TacticalPolicy 実装により ③ 接続）
+- [x] 文書同期: `webui-guide.md` §9.4.5.2 / §9.4.5.2a · `optimization-design.md` §10.7 · Plan §5.17.6.5 / §8.2 / §10 #23
+- [x] **TacticalPolicy 実装** — [impl](../../docs/analysis/evidence/doctrine_integration_tactical_policy_impl_20260528.md) · `tests/unit/services/test_tactical_policy.py`
+- [x] OOF 層 O 証跡 — [preset BT rerun](../../docs/analysis/evidence/doctrine_integration_tactical_policy_preset_bt_20260528.md)
+- [x] §10 **#24** 合議 — **案 A 可決** — [minutes](../../docs/analysis/evidence/doctrine_integration_s10_24_preset_layer_c_council_minutes_20260528.md)
+- [x] `T_preset` evidence 固定 — **2026-05-28** — [T_preset](../../docs/analysis/evidence/doctrine_integration_preset_T_preset_20260528.md)
+- [x] 層 C 集計（`race_date >= T_preset` · 戦術別 `n_bets`）— **初回実行** n_bets=0 · C-2/C-3 未達（想定内）— [evidence](../../docs/analysis/evidence/doctrine_integration_layer_c_aggregate_20260528.md) · `preset_layer_c.json`
+- [ ] §4.27 **v1 数値凍結**合議（C-2/C-3 充足後。制度は #24 可決済み）
+- [ ] 次クォーター: 四半期レビュー（層 A forward 併記・マトリクス改訂要否）
+
+### 4.28 #24 **プリセット係数キャリブの基準点 T_preset（層 C）**（2026-05-28 可決）
+
+本番の基準点を過去に置き、**カレンダー新週を待たず** §4.27 を合議クローズできるか。層 A・Gate §A 代替は禁止（#22 維持）。
+
+- [x] 合議準備 — [pack](../../docs/analysis/evidence/doctrine_integration_s10_24_preset_layer_c_council_pack_20260528.md) · [amendment 4.8](./doctrine-integration-plan-amendment-4.8-preset-calibration-reference.md)
+- [x] 合議実施 — [minutes](../../docs/analysis/evidence/doctrine_integration_s10_24_preset_layer_c_council_minutes_20260528.md) · [ballot](../../docs/analysis/evidence/doctrine_integration_s10_24_preset_layer_c_council_ballot_20260528.md)
+- [x] 結論: **案 A 可決** — 層 C 採用、`T_preset=2026-05-28`、Gate 代用禁止
+- [x] 結論: **案 B / C 否決**
+- [x] Plan §4.7.1b / §8.2 / §10 #24 反映
+- [x] `optimization-design.md` §10.7 層 C 追記
+- [x] §4.27 v1 **数値凍結は延期**（C-2/C-3 未達 — 二段階クローズ）
+
 ### 4.26 #22 **層 B+ 強化・forward（層 A）代替禁止**（Plan §4.7 改定 — 2026-05-28 起票）
 
 カレンダー週待ちを過去週 replay で置き換えないことを Plan 上に固定し、待機期の **層 B+** 補強 replay を公式化する。
@@ -599,6 +637,10 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 - [x] runbook §0.8.4 待機期ルーチン追記
 - [x] w19/w20 試行を層 B+ 観測事例として cross-link（[amendment](../../docs/analysis/evidence/doctrine_integration_forward_week_amendment_20260525.md) / [revert](../../docs/analysis/evidence/doctrine_integration_forward_week_revert_20260525.md) / [S10-22 minutes](../../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_minutes_20260528.md)）
 - [x] **B+-4** prod TOML 後 w10–w13 再 replay — [evidence](../../docs/analysis/evidence/doctrine_integration_layer_b_plus_prod_post_p3_go_20260528.md)（**2026-05-28**）
+- [x] **B+-3** 後期ストラタ w18–w21 再 replay — [evidence](../../docs/analysis/evidence/doctrine_integration_layer_b_plus_late_strata_w18_w21_20260528.md)（**2026-05-28**）
+- [x] **B+-5** P5 disagreement / FNR 再集計 — [evidence](../../docs/analysis/evidence/doctrine_integration_P5_layer_b_plus_reaggregate_20260528.md)（**2026-05-28**）
+- [x] **B+-7** Gate 2–4 正式下書き起票 — [G2](../../docs/analysis/evidence/doctrine_integration_gate2_formal_draft_20260528.md) / [G3](../../docs/analysis/evidence/doctrine_integration_gate3_formal_draft_20260528.md) / [G4](../../docs/analysis/evidence/doctrine_integration_gate4_formal_draft_20260528.md)（G1 は既存）
+- [x] **任意バッチ（データ待ち）**: P17 HTTP 再監視 · B+-4 refresh · P4-OPT 2>4 再検証 — [optional](../../docs/analysis/evidence/doctrine_integration_optional_items_complete_20260528.md)（**2026-05-28**）
 
 ### 4.23 P17 UI フォローアップ合議（2026-05-28 パック起票）
 

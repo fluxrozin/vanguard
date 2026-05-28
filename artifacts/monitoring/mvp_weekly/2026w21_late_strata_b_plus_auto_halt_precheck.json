@@ -1,0 +1,10 @@
+{
+  "week_label": "2026w21",
+  "variant_label": "late_strata_b_plus",
+  "status": "active",
+  "triggered": [],
+  "should_halt": false,
+  "staking_mode_resolved": "fractional_kelly",
+  "prior_bet_count": 1547,
+  "prior_weekly_roi": 1.14
+}

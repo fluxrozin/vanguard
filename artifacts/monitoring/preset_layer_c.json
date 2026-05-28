@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-05-28T08:51:50.678663+00:00",
+  "layer": "C",
+  "t_preset": "2026-05-28",
+  "note": "§4.27 係数 v1 凍結の正本窓。層 O (OOF MILP) は係数決定に使わない。",
+  "available": true,
+  "reason": "no_bets_after_t_preset",
+  "n_bets_total": 0,
+  "n_races_total": 0,
+  "n_bets_unmapped": 0,
+  "date_range": {
+    "start": null,
+    "end": null
+  },
+  "week_labels_in_window": [],
+  "closure_gates": {
+    "c1_layer_o_updated": true,
+    "c2_min_n_bets": 50,
+    "c2_met": false,
+    "c3_min_n_bets_per_tactic": 10,
+    "c3_met": false,
+    "v1_numeric_freeze_ready": false
+  },
+  "tactics": [],
+  "portfolio_bets_paths": []
+}

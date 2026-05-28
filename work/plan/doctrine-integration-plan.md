@@ -399,6 +399,8 @@ Doctrine Vol.V §03 が示す 4 つの和解パターンは、本書のすべて
 | ----- | ---------------------- | ---------------------------- | ---------------------------------------------------- | ----------------------------- |
 | **A** | **forward 正式判定**   | 本番採用・Gate 通過の可否    | **新週到達後**の **連続4週**（checklist §3 各 Gate） | **Gate 通過の正本**           |
 | **B** | **複数時期リハーサル** | 実装・パラメータの頑健性確認 | **過去週 replay**（非連続・複数ストラタ可）          | **Gate の代わりにはならない** |
+| **C** | **プリセット本番検証窓**（§4.7.1b・§10 #24 可決） | §4.27 戦術係数・マトリクスの合議クローズ | **`T_preset` 以降**の実績 `portfolio_bets`（カレンダー新週不要） | **§4.27 正本**（Gate §A 代替不可） |
+| **O** | **OOF プリセット MILP BT** | UI 比較・連敗暫定（UI-19） | 固定 OOF 予測 + `preset_backtest_milp.json` | **§4.27 不可**（層 C の代替不可） |
 
 **規律**:
 
@@ -419,6 +421,21 @@ Doctrine Vol.V §03 が示す 4 つの和解パターンは、本書のすべて
 - 層 B+ の PASS は Gate 正式判定の**代替にならない**。
 - 証跡は `docs/analysis/evidence/doctrine_integration_gate<n>_layer_b_plus_<yyyymmdd>.md` または `doctrine_integration_layer_b_plus_<topic>_<yyyymmdd>.md` とし、Gate 正式 evidence の **§A / §B と混在させない**。
 - 過去週を `DOCTRINE_FORWARD_WEEKS` に写す前倒し試行は、層 B+ **観測 replay** に限定し、Gate §A 表には載せない（2026-05-25 w19/w20 事例 — §10 #22 可決 2026-05-28）。
+
+#### 4.7.1b 層 C — プリセット本番検証窓（基準点 `T_preset`）
+
+**可決**: §10 **#24 案 A**（2026-05-28）— [minutes](../docs/analysis/evidence/doctrine_integration_s10_24_preset_layer_c_council_minutes_20260528.md) · [T_preset](../docs/analysis/evidence/doctrine_integration_preset_T_preset_20260528.md) · [amendment 4.8](./doctrine-integration-plan-amendment-4.8-preset-calibration-reference.md)。
+
+層 A（カレンダー新週）と層 O（OOF）のあいだに、**戦術プリセット係数の合議クローズ**専用の検証層を置く。forward は「基準点より後のデータ」という統計定義であり、**基準点 `T_preset` を過去に置くこと自体は禁止しない**。禁止するのは **過去本番を層 A・Gate §A の代替にすること**のみ（§10 #22 維持）。
+
+| 項目 | 内容 |
+| --- | --- |
+| **`T_preset`** | 本番検証窓の起点日（初期推奨: **2026-05-28** — P17 Stage 4 + TacticalPolicy 反映後）。evidence に週ラベル付きで固定 |
+| **データ源** | `mvp_weekly` の `portfolio_bets` で `race_date >= T_preset`、PLAY 除外、`pro_race_tactic` 戦術別集計 |
+| **層 O との関係** | `preset_backtest_milp.json`（OOF MILP）は **UI 比較・連敗暫定**のみ。層 O の ROI で §4.27 をクローズ**しない** |
+| **層 A との関係** | Gate 通過・P17 Stage 5・新統計採用ゲートは **層 A 正本のまま**。層 C で §4.27 を閉じても **w23 待ちは残る** |
+| **クローズ条件（案）** | C-1 層 O 更新済 · C-2 全体 `n_bets` ≥ 50 · C-3 戦術別各 ≥ 10（または合議 waiver）· C-4 券種シェア乖離レビュー · C-5 bounded 係数変更 — 詳細は改定案 §3.4 |
+| **完了** | 合議で **v1 凍結**を evidence に記録。以降は四半期または乖離トリガーで再開 |
 
 #### 4.7.2 推奨ストラタ（過去週 replay）
 
@@ -1534,7 +1551,7 @@ Docker Compose は `./var:/app/var` を bind mount し、API / frontend コン�
 
 ##### 5.17.6.5 v2 予測 UX follow-up（2026-05-26）
 
-Stage 2 以降の PRO 1 レース UX 改善を本節に固定する。**v2.6 追補**: 本節で扱う 4 択戦術 UI は Doctrine **Vol.III §07「戦術プリセット」**（2026-05-26 同期）として doctrine 化された。実装が doctrine に先行していたため、本 v2.6 改訂で受容地図 #19（翻訳採用 / 採用）として明示化し、本節を doctrine 由来の正本実装として位置づけ直す。**v2.7 追補**（2026-05-28）: Vol.III §07 に **全プリセット × 採用券種マトリクス**（8 券種 × 3 プリセット ◎○△✗・保守＝複勝・ワイド／分散＝ワイド・馬連・三連複／積極＝単勝・馬単）が追加された。本節 doctrine 整合表に「採用券種マトリクス」「ワイド組み込み」の 2 行を追加（後掲表）。同時に Vol.III §01 八券種役割表もワイド組み込みに整合した（実装の `w_wide` / `ev_threshold_wide` / `wide_pair_topk` を doctrine が後追い文書化）。本節の券種選好実装（`build_single_race_option_presets`）は doctrine マトリクスと完全整合し、コード変更は不要である。
+Stage 2 以降の PRO 1 レース UX 改善を本節に固定する。**v2.6 追補**: 本節で扱う 4 択戦術 UI は Doctrine **Vol.III §07「戦術プリセット」**（2026-05-26 同期）として doctrine 化された。実装が doctrine に先行していたため、本 v2.6 改訂で受容地図 #19（翻訳採用 / 採用）として明示化し、本節を doctrine 由来の正本実装として位置づけ直す。**v2.7 追補**（2026-05-28）: Vol.III §07 に採用券種マトリクス（8×3）を doctrine 転記。**§10 #23 追補**（同日）: 戦術プリセットは **リスクダイヤル**（②）と可決。**§10 #24 改定案**（同日起票）: ③ は **TacticalPolicy** で接続済（`tactical_policy.py`）。係数クローズは **層 C**（`T_preset` 以降の本番）+ 合議。OOF は層 O（比較・連敗暫定のみ）。`build_single_race_option_presets` は ② 正本。ワイド組み込みは §01 8 券種表と `w_wide` 等の整合。
 
 **戦術 UI（§9.4.5.1）**:
 
@@ -1553,7 +1570,9 @@ Stage 2 以降の PRO 1 レース UX 改善を本節に固定する。**v2.6 追
 | 不変要素 #4 Layer1 純粋契約                                     | プリセットは予測実行時のパラメータ・Layer1 学習行列は不変                                           | **整合**（§0.3 不変条件 #2）                                                                  |
 | 切替規律（セッション開始時／週の区切り推奨）                    | 実装はレース毎に変更可（`pro_race_tactic` を予測リクエストごとに送る）                              | **乖離あり**（§10 合議事項 #21 で扱う）                                                       |
 | PRO mode 4 択 ／ PLAY mode は別フィールド（`play_race_stance`） | PLAY は `pro_race_tactic` を受け取らず `play_race_stance` のみ（`normal` / `all_in`）               | **構造的に整合**（Vol.VI §06 PLAY × 積極禁止は PLAY が PRO presets を一切使わないことで担保） |
-| **採用券種マトリクス**（v2.7 追補・Vol.III §07）                | 8 券種 × 3 プリセット ◎○△✗ で `build_single_race_option_presets` の券種選好と一致（保守＝複勝・ワイド、分散＝ワイド・馬連・三連複、積極＝単勝・馬単） | **整合**（doctrine がレポート §08 由来のマトリクスを後追い文書化）                            |
+| **リスクダイヤル**（§10 #23）                                   | `build_single_race_option_presets` が ② `single_race_*` のみ切替。標準＝`long_horizon`                                                          | **整合**（[minutes](../docs/analysis/evidence/doctrine_integration_s10_23_tactic_risk_dial_council_minutes_20260528.md)） |
+| **採用券種マトリクス**（v2.7・③ 接続）                        | `tactical_policy._TACTIC_BET_MATRIX` ↔ `webui-guide.md` §9.4.5.2a。③ はリクエストスコープのみ                                                          | **整合**（[impl](../docs/analysis/evidence/doctrine_integration_tactical_policy_impl_20260528.md)） |
+| **§4.27 係数キャリブ**（#24 可決）                            | 層 C（`T_preset=2026-05-28` 以降本番）+ 層 O（OOF 比較）。v1 数値凍結は C-2/C-3 充足後                                                                 | **制度可決**（数値凍結 **延期** — [minutes](../docs/analysis/evidence/doctrine_integration_s10_24_preset_layer_c_council_minutes_20260528.md)） |
 | **ワイド組み込み**（v2.7 追補・Vol.III §01）                    | 実装の `w_wide` / `ev_threshold_wide` / `wide_pair_topk` を §01 8 券種役割表が正本化（WIN5 は §01 補遺の特別運用券種扱い） | **整合**（doctrine を実装に追従）                                                             |
 
 **PLAY mode との直交性（v2.6 同期・Vol.VI §06 拡張）**:
@@ -1821,7 +1840,7 @@ Doctrine Vol.IV §08 が定式化した「不変 / 可変」の境界を、本�
 - **採用ゲートの数値（緩めない方向のみ）**: brier_per_zone / ece_per_zone / shap_direction_consistency 等の追加ゲート。
 - **Optuna penalty α の上限**: 0.20 を上限とするが、その範囲内での段階運用は合議で動かす。
 - **暗黙知特徴量の集合**: 10 種類に固定せず、新規追加・撤回を合議で行う。
-- **戦術プリセットの可変パラメータ束**（v2.6 同期・Vol.III §07）: 軸馬数・主力券種・1 点あたり予算・的中率制約下限などの **プリセット内パラメータ束**は合議で再調整可能（既実装の `build_single_race_option_presets` 内の数値）。ただし §8.1 で固定した 4 不変要素には触れない。新プリセット追加（例: 「超保守」「分散+」等）も合議事項。**v2.7 追補**（Vol.III §07 採用券種マトリクス）: 各プリセットの **採用券種の宣言**（保守＝複勝・ワイド、分散＝ワイド・馬連・三連複、積極＝単勝・馬単 を中心とする 8 × 3 ◎○△✗）は Vol.III §07 マトリクスを正本とする。マトリクスのセル評価（◎ ○ △ ✗）の改訂は四半期合議事項。`build_single_race_option_presets` の券種選好実装はこのマトリクスに従い、実装側を doctrine に追従させる（v2.7 時点で既に整合済・コード変更なし）。
+- **戦術プリセットの可変パラメータ束**（v2.6 同期・Vol.III §07・**§10 #23 / #24**）: **② 賭け金層**の `single_race_*` 束（`build_single_race_option_presets` / `VANGUARD_SINGLE_RACE_PRESET_PROFILE`）と **③ TacticalPolicy**（`tactical_policy.py` の `_ADOPTION_WEIGHT`・目的関数重み・`_TACTIC_BET_MATRIX` セル）を **合議で bounded 調整**可能。週次 TOML `w_*` 正本・§8.1 の 4 不変要素には触れない。新プリセット追加も合議事項。**§4.27 クローズ正本**は **層 C**（`T_preset` 以降の本番 `portfolio_bets`、§4.7.1b）。**層 O**（OOF MILP BT）の ROI は係数決定に使わない。Gate 層 A 代替不可（#22）。
 - **的中率の期待レンジ基準値**（v2.6 同期・Vol.IV §07 拡張）: `hit_rate_context.expected_range`（§5.13.4）の `low` / `high` は四半期合議で walk-forward 集計から更新する。`psychological_floor = 0.15`（心理的下限）は思想値であり、初期値の改訂提案は §10 合議事項として扱う。
 
 ## 9. 思想ロールバック手順
@@ -1901,6 +1920,8 @@ Tenet ii 連続性原理・Tenet iii σ > α の方針・Layer1 純粋契約・�
 | **20** | **裁量枠の隔離**（v2.6 同期・Vol.IV §07 拡張 心理吸収三装置 (c)）                                            | **本期は構想のみ・実装は次クォーター四半期合議で採否決定**を推奨。週次総資金 1% 以内の裁量枠を別管理で許容し、本格モード統計に混入させない設計は新概念であり、(1) 既存 PRO/PLAY 2 vessel（Vol.VI §06）の器分離契約との整合（裁量枠は第 3 の器とするか PRO 内部の sub-vessel とするか）、(2) システムとの成績比較を可視化する UI 要件、(3) `var/discretionary_budget/<period>/` 等の新ランタイムストレージの設計、が要検討。本案を本期 P17 に押し込むと P17 Stage 0b 凍結仕様が壊れるため、本期は doctrine 文書上の宣言にとどめる。次クォーター四半期合議で採否決定。**否決の選択肢も合議に含める**（裁量介入を完全禁止のまま OVERRIDE_LOSS 記録で吸収する現行運用を継続することも doctrine 整合的）。                                                                                                         |
 | **21** | **戦術プリセット切り替えタイミングの doctrine と実装の乖離整合**（v2.6 同期・Vol.III §07 / Vol.VI §08 拡張） | **本期は実装側の現状（レース毎自由切替）を維持**しつつ、doctrine 側の推奨（セッション開始時／週の区切り）を `webui-guide.md` v3.0 の UX ガイダンス節に「**推奨される使い方**」として明記する。整合の三案: (A) doctrine 通り `pro_race_tactic` をセッション宣言時に固定する実装変更（P17 Stage 0b 凍結仕様の改訂が必要・本期スコープ外）、(B) 実装通り「レース毎自由・推奨はセッション開始時」を doctrine 側の弱い規律として再定式化（Vol.III §07 切替規律表を「推奨」と「許容」の 2 段階に改訂・doctrine 改訂で対応）、(C) 中間案として「戦術プリセット切替頻度」を §5.13 doctrine_alignment 週次レポートで監視し、過度な切替（例: 同一日に 3 種以上の切替）を四半期合議のレビュー対象とする。**本書は (C) 中間案を初期推奨**として doctrine 整合性を保ちつつ運用負荷を最小化する。最終確定は次の四半期合議。 |
 | **22** | **層 B+ 強化・forward（層 A）代替禁止**（§4.7.1a 改定 — 2026-05-28 可決）                                                                 | **案 A 可決**: 待機期・Gate 間の **層 B+** 補強 replay を runbook §0.8.4 に正本化する。過去週 replay を Gate 正式 evidence **§A** の代替に**しない**（w19/w20 前倒し試行は層 B+ 観測事例）。採用ゲート数値の緩和・Gate 4 / P5 の 4 週短縮は**禁止**。Gate 日付は前倒ししない。 — [minutes](../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_minutes_20260528.md) |
+| **23** | **戦術プリセット製品哲学（リスクダイヤル vs 買い方の型）**                                                                                  | **②+③ 実装へ発展**: §10 #23 でリスクダイヤル可決後、**TacticalPolicy** で ③ 接続（`tactical_policy.py`）。②=`single_race_*`、③=マトリクス→`w_*`/EV加算/目的関数。週次 TOML は不変。 — [minutes](../docs/analysis/evidence/doctrine_integration_s10_23_tactic_risk_dial_council_minutes_20260528.md) · [impl](../docs/analysis/evidence/doctrine_integration_tactical_policy_impl_20260528.md) |
+| **24** | **プリセット係数キャリブの基準点 `T_preset`（層 C）**                                                                                        | **案 A 可決**（2026-05-28）: §4.7.1b **層 C** 採用。`T_preset=2026-05-28`。§4.27 **制度正本**は層 C。係数 **v1 数値凍結**は C-2/C-3 充足まで**延期**（二段階クローズ）。層 O は比較のみ。Gate 層 A 代替**禁止**（#22）。 — [minutes](../docs/analysis/evidence/doctrine_integration_s10_24_preset_layer_c_council_minutes_20260528.md) · [T_preset](../docs/analysis/evidence/doctrine_integration_preset_T_preset_20260528.md) |
 
 ## 11. 関連ドキュメントの同期方針
 
