@@ -1,5 +1,6 @@
 import { AlertCircle, Pause, Play } from "lucide-react";
 
+import { DASHBOARD_COPY } from "@/constants/dashboard-ui-labels";
 import { Badge } from "@/components/ui/badge";
 import { VG_STATE_BADGE } from "@/lib/vg-state-badge";
 import { cn } from "@/lib/utils";
@@ -41,7 +42,7 @@ const PHASE_ICON: Record<ShrinkPhase, typeof Pause> = {
 };
 
 /**
- * shrink フェーズ Indicator (Stage 3b §5.1 / §9.3)。
+ * 運用フェーズ表示（縮退・停止・通常。§9.3）。
  *
  * フェーズ名は `resolveShrinkPhaseLabel` から導出する。色は phase に応じて
  * success / warning / destructive トークンを当てる。**乗数等の数値は表示しない**
@@ -59,6 +60,7 @@ export function ShrinkPhaseIndicator({
   return (
     <Badge
       variant="outline"
+      aria-label={DASHBOARD_COPY.operationPhaseAriaLabel}
       data-phase={phase}
       className={cn(
         "inline-flex items-center gap-1.5 font-medium",

@@ -19,6 +19,8 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DASHBOARD_COPY } from "@/constants/dashboard-ui-labels";
+import { resolveRollbackStatusLabel } from "@/constants/no-bet-labels";
+import { formatRecommendedAction } from "@/lib/v2-weekly-monitoring-display";
 import {
   fetchPerformanceDashboard,
   fetchWeeklyLatest,
@@ -264,12 +266,12 @@ export function V2ProDashboardView({
           value={formatRate(progress?.cg1_progress_rate)}
         />
         <KpiTile
-          label="直近見送り率"
+          label={DASHBOARD_COPY.recentNoBetRate}
           value={formatRate(progress?.latest_no_bet_rate)}
           hint={
             progress?.latest_rollback_status
-              ? `縮退状態: ${progress.latest_rollback_status}`
-              : undefined
+              ? `${DASHBOARD_COPY.rollbackStatusPrefix}: ${resolveRollbackStatusLabel(progress.latest_rollback_status)}`
+              : DASHBOARD_COPY.recentNoBetRateHint
           }
         />
       </div>
@@ -299,14 +301,17 @@ export function V2ProDashboardView({
       <Card variant="edge">
         <CardHeader>
           <CardTitle>
-            週次サマリ（{DASHBOARD_COPY.adoptionGateTarget}）
+            {DASHBOARD_COPY.proDashboardWeeklyGoalTitle}（
+            {DASHBOARD_COPY.adoptionGateTarget}）
           </CardTitle>
-          <CardDescription>採用目標に向けた週次の進捗概要。</CardDescription>
+          <CardDescription>
+            {DASHBOARD_COPY.weeklySummaryCardDesc}
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
           {progress?.generated_at && (
             <p className="text-muted-foreground font-numeric text-xs tabular-nums">
-              更新: {progress.generated_at}
+              {DASHBOARD_COPY.progressUpdatedShort}: {progress.generated_at}
             </p>
           )}
         </CardContent>
@@ -314,7 +319,7 @@ export function V2ProDashboardView({
 
       <Card variant="edge">
         <CardHeader>
-          <CardTitle>直近週の推奨アクション</CardTitle>
+          <CardTitle>{DASHBOARD_COPY.recentWeekActionTitle}</CardTitle>
         </CardHeader>
         <CardContent className="text-sm">
           {recentRow ? (
@@ -322,11 +327,14 @@ export function V2ProDashboardView({
               <span className="font-numeric tabular-nums">
                 {recentRow.week_label ?? "—"}
               </span>
-              : {recentRow.action ?? "—"}
-              {recentRow.reason ? `（${recentRow.reason}）` : ""}
+              :{" "}
+              {formatRecommendedAction(
+                recentRow.action ?? "",
+                recentRow.reason ?? undefined,
+              )}
             </p>
           ) : (
-            <p className="text-muted-foreground">データなし</p>
+            <p className="text-muted-foreground">{DASHBOARD_COPY.dataNone}</p>
           )}
         </CardContent>
       </Card>

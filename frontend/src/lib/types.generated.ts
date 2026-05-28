@@ -4,6 +4,130 @@
  */
 
 export interface paths {
+  "/api/internal/auth/upsert-on-login": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Upsert On Login
+     * @description Google OAuth 成功後にユーザーを upsert する.
+     */
+    post: operations["upsert_on_login_api_internal_auth_upsert_on_login_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/users": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Admin Users
+     * @description ユーザー一覧を返す.
+     */
+    get: operations["get_admin_users_api_admin_users_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/users/{user_id}/approve": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Post Approve User
+     * @description pending ユーザーを承認する.
+     */
+    post: operations["post_approve_user_api_admin_users__user_id__approve_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/users/{user_id}/reject": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Post Reject User
+     * @description pending ユーザーを拒否 (disabled) する.
+     */
+    post: operations["post_reject_user_api_admin_users__user_id__reject_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/users/{user_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Patch Admin User
+     * @description 表示名を更新するか、ユーザーを無効化する.
+     */
+    patch: operations["patch_admin_user_api_admin_users__user_id__patch"];
+    trace?: never;
+  };
+  "/api/me": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Me
+     * @description 自分のプロフィールを返す. pending も可.
+     */
+    get: operations["get_me_api_me_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Patch Me
+     * @description 自分の表示名を更新する. pending / active 向け.
+     */
+    patch: operations["patch_me_api_me_patch"];
+    trace?: never;
+  };
   "/api/monitoring/weekly/progress": {
     parameters: {
       query?: never;
@@ -719,10 +843,100 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/health": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Health
+     * @description ヘルスチェック (認証不要).
+     */
+    get: operations["health_health_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /**
+     * AdminUserApproveRequest
+     * @description 承認リクエスト — 初期予算と任意の role.
+     */
+    AdminUserApproveRequest: {
+      /** Kelly Bankroll Jpy */
+      kelly_bankroll_jpy: number;
+      /** Max Bet Per Race Jpy */
+      max_bet_per_race_jpy: number;
+      /** Max Bet Per Day Jpy */
+      max_bet_per_day_jpy: number;
+      /** Role */
+      role?: ("admin" | "member") | null;
+    };
+    /**
+     * AdminUserItem
+     * @description ユーザー台帳の1行.
+     */
+    AdminUserItem: {
+      /** User Id */
+      user_id: string;
+      /** Email */
+      email: string;
+      /** Display Name */
+      display_name: string;
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: "admin" | "member";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "pending" | "active" | "disabled";
+      /** Kelly Bankroll Jpy */
+      kelly_bankroll_jpy: number;
+      /** Max Bet Per Race Jpy */
+      max_bet_per_race_jpy: number;
+      /** Max Bet Per Day Jpy */
+      max_bet_per_day_jpy: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Last Login At */
+      last_login_at?: string | null;
+    };
+    /**
+     * AdminUserListResponse
+     * @description ユーザー一覧.
+     */
+    AdminUserListResponse: {
+      /** Users */
+      users: components["schemas"]["AdminUserItem"][];
+    };
+    /**
+     * AdminUserPatchRequest
+     * @description 表示名更新または無効化.
+     */
+    AdminUserPatchRequest: {
+      /** Display Name */
+      display_name?: string | null;
+      /**
+       * Disable
+       * @default false
+       */
+      disable: boolean;
+    };
     /**
      * AdoptionGateRelation
      * @description 採用ゲート閾値との関係.
@@ -777,6 +991,16 @@ export interface components {
       details?: {
         [key: string]: string | number | boolean | null;
       };
+    };
+    /**
+     * AuthErrorResponse
+     * @description 認証エラー.
+     */
+    AuthErrorResponse: {
+      /** Code */
+      code: string;
+      /** Detail */
+      detail: string;
     };
     /**
      * EvaluatePredictionRequest
@@ -1064,6 +1288,42 @@ export interface components {
       mark_basis?: ("pre_budget_ev_win" | "budget_tickets") | null;
       /** @description Dev UI 有効時のみ付与する内部数値 (§9.11.8 Dev-4)。通常クライアントには null */
       dev_debug?: components["schemas"]["PredictionDevDebug"] | null;
+    };
+    /**
+     * MePatchRequest
+     * @description 自分のプロフィール更新（表示名のみ）.
+     */
+    MePatchRequest: {
+      /** Display Name */
+      display_name: string;
+    };
+    /**
+     * MeResponse
+     * @description 認証ユーザーのプロフィール.
+     */
+    MeResponse: {
+      /** User Id */
+      user_id: string;
+      /** Email */
+      email: string;
+      /** Display Name */
+      display_name: string;
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: "admin" | "member";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "pending" | "active" | "disabled";
+      /** Kelly Bankroll Jpy */
+      kelly_bankroll_jpy: number;
+      /** Max Bet Per Race Jpy */
+      max_bet_per_race_jpy: number;
+      /** Max Bet Per Day Jpy */
+      max_bet_per_day_jpy: number;
     };
     /**
      * PlayRaceDecision
@@ -1677,6 +1937,8 @@ export interface components {
       prediction_version: string;
       /** Generated At */
       generated_at: string;
+      /** Data Version */
+      data_version: string;
       /** Snapshot At */
       snapshot_at: string;
       /**
@@ -2316,6 +2578,41 @@ export interface components {
       /** @description 保存済みプリセット。ファイルが無い・未設定のときは null */
       presets?: components["schemas"]["SingleRaceOptionPresetsResponse"] | null;
     };
+    /**
+     * UpsertOnLoginRequest
+     * @description 内部 upsert-on-login リクエスト.
+     */
+    UpsertOnLoginRequest: {
+      /** Email */
+      email: string;
+      /**
+       * Display Name
+       * @default
+       */
+      display_name: string;
+    };
+    /**
+     * UpsertOnLoginResponse
+     * @description 内部 upsert-on-login レスポンス.
+     */
+    UpsertOnLoginResponse: {
+      /** User Id */
+      user_id: string;
+      /** Email */
+      email: string;
+      /** Display Name */
+      display_name: string;
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: "admin" | "member";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "pending" | "active" | "disabled";
+    };
     /** ValidationError */
     ValidationError: {
       /** Location */
@@ -2338,6 +2635,244 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  upsert_on_login_api_internal_auth_upsert_on_login_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-Vanguard-Internal-Secret"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpsertOnLoginRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UpsertOnLoginResponse"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuthErrorResponse"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuthErrorResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_admin_users_api_admin_users_get: {
+    parameters: {
+      query?: {
+        status?: ("pending" | "active" | "disabled") | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminUserListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  post_approve_user_api_admin_users__user_id__approve_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AdminUserApproveRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminUserItem"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  post_reject_user_api_admin_users__user_id__reject_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminUserItem"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  patch_admin_user_api_admin_users__user_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AdminUserPatchRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminUserItem"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_me_api_me_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MeResponse"];
+        };
+      };
+    };
+  };
+  patch_me_api_me_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MePatchRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MeResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   get_weekly_progress_api_monitoring_weekly_progress_get: {
     parameters: {
       query?: never;
@@ -3535,6 +4070,28 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  health_health_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: string;
+          };
         };
       };
     };

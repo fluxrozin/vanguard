@@ -1,4 +1,5 @@
 import { DASHBOARD_COPY } from "@/constants/dashboard-ui-labels";
+import { resolveGuardrailReasonLabels } from "@/constants/no-bet-labels";
 import {
   Card,
   CardContent,
@@ -33,18 +34,26 @@ export function V2WeeklyRecentActionsCard({
       </CardHeader>
       <CardContent className="space-y-2">
         {rows.length === 0 ? (
-          <p className="text-muted-foreground text-sm">データなし</p>
+          <p className="text-muted-foreground text-sm">
+            {DASHBOARD_COPY.dataNone}
+          </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b text-left">
-                  <th className="pr-4 pb-2 font-medium">週</th>
-                  <th className="pr-4 pb-2 font-medium">推奨アクション</th>
-                  <th className="pr-4 pb-2 text-right font-medium">
-                    bet_size_scale
+                  <th className="pr-4 pb-2 font-medium">
+                    {DASHBOARD_COPY.weekColumn}
                   </th>
-                  <th className="pb-2 font-medium">ガードレール</th>
+                  <th className="pr-4 pb-2 font-medium">
+                    {DASHBOARD_COPY.recommendedActionColumn}
+                  </th>
+                  <th className="pr-4 pb-2 text-right font-medium">
+                    {DASHBOARD_COPY.recommendedBetSizeScale}
+                  </th>
+                  <th className="pb-2 font-medium">
+                    {DASHBOARD_COPY.guardrailColumn}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -79,7 +88,13 @@ export function V2WeeklyRecentActionsCard({
                       }`}
                     >
                       {row.guardrail_triggered
-                        ? `発動: ${row.guardrail_reasons ?? ""}`
+                        ? `発動: ${
+                            row.guardrail_reasons
+                              ? resolveGuardrailReasonLabels(
+                                  row.guardrail_reasons,
+                                ).join("、")
+                              : ""
+                          }`
                         : "なし"}
                     </td>
                   </tr>
@@ -90,7 +105,7 @@ export function V2WeeklyRecentActionsCard({
         )}
         {latestWeekLabel ? (
           <p className="text-muted-foreground text-xs tabular-nums">
-            対象週（latest）: {latestWeekLabel}
+            対象週: {latestWeekLabel}
           </p>
         ) : null}
       </CardContent>

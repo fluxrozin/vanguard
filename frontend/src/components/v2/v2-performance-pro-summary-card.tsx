@@ -74,21 +74,21 @@ export function V2PerformanceProSummaryCard({
           <>
             <div>
               <VerdictRow
-                label="回収"
+                label={DASHBOARD_COPY.performanceVerdictRoi}
                 verdict={snapshot.roiVerdict}
                 verdictLabel={resolvePerformanceRoiVerdictLabel(
                   snapshot.roiVerdict,
                 )}
               />
               <VerdictRow
-                label="モデル優位性"
+                label={DASHBOARD_COPY.performanceVerdictModel}
                 verdict={snapshot.modelVerdict}
                 verdictLabel={resolvePerformanceModelVerdictLabel(
                   snapshot.modelVerdict,
                 )}
               />
               <VerdictRow
-                label="ドローダウン"
+                label={DASHBOARD_COPY.performanceVerdictDrawdown}
                 verdict={snapshot.drawdownVerdict}
                 verdictLabel={resolvePerformanceDrawdownVerdictLabel(
                   snapshot.drawdownVerdict,
@@ -97,7 +97,8 @@ export function V2PerformanceProSummaryCard({
             </div>
             {snapshot.recommendedPresetLabel ? (
               <p className="text-muted-foreground text-xs">
-                推奨プリセット: {snapshot.recommendedPresetLabel}
+                {DASHBOARD_COPY.recommendedPreset}:{" "}
+                {snapshot.recommendedPresetLabel}
               </p>
             ) : null}
             {snapshot.recommendationComment ? (
@@ -105,7 +106,8 @@ export function V2PerformanceProSummaryCard({
             ) : null}
             {snapshot.strongConditionLabel ? (
               <p className="text-muted-foreground text-xs">
-                強い条件: {snapshot.strongConditionLabel}
+                {DASHBOARD_COPY.strongCondition}:{" "}
+                {snapshot.strongConditionLabel}
               </p>
             ) : null}
           </>

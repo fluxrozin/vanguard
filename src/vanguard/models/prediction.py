@@ -544,6 +544,7 @@ class PredictionSnapshotListItem(BaseModel):
 
     prediction_version: str
     generated_at: str
+    data_version: str
     snapshot_at: str
     decision: PredictionDecision
     strategy_mode: StrategyMode

@@ -81,7 +81,7 @@ export function V2RollingStabilityCard({
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground text-sm">
-            データなし（次回の週次パイプライン実行後に表示される）
+            {DASHBOARD_COPY.rollingStabilityPending}
           </p>
         </CardContent>
       </Card>
@@ -190,7 +190,7 @@ export function V2RollingStabilityCard({
                   onSort={requestSort}
                 />
                 <SortableTableHeader
-                  label="回収率"
+                  label={DASHBOARD_COPY.roi}
                   sortKey="roi"
                   activeSortKey={sortKey}
                   sortDirection={sortDirection}
@@ -213,7 +213,7 @@ export function V2RollingStabilityCard({
                     className="text-muted-foreground py-2 text-sm"
                     colSpan={4}
                   >
-                    過去 8 週データなし
+                    {DASHBOARD_COPY.rollingStabilityNo8Weeks}
                   </td>
                 </tr>
               ) : (

@@ -45,17 +45,23 @@ export function V2Cg1ProgressDetailCard({
       </CardHeader>
       <CardContent className="space-y-2 text-sm">
         <p>
-          累積件数: {formatCount(progress?.cg1_cumulative_n_bets)} /{" "}
+          {DASHBOARD_COPY.cg1CumulativeLine}:{" "}
+          {formatCount(progress?.cg1_cumulative_n_bets)} /{" "}
           {formatCount(progress?.cg1_target_n_bets)}（目標）
         </p>
         {nBets != null && eligible != null && increment != null ? (
           <p>
-            今週増分: +{formatCount(increment)}
-            {eligible ? "（加算対象）" : "（加算対象外）"}
+            {DASHBOARD_COPY.cg1WeeklyIncrementLine}: +{formatCount(increment)}
+            {eligible
+              ? DASHBOARD_COPY.cg1EligibleYes
+              : DASHBOARD_COPY.cg1EligibleNo}
           </p>
         ) : null}
         {progress?.cg1_progress_rate != null ? (
-          <p>達成率: {formatRate(progress.cg1_progress_rate)}</p>
+          <p>
+            {DASHBOARD_COPY.cg1ProgressRate}:{" "}
+            {formatRate(progress.cg1_progress_rate)}
+          </p>
         ) : null}
         {progress?.generated_at ? (
           <p className="text-muted-foreground text-xs tabular-nums">
@@ -64,7 +70,7 @@ export function V2Cg1ProgressDetailCard({
         ) : null}
         {weekLabel ? (
           <p className="text-muted-foreground text-xs tabular-nums">
-            対象週（latest）: {weekLabel}
+            対象週: {weekLabel}
           </p>
         ) : null}
       </CardContent>

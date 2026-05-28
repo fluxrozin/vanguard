@@ -81,9 +81,11 @@ function ModelWindowsTable({
     <table className="w-full min-w-[480px] text-left">
       <thead>
         <tr className="border-b">
-          <th className="py-2 pr-4 font-medium">窓</th>
+          <th className="py-2 pr-4 font-medium">
+            {DASHBOARD_COPY.windowColumn}
+          </th>
           <SortableTableHeader
-            label="行数"
+            label={DASHBOARD_COPY.rowCount}
             sortKey="nRows"
             activeSortKey={sortKey}
             sortDirection={sortDirection}
@@ -91,7 +93,7 @@ function ModelWindowsTable({
             align="left"
           />
           <SortableTableHeader
-            label="勝利 AUC"
+            label={DASHBOARD_COPY.modelWinDiscrimination}
             sortKey="winAuc"
             activeSortKey={sortKey}
             sortDirection={sortDirection}
@@ -99,7 +101,7 @@ function ModelWindowsTable({
             align="left"
           />
           <SortableTableHeader
-            label="複勝 AUC"
+            label={DASHBOARD_COPY.modelShowDiscrimination}
             sortKey="showAuc"
             activeSortKey={sortKey}
             sortDirection={sortDirection}
@@ -146,7 +148,7 @@ function ModelWindowsTable({
         ))}
         {aggregate ? (
           <tr className="bg-muted/40 font-medium">
-            <td className="py-2 pr-4">合算</td>
+            <td className="py-2 pr-4">{DASHBOARD_COPY.totalRow}</td>
             <td className="py-2 pr-4 tabular-nums">{aggregate.nRows ?? "—"}</td>
             <td className="py-2 pr-4 font-mono tabular-nums">
               {formatAuc(aggregate.winAuc)}
@@ -199,7 +201,7 @@ function CalibrationBinsTable({
         <tr className="border-b">
           <th className="py-2 pr-4 font-medium">窓</th>
           <SortableTableHeader
-            label="bin"
+            label={DASHBOARD_COPY.calibrationBin}
             sortKey="bin"
             activeSortKey={sortKey}
             sortDirection={sortDirection}
@@ -207,7 +209,7 @@ function CalibrationBinsTable({
             align="left"
           />
           <SortableTableHeader
-            label="平均予測"
+            label={DASHBOARD_COPY.calibrationMeanPred}
             sortKey="meanPred"
             activeSortKey={sortKey}
             sortDirection={sortDirection}
@@ -215,7 +217,7 @@ function CalibrationBinsTable({
             align="left"
           />
           <SortableTableHeader
-            label="実勝率"
+            label={DASHBOARD_COPY.calibrationActualWin}
             sortKey="actualRate"
             activeSortKey={sortKey}
             sortDirection={sortDirection}
@@ -366,7 +368,7 @@ function ConditionalSliceTable({
           {showExpandedMetrics ? (
             <>
               <SortableTableHeader
-                label="回収率"
+                label={DASHBOARD_COPY.roi}
                 sortKey="roi"
                 activeSortKey={sortKey}
                 sortDirection={sortDirection}
@@ -374,7 +376,7 @@ function ConditionalSliceTable({
                 align="left"
               />
               <SortableTableHeader
-                label="的中率"
+                label={DASHBOARD_COPY.hitRate}
                 sortKey="hitRate"
                 activeSortKey={sortKey}
                 sortDirection={sortDirection}
@@ -483,8 +485,8 @@ export function V2PerformanceModelMetricsCard({
       {calibration.length > 0 ? (
         <Card variant="edge">
           <CardHeader>
-            <CardTitle>キャリブレーション（勝利・5 bin）</CardTitle>
-            <CardDescription>予測確率 bin ごとの実際の勝率</CardDescription>
+            <CardTitle>{DASHBOARD_COPY.calibrationTitle}</CardTitle>
+            <CardDescription>{DASHBOARD_COPY.calibrationHint}</CardDescription>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <CalibrationBinsTable rows={calibration} />
@@ -631,15 +633,17 @@ export function V2PerformancePresetStreakReferenceCard({
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-left">
-                <th className="pr-4 pb-2 font-medium">プリセット</th>
-                <th className="pr-4 pb-2 text-right font-medium">
-                  最大連敗（購入）
+                <th className="pr-4 pb-2 font-medium">
+                  {DASHBOARD_COPY.presetNameColumn}
                 </th>
                 <th className="pr-4 pb-2 text-right font-medium">
-                  最大連敗（レース）
+                  {DASHBOARD_COPY.presetStreakMaxLoss}
+                </th>
+                <th className="pr-4 pb-2 text-right font-medium">
+                  {DASHBOARD_COPY.presetStreakMaxLossRace}
                 </th>
                 <th className="pr-0 pb-2 text-right font-medium">
-                  最長低迷（日）
+                  {DASHBOARD_COPY.longestSlumpDays}
                 </th>
               </tr>
             </thead>

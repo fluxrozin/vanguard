@@ -1,0 +1,81 @@
+---
+description: ダッシュボード（/pro・/dev/pro）のユーザー向け文言規約
+globs:
+  - "frontend/src/constants/dashboard-ui-labels.ts"
+  - "frontend/src/constants/*-labels.ts"
+  - "frontend/src/components/v2/v2-pro-*.tsx"
+  - "frontend/src/components/v2/v2-dev-*.tsx"
+  - "frontend/src/components/v2/v2-weekly-*.tsx"
+  - "frontend/src/components/v2/v2-performance-*.tsx"
+  - "frontend/src/components/v2/v2-doctrine-*.tsx"
+  - "frontend/src/components/v2/v2-auto-halt-*.tsx"
+  - "frontend/src/components/v2/v2-hit-rate-*.tsx"
+  - "frontend/src/components/v2/v2-rolling-*.tsx"
+  - "frontend/src/components/v2/v2-bet-type-*.tsx"
+  - "frontend/src/components/v2/v2-cg1-*.tsx"
+  - "frontend/src/components/v2/shrink-phase-indicator.tsx"
+  - "frontend/src/lib/v2-shrink.ts"
+  - "frontend/src/lib/v2-weekly-monitoring-display.ts"
+alwaysApply: false
+---
+
+# ダッシュボード UI 文言規約
+
+## 対象
+
+- **Operator**: `/pro` ダッシュボード（要約中心・§9.3）
+- **Dev**: `/dev/pro` 性能ダッシュボード全タブ（詳細開示可・§9.11）
+- 正本ラベル: `frontend/src/constants/dashboard-ui-labels.ts` の `DASHBOARD_COPY` / `PRODUCTION_OPS_LABEL`
+- 関連: `performance-summary-labels.ts` · `hit-rate-context-labels.ts` · `auto-halt-labels.ts` · `no-bet-labels.ts`（ダッシュボード向けキーのみ）· `prediction-source-labels.ts` · `prediction-decision-labels.ts` · `v2-shrink.ts`
+
+画面構成の正本は `docs/spec/webui-guide.md` §9.12。コンポーネントに文言を直書きしない（`DASHBOARD_COPY` へ追加して参照する）。
+
+## 読者と文体
+
+- 想定読者: **投資・ギャンブル・ML・システムいずれも初心者**でも読める運用者
+- **平易で丁寧な日本語**（である調）。1文は短く、何を見ているかが分かること
+- **敬体（です・ます）は使わない**
+
+## 専門用語
+
+- UI に英語や内部キー（`shrink` · `rollback_status_ok` · `bet_size_scale` 等）を**そのまま出さない**
+- 指標名は **日本語(略語)** とする（括弧内は大文字略語可）
+- **`<Badge>` 内**の括弧は半角 `()` のみ（`badge-ui-copy.mdc` · §9.9.7）。タブ名・カード説明は全角 `（）` も可
+
+| 例（推奨） | 避ける |
+| --- | --- |
+| 回収率(ROI) | ROI / roi |
+| 判別性能(AUC) | AUC のみ |
+| 最大下落幅(Max DD) | Max DD / drawdown |
+| 安定性(Sharpe) | Sharpe のみ |
+| 損益比率(Profit Factor) | PF |
+| 安全装置(ガードレール) | guardrail 生キー |
+| 対数損失(Log Loss) | log_loss |
+| 予測のズレ(Brier Score) | Brier |
+
+- 「縮退」「shrink」→ **慎重運用** · **慎重モード（購入金額を減らす）** · **いまの運用の状態**
+- `PRODUCTION_OPS_LABEL`（現行: **実際の購入成績**）と **過去データでの検証** は UI 上で明確に区別する
+
+## API キーの表示
+
+- `strategy_summary.strategy_name` は `getStrategyNameLabel`（`prediction-source-labels.ts`）で日本語化する（`portfolio_opt_nobet` → **見送り(購入候補なし)** 等）
+- `latest_rollback_status` · `guardrail_reasons` · `recommended_action` の `reason` は、表示前に `resolveRollbackStatusLabel` / `resolveRollbackReasonLabel` / `resolveGuardrailReasonLabels` / `formatRecommendedAction` で日本語化する
+- 変換できない値は生キーを出さず、「—」または「〜を特定できない」等の平易文にする（`resolve*Label` のフォールバックに任せる）
+
+## Operator / Dev の差
+
+- **Pro**: 回収率(ROI)・的中率の**生値は原則非表示**（判定ラベル・運用の指示のみ。§9.3）
+- **Dev**: 同じ `DASHBOARD_COPY` を共有し、`showExpandedMetrics` / `showRawValues` で詳細列・数値を開示してよい
+- Dev の `DevInternalMetricsPanel`（JSON 生キー）は内部確認用。ユーザー向けラベル規約の対象外とするが、新規の表向け文言は本規約に従う
+
+## 実装手順
+
+1. 新規文言はまず `DASHBOARD_COPY`（必要なら関連 `*-labels.ts`）に追加する
+2. コンポーネントは `DASHBOARD_COPY.xxx` を参照する
+3. 変更後は `uv run task quality:frontend` を実行する
+
+## 禁止・注意
+
+- コンポーネント名（`ShrinkPhaseIndicator` 等）のリネームは文言変更の範囲外とする（表示ラベルと `aria-label` のみ日本語化）
+- Plan 節番号（`Plan §5.13`）やファイルパスを運用者向けカード説明に書かない
+- 略語だけの列見出し（`bet_size_scale` 等）をテーブルに置かない

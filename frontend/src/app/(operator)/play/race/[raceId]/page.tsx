@@ -19,11 +19,7 @@ import {
   returnToProHome,
 } from "@/lib/v2-route-guards";
 import { useV2Session } from "@/lib/use-v2-session";
-import {
-  formatJstTimestamp,
-  formatDataVersionTimestamp,
-  formatYen,
-} from "@/lib/format-utils";
+import { formatYen } from "@/lib/format-utils";
 import type { PlayRaceDecision } from "@/lib/types";
 import type { PlayRaceStanceUiKey } from "@/constants/play-race-stance";
 
@@ -66,7 +62,6 @@ function V2PlayRaceDetailContent() {
     race,
     loading,
     error,
-    refreshInfo,
     refreshError,
     predicting,
     prediction,
@@ -262,15 +257,6 @@ function V2PlayRaceDetailContent() {
               {predicting ? "データ更新・予測中..." : "予測実行"}
             </Button>
 
-            {refreshInfo && (
-              <div className="bg-muted/40 rounded-md border p-3 text-sm">
-                <p>最終更新: {formatJstTimestamp(refreshInfo.snapshot_at)}</p>
-                <p className="hidden sm:block">
-                  データ世代:{" "}
-                  {formatDataVersionTimestamp(refreshInfo.data_version)}
-                </p>
-              </div>
-            )}
             {refreshError && (
               <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-md border p-3 text-sm">
                 {refreshError}

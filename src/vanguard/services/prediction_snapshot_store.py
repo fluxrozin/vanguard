@@ -278,6 +278,7 @@ def snapshot_list_item_from_latest(
     return PredictionSnapshotListItem(
         prediction_version=latest.prediction_version,
         generated_at=latest.generated_at,
+        data_version=latest.data_version,
         snapshot_at=latest.snapshot_at,
         decision=latest.decision,
         strategy_mode=latest.strategy_summary.strategy_mode,

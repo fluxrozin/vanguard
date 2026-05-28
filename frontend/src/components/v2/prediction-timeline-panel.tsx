@@ -21,6 +21,7 @@ import {
 import {
   formatPredictionTimelineChip,
   formatPredictionTimelineMeta,
+  formatPredictionTimelineUpdateInfo,
 } from "@/lib/prediction-timeline-labels";
 import type { PredictionSnapshotListItem } from "@/lib/types";
 import { VG_STATE_ROW } from "@/lib/vg-state-badge";
@@ -40,14 +41,18 @@ interface PredictionTimelinePanelProps {
   onAdopt?: (predictionVersion: string) => Promise<void>;
   adopting?: boolean;
   adoptError?: string | null;
+  /** Dev `/dev/pro` のみ: 各行に最終更新・データ世代を表示 */
+  showDevDiagnostics?: boolean;
 }
 
 function TimelineOptionLines({
   row,
   className,
+  showDevDiagnostics = false,
 }: {
   row: PredictionSnapshotListItem;
   className?: string;
+  showDevDiagnostics?: boolean;
 }) {
   return (
     <div className={cn("min-w-0 flex-1 text-left", className)}>
@@ -57,6 +62,11 @@ function TimelineOptionLines({
       <p className="text-muted-foreground font-numeric mt-0.5 text-[11px] tabular-nums">
         {formatPredictionTimelineMeta(row)}
       </p>
+      {showDevDiagnostics ? (
+        <p className="text-muted-foreground font-numeric mt-1 text-[11px] leading-snug whitespace-pre-line tabular-nums">
+          {formatPredictionTimelineUpdateInfo(row)}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -88,12 +98,14 @@ function PredictionTimelineDropdown({
   effectiveSelection,
   disabled,
   onSelectVersion,
+  showDevDiagnostics = false,
 }: {
   items: PredictionSnapshotListItem[];
   selectedRow: PredictionSnapshotListItem | null;
   effectiveSelection: string | null;
   disabled: boolean;
   onSelectVersion: (predictionVersion: string) => void;
+  showDevDiagnostics?: boolean;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -112,7 +124,12 @@ function PredictionTimelineDropdown({
             disabled && "cursor-not-allowed opacity-60",
           )}
         >
-          {selectedRow ? <TimelineOptionLines row={selectedRow} /> : null}
+          {selectedRow ? (
+            <TimelineOptionLines
+              row={selectedRow}
+              showDevDiagnostics={showDevDiagnostics}
+            />
+          ) : null}
           <ChevronDown
             className={cn(
               "text-muted-foreground pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 transition-transform",
@@ -152,7 +169,10 @@ function PredictionTimelineDropdown({
                     setOpen(false);
                   }}
                 >
-                  <TimelineOptionLines row={row} />
+                  <TimelineOptionLines
+                    row={row}
+                    showDevDiagnostics={showDevDiagnostics}
+                  />
                 </button>
               </li>
             );
@@ -177,6 +197,7 @@ export function PredictionTimelinePanel({
   onAdopt,
   adopting = false,
   adoptError = null,
+  showDevDiagnostics = false,
 }: PredictionTimelinePanelProps) {
   const [deleteSelectedOpen, setDeleteSelectedOpen] = useState(false);
   const [deleteAllOpen, setDeleteAllOpen] = useState(false);
@@ -284,10 +305,14 @@ export function PredictionTimelinePanel({
           effectiveSelection={effectiveSelection}
           disabled={actionsDisabled}
           onSelectVersion={handleSelect}
+          showDevDiagnostics={showDevDiagnostics}
         />
       ) : selectedRow ? (
         <div className="border-border bg-background rounded-md border px-3 py-2">
-          <TimelineOptionLines row={selectedRow} />
+          <TimelineOptionLines
+            row={selectedRow}
+            showDevDiagnostics={showDevDiagnostics}
+          />
         </div>
       ) : null}
 
@@ -317,7 +342,10 @@ export function PredictionTimelinePanel({
           </AlertDialogHeader>
           {selectedRow && (
             <div className="rounded-md border px-3 py-2">
-              <TimelineOptionLines row={selectedRow} />
+              <TimelineOptionLines
+                row={selectedRow}
+                showDevDiagnostics={showDevDiagnostics}
+              />
             </div>
           )}
           <AlertDialogFooter>

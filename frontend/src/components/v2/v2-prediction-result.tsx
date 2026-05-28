@@ -22,6 +22,8 @@ import type { LatestPredictionResponse, RaceDetail } from "@/lib/types";
 interface V2PredictionResultProps {
   prediction: LatestPredictionResponse;
   race?: RaceDetail | null;
+  /** Dev `/dev/pro` のみ: 券種別見送り理由アコーディオンを表示する */
+  showDevDiagnostics?: boolean;
   /** PLAY のみ: 表示中 run が購入待ちのとき購入判断 UI を結果内に出す */
   playPurchase?: {
     playSessionId: string;
@@ -33,6 +35,7 @@ interface V2PredictionResultProps {
 export function V2PredictionResult({
   prediction,
   race = null,
+  showDevDiagnostics = false,
   playPurchase,
 }: V2PredictionResultProps) {
   const isBet = prediction.decision === "BET";
@@ -63,7 +66,7 @@ export function V2PredictionResult({
         </div>
       )}
 
-      {betTypeEntries.length > 0 && (
+      {showDevDiagnostics && betTypeEntries.length > 0 && (
         <Accordion type="single" collapsible className="rounded-md border px-3">
           <AccordionItem value="bet-type-reasons" className="border-none">
             <AccordionTrigger className="hover:no-underline">

@@ -92,7 +92,7 @@ export function V2SiteFooter({
                   <Link
                     href={DEV_UI_BASE_PATH}
                     className={cn(
-                      "transition-colors",
+                      "hidden transition-colors md:inline",
                       isActive(pathname, "/dev", false)
                         ? activeLinkClass
                         : inactiveLinkClass,

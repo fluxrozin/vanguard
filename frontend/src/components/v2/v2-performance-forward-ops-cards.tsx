@@ -39,13 +39,15 @@ export function V2PerformanceSummaryCard({
   return (
     <Card variant="edge">
       <CardHeader>
-        <CardTitle>検証期間・バックテスト条件</CardTitle>
+        <CardTitle>{DASHBOARD_COPY.validationPeriodCardTitle}</CardTitle>
         <CardDescription>{DASHBOARD_COPY.forwardOps}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4 text-sm md:grid-cols-2">
         <dl className="space-y-2">
           <div className="flex justify-between gap-4">
-            <dt className="text-muted-foreground">検証期間</dt>
+            <dt className="text-muted-foreground">
+              {DASHBOARD_COPY.validationPeriodRange}
+            </dt>
             <dd className="text-right font-medium">
               {period.start && period.end
                 ? `${period.start} 〜 ${period.end}`
@@ -53,25 +55,35 @@ export function V2PerformanceSummaryCard({
             </dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-muted-foreground">対象週数</dt>
+            <dt className="text-muted-foreground">
+              {DASHBOARD_COPY.validationWeekCount}
+            </dt>
             <dd className="text-right font-medium">{period.nWeeks ?? "—"}</dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-muted-foreground">対象レース数</dt>
+            <dt className="text-muted-foreground">
+              {DASHBOARD_COPY.validationRaceCount}
+            </dt>
             <dd className="text-right font-medium">{period.nRaces ?? "—"}</dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-muted-foreground">購入件数</dt>
+            <dt className="text-muted-foreground">
+              {DASHBOARD_COPY.purchaseCount}
+            </dt>
             <dd className="text-right font-medium">{period.nBets ?? "—"}</dd>
           </div>
         </dl>
         <dl className="space-y-2">
           <div>
-            <dt className="text-muted-foreground">データ源</dt>
+            <dt className="text-muted-foreground">
+              {DASHBOARD_COPY.dataSource}
+            </dt>
             <dd className="mt-1 font-medium">{backtest.source ?? "—"}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">条件</dt>
+            <dt className="text-muted-foreground">
+              {DASHBOARD_COPY.conditions}
+            </dt>
             <dd className="mt-1">{backtest.description ?? "—"}</dd>
           </div>
           {backtest.note ? (
@@ -117,7 +129,9 @@ function PresetComparisonCell({
 }
 
 function formatPresetAvailability(preset: PerformancePresetRow): string {
-  return preset.available ? "利用可" : (preset.reason ?? "未整備");
+  return preset.available
+    ? DASHBOARD_COPY.presetAvailable
+    : (preset.reason ?? DASHBOARD_COPY.presetUnavailable);
 }
 
 function PresetComparisonRow({
@@ -253,7 +267,7 @@ export function V2PerformancePresetComparisonCard({
   return (
     <Card variant="edge">
       <CardHeader>
-        <CardTitle>プリセット別成績</CardTitle>
+        <CardTitle>{DASHBOARD_COPY.presetPerformanceTitle}</CardTitle>
         <CardDescription>{DASHBOARD_COPY.presetComparisonHint}</CardDescription>
       </CardHeader>
       <CardContent className="overflow-x-auto">
@@ -263,14 +277,14 @@ export function V2PerformancePresetComparisonCard({
               <th className="pr-4 pb-2 font-medium">プリセット</th>
               <th className="pr-4 pb-2 text-right font-medium">状態</th>
               <SortableTableHeader
-                label="回収率"
+                label={DASHBOARD_COPY.roi}
                 sortKey="roi"
                 activeSortKey={sortKey}
                 sortDirection={sortDirection}
                 onSort={requestSort}
               />
               <SortableTableHeader
-                label="的中率"
+                label={DASHBOARD_COPY.hitRate}
                 sortKey="hitRate"
                 activeSortKey={sortKey}
                 sortDirection={sortDirection}
@@ -284,7 +298,7 @@ export function V2PerformancePresetComparisonCard({
                 onSort={requestSort}
               />
               <SortableTableHeader
-                label="月次プラス率"
+                label={DASHBOARD_COPY.monthlyWinRate}
                 sortKey="monthlyPositiveRate"
                 activeSortKey={sortKey}
                 sortDirection={sortDirection}
@@ -306,8 +320,8 @@ export function V2PerformancePresetComparisonCard({
         </table>
         {showExpandedMetrics && forwardOps ? (
           <p className="text-muted-foreground mt-3 text-xs">
-            本番: 購入 {forwardOps.nBets ?? "—"} 件 / レース{" "}
-            {forwardOps.nRaces ?? "—"}
+            {DASHBOARD_COPY.forwardOpsLiveLine}: 購入 {forwardOps.nBets ?? "—"}{" "}
+            件 / {DASHBOARD_COPY.forwardOpsRaceLine} {forwardOps.nRaces ?? "—"}
           </p>
         ) : null}
       </CardContent>

@@ -11,5 +11,5 @@ export const PREDICTION_DECISION_LABELS: Record<PredictionDecision, string> = {
 export function getPredictionDecisionLabel(
   decision: PredictionDecision,
 ): string {
-  return PREDICTION_DECISION_LABELS[decision] ?? decision;
+  return PREDICTION_DECISION_LABELS[decision] ?? "判定を特定できない";
 }

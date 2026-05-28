@@ -9,6 +9,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { DASHBOARD_COPY } from "@/constants/dashboard-ui-labels";
+import { resolveRollbackStatusLabel } from "@/constants/no-bet-labels";
 import type {
   WeeklyProgressSummary,
   WeeklyRecentActionRow,
@@ -104,12 +105,12 @@ export function V2DevDashboardOpsSection({
           value={formatRate(progress?.cg1_progress_rate)}
         />
         <KpiTile
-          label="直近見送り率"
+          label={DASHBOARD_COPY.recentNoBetRate}
           value={formatRate(progress?.latest_no_bet_rate)}
           hint={
             progress?.latest_rollback_status
-              ? `縮退状態: ${progress.latest_rollback_status}`
-              : undefined
+              ? `${DASHBOARD_COPY.rollbackStatusPrefix}: ${resolveRollbackStatusLabel(progress.latest_rollback_status)}`
+              : DASHBOARD_COPY.recentNoBetRateHint
           }
         />
       </div>

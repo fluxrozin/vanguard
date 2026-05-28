@@ -6,6 +6,352 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/internal/auth/upsert-on-login": {
+      "post": {
+        "tags": [
+          "internal-auth"
+        ],
+        "summary": "Upsert On Login",
+        "description": "Google OAuth 成功後にユーザーを upsert する.",
+        "operationId": "upsert_on_login_api_internal_auth_upsert_on_login_post",
+        "parameters": [
+          {
+            "name": "X-Vanguard-Internal-Secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Vanguard-Internal-Secret"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertOnLoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpsertOnLoginResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users": {
+      "get": {
+        "tags": [
+          "admin-users"
+        ],
+        "summary": "Get Admin Users",
+        "description": "ユーザー一覧を返す.",
+        "operationId": "get_admin_users_api_admin_users_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "active",
+                    "disabled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users/{user_id}/approve": {
+      "post": {
+        "tags": [
+          "admin-users"
+        ],
+        "summary": "Post Approve User",
+        "description": "pending ユーザーを承認する.",
+        "operationId": "post_approve_user_api_admin_users__user_id__approve_post",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminUserApproveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserItem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users/{user_id}/reject": {
+      "post": {
+        "tags": [
+          "admin-users"
+        ],
+        "summary": "Post Reject User",
+        "description": "pending ユーザーを拒否 (disabled) する.",
+        "operationId": "post_reject_user_api_admin_users__user_id__reject_post",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserItem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users/{user_id}": {
+      "patch": {
+        "tags": [
+          "admin-users"
+        ],
+        "summary": "Patch Admin User",
+        "description": "表示名を更新するか、ユーザーを無効化する.",
+        "operationId": "patch_admin_user_api_admin_users__user_id__patch",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminUserPatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserItem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Get Me",
+        "description": "自分のプロフィールを返す. pending も可.",
+        "operationId": "get_me_api_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Patch Me",
+        "description": "自分の表示名を更新する. pending / active 向け.",
+        "operationId": "patch_me_api_me_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MePatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/monitoring/weekly/progress": {
       "get": {
         "tags": [
@@ -1773,10 +2119,196 @@
           }
         }
       }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "description": "ヘルスチェック (認証不要).",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AdminUserApproveRequest": {
+        "properties": {
+          "kelly_bankroll_jpy": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Kelly Bankroll Jpy"
+          },
+          "max_bet_per_race_jpy": {
+            "type": "integer",
+            "minimum": 100.0,
+            "title": "Max Bet Per Race Jpy"
+          },
+          "max_bet_per_day_jpy": {
+            "type": "integer",
+            "minimum": 100.0,
+            "title": "Max Bet Per Day Jpy"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "member"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kelly_bankroll_jpy",
+          "max_bet_per_race_jpy",
+          "max_bet_per_day_jpy"
+        ],
+        "title": "AdminUserApproveRequest",
+        "description": "承認リクエスト — 初期予算と任意の role."
+      },
+      "AdminUserItem": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "member"
+            ],
+            "title": "Role"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "disabled"
+            ],
+            "title": "Status"
+          },
+          "kelly_bankroll_jpy": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Kelly Bankroll Jpy"
+          },
+          "max_bet_per_race_jpy": {
+            "type": "integer",
+            "minimum": 100.0,
+            "title": "Max Bet Per Race Jpy"
+          },
+          "max_bet_per_day_jpy": {
+            "type": "integer",
+            "minimum": 100.0,
+            "title": "Max Bet Per Day Jpy"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "last_login_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Login At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "email",
+          "display_name",
+          "role",
+          "status",
+          "kelly_bankroll_jpy",
+          "max_bet_per_race_jpy",
+          "max_bet_per_day_jpy",
+          "created_at"
+        ],
+        "title": "AdminUserItem",
+        "description": "ユーザー台帳の1行."
+      },
+      "AdminUserListResponse": {
+        "properties": {
+          "users": {
+            "items": {
+              "$ref": "#/components/schemas/AdminUserItem"
+            },
+            "type": "array",
+            "title": "Users"
+          }
+        },
+        "type": "object",
+        "required": [
+          "users"
+        ],
+        "title": "AdminUserListResponse",
+        "description": "ユーザー一覧."
+      },
+      "AdminUserPatchRequest": {
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "disable": {
+            "type": "boolean",
+            "title": "Disable",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "AdminUserPatchRequest",
+        "description": "表示名更新または無効化."
+      },
       "AdoptionGateRelation": {
         "properties": {
           "roi_proxy_corrected_min": {
@@ -1881,6 +2413,25 @@
         ],
         "title": "ApiErrorDetail",
         "description": "統一エラー形式."
+      },
+      "AuthErrorResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "detail"
+        ],
+        "title": "AuthErrorResponse",
+        "description": "認証エラー."
       },
       "EvaluatePredictionRequest": {
         "properties": {
@@ -2570,6 +3121,83 @@
         ],
         "title": "LatestPredictionResponse",
         "description": "直近予測の取得レスポンス."
+      },
+      "MePatchRequest": {
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Display Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "display_name"
+        ],
+        "title": "MePatchRequest",
+        "description": "自分のプロフィール更新（表示名のみ）."
+      },
+      "MeResponse": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "member"
+            ],
+            "title": "Role"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "disabled"
+            ],
+            "title": "Status"
+          },
+          "kelly_bankroll_jpy": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Kelly Bankroll Jpy"
+          },
+          "max_bet_per_race_jpy": {
+            "type": "integer",
+            "minimum": 100.0,
+            "title": "Max Bet Per Race Jpy"
+          },
+          "max_bet_per_day_jpy": {
+            "type": "integer",
+            "minimum": 100.0,
+            "title": "Max Bet Per Day Jpy"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "email",
+          "display_name",
+          "role",
+          "status",
+          "kelly_bankroll_jpy",
+          "max_bet_per_race_jpy",
+          "max_bet_per_day_jpy"
+        ],
+        "title": "MeResponse",
+        "description": "認証ユーザーのプロフィール."
       },
       "PlayRaceDecision": {
         "properties": {
@@ -3900,6 +4528,10 @@
             "type": "string",
             "title": "Generated At"
           },
+          "data_version": {
+            "type": "string",
+            "title": "Data Version"
+          },
           "snapshot_at": {
             "type": "string",
             "title": "Snapshot At"
@@ -4026,6 +4658,7 @@
         "required": [
           "prediction_version",
           "generated_at",
+          "data_version",
           "snapshot_at",
           "decision",
           "strategy_mode"
@@ -5197,6 +5830,69 @@
         ],
         "title": "SingleRaceUiOverridesEnvelope",
         "description": "単体レース UI プリセットの永続化状態."
+      },
+      "UpsertOnLoginRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "title": "Email"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "UpsertOnLoginRequest",
+        "description": "内部 upsert-on-login リクエスト."
+      },
+      "UpsertOnLoginResponse": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "member"
+            ],
+            "title": "Role"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "disabled"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "email",
+          "display_name",
+          "role",
+          "status"
+        ],
+        "title": "UpsertOnLoginResponse",
+        "description": "内部 upsert-on-login レスポンス."
       },
       "ValidationError": {
         "properties": {

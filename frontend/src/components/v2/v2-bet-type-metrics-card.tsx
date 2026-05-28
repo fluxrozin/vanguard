@@ -50,7 +50,7 @@ export function V2BetTypeMetricsCard({
   metrics,
   showExpandedColumns = false,
   className,
-  title = "券種別成績（直近週）",
+  title = DASHBOARD_COPY.betTypeMetricsTitle,
   description,
 }: V2BetTypeMetricsCardProps) {
   const tableRows = useMemo(
@@ -118,21 +118,21 @@ export function V2BetTypeMetricsCard({
               <tr className="border-b text-left">
                 <th className="pr-4 pb-2 font-medium">券種</th>
                 <SortableTableHeader
-                  label="件数"
+                  label={DASHBOARD_COPY.sampleCount}
                   sortKey="n_bets"
                   activeSortKey={sortKey}
                   sortDirection={sortDirection}
                   onSort={requestSort}
                 />
                 <SortableTableHeader
-                  label="回収率"
+                  label={DASHBOARD_COPY.roi}
                   sortKey="roi"
                   activeSortKey={sortKey}
                   sortDirection={sortDirection}
                   onSort={requestSort}
                 />
                 <SortableTableHeader
-                  label="的中率"
+                  label={DASHBOARD_COPY.hitRate}
                   sortKey="hit_rate"
                   activeSortKey={sortKey}
                   sortDirection={sortDirection}
@@ -141,21 +141,21 @@ export function V2BetTypeMetricsCard({
                 {showExpandedColumns ? (
                   <>
                     <SortableTableHeader
-                      label="収支"
+                      label={DASHBOARD_COPY.profit}
                       sortKey="total_profit"
                       activeSortKey={sortKey}
                       sortDirection={sortDirection}
                       onSort={requestSort}
                     />
                     <SortableTableHeader
-                      label="投資額"
+                      label={DASHBOARD_COPY.stake}
                       sortKey="total_bet"
                       activeSortKey={sortKey}
                       sortDirection={sortDirection}
                       onSort={requestSort}
                     />
                     <SortableTableHeader
-                      label="払戻額"
+                      label={DASHBOARD_COPY.payout}
                       sortKey="total_return"
                       activeSortKey={sortKey}
                       sortDirection={sortDirection}

@@ -49,7 +49,7 @@ function RankByTable({ rows }: { rows: PerformanceRankByRow[] }) {
       <thead>
         <tr className="border-b text-left">
           <SortableTableHeader
-            label="予測順位"
+            label={DASHBOARD_COPY.rankColumn}
             sortKey="rank"
             activeSortKey={sortKey}
             sortDirection={sortDirection}
@@ -57,14 +57,14 @@ function RankByTable({ rows }: { rows: PerformanceRankByRow[] }) {
             align="left"
           />
           <SortableTableHeader
-            label="対象レース"
+            label={DASHBOARD_COPY.targetRaces}
             sortKey="nRaces"
             activeSortKey={sortKey}
             sortDirection={sortDirection}
             onSort={requestSort}
           />
           <SortableTableHeader
-            label="勝率"
+            label={DASHBOARD_COPY.winRateColumn}
             sortKey="winRate"
             activeSortKey={sortKey}
             sortDirection={sortDirection}
@@ -108,7 +108,9 @@ function BaselineTable({ rows }: { rows: PerformanceBaselineRow[] }) {
 
   if (rows.length === 0) {
     return (
-      <p className="text-muted-foreground text-sm">ベースライン比較がない。</p>
+      <p className="text-muted-foreground text-sm">
+        {DASHBOARD_COPY.baselineCompareEmpty}
+      </p>
     );
   }
 
@@ -116,16 +118,18 @@ function BaselineTable({ rows }: { rows: PerformanceBaselineRow[] }) {
     <table className="w-full text-sm">
       <thead>
         <tr className="border-b text-left">
-          <th className="pr-4 pb-2 font-medium">ベースライン</th>
+          <th className="pr-4 pb-2 font-medium">
+            {DASHBOARD_COPY.baselineColumn}
+          </th>
           <SortableTableHeader
-            label="1位勝率"
+            label={DASHBOARD_COPY.firstPlaceWinRate}
             sortKey="winRate"
             activeSortKey={sortKey}
             sortDirection={sortDirection}
             onSort={requestSort}
           />
           <SortableTableHeader
-            label="上位3内に勝ち馬"
+            label={DASHBOARD_COPY.top3ContainsWinner}
             sortKey="top3ContainsWinnerRate"
             activeSortKey={sortKey}
             sortDirection={sortDirection}
@@ -163,7 +167,7 @@ export function V2PerformanceRankByCard({
   return (
     <Card variant="edge">
       <CardHeader>
-        <CardTitle>予測順位別成績</CardTitle>
+        <CardTitle>{DASHBOARD_COPY.rankByTitle}</CardTitle>
         <CardDescription>{DASHBOARD_COPY.rankByHint}</CardDescription>
       </CardHeader>
       <CardContent>
@@ -191,9 +195,9 @@ export function V2PerformanceBaselineCard({
   return (
     <Card variant="edge">
       <CardHeader>
-        <CardTitle>人気順・オッズ順との比較</CardTitle>
+        <CardTitle>{DASHBOARD_COPY.baselineTitle}</CardTitle>
         <CardDescription>
-          モデル1位 vs 人気1位（低オッズ）の勝率・上位3内勝ち馬含有率
+          {DASHBOARD_COPY.baselineCompareDetail}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -225,8 +229,8 @@ export function V2PerformanceAuditCard({
       <CardHeader>
         <CardTitle>{DASHBOARD_COPY.auditDataSourceTitle}</CardTitle>
         <CardDescription>
-          生成: {snapshot.generatedAt ?? "—"} / 進捗ファイル:{" "}
-          {audit.sourceProgressPath ?? "—"}
+          {DASHBOARD_COPY.auditGenerated}: {snapshot.generatedAt ?? "—"} /{" "}
+          {DASHBOARD_COPY.auditProgressPath}: {audit.sourceProgressPath ?? "—"}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">

@@ -322,7 +322,7 @@ export function V2ProPerformanceDashboardView({
             size="sm"
             onClick={() => void loadAll()}
           >
-            再読込
+            {DASHBOARD_COPY.reload}
           </Button>
         </div>
       </div>
@@ -441,7 +441,7 @@ export function V2ProPerformanceDashboardView({
                 metrics={forwardOpsBetTypes}
                 showExpandedColumns={showExpandedMetrics}
                 title="券種別成績（運用実績・横断）"
-                description="採用目標期間の購入記録を横断集計した券種別の回収率。"
+                description={DASHBOARD_COPY.forwardOpsBetTypeDesc}
               />
             </>
           )}

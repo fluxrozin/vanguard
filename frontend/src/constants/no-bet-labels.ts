@@ -8,28 +8,30 @@
 
 /** meta_model_runner が日次に付与する auto-halt キー（`|` 区切り） */
 export const GUARDRAIL_REASON_LABELS = {
-  daily_stop_loss_rate: "日次損失率上限到達（当日停止）",
-  daily_stop_consecutive_losses: "連敗上限到達（当日停止）",
+  daily_stop_loss_rate: "日次損失率上限到達(当日停止)",
+  daily_stop_consecutive_losses: "連敗上限到達(当日停止)",
 } as const;
 
 /** mvp_weekly_summary が guardrail 監視に付与するプレフィックス（値付き文字列の先頭） */
 export const GUARDRAIL_MONITORING_PREFIX_LABELS = {
-  rolling_sharpe: "ローリング Sharpe 警戒",
-  rolling_mean_roi: "ローリング ROI 警戒",
+  rolling_sharpe: "直近8週の安定性(Sharpe)が基準を下回った",
+  rolling_mean_roi: "直近8週の回収率(ROI)が基準を下回った",
 } as const;
 
-/** 週次 rollback / no_bet 監視 reason（shrink インジケータ・monitoring 画面向け） */
+/** 週次の慎重運用 / 見送り監視 reason（運用状態の表示・ダッシュボード向け） */
 export const ROLLBACK_REASON_LABELS = {
-  rollback_status_ok: "ロールバック警戒なし",
-  rollback_roi_streak_warn: "ROI 劣化 2 週連続（縮退継続）",
-  rollback_roi_streak: "ROI 劣化 3 週連続",
-  rollback_guardrail_streak_warn: "ガードレール 2 週連続（縮退継続）",
-  rollback_guardrail_streak: "ガードレール 3 週連続",
-  rollback_roi_streak_and_guardrail_streak: "ROI・ガードレール複合停止",
-  no_bet_rate_warn_streak: "見送り率 2 週連続警戒",
-  no_bet_rate_stop_streak: "見送り率 2 週連続停止",
-  consecutive_no_bet_races_warn: "連続見送りレース警戒",
-  no_bet_status_ok: "見送り率正常",
+  rollback_status_ok: "慎重運用の警告なし",
+  rollback_roi_streak_warn: "回収率(ROI)が2週続けて悪化(慎重運用を続ける)",
+  rollback_roi_streak: "回収率(ROI)が3週続けて悪化",
+  rollback_guardrail_streak_warn:
+    "安全装置(ガードレール)が2週続けて作動(慎重運用を続ける)",
+  rollback_guardrail_streak: "安全装置(ガードレール)が3週続けて作動",
+  rollback_roi_streak_and_guardrail_streak:
+    "回収率(ROI)と安全装置(ガードレール)の両方で停止条件",
+  no_bet_rate_warn_streak: "見送りが2週続けて多い(警告)",
+  no_bet_rate_stop_streak: "見送りが2週続けて多い(停止)",
+  consecutive_no_bet_races_warn: "連続して買わないレースが続いている(警告)",
+  no_bet_status_ok: "見送りの割合は平常どおり",
 } as const;
 
 /**
@@ -112,7 +114,7 @@ export function resolveGuardrailReasonLabel(reason: string): string {
   if (prefix) {
     return prefix;
   }
-  return trimmed;
+  return "安全装置(ガードレール)の理由を特定できない";
 }
 
 /** `|` 区切り guardrail_reasons 文字列をラベル配列に変換する */
@@ -127,7 +129,12 @@ export function resolveGuardrailReasonLabels(reasons: string): string[] {
     .map(resolveGuardrailReasonLabel);
 }
 
-/** 週次 rollback / no_bet reason を UI ラベルに変換する */
+/** 週次 `latest_rollback_status` 等を UI ラベルに変換する（reason と同一辞書） */
+export function resolveRollbackStatusLabel(status: string): string {
+  return resolveRollbackReasonLabel(status);
+}
+
+/** 週次縮退 / no_bet reason を UI ラベルに変換する */
 export function resolveRollbackReasonLabel(reason: string): string {
   const trimmed = reason.trim();
   if (!trimmed) {
@@ -143,7 +150,7 @@ export function resolveRollbackReasonLabel(reason: string): string {
   if (trimmed.startsWith("no_bet_rate_warn_streak_by_bet_type:")) {
     return "券種別見送り率警戒";
   }
-  return trimmed;
+  return "運用状態の理由を特定できない";
 }
 
 /** API `no_bet_reason_code` を UI ラベルに変換する (保存済み文言より優先) */
@@ -154,7 +161,10 @@ export function resolveNoBetReasonLabel(
   if (!trimmed) {
     return "理由未設定";
   }
-  return NO_BET_REASON_LABELS[trimmed as NoBetReasonCode] ?? trimmed;
+  return (
+    NO_BET_REASON_LABELS[trimmed as NoBetReasonCode] ??
+    "見送り理由を特定できない"
+  );
 }
 
 /** portfolio 内部 reason を UI ラベルに変換する */
@@ -165,6 +175,6 @@ export function resolvePortfolioNoBetReasonLabel(reason: string): string {
   }
   return (
     PORTFOLIO_NO_BET_REASON_LABELS[trimmed as PortfolioNoBetReasonKey] ??
-    trimmed
+    "見送り理由を特定できない"
   );
 }

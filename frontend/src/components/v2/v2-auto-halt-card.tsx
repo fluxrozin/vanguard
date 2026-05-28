@@ -35,7 +35,7 @@ interface V2AutoHaltCardProps {
 export function V2AutoHaltCard({ snapshot, className }: V2AutoHaltCardProps) {
   const statusLabel =
     snapshot.status != null
-      ? (AUTO_HALT_STATUS_LABELS[snapshot.status] ?? snapshot.status)
+      ? (AUTO_HALT_STATUS_LABELS[snapshot.status] ?? "状態を特定できない")
       : "—";
 
   return (

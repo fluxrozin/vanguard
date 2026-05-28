@@ -7,6 +7,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { DevInternalMetricsPanel } from "@/components/v2/dev-internal-metrics-panel";
 import { ProRaceTacticField } from "@/components/v2/pro-race-tactic-field";
 import { V2PredictionResultPanel } from "@/components/v2/v2-prediction-result-panel";
+import { V2PredictionUpdateMetadata } from "@/components/v2/v2-prediction-update-metadata";
 import { V2RaceDetailLayout } from "@/components/v2/v2-race-detail-layout";
 import { V2RaceStickyHeader } from "@/components/v2/v2-race-sticky-header";
 import { RaceCardTable } from "@/components/race-card-table";
@@ -17,10 +18,6 @@ import {
   type ProRaceTacticUiKey,
 } from "@/constants/pro-race-tactic";
 import { fetchPortfolioBudget } from "@/lib/api-client";
-import {
-  formatDataVersionTimestamp,
-  formatJstTimestamp,
-} from "@/lib/format-utils";
 import type { PortfolioBudgetSnapshot } from "@/lib/types";
 import { syncProSessionForRoute } from "@/lib/v2-route-guards";
 import { useV2RacePredict } from "@/lib/use-v2-race-predict";
@@ -213,6 +210,7 @@ function V2ProRaceDetailViewContent({
             prediction={prediction}
             race={race}
             vessel="pro"
+            showDevDiagnostics={showInternalMetrics}
             predictionQueryLoading={predictionQueryLoading}
           />
 
@@ -247,13 +245,15 @@ function V2ProRaceDetailViewContent({
                 {predicting ? "データ更新・予測中..." : "予測実行"}
               </Button>
 
-              {refreshInfo && (
+              {showInternalMetrics && refreshInfo && (
                 <div className="bg-muted/40 rounded-md border p-3 text-sm">
-                  <p>最終更新: {formatJstTimestamp(refreshInfo.snapshot_at)}</p>
-                  <p className="hidden sm:block">
-                    データ世代:{" "}
-                    {formatDataVersionTimestamp(refreshInfo.data_version)}
+                  <p className="text-muted-foreground mb-1 text-xs font-medium">
+                    直近の予測実行の更新情報
                   </p>
+                  <V2PredictionUpdateMetadata
+                    snapshotAt={refreshInfo.snapshot_at}
+                    dataVersion={refreshInfo.data_version}
+                  />
                 </div>
               )}
               {refreshError && (

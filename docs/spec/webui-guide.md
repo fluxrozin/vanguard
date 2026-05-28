@@ -82,7 +82,11 @@ P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で
 
 **2026-05-28 追記**: **P13 思想整合（doctrine_alignment）のダッシュボード統合** — 専用ルート `/pro/doctrine`・`/dev/pro/doctrine` を廃止し、`V2DoctrineAlignmentPanel` を `/pro` および Dev `/dev/pro`（「今週の運用」タブ）へ統合。Zone 配分・signed KL 6 マスを Pro でも表示。旧 URL は `#doctrine-alignment` 付きへクライアントリダイレクト。正本は §9.1・§9.11.3・§9.12.7。証跡: [`doctrine_integration_P13_dashboard_integration_20260528.md`](../analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md)
 
-**2026-05-28 追記**: **旧週次モニタリング（`/legacy/monitoring`）の Dev 統合** — CG-1 今週増分（加算対象/対象外）・推奨アクション推移（直近 5 週テーブル）を Dev `/dev/pro` の「今週の運用」タブ先頭（`V2DevDashboardOpsSection`）へ統合。`/legacy/monitoring` は同一コンポーネントを参照用に残す。正本 §9.11.3・§9.12.8。証跡: [`doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md`](../analysis/evidence/doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md)
+**2026-05-28 追記**: **旧週次モニタリング（`/legacy/monitoring`）の Dev 統合** — CG-1 今週増分（加算対象/対象外）・推奨アクション推移（直近 5 週テーブル）を Dev `/dev/pro` の「今週の状況」タブ先頭（`V2DevDashboardOpsSection`）へ統合。`/legacy/monitoring` は同一コンポーネントを参照用に残す。正本 §9.11.3・§9.12.8。証跡: [`doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md`](../analysis/evidence/doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md)
+
+**2026-05-28 追記**: **ダッシュボード UI 文言規約** — `/pro`・`/dev/pro` のユーザー向けラベルを平易な日本語とし、指標は **日本語(略語)** 形式に統一（§9.12.9）。実装正本 `dashboard-ui-labels.ts`、AI 用 `.cursor/rules/dashboard-ui-copy.mdc`。
+
+**2026-05-28 追記**: **Badge 内の括弧は半角** — `<Badge>` に表示する文言の括弧は `()` に統一（§9.9.7）。AI 用 `.cursor/rules/badge-ui-copy.mdc`。
 
 ## 2. 画面構成
 
@@ -627,18 +631,18 @@ flowchart TD
 
 ### 9.3 Operator UX — 理由ラベル・shrink 表示（凍結案）
 
-| 要素                      | 表示場所                        | 表示内容                                                                                    | 非表示                      |
-| ------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------- |
-| `no_bet_reason_label`     | PRO/PLAY 1 レース結果           | 種別ラベル + `no_bet_next_action`                                                           | EV・Kelly・MILP 内部値      |
-| `decision`                | 同上（Badge）                   | **購入推奨** / **見送り**（`prediction-decision-labels.ts`）                                | `BET` / `NO_BET` 生表示     |
-| 予測種別・参照時点        | 同上（`PredictionSourceAudit`） | §3.2.1・`prediction-source-labels.ts`                                                       | 採用経路・内部略語          |
-| 券種別見送り理由          | 同上（アコーディオン）          | **券種別の見送り理由**（`no_bet_*_by_bet_type` ラベル）                                     | 閾値数値・`NO_BET` 生表示   |
-| shrink フェーズ           | PRO ダッシュボード              | `recommended_action` / `bet_size_scale` / ガードレール理由の**フェーズ名**                  | 乗数の生値                  |
-| auto-halt                 | PRO ダッシュボード              | 発火トリガ名 + 復帰は合議のみ（operations-guide §4.3.4）                                    | —                           |
-| `realtime_ml_diagnostics` | 1 レース（失敗時のみ）          | 既存 v2.x 同等                                                                              | —                           |
-| 予測履歴（Timeline）      | PRO/PLAY 1 レース               | `PredictionTimelinePanel` — 実行日時・購入推奨/見送り・戦略・点数・金額（§9.10）            | `prediction_version` 生表示 |
-| 推奨馬券（PAT）           | PRO/PLAY 1 レース               | `PatInstructionPanel` compact 表記（§9.9.6）                                                | 馬名付き 1 点 1 行          |
-| PLAY 購入確定             | PLAY 1 レースのみ               | `V2PredictionResult` 内 `V2PlayPurchaseActions` — 表示中 run と `race_decisions` 一致時のみ | —                           |
+| 要素                      | 表示場所                                  | 表示内容                                                                                    | 非表示                                                         |
+| ------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `no_bet_reason_label`     | PRO/PLAY 1 レース結果                     | 種別ラベル + `no_bet_next_action`                                                           | EV・Kelly・MILP 内部値                                         |
+| `decision`                | 同上（Badge）                             | **購入推奨** / **見送り**（`prediction-decision-labels.ts`）                                | `BET` / `NO_BET` 生表示                                        |
+| 予測種別・参照時点        | 同上（`PredictionSourceAudit`）           | §3.2.1・`prediction-source-labels.ts`                                                       | 採用経路・内部略語                                             |
+| 券種別見送り理由          | **Dev `/dev/pro` のみ**（アコーディオン） | **券種別の見送り理由**（`no_bet_*_by_bet_type` ラベル）                                     | Operator `/pro`・`/play` では非表示。閾値数値・`NO_BET` 生表示 |
+| 運用の状態（旧 shrink）   | PRO / Dev ダッシュボード                  | **いまの運用の状態**等の平易ラベル（§9.12.9・`resolveShrinkPhaseLabel`）                    | `shrink` / `continue` 生値・乗数の生値                         |
+| auto-halt                 | PRO ダッシュボード                        | 発火トリガ名 + 復帰は合議のみ（operations-guide §4.3.4）                                    | —                                                              |
+| `realtime_ml_diagnostics` | 1 レース（失敗時のみ）                    | 既存 v2.x 同等                                                                              | —                                                              |
+| 予測履歴（Timeline）      | PRO/PLAY 1 レース                         | `PredictionTimelinePanel` — 実行日時・購入推奨/見送り・戦略・点数・金額（§9.10）            | `prediction_version` 生表示                                    |
+| 推奨馬券（PAT）           | PRO/PLAY 1 レース                         | `PatInstructionPanel` compact 表記（§9.9.6）                                                | 馬名付き 1 点 1 行                                             |
+| PLAY 購入確定             | PLAY 1 レースのみ                         | `V2PredictionResult` 内 `V2PlayPurchaseActions` — 表示中 run と `race_decisions` 一致時のみ | —                                                              |
 
 正本ラベル: `frontend/src/constants/no-bet-labels.ts`（P16 Stage 0）。v3.0 では Badge + Tooltip コンポーネントに統一（Stage 2）。
 
@@ -1203,6 +1207,7 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定）。
 2. **ユーザー向け日本語**: 画面文言は**日本語**とし、運用者が日常語で理解できる表現に**翻訳**する（§3.4・§9.3 の理由ラベル規律と整合）。
 3. **日時は必ず整形**: ISO 8601 生文字列・マイクロ秒付き UTC・Unix epoch を**ユーザー向け UI に出さない**。表示前に **JST** へ変換し、読みやすい形式に統一する。
 4. **正本は Frontend 整形層**: 日時・週ラベル・監視用語・予測種別・購入判定の変換は `frontend/src/lib/format-utils.ts` および `frontend/src/constants/*-labels.ts`（`prediction-source-labels.ts` / `prediction-decision-labels.ts` 等）に集約し、各画面で ad hoc に `toString()` や生 JSON キーを使わない。
+5. **ダッシュボード**: `/pro`・`/dev/pro` ダッシュボードの表記は §9.12.9 を優先する（全画面共通の §9.9 を補完する）。
 
 #### 9.9.2 禁止例と翻訳（代表）
 
@@ -1222,6 +1227,7 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定）。
 | `portfolio_opt_pipeline`                      | **保存データ予測**                                           | 同上。「パイプライン CSV」等の内部名禁止                                                                                                             |
 | `portfolio_opt_fallback`                      | **簡易予測**                                                 | 同上                                                                                                                                                 |
 | `portfolio_opt_limited`                       | **試用予測**                                                 | 同上                                                                                                                                                 |
+| `portfolio_opt_nobet`                       | **見送り(購入候補なし)**                                     | 同上（`PredictionSourceAudit` の予測種別 Badge）。未登録キーは **予測種別を特定できない**                                                            |
 | `max_drawdown` / `roi_proxy` 等               | **非表示**（数値・略語とも）                                 | 設定プレビュー（§9.4）では **要約文**に翻訳してよい（生の metric 名・PASS/FAIL 禁止）                                                                |
 
 上表は代表例である。**新規 API フィールドを UI に載せる前**に、本節または `format-utils` / 定数ラベルへマッピングを追加すること。
@@ -1238,14 +1244,16 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定）。
 
 **必須**:
 
-| 用途                 | 形式（JST）                                       | 実装参照（Frontend）             |
-| -------------------- | ------------------------------------------------- | -------------------------------- |
-| 日時（一般）         | `yyyy/MM/dd HH:mm`                                | `formatJstTimestamp`             |
-| 日付のみ             | `yyyy/MM/dd` または `yyyy年M月d日`                | 一覧・日付ピッカー連動           |
-| 発走時刻             | `HH:mm 発走`                                      | レース一覧・出馬表               |
-| データ世代・最終更新 | **最終更新: yyyy/MM/dd HH:mm**                    | `formatLastUpdatedText`          |
-| データ世代（詳細行） | **データ世代: yyyy/MM/dd HH:mm**                  | `formatDataVersionTimestamp`     |
-| 週次サマリの対象週   | **2026年 第17週**（必要なら `(5/25〜5/31)` 併記） | 週ラベル変換ヘルパ（実装で追加） |
+| 用途                   | 形式（JST）                                       | 実装参照（Frontend）                                                         |
+| ---------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 日時（一般）           | `yyyy/MM/dd HH:mm`                                | `formatJstTimestamp`                                                         |
+| 日付のみ               | `yyyy/MM/dd` または `yyyy年M月d日`                | 一覧・日付ピッカー連動                                                       |
+| 発走時刻               | `HH:mm 発走`                                      | レース一覧・出馬表                                                           |
+| データ世代・最終更新   | **最終更新: yyyy/MM/dd HH:mm**                    | `formatLastUpdatedText`                                                      |
+| データ世代（詳細行）   | **データ世代: yyyy/MM/dd HH:mm**                  | `formatDataVersionTimestamp`                                                 |
+| 予測実行直後の更新情報 | 上記 2 行を「予測実行」直下に表示                 | **Dev `/dev/pro` のみ**（`showInternalMetrics`）。`/pro`・`/play` では非表示 |
+| 予測履歴ごとの更新情報 | 履歴行 +「表示中の予測の更新情報」ブロック         | **Dev `/dev/pro` のみ** — `PredictionTimelinePanel` 各行と選択中 run に `snapshot_at` / `data_version` |
+| 週次サマリの対象週     | **2026年 第17週**（必要なら `(5/25〜5/31)` 併記） | 週ラベル変換ヘルパ（実装で追加）                                             |
 
 - **タイムゾーン**: ユーザー向け表示は **Asia/Tokyo（JST）** を正とする（Docker / ログが UTC でも UI は JST）。
 - **秒・マイクロ秒**: 通常 UI では省略。監査・デバッグ専用パネル（将来）のみ秒まで可。
@@ -1290,6 +1298,32 @@ v3（`/v2/*`）および legacy の**推奨馬券・参考候補**は、場外 P
 | 禁止               | 「場外 PAT でそのまま入力」等の運用メモをユーザー画面に載せること。`formatTicketSelectionCompact`（馬名付き）を推奨馬券の主表示に使うこと                                                                              |
 
 legacy `PredictionResultCard` と v3 `V2PredictionResult` は同一 `PatInstructionPanel` を共有すること。
+
+#### 9.9.7 Badge 内の括弧（半角）
+
+**Status**: **Implemented**（2026-05-28）
+
+shadcn の `<Badge>` および `ReasonLabelBadge` · `RaceNumberBadge` · `ShrinkPhaseIndicator` · `V2HeaderModeBadge` 等、**ピル型の短いラベル**に載せる文字列の規範である。
+
+##### 括弧
+
+- Badge 内の括弧は **半角 `()` のみ** とする（全角 `（）` 禁止）
+- 略語付き指標も半角: **回収率(ROI)** · **見送り(警告)** · **下落が大きい(注意)**
+
+##### 本文との使い分け
+
+| 表示場所                                     | 括弧                                                                           |
+| -------------------------------------------- | ------------------------------------------------------------------------------ |
+| `<Badge>` 内                                 | 半角 `()`                                                                      |
+| タブ名・カード見出し・説明文・テーブルヘッダ | 全角 `（）` 可（補足・句読点）。略語は §9.12.9 の **日本語(略語)**（半角括弧） |
+
+同一ラベルを Badge と本文の両方で使う場合は、定数キーを分ける（例: `statusLabel` と `statusBadgeLabel`）。
+
+##### 実装・AI
+
+- 正本: `frontend/src/constants/*-labels.ts`（Badge に渡すエントリ）
+- コード編集時: [`.cursor/rules/badge-ui-copy.mdc`](../../.cursor/rules/badge-ui-copy.mdc)
+- ダッシュボードの平易文言全般は §9.12.9 · `dashboard-ui-copy.mdc`
 
 #### 9.10 予測履歴（Prediction Timeline）— PRO / PLAY 同等 UX
 
@@ -1474,7 +1508,7 @@ Dev UI のルートは **`/pro/*` と対称** とし、実装は **PRO ページ
 | `/dev/pro/settings`      | `/pro/settings`    | preview GET のみ（commit 不可）                                                                                       |
 | `/dev/pro/predictions`   | `/pro/predictions` | 予測履歴                                                                                                              |
 
-**P13 思想整合（2026-05-28 統合）**: 専用ルートは廃止。`V2DoctrineAlignmentPanel`（`v2-doctrine-alignment.ts`）を **`/pro` 本文**および Dev **`/dev/pro` の「今週の運用」タブ**に配置する。表示項目: Zone 配分・signed KL 6 マス・school 分類・週次損失 4 区分・戦術切替（週内）等。監視専用（Plan §5.13.2）。Pro では auto-halt / 的中率 verdict は既存カードと重複しないよう `embedded` モードで戦術切替のみ別カード化。
+**P13 思想整合（2026-05-28 統合）**: 専用ルートは廃止。`V2DoctrineAlignmentPanel`（`v2-doctrine-alignment.ts`）を **`/pro` 本文**および Dev **`/dev/pro` の「今週の状況」タブ**に配置する。表示項目: Zone 配分・signed KL 6 マス・school 分類・週次損失 4 区分・戦術切替（週内）等。監視専用（Plan §5.13.2）。Pro では auto-halt / 的中率 verdict は既存カードと重複しないよう `embedded` モードで戦術切替のみ別カード化。
 
 **API 契約**:
 
@@ -1559,10 +1593,13 @@ Status: **Implemented（Perf-1〜4）**（2026-05-28）。Perf-5（競馬場×�
 
 競馬予測の **モデル性能・馬券運用性能・戦術プリセット性能** を分離して可視化し、「どの条件で・どのプリセットで使うべきか」の判断を支援する画面である。
 
-| 正本                                                                 | 内容                                                       |
-| -------------------------------------------------------------------- | ---------------------------------------------------------- |
-| [`performance-dashboard-design.md`](performance-dashboard-design.md) | 画面構成・指標・MVP 範囲・3 レイヤー分離の詳細設計         |
-| 本節 §9.12                                                           | WebUI への載せ方・ルート・Dev/Pro 開示差・データ契約の要約 |
+| 正本                                                                               | 内容                                                         |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| [`performance-dashboard-design.md`](performance-dashboard-design.md)               | 画面構成・指標・MVP 範囲・3 レイヤー分離の詳細設計           |
+| 本節 §9.12                                                                         | WebUI への載せ方・ルート・Dev/Pro 開示差・データ契約の要約   |
+| §9.12.9 · `frontend/src/constants/dashboard-ui-labels.ts`                          | ダッシュボードの**ユーザー向け文言**（平易日本語・略語括弧） |
+| [`.cursor/rules/dashboard-ui-copy.mdc`](../../.cursor/rules/dashboard-ui-copy.mdc) | 上記文言規約の AI 実装ルール（コード編集時）                 |
+| [`.cursor/rules/badge-ui-copy.mdc`](../../.cursor/rules/badge-ui-copy.mdc)         | Badge 内括弧は半角（§9.9.7）                                 |
 
 §9.1 の **PRO ホーム**（`/pro`）は引き続き **週次運用監視**（CG-1・shrink・auto-halt・理由ラベル）を正本とする。性能ダッシュボードは **別機能** として追加する。PRO ホームを設計書のフル UI で置き換えることはしない。
 
@@ -1583,7 +1620,7 @@ Dev は PRO コンポーネント共有 + `showInternalMetrics` / `mode: "dev" |
 
 | ルート                 | 対応 PRO 正本 | 備考                                                                                    |
 | ---------------------- | ------------- | --------------------------------------------------------------------------------------- |
-| `/dev/pro`             | `/pro`        | Dev **フル** 性能ダッシュボード（タブ構成は設計正本 §12）。**P13** は「今週の運用」タブ |
+| `/dev/pro`             | `/pro`        | Dev **フル** 性能ダッシュボード（タブ構成は設計正本 §12）。**P13** は「今週の状況」タブ |
 | `/dev/pro/performance` | `/dev/pro`    | **301** → `/dev/pro`（`?section=` 引き継ぎ）                                            |
 | `/pro`                 | `/pro`        | 週次運用監視 + **思想整合** + **性能要約カード**（Perf-3）                              |
 
@@ -1641,7 +1678,7 @@ Plan §5.13（P13 週次レポート）の `doctrine_alignment` ブロックを�
 
 **Status**: **Implemented**（2026-05-28）
 
-旧 UI の週次運用状況画面（`frontend/src/app/legacy/monitoring/page.tsx`）が担っていた **運用監視の必須要素**を、Dev 性能ダッシュボードの **「今週の運用」タブ**（`V2ProPerformanceDashboardView` · `showDevOpsPanels=true`）へ統合した。`/pro` ホームは §9.1 のとおり **簡易 KPI + 思想整合 + 性能要約**のままとし、5 週テーブル等の詳細は Dev のみとする。
+旧 UI の週次運用状況画面（`frontend/src/app/legacy/monitoring/page.tsx`）が担っていた **運用監視の必須要素**を、Dev 性能ダッシュボードの **「今週の状況」タブ**（`V2ProPerformanceDashboardView` · `showDevOpsPanels=true`）へ統合した。`/pro` ホームは §9.1 のとおり **簡易 KPI + 思想整合 + 性能要約**のままとし、5 週テーブル等の詳細は Dev のみとする。
 
 | 旧 `/legacy/monitoring`                     | Dev 週次タブでの配置           | コンポーネント                                                           |
 | ------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------ |
@@ -1655,3 +1692,80 @@ Plan §5.13（P13 週次レポート）の `doctrine_alignment` ブロックを�
 **API**: `GET /api/monitoring/weekly/progress` · `latest` · `recent-actions` · `rolling-history`（データ源 `artifacts/monitoring/mvp_weekly/`）。契約は [`api-and-data-contract.md`](api-and-data-contract.md) §4.12。
 
 **実装**: `v2-dev-dashboard-ops-section.tsx` · `v2-weekly-monitoring-display.ts` · `dashboard-ui-labels.ts`（`cg1DetailTitle` / `recentActionsTitle` 等）。**証跡**: [`doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md`](../analysis/evidence/doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md)
+
+#### 9.12.9 ダッシュボード UI 文言（平易日本語・略語括弧）
+
+**Status**: **Implemented**（2026-05-28）
+
+`/pro` ホームおよび `/dev/pro` 性能ダッシュボード（全タブ）に表示する**ユーザー向けテキスト**の規範である。投資・ギャンブル・ML・システムのいずれにも不慣れな運用者が読めることを目的とする。
+
+##### 読者・文体
+
+- **平易で丁寧な日本語**（である調の説明文・ラベル）。1文は短く、何の数字・判定かが分かること
+- **敬体（です・ます）は使わない**（§1 一般ルールと同じ）
+- Plan 節番号・ファイルパス・内部実装名（`ShrinkPhaseIndicator` 等）を**画面に出さない**
+
+##### 専門用語の書き方
+
+- 指標・概念は **日本語名(略語)** とする（括弧内は一般的な大文字略語）
+- 英語のみ・API 生キー・`snake_case` をラベルに**そのまま出さない**
+
+| 推奨（UI 表示）                    | 禁止（例）                   |
+| ---------------------------------- | ---------------------------- |
+| 回収率(ROI)                        | `roi` / ROI のみ             |
+| 判別性能(AUC) / 1着を当てる力(AUC) | `win_auc` / AUC のみ         |
+| 最大下落幅(Max DD)                 | `max_drawdown` / drawdown    |
+| 安定性(Sharpe)                     | Sharpe のみ                  |
+| 損益比率(Profit Factor)            | PF                           |
+| 安全装置(ガードレール)             | `guardrail_reasons` 生文字列 |
+| 対数損失(Log Loss)                 | `log_loss`                   |
+| 実際の購入成績                     | 実運用（略語なしの英語混在） |
+
+「縮退」「shrink」は画面に出さず、**慎重運用** · **慎重モード（購入金額を減らす）** · **いまの運用の状態**（`ShrinkPhaseIndicator` の表示・`aria-label`）に置き換える。
+
+##### Badge 内の括弧
+
+- `<Badge>` に載せる判定・状態・理由の短いラベルは **§9.9.7** に従い、括弧は半角 `()` のみとする（例: `下落が大きい(注意)`、`見送り(警告)`）
+- タブ `購入成績（全体）` のように Badge でない見出しは全角 `（）` 可
+
+##### 実装正本（単一ソース）
+
+| 種別                         | パス                                                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 主文案                       | `frontend/src/constants/dashboard-ui-labels.ts` — `DASHBOARD_COPY` · `PRODUCTION_OPS_LABEL` · `DASHBOARD_SECTIONS` |
+| 性能要約判定                 | `frontend/src/constants/performance-summary-labels.ts`                                                             |
+| 的中率判定                   | `frontend/src/constants/hit-rate-context-labels.ts`                                                                |
+| 自動停止                     | `frontend/src/constants/auto-halt-labels.ts`                                                                       |
+| 週次 rollback / ガードレール | `frontend/src/constants/no-bet-labels.ts`（`ROLLBACK_REASON_LABELS` 等）                                           |
+| 運用の状態                   | `frontend/src/lib/v2-shrink.ts` · `frontend/src/lib/v2-weekly-monitoring-display.ts`                               |
+
+**新規文言はコンポーネントに直書きしない**。`DASHBOARD_COPY` にキーを追加し、`V2*` カードから参照する。
+
+##### API 値の日本語化
+
+週次監視 API の生値は表示前に必ずラベル変換する。
+
+| フィールド（例）                            | 変換                                                  |
+| ------------------------------------------- | ----------------------------------------------------- |
+| `latest_rollback_status`                    | `resolveRollbackStatusLabel`                          |
+| `rollback_reason` / `recent-actions.reason` | `resolveRollbackReasonLabel`                          |
+| `guardrail_reasons`                         | `resolveGuardrailReasonLabels`                        |
+| `recommended_action`                        | `formatRecommendedAction` / `resolveShrinkPhaseLabel` |
+
+変換不能な値は生キーを出さず、「—」または「状態を判定できない」等とする。
+
+##### Operator（`/pro`）と Dev（`/dev/pro`）の差
+
+| 観点                      | `/pro`                 | `/dev/pro`                                                       |
+| ------------------------- | ---------------------- | ---------------------------------------------------------------- |
+| 回収率(ROI)・的中率の生値 | **原則非表示**（§9.3） | `showExpandedMetrics` 時は表・数値を開示可                       |
+| 文言セット                | 同上 `DASHBOARD_COPY`  | 同上（タブ名・カード説明は共通）                                 |
+| JSON 生キー               | 非表示                 | `DevInternalMetricsPanel` のみ（内部確認用・本節の表向け対象外） |
+
+**実際の購入成績**（`PRODUCTION_OPS_LABEL`）と **過去データでの検証**（`oof_backtest` 等）は、タブ名・`data_kind` ラベル・カード説明で**必ず区別**する（設計正本 §14.5 と同趣旨）。
+
+##### AI・レビュー時
+
+コード編集時は [`.cursor/rules/dashboard-ui-copy.mdc`](../../.cursor/rules/dashboard-ui-copy.mdc) を参照する。Badge の括弧は [`.cursor/rules/badge-ui-copy.mdc`](../../.cursor/rules/badge-ui-copy.mdc) · §9.9.7。本節 §9.12.9 が仕様上の正本である。
+
+変更後は `uv run task quality:frontend` を実行する。

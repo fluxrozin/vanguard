@@ -1,0 +1,44 @@
+---
+description: Badge コンポーネント内の表示文言（括弧は半角）
+globs:
+  - "frontend/src/components/ui/badge.tsx"
+  - "frontend/src/components/**/*badge*.tsx"
+  - "frontend/src/components/v2/shrink-phase-indicator.tsx"
+  - "frontend/src/constants/*-labels.ts"
+  - "frontend/src/lib/v2-shrink.ts"
+  - "frontend/src/lib/vg-state-badge.ts"
+alwaysApply: false
+---
+
+# Badge UI 文言規約
+
+## 対象
+
+- shadcn の `<Badge>` およびそれをラップするコンポーネント（`ReasonLabelBadge` · `RaceNumberBadge` · `ShrinkPhaseIndicator` · `V2HeaderModeBadge` 等）
+- 上記に **直接** 渡す文字列の正本（`*-labels.ts` の Badge 向けキー、または `resolve*Label` の戻り値で Badge のみに使うもの）
+
+カード見出し・タブ・説明文・テーブルヘッダは本規約の対象外（`dashboard-ui-copy.mdc` · `webui-guide.md` §9.9 / §9.12.9）。
+
+## 括弧
+
+- Badge 内の括弧は **半角 `()` のみ** とする
+- 全角 `（）` を Badge に出さない
+
+| 用途 | Badge（推奨） | 避ける |
+| --- | --- | --- |
+| 略語 | `回収率(ROI)` | `回収率（ROI）` |
+| 補足 | `見送り(警告)` | `見送り（警告）` |
+| 範囲・区分 | `A+(うまく読めた)` は可。記号直後の補足も半角 `()` | `A+（うまく読めた）` |
+
+略語は §9.12.9 と同様 **日本語(略語)** だが、括弧文字は常に半角とする。
+
+## 実装
+
+1. Badge 専用の短いラベルは `*-labels.ts` に置き、キー名に `Badge` を含めるとよい（例: `statusBadgeLabel`）
+2. 同一概念を Badge と本文の両方で使う場合は、**Badge 用と本文用でキーを分ける**（混在させない）
+3. `ReasonLabelBadge` 等は `resolveNoBetReasonLabel` 等の戻り値をそのまま表示するため、**Badge に載せる辞書エントリ**は半角括弧で書く
+4. 変更後は `uv run task quality:frontend` を実行する
+
+## 仕様正本
+
+`docs/spec/webui-guide.md` **§9.9.7**（全画面）· **§9.12.9**（ダッシュボード併記）

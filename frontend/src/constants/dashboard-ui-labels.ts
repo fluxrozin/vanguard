@@ -1,7 +1,7 @@
-/** ダッシュボード画面のユーザー向け文言（§9.9 / §9.12） */
+/** ダッシュボード画面のユーザー向け文言（§9.9 / §9.12）— 平易な日本語＋略語は括弧書き */
 
-/** 週次 pipeline 実測（Forward Ops）の表示名 */
-export const PRODUCTION_OPS_LABEL = "本番運用（実運用成績）";
+/** 実際に馬券を買った結果の集計（Forward Ops） */
+export const PRODUCTION_OPS_LABEL = "実際の購入成績";
 
 export type DashboardSectionId =
   | "weekly"
@@ -14,11 +14,11 @@ export const DASHBOARD_SECTIONS: {
   id: DashboardSectionId;
   label: string;
 }[] = [
-  { id: "weekly", label: "今週の運用" },
-  { id: "forward_ops", label: "運用成績" },
-  { id: "model", label: "予測精度" },
-  { id: "analysis", label: "順位・比較" },
-  { id: "audit", label: "集計の根拠" },
+  { id: "weekly", label: "今週の状況" },
+  { id: "forward_ops", label: "購入成績（全体）" },
+  { id: "model", label: "予測の精度" },
+  { id: "analysis", label: "順位と比較" },
+  { id: "audit", label: "データの出どころ" },
 ];
 
 const DASHBOARD_SECTION_IDS = new Set<string>(
@@ -33,15 +33,14 @@ export function isDashboardSection(
 
 /** 条件別分析の軸ラベル */
 export const CONDITION_DIMENSION_LABELS: Record<string, string> = {
-  odds_band: "オッズ帯",
-  zone: "人気帯",
-  bet_type: "券種",
+  odds_band: "オッズの高さの帯",
+  zone: "人気の強さの帯",
+  bet_type: "券種（馬券の種類）",
   venue: "競馬場",
-  distance_band: "距離帯",
-  venue_distance: "競馬場×距離",
+  distance_band: "距離の帯",
+  venue_distance: "競馬場と距離の組み合わせ",
 };
 
-/** 条件別分析テーブルの軸表示順 */
 export const CONDITION_DIMENSION_ORDER = [
   "odds_band",
   "zone",
@@ -52,13 +51,12 @@ export const CONDITION_DIMENSION_ORDER = [
 ] as const;
 
 export function resolveConditionDimensionLabel(dimension: string): string {
-  return CONDITION_DIMENSION_LABELS[dimension] ?? dimension;
+  return CONDITION_DIMENSION_LABELS[dimension] ?? "区分を特定できない";
 }
 
-/** API `data_kind` のユーザー向けラベル */
 export const DATA_KIND_LABELS: Record<string, string> = {
   forward_ops: PRODUCTION_OPS_LABEL,
-  oof_backtest: "過去データ検証",
+  oof_backtest: "過去データでの検証",
 };
 
 export function resolveDataKindLabel(
@@ -67,108 +65,222 @@ export function resolveDataKindLabel(
   if (!dataKind) {
     return "—";
   }
-  return DATA_KIND_LABELS[dataKind] ?? dataKind;
+  return DATA_KIND_LABELS[dataKind] ?? "種別を特定できない";
+}
+
+/** 思想整合 — 予測と結果のズレを6区分で見る表 */
+export const DOCTRINE_SIGNED_KL_CELL_LABELS: Record<string, string> = {
+  "A+": "A＋（うまく読めた）",
+  "A− skip": "A−（見送りが妥当だった）",
+  "B+ buy": "B＋（購入してよかった）",
+  "B− fade": "B−（様子見でよかった）",
+  "C+ dream": "C＋（高配当を狙えた）",
+  "C− spurious": "C−（当たりに見えたが誤り）",
+};
+
+export function resolveDoctrineSignedKlCellLabel(key: string): string {
+  return DOCTRINE_SIGNED_KL_CELL_LABELS[key] ?? "区分を特定できない";
 }
 
 export const DASHBOARD_COPY = {
   pageTitle: "ダッシュボード",
-  proPageDescription: "週次サマリと運用フェーズ（数値は非表示・状態名のみ）",
-  devPageDescription: "今週の運用状況・運用成績の横断集計・予測精度を一覧する",
-  performancePageDescription: `今週の運用状況と、${PRODUCTION_OPS_LABEL}の横断集計`,
+  proPageDescription:
+    "今週の運用のようすと、購入を続けてよいかの目安を示す。金額の詳しい数字は出さない。",
+  devPageDescription:
+    "今週の状況・購入成績・予測の精度を、確認用にまとめて表示する（閲覧のみ）。",
+  performancePageDescription: `今週の状況と、${PRODUCTION_OPS_LABEL}をまとめて確認できる。`,
   forwardOps: PRODUCTION_OPS_LABEL,
-  adoptionGateProgress: "採用目標の進捗",
-  adoptionGateTarget: "採用目標（150件）",
-  cumulativeBets: "累積購入件数",
-  cg1DetailTitle: "Conditional Go #1（件数蓄積）達成度",
-  cg1DetailHint: "累積 n_bets の達成状況（CG-1）",
-  recentActionsTitle: "推奨アクション推移（直近5週）",
+  adoptionGateProgress: "目標件数への進み具合",
+  adoptionGateTarget: "目標（150件の購入）",
+  cumulativeBets: "これまでの購入件数",
+  cg1DetailTitle: "目標件数の達成状況",
+  cg1DetailHint:
+    "採用に必要な購入件数が、どれだけたまったかを示す。今週分が目標に足されるかも併記する。",
+  cg1CumulativeLine: "たまった購入件数",
+  cg1WeeklyIncrementLine: "今週の追加分",
+  cg1EligibleYes: "（目標のカウントに含める）",
+  cg1EligibleNo: "（今週はカウントに含めない）",
+  cg1ProgressRate: "達成率",
+  recentActionsTitle: "直近5週の運用の指示",
   recentActionsHint:
-    "週次パイプラインの推奨アクション・bet_size_scale・ガードレール",
+    "毎週、購入を続けるか・金額を抑えるか・止めるかの目安と、安全装置(ガードレール)の作動有無。",
+  recommendedBetSizeScale: "推奨の購入金額倍率",
+  operationPhaseAriaLabel: "いまの運用の状態",
+  weekColumn: "週",
+  recommendedActionColumn: "運用の指示",
+  guardrailColumn: "安全装置(ガードレール)",
   weeklyBets: "今週の購入件数",
-  correctedRoi: "回収率（補正後）",
-  maxDrawdown: "最大ドローダウン",
-  weekLabel: "対象週",
+  correctedRoi: "回収率(ROI)（補正後）",
+  maxDrawdown: "最大下落幅(Max DD)",
+  weekLabel: "対象の週",
   autoHalt: "自動停止",
-  autoHaltDescription: "停止条件の発火状況。復帰は四半期合議でのみ行う。",
+  autoHaltDescription:
+    "あらかじめ決めた条件で、購入を止めたり警告したりする仕組み。再開は定期的な合議でのみ行う。",
   hitRateContext: "的中率の見方",
-  hitRateContextProHint: "週次監視に基づく判定。的中率の数値は表示しない。",
-  hitRateContextDevHint: "今週の的中率と、戦術別の想定レンジを表示する。",
-  performanceSummaryTitle: "運用サマリ",
-  performanceSummaryProHint: `${PRODUCTION_OPS_LABEL}に基づく判定のみ表示する。回収率・的中率の数値は表示しない。`,
-  performanceLoadFailed: "運用成績の取得に失敗した。",
+  hitRateContextTitle: "的中率の見方",
+  hitRateContextProHint:
+    "今週の的中率が、想定の範囲内かどうかの判定だけを示す（パーセントの数字は出さない）。",
+  hitRateContextDevHint:
+    "今週の的中率と、選んだ戦術ごとの「普通はこのくらい」の幅を数字で示す。",
+  hitRateThisWeek: "今週の的中率",
+  hitRateExpectedRange: "想定の幅",
+  hitRateBacktestMean: "過去検証での平均",
+  hitRatePsychologicalFloor: "心配ライン（下限）",
+  hitRateVerdictPrefix: "判定",
+  hitRateBaselinePrefix: "比較した戦術",
+  hitRateFloorWarning:
+    "心配ラインを2週続けて下回っている可能性がある。運用の見直し（合議）の対象になりうる。",
+  performanceSummaryTitle: "購入成績の要約",
+  performanceSummaryProHint: `${PRODUCTION_OPS_LABEL}について、回収率(ROI)・的中率の数字は出さず、判定ラベルのみ示す。`,
+  performanceLoadFailed: "購入成績のデータを読み込めなかった。",
   weeklyPipelineHint:
-    "週次集計が未実行の可能性がある。集計後に再読み込みする。",
+    "週ごとの集計がまだの可能性がある。集計が終わってから、もう一度読み込む。",
   performanceBuildHint:
-    "運用成績の集計が未生成である。集計完了後に再読み込みする。",
-  internalMetricsTitle: "詳細数値（管理者向け）",
+    "購入成績のまとめがまだ作られていない。集計が終わってから、もう一度読み込む。",
+  internalMetricsTitle: "くわしい数字（確認用）",
   internalMetricsDescription:
-    "通常画面では非表示の詳細データ。閲覧専用である。",
-  rawJsonTitle: "集計データ（詳細）",
-  auditEmptyHint: "運用成績の集計がまだ生成されていない。",
-  // 運用サマリ
-  performanceSummaryUnavailable: "運用判定データがない。",
-  // 予測精度（OOF）
-  modelPerformanceTitle: "予測精度（過去データ検証）",
-  modelPerformanceUnavailable: "予測精度データがない。",
+    "通常の画面では出さない内部データ。ここでは読み取りだけできる。",
+  rawJsonTitle: "集計データ（そのまま）",
+  auditEmptyHint: "購入成績のまとめがまだない。",
+  performanceSummaryUnavailable: "判定に使えるデータがまだない。",
+  modelPerformanceTitle: "予測の精度（過去データでの検証）",
+  modelPerformanceUnavailable: "予測の精度データがまだない。",
   modelPerformanceUnavailableHint:
-    "過去データ検証用の予測ファイルが未配置である。集計完了後に再読み込みする。",
-  modelPerformanceDetailTitle: "予測精度（過去データ検証）",
-  modelPerformanceDetailHint: "AUC・対数損失・ブライアスコア",
-  logLoss: "対数損失",
-  brierScore: "ブライアスコア",
-  // 条件別・リスク
-  conditionalPerformanceTitle: "本番運用における条件別成績",
-  conditionalMinSample: "最小件数",
+    "過去検証用の予測ファイルが未配置である。集計完了後に再読み込みする。",
+  modelPerformanceDetailTitle: "予測の精度（くわしく）",
+  modelPerformanceDetailHint:
+    "判別性能(AUC)・対数損失(Log Loss)・予測のズレ(Brier Score) など",
+  modelWinDiscrimination: "1着を当てる力(AUC)",
+  modelShowDiscrimination: "複勝圏を当てる力(AUC)",
+  logLoss: "対数損失(Log Loss)",
+  brierScore: "予測のズレ(Brier Score)",
+  calibrationTitle: "予測の確率の当たり具合（勝利・5区分）",
+  calibrationHint:
+    "モデルが出した勝率の区分ごとに、実際にどれだけ勝ったかを示す。",
+  calibrationBin: "確率の区分",
+  calibrationMeanPred: "モデルの平均予測",
+  calibrationActualWin: "実際の勝率",
+  rowCount: "データ行数",
+  conditionalPerformanceTitle: `${PRODUCTION_OPS_LABEL} — 条件ごとの成績`,
+  conditionalMinSample: "表示に必要な最少件数",
   sampleCount: "件数",
-  profitFactor: "損益比率",
-  riskMetricsTitle: "リスク簡易指標",
-  riskMetricsHint: "連敗・高配当依存・損益比率",
-  // 収支グラフ
-  equityChartsTitle: "本番運用における収支グラフ",
-  equityChartsHint: "累積収支・月次収支（Recharts）",
-  presetStreakTitle: "戦術プリセット別連敗指標（MILP BT 暫定）",
+  roi: "回収率(ROI)",
+  hitRate: "的中率",
+  profitFactor: "損益比率(Profit Factor)",
+  riskMetricsTitle: "リスクのざっくり指標",
+  riskMetricsHint:
+    "連続で外した回数・大きな配当に依存しすぎていないか・損益比率(Profit Factor) など。",
+  equityChartsTitle: `${PRODUCTION_OPS_LABEL} — お金の増減グラフ`,
+  equityChartsHint: "これまでの累積収支と、月ごとの収支の推移。",
+  presetStreakTitle: "戦術の型ごとの連敗（暫定）",
   presetStreakHint:
-    "UI-19 暫定テーブル。single_race MILP フル BT から算出。本 UI 実装は 2026-09 GO/NO-GO。",
-  // 週次サマリ
-  weeklySummaryTitle: "週次サマリ（最新週）",
-  weeklySummaryHint: `${PRODUCTION_OPS_LABEL}の週次集計。バックテスト結果とは区別する。`,
-  weekLabelField: "対象週",
+    "いまは暫定の表である。過去データで買い直した結果から数えている。",
+  presetStreakMaxLoss: "いちばん長い連敗（購入した回）",
+  presetStreakMaxLossRace: "いちばん長い連敗（レース単位）",
+  weeklySummaryTitle: "今週のまとめ（いちばん新しい週）",
+  weeklySummaryHint: `${PRODUCTION_OPS_LABEL}の週次まとめ。過去データだけの検証結果とは別物として見る。`,
+  weekLabelField: "対象の週",
   weeklyBetsField: "今週の購入件数",
   weeklySummaryFootnote:
-    "的中率の戦術別基準は下記「思想整合」セクションを参照。全期間の検証は「運用成績」タブで確認する。",
-  doctrineAlignmentTitle: "思想整合（週次監視）",
+    "的中率の基準は下の「運用方針との整合」へ。長い期間の成績は「購入成績（全体）」タブで見る。",
+  weeklySummaryCardDesc: "目標件数に向けた、今週までの進み具合の概要。",
+  recentWeekActionTitle: "いちばん新しい週の運用の指示",
+  doctrineAlignmentTitle: "運用方針との整合（週次の確認）",
   doctrineAlignmentHint:
-    "Zone 配分・signed KL 6 マス等。監視専用で自動配分は変更しない（Plan §5.13）。",
-  progressUpdatedAt: "集計更新",
-  // 券種別
-  betTypeMetricsExpandedHint: "回収率・的中率・収支の詳細（週次集計）。",
-  betTypeMetricsDefaultHint: "直近週の券種別回収率と的中率。",
-  // 的中率
-  hitRateContextTitle: "的中率の見方",
-  // ローリング安定性
+    "人気帯への偏りや、予測と結果のズレ（6区分）などを見る。ここでは自動で購入金額は変えない。",
+  doctrineSchoolClassification: "いまの戦略タイプ",
+  doctrinePenaltyAlpha: "方針に沿わないときのペナルティ係数",
+  doctrineZoneShare: "人気帯ごとの購入の割合",
+  doctrineWithinAnchor: "想定の範囲内か",
+  doctrineSignedKlTitle: "予測と結果のズレ（6区分）",
+  doctrineSignedKlHint: "区分ごとの件数。数字の自動変更には使わない。",
+  doctrineHitRateVerdict: "的中率の判定",
+  doctrineTacticSwitchTitle: "戦術の切り替え（週のあいだ）",
+  doctrineSwitchCount: "切り替えた回数",
+  doctrineSwitchReview: "切り替えの確認",
+  doctrineSwitchReviewRequired: "要確認",
+  doctrineDisciplineTitle: "規律・メンタル面の確認",
+  doctrineLossWeekTitle: "負けた週の理由づけ（4区分）",
+  doctrineLossWeekHint: "システム・方針・規律・外部要因の4つに分けて数える。",
+  progressUpdatedAt: "集計の更新日時",
+  betTypeMetricsTitle: "券種ごとの成績（いちばん新しい週）",
+  betTypeMetricsExpandedHint:
+    "回収率(ROI)・的中率・払い戻しと投資の差額など（週次）。",
+  betTypeMetricsDefaultHint:
+    "いちばん新しい週の、券種ごとの回収率(ROI)と的中率。",
+  stake: "投資額（購入した金額）",
+  payout: "払戻額",
+  profit: "収支（払戻 − 投資）",
   rollingStabilityTitle: "直近8週の安定性",
-  rollingStabilityEmptyHint: "週次回収率の8週推移",
+  rollingStabilityEmptyHint: "週ごとの回収率(ROI)を8週分並べたもの。",
   rollingStabilityDetailHint:
-    "8週のシャープレシオ・平均回収率・週次最大ドローダウン",
-  sharpe8w: "8週シャープレシオ",
-  meanRoi8w: "8週平均回収率",
-  weeklyRoi: "今週回収率",
-  // 検証期間
-  validationPeriodTitle: "検証期間・バックテスト条件",
-  presetComparisonHint: `標準・保守・分散・積極は OOF 上の single_race MILP 再シミュレーション。標準行の各セル 2 行目（小さく表示）が${PRODUCTION_OPS_LABEL}。`,
-  maxDd: "最大ドローダウン",
-  // 監査
-  auditDataSourceTitle: "集計の根拠・データ源",
-  auditPortfolioFiles: "購入記録ファイル",
-  auditPredictionsFiles: "予測ファイル",
+    "8週の安定性指標(Sharpe)・平均回収率(ROI)・週ごとの最大下落幅(Max DD)。",
+  sharpe8w: "8週の安定性(Sharpe)",
+  meanRoi8w: "8週の平均回収率(ROI)",
+  weeklyRoi: "今週の回収率(ROI)",
+  validationPeriodTitle: "検証に使った期間と条件",
+  presetComparisonHint: `「標準・保守・分散・積極」は過去データで買い直した比較。表の2行目（小さい字）は${PRODUCTION_OPS_LABEL}。`,
+  maxDd: "最大下落幅(Max DD)",
+  auditDataSourceTitle: "この画面の数字の出どころ",
+  auditPortfolioFiles: "購入を記録したファイル",
+  auditPredictionsFiles: "予測を保存したファイル",
   auditPortfolioPaths: "購入記録の保存場所",
   auditPredictionsPaths: "予測データの保存場所",
-  auditPathsSuffix: "件のパス",
-  // 順位・比較
-  rankByUnavailable: "予測データが未整備",
-  baselineUnavailable: "予測データが未整備",
-  rankByHint: "各レースでモデルが N 位と評価した馬の勝率",
-  // 解釈
-  interpretationTitle: "解釈コメント",
-  interpretationHint: "モデル・条件別・リスクの判定文",
+  auditPathsSuffix: "件の場所",
+  rankByUnavailable: "予測データがまだそろっていない",
+  baselineUnavailable: "比較用データがまだそろっていない",
+  rankByTitle: "予測した順位ごとの成績",
+  rankByHint:
+    "各レースで「モデルが何位と評価した馬」が、実際にどれだけ勝ったか。",
+  baselineTitle: "人気順・オッズ順との比較",
+  baselineHint:
+    "単に人気の高い馬を買うだけと比べて、モデル予測に優位があるか。",
+  interpretationTitle: "読み取りのメモ",
+  interpretationHint: "モデル・条件別・リスクについて、短文で補足したもの。",
+  presetPerformanceTitle: "戦術の型ごとの成績",
+  validationPeriodCardTitle: "検証に使った期間と条件",
+  purchaseCount: "購入件数",
+  monthlyWinRate: "月ごとにプラスだった割合",
+  forwardOpsLiveLine: "実際の購入",
+  forwardOpsRaceLine: "レース",
+  forwardOpsBetTypeDesc:
+    "目標達成の期間に買った馬券を、券種ごとに集計した回収率(ROI)。",
+  recentNoBetRate: "直近の見送り率",
+  recentNoBetRateHint: "購入しなかった割合。高いほど様子見が多い。",
+  rollbackStatusPrefix: "慎重運用の状態",
+  dataNone: "データなし",
+  reload: "再読込",
+  performanceVerdictRoi: "回収率(ROI)",
+  performanceVerdictModel: "予測の優れ具合",
+  performanceVerdictDrawdown: "資金の落ち込み",
+  recommendedPreset: "いま推奨している戦術の型",
+  strongCondition: "特に良かった条件",
+  proDashboardWeeklyCardTitle: "週次サマリ（最新週）",
+  proDashboardWeeklyGoalTitle: "週次の進捗",
+  progressUpdatedShort: "更新",
+  validationPeriodRange: "集計した期間",
+  validationWeekCount: "対象の週数",
+  validationRaceCount: "対象レース数",
+  dataSource: "データの出どころ",
+  conditions: "集計の条件",
+  presetAvailable: "利用可",
+  presetUnavailable: "未整備",
+  windowColumn: "期間の窓",
+  totalRow: "合算",
+  presetNameColumn: "戦術の型",
+  rankColumn: "予測した順位",
+  targetRaces: "対象レース数",
+  winRateColumn: "勝った割合",
+  baselineColumn: "比較のしかた",
+  firstPlaceWinRate: "1位の勝率",
+  top3ContainsWinner: "上位3頭の中に勝ち馬",
+  baselineCompareEmpty: "比較データがまだない。",
+  auditGenerated: "作成日時",
+  auditProgressPath: "進捗ファイル",
+  longestSlumpDays: "いちばん長い不調（日数）",
+  baselineCompareDetail:
+    "モデルが1位と評価した馬と、いちばん人気の馬を比べた勝率など。",
+  rollingStabilityPending:
+    "データがまだない（次の週次集計のあとに表示される）。",
+  rollingStabilityNo8Weeks: "直近8週分のデータがまだない。",
 } as const;

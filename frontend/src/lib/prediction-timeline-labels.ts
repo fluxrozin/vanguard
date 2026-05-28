@@ -4,7 +4,11 @@ import {
   isProRaceTacticKey,
   type ProRaceTacticKey,
 } from "@/constants/pro-race-tactic";
-import { formatJstTimestamp, formatYen } from "@/lib/format-utils";
+import {
+  formatDataVersionTimestamp,
+  formatJstTimestamp,
+  formatYen,
+} from "@/lib/format-utils";
 import type { PredictionSnapshotListItem } from "@/lib/types";
 
 import { getPredictionDecisionLabel } from "@/constants/prediction-decision-labels";
@@ -53,6 +57,16 @@ export function formatPredictionTimelineMeta(
     parts.push("採用");
   }
   return parts.join(" · ");
+}
+
+/** Dev 向け: 履歴行の更新・データ世代（2 行） */
+export function formatPredictionTimelineUpdateInfo(
+  row: PredictionSnapshotListItem,
+): string {
+  return [
+    `最終更新: ${formatJstTimestamp(row.snapshot_at)}`,
+    `データ世代: ${formatDataVersionTimestamp(row.data_version)}`,
+  ].join("\n");
 }
 
 export function purchaseStatusLabel(

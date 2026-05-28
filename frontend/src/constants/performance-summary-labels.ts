@@ -3,31 +3,31 @@
 import { resolveHitRateVerdictLabel } from "@/constants/hit-rate-context-labels";
 
 export const PERFORMANCE_OVERALL_VERDICT_LABELS: Record<string, string> = {
-  continue: "継続",
-  caution: "注意",
-  review: "要観察",
-  insufficient_data: "判定保留",
+  continue: "このまま継続してよい",
+  caution: "注意して運用する",
+  review: "様子を見る",
+  insufficient_data: "データ不足のため判定できない",
 };
 
 export const PERFORMANCE_ROI_VERDICT_LABELS: Record<string, string> = {
-  normal: "想定内",
-  above_high: "想定以上",
-  below_low: "想定以下",
-  insufficient_data: "判定保留",
+  normal: "想定どおり",
+  above_high: "想定より良い",
+  below_low: "想定より悪い",
+  insufficient_data: "データ不足のため判定できない",
 };
 
 export const PERFORMANCE_MODEL_VERDICT_LABELS: Record<string, string> = {
-  normal: "同等",
-  above_high: "人気順より優位",
-  below_low: "人気順より劣位",
-  insufficient_data: "判定保留",
+  normal: "人気順と同程度",
+  above_high: "人気順より予測が優れている",
+  below_low: "人気順より予測が劣っている",
+  insufficient_data: "データ不足のため判定できない",
 };
 
 export const PERFORMANCE_DRAWDOWN_VERDICT_LABELS: Record<string, string> = {
-  normal: "許容範囲",
-  above_high: "軽微",
-  below_low: "警戒",
-  insufficient_data: "判定保留",
+  normal: "許容できる下落",
+  above_high: "下落は小さい",
+  below_low: "下落が大きい(注意)",
+  insufficient_data: "データ不足のため判定できない",
 };
 
 export function resolvePerformanceOverallVerdictLabel(
@@ -36,7 +36,7 @@ export function resolvePerformanceOverallVerdictLabel(
   if (!verdict) {
     return "—";
   }
-  return PERFORMANCE_OVERALL_VERDICT_LABELS[verdict] ?? verdict;
+  return PERFORMANCE_OVERALL_VERDICT_LABELS[verdict] ?? "判定を特定できない";
 }
 
 export function resolvePerformanceRoiVerdictLabel(
@@ -45,7 +45,7 @@ export function resolvePerformanceRoiVerdictLabel(
   if (!verdict) {
     return "—";
   }
-  return PERFORMANCE_ROI_VERDICT_LABELS[verdict] ?? verdict;
+  return PERFORMANCE_ROI_VERDICT_LABELS[verdict] ?? "判定を特定できない";
 }
 
 export function resolvePerformanceModelVerdictLabel(
@@ -66,7 +66,7 @@ export function resolvePerformanceDrawdownVerdictLabel(
   if (!verdict) {
     return "—";
   }
-  return PERFORMANCE_DRAWDOWN_VERDICT_LABELS[verdict] ?? verdict;
+  return PERFORMANCE_DRAWDOWN_VERDICT_LABELS[verdict] ?? "判定を特定できない";
 }
 
 export function performanceVerdictBadgeVariant(

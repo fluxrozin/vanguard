@@ -40,8 +40,10 @@ interface V2HitRateContextCardProps {
 function MetricRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="border-border/60 flex flex-wrap items-baseline justify-between gap-2 border-b py-2 last:border-0">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="font-numeric font-medium tabular-nums">{value}</span>
+      <span className="text-muted-foreground text-sm">{label}</span>
+      <span className="font-numeric text-sm font-medium tabular-nums">
+        {value}
+      </span>
     </div>
   );
 }
@@ -68,44 +70,43 @@ export function V2HitRateContextCard({
       </CardHeader>
       <CardContent className="space-y-2 text-sm">
         {!snapshot.available ? (
-          <p className="text-muted-foreground">データなし</p>
+          <p className="text-muted-foreground">{DASHBOARD_COPY.dataNone}</p>
         ) : (
           <>
             {showRawValues ? (
               <div className="space-y-1">
                 <MetricRow
-                  label="今週的中率"
+                  label={DASHBOARD_COPY.hitRateThisWeek}
                   value={formatPercent(snapshot.current)}
                 />
                 <MetricRow
-                  label="期待レンジ"
+                  label={DASHBOARD_COPY.hitRateExpectedRange}
                   value={formatExpectedRange(
                     snapshot.expectedRangeLow,
                     snapshot.expectedRangeHigh,
                   )}
                 />
                 <MetricRow
-                  label="バックテスト平均"
+                  label={DASHBOARD_COPY.hitRateBacktestMean}
                   value={formatPercent(snapshot.backtestMean)}
                 />
                 <MetricRow
-                  label="心理的下限"
+                  label={DASHBOARD_COPY.hitRatePsychologicalFloor}
                   value={formatPercent(snapshot.psychologicalFloor)}
                 />
               </div>
             ) : null}
             <p>
-              判定: {snapshot.verdictLabel}
+              {DASHBOARD_COPY.hitRateVerdictPrefix}: {snapshot.verdictLabel}
               {snapshot.tacticBaselineKey
-                ? `（基準: ${snapshot.tacticBaselineKey}）`
+                ? `（${DASHBOARD_COPY.hitRateBaselinePrefix}: ${snapshot.tacticBaselineKey}）`
                 : ""}
             </p>
-            {snapshot.psychologicalFloorBreached && (
+            {snapshot.psychologicalFloorBreached ? (
               <p className="text-destructive text-xs">
-                心理的下限を 2
-                週連続で下回っている可能性がある。四半期合議のレビュー対象。
+                {DASHBOARD_COPY.hitRateFloorWarning}
               </p>
-            )}
+            ) : null}
           </>
         )}
       </CardContent>

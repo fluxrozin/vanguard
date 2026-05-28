@@ -17,7 +17,10 @@ import {
   type DoctrineAlignmentSnapshot,
 } from "@/lib/v2-doctrine-alignment";
 import { parseHitRateContextFromLatest } from "@/lib/v2-monitoring";
-import { DASHBOARD_COPY } from "@/constants/dashboard-ui-labels";
+import {
+  DASHBOARD_COPY,
+  resolveDoctrineSignedKlCellLabel,
+} from "@/constants/dashboard-ui-labels";
 import { cn } from "@/lib/utils";
 
 interface V2DoctrineAlignmentPanelProps {
@@ -49,7 +52,7 @@ export function V2DoctrineAlignmentPanel({
   const haltLabel =
     snapshot.autoHaltStatus != null
       ? (AUTO_HALT_STATUS_LABELS[snapshot.autoHaltStatus] ??
-        snapshot.autoHaltStatus)
+        "状態を特定できない")
       : "—";
 
   return (
@@ -75,9 +78,12 @@ export function V2DoctrineAlignmentPanel({
               {snapshot.reason}
             </p>
           ) : null}
-          <MetricRow label="的中率" value={formatPercent(snapshot.hitRate)} />
           <MetricRow
-            label="平均払戻倍率"
+            label={DASHBOARD_COPY.hitRate}
+            value={formatPercent(snapshot.hitRate)}
+          />
+          <MetricRow
+            label="平均払戻倍率（1的中あたり）"
             value={
               snapshot.avgPayoutMultiplier != null
                 ? snapshot.avgPayoutMultiplier.toFixed(3)
@@ -85,19 +91,19 @@ export function V2DoctrineAlignmentPanel({
             }
           />
           <MetricRow
-            label="school 分類"
+            label={DASHBOARD_COPY.doctrineSchoolClassification}
             value={snapshot.schoolClassification ?? "—"}
           />
           <MetricRow
-            label="doctrine α"
+            label={DASHBOARD_COPY.doctrinePenaltyAlpha}
             value={snapshot.doctrinePenaltyAlpha?.toFixed(2) ?? "—"}
           />
           <MetricRow
-            label="Zone 配分"
+            label={DASHBOARD_COPY.doctrineZoneShare}
             value={formatShareRecord(snapshot.zoneShare)}
           />
           <MetricRow
-            label="anchor 内"
+            label={DASHBOARD_COPY.doctrineWithinAnchor}
             value={
               snapshot.zoneShareWithinAnchor == null
                 ? "—"
@@ -111,8 +117,10 @@ export function V2DoctrineAlignmentPanel({
 
       <Card variant="edge">
         <CardHeader>
-          <CardTitle>signed KL 6 マス</CardTitle>
-          <CardDescription>Cell A± / B± / C± 件数（観測専用）</CardDescription>
+          <CardTitle>{DASHBOARD_COPY.doctrineSignedKlTitle}</CardTitle>
+          <CardDescription>
+            {DASHBOARD_COPY.doctrineSignedKlHint}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {snapshot.signedKl ? (
@@ -129,9 +137,11 @@ export function V2DoctrineAlignmentPanel({
                     snapshot.signedKl.cell_c_minus_spurious_count,
                   ],
                 ] as const
-              ).map(([label, count]) => (
-                <div key={label}>
-                  <dt className="text-muted-foreground">{label}</dt>
+              ).map(([key, count]) => (
+                <div key={key}>
+                  <dt className="text-muted-foreground">
+                    {resolveDoctrineSignedKlCellLabel(key)}
+                  </dt>
                   <dd className="font-numeric font-medium tabular-nums">
                     {count}
                   </dd>
@@ -147,26 +157,30 @@ export function V2DoctrineAlignmentPanel({
       {embedded ? (
         <Card variant="edge">
           <CardHeader>
-            <CardTitle>戦術切替（週内）</CardTitle>
+            <CardTitle>{DASHBOARD_COPY.doctrineTacticSwitchTitle}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
             <MetricRow
-              label="切替回数"
+              label={DASHBOARD_COPY.doctrineSwitchCount}
               value={snapshot.tacticSwitchCount?.toString() ?? "—"}
             />
             <MetricRow
-              label="切替レビュー"
-              value={snapshot.tacticSwitchReviewRequired ? "要レビュー" : "—"}
+              label={DASHBOARD_COPY.doctrineSwitchReview}
+              value={
+                snapshot.tacticSwitchReviewRequired
+                  ? DASHBOARD_COPY.doctrineSwitchReviewRequired
+                  : "—"
+              }
             />
           </CardContent>
         </Card>
       ) : (
         <Card variant="edge">
           <CardHeader>
-            <CardTitle>規律・心理監視</CardTitle>
+            <CardTitle>{DASHBOARD_COPY.doctrineDisciplineTitle}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
-            <MetricRow label="auto-halt" value={haltLabel} />
+            <MetricRow label={DASHBOARD_COPY.autoHalt} value={haltLabel} />
             {snapshot.autoHaltTriggered.length > 0 ? (
               <ul className="text-muted-foreground list-inside list-disc py-2 text-sm">
                 {snapshot.autoHaltTriggered.map((trigger) => (
@@ -175,7 +189,7 @@ export function V2DoctrineAlignmentPanel({
               </ul>
             ) : null}
             <MetricRow
-              label="的中率 verdict"
+              label={DASHBOARD_COPY.doctrineHitRateVerdict}
               value={
                 hitRateContext.available
                   ? resolveHitRateVerdictLabel(hitRateContext.verdict)
@@ -183,12 +197,16 @@ export function V2DoctrineAlignmentPanel({
               }
             />
             <MetricRow
-              label="戦術切替（週内）"
+              label={DASHBOARD_COPY.doctrineTacticSwitchTitle}
               value={snapshot.tacticSwitchCount?.toString() ?? "—"}
             />
             <MetricRow
-              label="切替レビュー"
-              value={snapshot.tacticSwitchReviewRequired ? "要レビュー" : "—"}
+              label={DASHBOARD_COPY.doctrineSwitchReview}
+              value={
+                snapshot.tacticSwitchReviewRequired
+                  ? DASHBOARD_COPY.doctrineSwitchReviewRequired
+                  : "—"
+              }
             />
           </CardContent>
         </Card>
@@ -197,8 +215,10 @@ export function V2DoctrineAlignmentPanel({
       {Object.keys(snapshot.lossWeekLabels).length > 0 ? (
         <Card variant="edge">
           <CardHeader>
-            <CardTitle>週次損失分類</CardTitle>
-            <CardDescription>Plan §5.13.3 — 4 区分カウント</CardDescription>
+            <CardTitle>{DASHBOARD_COPY.doctrineLossWeekTitle}</CardTitle>
+            <CardDescription>
+              {DASHBOARD_COPY.doctrineLossWeekHint}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-1">
             {Object.entries(snapshot.lossWeekLabels).map(([label, count]) => (

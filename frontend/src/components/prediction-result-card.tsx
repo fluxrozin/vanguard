@@ -3,6 +3,7 @@ import { PatInstructionPanel } from "@/components/pat-instruction-panel";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { getStrategyNameLabel } from "@/constants/prediction-source-labels";
 import { getBetTypeLabel } from "@/lib/bet-types";
 import {
   buildTicketKey,
@@ -385,7 +386,7 @@ function StrategySummarySection({
     extended.objective_name == null
       ? null
       : (OBJECTIVE_NAME_LABELS[extended.objective_name] ??
-        extended.objective_name);
+        "目的を特定できない");
   const modeLineBase =
     extended.strategy_mode == null
       ? null
@@ -397,7 +398,7 @@ function StrategySummarySection({
     <div className="bg-muted/40 rounded-md border p-3">
       <div className="flex flex-wrap items-center gap-2">
         <p className="font-medium break-all sm:break-normal">
-          {summary.strategy_name}
+          {getStrategyNameLabel(summary.strategy_name)}
         </p>
         {extended.grade_special_applied && (
           <Badge className="bg-emerald-600 text-[10px] text-white hover:bg-emerald-600">
