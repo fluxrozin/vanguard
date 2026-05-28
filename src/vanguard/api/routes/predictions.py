@@ -3,7 +3,7 @@
 from typing import Annotated, NoReturn
 
 import structlog
-from fastapi import APIRouter, Body, HTTPException, Response, status
+from fastapi import APIRouter, Body, HTTPException, Request, Response, status
 
 from vanguard.api.deprecation import attach_single_race_deprecation, raise_single_race_gone
 from vanguard.models.prediction import (
@@ -21,6 +21,7 @@ from vanguard.models.prediction import (
     SingleRaceOptionPresetsResponse,
     SingleRaceUiOverridesEnvelope,
 )
+from vanguard.services.dev_debug_service import attach_prediction_dev_debug, dev_debug_requested
 from vanguard.services.evaluation_snapshot_store import (
     read_evaluation_snapshot,
     write_evaluation_snapshot,
@@ -134,7 +135,7 @@ def fetch_job_status(job_id: str) -> JobStatusResponse:
 
 
 @router.get("/races/{race_id}/prediction/latest", response_model=LatestPredictionResponse)
-def fetch_latest_prediction(race_id: str) -> LatestPredictionResponse:
+def fetch_latest_prediction(race_id: str, request: Request) -> LatestPredictionResponse:
     """対象レースの直近予測結果を取得する."""
     latest = get_latest_prediction(race_id=race_id)
     if latest is None:
@@ -146,6 +147,8 @@ def fetch_latest_prediction(race_id: str) -> LatestPredictionResponse:
                 "details": {"race_id": race_id},
             },
         )
+    if dev_debug_requested(request):
+        return attach_prediction_dev_debug(latest)
     return latest
 
 
@@ -279,7 +282,11 @@ def _delete_prediction_snapshot(*, race_id: str, prediction_version: str) -> Pre
 
 
 @router.get("/races/{race_id}/prediction/{prediction_version}", response_model=LatestPredictionResponse)
-def fetch_prediction_by_version(race_id: str, prediction_version: str) -> LatestPredictionResponse:
+def fetch_prediction_by_version(
+    race_id: str,
+    prediction_version: str,
+    request: Request,
+) -> LatestPredictionResponse:
     """対象レースの指定バージョン予測結果を取得する."""
     prediction = get_prediction_by_version(race_id=race_id, prediction_version=prediction_version)
     if prediction is None:
@@ -291,6 +298,8 @@ def fetch_prediction_by_version(race_id: str, prediction_version: str) -> Latest
                 "details": {"race_id": race_id, "prediction_version": prediction_version},
             },
         )
+    if dev_debug_requested(request):
+        return attach_prediction_dev_debug(prediction)
     return prediction
 
 

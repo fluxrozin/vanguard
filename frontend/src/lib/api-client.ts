@@ -34,6 +34,24 @@ const API_BASE =
     ? (process.env.NEXT_PUBLIC_API_URL ?? "/api")
     : "/api";
 
+export const DEV_DEBUG_HEADER = "x-vanguard-dev-debug";
+
+function isDevUiPath(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    window.location.pathname.startsWith("/dev/")
+  );
+}
+
+function withDevDebugHeaders(init?: RequestInit): RequestInit {
+  if (!isDevUiPath()) {
+    return init ?? {};
+  }
+  const headers = new Headers(init?.headers ?? undefined);
+  headers.set(DEV_DEBUG_HEADER, "1");
+  return { ...init, headers };
+}
+
 type ApiErrorResponseBody =
   | { detail?: ApiErrorDetail | string }
   | {
@@ -94,7 +112,7 @@ async function parseApiClientError(res: Response): Promise<ApiClientError> {
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     cache: "no-store",
-    ...init,
+    ...withDevDebugHeaders(init),
   });
   if (!res.ok) {
     throw await parseApiClientError(res);
@@ -524,6 +542,11 @@ export function fetchWeeklyRollingHistory(): Promise<WeeklyRollingHistoryRespons
 /** 週次運用 latest は構造が可変のため Record で受け取る */
 export function fetchWeeklyLatest(): Promise<Record<string, unknown>> {
   return fetchJson<Record<string, unknown>>("/monitoring/weekly/latest");
+}
+
+/** 性能ダッシュボード集約 JSON（Perf-2） */
+export function fetchPerformanceDashboard(): Promise<Record<string, unknown>> {
+  return fetchJson<Record<string, unknown>>("/monitoring/performance");
 }
 
 export function startPlaySession(

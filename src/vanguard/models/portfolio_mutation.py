@@ -7,6 +7,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
+from vanguard.models.dev_debug import PortfolioBudgetDevDebug
+
 MutationKind = Literal["parameter_change", "bankroll_adjustment", "temporary_guardrail"]
 
 
@@ -63,6 +65,10 @@ class PortfolioBudgetSnapshot(BaseModel):
     pro_race_tactic_budget_caps: dict[str, int] = Field(
         default_factory=dict,
         description="v2 PRO 戦術ごとの 1 レース予算上限 (standard / conservative / diversify / aggressive)",
+    )
+    dev_debug: PortfolioBudgetDevDebug | None = Field(
+        default=None,
+        description="Dev UI 有効時のみ付与する内部数値 (§9.11.8 Dev-4)。通常クライアントには null",
     )
 
 

@@ -1,0 +1,333 @@
+{
+  "generated_at": "2026-05-28T03:15:04.367933+00:00",
+  "data_kind": "forward_ops",
+  "validation_period": {
+    "start": "2026-02-07",
+    "end": "2026-05-24",
+    "n_weeks": 58,
+    "week_labels": [
+      "2025w23",
+      "2025w24",
+      "2025w25",
+      "2025w26",
+      "2025w27",
+      "2025w28",
+      "2025w29",
+      "2025w30",
+      "2025w31",
+      "2025w32",
+      "2025w33",
+      "2025w34",
+      "2025w35",
+      "2025w36",
+      "2025w37",
+      "2025w38",
+      "2025w39",
+      "2025w40",
+      "2025w41",
+      "2025w42",
+      "2025w43",
+      "2025w44",
+      "2025w45",
+      "2025w46",
+      "2025w47",
+      "2025w48",
+      "2025w49",
+      "2025w50",
+      "2025w51",
+      "2025w52",
+      "2026w01",
+      "2026w02",
+      "2026w02-fast-r3",
+      "2026w03",
+      "2026w03-fast-r3",
+      "2026w04",
+      "2026w04-fast-r3",
+      "2026w05",
+      "2026w05-fast-r3",
+      "2026w06",
+      "2026w06-fast-r3",
+      "2026w07",
+      "2026w07-fast-r3",
+      "2026w08",
+      "2026w08-fast-r3",
+      "2026w09",
+      "2026w09-fast-r3",
+      "2026w10",
+      "2026w10-fast-r3",
+      "2026w11-fast-r3",
+      "2026w14",
+      "2026w15",
+      "2026w16",
+      "2026w17",
+      "2026w18",
+      "2026w19",
+      "2026w20",
+      "2026w21"
+    ],
+    "n_races": 742,
+    "n_bets": 1668
+  },
+  "backtest_conditions": {
+    "available": true,
+    "source": "mvp_weekly",
+    "description": "CG1 対象週の portfolio_bets / predictions を横断集計した Forward Ops サマリ",
+    "filters": {
+      "count_for_cg1": true
+    },
+    "note": "4 プリセット比較はバックテスト artifact 整備後に拡張する"
+  },
+  "presets": [
+    {
+      "key": "production",
+      "label": "本番運用(Forward Ops)",
+      "available": true,
+      "roi": 0.830446422550408,
+      "hit_rate": 0.12290167865707434,
+      "max_drawdown": -3.673876322966173,
+      "monthly_positive_rate": 0.25,
+      "n_bets": 1668,
+      "n_races": 742,
+      "total_bet": 1482900,
+      "total_return": 1231469,
+      "total_profit": -251431
+    },
+    {
+      "key": "standard",
+      "label": "標準",
+      "available": false,
+      "reason": "backtest_artifact_pending"
+    },
+    {
+      "key": "conservative",
+      "label": "保守",
+      "available": false,
+      "reason": "backtest_artifact_pending"
+    },
+    {
+      "key": "diversified",
+      "label": "分散",
+      "available": false,
+      "reason": "backtest_artifact_pending"
+    },
+    {
+      "key": "aggressive",
+      "label": "積極",
+      "available": false,
+      "reason": "backtest_artifact_pending"
+    }
+  ],
+  "metrics_by_bet_type": {
+    "exacta": {
+      "n_bets": 320,
+      "n_hits": 7,
+      "hit_rate": 0.021875,
+      "total_bet": 267300,
+      "total_return": 264849,
+      "total_profit": -2451,
+      "roi": 0.9908305274971941
+    },
+    "frame_quinella": {
+      "n_bets": 179,
+      "n_hits": 2,
+      "hit_rate": 0.0111731843575419,
+      "total_bet": 17900,
+      "total_return": 7876,
+      "total_profit": -10024,
+      "roi": 0.44
+    },
+    "show": {
+      "n_bets": 497,
+      "n_hits": 166,
+      "hit_rate": 0.33400402414486924,
+      "total_bet": 627600,
+      "total_return": 546710,
+      "total_profit": -80890,
+      "roi": 0.8711121733588273
+    },
+    "trifecta": {
+      "n_bets": 144,
+      "n_hits": 0,
+      "hit_rate": 0.0,
+      "total_bet": 14400,
+      "total_return": 0,
+      "total_profit": -14400,
+      "roi": 0.0
+    },
+    "trio": {
+      "n_bets": 198,
+      "n_hits": 3,
+      "hit_rate": 0.015151515151515152,
+      "total_bet": 155000,
+      "total_return": 131631,
+      "total_profit": -23369,
+      "roi": 0.8492322580645161
+    },
+    "wide": {
+      "n_bets": 182,
+      "n_hits": 20,
+      "hit_rate": 0.10989010989010989,
+      "total_bet": 91500,
+      "total_return": 43643,
+      "total_profit": -47857,
+      "roi": 0.4769726775956284
+    },
+    "win": {
+      "n_bets": 148,
+      "n_hits": 7,
+      "hit_rate": 0.0472972972972973,
+      "total_bet": 309200,
+      "total_return": 236757,
+      "total_profit": -72443,
+      "roi": 0.7657082794307891
+    }
+  },
+  "rank_by_model": {
+    "available": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "rank": 1,
+        "n_races": 3258,
+        "win_rate": 0.32136279926335176
+      },
+      {
+        "rank": 2,
+        "n_races": 3258,
+        "win_rate": 0.2087170042971148
+      },
+      {
+        "rank": 3,
+        "n_races": 3258,
+        "win_rate": 0.12829957028852057
+      },
+      {
+        "rank": 4,
+        "n_races": 3258,
+        "win_rate": 0.09576427255985268
+      },
+      {
+        "rank": 5,
+        "n_races": 3258,
+        "win_rate": 0.06660527931246163
+      }
+    ]
+  },
+  "baseline_comparison": {
+    "available": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "key": "model_rank1",
+        "label": "モデル1位",
+        "win_rate": 0.32136279926335176,
+        "top3_contains_winner_rate": 0.6623695518723143,
+        "n_races": 3258
+      },
+      {
+        "key": "popularity_rank1",
+        "label": "人気1位",
+        "win_rate": 0.3139963167587477,
+        "top3_contains_winner_rate": 0.6488643339472069,
+        "n_races": 3258
+      },
+      {
+        "key": "odds_rank1",
+        "label": "オッズ1位(低オッズ)",
+        "win_rate": 0.3139963167587477,
+        "top3_contains_winner_rate": 0.6488643339472069,
+        "n_races": 3258
+      }
+    ]
+  },
+  "pro_summary": {
+    "available": true,
+    "reason": "ok",
+    "roi_verdict": "below_low",
+    "model_verdict": "normal",
+    "drawdown_verdict": "below_low",
+    "overall_verdict": "caution",
+    "recommended_preset_label": "本番運用",
+    "recommendation_comment": "回収またはドローダウンが想定を下回っている。shrink フェーズの遵守を優先する。"
+  },
+  "audit": {
+    "source_progress_path": "artifacts/monitoring/mvp_weekly/progress.json",
+    "portfolio_bets_paths": [
+      "artifacts/monitoring/mvp_weekly/2026w06_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w07_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w08_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w09_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w10_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w14_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w15_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w16_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w17_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w18_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w19_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w20_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w21_portfolio_bets.csv"
+    ],
+    "predictions_paths": [
+      "artifacts/monitoring/mvp_weekly/2025w23_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w24_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w25_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w26_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w27_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w28_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w29_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w30_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w31_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w32_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w33_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w34_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w35_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w36_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w37_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w38_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w39_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w40_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w41_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w42_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w43_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w44_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w45_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w46_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w47_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w48_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w49_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w50_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w51_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2025w52_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w01_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w02_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w02-fast-r3_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w03_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w03-fast-r3_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w04_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w04-fast-r3_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w05_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w05-fast-r3_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w06_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w06-fast-r3_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w07_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w07-fast-r3_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w08_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w08-fast-r3_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w09_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w09-fast-r3_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w10_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w10-fast-r3_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w11-fast-r3_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w14_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w15_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w16_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w17_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w18_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w19_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w20_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w21_predictions_meta_week.csv"
+    ],
+    "n_portfolio_files_loaded": 13,
+    "n_predictions_files_loaded": 57
+  }
+}

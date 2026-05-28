@@ -598,7 +598,7 @@ Stage 3b 残タスク完了確認と §10 #19–#21 の着手判定を **1 セ�
 
 ### 4.24 v2.7 doctrine 同期完了項目（Vol.III §01 / §07 / 付録 III-A / Vol.V 用語集）
 
-レポート [`work/tmp/keiba_report_vol3.html`](../tmp/keiba_report_vol3.html) Part III と Doctrine Vol.III の差分を解消する整合化改訂（Plan v2.7・2026-05-28）。doctrine 側のみ実装に追従させる整合化であり、実装側コード変更はない。**Vol.II §02 SCHOOL III の `三連単・WIN5・三連複` 言及・Vol.V §03 構造変化リストの `WIN5 等` 言及はそのまま維持**（合議方針）。レポート §09「分散プリセットの券種階層」は本期取り込み対象外（必要ならば次クォーター合議で追加）。
+レポート [`work/materials/vanguard_doctrine_vol3_means.html`](../materials/vanguard_doctrine_vol3_means.html) Part III と Doctrine Vol.III の差分を解消する整合化改訂（Plan v2.7・2026-05-28）。doctrine 側のみ実装に追従させる整合化であり、実装側コード変更はない。**Vol.II §02 SCHOOL III の `三連単・WIN5・三連複` 言及・Vol.V §03 構造変化リストの `WIN5 等` 言及はそのまま維持**（合議方針）。レポート §09「分散プリセットの券種階層」は本期取り込み対象外（必要ならば次クォーター合議で追加）。
 
 - [x] **Vol.III §01 八券種役割表のワイド組み込み** — 順序を `単勝・複勝・枠連・馬連・ワイド・馬単・三連複・三連単` に統一・新規ワイドカード（`bet-card honmei` / v 番）を馬連直後に挿入・「三連複（ワイド含む文脈）」表記を「三連複」に整理（[`vanguard_doctrine_vol3_means.html`](../materials/vanguard_doctrine_vol3_means.html) §01）
 - [x] **Vol.III §01 WIN5 を補遺へ分離** — §01 末尾「補遺：特別運用券種」callout として位置づけ（通常 8 券種に含めない・現行実装も WIN5 非対応を明示）
@@ -739,7 +739,8 @@ Stage 3b 残タスク完了確認と §10 #19–#21 の着手判定を **1 セ�
 - [x] **P17 Stage 4 リリース**: `webui-guide.md` v3.0 Stable 格上げ（旧 §3.4 / Operator UX 節を v3.0 に統合済みで吸収）— [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md)（2026-05-27）
 - [x] **`webui-guide.md` 注記**: 既存 UI 凍結・`single_race_opt` 廃止予告 — §1.1（2026-05-25 追記）
 - [x] **採用経路の必須表示**（予測種別・fallback・分前・`realtime_ml_diagnostics`）— §3.2.1（2026-05-26）
-- [x] **Dev UI 設計起票** — §9.11 Draft（2026-05-28。vessel 非該当・PRO read-only・黒ヘッダー/フッター・モバイル不可）
+- [x] **Dev UI 設計起票** — §9.11 Implemented（Dev-0〜Dev-4）
+- [x] **性能ダッシュボード設計起票** — §9.12 Draft + [`performance-dashboard-design.md`](../../docs/spec/performance-dashboard-design.md)（2026-05-28）
 
 ### 5.14 `frontend/` 配下
 
@@ -788,9 +789,14 @@ Stage 3b 残タスク完了確認と §10 #19–#21 の着手判定を **1 セ�
 - [x] **P17 Stage 4 follow-up: レガシー内リンク修正** — `race-list` / `legacy/race` / 旧 URL 301（`1c2b721`）— [運用方針 §3](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md#3-フォローアップ-レガシー内リンクが-pro-に飛ぶ問題1c2b721)
 - [x] **P17 本番運用方針（選択肢 A）確定** — 日常 `/pro`・`/play`、レガシーは参照用、UI 削除は Stage 5 後 — [運用方針](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)（2026-05-27）
 - [ ] **P17 レガシー UI コード削除** — Stage 5 観察・ログ確認後に別 PR（即時削除しない）
-- [ ] **Dev UI（§9.11）Dev-0**: `VANGUARD_DEV_UI_ENABLED` + middleware + `DevLayoutShell` + env off 時 404 — [§9.11](../../docs/spec/webui-guide.md#911-dev-ui--閲覧専用デバッグ-uidraft未実装)
-- [ ] **Dev UI Dev-1**: `/dev/pro/race/[id]` — 共有 PRO 1 レース + `readOnly` + 内部数値パネル（API `session_mode=pro` 固定）
-- [ ] **Dev UI Dev-2〜3**: `/dev/pro` ダッシュボード・races・settings preview・predictions・doctrine（mutation UI なし）
+- [x] **Dev UI（§9.11）Dev-0**: `VANGUARD_DEV_UI_ENABLED` + middleware + `DevLayoutShell` + env off 時 404 — [§9.11](../../docs/spec/webui-guide.md#911-dev-ui--閲覧専用デバッグ-ui)
+- [x] **Dev UI Dev-1**: `/dev/pro/race/[id]` — 共有 PRO 1 レース + `readOnly` + 内部数値パネル（API `session_mode=pro` 固定）
+- [x] **Dev UI Dev-2〜3**: `/dev/pro` ダッシュボード・races・settings preview・predictions・doctrine（mutation UI なし）
+- [x] **Dev UI Dev-4**: API `dev_debug` フィールド（`VANGUARD_DEV_UI_ENABLED` + `X-Vanguard-Dev-Debug: 1` ゲート）
+- [x] **性能ダッシュボード Perf-0**: 設計正本 [`performance-dashboard-design.md`](../../docs/spec/performance-dashboard-design.md) + [`webui-guide.md` §9.12](../../docs/spec/webui-guide.md#912-性能ダッシュボードperformance-dashboard)（2026-05-28）
+- [x] **性能ダッシュボード Perf-1**: Dev `/dev/pro/performance` — 券種別 KPI・ローリング 8 週・週次 traceability（既存 weekly API）
+- [x] **性能ダッシュボード Perf-2**: `performance_dashboard.json` 生成 + `GET /api/monitoring/performance` + Dev タブ UI（設計正本 §15.1 MVP）
+- [x] **性能ダッシュボード Perf-3**: Pro ホーム要約カード（verdict・推奨判定のみ・§9.3 準拠）
 
 ### 5.15 `docs/spec/methodology-and-metrics.md`（DD 4 視点）
 

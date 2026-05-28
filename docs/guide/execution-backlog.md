@@ -384,17 +384,23 @@ DB 待ち以外で着手可能だった follow-up を消化した。
 
 ### Dev UI follow-up キュー（2026-05-28 起票・未着手）
 
-正本: [`webui-guide.md` §9.11](../spec/webui-guide.md#911-dev-ui--閲覧専用デバッグ-uidraft未実装)。**vessel ではない** PRO 閲覧専用 UI。ライト本文 + 黒ヘッダー/フッター。`VANGUARD_DEV_UI_ENABLED=1` 時のみ `/dev/*` 到達可。モバイル不可。`/pro` から導線なし。
+正本: [`webui-guide.md` §9.11](../spec/webui-guide.md#911-dev-ui--閲覧専用デバッグ-ui) · 性能ダッシュボードは [`§9.12`](../spec/webui-guide.md#912-性能ダッシュボードperformance-dashboard) / [`performance-dashboard-design.md`](../spec/performance-dashboard-design.md)。**vessel ではない** PRO 閲覧専用 UI。ライト本文 + 黒ヘッダー/フッター。`VANGUARD_DEV_UI_ENABLED=1` 時のみ `/dev/*` 到達可。モバイル不可。`/pro` から導線なし。
 
-| 段階  | 内容                                             | 状態 |
-| ----- | ------------------------------------------------ | ---- |
-| Dev-0 | env + middleware + `DevLayoutShell`              | ⏳   |
-| Dev-1 | `/dev/pro/race/[id]` + 内部数値パネル + readOnly | ⏳   |
-| Dev-2 | `/dev/pro` + `/dev/pro/races`                    | ⏳   |
-| Dev-3 | settings preview / predictions / doctrine        | ⏳   |
-| Dev-4 | API debug フィールド（任意・サーバー側ゲート）   | ⏳   |
+| 段階   | 内容                                                                             | 状態 |
+| ------ | -------------------------------------------------------------------------------- | ---- |
+| Dev-0  | env + middleware + `DevLayoutShell`                                              | ✅   |
+| Dev-1  | `/dev/pro/race/[id]` + 内部数値パネル + readOnly                                 | ✅   |
+| Dev-2  | `/dev/pro` + `/dev/pro/races`                                                    | ✅   |
+| Dev-3  | settings preview / predictions / doctrine                                        | ✅   |
+| Dev-4  | API debug フィールド（任意・サーバー側ゲート）                                   | ✅   |
+| Perf-0 | 性能ダッシュボード設計正本（`performance-dashboard-design.md` + §9.12）          | ✅   |
+| Perf-1 | Dev `/dev/pro/performance` — 券種別・ローリング・traceability（既存 weekly API） | ✅   |
+| Perf-2 | `performance_dashboard.json` + Dev タブ UI（MVP）                                | ✅   |
+| Perf-3 | Pro ホーム要約カード（verdict のみ）                                             | ✅   |
 
-着手目安: P17 Stage 5 観察中〜 legacy 削除前後（[checklist §5.14](../../work/plan/doctrine-integration-checklist.md)）。
+正本: [`performance-dashboard-design.md`](../spec/performance-dashboard-design.md) · [`webui-guide.md` §9.12](../spec/webui-guide.md#912-性能ダッシュボードperformance-dashboard)
+
+着手目安: Perf-1 は Dev UI 完了後いつでも。Perf-2 以降は集計パイプライン起票後（[checklist §5.14](../../work/plan/doctrine-integration-checklist.md)）。
 
 ### 週次コマンド（プレースホルダ `YYYYwWW`）
 

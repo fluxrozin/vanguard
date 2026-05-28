@@ -1039,6 +1039,8 @@ export interface components {
        * @description entry_marks の導出根拠。新規予測は pre_budget_ev_win。旧スナップショットは budget_tickets または null
        */
       mark_basis?: ("pre_budget_ev_win" | "budget_tickets") | null;
+      /** @description Dev UI 有効時のみ付与する内部数値 (§9.11.8 Dev-4)。通常クライアントには null */
+      dev_debug?: components["schemas"]["PredictionDevDebug"] | null;
     };
     /**
      * PlayRaceDecision
@@ -1120,6 +1122,27 @@ export interface components {
       initial_budget_jpy: number;
     };
     /**
+     * PortfolioBudgetDevDebug
+     * @description GET /api/portfolio/budget の Dev 向け追加内訳.
+     */
+    PortfolioBudgetDevDebug: {
+      /** Budget Profile Raw */
+      budget_profile_raw?: {
+        [key: string]: unknown;
+      };
+      /** Runtime Override Raw */
+      runtime_override_raw?: {
+        [key: string]: unknown;
+      };
+      /**
+       * Portfolio Params Snapshot
+       * @description PortfolioParams の主要フィールドスナップショット
+       */
+      portfolio_params_snapshot?: {
+        [key: string]: unknown;
+      };
+    };
+    /**
      * PortfolioBudgetSnapshot
      * @description PRO 設定 UI 向けの有効予算スナップショット (budget_profile + runtime override).
      */
@@ -1178,6 +1201,8 @@ export interface components {
       pro_race_tactic_budget_caps?: {
         [key: string]: number;
       };
+      /** @description Dev UI 有効時のみ付与する内部数値 (§9.11.8 Dev-4)。通常クライアントには null */
+      dev_debug?: components["schemas"]["PortfolioBudgetDevDebug"] | null;
     };
     /**
      * PortfolioMutationCommitRequest
@@ -1363,6 +1388,53 @@ export interface components {
       play_race_stance?: ("normal" | "all_in") | null;
       /** Idempotency Key */
       idempotency_key?: string | null;
+    };
+    /**
+     * PredictionDevDebug
+     * @description 予測 GET レスポンスに付与する Dev 専用内部数値.
+     */
+    PredictionDevDebug: {
+      /**
+       * Decision Score Threshold
+       * @description PortfolioParams.decision_score_threshold (本番設定)
+       */
+      decision_score_threshold: number;
+      /**
+       * Ev Threshold Raw By Bet Type
+       * @description PortfolioParams.ev_threshold_* (生 EV 閾値)
+       */
+      ev_threshold_raw_by_bet_type?: {
+        [key: string]: number;
+      };
+      /**
+       * Ev Threshold Eri By Bet Type
+       * @description 券種別 ERI 閾値 (= raw + 1.0)
+       */
+      ev_threshold_eri_by_bet_type?: {
+        [key: string]: number;
+      };
+      /** Staking Mode */
+      staking_mode?: string | null;
+      /** Kelly Fraction */
+      kelly_fraction?: number | null;
+      /**
+       * Bet Size Scale Effective
+       * @description runtime override の temporary bet_size_scale 等
+       */
+      bet_size_scale_effective?: number | null;
+      /**
+       * Gate Reason Tokens
+       * @description NO_BET 時に推定した Portfolio 内部ゲートトークン
+       */
+      gate_reason_tokens?: string[];
+      /** Portfolio Config Path */
+      portfolio_config_path?: string | null;
+      /** Runtime Override Path */
+      runtime_override_path?: string | null;
+      /** Ticket Debug */
+      ticket_debug?: components["schemas"]["PredictionTicketDevDebug"][];
+      /** Reference Ticket Debug */
+      reference_ticket_debug?: components["schemas"]["PredictionTicketDevDebug"][];
     };
     /**
      * PredictionEvaluationResponse
@@ -1754,6 +1826,33 @@ export interface components {
        * @default
        */
       reason: string;
+    };
+    /**
+     * PredictionTicketDevDebug
+     * @description 券種別 EV / 推奨額の Dev 向け内訳.
+     */
+    PredictionTicketDevDebug: {
+      /** Bet Type */
+      bet_type: string;
+      /** Horse Number */
+      horse_number: number;
+      /** Horse Number 2 */
+      horse_number_2?: number | null;
+      /** Horse Number 3 */
+      horse_number_3?: number | null;
+      /** Confidence */
+      confidence: number;
+      /** Expected Return Index */
+      expected_return_index: number;
+      /** Recommended Bet Unit */
+      recommended_bet_unit: number;
+      /**
+       * Ev Threshold Eri
+       * @description 当該券種の ERI 閾値 (params.ev_threshold_* + 1.0)
+       */
+      ev_threshold_eri?: number | null;
+      /** Meets Ev Threshold */
+      meets_ev_threshold?: boolean | null;
     };
     /**
      * ProAdoptedPredictionResponse

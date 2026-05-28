@@ -95,3 +95,29 @@ def test_get_weekly_latest_returns_week_json(tmp_path: Path, mocker: MockerFixtu
     data = res.json()
     assert data["week_label"] == "2026w11"
     assert data["operation_recommendation"]["action"] == "stop"
+
+
+def test_get_performance_dashboard_returns_json(tmp_path: Path, mocker: MockerFixture) -> None:
+    """GET /api/monitoring/performance が performance_dashboard.json を返す."""
+    mvp_weekly = tmp_path / "mvp_weekly"
+    mvp_weekly.mkdir(parents=True)
+    dashboard_path = tmp_path / "performance_dashboard.json"
+    dashboard_path.write_text(
+        json.dumps(
+            {
+                "generated_at": "2026-05-28T00:00:00+00:00",
+                "data_kind": "forward_ops",
+                "presets": [],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    mocker.patch.object(monitoring, "_MVP_WEEKLY_BASE", mvp_weekly)
+    client = TestClient(app)
+    res = client.get("/api/monitoring/performance")
+
+    assert res.status_code == 200
+    data = res.json()
+    assert data["data_kind"] == "forward_ops"

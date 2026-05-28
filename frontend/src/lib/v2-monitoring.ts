@@ -11,7 +11,23 @@ export type HitRateContextSnapshot = {
   tacticBaselineKey: string | null;
   psychologicalFloorBreached: boolean;
   available: boolean;
+  current: number | null;
+  expectedRangeLow: number | null;
+  expectedRangeHigh: number | null;
+  backtestMean: number | null;
+  psychologicalFloor: number | null;
 };
+
+function toNumber(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
+  if (typeof value === "string") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
 
 function isStringArray(value: unknown): value is string[] {
   return (
@@ -30,6 +46,11 @@ function parseHitRateContextRecord(
       tacticBaselineKey: null,
       psychologicalFloorBreached: false,
       available: false,
+      current: null,
+      expectedRangeLow: null,
+      expectedRangeHigh: null,
+      backtestMean: null,
+      psychologicalFloor: null,
     };
   }
   const ctxRecord = ctx as Record<string, unknown>;
@@ -39,12 +60,21 @@ function parseHitRateContextRecord(
     typeof ctxRecord.tactic_baseline_key === "string"
       ? ctxRecord.tactic_baseline_key
       : null;
+  const expectedRange =
+    ctxRecord.expected_range && typeof ctxRecord.expected_range === "object"
+      ? (ctxRecord.expected_range as Record<string, unknown>)
+      : null;
   return {
     verdict,
     verdictLabel: resolveHitRateVerdictLabel(verdict),
     tacticBaselineKey,
     psychologicalFloorBreached: ctxRecord.psychological_floor_breached === true,
     available: true,
+    current: toNumber(ctxRecord.current),
+    expectedRangeLow: expectedRange ? toNumber(expectedRange.low) : null,
+    expectedRangeHigh: expectedRange ? toNumber(expectedRange.high) : null,
+    backtestMean: toNumber(ctxRecord.backtest_mean),
+    psychologicalFloor: toNumber(ctxRecord.psychological_floor),
   };
 }
 
@@ -81,6 +111,11 @@ export function parseHitRateContextFromLatest(
       tacticBaselineKey: null,
       psychologicalFloorBreached: false,
       available: false,
+      current: null,
+      expectedRangeLow: null,
+      expectedRangeHigh: null,
+      backtestMean: null,
+      psychologicalFloor: null,
     };
   }
   const alignment = latest.doctrine_alignment;
@@ -91,6 +126,11 @@ export function parseHitRateContextFromLatest(
       tacticBaselineKey: null,
       psychologicalFloorBreached: false,
       available: false,
+      current: null,
+      expectedRangeLow: null,
+      expectedRangeHigh: null,
+      backtestMean: null,
+      psychologicalFloor: null,
     };
   }
   return parseHitRateContextRecord(alignment as Record<string, unknown>);

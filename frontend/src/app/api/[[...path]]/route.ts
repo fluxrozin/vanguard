@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { DEV_DEBUG_HEADER } from "@/lib/api-client";
+
 const BACKEND_BASE =
   process.env.INTERNAL_API_BASE ?? "http://127.0.0.1:8000/api";
 
@@ -25,13 +27,19 @@ async function forwardRequest(
   const body = hasJsonBody ? await request.text() : undefined;
 
   try {
+    const forwardHeaders: Record<string, string> = {
+      accept: "application/json",
+      ...(hasJsonBody ? { "content-type": "application/json" } : {}),
+    };
+    const devDebug = request.headers.get(DEV_DEBUG_HEADER);
+    if (devDebug) {
+      forwardHeaders[DEV_DEBUG_HEADER] = devDebug;
+    }
+
     const upstream = await fetch(targetUrl, {
       method,
       cache: "no-store",
-      headers: {
-        accept: "application/json",
-        ...(hasJsonBody ? { "content-type": "application/json" } : {}),
-      },
+      headers: forwardHeaders,
       body,
     });
 

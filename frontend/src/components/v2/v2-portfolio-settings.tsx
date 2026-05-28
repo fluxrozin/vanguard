@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { DevInternalMetricsPanel } from "@/components/v2/dev-internal-metrics-panel";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -234,7 +235,9 @@ function SettingsSection({
   );
 }
 
-export function V2PortfolioSettings() {
+export function V2PortfolioSettings({
+  readOnly = false,
+}: { readOnly?: boolean } = {}) {
   const [budget, setBudget] = useState<PortfolioBudgetSnapshot | null>(null);
   const [budgetRefreshToken, setBudgetRefreshToken] = useState(0);
   const [budgetLoadedToken, setBudgetLoadedToken] = useState(-1);
@@ -344,6 +347,53 @@ export function V2PortfolioSettings() {
         setCommitLoading(false);
       });
   }, [preview]);
+
+  if (readOnly) {
+    return (
+      <div className="mx-auto max-w-2xl min-w-0 space-y-6 px-4 md:px-0">
+        <h1 className="text-2xl font-bold tracking-tight">設定（閲覧のみ）</h1>
+        <Card variant="edge">
+          <CardHeader>
+            <CardTitle className="text-base">有効予算</CardTitle>
+            <CardDescription>
+              GET /api/portfolio/budget のスナップショット。mutation は不可。
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            {budgetLoading ? (
+              <p className="text-muted-foreground">設定を読み込み中…</p>
+            ) : budget ? (
+              <>
+                <p>
+                  1 レース上限: {formatYenPlain(budget.max_bet_per_race_jpy)}
+                </p>
+                <p>1 日上限: {formatYenPlain(budget.max_bet_per_day_jpy)}</p>
+                <p>総資金: {formatYenPlain(budget.kelly_bankroll_jpy)}</p>
+                <p>
+                  Kelly 分数:{" "}
+                  {budget.kelly_fraction != null
+                    ? String(budget.kelly_fraction)
+                    : "—"}
+                </p>
+                <p>
+                  staking_mode: {budget.staking_mode ?? "—"}
+                  {budget.has_runtime_override
+                    ? "（runtime override 適用中）"
+                    : ""}
+                </p>
+                {budget.temporary_bet_size_scale != null ? (
+                  <p>一時 bet_size_scale: {budget.temporary_bet_size_scale}</p>
+                ) : null}
+              </>
+            ) : (
+              <p className="text-destructive">{error ?? "取得に失敗した"}</p>
+            )}
+          </CardContent>
+        </Card>
+        <DevInternalMetricsPanel portfolioBudget={budget} />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-2xl min-w-0 space-y-6 px-4 md:px-0">

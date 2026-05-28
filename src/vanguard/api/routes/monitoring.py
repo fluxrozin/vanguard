@@ -184,6 +184,17 @@ def get_weekly_rolling_history() -> dict[str, Any]:
     }
 
 
+@router.get("/performance")
+def get_performance_dashboard() -> dict[str, Any]:
+    """性能ダッシュボード用の集約 JSON を返す.
+
+    データ源: artifacts/monitoring/performance_dashboard.json
+    (`uv run task analysis:build-performance-dashboard` で生成)
+    """
+    dashboard_path = _MVP_WEEKLY_BASE.parent / "performance_dashboard.json"
+    return _load_json(dashboard_path)
+
+
 @router.get("/weekly/latest")
 def get_weekly_latest() -> dict[str, Any]:
     """最新週の週次サマリ({week_label}.json)を返す.

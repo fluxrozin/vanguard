@@ -20,7 +20,7 @@
 - `docs/guide/operations-guide.md`
 - `docs/guide/strategy-and-roadmap.md`
 
-### 2.2 spec（7 本）
+### 2.2 spec（8 本）
 
 - `docs/spec/system-design.md`
 - `docs/spec/api-and-data-contract.md`
@@ -30,6 +30,7 @@
 - `docs/spec/layer1-decision-layer-spec.md`（Layer1 / Decision 分離仕様）
 - `docs/spec/future-work-track.md`（中長期タスク分解・P4 正本。§8.6 に異種スタック診断ガイドを統合）
 - `docs/spec/webui-guide.md`
+- `docs/spec/performance-dashboard-design.md`（性能ダッシュボード詳細設計・Draft）
 
 ### 2.3 history（2 本）
 

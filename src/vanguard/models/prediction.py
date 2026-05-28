@@ -6,6 +6,7 @@ from typing import Literal, Self, cast
 
 from pydantic import BaseModel, Field, model_validator
 
+from vanguard.models.dev_debug import PredictionDevDebug
 from vanguard.models.session import PlayRaceDecisionStatus, PlayRaceStance, SessionMode
 
 BetType = Literal["win", "show", "wide", "frame_quinella", "quinella", "exacta", "trio", "trifecta"]
@@ -688,6 +689,10 @@ class LatestPredictionResponse(BaseModel):
         description=(
             "entry_marks の導出根拠。新規予測は pre_budget_ev_win。旧スナップショットは budget_tickets または null"
         ),
+    )
+    dev_debug: PredictionDevDebug | None = Field(
+        default=None,
+        description="Dev UI 有効時のみ付与する内部数値 (§9.11.8 Dev-4)。通常クライアントには null",
     )
 
     @model_validator(mode="before")

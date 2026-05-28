@@ -39,24 +39,29 @@ function buildRaceDetailHref(
   date: string,
   courseCd: string,
   pv: string | null,
+  raceDetailBasePath: string,
 ): string {
   const params = new URLSearchParams({ date, course: courseCd });
   if (pv) {
     params.set("pv", pv);
   }
-  return `/pro/race/${raceId}?${params.toString()}`;
+  return `${raceDetailBasePath}/${raceId}?${params.toString()}`;
 }
 
 interface V2ProPredictionsRaceHistoryProps {
   raceId: string;
   dateStr: string;
   courseCd: string;
+  readOnly?: boolean;
+  raceDetailBasePath: string;
 }
 
 function V2ProPredictionsRaceHistory({
   raceId,
   dateStr,
   courseCd,
+  readOnly = false,
+  raceDetailBasePath,
 }: V2ProPredictionsRaceHistoryProps) {
   const searchParams = useSearchParams();
   const predictionVersionFromUrl = searchParams.get("pv");
@@ -124,6 +129,7 @@ function V2ProPredictionsRaceHistory({
     dateStr,
     courseCd,
     predictionVersionFromUrl,
+    raceDetailBasePath,
   );
 
   return (
@@ -153,15 +159,15 @@ function V2ProPredictionsRaceHistory({
           items={predictionSnapshots}
           selectedVersion={predictionVersionFromUrl}
           onSelect={handleSelectPredictionVersion}
-          deleting={snapshotsDeleting}
-          deleteError={snapshotsDeleteError}
-          onDeleteSelected={deleteSelectedSnapshot}
-          onDeleteAll={deleteAllSnapshots}
+          deleting={readOnly ? false : snapshotsDeleting}
+          deleteError={readOnly ? null : snapshotsDeleteError}
+          onDeleteSelected={readOnly ? undefined : deleteSelectedSnapshot}
+          onDeleteAll={readOnly ? undefined : deleteAllSnapshots}
           defaultVersion={defaultSnapshotVersion}
-          enableAdopt
-          onAdopt={adoptPredictionVersion}
-          adopting={adoptingPrediction}
-          adoptError={adoptPredictionError}
+          enableAdopt={!readOnly}
+          onAdopt={readOnly ? undefined : adoptPredictionVersion}
+          adopting={readOnly ? false : adoptingPrediction}
+          adoptError={readOnly ? null : adoptPredictionError}
         />
       )}
       {snapshotsLoading && (
@@ -173,7 +179,10 @@ function V2ProPredictionsRaceHistory({
   );
 }
 
-function V2ProPredictionsPageContent() {
+function V2ProPredictionsPageContent({
+  readOnly = false,
+  raceDetailBasePath = "/pro/race",
+}: V2ProPredictionsPageProps) {
   const searchParams = useSearchParams();
   const [date, setDate] = useState<Date>(() =>
     parseInitialDateFromParams(searchParams),
@@ -474,6 +483,8 @@ function V2ProPredictionsPageContent() {
           raceId={effectiveRaceId}
           dateStr={dateStr}
           courseCd={activeCourseCd}
+          readOnly={readOnly}
+          raceDetailBasePath={raceDetailBasePath}
         />
       ) : (
         <p className="text-muted-foreground px-4 text-sm md:px-0">
@@ -493,10 +504,21 @@ function V2ProPredictionsPageSkeleton() {
   );
 }
 
-export function V2ProPredictionsPage() {
+export interface V2ProPredictionsPageProps {
+  readOnly?: boolean;
+  raceDetailBasePath?: string;
+}
+
+export function V2ProPredictionsPage({
+  readOnly = false,
+  raceDetailBasePath = "/pro/race",
+}: V2ProPredictionsPageProps = {}) {
   return (
     <Suspense fallback={<V2ProPredictionsPageSkeleton />}>
-      <V2ProPredictionsPageContent />
+      <V2ProPredictionsPageContent
+        readOnly={readOnly}
+        raceDetailBasePath={raceDetailBasePath}
+      />
     </Suspense>
   );
 }

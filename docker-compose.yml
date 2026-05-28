@@ -34,6 +34,7 @@ services:
       - VANGUARD_PORTFOLIO_MUTATION_PREVIEW_DIR=/app/var/portfolio_mutation_previews
       # PRO 本番: リアルタイム ML 優先（operations-guide.md §5.0.0.1）
       - VANGUARD_UI_PREDICTION_MODE=realtime_first
+      - VANGUARD_DEV_UI_ENABLED=${VANGUARD_DEV_UI_ENABLED:-0}
       # structlog / uvicorn のログ行時刻を JST に揃える（Vector の ./logs/*.log は message のみ出力）
       - TZ=Asia/Tokyo
     volumes:
@@ -51,6 +52,7 @@ services:
     environment:
       - INTERNAL_API_BASE=http://api:8000/api
       - NEXT_PUBLIC_API_URL=https://keiba-lab.com/api
+      - VANGUARD_DEV_UI_ENABLED=${VANGUARD_DEV_UI_ENABLED:-0}
       - TZ=Asia/Tokyo
     depends_on:
       - api

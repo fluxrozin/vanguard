@@ -2519,6 +2519,17 @@
             ],
             "title": "Mark Basis",
             "description": "entry_marks の導出根拠。新規予測は pre_budget_ev_win。旧スナップショットは budget_tickets または null"
+          },
+          "dev_debug": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PredictionDevDebug"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Dev UI 有効時のみ付与する内部数値 (§9.11.8 Dev-4)。通常クライアントには null"
           }
         },
         "type": "object",
@@ -2666,6 +2677,29 @@
         "title": "PlaySessionStartRequest",
         "description": "PLAY セッション開始リクエスト."
       },
+      "PortfolioBudgetDevDebug": {
+        "properties": {
+          "budget_profile_raw": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Budget Profile Raw"
+          },
+          "runtime_override_raw": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Runtime Override Raw"
+          },
+          "portfolio_params_snapshot": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Portfolio Params Snapshot",
+            "description": "PortfolioParams の主要フィールドスナップショット"
+          }
+        },
+        "type": "object",
+        "title": "PortfolioBudgetDevDebug",
+        "description": "GET /api/portfolio/budget の Dev 向け追加内訳."
+      },
       "PortfolioBudgetSnapshot": {
         "properties": {
           "kelly_bankroll_jpy": {
@@ -2762,6 +2796,17 @@
             "type": "object",
             "title": "Pro Race Tactic Budget Caps",
             "description": "v2 PRO 戦術ごとの 1 レース予算上限 (standard / conservative / diversify / aggressive)"
+          },
+          "dev_debug": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PortfolioBudgetDevDebug"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Dev UI 有効時のみ付与する内部数値 (§9.11.8 Dev-4)。通常クライアントには null"
           }
         },
         "type": "object",
@@ -3180,6 +3225,115 @@
         "type": "object",
         "title": "PredictRaceRequest",
         "description": "予測ジョブ起動リクエスト."
+      },
+      "PredictionDevDebug": {
+        "properties": {
+          "decision_score_threshold": {
+            "type": "number",
+            "title": "Decision Score Threshold",
+            "description": "PortfolioParams.decision_score_threshold (本番設定)"
+          },
+          "ev_threshold_raw_by_bet_type": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Ev Threshold Raw By Bet Type",
+            "description": "PortfolioParams.ev_threshold_* (生 EV 閾値)"
+          },
+          "ev_threshold_eri_by_bet_type": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Ev Threshold Eri By Bet Type",
+            "description": "券種別 ERI 閾値 (= raw + 1.0)"
+          },
+          "staking_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staking Mode"
+          },
+          "kelly_fraction": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kelly Fraction"
+          },
+          "bet_size_scale_effective": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bet Size Scale Effective",
+            "description": "runtime override の temporary bet_size_scale 等"
+          },
+          "gate_reason_tokens": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Gate Reason Tokens",
+            "description": "NO_BET 時に推定した Portfolio 内部ゲートトークン"
+          },
+          "portfolio_config_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portfolio Config Path"
+          },
+          "runtime_override_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Override Path"
+          },
+          "ticket_debug": {
+            "items": {
+              "$ref": "#/components/schemas/PredictionTicketDevDebug"
+            },
+            "type": "array",
+            "title": "Ticket Debug"
+          },
+          "reference_ticket_debug": {
+            "items": {
+              "$ref": "#/components/schemas/PredictionTicketDevDebug"
+            },
+            "type": "array",
+            "title": "Reference Ticket Debug"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision_score_threshold"
+        ],
+        "title": "PredictionDevDebug",
+        "description": "予測 GET レスポンスに付与する Dev 専用内部数値."
       },
       "PredictionEvaluationResponse": {
         "properties": {
@@ -4066,6 +4220,85 @@
         ],
         "title": "PredictionTicket",
         "description": "購入候補チケット."
+      },
+      "PredictionTicketDevDebug": {
+        "properties": {
+          "bet_type": {
+            "type": "string",
+            "title": "Bet Type"
+          },
+          "horse_number": {
+            "type": "integer",
+            "title": "Horse Number"
+          },
+          "horse_number_2": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horse Number 2"
+          },
+          "horse_number_3": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horse Number 3"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "expected_return_index": {
+            "type": "number",
+            "title": "Expected Return Index"
+          },
+          "recommended_bet_unit": {
+            "type": "integer",
+            "title": "Recommended Bet Unit"
+          },
+          "ev_threshold_eri": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ev Threshold Eri",
+            "description": "当該券種の ERI 閾値 (params.ev_threshold_* + 1.0)"
+          },
+          "meets_ev_threshold": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meets Ev Threshold"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bet_type",
+          "horse_number",
+          "confidence",
+          "expected_return_index",
+          "recommended_bet_unit"
+        ],
+        "title": "PredictionTicketDevDebug",
+        "description": "券種別 EV / 推奨額の Dev 向け内訳."
       },
       "ProAdoptedPredictionResponse": {
         "properties": {

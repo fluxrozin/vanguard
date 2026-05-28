@@ -177,6 +177,11 @@ class ApiSettings(BaseSettings):
             "空文字にすると artifacts/meta_model 全体を探索する旧挙動に戻す。"
         ),
     )
+    dev_ui_enabled: bool = Field(
+        default=False,
+        alias="VANGUARD_DEV_UI_ENABLED",
+        description="1 のとき Dev UI 向け debug フィールド付与 API ゲートを有効化する (§9.11.4)。",
+    )
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
 

@@ -76,7 +76,9 @@ P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で
 
 **2026-05-28 追記**: §9.8.9 — **WIN5 バッジは非採用**（netkeiba 参考の馬券種バッジは仕様に含めない）。**`/pro/races` 一覧はテーブル + edge-to-edge の現行 `V2RaceList` を正**とし、PC 2 列カードグリッドは採用しない。§9.8.9.6。
 
-**2026-05-28 追記**: **Dev UI**（§9.11）— `/dev` 配下の閲覧専用デバッグ UI の設計方針を起票（**未実装**）。vessel ではなく PRO データの read-only ビュー。ライト配色 + 黒ヘッダー/フッター。モバイル不可。
+**2026-05-28 追記**: **Dev UI**（§9.11）— `/dev` 配下の閲覧専用デバッグ UI を実装（Dev-0〜Dev-4 完了）。vessel ではなく PRO データの read-only ビュー。
+
+**2026-05-28 追記**: **性能ダッシュボード**（§9.12）— 設計正本を [`performance-dashboard-design.md`](performance-dashboard-design.md) に起票。UI 実装は未着手。
 
 ## 2. 画面構成
 
@@ -535,7 +537,8 @@ Plan 正本: [`doctrine-integration-plan.md`](../../work/plan/doctrine-integrati
 | `/legacy/monitoring`   | —      | 旧週次モニタリング                                                     | 同上                                                               |
 | `/legacy/race/[id]`    | —      | 旧 1 レース画面                                                        | **長期運用**のみ推奨。`single_race_opt` は API 410                 |
 | （301）                | —      | `/monitoring` → `/legacy/monitoring`、`/race/:id` → `/legacy/race/:id` | 旧ブックマーク互換（`next.config.ts`）                             |
-| `/dev/pro`             | —      | Dev ダッシュボード（§9.11）                                            | **未実装**。PRO 閲覧専用。`/pro` からの導線なし                    |
+| `/dev/pro`             | —      | Dev ダッシュボード（§9.11）                                            | PRO 閲覧専用。`/pro` からの導線なし                                |
+| `/dev/pro/performance` | —      | Dev 性能ダッシュボード（§9.12 Perf-1）                                 | 週次券種別・ローリング 8 週（Dev フル）                            |
 | `/dev/pro/races`       | —      | Dev レース一覧                                                         | 同上                                                               |
 | `/dev/pro/race/[id]`   | —      | Dev PRO 1 レース（内部数値開示）                                       | 同上                                                               |
 | `/dev/pro/settings`    | —      | Dev 設定（preview GET のみ）                                           | mutation commit 不可                                               |
@@ -1390,9 +1393,9 @@ OpenAPI エクスポート・`types:generate:api` は API 実装と同一バッ�
 
 実装 evidence: [`doctrine_integration_P17_stage3b_frontend_20260526.md`](../analysis/evidence/doctrine_integration_P17_stage3b_frontend_20260526.md) §7。
 
-### 9.11 Dev UI — 閲覧専用デバッグ UI（Draft・未実装）
+### 9.11 Dev UI — 閲覧専用デバッグ UI
 
-Status: **Draft**（2026-05-28 設計起票。**実装は未着手**）。
+Status: **Implemented**（Dev-0〜Dev-4 完了）。
 
 #### 9.11.1 目的と位置づけ
 
@@ -1416,11 +1419,11 @@ Dev UI は **ダークモードではない**。§9.8.7 の **ライト配色固
 
 PRO/PLAY と同様、**ヘッダー帯・フッター帯のみ** vessel 色でモード差を表す。
 
-| 部位              | Dev UI 規範                                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------ |
-| ヘッダー/フッター | **黒**（例: `#171717` / Tailwind `neutral-900`）+ **白文字**。常時 **「DEV — 内部数値表示中」** ラベルを帯内に表示 |
-| 本文              | `bg-background` 等、既存 v3 ライトトークン（§9.8.8）を流用                                                         |
-| `.dark` クラス    | **付与しない**。`prefers-color-scheme` 連動も **しない**（§9.8.7 準拠）                                            |
+| 部位              | Dev UI 規範                                                                                                             |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| ヘッダー/フッター | **黒**（例: `#171717` / Tailwind `neutral-900`）+ **白文字**。常時 **「DEVモード（開発者モード）」** ラベルを帯内に表示 |
+| 本文              | `bg-background` 等、既存 v3 ライトトークン（§9.8.8）を流用                                                              |
+| `.dark` クラス    | **付与しない**。`prefers-color-scheme` 連動も **しない**（§9.8.7 準拠）                                                 |
 
 §9.8.8 の PRO=`#1e3a8a` / PLAY=`#f97316` に加え、Dev 帯色は **`#171717`（暫定）** を正本とする。HEX 確定時は §9.8.8.1 に追記する。
 
@@ -1428,14 +1431,15 @@ PRO/PLAY と同様、**ヘッダー帯・フッター帯のみ** vessel 色で�
 
 Dev UI のルートは **`/pro/*` と対称** とし、実装は **PRO ページコンポーネントの共有** を正本とする（コピペによる `/pro` との乖離を禁止）。
 
-| Dev ルート               | 対応する PRO 正本  | 備考                             |
-| ------------------------ | ------------------ | -------------------------------- |
-| `/dev/pro`               | `/pro`             | ダッシュボード + 内部 KPI パネル |
-| `/dev/pro/races`         | `/pro/races`       | レース一覧                       |
-| `/dev/pro/race/[raceId]` | `/pro/race/[id]`   | 1 レース + 内部数値パネル        |
-| `/dev/pro/settings`      | `/pro/settings`    | preview GET のみ（commit 不可）  |
-| `/dev/pro/predictions`   | `/pro/predictions` | 予測履歴                         |
-| `/dev/pro/doctrine`      | `/pro/doctrine`    | doctrine 整合                    |
+| Dev ルート               | 対応する PRO 正本  | 備考                               |
+| ------------------------ | ------------------ | ---------------------------------- |
+| `/dev/pro`               | `/pro`             | ダッシュボード + 内部 KPI パネル   |
+| `/dev/pro/performance`   | （専用）           | 性能ダッシュボード Perf-1（§9.12） |
+| `/dev/pro/races`         | `/pro/races`       | レース一覧                         |
+| `/dev/pro/race/[raceId]` | `/pro/race/[id]`   | 1 レース + 内部数値パネル          |
+| `/dev/pro/settings`      | `/pro/settings`    | preview GET のみ（commit 不可）    |
+| `/dev/pro/predictions`   | `/pro/predictions` | 予測履歴                           |
+| `/dev/pro/doctrine`      | `/pro/doctrine`    | doctrine 整合                      |
 
 **API 契約**:
 
@@ -1452,13 +1456,13 @@ Dev UI のルートは **`/pro/*` と対称** とし、実装は **PRO ページ
 
 #### 9.11.4 アクセス制御
 
-| 制御              | 規範                                                                                                                                    |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 有効化            | 環境変数 **`VANGUARD_DEV_UI_ENABLED=1`**（本番 Docker では **既定 off**）。`0` / 未設定時は `/dev/*` を **404**                         |
-| モバイル          | **アクセス不可**。Next.js **middleware** で User-Agent / viewport 判定に加え、**サーバー側で拒否**（UI のみの `hidden md:` では不十分） |
-| `/pro` からの導線 | ナビ・フッター・sitemap・運用画面から **リンク禁止**（§9.9.1 の内部キー非表示と同趣旨）                                                 |
-| PLAY リダイレクト | `syncProSessionForRoute` 等の PLAY 退避を **`/dev` では適用しない**                                                                     |
-| sessionStorage    | Dev 中は **`declareProSession` / PLAY 宣言を必須としない**（統計 vessel を汚さない。API は pro 固定で足りる）                           |
+| 制御              | 規範                                                                                                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 有効化            | 環境変数 **`VANGUARD_DEV_UI_ENABLED=1`**（**frontend / api** 両コンテナ。本番 Docker では **既定 off**）。`0` / 未設定時は `/dev/*` を **404**、API は `dev_debug` を付与しない |
+| モバイル          | **アクセス不可**。Next.js **middleware** で User-Agent / viewport 判定に加え、**サーバー側で拒否**（UI のみの `hidden md:` では不十分）                                         |
+| `/pro` からの導線 | ナビ・フッター・sitemap・運用画面から **リンク禁止**（§9.9.1 の内部キー非表示と同趣旨）                                                                                         |
+| PLAY リダイレクト | `syncProSessionForRoute` 等の PLAY 退避を **`/dev` では適用しない**                                                                                                             |
+| sessionStorage    | Dev 中は **`declareProSession` / PLAY 宣言を必須としない**（統計 vessel を汚さない。API は pro 固定で足りる）                                                                   |
 
 #### 9.11.5 閲覧専用（mutation 禁止）
 
@@ -1475,7 +1479,9 @@ Dev UI は **read-only** である。次の操作 UI は **非表示または無
 
 **許可する read 操作**: レース詳細 GET、予測スナップショット GET、監視 JSON GET、`GET /api/portfolio/budget`、影響プレビュー **preview POST**（副作用は preview ファイルのみ・§9.4.4 `var/` 配下）。
 
-第 2 段階で、Dev 有効時のみ API が返す **追加 debug フィールド**（`decision_score`、EV 内訳、ガードレール乗数の生値等）を検討可。第 1 弾は **既存 API レスポンス内の非表示項目を Dev パネルで開示** するだけでも可。
+**Dev-4（実装済）**: Dev 有効時かつリクエストヘッダー **`X-Vanguard-Dev-Debug: 1`** 付きの GET のみ、API が **`dev_debug`** フィールドを付与する（二重ゲート）。対象: 予測 latest / by-version、予算 GET。フロントは `/dev/*` からの fetch でヘッダーを自動付与し、`DevInternalMetricsPanel` で JSON 開示する。スナップショット保存時は `dev_debug` を含めない。
+
+**第 1 弾（Dev-1）**: 既存 API レスポンス内の非表示項目を Dev パネルで開示。Dev-4 はサーバー側で追加内部数値を組み立てる。
 
 #### 9.11.6 Dev で追加開示する内部数値（代表）
 
@@ -1500,12 +1506,77 @@ Dev パネル内では **生 JSON・内部キー表示を許可** する（§9.9
 
 #### 9.11.8 実装フェーズ（目安）
 
-| 段階  | 内容                                                                   | 判定                           |
-| ----- | ---------------------------------------------------------------------- | ------------------------------ |
-| Dev-0 | `VANGUARD_DEV_UI_ENABLED` + middleware + `DevLayoutShell` + 404 骨格   | env off で `/dev` 不可         |
-| Dev-1 | `/dev/pro/race/[id]` + 共有 PRO 1 レース + `readOnly` + 内部数値パネル | PRO 閲覧と同一データ           |
-| Dev-2 | `/dev/pro` ダッシュボード・`/dev/pro/races`                            | 監視 GET 整合                  |
-| Dev-3 | settings preview / doctrine / predictions                              | mutation UI なし               |
-| Dev-4 | API debug フィールド（任意）                                           | Dev 有効時のみサーバー側ゲート |
+| 段階  | 内容                                                                                | 判定                         |
+| ----- | ----------------------------------------------------------------------------------- | ---------------------------- |
+| Dev-0 | `VANGUARD_DEV_UI_ENABLED` + middleware + `DevLayoutShell` + 404 骨格                | env off で `/dev` 不可       |
+| Dev-1 | `/dev/pro/race/[id]` + 共有 PRO 1 レース + `readOnly` + 内部数値パネル              | PRO 閲覧と同一データ         |
+| Dev-2 | `/dev/pro` ダッシュボード・`/dev/pro/races`                                         | 監視 GET 整合                |
+| Dev-3 | settings preview / doctrine / predictions                                           | mutation UI なし             |
+| Dev-4 | API `dev_debug` フィールド（`VANGUARD_DEV_UI_ENABLED` + `X-Vanguard-Dev-Debug: 1`） | ✅ 二重ゲート・予測/予算 GET |
 
 着手タイミング: P17 Stage 5 観察中〜 legacy 削除前後（checklist §5.14 Dev UI 行を参照）。
+
+### 9.12 性能ダッシュボード（Performance Dashboard）
+
+Status: **Draft**（設計正本のみ。UI 未実装）。
+
+#### 9.12.1 目的と正本
+
+競馬予測の **モデル性能・馬券運用性能・戦術プリセット性能** を分離して可視化し、「どの条件で・どのプリセットで使うべきか」の判断を支援する画面である。
+
+| 正本                                                                 | 内容                                                       |
+| -------------------------------------------------------------------- | ---------------------------------------------------------- |
+| [`performance-dashboard-design.md`](performance-dashboard-design.md) | 画面構成・指標・MVP 範囲・3 レイヤー分離の詳細設計         |
+| 本節 §9.12                                                           | WebUI への載せ方・ルート・Dev/Pro 開示差・データ契約の要約 |
+
+§9.1 の **PRO ホーム**（`/pro`）は引き続き **週次運用監視**（CG-1・shrink・auto-halt・理由ラベル）を正本とする。性能ダッシュボードは **別機能** として追加する。PRO ホームを設計書のフル UI で置き換えることはしない。
+
+#### 9.12.2 Dev フル / Pro 要約
+
+| 観点                              | Dev UI（§9.11）                  | `/pro`（Operator UX §9.3）                                     |
+| --------------------------------- | -------------------------------- | -------------------------------------------------------------- |
+| 位置づけ                          | **フル実装**（設計正本 §1〜§17） | **運用者向け要約**（ラベル・判定・推奨コメント）               |
+| 回収率・的中率                    | 生値・券種別表を **開示可**      | **生値非表示**。verdict ラベル（Plan §5.13.4）等に抽象化       |
+| AUC・Log Loss・キャリブレーション | **開示可**（モデル性能タブ）     | **原則非表示**                                                 |
+| プリセット 4 種比較               | 表・詳細                         | **推奨コメント 1 行** 程度（将来）                             |
+| バックテスト監査情報              | JSON / 表で **開示可**           | 監査メタは **非表示**（運用判断に不要な識別子を出さない §9.9） |
+| `/pro` からの導線                 | **禁止**（§9.11.4）              | —                                                              |
+
+Dev は PRO コンポーネント共有 + `showInternalMetrics` / `mode: "dev" | "pro"` で切り分ける（§9.11.3 と同趣旨）。
+
+#### 9.12.3 ルート（計画）
+
+| ルート                 | 対応 PRO 正本 | 備考                                                                  |
+| ---------------------- | ------------- | --------------------------------------------------------------------- |
+| `/dev/pro/performance` | （専用）      | Dev **フル** 性能ダッシュボード。タブ構成は設計正本 §12               |
+| `/pro`                 | `/pro`        | 週次運用監視を維持。**要約カード**（推奨判定・verdict）のみ将来追加可 |
+
+`/dev/pro/performance` は §9.11 の Dev ルート群に追加する。実装前でも本節と checklist で正本化する。
+
+#### 9.12.4 データ源（計画）
+
+| 段階    | データ源                                                               | API                                                                                                            |
+| ------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Phase 1 | 既存 `artifacts/monitoring/mvp_weekly/`                                | 既存 `GET /api/monitoring/weekly/*`（券種別・ローリング等）                                                    |
+| Phase 2 | オフライン生成 `performance_dashboard.json`（バックテスト + 週次集約） | 新規 `GET /api/monitoring/performance`（契約は [`api-and-data-contract.md`](api-and-data-contract.md) に追記） |
+| Phase 3 | 条件別・順位別・ベースライン比較の拡張 JSON                            | 同上または query パラメータ                                                                                    |
+
+バックテスト結果と本番運用（`mvp_weekly`）は UI 上 **明示的に区別** する（設計正本 §14.5）。
+
+#### 9.12.5 実装フェーズ（目安）
+
+| 段階   | 内容                                                                         | 判定                |
+| ------ | ---------------------------------------------------------------------------- | ------------------- |
+| Perf-0 | 設計正本 `performance-dashboard-design.md` + 本節 §9.12 起票                 | ✅                  |
+| Perf-1 | Dev `/dev/pro/performance` — 券種別表・ローリング 8 週・週次 traceability    | ✅ 既存 weekly API  |
+| Perf-2 | `performance_dashboard.json` 生成スクリプト + API + Dev タブ UI（MVP §15.1） | ✅ Forward Ops 集計 |
+| Perf-3 | Pro ホーム要約カード（verdict・推奨判定のみ）                                | ✅ §9.3 準拠        |
+| Perf-4 | 条件別分析・グラフ・解釈コメント（§15.2 後回し項目）                         | 四半期合議で優先度  |
+
+着手タイミング: Doctrine 層 A forward と **並走可**。ただし `mvp_weekly` の n_bets 不足週では Dev 表示が空になりうるため、Phase 1 はバックテスト artifacts の併記を Dev のみ許容する。
+
+#### 9.12.6 §9.3 / §9.11 との関係
+
+- **§9.3 Operator UX**: `/pro`・`/play` では変更しない。性能数値の生開示は Dev のみ。
+- **§9.11 Dev UI**: 性能ダッシュボードの **フル表示面**。mutation 禁止・`session_mode=pro` 固定は維持。
+- **`/legacy/monitoring`**: Perf-1 までの参考実装。legacy 削除後は Dev 性能面が後継。

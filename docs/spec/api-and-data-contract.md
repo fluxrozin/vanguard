@@ -257,6 +257,15 @@
 
 - 用途: 週次運用 JSON（`artifacts/monitoring/mvp_weekly/`）の閲覧
 - response: `200 OK`（要約または週次サマリオブジェクト）。ファイル未整備時は `404` 等になり得る
+- 関連: `GET /api/monitoring/weekly/recent-actions` · `GET /api/monitoring/weekly/rolling-history` — 同上データ源
+
+### 4.12.1 `GET /api/monitoring/performance`
+
+- 用途: 性能ダッシュボード用の集約 JSON（Forward Ops 横断サマリ）。UI 正本は [`webui-guide.md`](webui-guide.md) §9.12 · 詳細設計は [`performance-dashboard-design.md`](performance-dashboard-design.md)
+- データ源: オフライン生成 `artifacts/monitoring/performance_dashboard.json`（`uv run task analysis:build-performance-dashboard`）
+- response: `200 OK` — 検証期間、プリセット別成績、券種別成績、予測順位別、ベースライン比較、`pro_summary`（Pro ホーム向け verdict のみ）、監査メタ（設計正本 §15.1 MVP スコープ）。未生成時は `404`
+- **Phase 1（Perf-1）**: 本 endpoint は不要だった。既存 §4.12 weekly API のみで Dev 券種別表を実装した
+- **Phase 2（Perf-2）**: 本 endpoint を実装。4 プリセット比較のうち本番運用のみ Forward Ops 実績、残りは `available: false`（バックテスト artifact 待ち）
 
 ### 4.13 `POST /api/play/sessions` / `GET /api/play/sessions/{session_id}`（P17 Stage 1）
 

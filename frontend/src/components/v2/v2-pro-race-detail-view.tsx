@@ -1,0 +1,300 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useParams, useSearchParams } from "next/navigation";
+
+import { DevInternalMetricsPanel } from "@/components/v2/dev-internal-metrics-panel";
+import { ProRaceTacticField } from "@/components/v2/pro-race-tactic-field";
+import { V2PredictionResultPanel } from "@/components/v2/v2-prediction-result-panel";
+import { V2RaceDetailLayout } from "@/components/v2/v2-race-detail-layout";
+import { V2RaceStickyHeader } from "@/components/v2/v2-race-sticky-header";
+import { RaceCardTable } from "@/components/race-card-table";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  normalizeProRaceTacticForUi,
+  type ProRaceTacticUiKey,
+} from "@/constants/pro-race-tactic";
+import { fetchPortfolioBudget } from "@/lib/api-client";
+import {
+  formatDataVersionTimestamp,
+  formatJstTimestamp,
+} from "@/lib/format-utils";
+import type { PortfolioBudgetSnapshot } from "@/lib/types";
+import { syncProSessionForRoute } from "@/lib/v2-route-guards";
+import { useV2RacePredict } from "@/lib/use-v2-race-predict";
+import { useV2RaceSiblingNav } from "@/lib/use-v2-race-sibling-nav";
+import type { ProRaceTacticBudgetCaps } from "@/components/v2/pro-race-tactic-field";
+
+export interface V2ProRaceDetailViewProps {
+  /** Operator `/pro` または Dev `/dev/pro` のレース詳細ベースパス */
+  raceBasePath: string;
+  readOnly?: boolean;
+  showInternalMetrics?: boolean;
+}
+
+function V2ProRaceDetailViewContent({
+  raceBasePath,
+  readOnly = false,
+  showInternalMetrics = false,
+}: V2ProRaceDetailViewProps) {
+  const params = useParams<{ raceId: string }>();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const raceId = params.raceId;
+  const backDate = searchParams.get("date") ?? "";
+  const backCourse = searchParams.get("course") ?? "";
+  const predictionVersionFromUrl = searchParams.get("pv");
+
+  const [raceTacticOverride, setRaceTacticOverride] = useState<
+    ProRaceTacticUiKey | null | undefined
+  >(undefined);
+  const [portfolioBudget, setPortfolioBudget] =
+    useState<PortfolioBudgetSnapshot | null>(null);
+
+  const predictTactic =
+    raceTacticOverride !== undefined ? raceTacticOverride : null;
+
+  useEffect(() => {
+    if (!readOnly) {
+      syncProSessionForRoute(router);
+    }
+  }, [readOnly, router]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchPortfolioBudget()
+      .then((snapshot) => {
+        if (!cancelled) {
+          setPortfolioBudget(snapshot);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setPortfolioBudget(null);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const tacticBudgetCaps = useMemo((): ProRaceTacticBudgetCaps | null => {
+    const caps = portfolioBudget?.pro_race_tactic_budget_caps;
+    if (!caps || Object.keys(caps).length === 0) {
+      return null;
+    }
+    return caps as ProRaceTacticBudgetCaps;
+  }, [portfolioBudget?.pro_race_tactic_budget_caps]);
+
+  const predictRequest = useMemo(
+    () => ({
+      session_mode: "pro" as const,
+      strategy_mode: "long_horizon" as const,
+      pro_race_tactic: predictTactic,
+    }),
+    [predictTactic],
+  );
+
+  const {
+    race,
+    loading,
+    error,
+    refreshInfo,
+    refreshError,
+    predicting,
+    prediction,
+    predictionError,
+    predictionQueryLoading,
+    predictionSnapshots,
+    snapshotsLoading,
+    jobNotice,
+    pendingJobId,
+    onPredict,
+    selectPredictionVersion,
+    deleteSelectedSnapshot,
+    deleteAllSnapshots,
+    snapshotsDeleting,
+    snapshotsDeleteError,
+    adoptPredictionVersion,
+    adoptingPrediction,
+    adoptPredictionError,
+    defaultSnapshotVersion,
+  } = useV2RacePredict({
+    raceId,
+    vessel: "pro",
+    predictRequest,
+  });
+
+  const { prevRace, nextRace, buildSiblingHref, isCurrentNextRace } =
+    useV2RaceSiblingNav({
+      raceId,
+      backDate,
+      backCourse,
+      raceBasePath,
+      raceDate: race?.race_date,
+    });
+
+  const displayedRaceTactic = useMemo((): ProRaceTacticUiKey | null => {
+    if (raceTacticOverride !== undefined) {
+      return raceTacticOverride;
+    }
+    return normalizeProRaceTacticForUi(prediction?.pro_race_tactic ?? null);
+  }, [raceTacticOverride, prediction?.pro_race_tactic]);
+
+  const handleSelectPredictionVersion = useCallback(
+    (predictionVersion: string | null) => {
+      setRaceTacticOverride(undefined);
+      selectPredictionVersion(predictionVersion);
+    },
+    [selectPredictionVersion],
+  );
+
+  const handlePredict = useCallback(() => {
+    void onPredict();
+  }, [onPredict]);
+
+  if (loading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-32 w-full" />
+        <Skeleton className="h-96 w-full" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="border-destructive/50 bg-destructive/10 text-destructive w-full border-y px-4 py-4 text-sm md:rounded-lg md:border md:px-6">
+        {error}
+      </div>
+    );
+  }
+
+  if (!race) return null;
+
+  return (
+    <V2RaceDetailLayout
+      raceHeader={
+        <V2RaceStickyHeader
+          race={race}
+          vessel="pro"
+          prevRace={prevRace}
+          nextRace={nextRace}
+          buildSiblingHref={buildSiblingHref}
+          isNextRace={isCurrentNextRace}
+          dataDivision={race.data_division}
+        />
+      }
+      entryTable={
+        <RaceCardTable entries={race.entries} prediction={prediction ?? null} />
+      }
+      predictionPanel={
+        <>
+          <V2PredictionResultPanel
+            snapshotsLoading={snapshotsLoading}
+            timeline={{
+              items: predictionSnapshots,
+              selectedVersion: predictionVersionFromUrl,
+              onSelect: handleSelectPredictionVersion,
+              disabled: predicting,
+              deleting: readOnly ? false : snapshotsDeleting,
+              deleteError: readOnly ? null : snapshotsDeleteError,
+              onDeleteSelected: readOnly ? undefined : deleteSelectedSnapshot,
+              onDeleteAll: readOnly ? undefined : deleteAllSnapshots,
+              defaultVersion: defaultSnapshotVersion,
+              enableAdopt: !readOnly,
+              onAdopt: readOnly ? undefined : adoptPredictionVersion,
+              adopting: readOnly ? false : adoptingPrediction,
+              adoptError: readOnly ? null : adoptPredictionError,
+            }}
+            prediction={prediction}
+            race={race}
+            vessel="pro"
+            predictionQueryLoading={predictionQueryLoading}
+          />
+
+          {showInternalMetrics ? (
+            <div className="px-4 md:px-0">
+              <DevInternalMetricsPanel
+                prediction={prediction}
+                portfolioBudget={portfolioBudget}
+              />
+            </div>
+          ) : null}
+
+          {!readOnly ? (
+            <section
+              aria-label="予測実行"
+              className="space-y-3 px-4 text-sm md:px-0"
+            >
+              <h3 className="text-base font-semibold">予測実行</h3>
+              <ProRaceTacticField
+                value={displayedRaceTactic}
+                onChange={setRaceTacticOverride}
+                disabled={predicting}
+                tacticBudgetCaps={tacticBudgetCaps}
+              />
+              <Button
+                type="button"
+                variant="pro"
+                className="w-full"
+                onClick={handlePredict}
+                disabled={predicting}
+              >
+                {predicting ? "データ更新・予測中..." : "予測実行"}
+              </Button>
+
+              {refreshInfo && (
+                <div className="bg-muted/40 rounded-md border p-3 text-sm">
+                  <p>最終更新: {formatJstTimestamp(refreshInfo.snapshot_at)}</p>
+                  <p className="hidden sm:block">
+                    データ世代:{" "}
+                    {formatDataVersionTimestamp(refreshInfo.data_version)}
+                  </p>
+                </div>
+              )}
+              {refreshError && (
+                <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-md border p-3 text-sm">
+                  {refreshError}
+                </div>
+              )}
+              {predictionError && (
+                <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-md border p-3 text-sm">
+                  {predictionError}
+                </div>
+              )}
+              {jobNotice && (
+                <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                  {jobNotice}
+                  {pendingJobId && (
+                    <p className="mt-1 text-xs break-all">
+                      job_id: {pendingJobId}
+                    </p>
+                  )}
+                </div>
+              )}
+            </section>
+          ) : null}
+        </>
+      }
+    />
+  );
+}
+
+export function V2ProRaceDetailView(props: V2ProRaceDetailViewProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-4">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-32 w-full" />
+        </div>
+      }
+    >
+      <V2ProRaceDetailViewContent {...props} />
+    </Suspense>
+  );
+}
