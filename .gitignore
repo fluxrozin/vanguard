@@ -65,6 +65,11 @@ artifacts/monitoring/mvp_weekly/*_gate2_bench_*
 # P5 全 OOF batch（`run_p5_oof_full_batch.py` 再実行で再生成・正本は evidence の数値表）
 artifacts/decision_dataset/v0_2_p5_oof_full_*
 
+# portfolio / Optuna 実行ログ（再現は TOML + 手順）
+artifacts/portfolio_opt/*_run.log
+artifacts/portfolio_opt/**/run.log
+artifacts/portfolio_opt/**/*_nohup.log
+
 # P4-4: sc 単列 ablation 用の自動生成 TOML (manifest.csv は再生成で復元可なら同梱不要)
 configs/backtest/generated_p44_sc_ablation/*.toml
 configs/backtest/generated_ensemble_three_leg/*.toml
