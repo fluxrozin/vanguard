@@ -64,6 +64,8 @@
 
 **2026-05-28 レーン1・2 一括消化**: forward プローブ（**w22 `p0_ready` 同梱**）· W1 preflight ✅ · layer A **dry-run w23** ✅ · P17 Stage 5 監視 ✅ · **quality 全 PASS** · origin push — [batch](../../docs/analysis/evidence/doctrine_integration_lane1_lane2_batch_20260528.md)（P0 w22 / 層 A w23 **本実行は DB 0 行で保留**）
 
+**2026-05-28 §10 #22 合議可決**: 層 B+ 採用・forward §A 代用禁止 — [minutes](../../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_minutes_20260528.md) / [ballot](../../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_ballot_20260528.md) / [改定案](./doctrine-integration-plan-amendment-4.7-layer-b-plus.md)
+
 ## 1. Phase 進捗ダッシュボード
 
 > **着手予定週**列は加速トラック（A*）を示す。括弧内は標準 16 週（W*）の旧値。
@@ -330,9 +332,9 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [ ] 通過の場合: 完走レポート作成、四半期合議で次クォーター計画策定、Plan §11.3 アーカイブ手順実行
 - [ ] 不通過の場合: 中止判断、未完了 Phase を `docs/history/` に「未到達」として記録
 
-## 4. 合議事項チェックリスト（Plan §10 21 件）
+## 4. 合議事項チェックリスト（Plan §10 22 件）
 
-各合議事項について、合議実施日・結論・正本反映先を記録する。**v2.6 追補**: Doctrine Vol.III §07 / Vol.IV §07 拡張 / Vol.VI §06–§08 拡張の同期に伴い #19（最大連敗事前開示 UI）・#20（裁量枠隔離）・#21（戦術プリセット切替タイミングの doctrine/実装乖離）を新規追加した。3 件いずれも本期は持ち越し判定であり、次クォーター四半期合議の議題として登録する。
+各合議事項について、合議実施日・結論・正本反映先を記録する。**v2.6 追補**: Doctrine Vol.III §07 / Vol.IV §07 拡張 / Vol.VI §06–§08 拡張の同期に伴い #19（最大連敗事前開示 UI）・#20（裁量枠隔離）・#21（戦術プリセット切替タイミングの doctrine/実装乖離）を新規追加した。3 件いずれも本期は持ち越し判定であり、次クォーター四半期合議の議題として登録する。**2026-05-28 追補**: #22（層 B+ 強化・forward 代替禁止）を [改定案](./doctrine-integration-plan-amendment-4.7-layer-b-plus.md) に基づき起票。
 
 **論点整理（合議前）**: [doctrine_integration_s10_council_brief_20260525.md](../../docs/analysis/evidence/doctrine_integration_s10_council_brief_20260525.md)  
 **第 1 回合議（2026-05-25）**: [議事録](../../docs/analysis/evidence/doctrine_integration_s10_council_minutes_20260525.md)
@@ -582,6 +584,18 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 - [x] 整合案 C: 週次監視 + 四半期レビュー — [P13 evidence](../../docs/analysis/evidence/doctrine_integration_P13_tactic_switch_review_20260527.md)
 - [x] C 実装: `tactic_switch_review_required` — `doctrine_alignment.py`（2026-05-26）
 - [x] doctrine / UI: §9.4.5.3 推奨される使い方 — `webui-guide.md`（2026-05-26）
+
+### 4.26 #22 **層 B+ 強化・forward（層 A）代替禁止**（Plan §4.7 改定 — 2026-05-28 起票）
+
+カレンダー週待ちを過去週 replay で置き換えないことを Plan 上に固定し、待機期の **層 B+** 補強 replay を公式化する。
+
+- [x] 改定案起票 — [amendment](./doctrine-integration-plan-amendment-4.7-layer-b-plus.md)
+- [x] 合議準備パック配布 — [pack](../../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_pack_20260528.md) / [ballot](../../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_ballot_20260528.md)
+- [x] 合議実施 — [minutes](../../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_minutes_20260528.md)（**2026-05-28**）
+- [x] 結論: **案 A 可決** — 層 B+ 採用 + forward §A 代用 **禁止**
+- [x] Plan §4.7.1a / §4.7.6 追記 + §10 #22 行追加
+- [x] runbook §0.8.4 待機期ルーチン追記
+- [x] w19/w20 試行を層 B+ 観測事例として cross-link（[amendment](../../docs/analysis/evidence/doctrine_integration_forward_week_amendment_20260525.md) / [revert](../../docs/analysis/evidence/doctrine_integration_forward_week_revert_20260525.md) / [S10-22 minutes](../../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_minutes_20260528.md)）
 
 ### 4.23 P17 UI フォローアップ合議（2026-05-28 パック起票）
 

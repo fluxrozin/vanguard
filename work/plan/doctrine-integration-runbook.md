@@ -153,6 +153,23 @@ uv run task analysis:run-weekly-shadow-batch -- \
 
 Gate checklist §3 の forward 条件は、新週到達後の本番週次パイプライン（`operations-guide.md` §3）でのみ満たす。**加速トラック**（Plan §4.7.6）では Gate 1–3 は **連続2週**、Gate 4 / P5 Stage 3 は **連続4週**。標準トラックは Gate ごと **連続4週**。層 B 完了は Gate 会議の **前提条件** とし、Gate 会議の **代替** とはしない。
 
+#### 0.8.4 層 B+（待機期・Gate 間補強 — Plan §4.7.1a / §10 #22）
+
+層 A 未到達時の日次〜週次ルーチン。**Gate 正式の代替ではない**。
+
+```text
+1. uv run task analysis:probe-doctrine-forward-weeks  # p0_ready / w1_ready
+2. ready 前: run_doctrine_layer_a_weekly.sh YYYYwWW --dry-run のみ
+3. ready 後: run_doctrine_layer_a_weekly.sh → export-doctrine-gate1-forward-evidence
+4. 任意: prod TOML 変更後 w10–w13 再 replay（--no-sync-run-meta・出力分離）
+5. P17: bash scripts/monitor_p17_stage5.sh（週次）
+6. 証跡: docs/analysis/evidence/doctrine_integration_layer_b_plus_<topic>_<yyyymmdd>.md
+```
+
+**禁止**: 過去週を Gate evidence §A に転記、`DOCTRINE_FORWARD_WEEKS` の Gate 正式用差し替え、`progress.json` 本番上書き。
+
+正本: [S10-22 minutes](../../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_minutes_20260528.md) / [改定案](./doctrine-integration-plan-amendment-4.7-layer-b-plus.md)
+
 ### 0.9 加速トラックの日次ループ（Plan §4.7.6 / §7.5）
 
 **目的**: 実装と過去週検証を **カレンダー週待ちにせず**進め、本番反映だけ層 A で拘束する。

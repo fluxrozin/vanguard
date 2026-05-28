@@ -18,6 +18,7 @@ Plan 既定 W1=2026w23 は予測 CSV 未到達のため、**データ到達済�
 ## 規律
 
 - 層 B リハーサル（w10–w13 等）とは別週であり、混在しない
+- **§10 #22 可決（2026-05-28）**: 本試行は **層 B+ 観測 replay** に分類。Gate 正式 §A には使用しない — [S10-22 minutes](./doctrine_integration_s10_22_layer_b_plus_council_minutes_20260528.md)
 - ⅛ Kelly Prod GO（2026-05-25）**以降**に `run_doctrine_layer_a_weekly.sh` で再実行し、週次 JSON を上書きする
 - 採用ゲート `n_bets ≥ 150` は緩めない。過去週は件数不足の可能性あり → Gate 1 正式は **件数を満たす週が揃うまで**セッション B を延期しうる
 
