@@ -13,8 +13,7 @@ function isActive(pathname: string, href: string, exact: boolean): boolean {
 }
 
 const DEV_NAV_ITEMS = [
-  { href: "/dev/pro", label: "ホーム", exact: true as const },
-  { href: "/dev/pro/performance", label: "性能", exact: true as const },
+  { href: "/dev/pro", label: "ダッシュボード", exact: true as const },
   { href: "/dev/pro/races", label: "レース一覧", exact: false as const },
   { href: "/dev/pro/predictions", label: "予測履歴", exact: false as const },
   { href: "/dev/pro/doctrine", label: "Doctrine", exact: true as const },

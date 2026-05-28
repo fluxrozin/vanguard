@@ -19,7 +19,7 @@ export default function DevProRacesPage() {
       />
       <div className="flex flex-wrap gap-2 px-4 md:px-0">
         <Button variant="outline" size="sm" asChild>
-          <Link href="/dev/pro">Dev ホームへ</Link>
+          <Link href="/dev/pro">ダッシュボードへ</Link>
         </Button>
       </div>
     </div>

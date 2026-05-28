@@ -1,3 +1,4 @@
+import { DASHBOARD_COPY } from "@/constants/dashboard-ui-labels";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -54,15 +55,15 @@ export function V2HitRateContextCard({
     <Card variant="edge" className={cn(className)}>
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2">
-          的中率コンテキスト
+          {DASHBOARD_COPY.hitRateContextTitle}
           <Badge variant={verdictVariant(snapshot.verdict)}>
             {snapshot.verdictLabel}
           </Badge>
         </CardTitle>
         <CardDescription>
           {showRawValues
-            ? "Dev モード: 週次監視の生数値を表示する。"
-            : "週次監視のみ。生の的中率は通常 UI に出さない（Plan §5.13.4）。"}
+            ? DASHBOARD_COPY.hitRateContextDevHint
+            : DASHBOARD_COPY.hitRateContextProHint}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-2 text-sm">

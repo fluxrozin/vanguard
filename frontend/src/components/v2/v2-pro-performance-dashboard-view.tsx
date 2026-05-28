@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { DevInternalMetricsPanel } from "@/components/v2/dev-internal-metrics-panel";
+import { LabeledJsonBlock } from "@/components/v2/labeled-json-view";
+import { ShrinkPhaseIndicator } from "@/components/v2/shrink-phase-indicator";
+import { V2DevDashboardOpsSection } from "@/components/v2/v2-dev-dashboard-ops-section";
 import { V2AutoHaltCard } from "@/components/v2/v2-auto-halt-card";
 import { V2BetTypeMetricsCard } from "@/components/v2/v2-bet-type-metrics-card";
 import { V2HitRateContextCard } from "@/components/v2/v2-hit-rate-context-card";
@@ -37,8 +40,10 @@ import {
   fetchPerformanceDashboard,
   fetchWeeklyLatest,
   fetchWeeklyProgress,
+  fetchWeeklyRecentActions,
   fetchWeeklyRollingHistory,
   type WeeklyProgressSummary,
+  type WeeklyRecentActionRow,
   type WeeklyRollingHistoryCards,
   type WeeklyRollingHistoryRow,
 } from "@/lib/api-client";
@@ -53,24 +58,43 @@ import {
   type BetTypeMetricsRow,
 } from "@/lib/v2-weekly-performance";
 
-type PerformanceSection =
-  | "weekly"
-  | "forward_ops"
-  | "model"
-  | "analysis"
-  | "audit";
+import {
+  DASHBOARD_COPY,
+  DASHBOARD_SECTIONS,
+  isDashboardSection,
+  type DashboardSectionId,
+} from "@/constants/dashboard-ui-labels";
 
-const SECTIONS: { id: PerformanceSection; label: string }[] = [
-  { id: "weekly", label: "週次運用" },
-  { id: "forward_ops", label: "Forward Ops" },
-  { id: "model", label: "モデル性能" },
-  { id: "analysis", label: "順位・ベースライン" },
-  { id: "audit", label: "監査" },
-];
+function toStringField(
+  record: Record<string, unknown> | null,
+  key: string,
+): string | null {
+  if (!record) {
+    return null;
+  }
+  const value = record[key];
+  return typeof value === "string" ? value : null;
+}
+
+function toBooleanField(
+  record: Record<string, unknown> | null,
+  key: string,
+): boolean {
+  if (!record) {
+    return false;
+  }
+  return record[key] === true;
+}
+
+export { isDashboardSection as isPerformanceSection };
 
 export interface V2ProPerformanceDashboardViewProps {
   /** Dev: 券種別収支列・生 JSON パネル */
   showExpandedMetrics?: boolean;
+  /** Dev 統合: 採用目標 KPI・縮退フェーズ・直近推奨アクション */
+  showDevOpsPanels?: boolean;
+  /** URL クエリ等からの初期タブ（親で key を付けて remount する） */
+  initialSection?: DashboardSectionId;
   title?: string;
   description?: string;
 }
@@ -106,11 +130,16 @@ function resolveForwardOpsBetTypes(
 
 export function V2ProPerformanceDashboardView({
   showExpandedMetrics = false,
-  title = "性能ダッシュボード",
-  description = "週次運用 + Forward Ops 横断集計（mvp_weekly / performance_dashboard.json）",
+  showDevOpsPanels = false,
+  initialSection = "weekly",
+  title = DASHBOARD_COPY.pageTitle,
+  description = DASHBOARD_COPY.performancePageDescription,
 }: V2ProPerformanceDashboardViewProps) {
   const [progress, setProgress] = useState<WeeklyProgressSummary | null>(null);
   const [latest, setLatest] = useState<Record<string, unknown> | null>(null);
+  const [recentRow, setRecentRow] = useState<WeeklyRecentActionRow | null>(
+    null,
+  );
   const [performanceRaw, setPerformanceRaw] = useState<Record<
     string,
     unknown
@@ -121,7 +150,7 @@ export function V2ProPerformanceDashboardView({
   const [rollingRows, setRollingRows] = useState<WeeklyRollingHistoryRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [section, setSection] = useState<PerformanceSection>("weekly");
+  const [section, setSection] = useState<DashboardSectionId>(initialSection);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -129,22 +158,28 @@ export function V2ProPerformanceDashboardView({
     setPerformanceError(null);
 
     try {
-      const [p, l, rh, performanceResult] = await Promise.all([
+      const [p, l, rh, actions, performanceResult] = await Promise.all([
         fetchWeeklyProgress(),
         fetchWeeklyLatest(),
         fetchWeeklyRollingHistory(),
+        showDevOpsPanels
+          ? fetchWeeklyRecentActions()
+          : Promise.resolve({ rows: [] as WeeklyRecentActionRow[] }),
         fetchPerformanceDashboard().then(
           (data) => ({ ok: true as const, data }),
           (e: unknown) => ({
             ok: false as const,
             message:
-              e instanceof Error ? e.message : "性能集約の取得に失敗した",
+              e instanceof Error
+                ? e.message
+                : DASHBOARD_COPY.performanceLoadFailed,
           }),
         ),
       ]);
 
       setProgress(p);
       setLatest(l);
+      setRecentRow(actions.rows?.[0] ?? null);
       setRollingCards(rh.cards ?? null);
       setRollingRows(rh.rows ?? []);
 
@@ -158,13 +193,14 @@ export function V2ProPerformanceDashboardView({
       setError(e instanceof Error ? e.message : "データの取得に失敗した");
       setProgress(null);
       setLatest(null);
+      setRecentRow(null);
       setRollingCards(null);
       setRollingRows([]);
       setPerformanceRaw(null);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [showDevOpsPanels]);
 
   useEffect(() => {
     let canceled = false;
@@ -173,16 +209,21 @@ export function V2ProPerformanceDashboardView({
       setError(null);
       setPerformanceError(null);
       try {
-        const [p, l, rh, performanceResult] = await Promise.all([
+        const [p, l, rh, actions, performanceResult] = await Promise.all([
           fetchWeeklyProgress(),
           fetchWeeklyLatest(),
           fetchWeeklyRollingHistory(),
+          showDevOpsPanels
+            ? fetchWeeklyRecentActions()
+            : Promise.resolve({ rows: [] as WeeklyRecentActionRow[] }),
           fetchPerformanceDashboard().then(
             (data) => ({ ok: true as const, data }),
             (e: unknown) => ({
               ok: false as const,
               message:
-                e instanceof Error ? e.message : "性能集約の取得に失敗した",
+                e instanceof Error
+                  ? e.message
+                  : DASHBOARD_COPY.performanceLoadFailed,
             }),
           ),
         ]);
@@ -191,6 +232,7 @@ export function V2ProPerformanceDashboardView({
         }
         setProgress(p);
         setLatest(l);
+        setRecentRow(actions.rows?.[0] ?? null);
         setRollingCards(rh.cards ?? null);
         setRollingRows(rh.rows ?? []);
         if (performanceResult.ok) {
@@ -213,7 +255,7 @@ export function V2ProPerformanceDashboardView({
     return () => {
       canceled = true;
     };
-  }, []);
+  }, [showDevOpsPanels]);
 
   const performance = useMemo(
     () => parsePerformanceDashboard(performanceRaw),
@@ -235,6 +277,19 @@ export function V2ProPerformanceDashboardView({
   const autoHalt = parseAutoHaltFromLatest(latest);
   const hitRateContext = parseHitRateContextFromLatest(latest);
 
+  const shrinkInput = {
+    recommendedAction:
+      recentRow?.action ?? toStringField(latest, "recommended_action"),
+    rollbackReason:
+      recentRow?.reason ??
+      progress?.latest_rollback_reason ??
+      toStringField(latest, "rollback_reason"),
+    guardrailTriggered:
+      recentRow?.guardrail_triggered ??
+      progress?.latest_guardrail_triggered ??
+      toBooleanField(latest, "guardrail_triggered"),
+  };
+
   if (loading) {
     return (
       <div className="space-y-6 px-4 md:px-0">
@@ -252,18 +307,23 @@ export function V2ProPerformanceDashboardView({
           <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
           <p className="text-muted-foreground text-sm">{description}</p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => void loadAll()}
-        >
-          再読込
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          {showDevOpsPanels ? (
+            <ShrinkPhaseIndicator input={shrinkInput} className="text-sm" />
+          ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void loadAll()}
+          >
+            再読込
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2 px-4 md:px-0">
-        {SECTIONS.map((item) => (
+        {DASHBOARD_SECTIONS.map((item) => (
           <Button
             key={item.id}
             type="button"
@@ -281,15 +341,10 @@ export function V2ProPerformanceDashboardView({
           <CardContent className="pt-6">
             <p className="text-destructive text-sm">{error}</p>
             <p className="text-muted-foreground mt-2 text-sm">
-              週次パイプラインは CLI（
-              <code className="bg-muted rounded px-1">
-                uv run task analysis:run-weekly-pipeline
-              </code>
-              ）で実行する。Forward Ops 集計は{" "}
-              <code className="bg-muted rounded px-1">
-                uv run task analysis:build-performance-dashboard
-              </code>
-              である。
+              {DASHBOARD_COPY.weeklyPipelineHint}
+              {showExpandedMetrics ? (
+                <> 運用成績タブは {DASHBOARD_COPY.performanceBuildHint}</>
+              ) : null}
             </p>
           </CardContent>
         </Card>
@@ -297,6 +352,13 @@ export function V2ProPerformanceDashboardView({
 
       {!error && section === "weekly" ? (
         <>
+          {showDevOpsPanels ? (
+            <V2DevDashboardOpsSection
+              progress={progress}
+              recentRow={recentRow}
+            />
+          ) : null}
+
           <div className="px-4 md:px-0">
             <V2WeeklyTraceabilityCard
               snapshot={traceability}
@@ -342,11 +404,7 @@ export function V2ProPerformanceDashboardView({
               <CardContent className="pt-6">
                 <p className="text-destructive text-sm">{performanceError}</p>
                 <p className="text-muted-foreground mt-2 text-sm">
-                  <code className="bg-muted rounded px-1">
-                    uv run task analysis:build-performance-dashboard
-                  </code>
-                  を実行して artifacts/monitoring/performance_dashboard.json
-                  を生成する。
+                  {DASHBOARD_COPY.performanceBuildHint}
                 </p>
               </CardContent>
             </Card>
@@ -367,8 +425,8 @@ export function V2ProPerformanceDashboardView({
               <V2BetTypeMetricsCard
                 metrics={forwardOpsBetTypes}
                 showExpandedColumns={showExpandedMetrics}
-                title="券種別成績（Forward Ops 横断）"
-                description="CG1 対象週の portfolio_bets を横断集計した券種別 ROI。"
+                title="券種別成績（運用実績・横断）"
+                description="採用目標期間の購入記録を横断集計した券種別の回収率。"
               />
             </>
           )}
@@ -403,9 +461,11 @@ export function V2ProPerformanceDashboardView({
           ) : (
             <Card variant="edge">
               <CardHeader>
-                <CardTitle>監査</CardTitle>
+                <CardTitle>
+                  {DASHBOARD_SECTIONS[4]?.label ?? "集計の根拠"}
+                </CardTitle>
                 <CardDescription>
-                  performance_dashboard.json が未生成である。
+                  {DASHBOARD_COPY.auditEmptyHint}
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -413,12 +473,10 @@ export function V2ProPerformanceDashboardView({
           {showExpandedMetrics && performanceRaw ? (
             <Card variant="edge" className="mt-6">
               <CardHeader>
-                <CardTitle>生 JSON（performance）</CardTitle>
+                <CardTitle>{DASHBOARD_COPY.rawJsonTitle}</CardTitle>
               </CardHeader>
               <CardContent>
-                <pre className="bg-muted max-h-96 overflow-auto rounded p-3 text-xs">
-                  {JSON.stringify(performanceRaw, null, 2)}
-                </pre>
+                <LabeledJsonBlock value={performanceRaw} />
               </CardContent>
             </Card>
           ) : null}

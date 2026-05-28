@@ -17,6 +17,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { DASHBOARD_COPY } from "@/constants/dashboard-ui-labels";
 import {
   fetchPerformanceDashboard,
   fetchWeeklyLatest,
@@ -101,8 +102,8 @@ export interface V2ProDashboardViewProps {
 export function V2ProDashboardView({
   readOnly = false,
   showInternalMetrics = false,
-  title = "本格ホーム",
-  description = "週次サマリと shrink フェーズ（数値は非表示・フェーズ名のみ）",
+  title = DASHBOARD_COPY.pageTitle,
+  description = DASHBOARD_COPY.proPageDescription,
 }: V2ProDashboardViewProps) {
   const router = useRouter();
   const [progress, setProgress] = useState<WeeklyProgressSummary | null>(null);
@@ -247,16 +248,16 @@ export function V2ProDashboardView({
 
       <div className="grid grid-cols-1 gap-0 md:grid-cols-3 md:gap-6">
         <KpiTile
-          label="累積 n_bets"
+          label={DASHBOARD_COPY.cumulativeBets}
           value={formatCount(progress?.cg1_cumulative_n_bets)}
           hint={
             progress?.cg1_target_n_bets != null
-              ? `目標 ${formatCount(progress.cg1_target_n_bets)}`
+              ? `目標 ${formatCount(progress.cg1_target_n_bets)} 件`
               : undefined
           }
         />
         <KpiTile
-          label="達成率 (CG-1)"
+          label={DASHBOARD_COPY.adoptionGateProgress}
           value={formatRate(progress?.cg1_progress_rate)}
         />
         <KpiTile
@@ -264,7 +265,7 @@ export function V2ProDashboardView({
           value={formatRate(progress?.latest_no_bet_rate)}
           hint={
             progress?.latest_rollback_status
-              ? `ロールバック: ${progress.latest_rollback_status}`
+              ? `縮退状態: ${progress.latest_rollback_status}`
               : undefined
           }
         />
@@ -286,10 +287,10 @@ export function V2ProDashboardView({
 
       <Card variant="edge">
         <CardHeader>
-          <CardTitle>週次サマリ（CG-1）</CardTitle>
-          <CardDescription>
-            旧 /monitoring の PRO 向け要約。詳細は Stage 2 続きで拡張する。
-          </CardDescription>
+          <CardTitle>
+            週次サマリ（{DASHBOARD_COPY.adoptionGateTarget}）
+          </CardTitle>
+          <CardDescription>採用目標に向けた週次の進捗概要。</CardDescription>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
           {progress?.generated_at && (

@@ -1433,6 +1433,7 @@ def test_run_portfolio_audit_only_cli_syncs_run_meta(tmp_path: Path, monkeypatch
 
     monkeypatch.setattr(module, "_prepare_predictions_for_bet_type_processing", fake_prepare)
     monkeypatch.setattr(module, "_run_portfolio_audit", lambda **kwargs: metrics)
+    monkeypatch.setattr(module, "refresh_performance_dashboard_json", lambda **kwargs: None)
 
     ns = SimpleNamespace(
         week_label="2026w99",

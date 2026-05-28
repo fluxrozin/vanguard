@@ -1,3 +1,4 @@
+import { DASHBOARD_COPY } from "@/constants/dashboard-ui-labels";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -41,12 +42,10 @@ export function V2AutoHaltCard({ snapshot, className }: V2AutoHaltCardProps) {
     <Card variant="edge" className={cn(className)}>
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2">
-          auto-halt
+          {DASHBOARD_COPY.autoHalt}
           <Badge variant={statusVariant(snapshot.status)}>{statusLabel}</Badge>
         </CardTitle>
-        <CardDescription>
-          発火トリガ名のみ表示。復帰手順は operations-guide §4.3.4 に従う。
-        </CardDescription>
+        <CardDescription>{DASHBOARD_COPY.autoHaltDescription}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         {snapshot.triggered.length > 0 ? (

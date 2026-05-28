@@ -1,3 +1,4 @@
+import { DASHBOARD_COPY } from "@/constants/dashboard-ui-labels";
 import {
   Card,
   CardContent,
@@ -51,8 +52,8 @@ export function V2BetTypeMetricsCard({
         <CardDescription>
           {description ??
             (showExpandedColumns
-              ? "Dev: 回収率・的中率・収支の生値（mvp_weekly）。"
-              : "直近週の券種別 ROI と的中率。")}
+              ? DASHBOARD_COPY.betTypeMetricsExpandedHint
+              : DASHBOARD_COPY.betTypeMetricsDefaultHint)}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">

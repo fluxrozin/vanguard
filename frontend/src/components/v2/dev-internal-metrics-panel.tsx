@@ -1,5 +1,7 @@
 "use client";
 
+import { LabeledJsonBlock } from "@/components/v2/labeled-json-view";
+import { DASHBOARD_COPY } from "@/constants/dashboard-ui-labels";
 import {
   Accordion,
   AccordionContent,
@@ -18,21 +20,13 @@ import type {
   PortfolioBudgetSnapshot,
 } from "@/lib/types";
 
-function JsonBlock({ value }: { value: unknown }) {
-  return (
-    <pre className="bg-muted/40 max-h-96 overflow-auto rounded-md border p-3 text-xs break-all whitespace-pre-wrap">
-      {JSON.stringify(value, null, 2)}
-    </pre>
-  );
-}
-
 interface DevInternalMetricsPanelProps {
   prediction?: LatestPredictionResponse | null;
   portfolioBudget?: PortfolioBudgetSnapshot | null;
   monitoringLatest?: Record<string, unknown> | null;
 }
 
-/** Dev UI のみ: §9.11.6 内部数値を生 JSON で開示する。 */
+/** Dev UI のみ: §9.11.6 内部数値をラベル付きで開示する。 */
 export function DevInternalMetricsPanel({
   prediction = null,
   portfolioBudget = null,
@@ -60,12 +54,37 @@ export function DevInternalMetricsPanel({
     return null;
   }
 
+  const predictionCore = prediction
+    ? {
+        decision: prediction.decision,
+        no_bet_reason_code: prediction.no_bet_reason_code,
+        no_bet_reason_label: prediction.no_bet_reason_label,
+        no_bet_reason_code_by_bet_type:
+          prediction.no_bet_reason_code_by_bet_type,
+        no_bet_status_by_bet_type: prediction.no_bet_status_by_bet_type,
+        bet_recommendation_score: prediction.bet_recommendation_score,
+        strategy_summary: prediction.strategy_summary,
+        fallback_used: prediction.fallback_used,
+        pro_race_tactic: prediction.pro_race_tactic,
+        mark_basis: prediction.mark_basis,
+      }
+    : null;
+
+  const predictionTickets = prediction
+    ? {
+        tickets: prediction.tickets,
+        reference_tickets: prediction.reference_tickets,
+      }
+    : null;
+
   return (
     <Card variant="edge" className="border-neutral-300">
       <CardHeader>
-        <CardTitle className="text-base">内部数値（Dev のみ）</CardTitle>
+        <CardTitle className="text-base">
+          {DASHBOARD_COPY.internalMetricsTitle}
+        </CardTitle>
         <CardDescription>
-          Operator UX では非表示の生値・JSON。閲覧専用である。
+          {DASHBOARD_COPY.internalMetricsDescription}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -73,20 +92,20 @@ export function DevInternalMetricsPanel({
           {predictionDevDebug ? (
             <AccordionItem value="prediction-dev-debug">
               <AccordionTrigger className="text-sm">
-                API dev_debug（Dev-4・サーバー付与）
+                サーバー付与の詳細データ（予測）
               </AccordionTrigger>
               <AccordionContent>
-                <JsonBlock value={predictionDevDebug} />
+                <LabeledJsonBlock value={predictionDevDebug} />
               </AccordionContent>
             </AccordionItem>
           ) : null}
           {budgetDevDebug ? (
             <AccordionItem value="portfolio-dev-debug">
               <AccordionTrigger className="text-sm">
-                予算 dev_debug（Dev-4・サーバー付与）
+                サーバー付与の詳細データ（予算）
               </AccordionTrigger>
               <AccordionContent>
-                <JsonBlock value={budgetDevDebug} />
+                <LabeledJsonBlock value={budgetDevDebug} />
               </AccordionContent>
             </AccordionItem>
           ) : null}
@@ -94,47 +113,28 @@ export function DevInternalMetricsPanel({
             <>
               <AccordionItem value="prediction-core">
                 <AccordionTrigger className="text-sm">
-                  予測コア（decision / NO_BET / strategy）
+                  予測コア（判定・見送り・戦略）
                 </AccordionTrigger>
                 <AccordionContent>
-                  <JsonBlock
-                    value={{
-                      decision: prediction.decision,
-                      no_bet_reason_code: prediction.no_bet_reason_code,
-                      no_bet_reason_label: prediction.no_bet_reason_label,
-                      no_bet_reason_code_by_bet_type:
-                        prediction.no_bet_reason_code_by_bet_type,
-                      no_bet_status_by_bet_type:
-                        prediction.no_bet_status_by_bet_type,
-                      bet_recommendation_score:
-                        prediction.bet_recommendation_score,
-                      strategy_summary: prediction.strategy_summary,
-                      fallback_used: prediction.fallback_used,
-                      pro_race_tactic: prediction.pro_race_tactic,
-                      mark_basis: prediction.mark_basis,
-                    }}
-                  />
+                  <LabeledJsonBlock value={predictionCore} />
                 </AccordionContent>
               </AccordionItem>
-              <AccordionItem value="prediction-tickets">
-                <AccordionTrigger className="text-sm">
-                  券種別 EV / 推奨額（tickets）
-                </AccordionTrigger>
-                <AccordionContent>
-                  <JsonBlock
-                    value={{
-                      tickets: prediction.tickets,
-                      reference_tickets: prediction.reference_tickets,
-                    }}
-                  />
-                </AccordionContent>
-              </AccordionItem>
+              {predictionTickets ? (
+                <AccordionItem value="prediction-tickets">
+                  <AccordionTrigger className="text-sm">
+                    券種別推奨（期待値・推奨額）
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <LabeledJsonBlock value={predictionTickets} />
+                  </AccordionContent>
+                </AccordionItem>
+              ) : null}
               <AccordionItem value="prediction-diagnostics">
                 <AccordionTrigger className="text-sm">
-                  ML 診断（realtime_ml_diagnostics）
+                  ML 診断情報
                 </AccordionTrigger>
                 <AccordionContent>
-                  <JsonBlock
+                  <LabeledJsonBlock
                     value={prediction.realtime_ml_diagnostics ?? null}
                   />
                 </AccordionContent>
@@ -144,7 +144,7 @@ export function DevInternalMetricsPanel({
                   予測レスポンス全文
                 </AccordionTrigger>
                 <AccordionContent>
-                  <JsonBlock value={prediction} />
+                  <LabeledJsonBlock value={prediction} />
                 </AccordionContent>
               </AccordionItem>
             </>
@@ -152,20 +152,20 @@ export function DevInternalMetricsPanel({
           {portfolioBudget ? (
             <AccordionItem value="portfolio-budget">
               <AccordionTrigger className="text-sm">
-                予算スナップショット（GET /api/portfolio/budget）
+                予算スナップショット
               </AccordionTrigger>
               <AccordionContent>
-                <JsonBlock value={portfolioBudget} />
+                <LabeledJsonBlock value={portfolioBudget} />
               </AccordionContent>
             </AccordionItem>
           ) : null}
           {monitoringLatest ? (
             <AccordionItem value="monitoring-latest">
               <AccordionTrigger className="text-sm">
-                週次監視 JSON（latest）
+                週次監視データ（最新）
               </AccordionTrigger>
               <AccordionContent>
-                <JsonBlock value={monitoringLatest} />
+                <LabeledJsonBlock value={monitoringLatest} />
               </AccordionContent>
             </AccordionItem>
           ) : null}

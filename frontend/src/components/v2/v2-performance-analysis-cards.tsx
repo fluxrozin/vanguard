@@ -1,3 +1,4 @@
+import { DASHBOARD_COPY } from "@/constants/dashboard-ui-labels";
 import {
   Card,
   CardContent,
@@ -87,16 +88,14 @@ export function V2PerformanceRankByCard({
     <Card variant="edge">
       <CardHeader>
         <CardTitle>予測順位別成績</CardTitle>
-        <CardDescription>
-          各レースでモデルが N 位と評価した馬の勝率（predictions 横断）
-        </CardDescription>
+        <CardDescription>{DASHBOARD_COPY.rankByHint}</CardDescription>
       </CardHeader>
       <CardContent>
         {snapshot.rankByAvailable ? (
           <RankByTable rows={snapshot.rankByRows} />
         ) : (
           <p className="text-muted-foreground text-sm">
-            {snapshot.rankByReason ?? "predictions が未整備"}
+            {snapshot.rankByReason ?? DASHBOARD_COPY.rankByUnavailable}
           </p>
         )}
       </CardContent>
@@ -126,7 +125,7 @@ export function V2PerformanceBaselineCard({
           <BaselineTable rows={snapshot.baselineRows} />
         ) : (
           <p className="text-muted-foreground text-sm">
-            {snapshot.baselineReason ?? "predictions が未整備"}
+            {snapshot.baselineReason ?? DASHBOARD_COPY.baselineUnavailable}
           </p>
         )}
       </CardContent>
@@ -148,24 +147,28 @@ export function V2PerformanceAuditCard({
   return (
     <Card variant="edge">
       <CardHeader>
-        <CardTitle>監査・データ源</CardTitle>
+        <CardTitle>{DASHBOARD_COPY.auditDataSourceTitle}</CardTitle>
         <CardDescription>
-          生成: {snapshot.generatedAt ?? "—"} / progress:{" "}
+          生成: {snapshot.generatedAt ?? "—"} / 進捗ファイル:{" "}
           {audit.sourceProgressPath ?? "—"}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         <p>
-          portfolio_bets 読込: {audit.nPortfolioFilesLoaded ?? 0} ファイル（
-          {audit.portfolioBetsPaths.length} パス）
+          {DASHBOARD_COPY.auditPortfolioFiles}:{" "}
+          {audit.nPortfolioFilesLoaded ?? 0} ファイル（
+          {audit.portfolioBetsPaths.length} {DASHBOARD_COPY.auditPathsSuffix}）
         </p>
         <p>
-          predictions 読込: {audit.nPredictionsFilesLoaded ?? 0} ファイル（
-          {audit.predictionsPaths.length} パス）
+          {DASHBOARD_COPY.auditPredictionsFiles}:{" "}
+          {audit.nPredictionsFilesLoaded ?? 0} ファイル（
+          {audit.predictionsPaths.length} {DASHBOARD_COPY.auditPathsSuffix}）
         </p>
         {audit.portfolioBetsPaths.length > 0 ? (
           <details>
-            <summary className="cursor-pointer">portfolio_bets パス</summary>
+            <summary className="cursor-pointer">
+              {DASHBOARD_COPY.auditPortfolioPaths}
+            </summary>
             <ul className="text-muted-foreground mt-2 list-inside list-disc text-xs">
               {audit.portfolioBetsPaths.map((path) => (
                 <li key={path}>{path}</li>

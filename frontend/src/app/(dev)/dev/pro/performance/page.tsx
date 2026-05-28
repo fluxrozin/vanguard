@@ -1,13 +1,18 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { V2ProPerformanceDashboardView } from "@/components/v2/v2-pro-performance-dashboard-view";
+interface DevPerformanceRedirectPageProps {
+  searchParams: Promise<{ section?: string }>;
+}
 
-export default function DevProPerformancePage() {
-  return (
-    <V2ProPerformanceDashboardView
-      showExpandedMetrics
-      title="性能ダッシュボード"
-      description="Perf-1: 週次運用統計 + 券種別生値 + ローリング 8 週（Dev フル）"
-    />
-  );
+/** 旧 /dev/pro/performance — ダッシュボード統合後の互換リダイレクト */
+export default async function DevPerformanceRedirectPage({
+  searchParams,
+}: DevPerformanceRedirectPageProps) {
+  const params = await searchParams;
+  const section = params.section?.trim();
+  const query =
+    section != null && section.length > 0
+      ? `?section=${encodeURIComponent(section)}`
+      : "";
+  redirect(`/dev/pro${query}`);
 }

@@ -1,3 +1,4 @@
+import { DASHBOARD_COPY } from "@/constants/dashboard-ui-labels";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -52,7 +53,7 @@ export function V2PerformanceProSummaryCard({
     <Card variant="edge" className={cn(className)}>
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2">
-          性能サマリ
+          {DASHBOARD_COPY.performanceSummaryTitle}
           <Badge
             variant={performanceVerdictBadgeVariant(snapshot.overallVerdict)}
           >
@@ -60,14 +61,14 @@ export function V2PerformanceProSummaryCard({
           </Badge>
         </CardTitle>
         <CardDescription>
-          Forward Ops 横断集計の判定のみ表示する。回収率・的中率の生値は出さない
-          (§9.3)。
+          {DASHBOARD_COPY.performanceSummaryProHint}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         {!snapshot.available ? (
           <p className="text-muted-foreground">
-            {snapshot.recommendationComment ?? "性能判定データがない。"}
+            {snapshot.recommendationComment ??
+              DASHBOARD_COPY.performanceSummaryUnavailable}
           </p>
         ) : (
           <>

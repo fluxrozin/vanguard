@@ -270,7 +270,7 @@ def resolve_strong_condition_label(rows: list[ConditionalSliceRow] | list[dict[s
     if best["roi"] < 0.95:
         return None
     trend = "好調" if best["roi"] >= 1.0 else "相対良好"
-    return f"{_dimension_label(best['dimension'])}「{best['bucket']}」で Forward Ops が{trend}"
+    return f"{_dimension_label(best['dimension'])}「{best['bucket']}」で本番運用が{trend}"
 
 
 def compute_risk_summary(tickets: pd.DataFrame) -> dict[str, Any]:

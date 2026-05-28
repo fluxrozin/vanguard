@@ -7,7 +7,7 @@ import json
 import re
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Literal, TypedDict
+from typing import Any, Literal, TypedDict, cast
 
 import pandas as pd
 import structlog
@@ -21,6 +21,13 @@ from vanguard.analysis.performance_dashboard_perf4 import (
     compute_risk_summary,
     resolve_strong_condition_label,
 )
+from vanguard.analysis.performance_dashboard_preset_backtest import (
+    BACKTEST_PRESET_KEYS,
+    DEFAULT_ARTIFACT_PATH,
+    load_preset_backtest_artifact,
+    load_preset_backtest_meta,
+    run_and_save_preset_backtest_oof,
+)
 from vanguard.analysis.portfolio_simulator import compute_metrics_by_bet_type
 from vanguard.services.pro_mode_stats_filter import exclude_play_from_mvp_weekly_bet_rows
 
@@ -30,13 +37,6 @@ DEFAULT_MVP_WEEKLY_BASE = Path("artifacts/monitoring/mvp_weekly")
 DEFAULT_OUTPUT_PATH = Path("artifacts/monitoring/performance_dashboard.json")
 
 _CANONICAL_WEEK_LABEL = re.compile(r"^\d{4}w\d{2}$")
-
-BACKTEST_PRESET_KEYS: tuple[tuple[str, str], ...] = (
-    ("standard", "標準"),
-    ("conservative", "保守"),
-    ("diversified", "分散"),
-    ("aggressive", "積極"),
-)
 
 
 class BetTypeMetrics(TypedDict):
@@ -63,6 +63,7 @@ class PresetMetrics(TypedDict, total=False):
     total_bet: int
     total_return: int
     total_profit: int
+    forward_ops: PresetMetrics
 
 
 class RankByRow(TypedDict):
@@ -163,7 +164,7 @@ def _build_recommendation_comment(
     model_verdict: VerdictKey,
 ) -> str:
     if overall_verdict == "insufficient_data":
-        return "Forward Ops 実績が少ないため、性能判定は保留する。"
+        return "本番運用実績が少ないため、性能判定は保留する。"
     if overall_verdict == "caution":
         return "回収またはドローダウンが想定を下回っている。shrink フェーズの遵守を優先する。"
     if overall_verdict == "review":
@@ -171,6 +172,66 @@ def _build_recommendation_comment(
     if roi_verdict == "above_high" and model_verdict == "above_high":
         return "本番運用を継続する。短期的な好調は設定緩和の根拠にしない。"
     return "本番運用を継続する。4 プリセット比較はバックテスト整備後に判断する。"
+
+
+def _default_pending_presets() -> list[PresetMetrics]:
+    return [
+        {
+            "key": key,
+            "label": label,
+            "available": False,
+            "reason": "backtest_artifact_pending",
+        }
+        for key, label in BACKTEST_PRESET_KEYS
+    ]
+
+
+def _resolve_backtest_presets(
+    *,
+    run_preset_backtest: bool = False,
+    artifact_path: Path = DEFAULT_ARTIFACT_PATH,
+) -> tuple[list[PresetMetrics], dict[str, Any] | None]:
+    """プリセット BT 行を artifact または pending から解決する."""
+    if run_preset_backtest:
+        try:
+            artifact = run_and_save_preset_backtest_oof(output_path=artifact_path)
+            meta = load_preset_backtest_meta(artifact_path=artifact_path)
+            return cast(list[PresetMetrics], list(artifact["presets"])), meta
+        except Exception:
+            logger.warning("preset backtest 実行に失敗", exc_info=True)
+
+    loaded = load_preset_backtest_artifact(artifact_path=artifact_path)
+    if loaded is not None:
+        return cast(list[PresetMetrics], loaded), load_preset_backtest_meta(artifact_path=artifact_path)
+
+    return _default_pending_presets(), None
+
+
+def _attach_forward_ops_to_standard_preset(
+    backtest_presets: list[PresetMetrics],
+    production_preset: PresetMetrics,
+) -> list[PresetMetrics]:
+    """4 プリセット比較表の標準行 2 行目に本番運用 (Forward Ops) を載せる."""
+    merged: list[PresetMetrics] = []
+    for preset in backtest_presets:
+        if preset.get("key") == "standard":
+            merged.append(
+                cast(PresetMetrics, {**preset, "forward_ops": production_preset}),
+            )
+        else:
+            merged.append(preset)
+    return merged
+
+
+def _resolve_recommended_preset_label(backtest_presets: list[PresetMetrics]) -> str | None:
+    candidates = [
+        preset for preset in backtest_presets if preset.get("available") is True and int(preset.get("n_bets", 0)) >= 30
+    ]
+    if not candidates:
+        return None
+    best = max(candidates, key=lambda row: float(row.get("roi", 0.0)))
+    label = best.get("label")
+    return str(label) if isinstance(label, str) else None
 
 
 def _build_pro_summary(
@@ -188,7 +249,7 @@ def _build_pro_summary(
             "drawdown_verdict": "insufficient_data",
             "overall_verdict": "insufficient_data",
             "recommended_preset_label": "本番運用",
-            "recommendation_comment": "Forward Ops 実績がないため、性能判定は保留する。",
+            "recommendation_comment": "本番運用実績がないため、性能判定は保留する。",
             "strong_condition_label": None,
         }
 
@@ -509,6 +570,8 @@ def build_performance_dashboard(
     *,
     mvp_weekly_base: Path = DEFAULT_MVP_WEEKLY_BASE,
     output_path: Path = DEFAULT_OUTPUT_PATH,
+    run_preset_backtest: bool = False,
+    preset_backtest_artifact_path: Path = DEFAULT_ARTIFACT_PATH,
 ) -> PerformanceDashboardDocument:
     """mvp_weekly から performance_dashboard.json を生成する."""
     progress_path = mvp_weekly_base / "progress.json"
@@ -571,7 +634,7 @@ def build_performance_dashboard(
 
     production_preset: PresetMetrics = {
         "key": "production",
-        "label": "本番運用(Forward Ops)",
+        "label": "本番運用",
         "available": ticket_summary["n_bets"] > 0,
         "roi": float(ticket_summary["roi"]),
         "hit_rate": float(ticket_summary["hit_rate"]),
@@ -586,15 +649,10 @@ def build_performance_dashboard(
     if production_preset["available"] is False:
         production_preset["reason"] = "portfolio_bets_not_found"
 
-    pending_presets: list[PresetMetrics] = [
-        {
-            "key": key,
-            "label": label,
-            "available": False,
-            "reason": "backtest_artifact_pending",
-        }
-        for key, label in BACKTEST_PRESET_KEYS
-    ]
+    backtest_presets, backtest_meta = _resolve_backtest_presets(
+        run_preset_backtest=run_preset_backtest,
+        artifact_path=preset_backtest_artifact_path,
+    )
 
     rank_rows = _compute_rank_by_rows(predictions)
     baseline_rows = _compute_baseline_rows(predictions)
@@ -608,11 +666,19 @@ def build_performance_dashboard(
         resolve_strong_condition_label(conditional_rows_raw) if isinstance(conditional_rows_raw, list) else None
     )
 
+    recommended_backtest_label = _resolve_recommended_preset_label(backtest_presets)
     pro_summary = _build_pro_summary(
         production_preset=production_preset,
         baseline_rows=baseline_rows,
         strong_condition_label=strong_label,
     )
+    if recommended_backtest_label and pro_summary.get("available"):
+        pro_summary["recommended_preset_label"] = recommended_backtest_label
+        if pro_summary.get("overall_verdict") == "continue":
+            pro_summary["recommendation_comment"] = (
+                f"OOF 再シミュレーションでは「{recommended_backtest_label}」のバランスが相対的に良好である。"
+                "本番運用の設定変更は四半期合議でのみ行う。"
+            )
     interpretation = build_interpretation_block(
         model_metrics=model_performance,
         conditional=conditional_analysis,
@@ -630,11 +696,16 @@ def build_performance_dashboard(
         "backtest_conditions": {
             "available": True,
             "source": "mvp_weekly",
-            "description": "CG1 対象週の portfolio_bets / predictions を横断集計した Forward Ops サマリ",
+            "description": "CG1 対象週の portfolio_bets / predictions を横断集計した本番運用サマリ",
             "filters": {"count_for_cg1": True, "canonical_week_label_only": True},
-            "note": "4 プリセット比較はバックテスト artifact 整備後に拡張する",
+            "note": (
+                backtest_meta.get("note")
+                if backtest_meta
+                else "4 プリセット比較はバックテスト artifact 整備後に拡張する"
+            ),
+            "preset_backtest": backtest_meta,
         },
-        "presets": [production_preset, *pending_presets],
+        "presets": _attach_forward_ops_to_standard_preset(backtest_presets, production_preset),
         "metrics_by_bet_type": metrics_by_bet_type,
         "rank_by_model": {
             "available": bool(rank_rows),

@@ -1,0 +1,70 @@
+{
+  "generated_at": "2026-05-28T05:06:38.066745+00:00",
+  "approach": "oof_replay",
+  "approach_version": "A",
+  "note": "OOF 固定予測 + portfolio_simulator 再シミュレーション（Approach A）。Approach B（single_race MILP フル BT）で置き換え予定。",
+  "params_toml": "artifacts/portfolio_opt/best_portfolio_config.toml",
+  "models_dir": "artifacts/models",
+  "windows": {
+    "2023_2024": "artifacts/baseline/oof_predictions_2023_2024.csv",
+    "2024_2025": "artifacts/baseline/oof_predictions_2024_2025.csv"
+  },
+  "presets": [
+    {
+      "key": "standard",
+      "label": "標準",
+      "available": true,
+      "roi": 0.6042523182152039,
+      "hit_rate": 0.15092200725513905,
+      "max_drawdown": -41.294782747957,
+      "monthly_positive_rate": 0.0,
+      "n_bets": 13232,
+      "n_races": 3957,
+      "total_bet": 8713600,
+      "total_return": 5265213,
+      "total_profit": -3448387
+    },
+    {
+      "key": "conservative",
+      "label": "保守",
+      "available": true,
+      "roi": 0.6164433738942647,
+      "hit_rate": 0.1570651745606431,
+      "max_drawdown": -19.93905894963364,
+      "monthly_positive_rate": 0.0,
+      "n_bets": 12689,
+      "n_races": 3957,
+      "total_bet": 4815800,
+      "total_return": 2968668,
+      "total_profit": -1847132
+    },
+    {
+      "key": "diversified",
+      "label": "分散",
+      "available": true,
+      "roi": 0.6042523182152039,
+      "hit_rate": 0.15092200725513905,
+      "max_drawdown": -41.294782747957,
+      "monthly_positive_rate": 0.0,
+      "n_bets": 13232,
+      "n_races": 3957,
+      "total_bet": 8713600,
+      "total_return": 5265213,
+      "total_profit": -3448387
+    },
+    {
+      "key": "aggressive",
+      "label": "積極",
+      "available": true,
+      "roi": 0.607332675358061,
+      "hit_rate": 0.1512884455527847,
+      "max_drawdown": -40.97177831836436,
+      "monthly_positive_rate": 0.0,
+      "n_bets": 13233,
+      "n_races": 3957,
+      "total_bet": 8713600,
+      "total_return": 5292054,
+      "total_profit": -3421546
+    }
+  ]
+}

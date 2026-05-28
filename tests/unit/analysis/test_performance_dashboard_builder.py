@@ -106,10 +106,13 @@ def test_build_performance_dashboard_aggregates_forward_ops(tmp_path: Path) -> N
     assert document["data_kind"] == "forward_ops"
     assert document["validation_period"]["n_bets"] == 2
     assert document["validation_period"]["n_races"] == 2
-    production = document["presets"][0]
-    assert production["key"] == "production"
-    assert production["available"] is True
-    assert production["roi"] == pytest.approx(1.0)
+    assert len(document["presets"]) == 4
+    standard = next(row for row in document["presets"] if row["key"] == "standard")
+    forward_ops = standard.get("forward_ops")
+    assert isinstance(forward_ops, dict)
+    assert forward_ops["key"] == "production"
+    assert forward_ops["available"] is True
+    assert forward_ops["roi"] == pytest.approx(1.0)
     assert document["metrics_by_bet_type"]["win"]["n_bets"] == 2
     assert document["rank_by_model"]["available"] is True
     assert document["baseline_comparison"]["available"] is True

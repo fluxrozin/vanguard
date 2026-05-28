@@ -1,4 +1,8 @@
 import {
+  DASHBOARD_COPY,
+  resolveConditionDimensionLabel,
+} from "@/constants/dashboard-ui-labels";
+import {
   Card,
   CardContent,
   CardDescription,
@@ -29,12 +33,7 @@ function formatFloat(value: number | null | undefined, digits = 4): string {
 }
 
 function dimensionLabel(dimension: string): string {
-  const mapping: Record<string, string> = {
-    odds_band: "オッズ帯",
-    zone: "Zone",
-    bet_type: "券種",
-  };
-  return mapping[dimension] ?? dimension;
+  return resolveConditionDimensionLabel(dimension);
 }
 
 interface V2PerformanceModelMetricsCardProps {
@@ -49,11 +48,11 @@ export function V2PerformanceModelMetricsCard({
     return (
       <Card variant="edge">
         <CardHeader>
-          <CardTitle>モデル性能（OOF）</CardTitle>
+          <CardTitle>{DASHBOARD_COPY.modelPerformanceTitle}</CardTitle>
           <CardDescription>
             {model?.reason === "oof_predictions_not_found"
-              ? "OOF 予測 CSV が未配置である。artifacts/baseline/oof_predictions_*.csv を配置する。"
-              : "モデル性能データがない。"}
+              ? DASHBOARD_COPY.modelPerformanceUnavailableHint
+              : DASHBOARD_COPY.modelPerformanceUnavailable}
           </CardDescription>
         </CardHeader>
       </Card>
@@ -68,10 +67,9 @@ export function V2PerformanceModelMetricsCard({
     <div className="space-y-6">
       <Card variant="edge">
         <CardHeader>
-          <CardTitle>モデル性能（OOF バックテスト）</CardTitle>
+          <CardTitle>{DASHBOARD_COPY.modelPerformanceDetailTitle}</CardTitle>
           <CardDescription>
-            {model.dataKind ?? "oof_backtest"} — AUC / Log Loss / Brier（§9.12.2
-            Dev のみ開示）
+            {DASHBOARD_COPY.modelPerformanceDetailHint}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
@@ -86,8 +84,12 @@ export function V2PerformanceModelMetricsCard({
                   <th className="py-2 pr-4 font-medium">行数</th>
                   <th className="py-2 pr-4 font-medium">勝利 AUC</th>
                   <th className="py-2 pr-4 font-medium">複勝 AUC</th>
-                  <th className="py-2 pr-4 font-medium">Log Loss</th>
-                  <th className="py-2 font-medium">Brier</th>
+                  <th className="py-2 pr-4 font-medium">
+                    {DASHBOARD_COPY.logLoss}
+                  </th>
+                  <th className="py-2 font-medium">
+                    {DASHBOARD_COPY.brierScore}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -199,9 +201,10 @@ export function V2PerformanceConditionalCard({
   return (
     <Card variant="edge">
       <CardHeader>
-        <CardTitle>条件別成績（Forward Ops）</CardTitle>
+        <CardTitle>{DASHBOARD_COPY.conditionalPerformanceTitle}</CardTitle>
         <CardDescription>
-          オッズ帯・Zone・券種（最小 n={conditional.minNBets ?? 30}）
+          オッズ帯・人気帯・券種（{DASHBOARD_COPY.conditionalMinSample} n=
+          {conditional.minNBets ?? 30}）
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
@@ -214,10 +217,12 @@ export function V2PerformanceConditionalCard({
               <tr className="border-b">
                 <th className="py-2 pr-4 font-medium">軸</th>
                 <th className="py-2 pr-4 font-medium">区分</th>
-                <th className="py-2 pr-4 font-medium">n</th>
+                <th className="py-2 pr-4 font-medium">
+                  {DASHBOARD_COPY.sampleCount}
+                </th>
                 {showExpandedMetrics ? (
                   <>
-                    <th className="py-2 pr-4 font-medium">ROI</th>
+                    <th className="py-2 pr-4 font-medium">回収率</th>
                     <th className="py-2 font-medium">的中率</th>
                   </>
                 ) : (
@@ -271,8 +276,8 @@ export function V2PerformanceRiskCard({
   return (
     <Card variant="edge">
       <CardHeader>
-        <CardTitle>リスク簡易指標</CardTitle>
-        <CardDescription>連敗・高配当依存・Profit Factor</CardDescription>
+        <CardTitle>{DASHBOARD_COPY.riskMetricsTitle}</CardTitle>
+        <CardDescription>{DASHBOARD_COPY.riskMetricsHint}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         {risk.interpretation ? (
@@ -294,7 +299,9 @@ export function V2PerformanceRiskCard({
             </dd>
           </div>
           <div className="flex justify-between gap-4 md:block">
-            <dt className="text-muted-foreground">Profit Factor</dt>
+            <dt className="text-muted-foreground">
+              {DASHBOARD_COPY.profitFactor}
+            </dt>
             <dd className="font-mono font-medium tabular-nums">
               {formatFloat(risk.profitFactor, 2)}
             </dd>
@@ -424,10 +431,8 @@ export function V2PerformanceForwardOpsChartsCard({
   return (
     <Card variant="edge">
       <CardHeader>
-        <CardTitle>収支グラフ（Forward Ops）</CardTitle>
-        <CardDescription>
-          累積収支・月次収支（Dev のみ / CSS+SVG）
-        </CardDescription>
+        <CardTitle>{DASHBOARD_COPY.equityChartsTitle}</CardTitle>
+        <CardDescription>{DASHBOARD_COPY.equityChartsHint}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <div>
@@ -467,8 +472,8 @@ export function V2PerformanceInterpretationCard({
   return (
     <Card variant="edge">
       <CardHeader>
-        <CardTitle>解釈コメント</CardTitle>
-        <CardDescription>§13.1 テンプレ判定文（Dev）</CardDescription>
+        <CardTitle>{DASHBOARD_COPY.interpretationTitle}</CardTitle>
+        <CardDescription>{DASHBOARD_COPY.interpretationHint}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-2 text-sm">
         {entries.map((entry) =>

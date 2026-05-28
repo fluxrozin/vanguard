@@ -1,3 +1,4 @@
+import { DASHBOARD_COPY } from "@/constants/dashboard-ui-labels";
 import {
   Card,
   CardContent,
@@ -46,8 +47,10 @@ export function V2RollingStabilityCard({
     return (
       <Card variant="edge" className={className}>
         <CardHeader>
-          <CardTitle>ローリング安定性（8 週）</CardTitle>
-          <CardDescription>週次 ROI プロキシの 8 週推移</CardDescription>
+          <CardTitle>{DASHBOARD_COPY.rollingStabilityTitle}</CardTitle>
+          <CardDescription>
+            {DASHBOARD_COPY.rollingStabilityEmptyHint}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground text-sm">
@@ -62,7 +65,7 @@ export function V2RollingStabilityCard({
     return (
       <Card variant="edge" className={className}>
         <CardHeader>
-          <CardTitle>ローリング安定性（8 週）</CardTitle>
+          <CardTitle>{DASHBOARD_COPY.rollingStabilityTitle}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground text-sm">
@@ -80,7 +83,7 @@ export function V2RollingStabilityCard({
     >
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          ローリング安定性（8 週）
+          {DASHBOARD_COPY.rollingStabilityTitle}
           {isWarn ? (
             <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
               警告
@@ -88,13 +91,13 @@ export function V2RollingStabilityCard({
           ) : null}
         </CardTitle>
         <CardDescription>
-          8 週 Sharpe・平均 ROI・週次 max_drawdown（roi_proxy_corrected ベース）
+          {DASHBOARD_COPY.rollingStabilityDetailHint}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-1 gap-3 text-sm md:grid-cols-3">
           <div className="rounded border p-3">
-            <p className="text-muted-foreground">8週 Sharpe</p>
+            <p className="text-muted-foreground">{DASHBOARD_COPY.sharpe8w}</p>
             <p className="font-numeric text-lg font-semibold tabular-nums">
               {cards?.rolling_8w_sharpe?.toFixed(4) ??
                 stability?.rolling_8w_sharpe?.toFixed(4) ??
@@ -110,7 +113,7 @@ export function V2RollingStabilityCard({
             </p>
           </div>
           <div className="rounded border p-3">
-            <p className="text-muted-foreground">8週 平均 ROI</p>
+            <p className="text-muted-foreground">{DASHBOARD_COPY.meanRoi8w}</p>
             <p className="font-numeric text-lg font-semibold tabular-nums">
               {cards?.rolling_8w_mean_roi?.toFixed(4) ??
                 stability?.rolling_8w_mean_roi?.toFixed(4) ??
@@ -126,7 +129,7 @@ export function V2RollingStabilityCard({
             </p>
           </div>
           <div className="rounded border p-3">
-            <p className="text-muted-foreground">今週 ROI</p>
+            <p className="text-muted-foreground">{DASHBOARD_COPY.weeklyRoi}</p>
             <p className="font-numeric text-lg font-semibold tabular-nums">
               {cards?.latest_week_roi?.toFixed(4) ?? "—"}
             </p>
@@ -152,9 +155,13 @@ export function V2RollingStabilityCard({
             <thead>
               <tr className="border-b text-left">
                 <th className="pr-4 pb-2 font-medium">週</th>
-                <th className="pr-4 pb-2 text-right font-medium">n_bets</th>
-                <th className="pr-4 pb-2 text-right font-medium">ROI</th>
-                <th className="pb-2 text-right font-medium">max_drawdown</th>
+                <th className="pr-4 pb-2 text-right font-medium">
+                  {DASHBOARD_COPY.sampleCount}
+                </th>
+                <th className="pr-4 pb-2 text-right font-medium">回収率</th>
+                <th className="pb-2 text-right font-medium">
+                  {DASHBOARD_COPY.maxDrawdown}
+                </th>
               </tr>
             </thead>
             <tbody>

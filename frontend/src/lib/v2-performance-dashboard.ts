@@ -14,6 +14,8 @@ export type PerformancePresetRow = {
   totalBet?: number;
   totalReturn?: number;
   totalProfit?: number;
+  /** 標準プリセット行の 2 行目: 本番運用実績 */
+  forwardOps?: PerformancePresetRow;
 };
 
 export type PerformanceRankByRow = {
@@ -188,6 +190,12 @@ function parsePresetRow(raw: unknown): PerformancePresetRow | null {
   if (!key || !label) {
     return null;
   }
+  const forwardOpsRaw = row.forward_ops;
+  const forwardOps =
+    forwardOpsRaw && typeof forwardOpsRaw === "object"
+      ? parsePresetRow(forwardOpsRaw)
+      : null;
+
   return {
     key,
     label,
@@ -202,6 +210,7 @@ function parsePresetRow(raw: unknown): PerformancePresetRow | null {
     totalBet: toNumber(row.total_bet) ?? undefined,
     totalReturn: toNumber(row.total_return) ?? undefined,
     totalProfit: toNumber(row.total_profit) ?? undefined,
+    forwardOps: forwardOps ?? undefined,
   };
 }
 

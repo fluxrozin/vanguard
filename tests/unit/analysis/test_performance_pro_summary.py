@@ -47,7 +47,7 @@ def test_build_pro_summary_excludes_raw_numbers() -> None:
     summary = _build_pro_summary(
         production_preset={
             "key": "production",
-            "label": "本番運用(Forward Ops)",
+            "label": "本番運用",
             "available": True,
             "roi": 0.82,
             "hit_rate": 0.12,
@@ -90,7 +90,7 @@ def test_build_pro_summary_includes_strong_condition_label() -> None:
     summary = _build_pro_summary(
         production_preset={
             "key": "production",
-            "label": "本番運用(Forward Ops)",
+            "label": "本番運用",
             "available": True,
             "roi": 0.95,
             "hit_rate": 0.15,
@@ -103,9 +103,9 @@ def test_build_pro_summary_includes_strong_condition_label() -> None:
             "total_profit": -5000,
         },
         baseline_rows=cast(list[BaselineRow], []),
-        strong_condition_label="オッズ帯「5.0〜10」で Forward Ops が好調",
+        strong_condition_label="オッズ帯「5.0〜10」で本番運用が好調",
     )
-    assert summary["strong_condition_label"] == "オッズ帯「5.0〜10」で Forward Ops が好調"
+    assert summary["strong_condition_label"] == "オッズ帯「5.0〜10」で本番運用が好調"
 
 
 def test_resolve_overall_verdict_review_when_model_lags() -> None:
