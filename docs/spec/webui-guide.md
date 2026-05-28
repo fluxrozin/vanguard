@@ -80,6 +80,8 @@ P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で
 
 **2026-05-28 追記**: **性能ダッシュボード**（§9.12）— Perf-1〜3 実装完了（Dev `/dev/pro/performance` + Pro 要約カード）。証跡: [`doctrine_integration_P17_performance_dashboard_impl_20260528.md`](../analysis/evidence/doctrine_integration_P17_performance_dashboard_impl_20260528.md)
 
+**2026-05-28 追記**: **P13 思想整合（doctrine_alignment）のダッシュボード統合** — 専用ルート `/pro/doctrine`・`/dev/pro/doctrine` を廃止し、`V2DoctrineAlignmentPanel` を `/pro` および Dev `/dev/pro`（「今週の運用」タブ）へ統合。Zone 配分・signed KL 6 マスを Pro でも表示。旧 URL は `#doctrine-alignment` 付きへクライアントリダイレクト。正本は §9.1・§9.11.3・§9.12.7。証跡: [`doctrine_integration_P13_dashboard_integration_20260528.md`](../analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md)
+
 ## 2. 画面構成
 
 ### 2.1 基本画面
@@ -522,28 +524,29 @@ Plan 正本: [`doctrine-integration-plan.md`](../../work/plan/doctrine-integrati
 
 ### 9.1 新 UI ルート設計（凍結案）
 
-| ルート（v3.0）         | vessel | 画面                                                                   | 備考                                                               |
-| ---------------------- | ------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `/`                    | PRO    | **本格ホーム**（ダッシュボード）                                       | **起動時デフォルト**。`/pro` へリダイレクト可                      |
-| `/pro`                 | PRO    | 本格ダッシュボード（週次サマリ・shrink フェーズ・理由ラベル集約）      | 旧 `/monitoring` を統合。初回アクセスで PRO セッションを暗黙宣言可 |
-| `/pro/races`           | PRO    | レース一覧                                                             | 旧 `/` の PRO 版                                                   |
-| `/pro/race/[raceId]`   | PRO    | PRO 1 レース（3 層 UX）                                                | 正本 **長期運用** + 任意 **戦術**（§9.4.5.1 `ProRaceTacticField`） |
-| `/pro/settings`        | PRO    | 設定（影響プレビュー 2 段階）                                          | 数値はプレビュー時のみ。**遊びモード開始**の補助導線を置いてよい   |
-| `/play`                | PLAY   | **レース選択へリダイレクト**                                           | 旧「残額ハブ」は廃止。`/play/races` が PLAY のホーム（§9.2.1）     |
-| `/play/races`          | PLAY   | レース選択                                                             | 残額 0 ではレース選択不可・**本格運用に戻る**（§9.2.1）            |
-| `/play/race/[raceId]`  | PLAY   | PLAY 1 レース                                                          | **買い方** 通常/勝負（§9.4.6）。残額はサイトヘッダ帯（§9.2.1）     |
-| `/play/settings`       | —      | **廃止**（`/play/races` へリダイレクト）                               | 開始時予算・残額はヘッダ帯で表示（§9.2.1）                         |
-| `/legacy`              | —      | 旧 UI トップ（レース一覧）                                             | **参照用**。本番日常は `/pro`                                      |
-| `/legacy/monitoring`   | —      | 旧週次モニタリング                                                     | 同上                                                               |
-| `/legacy/race/[id]`    | —      | 旧 1 レース画面                                                        | **長期運用**のみ推奨。`single_race_opt` は API 410                 |
-| （301）                | —      | `/monitoring` → `/legacy/monitoring`、`/race/:id` → `/legacy/race/:id` | 旧ブックマーク互換（`next.config.ts`）                             |
-| `/dev/pro`             | —      | Dev ダッシュボード（§9.11）                                            | PRO 閲覧専用。`/pro` からの導線なし                                |
-| `/dev/pro/performance` | —      | Dev 性能ダッシュボード（§9.12 Perf-1）                                 | 週次券種別・ローリング 8 週（Dev フル）                            |
-| `/dev/pro/races`       | —      | Dev レース一覧                                                         | 同上                                                               |
-| `/dev/pro/race/[id]`   | —      | Dev PRO 1 レース（内部数値開示）                                       | 同上                                                               |
-| `/dev/pro/settings`    | —      | Dev 設定（preview GET のみ）                                           | mutation commit 不可                                               |
-| `/dev/pro/predictions` | —      | Dev 予測履歴                                                           | 同上                                                               |
-| `/dev/pro/doctrine`    | —      | Dev doctrine 整合パネル                                                | 同上                                                               |
+| ルート（v3.0）         | vessel | 画面                                                                   | 備考                                                                                                                            |
+| ---------------------- | ------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                    | PRO    | **本格ホーム**（ダッシュボード）                                       | **起動時デフォルト**。`/pro` へリダイレクト可                                                                                   |
+| `/pro`                 | PRO    | 本格ダッシュボード（週次サマリ・shrink・思想整合・性能要約）           | 旧 `/monitoring` を統合。**P13** `V2DoctrineAlignmentPanel`（`#doctrine-alignment`）。初回アクセスで PRO セッションを暗黙宣言可 |
+| `/pro/races`           | PRO    | レース一覧                                                             | 旧 `/` の PRO 版                                                                                                                |
+| `/pro/race/[raceId]`   | PRO    | PRO 1 レース（3 層 UX）                                                | 正本 **長期運用** + 任意 **戦術**（§9.4.5.1 `ProRaceTacticField`）                                                              |
+| `/pro/settings`        | PRO    | 設定（影響プレビュー 2 段階）                                          | 数値はプレビュー時のみ。**遊びモード開始**の補助導線を置いてよい                                                                |
+| `/play`                | PLAY   | **レース選択へリダイレクト**                                           | 旧「残額ハブ」は廃止。`/play/races` が PLAY のホーム（§9.2.1）                                                                  |
+| `/play/races`          | PLAY   | レース選択                                                             | 残額 0 ではレース選択不可・**本格運用に戻る**（§9.2.1）                                                                         |
+| `/play/race/[raceId]`  | PLAY   | PLAY 1 レース                                                          | **買い方** 通常/勝負（§9.4.6）。残額はサイトヘッダ帯（§9.2.1）                                                                  |
+| `/play/settings`       | —      | **廃止**（`/play/races` へリダイレクト）                               | 開始時予算・残額はヘッダ帯で表示（§9.2.1）                                                                                      |
+| `/legacy`              | —      | 旧 UI トップ（レース一覧）                                             | **参照用**。本番日常は `/pro`                                                                                                   |
+| `/legacy/monitoring`   | —      | 旧週次モニタリング                                                     | 同上                                                                                                                            |
+| `/legacy/race/[id]`    | —      | 旧 1 レース画面                                                        | **長期運用**のみ推奨。`single_race_opt` は API 410                                                                              |
+| （301）                | —      | `/monitoring` → `/legacy/monitoring`、`/race/:id` → `/legacy/race/:id` | 旧ブックマーク互換（`next.config.ts`）                                                                                          |
+| `/dev/pro`             | —      | Dev ダッシュボード（§9.11 + §9.12）                                    | 性能タブ統合。**P13** 思想整合は「今週の運用」タブ。`/pro` からの導線なし                                                       |
+| `/dev/pro/performance` | —      | （301）→ `/dev/pro`                                                    | 旧ブックマーク互換。`?section=` を引き継ぐ                                                                                      |
+| `/dev/pro/races`       | —      | Dev レース一覧                                                         | 同上                                                                                                                            |
+| `/dev/pro/race/[id]`   | —      | Dev PRO 1 レース（内部数値開示）                                       | 同上                                                                                                                            |
+| `/dev/pro/settings`    | —      | Dev 設定（preview GET のみ）                                           | mutation commit 不可                                                                                                            |
+| `/dev/pro/predictions` | —      | Dev 予測履歴                                                           | 同上                                                                                                                            |
+| （クライアント）       | —      | `/pro/doctrine` → `/pro#doctrine-alignment`                            | 旧 P13 専用画面のブックマーク互換                                                                                               |
+| （クライアント）       | —      | `/dev/pro/doctrine` → `/dev/pro?section=weekly#doctrine-alignment`     | 同上                                                                                                                            |
 
 **Stage 4 以降**: `/v2/*` は `/pro`・`/:path*` へ 301。並走実装だった `frontend/src/app/v2/` は `(operator)/` に昇格済み（§1.1.4・[Stage 4 証跡](../analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md)）。
 
@@ -1460,15 +1463,16 @@ PRO/PLAY と同様、**ヘッダー帯・フッター帯のみ** vessel 色で�
 
 Dev UI のルートは **`/pro/*` と対称** とし、実装は **PRO ページコンポーネントの共有** を正本とする（コピペによる `/pro` との乖離を禁止）。
 
-| Dev ルート               | 対応する PRO 正本  | 備考                               |
-| ------------------------ | ------------------ | ---------------------------------- |
-| `/dev/pro`               | `/pro`             | ダッシュボード + 内部 KPI パネル   |
-| `/dev/pro/performance`   | （専用）           | 性能ダッシュボード Perf-1（§9.12） |
-| `/dev/pro/races`         | `/pro/races`       | レース一覧                         |
-| `/dev/pro/race/[raceId]` | `/pro/race/[id]`   | 1 レース + 内部数値パネル          |
-| `/dev/pro/settings`      | `/pro/settings`    | preview GET のみ（commit 不可）    |
-| `/dev/pro/predictions`   | `/pro/predictions` | 予測履歴                           |
-| `/dev/pro/doctrine`      | `/pro/doctrine`    | doctrine 整合                      |
+| Dev ルート               | 対応する PRO 正本  | 備考                                                              |
+| ------------------------ | ------------------ | ----------------------------------------------------------------- |
+| `/dev/pro`               | `/pro`             | ダッシュボード + 内部 KPI + **思想整合**（`#doctrine-alignment`） |
+| `/dev/pro/performance`   | `/dev/pro`         | **301 互換**（§9.12 タブ統合済）                                  |
+| `/dev/pro/races`         | `/pro/races`       | レース一覧                                                        |
+| `/dev/pro/race/[raceId]` | `/pro/race/[id]`   | 1 レース + 内部数値パネル                                         |
+| `/dev/pro/settings`      | `/pro/settings`    | preview GET のみ（commit 不可）                                   |
+| `/dev/pro/predictions`   | `/pro/predictions` | 予測履歴                                                          |
+
+**P13 思想整合（2026-05-28 統合）**: 専用ルートは廃止。`V2DoctrineAlignmentPanel`（`v2-doctrine-alignment.ts`）を **`/pro` 本文**および Dev **`/dev/pro` の「今週の運用」タブ**に配置する。表示項目: Zone 配分・signed KL 6 マス・school 分類・週次損失 4 区分・戦術切替（週内）等。監視専用（Plan §5.13.2）。Pro では auto-halt / 的中率 verdict は既存カードと重複しないよう `embedded` モードで戦術切替のみ別カード化。
 
 **API 契約**:
 
@@ -1540,7 +1544,7 @@ Dev パネル内では **生 JSON・内部キー表示を許可** する（§9.9
 | Dev-0 | `VANGUARD_DEV_UI_ENABLED` + middleware + `DevLayoutShell` + 404 骨格                | env off で `/dev` 不可       |
 | Dev-1 | `/dev/pro/race/[id]` + 共有 PRO 1 レース + `readOnly` + 内部数値パネル              | PRO 閲覧と同一データ         |
 | Dev-2 | `/dev/pro` ダッシュボード・`/dev/pro/races`                                         | 監視 GET 整合                |
-| Dev-3 | settings preview / doctrine / predictions                                           | mutation UI なし             |
+| Dev-3 | settings preview / predictions（思想整合は `/dev/pro` 週次タブに統合）              | mutation UI なし             |
 | Dev-4 | API `dev_debug` フィールド（`VANGUARD_DEV_UI_ENABLED` + `X-Vanguard-Dev-Debug: 1`） | ✅ 二重ゲート・予測/予算 GET |
 
 着手タイミング: P17 Stage 5 観察中〜 legacy 削除前後（checklist §5.14 Dev UI 行を参照）。
@@ -1575,12 +1579,13 @@ Dev は PRO コンポーネント共有 + `showInternalMetrics` / `mode: "dev" |
 
 #### 9.12.3 ルート（計画）
 
-| ルート                 | 対応 PRO 正本 | 備考                                                                  |
-| ---------------------- | ------------- | --------------------------------------------------------------------- |
-| `/dev/pro/performance` | （専用）      | Dev **フル** 性能ダッシュボード。タブ構成は設計正本 §12               |
-| `/pro`                 | `/pro`        | 週次運用監視を維持。**要約カード**（推奨判定・verdict）のみ将来追加可 |
+| ルート                 | 対応 PRO 正本 | 備考                                                                                    |
+| ---------------------- | ------------- | --------------------------------------------------------------------------------------- |
+| `/dev/pro`             | `/pro`        | Dev **フル** 性能ダッシュボード（タブ構成は設計正本 §12）。**P13** は「今週の運用」タブ |
+| `/dev/pro/performance` | `/dev/pro`    | **301** → `/dev/pro`（`?section=` 引き継ぎ）                                            |
+| `/pro`                 | `/pro`        | 週次運用監視 + **思想整合** + **性能要約カード**（Perf-3）                              |
 
-`/dev/pro/performance` は §9.11 の Dev ルート群に追加する。実装前でも本節と checklist で正本化する。
+Dev の性能 UI は **`/dev/pro` に統合**済み。`/dev/pro/performance` は旧ブックマーク互換のみ。
 
 #### 9.12.4 データ源（計画）
 
@@ -1602,8 +1607,27 @@ Dev は PRO コンポーネント共有 + `showInternalMetrics` / `mode: "dev" |
 | Perf-3 | Pro ホーム要約カード（verdict・推奨判定のみ）                                | ✅ §9.3 準拠 · [impl](../analysis/evidence/doctrine_integration_P17_performance_dashboard_impl_20260528.md) |
 | Perf-4 | 条件別分析・グラフ・解釈・モデル性能（§15.2）                                | ✅ [impl](../analysis/evidence/doctrine_integration_Perf4_impl_20260528.md)（2026-05-28 合議可決）          |
 | Perf-5 | 競馬場×距離多軸・4 プリセット BT 比較                                        | 次四半期候補                                                                                                |
+| P13-UI | P13 思想整合パネルのダッシュボード統合（専用ルート廃止）                     | ✅ §9.12.7                                                                                                  |
 
 着手タイミング: Doctrine 層 A forward と **並走可**。ただし `mvp_weekly` の n_bets 不足週では Dev 表示が空になりうるため、Phase 1 はバックテスト artifacts の併記を Dev のみ許容する。
+
+#### 9.12.7 P13 思想整合（doctrine_alignment）の載せ方
+
+**Status**: **Implemented**（2026-05-28）
+
+Plan §5.13（P13 週次レポート）の `doctrine_alignment` ブロックを、運用者が週次運用と同一画面で確認できるよう **専用ルートからダッシュボードへ統合**した。
+
+| 観点           | `/pro`（Operator）                                                             | `/dev/pro`（Dev）                                                     |
+| -------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| コンポーネント | `V2DoctrineAlignmentPanel`（`embedded`）                                       | 同上（`showExpandedMetrics` 時は規律カードもフル）                    |
+| アンカー       | `#doctrine-alignment`                                                          | 同上（`?section=weekly` 推奨）                                        |
+| 開示           | **Zone 配分・signed KL 6 マス**・school・損失 4 区分・的中率・α 等（監視専用） | 同上 + `DevInternalMetricsPanel`（週次タブ末尾）                      |
+| データ源       | `GET /api/monitoring/weekly/latest` の `doctrine_alignment`                    | 同上                                                                  |
+| 廃止ルート     | `/pro/doctrine`（→ `/pro#doctrine-alignment`）                                 | `/dev/pro/doctrine`（→ `/dev/pro?section=weekly#doctrine-alignment`） |
+
+**§9.3 との関係**: 性能タブ（運用成績・モデル等）の回収率生値非表示は不変。思想整合は **週次監視**（CG-1・auto-halt と同列）であり、Plan §5.13.2 の「可視化のみ・自動配分変更なし」を継承する。的中率の verdict ラベルは `V2HitRateContextCard` が担い、思想整合パネルとの重複は `embedded` で抑える。
+
+**実装**: `frontend/src/components/v2/v2-doctrine-alignment-panel.tsx` · `v2-pro-dashboard-view.tsx` · `v2-pro-performance-dashboard-view.tsx` · 文言 `dashboard-ui-labels.ts`（`doctrineAlignmentTitle` 等）。**証跡**: [`doctrine_integration_P13_dashboard_integration_20260528.md`](../analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md)
 
 #### 9.12.6 §9.3 / §9.11 との関係
 

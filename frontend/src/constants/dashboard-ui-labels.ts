@@ -130,7 +130,10 @@ export const DASHBOARD_COPY = {
   weekLabelField: "対象週",
   weeklyBetsField: "今週の購入件数",
   weeklySummaryFootnote:
-    "的中率の戦術別基準は Doctrine パネルを参照。全期間の検証は「運用成績」タブで確認する。",
+    "的中率の戦術別基準は下記「思想整合」セクションを参照。全期間の検証は「運用成績」タブで確認する。",
+  doctrineAlignmentTitle: "思想整合（週次監視）",
+  doctrineAlignmentHint:
+    "Zone 配分・signed KL 6 マス等。監視専用で自動配分は変更しない（Plan §5.13）。",
   progressUpdatedAt: "集計更新",
   // 券種別
   betTypeMetricsExpandedHint: "回収率・的中率・収支の詳細（週次集計）。",

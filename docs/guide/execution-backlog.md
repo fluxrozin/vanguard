@@ -360,14 +360,14 @@ P0-A 実施記録（2026w14・2026w15）と 2026w14 運用フォロー記録は�
 
 DB 待ち以外で着手可能だった follow-up を消化した。
 
-| タスク                                    | 状態 | 証跡                                                                                                                                                                                                                    |
-| ----------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P4 Hard Optuna 50t + 層 B replay + gate10 | ✅   | [hard bounded](../analysis/evidence/doctrine_integration_P4_hard_bounded_20260528.md)（gate10 **未達**・Firm 維持） / [methodology](../analysis/evidence/doctrine_integration_P4_portfolio_opt_methodology_20260528.md) |
-| P10 §5.10.4 DECISION READ 01-04           | ✅   | [decision read](../analysis/evidence/doctrine_integration_P10_decision_read_20260527.md)                                                                                                                                |
-| P13 Doctrine Alignment 専用画面           | ✅   | `/pro/doctrine` · `V2DoctrineAlignmentPanel`                                                                                                                                                                            |
-| 正本同期 `system-design.md` §5.1 器分離   | ✅   | [§5.1](../spec/system-design.md#51-成果物契約)                                                                                                                                                                          |
-| Storybook 導入 + 3 コンポーネント stories | ✅   | [storybook](../analysis/evidence/doctrine_integration_P17_storybook_20260527.md)                                                                                                                                        |
-| P3 Prod GO（kl_filter 本番 ON）           | ✅   | [prod go](../analysis/evidence/doctrine_integration_P3_prod_go_20260527.md) / [minutes](../analysis/evidence/doctrine_integration_gate2_p3_council_minutes_20260527.md)                                                 |
+| タスク                                    | 状態 | 証跡                                                                                                                                                                                                                                                                                     |
+| ----------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P4 Hard Optuna 50t + 層 B replay + gate10 | ✅   | [hard bounded](../analysis/evidence/doctrine_integration_P4_hard_bounded_20260528.md)（gate10 **未達**・Firm 維持） / [methodology](../analysis/evidence/doctrine_integration_P4_portfolio_opt_methodology_20260528.md)                                                                  |
+| P10 §5.10.4 DECISION READ 01-04           | ✅   | [decision read](../analysis/evidence/doctrine_integration_P10_decision_read_20260527.md)                                                                                                                                                                                                 |
+| P13 思想整合 UI（ダッシュボード統合）     | ✅   | `/pro#doctrine-alignment` · Dev `/dev/pro` 週次タブ · `V2DoctrineAlignmentPanel` — [evidence](../analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md) · [webui-guide §9.12.7](../spec/webui-guide.md#9127-p13-思想整合doctrine_alignmentの載せ方)（2026-05-28） |
+| 正本同期 `system-design.md` §5.1 器分離   | ✅   | [§5.1](../spec/system-design.md#51-成果物契約)                                                                                                                                                                                                                                           |
+| Storybook 導入 + 3 コンポーネント stories | ✅   | [storybook](../analysis/evidence/doctrine_integration_P17_storybook_20260527.md)                                                                                                                                                                                                         |
+| P3 Prod GO（kl_filter 本番 ON）           | ✅   | [prod go](../analysis/evidence/doctrine_integration_P3_prod_go_20260527.md) / [minutes](../analysis/evidence/doctrine_integration_gate2_p3_council_minutes_20260527.md)                                                                                                                  |
 
 起動: `uv run task web:storybook`（port 6006）。ビルド: `uv run task web:storybook:build`。
 
@@ -474,7 +474,7 @@ bash scripts/run_doctrine_layer_a_weekly.sh YYYYwWW
 - P14 PL ベンチ: [benchmark](../analysis/evidence/doctrine_integration_P14_pl_shadow_benchmark_20260527.md)
 - P5 Stage 2: [stage2 sweep](../analysis/evidence/doctrine_integration_P5_stage2_shadow_sweep_20260527.md) / [FNR layer B](../analysis/evidence/doctrine_integration_P5_fnr_shadow_layer_b_20260527.md)
 - P10 DECISION READ: [decision read](../analysis/evidence/doctrine_integration_P10_decision_read_20260527.md)
-- P13 UI: `/pro/doctrine`（`V2DoctrineAlignmentPanel`）
+- P13 UI: `/pro#doctrine-alignment` + Dev `/dev/pro` 週次タブ — [dashboard integration](../analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md)（専用ルート廃止 2026-05-28）
 - Storybook: [storybook](../analysis/evidence/doctrine_integration_P17_storybook_20260527.md)
 
 ---

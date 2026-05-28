@@ -44,3 +44,8 @@ uv run task quality:backend
 ## 関連コミット
 
 - `cf202bd` — P13 doctrine_alignment 週次ブロックと P2 zone_share 週次出力を追加
+
+## 追補（2026-05-28）— Frontend UI
+
+- **2026-05-27**: P13 専用画面 `/pro/doctrine` + `V2DoctrineAlignmentPanel` を追加（checklist 当時の記録）。
+- **2026-05-28**: 専用画面を廃止しダッシュボードへ統合。正本・実装詳細は [P13 ダッシュボード統合](./doctrine_integration_P13_dashboard_integration_20260528.md) および [`webui-guide.md`](../../spec/webui-guide.md) §9.12.7。

@@ -64,3 +64,7 @@ uv run task analysis:probe-doctrine-forward-weeks
 - [P13 着手 evidence](./doctrine_integration_P13_20260525.md)
 - [forward 週マップ](./doctrine_integration_W1_week_map_20260525.md)
 - [w22/w23 データ待ち](./doctrine_integration_p0_w22_data_wait_20260526.md)
+
+## 追補（2026-05-28）
+
+週次 `doctrine_alignment` の **UI 表示**は `/pro#doctrine-alignment` および Dev `/dev/pro` 週次タブに統合済み — [dashboard integration](./doctrine_integration_P13_dashboard_integration_20260528.md)

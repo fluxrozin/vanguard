@@ -2,7 +2,11 @@
 
 本ディレクトリは [`work/materials/`](../materials/) 配下の Vanguard 思想書（Doctrine 全 5 巻 + 補巻 Vol.VI 資金編）を、現行 Vanguard システム（`docs/spec/` 正本仕様・`src/vanguard/` 実装・`frontend/` UI）へ段階的に統合するための計画文書群である。
 
-**直近の改訂（2026-05-27 P3 Prod GO 追補）**: checklist §0.1・§4.17g・正本 prod TOML を同期。**本番 prod TOML に doctrine 反映済みは P1（⅛ Kelly）+ P3（kl_filter）**。P6 race_type filter / P5 decision threshold / P4 Firm α は Shadow または既定 OFF。P17 Stage 4 リリース済・Stage 5 観察中。Gate 1–3 **正式**判定は層 A forward（w23+）待ち。P5 / P8 / P11 **着手判定合議**は P3 Prod GO 充足済（G2-P3-4）。
+**直近の改訂（2026-05-28 P13 UI ダッシュボード統合）**: P13 思想整合（`V2DoctrineAlignmentPanel`）を `/pro` および Dev `/dev/pro` に統合。専用ルート `/pro/doctrine` を廃止（旧 URL はリダイレクト）。証跡: [`doctrine_integration_P13_dashboard_integration_20260528.md`](../../docs/analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md) · [`webui-guide.md`](../../docs/spec/webui-guide.md) §9.12.7
+
+**前回改訂（2026-05-28 マルチユーザー + 自動予測）**: [`multi-user-auto-predict-plan.md`](./multi-user-auto-predict-plan.md) / [`multi-user-auto-predict-design.md`](./multi-user-auto-predict-design.md) を起票。Google OAuth・ユーザー台帳・per-user 予算・PRO 自動予測（標準固定）・CF Access 廃止を Phase 0–5 で計画。
+
+**前回改訂（2026-05-27 P3 Prod GO 追補）**: checklist §0.1・§4.17g・正本 prod TOML を同期。**本番 prod TOML に doctrine 反映済みは P1（⅛ Kelly）+ P3（kl_filter）**。P6 race_type filter / P5 decision threshold / P4 Firm α は Shadow または既定 OFF。P17 Stage 4 リリース済・Stage 5 観察中。Gate 1–3 **正式**判定は層 A forward（w23+）待ち。P5 / P8 / P11 **着手判定合議**は P3 Prod GO 充足済（G2-P3-4）。
 
 **前回改訂（2026-05-26 同日内追補・plan.md v2.6 / Doctrine Vol.III §07 / Vol.IV §07 拡張 / Vol.VI §06–§08 拡張 の同期統合）**: Doctrine 4 件の改訂を本書に同期した。**本期は実装非破壊**を維持し、新規実装が必要な要件は次クォーター四半期合議に持ち越す判断を採用した。
 
@@ -25,6 +29,8 @@
 | 2   | [`doctrine-integration-runbook.md`](./doctrine-integration-runbook.md)     | 実施手順書                              | 実装担当（日次）                |
 | 3   | [`doctrine-integration-roadmap.md`](./doctrine-integration-roadmap.md)     | ロードマップ                            | PM / 運用責任者（週次）         |
 | 4   | [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) | チェックリスト（v2.6 で合議事項 21 件） | Gate 判定者・合議参加者（節目） |
+| 5   | [`multi-user-auto-predict-plan.md`](./multi-user-auto-predict-plan.md)     | マルチユーザー + 自動予測 実装計画      | 実装担当・運用責任者            |
+| 6   | [`multi-user-auto-predict-design.md`](./multi-user-auto-predict-design.md) | 同上 詳細設計                           | 実装担当                        |
 
 ## 2. 文書間の責務分担
 
@@ -74,5 +80,6 @@
 - P17 Stage 4 証跡: [`doctrine_integration_P17_stage4_release_20260527.md`](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md)
 - P17 Stage 5 監視: [`doctrine_integration_P17_stage5_monitor_20260527.md`](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md)
 - P17 レガシー UI 運用・削除方針: [`doctrine_integration_P17_legacy_ui_ops_policy_20260527.md`](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)（本番は `/pro`・`/play`、レガシー UI コード削除は Stage 5 観察後）
+- P13 思想整合 UI 統合: [`doctrine_integration_P13_dashboard_integration_20260528.md`](../../docs/analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md)
 - P17 旧統計スナップショット: `artifacts/legacy_single_race/<yyyymmdd>/`（Stage 4 リリース時点で読み取り専用・Plan §5.17.6.3）
 - 入力資料: [`work/materials/`](../materials/) 配下の Doctrine 全 5 巻 + 補巻 Vol.VI 資金編

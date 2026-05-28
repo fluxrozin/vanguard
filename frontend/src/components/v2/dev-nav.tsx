@@ -15,7 +15,6 @@ function isActive(pathname: string, href: string, exact: boolean): boolean {
 const DEV_NAV_ITEMS = [
   { href: "/dev/pro", label: "ダッシュボード", exact: true as const },
   { href: "/dev/pro/races", label: "レース一覧", exact: false as const },
-  { href: "/dev/pro/doctrine", label: "Doctrine", exact: true as const },
   { href: "/dev/pro/settings", label: "設定", exact: true as const },
 ];
 

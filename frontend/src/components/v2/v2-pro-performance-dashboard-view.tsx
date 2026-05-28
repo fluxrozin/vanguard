@@ -8,6 +8,7 @@ import { ShrinkPhaseIndicator } from "@/components/v2/shrink-phase-indicator";
 import { V2DevDashboardOpsSection } from "@/components/v2/v2-dev-dashboard-ops-section";
 import { V2AutoHaltCard } from "@/components/v2/v2-auto-halt-card";
 import { V2BetTypeMetricsCard } from "@/components/v2/v2-bet-type-metrics-card";
+import { V2DoctrineAlignmentPanel } from "@/components/v2/v2-doctrine-alignment-panel";
 import { V2HitRateContextCard } from "@/components/v2/v2-hit-rate-context-card";
 import {
   V2PerformanceAuditCard,
@@ -52,6 +53,7 @@ import {
   parseAutoHaltFromLatest,
   parseHitRateContextFromLatest,
 } from "@/lib/v2-monitoring";
+import { parseDoctrineAlignmentFromLatest } from "@/lib/v2-doctrine-alignment";
 import { parsePerformanceDashboard } from "@/lib/v2-performance-dashboard";
 import {
   parseWeeklyTraceabilityFromLatest,
@@ -277,6 +279,7 @@ export function V2ProPerformanceDashboardView({
   );
   const autoHalt = parseAutoHaltFromLatest(latest);
   const hitRateContext = parseHitRateContextFromLatest(latest);
+  const doctrineAlignment = parseDoctrineAlignmentFromLatest(latest);
 
   const shrinkInput = {
     recommendedAction:
@@ -373,6 +376,14 @@ export function V2ProPerformanceDashboardView({
               showRawValues={showExpandedMetrics}
             />
             <V2AutoHaltCard snapshot={autoHalt} />
+          </div>
+
+          <div className="px-4 md:px-0" id="doctrine-alignment">
+            <V2DoctrineAlignmentPanel
+              snapshot={doctrineAlignment}
+              latest={latest}
+              embedded={!showExpandedMetrics}
+            />
           </div>
 
           <div className="px-4 md:px-0">

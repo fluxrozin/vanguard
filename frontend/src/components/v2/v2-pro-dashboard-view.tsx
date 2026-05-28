@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { DevInternalMetricsPanel } from "@/components/v2/dev-internal-metrics-panel";
 import { V2AutoHaltCard } from "@/components/v2/v2-auto-halt-card";
+import { V2DoctrineAlignmentPanel } from "@/components/v2/v2-doctrine-alignment-panel";
 import { V2HitRateContextCard } from "@/components/v2/v2-hit-rate-context-card";
 import { V2PerformanceProSummaryCard } from "@/components/v2/v2-performance-pro-summary-card";
 import { ShrinkPhaseIndicator } from "@/components/v2/shrink-phase-indicator";
@@ -26,6 +27,7 @@ import {
   type WeeklyProgressSummary,
   type WeeklyRecentActionRow,
 } from "@/lib/api-client";
+import { parseDoctrineAlignmentFromLatest } from "@/lib/v2-doctrine-alignment";
 import { parsePerformanceDashboard } from "@/lib/v2-performance-dashboard";
 import {
   parseAutoHaltFromLatest,
@@ -188,6 +190,7 @@ export function V2ProDashboardView({
 
   const autoHalt = parseAutoHaltFromLatest(latest);
   const hitRateContext = parseHitRateContextFromLatest(latest);
+  const doctrineAlignment = parseDoctrineAlignmentFromLatest(latest);
 
   const shrinkInput = {
     recommendedAction:
@@ -276,6 +279,14 @@ export function V2ProDashboardView({
         <V2HitRateContextCard
           snapshot={hitRateContext}
           showRawValues={showInternalMetrics}
+        />
+      </div>
+
+      <div className="px-4 md:px-0" id="doctrine-alignment">
+        <V2DoctrineAlignmentPanel
+          snapshot={doctrineAlignment}
+          latest={latest}
+          embedded
         />
       </div>
 

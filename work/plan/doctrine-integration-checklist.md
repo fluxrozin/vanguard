@@ -136,7 +136,7 @@
 - [x] P14 Portfolio PL 接続 Shadow — [PL connect](../../docs/analysis/evidence/doctrine_integration_P14_portfolio_pl_connect_20260527.md)
 - [x] P11 Pre-Off 骨格: `DecisionInputContract` + `body_weight_today_z` 列定数 — [evidence](../../docs/analysis/evidence/doctrine_integration_P11_pre_off_skeleton_20260527.md)
 - [x] P13 §10 #21 案 C: `tactic_switch_review_required` 監視 — [evidence](../../docs/analysis/evidence/doctrine_integration_P13_tactic_switch_review_20260527.md)
-- [x] P13 Doctrine Alignment 専用画面 — `/pro/doctrine` + `V2DoctrineAlignmentPanel`（2026-05-27）
+- [x] P13 思想整合 UI — `V2DoctrineAlignmentPanel` を `/pro` + Dev `/dev/pro`（週次タブ）に統合。専用ルート廃止・旧 URL リダイレクト（2026-05-28）— [evidence](../../docs/analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md) · `webui-guide.md` §9.12.7
 - [x] P8 Phase 8.C（viii–x）層 B 実装: `prev_time_delta` / `form_peak_index` + WF スモーク — [viii](../../docs/analysis/evidence/doctrine_integration_P8_prev_time_delta_20260527.md) / [x](../../docs/analysis/evidence/doctrine_integration_P8_form_peak_index_20260527.md)
 - [x] P8 Phase 8.D: `odds_flow_signed` Decision v0.2 + banned 列 — [8.D](../../docs/analysis/evidence/doctrine_integration_P8_odds_flow_signed_20260527.md)
 - [x] P8 着手判定（Plan §5.8 / runbook §8.2）— Phase 8.A–D + vi/vii waiver — [minutes](../../docs/analysis/evidence/doctrine_integration_P5_P8_P11_handover_council_minutes_20260528.md)（2026-05-28）
@@ -853,7 +853,7 @@ Gate 正式（層 A 未到達）・§10 延期 4 件・P4 Hard/OPT・P17 legacy 
 - [x] **P17 Stage 2 follow-up: PAT 買い方 v3 統一** — `PatInstructionPanel` — [§9.9.6](../../docs/spec/webui-guide.md#996-推奨馬券pat-買い方の表示形式)（2026-05-26）
 - [x] **P17 Stage 2 follow-up: PLAY 購入分離** — 分析と購入確定/見送り分離 — `api-and-data-contract.md` §4.13（2026-05-26）
 - [x] **P17 Stage 2 follow-up: PRO 設定 UX** — `GET /api/portfolio/budget`、有効値表示・プリフィル、1 画面フォーム（タブ廃止）、日本語ラベル — [§9.4.2](../../docs/spec/webui-guide.md#942-pro-設定画面prosettings--follow-up-2026-05-26)（2026-05-26）
-- [x] **P13 Doctrine Alignment 専用画面** — `/pro/doctrine` · `V2DoctrineAlignmentPanel` · `v2-doctrine-alignment.ts`（2026-05-27）
+- [x] **P13 思想整合 UI（ダッシュボード統合）** — `V2DoctrineAlignmentPanel` · `v2-doctrine-alignment.ts` · `/pro#doctrine-alignment` · Dev `/dev/pro?section=weekly#doctrine-alignment`（2026-05-28）— [evidence](../../docs/analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md) · [§9.12.7](../../docs/spec/webui-guide.md#9127-p13-思想整合doctrine_alignmentの載せ方)
 - [x] **Storybook 導入** — `@storybook/nextjs-vite` 10.4.1 + 3 stories — [evidence](../../docs/analysis/evidence/doctrine_integration_P17_storybook_20260527.md)（2026-05-27）
 - [x] **P17 Stage 2 follow-up: `/v2/*` ビジュアルリフレッシュ**（§9.8 準拠 — **ライトパレット**・netkeiba 参考パターン。**§9.8.6 1 レース 2 カラム配置は `V2RaceDetailLayout` で実装済**）— [§9.8.6](../../docs/spec/webui-guide.md#986-1-レース画面--出馬表--予測パネルレスポンシブ配置) / [§9.8.7](../../docs/spec/webui-guide.md#987-カラーモードテーマ) / [evidence](../../docs/analysis/evidence/doctrine_integration_P17_visual_design_policy_20260526.md)（Stage 3 試用中または Stage 4 前）
   - [x] **要件書 v1.0 起票・確定**（デザイントークン・netkeiba 参考マッピング・PR 分割計画・全画面 BEFORE/AFTER）— [evidence](../../docs/analysis/evidence/doctrine_integration_P17_stage3b_visual_refresh_requirements_20260526.md) / `webui-guide.md` §9.8.8–§9.8.9（2026-05-26）・**PRO/PLAY HEX 確定済**（PRO=`#1e3a8a` 白文字 / PLAY=`#f97316` 黒文字運用必須・evidence §3.1.1a）・**A〜E 一括合議完了**（B-1 roadmap 圧縮 A8〜A10 / B-2 Docker compose 流用 / B-3 Storybook 延期継続 / B-4 single-dev レビュー / B-5 BEFORE スクショ手動撮影 / C-1〜C-5 技術調査確定 / D-1〜D-4 品質基盤確定 — evidence §13 / §14）

@@ -1086,14 +1086,14 @@ jq '.no_bet_breakdown, .triage_breakdown' \
 1. **週次レポート拡張**: `artifacts/monitoring/mvp_weekly/<week>.json` に `doctrine_alignment` ブロックを追加。
 2. **school_classification 判定**: hit_rate と avg_payout_multiplier から「本命党 / 中穴党 / 穴党」を判定（Plan §5.13.2 の閾値）。
 3. **SYSTEM_LOSS / OVERRIDE_LOSS / DISCIPLINE_LOSS / EXTERNAL_LOSS の記録**: Plan §5.13.3 の 4 区分で負け週の理由を記録。
-4. **可視化ダッシュボード**: `frontend/` 配下に Doctrine Alignment ページを追加（既存 Next.js + shadcn/ui の枠組み）。
+4. **可視化ダッシュボード**: `V2DoctrineAlignmentPanel` を `/pro` および Dev `/dev/pro`（週次タブ）に統合（専用ルートは廃止。正本 `webui-guide.md` §9.12.7）。
 
 ### 13.4 完了チェックリスト
 
 - [ ] 週次レポートに `doctrine_alignment` ブロックが出力された
 - [ ] school_classification の判定が運用者に共有された
 - [ ] 4 区分の loss 記録が週次レポートに含まれた
-- [x] フロントエンド Doctrine Alignment ページが追加された — `/pro/doctrine` + `V2DoctrineAlignmentPanel`（2026-05-27）
+- [x] フロントエンド思想整合 UI — `V2DoctrineAlignmentPanel` をダッシュボードに統合（2026-05-28）。旧 `/pro/doctrine`・`/dev/pro/doctrine` はリダイレクトのみ — [evidence](../../docs/analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md) · `webui-guide.md` §9.12.7
 - [ ] **自動配分変更しない**ことを `docs/spec/system-design.md` §6 監視設計に明記した
 
 ### 13.5 検証

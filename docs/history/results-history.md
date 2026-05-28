@@ -11,6 +11,7 @@
   - [6.17 週次 P0-A 2026w17 とアーティファクト同期（2026-04-28）](#617-週次-p0-a-2026w17-とアーティファクト同期2026-04-28)
   - [6.20 週次 P0-A 2026w20 と continue 推奨（2026-05-22）](#620-週次-p0-a-2026w20-と-continue-推奨2026-05-22)
   - [6.21 週次 P0-A 2026w21 と continue 推奨（2026-05-25）](#621-週次-p0-a-2026w21-と-continue-推奨2026-05-25)
+  - [6.22 P13 思想整合 UI のダッシュボード統合（2026-05-28）](#622-p13-思想整合-ui-のダッシュボード統合2026-05-28)
 
 ---
 
@@ -293,3 +294,13 @@
 | 運用判定     | `recommended_action=continue`。`check-weekly-operation-status` は **`cf_drift_rate` NaN** で `overall_ok=false`（P0 継続ゲートは満たす。`operations-guide.md` §3.7.2）。週次 `n_bets`（補正サマリ）は **2**（帯域 3.5–10・週内全外れで補正 NaN）。                                                                                                                                                                                                                                                                                                 |
 | no-bet 監視  | `race_decision` は **BET=72**・**NO_BET=0**。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | 本番反映     | 本実行は **ローカル / 開発ホスト**で `artifacts/models` を c02 Run で更新済み。**別ホスト本番**では `operations-guide.md` **§5.1.3** に従い `stage1_*` 同期と API 再起動を**別途確認**すること。                                                                                                                                                                                                                                                                                                                                                   |
+
+### 6.22 P13 思想整合 UI のダッシュボード統合（2026-05-28）
+
+| 項目     | 内容                                                                                                                                                                                                 |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 背景     | 2026-05-27 に追加した `/pro/doctrine` 専用画面を、週次運用と性能確認の導線を一本化するため廃止した。                                                                                                 |
+| 表示面   | **`/pro#doctrine-alignment`**（Zone 配分・signed KL 6 マス等）· Dev **`/dev/pro?section=weekly#doctrine-alignment`**                                                                                 |
+| データ源 | 週次 `mvp_weekly` の `doctrine_alignment` ブロック（`GET /api/monitoring/weekly/latest`）                                                                                                            |
+| 規律     | Plan §5.13.2 — 監視専用（配分自動変更なし）                                                                                                                                                          |
+| 証跡     | [`doctrine_integration_P13_dashboard_integration_20260528.md`](../analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md) · [`webui-guide.md`](../spec/webui-guide.md) §9.12.7 |

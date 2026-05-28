@@ -35,3 +35,7 @@ env -u DB_HOST -u DB_PORT -u DB_NAME -u DB_USER -u DB_PASSWORD \
 
 - [P13 merge_go](./doctrine_integration_P13_20260525.md)
 - `scripts/backfill_doctrine_alignment_weekly.py`
+
+## 追補（2026-05-28）
+
+backfill した `doctrine_alignment` は **`V2DoctrineAlignmentPanel`** で `/pro` / Dev `/dev/pro` から参照する（専用 `/pro/doctrine` は廃止）— [dashboard integration](./doctrine_integration_P13_dashboard_integration_20260528.md)

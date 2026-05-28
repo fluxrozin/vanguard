@@ -1,7 +1,15 @@
 "use client";
 
-import { V2ProDoctrineView } from "@/components/v2/v2-pro-doctrine-view";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
-export default function ProDoctrineAlignmentPage() {
-  return <V2ProDoctrineView />;
+/** 旧 /pro/doctrine — ダッシュボード統合後の互換リダイレクト */
+export default function ProDoctrineRedirectPage() {
+  const router = useRouter();
+
+  useEffect(() => {
+    router.replace("/pro#doctrine-alignment");
+  }, [router]);
+
+  return null;
 }

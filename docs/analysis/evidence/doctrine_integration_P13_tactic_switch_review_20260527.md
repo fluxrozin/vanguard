@@ -28,3 +28,7 @@ uv run pytest tests/unit/analysis/test_doctrine_alignment.py -q -k "TacticSwitch
 
 - Plan §5.13 / §10 #21
 - [doctrine_alignment.py](../../src/vanguard/analysis/doctrine_alignment.py)
+
+## 追補（2026-05-28）
+
+`tactic_switch_count` / `tactic_switch_review_required` は思想整合パネル「戦術切替（週内）」に表示する（`/pro#doctrine-alignment`）— [dashboard integration](./doctrine_integration_P13_dashboard_integration_20260528.md)

@@ -17,11 +17,14 @@ import {
   type DoctrineAlignmentSnapshot,
 } from "@/lib/v2-doctrine-alignment";
 import { parseHitRateContextFromLatest } from "@/lib/v2-monitoring";
+import { DASHBOARD_COPY } from "@/constants/dashboard-ui-labels";
 import { cn } from "@/lib/utils";
 
 interface V2DoctrineAlignmentPanelProps {
   snapshot: DoctrineAlignmentSnapshot;
   latest: Record<string, unknown> | null;
+  /** ダッシュボード埋め込み時は auto-halt / 的中率 verdict を親画面に任せる */
+  embedded?: boolean;
   className?: string;
 }
 
@@ -39,6 +42,7 @@ function MetricRow({ label, value }: { label: string; value: string }) {
 export function V2DoctrineAlignmentPanel({
   snapshot,
   latest,
+  embedded = false,
   className,
 }: V2DoctrineAlignmentPanelProps) {
   const hitRateContext = parseHitRateContextFromLatest(latest);
@@ -53,7 +57,7 @@ export function V2DoctrineAlignmentPanel({
       <Card variant="edge">
         <CardHeader>
           <CardTitle className="flex flex-wrap items-center gap-2">
-            Doctrine Alignment
+            {DASHBOARD_COPY.doctrineAlignmentTitle}
             {snapshot.weekLabel ? (
               <Badge variant="secondary">{snapshot.weekLabel}</Badge>
             ) : null}
@@ -62,8 +66,7 @@ export function V2DoctrineAlignmentPanel({
             ) : null}
           </CardTitle>
           <CardDescription>
-            監視専用。school_classification 等は自動配分を変更しない（Plan
-            §5.13.2）。
+            {DASHBOARD_COPY.doctrineAlignmentHint}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-1">
@@ -141,37 +144,55 @@ export function V2DoctrineAlignmentPanel({
         </CardContent>
       </Card>
 
-      <Card variant="edge">
-        <CardHeader>
-          <CardTitle>規律・心理監視</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-1">
-          <MetricRow label="auto-halt" value={haltLabel} />
-          {snapshot.autoHaltTriggered.length > 0 ? (
-            <ul className="text-muted-foreground list-inside list-disc py-2 text-sm">
-              {snapshot.autoHaltTriggered.map((trigger) => (
-                <li key={trigger}>{resolveAutoHaltTriggerLabel(trigger)}</li>
-              ))}
-            </ul>
-          ) : null}
-          <MetricRow
-            label="的中率 verdict"
-            value={
-              hitRateContext.available
-                ? resolveHitRateVerdictLabel(hitRateContext.verdict)
-                : "—"
-            }
-          />
-          <MetricRow
-            label="戦術切替（週内）"
-            value={snapshot.tacticSwitchCount?.toString() ?? "—"}
-          />
-          <MetricRow
-            label="切替レビュー"
-            value={snapshot.tacticSwitchReviewRequired ? "要レビュー" : "—"}
-          />
-        </CardContent>
-      </Card>
+      {embedded ? (
+        <Card variant="edge">
+          <CardHeader>
+            <CardTitle>戦術切替（週内）</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-1">
+            <MetricRow
+              label="切替回数"
+              value={snapshot.tacticSwitchCount?.toString() ?? "—"}
+            />
+            <MetricRow
+              label="切替レビュー"
+              value={snapshot.tacticSwitchReviewRequired ? "要レビュー" : "—"}
+            />
+          </CardContent>
+        </Card>
+      ) : (
+        <Card variant="edge">
+          <CardHeader>
+            <CardTitle>規律・心理監視</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-1">
+            <MetricRow label="auto-halt" value={haltLabel} />
+            {snapshot.autoHaltTriggered.length > 0 ? (
+              <ul className="text-muted-foreground list-inside list-disc py-2 text-sm">
+                {snapshot.autoHaltTriggered.map((trigger) => (
+                  <li key={trigger}>{resolveAutoHaltTriggerLabel(trigger)}</li>
+                ))}
+              </ul>
+            ) : null}
+            <MetricRow
+              label="的中率 verdict"
+              value={
+                hitRateContext.available
+                  ? resolveHitRateVerdictLabel(hitRateContext.verdict)
+                  : "—"
+              }
+            />
+            <MetricRow
+              label="戦術切替（週内）"
+              value={snapshot.tacticSwitchCount?.toString() ?? "—"}
+            />
+            <MetricRow
+              label="切替レビュー"
+              value={snapshot.tacticSwitchReviewRequired ? "要レビュー" : "—"}
+            />
+          </CardContent>
+        </Card>
+      )}
 
       {Object.keys(snapshot.lossWeekLabels).length > 0 ? (
         <Card variant="edge">
