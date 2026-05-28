@@ -5,7 +5,14 @@ set -euo pipefail
 
 HOST_UID="${VANGUARD_HOST_UID:-1000}"
 HOST_GID="${VANGUARD_HOST_GID:-1000}"
-DOCKER_GID="${VANGUARD_DOCKER_GID:-988}"
+# マウント済み docker.sock の数値 GID を優先（ホストの docker グループと一致させる）
+if [ -S /var/run/docker.sock ]; then
+  DOCKER_GID="$(stat -c '%g' /var/run/docker.sock)"
+elif [ -n "${VANGUARD_DOCKER_GID:-}" ]; then
+  DOCKER_GID="${VANGUARD_DOCKER_GID}"
+else
+  DOCKER_GID="988"
+fi
 RUNTIME_USER=vanguard-log
 
 if ! getent group docker >/dev/null 2>&1; then
