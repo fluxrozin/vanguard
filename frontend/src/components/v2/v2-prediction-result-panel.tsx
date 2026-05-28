@@ -50,11 +50,17 @@ export function V2PredictionResultPanel({
     <section aria-label="予測結果" className="space-y-4 text-sm">
       <h3 className="px-4 text-base font-semibold md:px-0">予測結果</h3>
 
-      {!snapshotsLoading && hasSnapshots && (
-        <PredictionTimelinePanel
-          {...timeline}
-          showDevDiagnostics={showDevDiagnostics}
-        />
+      {prediction && (
+        <div
+          className={cn(
+            "px-4 md:px-0",
+            predictionQueryLoading &&
+              "pointer-events-none opacity-60 transition-opacity",
+          )}
+          aria-busy={predictionQueryLoading}
+        >
+          <PredictionSourceAudit prediction={prediction} vessel={vessel} />
+        </div>
       )}
 
       {showDevDiagnostics && prediction && (
@@ -69,17 +75,11 @@ export function V2PredictionResultPanel({
         </div>
       )}
 
-      {prediction && (
-        <div
-          className={cn(
-            "px-4 md:px-0",
-            predictionQueryLoading &&
-              "pointer-events-none opacity-60 transition-opacity",
-          )}
-          aria-busy={predictionQueryLoading}
-        >
-          <PredictionSourceAudit prediction={prediction} vessel={vessel} />
-        </div>
+      {!snapshotsLoading && hasSnapshots && (
+        <PredictionTimelinePanel
+          {...timeline}
+          showDevDiagnostics={showDevDiagnostics}
+        />
       )}
 
       {prediction && (

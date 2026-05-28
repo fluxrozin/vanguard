@@ -43,9 +43,16 @@ export function PatInstructionPanel({
   return (
     <div className="space-y-2">
       <div className="mb-2 space-y-0.5">
-        <p className="text-muted-foreground text-xs font-medium">{title}</p>
+        <p
+          className={cn(
+            "text-xs font-medium",
+            isReference ? "text-muted-foreground/80" : "text-muted-foreground",
+          )}
+        >
+          {title}
+        </p>
         {subtitle ? (
-          <p className="text-muted-foreground text-[10px] font-medium">
+          <p className="text-muted-foreground/70 text-[10px] font-medium">
             {subtitle}
           </p>
         ) : null}
@@ -54,7 +61,8 @@ export function PatInstructionPanel({
       <div
         className={cn(
           "list-edge divide-border font-numeric divide-y overflow-hidden",
-          isReference && "md:border-amber-200",
+          isReference &&
+            "border-muted-foreground/25 divide-muted-foreground/15 rounded-md border border-dashed opacity-60",
         )}
       >
         {lines.map((line) => (
@@ -64,29 +72,77 @@ export function PatInstructionPanel({
           >
             <Badge
               variant="secondary"
-              className="shrink-0 px-2 py-0.5 text-[11px] font-medium tracking-normal sm:hidden"
+              className={cn(
+                "shrink-0 px-2 py-0.5 text-[11px] font-medium tracking-normal sm:hidden",
+                isReference && "text-muted-foreground/80 bg-muted/50",
+              )}
             >
               {getBetTypeLabel(line.betType)}
             </Badge>
-            <span className="text-foreground font-mono text-lg leading-none font-semibold tracking-wide tabular-nums">
+            <span
+              className={cn(
+                "font-mono text-lg leading-none tracking-wide tabular-nums",
+                isReference
+                  ? "text-muted-foreground/75 font-normal"
+                  : "text-foreground font-semibold",
+              )}
+            >
               {line.compact}
             </span>
-            <span className="text-muted-foreground hidden text-xs sm:inline">
+            <span
+              className={cn(
+                "hidden text-xs sm:inline",
+                isReference
+                  ? "text-muted-foreground/70"
+                  : "text-muted-foreground",
+              )}
+            >
               {line.label}
             </span>
-            <span className="text-foreground ml-auto text-right text-sm font-semibold tabular-nums sm:hidden">
+            <span
+              className={cn(
+                "ml-auto text-right text-sm tabular-nums sm:hidden",
+                isReference
+                  ? "text-muted-foreground/75 font-normal"
+                  : "text-foreground font-semibold",
+              )}
+            >
               {line.amountText}
             </span>
-            <span className="ml-auto hidden text-xs sm:inline">
+            <span
+              className={cn(
+                "ml-auto hidden text-xs sm:inline",
+                isReference ? "text-muted-foreground/75" : undefined,
+              )}
+            >
               {line.amountText}
             </span>
           </div>
         ))}
-        <div className="bg-muted/30 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-3 py-2">
-          <span className="text-muted-foreground text-xs font-medium">
+        <div
+          className={cn(
+            "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-3 py-2",
+            isReference ? "bg-muted/15" : "bg-muted/30",
+          )}
+        >
+          <span
+            className={cn(
+              "text-xs font-medium",
+              isReference
+                ? "text-muted-foreground/70"
+                : "text-muted-foreground",
+            )}
+          >
             合計購入金額（推奨投資の合計）
           </span>
-          <span className="text-foreground text-sm font-semibold tabular-nums">
+          <span
+            className={cn(
+              "text-sm tabular-nums",
+              isReference
+                ? "text-muted-foreground/75 font-normal"
+                : "text-foreground font-semibold",
+            )}
+          >
             {formatYen(totalRecommendedJpy)}
           </span>
         </div>

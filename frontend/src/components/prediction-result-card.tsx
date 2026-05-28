@@ -325,10 +325,15 @@ function NoBetSection({
       )}
       {prediction.reference_tickets &&
         prediction.reference_tickets.length > 0 && (
-          <div className="space-y-2 rounded border border-amber-300 bg-white/70 p-2">
+          <div className="border-muted-foreground/25 bg-muted/20 space-y-2 rounded border border-dashed p-2 opacity-60">
             <div className="flex items-center gap-2">
-              <p className="text-xs font-semibold">参考候補（見送り中）</p>
-              <Badge variant="destructive" className="text-[10px]">
+              <p className="text-muted-foreground/80 text-xs font-medium">
+                参考候補（見送り中）
+              </p>
+              <Badge
+                variant="outline"
+                className="text-muted-foreground/80 text-[10px]"
+              >
                 購入非推奨
               </Badge>
             </div>
@@ -338,24 +343,29 @@ function NoBetSection({
                 return (
                   <div
                     key={`ref-${buildTicketKey(ticket)}`}
-                    className="rounded border border-amber-200 bg-amber-50/40 p-2"
+                    className="border-muted-foreground/20 bg-muted/10 rounded border p-2"
                   >
                     <div className="space-y-1 sm:hidden">
-                      <p className="text-xs leading-snug font-medium text-amber-950">
+                      <p className="text-muted-foreground/75 text-xs leading-snug font-normal">
                         {formatTicketSelectionCompact(ticket)}
                       </p>
-                      <p className="text-[11px] leading-relaxed text-amber-900">
+                      <p className="text-muted-foreground/70 text-[11px] leading-relaxed">
                         {betLabel} 想定: {ticket.recommended_bet_unit}円 /
                         信頼度: {(ticket.confidence * 100).toFixed(1)}% /
                         期待指数: {ticket.expected_return_index.toFixed(2)}
                       </p>
                     </div>
                     <div className="hidden sm:block">
-                      <p className="flex items-center gap-2 font-medium">
+                      <p className="text-muted-foreground/75 flex items-center gap-2 font-normal">
                         <span>{formatTicketSelection(ticket)}</span>
-                        <Badge variant="secondary">{betLabel}</Badge>
+                        <Badge
+                          variant="secondary"
+                          className="text-muted-foreground/80 bg-muted/50"
+                        >
+                          {betLabel}
+                        </Badge>
                       </p>
-                      <p className="text-xs text-amber-900">
+                      <p className="text-muted-foreground/70 text-xs">
                         参考指標: 信頼度 {(ticket.confidence * 100).toFixed(1)}%
                         / 期待値指数 {ticket.expected_return_index.toFixed(2)} /
                         想定投資 {ticket.recommended_bet_unit}円
