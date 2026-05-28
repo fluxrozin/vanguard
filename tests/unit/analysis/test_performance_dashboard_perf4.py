@@ -89,6 +89,36 @@ def test_compute_conditional_slices_groups_by_dimension() -> None:
     assert "bet_type" in dimensions
 
 
+def test_compute_conditional_slices_venue_distance() -> None:
+    tickets = pd.DataFrame(
+        [
+            {
+                "race_id": "2023051405010101",
+                "bet_type": "win",
+                "odds_raw": 4.0,
+                "bet_amount": 1000,
+                "payout": 2000,
+                "is_hit": 1,
+            },
+            {
+                "race_id": "2023051405010101",
+                "bet_type": "win",
+                "odds_raw": 4.0,
+                "bet_amount": 1000,
+                "payout": 0,
+                "is_hit": 0,
+            },
+        ]
+    )
+    race_meta = pd.DataFrame(
+        [{"race_id": "2023051405010101", "course_cd": "05", "distance": 1600}],
+    )
+    result = compute_conditional_slices(tickets, race_meta=race_meta)
+    venue_rows = [row for row in result["rows"] if row["dimension"] == "venue_distance"]
+    assert len(venue_rows) == 1
+    assert venue_rows[0]["bucket"] == "東京 1600m"
+
+
 def test_resolve_strong_condition_label_requires_sufficient_sample() -> None:
     rows = [
         {

@@ -127,6 +127,23 @@ export type PerformanceInterpretation = {
   risk: string | null;
 };
 
+export type PerformancePresetStreakRow = {
+  key: string;
+  label: string;
+  maxLosingStreakBets: number | null;
+  maxLosingStreakRaces: number | null;
+  longestSlumpDays: number | null;
+  nBets: number | null;
+  nRaces: number | null;
+};
+
+export type PerformancePresetStreakReference = {
+  available: boolean;
+  reason: string | null;
+  note: string | null;
+  rows: PerformancePresetStreakRow[];
+};
+
 export type PerformanceDashboardSnapshot = {
   generatedAt: string | null;
   dataKind: string | null;
@@ -142,7 +159,6 @@ export type PerformanceDashboardSnapshot = {
     source: string | null;
     description: string | null;
     note: string | null;
-    activeApproach: string | null;
   };
   presets: PerformancePresetRow[];
   rankByRows: PerformanceRankByRow[];
@@ -157,6 +173,7 @@ export type PerformanceDashboardSnapshot = {
   forwardOpsCharts: PerformanceForwardOpsCharts | null;
   interpretation: PerformanceInterpretation | null;
   proSummary: PerformanceProSummarySnapshot | null;
+  presetStreakReference: PerformancePresetStreakReference | null;
   audit: {
     sourceProgressPath: string | null;
     portfolioBetsPaths: string[];
@@ -468,6 +485,43 @@ function parseInterpretation(raw: unknown): PerformanceInterpretation | null {
   };
 }
 
+function parsePresetStreakReference(
+  raw: unknown,
+): PerformancePresetStreakReference | null {
+  if (!raw || typeof raw !== "object") {
+    return null;
+  }
+  const row = raw as Record<string, unknown>;
+  const rowsRaw = Array.isArray(row.rows) ? row.rows : [];
+  return {
+    available: row.available === true,
+    reason: toStringOrNull(row.reason),
+    note: toStringOrNull(row.note),
+    rows: rowsRaw
+      .map((item): PerformancePresetStreakRow | null => {
+        if (!item || typeof item !== "object") {
+          return null;
+        }
+        const entry = item as Record<string, unknown>;
+        const key = toStringOrNull(entry.key);
+        const label = toStringOrNull(entry.label);
+        if (!key || !label) {
+          return null;
+        }
+        return {
+          key,
+          label,
+          maxLosingStreakBets: toNumber(entry.max_losing_streak_bets),
+          maxLosingStreakRaces: toNumber(entry.max_losing_streak_races),
+          longestSlumpDays: toNumber(entry.longest_slump_days),
+          nBets: toNumber(entry.n_bets),
+          nRaces: toNumber(entry.n_races),
+        };
+      })
+      .filter((item): item is PerformancePresetStreakRow => item != null),
+  };
+}
+
 export function parsePerformanceDashboard(
   raw: Record<string, unknown> | null | undefined,
 ): PerformanceDashboardSnapshot | null {
@@ -517,7 +571,6 @@ export function parsePerformanceDashboard(
       source: toStringOrNull(backtestRaw.source),
       description: toStringOrNull(backtestRaw.description),
       note: toStringOrNull(backtestRaw.note),
-      activeApproach: toStringOrNull(backtestRaw.active_approach),
     },
     presets: presetsRaw
       .map(parsePresetRow)
@@ -538,6 +591,9 @@ export function parsePerformanceDashboard(
     forwardOpsCharts: parseForwardOpsCharts(raw.forward_ops_charts),
     interpretation: parseInterpretation(raw.interpretation),
     proSummary: parseProSummary(raw.pro_summary),
+    presetStreakReference: parsePresetStreakReference(
+      raw.preset_streak_reference,
+    ),
     audit: {
       sourceProgressPath: toStringOrNull(auditRaw.source_progress_path),
       portfolioBetsPaths: Array.isArray(auditRaw.portfolio_bets_paths)

@@ -17,6 +17,7 @@ import {
 import {
   V2PerformanceConditionalCard,
   V2PerformanceForwardOpsChartsCard,
+  V2PerformancePresetStreakReferenceCard,
   V2PerformanceInterpretationCard,
   V2PerformanceModelMetricsCard,
   V2PerformanceRiskCard,
@@ -415,6 +416,7 @@ export function V2ProPerformanceDashboardView({
                 snapshot={performance}
                 showExpandedMetrics={showExpandedMetrics}
               />
+              <V2PerformancePresetStreakReferenceCard snapshot={performance} />
               <V2PerformanceConditionalCard
                 snapshot={performance}
                 showExpandedMetrics={showExpandedMetrics}

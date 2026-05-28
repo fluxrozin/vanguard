@@ -897,6 +897,19 @@ WHERE re.data_division = '7'
   AND re.race_id = ANY(%s::text[])
 """
 
+_SQL_RACE_COURSE_META_BY_RACE_IDS = """
+SELECT DISTINCT ON (re.race_id)
+    re.race_id::text AS race_id,
+    re.course_cd::text AS course_cd,
+    re.distance::int AS distance
+FROM race_entries re
+WHERE re.data_division = '7'
+  AND re.is_cancelled = false
+  AND re.exception_cd = '0'
+  AND re.race_id = ANY(%s::text[])
+ORDER BY re.race_id, re.horse_number
+"""
+
 
 def load_bracket_numbers_for_race_ids(
     race_ids: Sequence[str],
@@ -928,6 +941,34 @@ def load_bracket_numbers_for_race_ids(
     if not df.empty:
         df = df.sort_values(["race_id", "horse_number"], ignore_index=True)
     logger.info("枠番 bracket_number をロード", race_ids=len(unique), rows=len(df))
+    return df
+
+
+def load_race_course_meta_for_race_ids(
+    race_ids: Sequence[str],
+    *,
+    statement_timeout_ms: int | None = None,
+) -> pd.DataFrame:
+    """指定 race_id 集合の競馬場・距離メタを取得する.
+
+    Returns:
+        `race_id`, `course_cd`, `distance` 列を持つ DataFrame.
+    """
+    unique: list[str] = []
+    seen: set[str] = set()
+    for rid in race_ids:
+        s = str(rid).strip()
+        if not s or s in seen:
+            continue
+        seen.add(s)
+        unique.append(s)
+    if not unique:
+        return pd.DataFrame(columns=["race_id", "course_cd", "distance"])
+    with get_connection(statement_timeout_ms=statement_timeout_ms) as conn:
+        df = _read_sql(_SQL_RACE_COURSE_META_BY_RACE_IDS, conn, (unique,))
+    if not df.empty:
+        df = df.sort_values("race_id", ignore_index=True)
+    logger.info("race course meta をロード", race_ids=len(unique), rows=len(df))
     return df
 
 

@@ -93,6 +93,17 @@
 - `verdict = below_low`: `current < low`（想定外の苦しさの可能性）
 - `psychological_floor_breached = true`: `current < 0.15` を **2 週連続**で下回った場合
 
+**UI-19 暫定（MILP BT 連敗指標）**: 本 UI 実装は 2026-09 GO/NO-GO。ダッシュボード `preset_streak_reference` に single_race MILP フル BT から算出した暫定値を載せる。
+
+| `tactic_baseline_key` | `max_losing_streak_bets` | `max_losing_streak_races` | `longest_slump_days` |
+| --------------------- | ------------------------ | ------------------------- | -------------------- |
+| `standard`            | artifact 参照            | artifact 参照             | artifact 参照        |
+| `conservative`        | artifact 参照            | artifact 参照             | artifact 参照        |
+| `diversify`           | artifact 参照            | artifact 参照             | artifact 参照        |
+| `aggressive`          | artifact 参照            | artifact 参照             | artifact 参照        |
+
+正本 artifact: `artifacts/monitoring/preset_backtest_milp.json`（`performance_dashboard.json` 再生成で UI に反映）。
+
 実装: `src/vanguard/analysis/doctrine_alignment.py` の `DEFAULT_TACTIC_HIT_RATE_BASELINES` / `compute_hit_rate_context`。UI は verdict ラベルのみ（「正常」「やや高い」「想定外」）。
 
 ## 4. 特徴量辞書

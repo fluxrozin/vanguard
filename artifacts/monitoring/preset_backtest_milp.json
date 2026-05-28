@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-05-28T05:54:07.186904+00:00",
+  "generated_at": "2026-05-28T06:09:58.232304+00:00",
   "approach": "single_race_milp",
   "approach_version": "B",
-  "note": "OOF 固定予測 + single_race_opt MILP + 決済 (Approach B)。本番 PRO 戦術プリセットに近い経路。",
+  "note": "OOF 固定予測 + single_race_opt MILP + 決済。本番 PRO 戦術プリセットに近い経路。",
   "params_toml": "artifacts/portfolio_opt/best_portfolio_config.toml",
   "selector_mode": "milp",
   "windows": {
@@ -26,7 +26,10 @@
       "n_races": 3044,
       "total_bet": 6449100,
       "total_return": 5302780,
-      "total_profit": -1146320
+      "total_profit": -1146320,
+      "max_losing_streak_bets": 157,
+      "max_losing_streak_races": 93,
+      "longest_slump_days": 118
     },
     {
       "key": "conservative",
@@ -40,7 +43,10 @@
       "n_races": 2098,
       "total_bet": 2598200,
       "total_return": 2348710,
-      "total_profit": -249490
+      "total_profit": -249490,
+      "max_losing_streak_bets": 132,
+      "max_losing_streak_races": 92,
+      "longest_slump_days": 131
     },
     {
       "key": "diversified",
@@ -54,7 +60,10 @@
       "n_races": 3044,
       "total_bet": 10840700,
       "total_return": 9272730,
-      "total_profit": -1567970
+      "total_profit": -1567970,
+      "max_losing_streak_bets": 171,
+      "max_losing_streak_races": 93,
+      "longest_slump_days": 118
     },
     {
       "key": "aggressive",
@@ -68,7 +77,10 @@
       "n_races": 3375,
       "total_bet": 9617300,
       "total_return": 7870570,
-      "total_profit": -1746730
+      "total_profit": -1746730,
+      "max_losing_streak_bets": 120,
+      "max_losing_streak_races": 67,
+      "longest_slump_days": 131
     }
   ]
 }

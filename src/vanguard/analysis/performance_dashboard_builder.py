@@ -12,8 +12,12 @@ from typing import Any, Literal, TypedDict, cast
 import pandas as pd
 import structlog
 
+from vanguard.analysis.data_loader import load_race_course_meta_for_race_ids
 from vanguard.analysis.metrics_utils import compute_drawdown
-from vanguard.analysis.performance_dashboard_labels import PRODUCTION_OPS_LABEL
+from vanguard.analysis.performance_dashboard_labels import (
+    PRESET_BACKTEST_NOTE,
+    PRODUCTION_OPS_LABEL,
+)
 from vanguard.analysis.performance_dashboard_perf4 import (
     build_interpretation_block,
     compute_conditional_slices,
@@ -22,15 +26,7 @@ from vanguard.analysis.performance_dashboard_perf4 import (
     compute_risk_summary,
     resolve_strong_condition_label,
 )
-from vanguard.analysis.performance_dashboard_preset_backtest import (
-    BACKTEST_PRESET_KEYS,
-    load_preset_backtest_artifact,
-    load_preset_backtest_meta,
-    run_and_save_preset_backtest_oof,
-)
-from vanguard.analysis.performance_dashboard_preset_backtest import (
-    DEFAULT_ARTIFACT_PATH as DEFAULT_OOF_ARTIFACT_PATH,
-)
+from vanguard.analysis.performance_dashboard_preset_backtest import BACKTEST_PRESET_KEYS
 from vanguard.analysis.performance_dashboard_preset_backtest_milp import (
     DEFAULT_ARTIFACT_PATH as DEFAULT_MILP_ARTIFACT_PATH,
 )
@@ -106,6 +102,7 @@ class PerformanceDashboardDocument(TypedDict, total=False):
     forward_ops_charts: dict[str, Any]
     interpretation: dict[str, str]
     pro_summary: dict[str, Any]
+    preset_streak_reference: dict[str, Any]
     audit: dict[str, Any]
 
 
@@ -199,13 +196,10 @@ def _default_pending_presets() -> list[PresetMetrics]:
 
 def _resolve_backtest_presets(
     *,
-    run_preset_backtest: bool = False,
     run_preset_backtest_milp: bool = False,
-    oof_artifact_path: Path = DEFAULT_OOF_ARTIFACT_PATH,
     milp_artifact_path: Path = DEFAULT_MILP_ARTIFACT_PATH,
 ) -> tuple[list[PresetMetrics], dict[str, Any] | None]:
-    """プリセット BT 行を artifact または pending から解決する (B 優先, A fallback)."""
-    oof_meta: dict[str, Any] | None = None
+    """プリセット BT 行を MILP artifact または pending から解決する."""
     milp_meta: dict[str, Any] | None = None
 
     if run_preset_backtest_milp:
@@ -215,40 +209,13 @@ def _resolve_backtest_presets(
         except Exception:
             logger.warning("preset MILP backtest 実行に失敗", exc_info=True)
 
-    if run_preset_backtest:
-        try:
-            run_and_save_preset_backtest_oof(output_path=oof_artifact_path)
-            oof_meta = load_preset_backtest_meta(artifact_path=oof_artifact_path)
-        except Exception:
-            logger.warning("preset OOF backtest 実行に失敗", exc_info=True)
-
     milp_presets = load_preset_backtest_milp_artifact(artifact_path=milp_artifact_path)
     if milp_presets is not None:
         milp_meta = milp_meta or load_preset_backtest_milp_meta(artifact_path=milp_artifact_path)
-        combined_meta: dict[str, Any] = {
-            "active_approach": "single_race_milp",
-            "preset_backtest_milp": milp_meta,
+        return cast(list[PresetMetrics], milp_presets), {
+            "note": PRESET_BACKTEST_NOTE,
+            "preset_backtest": milp_meta,
         }
-        oof_meta = oof_meta or load_preset_backtest_meta(artifact_path=oof_artifact_path)
-        if oof_meta is not None:
-            combined_meta["preset_backtest"] = oof_meta
-            combined_meta["note"] = (
-                "プリセット比較は Approach B (single_race MILP) を表示。"
-                "Approach A (OOF 再シミュレーション) は参考として artifact に保持。"
-            )
-        elif milp_meta is not None:
-            combined_meta["note"] = milp_meta.get("note")
-        return cast(list[PresetMetrics], milp_presets), combined_meta
-
-    oof_presets = load_preset_backtest_artifact(artifact_path=oof_artifact_path)
-    if oof_presets is not None:
-        oof_meta = oof_meta or load_preset_backtest_meta(artifact_path=oof_artifact_path)
-        combined_meta = {
-            "active_approach": "oof_replay",
-            "preset_backtest": oof_meta,
-            "note": oof_meta.get("note") if oof_meta else None,
-        }
-        return cast(list[PresetMetrics], oof_presets), combined_meta
 
     return _default_pending_presets(), None
 
@@ -261,22 +228,58 @@ def _build_backtest_conditions_extra(
         return {
             "note": "4 プリセット比較はバックテスト artifact 整備後に拡張する",
         }
-    extra: dict[str, Any] = {}
-    note = backtest_meta.get("note")
-    if isinstance(note, str) and note:
-        extra["note"] = note
-    active = backtest_meta.get("active_approach")
-    if isinstance(active, str) and active:
-        extra["active_approach"] = active
-    milp_meta = backtest_meta.get("preset_backtest_milp")
+    extra: dict[str, Any] = {"note": PRESET_BACKTEST_NOTE}
+    milp_meta = backtest_meta.get("preset_backtest")
     if isinstance(milp_meta, dict):
-        extra["preset_backtest_milp"] = milp_meta
-    oof_meta = backtest_meta.get("preset_backtest")
-    if isinstance(oof_meta, dict):
-        extra["preset_backtest"] = oof_meta
-    if "note" not in extra:
-        extra["note"] = "4 プリセット比較はバックテスト artifact 整備後に拡張する"
+        extra["preset_backtest"] = {
+            key: value for key, value in milp_meta.items() if key not in {"note", "approach_version"}
+        }
     return extra
+
+
+def _load_race_meta_for_tickets(tickets: pd.DataFrame) -> pd.DataFrame | None:
+    if tickets.empty or "race_id" not in tickets.columns:
+        return None
+    race_ids = tickets["race_id"].dropna().astype(str).unique().tolist()
+    if not race_ids:
+        return None
+    try:
+        meta = load_race_course_meta_for_race_ids(race_ids)
+    except Exception:
+        logger.warning("race course meta のロードに失敗", exc_info=True)
+        return None
+    return meta if not meta.empty else None
+
+
+def _build_preset_streak_reference(backtest_presets: list[PresetMetrics]) -> dict[str, Any]:
+    rows: list[dict[str, Any]] = []
+    for preset in backtest_presets:
+        if preset.get("key") == "production" or not preset.get("available"):
+            continue
+        rows.append(
+            {
+                "key": preset["key"],
+                "label": preset["label"],
+                "max_losing_streak_bets": preset.get("max_losing_streak_bets"),
+                "max_losing_streak_races": preset.get("max_losing_streak_races"),
+                "longest_slump_days": preset.get("longest_slump_days"),
+                "n_bets": preset.get("n_bets"),
+                "n_races": preset.get("n_races"),
+            }
+        )
+    if not rows:
+        return {
+            "available": False,
+            "reason": "preset_backtest_not_found",
+            "note": "MILP バックテスト artifact 整備後に暫定テーブルを表示する",
+            "rows": [],
+        }
+    return {
+        "available": True,
+        "reason": "ok",
+        "note": "UI-19 暫定: single_race MILP フル BT から算出した戦術プリセット別連敗指標",
+        "rows": rows,
+    }
 
 
 def _attach_forward_ops_to_standard_preset(
@@ -642,9 +645,7 @@ def build_performance_dashboard(
     *,
     mvp_weekly_base: Path = DEFAULT_MVP_WEEKLY_BASE,
     output_path: Path = DEFAULT_OUTPUT_PATH,
-    run_preset_backtest: bool = False,
     run_preset_backtest_milp: bool = False,
-    preset_backtest_artifact_path: Path = DEFAULT_OOF_ARTIFACT_PATH,
     preset_backtest_milp_artifact_path: Path = DEFAULT_MILP_ARTIFACT_PATH,
 ) -> PerformanceDashboardDocument:
     """mvp_weekly から performance_dashboard.json を生成する."""
@@ -724,9 +725,7 @@ def build_performance_dashboard(
         production_preset["reason"] = "portfolio_bets_not_found"
 
     backtest_presets, backtest_meta = _resolve_backtest_presets(
-        run_preset_backtest=run_preset_backtest,
         run_preset_backtest_milp=run_preset_backtest_milp,
-        oof_artifact_path=preset_backtest_artifact_path,
         milp_artifact_path=preset_backtest_milp_artifact_path,
     )
 
@@ -734,7 +733,8 @@ def build_performance_dashboard(
     baseline_rows = _compute_baseline_rows(predictions)
 
     model_performance = compute_model_metrics_from_oof()
-    conditional_analysis = compute_conditional_slices(tickets)
+    race_meta = _load_race_meta_for_tickets(tickets)
+    conditional_analysis = compute_conditional_slices(tickets, race_meta=race_meta)
     risk_analysis = compute_risk_summary(tickets)
     forward_ops_charts = compute_forward_ops_charts(tickets)
     conditional_rows_raw = conditional_analysis.get("rows", [])
@@ -794,6 +794,7 @@ def build_performance_dashboard(
         "forward_ops_charts": forward_ops_charts,
         "interpretation": interpretation,
         "pro_summary": pro_summary,
+        "preset_streak_reference": _build_preset_streak_reference(backtest_presets),
         "audit": {
             "source_progress_path": str(progress_path),
             "portfolio_bets_paths": [str(path) for path in portfolio_paths],

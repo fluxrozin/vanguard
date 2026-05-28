@@ -22,7 +22,7 @@
 
 `src/vanguard/`・`configs/`・`frontend/`・`scripts/` を精査した結果である。Gate 正式判定は本書 §3 を正本とし、本節は**コードと prod TOML の現状**のみを記す。
 
-**層 A 共通ブロッカー**: `forward_week_probe_latest.json` で `w1_ready: false`（w23–w26 DB 0 行）。`run_doctrine_layer_a_weekly.sh` は未到達のため未実行 — [forward probe](../../docs/analysis/evidence/doctrine_integration_gate1_forward_20260526.md) / [P0 data wait](../../docs/analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md)
+**層 A 共通ブロッカー**: `forward_week_probe_latest.json` で `w1_ready: false`（w23–w26 DB 0 行・**2026-05-28 再プローブ確認**）。`run_doctrine_layer_a_weekly.sh` は未到達のため未実行 — [forward probe](../../docs/analysis/evidence/doctrine_integration_gate1_forward_20260526.md) / [P0 data wait](../../docs/analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md)
 
 | 区分             | Phase                 | コード                       | 本番 prod TOML                     | Shadow / 研究                                                                  | 備考                                                                                                                                                                                                                |
 | ---------------- | --------------------- | ---------------------------- | ---------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -548,7 +548,7 @@ Doctrine Vol.IV §07 拡張で言語化された心理吸収三装置のうち (
 - [x] 合議実施: **2026-05-28** — [P17 UI minutes](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md)（**UI-19 案 A 可決**）
 - [x] 結論: **本実装延期**（2026-09 四半期 GO/NO-GO）。`hit_rate_context` を本期正本とする
 - [ ] 着手判定の前提整備（**Stage 5 観察後・w23+2 週目安**）:
-  - [ ] 戦術プリセット別バックテスト最大連敗・最長低迷期間の正本テーブル（`methodology-and-metrics.md` §3.5 拡張 + evidence 起票）
+  - [x] 戦術プリセット別バックテスト最大連敗・最長低迷期間の正本テーブル（`methodology-and-metrics.md` §3.5 拡張 + `preset_streak_reference` / MILP artifact 再生成 2026-05-28）
   - [ ] UI 開示位置の決定（プリセット選択ヒント vs ダッシュボード警報帯）— **2026-09 合議**
   - [ ] 文言テンプレート確定（「想定内の苦しさ」「想定外の苦しさ」表記）— **2026-09 合議**
 - [ ] 本実装候補: `ProRaceTacticField` 隣「想定最大連敗 N 戦」— **2026-09 GO/NO-GO のみ**
@@ -821,6 +821,8 @@ Gate 正式（層 A 未到達）・§10 延期 4 件・P4 Hard/OPT・P17 legacy 
 - [x] **性能ダッシュボード Perf-2**: `performance_dashboard.json` 生成 + `GET /api/monitoring/performance` + Dev タブ UI（設計正本 §15.1 MVP）
 - [x] **性能ダッシュボード Perf-3**: Pro ホーム要約カード（verdict・推奨判定のみ・§9.3 準拠）— [impl](../../docs/analysis/evidence/doctrine_integration_P17_performance_dashboard_impl_20260528.md)（2026-05-28）
 - [x] **性能ダッシュボード Perf-4**: モデル性能タブ・条件別・リスク・グラフ・Pro 強い条件 1 行 — [合議](./../../docs/analysis/evidence/doctrine_integration_Perf4_council_minutes_20260528.md) / [impl](../../docs/analysis/evidence/doctrine_integration_Perf4_impl_20260528.md)（2026-05-28）
+- [x] **性能ダッシュボード プリセット BT**: single_race MILP 4 プリセット OOF 再シミュレーション + ダッシュボード配線（Approach A は UI 非表示・研究用 artifact のみ）
+- [x] **性能ダッシュボード Perf-5 拡張**（2026-05-28）: 競馬場×距離 条件別 slice / Recharts 収支グラフ / UI-19 暫定連敗テーブル（`preset_streak_reference` + `methodology-and-metrics.md` §3.5）
 
 ### 5.15 `docs/spec/methodology-and-metrics.md`（DD 4 視点）
 

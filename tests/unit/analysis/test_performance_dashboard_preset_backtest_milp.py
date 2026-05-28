@@ -10,6 +10,7 @@ import pytest
 from pytest_mock import MockerFixture
 
 from vanguard.analysis.performance_dashboard_builder import build_performance_dashboard
+from vanguard.analysis.performance_dashboard_labels import PRESET_BACKTEST_NOTE
 from vanguard.analysis.performance_dashboard_preset_backtest_milp import (
     portfolio_params_for_preset_milp,
     run_and_save_preset_backtest_milp,
@@ -85,7 +86,7 @@ def test_run_and_save_preset_backtest_milp_uses_simulator(
 
 
 def test_build_performance_dashboard_prefers_milp_artifact(tmp_path: Path) -> None:
-    """MILP artifact があれば OOF より優先して presets に載せる."""
+    """MILP artifact があれば presets に載せ、OOF artifact は参照しない."""
     base = tmp_path / "mvp_weekly"
     base.mkdir()
     (base / "progress.json").write_text(json.dumps({"entries": []}), encoding="utf-8")
@@ -146,16 +147,53 @@ def test_build_performance_dashboard_prefers_milp_artifact(tmp_path: Path) -> No
     document = build_performance_dashboard(
         mvp_weekly_base=base,
         output_path=tmp_path / "performance_dashboard.json",
-        preset_backtest_artifact_path=oof_path,
         preset_backtest_milp_artifact_path=milp_path,
     )
 
     standard = next(row for row in document["presets"] if row["key"] == "standard")
     assert standard["roi"] == pytest.approx(1.08)
     backtest = document["backtest_conditions"]
-    assert backtest.get("active_approach") == "single_race_milp"
-    assert isinstance(backtest.get("preset_backtest_milp"), dict)
-    assert isinstance(backtest.get("preset_backtest"), dict)
+    preset_meta = backtest.get("preset_backtest")
+    assert isinstance(preset_meta, dict)
+    assert preset_meta.get("approach") == "single_race_milp"
+    assert "active_approach" not in backtest
+    assert backtest.get("note") == PRESET_BACKTEST_NOTE
+
+
+def test_build_performance_dashboard_ignores_oof_artifact_without_milp(tmp_path: Path) -> None:
+    """MILP artifact が無い場合 OOF artifact だけでは presets を埋めない."""
+    base = tmp_path / "mvp_weekly"
+    base.mkdir()
+    (base / "progress.json").write_text(json.dumps({"entries": []}), encoding="utf-8")
+    oof_path = tmp_path / "preset_backtest_oof.json"
+    oof_path.write_text(
+        json.dumps(
+            {
+                "approach": "oof_replay",
+                "presets": [
+                    {
+                        "key": "standard",
+                        "label": "標準",
+                        "available": True,
+                        "roi": 1.01,
+                        "n_bets": 100,
+                    },
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    document = build_performance_dashboard(
+        mvp_weekly_base=base,
+        output_path=tmp_path / "performance_dashboard.json",
+        preset_backtest_milp_artifact_path=tmp_path / "missing_milp.json",
+    )
+
+    standard = next(row for row in document["presets"] if row["key"] == "standard")
+    assert standard["available"] is False
+    assert standard.get("reason") == "backtest_artifact_pending"
+    assert "preset_backtest" not in document["backtest_conditions"]
 
 
 def test_simulate_preset_milp_on_dataframe_settles_tickets(tmp_path: Path, mocker: MockerFixture) -> None:

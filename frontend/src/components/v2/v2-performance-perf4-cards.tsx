@@ -2,6 +2,10 @@
 
 import { useCallback } from "react";
 
+import {
+  CumulativeEquityRecharts,
+  MonthlyProfitRecharts,
+} from "@/components/v2/performance-equity-charts";
 import { SortableTableHeader } from "@/components/v2/sortable-table-header";
 import {
   DASHBOARD_COPY,
@@ -426,8 +430,8 @@ export function V2PerformanceConditionalCard({
       <CardHeader>
         <CardTitle>{DASHBOARD_COPY.conditionalPerformanceTitle}</CardTitle>
         <CardDescription>
-          オッズ帯・人気帯・券種（{DASHBOARD_COPY.conditionalMinSample} n=
-          {conditional.minNBets ?? 30}）
+          オッズ帯・Zone・券種・競馬場×距離（
+          {DASHBOARD_COPY.conditionalMinSample} n={conditional.minNBets ?? 30}）
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
@@ -499,59 +503,7 @@ function CumulativeEquityChart({
 }: {
   charts: PerformanceForwardOpsCharts;
 }) {
-  const points = charts.cumulativeEquity ?? [];
-  if (points.length < 2) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        累積収支データが不足している。
-      </p>
-    );
-  }
-
-  const values = points.map((p) => p.cumulativeProfit);
-  const minY = Math.min(...values, 0);
-  const maxY = Math.max(...values, 0);
-  const range = maxY - minY || 1;
-  const width = 640;
-  const height = 160;
-  const padding = 8;
-
-  const coords = points.map((point, index) => {
-    const x = padding + (index / (points.length - 1)) * (width - padding * 2);
-    const y =
-      height -
-      padding -
-      ((point.cumulativeProfit - minY) / range) * (height - padding * 2);
-    return `${x},${y}`;
-  });
-
-  const zeroY =
-    height - padding - ((0 - minY) / range) * (height - padding * 2);
-
-  return (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      className="bg-muted/30 h-40 w-full rounded border"
-      role="img"
-      aria-label="累積収支推移"
-    >
-      <line
-        x1={padding}
-        y1={zeroY}
-        x2={width - padding}
-        y2={zeroY}
-        className="stroke-border"
-        strokeWidth={1}
-        strokeDasharray="4 4"
-      />
-      <polyline
-        fill="none"
-        className="stroke-primary"
-        strokeWidth={2}
-        points={coords.join(" ")}
-      />
-    </svg>
-  );
+  return <CumulativeEquityRecharts charts={charts} />;
 }
 
 function MonthlyProfitChart({
@@ -559,44 +511,70 @@ function MonthlyProfitChart({
 }: {
   charts: PerformanceForwardOpsCharts;
 }) {
-  const rows = charts.monthlyProfit ?? [];
-  if (rows.length === 0) {
-    return (
-      <p className="text-muted-foreground text-sm">月次収支データがない。</p>
-    );
+  return <MonthlyProfitRecharts charts={charts} />;
+}
+
+export function V2PerformancePresetStreakReferenceCard({
+  snapshot,
+}: {
+  snapshot: PerformanceDashboardSnapshot | null;
+}) {
+  const reference = snapshot?.presetStreakReference;
+  if (!reference?.available) {
+    return null;
   }
 
-  const maxAbs = Math.max(...rows.map((r) => Math.abs(r.profit)), 1);
+  const rows = reference.rows ?? [];
+  if (rows.length === 0) {
+    return null;
+  }
 
   return (
-    <div className="space-y-2">
-      {rows.map((row) => {
-        const ratio = Math.abs(row.profit) / maxAbs;
-        const positive = row.profit >= 0;
-        return (
-          <div
-            key={row.month}
-            className="grid grid-cols-[5rem_1fr_4rem] items-center gap-2 text-xs"
-          >
-            <span className="text-muted-foreground">{row.month}</span>
-            <div className="bg-muted/40 relative h-4 rounded">
-              <div
-                className={`absolute top-0 h-4 rounded ${positive ? "bg-emerald-500/70" : "bg-rose-500/70"}`}
-                style={{
-                  width: `${Math.max(ratio * 100, 2)}%`,
-                  left: positive ? "0" : undefined,
-                  right: positive ? undefined : "0",
-                }}
-              />
-            </div>
-            <span className="text-right font-mono tabular-nums">
-              {row.profit >= 0 ? "+" : ""}
-              {row.profit.toLocaleString()}
-            </span>
-          </div>
-        );
-      })}
-    </div>
+    <Card variant="edge">
+      <CardHeader>
+        <CardTitle>{DASHBOARD_COPY.presetStreakTitle}</CardTitle>
+        <CardDescription>{DASHBOARD_COPY.presetStreakHint}</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3 text-sm">
+        {reference.note ? (
+          <p className="text-muted-foreground text-xs">{reference.note}</p>
+        ) : null}
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b text-left">
+                <th className="pr-4 pb-2 font-medium">プリセット</th>
+                <th className="pr-4 pb-2 text-right font-medium">
+                  最大連敗（購入）
+                </th>
+                <th className="pr-4 pb-2 text-right font-medium">
+                  最大連敗（レース）
+                </th>
+                <th className="pr-0 pb-2 text-right font-medium">
+                  最長低迷（日）
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.key} className="border-b last:border-0">
+                  <td className="py-2 pr-4 font-medium">{row.label}</td>
+                  <td className="py-2 pr-4 text-right font-mono tabular-nums">
+                    {row.maxLosingStreakBets ?? "—"}
+                  </td>
+                  <td className="py-2 pr-4 text-right font-mono tabular-nums">
+                    {row.maxLosingStreakRaces ?? "—"}
+                  </td>
+                  <td className="py-2 pr-0 text-right font-mono tabular-nums">
+                    {row.longestSlumpDays ?? "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 

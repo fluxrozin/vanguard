@@ -1,7 +1,7 @@
-"""性能ダッシュボード用 4 プリセット OOF 再シミュレーション (Approach A).
+"""4 プリセット OOF 再シミュレーション (Approach A, 研究用).
 
 固定 OOF 予測 CSV 上で ``portfolio_simulator.simulate_windows`` をプリセット別に実行し、
-``preset_backtest_oof.json`` を生成する。Approach B (single_race MILP フル BT) は別途。
+``preset_backtest_oof.json`` を生成する。ダッシュボード UI には載せない。
 """
 
 from __future__ import annotations
@@ -70,6 +70,9 @@ class PresetMetrics(TypedDict, total=False):
     total_bet: int
     total_return: int
     total_profit: int
+    max_losing_streak_bets: int
+    max_losing_streak_races: int
+    longest_slump_days: int
 
 
 class PresetBacktestArtifact(TypedDict, total=False):
@@ -112,6 +115,69 @@ def portfolio_params_for_preset_oof_replay(
     )
 
 
+def _max_consecutive_true(values: pd.Series) -> int:
+    streak = 0
+    max_streak = 0
+    for value in values:
+        if bool(value):
+            streak += 1
+            max_streak = max(max_streak, streak)
+        else:
+            streak = 0
+    return max_streak
+
+
+def _compute_streak_metrics(tickets: pd.DataFrame) -> dict[str, int]:
+    if tickets.empty:
+        return {
+            "max_losing_streak_bets": 0,
+            "max_losing_streak_races": 0,
+            "longest_slump_days": 0,
+        }
+
+    work = tickets.copy()
+    max_losing_streak_bets = 0
+    if "is_hit" in work.columns:
+        ordered = work
+        if "race_date" in work.columns:
+            ordered = work.sort_values(["race_date", "race_id"], na_position="last")
+        misses = pd.to_numeric(ordered["is_hit"], errors="coerce").fillna(0).astype(int) == 0
+        max_losing_streak_bets = _max_consecutive_true(misses)
+
+    max_losing_streak_races = 0
+    longest_slump_days = 0
+    if "race_id" in work.columns and "profit" in work.columns:
+        race_frame = work[["race_id", "profit", *(["race_date"] if "race_date" in work.columns else [])]].copy()
+        race_frame["profit"] = pd.to_numeric(race_frame["profit"], errors="coerce").fillna(0.0)
+        if "race_date" in race_frame.columns:
+            race_grouped = (
+                race_frame.groupby("race_id", observed=True)
+                .agg(profit=("profit", "sum"), race_date=("race_date", "first"))
+                .reset_index()
+            )
+            race_grouped = race_grouped.sort_values(["race_date", "race_id"], na_position="last")
+        else:
+            race_grouped = race_frame.groupby("race_id", observed=True)["profit"].sum().reset_index()
+            race_grouped = race_grouped.sort_values("race_id")
+        losing_races = race_grouped["profit"] < 0
+        max_losing_streak_races = _max_consecutive_true(losing_races)
+
+    if "race_date" in work.columns and "profit" in work.columns:
+        dated = work.dropna(subset=["race_date"]).copy()
+        if not dated.empty:
+            daily = dated.groupby("race_date", observed=True)["profit"].sum().sort_index()
+            cumulative = daily.cumsum()
+            peak = cumulative.cummax()
+            underwater = cumulative < peak
+            longest_slump_days = _max_consecutive_true(underwater)
+
+    return {
+        "max_losing_streak_bets": int(max_losing_streak_bets),
+        "max_losing_streak_races": int(max_losing_streak_races),
+        "longest_slump_days": int(longest_slump_days),
+    }
+
+
 def _summarize_simulation_tickets(tickets: pd.DataFrame) -> dict[str, float | int]:
     if tickets.empty:
         return {
@@ -147,6 +213,8 @@ def _summarize_simulation_tickets(tickets: pd.DataFrame) -> dict[str, float | in
             if not monthly.empty:
                 monthly_positive_rate = float((monthly > 0).sum() / len(monthly))
 
+    streak = _compute_streak_metrics(tickets)
+
     return {
         "n_bets": n_bets,
         "n_races": n_races,
@@ -157,6 +225,7 @@ def _summarize_simulation_tickets(tickets: pd.DataFrame) -> dict[str, float | in
         "hit_rate": hit_rate,
         "max_drawdown": max_drawdown,
         "monthly_positive_rate": monthly_positive_rate,
+        **streak,
     }
 
 
@@ -194,6 +263,9 @@ def _preset_metrics_from_summary(
         "total_bet": int(summary["total_bet"]),
         "total_return": int(summary["total_return"]),
         "total_profit": int(summary["total_profit"]),
+        "max_losing_streak_bets": int(summary.get("max_losing_streak_bets", 0)),
+        "max_losing_streak_races": int(summary.get("max_losing_streak_races", 0)),
+        "longest_slump_days": int(summary.get("longest_slump_days", 0)),
     }
 
 
@@ -273,8 +345,8 @@ def build_preset_backtest_artifact(
         "approach": "oof_replay",
         "approach_version": APPROACH_A_VERSION,
         "note": (
-            "OOF 固定予測 + portfolio_simulator 再シミュレーション (Approach A)。"
-            "Approach B (single_race MILP フル BT) で置き換え予定。"
+            "OOF 固定予測 + portfolio_simulator 再シミュレーション (研究用 Approach A)。"
+            "ダッシュボード表示には single_race MILP BT を使用する。"
         ),
         "params_toml": str(params_toml),
         "models_dir": str(models_dir) if models_dir.is_dir() else None,

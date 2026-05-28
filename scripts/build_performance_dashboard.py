@@ -27,14 +27,9 @@ def _parse_args() -> argparse.Namespace:
         help="出力 JSON パス",
     )
     parser.add_argument(
-        "--run-preset-backtest",
-        action="store_true",
-        help="Approach A: OOF 4 プリセット再シミュレーションを実行してから集約する",
-    )
-    parser.add_argument(
         "--run-preset-backtest-milp",
         action="store_true",
-        help="Approach B: single_race MILP 4 プリセット BT を実行してから集約する",
+        help="single_race MILP 4 プリセット BT を実行してから集約する",
     )
     return parser.parse_args()
 
@@ -44,7 +39,6 @@ def main() -> None:
     build_performance_dashboard(
         mvp_weekly_base=args.mvp_weekly_base,
         output_path=args.output_path,
-        run_preset_backtest=args.run_preset_backtest,
         run_preset_backtest_milp=args.run_preset_backtest_milp,
     )
 

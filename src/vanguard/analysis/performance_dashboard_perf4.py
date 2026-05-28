@@ -11,6 +11,7 @@ from sklearn.calibration import calibration_curve
 from sklearn.metrics import brier_score_loss, log_loss, roc_auc_score
 
 from vanguard.analysis.performance_dashboard_labels import PRODUCTION_OPS_LABEL
+from vanguard.models.race import COURSE_NAMES
 
 DEFAULT_OOF_PREDICTION_PATHS: tuple[Path, ...] = (
     Path("artifacts/baseline/oof_predictions_2023_2024.csv"),
@@ -185,13 +186,55 @@ def _slice_metrics(tickets: pd.DataFrame) -> dict[str, float | int]:
     }
 
 
-def compute_conditional_slices(tickets: pd.DataFrame) -> dict[str, Any]:
+def _build_venue_distance_bucket(*, course_cd: str, distance: int) -> str:
+    venue = COURSE_NAMES.get(course_cd, course_cd)
+    return f"{venue} {distance}m"
+
+
+def _attach_venue_distance_column(
+    tickets: pd.DataFrame,
+    *,
+    race_meta: pd.DataFrame | None,
+) -> pd.DataFrame:
+    if tickets.empty or "race_id" not in tickets.columns:
+        return tickets
+    work = tickets.copy()
+    work["race_id"] = work["race_id"].astype(str)
+    if race_meta is not None and not race_meta.empty:
+        meta = race_meta.copy()
+        meta["race_id"] = meta["race_id"].astype(str)
+        meta["distance"] = pd.to_numeric(meta["distance"], errors="coerce")
+        merged = work.merge(meta[["race_id", "course_cd", "distance"]], on="race_id", how="left")
+    else:
+        merged = work
+        merged["course_cd"] = merged["race_id"].str.slice(8, 10)
+        merged["distance"] = float("nan")
+
+    def _label(row: pd.Series) -> str:
+        course_cd = str(row.get("course_cd", "")).strip()
+        distance = row.get("distance")
+        if not course_cd or pd.isna(distance):
+            return "不明"
+        dist_int = int(pd.to_numeric(distance, errors="coerce"))
+        if dist_int <= 0:
+            return "不明"
+        return _build_venue_distance_bucket(course_cd=course_cd, distance=dist_int)
+
+    merged["_venue_distance"] = merged.apply(_label, axis=1)
+    return merged
+
+
+def compute_conditional_slices(
+    tickets: pd.DataFrame,
+    *,
+    race_meta: pd.DataFrame | None = None,
+) -> dict[str, Any]:
     """Forward Ops tickets から条件別成績を算出する."""
     if tickets.empty:
         return {"available": False, "reason": "no_tickets", "rows": []}
 
     rows: list[ConditionalSliceRow] = []
-    work = tickets.copy()
+    work = _attach_venue_distance_column(tickets, race_meta=race_meta)
 
     if "odds_raw" in work.columns:
         work["_odds"] = pd.to_numeric(work["odds_raw"], errors="coerce")
@@ -204,10 +247,17 @@ def compute_conditional_slices(tickets: pd.DataFrame) -> dict[str, Any]:
         lambda value: _assign_odds_band(float(value)) if pd.notna(value) and float(value) > 0 else "不明",
     )
 
-    for dimension, column in (("odds_band", "_odds_band"), ("zone", "zone"), ("bet_type", "bet_type")):
+    for dimension, column in (
+        ("odds_band", "_odds_band"),
+        ("zone", "zone"),
+        ("bet_type", "bet_type"),
+        ("venue_distance", "_venue_distance"),
+    ):
         if column not in work.columns:
             continue
         for bucket, group in work.groupby(column, observed=True):
+            if column == "_venue_distance" and str(bucket) == "不明":
+                continue
             metrics = _slice_metrics(group)
             n_bets = int(metrics["n_bets"])
             rows.append(
@@ -244,7 +294,12 @@ def _interpret_conditional_rows(rows: list[ConditionalSliceRow]) -> str:
 
 
 def _dimension_label(dimension: str) -> str:
-    mapping = {"odds_band": "オッズ帯", "zone": "Zone", "bet_type": "券種"}
+    mapping = {
+        "odds_band": "オッズ帯",
+        "zone": "Zone",
+        "bet_type": "券種",
+        "venue_distance": "競馬場×距離",  # noqa: RUF001
+    }
     return mapping.get(dimension, dimension)
 
 

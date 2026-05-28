@@ -107,7 +107,10 @@ export const DASHBOARD_COPY = {
   riskMetricsHint: "連敗・高配当依存・損益比率",
   // 収支グラフ
   equityChartsTitle: `収支グラフ（${PRODUCTION_OPS_LABEL}）`,
-  equityChartsHint: "累積収支・月次収支",
+  equityChartsHint: "累積収支・月次収支（Recharts）",
+  presetStreakTitle: "戦術プリセット別連敗指標（MILP BT 暫定）",
+  presetStreakHint:
+    "UI-19 暫定テーブル。single_race MILP フル BT から算出。本 UI 実装は 2026-09 GO/NO-GO。",
   // 週次サマリ
   weeklySummaryTitle: "週次サマリ（最新週）",
   weeklySummaryHint: `${PRODUCTION_OPS_LABEL}の週次集計。バックテスト結果とは区別する。`,
@@ -131,7 +134,7 @@ export const DASHBOARD_COPY = {
   weeklyRoi: "今週回収率",
   // 検証期間
   validationPeriodTitle: "検証期間・バックテスト条件",
-  presetComparisonHint: `標準・保守・分散・積極は OOF 上のバックテスト (Approach B: single_race MILP を優先、無い場合は Approach A)。標準行の各セル 2 行目（小さく表示）が${PRODUCTION_OPS_LABEL}。`,
+  presetComparisonHint: `標準・保守・分散・積極は OOF 上の single_race MILP 再シミュレーション。標準行の各セル 2 行目（小さく表示）が${PRODUCTION_OPS_LABEL}。`,
   maxDd: "最大ドローダウン",
   // 監査
   auditDataSourceTitle: "集計の根拠・データ源",

@@ -1,7 +1,7 @@
-"""性能ダッシュボード用 4 プリセット single_race MILP フル BT (Approach B).
+"""性能ダッシュボード用 4 プリセット single_race MILP フル BT.
 
 固定 OOF 予測 CSV 上でレース単位 MILP + 決済をプリセット別に実行し、
-``preset_backtest_milp.json`` を生成する。Approach A (portfolio_simulator) より本番 PRO に近い。
+``preset_backtest_milp.json`` を生成する。
 """
 
 from __future__ import annotations
@@ -378,7 +378,7 @@ def build_preset_backtest_milp_artifact(
         "generated_at": datetime.now(tz=UTC).isoformat(),
         "approach": "single_race_milp",
         "approach_version": APPROACH_B_VERSION,
-        "note": ("OOF 固定予測 + single_race_opt MILP + 決済 (Approach B)。本番 PRO 戦術プリセットに近い経路。"),
+        "note": ("OOF 固定予測 + single_race_opt MILP + 決済。本番 PRO 戦術プリセットに近い経路。"),
         "params_toml": str(params_toml),
         "selector_mode": "milp",
         "windows": {key: str(path) for key, path in resolved_windows.items()},

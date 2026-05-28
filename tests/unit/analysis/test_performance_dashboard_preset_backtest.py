@@ -6,11 +6,11 @@ import json
 from pathlib import Path
 
 import pandas as pd
-import pytest
 from pytest_mock import MockerFixture
 
 from vanguard.analysis.performance_dashboard_builder import build_performance_dashboard
 from vanguard.analysis.performance_dashboard_preset_backtest import (
+    _compute_streak_metrics,
     portfolio_params_for_preset_oof_replay,
     run_and_save_preset_backtest_oof,
 )
@@ -28,6 +28,41 @@ def test_portfolio_params_for_preset_differ_by_budget() -> None:
     aggressive = portfolio_params_for_preset_oof_replay(base, "aggressive")
     assert conservative.max_bet_per_race < base.max_bet_per_race
     assert aggressive.max_bet_per_race >= conservative.max_bet_per_race
+
+
+def test_compute_streak_metrics_counts_misses_and_slump() -> None:
+    tickets = pd.DataFrame(
+        [
+            {
+                "race_id": "r1",
+                "race_date": "2024-01-01",
+                "is_hit": 0,
+                "profit": -100,
+            },
+            {
+                "race_id": "r1",
+                "race_date": "2024-01-01",
+                "is_hit": 0,
+                "profit": -100,
+            },
+            {
+                "race_id": "r2",
+                "race_date": "2024-01-02",
+                "is_hit": 1,
+                "profit": 500,
+            },
+            {
+                "race_id": "r3",
+                "race_date": "2024-01-03",
+                "is_hit": 0,
+                "profit": -200,
+            },
+        ]
+    )
+    metrics = _compute_streak_metrics(tickets)
+    assert metrics["max_losing_streak_bets"] == 2
+    assert metrics["max_losing_streak_races"] == 1
+    assert metrics["longest_slump_days"] >= 1
 
 
 def test_run_and_save_preset_backtest_oof_uses_simulator(
@@ -106,7 +141,7 @@ def test_run_and_save_preset_backtest_oof_uses_simulator(
 
 
 def test_build_performance_dashboard_loads_preset_artifact(tmp_path: Path) -> None:
-    """preset_backtest_oof.json があれば pending ではなく available にする."""
+    """preset_backtest_oof.json のみでは pending のまま. MILP artifact が必須."""
     base = tmp_path / "mvp_weekly"
     base.mkdir()
     (base / "progress.json").write_text(json.dumps({"entries": []}), encoding="utf-8")
@@ -167,15 +202,9 @@ def test_build_performance_dashboard_loads_preset_artifact(tmp_path: Path) -> No
     document = build_performance_dashboard(
         mvp_weekly_base=base,
         output_path=tmp_path / "performance_dashboard.json",
-        preset_backtest_artifact_path=artifact_path,
+        preset_backtest_milp_artifact_path=tmp_path / "missing_milp.json",
     )
 
     standard = next(row for row in document["presets"] if row["key"] == "standard")
-    assert standard["available"] is True
-    assert standard["roi"] == pytest.approx(1.05)
-    forward_ops = standard.get("forward_ops")
-    assert isinstance(forward_ops, dict)
-    assert forward_ops.get("key") == "production"
-    preset_meta = document["backtest_conditions"].get("preset_backtest")
-    assert isinstance(preset_meta, dict)
-    assert preset_meta.get("approach") == "oof_replay"
+    assert standard["available"] is False
+    assert standard.get("reason") == "backtest_artifact_pending"

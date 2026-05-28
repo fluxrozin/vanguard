@@ -34,6 +34,32 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+const HIDDEN_JSON_KEYS = new Set(["active_approach", "preset_backtest_milp"]);
+
+function shouldHideJsonEntry(key: string, value: unknown): boolean {
+  if (HIDDEN_JSON_KEYS.has(key)) {
+    return true;
+  }
+  if (
+    key === "preset_backtest" &&
+    isPlainObject(value) &&
+    value.approach === "oof_replay"
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function filterVisibleEntries(
+  data: Record<string, unknown>,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(data).filter(
+      ([key, value]) => !shouldHideJsonEntry(key, value),
+    ),
+  );
+}
+
 interface LabeledValueProps {
   value: unknown;
   depth?: number;
@@ -91,7 +117,7 @@ interface LabeledEntriesProps {
 }
 
 function LabeledEntries({ data, depth = 0 }: LabeledEntriesProps) {
-  const entries = Object.entries(data);
+  const entries = Object.entries(filterVisibleEntries(data));
   if (entries.length === 0) {
     return <span className="text-muted-foreground">（空）</span>;
   }
