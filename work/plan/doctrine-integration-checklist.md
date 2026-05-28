@@ -66,6 +66,8 @@
 
 **2026-05-28 §10 #22 合議可決**: 層 B+ 採用・forward §A 代用禁止 — [minutes](../../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_minutes_20260528.md) / [ballot](../../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_ballot_20260528.md) / [改定案](./doctrine-integration-plan-amendment-4.7-layer-b-plus.md)
 
+**2026-05-28 日次オペ 1–6**: forward プローブ（w22/w23 **0 行**）· P17 Stage 5 監視 ✅ · layer A dry-run w23 ✅ · **B+-4** w10–w13 再 replay ✅ · Gate 1 正式下書き起票 — [B+-4](../../docs/analysis/evidence/doctrine_integration_layer_b_plus_prod_post_p3_go_20260528.md) / [Gate1 draft](../../docs/analysis/evidence/doctrine_integration_gate1_formal_draft_20260528.md)
+
 ## 1. Phase 進捗ダッシュボード
 
 > **着手予定週**列は加速トラック（A*）を示す。括弧内は標準 16 週（W*）の旧値。
@@ -596,6 +598,7 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 - [x] Plan §4.7.1a / §4.7.6 追記 + §10 #22 行追加
 - [x] runbook §0.8.4 待機期ルーチン追記
 - [x] w19/w20 試行を層 B+ 観測事例として cross-link（[amendment](../../docs/analysis/evidence/doctrine_integration_forward_week_amendment_20260525.md) / [revert](../../docs/analysis/evidence/doctrine_integration_forward_week_revert_20260525.md) / [S10-22 minutes](../../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_minutes_20260528.md)）
+- [x] **B+-4** prod TOML 後 w10–w13 再 replay — [evidence](../../docs/analysis/evidence/doctrine_integration_layer_b_plus_prod_post_p3_go_20260528.md)（**2026-05-28**）
 
 ### 4.23 P17 UI フォローアップ合議（2026-05-28 パック起票）
 
