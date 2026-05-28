@@ -25,6 +25,16 @@ const nextConfig: NextConfig = {
         destination: "/legacy/race/:raceId",
         permanent: true,
       },
+      {
+        source: "/pro/predictions",
+        destination: "/pro/races",
+        permanent: true,
+      },
+      {
+        source: "/dev/pro/predictions",
+        destination: "/dev/pro/races",
+        permanent: true,
+      },
     ];
   },
   async headers() {

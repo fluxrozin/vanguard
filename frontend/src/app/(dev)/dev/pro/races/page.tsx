@@ -10,7 +10,7 @@ export default function DevProRacesPage() {
     <div className="space-y-4">
       <V2RaceListPage
         title="レース一覧（Dev）"
-        description="予測履歴の閲覧用。mutation はレース詳細では不可。"
+        description="Dev 用レース一覧。mutation はレース詳細では不可。"
         sessionMode="pro"
         buildRaceHref={(raceId, date, courseCd) => {
           const p = new URLSearchParams({ date, course: courseCd });
