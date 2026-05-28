@@ -11,7 +11,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "types:generate:api": "openapi-typescript ../artifacts/openapi/openapi.json -o src/lib/types.generated.ts",
+    "types:generate:api": "openapi-typescript ../artifacts/openapi/openapi.json -o src/lib/types.generated.ts && prettier --write src/lib/types.generated.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
