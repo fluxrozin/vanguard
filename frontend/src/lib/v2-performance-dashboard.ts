@@ -142,6 +142,7 @@ export type PerformanceDashboardSnapshot = {
     source: string | null;
     description: string | null;
     note: string | null;
+    activeApproach: string | null;
   };
   presets: PerformancePresetRow[];
   rankByRows: PerformanceRankByRow[];
@@ -516,6 +517,7 @@ export function parsePerformanceDashboard(
       source: toStringOrNull(backtestRaw.source),
       description: toStringOrNull(backtestRaw.description),
       note: toStringOrNull(backtestRaw.note),
+      activeApproach: toStringOrNull(backtestRaw.active_approach),
     },
     presets: presetsRaw
       .map(parsePresetRow)

@@ -1,0 +1,74 @@
+{
+  "generated_at": "2026-05-28T05:54:07.186904+00:00",
+  "approach": "single_race_milp",
+  "approach_version": "B",
+  "note": "OOF 固定予測 + single_race_opt MILP + 決済 (Approach B)。本番 PRO 戦術プリセットに近い経路。",
+  "params_toml": "artifacts/portfolio_opt/best_portfolio_config.toml",
+  "selector_mode": "milp",
+  "windows": {
+    "2023_2024": "artifacts/baseline/oof_predictions_2023_2024.csv",
+    "2024_2025": "artifacts/baseline/oof_predictions_2024_2025.csv"
+  },
+  "settlement_supplements": {
+    "2023_2024": "artifacts/monitoring/preset_backtest_milp_settlement/settlement_supplement_2023_2024.csv",
+    "2024_2025": "artifacts/monitoring/preset_backtest_milp_settlement/settlement_supplement_2024_2025.csv"
+  },
+  "presets": [
+    {
+      "key": "standard",
+      "label": "標準",
+      "available": true,
+      "roi": 0.8222511668294801,
+      "hit_rate": 0.03541628036343408,
+      "max_drawdown": -4.050139925373134,
+      "monthly_positive_rate": 0.375,
+      "n_bets": 5393,
+      "n_races": 3044,
+      "total_bet": 6449100,
+      "total_return": 5302780,
+      "total_profit": -1146320
+    },
+    {
+      "key": "conservative",
+      "label": "保守",
+      "available": true,
+      "roi": 0.9039758294203679,
+      "hit_rate": 0.0302828618968386,
+      "max_drawdown": -2.3765709780642768,
+      "monthly_positive_rate": 0.1875,
+      "n_bets": 3005,
+      "n_races": 2098,
+      "total_bet": 2598200,
+      "total_return": 2348710,
+      "total_profit": -249490
+    },
+    {
+      "key": "diversified",
+      "label": "分散",
+      "available": true,
+      "roi": 0.8553626610827714,
+      "hit_rate": 0.03725123320292567,
+      "max_drawdown": -3.7610028588624735,
+      "monthly_positive_rate": 0.375,
+      "n_bets": 5879,
+      "n_races": 3044,
+      "total_bet": 10840700,
+      "total_return": 9272730,
+      "total_profit": -1567970
+    },
+    {
+      "key": "aggressive",
+      "label": "積極",
+      "available": true,
+      "roi": 0.8183762594491177,
+      "hit_rate": 0.04169446297531688,
+      "max_drawdown": -5.084032276395045,
+      "monthly_positive_rate": 0.1875,
+      "n_bets": 5996,
+      "n_races": 3375,
+      "total_bet": 9617300,
+      "total_return": 7870570,
+      "total_profit": -1746730
+    }
+  ]
+}

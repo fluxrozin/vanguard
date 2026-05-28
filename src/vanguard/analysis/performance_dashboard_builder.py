@@ -24,10 +24,20 @@ from vanguard.analysis.performance_dashboard_perf4 import (
 )
 from vanguard.analysis.performance_dashboard_preset_backtest import (
     BACKTEST_PRESET_KEYS,
-    DEFAULT_ARTIFACT_PATH,
     load_preset_backtest_artifact,
     load_preset_backtest_meta,
     run_and_save_preset_backtest_oof,
+)
+from vanguard.analysis.performance_dashboard_preset_backtest import (
+    DEFAULT_ARTIFACT_PATH as DEFAULT_OOF_ARTIFACT_PATH,
+)
+from vanguard.analysis.performance_dashboard_preset_backtest_milp import (
+    DEFAULT_ARTIFACT_PATH as DEFAULT_MILP_ARTIFACT_PATH,
+)
+from vanguard.analysis.performance_dashboard_preset_backtest_milp import (
+    load_preset_backtest_milp_artifact,
+    load_preset_backtest_milp_meta,
+    run_and_save_preset_backtest_milp,
 )
 from vanguard.analysis.portfolio_simulator import compute_metrics_by_bet_type
 from vanguard.services.pro_mode_stats_filter import exclude_play_from_mvp_weekly_bet_rows
@@ -172,7 +182,7 @@ def _build_recommendation_comment(
         return "モデル1位の勝率が人気1位を下回る。設定変更より観察を優先する。"
     if roi_verdict == "above_high" and model_verdict == "above_high":
         return f"{PRODUCTION_OPS_LABEL}を継続する。短期的な好調は設定緩和の根拠にしない。"
-    return f"{PRODUCTION_OPS_LABEL}を継続する。4 プリセット比較はバックテスト整備後に判断する。"
+    return f"{PRODUCTION_OPS_LABEL}を継続する。4 プリセット比較はバックテスト artifact を参照する。"
 
 
 def _default_pending_presets() -> list[PresetMetrics]:
@@ -190,22 +200,83 @@ def _default_pending_presets() -> list[PresetMetrics]:
 def _resolve_backtest_presets(
     *,
     run_preset_backtest: bool = False,
-    artifact_path: Path = DEFAULT_ARTIFACT_PATH,
+    run_preset_backtest_milp: bool = False,
+    oof_artifact_path: Path = DEFAULT_OOF_ARTIFACT_PATH,
+    milp_artifact_path: Path = DEFAULT_MILP_ARTIFACT_PATH,
 ) -> tuple[list[PresetMetrics], dict[str, Any] | None]:
-    """プリセット BT 行を artifact または pending から解決する."""
+    """プリセット BT 行を artifact または pending から解決する (B 優先, A fallback)."""
+    oof_meta: dict[str, Any] | None = None
+    milp_meta: dict[str, Any] | None = None
+
+    if run_preset_backtest_milp:
+        try:
+            run_and_save_preset_backtest_milp(output_path=milp_artifact_path)
+            milp_meta = load_preset_backtest_milp_meta(artifact_path=milp_artifact_path)
+        except Exception:
+            logger.warning("preset MILP backtest 実行に失敗", exc_info=True)
+
     if run_preset_backtest:
         try:
-            artifact = run_and_save_preset_backtest_oof(output_path=artifact_path)
-            meta = load_preset_backtest_meta(artifact_path=artifact_path)
-            return cast(list[PresetMetrics], list(artifact["presets"])), meta
+            run_and_save_preset_backtest_oof(output_path=oof_artifact_path)
+            oof_meta = load_preset_backtest_meta(artifact_path=oof_artifact_path)
         except Exception:
-            logger.warning("preset backtest 実行に失敗", exc_info=True)
+            logger.warning("preset OOF backtest 実行に失敗", exc_info=True)
 
-    loaded = load_preset_backtest_artifact(artifact_path=artifact_path)
-    if loaded is not None:
-        return cast(list[PresetMetrics], loaded), load_preset_backtest_meta(artifact_path=artifact_path)
+    milp_presets = load_preset_backtest_milp_artifact(artifact_path=milp_artifact_path)
+    if milp_presets is not None:
+        milp_meta = milp_meta or load_preset_backtest_milp_meta(artifact_path=milp_artifact_path)
+        combined_meta: dict[str, Any] = {
+            "active_approach": "single_race_milp",
+            "preset_backtest_milp": milp_meta,
+        }
+        oof_meta = oof_meta or load_preset_backtest_meta(artifact_path=oof_artifact_path)
+        if oof_meta is not None:
+            combined_meta["preset_backtest"] = oof_meta
+            combined_meta["note"] = (
+                "プリセット比較は Approach B (single_race MILP) を表示。"
+                "Approach A (OOF 再シミュレーション) は参考として artifact に保持。"
+            )
+        elif milp_meta is not None:
+            combined_meta["note"] = milp_meta.get("note")
+        return cast(list[PresetMetrics], milp_presets), combined_meta
+
+    oof_presets = load_preset_backtest_artifact(artifact_path=oof_artifact_path)
+    if oof_presets is not None:
+        oof_meta = oof_meta or load_preset_backtest_meta(artifact_path=oof_artifact_path)
+        combined_meta = {
+            "active_approach": "oof_replay",
+            "preset_backtest": oof_meta,
+            "note": oof_meta.get("note") if oof_meta else None,
+        }
+        return cast(list[PresetMetrics], oof_presets), combined_meta
 
     return _default_pending_presets(), None
+
+
+def _build_backtest_conditions_extra(
+    backtest_meta: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """backtest_conditions に載せる preset BT メタを組み立てる."""
+    if backtest_meta is None:
+        return {
+            "note": "4 プリセット比較はバックテスト artifact 整備後に拡張する",
+        }
+    extra: dict[str, Any] = {}
+    note = backtest_meta.get("note")
+    if isinstance(note, str) and note:
+        extra["note"] = note
+    active = backtest_meta.get("active_approach")
+    if isinstance(active, str) and active:
+        extra["active_approach"] = active
+    milp_meta = backtest_meta.get("preset_backtest_milp")
+    if isinstance(milp_meta, dict):
+        extra["preset_backtest_milp"] = milp_meta
+    oof_meta = backtest_meta.get("preset_backtest")
+    if isinstance(oof_meta, dict):
+        extra["preset_backtest"] = oof_meta
+    if "note" not in extra:
+        extra["note"] = "4 プリセット比較はバックテスト artifact 整備後に拡張する"
+    return extra
 
 
 def _attach_forward_ops_to_standard_preset(
@@ -572,7 +643,9 @@ def build_performance_dashboard(
     mvp_weekly_base: Path = DEFAULT_MVP_WEEKLY_BASE,
     output_path: Path = DEFAULT_OUTPUT_PATH,
     run_preset_backtest: bool = False,
-    preset_backtest_artifact_path: Path = DEFAULT_ARTIFACT_PATH,
+    run_preset_backtest_milp: bool = False,
+    preset_backtest_artifact_path: Path = DEFAULT_OOF_ARTIFACT_PATH,
+    preset_backtest_milp_artifact_path: Path = DEFAULT_MILP_ARTIFACT_PATH,
 ) -> PerformanceDashboardDocument:
     """mvp_weekly から performance_dashboard.json を生成する."""
     progress_path = mvp_weekly_base / "progress.json"
@@ -652,7 +725,9 @@ def build_performance_dashboard(
 
     backtest_presets, backtest_meta = _resolve_backtest_presets(
         run_preset_backtest=run_preset_backtest,
-        artifact_path=preset_backtest_artifact_path,
+        run_preset_backtest_milp=run_preset_backtest_milp,
+        oof_artifact_path=preset_backtest_artifact_path,
+        milp_artifact_path=preset_backtest_milp_artifact_path,
     )
 
     rank_rows = _compute_rank_by_rows(predictions)
@@ -677,7 +752,7 @@ def build_performance_dashboard(
         pro_summary["recommended_preset_label"] = recommended_backtest_label
         if pro_summary.get("overall_verdict") == "continue":
             pro_summary["recommendation_comment"] = (
-                f"OOF 再シミュレーションでは「{recommended_backtest_label}」のバランスが相対的に良好である。"
+                f"バックテストでは「{recommended_backtest_label}」のバランスが相対的に良好である。"
                 f"{PRODUCTION_OPS_LABEL}の設定変更は四半期合議でのみ行う。"
             )
     interpretation = build_interpretation_block(
@@ -699,12 +774,7 @@ def build_performance_dashboard(
             "source": "mvp_weekly",
             "description": f"CG1 対象週の portfolio_bets / predictions を横断集計した{PRODUCTION_OPS_LABEL}サマリ",
             "filters": {"count_for_cg1": True, "canonical_week_label_only": True},
-            "note": (
-                backtest_meta.get("note")
-                if backtest_meta
-                else "4 プリセット比較はバックテスト artifact 整備後に拡張する"
-            ),
-            "preset_backtest": backtest_meta,
+            **_build_backtest_conditions_extra(backtest_meta),
         },
         "presets": _attach_forward_ops_to_standard_preset(backtest_presets, production_preset),
         "metrics_by_bet_type": metrics_by_bet_type,

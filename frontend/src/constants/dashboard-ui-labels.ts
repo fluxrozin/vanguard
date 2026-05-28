@@ -131,7 +131,7 @@ export const DASHBOARD_COPY = {
   weeklyRoi: "今週回収率",
   // 検証期間
   validationPeriodTitle: "検証期間・バックテスト条件",
-  presetComparisonHint: `標準・保守・分散・積極は OOF 再シミュレーション (Approach A)。標準行の各セル 2 行目（小さく表示）が${PRODUCTION_OPS_LABEL}。`,
+  presetComparisonHint: `標準・保守・分散・積極は OOF 上のバックテスト (Approach B: single_race MILP を優先、無い場合は Approach A)。標準行の各セル 2 行目（小さく表示）が${PRODUCTION_OPS_LABEL}。`,
   maxDd: "最大ドローダウン",
   // 監査
   auditDataSourceTitle: "集計の根拠・データ源",

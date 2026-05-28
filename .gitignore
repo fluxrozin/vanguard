@@ -72,6 +72,8 @@ artifacts/portfolio_opt/**/*_nohup.log
 
 # monitoring バッチ実行ログ（再現は task / 手順）
 artifacts/monitoring/*_run.log
+# Approach B 連系払戻 supplement（`analysis:build-preset-backtest-milp --export-settlement` で再生成）
+artifacts/monitoring/preset_backtest_milp_settlement/
 
 # P4-4: sc 単列 ablation 用の自動生成 TOML (manifest.csv は再生成で復元可なら同梱不要)
 configs/backtest/generated_p44_sc_ablation/*.toml

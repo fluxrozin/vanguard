@@ -1,0 +1,233 @@
+"""performance_dashboard_preset_backtest_milp のユニットテスト."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pandas as pd
+import pytest
+from pytest_mock import MockerFixture
+
+from vanguard.analysis.performance_dashboard_builder import build_performance_dashboard
+from vanguard.analysis.performance_dashboard_preset_backtest_milp import (
+    portfolio_params_for_preset_milp,
+    run_and_save_preset_backtest_milp,
+)
+from vanguard.analysis.portfolio_simulator import PortfolioParams
+from vanguard.models.prediction import PredictionTicket
+
+
+def test_portfolio_params_for_preset_milp_uses_milp_selector() -> None:
+    base = PortfolioParams(max_bet_per_race=2400, single_race_max_bet_per_race=2400)
+    params = portfolio_params_for_preset_milp(base, "standard")
+    assert params.single_race_selector_mode == "milp"
+    assert params.single_race_max_bet_per_race <= base.max_bet_per_race
+
+
+def test_run_and_save_preset_backtest_milp_uses_simulator(
+    tmp_path: Path,
+    mocker: MockerFixture,
+) -> None:
+    tickets = pd.DataFrame(
+        [
+            {
+                "race_id": "r1",
+                "race_date": "2024-01-01",
+                "bet_amount": 1000,
+                "payout": 1500,
+                "profit": 500,
+                "is_hit": 1,
+                "bet_type": "win",
+            }
+        ]
+    )
+    simulate_mock = mocker.patch(
+        "vanguard.analysis.performance_dashboard_preset_backtest_milp.simulate_preset_milp_on_dataframe",
+        return_value=tickets,
+    )
+    mocker.patch(
+        "vanguard.analysis.performance_dashboard_preset_backtest_milp.load_params_from_toml",
+        return_value=PortfolioParams(max_bet_per_race=2400),
+    )
+    mocker.patch(
+        "vanguard.analysis.performance_dashboard_preset_backtest_milp.load_payout_supplement_csv",
+        return_value=[],
+    )
+
+    oof_2023 = tmp_path / "oof_2023.csv"
+    oof_2024 = tmp_path / "oof_2024.csv"
+    header = "race_id,horse_number,race_date,pred_proba,odds,win_payout,place_payout\n"
+    oof_2023.write_text(header, encoding="utf-8")
+    oof_2024.write_text(header, encoding="utf-8")
+    toml_path = tmp_path / "params.toml"
+    toml_path.write_text("[dummy]\n", encoding="utf-8")
+    supplement_2023 = tmp_path / "supplement_2023.csv"
+    supplement_2024 = tmp_path / "supplement_2024.csv"
+    supplement_2023.write_text("race_id,payout_type,horse_numbers,payout_amount\n", encoding="utf-8")
+    supplement_2024.write_text("race_id,payout_type,horse_numbers,payout_amount\n", encoding="utf-8")
+    output_path = tmp_path / "preset_backtest_milp.json"
+
+    artifact = run_and_save_preset_backtest_milp(
+        params_toml=toml_path,
+        window_to_path={"2023_2024": oof_2023, "2024_2025": oof_2024},
+        settlement_supplements={
+            "2023_2024": supplement_2023,
+            "2024_2025": supplement_2024,
+        },
+        output_path=output_path,
+    )
+
+    assert simulate_mock.call_count == 8
+    assert output_path.exists()
+    assert artifact["approach"] == "single_race_milp"
+    assert all(preset["available"] for preset in artifact["presets"])
+
+
+def test_build_performance_dashboard_prefers_milp_artifact(tmp_path: Path) -> None:
+    """MILP artifact があれば OOF より優先して presets に載せる."""
+    base = tmp_path / "mvp_weekly"
+    base.mkdir()
+    (base / "progress.json").write_text(json.dumps({"entries": []}), encoding="utf-8")
+
+    oof_path = tmp_path / "preset_backtest_oof.json"
+    oof_path.write_text(
+        json.dumps(
+            {
+                "approach": "oof_replay",
+                "presets": [
+                    {
+                        "key": "standard",
+                        "label": "標準",
+                        "available": True,
+                        "roi": 1.01,
+                        "hit_rate": 0.2,
+                        "max_drawdown": -0.1,
+                        "monthly_positive_rate": 0.5,
+                        "n_bets": 100,
+                        "n_races": 50,
+                    },
+                    {"key": "conservative", "label": "保守", "available": False, "reason": "no_bets_simulated"},
+                    {"key": "diversified", "label": "分散", "available": False, "reason": "no_bets_simulated"},
+                    {"key": "aggressive", "label": "積極", "available": False, "reason": "no_bets_simulated"},
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    milp_path = tmp_path / "preset_backtest_milp.json"
+    milp_path.write_text(
+        json.dumps(
+            {
+                "approach": "single_race_milp",
+                "approach_version": "B",
+                "note": "milp test",
+                "presets": [
+                    {
+                        "key": "standard",
+                        "label": "標準",
+                        "available": True,
+                        "roi": 1.08,
+                        "hit_rate": 0.22,
+                        "max_drawdown": -0.08,
+                        "monthly_positive_rate": 0.55,
+                        "n_bets": 120,
+                        "n_races": 60,
+                    },
+                    {"key": "conservative", "label": "保守", "available": False, "reason": "no_bets_simulated"},
+                    {"key": "diversified", "label": "分散", "available": False, "reason": "no_bets_simulated"},
+                    {"key": "aggressive", "label": "積極", "available": False, "reason": "no_bets_simulated"},
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    document = build_performance_dashboard(
+        mvp_weekly_base=base,
+        output_path=tmp_path / "performance_dashboard.json",
+        preset_backtest_artifact_path=oof_path,
+        preset_backtest_milp_artifact_path=milp_path,
+    )
+
+    standard = next(row for row in document["presets"] if row["key"] == "standard")
+    assert standard["roi"] == pytest.approx(1.08)
+    backtest = document["backtest_conditions"]
+    assert backtest.get("active_approach") == "single_race_milp"
+    assert isinstance(backtest.get("preset_backtest_milp"), dict)
+    assert isinstance(backtest.get("preset_backtest"), dict)
+
+
+def test_simulate_preset_milp_on_dataframe_settles_tickets(tmp_path: Path, mocker: MockerFixture) -> None:
+    from vanguard.analysis.performance_dashboard_preset_backtest_milp import simulate_preset_milp_on_dataframe
+    from vanguard.analysis.single_race_optimizer import SingleRaceOptimizationResult
+
+    ticket = PredictionTicket(
+        race_id="r1",
+        horse_number=1,
+        horse_name="1番",
+        bet_type="win",
+        confidence=0.5,
+        expected_return_index=1.1,
+        recommended_bet_unit=1000,
+        reason="test",
+    )
+    mocker.patch(
+        "vanguard.analysis.performance_dashboard_preset_backtest_milp._build_runners_for_race",
+        return_value=[(1, "1番", 0.5, 5.0, 1.0)],
+    )
+    mocker.patch(
+        "vanguard.analysis.performance_dashboard_preset_backtest_milp._build_ticket_candidates",
+        return_value=[ticket],
+    )
+    mocker.patch(
+        "vanguard.analysis.performance_dashboard_preset_backtest_milp.optimize_single_race_tickets_milp",
+        return_value=SingleRaceOptimizationResult(
+            tickets=[ticket],
+            ticket_count=1,
+            objective_score=100.0,
+            expected_profit_sum=100.0,
+            expected_profit_p10=50.0,
+            expected_profit_median=80.0,
+            concentration_share=1.0,
+            gate_passed=True,
+            gate_reasons=(),
+            estimated_or_hit_probability=0.2,
+        ),
+    )
+    mocker.patch(
+        "vanguard.analysis.performance_dashboard_preset_backtest_milp._apply_cover_pass_if_enabled",
+        side_effect=lambda selected, **_: selected,
+    )
+    mocker.patch(
+        "vanguard.analysis.performance_dashboard_preset_backtest_milp._ticket_rows_from_settled_race",
+        return_value=[
+            {
+                "race_id": "r1",
+                "race_date": "2024-01-01",
+                "bet_amount": 1000,
+                "payout": 2000,
+                "profit": 1000,
+                "is_hit": 1,
+                "bet_type": "win",
+            }
+        ],
+    )
+
+    df = pd.DataFrame(
+        [
+            {
+                "race_id": "r1",
+                "horse_number": 1,
+                "race_date": "2024-01-01",
+                "pred_proba": 0.5,
+                "odds": 5.0,
+                "win_payout": 2000,
+                "place_payout": 0,
+            }
+        ]
+    )
+    params = PortfolioParams(single_race_selector_mode="milp")
+    out = simulate_preset_milp_on_dataframe(df=df, params=params)
+    assert len(out) == 1
+    assert int(out.iloc[0]["bet_amount"]) == 1000
