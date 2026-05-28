@@ -11,6 +11,7 @@ import pytest
 from dirty_equals import IsPartialDict, IsStr
 from fastapi.testclient import TestClient
 
+from tests.conftest import TEST_USER_ID
 from vanguard.config import settings_api
 from vanguard.main import app
 from vanguard.models.prediction import LatestPredictionResponse
@@ -36,6 +37,7 @@ def test_start_play_session_api_creates_session(
     data = response.json()
     assert data == IsPartialDict(
         session_id=IsStr(regex=r"^play_[a-f0-9]{12}$"),
+        owner_user_id=TEST_USER_ID,
         initial_budget_jpy=5000,
         remaining_budget_jpy=5000,
         session_mode="play",
@@ -67,6 +69,48 @@ def test_fetch_play_session_api_returns_404_for_unknown_session(client: TestClie
     assert response.json() == IsPartialDict(
         detail=IsPartialDict(code="PLAY_SESSION_NOT_FOUND"),
     )
+
+
+def test_fetch_play_session_api_rejects_other_users_session(
+    client: TestClient,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """他人所有の PLAY セッションは 404 であること."""
+    from vanguard.services.play_session_service import create_play_session
+
+    monkeypatch.setattr(settings_api, "play_mode_dir", tmp_path / "play_mode")
+    other_user = "22222222-2222-4222-8222-222222222222"
+    session = create_play_session(owner_user_id=other_user, initial_budget_jpy=3000)
+
+    response = client.get(f"/api/play/sessions/{session.session_id}")
+
+    assert response.status_code == 404
+    assert response.json() == IsPartialDict(
+        detail=IsPartialDict(code="PLAY_SESSION_NOT_FOUND"),
+    )
+
+
+def test_fetch_play_session_api_rejects_legacy_session_without_owner(
+    client: TestClient,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """owner_user_id 未設定のレガシーセッションは 404 であること."""
+    import json
+
+    from vanguard.services.play_session_service import create_play_session, play_session_state_path
+
+    monkeypatch.setattr(settings_api, "play_mode_dir", tmp_path / "play_mode")
+    session = create_play_session(owner_user_id=TEST_USER_ID, initial_budget_jpy=3000)
+    path = play_session_state_path(session.session_id)
+    legacy_data = json.loads(path.read_text(encoding="utf-8"))
+    legacy_data.pop("owner_user_id", None)
+    path.write_text(json.dumps(legacy_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    response = client.get(f"/api/play/sessions/{session.session_id}")
+
+    assert response.status_code == 404
 
 
 def test_start_play_session_api_rejects_invalid_budget(client: TestClient) -> None:

@@ -100,6 +100,7 @@ known-first-party = ["vanguard"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["S101"]  # テストでの assert 使用を許可
 "scripts/print_milp_bet_type_caps.py" = ["T201"]  # 診断 CLI: 人間可読 1 行 1 印字
+"scripts/purge_local_user_data.py" = ["T201"]  # 運用 CLI: 削除対象一覧と確認プロンプト
 
 # ==============================================================================
 # pytest
@@ -278,6 +279,7 @@ dev = "uvicorn vanguard.main:app --reload --host 0.0.0.0 --port 8000"
 "analysis:run-m3-flow" = "uv run python scripts/run_m3_calibration_optimization.py"
 "api:export-openapi" = "uv run python scripts/export_openapi_schema.py"
 "app:migrate" = "uv run python -m vanguard.app_db.cli migrate"
+"app:purge-local-data" = "uv run python scripts/purge_local_user_data.py"
 "app:seed-bootstrap-admin" = "uv run python -m vanguard.app_db.cli seed-bootstrap-admin"
 "review:package" = "uv run python scripts/package_external_review.py"
 "review:package:full" = "uv run python scripts/package_external_review.py --profile full"

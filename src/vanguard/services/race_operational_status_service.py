@@ -13,9 +13,11 @@ from vanguard.models.session import SessionMode
 from vanguard.repositories.payout_repository import fetch_payouts_for_race
 from vanguard.services.evaluation_snapshot_store import read_evaluation_snapshot
 from vanguard.services.play_session_service import (
+    PlaySessionServiceError,
     get_play_prediction_by_version,
     list_play_prediction_snapshots,
     load_play_session,
+    require_play_session_for_user,
 )
 from vanguard.services.prediction_evaluation_service import build_evaluation_response
 from vanguard.services.prediction_snapshot_store import (
@@ -31,10 +33,19 @@ def _evaluation_outcome(evaluation: PredictionEvaluationResponse | None) -> Race
     return "hit" if any(ticket.is_hit for ticket in evaluation.tickets) else "miss"
 
 
-def _pro_evaluation_outcome(*, race_id: str, prediction_version: str | None) -> RaceEvaluationOutcome | None:
+def _pro_evaluation_outcome(
+    *,
+    user_id: str,
+    race_id: str,
+    prediction_version: str | None,
+) -> RaceEvaluationOutcome | None:
     if prediction_version is None:
         return None
-    stored = read_evaluation_snapshot(race_id=race_id, prediction_version=prediction_version)
+    stored = read_evaluation_snapshot(
+        user_id=user_id,
+        race_id=race_id,
+        prediction_version=prediction_version,
+    )
     if stored is not None:
         return _evaluation_outcome(stored)
     return None
@@ -61,16 +72,20 @@ def _play_evaluation_outcome(
     return _evaluation_outcome(evaluation)
 
 
-def _pro_status_for_race(race_id: str) -> RaceOperationalStatusItem:
-    snapshots = list_prediction_snapshots(race_id=race_id)
-    adopted = read_pro_adopted_prediction(race_id=race_id)
+def _pro_status_for_race(*, user_id: str, race_id: str) -> RaceOperationalStatusItem:
+    snapshots = list_prediction_snapshots(user_id=user_id, race_id=race_id)
+    adopted = read_pro_adopted_prediction(user_id=user_id, race_id=race_id)
     adopted_version = adopted.prediction_version if adopted else None
     return RaceOperationalStatusItem(
         race_id=race_id,
         has_prediction=len(snapshots) > 0,
         snapshot_count=len(snapshots),
         adopted_prediction_version=adopted_version,
-        evaluation_outcome=_pro_evaluation_outcome(race_id=race_id, prediction_version=adopted_version),
+        evaluation_outcome=_pro_evaluation_outcome(
+            user_id=user_id,
+            race_id=race_id,
+            prediction_version=adopted_version,
+        ),
     )
 
 
@@ -99,6 +114,7 @@ def _play_status_for_race(*, session_id: str, race_id: str) -> RaceOperationalSt
 
 def get_race_operational_statuses(
     *,
+    user_id: str,
     race_date: datetime.date,
     session_mode: SessionMode,
     play_session_id: str | None = None,
@@ -107,8 +123,15 @@ def get_race_operational_statuses(
     if session_mode == "play" and not play_session_id:
         msg = "session_mode=play では play_session_id が必須である"
         raise ValueError(msg)
+    if session_mode == "play":
+        assert play_session_id is not None
+        try:
+            require_play_session_for_user(session_id=play_session_id, user_id=user_id)
+        except PlaySessionServiceError as exc:
+            msg = f"PLAY セッションが存在しない: {play_session_id}"
+            raise ValueError(msg) from exc
     races = get_races_by_date(race_date)
     if session_mode == "play":
         assert play_session_id is not None
         return [_play_status_for_race(session_id=play_session_id, race_id=race.race_id) for race in races]
-    return [_pro_status_for_race(race.race_id) for race in races]
+    return [_pro_status_for_race(user_id=user_id, race_id=race.race_id) for race in races]

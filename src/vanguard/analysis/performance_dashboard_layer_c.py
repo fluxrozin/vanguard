@@ -18,7 +18,7 @@ from vanguard.analysis.performance_dashboard_builder import (
     _resolve_portfolio_bets_path,
     is_canonical_cg1_week_label,
 )
-from vanguard.services.prediction_snapshot_store import load_adopted_prediction_snapshot_from_disk
+from vanguard.services.prediction_snapshot_store import load_legacy_adopted_prediction_snapshot_from_disk
 
 logger = structlog.get_logger()
 
@@ -143,7 +143,7 @@ def resolve_pro_race_tactic_by_race_id(race_ids: list[str]) -> dict[str, str]:
         rid = str(race_id).strip()
         if not rid or rid in mapping:
             continue
-        snapshot = load_adopted_prediction_snapshot_from_disk(race_id=rid)
+        snapshot = load_legacy_adopted_prediction_snapshot_from_disk(race_id=rid)
         if snapshot is None:
             mapping[rid] = "unmapped"
             continue

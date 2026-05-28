@@ -25,6 +25,7 @@ from vanguard.models.session import (
 from vanguard.services.prediction_snapshot_store import (
     snapshot_list_item_from_latest,
     validate_prediction_version,
+    validate_user_id,
 )
 
 logger = structlog.get_logger(__name__)
@@ -49,12 +50,14 @@ def play_predictions_dir(session_id: str) -> Path:
     return play_session_dir(session_id) / "predictions"
 
 
-def create_play_session(*, initial_budget_jpy: int) -> PlaySessionRecord:
+def create_play_session(*, owner_user_id: str, initial_budget_jpy: int) -> PlaySessionRecord:
     """PLAY セッションを新規作成する."""
+    validate_user_id(owner_user_id)
     session_id = f"play_{uuid.uuid4().hex[:12]}"
     now = _now_iso()
     record = PlaySessionRecord(
         session_id=session_id,
+        owner_user_id=owner_user_id,
         initial_budget_jpy=initial_budget_jpy,
         remaining_budget_jpy=initial_budget_jpy,
         created_at=now,
@@ -63,7 +66,27 @@ def create_play_session(*, initial_budget_jpy: int) -> PlaySessionRecord:
     path = play_session_state_path(session_id)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(record.model_dump_json(indent=2) + "\n", encoding="utf-8")
-    logger.info("PLAY セッションを作成", session_id=session_id, initial_budget_jpy=initial_budget_jpy)
+    logger.info(
+        "PLAY セッションを作成",
+        session_id=session_id,
+        owner_user_id=owner_user_id,
+        initial_budget_jpy=initial_budget_jpy,
+    )
+    return record
+
+
+def is_play_session_owned_by(*, session_id: str, user_id: str) -> bool:
+    """セッションが指定ユーザー所有か判定する."""
+    record = load_play_session(session_id)
+    return record is not None and record.owner_user_id == user_id
+
+
+def require_play_session_for_user(*, session_id: str, user_id: str) -> PlaySessionRecord:
+    """所有者一致の PLAY セッションを返す (不一致・レガシーは PLAY_SESSION_NOT_FOUND)."""
+    validate_user_id(user_id)
+    record = load_play_session(session_id)
+    if record is None or record.owner_user_id != user_id:
+        raise PlaySessionServiceError("PLAY_SESSION_NOT_FOUND", "PLAY セッションが存在しない")
     return record
 
 

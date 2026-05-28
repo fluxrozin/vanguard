@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, status
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
+from vanguard.auth.context import UserContext
+from vanguard.auth.deps import get_current_user
 from vanguard.models.prediction import (
     LatestPredictionResponse,
     PredictionSnapshotDeleteResponse,
@@ -18,10 +22,10 @@ from vanguard.services.play_session_service import (
     get_latest_play_prediction,
     get_play_prediction_by_version,
     list_play_prediction_snapshots,
-    load_play_session,
     pass_play_race_purchase,
     remove_all_play_prediction_snapshots,
     remove_play_prediction_snapshot,
+    require_play_session_for_user,
 )
 
 router = APIRouter(tags=["play-sessions"])
@@ -55,43 +59,42 @@ def _play_service_http_error(exc: PlaySessionServiceError) -> HTTPException:
     )
 
 
+def _require_owned_play_session(*, session_id: str, user: UserContext) -> PlaySessionRecord:
+    try:
+        return require_play_session_for_user(session_id=session_id, user_id=user.user_id)
+    except PlaySessionServiceError as exc:
+        raise _play_service_http_error(exc) from exc
+
+
 @router.post("/play/sessions", response_model=PlaySessionRecord, status_code=status.HTTP_201_CREATED)
-def start_play_session(body: PlaySessionStartRequest) -> PlaySessionRecord:
+def start_play_session(
+    body: PlaySessionStartRequest,
+    user: Annotated[UserContext, Depends(get_current_user)],
+) -> PlaySessionRecord:
     """PLAY セッションを開始する."""
-    return create_play_session(initial_budget_jpy=body.initial_budget_jpy)
+    return create_play_session(owner_user_id=user.user_id, initial_budget_jpy=body.initial_budget_jpy)
 
 
 @router.get("/play/sessions/{session_id}", response_model=PlaySessionRecord)
-def fetch_play_session(session_id: str) -> PlaySessionRecord:
+def fetch_play_session(
+    session_id: str,
+    user: Annotated[UserContext, Depends(get_current_user)],
+) -> PlaySessionRecord:
     """PLAY セッション状態を取得する."""
-    record = load_play_session(session_id)
-    if record is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail={
-                "code": "PLAY_SESSION_NOT_FOUND",
-                "message": "PLAY セッションが存在しない",
-                "details": {"session_id": session_id},
-            },
-        )
-    return record
+    return _require_owned_play_session(session_id=session_id, user=user)
 
 
 @router.get(
     "/play/sessions/{session_id}/races/{race_id}/prediction/snapshots",
     response_model=list[PredictionSnapshotListItem],
 )
-def fetch_play_prediction_snapshots(session_id: str, race_id: str) -> list[PredictionSnapshotListItem]:
+def fetch_play_prediction_snapshots(
+    session_id: str,
+    race_id: str,
+    user: Annotated[UserContext, Depends(get_current_user)],
+) -> list[PredictionSnapshotListItem]:
     """PLAY セッション内の保存済み予測スナップショット一覧を返す (新しい順)."""
-    if load_play_session(session_id) is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail={
-                "code": "PLAY_SESSION_NOT_FOUND",
-                "message": "PLAY セッションが存在しない",
-                "details": {"session_id": session_id},
-            },
-        )
+    _require_owned_play_session(session_id=session_id, user=user)
     return list_play_prediction_snapshots(session_id=session_id, race_id=race_id)
 
 
@@ -102,9 +105,10 @@ def fetch_play_prediction_snapshots(session_id: str, race_id: str) -> list[Predi
 def delete_all_play_prediction_snapshots_endpoint(
     session_id: str,
     race_id: str,
+    user: Annotated[UserContext, Depends(get_current_user)],
 ) -> PredictionSnapshotDeleteResponse:
     """PLAY セッション内の当該レース予測履歴をすべて削除する."""
-    return _delete_all_play_prediction_snapshots(session_id=session_id, race_id=race_id)
+    return _delete_all_play_prediction_snapshots(session_id=session_id, race_id=race_id, user=user)
 
 
 @router.post(
@@ -114,16 +118,19 @@ def delete_all_play_prediction_snapshots_endpoint(
 def delete_all_play_prediction_snapshots_post_endpoint(
     session_id: str,
     race_id: str,
+    user: Annotated[UserContext, Depends(get_current_user)],
 ) -> PredictionSnapshotDeleteResponse:
     """PLAY セッション内の当該レース予測履歴をすべて削除する (DELETE 非対応プロキシ向け)."""
-    return _delete_all_play_prediction_snapshots(session_id=session_id, race_id=race_id)
+    return _delete_all_play_prediction_snapshots(session_id=session_id, race_id=race_id, user=user)
 
 
 def _delete_all_play_prediction_snapshots(
     *,
     session_id: str,
     race_id: str,
+    user: UserContext,
 ) -> PredictionSnapshotDeleteResponse:
+    _require_owned_play_session(session_id=session_id, user=user)
     try:
         deleted_versions = remove_all_play_prediction_snapshots(session_id=session_id, race_id=race_id)
     except PlaySessionServiceError as exc:
@@ -143,12 +150,14 @@ def delete_play_prediction_snapshot_endpoint(
     session_id: str,
     race_id: str,
     prediction_version: str,
+    user: Annotated[UserContext, Depends(get_current_user)],
 ) -> PredictionSnapshotDeleteResponse:
     """PLAY セッション内の指定版予測履歴を削除する."""
     return _delete_play_prediction_snapshot(
         session_id=session_id,
         race_id=race_id,
         prediction_version=prediction_version,
+        user=user,
     )
 
 
@@ -160,12 +169,14 @@ def delete_play_prediction_snapshot_post_endpoint(
     session_id: str,
     race_id: str,
     prediction_version: str,
+    user: Annotated[UserContext, Depends(get_current_user)],
 ) -> PredictionSnapshotDeleteResponse:
     """PLAY セッション内の指定版予測履歴を削除する (DELETE 非対応プロキシ向け)."""
     return _delete_play_prediction_snapshot(
         session_id=session_id,
         race_id=race_id,
         prediction_version=prediction_version,
+        user=user,
     )
 
 
@@ -174,7 +185,9 @@ def _delete_play_prediction_snapshot(
     session_id: str,
     race_id: str,
     prediction_version: str,
+    user: UserContext,
 ) -> PredictionSnapshotDeleteResponse:
+    _require_owned_play_session(session_id=session_id, user=user)
     try:
         deleted = remove_play_prediction_snapshot(
             session_id=session_id,
@@ -220,17 +233,13 @@ def _delete_play_prediction_snapshot(
     "/play/sessions/{session_id}/races/{race_id}/prediction/latest",
     response_model=LatestPredictionResponse,
 )
-def fetch_latest_play_prediction(session_id: str, race_id: str) -> LatestPredictionResponse:
+def fetch_latest_play_prediction(
+    session_id: str,
+    race_id: str,
+    user: Annotated[UserContext, Depends(get_current_user)],
+) -> LatestPredictionResponse:
     """PLAY セッション内の直近予測結果を取得する."""
-    if load_play_session(session_id) is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail={
-                "code": "PLAY_SESSION_NOT_FOUND",
-                "message": "PLAY セッションが存在しない",
-                "details": {"session_id": session_id},
-            },
-        )
+    _require_owned_play_session(session_id=session_id, user=user)
     latest = get_latest_play_prediction(session_id=session_id, race_id=race_id)
     if latest is None:
         raise HTTPException(
@@ -252,17 +261,10 @@ def fetch_play_prediction_by_version(
     session_id: str,
     race_id: str,
     prediction_version: str,
+    user: Annotated[UserContext, Depends(get_current_user)],
 ) -> LatestPredictionResponse:
     """PLAY セッション内の指定バージョン予測結果を取得する."""
-    if load_play_session(session_id) is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail={
-                "code": "PLAY_SESSION_NOT_FOUND",
-                "message": "PLAY セッションが存在しない",
-                "details": {"session_id": session_id},
-            },
-        )
+    _require_owned_play_session(session_id=session_id, user=user)
     prediction = get_play_prediction_by_version(
         session_id=session_id,
         race_id=race_id,
@@ -285,8 +287,13 @@ def fetch_play_prediction_by_version(
 
 
 @router.post("/play/sessions/{session_id}/purchase", response_model=PlaySessionRecord)
-def purchase_play_race(session_id: str, body: PlayRaceDecisionRequest) -> PlaySessionRecord:
+def purchase_play_race(
+    session_id: str,
+    body: PlayRaceDecisionRequest,
+    user: Annotated[UserContext, Depends(get_current_user)],
+) -> PlaySessionRecord:
     """BET 予測に対する購入を確定し、推奨額分を残額から控除する."""
+    _require_owned_play_session(session_id=session_id, user=user)
     try:
         return commit_play_race_purchase(
             session_id=session_id,
@@ -298,8 +305,13 @@ def purchase_play_race(session_id: str, body: PlayRaceDecisionRequest) -> PlaySe
 
 
 @router.post("/play/sessions/{session_id}/pass", response_model=PlaySessionRecord)
-def pass_play_race(session_id: str, body: PlayRaceDecisionRequest) -> PlaySessionRecord:
+def pass_play_race(
+    session_id: str,
+    body: PlayRaceDecisionRequest,
+    user: Annotated[UserContext, Depends(get_current_user)],
+) -> PlaySessionRecord:
     """BET 予測を見送り確定する. 残額は控除しない."""
+    _require_owned_play_session(session_id=session_id, user=user)
     try:
         return pass_play_race_purchase(
             session_id=session_id,

@@ -8,9 +8,11 @@ from pathlib import Path
 import pytest
 from pytest_mock import MockerFixture
 
+from tests.conftest import TEST_USER_ID
 from tests.unit.test_prediction_snapshot_store import _bet_latest, _minimal_latest
 from vanguard.config import settings_api
 from vanguard.models.race import RaceSummary
+from vanguard.services.play_session_service import create_play_session
 from vanguard.services.prediction_snapshot_store import write_prediction_snapshot
 from vanguard.services.race_operational_status_service import get_race_operational_statuses
 
@@ -41,13 +43,18 @@ def test_operational_status_pro_has_prediction(mocker: MockerFixture, tmp_path: 
         ],
     )
     write_prediction_snapshot(
-        _minimal_latest(
+        user_id=TEST_USER_ID,
+        latest=_minimal_latest(
             race_id=race_id,
             prediction_version="pred_status01",
             generated_at="2026-05-10T12:00:00+09:00",
-        )
+        ),
     )
-    rows = get_race_operational_statuses(race_date=race_date, session_mode="pro")
+    rows = get_race_operational_statuses(
+        user_id=TEST_USER_ID,
+        race_date=race_date,
+        session_mode="pro",
+    )
     assert len(rows) == 1
     assert rows[0].race_id == race_id
     assert rows[0].has_prediction is True
@@ -80,13 +87,18 @@ def test_operational_status_pro_adopted_version(mocker: MockerFixture, tmp_path:
         ],
     )
     write_prediction_snapshot(
-        _bet_latest(
+        user_id=TEST_USER_ID,
+        latest=_bet_latest(
             race_id=race_id,
             prediction_version="pred_status_bet",
             generated_at="2026-05-10T12:00:00+09:00",
-        )
+        ),
     )
-    rows = get_race_operational_statuses(race_date=race_date, session_mode="pro")
+    rows = get_race_operational_statuses(
+        user_id=TEST_USER_ID,
+        race_date=race_date,
+        session_mode="pro",
+    )
     assert rows[0].adopted_prediction_version == "pred_status_bet"
 
 
@@ -94,7 +106,25 @@ def test_operational_status_play_requires_session_id() -> None:
     """PLAY モードで session_id 未指定は ValueError であること."""
     with pytest.raises(ValueError, match="play_session_id"):
         get_race_operational_statuses(
+            user_id=TEST_USER_ID,
             race_date=datetime.date(2026, 5, 10),
             session_mode="play",
             play_session_id=None,
+        )
+
+
+def test_operational_status_play_rejects_other_users_session(
+    mocker: MockerFixture,
+    tmp_path: Path,
+) -> None:
+    """PLAY モードで他人の session_id は拒否されること."""
+    mocker.patch.object(settings_api, "play_mode_dir", tmp_path / "play_mode")
+    session = create_play_session(owner_user_id=TEST_USER_ID, initial_budget_jpy=5000)
+    other_user = "22222222-2222-4222-8222-222222222222"
+    with pytest.raises(ValueError, match="PLAY セッションが存在しない"):
+        get_race_operational_statuses(
+            user_id=other_user,
+            race_date=datetime.date(2026, 5, 10),
+            session_mode="play",
+            play_session_id=session.session_id,
         )

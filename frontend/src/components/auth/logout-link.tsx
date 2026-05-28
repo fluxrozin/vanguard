@@ -1,6 +1,7 @@
 "use client";
 
-import { logoutAction } from "@/actions/auth";
+import { signOut } from "next-auth/react";
+
 import { cn } from "@/lib/utils";
 
 type LogoutLinkProps = {
@@ -11,7 +12,7 @@ type LogoutLinkProps = {
   className?: string;
 };
 
-/** ログアウト（Auth.js セッション破棄 → /login）. */
+/** ログアウト（Auth.js セッション破棄 → /login）. Server Action を使わず CSRF 付き API 経由で行う. */
 export function LogoutLink({
   inPlay = false,
   variant = "link",
@@ -21,27 +22,32 @@ export function LogoutLink({
     ? "text-neutral-900/70 hover:text-neutral-900"
     : "text-white/70 hover:text-white";
 
+  const handleLogout = () => {
+    void signOut({ redirectTo: "/login" });
+  };
+
   if (variant === "button") {
     return (
-      <form action={logoutAction} className={className}>
-        <button
-          type="submit"
-          className="border-input hover:bg-accent w-full rounded-md border px-4 py-2 text-sm"
-        >
-          ログアウト
-        </button>
-      </form>
+      <button
+        type="button"
+        onClick={handleLogout}
+        className={cn(
+          "border-input hover:bg-accent w-full rounded-md border px-4 py-2 text-sm",
+          className,
+        )}
+      >
+        ログアウト
+      </button>
     );
   }
 
   return (
-    <form action={logoutAction} className="inline">
-      <button
-        type="submit"
-        className={cn("text-sm transition-colors", linkClass, className)}
-      >
-        ログアウト
-      </button>
-    </form>
+    <button
+      type="button"
+      onClick={handleLogout}
+      className={cn("text-sm transition-colors", linkClass, className)}
+    >
+      ログアウト
+    </button>
   );
 }

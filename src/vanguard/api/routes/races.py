@@ -3,8 +3,10 @@
 import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
+from vanguard.auth.context import UserContext
+from vanguard.auth.deps import get_current_user
 from vanguard.models.prediction import RaceOperationalStatusItem
 from vanguard.models.race import RaceDate, RaceDetail, RaceSummary
 from vanguard.models.session import SessionMode
@@ -22,6 +24,7 @@ def list_race_dates() -> list[RaceDate]:
 
 @router.get("/operational-status", response_model=list[RaceOperationalStatusItem])
 def list_race_operational_status(
+    user: Annotated[UserContext, Depends(get_current_user)],
     date: Annotated[datetime.date, Query(description="レース開催日 (YYYY-MM-DD)")],
     session_mode: Annotated[SessionMode, Query(description="本格 (pro) または遊び (play)")] = "pro",
     play_session_id: Annotated[
@@ -32,6 +35,7 @@ def list_race_operational_status(
     """指定日のレース運用ステータス (予測・購入・評価) を返す."""
     try:
         return get_race_operational_statuses(
+            user_id=user.user_id,
             race_date=date,
             session_mode=session_mode,
             play_session_id=play_session_id,

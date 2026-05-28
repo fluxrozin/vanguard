@@ -37,6 +37,10 @@ class PlaySessionRecord(BaseModel):
     """PLAY mode セッション状態."""
 
     session_id: str
+    owner_user_id: str | None = Field(
+        default=None,
+        description="セッション所有者 (OAuth user_id)。未設定はマルチユーザー化前のレガシー",
+    )
     initial_budget_jpy: int = Field(ge=100)
     remaining_budget_jpy: int = Field(ge=0)
     created_at: str

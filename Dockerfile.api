@@ -3,6 +3,10 @@ FROM python:3.13-slim
 # ログ時刻を JST に揃える（compose の TZ と整合。単体 docker run 時も有効）
 ENV TZ=Asia/Tokyo
 
+# bind mount ./var の所有者と揃える（WSL 開発の既定 uid/gid。compose build.args で上書き可）
+ARG APP_UID=1000
+ARG APP_GID=1000
+
 WORKDIR /app
 
 # LightGBM が実行時に libgomp.so.1（GNU OpenMP）を要求する
@@ -21,6 +25,18 @@ COPY alembic_app.ini ./
 COPY src/ src/
 
 RUN uv sync --frozen --no-dev
+
+# 非 root 実行: ./var bind mount 上のファイルをホスト uid/gid で作成する
+RUN groupadd --gid "${APP_GID}" vanguard \
+    && useradd --uid "${APP_UID}" --gid "${APP_GID}" --home-dir /app --no-create-home --shell /usr/sbin/nologin vanguard \
+    && mkdir -p \
+        /app/var/predictions \
+        /app/var/play_mode \
+        /app/var/portfolio_runtime \
+        /app/var/portfolio_mutation_previews \
+    && chown -R vanguard:vanguard /app
+
+USER vanguard
 
 EXPOSE 8000
 

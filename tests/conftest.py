@@ -7,8 +7,11 @@ from collections.abc import Iterator
 import pytest
 
 from vanguard.analysis.portfolio_simulator import PortfolioParams
+from vanguard.auth.context import DevBypassUser
 from vanguard.config import AppAuthSettings
 from vanguard.services import prediction_service
+
+TEST_USER_ID = DevBypassUser().user_id
 
 
 @pytest.fixture(autouse=True)

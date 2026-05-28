@@ -16,16 +16,20 @@ logger = structlog.get_logger(__name__)
 _EVALUATION_SUFFIX = ".evaluation.json"
 
 
-def _evaluation_path(*, race_id: str, prediction_version: str) -> Path:
-    base = race_snapshot_dir_for_race(race_id)
+def _evaluation_path(*, user_id: str, race_id: str, prediction_version: str) -> Path:
+    base = race_snapshot_dir_for_race(user_id=user_id, race_id=race_id)
     return base / f"{prediction_version}{_EVALUATION_SUFFIX}"
 
 
-def write_evaluation_snapshot(evaluation: PredictionEvaluationResponse) -> None:
+def write_evaluation_snapshot(*, user_id: str, evaluation: PredictionEvaluationResponse) -> None:
     """評価結果を予測と同じレースディレクトリへ原子書き込みする."""
-    race_dir = race_snapshot_dir_for_race(evaluation.race_id)
+    race_dir = race_snapshot_dir_for_race(user_id=user_id, race_id=evaluation.race_id)
     race_dir.mkdir(parents=True, exist_ok=True)
-    path = _evaluation_path(race_id=evaluation.race_id, prediction_version=evaluation.prediction_version)
+    path = _evaluation_path(
+        user_id=user_id,
+        race_id=evaluation.race_id,
+        prediction_version=evaluation.prediction_version,
+    )
     payload = evaluation.model_dump_json(indent=2)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(payload + "\n", encoding="utf-8")
@@ -33,14 +37,20 @@ def write_evaluation_snapshot(evaluation: PredictionEvaluationResponse) -> None:
     logger.info(
         "評価スナップショットを保存",
         path=str(path),
+        user_id=user_id,
         race_id=evaluation.race_id,
         prediction_version=evaluation.prediction_version,
     )
 
 
-def read_evaluation_snapshot(*, race_id: str, prediction_version: str) -> PredictionEvaluationResponse | None:
+def read_evaluation_snapshot(
+    *,
+    user_id: str,
+    race_id: str,
+    prediction_version: str,
+) -> PredictionEvaluationResponse | None:
     """ディスクから単一の保存済み評価を読む."""
-    path = _evaluation_path(race_id=race_id, prediction_version=prediction_version)
+    path = _evaluation_path(user_id=user_id, race_id=race_id, prediction_version=prediction_version)
     if not path.is_file():
         return None
     try:

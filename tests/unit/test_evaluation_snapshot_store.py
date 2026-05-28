@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.conftest import TEST_USER_ID
 from vanguard.config import settings_api
 from vanguard.models.prediction import (
     EvaluatedTicketResult,
@@ -84,10 +85,14 @@ def test_write_read_evaluation_roundtrip(tmp_path: Path, monkeypatch: pytest.Mon
     """評価 JSON の書き込みと読み戻しが一致すること."""
     monkeypatch.setattr(settings_api, "prediction_snapshots_dir", tmp_path)
     ev = _minimal_evaluation(race_id="rid_ev1", prediction_version="pred_ev1")
-    write_evaluation_snapshot(ev)
-    got = read_evaluation_snapshot(race_id="rid_ev1", prediction_version="pred_ev1")
+    write_evaluation_snapshot(user_id=TEST_USER_ID, evaluation=ev)
+    got = read_evaluation_snapshot(
+        user_id=TEST_USER_ID,
+        race_id="rid_ev1",
+        prediction_version="pred_ev1",
+    )
     assert got == ev
-    path = race_snapshot_dir_for_race("rid_ev1") / "pred_ev1.evaluation.json"
+    path = race_snapshot_dir_for_race(user_id=TEST_USER_ID, race_id="rid_ev1") / "pred_ev1.evaluation.json"
     assert path.is_file()
 
 
@@ -99,9 +104,15 @@ def test_list_prediction_snapshots_ignores_evaluation_sidecar(
     monkeypatch.setattr(settings_api, "prediction_snapshots_dir", tmp_path)
     race_id = "rid_list_ev"
     pv = "pred_pair1"
-    write_prediction_snapshot(_minimal_latest(race_id=race_id, prediction_version=pv))
-    write_evaluation_snapshot(_minimal_evaluation(race_id=race_id, prediction_version=pv))
-    rows = list_prediction_snapshots(race_id=race_id)
+    write_prediction_snapshot(
+        user_id=TEST_USER_ID,
+        latest=_minimal_latest(race_id=race_id, prediction_version=pv),
+    )
+    write_evaluation_snapshot(
+        user_id=TEST_USER_ID,
+        evaluation=_minimal_evaluation(race_id=race_id, prediction_version=pv),
+    )
+    rows = list_prediction_snapshots(user_id=TEST_USER_ID, race_id=race_id)
     assert len(rows) == 1
     assert rows[0].prediction_version == pv
 
@@ -110,9 +121,16 @@ def test_read_evaluation_rejects_race_id_mismatch(tmp_path: Path, monkeypatch: p
     """ファイル内容の race_id が要求と異なる場合は None を返すこと."""
     monkeypatch.setattr(settings_api, "prediction_snapshots_dir", tmp_path)
     ev = _minimal_evaluation(race_id="rid_ok", prediction_version="pred_x")
-    write_evaluation_snapshot(ev)
-    race_dir = race_snapshot_dir_for_race("rid_ok")
+    write_evaluation_snapshot(user_id=TEST_USER_ID, evaluation=ev)
+    race_dir = race_snapshot_dir_for_race(user_id=TEST_USER_ID, race_id="rid_ok")
     path = race_dir / "pred_x.evaluation.json"
     text = path.read_text(encoding="utf-8").replace('"rid_ok"', '"rid_other"', 1)
     path.write_text(text, encoding="utf-8")
-    assert read_evaluation_snapshot(race_id="rid_ok", prediction_version="pred_x") is None
+    assert (
+        read_evaluation_snapshot(
+            user_id=TEST_USER_ID,
+            race_id="rid_ok",
+            prediction_version="pred_x",
+        )
+        is None
+    )

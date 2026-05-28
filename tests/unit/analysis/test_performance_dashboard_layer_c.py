@@ -60,7 +60,7 @@ def _write_progress_and_bets(
 
 def test_resolve_pro_race_tactic_defaults_unmapped(monkeypatch) -> None:
     monkeypatch.setattr(
-        "vanguard.analysis.performance_dashboard_layer_c.load_adopted_prediction_snapshot_from_disk",
+        "vanguard.analysis.performance_dashboard_layer_c.load_legacy_adopted_prediction_snapshot_from_disk",
         lambda *, race_id: None,
     )
     assert resolve_pro_race_tactic_by_race_id(["r1"]) == {"r1": "unmapped"}

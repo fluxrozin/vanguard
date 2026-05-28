@@ -77,11 +77,12 @@ from vanguard.services.inference_engine import get_bet_type_calibrators
 from vanguard.services.inference_engine import predict_race as ml_predict_race
 from vanguard.services.meta_inference_engine import apply_meta_to_stage1_predictions
 from vanguard.services.play_session_service import (
+    PlaySessionServiceError,
     compute_play_all_in_race_budget_jpy,
     compute_play_race_budget_jpy,
     is_play_race_resolved,
-    load_play_session,
     register_play_prediction_outcome,
+    require_play_session_for_user,
     write_play_prediction_snapshot,
 )
 from vanguard.services.prediction_snapshot_store import (
@@ -2063,8 +2064,13 @@ def _build_entry_marks_from_candidates(
     return entry_marks
 
 
+def _pro_prediction_cache_key(*, user_id: str, race_id: str) -> str:
+    return f"{user_id}:{race_id}"
+
+
 def start_prediction_job(
     *,
+    user_id: str,
     race_id: str,
     allow_fallback: bool,
     strategy_mode: StrategyMode = "long_horizon",
@@ -2087,10 +2093,11 @@ def start_prediction_job(
         if not play_session_id:
             msg = "session_mode=play では play_session_id が必須である"
             raise ValueError(msg)
-        play_session = load_play_session(play_session_id)
-        if play_session is None:
+        try:
+            play_session = require_play_session_for_user(session_id=play_session_id, user_id=user_id)
+        except PlaySessionServiceError as exc:
             msg = f"PLAY セッションが存在しない: {play_session_id}"
-            raise ValueError(msg)
+            raise ValueError(msg) from exc
         if play_session.remaining_budget_jpy <= 0:
             msg = "PLAY セッション残額が 0 のため予測できない"
             raise ValueError(msg)
@@ -2158,15 +2165,16 @@ def start_prediction_job(
                 result=payload,
                 error=None,
             )
-            _latest_predictions[race_id] = latest
-            race_predictions = _predictions_by_race.setdefault(race_id, {})
+            cache_key = _pro_prediction_cache_key(user_id=user_id, race_id=race_id)
+            _latest_predictions[cache_key] = latest
+            race_predictions = _predictions_by_race.setdefault(cache_key, {})
             race_predictions[latest.prediction_version] = latest
         try:
             if session_mode == "play" and play_session_id is not None:
                 write_play_prediction_snapshot(session_id=play_session_id, latest=latest)
                 register_play_prediction_outcome(session_id=play_session_id, latest=latest)
             else:
-                write_prediction_snapshot(latest)
+                write_prediction_snapshot(user_id=user_id, latest=latest)
         except OSError as exc:
             logger.warning(
                 "予測スナップショットの保存に失敗した",
@@ -2256,90 +2264,123 @@ def get_job_status(*, job_id: str) -> JobStatusResponse | None:
 def _hydrate_prediction_in_cache(
     latest: LatestPredictionResponse,
     *,
+    user_id: str,
     update_latest_if_newer: bool,
 ) -> None:
     """ディスクから読んだ予測をメモリキャッシュへ載せる."""
+    cache_key = _pro_prediction_cache_key(user_id=user_id, race_id=latest.race_id)
     with _store_lock:
-        race_predictions = _predictions_by_race.setdefault(latest.race_id, {})
+        race_predictions = _predictions_by_race.setdefault(cache_key, {})
         race_predictions[latest.prediction_version] = latest
         if not update_latest_if_newer:
             return
-        current = _latest_predictions.get(latest.race_id)
+        current = _latest_predictions.get(cache_key)
         if current is None or latest.generated_at > current.generated_at:
-            _latest_predictions[latest.race_id] = latest
+            _latest_predictions[cache_key] = latest
 
 
-def get_latest_prediction(*, race_id: str) -> LatestPredictionResponse | None:
+def get_latest_prediction(*, user_id: str, race_id: str) -> LatestPredictionResponse | None:
     """対象レースの直近予測を返す."""
+    cache_key = _pro_prediction_cache_key(user_id=user_id, race_id=race_id)
     with _store_lock:
-        latest = _latest_predictions.get(race_id)
+        latest = _latest_predictions.get(cache_key)
     if latest is not None:
         return latest
-    loaded = load_latest_prediction_snapshot_from_disk(race_id=race_id)
+    loaded = load_latest_prediction_snapshot_from_disk(user_id=user_id, race_id=race_id)
     if loaded is None:
         return None
-    _hydrate_prediction_in_cache(loaded, update_latest_if_newer=True)
+    _hydrate_prediction_in_cache(loaded, user_id=user_id, update_latest_if_newer=True)
     return loaded
 
 
-def get_prediction_by_version(*, race_id: str, prediction_version: str) -> LatestPredictionResponse | None:
+def get_prediction_by_version(
+    *,
+    user_id: str,
+    race_id: str,
+    prediction_version: str,
+) -> LatestPredictionResponse | None:
     """対象レースの指定バージョン予測を返す."""
+    cache_key = _pro_prediction_cache_key(user_id=user_id, race_id=race_id)
     with _store_lock:
-        race_predictions = _predictions_by_race.get(race_id, {})
+        race_predictions = _predictions_by_race.get(cache_key, {})
         prediction = race_predictions.get(prediction_version)
     if prediction is not None:
         return prediction
-    loaded = read_prediction_snapshot(race_id=race_id, prediction_version=prediction_version)
+    loaded = read_prediction_snapshot(
+        user_id=user_id,
+        race_id=race_id,
+        prediction_version=prediction_version,
+    )
     if loaded is None:
         return None
-    _hydrate_prediction_in_cache(loaded, update_latest_if_newer=True)
+    _hydrate_prediction_in_cache(loaded, user_id=user_id, update_latest_if_newer=True)
     return loaded
 
 
-def evict_prediction_from_cache(*, race_id: str, prediction_version: str | None = None) -> None:
+def evict_prediction_from_cache(
+    *,
+    user_id: str,
+    race_id: str,
+    prediction_version: str | None = None,
+) -> None:
     """メモリ上の予測キャッシュから指定版またはレース全体を除去する."""
+    cache_key = _pro_prediction_cache_key(user_id=user_id, race_id=race_id)
     with _store_lock:
         if prediction_version is None:
-            _predictions_by_race.pop(race_id, None)
-            _latest_predictions.pop(race_id, None)
+            _predictions_by_race.pop(cache_key, None)
+            _latest_predictions.pop(cache_key, None)
             return
-        race_predictions = _predictions_by_race.get(race_id)
+        race_predictions = _predictions_by_race.get(cache_key)
         if race_predictions is not None:
             race_predictions.pop(prediction_version, None)
             if not race_predictions:
-                _predictions_by_race.pop(race_id, None)
-        current = _latest_predictions.get(race_id)
+                _predictions_by_race.pop(cache_key, None)
+        current = _latest_predictions.get(cache_key)
         if current is not None and current.prediction_version == prediction_version:
-            _latest_predictions.pop(race_id, None)
+            _latest_predictions.pop(cache_key, None)
 
 
-def remove_prediction_snapshot(*, race_id: str, prediction_version: str) -> bool:
+def remove_prediction_snapshot(*, user_id: str, race_id: str, prediction_version: str) -> bool:
     """ディスクとキャッシュから単一予測スナップショットを削除する."""
-    deleted = delete_prediction_snapshot(race_id=race_id, prediction_version=prediction_version)
+    deleted = delete_prediction_snapshot(
+        user_id=user_id,
+        race_id=race_id,
+        prediction_version=prediction_version,
+    )
     if deleted:
-        evict_prediction_from_cache(race_id=race_id, prediction_version=prediction_version)
+        evict_prediction_from_cache(
+            user_id=user_id,
+            race_id=race_id,
+            prediction_version=prediction_version,
+        )
     return deleted
 
 
-def get_pro_adopted_prediction(*, race_id: str) -> ProAdoptedPredictionResponse | None:
+def get_pro_adopted_prediction(*, user_id: str, race_id: str) -> ProAdoptedPredictionResponse | None:
     """PRO レースの採用予測メタデータを返す."""
-    return read_pro_adopted_prediction(race_id=race_id)
+    return read_pro_adopted_prediction(user_id=user_id, race_id=race_id)
 
 
-def set_pro_adopted_prediction(*, race_id: str, prediction_version: str) -> ProAdoptedPredictionResponse:
+def set_pro_adopted_prediction(
+    *,
+    user_id: str,
+    race_id: str,
+    prediction_version: str,
+) -> ProAdoptedPredictionResponse:
     """PRO レースの採用予測を手動指定する."""
     return write_pro_adopted_prediction(
+        user_id=user_id,
         race_id=race_id,
         prediction_version=prediction_version,
         source="manual",
     )
 
 
-def remove_all_prediction_snapshots(*, race_id: str) -> list[str]:
+def remove_all_prediction_snapshots(*, user_id: str, race_id: str) -> list[str]:
     """ディスクとキャッシュからレース単位の予測スナップショットをすべて削除する."""
-    deleted_versions = delete_all_prediction_snapshots(race_id=race_id)
+    deleted_versions = delete_all_prediction_snapshots(user_id=user_id, race_id=race_id)
     if deleted_versions:
-        evict_prediction_from_cache(race_id=race_id, prediction_version=None)
+        evict_prediction_from_cache(user_id=user_id, race_id=race_id, prediction_version=None)
     return deleted_versions
 
 

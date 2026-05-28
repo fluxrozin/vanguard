@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.conftest import TEST_USER_ID
 from vanguard.models.prediction import (
     LatestPredictionResponse,
     PredictionStrategySummary,
@@ -83,7 +84,7 @@ def test_play_predict_does_not_deduct_until_purchase(tmp_path: Path, monkeypatch
     from vanguard.config import settings_api
 
     monkeypatch.setattr(settings_api, "play_mode_dir", tmp_path / "play_mode")
-    session = create_play_session(initial_budget_jpy=5000)
+    session = create_play_session(owner_user_id=TEST_USER_ID, initial_budget_jpy=5000)
     latest = _bet_latest(session_id=session.session_id, race_id="202605230412", version="pv1", stake=500)
     write_play_prediction_snapshot(session_id=session.session_id, latest=latest)
     updated = register_play_prediction_outcome(session_id=session.session_id, latest=latest)
@@ -106,7 +107,7 @@ def test_play_pass_after_bet_keeps_balance(tmp_path: Path, monkeypatch: pytest.M
     from vanguard.config import settings_api
 
     monkeypatch.setattr(settings_api, "play_mode_dir", tmp_path / "play_mode")
-    session = create_play_session(initial_budget_jpy=3000)
+    session = create_play_session(owner_user_id=TEST_USER_ID, initial_budget_jpy=3000)
     latest = _bet_latest(session_id=session.session_id, race_id="R1", version="pv1", stake=300)
     write_play_prediction_snapshot(session_id=session.session_id, latest=latest)
     register_play_prediction_outcome(session_id=session.session_id, latest=latest)
@@ -125,7 +126,7 @@ def test_play_no_bet_does_not_lock_race(tmp_path: Path, monkeypatch: pytest.Monk
     from vanguard.config import settings_api
 
     monkeypatch.setattr(settings_api, "play_mode_dir", tmp_path / "play_mode")
-    session = create_play_session(initial_budget_jpy=2000)
+    session = create_play_session(owner_user_id=TEST_USER_ID, initial_budget_jpy=2000)
     latest = _no_bet_latest(session_id=session.session_id, race_id="R2", version="pv2")
     write_play_prediction_snapshot(session_id=session.session_id, latest=latest)
     updated = register_play_prediction_outcome(session_id=session.session_id, latest=latest)
@@ -140,7 +141,7 @@ def test_play_re_predict_after_no_bet_updates_to_pending(tmp_path: Path, monkeyp
     from vanguard.services.play_session_service import is_play_race_resolved
 
     monkeypatch.setattr(settings_api, "play_mode_dir", tmp_path / "play_mode")
-    session = create_play_session(initial_budget_jpy=2000)
+    session = create_play_session(owner_user_id=TEST_USER_ID, initial_budget_jpy=2000)
     race_id = "R2"
     no_bet = _no_bet_latest(session_id=session.session_id, race_id=race_id, version="pv1")
     write_play_prediction_snapshot(session_id=session.session_id, latest=no_bet)
@@ -160,7 +161,7 @@ def test_play_no_bet_clears_pending_bet(tmp_path: Path, monkeypatch: pytest.Monk
     from vanguard.config import settings_api
 
     monkeypatch.setattr(settings_api, "play_mode_dir", tmp_path / "play_mode")
-    session = create_play_session(initial_budget_jpy=2000)
+    session = create_play_session(owner_user_id=TEST_USER_ID, initial_budget_jpy=2000)
     race_id = "R5"
     bet = _bet_latest(session_id=session.session_id, race_id=race_id, version="pv1", stake=200)
     write_play_prediction_snapshot(session_id=session.session_id, latest=bet)
@@ -179,7 +180,7 @@ def test_play_pass_locks_re_predict(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     from vanguard.services.play_session_service import is_play_race_resolved
 
     monkeypatch.setattr(settings_api, "play_mode_dir", tmp_path / "play_mode")
-    session = create_play_session(initial_budget_jpy=3000)
+    session = create_play_session(owner_user_id=TEST_USER_ID, initial_budget_jpy=3000)
     latest = _bet_latest(session_id=session.session_id, race_id="R1", version="pv1", stake=300)
     write_play_prediction_snapshot(session_id=session.session_id, latest=latest)
     register_play_prediction_outcome(session_id=session.session_id, latest=latest)
@@ -203,7 +204,7 @@ def test_play_double_purchase_is_rejected(tmp_path: Path, monkeypatch: pytest.Mo
     from vanguard.config import settings_api
 
     monkeypatch.setattr(settings_api, "play_mode_dir", tmp_path / "play_mode")
-    session = create_play_session(initial_budget_jpy=5000)
+    session = create_play_session(owner_user_id=TEST_USER_ID, initial_budget_jpy=5000)
     latest = _bet_latest(session_id=session.session_id, race_id="R3", version="pv1", stake=100)
     write_play_prediction_snapshot(session_id=session.session_id, latest=latest)
     register_play_prediction_outcome(session_id=session.session_id, latest=latest)
@@ -227,7 +228,7 @@ def test_play_purchase_rejects_insufficient_balance(tmp_path: Path, monkeypatch:
     from vanguard.config import settings_api
 
     monkeypatch.setattr(settings_api, "play_mode_dir", tmp_path / "play_mode")
-    session = create_play_session(initial_budget_jpy=200)
+    session = create_play_session(owner_user_id=TEST_USER_ID, initial_budget_jpy=200)
     latest = _bet_latest(session_id=session.session_id, race_id="R4", version="pv1", stake=500)
     write_play_prediction_snapshot(session_id=session.session_id, latest=latest)
     register_play_prediction_outcome(session_id=session.session_id, latest=latest)

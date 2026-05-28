@@ -211,18 +211,27 @@ def build_evaluation_response(
 
 def evaluate_stored_prediction(
     *,
+    user_id: str,
     race_id: str,
     prediction_version: str | None,
 ) -> PredictionEvaluationResponse:
     """メモリ保持済み予測を払戻と突合せする."""
     if prediction_version:
-        pred = get_prediction_by_version(race_id=race_id, prediction_version=prediction_version)
+        pred = get_prediction_by_version(
+            user_id=user_id,
+            race_id=race_id,
+            prediction_version=prediction_version,
+        )
     else:
-        version = resolve_default_pro_prediction_version(race_id=race_id)
+        version = resolve_default_pro_prediction_version(user_id=user_id, race_id=race_id)
         if version is not None:
-            pred = get_prediction_by_version(race_id=race_id, prediction_version=version)
+            pred = get_prediction_by_version(
+                user_id=user_id,
+                race_id=race_id,
+                prediction_version=version,
+            )
         else:
-            pred = get_latest_prediction(race_id=race_id)
+            pred = get_latest_prediction(user_id=user_id, race_id=race_id)
     if pred is None:
         raise ValueError("PREDICTION_NOT_FOUND")
     if pred.race_id != race_id:

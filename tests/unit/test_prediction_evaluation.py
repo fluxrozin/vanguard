@@ -2,6 +2,7 @@
 
 import pytest
 
+from tests.conftest import TEST_USER_ID
 from vanguard.models.prediction import (
     LatestPredictionResponse,
     PredictionEvaluationResponse,
@@ -238,7 +239,7 @@ def test_evaluate_stored_prediction_monkeypatch(monkeypatch) -> None:
     monkeypatch.setattr(
         mod,
         "get_latest_prediction",
-        lambda race_id: pred if race_id == "rid" else None,
+        lambda *, user_id, race_id: pred if race_id == "rid" else None,
     )
     monkeypatch.setattr(
         mod,
@@ -252,6 +253,6 @@ def test_evaluate_stored_prediction_monkeypatch(monkeypatch) -> None:
         "fetch_race_result_top_places",
         lambda race_id: [],
     )
-    res = evaluate_stored_prediction(race_id="rid", prediction_version=None)
+    res = evaluate_stored_prediction(user_id=TEST_USER_ID, race_id="rid", prediction_version=None)
     assert res.total_return_jpy == 800
     assert res.tickets[0].is_hit is True

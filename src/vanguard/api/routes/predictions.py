@@ -3,9 +3,11 @@
 from typing import Annotated, NoReturn
 
 import structlog
-from fastapi import APIRouter, Body, HTTPException, Request, Response, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Request, Response, status
 
 from vanguard.api.deprecation import attach_single_race_deprecation, raise_single_race_gone
+from vanguard.auth.context import UserContext
+from vanguard.auth.deps import get_current_user
 from vanguard.models.prediction import (
     EvaluatePredictionRequest,
     JobStatusResponse,
@@ -91,12 +93,18 @@ def refresh_race(race_id: str) -> RefreshRaceResponse:
 
 
 @router.post("/races/{race_id}/predict", response_model=PredictRaceAccepted, status_code=status.HTTP_202_ACCEPTED)
-def predict_race(race_id: str, req: PredictRaceRequest, response: Response) -> PredictRaceAccepted:
+def predict_race(
+    race_id: str,
+    req: PredictRaceRequest,
+    response: Response,
+    user: Annotated[UserContext, Depends(get_current_user)],
+) -> PredictRaceAccepted:
     """対象レースの予測ジョブを起動する."""
     if req.strategy_mode == "single_race_opt":
         attach_single_race_deprecation(response)
     try:
         return start_prediction_job(
+            user_id=user.user_id,
             race_id=race_id,
             allow_fallback=bool(req.allow_fallback),
             strategy_mode=req.strategy_mode,
@@ -135,9 +143,13 @@ def fetch_job_status(job_id: str) -> JobStatusResponse:
 
 
 @router.get("/races/{race_id}/prediction/latest", response_model=LatestPredictionResponse)
-def fetch_latest_prediction(race_id: str, request: Request) -> LatestPredictionResponse:
+def fetch_latest_prediction(
+    race_id: str,
+    request: Request,
+    user: Annotated[UserContext, Depends(get_current_user)],
+) -> LatestPredictionResponse:
     """対象レースの直近予測結果を取得する."""
-    latest = get_latest_prediction(race_id=race_id)
+    latest = get_latest_prediction(user_id=user.user_id, race_id=race_id)
     if latest is None:
         raise HTTPException(
             status_code=404,
@@ -156,18 +168,24 @@ def fetch_latest_prediction(race_id: str, request: Request) -> LatestPredictionR
     "/races/{race_id}/prediction/snapshots",
     response_model=list[PredictionSnapshotListItem],
 )
-def fetch_prediction_snapshots(race_id: str) -> list[PredictionSnapshotListItem]:
+def fetch_prediction_snapshots(
+    race_id: str,
+    user: Annotated[UserContext, Depends(get_current_user)],
+) -> list[PredictionSnapshotListItem]:
     """ディスク保存済みの予測スナップショット一覧を返す (新しい順)."""
-    return list_prediction_snapshots(race_id=race_id)
+    return list_prediction_snapshots(user_id=user.user_id, race_id=race_id)
 
 
 @router.get(
     "/races/{race_id}/prediction/adopted",
     response_model=ProAdoptedPredictionResponse,
 )
-def fetch_pro_adopted_prediction(race_id: str) -> ProAdoptedPredictionResponse:
+def fetch_pro_adopted_prediction(
+    race_id: str,
+    user: Annotated[UserContext, Depends(get_current_user)],
+) -> ProAdoptedPredictionResponse:
     """PRO レースの採用予測メタデータを返す."""
-    adopted = get_pro_adopted_prediction(race_id=race_id)
+    adopted = get_pro_adopted_prediction(user_id=user.user_id, race_id=race_id)
     if adopted is None:
         raise HTTPException(
             status_code=404,
@@ -187,10 +205,15 @@ def fetch_pro_adopted_prediction(race_id: str) -> ProAdoptedPredictionResponse:
 def put_pro_adopted_prediction(
     race_id: str,
     body: PutProAdoptedPredictionRequest,
+    user: Annotated[UserContext, Depends(get_current_user)],
 ) -> ProAdoptedPredictionResponse:
     """PRO レースの採用予測を手動指定する."""
     try:
-        return set_pro_adopted_prediction(race_id=race_id, prediction_version=body.prediction_version)
+        return set_pro_adopted_prediction(
+            user_id=user.user_id,
+            race_id=race_id,
+            prediction_version=body.prediction_version,
+        )
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -206,22 +229,28 @@ def put_pro_adopted_prediction(
     "/races/{race_id}/prediction/snapshots",
     response_model=PredictionSnapshotDeleteResponse,
 )
-def delete_all_prediction_snapshots_endpoint(race_id: str) -> PredictionSnapshotDeleteResponse:
+def delete_all_prediction_snapshots_endpoint(
+    race_id: str,
+    user: Annotated[UserContext, Depends(get_current_user)],
+) -> PredictionSnapshotDeleteResponse:
     """対象レースの予測履歴をすべて削除する."""
-    return _delete_all_prediction_snapshots(race_id=race_id)
+    return _delete_all_prediction_snapshots(user_id=user.user_id, race_id=race_id)
 
 
 @router.post(
     "/races/{race_id}/prediction/snapshots/delete",
     response_model=PredictionSnapshotDeleteResponse,
 )
-def delete_all_prediction_snapshots_post_endpoint(race_id: str) -> PredictionSnapshotDeleteResponse:
+def delete_all_prediction_snapshots_post_endpoint(
+    race_id: str,
+    user: Annotated[UserContext, Depends(get_current_user)],
+) -> PredictionSnapshotDeleteResponse:
     """対象レースの予測履歴をすべて削除する (DELETE 非対応プロキシ向け)."""
-    return _delete_all_prediction_snapshots(race_id=race_id)
+    return _delete_all_prediction_snapshots(user_id=user.user_id, race_id=race_id)
 
 
-def _delete_all_prediction_snapshots(*, race_id: str) -> PredictionSnapshotDeleteResponse:
-    deleted_versions = remove_all_prediction_snapshots(race_id=race_id)
+def _delete_all_prediction_snapshots(*, user_id: str, race_id: str) -> PredictionSnapshotDeleteResponse:
+    deleted_versions = remove_all_prediction_snapshots(user_id=user_id, race_id=race_id)
     return PredictionSnapshotDeleteResponse(
         race_id=race_id,
         deleted_count=len(deleted_versions),
@@ -236,9 +265,14 @@ def _delete_all_prediction_snapshots(*, race_id: str) -> PredictionSnapshotDelet
 def delete_prediction_snapshot_endpoint(
     race_id: str,
     prediction_version: str,
+    user: Annotated[UserContext, Depends(get_current_user)],
 ) -> PredictionSnapshotDeleteResponse:
     """対象レースの指定版予測履歴を削除する."""
-    return _delete_prediction_snapshot(race_id=race_id, prediction_version=prediction_version)
+    return _delete_prediction_snapshot(
+        user_id=user.user_id,
+        race_id=race_id,
+        prediction_version=prediction_version,
+    )
 
 
 @router.post(
@@ -248,14 +282,28 @@ def delete_prediction_snapshot_endpoint(
 def delete_prediction_snapshot_post_endpoint(
     race_id: str,
     prediction_version: str,
+    user: Annotated[UserContext, Depends(get_current_user)],
 ) -> PredictionSnapshotDeleteResponse:
     """対象レースの指定版予測履歴を削除する (DELETE 非対応プロキシ向け)."""
-    return _delete_prediction_snapshot(race_id=race_id, prediction_version=prediction_version)
+    return _delete_prediction_snapshot(
+        user_id=user.user_id,
+        race_id=race_id,
+        prediction_version=prediction_version,
+    )
 
 
-def _delete_prediction_snapshot(*, race_id: str, prediction_version: str) -> PredictionSnapshotDeleteResponse:
+def _delete_prediction_snapshot(
+    *,
+    user_id: str,
+    race_id: str,
+    prediction_version: str,
+) -> PredictionSnapshotDeleteResponse:
     try:
-        deleted = remove_prediction_snapshot(race_id=race_id, prediction_version=prediction_version)
+        deleted = remove_prediction_snapshot(
+            user_id=user_id,
+            race_id=race_id,
+            prediction_version=prediction_version,
+        )
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -286,9 +334,14 @@ def fetch_prediction_by_version(
     race_id: str,
     prediction_version: str,
     request: Request,
+    user: Annotated[UserContext, Depends(get_current_user)],
 ) -> LatestPredictionResponse:
     """対象レースの指定バージョン予測結果を取得する."""
-    prediction = get_prediction_by_version(race_id=race_id, prediction_version=prediction_version)
+    prediction = get_prediction_by_version(
+        user_id=user.user_id,
+        race_id=race_id,
+        prediction_version=prediction_version,
+    )
     if prediction is None:
         raise HTTPException(
             status_code=404,
@@ -307,9 +360,17 @@ def fetch_prediction_by_version(
     "/races/{race_id}/prediction/{prediction_version}/evaluation",
     response_model=PredictionEvaluationResponse,
 )
-def fetch_stored_prediction_evaluation(race_id: str, prediction_version: str) -> PredictionEvaluationResponse:
+def fetch_stored_prediction_evaluation(
+    race_id: str,
+    prediction_version: str,
+    user: Annotated[UserContext, Depends(get_current_user)],
+) -> PredictionEvaluationResponse:
     """ディスク保存済みの評価結果を返す (未保存時は 404)."""
-    stored = read_evaluation_snapshot(race_id=race_id, prediction_version=prediction_version)
+    stored = read_evaluation_snapshot(
+        user_id=user.user_id,
+        race_id=race_id,
+        prediction_version=prediction_version,
+    )
     if stored is None:
         raise HTTPException(
             status_code=404,
@@ -328,14 +389,19 @@ def fetch_stored_prediction_evaluation(race_id: str, prediction_version: str) ->
 )
 def evaluate_prediction_endpoint(
     race_id: str,
+    user: Annotated[UserContext, Depends(get_current_user)],
     body: Annotated[EvaluatePredictionRequest | None, Body()] = None,
 ) -> PredictionEvaluationResponse:
     """保存済み BET 予測の購入候補を確定払戻と突合せし回収率等を返す."""
     req = body or EvaluatePredictionRequest()
     try:
-        result = evaluate_stored_prediction(race_id=race_id, prediction_version=req.prediction_version)
+        result = evaluate_stored_prediction(
+            user_id=user.user_id,
+            race_id=race_id,
+            prediction_version=req.prediction_version,
+        )
         try:
-            write_evaluation_snapshot(result)
+            write_evaluation_snapshot(user_id=user.user_id, evaluation=result)
         except OSError as exc:
             logger.warning(
                 "評価スナップショットの保存に失敗した",
