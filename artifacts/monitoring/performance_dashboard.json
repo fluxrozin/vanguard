@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-05-28T05:15:02.044271+00:00",
+  "generated_at": "2026-05-28T05:32:08.206705+00:00",
   "data_kind": "forward_ops",
   "validation_period": {
     "start": "2026-02-07",
@@ -61,7 +61,7 @@
   "backtest_conditions": {
     "available": true,
     "source": "mvp_weekly",
-    "description": "CG1 対象週の portfolio_bets / predictions を横断集計した本番運用サマリ",
+    "description": "CG1 対象週の portfolio_bets / predictions を横断集計した本番運用（実運用成績）サマリ",
     "filters": {
       "count_for_cg1": true,
       "canonical_week_label_only": true
@@ -95,7 +95,7 @@
       "total_profit": -3448387,
       "forward_ops": {
         "key": "production",
-        "label": "本番運用",
+        "label": "本番運用（実運用成績）",
         "available": true,
         "roi": 0.830446422550408,
         "hit_rate": 0.12290167865707434,
@@ -653,7 +653,7 @@
     "overall_verdict": "caution",
     "recommended_preset_label": "保守",
     "recommendation_comment": "回収またはドローダウンが想定を下回っている。shrink フェーズの遵守を優先する。",
-    "strong_condition_label": "Zone「C」で本番運用が好調"
+    "strong_condition_label": "Zone「C」で本番運用（実運用成績）が好調"
   },
   "audit": {
     "source_progress_path": "artifacts/monitoring/mvp_weekly/progress.json",

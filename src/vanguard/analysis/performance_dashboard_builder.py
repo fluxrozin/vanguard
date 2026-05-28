@@ -13,6 +13,7 @@ import pandas as pd
 import structlog
 
 from vanguard.analysis.metrics_utils import compute_drawdown
+from vanguard.analysis.performance_dashboard_labels import PRODUCTION_OPS_LABEL
 from vanguard.analysis.performance_dashboard_perf4 import (
     build_interpretation_block,
     compute_conditional_slices,
@@ -164,14 +165,14 @@ def _build_recommendation_comment(
     model_verdict: VerdictKey,
 ) -> str:
     if overall_verdict == "insufficient_data":
-        return "本番運用実績が少ないため、性能判定は保留する。"
+        return f"{PRODUCTION_OPS_LABEL}が少ないため、性能判定は保留する。"
     if overall_verdict == "caution":
         return "回収またはドローダウンが想定を下回っている。shrink フェーズの遵守を優先する。"
     if overall_verdict == "review":
         return "モデル1位の勝率が人気1位を下回る。設定変更より観察を優先する。"
     if roi_verdict == "above_high" and model_verdict == "above_high":
-        return "本番運用を継続する。短期的な好調は設定緩和の根拠にしない。"
-    return "本番運用を継続する。4 プリセット比較はバックテスト整備後に判断する。"
+        return f"{PRODUCTION_OPS_LABEL}を継続する。短期的な好調は設定緩和の根拠にしない。"
+    return f"{PRODUCTION_OPS_LABEL}を継続する。4 プリセット比較はバックテスト整備後に判断する。"
 
 
 def _default_pending_presets() -> list[PresetMetrics]:
@@ -248,8 +249,8 @@ def _build_pro_summary(
             "model_verdict": "insufficient_data",
             "drawdown_verdict": "insufficient_data",
             "overall_verdict": "insufficient_data",
-            "recommended_preset_label": "本番運用",
-            "recommendation_comment": "本番運用実績がないため、性能判定は保留する。",
+            "recommended_preset_label": PRODUCTION_OPS_LABEL,
+            "recommendation_comment": f"{PRODUCTION_OPS_LABEL}がないため、性能判定は保留する。",
             "strong_condition_label": None,
         }
 
@@ -272,7 +273,7 @@ def _build_pro_summary(
         "model_verdict": model_verdict,
         "drawdown_verdict": drawdown_verdict,
         "overall_verdict": overall_verdict,
-        "recommended_preset_label": "本番運用",
+        "recommended_preset_label": PRODUCTION_OPS_LABEL,
         "recommendation_comment": _build_recommendation_comment(
             overall_verdict=overall_verdict,
             roi_verdict=roi_verdict,
@@ -634,7 +635,7 @@ def build_performance_dashboard(
 
     production_preset: PresetMetrics = {
         "key": "production",
-        "label": "本番運用",
+        "label": PRODUCTION_OPS_LABEL,
         "available": ticket_summary["n_bets"] > 0,
         "roi": float(ticket_summary["roi"]),
         "hit_rate": float(ticket_summary["hit_rate"]),
@@ -677,7 +678,7 @@ def build_performance_dashboard(
         if pro_summary.get("overall_verdict") == "continue":
             pro_summary["recommendation_comment"] = (
                 f"OOF 再シミュレーションでは「{recommended_backtest_label}」のバランスが相対的に良好である。"
-                "本番運用の設定変更は四半期合議でのみ行う。"
+                f"{PRODUCTION_OPS_LABEL}の設定変更は四半期合議でのみ行う。"
             )
     interpretation = build_interpretation_block(
         model_metrics=model_performance,
@@ -696,7 +697,7 @@ def build_performance_dashboard(
         "backtest_conditions": {
             "available": True,
             "source": "mvp_weekly",
-            "description": "CG1 対象週の portfolio_bets / predictions を横断集計した本番運用サマリ",
+            "description": f"CG1 対象週の portfolio_bets / predictions を横断集計した{PRODUCTION_OPS_LABEL}サマリ",
             "filters": {"count_for_cg1": True, "canonical_week_label_only": True},
             "note": (
                 backtest_meta.get("note")

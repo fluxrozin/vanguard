@@ -1,3 +1,8 @@
+"use client";
+
+import { useCallback } from "react";
+
+import { SortableTableHeader } from "@/components/v2/sortable-table-header";
 import { DASHBOARD_COPY } from "@/constants/dashboard-ui-labels";
 import {
   Card,
@@ -11,9 +16,28 @@ import type {
   PerformanceDashboardSnapshot,
   PerformanceRankByRow,
 } from "@/lib/v2-performance-dashboard";
+import { useSortableTable } from "@/lib/sortable-table";
 import { formatPercent } from "@/lib/v2-weekly-performance";
 
 function RankByTable({ rows }: { rows: PerformanceRankByRow[] }) {
+  const getValue = useCallback((row: PerformanceRankByRow, sortKey: string) => {
+    switch (sortKey) {
+      case "rank":
+        return row.rank;
+      case "nRaces":
+        return row.nRaces;
+      case "winRate":
+        return row.winRate;
+      default:
+        return null;
+    }
+  }, []);
+
+  const { sortedRows, sortKey, sortDirection, requestSort } = useSortableTable(
+    rows,
+    getValue,
+  );
+
   if (rows.length === 0) {
     return (
       <p className="text-muted-foreground text-sm">予測順位別集計がない。</p>
@@ -24,13 +48,33 @@ function RankByTable({ rows }: { rows: PerformanceRankByRow[] }) {
     <table className="w-full text-sm">
       <thead>
         <tr className="border-b text-left">
-          <th className="pr-4 pb-2 font-medium">予測順位</th>
-          <th className="pr-4 pb-2 text-right font-medium">対象レース</th>
-          <th className="pb-2 text-right font-medium">勝率</th>
+          <SortableTableHeader
+            label="予測順位"
+            sortKey="rank"
+            activeSortKey={sortKey}
+            sortDirection={sortDirection}
+            onSort={requestSort}
+            align="left"
+          />
+          <SortableTableHeader
+            label="対象レース"
+            sortKey="nRaces"
+            activeSortKey={sortKey}
+            sortDirection={sortDirection}
+            onSort={requestSort}
+          />
+          <SortableTableHeader
+            label="勝率"
+            sortKey="winRate"
+            activeSortKey={sortKey}
+            sortDirection={sortDirection}
+            onSort={requestSort}
+            className="pr-0"
+          />
         </tr>
       </thead>
       <tbody>
-        {rows.map((row) => (
+        {sortedRows.map((row) => (
           <tr key={row.rank} className="border-b last:border-0">
             <td className="py-2 pr-4">{row.rank} 位</td>
             <td className="py-2 pr-4 text-right">{row.nRaces}</td>
@@ -43,6 +87,25 @@ function RankByTable({ rows }: { rows: PerformanceRankByRow[] }) {
 }
 
 function BaselineTable({ rows }: { rows: PerformanceBaselineRow[] }) {
+  const getValue = useCallback(
+    (row: PerformanceBaselineRow, sortKey: string) => {
+      switch (sortKey) {
+        case "winRate":
+          return row.winRate;
+        case "top3ContainsWinnerRate":
+          return row.top3ContainsWinnerRate;
+        default:
+          return null;
+      }
+    },
+    [],
+  );
+
+  const { sortedRows, sortKey, sortDirection, requestSort } = useSortableTable(
+    rows,
+    getValue,
+  );
+
   if (rows.length === 0) {
     return (
       <p className="text-muted-foreground text-sm">ベースライン比較がない。</p>
@@ -54,12 +117,25 @@ function BaselineTable({ rows }: { rows: PerformanceBaselineRow[] }) {
       <thead>
         <tr className="border-b text-left">
           <th className="pr-4 pb-2 font-medium">ベースライン</th>
-          <th className="pr-4 pb-2 text-right font-medium">1位勝率</th>
-          <th className="pb-2 text-right font-medium">上位3内に勝ち馬</th>
+          <SortableTableHeader
+            label="1位勝率"
+            sortKey="winRate"
+            activeSortKey={sortKey}
+            sortDirection={sortDirection}
+            onSort={requestSort}
+          />
+          <SortableTableHeader
+            label="上位3内に勝ち馬"
+            sortKey="top3ContainsWinnerRate"
+            activeSortKey={sortKey}
+            sortDirection={sortDirection}
+            onSort={requestSort}
+            className="pr-0"
+          />
         </tr>
       </thead>
       <tbody>
-        {rows.map((row) => (
+        {sortedRows.map((row) => (
           <tr key={row.key} className="border-b last:border-0">
             <td className="py-2 pr-4">{row.label}</td>
             <td className="py-2 pr-4 text-right">

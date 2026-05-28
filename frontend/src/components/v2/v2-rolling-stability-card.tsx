@@ -1,3 +1,8 @@
+"use client";
+
+import { useCallback } from "react";
+
+import { SortableTableHeader } from "@/components/v2/sortable-table-header";
 import { DASHBOARD_COPY } from "@/constants/dashboard-ui-labels";
 import {
   Card,
@@ -11,6 +16,7 @@ import type {
   WeeklyRollingHistoryCards,
   WeeklyRollingHistoryRow,
 } from "@/lib/api-client";
+import { useSortableTable } from "@/lib/sortable-table";
 import { cn } from "@/lib/utils";
 
 function formatDiff(value: number | null | undefined): string {
@@ -42,6 +48,27 @@ export function V2RollingStabilityCard({
   className,
 }: V2RollingStabilityCardProps) {
   const isWarn = stability?.rolling_8w_warn === true;
+
+  const getValue = useCallback(
+    (row: WeeklyRollingHistoryRow, sortKey: string) => {
+      switch (sortKey) {
+        case "n_bets":
+          return row.n_bets;
+        case "roi":
+          return row.roi_proxy_corrected;
+        case "max_drawdown":
+          return row.max_drawdown;
+        default:
+          return null;
+      }
+    },
+    [],
+  );
+
+  const { sortedRows, sortKey, sortDirection, requestSort } = useSortableTable(
+    rows,
+    getValue,
+  );
 
   if (!stability && rows.length === 0) {
     return (
@@ -155,13 +182,28 @@ export function V2RollingStabilityCard({
             <thead>
               <tr className="border-b text-left">
                 <th className="pr-4 pb-2 font-medium">週</th>
-                <th className="pr-4 pb-2 text-right font-medium">
-                  {DASHBOARD_COPY.sampleCount}
-                </th>
-                <th className="pr-4 pb-2 text-right font-medium">回収率</th>
-                <th className="pb-2 text-right font-medium">
-                  {DASHBOARD_COPY.maxDrawdown}
-                </th>
+                <SortableTableHeader
+                  label={DASHBOARD_COPY.sampleCount}
+                  sortKey="n_bets"
+                  activeSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={requestSort}
+                />
+                <SortableTableHeader
+                  label="回収率"
+                  sortKey="roi"
+                  activeSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={requestSort}
+                />
+                <SortableTableHeader
+                  label={DASHBOARD_COPY.maxDrawdown}
+                  sortKey="max_drawdown"
+                  activeSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={requestSort}
+                  className="pr-0"
+                />
               </tr>
             </thead>
             <tbody>
@@ -175,7 +217,7 @@ export function V2RollingStabilityCard({
                   </td>
                 </tr>
               ) : (
-                rows.map((row, index) => (
+                sortedRows.map((row, index) => (
                   <tr
                     key={`${row.week_label ?? "unknown"}-${index}`}
                     className="border-b last:border-0"

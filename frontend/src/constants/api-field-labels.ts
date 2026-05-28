@@ -1,5 +1,7 @@
 /** API レスポンスの snake_case キー → ユーザー向け日本語ラベル */
 
+import { PRODUCTION_OPS_LABEL } from "@/constants/dashboard-ui-labels";
+
 export const API_FIELD_LABELS: Record<string, string> = {
   // --- 共通 ---
   generated_at: "生成日時",
@@ -145,7 +147,7 @@ export const API_FIELD_LABELS: Record<string, string> = {
   end: "終了日",
   backtest_conditions: "バックテスト条件",
   presets: "プリセット別成績",
-  forward_ops: "本番運用（実績）",
+  forward_ops: PRODUCTION_OPS_LABEL,
   monthly_positive_rate: "月次プラス率",
   rank_by: "予測順位別成績",
   rank_by_rows: "予測順位別明細",

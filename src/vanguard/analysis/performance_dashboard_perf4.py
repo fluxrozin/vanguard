@@ -10,6 +10,8 @@ import pandas as pd
 from sklearn.calibration import calibration_curve
 from sklearn.metrics import brier_score_loss, log_loss, roc_auc_score
 
+from vanguard.analysis.performance_dashboard_labels import PRODUCTION_OPS_LABEL
+
 DEFAULT_OOF_PREDICTION_PATHS: tuple[Path, ...] = (
     Path("artifacts/baseline/oof_predictions_2023_2024.csv"),
     Path("artifacts/baseline/oof_predictions_2024_2025.csv"),
@@ -270,7 +272,7 @@ def resolve_strong_condition_label(rows: list[ConditionalSliceRow] | list[dict[s
     if best["roi"] < 0.95:
         return None
     trend = "好調" if best["roi"] >= 1.0 else "相対良好"
-    return f"{_dimension_label(best['dimension'])}「{best['bucket']}」で本番運用が{trend}"
+    return f"{_dimension_label(best['dimension'])}「{best['bucket']}」で{PRODUCTION_OPS_LABEL}が{trend}"
 
 
 def compute_risk_summary(tickets: pd.DataFrame) -> dict[str, Any]:

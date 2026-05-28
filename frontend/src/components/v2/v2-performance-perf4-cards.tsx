@@ -1,3 +1,8 @@
+"use client";
+
+import { useCallback } from "react";
+
+import { SortableTableHeader } from "@/components/v2/sortable-table-header";
 import {
   DASHBOARD_COPY,
   resolveConditionDimensionLabel,
@@ -14,8 +19,10 @@ import type {
   PerformanceConditionalSliceRow,
   PerformanceDashboardSnapshot,
   PerformanceForwardOpsCharts,
+  PerformanceModelAggregate,
   PerformanceModelWindowRow,
 } from "@/lib/v2-performance-dashboard";
+import { useSortableTable } from "@/lib/sortable-table";
 import { formatPercent } from "@/lib/v2-weekly-performance";
 
 function formatAuc(value: number | null | undefined): string {
@@ -34,6 +41,302 @@ function formatFloat(value: number | null | undefined, digits = 4): string {
 
 function dimensionLabel(dimension: string): string {
   return resolveConditionDimensionLabel(dimension);
+}
+
+function ModelWindowsTable({
+  windows,
+  aggregate,
+}: {
+  windows: PerformanceModelWindowRow[];
+  aggregate: PerformanceModelAggregate | null;
+}) {
+  const getValue = useCallback(
+    (row: PerformanceModelWindowRow, sortKey: string) => {
+      switch (sortKey) {
+        case "nRows":
+          return row.nRows;
+        case "winAuc":
+          return row.winAuc;
+        case "showAuc":
+          return row.showAuc;
+        case "logLoss":
+          return row.logLoss;
+        case "brierScore":
+          return row.brierScore;
+        default:
+          return null;
+      }
+    },
+    [],
+  );
+
+  const { sortedRows, sortKey, sortDirection, requestSort } = useSortableTable(
+    windows,
+    getValue,
+  );
+
+  return (
+    <table className="w-full min-w-[480px] text-left">
+      <thead>
+        <tr className="border-b">
+          <th className="py-2 pr-4 font-medium">窓</th>
+          <SortableTableHeader
+            label="行数"
+            sortKey="nRows"
+            activeSortKey={sortKey}
+            sortDirection={sortDirection}
+            onSort={requestSort}
+            align="left"
+          />
+          <SortableTableHeader
+            label="勝利 AUC"
+            sortKey="winAuc"
+            activeSortKey={sortKey}
+            sortDirection={sortDirection}
+            onSort={requestSort}
+            align="left"
+          />
+          <SortableTableHeader
+            label="複勝 AUC"
+            sortKey="showAuc"
+            activeSortKey={sortKey}
+            sortDirection={sortDirection}
+            onSort={requestSort}
+            align="left"
+          />
+          <SortableTableHeader
+            label={DASHBOARD_COPY.logLoss}
+            sortKey="logLoss"
+            activeSortKey={sortKey}
+            sortDirection={sortDirection}
+            onSort={requestSort}
+            align="left"
+          />
+          <SortableTableHeader
+            label={DASHBOARD_COPY.brierScore}
+            sortKey="brierScore"
+            activeSortKey={sortKey}
+            sortDirection={sortDirection}
+            onSort={requestSort}
+            align="left"
+            className="pr-0"
+          />
+        </tr>
+      </thead>
+      <tbody>
+        {sortedRows.map((row) => (
+          <tr key={row.window} className="border-b last:border-0">
+            <td className="py-2 pr-4">{row.window}</td>
+            <td className="py-2 pr-4 tabular-nums">{row.nRows ?? "—"}</td>
+            <td className="py-2 pr-4 font-mono tabular-nums">
+              {formatAuc(row.winAuc)}
+            </td>
+            <td className="py-2 pr-4 font-mono tabular-nums">
+              {formatAuc(row.showAuc)}
+            </td>
+            <td className="py-2 pr-4 font-mono tabular-nums">
+              {formatFloat(row.logLoss)}
+            </td>
+            <td className="py-2 font-mono tabular-nums">
+              {formatFloat(row.brierScore)}
+            </td>
+          </tr>
+        ))}
+        {aggregate ? (
+          <tr className="bg-muted/40 font-medium">
+            <td className="py-2 pr-4">合算</td>
+            <td className="py-2 pr-4 tabular-nums">{aggregate.nRows ?? "—"}</td>
+            <td className="py-2 pr-4 font-mono tabular-nums">
+              {formatAuc(aggregate.winAuc)}
+            </td>
+            <td className="py-2 pr-4 font-mono tabular-nums">
+              {formatAuc(aggregate.showAuc)}
+            </td>
+            <td className="py-2 pr-4 font-mono tabular-nums">
+              {formatFloat(aggregate.logLoss)}
+            </td>
+            <td className="py-2 font-mono tabular-nums">
+              {formatFloat(aggregate.brierScore)}
+            </td>
+          </tr>
+        ) : null}
+      </tbody>
+    </table>
+  );
+}
+
+function CalibrationBinsTable({
+  rows,
+}: {
+  rows: PerformanceCalibrationBinRow[];
+}) {
+  const getValue = useCallback(
+    (row: PerformanceCalibrationBinRow, sortKey: string) => {
+      switch (sortKey) {
+        case "bin":
+          return row.bin;
+        case "meanPred":
+          return row.meanPred;
+        case "actualRate":
+          return row.actualRate;
+        default:
+          return null;
+      }
+    },
+    [],
+  );
+
+  const { sortedRows, sortKey, sortDirection, requestSort } = useSortableTable(
+    rows,
+    getValue,
+  );
+
+  return (
+    <table className="w-full min-w-[360px] text-left text-sm">
+      <thead>
+        <tr className="border-b">
+          <th className="py-2 pr-4 font-medium">窓</th>
+          <SortableTableHeader
+            label="bin"
+            sortKey="bin"
+            activeSortKey={sortKey}
+            sortDirection={sortDirection}
+            onSort={requestSort}
+            align="left"
+          />
+          <SortableTableHeader
+            label="平均予測"
+            sortKey="meanPred"
+            activeSortKey={sortKey}
+            sortDirection={sortDirection}
+            onSort={requestSort}
+            align="left"
+          />
+          <SortableTableHeader
+            label="実勝率"
+            sortKey="actualRate"
+            activeSortKey={sortKey}
+            sortDirection={sortDirection}
+            onSort={requestSort}
+            align="left"
+            className="pr-0"
+          />
+        </tr>
+      </thead>
+      <tbody>
+        {sortedRows.map((row) => (
+          <tr
+            key={`${row.window}-${row.bin}`}
+            className="border-b last:border-0"
+          >
+            <td className="py-2 pr-4">{row.window}</td>
+            <td className="py-2 pr-4 tabular-nums">{row.bin}</td>
+            <td className="py-2 pr-4 font-mono tabular-nums">
+              {formatFloat(row.meanPred, 3)}
+            </td>
+            <td className="py-2 font-mono tabular-nums">
+              {formatFloat(row.actualRate, 3)}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function ConditionalSliceTable({
+  rows,
+  showExpandedMetrics,
+}: {
+  rows: PerformanceConditionalSliceRow[];
+  showExpandedMetrics: boolean;
+}) {
+  const getValue = useCallback(
+    (row: PerformanceConditionalSliceRow, sortKey: string) => {
+      switch (sortKey) {
+        case "nBets":
+          return row.nBets;
+        case "roi":
+          return row.roi;
+        case "hitRate":
+          return row.hitRate;
+        default:
+          return null;
+      }
+    },
+    [],
+  );
+
+  const { sortedRows, sortKey, sortDirection, requestSort } = useSortableTable(
+    rows,
+    getValue,
+  );
+
+  return (
+    <table className="w-full min-w-[480px] text-left">
+      <thead>
+        <tr className="border-b">
+          <th className="py-2 pr-4 font-medium">軸</th>
+          <th className="py-2 pr-4 font-medium">区分</th>
+          <SortableTableHeader
+            label={DASHBOARD_COPY.sampleCount}
+            sortKey="nBets"
+            activeSortKey={sortKey}
+            sortDirection={sortDirection}
+            onSort={requestSort}
+            align="left"
+          />
+          {showExpandedMetrics ? (
+            <>
+              <SortableTableHeader
+                label="回収率"
+                sortKey="roi"
+                activeSortKey={sortKey}
+                sortDirection={sortDirection}
+                onSort={requestSort}
+                align="left"
+              />
+              <SortableTableHeader
+                label="的中率"
+                sortKey="hitRate"
+                activeSortKey={sortKey}
+                sortDirection={sortDirection}
+                onSort={requestSort}
+                align="left"
+                className="pr-0"
+              />
+            </>
+          ) : (
+            <th className="py-2 font-medium">サンプル</th>
+          )}
+        </tr>
+      </thead>
+      <tbody>
+        {sortedRows.map((row) => (
+          <tr
+            key={`${row.dimension}-${row.bucket}`}
+            className="border-b last:border-0"
+          >
+            <td className="py-2 pr-4">{dimensionLabel(row.dimension)}</td>
+            <td className="py-2 pr-4">{row.bucket}</td>
+            <td className="py-2 pr-4 tabular-nums">{row.nBets}</td>
+            {showExpandedMetrics ? (
+              <>
+                <td className="py-2 pr-4 font-mono tabular-nums">
+                  {formatPercent(row.roi)}
+                </td>
+                <td className="py-2 font-mono tabular-nums">
+                  {formatPercent(row.hitRate)}
+                </td>
+              </>
+            ) : (
+              <td className="py-2">{row.sufficientSample ? "十分" : "不足"}</td>
+            )}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
 }
 
 interface V2PerformanceModelMetricsCardProps {
@@ -77,64 +380,10 @@ export function V2PerformanceModelMetricsCard({
             <p className="text-muted-foreground">{model.interpretation}</p>
           ) : null}
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[480px] text-left">
-              <thead>
-                <tr className="border-b">
-                  <th className="py-2 pr-4 font-medium">窓</th>
-                  <th className="py-2 pr-4 font-medium">行数</th>
-                  <th className="py-2 pr-4 font-medium">勝利 AUC</th>
-                  <th className="py-2 pr-4 font-medium">複勝 AUC</th>
-                  <th className="py-2 pr-4 font-medium">
-                    {DASHBOARD_COPY.logLoss}
-                  </th>
-                  <th className="py-2 font-medium">
-                    {DASHBOARD_COPY.brierScore}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {windows.map((row: PerformanceModelWindowRow) => (
-                  <tr key={row.window} className="border-b last:border-0">
-                    <td className="py-2 pr-4">{row.window}</td>
-                    <td className="py-2 pr-4 tabular-nums">
-                      {row.nRows ?? "—"}
-                    </td>
-                    <td className="py-2 pr-4 font-mono tabular-nums">
-                      {formatAuc(row.winAuc)}
-                    </td>
-                    <td className="py-2 pr-4 font-mono tabular-nums">
-                      {formatAuc(row.showAuc)}
-                    </td>
-                    <td className="py-2 pr-4 font-mono tabular-nums">
-                      {formatFloat(row.logLoss)}
-                    </td>
-                    <td className="py-2 font-mono tabular-nums">
-                      {formatFloat(row.brierScore)}
-                    </td>
-                  </tr>
-                ))}
-                {aggregate ? (
-                  <tr className="bg-muted/40 font-medium">
-                    <td className="py-2 pr-4">合算</td>
-                    <td className="py-2 pr-4 tabular-nums">
-                      {aggregate.nRows ?? "—"}
-                    </td>
-                    <td className="py-2 pr-4 font-mono tabular-nums">
-                      {formatAuc(aggregate.winAuc)}
-                    </td>
-                    <td className="py-2 pr-4 font-mono tabular-nums">
-                      {formatAuc(aggregate.showAuc)}
-                    </td>
-                    <td className="py-2 pr-4 font-mono tabular-nums">
-                      {formatFloat(aggregate.logLoss)}
-                    </td>
-                    <td className="py-2 font-mono tabular-nums">
-                      {formatFloat(aggregate.brierScore)}
-                    </td>
-                  </tr>
-                ) : null}
-              </tbody>
-            </table>
+            <ModelWindowsTable
+              windows={windows}
+              aggregate={aggregate ?? null}
+            />
           </div>
         </CardContent>
       </Card>
@@ -146,33 +395,7 @@ export function V2PerformanceModelMetricsCard({
             <CardDescription>予測確率 bin ごとの実際の勝率</CardDescription>
           </CardHeader>
           <CardContent className="overflow-x-auto">
-            <table className="w-full min-w-[360px] text-left text-sm">
-              <thead>
-                <tr className="border-b">
-                  <th className="py-2 pr-4 font-medium">窓</th>
-                  <th className="py-2 pr-4 font-medium">bin</th>
-                  <th className="py-2 pr-4 font-medium">平均予測</th>
-                  <th className="py-2 font-medium">実勝率</th>
-                </tr>
-              </thead>
-              <tbody>
-                {calibration.map((row: PerformanceCalibrationBinRow) => (
-                  <tr
-                    key={`${row.window}-${row.bin}`}
-                    className="border-b last:border-0"
-                  >
-                    <td className="py-2 pr-4">{row.window}</td>
-                    <td className="py-2 pr-4 tabular-nums">{row.bin}</td>
-                    <td className="py-2 pr-4 font-mono tabular-nums">
-                      {formatFloat(row.meanPred, 3)}
-                    </td>
-                    <td className="py-2 font-mono tabular-nums">
-                      {formatFloat(row.actualRate, 3)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <CalibrationBinsTable rows={calibration} />
           </CardContent>
         </Card>
       ) : null}
@@ -212,51 +435,10 @@ export function V2PerformanceConditionalCard({
           <p className="text-muted-foreground">{conditional.interpretation}</p>
         ) : null}
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[480px] text-left">
-            <thead>
-              <tr className="border-b">
-                <th className="py-2 pr-4 font-medium">軸</th>
-                <th className="py-2 pr-4 font-medium">区分</th>
-                <th className="py-2 pr-4 font-medium">
-                  {DASHBOARD_COPY.sampleCount}
-                </th>
-                {showExpandedMetrics ? (
-                  <>
-                    <th className="py-2 pr-4 font-medium">回収率</th>
-                    <th className="py-2 font-medium">的中率</th>
-                  </>
-                ) : (
-                  <th className="py-2 font-medium">サンプル</th>
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row: PerformanceConditionalSliceRow) => (
-                <tr
-                  key={`${row.dimension}-${row.bucket}`}
-                  className="border-b last:border-0"
-                >
-                  <td className="py-2 pr-4">{dimensionLabel(row.dimension)}</td>
-                  <td className="py-2 pr-4">{row.bucket}</td>
-                  <td className="py-2 pr-4 tabular-nums">{row.nBets}</td>
-                  {showExpandedMetrics ? (
-                    <>
-                      <td className="py-2 pr-4 font-mono tabular-nums">
-                        {formatPercent(row.roi)}
-                      </td>
-                      <td className="py-2 font-mono tabular-nums">
-                        {formatPercent(row.hitRate)}
-                      </td>
-                    </>
-                  ) : (
-                    <td className="py-2">
-                      {row.sufficientSample ? "十分" : "不足"}
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ConditionalSliceTable
+            rows={rows}
+            showExpandedMetrics={showExpandedMetrics}
+          />
         </div>
       </CardContent>
     </Card>

@@ -1,3 +1,8 @@
+"use client";
+
+import { useCallback, useMemo } from "react";
+
+import { SortableTableHeader } from "@/components/v2/sortable-table-header";
 import { DASHBOARD_COPY } from "@/constants/dashboard-ui-labels";
 import {
   Card,
@@ -7,13 +12,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getBetTypeLabel } from "@/lib/bet-types";
+import { useSortableTable } from "@/lib/sortable-table";
+import { cn } from "@/lib/utils";
 import {
   formatJpy,
   formatPercent,
   type BetTypeMetricsRow,
   WEEKLY_BET_TYPE_ORDER,
 } from "@/lib/v2-weekly-performance";
-import { cn } from "@/lib/utils";
 
 function roiToneClass(roi: number): string {
   if (roi >= 1.0) {
@@ -24,6 +30,12 @@ function roiToneClass(roi: number): string {
   }
   return "text-red-600";
 }
+
+type BetTypeTableRow = {
+  key: string;
+  label: string;
+  metrics: BetTypeMetricsRow | undefined;
+};
 
 interface V2BetTypeMetricsCardProps {
   metrics: Record<string, BetTypeMetricsRow>;
@@ -41,6 +53,44 @@ export function V2BetTypeMetricsCard({
   title = "券種別成績（直近週）",
   description,
 }: V2BetTypeMetricsCardProps) {
+  const tableRows = useMemo(
+    (): BetTypeTableRow[] =>
+      WEEKLY_BET_TYPE_ORDER.map((key) => ({
+        key,
+        label: getBetTypeLabel(key),
+        metrics: metrics[key],
+      })),
+    [metrics],
+  );
+
+  const getValue = useCallback((row: BetTypeTableRow, sortKey: string) => {
+    const m = row.metrics;
+    if (!m || m.n_bets <= 0) {
+      return null;
+    }
+    switch (sortKey) {
+      case "n_bets":
+        return m.n_bets;
+      case "roi":
+        return m.roi;
+      case "hit_rate":
+        return m.hit_rate;
+      case "total_profit":
+        return m.total_profit;
+      case "total_bet":
+        return m.total_bet;
+      case "total_return":
+        return m.total_return;
+      default:
+        return null;
+    }
+  }, []);
+
+  const { sortedRows, sortKey, sortDirection, requestSort } = useSortableTable(
+    tableRows,
+    getValue,
+  );
+
   const hasAnyBets = WEEKLY_BET_TYPE_ORDER.some(
     (key) => (metrics[key]?.n_bets ?? 0) > 0,
   );
@@ -67,27 +117,63 @@ export function V2BetTypeMetricsCard({
             <thead>
               <tr className="border-b text-left">
                 <th className="pr-4 pb-2 font-medium">券種</th>
-                <th className="pr-4 pb-2 text-right font-medium">件数</th>
-                <th className="pr-4 pb-2 text-right font-medium">回収率</th>
-                <th className="pr-4 pb-2 text-right font-medium">的中率</th>
+                <SortableTableHeader
+                  label="件数"
+                  sortKey="n_bets"
+                  activeSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={requestSort}
+                />
+                <SortableTableHeader
+                  label="回収率"
+                  sortKey="roi"
+                  activeSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={requestSort}
+                />
+                <SortableTableHeader
+                  label="的中率"
+                  sortKey="hit_rate"
+                  activeSortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSort={requestSort}
+                />
                 {showExpandedColumns ? (
                   <>
-                    <th className="pr-4 pb-2 text-right font-medium">収支</th>
-                    <th className="pr-4 pb-2 text-right font-medium">投資額</th>
-                    <th className="pb-2 text-right font-medium">払戻額</th>
+                    <SortableTableHeader
+                      label="収支"
+                      sortKey="total_profit"
+                      activeSortKey={sortKey}
+                      sortDirection={sortDirection}
+                      onSort={requestSort}
+                    />
+                    <SortableTableHeader
+                      label="投資額"
+                      sortKey="total_bet"
+                      activeSortKey={sortKey}
+                      sortDirection={sortDirection}
+                      onSort={requestSort}
+                    />
+                    <SortableTableHeader
+                      label="払戻額"
+                      sortKey="total_return"
+                      activeSortKey={sortKey}
+                      sortDirection={sortDirection}
+                      onSort={requestSort}
+                      className="pr-0"
+                    />
                   </>
                 ) : null}
               </tr>
             </thead>
             <tbody>
-              {WEEKLY_BET_TYPE_ORDER.map((key) => {
-                const m = metrics[key];
+              {sortedRows.map((row) => {
+                const m = row.metrics;
                 const nBets = m?.n_bets ?? 0;
-                const label = getBetTypeLabel(key);
                 const hasMetrics = nBets > 0 && m != null;
                 return (
-                  <tr key={key} className="border-b last:border-0">
-                    <td className="py-1.5 pr-4">{label}</td>
+                  <tr key={row.key} className="border-b last:border-0">
+                    <td className="py-1.5 pr-4">{row.label}</td>
                     <td className="font-numeric py-1.5 pr-4 text-right tabular-nums">
                       {nBets}
                     </td>

@@ -14,7 +14,7 @@ export type PerformancePresetRow = {
   totalBet?: number;
   totalReturn?: number;
   totalProfit?: number;
-  /** 標準プリセット行の 2 行目: 本番運用実績 */
+  /** 標準プリセット行の 2 行目: 本番運用（実運用成績） */
   forwardOps?: PerformancePresetRow;
 };
 

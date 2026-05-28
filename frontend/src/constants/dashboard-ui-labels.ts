@@ -1,5 +1,8 @@
 /** ダッシュボード画面のユーザー向け文言（§9.9 / §9.12） */
 
+/** 週次 pipeline 実測（Forward Ops）の表示名 */
+export const PRODUCTION_OPS_LABEL = "本番運用（実運用成績）";
+
 export type DashboardSectionId =
   | "weekly"
   | "forward_ops"
@@ -41,7 +44,7 @@ export function resolveConditionDimensionLabel(dimension: string): string {
 
 /** API `data_kind` のユーザー向けラベル */
 export const DATA_KIND_LABELS: Record<string, string> = {
-  forward_ops: "本番運用",
+  forward_ops: PRODUCTION_OPS_LABEL,
   oof_backtest: "過去データ検証",
 };
 
@@ -58,8 +61,8 @@ export const DASHBOARD_COPY = {
   pageTitle: "ダッシュボード",
   proPageDescription: "週次サマリと運用フェーズ（数値は非表示・状態名のみ）",
   devPageDescription: "今週の運用状況・運用成績の横断集計・予測精度を一覧する",
-  performancePageDescription: "今週の運用状況と、本番運用実績の横断集計",
-  forwardOps: "本番運用実績",
+  performancePageDescription: `今週の運用状況と、${PRODUCTION_OPS_LABEL}の横断集計`,
+  forwardOps: PRODUCTION_OPS_LABEL,
   adoptionGateProgress: "採用目標の進捗",
   adoptionGateTarget: "採用目標（150件）",
   cumulativeBets: "累積購入件数",
@@ -73,8 +76,7 @@ export const DASHBOARD_COPY = {
   hitRateContextProHint: "週次監視に基づく判定。的中率の数値は表示しない。",
   hitRateContextDevHint: "今週の的中率と、戦術別の想定レンジを表示する。",
   performanceSummaryTitle: "運用サマリ",
-  performanceSummaryProHint:
-    "本番運用実績に基づく判定のみ表示する。回収率・的中率の数値は表示しない。",
+  performanceSummaryProHint: `${PRODUCTION_OPS_LABEL}に基づく判定のみ表示する。回収率・的中率の数値は表示しない。`,
   performanceLoadFailed: "運用成績の取得に失敗した。",
   weeklyPipelineHint:
     "週次集計が未実行の可能性がある。集計後に再読み込みする。",
@@ -97,18 +99,18 @@ export const DASHBOARD_COPY = {
   logLoss: "対数損失",
   brierScore: "ブライアスコア",
   // 条件別・リスク
-  conditionalPerformanceTitle: "条件別成績（本番運用）",
+  conditionalPerformanceTitle: `条件別成績（${PRODUCTION_OPS_LABEL}）`,
   conditionalMinSample: "最小件数",
   sampleCount: "件数",
   profitFactor: "損益比率",
   riskMetricsTitle: "リスク簡易指標",
   riskMetricsHint: "連敗・高配当依存・損益比率",
   // 収支グラフ
-  equityChartsTitle: "収支グラフ（本番運用）",
+  equityChartsTitle: `収支グラフ（${PRODUCTION_OPS_LABEL}）`,
   equityChartsHint: "累積収支・月次収支",
   // 週次サマリ
   weeklySummaryTitle: "週次サマリ（最新週）",
-  weeklySummaryHint: "本番運用の週次集計。バックテスト結果とは区別する。",
+  weeklySummaryHint: `${PRODUCTION_OPS_LABEL}の週次集計。バックテスト結果とは区別する。`,
   weekLabelField: "対象週",
   weeklyBetsField: "今週の購入件数",
   weeklySummaryFootnote:
@@ -129,8 +131,7 @@ export const DASHBOARD_COPY = {
   weeklyRoi: "今週回収率",
   // 検証期間
   validationPeriodTitle: "検証期間・バックテスト条件",
-  presetComparisonHint:
-    "標準・保守・分散・積極の 4 行は OOF 再シミュレーション (Approach A)。標準の 2 行目が本番運用実績。",
+  presetComparisonHint: `標準・保守・分散・積極は OOF 再シミュレーション (Approach A)。標準行の各セル 2 行目（小さく表示）が${PRODUCTION_OPS_LABEL}。`,
   maxDd: "最大ドローダウン",
   // 監査
   auditDataSourceTitle: "集計の根拠・データ源",

@@ -1,4 +1,12 @@
-import { DASHBOARD_COPY } from "@/constants/dashboard-ui-labels";
+"use client";
+
+import { useCallback } from "react";
+
+import { SortableTableHeader } from "@/components/v2/sortable-table-header";
+import {
+  DASHBOARD_COPY,
+  PRODUCTION_OPS_LABEL,
+} from "@/constants/dashboard-ui-labels";
 import {
   Card,
   CardContent,
@@ -11,6 +19,7 @@ import {
   type PerformanceDashboardSnapshot,
   type PerformancePresetRow,
 } from "@/lib/v2-performance-dashboard";
+import { useSortableTable } from "@/lib/sortable-table";
 import { formatPercent } from "@/lib/v2-weekly-performance";
 
 interface V2PerformanceSummaryCardProps {
@@ -74,49 +83,127 @@ export function V2PerformanceSummaryCard({
   );
 }
 
-function PresetComparisonMetricsCells({
-  preset,
+function PresetComparisonCell({
+  primary,
+  secondaryLine,
+  uniformTwoLine,
+  align = "right",
+  className = "",
 }: {
-  preset: PerformancePresetRow;
+  primary: React.ReactNode;
+  secondaryLine?: React.ReactNode;
+  uniformTwoLine: boolean;
+  align?: "left" | "right";
+  className?: string;
 }) {
   return (
-    <>
-      <td className="py-2 pr-4 text-right">
-        {preset.available ? "利用可" : (preset.reason ?? "未整備")}
-      </td>
-      <td className="py-2 pr-4 text-right">
-        {preset.available && preset.roi != null
-          ? formatPercent(preset.roi)
-          : "—"}
-      </td>
-      <td className="py-2 pr-4 text-right">
-        {preset.available && preset.hitRate != null
-          ? formatPercent(preset.hitRate)
-          : "—"}
-      </td>
-      <td className="py-2 pr-4 text-right">
-        {preset.available ? formatDrawdown(preset.maxDrawdown) : "—"}
-      </td>
-      <td className="py-2 text-right">
-        {preset.available && preset.monthlyPositiveRate != null
-          ? formatPercent(preset.monthlyPositiveRate)
-          : "—"}
-      </td>
-    </>
+    <td
+      className={`py-2 pr-4 align-top ${align === "right" ? "text-right" : "text-left"} ${className}`}
+    >
+      <div className="min-h-5 leading-5">{primary}</div>
+      {uniformTwoLine ? (
+        <div
+          className={`mt-0.5 min-h-4 text-xs leading-4 font-normal ${
+            secondaryLine != null
+              ? "text-muted-foreground"
+              : "text-muted-foreground invisible"
+          }`}
+        >
+          {secondaryLine ?? "\u00a0"}
+        </div>
+      ) : null}
+    </td>
   );
+}
+
+function formatPresetAvailability(preset: PerformancePresetRow): string {
+  return preset.available ? "利用可" : (preset.reason ?? "未整備");
 }
 
 function PresetComparisonRow({
   preset,
-  labelClassName,
+  forwardOps,
+  uniformTwoLine,
 }: {
   preset: PerformancePresetRow;
-  labelClassName?: string;
+  forwardOps?: PerformancePresetRow;
+  uniformTwoLine: boolean;
 }) {
+  const showForwardOps = preset.key === "standard" && forwardOps != null;
+
+  const forwardOpsMetric = (
+    formatter: (row: PerformancePresetRow) => React.ReactNode,
+  ): React.ReactNode | undefined => {
+    if (!showForwardOps) {
+      return undefined;
+    }
+    if (!forwardOps.available) {
+      return "—";
+    }
+    return formatter(forwardOps);
+  };
+
   return (
     <tr className="border-b last:border-0">
-      <td className={`py-2 pr-4 ${labelClassName ?? ""}`}>{preset.label}</td>
-      <PresetComparisonMetricsCells preset={preset} />
+      <PresetComparisonCell
+        align="left"
+        uniformTwoLine={uniformTwoLine}
+        primary={preset.label}
+        secondaryLine={
+          showForwardOps ? (
+            <span className="text-muted-foreground/80">
+              {PRODUCTION_OPS_LABEL}
+            </span>
+          ) : undefined
+        }
+      />
+      <PresetComparisonCell
+        uniformTwoLine={uniformTwoLine}
+        primary={formatPresetAvailability(preset)}
+      />
+      <PresetComparisonCell
+        uniformTwoLine={uniformTwoLine}
+        primary={
+          preset.available && preset.roi != null
+            ? formatPercent(preset.roi)
+            : "—"
+        }
+        secondaryLine={forwardOpsMetric((row) =>
+          row.roi != null ? formatPercent(row.roi) : "—",
+        )}
+      />
+      <PresetComparisonCell
+        uniformTwoLine={uniformTwoLine}
+        primary={
+          preset.available && preset.hitRate != null
+            ? formatPercent(preset.hitRate)
+            : "—"
+        }
+        secondaryLine={forwardOpsMetric((row) =>
+          row.hitRate != null ? formatPercent(row.hitRate) : "—",
+        )}
+      />
+      <PresetComparisonCell
+        uniformTwoLine={uniformTwoLine}
+        primary={preset.available ? formatDrawdown(preset.maxDrawdown) : "—"}
+        secondaryLine={forwardOpsMetric((row) =>
+          formatDrawdown(row.maxDrawdown),
+        )}
+      />
+      <PresetComparisonCell
+        className="pr-0"
+        uniformTwoLine={uniformTwoLine}
+        primary={
+          preset.available && preset.monthlyPositiveRate != null
+            ? formatPercent(preset.monthlyPositiveRate)
+            : "—"
+        }
+        secondaryLine={forwardOpsMetric((row) =>
+          row.monthlyPositiveRate != null
+            ? formatPercent(row.monthlyPositiveRate)
+            : "—",
+        )}
+      />
     </tr>
   );
 }
@@ -128,14 +215,40 @@ export function V2PerformancePresetComparisonCard({
   snapshot: PerformanceDashboardSnapshot | null;
   showExpandedMetrics?: boolean;
 }) {
+  const presets = snapshot?.presets ?? [];
+  const standardPreset = presets.find((preset) => preset.key === "standard");
+  const forwardOps = standardPreset?.forwardOps;
+  const uniformTwoLine = forwardOps != null;
+
+  const getPresetSortValue = useCallback(
+    (preset: PerformancePresetRow, sortKey: string) => {
+      if (!preset.available) {
+        return null;
+      }
+      switch (sortKey) {
+        case "roi":
+          return preset.roi ?? null;
+        case "hitRate":
+          return preset.hitRate ?? null;
+        case "maxDrawdown":
+          return preset.maxDrawdown ?? null;
+        case "monthlyPositiveRate":
+          return preset.monthlyPositiveRate ?? null;
+        default:
+          return null;
+      }
+    },
+    [],
+  );
+
+  const { sortedRows, sortKey, sortDirection, requestSort } = useSortableTable(
+    presets,
+    getPresetSortValue,
+  );
+
   if (!snapshot) {
     return null;
   }
-
-  const standardPreset = snapshot.presets.find(
-    (preset) => preset.key === "standard",
-  );
-  const forwardOps = standardPreset?.forwardOps;
 
   return (
     <Card variant="edge">
@@ -149,30 +262,46 @@ export function V2PerformancePresetComparisonCard({
             <tr className="border-b text-left">
               <th className="pr-4 pb-2 font-medium">プリセット</th>
               <th className="pr-4 pb-2 text-right font-medium">状態</th>
-              <th className="pr-4 pb-2 text-right font-medium">回収率</th>
-              <th className="pr-4 pb-2 text-right font-medium">的中率</th>
-              <th className="pr-4 pb-2 text-right font-medium">
-                {DASHBOARD_COPY.maxDd}
-              </th>
-              <th className="pb-2 text-right font-medium">月次プラス率</th>
+              <SortableTableHeader
+                label="回収率"
+                sortKey="roi"
+                activeSortKey={sortKey}
+                sortDirection={sortDirection}
+                onSort={requestSort}
+              />
+              <SortableTableHeader
+                label="的中率"
+                sortKey="hitRate"
+                activeSortKey={sortKey}
+                sortDirection={sortDirection}
+                onSort={requestSort}
+              />
+              <SortableTableHeader
+                label={DASHBOARD_COPY.maxDd}
+                sortKey="maxDrawdown"
+                activeSortKey={sortKey}
+                sortDirection={sortDirection}
+                onSort={requestSort}
+              />
+              <SortableTableHeader
+                label="月次プラス率"
+                sortKey="monthlyPositiveRate"
+                activeSortKey={sortKey}
+                sortDirection={sortDirection}
+                onSort={requestSort}
+                className="pr-0"
+              />
             </tr>
           </thead>
           <tbody>
-            {snapshot.presets.map((preset) => {
-              const rows = [
-                <PresetComparisonRow key={preset.key} preset={preset} />,
-              ];
-              if (preset.key === "standard" && preset.forwardOps) {
-                rows.push(
-                  <PresetComparisonRow
-                    key={`${preset.key}-forward-ops`}
-                    preset={preset.forwardOps}
-                    labelClassName="text-muted-foreground pl-4"
-                  />,
-                );
-              }
-              return rows;
-            })}
+            {sortedRows.map((preset) => (
+              <PresetComparisonRow
+                key={preset.key}
+                preset={preset}
+                forwardOps={preset.key === "standard" ? forwardOps : undefined}
+                uniformTwoLine={uniformTwoLine}
+              />
+            ))}
           </tbody>
         </table>
         {showExpandedMetrics && forwardOps ? (
