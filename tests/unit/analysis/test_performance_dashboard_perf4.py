@@ -118,6 +118,26 @@ def test_compute_conditional_slices_venue_distance() -> None:
     assert len(venue_rows) == 1
     assert venue_rows[0]["bucket"] == "東京 1600m"
 
+    venue_only = [row for row in result["rows"] if row["dimension"] == "venue"]
+    assert len(venue_only) == 1
+    assert venue_only[0]["bucket"] == "東京"
+
+    distance_band = [row for row in result["rows"] if row["dimension"] == "distance_band"]
+    assert len(distance_band) == 1
+    assert distance_band[0]["bucket"] == "1000m台"
+
+
+def test_assign_distance_band_categories() -> None:
+    from vanguard.analysis.performance_dashboard_perf4 import _assign_distance_band
+
+    assert _assign_distance_band(1200) == "1000m台"
+    assert _assign_distance_band(1999) == "1000m台"
+    assert _assign_distance_band(2000) == "2000m台"
+    assert _assign_distance_band(2999) == "2000m台"
+    assert _assign_distance_band(3000) == "3000m以上"
+    assert _assign_distance_band(3200) == "3000m以上"
+    assert _assign_distance_band(999) == "不明"
+
 
 def test_resolve_strong_condition_label_requires_sufficient_sample() -> None:
     rows = [

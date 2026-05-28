@@ -186,12 +186,37 @@ def _slice_metrics(tickets: pd.DataFrame) -> dict[str, float | int]:
     }
 
 
+DISTANCE_BANDS: tuple[tuple[str, int, int | None], ...] = (
+    ("1000m台", 1000, 2000),
+    ("2000m台", 2000, 3000),
+    ("3000m以上", 3000, None),
+)
+
+
 def _build_venue_distance_bucket(*, course_cd: str, distance: int) -> str:
     venue = COURSE_NAMES.get(course_cd, course_cd)
     return f"{venue} {distance}m"
 
 
-def _attach_venue_distance_column(
+def _resolve_venue_label(course_cd: str) -> str:
+    normalized = course_cd.strip()
+    if not normalized:
+        return "不明"
+    return COURSE_NAMES.get(normalized, normalized)
+
+
+def _assign_distance_band(distance: int) -> str:
+    if distance <= 0:
+        return "不明"
+    for label, lo, hi in DISTANCE_BANDS:
+        if hi is None and distance >= lo:
+            return label
+        if hi is not None and lo <= distance < hi:
+            return label
+    return "不明"
+
+
+def _attach_race_context_columns(
     tickets: pd.DataFrame,
     *,
     race_meta: pd.DataFrame | None,
@@ -210,18 +235,24 @@ def _attach_venue_distance_column(
         merged["course_cd"] = merged["race_id"].str.slice(8, 10)
         merged["distance"] = float("nan")
 
-    def _label(row: pd.Series) -> str:
+    def _labels(row: pd.Series) -> pd.Series:
         course_cd = str(row.get("course_cd", "")).strip()
         distance = row.get("distance")
         if not course_cd or pd.isna(distance):
-            return "不明"
+            return pd.Series({"_venue": "不明", "_distance_band": "不明", "_venue_distance": "不明"})
         dist_int = int(pd.to_numeric(distance, errors="coerce"))
         if dist_int <= 0:
-            return "不明"
-        return _build_venue_distance_bucket(course_cd=course_cd, distance=dist_int)
+            return pd.Series({"_venue": "不明", "_distance_band": "不明", "_venue_distance": "不明"})
+        return pd.Series(
+            {
+                "_venue": _resolve_venue_label(course_cd),
+                "_distance_band": _assign_distance_band(dist_int),
+                "_venue_distance": _build_venue_distance_bucket(course_cd=course_cd, distance=dist_int),
+            }
+        )
 
-    merged["_venue_distance"] = merged.apply(_label, axis=1)
-    return merged
+    label_columns = merged.apply(_labels, axis=1)
+    return pd.concat([merged, label_columns], axis=1)
 
 
 def compute_conditional_slices(
@@ -234,7 +265,7 @@ def compute_conditional_slices(
         return {"available": False, "reason": "no_tickets", "rows": []}
 
     rows: list[ConditionalSliceRow] = []
-    work = _attach_venue_distance_column(tickets, race_meta=race_meta)
+    work = _attach_race_context_columns(tickets, race_meta=race_meta)
 
     if "odds_raw" in work.columns:
         work["_odds"] = pd.to_numeric(work["odds_raw"], errors="coerce")
@@ -247,16 +278,20 @@ def compute_conditional_slices(
         lambda value: _assign_odds_band(float(value)) if pd.notna(value) and float(value) > 0 else "不明",
     )
 
+    unknown_bucket_columns = frozenset({"_venue", "_distance_band", "_venue_distance"})
+
     for dimension, column in (
         ("odds_band", "_odds_band"),
         ("zone", "zone"),
         ("bet_type", "bet_type"),
+        ("venue", "_venue"),
+        ("distance_band", "_distance_band"),
         ("venue_distance", "_venue_distance"),
     ):
         if column not in work.columns:
             continue
         for bucket, group in work.groupby(column, observed=True):
-            if column == "_venue_distance" and str(bucket) == "不明":
+            if column in unknown_bucket_columns and str(bucket) == "不明":
                 continue
             metrics = _slice_metrics(group)
             n_bets = int(metrics["n_bets"])
@@ -298,6 +333,8 @@ def _dimension_label(dimension: str) -> str:
         "odds_band": "オッズ帯",
         "zone": "Zone",
         "bet_type": "券種",
+        "venue": "競馬場",
+        "distance_band": "距離帯",
         "venue_distance": "競馬場×距離",  # noqa: RUF001
     }
     return mapping.get(dimension, dimension)

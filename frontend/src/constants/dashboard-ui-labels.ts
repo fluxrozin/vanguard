@@ -36,7 +36,20 @@ export const CONDITION_DIMENSION_LABELS: Record<string, string> = {
   odds_band: "オッズ帯",
   zone: "人気帯",
   bet_type: "券種",
+  venue: "競馬場",
+  distance_band: "距離帯",
+  venue_distance: "競馬場×距離",
 };
+
+/** 条件別分析テーブルの軸表示順 */
+export const CONDITION_DIMENSION_ORDER = [
+  "odds_band",
+  "zone",
+  "bet_type",
+  "venue",
+  "distance_band",
+  "venue_distance",
+] as const;
 
 export function resolveConditionDimensionLabel(dimension: string): string {
   return CONDITION_DIMENSION_LABELS[dimension] ?? dimension;
@@ -99,14 +112,14 @@ export const DASHBOARD_COPY = {
   logLoss: "対数損失",
   brierScore: "ブライアスコア",
   // 条件別・リスク
-  conditionalPerformanceTitle: `条件別成績（${PRODUCTION_OPS_LABEL}）`,
+  conditionalPerformanceTitle: "本番運用における条件別成績",
   conditionalMinSample: "最小件数",
   sampleCount: "件数",
   profitFactor: "損益比率",
   riskMetricsTitle: "リスク簡易指標",
   riskMetricsHint: "連敗・高配当依存・損益比率",
   // 収支グラフ
-  equityChartsTitle: `収支グラフ（${PRODUCTION_OPS_LABEL}）`,
+  equityChartsTitle: "本番運用における収支グラフ",
   equityChartsHint: "累積収支・月次収支（Recharts）",
   presetStreakTitle: "戦術プリセット別連敗指標（MILP BT 暫定）",
   presetStreakHint:

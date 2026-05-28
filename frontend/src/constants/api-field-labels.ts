@@ -186,6 +186,8 @@ export const API_FIELD_LABELS: Record<string, string> = {
   longest_slump_days: "最長低迷（日）",
   preset_streak_reference: "戦術別連敗指標（暫定）",
   venue_distance: "競馬場×距離",
+  venue: "競馬場",
+  distance_band: "距離帯",
   high_payout_share_top_decile: "高配当依存（上位10%）",
   profit_factor: "損益比率",
   forward_ops_charts: "収支グラフ",

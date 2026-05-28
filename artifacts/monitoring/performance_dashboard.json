@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-05-28T06:10:09.011172+00:00",
+  "generated_at": "2026-05-28T07:19:33.177801+00:00",
   "data_kind": "forward_ops",
   "validation_period": {
     "start": "2026-02-07",
@@ -510,6 +510,86 @@
         "roi": 0.7657082794307891,
         "hit_rate": 0.0472972972972973,
         "sufficient_sample": true
+      },
+      {
+        "dimension": "venue",
+        "bucket": "中山",
+        "n_bets": 124,
+        "roi": 0.5635393671817512,
+        "hit_rate": 0.16129032258064516,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue",
+        "bucket": "京都",
+        "n_bets": 418,
+        "roi": 0.8925977733371396,
+        "hit_rate": 0.09808612440191387,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue",
+        "bucket": "小倉",
+        "n_bets": 98,
+        "roi": 0.5712903225806452,
+        "hit_rate": 0.21428571428571427,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue",
+        "bucket": "新潟",
+        "n_bets": 293,
+        "roi": 1.550033941450997,
+        "hit_rate": 0.11945392491467577,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue",
+        "bucket": "東京",
+        "n_bets": 424,
+        "roi": 0.663825561312608,
+        "hit_rate": 0.12735849056603774,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue",
+        "bucket": "福島",
+        "n_bets": 160,
+        "roi": 0.23194366197183097,
+        "hit_rate": 0.05625,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue",
+        "bucket": "阪神",
+        "n_bets": 151,
+        "roi": 0.7656678082191781,
+        "hit_rate": 0.16556291390728478,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "distance_band",
+        "bucket": "1000m台",
+        "n_bets": 1299,
+        "roi": 0.8789671239968936,
+        "hit_rate": 0.12548113933795227,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "distance_band",
+        "bucket": "2000m台",
+        "n_bets": 343,
+        "roi": 0.6688421052631579,
+        "hit_rate": 0.11370262390670553,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "distance_band",
+        "bucket": "3000m以上",
+        "n_bets": 26,
+        "roi": 0.47525,
+        "hit_rate": 0.11538461538461539,
+        "sufficient_sample": false
       },
       {
         "dimension": "venue_distance",

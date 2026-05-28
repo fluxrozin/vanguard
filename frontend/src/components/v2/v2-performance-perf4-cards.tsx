@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { Fragment, useCallback, useMemo, useState } from "react";
 
 import {
   CumulativeEquityRecharts,
@@ -8,6 +8,7 @@ import {
 } from "@/components/v2/performance-equity-charts";
 import { SortableTableHeader } from "@/components/v2/sortable-table-header";
 import {
+  CONDITION_DIMENSION_ORDER,
   DASHBOARD_COPY,
   resolveConditionDimensionLabel,
 } from "@/constants/dashboard-ui-labels";
@@ -26,7 +27,8 @@ import type {
   PerformanceModelAggregate,
   PerformanceModelWindowRow,
 } from "@/lib/v2-performance-dashboard";
-import { useSortableTable } from "@/lib/sortable-table";
+import { getBetTypeLabel } from "@/lib/bet-types";
+import { sortRowsByNumber, useSortableTable } from "@/lib/sortable-table";
 import { formatPercent } from "@/lib/v2-weekly-performance";
 
 function formatAuc(value: number | null | undefined): string {
@@ -41,10 +43,6 @@ function formatFloat(value: number | null | undefined, digits = 4): string {
     return "—";
   }
   return value.toFixed(digits);
-}
-
-function dimensionLabel(dimension: string): string {
-  return resolveConditionDimensionLabel(dimension);
 }
 
 function ModelWindowsTable({
@@ -248,6 +246,16 @@ function CalibrationBinsTable({
   );
 }
 
+function resolveConditionalBucketLabel(
+  dimension: string,
+  bucket: string,
+): string {
+  if (dimension === "bet_type") {
+    return getBetTypeLabel(bucket);
+  }
+  return bucket;
+}
+
 function ConditionalSliceTable({
   rows,
   showExpandedMetrics,
@@ -255,9 +263,23 @@ function ConditionalSliceTable({
   rows: PerformanceConditionalSliceRow[];
   showExpandedMetrics: boolean;
 }) {
+  const [sortKey, setSortKey] = useState<string | null>("nBets");
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
+
+  const requestSort = useCallback((key: string) => {
+    setSortKey((currentKey) => {
+      if (currentKey === key) {
+        setSortDirection((direction) => (direction === "asc" ? "desc" : "asc"));
+        return currentKey;
+      }
+      setSortDirection("desc");
+      return key;
+    });
+  }, []);
+
   const getValue = useCallback(
-    (row: PerformanceConditionalSliceRow, sortKey: string) => {
-      switch (sortKey) {
+    (row: PerformanceConditionalSliceRow, key: string) => {
+      switch (key) {
         case "nBets":
           return row.nBets;
         case "roi":
@@ -271,16 +293,67 @@ function ConditionalSliceTable({
     [],
   );
 
-  const { sortedRows, sortKey, sortDirection, requestSort } = useSortableTable(
-    rows,
-    getValue,
-  );
+  const groupedRows = useMemo(() => {
+    const byDimension = new Map<string, PerformanceConditionalSliceRow[]>();
+    for (const row of rows) {
+      const bucket = byDimension.get(row.dimension) ?? [];
+      bucket.push(row);
+      byDimension.set(row.dimension, bucket);
+    }
+
+    const groups: {
+      dimension: string;
+      label: string;
+      rows: PerformanceConditionalSliceRow[];
+    }[] = [];
+    for (const dimension of CONDITION_DIMENSION_ORDER) {
+      const dimensionRows = byDimension.get(dimension);
+      if (!dimensionRows?.length) {
+        continue;
+      }
+      const sorted =
+        sortKey != null
+          ? sortRowsByNumber(dimensionRows, sortDirection, (row) =>
+              getValue(row, sortKey),
+            )
+          : dimensionRows;
+      groups.push({
+        dimension,
+        label: resolveConditionDimensionLabel(dimension),
+        rows: sorted,
+      });
+    }
+
+    for (const [dimension, dimensionRows] of byDimension.entries()) {
+      if (
+        CONDITION_DIMENSION_ORDER.includes(
+          dimension as (typeof CONDITION_DIMENSION_ORDER)[number],
+        )
+      ) {
+        continue;
+      }
+      const sorted =
+        sortKey != null
+          ? sortRowsByNumber(dimensionRows, sortDirection, (row) =>
+              getValue(row, sortKey),
+            )
+          : dimensionRows;
+      groups.push({
+        dimension,
+        label: resolveConditionDimensionLabel(dimension),
+        rows: sorted,
+      });
+    }
+
+    return groups;
+  }, [rows, sortKey, sortDirection, getValue]);
+
+  const columnCount = showExpandedMetrics ? 4 : 3;
 
   return (
     <table className="w-full min-w-[480px] text-left">
       <thead>
         <tr className="border-b">
-          <th className="py-2 pr-4 font-medium">軸</th>
           <th className="py-2 pr-4 font-medium">区分</th>
           <SortableTableHeader
             label={DASHBOARD_COPY.sampleCount}
@@ -316,27 +389,42 @@ function ConditionalSliceTable({
         </tr>
       </thead>
       <tbody>
-        {sortedRows.map((row) => (
-          <tr
-            key={`${row.dimension}-${row.bucket}`}
-            className="border-b last:border-0"
-          >
-            <td className="py-2 pr-4">{dimensionLabel(row.dimension)}</td>
-            <td className="py-2 pr-4">{row.bucket}</td>
-            <td className="py-2 pr-4 tabular-nums">{row.nBets}</td>
-            {showExpandedMetrics ? (
-              <>
-                <td className="py-2 pr-4 font-mono tabular-nums">
-                  {formatPercent(row.roi)}
+        {groupedRows.map((group) => (
+          <Fragment key={group.dimension}>
+            <tr className="bg-muted/40 border-b">
+              <td
+                colSpan={columnCount}
+                className="text-muted-foreground py-2 text-xs font-semibold"
+              >
+                {group.label}
+              </td>
+            </tr>
+            {group.rows.map((row) => (
+              <tr
+                key={`${row.dimension}-${row.bucket}`}
+                className="border-b last:border-0"
+              >
+                <td className="py-2 pr-4">
+                  {resolveConditionalBucketLabel(row.dimension, row.bucket)}
                 </td>
-                <td className="py-2 font-mono tabular-nums">
-                  {formatPercent(row.hitRate)}
-                </td>
-              </>
-            ) : (
-              <td className="py-2">{row.sufficientSample ? "十分" : "不足"}</td>
-            )}
-          </tr>
+                <td className="py-2 pr-4 tabular-nums">{row.nBets}</td>
+                {showExpandedMetrics ? (
+                  <>
+                    <td className="py-2 pr-4 font-mono tabular-nums">
+                      {formatPercent(row.roi)}
+                    </td>
+                    <td className="py-2 font-mono tabular-nums">
+                      {formatPercent(row.hitRate)}
+                    </td>
+                  </>
+                ) : (
+                  <td className="py-2">
+                    {row.sufficientSample ? "十分" : "不足"}
+                  </td>
+                )}
+              </tr>
+            ))}
+          </Fragment>
         ))}
       </tbody>
     </table>
@@ -430,7 +518,7 @@ export function V2PerformanceConditionalCard({
       <CardHeader>
         <CardTitle>{DASHBOARD_COPY.conditionalPerformanceTitle}</CardTitle>
         <CardDescription>
-          オッズ帯・Zone・券種・競馬場×距離（
+          オッズ帯・Zone・券種・競馬場・距離帯・競馬場×距離（
           {DASHBOARD_COPY.conditionalMinSample} n={conditional.minNBets ?? 30}）
         </CardDescription>
       </CardHeader>

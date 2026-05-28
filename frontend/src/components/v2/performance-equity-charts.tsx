@@ -39,8 +39,8 @@ export function CumulativeEquityRecharts({
   }));
 
   return (
-    <div className="bg-muted/30 h-52 w-full rounded border p-2">
-      <ResponsiveContainer width="100%" height="100%">
+    <div className="bg-muted/30 w-full rounded border p-2">
+      <ResponsiveContainer width="100%" height={200}>
         <LineChart
           data={data}
           margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
@@ -65,15 +65,11 @@ export function CumulativeEquityRecharts({
             ]}
             labelFormatter={(label) => `日付: ${label}`}
           />
-          <ReferenceLine
-            y={0}
-            className="stroke-border"
-            strokeDasharray="4 4"
-          />
+          <ReferenceLine y={0} stroke="var(--border)" strokeDasharray="4 4" />
           <Line
             type="monotone"
             dataKey="cumulativeProfit"
-            stroke="hsl(var(--primary))"
+            stroke="var(--chart-1)"
             strokeWidth={2}
             dot={false}
             isAnimationActive={false}
@@ -104,8 +100,8 @@ export function MonthlyProfitRecharts({
   }));
 
   return (
-    <div className="bg-muted/30 h-52 w-full rounded border p-2">
-      <ResponsiveContainer width="100%" height="100%">
+    <div className="bg-muted/30 w-full rounded border p-2">
+      <ResponsiveContainer width="100%" height={200}>
         <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" className="stroke-border/60" />
           <XAxis
@@ -126,11 +122,7 @@ export function MonthlyProfitRecharts({
             ]}
             labelFormatter={(label) => `月: ${label}`}
           />
-          <ReferenceLine
-            y={0}
-            className="stroke-border"
-            strokeDasharray="4 4"
-          />
+          <ReferenceLine y={0} stroke="var(--border)" strokeDasharray="4 4" />
           <Bar
             dataKey="profit"
             radius={[4, 4, 0, 0]}
