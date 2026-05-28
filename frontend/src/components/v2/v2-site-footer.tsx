@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { PlayModeStartDialog } from "@/components/v2/play-mode-start-dialog";
+import { DEV_UI_BASE_PATH } from "@/lib/dev-ui-config";
 import { returnToProHome } from "@/lib/v2-route-guards";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +23,9 @@ type Vessel = "pro" | "play";
 
 interface V2SiteFooterProps {
   vessel: Vessel;
+  showAdminLink?: boolean;
+  /** admin かつ Dev UI 有効時 */
+  showDevLink?: boolean;
 }
 
 function isActive(pathname: string, href: string, exact: boolean): boolean {
@@ -32,7 +36,11 @@ function isActive(pathname: string, href: string, exact: boolean): boolean {
 }
 
 /** ページ末尾の二次導線（設定・モード切替）。固定配置は行わない。 */
-export function V2SiteFooter({ vessel }: V2SiteFooterProps) {
+export function V2SiteFooter({
+  vessel,
+  showAdminLink = false,
+  showDevLink = false,
+}: V2SiteFooterProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [returnToProOpen, setReturnToProOpen] = useState(false);
@@ -62,45 +70,73 @@ export function V2SiteFooter({ vessel }: V2SiteFooterProps) {
       >
         <nav
           aria-label="v2 フッターナビ"
-          className="mx-auto flex w-full max-w-screen-xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 text-sm md:px-8"
+          className="mx-auto flex w-full max-w-screen-xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4 text-sm md:px-8"
         >
-          {inPlay ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className={cn(
-                "h-auto px-0 py-0 font-normal hover:bg-transparent",
-                inactiveLinkClass,
-              )}
-              onClick={() => setReturnToProOpen(true)}
-            >
-              本格運用モードに戻る
-            </Button>
-          ) : (
-            <>
-              <Link
-                href="/pro/settings"
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {inPlay ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
                 className={cn(
-                  "transition-colors",
-                  isActive(pathname, "/pro/settings", false)
-                    ? activeLinkClass
-                    : inactiveLinkClass,
-                )}
-              >
-                設定
-              </Link>
-              <PlayModeStartDialog
-                triggerLabel="遊びモード"
-                triggerVariant="ghost"
-                triggerSize="sm"
-                triggerClassName={cn(
                   "h-auto px-0 py-0 font-normal hover:bg-transparent",
                   inactiveLinkClass,
                 )}
-              />
-            </>
-          )}
+                onClick={() => setReturnToProOpen(true)}
+              >
+                本格運用モードに戻る
+              </Button>
+            ) : (
+              <>
+                <Link
+                  href="/pro/settings"
+                  className={cn(
+                    "transition-colors",
+                    isActive(pathname, "/pro/settings", false)
+                      ? activeLinkClass
+                      : inactiveLinkClass,
+                  )}
+                >
+                  設定
+                </Link>
+                {showDevLink ? (
+                  <Link
+                    href={DEV_UI_BASE_PATH}
+                    className={cn(
+                      "transition-colors",
+                      isActive(pathname, "/dev", false)
+                        ? activeLinkClass
+                        : inactiveLinkClass,
+                    )}
+                  >
+                    開発者モード
+                  </Link>
+                ) : null}
+                <PlayModeStartDialog
+                  triggerLabel="遊びモード"
+                  triggerVariant="ghost"
+                  triggerSize="sm"
+                  triggerClassName={cn(
+                    "h-auto px-0 py-0 font-normal hover:bg-transparent",
+                    inactiveLinkClass,
+                  )}
+                />
+              </>
+            )}
+          </div>
+          {showAdminLink ? (
+            <Link
+              href="/pro/admin/users"
+              className={cn(
+                "transition-colors",
+                isActive(pathname, "/pro/admin/users", true)
+                  ? activeLinkClass
+                  : inactiveLinkClass,
+              )}
+            >
+              管理者ページ
+            </Link>
+          ) : null}
         </nav>
       </footer>
 

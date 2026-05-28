@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "alembic>=1.18.4",
     "catboost>=1.2.8",
     "fastapi>=0.131.0",
     "icecream>=2.1.10",
@@ -24,6 +25,7 @@ dependencies = [
     "python-dotenv>=1.2.1",
     "scikit-learn>=1.8.0",
     "scipy>=1.17.0",
+    "sqlalchemy>=2.0.50",
     "structlog>=25.5.0",
     "torch>=2.11.0",
     "torchvision>=0.26.0",
@@ -275,6 +277,8 @@ dev = "uvicorn vanguard.main:app --reload --host 0.0.0.0 --port 8000"
 "analysis:run-weekly-shadow-batch" = "uv run python scripts/run_weekly_shadow_batch.py"
 "analysis:run-m3-flow" = "uv run python scripts/run_m3_calibration_optimization.py"
 "api:export-openapi" = "uv run python scripts/export_openapi_schema.py"
+"app:migrate" = "uv run python -m vanguard.app_db.cli migrate"
+"app:seed-bootstrap-admin" = "uv run python -m vanguard.app_db.cli seed-bootstrap-admin"
 "review:package" = "uv run python scripts/package_external_review.py"
 "review:package:full" = "uv run python scripts/package_external_review.py --profile full"
 "analysis:two-stage-sim" = "uv run python -m vanguard.analysis.two_stage_operation_simulator"
@@ -379,7 +383,7 @@ ignore = ["DEP003"]
 
 [tool.deptry.per_rule_ignores]
 # uvicorn: CLI 起動 / python-dotenv: pydantic-settings 経由 / openpyxl・pyarrow: pandas バックエンド
-DEP002 = ["uvicorn", "python-dotenv", "openpyxl", "pyarrow", "icecream", "torchvision"]
+DEP002 = ["uvicorn", "python-dotenv", "openpyxl", "pyarrow", "icecream", "torchvision", "sqlalchemy"]
 
 # ==============================================================================
 # uv

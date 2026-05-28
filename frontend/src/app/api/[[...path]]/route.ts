@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 
+import { auth } from "@/auth";
 import { DEV_DEBUG_HEADER } from "@/lib/api-client";
+import { signVanguardAuthHeader } from "@/lib/vanguard-auth-hmac";
+import {
+  VANGUARD_AUTH_HEADER,
+  buildVanguardAuthPayload,
+} from "@/lib/vanguard-auth";
 
 const BACKEND_BASE =
   process.env.INTERNAL_API_BASE ?? "http://127.0.0.1:8000/api";
@@ -10,6 +16,30 @@ type RouteContext = {
 };
 
 export const dynamic = "force-dynamic";
+
+async function buildAuthHeaders(): Promise<Record<string, string>> {
+  const secret = process.env.VANGUARD_INTERNAL_AUTH_SECRET?.trim() ?? "";
+  if (!secret) {
+    return {};
+  }
+
+  const session = await auth();
+  const user = session?.user;
+  if (!user?.id || !user.email) {
+    return {};
+  }
+
+  const payload = buildVanguardAuthPayload({
+    user_id: user.id,
+    email: user.email,
+    role: user.role ?? "member",
+    status: user.status ?? "pending",
+  });
+
+  return {
+    [VANGUARD_AUTH_HEADER]: signVanguardAuthHeader(payload, secret),
+  };
+}
 
 async function forwardRequest(
   request: Request,
@@ -27,8 +57,10 @@ async function forwardRequest(
   const body = hasJsonBody ? await request.text() : undefined;
 
   try {
+    const authHeaders = await buildAuthHeaders();
     const forwardHeaders: Record<string, string> = {
       accept: "application/json",
+      ...authHeaders,
       ...(hasJsonBody ? { "content-type": "application/json" } : {}),
     };
     const devDebug = request.headers.get(DEV_DEBUG_HEADER);

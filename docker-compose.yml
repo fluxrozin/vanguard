@@ -12,6 +12,27 @@ services:
       - ./docker/vector/vector.toml:/etc/vector/vector.toml:ro
     command: ["--config-toml", "/etc/vector/vector.toml"]
 
+  app-db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: vanguard_app
+      POSTGRES_USER: ${VANGUARD_APP_DB_USER:-vanguard_app}
+      POSTGRES_PASSWORD: ${VANGUARD_APP_DB_PASSWORD:?set VANGUARD_APP_DB_PASSWORD in .env}
+      TZ: Asia/Tokyo
+    volumes:
+      - vanguard_app_pgdata:/var/lib/postgresql
+      - ./docker/app-db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${VANGUARD_APP_DB_USER:-vanguard_app} -d vanguard_app",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   api:
     build:
       context: .
@@ -20,6 +41,9 @@ services:
       - "127.0.0.1:${VANGUARD_UI_PORT:-8000}:8000"
     env_file:
       - .env
+    depends_on:
+      app-db:
+        condition: service_healthy
     environment:
       # 第1段推論モデル（ranking blend 込）のパス。volumes で ./artifacts を /app/artifacts にマウント済み
       - VANGUARD_MODELS_DIR=/app/artifacts/models
@@ -35,6 +59,7 @@ services:
       # PRO 本番: リアルタイム ML 優先（operations-guide.md §5.0.0.1）
       - VANGUARD_UI_PREDICTION_MODE=realtime_first
       - VANGUARD_DEV_UI_ENABLED=${VANGUARD_DEV_UI_ENABLED:-0}
+      - VANGUARD_APP_DATABASE_URL=postgresql://${VANGUARD_APP_DB_USER:-vanguard_app}:${VANGUARD_APP_DB_PASSWORD}@app-db:5432/vanguard_app
       # structlog / uvicorn のログ行時刻を JST に揃える（Vector の ./logs/*.log は message のみ出力）
       - TZ=Asia/Tokyo
     volumes:
@@ -49,10 +74,17 @@ services:
       dockerfile: Dockerfile
     ports:
       - "127.0.0.1:3000:3000"
+    env_file:
+      - .env
     environment:
       - INTERNAL_API_BASE=http://api:8000/api
       - NEXT_PUBLIC_API_URL=https://keiba-lab.com/api
       - VANGUARD_DEV_UI_ENABLED=${VANGUARD_DEV_UI_ENABLED:-0}
+      - VANGUARD_INTERNAL_AUTH_SECRET=${VANGUARD_INTERNAL_AUTH_SECRET:-}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - AUTH_SECRET=${AUTH_SECRET:-}
+      - AUTH_URL=${AUTH_URL:-https://keiba-lab.com}
       - TZ=Asia/Tokyo
     depends_on:
       - api
@@ -68,3 +100,6 @@ services:
       - TUNNEL_TRANSPORT_PROTOCOL=http2
       - TZ=Asia/Tokyo
     command: tunnel --no-autoupdate --protocol http2 run
+
+volumes:
+  vanguard_app_pgdata:

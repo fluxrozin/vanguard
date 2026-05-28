@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+
+import { SITE_PAGE_TITLE } from "@/lib/site-metadata";
+
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Vanguard - 競馬予測システム",
+  title: SITE_PAGE_TITLE,
   description: "ML と LLM による競馬予測・馬券購入戦略立案システム",
   robots: {
     index: false,

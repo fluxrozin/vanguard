@@ -119,6 +119,106 @@ class AnalysisSettings(BaseSettings):
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
 
 
+class AppDatabaseSettings(BaseSettings):
+    """vanguard_app PostgreSQL 接続設定 (JVStable DB_* とは別).
+
+    Attributes:
+        database_url: ``VANGUARD_APP_DATABASE_URL`` — compose 内 ``app-db:5432`` 等.
+    """
+
+    database_url: str = Field(default="", alias="VANGUARD_APP_DATABASE_URL")
+
+    model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
+
+    @property
+    def is_configured(self) -> bool:
+        """接続 URL が設定されているか."""
+        return bool(self.database_url.strip())
+
+    @property
+    def host(self) -> str:
+        """DB ホスト名."""
+        if not self.is_configured:
+            return ""
+        return str(_parse_database_url(self.database_url)["DB_HOST"])
+
+    @property
+    def port(self) -> int:
+        """DB ポート番号."""
+        if not self.is_configured:
+            return 5432
+        return int(_parse_database_url(self.database_url)["DB_PORT"])
+
+    @property
+    def name(self) -> str:
+        """DB 名."""
+        if not self.is_configured:
+            return ""
+        return str(_parse_database_url(self.database_url)["DB_NAME"])
+
+    @property
+    def user(self) -> str:
+        """DB ユーザー名."""
+        if not self.is_configured:
+            return ""
+        return str(_parse_database_url(self.database_url)["DB_USER"])
+
+    @property
+    def password(self) -> str:
+        """DB パスワード."""
+        if not self.is_configured:
+            return ""
+        return str(_parse_database_url(self.database_url)["DB_PASSWORD"])
+
+    @property
+    def dsn(self) -> str:
+        """libpq 形式の接続文字列を返す."""
+        if not self.is_configured:
+            return ""
+        p = _parse_database_url(self.database_url)
+        return (
+            f"host={p['DB_HOST']} port={p['DB_PORT']} dbname={p['DB_NAME']} "
+            f"user={p['DB_USER']} password={p['DB_PASSWORD']}"
+        )
+
+
+class UserBudgetDefaults(BaseSettings):
+    """pending ユーザー作成時・bootstrap admin の既定予算."""
+
+    kelly_bankroll_jpy: int = Field(default=857_000, alias="VANGUARD_USER_BUDGET_DEFAULT_KELLY_BANKROLL_JPY")
+    max_bet_per_race_jpy: int = Field(default=5_000, alias="VANGUARD_USER_BUDGET_DEFAULT_MAX_BET_PER_RACE_JPY")
+    max_bet_per_day_jpy: int = Field(default=180_000, alias="VANGUARD_USER_BUDGET_DEFAULT_MAX_BET_PER_DAY_JPY")
+
+    model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
+
+
+class AppAuthSettings(BaseSettings):
+    """マルチユーザー認証・内部 API 設定."""
+
+    internal_auth_secret: str = Field(default="", alias="VANGUARD_INTERNAL_AUTH_SECRET")
+    auth_bypass: bool = Field(default=False, alias="VANGUARD_AUTH_BYPASS")
+    bootstrap_admin_email: str = Field(default="", alias="VANGUARD_BOOTSTRAP_ADMIN_EMAIL")
+
+    model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
+
+    @property
+    def auth_bypass_enabled(self) -> bool:
+        """開発用 auth bypass が有効か (``VANGUARD_AUTH_BYPASS=1``)."""
+        return self.auth_bypass
+
+
+class AutoPredictSettings(BaseSettings):
+    """PRO 自動予測スケジューラ設定 (Phase 4 以降で利用)."""
+
+    enabled: bool = Field(default=True, alias="VANGUARD_AUTO_PREDICT_ENABLED")
+    poll_seconds: int = Field(default=300, alias="VANGUARD_AUTO_PREDICT_POLL_SECONDS")
+    minutes_before: int = Field(default=30, alias="VANGUARD_AUTO_PREDICT_MINUTES_BEFORE")
+    minutes_retry_until: int = Field(default=5, alias="VANGUARD_AUTO_PREDICT_MINUTES_RETRY_UNTIL")
+    t6_coverage_ratio: float = Field(default=0.8, alias="VANGUARD_AUTO_PREDICT_T6_COVERAGE_RATIO")
+
+    model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
+
+
 class ApiSettings(BaseSettings):
     """API サーバー周辺設定.
 
@@ -192,7 +292,14 @@ class ApiSettings(BaseSettings):
 
 if TYPE_CHECKING:
     settings_db = DatabaseSettings(DB_HOST="", DB_NAME="", DB_USER="", DB_PASSWORD="")
+    settings_app_db = AppDatabaseSettings()
+    settings_app_auth = AppAuthSettings()
+    settings_user_budget_defaults = UserBudgetDefaults()
 else:
     settings_db = DatabaseSettings()
+    settings_app_db = AppDatabaseSettings()
+    settings_app_auth = AppAuthSettings()
+    settings_user_budget_defaults = UserBudgetDefaults()
 settings_analysis = AnalysisSettings()
 settings_api = ApiSettings()
+settings_auto_predict = AutoPredictSettings()

@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { DevInternalMetricsPanel } from "@/components/v2/dev-internal-metrics-panel";
+import { V2UserProfileSettings } from "@/components/v2/v2-user-profile-settings";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -352,11 +353,12 @@ export function V2PortfolioSettings({
     return (
       <div className="mx-auto max-w-2xl min-w-0 space-y-6 px-4 md:px-0">
         <h1 className="text-2xl font-bold tracking-tight">設定（閲覧のみ）</h1>
+        <V2UserProfileSettings readOnly />
         <Card variant="edge">
           <CardHeader>
-            <CardTitle className="text-base">有効予算</CardTitle>
+            <CardTitle className="text-base">資金</CardTitle>
             <CardDescription>
-              GET /api/portfolio/budget のスナップショット。mutation は不可。
+              本格運用の購入上限と総資金。閲覧のみで変更はできない。
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
@@ -399,8 +401,16 @@ export function V2PortfolioSettings({
     <div className="mx-auto max-w-2xl min-w-0 space-y-6 px-4 md:px-0">
       <h1 className="text-2xl font-bold tracking-tight">設定</h1>
 
+      <V2UserProfileSettings />
+
       <Card variant="edge">
-        <CardContent className="space-y-4 pt-6">
+        <CardHeader>
+          <CardTitle className="text-base">資金</CardTitle>
+          <CardDescription>
+            本格運用の購入上限と総資金。変更はプレビュー後に確定する。
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
           {budgetLoading && (
             <p className="text-muted-foreground text-sm">設定を読み込み中…</p>
           )}

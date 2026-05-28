@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
 import { DevNav } from "@/components/v2/dev-nav";
+import { V2HeaderModeBadge } from "@/components/v2/v2-header-mode-badge";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
@@ -34,15 +35,15 @@ export function DevLayoutShell({
         >
           <div className="mx-auto w-full max-w-screen-xl space-y-2 px-4 py-3 md:px-8 md:py-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Link
-                href="/dev/pro"
-                className="text-lg font-bold tracking-tight transition-opacity hover:opacity-80"
-              >
-                Vanguard
-                <span className="ml-2 text-xs font-medium opacity-90">
-                  DEVモード（開発者モード）
-                </span>
-              </Link>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href="/dev/pro"
+                  className="text-lg font-bold tracking-tight transition-opacity hover:opacity-80"
+                >
+                  Vanguard
+                </Link>
+                <V2HeaderModeBadge mode="dev" />
+              </div>
             </div>
             <Suspense fallback={<DevNav />}>
               <DevNav />

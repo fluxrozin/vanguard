@@ -1,9 +1,23 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+import { auth } from "@/auth";
 import { isDevUiEnabled, isMobileUserAgent } from "@/lib/dev-ui-config";
 
-export function middleware(request: NextRequest): NextResponse {
+function redirectToLogin(request: NextRequest): NextResponse {
+  const loginUrl = new URL("/login", request.url);
+  loginUrl.searchParams.set("callbackUrl", request.nextUrl.pathname);
+  return NextResponse.redirect(loginUrl);
+}
+
+function forbidden(message: string): NextResponse {
+  return new NextResponse(message, {
+    status: 403,
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  });
+}
+
+async function handleDevRoute(request: NextRequest): Promise<NextResponse> {
   if (!isDevUiEnabled()) {
     return new NextResponse(null, { status: 404 });
   }
@@ -11,15 +25,135 @@ export function middleware(request: NextRequest): NextResponse {
   const userAgent = request.headers.get("user-agent");
   const mobileClientHint = request.headers.get("sec-ch-ua-mobile");
   if (isMobileUserAgent(userAgent) || mobileClientHint === "?1") {
-    return new NextResponse("Dev UI はモバイル端末では利用できない。", {
-      status: 403,
-      headers: { "Content-Type": "text/plain; charset=utf-8" },
-    });
+    return forbidden("Dev UI はモバイル端末では利用できない。");
+  }
+
+  const session = await auth();
+  if (!session?.user) {
+    return redirectToLogin(request);
+  }
+  if (session.user.role !== "admin") {
+    return forbidden("Dev UI は admin のみ利用できる。");
+  }
+
+  return NextResponse.next();
+}
+
+async function handleProtectedRoute(
+  request: NextRequest,
+): Promise<NextResponse> {
+  const session = await auth();
+  if (!session?.user) {
+    return redirectToLogin(request);
+  }
+
+  const { status, role } = session.user;
+  const path = request.nextUrl.pathname;
+
+  if (status === "disabled") {
+    return forbidden("アカウントは無効化されている。");
+  }
+
+  const pendingAllowed =
+    path.startsWith("/pending") ||
+    path === "/api/me" ||
+    path.startsWith("/api/me/");
+  if (status === "pending" && !pendingAllowed) {
+    return NextResponse.redirect(new URL("/pending", request.url));
+  }
+
+  if (
+    (path.startsWith("/monitoring") || path.startsWith("/legacy/monitoring")) &&
+    (status !== "active" || role !== "admin")
+  ) {
+    return forbidden("monitoring は admin のみ利用できる。");
+  }
+
+  if (
+    path.startsWith("/pro/admin") &&
+    (status !== "active" || role !== "admin")
+  ) {
+    return forbidden("管理者ページは admin のみ利用できる。");
+  }
+
+  return NextResponse.next();
+}
+
+async function handleLoginRoute(request: NextRequest): Promise<NextResponse> {
+  const session = await auth();
+  if (!session?.user) {
+    return NextResponse.next();
+  }
+
+  const { status } = session.user;
+  if (status === "pending") {
+    return NextResponse.redirect(new URL("/pending", request.url));
+  }
+  if (status === "disabled") {
+    return forbidden("アカウントは無効化されている。");
+  }
+
+  const callbackUrl = request.nextUrl.searchParams.get("callbackUrl");
+  if (callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//")) {
+    return NextResponse.redirect(new URL(callbackUrl, request.url));
+  }
+  return NextResponse.redirect(new URL("/pro", request.url));
+}
+
+export async function middleware(request: NextRequest): Promise<NextResponse> {
+  const path = request.nextUrl.pathname;
+
+  if (path.startsWith("/dev")) {
+    return handleDevRoute(request);
+  }
+
+  const authEnabled = Boolean(
+    process.env.VANGUARD_INTERNAL_AUTH_SECRET?.trim(),
+  );
+  if (!authEnabled) {
+    return NextResponse.next();
+  }
+
+  if (
+    path.startsWith("/auth") ||
+    path.startsWith("/pending") ||
+    path.startsWith("/api/auth")
+  ) {
+    return NextResponse.next();
+  }
+
+  if (path.startsWith("/login")) {
+    return handleLoginRoute(request);
+  }
+
+  const protectedPrefixes = [
+    "/pro",
+    "/play",
+    "/monitoring",
+    "/legacy/monitoring",
+  ];
+  const isProtectedPage = protectedPrefixes.some((prefix) =>
+    path.startsWith(prefix),
+  );
+  const isApiProxy = path.startsWith("/api/") && !path.startsWith("/api/auth");
+
+  if (isProtectedPage || isApiProxy) {
+    return handleProtectedRoute(request);
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: "/dev/:path*",
+  matcher: [
+    "/dev/:path*",
+    "/pro/:path*",
+    "/play/:path*",
+    "/monitoring",
+    "/legacy/monitoring/:path*",
+    "/api/:path*",
+    "/login",
+    "/pending",
+    "/auth/:path*",
+  ],
 };

@@ -16,6 +16,8 @@ COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 COPY configs/ configs/
+COPY alembic_app/ alembic_app/
+COPY alembic_app.ini ./
 COPY src/ src/
 
 RUN uv sync --frozen --no-dev

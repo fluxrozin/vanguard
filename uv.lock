@@ -2322,6 +2322,7 @@ name = "vanguard"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "alembic", marker = "sys_platform == 'linux'" },
     { name = "catboost", marker = "sys_platform == 'linux'" },
     { name = "fastapi", marker = "sys_platform == 'linux'" },
     { name = "icecream", marker = "sys_platform == 'linux'" },
@@ -2338,6 +2339,7 @@ dependencies = [
     { name = "python-dotenv", marker = "sys_platform == 'linux'" },
     { name = "scikit-learn", marker = "sys_platform == 'linux'" },
     { name = "scipy", marker = "sys_platform == 'linux'" },
+    { name = "sqlalchemy", marker = "sys_platform == 'linux'" },
     { name = "structlog", marker = "sys_platform == 'linux'" },
     { name = "torch", marker = "sys_platform == 'linux'" },
     { name = "torchvision", marker = "sys_platform == 'linux'" },
@@ -2379,6 +2381,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "alembic", specifier = ">=1.18.4" },
     { name = "catboost", specifier = ">=1.2.8" },
     { name = "fastapi", specifier = ">=0.131.0" },
     { name = "icecream", specifier = ">=2.1.10" },
@@ -2395,6 +2398,7 @@ requires-dist = [
     { name = "python-dotenv", specifier = ">=1.2.1" },
     { name = "scikit-learn", specifier = ">=1.8.0" },
     { name = "scipy", specifier = ">=1.17.0" },
+    { name = "sqlalchemy", specifier = ">=2.0.50" },
     { name = "structlog", specifier = ">=25.5.0" },
     { name = "torch", specifier = ">=2.11.0", index = "https://download.pytorch.org/whl/cu130" },
     { name = "torchvision", specifier = ">=0.26.0", index = "https://download.pytorch.org/whl/cu130" },

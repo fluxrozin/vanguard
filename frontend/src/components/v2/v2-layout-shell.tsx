@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { Suspense, useRef } from "react";
 import { V2NavWithRaceContext } from "@/components/v2/v2-nav-with-race-context";
 import { V2Nav } from "@/components/v2/v2-nav";
+import { LogoutLink } from "@/components/auth/logout-link";
+import { V2HeaderModeBadge } from "@/components/v2/v2-header-mode-badge";
 import { V2PlayBalanceBar } from "@/components/v2/v2-play-balance-bar";
 import { V2SiteFooter } from "@/components/v2/v2-site-footer";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -39,8 +41,14 @@ function V2PlayBalanceBarSlot() {
 
 function V2LayoutShellInner({
   children,
+  showLogout = false,
+  showAdminLink = false,
+  showDevLink = false,
 }: Readonly<{
   children: React.ReactNode;
+  showLogout?: boolean;
+  showAdminLink?: boolean;
+  showDevLink?: boolean;
 }>) {
   const pathname = usePathname();
   const vessel = detectVesselFromPathname(pathname);
@@ -64,17 +72,16 @@ function V2LayoutShellInner({
         >
           <div className="mx-auto w-full max-w-screen-xl space-y-2 px-4 py-3 md:px-8 md:py-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Link
-                href={isPlay ? V2_PLAY_HOME_PATH : "/pro"}
-                className="text-lg font-bold tracking-tight transition-opacity hover:opacity-80"
-              >
-                Vanguard
-                {isPlay ? (
-                  <span className="ml-2 text-xs font-medium opacity-80">
-                    遊びモード
-                  </span>
-                ) : null}
-              </Link>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href={isPlay ? V2_PLAY_HOME_PATH : "/pro"}
+                  className="text-lg font-bold tracking-tight transition-opacity hover:opacity-80"
+                >
+                  Vanguard
+                </Link>
+                <V2HeaderModeBadge mode={vessel} />
+              </div>
+              {showLogout ? <LogoutLink inPlay={isPlay} /> : null}
             </div>
             <Suspense fallback={<V2Nav vessel={vessel} />}>
               <V2NavWithRaceContext vessel={vessel} />
@@ -90,7 +97,11 @@ function V2LayoutShellInner({
         >
           {children}
         </main>
-        <V2SiteFooter vessel={vessel} />
+        <V2SiteFooter
+          vessel={vessel}
+          showAdminLink={showAdminLink}
+          showDevLink={showDevLink}
+        />
       </div>
     </TooltipProvider>
   );
@@ -104,8 +115,14 @@ function V2LayoutShellInner({
  */
 export function V2LayoutShell({
   children,
+  showLogout = false,
+  showAdminLink = false,
+  showDevLink = false,
 }: Readonly<{
   children: React.ReactNode;
+  showLogout?: boolean;
+  showAdminLink?: boolean;
+  showDevLink?: boolean;
 }>) {
   const pathname = usePathname();
   const isPlay = detectVesselFromPathname(pathname) === "play";
@@ -113,10 +130,24 @@ export function V2LayoutShell({
   if (isPlay) {
     return (
       <V2PlaySessionProvider>
-        <V2LayoutShellInner>{children}</V2LayoutShellInner>
+        <V2LayoutShellInner
+          showLogout={showLogout}
+          showAdminLink={showAdminLink}
+          showDevLink={showDevLink}
+        >
+          {children}
+        </V2LayoutShellInner>
       </V2PlaySessionProvider>
     );
   }
 
-  return <V2LayoutShellInner>{children}</V2LayoutShellInner>;
+  return (
+    <V2LayoutShellInner
+      showLogout={showLogout}
+      showAdminLink={showAdminLink}
+      showDevLink={showDevLink}
+    >
+      {children}
+    </V2LayoutShellInner>
+  );
 }
