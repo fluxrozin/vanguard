@@ -88,10 +88,11 @@ export function V2PlayPurchaseActions({
           確定後の残額目安 {formatYen(Math.max(0, remainingJpy - totalStake))}
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex w-full gap-2">
         <Button
           type="button"
           variant="play"
+          className="min-w-0 flex-1"
           onClick={() => void handlePurchase()}
           disabled={submitting != null || totalStake <= 0}
         >
@@ -102,6 +103,7 @@ export function V2PlayPurchaseActions({
         <Button
           type="button"
           variant="outline"
+          className="min-w-0 flex-1"
           onClick={() => void handlePass()}
           disabled={submitting != null}
         >

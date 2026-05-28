@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 
 import {
@@ -12,6 +13,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   formatPredictionTimelineChip,
   formatPredictionTimelineMeta,
@@ -73,6 +79,87 @@ function TimelineActionLink({
     >
       {children}
     </button>
+  );
+}
+
+function PredictionTimelineDropdown({
+  items,
+  selectedRow,
+  effectiveSelection,
+  disabled,
+  onSelectVersion,
+}: {
+  items: PredictionSnapshotListItem[];
+  selectedRow: PredictionSnapshotListItem | null;
+  effectiveSelection: string | null;
+  disabled: boolean;
+  onSelectVersion: (predictionVersion: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          id="prediction-timeline-select"
+          disabled={disabled}
+          aria-label="予測履歴"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          className={cn(
+            "border-border bg-background relative flex w-full rounded-md border px-3 py-2 pr-10 text-left",
+            disabled && "cursor-not-allowed opacity-60",
+          )}
+        >
+          {selectedRow ? <TimelineOptionLines row={selectedRow} /> : null}
+          <ChevronDown
+            className={cn(
+              "text-muted-foreground pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 transition-transform",
+              open && "rotate-180",
+            )}
+            aria-hidden
+          />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        className="w-[var(--radix-popover-trigger-width)] p-0"
+      >
+        <ul
+          role="listbox"
+          aria-label="予測履歴"
+          className="divide-border max-h-64 divide-y overflow-y-auto"
+        >
+          {items.map((row) => {
+            const isSelected = row.prediction_version === effectiveSelection;
+            return (
+              <li key={row.prediction_version} role="presentation">
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  disabled={disabled}
+                  className={cn(
+                    "hover:bg-muted/60 w-full px-3 py-2 text-left transition-colors",
+                    row.is_adopted && VG_STATE_ROW.success,
+                    isSelected &&
+                      "bg-primary/5 ring-primary/30 ring-1 ring-inset",
+                    disabled && "cursor-not-allowed opacity-60",
+                  )}
+                  onClick={() => {
+                    onSelectVersion(row.prediction_version);
+                    setOpen(false);
+                  }}
+                >
+                  <TimelineOptionLines row={row} />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -146,13 +233,20 @@ export function PredictionTimelinePanel({
     setDeleteAllOpen(false);
   };
 
+  const orphanedSelection =
+    selectedVersion != null &&
+    !items.some((row) => row.prediction_version === selectedVersion);
+
   return (
     <div className="space-y-2 px-4 md:px-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-muted-foreground text-xs font-medium">
+        <label
+          htmlFor="prediction-timeline-select"
+          className="text-muted-foreground text-xs font-medium"
+        >
           予測履歴
           {items.length > 0 ? `（${items.length} 件）` : ""}
-        </p>
+        </label>
         <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
           {canAdoptSelected && selectedRow && onAdopt && (
             <TimelineActionLink
@@ -184,64 +278,13 @@ export function PredictionTimelinePanel({
       </div>
 
       {items.length > 1 ? (
-        <>
-          <div
-            className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:hidden"
-            role="listbox"
-            aria-label="予測履歴"
-          >
-            {items.map((row) => {
-              const isSelected = row.prediction_version === effectiveSelection;
-              return (
-                <button
-                  key={row.prediction_version}
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  disabled={actionsDisabled}
-                  onClick={() => handleSelect(row.prediction_version)}
-                  className={cn(
-                    "border-border shrink-0 rounded-md border px-3 py-2 text-left transition-colors",
-                    row.is_adopted && VG_STATE_ROW.success,
-                    isSelected && "ring-primary/30 bg-primary/5 ring-1",
-                    actionsDisabled && "cursor-not-allowed opacity-60",
-                  )}
-                >
-                  <TimelineOptionLines row={row} className="min-w-[10rem]" />
-                </button>
-              );
-            })}
-          </div>
-          <ul
-            className="border-border hidden space-y-0 divide-y rounded-lg border md:block"
-            role="listbox"
-            aria-label="予測履歴"
-          >
-            {items.map((row) => {
-              const isSelected = row.prediction_version === effectiveSelection;
-              return (
-                <li key={row.prediction_version}>
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={isSelected}
-                    disabled={actionsDisabled}
-                    onClick={() => handleSelect(row.prediction_version)}
-                    className={cn(
-                      "hover:bg-muted/60 w-full px-3 py-2 text-left transition-colors first:rounded-t-lg last:rounded-b-lg",
-                      row.is_adopted && VG_STATE_ROW.success,
-                      isSelected &&
-                        "bg-primary/5 ring-primary/30 ring-1 ring-inset",
-                      actionsDisabled && "cursor-not-allowed opacity-60",
-                    )}
-                  >
-                    <TimelineOptionLines row={row} />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </>
+        <PredictionTimelineDropdown
+          items={items}
+          selectedRow={selectedRow}
+          effectiveSelection={effectiveSelection}
+          disabled={actionsDisabled}
+          onSelectVersion={handleSelect}
+        />
       ) : selectedRow ? (
         <div className="border-border bg-background rounded-md border px-3 py-2">
           <TimelineOptionLines row={selectedRow} />
@@ -251,14 +294,13 @@ export function PredictionTimelinePanel({
       {deleteError && <p className="text-destructive text-xs">{deleteError}</p>}
       {adoptError && <p className="text-destructive text-xs">{adoptError}</p>}
 
-      {selectedVersion != null &&
-        !items.some((row) => row.prediction_version === selectedVersion) && (
-          <div className="rounded-md border border-amber-300 bg-amber-50/80 px-3 py-2 text-left">
-            <p className="text-xs font-medium text-amber-900">
-              選択中の履歴は一覧にない（表示のみ）
-            </p>
-          </div>
-        )}
+      {orphanedSelection && (
+        <div className="rounded-md border border-amber-300 bg-amber-50/80 px-3 py-2 text-left">
+          <p className="text-xs font-medium text-amber-900">
+            選択中の履歴は一覧にない（表示のみ）
+          </p>
+        </div>
+      )}
 
       <AlertDialog
         open={deleteSelectedOpen}

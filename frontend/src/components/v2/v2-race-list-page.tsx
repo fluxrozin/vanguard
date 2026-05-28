@@ -6,7 +6,6 @@ import { useSearchParams } from "next/navigation";
 import { DateSelector } from "@/components/date-selector";
 import { V2RaceList } from "@/components/v2/v2-race-list";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import {
   fetchRaceDates,
   fetchRaceOperationalStatus,
@@ -169,48 +168,46 @@ function V2RaceListPageContent({
   }, [dateStr, sessionMode, playSessionId]);
 
   return (
-    <TooltipProvider>
-      <div className="space-y-6">
-        <div className="flex flex-col gap-4 px-4 sm:flex-row sm:items-start sm:justify-between md:px-0">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-            {description && (
-              <p className="text-muted-foreground text-sm">{description}</p>
-            )}
-          </div>
-          <DateSelector
-            date={date}
-            onDateChange={setDate}
-            availableDates={availableDates}
-          />
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 px-4 sm:flex-row sm:items-start sm:justify-between md:px-0">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+          {description && (
+            <p className="text-muted-foreground text-sm">{description}</p>
+          )}
         </div>
-
-        {loading && (
-          <div className="divide-y md:overflow-hidden md:rounded-lg md:border">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-20 w-full rounded-none" />
-            ))}
-          </div>
-        )}
-
-        {error && (
-          <div className="border-destructive/50 bg-destructive/10 text-destructive w-full border-y px-4 py-4 text-sm md:rounded-lg md:border md:px-6">
-            {error}
-          </div>
-        )}
-
-        {!loading && !error && (
-          <V2RaceList
-            races={races}
-            date={dateStr}
-            selectedCourseCd={activeCourseCd}
-            onCourseChange={setSelectedCourseCd}
-            buildRaceHref={buildRaceHref}
-            operationalStatusByRaceId={operationalStatusByRaceId}
-          />
-        )}
+        <DateSelector
+          date={date}
+          onDateChange={setDate}
+          availableDates={availableDates}
+        />
       </div>
-    </TooltipProvider>
+
+      {loading && (
+        <div className="divide-y md:overflow-hidden md:rounded-lg md:border">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-20 w-full rounded-none" />
+          ))}
+        </div>
+      )}
+
+      {error && (
+        <div className="border-destructive/50 bg-destructive/10 text-destructive w-full border-y px-4 py-4 text-sm md:rounded-lg md:border md:px-6">
+          {error}
+        </div>
+      )}
+
+      {!loading && !error && (
+        <V2RaceList
+          races={races}
+          date={dateStr}
+          selectedCourseCd={activeCourseCd}
+          onCourseChange={setSelectedCourseCd}
+          buildRaceHref={buildRaceHref}
+          operationalStatusByRaceId={operationalStatusByRaceId}
+        />
+      )}
+    </div>
   );
 }
 

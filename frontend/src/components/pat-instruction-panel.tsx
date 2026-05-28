@@ -2,14 +2,26 @@
 
 import { Badge } from "@/components/ui/badge";
 import { getBetTypeLabel } from "@/lib/bet-types";
-import {
-  formatPatPanelRaceHeading,
-  formatRaceDisplayName,
-  formatYen,
-} from "@/lib/format-utils";
+import { formatYen } from "@/lib/format-utils";
 import { buildPatInstructionLines } from "@/lib/pat-instruction-lines";
 import type { LatestPredictionResponse, RaceDetail } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+function resolvePatSectionHeading(
+  isReference: boolean,
+  race: RaceDetail | null | undefined,
+): { title: string; subtitle: string | null } {
+  if (race != null) {
+    return {
+      title: isReference ? "参考候補" : "推奨馬券",
+      subtitle: isReference ? "購入非推奨" : null,
+    };
+  }
+  return {
+    title: isReference ? "PAT買い方（参考・購入非推奨）" : "PAT買い方指示",
+    subtitle: null,
+  };
+}
 
 export function PatInstructionPanel({
   tickets,
@@ -26,51 +38,17 @@ export function PatInstructionPanel({
     (sum, t) => sum + t.recommended_bet_unit,
     0,
   );
-  const headingDesktop =
-    race != null
-      ? formatPatPanelRaceHeading(race)
-      : isReference
-        ? "PAT買い方（参考・購入非推奨）"
-        : "PAT買い方指示";
-  const headingDesktopSub =
-    race != null && isReference ? "購入非推奨（参考表示）" : null;
-  const headingMobile =
-    race != null
-      ? formatPatPanelRaceHeading(race)
-      : isReference
-        ? "PAT買い方（参考）"
-        : "PAT買い方指示";
+  const { title, subtitle } = resolvePatSectionHeading(isReference, race);
 
   return (
     <div className="space-y-2">
-      {race != null ? (
-        <>
-          <p className="text-foreground mb-1 hidden text-sm leading-snug font-semibold sm:block">
-            {formatRaceDisplayName(race)}
-          </p>
-          <p className="text-foreground mb-1 hidden text-xs leading-snug font-semibold sm:block">
-            {headingDesktop}
-          </p>
-          {headingDesktopSub ? (
-            <p className="text-muted-foreground mb-2 hidden text-[10px] font-medium sm:block">
-              {headingDesktopSub}
-            </p>
-          ) : null}
-        </>
-      ) : (
-        <p className="text-muted-foreground mb-2 hidden text-xs font-semibold tracking-wide uppercase sm:block">
-          {headingDesktop}
-        </p>
-      )}
-      <div className="mb-2 space-y-1 sm:hidden">
-        {race != null ? (
-          <p className="text-foreground text-base leading-snug font-semibold">
-            {formatRaceDisplayName(race)}
+      <div className="mb-2 space-y-0.5">
+        <p className="text-muted-foreground text-xs font-medium">{title}</p>
+        {subtitle ? (
+          <p className="text-muted-foreground text-[10px] font-medium">
+            {subtitle}
           </p>
         ) : null}
-        <p className="text-foreground text-sm leading-snug font-semibold">
-          {headingMobile}
-        </p>
       </div>
 
       <div

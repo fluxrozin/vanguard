@@ -10,7 +10,6 @@ import { Badge } from "@/components/ui/badge";
 import { PatInstructionPanel } from "@/components/pat-instruction-panel";
 import { V2PlayPurchaseActions } from "@/components/v2/v2-play-purchase-panel";
 import { ReasonLabelBadge } from "@/components/v2/reason-label-badge";
-import { PredictionSourceAudit } from "@/components/v2/prediction-source-audit";
 import { resolveNoBetReasonLabel } from "@/constants/no-bet-labels";
 import { getBetTypeLabel } from "@/lib/bet-types";
 import {
@@ -23,7 +22,6 @@ import type { LatestPredictionResponse, RaceDetail } from "@/lib/types";
 interface V2PredictionResultProps {
   prediction: LatestPredictionResponse;
   race?: RaceDetail | null;
-  vessel?: "pro" | "play";
   /** PLAY のみ: 表示中 run が購入待ちのとき購入判断 UI を結果内に出す */
   playPurchase?: {
     playSessionId: string;
@@ -35,7 +33,6 @@ interface V2PredictionResultProps {
 export function V2PredictionResult({
   prediction,
   race = null,
-  vessel = "pro",
   playPurchase,
 }: V2PredictionResultProps) {
   const isBet = prediction.decision === "BET";
@@ -48,8 +45,6 @@ export function V2PredictionResult({
 
   return (
     <div className="space-y-4">
-      <PredictionSourceAudit prediction={prediction} vessel={vessel} />
-
       {!isBet && (
         <div className="space-y-2">
           <p className="text-muted-foreground text-xs font-medium">

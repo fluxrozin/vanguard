@@ -915,18 +915,18 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定）。
 
 **対象ブロック**:
 
-| ブロック         | 内容                                                                                                                          |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| **レースヘッダ** | `V2RaceStickyHeader` — 2 行 sticky（開催メタ + R バッジ/レース名/前後レース）。PLAY 残額は **サイトヘッダ帯**（§9.2.1a）      |
-| **出馬表**       | `RaceCardTable` — §9.10.2 / §9.10.3（**予想**列含む）                                                                         |
-| **予測パネル**   | 予測履歴（`PredictionTimelinePanel`）→ 結果（`V2PredictionResult`）→ 実行 UI（§9.4.5.1 `ProRaceTacticField` / §9.4.6 買い方） |
+| ブロック         | 内容                                                                                                                                               |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **レースヘッダ** | `V2RaceStickyHeader` — 2 行 sticky（開催メタ + R バッジ/レース名/前後レース）。PLAY 残額は **サイトヘッダ帯**（§9.2.1a）                           |
+| **出馬表**       | `RaceCardTable` — §9.10.2 / §9.10.3（**予想**列含む）                                                                                              |
+| **予測パネル**   | ステータス（`PredictionSourceAudit`）→ 予測履歴（`PredictionTimelinePanel`）→ 結果詳細（`V2PredictionResult` / PAT）→ 実行 UI（§9.4.5.1 / §9.4.6） |
 
 §9.3 の Operator UX 規律（内部数値非表示・理由ラベル必須）は**不変更**。
 
 ##### モバイル（`< lg` / 1024px 未満）
 
 - **縦積み + 縦スクロール**を正とする。
-- 表示順（上 → 下）: レースヘッダ → **出馬表** → **予測パネル**（予測履歴 → 予測結果 → 予測実行 UI）。§9.10
+- 表示順（上 → 下）: レースヘッダ → **出馬表** → **予測パネル**（ステータス → 予測履歴 → 予測結果詳細 → 予測実行 UI）。§9.10
 - タブや画面切替で出馬表と予測を**排他表示しない**（同一ページ内でスクロールして両方に到達できること）。
 - 出馬表は横スクロール可能なテーブルでよい（§9.8.2 タッチ操作優先）。
 
@@ -934,7 +934,7 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定）。
 
 - **ダッシュボード型 2 カラム**を正とする（画面幅を活かした横並び）。
 - レースヘッダは **全幅**（2 カラムの上）。
-- 本文: **左カラム = 出馬表**、**右カラム = 予測パネル**（予測履歴 → 結果 → 実行 UI）。§9.10
+- 本文: **左カラム = 出馬表**、**右カラム = 予測パネル**（ステータス → 予測履歴 → 結果詳細 → 実行 UI）。§9.10
 - 左右は **同一画面内で同時表示**する。モバイル用のタブ切替にフォールバックしない。
 - 左カラム（出馬表）は必要に応じ `overflow-y: auto` と最大高（例: `calc(100vh - ヘッダ)`）で**独立スクロール**可能とする。
 - 右カラム（予測パネル）は `lg:sticky lg:top-*` による**追従表示**を許容する（実装詳細は follow-up PR で調整可）。
@@ -949,8 +949,9 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定）。
 ├─────────────────────┤            ├─────────────────┬────────────────┤
 │ 出馬表               │            │ 出馬表           │ 予測パネル      │
 │ （縦に続く）         │            │ （左・scroll可） │ （右・sticky可）│
-├─────────────────────┤            │                 │ ・予測履歴      │
-│ 予測パネル           │            │                 │ ・予測結果      │
+├─────────────────────┤            │                 │ ・ステータス    │
+│ 予測パネル           │            │                 │ ・予測履歴      │
+│ ・ステータス         │            │                 │ ・予測結果      │
 │ ・予測履歴           │            │                 │ ・予測実行 UI   │
 │ ・予測結果           │            └─────────────────┴────────────────┘
 │ ・予測実行 UI        │
@@ -959,7 +960,7 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定）。
 
 ##### 実装メモ
 
-- 予測パネル内の配置順: **予測履歴 → 予測結果（PAT 含む）→ 予測実行 UI → PLAY 購入 / PRO 評価**（§9.10）
+- 予測パネル内の配置順: **ステータス**（`PredictionSourceAudit` — 購入推奨/見送り・予測種別）→ **予測履歴** → **予測結果詳細**（見送り理由・PAT 含む `V2PredictionResult`）→ **予測実行 UI** → PLAY 購入 / PRO 評価（§9.10）
 - Stage 2 並走実装の正本レイアウトコンポーネント: `frontend/src/components/v2/v2-race-detail-layout.tsx`
 - 1 レース sticky ヘッダ: `V2RaceStickyHeader`。前後レースボタンは **モバイル（`< md`）では矢印非表示・レース番号のみ**、`md+` で矢印 + 番号
 
@@ -1088,7 +1089,7 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定 — [evidenc
 | `RaceCardTable`            | **edge-to-edge** + 列: **枠** / **馬番** / 馬名+性齢/騎手/斤量 2 段 / **予想**（§9.10.3 正本、§9.10.2 フォールバック）/ オッズ / 馬体重 / 着順。一覧 R バッジは `md` サイズ（`RaceNumberBadge`）。1 人気行は枠色セル維持 + 他列 `bg-sky-50`、最低オッズ `text-rose-600 font-semibold` | **P0** ✅ |
 | `V2RaceList`               | レース一覧行 **全体クリック**で出馬表へ（`colSpan` + 内部 `Link`）。運用状態アイコン列含む                                                                                                                                                                                            | **P0** ✅ |
 | `PatInstructionPanel`      | **モバイル時 edge-to-edge + `border-b`**、PC 時 `rounded-lg shadow-sm`。compact 文字は `font-mono tabular-nums`                                                                                                                                                                       | **P0** ✅ |
-| `PredictionTimelinePanel`  | **モバイル時 edge-to-edge** で履歴チップ並べ、PC 時カード内縦リスト。`is_adopted` 行を `success-bg` 強調                                                                                                                                                                              | **P0** ✅ |
+| `PredictionTimelinePanel`  | **カスタムプルダウン**（Popover — 2 件以上時）。**トリガー・メニュー項目とも 2 行固定**（`TimelineOptionLines`）。1 件のみ時は読取専用 2 行。採用 run は 2 行目に **採用** を付与（`formatPredictionTimelineMeta`）                                                                   | **P0** ✅ |
 | `V2Nav` ヘッダ             | ヘッダ帯背景を **vessel 色**（PRO=`bg-blue-900` + `text-white` / **PLAY=`bg-orange-500` + `text-neutral-900`**（黒文字必須・§9.8.8.1））。モバイル時 `sticky top-0`                                                                                                                   | **P0**    |
 | `V2LayoutShell`            | §9.8.8.5 edge-to-edge。**`(legacy)` route group 分離** + モバイル `px-0`、PC `max-w-screen-xl mx-auto px-8`                                                                                                                                                                           | **P0** ✅ |
 | `V2RaceDetailLayout`       | §9.8.6 の 2 カラム配置 + `V2RaceStickyHeader`（大型 R バッジ・グレード badge。**WIN5 バッジは非採用** §9.8.9.6）                                                                                                                                                                      | **P0** ✅ |
@@ -1240,16 +1241,16 @@ Status: **Frozen supplement**（2026-05-26 — legacy `PatInstructionPanel` と 
 
 v3（`/v2/*`）および legacy の**推奨馬券・参考候補**は、場外 PAT 入力用の **compact 表記**で表示する。馬名・枠色・人気等は**出さない**。
 
-| 項目               | 規範                                                                                                                                      |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| 正本コンポーネント | `PatInstructionPanel`（`frontend/src/components/pat-instruction-panel.tsx`）                                                              |
-| 行生成ロジック     | `buildPatInstructionLines`（`frontend/src/lib/pat-instruction-lines.ts`）                                                                 |
-| compact 表記       | `formatPatInstruction().compact` — 例: `3 - 7`、`1 > 3,5`、`1,3,5`                                                                        |
-| 軸馬グルーピング   | ワイド/馬連: 軸流し、馬単: 1着/2着流し、三連: 1-2着固定で3着流し、単勝/複勝: 馬番まとめ                                                   |
-| 禁止               | `formatTicketSelectionCompact`（馬名付き）による 1 点 1 行リストを推奨馬券の主表示に使うこと                                              |
-| 見出し             | レース詳細では `formatPatPanelRaceHeading` + `formatRaceDisplayName`。見送り時の参考候補は amber 枠・「購入非推奨」                       |
-| 合計               | 各行の推奨投資額合計を **合計購入金額（推奨投資の合計）** として表示                                                                      |
-| 禁止               | 「場外 PAT でそのまま入力」等の運用メモをユーザー画面に載せること。`formatTicketSelectionCompact`（馬名付き）を推奨馬券の主表示に使うこと |
+| 項目               | 規範                                                                                                                                                                                                                   |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 正本コンポーネント | `PatInstructionPanel`（`frontend/src/components/pat-instruction-panel.tsx`）                                                                                                                                           |
+| 行生成ロジック     | `buildPatInstructionLines`（`frontend/src/lib/pat-instruction-lines.ts`）                                                                                                                                              |
+| compact 表記       | `formatPatInstruction().compact` — 例: `3 - 7`、`1 > 3,5`、`1,3,5`                                                                                                                                                     |
+| 軸馬グルーピング   | ワイド/馬連: 軸流し、馬単: 1着/2着流し、三連: 1-2着固定で3着流し、単勝/複勝: 馬番まとめ                                                                                                                                |
+| 禁止               | `formatTicketSelectionCompact`（馬名付き）による 1 点 1 行リストを推奨馬券の主表示に使うこと                                                                                                                           |
+| 見出し             | 1 レース画面（`race` あり）: **推奨馬券** / 見送り参考: **参考候補**（補助「購入非推奨」）。`race` なし: **PAT買い方指示** / **PAT買い方（参考・購入非推奨）**。レース名・日付行は sticky ヘッダと重複するため出さない |
+| 合計               | 各行の推奨投資額合計を **合計購入金額（推奨投資の合計）** として表示                                                                                                                                                   |
+| 禁止               | 「場外 PAT でそのまま入力」等の運用メモをユーザー画面に載せること。`formatTicketSelectionCompact`（馬名付き）を推奨馬券の主表示に使うこと                                                                              |
 
 legacy `PredictionResultCard` と v3 `V2PredictionResult` は同一 `PatInstructionPanel` を共有すること。
 
@@ -1257,7 +1258,7 @@ legacy `PredictionResultCard` と v3 `V2PredictionResult` は同一 `PatInstruct
 
 Status: **Frozen supplement**（2026-05-26）。
 
-PRO と PLAY の 1 レース画面（`/v2/pro/race/*`・`/v2/play/race/*`）は **同一の予測履歴 UX** を用いる。legacy `/race/[raceId]` の native `<select>` は v3 では**継承しない**。
+PRO と PLAY の 1 レース画面（`/v2/pro/race/*`・`/v2/play/race/*`）は **同一の予測履歴 UX** を用いる。
 
 | 項目                   | 規範                                                                                                                                                                                                    |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1274,13 +1275,13 @@ PRO と PLAY の 1 レース画面（`/v2/pro/race/*`・`/v2/play/race/*`）は 
 | 削除後 fetch           | `useV2RacePredict` は削除直後に **楽観的に一覧から除去**し、`recentlyDeletedVersionsRef` で削除済み `prediction_version` への GET を抑止する（404 をコンソールに出さない）                              |
 | 404 扱い               | 履歴 **0 件時はパネル自体を非表示**（「予測履歴（0 件）」等の空状態ラベルは出さない）。版指定 404 は UI エラーにしない（正常系）                                                                        |
 | 永続化                 | Docker 再起動後も `./var/predictions/`（PRO）・`./var/play_mode/`（PLAY）から復元                                                                                                                       |
-| モバイル               | 横スクロール可能な履歴チップ（§9.8.2）                                                                                                                                                                  |
-| PC                     | 予測パネル内の縦リスト（同一コンポーネント・`lg:` でレイアウト切替）                                                                                                                                    |
+| モバイル               | **カスタムプルダウン**（Popover — 2 件以上時）。**トリガー・メニュー項目とも 2 行固定**（1 行目: 日時·戦術·購入推奨/見送り / 2 行目: 点数·金額 等）                                                     |
+| PC                     | **カスタムプルダウン**（同一 Popover — モバイル/PC 共通・2 行表示）                                                                                                                                     |
 | ラベル                 | §9.9 — `formatJstTimestamp` + 予測種別（戦術なしは「標準」）+ **購入推奨/見送り**（`prediction-timeline-labels.ts`）。例: `2026-05-26 15:35:19 · 標準 · 見送り`                                         |
 | 点数・金額（履歴行）   | BET 時のみ `tickets` の点数・合計金額。NO_BET 時は **0 点・0 円**（`reference_tickets` は結果パネルの参考表示のみ）。PRO 採用 run は補助行に **採用** を付与                                            |
 | PLAY 追加表示          | 当該 run がセッション確定対象のとき `purchase_status` を **購入待ち / 購入確定 / 見送り確定** と表示                                                                                                    |
 | PRO 評価               | `POST .../prediction/evaluate` は PRO のみ。表示中 run と URL `pv` 一致時のみ実行（legacy 同等）                                                                                                        |
-| 配置順（予測パネル内） | **予測履歴** → 予測結果（`V2PredictionResult` / PAT）→ 予測実行 UI → PLAY 購入パネルまたは PRO 評価                                                                                                     |
+| 配置順（予測パネル内） | **ステータス**（`PredictionSourceAudit`）→ **予測履歴**（`PredictionTimelinePanel`）→ 予測結果詳細（`V2PredictionResult` / PAT）→ 予測実行 UI → PLAY 購入パネルまたは PRO 評価                          |
 
 **vessel 分離（不変）**: PLAY 予測 JSON を PRO 用 `var/predictions/` に二重保存しない。読取 API のみ PRO/PLAY 対称とする。
 
