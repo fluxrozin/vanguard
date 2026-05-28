@@ -21,6 +21,6 @@ class MeResponse(BaseModel):
 
 
 class MePatchRequest(BaseModel):
-    """自分のプロフィール更新（表示名のみ）."""
+    """自分のプロフィール更新(表示名のみ)."""
 
     display_name: str = Field(min_length=1, max_length=200)

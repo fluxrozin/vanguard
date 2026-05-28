@@ -1227,7 +1227,7 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定）。
 | `portfolio_opt_pipeline`                      | **保存データ予測**                                           | 同上。「パイプライン CSV」等の内部名禁止                                                                                                             |
 | `portfolio_opt_fallback`                      | **簡易予測**                                                 | 同上                                                                                                                                                 |
 | `portfolio_opt_limited`                       | **試用予測**                                                 | 同上                                                                                                                                                 |
-| `portfolio_opt_nobet`                       | **見送り(購入候補なし)**                                     | 同上（`PredictionSourceAudit` の予測種別 Badge）。未登録キーは **予測種別を特定できない**                                                            |
+| `portfolio_opt_nobet`                         | **見送り(購入候補なし)**                                     | 同上（`PredictionSourceAudit` の予測種別 Badge）。未登録キーは **予測種別を特定できない**                                                            |
 | `max_drawdown` / `roi_proxy` 等               | **非表示**（数値・略語とも）                                 | 設定プレビュー（§9.4）では **要約文**に翻訳してよい（生の metric 名・PASS/FAIL 禁止）                                                                |
 
 上表は代表例である。**新規 API フィールドを UI に載せる前**に、本節または `format-utils` / 定数ラベルへマッピングを追加すること。
@@ -1244,16 +1244,16 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定）。
 
 **必須**:
 
-| 用途                   | 形式（JST）                                       | 実装参照（Frontend）                                                         |
-| ---------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------- |
-| 日時（一般）           | `yyyy/MM/dd HH:mm`                                | `formatJstTimestamp`                                                         |
-| 日付のみ               | `yyyy/MM/dd` または `yyyy年M月d日`                | 一覧・日付ピッカー連動                                                       |
-| 発走時刻               | `HH:mm 発走`                                      | レース一覧・出馬表                                                           |
-| データ世代・最終更新   | **最終更新: yyyy/MM/dd HH:mm**                    | `formatLastUpdatedText`                                                      |
-| データ世代（詳細行）   | **データ世代: yyyy/MM/dd HH:mm**                  | `formatDataVersionTimestamp`                                                 |
-| 予測実行直後の更新情報 | 上記 2 行を「予測実行」直下に表示                 | **Dev `/dev/pro` のみ**（`showInternalMetrics`）。`/pro`・`/play` では非表示 |
-| 予測履歴ごとの更新情報 | 履歴行 +「表示中の予測の更新情報」ブロック         | **Dev `/dev/pro` のみ** — `PredictionTimelinePanel` 各行と選択中 run に `snapshot_at` / `data_version` |
-| 週次サマリの対象週     | **2026年 第17週**（必要なら `(5/25〜5/31)` 併記） | 週ラベル変換ヘルパ（実装で追加）                                             |
+| 用途                   | 形式（JST）                                       | 実装参照（Frontend）                                                                                   |
+| ---------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| 日時（一般）           | `yyyy/MM/dd HH:mm`                                | `formatJstTimestamp`                                                                                   |
+| 日付のみ               | `yyyy/MM/dd` または `yyyy年M月d日`                | 一覧・日付ピッカー連動                                                                                 |
+| 発走時刻               | `HH:mm 発走`                                      | レース一覧・出馬表                                                                                     |
+| データ世代・最終更新   | **最終更新: yyyy/MM/dd HH:mm**                    | `formatLastUpdatedText`                                                                                |
+| データ世代（詳細行）   | **データ世代: yyyy/MM/dd HH:mm**                  | `formatDataVersionTimestamp`                                                                           |
+| 予測実行直後の更新情報 | 上記 2 行を「予測実行」直下に表示                 | **Dev `/dev/pro` のみ**（`showInternalMetrics`）。`/pro`・`/play` では非表示                           |
+| 予測履歴ごとの更新情報 | 履歴行 +「表示中の予測の更新情報」ブロック        | **Dev `/dev/pro` のみ** — `PredictionTimelinePanel` 各行と選択中 run に `snapshot_at` / `data_version` |
+| 週次サマリの対象週     | **2026年 第17週**（必要なら `(5/25〜5/31)` 併記） | 週ラベル変換ヘルパ（実装で追加）                                                                       |
 
 - **タイムゾーン**: ユーザー向け表示は **Asia/Tokyo（JST）** を正とする（Docker / ログが UTC でも UI は JST）。
 - **秒・マイクロ秒**: 通常 UI では省略。監査・デバッグ専用パネル（将来）のみ秒まで可。

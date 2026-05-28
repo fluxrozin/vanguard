@@ -7,7 +7,22 @@ from collections.abc import Iterator
 import pytest
 
 from vanguard.analysis.portfolio_simulator import PortfolioParams
+from vanguard.config import AppAuthSettings
 from vanguard.services import prediction_service
+
+
+@pytest.fixture(autouse=True)
+def _enable_api_auth_bypass_in_tests(monkeypatch: pytest.MonkeyPatch) -> None:
+    """.env の認証設定に依存せず ``vanguard.main`` 経由の API テストを通す."""
+    monkeypatch.setattr(
+        "vanguard.middleware.auth.settings_app_auth",
+        AppAuthSettings.model_validate(
+            {
+                "VANGUARD_INTERNAL_AUTH_SECRET": "",
+                "VANGUARD_AUTH_BYPASS": True,
+            },
+        ),
+    )
 
 
 @pytest.fixture(autouse=True)

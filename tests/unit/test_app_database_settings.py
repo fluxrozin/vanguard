@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
+import pytest
+
 from vanguard.config import AppDatabaseSettings, UserBudgetDefaults, _parse_database_url
 
 
@@ -24,8 +28,15 @@ def test_app_database_settings_empty() -> None:
     assert s.dsn == ""
 
 
-def test_user_budget_defaults() -> None:
-    d = UserBudgetDefaults.model_validate({})
+def test_user_budget_defaults(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.chdir(tmp_path)
+    for key in (
+        "VANGUARD_USER_BUDGET_DEFAULT_KELLY_BANKROLL_JPY",
+        "VANGUARD_USER_BUDGET_DEFAULT_MAX_BET_PER_RACE_JPY",
+        "VANGUARD_USER_BUDGET_DEFAULT_MAX_BET_PER_DAY_JPY",
+    ):
+        monkeypatch.delenv(key, raising=False)
+    d = UserBudgetDefaults()
     assert d.kelly_bankroll_jpy == 857_000
     assert d.max_bet_per_race_jpy == 5_000
     assert d.max_bet_per_day_jpy == 180_000

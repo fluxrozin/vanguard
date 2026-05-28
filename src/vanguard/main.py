@@ -9,8 +9,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from vanguard.api.routes.admin_users import router as admin_users_router
-from vanguard.api.routes.me import router as me_router
 from vanguard.api.routes.internal_auth import router as internal_auth_router
+from vanguard.api.routes.me import router as me_router
 from vanguard.api.routes.monitoring import router as monitoring_router
 from vanguard.api.routes.play_sessions import router as play_sessions_router
 from vanguard.api.routes.portfolio import router as portfolio_router
