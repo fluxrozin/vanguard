@@ -6,13 +6,13 @@
 
 ## 合議結論（既決・変更なし）
 
-| 項目     | 内容                                                                                      |
-| -------- | ----------------------------------------------------------------------------------------- |
-| 合議日   | 2026-05-25                                                                                |
-| 結論     | **短窓 3 種は Gate 2 まで見送り**（現行 4 トリガ維持）                                    |
-| 証跡     | [trigger council](./doctrine_integration_s10_16_trigger_council_20260525.md)              |
-| 差分表   | [trigger diff](./doctrine_integration_P7_trigger_diff_20260525.md)                        |
-| checklist | §4.16 可決済み                                                                           |
+| 項目      | 内容                                                                         |
+| --------- | ---------------------------------------------------------------------------- |
+| 合議日    | 2026-05-25                                                                   |
+| 結論      | **短窓 3 種は Gate 2 まで見送り**（現行 4 トリガ維持）                       |
+| 証跡      | [trigger council](./doctrine_integration_s10_16_trigger_council_20260525.md) |
+| 差分表    | [trigger diff](./doctrine_integration_P7_trigger_diff_20260525.md)           |
+| checklist | §4.16 可決済み                                                               |
 
 ## データ待ち期間の追加作業
 

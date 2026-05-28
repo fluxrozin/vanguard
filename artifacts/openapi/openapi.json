@@ -78,6 +78,30 @@
         }
       }
     },
+    "/api/monitoring/performance": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Get Performance Dashboard",
+        "description": "性能ダッシュボード用の集約 JSON を返す.\n\nデータ源: artifacts/monitoring/performance_dashboard.json\n(`uv run task analysis:build-performance-dashboard` で生成)",
+        "operationId": "get_performance_dashboard_api_monitoring_performance_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Performance Dashboard Api Monitoring Performance Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/monitoring/weekly/latest": {
       "get": {
         "tags": [

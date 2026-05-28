@@ -11,14 +11,14 @@ docker compose up -d api frontend
 bash scripts/monitor_p17_stage5.sh
 ```
 
-| チェック | 期待 | 結果 |
-| -------- | ---- | ---- |
-| `/api/predictions/single-race-options` | 410 | **410** |
-| `/api/predictions/single-race-ui-overrides` | 410 | **410** |
-| `/pro` | 200/307 | **200** |
-| `/play` | 200/307 | **200** |
-| `/legacy` | 200/307 | **200** |
-| PLAY 分離単体テスト | PASS | **2 passed** |
+| チェック                                    | 期待    | 結果         |
+| ------------------------------------------- | ------- | ------------ |
+| `/api/predictions/single-race-options`      | 410     | **410**      |
+| `/api/predictions/single-race-ui-overrides` | 410     | **410**      |
+| `/pro`                                      | 200/307 | **200**      |
+| `/play`                                     | 200/307 | **200**      |
+| `/legacy`                                   | 200/307 | **200**      |
+| PLAY 分離単体テスト                         | PASS    | **2 passed** |
 
 **注**: スクリプト終了コードは forward プローブ（`w1_ready=false`）により **2** となるが、HTTP 監視目的は **充足**である。ログ: `/tmp/p17_monitor_20260528_optional.log`（ローカル実行時）
 
@@ -58,11 +58,11 @@ uv run task analysis:p4-opt-gate10-audit -- \
   --replay-id 20260528_optional --trials 1,36
 ```
 
-| candidate  | gate10 | mean ROI |
-| ---------- | ------ | -------- |
-| trial 36   | FAIL   | 0.487    |
-| trial 1    | PASS   | 1.733    |
-| firm_bounded | —    | 1.273    |
+| candidate    | gate10 | mean ROI |
+| ------------ | ------ | -------- |
+| trial 36     | FAIL   | 0.487    |
+| trial 1      | PASS   | 1.733    |
+| firm_bounded | —      | 1.273    |
 
 JSON: `artifacts/portfolio_sim_shadow/p4_opt4_20260528_optional/p4_opt4_audit_20260528_optional.json`
 
@@ -73,11 +73,11 @@ uv run task analysis:p4-opt-gate10-select -- \
   --replay-id 20260528_optional --top-k 5
 ```
 
-| 項目              | 値                          |
-| ----------------- | --------------------------- |
-| study best (OOF)  | trial **36**                |
-| gate10 best       | trial **47** · ROI **1.753** |
-| divergence        | **true**                    |
+| 項目             | 値                           |
+| ---------------- | ---------------------------- |
+| study best (OOF) | trial **36**                 |
+| gate10 best      | trial **47** · ROI **1.753** |
+| divergence       | **true**                     |
 
 JSON: `artifacts/portfolio_sim_shadow/p4_opt2_20260528_optional/p4_opt2_gate10_select_20260528_optional.json`
 
@@ -95,8 +95,8 @@ uv run pytest tests/unit/analysis/test_p4_holdout_window.py \
 
 ## 関連
 
-| テーマ           | パス                                                                                    |
-| ---------------- | --------------------------------------------------------------------------------------- |
+| テーマ             | パス                                                                                   |
+| ------------------ | -------------------------------------------------------------------------------------- |
 | 必須バッチ（前段） | [pre_data_wait_ops_batch](./doctrine_integration_pre_data_wait_ops_batch_20260528c.md) |
-| P17 kickoff      | [stage5 kickoff](./doctrine_integration_P17_stage5_kickoff_20260527.md)                 |
-| P4 methodology   | [methodology](./doctrine_integration_P4_portfolio_opt_methodology_20260528.md)          |
+| P17 kickoff        | [stage5 kickoff](./doctrine_integration_P17_stage5_kickoff_20260527.md)                |
+| P4 methodology     | [methodology](./doctrine_integration_P4_portfolio_opt_methodology_20260528.md)         |

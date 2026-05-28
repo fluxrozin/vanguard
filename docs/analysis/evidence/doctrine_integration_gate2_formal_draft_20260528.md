@@ -10,16 +10,16 @@ checklist §3.2 の Gate 2 通過条件について、**§B（層 B 完了）** 
 
 ## §B — 層 B — 事前計算済み
 
-| #   | 条件                         | 状態 | 根拠                                                                                                                                    |
-| --- | ---------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | P3 Cell A- 事後不的中         | ✅ waiver | [P3 minutes](./doctrine_integration_gate2_p3_council_minutes_20260527.md) — forward 再評価待ち                                        |
-| 2   | P3 Cell B+ ROI 改善傾向      | ✅   | [supplement](./doctrine_integration_gate2_p3_layer_b_supplement_20260527.md)                                                            |
-| 3   | P3 Cell C- 過剰 skip なし    | ✅   | [rehearsal](./doctrine_integration_gate2_rehearsal_20260527.md)                                                                         |
-| 4   | P3 Zone Brier/ECE            | ✅ waiver | [P3 minutes](./doctrine_integration_gate2_p3_council_minutes_20260527.md)                                                             |
-| 5   | P3 計算時間 ≤ 1.3×           | ✅   | [supplement](./doctrine_integration_gate2_p3_layer_b_supplement_20260527.md)                                                            |
-| 6   | P6 SKIP filter               | ✅ waiver | [minutes](./doctrine_integration_gate2_p6_council_minutes_20260527.md) — [prep 20260528](./doctrine_integration_P6_skip_week_prep_20260528.md) |
-| 8   | P10 SHAP #8                  | ✅   | [minutes](./doctrine_integration_gate2_p10_council_minutes_20260527.md)                                                                 |
-| 10  | P4 Firm Soft 比 ROI/DD       | ✅ 候補 | [firm bounded](./doctrine_integration_P4_firm_bounded_20260527.md) — [P4 prep](./doctrine_integration_P4_firm_data_wait_prep_20260528.md) |
+| #   | 条件                      | 状態      | 根拠                                                                                                                                           |
+| --- | ------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | P3 Cell A- 事後不的中     | ✅ waiver | [P3 minutes](./doctrine_integration_gate2_p3_council_minutes_20260527.md) — forward 再評価待ち                                                 |
+| 2   | P3 Cell B+ ROI 改善傾向   | ✅        | [supplement](./doctrine_integration_gate2_p3_layer_b_supplement_20260527.md)                                                                   |
+| 3   | P3 Cell C- 過剰 skip なし | ✅        | [rehearsal](./doctrine_integration_gate2_rehearsal_20260527.md)                                                                                |
+| 4   | P3 Zone Brier/ECE         | ✅ waiver | [P3 minutes](./doctrine_integration_gate2_p3_council_minutes_20260527.md)                                                                      |
+| 5   | P3 計算時間 ≤ 1.3×        | ✅        | [supplement](./doctrine_integration_gate2_p3_layer_b_supplement_20260527.md)                                                                   |
+| 6   | P6 SKIP filter            | ✅ waiver | [minutes](./doctrine_integration_gate2_p6_council_minutes_20260527.md) — [prep 20260528](./doctrine_integration_P6_skip_week_prep_20260528.md) |
+| 8   | P10 SHAP #8               | ✅        | [minutes](./doctrine_integration_gate2_p10_council_minutes_20260527.md)                                                                        |
+| 10  | P4 Firm Soft 比 ROI/DD    | ✅ 候補   | [firm bounded](./doctrine_integration_P4_firm_bounded_20260527.md) — [P4 prep](./doctrine_integration_P4_firm_data_wait_prep_20260528.md)      |
 
 **層 B+ 補強（Gate 本編外）**:
 
@@ -37,22 +37,22 @@ checklist §3.2 の Gate 2 通過条件について、**§B（層 B 完了）** 
 - `w1_ready`: **false**（w23–w26 すべて 0 行）
 - `p0_ready`: **false**（w22 0 行）
 
-| #   | 条件                    | 状態 | 備考                |
-| --- | ----------------------- | ---- | ------------------- |
-| 6   | P6 SKIP 数値効果 4 週   | ⏳   | SKIP レース DB 0 件 |
-| 7   | P6 n_bets ≥ 150         | ⏳   | forward 週次        |
-| 9   | P12 NO_BET 週次透明化   | ⏳   | forward 週次        |
+| #   | 条件                  | 状態 | 備考                |
+| --- | --------------------- | ---- | ------------------- |
+| 6   | P6 SKIP 数値効果 4 週 | ⏳   | SKIP レース DB 0 件 |
+| 7   | P6 n_bets ≥ 150       | ⏳   | forward 週次        |
+| 9   | P12 NO_BET 週次透明化 | ⏳   | forward 週次        |
 
 ---
 
 ## 通過判定結果（未記入）
 
-| 項目       | 値                                                                                          |
-| ---------- | ------------------------------------------------------------------------------------------- |
-| 判定日時   | **未定**                                                                                    |
-| 判定結果   | **保留**（層 B 充足・層 A 未着手）                                                          |
-| 部分合議   | P3 Prod GO / P6 waiver / P10 #8 — 2026-05-27                                                |
-| Gate 正式  | **2026-05-28 延期可決** — [pending closure](./doctrine_integration_pending_closure_council_minutes_20260528.md) |
+| 項目      | 値                                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------- |
+| 判定日時  | **未定**                                                                                                        |
+| 判定結果  | **保留**（層 B 充足・層 A 未着手）                                                                              |
+| 部分合議  | P3 Prod GO / P6 waiver / P10 #8 — 2026-05-27                                                                    |
+| Gate 正式 | **2026-05-28 延期可決** — [pending closure](./doctrine_integration_pending_closure_council_minutes_20260528.md) |
 
 ## 合議前タスク
 

@@ -6,11 +6,11 @@
 
 ## 実装
 
-| 項目 | パス |
-| ---- | ---- |
-| 集計モジュール | `src/vanguard/analysis/performance_dashboard_layer_c.py` |
-| CLI | `scripts/build_preset_layer_c.py` |
-| taskipy | `uv run task analysis:build-preset-layer-c` |
+| 項目               | パス                                                             |
+| ------------------ | ---------------------------------------------------------------- |
+| 集計モジュール     | `src/vanguard/analysis/performance_dashboard_layer_c.py`         |
+| CLI                | `scripts/build_preset_layer_c.py`                                |
+| taskipy            | `uv run task analysis:build-preset-layer-c`                      |
 | dashboard 埋め込み | `performance_dashboard_builder._build_layer_c_block` → `layer_c` |
 
 戦術紐付け: `portfolio_bets` に列がないため、採用予測スナップショット (`load_adopted_prediction_snapshot_from_disk`) の `pro_race_tactic` を race_id 単位で解決する。PLAY 行は `_load_portfolio_bets_csv` 経由で既に除外される。
@@ -21,21 +21,21 @@
 
 正本: `artifacts/monitoring/preset_layer_c.json`
 
-| 項目 | 値 |
-| ---- | --- |
-| `t_preset` | 2026-05-28 |
-| `reason` | `no_bets_after_t_preset` |
-| `n_bets_total` | **0** |
-| `week_labels_in_window` | `[]` |
+| 項目                    | 値                       |
+| ----------------------- | ------------------------ |
+| `t_preset`              | 2026-05-28               |
+| `reason`                | `no_bets_after_t_preset` |
+| `n_bets_total`          | **0**                    |
+| `week_labels_in_window` | `[]`                     |
 
 ### closure_gates
 
-| ID | 閾値 | 結果 |
-| --- | --- | --- |
-| C-1 層 O 更新 | `preset_backtest_milp.json` 存在 | **PASS** (`c1_layer_o_updated: true`) |
-| C-2 | `n_bets` ≥ 50 | **未達** (`c2_met: false`) |
-| C-3 | 保守/分散/積極 各 ≥ 10 | **未達** (`c3_met: false`) |
-| v1 数値凍結 | C-1〜C-3 全 PASS | **未達** (`v1_numeric_freeze_ready: false`) |
+| ID            | 閾値                             | 結果                                        |
+| ------------- | -------------------------------- | ------------------------------------------- |
+| C-1 層 O 更新 | `preset_backtest_milp.json` 存在 | **PASS** (`c1_layer_o_updated: true`)       |
+| C-2           | `n_bets` ≥ 50                    | **未達** (`c2_met: false`)                  |
+| C-3           | 保守/分散/積極 各 ≥ 10           | **未達** (`c3_met: false`)                  |
+| v1 数値凍結   | C-1〜C-3 全 PASS                 | **未達** (`v1_numeric_freeze_ready: false`) |
 
 ## 解釈
 

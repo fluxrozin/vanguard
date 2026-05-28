@@ -21,11 +21,11 @@ done
 
 ## 規律遵守
 
-| 項目                   | 結果                              |
-| ---------------------- | --------------------------------- |
-| `progress.json` 非更新 | ✅ `--no-sync-run-meta`           |
-| 出力分離               | ✅ variant `late_strata_b_plus`   |
-| Gate §A 代用禁止       | ✅ forward 判定には使用しない     |
+| 項目                   | 結果                            |
+| ---------------------- | ------------------------------- |
+| `progress.json` 非更新 | ✅ `--no-sync-run-meta`         |
+| 出力分離               | ✅ variant `late_strata_b_plus` |
+| Gate §A 代用禁止       | ✅ forward 判定には使用しない   |
 
 ## 週次結果（late_strata_b_plus）
 
@@ -40,17 +40,17 @@ done
 
 ## 成果物
 
-| 週  | metrics JSON                                                                              | bets CSV                                                          |
-| --- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| w18 | `artifacts/monitoring/mvp_weekly/2026w18_late_strata_b_plus_metrics_by_bet_type.json`     | `.../2026w18_late_strata_b_plus_portfolio_bets.csv`               |
-| w19 | `artifacts/monitoring/mvp_weekly/2026w19_late_strata_b_plus_metrics_by_bet_type.json`     | `.../2026w19_late_strata_b_plus_portfolio_bets.csv`               |
-| w20 | `artifacts/monitoring/mvp_weekly/2026w20_late_strata_b_plus_metrics_by_bet_type.json`     | `.../2026w20_late_strata_b_plus_portfolio_bets.csv`               |
-| w21 | `artifacts/monitoring/mvp_weekly/2026w21_late_strata_b_plus_metrics_by_bet_type.json`     | `.../2026w21_late_strata_b_plus_portfolio_bets.csv`               |
+| 週  | metrics JSON                                                                          | bets CSV                                            |
+| --- | ------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| w18 | `artifacts/monitoring/mvp_weekly/2026w18_late_strata_b_plus_metrics_by_bet_type.json` | `.../2026w18_late_strata_b_plus_portfolio_bets.csv` |
+| w19 | `artifacts/monitoring/mvp_weekly/2026w19_late_strata_b_plus_metrics_by_bet_type.json` | `.../2026w19_late_strata_b_plus_portfolio_bets.csv` |
+| w20 | `artifacts/monitoring/mvp_weekly/2026w20_late_strata_b_plus_metrics_by_bet_type.json` | `.../2026w20_late_strata_b_plus_portfolio_bets.csv` |
+| w21 | `artifacts/monitoring/mvp_weekly/2026w21_late_strata_b_plus_metrics_by_bet_type.json` | `.../2026w21_late_strata_b_plus_portfolio_bets.csv` |
 
 ## 関連
 
-| テーマ           | パス                                                                                    |
-| ---------------- | --------------------------------------------------------------------------------------- |
-| B+-4（中期再監査） | [prod post P3](./doctrine_integration_layer_b_plus_prod_post_p3_go_20260528.md)       |
-| Gate 1 rehearsal | [rehearsal](./doctrine_integration_gate1_rehearsal_20260525.md)（late w18–w20）         |
-| §10 #22          | [minutes](./doctrine_integration_s10_22_layer_b_plus_council_minutes_20260528.md)       |
+| テーマ             | パス                                                                              |
+| ------------------ | --------------------------------------------------------------------------------- |
+| B+-4（中期再監査） | [prod post P3](./doctrine_integration_layer_b_plus_prod_post_p3_go_20260528.md)   |
+| Gate 1 rehearsal   | [rehearsal](./doctrine_integration_gate1_rehearsal_20260525.md)（late w18–w20）   |
+| §10 #22            | [minutes](./doctrine_integration_s10_22_layer_b_plus_council_minutes_20260528.md) |

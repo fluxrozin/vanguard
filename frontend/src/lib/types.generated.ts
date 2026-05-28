@@ -68,6 +68,29 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/monitoring/performance": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Performance Dashboard
+     * @description 性能ダッシュボード用の集約 JSON を返す.
+     *
+     *     データ源: artifacts/monitoring/performance_dashboard.json
+     *     (`uv run task analysis:build-performance-dashboard` で生成)
+     */
+    get: operations["get_performance_dashboard_api_monitoring_performance_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/monitoring/weekly/latest": {
     parameters: {
       query?: never;
@@ -2360,6 +2383,28 @@ export interface operations {
     };
   };
   get_weekly_rolling_history_api_monitoring_weekly_rolling_history_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          };
+        };
+      };
+    };
+  };
+  get_performance_dashboard_api_monitoring_performance_get: {
     parameters: {
       query?: never;
       header?: never;

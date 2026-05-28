@@ -10,15 +10,15 @@ checklist §3.4 の Gate 4 通過条件について、**§B（層 B 完了）** 
 
 ## §B — 層 B
 
-| #   | 条件              | 状態       | 根拠                                                                                                                                    |
-| --- | ----------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | P4 Hard α=0.20    | ❌ 層 B    | [hard bounded](./doctrine_integration_P4_hard_bounded_20260528.md) — Firm 維持 — [P4 prep](./doctrine_integration_P4_firm_data_wait_prep_20260528.md) |
-| 2   | P5 Stage 3        | 部分       | [minutes](./doctrine_integration_P5_stage3_council_minutes_20260528.md) — #1 可決 / #2–4 延期                                             |
-| 4   | P9 READ 寄与      | ✅ waiver  | [read_shadow](./doctrine_integration_P9_read_shadow_20260527b.md)                                                                       |
-| 5   | P14 時間 ≤ 1.3×   | ✅         | [benchmark](./doctrine_integration_P14_pl_shadow_benchmark_20260527.md)                                                                 |
-| 6   | P14 PL EV         | ✅ waiver  | [minutes](./doctrine_integration_gate4_p14_council_minutes_20260527.md)                                                                   |
-| 7   | P17 Stage 4       | ✅         | [Stage 4](./doctrine_integration_P17_stage4_release_20260527.md)                                                                        |
-| 10  | 新統計四半期      | ✅ 持ち越し | [stats deferral](./doctrine_integration_gate4_p17_stats_deferral_minutes_20260528.md)                                                   |
+| #   | 条件            | 状態        | 根拠                                                                                                                                                  |
+| --- | --------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | P4 Hard α=0.20  | ❌ 層 B     | [hard bounded](./doctrine_integration_P4_hard_bounded_20260528.md) — Firm 維持 — [P4 prep](./doctrine_integration_P4_firm_data_wait_prep_20260528.md) |
+| 2   | P5 Stage 3      | 部分        | [minutes](./doctrine_integration_P5_stage3_council_minutes_20260528.md) — #1 可決 / #2–4 延期                                                         |
+| 4   | P9 READ 寄与    | ✅ waiver   | [read_shadow](./doctrine_integration_P9_read_shadow_20260527b.md)                                                                                     |
+| 5   | P14 時間 ≤ 1.3× | ✅          | [benchmark](./doctrine_integration_P14_pl_shadow_benchmark_20260527.md)                                                                               |
+| 6   | P14 PL EV       | ✅ waiver   | [minutes](./doctrine_integration_gate4_p14_council_minutes_20260527.md)                                                                               |
+| 7   | P17 Stage 4     | ✅          | [Stage 4](./doctrine_integration_P17_stage4_release_20260527.md)                                                                                      |
+| 10  | 新統計四半期    | ✅ 持ち越し | [stats deferral](./doctrine_integration_gate4_p17_stats_deferral_minutes_20260528.md)                                                                 |
 
 **層 B+**: [P5 B+-5](./doctrine_integration_P5_layer_b_plus_reaggregate_20260528.md) · Stage 2 [adoption gate](./doctrine_integration_P5_stage2_adoption_gate_20260527.md)
 
@@ -40,10 +40,10 @@ checklist §3.4 の Gate 4 通過条件について、**§B（層 B 完了）** 
 
 ## 通過判定結果（未記入）
 
-| 項目        | 値                                                                                          |
-| ----------- | ------------------------------------------------------------------------------------------- |
-| 判定結果    | **保留**                                                                                    |
-| G4-P5-D1-R1 | **延期** — forward 4 週 PASS 後                                                             |
+| 項目        | 値                                                                                                              |
+| ----------- | --------------------------------------------------------------------------------------------------------------- |
+| 判定結果    | **保留**                                                                                                        |
+| G4-P5-D1-R1 | **延期** — forward 4 週 PASS 後                                                                                 |
 | Gate 正式   | **2026-05-28 延期可決** — [pending closure](./doctrine_integration_pending_closure_council_minutes_20260528.md) |
 
 ## 合議前タスク

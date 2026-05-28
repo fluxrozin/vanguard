@@ -539,10 +539,10 @@ PRO 1 レースの **4 戦術プリセット**（`conservative` / `standard` / `
 
 **検証層（Plan §4.7.1・§10 #24 可決 2026-05-28）**:
 
-| 層 | 用途 | データ |
-| --- | --- | --- |
-| **O** | OOF 4 戦術比較・UI-19 連敗暫定 | `preset_backtest_milp.json` — **係数決定に使わない** |
-| **C** | §4.27 係数 v1 凍結の正本 | `race_date >= T_preset`（**2026-05-28**）の本番 `portfolio_bets` — [T_preset](../analysis/evidence/doctrine_integration_preset_T_preset_20260528.md) |
-| **A** | Gate・採用ゲート | カレンダー新週 forward — 層 C の**代替不可**（#22） |
+| 層    | 用途                           | データ                                                                                                                                               |
+| ----- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **O** | OOF 4 戦術比較・UI-19 連敗暫定 | `preset_backtest_milp.json` — **係数決定に使わない**                                                                                                 |
+| **C** | §4.27 係数 v1 凍結の正本       | `race_date >= T_preset`（**2026-05-28**）の本番 `portfolio_bets` — [T_preset](../analysis/evidence/doctrine_integration_preset_T_preset_20260528.md) |
+| **A** | Gate・採用ゲート               | カレンダー新週 forward — 層 C の**代替不可**（#22）                                                                                                  |
 
 層 C の数値凍結は C-2/C-3（本番 n_bets 閾値）充足後の合議とする（[S10-24 minutes](../analysis/evidence/doctrine_integration_s10_24_preset_layer_c_council_minutes_20260528.md)）。

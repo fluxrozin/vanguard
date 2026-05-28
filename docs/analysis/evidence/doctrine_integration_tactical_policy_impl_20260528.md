@@ -6,12 +6,12 @@
 
 ## 設計
 
-| 層 | 担当 | モジュール |
-| -- | ---- | ---------- |
-| ② 賭け金 | 予算・点数・ERI・カバー通過 | `build_single_race_option_presets`（既存） |
-| ③ 券種 | ◎○△✗ → `w_*` 正規化重み | `tactical_policy.py` |
-| ③ EV | ✗ / △ の閾値加算 | 同上（`ev_threshold_*` リクエスト上書き） |
-| 目的関数 | `min_drawdown` / `max_hit_frequency` / `max_expected_profit` | `single_race_objective_*_weight` |
+| 層       | 担当                                                         | モジュール                                 |
+| -------- | ------------------------------------------------------------ | ------------------------------------------ |
+| ② 賭け金 | 予算・点数・ERI・カバー通過                                  | `build_single_race_option_presets`（既存） |
+| ③ 券種   | ◎○△✗ → `w_*` 正規化重み                                      | `tactical_policy.py`                       |
+| ③ EV     | ✗ / △ の閾値加算                                             | 同上（`ev_threshold_*` リクエスト上書き）  |
+| 目的関数 | `min_drawdown` / `max_hit_frequency` / `max_expected_profit` | `single_race_objective_*_weight`           |
 
 **スコープ**: `conservative` / `diversify` / `aggressive` のみ。`standard`・週次 TOML・`gamble`（PLAY）は不変。
 

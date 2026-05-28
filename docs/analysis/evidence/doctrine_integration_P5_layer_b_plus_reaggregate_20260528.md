@@ -25,12 +25,12 @@ uv run task analysis:p5-stage2-adoption-gate-report
 
 正本: `artifacts/decision_dataset/p5_disagreement_shadow_20260528/p5_disagreement_shadow_report.json`
 
-| 指標                         | 値    |
-| ---------------------------- | ----- |
-| 分析レース数                 | 264   |
-| 一致率（agreement_rate）     | 38.6% |
-| Portfolio BET / Decision NO  | 160   |
-| Portfolio NO / Decision BET  | 2     |
+| 指標                        | 値    |
+| --------------------------- | ----- |
+| 分析レース数                | 264   |
+| 一致率（agreement_rate）    | 38.6% |
+| Portfolio BET / Decision NO | 160   |
+| Portfolio NO / Decision BET | 2     |
 
 **解釈**: Portfolio ルールが BET し Decision が NO_BET と判定するケースが多数（thr=0.05）。本番 threshold=0 のため執行は Portfolio 正本のまま。Gate 4 の D1-R1 再合議資料として保持する。
 
@@ -53,9 +53,9 @@ uv run task analysis:p5-stage2-adoption-gate-report
 
 ## 関連
 
-| テーマ              | パス                                                                                          |
-| ------------------- | --------------------------------------------------------------------------------------------- |
-| Stage 2 sweep       | [sweep](./doctrine_integration_P5_stage2_shadow_sweep_20260527.md)                          |
-| adoption gate       | [adoption gate](./doctrine_integration_P5_stage2_adoption_gate_20260527.md)                   |
-| disagreement 初回 | [disagreement](./doctrine_integration_P5_disagreement_shadow_20260527.md)                 |
-| Gate 4 prep         | [formal prep](./doctrine_integration_gate4_formal_prep_20260527.md)                           |
+| テーマ            | パス                                                                        |
+| ----------------- | --------------------------------------------------------------------------- |
+| Stage 2 sweep     | [sweep](./doctrine_integration_P5_stage2_shadow_sweep_20260527.md)          |
+| adoption gate     | [adoption gate](./doctrine_integration_P5_stage2_adoption_gate_20260527.md) |
+| disagreement 初回 | [disagreement](./doctrine_integration_P5_disagreement_shadow_20260527.md)   |
+| Gate 4 prep       | [formal prep](./doctrine_integration_gate4_formal_prep_20260527.md)         |

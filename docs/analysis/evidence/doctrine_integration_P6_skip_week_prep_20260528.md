@@ -14,12 +14,12 @@ uv run task analysis:probe-p6-skip-races
 
 ## 結果
 
-| 項目                         | 値                                      |
-| ---------------------------- | --------------------------------------- |
-| `any_skip_races_in_db`       | **false**                               |
-| `track_cd_30_49`（全期間）   | **0 レース**                            |
-| `jra_track` 列               | **なし**（JV 正本 DB）                  |
-| 推奨                         | `gate2_council_waiver_path_D`（維持）   |
+| 項目                       | 値                                    |
+| -------------------------- | ------------------------------------- |
+| `any_skip_races_in_db`     | **false**                             |
+| `track_cd_30_49`（全期間） | **0 レース**                          |
+| `jra_track` 列             | **なし**（JV 正本 DB）                |
+| 推奨                       | `gate2_council_waiver_path_D`（維持） |
 
 ## 結論
 
