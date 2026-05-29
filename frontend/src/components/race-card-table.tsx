@@ -32,6 +32,7 @@ import {
   formatDevThresholdLabel,
   getEntryMetricsByHorse,
 } from "@/lib/race-entry-dev-metrics";
+import { isRaceResultConfirmed } from "@/lib/race-number-badge";
 
 /** 表セル内の数値欠損・未確定 (U+2015 HORIZONTAL BAR。ASCII の `--` より帳票・和文 UI で一般的) */
 const CELL_NUM_MISSING = "\u2015";
@@ -78,6 +79,20 @@ function resolveBracketEdgeClass(bracketNumber: number): string {
   return bracketFrameEdgeClass[bracketNumber] ?? "";
 }
 
+/** 1 人気行は薄青、結果確定レースの 1 着行は薄赤（枠列は除く） */
+function resolveEntryDataCellBgClass(
+  entry: RaceEntry,
+  isResultConfirmed: boolean,
+): string {
+  if (isResultConfirmed && entry.finish_position === 1) {
+    return "bg-rose-50 hover:bg-rose-100";
+  }
+  if (entry.popularity === 1) {
+    return "bg-sky-50 hover:bg-sky-100";
+  }
+  return "hover:bg-muted/50";
+}
+
 function normalizeJockeyName(value: string): string {
   return value.replace(/\u3000/g, "").normalize("NFKC");
 }
@@ -104,6 +119,8 @@ interface RaceCardTableProps {
   prediction?: LatestPredictionResponse | null;
   /** Dev `/dev/pro/race/*` のみ: 内部数値列を出す */
   showDevColumns?: boolean;
+  /** 結果確定判定（data_division 3–7）。1 着行の薄赤ハイライトに使用 */
+  dataDivision?: string | null;
 }
 
 function predictionMarkClassName(mark: VanguardPredictionMark): string {
@@ -121,8 +138,10 @@ export function RaceCardTable({
   entries,
   prediction,
   showDevColumns = false,
+  dataDivision,
 }: RaceCardTableProps) {
   const [sorting, setSorting] = useState<SortingState>([]);
+  const isResultConfirmed = isRaceResultConfirmed(dataDivision);
 
   // 1 人気行強調 / 最低オッズ強調 (Stage 3b §5.1)
   const minOdds = useMemo<number | null>(() => {
@@ -134,10 +153,6 @@ export function RaceCardTable({
     return v;
   }, [entries]);
 
-  const isTopFavorite = useCallback(
-    (entry: RaceEntry): boolean => entry.popularity === 1,
-    [],
-  );
   const isMinOdds = useCallback(
     (entry: RaceEntry): boolean =>
       entry.odds != null && minOdds != null && entry.odds === minOdds,
@@ -653,10 +668,10 @@ export function RaceCardTable({
             table.getRowModel().rows.map((row) => {
               const entry = row.original;
               const bracket = entry.bracket_number;
-              const topFavorite = isTopFavorite(entry);
-              const dataCellBg = topFavorite
-                ? "bg-sky-50 hover:bg-sky-100"
-                : "hover:bg-muted/50";
+              const dataCellBg = resolveEntryDataCellBgClass(
+                entry,
+                isResultConfirmed,
+              );
 
               return (
                 <TableRow
@@ -680,9 +695,7 @@ export function RaceCardTable({
                       : isHorseCol
                         ? cn(
                             "h-14 w-9 max-w-9 p-0 text-center align-middle md:w-10 md:max-w-10",
-                            topFavorite
-                              ? "bg-sky-50 hover:bg-sky-100"
-                              : "hover:bg-muted/50",
+                            dataCellBg,
                           )
                         : id === "prediction_mark"
                           ? cn(

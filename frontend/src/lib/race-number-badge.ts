@@ -7,6 +7,15 @@ export type RaceNumberBadgeOperationalState =
   | "pending"
   | "default";
 
+/** data_division 3–7（速報〜成績）= 結果確定 */
+export function isRaceResultConfirmed(
+  dataDivision: string | null | undefined,
+): boolean {
+  return (
+    resolveRaceNumberBadgeOperationalState(false, dataDivision) === "confirmed"
+  );
+}
+
 /**
  * レース番号バッジの operational 状態を決定する。
  *

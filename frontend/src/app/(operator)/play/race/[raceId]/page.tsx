@@ -187,6 +187,7 @@ function V2PlayRaceDetailContent() {
         <RaceCardTable
           entries={entryDisplay.entries}
           prediction={prediction ?? null}
+          dataDivision={race.data_division}
         />
       }
       predictionPanel={

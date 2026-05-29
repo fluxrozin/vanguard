@@ -222,6 +222,7 @@ function V2ProRaceDetailViewContent({
           entries={entryDisplay.entries}
           prediction={prediction ?? null}
           showDevColumns={showInternalMetrics}
+          dataDivision={race.data_division}
         />
       }
       predictionPanel={
