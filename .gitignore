@@ -22,6 +22,7 @@ var/predictions/
 var/play_mode/
 var/portfolio_runtime/
 var/portfolio_mutation_previews/
+var/exports/
 
 # PLAY セッションの誤配置残骸（正本は var/play_mode/）
 artifacts/play_mode/
