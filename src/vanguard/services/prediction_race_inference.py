@@ -307,6 +307,7 @@ def apply_execution_for_user(
             runtime_slippage_rate=cache.runtime_slippage_rate,
             runtime_minute_bucket=cache.runtime_minute_bucket,
             runtime_correction_profile=cache.runtime_correction_profile,
+            pro_race_tactic=pro_race_tactic,
         )
     else:
         payload = ps._build_prediction_payload_odds_approximation_fallback(
@@ -335,6 +336,7 @@ def apply_execution_for_user(
             runtime_slippage_rate=cache.runtime_slippage_rate,
             runtime_minute_bucket=cache.runtime_minute_bucket,
             runtime_correction_profile=cache.runtime_correction_profile,
+            pro_race_tactic=pro_race_tactic,
         )
 
     if payload.decision == "BET" and payload.tickets:

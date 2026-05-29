@@ -36,8 +36,9 @@ def test_aggressive_favors_win_over_show() -> None:
     assert weights["win"] == pytest.approx(max(weights.values()))
 
 
-def test_apply_tactical_policy_writes_w_and_objective_fields() -> None:
+def test_apply_tactical_policy_writes_w_and_objective_fields(monkeypatch: pytest.MonkeyPatch) -> None:
     """PortfolioParams に w_* と目的関数重みが書き込まれること."""
+    monkeypatch.setenv("VANGUARD_TACTIC_PROFILE_V2", "0")
     base = PortfolioParams(
         w_win=0.5,
         w_show=0.3,

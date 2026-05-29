@@ -287,6 +287,11 @@ class ApiSettings(BaseSettings):
         alias="VANGUARD_API_DOCS_ENABLED",
         description="0 のとき /docs・/redoc・/openapi.json を無効化する (本番推奨)。",
     )
+    tactic_profile_v2: bool = Field(
+        default=True,
+        alias="VANGUARD_TACTIC_PROFILE_V2",
+        description="1 のとき PRO 戦術プリセット v2 (TacticProfile 正本) を適用する。",
+    )
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
 

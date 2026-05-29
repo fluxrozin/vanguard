@@ -448,6 +448,7 @@ export interface paths {
     };
     /**
      * Fetch Single Race Option Presets
+     * @deprecated
      * @description 単体レース最適化モードのプリセット一覧を取得する (Stage 4: 410 Gone).
      */
     get: operations["fetch_single_race_option_presets_api_predictions_single_race_options_get"];
@@ -468,11 +469,13 @@ export interface paths {
     };
     /**
      * Fetch Single Race Ui Overrides
+     * @deprecated
      * @description 単体レース UI 用の保存済みプリセット (JSON) を取得する (Stage 4: 410 Gone).
      */
     get: operations["fetch_single_race_ui_overrides_api_predictions_single_race_ui_overrides_get"];
     /**
      * Put Single Race Ui Overrides
+     * @deprecated
      * @description 単体レース UI 用プリセットを JSON に保存する (Stage 4: 410 Gone).
      */
     put: operations["put_single_race_ui_overrides_api_predictions_single_race_ui_overrides_put"];
@@ -1423,6 +1426,7 @@ export interface components {
             | "SINGLE_RACE_TICKET_GATE"
             | "SINGLE_RACE_P10_GATE"
             | "SINGLE_RACE_CONCENTRATION_GATE"
+            | "TACTIC_MIN_DISTINCT_HORSES"
           )
         | null;
       /** No Bet Reason Label */
@@ -1456,7 +1460,8 @@ export interface components {
           | "SINGLE_RACE_PROFIT_GATE"
           | "SINGLE_RACE_TICKET_GATE"
           | "SINGLE_RACE_P10_GATE"
-          | "SINGLE_RACE_CONCENTRATION_GATE";
+          | "SINGLE_RACE_CONCENTRATION_GATE"
+          | "TACTIC_MIN_DISTINCT_HORSES";
       } | null;
       /** No Bet Reason Label By Bet Type */
       no_bet_reason_label_by_bet_type?: {
@@ -2081,6 +2086,7 @@ export interface components {
             | "SINGLE_RACE_TICKET_GATE"
             | "SINGLE_RACE_P10_GATE"
             | "SINGLE_RACE_CONCENTRATION_GATE"
+            | "TACTIC_MIN_DISTINCT_HORSES"
           )
         | null;
       /** No Bet Reason Label */
@@ -2114,7 +2120,8 @@ export interface components {
           | "SINGLE_RACE_PROFIT_GATE"
           | "SINGLE_RACE_TICKET_GATE"
           | "SINGLE_RACE_P10_GATE"
-          | "SINGLE_RACE_CONCENTRATION_GATE";
+          | "SINGLE_RACE_CONCENTRATION_GATE"
+          | "TACTIC_MIN_DISTINCT_HORSES";
       } | null;
       /** No Bet Reason Label By Bet Type */
       no_bet_reason_label_by_bet_type?: {

@@ -58,6 +58,11 @@ def _parse_args() -> argparse.Namespace:
         help="supplement CSV を DB から強制再生成する",
     )
     parser.add_argument(
+        "--force-milp",
+        action="store_true",
+        help="legacy 比較用: 全 preset で single_race_selector_mode=milp を強制する",
+    )
+    parser.add_argument(
         "--max-races-per-window",
         type=int,
         default=0,
@@ -79,6 +84,7 @@ def main() -> None:
         force_settlement_export=bool(args.force_settlement_export),
         settlement_dir=args.settlement_dir,
         max_races_per_window=int(args.max_races_per_window),
+        force_milp=bool(args.force_milp),
         output_path=args.output_path,
     )
     print(f"wrote {args.output_path} ({len(artifact.get('presets', []))} presets)")  # noqa: T201

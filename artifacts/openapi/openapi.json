@@ -920,7 +920,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/predictions/single-race-ui-overrides": {
@@ -942,7 +943,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       },
       "put": {
         "tags": [
@@ -982,7 +984,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/races/{race_id}/refresh": {
@@ -3235,7 +3238,8 @@
                   "SINGLE_RACE_PROFIT_GATE",
                   "SINGLE_RACE_TICKET_GATE",
                   "SINGLE_RACE_P10_GATE",
-                  "SINGLE_RACE_CONCENTRATION_GATE"
+                  "SINGLE_RACE_CONCENTRATION_GATE",
+                  "TACTIC_MIN_DISTINCT_HORSES"
                 ]
               },
               {
@@ -3296,7 +3300,8 @@
                     "SINGLE_RACE_PROFIT_GATE",
                     "SINGLE_RACE_TICKET_GATE",
                     "SINGLE_RACE_P10_GATE",
-                    "SINGLE_RACE_CONCENTRATION_GATE"
+                    "SINGLE_RACE_CONCENTRATION_GATE",
+                    "TACTIC_MIN_DISTINCT_HORSES"
                   ]
                 },
                 "propertyNames": {
@@ -4681,7 +4686,8 @@
                   "SINGLE_RACE_PROFIT_GATE",
                   "SINGLE_RACE_TICKET_GATE",
                   "SINGLE_RACE_P10_GATE",
-                  "SINGLE_RACE_CONCENTRATION_GATE"
+                  "SINGLE_RACE_CONCENTRATION_GATE",
+                  "TACTIC_MIN_DISTINCT_HORSES"
                 ]
               },
               {
@@ -4742,7 +4748,8 @@
                     "SINGLE_RACE_PROFIT_GATE",
                     "SINGLE_RACE_TICKET_GATE",
                     "SINGLE_RACE_P10_GATE",
-                    "SINGLE_RACE_CONCENTRATION_GATE"
+                    "SINGLE_RACE_CONCENTRATION_GATE",
+                    "TACTIC_MIN_DISTINCT_HORSES"
                   ]
                 },
                 "propertyNames": {

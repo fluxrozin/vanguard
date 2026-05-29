@@ -45,6 +45,7 @@ NoBetReasonCode = Literal[
     "SINGLE_RACE_TICKET_GATE",
     "SINGLE_RACE_P10_GATE",
     "SINGLE_RACE_CONCENTRATION_GATE",
+    "TACTIC_MIN_DISTINCT_HORSES",
 ]
 ALL_BET_TYPES: tuple[BetType, ...] = (
     "win",
@@ -103,6 +104,7 @@ NO_BET_REASON_LABELS: dict[NoBetReasonCode, str] = {
     "SINGLE_RACE_TICKET_GATE": "券種数条件を満たさないため",
     "SINGLE_RACE_P10_GATE": "下位利益条件を満たさないため",
     "SINGLE_RACE_CONCENTRATION_GATE": "集中度上限を超えるため",
+    "TACTIC_MIN_DISTINCT_HORSES": "軸馬数が不足しているため",
 }
 NO_BET_NEXT_ACTIONS: dict[NoBetReasonCode, str | None] = {
     "EV_BELOW_THRESHOLD": None,
@@ -130,6 +132,7 @@ NO_BET_NEXT_ACTIONS: dict[NoBetReasonCode, str | None] = {
     "SINGLE_RACE_TICKET_GATE": "設定見直し後に再評価する",
     "SINGLE_RACE_P10_GATE": None,
     "SINGLE_RACE_CONCENTRATION_GATE": "配分見直し後に再評価する",
+    "TACTIC_MIN_DISTINCT_HORSES": "候補馬が増えたら再評価する",
 }
 
 

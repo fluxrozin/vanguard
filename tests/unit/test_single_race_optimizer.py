@@ -248,3 +248,73 @@ def test_single_race_horse_share_cap_blocks_over_exposure_in_milp() -> None:
         if ticket.horse_number == 1 or ticket.horse_number_2 == 1 or ticket.horse_number_3 == 1
     )
     assert horse_1_exposure <= 200
+
+
+def test_per_type_budget_caps_limits_win_spend() -> None:
+    """w_win cap 経由で単勝への投資が券種別上限を超えないこと."""
+    from vanguard.analysis.bet_type_budget_caps import compute_effective_bet_type_caps
+
+    params = PortfolioParams(
+        single_race_max_bet_per_race=5000,
+        single_race_max_tickets_total=4,
+        single_race_max_tickets_per_bet_type=4,
+        single_race_max_share_per_bet_type=0.70,
+        single_race_min_expected_return_index=1.0,
+        single_race_min_total_expected_profit_jpy=0,
+        w_win=0.45,
+        w_show=0.0,
+        w_wide=0.0,
+        w_frame_quinella=0.0,
+        w_quinella=0.09,
+        w_exacta=0.32,
+        w_trio=0.09,
+        w_trifecta=0.05,
+    )
+    caps = compute_effective_bet_type_caps(
+        5000,
+        {
+            "win": 0.45,
+            "show": 0.0,
+            "wide": 0.0,
+            "frame_quinella": 0.0,
+            "quinella": 0.09,
+            "exacta": 0.32,
+            "trio": 0.09,
+            "trifecta": 0.05,
+        },
+        uniform_share=0.70,
+    )
+    candidates = [
+        _ticket(horse_number=1, eri=1.40, bet=3000, bet_type="win"),
+        _ticket(horse_number=2, eri=1.35, bet=1000, bet_type="exacta"),
+        _ticket(horse_number=3, eri=1.30, bet=500, bet_type="quinella"),
+    ]
+    result = optimize_single_race_tickets_milp(
+        candidates=candidates,
+        params=params,
+        per_type_budget_caps=caps,
+    )
+    win_spend = sum(t.recommended_bet_unit for t in result.tickets if t.bet_type == "win")
+    assert win_spend <= 2250
+
+
+def test_ticket_count_weight_encourages_extra_ticket() -> None:
+    """ticket_count_weight を限界目的に入れると同利益なら多点数を選びやすい."""
+    params = PortfolioParams(
+        single_race_max_bet_per_race=400,
+        single_race_max_tickets_total=3,
+        single_race_max_tickets_per_bet_type=3,
+        single_race_max_share_per_bet_type=1.0,
+        single_race_min_expected_return_index=1.0,
+        single_race_min_total_expected_profit_jpy=0,
+        single_race_objective_profit_sum_weight=0.0,
+        single_race_objective_or_hit_weight=0.0,
+        single_race_objective_ticket_count_weight=1000.0,
+    )
+    candidates = [
+        _ticket(horse_number=1, eri=1.10, bet=100, confidence=0.1),
+        _ticket(horse_number=2, eri=1.10, bet=100, confidence=0.1),
+        _ticket(horse_number=3, eri=1.10, bet=100, confidence=0.1),
+    ]
+    result = optimize_single_race_tickets(candidates=candidates, params=params)
+    assert result.ticket_count == 3

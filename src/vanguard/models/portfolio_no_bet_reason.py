@@ -22,6 +22,7 @@ PORTFOLIO_INTERNAL_TO_API: dict[str, NoBetReasonCode] = {
     "single_race_gate_min_ticket_count": "SINGLE_RACE_TICKET_GATE",
     "single_race_gate_min_profit_p10_jpy": "SINGLE_RACE_P10_GATE",
     "single_race_gate_max_concentration_share": "SINGLE_RACE_CONCENTRATION_GATE",
+    "tactic_min_distinct_horses": "TACTIC_MIN_DISTINCT_HORSES",
     "no_feasible_tickets": "NO_CANDIDATE",
 }
 
@@ -31,6 +32,8 @@ _PRIORITY: tuple[str, ...] = (
     "decision_score_below_threshold",
     "max_bet_per_day",
     "min_total_expected_profit_jpy",
+    "tactic_min_distinct_horses",
+    "single_race_gate_min_ticket_count",
     "no_feasible_tickets",
     "no_candidate",
     "min_race_ev",

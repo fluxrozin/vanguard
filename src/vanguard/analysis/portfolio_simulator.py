@@ -171,6 +171,9 @@ class PortfolioParams(BaseModel):
     single_race_gate_min_ticket_count: int = 1
     single_race_gate_min_profit_p10_jpy: float = -1_000_000.0
     single_race_gate_max_concentration_share: float = 1.0
+    single_race_min_distinct_horses: int = 1
+    single_race_max_distinct_horses: int = 18
+    single_race_stake_scaling_mode: Literal["none", "moderate"] = "moderate"
     # 単体レース: 第1段選抜後に残予算で相関を抑えつつ的中寄り券を足すカバー通過
     single_race_cover_pass_enabled: bool = False
     # カバー通過 ON 時、第1段のレース予算に上乗せして第2段のみで使える枠(円)

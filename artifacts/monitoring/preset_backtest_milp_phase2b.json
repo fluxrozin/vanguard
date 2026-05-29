@@ -1,0 +1,94 @@
+{
+  "generated_at": "2026-05-29T17:56:15.866884+00:00",
+  "approach": "single_race_milp",
+  "approach_version": "B",
+  "note": "OOF 固定予測 + v2 TacticProfile (selector per tactic, stake policy, cover OFF for PRO 3 種).",
+  "params_toml": "artifacts/portfolio_opt/best_portfolio_config.toml",
+  "selector_mode": "per_tactic",
+  "selector_per_tactic": true,
+  "selector_by_preset": {
+    "standard": "milp",
+    "conservative": "greedy",
+    "diversified": "greedy",
+    "aggressive": "milp"
+  },
+  "tactic_profile_v2": true,
+  "windows": {
+    "2023_2024": "artifacts/baseline/oof_predictions_2023_2024.csv",
+    "2024_2025": "artifacts/baseline/oof_predictions_2024_2025.csv"
+  },
+  "settlement_supplements": {
+    "2023_2024": "artifacts/monitoring/preset_backtest_milp_settlement/settlement_supplement_2023_2024.csv",
+    "2024_2025": "artifacts/monitoring/preset_backtest_milp_settlement/settlement_supplement_2024_2025.csv"
+  },
+  "presets": [
+    {
+      "key": "standard",
+      "label": "標準",
+      "available": true,
+      "roi": 0.8232521017345962,
+      "hit_rate": 0.03541628036343408,
+      "max_drawdown": -5.320823638319697,
+      "monthly_positive_rate": 0.3125,
+      "n_bets": 5393,
+      "n_races": 3044,
+      "total_bet": 10336700,
+      "total_return": 8509710,
+      "total_profit": -1826990,
+      "max_losing_streak_bets": 157,
+      "max_losing_streak_races": 93,
+      "longest_slump_days": 118
+    },
+    {
+      "key": "conservative",
+      "label": "保守",
+      "available": true,
+      "roi": 0.6881843575418994,
+      "hit_rate": 0.11536312849162011,
+      "max_drawdown": -9.128474293212454,
+      "monthly_positive_rate": 0.125,
+      "n_bets": 3580,
+      "n_races": 3580,
+      "total_bet": 2506000,
+      "total_return": 1724590,
+      "total_profit": -781410,
+      "max_losing_streak_bets": 58,
+      "max_losing_streak_races": 58,
+      "longest_slump_days": 134
+    },
+    {
+      "key": "diversified",
+      "label": "分散",
+      "available": true,
+      "roi": 0.7588495846175828,
+      "hit_rate": 0.09830176355323318,
+      "max_drawdown": -12.00793973941368,
+      "monthly_positive_rate": 0.125,
+      "n_bets": 6124,
+      "n_races": 3062,
+      "total_bet": 4899100,
+      "total_return": 3717680,
+      "total_profit": -1181420,
+      "max_losing_streak_bets": 91,
+      "max_losing_streak_races": 45,
+      "longest_slump_days": 133
+    },
+    {
+      "key": "aggressive",
+      "label": "積極",
+      "available": true,
+      "roi": 0.7962844527892274,
+      "hit_rate": 0.06655216831258051,
+      "max_drawdown": -4.670093404715799,
+      "monthly_positive_rate": 0.1875,
+      "n_bets": 4658,
+      "n_races": 2999,
+      "total_bet": 6817300,
+      "total_return": 5428510,
+      "total_profit": -1388790,
+      "max_losing_streak_bets": 98,
+      "max_losing_streak_races": 63,
+      "longest_slump_days": 131
+    }
+  ]
+}

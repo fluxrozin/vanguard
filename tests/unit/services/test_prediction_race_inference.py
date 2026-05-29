@@ -150,6 +150,64 @@ def test_apply_execution_for_user_uses_user_budget(mocker: MockerFixture) -> Non
     assert high_kelly == 900_000
 
 
+def test_apply_execution_for_user_recomputes_tactic_budget_per_user(mocker: MockerFixture) -> None:
+    """同一戦術・異なる max_bet_per_race で v2 B_disp が per-user に再計算されること."""
+    mocker.patch("vanguard.services.prediction_race_inference.ps.is_tactic_profile_v2_enabled", return_value=True)
+    cache = _sample_cache()
+    captured: list[PortfolioParams] = []
+
+    def _fake_from_candidates(*, params: PortfolioParams, **kwargs: object) -> PredictionResultPayload:
+        captured.append(params)
+        return PredictionResultPayload(
+            race_id=cache.race_id,
+            prediction_version="pred_test01",
+            generated_at="2026-05-29T00:00:00Z",
+            data_version=cache.data_version,
+            snapshot_at=cache.snapshot_at,
+            fallback_used=False,
+            decision="BET",
+            tickets=cache.candidate_tickets,
+            strategy_summary=PredictionStrategySummary(
+                strategy_name="test",
+                n_tickets=1,
+                total_recommended_bet=1000,
+                budget_per_race=params.single_race_max_bet_per_race,
+                budget_per_day=180_000,
+                caution_message="test",
+            ),
+        )
+
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._build_prediction_payload_from_resolved_candidates",
+        side_effect=_fake_from_candidates,
+    )
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._attach_session_metadata",
+        side_effect=lambda payload, **kwargs: payload,
+    )
+
+    apply_execution_for_user(
+        cache=cache,
+        user_budget=UserBudgetProfile(100_000, 2400, 180_000),
+        daily_spent_jpy=0,
+        allow_fallback=True,
+        strategy_mode="single_race_opt",
+        session_mode="pro",
+        pro_race_tactic="diversify",
+    )
+    apply_execution_for_user(
+        cache=cache,
+        user_budget=UserBudgetProfile(100_000, 5000, 180_000),
+        daily_spent_jpy=0,
+        allow_fallback=True,
+        strategy_mode="single_race_opt",
+        session_mode="pro",
+        pro_race_tactic="diversify",
+    )
+    assert captured[0].single_race_max_bet_per_race == 2400
+    assert captured[1].single_race_max_bet_per_race == 5000
+
+
 def test_ensure_race_inference_cache_db_hit(mocker: MockerFixture) -> None:
     """DB にキャッシュがある場合 build をスキップすること."""
     detail = _minimal_race_detail()

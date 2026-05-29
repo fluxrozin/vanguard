@@ -64,6 +64,7 @@ export const NO_BET_REASON_LABELS = {
   SINGLE_RACE_TICKET_GATE: "券種数条件を満たさないため",
   SINGLE_RACE_P10_GATE: "下位利益条件を満たさないため",
   SINGLE_RACE_CONCENTRATION_GATE: "集中度上限を超えるため",
+  TACTIC_MIN_DISTINCT_HORSES: "軸馬数が不足しているため",
 } as const;
 
 /** portfolio_simulator が race_decision CSV に記録する内部 reason コード */

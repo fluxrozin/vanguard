@@ -50,7 +50,11 @@ router = APIRouter(tags=["predictions"])
 logger = structlog.get_logger(__name__)
 
 
-@router.get("/predictions/single-race-options", response_model=SingleRaceOptionPresetsResponse)
+@router.get(
+    "/predictions/single-race-options",
+    response_model=SingleRaceOptionPresetsResponse,
+    deprecated=True,
+)
 def fetch_single_race_option_presets(response: Response) -> NoReturn:
     """単体レース最適化モードのプリセット一覧を取得する (Stage 4: 410 Gone)."""
     del response
@@ -60,6 +64,7 @@ def fetch_single_race_option_presets(response: Response) -> NoReturn:
 @router.get(
     "/predictions/single-race-ui-overrides",
     response_model=SingleRaceUiOverridesEnvelope,
+    deprecated=True,
 )
 def fetch_single_race_ui_overrides(response: Response) -> NoReturn:
     """単体レース UI 用の保存済みプリセット (JSON) を取得する (Stage 4: 410 Gone)."""
@@ -70,6 +75,7 @@ def fetch_single_race_ui_overrides(response: Response) -> NoReturn:
 @router.put(
     "/predictions/single-race-ui-overrides",
     response_model=SingleRaceUiOverridesEnvelope,
+    deprecated=True,
 )
 def put_single_race_ui_overrides(
     body: SingleRaceOptionPresetsResponse,

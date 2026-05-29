@@ -39,6 +39,7 @@ from vanguard.analysis.single_race_optimizer import (
     resolve_single_race_budget,
     scale_single_race_selected_stakes,
 )
+from vanguard.analysis.tactic_stake_policy import apply_tactic_stake_policy
 from vanguard.app_db.user_daily_spend import record_user_daily_spend
 from vanguard.app_db.user_race_manual_lock import upsert_manual_prediction_lock
 from vanguard.config import settings_api
@@ -108,6 +109,13 @@ from vanguard.services.prediction_snapshot_store import (
     write_pro_adopted_prediction,
 )
 from vanguard.services.race_service import get_race_detail, get_race_snapshot_odds_by_minute
+from vanguard.services.tactic_profile import (
+    apply_tactic_profile_to_portfolio_params,
+    build_tactic_profile_snapshot,
+    get_tactic_profile,
+    is_tactic_profile_v2_enabled,
+    resolve_budget,
+)
 from vanguard.services.tactical_policy import apply_tactical_policy_to_portfolio_params
 from vanguard.services.user_budget_service import get_user_budget_profile
 
@@ -376,6 +384,15 @@ def get_pro_race_tactic_budget_caps(*, params: PortfolioParams | None = None) ->
     loaded = params or _load_portfolio_params()
     pro_ceiling = max(loaded.max_bet_per_race, 0)
     caps: dict[str, int] = {"standard": pro_ceiling}
+    if is_tactic_profile_v2_enabled():
+        for tactic in ("conservative", "diversify", "aggressive"):
+            profile = get_tactic_profile(tactic)
+            assert profile is not None
+            caps[tactic] = min(
+                resolve_budget(b_0=pro_ceiling, budget_ratio=profile.budget_ratio),
+                pro_ceiling,
+            )
+        return caps
     for tactic in ("conservative", "diversify", "aggressive"):
         applied = _apply_pro_race_tactic_preset(params=loaded, pro_race_tactic=tactic)
         caps[tactic] = _resolve_live_race_budget_cap(
@@ -412,7 +429,10 @@ def _single_race_params_from_option_preset(
 
 
 def _apply_pro_race_tactic_preset(*, params: PortfolioParams, pro_race_tactic: ProRaceTactic) -> PortfolioParams:
-    """v2 戦術プリセット: ② 賭け金束 + ③ TacticalPolicy を適用する."""
+    """v2 戦術プリセット: TacticProfile v2 または legacy ②+③ を適用する."""
+    if is_tactic_profile_v2_enabled() and get_tactic_profile(pro_race_tactic) is not None:
+        return apply_tactic_profile_to_portfolio_params(params=params, pro_race_tactic=pro_race_tactic)
+
     pro_cap = max(params.max_bet_per_race, 0)
     base_for_presets = params.model_copy(update={"single_race_max_bet_per_race": pro_cap})
     presets = build_single_race_option_presets(params=base_for_presets)
@@ -493,6 +513,31 @@ def _effective_single_race_budget_cap(*, params: PortfolioParams, budget_overrid
     return cap
 
 
+def _uses_v2_pro_race_tactic(pro_race_tactic: ProRaceTactic | None) -> bool:
+    return (
+        is_tactic_profile_v2_enabled()
+        and pro_race_tactic is not None
+        and pro_race_tactic in ("conservative", "diversify", "aggressive")
+    )
+
+
+def _resolve_finalize_budget_per_race(
+    *,
+    params: PortfolioParams,
+    strategy_mode: StrategyMode,
+    budget_per_race: int,
+    budget_override: int | None,
+    pro_race_tactic: ProRaceTactic | None,
+) -> int:
+    """finalize [8] の基準予算。v2 PRO 戦術は B_disp のみ (カバー上乗せなし)."""
+    if strategy_mode == "single_race_opt" and _uses_v2_pro_race_tactic(pro_race_tactic):
+        cap = resolve_single_race_budget(params=params)
+        if budget_override is not None:
+            cap = min(cap, max(budget_override, 0))
+        return max(cap, 0)
+    return budget_per_race
+
+
 def _effective_single_race_stake_scaling_budget_cap(*, params: PortfolioParams, budget_override: int | None) -> int:
     """単体レースの stake scaling 上限(第1段予算 + カバー通過 ON 時の上乗せ枠)."""
     cap = _effective_single_race_budget_cap(params=params, budget_override=budget_override)
@@ -507,9 +552,37 @@ def _apply_single_race_stake_scaling(
     strategy_mode: StrategyMode,
     params: PortfolioParams,
     budget_override: int | None,
+    pro_race_tactic: ProRaceTactic | None = None,
+    race_id: str | None = None,
 ) -> list[PredictionTicket]:
     if strategy_mode != "single_race_opt" or not tickets:
         return tickets
+    if _uses_v2_pro_race_tactic(pro_race_tactic):
+        profile = get_tactic_profile(pro_race_tactic) if pro_race_tactic is not None else None
+        result = apply_tactic_stake_policy(
+            tickets=tickets,
+            params=params,
+            profile=profile,
+            budget_override=budget_override,
+        )
+        snapshot = (
+            build_tactic_profile_snapshot(profile=profile, b_0=max(params.max_bet_per_race, 0))
+            if profile is not None
+            else None
+        )
+        logger.info(
+            "tactic_stake_policy",
+            race_id=race_id,
+            pro_race_tactic=pro_race_tactic,
+            b_disp=result.b_disp,
+            per_ticket_cap_jpy=result.per_ticket_cap_jpy,
+            stake_scaling_mode=params.single_race_stake_scaling_mode,
+            stake_scaling_applied=result.stake_scaling_applied,
+            ticket_count=len(result.tickets),
+            total_stake=sum(ticket.recommended_bet_unit for ticket in result.tickets),
+            tactic_profile_snapshot=snapshot,
+        )
+        return result.tickets
     budget_cap = _effective_single_race_stake_scaling_budget_cap(params=params, budget_override=budget_override)
     return scale_single_race_selected_stakes(tickets, params=params, budget_cap=budget_cap)
 
@@ -1549,7 +1622,13 @@ def _select_tickets_with_risk_control(
     return selected
 
 
-def _resolve_single_race_selector_mode(*, params: PortfolioParams) -> str:
+def _resolve_single_race_selector_mode(
+    *,
+    params: PortfolioParams,
+    pro_race_tactic: ProRaceTactic | None = None,
+) -> str:
+    if is_tactic_profile_v2_enabled() and pro_race_tactic in ("conservative", "diversify", "aggressive"):
+        return str(params.single_race_selector_mode)
     raw = os.getenv(_SINGLE_RACE_SELECTOR_MODE_ENV_KEY)
     if raw:
         mode = raw.strip().lower()
@@ -1565,9 +1644,61 @@ def _select_tickets_by_strategy_mode(
     strategy_mode: StrategyMode,
     total_budget_override: int | None = None,
     max_tickets_by_type_override: dict[BetType, int] | None = None,
+    pro_race_tactic: ProRaceTactic | None = None,
 ) -> tuple[list[PredictionTicket], float | None, tuple[str, ...] | None]:
     if strategy_mode == "single_race_opt":
-        selector_mode = _resolve_single_race_selector_mode(params=params)
+        selector_mode = _resolve_single_race_selector_mode(params=params, pro_race_tactic=pro_race_tactic)
+        if is_tactic_profile_v2_enabled() and pro_race_tactic in ("conservative", "diversify", "aggressive"):
+            from vanguard.analysis.bet_type_budget_caps import compute_effective_bet_type_caps_from_params
+            from vanguard.analysis.tactic_race_selector import select_tactic_race_tickets
+
+            budget_exec = resolve_single_race_budget(params=params)
+            if total_budget_override is not None:
+                budget_exec = min(budget_exec, max(total_budget_override, 0))
+            effective_caps = compute_effective_bet_type_caps_from_params(
+                params=params,
+                budget_exec=budget_exec,
+            )
+            result = select_tactic_race_tickets(
+                candidates=candidates,
+                params=params,
+                budget_cap_override=total_budget_override,
+                max_tickets_by_type_override=max_tickets_by_type_override,
+                pro_race_tactic=pro_race_tactic,
+            )
+            logger.info(
+                "single_race_opt 監査ログ",
+                tactic_profile_version="v2",
+                selector_mode=selector_mode,
+                bet_type_effective_caps=effective_caps,
+                ticket_count=result.ticket_count,
+                objective_score=result.objective_score,
+                expected_profit_sum=result.expected_profit_sum,
+                expected_profit_median=result.expected_profit_median,
+                expected_profit_p10=result.expected_profit_p10,
+                concentration_share=result.concentration_share,
+                estimated_or_hit_probability=result.estimated_or_hit_probability,
+                gate_passed=result.gate_passed,
+                gate_reasons=list(result.gate_reasons),
+                constraints={
+                    "max_bet_per_race": params.single_race_max_bet_per_race,
+                    "max_tickets_total": params.single_race_max_tickets_total,
+                    "max_tickets_per_bet_type": params.single_race_max_tickets_per_bet_type,
+                    "min_expected_return_index": params.single_race_min_expected_return_index,
+                    "max_share_per_bet_type": params.single_race_max_share_per_bet_type,
+                    "max_share_per_horse": params.single_race_max_share_per_horse,
+                    "min_distinct_horses": params.single_race_min_distinct_horses,
+                    "max_distinct_horses": params.single_race_max_distinct_horses,
+                    "min_total_expected_profit_jpy": params.single_race_min_total_expected_profit_jpy,
+                    "gate_min_ticket_count": params.single_race_gate_min_ticket_count,
+                    "gate_min_profit_p10_jpy": params.single_race_gate_min_profit_p10_jpy,
+                    "gate_max_concentration_share": params.single_race_gate_max_concentration_share,
+                    "cover_pass_enabled": params.single_race_cover_pass_enabled,
+                    "objective_or_hit_weight": params.single_race_objective_or_hit_weight,
+                    "objective_ticket_count_weight": params.single_race_objective_ticket_count_weight,
+                },
+            )
+            return result.tickets, result.objective_score, result.gate_reasons
         if selector_mode == "milp":
             result = optimize_single_race_tickets_milp(
                 candidates=candidates,
@@ -1638,8 +1769,11 @@ def _maybe_append_single_race_cover(
     budget_override: int | None,
     max_tickets_override: dict[BetType, int] | None,
     race_id: str,
+    pro_race_tactic: ProRaceTactic | None = None,
 ) -> list[PredictionTicket]:
     """単体レース最適化かつカバー通過が有効なとき、残予算で第2段を試みる."""
+    if _uses_v2_pro_race_tactic(pro_race_tactic):
+        return tickets
     if strategy_mode != "single_race_opt" or not tickets or not params.single_race_cover_pass_enabled:
         return tickets
     before = len(tickets)
@@ -2897,6 +3031,7 @@ def _build_prediction_payload_from_resolved_candidates(
     runtime_slippage_rate: float | None = None,
     runtime_minute_bucket: str = "default",
     runtime_correction_profile: dict[str, float] | None = None,
+    pro_race_tactic: ProRaceTactic | None = None,
 ) -> PredictionResultPayload:
     """パイプラインまたはリアルタイムで得た候補から BET/NO_BET ペイロードを組み立てる."""
     if not show_wide_enabled:
@@ -2908,6 +3043,7 @@ def _build_prediction_payload_from_resolved_candidates(
         strategy_mode=strategy_mode,
         total_budget_override=budget_per_race,
         max_tickets_by_type_override=max_tickets_override,
+        pro_race_tactic=pro_race_tactic,
     )
     tickets = _maybe_append_single_race_cover(
         tickets=tickets,
@@ -2918,12 +3054,15 @@ def _build_prediction_payload_from_resolved_candidates(
         budget_override=budget_override,
         max_tickets_override=max_tickets_override,
         race_id=detail.race_id,
+        pro_race_tactic=pro_race_tactic,
     )
     tickets = _apply_single_race_stake_scaling(
         tickets,
         strategy_mode=strategy_mode,
         params=params,
         budget_override=budget_override,
+        pro_race_tactic=pro_race_tactic,
+        race_id=detail.race_id,
     )
     grade_special_applied = False
     grade_special_reason: str | None = None
@@ -2943,11 +3082,37 @@ def _build_prediction_payload_from_resolved_candidates(
         elif pre_special_total > 0 and post_day_limit_total <= 0:
             grade_special_reason = "grade_special_bet_sizing_scaled_to_zero"
     tickets = _apply_daily_budget_limit(race_date=detail.race_date, tickets=tickets)
+    finalize_budget = _resolve_finalize_budget_per_race(
+        params=params,
+        strategy_mode=strategy_mode,
+        budget_per_race=budget_per_race,
+        budget_override=budget_override,
+        pro_race_tactic=pro_race_tactic,
+    )
+    total_before_finalize = sum(ticket.recommended_bet_unit for ticket in tickets)
     tickets = _finalize_selected_tickets_budget(
         tickets=tickets,
-        budget_per_race=budget_per_race,
+        budget_per_race=finalize_budget,
         race_id=detail.race_id,
     )
+    total_after_finalize = sum(ticket.recommended_bet_unit for ticket in tickets)
+    if _uses_v2_pro_race_tactic(pro_race_tactic):
+        profile = get_tactic_profile(pro_race_tactic) if pro_race_tactic is not None else None
+        snapshot = (
+            build_tactic_profile_snapshot(profile=profile, b_0=max(params.max_bet_per_race, 0))
+            if profile is not None
+            else None
+        )
+        logger.info(
+            "tactic_post_finalize",
+            race_id=detail.race_id,
+            pro_race_tactic=pro_race_tactic,
+            finalize_budget=finalize_budget,
+            finalize_scaled=total_after_finalize < total_before_finalize,
+            total_before_finalize=total_before_finalize,
+            total_after_finalize=total_after_finalize,
+            tactic_profile_snapshot=snapshot,
+        )
     reference_candidates = [x for x in candidate_tickets if x.expected_return_index < ev_thresholds[x.bet_type]]
     entry_marks = _build_entry_marks_from_candidates(
         executable_candidates=executable_candidates,
@@ -3094,6 +3259,7 @@ def _build_prediction_payload_odds_approximation_fallback(
     runtime_slippage_rate: float | None,
     runtime_minute_bucket: str,
     runtime_correction_profile: dict[str, float] | None,
+    pro_race_tactic: ProRaceTactic | None = None,
 ) -> PredictionResultPayload:
     """候補ゼロ時にオッズ近似でチケットを組み立てる。"""
     entries_with_odds = [x for x in detail.entries if x.odds is not None]
@@ -3168,6 +3334,7 @@ def _build_prediction_payload_odds_approximation_fallback(
         strategy_mode=strategy_mode,
         total_budget_override=budget_per_race,
         max_tickets_by_type_override=max_tickets_override,
+        pro_race_tactic=pro_race_tactic,
     )
     tickets = _maybe_append_single_race_cover(
         tickets=tickets,
@@ -3178,12 +3345,15 @@ def _build_prediction_payload_odds_approximation_fallback(
         budget_override=budget_override,
         max_tickets_override=max_tickets_override,
         race_id=detail.race_id,
+        pro_race_tactic=pro_race_tactic,
     )
     tickets = _apply_single_race_stake_scaling(
         tickets,
         strategy_mode=strategy_mode,
         params=params,
         budget_override=budget_override,
+        pro_race_tactic=pro_race_tactic,
+        race_id=detail.race_id,
     )
     grade_special_applied = False
     grade_special_reason: str | None = None
@@ -3203,11 +3373,37 @@ def _build_prediction_payload_odds_approximation_fallback(
         elif pre_special_total > 0 and post_day_limit_total <= 0:
             grade_special_reason = "grade_special_bet_sizing_scaled_to_zero"
     tickets = _apply_daily_budget_limit(race_date=detail.race_date, tickets=tickets)
+    finalize_budget = _resolve_finalize_budget_per_race(
+        params=params,
+        strategy_mode=strategy_mode,
+        budget_per_race=budget_per_race,
+        budget_override=budget_override,
+        pro_race_tactic=pro_race_tactic,
+    )
+    total_before_finalize = sum(ticket.recommended_bet_unit for ticket in tickets)
     tickets = _finalize_selected_tickets_budget(
         tickets=tickets,
-        budget_per_race=budget_per_race,
+        budget_per_race=finalize_budget,
         race_id=detail.race_id,
     )
+    total_after_finalize = sum(ticket.recommended_bet_unit for ticket in tickets)
+    if _uses_v2_pro_race_tactic(pro_race_tactic):
+        profile = get_tactic_profile(pro_race_tactic) if pro_race_tactic is not None else None
+        snapshot = (
+            build_tactic_profile_snapshot(profile=profile, b_0=max(params.max_bet_per_race, 0))
+            if profile is not None
+            else None
+        )
+        logger.info(
+            "tactic_post_finalize",
+            race_id=detail.race_id,
+            pro_race_tactic=pro_race_tactic,
+            finalize_budget=finalize_budget,
+            finalize_scaled=total_after_finalize < total_before_finalize,
+            total_before_finalize=total_before_finalize,
+            total_after_finalize=total_after_finalize,
+            tactic_profile_snapshot=snapshot,
+        )
     reference_candidates = [x for x in all_candidates if x.expected_return_index < ev_thresholds[x.bet_type]]
     entry_marks = _build_entry_marks_from_candidates(
         executable_candidates=executable_candidates,
@@ -3501,6 +3697,7 @@ def _build_prediction_payload(
                 runtime_slippage_rate=runtime_slippage_rate,
                 runtime_minute_bucket=runtime_minute_bucket,
                 runtime_correction_profile=runtime_correction_profile,
+                pro_race_tactic=pro_race_tactic,
             )
         )
 
@@ -3531,6 +3728,7 @@ def _build_prediction_payload(
             runtime_slippage_rate=runtime_slippage_rate,
             runtime_minute_bucket=runtime_minute_bucket,
             runtime_correction_profile=runtime_correction_profile,
+            pro_race_tactic=pro_race_tactic,
         )
     )
 

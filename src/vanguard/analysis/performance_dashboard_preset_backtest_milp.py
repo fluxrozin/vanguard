@@ -35,11 +35,13 @@ from vanguard.analysis.single_race_optimizer import (
     SingleRaceOptimizationResult,
     append_single_race_cover_pass,
     build_single_race_result_from_tickets,
+    optimize_single_race_tickets,
     optimize_single_race_tickets_milp,
     resolve_single_race_budget,
     scale_single_race_selected_stakes,
 )
-from vanguard.models.prediction import BetType, PredictionTicket
+from vanguard.analysis.tactic_stake_policy import apply_tactic_stake_policy
+from vanguard.models.prediction import BetType, PredictionTicket, ProRaceTactic
 from vanguard.repositories.payout_repository import PayoutRow, fetch_payouts_for_races
 from vanguard.services.prediction_evaluation_service import evaluate_prediction_tickets_only
 from vanguard.services.prediction_service import (
@@ -47,11 +49,13 @@ from vanguard.services.prediction_service import (
     _build_ticket_candidates,
     _ev_threshold_eri,
 )
+from vanguard.services.tactic_profile import get_tactic_profile, is_tactic_profile_v2_enabled
 
 logger = structlog.get_logger()
 
 APPROACH_B_VERSION = "B"
 DEFAULT_ARTIFACT_PATH = Path("artifacts/monitoring/preset_backtest_milp.json")
+DEFAULT_LEGACY_ARTIFACT_PATH = Path("artifacts/monitoring/preset_backtest_milp_legacy_all_milp.json")
 DEFAULT_SETTLEMENT_DIR = Path("artifacts/monitoring/preset_backtest_milp_settlement")
 
 
@@ -62,18 +66,35 @@ class PresetBacktestMilpArtifact(TypedDict, total=False):
     note: str
     params_toml: str
     selector_mode: str
+    selector_per_tactic: bool
+    selector_by_preset: dict[str, str]
+    tactic_profile_v2: bool
     windows: dict[str, str]
     settlement_supplements: dict[str, str]
     presets: list[PresetMetrics]
 
 
+def _portfolio_selector_mode_for_tactic(tactic: ProRaceTactic) -> Literal["greedy", "milp"]:
+    profile = get_tactic_profile(tactic)
+    if profile is None:
+        return "milp"
+    return "milp" if profile.selector_mode == "milp" else "greedy"
+
+
 def portfolio_params_for_preset_milp(
     base: PortfolioParams,
     dashboard_preset_key: str,
+    *,
+    force_milp: bool = False,
 ) -> PortfolioParams:
-    """Approach B: 戦術プリセットを single_race MILP 向けにフル写像する."""
+    """Approach B: 戦術プリセットを single_race 向けに写像する (v2: profile selector_mode)."""
     tactic = DASHBOARD_PRESET_TO_TACTIC[dashboard_preset_key]
     params = _apply_pro_race_tactic_preset(params=base, pro_race_tactic=tactic)
+    if force_milp:
+        return params.model_copy(update={"single_race_selector_mode": "milp"})
+    if is_tactic_profile_v2_enabled() and tactic in ("conservative", "diversify", "aggressive"):
+        mode = _portfolio_selector_mode_for_tactic(tactic)
+        return params.model_copy(update={"single_race_selector_mode": mode})
     return params.model_copy(update={"single_race_selector_mode": "milp"})
 
 
@@ -203,7 +224,10 @@ def _apply_cover_pass_if_enabled(
     candidates: list[PredictionTicket],
     ev_thresholds: Mapping[BetType, float],
     params: PortfolioParams,
+    pro_race_tactic: ProRaceTactic,
 ) -> SingleRaceOptimizationResult:
+    if is_tactic_profile_v2_enabled() and pro_race_tactic in ("conservative", "diversify", "aggressive"):
+        return selected
     if not params.single_race_cover_pass_enabled or not selected.tickets:
         return selected
     merged = append_single_race_cover_pass(
@@ -213,8 +237,50 @@ def _apply_cover_pass_if_enabled(
         params=params,
     )
     budget_cap = resolve_single_race_budget(params=params)
-    scaled = scale_single_race_selected_stakes(merged, params=params, budget_cap=budget_cap)
+    if is_tactic_profile_v2_enabled() and pro_race_tactic in ("conservative", "diversify", "aggressive"):
+        profile = get_tactic_profile(pro_race_tactic)
+        scaled = apply_tactic_stake_policy(
+            tickets=merged,
+            params=params,
+            profile=profile,
+        ).tickets
+    else:
+        scaled = scale_single_race_selected_stakes(merged, params=params, budget_cap=budget_cap)
     return build_single_race_result_from_tickets(selected=scaled, params=params)
+
+
+def _select_tickets_for_preset_backtest(
+    *,
+    executable: list[PredictionTicket],
+    params: PortfolioParams,
+    pro_race_tactic: ProRaceTactic,
+) -> SingleRaceOptimizationResult:
+    if is_tactic_profile_v2_enabled() and pro_race_tactic in ("conservative", "diversify", "aggressive"):
+        from vanguard.analysis.tactic_race_selector import select_tactic_race_tickets
+
+        return select_tactic_race_tickets(
+            candidates=executable,
+            params=params,
+            pro_race_tactic=pro_race_tactic,
+        )
+    if params.single_race_selector_mode == "milp":
+        return optimize_single_race_tickets_milp(candidates=executable, params=params)
+    return optimize_single_race_tickets(candidates=executable, params=params)
+
+
+def _apply_stake_policy_for_preset_backtest(
+    *,
+    tickets: list[PredictionTicket],
+    params: PortfolioParams,
+    pro_race_tactic: ProRaceTactic,
+) -> list[PredictionTicket]:
+    if not tickets:
+        return tickets
+    if is_tactic_profile_v2_enabled() and pro_race_tactic in ("conservative", "diversify", "aggressive"):
+        profile = get_tactic_profile(pro_race_tactic)
+        return apply_tactic_stake_policy(tickets=tickets, params=params, profile=profile).tickets
+    budget_cap = resolve_single_race_budget(params=params)
+    return scale_single_race_selected_stakes(tickets, params=params, budget_cap=budget_cap)
 
 
 def _ticket_rows_from_settled_race(
@@ -257,10 +323,11 @@ def simulate_preset_milp_on_dataframe(
     *,
     df: pd.DataFrame,
     params: PortfolioParams,
+    pro_race_tactic: ProRaceTactic,
     supplement_payout_rows: list[PayoutRow] | None = None,
     max_races: int = 0,
 ) -> pd.DataFrame:
-    """1 プリセット分の MILP + 決済を DataFrame 上で実行し、チケット行を返す."""
+    """1 プリセット分の単レース選抜 + 決済を DataFrame 上で実行し、チケット行を返す."""
     ev_thresholds = _ev_threshold_eri(params)
     ticket_rows: list[dict[str, object]] = []
     grouped = df.groupby("race_id", sort=False)
@@ -279,12 +346,25 @@ def simulate_preset_milp_on_dataframe(
             params=params,
         )
         executable = [ticket for ticket in candidates if ticket.expected_return_index >= ev_thresholds[ticket.bet_type]]
-        selected = optimize_single_race_tickets_milp(candidates=executable, params=params)
+        selected = _select_tickets_for_preset_backtest(
+            executable=executable,
+            params=params,
+            pro_race_tactic=pro_race_tactic,
+        )
+        if not selected.tickets:
+            continue
+        staked = _apply_stake_policy_for_preset_backtest(
+            tickets=list(selected.tickets),
+            params=params,
+            pro_race_tactic=pro_race_tactic,
+        )
+        selected = build_single_race_result_from_tickets(selected=staked, params=params)
         final = _apply_cover_pass_if_enabled(
             selected=selected,
             candidates=candidates,
             ev_thresholds=ev_thresholds,
             params=params,
+            pro_race_tactic=pro_race_tactic,
         )
         if not final.tickets:
             continue
@@ -310,9 +390,11 @@ def simulate_preset_milp_backtest(
     base_params: PortfolioParams,
     settlement_supplements: dict[str, Path] | None = None,
     max_races_per_window: int = 0,
+    force_milp: bool = False,
 ) -> PresetMetrics:
     """1 プリセット分の MILP フル BT を全 OOF 窓で実行する."""
-    params = portfolio_params_for_preset_milp(base_params, preset_key)
+    params = portfolio_params_for_preset_milp(base_params, preset_key, force_milp=force_milp)
+    tactic = DASHBOARD_PRESET_TO_TACTIC[preset_key]
     all_tickets: list[pd.DataFrame] = []
     supplements = settlement_supplements or {}
 
@@ -325,6 +407,7 @@ def simulate_preset_milp_backtest(
         window_tickets = simulate_preset_milp_on_dataframe(
             df=df,
             params=params,
+            pro_race_tactic=tactic,
             supplement_payout_rows=supplement_rows,
             max_races=max_races_per_window,
         )
@@ -342,8 +425,9 @@ def build_preset_backtest_milp_artifact(
     window_to_path: dict[str, Path] | None = None,
     settlement_supplements: dict[str, Path] | None = None,
     max_races_per_window: int = 0,
+    force_milp: bool = False,
 ) -> PresetBacktestMilpArtifact:
-    """4 プリセットの MILP フル BT 結果を生成する."""
+    """4 プリセットの single_race フル BT 結果を生成する."""
     resolved_windows = resolve_oof_window_paths(windows=window_to_path)
     if resolved_windows is None:
         msg = "OOF 予測 CSV が見つからない"
@@ -354,8 +438,11 @@ def build_preset_backtest_milp_artifact(
 
     base_params = load_params_from_toml(params_toml)
     presets: list[PresetMetrics] = []
+    selector_by_preset: dict[str, str] = {}
     for key, label in BACKTEST_PRESET_KEYS:
         logger.info("プリセット MILP フル BT 開始", preset=key)
+        preset_params = portfolio_params_for_preset_milp(base_params, key, force_milp=force_milp)
+        selector_by_preset[key] = str(preset_params.single_race_selector_mode)
         metrics = simulate_preset_milp_backtest(
             preset_key=key,
             label=label,
@@ -363,6 +450,7 @@ def build_preset_backtest_milp_artifact(
             base_params=base_params,
             settlement_supplements=settlement_supplements,
             max_races_per_window=max_races_per_window,
+            force_milp=force_milp,
         )
         presets.append(metrics)
         logger.info(
@@ -374,13 +462,22 @@ def build_preset_backtest_milp_artifact(
         )
 
     supplement_meta = {key: str(path) for key, path in (settlement_supplements or {}).items()}
+    v2_enabled = is_tactic_profile_v2_enabled()
+    selector_note = (
+        "OOF 固定予測 + v2 TacticProfile (selector per tactic, stake policy, cover OFF for PRO 3 種)."
+        if v2_enabled and not force_milp
+        else "OOF 固定予測 + single_race_opt MILP + 決済 (legacy all-milp)."
+    )
     return {
         "generated_at": datetime.now(tz=UTC).isoformat(),
         "approach": "single_race_milp",
         "approach_version": APPROACH_B_VERSION,
-        "note": ("OOF 固定予測 + single_race_opt MILP + 決済。本番 PRO 戦術プリセットに近い経路。"),
+        "note": selector_note,
         "params_toml": str(params_toml),
-        "selector_mode": "milp",
+        "selector_mode": "per_tactic" if v2_enabled and not force_milp else "milp",
+        "selector_per_tactic": bool(v2_enabled and not force_milp),
+        "selector_by_preset": selector_by_preset,
+        "tactic_profile_v2": v2_enabled,
         "windows": {key: str(path) for key, path in resolved_windows.items()},
         "settlement_supplements": supplement_meta,
         "presets": presets,
@@ -412,6 +509,9 @@ def load_preset_backtest_milp_meta(
         "note": raw.get("note"),
         "params_toml": raw.get("params_toml"),
         "selector_mode": raw.get("selector_mode"),
+        "selector_per_tactic": raw.get("selector_per_tactic"),
+        "selector_by_preset": raw.get("selector_by_preset"),
+        "tactic_profile_v2": raw.get("tactic_profile_v2"),
         "windows": raw.get("windows"),
         "settlement_supplements": raw.get("settlement_supplements"),
         "generated_at": raw.get("generated_at"),
@@ -445,6 +545,7 @@ def run_and_save_preset_backtest_milp(
     force_settlement_export: bool = False,
     settlement_dir: Path = DEFAULT_SETTLEMENT_DIR,
     max_races_per_window: int = 0,
+    force_milp: bool = False,
     output_path: Path = DEFAULT_ARTIFACT_PATH,
 ) -> PresetBacktestMilpArtifact:
     """Approach B を実行して artifact を保存する."""
@@ -467,6 +568,7 @@ def run_and_save_preset_backtest_milp(
         window_to_path=resolved_windows,
         settlement_supplements=supplements,
         max_races_per_window=max_races_per_window,
+        force_milp=force_milp,
     )
     write_preset_backtest_milp_artifact(artifact, output_path=output_path)
     return artifact

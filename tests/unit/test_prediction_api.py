@@ -1587,9 +1587,11 @@ def test_v2_pro_race_tactic_conservative_scales_pro_budget(monkeypatch) -> None:
 
 
 def test_v2_pro_race_tactic_diversify_respects_pro_ceiling(monkeypatch) -> None:
-    """v2 戦術「分散」はカバー通過上乗せ後も PRO 有効予算を超えないこと."""
+    """v2 戦術「分散」は PRO 有効予算を超えないこと (legacy: カバー ON / v2: カバー OFF)."""
     monkeypatch.delenv("VANGUARD_UI_PREDICTION_MODE", raising=False)
     monkeypatch.delenv("VANGUARD_LIMITED_RELEASE_MODE", raising=False)
+    monkeypatch.delenv("VANGUARD_TACTIC_PROFILE_V2", raising=False)
+    monkeypatch.setenv("VANGUARD_TACTIC_PROFILE_V2", "0")
     monkeypatch.setattr(
         prediction_service,
         "_portfolio_params_cache",
@@ -1632,6 +1634,56 @@ def test_v2_pro_race_tactic_diversify_respects_pro_ceiling(monkeypatch) -> None:
     assert payload.strategy_summary.budget_per_race == 5000
     assert payload.single_race_applied_options is not None
     assert payload.single_race_applied_options.cover_pass_enabled is True
+
+
+def test_v2_pro_race_tactic_diversify_v2_profile_cover_off(monkeypatch) -> None:
+    """TacticProfile v2 有効時は分散でカバー通過 OFF であること."""
+    monkeypatch.delenv("VANGUARD_UI_PREDICTION_MODE", raising=False)
+    monkeypatch.delenv("VANGUARD_LIMITED_RELEASE_MODE", raising=False)
+    monkeypatch.setenv("VANGUARD_TACTIC_PROFILE_V2", "1")
+    monkeypatch.setattr(
+        prediction_service,
+        "_portfolio_params_cache",
+        PortfolioParams(max_bet_per_race=5000, single_race_max_bet_per_race=3000),
+    )
+    detail = _sample_race_detail()
+    realtime_ticket = PredictionTicket(
+        race_id=detail.race_id,
+        horse_number=1,
+        horse_name="リアルタイム",
+        bet_type="win",
+        confidence=0.6,
+        expected_return_index=1.2,
+        recommended_bet_unit=100,
+    )
+    monkeypatch.setattr(
+        prediction_service,
+        "_build_realtime_candidates",
+        lambda _d, params, **_kwargs: (
+            [realtime_ticket],
+            RealtimeMlDiagnostics(attempted=True, success=True),
+            {1: 1.0},
+        ),
+    )
+    monkeypatch.setattr(
+        prediction_service,
+        "_build_pipeline_candidates",
+        lambda _d, params, **_kwargs: ([], None),
+    )
+
+    payload = prediction_service._build_prediction_payload(
+        detail=detail,
+        data_version="v1",
+        snapshot_at="2026-03-31T12:00:00+00:00",
+        allow_fallback=True,
+        session_mode="pro",
+        strategy_mode="single_race_opt",
+        pro_race_tactic="diversify",
+    )
+    assert payload.strategy_summary.budget_per_race == 5000
+    assert payload.single_race_applied_options is not None
+    assert payload.single_race_applied_options.cover_pass_enabled is False
+    assert payload.single_race_applied_options.max_tickets_total == 25
 
 
 def test_get_pro_race_tactic_budget_caps_respects_pro_ceiling(monkeypatch) -> None:

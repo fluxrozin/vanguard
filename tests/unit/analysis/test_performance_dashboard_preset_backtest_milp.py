@@ -19,11 +19,29 @@ from vanguard.analysis.portfolio_simulator import PortfolioParams
 from vanguard.models.prediction import PredictionTicket
 
 
-def test_portfolio_params_for_preset_milp_uses_milp_selector() -> None:
+def test_portfolio_params_for_preset_milp_uses_per_tactic_selector(monkeypatch: pytest.MonkeyPatch) -> None:
+    """v2: conservative/diversify=greedy, aggressive=milp, standard=milp."""
+    monkeypatch.setattr(
+        "vanguard.analysis.performance_dashboard_preset_backtest_milp.is_tactic_profile_v2_enabled",
+        lambda: True,
+    )
     base = PortfolioParams(max_bet_per_race=2400, single_race_max_bet_per_race=2400)
-    params = portfolio_params_for_preset_milp(base, "standard")
+    assert portfolio_params_for_preset_milp(base, "conservative").single_race_selector_mode == "greedy"
+    assert portfolio_params_for_preset_milp(base, "diversified").single_race_selector_mode == "greedy"
+    assert portfolio_params_for_preset_milp(base, "aggressive").single_race_selector_mode == "milp"
+    assert portfolio_params_for_preset_milp(base, "standard").single_race_selector_mode == "milp"
+
+
+def test_portfolio_params_for_preset_milp_force_milp_overrides_profile(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "vanguard.analysis.performance_dashboard_preset_backtest_milp.is_tactic_profile_v2_enabled",
+        lambda: True,
+    )
+    base = PortfolioParams(max_bet_per_race=2400, single_race_max_bet_per_race=2400)
+    params = portfolio_params_for_preset_milp(base, "conservative", force_milp=True)
     assert params.single_race_selector_mode == "milp"
-    assert params.single_race_max_bet_per_race <= base.max_bet_per_race
 
 
 def test_run_and_save_preset_backtest_milp_uses_simulator(
@@ -218,20 +236,25 @@ def test_simulate_preset_milp_on_dataframe_settles_tickets(tmp_path: Path, mocke
         "vanguard.analysis.performance_dashboard_preset_backtest_milp._build_ticket_candidates",
         return_value=[ticket],
     )
+    selected = SingleRaceOptimizationResult(
+        tickets=[ticket],
+        ticket_count=1,
+        objective_score=100.0,
+        expected_profit_sum=100.0,
+        expected_profit_p10=50.0,
+        expected_profit_median=80.0,
+        concentration_share=1.0,
+        gate_passed=True,
+        gate_reasons=(),
+        estimated_or_hit_probability=0.2,
+    )
     mocker.patch(
-        "vanguard.analysis.performance_dashboard_preset_backtest_milp.optimize_single_race_tickets_milp",
-        return_value=SingleRaceOptimizationResult(
-            tickets=[ticket],
-            ticket_count=1,
-            objective_score=100.0,
-            expected_profit_sum=100.0,
-            expected_profit_p10=50.0,
-            expected_profit_median=80.0,
-            concentration_share=1.0,
-            gate_passed=True,
-            gate_reasons=(),
-            estimated_or_hit_probability=0.2,
-        ),
+        "vanguard.analysis.performance_dashboard_preset_backtest_milp._select_tickets_for_preset_backtest",
+        return_value=selected,
+    )
+    mocker.patch(
+        "vanguard.analysis.performance_dashboard_preset_backtest_milp._apply_stake_policy_for_preset_backtest",
+        side_effect=lambda tickets, **_: tickets,
     )
     mocker.patch(
         "vanguard.analysis.performance_dashboard_preset_backtest_milp._apply_cover_pass_if_enabled",
@@ -266,6 +289,6 @@ def test_simulate_preset_milp_on_dataframe_settles_tickets(tmp_path: Path, mocke
         ]
     )
     params = PortfolioParams(single_race_selector_mode="milp")
-    out = simulate_preset_milp_on_dataframe(df=df, params=params)
+    out = simulate_preset_milp_on_dataframe(df=df, params=params, pro_race_tactic="standard")
     assert len(out) == 1
     assert int(out.iloc[0]["bet_amount"]) == 1000

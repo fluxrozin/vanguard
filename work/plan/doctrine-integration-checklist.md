@@ -846,6 +846,7 @@ Gate 正式（層 A 未到達）・§10 延期 4 件・P4 Hard/OPT・P17 legacy 
 - [x] **§9.4.5 v2 予算・戦術**: PRO 有効予算配線、重賞特例無効、`pro_race_tactic` プリセット適用、`ProRaceTacticField` — `prediction_service.py` / `pro-race-tactic-field.tsx`（2026-05-26）
 - [x] **§9.4.5.1 戦術 UI follow-up**: 4 択（標準/保守/分散/積極）、見出し「戦術」、カード「予測実行」、`aggressive` 中間プリセット — `webui-guide.md` / `pro-race-tactic.ts` / `prediction_service.py`（2026-05-26）
 - [x] **§9.4.5.2–§9.4.5.3 v2.6 doctrine 整合**: 戦術プリセット doctrine 表・推奨される使い方・`V2HitRateContextCard` — `webui-guide.md` / `v2-hit-rate-context-card.tsx`（2026-05-26）
+- [x] **戦術プリセット v2 OOF Gate 2（条件付き GO・staging）** — [evidence](../../docs/analysis/evidence/tactic_preset_redesign_oof_20260530.md) · [plan](./tactic-preset-redesign-plan.md)（2026-05-30）
 - [x] **見送り理由表記 follow-up**: 「優位性が低い」統一、券種別レイアウト、スナップショットラベル再生成 — `prediction.py` / `no-bet-labels.ts` / `V2PredictionResult`（2026-05-26）
 - [x] **予測履歴削除 follow-up**: DELETE+POST 削除 API、スクロール維持、削除済み版 GET 抑止 — `use-v2-race-predict.ts` / `api/[[...path]]/route.ts` — [§9.10](../../docs/spec/webui-guide.md#910-予測履歴prediction-timeline--pro--play-同等-ux)（2026-05-26）
 - [x] **P17 Stage 2 follow-up: PLAY 予測読取 API**（`GET .../play/sessions/.../prediction/*` — PRO と対称）— `play_sessions.py`（2026-05-26）

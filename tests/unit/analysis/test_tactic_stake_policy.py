@@ -1,0 +1,90 @@
+"""tactic_stake_policy / AC-06, AC-07 の単体テスト."""
+
+from __future__ import annotations
+
+from vanguard.analysis.portfolio_simulator import PortfolioParams
+from vanguard.analysis.tactic_stake_policy import apply_tactic_stake_policy
+from vanguard.models.prediction import PredictionTicket
+from vanguard.services.tactic_profile import (
+    apply_tactic_profile_to_portfolio_params,
+    get_tactic_profile,
+    resolve_max_tickets,
+    resolve_per_ticket_cap_jpy,
+)
+
+
+def _ticket(*, horse_number: int, bet: int) -> PredictionTicket:
+    return PredictionTicket(
+        race_id="202601010101",
+        horse_number=horse_number,
+        horse_name=f"H{horse_number}",
+        bet_type="wide",
+        horse_number_2=horse_number + 1,
+        confidence=0.15,
+        expected_return_index=1.10,
+        recommended_bet_unit=bet,
+    )
+
+
+def test_none_mode_caps_per_ticket_without_expansion() -> None:
+    """AC-07: 分散 none は 1 点 cap のみ適用し拡大しない."""
+    base = PortfolioParams(max_bet_per_race=2400, kelly_max_bet_per_ticket=5000)
+    params = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="diversify")
+    profile = get_tactic_profile("diversify")
+    assert profile is not None
+    b_disp = params.single_race_max_bet_per_race
+    per_ticket_cap = resolve_per_ticket_cap_jpy(profile=profile, b_disp=b_disp)
+    assert b_disp == 2400
+    assert per_ticket_cap == 600
+    assert resolve_max_tickets(profile=profile, b_disp=b_disp) == 12
+
+    tickets = [_ticket(horse_number=1, bet=2000), _ticket(horse_number=3, bet=2000)]
+    result = apply_tactic_stake_policy(tickets=tickets, params=params, profile=profile)
+    assert result.stake_scaling_applied is False
+    assert all(ticket.recommended_bet_unit <= 600 for ticket in result.tickets)
+    assert sum(ticket.recommended_bet_unit for ticket in result.tickets) <= b_disp
+
+
+def test_none_mode_scales_down_when_over_budget() -> None:
+    params = PortfolioParams(
+        single_race_max_bet_per_race=1000,
+        single_race_stake_scaling_mode="none",
+        kelly_max_bet_per_ticket=5000,
+    )
+    tickets = [_ticket(horse_number=1, bet=700), _ticket(horse_number=3, bet=700)]
+    result = apply_tactic_stake_policy(tickets=tickets, params=params, profile=None)
+    assert result.stake_scaling_applied is False
+    assert sum(ticket.recommended_bet_unit for ticket in result.tickets) <= 1000
+
+
+def test_moderate_mode_can_expand_toward_85_percent() -> None:
+    """moderate: 合計が 85% 未満なら cap 内で拡大しうる."""
+    base = PortfolioParams(max_bet_per_race=5000, kelly_max_bet_per_ticket=5000)
+    params = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="conservative")
+    profile = get_tactic_profile("conservative")
+    assert profile is not None
+    assert params.single_race_stake_scaling_mode == "moderate"
+
+    tickets = [_ticket(horse_number=1, bet=200), _ticket(horse_number=3, bet=200)]
+    result = apply_tactic_stake_policy(tickets=tickets, params=params, profile=profile)
+    total = sum(ticket.recommended_bet_unit for ticket in result.tickets)
+    assert total > 400
+    assert total <= params.single_race_max_bet_per_race
+
+
+def test_stake_policy_uses_b_disp_not_cover_extra() -> None:
+    """AC-06: カバー上乗せ設定があっても B_disp を scaling 基準とする."""
+    params = PortfolioParams(
+        max_bet_per_race=5000,
+        single_race_max_bet_per_race=5000,
+        single_race_stake_scaling_mode="none",
+        single_race_cover_pass_enabled=True,
+        single_race_cover_pass_extra_budget_jpy=1000,
+        kelly_max_bet_per_ticket=5000,
+    )
+    profile = get_tactic_profile("diversify")
+    assert profile is not None
+    tickets = [_ticket(horse_number=1, bet=3000)]
+    result = apply_tactic_stake_policy(tickets=tickets, params=params, profile=profile)
+    assert result.b_disp == 5000
+    assert sum(ticket.recommended_bet_unit for ticket in result.tickets) <= 5000
