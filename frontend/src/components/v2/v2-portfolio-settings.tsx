@@ -327,16 +327,42 @@ export function V2PortfolioSettings({
     if (!preview) {
       return;
     }
+    const committedPreview = preview;
     setCommitLoading(true);
     setError(null);
     void commitPortfolioMutation({
-      preview_hash: preview.preview_hash,
-      mutation_kind: preview.mutation_kind,
+      preview_hash: committedPreview.preview_hash,
+      mutation_kind: committedPreview.mutation_kind,
     })
-      .then((response) => {
-        setCommitSuccess(
-          `適用済み（${response.applied_at}）。runtime: ${response.runtime_override_path}`,
-        );
+      .then(() => {
+        setBudget((prev) => {
+          if (!prev) {
+            return prev;
+          }
+          if (committedPreview.mutation_kind === "parameter_change") {
+            const race = parseOptionalInt(maxBetPerRace);
+            const day = parseOptionalInt(maxBetPerDay);
+            if (race == null || day == null) {
+              return prev;
+            }
+            return {
+              ...prev,
+              max_bet_per_race_jpy: race,
+              max_bet_per_day_jpy: day,
+              has_runtime_override: true,
+            };
+          }
+          const bankroll = parseOptionalInt(kellyBankroll);
+          if (bankroll == null) {
+            return prev;
+          }
+          return {
+            ...prev,
+            kelly_bankroll_jpy: bankroll,
+            has_runtime_override: true,
+          };
+        });
+        setCommitSuccess("設定を反映した");
         setPreview(null);
         setCommitOpen(false);
         setBudgetRefreshToken((token) => token + 1);
@@ -347,7 +373,7 @@ export function V2PortfolioSettings({
       .finally(() => {
         setCommitLoading(false);
       });
-  }, [preview]);
+  }, [preview, maxBetPerRace, maxBetPerDay, kellyBankroll]);
 
   if (readOnly) {
     return (

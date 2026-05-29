@@ -44,7 +44,7 @@ async function buildAuthHeaders(): Promise<Record<string, string>> {
 async function forwardRequest(
   request: Request,
   context: RouteContext,
-  method: "GET" | "POST" | "PUT" | "DELETE",
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
 ): Promise<Response> {
   const { path } = await context.params;
   if (!path || path.length === 0) {
@@ -53,7 +53,8 @@ async function forwardRequest(
 
   const query = new URL(request.url).search;
   const targetUrl = `${BACKEND_BASE}/${path.join("/")}${query}`;
-  const hasJsonBody = method === "POST" || method === "PUT";
+  const hasJsonBody =
+    method === "POST" || method === "PUT" || method === "PATCH";
   const body = hasJsonBody ? await request.text() : undefined;
 
   try {
@@ -110,6 +111,13 @@ export async function PUT(
   context: RouteContext,
 ): Promise<Response> {
   return forwardRequest(request, context, "PUT");
+}
+
+export async function PATCH(
+  request: Request,
+  context: RouteContext,
+): Promise<Response> {
+  return forwardRequest(request, context, "PATCH");
 }
 
 export async function DELETE(

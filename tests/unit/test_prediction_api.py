@@ -548,7 +548,10 @@ def test_predict_returns_no_bet_when_threshold_not_met(monkeypatch) -> None:
     assert job_body["result"]["no_bet_reason"] == "期待値しきい値未達のため見送り"
     assert job_body["result"]["tickets"] == []
     assert len(job_body["result"]["reference_tickets"]) >= 1
-    assert job_body["result"]["strategy_summary"]["budget_per_race"] == 2000
+    budget_per_race = job_body["result"]["strategy_summary"]["budget_per_race"]
+    assert budget_per_race == 2000
+    ref_total = sum(t["recommended_bet_unit"] for t in job_body["result"]["reference_tickets"])
+    assert ref_total <= budget_per_race
     assert job_body["result"]["strategy_summary"]["budget_per_day"] == 30000
     assert all(
         t["bet_type"] in {"win", "show", "wide", "frame_quinella", "quinella", "exacta", "trio", "trifecta"}
@@ -1251,6 +1254,54 @@ def test_resolve_live_race_budget_cap_v2_uses_pro_max_bet_without_grade_special(
         budget_override=None,
     )
     assert cap == 8000
+
+
+def test_build_reference_tickets_respects_race_budget_cap() -> None:
+    """参考候補の合計がレース上限を超えないこと."""
+    candidates = [
+        PredictionTicket(
+            race_id="202605010811",
+            horse_number=i,
+            horse_name=f"H{i}",
+            bet_type="win",
+            confidence=0.5,
+            expected_return_index=2.0 - i * 0.1,
+            recommended_bet_unit=500,
+        )
+        for i in range(1, 7)
+    ]
+    assert sum(t.recommended_bet_unit for t in candidates) == 3000
+    refs = prediction_service._build_reference_tickets(
+        candidates=candidates,
+        budget_per_race=2000,
+        race_id="202605010811",
+    )
+    assert refs is not None
+    assert sum(t.recommended_bet_unit for t in refs) <= 2000
+    assert len(refs) == 4
+
+
+def test_build_reference_tickets_scales_when_single_ticket_exceeds_budget() -> None:
+    """1 点のみで上限超過のときは比例縮小で参考候補を返すこと."""
+    candidates = [
+        PredictionTicket(
+            race_id="202605010811",
+            horse_number=1,
+            horse_name="A",
+            bet_type="win",
+            confidence=0.5,
+            expected_return_index=1.5,
+            recommended_bet_unit=3000,
+        ),
+    ]
+    refs = prediction_service._build_reference_tickets(
+        candidates=candidates,
+        budget_per_race=2000,
+        race_id="202605010811",
+    )
+    assert refs is not None
+    assert len(refs) == 1
+    assert refs[0].recommended_bet_unit <= 2000
 
 
 def test_finalize_selected_tickets_budget_caps_after_grade_special_multiplier() -> None:

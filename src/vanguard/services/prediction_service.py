@@ -1309,6 +1309,40 @@ def _finalize_selected_tickets_budget(
     return scaled
 
 
+def _build_reference_tickets(
+    *,
+    candidates: list[PredictionTicket],
+    budget_per_race: int,
+    race_id: str,
+) -> list[PredictionTicket] | None:
+    """EV 未達参考候補を ERI 降順で整理し、レース予算上限内に収める."""
+    if not candidates:
+        return None
+    sorted_candidates = sorted(
+        candidates,
+        key=lambda x: (-x.expected_return_index, -x.confidence, x.horse_number),
+    )
+    if budget_per_race <= 0:
+        return sorted_candidates
+    selected: list[PredictionTicket] = []
+    total = 0
+    for ticket in sorted_candidates:
+        unit = ticket.recommended_bet_unit
+        if unit < _BET_UNIT_JPY:
+            continue
+        if total + unit > budget_per_race:
+            continue
+        selected.append(ticket)
+        total += unit
+    if not selected:
+        selected = _finalize_selected_tickets_budget(
+            tickets=sorted_candidates,
+            budget_per_race=budget_per_race,
+            race_id=race_id,
+        )
+    return selected or None
+
+
 def _scaled_grade_special_race_cap(*, params: PortfolioParams) -> int | None:
     """PRO 有効 max_bet_per_race に合わせて重賞レース cap をスケールする."""
     from vanguard.analysis.portfolio_toml import budget_profile_base_max_bet_per_race, scale_budget_profile_cap
@@ -2639,12 +2673,10 @@ def _build_prediction_payload_from_resolved_candidates(
             params=params,
             gate_reasons=gate_reasons or (),
         )
-        reference_tickets = (
-            sorted(
-                reference_candidates,
-                key=lambda x: (-x.expected_return_index, -x.confidence, x.horse_number),
-            )
-            or None
+        reference_tickets = _build_reference_tickets(
+            candidates=reference_candidates,
+            budget_per_race=budget_per_race,
+            race_id=detail.race_id,
         )
 
     strategy_name = "portfolio_opt_realtime" if source_path is None else "portfolio_opt_pipeline"
@@ -2892,12 +2924,10 @@ def _build_prediction_payload_odds_approximation_fallback(
             params=params,
             gate_reasons=gate_reasons or (),
         )
-        reference_tickets = (
-            sorted(
-                reference_candidates,
-                key=lambda x: (-x.expected_return_index, -x.confidence, x.horse_number),
-            )
-            or None
+        reference_tickets = _build_reference_tickets(
+            candidates=reference_candidates,
+            budget_per_race=budget_per_race,
+            race_id=detail.race_id,
         )
     strategy_name = "portfolio_opt_limited" if limited_release_mode else "portfolio_opt_fallback"
     summary = PredictionStrategySummary(

@@ -628,6 +628,7 @@ export function previewPortfolioMutation(
 export function commitPortfolioMutation(
   body: PortfolioMutationCommitRequest,
 ): Promise<PortfolioMutationCommitResponse> {
+  invalidateReadCache("portfolio:budget");
   return postJson<
     PortfolioMutationCommitRequest,
     PortfolioMutationCommitResponse
