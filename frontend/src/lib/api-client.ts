@@ -439,12 +439,9 @@ export function evaluatePrediction(
   );
 }
 
-/** ディスク保存済み評価があれば返す。無い場合は null (404 をエラーにしない)。 */
-export async function fetchStoredPredictionEvaluation(
-  raceId: string,
-  predictionVersion: string,
+async function fetchStoredEvaluationAtPath(
+  path: string,
 ): Promise<PredictionEvaluationResponse | null> {
-  const path = `/races/${raceId}/prediction/${encodeURIComponent(predictionVersion)}/evaluation`;
   const res = await fetch(`${API_BASE}${path}`, { cache: "no-store" });
   if (res.status === 404) {
     return null;
@@ -453,6 +450,27 @@ export async function fetchStoredPredictionEvaluation(
     throw await parseApiClientError(res);
   }
   return res.json() as Promise<PredictionEvaluationResponse>;
+}
+
+/** PRO: ディスク保存済み評価があれば返す。無い場合は null (404 をエラーにしない)。 */
+export async function fetchStoredPredictionEvaluation(
+  raceId: string,
+  predictionVersion: string,
+): Promise<PredictionEvaluationResponse | null> {
+  return fetchStoredEvaluationAtPath(
+    `/races/${raceId}/prediction/${encodeURIComponent(predictionVersion)}/evaluation`,
+  );
+}
+
+/** PLAY: ディスク保存済み評価があれば返す。無い場合は null (404 をエラーにしない)。 */
+export async function fetchStoredPlayPredictionEvaluation(
+  sessionId: string,
+  raceId: string,
+  predictionVersion: string,
+): Promise<PredictionEvaluationResponse | null> {
+  return fetchStoredEvaluationAtPath(
+    `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/${encodeURIComponent(predictionVersion)}/evaluation`,
+  );
 }
 
 export function fetchSingleRaceOptionPresets(): Promise<SingleRaceOptionPresetsResponse> {

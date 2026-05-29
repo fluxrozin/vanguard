@@ -78,6 +78,9 @@ function V2PlayRaceDetailContent() {
     deleteAllSnapshots,
     snapshotsDeleting,
     snapshotsDeleteError,
+    predictionEvaluation,
+    predictionEvaluationLoading,
+    predictionEvaluationError,
   } = useV2RacePredict({
     raceId,
     vessel: "play",
@@ -205,6 +208,9 @@ function V2PlayRaceDetailContent() {
                   }
                 : undefined
             }
+            predictionEvaluation={predictionEvaluation}
+            predictionEvaluationLoading={predictionEvaluationLoading}
+            predictionEvaluationError={predictionEvaluationError}
           />
 
           {(raceDecision?.status === "committed" ||

@@ -823,6 +823,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}/evaluation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fetch Play Stored Prediction Evaluation
+     * @description PLAY セッション内の保存済み評価結果を返す (未保存時は 404).
+     */
+    get: operations["fetch_play_stored_prediction_evaluation_api_play_sessions__session_id__races__race_id__prediction__prediction_version__evaluation_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/play/sessions/{session_id}/purchase": {
     parameters: {
       query?: never;
@@ -2022,6 +2042,11 @@ export interface components {
        * @default false
        */
       is_adopted: boolean;
+      /**
+       * Evaluation Outcome
+       * @description 購入推奨 (BET) run の評価結果 (的中/外れ)。払戻未確定時は null
+       */
+      evaluation_outcome?: ("hit" | "miss") | null;
     };
     /**
      * PredictionStrategySummary
@@ -4048,6 +4073,39 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["LatestPredictionResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  fetch_play_stored_prediction_evaluation_api_play_sessions__session_id__races__race_id__prediction__prediction_version__evaluation_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+        race_id: string;
+        prediction_version: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PredictionEvaluationResponse"];
         };
       };
       /** @description Validation Error */

@@ -2067,6 +2067,67 @@
         }
       }
     },
+    "/api/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}/evaluation": {
+      "get": {
+        "tags": [
+          "play-sessions"
+        ],
+        "summary": "Fetch Play Stored Prediction Evaluation",
+        "description": "PLAY セッション内の保存済み評価結果を返す (未保存時は 404).",
+        "operationId": "fetch_play_stored_prediction_evaluation_api_play_sessions__session_id__races__race_id__prediction__prediction_version__evaluation_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "prediction_version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Prediction Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionEvaluationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/play/sessions/{session_id}/purchase": {
       "post": {
         "tags": [
@@ -4717,6 +4778,22 @@
             "title": "Is Adopted",
             "description": "PRO のみ: 当該 run がレースの採用予測である",
             "default": false
+          },
+          "evaluation_outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "hit",
+                  "miss"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluation Outcome",
+            "description": "購入推奨 (BET) run の評価結果 (的中/外れ)。払戻未確定時は null"
           }
         },
         "type": "object",

@@ -42,7 +42,12 @@ export function formatPredictionTimelineChip(
   return `${time} · ${strategy} · ${decision}`;
 }
 
-/** 予測履歴の補助行（点数・金額・PLAY 確定状態）。見送り時も 0 点・0 円で 2 行固定 */
+const EVALUATION_OUTCOME_LABELS = {
+  hit: "的中",
+  miss: "外れ",
+} as const;
+
+/** 予測履歴の補助行（点数・金額・的中/外れ・PLAY 確定状態・採用）。見送り時も 0 点・0 円で 2 行固定 */
 export function formatPredictionTimelineMeta(
   row: PredictionSnapshotListItem,
 ): string {
@@ -50,6 +55,9 @@ export function formatPredictionTimelineMeta(
     `${row.ticket_count} 点`,
     formatYen(row.total_recommended_bet),
   ];
+  if (row.decision === "BET" && row.evaluation_outcome) {
+    parts.push(EVALUATION_OUTCOME_LABELS[row.evaluation_outcome]);
+  }
   if (row.purchase_status) {
     parts.push(PURCHASE_STATUS_LABELS[row.purchase_status]);
   }

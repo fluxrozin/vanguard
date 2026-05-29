@@ -7,6 +7,8 @@ import {
   fetchJobStatus,
   fetchPlaySession,
   fetchRaceDetail,
+  fetchStoredPlayPredictionEvaluation,
+  fetchStoredPredictionEvaluation,
   invalidatePlaySessionCache,
   invalidateRacePredictionCaches,
   predictRace,
@@ -37,6 +39,7 @@ import type {
   LatestPredictionResponse,
   PlaySessionRecord,
   PredictRaceRequestInput,
+  PredictionEvaluationResponse,
   PredictionSnapshotListItem,
   RaceDetail,
   RefreshRaceResponse,
@@ -107,6 +110,9 @@ export interface UseV2RacePredictResult {
   adoptPredictionError: string | null;
   defaultSnapshotVersion: string | null;
   replaceQueryParams: (updates: Record<string, string | null>) => void;
+  predictionEvaluation: PredictionEvaluationResponse | null;
+  predictionEvaluationLoading: boolean;
+  predictionEvaluationError: string | null;
 }
 
 export function useV2RacePredict({
@@ -165,6 +171,13 @@ export function useV2RacePredict({
   >(null);
   const [adoptingPrediction, setAdoptingPrediction] = useState(false);
   const [adoptPredictionError, setAdoptPredictionError] = useState<
+    string | null
+  >(null);
+  const [predictionEvaluation, setPredictionEvaluation] =
+    useState<PredictionEvaluationResponse | null>(null);
+  const [predictionEvaluationLoading, setPredictionEvaluationLoading] =
+    useState(false);
+  const [predictionEvaluationError, setPredictionEvaluationError] = useState<
     string | null
   >(null);
 
@@ -736,6 +749,77 @@ export function useV2RacePredict({
   ]);
 
   useEffect(() => {
+    if (predictionQueryLoading) {
+      return;
+    }
+    if (!predictionCacheHit) {
+      return;
+    }
+    if (
+      prediction == null ||
+      prediction.race_id !== raceId ||
+      prediction.decision !== "BET" ||
+      prediction.tickets.length === 0
+    ) {
+      return;
+    }
+    const syncedWithUrl =
+      predictionVersionFromUrl == null ||
+      prediction.prediction_version === predictionVersionFromUrl;
+    if (!syncedWithUrl) {
+      return;
+    }
+
+    let canceled = false;
+
+    const fetchEvaluation =
+      vessel === "play" && playSessionId
+        ? fetchStoredPlayPredictionEvaluation(
+            playSessionId,
+            raceId,
+            prediction.prediction_version,
+          )
+        : fetchStoredPredictionEvaluation(
+            raceId,
+            prediction.prediction_version,
+          );
+
+    void (async () => {
+      setPredictionEvaluationLoading(true);
+      setPredictionEvaluationError(null);
+      try {
+        const stored = await fetchEvaluation;
+        if (!canceled) {
+          setPredictionEvaluation(stored);
+        }
+      } catch (e) {
+        if (!canceled) {
+          setPredictionEvaluation(null);
+          setPredictionEvaluationError(
+            getErrorMessage(e, "保存済み評価の取得に失敗しました"),
+          );
+        }
+      } finally {
+        if (!canceled) {
+          setPredictionEvaluationLoading(false);
+        }
+      }
+    })();
+
+    return () => {
+      canceled = true;
+    };
+  }, [
+    raceId,
+    vessel,
+    playSessionId,
+    prediction,
+    predictionVersionFromUrl,
+    predictionCacheHit,
+    predictionQueryLoading,
+  ]);
+
+  useEffect(() => {
     const jobIdFromQuery = searchParams.get("jid");
     const jobIdFromStorage = loadPredictionJobId(raceId);
     const restoredJobId = jobIdFromQuery ?? jobIdFromStorage;
@@ -802,6 +886,13 @@ export function useV2RacePredict({
     adoptPredictionError,
     defaultSnapshotVersion,
     replaceQueryParams,
+    predictionEvaluation:
+      predictionEvaluation?.prediction_version ===
+      prediction?.prediction_version
+        ? predictionEvaluation
+        : null,
+    predictionEvaluationLoading,
+    predictionEvaluationError,
   };
 }
 

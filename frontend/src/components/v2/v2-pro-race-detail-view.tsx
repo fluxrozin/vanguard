@@ -118,6 +118,9 @@ function V2ProRaceDetailViewContent({
     adoptingPrediction,
     adoptPredictionError,
     defaultSnapshotVersion,
+    predictionEvaluation,
+    predictionEvaluationLoading,
+    predictionEvaluationError,
   } = useV2RacePredict({
     raceId,
     vessel: "pro",
@@ -212,6 +215,9 @@ function V2ProRaceDetailViewContent({
             vessel="pro"
             showDevDiagnostics={showInternalMetrics}
             predictionQueryLoading={predictionQueryLoading}
+            predictionEvaluation={predictionEvaluation}
+            predictionEvaluationLoading={predictionEvaluationLoading}
+            predictionEvaluationError={predictionEvaluationError}
           />
 
           {showInternalMetrics ? (

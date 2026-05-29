@@ -13,7 +13,9 @@ from vanguard.models.prediction import (
     EvaluationResultPlace,
     LatestPredictionResponse,
     PredictionEvaluationResponse,
+    PredictionSnapshotListItem,
     PredictionTicket,
+    RaceEvaluationOutcome,
 )
 from vanguard.repositories.payout_repository import PayoutRow, fetch_payouts_for_race
 from vanguard.repositories.race_repository import fetch_race_result_top_places
@@ -322,6 +324,63 @@ def ensure_pro_prediction_evaluations(*, user_id: str, race_id: str) -> int:
             prediction_version=prediction.prediction_version,
         )
     return persisted
+
+
+def evaluation_outcome_from_response(
+    evaluation: PredictionEvaluationResponse | None,
+) -> RaceEvaluationOutcome | None:
+    """評価レスポンスからレース単位の的中/外れを返す."""
+    if evaluation is None or not evaluation.tickets:
+        return None
+    return "hit" if any(ticket.is_hit for ticket in evaluation.tickets) else "miss"
+
+
+def enrich_pro_prediction_snapshot_list(
+    *,
+    user_id: str,
+    race_id: str,
+    rows: list[PredictionSnapshotListItem],
+) -> list[PredictionSnapshotListItem]:
+    """予測履歴一覧の各行に購入推奨 run の評価結果を付与する."""
+    if not rows:
+        return rows
+    ensure_pro_prediction_evaluations(user_id=user_id, race_id=race_id)
+    enriched: list[PredictionSnapshotListItem] = []
+    for row in rows:
+        outcome: RaceEvaluationOutcome | None = None
+        if row.decision == "BET":
+            stored = read_evaluation_snapshot(
+                user_id=user_id,
+                race_id=race_id,
+                prediction_version=row.prediction_version,
+            )
+            outcome = evaluation_outcome_from_response(stored)
+        enriched.append(row.model_copy(update={"evaluation_outcome": outcome}))
+    return enriched
+
+
+def enrich_play_prediction_snapshot_list(
+    *,
+    session_id: str,
+    race_id: str,
+    rows: list[PredictionSnapshotListItem],
+) -> list[PredictionSnapshotListItem]:
+    """PLAY 予測履歴一覧の各行に購入推奨 run の評価結果を付与する."""
+    if not rows:
+        return rows
+    ensure_play_prediction_evaluations(session_id=session_id, race_id=race_id)
+    enriched: list[PredictionSnapshotListItem] = []
+    for row in rows:
+        outcome: RaceEvaluationOutcome | None = None
+        if row.decision == "BET":
+            stored = read_play_evaluation_snapshot(
+                session_id=session_id,
+                race_id=race_id,
+                prediction_version=row.prediction_version,
+            )
+            outcome = evaluation_outcome_from_response(stored)
+        enriched.append(row.model_copy(update={"evaluation_outcome": outcome}))
+    return enriched
 
 
 def ensure_play_prediction_evaluations(*, session_id: str, race_id: str) -> int:

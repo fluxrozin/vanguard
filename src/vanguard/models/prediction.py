@@ -13,6 +13,7 @@ BetType = Literal["win", "show", "wide", "frame_quinella", "quinella", "exacta",
 EntryMarkKind = Literal["honmei", "aite", "sankou"]
 MarkBasis = Literal["pre_budget_ev_win", "budget_tickets"]
 PredictionDecision = Literal["BET", "NO_BET", "ERROR"]
+RaceEvaluationOutcome = Literal["hit", "miss"]
 StrategyMode = Literal["long_horizon", "single_race_opt"]
 ProRaceTactic = Literal["conservative", "standard", "diversify", "aggressive", "gamble"]
 SingleRacePresetKey = ProRaceTactic
@@ -565,10 +566,13 @@ class PredictionSnapshotListItem(BaseModel):
         default=False,
         description="PRO のみ: 当該 run がレースの採用予測である",
     )
+    evaluation_outcome: RaceEvaluationOutcome | None = Field(
+        default=None,
+        description="購入推奨 (BET) run の評価結果 (的中/外れ)。払戻未確定時は null",
+    )
 
 
 AdoptedPredictionSource = Literal["auto", "manual"]
-RaceEvaluationOutcome = Literal["hit", "miss"]
 
 
 class ProAdoptedPredictionResponse(BaseModel):

@@ -11,10 +11,12 @@ from vanguard.auth.context import UserContext
 from vanguard.auth.deps import get_current_user
 from vanguard.models.prediction import (
     LatestPredictionResponse,
+    PredictionEvaluationResponse,
     PredictionSnapshotDeleteResponse,
     PredictionSnapshotListItem,
 )
 from vanguard.models.session import PlaySessionRecord
+from vanguard.services.evaluation_snapshot_store import read_play_evaluation_snapshot
 from vanguard.services.play_session_service import (
     PlaySessionServiceError,
     commit_play_race_purchase,
@@ -26,6 +28,10 @@ from vanguard.services.play_session_service import (
     remove_all_play_prediction_snapshots,
     remove_play_prediction_snapshot,
     require_play_session_for_user,
+)
+from vanguard.services.prediction_evaluation_service import (
+    enrich_play_prediction_snapshot_list,
+    ensure_play_prediction_evaluations,
 )
 
 router = APIRouter(tags=["play-sessions"])
@@ -95,7 +101,12 @@ def fetch_play_prediction_snapshots(
 ) -> list[PredictionSnapshotListItem]:
     """PLAY セッション内の保存済み予測スナップショット一覧を返す (新しい順)."""
     _require_owned_play_session(session_id=session_id, user=user)
-    return list_play_prediction_snapshots(session_id=session_id, race_id=race_id)
+    rows = list_play_prediction_snapshots(session_id=session_id, race_id=race_id)
+    return enrich_play_prediction_snapshot_list(
+        session_id=session_id,
+        race_id=race_id,
+        rows=rows,
+    )
 
 
 @router.delete(
@@ -284,6 +295,40 @@ def fetch_play_prediction_by_version(
             },
         )
     return prediction
+
+
+@router.get(
+    "/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}/evaluation",
+    response_model=PredictionEvaluationResponse,
+)
+def fetch_play_stored_prediction_evaluation(
+    session_id: str,
+    race_id: str,
+    prediction_version: str,
+    user: Annotated[UserContext, Depends(get_current_user)],
+) -> PredictionEvaluationResponse:
+    """PLAY セッション内の保存済み評価結果を返す (未保存時は 404)."""
+    _require_owned_play_session(session_id=session_id, user=user)
+    ensure_play_prediction_evaluations(session_id=session_id, race_id=race_id)
+    stored = read_play_evaluation_snapshot(
+        session_id=session_id,
+        race_id=race_id,
+        prediction_version=prediction_version,
+    )
+    if stored is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={
+                "code": "EVALUATION_NOT_FOUND",
+                "message": "保存済み評価が存在しない",
+                "details": {
+                    "session_id": session_id,
+                    "race_id": race_id,
+                    "prediction_version": prediction_version,
+                },
+            },
+        )
+    return stored
 
 
 @router.post("/play/sessions/{session_id}/purchase", response_model=PlaySessionRecord)

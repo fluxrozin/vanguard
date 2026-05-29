@@ -29,6 +29,7 @@ from vanguard.services.evaluation_snapshot_store import (
     write_evaluation_snapshot,
 )
 from vanguard.services.prediction_evaluation_service import (
+    enrich_pro_prediction_snapshot_list,
     ensure_pro_prediction_evaluations,
     evaluate_stored_prediction,
 )
@@ -176,7 +177,12 @@ def fetch_prediction_snapshots(
     user: Annotated[UserContext, Depends(get_current_user)],
 ) -> list[PredictionSnapshotListItem]:
     """ディスク保存済みとメモリキャッシュを統合した予測スナップショット一覧を返す (新しい順)."""
-    return list_user_prediction_snapshots(user_id=user.user_id, race_id=race_id)
+    rows = list_user_prediction_snapshots(user_id=user.user_id, race_id=race_id)
+    return enrich_pro_prediction_snapshot_list(
+        user_id=user.user_id,
+        race_id=race_id,
+        rows=rows,
+    )
 
 
 @router.get(

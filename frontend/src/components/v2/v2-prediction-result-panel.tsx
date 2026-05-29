@@ -1,11 +1,16 @@
 "use client";
 
 import type { ComponentProps } from "react";
+import { PredictionEvaluationPanel } from "@/components/prediction-evaluation-panel";
 import { PredictionSourceAudit } from "@/components/v2/prediction-source-audit";
 import { PredictionTimelinePanel } from "@/components/v2/prediction-timeline-panel";
 import { V2PredictionResult } from "@/components/v2/v2-prediction-result";
 import { V2PredictionUpdateMetadata } from "@/components/v2/v2-prediction-update-metadata";
-import type { LatestPredictionResponse, RaceDetail } from "@/lib/types";
+import type {
+  LatestPredictionResponse,
+  PredictionEvaluationResponse,
+  RaceDetail,
+} from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type PredictionTimelinePanelProps = ComponentProps<
@@ -22,6 +27,9 @@ interface V2PredictionResultPanelProps {
   showDevDiagnostics?: boolean;
   predictionQueryLoading?: boolean;
   playPurchase?: ComponentProps<typeof V2PredictionResult>["playPurchase"];
+  predictionEvaluation?: PredictionEvaluationResponse | null;
+  predictionEvaluationLoading?: boolean;
+  predictionEvaluationError?: string | null;
 }
 
 /** 予測結果見出し・履歴・詳細を一括表示する。 */
@@ -34,6 +42,9 @@ export function V2PredictionResultPanel({
   showDevDiagnostics = false,
   predictionQueryLoading = false,
   playPurchase,
+  predictionEvaluation = null,
+  predictionEvaluationLoading = false,
+  predictionEvaluationError = null,
 }: V2PredictionResultPanelProps) {
   const hasSnapshots = timeline.items.length > 0;
   const shouldShow =
@@ -96,6 +107,13 @@ export function V2PredictionResultPanel({
             race={race}
             showDevDiagnostics={showDevDiagnostics}
             playPurchase={playPurchase}
+          />
+          <PredictionEvaluationPanel
+            prediction={prediction}
+            evaluation={predictionEvaluation}
+            evaluating={predictionEvaluationLoading}
+            evaluationError={predictionEvaluationError}
+            race={race}
           />
         </div>
       )}

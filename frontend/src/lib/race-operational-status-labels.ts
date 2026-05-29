@@ -51,7 +51,13 @@ export const RACE_OPERATIONAL_STATUS_HELP_BY_MODE: Record<
     {
       symbol: "予",
       label: "予測済み",
-      description: "予測を実行済み（採用版がある場合は色が濃い）",
+      description: "予測を実行済み（採用版なし）",
+      tone: "muted",
+    },
+    {
+      symbol: "予",
+      label: "予測済み（採用あり）",
+      description: "予測を実行済みで採用版を選定済み",
       tone: "info",
     },
     {
@@ -95,7 +101,7 @@ export const RACE_OPERATIONAL_STATUS_HELP_BY_MODE: Record<
     {
       symbol: "予",
       label: "予測済み",
-      description: "予測を実行済み",
+      description: "予測を実行済み（購入判断前）",
       tone: "muted",
     },
     {
