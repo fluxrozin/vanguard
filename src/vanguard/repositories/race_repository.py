@@ -117,6 +117,28 @@ WHERE r.race_date IS NOT NULL
 ORDER BY r.race_date DESC
 """
 
+_SQL_RACE_DATE_FILTER = f"""
+  COALESCE(r.status, '') <> 'CANCELLED'
+  AND r.course_cd IN ('01', '02', '03', '04', '05', '06', '07', '08', '09', '10')
+  AND {_SQL_HAS_DISPLAYABLE_RACE_ENTRIES.strip()}
+"""
+
+_SQL_DEFAULT_RACE_DATE_ON_OR_AFTER = f"""
+SELECT MIN(r.race_date) AS race_date
+FROM races r
+WHERE r.race_date IS NOT NULL
+  AND r.race_date >= %s
+  AND {_SQL_RACE_DATE_FILTER.strip()}
+"""
+
+_SQL_DEFAULT_RACE_DATE_BEFORE = f"""
+SELECT MAX(r.race_date) AS race_date
+FROM races r
+WHERE r.race_date IS NOT NULL
+  AND r.race_date < %s
+  AND {_SQL_RACE_DATE_FILTER.strip()}
+"""
+
 _SQL_RACES_BY_DATE = """
 SELECT
     r.race_id,
@@ -550,6 +572,28 @@ def fetch_race_dates() -> list[RaceDateRow]:
     except Exception as e:
         logger.error("開催日一覧の取得に失敗", error=str(e))
         raise QueryError(f"開催日一覧の取得に失敗: {e}") from e
+
+
+def fetch_default_race_date(reference_date: datetime.date) -> datetime.date:
+    """基準日以降で最も近い開催日を返す。なければ基準日より前で最も近い日、それもなければ基準日."""
+    try:
+        with get_connection() as conn, _dict_cursor(conn) as cur:
+            cur.execute(_SQL_DEFAULT_RACE_DATE_ON_OR_AFTER, (reference_date,))
+            row = cur.fetchone()
+            if row is not None and row.get("race_date") is not None:
+                return cast(datetime.date, row["race_date"])
+            cur.execute(_SQL_DEFAULT_RACE_DATE_BEFORE, (reference_date,))
+            row = cur.fetchone()
+            if row is not None and row.get("race_date") is not None:
+                return cast(datetime.date, row["race_date"])
+            return reference_date
+    except Exception as e:
+        logger.error(
+            "既定開催日の取得に失敗",
+            error=str(e),
+            reference_date=str(reference_date),
+        )
+        raise QueryError(f"既定開催日の取得に失敗: {e}") from e
 
 
 def fetch_races_by_date(race_date: datetime.date) -> list[RaceSummaryRow]:

@@ -1,8 +1,8 @@
 "use client";
 
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { fetchRaceDates } from "@/lib/api-client";
+import { fetchDefaultRaceDate, fetchRaceDates } from "@/lib/api-client";
 import {
   parseRaceDateQueryParam,
   resolveDefaultRaceDate,
@@ -17,6 +17,7 @@ export function useRaceListDate(searchParams: SearchParamsLike) {
     () => parseRaceDateQueryParam(searchParams),
     [searchParams],
   );
+  const referenceDateStr = format(new Date(), "yyyy-MM-dd");
   const [overrideDate, setOverrideDate] = useState<Date | null>(null);
   const [autoDate, setAutoDate] = useState<Date | null>(null);
   const [availableDates, setAvailableDates] = useState<string[]>([]);
@@ -33,19 +34,34 @@ export function useRaceListDate(searchParams: SearchParamsLike) {
 
   useEffect(() => {
     let cancelled = false;
-    void fetchRaceDates()
+
+    const datesPromise = fetchRaceDates()
       .then((rows) => {
         if (cancelled) {
-          return;
+          return rows;
         }
-        const dates = rows.map((row) => row.race_date);
-        setAvailableDates(dates);
-        if (!explicitDate) {
-          setAutoDate(resolveDefaultRaceDate(dates));
+        setAvailableDates(rows.map((row) => row.race_date));
+        return rows;
+      })
+      .catch(() => [] as { race_date: string }[]);
+
+    if (explicitDate) {
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    void fetchDefaultRaceDate(referenceDateStr)
+      .then((row) => {
+        if (!cancelled) {
+          setAutoDate(parseISO(row.race_date));
         }
       })
-      .catch(() => {
-        // 日付一覧取得失敗時は基準日（今日）のまま動作させる
+      .catch(async () => {
+        const rows = await datesPromise;
+        if (!cancelled && rows.length > 0) {
+          setAutoDate(resolveDefaultRaceDate(rows.map((row) => row.race_date)));
+        }
       })
       .finally(() => {
         if (!cancelled) {
@@ -56,7 +72,7 @@ export function useRaceListDate(searchParams: SearchParamsLike) {
     return () => {
       cancelled = true;
     };
-  }, [explicitDate]);
+  }, [explicitDate, referenceDateStr]);
 
   const date = overrideDate ?? explicitDate ?? autoDate ?? new Date();
   const dateReady = explicitDate !== null || autoDateReady;

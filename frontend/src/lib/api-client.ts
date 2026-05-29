@@ -1,3 +1,4 @@
+import { format } from "date-fns";
 import type {
   ApiErrorDetail,
   EvaluatePredictionRequest,
@@ -171,6 +172,16 @@ export function fetchRaceDates(): Promise<RaceDate[]> {
   return fetchWithReadCache(
     "races:dates",
     () => fetchJson<RaceDate[]>("/races/dates"),
+    { ttlMs: 120_000 },
+  );
+}
+
+export function fetchDefaultRaceDate(reference?: string): Promise<RaceDate> {
+  const ref = reference?.trim() || format(new Date(), "yyyy-MM-dd");
+  const search = new URLSearchParams({ reference: ref });
+  return fetchWithReadCache(
+    `races:dates:default:${ref}`,
+    () => fetchJson<RaceDate>(`/races/dates/default?${search.toString()}`),
     { ttlMs: 120_000 },
   );
 }

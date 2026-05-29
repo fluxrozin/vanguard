@@ -21,6 +21,7 @@ from vanguard.models.race import (
 )
 from vanguard.repositories.race_repository import (
     RaceEntryOddsAnomalyRow,
+    fetch_default_race_date,
     fetch_race_data_timestamp,
     fetch_race_dates,
     fetch_race_entries,
@@ -190,6 +191,13 @@ def get_race_dates() -> list[RaceDate]:
         _race_dates_cache.extend(dates)
 
     return dates
+
+
+def get_default_race_date(reference_date: datetime.date | None = None) -> RaceDate:
+    """基準日から最も近い開催日 (未来優先) を返す."""
+    ref = reference_date or datetime.date.today()
+    resolved = fetch_default_race_date(ref)
+    return RaceDate(race_date=resolved)
 
 
 def get_races_by_date(race_date: datetime.date) -> list[RaceSummary]:

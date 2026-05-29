@@ -11,9 +11,25 @@ from vanguard.models.prediction import RaceOperationalStatusItem
 from vanguard.models.race import RaceDate, RaceDetail, RaceSummary
 from vanguard.models.session import SessionMode
 from vanguard.services.race_operational_status_service import get_race_operational_statuses
-from vanguard.services.race_service import get_race_dates, get_race_detail, get_races_by_date
+from vanguard.services.race_service import (
+    get_default_race_date,
+    get_race_dates,
+    get_race_detail,
+    get_races_by_date,
+)
 
 router = APIRouter(prefix="/races", tags=["races"])
+
+
+@router.get("/dates/default", response_model=RaceDate)
+def resolve_default_race_date(
+    reference: Annotated[
+        datetime.date | None,
+        Query(description="基準日 (YYYY-MM-DD)。省略時はサーバー当日"),
+    ] = None,
+) -> RaceDate:
+    """出馬表データがある最も近い開催日 (未来優先) を返す."""
+    return get_default_race_date(reference_date=reference)
 
 
 @router.get("/dates", response_model=list[RaceDate])

@@ -54,6 +54,7 @@ function V2RaceListPageContent({
   const [error, setError] = useState<string | null>(null);
 
   const loading = !dateReady || resolvedDateStr !== dateStr;
+  const racesLoaded = !loading;
 
   const courseCodes = useMemo(
     () => Array.from(new Set(races.map((r) => r.course_cd))).sort(),
@@ -118,7 +119,7 @@ function V2RaceListPageContent({
   }, [dateReady, dateStr]);
 
   useEffect(() => {
-    if (!dateReady) {
+    if (!racesLoaded) {
       return;
     }
     if (sessionMode === "play" && !playSessionId) {
@@ -144,7 +145,7 @@ function V2RaceListPageContent({
         }
       });
     return () => ac.abort();
-  }, [dateReady, dateStr, sessionMode, playSessionId]);
+  }, [racesLoaded, dateStr, sessionMode, playSessionId]);
 
   return (
     <div className="space-y-6">

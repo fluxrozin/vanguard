@@ -472,6 +472,59 @@
         }
       }
     },
+    "/api/races/dates/default": {
+      "get": {
+        "tags": [
+          "races"
+        ],
+        "summary": "Resolve Default Race Date",
+        "description": "出馬表データがある最も近い開催日 (未来優先) を返す.",
+        "operationId": "resolve_default_race_date_api_races_dates_default_get",
+        "parameters": [
+          {
+            "name": "reference",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "基準日 (YYYY-MM-DD)。省略時はサーバー当日",
+              "title": "Reference"
+            },
+            "description": "基準日 (YYYY-MM-DD)。省略時はサーバー当日"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceDate"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/races/dates": {
       "get": {
         "tags": [

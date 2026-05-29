@@ -7,6 +7,7 @@ import { declareProSession, readV2Session } from "@/lib/v2-session";
 import { useV2Session } from "@/lib/use-v2-session";
 import { V2_PLAY_HOME_PATH } from "@/lib/v2-route-guards";
 import { getV2RaceListPath } from "@/lib/v2-race-list-href";
+import { prefetchRaceListData } from "@/lib/race-list-prefetch";
 import { cn } from "@/lib/utils";
 
 type Vessel = "pro" | "play";
@@ -75,6 +76,7 @@ export function V2Nav({ vessel, racesHref }: V2NavProps = {}) {
             <Link
               key={item.label}
               href={item.href}
+              onMouseEnter={prefetchRaceListData}
               className={cn(
                 "transition-colors",
                 isActive(pathname, item.href, item.exact)
@@ -89,6 +91,9 @@ export function V2Nav({ vessel, racesHref }: V2NavProps = {}) {
             <Link
               key={item.label}
               href={item.href}
+              onMouseEnter={
+                item.label === "レース一覧" ? prefetchRaceListData : undefined
+              }
               onClick={
                 item.href.startsWith("/pro") ? handleProNavClick : undefined
               }
