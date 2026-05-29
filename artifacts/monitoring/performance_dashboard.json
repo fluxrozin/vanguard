@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-05-28T08:51:09.142964+00:00",
+  "generated_at": "2026-05-29T18:28:30.045367+00:00",
   "data_kind": "forward_ops",
   "validation_period": {
     "start": "2026-02-07",
@@ -61,7 +61,7 @@
   "backtest_conditions": {
     "available": true,
     "source": "mvp_weekly",
-    "description": "CG1 対象週の portfolio_bets / predictions を横断集計した本番運用（実運用成績）サマリ",
+    "description": "CG1 対象週の portfolio_bets / predictions を横断集計した実運用サマリ",
     "filters": {
       "count_for_cg1": true,
       "canonical_week_label_only": true
@@ -70,7 +70,15 @@
     "preset_backtest": {
       "approach": "single_race_milp",
       "params_toml": "artifacts/portfolio_opt/best_portfolio_config.toml",
-      "selector_mode": "milp",
+      "selector_mode": "per_tactic",
+      "selector_per_tactic": true,
+      "selector_by_preset": {
+        "standard": "milp",
+        "conservative": "greedy",
+        "diversified": "greedy",
+        "aggressive": "milp"
+      },
+      "tactic_profile_v2": true,
       "windows": {
         "2023_2024": "artifacts/baseline/oof_predictions_2023_2024.csv",
         "2024_2025": "artifacts/baseline/oof_predictions_2024_2025.csv"
@@ -79,7 +87,7 @@
         "2023_2024": "artifacts/monitoring/preset_backtest_milp_settlement/settlement_supplement_2023_2024.csv",
         "2024_2025": "artifacts/monitoring/preset_backtest_milp_settlement/settlement_supplement_2024_2025.csv"
       },
-      "generated_at": "2026-05-28T08:36:32.688871+00:00"
+      "generated_at": "2026-05-29T18:03:43.930940+00:00"
     }
   },
   "presets": [
@@ -87,21 +95,21 @@
       "key": "standard",
       "label": "標準",
       "available": true,
-      "roi": 0.8222511668294801,
+      "roi": 0.8232521017345962,
       "hit_rate": 0.03541628036343408,
-      "max_drawdown": -4.050139925373134,
-      "monthly_positive_rate": 0.375,
+      "max_drawdown": -5.320823638319697,
+      "monthly_positive_rate": 0.3125,
       "n_bets": 5393,
       "n_races": 3044,
-      "total_bet": 6449100,
-      "total_return": 5302780,
-      "total_profit": -1146320,
+      "total_bet": 10336700,
+      "total_return": 8509710,
+      "total_profit": -1826990,
       "max_losing_streak_bets": 157,
       "max_losing_streak_races": 93,
       "longest_slump_days": 118,
       "forward_ops": {
         "key": "production",
-        "label": "本番運用（実運用成績）",
+        "label": "実運用",
         "available": true,
         "roi": 0.830446422550408,
         "hit_rate": 0.12290167865707434,
@@ -118,52 +126,52 @@
       "key": "conservative",
       "label": "保守",
       "available": true,
-      "roi": 1.1804026423403586,
-      "hit_rate": 0.023890784982935155,
-      "max_drawdown": -0.9099173553719008,
-      "monthly_positive_rate": 0.25,
-      "n_bets": 293,
-      "n_races": 273,
-      "total_bet": 317900,
-      "total_return": 375250,
-      "total_profit": 57350,
-      "max_losing_streak_bets": 103,
-      "max_losing_streak_races": 98,
-      "longest_slump_days": 52
+      "roi": 0.6881843575418994,
+      "hit_rate": 0.11536312849162011,
+      "max_drawdown": -9.128474293212454,
+      "monthly_positive_rate": 0.125,
+      "n_bets": 3580,
+      "n_races": 3580,
+      "total_bet": 2506000,
+      "total_return": 1724590,
+      "total_profit": -781410,
+      "max_losing_streak_bets": 58,
+      "max_losing_streak_races": 58,
+      "longest_slump_days": 134
     },
     {
       "key": "diversified",
       "label": "分散",
       "available": true,
-      "roi": 0.6993250548802464,
-      "hit_rate": 0.028735632183908046,
-      "max_drawdown": -6.2805295447206975,
-      "monthly_positive_rate": 0.1875,
-      "n_bets": 1218,
-      "n_races": 1007,
-      "total_bet": 3052100,
-      "total_return": 2134410,
-      "total_profit": -917690,
-      "max_losing_streak_bets": 120,
-      "max_losing_streak_races": 98,
-      "longest_slump_days": 93
+      "roi": 0.7603395030166684,
+      "hit_rate": 0.09849476439790576,
+      "max_drawdown": -11.91021986970684,
+      "monthly_positive_rate": 0.125,
+      "n_bets": 6112,
+      "n_races": 3056,
+      "total_bet": 4889500,
+      "total_return": 3717680,
+      "total_profit": -1171820,
+      "max_losing_streak_bets": 91,
+      "max_losing_streak_races": 45,
+      "longest_slump_days": 133
     },
     {
       "key": "aggressive",
       "label": "積極",
       "available": true,
-      "roi": 0.8583894853757867,
-      "hit_rate": 0.03942288152814469,
-      "max_drawdown": -2.4528407621346666,
-      "monthly_positive_rate": 0.25,
-      "n_bets": 4921,
-      "n_races": 2801,
-      "total_bet": 5402000,
-      "total_return": 4637020,
-      "total_profit": -764980,
-      "max_losing_streak_bets": 125,
-      "max_losing_streak_races": 62,
-      "longest_slump_days": 118
+      "roi": 0.7962844527892274,
+      "hit_rate": 0.06655216831258051,
+      "max_drawdown": -4.670093404715799,
+      "monthly_positive_rate": 0.1875,
+      "n_bets": 4658,
+      "n_races": 2999,
+      "total_bet": 6817300,
+      "total_return": 5428510,
+      "total_profit": -1388790,
+      "max_losing_streak_bets": 98,
+      "max_losing_streak_races": 63,
+      "longest_slump_days": 131
     }
   ],
   "metrics_by_bet_type": {
@@ -1258,9 +1266,9 @@
     "model_verdict": "normal",
     "drawdown_verdict": "below_low",
     "overall_verdict": "caution",
-    "recommended_preset_label": "保守",
+    "recommended_preset_label": "標準",
     "recommendation_comment": "回収またはドローダウンが想定を下回っている。shrink フェーズの遵守を優先する。",
-    "strong_condition_label": "競馬場×距離「京都 1600m」で本番運用（実運用成績）が好調"
+    "strong_condition_label": "競馬場×距離「京都 1600m」で実運用が好調"
   },
   "preset_streak_reference": {
     "available": true,
@@ -1279,37 +1287,37 @@
       {
         "key": "conservative",
         "label": "保守",
-        "max_losing_streak_bets": 103,
-        "max_losing_streak_races": 98,
-        "longest_slump_days": 52,
-        "n_bets": 293,
-        "n_races": 273
+        "max_losing_streak_bets": 58,
+        "max_losing_streak_races": 58,
+        "longest_slump_days": 134,
+        "n_bets": 3580,
+        "n_races": 3580
       },
       {
         "key": "diversified",
         "label": "分散",
-        "max_losing_streak_bets": 120,
-        "max_losing_streak_races": 98,
-        "longest_slump_days": 93,
-        "n_bets": 1218,
-        "n_races": 1007
+        "max_losing_streak_bets": 91,
+        "max_losing_streak_races": 45,
+        "longest_slump_days": 133,
+        "n_bets": 6112,
+        "n_races": 3056
       },
       {
         "key": "aggressive",
         "label": "積極",
-        "max_losing_streak_bets": 125,
-        "max_losing_streak_races": 62,
-        "longest_slump_days": 118,
-        "n_bets": 4921,
-        "n_races": 2801
+        "max_losing_streak_bets": 98,
+        "max_losing_streak_races": 63,
+        "longest_slump_days": 131,
+        "n_bets": 4658,
+        "n_races": 2999
       }
     ]
   },
   "layer_c": {
-    "generated_at": "2026-05-28T08:51:09.187427+00:00",
+    "generated_at": "2026-05-29T18:28:30.094661+00:00",
     "layer": "C",
     "t_preset": "2026-05-28",
-    "note": "§4.27 係数 v1 凍結の正本窓。層 O（OOF MILP）は係数決定に使わない。",
+    "note": "§4.27 係数 v1 凍結の正本窓。層 O (OOF MILP) は係数決定に使わない。",
     "available": true,
     "reason": "no_bets_after_t_preset",
     "n_bets_total": 0,

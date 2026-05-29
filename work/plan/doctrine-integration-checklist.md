@@ -80,6 +80,8 @@
 
 **2026-05-30 戦術プリセット v2 完了**: Phase 1a–2c 実装 · OOF 再 BT · Gate 2 **条件付き GO（staging）** — [OOF evidence](../../docs/analysis/evidence/tactic_preset_redesign_oof_20260530.md) · [plan](./tactic-preset-redesign-plan.md) · [design](./tactic-preset-redesign-design.md)
 
+**2026-05-30 データ到達待ちバッチ（優先 1–6）**: プローブ · PLAY owner · 戦術 v2 staging 観察開始 · P17 Stage 5 · B+-4 replay · 合議/sync — [batch](../../docs/analysis/evidence/data_wait_batch_1_to_6_20260530.md)
+
 ## 1. Phase 進捗ダッシュボード
 
 > **着手予定週**列は加速トラック（A*）を示す。括弧内は標準 16 週（W*）の旧値。

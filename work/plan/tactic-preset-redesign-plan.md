@@ -1,6 +1,6 @@
 # 戦術プリセット再設計 — 実装計画書
 
-Status: **Implemented v2.1**（2026-05-30 — Phase 1a–2c 完了・Gate 2 条件付き GO staging）
+Status: **Implemented v2.1**（2026-05-30 — Phase 1a–2c 完了・Gate 2 条件付き GO staging · **O5 観察開始 2026-05-30** — [batch §3](../../docs/analysis/evidence/data_wait_batch_1_to_6_20260530.md)）
 
 詳細設計: [`tactic-preset-redesign-design.md`](./tactic-preset-redesign-design.md) **v2.1**
 

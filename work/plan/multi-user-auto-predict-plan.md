@@ -287,7 +287,7 @@ Phase 0 ──→ Phase 1 ──→ Phase 2 ──→ Phase 3 ──→ Phase 4 
 | 既存スナップショット移行 | 履歴消失               | 読取専用アーカイブ + 新パスのみ書込 |
 | 二重ログイン UX          | Phase 1〜4             | Phase 5 で CF 削除（**2026-05-29 完了**） |
 
-**進捗サマリー（2026-05-29）**: [Gate 0 証跡](../../docs/analysis/evidence/multi_user_auto_predict_app_db_gate0_20260529.md) PASS · [Phase 5 証跡](../../docs/analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md) 条件付き GO（OAuth 一本化・手動 smoke 完了）。残: 自動予測 `success` / t6 retry（開催日）· Phase 2 PLAY owner 手動確認。
+**進捗サマリー（2026-05-30）**: [Gate 0 証跡](../../docs/analysis/evidence/multi_user_auto_predict_app_db_gate0_20260529.md) PASS · [Phase 5 証跡](../../docs/analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md) 条件付き GO · [PLAY owner 回帰](../../docs/analysis/evidence/data_wait_batch_1_to_6_20260530.md) §2 PASS。残: 自動予測 `success` / t6 retry（**開催日**）。
 
 ---
 
@@ -333,7 +333,7 @@ Phase 0 ──→ Phase 1 ──→ Phase 2 ──→ Phase 3 ──→ Phase 4 
 
 - [x] admin CRUD UI 動作 — 2026-05-29 本番ブラウザ確認
 - [x] `/pro/settings` が per-user 予算 — 2026-05-29 本番ブラウザ確認
-- [ ] PLAY owner チェック — ブラウザ手動確認待ち
+- [x] PLAY owner チェック — 2026-05-30 自動回帰 PASS（`test_play_session_owner` + `test_play_sessions_api` + isolation）— [batch §2](../../docs/analysis/evidence/data_wait_batch_1_to_6_20260530.md)
 
 ### Phase 3
 
