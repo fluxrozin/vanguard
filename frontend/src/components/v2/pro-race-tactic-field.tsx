@@ -5,17 +5,17 @@ import {
   SegmentedControlItem,
 } from "@/components/ui/segmented-control";
 import {
-  PRO_RACE_TACTIC_HINTS,
-  PRO_RACE_TACTIC_UI_CHOICES,
-  type ProRaceTacticUiKey,
-} from "@/constants/pro-race-tactic";
-import { cn } from "@/lib/utils";
-import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  PRO_RACE_TACTIC_HINTS,
+  PRO_RACE_TACTIC_UI_CHOICES,
+  type ProRaceTacticUiKey,
+} from "@/constants/pro-race-tactic";
+import { cn } from "@/lib/utils";
 
 const PRO_RACE_TACTIC_SEGMENT_VALUE = {
   standard: "standard",
@@ -79,18 +79,18 @@ export function ProRaceTacticField({
         <span className="font-medium">戦術</span>
         <span className="text-foreground font-semibold">{selectedLabel}</span>
       </div>
-      <SegmentedControl
-        type="single"
-        value={toProRaceTacticSegmentValue(value)}
-        onValueChange={(next) => {
-          if (!next) {
-            return;
-          }
-          onChange(fromProRaceTacticSegmentValue(next));
-        }}
-        disabled={disabled}
-      >
-        <TooltipProvider delayDuration={300}>
+      <TooltipProvider delayDuration={300}>
+        <SegmentedControl
+          type="single"
+          value={toProRaceTacticSegmentValue(value)}
+          onValueChange={(next) => {
+            if (!next) {
+              return;
+            }
+            onChange(fromProRaceTacticSegmentValue(next));
+          }}
+          disabled={disabled}
+        >
           {PRO_RACE_TACTIC_UI_CHOICES.map((choice) => {
             const segmentValue = toProRaceTacticSegmentValue(choice.value);
             const hintKey = choice.value ?? "standard";
@@ -98,33 +98,36 @@ export function ProRaceTacticField({
               resolveTacticBudgetCap(choice.value, tacticBudgetCaps),
             );
             return (
-              <Tooltip key={segmentValue}>
-                <TooltipTrigger asChild>
-                  <SegmentedControlItem
-                    value={segmentValue}
-                    aria-label={choice.label}
-                  >
-                    <span>{choice.label}</span>
-                    {budgetLabel && (
-                      <span
-                        className={cn(
-                          "text-muted-foreground/60 text-[10px] font-normal tabular-nums",
-                          "group-data-[state=on]:text-primary-foreground/80",
-                        )}
-                      >
-                        上限 {budgetLabel}
-                      </span>
-                    )}
-                  </SegmentedControlItem>
-                </TooltipTrigger>
-                <TooltipContent side="bottom" className="max-w-xs text-xs">
-                  {PRO_RACE_TACTIC_HINTS[hintKey]}
-                </TooltipContent>
-              </Tooltip>
+              <SegmentedControlItem
+                key={segmentValue}
+                value={segmentValue}
+                aria-label={choice.label}
+              >
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span className="flex w-full flex-col items-center justify-center gap-0.5">
+                      <span>{choice.label}</span>
+                      {budgetLabel && (
+                        <span
+                          className={cn(
+                            "text-muted-foreground/60 text-[10px] font-normal tabular-nums",
+                            "group-data-[state=on]:text-primary-foreground/80",
+                          )}
+                        >
+                          上限 {budgetLabel}
+                        </span>
+                      )}
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="max-w-xs text-xs">
+                    {PRO_RACE_TACTIC_HINTS[hintKey]}
+                  </TooltipContent>
+                </Tooltip>
+              </SegmentedControlItem>
             );
           })}
-        </TooltipProvider>
-      </SegmentedControl>
+        </SegmentedControl>
+      </TooltipProvider>
     </div>
   );
 }

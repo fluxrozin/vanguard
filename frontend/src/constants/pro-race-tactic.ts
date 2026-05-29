@@ -37,16 +37,19 @@ export const PRO_RACE_TACTIC_UI_CHOICES: ReadonlyArray<{
   { value: "aggressive", label: "積極" },
 ];
 
-/** v3 PRO 戦術ボタン用の短い説明（v2 TacticProfile 同期） */
+/** v3 PRO 戦術ボタン用ツールチップ（一般ユーザー向けの平易な説明） */
 export const PRO_RACE_TACTIC_HINTS: Record<
   ProRaceTacticUiKey | "standard",
   string
 > = {
-  standard: "週次 MILP 正本。1 レース予算はポートフォリオ設定どおり。",
-  conservative: "複勝・ワイド中心。予算 60%・1 点大きめ・点数少なめ。",
+  standard:
+    "いつもどおりの運用です。設定画面の 1 レース上限をそのまま使います。",
+  conservative:
+    "複勝・ワイドなど当たりやすい券種中心。1 レースの予算は控えめで、買い目は少なめです。",
   diversify:
-    "多点数・小額・券種 cap。ワイド/馬連/三連複で面的に広げる（カバー通過なし）。",
-  aggressive: "単勝・馬単中心。EV 最大化・MILP 選抜。",
+    "複数の馬・券種に小さく分けて買います。ワイドや馬連などで、当たりの幅を広げます。",
+  aggressive:
+    "単勝・馬単など高配当券種中心。配当が見込める買い目を優先します。",
 };
 
 export function isProRaceTacticKey(value: string): value is ProRaceTacticKey {
