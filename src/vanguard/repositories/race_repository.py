@@ -92,19 +92,28 @@ class ResultPlaceRow(TypedDict):
 # SQL
 # ---------------------------------------------------------------------------
 
-_SQL_RACE_DATES = """
+# 出馬表 UI に表示可能な出走馬が存在するか。data_division='1' 出走馬名表のみは除外する。
+_SQL_HAS_DISPLAYABLE_RACE_ENTRIES = """
+EXISTS (
+  SELECT 1
+  FROM race_entries re
+  WHERE re.race_id = r.race_id
+    AND re.is_cancelled = false
+    AND re.exception_cd = '0'
+    AND (
+      re.data_division IN ('4', '5', '7')
+      OR COALESCE(re.data_division, '') NOT IN ('0', '1', '9')
+    )
+)
+"""
+
+_SQL_RACE_DATES = f"""
 SELECT DISTINCT r.race_date
 FROM races r
 WHERE r.race_date IS NOT NULL
   AND COALESCE(r.status, '') <> 'CANCELLED'
   AND r.course_cd IN ('01', '02', '03', '04', '05', '06', '07', '08', '09', '10')
-  AND EXISTS (
-    SELECT 1
-    FROM race_entries re
-    WHERE re.race_id = r.race_id
-      AND re.is_cancelled = false
-      AND re.exception_cd = '0'
-  )
+  AND {_SQL_HAS_DISPLAYABLE_RACE_ENTRIES.strip()}
 ORDER BY r.race_date DESC
 """
 

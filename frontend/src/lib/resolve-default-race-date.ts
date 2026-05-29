@@ -16,7 +16,7 @@ export function parseRaceDateQueryParam(params: {
 }
 
 /**
- * 出馬表データのある開催日から、既定表示日を決める。
+ * 出馬表 UI に表示可能な出走馬データがある開催日から、既定表示日を決める。
  * 基準日以降で最も近い日を優先し、なければ基準日より前で最も近い日を返す。
  */
 export function resolveDefaultRaceDate(
