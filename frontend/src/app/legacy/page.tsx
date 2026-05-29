@@ -1,26 +1,13 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { format, isValid, parseISO } from "date-fns";
 import { useSearchParams } from "next/navigation";
 import { DateSelector } from "@/components/date-selector";
 import { RaceList } from "@/components/race-list";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchRaceDates, fetchRacesByDate } from "@/lib/api-client";
+import { fetchRacesByDate } from "@/lib/api-client";
 import type { RaceSummary } from "@/lib/types";
-
-function parseInitialDateFromParams(params: {
-  get(name: string): string | null;
-}): Date {
-  const queryDate = params.get("date");
-  if (queryDate) {
-    const parsed = parseISO(queryDate);
-    if (isValid(parsed)) {
-      return parsed;
-    }
-  }
-  return new Date();
-}
+import { useRaceListDate } from "@/lib/use-race-list-date";
 
 function HomePageSkeleton() {
   return (
@@ -40,18 +27,14 @@ function HomePageSkeleton() {
 
 function HomePageContent() {
   const searchParams = useSearchParams();
-  const [date, setDate] = useState<Date>(() =>
-    parseInitialDateFromParams(searchParams),
-  );
+  const { date, setDate, dateStr, availableDates, dateReady } =
+    useRaceListDate(searchParams);
   const [selectedCourseCd, setSelectedCourseCd] = useState<string>(
     () => searchParams.get("course") ?? "",
   );
   const [races, setRaces] = useState<RaceSummary[]>([]);
-  const [availableDates, setAvailableDates] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const dateStr = format(date, "yyyy-MM-dd");
 
   const courseCodes = useMemo(
     () => Array.from(new Set(races.map((r) => r.course_cd))).sort(),
@@ -63,13 +46,16 @@ function HomePageContent() {
       : (courseCodes[0] ?? "");
 
   const [fetchDateStr, setFetchDateStr] = useState(dateStr);
-  if (dateStr !== fetchDateStr) {
+  if (dateReady && dateStr !== fetchDateStr) {
     setFetchDateStr(dateStr);
     setLoading(true);
     setError(null);
   }
 
   useEffect(() => {
+    if (!dateReady) {
+      return;
+    }
     const params = new URLSearchParams(window.location.search);
     params.set("date", dateStr);
     if (activeCourseCd) {
@@ -81,19 +67,12 @@ function HomePageContent() {
     if (nextUrl !== `${window.location.pathname}${window.location.search}`) {
       window.history.replaceState(null, "", nextUrl);
     }
-  }, [dateStr, activeCourseCd]);
+  }, [dateReady, dateStr, activeCourseCd]);
 
   useEffect(() => {
-    void fetchRaceDates()
-      .then((dates) => {
-        setAvailableDates(dates.map((d) => d.race_date));
-      })
-      .catch(() => {
-        // 日付一覧取得失敗時は日付制限なしで動作させる
-      });
-  }, []);
-
-  useEffect(() => {
+    if (!dateReady) {
+      return;
+    }
     const ac = new AbortController();
     void fetchRacesByDate(dateStr, { signal: ac.signal })
       .then((data) => {
@@ -114,7 +93,7 @@ function HomePageContent() {
         }
       });
     return () => ac.abort();
-  }, [dateStr]);
+  }, [dateReady, dateStr]);
 
   return (
     <div className="space-y-6">
@@ -127,7 +106,7 @@ function HomePageContent() {
         />
       </div>
 
-      {loading && (
+      {(loading || !dateReady) && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="h-28 w-full rounded-xl" />
@@ -141,7 +120,7 @@ function HomePageContent() {
         </div>
       )}
 
-      {!loading && !error && (
+      {!loading && dateReady && !error && (
         <RaceList
           races={races}
           date={dateStr}

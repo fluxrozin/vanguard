@@ -1,30 +1,13 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { format, isValid, parseISO } from "date-fns";
 import { useSearchParams } from "next/navigation";
 import { DateSelector } from "@/components/date-selector";
 import { V2RaceList } from "@/components/v2/v2-race-list";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  fetchRaceDates,
-  fetchRaceOperationalStatus,
-  fetchRacesByDate,
-} from "@/lib/api-client";
+import { fetchRaceOperationalStatus, fetchRacesByDate } from "@/lib/api-client";
 import type { RaceOperationalStatusItem, RaceSummary } from "@/lib/types";
-
-function parseInitialDateFromParams(params: {
-  get(name: string): string | null;
-}): Date {
-  const queryDate = params.get("date");
-  if (queryDate) {
-    const parsed = parseISO(queryDate);
-    if (isValid(parsed)) {
-      return parsed;
-    }
-  }
-  return new Date();
-}
+import { useRaceListDate } from "@/lib/use-race-list-date";
 
 function V2RaceListPageSkeleton() {
   return (
@@ -58,9 +41,8 @@ function V2RaceListPageContent({
   playSessionId,
 }: V2RaceListPageProps) {
   const searchParams = useSearchParams();
-  const [date, setDate] = useState<Date>(() =>
-    parseInitialDateFromParams(searchParams),
-  );
+  const { date, setDate, dateStr, availableDates, dateReady } =
+    useRaceListDate(searchParams);
   const [selectedCourseCd, setSelectedCourseCd] = useState<string>(
     () => searchParams.get("course") ?? "",
   );
@@ -68,12 +50,10 @@ function V2RaceListPageContent({
   const [operationalStatuses, setOperationalStatuses] = useState<
     RaceOperationalStatusItem[]
   >([]);
-  const [availableDates, setAvailableDates] = useState<string[]>([]);
   const [resolvedDateStr, setResolvedDateStr] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const dateStr = format(date, "yyyy-MM-dd");
-  const loading = resolvedDateStr !== dateStr;
+  const loading = !dateReady || resolvedDateStr !== dateStr;
 
   const courseCodes = useMemo(
     () => Array.from(new Set(races.map((r) => r.course_cd))).sort(),
@@ -94,6 +74,9 @@ function V2RaceListPageContent({
   }, [operationalStatuses]);
 
   useEffect(() => {
+    if (!dateReady) {
+      return;
+    }
     const params = new URLSearchParams(window.location.search);
     params.set("date", dateStr);
     if (activeCourseCd) {
@@ -105,19 +88,12 @@ function V2RaceListPageContent({
     if (nextUrl !== `${window.location.pathname}${window.location.search}`) {
       window.history.replaceState(null, "", nextUrl);
     }
-  }, [dateStr, activeCourseCd]);
+  }, [dateReady, dateStr, activeCourseCd]);
 
   useEffect(() => {
-    void fetchRaceDates()
-      .then((dates) => {
-        setAvailableDates(dates.map((d) => d.race_date));
-      })
-      .catch(() => {
-        // 日付一覧取得失敗時は日付制限なしで動作させる
-      });
-  }, []);
-
-  useEffect(() => {
+    if (!dateReady) {
+      return;
+    }
     const ac = new AbortController();
     void fetchRacesByDate(dateStr, { signal: ac.signal })
       .then((data) => {
@@ -139,9 +115,12 @@ function V2RaceListPageContent({
         }
       });
     return () => ac.abort();
-  }, [dateStr]);
+  }, [dateReady, dateStr]);
 
   useEffect(() => {
+    if (!dateReady) {
+      return;
+    }
     if (sessionMode === "play" && !playSessionId) {
       return;
     }
@@ -165,7 +144,7 @@ function V2RaceListPageContent({
         }
       });
     return () => ac.abort();
-  }, [dateStr, sessionMode, playSessionId]);
+  }, [dateReady, dateStr, sessionMode, playSessionId]);
 
   return (
     <div className="space-y-6">

@@ -515,20 +515,19 @@ export function V2PortfolioSettings({
           >
             {previewLoading ? "プレビュー中…" : "プレビューを表示"}
           </Button>
+
+          {error ? (
+            <p className="text-destructive text-sm" role="alert">
+              {error}
+            </p>
+          ) : null}
+          {commitSuccess ? (
+            <p className="text-sm text-emerald-700" role="status">
+              {commitSuccess}
+            </p>
+          ) : null}
         </CardContent>
       </Card>
-
-      {error && (
-        <p className="text-destructive text-sm" role="alert">
-          {error}
-        </p>
-      )}
-
-      {commitSuccess && (
-        <p className="text-sm break-words text-emerald-700" role="status">
-          {commitSuccess}
-        </p>
-      )}
 
       {preview && (
         <Card variant="edge" className="border-primary/40">

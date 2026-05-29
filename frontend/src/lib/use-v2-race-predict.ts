@@ -583,26 +583,7 @@ export function useV2RacePredict({
         if (merged.length > 0) {
           return;
         }
-        try {
-          const latest = await restoreLatestPredictionFromServer(
-            snapshotClient,
-            raceId,
-          );
-          if (canceled) {
-            return;
-          }
-          if (latest != null) {
-            applyLatestPrediction(latest);
-            return;
-          }
-        } catch (e) {
-          if (!canceled) {
-            setPredictionError(
-              getErrorMessage(e, "予測結果の取得に失敗しました"),
-            );
-          }
-          return;
-        }
+        // スナップショット一覧が空なら latest も存在しない。404 を避けるため latest は呼ばない。
         clearPredictionState();
       })
       .catch(async () => {

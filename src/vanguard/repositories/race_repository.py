@@ -98,6 +98,13 @@ FROM races r
 WHERE r.race_date IS NOT NULL
   AND COALESCE(r.status, '') <> 'CANCELLED'
   AND r.course_cd IN ('01', '02', '03', '04', '05', '06', '07', '08', '09', '10')
+  AND EXISTS (
+    SELECT 1
+    FROM race_entries re
+    WHERE re.race_id = r.race_id
+      AND re.is_cancelled = false
+      AND re.exception_cd = '0'
+  )
 ORDER BY r.race_date DESC
 """
 
