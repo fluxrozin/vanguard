@@ -46,6 +46,13 @@ function isPredictionNotFoundError(error: unknown): boolean {
   return error instanceof ApiClientError && error.status === 404;
 }
 
+function shouldPreservePredictionOnSnapshotReload(
+  current: LatestPredictionResponse | null,
+  raceId: string,
+): boolean {
+  return current?.race_id === raceId;
+}
+
 export interface UseV2RacePredictOptions {
   raceId: string;
   vessel: PredictionVessel;
@@ -501,7 +508,11 @@ export function useV2RacePredict({
         if (!canceled) {
           setPredictionSnapshots(rows);
           if (rows.length === 0) {
-            setPrediction(null);
+            setPrediction((current) =>
+              shouldPreservePredictionOnSnapshotReload(current, raceId)
+                ? current
+                : null,
+            );
             setPredictionError(null);
             setResolvedPredictionKey(`${snapshotScopeKey}:`);
           }
@@ -510,7 +521,11 @@ export function useV2RacePredict({
       .catch(() => {
         if (!canceled) {
           setPredictionSnapshots([]);
-          setPrediction(null);
+          setPrediction((current) =>
+            shouldPreservePredictionOnSnapshotReload(current, raceId)
+              ? current
+              : null,
+          );
           setPredictionError(null);
           setResolvedPredictionKey(`${snapshotScopeKey}:`);
         }
