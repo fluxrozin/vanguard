@@ -84,7 +84,7 @@ export function V2RaceOperationalStatusHelpModal({
           <CircleHelpIcon />
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent preserveSiteHeaderOnMobile>
         <DialogHeader>
           <DialogTitle>記号の説明</DialogTitle>
           <DialogDescription>

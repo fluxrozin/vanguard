@@ -47,21 +47,37 @@ function DialogOverlay({
   );
 }
 
+const mobileBelowSiteHeaderClassName =
+  "top-[var(--v2-site-header-height)] right-0 bottom-0 left-0 h-[calc(100dvh-var(--v2-site-header-height))] md:top-[50%] md:right-auto md:bottom-auto md:left-[50%] md:h-auto md:max-h-[min(32rem,90dvh)] md:translate-x-[-50%] md:translate-y-[-50%]";
+
+const mobileBelowSiteHeaderOverlayClassName =
+  "top-[var(--v2-site-header-height)] right-0 bottom-0 left-0 md:inset-0";
+
 function DialogContent({
   className,
   children,
   showCloseButton = true,
+  preserveSiteHeaderOnMobile = false,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
+  /** モバイルで V2 サイトヘッダ（ナビ帯）を覆わず、その下から全画面表示する */
+  preserveSiteHeaderOnMobile?: boolean;
 }) {
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay
+        className={cn(
+          preserveSiteHeaderOnMobile && mobileBelowSiteHeaderOverlayClassName,
+        )}
+      />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed inset-0 z-50 flex h-dvh w-full max-w-none flex-col gap-0 border-0 p-0 shadow-lg duration-200 outline-none md:inset-auto md:top-[50%] md:left-[50%] md:h-auto md:max-h-[min(32rem,90dvh)] md:w-full md:max-w-lg md:translate-x-[-50%] md:translate-y-[-50%] md:rounded-lg md:border",
+          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed z-50 flex w-full max-w-none flex-col gap-0 border-0 p-0 shadow-lg duration-200 outline-none md:w-full md:max-w-lg md:rounded-lg md:border",
+          preserveSiteHeaderOnMobile
+            ? mobileBelowSiteHeaderClassName
+            : "inset-0 h-dvh md:inset-auto md:top-[50%] md:left-[50%] md:h-auto md:max-h-[min(32rem,90dvh)] md:translate-x-[-50%] md:translate-y-[-50%]",
           className,
         )}
         {...props}
