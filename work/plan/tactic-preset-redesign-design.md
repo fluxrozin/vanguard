@@ -1,6 +1,6 @@
 # 戦術プリセット再設計 — 詳細設計書
 
-Status: **Draft v2**（2026-05-30 — ゼロベースアーキテクチャ）
+Status: **Implemented v2.1**（2026-05-30 — Phase 1a–2c 完了・Gate 2 条件付き GO staging）
 
 実装計画: [`tactic-preset-redesign-plan.md`](./tactic-preset-redesign-plan.md)
 
@@ -661,7 +661,7 @@ class TacticProfile:
 
 | 項目 | 方針 |
 | --- | --- |
-| `VANGUARD_TACTIC_PROFILE_V2` | 任意。`1` で v2 パイプライン、`0`/未設定で現行（Phase 1 Gate まで）。**本番切替は Gate 1 後に default ON** |
+| `VANGUARD_TACTIC_PROFILE_V2` | 任意。`1` で v2 パイプライン（**config 既定 ON**）。`0` で legacy 即復帰 |
 | 予測スナップショット JSON | 旧形式（cover ON diversify）の **表示は読取専用**。再実行時は v2 ルール |
 | `build_single_race_option_presets` | PRO 戦術 3 種からは **参照廃止**。PLAY gamble・legacy UI のみ残置 |
 | `tactical_policy.py` | thin wrapper（`get_tactic_profile` → `TacticProfile` 定数）に縮小後削除 |
@@ -683,5 +683,5 @@ class TacticProfile:
 | 日付 | 内容 |
 | --- | --- |
 | 2026-05-30 | v1: §2 目標プロファイル表起票 |
-| 2026-05-30 | **v2: ゼロベース §2 アーキテクチャ。分散からカバー通過を切離。TacticProfile + 選抜/賭け金分離** |
+| 2026-05-30 | **Phase 2c 完了 — Gate 2 条件付き GO（staging）。§6.1 3/6 未達は monitoring 課題** |
 | 2026-05-30 | **v2.1: ギャップ分析反映 — §2.4–2.9, §3.5–3.6, §5.4–5.5, §6.3–6.4, §7.1, w_* 契約, OOF/BT プロトコル** |

@@ -78,6 +78,8 @@
 
 **2026-05-28 §10 #24 可決**: 層 C（`T_preset=2026-05-28`）— [minutes](../../docs/analysis/evidence/doctrine_integration_s10_24_preset_layer_c_council_minutes_20260528.md) · [T_preset](../../docs/analysis/evidence/doctrine_integration_preset_T_preset_20260528.md)
 
+**2026-05-30 戦術プリセット v2 完了**: Phase 1a–2c 実装 · OOF 再 BT · Gate 2 **条件付き GO（staging）** — [OOF evidence](../../docs/analysis/evidence/tactic_preset_redesign_oof_20260530.md) · [plan](./tactic-preset-redesign-plan.md) · [design](./tactic-preset-redesign-design.md)
+
 ## 1. Phase 進捗ダッシュボード
 
 > **着手予定週**列は加速トラック（A*）を示す。括弧内は標準 16 週（W*）の旧値。
@@ -602,11 +604,12 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 ゼロベース検討のうえ、戦術プリセットを **リスクダイヤル**（② 賭け金層のみ）とするか、**買い方の型**（③ 券種マトリクス実装）とするかを決定する。
 
 - [x] 合議実施 — [minutes](../../docs/analysis/evidence/doctrine_integration_s10_23_tactic_risk_dial_council_minutes_20260528.md)（**2026-05-28**）
-- [x] 結論: **案 A 可決** — **リスクダイヤル**（現行 `build_single_race_option_presets` を正本）
-- [x] 結論: **案 B 否決** — §10 #23 時点（後続で TacticalPolicy 実装により ③ 接続）
+- [x] 結論: **案 A 可決** — **リスクダイヤル**（§10 #23 時点。2026-05-30 v2 で `TacticProfile` に ②③ 統合）
+- [x] 結論: **案 B 否決** — §10 #23 時点（後続で TacticalPolicy 実装により ③ 接続 → **2026-05-30 v2 で TacticProfile 正本化**）
 - [x] 文書同期: `webui-guide.md` §9.4.5.2 / §9.4.5.2a · `optimization-design.md` §10.7 · Plan §5.17.6.5 / §8.2 / §10 #23
-- [x] **TacticalPolicy 実装** — [impl](../../docs/analysis/evidence/doctrine_integration_tactical_policy_impl_20260528.md) · `tests/unit/services/test_tactical_policy.py`
-- [x] OOF 層 O 証跡 — [preset BT rerun](../../docs/analysis/evidence/doctrine_integration_tactical_policy_preset_bt_20260528.md)
+- [x] **TacticalPolicy 実装** — [impl](../../docs/analysis/evidence/doctrine_integration_tactical_policy_impl_20260528.md) · `tests/unit/services/test_tactical_policy.py`（legacy 経路）
+- [x] OOF 層 O 証跡 — [preset BT rerun](../../docs/analysis/evidence/doctrine_integration_tactical_policy_preset_bt_20260528.md)（2026-05-28 版）
+- [x] **TacticProfile v2 再設計** — Phase 1a–2c · OOF 再 BT · Gate 2 条件付き GO — [OOF v2](../../docs/analysis/evidence/tactic_preset_redesign_oof_20260530.md) · [plan](./tactic-preset-redesign-plan.md)（2026-05-30）
 - [x] §10 **#24** 合議 — **案 A 可決** — [minutes](../../docs/analysis/evidence/doctrine_integration_s10_24_preset_layer_c_council_minutes_20260528.md)
 - [x] `T_preset` evidence 固定 — **2026-05-28** — [T_preset](../../docs/analysis/evidence/doctrine_integration_preset_T_preset_20260528.md)
 - [x] 層 C 集計（`race_date >= T_preset` · 戦術別 `n_bets`）— **初回実行** n_bets=0 · C-2/C-3 未達（想定内）— [evidence](../../docs/analysis/evidence/doctrine_integration_layer_c_aggregate_20260528.md) · `preset_layer_c.json`
@@ -689,6 +692,7 @@ Stage 3b 残タスク完了確認と §10 #19–#21 の着手判定を **1 セ�
 - [x] **Plan §11.4 命名翻訳辞書に v2.7 用語 3 行追加** — ワイド／採用券種マトリクス／WIN5 補遺
 - [x] 採用券種マトリクスの正本転記（`docs/spec/webui-guide.md` v3.0「戦術プリセット doctrine 整合」節 §9.4.5.2a）— 2026-05-28
 - [x] 8 券種定義のワイド込み統一（`docs/spec/system-design.md` §5.3 / `docs/spec/glossary.md` §2）— 2026-05-28
+- [x] **glossary §3 戦術プリセット v2**（`TacticProfile` 正本）— 2026-05-30
 
 ### 4.25 保留事項一括合議（2026-05-28）
 
@@ -724,6 +728,7 @@ Gate 正式（層 A 未到達）・§10 延期 4 件・P4 Hard/OPT・P17 legacy 
 - [x] Plan §8 不変条件 / 可変条件を §3 設計原則に追記 — §3.1.2
 - [x] **予測正本・Meta live**: §9.3 第2段 Meta live ファイル・リアルタイム推論フロー（Stage1→Meta live→Portfolio）・`meta_inference_engine.invalidate_cache()` — [§9.3](../../docs/spec/system-design.md#93-推論バンドル契約artifactsmodels)（2026-05-26）
 - [x] **Plan v2.7: JRA 8 券種正本（ワイド組み込み・WIN5 補遺）** — [§5.3](../../docs/spec/system-design.md#53-jra-8-券種正本doctrine-v27-同期voliii-01--付録-iii-a)（2026-05-28）
+- [x] **§5.3 戦術プリセット v2 正本リンク** — `TacticProfile` / §9.4.5.2a（2026-05-30）
 
 ### 5.2 `docs/spec/optimization-design.md`
 
@@ -734,6 +739,7 @@ Gate 正式（層 A 未到達）・§10 延期 4 件・P4 Hard/OPT・P17 legacy 
 - [x] Plan §5.14 PL Portfolio を §4.1 に追記 — §10.5
 - [x] **Vol.VI 付録 A: 4 層スタック × Vanguard コード参照表**を新節として転記 — §10.6
 - [x] **Plan §5.17.6.5 MILP 制約と戦術プリセットの分離原則** — §10.7（2026-05-26）
+- [x] **§10.7 TacticProfile v2 正本・OOF BT 方法論・per-tactic selector** — §10.7 追記（2026-05-30）
 
 ### 5.3 `docs/spec/layer1-decision-layer-spec.md`
 
@@ -747,6 +753,7 @@ Gate 正式（層 A 未到達）・§10 延期 4 件・P4 Hard/OPT・P17 legacy 
 - [x] Plan §5.10 敗因タクソノミーを §4 / §5 に追記 — §4.5・§5.5
 - [x] Plan §5.13 school_classification 監視指標を追記 — §5.5
 - [x] **Plan §5.13.4 `hit_rate_context` 戦術別期待レンジ表** — §3.5（2026-05-26）
+- [x] **§3.5 層 O artifact v2 再生成注記**（per-tactic selector · 2026-05-30 OOF 証跡リンク）
 
 ### 5.5 `docs/spec/feature-selection-protocol.md`
 
@@ -788,6 +795,7 @@ Gate 正式（層 A 未到達）・§10 延期 4 件・P4 Hard/OPT・P17 legacy 
 
 - [x] Phase 1.B: `staking_mode="fractional_kelly"`・`kelly_fraction=0.125` 反映 — [P1 Prod GO](../../docs/analysis/evidence/doctrine_integration_P1_prod_go_20260525.md)（2026-05-25 セッション A）
 - [x] **P17 follow-up**: UI / mutation API の予算正本として参照。有効値は `active_overrides.toml` とマージ — [§9.4.1](../../docs/spec/webui-guide.md#941-予算設定の正本レイヤfollow-up-2026-05-26)（2026-05-26）
+- [x] **v2 戦術: TacticProfile 正本** — `portfolio-budget.md` §v2 ライブ予測（2026-05-30）
 - [ ] Phase 1.C: `kelly_fraction=0.25` 反映
 - [ ] P5 Stage 3: `decision_score_threshold` 本番値反映 — overlay 起票済・**G4-P5-D1 延期**（D1-R1 待ち）— [minutes](../../docs/analysis/evidence/doctrine_integration_P5_stage3_council_minutes_20260528.md)
 - [ ] P14: `joint_distribution_mode="plackett_luce"`（採用時）
@@ -823,8 +831,10 @@ Gate 正式（層 A 未到達）・§10 延期 4 件・P4 Hard/OPT・P17 legacy 
 - [x] **`webui-guide.md` 注記**: 既存 UI 凍結・`single_race_opt` 廃止予告 — §1.1（2026-05-25 追記）
 - [x] **採用経路の必須表示**（予測種別・fallback・分前・`realtime_ml_diagnostics`）— §3.2.1（2026-05-26）
 - [x] **Dev UI 設計起票** — §9.11 Implemented（Dev-0〜Dev-4）
-- [x] **性能ダッシュボード設計起票** — §9.12 Implemented（Perf-1〜3）+ [`performance-dashboard-design.md`](../../docs/spec/performance-dashboard-design.md) + [impl](../../docs/analysis/evidence/doctrine_integration_P17_performance_dashboard_impl_20260528.md)（2026-05-28）
+- [x] **§11.5 戦術プリセット MILP BT（層 O）** — v2 artifact ソース追記（2026-05-30）
 - [x] **Plan v2.7: 採用券種マトリクス doctrine 転記** — §9.4.5.2a + §9.4.5.2 整合表 2 行（2026-05-28）
+- [x] **§9.4.5 v2 TacticProfile 正本同期** — 数値表・ツールチップ・カバー通過 OFF · `pro-race-tactic.ts` / `pro-race-tactic-field.tsx`（2026-05-30）
+- [x] **§7.3 カバー通過 legacy 限定注記** — v2 PRO 戦術は常 OFF（2026-05-30）
 
 ### 5.14 `frontend/` 配下
 
@@ -847,6 +857,7 @@ Gate 正式（層 A 未到達）・§10 延期 4 件・P4 Hard/OPT・P17 legacy 
 - [x] **§9.4.5.1 戦術 UI follow-up**: 4 択（標準/保守/分散/積極）、見出し「戦術」、カード「予測実行」、`aggressive` 中間プリセット — `webui-guide.md` / `pro-race-tactic.ts` / `prediction_service.py`（2026-05-26）
 - [x] **§9.4.5.2–§9.4.5.3 v2.6 doctrine 整合**: 戦術プリセット doctrine 表・推奨される使い方・`V2HitRateContextCard` — `webui-guide.md` / `v2-hit-rate-context-card.tsx`（2026-05-26）
 - [x] **戦術プリセット v2 OOF Gate 2（条件付き GO・staging）** — [evidence](../../docs/analysis/evidence/tactic_preset_redesign_oof_20260530.md) · [plan](./tactic-preset-redesign-plan.md)（2026-05-30）
+- [x] **§9.4.5 v2 TacticProfile Frontend** — `PRO_RACE_TACTIC_HINTS` ツールチップ · `pro-race-tactic-field.tsx`（2026-05-30）
 - [x] **見送り理由表記 follow-up**: 「優位性が低い」統一、券種別レイアウト、スナップショットラベル再生成 — `prediction.py` / `no-bet-labels.ts` / `V2PredictionResult`（2026-05-26）
 - [x] **予測履歴削除 follow-up**: DELETE+POST 削除 API、スクロール維持、削除済み版 GET 抑止 — `use-v2-race-predict.ts` / `api/[[...path]]/route.ts` — [§9.10](../../docs/spec/webui-guide.md#910-予測履歴prediction-timeline--pro--play-同等-ux)（2026-05-26）
 - [x] **P17 Stage 2 follow-up: PLAY 予測読取 API**（`GET .../play/sessions/.../prediction/*` — PRO と対称）— `play_sessions.py`（2026-05-26）
@@ -933,6 +944,7 @@ Gate 正式（層 A 未到達）・§10 延期 4 件・P4 Hard/OPT・P17 legacy 
 - [x] **P17 follow-up**: §9.4.1–§9.4.3 PRO 設定 UX / §4.14 / §6.3 予算 API — `webui-guide.md` / `api-and-data-contract.md`（2026-05-26）
 - [x] **P17 follow-up**: §9.4.4 / §6.3.5 mutation ランタイム書込（`var/portfolio_*`）— Docker ro 回避（2026-05-26）
 - [x] **§6.2 リアルタイム ML 内部パイプライン**（Stage1→Meta live→Portfolio）— [§6.2](../../docs/spec/api-and-data-contract.md#62-リアルタイム-ml-推論規約)（2026-05-26）
+- [x] **§4.5 / §6.3.7 `pro_race_tactic` v2** — `TacticProfile` 写像・カバー通過 OFF · ロールバック env（2026-05-30）
 
 ### 5.19 `src/vanguard/`（予測正本・Meta live）
 

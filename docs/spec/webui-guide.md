@@ -262,7 +262,7 @@ Vol.V §06-a の転写。Status: **Draft**（Stage 4 本番固定後に Stable �
 1. **オッズスナップショット**: 予測 API は `odds_anomaly` の分前別オッズを出走表に適用する。実運用で**発走約 30 分前**付近の表示を多用する前提とし、バックテスト・メタ構築の t6（T-30）経路と整合させる（詳細は `optimization-design.md` §6.4）。
 2. **legacy UI のみ**: 詳細オプションは `single_race_opt` 選択時のみ表示する（`/race/[raceId]`）。v3 PRO 1 レースでは §9.4.5 の戦術 4 択に集約する
 3. **legacy UI プリセット**: 5 プリセット（保守/標準/分散/攻め/勝負）は `GET /api/predictions/single-race-options` を正本として取得する（API キー `aggressive` が攻め・`gamble` が勝負・`diversify` が分散）
-4. カバー通過（第2段）は **`single_race_opt` の詳細オプション**（`cover_pass_enabled`）でのみ有効化する。`long_horizon` では当該ロジックを使わない
+4. カバー通過（第2段）は **legacy `/race/*` UI の `single_race_opt` 詳細オプション**（`cover_pass_enabled`）でのみ有効化する。v2 PRO 戦術（保守 / 分散 / 積極）は **常 OFF**（§9.4.5）。`long_horizon` では当該ロジックを使わない
 5. 週次運用証跡として `single_race_opt_monitoring.selector_mode` を確認する
 
 ### 7.4 API 依存マッピング（UI 観点）
@@ -769,10 +769,10 @@ PLAY セッション（`VANGUARD_PLAY_MODE_DIR`）と同様、mutation preview /
 | **重賞特例**             | **無効**。`grade_special_target` は常に `false`。倍率・重賞 cap・重賞日次枠は適用しない                                                                                                                                                                            |
 | **正本戦略（未指定時）** | `strategy_mode=long_horizon` — ポートフォリオ MILP。1 レース cap = PRO 有効予算                                                                                                                                                                                    |
 | **戦術（任意）**         | `pro_race_tactic` 指定時のみ内部で `single_race_opt`。UI は「戦術」見出し下の 4 択ボタン（標準 / 保守 / 分散 / 積極）                                                                                                                                              |
-| **戦術の数値**           | `build_single_race_option_presets()` で **PRO 有効 `max_bet_per_race` を standard 基準**に各プリセット（保守=60% 等）を適用。**積極**（API `aggressive`）は旧攻め（スケール型）と **勝負**（`gamble`）の**中間値**。`gamble` は legacy API 用に残し PRO cap で上限 |
+| **戦術の数値**           | v2（`VANGUARD_TACTIC_PROFILE_V2=1`・**既定 ON**）: **`TacticProfile` 正本**（`tactic_profile.py`）が \(B*0\) から \(B*{\mathrm{disp}}\)・点数上限・1 点 cap・券種重み・選抜器を一括算出。legacy（`=0`）は `build_single_race_option_presets()` + `tactical_policy` |
 | **legacy との差**        | legacy は `long_horizon` / `single_race_opt` を**同列 UI**で選択。v3 では同列ボタン列を**廃止**                                                                                                                                                                    |
 
-実装: `prediction_service._apply_pro_race_tactic_preset` / `PredictRaceRequest` validator（`pro_race_tactic` → `strategy_mode=single_race_opt` + `single_race_preset` 写し）。
+実装: `prediction_service._apply_pro_race_tactic_preset` → v2 時 `apply_tactic_profile_to_portfolio_params` + `tactic_race_selector` + `apply_tactic_stake_policy`。`PredictRaceRequest` validator（`pro_race_tactic` → `strategy_mode=single_race_opt` + `single_race_preset` 写し）。
 
 **UI 禁止**: PRO 設定画面・レース一覧に Kelly 比率・MILP・3 層 UX 等の**設計メモ**を出さない（§9.9.1）。
 
@@ -780,15 +780,15 @@ PLAY セッション（`VANGUARD_PLAY_MODE_DIR`）と同様、mutation preview /
 
 v3 PRO / PLAY 1 レース（`/v2/pro/race/[raceId]`・`/v2/play/race/[raceId]`）の**予測実行 UI** 配置:
 
-| UI 要素      | 文言・挙動                                                                                  | 実装                           |
-| ------------ | ------------------------------------------------------------------------------------------- | ------------------------------ |
-| ブロック     | **`<section aria-label="予測実行">`**（Card 不使用。`V2PredictionResult` と同型）           | 各 race page                   |
-| 見出し       | **予測実行**（vessel 名 `(PRO)` / `(PLAY)` は付けない）                                     | `<h3>`                         |
-| 戦術見出し   | **戦術**（PRO のみ。ボタン群の直上）                                                        | `ProRaceTacticField`           |
-| 戦術ボタン   | **標準** / **保守** / **分散** / **積極**（4 択）。各ボタン内に **上限 {n} 円**（2 段表示） | `PRO_RACE_TACTIC_UI_CHOICES`   |
-| 買い方見出し | **買い方**（PLAY のみ）                                                                     | `PlayRaceStanceField`          |
-| 買い方ボタン | **通常** / **勝負**。各ボタン内に **上限 {n} 円**（2 段表示）                               | `PLAY_RACE_STANCE_UI_CHOICES`  |
-| 実行ボタン   | **予測実行**                                                                                | `Button variant="pro"\|"play"` |
+| UI 要素      | 文言・挙動                                                                                                                                                        | 実装                                                       |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| ブロック     | **`<section aria-label="予測実行">`**（Card 不使用。`V2PredictionResult` と同型）                                                                                 | 各 race page                                               |
+| 見出し       | **予測実行**（vessel 名 `(PRO)` / `(PLAY)` は付けない）                                                                                                           | `<h3>`                                                     |
+| 戦術見出し   | **戦術**（PRO のみ。ボタン群の直上）                                                                                                                              | `ProRaceTacticField`                                       |
+| 戦術ボタン   | **標準** / **保守** / **分散** / **積極**（4 択）。各ボタン内に **上限 {n} 円**（2 段表示）。ツールチップは `PRO_RACE_TACTIC_HINTS`（分散はカバー通過なしを明示） | `PRO_RACE_TACTIC_UI_CHOICES` · `pro-race-tactic-field.tsx` |
+| 買い方見出し | **買い方**（PLAY のみ）                                                                                                                                           | `PlayRaceStanceField`                                      |
+| 買い方ボタン | **通常** / **勝負**。各ボタン内に **上限 {n} 円**（2 段表示）                                                                                                     | `PLAY_RACE_STANCE_UI_CHOICES`                              |
+| 実行ボタン   | **予測実行**                                                                                                                                                      | `Button variant="pro"\|"play"`                             |
 
 **廃止**: 戦術フィールド下の「保守は設定上限の 60% 目安…」補足文。PLAY 買い方下の「このレース上限目安: …」独立行（上限はボタン内表示に統合）。
 
@@ -803,15 +803,15 @@ v3 PRO / PLAY 1 レース（`/v2/pro/race/[raceId]`・`/v2/play/race/[raceId]`�
 
 v3 UI からは **`standard` / `gamble` を直接選ばない**（legacy API・旧スナップショット互換用キーとして API に残置）。履歴ラベルは `prediction-timeline-labels.ts` — 未指定時 **標準**、指定時 **保守** 等。
 
-**積極プリセット数値**（例: PRO 有効予算 2400 円・standard 5 点時）:
+**TacticProfile 数値例**（v2 正本・\(B_0=5000\) 円時。詳細は [`tactic_profile.py`](../../src/vanguard/services/tactic_profile.py)）:
 
-| 項目         | 旧攻め（内部 strike） | **積極**（API `aggressive`） | 勝負（`gamble`・legacy） |
-| ------------ | --------------------- | ---------------------------- | ------------------------ |
-| 1 レース予算 | 3840                  | **4400**                     | 5000                     |
-| 総点数       | 8                     | **14**                       | 20                       |
-| 最低 ERI     | 1.02                  | **1.01**                     | 1.0                      |
+| 戦術 | \(B\_{\mathrm{disp}}\) | 点数上限（目安） | 1 点 cap（目安） | 選抜器 | カバー通過 |
+| ---- | ---------------------: | ---------------: | ---------------: | ------ | ---------- |
+| 保守 |            3000（60%） |                6 |      1260（42%） | greedy | **OFF**    |
+| 分散 |           5000（100%） |               25 |      1250（25%） | greedy | **OFF**    |
+| 積極 |           5000（100%） |               15 |      2500（50%） | MILP   | **OFF**    |
 
-実装: `build_single_race_option_presets()` が strike と gamble を 50% 線形補間する（`_blend_single_race_presets`）。
+legacy（`VANGUARD_TACTIC_PROFILE_V2=0`）では `build_single_race_option_presets()` が strike / gamble ブレンド等を用いる（`_blend_single_race_presets`）。
 
 #### 9.4.5.2 戦術プリセット doctrine 整合（v2.6 同期・Vol.III §07）
 
@@ -821,13 +821,13 @@ v3 UI からは **`standard` / `gamble` を直接選ばない**（legacy API・�
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
 | **TacticProfile（v2 正本）**   | `tactic_profile.py` + `tactic_race_selector` + `tactic_stake_policy` — [redesign plan](../../work/plan/tactic-preset-redesign-plan.md) · [OOF evidence](../analysis/evidence/tactic_preset_redesign_oof_20260530.md) | **整合**（2026-05-30）   |
 | **TacticalPolicy（legacy）**   | `tactical_policy.py` thin wrapper（v2 OFF 時）                                                                                                                                                                       | **deprecated**           |
-| **リスクダイヤル（②）**        | `build_single_race_option_presets` → `single_race_*`                                                                                                                                                                 | **整合**                 |
+| **リスクダイヤル（②）**        | v2: `TacticProfile`（`budget_ratio` / `ticket_slot_jpy` / `stake_scaling_mode`）。legacy: `build_single_race_option_presets`                                                                                         | **整合**（2026-05-30）   |
 | 4 不変要素（EV/¼Kelly/GR/L1）  | プリセットは ② 賭け金層のみ。EV・Kelly・ガードレール・Layer1 は不変                                                                                                                                                  | **整合**                 |
 | PLAY × プリセット直交性        | PLAY は `play_race_stance` のみ。`pro_race_tactic` 禁止（§9.4.6）                                                                                                                                                    | **構造的に整合**         |
 | 心理吸収 (b)                   | 最大連敗開示 UI は **本実装延期**（2026-09 GO/NO-GO）。**暫定テーブル起票済**（`preset_streak_reference` / MILP BT）— [UI minutes](../analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md)     | **暫定テーブル済**       |
 | 心理吸収 (c)                   | 裁量枠隔離は本期構想のみ。OVERRIDE_LOSS 記録継続（Plan §10 #20）                                                                                                                                                     | **本期非着手**           |
 | 的中率文脈 (a)                 | PRO ホーム `V2HitRateContextCard` が `hit_rate_context.verdict` を表示                                                                                                                                               | **整合**（Plan §5.13.4） |
-| **採用券種マトリクス**（v2.7） | §9.4.5.2a ↔ `tactical_policy._TACTIC_BET_MATRIX`                                                                                                                                                                     | **整合**（2026-05-28）   |
+| **採用券種マトリクス**（v2.7） | v2: §9.4.5.2a ↔ `TacticProfile.bet_type_weights` / `ev_threshold_add`。legacy: `tactical_policy._TACTIC_BET_MATRIX`                                                                                                  | **整合**（2026-05-30）   |
 | **ワイド組み込み**（v2.7）     | 8 券種正本順序は [`system-design.md`](system-design.md) §5.3・[`glossary.md`](glossary.md) §2。WIN5 は補遺                                                                                                           | **整合**（2026-05-28）   |
 
 正本: `methodology-and-metrics.md` §3.5（期待レンジ表）・`doctrine_alignment.py`。
@@ -836,7 +836,7 @@ v3 UI からは **`standard` / `gamble` を直接選ばない**（legacy API・�
 
 Doctrine Vol.III §07「全プリセット × 採用券種マトリクス」の **転記**である。**標準**（`pro_race_tactic=null`）は本表から除外する。
 
-**実行契約（2026-05-28）**: 本表の ◎○△✗ は `tactical_policy.py` の `_TACTIC_BET_MATRIX` と一致する（保守・分散・積極の `pro_race_tactic` 指定時のみ）。標準・週次 MILP は週次 TOML `w_*` を使用。セル改訂は四半期合議。実装: [TacticalPolicy impl](../analysis/evidence/doctrine_integration_tactical_policy_impl_20260528.md)。
+**実行契約（2026-05-30 v2）**: `VANGUARD_TACTIC_PROFILE_V2=1`（既定 ON）時、◎○△✗ は `tactic_profile.py` の `bet_type_weights` / `ev_threshold_add`（primary / adopt / auxiliary / excluded）と一致する。legacy（`=0`）時は `tactical_policy._TACTIC_BET_MATRIX` を参照。標準・週次 MILP は週次 TOML `w_*` を使用。セル改訳は四半期合議。実装: [v2 OOF evidence](../analysis/evidence/tactic_preset_redesign_oof_20260530.md) · [TacticalPolicy impl（legacy）](../analysis/evidence/doctrine_integration_tactical_policy_impl_20260528.md)。
 
 | 券種   | 的中条件              | 保守 | 分散 | 積極 | 選択の理由（要約）                                                       |
 | ------ | --------------------- | ---- | ---- | ---- | ------------------------------------------------------------------------ |
@@ -1693,13 +1693,15 @@ Status: **Implemented（Perf-1〜4）**（2026-05-28）。Perf-5（競馬場×�
 
 競馬予測の **モデル性能・馬券運用性能・戦術プリセット性能** を分離して可視化し、「どの条件で・どのプリセットで使うべきか」の判断を支援する画面である。
 
-| 正本                                                                               | 内容                                                         |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| [`performance-dashboard-design.md`](performance-dashboard-design.md)               | 画面構成・指標・MVP 範囲・3 レイヤー分離の詳細設計           |
-| 本節 §9.12                                                                         | WebUI への載せ方・ルート・Dev/Pro 開示差・データ契約の要約   |
-| §9.12.9 · `frontend/src/constants/dashboard-ui-labels.ts`                          | ダッシュボードの**ユーザー向け文言**（平易日本語・略語括弧） |
-| [`.cursor/rules/dashboard-ui-copy.mdc`](../../.cursor/rules/dashboard-ui-copy.mdc) | 上記文言規約の AI 実装ルール（コード編集時）                 |
-| [`.cursor/rules/badge-ui-copy.mdc`](../../.cursor/rules/badge-ui-copy.mdc)         | Badge 内括弧は半角（§9.9.7）                                 |
+| 正本                                                                                                    | 内容                                                         |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| [`performance-dashboard-design.md`](performance-dashboard-design.md)                                    | 画面構成・指標・MVP 範囲・3 レイヤー分離の詳細設計           |
+| `artifacts/monitoring/preset_backtest_milp.json`                                                        | 戦術プリセット OOF BT（v2 per-tactic selector · 2026-05-30） |
+| [`tactic_preset_redesign_oof_20260530.md`](../analysis/evidence/tactic_preset_redesign_oof_20260530.md) | Gate 2 条件付き GO 証跡                                      |
+| 本節 §9.12                                                                                              | WebUI への載せ方・ルート・Dev/Pro 開示差・データ契約の要約   |
+| §9.12.9 · `frontend/src/constants/dashboard-ui-labels.ts`                                               | ダッシュボードの**ユーザー向け文言**（平易日本語・略語括弧） |
+| [`.cursor/rules/dashboard-ui-copy.mdc`](../../.cursor/rules/dashboard-ui-copy.mdc)                      | 上記文言規約の AI 実装ルール（コード編集時）                 |
+| [`.cursor/rules/badge-ui-copy.mdc`](../../.cursor/rules/badge-ui-copy.mdc)                              | Badge 内括弧は半角（§9.9.7）                                 |
 
 §9.1 の **PRO ホーム**（`/pro`）は引き続き **週次運用監視**（CG-1・shrink・auto-halt・理由ラベル）を正本とする。性能ダッシュボードは **別機能** として追加する。PRO ホームを設計書のフル UI で置き換えることはしない。
 

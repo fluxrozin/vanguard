@@ -1,6 +1,6 @@
 # 戦術プリセット再設計 — 実装計画書
 
-Status: **Draft v2.1**（2026-05-30 — design v2.1 同期・ギャップ分析反映）
+Status: **Implemented v2.1**（2026-05-30 — Phase 1a–2c 完了・Gate 2 条件付き GO staging）
 
 詳細設計: [`tactic-preset-redesign-design.md`](./tactic-preset-redesign-design.md) **v2.1**
 
@@ -88,14 +88,14 @@ Vol.III §07 不変4要素 + 標準 = `long_horizon` + Optuna 自由変数化禁
 ## 4. Phase 計画
 
 ```text
-Phase 0（完了）→ Phase 1a → Phase 1b → Phase 1c → Phase 2（検証・spec）
+Phase 0（完了）→ Phase 1a（完了）→ Phase 1b（完了）→ Phase 1c（完了）→ Phase 2（完了・Gate 2 条件付き GO）
 ```
 
 ### Phase 0 — 仕様（**完了**）
 
 - design v2 / v2.1 起票（2026-05-30）
 
-### Phase 1a — `TacticProfile` と写像
+### Phase 1a — `TacticProfile` と写像（**完了**）
 
 **目的**: 正本定数と `PortfolioParams` 写像。パイプラインはまだ feature flag 下。
 
@@ -123,7 +123,7 @@ Phase 0（完了）→ Phase 1a → Phase 1b → Phase 1c → Phase 2（検証�
 
 ---
 
-### Phase 1b — 戦術選抜エンジン
+### Phase 1b — 戦術選抜エンジン（**完了**）
 
 **目的**: §B + `w_*` cap + `min_distinct_horses` + `greedy_marginal` 拡張。
 
@@ -145,7 +145,7 @@ Phase 0（完了）→ Phase 1a → Phase 1b → Phase 1c → Phase 2（検証�
 
 ---
 
-### Phase 1c — 賭け金・後処理・カバー切離
+### Phase 1c — 賭け金・後処理・カバー切離（**完了**）
 
 **目的**: §C + §2.5 後処理整合 + 監査ログ。
 
@@ -168,7 +168,7 @@ Phase 0（完了）→ Phase 1a → Phase 1b → Phase 1c → Phase 2（検証�
 
 ---
 
-### Phase 2 — 検証・正本同期
+### Phase 2 — 検証・正本同期（**完了** — Gate 2 条件付き GO staging）
 
 | タスク | コマンド / 成果物 |
 | --- | --- |
@@ -300,7 +300,7 @@ apply_execution_for_user(cache, user_budget, …)
 
 | コンポーネント | 変更 |
 | --- | --- |
-| `ProRaceTacticField`（`webui-guide` §9.4.5.1） | 戦術ボタンに **\(B_{\mathrm{disp}}\)** 表示は `GET pro-race-tactic-budget-caps` 継続。分散の説明から **カバー通過・第2段** の文言を削除 |
+| `ProRaceTacticField`（`webui-guide` §9.4.5.1） | 戦術ボタンに **\(B_{\mathrm{disp}}\)** 表示は `GET pro-race-tactic-budget-caps` 継続。**`PRO_RACE_TACTIC_HINTS` ツールチップ**（分散=多点数・小額・券種 cap、カバー通過なし） |
 | ツールチップ / ヘルプ | 「分散 = 多点数・小額・券種 cap」に更新 |
 | legacy `single_race_overrides` UI | `/legacy/race/*` のみ。cover トグルは残すが **v3 PRO では非表示** |
 | 型 | OpenAPI 再生成後 `types.generated.ts` |

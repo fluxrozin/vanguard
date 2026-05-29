@@ -1,5 +1,7 @@
 # TacticalPolicy 反映後 — プリセット MILP BT 証跡更新 — 2026-05-28
 
+> **2026-05-30 追補**: 層 O 正本 artifact は v2 再 BT で更新済み。最新証跡: [`tactic_preset_redesign_oof_20260530.md`](./tactic_preset_redesign_oof_20260530.md)（per-tactic `selector_mode` · Kelly クランプ · Gate 2 条件付き GO）。
+
 ## 目的
 
 `TacticalPolicy`（③ 券種マトリクス・目的関数）反映後の **4 戦術 OOF 比較**と **UI-19 連敗参照**を、正本 artifact に再計算してダッシュボードへ載せる。

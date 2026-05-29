@@ -29,12 +29,13 @@ API・DB キーの完全対応表は [`api-and-data-contract.md`](api-and-data-c
 
 ## 3. 戦術プリセット関連（v2.6 / v2.7）
 
-| Doctrine / 英語                                          | Vanguard 正本                                                                 | 備考                                             |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------ |
-| 戦術プリセット / Tactical Preset                         | `pro_race_tactic`（`conservative` / `standard` / `diversify` / `aggressive`） | UI 4 択。`build_single_race_option_presets()`    |
-| 不変要素 4 項目 / Tactical Invariants                    | EV ゲート・¼ Kelly・ガードレール・Layer1 純粋契約                             | プリセット UI から変更不可（Plan §8.1）          |
-| 採用券種マトリクス / Bet Types × Presets Adoption Matrix | [`webui-guide.md`](webui-guide.md) §9.4.5.2a                                  | 8 券種 × 3 プリセット ◎○△✗。セル改訂は四半期合議 |
-| プリセット可用性マトリクス                               | PRO = 4 戦術全可・PLAY = `play_race_stance` のみ                              | PLAY × 積極は構造的に直交（Vol.VI §06）          |
+| Doctrine / 英語                                          | Vanguard 正本                                                                 | 備考                                                                                          |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 戦術プリセット / Tactical Preset                         | `pro_race_tactic`（`conservative` / `standard` / `diversify` / `aggressive`） | v2 正本: `TacticProfile`（`tactic_profile.py`）。legacy: `build_single_race_option_presets()` |
+| TacticProfile / 戦術プロファイル                         | `src/vanguard/services/tactic_profile.py`                                     | 数値・券種・選抜器・賭け金の唯一正本（2026-05-30）。flag: `VANGUARD_TACTIC_PROFILE_V2`        |
+| 不変要素 4 項目 / Tactical Invariants                    | EV ゲート・¼ Kelly・ガードレール・Layer1 純粋契約                             | プリセット UI から変更不可（Plan §8.1）                                                       |
+| 採用券種マトリクス / Bet Types × Presets Adoption Matrix | [`webui-guide.md`](webui-guide.md) §9.4.5.2a                                  | v2: `bet_type_weights` / `ev_threshold_add`。legacy: `_TACTIC_BET_MATRIX`                     |
+| プリセット可用性マトリクス                               | PRO = 4 戦術全可・PLAY = `play_race_stance` のみ                              | PLAY × 積極は構造的に直交（Vol.VI §06）                                                       |
 
 **三プリセットの主力券種**（マトリクス CORE）: 保守＝複勝・ワイド／分散＝ワイド・馬連・三連複／積極＝単勝・馬単。
 

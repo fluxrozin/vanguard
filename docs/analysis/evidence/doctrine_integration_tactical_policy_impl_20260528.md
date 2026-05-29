@@ -1,5 +1,7 @@
 # TacticalPolicy 導入 — 戦術プリセット ③ 層接続 — 2026-05-28
 
+> **2026-05-30 追補**: 本証跡は **2026-05-28 時点の legacy 経路**を記録する。v2 正本は [`TacticProfile`](../../../src/vanguard/services/tactic_profile.py) + [`tactic_race_selector`](../../../src/vanguard/analysis/tactic_race_selector.py) + [`tactic_stake_policy`](../../../src/vanguard/analysis/tactic_stake_policy.py) である。OOF 最新: [`tactic_preset_redesign_oof_20260530.md`](./tactic_preset_redesign_oof_20260530.md)。
+
 ## 背景
 
 ゼロベース検討のうえ、枠組み（標準＋3・PRO/PLAY・不変4要素）は維持し、中身を **② リスク束 + ③ 券種・目的関数** に拡張する方針で実装した。§10 #23（リスクダイヤルのみ）は **③ 接続により上書き**する（本証跡を正本）。

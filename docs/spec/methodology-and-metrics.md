@@ -104,6 +104,8 @@
 
 正本 artifact: `artifacts/monitoring/preset_backtest_milp.json`（`performance_dashboard.json` 再生成で UI に反映）。
 
+**2026-05-30 v2 再生成**: `VANGUARD_TACTIC_PROFILE_V2=1` 下で per-tactic `selector_mode`（保守・分散=greedy / 積極=milp）を用いた OOF BT に更新。証跡: [`tactic_preset_redesign_oof_20260530.md`](../analysis/evidence/tactic_preset_redesign_oof_20260530.md)。層 O は係数決定に使わない（§10 #24）。
+
 実装: `src/vanguard/analysis/doctrine_alignment.py` の `DEFAULT_TACTIC_HIT_RATE_BASELINES` / `compute_hit_rate_context`。UI は verdict ラベルのみ（「正常」「やや高い」「想定外」）。
 
 ## 4. 特徴量辞書

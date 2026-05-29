@@ -4,7 +4,7 @@
 
 **直近の改訂（2026-05-28 P13 UI ダッシュボード統合）**: P13 思想整合（`V2DoctrineAlignmentPanel`）を `/pro` および Dev `/dev/pro` に統合。専用ルート `/pro/doctrine` を廃止（旧 URL はリダイレクト）。証跡: [`doctrine_integration_P13_dashboard_integration_20260528.md`](../../docs/analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md) · [`webui-guide.md`](../../docs/spec/webui-guide.md) §9.12.7
 
-**直近改訂（2026-05-30 戦術プリセット再設計 v2）**: [`tactic-preset-redesign-design.md`](./tactic-preset-redesign-design.md) **v2** — ゼロベースアーキテクチャ（`TacticProfile` + 戦術選抜 + 賭け金ポリシー）。**分散からカバー通過を切離**。計画: [`tactic-preset-redesign-plan.md`](./tactic-preset-redesign-plan.md) v2。
+**直近改訂（2026-05-30 戦術プリセット再設計 v2 完了）**: [`tactic-preset-redesign-design.md`](./tactic-preset-redesign-design.md) **v2.1** — `TacticProfile` 正本 + 戦術選抜 + 賭け金ポリシー。**分散からカバー通過を切離**。Phase 1a–2c 完了・Gate 2 **条件付き GO（staging）**。計画: [`tactic-preset-redesign-plan.md`](./tactic-preset-redesign-plan.md) · 証跡: [`tactic_preset_redesign_oof_20260530.md`](../../docs/analysis/evidence/tactic_preset_redesign_oof_20260530.md)
 
 **前回改訂（2026-05-28 マルチユーザー + 自動予測）**: [`multi-user-auto-predict-plan.md`](./multi-user-auto-predict-plan.md) / [`multi-user-auto-predict-design.md`](./multi-user-auto-predict-design.md) を起票。Google OAuth・ユーザー台帳・per-user 予算・PRO 自動予測（標準固定）・CF Access 廃止を Phase 0–5 で計画。
 
@@ -33,8 +33,8 @@
 | 4   | [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) | チェックリスト（v2.6 で合議事項 21 件） | Gate 判定者・合議参加者（節目） |
 | 5   | [`multi-user-auto-predict-plan.md`](./multi-user-auto-predict-plan.md)     | マルチユーザー + 自動予測 実装計画      | 実装担当・運用責任者            |
 | 6   | [`multi-user-auto-predict-design.md`](./multi-user-auto-predict-design.md) | 同上 詳細設計                           | 実装担当                        |
-| 7   | [`tactic-preset-redesign-plan.md`](./tactic-preset-redesign-plan.md)       | 戦術プリセット再設計 実装計画           | 実装担当・合議                  |
-| 8   | [`tactic-preset-redesign-design.md`](./tactic-preset-redesign-design.md)   | 同上 詳細設計（v2 ゼロベース: `TacticProfile` + A–D パイプライン正本） | 実装担当                        |
+| 7   | [`tactic-preset-redesign-plan.md`](./tactic-preset-redesign-plan.md)       | 戦術プリセット再設計 実装計画（**完了** — Gate 2 条件付き GO）        | 実装担当・合議                  |
+| 8   | [`tactic-preset-redesign-design.md`](./tactic-preset-redesign-design.md)   | 同上 詳細設計（v2.1: `TacticProfile` + A–D パイプライン正本）           | 実装担当                        |
 
 ## 2. 文書間の責務分担
 

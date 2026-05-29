@@ -539,6 +539,17 @@ PRO 1 レースの **4 戦術プリセット**（`conservative` / `standard` / `
 
 **TacticProfile v2（正本）**: `tactic_profile.py` · `tactic_race_selector.py` · `tactic_stake_policy.py` · `bet_type_budget_caps.py`。feature flag: `VANGUARD_TACTIC_PROFILE_V2`（**既定 ON**）。legacy は `tactical_policy.py` + `build_single_race_option_presets`。
 
+**OOF バックテスト再生成（2026-05-30）**:
+
+```bash
+uv run task analysis:build-preset-backtest-milp
+# 出力: artifacts/monitoring/preset_backtest_milp.json
+# conservative/diversify=greedy_marginal, aggressive=milp（profile.selector_mode 写し）
+# legacy 全 MILP 比較: scripts/build_preset_backtest_milp.py --force-milp
+```
+
+証跡: [`tactic_preset_redesign_oof_20260530.md`](../analysis/evidence/tactic_preset_redesign_oof_20260530.md)。artifact `note` に `selector_per_tactic=true` を記録する。
+
 **検証層（Plan §4.7.1・§10 #24 可決 2026-05-28）**:
 
 | 層    | 用途                           | データ                                                                                                                                               |

@@ -163,7 +163,7 @@ Vanguard の執行・最適化・API は **JRA 発売 8 券種**を中心とす�
 
 **WIN5（補遺・特別運用券種）**: 通常 8 券種に **含めない**。Doctrine Vol.III §01 末尾「補遺：特別運用券種」として位置づけ、現行実装も **WIN5 非対応**である。Vol.II §02 / Vol.V §03 の歴史的言及は維持する（Plan v2.7 合議方針）。
 
-**戦術プリセットとの関係**: PRO 4 戦術（保守・分散・積極）が各券種をどう扱うかは [`webui-guide.md`](webui-guide.md) §9.4.5.2a 採用券種マトリクスを正本とする。DB キー・表示契約の詳細は [`api-and-data-contract.md`](api-and-data-contract.md) §5.3.1。用語翻訳は [`glossary.md`](glossary.md) §2。
+**戦術プリセットとの関係**: PRO 4 戦術（保守・分散・積極）が各券種をどう扱うかは v2 正本 [`tactic_profile.py`](../../src/vanguard/services/tactic_profile.py) および [`webui-guide.md`](webui-guide.md) §9.4.5.2a 採用券種マトリクスを参照する。DB キー・表示契約の詳細は [`api-and-data-contract.md`](api-and-data-contract.md) §5.3.1。用語翻訳は [`glossary.md`](glossary.md) §3。
 
 ## 6. 監視設計
 

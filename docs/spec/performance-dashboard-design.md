@@ -586,6 +586,18 @@ AUCで分かるのは、モデルが好走馬を上位に並べられている�
 - ウォークフォワード検証をしているか
 - 直近期間でも性能が維持されているか
 
+### 11.5 戦術プリセット MILP バックテスト（層 O）
+
+PRO 4 戦術比較の OOF データソースは `artifacts/monitoring/preset_backtest_milp.json` である。
+
+| 項目         | 内容                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------- |
+| 生成コマンド | `uv run task analysis:build-preset-backtest-milp`                                                       |
+| v2 正本      | `TacticProfile` + per-tactic `selector_mode`（2026-05-30 以降）                                         |
+| legacy 比較  | `scripts/build_preset_backtest_milp.py --force-milp` → `preset_backtest_milp_legacy_all_milp.json` 退避 |
+| 用途         | UI 比較・`preset_streak_reference` 暫定・層 O 監視。**係数 v1 凍結（層 C）には使わない**                |
+| 最新証跡     | [`tactic_preset_redesign_oof_20260530.md`](../analysis/evidence/tactic_preset_redesign_oof_20260530.md) |
+
 ---
 
 ## 12. 画面タブ構成案
