@@ -6,6 +6,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
+from vanguard.api.routes.admin_prediction_history import admin_prediction_history_purge_response
+from vanguard.api.schemas.admin_prediction_history import AdminPredictionHistoryPurgeResponse
 from vanguard.api.schemas.admin_users import (
     AdminUserApproveRequest,
     AdminUserItem,
@@ -17,12 +19,15 @@ from vanguard.app_db.users import (
     UserNotFoundError,
     UserStateError,
     approve_user,
+    get_admin_user_by_id,
     list_admin_users,
     patch_user_admin,
     reject_user,
 )
 from vanguard.auth.context import UserContext, UserStatus
 from vanguard.auth.deps import require_active_admin
+from vanguard.services.admin_prediction_history_purge import purge_prediction_history_for_user
+from vanguard.services.prediction_snapshot_store import validate_user_id
 
 router = APIRouter(prefix="/admin/users", tags=["admin-users"])
 
@@ -41,6 +46,21 @@ def _to_item(row: AdminUserRow) -> AdminUserItem:
         created_at=row.created_at,
         last_login_at=row.last_login_at,
     )
+
+
+def _ensure_user_exists_for_purge(user_id: str) -> None:
+    try:
+        validate_user_id(user_id)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={"code": "VALIDATION_ERROR", "message": str(exc)},
+        ) from exc
+    if get_admin_user_by_id(user_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"code": "USER_NOT_FOUND", "message": f"ユーザーが存在しない: {user_id}"},
+        )
 
 
 @router.get("", response_model=AdminUserListResponse)
@@ -131,3 +151,23 @@ def patch_admin_user(
             detail={"code": "VALIDATION_ERROR", "message": str(e)},
         ) from e
     return _to_item(row)
+
+
+@router.delete("/{user_id}/prediction-history", response_model=AdminPredictionHistoryPurgeResponse)
+def delete_user_prediction_history(
+    user_id: str,
+    _admin: Annotated[UserContext, Depends(require_active_admin)],
+) -> AdminPredictionHistoryPurgeResponse:
+    """指定ユーザーの PRO / PLAY 予測履歴をすべて削除する."""
+    _ensure_user_exists_for_purge(user_id)
+    return admin_prediction_history_purge_response(purge_prediction_history_for_user(user_id=user_id))
+
+
+@router.post("/{user_id}/prediction-history/delete", response_model=AdminPredictionHistoryPurgeResponse)
+def post_delete_user_prediction_history(
+    user_id: str,
+    _admin: Annotated[UserContext, Depends(require_active_admin)],
+) -> AdminPredictionHistoryPurgeResponse:
+    """指定ユーザーの予測履歴を削除する (DELETE 非対応プロキシ向け)."""
+    _ensure_user_exists_for_purge(user_id)
+    return admin_prediction_history_purge_response(purge_prediction_history_for_user(user_id=user_id))

@@ -290,6 +290,136 @@
         }
       }
     },
+    "/api/admin/users/{user_id}/prediction-history": {
+      "delete": {
+        "tags": [
+          "admin-users"
+        ],
+        "summary": "Delete User Prediction History",
+        "description": "指定ユーザーの PRO / PLAY 予測履歴をすべて削除する.",
+        "operationId": "delete_user_prediction_history_api_admin_users__user_id__prediction_history_delete",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPredictionHistoryPurgeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users/{user_id}/prediction-history/delete": {
+      "post": {
+        "tags": [
+          "admin-users"
+        ],
+        "summary": "Post Delete User Prediction History",
+        "description": "指定ユーザーの予測履歴を削除する (DELETE 非対応プロキシ向け).",
+        "operationId": "post_delete_user_prediction_history_api_admin_users__user_id__prediction_history_delete_post",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPredictionHistoryPurgeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/prediction-history": {
+      "delete": {
+        "tags": [
+          "admin-prediction-history"
+        ],
+        "summary": "Delete All Users Prediction History",
+        "description": "全ユーザーの PRO / PLAY 予測履歴を削除する (legacy PRO 含む).",
+        "operationId": "delete_all_users_prediction_history_api_admin_prediction_history_delete",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPredictionHistoryPurgeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/prediction-history/delete": {
+      "post": {
+        "tags": [
+          "admin-prediction-history"
+        ],
+        "summary": "Post Delete All Users Prediction History",
+        "description": "全ユーザーの予測履歴を削除する (DELETE 非対応プロキシ向け).",
+        "operationId": "post_delete_all_users_prediction_history_api_admin_prediction_history_delete_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPredictionHistoryPurgeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me": {
       "get": {
         "tags": [
@@ -711,6 +841,49 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RaceDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/races/{race_id}/snapshot-odds-by-minute": {
+      "get": {
+        "tags": [
+          "races"
+        ],
+        "summary": "Get Race Snapshot Odds",
+        "description": "旧予測スナップショット向け: odds_anomaly 由来の分前別単勝オッズを返す (§9.10.4 フォールバック).",
+        "operationId": "get_race_snapshot_odds_api_races__race_id__snapshot_odds_by_minute_get",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceSnapshotOddsByMinuteResponse"
                 }
               }
             }
@@ -2260,6 +2433,67 @@
   },
   "components": {
     "schemas": {
+      "AdminPredictionHistoryPurgeResponse": {
+        "properties": {
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id",
+            "description": "対象 user_id。全ユーザー削除時は null"
+          },
+          "pro_race_dirs_removed": {
+            "type": "integer",
+            "title": "Pro Race Dirs Removed",
+            "default": 0
+          },
+          "pro_snapshots_removed": {
+            "type": "integer",
+            "title": "Pro Snapshots Removed",
+            "default": 0
+          },
+          "legacy_pro_race_dirs_removed": {
+            "type": "integer",
+            "title": "Legacy Pro Race Dirs Removed",
+            "default": 0
+          },
+          "legacy_pro_snapshots_removed": {
+            "type": "integer",
+            "title": "Legacy Pro Snapshots Removed",
+            "default": 0
+          },
+          "play_sessions_cleared": {
+            "type": "integer",
+            "title": "Play Sessions Cleared",
+            "default": 0
+          },
+          "play_snapshots_removed": {
+            "type": "integer",
+            "title": "Play Snapshots Removed",
+            "default": 0
+          },
+          "total_snapshots_removed": {
+            "type": "integer",
+            "title": "Total Snapshots Removed",
+            "default": 0
+          },
+          "failed_paths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Failed Paths"
+          }
+        },
+        "type": "object",
+        "title": "AdminPredictionHistoryPurgeResponse",
+        "description": "予測履歴一括削除の結果."
+      },
       "AdminUserApproveRequest": {
         "properties": {
           "kelly_bankroll_jpy": {
@@ -2599,7 +2833,7 @@
               }
             ],
             "title": "Win Eri",
-            "description": "単勝 ERI = win_probability × 調整後オッズ"
+            "description": "単勝 ERI = win_probability x 調整後オッズ"
           },
           "ev": {
             "anyOf": [
@@ -3355,6 +3589,21 @@
             ],
             "title": "Entry Metrics By Horse",
             "description": "全出走馬の Dev 出馬表メトリクス (予測時点固定)。Operator UI では非表示"
+          },
+          "entry_snapshot": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RaceEntry"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Snapshot",
+            "description": "予測パイプライン確定時点の出馬表行 (オッズ分前スナップショット適用後)。履歴再現用。旧スナップショットは null"
           },
           "dev_debug": {
             "anyOf": [
@@ -4770,6 +5019,21 @@
             ],
             "title": "Entry Metrics By Horse",
             "description": "全出走馬の Dev 出馬表メトリクス (予測時点固定)。Operator UI では非表示"
+          },
+          "entry_snapshot": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RaceEntry"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Snapshot",
+            "description": "予測パイプライン確定時点の出馬表行 (オッズ分前スナップショット適用後)。履歴再現用。旧スナップショットは null"
           }
         },
         "type": "object",
@@ -5698,6 +5962,31 @@
         ],
         "title": "RaceOperationalStatusItem",
         "description": "レース一覧向けの運用ステータス (1 レース 1 行)."
+      },
+      "RaceSnapshotOddsByMinuteResponse": {
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "title": "Race Id"
+          },
+          "odds_by_horse_and_minute": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Odds By Horse And Minute",
+            "description": "馬番 -> 発走 N 分前 -> 単勝オッズ"
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_id"
+        ],
+        "title": "RaceSnapshotOddsByMinuteResponse",
+        "description": "レースの馬番別・分前別単勝オッズスナップショット (odds_anomaly 由来)."
       },
       "RaceSummary": {
         "properties": {

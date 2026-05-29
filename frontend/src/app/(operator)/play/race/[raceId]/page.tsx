@@ -11,6 +11,7 @@ import { V2RaceStickyHeader } from "@/components/v2/v2-race-sticky-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RaceCardTable } from "@/components/race-card-table";
+import { useRaceEntryDisplay } from "@/lib/use-race-entry-display";
 import { useV2RacePredict } from "@/lib/use-v2-race-predict";
 import { useV2PlaySession } from "@/lib/v2-play-session-context";
 import { useV2RaceSiblingNav } from "@/lib/use-v2-race-sibling-nav";
@@ -90,6 +91,8 @@ function V2PlayRaceDetailContent() {
     onSnapshotsMutated: reloadSession,
   });
 
+  const entryDisplay = useRaceEntryDisplay(race, prediction);
+
   const { prevRace, nextRace, buildSiblingHref, isCurrentNextRace } =
     useV2RaceSiblingNav({
       raceId,
@@ -167,6 +170,8 @@ function V2PlayRaceDetailContent() {
 
   return (
     <V2RaceDetailLayout
+      entryTableHeadingParenthetical={entryDisplay.headingParenthetical}
+      entryTableFallbackNotice={entryDisplay.fallbackNotice}
       raceHeader={
         <V2RaceStickyHeader
           race={race}
@@ -179,7 +184,10 @@ function V2PlayRaceDetailContent() {
         />
       }
       entryTable={
-        <RaceCardTable entries={race.entries} prediction={prediction ?? null} />
+        <RaceCardTable
+          entries={entryDisplay.entries}
+          prediction={prediction ?? null}
+        />
       }
       predictionPanel={
         <>

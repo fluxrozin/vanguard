@@ -126,6 +126,16 @@ class RaceEntry(BaseModel):
     )
 
 
+class RaceSnapshotOddsByMinuteResponse(BaseModel):
+    """レースの馬番別・分前別単勝オッズスナップショット (odds_anomaly 由来)."""
+
+    race_id: str
+    odds_by_horse_and_minute: dict[int, dict[int, float]] = Field(
+        default_factory=dict,
+        description="馬番 -> 発走 N 分前 -> 単勝オッズ",
+    )
+
+
 class RaceDetail(BaseModel):
     """レース詳細 + 出馬表."""
 

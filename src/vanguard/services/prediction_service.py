@@ -565,6 +565,16 @@ def clear_prediction_cache() -> None:
         _latest_predictions.clear()
 
 
+def evict_prediction_cache_for_user(user_id: str) -> None:
+    """メモリ上の PRO 予測キャッシュから指定ユーザーのエントリを除去する."""
+    prefix = f"{user_id}:"
+    with _store_lock:
+        keys = [key for key in _latest_predictions if key.startswith(prefix)]
+        for key in keys:
+            _latest_predictions.pop(key, None)
+            _predictions_by_race.pop(key, None)
+
+
 def _portfolio_params_cache_mtime_key() -> tuple[str, int, int, int, int, str]:
     from vanguard.analysis.portfolio_toml import budget_profile_toml_path, resolve_runtime_path
 
@@ -771,6 +781,11 @@ def _resolve_target_snapshot_minute(
             minute,
         ),
     )
+
+
+def capture_entry_snapshot(detail: RaceDetail) -> list[RaceEntry]:
+    """推論確定時点の出馬表行を deep copy で返す (§9.10.4 / api §4.7.1)."""
+    return [entry.model_copy(deep=True) for entry in detail.entries]
 
 
 def _apply_runtime_snapshot_odds(detail: RaceDetail) -> tuple[RaceDetail, int | None, int | None]:
@@ -2065,6 +2080,7 @@ def _payload_to_latest_response(payload: PredictionResultPayload) -> LatestPredi
         entry_marks=payload.entry_marks,
         mark_basis=payload.mark_basis,
         entry_metrics_by_horse=payload.entry_metrics_by_horse,
+        entry_snapshot=payload.entry_snapshot,
     )
 
 
@@ -3207,6 +3223,7 @@ def _build_prediction_payload(
         single_race_preset if strategy_mode == "single_race_opt" else None
     )
     detail, computed_minutes_before, applied_minutes_before = _apply_runtime_snapshot_odds(detail)
+    entry_snapshot = capture_entry_snapshot(detail)
     params = _load_portfolio_params()
     if strategy_mode == "single_race_opt":
         params = _apply_single_race_overrides(params=params, overrides=single_race_overrides)
@@ -3273,8 +3290,9 @@ def _build_prediction_payload(
     )
 
     def _finalize(payload: PredictionResultPayload) -> PredictionResultPayload:
+        with_snapshot = payload.model_copy(update={"entry_snapshot": entry_snapshot})
         return _attach_session_metadata(
-            payload,
+            with_snapshot,
             session_mode=session_mode,
             play_session_id=play_session_id,
             pro_race_tactic=pro_race_tactic if session_mode == "pro" else None,

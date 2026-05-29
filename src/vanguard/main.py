@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from vanguard.api.routes.admin_prediction_history import router as admin_prediction_history_router
 from vanguard.api.routes.admin_users import router as admin_users_router
 from vanguard.api.routes.internal_auth import router as internal_auth_router
 from vanguard.api.routes.me import router as me_router
@@ -63,6 +64,7 @@ app.add_middleware(AuthMiddleware)  # type: ignore[arg-type]
 
 app.include_router(internal_auth_router, prefix="/api")
 app.include_router(admin_users_router, prefix="/api")
+app.include_router(admin_prediction_history_router, prefix="/api")
 app.include_router(me_router, prefix="/api")
 app.include_router(monitoring_router, prefix="/api")
 app.include_router(races_router, prefix="/api")

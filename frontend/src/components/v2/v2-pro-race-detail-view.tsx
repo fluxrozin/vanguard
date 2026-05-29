@@ -1,7 +1,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useParams, useSearchParams } from "next/navigation";
 
 import { DevInternalMetricsPanel } from "@/components/v2/dev-internal-metrics-panel";
@@ -20,6 +28,7 @@ import {
 import { fetchPortfolioBudget } from "@/lib/api-client";
 import type { PortfolioBudgetSnapshot } from "@/lib/types";
 import { syncProSessionForRoute } from "@/lib/v2-route-guards";
+import { useRaceEntryDisplay } from "@/lib/use-race-entry-display";
 import { useV2RacePredict } from "@/lib/use-v2-race-predict";
 import { useV2RaceSiblingNav } from "@/lib/use-v2-race-sibling-nav";
 import type { ProRaceTacticBudgetCaps } from "@/components/v2/pro-race-tactic-field";
@@ -49,9 +58,6 @@ function V2ProRaceDetailViewContent({
   >(undefined);
   const [portfolioBudget, setPortfolioBudget] =
     useState<PortfolioBudgetSnapshot | null>(null);
-
-  const predictTactic =
-    raceTacticOverride !== undefined ? raceTacticOverride : null;
 
   useEffect(() => {
     if (!readOnly) {
@@ -89,9 +95,17 @@ function V2ProRaceDetailViewContent({
     () => ({
       session_mode: "pro" as const,
       strategy_mode: "long_horizon" as const,
-      pro_race_tactic: predictTactic,
     }),
-    [predictTactic],
+    [],
+  );
+
+  const resolveProRaceTacticLiveRef = useRef<() => ProRaceTacticUiKey | null>(
+    () => null,
+  );
+
+  const resolveProRaceTacticForPredict = useCallback(
+    (): ProRaceTacticUiKey | null => resolveProRaceTacticLiveRef.current(),
+    [],
   );
 
   const {
@@ -125,7 +139,19 @@ function V2ProRaceDetailViewContent({
     raceId,
     vessel: "pro",
     predictRequest,
+    resolveProRaceTactic: resolveProRaceTacticForPredict,
   });
+
+  const entryDisplay = useRaceEntryDisplay(race, prediction);
+
+  useLayoutEffect(() => {
+    resolveProRaceTacticLiveRef.current = (): ProRaceTacticUiKey | null => {
+      if (raceTacticOverride !== undefined) {
+        return raceTacticOverride;
+      }
+      return normalizeProRaceTacticForUi(prediction?.pro_race_tactic ?? null);
+    };
+  }, [raceTacticOverride, prediction?.pro_race_tactic]);
 
   const { prevRace, nextRace, buildSiblingHref, isCurrentNextRace } =
     useV2RaceSiblingNav({
@@ -177,6 +203,8 @@ function V2ProRaceDetailViewContent({
 
   return (
     <V2RaceDetailLayout
+      entryTableHeadingParenthetical={entryDisplay.headingParenthetical}
+      entryTableFallbackNotice={entryDisplay.fallbackNotice}
       singleColumn={showInternalMetrics}
       raceHeader={
         <V2RaceStickyHeader
@@ -191,7 +219,7 @@ function V2ProRaceDetailViewContent({
       }
       entryTable={
         <RaceCardTable
-          entries={race.entries}
+          entries={entryDisplay.entries}
           prediction={prediction ?? null}
           showDevColumns={showInternalMetrics}
         />

@@ -865,6 +865,7 @@ Gate 正式（層 A 未到達）・§10 延期 4 件・P4 Hard/OPT・P17 legacy 
   - [x] **`main` マージ** — PR #5 @ `7b2a09c`（2026-05-27）
   - [x] **Stage 3b フォローアップ合議完了**（PAT / P1 / `/pro/predictions`）— [UI minutes](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md)（2026-05-28）
   - [x] **§13.5 AFTER スクショ手動撮影** — **不実施**（2026-05-28 ユーザー決定。設計時 BEFORE のみ残存可）
+  - [x] **§9.10.4 出馬表×予測履歴の時点整合** — `entry_snapshot` API 保存 + `GET .../snapshot-odds-by-minute` + 履歴切替で `RaceCardTable`/見出しを run 時点に連動（2026-05-29、[§9.10.4](../../docs/spec/webui-guide.md#9104-出馬表と予測履歴の時点整合実装済) / [API §4.7.1](../../docs/spec/api-and-data-contract.md#471-予測スナップショット--出馬表時点整合entry_snapshot)）
   - [ ] **§9.8.9 P2 残**（icons barrel 等）— 次クォーター候補（2026-05-28 UI 合議）
 - [x] P17 Stage 2: ESLint / Prettier / TypeScript すべて PASS — `uv run task quality:frontend`（2026-05-26）
 - [x] **P17 Stage 2: PR #4 マージ** — `main` @ `26ec025`（2026-05-26）

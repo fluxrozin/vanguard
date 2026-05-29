@@ -1,0 +1,122 @@
+import { fetchRaceSnapshotOddsByMinute } from "./api-client";
+import {
+  formatRaceEntryTableAsOfParenthetical,
+  formatRaceEntryTableDbFreshnessParenthetical,
+} from "./format-utils";
+import type { LatestPredictionResponse, RaceDetail, RaceEntry } from "./types";
+
+export type RaceEntryFallbackNotice = "none" | "partial_odds" | "unavailable";
+
+export type RaceEntryDisplayState = {
+  entries: RaceEntry[];
+  headingParenthetical: string;
+  fallbackNotice: RaceEntryFallbackNotice;
+};
+
+function normalizeOddsByHorseAndMinute(
+  raw: Record<string, Record<string, number>> | undefined,
+): Record<number, Record<number, number>> {
+  if (!raw) {
+    return {};
+  }
+  const result: Record<number, Record<number, number>> = {};
+  for (const [horseKey, minutes] of Object.entries(raw)) {
+    const horseNumber = Number(horseKey);
+    if (!Number.isFinite(horseNumber)) {
+      continue;
+    }
+    const minuteMap: Record<number, number> = {};
+    for (const [minuteKey, odds] of Object.entries(minutes)) {
+      const minute = Number(minuteKey);
+      if (Number.isFinite(minute) && odds > 0) {
+        minuteMap[minute] = odds;
+      }
+    }
+    if (Object.keys(minuteMap).length > 0) {
+      result[horseNumber] = minuteMap;
+    }
+  }
+  return result;
+}
+
+function applySnapshotOddsToEntries(
+  entries: RaceEntry[],
+  oddsByHorseAndMinute: Record<number, Record<number, number>>,
+  appliedMinutesBefore: number,
+): RaceEntry[] {
+  return entries.map((entry) => {
+    const byMinute = oddsByHorseAndMinute[entry.horse_number];
+    if (!byMinute) {
+      return entry;
+    }
+    const appliedOdds = byMinute[appliedMinutesBefore];
+    if (appliedOdds == null || appliedOdds <= 0) {
+      return entry;
+    }
+    return { ...entry, odds: appliedOdds };
+  });
+}
+
+function hasAnyAppliedOdds(
+  entries: RaceEntry[],
+  oddsByHorseAndMinute: Record<number, Record<number, number>>,
+  appliedMinutesBefore: number,
+): boolean {
+  return entries.some((entry) => {
+    const odds =
+      oddsByHorseAndMinute[entry.horse_number]?.[appliedMinutesBefore];
+    return odds != null && odds > 0;
+  });
+}
+
+/**
+ * 表示中予測の entry_snapshot を優先し、無いときは DB + 分前オッズ再構成を試みる。
+ */
+export async function resolveRaceEntryDisplayState(
+  race: RaceDetail,
+  prediction: LatestPredictionResponse | null,
+): Promise<RaceEntryDisplayState> {
+  if (!prediction) {
+    return {
+      entries: race.entries,
+      headingParenthetical: formatRaceEntryTableDbFreshnessParenthetical(race),
+      fallbackNotice: "none",
+    };
+  }
+
+  const headingParenthetical =
+    formatRaceEntryTableAsOfParenthetical(prediction);
+
+  if (prediction.entry_snapshot && prediction.entry_snapshot.length > 0) {
+    return {
+      entries: prediction.entry_snapshot,
+      headingParenthetical,
+      fallbackNotice: "none",
+    };
+  }
+
+  const applied = prediction.applied_minutes_before;
+  if (applied != null && applied > 0) {
+    try {
+      const oddsPayload = await fetchRaceSnapshotOddsByMinute(race.race_id);
+      const oddsMap = normalizeOddsByHorseAndMinute(
+        oddsPayload.odds_by_horse_and_minute,
+      );
+      if (hasAnyAppliedOdds(race.entries, oddsMap, applied)) {
+        return {
+          entries: applySnapshotOddsToEntries(race.entries, oddsMap, applied),
+          headingParenthetical,
+          fallbackNotice: "partial_odds",
+        };
+      }
+    } catch {
+      // 再構成不可時は最新 DB へフォールバック
+    }
+  }
+
+  return {
+    entries: race.entries,
+    headingParenthetical,
+    fallbackNotice: "unavailable",
+  };
+}

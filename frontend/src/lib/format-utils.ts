@@ -1,7 +1,10 @@
-import type { PredictionTicket, RaceDetail } from "./types";
+import type {
+  LatestPredictionResponse,
+  PredictionTicket,
+  RaceDetail,
+} from "./types";
 import { getBetTypeLabel } from "./bet-types";
 import { ApiClientError } from "./api-client";
-
 export const gradeColors: Record<string, string> = {
   G1: "bg-red-600 text-white",
   G2: "bg-blue-600 text-white",
@@ -465,6 +468,29 @@ export function formatLastUpdatedText(race: RaceDetail): string {
     return `${minParts.datePart} ${minParts.timePart} ～ ${maxParts.timePart}`;
   }
   return `${minParts.datePart} ${minParts.timePart} ～ ${maxParts.datePart} ${maxParts.timePart}`;
+}
+
+/**
+ * 出馬表見出しの括弧書き（表示中予測 run の snapshot_at、JST）。
+ * 表示可能な情報がないときは空文字を返す。
+ */
+export function formatRaceEntryTableAsOfParenthetical(
+  prediction: LatestPredictionResponse,
+): string {
+  const updated = formatJstTimestamp(prediction.snapshot_at);
+  if (updated === "--") return "";
+  return `（最終更新: ${updated}）`;
+}
+
+/**
+ * 予測未選択時の出馬表見出し括弧書き（DB 最終更新時刻）。
+ */
+export function formatRaceEntryTableDbFreshnessParenthetical(
+  race: RaceDetail,
+): string {
+  const updated = formatLastUpdatedText(race);
+  if (updated === "--") return "";
+  return `（最終更新: ${updated}）`;
 }
 
 export function getErrorMessage(err: unknown, fallbackMessage: string): string {

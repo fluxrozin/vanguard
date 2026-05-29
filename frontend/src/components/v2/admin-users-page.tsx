@@ -35,6 +35,9 @@ import {
   approveAdminUser,
   disableAdminUser,
   fetchAdminUsers,
+  formatPurgeResultMessage,
+  purgeAllUsersPredictionHistory,
+  purgeUserPredictionHistory,
   rejectAdminUser,
 } from "@/lib/admin-users-api";
 import { ApiClientError } from "@/lib/api-client";
@@ -70,6 +73,11 @@ export function AdminUsersPage() {
   const [disableTarget, setDisableTarget] = useState<AdminUserItem | null>(
     null,
   );
+  const [purgeUserTarget, setPurgeUserTarget] = useState<AdminUserItem | null>(
+    null,
+  );
+  const [purgeAllOpen, setPurgeAllOpen] = useState(false);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [acting, setActing] = useState(false);
 
   const applyUserLists = useCallback(
@@ -183,6 +191,51 @@ export function AdminUsersPage() {
     }
   };
 
+  const runPurgeUser = async () => {
+    if (!purgeUserTarget) return;
+    const targetEmail = purgeUserTarget.email;
+    const targetUserId = purgeUserTarget.user_id;
+    setActing(true);
+    setError(null);
+    setSuccessMessage(null);
+    try {
+      const result = await purgeUserPredictionHistory(targetUserId);
+      setPurgeUserTarget(null);
+      setSuccessMessage(`${targetEmail}: ${formatPurgeResultMessage(result)}`);
+    } catch (e) {
+      setError(
+        e instanceof ApiClientError
+          ? (e.detail?.message ?? e.message)
+          : e instanceof Error
+            ? e.message
+            : "予測履歴の削除に失敗した",
+      );
+    } finally {
+      setActing(false);
+    }
+  };
+
+  const runPurgeAll = async () => {
+    setActing(true);
+    setError(null);
+    setSuccessMessage(null);
+    try {
+      const result = await purgeAllUsersPredictionHistory();
+      setPurgeAllOpen(false);
+      setSuccessMessage(formatPurgeResultMessage(result));
+    } catch (e) {
+      setError(
+        e instanceof ApiClientError
+          ? (e.detail?.message ?? e.message)
+          : e instanceof Error
+            ? e.message
+            : "予測履歴の一括削除に失敗した",
+      );
+    } finally {
+      setActing(false);
+    }
+  };
+
   const inputClassName =
     "border-input bg-background w-full rounded-md border px-3 py-2 text-sm";
 
@@ -191,15 +244,45 @@ export function AdminUsersPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">ユーザー管理</h1>
         <p className="text-muted-foreground mt-1 text-sm">
-          承認待ちアカウントの承認・拒否、有効ユーザーの無効化を行う。
+          承認待ちアカウントの承認・拒否、有効ユーザーの無効化、予測履歴の一括削除を行う。
         </p>
       </div>
+
+      {successMessage ? (
+        <p
+          className="text-sm text-emerald-700 dark:text-emerald-400"
+          role="status"
+        >
+          {successMessage}
+        </p>
+      ) : null}
 
       {error ? (
         <p className="text-destructive text-sm" role="alert">
           {error}
         </p>
       ) : null}
+
+      <Card variant="edge">
+        <CardHeader>
+          <CardTitle>予測履歴（全ユーザー）</CardTitle>
+          <CardDescription>
+            全ユーザーの PRO 予測・PLAY 予測・マルチユーザー化前の legacy PRO
+            予測をディスクから削除する。PLAY セッションの残額・状態は残る。
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button
+            type="button"
+            variant="destructive"
+            size="sm"
+            disabled={acting}
+            onClick={() => setPurgeAllOpen(true)}
+          >
+            全ユーザーの予測履歴を削除
+          </Button>
+        </CardContent>
+      </Card>
 
       <Card variant="edge">
         <CardHeader>
@@ -297,14 +380,24 @@ export function AdminUsersPage() {
                       {formatDateTime(user.last_login_at)}
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setDisableTarget(user)}
-                      >
-                        無効化
-                      </Button>
+                      <div className="flex flex-wrap justify-end gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setPurgeUserTarget(user)}
+                        >
+                          予測履歴削除
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setDisableTarget(user)}
+                        >
+                          無効化
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -444,6 +537,60 @@ export function AdminUsersPage() {
               onClick={() => void runReject()}
             >
               拒否する
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={purgeUserTarget != null}
+        onOpenChange={(open) => {
+          if (!open) setPurgeUserTarget(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>予測履歴を削除</AlertDialogTitle>
+            <AlertDialogDescription>
+              {purgeUserTarget?.email} の PRO / PLAY
+              予測履歴をすべて削除する。元に戻せない。
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={acting}>キャンセル</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={acting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => void runPurgeUser()}
+            >
+              削除する
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={purgeAllOpen}
+        onOpenChange={(open) => {
+          if (!open) setPurgeAllOpen(false);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>全ユーザーの予測履歴を削除</AlertDialogTitle>
+            <AlertDialogDescription>
+              すべてのユーザーの PRO / PLAY 予測履歴と legacy PRO
+              予測を削除する。元に戻せない。
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={acting}>キャンセル</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={acting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => void runPurgeAll()}
+            >
+              すべて削除する
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

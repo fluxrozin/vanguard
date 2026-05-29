@@ -84,6 +84,8 @@ P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で
 
 **2026-05-28 追記**: **旧週次モニタリング（`/legacy/monitoring`）の Dev 統合** — CG-1 今週増分（加算対象/対象外）・推奨アクション推移（直近 5 週テーブル）を Dev `/dev/pro` の「今週の状況」タブ先頭（`V2DevDashboardOpsSection`）へ統合。`/legacy/monitoring` は同一コンポーネントを参照用に残す。正本 §9.11.3・§9.12.8。証跡: [`doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md`](../analysis/evidence/doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md)
 
+**2026-05-29 追記**: **出馬表と予測履歴の時点整合** — 履歴切替時に出馬表・見出しを当該 run の参照時点に揃える。正本 §9.10.4、API `api-and-data-contract.md` §4.7.1。**実装済**（`entry_snapshot`・`useRaceEntryDisplay`・旧 JSON フォールバック Banner）。
+
 **2026-05-28 追記**: **ダッシュボード UI 文言規約** — `/pro`・`/dev/pro` のユーザー向けラベルを平易な日本語とし、指標は **日本語(略語)** 形式に統一（§9.12.9）。実装正本 `dashboard-ui-labels.ts`、AI 用 `.cursor/rules/dashboard-ui-copy.mdc`。
 
 **2026-05-28 追記**: **Badge 内の括弧は半角** — `<Badge>` に表示する文言の括弧は `()` に統一（§9.9.7）。AI 用 `.cursor/rules/badge-ui-copy.mdc`。
@@ -124,15 +126,15 @@ P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で
 
 v3 PRO/PLAY 1 レース結果では、`decision`（**購入推奨** / **見送り** — `prediction-decision-labels.ts`）と**独立して**次を常時表示する（`PredictionSourceAudit` / `operations-guide.md` §5.0 参照）。
 
-| フィールド                                           | ユーザー向け表示                                                              |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `strategy_summary.strategy_name`                     | **予測種別**見出し（`prediction-source-labels.ts`。§9.9.2 翻訳表）            |
-| `fallback_used`                                      | `true` のとき **フォールバック** Badge                                        |
-| 劣化経路（realtime 以外等）                          | **通常と異なる経路** Badge + 短い注記（内部用語「パイプライン」等は出さない） |
-| `computed_minutes_before` / `applied_minutes_before` | **発走まで: N 分 / 参照オッズ: 発走 N 分前 時点**                             |
-| `strategy_summary.budget_per_race`                   | **レース予算上限**（PRO 有効 `max_bet_per_race`。§9.4.5）                     |
-| `strategy_summary.total_recommended_bet`             | **推奨合計**                                                                  |
-| `realtime_ml_diagnostics`                            | `attempted=true` かつ `success=false` のとき失敗理由（`V2PredictionResult`）  |
+| フィールド                                           | ユーザー向け表示                                                                               |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `strategy_summary.strategy_name`                     | **予測種別**見出し（`prediction-source-labels.ts`。§9.9.2 翻訳表）                             |
+| `fallback_used`                                      | `true` のとき **フォールバック** Badge                                                         |
+| 劣化経路（realtime 以外等）                          | **通常と異なる経路** Badge + 短い注記（内部用語「パイプライン」等は出さない）                  |
+| `computed_minutes_before` / `applied_minutes_before` | **発走まで: N 分 / 参照オッズ: 発走 N 分前 時点**（出馬表行の正本は §9.10.4 `entry_snapshot`） |
+| `strategy_summary.budget_per_race`                   | **レース予算上限**（PRO 有効 `max_bet_per_race`。§9.4.5）                                      |
+| `strategy_summary.total_recommended_bet`             | **推奨合計**                                                                                   |
+| `realtime_ml_diagnostics`                            | `attempted=true` かつ `success=false` のとき失敗理由（`V2PredictionResult`）                   |
 
 **禁止**: 「採用経路」見出し + 内部 enum 名の Badge 併記、リアルタイム ML / パイプライン CSV 等の運用者向け略語（§9.9.2）。
 
@@ -959,7 +961,7 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定）。
 | ブロック         | 内容                                                                                                                                               |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **レースヘッダ** | `V2RaceStickyHeader` — 2 行 sticky（開催メタ + R バッジ/レース名/前後レース）。PLAY 残額は **サイトヘッダ帯**（§9.2.1a）                           |
-| **出馬表**       | `RaceCardTable` — §9.10.2 / §9.10.3（**予想**列含む）                                                                                              |
+| **出馬表**       | `RaceCardTable` — §9.10.2 / §9.10.3（**予想**列含む）。**行データの時点**は §9.10.4（履歴切替と整合）                                              |
 | **予測パネル**   | ステータス（`PredictionSourceAudit`）→ 予測履歴（`PredictionTimelinePanel`）→ 結果詳細（`V2PredictionResult` / PAT）→ 実行 UI（§9.4.5.1 / §9.4.6） |
 
 §9.3 の Operator UX 規律（内部数値非表示・理由ラベル必須）は**不変更**。
@@ -1244,16 +1246,17 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定）。
 
 **必須**:
 
-| 用途                   | 形式（JST）                                       | 実装参照（Frontend）                                                                                   |
-| ---------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| 日時（一般）           | `yyyy/MM/dd HH:mm`                                | `formatJstTimestamp`                                                                                   |
-| 日付のみ               | `yyyy/MM/dd` または `yyyy年M月d日`                | 一覧・日付ピッカー連動                                                                                 |
-| 発走時刻               | `HH:mm 発走`                                      | レース一覧・出馬表                                                                                     |
-| データ世代・最終更新   | **最終更新: yyyy/MM/dd HH:mm**                    | `formatLastUpdatedText`                                                                                |
-| データ世代（詳細行）   | **データ世代: yyyy/MM/dd HH:mm**                  | `formatDataVersionTimestamp`                                                                           |
-| 予測実行直後の更新情報 | 上記 2 行を「予測実行」直下に表示                 | **Dev `/dev/pro` のみ**（`showInternalMetrics`）。`/pro`・`/play` では非表示                           |
-| 予測履歴ごとの更新情報 | 履歴行 +「表示中の予測の更新情報」ブロック        | **Dev `/dev/pro` のみ** — `PredictionTimelinePanel` 各行と選択中 run に `snapshot_at` / `data_version` |
-| 週次サマリの対象週     | **2026年 第17週**（必要なら `(5/25〜5/31)` 併記） | 週ラベル変換ヘルパ（実装で追加）                                                                       |
+| 用途                     | 形式（JST）                                       | 実装参照（Frontend）                                                                                                                |
+| ------------------------ | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 日時（一般）             | `yyyy/MM/dd HH:mm`                                | `formatJstTimestamp`                                                                                                                |
+| 日付のみ                 | `yyyy/MM/dd` または `yyyy年M月d日`                | 一覧・日付ピッカー連動                                                                                                              |
+| 発走時刻                 | `HH:mm 発走`                                      | レース一覧・出馬表                                                                                                                  |
+| データ世代・最終更新     | **最終更新: yyyy/MM/dd HH:mm**                    | `formatLastUpdatedText`（`RaceDetail.db_data_timestamp_*` — **DB 鮮度**。出馬表見出しでは使わない）                                 |
+| 出馬表見出し（括弧書き） | **最終更新: yyyy/MM/dd HH:mm**（JST）             | 予測表示中: `formatRaceEntryTableAsOfParenthetical`（run の `snapshot_at`）。未実行: `formatRaceEntryTableDbFreshnessParenthetical` |
+| データ世代（詳細行）     | **データ世代: yyyy/MM/dd HH:mm**                  | `formatDataVersionTimestamp`                                                                                                        |
+| 予測実行直後の更新情報   | 上記 2 行を「予測実行」直下に表示                 | **Dev `/dev/pro` のみ**（`showInternalMetrics`）。`/pro`・`/play` では非表示                                                        |
+| 予測履歴ごとの更新情報   | 履歴行 +「表示中の予測の更新情報」ブロック        | **Dev `/dev/pro` のみ** — `PredictionTimelinePanel` 各行と選択中 run に `snapshot_at` / `data_version`                              |
+| 週次サマリの対象週       | **2026年 第17週**（必要なら `(5/25〜5/31)` 併記） | 週ラベル変換ヘルパ（実装で追加）                                                                                                    |
 
 - **タイムゾーン**: ユーザー向け表示は **Asia/Tokyo（JST）** を正とする（Docker / ログが UTC でも UI は JST）。
 - **秒・マイクロ秒**: 通常 UI では省略。監査・デバッグ専用パネル（将来）のみ秒まで可。
@@ -1460,6 +1463,80 @@ OpenAPI エクスポート・`types:generate:api` は API 実装と同一バッ�
 | 一覧記号との差 | §9.10.1 のレース単位記号と本節の馬単位印は別体系                                                            |
 
 実装 evidence: [`doctrine_integration_P17_stage3b_frontend_20260526.md`](../analysis/evidence/doctrine_integration_P17_stage3b_frontend_20260526.md) §7。
+
+#### 9.10.4 出馬表と予測履歴の時点整合（実装済）
+
+Status: **実装済**（2026-05-29）。`entry_snapshot` 保存・履歴連動表示（`useRaceEntryDisplay`）・旧 JSON 向け `GET .../snapshot-odds-by-minute` オッズ再構成 + `RaceEntryFallbackBanner` を実装した。
+
+##### 原則
+
+予測履歴（`?pv=` / `PredictionTimelinePanel`）の切替は、**表示中の予測 run と同一時点の出馬表**に UI を揃えることを正本とする。運用者が「あのとき何を見て判断したか」を再現できることが目的である（§3.2.1 の参照時点表示と整合）。
+
+| レイヤ                                                       | 正本                                                                                                                                              |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 予測結果（`decision` / `tickets` / PAT / 見送り理由）        | 当該 run の `LatestPredictionResponse`（既存）                                                                                                    |
+| 出馬表「予想」列                                             | 当該 run の `entry_marks`（§9.10.3・既存）                                                                                                        |
+| **出馬表行データ**（枠・馬名・オッズ・人気・馬体重・着順等） | **当該 run の `entry_snapshot`**（本節・API §4.7.1）                                                                                              |
+| **出馬表見出し括弧書き**                                     | **当該 run の `snapshot_at`（JST）**。補助として `applied_minutes_before` があれば予測パネル側（`PredictionSourceAudit`）と重複しない範囲で併記可 |
+
+**禁止**: 履歴で古い run を選んだまま、出馬表だけ最新 DB（確定着順・更新後オッズ等）を表示し続けること。レース後に DB が進んでも、選択中 run の再現性を損なわない。
+
+##### 実装マッピング（2026-05-29）
+
+| 項目                         | 実装                                                                                                          |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `RaceCardTable` の `entries` | `useRaceEntryDisplay` → `entry_snapshot` 優先、旧 JSON は `resolveRaceEntryDisplayState` フォールバック       |
+| 見出し `（最終更新: …）`     | 予測表示中は `formatRaceEntryTableAsOfParenthetical`、未実行は `formatRaceEntryTableDbFreshnessParenthetical` |
+| 予測 JSON 保存               | `capture_entry_snapshot` で推論後 `entries` を `entry_snapshot` として同梱                                    |
+| サーバー推論                 | `_apply_runtime_snapshot_odds` 適用後の行をスナップショットに永続化                                           |
+
+##### データ正本 — `entry_snapshot`
+
+API 契約の型定義は `api-and-data-contract.md` §4.7.1 を正本とする。概要のみ記す。
+
+- **保存タイミング**: 予測パイプラインが `RaceDetail` を確定した直後（オッズ分前スナップショット適用後を含む）。`write_prediction_snapshot` と同一 JSON に書く。
+- **内容**: `RaceEntry` と同型の `entries[]`（推論に露出した列を漏れなく）。最低限 **馬番・枠・馬名・斤量・騎手・調教師・単勝オッズ・人気・馬体重・増減**。着順は run 時点で未取得なら `null`（レース後に DB だけ確定着順が載る矛盾を防ぐ）。
+- **メタ**: 行データと併せ、既存の `snapshot_at` / `data_version` / `computed_minutes_before` / `applied_minutes_before` を正とする（重複定義しない）。
+
+##### UI 挙動
+
+| 状態                                            | 出馬表データ源                  | 見出し括弧書き                                              |
+| ----------------------------------------------- | ------------------------------- | ----------------------------------------------------------- |
+| 予測未実行（履歴 0 件）                         | `RaceDetail.entries`（DB 最新） | `RaceDetail` の DB 最終更新、または括弧なし                 |
+| 予測 run 表示中（`?pv=` あり / 既定採用・最新） | `prediction.entry_snapshot`     | `最終更新: {snapshot_at}`（`formatJstTimestamp`）           |
+| 旧 JSON に `entry_snapshot` 無し                | フォールバック（下記）          | `snapshot_at` は run から表示。行はフォールバック結果に従う |
+
+**フォールバック（旧スナップショット）**:
+
+1. `applied_minutes_before` と `odds_anomaly` からオッズ列のみ再構成できる場合 → オッズ列に **「参照オッズ: 発走 N 分前」** と整合する値を当て、他列は **最新 DB** とし、表上部に **注意 Banner**（「当時の出馬表の一部のみ復元。オッズ以外は最新データです」）を 1 行表示する。
+2. 再構成不可 → **最新 DB** を表示し、同 Banner で **「当時の出馬表は復元できません」** と明示する。見出しの `snapshot_at` は run の実行時刻として残す（「いつ予測したか」は分かるが「当時の表」は不可）。
+
+**予測未選択時と DB 鮮度**: レース一覧・レースヘッダで「DB がいつ更新されたか」を示す用途があれば `RaceDetail.db_data_timestamp_*` を別ラベル（例: **データ更新**）に分離し、出馬表見出しの **最終更新** と混同しない（§9.9.3 表を参照）。
+
+##### Frontend 実装指針
+
+| 項目                   | 規範                                                                                                                                            |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 表示用 rows の組み立て | `useRaceEntryDisplay(race, prediction)` → `V2RaceDetailLayout` 経由で `RaceCardTable` に `entries` を渡す                                       |
+| 見出し                 | `formatRaceEntryTableAsOfParenthetical(prediction)` — `snapshot_at` 正本。DB 用は `formatRaceEntryTableDbFreshnessParenthetical(race)` 等に分離 |
+| `?pv=` 変更            | `prediction` 差し替えに連動して `displayEntries` と見出しを同一 tick で更新（出馬表のみ遅延しない）                                             |
+| §3.2.1                 | `PredictionSourceAudit` の参照オッズ表示は維持。出馬表オッズ列と矛盾する場合は §9.10.4 優先（表は `entry_snapshot`）                            |
+
+##### 実装フェーズ（推奨）
+
+| フェーズ          | 内容                                                                                                                 | 完了条件                                                           |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| P1 API            | `PredictionResultPayload` / `LatestPredictionResponse` に `entry_snapshot` 追加。予測保存時に推論後 `entries` を同梱 | OpenAPI 同期・単体テストで round-trip                              |
+| P2 UI             | 履歴切替で `RaceCardTable` + 見出しを run 時点に連動                                                                 | PRO/PLAY 1 レースで手動確認: 履歴切替後オッズ・見出しが run と一致 |
+| P3 フォールバック | 旧 JSON のオッズ再構成 + Banner                                                                                      | 既存 `var/predictions/` の版を 1 件選び Banner/再構成を確認        |
+
+##### 関連
+
+- §3.2.1 予測種別・参照時点（`applied_minutes_before`）
+- §9.8.6 1 レース 2 カラム（出馬表ブロック）
+- §9.10 予測履歴 UX
+- `api-and-data-contract.md` §4.7.1・§4.3（`RaceDetail` は **ライブ参照用** と明記）
+- サーバー: `prediction_service._apply_runtime_snapshot_odds` · `prediction_snapshot_store.write_prediction_snapshot`
 
 ### 9.11 Dev UI — 閲覧専用デバッグ UI
 

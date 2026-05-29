@@ -34,6 +34,8 @@ export type RaceDate = RaceDatesResponse[number];
 export type RaceSummary = RacesResponse[number];
 export type RaceEntry = Schemas["RaceEntry"];
 export type RaceDetail = RaceDetailResponse;
+export type RaceSnapshotOddsByMinuteResponse =
+  Schemas["RaceSnapshotOddsByMinuteResponse"];
 export type RefreshRaceResponse = RefreshRaceResponse200;
 export type PredictRaceRequest = PredictRaceRequestBody;
 export type PredictRaceRequestInput = Partial<PredictRaceRequest>;

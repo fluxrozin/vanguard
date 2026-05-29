@@ -7,6 +7,7 @@ from typing import Literal, Self, cast
 from pydantic import BaseModel, Field, model_validator
 
 from vanguard.models.dev_debug import EntryHorseDevMetrics, PredictionDevDebug
+from vanguard.models.race import RaceEntry
 from vanguard.models.session import PlayRaceDecisionStatus, PlayRaceStance, SessionMode
 
 BetType = Literal["win", "show", "wide", "frame_quinella", "quinella", "exacta", "trio", "trifecta"]
@@ -522,6 +523,13 @@ class PredictionResultPayload(BaseModel):
         default=None,
         description="全出走馬の Dev 出馬表メトリクス (予測時点固定)。Operator UI では非表示",
     )
+    entry_snapshot: list[RaceEntry] | None = Field(
+        default=None,
+        description=(
+            "予測パイプライン確定時点の出馬表行 (オッズ分前スナップショット適用後)。"
+            "履歴再現用。旧スナップショットは null"
+        ),
+    )
 
     @model_validator(mode="before")
     @classmethod
@@ -702,6 +710,13 @@ class LatestPredictionResponse(BaseModel):
     entry_metrics_by_horse: dict[int, EntryHorseDevMetrics] | None = Field(
         default=None,
         description="全出走馬の Dev 出馬表メトリクス (予測時点固定)。Operator UI では非表示",
+    )
+    entry_snapshot: list[RaceEntry] | None = Field(
+        default=None,
+        description=(
+            "予測パイプライン確定時点の出馬表行 (オッズ分前スナップショット適用後)。"
+            "履歴再現用。旧スナップショットは null"
+        ),
     )
     dev_debug: PredictionDevDebug | None = Field(
         default=None,

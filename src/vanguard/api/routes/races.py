@@ -8,13 +8,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from vanguard.auth.context import UserContext
 from vanguard.auth.deps import get_current_user
 from vanguard.models.prediction import RaceOperationalStatusItem
-from vanguard.models.race import RaceDate, RaceDetail, RaceSummary
+from vanguard.models.race import RaceDate, RaceDetail, RaceSnapshotOddsByMinuteResponse, RaceSummary
 from vanguard.models.session import SessionMode
 from vanguard.services.race_operational_status_service import get_race_operational_statuses
 from vanguard.services.race_service import (
     get_default_race_date,
     get_race_dates,
     get_race_detail,
+    get_race_snapshot_odds_by_minute,
     get_races_by_date,
 )
 
@@ -82,3 +83,15 @@ def get_race(race_id: str) -> RaceDetail:
     if detail is None:
         raise HTTPException(status_code=404, detail="レースが見つからない")
     return detail
+
+
+@router.get("/{race_id}/snapshot-odds-by-minute", response_model=RaceSnapshotOddsByMinuteResponse)
+def get_race_snapshot_odds(race_id: str) -> RaceSnapshotOddsByMinuteResponse:
+    """旧予測スナップショット向け: odds_anomaly 由来の分前別単勝オッズを返す (§9.10.4 フォールバック)."""
+    detail = get_race_detail(race_id)
+    if detail is None:
+        raise HTTPException(status_code=404, detail="レースが見つからない")
+    return RaceSnapshotOddsByMinuteResponse(
+        race_id=race_id,
+        odds_by_horse_and_minute=get_race_snapshot_odds_by_minute(race_id),
+    )

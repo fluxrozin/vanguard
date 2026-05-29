@@ -104,6 +104,86 @@ export interface paths {
     patch: operations["patch_admin_user_api_admin_users__user_id__patch"];
     trace?: never;
   };
+  "/api/admin/users/{user_id}/prediction-history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete User Prediction History
+     * @description 指定ユーザーの PRO / PLAY 予測履歴をすべて削除する.
+     */
+    delete: operations["delete_user_prediction_history_api_admin_users__user_id__prediction_history_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/users/{user_id}/prediction-history/delete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Post Delete User Prediction History
+     * @description 指定ユーザーの予測履歴を削除する (DELETE 非対応プロキシ向け).
+     */
+    post: operations["post_delete_user_prediction_history_api_admin_users__user_id__prediction_history_delete_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/prediction-history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete All Users Prediction History
+     * @description 全ユーザーの PRO / PLAY 予測履歴を削除する (legacy PRO 含む).
+     */
+    delete: operations["delete_all_users_prediction_history_api_admin_prediction_history_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/prediction-history/delete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Post Delete All Users Prediction History
+     * @description 全ユーザーの予測履歴を削除する (DELETE 非対応プロキシ向け).
+     */
+    post: operations["post_delete_all_users_prediction_history_api_admin_prediction_history_delete_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/me": {
     parameters: {
       query?: never;
@@ -331,6 +411,26 @@ export interface paths {
      * @description レース詳細 (出馬表付き) を返す.
      */
     get: operations["get_race_api_races__race_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/races/{race_id}/snapshot-odds-by-minute": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Race Snapshot Odds
+     * @description 旧予測スナップショット向け: odds_anomaly 由来の分前別単勝オッズを返す (§9.10.4 フォールバック).
+     */
+    get: operations["get_race_snapshot_odds_api_races__race_id__snapshot_odds_by_minute_get"];
     put?: never;
     post?: never;
     delete?: never;
@@ -908,6 +1008,54 @@ export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
     /**
+     * AdminPredictionHistoryPurgeResponse
+     * @description 予測履歴一括削除の結果.
+     */
+    AdminPredictionHistoryPurgeResponse: {
+      /**
+       * User Id
+       * @description 対象 user_id。全ユーザー削除時は null
+       */
+      user_id?: string | null;
+      /**
+       * Pro Race Dirs Removed
+       * @default 0
+       */
+      pro_race_dirs_removed: number;
+      /**
+       * Pro Snapshots Removed
+       * @default 0
+       */
+      pro_snapshots_removed: number;
+      /**
+       * Legacy Pro Race Dirs Removed
+       * @default 0
+       */
+      legacy_pro_race_dirs_removed: number;
+      /**
+       * Legacy Pro Snapshots Removed
+       * @default 0
+       */
+      legacy_pro_snapshots_removed: number;
+      /**
+       * Play Sessions Cleared
+       * @default 0
+       */
+      play_sessions_cleared: number;
+      /**
+       * Play Snapshots Removed
+       * @default 0
+       */
+      play_snapshots_removed: number;
+      /**
+       * Total Snapshots Removed
+       * @default 0
+       */
+      total_snapshots_removed: number;
+      /** Failed Paths */
+      failed_paths?: string[];
+    };
+    /**
      * AdminUserApproveRequest
      * @description 承認リクエスト — 初期予算と任意の role.
      */
@@ -1066,7 +1214,7 @@ export interface components {
       model_edge?: number | null;
       /**
        * Win Eri
-       * @description 単勝 ERI = win_probability × 調整後オッズ
+       * @description 単勝 ERI = win_probability x 調整後オッズ
        */
       win_eri?: number | null;
       /**
@@ -1395,6 +1543,11 @@ export interface components {
       entry_metrics_by_horse?: {
         [key: string]: components["schemas"]["EntryHorseDevMetrics"];
       } | null;
+      /**
+       * Entry Snapshot
+       * @description 予測パイプライン確定時点の出馬表行 (オッズ分前スナップショット適用後)。履歴再現用。旧スナップショットは null
+       */
+      entry_snapshot?: components["schemas"]["RaceEntry"][] | null;
       /** @description Dev UI 有効時のみ付与する内部数値 (§9.11.8 Dev-4)。通常クライアントには null */
       dev_debug?: components["schemas"]["PredictionDevDebug"] | null;
     };
@@ -2043,6 +2196,11 @@ export interface components {
       entry_metrics_by_horse?: {
         [key: string]: components["schemas"]["EntryHorseDevMetrics"];
       } | null;
+      /**
+       * Entry Snapshot
+       * @description 予測パイプライン確定時点の出馬表行 (オッズ分前スナップショット適用後)。履歴再現用。旧スナップショットは null
+       */
+      entry_snapshot?: components["schemas"]["RaceEntry"][] | null;
     };
     /**
      * PredictionSnapshotDeleteResponse
@@ -2495,6 +2653,23 @@ export interface components {
        * @description PRO 採用版または PLAY 購入確定版の評価結果 (的中/外れ)
        */
       evaluation_outcome?: ("hit" | "miss") | null;
+    };
+    /**
+     * RaceSnapshotOddsByMinuteResponse
+     * @description レースの馬番別・分前別単勝オッズスナップショット (odds_anomaly 由来).
+     */
+    RaceSnapshotOddsByMinuteResponse: {
+      /** Race Id */
+      race_id: string;
+      /**
+       * Odds By Horse And Minute
+       * @description 馬番 -> 発走 N 分前 -> 単勝オッズ
+       */
+      odds_by_horse_and_minute?: {
+        [key: string]: {
+          [key: string]: number;
+        };
+      };
     };
     /**
      * RaceSummary
@@ -2953,6 +3128,108 @@ export interface operations {
       };
     };
   };
+  delete_user_prediction_history_api_admin_users__user_id__prediction_history_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminPredictionHistoryPurgeResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  post_delete_user_prediction_history_api_admin_users__user_id__prediction_history_delete_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminPredictionHistoryPurgeResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_all_users_prediction_history_api_admin_prediction_history_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminPredictionHistoryPurgeResponse"];
+        };
+      };
+    };
+  };
+  post_delete_all_users_prediction_history_api_admin_prediction_history_delete_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminPredictionHistoryPurgeResponse"];
+        };
+      };
+    };
+  };
   get_me_api_me_get: {
     parameters: {
       query?: never;
@@ -3254,6 +3531,37 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["RaceDetail"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_race_snapshot_odds_api_races__race_id__snapshot_odds_by_minute_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        race_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RaceSnapshotOddsByMinuteResponse"];
         };
       };
       /** @description Validation Error */

@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import { RaceEntryFallbackBanner } from "@/components/race-entry-fallback-banner";
+import { RaceEntryTableSectionHeading } from "@/components/race-entry-table-section-heading";
+import type { RaceEntryFallbackNotice } from "@/lib/race-entry-display";
 
 /**
  * 1 レース画面の 2 カラム配置 (webui-guide §9.8.6) +
@@ -13,6 +16,10 @@ interface V2RaceDetailLayoutProps {
   raceHeader: ReactNode;
   entryTable: ReactNode;
   predictionPanel: ReactNode;
+  /** 出馬表見出しの括弧書き（表示中 run の snapshot_at 等） */
+  entryTableHeadingParenthetical?: string;
+  /** 旧スナップショット向けフォールバック注意 */
+  entryTableFallbackNotice?: RaceEntryFallbackNotice;
   /** Dev 等: 2 カラムにせず出馬表→予測を縦積み */
   singleColumn?: boolean;
 }
@@ -21,6 +28,8 @@ export function V2RaceDetailLayout({
   raceHeader,
   entryTable,
   predictionPanel,
+  entryTableHeadingParenthetical = "",
+  entryTableFallbackNotice = "none",
   singleColumn = false,
 }: V2RaceDetailLayoutProps) {
   return (
@@ -38,7 +47,11 @@ export function V2RaceDetailLayout({
           aria-label="出馬表"
           className={singleColumn ? "w-full" : "w-full min-w-0"}
         >
-          <h3 className="mb-3 px-4 text-lg font-semibold md:px-0">出馬表</h3>
+          <RaceEntryTableSectionHeading
+            headingParenthetical={entryTableHeadingParenthetical}
+            className="px-4 md:px-0"
+          />
+          <RaceEntryFallbackBanner notice={entryTableFallbackNotice} />
           {entryTable}
         </section>
 

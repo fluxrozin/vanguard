@@ -80,6 +80,8 @@ export interface UseV2RacePredictOptions {
   vessel: PredictionVessel;
   playSessionId?: string;
   predictRequest: PredictRaceRequestInput;
+  /** 予測実行直前に `pro_race_tactic` を上書きする（UI 表示と API 送信の同期用） */
+  resolveProRaceTactic?: () => PredictRaceRequestInput["pro_race_tactic"];
   onPredictSuccess?: () => void;
   onSnapshotsMutated?: () => void;
 }
@@ -120,6 +122,7 @@ export function useV2RacePredict({
   vessel,
   playSessionId,
   predictRequest,
+  resolveProRaceTactic,
   onPredictSuccess,
   onSnapshotsMutated,
 }: UseV2RacePredictOptions): UseV2RacePredictResult {
@@ -182,14 +185,21 @@ export function useV2RacePredict({
   >(null);
 
   const predictRequestRef = useRef(predictRequest);
+  const resolveProRaceTacticRef = useRef(resolveProRaceTactic);
   const onPredictSuccessRef = useRef(onPredictSuccess);
   const onSnapshotsMutatedRef = useRef(onSnapshotsMutated);
 
   useEffect(() => {
     predictRequestRef.current = predictRequest;
+    resolveProRaceTacticRef.current = resolveProRaceTactic;
     onPredictSuccessRef.current = onPredictSuccess;
     onSnapshotsMutatedRef.current = onSnapshotsMutated;
-  }, [predictRequest, onPredictSuccess, onSnapshotsMutated]);
+  }, [
+    predictRequest,
+    resolveProRaceTactic,
+    onPredictSuccess,
+    onSnapshotsMutated,
+  ]);
 
   useEffect(() => {
     predictionSnapshotsRef.current = predictionSnapshots;
@@ -851,7 +861,14 @@ export function useV2RacePredict({
           ),
         );
       }
-      const accepted = await predictRace(raceId, predictRequestRef.current);
+      const baseRequest = predictRequestRef.current;
+      const resolvedTactic = resolveProRaceTacticRef.current?.();
+      const accepted = await predictRace(raceId, {
+        ...baseRequest,
+        ...(resolvedTactic !== undefined
+          ? { pro_race_tactic: resolvedTactic }
+          : {}),
+      });
       setPendingJob(accepted.job_id);
       await monitorPredictionJob(accepted.job_id, "new");
     } catch (e) {

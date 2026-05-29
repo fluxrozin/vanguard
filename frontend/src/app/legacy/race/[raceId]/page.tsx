@@ -30,6 +30,8 @@ import {
   putSingleRaceUiOverrides,
   refreshRaceData,
 } from "@/lib/api-client";
+import { RaceEntryFallbackBanner } from "@/components/race-entry-fallback-banner";
+import { RaceEntryTableSectionHeading } from "@/components/race-entry-table-section-heading";
 import {
   formatJstTimestamp,
   formatDataVersionTimestamp,
@@ -37,6 +39,7 @@ import {
   getErrorMessage,
   gradeColors,
 } from "@/lib/format-utils";
+import { useRaceEntryDisplay } from "@/lib/use-race-entry-display";
 import type {
   LatestPredictionResponse,
   PredictionEvaluationResponse,
@@ -973,6 +976,8 @@ export default function RaceDetailPage() {
     }
   }, [raceId, prediction, predictionSyncedWithUrl]);
 
+  const entryDisplay = useRaceEntryDisplay(race, prediction);
+
   if (loading) {
     return (
       <div className="space-y-4">
@@ -1044,8 +1049,14 @@ export default function RaceDetailPage() {
       </Card>
 
       <div>
-        <h3 className="mb-3 text-lg font-semibold">出馬表</h3>
-        <RaceCardTable entries={race.entries} />
+        <RaceEntryTableSectionHeading
+          headingParenthetical={entryDisplay.headingParenthetical}
+        />
+        <RaceEntryFallbackBanner notice={entryDisplay.fallbackNotice} />
+        <RaceCardTable
+          entries={entryDisplay.entries}
+          prediction={prediction ?? null}
+        />
       </div>
 
       {prediction && (

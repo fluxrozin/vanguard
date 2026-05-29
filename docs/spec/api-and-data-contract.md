@@ -109,7 +109,7 @@
 
 ### 4.3 `GET /api/races/{race_id}`
 
-- 用途: レース詳細・出馬表取得
+- 用途: レース詳細・出馬表取得（**ライブ DB 正本**。予測履歴再現は §4.7.1 `entry_snapshot` を正本とする）
 - path:
   - `race_id` (`string`, required)
 - response: `200 OK`（`RaceDetail`）
@@ -193,6 +193,54 @@
   - `strategy_summary` (`PredictionStrategySummary`): `strategy_name`, `strategy_mode`, `objective_name`, `objective_score`, `n_tickets`, `total_recommended_bet`, `budget_per_race`, `budget_per_day`, `caution_message`, `source_path`, `grade_special_*` 等。v2（`session_mode=pro|play`）では `grade_special_target` は常に `false`（§9.4.5）
 - errors:
   - `404 Not Found`
+
+#### 4.7.1 予測スナップショット — 出馬表時点整合（`entry_snapshot`）
+
+Status: **実装済**（2026-05-29）。UI 正本は `webui-guide.md` §9.10.4。既存 JSON には `entry_snapshot` が無い場合がある（後方互換）。
+
+##### 目的
+
+予測履歴で `prediction_version` を切り替えたとき、フロントが **当該 run の推論に用いた出馬表行** を再表示できるようにする。`GET /api/races/{race_id}` の `entries` は **ライブ DB 正本**（一覧・未予測時・インフラ更新確認用）であり、履歴再現の正本ではない。
+
+##### 追加フィールド（予定）
+
+`PredictionResultPayload` および `LatestPredictionResponse` のトップレベルに追加する。
+
+| フィールド       | 型                      | 必須                  | 説明                                                                                     |
+| ---------------- | ----------------------- | --------------------- | ---------------------------------------------------------------------------------------- |
+| `entry_snapshot` | `RaceEntry[]` \| `null` | 新規保存分は **必須** | 予測パイプライン確定時点の全出走馬行。`RaceEntry`（§4.3 `entries[]` 要素）と同一スキーマ |
+
+`RaceEntry` 各要素は §4.3 の `entries[]` と同じ（`bracket_number`, `horse_number`, `horse_name`, `sex`, `age`, `jockey_name`, `trainer_name`, `impost_weight`, `body_weight`, `weight_diff`, `odds`, `popularity`, `finish_position`）。
+
+##### サーバー生成規則
+
+1. `fetch_race_entries` 等で `RaceDetail` を組み立てる。
+2. `prediction_service._apply_runtime_snapshot_odds` を適用した **後** の `entries` を deep copy して `entry_snapshot` とする（`applied_minutes_before` と一致）。
+3. `snapshot_at`（ISO 8601・予測開始/確定の正本時刻）および既存 `data_version`（`{snapshot_at}#{race_id}`）と整合させる。
+4. `write_prediction_snapshot` / ジョブ成功レスポンスの両方に同一 payload を載せる。
+
+##### 既存メタとの関係
+
+| 既存フィールド                                       | 役割（変更なし）                                               |
+| ---------------------------------------------------- | -------------------------------------------------------------- |
+| `snapshot_at`                                        | run の実行・保存時刻。UI 見出し「最終更新」の正本（§9.10.4）   |
+| `data_version`                                       | 監査用世代キー（`snapshot_at#race_id`）                        |
+| `computed_minutes_before` / `applied_minutes_before` | 発走前分数・参照オッズ分前（§3.2.1 / `PredictionSourceAudit`） |
+| `entry_marks`                                        | 予想列のみ（§9.10.3）。`entry_snapshot` と独立                 |
+
+##### クライアント契約
+
+| 操作                                                | データ源                                                                                                                                     |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 履歴 0 件・予測未表示                               | `GET /api/races/{race_id}` → `entries`                                                                                                       |
+| `GET .../prediction/{version}` または `latest` 成功 | `entry_snapshot` が非 null なら **表の正本は `entry_snapshot`**。null なら §9.10.4 フォールバック（オッズ再構成 → 不可なら最新 DB + Banner） |
+| 見出し括弧「最終更新」                              | 表示中 run の `snapshot_at`（DB `db_data_timestamp` と混同しない）                                                                           |
+
+##### 互換性
+
+- **後方互換**: 旧 JSON に `entry_snapshot` が無い場合はフィールド省略または `null`。404 にしない。
+- **前方互換**: 新規保存分から `entry_snapshot` 必須。欠落時は保存処理を失敗させる（実装時にバリデーション追加）。
+- OpenAPI / `types:generate:api` は P1 実装 PR と同一バッチで更新する。
 
 ### 4.8 `GET /api/races/{race_id}/prediction/snapshots`
 
@@ -795,23 +843,23 @@ uv run python scripts/stage1_data_inventory.py
 
 ### 9.1 endpoint 単位監査チェック
 
-| Endpoint                                                                              | 成否基準              | 必須検証項目                                                                                                                                                                                |
-| ------------------------------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/races/dates`                                                                | `200`                 | `race_date` が `YYYY-MM-DD` 形式で配列返却されること                                                                                                                                        |
-| `GET /api/races?date=YYYY-MM-DD`                                                      | `200`                 | `RaceSummary[]` の必須列（`race_id`, `race_number`, `course_cd`, `starter_count`）を返すこと                                                                                                |
-| `GET /api/races/{race_id}`                                                            | `200` / `404`         | `entries[]` に `horse_number`, `horse_name`, `odds` が含まれること                                                                                                                          |
-| `POST /api/races/{race_id}/refresh`                                                   | `200`                 | `refresh_status`, `data_version`, `snapshot_at`, `updated_fields`, `warnings` を返すこと                                                                                                    |
-| `POST /api/races/{race_id}/predict`                                                   | `202`                 | `job_id`, `status`, `race_id`, `data_version`, `snapshot_at`, `fallback_used` を返すこと                                                                                                    |
-| `GET /api/jobs/{job_id}`                                                              | `200`                 | `job_id`, `race_id`, `status`, `progress_pct`, `started_at`, `finished_at`, `result`/`error` が契約に従うこと                                                                               |
-| `GET /api/races/{race_id}/prediction/latest`                                          | `200` / `404`         | `decision`, `tickets`, `reference_tickets`, `bet_recommendation_score`, `bet_recommendation_stars`, `strategy_summary`（`strategy_name`, `total_recommended_bet` 等）が契約どおりであること |
-| `GET /api/races/{race_id}/prediction/snapshots`                                       | `200`                 | `PredictionSnapshotListItem[]` が `generated_at` 降順。拡張フィールド（`session_mode`, `ticket_count`, `total_recommended_bet` 等）を含むこと                                               |
-| `GET /api/races/{race_id}/prediction/{prediction_version}`                            | `200` / `404`         | `prediction/latest` と同一スキーマで返却されること                                                                                                                                          |
-| `DELETE /api/races/{race_id}/prediction/{prediction_version}`                         | `200` / `404`         | `PredictionSnapshotDeleteResponse`。ディスク上 JSON も削除されること                                                                                                                        |
-| `POST /api/races/{race_id}/prediction/snapshots/delete`                               | `200`                 | 当該レースの全スナップショット削除。`deleted_versions` が返ること                                                                                                                           |
-| `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/snapshots`            | `200` / `404`         | PLAY セッションスコープで一覧。`404` は `PLAY_SESSION_NOT_FOUND`                                                                                                                            |
-| `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/latest`               | `200` / `404`         | PRO `latest` と同一スキーマ。PLAY JSON は `var/play_mode/` から読むこと                                                                                                                     |
-| `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}` | `200` / `404`         | 版指定。ディスク上の PLAY スナップショットと一致すること                                                                                                                                    |
-| `POST /api/races/{race_id}/prediction/evaluate`                                       | `200` / `400` / `404` | BET 予測の `tickets` と `payouts` 突合せで `PredictionEvaluationResponse` が返ること（払戻未取り込み時は `PAYOUTS_NOT_FOUND`）。**PRO のみ**（PLAY には評価 API なし）                      |
+| Endpoint                                                                              | 成否基準              | 必須検証項目                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/races/dates`                                                                | `200`                 | `race_date` が `YYYY-MM-DD` 形式で配列返却されること                                                                                                                                                                                                     |
+| `GET /api/races?date=YYYY-MM-DD`                                                      | `200`                 | `RaceSummary[]` の必須列（`race_id`, `race_number`, `course_cd`, `starter_count`）を返すこと                                                                                                                                                             |
+| `GET /api/races/{race_id}`                                                            | `200` / `404`         | `entries[]` に `horse_number`, `horse_name`, `odds` が含まれること                                                                                                                                                                                       |
+| `POST /api/races/{race_id}/refresh`                                                   | `200`                 | `refresh_status`, `data_version`, `snapshot_at`, `updated_fields`, `warnings` を返すこと                                                                                                                                                                 |
+| `POST /api/races/{race_id}/predict`                                                   | `202`                 | `job_id`, `status`, `race_id`, `data_version`, `snapshot_at`, `fallback_used` を返すこと                                                                                                                                                                 |
+| `GET /api/jobs/{job_id}`                                                              | `200`                 | `job_id`, `race_id`, `status`, `progress_pct`, `started_at`, `finished_at`, `result`/`error` が契約に従うこと                                                                                                                                            |
+| `GET /api/races/{race_id}/prediction/latest`                                          | `200` / `404`         | `decision`, `tickets`, `reference_tickets`, `bet_recommendation_score`, `bet_recommendation_stars`, `strategy_summary`（`strategy_name`, `total_recommended_bet` 等）が契約どおりであること。§4.7.1 実装後は新規 JSON に `entry_snapshot` が含まれること |
+| `GET /api/races/{race_id}/prediction/snapshots`                                       | `200`                 | `PredictionSnapshotListItem[]` が `generated_at` 降順。拡張フィールド（`session_mode`, `ticket_count`, `total_recommended_bet` 等）を含むこと                                                                                                            |
+| `GET /api/races/{race_id}/prediction/{prediction_version}`                            | `200` / `404`         | `prediction/latest` と同一スキーマで返却されること                                                                                                                                                                                                       |
+| `DELETE /api/races/{race_id}/prediction/{prediction_version}`                         | `200` / `404`         | `PredictionSnapshotDeleteResponse`。ディスク上 JSON も削除されること                                                                                                                                                                                     |
+| `POST /api/races/{race_id}/prediction/snapshots/delete`                               | `200`                 | 当該レースの全スナップショット削除。`deleted_versions` が返ること                                                                                                                                                                                        |
+| `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/snapshots`            | `200` / `404`         | PLAY セッションスコープで一覧。`404` は `PLAY_SESSION_NOT_FOUND`                                                                                                                                                                                         |
+| `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/latest`               | `200` / `404`         | PRO `latest` と同一スキーマ。PLAY JSON は `var/play_mode/` から読むこと                                                                                                                                                                                  |
+| `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}` | `200` / `404`         | 版指定。ディスク上の PLAY スナップショットと一致すること                                                                                                                                                                                                 |
+| `POST /api/races/{race_id}/prediction/evaluate`                                       | `200` / `400` / `404` | BET 予測の `tickets` と `payouts` 突合せで `PredictionEvaluationResponse` が返ること（払戻未取り込み時は `PAYOUTS_NOT_FOUND`）。**PRO のみ**（PLAY には評価 API なし）                                                                                   |
 
 ### 9.2 拡張 I/O 契約監査
 

@@ -19,6 +19,7 @@ import type {
   PredictionEvaluationResponse,
   RaceDate,
   RaceDetail,
+  RaceSnapshotOddsByMinuteResponse,
   RaceSummary,
   RefreshRaceResponse,
   SingleRaceOptionPresetsResponse,
@@ -242,6 +243,14 @@ export function fetchRaceDetail(raceId: string): Promise<RaceDetail> {
     `race:${raceId}`,
     () => fetchJson<RaceDetail>(`/races/${raceId}`),
     { ttlMs: 60_000 },
+  );
+}
+
+export function fetchRaceSnapshotOddsByMinute(
+  raceId: string,
+): Promise<RaceSnapshotOddsByMinuteResponse> {
+  return fetchJson<RaceSnapshotOddsByMinuteResponse>(
+    `/races/${raceId}/snapshot-odds-by-minute`,
   );
 }
 
