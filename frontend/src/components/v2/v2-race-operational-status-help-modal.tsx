@@ -101,16 +101,6 @@ export function V2RaceOperationalStatusHelpModal({
               />
             ))}
           </ul>
-
-          <div className="text-muted-foreground space-y-2 px-4 py-6 text-xs leading-relaxed">
-            <p>
-              複数の状態がある場合、優先度の高い記号のみ表示される（評価 →
-              購入状態 → 予測済み）。
-            </p>
-            <p>
-              出馬表の「予想」列（◎○△）は馬単位の推奨印であり、本記号とは別体系である。
-            </p>
-          </div>
         </div>
       </DialogContent>
     </Dialog>

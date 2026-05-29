@@ -28,7 +28,10 @@ from vanguard.services.evaluation_snapshot_store import (
     read_evaluation_snapshot,
     write_evaluation_snapshot,
 )
-from vanguard.services.prediction_evaluation_service import evaluate_stored_prediction
+from vanguard.services.prediction_evaluation_service import (
+    ensure_pro_prediction_evaluations,
+    evaluate_stored_prediction,
+)
 from vanguard.services.prediction_service import (
     get_job_status,
     get_latest_prediction,
@@ -366,6 +369,7 @@ def fetch_stored_prediction_evaluation(
     user: Annotated[UserContext, Depends(get_current_user)],
 ) -> PredictionEvaluationResponse:
     """ディスク保存済みの評価結果を返す (未保存時は 404)."""
+    ensure_pro_prediction_evaluations(user_id=user.user_id, race_id=race_id)
     stored = read_evaluation_snapshot(
         user_id=user.user_id,
         race_id=race_id,
@@ -395,6 +399,7 @@ def evaluate_prediction_endpoint(
     """保存済み BET 予測の購入候補を確定払戻と突合せし回収率等を返す."""
     req = body or EvaluatePredictionRequest()
     try:
+        ensure_pro_prediction_evaluations(user_id=user.user_id, race_id=race_id)
         result = evaluate_stored_prediction(
             user_id=user.user_id,
             race_id=race_id,

@@ -11,7 +11,10 @@ from vanguard.models.prediction import (
 )
 from vanguard.models.session import SessionMode
 from vanguard.repositories.payout_repository import fetch_payouts_for_race
-from vanguard.services.evaluation_snapshot_store import read_evaluation_snapshot
+from vanguard.services.evaluation_snapshot_store import (
+    read_evaluation_snapshot,
+    read_play_evaluation_snapshot,
+)
 from vanguard.services.play_session_service import (
     PlaySessionServiceError,
     get_play_prediction_by_version,
@@ -19,7 +22,11 @@ from vanguard.services.play_session_service import (
     load_play_session,
     require_play_session_for_user,
 )
-from vanguard.services.prediction_evaluation_service import build_evaluation_response
+from vanguard.services.prediction_evaluation_service import (
+    build_evaluation_response,
+    ensure_play_prediction_evaluations,
+    ensure_pro_prediction_evaluations,
+)
 from vanguard.services.prediction_snapshot_store import (
     list_prediction_snapshots,
     read_pro_adopted_prediction,
@@ -57,6 +64,13 @@ def _play_evaluation_outcome(
     race_id: str,
     prediction_version: str,
 ) -> RaceEvaluationOutcome | None:
+    stored = read_play_evaluation_snapshot(
+        session_id=session_id,
+        race_id=race_id,
+        prediction_version=prediction_version,
+    )
+    if stored is not None:
+        return _evaluation_outcome(stored)
     prediction = get_play_prediction_by_version(
         session_id=session_id,
         race_id=race_id,
@@ -74,6 +88,8 @@ def _play_evaluation_outcome(
 
 def _pro_status_for_race(*, user_id: str, race_id: str) -> RaceOperationalStatusItem:
     snapshots = list_prediction_snapshots(user_id=user_id, race_id=race_id)
+    if snapshots:
+        ensure_pro_prediction_evaluations(user_id=user_id, race_id=race_id)
     adopted = read_pro_adopted_prediction(user_id=user_id, race_id=race_id)
     adopted_version = adopted.prediction_version if adopted else None
     return RaceOperationalStatusItem(
@@ -92,6 +108,8 @@ def _pro_status_for_race(*, user_id: str, race_id: str) -> RaceOperationalStatus
 def _play_status_for_race(*, session_id: str, race_id: str) -> RaceOperationalStatusItem:
     record = load_play_session(session_id)
     snapshots = list_play_prediction_snapshots(session_id=session_id, race_id=race_id)
+    if snapshots:
+        ensure_play_prediction_evaluations(session_id=session_id, race_id=race_id)
     decision = record.race_decisions.get(race_id) if record is not None else None
     purchase_status = decision.status if decision is not None else None
     purchase_version = decision.prediction_version if decision is not None else None

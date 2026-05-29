@@ -6,6 +6,7 @@ from collections import defaultdict
 from typing import Any, cast
 
 import numpy as np
+import structlog
 
 from vanguard.models.prediction import (
     EvaluatedTicketResult,
@@ -16,8 +17,23 @@ from vanguard.models.prediction import (
 )
 from vanguard.repositories.payout_repository import PayoutRow, fetch_payouts_for_race
 from vanguard.repositories.race_repository import fetch_race_result_top_places
+from vanguard.services.evaluation_snapshot_store import (
+    read_evaluation_snapshot,
+    read_play_evaluation_snapshot,
+    write_evaluation_snapshot,
+    write_play_evaluation_snapshot,
+)
+from vanguard.services.play_session_service import (
+    get_play_prediction_by_version,
+    list_play_prediction_snapshots,
+)
 from vanguard.services.prediction_service import get_latest_prediction, get_prediction_by_version
-from vanguard.services.prediction_snapshot_store import resolve_default_pro_prediction_version
+from vanguard.services.prediction_snapshot_store import (
+    list_prediction_snapshots,
+    resolve_default_pro_prediction_version,
+)
+
+logger = structlog.get_logger(__name__)
 
 _PAIR_UNORDERED_TYPES = frozenset({"wide", "quinella", "umaren"})
 _PAIR_ORDERED_TYPES = frozenset({"exacta", "umatan"})
@@ -243,3 +259,110 @@ def evaluate_stored_prediction(
 
     payout_rows = fetch_payouts_for_race(race_id)
     return build_evaluation_response(prediction=pred, payout_rows=payout_rows)
+
+
+def race_has_finalized_payouts(race_id: str) -> bool:
+    """当該レースの確定払戻が DB に存在するか."""
+    payout_rows = fetch_payouts_for_race(race_id)
+    return _PayoutIndex(payout_rows).has_any_row()
+
+
+def _try_persist_prediction_evaluation(
+    *,
+    prediction: LatestPredictionResponse,
+    payout_rows: list[PayoutRow],
+) -> PredictionEvaluationResponse | None:
+    if prediction.decision != "BET" or not prediction.tickets:
+        return None
+    try:
+        return build_evaluation_response(prediction=prediction, payout_rows=payout_rows)
+    except ValueError:
+        return None
+
+
+def ensure_pro_prediction_evaluations(*, user_id: str, race_id: str) -> int:
+    """レース確定後、未評価の PRO 予測スナップショットをすべて評価して保存する."""
+    snapshots = list_prediction_snapshots(user_id=user_id, race_id=race_id)
+    if not snapshots:
+        return 0
+    if not race_has_finalized_payouts(race_id):
+        return 0
+
+    payout_rows = fetch_payouts_for_race(race_id)
+    persisted = 0
+    for item in snapshots:
+        if (
+            read_evaluation_snapshot(
+                user_id=user_id,
+                race_id=race_id,
+                prediction_version=item.prediction_version,
+            )
+            is not None
+        ):
+            continue
+        prediction = get_prediction_by_version(
+            user_id=user_id,
+            race_id=race_id,
+            prediction_version=item.prediction_version,
+        )
+        if prediction is None:
+            continue
+        evaluation = _try_persist_prediction_evaluation(
+            prediction=prediction,
+            payout_rows=payout_rows,
+        )
+        if evaluation is None:
+            continue
+        write_evaluation_snapshot(user_id=user_id, evaluation=evaluation)
+        persisted += 1
+        logger.info(
+            "PRO 予測を自動評価した",
+            user_id=user_id,
+            race_id=race_id,
+            prediction_version=prediction.prediction_version,
+        )
+    return persisted
+
+
+def ensure_play_prediction_evaluations(*, session_id: str, race_id: str) -> int:
+    """レース確定後、未評価の PLAY 予測スナップショットをすべて評価して保存する."""
+    snapshots = list_play_prediction_snapshots(session_id=session_id, race_id=race_id)
+    if not snapshots:
+        return 0
+    if not race_has_finalized_payouts(race_id):
+        return 0
+
+    payout_rows = fetch_payouts_for_race(race_id)
+    persisted = 0
+    for item in snapshots:
+        if (
+            read_play_evaluation_snapshot(
+                session_id=session_id,
+                race_id=race_id,
+                prediction_version=item.prediction_version,
+            )
+            is not None
+        ):
+            continue
+        prediction = get_play_prediction_by_version(
+            session_id=session_id,
+            race_id=race_id,
+            prediction_version=item.prediction_version,
+        )
+        if prediction is None:
+            continue
+        evaluation = _try_persist_prediction_evaluation(
+            prediction=prediction,
+            payout_rows=payout_rows,
+        )
+        if evaluation is None:
+            continue
+        write_play_evaluation_snapshot(session_id=session_id, evaluation=evaluation)
+        persisted += 1
+        logger.info(
+            "PLAY 予測を自動評価した",
+            session_id=session_id,
+            race_id=race_id,
+            prediction_version=prediction.prediction_version,
+        )
+    return persisted
