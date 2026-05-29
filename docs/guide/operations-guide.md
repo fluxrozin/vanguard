@@ -412,6 +412,16 @@ curl -s -o /dev/null -w '%{http_code}\n' "http://127.0.0.1:${VANGUARD_UI_PORT:-8
 
 `VANGUARD_AUTH_BYPASS=1` は**本番禁止**である（開発のみ）。正本は `.env.example` §内部認証。
 
+OAuth 関連（Phase 5 以降）:
+
+| 項目               | 環境変数                                   | 本番要件                                |
+| ------------------ | ------------------------------------------ | --------------------------------------- |
+| Google OAuth       | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Console に本番 redirect URI 登録 |
+| Auth.js セッション | `AUTH_SECRET`, `AUTH_URL`                  | `AUTH_URL=https://keiba-lab.com`        |
+| bootstrap admin    | `VANGUARD_BOOTSTRAP_ADMIN_EMAIL`           | 初回 deploy 時 admin 0 名なら seed      |
+
+切替手順・ロールバック・本番 smoke は **§5.9** を参照する。
+
 ### 5.0.1 全スタック再学習チェックリスト（R0〜R5・P4-3 / T3-1）
 
 **正本**: 本節。中長期トラックの背景・タスク ID は `docs/spec/future-work-track.md` §5 を参照する。
@@ -728,6 +738,77 @@ UI 正本: [`webui-guide.md`](../spec/webui-guide.md) §9.3–§9.5。API 正本
 **5 ステップ**: (1) `docs/analysis/evidence/doctrine_rollback_<topic>_<yyyymmdd>.md` 起票 (2) 三者合議 (3) α 段階降下 (4) 思想素材改訂記録 (5) 4/8/12 週事後検証。
 
 **撤回不可**: Tenet ii/iii 方針・Layer1 純粋・四段論法順序・比喩定数化禁止（Plan §9.3）。
+
+### 5.9 マルチユーザー本番切替（Phase 5 — CF Access 廃止）
+
+**正本**: [`multi-user-auto-predict-plan.md`](../../work/plan/multi-user-auto-predict-plan.md) Phase 5 / [`multi-user-auto-predict-design.md`](../../work/plan/multi-user-auto-predict-design.md) §10.4。
+
+**目的**: Cloudflare Access を削除し、Google OAuth（Auth.js）に認証を一本化する。Tunnel（`cloudflared`）は維持する。
+
+#### 5.9.1 切替前チェックリスト
+
+| #   | 項目                                                 | 確認方法                                                                    |
+| --- | ---------------------------------------------------- | --------------------------------------------------------------------------- |
+| 1   | 全 active user が dev/staging で Google ログイン成功 | 各 user で `/pro` 到達                                                      |
+| 2   | `VANGUARD_INTERNAL_AUTH_SECRET` 設定済               | §5.0.0.3                                                                    |
+| 3   | OAuth 4 変数 + `AUTH_URL` 設定済                     | `grep GOOGLE_\|^AUTH_ .env`                                                 |
+| 4   | Google Console redirect URI                          | `https://keiba-lab.com/api/auth/callback/google`                            |
+| 5   | bootstrap admin 存在                                 | `users` で admin `active` ≥ 1                                               |
+| 6   | 自動予測スケジューラ                                 | `VANGUARD_AUTO_PREDICT_ENABLED=1`、api ログに「自動予測スケジューラを開始」 |
+| 7   | ローカル smoke                                       | `uv run task app:smoke-multi-user-cutover`                                  |
+
+#### 5.9.2 切替手順（本番）
+
+1. **NAS で compose 再デプロイ**（OAuth 環境変数を `.env` に反映済みであること）
+
+   ```bash
+   docker compose pull   # 必要時
+   docker compose up -d --build api frontend
+   ```
+
+2. **NAS ローカル smoke**
+
+   ```bash
+   docker compose exec api uv run task app:smoke-multi-user-cutover -- --api-base http://127.0.0.1:8000
+   ```
+
+3. **全 active user でブラウザ確認** — `https://keiba-lab.com` → Google ログイン → `/pro`（CF Access 画面が出ないこと）
+
+4. **Cloudflare One → Access → Application 削除**（`keiba-lab.com` 向け Application）
+
+5. **外部から再確認**
+   - 未認証 `curl -s -o /dev/null -w '%{http_code}\n' https://keiba-lab.com/api/races/dates` → **401**（302 Access ログイン HTML ではない）
+   - 未認証ブラウザで `/pro` → `/login` リダイレクト
+
+6. **証跡記録** — [`multi_user_auto_predict_phase5_cutover_20260529.md`](../analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md) の Gate 5 チェックリストを更新
+
+#### 5.9.3 Gate 5 受入（本番 GO）
+
+- [ ] `https://keiba-lab.com` — Google ログインのみ（CF Access 画面なし）
+- [ ] 未認証 API → 401
+- [ ] active user 全員が `/pro` 到達
+- [ ] `/pro/admin` が admin のみ
+- [ ] 自動予測: 稼働日に 1 レース以上 success、または t6 未到着 retry ログ確認
+- [ ] `uv run task app:export-auto-predict-runs` で run 履歴 export 可能
+
+#### 5.9.4 ロールバック（OAuth 障害時）
+
+**開始条件**: 全 active user が Google ログイン不可、または `/api/*` が 503 `AUTH_NOT_CONFIGURED` のまま復旧不能。
+
+1. **Cloudflare One で Access Application を再有効化**（切替前のポリシーを復元）
+2. **原因切り分け**: `GOOGLE_CLIENT_*` / `AUTH_SECRET` / `AUTH_URL` / `VANGUARD_INTERNAL_AUTH_SECRET` / Google Console redirect URI
+3. **修正後に Access を再度削除**（§5.9.2 手順 3 から再実行）
+4. **証跡**: `docs/analysis/evidence/multi_user_auto_predict_rollback_<yyyymmdd>.md` を起票
+
+**注意**: ロールバック中は二重ログイン（Access + OAuth）が一時的に発生しうる。復旧後は Access を速やかに削除すること。
+
+#### 5.9.5 自動予測・export（切替後運用）
+
+| 操作                     | コマンド                                                              |
+| ------------------------ | --------------------------------------------------------------------- |
+| スモーク（API）          | `uv run task app:smoke-multi-user-cutover`                            |
+| auto_predict 履歴 export | `uv run task app:export-auto-predict-runs`                            |
+| api ログ確認             | `docker compose logs --tail=200 api \| grep -E '自動予測\|t6 オッズ'` |
 
 ## 6. 変更管理
 

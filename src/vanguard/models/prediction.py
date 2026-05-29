@@ -509,6 +509,10 @@ class PredictionResultPayload(BaseModel):
         default=None,
         description="PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal",
     )
+    prediction_source: PredictionSource | None = Field(
+        default=None,
+        description="予測トリガ (manual=手動 / auto=自動予測)。旧スナップショットは null",
+    )
     entry_marks: dict[int, EntryMarkKind] | None = Field(
         default=None,
         description="出馬表「予想」列用の馬番→印種別。honmei=◎ / aite=○ / sankou=△。― の馬はキーを持たない",
@@ -585,6 +589,7 @@ class PredictionSnapshotListItem(BaseModel):
 
 
 AdoptedPredictionSource = Literal["auto", "manual"]
+PredictionSource = Literal["manual", "auto"]
 
 
 class ProAdoptedPredictionResponse(BaseModel):
@@ -696,6 +701,10 @@ class LatestPredictionResponse(BaseModel):
     play_race_stance: PlayRaceStance | None = Field(
         default=None,
         description="PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal",
+    )
+    prediction_source: PredictionSource | None = Field(
+        default=None,
+        description="予測トリガ (manual=手動 / auto=自動予測)。旧スナップショットは null",
     )
     entry_marks: dict[int, EntryMarkKind] | None = Field(
         default=None,

@@ -39,6 +39,8 @@ from vanguard.analysis.single_race_optimizer import (
     resolve_single_race_budget,
     scale_single_race_selected_stakes,
 )
+from vanguard.app_db.user_daily_spend import record_user_daily_spend
+from vanguard.app_db.user_race_manual_lock import upsert_manual_prediction_lock
 from vanguard.config import settings_api
 from vanguard.models.dev_debug import EntryHorseDevMetrics, EntryProbabilitySource
 from vanguard.models.portfolio_no_bet_reason import resolve_no_bet_reason_code
@@ -55,6 +57,7 @@ from vanguard.models.prediction import (
     PredictionDecision,
     PredictionResultPayload,
     PredictionSnapshotListItem,
+    PredictionSource,
     PredictionStrategySummary,
     PredictionTicket,
     PredictRaceAccepted,
@@ -74,6 +77,7 @@ from vanguard.models.prediction import (
     get_no_bet_reason_label,
 )
 from vanguard.models.race import RaceDetail, RaceEntry
+from vanguard.models.race_inference_cache import RaceInferenceCache
 from vanguard.models.session import PlayRaceStance, SessionMode
 from vanguard.services.inference_engine import get_bet_type_calibrators
 from vanguard.services.inference_engine import predict_race as ml_predict_race
@@ -86,6 +90,11 @@ from vanguard.services.play_session_service import (
     register_play_prediction_outcome,
     require_play_session_for_user,
     write_play_prediction_snapshot,
+)
+from vanguard.services.prediction_race_inference import (
+    apply_execution_for_user,
+    ensure_race_inference_cache,
+    resolve_daily_spent_jpy,
 )
 from vanguard.services.prediction_snapshot_store import (
     delete_all_prediction_snapshots,
@@ -100,6 +109,7 @@ from vanguard.services.prediction_snapshot_store import (
 )
 from vanguard.services.race_service import get_race_detail, get_race_snapshot_odds_by_minute
 from vanguard.services.tactical_policy import apply_tactical_policy_to_portfolio_params
+from vanguard.services.user_budget_service import get_user_budget_profile
 
 logger = structlog.get_logger()
 
@@ -2077,6 +2087,7 @@ def _payload_to_latest_response(payload: PredictionResultPayload) -> LatestPredi
         play_session_id=payload.play_session_id,
         pro_race_tactic=payload.pro_race_tactic,
         play_race_stance=payload.play_race_stance,
+        prediction_source=payload.prediction_source,
         entry_marks=payload.entry_marks,
         mark_basis=payload.mark_basis,
         entry_metrics_by_horse=payload.entry_metrics_by_horse,
@@ -2301,6 +2312,72 @@ def _prediction_cache_key(
     return f"{user_id}:{session_mode}:{race_id}"
 
 
+def execute_pro_prediction_for_user(
+    *,
+    user_id: str,
+    detail: RaceDetail,
+    allow_fallback: bool,
+    strategy_mode: StrategyMode = "long_horizon",
+    single_race_overrides: PredictRaceRequest.SingleRaceOverrides | None = None,
+    single_race_preset: SingleRacePresetKey | None = None,
+    pro_race_tactic: ProRaceTactic | None = None,
+    prediction_source: PredictionSource = "manual",
+    inference_cache: RaceInferenceCache | None = None,
+    snapshot_at: str | None = None,
+    record_manual_lock: bool = False,
+    persist_snapshot: bool = True,
+    update_memory_cache: bool = True,
+) -> LatestPredictionResponse:
+    """PRO 予測を実行し (任意で) スナップショット保存する — 手動/自動共通."""
+    started_at = snapshot_at or _now_iso()
+    data_version = _build_data_version(race_id=detail.race_id, snapshot_at=started_at)
+    cache = inference_cache or ensure_race_inference_cache(
+        detail=detail,
+        data_version=data_version,
+        snapshot_at=started_at,
+        allow_fallback=allow_fallback,
+    )
+    user_budget = get_user_budget_profile(user_id=user_id, fallback_params=cache.base_params)
+    daily_spent = resolve_daily_spent_jpy(user_id=user_id, race_date=detail.race_date)
+    payload = apply_execution_for_user(
+        cache=cache,
+        user_budget=user_budget,
+        daily_spent_jpy=daily_spent,
+        allow_fallback=allow_fallback,
+        strategy_mode=strategy_mode,
+        single_race_overrides=single_race_overrides,
+        single_race_preset=single_race_preset,
+        session_mode="pro",
+        play_session_id=None,
+        pro_race_tactic=pro_race_tactic,
+        play_budget_per_race=None,
+        play_race_stance=None,
+        prediction_source=prediction_source,
+    )
+    latest = _payload_to_latest_response(payload)
+    if update_memory_cache:
+        cache_key = _prediction_cache_key(user_id=user_id, race_id=detail.race_id, session_mode="pro")
+        with _store_lock:
+            _latest_predictions[cache_key] = latest
+            race_predictions = _predictions_by_race.setdefault(cache_key, {})
+            race_predictions[latest.prediction_version] = latest
+    if persist_snapshot:
+        write_prediction_snapshot(user_id=user_id, latest=latest)
+        if record_manual_lock and detail.race_date is not None:
+            upsert_manual_prediction_lock(
+                user_id=user_id,
+                race_id=detail.race_id,
+                race_date=detail.race_date,
+            )
+        if latest.decision == "BET" and detail.race_date is not None:
+            record_user_daily_spend(
+                user_id=user_id,
+                race_date=detail.race_date,
+                amount_jpy=latest.strategy_summary.total_recommended_bet,
+            )
+    return latest
+
+
 def start_prediction_job(
     *,
     user_id: str,
@@ -2372,21 +2449,38 @@ def start_prediction_job(
     )
 
     try:
-        payload = _build_prediction_payload(
-            detail=detail,
-            data_version=data_version,
-            snapshot_at=started_at,
-            allow_fallback=allow_fallback,
-            strategy_mode=strategy_mode,
-            single_race_overrides=single_race_overrides,
-            single_race_preset=single_race_preset,
-            session_mode=session_mode,
-            play_session_id=play_session_id,
-            pro_race_tactic=pro_race_tactic,
-            play_budget_per_race=play_budget_per_race,
-            play_race_stance=resolved_play_stance,
-        )
-        latest = _payload_to_latest_response(payload)
+        if session_mode == "pro":
+            latest = execute_pro_prediction_for_user(
+                user_id=user_id,
+                detail=detail,
+                allow_fallback=allow_fallback,
+                strategy_mode=strategy_mode,
+                single_race_overrides=single_race_overrides,
+                single_race_preset=single_race_preset,
+                pro_race_tactic=pro_race_tactic,
+                prediction_source="manual",
+                snapshot_at=started_at,
+                record_manual_lock=True,
+                persist_snapshot=False,
+                update_memory_cache=False,
+            )
+            payload = PredictionResultPayload.model_validate(latest.model_dump())
+        else:
+            payload = _build_prediction_payload(
+                detail=detail,
+                data_version=data_version,
+                snapshot_at=started_at,
+                allow_fallback=allow_fallback,
+                strategy_mode=strategy_mode,
+                single_race_overrides=single_race_overrides,
+                single_race_preset=single_race_preset,
+                session_mode=session_mode,
+                play_session_id=play_session_id,
+                pro_race_tactic=pro_race_tactic,
+                play_budget_per_race=play_budget_per_race,
+                play_race_stance=resolved_play_stance,
+            )
+            latest = _payload_to_latest_response(payload)
         with _store_lock:
             _jobs[job_id] = JobStatusResponse(
                 job_id=job_id,
@@ -2413,6 +2507,18 @@ def start_prediction_job(
                 register_play_prediction_outcome(session_id=play_session_id, latest=latest)
             else:
                 write_prediction_snapshot(user_id=user_id, latest=latest)
+                if detail.race_date is not None:
+                    upsert_manual_prediction_lock(
+                        user_id=user_id,
+                        race_id=race_id,
+                        race_date=detail.race_date,
+                    )
+                if latest.decision == "BET" and detail.race_date is not None:
+                    record_user_daily_spend(
+                        user_id=user_id,
+                        race_date=detail.race_date,
+                        amount_jpy=latest.strategy_summary.total_recommended_bet,
+                    )
         except (OSError, ValueError) as exc:
             logger.error(
                 "予測スナップショットの保存に失敗した",

@@ -218,6 +218,11 @@ _ADMIN_USER_SELECT = """
 """
 
 
+def list_active_users() -> list[AdminUserRow]:
+    """active ユーザー一覧 (自動予測対象)."""
+    return list_admin_users(status="active")
+
+
 def list_admin_users(*, status: UserStatus | None = None) -> list[AdminUserRow]:
     """ユーザー一覧を取得する (管理者向け)."""
     query = _ADMIN_USER_SELECT

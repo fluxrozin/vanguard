@@ -1,0 +1,385 @@
+"""レース推論キャッシュの構築・per-user 執行 — prediction_service から分離."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import structlog
+
+from vanguard.app_db.inference_cache import get_race_inference_cache, upsert_race_inference_cache
+from vanguard.app_db.user_daily_spend import get_user_daily_spent_jpy
+from vanguard.exceptions import DbConnectionError
+from vanguard.models.prediction import (
+    NoBetReasonCode,
+    PredictionResultPayload,
+    PredictionSource,
+    PredictionTicket,
+    PredictRaceRequest,
+    ProRaceTactic,
+    SingleRacePresetKey,
+    StrategyMode,
+    get_no_bet_next_action,
+    get_no_bet_reason_label,
+)
+from vanguard.models.race import RaceDetail
+from vanguard.models.race_inference_cache import RaceInferenceCache
+from vanguard.models.session import PlayRaceStance, SessionMode
+from vanguard.services import prediction_service as ps
+from vanguard.services.user_budget_service import UserBudgetProfile, overlay_user_budget_on_params
+
+logger = structlog.get_logger()
+
+
+def build_race_inference_cache(
+    *,
+    detail: RaceDetail,
+    data_version: str,
+    snapshot_at: str,
+    allow_fallback: bool,
+) -> RaceInferenceCache:
+    """ML/候補生成までを実行し推論キャッシュを返す (執行・Kelly は含めない)."""
+    detail, computed_minutes_before, applied_minutes_before = ps._apply_runtime_snapshot_odds(detail)
+    entry_snapshot = ps.capture_entry_snapshot(detail)
+    params = ps._load_portfolio_params()
+    fallback_used = False
+    show_wide_enabled = ps._is_show_wide_enabled_for_race(race_id=detail.race_id)
+    grade_special_target = ps._is_grade_special_target_for_race(detail=detail, params=params)
+    limited_release_mode = ps._is_limited_release_mode()
+    ui_prediction_mode = ps._resolve_ui_prediction_mode()
+    runtime_correction_profile = ps._runtime_minute_correction_profile()
+    runtime_odds_factor, runtime_slippage_rate, runtime_minute_bucket = ps._resolve_runtime_adjustments(
+        applied_minutes_before=applied_minutes_before,
+        base_slippage_rate=params.odds_slippage_rate,
+        profile=runtime_correction_profile,
+    )
+    ev_thresholds = ps._ev_threshold_eri(params)
+
+    if limited_release_mode:
+        max_tickets_override: dict | None = ps._limited_release_max_tickets_by_type()
+        budget_override: int | None = min(ps._limited_release_total_budget(), ps._limited_release_per_race_budget())
+    else:
+        max_tickets_override = None
+        budget_override = None
+
+    candidate_tickets, source_path, bet_rating_win_probs, fallback_used, realtime_ml_diagnostics = (
+        ps._resolve_primary_candidate_tickets_for_payload(
+            detail=detail,
+            ui_prediction_mode=ui_prediction_mode,
+            params=params,
+            runtime_odds_factor=runtime_odds_factor,
+            runtime_slippage_rate=runtime_slippage_rate,
+            runtime_minute_bucket=runtime_minute_bucket,
+            runtime_correction_profile=runtime_correction_profile,
+            fallback_used=fallback_used,
+        )
+    )
+    candidate_tickets = ps._apply_liquidity_hard_cap(candidates=candidate_tickets, params=params)
+    circuit_open, fallback_telemetry = ps._register_fallback_event(fallback_used=fallback_used)
+
+    return RaceInferenceCache(
+        race_id=detail.race_id,
+        race_date=detail.race_date,
+        data_version=data_version,
+        snapshot_at=snapshot_at,
+        detail=detail,
+        entry_snapshot=entry_snapshot,
+        candidate_tickets=candidate_tickets,
+        source_path=str(source_path) if source_path is not None else None,
+        bet_rating_win_probs=bet_rating_win_probs,
+        fallback_used=fallback_used,
+        realtime_ml_diagnostics=realtime_ml_diagnostics,
+        computed_minutes_before=computed_minutes_before,
+        applied_minutes_before=applied_minutes_before,
+        base_params=params,
+        show_wide_enabled=show_wide_enabled,
+        grade_special_target=grade_special_target,
+        limited_release_mode=limited_release_mode,
+        ev_thresholds=ev_thresholds,
+        runtime_odds_factor=runtime_odds_factor,
+        runtime_slippage_rate=runtime_slippage_rate,
+        runtime_minute_bucket=runtime_minute_bucket,
+        runtime_correction_profile=runtime_correction_profile,
+        budget_override=budget_override,
+        max_tickets_override=max_tickets_override,
+        circuit_open=circuit_open,
+        circuit_no_bet_reason_code="FALLBACK_CIRCUIT_OPEN" if circuit_open else None,
+        circuit_no_bet_reason=(
+            (
+                "フォールバック異常が閾値を超過したため自動停止"
+                f"(window={fallback_telemetry['window']},"
+                f"fallbacks={fallback_telemetry['recent_fallback_count']},"
+                f"consecutive={fallback_telemetry['consecutive_fallback_count']})"
+            )
+            if circuit_open
+            else None
+        ),
+        allow_fallback_at_build=allow_fallback,
+    )
+
+
+def ensure_race_inference_cache(
+    *,
+    detail: RaceDetail,
+    data_version: str,
+    snapshot_at: str,
+    allow_fallback: bool,
+) -> RaceInferenceCache:
+    """DB キャッシュを参照し、なければ構築して永続化する."""
+    if detail.race_date is not None:
+        cached = get_race_inference_cache(race_id=detail.race_id, race_date=detail.race_date)
+        if cached is not None:
+            logger.info(
+                "推論キャッシュ hit",
+                race_id=detail.race_id,
+                race_date=str(detail.race_date),
+            )
+            return cached
+
+    built = build_race_inference_cache(
+        detail=detail,
+        data_version=data_version,
+        snapshot_at=snapshot_at,
+        allow_fallback=allow_fallback,
+    )
+    if detail.race_date is not None:
+        try:
+            upsert_race_inference_cache(cache=built, data_version=data_version)
+        except DbConnectionError:
+            logger.warning(
+                "推論キャッシュの永続化をスキップ (app-db 未接続)",
+                race_id=detail.race_id,
+                race_date=str(detail.race_date),
+            )
+    return built
+
+
+def _apply_user_daily_budget_limit(
+    *,
+    race_date,
+    tickets: list[PredictionTicket],
+    max_bet_per_day_jpy: int,
+    daily_spent_jpy: int,
+) -> list[PredictionTicket]:
+    """残日次予算内に収まるようチケットを切り詰める."""
+    if race_date is None:
+        return tickets
+    remaining = max(max_bet_per_day_jpy - daily_spent_jpy, 0)
+    if remaining <= 0:
+        return []
+    accepted: list[PredictionTicket] = []
+    spending = 0
+    for ticket in tickets:
+        if spending + ticket.recommended_bet_unit > remaining:
+            continue
+        accepted.append(ticket)
+        spending += ticket.recommended_bet_unit
+    return accepted
+
+
+def apply_execution_for_user(
+    *,
+    cache: RaceInferenceCache,
+    user_budget: UserBudgetProfile,
+    daily_spent_jpy: int,
+    allow_fallback: bool,
+    strategy_mode: StrategyMode = "long_horizon",
+    single_race_overrides: PredictRaceRequest.SingleRaceOverrides | None = None,
+    single_race_preset: SingleRacePresetKey | None = None,
+    session_mode: SessionMode = "pro",
+    play_session_id: str | None = None,
+    pro_race_tactic: ProRaceTactic | None = None,
+    play_budget_per_race: int | None = None,
+    play_race_stance: PlayRaceStance | None = None,
+    prediction_source: PredictionSource = "manual",
+) -> PredictionResultPayload:
+    """推論キャッシュと per-user 予算から執行結果を組み立てる."""
+    detail = cache.detail
+    single_race_preset_for_response: SingleRacePresetKey | None = (
+        single_race_preset if strategy_mode == "single_race_opt" else None
+    )
+    params = overlay_user_budget_on_params(params=cache.base_params, budget=user_budget)
+    if strategy_mode == "single_race_opt":
+        params = ps._apply_single_race_overrides(params=params, overrides=single_race_overrides)
+    if (
+        play_race_stance == "all_in"
+        and play_budget_per_race is not None
+        and ps._uses_v2_simple_budget(session_mode=session_mode)
+    ):
+        params = ps._apply_play_all_in_gamble_preset(
+            params=params,
+            remaining_budget_jpy=play_budget_per_race,
+        )
+    elif pro_race_tactic is not None and ps._uses_v2_simple_budget(session_mode=session_mode):
+        params = ps._apply_pro_race_tactic_preset(params=params, pro_race_tactic=pro_race_tactic)
+    single_race_applied_options = (
+        ps._single_race_applied_options_from_params(params=params) if strategy_mode == "single_race_opt" else None
+    )
+    objective_name = ps._resolve_objective_name(strategy_mode=strategy_mode)
+    grade_special_target = cache.grade_special_target
+    if ps._uses_v2_simple_budget(session_mode=session_mode):
+        grade_special_target = False
+
+    budget_per_race, budget_per_day = ps._effective_budget_limits(
+        params=params,
+        limited_release_mode=cache.limited_release_mode,
+    )
+    remaining_daily = max(user_budget.max_bet_per_day_jpy - daily_spent_jpy, 0)
+    budget_per_day = min(budget_per_day, remaining_daily) if remaining_daily >= 0 else budget_per_day
+
+    pro_race_ceiling = (
+        max(params.max_bet_per_race, 0)
+        if ps._uses_v2_simple_budget(session_mode=session_mode)
+        and session_mode == "pro"
+        and pro_race_tactic is not None
+        else None
+    )
+    budget_per_race = ps._resolve_live_race_budget_cap(
+        params=params,
+        strategy_mode=strategy_mode,
+        grade_special_target=grade_special_target,
+        budget_override=cache.budget_override,
+        single_race_budget_override=None,
+        pro_race_ceiling=pro_race_ceiling,
+    )
+    if play_budget_per_race is not None:
+        budget_per_race = play_budget_per_race
+        budget_per_day = play_budget_per_race
+
+    def _finalize(payload: PredictionResultPayload) -> PredictionResultPayload:
+        with_snapshot = payload.model_copy(update={"entry_snapshot": cache.entry_snapshot})
+        with_source = with_snapshot.model_copy(update={"prediction_source": prediction_source})
+        return ps._attach_session_metadata(
+            with_source,
+            session_mode=session_mode,
+            play_session_id=play_session_id,
+            pro_race_tactic=pro_race_tactic if session_mode == "pro" else None,
+            play_race_stance=play_race_stance if session_mode == "play" else None,
+        )
+
+    if cache.circuit_open:
+        reason_code = cast_no_bet_code(cache.circuit_no_bet_reason_code)
+        return _finalize(
+            ps._build_no_bet_payload(
+                detail=detail,
+                data_version=cache.data_version,
+                snapshot_at=cache.snapshot_at,
+                fallback_used=cache.fallback_used,
+                realtime_ml_diagnostics=cache.realtime_ml_diagnostics,
+                computed_minutes_before=cache.computed_minutes_before,
+                applied_minutes_before=cache.applied_minutes_before,
+                reason_code=reason_code,
+                reason=cache.circuit_no_bet_reason or "フォールバック異常により見送り",
+                budget_per_race=budget_per_race,
+                budget_per_day=budget_per_day,
+                strategy_mode=strategy_mode,
+                single_race_preset=single_race_preset_for_response,
+                single_race_applied_options=single_race_applied_options,
+            )
+        )
+
+    source_path = Path(cache.source_path) if cache.source_path else None
+
+    if cache.candidate_tickets:
+        payload = ps._build_prediction_payload_from_resolved_candidates(
+            detail=detail,
+            data_version=cache.data_version,
+            snapshot_at=cache.snapshot_at,
+            fallback_used=cache.fallback_used,
+            realtime_ml_diagnostics=cache.realtime_ml_diagnostics,
+            computed_minutes_before=cache.computed_minutes_before,
+            applied_minutes_before=cache.applied_minutes_before,
+            candidate_tickets=cache.candidate_tickets,
+            source_path=source_path,
+            bet_rating_win_probs=cache.bet_rating_win_probs,
+            params=params,
+            strategy_mode=strategy_mode,
+            single_race_preset_for_response=single_race_preset_for_response,
+            single_race_applied_options=single_race_applied_options,
+            objective_name=objective_name,
+            show_wide_enabled=cache.show_wide_enabled,
+            grade_special_target=grade_special_target,
+            ev_thresholds=cache.ev_thresholds,
+            budget_per_race=budget_per_race,
+            budget_per_day=budget_per_day,
+            budget_override=cache.budget_override,
+            max_tickets_override=cache.max_tickets_override,
+            runtime_odds_factor=cache.runtime_odds_factor,
+            runtime_slippage_rate=cache.runtime_slippage_rate,
+            runtime_minute_bucket=cache.runtime_minute_bucket,
+            runtime_correction_profile=cache.runtime_correction_profile,
+        )
+    else:
+        payload = ps._build_prediction_payload_odds_approximation_fallback(
+            detail=detail,
+            data_version=cache.data_version,
+            snapshot_at=cache.snapshot_at,
+            allow_fallback=allow_fallback,
+            fallback_used=cache.fallback_used,
+            realtime_ml_diagnostics=cache.realtime_ml_diagnostics,
+            computed_minutes_before=cache.computed_minutes_before,
+            applied_minutes_before=cache.applied_minutes_before,
+            params=params,
+            strategy_mode=strategy_mode,
+            single_race_preset_for_response=single_race_preset_for_response,
+            single_race_applied_options=single_race_applied_options,
+            objective_name=objective_name,
+            show_wide_enabled=cache.show_wide_enabled,
+            grade_special_target=grade_special_target,
+            limited_release_mode=cache.limited_release_mode,
+            ev_thresholds=cache.ev_thresholds,
+            budget_per_race=budget_per_race,
+            budget_per_day=budget_per_day,
+            budget_override=cache.budget_override,
+            max_tickets_override=cache.max_tickets_override,
+            runtime_odds_factor=cache.runtime_odds_factor,
+            runtime_slippage_rate=cache.runtime_slippage_rate,
+            runtime_minute_bucket=cache.runtime_minute_bucket,
+            runtime_correction_profile=cache.runtime_correction_profile,
+        )
+
+    if payload.decision == "BET" and payload.tickets:
+        trimmed = _apply_user_daily_budget_limit(
+            race_date=detail.race_date,
+            tickets=payload.tickets,
+            max_bet_per_day_jpy=user_budget.max_bet_per_day_jpy,
+            daily_spent_jpy=daily_spent_jpy,
+        )
+        if not trimmed:
+            payload = payload.model_copy(
+                update={
+                    "decision": "NO_BET",
+                    "tickets": [],
+                    "no_bet_reason_code": "DAILY_BUDGET_LIMIT",
+                    "no_bet_reason_label": get_no_bet_reason_label("DAILY_BUDGET_LIMIT"),
+                    "no_bet_next_action": get_no_bet_next_action("DAILY_BUDGET_LIMIT"),
+                    "strategy_summary": payload.strategy_summary.model_copy(
+                        update={"n_tickets": 0, "total_recommended_bet": 0},
+                    ),
+                },
+            )
+        elif trimmed != payload.tickets:
+            total_bet = sum(t.recommended_bet_unit for t in trimmed)
+            payload = payload.model_copy(
+                update={
+                    "tickets": trimmed,
+                    "strategy_summary": payload.strategy_summary.model_copy(
+                        update={"n_tickets": len(trimmed), "total_recommended_bet": total_bet},
+                    ),
+                },
+            )
+
+    return _finalize(payload)
+
+
+def cast_no_bet_code(code: str | None) -> NoBetReasonCode:
+    """キャッシュ上の NO_BET コードを検証する."""
+    if code == "FALLBACK_CIRCUIT_OPEN":
+        return "FALLBACK_CIRCUIT_OPEN"
+    return "EV_BELOW_THRESHOLD"
+
+
+def resolve_daily_spent_jpy(*, user_id: str, race_date) -> int:
+    """ユーザー日次消費を取得する (race_date なしは 0)."""
+    if race_date is None:
+        return 0
+    return get_user_daily_spent_jpy(user_id=user_id, race_date=race_date)

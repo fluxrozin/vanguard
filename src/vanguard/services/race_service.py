@@ -4,6 +4,7 @@ import datetime
 import time
 import unicodedata
 from threading import Lock
+from typing import cast
 
 import structlog
 
@@ -335,3 +336,46 @@ def _extract_snapshot_odds_by_minute(row: RaceEntryOddsAnomalyRow) -> dict[int, 
             continue
         output[minute] = odds
     return output
+
+
+def compute_minutes_before_start(*, race_date: datetime.date, start_time: str) -> int | None:
+    """発走までの残り分数 (JST) を返す. 算出不能時は None."""
+    start_time_text = (start_time or "").strip()
+    parts = start_time_text.split(":")
+    if len(parts) != 2:
+        return None
+    try:
+        hour = int(parts[0])
+        minute = int(parts[1])
+    except ValueError:
+        return None
+    if not (0 <= hour <= 23 and 0 <= minute <= 59):
+        return None
+    start_at = datetime.datetime.combine(
+        race_date,
+        datetime.time(hour=hour, minute=minute),
+        tzinfo=datetime.timezone(datetime.timedelta(hours=9)),
+    )
+    now = datetime.datetime.now(tz=start_at.tzinfo)
+    return int((start_at - now).total_seconds() // 60)
+
+
+def is_t6_odds_ready(*, race_id: str, starter_count: int, coverage_ratio: float) -> tuple[bool, float]:
+    """t6 オッズスナップショットのカバレッジが閾値以上か判定する."""
+    rows = fetch_race_entry_odds_anomaly(race_id)
+    expected = starter_count if starter_count > 0 else max(len(rows), 1)
+    t6_count = 0
+    for row in rows:
+        odds_anomaly = row.get("odds_anomaly")
+        if not isinstance(odds_anomaly, dict):
+            continue
+        snapshots = odds_anomaly.get("snapshots")
+        if not isinstance(snapshots, dict):
+            continue
+        raw = cast(dict[str, object], snapshots).get("t6")
+        if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+            continue
+        if float(raw) > 0:
+            t6_count += 1
+    ratio = t6_count / expected if expected > 0 else 0.0
+    return ratio >= coverage_ratio, ratio

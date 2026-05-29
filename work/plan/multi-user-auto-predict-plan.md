@@ -334,21 +334,23 @@ Phase 0 ──→ Phase 1 ──→ Phase 2 ──→ Phase 3 ──→ Phase 4 
 
 ### Phase 3
 
-- [ ] 推論キャッシュ hit
-- [ ] per-user スナップショット
-- [ ] 手動 `source=manual` 記録
+- [x] 推論キャッシュ hit（`race_inference_cache` DB + `ensure_race_inference_cache`）
+- [x] per-user スナップショット（`var/predictions/{user_id}/` — Phase 2 から継続）
+- [x] 手動 `source=manual` 記録（`prediction_source` フィールド + manual lock upsert）
+- [x] `scripts/export_app_data.py` + `uv run task app:export-*`
+- [x] 執行層 per-user 予算（`apply_execution_for_user` + `user_daily_spend`）
 
 ### Phase 4
 
-- [ ] スケジューラ稼働
-- [ ] auto_predict_runs 冪等
-- [ ] 標準戦術固定
+- [x] スケジューラ稼働
+- [x] auto_predict_runs 冪等
+- [x] 標準戦術固定
 
 ### Phase 5
 
-- [ ] CF Access 削除
-- [ ] 本番 smoke PASS
-- [ ] 正本 doc 更新
+- [ ] CF Access 削除（Cloudflare One 手動）
+- [ ] 本番 smoke PASS（[証跡](../docs/analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md)）
+- [x] 正本 doc 更新（`webui-guide.md` §7.9、`operations-guide.md` §5.9、smoke スクリプト）
 
 ---
 

@@ -381,16 +381,38 @@ uv run task analysis:run-weekly-shadow-batch -- （週範囲省略時は 2026w06
 - 週次パイプライン（メタ再学習、補正推定）は UI から起動せず CLI で実行する
 - Web UI は `/monitoring` を含む閲覧・監査導線の正本とする
 
-### 7.9 Cloudflare Tunnel / Access 運用注意（転記）
+### 7.9 Cloudflare Tunnel / Google OAuth 運用注意（Phase 5 正本）
 
-Web/API 公開は `Cloudflare Tunnel`、SSH は割当ポート公開を標準とする。
+Web/API 公開は **Cloudflare Tunnel**（`cloudflared`）、SSH は割当ポート公開を標準とする。**アプリ認証は Google OAuth（Auth.js）のみ**であり、Cloudflare Access は Phase 5 で廃止する（Tunnel は維持）。
 
-**本番（同一ホスト・API は `keiba-lab.com` 配下の `/api` のみ）**: Next.js が **`/api` を FastAPI（NAS 上 `localhost:8000`）へリバースプロキシ**する。ブラウザは **`https://keiba-lab.com`** オリジンのみを見る。ヘルス確認の例: **`https://keiba-lab.com/api/races/dates`**（CD の NAS ローカル `curl` と同エンドポイント。Access 前段があるため **`curl` だけでは 401/302 になりうる**ことに注意する）。
+**本番（同一ホスト・API は `keiba-lab.com` 配下の `/api` のみ）**: Next.js が **`/api` を FastAPI（NAS 上 `localhost:8000`）へリバースプロキシ**する。ブラウザは **`https://keiba-lab.com`** オリジンのみを見る。
 
 ```text
 ブラウザ -> keiba-lab.com/... -> Cloudflare Tunnel -> NAS localhost:3000 (Next)
 ブラウザ -> keiba-lab.com/api/... -> Next リバプロ -> NAS localhost:8000 (FastAPI)
 ```
+
+**認証フロー（概要）**:
+
+```text
+未ログイン -> /login -> Google OAuth -> Auth.js セッション
+  -> POST /api/internal/auth/upsert-on-login (HMAC 署名)
+  -> status=active: /pro  |  pending: /pending  |  disabled: 403
+```
+
+| 経路                                               | 認証                   | 備考                                      |
+| -------------------------------------------------- | ---------------------- | ----------------------------------------- |
+| `https://keiba-lab.com/*`（Tunnel 経由）           | Google OAuth           | 未認証は `/login` へリダイレクト          |
+| `http://192.168.x.x:3000`（LAN 直）                | **なし**（到達し得る） | compose は LAN 公開を最小化すること       |
+| `curl https://keiba-lab.com/api/...`（ヘッダなし） | **401**                | CF Access 302 ではなく API が fail-closed |
+
+**Google OAuth 設定（本番）**:
+
+- **Authorized redirect URI**: `https://keiba-lab.com/api/auth/callback/google`
+- **環境変数**: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `AUTH_SECRET`, `AUTH_URL=https://keiba-lab.com`
+- **内部 HMAC**: `VANGUARD_INTERNAL_AUTH_SECRET`（Next プロキシ ↔ FastAPI 共有。本番必須）
+
+ローカル Docker は `docker-compose.dev.yml` が `AUTH_URL=http://127.0.0.1:3000` に上書きする。Google Console に `http://127.0.0.1:3000/api/auth/callback/google` を別途登録すること。
 
 **別構成（API 専用サブドメインの例）**: フロントと API を別 Public hostname に分ける場合の参照図である。`.env.example` の `NEXT_PUBLIC_API_URL` と Tunnel の **Public hostname** を一致させる。
 
@@ -400,11 +422,11 @@ Web/API 公開は `Cloudflare Tunnel`、SSH は割当ポート公開を標準と
 
 運用注意:
 
-1. Tunnel 経由（`https://keiba-lab.com/`）のアクセスは Cloudflare Access 認証画面を経由する
-2. LAN 直アクセス（例: `http://192.168.1.50:3000`）は Tunnel 非経由のため認証なしで到達し得る
-3. Access セッションは Cookie で管理し、標準有効期間は 24 時間とする
+1. Tunnel 経由のアクセスは **Auth.js セッション**で保護する（Cloudflare Access は使わない）
+2. LAN 直アクセス（例: `http://192.168.1.50:3000`）は Tunnel 非経由のため認証なしで到達し得る — **LAN から compose ポートを公開しない**
+3. 未登録 Google アカウントは `pending` 作成後 `/pending`（admin 承認待ち）
 4. 公開設定で `/monitoring` が 404 の場合は、Tunnel の向き先が `localhost:3000` であることを確認する
-5. One-time PIN で運用上の支障がある場合は、Cloudflare One の Authentication 設定で Google / GitHub ログインへ切替可能である
+5. 切替スモーク: `uv run task app:smoke-multi-user-cutover`（NAS 上は `--api-base http://127.0.0.1:8000`）。手順正本は [`operations-guide.md`](../guide/operations-guide.md) §5.9
 6. LAN 内から `ssh.keiba-lab.com:15722` へ接続できない場合がある（ヘアピン NAT 非対応）。その場合は外部回線で試験すること
 7. Web 公開は Cloudflare Tunnel を利用し、SSH 公開（`15722`）のみを外部開放すること
 

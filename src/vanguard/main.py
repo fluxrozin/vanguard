@@ -21,6 +21,7 @@ from vanguard.app_db import run_app_db_migrations, seed_bootstrap_admin
 from vanguard.config import settings_api, settings_app_db
 from vanguard.middleware.auth import AuthMiddleware
 from vanguard.middleware.request_logging import RequestLoggingMiddleware
+from vanguard.scheduler.auto_predict import start_auto_predict_scheduler, stop_auto_predict_scheduler
 from vanguard.services.prediction_storage_bootstrap import ensure_prediction_storage_ready
 
 
@@ -31,7 +32,11 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         run_app_db_migrations()
         seed_bootstrap_admin()
     ensure_prediction_storage_ready()
-    yield
+    start_auto_predict_scheduler()
+    try:
+        yield
+    finally:
+        await stop_auto_predict_scheduler()
 
 
 _docs_enabled = settings_api.api_docs_enabled
