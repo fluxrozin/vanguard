@@ -2,9 +2,12 @@
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+
+from vanguard.auth.context import UserContext
+from vanguard.auth.deps import get_current_user
 
 router = APIRouter(prefix="/monitoring", tags=["monitoring"])
 
@@ -57,7 +60,7 @@ def _to_int(value: Any, default: int = 0) -> int:
 
 
 @router.get("/weekly/progress")
-def get_weekly_progress() -> dict[str, Any]:
+def get_weekly_progress(_user: Annotated[UserContext, Depends(get_current_user)]) -> dict[str, Any]:
     """週次運用の進捗(progress.json)の要約を返す.
 
     CG1 累積件数、直近推奨アクション、ガードレール状態、券種別指標
@@ -87,7 +90,7 @@ def get_weekly_progress() -> dict[str, Any]:
 
 
 @router.get("/weekly/recent-actions")
-def get_weekly_recent_actions() -> dict[str, Any]:
+def get_weekly_recent_actions(_user: Annotated[UserContext, Depends(get_current_user)]) -> dict[str, Any]:
     """週次の推奨アクション推移(直近5週)を返す."""
     progress_path = _MVP_WEEKLY_BASE / "progress.json"
     progress = _load_json(progress_path)
@@ -118,7 +121,7 @@ def get_weekly_recent_actions() -> dict[str, Any]:
 
 
 @router.get("/weekly/rolling-history")
-def get_weekly_rolling_history() -> dict[str, Any]:
+def get_weekly_rolling_history(_user: Annotated[UserContext, Depends(get_current_user)]) -> dict[str, Any]:
     """ローリング安定性のカード値と過去8週系列を返す."""
     progress_path = _MVP_WEEKLY_BASE / "progress.json"
     progress = _load_json(progress_path)
@@ -185,7 +188,7 @@ def get_weekly_rolling_history() -> dict[str, Any]:
 
 
 @router.get("/performance")
-def get_performance_dashboard() -> dict[str, Any]:
+def get_performance_dashboard(_user: Annotated[UserContext, Depends(get_current_user)]) -> dict[str, Any]:
     """性能ダッシュボード用の集約 JSON を返す.
 
     データ源: artifacts/monitoring/performance_dashboard.json
@@ -196,7 +199,7 @@ def get_performance_dashboard() -> dict[str, Any]:
 
 
 @router.get("/weekly/latest")
-def get_weekly_latest() -> dict[str, Any]:
+def get_weekly_latest(_user: Annotated[UserContext, Depends(get_current_user)]) -> dict[str, Any]:
     """最新週の週次サマリ({week_label}.json)を返す.
 
     progress.json の entries から最新の week_label を特定し、

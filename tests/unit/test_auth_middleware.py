@@ -34,6 +34,17 @@ def test_health_is_public() -> None:
     assert resp.status_code == 200
 
 
+def test_api_rejects_when_auth_not_configured(mocker: MockerFixture) -> None:
+    mocker.patch(
+        "vanguard.middleware.auth.settings_app_auth",
+        AppAuthSettings.model_validate({"VANGUARD_INTERNAL_AUTH_SECRET": "", "VANGUARD_AUTH_BYPASS": False}),
+    )
+    client = TestClient(_build_test_app())
+    resp = client.post("/api/races/x/predict")
+    assert resp.status_code == 503
+    assert resp.json()["code"] == "AUTH_NOT_CONFIGURED"
+
+
 def test_api_requires_auth_when_secret_configured(mocker: MockerFixture) -> None:
     mocker.patch(
         "vanguard.middleware.auth.settings_app_auth",

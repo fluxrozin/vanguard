@@ -1255,7 +1255,7 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定）。
 | 出馬表見出し（括弧書き） | **最終更新: yyyy/MM/dd HH:mm**（JST）             | 予測表示中: `formatRaceEntryTableAsOfParenthetical`（run の `snapshot_at`）。未実行: `formatRaceEntryTableDbFreshnessParenthetical` |
 | データ世代（詳細行）     | **データ世代: yyyy/MM/dd HH:mm**                  | `formatDataVersionTimestamp`                                                                                                        |
 | 予測実行直後の更新情報   | 上記 2 行を「予測実行」直下に表示                 | **Dev `/dev/pro` のみ**（`showInternalMetrics`）。`/pro`・`/play` では非表示                                                        |
-| 予測履歴ごとの更新情報   | 履歴行 +「表示中の予測の更新情報」ブロック        | **Dev `/dev/pro` のみ** — `PredictionTimelinePanel` 各行と選択中 run に `snapshot_at` / `data_version`                              |
+| 予測履歴ごとの更新情報   | 履歴行に最終更新・データ世代を 2 行表示           | **Dev `/dev/pro` のみ** — `PredictionTimelinePanel` 各行（選択中 run 含む）に `snapshot_at` / `data_version`                        |
 | 週次サマリの対象週       | **2026年 第17週**（必要なら `(5/25〜5/31)` 併記） | 週ラベル変換ヘルパ（実装で追加）                                                                                                    |
 
 - **タイムゾーン**: ユーザー向け表示は **Asia/Tokyo（JST）** を正とする（Docker / ログが UTC でも UI は JST）。

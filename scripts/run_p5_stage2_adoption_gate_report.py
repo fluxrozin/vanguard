@@ -18,7 +18,7 @@ from typing import Any
 import pandas as pd
 import structlog
 
-from vanguard.analysis.doctrine_gate1_forward import adoption_gate_pass
+from vanguard.analysis.doctrine_gate1_forward import adoption_gate_drawdown_min, adoption_gate_pass
 from vanguard.analysis.doctrine_layer_a_config import MVP_WEEKLY_DIR
 from vanguard.analysis.metrics_utils import compute_drawdown
 
@@ -89,12 +89,13 @@ def _aggregate_weekly_bets(bets_paths: list[Path]) -> dict[str, float | int]:
 
 
 def _gate_status(metrics: dict[str, float | int]) -> dict[str, Any]:
-    passed = adoption_gate_pass(metrics)
+    dd_min = adoption_gate_drawdown_min(composite_portfolio=True)
+    passed = adoption_gate_pass(metrics, composite_portfolio=True)
     return {
         **metrics,
         "adoption_gate_pass": passed,
         "roi_ok": float(metrics["roi_proxy_corrected"]) >= 1.0,
-        "dd_ok": float(metrics["max_drawdown"]) >= -0.20,
+        "dd_ok": float(metrics["max_drawdown"]) >= dd_min,
         "n_bets_ok": int(metrics["n_bets"]) >= 150,
     }
 

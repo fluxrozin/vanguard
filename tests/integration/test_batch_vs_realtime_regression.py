@@ -97,8 +97,8 @@ def test_batch_vs_realtime_max_abs_diff_within_tolerance() -> None:
             predictions_path=predictions_path,
             race_id=DEFAULT_RACE_ID,
         )
-    except Exception as e:
-        pytest.skip(f"DB 接続不可または推論失敗: {e}")
+    except (ConnectionError, OSError) as e:
+        pytest.skip(f"DB 接続不可: {e}")
 
     max_abs_diff = result["max_abs_diff"]
 

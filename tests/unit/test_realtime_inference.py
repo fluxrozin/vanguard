@@ -9,6 +9,7 @@ from unittest.mock import MagicMock, patch
 import numpy as np
 import pandas as pd
 import pytest
+from pytest_mock import MockerFixture
 from sklearn.linear_model import LogisticRegression
 
 from vanguard.analysis.features import extract_target_encoding_maps
@@ -193,12 +194,12 @@ class TestSaveModelArtifacts:
 class TestInferenceEngine:
     """inference_engine のテスト."""
 
-    def test_predict_race_returns_none_when_no_model(self, tmp_path: Path) -> None:
+    def test_predict_race_returns_none_when_no_model(self, tmp_path: Path, mocker: MockerFixture) -> None:
         from vanguard.services.inference_engine import invalidate_cache, predict_race
 
         invalidate_cache()
-        with patch("vanguard.services.inference_engine._resolve_models_dir", return_value=tmp_path):
-            result = predict_race("test_race_001")
+        mocker.patch("vanguard.services.inference_engine._resolve_models_dir", return_value=tmp_path)
+        result = predict_race("test_race_001")
         assert result.predictions is None
         assert result.failure_code == "engine_unavailable"
 
@@ -526,7 +527,7 @@ def test_ranking_blend_matches_saved_predictions_csv() -> None:
 class TestBuildRealtimeCandidates:
     """prediction_service の _build_realtime_candidates のテスト."""
 
-    def test_returns_none_when_predict_returns_none(self) -> None:
+    def test_returns_none_when_predict_returns_none(self, mocker: MockerFixture) -> None:
         from vanguard.analysis.portfolio_simulator import PortfolioParams
         from vanguard.services.inference_engine import RealtimeMlEngineResult
         from vanguard.services.prediction_service import _build_realtime_candidates
@@ -541,13 +542,13 @@ class TestBuildRealtimeCandidates:
             failure_code="engine_unavailable",
             failure_message="test",
         )
-        with patch("vanguard.services.prediction_service.ml_predict_race", return_value=engine_out):
-            tickets, diag, ml_probs = _build_realtime_candidates(detail, params=params)
+        mocker.patch("vanguard.services.prediction_service.ml_predict_race", return_value=engine_out)
+        tickets, diag, ml_probs = _build_realtime_candidates(detail, params=params)
         assert tickets is None
         assert diag.failure_code == "engine_unavailable"
         assert ml_probs is None
 
-    def test_returns_candidates_with_predictions(self) -> None:
+    def test_returns_candidates_with_predictions(self, mocker: MockerFixture) -> None:
         from vanguard.analysis.portfolio_simulator import PortfolioParams
         from vanguard.services.inference_engine import RealtimeMlEngineResult
         from vanguard.services.prediction_service import _build_realtime_candidates
@@ -571,8 +572,8 @@ class TestBuildRealtimeCandidates:
 
         predictions = [(1, 0.3), (2, 0.2)]
         engine_ok = RealtimeMlEngineResult(predictions=predictions, failure_code=None, failure_message=None)
-        with patch("vanguard.services.prediction_service.ml_predict_race", return_value=engine_ok):
-            result, diag, ml_probs = _build_realtime_candidates(detail, params=params)
+        mocker.patch("vanguard.services.prediction_service.ml_predict_race", return_value=engine_ok)
+        result, diag, ml_probs = _build_realtime_candidates(detail, params=params)
 
         assert result is not None
         assert len(result) > 0

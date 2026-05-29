@@ -58,6 +58,18 @@ def test_commit_without_preview_hash_rejected(tmp_path: Path, monkeypatch: pytes
     with pytest.raises(ValueError, match="preview_hash"):
         commit_portfolio_mutation(
             PortfolioMutationCommitRequest(
+                preview_hash="deadbeef" * 4,
+                mutation_kind="parameter_change",
+            )
+        )
+
+
+def test_commit_rejects_invalid_preview_hash_format(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """不正形式 preview_hash が拒否されること."""
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(ValueError, match="preview_hash が不正"):
+        commit_portfolio_mutation(
+            PortfolioMutationCommitRequest(
                 preview_hash="invalid_hash_not_found",
                 mutation_kind="parameter_change",
             )

@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, Request, status
+from typing import Annotated
 
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+
+from vanguard.auth.context import UserContext
+from vanguard.auth.deps import get_current_user
 from vanguard.models.portfolio_mutation import (
     PortfolioBudgetSnapshot,
     PortfolioMutationCommitRequest,
@@ -22,7 +26,10 @@ router = APIRouter(tags=["portfolio"])
 
 
 @router.get("/portfolio/budget", response_model=PortfolioBudgetSnapshot)
-def get_portfolio_budget(request: Request) -> PortfolioBudgetSnapshot:
+def get_portfolio_budget(
+    request: Request,
+    _user: Annotated[UserContext, Depends(get_current_user)],
+) -> PortfolioBudgetSnapshot:
     """有効な PRO 予算設定 (budget_profile + runtime override) を返す."""
     snapshot = get_portfolio_budget_snapshot()
     if dev_debug_requested(request):
@@ -31,7 +38,10 @@ def get_portfolio_budget(request: Request) -> PortfolioBudgetSnapshot:
 
 
 @router.post("/portfolio/mutation/preview", response_model=PortfolioMutationPreviewResponse)
-def post_portfolio_mutation_preview(body: PortfolioMutationPreviewRequest) -> PortfolioMutationPreviewResponse:
+def post_portfolio_mutation_preview(
+    body: PortfolioMutationPreviewRequest,
+    _user: Annotated[UserContext, Depends(get_current_user)],
+) -> PortfolioMutationPreviewResponse:
     """パラメータ変更の影響プレビューを計算する."""
     try:
         return preview_portfolio_mutation(body)
@@ -43,7 +53,10 @@ def post_portfolio_mutation_preview(body: PortfolioMutationPreviewRequest) -> Po
 
 
 @router.post("/portfolio/mutation/commit", response_model=PortfolioMutationCommitResponse)
-def post_portfolio_mutation_commit(body: PortfolioMutationCommitRequest) -> PortfolioMutationCommitResponse:
+def post_portfolio_mutation_commit(
+    body: PortfolioMutationCommitRequest,
+    _user: Annotated[UserContext, Depends(get_current_user)],
+) -> PortfolioMutationCommitResponse:
     """preview_hash 検証後に mutation を確定する."""
     try:
         return commit_portfolio_mutation(body)

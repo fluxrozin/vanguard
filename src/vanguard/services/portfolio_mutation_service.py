@@ -12,6 +12,12 @@ from typing import Any
 
 import structlog
 
+from vanguard.analysis.doctrine_gate1_forward import adoption_gate_drawdown_min, adoption_gate_pass
+from vanguard.analysis.doctrine_layer_a_config import (
+    ADOPTION_GATE_MAX_DRAWDOWN_MIN,
+    ADOPTION_GATE_N_BETS_MIN,
+    ADOPTION_GATE_ROI_MIN,
+)
 from vanguard.analysis.portfolio_toml import (
     budget_profile_toml_path,
     load_effective_budget_dict,
@@ -28,6 +34,7 @@ from vanguard.models.portfolio_mutation import (
     PortfolioMutationPreviewRequest,
     PortfolioMutationPreviewResponse,
 )
+from vanguard.services.prediction_snapshot_store import validate_preview_hash
 
 logger = structlog.get_logger(__name__)
 
@@ -185,22 +192,25 @@ def _build_adoption_gate_relation(*, max_bet_delta_jpy: int) -> AdoptionGateRela
     files = _list_recent_mvp_weekly_files(limit=1)
     current_dd: float | None = None
     within_gate: bool | None = None
+    dd_min = adoption_gate_drawdown_min(composite_portfolio=True)
     if files:
         try:
             latest = json.loads(files[0].read_text(encoding="utf-8"))
             current_dd = float(latest.get("max_drawdown", 0))
-            roi = float(latest.get("roi_proxy_corrected", 0))
-            n_bets = int(latest.get("n_bets", 0))
-            within_gate = roi >= 1.0 and current_dd >= -0.20 and n_bets >= 150
+            within_gate = adoption_gate_pass(latest, composite_portfolio=True)
         except (OSError, json.JSONDecodeError, TypeError, ValueError):
             pass
     dd_headroom = None
     if current_dd is not None:
-        dd_headroom = (-0.20 - current_dd) * 100_000 - max_bet_delta_jpy
+        dd_headroom = (dd_min - current_dd) * 100_000 - max_bet_delta_jpy
     return AdoptionGateRelation(
         current_max_drawdown=current_dd,
         dd_headroom_jpy=dd_headroom,
         within_adoption_gate=within_gate,
+        roi_proxy_corrected_min=ADOPTION_GATE_ROI_MIN,
+        max_drawdown_min=ADOPTION_GATE_MAX_DRAWDOWN_MIN,
+        max_drawdown_composite_min=dd_min,
+        n_bets_min=ADOPTION_GATE_N_BETS_MIN,
     )
 
 
@@ -224,20 +234,22 @@ def _preview_hash(payload: dict[str, Any]) -> str:
 
 
 def _store_preview(*, preview_hash: str, payload: dict[str, Any], response: PortfolioMutationPreviewResponse) -> None:
+    safe_hash = validate_preview_hash(preview_hash)
     preview_dir = _preview_store_dir()
     preview_dir.mkdir(parents=True, exist_ok=True)
     record = {
-        "preview_hash": preview_hash,
+        "preview_hash": safe_hash,
         "payload": payload,
         "response": response.model_dump(mode="json"),
         "stored_at": _now_iso(),
     }
-    path = preview_dir / f"{preview_hash}.json"
+    path = preview_dir / f"{safe_hash}.json"
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def _load_stored_preview(preview_hash: str) -> dict[str, Any] | None:
-    path = _preview_store_dir() / f"{preview_hash}.json"
+    safe_hash = validate_preview_hash(preview_hash)
+    path = _preview_store_dir() / f"{safe_hash}.json"
     if not path.is_file():
         return None
     try:
@@ -294,7 +306,11 @@ def commit_portfolio_mutation(request: PortfolioMutationCommitRequest) -> Portfo
     if not request.preview_hash.strip():
         msg = "preview_hash が必須である"
         raise ValueError(msg)
-    stored = _load_stored_preview(request.preview_hash)
+    try:
+        safe_hash = validate_preview_hash(request.preview_hash)
+    except ValueError as exc:
+        raise ValueError(str(exc)) from exc
+    stored = _load_stored_preview(safe_hash)
     if stored is None:
         msg = "preview_hash が無効または期限切れである"
         raise ValueError(msg)
@@ -314,11 +330,11 @@ def commit_portfolio_mutation(request: PortfolioMutationCommitRequest) -> Portfo
     applied_at = _now_iso()
     logger.info(
         "mutation commit を適用",
-        preview_hash=request.preview_hash,
+        preview_hash=safe_hash,
         path=str(override_path),
     )
     return PortfolioMutationCommitResponse(
-        preview_hash=request.preview_hash,
+        preview_hash=safe_hash,
         mutation_kind=request.mutation_kind,
         applied_at=applied_at,
         runtime_override_path=str(override_path),

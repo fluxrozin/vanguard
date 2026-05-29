@@ -23,7 +23,9 @@ from vanguard.models.session import (
     PlaySessionRecord,
 )
 from vanguard.services.prediction_snapshot_store import (
+    safe_race_dir_name,
     snapshot_list_item_from_latest,
+    validate_play_session_id,
     validate_prediction_version,
     validate_user_id,
 )
@@ -37,7 +39,13 @@ def _now_iso() -> str:
 
 def play_session_dir(session_id: str) -> Path:
     """PLAY セッションのルートディレクトリ."""
+    validate_play_session_id(session_id)
     return settings_api.play_mode_dir / session_id
+
+
+def play_predictions_dir(session_id: str) -> Path:
+    """PLAY 予測スナップショットディレクトリ."""
+    return play_session_dir(session_id) / "predictions"
 
 
 def play_session_state_path(session_id: str) -> Path:
@@ -45,9 +53,9 @@ def play_session_state_path(session_id: str) -> Path:
     return play_session_dir(session_id) / "session.json"
 
 
-def play_predictions_dir(session_id: str) -> Path:
-    """PLAY 予測スナップショットディレクトリ."""
-    return play_session_dir(session_id) / "predictions"
+def play_race_predictions_dir(*, session_id: str, race_id: str) -> Path:
+    """PLAY セッション内の race 別予測ディレクトリ."""
+    return play_predictions_dir(session_id) / safe_race_dir_name(race_id)
 
 
 def create_play_session(*, owner_user_id: str, initial_budget_jpy: int) -> PlaySessionRecord:
@@ -150,7 +158,7 @@ def load_play_prediction_snapshot(
     prediction_version: str,
 ) -> LatestPredictionResponse | None:
     """PLAY セッション専用ストレージから予測スナップショットを読み込む."""
-    path = play_predictions_dir(session_id) / race_id / f"{prediction_version}.json"
+    path = play_race_predictions_dir(session_id=session_id, race_id=race_id) / f"{prediction_version}.json"
     if not path.is_file():
         return None
     try:
@@ -317,7 +325,7 @@ def pass_play_race_purchase(
 
 def write_play_prediction_snapshot(*, session_id: str, latest: LatestPredictionResponse) -> Path:
     """PLAY 予測を session 専用ストレージへ保存する (本格統計と分離)."""
-    race_dir = play_predictions_dir(session_id) / latest.race_id
+    race_dir = play_race_predictions_dir(session_id=session_id, race_id=latest.race_id)
     race_dir.mkdir(parents=True, exist_ok=True)
     path = race_dir / f"{latest.prediction_version}.json"
     payload = latest.model_dump_json(indent=2)
@@ -359,7 +367,7 @@ def list_play_prediction_snapshots(*, session_id: str, race_id: str) -> list[Pre
     record = load_play_session(session_id)
     if record is None:
         return []
-    race_dir = play_predictions_dir(session_id) / race_id
+    race_dir = play_race_predictions_dir(session_id=session_id, race_id=race_id)
     if not race_dir.is_dir():
         return []
     decision = record.race_decisions.get(race_id)
@@ -458,7 +466,7 @@ def _unlink_play_prediction_snapshot_file(
     race_id: str,
     prediction_version: str,
 ) -> bool:
-    path = play_predictions_dir(session_id) / race_id / f"{prediction_version}.json"
+    path = play_race_predictions_dir(session_id=session_id, race_id=race_id) / f"{prediction_version}.json"
     if not path.is_file():
         return False
     path.unlink()
@@ -512,7 +520,7 @@ def remove_all_play_prediction_snapshots(*, session_id: str, race_id: str) -> li
             "PLAY_PREDICTION_HISTORY_LOCKED",
             "購入確定または見送り確定済みの履歴は削除できない",
         )
-    race_dir = play_predictions_dir(session_id) / race_id
+    race_dir = play_race_predictions_dir(session_id=session_id, race_id=race_id)
     if not race_dir.is_dir():
         return []
     deleted_versions: list[str] = []

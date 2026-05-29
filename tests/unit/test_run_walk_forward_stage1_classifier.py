@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from unittest.mock import patch
-
 import numpy as np
 import pandas as pd
 import pytest
+from pytest_mock import MockerFixture
 
 from vanguard.analysis.model import _build_xgb_classifier, _ensemble_tree_weights, run_walk_forward
 
@@ -71,13 +70,11 @@ class TestEnsembleTreeWeights:
 
 
 class TestRunWalkForwardStage1Classifier:
-    def test_ensemble_include_xgboost_requires_ensemble(self) -> None:
+    def test_ensemble_include_xgboost_requires_ensemble(self, mocker: MockerFixture) -> None:
         df = _minimal_wf_frame(n_days=40, rows_per_day=4)
-        with (
-            patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"]),
-            patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[]),
-            pytest.raises(ValueError, match="ensemble_include_xgboost"),
-        ):
+        mocker.patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"])
+        mocker.patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[])
+        with pytest.raises(ValueError, match="ensemble_include_xgboost"):
             run_walk_forward(
                 df,
                 fold_size_days=5,
@@ -90,38 +87,34 @@ class TestRunWalkForwardStage1Classifier:
             )
 
     @pytest.mark.timeout(120)
-    def test_three_model_blend_completes(self) -> None:
+    def test_three_model_blend_completes(self, mocker: MockerFixture) -> None:
         df = _minimal_wf_frame(n_days=40, rows_per_day=4)
-        with (
-            patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"]),
-            patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[]),
-        ):
-            wf = run_walk_forward(
-                df,
-                fold_size_days=5,
-                calibration_method="none",
-                tier2=False,
-                include_burden=False,
-                include_odds=False,
-                ensemble=True,
-                ensemble_include_xgboost=True,
-                ensemble_lgbm_weight=0.5,
-                ensemble_catboost_share_of_secondary=0.5,
-                ensemble_mode="blend",
-                lgbm_params={"n_estimators": 24, "verbosity": -1},
-                catboost_params={"iterations": 8, "verbose": False},
-                xgboost_params={"n_estimators": 8, "max_depth": 3},
-            )
+        mocker.patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"])
+        mocker.patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[])
+        wf = run_walk_forward(
+            df,
+            fold_size_days=5,
+            calibration_method="none",
+            tier2=False,
+            include_burden=False,
+            include_odds=False,
+            ensemble=True,
+            ensemble_include_xgboost=True,
+            ensemble_lgbm_weight=0.5,
+            ensemble_catboost_share_of_secondary=0.5,
+            ensemble_mode="blend",
+            lgbm_params={"n_estimators": 24, "verbosity": -1},
+            catboost_params={"iterations": 8, "verbose": False},
+            xgboost_params={"n_estimators": 8, "max_depth": 3},
+        )
         assert not wf.predictions.empty
         assert "pred_proba_raw" in wf.predictions.columns
 
-    def test_ensemble_oof_stacking_requires_ensemble(self) -> None:
+    def test_ensemble_oof_stacking_requires_ensemble(self, mocker: MockerFixture) -> None:
         df = _minimal_wf_frame(n_days=30, rows_per_day=4)
-        with (
-            patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"]),
-            patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[]),
-            pytest.raises(ValueError, match="ensemble_oof_stacking"),
-        ):
+        mocker.patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"])
+        mocker.patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[])
+        with pytest.raises(ValueError, match="ensemble_oof_stacking"):
             run_walk_forward(
                 df,
                 fold_size_days=5,
@@ -134,42 +127,38 @@ class TestRunWalkForwardStage1Classifier:
             )
 
     @pytest.mark.timeout(120)
-    def test_three_model_oof_stacking_completes(self) -> None:
+    def test_three_model_oof_stacking_completes(self, mocker: MockerFixture) -> None:
         df = _minimal_wf_frame(n_days=55, rows_per_day=4)
-        with (
-            patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"]),
-            patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[]),
-        ):
-            wf = run_walk_forward(
-                df,
-                fold_size_days=10,
-                calibration_method="none",
-                tier2=False,
-                include_burden=False,
-                include_odds=False,
-                ensemble=True,
-                ensemble_include_xgboost=True,
-                ensemble_lgbm_weight=0.5,
-                ensemble_catboost_share_of_secondary=0.5,
-                ensemble_mode="blend",
-                ensemble_oof_stacking=True,
-                ensemble_oof_stacking_inner_splits=2,
-                lgbm_params={"n_estimators": 24, "verbosity": -1},
-                catboost_params={"iterations": 8, "verbose": False},
-                xgboost_params={"n_estimators": 8, "max_depth": 3},
-            )
+        mocker.patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"])
+        mocker.patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[])
+        wf = run_walk_forward(
+            df,
+            fold_size_days=10,
+            calibration_method="none",
+            tier2=False,
+            include_burden=False,
+            include_odds=False,
+            ensemble=True,
+            ensemble_include_xgboost=True,
+            ensemble_lgbm_weight=0.5,
+            ensemble_catboost_share_of_secondary=0.5,
+            ensemble_mode="blend",
+            ensemble_oof_stacking=True,
+            ensemble_oof_stacking_inner_splits=2,
+            lgbm_params={"n_estimators": 24, "verbosity": -1},
+            catboost_params={"iterations": 8, "verbose": False},
+            xgboost_params={"n_estimators": 8, "max_depth": 3},
+        )
         assert not wf.predictions.empty
         assert "pred_proba_raw" in wf.predictions.columns
         assert wf.model_artifacts is not None
         assert wf.model_artifacts.tree_ensemble_blend is None
 
-    def test_ensemble_with_stage1_xgb_raises(self) -> None:
+    def test_ensemble_with_stage1_xgb_raises(self, mocker: MockerFixture) -> None:
         df = _minimal_wf_frame(n_days=35, rows_per_day=4)
-        with (
-            patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"]),
-            patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[]),
-            pytest.raises(ValueError, match="stage1_classifier=lightgbm"),
-        ):
+        mocker.patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"])
+        mocker.patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[])
+        with pytest.raises(ValueError, match="stage1_classifier=lightgbm"):
             run_walk_forward(
                 df,
                 fold_size_days=5,
@@ -182,22 +171,20 @@ class TestRunWalkForwardStage1Classifier:
             )
 
     @pytest.mark.timeout(120)
-    def test_xgboost_branch_completes(self) -> None:
+    def test_xgboost_branch_completes(self, mocker: MockerFixture) -> None:
         df = _minimal_wf_frame(n_days=40, rows_per_day=4)
-        with (
-            patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"]),
-            patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[]),
-        ):
-            wf = run_walk_forward(
-                df,
-                fold_size_days=5,
-                calibration_method="none",
-                tier2=False,
-                include_burden=False,
-                include_odds=False,
-                stage1_classifier="xgboost",
-                xgboost_params={"n_estimators": 12, "max_depth": 3},
-            )
+        mocker.patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"])
+        mocker.patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[])
+        wf = run_walk_forward(
+            df,
+            fold_size_days=5,
+            calibration_method="none",
+            tier2=False,
+            include_burden=False,
+            include_odds=False,
+            stage1_classifier="xgboost",
+            xgboost_params={"n_estimators": 12, "max_depth": 3},
+        )
         assert not wf.predictions.empty
         assert wf.model_artifacts is not None
         assert hasattr(wf.model_artifacts.lgbm_model, "predict_proba")

@@ -9,7 +9,7 @@ import structlog
 from pydantic import ValidationError
 
 from vanguard.models.prediction import PredictionEvaluationResponse
-from vanguard.services.play_session_service import play_predictions_dir
+from vanguard.services.play_session_service import play_race_predictions_dir
 from vanguard.services.prediction_snapshot_store import race_snapshot_dir_for_race
 
 logger = structlog.get_logger(__name__)
@@ -29,7 +29,8 @@ def play_evaluation_snapshot_path(
     prediction_version: str,
 ) -> Path:
     """PLAY 予測スナップショットと同じディレクトリの評価 JSON パス."""
-    return play_predictions_dir(session_id) / race_id / f"{prediction_version}{_EVALUATION_SUFFIX}"
+    base = play_race_predictions_dir(session_id=session_id, race_id=race_id)
+    return base / f"{prediction_version}{_EVALUATION_SUFFIX}"
 
 
 def _write_evaluation_at_path(*, path: Path, evaluation: PredictionEvaluationResponse) -> None:

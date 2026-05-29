@@ -24,6 +24,8 @@ from vanguard.models.session import PlayRaceDecisionStatus
 logger = structlog.get_logger(__name__)
 
 _SAFE_RACE_ID_PATTERN = re.compile(r"^[a-zA-Z0-9._-]+$")
+_PLAY_SESSION_ID_PATTERN = re.compile(r"^play_[0-9a-f]{12}$")
+_PREVIEW_HASH_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 _SAFE_PREDICTION_VERSION_PATTERN = re.compile(r"^[a-zA-Z0-9._-]+$")
 _SAFE_USER_ID_PATTERN = re.compile(
     r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
@@ -186,12 +188,32 @@ def resolve_default_pro_prediction_version(*, user_id: str, race_id: str) -> str
     return items[0].prediction_version if items else None
 
 
-def _race_dir_name(race_id: str) -> str:
+def safe_race_dir_name(race_id: str) -> str:
     """race_id をディレクトリ名として安全にする."""
     if _SAFE_RACE_ID_PATTERN.fullmatch(race_id) and ".." not in race_id:
         return race_id
     digest = hashlib.sha256(race_id.encode("utf-8")).hexdigest()[:24]
     return f"rid_{digest}"
+
+
+def _race_dir_name(race_id: str) -> str:
+    return safe_race_dir_name(race_id)
+
+
+def validate_play_session_id(session_id: str) -> None:
+    """PLAY session_id をディレクトリ名として安全か検証する."""
+    if not _SAFE_RACE_ID_PATTERN.fullmatch(session_id) or ".." in session_id:
+        msg = "session_id が不正である"
+        raise ValueError(msg)
+
+
+def validate_preview_hash(preview_hash: str) -> str:
+    """mutation preview_hash を検証し正規化する."""
+    normalized = preview_hash.strip().lower()
+    if not _PREVIEW_HASH_PATTERN.fullmatch(normalized):
+        msg = "preview_hash が不正である"
+        raise ValueError(msg)
+    return normalized
 
 
 def race_snapshot_dir_for_race(*, user_id: str, race_id: str) -> Path:

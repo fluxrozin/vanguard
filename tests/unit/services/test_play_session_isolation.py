@@ -10,7 +10,12 @@ from tests.conftest import TEST_USER_ID
 from vanguard.config import settings_api
 from vanguard.models.prediction import LatestPredictionResponse, PredictionStrategySummary, PredictionTicket
 from vanguard.models.session import SessionMode
-from vanguard.services.play_session_service import create_play_session, write_play_prediction_snapshot
+from vanguard.services.play_session_service import (
+    create_play_session,
+    play_race_predictions_dir,
+    play_session_dir,
+    write_play_prediction_snapshot,
+)
 from vanguard.services.pro_mode_stats_filter import (
     aggregate_pro_mode_n_bets,
     exclude_play_from_mvp_weekly_bet_rows,
@@ -66,6 +71,21 @@ def test_play_mode_record_excluded_from_pro_aggregation() -> None:
     assert not is_pro_mode_record({"session_mode": "play"})
     assert should_include_in_pro_bankroll_log({"session_mode": "play"}) is False
     assert exclude_play_from_mvp_weekly_bet_rows(rows) == filter_pro_mode_records(rows)
+
+
+def test_play_session_rejects_path_traversal_session_id() -> None:
+    """不正 session_id がパス構築前に拒否されること."""
+    with pytest.raises(ValueError, match="session_id"):
+        play_session_dir("../escape")
+
+
+def test_play_race_predictions_dir_sanitizes_race_id(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """race_id に .. を含む場合も play_mode 配下に留まること."""
+    monkeypatch.setattr(settings_api, "play_mode_dir", tmp_path / "play_mode")
+    session = create_play_session(owner_user_id=TEST_USER_ID, initial_budget_jpy=5000)
+    race_dir = play_race_predictions_dir(session_id=session.session_id, race_id="../../etc/passwd")
+    assert race_dir.is_relative_to(tmp_path / "play_mode" / session.session_id)
+    assert ".." not in race_dir.parts
 
 
 def test_play_snapshot_not_written_to_pro_snapshot_dir(

@@ -28,8 +28,8 @@ def _is_public_path(path: str) -> bool:
     return any(path.startswith(prefix) for prefix in _PUBLIC_PREFIXES)
 
 
-def _auth_enforcement_enabled() -> bool:
-    return bool(settings_app_auth.internal_auth_secret.strip()) or settings_app_auth.auth_bypass_enabled
+def _auth_not_configured() -> bool:
+    return not settings_app_auth.internal_auth_secret.strip() and not settings_app_auth.auth_bypass_enabled
 
 
 class AuthMiddleware(BaseHTTPMiddleware):
@@ -47,8 +47,13 @@ class AuthMiddleware(BaseHTTPMiddleware):
         if not path.startswith("/api/"):
             return await call_next(request)
 
-        if not _auth_enforcement_enabled():
-            return await call_next(request)
+        if _auth_not_configured():
+            logger.error("認証 secret 未設定のため API を拒否", path=path)
+            return _json_error(
+                503,
+                "AUTH_NOT_CONFIGURED",
+                "認証が設定されていないため API を利用できない",
+            )
 
         if settings_app_auth.auth_bypass_enabled:
             request.state.user = DevBypassUser().to_context()

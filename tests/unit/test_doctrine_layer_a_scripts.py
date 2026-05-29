@@ -68,7 +68,12 @@ def test_build_shadow_weekly_json(tmp_path: Path) -> None:
 
 def test_adoption_gate_pass_and_p1_shadow_pass() -> None:
     assert adoption_gate_pass({"roi_proxy_corrected": 1.05, "max_drawdown": -0.01, "n_bets": 200})
+    assert adoption_gate_pass({"roi_proxy_corrected": 1.05, "max_drawdown": -0.25, "n_bets": 200})
+    assert not adoption_gate_pass({"roi_proxy_corrected": 1.05, "max_drawdown": -0.35, "n_bets": 200})
     assert not adoption_gate_pass({"roi_proxy_corrected": 0.95, "max_drawdown": -0.01, "n_bets": 200})
+    assert not adoption_gate_pass(
+        {"roi_proxy_corrected": 1.05, "max_drawdown": -0.01, "n_bets": 200, "p20_weekly_bets": 1.0}
+    )
     assert p1_shadow_pass({"roi_proxy_diff_pct": 3.0, "n_bets_diff_pct": 5.0, "max_drawdown_diff": -0.01})
     assert not p1_shadow_pass({"roi_proxy_diff_pct": 8.0, "n_bets_diff_pct": 5.0, "max_drawdown_diff": 0.0})
 

@@ -14,11 +14,12 @@
 
 ## 2. 正本ファイル一覧（evidence除外）
 
-### 2.1 guide（3 本）
+### 2.1 guide（4 本）
 
 - `docs/guide/execution-backlog.md`
 - `docs/guide/operations-guide.md`
 - `docs/guide/strategy-and-roadmap.md`
+- `docs/guide/llm-comprehensive-review-prompts.md`（Cursor Agent 向け総合レビュー完成版プロンプト）
 
 ### 2.2 spec（8 本）
 

@@ -8,8 +8,10 @@ from pathlib import Path
 from typing import Any
 
 from vanguard.analysis.doctrine_layer_a_config import (
+    ADOPTION_GATE_MAX_DRAWDOWN_COMPOSITE_MIN,
     ADOPTION_GATE_MAX_DRAWDOWN_MIN,
     ADOPTION_GATE_N_BETS_MIN,
+    ADOPTION_GATE_P20_WEEKLY_BETS_MIN,
     ADOPTION_GATE_ROI_MIN,
     DOCTRINE_FORWARD_WEEKS,
     MVP_WEEKLY_DIR,
@@ -66,11 +68,38 @@ def _to_int(value: object, *, default: int = 0) -> int:
     return default
 
 
-def adoption_gate_pass(summary: dict[str, Any]) -> bool:
+def adoption_gate_drawdown_min(*, composite_portfolio: bool = True) -> float:
+    """採用ゲートの max_drawdown 下限 (複合 8 券種週次は -0.30)."""
+    if composite_portfolio:
+        return ADOPTION_GATE_MAX_DRAWDOWN_COMPOSITE_MIN
+    return ADOPTION_GATE_MAX_DRAWDOWN_MIN
+
+
+def compute_p20_weekly_bets(n_bets_by_week: list[int]) -> float:
+    """週次 n_bets 系列の 20 パーセンタイル (p20) を返す."""
+    if not n_bets_by_week:
+        return 0.0
+    ordered = sorted(n_bets_by_week)
+    index = max(0, int(len(ordered) * 0.20) - 1)
+    return float(ordered[index])
+
+
+def adoption_gate_pass(
+    summary: dict[str, Any],
+    *,
+    composite_portfolio: bool = True,
+    p20_weekly_bets: float | None = None,
+) -> bool:
     roi = _to_float(summary.get("roi_proxy_corrected"))
     dd = _to_float(summary.get("max_drawdown"))
     n_bets = _to_int(summary.get("n_bets"))
-    return roi >= ADOPTION_GATE_ROI_MIN and dd >= ADOPTION_GATE_MAX_DRAWDOWN_MIN and n_bets >= ADOPTION_GATE_N_BETS_MIN
+    dd_min = adoption_gate_drawdown_min(composite_portfolio=composite_portfolio)
+    if not (roi >= ADOPTION_GATE_ROI_MIN and dd >= dd_min and n_bets >= ADOPTION_GATE_N_BETS_MIN):
+        return False
+    p20_value = p20_weekly_bets
+    if p20_value is None and "p20_weekly_bets" in summary:
+        p20_value = _to_float(summary.get("p20_weekly_bets"))
+    return p20_value is None or p20_value >= ADOPTION_GATE_P20_WEEKLY_BETS_MIN
 
 
 def p1_shadow_pass(diff: Mapping[str, Any]) -> bool:

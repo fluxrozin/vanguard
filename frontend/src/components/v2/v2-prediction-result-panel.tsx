@@ -4,7 +4,6 @@ import type { ComponentProps } from "react";
 import { PredictionSourceAudit } from "@/components/v2/prediction-source-audit";
 import { PredictionTimelinePanel } from "@/components/v2/prediction-timeline-panel";
 import { V2PredictionResult } from "@/components/v2/v2-prediction-result";
-import { V2PredictionUpdateMetadata } from "@/components/v2/v2-prediction-update-metadata";
 import type {
   LatestPredictionResponse,
   PredictionEvaluationResponse,
@@ -70,18 +69,6 @@ export function V2PredictionResultPanel({
           aria-busy={predictionQueryLoading}
         >
           <PredictionSourceAudit prediction={prediction} vessel={vessel} />
-        </div>
-      )}
-
-      {showDevDiagnostics && prediction && (
-        <div className="bg-muted/40 rounded-md border px-4 py-3 text-sm md:mx-0">
-          <p className="text-muted-foreground mb-1 text-xs font-medium">
-            表示中の予測の更新情報
-          </p>
-          <V2PredictionUpdateMetadata
-            snapshotAt={prediction.snapshot_at}
-            dataVersion={prediction.data_version}
-          />
         </div>
       )}
 

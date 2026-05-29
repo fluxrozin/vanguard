@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-from unittest.mock import MagicMock, patch
 
 import pandas as pd
 import pytest
@@ -127,8 +126,8 @@ def test_build_decision_dataset_snapshot_no_fallback_raises() -> None:
         )
 
 
-@patch("vanguard.analysis.decision_dataset.load_odds_snapshot")
-def test_load_pre_race_odds_snapshot_for_predictions_calls_db(mock_load: MagicMock) -> None:
+def test_load_pre_race_odds_snapshot_for_predictions_calls_db(mocker: MockerFixture) -> None:
+    mock_load = mocker.patch("vanguard.analysis.decision_dataset.load_odds_snapshot")
     mock_load.return_value = pd.DataFrame(
         {
             "race_id": ["RX"],

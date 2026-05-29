@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from unittest.mock import patch
 
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
 import pytest
+from pytest_mock import MockerFixture
 
 from vanguard.analysis.model import run_walk_forward_ranking
 
@@ -60,7 +60,7 @@ def _small_lgbm_ranker(*, random_state: int = 42) -> lgb.LGBMRanker:
 
 
 class TestRunWalkForwardRankingLayer1Pure:
-    def test_get_feature_columns_receives_layer1_pure(self, tmp_path: Path) -> None:
+    def test_get_feature_columns_receives_layer1_pure(self, tmp_path: Path, mocker: MockerFixture) -> None:
         df = _minimal_ranking_frame(n_days=40, rows_per_day=4)
         ban = tmp_path / "b.json"
         ban.write_text(json.dumps({"exact": ["log_odds"], "prefixes": ["implied_"]}), encoding="utf-8")
@@ -70,42 +70,33 @@ class TestRunWalkForwardRankingLayer1Pure:
             calls.append(dict(kwargs))
             return ["f1", "f2"]
 
-        with (
-            patch("vanguard.analysis.model.get_feature_columns", side_effect=_capture),
-            patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[]),
-            patch(
-                "vanguard.analysis.model._build_lgbm_ranker",
-                side_effect=_small_lgbm_ranker,
-            ),
-        ):
-            run_walk_forward_ranking(
-                df,
-                fold_size_days=5,
-                layer1_pure=True,
-                layer1_banned_features_json=ban,
-            )
+        mocker.patch("vanguard.analysis.model.get_feature_columns", side_effect=_capture)
+        mocker.patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[])
+        mocker.patch("vanguard.analysis.model._build_lgbm_ranker", side_effect=_small_lgbm_ranker)
+        run_walk_forward_ranking(
+            df,
+            fold_size_days=5,
+            layer1_pure=True,
+            layer1_banned_features_json=ban,
+        )
         assert len(calls) >= 1
         assert calls[0].get("layer1_pure") is True
         assert calls[0].get("include_odds") is False
 
-    def test_layer1_pure_requires_ban_json_path(self) -> None:
+    def test_layer1_pure_requires_ban_json_path(self, mocker: MockerFixture) -> None:
         df = _minimal_ranking_frame(n_days=40, rows_per_day=4)
-        with (
-            patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"]),
-            patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[]),
-            pytest.raises(ValueError, match="layer1_banned_features_json"),
-        ):
+        mocker.patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"])
+        mocker.patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[])
+        with pytest.raises(ValueError, match="layer1_banned_features_json"):
             run_walk_forward_ranking(df, fold_size_days=5, layer1_pure=True, layer1_banned_features_json=None)
 
-    def test_layer1_pure_raises_on_banned_column(self, tmp_path: Path) -> None:
+    def test_layer1_pure_raises_on_banned_column(self, tmp_path: Path, mocker: MockerFixture) -> None:
         df = _minimal_ranking_frame(n_days=40, rows_per_day=4)
         ban = tmp_path / "b.json"
         ban.write_text(json.dumps({"exact": ["f1"], "prefixes": []}), encoding="utf-8")
-        with (
-            patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"]),
-            patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[]),
-            pytest.raises(ValueError, match="layer1_pure"),
-        ):
+        mocker.patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"])
+        mocker.patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[])
+        with pytest.raises(ValueError, match="layer1_pure"):
             run_walk_forward_ranking(
                 df,
                 fold_size_days=5,
@@ -113,22 +104,17 @@ class TestRunWalkForwardRankingLayer1Pure:
                 layer1_banned_features_json=ban,
             )
 
-    def test_layer1_pure_completes_when_clean(self, tmp_path: Path) -> None:
+    def test_layer1_pure_completes_when_clean(self, tmp_path: Path, mocker: MockerFixture) -> None:
         df = _minimal_ranking_frame(n_days=40, rows_per_day=4)
         ban = tmp_path / "b.json"
         ban.write_text(json.dumps({"exact": ["log_odds"], "prefixes": ["implied_"]}), encoding="utf-8")
-        with (
-            patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"]),
-            patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[]),
-            patch(
-                "vanguard.analysis.model._build_lgbm_ranker",
-                side_effect=_small_lgbm_ranker,
-            ),
-        ):
-            wf = run_walk_forward_ranking(
-                df,
-                fold_size_days=5,
-                layer1_pure=True,
-                layer1_banned_features_json=ban,
-            )
+        mocker.patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"])
+        mocker.patch("vanguard.analysis.model.get_target_encoding_columns", return_value=[])
+        mocker.patch("vanguard.analysis.model._build_lgbm_ranker", side_effect=_small_lgbm_ranker)
+        wf = run_walk_forward_ranking(
+            df,
+            fold_size_days=5,
+            layer1_pure=True,
+            layer1_banned_features_json=ban,
+        )
         assert not wf.predictions.empty
