@@ -98,7 +98,7 @@ services:
       - .env
     environment:
       - INTERNAL_API_BASE=http://api:8000/api
-      - NEXT_PUBLIC_API_URL=https://keiba-lab.com/api
+      - NEXT_PUBLIC_API_URL=/api
       - VANGUARD_DEV_UI_ENABLED=${VANGUARD_DEV_UI_ENABLED:-0}
       - VANGUARD_INTERNAL_AUTH_SECRET=${VANGUARD_INTERNAL_AUTH_SECRET:-}
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}

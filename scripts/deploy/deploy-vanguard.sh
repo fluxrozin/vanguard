@@ -23,6 +23,20 @@ if [ ! -d "${project_path}/.git" ]; then
 fi
 
 cd "${project_path}"
+
+# bind mount ./var の所有者と API コンテナ uid/gid を揃える（未設定時は deploy 実行ユーザー）
+export VANGUARD_HOST_UID="${VANGUARD_HOST_UID:-$(id -u)}"
+export VANGUARD_HOST_GID="${VANGUARD_HOST_GID:-$(id -g)}"
+
+mkdir -p \
+  var/predictions \
+  var/play_mode \
+  var/portfolio_runtime \
+  var/portfolio_mutation_previews \
+  logs
+
+echo "Using VANGUARD_HOST_UID=${VANGUARD_HOST_UID} VANGUARD_HOST_GID=${VANGUARD_HOST_GID}"
+
 git pull --ff-only
 docker compose up -d --build --wait
 docker compose ps

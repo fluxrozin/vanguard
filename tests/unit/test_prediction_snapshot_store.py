@@ -16,6 +16,8 @@ from vanguard.models.prediction import (
     PredictionStrategySummary,
     PredictionTicket,
 )
+from vanguard.services import prediction_service
+from vanguard.services.prediction_service import list_user_prediction_snapshots
 from vanguard.services.prediction_snapshot_store import (
     delete_all_prediction_snapshots,
     delete_prediction_snapshot,
@@ -467,3 +469,40 @@ def test_api_adopted_prediction_endpoints(mocker: MockerFixture, tmp_path: Path)
     adopted_rows = [row for row in snapshots.json() if row["is_adopted"]]
     assert len(adopted_rows) == 1
     assert adopted_rows[0]["prediction_version"] == "pred_adopt01"
+
+
+def test_list_user_prediction_snapshots_includes_memory_when_disk_empty(
+    mocker: MockerFixture,
+    tmp_path: Path,
+) -> None:
+    """ディスクが空でもメモリキャッシュの予測を履歴一覧に含めること."""
+    mocker.patch.object(settings_api, "prediction_snapshots_dir", tmp_path)
+    race_id = "202605010811"
+    latest = _minimal_latest(
+        race_id=race_id,
+        prediction_version="pred_memory01",
+        generated_at="2026-05-10T12:00:00+09:00",
+    )
+    cache_key = f"{TEST_USER_ID}:{race_id}"
+    original_race = prediction_service._predictions_by_race.get(cache_key)
+    original_latest = prediction_service._latest_predictions.get(cache_key)
+
+    try:
+        prediction_service._predictions_by_race[cache_key] = {
+            latest.prediction_version: latest,
+        }
+        prediction_service._latest_predictions[cache_key] = latest
+
+        assert list_prediction_snapshots(user_id=TEST_USER_ID, race_id=race_id) == []
+        rows = list_user_prediction_snapshots(user_id=TEST_USER_ID, race_id=race_id)
+        assert len(rows) == 1
+        assert rows[0].prediction_version == "pred_memory01"
+    finally:
+        if original_race is None:
+            prediction_service._predictions_by_race.pop(cache_key, None)
+        else:
+            prediction_service._predictions_by_race[cache_key] = original_race
+        if original_latest is None:
+            prediction_service._latest_predictions.pop(cache_key, None)
+        else:
+            prediction_service._latest_predictions[cache_key] = original_latest

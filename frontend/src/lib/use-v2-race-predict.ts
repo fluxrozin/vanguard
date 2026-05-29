@@ -57,6 +57,21 @@ function shouldPreservePredictionOnSnapshotReload(
   return current?.race_id === raceId;
 }
 
+async function restoreLatestPredictionFromServer(
+  snapshotClient: PredictionSnapshotClient,
+  raceId: string,
+): Promise<LatestPredictionResponse | null> {
+  try {
+    const latest = await snapshotClient.fetchLatest(raceId);
+    return latest.race_id === raceId ? latest : null;
+  } catch (error) {
+    if (isPredictionNotFoundError(error)) {
+      return null;
+    }
+    throw error;
+  }
+}
+
 export interface UseV2RacePredictOptions {
   raceId: string;
   vessel: PredictionVessel;
@@ -537,43 +552,85 @@ export function useV2RacePredict({
     }
     let canceled = false;
     const bypassCache = snapshotsReloadToken > 0;
+    const applyLatestPrediction = (latest: LatestPredictionResponse): void => {
+      setPrediction(latest);
+      setPredictionSnapshots([mapLatestPredictionToSnapshotListItem(latest)]);
+      setResolvedPredictionKey(
+        `${snapshotScopeKey}:${latest.prediction_version}`,
+      );
+      setPredictionError(null);
+    };
+    const clearPredictionState = (): void => {
+      setPrediction((currentPrediction) =>
+        shouldPreservePredictionOnSnapshotReload(currentPrediction, raceId)
+          ? currentPrediction
+          : null,
+      );
+      setPredictionError(null);
+      setResolvedPredictionKey(`${snapshotScopeKey}:`);
+    };
     void snapshotClient
       .fetchSnapshots(raceId, bypassCache ? { bypass: true } : undefined)
-      .then((rows) => {
-        if (!canceled) {
-          const merged =
-            rows.length > 0
-              ? rows
-              : mergePredictionSnapshotRows(
-                  rows,
-                  predictionSnapshotsRef.current,
-                );
-          setPredictionSnapshots(merged);
-          if (merged.length === 0) {
-            setPrediction((currentPrediction) =>
-              shouldPreservePredictionOnSnapshotReload(
-                currentPrediction,
-                raceId,
-              )
-                ? currentPrediction
-                : null,
-            );
-            setPredictionError(null);
-            setResolvedPredictionKey(`${snapshotScopeKey}:`);
-          }
+      .then(async (rows) => {
+        if (canceled) {
+          return;
         }
-      })
-      .catch(() => {
-        if (!canceled) {
-          setPredictionSnapshots([]);
-          setPrediction((current) =>
-            shouldPreservePredictionOnSnapshotReload(current, raceId)
-              ? current
-              : null,
+        const merged =
+          rows.length > 0
+            ? rows
+            : mergePredictionSnapshotRows(rows, predictionSnapshotsRef.current);
+        setPredictionSnapshots(merged);
+        if (merged.length > 0) {
+          return;
+        }
+        try {
+          const latest = await restoreLatestPredictionFromServer(
+            snapshotClient,
+            raceId,
           );
-          setPredictionError(null);
-          setResolvedPredictionKey(`${snapshotScopeKey}:`);
+          if (canceled) {
+            return;
+          }
+          if (latest != null) {
+            applyLatestPrediction(latest);
+            return;
+          }
+        } catch (e) {
+          if (!canceled) {
+            setPredictionError(
+              getErrorMessage(e, "予測結果の取得に失敗しました"),
+            );
+          }
+          return;
         }
+        clearPredictionState();
+      })
+      .catch(async () => {
+        if (canceled) {
+          return;
+        }
+        setPredictionSnapshots([]);
+        try {
+          const latest = await restoreLatestPredictionFromServer(
+            snapshotClient,
+            raceId,
+          );
+          if (canceled) {
+            return;
+          }
+          if (latest != null) {
+            applyLatestPrediction(latest);
+            return;
+          }
+        } catch (e) {
+          if (!canceled) {
+            setPredictionError(
+              getErrorMessage(e, "予測結果の取得に失敗しました"),
+            );
+          }
+          return;
+        }
+        clearPredictionState();
       })
       .finally(() => {
         if (!canceled) {

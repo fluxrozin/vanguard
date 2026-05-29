@@ -34,13 +34,13 @@ from vanguard.services.prediction_service import (
     get_latest_prediction,
     get_prediction_by_version,
     get_pro_adopted_prediction,
+    list_user_prediction_snapshots,
     refresh_race_data,
     remove_all_prediction_snapshots,
     remove_prediction_snapshot,
     set_pro_adopted_prediction,
     start_prediction_job,
 )
-from vanguard.services.prediction_snapshot_store import list_prediction_snapshots
 
 router = APIRouter(tags=["predictions"])
 logger = structlog.get_logger(__name__)
@@ -172,8 +172,8 @@ def fetch_prediction_snapshots(
     race_id: str,
     user: Annotated[UserContext, Depends(get_current_user)],
 ) -> list[PredictionSnapshotListItem]:
-    """ディスク保存済みの予測スナップショット一覧を返す (新しい順)."""
-    return list_prediction_snapshots(user_id=user.user_id, race_id=race_id)
+    """ディスク保存済みとメモリキャッシュを統合した予測スナップショット一覧を返す (新しい順)."""
+    return list_user_prediction_snapshots(user_id=user.user_id, race_id=race_id)
 
 
 @router.get(

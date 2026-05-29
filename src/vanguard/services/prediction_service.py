@@ -53,6 +53,7 @@ from vanguard.models.prediction import (
     NoBetStatus,
     PredictionDecision,
     PredictionResultPayload,
+    PredictionSnapshotListItem,
     PredictionStrategySummary,
     PredictionTicket,
     PredictRaceAccepted,
@@ -88,9 +89,11 @@ from vanguard.services.play_session_service import (
 from vanguard.services.prediction_snapshot_store import (
     delete_all_prediction_snapshots,
     delete_prediction_snapshot,
+    list_prediction_snapshots,
     load_latest_prediction_snapshot_from_disk,
     read_prediction_snapshot,
     read_pro_adopted_prediction,
+    snapshot_list_item_from_latest,
     write_prediction_snapshot,
     write_pro_adopted_prediction,
 )
@@ -2175,12 +2178,15 @@ def start_prediction_job(
                 register_play_prediction_outcome(session_id=play_session_id, latest=latest)
             else:
                 write_prediction_snapshot(user_id=user_id, latest=latest)
-        except OSError as exc:
-            logger.warning(
+        except (OSError, ValueError) as exc:
+            logger.error(
                 "予測スナップショットの保存に失敗した",
                 race_id=race_id,
                 prediction_version=latest.prediction_version,
+                user_id=user_id,
+                session_mode=session_mode,
                 error=str(exc),
+                exc_type=type(exc).__name__,
             )
         logger.info(
             "予測ジョブが正常完了",
@@ -2291,6 +2297,33 @@ def get_latest_prediction(*, user_id: str, race_id: str) -> LatestPredictionResp
         return None
     _hydrate_prediction_in_cache(loaded, user_id=user_id, update_latest_if_newer=True)
     return loaded
+
+
+def list_user_prediction_snapshots(*, user_id: str, race_id: str) -> list[PredictionSnapshotListItem]:
+    """ディスク保存済みとメモリキャッシュを統合した予測スナップショット一覧を返す (新しい順)."""
+    disk_rows = list_prediction_snapshots(user_id=user_id, race_id=race_id)
+    adopted = read_pro_adopted_prediction(user_id=user_id, race_id=race_id)
+    adopted_version = adopted.prediction_version if adopted else None
+
+    by_version: dict[str, PredictionSnapshotListItem] = {row.prediction_version: row for row in disk_rows}
+
+    cache_key = _pro_prediction_cache_key(user_id=user_id, race_id=race_id)
+    with _store_lock:
+        memory_by_version = dict(_predictions_by_race.get(cache_key, {}))
+
+    for latest in memory_by_version.values():
+        if latest.race_id != race_id:
+            continue
+        if latest.prediction_version in by_version:
+            continue
+        item = snapshot_list_item_from_latest(latest)
+        by_version[item.prediction_version] = item.model_copy(
+            update={"is_adopted": item.prediction_version == adopted_version},
+        )
+
+    rows = list(by_version.values())
+    rows.sort(key=lambda row: row.generated_at, reverse=True)
+    return rows
 
 
 def get_prediction_by_version(

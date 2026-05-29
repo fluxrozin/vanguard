@@ -20,6 +20,7 @@ from vanguard.app_db import run_app_db_migrations, seed_bootstrap_admin
 from vanguard.config import settings_api, settings_app_db
 from vanguard.middleware.auth import AuthMiddleware
 from vanguard.middleware.request_logging import RequestLoggingMiddleware
+from vanguard.services.prediction_storage_bootstrap import ensure_prediction_storage_ready
 
 
 @asynccontextmanager
@@ -28,6 +29,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     if settings_app_db.is_configured:
         run_app_db_migrations()
         seed_bootstrap_admin()
+    ensure_prediction_storage_ready()
     yield
 
 
