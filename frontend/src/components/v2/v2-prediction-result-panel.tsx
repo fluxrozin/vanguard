@@ -1,7 +1,6 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { PredictionEvaluationPanel } from "@/components/prediction-evaluation-panel";
 import { PredictionSourceAudit } from "@/components/v2/prediction-source-audit";
 import { PredictionTimelinePanel } from "@/components/v2/prediction-timeline-panel";
 import { V2PredictionResult } from "@/components/v2/v2-prediction-result";
@@ -107,13 +106,9 @@ export function V2PredictionResultPanel({
             race={race}
             showDevDiagnostics={showDevDiagnostics}
             playPurchase={playPurchase}
-          />
-          <PredictionEvaluationPanel
-            prediction={prediction}
-            evaluation={predictionEvaluation}
-            evaluating={predictionEvaluationLoading}
-            evaluationError={predictionEvaluationError}
-            race={race}
+            predictionEvaluation={predictionEvaluation}
+            predictionEvaluationLoading={predictionEvaluationLoading}
+            predictionEvaluationError={predictionEvaluationError}
           />
         </div>
       )}

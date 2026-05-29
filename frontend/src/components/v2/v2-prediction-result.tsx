@@ -17,7 +17,12 @@ import {
   getNoBetStatusLabel,
   type NoBetStatus,
 } from "@/lib/format-utils";
-import type { LatestPredictionResponse, RaceDetail } from "@/lib/types";
+import { V2PredictionEvaluationPanel } from "@/components/v2/v2-prediction-evaluation-panel";
+import type {
+  LatestPredictionResponse,
+  PredictionEvaluationResponse,
+  RaceDetail,
+} from "@/lib/types";
 
 interface V2PredictionResultProps {
   prediction: LatestPredictionResponse;
@@ -30,6 +35,9 @@ interface V2PredictionResultProps {
     remainingJpy?: number | null;
     onResolved: () => void;
   };
+  predictionEvaluation?: PredictionEvaluationResponse | null;
+  predictionEvaluationLoading?: boolean;
+  predictionEvaluationError?: string | null;
 }
 
 export function V2PredictionResult({
@@ -37,6 +45,9 @@ export function V2PredictionResult({
   race = null,
   showDevDiagnostics = false,
   playPurchase,
+  predictionEvaluation = null,
+  predictionEvaluationLoading = false,
+  predictionEvaluationError = null,
 }: V2PredictionResultProps) {
   const isBet = prediction.decision === "BET";
   const betTypeEntries = Object.entries(
@@ -115,6 +126,16 @@ export function V2PredictionResult({
         <PatInstructionPanel
           tickets={ticketsToShow}
           isReference={!isBet}
+          race={race}
+        />
+      )}
+
+      {isBet && (
+        <V2PredictionEvaluationPanel
+          prediction={prediction}
+          evaluation={predictionEvaluation}
+          evaluating={predictionEvaluationLoading}
+          evaluationError={predictionEvaluationError}
           race={race}
         />
       )}
