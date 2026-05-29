@@ -7,21 +7,11 @@ import {
 } from "@/components/ui/tooltip";
 import {
   formatRaceOperationalStatusTooltip,
+  raceOperationalStatusToneClassName,
   resolveRaceOperationalStatusDisplay,
 } from "@/lib/race-operational-status-labels";
 import type { RaceOperationalStatusItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-const toneClassName: Record<
-  NonNullable<ReturnType<typeof resolveRaceOperationalStatusDisplay>>["tone"],
-  string
-> = {
-  muted: "text-muted-foreground",
-  info: "text-blue-700 dark:text-blue-300",
-  success: "text-emerald-700 dark:text-emerald-300",
-  warning: "text-amber-700 dark:text-amber-300",
-  danger: "text-red-700 dark:text-red-300",
-};
 
 interface V2RaceOperationalStatusIconProps {
   status: RaceOperationalStatusItem | undefined;
@@ -45,7 +35,7 @@ export function V2RaceOperationalStatusIcon({
         <span
           className={cn(
             "inline-flex h-6 w-6 items-center justify-center rounded-full border text-xs font-semibold tabular-nums",
-            toneClassName[display.tone],
+            raceOperationalStatusToneClassName[display.tone],
           )}
           aria-label={display.label}
         >

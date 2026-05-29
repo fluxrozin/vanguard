@@ -1,9 +1,116 @@
 import type { RaceOperationalStatusItem } from "@/lib/types";
 
+export type RaceOperationalStatusTone =
+  | "muted"
+  | "info"
+  | "success"
+  | "warning"
+  | "danger";
+
 export interface RaceOperationalStatusDisplay {
   symbol: string;
   label: string;
-  tone: "muted" | "info" | "success" | "warning" | "danger";
+  tone: RaceOperationalStatusTone;
+}
+
+export interface RaceOperationalStatusHelpItem {
+  symbol: string;
+  label: string;
+  description: string;
+  tone: RaceOperationalStatusTone;
+}
+
+export const raceOperationalStatusToneClassName: Record<
+  RaceOperationalStatusTone,
+  string
+> = {
+  muted: "text-muted-foreground",
+  info: "text-blue-700 dark:text-blue-300",
+  success: "text-emerald-700 dark:text-emerald-300",
+  warning: "text-amber-700 dark:text-amber-300",
+  danger: "text-red-700 dark:text-red-300",
+};
+
+export const RACE_OPERATIONAL_STATUS_HELP_BY_MODE: Record<
+  "pro" | "play",
+  RaceOperationalStatusHelpItem[]
+> = {
+  pro: [
+    {
+      symbol: "◎",
+      label: "的中",
+      description: "採用版の予測が的中と評価された",
+      tone: "success",
+    },
+    {
+      symbol: "×",
+      label: "外れ",
+      description: "採用版の予測が外れと評価された",
+      tone: "danger",
+    },
+    {
+      symbol: "予",
+      label: "予測済み",
+      description: "予測を実行済み（採用版がある場合は色が濃い）",
+      tone: "info",
+    },
+    {
+      symbol: "—",
+      label: "記号なし",
+      description: "予測・評価のいずれもない",
+      tone: "muted",
+    },
+  ],
+  play: [
+    {
+      symbol: "◎",
+      label: "的中",
+      description: "購入確定版の予測が的中と評価された",
+      tone: "success",
+    },
+    {
+      symbol: "×",
+      label: "外れ",
+      description: "購入確定版の予測が外れと評価された",
+      tone: "danger",
+    },
+    {
+      symbol: "購",
+      label: "購入確定",
+      description: "馬券購入を確定した",
+      tone: "info",
+    },
+    {
+      symbol: "待",
+      label: "購入待ち",
+      description: "購入判断が未確定",
+      tone: "warning",
+    },
+    {
+      symbol: "見",
+      label: "見送り確定",
+      description: "見送りを確定した",
+      tone: "muted",
+    },
+    {
+      symbol: "予",
+      label: "予測済み",
+      description: "予測を実行済み",
+      tone: "muted",
+    },
+    {
+      symbol: "—",
+      label: "記号なし",
+      description: "予測・購入・評価のいずれもない",
+      tone: "muted",
+    },
+  ],
+};
+
+export function getRaceOperationalStatusHelpItems(
+  sessionMode: "pro" | "play",
+): RaceOperationalStatusHelpItem[] {
+  return RACE_OPERATIONAL_STATUS_HELP_BY_MODE[sessionMode];
 }
 
 export function resolveRaceOperationalStatusDisplay(

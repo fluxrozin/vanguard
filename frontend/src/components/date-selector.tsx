@@ -17,12 +17,14 @@ interface DateSelectorProps {
   date: Date;
   onDateChange: (date: Date) => void;
   availableDates: string[];
+  className?: string;
 }
 
 export function DateSelector({
   date,
   onDateChange,
   availableDates,
+  className,
 }: DateSelectorProps) {
   const [open, setOpen] = useState(false);
   const isHydrated = typeof window !== "undefined";
@@ -41,8 +43,9 @@ export function DateSelector({
         <Button
           variant="outline"
           className={cn(
-            "w-[240px] justify-start text-left font-normal",
+            "w-full justify-start text-left font-normal sm:w-[240px]",
             !date && "text-muted-foreground",
+            className,
           )}
         >
           <CalendarIcon className="mr-2 h-4 w-4" />

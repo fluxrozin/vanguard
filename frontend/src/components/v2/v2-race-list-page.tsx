@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { DateSelector } from "@/components/date-selector";
 import { V2RaceList } from "@/components/v2/v2-race-list";
+import { V2RaceOperationalStatusHelpModal } from "@/components/v2/v2-race-operational-status-help-modal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchRaceOperationalStatus, fetchRacesByDate } from "@/lib/api-client";
 import type { RaceOperationalStatusItem, RaceSummary } from "@/lib/types";
@@ -14,7 +15,10 @@ function V2RaceListPageSkeleton() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 px-4 sm:flex-row sm:items-center sm:justify-between md:px-0">
         <Skeleton className="h-10 w-64" />
-        <Skeleton className="h-10 w-full max-w-xs rounded-md" />
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <Skeleton className="h-10 min-w-0 flex-1 rounded-md sm:w-[240px] sm:flex-none" />
+          <Skeleton className="size-9 shrink-0 rounded-md" />
+        </div>
       </div>
       <div className="divide-y md:overflow-hidden md:rounded-lg md:border">
         {Array.from({ length: 6 }).map((_, i) => (
@@ -156,11 +160,15 @@ function V2RaceListPageContent({
             <p className="text-muted-foreground text-sm">{description}</p>
           )}
         </div>
-        <DateSelector
-          date={date}
-          onDateChange={setDate}
-          availableDates={availableDates}
-        />
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <DateSelector
+            date={date}
+            onDateChange={setDate}
+            availableDates={availableDates}
+            className="min-w-0 flex-1 sm:flex-none"
+          />
+          <V2RaceOperationalStatusHelpModal sessionMode={sessionMode} />
+        </div>
       </div>
 
       {loading && (
