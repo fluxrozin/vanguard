@@ -3539,6 +3539,22 @@
             "title": "Play Race Stance",
             "description": "PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal"
           },
+          "prediction_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "manual",
+                  "auto"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prediction Source",
+            "description": "予測トリガ (manual=手動 / auto=自動予測)。旧スナップショットは null"
+          },
           "entry_marks": {
             "anyOf": [
               {
@@ -4968,6 +4984,22 @@
             ],
             "title": "Play Race Stance",
             "description": "PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal"
+          },
+          "prediction_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "manual",
+                  "auto"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prediction Source",
+            "description": "予測トリガ (manual=手動 / auto=自動予測)。旧スナップショットは null"
           },
           "entry_marks": {
             "anyOf": [

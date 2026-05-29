@@ -1525,6 +1525,11 @@ export interface components {
        */
       play_race_stance?: ("normal" | "all_in") | null;
       /**
+       * Prediction Source
+       * @description 予測トリガ (manual=手動 / auto=自動予測)。旧スナップショットは null
+       */
+      prediction_source?: ("manual" | "auto") | null;
+      /**
        * Entry Marks
        * @description 出馬表「予想」列用の馬番→印種別。honmei=◎ / aite=○ / sankou=△。― の馬はキーを持たない
        */
@@ -2177,6 +2182,11 @@ export interface components {
        * @description PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal
        */
       play_race_stance?: ("normal" | "all_in") | null;
+      /**
+       * Prediction Source
+       * @description 予測トリガ (manual=手動 / auto=自動予測)。旧スナップショットは null
+       */
+      prediction_source?: ("manual" | "auto") | null;
       /**
        * Entry Marks
        * @description 出馬表「予想」列用の馬番→印種別。honmei=◎ / aite=○ / sankou=△。― の馬はキーを持たない
