@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { PlayModeStartDialog } from "@/components/v2/play-mode-start-dialog";
-import { DEV_UI_BASE_PATH } from "@/lib/dev-ui-config";
+import { buildModeSwitchHref } from "@/lib/dev-pro-path-map";
 import { returnToProHome } from "@/lib/v2-route-guards";
 import { cn } from "@/lib/utils";
 
@@ -45,6 +45,17 @@ export function V2SiteFooter({
   const router = useRouter();
   const [returnToProOpen, setReturnToProOpen] = useState(false);
   const inPlay = vessel === "play";
+
+  const openDevMode = useCallback(() => {
+    router.push(
+      buildModeSwitchHref(
+        pathname,
+        window.location.search,
+        window.location.hash,
+        "dev",
+      ),
+    );
+  }, [pathname, router]);
 
   const inactiveLinkClass = inPlay
     ? "text-neutral-900/70 hover:text-neutral-900"
@@ -89,17 +100,20 @@ export function V2SiteFooter({
             ) : (
               <>
                 {showDevLink ? (
-                  <Link
-                    href={DEV_UI_BASE_PATH}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
                     className={cn(
-                      "hidden transition-colors md:inline",
+                      "hidden h-auto px-0 py-0 font-normal hover:bg-transparent md:inline",
                       isActive(pathname, "/dev", false)
                         ? activeLinkClass
                         : inactiveLinkClass,
                     )}
+                    onClick={openDevMode}
                   >
                     開発者モード
-                  </Link>
+                  </Button>
                 ) : null}
                 <PlayModeStartDialog
                   triggerLabel="遊びモード"

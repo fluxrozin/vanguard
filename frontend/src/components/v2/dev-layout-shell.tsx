@@ -8,7 +8,7 @@ import { DevNav } from "@/components/v2/dev-nav";
 import { V2HeaderModeBadge } from "@/components/v2/v2-header-mode-badge";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { returnToProHome } from "@/lib/v2-route-guards";
+import { navigateToProEquivalent } from "@/lib/v2-route-guards";
 import { warmRaceListCache } from "@/lib/race-list-prefetch";
 import { cn } from "@/lib/utils";
 
@@ -29,8 +29,13 @@ export function DevLayoutShell({
   const isRaceDetail = isRaceDetailPath(pathname);
 
   const handleReturnToPro = useCallback(() => {
-    returnToProHome(router);
-  }, [router]);
+    navigateToProEquivalent(
+      router,
+      pathname,
+      typeof window !== "undefined" ? window.location.search : "",
+      typeof window !== "undefined" ? window.location.hash : "",
+    );
+  }, [router, pathname]);
 
   useEffect(() => {
     warmRaceListCache();
