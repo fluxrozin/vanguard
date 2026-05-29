@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import numpy as np
 import pandas as pd
@@ -203,7 +203,7 @@ class TestInferenceEngine:
         assert result.predictions is None
         assert result.failure_code == "engine_unavailable"
 
-    def test_predict_race_with_mock_model(self, tmp_path: Path) -> None:
+    def test_predict_race_with_mock_model(self, tmp_path: Path, mocker: MockerFixture) -> None:
         import joblib
         import lightgbm as lgb
 
@@ -236,14 +236,12 @@ class TestInferenceEngine:
             }
         )
 
-        with (
-            patch("vanguard.services.inference_engine._resolve_models_dir", return_value=models_dir),
-            patch(
-                "vanguard.services.inference_engine.build_single_race_features",
-                return_value=SingleRaceFeaturesBuildResult(mock_feat_df),
-            ),
-        ):
-            result = predict_race("R1")
+        mocker.patch("vanguard.services.inference_engine._resolve_models_dir", return_value=models_dir)
+        mocker.patch(
+            "vanguard.services.inference_engine.build_single_race_features",
+            return_value=SingleRaceFeaturesBuildResult(mock_feat_df),
+        )
+        result = predict_race("R1")
 
         assert result.predictions is not None
         assert len(result.predictions) == 3
@@ -251,7 +249,9 @@ class TestInferenceEngine:
             assert isinstance(hn, int)
             assert 0 <= prob <= 1
 
-    def test_predict_race_prefers_lgbm_feature_names_over_mismatched_json(self, tmp_path: Path) -> None:
+    def test_predict_race_prefers_lgbm_feature_names_over_mismatched_json(
+        self, tmp_path: Path, mocker: MockerFixture
+    ) -> None:
         """stage1_feature_columns.json が主モデルより列が多い場合でも predict_proba が成功すること."""
         import joblib
         import lightgbm as lgb
@@ -285,20 +285,18 @@ class TestInferenceEngine:
             }
         )
 
-        with (
-            patch("vanguard.services.inference_engine._resolve_models_dir", return_value=models_dir),
-            patch(
-                "vanguard.services.inference_engine.build_single_race_features",
-                return_value=SingleRaceFeaturesBuildResult(mock_feat_df),
-            ),
-        ):
-            result = predict_race("R1")
+        mocker.patch("vanguard.services.inference_engine._resolve_models_dir", return_value=models_dir)
+        mocker.patch(
+            "vanguard.services.inference_engine.build_single_race_features",
+            return_value=SingleRaceFeaturesBuildResult(mock_feat_df),
+        )
+        result = predict_race("R1")
 
         assert result.predictions is not None
         assert result.failure_code is None
         assert len(result.predictions) == 3
 
-    def test_predict_race_applies_ranking_aux_blend(self, tmp_path: Path) -> None:
+    def test_predict_race_applies_ranking_aux_blend(self, tmp_path: Path, mocker: MockerFixture) -> None:
         import joblib
         import lightgbm as lgb
 
@@ -341,27 +339,18 @@ class TestInferenceEngine:
             }
         )
 
-        with (
-            patch("vanguard.services.inference_engine._resolve_models_dir", return_value=models_dir),
-            patch(
-                "vanguard.services.inference_engine.build_single_race_features",
-                return_value=SingleRaceFeaturesBuildResult(mock_feat_df),
-            ),
-        ):
-            blended = predict_race("R1")
+        mocker.patch("vanguard.services.inference_engine._resolve_models_dir", return_value=models_dir)
+        mocker.patch(
+            "vanguard.services.inference_engine.build_single_race_features",
+            return_value=SingleRaceFeaturesBuildResult(mock_feat_df),
+        )
+        blended = predict_race("R1")
 
         invalidate_cache()
         (models_dir / "stage1_ranker.joblib").unlink()
         (models_dir / "stage1_ranking_aux.json").unlink()
 
-        with (
-            patch("vanguard.services.inference_engine._resolve_models_dir", return_value=models_dir),
-            patch(
-                "vanguard.services.inference_engine.build_single_race_features",
-                return_value=SingleRaceFeaturesBuildResult(mock_feat_df),
-            ),
-        ):
-            plain = predict_race("R1")
+        plain = predict_race("R1")
 
         assert blended.predictions is not None
         assert plain.predictions is not None
@@ -369,7 +358,9 @@ class TestInferenceEngine:
         p_probs = np.array([p for _hn, p in plain.predictions])
         assert not np.allclose(b_probs, p_probs, rtol=1e-6, atol=1e-6)
 
-    def test_predict_race_disables_ranker_when_column_names_mismatch(self, tmp_path: Path) -> None:
+    def test_predict_race_disables_ranker_when_column_names_mismatch(
+        self, tmp_path: Path, mocker: MockerFixture
+    ) -> None:
         import joblib
         import lightgbm as lgb
 
@@ -418,26 +409,19 @@ class TestInferenceEngine:
             }
         )
         mock_wrapped = SingleRaceFeaturesBuildResult(mock_feat_df)
+        mocker.patch(
+            "vanguard.services.inference_engine.build_single_race_features",
+            return_value=mock_wrapped,
+        )
+        resolve_models_dir = mocker.patch("vanguard.services.inference_engine._resolve_models_dir")
 
         invalidate_cache()
-        with (
-            patch("vanguard.services.inference_engine._resolve_models_dir", return_value=mismatch_dir),
-            patch(
-                "vanguard.services.inference_engine.build_single_race_features",
-                return_value=mock_wrapped,
-            ),
-        ):
-            mis = predict_race("R1")
+        resolve_models_dir.return_value = mismatch_dir
+        mis = predict_race("R1")
 
         invalidate_cache()
-        with (
-            patch("vanguard.services.inference_engine._resolve_models_dir", return_value=plain_dir),
-            patch(
-                "vanguard.services.inference_engine.build_single_race_features",
-                return_value=mock_wrapped,
-            ),
-        ):
-            plain = predict_race("R1")
+        resolve_models_dir.return_value = plain_dir
+        plain = predict_race("R1")
 
         assert mis.predictions is not None
         assert plain.predictions is not None
@@ -445,7 +429,7 @@ class TestInferenceEngine:
         plain_probs = np.array([p for _hn, p in plain.predictions])
         np.testing.assert_allclose(mis_probs, plain_probs, rtol=1e-6, atol=1e-6)
 
-    def test_predict_race_applies_tree_ensemble_blend(self, tmp_path: Path) -> None:
+    def test_predict_race_applies_tree_ensemble_blend(self, tmp_path: Path, mocker: MockerFixture) -> None:
         import catboost as cb
         import joblib
         import lightgbm as lgb
@@ -490,14 +474,12 @@ class TestInferenceEngine:
         x_infer = mock_feat_df[["f1", "f2", "f3"]]
         expected = 0.5 * lgb_m.predict_proba(x_infer)[:, 1] + 0.5 * cat_m.predict_proba(x_infer)[:, 1]
 
-        with (
-            patch("vanguard.services.inference_engine._resolve_models_dir", return_value=models_dir),
-            patch(
-                "vanguard.services.inference_engine.build_single_race_features",
-                return_value=SingleRaceFeaturesBuildResult(mock_feat_df),
-            ),
-        ):
-            result = predict_race("R1")
+        mocker.patch("vanguard.services.inference_engine._resolve_models_dir", return_value=models_dir)
+        mocker.patch(
+            "vanguard.services.inference_engine.build_single_race_features",
+            return_value=SingleRaceFeaturesBuildResult(mock_feat_df),
+        )
+        result = predict_race("R1")
 
         assert result.predictions is not None
         got = np.array([p for _hn, p in sorted(result.predictions, key=lambda t: t[0])])

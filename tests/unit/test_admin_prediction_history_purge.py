@@ -83,7 +83,7 @@ def test_purge_for_user_removes_pro_and_play(tmp_path: Path, monkeypatch: pytest
     (play_pred / "v3.json").write_text("{}", encoding="utf-8")
 
     with _store_lock:
-        _latest_predictions[f"{TEST_USER_ID}:202605290101"] = _minimal_latest(
+        _latest_predictions[f"{TEST_USER_ID}:pro:202605290101"] = _minimal_latest(
             race_id="202605290101",
             prediction_version="v1",
         )
@@ -97,7 +97,7 @@ def test_purge_for_user_removes_pro_and_play(tmp_path: Path, monkeypatch: pytest
     assert (play_root / session.session_id / "session.json").is_file()
     assert not (play_root / session.session_id / "predictions").exists()
     with _store_lock:
-        assert f"{TEST_USER_ID}:202605290101" not in _latest_predictions
+        assert f"{TEST_USER_ID}:pro:202605290101" not in _latest_predictions
 
 
 def test_purge_all_users_includes_legacy_pro(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

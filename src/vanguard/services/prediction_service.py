@@ -2286,8 +2286,19 @@ def _build_entry_marks_from_candidates(
     return entry_marks
 
 
-def _pro_prediction_cache_key(*, user_id: str, race_id: str) -> str:
-    return f"{user_id}:{race_id}"
+def _prediction_cache_key(
+    *,
+    user_id: str,
+    race_id: str,
+    session_mode: SessionMode = "pro",
+    play_session_id: str | None = None,
+) -> str:
+    if session_mode == "play":
+        if not play_session_id:
+            msg = "session_mode=play では play_session_id が必須である"
+            raise ValueError(msg)
+        return f"{user_id}:{session_mode}:{play_session_id}:{race_id}"
+    return f"{user_id}:{session_mode}:{race_id}"
 
 
 def start_prediction_job(
@@ -2387,7 +2398,12 @@ def start_prediction_job(
                 result=payload,
                 error=None,
             )
-            cache_key = _pro_prediction_cache_key(user_id=user_id, race_id=race_id)
+            cache_key = _prediction_cache_key(
+                user_id=user_id,
+                race_id=race_id,
+                session_mode=session_mode,
+                play_session_id=play_session_id,
+            )
             _latest_predictions[cache_key] = latest
             race_predictions = _predictions_by_race.setdefault(cache_key, {})
             race_predictions[latest.prediction_version] = latest
@@ -2493,7 +2509,12 @@ def _hydrate_prediction_in_cache(
     update_latest_if_newer: bool,
 ) -> None:
     """ディスクから読んだ予測をメモリキャッシュへ載せる."""
-    cache_key = _pro_prediction_cache_key(user_id=user_id, race_id=latest.race_id)
+    cache_key = _prediction_cache_key(
+        user_id=user_id,
+        race_id=latest.race_id,
+        session_mode=latest.session_mode,
+        play_session_id=latest.play_session_id,
+    )
     with _store_lock:
         race_predictions = _predictions_by_race.setdefault(cache_key, {})
         race_predictions[latest.prediction_version] = latest
@@ -2506,7 +2527,7 @@ def _hydrate_prediction_in_cache(
 
 def get_latest_prediction(*, user_id: str, race_id: str) -> LatestPredictionResponse | None:
     """対象レースの直近予測を返す."""
-    cache_key = _pro_prediction_cache_key(user_id=user_id, race_id=race_id)
+    cache_key = _prediction_cache_key(user_id=user_id, race_id=race_id, session_mode="pro")
     with _store_lock:
         latest = _latest_predictions.get(cache_key)
     if latest is not None:
@@ -2526,7 +2547,7 @@ def list_user_prediction_snapshots(*, user_id: str, race_id: str) -> list[Predic
 
     by_version: dict[str, PredictionSnapshotListItem] = {row.prediction_version: row for row in disk_rows}
 
-    cache_key = _pro_prediction_cache_key(user_id=user_id, race_id=race_id)
+    cache_key = _prediction_cache_key(user_id=user_id, race_id=race_id, session_mode="pro")
     with _store_lock:
         memory_by_version = dict(_predictions_by_race.get(cache_key, {}))
 
@@ -2552,7 +2573,7 @@ def get_prediction_by_version(
     prediction_version: str,
 ) -> LatestPredictionResponse | None:
     """対象レースの指定バージョン予測を返す."""
-    cache_key = _pro_prediction_cache_key(user_id=user_id, race_id=race_id)
+    cache_key = _prediction_cache_key(user_id=user_id, race_id=race_id, session_mode="pro")
     with _store_lock:
         race_predictions = _predictions_by_race.get(cache_key, {})
         prediction = race_predictions.get(prediction_version)
@@ -2576,7 +2597,7 @@ def evict_prediction_from_cache(
     prediction_version: str | None = None,
 ) -> None:
     """メモリ上の予測キャッシュから指定版またはレース全体を除去する."""
-    cache_key = _pro_prediction_cache_key(user_id=user_id, race_id=race_id)
+    cache_key = _prediction_cache_key(user_id=user_id, race_id=race_id, session_mode="pro")
     with _store_lock:
         if prediction_version is None:
             _predictions_by_race.pop(cache_key, None)

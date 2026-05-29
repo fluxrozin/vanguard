@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
-from vanguard.analysis.profitability_runner import ModelConfig
+from vanguard.analysis.profitability_runner import ModelConfig, load_config
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_layer1_pure_requires_no_odds_and_json() -> None:
@@ -24,6 +28,15 @@ def test_layer1_pure_requires_no_odds_and_json() -> None:
 
 def test_layer1_pure_off_allows_odds_without_json() -> None:
     ModelConfig(layer1_pure=False, include_odds=True, layer1_banned_features_json=None)
+
+
+def test_layer1_pure_lane_backtest_tomls_explicitly_enabled() -> None:
+    """正本 backtest TOML は layer1_pure=true を明示すること (I1 / R-011)."""
+    paths = sorted((_REPO_ROOT / "configs/backtest").glob("layer1_pure*.toml"))
+    assert paths
+    for path in paths:
+        cfg = load_config(path)
+        assert cfg.model.layer1_pure is True, path.name
 
 
 def test_db_pre_race_odds_snapshot_key_validated() -> None:

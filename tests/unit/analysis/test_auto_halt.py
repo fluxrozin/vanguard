@@ -152,3 +152,26 @@ class TestLoadAutoHaltHistoryFromMvpWeekly:
         )
         assert len(history.bet_wins) == 2
         assert history.weekly_roi == pytest.approx(1.05)
+
+    def test_excludes_play_mode_rows(self, tmp_path: Path) -> None:
+        import json
+
+        monitoring_dir = tmp_path / "mvp_weekly"
+        monitoring_dir.mkdir()
+        (monitoring_dir / "2026w10_portfolio_bets.csv").write_text(
+            "bet_amount,profit,is_hit,session_mode\n1000,-1000,0,pro\n2000,-2000,0,play\n",
+            encoding="utf-8",
+        )
+        progress_path = monitoring_dir / "progress.json"
+        progress_path.write_text(
+            json.dumps({"entries": [{"week_label": "2026w10", "roi_proxy_corrected": 0.8}]}),
+            encoding="utf-8",
+        )
+
+        history = load_auto_halt_history_from_mvp_weekly(
+            monitoring_dir=monitoring_dir,
+            progress_path=progress_path,
+            before_week_label="2026w11",
+        )
+        assert len(history.bet_wins) == 1
+        assert history.bet_wins[0] is False

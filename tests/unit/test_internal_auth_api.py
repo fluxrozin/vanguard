@@ -56,3 +56,18 @@ def test_upsert_on_login_success(mocker: MockerFixture) -> None:
     body = resp.json()
     assert body["status"] == "pending"
     assert body["email"] == "new@example.com"
+
+
+def test_upsert_on_login_rejects_invalid_secret(mocker: MockerFixture) -> None:
+    mocker.patch(
+        "vanguard.api.routes.internal_auth.settings_app_auth",
+        AppAuthSettings.model_validate({"VANGUARD_INTERNAL_AUTH_SECRET": "expected-secret"}),
+    )
+    client = TestClient(_build_app())
+    resp = client.post(
+        "/api/internal/auth/upsert-on-login",
+        json={"email": "new@example.com", "display_name": "New"},
+        headers={"X-Vanguard-Internal-Secret": "wrong-secret"},
+    )
+    assert resp.status_code == 401
+    assert resp.json()["detail"]["code"] == "AUTH_INVALID"

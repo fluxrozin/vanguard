@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -11,7 +12,11 @@ from fastapi.testclient import TestClient
 from vanguard.config import settings_api
 from vanguard.main import app
 from vanguard.models.portfolio_mutation import PortfolioMutationCommitRequest, PortfolioMutationPreviewRequest
-from vanguard.services.portfolio_mutation_service import commit_portfolio_mutation, preview_portfolio_mutation
+from vanguard.services.portfolio_mutation_service import (
+    _build_adoption_gate_relation,
+    commit_portfolio_mutation,
+    preview_portfolio_mutation,
+)
 
 
 @pytest.fixture
@@ -296,3 +301,69 @@ def test_get_portfolio_budget_reflects_runtime_override(
     assert body["max_bet_per_day_jpy"] == 180_000
     assert body["has_runtime_override"] is True
     assert body["runtime_override_path"] is not None
+
+
+def test_adoption_gate_relation_within_composite_gate(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """週次 JSON が複合 DD ゲート内のとき within_adoption_gate と headroom を返すこと."""
+    weekly_dir = tmp_path / "mvp_weekly"
+    weekly_dir.mkdir()
+    (weekly_dir / "2026w10.json").write_text(
+        json.dumps(
+            {
+                "roi_proxy_corrected": 1.05,
+                "max_drawdown": -0.25,
+                "n_bets": 200,
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr("vanguard.services.portfolio_mutation_service.MVP_WEEKLY_DIR", weekly_dir)
+
+    relation = _build_adoption_gate_relation(max_bet_delta_jpy=1000)
+
+    assert relation.within_adoption_gate is True
+    assert relation.current_max_drawdown == pytest.approx(-0.25)
+    assert relation.max_drawdown_composite_min == pytest.approx(-0.30)
+    assert relation.dd_headroom_jpy == pytest.approx(-6000.0)
+
+
+def test_adoption_gate_relation_outside_composite_gate(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """週次 JSON が複合 DD ゲート外のとき within_adoption_gate=False であること."""
+    weekly_dir = tmp_path / "mvp_weekly"
+    weekly_dir.mkdir()
+    (weekly_dir / "2026w10.json").write_text(
+        json.dumps(
+            {
+                "roi_proxy_corrected": 1.05,
+                "max_drawdown": -0.35,
+                "n_bets": 200,
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr("vanguard.services.portfolio_mutation_service.MVP_WEEKLY_DIR", weekly_dir)
+
+    relation = _build_adoption_gate_relation(max_bet_delta_jpy=0)
+
+    assert relation.within_adoption_gate is False
+    assert relation.current_max_drawdown == pytest.approx(-0.35)
+    assert relation.dd_headroom_jpy == pytest.approx(5000.0)
+
+
+def test_adoption_gate_relation_without_weekly_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """週次 JSON が無いときは動的評価をスキップすること."""
+    weekly_dir = tmp_path / "mvp_weekly"
+    weekly_dir.mkdir()
+    monkeypatch.setattr("vanguard.services.portfolio_mutation_service.MVP_WEEKLY_DIR", weekly_dir)
+
+    relation = _build_adoption_gate_relation(max_bet_delta_jpy=500)
+
+    assert relation.within_adoption_gate is None
+    assert relation.current_max_drawdown is None
+    assert relation.dd_headroom_jpy is None

@@ -392,6 +392,26 @@ Gate 1〜2（`zone_filter_enabled=False`）の間は、`doctrine_alignment.zone_
 
 Stage1/Meta 更新後および新週 P0 完了後に、§5.2.2 の **`analysis:audit-prediction-source-divergence`** を実行し、リアルタイム経路とパイプライン CSV の乖離を記録する。閾値超過時は R1〜R3 の版ずれ（Stage1 更新後 Meta 未追従等）を疑う。
 
+#### 5.0.0.3 本番 API デプロイ前チェックリスト（認証・ドキュメント）
+
+本番 compose（NAS 等）へ `docker compose up` / API 再デプロイする**前**に、`.env` で次を確認する。
+
+| 項目             | 環境変数                        | 本番要件                     | 未設定・誤設定時の挙動                                      |
+| ---------------- | ------------------------------- | ---------------------------- | ----------------------------------------------------------- |
+| 内部認証 secret  | `VANGUARD_INTERNAL_AUTH_SECRET` | **必須**（長ランダム文字列） | 全 `/api/*` が **503 `AUTH_NOT_CONFIGURED`**（fail-closed） |
+| API ドキュメント | `VANGUARD_API_DOCS_ENABLED`     | **`0`（無効）** を推奨       | `1`（既定）のとき `/docs`・`/redoc`・`/openapi.json` が公開 |
+
+確認例（デプロイ先ホスト）:
+
+```bash
+grep -E '^(VANGUARD_INTERNAL_AUTH_SECRET|VANGUARD_API_DOCS_ENABLED)=' .env
+curl -s -o /dev/null -w '%{http_code}\n' "http://127.0.0.1:${VANGUARD_UI_PORT:-8000}/health"
+# docs 無効時: /docs は 404
+curl -s -o /dev/null -w '%{http_code}\n' "http://127.0.0.1:${VANGUARD_UI_PORT:-8000}/docs"
+```
+
+`VANGUARD_AUTH_BYPASS=1` は**本番禁止**である（開発のみ）。正本は `.env.example` §内部認証。
+
 ### 5.0.1 全スタック再学習チェックリスト（R0〜R5・P4-3 / T3-1）
 
 **正本**: 本節。中長期トラックの背景・タスク ID は `docs/spec/future-work-track.md` §5 を参照する。

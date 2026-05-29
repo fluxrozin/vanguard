@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hmac
+
 from fastapi import APIRouter, Header, HTTPException, status
 
 from vanguard.api.schemas.auth import AuthErrorResponse, UpsertOnLoginRequest, UpsertOnLoginResponse
@@ -24,7 +26,7 @@ def _verify_internal_secret(header: str | None) -> None:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail={"code": "AUTH_REQUIRED", "detail": "内部 secret が必要"},
         )
-    if header.strip() != secret:
+    if not hmac.compare_digest(header.strip(), secret):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail={"code": "AUTH_INVALID", "detail": "内部 secret が不正"},

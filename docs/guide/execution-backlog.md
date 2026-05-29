@@ -227,6 +227,7 @@
 - **省略してはならないもの（最低限）**:
   - main への取り込み前の **品質ゲート**（`uv run task quality` 相当。CI が PR/push で実行する）
   - デプロイ後の **API ヘルス**（CD 内の `curl` 等。手動デプロイ時も同等を確認する）
+  - **本番 `.env` の認証・ドキュメント**（`VANGUARD_INTERNAL_AUTH_SECRET` 必須・`VANGUARD_API_DOCS_ENABLED=0` 推奨。`operations-guide.md` §5.0.0.3）
   - **`artifacts/models`（`stage1_*`・`meta_*`）・ポートフォリオ TOML・環境変数**を変えたときの整合と **`docker compose restart api`**（`operations-guide.md` §5.1）
 - **リスク**: `mvp_weekly`・補正係数・`recommended_action` が「最新週の運用正本」とずれたままになる。**実資金・対外向けの厳密運用**に切り替える前に、到達済み新週で **P0-A を埋め戻す**こと。多モデル受入（`check-weekly-operation-status`）は `operations-guide.md` §3.8 を参照。
 

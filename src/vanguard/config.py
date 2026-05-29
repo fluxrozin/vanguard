@@ -282,6 +282,11 @@ class ApiSettings(BaseSettings):
         alias="VANGUARD_DEV_UI_ENABLED",
         description="1 のとき Dev UI 向け debug フィールド付与 API ゲートを有効化する (§9.11.4)。",
     )
+    api_docs_enabled: bool = Field(
+        default=True,
+        alias="VANGUARD_API_DOCS_ENABLED",
+        description="0 のとき /docs・/redoc・/openapi.json を無効化する (本番推奨)。",
+    )
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
 

@@ -13,6 +13,7 @@ from itertools import islice
 from pathlib import Path
 from typing import cast
 
+from vanguard.analysis.doctrine_gate1_forward import compute_p20_weekly_bets
 from vanguard.services.pro_mode_stats_filter import exclude_play_from_mvp_weekly_bet_rows
 
 
@@ -1495,6 +1496,9 @@ def main() -> None:
     entries_for_recommendation = _filter_entries_up_to_target_week(
         entries_sorted=entries_sorted,
         target_week_label=args.week_label,
+    )
+    weekly_summary["p20_weekly_bets"] = compute_p20_weekly_bets(
+        [_to_int(entry.get("n_bets", 0)) for entry in entries_for_recommendation]
     )
     no_bet_recommendation = _build_no_bet_recommendation(
         entries_sorted=entries_for_recommendation,

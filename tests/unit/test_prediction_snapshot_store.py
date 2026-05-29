@@ -483,7 +483,7 @@ def test_list_user_prediction_snapshots_includes_memory_when_disk_empty(
         prediction_version="pred_memory01",
         generated_at="2026-05-10T12:00:00+09:00",
     )
-    cache_key = f"{TEST_USER_ID}:{race_id}"
+    cache_key = f"{TEST_USER_ID}:pro:{race_id}"
     prediction_service._predictions_by_race[cache_key] = {
         latest.prediction_version: latest,
     }

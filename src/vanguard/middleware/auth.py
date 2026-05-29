@@ -10,12 +10,9 @@ from starlette.responses import JSONResponse, Response
 from vanguard.app_db.users import refresh_user_status
 from vanguard.auth.context import AUTH_HEADER, DevBypassUser, UserContext
 from vanguard.auth.hmac import AuthTokenError, verify_auth_token
-from vanguard.config import settings_app_auth
+from vanguard.config import settings_api, settings_app_auth
 
 logger = structlog.get_logger()
-
-_PUBLIC_PATHS = frozenset({"/health", "/openapi.json", "/docs", "/redoc"})
-_PUBLIC_PREFIXES = ("/docs/",)
 
 
 def _json_error(status_code: int, code: str, detail: str) -> JSONResponse:
@@ -23,9 +20,13 @@ def _json_error(status_code: int, code: str, detail: str) -> JSONResponse:
 
 
 def _is_public_path(path: str) -> bool:
-    if path in _PUBLIC_PATHS:
+    if path == "/health":
         return True
-    return any(path.startswith(prefix) for prefix in _PUBLIC_PREFIXES)
+    if not settings_api.api_docs_enabled:
+        return False
+    if path in {"/openapi.json", "/docs", "/redoc"}:
+        return True
+    return path.startswith("/docs/")
 
 
 def _auth_not_configured() -> bool:

@@ -167,7 +167,13 @@ class ModelConfig(BaseModel):
     ensemble_diverse_ridge_c: float = Field(default=1.0, gt=0)
     ranking_aux_mode: RankingAuxMode = "none"
     ranking_aux_weight: float = 0.0
-    layer1_pure: bool = False
+    layer1_pure: bool = Field(
+        default=False,
+        description=(
+            "Layer1 純粋レーン (I1)。新規 backtest TOML は true と layer1_banned_features_json を明示すること。"
+            "省略時 False はレガシー互換のための既定値である。"
+        ),
+    )
     layer1_banned_features_json: str | None = None
     bundle_db_pre_race_odds_in_predictions: bool = False
     db_pre_race_odds_snapshot_key: str = "t6"

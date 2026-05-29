@@ -13,6 +13,7 @@ from typing import Literal
 import structlog
 
 from vanguard.analysis.portfolio_simulator import PortfolioParams
+from vanguard.services.pro_mode_stats_filter import exclude_play_from_mvp_weekly_bet_rows
 
 logger = structlog.get_logger()
 
@@ -207,6 +208,10 @@ def load_auto_halt_history_from_mvp_weekly(
             for row in reader:
                 if isinstance(row, dict):
                     rows.append({k: str(v) if v is not None else "" for k, v in row.items()})
+        rows = [
+            {k: str(v) if v is not None else "" for k, v in row.items()}
+            for row in exclude_play_from_mvp_weekly_bet_rows(rows)
+        ]
 
         roi_raw = entry.get("roi_proxy_corrected")
         week_roi = float(roi_raw) if isinstance(roi_raw, (int, float)) else None

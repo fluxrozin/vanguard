@@ -34,11 +34,15 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     yield
 
 
+_docs_enabled = settings_api.api_docs_enabled
 app = FastAPI(
     title="Vanguard API",
     description="競馬予測・馬券戦略立案システムの API",
     version="0.1.0",
     lifespan=lifespan,
+    docs_url="/docs" if _docs_enabled else None,
+    redoc_url="/redoc" if _docs_enabled else None,
+    openapi_url="/openapi.json" if _docs_enabled else None,
 )
 
 # 開発環境では localhost / 127.0.0.1 / WSL の転送先 IP からのアクセスを許可する。
