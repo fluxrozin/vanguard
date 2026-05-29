@@ -135,7 +135,7 @@ export function PredictionEvaluationPanel({
               </div>
               <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <span className="text-muted-foreground text-xs font-medium">
-                  合計払戻金額（的中馬券の合計）
+                  合計払戻金額
                 </span>
                 <span className="text-foreground font-numeric text-sm font-semibold tabular-nums">
                   {formatYen(evaluation.total_return_jpy)}

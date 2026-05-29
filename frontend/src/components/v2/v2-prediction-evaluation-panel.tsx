@@ -157,7 +157,7 @@ export function V2PredictionEvaluationPanel({
                     );
                   })}
                 <PatInstructionListFooter
-                  label="合計払戻金額(的中馬券)"
+                  label="合計払戻金額"
                   amountText={formatYen(evaluation.total_return_jpy)}
                 />
               </div>

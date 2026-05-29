@@ -178,7 +178,7 @@ export function PatInstructionPanel({
           />
         ))}
         <PatInstructionListFooter
-          label="合計購入金額（推奨投資の合計）"
+          label="合計購入金額"
           amountText={formatYen(totalRecommendedJpy)}
           isReference={isReference}
         />
