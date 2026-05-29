@@ -43,13 +43,13 @@ export const PRO_RACE_TACTIC_HINTS: Record<
   string
 > = {
   standard:
-    "いつもどおりの運用です。設定画面の 1 レース上限をそのまま使います。",
+    "いつもどおりの標準的な運用",
   conservative:
-    "複勝・ワイドなど当たりやすい券種中心。1 レースの予算は控えめで、買い目は少なめです。",
+    "予算と買い目を控えめに複勝・ワイドなど当たりやすい券種中心",
   diversify:
-    "複数の馬・券種に小さく分けて買います。ワイドや馬連などで、当たりの幅を広げます。",
+    "複数の馬・券種（ワイドや馬連など）に小さく分けて購入して当たりの幅を広げる",
   aggressive:
-    "単勝・馬単など高配当券種中心。配当が見込める買い目を優先します。",
+    "配当が見込める買い目を優先して単勝・馬単など高配当券種中心に購入",
 };
 
 export function isProRaceTacticKey(value: string): value is ProRaceTacticKey {
