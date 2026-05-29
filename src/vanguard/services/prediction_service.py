@@ -557,6 +557,13 @@ def invalidate_portfolio_params_cache() -> None:
     _portfolio_params_cache_key = None
 
 
+def clear_prediction_cache() -> None:
+    """メモリ上の PRO 予測キャッシュを全消去する (テスト間の状態共有を防ぐ)."""
+    with _store_lock:
+        _predictions_by_race.clear()
+        _latest_predictions.clear()
+
+
 def _portfolio_params_cache_mtime_key() -> tuple[str, int, int, int, int, str]:
     from vanguard.analysis.portfolio_toml import budget_profile_toml_path, resolve_runtime_path
 

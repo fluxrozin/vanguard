@@ -36,6 +36,14 @@ def _reset_prediction_portfolio_params_cache() -> Iterator[None]:
     prediction_service.invalidate_portfolio_params_cache()
 
 
+@pytest.fixture(autouse=True)
+def _reset_prediction_memory_cache() -> Iterator[None]:
+    """テスト間で prediction_service の PRO 予測メモリキャッシュを共有しない."""
+    prediction_service.clear_prediction_cache()
+    yield
+    prediction_service.clear_prediction_cache()
+
+
 def patch_portfolio_params(monkeypatch: pytest.MonkeyPatch, params: PortfolioParams) -> None:
     """_load_portfolio_params が TOML 再読込せず注入値を返すよう固定する."""
     monkeypatch.setattr(prediction_service, "_portfolio_params_cache", params)

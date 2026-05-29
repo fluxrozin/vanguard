@@ -484,25 +484,12 @@ def test_list_user_prediction_snapshots_includes_memory_when_disk_empty(
         generated_at="2026-05-10T12:00:00+09:00",
     )
     cache_key = f"{TEST_USER_ID}:{race_id}"
-    original_race = prediction_service._predictions_by_race.get(cache_key)
-    original_latest = prediction_service._latest_predictions.get(cache_key)
+    prediction_service._predictions_by_race[cache_key] = {
+        latest.prediction_version: latest,
+    }
+    prediction_service._latest_predictions[cache_key] = latest
 
-    try:
-        prediction_service._predictions_by_race[cache_key] = {
-            latest.prediction_version: latest,
-        }
-        prediction_service._latest_predictions[cache_key] = latest
-
-        assert list_prediction_snapshots(user_id=TEST_USER_ID, race_id=race_id) == []
-        rows = list_user_prediction_snapshots(user_id=TEST_USER_ID, race_id=race_id)
-        assert len(rows) == 1
-        assert rows[0].prediction_version == "pred_memory01"
-    finally:
-        if original_race is None:
-            prediction_service._predictions_by_race.pop(cache_key, None)
-        else:
-            prediction_service._predictions_by_race[cache_key] = original_race
-        if original_latest is None:
-            prediction_service._latest_predictions.pop(cache_key, None)
-        else:
-            prediction_service._latest_predictions[cache_key] = original_latest
+    assert list_prediction_snapshots(user_id=TEST_USER_ID, race_id=race_id) == []
+    rows = list_user_prediction_snapshots(user_id=TEST_USER_ID, race_id=race_id)
+    assert len(rows) == 1
+    assert rows[0].prediction_version == "pred_memory01"

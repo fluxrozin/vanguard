@@ -125,8 +125,21 @@ jobs:
           NAS_PROJECT_PATH: ${{ secrets.NAS_PROJECT_PATH }}
         run: |
           set -euo pipefail
-          ssh -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -p "${NAS_PORT}" \
-            "${NAS_USER}@${NAS_HOST}" "bash -s -- '${NAS_PROJECT_PATH}'" <<'EOF'
+          SSH_OPTS=(
+            -o BatchMode=yes
+            -o ConnectTimeout=15
+            -o StrictHostKeyChecking=yes
+            -o ServerAliveInterval=30
+            -o ServerAliveCountMax=120
+            -o TCPKeepAlive=yes
+          )
+
+          remote_ssh() {
+            ssh "${SSH_OPTS[@]}" -p "${NAS_PORT}" "${NAS_USER}@${NAS_HOST}" "$@"
+          }
+
+          # docker build/export は数分出力が止まるため NAS 上でバックグラウンド実行し、SSH 長時間切断を避ける
+          remote_ssh "bash -s -- '${NAS_PROJECT_PATH}'" <<'EOF'
           set -euo pipefail
           export PATH="/usr/local/bin:/usr/bin:/bin:${PATH}"
           project_path="$1"
@@ -147,15 +160,79 @@ jobs:
             exit 127
           fi
 
-          ${compose_cmd} up -d --build --wait
-          ${compose_cmd} ps
+          deploy_log="${project_path}/.deploy.log"
+          deploy_status="${project_path}/.deploy.status"
+          deploy_script="${project_path}/.deploy.run.sh"
+          rm -f "${deploy_status}"
+          : > "${deploy_log}"
+
+          cat > "${deploy_script}" <<SCRIPT
+          #!/usr/bin/env bash
+          set -euo pipefail
+          export PATH="/usr/local/bin:/usr/bin:/bin:\${PATH}"
+          cd "${project_path}"
+          if ${compose_cmd} up -d --build --wait >> "${deploy_log}" 2>&1; then
+            ${compose_cmd} ps >> "${deploy_log}" 2>&1
+            echo ok > "${deploy_status}"
+          else
+            echo fail > "${deploy_status}"
+            exit 1
+          fi
+          SCRIPT
+          chmod +x "${deploy_script}"
+          nohup "${deploy_script}" >/dev/null 2>&1 &
+          echo "Deploy started in background (log: ${deploy_log})"
+          EOF
+
+          deploy_status=""
+          max_attempts=60
+          sleep_seconds=30
+          attempt=1
+          while [ "${attempt}" -le "${max_attempts}" ]; do
+            deploy_status="$(remote_ssh "cat '${NAS_PROJECT_PATH}/.deploy.status' 2>/dev/null || true")"
+            if [ "${deploy_status}" = "ok" ]; then
+              echo "Deploy finished successfully."
+              remote_ssh "tail -n 40 '${NAS_PROJECT_PATH}/.deploy.log'" || true
+              break
+            fi
+            if [ "${deploy_status}" = "fail" ]; then
+              echo "::error::docker compose failed on NAS."
+              remote_ssh "tail -n 120 '${NAS_PROJECT_PATH}/.deploy.log'" || true
+              exit 17
+            fi
+            echo "Deploy in progress (${attempt}/${max_attempts})..."
+            remote_ssh "tail -n 8 '${NAS_PROJECT_PATH}/.deploy.log' 2>/dev/null || true"
+            sleep "${sleep_seconds}"
+            attempt=$((attempt + 1))
+          done
+
+          if [ "${deploy_status}" != "ok" ]; then
+            echo "::error::Deploy timed out after $((max_attempts * sleep_seconds)) seconds."
+            remote_ssh "tail -n 120 '${NAS_PROJECT_PATH}/.deploy.log'" || true
+            exit 18
+          fi
+
+          remote_ssh "bash -s -- '${NAS_PROJECT_PATH}'" <<'EOF'
+          set -euo pipefail
+          export PATH="/usr/local/bin:/usr/bin:/bin:${PATH}"
+          project_path="$1"
+          cd "${project_path}"
+
+          if command -v docker >/dev/null 2>&1; then
+            if docker compose version >/dev/null 2>&1; then
+              compose_cmd='docker compose'
+            else
+              compose_cmd='docker-compose'
+            fi
+          else
+            compose_cmd='docker-compose'
+          fi
 
           api_port="${VANGUARD_UI_PORT:-}"
           if [ -z "${api_port}" ] && [ -f ".env" ]; then
             api_port="$(awk -F'=' '/^VANGUARD_UI_PORT=/{print $2; exit}' .env)"
           fi
           api_port="${api_port:-8000}"
-          # 認証不要・DB 非依存の /health で API 起動完了を確認する (app-db マイグレーション直後も安定)
           health_url="http://127.0.0.1:${api_port}/health"
           max_attempts=30
           sleep_seconds=3
