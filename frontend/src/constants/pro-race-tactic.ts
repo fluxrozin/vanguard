@@ -42,10 +42,8 @@ export const PRO_RACE_TACTIC_HINTS: Record<
   ProRaceTacticUiKey | "standard",
   string
 > = {
-  standard:
-    "いつもどおりの標準的な運用",
-  conservative:
-    "予算と買い目を控えめに複勝・ワイドなど当たりやすい券種中心",
+  standard: "いつもどおりの標準的な運用",
+  conservative: "予算と買い目を控えめに複勝・ワイドなど当たりやすい券種中心",
   diversify:
     "複数の馬・券種（ワイドや馬連など）に小さく分けて購入して当たりの幅を広げる",
   aggressive:
