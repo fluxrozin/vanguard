@@ -59,7 +59,7 @@ flowchart TB
 | セッション | JWT 戦略（`AUTH_SECRET`） |
 | バックエンド | 内部署名付きヘッダ（後述） |
 
-Cloudflare Access は **Phase 5 で削除**。Tunnel は維持。
+Cloudflare Access は **Phase 5 で削除済**（2026-05-29 — [切替証跡](../../docs/analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md)）。Tunnel は維持。
 
 ### 2.2 ログインフロー（パターン B: pending 自動作成 + admin 承認）
 
@@ -788,11 +788,13 @@ export const config = {
 1. `status=disabled`
 2. 既存セッションは次 API 呼び出しで 403（JWT 再 lookup）
 
-### 10.4 CF Access 削除（Phase 5）
+### 10.4 CF Access 削除（Phase 5 — **2026-05-29 完了**）
 
-1. 全 active user で Google ログイン確認
-2. Cloudflare One → Access → Application 削除
-3. 未認証で `https://keiba-lab.com` → `/login` リダイレクトを確認
+1. 全 active user で Google ログイン確認 — **完了**
+2. Cloudflare One → Access → Application 削除 — **完了**
+3. 未認証で `https://keiba-lab.com` → `/login` リダイレクト、未認証 `/api/*` → **401** — **完了**
+
+証跡: [`multi_user_auto_predict_phase5_cutover_20260529.md`](../../docs/analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md) · 手順正本: [`operations-guide.md`](../../docs/guide/operations-guide.md) §5.9
 
 ---
 
@@ -817,6 +819,7 @@ export const config = {
 | unit | manual lock skip |
 | integration | OAuth mock + predict per-user |
 | smoke | 本番 Google login → predict → settings |
+| ops | `app:verify-app-db`（Gate 0）· `app:smoke-multi-user-cutover`（Gate 5） |
 
 ---
 

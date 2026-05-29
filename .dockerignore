@@ -17,6 +17,7 @@ tests
 scripts/*
 !scripts/smoke_multi_user_cutover.py
 !scripts/export_app_data.py
+!scripts/verify_app_db.py
 artifacts
 var
 logs

@@ -786,12 +786,14 @@ UI 正本: [`webui-guide.md`](../spec/webui-guide.md) §9.3–§9.5。API 正本
 
 #### 5.9.3 Gate 5 受入（本番 GO）
 
-- [ ] `https://keiba-lab.com` — Google ログインのみ（CF Access 画面なし）
-- [ ] 未認証 API → 401
-- [ ] active user 全員が `/pro` 到達
-- [ ] `/pro/admin` が admin のみ
+**2026-05-29 判定: 条件付き GO** — 認証・管理・予算は PASS。[証跡](../analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md) 参照。
+
+- [x] `https://keiba-lab.com` — Google ログインのみ（CF Access 画面なし）
+- [x] 未認証 API → 401
+- [x] active user 全員が `/pro` 到達
+- [x] `/pro/admin` が admin のみ（user CRUD 含む）
 - [ ] 自動予測: 稼働日に 1 レース以上 success、または t6 未到着 retry ログ確認
-- [ ] `uv run task app:export-auto-predict-runs` で run 履歴 export 可能
+- [x] `export_app_data.py --target auto-predict-runs` が CSV を出力可能（compose 内）
 
 #### 5.9.4 ロールバック（OAuth 障害時）
 
@@ -809,8 +811,49 @@ UI 正本: [`webui-guide.md`](../spec/webui-guide.md) §9.3–§9.5。API 正本
 | 操作                     | コマンド                                                              |
 | ------------------------ | --------------------------------------------------------------------- |
 | スモーク（API）          | `uv run task app:smoke-multi-user-cutover`                            |
-| auto_predict 履歴 export | `uv run task app:export-auto-predict-runs`                            |
+| app-db 基盤検証          | `uv run task app:verify-app-db`（§5.10）                              |
+| auto_predict 履歴 export | `uv run task app:export-auto-predict-runs`（ホストは `15433` URL 要） |
 | api ログ確認             | `docker compose logs --tail=200 api \| grep -E '自動予測\|t6 オッズ'` |
+
+### 5.10 app-db 基盤検証（Phase 0 Gate 0）
+
+**正本**: [`multi-user-auto-predict-plan.md`](../../work/plan/multi-user-auto-predict-plan.md) Phase 0 / Gate 0。
+
+**目的**: `vanguard_app`（compose `app-db`）の接続・マイグレーション・export・JVStable 分離を一括確認する。
+
+#### 5.10.1 起動
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d app-db api --wait
+```
+
+api 起動時に `run_app_db_migrations()` と bootstrap seed が lifespan で実行される。
+
+#### 5.10.2 検証コマンド
+
+**WSL / ホスト**（`docker-compose.dev.yml` で `127.0.0.1:15433` 公開時）:
+
+```bash
+# .env の VANGUARD_APP_DB_PASSWORD を使用
+VANGUARD_APP_DATABASE_URL="postgresql://${VANGUARD_APP_DB_USER:-vanguard_app}:${VANGUARD_APP_DB_PASSWORD}@127.0.0.1:15433/vanguard_app" \
+  uv run task app:verify-app-db
+```
+
+**NAS / compose 内**:
+
+```bash
+docker compose exec api uv run python scripts/verify_app_db.py
+```
+
+#### 5.10.3 Gate 0 受入
+
+**2026-05-29 判定: PASS** — [証跡](../analysis/evidence/multi_user_auto_predict_app_db_gate0_20260529.md)
+
+- [x] `VANGUARD_APP_DATABASE_URL` が設定されている
+- [x] Alembic head = `001_initial_schema`
+- [x] 必須テーブル 5 件存在（`users` 等）
+- [x] JVStable（`DB_*`）と host/dbname が一致しない
+- [x] `export_users` / `export_auto_predict_runs` が成功
 
 ## 6. 変更管理
 
@@ -827,6 +870,8 @@ UI 正本: [`webui-guide.md`](../spec/webui-guide.md) §9.3–§9.5。API 正本
 - `docs/guide/strategy-and-roadmap.md`
 - `docs/spec/system-design.md`
 - `docs/spec/api-and-data-contract.md`
+- `docs/spec/webui-guide.md`（認証・OAuth・Tunnel）
+- `work/plan/multi-user-auto-predict-plan.md` / `multi-user-auto-predict-design.md`（マルチユーザー関連変更時）
 - `docs/README.md`
 
 ## 7. 運用履歴・テンプレート・障害対応

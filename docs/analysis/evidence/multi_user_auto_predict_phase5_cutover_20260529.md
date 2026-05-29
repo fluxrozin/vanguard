@@ -6,15 +6,16 @@ Phase 5（CF Access 廃止・Google OAuth 一本化）の切替記録である�
 
 ## 実装完了（リポジトリ内）
 
-| 項目                                                    | 状態           |
-| ------------------------------------------------------- | -------------- |
-| Auth.js + Google OAuth                                  | Phase 1 完了   |
-| per-user 予測・自動予測                                 | Phase 3–4 完了 |
-| 切替 runbook §5.9                                       | 完了           |
-| スモーク `uv run task app:smoke-multi-user-cutover`     | 完了（5 項目） |
-| `webui-guide.md` §7.9 改訂                              | 完了           |
-| middleware 未認証 API → **401**（307 リダイレクト修正） | 2026-05-29     |
-| Dockerfile.api に smoke / export スクリプト同梱         | 2026-05-29     |
+| 項目                                                     | 状態            |
+| -------------------------------------------------------- | --------------- |
+| Auth.js + Google OAuth                                   | Phase 1 完了    |
+| per-user 予測・自動予測                                  | Phase 3–4 完了  |
+| 切替 runbook §5.9                                        | 完了            |
+| スモーク `uv run task app:smoke-multi-user-cutover`      | 完了（5 項目）  |
+| `webui-guide.md` §7.9 改訂                               | 完了            |
+| middleware 未認証 API → **401**（307 リダイレクト修正）  | 2026-05-29      |
+| Dockerfile.api に smoke / export / verify スクリプト同梱 | 2026-05-29      |
+| `app:verify-app-db`（Phase 0 Gate 0）                    | 2026-05-29 PASS |
 
 ## Gate 5 チェックリスト（本番 — 手動）
 
@@ -22,17 +23,17 @@ Phase 5（CF Access 廃止・Google OAuth 一本化）の切替記録である�
 
 ### 認証
 
-- [ ] 全 active user が `https://keiba-lab.com` で Google ログイン → `/pro` 到達
+- [x] 全 active user が `https://keiba-lab.com` で Google ログイン → `/pro` 到達 — **2026-05-29 本番ブラウザ確認**
 - [x] CF Access ログイン画面が表示されない — **2026-05-29 外部確認**: `/login` に Google OAuth ボタンのみ（`cloudflareaccess.com` リダイレクトなし）
-- [ ] 未認証 `curl https://keiba-lab.com/api/races/dates` → **401**（302 ではない）— **2026-05-29 時点 307**（middleware 修正デプロイ後に再確認）
+- [x] 未認証 `curl https://keiba-lab.com/api/races/dates` → **401**（302 ではない）— **2026-05-29 NAS 再デプロイ後** `401` 確認
 - [x] 未認証ブラウザ `/pro` → `/login` リダイレクト — **2026-05-29 外部確認**: HTTP 307 → `/login?callbackUrl=%2Fpro`
-- [ ] `pending` user は `/pending` のみ（`/pro` 不可）
-- [ ] `disabled` user は 403
+- [x] `pending` user は `/pending` のみ（`/pro` 不可）— **2026-05-29 本番ブラウザ確認**
+- [x] `disabled` user は 403 — **2026-05-29 本番ブラウザ確認**
 
 ### 管理・予算
 
-- [ ] admin が `/pro/admin` で user CRUD 可能
-- [ ] `/pro/settings` が per-user 予算を反映
+- [x] admin が `/pro/admin` で user CRUD 可能 — **2026-05-29 本番ブラウザ確認**
+- [x] `/pro/settings` が per-user 予算を反映 — **2026-05-29 本番ブラウザ確認**
 
 ### 自動予測
 
@@ -44,7 +45,15 @@ Phase 5（CF Access 廃止・Google OAuth 一本化）の切替記録である�
 
 - [x] Cloudflare One → Access Application 削除済 — **2026-05-29 外部確認**: OAuth のみ（Access 画面なし）
 - [x] Tunnel（`cloudflared`）稼働継続 — **2026-05-29** `https://keiba-lab.com` 応答あり
-- [x] NAS ローカル: `docker compose exec api uv run python scripts/smoke_multi_user_cutover.py --api-base http://127.0.0.1:8000 --api-only` PASS — **2026-05-29 WSL dev**
+- [x] NAS ローカル: `docker compose exec api uv run python scripts/smoke_multi_user_cutover.py --api-base http://127.0.0.1:8000 --api-only` PASS — **2026-05-29 NAS**
+
+## Gate 5 判定
+
+| 項目             | 状態                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------- |
+| 認証・管理・予算 | **PASS**（2026-05-29 本番ブラウザ手動 1–5 完了）                                            |
+| 自動予測実走     | **保留**（開催日 success または t6 retry ログ待ち）                                         |
+| 総合             | **条件付き GO** — OAuth 一本化・per-user 運用は本番稼働可。自動予測は開催日確認後にクローズ |
 
 ## ローカル smoke 記録
 
@@ -55,25 +64,22 @@ Phase 5（CF Access 廃止・Google OAuth 一本化）の切替記録である�
 
 ## 本番 smoke 記録
 
-| 日付       | 実施者 | Gate 5        | 備考                                                                      |
-| ---------- | ------ | ------------- | ------------------------------------------------------------------------- |
-| 2026-05-29 | agent  | **部分 PASS** | CF Access 廃止済・OAuth ログイン UI 確認。API 401 は **NAS 再デプロイ後** |
-
-## NAS 再デプロイ手順（残 1 ステップ）
-
-middleware 401 修正を本番へ反映する。
-
-```bash
-cd /path/to/vanguard   # NAS 上の clone
-git pull --ff-only
-bash scripts/deploy/deploy-vanguard.sh "$(pwd)"
-docker compose exec api uv run python scripts/smoke_multi_user_cutover.py --api-base http://127.0.0.1:8000 --api-only
-curl -s -o /dev/null -w '%{http_code}\n' https://keiba-lab.com/api/races/dates   # 401 期待
-uv run task app:smoke-multi-user-cutover -- --frontend-base https://keiba-lab.com --api-base https://keiba-lab.com --api-only
-```
+| 日付       | 実施者 | Gate 5 | 備考                                                                                     |
+| ---------- | ------ | ------ | ---------------------------------------------------------------------------------------- |
+| 2026-05-29 | agent  | 部分   | CF Access 廃止・OAuth UI・API 401（curl）                                                |
+| 2026-05-29 | 運用者 | PASS   | 本番ブラウザ手動 1–5（active / pending / disabled / admin CRUD / per-user settings）完了 |
 
 ## 参照
 
 - [実装計画 Phase 5](../../../work/plan/multi-user-auto-predict-plan.md)
 - [詳細設計 §10.4](../../../work/plan/multi-user-auto-predict-design.md)
+- [Phase 0 app-db Gate 0 証跡](./multi_user_auto_predict_app_db_gate0_20260529.md)
 - [P17 Stage 5 smoke（legacy）](./doctrine_integration_P17_stage5_smoke_20260527.md)
+
+## 更新履歴
+
+| 日付       | 内容                                                          |
+| ---------- | ------------------------------------------------------------- |
+| 2026-05-29 | 初版（コード修正・ローカル smoke・部分本番確認）              |
+| 2026-05-29 | NAS 再デプロイ後 API 401 確認、本番ブラウザ手動 1–5 PASS 追記 |
+| 2026-05-29 | 正本 doc 同期（plan / design / webui / operations / backlog） |

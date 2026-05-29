@@ -24,6 +24,7 @@ COPY alembic_app/ alembic_app/
 COPY alembic_app.ini ./
 COPY scripts/smoke_multi_user_cutover.py scripts/smoke_multi_user_cutover.py
 COPY scripts/export_app_data.py scripts/export_app_data.py
+COPY scripts/verify_app_db.py scripts/verify_app_db.py
 COPY src/ src/
 
 RUN uv sync --frozen --no-dev

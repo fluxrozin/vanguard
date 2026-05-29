@@ -383,7 +383,7 @@ uv run task analysis:run-weekly-shadow-batch -- （週範囲省略時は 2026w06
 
 ### 7.9 Cloudflare Tunnel / Google OAuth 運用注意（Phase 5 正本）
 
-Web/API 公開は **Cloudflare Tunnel**（`cloudflared`）、SSH は割当ポート公開を標準とする。**アプリ認証は Google OAuth（Auth.js）のみ**であり、Cloudflare Access は Phase 5 で廃止する（Tunnel は維持）。
+Web/API 公開は **Cloudflare Tunnel**（`cloudflared`）、SSH は割当ポート公開を標準とする。**アプリ認証は Google OAuth（Auth.js）のみ**であり、Cloudflare Access は **2026-05-29 に廃止済**（Tunnel は維持）。切替証跡: [`multi_user_auto_predict_phase5_cutover_20260529.md`](../analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md)。
 
 **本番（同一ホスト・API は `keiba-lab.com` 配下の `/api` のみ）**: Next.js が **`/api` を FastAPI（NAS 上 `localhost:8000`）へリバースプロキシ**する。ブラウザは **`https://keiba-lab.com`** オリジンのみを見る。
 

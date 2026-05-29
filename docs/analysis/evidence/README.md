@@ -57,6 +57,15 @@ M3（馬連/馬単）の同期記録は、証跡ディレクトリ外の正本�
   - 追加実装: 週次パイプライン引数 `--single-race-selector-mode`
   - 追加証跡: `mvp_weekly/<week>.json` の `single_race_opt_monitoring.selector_mode`
 
+## 横断記録（マルチユーザー + 自動予測）
+
+- **Phase 0 Gate 0**（app-db 基盤）— 2026-05-29 PASS
+  - `docs/analysis/evidence/multi_user_auto_predict_app_db_gate0_20260529.md`
+  - 正本: `docs/guide/operations-guide.md` §5.10 · `work/plan/multi-user-auto-predict-plan.md` Phase 0
+- **Phase 5 本番切替**（CF Access 廃止 · OAuth 一本化）— 2026-05-29 条件付き GO
+  - `docs/analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md`
+  - 正本: `docs/guide/operations-guide.md` §5.9 · `docs/spec/webui-guide.md` §7.9 · `work/plan/multi-user-auto-predict-design.md` §10.4
+
 ## 運用ルール
 
 1. 新規証跡は該当フェーズ配下へ追加する。

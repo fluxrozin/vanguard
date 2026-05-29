@@ -54,6 +54,7 @@
 12. 履歴参照: `docs/history/results-history.md`
 13. 詳細証跡: `docs/analysis/evidence/`
 14. 当面の作業計画: `work/plan/doctrine-integration-plan.md`（思想体系統合計画書・12 週ロードマップ。完走後は `docs/history/` にアーカイブ）
+15. マルチユーザー + 自動予測: `work/plan/multi-user-auto-predict-plan.md`（Phase 0–5。運用正本は `operations-guide.md` §5.9–§5.10 · 証跡は `docs/analysis/evidence/multi_user_auto_predict_*_20260529.md`）
 
 ## 4. 移行中ドキュメントの扱い
 
