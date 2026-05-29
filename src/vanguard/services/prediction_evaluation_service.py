@@ -8,6 +8,7 @@ from typing import Any, cast
 import numpy as np
 import structlog
 
+from vanguard.exceptions import DbConnectionError
 from vanguard.models.prediction import (
     EvaluatedTicketResult,
     EvaluationResultPlace,
@@ -269,6 +270,14 @@ def race_has_finalized_payouts(race_id: str) -> bool:
     return _PayoutIndex(payout_rows).has_any_row()
 
 
+def _safe_race_has_finalized_payouts(race_id: str) -> bool:
+    """DB 未接続時は False を返し、評価の自動永続化をスキップする."""
+    try:
+        return race_has_finalized_payouts(race_id)
+    except DbConnectionError:
+        return False
+
+
 def _try_persist_prediction_evaluation(
     *,
     prediction: LatestPredictionResponse,
@@ -287,10 +296,14 @@ def ensure_pro_prediction_evaluations(*, user_id: str, race_id: str) -> int:
     snapshots = list_prediction_snapshots(user_id=user_id, race_id=race_id)
     if not snapshots:
         return 0
-    if not race_has_finalized_payouts(race_id):
+    if not _safe_race_has_finalized_payouts(race_id):
         return 0
 
-    payout_rows = fetch_payouts_for_race(race_id)
+    try:
+        payout_rows = fetch_payouts_for_race(race_id)
+    except DbConnectionError:
+        return 0
+
     persisted = 0
     for item in snapshots:
         if (
@@ -344,7 +357,8 @@ def enrich_pro_prediction_snapshot_list(
     """予測履歴一覧の各行に購入推奨 run の評価結果を付与する."""
     if not rows:
         return rows
-    ensure_pro_prediction_evaluations(user_id=user_id, race_id=race_id)
+    if _safe_race_has_finalized_payouts(race_id):
+        ensure_pro_prediction_evaluations(user_id=user_id, race_id=race_id)
     enriched: list[PredictionSnapshotListItem] = []
     for row in rows:
         outcome: RaceEvaluationOutcome | None = None
@@ -368,7 +382,8 @@ def enrich_play_prediction_snapshot_list(
     """PLAY 予測履歴一覧の各行に購入推奨 run の評価結果を付与する."""
     if not rows:
         return rows
-    ensure_play_prediction_evaluations(session_id=session_id, race_id=race_id)
+    if _safe_race_has_finalized_payouts(race_id):
+        ensure_play_prediction_evaluations(session_id=session_id, race_id=race_id)
     enriched: list[PredictionSnapshotListItem] = []
     for row in rows:
         outcome: RaceEvaluationOutcome | None = None
@@ -388,10 +403,14 @@ def ensure_play_prediction_evaluations(*, session_id: str, race_id: str) -> int:
     snapshots = list_play_prediction_snapshots(session_id=session_id, race_id=race_id)
     if not snapshots:
         return 0
-    if not race_has_finalized_payouts(race_id):
+    if not _safe_race_has_finalized_payouts(race_id):
         return 0
 
-    payout_rows = fetch_payouts_for_race(race_id)
+    try:
+        payout_rows = fetch_payouts_for_race(race_id)
+    except DbConnectionError:
+        return 0
+
     persisted = 0
     for item in snapshots:
         if (
