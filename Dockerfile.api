@@ -27,14 +27,20 @@ COPY src/ src/
 RUN uv sync --frozen --no-dev
 
 # 非 root 実行: ./var bind mount 上のファイルをホスト uid/gid で作成する
-RUN groupadd --gid "${APP_GID}" vanguard \
-    && useradd --uid "${APP_UID}" --gid "${APP_GID}" --home-dir /app --no-create-home --shell /usr/sbin/nologin vanguard \
-    && mkdir -p \
+# NAS deploy 等で APP_GID=100 のとき、Debian 既定の users(100) と衝突するため GID 存在時は groupadd を省略する
+RUN set -eux; \
+    if ! awk -F: -v gid="${APP_GID}" '$3 == gid {found=1; exit} END {exit !found}' /etc/group; then \
+      groupadd --gid "${APP_GID}" vanguard; \
+    fi; \
+    if ! awk -F: -v uid="${APP_UID}" '$3 == uid {found=1; exit} END {exit !found}' /etc/passwd; then \
+      useradd --uid "${APP_UID}" --gid "${APP_GID}" --home-dir /app --no-create-home --shell /usr/sbin/nologin vanguard; \
+    fi; \
+    mkdir -p \
         /app/var/predictions \
         /app/var/play_mode \
         /app/var/portfolio_runtime \
-        /app/var/portfolio_mutation_previews \
-    && chown -R vanguard:vanguard /app
+        /app/var/portfolio_mutation_previews; \
+    chown -R "${APP_UID}:${APP_GID}" /app
 
 USER vanguard
 

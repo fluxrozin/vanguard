@@ -70,8 +70,7 @@ def main() -> int:
 
     result = execute_local_user_data_purge(scope=scope, dry_run=False)
     print(
-        f"削除完了: PRO {len(result.deleted_pro_prediction_dirs)} 件, "
-        f"PLAY {len(result.deleted_play_session_dirs)} 件",
+        f"削除完了: PRO {len(result.deleted_pro_prediction_dirs)} 件, PLAY {len(result.deleted_play_session_dirs)} 件",
     )
     if result.failed_paths:
         print("削除失敗 (権限不足の可能性。Docker 由来 root 所有なら sudo またはコンテナ内で再実行):")

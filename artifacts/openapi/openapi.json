@@ -947,7 +947,7 @@
           "predictions"
         ],
         "summary": "Fetch Prediction Snapshots",
-        "description": "ディスク保存済みの予測スナップショット一覧を返す (新しい順).",
+        "description": "ディスク保存済みとメモリキャッシュを統合した予測スナップショット一覧を返す (新しい順).",
         "operationId": "fetch_prediction_snapshots_api_races__race_id__prediction_snapshots_get",
         "parameters": [
           {
@@ -3268,6 +3268,18 @@
           "session_id": {
             "type": "string",
             "title": "Session Id"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id",
+            "description": "セッション所有者 (OAuth user_id)。未設定はマルチユーザー化前のレガシー"
           },
           "initial_budget_jpy": {
             "type": "integer",

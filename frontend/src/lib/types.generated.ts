@@ -452,7 +452,7 @@ export interface paths {
     };
     /**
      * Fetch Prediction Snapshots
-     * @description ディスク保存済みの予測スナップショット一覧を返す (新しい順).
+     * @description ディスク保存済みとメモリキャッシュを統合した予測スナップショット一覧を返す (新しい順).
      */
     get: operations["fetch_prediction_snapshots_api_races__race_id__prediction_snapshots_get"];
     put?: never;
@@ -1371,6 +1371,11 @@ export interface components {
     PlaySessionRecord: {
       /** Session Id */
       session_id: string;
+      /**
+       * Owner User Id
+       * @description セッション所有者 (OAuth user_id)。未設定はマルチユーザー化前のレガシー
+       */
+      owner_user_id?: string | null;
       /** Initial Budget Jpy */
       initial_budget_jpy: number;
       /** Remaining Budget Jpy */
