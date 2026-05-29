@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { V2NavWithRaceContext } from "@/components/v2/v2-nav-with-race-context";
 import { V2Nav } from "@/components/v2/v2-nav";
 import { LogoutLink } from "@/components/auth/logout-link";
@@ -12,6 +12,7 @@ import { V2SiteFooter } from "@/components/v2/v2-site-footer";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useV2SiteHeaderHeight } from "@/lib/use-v2-site-header-height";
 import { V2_PLAY_HOME_PATH } from "@/lib/v2-route-guards";
+import { warmRaceListCache } from "@/lib/race-list-prefetch";
 import {
   useV2PlaySession,
   V2PlaySessionProvider,
@@ -56,6 +57,10 @@ function V2LayoutShellInner({
   const siteHeaderRef = useRef<HTMLElement>(null);
   const isRaceDetail = isRaceDetailPath(pathname);
   useV2SiteHeaderHeight(siteHeaderRef);
+
+  useEffect(() => {
+    warmRaceListCache();
+  }, []);
 
   return (
     <TooltipProvider>

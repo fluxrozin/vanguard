@@ -6,11 +6,21 @@ import {
   fetchRacesByDate,
 } from "@/lib/api-client";
 
-/** レース一覧リンク hover 時に既定日付とレース一覧を先読みする。 */
-export function prefetchRaceListData(): void {
+let warmScheduled = false;
+
+/**
+ * レース一覧表示に必要な API を先読みする。
+ * レイアウト初回マウントとナビ hover で共有し、read cache の inflight dedupe で重複取得を抑える。
+ */
+export function warmRaceListCache(): void {
+  if (warmScheduled) {
+    return;
+  }
+  warmScheduled = true;
+
   const reference = format(new Date(), "yyyy-MM-dd");
+  void fetchRaceDates();
   void fetchDefaultRaceDate(reference).then((row) => {
     void fetchRacesByDate(row.race_date);
   });
-  void fetchRaceDates();
 }

@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Suspense, useCallback } from "react";
+import { Suspense, useCallback, useEffect } from "react";
 
 import { DevNav } from "@/components/v2/dev-nav";
 import { V2HeaderModeBadge } from "@/components/v2/v2-header-mode-badge";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { returnToProHome } from "@/lib/v2-route-guards";
+import { warmRaceListCache } from "@/lib/race-list-prefetch";
 import { cn } from "@/lib/utils";
 
 function isRaceDetailPath(pathname: string): boolean {
@@ -30,6 +31,10 @@ export function DevLayoutShell({
   const handleReturnToPro = useCallback(() => {
     returnToProHome(router);
   }, [router]);
+
+  useEffect(() => {
+    warmRaceListCache();
+  }, []);
 
   return (
     <TooltipProvider>
