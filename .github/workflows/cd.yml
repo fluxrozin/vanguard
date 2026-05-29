@@ -171,7 +171,10 @@ jobs:
           set -euo pipefail
           export PATH="/usr/local/bin:/usr/bin:/bin:\${PATH}"
           cd "${project_path}"
-          if ${compose_cmd} up -d --build --wait >> "${deploy_log}" 2>&1; then
+          # recreate 中に旧 api が 8000 を保持すると NAS で Bind failed になるため、先に api/frontend を止める
+          ${compose_cmd} stop api frontend >> "${deploy_log}" 2>&1 || true
+          ${compose_cmd} rm -f api frontend >> "${deploy_log}" 2>&1 || true
+          if ${compose_cmd} up -d --build --wait --remove-orphans >> "${deploy_log}" 2>&1; then
             ${compose_cmd} ps >> "${deploy_log}" 2>&1
             echo ok > "${deploy_status}"
           else
