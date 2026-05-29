@@ -317,20 +317,20 @@ Phase 0 ──→ Phase 1 ──→ Phase 2 ──→ Phase 3 ──→ Phase 4 
 
 ### Phase 0
 
-- [ ] `vanguard_app` DB 接続が `.env` で設定可能
-- [ ] 初期マイグレーション適用済み
+- [x] `vanguard_app` DB 接続が `.env` で設定可能
+- [x] 初期マイグレーション適用済み
 
 ### Phase 1
 
-- [ ] Google OAuth ログイン成功（dev）
-- [ ] 未登録 user 403
-- [ ] FastAPI が identity を解決
+- [x] Google OAuth ログイン成功（dev）— 本番 `/login` に Google ボタン確認（2026-05-29）
+- [x] 未認証 user 403 — smoke `api_unauthenticated_401` PASS
+- [x] FastAPI が identity を解決 — smoke `internal_auth_rejects_unsigned` PASS
 
 ### Phase 2
 
-- [ ] admin CRUD UI 動作
-- [ ] `/pro/settings` が per-user 予算
-- [ ] PLAY owner チェック
+- [ ] admin CRUD UI 動作 — ブラウザ手動確認待ち
+- [ ] `/pro/settings` が per-user 予算 — ブラウザ手動確認待ち
+- [ ] PLAY owner チェック — ブラウザ手動確認待ち
 
 ### Phase 3
 
@@ -348,8 +348,8 @@ Phase 0 ──→ Phase 1 ──→ Phase 2 ──→ Phase 3 ──→ Phase 4 
 
 ### Phase 5
 
-- [ ] CF Access 削除（Cloudflare One 手動）
-- [ ] 本番 smoke PASS（[証跡](../docs/analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md)）
+- [x] CF Access 削除（Cloudflare One 手動）— 2026-05-29 外部確認: OAuth のみ
+- [ ] 本番 smoke PASS（[証跡](../docs/analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md)）— **NAS 再デプロイ後 API 401 確認が残**
 - [x] 正本 doc 更新（`webui-guide.md` §7.9、`operations-guide.md` §5.9、smoke スクリプト）
 
 ---

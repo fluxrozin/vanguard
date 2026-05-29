@@ -769,8 +769,10 @@ UI 正本: [`webui-guide.md`](../spec/webui-guide.md) §9.3–§9.5。API 正本
 2. **NAS ローカル smoke**
 
    ```bash
-   docker compose exec api uv run task app:smoke-multi-user-cutover -- --api-base http://127.0.0.1:8000
+   docker compose exec api uv run python scripts/smoke_multi_user_cutover.py --api-base http://127.0.0.1:8000
    ```
+
+   （本番イメージに taskipy は含まれないため `python scripts/...` を正とする。）
 
 3. **全 active user でブラウザ確認** — `https://keiba-lab.com` → Google ログイン → `/pro`（CF Access 画面が出ないこと）
 

@@ -14,7 +14,9 @@ docs
 docs_old
 docs_temp
 tests
-scripts
+scripts/*
+!scripts/smoke_multi_user_cutover.py
+!scripts/export_app_data.py
 artifacts
 var
 logs

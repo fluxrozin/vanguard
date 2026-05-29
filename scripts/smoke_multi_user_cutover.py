@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -25,11 +26,36 @@ class SmokeResult:
     detail: str
 
 
-def _fetch_status(*, url: str, method: str = "GET") -> tuple[int, str]:
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """リダイレクトを追従せず、307/302 をそのまま返す."""
+
+    def redirect_request(
+        self,
+        req: urllib.request.Request,
+        fp: object,
+        code: int,
+        msg: str,
+        headers: object,
+        newurl: str,
+    ) -> urllib.request.Request | None:
+        return None
+
+
+def _fetch_status(
+    *,
+    url: str,
+    method: str = "GET",
+    body: bytes | None = None,
+    headers: dict[str, str] | None = None,
+) -> tuple[int, str]:
     """HTTP ステータスと Location ヘッダを返す."""
-    req = urllib.request.Request(url, method=method)
+    req_headers = dict(headers or {})
+    if body is not None and "Content-Type" not in req_headers:
+        req_headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=body, method=method, headers=req_headers)
+    opener = urllib.request.build_opener(_NoRedirectHandler)
     try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with opener.open(req, timeout=15) as resp:
             location = resp.headers.get("Location", "")
             return resp.status, location
     except urllib.error.HTTPError as exc:
@@ -60,14 +86,18 @@ def run_smoke(*, api_base: str, frontend_base: str | None) -> list[SmokeResult]:
         )
     )
 
+    internal_body = json.dumps(
+        {"email": "smoke@example.com", "display_name": "Smoke"},
+    ).encode()
     internal_code, _ = _fetch_status(
         url=f"{api_base}/api/internal/auth/upsert-on-login",
         method="POST",
+        body=internal_body,
     )
     results.append(
         SmokeResult(
             name="internal_auth_rejects_unsigned",
-            passed=internal_code in (401, 405),
+            passed=internal_code == 401,
             detail=f"POST /api/internal/auth/upsert-on-login (no secret) -> {internal_code}",
         )
     )
@@ -81,6 +111,15 @@ def run_smoke(*, api_base: str, frontend_base: str | None) -> list[SmokeResult]:
                 name="frontend_pro_redirects_login",
                 passed=login_redirect,
                 detail=f"GET /pro -> {pro_code} Location={location!r}",
+            )
+        )
+
+        proxy_code, _ = _fetch_status(url=f"{frontend_base}/api/races/dates")
+        results.append(
+            SmokeResult(
+                name="frontend_api_unauthenticated_401",
+                passed=proxy_code == 401,
+                detail=f"GET /api/races/dates (no auth) -> {proxy_code} (expect 401)",
             )
         )
 

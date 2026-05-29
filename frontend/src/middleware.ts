@@ -17,6 +17,13 @@ function forbidden(message: string): NextResponse {
   });
 }
 
+function unauthorizedApi(): NextResponse {
+  return NextResponse.json(
+    { detail: { code: "AUTH_REQUIRED", detail: "認証が必要" } },
+    { status: 401 },
+  );
+}
+
 async function handleDevRoute(request: NextRequest): Promise<NextResponse> {
   if (!isDevUiEnabled()) {
     return new NextResponse(null, { status: 404 });
@@ -41,9 +48,13 @@ async function handleDevRoute(request: NextRequest): Promise<NextResponse> {
 
 async function handleProtectedRoute(
   request: NextRequest,
+  options?: { apiProxy?: boolean },
 ): Promise<NextResponse> {
   const session = await auth();
   if (!session?.user) {
+    if (options?.apiProxy) {
+      return unauthorizedApi();
+    }
     return redirectToLogin(request);
   }
 
@@ -137,7 +148,10 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
   );
   const isApiProxy = path.startsWith("/api/") && !path.startsWith("/api/auth");
 
-  if (isProtectedPage || isApiProxy) {
+  if (isApiProxy) {
+    return handleProtectedRoute(request, { apiProxy: true });
+  }
+  if (isProtectedPage) {
     return handleProtectedRoute(request);
   }
 
