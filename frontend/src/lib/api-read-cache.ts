@@ -8,10 +8,14 @@ const cache = new Map<string, CacheEntry>();
 const inflight = new Map<string, Promise<unknown>>();
 const generationByKey = new Map<string, number>();
 
+const MAX_STALE_RETRIES = 2;
+
 export interface ReadCacheOptions {
   ttlMs?: number;
   /** true のときキャッシュを読まずネットワーク取得する */
   bypass?: boolean;
+  /** true のとき空配列はキャッシュしない（履歴一覧の空応答固定化を防ぐ） */
+  skipCacheWhenEmpty?: boolean;
 }
 
 const DEFAULT_TTL_MS = 30_000;
@@ -40,13 +44,35 @@ function collectMatchingKeys(keyOrPrefix: string): string[] {
   return [...keys];
 }
 
-/**
- * 短 TTL のインメモリ read cache。同一キーの inflight リクエストは dedupe する。
- */
-export function fetchWithReadCache<T>(
+function shouldSkipCacheWrite(
+  data: unknown,
+  options: ReadCacheOptions,
+): boolean {
+  return (
+    options.skipCacheWhenEmpty === true &&
+    Array.isArray(data) &&
+    data.length === 0
+  );
+}
+
+function storeCacheEntry(
+  key: string,
+  data: unknown,
+  ttlMs: number,
+  requestGeneration: number,
+): void {
+  cache.set(key, {
+    data,
+    expiresAt: Date.now() + ttlMs,
+    generation: requestGeneration,
+  });
+}
+
+async function fetchWithReadCacheInternal<T>(
   key: string,
   fetcher: () => Promise<T>,
-  options: ReadCacheOptions = {},
+  options: ReadCacheOptions,
+  staleRetryDepth = 0,
 ): Promise<T> {
   const { ttlMs = DEFAULT_TTL_MS, bypass = false } = options;
   const now = Date.now();
@@ -59,7 +85,7 @@ export function fetchWithReadCache<T>(
       hit.expiresAt > now &&
       hit.generation === requestGeneration
     ) {
-      return Promise.resolve(hit.data as T);
+      return hit.data as T;
     }
   }
 
@@ -68,27 +94,48 @@ export function fetchWithReadCache<T>(
     return pending as Promise<T>;
   }
 
-  const promise = fetcher()
-    .then((data) => {
+  const promise = (async (): Promise<T> => {
+    try {
+      const data = await fetcher();
       if (getGeneration(key) !== requestGeneration) {
         inflight.delete(key);
-        return data;
+        if (staleRetryDepth >= MAX_STALE_RETRIES) {
+          return data;
+        }
+        return fetchWithReadCacheInternal(
+          key,
+          fetcher,
+          {
+            ...options,
+            bypass: true,
+          },
+          staleRetryDepth + 1,
+        );
       }
-      cache.set(key, {
-        data,
-        expiresAt: Date.now() + ttlMs,
-        generation: requestGeneration,
-      });
+      if (!shouldSkipCacheWrite(data, options)) {
+        storeCacheEntry(key, data, ttlMs, requestGeneration);
+      }
       inflight.delete(key);
       return data;
-    })
-    .catch((error: unknown) => {
+    } catch (error: unknown) {
       inflight.delete(key);
       throw error;
-    });
+    }
+  })();
 
   inflight.set(key, promise);
   return promise;
+}
+
+/**
+ * 短 TTL のインメモリ read cache。同一キーの inflight リクエストは dedupe する。
+ */
+export function fetchWithReadCache<T>(
+  key: string,
+  fetcher: () => Promise<T>,
+  options: ReadCacheOptions = {},
+): Promise<T> {
+  return fetchWithReadCacheInternal(key, fetcher, options);
 }
 
 /** 完全一致または prefix 一致のキャッシュエントリを削除する */

@@ -25,6 +25,10 @@ import {
 } from "@/lib/preserve-scroll-position";
 import { mapPredictionResultToLatestResponse } from "@/lib/prediction-result-mapper";
 import {
+  mapLatestPredictionToSnapshotListItem,
+  mergePredictionSnapshotRows,
+} from "@/lib/prediction-snapshot-list-mapper";
+import {
   createPredictionSnapshotClient,
   type PredictionSnapshotClient,
   type PredictionVessel,
@@ -133,6 +137,7 @@ export function useV2RacePredict({
   const [predictionSnapshots, setPredictionSnapshots] = useState<
     PredictionSnapshotListItem[]
   >([]);
+  const predictionSnapshotsRef = useRef(predictionSnapshots);
   const [snapshotsReloadToken, setSnapshotsReloadToken] = useState(0);
   const [snapshotsLoadedKey, setSnapshotsLoadedKey] = useState<string | null>(
     null,
@@ -158,6 +163,10 @@ export function useV2RacePredict({
     onSnapshotsMutatedRef.current = onSnapshotsMutated;
   }, [predictRequest, onPredictSuccess, onSnapshotsMutated]);
 
+  useEffect(() => {
+    predictionSnapshotsRef.current = predictionSnapshots;
+  }, [predictionSnapshots]);
+
   const predictionQueryKey = `${snapshotScopeKey}:${predictionVersionFromUrl ?? ""}`;
   const latestSnapshotVersion =
     predictionSnapshots[0]?.prediction_version ?? null;
@@ -171,10 +180,25 @@ export function useV2RacePredict({
   const snapshotsEmpty = snapshotsSettled && predictionSnapshots.length === 0;
   const predictionCacheHit = (() => {
     if (snapshotsEmpty) {
+      if (prediction != null && prediction.race_id === raceId) {
+        return true;
+      }
       return prediction == null;
     }
     if (prediction?.race_id !== raceId) {
       return false;
+    }
+    if (
+      !predictionSnapshots.some(
+        (row) => row.prediction_version === prediction.prediction_version,
+      )
+    ) {
+      if (
+        predictionVersionFromUrl == null ||
+        prediction.prediction_version === predictionVersionFromUrl
+      ) {
+        return true;
+      }
     }
     if (predictionVersionFromUrl == null) {
       if (!snapshotsSettled) {
@@ -422,11 +446,21 @@ export function useV2RacePredict({
           const status = await fetchJobStatus(jobId);
           if (status.status === "succeeded" && status.result) {
             clearPendingJob();
+            const latest = mapPredictionResultToLatestResponse(status.result);
             replaceQueryParams({
-              pv: status.result.prediction_version,
+              pv: latest.prediction_version,
               jid: null,
             });
-            setPrediction(mapPredictionResultToLatestResponse(status.result));
+            setPrediction(latest);
+            setPredictionSnapshots((rows) =>
+              mergePredictionSnapshotRows(
+                [mapLatestPredictionToSnapshotListItem(latest)],
+                rows,
+              ),
+            );
+            setResolvedPredictionKey(
+              `${snapshotScopeKey}:${latest.prediction_version}`,
+            );
             setPredictionError(null);
             setJobNotice(null);
             reloadSnapshots();
@@ -455,7 +489,7 @@ export function useV2RacePredict({
         }
       }
     },
-    [clearPendingJob, replaceQueryParams, reloadSnapshots],
+    [clearPendingJob, replaceQueryParams, reloadSnapshots, snapshotScopeKey],
   );
 
   useEffect(() => {
@@ -502,15 +536,26 @@ export function useV2RacePredict({
       return;
     }
     let canceled = false;
+    const bypassCache = snapshotsReloadToken > 0;
     void snapshotClient
-      .fetchSnapshots(raceId)
+      .fetchSnapshots(raceId, bypassCache ? { bypass: true } : undefined)
       .then((rows) => {
         if (!canceled) {
-          setPredictionSnapshots(rows);
-          if (rows.length === 0) {
-            setPrediction((current) =>
-              shouldPreservePredictionOnSnapshotReload(current, raceId)
-                ? current
+          const merged =
+            rows.length > 0
+              ? rows
+              : mergePredictionSnapshotRows(
+                  rows,
+                  predictionSnapshotsRef.current,
+                );
+          setPredictionSnapshots(merged);
+          if (merged.length === 0) {
+            setPrediction((currentPrediction) =>
+              shouldPreservePredictionOnSnapshotReload(
+                currentPrediction,
+                raceId,
+              )
+                ? currentPrediction
                 : null,
             );
             setPredictionError(null);
@@ -583,6 +628,15 @@ export function useV2RacePredict({
           (row) => row.prediction_version === targetVersion,
         )
       ) {
+        if (
+          prediction?.prediction_version === targetVersion &&
+          prediction.race_id === raceId
+        ) {
+          if (!canceled) {
+            setResolvedPredictionKey(predictionQueryKey);
+          }
+          return;
+        }
         targetVersion = defaultSnapshotVersion;
       }
       if (targetVersion == null) {
@@ -640,6 +694,7 @@ export function useV2RacePredict({
     snapshotsSettled,
     snapshotsEmpty,
     defaultSnapshotVersion,
+    prediction,
   ]);
 
   useEffect(() => {

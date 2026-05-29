@@ -27,7 +27,13 @@ import type {
   ProAdoptedPredictionResponse,
   RaceOperationalStatusItem,
 } from "./types";
-import { fetchWithReadCache, invalidateReadCache } from "./api-read-cache";
+import {
+  fetchWithReadCache,
+  invalidateReadCache,
+  type ReadCacheOptions,
+} from "./api-read-cache";
+
+export type { ReadCacheOptions } from "./api-read-cache";
 
 const API_BASE =
   process.env.NODE_ENV === "production"
@@ -309,6 +315,7 @@ export function fetchPredictionByVersion(
 
 export function fetchPredictionSnapshots(
   raceId: string,
+  options: ReadCacheOptions = {},
 ): Promise<PredictionSnapshotListItem[]> {
   return fetchWithReadCache(
     `snapshots:pro:${raceId}`,
@@ -316,7 +323,7 @@ export function fetchPredictionSnapshots(
       fetchJson<PredictionSnapshotListItem[]>(
         `/races/${raceId}/prediction/snapshots`,
       ),
-    { ttlMs: 30_000 },
+    { ttlMs: 30_000, skipCacheWhenEmpty: true, ...options },
   );
 }
 
@@ -344,6 +351,7 @@ export function deleteAllPredictionSnapshots(
 export function fetchPlayPredictionSnapshots(
   sessionId: string,
   raceId: string,
+  options: ReadCacheOptions = {},
 ): Promise<PredictionSnapshotListItem[]> {
   return fetchWithReadCache(
     `snapshots:play:${sessionId}:${raceId}`,
@@ -351,7 +359,7 @@ export function fetchPlayPredictionSnapshots(
       fetchJson<PredictionSnapshotListItem[]>(
         `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/snapshots`,
       ),
-    { ttlMs: 30_000 },
+    { ttlMs: 30_000, skipCacheWhenEmpty: true, ...options },
   );
 }
 

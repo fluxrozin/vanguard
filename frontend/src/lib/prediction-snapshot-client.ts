@@ -9,6 +9,7 @@ import {
   fetchPlayPredictionSnapshots,
   fetchPredictionByVersion,
   fetchPredictionSnapshots,
+  type ReadCacheOptions,
 } from "@/lib/api-client";
 import type {
   LatestPredictionResponse,
@@ -19,7 +20,10 @@ import type {
 export type PredictionVessel = "pro" | "play";
 
 export interface PredictionSnapshotClient {
-  fetchSnapshots(raceId: string): Promise<PredictionSnapshotListItem[]>;
+  fetchSnapshots(
+    raceId: string,
+    options?: ReadCacheOptions,
+  ): Promise<PredictionSnapshotListItem[]>;
   fetchLatest(raceId: string): Promise<LatestPredictionResponse>;
   fetchByVersion(
     raceId: string,
@@ -42,8 +46,8 @@ export function createPredictionSnapshotClient(
     }
     const sessionId = playSessionId;
     return {
-      fetchSnapshots: (raceId) =>
-        fetchPlayPredictionSnapshots(sessionId, raceId),
+      fetchSnapshots: (raceId, options) =>
+        fetchPlayPredictionSnapshots(sessionId, raceId, options),
       fetchLatest: (raceId) => fetchLatestPlayPrediction(sessionId, raceId),
       fetchByVersion: (raceId, predictionVersion) =>
         fetchPlayPredictionByVersion(sessionId, raceId, predictionVersion),
@@ -54,7 +58,8 @@ export function createPredictionSnapshotClient(
     };
   }
   return {
-    fetchSnapshots: fetchPredictionSnapshots,
+    fetchSnapshots: (raceId, options) =>
+      fetchPredictionSnapshots(raceId, options),
     fetchLatest: fetchLatestPrediction,
     fetchByVersion: fetchPredictionByVersion,
     deleteByVersion: deletePredictionSnapshot,
