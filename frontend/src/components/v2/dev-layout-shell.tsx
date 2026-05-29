@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Suspense, useCallback, useEffect } from "react";
+import { Suspense, useCallback, useEffect, useRef } from "react";
 
 import { DevNav } from "@/components/v2/dev-nav";
 import { V2HeaderModeBadge } from "@/components/v2/v2-header-mode-badge";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { navigateToProEquivalent } from "@/lib/v2-route-guards";
 import { warmRaceListCache } from "@/lib/race-list-prefetch";
+import { useV2SiteHeaderHeight } from "@/lib/use-v2-site-header-height";
 import { cn } from "@/lib/utils";
 
 function isRaceDetailPath(pathname: string): boolean {
@@ -26,7 +27,9 @@ export function DevLayoutShell({
 }>) {
   const pathname = usePathname();
   const router = useRouter();
+  const siteHeaderRef = useRef<HTMLElement>(null);
   const isRaceDetail = isRaceDetailPath(pathname);
+  useV2SiteHeaderHeight(siteHeaderRef);
 
   const handleReturnToPro = useCallback(() => {
     navigateToProEquivalent(
@@ -45,6 +48,7 @@ export function DevLayoutShell({
     <TooltipProvider>
       <div className="bg-background flex min-h-screen min-w-0 flex-col">
         <header
+          ref={siteHeaderRef}
           className={cn(
             "sticky top-0 z-40 w-full border-b border-transparent bg-neutral-900 text-white",
             !isRaceDetail && "shadow-sm",
