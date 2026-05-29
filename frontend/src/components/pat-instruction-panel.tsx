@@ -3,9 +3,113 @@
 import { Badge } from "@/components/ui/badge";
 import { getBetTypeLabel } from "@/lib/bet-types";
 import { formatYen } from "@/lib/format-utils";
-import { buildPatInstructionLines } from "@/lib/pat-instruction-lines";
+import {
+  buildPatInstructionLines,
+  type PatInstructionLine,
+} from "@/lib/pat-instruction-lines";
 import type { LatestPredictionResponse, RaceDetail } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+/** 推奨馬券・的中馬券リストの1行（モバイル/デスクトップの表示を統一）。 */
+export function PatInstructionListRow({
+  line,
+  trailingText,
+  isReference = false,
+}: {
+  line: Pick<PatInstructionLine, "compact" | "label" | "betType">;
+  trailingText: string;
+  isReference?: boolean;
+}) {
+  return (
+    <div className="flex items-center gap-3 px-3 py-2 sm:items-baseline sm:gap-2 sm:py-1.5">
+      <Badge
+        variant="secondary"
+        className={cn(
+          "shrink-0 px-2 py-0.5 text-[11px] font-medium tracking-normal sm:hidden",
+          isReference && "text-muted-foreground/80 bg-muted/50",
+        )}
+      >
+        {getBetTypeLabel(line.betType)}
+      </Badge>
+      <span
+        className={cn(
+          "font-mono text-lg leading-none tracking-wide tabular-nums",
+          isReference
+            ? "text-muted-foreground/75 font-normal"
+            : "text-foreground font-semibold",
+        )}
+      >
+        {line.compact}
+      </span>
+      <span
+        className={cn(
+          "hidden text-xs sm:inline",
+          isReference ? "text-muted-foreground/70" : "text-muted-foreground",
+        )}
+      >
+        {line.label}
+      </span>
+      <span
+        className={cn(
+          "ml-auto text-right text-sm tabular-nums sm:hidden",
+          isReference
+            ? "text-muted-foreground/75 font-normal"
+            : "text-foreground font-semibold",
+        )}
+      >
+        {trailingText}
+      </span>
+      <span
+        className={cn(
+          "ml-auto hidden text-xs tabular-nums sm:inline",
+          isReference
+            ? "text-muted-foreground/75"
+            : "text-foreground font-semibold",
+        )}
+      >
+        {trailingText}
+      </span>
+    </div>
+  );
+}
+
+export function PatInstructionListFooter({
+  label,
+  amountText,
+  isReference = false,
+}: {
+  label: string;
+  amountText: string;
+  isReference?: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-3 py-2",
+        isReference ? "bg-muted/15" : "bg-muted/30",
+      )}
+    >
+      <span
+        className={cn(
+          "text-xs font-medium",
+          isReference ? "text-muted-foreground/70" : "text-muted-foreground",
+        )}
+      >
+        {label}
+      </span>
+      <span
+        className={cn(
+          "text-sm tabular-nums",
+          isReference
+            ? "text-muted-foreground/75 font-normal"
+            : "text-foreground font-semibold",
+        )}
+      >
+        {amountText}
+      </span>
+    </div>
+  );
+}
 
 function resolvePatSectionHeading(
   isReference: boolean,
@@ -66,86 +170,18 @@ export function PatInstructionPanel({
         )}
       >
         {lines.map((line) => (
-          <div
+          <PatInstructionListRow
             key={line.key}
-            className="flex items-center gap-3 px-3 py-2 sm:items-baseline sm:gap-2 sm:py-1.5"
-          >
-            <Badge
-              variant="secondary"
-              className={cn(
-                "shrink-0 px-2 py-0.5 text-[11px] font-medium tracking-normal sm:hidden",
-                isReference && "text-muted-foreground/80 bg-muted/50",
-              )}
-            >
-              {getBetTypeLabel(line.betType)}
-            </Badge>
-            <span
-              className={cn(
-                "font-mono text-lg leading-none tracking-wide tabular-nums",
-                isReference
-                  ? "text-muted-foreground/75 font-normal"
-                  : "text-foreground font-semibold",
-              )}
-            >
-              {line.compact}
-            </span>
-            <span
-              className={cn(
-                "hidden text-xs sm:inline",
-                isReference
-                  ? "text-muted-foreground/70"
-                  : "text-muted-foreground",
-              )}
-            >
-              {line.label}
-            </span>
-            <span
-              className={cn(
-                "ml-auto text-right text-sm tabular-nums sm:hidden",
-                isReference
-                  ? "text-muted-foreground/75 font-normal"
-                  : "text-foreground font-semibold",
-              )}
-            >
-              {line.amountText}
-            </span>
-            <span
-              className={cn(
-                "ml-auto hidden text-xs sm:inline",
-                isReference ? "text-muted-foreground/75" : undefined,
-              )}
-            >
-              {line.amountText}
-            </span>
-          </div>
+            line={line}
+            trailingText={line.amountText}
+            isReference={isReference}
+          />
         ))}
-        <div
-          className={cn(
-            "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-3 py-2",
-            isReference ? "bg-muted/15" : "bg-muted/30",
-          )}
-        >
-          <span
-            className={cn(
-              "text-xs font-medium",
-              isReference
-                ? "text-muted-foreground/70"
-                : "text-muted-foreground",
-            )}
-          >
-            合計購入金額（推奨投資の合計）
-          </span>
-          <span
-            className={cn(
-              "text-sm tabular-nums",
-              isReference
-                ? "text-muted-foreground/75 font-normal"
-                : "text-foreground font-semibold",
-            )}
-          >
-            {formatYen(totalRecommendedJpy)}
-          </span>
-        </div>
+        <PatInstructionListFooter
+          label="合計購入金額（推奨投資の合計）"
+          amountText={formatYen(totalRecommendedJpy)}
+          isReference={isReference}
+        />
       </div>
     </div>
   );

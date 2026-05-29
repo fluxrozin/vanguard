@@ -2,6 +2,7 @@ import { getBetTypeLabel } from "@/lib/bet-types";
 import {
   buildTicketKey,
   formatPatInstruction,
+  formatYen,
   PAT_HYPHEN_HORSE_SEP,
   PAT_ORDERED_HORSE_SEP,
 } from "@/lib/format-utils";
@@ -17,9 +18,10 @@ export type PatInstructionLine = {
 
 type BetType = LatestPredictionResponse["tickets"][number]["bet_type"];
 
-/** 1点のみのときは「100円」、複数点のときは「各100円」 */
+/** 1点のみのときは「1,200円」、複数点のときは「各1,200円」 */
 function formatPatAmountText(unit: number, purchaseCount: number): string {
-  return purchaseCount > 1 ? `各${unit}円` : `${unit}円`;
+  const yenLabel = formatYen(unit);
+  return purchaseCount > 1 ? `各${yenLabel}` : yenLabel;
 }
 
 const PAT_BET_TYPE_ORDER: Record<BetType, number> = {
