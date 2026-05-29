@@ -576,13 +576,17 @@ export function RaceCardTable({
 
   return (
     // モバイルは画面端まで広げ、PC で角丸 + border をつける (Stage 3b §3.3.3)。
+    // Dev 内部数値列は全幅 1 カラム内で横スクロールする。
     <div
       className={cn(
-        "w-full md:overflow-hidden md:rounded-lg md:border",
-        showDevColumns && "overflow-x-auto",
+        "w-full md:rounded-lg md:border",
+        showDevColumns ? "overflow-x-auto" : "md:overflow-hidden",
       )}
     >
-      <Table scrollable={false}>
+      <Table
+        scrollable={false}
+        className={showDevColumns ? "w-full min-w-max" : undefined}
+      >
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id} className="bg-muted/40">

@@ -177,6 +177,7 @@ function V2ProRaceDetailViewContent({
 
   return (
     <V2RaceDetailLayout
+      singleColumn={showInternalMetrics}
       raceHeader={
         <V2RaceStickyHeader
           race={race}
