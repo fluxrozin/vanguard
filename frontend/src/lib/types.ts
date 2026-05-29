@@ -40,6 +40,7 @@ export type PredictRaceRequestInput = Partial<PredictRaceRequest>;
 
 export type PredictRaceAccepted = PredictRaceAccepted202;
 export type PredictionTicket = Schemas["PredictionTicket"];
+export type EntryHorseDevMetrics = Schemas["EntryHorseDevMetrics"];
 export type PredictionStrategySummary = Schemas["PredictionStrategySummary"];
 export type PredictionResultPayload = Schemas["PredictionResultPayload"];
 export type ApiErrorDetail = Schemas["ApiErrorDetail"];

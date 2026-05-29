@@ -189,7 +189,11 @@ function V2ProRaceDetailViewContent({
         />
       }
       entryTable={
-        <RaceCardTable entries={race.entries} prediction={prediction ?? null} />
+        <RaceCardTable
+          entries={race.entries}
+          prediction={prediction ?? null}
+          showDevColumns={showInternalMetrics}
+        />
       }
       predictionPanel={
         <>

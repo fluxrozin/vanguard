@@ -26,6 +26,12 @@ import {
   vanguardPredictionMarkAriaLabel,
   type VanguardPredictionMark,
 } from "@/lib/race-prediction-marks";
+import {
+  formatDevMetricValue,
+  formatDevRankValue,
+  formatDevThresholdLabel,
+  getEntryMetricsByHorse,
+} from "@/lib/race-entry-dev-metrics";
 
 /** 表セル内の数値欠損・未確定 (U+2015 HORIZONTAL BAR。ASCII の `--` より帳票・和文 UI で一般的) */
 const CELL_NUM_MISSING = "\u2015";
@@ -80,6 +86,14 @@ type SortKey =
   | "bracket_number"
   | "horse_number"
   | "prediction_mark"
+  | "dev_eri"
+  | "dev_p_win"
+  | "dev_ev"
+  | "dev_threshold"
+  | "dev_implied"
+  | "dev_edge"
+  | "dev_p_rank"
+  | "dev_eri_rank"
   | "odds"
   | "body_weight"
   | "finish_position";
@@ -88,6 +102,8 @@ interface RaceCardTableProps {
   entries: RaceEntry[];
   /** 表示中の予測 run。指定時のみ「予想」列を出す */
   prediction?: LatestPredictionResponse | null;
+  /** Dev `/dev/pro/race/*` のみ: 内部数値列を出す */
+  showDevColumns?: boolean;
 }
 
 function predictionMarkClassName(mark: VanguardPredictionMark): string {
@@ -101,7 +117,11 @@ function predictionMarkClassName(mark: VanguardPredictionMark): string {
   }
 }
 
-export function RaceCardTable({ entries, prediction }: RaceCardTableProps) {
+export function RaceCardTable({
+  entries,
+  prediction,
+  showDevColumns = false,
+}: RaceCardTableProps) {
   const [sorting, setSorting] = useState<SortingState>([]);
 
   // 1 人気行強調 / 最低オッズ強調 (Stage 3b §5.1)
@@ -131,6 +151,10 @@ export function RaceCardTable({ entries, prediction }: RaceCardTableProps) {
         ? buildVanguardPredictionMarksByHorse(prediction)
         : new Map<number, VanguardPredictionMark>(),
     [prediction],
+  );
+  const metricsByHorse = useMemo(
+    () => (showDevColumns ? getEntryMetricsByHorse(prediction) : new Map()),
+    [prediction, showDevColumns],
   );
 
   const sortIndicator = useCallback(
@@ -247,6 +271,185 @@ export function RaceCardTable({ entries, prediction }: RaceCardTableProps) {
             } satisfies ColumnDef<RaceEntry>,
           ]
         : []),
+      ...(showDevColumns
+        ? ([
+            {
+              id: "dev_eri",
+              accessorFn: (row) =>
+                metricsByHorse.get(row.horse_number)?.win_eri ??
+                Number.NEGATIVE_INFINITY,
+              header: () => (
+                <span className="inline-block px-1 py-2 text-right font-mono text-xs leading-tight font-medium">
+                  ERI
+                  <br />
+                  {sortIndicator("dev_eri")}
+                </span>
+              ),
+              cell: ({ row }: { row: { original: RaceEntry } }) => (
+                <span className="font-mono text-xs tabular-nums">
+                  {formatDevMetricValue(
+                    metricsByHorse.get(row.original.horse_number)?.win_eri,
+                  )}
+                </span>
+              ),
+            },
+            {
+              id: "dev_p_win",
+              accessorFn: (row) =>
+                metricsByHorse.get(row.horse_number)?.win_probability ??
+                Number.NEGATIVE_INFINITY,
+              header: () => (
+                <span className="inline-block px-1 py-2 text-right font-mono text-xs leading-tight font-medium">
+                  P(勝)
+                  <br />
+                  {sortIndicator("dev_p_win")}
+                </span>
+              ),
+              cell: ({ row }: { row: { original: RaceEntry } }) => (
+                <span className="font-mono text-xs tabular-nums">
+                  {formatDevMetricValue(
+                    metricsByHorse.get(row.original.horse_number)
+                      ?.win_probability,
+                  )}
+                </span>
+              ),
+            },
+            {
+              id: "dev_ev",
+              accessorFn: (row) =>
+                metricsByHorse.get(row.horse_number)?.ev ??
+                Number.NEGATIVE_INFINITY,
+              header: () => (
+                <span className="inline-block px-1 py-2 text-right font-mono text-xs leading-tight font-medium">
+                  EV
+                  <br />
+                  {sortIndicator("dev_ev")}
+                </span>
+              ),
+              cell: ({ row }: { row: { original: RaceEntry } }) => (
+                <span className="font-mono text-xs tabular-nums">
+                  {formatDevMetricValue(
+                    metricsByHorse.get(row.original.horse_number)?.ev,
+                  )}
+                </span>
+              ),
+            },
+            {
+              id: "dev_threshold",
+              accessorFn: (row) => {
+                const meets = metricsByHorse.get(
+                  row.horse_number,
+                )?.meets_ev_threshold;
+                if (meets === true) return 2;
+                if (meets === false) return 1;
+                return 0;
+              },
+              header: () => (
+                <span className="inline-block w-full px-0 py-2 text-center font-mono text-xs leading-tight font-medium">
+                  閾値
+                </span>
+              ),
+              cell: ({ row }: { row: { original: RaceEntry } }) => {
+                const label = formatDevThresholdLabel(
+                  metricsByHorse.get(row.original.horse_number)
+                    ?.meets_ev_threshold,
+                );
+                return (
+                  <span
+                    className="font-mono text-xs tabular-nums"
+                    aria-label={label.ariaLabel}
+                  >
+                    {label.text}
+                  </span>
+                );
+              },
+            },
+            {
+              id: "dev_implied",
+              accessorFn: (row) =>
+                metricsByHorse.get(row.horse_number)?.implied_probability ??
+                Number.NEGATIVE_INFINITY,
+              header: () => (
+                <span className="inline-block px-1 py-2 text-right font-mono text-xs leading-tight font-medium">
+                  暗示
+                  <br />
+                  {sortIndicator("dev_implied")}
+                </span>
+              ),
+              cell: ({ row }: { row: { original: RaceEntry } }) => (
+                <span className="font-mono text-xs tabular-nums">
+                  {formatDevMetricValue(
+                    metricsByHorse.get(row.original.horse_number)
+                      ?.implied_probability,
+                  )}
+                </span>
+              ),
+            },
+            {
+              id: "dev_edge",
+              accessorFn: (row) =>
+                metricsByHorse.get(row.horse_number)?.model_edge ??
+                Number.NEGATIVE_INFINITY,
+              header: () => (
+                <span className="inline-block px-1 py-2 text-right font-mono text-xs leading-tight font-medium">
+                  エッジ
+                  <br />
+                  {sortIndicator("dev_edge")}
+                </span>
+              ),
+              cell: ({ row }: { row: { original: RaceEntry } }) => (
+                <span className="font-mono text-xs tabular-nums">
+                  {formatDevMetricValue(
+                    metricsByHorse.get(row.original.horse_number)?.model_edge,
+                  )}
+                </span>
+              ),
+            },
+            {
+              id: "dev_p_rank",
+              accessorFn: (row) =>
+                metricsByHorse.get(row.horse_number)?.win_probability_rank ??
+                Number.POSITIVE_INFINITY,
+              header: () => (
+                <span className="inline-block w-full px-0 py-2 text-center font-mono text-xs leading-tight font-medium">
+                  P順
+                  <br />
+                  {sortIndicator("dev_p_rank")}
+                </span>
+              ),
+              cell: ({ row }: { row: { original: RaceEntry } }) => (
+                <span className="font-mono text-xs tabular-nums">
+                  {formatDevRankValue(
+                    metricsByHorse.get(row.original.horse_number)
+                      ?.win_probability_rank,
+                  )}
+                </span>
+              ),
+              sortingFn: "basic",
+            },
+            {
+              id: "dev_eri_rank",
+              accessorFn: (row) =>
+                metricsByHorse.get(row.horse_number)?.win_eri_rank ??
+                Number.POSITIVE_INFINITY,
+              header: () => (
+                <span className="inline-block w-full px-0 py-2 text-center font-mono text-xs leading-tight font-medium">
+                  ERI順
+                  <br />
+                  {sortIndicator("dev_eri_rank")}
+                </span>
+              ),
+              cell: ({ row }: { row: { original: RaceEntry } }) => (
+                <span className="font-mono text-xs tabular-nums">
+                  {formatDevRankValue(
+                    metricsByHorse.get(row.original.horse_number)?.win_eri_rank,
+                  )}
+                </span>
+              ),
+              sortingFn: "basic",
+            },
+          ] satisfies ColumnDef<RaceEntry>[])
+        : []),
       {
         id: "odds",
         accessorFn: (row) => row.odds ?? Number.POSITIVE_INFINITY,
@@ -348,8 +551,18 @@ export function RaceCardTable({ entries, prediction }: RaceCardTableProps) {
         sortingFn: "basic",
       },
     ],
-    [sortIndicator, isMinOdds, showPredictionColumn, marksByHorse],
+    [
+      sortIndicator,
+      isMinOdds,
+      showPredictionColumn,
+      marksByHorse,
+      showDevColumns,
+      metricsByHorse,
+    ],
   );
+
+  const columnCount =
+    6 + (showPredictionColumn ? 1 : 0) + (showDevColumns ? 8 : 0);
 
   // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table の公式フック利用である
   const table = useReactTable({
@@ -363,13 +576,19 @@ export function RaceCardTable({ entries, prediction }: RaceCardTableProps) {
 
   return (
     // モバイルは画面端まで広げ、PC で角丸 + border をつける (Stage 3b §3.3.3)。
-    <div className="w-full md:overflow-hidden md:rounded-lg md:border">
+    <div
+      className={cn(
+        "w-full md:overflow-hidden md:rounded-lg md:border",
+        showDevColumns && "overflow-x-auto",
+      )}
+    >
       <Table scrollable={false}>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id} className="bg-muted/40">
               {headerGroup.headers.map((header) => {
                 const id = header.column.id as SortKey | string;
+                const isDevMetricCol = id.startsWith("dev_");
                 const alignClass =
                   id === "bracket_number"
                     ? "w-9 max-w-9 p-0 text-center md:w-10"
@@ -377,15 +596,21 @@ export function RaceCardTable({ entries, prediction }: RaceCardTableProps) {
                       ? "w-9 max-w-9 p-0 text-center md:w-10"
                       : id === "prediction_mark"
                         ? "w-9 max-w-9 p-0 text-center md:w-10"
-                        : id === "odds"
-                          ? "w-16 max-w-16 p-1 pr-0.5 text-right"
-                          : id === "body_weight"
+                        : isDevMetricCol
+                          ? id === "dev_threshold" ||
+                            id === "dev_p_rank" ||
+                            id === "dev_eri_rank"
+                            ? "w-10 max-w-10 p-0 text-center"
+                            : "w-14 max-w-14 p-1 pr-0.5 text-right"
+                          : id === "odds"
                             ? "w-16 max-w-16 p-1 pr-0.5 text-right"
-                            : id === "finish_position"
-                              ? "w-9 max-w-9 p-0 text-center md:w-10"
-                              : id === "horse_name"
-                                ? cn("p-1 text-left text-xs font-medium")
-                                : "text-xs font-medium";
+                            : id === "body_weight"
+                              ? "w-16 max-w-16 p-1 pr-0.5 text-right"
+                              : id === "finish_position"
+                                ? "w-9 max-w-9 p-0 text-center md:w-10"
+                                : id === "horse_name"
+                                  ? cn("p-1 text-left text-xs font-medium")
+                                  : "text-xs font-medium";
                 return (
                   <TableHead key={header.id} className={alignClass}>
                     {header.isPlaceholder ? null : (
@@ -394,9 +619,14 @@ export function RaceCardTable({ entries, prediction }: RaceCardTableProps) {
                         className={
                           id === "bracket_number" ||
                           id === "horse_number" ||
-                          id === "finish_position"
+                          id === "finish_position" ||
+                          id === "dev_threshold" ||
+                          id === "dev_p_rank" ||
+                          id === "dev_eri_rank"
                             ? "w-full min-w-0"
-                            : id === "odds" || id === "body_weight"
+                            : id === "odds" ||
+                                id === "body_weight" ||
+                                id.startsWith("dev_")
                               ? "w-full text-right"
                               : "w-full text-left"
                         }
@@ -437,6 +667,7 @@ export function RaceCardTable({ entries, prediction }: RaceCardTableProps) {
                       resolveBracketCellClass(bracket),
                       resolveBracketEdgeClass(bracket),
                     );
+                    const isDevMetricCol = id.startsWith("dev_");
                     const cellClass = isBracketCol
                       ? cn(
                           "h-14 w-9 max-w-9 p-0 text-center align-middle md:w-10 md:max-w-10",
@@ -454,24 +685,33 @@ export function RaceCardTable({ entries, prediction }: RaceCardTableProps) {
                               "h-14 w-9 max-w-9 p-0 text-center align-middle md:w-10 md:max-w-10",
                               dataCellBg,
                             )
-                          : id === "horse_name"
-                            ? cn("h-14 p-2 align-middle", dataCellBg)
-                            : id === "odds"
-                              ? cn(
-                                  "h-14 w-16 max-w-16 p-1 pr-0.5 text-right align-middle",
-                                  dataCellBg,
-                                )
-                              : id === "body_weight"
+                          : isDevMetricCol
+                            ? cn(
+                                id === "dev_threshold" ||
+                                  id === "dev_p_rank" ||
+                                  id === "dev_eri_rank"
+                                  ? "h-14 w-10 max-w-10 p-0 text-center align-middle"
+                                  : "h-14 w-14 max-w-14 p-1 pr-0.5 text-right align-middle",
+                                dataCellBg,
+                              )
+                            : id === "horse_name"
+                              ? cn("h-14 p-2 align-middle", dataCellBg)
+                              : id === "odds"
                                 ? cn(
                                     "h-14 w-16 max-w-16 p-1 pr-0.5 text-right align-middle",
                                     dataCellBg,
                                   )
-                                : id === "finish_position"
+                                : id === "body_weight"
                                   ? cn(
-                                      "h-14 w-9 max-w-9 p-0 text-center align-middle md:w-10 md:max-w-10",
+                                      "h-14 w-16 max-w-16 p-1 pr-0.5 text-right align-middle",
                                       dataCellBg,
                                     )
-                                  : cn("h-14 align-middle", dataCellBg);
+                                  : id === "finish_position"
+                                    ? cn(
+                                        "h-14 w-9 max-w-9 p-0 text-center align-middle md:w-10 md:max-w-10",
+                                        dataCellBg,
+                                      )
+                                    : cn("h-14 align-middle", dataCellBg);
                     const ariaLabel = isBracketCol
                       ? `枠${bracket}番`
                       : isHorseCol
@@ -495,10 +735,7 @@ export function RaceCardTable({ entries, prediction }: RaceCardTableProps) {
             })
           ) : (
             <TableRow>
-              <TableCell
-                colSpan={showPredictionColumn ? 7 : 6}
-                className="h-12 text-center"
-              >
+              <TableCell colSpan={columnCount} className="h-12 text-center">
                 出馬データがありません
               </TableCell>
             </TableRow>

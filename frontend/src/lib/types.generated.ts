@@ -1043,6 +1043,68 @@ export interface components {
       detail: string;
     };
     /**
+     * EntryHorseDevMetrics
+     * @description 出馬表 Dev 列向け: 1 頭分の予測時点メトリクス.
+     */
+    EntryHorseDevMetrics: {
+      /** Horse Number */
+      horse_number: number;
+      /**
+       * Win Probability
+       * @description レース内正規化周辺勝率 (ML / パイプライン / オッズ近似)
+       */
+      win_probability?: number | null;
+      /**
+       * Implied Probability
+       * @description 単勝オッズ暗示確率 (1/odds)
+       */
+      implied_probability?: number | null;
+      /**
+       * Model Edge
+       * @description win_probability - implied_probability
+       */
+      model_edge?: number | null;
+      /**
+       * Win Eri
+       * @description 単勝 ERI = win_probability × 調整後オッズ
+       */
+      win_eri?: number | null;
+      /**
+       * Ev
+       * @description win_eri - 1
+       */
+      ev?: number | null;
+      /**
+       * Meets Ev Threshold
+       * @description win_eri >= ev_threshold_win + 1.0
+       */
+      meets_ev_threshold?: boolean | null;
+      /**
+       * Candidate Tier
+       * @description EV 閾値前候補の区分
+       * @default none
+       * @enum {string}
+       */
+      candidate_tier: "executable" | "reference" | "none";
+      /**
+       * Win Probability Rank
+       * @description レース内 P(勝) 降順ランク
+       */
+      win_probability_rank?: number | null;
+      /**
+       * Win Eri Rank
+       * @description レース内 ERI 降順ランク
+       */
+      win_eri_rank?: number | null;
+      /**
+       * Probability Source
+       * @description win_probability の算出経路
+       * @default odds_implied
+       * @enum {string}
+       */
+      probability_source: "ml" | "pipeline" | "odds_implied";
+    };
+    /**
      * EvaluatePredictionRequest
      * @description 評価モード API のリクエスト.
      */
@@ -1326,6 +1388,13 @@ export interface components {
        * @description entry_marks の導出根拠。新規予測は pre_budget_ev_win。旧スナップショットは budget_tickets または null
        */
       mark_basis?: ("pre_budget_ev_win" | "budget_tickets") | null;
+      /**
+       * Entry Metrics By Horse
+       * @description 全出走馬の Dev 出馬表メトリクス (予測時点固定)。Operator UI では非表示
+       */
+      entry_metrics_by_horse?: {
+        [key: string]: components["schemas"]["EntryHorseDevMetrics"];
+      } | null;
       /** @description Dev UI 有効時のみ付与する内部数値 (§9.11.8 Dev-4)。通常クライアントには null */
       dev_debug?: components["schemas"]["PredictionDevDebug"] | null;
     };
@@ -1763,6 +1832,13 @@ export interface components {
       ticket_debug?: components["schemas"]["PredictionTicketDevDebug"][];
       /** Reference Ticket Debug */
       reference_ticket_debug?: components["schemas"]["PredictionTicketDevDebug"][];
+      /**
+       * Entry Metrics By Horse
+       * @description 全出走馬の Dev 出馬表メトリクス (予測時点固定)
+       */
+      entry_metrics_by_horse?: {
+        [key: string]: components["schemas"]["EntryHorseDevMetrics"];
+      };
     };
     /**
      * PredictionEvaluationResponse
@@ -1960,6 +2036,13 @@ export interface components {
        * @description entry_marks の導出根拠。新規予測は pre_budget_ev_win。旧スナップショットは budget_tickets または null
        */
       mark_basis?: ("pre_budget_ev_win" | "budget_tickets") | null;
+      /**
+       * Entry Metrics By Horse
+       * @description 全出走馬の Dev 出馬表メトリクス (予測時点固定)。Operator UI では非表示
+       */
+      entry_metrics_by_horse?: {
+        [key: string]: components["schemas"]["EntryHorseDevMetrics"];
+      } | null;
     };
     /**
      * PredictionSnapshotDeleteResponse

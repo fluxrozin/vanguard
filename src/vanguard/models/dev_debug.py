@@ -2,9 +2,34 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
+
+EntryCandidateTier = Literal["executable", "reference", "none"]
+EntryProbabilitySource = Literal["ml", "pipeline", "odds_implied"]
+
+
+class EntryHorseDevMetrics(BaseModel):
+    """出馬表 Dev 列向け: 1 頭分の予測時点メトリクス."""
+
+    horse_number: int
+    win_probability: float | None = Field(
+        default=None,
+        description="レース内正規化周辺勝率 (ML / パイプライン / オッズ近似)",
+    )
+    implied_probability: float | None = Field(default=None, description="単勝オッズ暗示確率 (1/odds)")
+    model_edge: float | None = Field(default=None, description="win_probability - implied_probability")
+    win_eri: float | None = Field(default=None, description="単勝 ERI = win_probability x 調整後オッズ")
+    ev: float | None = Field(default=None, description="win_eri - 1")
+    meets_ev_threshold: bool | None = Field(default=None, description="win_eri >= ev_threshold_win + 1.0")
+    candidate_tier: EntryCandidateTier = Field(default="none", description="EV 閾値前候補の区分")
+    win_probability_rank: int | None = Field(default=None, description="レース内 P(勝) 降順ランク")
+    win_eri_rank: int | None = Field(default=None, description="レース内 ERI 降順ランク")
+    probability_source: EntryProbabilitySource = Field(
+        default="odds_implied",
+        description="win_probability の算出経路",
+    )
 
 
 class PredictionTicketDevDebug(BaseModel):
@@ -52,6 +77,10 @@ class PredictionDevDebug(BaseModel):
     runtime_override_path: str | None = None
     ticket_debug: list[PredictionTicketDevDebug] = Field(default_factory=list)
     reference_ticket_debug: list[PredictionTicketDevDebug] = Field(default_factory=list)
+    entry_metrics_by_horse: dict[int, EntryHorseDevMetrics] = Field(
+        default_factory=dict,
+        description="全出走馬の Dev 出馬表メトリクス (予測時点固定)",
+    )
 
 
 class PortfolioBudgetDevDebug(BaseModel):

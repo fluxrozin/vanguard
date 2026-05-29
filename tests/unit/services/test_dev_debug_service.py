@@ -79,6 +79,7 @@ def test_build_prediction_dev_debug_includes_thresholds_and_tickets() -> None:
     assert debug.decision_score_threshold == pytest.approx(0.05)
     assert debug.ev_threshold_eri_by_bet_type["win"] == pytest.approx(1.02)
     assert "decision_score_below_threshold" in debug.gate_reason_tokens
+    assert debug.entry_metrics_by_horse == {}
 
 
 def test_attach_prediction_dev_debug_adds_field() -> None:

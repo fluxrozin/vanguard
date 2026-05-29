@@ -127,6 +127,7 @@ def build_prediction_dev_debug(
         runtime_override_path=runtime_override_path,
         ticket_debug=tickets,
         reference_ticket_debug=reference,
+        entry_metrics_by_horse=dict(latest.entry_metrics_by_horse or {}),
     )
 
 

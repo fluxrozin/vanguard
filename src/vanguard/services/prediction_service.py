@@ -14,7 +14,7 @@ from datetime import UTC, date, datetime, time
 from itertools import combinations
 from pathlib import Path
 from threading import Lock
-from typing import NamedTuple
+from typing import Literal, NamedTuple
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -40,6 +40,7 @@ from vanguard.analysis.single_race_optimizer import (
     scale_single_race_selected_stakes,
 )
 from vanguard.config import settings_api
+from vanguard.models.dev_debug import EntryHorseDevMetrics, EntryProbabilitySource
 from vanguard.models.portfolio_no_bet_reason import resolve_no_bet_reason_code
 from vanguard.models.prediction import (
     ALL_BET_TYPES,
@@ -2063,7 +2064,168 @@ def _payload_to_latest_response(payload: PredictionResultPayload) -> LatestPredi
         play_race_stance=payload.play_race_stance,
         entry_marks=payload.entry_marks,
         mark_basis=payload.mark_basis,
+        entry_metrics_by_horse=payload.entry_metrics_by_horse,
     )
+
+
+def _pipeline_win_probabilities_by_horse(detail: RaceDetail) -> dict[int, float] | None:
+    """パイプライン CSV からレース全出走馬の周辺勝率を返す."""
+    dataset = _load_pipeline_predictions()
+    if dataset is None:
+        return None
+
+    race_rows = dataset[dataset["race_id"] == str(detail.race_id)].copy()
+    if race_rows.empty:
+        return None
+
+    race_rows = race_rows.dropna(subset=["horse_number", "pred_proba", "odds_t30"])
+    if race_rows.empty:
+        return None
+
+    race_rows["horse_number"] = race_rows["horse_number"].astype(int)
+    race_rows["pred_proba"] = race_rows["pred_proba"].astype(float)
+    race_rows = race_rows[race_rows["odds_t30"].astype(float) > 0]
+    if race_rows.empty:
+        return None
+
+    total_pred = float(race_rows["pred_proba"].sum())
+    if total_pred <= 0:
+        return None
+
+    return {int(row.horse_number): float(row.pred_proba) / total_pred for row in race_rows.itertuples(index=False)}
+
+
+def _resolve_entry_metrics_win_probabilities(
+    detail: RaceDetail,
+    *,
+    bet_rating_win_probs: dict[int, float] | None,
+    pipeline_used: bool,
+) -> tuple[dict[int, float], EntryProbabilitySource]:
+    """出馬表 Dev メトリクス用の全頭周辺勝率と算出経路を返す."""
+    if bet_rating_win_probs:
+        return bet_rating_win_probs, "ml"
+    if pipeline_used:
+        pipeline_probs = _pipeline_win_probabilities_by_horse(detail)
+        if pipeline_probs:
+            return pipeline_probs, "pipeline"
+    return _win_probabilities_by_horse_from_race_detail(detail), "odds_implied"
+
+
+def _win_candidate_tier_by_horse(
+    *,
+    executable_candidates: list[PredictionTicket],
+    reference_candidates: list[PredictionTicket],
+) -> dict[int, Literal["executable", "reference"]]:
+    """単勝候補の executable / reference 区分を馬番キーで返す."""
+    tiers: dict[int, Literal["executable", "reference"]] = {}
+    for ticket in executable_candidates:
+        if ticket.bet_type == "win":
+            tiers[ticket.horse_number] = "executable"
+    for ticket in reference_candidates:
+        if ticket.bet_type == "win" and ticket.horse_number not in tiers:
+            tiers[ticket.horse_number] = "reference"
+    return tiers
+
+
+def _assign_entry_metric_ranks(metrics: dict[int, EntryHorseDevMetrics]) -> dict[int, EntryHorseDevMetrics]:
+    """P(勝)・ERI のレース内降順ランクを付与する."""
+    if not metrics:
+        return metrics
+
+    def rank_by(field: Literal["win_probability", "win_eri"]) -> dict[int, int]:
+        ranked: list[tuple[int, float]] = []
+        for horse_number, row in metrics.items():
+            value = row.win_probability if field == "win_probability" else row.win_eri
+            if value is not None:
+                ranked.append((horse_number, float(value)))
+        ranked.sort(key=lambda item: (-item[1], item[0]))
+        return {horse_number: index for index, (horse_number, _) in enumerate(ranked, start=1)}
+
+    p_ranks = rank_by("win_probability")
+    eri_ranks = rank_by("win_eri")
+    out: dict[int, EntryHorseDevMetrics] = {}
+    for horse_number, row in metrics.items():
+        out[horse_number] = row.model_copy(
+            update={
+                "win_probability_rank": p_ranks.get(horse_number),
+                "win_eri_rank": eri_ranks.get(horse_number),
+            }
+        )
+    return out
+
+
+def _build_entry_metrics_by_horse(
+    *,
+    detail: RaceDetail,
+    win_probabilities_by_horse: dict[int, float],
+    probability_source: EntryProbabilitySource,
+    params: PortfolioParams,
+    ev_threshold_win_eri: float,
+    executable_candidates: list[PredictionTicket],
+    reference_candidates: list[PredictionTicket],
+    runtime_odds_factor: float = 1.0,
+    runtime_slippage_rate: float | None = None,
+    runtime_minute_bucket: str = "default",
+    runtime_correction_profile: dict[str, float] | None = None,
+) -> dict[int, EntryHorseDevMetrics]:
+    """全出走馬の Dev 出馬表メトリクスを予測時点で組み立てる."""
+    effective_odds_factor = max(float(runtime_odds_factor), 0.01)
+    effective_slippage_rate = (
+        _clip(float(runtime_slippage_rate), low=0.0, high=0.99)
+        if runtime_slippage_rate is not None
+        else _clip(float(params.odds_slippage_rate), low=0.0, high=0.99)
+    )
+    correction_profile = runtime_correction_profile
+    tiers = _win_candidate_tier_by_horse(
+        executable_candidates=executable_candidates,
+        reference_candidates=reference_candidates,
+    )
+
+    def resolve_runtime_for_odds(odds_raw: float) -> tuple[float, float]:
+        if correction_profile is None:
+            return effective_odds_factor, effective_slippage_rate
+        odds_factor, slippage_rate, _band = _resolve_runtime_adjustments_for_odds(
+            minute_bucket=runtime_minute_bucket,
+            odds=odds_raw,
+            base_slippage_rate=params.odds_slippage_rate,
+            profile=correction_profile,
+        )
+        return odds_factor, slippage_rate
+
+    partial: dict[int, EntryHorseDevMetrics] = {}
+    for entry in detail.entries:
+        horse_number = int(entry.horse_number)
+        win_probability = win_probabilities_by_horse.get(horse_number)
+        implied_probability: float | None = None
+        model_edge: float | None = None
+        win_eri: float | None = None
+        ev: float | None = None
+        meets_ev_threshold: bool | None = None
+
+        odds_raw = float(entry.odds) if entry.odds is not None else None
+        if odds_raw is not None and odds_raw > 0:
+            implied_probability = round(1.0 / odds_raw, 6)
+            if win_probability is not None:
+                model_edge = round(win_probability - implied_probability, 6)
+                odds_factor, slippage_rate = resolve_runtime_for_odds(odds_raw)
+                odds_adj = odds_raw * odds_factor * (1.0 - slippage_rate)
+                win_eri = round(win_probability * odds_adj, 4)
+                ev = round(win_eri - 1.0, 4)
+                meets_ev_threshold = win_eri >= ev_threshold_win_eri
+
+        partial[horse_number] = EntryHorseDevMetrics(
+            horse_number=horse_number,
+            win_probability=round(win_probability, 6) if win_probability is not None else None,
+            implied_probability=implied_probability,
+            model_edge=model_edge,
+            win_eri=win_eri,
+            ev=ev,
+            meets_ev_threshold=meets_ev_threshold,
+            candidate_tier=tiers.get(horse_number, "none"),
+            probability_source=probability_source,
+        )
+
+    return _assign_entry_metric_ranks(partial)
 
 
 def _max_win_eri_by_horse(candidates: list[PredictionTicket]) -> dict[int, float]:
@@ -2588,6 +2750,10 @@ def _build_prediction_payload_from_resolved_candidates(
     budget_per_day: int,
     budget_override: int | None,
     max_tickets_override: dict[BetType, int] | None,
+    runtime_odds_factor: float = 1.0,
+    runtime_slippage_rate: float | None = None,
+    runtime_minute_bucket: str = "default",
+    runtime_correction_profile: dict[str, float] | None = None,
 ) -> PredictionResultPayload:
     """パイプラインまたはリアルタイムで得た候補から BET/NO_BET ペイロードを組み立てる."""
     if not show_wide_enabled:
@@ -2708,6 +2874,24 @@ def _build_prediction_payload_from_resolved_candidates(
         race_win_probs=race_wp_for_rating,
         horse_to_bracket=_horse_to_bracket_from_race_detail(detail),
     )
+    win_probs, probability_source = _resolve_entry_metrics_win_probabilities(
+        detail,
+        bet_rating_win_probs=bet_rating_win_probs,
+        pipeline_used=source_path is not None,
+    )
+    entry_metrics_by_horse = _build_entry_metrics_by_horse(
+        detail=detail,
+        win_probabilities_by_horse=win_probs,
+        probability_source=probability_source,
+        params=params,
+        ev_threshold_win_eri=ev_thresholds["win"],
+        executable_candidates=executable_candidates,
+        reference_candidates=reference_candidates,
+        runtime_odds_factor=runtime_odds_factor,
+        runtime_slippage_rate=runtime_slippage_rate,
+        runtime_minute_bucket=runtime_minute_bucket,
+        runtime_correction_profile=runtime_correction_profile,
+    )
     return PredictionResultPayload(
         race_id=detail.race_id,
         prediction_version=f"pred_{uuid.uuid4().hex[:8]}",
@@ -2736,6 +2920,7 @@ def _build_prediction_payload_from_resolved_candidates(
         single_race_applied_options=single_race_applied_options,
         entry_marks=entry_marks,
         mark_basis=mark_basis,
+        entry_metrics_by_horse=entry_metrics_by_horse,
     )
 
 
@@ -2953,6 +3138,24 @@ def _build_prediction_payload_odds_approximation_fallback(
         race_win_probs=_win_probabilities_by_horse_from_race_detail(detail),
         horse_to_bracket=_horse_to_bracket_from_race_detail(detail),
     )
+    win_probs, probability_source = _resolve_entry_metrics_win_probabilities(
+        detail,
+        bet_rating_win_probs=None,
+        pipeline_used=False,
+    )
+    entry_metrics_by_horse = _build_entry_metrics_by_horse(
+        detail=detail,
+        win_probabilities_by_horse=win_probs,
+        probability_source=probability_source,
+        params=params,
+        ev_threshold_win_eri=ev_thresholds["win"],
+        executable_candidates=executable_candidates,
+        reference_candidates=reference_candidates,
+        runtime_odds_factor=runtime_odds_factor,
+        runtime_slippage_rate=runtime_slippage_rate,
+        runtime_minute_bucket=runtime_minute_bucket,
+        runtime_correction_profile=runtime_correction_profile,
+    )
     return PredictionResultPayload(
         race_id=detail.race_id,
         prediction_version=f"pred_{uuid.uuid4().hex[:8]}",
@@ -2981,6 +3184,7 @@ def _build_prediction_payload_odds_approximation_fallback(
         single_race_applied_options=single_race_applied_options,
         entry_marks=entry_marks,
         mark_basis=mark_basis,
+        entry_metrics_by_horse=entry_metrics_by_horse,
     )
 
 
@@ -3148,6 +3352,10 @@ def _build_prediction_payload(
                 budget_per_day=budget_per_day,
                 budget_override=budget_override,
                 max_tickets_override=max_tickets_override,
+                runtime_odds_factor=runtime_odds_factor,
+                runtime_slippage_rate=runtime_slippage_rate,
+                runtime_minute_bucket=runtime_minute_bucket,
+                runtime_correction_profile=runtime_correction_profile,
             )
         )
 

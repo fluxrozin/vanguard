@@ -2547,6 +2547,138 @@
         "title": "AuthErrorResponse",
         "description": "認証エラー."
       },
+      "EntryHorseDevMetrics": {
+        "properties": {
+          "horse_number": {
+            "type": "integer",
+            "title": "Horse Number"
+          },
+          "win_probability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Win Probability",
+            "description": "レース内正規化周辺勝率 (ML / パイプライン / オッズ近似)"
+          },
+          "implied_probability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Implied Probability",
+            "description": "単勝オッズ暗示確率 (1/odds)"
+          },
+          "model_edge": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Edge",
+            "description": "win_probability - implied_probability"
+          },
+          "win_eri": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Win Eri",
+            "description": "単勝 ERI = win_probability × 調整後オッズ"
+          },
+          "ev": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ev",
+            "description": "win_eri - 1"
+          },
+          "meets_ev_threshold": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meets Ev Threshold",
+            "description": "win_eri >= ev_threshold_win + 1.0"
+          },
+          "candidate_tier": {
+            "type": "string",
+            "enum": [
+              "executable",
+              "reference",
+              "none"
+            ],
+            "title": "Candidate Tier",
+            "description": "EV 閾値前候補の区分",
+            "default": "none"
+          },
+          "win_probability_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Win Probability Rank",
+            "description": "レース内 P(勝) 降順ランク"
+          },
+          "win_eri_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Win Eri Rank",
+            "description": "レース内 ERI 降順ランク"
+          },
+          "probability_source": {
+            "type": "string",
+            "enum": [
+              "ml",
+              "pipeline",
+              "odds_implied"
+            ],
+            "title": "Probability Source",
+            "description": "win_probability の算出経路",
+            "default": "odds_implied"
+          }
+        },
+        "type": "object",
+        "required": [
+          "horse_number"
+        ],
+        "title": "EntryHorseDevMetrics",
+        "description": "出馬表 Dev 列向け: 1 頭分の予測時点メトリクス."
+      },
       "EvaluatePredictionRequest": {
         "properties": {
           "prediction_version": {
@@ -3208,6 +3340,21 @@
             ],
             "title": "Mark Basis",
             "description": "entry_marks の導出根拠。新規予測は pre_budget_ev_win。旧スナップショットは budget_tickets または null"
+          },
+          "entry_metrics_by_horse": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/EntryHorseDevMetrics"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Metrics By Horse",
+            "description": "全出走馬の Dev 出馬表メトリクス (予測時点固定)。Operator UI では非表示"
           },
           "dev_debug": {
             "anyOf": [
@@ -4104,6 +4251,14 @@
             },
             "type": "array",
             "title": "Reference Ticket Debug"
+          },
+          "entry_metrics_by_horse": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/EntryHorseDevMetrics"
+            },
+            "type": "object",
+            "title": "Entry Metrics By Horse",
+            "description": "全出走馬の Dev 出馬表メトリクス (予測時点固定)"
           }
         },
         "type": "object",
@@ -4600,6 +4755,21 @@
             ],
             "title": "Mark Basis",
             "description": "entry_marks の導出根拠。新規予測は pre_budget_ev_win。旧スナップショットは budget_tickets または null"
+          },
+          "entry_metrics_by_horse": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/EntryHorseDevMetrics"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Metrics By Horse",
+            "description": "全出走馬の Dev 出馬表メトリクス (予測時点固定)。Operator UI では非表示"
           }
         },
         "type": "object",
