@@ -788,6 +788,11 @@ export function useV2RacePredict({
       return;
     }
 
+    // 結果未確定時は評価スナップショットが存在しないため API を呼ばない（404 のコンソールノイズ回避）
+    if (!race?.result_confirmed) {
+      return;
+    }
+
     let canceled = false;
 
     const fetchEvaluation =
@@ -915,9 +920,16 @@ export function useV2RacePredict({
     adoptPredictionError,
     defaultSnapshotVersion,
     replaceQueryParams,
-    predictionEvaluation: evaluationVersionMatch ? predictionEvaluation : null,
-    predictionEvaluationLoading,
-    predictionEvaluationError,
+    predictionEvaluation:
+      race?.result_confirmed && evaluationVersionMatch
+        ? predictionEvaluation
+        : null,
+    predictionEvaluationLoading: race?.result_confirmed
+      ? predictionEvaluationLoading
+      : false,
+    predictionEvaluationError: race?.result_confirmed
+      ? predictionEvaluationError
+      : null,
   };
 }
 

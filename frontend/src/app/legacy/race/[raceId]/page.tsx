@@ -720,6 +720,12 @@ export default function RaceDetailPage() {
       };
     }
 
+    if (!race?.result_confirmed) {
+      return () => {
+        canceled = true;
+      };
+    }
+
     void fetchStoredPredictionEvaluation(raceId, prediction.prediction_version)
       .then((stored) => {
         if (!canceled) {
@@ -1065,13 +1071,18 @@ export default function RaceDetailPage() {
           prediction={prediction}
           race={race}
           predictionEvaluation={
+            race.result_confirmed &&
             predictionEvaluation?.prediction_version ===
-            prediction.prediction_version
+              prediction.prediction_version
               ? predictionEvaluation
               : null
           }
-          predictionEvaluationLoading={predictionEvaluationLoading}
-          predictionEvaluationError={predictionEvaluationError}
+          predictionEvaluationLoading={
+            race.result_confirmed && predictionEvaluationLoading
+          }
+          predictionEvaluationError={
+            race.result_confirmed ? predictionEvaluationError : null
+          }
         />
       )}
 
