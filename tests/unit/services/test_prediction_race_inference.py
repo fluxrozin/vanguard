@@ -209,9 +209,10 @@ def test_apply_execution_for_user_recomputes_tactic_budget_per_user(mocker: Mock
 
 
 def test_ensure_race_inference_cache_db_hit(mocker: MockerFixture) -> None:
-    """DB にキャッシュがある場合 build をスキップすること."""
+    """DB にキャッシュがある場合 build をスキップし run 時点の分数を再計算すること."""
     detail = _minimal_race_detail()
     cached = _sample_cache(detail=detail)
+    cached = cached.model_copy(update={"computed_minutes_before": 60, "applied_minutes_before": 60})
     build_mock = mocker.patch(
         "vanguard.services.prediction_race_inference.build_race_inference_cache",
         return_value=cached,
@@ -220,16 +221,74 @@ def test_ensure_race_inference_cache_db_hit(mocker: MockerFixture) -> None:
         "vanguard.services.prediction_race_inference.get_race_inference_cache",
         return_value=cached,
     )
+    rehydrated = cached.model_copy(
+        update={
+            "computed_minutes_before": 45,
+            "applied_minutes_before": 45,
+            "data_version": "dv2",
+            "snapshot_at": "2026-05-29T01:00:00Z",
+        }
+    )
+    rehydrate_mock = mocker.patch(
+        "vanguard.services.prediction_race_inference._rehydrate_inference_cache_for_run",
+        return_value=rehydrated,
+    )
 
     result = ensure_race_inference_cache(
         detail=detail,
-        data_version="dv1",
-        snapshot_at="2026-05-29T00:00:00Z",
+        data_version="dv2",
+        snapshot_at="2026-05-29T01:00:00Z",
         allow_fallback=True,
     )
 
-    assert result is cached
+    assert result.computed_minutes_before == 45
+    assert result.data_version == "dv2"
     build_mock.assert_not_called()
+    rehydrate_mock.assert_called_once_with(
+        cached,
+        detail=detail,
+        data_version="dv2",
+        snapshot_at="2026-05-29T01:00:00Z",
+    )
+
+
+def test_rehydrate_inference_cache_for_run_updates_runtime_fields(mocker: MockerFixture) -> None:
+    """キャッシュ hit 時の再計算で発走前分数と run メタが今回値に更新されること."""
+    from vanguard.services.prediction_race_inference import _rehydrate_inference_cache_for_run
+
+    detail = _minimal_race_detail()
+    cached = _sample_cache(detail=detail)
+    updated_detail = detail.model_copy(update={"race_name": "更新後"})
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._apply_runtime_snapshot_odds",
+        return_value=(updated_detail, 42, 40),
+    )
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps.capture_entry_snapshot",
+        return_value=[detail.entries[0]],
+    )
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._runtime_minute_correction_profile",
+        return_value="balanced",
+    )
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._resolve_runtime_adjustments",
+        return_value=(1.0, 0.01, "t30"),
+    )
+
+    result = _rehydrate_inference_cache_for_run(
+        cached,
+        detail=detail,
+        data_version="dv_new",
+        snapshot_at="2026-05-29T02:00:00Z",
+    )
+
+    assert result.computed_minutes_before == 42
+    assert result.applied_minutes_before == 40
+    assert result.data_version == "dv_new"
+    assert result.snapshot_at == "2026-05-29T02:00:00Z"
+    assert result.detail.race_name == "更新後"
+    assert result.runtime_minute_bucket == "t30"
 
 
 def test_ensure_race_inference_cache_build_on_miss(mocker: MockerFixture) -> None:

@@ -117,6 +117,37 @@ def build_race_inference_cache(
     )
 
 
+def _rehydrate_inference_cache_for_run(
+    cache: RaceInferenceCache,
+    *,
+    detail: RaceDetail,
+    data_version: str,
+    snapshot_at: str,
+) -> RaceInferenceCache:
+    """ML 候補は再利用し、発走前分数・オッズ・run メタは今回の予測実行時点で更新する."""
+    updated_detail, computed_minutes_before, applied_minutes_before = ps._apply_runtime_snapshot_odds(detail)
+    runtime_correction_profile = ps._runtime_minute_correction_profile()
+    runtime_odds_factor, runtime_slippage_rate, runtime_minute_bucket = ps._resolve_runtime_adjustments(
+        applied_minutes_before=applied_minutes_before,
+        base_slippage_rate=cache.base_params.odds_slippage_rate,
+        profile=runtime_correction_profile,
+    )
+    return cache.model_copy(
+        update={
+            "detail": updated_detail,
+            "entry_snapshot": ps.capture_entry_snapshot(updated_detail),
+            "computed_minutes_before": computed_minutes_before,
+            "applied_minutes_before": applied_minutes_before,
+            "data_version": data_version,
+            "snapshot_at": snapshot_at,
+            "runtime_odds_factor": runtime_odds_factor,
+            "runtime_slippage_rate": runtime_slippage_rate,
+            "runtime_minute_bucket": runtime_minute_bucket,
+            "runtime_correction_profile": runtime_correction_profile,
+        }
+    )
+
+
 def ensure_race_inference_cache(
     *,
     detail: RaceDetail,
@@ -133,7 +164,12 @@ def ensure_race_inference_cache(
                 race_id=detail.race_id,
                 race_date=str(detail.race_date),
             )
-            return cached
+            return _rehydrate_inference_cache_for_run(
+                cached,
+                detail=detail,
+                data_version=data_version,
+                snapshot_at=snapshot_at,
+            )
 
     built = build_race_inference_cache(
         detail=detail,

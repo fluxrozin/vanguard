@@ -27,7 +27,7 @@ function PatInstructionTrailing({
   return (
     <span
       className={cn(
-        "ml-auto inline-flex shrink-0 items-baseline justify-end tabular-nums",
+        "font-numeric ml-auto inline-flex shrink-0 items-baseline justify-end",
         className,
       )}
     >
@@ -81,7 +81,7 @@ export function PatInstructionListRow({
       </Badge>
       <span
         className={cn(
-          "font-mono text-lg leading-none tracking-wide tabular-nums",
+          "font-numeric text-lg leading-none tracking-wide",
           isReference
             ? "text-muted-foreground/75 font-normal"
             : "text-foreground font-semibold",
@@ -139,7 +139,7 @@ export function PatInstructionListFooter({
       </span>
       <span
         className={cn(
-          "text-sm tabular-nums",
+          "font-numeric text-sm",
           isReference
             ? "text-muted-foreground/75 font-normal"
             : "text-foreground font-semibold",
