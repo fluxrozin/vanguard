@@ -22,6 +22,7 @@ import {
   formatPredictionTimelineChip,
   formatPredictionTimelineMeta,
   formatPredictionTimelineUpdateInfo,
+  PREDICTION_TIMELINE_RACE_CARD_ONLY_LABEL,
 } from "@/lib/prediction-timeline-labels";
 import type { PredictionSnapshotListItem } from "@/lib/types";
 import { VG_STATE_ROW } from "@/lib/vg-state-badge";
@@ -37,6 +38,10 @@ interface PredictionTimelinePanelProps {
   onDeleteSelected?: () => Promise<void>;
   onDeleteAll?: () => Promise<void>;
   defaultVersion?: string | null;
+  /** PRO: 先頭に「出馬表のみ」を置き、履歴 0 件でもプルダウンを表示する */
+  showBlankOption?: boolean;
+  /** PRO: 採用 run がある状態でも出馬表のみを明示選択している */
+  preferRaceCardOnly?: boolean;
   enableAdopt?: boolean;
   onAdopt?: (predictionVersion: string) => Promise<void>;
   adopting?: boolean;
@@ -71,6 +76,19 @@ function TimelineOptionLines({
   );
 }
 
+function TimelineRaceCardOnlyLines({ className }: { className?: string }) {
+  return (
+    <div className={cn("min-w-0 flex-1 text-left", className)}>
+      <p className="text-foreground text-xs leading-snug font-medium">
+        {PREDICTION_TIMELINE_RACE_CARD_ONLY_LABEL}
+      </p>
+      <p className="text-muted-foreground mt-0.5 text-[11px] leading-snug">
+        予測結果・予想列は表示しない
+      </p>
+    </div>
+  );
+}
+
 function TimelineActionLink({
   children,
   disabled,
@@ -95,16 +113,20 @@ function TimelineActionLink({
 function PredictionTimelineDropdown({
   items,
   selectedRow,
+  isRaceCardOnlySelected,
   effectiveSelection,
   disabled,
+  showBlankOption,
   onSelectVersion,
   showDevDiagnostics = false,
 }: {
   items: PredictionSnapshotListItem[];
   selectedRow: PredictionSnapshotListItem | null;
+  isRaceCardOnlySelected: boolean;
   effectiveSelection: string | null;
   disabled: boolean;
-  onSelectVersion: (predictionVersion: string) => void;
+  showBlankOption: boolean;
+  onSelectVersion: (predictionVersion: string | null) => void;
   showDevDiagnostics?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -124,7 +146,9 @@ function PredictionTimelineDropdown({
             disabled && "cursor-not-allowed opacity-60",
           )}
         >
-          {selectedRow ? (
+          {isRaceCardOnlySelected ? (
+            <TimelineRaceCardOnlyLines />
+          ) : selectedRow ? (
             <TimelineOptionLines
               row={selectedRow}
               showDevDiagnostics={showDevDiagnostics}
@@ -148,6 +172,28 @@ function PredictionTimelineDropdown({
           aria-label="予測履歴"
           className="divide-border max-h-64 divide-y overflow-y-auto"
         >
+          {showBlankOption ? (
+            <li role="presentation">
+              <button
+                type="button"
+                role="option"
+                aria-selected={isRaceCardOnlySelected}
+                disabled={disabled}
+                className={cn(
+                  "hover:bg-muted/60 w-full px-3 py-2 text-left transition-colors",
+                  isRaceCardOnlySelected &&
+                    "bg-primary/5 ring-primary/30 ring-1 ring-inset",
+                  disabled && "cursor-not-allowed opacity-60",
+                )}
+                onClick={() => {
+                  onSelectVersion(null);
+                  setOpen(false);
+                }}
+              >
+                <TimelineRaceCardOnlyLines />
+              </button>
+            </li>
+          ) : null}
           {items.map((row) => {
             const isSelected = row.prediction_version === effectiveSelection;
             return (
@@ -193,6 +239,8 @@ export function PredictionTimelinePanel({
   onDeleteSelected,
   onDeleteAll,
   defaultVersion = null,
+  showBlankOption = false,
+  preferRaceCardOnly = false,
   enableAdopt = false,
   onAdopt,
   adopting = false,
@@ -202,20 +250,27 @@ export function PredictionTimelinePanel({
   const [deleteSelectedOpen, setDeleteSelectedOpen] = useState(false);
   const [deleteAllOpen, setDeleteAllOpen] = useState(false);
 
-  const effectiveDefaultVersion =
-    defaultVersion ?? items[0]?.prediction_version ?? null;
+  const effectiveDefaultVersion = showBlankOption
+    ? (defaultVersion ?? null)
+    : (defaultVersion ?? items[0]?.prediction_version ?? null);
 
-  const effectiveSelection = selectedVersion ?? effectiveDefaultVersion;
+  const effectiveSelection = preferRaceCardOnly
+    ? null
+    : (selectedVersion ?? effectiveDefaultVersion);
 
-  const selectedRow = useMemo(
-    () =>
-      items.find((row) => row.prediction_version === effectiveSelection) ??
-      items[0] ??
-      null,
-    [effectiveSelection, items],
-  );
+  const isRaceCardOnlySelected =
+    showBlankOption && (preferRaceCardOnly || effectiveSelection == null);
 
-  if (items.length === 0 && selectedVersion == null) {
+  const selectedRow = useMemo(() => {
+    if (isRaceCardOnlySelected || effectiveSelection == null) {
+      return null;
+    }
+    return (
+      items.find((row) => row.prediction_version === effectiveSelection) ?? null
+    );
+  }, [effectiveSelection, isRaceCardOnlySelected, items]);
+
+  if (!showBlankOption && items.length === 0 && selectedVersion == null) {
     return null;
   }
 
@@ -227,7 +282,11 @@ export function PredictionTimelinePanel({
     selectedRow != null &&
     !selectedRow.is_adopted;
 
-  const handleSelect = (predictionVersion: string): void => {
+  const handleSelect = (predictionVersion: string | null): void => {
+    if (predictionVersion === null) {
+      onSelect(null);
+      return;
+    }
     if (
       effectiveDefaultVersion != null &&
       predictionVersion === effectiveDefaultVersion
@@ -257,6 +316,8 @@ export function PredictionTimelinePanel({
   const orphanedSelection =
     selectedVersion != null &&
     !items.some((row) => row.prediction_version === selectedVersion);
+
+  const useDropdown = showBlankOption || items.length > 1;
 
   return (
     <div className="space-y-2 px-4 md:px-0">
@@ -298,12 +359,14 @@ export function PredictionTimelinePanel({
         </div>
       </div>
 
-      {items.length > 1 ? (
+      {useDropdown ? (
         <PredictionTimelineDropdown
           items={items}
           selectedRow={selectedRow}
+          isRaceCardOnlySelected={isRaceCardOnlySelected}
           effectiveSelection={effectiveSelection}
           disabled={actionsDisabled}
+          showBlankOption={showBlankOption}
           onSelectVersion={handleSelect}
           showDevDiagnostics={showDevDiagnostics}
         />

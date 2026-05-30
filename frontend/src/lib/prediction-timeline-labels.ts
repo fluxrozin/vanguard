@@ -13,6 +13,9 @@ import type { PredictionSnapshotListItem } from "@/lib/types";
 
 import { getPredictionDecisionLabel } from "@/constants/prediction-decision-labels";
 
+/** PRO 予測履歴プルダウン: 予測未選択（最新 DB 出馬表） */
+export const PREDICTION_TIMELINE_RACE_CARD_ONLY_LABEL = "出馬表のみ（最新 DB）";
+
 const PURCHASE_STATUS_LABELS = {
   pending: "購入待ち",
   committed: "購入確定",

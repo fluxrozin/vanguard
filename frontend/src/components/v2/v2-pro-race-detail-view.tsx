@@ -56,6 +56,11 @@ function V2ProRaceDetailViewContent({
   const [raceTacticOverride, setRaceTacticOverride] = useState<
     ProRaceTacticUiKey | null | undefined
   >(undefined);
+  const [raceCardOnlyRaceId, setRaceCardOnlyRaceId] = useState<string | null>(
+    null,
+  );
+  const preferRaceCardOnly =
+    raceCardOnlyRaceId === raceId && predictionVersionFromUrl == null;
   const [portfolioBudget, setPortfolioBudget] =
     useState<PortfolioBudgetSnapshot | null>(null);
 
@@ -140,6 +145,7 @@ function V2ProRaceDetailViewContent({
     vessel: "pro",
     predictRequest,
     resolveProRaceTactic: resolveProRaceTacticForPredict,
+    preferRaceCardOnly,
   });
 
   const entryDisplay = useRaceEntryDisplay(race, prediction);
@@ -172,9 +178,10 @@ function V2ProRaceDetailViewContent({
   const handleSelectPredictionVersion = useCallback(
     (predictionVersion: string | null) => {
       setRaceTacticOverride(undefined);
+      setRaceCardOnlyRaceId(predictionVersion === null ? raceId : null);
       selectPredictionVersion(predictionVersion);
     },
-    [selectPredictionVersion],
+    [raceId, selectPredictionVersion],
   );
 
   const handlePredict = useCallback(() => {
@@ -238,6 +245,8 @@ function V2ProRaceDetailViewContent({
               onDeleteSelected: readOnly ? undefined : deleteSelectedSnapshot,
               onDeleteAll: readOnly ? undefined : deleteAllSnapshots,
               defaultVersion: defaultSnapshotVersion,
+              showBlankOption: true,
+              preferRaceCardOnly,
               enableAdopt: !readOnly,
               onAdopt: readOnly ? undefined : adoptPredictionVersion,
               adopting: readOnly ? false : adoptingPrediction,

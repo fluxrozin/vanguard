@@ -84,6 +84,8 @@ export interface UseV2RacePredictOptions {
   resolveProRaceTactic?: () => PredictRaceRequestInput["pro_race_tactic"];
   onPredictSuccess?: () => void;
   onSnapshotsMutated?: () => void;
+  /** PRO: 出馬表のみ明示選択時は予測本文を取得しない */
+  preferRaceCardOnly?: boolean;
 }
 
 export interface UseV2RacePredictResult {
@@ -125,6 +127,7 @@ export function useV2RacePredict({
   resolveProRaceTactic,
   onPredictSuccess,
   onSnapshotsMutated,
+  preferRaceCardOnly = false,
 }: UseV2RacePredictOptions): UseV2RacePredictResult {
   const snapshotScopeKey = `${vessel}:${playSessionId ?? ""}:${raceId}`;
 
@@ -210,13 +213,16 @@ export function useV2RacePredict({
     predictionSnapshots[0]?.prediction_version ?? null;
   const adoptedSnapshotVersion = useMemo(() => {
     const adoptedRow = predictionSnapshots.find((row) => row.is_adopted);
-    return adoptedRow?.prediction_version ?? latestSnapshotVersion;
-  }, [predictionSnapshots, latestSnapshotVersion]);
+    return adoptedRow?.prediction_version ?? null;
+  }, [predictionSnapshots]);
   const defaultSnapshotVersion =
     vessel === "pro" ? adoptedSnapshotVersion : latestSnapshotVersion;
   const snapshotsSettled = snapshotsLoadedKey === snapshotScopeKey;
   const snapshotsEmpty = snapshotsSettled && predictionSnapshots.length === 0;
   const predictionCacheHit = (() => {
+    if (preferRaceCardOnly) {
+      return prediction == null || prediction.race_id !== raceId;
+    }
     if (snapshotsEmpty) {
       if (prediction != null && prediction.race_id === raceId) {
         return true;
@@ -670,8 +676,9 @@ export function useV2RacePredict({
 
     let canceled = false;
     void (async () => {
-      const requestedVersion =
-        predictionVersionFromUrl ?? defaultSnapshotVersion;
+      const requestedVersion = preferRaceCardOnly
+        ? null
+        : (predictionVersionFromUrl ?? defaultSnapshotVersion);
       let targetVersion = requestedVersion;
       if (targetVersion == null) {
         if (!canceled) {
@@ -755,6 +762,7 @@ export function useV2RacePredict({
     snapshotsSettled,
     snapshotsEmpty,
     defaultSnapshotVersion,
+    preferRaceCardOnly,
     prediction,
   ]);
 

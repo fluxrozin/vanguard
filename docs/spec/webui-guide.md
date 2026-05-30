@@ -1364,13 +1364,13 @@ PRO と PLAY の 1 レース画面（`/v2/pro/race/*`・`/v2/play/race/*`）は 
 | 一覧 API               | PRO: `GET .../prediction/snapshots`（各行 `is_adopted`） / PLAY: `GET .../play/sessions/{sid}/races/{id}/prediction/snapshots`                                                                          |
 | 本文 API               | PRO: `latest` または `{version}` / PLAY: セッションスコープの `latest` または `{version}`                                                                                                               |
 | URL 正本               | `?pv=` = 選択中 run（`prediction_version`）。`?jid=` = 実行中ジョブ（履歴 UI とは独立）                                                                                                                 |
-| 既定表示               | `pv` 省略時は **採用 run**（PRO: `adopted.json` → 未設定時は `generated_at` 最大）。PLAY は **最新 run**                                                                                                |
+| 既定表示               | `pv` 省略時: **PRO** は **採用 run**（`adopted.json`）のみ自動表示。未採用時は **出馬表のみ**（最新 DB・予測オーバーレイなし）を既定とし、履歴プルダウン先頭の **「出馬表のみ」** を選択状態とする。予測実行成功直後のみ例外で **新規 run** を `?pv=` に載せて表示する。 **PLAY** は **最新 run**                                                                                                |
 | 採用予測（PRO）        | `var/predictions/{race_id}/adopted.json`。BET 完了時 **自動採用**。手動: `PUT .../prediction/adopted` + 履歴 UI「この run を採用」                                                                      |
 | フォールバック         | 指定 `pv` が一覧に無い → **残存 run の先頭**を取得（削除済み版への GET を避ける）。legacy `/race/[id]` は latest 表示 + 警告のまま                                                                      |
 | 削除                   | 1 件: `DELETE .../{version}` または `POST .../{version}/delete`。全件: `DELETE .../snapshots` または `POST .../snapshots/delete`。Next.js プロキシは `POST` フォールバックを正とする（`api-client.ts`） |
 | 削除 UX                | 確認ダイアログ後も**スクロール位置を維持**（`preserve-scroll-position.ts`）。表示中 run 削除時はカードを一時維持し `opacity` で再取得待ち。全削除後は結果を即クリア                                     |
 | 削除後 fetch           | `useV2RacePredict` は削除直後に **楽観的に一覧から除去**し、`recentlyDeletedVersionsRef` で削除済み `prediction_version` への GET を抑止する（404 をコンソールに出さない）                              |
-| 404 扱い               | 履歴 **0 件時はパネル自体を非表示**（「予測履歴（0 件）」等の空状態ラベルは出さない）。版指定 404 は UI エラーにしない（正常系）                                                                        |
+| 404 扱い               | 版指定 404 は UI エラーにしない（正常系）。**PRO** は履歴 **0 件でも** `PredictionTimelinePanel` を表示し、プルダウン先頭 **「出馬表のみ」** のみ選択可能とする。**PLAY** は履歴 0 件時はパネル非表示（従来どおり）                                                                        |
 | 永続化                 | Docker 再起動後も `./var/predictions/`（PRO）・`./var/play_mode/`（PLAY）から復元                                                                                                                       |
 | モバイル               | **カスタムプルダウン**（Popover — 2 件以上時）。**トリガー・メニュー項目とも 2 行固定**（1 行目: 日時·戦術·購入推奨/見送り / 2 行目: 点数·金額 等）                                                     |
 | PC                     | **カスタムプルダウン**（同一 Popover — モバイル/PC 共通・2 行表示）                                                                                                                                     |

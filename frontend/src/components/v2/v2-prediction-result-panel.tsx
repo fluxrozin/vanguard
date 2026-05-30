@@ -45,9 +45,11 @@ export function V2PredictionResultPanel({
   predictionEvaluationError = null,
 }: V2PredictionResultPanelProps) {
   const hasSnapshots = timeline.items.length > 0;
+  const showBlankTimeline = timeline.showBlankOption === true;
   const shouldShow =
     snapshotsLoading ||
     hasSnapshots ||
+    showBlankTimeline ||
     prediction != null ||
     predictionQueryLoading;
 
@@ -72,7 +74,7 @@ export function V2PredictionResultPanel({
         </div>
       )}
 
-      {!snapshotsLoading && hasSnapshots && (
+      {!snapshotsLoading && (hasSnapshots || showBlankTimeline) && (
         <PredictionTimelinePanel
           {...timeline}
           showDevDiagnostics={showDevDiagnostics}
