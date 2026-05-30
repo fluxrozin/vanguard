@@ -3,6 +3,7 @@ import {
   formatRaceEntryTableAsOfParenthetical,
   formatRaceEntryTableDbFreshnessParenthetical,
 } from "./format-utils";
+import { isRaceResultConfirmed } from "./race-number-badge";
 import type { LatestPredictionResponse, RaceDetail, RaceEntry } from "./types";
 
 export type RaceEntryFallbackNotice = "none" | "partial_odds" | "unavailable";
@@ -70,6 +71,69 @@ function hasAnyAppliedOdds(
 }
 
 /**
+ * 結果確定後は entry_snapshot の着順だけ DB 最新値で上書きする。
+ * オッズ・人気・馬体重等の予測時点データは snapshot のまま維持する。
+ */
+export function overlayConfirmedFinishPositions(
+  snapshotEntries: RaceEntry[],
+  liveEntries: RaceEntry[],
+  dataDivision: string | null | undefined,
+): RaceEntry[] {
+  if (!isRaceResultConfirmed(dataDivision)) {
+    return snapshotEntries;
+  }
+  const finishByHorse = new Map<number, number>();
+  for (const entry of liveEntries) {
+    if (entry.finish_position != null) {
+      finishByHorse.set(entry.horse_number, entry.finish_position);
+    }
+  }
+  if (finishByHorse.size === 0) {
+    return snapshotEntries;
+  }
+  return snapshotEntries.map((entry) => {
+    const finishPosition = finishByHorse.get(entry.horse_number);
+    if (finishPosition == null) {
+      return entry;
+    }
+    return { ...entry, finish_position: finishPosition };
+  });
+}
+
+function resolveSnapshotEntryDisplayState(
+  race: RaceDetail,
+  prediction: LatestPredictionResponse,
+): RaceEntryDisplayState {
+  return {
+    entries: overlayConfirmedFinishPositions(
+      prediction.entry_snapshot ?? [],
+      race.entries,
+      race.data_division,
+    ),
+    headingParenthetical: formatRaceEntryTableAsOfParenthetical(prediction),
+    fallbackNotice: "none",
+  };
+}
+
+/** entry_snapshot あり / 未予測のみ同期解決。フォールバック要否は null。 */
+export function resolveRaceEntryDisplayStateSync(
+  race: RaceDetail,
+  prediction: LatestPredictionResponse | null,
+): RaceEntryDisplayState | null {
+  if (prediction?.entry_snapshot && prediction.entry_snapshot.length > 0) {
+    return resolveSnapshotEntryDisplayState(race, prediction);
+  }
+  if (!prediction) {
+    return {
+      entries: race.entries,
+      headingParenthetical: formatRaceEntryTableDbFreshnessParenthetical(race),
+      fallbackNotice: "none",
+    };
+  }
+  return null;
+}
+
+/**
  * 表示中予測の entry_snapshot を優先し、無いときは DB + 分前オッズ再構成を試みる。
  */
 export async function resolveRaceEntryDisplayState(
@@ -88,11 +152,7 @@ export async function resolveRaceEntryDisplayState(
     formatRaceEntryTableAsOfParenthetical(prediction);
 
   if (prediction.entry_snapshot && prediction.entry_snapshot.length > 0) {
-    return {
-      entries: prediction.entry_snapshot,
-      headingParenthetical,
-      fallbackNotice: "none",
-    };
+    return resolveSnapshotEntryDisplayState(race, prediction);
   }
 
   const applied = prediction.applied_minutes_before;

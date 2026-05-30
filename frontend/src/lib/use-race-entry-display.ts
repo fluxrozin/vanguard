@@ -3,12 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   resolveRaceEntryDisplayState,
+  resolveRaceEntryDisplayStateSync,
   type RaceEntryDisplayState,
 } from "@/lib/race-entry-display";
-import {
-  formatRaceEntryTableAsOfParenthetical,
-  formatRaceEntryTableDbFreshnessParenthetical,
-} from "@/lib/format-utils";
+import { formatRaceEntryTableAsOfParenthetical } from "@/lib/format-utils";
 import type { LatestPredictionResponse, RaceDetail } from "@/lib/types";
 
 const EMPTY_STATE: RaceEntryDisplayState = {
@@ -16,27 +14,6 @@ const EMPTY_STATE: RaceEntryDisplayState = {
   headingParenthetical: "",
   fallbackNotice: "none",
 };
-
-function resolveRaceEntryDisplayStateSync(
-  race: RaceDetail,
-  prediction: LatestPredictionResponse | null,
-): RaceEntryDisplayState | null {
-  if (prediction?.entry_snapshot && prediction.entry_snapshot.length > 0) {
-    return {
-      entries: prediction.entry_snapshot,
-      headingParenthetical: formatRaceEntryTableAsOfParenthetical(prediction),
-      fallbackNotice: "none",
-    };
-  }
-  if (!prediction) {
-    return {
-      entries: race.entries,
-      headingParenthetical: formatRaceEntryTableDbFreshnessParenthetical(race),
-      fallbackNotice: "none",
-    };
-  }
-  return null;
-}
 
 function buildLoadingFallbackState(
   race: RaceDetail,
