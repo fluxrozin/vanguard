@@ -57,3 +57,39 @@ def test_race_name_normalizes_fullwidth_alnum_to_halfwidth() -> None:
         race_name_netkeiba=None,
     )
     assert name == "G1 TEST12"
+
+
+def test_race_name_uses_bracket_for_japan_derby() -> None:
+    """race_name_bracket が日本ダービーのとき本題より bracket を採用すること."""
+    name = _build_race_name(
+        "東京優駿",
+        11,
+        race_name_short_10="東京優駿",
+        race_name_netkeiba="日本ダービー",
+        race_name_bracket="日本ダービー",
+    )
+    assert name == "日本ダービー"
+
+
+def test_race_name_uses_bracket_for_oaks() -> None:
+    """race_name_bracket がオークスのとき本題より bracket を採用すること."""
+    name = _build_race_name(
+        "優駿牝馬",
+        11,
+        race_name_short_10="優駿牝馬",
+        race_name_netkeiba="オークス",
+        race_name_bracket="オークス",
+    )
+    assert name == "オークス"
+
+
+def test_race_name_ignores_unlisted_bracket() -> None:
+    """許可リスト外の race_name_bracket は採用しないこと."""
+    name = _build_race_name(
+        "有馬記念",
+        11,
+        race_name_short_10="有馬記念",
+        race_name_netkeiba="有馬記念",
+        race_name_bracket="グランプリ",
+    )
+    assert name == "有馬記念"

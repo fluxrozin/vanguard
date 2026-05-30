@@ -312,7 +312,7 @@ export function formatMinutesBeforeStartWithJst(
 
 /**
  * レース API（`RaceSummary` / `RaceDetail`）の `race_name` を画面表示用に整える。
- * サーバー側 `race_service._build_race_name` が raw / short / netkeiba を踏まえて決定した値が入る。
+ * サーバー側 `race_service._build_race_name` が bracket / raw / short / netkeiba を踏まえて決定した値が入る。
  * 一覧・PAT 見出しなどで同一表記に揃える。
  */
 export function formatRaceDisplayName(race: {

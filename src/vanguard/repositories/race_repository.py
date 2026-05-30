@@ -27,6 +27,7 @@ class RaceSummaryRow(TypedDict):
     race_name: str
     race_name_short_10: str | None
     race_name_netkeiba: str | None
+    race_name_bracket: str | None
     course_cd: str
     track_cd: str
     distance: int
@@ -61,6 +62,7 @@ class RaceInfoRow(TypedDict):
     race_name: str
     race_name_short_10: str | None
     race_name_netkeiba: str | None
+    race_name_bracket: str | None
     race_date: datetime.date
     start_time: str
     course_cd: str
@@ -162,6 +164,7 @@ SELECT
     COALESCE(r.race_name, '') AS race_name,
     r.race_name_short_10,
     r.race_name_netkeiba,
+    r.race_name_bracket,
     r.course_cd,
     r.track_cd,
     r.distance,
@@ -242,6 +245,7 @@ SELECT
     COALESCE(r.race_name, '') AS race_name,
     r.race_name_short_10,
     r.race_name_netkeiba,
+    r.race_name_bracket,
     r.race_date,
     COALESCE(to_char(r.start_time_value, 'HH24:MI'), NULLIF(r.start_time, ''), '--:--') AS start_time,
     r.round_number,

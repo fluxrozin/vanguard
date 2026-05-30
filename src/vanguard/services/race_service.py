@@ -138,20 +138,26 @@ def _build_course_label(track_cd: str, course_type_cd: str | None) -> str:
     return f"({width})"
 
 
+# race_name_bracket が以下の通称のとき、本題より bracket を優先する。
+_RACE_NAME_BRACKET_PRIORITY: frozenset[str] = frozenset({"日本ダービー", "オークス"})
+
+
 def _build_race_name(
     raw_name: str,
     race_number: int,
     *,
     race_name_short_10: str | None = None,
     race_name_netkeiba: str | None = None,
+    race_name_bracket: str | None = None,
 ) -> str:
     """レース名を構築する.
 
     優先順:
-    1. race_name(17文字以上なら race_name_short_10 へフォールバック)
-    2. race_name_short_10
-    3. race_name_netkeiba
-    4. `N R` 形式
+    1. race_name_bracket (日本ダービー・オークスのみ)
+    2. race_name(17文字以上なら race_name_short_10 へフォールバック)
+    3. race_name_short_10
+    4. race_name_netkeiba
+    5. `N R` 形式
     """
 
     def _normalize_name(value: str | None) -> str:
@@ -159,6 +165,10 @@ def _build_race_name(
             return ""
         # 全角英数は半角へ正規化する。
         return unicodedata.normalize("NFKC", value).strip()
+
+    normalized_bracket = _normalize_name(race_name_bracket)
+    if normalized_bracket in _RACE_NAME_BRACKET_PRIORITY:
+        return normalized_bracket
 
     normalized_raw = _normalize_name(raw_name)
     normalized_short = _normalize_name(race_name_short_10)
@@ -223,6 +233,7 @@ def get_races_by_date(race_date: datetime.date) -> list[RaceSummary]:
                     race_number,
                     race_name_short_10=row.get("race_name_short_10"),
                     race_name_netkeiba=row.get("race_name_netkeiba"),
+                    race_name_bracket=row.get("race_name_bracket"),
                 ),
                 race_number=race_number,
                 course_cd=row["course_cd"],
@@ -284,6 +295,7 @@ def get_race_detail(race_id: str) -> RaceDetail | None:
             race_number,
             race_name_short_10=info.get("race_name_short_10"),
             race_name_netkeiba=info.get("race_name_netkeiba"),
+            race_name_bracket=info.get("race_name_bracket"),
         ),
         race_number=race_number,
         race_date=info["race_date"],
