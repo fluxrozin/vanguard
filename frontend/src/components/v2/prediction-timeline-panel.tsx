@@ -287,7 +287,9 @@ export function PredictionTimelinePanel({
       onSelect(null);
       return;
     }
+    // PRO（showBlankOption）では pv 省略＝出馬表のみのため、採用 run を選んでも版 ID を渡す
     if (
+      !showBlankOption &&
       effectiveDefaultVersion != null &&
       predictionVersion === effectiveDefaultVersion
     ) {
