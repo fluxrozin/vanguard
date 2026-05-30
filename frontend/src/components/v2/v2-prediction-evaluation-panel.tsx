@@ -5,7 +5,7 @@ import {
   PatInstructionListFooter,
   PatInstructionListRow,
 } from "@/components/pat-instruction-panel";
-import { formatYen } from "@/lib/format-utils";
+import { formatPayoutMultipleLabel, formatYen } from "@/lib/format-utils";
 import { buildPatInstructionLines } from "@/lib/pat-instruction-lines";
 import type {
   LatestPredictionResponse,
@@ -152,6 +152,9 @@ export function V2PredictionEvaluationPanel({
                       <PatInstructionListRow
                         key={row.ticket_index}
                         line={line}
+                        trailingAuxText={formatPayoutMultipleLabel(
+                          row.payout_amount_per_100,
+                        )}
                         trailingText={formatYen(row.return_jpy)}
                       />
                     );

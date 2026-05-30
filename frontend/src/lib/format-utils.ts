@@ -42,6 +42,11 @@ export function formatYen(value: number | null | undefined): string {
   return `${new Intl.NumberFormat("ja-JP").format(value)}円`;
 }
 
+/** JRA 形式の 100 円あたり払戻から「払戻倍率x.x倍」ラベルを生成する。 */
+export function formatPayoutMultipleLabel(payoutAmountPer100: number): string {
+  return `払戻倍率${(payoutAmountPer100 / 100).toFixed(1)}倍`;
+}
+
 export function formatTicketSelection(ticket: PredictionTicket): string {
   const extended = ticket as ExtendedPredictionTicket;
   const isPairBet =

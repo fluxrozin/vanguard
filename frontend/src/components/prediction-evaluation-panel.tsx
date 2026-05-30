@@ -1,5 +1,5 @@
 import { getBetTypeLabel } from "@/lib/bet-types";
-import { formatYen } from "@/lib/format-utils";
+import { formatPayoutMultipleLabel, formatYen } from "@/lib/format-utils";
 import { buildPatInstructionLines } from "@/lib/pat-instruction-lines";
 import type {
   LatestPredictionResponse,
@@ -109,9 +109,6 @@ export function PredictionEvaluationPanel({
                         ? c
                         : String(ticket.horse_number);
                     })();
-                    const payoutMultipleText = (
-                      row.payout_amount_per_100 / 100
-                    ).toFixed(1);
                     return (
                       <div
                         key={row.ticket_index}
@@ -123,7 +120,9 @@ export function PredictionEvaluationPanel({
                         <span className="text-muted-foreground ml-auto text-right text-xs">
                           {getBetTypeLabel(row.bet_type)}{" "}
                           <span className="tabular-nums">
-                            払戻倍率{payoutMultipleText}倍
+                            {formatPayoutMultipleLabel(
+                              row.payout_amount_per_100,
+                            )}
                           </span>{" "}
                           <span className="font-semibold text-emerald-800 tabular-nums dark:text-emerald-400">
                             {formatYen(row.return_jpy)}

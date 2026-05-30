@@ -11,13 +11,52 @@ import type { LatestPredictionResponse, RaceDetail } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /** 推奨馬券・的中馬券リストの1行（モバイル/デスクトップの表示を統一）。 */
+function PatInstructionTrailing({
+  trailingAuxText,
+  trailingText,
+  isReference,
+  className,
+}: {
+  trailingAuxText?: string;
+  trailingText: string;
+  isReference: boolean;
+  className?: string;
+}) {
+  return (
+    <span className={cn("tabular-nums", className)}>
+      {trailingAuxText ? (
+        <span
+          className={cn(
+            "font-normal",
+            isReference ? "text-muted-foreground/70" : "text-muted-foreground",
+          )}
+        >
+          {trailingAuxText}{" "}
+        </span>
+      ) : null}
+      <span
+        className={cn(
+          isReference
+            ? "text-muted-foreground/75 font-normal"
+            : "text-foreground font-semibold",
+        )}
+      >
+        {trailingText}
+      </span>
+    </span>
+  );
+}
+
 export function PatInstructionListRow({
   line,
   trailingText,
+  trailingAuxText,
   isReference = false,
 }: {
   line: Pick<PatInstructionLine, "compact" | "label" | "betType">;
   trailingText: string;
+  /** 金額の直前に表示する補助文言（例: 払戻倍率1.2倍）。 */
+  trailingAuxText?: string;
   isReference?: boolean;
 }) {
   return (
@@ -49,26 +88,18 @@ export function PatInstructionListRow({
       >
         {line.label}
       </span>
-      <span
-        className={cn(
-          "ml-auto text-right text-sm tabular-nums sm:hidden",
-          isReference
-            ? "text-muted-foreground/75 font-normal"
-            : "text-foreground font-semibold",
-        )}
-      >
-        {trailingText}
-      </span>
-      <span
-        className={cn(
-          "ml-auto hidden text-xs tabular-nums sm:inline",
-          isReference
-            ? "text-muted-foreground/75"
-            : "text-foreground font-semibold",
-        )}
-      >
-        {trailingText}
-      </span>
+      <PatInstructionTrailing
+        trailingAuxText={trailingAuxText}
+        trailingText={trailingText}
+        isReference={isReference}
+        className="ml-auto text-right text-sm sm:hidden"
+      />
+      <PatInstructionTrailing
+        trailingAuxText={trailingAuxText}
+        trailingText={trailingText}
+        isReference={isReference}
+        className="ml-auto hidden text-xs sm:inline"
+      />
     </div>
   );
 }
