@@ -11,7 +11,7 @@ import uuid
 from collections import deque
 from collections.abc import Sequence
 from datetime import UTC, date, datetime, time
-from itertools import combinations
+from itertools import combinations, groupby
 from pathlib import Path
 from threading import Lock
 from typing import Literal, NamedTuple
@@ -871,6 +871,24 @@ def capture_entry_snapshot(detail: RaceDetail) -> list[RaceEntry]:
     return [entry.model_copy(deep=True) for entry in detail.entries]
 
 
+def _derive_popularity_from_win_odds(entries: list[RaceEntry]) -> list[RaceEntry]:
+    """有効な単勝オッズから人気順 (1=最人気) を付与する。同オッズは同一人気 (JRA 慣行)."""
+    result = [entry.model_copy(deep=True) for entry in entries]
+    ranked: list[tuple[int, float]] = [
+        (index, float(entry.odds)) for index, entry in enumerate(result) if entry.odds is not None and entry.odds > 0
+    ]
+    if not ranked:
+        return result
+    ranked.sort(key=lambda item: item[1])
+    next_rank = 1
+    for _odds_value, group in groupby(ranked, key=lambda item: item[1]):
+        tied = list(group)
+        for index, _ in tied:
+            result[index] = result[index].model_copy(update={"popularity": next_rank})
+        next_rank += len(tied)
+    return result
+
+
 def _apply_runtime_snapshot_odds(detail: RaceDetail) -> tuple[RaceDetail, int | None, int | None]:
     computed_minutes_before = _compute_minutes_before_start(detail)
     odds_by_horse_and_minute = get_race_snapshot_odds_by_minute(detail.race_id)
@@ -889,6 +907,7 @@ def _apply_runtime_snapshot_odds(detail: RaceDetail) -> tuple[RaceDetail, int | 
         if applied_odds is None or applied_odds <= 0:
             continue
         entry.odds = float(applied_odds)
+    updated_detail.entries = _derive_popularity_from_win_odds(updated_detail.entries)
     return updated_detail, computed_minutes_before, applied_minutes_before
 
 

@@ -46,6 +46,52 @@ def test_capture_entry_snapshot_deep_copies_entries() -> None:
     assert snapshot[0].horse_name == "サンプル"
 
 
+def test_derive_popularity_from_win_odds_handles_ties() -> None:
+    """同オッズの馬は同一人気になること."""
+    entries = [
+        RaceEntry(
+            bracket_number=1,
+            horse_number=1,
+            horse_name="A",
+            sex="牡",
+            age=4,
+            jockey_name="騎手",
+            trainer_name="調教師",
+            impost_weight=57.0,
+            odds=4.0,
+            popularity=None,
+        ),
+        RaceEntry(
+            bracket_number=2,
+            horse_number=2,
+            horse_name="B",
+            sex="牡",
+            age=4,
+            jockey_name="騎手",
+            trainer_name="調教師",
+            impost_weight=57.0,
+            odds=4.0,
+            popularity=None,
+        ),
+        RaceEntry(
+            bracket_number=3,
+            horse_number=3,
+            horse_name="C",
+            sex="牡",
+            age=4,
+            jockey_name="騎手",
+            trainer_name="調教師",
+            impost_weight=57.0,
+            odds=8.0,
+            popularity=None,
+        ),
+    ]
+    derived = prediction_service._derive_popularity_from_win_odds(entries)
+    assert derived[0].popularity == 1
+    assert derived[1].popularity == 1
+    assert derived[2].popularity == 3
+
+
 def test_build_prediction_payload_includes_entry_snapshot(monkeypatch) -> None:
     """新規予測ペイロードに entry_snapshot が含まれること."""
     monkeypatch.delenv("VANGUARD_UI_PREDICTION_MODE", raising=False)

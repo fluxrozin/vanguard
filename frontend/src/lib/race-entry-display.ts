@@ -40,12 +40,44 @@ function normalizeOddsByHorseAndMinute(
   return result;
 }
 
+function derivePopularityFromWinOdds(entries: RaceEntry[]): RaceEntry[] {
+  const ranked = entries
+    .map((entry, index) => ({ index, odds: entry.odds }))
+    .filter(
+      (row): row is { index: number; odds: number } =>
+        row.odds != null && row.odds > 0,
+    )
+    .sort((a, b) => a.odds - b.odds);
+  if (ranked.length === 0) {
+    return entries;
+  }
+  const result = entries.map((entry) => ({ ...entry }));
+  let nextRank = 1;
+  let tieStart = 0;
+  while (tieStart < ranked.length) {
+    const tieOdds = ranked[tieStart].odds;
+    let tieEnd = tieStart + 1;
+    while (tieEnd < ranked.length && ranked[tieEnd].odds === tieOdds) {
+      tieEnd += 1;
+    }
+    for (let i = tieStart; i < tieEnd; i += 1) {
+      result[ranked[i].index] = {
+        ...result[ranked[i].index],
+        popularity: nextRank,
+      };
+    }
+    nextRank += tieEnd - tieStart;
+    tieStart = tieEnd;
+  }
+  return result;
+}
+
 function applySnapshotOddsToEntries(
   entries: RaceEntry[],
   oddsByHorseAndMinute: Record<number, Record<number, number>>,
   appliedMinutesBefore: number,
 ): RaceEntry[] {
-  return entries.map((entry) => {
+  const withOdds = entries.map((entry) => {
     const byMinute = oddsByHorseAndMinute[entry.horse_number];
     if (!byMinute) {
       return entry;
@@ -56,6 +88,7 @@ function applySnapshotOddsToEntries(
     }
     return { ...entry, odds: appliedOdds };
   });
+  return derivePopularityFromWinOdds(withOdds);
 }
 
 function hasAnyAppliedOdds(

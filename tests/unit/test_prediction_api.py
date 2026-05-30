@@ -302,6 +302,8 @@ def test_apply_runtime_snapshot_odds_uses_nearest_minute(monkeypatch) -> None:
     assert applied_minutes_before == 60
     assert updated.entries[0].odds == 6.2
     assert updated.entries[1].odds == 4.7
+    assert updated.entries[1].popularity == 1
+    assert updated.entries[0].popularity == 2
 
 
 def test_apply_runtime_snapshot_odds_returns_none_when_start_time_invalid(monkeypatch) -> None:
