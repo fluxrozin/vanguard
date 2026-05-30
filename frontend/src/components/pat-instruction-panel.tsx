@@ -22,18 +22,19 @@ function PatInstructionTrailing({
   isReference: boolean;
   className?: string;
 }) {
+  const hasAux = trailingAuxText != null && trailingAuxText.trim().length > 0;
+
   return (
     <span
       className={cn(
-        "inline-flex items-baseline justify-end tabular-nums",
-        trailingAuxText != null && trailingAuxText.length > 0 && "gap-4",
+        "ml-auto inline-flex shrink-0 items-baseline justify-end tabular-nums",
         className,
       )}
     >
-      {trailingAuxText ? (
+      {hasAux ? (
         <span
           className={cn(
-            "font-normal",
+            "text-xs font-normal",
             isReference ? "text-muted-foreground/70" : "text-muted-foreground",
           )}
         >
@@ -42,9 +43,11 @@ function PatInstructionTrailing({
       ) : null}
       <span
         className={cn(
+          "text-sm font-semibold",
+          hasAux && "ml-4",
           isReference
             ? "text-muted-foreground/75 font-normal"
-            : "text-foreground font-semibold",
+            : "text-foreground",
         )}
       >
         {trailingText}
@@ -98,13 +101,13 @@ export function PatInstructionListRow({
         trailingAuxText={trailingAuxText}
         trailingText={trailingText}
         isReference={isReference}
-        className="ml-auto text-right text-sm sm:hidden"
+        className="text-right sm:hidden"
       />
       <PatInstructionTrailing
         trailingAuxText={trailingAuxText}
         trailingText={trailingText}
         isReference={isReference}
-        className="ml-auto hidden text-xs sm:inline"
+        className="hidden sm:inline"
       />
     </div>
   );

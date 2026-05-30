@@ -119,13 +119,13 @@ export function PredictionEvaluationPanel({
                         </span>
                         <span className="text-muted-foreground ml-auto inline-flex flex-wrap items-baseline justify-end gap-x-2 gap-y-0.5 text-right text-xs">
                           <span>{getBetTypeLabel(row.bet_type)}</span>
-                          <span className="inline-flex items-baseline gap-4 tabular-nums">
+                          <span className="inline-flex shrink-0 items-baseline tabular-nums">
                             <span>
                               {formatPayoutMultipleLabel(
                                 row.payout_amount_per_100,
                               )}
                             </span>
-                            <span className="font-semibold text-emerald-800 dark:text-emerald-400">
+                            <span className="ml-4 text-sm font-semibold text-emerald-800 tabular-nums dark:text-emerald-400">
                               {formatYen(row.return_jpy)}
                             </span>
                           </span>
