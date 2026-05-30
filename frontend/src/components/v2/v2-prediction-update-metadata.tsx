@@ -9,7 +9,7 @@ interface V2PredictionUpdateMetadataProps {
   className?: string;
 }
 
-/** Dev 向け: 予測 run ごとのデータ更新・世代（§9.9.3） */
+/** Dev 向け: 予測 run ごとの予測日時・データ世代（§9.9.3） */
 export function V2PredictionUpdateMetadata({
   snapshotAt,
   dataVersion,
@@ -18,7 +18,7 @@ export function V2PredictionUpdateMetadata({
   return (
     <div className={className} data-testid="prediction-update-metadata">
       <p className="font-numeric tabular-nums">
-        最終更新: {formatJstTimestamp(snapshotAt)}
+        予測日時: {formatJstTimestamp(snapshotAt)}
       </p>
       <p className="font-numeric tabular-nums">
         データ世代: {formatDataVersionTimestamp(dataVersion)}

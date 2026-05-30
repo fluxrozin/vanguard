@@ -70,12 +70,12 @@ export function formatPredictionTimelineMeta(
   return parts.join(" · ");
 }
 
-/** Dev 向け: 履歴行の更新・データ世代（2 行） */
+/** Dev 向け: 履歴行の予測日時・データ世代（2 行） */
 export function formatPredictionTimelineUpdateInfo(
   row: PredictionSnapshotListItem,
 ): string {
   return [
-    `最終更新: ${formatJstTimestamp(row.snapshot_at)}`,
+    `予測日時: ${formatJstTimestamp(row.snapshot_at)}`,
     `データ世代: ${formatDataVersionTimestamp(row.data_version)}`,
   ].join("\n");
 }

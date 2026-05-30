@@ -70,7 +70,11 @@ export function V2PredictionResultPanel({
           )}
           aria-busy={predictionQueryLoading}
         >
-          <PredictionSourceAudit prediction={prediction} vessel={vessel} />
+          <PredictionSourceAudit
+            prediction={prediction}
+            race={race}
+            vessel={vessel}
+          />
         </div>
       )}
 

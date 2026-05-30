@@ -46,7 +46,7 @@ interface PredictionTimelinePanelProps {
   onAdopt?: (predictionVersion: string) => Promise<void>;
   adopting?: boolean;
   adoptError?: string | null;
-  /** Dev `/dev/pro` のみ: 各行に最終更新・データ世代を表示 */
+  /** Dev `/dev/pro` のみ: 各行に予測日時・データ世代を表示 */
   showDevDiagnostics?: boolean;
 }
 

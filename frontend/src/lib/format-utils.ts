@@ -311,6 +311,24 @@ export function formatMinutesBeforeStartWithJst(
 }
 
 /**
+ * 監査表示用: 参照オッズの相対表記に JST 実日時を括弧で併記する。
+ * 例: `発走 2710 分前 時点（2026-05-29 18:29:00）`
+ */
+export function formatAppliedOddsReferenceLabel(
+  schedule: RacePostSchedule | null | undefined,
+  appliedMinutesBefore: number | null | undefined,
+): string {
+  if (appliedMinutesBefore == null) return "—";
+  const rel = `発走 ${appliedMinutesBefore} 分前 時点`;
+  if (!schedule) return rel;
+  const jst = formatOddsSnapshotJstFromRaceSchedule(
+    schedule,
+    appliedMinutesBefore,
+  );
+  return jst ? `${rel}（${jst}）` : rel;
+}
+
+/**
  * レース API（`RaceSummary` / `RaceDetail`）の `race_name` を画面表示用に整える。
  * サーバー側 `race_service._build_race_name` が bracket / raw / short / netkeiba を踏まえて決定した値が入る。
  * 一覧・PAT 見出しなどで同一表記に揃える。
@@ -476,15 +494,16 @@ export function formatLastUpdatedText(race: RaceDetail): string {
 }
 
 /**
- * 出馬表見出しの括弧書き（表示中予測 run の snapshot_at、JST）。
+ * 出馬表見出しの括弧書き（表示中予測 run の snapshot_at = 予測実行日時、JST）。
+ * DB 鮮度の「最終更新」と混同しないよう「予測日時」とする。
  * 表示可能な情報がないときは空文字を返す。
  */
 export function formatRaceEntryTableAsOfParenthetical(
   prediction: LatestPredictionResponse,
 ): string {
-  const updated = formatJstTimestamp(prediction.snapshot_at);
-  if (updated === "--") return "";
-  return `（最終更新: ${updated}）`;
+  const predictedAt = formatJstTimestamp(prediction.snapshot_at);
+  if (predictedAt === "--") return "";
+  return `（予測日時: ${predictedAt}）`;
 }
 
 /**

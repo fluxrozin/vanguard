@@ -6,13 +6,15 @@ import {
   isCanonicalRealtimeStrategy,
 } from "@/constants/prediction-source-labels";
 import { getPredictionDecisionLabel } from "@/constants/prediction-decision-labels";
-import { formatYen } from "@/lib/format-utils";
-import type { LatestPredictionResponse } from "@/lib/types";
+import { formatAppliedOddsReferenceLabel, formatYen } from "@/lib/format-utils";
+import type { LatestPredictionResponse, RaceDetail } from "@/lib/types";
 import { VG_STATE_BADGE } from "@/lib/vg-state-badge";
 import { cn } from "@/lib/utils";
 
 interface PredictionSourceAuditProps {
   prediction: LatestPredictionResponse;
+  /** 参照オッズの JST 実日時併記に使用 */
+  race?: RaceDetail | null;
   /** Stage 3b §5.1: vessel ごとに strategy badge のアクセント色を切替 */
   vessel?: "pro" | "play";
 }
@@ -22,15 +24,6 @@ function formatMinutesOffset(value: number | null | undefined): string {
     return "—";
   }
   return `${value} 分`;
-}
-
-function formatAppliedOddsMinutesLabel(
-  value: number | null | undefined,
-): string {
-  if (value == null) {
-    return "—";
-  }
-  return `発走 ${value} 分前 時点`;
 }
 
 function isPastRacePostTime(
@@ -46,6 +39,7 @@ const VESSEL_ACCENT_BADGE: Record<"pro" | "play", string> = {
 
 export function PredictionSourceAudit({
   prediction,
+  race = null,
   vessel = "pro",
 }: PredictionSourceAuditProps) {
   const strategyName = prediction.strategy_summary.strategy_name;
@@ -87,13 +81,19 @@ export function PredictionSourceAudit({
         {isPastPostTime ? (
           <>
             参照オッズ:{" "}
-            {formatAppliedOddsMinutesLabel(prediction.applied_minutes_before)}
+            {formatAppliedOddsReferenceLabel(
+              race ?? undefined,
+              prediction.applied_minutes_before,
+            )}
           </>
         ) : (
           <>
             発走まで: {formatMinutesOffset(prediction.computed_minutes_before)}{" "}
             / 参照オッズ:{" "}
-            {formatAppliedOddsMinutesLabel(prediction.applied_minutes_before)}
+            {formatAppliedOddsReferenceLabel(
+              race ?? undefined,
+              prediction.applied_minutes_before,
+            )}
           </>
         )}
       </p>
