@@ -28,10 +28,10 @@ router = APIRouter(tags=["portfolio"])
 @router.get("/portfolio/budget", response_model=PortfolioBudgetSnapshot)
 def get_portfolio_budget(
     request: Request,
-    _user: Annotated[UserContext, Depends(get_current_user)],
+    user: Annotated[UserContext, Depends(get_current_user)],
 ) -> PortfolioBudgetSnapshot:
-    """有効な PRO 予算設定 (budget_profile + runtime override) を返す."""
-    snapshot = get_portfolio_budget_snapshot()
+    """有効な PRO 予算設定 (auth user 自身の予算) を返す."""
+    snapshot = get_portfolio_budget_snapshot(user_id=user.user_id)
     if dev_debug_requested(request):
         return attach_portfolio_budget_dev_debug(snapshot)
     return snapshot
@@ -40,11 +40,11 @@ def get_portfolio_budget(
 @router.post("/portfolio/mutation/preview", response_model=PortfolioMutationPreviewResponse)
 def post_portfolio_mutation_preview(
     body: PortfolioMutationPreviewRequest,
-    _user: Annotated[UserContext, Depends(get_current_user)],
+    user: Annotated[UserContext, Depends(get_current_user)],
 ) -> PortfolioMutationPreviewResponse:
-    """パラメータ変更の影響プレビューを計算する."""
+    """パラメータ変更の影響プレビューを計算する (auth user 自身の予算)."""
     try:
-        return preview_portfolio_mutation(body)
+        return preview_portfolio_mutation(body, user_id=user.user_id)
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -55,11 +55,11 @@ def post_portfolio_mutation_preview(
 @router.post("/portfolio/mutation/commit", response_model=PortfolioMutationCommitResponse)
 def post_portfolio_mutation_commit(
     body: PortfolioMutationCommitRequest,
-    _user: Annotated[UserContext, Depends(get_current_user)],
+    user: Annotated[UserContext, Depends(get_current_user)],
 ) -> PortfolioMutationCommitResponse:
-    """preview_hash 検証後に mutation を確定する."""
+    """preview_hash 検証後に mutation を確定する (auth user 自身の予算)."""
     try:
-        return commit_portfolio_mutation(body)
+        return commit_portfolio_mutation(body, user_id=user.user_id)
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,

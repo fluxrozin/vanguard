@@ -6,9 +6,10 @@ import hashlib
 import json
 import re
 import tomllib
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import structlog
 
@@ -25,9 +26,12 @@ from vanguard.analysis.portfolio_toml import (
     resolve_runtime_path,
     runtime_override_delta_from_effective,
 )
+from vanguard.app_db.users import get_admin_user_by_id, update_user_budget
 from vanguard.config import settings_api
+from vanguard.exceptions import DbConnectionError
 from vanguard.models.portfolio_mutation import (
     AdoptionGateRelation,
+    MutationKind,
     PortfolioBudgetSnapshot,
     PortfolioMutationCommitRequest,
     PortfolioMutationCommitResponse,
@@ -92,9 +96,47 @@ def _load_effective_budget_profile() -> dict[str, Any]:
     )
 
 
-def get_portfolio_budget_snapshot() -> PortfolioBudgetSnapshot:
-    """UI 向けに有効予算を返す."""
-    from vanguard.services.prediction_service import get_pro_race_tactic_budget_caps
+@dataclass(frozen=True, slots=True)
+class _CurrentBudget:
+    """予算の現在値と、その出所 (per-user / グローバル)."""
+
+    max_bet_per_race: int
+    max_bet_per_day: int
+    kelly_bankroll: int
+    source: Literal["user", "global"]
+
+
+def _resolve_current_budget(user_id: str | None) -> _CurrentBudget:
+    """予算の現在値を解決する。
+
+    per-user 予算 (``users`` テーブル) を正本とし (D10)、app-db 未接続や
+    user_id 未指定のときのみグローバル予算プロファイルへフォールバックする。
+    """
+    if user_id is not None:
+        try:
+            row = get_admin_user_by_id(user_id)
+        except DbConnectionError:
+            row = None
+        if row is not None:
+            return _CurrentBudget(
+                max_bet_per_race=row.max_bet_per_race_jpy,
+                max_bet_per_day=row.max_bet_per_day_jpy,
+                kelly_bankroll=row.kelly_bankroll_jpy,
+                source="user",
+            )
+    profile = _load_effective_budget_profile()
+    return _CurrentBudget(
+        max_bet_per_race=int(profile.get("max_bet_per_race", 5000)),
+        max_bet_per_day=int(profile.get("max_bet_per_day", 180_000)),
+        kelly_bankroll=int(profile.get("kelly_bankroll", 100_000)),
+        source="global",
+    )
+
+
+def get_portfolio_budget_snapshot(*, user_id: str | None = None) -> PortfolioBudgetSnapshot:
+    """UI 向けに有効予算を返す。per-user 予算を正本とする (D10)."""
+    from vanguard.services.prediction_service import _load_portfolio_params, get_pro_race_tactic_budget_caps
+    from vanguard.services.user_budget_service import UserBudgetProfile, overlay_user_budget_on_params
 
     profile_path = budget_profile_toml_path()
     effective = _load_effective_budget_profile()
@@ -104,18 +146,30 @@ def get_portfolio_budget_snapshot() -> PortfolioBudgetSnapshot:
     until_raw = effective.get("temporary_guardrail_until")
     until_str = str(until_raw) if until_raw is not None else None
     staking = effective.get("staking_mode")
+
+    current = _resolve_current_budget(user_id)
+    # 戦術別予算上限は per-user 予算をオーバーレイした params から算出する
+    user_params = overlay_user_budget_on_params(
+        params=_load_portfolio_params(),
+        budget=UserBudgetProfile(
+            kelly_bankroll_jpy=current.kelly_bankroll,
+            max_bet_per_race_jpy=current.max_bet_per_race,
+            max_bet_per_day_jpy=current.max_bet_per_day,
+        ),
+    )
+    is_global = current.source == "global"
     return PortfolioBudgetSnapshot(
-        kelly_bankroll_jpy=int(effective.get("kelly_bankroll", 100_000)),
-        max_bet_per_race_jpy=int(effective.get("max_bet_per_race", 5000)),
-        max_bet_per_day_jpy=int(effective.get("max_bet_per_day", 180_000)),
+        kelly_bankroll_jpy=current.kelly_bankroll,
+        max_bet_per_race_jpy=current.max_bet_per_race,
+        max_bet_per_day_jpy=current.max_bet_per_day,
         kelly_fraction=float(kelly_fraction) if isinstance(kelly_fraction, int | float) else None,
         staking_mode=str(staking) if staking is not None else None,
-        has_runtime_override=bool(overrides),
+        has_runtime_override=is_global and bool(overrides),
         temporary_guardrail_until=until_str,
         temporary_bet_size_scale=float(bet_scale) if isinstance(bet_scale, int | float) else None,
         budget_profile_path=str(profile_path),
-        runtime_override_path=str(_runtime_override_path()) if overrides else None,
-        pro_race_tactic_budget_caps=get_pro_race_tactic_budget_caps(),
+        runtime_override_path=str(_runtime_override_path()) if (is_global and overrides) else None,
+        pro_race_tactic_budget_caps=get_pro_race_tactic_budget_caps(params=user_params),
     )
 
 
@@ -172,15 +226,13 @@ def _avg_stake_from_weekly(path: Path) -> float | None:
     return float(total_bet) / float(n_bets)
 
 
-def _compute_past_4_week_avg_stake(max_bet_per_race: int) -> tuple[float | None, float | None]:
+def _compute_past_4_week_avg_stake(max_bet_per_race: int, *, current_max: int) -> tuple[float | None, float | None]:
     """過去 4 週の平均 stake と新 max_bet 下の再計算概算."""
     files = _list_recent_mvp_weekly_files(limit=4)
     stakes = [value for path in files if (value := _avg_stake_from_weekly(path)) is not None]
     if not stakes:
         return None, None
     before = sum(stakes) / len(stakes)
-    profile = _load_effective_budget_profile()
-    current_max = int(profile.get("max_bet_per_race", 5000))
     if current_max <= 0:
         return before, before
     ratio = max_bet_per_race / current_max
@@ -267,17 +319,30 @@ def _load_stored_preview(preview_hash: str) -> dict[str, Any] | None:
     return record
 
 
-def preview_portfolio_mutation(request: PortfolioMutationPreviewRequest) -> PortfolioMutationPreviewResponse:
+def _current_budget_as_profile(current: _CurrentBudget) -> dict[str, Any]:
+    """``_CurrentBudget`` を mutation 適用用の最小プロファイル dict へ変換する."""
+    return {
+        "max_bet_per_race": current.max_bet_per_race,
+        "max_bet_per_day": current.max_bet_per_day,
+        "kelly_bankroll": current.kelly_bankroll,
+    }
+
+
+def preview_portfolio_mutation(
+    request: PortfolioMutationPreviewRequest,
+    *,
+    user_id: str | None = None,
+) -> PortfolioMutationPreviewResponse:
     """mutation の影響プレビューを計算し preview_hash を返す."""
-    profile = _load_effective_budget_profile()
-    before_max = int(profile.get("max_bet_per_race", 5000))
-    before_kelly = int(profile.get("kelly_bankroll", 100_000))
-    updated = _apply_mutation_to_profile(profile, request)
+    current = _resolve_current_budget(user_id)
+    before_max = current.max_bet_per_race
+    before_kelly = current.kelly_bankroll
+    updated = _apply_mutation_to_profile(_current_budget_as_profile(current), request)
     after_max = int(updated.get("max_bet_per_race", before_max))
     after_kelly = int(updated.get("kelly_bankroll", before_kelly))
     delta_jpy = after_max - before_max
     delta_pct = (delta_jpy / before_max * 100.0) if before_max > 0 else 0.0
-    stake_before, stake_after = _compute_past_4_week_avg_stake(after_max)
+    stake_before, stake_after = _compute_past_4_week_avg_stake(after_max, current_max=before_max)
     adoption_gate = _build_adoption_gate_relation(max_bet_delta_jpy=delta_jpy)
     expires_at = (datetime.now(tz=UTC) + PREVIEW_TTL).isoformat()
     payload = _canonical_preview_payload(request=request, before_max=before_max, after_max=after_max)
@@ -301,8 +366,71 @@ def preview_portfolio_mutation(request: PortfolioMutationPreviewRequest) -> Port
     return response
 
 
-def commit_portfolio_mutation(request: PortfolioMutationCommitRequest) -> PortfolioMutationCommitResponse:
-    """preview_hash 検証後に mutation を確定する."""
+def _commit_to_user_budget(
+    *,
+    user_id: str,
+    current: _CurrentBudget,
+    preview_request: PortfolioMutationPreviewRequest,
+    safe_hash: str,
+    mutation_kind: MutationKind,
+) -> PortfolioMutationCommitResponse:
+    """per-user 予算 (``users`` テーブル) を正本として mutation を確定する."""
+    updated = _apply_mutation_to_profile(_current_budget_as_profile(current), preview_request)
+    new_race = int(updated.get("max_bet_per_race", current.max_bet_per_race))
+    new_day = int(updated.get("max_bet_per_day", current.max_bet_per_day))
+    new_kelly = int(updated.get("kelly_bankroll", current.kelly_bankroll))
+    update_user_budget(
+        user_id=user_id,
+        kelly_bankroll_jpy=new_kelly,
+        max_bet_per_race_jpy=new_race,
+        max_bet_per_day_jpy=new_day,
+    )
+    logger.info(
+        "per-user 予算 mutation を適用",
+        user_id=user_id,
+        mutation_kind=mutation_kind,
+        max_bet_per_race=new_race,
+        max_bet_per_day=new_day,
+        kelly_bankroll=new_kelly,
+    )
+    return PortfolioMutationCommitResponse(
+        preview_hash=safe_hash,
+        mutation_kind=mutation_kind,
+        applied_at=_now_iso(),
+        runtime_override_path=f"users:{user_id}",
+    )
+
+
+def _commit_to_global_override(
+    *,
+    preview_request: PortfolioMutationPreviewRequest,
+    safe_hash: str,
+    mutation_kind: MutationKind,
+) -> PortfolioMutationCommitResponse:
+    """app-db 未接続時のフォールバック: グローバル runtime override へ書き込む."""
+    budget_base = _load_budget_profile()
+    updated = _apply_mutation_to_profile(_load_effective_budget_profile(), preview_request)
+    override_path = _runtime_override_path()
+    delta = runtime_override_delta_from_effective(updated, budget_base=budget_base)
+    _write_runtime_override_delta(delta, override_path)
+    from vanguard.services.prediction_service import invalidate_portfolio_params_cache
+
+    invalidate_portfolio_params_cache()
+    logger.info("mutation commit を適用 (global override)", preview_hash=safe_hash, path=str(override_path))
+    return PortfolioMutationCommitResponse(
+        preview_hash=safe_hash,
+        mutation_kind=mutation_kind,
+        applied_at=_now_iso(),
+        runtime_override_path=str(override_path),
+    )
+
+
+def commit_portfolio_mutation(
+    request: PortfolioMutationCommitRequest,
+    *,
+    user_id: str | None = None,
+) -> PortfolioMutationCommitResponse:
+    """preview_hash 検証後に mutation を確定する。per-user 予算を正本とする (D10)."""
     if not request.preview_hash.strip():
         msg = "preview_hash が必須である"
         raise ValueError(msg)
@@ -319,23 +447,18 @@ def commit_portfolio_mutation(request: PortfolioMutationCommitRequest) -> Portfo
         msg = "preview_hash と mutation_kind が一致しない"
         raise ValueError(msg)
     preview_request = PortfolioMutationPreviewRequest.model_validate(stored_payload.get("request", {}))
-    budget_base = _load_budget_profile()
-    updated = _apply_mutation_to_profile(_load_effective_budget_profile(), preview_request)
-    override_path = _runtime_override_path()
-    delta = runtime_override_delta_from_effective(updated, budget_base=budget_base)
-    _write_runtime_override_delta(delta, override_path)
-    from vanguard.services.prediction_service import invalidate_portfolio_params_cache
 
-    invalidate_portfolio_params_cache()
-    applied_at = _now_iso()
-    logger.info(
-        "mutation commit を適用",
-        preview_hash=safe_hash,
-        path=str(override_path),
-    )
-    return PortfolioMutationCommitResponse(
-        preview_hash=safe_hash,
+    current = _resolve_current_budget(user_id)
+    if current.source == "user" and user_id is not None:
+        return _commit_to_user_budget(
+            user_id=user_id,
+            current=current,
+            preview_request=preview_request,
+            safe_hash=safe_hash,
+            mutation_kind=request.mutation_kind,
+        )
+    return _commit_to_global_override(
+        preview_request=preview_request,
+        safe_hash=safe_hash,
         mutation_kind=request.mutation_kind,
-        applied_at=applied_at,
-        runtime_override_path=str(override_path),
     )

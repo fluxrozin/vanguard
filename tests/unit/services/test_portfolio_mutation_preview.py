@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from pytest_mock import MockerFixture
 
+from vanguard.app_db.users import AdminUserRow
 from vanguard.config import settings_api
 from vanguard.main import app
 from vanguard.models.portfolio_mutation import PortfolioMutationCommitRequest, PortfolioMutationPreviewRequest
@@ -17,6 +19,28 @@ from vanguard.services.portfolio_mutation_service import (
     commit_portfolio_mutation,
     preview_portfolio_mutation,
 )
+
+
+def _admin_user_row(
+    *,
+    user_id: str = "11111111-1111-4111-8111-111111111111",
+    kelly_bankroll_jpy: int = 100_000,
+    max_bet_per_race_jpy: int = 3000,
+    max_bet_per_day_jpy: int = 120_000,
+) -> AdminUserRow:
+    """テスト用 per-user 予算行を組み立てる."""
+    return AdminUserRow(
+        user_id=user_id,
+        email="user@example.com",
+        display_name="user",
+        role="member",
+        status="active",
+        kelly_bankroll_jpy=kelly_bankroll_jpy,
+        max_bet_per_race_jpy=max_bet_per_race_jpy,
+        max_bet_per_day_jpy=max_bet_per_day_jpy,
+        created_at=datetime(2026, 1, 1, tzinfo=UTC),
+        last_login_at=None,
+    )
 
 
 @pytest.fixture
@@ -301,6 +325,139 @@ def test_get_portfolio_budget_reflects_runtime_override(
     assert body["max_bet_per_day_jpy"] == 180_000
     assert body["has_runtime_override"] is True
     assert body["runtime_override_path"] is not None
+
+
+def test_preview_uses_per_user_budget_as_base(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    mocker: MockerFixture,
+) -> None:
+    """user_id 指定時は per-user 予算を before としてプレビューすること."""
+    monkeypatch.chdir(tmp_path)
+    mocker.patch(
+        "vanguard.services.portfolio_mutation_service.get_admin_user_by_id",
+        return_value=_admin_user_row(max_bet_per_race_jpy=3000),
+    )
+    response = preview_portfolio_mutation(
+        PortfolioMutationPreviewRequest(
+            mutation_kind="parameter_change",
+            max_bet_per_race=4000,
+            max_bet_per_day=120_000,
+        ),
+        user_id="11111111-1111-4111-8111-111111111111",
+    )
+    assert response.max_bet_per_race_before_jpy == 3000
+    assert response.max_bet_per_race_after_jpy == 4000
+    assert response.max_bet_per_race_delta_jpy == 1000
+
+
+def test_commit_updates_per_user_budget(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    mocker: MockerFixture,
+) -> None:
+    """user_id 指定 commit が users 予算を更新し override ファイルを書かないこと."""
+    monkeypatch.chdir(tmp_path)
+    user_id = "11111111-1111-4111-8111-111111111111"
+    mocker.patch(
+        "vanguard.services.portfolio_mutation_service.get_admin_user_by_id",
+        return_value=_admin_user_row(max_bet_per_race_jpy=3000, max_bet_per_day_jpy=120_000),
+    )
+    update_mock = mocker.patch(
+        "vanguard.services.portfolio_mutation_service.update_user_budget",
+        return_value=_admin_user_row(max_bet_per_race_jpy=4000, max_bet_per_day_jpy=130_000),
+    )
+    preview = preview_portfolio_mutation(
+        PortfolioMutationPreviewRequest(
+            mutation_kind="parameter_change",
+            max_bet_per_race=4000,
+            max_bet_per_day=130_000,
+        ),
+        user_id=user_id,
+    )
+    committed = commit_portfolio_mutation(
+        PortfolioMutationCommitRequest(
+            preview_hash=preview.preview_hash,
+            mutation_kind="parameter_change",
+        ),
+        user_id=user_id,
+    )
+    assert committed.runtime_override_path == f"users:{user_id}"
+    update_mock.assert_called_once_with(
+        user_id=user_id,
+        kelly_bankroll_jpy=100_000,
+        max_bet_per_race_jpy=4000,
+        max_bet_per_day_jpy=130_000,
+    )
+    override_path = settings_api.portfolio_runtime_override_path
+    assert not override_path.is_file()
+
+
+def test_commit_bankroll_adjustment_updates_per_user_kelly(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    mocker: MockerFixture,
+) -> None:
+    """総資金調整 commit が per-user の kelly_bankroll のみ更新すること."""
+    monkeypatch.chdir(tmp_path)
+    user_id = "11111111-1111-4111-8111-111111111111"
+    mocker.patch(
+        "vanguard.services.portfolio_mutation_service.get_admin_user_by_id",
+        return_value=_admin_user_row(
+            kelly_bankroll_jpy=100_000,
+            max_bet_per_race_jpy=3000,
+            max_bet_per_day_jpy=120_000,
+        ),
+    )
+    update_mock = mocker.patch(
+        "vanguard.services.portfolio_mutation_service.update_user_budget",
+        return_value=_admin_user_row(),
+    )
+    preview = preview_portfolio_mutation(
+        PortfolioMutationPreviewRequest(
+            mutation_kind="bankroll_adjustment",
+            kelly_bankroll=200_000,
+        ),
+        user_id=user_id,
+    )
+    commit_portfolio_mutation(
+        PortfolioMutationCommitRequest(
+            preview_hash=preview.preview_hash,
+            mutation_kind="bankroll_adjustment",
+        ),
+        user_id=user_id,
+    )
+    update_mock.assert_called_once_with(
+        user_id=user_id,
+        kelly_bankroll_jpy=200_000,
+        max_bet_per_race_jpy=3000,
+        max_bet_per_day_jpy=120_000,
+    )
+
+
+def test_get_portfolio_budget_snapshot_reflects_per_user(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    mocker: MockerFixture,
+) -> None:
+    """スナップショットが per-user 予算と戦術上限を反映すること."""
+    monkeypatch.chdir(tmp_path)
+    mocker.patch(
+        "vanguard.services.portfolio_mutation_service.get_admin_user_by_id",
+        return_value=_admin_user_row(
+            kelly_bankroll_jpy=90_000,
+            max_bet_per_race_jpy=3000,
+            max_bet_per_day_jpy=120_000,
+        ),
+    )
+    from vanguard.services.portfolio_mutation_service import get_portfolio_budget_snapshot
+
+    snapshot = get_portfolio_budget_snapshot(user_id="11111111-1111-4111-8111-111111111111")
+    assert snapshot.kelly_bankroll_jpy == 90_000
+    assert snapshot.max_bet_per_race_jpy == 3000
+    assert snapshot.max_bet_per_day_jpy == 120_000
+    assert snapshot.pro_race_tactic_budget_caps["standard"] == 3000
+    assert snapshot.has_runtime_override is False
 
 
 def test_adoption_gate_relation_within_composite_gate(

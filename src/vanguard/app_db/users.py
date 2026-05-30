@@ -350,6 +350,65 @@ def reject_user(*, user_id: str) -> AdminUserRow:
     return _row_to_admin_user(row)
 
 
+def update_user_budget(
+    *,
+    user_id: str,
+    kelly_bankroll_jpy: int,
+    max_bet_per_race_jpy: int,
+    max_bet_per_day_jpy: int,
+) -> AdminUserRow:
+    """auth user 自身の予算 3 項目を更新する (self 編集).
+
+    承認時の初期予算とは別に、active ユーザーが `/pro/settings` で
+    自分の予算を変更する経路で用いる。
+
+    Args:
+        user_id: 対象ユーザー ID.
+        kelly_bankroll_jpy: 総資金 (Kelly 母数).
+        max_bet_per_race_jpy: 1 レース上限.
+        max_bet_per_day_jpy: 1 日上限.
+
+    Returns:
+        更新後の AdminUserRow.
+
+    Raises:
+        UserNotFoundError: 指定 user_id が存在しない場合.
+    """
+    with get_app_connection() as conn, dict_cursor(conn) as cur:
+        cur.execute(
+            """
+            UPDATE users
+            SET kelly_bankroll_jpy = %s,
+                max_bet_per_race_jpy = %s,
+                max_bet_per_day_jpy = %s,
+                updated_at = now()
+            WHERE user_id = %s::uuid
+            RETURNING
+              user_id::text,
+              email,
+              display_name,
+              role,
+              status,
+              kelly_bankroll_jpy,
+              max_bet_per_race_jpy,
+              max_bet_per_day_jpy,
+              created_at,
+              last_login_at
+            """,
+            (
+                kelly_bankroll_jpy,
+                max_bet_per_race_jpy,
+                max_bet_per_day_jpy,
+                user_id,
+            ),
+        )
+        row = cur.fetchone()
+        if row is None:
+            raise UserNotFoundError(f"ユーザーが存在しない: {user_id}")
+        conn.commit()
+    return _row_to_admin_user(row)
+
+
 def patch_user_admin(
     *,
     user_id: str,
