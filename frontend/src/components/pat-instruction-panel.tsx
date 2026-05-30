@@ -23,7 +23,13 @@ function PatInstructionTrailing({
   className?: string;
 }) {
   return (
-    <span className={cn("tabular-nums", className)}>
+    <span
+      className={cn(
+        "inline-flex items-baseline justify-end tabular-nums",
+        trailingAuxText != null && trailingAuxText.length > 0 && "gap-4",
+        className,
+      )}
+    >
       {trailingAuxText ? (
         <span
           className={cn(
@@ -31,7 +37,7 @@ function PatInstructionTrailing({
             isReference ? "text-muted-foreground/70" : "text-muted-foreground",
           )}
         >
-          {trailingAuxText}{" "}
+          {trailingAuxText}
         </span>
       ) : null}
       <span
