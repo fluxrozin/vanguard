@@ -5738,7 +5738,7 @@
           "result_confirmed": {
             "type": "boolean",
             "title": "Result Confirmed",
-            "description": "レース結果確定 (data_division 3–7 / 払戻 / 着順のいずれかで true)",
+            "description": "レース結果確定 (data_division 3-7 / 払戻 / 着順のいずれかで true)",
             "default": false
           },
           "entries": {
@@ -6108,7 +6108,7 @@
           "result_confirmed": {
             "type": "boolean",
             "title": "Result Confirmed",
-            "description": "レース結果確定 (data_division 3–7 / 払戻 / 着順のいずれかで true)",
+            "description": "レース結果確定 (data_division 3-7 / 払戻 / 着順のいずれかで true)",
             "default": false
           }
         },

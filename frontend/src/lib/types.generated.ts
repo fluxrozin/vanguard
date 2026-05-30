@@ -2550,7 +2550,7 @@ export interface components {
       data_division?: string | null;
       /**
        * Result Confirmed
-       * @description レース結果確定 (data_division 3–7 / 払戻 / 着順のいずれかで true)
+       * @description レース結果確定 (data_division 3-7 / 払戻 / 着順のいずれかで true)
        * @default false
        */
       result_confirmed: boolean;
@@ -2758,7 +2758,7 @@ export interface components {
       data_division?: string | null;
       /**
        * Result Confirmed
-       * @description レース結果確定 (data_division 3–7 / 払戻 / 着順のいずれかで true)
+       * @description レース結果確定 (data_division 3-7 / 払戻 / 着順のいずれかで true)
        * @default false
        */
       result_confirmed: boolean;
