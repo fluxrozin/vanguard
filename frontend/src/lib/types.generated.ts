@@ -727,7 +727,7 @@ export interface paths {
     };
     /**
      * Get Portfolio Budget
-     * @description 有効な PRO 予算設定 (budget_profile + runtime override) を返す.
+     * @description 有効な PRO 予算設定 (auth user 自身の予算) を返す.
      */
     get: operations["get_portfolio_budget_api_portfolio_budget_get"];
     put?: never;
@@ -749,7 +749,7 @@ export interface paths {
     put?: never;
     /**
      * Post Portfolio Mutation Preview
-     * @description パラメータ変更の影響プレビューを計算する.
+     * @description パラメータ変更の影響プレビューを計算する (auth user 自身の予算).
      */
     post: operations["post_portfolio_mutation_preview_api_portfolio_mutation_preview_post"];
     delete?: never;
@@ -769,7 +769,7 @@ export interface paths {
     put?: never;
     /**
      * Post Portfolio Mutation Commit
-     * @description preview_hash 検証後に mutation を確定する.
+     * @description preview_hash 検証後に mutation を確定する (auth user 自身の予算).
      */
     post: operations["post_portfolio_mutation_commit_api_portfolio_mutation_commit_post"];
     delete?: never;
