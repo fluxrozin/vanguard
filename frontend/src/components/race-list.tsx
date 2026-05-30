@@ -167,6 +167,7 @@ export function RaceList({
                               raceNumberBadgeClassName(
                                 isNextRace,
                                 race.data_division,
+                                race.result_confirmed,
                               ),
                             )}
                           >

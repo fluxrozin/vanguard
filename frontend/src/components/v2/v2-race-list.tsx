@@ -153,6 +153,7 @@ export function V2RaceList({
                           colorMode="operational"
                           isNextRace={isNextRace}
                           dataDivision={race.data_division}
+                          resultConfirmed={race.result_confirmed}
                           size="md"
                           label={race.race_number}
                           className="font-medium"

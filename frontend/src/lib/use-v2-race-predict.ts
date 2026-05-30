@@ -35,7 +35,6 @@ import {
   type PredictionSnapshotClient,
   type PredictionVessel,
 } from "@/lib/prediction-snapshot-client";
-import { isRaceResultConfirmed } from "@/lib/race-number-badge";
 import type {
   LatestPredictionResponse,
   PlaySessionRecord,
@@ -780,9 +779,6 @@ export function useV2RacePredict({
     if (!syncedWithUrl) {
       return;
     }
-    if (!isRaceResultConfirmed(race?.data_division)) {
-      return;
-    }
 
     let canceled = false;
 
@@ -827,7 +823,7 @@ export function useV2RacePredict({
     raceId,
     vessel,
     playSessionId,
-    race?.data_division,
+    race?.result_confirmed,
     prediction,
     predictionVersionFromUrl,
     predictionCacheHit,
@@ -882,7 +878,8 @@ export function useV2RacePredict({
     }
   }, [raceId, predicting, monitorPredictionJob, setPendingJob]);
 
-  const raceResultConfirmed = isRaceResultConfirmed(race?.data_division);
+  const evaluationVersionMatch =
+    predictionEvaluation?.prediction_version === prediction?.prediction_version;
 
   return {
     race,
@@ -910,17 +907,9 @@ export function useV2RacePredict({
     adoptPredictionError,
     defaultSnapshotVersion,
     replaceQueryParams,
-    predictionEvaluation:
-      raceResultConfirmed &&
-      predictionEvaluation?.prediction_version ===
-        prediction?.prediction_version
-        ? predictionEvaluation
-        : null,
-    predictionEvaluationLoading:
-      raceResultConfirmed && predictionEvaluationLoading,
-    predictionEvaluationError: raceResultConfirmed
-      ? predictionEvaluationError
-      : null,
+    predictionEvaluation: evaluationVersionMatch ? predictionEvaluation : null,
+    predictionEvaluationLoading,
+    predictionEvaluationError,
   };
 }
 

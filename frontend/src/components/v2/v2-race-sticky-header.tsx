@@ -21,8 +21,6 @@ interface V2RaceStickyHeaderProps {
   buildSiblingHref: (raceId: string) => string;
   /** 当日の次走レースか（R バッジ operational 色用） */
   isNextRace?: boolean;
-  /** R バッジ operational 色用（RaceDetail / RaceSummary.data_division） */
-  dataDivision?: string | null;
   className?: string;
 }
 
@@ -39,7 +37,6 @@ export function V2RaceStickyHeader({
   nextRace,
   buildSiblingHref,
   isNextRace = false,
-  dataDivision,
   className,
 }: V2RaceStickyHeaderProps) {
   const isPlay = vessel === "play";
@@ -77,7 +74,8 @@ export function V2RaceStickyHeader({
           <RaceNumberBadge
             colorMode="operational"
             isNextRace={isNextRace}
-            dataDivision={dataDivision}
+            dataDivision={race.data_division}
+            resultConfirmed={race.result_confirmed}
             size="lg"
             label={race.race_number}
             className="h-10 w-12 text-xl"

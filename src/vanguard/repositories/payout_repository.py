@@ -80,6 +80,27 @@ def fetch_payouts_for_race(race_id: str) -> list[PayoutRow]:
     return out
 
 
+_SQL_RACE_IDS_WITH_PAYOUTS = """
+SELECT DISTINCT race_id
+FROM payouts
+WHERE race_id = ANY(%s)
+  AND payout_amount > 0
+"""
+
+
+def fetch_race_ids_with_payouts(race_ids: Sequence[str]) -> frozenset[str]:
+    """払戻が 1 件以上存在する race_id の集合を返す."""
+    if not race_ids:
+        return frozenset()
+    try:
+        with get_connection() as conn, _dict_cursor(conn) as cur:
+            cur.execute(_SQL_RACE_IDS_WITH_PAYOUTS, (list(race_ids),))
+            return frozenset(str(row["race_id"]) for row in cur.fetchall())
+    except psycopg2.Error as e:
+        logger.error("払戻有無の一括取得に失敗", error=str(e), race_count=len(race_ids))
+        raise QueryError(f"払戻有無の一括取得に失敗: {e}") from e
+
+
 def _fetch_payouts_for_races_chunk(race_ids: list[str]) -> list[PayoutRow]:
     try:
         with get_connection() as conn, _dict_cursor(conn) as cur:

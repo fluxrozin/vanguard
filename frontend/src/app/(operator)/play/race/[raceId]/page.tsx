@@ -180,14 +180,13 @@ function V2PlayRaceDetailContent() {
           nextRace={nextRace}
           buildSiblingHref={buildSiblingHref}
           isNextRace={isCurrentNextRace}
-          dataDivision={race.data_division}
         />
       }
       entryTable={
         <RaceCardTable
           entries={entryDisplay.entries}
           prediction={prediction ?? null}
-          dataDivision={race.data_division}
+          resultConfirmed={race.result_confirmed}
         />
       }
       predictionPanel={

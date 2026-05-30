@@ -1,6 +1,7 @@
 """レース・出馬表の DB 取得."""
 
 import datetime
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import NotRequired, TypedDict, cast
 
@@ -91,6 +92,22 @@ class ResultPlaceRow(TypedDict):
 # ---------------------------------------------------------------------------
 # SQL
 # ---------------------------------------------------------------------------
+
+# race_entries の代表 data_division 選択 (一覧 API と同一優先順)。
+_SQL_PREFERRED_DATA_DIVISION_CASE = """
+        WHEN EXISTS (SELECT 1 FROM entry_base x WHERE x.data_division = '7') THEN '7'
+        WHEN EXISTS (SELECT 1 FROM entry_base x WHERE x.data_division = '6') THEN '6'
+        WHEN EXISTS (SELECT 1 FROM entry_base x WHERE x.data_division = '5') THEN '5'
+        WHEN EXISTS (SELECT 1 FROM entry_base x WHERE x.data_division = '4') THEN '4'
+        WHEN EXISTS (SELECT 1 FROM entry_base x WHERE x.data_division = '3') THEN '3'
+        WHEN EXISTS (SELECT 1 FROM entry_base x WHERE x.data_division = '2') THEN '2'
+        WHEN EXISTS (SELECT 1 FROM entry_base x WHERE x.data_division = '1') THEN '1'
+        WHEN EXISTS (SELECT 1 FROM entry_base x WHERE x.data_division = '0') THEN '0'
+        WHEN EXISTS (SELECT 1 FROM entry_base x WHERE x.data_division = '9') THEN '9'
+        WHEN EXISTS (SELECT 1 FROM entry_base x WHERE x.data_division = 'A') THEN 'A'
+        WHEN EXISTS (SELECT 1 FROM entry_base x WHERE x.data_division = 'B') THEN 'B'
+        ELSE NULL
+"""
 
 # 出馬表 UI に表示可能な出走馬が存在するか。data_division='1' 出走馬名表のみは除外する。
 _SQL_HAS_DISPLAYABLE_RACE_ENTRIES = """
@@ -307,7 +324,7 @@ WHERE r.race_id = %s
 LIMIT 1
 """
 
-_SQL_RACE_ENTRY_ODDS_ANOMALY = """
+_SQL_RACE_ENTRY_ODDS_ANOMALY = f"""
 WITH entry_base AS (
     SELECT
         re.horse_number,
@@ -320,10 +337,7 @@ WITH entry_base AS (
 ),
 preferred_division AS (
     SELECT CASE
-        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '4') THEN '4'
-        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '5') THEN '5'
-        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '7') THEN '7'
-        ELSE NULL
+{_SQL_PREFERRED_DATA_DIVISION_CASE}
     END AS data_division
 )
 SELECT
@@ -392,7 +406,7 @@ WHERE re.race_id = %s
 ORDER BY re.horse_number
 """
 
-_SQL_RACE_ENTRIES_WITH_DIVISION = """
+_SQL_RACE_ENTRIES_WITH_DIVISION = f"""
 WITH entry_base AS (
     SELECT
         re.bracket_number,
@@ -418,10 +432,7 @@ WITH entry_base AS (
 ),
 preferred_division AS (
     SELECT CASE
-        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '4') THEN '4'
-        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '5') THEN '5'
-        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '7') THEN '7'
-        ELSE NULL
+{_SQL_PREFERRED_DATA_DIVISION_CASE}
     END AS data_division
 )
 SELECT
@@ -450,7 +461,7 @@ WHERE (
 ORDER BY re.horse_number
 """
 
-_SQL_RACE_ENTRIES_WITH_DIVISION_FINISH = """
+_SQL_RACE_ENTRIES_WITH_DIVISION_FINISH = f"""
 WITH entry_base AS (
     SELECT
         re.bracket_number,
@@ -477,10 +488,7 @@ WITH entry_base AS (
 ),
 preferred_division AS (
     SELECT CASE
-        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '4') THEN '4'
-        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '5') THEN '5'
-        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '7') THEN '7'
-        ELSE NULL
+{_SQL_PREFERRED_DATA_DIVISION_CASE}
     END AS data_division
 )
 SELECT
@@ -510,7 +518,7 @@ WHERE (
 ORDER BY re.horse_number
 """
 
-_SQL_RACE_RESULT_TOP_PLACES = """
+_SQL_RACE_RESULT_TOP_PLACES = f"""
 WITH entry_base AS (
     SELECT
         re.horse_number,
@@ -524,10 +532,7 @@ WITH entry_base AS (
 ),
 preferred_division AS (
     SELECT CASE
-        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '4') THEN '4'
-        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '5') THEN '5'
-        WHEN EXISTS (SELECT 1 FROM entry_base WHERE data_division = '7') THEN '7'
-        ELSE NULL
+{_SQL_PREFERRED_DATA_DIVISION_CASE}
     END AS data_division
 )
 SELECT
@@ -558,6 +563,31 @@ WHERE re.race_id = %s
   AND re.post_final_position BETWEEN 1 AND 3
 ORDER BY re.post_final_position
 """
+
+_SQL_RACE_IDS_WITH_FINISH_POSITIONS = """
+SELECT DISTINCT race_id
+FROM race_entries
+WHERE race_id = ANY(%s)
+  AND is_cancelled = false
+  AND exception_cd = '0'
+  AND post_final_position IS NOT NULL
+  AND post_final_position > 0
+"""
+
+
+def fetch_race_ids_with_finish_positions(race_ids: Sequence[str]) -> frozenset[str]:
+    """着順が 1 件以上存在する race_id の集合を返す."""
+    if not race_ids:
+        return frozenset()
+    try:
+        with get_connection() as conn, _dict_cursor(conn) as cur:
+            if not _has_column(conn, table_name="race_entries", column_name="post_final_position"):
+                return frozenset()
+            cur.execute(_SQL_RACE_IDS_WITH_FINISH_POSITIONS, (list(race_ids),))
+            return frozenset(str(row["race_id"]) for row in cur.fetchall())
+    except Exception as e:
+        logger.error("着順有無の一括取得に失敗", error=str(e), race_count=len(race_ids))
+        raise QueryError(f"着順有無の一括取得に失敗: {e}") from e
 
 
 _dict_cursor = dict_cursor

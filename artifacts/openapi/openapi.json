@@ -5735,6 +5735,12 @@
             "title": "Data Division",
             "description": "代表データ区分 (race_entries から先勝ち。一覧の番号バッジ色に使用)"
           },
+          "result_confirmed": {
+            "type": "boolean",
+            "title": "Result Confirmed",
+            "description": "レース結果確定 (data_division 3–7 / 払戻 / 着順のいずれかで true)",
+            "default": false
+          },
           "entries": {
             "items": {
               "$ref": "#/components/schemas/RaceEntry"
@@ -6098,6 +6104,12 @@
             ],
             "title": "Data Division",
             "description": "代表データ区分 (race_entries から 7,6,5,4,3,2,1,0,9,A,B の先勝ち。一覧の番号バッジ色に使用)"
+          },
+          "result_confirmed": {
+            "type": "boolean",
+            "title": "Result Confirmed",
+            "description": "レース結果確定 (data_division 3–7 / 払戻 / 着順のいずれかで true)",
+            "default": false
           }
         },
         "type": "object",

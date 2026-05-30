@@ -27,6 +27,8 @@ interface RaceNumberBadgeProps {
   isNextRace?: boolean;
   /** colorMode='operational' 時: 一覧 API の data_division */
   dataDivision?: string | null;
+  /** colorMode='operational' 時: API の result_confirmed */
+  resultConfirmed?: boolean | null;
 }
 
 const SIZE_CLASS: Record<RaceNumberBadgeSize, string> = {
@@ -52,6 +54,7 @@ function buildDefaultAriaLabel(
   colorMode: RaceNumberBadgeColorMode,
   isNextRace: boolean,
   dataDivision: string | null | undefined,
+  resultConfirmed?: boolean | null,
 ): string {
   const base = (() => {
     if (typeof label === "number") {
@@ -72,6 +75,7 @@ function buildDefaultAriaLabel(
   const state = resolveRaceNumberBadgeOperationalState(
     isNextRace,
     dataDivision,
+    resultConfirmed,
   );
   const suffix =
     state === "next"
@@ -96,17 +100,28 @@ export function RaceNumberBadge({
   colorMode = "vessel",
   isNextRace = false,
   dataDivision,
+  resultConfirmed,
 }: RaceNumberBadgeProps) {
   const display = formatLabel(label);
   const a11yLabel =
     ariaLabel ??
-    buildDefaultAriaLabel(label, colorMode, isNextRace, dataDivision);
+    buildDefaultAriaLabel(
+      label,
+      colorMode,
+      isNextRace,
+      dataDivision,
+      resultConfirmed,
+    );
 
   const colorClass =
     colorMode === "operational"
       ? cn(
           "border",
-          raceNumberBadgeOperationalClassName(isNextRace, dataDivision),
+          raceNumberBadgeOperationalClassName(
+            isNextRace,
+            dataDivision,
+            resultConfirmed,
+          ),
         )
       : VESSEL_CLASS[vessel];
 

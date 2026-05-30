@@ -40,7 +40,6 @@ import {
   gradeColors,
 } from "@/lib/format-utils";
 import { useRaceEntryDisplay } from "@/lib/use-race-entry-display";
-import { isRaceResultConfirmed } from "@/lib/race-number-badge";
 import type {
   LatestPredictionResponse,
   PredictionEvaluationResponse,
@@ -721,12 +720,6 @@ export default function RaceDetailPage() {
       };
     }
 
-    if (!isRaceResultConfirmed(race?.data_division)) {
-      return () => {
-        canceled = true;
-      };
-    }
-
     void fetchStoredPredictionEvaluation(raceId, prediction.prediction_version)
       .then((stored) => {
         if (!canceled) {
@@ -745,7 +738,7 @@ export default function RaceDetailPage() {
     return () => {
       canceled = true;
     };
-  }, [raceId, race?.data_division, prediction, predictionVersionFromUrl]);
+  }, [raceId, race?.result_confirmed, prediction, predictionVersionFromUrl]);
 
   const replaceQueryParams = useCallback(
     (updates: Record<string, string | null>): void => {
@@ -1063,7 +1056,7 @@ export default function RaceDetailPage() {
         <RaceCardTable
           entries={entryDisplay.entries}
           prediction={prediction ?? null}
-          dataDivision={race.data_division}
+          resultConfirmed={race.result_confirmed}
         />
       </div>
 
@@ -1072,21 +1065,13 @@ export default function RaceDetailPage() {
           prediction={prediction}
           race={race}
           predictionEvaluation={
-            isRaceResultConfirmed(race.data_division) &&
             predictionEvaluation?.prediction_version ===
-              prediction.prediction_version
+            prediction.prediction_version
               ? predictionEvaluation
               : null
           }
-          predictionEvaluationLoading={
-            isRaceResultConfirmed(race.data_division) &&
-            predictionEvaluationLoading
-          }
-          predictionEvaluationError={
-            isRaceResultConfirmed(race.data_division)
-              ? predictionEvaluationError
-              : null
-          }
+          predictionEvaluationLoading={predictionEvaluationLoading}
+          predictionEvaluationError={predictionEvaluationError}
         />
       )}
 

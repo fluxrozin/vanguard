@@ -27,10 +27,15 @@ from vanguard.repositories.race_repository import (
     fetch_race_dates,
     fetch_race_entries,
     fetch_race_entry_odds_anomaly,
+    fetch_race_ids_with_finish_positions,
     fetch_race_info,
     fetch_races_by_date,
 )
 from vanguard.services.race_condition_label import build_race_condition_line
+from vanguard.services.race_result_status import (
+    compute_result_confirmed,
+    compute_result_confirmed_for_races,
+)
 
 logger = structlog.get_logger()
 _RACE_DATES_CACHE_TTL_SEC = 300.0
@@ -204,6 +209,9 @@ def get_default_race_date(reference_date: datetime.date | None = None) -> RaceDa
 def get_races_by_date(race_date: datetime.date) -> list[RaceSummary]:
     """指定日のレース一覧を返す."""
     rows = fetch_races_by_date(race_date)
+    confirmed_by_race = compute_result_confirmed_for_races(
+        [(row["race_id"], row.get("data_division")) for row in rows],
+    )
     results: list[RaceSummary] = []
     for row in rows:
         race_number = _extract_race_number(row["race_id"])
@@ -227,6 +235,7 @@ def get_races_by_date(race_date: datetime.date) -> list[RaceSummary]:
                 grade=GRADE_NAMES.get(row.get("grade_cd") or "", ""),
                 starter_count=row.get("starter_count") or 0,
                 data_division=row.get("data_division"),
+                result_confirmed=confirmed_by_race.get(row["race_id"], False),
             )
         )
     logger.info("レース一覧を取得", date=str(race_date), count=len(results))
@@ -261,6 +270,13 @@ def get_race_detail(race_id: str) -> RaceDetail | None:
 
     race_number = _extract_race_number(info["race_id"])
     db_data_timestamp_min, db_data_timestamp_max, db_timestamp_source = fetch_race_data_timestamp(race_id)
+    has_finish_in_entries = any(row.get("finish_position") for row in entry_rows)
+    finish_race_ids = fetch_race_ids_with_finish_positions([race_id])
+    result_confirmed = compute_result_confirmed(
+        race_id=race_id,
+        data_division=info.get("data_division"),
+        has_finish_position=has_finish_in_entries or race_id in finish_race_ids,
+    )
     return RaceDetail(
         race_id=info["race_id"],
         race_name=_build_race_name(
@@ -290,6 +306,7 @@ def get_race_detail(race_id: str) -> RaceDetail | None:
         ),
         starter_count=info.get("starter_count") or 0,
         data_division=info.get("data_division"),
+        result_confirmed=result_confirmed,
         entries=entries,
         db_data_timestamp=db_data_timestamp_max,
         db_data_timestamp_min=db_data_timestamp_min,

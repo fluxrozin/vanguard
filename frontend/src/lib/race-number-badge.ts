@@ -7,28 +7,30 @@ export type RaceNumberBadgeOperationalState =
   | "pending"
   | "default";
 
-/** data_division 3–7（速報〜成績）= 結果確定 */
+/** API の result_confirmed を正本とする結果確定判定 */
 export function isRaceResultConfirmed(
-  dataDivision: string | null | undefined,
+  resultConfirmed: boolean | null | undefined,
 ): boolean {
-  return (
-    resolveRaceNumberBadgeOperationalState(false, dataDivision) === "confirmed"
-  );
+  return resultConfirmed === true;
 }
 
 /**
  * レース番号バッジの operational 状態を決定する。
  *
  * - next: 当日の次走レース（最優先）
- * - pending: data_division 1/2（出走馬名表・出馬表 = 未確定）
- * - confirmed: data_division 3–7（速報〜成績 = 結果確定）
+ * - confirmed: result_confirmed=true（または data_division 3–7 のフォールバック）
+ * - pending: 未確定かつ data_division 1/2
  */
 export function resolveRaceNumberBadgeOperationalState(
   isNextRace: boolean,
   dataDivision: string | null | undefined,
+  resultConfirmed?: boolean | null,
 ): RaceNumberBadgeOperationalState {
   if (isNextRace) {
     return "next";
+  }
+  if (resultConfirmed === true) {
+    return "confirmed";
   }
   const d = (dataDivision ?? "").trim();
   if (d === "1" || d === "2") {
@@ -68,21 +70,31 @@ export function raceNumberBadgeOperationalColorClassName(
 export function raceNumberBadgeOperationalClassName(
   isNextRace: boolean,
   dataDivision: string | null | undefined,
+  resultConfirmed?: boolean | null,
 ): string {
   return raceNumberBadgeOperationalColorClassName(
-    resolveRaceNumberBadgeOperationalState(isNextRace, dataDivision),
+    resolveRaceNumberBadgeOperationalState(
+      isNextRace,
+      dataDivision,
+      resultConfirmed,
+    ),
   );
 }
 
-/** レース番号バッジ: 次走 > data_division による色分け (テキストは白または黒でコントラスト確保) */
+/** レース番号バッジ: 次走 > result_confirmed / data_division による色分け */
 export function raceNumberBadgeClassName(
   isNextRace: boolean,
   dataDivision: string | null | undefined,
+  resultConfirmed?: boolean | null,
 ): string {
   const base =
     "inline-flex h-8 w-12 items-center justify-center rounded-md border px-2 text-xs font-semibold tabular-nums";
   return cn(
     base,
-    raceNumberBadgeOperationalClassName(isNextRace, dataDivision),
+    raceNumberBadgeOperationalClassName(
+      isNextRace,
+      dataDivision,
+      resultConfirmed,
+    ),
   );
 }

@@ -119,8 +119,8 @@ interface RaceCardTableProps {
   prediction?: LatestPredictionResponse | null;
   /** Dev `/dev/pro/race/*` のみ: 内部数値列を出す */
   showDevColumns?: boolean;
-  /** 結果確定判定（data_division 3–7）。1 着行の薄赤ハイライトに使用 */
-  dataDivision?: string | null;
+  /** 結果確定判定。1 着行の薄赤ハイライトに使用 */
+  resultConfirmed?: boolean | null;
 }
 
 function predictionMarkClassName(mark: VanguardPredictionMark): string {
@@ -138,10 +138,10 @@ export function RaceCardTable({
   entries,
   prediction,
   showDevColumns = false,
-  dataDivision,
+  resultConfirmed,
 }: RaceCardTableProps) {
   const [sorting, setSorting] = useState<SortingState>([]);
-  const isResultConfirmed = isRaceResultConfirmed(dataDivision);
+  const isResultConfirmed = isRaceResultConfirmed(resultConfirmed);
 
   // 1 人気行強調 / 最低オッズ強調 (Stage 3b §5.1)
   const minOdds = useMemo<number | null>(() => {

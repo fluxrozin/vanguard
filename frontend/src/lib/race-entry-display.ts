@@ -77,9 +77,9 @@ function hasAnyAppliedOdds(
 export function overlayConfirmedFinishPositions(
   snapshotEntries: RaceEntry[],
   liveEntries: RaceEntry[],
-  dataDivision: string | null | undefined,
+  resultConfirmed: boolean | null | undefined,
 ): RaceEntry[] {
-  if (!isRaceResultConfirmed(dataDivision)) {
+  if (!isRaceResultConfirmed(resultConfirmed)) {
     return snapshotEntries;
   }
   const finishByHorse = new Map<number, number>();
@@ -108,7 +108,7 @@ function resolveSnapshotEntryDisplayState(
     entries: overlayConfirmedFinishPositions(
       prediction.entry_snapshot ?? [],
       race.entries,
-      race.data_division,
+      race.result_confirmed,
     ),
     headingParenthetical: formatRaceEntryTableAsOfParenthetical(prediction),
     fallbackNotice: "none",

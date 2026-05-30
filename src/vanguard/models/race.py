@@ -103,6 +103,10 @@ class RaceSummary(BaseModel):
         default=None,
         description="代表データ区分 (race_entries から 7,6,5,4,3,2,1,0,9,A,B の先勝ち。一覧の番号バッジ色に使用)",
     )
+    result_confirmed: bool = Field(
+        default=False,
+        description="レース結果確定 (data_division 3-7 / 払戻 / 着順のいずれかで true)",
+    )
 
 
 class RaceEntry(BaseModel):
@@ -164,6 +168,10 @@ class RaceDetail(BaseModel):
     data_division: str | None = Field(
         default=None,
         description="代表データ区分 (race_entries から先勝ち。一覧の番号バッジ色に使用)",
+    )
+    result_confirmed: bool = Field(
+        default=False,
+        description="レース結果確定 (data_division 3-7 / 払戻 / 着順のいずれかで true)",
     )
     entries: list[RaceEntry]
     db_data_timestamp: datetime.datetime | None = None

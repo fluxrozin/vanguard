@@ -214,7 +214,6 @@ function V2ProRaceDetailViewContent({
           nextRace={nextRace}
           buildSiblingHref={buildSiblingHref}
           isNextRace={isCurrentNextRace}
-          dataDivision={race.data_division}
         />
       }
       entryTable={
@@ -222,7 +221,7 @@ function V2ProRaceDetailViewContent({
           entries={entryDisplay.entries}
           prediction={prediction ?? null}
           showDevColumns={showInternalMetrics}
-          dataDivision={race.data_division}
+          resultConfirmed={race.result_confirmed}
         />
       }
       predictionPanel={

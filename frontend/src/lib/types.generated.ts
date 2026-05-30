@@ -2548,6 +2548,12 @@ export interface components {
        * @description 代表データ区分 (race_entries から先勝ち。一覧の番号バッジ色に使用)
        */
       data_division?: string | null;
+      /**
+       * Result Confirmed
+       * @description レース結果確定 (data_division 3–7 / 払戻 / 着順のいずれかで true)
+       * @default false
+       */
+      result_confirmed: boolean;
       /** Entries */
       entries: components["schemas"]["RaceEntry"][];
       /** Db Data Timestamp */
@@ -2750,6 +2756,12 @@ export interface components {
        * @description 代表データ区分 (race_entries から 7,6,5,4,3,2,1,0,9,A,B の先勝ち。一覧の番号バッジ色に使用)
        */
       data_division?: string | null;
+      /**
+       * Result Confirmed
+       * @description レース結果確定 (data_division 3–7 / 払戻 / 着順のいずれかで true)
+       * @default false
+       */
+      result_confirmed: boolean;
     };
     /**
      * RealtimeMlDiagnostics
