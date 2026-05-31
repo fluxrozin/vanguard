@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+import structlog
 
+from vanguard.exceptions import DatabaseError
 from vanguard.services.inference_engine import _load_engine
 from vanguard.services.realtime_features import build_single_race_features
+
+logger = structlog.get_logger()
 
 
 def feature_missing_rate_from_frame(feat_df: pd.DataFrame, feature_columns: list[str]) -> float:
@@ -24,7 +28,15 @@ def feature_missing_rate_from_frame(feat_df: pd.DataFrame, feature_columns: list
 
 def compute_race_feature_missing_rate(race_id: str) -> float | None:
     """1 レース分の特徴量欠損率。フレーム未取得時は None."""
-    built = build_single_race_features(race_id)
+    try:
+        built = build_single_race_features(race_id)
+    except DatabaseError as exc:
+        logger.warning(
+            "特徴量欠損率を算出できない",
+            race_id=race_id,
+            error=exc.message,
+        )
+        return None
     if built.frame is None or built.frame.empty:
         return None
 

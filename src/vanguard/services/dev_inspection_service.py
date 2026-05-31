@@ -13,6 +13,7 @@ import structlog
 
 from vanguard.analysis.portfolio_simulator import PortfolioParams, _race_no_bet_reasons
 from vanguard.config import settings_api
+from vanguard.exceptions import DatabaseError
 from vanguard.models.dev_api_contract import DevPredictDryRunResponse
 from vanguard.models.dev_inspection import (
     BetRecommendationDecomposition,
@@ -78,7 +79,19 @@ def compute_data_quality(race_id: str, *, missing_threshold: float = 0.30) -> Pr
     engine = _load_engine()
     feature_columns = list(engine.feature_columns) if engine is not None else []
 
-    built = build_single_race_features(race_id)
+    try:
+        built = build_single_race_features(race_id)
+    except DatabaseError as exc:
+        logger.warning(
+            "特徴量品質監査をスキップ",
+            race_id=race_id,
+            error=exc.message,
+        )
+        status, msg = _audit_status_from_missing_rate(None, threshold=missing_threshold)
+        return PredictionDataQualityDebug(
+            audit_status=status,
+            audit_message=msg or exc.message,
+        )
     if built.frame is None or built.frame.empty:
         status, msg = _audit_status_from_missing_rate(None, threshold=missing_threshold)
         return PredictionDataQualityDebug(
