@@ -1491,7 +1491,7 @@ OpenAPI エクスポート・`types:generate:api` は API 実装と同一バッ�
 
 Status: **実装済**（2026-05-29）。`entry_snapshot` 保存・履歴連動表示（`useRaceEntryDisplay`）・旧 JSON 向け `GET .../snapshot-odds-by-minute` オッズ再構成 + `RaceEntryFallbackBanner` を実装した。
 
-**2026-05-31 追記（観測統一・計画中）**: 合議により本番は **Phase C（観測契約統一）** を次に実装する（[`odds-time-pipeline-design.md`](odds-time-pipeline-design.md) §2.1）。C 完了後は、出馬表 `entry_snapshot` のオッズ列・`PredictionSourceAudit` の参照オッズ・EV 計算が **同一 `OddsObservation`** を参照することをゲートとする。`applied_minutes_before` は採用オッズの τ、`computed_minutes_before` は押下瞬間の残り分（混同禁止）。旧 JSON で `applied_minutes_before < 0` の run は「発走前（時点不明）」表示にフォールバックする（`formatAppliedOddsRelativeLabel`）。
+**2026-05-31 合議・2026-06-01 実装反映**: 本番は **Phase C（観測契約統一）→ Phase D（τ 市場レイヤ）** まで完了（[`odds-time-pipeline-design.md`](odds-time-pipeline-design.md) §2.1・§7）。出馬表 `entry_snapshot` のオッズ列・`PredictionSourceAudit` の参照オッズ・EV 計算は **同一 `OddsObservation`** を参照する。`applied_minutes_before` は採用オッズの τ、`computed_minutes_before` は押下瞬間の残り分（混同禁止）。旧 JSON で `applied_minutes_before < 0` の run は「発走前（時点不明）」表示にフォールバックする（`formatAppliedOddsRelativeLabel`）。§7.1 既知の残差は [`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md) を参照する。
 
 ##### 原則
 
