@@ -693,7 +693,7 @@ def test_build_prediction_payload_single_race_mode_applies_constraints(monkeypat
         lambda _d, params, **_kwargs: (
             candidates,
             RealtimeMlDiagnostics(attempted=True, success=True),
-            {1: 0.34, 2: 0.33, 3: 0.33},
+            {1: 0.50, 2: 0.30, 3: 0.20},
         ),
     )
     monkeypatch.setattr(
@@ -778,7 +778,7 @@ def test_build_prediction_payload_single_race_mode_budget_is_independent_from_lo
         lambda _d, params, **_kwargs: (
             candidates,
             RealtimeMlDiagnostics(attempted=True, success=True),
-            {1: 0.34, 2: 0.33, 3: 0.33},
+            {1: 0.50, 2: 0.30, 3: 0.20},
         ),
     )
     monkeypatch.setattr(
@@ -845,7 +845,7 @@ def test_build_prediction_payload_single_race_mode_returns_no_bet_when_profit_to
         lambda _d, params, **_kwargs: (
             low_profit_candidates,
             RealtimeMlDiagnostics(attempted=True, success=True),
-            {1: 0.5, 2: 0.5},
+            {1: 0.60, 2: 0.40},
         ),
     )
     monkeypatch.setattr(

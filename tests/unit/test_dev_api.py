@@ -1,0 +1,61 @@
+"""Dev API ルートのユニットテスト."""
+
+from __future__ import annotations
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pytest_mock import MockerFixture
+
+from vanguard.api.routes import dev as dev_routes
+from vanguard.auth.deps import get_current_user
+from vanguard.models.dev_inspection import (
+    PredictionDataQualityDebug,
+    PredictionModelHealthDebug,
+    RaceDevInspectionResponse,
+)
+from vanguard.services.dev_debug_service import DEV_DEBUG_HEADER
+
+
+@pytest.fixture
+def dev_client(mocker: MockerFixture) -> TestClient:
+    mocker.patch.object(dev_routes.settings_api, "dev_ui_enabled", True)
+    app = FastAPI()
+    app.include_router(dev_routes.router, prefix="/api")
+    app.dependency_overrides[get_current_user] = lambda: type("U", (), {"user_id": "u1"})()
+    return TestClient(app)
+
+
+def test_dev_inspection_requires_header(dev_client: TestClient) -> None:
+    res = dev_client.get("/api/dev/races/202601010101/inspection")
+    assert res.status_code == 403
+
+
+def test_dev_inspection_with_header(dev_client: TestClient, mocker: MockerFixture) -> None:
+    mocker.patch(
+        "vanguard.api.routes.dev.get_latest_prediction",
+        return_value=None,
+    )
+    mocker.patch(
+        "vanguard.api.routes.dev.build_race_inspection",
+        return_value=RaceDevInspectionResponse(
+            race_id="202601010101",
+            data_quality=PredictionDataQualityDebug(),
+            model_health=PredictionModelHealthDebug(
+                models_dir="artifacts/models",
+                ui_prediction_mode="realtime_first",
+                stage1_model_available=True,
+                meta_model_live_available=False,
+                pipeline_predictions_available=False,
+                pipeline_race_row_available=False,
+                ranking_aux_enabled=False,
+            ),
+        ),
+    )
+
+    res = dev_client.get(
+        "/api/dev/races/202601010101/inspection",
+        headers={DEV_DEBUG_HEADER: "1"},
+    )
+    assert res.status_code == 200
+    assert res.json()["race_id"] == "202601010101"

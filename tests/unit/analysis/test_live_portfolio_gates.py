@@ -1,0 +1,122 @@
+"""live_portfolio_gates の単体テスト."""
+
+from __future__ import annotations
+
+import datetime
+
+from vanguard.analysis.live_portfolio_gates import evaluate_live_race_portfolio_no_bet_gates
+from vanguard.analysis.portfolio_simulator import NoBetConfig, PortfolioParams
+from vanguard.models.prediction import PredictionTicket
+from vanguard.models.race import RaceDetail, RaceEntry
+
+
+def _race_detail_two_horses(*, odds_a: float = 2.0, odds_b: float = 5.0) -> RaceDetail:
+    return RaceDetail(
+        race_id="202601010101",
+        race_name="テスト",
+        race_number=1,
+        race_date=datetime.date(2026, 1, 1),
+        course_name="東京",
+        track_type="芝",
+        distance=1600,
+        track_condition="良",
+        weather="晴",
+        starter_count=2,
+        entries=[
+            RaceEntry(
+                bracket_number=1,
+                horse_number=1,
+                horse_name="A",
+                sex="牡",
+                age=4,
+                jockey_name="J",
+                trainer_name="T",
+                impost_weight=57.0,
+                odds=odds_a,
+                popularity=1,
+            ),
+            RaceEntry(
+                bracket_number=2,
+                horse_number=2,
+                horse_name="B",
+                sex="牡",
+                age=4,
+                jockey_name="K",
+                trainer_name="T",
+                impost_weight=57.0,
+                odds=odds_b,
+                popularity=2,
+            ),
+        ],
+    )
+
+
+def test_min_confidence_gap_blocks_when_gap_is_small() -> None:
+    detail = _race_detail_two_horses()
+    params = PortfolioParams(no_bet=NoBetConfig(min_confidence_gap=0.03))
+    ticket = PredictionTicket(
+        race_id=detail.race_id,
+        horse_number=1,
+        horse_name="A",
+        bet_type="win",
+        confidence=0.2,
+        expected_return_index=1.2,
+        recommended_bet_unit=1000,
+        reason="test",
+    )
+    reasons = evaluate_live_race_portfolio_no_bet_gates(
+        detail=detail,
+        candidate_tickets=[ticket],
+        win_probs_by_horse={1: 0.51, 2: 0.49},
+        feature_missing_rate=None,
+        params=params,
+    )
+    assert "min_confidence_gap" in reasons
+
+
+def test_feature_missing_skip_blocks_when_rate_exceeds_threshold() -> None:
+    detail = _race_detail_two_horses()
+    params = PortfolioParams(no_bet=NoBetConfig(skip_if_feature_missing_rate_gt=0.30))
+    ticket = PredictionTicket(
+        race_id=detail.race_id,
+        horse_number=1,
+        horse_name="A",
+        bet_type="win",
+        confidence=0.2,
+        expected_return_index=1.2,
+        recommended_bet_unit=1000,
+        reason="test",
+    )
+    reasons = evaluate_live_race_portfolio_no_bet_gates(
+        detail=detail,
+        candidate_tickets=[ticket],
+        win_probs_by_horse={1: 0.70, 2: 0.30},
+        feature_missing_rate=0.50,
+        params=params,
+    )
+    assert "skip_if_feature_missing_rate_gt" in reasons
+
+
+def test_gates_pass_when_metrics_are_healthy() -> None:
+    detail = _race_detail_two_horses()
+    params = PortfolioParams(
+        no_bet=NoBetConfig(min_confidence_gap=0.03, skip_if_feature_missing_rate_gt=0.30, min_race_ev=-1.0)
+    )
+    ticket = PredictionTicket(
+        race_id=detail.race_id,
+        horse_number=1,
+        horse_name="A",
+        bet_type="win",
+        confidence=0.2,
+        expected_return_index=1.2,
+        recommended_bet_unit=1000,
+        reason="test",
+    )
+    reasons = evaluate_live_race_portfolio_no_bet_gates(
+        detail=detail,
+        candidate_tickets=[ticket],
+        win_probs_by_horse={1: 0.70, 2: 0.20},
+        feature_missing_rate=0.10,
+        params=params,
+    )
+    assert reasons == []

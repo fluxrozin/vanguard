@@ -986,6 +986,86 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/dev/races/{race_id}/inspection": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Race Dev Inspection
+     * @description レース単位の Dev 監査 (データ品質・ゲート・ソース乖離).
+     */
+    get: operations["get_race_dev_inspection_api_dev_races__race_id__inspection_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/dev/races/{race_id}/predict-dry-run": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Post Race Predict Dry Run
+     * @description スナップショット保存なしの dry-run 予測.
+     */
+    post: operations["post_race_predict_dry_run_api_dev_races__race_id__predict_dry_run_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/dev/races/summary": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Dev Race Summaries
+     * @description Dev レース一覧フィルタ用の予測サマリー.
+     */
+    get: operations["get_dev_race_summaries_api_dev_races_summary_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/dev/monitoring/weekly-no-bet-races": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Weekly No Bet Drilldown
+     * @description 週次 NO_BET レースのドリルダウン.
+     */
+    get: operations["get_weekly_no_bet_drilldown_api_dev_monitoring_weekly_no_bet_races_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/health": {
     parameters: {
       query?: never;
@@ -1194,6 +1274,100 @@ export interface components {
       detail: string;
     };
     /**
+     * BetRecommendationDecomposition
+     * @description bet_recommendation_score の内訳.
+     */
+    BetRecommendationDecomposition: {
+      /** Ev Total Jpy */
+      ev_total_jpy?: number | null;
+      /** Std Total Jpy */
+      std_total_jpy?: number | null;
+      /** P Any Hit */
+      p_any_hit?: number | null;
+      /** Total Stake Jpy */
+      total_stake_jpy?: number | null;
+      /** Composite 0 1 */
+      composite_0_1?: number | null;
+      /** Raw Scale 1 5 */
+      raw_scale_1_5?: number | null;
+      /**
+       * Fallback Penalty Applied
+       * @default false
+       */
+      fallback_penalty_applied: boolean;
+      /**
+       * Plackett Luce Used
+       * @default false
+       */
+      plackett_luce_used: boolean;
+      /** Score */
+      score?: number | null;
+      /** Stars */
+      stars?: number | null;
+    };
+    /**
+     * DevPredictDryRunRequest
+     * @description POST /api/dev/races/{race_id}/predict-dry-run.
+     */
+    DevPredictDryRunRequest: {
+      /** Ui Prediction Mode */
+      ui_prediction_mode?: ("realtime_first" | "pipeline_first") | null;
+      /** Pro Race Tactic */
+      pro_race_tactic?: string | null;
+      /**
+       * Allow Fallback
+       * @default true
+       */
+      allow_fallback: boolean;
+    };
+    /**
+     * DevPredictDryRunResponse
+     * @description dry-run 予測結果 (スナップショット未保存).
+     */
+    DevPredictDryRunResponse: {
+      /**
+       * Dry Run
+       * @default true
+       */
+      dry_run: boolean;
+      /** @description dry-run 予測 (dev_debug 付き) */
+      prediction: components["schemas"]["LatestPredictionResponse"];
+    };
+    /**
+     * DevRaceSummaryItem
+     * @description Dev レース一覧フィルタ用の予測サマリー.
+     */
+    DevRaceSummaryItem: {
+      /** Race Id */
+      race_id: string;
+      /** Has Prediction */
+      has_prediction: boolean;
+      /** Decision */
+      decision?: string | null;
+      /** Fallback Used */
+      fallback_used?: boolean | null;
+      /** Strategy Name */
+      strategy_name?: string | null;
+      /** No Bet Reason Code */
+      no_bet_reason_code?: string | null;
+      /** Prediction Source */
+      prediction_source?: string | null;
+      /** Computed Minutes Before */
+      computed_minutes_before?: number | null;
+      /** Realtime Ml Failure Code */
+      realtime_ml_failure_code?: string | null;
+    };
+    /**
+     * DevRaceSummaryResponse
+     * @description GET /api/dev/races/summary.
+     */
+    DevRaceSummaryResponse: {
+      /** Race Date */
+      race_date: string;
+      /** Items */
+      items?: components["schemas"]["DevRaceSummaryItem"][];
+    };
+    /**
      * EntryHorseDevMetrics
      * @description 出馬表 Dev 列向け: 1 頭分の予測時点メトリクス.
      */
@@ -1343,10 +1517,50 @@ export interface components {
        */
       horse_name: string;
     };
+    /**
+     * GateWaterfallItem
+     * @description NO_BET / 品質ゲートの 1 行.
+     */
+    GateWaterfallItem: {
+      /** Gate Id */
+      gate_id: string;
+      /** Label */
+      label: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "pass" | "fail" | "skip" | "not_evaluated";
+      /** Detail */
+      detail?: string | null;
+      /**
+       * Source
+       * @default live
+       * @enum {string}
+       */
+      source: "live" | "batch_sim";
+    };
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
       detail?: components["schemas"]["ValidationError"][];
+    };
+    /**
+     * InferencePathStep
+     * @description 推論経路の 1 ステップ.
+     */
+    InferencePathStep: {
+      /** Step Id */
+      step_id: string;
+      /** Label */
+      label: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "ok" | "failed" | "skipped" | "fallback";
+      /** Detail */
+      detail?: string | null;
     };
     /**
      * JobStatusResponse
@@ -1950,6 +2164,45 @@ export interface components {
       idempotency_key?: string | null;
     };
     /**
+     * PredictionDataQualityDebug
+     * @description リアルタイム特徴量のデータ品質監査.
+     */
+    PredictionDataQualityDebug: {
+      /**
+       * Feature Missing Rate
+       * @description 学習時 feature_columns に対する NaN 率 (0〜1)
+       */
+      feature_missing_rate?: number | null;
+      /**
+       * Feature Columns Total
+       * @default 0
+       */
+      feature_columns_total: number;
+      /**
+       * Feature Columns Present
+       * @default 0
+       */
+      feature_columns_present: number;
+      /** Feature Columns Missing */
+      feature_columns_missing?: string[];
+      /** Feature Columns Imputed Defaults */
+      feature_columns_imputed_defaults?: string[];
+      /** Optional Join Entry Stats Rate */
+      optional_join_entry_stats_rate?: number | null;
+      /** Optional Join Previous Races Rate */
+      optional_join_previous_races_rate?: number | null;
+      /** Optional Join Discourse Rate */
+      optional_join_discourse_rate?: number | null;
+      /**
+       * Audit Status
+       * @default ok
+       * @enum {string}
+       */
+      audit_status: "ok" | "warn" | "critical";
+      /** Audit Message */
+      audit_message?: string | null;
+    };
+    /**
      * PredictionDevDebug
      * @description 予測 GET レスポンスに付与する Dev 専用内部数値.
      */
@@ -2002,6 +2255,17 @@ export interface components {
       entry_metrics_by_horse?: {
         [key: string]: components["schemas"]["EntryHorseDevMetrics"];
       };
+      data_quality?: components["schemas"]["PredictionDataQualityDebug"] | null;
+      model_health?: components["schemas"]["PredictionModelHealthDebug"] | null;
+      /** Gate Waterfall */
+      gate_waterfall?: components["schemas"]["GateWaterfallItem"][];
+      /** Batch Sim Gates */
+      batch_sim_gates?: components["schemas"]["GateWaterfallItem"][];
+      /** Inference Path */
+      inference_path?: components["schemas"]["InferencePathStep"][];
+      bet_rating_decomposition?:
+        | components["schemas"]["BetRecommendationDecomposition"]
+        | null;
     };
     /**
      * PredictionEvaluationResponse
@@ -2030,6 +2294,34 @@ export interface components {
       result_places?: components["schemas"]["EvaluationResultPlace"][];
       /** Tickets */
       tickets: components["schemas"]["EvaluatedTicketResult"][];
+    };
+    /**
+     * PredictionModelHealthDebug
+     * @description 推論成果物の配置状況.
+     */
+    PredictionModelHealthDebug: {
+      /** Models Dir */
+      models_dir: string;
+      /** Ui Prediction Mode */
+      ui_prediction_mode: string;
+      /** Stage1 Model Available */
+      stage1_model_available: boolean;
+      /** Meta Model Live Available */
+      meta_model_live_available: boolean;
+      /** Pipeline Predictions Available */
+      pipeline_predictions_available: boolean;
+      /** Pipeline Predictions Path */
+      pipeline_predictions_path?: string | null;
+      /**
+       * Pipeline Race Row Available
+       * @default false
+       */
+      pipeline_race_row_available: boolean;
+      /**
+       * Ranking Aux Enabled
+       * @default false
+       */
+      ranking_aux_enabled: boolean;
     };
     /**
      * PredictionResultPayload
@@ -2566,6 +2858,30 @@ export interface components {
       db_timestamp_source?: string | null;
     };
     /**
+     * RaceDevInspectionResponse
+     * @description GET /api/dev/races/{race_id}/inspection のレスポンス.
+     */
+    RaceDevInspectionResponse: {
+      /** Race Id */
+      race_id: string;
+      data_quality: components["schemas"]["PredictionDataQualityDebug"];
+      model_health: components["schemas"]["PredictionModelHealthDebug"];
+      /** Gate Waterfall */
+      gate_waterfall?: components["schemas"]["GateWaterfallItem"][];
+      /** Batch Sim Gates */
+      batch_sim_gates?: components["schemas"]["GateWaterfallItem"][];
+      /** Inference Path */
+      inference_path?: components["schemas"]["InferencePathStep"][];
+      bet_rating_decomposition?:
+        | components["schemas"]["BetRecommendationDecomposition"]
+        | null;
+      source_divergence?: components["schemas"]["SourceDivergenceDebug"] | null;
+      /** Investigation Bundle */
+      investigation_bundle?: {
+        [key: string]: unknown;
+      };
+    };
+    /**
      * RaceEntry
      * @description 出馬表の 1 行 (1 頭分).
      */
@@ -2916,6 +3232,34 @@ export interface components {
       presets?: components["schemas"]["SingleRaceOptionPresetsResponse"] | null;
     };
     /**
+     * SourceDivergenceDebug
+     * @description リアルタイム ML とパイプライン CSV の勝率ベクトル乖離.
+     */
+    SourceDivergenceDebug: {
+      /** Pipeline Available */
+      pipeline_available: boolean;
+      /** Realtime Attempted */
+      realtime_attempted: boolean;
+      /** Realtime Success */
+      realtime_success: boolean;
+      /** L1 Win Prob */
+      l1_win_prob?: number | null;
+      /** Top Horse Match */
+      top_horse_match?: boolean | null;
+      /** Pipeline Top Horse */
+      pipeline_top_horse?: number | null;
+      /** Realtime Top Horse */
+      realtime_top_horse?: number | null;
+      /** Pipeline Win Probs */
+      pipeline_win_probs?: {
+        [key: string]: number;
+      };
+      /** Realtime Win Probs */
+      realtime_win_probs?: {
+        [key: string]: number;
+      };
+    };
+    /**
      * UpsertOnLoginRequest
      * @description 内部 upsert-on-login リクエスト.
      */
@@ -2962,6 +3306,34 @@ export interface components {
       input?: unknown;
       /** Context */
       ctx?: Record<string, never>;
+    };
+    /**
+     * WeeklyNoBetDrilldownResponse
+     * @description GET /api/dev/monitoring/weekly-no-bet-races.
+     */
+    WeeklyNoBetDrilldownResponse: {
+      /** Week Label */
+      week_label: string;
+      /** Race Decision Path */
+      race_decision_path?: string | null;
+      /** Items */
+      items?: components["schemas"]["WeeklyNoBetRaceItem"][];
+    };
+    /**
+     * WeeklyNoBetRaceItem
+     * @description 週次 NO_BET ドリルダウン 1 行.
+     */
+    WeeklyNoBetRaceItem: {
+      /** Race Id */
+      race_id: string;
+      /** Race Date */
+      race_date: string;
+      /** Decision */
+      decision: string;
+      /** No Bet Reason */
+      no_bet_reason: string;
+      /** Grade Cd */
+      grade_cd?: string | null;
     };
   };
   responses: never;
@@ -4596,6 +4968,136 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["PlaySessionRecord"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_race_dev_inspection_api_dev_races__race_id__inspection_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        race_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RaceDevInspectionResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  post_race_predict_dry_run_api_dev_races__race_id__predict_dry_run_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        race_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DevPredictDryRunRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DevPredictDryRunResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_dev_race_summaries_api_dev_races_summary_get: {
+    parameters: {
+      query: {
+        /** @description レース開催日 YYYY-MM-DD */
+        date: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DevRaceSummaryResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_weekly_no_bet_drilldown_api_dev_monitoring_weekly_no_bet_races_get: {
+    parameters: {
+      query: {
+        /** @description 週ラベル (例: 2026w21) */
+        week_label: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WeeklyNoBetDrilldownResponse"];
         };
       };
       /** @description Validation Error */

@@ -25,6 +25,7 @@ from vanguard.models.race import RaceDetail
 from vanguard.models.race_inference_cache import RaceInferenceCache
 from vanguard.models.session import PlayRaceStance, SessionMode
 from vanguard.services import prediction_service as ps
+from vanguard.services.feature_quality import compute_race_feature_missing_rate
 from vanguard.services.user_budget_service import UserBudgetProfile, overlay_user_budget_on_params
 
 logger = structlog.get_logger()
@@ -75,6 +76,9 @@ def build_race_inference_cache(
     )
     candidate_tickets = ps._apply_liquidity_hard_cap(candidates=candidate_tickets, params=params)
     circuit_open, fallback_telemetry = ps._register_fallback_event(fallback_used=fallback_used)
+    feature_missing_rate = (
+        compute_race_feature_missing_rate(detail.race_id) if realtime_ml_diagnostics.attempted else None
+    )
 
     return RaceInferenceCache(
         race_id=detail.race_id,
@@ -86,6 +90,7 @@ def build_race_inference_cache(
         candidate_tickets=candidate_tickets,
         source_path=str(source_path) if source_path is not None else None,
         bet_rating_win_probs=bet_rating_win_probs,
+        feature_missing_rate=feature_missing_rate,
         fallback_used=fallback_used,
         realtime_ml_diagnostics=realtime_ml_diagnostics,
         computed_minutes_before=computed_minutes_before,
@@ -344,6 +349,7 @@ def apply_execution_for_user(
             runtime_minute_bucket=cache.runtime_minute_bucket,
             runtime_correction_profile=cache.runtime_correction_profile,
             pro_race_tactic=pro_race_tactic,
+            feature_missing_rate=cache.feature_missing_rate,
         )
     else:
         payload = ps._build_prediction_payload_odds_approximation_fallback(

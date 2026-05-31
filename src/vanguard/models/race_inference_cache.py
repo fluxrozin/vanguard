@@ -23,6 +23,7 @@ class RaceInferenceCache(BaseModel):
     candidate_tickets: list[PredictionTicket]
     source_path: str | None = None
     bet_rating_win_probs: dict[int, float] | None = None
+    feature_missing_rate: float | None = None
     fallback_used: bool = False
     realtime_ml_diagnostics: RealtimeMlDiagnostics = Field(default_factory=RealtimeMlDiagnostics)
     computed_minutes_before: int | None = None

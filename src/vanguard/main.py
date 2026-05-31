@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from vanguard.api.routes.admin_prediction_history import router as admin_prediction_history_router
 from vanguard.api.routes.admin_users import router as admin_users_router
+from vanguard.api.routes.dev import router as dev_router
 from vanguard.api.routes.internal_auth import router as internal_auth_router
 from vanguard.api.routes.me import router as me_router
 from vanguard.api.routes.monitoring import router as monitoring_router
@@ -80,6 +81,7 @@ app.include_router(races_router, prefix="/api")
 app.include_router(predictions_router, prefix="/api")
 app.include_router(portfolio_router, prefix="/api")
 app.include_router(play_sessions_router, prefix="/api")
+app.include_router(dev_router, prefix="/api")
 
 
 @app.get("/health")

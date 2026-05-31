@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { DevInternalMetricsPanel } from "@/components/v2/dev-internal-metrics-panel";
+import { DevWeeklyNoBetDrilldown } from "@/components/v2/dev-weekly-no-bet-drilldown";
 import { LabeledJsonBlock } from "@/components/v2/labeled-json-view";
 import { ShrinkPhaseIndicator } from "@/components/v2/shrink-phase-indicator";
 import { V2DevDashboardOpsSection } from "@/components/v2/v2-dev-dashboard-ops-section";
@@ -404,7 +405,14 @@ export function V2ProPerformanceDashboardView({
           </div>
 
           {showExpandedMetrics ? (
-            <div className="px-4 md:px-0">
+            <div className="space-y-4 px-4 md:px-0">
+              <DevWeeklyNoBetDrilldown
+                weekLabel={
+                  latest && typeof latest.week_label === "string"
+                    ? latest.week_label
+                    : null
+                }
+              />
               <DevInternalMetricsPanel monitoringLatest={latest} />
             </div>
           ) : null}

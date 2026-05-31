@@ -1,0 +1,96 @@
+"""Dev UI 専用 API (read-only + dry-run)."""
+
+from __future__ import annotations
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+
+from vanguard.auth.context import UserContext
+from vanguard.auth.deps import get_current_user
+from vanguard.config import settings_api
+from vanguard.models.dev_api_contract import DevPredictDryRunResponse
+from vanguard.models.dev_inspection import (
+    DevPredictDryRunRequest,
+    DevRaceSummaryResponse,
+    RaceDevInspectionResponse,
+    WeeklyNoBetDrilldownResponse,
+)
+from vanguard.services.dev_debug_service import DEV_DEBUG_HEADER, dev_debug_requested
+from vanguard.services.dev_inspection_service import (
+    build_dev_race_summaries,
+    build_race_inspection,
+    load_weekly_no_bet_drilldown,
+    run_dev_dry_run_prediction,
+)
+from vanguard.services.prediction_service import get_latest_prediction
+
+router = APIRouter(prefix="/dev", tags=["dev"])
+
+
+def _require_dev_ui(request: Request) -> None:
+    """Dev UI が有効かつ Dev debug ヘッダーがあることを要求する."""
+    if not settings_api.dev_ui_enabled:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Dev UI は無効")
+    if not dev_debug_requested(request):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Dev API には {DEV_DEBUG_HEADER}: 1 ヘッダーが必要",
+        )
+
+
+@router.get("/races/{race_id}/inspection", response_model=RaceDevInspectionResponse)
+def get_race_dev_inspection(
+    race_id: str,
+    request: Request,
+    user: Annotated[UserContext, Depends(get_current_user)],
+) -> RaceDevInspectionResponse:
+    """レース単位の Dev 監査 (データ品質・ゲート・ソース乖離)."""
+    _require_dev_ui(request)
+    latest = get_latest_prediction(user_id=user.user_id, race_id=race_id)
+    return build_race_inspection(race_id=race_id, latest=latest, include_source_divergence=True)
+
+
+@router.post("/races/{race_id}/predict-dry-run", response_model=DevPredictDryRunResponse)
+def post_race_predict_dry_run(
+    race_id: str,
+    body: DevPredictDryRunRequest,
+    request: Request,
+    _user: Annotated[UserContext, Depends(get_current_user)],
+) -> DevPredictDryRunResponse:
+    """スナップショット保存なしの dry-run 予測."""
+    _require_dev_ui(request)
+    try:
+        return run_dev_dry_run_prediction(
+            race_id=race_id,
+            ui_prediction_mode=body.ui_prediction_mode,
+            pro_race_tactic=body.pro_race_tactic,
+            allow_fallback=body.allow_fallback,
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"code": "RACE_NOT_FOUND", "message": str(exc)},
+        ) from exc
+
+
+@router.get("/races/summary", response_model=DevRaceSummaryResponse)
+def get_dev_race_summaries(
+    request: Request,
+    user: Annotated[UserContext, Depends(get_current_user)],
+    date: Annotated[str, Query(description="レース開催日 YYYY-MM-DD")],
+) -> DevRaceSummaryResponse:
+    """Dev レース一覧フィルタ用の予測サマリー."""
+    _require_dev_ui(request)
+    return build_dev_race_summaries(user_id=user.user_id, race_date=date)
+
+
+@router.get("/monitoring/weekly-no-bet-races", response_model=WeeklyNoBetDrilldownResponse)
+def get_weekly_no_bet_drilldown(
+    request: Request,
+    _user: Annotated[UserContext, Depends(get_current_user)],
+    week_label: Annotated[str, Query(description="週ラベル (例: 2026w21)")],
+) -> WeeklyNoBetDrilldownResponse:
+    """週次 NO_BET レースのドリルダウン."""
+    _require_dev_ui(request)
+    return load_weekly_no_bet_drilldown(week_label=week_label)

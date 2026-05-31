@@ -112,9 +112,32 @@ def build_prediction_dev_debug(
     bet_size_scale_effective: float | None,
 ) -> PredictionDevDebug:
     """予測レスポンス用 Dev debug を組み立てる."""
+    from vanguard.services.dev_inspection_service import (
+        build_gate_waterfall,
+        build_inference_path,
+        compute_bet_rating_decomposition,
+        compute_data_quality,
+        compute_model_health,
+        preview_batch_sim_gates,
+    )
+
     eri_thresholds = _bet_type_ev_threshold_eri(params)
     tickets = [_ticket_dev_debug(t, eri_thresholds=eri_thresholds) for t in latest.tickets]
     reference = [_ticket_dev_debug(t, eri_thresholds=eri_thresholds) for t in (latest.reference_tickets or [])]
+
+    data_quality = compute_data_quality(
+        latest.race_id,
+        missing_threshold=params.no_bet.skip_if_feature_missing_rate_gt,
+    )
+    model_health = compute_model_health(latest.race_id)
+    win_probs: dict[int, float] | None = None
+    if latest.entry_metrics_by_horse:
+        win_probs = {
+            int(hn): float(m.win_probability)
+            for hn, m in latest.entry_metrics_by_horse.items()
+            if m.win_probability is not None
+        }
+
     return PredictionDevDebug(
         decision_score_threshold=float(params.decision_score_threshold),
         ev_threshold_raw_by_bet_type=_bet_type_ev_threshold_raw(params),
@@ -128,6 +151,17 @@ def build_prediction_dev_debug(
         ticket_debug=tickets,
         reference_ticket_debug=reference,
         entry_metrics_by_horse=dict(latest.entry_metrics_by_horse or {}),
+        data_quality=data_quality,
+        model_health=model_health,
+        gate_waterfall=build_gate_waterfall(latest, params),
+        batch_sim_gates=preview_batch_sim_gates(
+            latest.race_id,
+            params=params,
+            win_probs=win_probs,
+            feature_missing_rate=data_quality.feature_missing_rate,
+        ),
+        inference_path=build_inference_path(latest),
+        bet_rating_decomposition=compute_bet_rating_decomposition(latest),
     )
 
 

@@ -6,6 +6,14 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from vanguard.models.dev_inspection import (
+    BetRecommendationDecomposition,
+    GateWaterfallItem,
+    InferencePathStep,
+    PredictionDataQualityDebug,
+    PredictionModelHealthDebug,
+)
+
 EntryCandidateTier = Literal["executable", "reference", "none"]
 EntryProbabilitySource = Literal["ml", "pipeline", "odds_implied"]
 
@@ -81,6 +89,12 @@ class PredictionDevDebug(BaseModel):
         default_factory=dict,
         description="全出走馬の Dev 出馬表メトリクス (予測時点固定)",
     )
+    data_quality: PredictionDataQualityDebug | None = None
+    model_health: PredictionModelHealthDebug | None = None
+    gate_waterfall: list[GateWaterfallItem] = Field(default_factory=list)
+    batch_sim_gates: list[GateWaterfallItem] = Field(default_factory=list)
+    inference_path: list[InferencePathStep] = Field(default_factory=list)
+    bet_rating_decomposition: BetRecommendationDecomposition | None = None
 
 
 class PortfolioBudgetDevDebug(BaseModel):

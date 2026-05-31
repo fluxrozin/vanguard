@@ -36,6 +36,9 @@ _PRIORITY: tuple[str, ...] = (
     "single_race_gate_min_ticket_count",
     "no_feasible_tickets",
     "no_candidate",
+    "skip_if_feature_missing_rate_gt",
+    "skip_if_odds_drop_gt",
+    "skip_if_volatility_gt",
     "min_race_ev",
     "min_confidence_gap",
 )

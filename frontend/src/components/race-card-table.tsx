@@ -412,13 +412,24 @@ export function RaceCardTable({
                   {sortIndicator("dev_edge")}
                 </span>
               ),
-              cell: ({ row }: { row: { original: RaceEntry } }) => (
-                <span className="font-mono text-xs tabular-nums">
-                  {formatDevMetricValue(
-                    metricsByHorse.get(row.original.horse_number)?.model_edge,
-                  )}
-                </span>
-              ),
+              cell: ({ row }: { row: { original: RaceEntry } }) => {
+                const edge = metricsByHorse.get(
+                  row.original.horse_number,
+                )?.model_edge;
+                const heat =
+                  edge == null
+                    ? ""
+                    : edge > 0.02
+                      ? "bg-emerald-100/80"
+                      : edge < -0.02
+                        ? "bg-red-100/60"
+                        : "";
+                return (
+                  <span className={cn("font-mono text-xs tabular-nums", heat)}>
+                    {formatDevMetricValue(edge)}
+                  </span>
+                );
+              },
             },
             {
               id: "dev_p_rank",

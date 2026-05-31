@@ -13,6 +13,7 @@ import {
 import { useParams, useSearchParams } from "next/navigation";
 
 import { DevInternalMetricsPanel } from "@/components/v2/dev-internal-metrics-panel";
+import { DevRaceInspectionSection } from "@/components/v2/dev-race-inspection-section";
 import { ProRaceTacticField } from "@/components/v2/pro-race-tactic-field";
 import { V2PredictionResultPanel } from "@/components/v2/v2-prediction-result-panel";
 import { V2PredictionUpdateMetadata } from "@/components/v2/v2-prediction-update-metadata";
@@ -25,8 +26,14 @@ import {
   normalizeProRaceTacticForUi,
   type ProRaceTacticUiKey,
 } from "@/constants/pro-race-tactic";
-import { fetchPortfolioBudget } from "@/lib/api-client";
-import type { PortfolioBudgetSnapshot } from "@/lib/types";
+import {
+  fetchPortfolioBudget,
+  fetchPredictionByVersion,
+} from "@/lib/api-client";
+import type {
+  LatestPredictionResponse,
+  PortfolioBudgetSnapshot,
+} from "@/lib/types";
 import { syncProSessionForRoute } from "@/lib/v2-route-guards";
 import { useRaceEntryDisplay } from "@/lib/use-race-entry-display";
 import { useV2RacePredict } from "@/lib/use-v2-race-predict";
@@ -63,6 +70,8 @@ function V2ProRaceDetailViewContent({
     raceCardOnlyRaceId === raceId && predictionVersionFromUrl == null;
   const [portfolioBudget, setPortfolioBudget] =
     useState<PortfolioBudgetSnapshot | null>(null);
+  const [dryRunPreview, setDryRunPreview] =
+    useState<LatestPredictionResponse | null>(null);
 
   useEffect(() => {
     if (!readOnly) {
@@ -148,7 +157,7 @@ function V2ProRaceDetailViewContent({
     preferRaceCardOnly,
   });
 
-  const entryDisplay = useRaceEntryDisplay(race, prediction);
+  const entryDisplay = useRaceEntryDisplay(race, dryRunPreview ?? prediction);
 
   useLayoutEffect(() => {
     resolveProRaceTacticLiveRef.current = (): ProRaceTacticUiKey | null => {
@@ -263,9 +272,18 @@ function V2ProRaceDetailViewContent({
           />
 
           {showInternalMetrics ? (
-            <div className="px-4 md:px-0">
+            <div className="space-y-4 px-4 md:px-0">
+              <DevRaceInspectionSection
+                raceId={raceId}
+                prediction={dryRunPreview ?? prediction}
+                snapshots={predictionSnapshots}
+                getPredictionByVersion={(version) =>
+                  fetchPredictionByVersion(raceId, version)
+                }
+                onDryRunResult={setDryRunPreview}
+              />
               <DevInternalMetricsPanel
-                prediction={prediction}
+                prediction={dryRunPreview ?? prediction}
                 portfolioBudget={portfolioBudget}
               />
             </div>

@@ -2410,6 +2410,192 @@
         }
       }
     },
+    "/api/dev/races/{race_id}/inspection": {
+      "get": {
+        "tags": [
+          "dev"
+        ],
+        "summary": "Get Race Dev Inspection",
+        "description": "レース単位の Dev 監査 (データ品質・ゲート・ソース乖離).",
+        "operationId": "get_race_dev_inspection_api_dev_races__race_id__inspection_get",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceDevInspectionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dev/races/{race_id}/predict-dry-run": {
+      "post": {
+        "tags": [
+          "dev"
+        ],
+        "summary": "Post Race Predict Dry Run",
+        "description": "スナップショット保存なしの dry-run 予測.",
+        "operationId": "post_race_predict_dry_run_api_dev_races__race_id__predict_dry_run_post",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DevPredictDryRunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevPredictDryRunResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dev/races/summary": {
+      "get": {
+        "tags": [
+          "dev"
+        ],
+        "summary": "Get Dev Race Summaries",
+        "description": "Dev レース一覧フィルタ用の予測サマリー.",
+        "operationId": "get_dev_race_summaries_api_dev_races_summary_get",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "レース開催日 YYYY-MM-DD",
+              "title": "Date"
+            },
+            "description": "レース開催日 YYYY-MM-DD"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevRaceSummaryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dev/monitoring/weekly-no-bet-races": {
+      "get": {
+        "tags": [
+          "dev"
+        ],
+        "summary": "Get Weekly No Bet Drilldown",
+        "description": "週次 NO_BET レースのドリルダウン.",
+        "operationId": "get_weekly_no_bet_drilldown_api_dev_monitoring_weekly_no_bet_races_get",
+        "parameters": [
+          {
+            "name": "week_label",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "週ラベル (例: 2026w21)",
+              "title": "Week Label"
+            },
+            "description": "週ラベル (例: 2026w21)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyNoBetDrilldownResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -2784,6 +2970,285 @@
         "title": "AuthErrorResponse",
         "description": "認証エラー."
       },
+      "BetRecommendationDecomposition": {
+        "properties": {
+          "ev_total_jpy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ev Total Jpy"
+          },
+          "std_total_jpy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Std Total Jpy"
+          },
+          "p_any_hit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Any Hit"
+          },
+          "total_stake_jpy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Stake Jpy"
+          },
+          "composite_0_1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Composite 0 1"
+          },
+          "raw_scale_1_5": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Scale 1 5"
+          },
+          "fallback_penalty_applied": {
+            "type": "boolean",
+            "title": "Fallback Penalty Applied",
+            "default": false
+          },
+          "plackett_luce_used": {
+            "type": "boolean",
+            "title": "Plackett Luce Used",
+            "default": false
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "stars": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stars"
+          }
+        },
+        "type": "object",
+        "title": "BetRecommendationDecomposition",
+        "description": "bet_recommendation_score の内訳."
+      },
+      "DevPredictDryRunRequest": {
+        "properties": {
+          "ui_prediction_mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "realtime_first",
+                  "pipeline_first"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ui Prediction Mode"
+          },
+          "pro_race_tactic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pro Race Tactic"
+          },
+          "allow_fallback": {
+            "type": "boolean",
+            "title": "Allow Fallback",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "DevPredictDryRunRequest",
+        "description": "POST /api/dev/races/{race_id}/predict-dry-run."
+      },
+      "DevPredictDryRunResponse": {
+        "properties": {
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run",
+            "default": true
+          },
+          "prediction": {
+            "$ref": "#/components/schemas/LatestPredictionResponse",
+            "description": "dry-run 予測 (dev_debug 付き)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "prediction"
+        ],
+        "title": "DevPredictDryRunResponse",
+        "description": "dry-run 予測結果 (スナップショット未保存)."
+      },
+      "DevRaceSummaryItem": {
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "title": "Race Id"
+          },
+          "has_prediction": {
+            "type": "boolean",
+            "title": "Has Prediction"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision"
+          },
+          "fallback_used": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Used"
+          },
+          "strategy_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strategy Name"
+          },
+          "no_bet_reason_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No Bet Reason Code"
+          },
+          "prediction_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prediction Source"
+          },
+          "computed_minutes_before": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Computed Minutes Before"
+          },
+          "realtime_ml_failure_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Realtime Ml Failure Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_id",
+          "has_prediction"
+        ],
+        "title": "DevRaceSummaryItem",
+        "description": "Dev レース一覧フィルタ用の予測サマリー."
+      },
+      "DevRaceSummaryResponse": {
+        "properties": {
+          "race_date": {
+            "type": "string",
+            "title": "Race Date"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DevRaceSummaryItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_date"
+        ],
+        "title": "DevRaceSummaryResponse",
+        "description": "GET /api/dev/races/summary."
+      },
       "EntryHorseDevMetrics": {
         "properties": {
           "horse_number": {
@@ -3056,6 +3521,56 @@
         "title": "EvaluationResultPlace",
         "description": "評価 UI 向け: 確定着順 1〜3 位(参考表示)."
       },
+      "GateWaterfallItem": {
+        "properties": {
+          "gate_id": {
+            "type": "string",
+            "title": "Gate Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "skip",
+              "not_evaluated"
+            ],
+            "title": "Status"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "live",
+              "batch_sim"
+            ],
+            "title": "Source",
+            "default": "live"
+          }
+        },
+        "type": "object",
+        "required": [
+          "gate_id",
+          "label",
+          "status"
+        ],
+        "title": "GateWaterfallItem",
+        "description": "NO_BET / 品質ゲートの 1 行."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -3068,6 +3583,47 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "InferencePathStep": {
+        "properties": {
+          "step_id": {
+            "type": "string",
+            "title": "Step Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "failed",
+              "skipped",
+              "fallback"
+            ],
+            "title": "Status"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step_id",
+          "label",
+          "status"
+        ],
+        "title": "InferencePathStep",
+        "description": "推論経路の 1 ステップ."
       },
       "JobStatusResponse": {
         "properties": {
@@ -4421,6 +4977,103 @@
         "title": "PredictRaceRequest",
         "description": "予測ジョブ起動リクエスト."
       },
+      "PredictionDataQualityDebug": {
+        "properties": {
+          "feature_missing_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feature Missing Rate",
+            "description": "学習時 feature_columns に対する NaN 率 (0〜1)"
+          },
+          "feature_columns_total": {
+            "type": "integer",
+            "title": "Feature Columns Total",
+            "default": 0
+          },
+          "feature_columns_present": {
+            "type": "integer",
+            "title": "Feature Columns Present",
+            "default": 0
+          },
+          "feature_columns_missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Feature Columns Missing"
+          },
+          "feature_columns_imputed_defaults": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Feature Columns Imputed Defaults"
+          },
+          "optional_join_entry_stats_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optional Join Entry Stats Rate"
+          },
+          "optional_join_previous_races_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optional Join Previous Races Rate"
+          },
+          "optional_join_discourse_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optional Join Discourse Rate"
+          },
+          "audit_status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "warn",
+              "critical"
+            ],
+            "title": "Audit Status",
+            "default": "ok"
+          },
+          "audit_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audit Message"
+          }
+        },
+        "type": "object",
+        "title": "PredictionDataQualityDebug",
+        "description": "リアルタイム特徴量のデータ品質監査."
+      },
       "PredictionDevDebug": {
         "properties": {
           "decision_score_threshold": {
@@ -4529,6 +5182,57 @@
             "type": "object",
             "title": "Entry Metrics By Horse",
             "description": "全出走馬の Dev 出馬表メトリクス (予測時点固定)"
+          },
+          "data_quality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PredictionDataQualityDebug"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model_health": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PredictionModelHealthDebug"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gate_waterfall": {
+            "items": {
+              "$ref": "#/components/schemas/GateWaterfallItem"
+            },
+            "type": "array",
+            "title": "Gate Waterfall"
+          },
+          "batch_sim_gates": {
+            "items": {
+              "$ref": "#/components/schemas/GateWaterfallItem"
+            },
+            "type": "array",
+            "title": "Batch Sim Gates"
+          },
+          "inference_path": {
+            "items": {
+              "$ref": "#/components/schemas/InferencePathStep"
+            },
+            "type": "array",
+            "title": "Inference Path"
+          },
+          "bet_rating_decomposition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BetRecommendationDecomposition"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -4596,6 +5300,61 @@
         ],
         "title": "PredictionEvaluationResponse",
         "description": "評価モード API のレスポンス."
+      },
+      "PredictionModelHealthDebug": {
+        "properties": {
+          "models_dir": {
+            "type": "string",
+            "title": "Models Dir"
+          },
+          "ui_prediction_mode": {
+            "type": "string",
+            "title": "Ui Prediction Mode"
+          },
+          "stage1_model_available": {
+            "type": "boolean",
+            "title": "Stage1 Model Available"
+          },
+          "meta_model_live_available": {
+            "type": "boolean",
+            "title": "Meta Model Live Available"
+          },
+          "pipeline_predictions_available": {
+            "type": "boolean",
+            "title": "Pipeline Predictions Available"
+          },
+          "pipeline_predictions_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pipeline Predictions Path"
+          },
+          "pipeline_race_row_available": {
+            "type": "boolean",
+            "title": "Pipeline Race Row Available",
+            "default": false
+          },
+          "ranking_aux_enabled": {
+            "type": "boolean",
+            "title": "Ranking Aux Enabled",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "models_dir",
+          "ui_prediction_mode",
+          "stage1_model_available",
+          "meta_model_live_available",
+          "pipeline_predictions_available"
+        ],
+        "title": "PredictionModelHealthDebug",
+        "description": "推論成果物の配置状況."
       },
       "PredictionResultPayload": {
         "properties": {
@@ -5813,6 +6572,74 @@
         "title": "RaceDetail",
         "description": "レース詳細 + 出馬表."
       },
+      "RaceDevInspectionResponse": {
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "title": "Race Id"
+          },
+          "data_quality": {
+            "$ref": "#/components/schemas/PredictionDataQualityDebug"
+          },
+          "model_health": {
+            "$ref": "#/components/schemas/PredictionModelHealthDebug"
+          },
+          "gate_waterfall": {
+            "items": {
+              "$ref": "#/components/schemas/GateWaterfallItem"
+            },
+            "type": "array",
+            "title": "Gate Waterfall"
+          },
+          "batch_sim_gates": {
+            "items": {
+              "$ref": "#/components/schemas/GateWaterfallItem"
+            },
+            "type": "array",
+            "title": "Batch Sim Gates"
+          },
+          "inference_path": {
+            "items": {
+              "$ref": "#/components/schemas/InferencePathStep"
+            },
+            "type": "array",
+            "title": "Inference Path"
+          },
+          "bet_rating_decomposition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BetRecommendationDecomposition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_divergence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceDivergenceDebug"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "investigation_bundle": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Investigation Bundle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_id",
+          "data_quality",
+          "model_health"
+        ],
+        "title": "RaceDevInspectionResponse",
+        "description": "GET /api/dev/races/{race_id}/inspection のレスポンス."
+      },
       "RaceEntry": {
         "properties": {
           "bracket_number": {
@@ -6483,6 +7310,88 @@
         "title": "SingleRaceUiOverridesEnvelope",
         "description": "単体レース UI プリセットの永続化状態."
       },
+      "SourceDivergenceDebug": {
+        "properties": {
+          "pipeline_available": {
+            "type": "boolean",
+            "title": "Pipeline Available"
+          },
+          "realtime_attempted": {
+            "type": "boolean",
+            "title": "Realtime Attempted"
+          },
+          "realtime_success": {
+            "type": "boolean",
+            "title": "Realtime Success"
+          },
+          "l1_win_prob": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "L1 Win Prob"
+          },
+          "top_horse_match": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Horse Match"
+          },
+          "pipeline_top_horse": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pipeline Top Horse"
+          },
+          "realtime_top_horse": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Realtime Top Horse"
+          },
+          "pipeline_win_probs": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Pipeline Win Probs"
+          },
+          "realtime_win_probs": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Realtime Win Probs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pipeline_available",
+          "realtime_attempted",
+          "realtime_success"
+        ],
+        "title": "SourceDivergenceDebug",
+        "description": "リアルタイム ML とパイプライン CSV の勝率ベクトル乖離."
+      },
       "UpsertOnLoginRequest": {
         "properties": {
           "email": {
@@ -6585,6 +7494,78 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WeeklyNoBetDrilldownResponse": {
+        "properties": {
+          "week_label": {
+            "type": "string",
+            "title": "Week Label"
+          },
+          "race_decision_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Race Decision Path"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WeeklyNoBetRaceItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "week_label"
+        ],
+        "title": "WeeklyNoBetDrilldownResponse",
+        "description": "GET /api/dev/monitoring/weekly-no-bet-races."
+      },
+      "WeeklyNoBetRaceItem": {
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "title": "Race Id"
+          },
+          "race_date": {
+            "type": "string",
+            "title": "Race Date"
+          },
+          "decision": {
+            "type": "string",
+            "title": "Decision"
+          },
+          "no_bet_reason": {
+            "type": "string",
+            "title": "No Bet Reason"
+          },
+          "grade_cd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade Cd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_id",
+          "race_date",
+          "decision",
+          "no_bet_reason"
+        ],
+        "title": "WeeklyNoBetRaceItem",
+        "description": "週次 NO_BET ドリルダウン 1 行."
       }
     }
   }

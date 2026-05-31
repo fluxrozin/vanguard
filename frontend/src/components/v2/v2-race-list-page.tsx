@@ -2,11 +2,17 @@
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import {
+  DevRaceListFilters,
+  matchesDevRaceFilter,
+  type DevRaceListFilter,
+} from "@/components/v2/dev-race-list-filters";
 import { DateSelector } from "@/components/date-selector";
 import { V2RaceList } from "@/components/v2/v2-race-list";
 import { V2RaceOperationalStatusHelpModal } from "@/components/v2/v2-race-operational-status-help-modal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchRaceOperationalStatus, fetchRacesByDate } from "@/lib/api-client";
+import type { DevRaceSummaryItem } from "@/lib/dev-inspection-types";
 import type { RaceOperationalStatusItem, RaceSummary } from "@/lib/types";
 import { useRaceListDate } from "@/lib/use-race-list-date";
 
@@ -35,6 +41,7 @@ interface V2RaceListPageProps {
   buildRaceHref: (raceId: string, date: string, courseCd: string) => string;
   sessionMode?: "pro" | "play";
   playSessionId?: string;
+  showDevFilters?: boolean;
 }
 
 function V2RaceListPageContent({
@@ -43,10 +50,13 @@ function V2RaceListPageContent({
   buildRaceHref,
   sessionMode = "pro",
   playSessionId,
+  showDevFilters = false,
 }: V2RaceListPageProps) {
   const searchParams = useSearchParams();
   const { date, setDate, dateStr, availableDates, dateReady } =
     useRaceListDate(searchParams);
+  const [devFilter, setDevFilter] = useState<DevRaceListFilter>("all");
+  const [devSummaries, setDevSummaries] = useState<DevRaceSummaryItem[]>([]);
   const [selectedCourseCd, setSelectedCourseCd] = useState<string>(
     () => searchParams.get("course") ?? "",
   );
@@ -151,6 +161,15 @@ function V2RaceListPageContent({
     return () => ac.abort();
   }, [racesLoaded, dateStr, sessionMode, playSessionId]);
 
+  const filteredRaces = useMemo(() => {
+    if (!showDevFilters || devFilter === "all") {
+      return races;
+    }
+    return races.filter((r) =>
+      matchesDevRaceFilter(r.race_id, devFilter, devSummaries),
+    );
+  }, [races, showDevFilters, devFilter, devSummaries]);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 px-4 sm:flex-row sm:items-start sm:justify-between md:px-0">
@@ -171,6 +190,15 @@ function V2RaceListPageContent({
         </div>
       </div>
 
+      {showDevFilters && dateReady ? (
+        <DevRaceListFilters
+          dateStr={dateStr}
+          filter={devFilter}
+          onFilterChange={setDevFilter}
+          onSummariesLoaded={setDevSummaries}
+        />
+      ) : null}
+
       {loading && (
         <div className="divide-y md:overflow-hidden md:rounded-lg md:border">
           {Array.from({ length: 6 }).map((_, i) => (
@@ -187,7 +215,7 @@ function V2RaceListPageContent({
 
       {!loading && !error && (
         <V2RaceList
-          races={races}
+          races={filteredRaces}
           date={dateStr}
           selectedCourseCd={activeCourseCd}
           onCourseChange={setSelectedCourseCd}

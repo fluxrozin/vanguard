@@ -29,6 +29,7 @@ from vanguard.analysis.bet_type_calibrator import (
     predict_show_odds,
     predict_show_probability,
 )
+from vanguard.analysis.live_portfolio_gates import evaluate_live_race_portfolio_no_bet_gates
 from vanguard.analysis.milp_selector import select_tickets_milp_api
 from vanguard.analysis.plackett_luce import sample_plackett_luce_ranking
 from vanguard.analysis.portfolio_simulator import PortfolioParams, load_params_from_toml
@@ -80,6 +81,7 @@ from vanguard.models.prediction import (
 from vanguard.models.race import RaceDetail, RaceEntry
 from vanguard.models.race_inference_cache import RaceInferenceCache
 from vanguard.models.session import PlayRaceStance, SessionMode
+from vanguard.services.feature_quality import compute_race_feature_missing_rate
 from vanguard.services.inference_engine import get_bet_type_calibrators
 from vanguard.services.inference_engine import predict_race as ml_predict_race
 from vanguard.services.meta_inference_engine import apply_meta_to_stage1_predictions
@@ -3068,8 +3070,50 @@ def _build_prediction_payload_from_resolved_candidates(
     runtime_minute_bucket: str = "default",
     runtime_correction_profile: dict[str, float] | None = None,
     pro_race_tactic: ProRaceTactic | None = None,
+    feature_missing_rate: float | None = None,
 ) -> PredictionResultPayload:
     """パイプラインまたはリアルタイムで得た候補から BET/NO_BET ペイロードを組み立てる."""
+    race_wp_for_gates = (
+        bet_rating_win_probs
+        if bet_rating_win_probs is not None
+        else _win_probabilities_by_horse_from_race_detail(detail)
+    )
+    resolved_feature_rate = feature_missing_rate
+    if resolved_feature_rate is None and realtime_ml_diagnostics.attempted:
+        resolved_feature_rate = compute_race_feature_missing_rate(detail.race_id)
+    portfolio_gate_reasons = evaluate_live_race_portfolio_no_bet_gates(
+        detail=detail,
+        candidate_tickets=candidate_tickets,
+        win_probs_by_horse=race_wp_for_gates,
+        feature_missing_rate=resolved_feature_rate,
+        params=params,
+        grade_special_target=grade_special_target,
+    )
+    if portfolio_gate_reasons:
+        reason_code = resolve_no_bet_reason_code(gate_reasons=tuple(portfolio_gate_reasons))
+        logger.info(
+            "live portfolio NO_BET ゲートにより見送り",
+            race_id=detail.race_id,
+            gate_reasons=portfolio_gate_reasons,
+            reason_code=reason_code,
+        )
+        return _build_no_bet_payload(
+            detail=detail,
+            data_version=data_version,
+            snapshot_at=snapshot_at,
+            fallback_used=fallback_used,
+            realtime_ml_diagnostics=realtime_ml_diagnostics,
+            computed_minutes_before=computed_minutes_before,
+            applied_minutes_before=applied_minutes_before,
+            reason_code=reason_code,
+            reason=get_no_bet_reason_label(reason_code) or ",".join(portfolio_gate_reasons),
+            budget_per_race=budget_per_race,
+            budget_per_day=budget_per_day,
+            strategy_mode=strategy_mode,
+            single_race_preset=single_race_preset_for_response,
+            single_race_applied_options=single_race_applied_options,
+        )
+
     if not show_wide_enabled:
         candidate_tickets = [x for x in candidate_tickets if x.bet_type == "win"]
     executable_candidates = [x for x in candidate_tickets if x.expected_return_index >= ev_thresholds[x.bet_type]]
@@ -3577,6 +3621,7 @@ def _build_prediction_payload(
     pro_race_tactic: ProRaceTactic | None = None,
     play_budget_per_race: int | None = None,
     play_race_stance: PlayRaceStance | None = None,
+    ui_prediction_mode_override: str | None = None,
 ) -> PredictionResultPayload:
     single_race_preset_for_response: SingleRacePresetKey | None = (
         single_race_preset if strategy_mode == "single_race_opt" else None
@@ -3607,7 +3652,7 @@ def _build_prediction_payload(
     if _uses_v2_simple_budget(session_mode=session_mode):
         grade_special_target = False
     limited_release_mode = _is_limited_release_mode()
-    ui_prediction_mode = _resolve_ui_prediction_mode()
+    ui_prediction_mode = ui_prediction_mode_override or _resolve_ui_prediction_mode()
     runtime_correction_profile = _runtime_minute_correction_profile()
     runtime_odds_factor, runtime_slippage_rate, runtime_minute_bucket = _resolve_runtime_adjustments(
         applied_minutes_before=applied_minutes_before,
@@ -3673,6 +3718,9 @@ def _build_prediction_payload(
 
     candidate_tickets = _apply_liquidity_hard_cap(candidates=candidate_tickets, params=params)
     circuit_open, fallback_telemetry = _register_fallback_event(fallback_used=fallback_used)
+    feature_missing_rate = (
+        compute_race_feature_missing_rate(detail.race_id) if realtime_ml_diagnostics.attempted else None
+    )
     if circuit_open:
         logger.warning(
             "fallback サーキットブレーカーが開いたため見送り",
@@ -3734,6 +3782,7 @@ def _build_prediction_payload(
                 runtime_minute_bucket=runtime_minute_bucket,
                 runtime_correction_profile=runtime_correction_profile,
                 pro_race_tactic=pro_race_tactic,
+                feature_missing_rate=feature_missing_rate,
             )
         )
 
