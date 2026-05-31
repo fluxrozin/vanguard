@@ -376,6 +376,11 @@ export function PredictionResultCard({
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <CardTitle className="flex flex-wrap items-center gap-2 text-base">
             {prediction.decision === "NO_BET" ? "レース見送り" : "購入候補馬券"}
+            <PredictionConfidenceStars
+              score={prediction.prediction_confidence_score}
+              stars={prediction.prediction_confidence_stars}
+              compact
+            />
             {prediction.fallback_used && (
               <Badge variant="secondary">フォールバック実行</Badge>
             )}
@@ -384,17 +389,6 @@ export function PredictionResultCard({
                 <Badge variant="destructive">発走超過</Badge>
               )}
           </CardTitle>
-          <div className="flex flex-col items-end gap-2">
-            <PredictionConfidenceStars
-              score={prediction.prediction_confidence_score}
-              stars={prediction.prediction_confidence_stars}
-            />
-            <BetStrengthStars
-              score={prediction.bet_recommendation_score}
-              stars={prediction.bet_recommendation_stars}
-              decision={prediction.decision}
-            />
-          </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
@@ -402,6 +396,16 @@ export function PredictionResultCard({
           tickets={ticketsToShow}
           isReference={prediction.decision === "NO_BET"}
           race={race}
+          headingTrailing={
+            ticketsToShow.length > 0 ? (
+              <BetStrengthStars
+                score={prediction.bet_recommendation_score}
+                stars={prediction.bet_recommendation_stars}
+                decision={prediction.decision}
+                compact
+              />
+            ) : undefined
+          }
         />
         <PredictionEvaluationPanel
           prediction={prediction}

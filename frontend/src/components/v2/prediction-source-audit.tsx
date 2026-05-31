@@ -1,8 +1,6 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { BetStrengthStars } from "@/components/v2/bet-strength-stars";
-import { PredictionConfidenceStars } from "@/components/v2/prediction-confidence-stars";
 import {
   getStrategyNameLabel,
   isCanonicalRealtimeStrategy,
@@ -100,17 +98,6 @@ export function PredictionSourceAudit({
           </Badge>
         )}
         {isPastPostTime && <Badge variant="destructive">発走時刻超過</Badge>}
-        <PredictionConfidenceStars
-          score={prediction.prediction_confidence_score}
-          stars={prediction.prediction_confidence_stars}
-          compact
-        />
-        <BetStrengthStars
-          score={prediction.bet_recommendation_score}
-          stars={prediction.bet_recommendation_stars}
-          decision={prediction.decision}
-          compact
-        />
       </div>
       <p className="text-muted-foreground">
         {isPastPostTime ? (

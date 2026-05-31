@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { Badge } from "@/components/ui/badge";
 import { getBetTypeLabel } from "@/lib/bet-types";
 import { formatYen } from "@/lib/format-utils";
@@ -171,10 +173,13 @@ export function PatInstructionPanel({
   tickets,
   isReference,
   race,
+  headingTrailing,
 }: {
   tickets: LatestPredictionResponse["tickets"];
   isReference: boolean;
   race?: RaceDetail | null;
+  /** 見出し行の右端（例: 勝負度） */
+  headingTrailing?: ReactNode;
 }) {
   if (tickets.length === 0) return null;
   const lines = buildPatInstructionLines(tickets);
@@ -186,20 +191,25 @@ export function PatInstructionPanel({
 
   return (
     <div className="space-y-2">
-      <div className="mb-2 space-y-0.5">
-        <p
-          className={cn(
-            "text-xs font-medium",
-            isReference ? "text-muted-foreground/80" : "text-muted-foreground",
-          )}
-        >
-          {title}
-        </p>
-        {subtitle ? (
-          <p className="text-muted-foreground/70 text-[10px] font-medium">
-            {subtitle}
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <div className="space-y-0.5">
+          <p
+            className={cn(
+              "text-xs font-medium",
+              isReference
+                ? "text-muted-foreground/80"
+                : "text-muted-foreground",
+            )}
+          >
+            {title}
           </p>
-        ) : null}
+          {subtitle ? (
+            <p className="text-muted-foreground/70 text-[10px] font-medium">
+              {subtitle}
+            </p>
+          ) : null}
+        </div>
+        {headingTrailing}
       </div>
 
       <div

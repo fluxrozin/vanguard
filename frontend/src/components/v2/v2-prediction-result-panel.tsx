@@ -2,6 +2,7 @@
 
 import type { ComponentProps } from "react";
 import { PredictionSourceAudit } from "@/components/v2/prediction-source-audit";
+import { PredictionConfidenceStars } from "@/components/v2/prediction-confidence-stars";
 import { PredictionTimelinePanel } from "@/components/v2/prediction-timeline-panel";
 import { V2PredictionResult } from "@/components/v2/v2-prediction-result";
 import type {
@@ -59,7 +60,16 @@ export function V2PredictionResultPanel({
 
   return (
     <section aria-label="予測結果" className="space-y-4 text-sm">
-      <h3 className="px-4 text-base font-semibold md:px-0">予測結果</h3>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 md:px-0">
+        <h3 className="text-base font-semibold">予測結果</h3>
+        {prediction && (
+          <PredictionConfidenceStars
+            score={prediction.prediction_confidence_score}
+            stars={prediction.prediction_confidence_stars}
+            compact
+          />
+        )}
+      </div>
 
       {prediction && (
         <div
