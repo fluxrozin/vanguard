@@ -405,6 +405,7 @@ export function PredictionResultCard({
               {formatMinutesBeforeStartWithJst(
                 race ?? undefined,
                 prediction.applied_minutes_before,
+                { forAppliedOdds: true },
               )}
             </p>
           )}

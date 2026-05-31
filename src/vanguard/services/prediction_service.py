@@ -860,6 +860,12 @@ def _resolve_target_snapshot_minute(
     if not minute_counts:
         return None
     available_minutes = sorted(minute_counts.keys())
+    if computed_minutes_before is not None and computed_minutes_before <= 0:
+        # 発走後予測: 利用可能な pre-race スナップショットのうち発走に最も近い時点を採用する。
+        return min(
+            available_minutes,
+            key=lambda minute: (-minute_counts[minute], minute),
+        )
     if computed_minutes_before is None:
         # n算出不能時は、カバレッジ優先で既定30分に近い時点を採用する。
         return max(available_minutes, key=lambda minute: (minute_counts[minute], -abs(minute - 30), minute))
@@ -907,8 +913,6 @@ def _apply_runtime_snapshot_odds(detail: RaceDetail) -> tuple[RaceDetail, int | 
                 continue
             entry.odds = float(applied_odds)
         updated_detail.entries = _derive_popularity_from_win_odds(updated_detail.entries)
-        if applied_minutes_before is None:
-            applied_minutes_before = computed_minutes_before
         return updated_detail, computed_minutes_before, applied_minutes_before
 
     odds_by_horse_and_minute = get_race_snapshot_odds_by_minute(detail.race_id)

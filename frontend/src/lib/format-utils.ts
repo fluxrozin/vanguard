@@ -299,8 +299,23 @@ export function formatOddsSnapshotJstFromRaceSchedule(
 export function formatMinutesBeforeStartWithJst(
   schedule: RacePostSchedule | null | undefined,
   minutesBeforeStart: number | null | undefined,
+  options?: { forAppliedOdds?: boolean },
 ): string {
   if (minutesBeforeStart == null) return "不明";
+  if (options?.forAppliedOdds) {
+    const parts = getAppliedOddsReferenceParts(schedule, minutesBeforeStart);
+    if (!parts) return "不明";
+    return parts.jst ? `${parts.relative}（${parts.jst}）` : parts.relative;
+  }
+  if (minutesBeforeStart < 0) {
+    return `発走後 ${Math.abs(minutesBeforeStart)} 分`;
+  }
+  if (minutesBeforeStart === 0) {
+    const rel = "発走時点";
+    if (!schedule) return rel;
+    const jst = formatOddsSnapshotJstFromRaceSchedule(schedule, 0);
+    return jst ? `${rel}（${jst}）` : rel;
+  }
   const rel = `${minutesBeforeStart}分前`;
   if (!schedule) return rel;
   const jst = formatOddsSnapshotJstFromRaceSchedule(
@@ -317,16 +332,31 @@ export type AppliedOddsReferenceParts = {
 };
 
 /**
+ * 参照オッズの発走前分数から相対ラベルを組み立てる（0 = 発走時点）。
+ */
+export function formatAppliedOddsRelativeLabel(
+  appliedMinutesBefore: number,
+): string {
+  if (appliedMinutesBefore === 0) {
+    return "発走時点";
+  }
+  if (appliedMinutesBefore < 0) {
+    return "発走前（時点不明）";
+  }
+  return `発走 ${appliedMinutesBefore} 分前 時点`;
+}
+
+/**
  * 監査表示用: 参照オッズラベルを相対表記と JST に分解する。
- * `appliedMinutesBefore` が null のときは null。
+ * `appliedMinutesBefore` が null のときは null。負値は旧データ向けに JST を出さない。
  */
 export function getAppliedOddsReferenceParts(
   schedule: RacePostSchedule | null | undefined,
   appliedMinutesBefore: number | null | undefined,
 ): AppliedOddsReferenceParts | null {
   if (appliedMinutesBefore == null) return null;
-  const relative = `発走 ${appliedMinutesBefore} 分前 時点`;
-  if (!schedule) return { relative, jst: null };
+  const relative = formatAppliedOddsRelativeLabel(appliedMinutesBefore);
+  if (!schedule || appliedMinutesBefore < 0) return { relative, jst: null };
   const jst = formatOddsSnapshotJstFromRaceSchedule(
     schedule,
     appliedMinutesBefore,

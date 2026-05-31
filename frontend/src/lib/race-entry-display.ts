@@ -189,7 +189,7 @@ export async function resolveRaceEntryDisplayState(
   }
 
   const applied = prediction.applied_minutes_before;
-  if (applied != null && applied > 0) {
+  if (applied != null && applied >= 0) {
     try {
       const oddsPayload = await fetchRaceSnapshotOddsByMinute(race.race_id);
       const oddsMap = normalizeOddsByHorseAndMinute(

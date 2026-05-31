@@ -352,6 +352,34 @@ def test_apply_runtime_snapshot_odds_returns_none_when_start_time_invalid(monkey
     assert applied_minutes_before == 60
 
 
+def test_apply_runtime_snapshot_odds_after_post_uses_history_not_computed(monkeypatch) -> None:
+    """発走後予測でも applied は履歴の発走前分数を使い computed を流用しないこと."""
+    detail = _sample_no_odds_race_detail().model_copy(update={"start_time": "15:40"})
+    monkeypatch.setattr(prediction_service, "_compute_minutes_before_start", lambda _detail: -483)
+    monkeypatch.setattr(
+        prediction_service,
+        "get_race_pre_race_win_odds_for_prediction",
+        lambda _race_id: ({1: 6.2, 2: 4.7}, 30),
+    )
+
+    _updated, computed_minutes_before, applied_minutes_before = prediction_service._apply_runtime_snapshot_odds(detail)
+
+    assert computed_minutes_before == -483
+    assert applied_minutes_before == 30
+
+
+def test_resolve_target_snapshot_minute_after_post_picks_nearest_pre_race() -> None:
+    """発走後は odds_anomaly のうち発走に最も近い pre-race 分前を採用すること."""
+    selected = prediction_service._resolve_target_snapshot_minute(
+        computed_minutes_before=-483,
+        odds_by_horse_and_minute={
+            1: {30: 4.5, 60: 4.8, 120: 5.0},
+            2: {30: 5.0, 60: 5.2, 120: 5.5},
+        },
+    )
+    assert selected == 30
+
+
 def test_resolve_target_snapshot_minute_prefers_more_coverage_on_tie() -> None:
     """距離同点時はカバレッジが高い分前を採用すること."""
     selected = prediction_service._resolve_target_snapshot_minute(
