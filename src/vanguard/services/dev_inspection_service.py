@@ -378,7 +378,24 @@ def preview_batch_sim_gates(
     """portfolio_simulator._race_no_bet_reasons 相当の batch ゲートを評価する."""
     from vanguard.services.race_service import get_race_detail
 
-    detail = get_race_detail(race_id)
+    try:
+        detail = get_race_detail(race_id)
+    except DatabaseError as exc:
+        logger.warning(
+            "batch sim ゲートプレビューをスキップ",
+            race_id=race_id,
+            error=exc.message,
+        )
+        return [
+            GateWaterfallItem(
+                gate_id="batch_sim_unavailable",
+                label="バッチ sim プレビュー",
+                status="not_evaluated",
+                detail="レース詳細を取得できない",
+                source="batch_sim",
+            )
+        ]
+
     if detail is None or not win_probs:
         return [
             GateWaterfallItem(
