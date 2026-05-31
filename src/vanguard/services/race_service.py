@@ -3,6 +3,7 @@
 import datetime
 import time
 import unicodedata
+from collections.abc import Sequence
 from threading import Lock
 from typing import cast
 
@@ -22,6 +23,7 @@ from vanguard.models.race import (
 )
 from vanguard.repositories.race_repository import (
     RaceEntryOddsAnomalyRow,
+    RacePreRaceWinOddsRow,
     fetch_default_race_date,
     fetch_race_data_timestamp,
     fetch_race_dates,
@@ -29,6 +31,7 @@ from vanguard.repositories.race_repository import (
     fetch_race_entry_odds_anomaly,
     fetch_race_ids_with_finish_positions,
     fetch_race_info,
+    fetch_race_pre_race_win_odds_from_history,
     fetch_races_by_date,
 )
 from vanguard.services.race_condition_label import build_race_condition_line
@@ -339,6 +342,38 @@ def get_race_snapshot_odds_by_minute(race_id: str) -> dict[int, dict[int, float]
         if odds_map:
             result[horse_number] = odds_map
     return result
+
+
+def _resolve_applied_minutes_before_from_history(rows: Sequence[RacePreRaceWinOddsRow]) -> int | None:
+    """pre-race 履歴行から参照オッズ時点の発走前分数 (最も発走に近い行) を返す."""
+    minutes_values = [int(row["minutes_before_start"]) for row in rows if int(row["minutes_before_start"]) > 0]
+    if not minutes_values:
+        return None
+    return min(minutes_values)
+
+
+def get_race_pre_race_win_odds_for_prediction(race_id: str) -> tuple[dict[int, float], int | None]:
+    """予測実行時点の odds_win_history pre-race 最新単勝オッズを返す.
+
+    確定 (data_kbn 4/5)・削除 (0)・中止 (9) は除外する。
+    発走時刻が分かる場合は announcement_timestamp を発走時刻以前に限定する。
+
+    Returns:
+        (馬番 -> オッズ, 参照オッズ時点の発走前分数)。データが無い場合は ({}, None)。
+    """
+    rows = fetch_race_pre_race_win_odds_from_history(race_id)
+    if not rows:
+        return {}, None
+    odds_by_horse: dict[int, float] = {}
+    for row in rows:
+        horse_number = int(row["horse_number"])
+        odds_value = float(row["odds_value"])
+        if horse_number <= 0 or odds_value <= 0:
+            continue
+        odds_by_horse[horse_number] = odds_value
+    if not odds_by_horse:
+        return {}, None
+    return odds_by_horse, _resolve_applied_minutes_before_from_history(rows)
 
 
 def _extract_snapshot_odds_by_minute(row: RaceEntryOddsAnomalyRow) -> dict[int, float]:

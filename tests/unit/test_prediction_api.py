@@ -283,10 +283,35 @@ def test_refresh_predict_and_latest_flow(monkeypatch) -> None:
     assert version_body["race_id"] == race_id
 
 
-def test_apply_runtime_snapshot_odds_uses_nearest_minute(monkeypatch) -> None:
-    """発走差分に最も近い分前スナップショットを適用できること."""
-    detail = _sample_no_odds_race_detail()
+def test_apply_runtime_snapshot_odds_uses_pre_race_history_latest(monkeypatch) -> None:
+    """odds_win_history の pre-race 最新オッズを優先適用できること."""
+    detail = _sample_no_odds_race_detail().model_copy(update={"start_time": "15:40"})
     monkeypatch.setattr(prediction_service, "_compute_minutes_before_start", lambda _detail: 58)
+    monkeypatch.setattr(
+        prediction_service,
+        "get_race_pre_race_win_odds_for_prediction",
+        lambda _race_id: ({1: 6.2, 2: 4.7}, 36),
+    )
+
+    updated, computed_minutes_before, applied_minutes_before = prediction_service._apply_runtime_snapshot_odds(detail)
+
+    assert computed_minutes_before == 58
+    assert applied_minutes_before == 36
+    assert updated.entries[0].odds == 6.2
+    assert updated.entries[1].odds == 4.7
+    assert updated.entries[1].popularity == 1
+    assert updated.entries[0].popularity == 2
+
+
+def test_apply_runtime_snapshot_odds_falls_back_to_anomaly_when_history_empty(monkeypatch) -> None:
+    """history が空のとき odds_anomaly スナップショットへフォールバックすること."""
+    detail = _sample_no_odds_race_detail().model_copy(update={"start_time": "15:40"})
+    monkeypatch.setattr(prediction_service, "_compute_minutes_before_start", lambda _detail: 58)
+    monkeypatch.setattr(
+        prediction_service,
+        "get_race_pre_race_win_odds_for_prediction",
+        lambda _race_id: ({}, None),
+    )
     monkeypatch.setattr(
         prediction_service,
         "get_race_snapshot_odds_by_minute",
@@ -302,13 +327,16 @@ def test_apply_runtime_snapshot_odds_uses_nearest_minute(monkeypatch) -> None:
     assert applied_minutes_before == 60
     assert updated.entries[0].odds == 6.2
     assert updated.entries[1].odds == 4.7
-    assert updated.entries[1].popularity == 1
-    assert updated.entries[0].popularity == 2
 
 
 def test_apply_runtime_snapshot_odds_returns_none_when_start_time_invalid(monkeypatch) -> None:
-    """発走時刻が不正な場合は計算nを返さずに処理継続できること."""
+    """発走時刻が不正かつ history も無い場合は odds_anomaly フォールバックで継続できること."""
     detail = _sample_no_odds_race_detail().model_copy(update={"start_time": "--:--"})
+    monkeypatch.setattr(
+        prediction_service,
+        "get_race_pre_race_win_odds_for_prediction",
+        lambda _race_id: ({}, None),
+    )
     monkeypatch.setattr(
         prediction_service,
         "get_race_snapshot_odds_by_minute",

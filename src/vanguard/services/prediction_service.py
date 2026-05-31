@@ -108,7 +108,11 @@ from vanguard.services.prediction_snapshot_store import (
     write_prediction_snapshot,
     write_pro_adopted_prediction,
 )
-from vanguard.services.race_service import get_race_detail, get_race_snapshot_odds_by_minute
+from vanguard.services.race_service import (
+    get_race_detail,
+    get_race_pre_race_win_odds_for_prediction,
+    get_race_snapshot_odds_by_minute,
+)
 from vanguard.services.tactic_profile import (
     apply_tactic_profile_to_portfolio_params,
     build_tactic_profile_snapshot,
@@ -891,6 +895,19 @@ def _derive_popularity_from_win_odds(entries: list[RaceEntry]) -> list[RaceEntry
 
 def _apply_runtime_snapshot_odds(detail: RaceDetail) -> tuple[RaceDetail, int | None, int | None]:
     computed_minutes_before = _compute_minutes_before_start(detail)
+    odds_by_horse, applied_minutes_before = get_race_pre_race_win_odds_for_prediction(detail.race_id)
+    if odds_by_horse:
+        updated_detail = detail.model_copy(deep=True)
+        for entry in updated_detail.entries:
+            applied_odds = odds_by_horse.get(entry.horse_number)
+            if applied_odds is None or applied_odds <= 0:
+                continue
+            entry.odds = float(applied_odds)
+        updated_detail.entries = _derive_popularity_from_win_odds(updated_detail.entries)
+        if applied_minutes_before is None:
+            applied_minutes_before = computed_minutes_before
+        return updated_detail, computed_minutes_before, applied_minutes_before
+
     odds_by_horse_and_minute = get_race_snapshot_odds_by_minute(detail.race_id)
     applied_minutes_before = _resolve_target_snapshot_minute(
         computed_minutes_before=computed_minutes_before,

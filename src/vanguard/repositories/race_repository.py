@@ -365,6 +365,58 @@ class RaceEntryOddsAnomalyRow(TypedDict):
     odds_anomaly: dict[str, object] | None
 
 
+class RacePreRaceWinOddsRow(TypedDict):
+    horse_number: int
+    odds_value: float
+    announcement_timestamp: datetime.datetime
+    minutes_before_start: int
+
+
+_SQL_RACE_PRE_RACE_WIN_ODDS_FROM_HISTORY = """
+SELECT DISTINCT ON (owh.horse_number)
+    owh.horse_number,
+    owh.odds_value::float8 AS odds_value,
+    owh.announcement_timestamp,
+    GREATEST(
+        0,
+        FLOOR(
+            EXTRACT(
+                EPOCH FROM (
+                    ((r.race_date + r.start_time_value) AT TIME ZONE 'Asia/Tokyo')
+                    - owh.announcement_timestamp
+                )
+            ) / 60.0
+        )::int
+    ) AS minutes_before_start
+FROM odds_win_history owh
+JOIN races r ON r.race_id = owh.race_id
+WHERE owh.race_id = %s
+  AND r.start_time_value IS NOT NULL
+  AND owh.data_kbn NOT IN ('4', '5', '0', '9')
+  AND owh.odds_value > 0
+  AND owh.announcement_timestamp <= LEAST(
+      (r.race_date + r.start_time_value) AT TIME ZONE 'Asia/Tokyo',
+      NOW()
+  )
+ORDER BY owh.horse_number, owh.announcement_timestamp DESC
+"""
+
+
+_SQL_RACE_PRE_RACE_WIN_ODDS_FROM_HISTORY_NO_START = """
+SELECT DISTINCT ON (owh.horse_number)
+    owh.horse_number,
+    owh.odds_value::float8 AS odds_value,
+    owh.announcement_timestamp,
+    0 AS minutes_before_start
+FROM odds_win_history owh
+WHERE owh.race_id = %s
+  AND owh.data_kbn NOT IN ('4', '5', '0', '9')
+  AND owh.odds_value > 0
+  AND owh.announcement_timestamp <= NOW()
+ORDER BY owh.horse_number, owh.announcement_timestamp DESC
+"""
+
+
 _SQL_RACE_ENTRIES_LEGACY = """
 SELECT
     re.bracket_number,
@@ -697,6 +749,27 @@ def fetch_race_result_top_places(race_id: str) -> list[ResultPlaceRow]:
     except Exception as e:
         logger.error("確定着順の取得に失敗", error=str(e), race_id=race_id)
         raise QueryError(f"確定着順の取得に失敗: {e}") from e
+
+
+def fetch_race_pre_race_win_odds_from_history(race_id: str) -> list[RacePreRaceWinOddsRow]:
+    """odds_win_history から確定除外の最新 pre-race 単勝オッズを馬番別に取得する."""
+    try:
+        with get_connection() as conn, _dict_cursor(conn) as cur:
+            if not _has_table(conn, table_name="odds_win_history"):
+                return []
+            if not _has_column(conn, table_name="races", column_name="start_time_value"):
+                cur.execute(_SQL_RACE_PRE_RACE_WIN_ODDS_FROM_HISTORY_NO_START, (race_id,))
+            else:
+                cur.execute(_SQL_RACE_PRE_RACE_WIN_ODDS_FROM_HISTORY, (race_id,))
+            rows = cur.fetchall()
+            return [cast(RacePreRaceWinOddsRow, dict(row)) for row in rows]
+    except Exception as e:
+        logger.warning(
+            "odds_win_history の pre-race 単勝オッズ取得に失敗 (無視して継続)",
+            error=str(e),
+            race_id=race_id,
+        )
+        return []
 
 
 def fetch_race_entry_odds_anomaly(race_id: str) -> list[RaceEntryOddsAnomalyRow]:
@@ -1177,6 +1250,19 @@ def _has_column(
     """
     with _dict_cursor(conn) as cur:
         cur.execute(sql, (table_name, column_name))
+        return cur.fetchone() is not None
+
+
+def _has_table(conn: psycopg2.extensions.connection, *, table_name: str) -> bool:
+    sql = """
+    SELECT 1
+    FROM information_schema.tables
+    WHERE table_schema = 'public'
+      AND table_name = %s
+    LIMIT 1
+    """
+    with _dict_cursor(conn) as cur:
+        cur.execute(sql, (table_name,))
         return cur.fetchone() is not None
 
 
