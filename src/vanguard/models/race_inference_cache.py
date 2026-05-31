@@ -7,6 +7,7 @@ import datetime
 from pydantic import BaseModel, Field
 
 from vanguard.analysis.portfolio_simulator import PortfolioParams
+from vanguard.models.odds_observation import OddsObservation
 from vanguard.models.prediction import BetType, PredictionTicket, RealtimeMlDiagnostics
 from vanguard.models.race import RaceDetail, RaceEntry
 
@@ -20,6 +21,7 @@ class RaceInferenceCache(BaseModel):
     snapshot_at: str
     detail: RaceDetail
     entry_snapshot: list[RaceEntry]
+    odds_observations: list[OddsObservation] = Field(default_factory=list)
     candidate_tickets: list[PredictionTicket]
     source_path: str | None = None
     bet_rating_win_probs: dict[int, float] | None = None

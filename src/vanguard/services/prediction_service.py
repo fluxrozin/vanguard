@@ -45,6 +45,7 @@ from vanguard.app_db.user_daily_spend import record_user_daily_spend
 from vanguard.app_db.user_race_manual_lock import upsert_manual_prediction_lock
 from vanguard.config import settings_api
 from vanguard.models.dev_debug import EntryHorseDevMetrics, EntryProbabilitySource
+from vanguard.models.odds_observation import OddsObservation
 from vanguard.models.portfolio_no_bet_reason import resolve_no_bet_reason_code
 from vanguard.models.prediction import (
     ALL_BET_TYPES,
@@ -85,6 +86,7 @@ from vanguard.services.feature_quality import compute_race_feature_missing_rate
 from vanguard.services.inference_engine import get_bet_type_calibrators
 from vanguard.services.inference_engine import predict_race as ml_predict_race
 from vanguard.services.meta_inference_engine import apply_meta_to_stage1_predictions
+from vanguard.services.odds_observation import build_odds_observations, odds_by_horse_number
 from vanguard.services.play_session_service import (
     PlaySessionServiceError,
     compute_play_all_in_race_budget_jpy,
@@ -902,9 +904,11 @@ def _derive_popularity_from_win_odds(entries: list[RaceEntry]) -> list[RaceEntry
     return result
 
 
-def _apply_runtime_snapshot_odds(detail: RaceDetail) -> tuple[RaceDetail, int | None, int | None]:
+def _apply_runtime_snapshot_odds(
+    detail: RaceDetail,
+) -> tuple[RaceDetail, int | None, int | None, list[OddsObservation]]:
     computed_minutes_before = _compute_minutes_before_start(detail)
-    odds_by_horse, applied_minutes_before = get_race_pre_race_win_odds_for_prediction(detail.race_id)
+    odds_by_horse, applied_minutes_before, history_rows = get_race_pre_race_win_odds_for_prediction(detail.race_id)
     if odds_by_horse:
         updated_detail = detail.model_copy(deep=True)
         for entry in updated_detail.entries:
@@ -913,7 +917,13 @@ def _apply_runtime_snapshot_odds(detail: RaceDetail) -> tuple[RaceDetail, int | 
                 continue
             entry.odds = float(applied_odds)
         updated_detail.entries = _derive_popularity_from_win_odds(updated_detail.entries)
-        return updated_detail, computed_minutes_before, applied_minutes_before
+        observations = build_odds_observations(
+            updated_detail,
+            source="history",
+            applied_minutes_before=applied_minutes_before,
+            history_rows=history_rows,
+        )
+        return updated_detail, computed_minutes_before, applied_minutes_before, observations
 
     odds_by_horse_and_minute = get_race_snapshot_odds_by_minute(detail.race_id)
     applied_minutes_before = _resolve_target_snapshot_minute(
@@ -921,7 +931,7 @@ def _apply_runtime_snapshot_odds(detail: RaceDetail) -> tuple[RaceDetail, int | 
         odds_by_horse_and_minute=odds_by_horse_and_minute,
     )
     if applied_minutes_before is None:
-        return detail, computed_minutes_before, None
+        return detail, computed_minutes_before, None, []
     updated_detail = detail.model_copy(deep=True)
     for entry in updated_detail.entries:
         odds_by_minute = odds_by_horse_and_minute.get(entry.horse_number)
@@ -932,7 +942,12 @@ def _apply_runtime_snapshot_odds(detail: RaceDetail) -> tuple[RaceDetail, int | 
             continue
         entry.odds = float(applied_odds)
     updated_detail.entries = _derive_popularity_from_win_odds(updated_detail.entries)
-    return updated_detail, computed_minutes_before, applied_minutes_before
+    observations = build_odds_observations(
+        updated_detail,
+        source="anomaly_snapshot",
+        applied_minutes_before=applied_minutes_before,
+    )
+    return updated_detail, computed_minutes_before, applied_minutes_before, observations
 
 
 def _clip(value: float, *, low: float, high: float) -> float:
@@ -2159,6 +2174,12 @@ def _build_pipeline_candidates(
     if race_rows.empty:
         return [], None
 
+    live_odds_by_horse: dict[int, float] = {
+        int(entry.horse_number): float(entry.odds)
+        for entry in detail.entries
+        if entry.odds is not None and entry.odds > 0
+    }
+
     total_pred = float(race_rows["pred_proba"].sum())
     if total_pred <= 0:
         return [], _pipeline_predictions_cache_path
@@ -2168,12 +2189,16 @@ def _build_pipeline_candidates(
     runners: list[tuple[int, str, float, float, float | None]] = []
     for row in race_rows.itertuples(index=False):
         horse_number = int(row.horse_number)
+        pipeline_odds = float(row.odds_t30)
+        odds = live_odds_by_horse.get(horse_number, pipeline_odds)
+        if odds <= 0:
+            continue
         runners.append(
             (
                 horse_number,
                 name_by_horse_number.get(horse_number, f"{horse_number}番"),
                 float(row.win_probability),
-                float(row.odds_t30),
+                odds,
                 pop_by_horse_number.get(horse_number),
             )
         )
@@ -3205,6 +3230,7 @@ def _resolve_primary_candidate_tickets_for_payload(
     runtime_minute_bucket: str,
     runtime_correction_profile: dict[str, float] | None,
     fallback_used: bool,
+    odds_observations: list[OddsObservation] | None = None,
 ) -> tuple[list[PredictionTicket], Path | None, dict[int, float] | None, bool, RealtimeMlDiagnostics]:
     """パイプライン / リアルタイムの主経路で候補チケットとフォールバック状態を解決する."""
     candidate_tickets: list[PredictionTicket] = []
@@ -3219,6 +3245,7 @@ def _resolve_primary_candidate_tickets_for_payload(
             runtime_slippage_rate=runtime_slippage_rate,
             runtime_minute_bucket=runtime_minute_bucket,
             runtime_correction_profile=runtime_correction_profile,
+            odds_observations=odds_observations,
         )
         if realtime_result is not None:
             candidate_tickets = realtime_result
@@ -3278,6 +3305,7 @@ def _resolve_primary_candidate_tickets_for_payload(
                 runtime_slippage_rate=runtime_slippage_rate,
                 runtime_minute_bucket=runtime_minute_bucket,
                 runtime_correction_profile=runtime_correction_profile,
+                odds_observations=odds_observations,
             )
             if realtime_result is not None:
                 candidate_tickets = realtime_result
@@ -3921,7 +3949,7 @@ def _build_prediction_payload(
     single_race_preset_for_response: SingleRacePresetKey | None = (
         single_race_preset if strategy_mode == "single_race_opt" else None
     )
-    detail, computed_minutes_before, applied_minutes_before = _apply_runtime_snapshot_odds(detail)
+    detail, computed_minutes_before, applied_minutes_before, _odds_observations = _apply_runtime_snapshot_odds(detail)
     entry_snapshot = capture_entry_snapshot(detail)
     params = _load_portfolio_params()
     if strategy_mode == "single_race_opt":
@@ -4134,6 +4162,7 @@ def _build_realtime_candidates(
     runtime_slippage_rate: float | None = None,
     runtime_minute_bucket: str = "default",
     runtime_correction_profile: dict[str, float] | None = None,
+    odds_observations: list[OddsObservation] | None = None,
 ) -> tuple[list[PredictionTicket] | None, RealtimeMlDiagnostics, dict[int, float] | None]:
     """リアルタイム ML 推論でチケット候補を生成する.
 
@@ -4169,7 +4198,11 @@ def _build_realtime_candidates(
         )
 
     predictions = outcome.predictions
-    meta_adjusted = apply_meta_to_stage1_predictions(detail, predictions)
+    meta_adjusted = apply_meta_to_stage1_predictions(
+        detail,
+        predictions,
+        odds_observations=odds_observations,
+    )
     if meta_adjusted is not None:
         predictions = meta_adjusted
 
@@ -4178,9 +4211,13 @@ def _build_realtime_candidates(
         entry.horse_number: float(entry.popularity) if entry.popularity is not None else None
         for entry in detail.entries
     }
-    odds_by_hn: dict[int, float] = {
-        entry.horse_number: float(entry.odds) if entry.odds is not None else 9999.0 for entry in detail.entries
-    }
+    observed_odds = odds_by_horse_number(odds_observations) if odds_observations else {}
+    odds_by_hn: dict[int, float] = {}
+    for entry in detail.entries:
+        odds = observed_odds.get(entry.horse_number)
+        if odds is None or odds <= 0:
+            odds = float(entry.odds) if entry.odds is not None else 9999.0
+        odds_by_hn[entry.horse_number] = odds
 
     total_pred = sum(p for _, p in predictions)
     if total_pred <= 0:

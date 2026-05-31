@@ -101,7 +101,7 @@ def test_build_prediction_payload_includes_entry_snapshot(monkeypatch) -> None:
     monkeypatch.setattr(
         prediction_service,
         "_apply_runtime_snapshot_odds",
-        lambda d: (d, 30, 30),
+        lambda d: (d, 30, 30, []),
     )
     monkeypatch.setattr(
         prediction_service,

@@ -7,6 +7,7 @@ import datetime
 from pytest_mock import MockerFixture
 
 from vanguard.analysis.portfolio_simulator import PortfolioParams
+from vanguard.models.odds_observation import OddsObservation
 from vanguard.models.prediction import (
     PredictionResultPayload,
     PredictionStrategySummary,
@@ -16,6 +17,7 @@ from vanguard.models.prediction import (
 from vanguard.models.race import RaceDetail, RaceEntry
 from vanguard.models.race_inference_cache import RaceInferenceCache
 from vanguard.services.prediction_race_inference import (
+    _rehydrate_inference_cache_for_run,
     apply_execution_for_user,
     build_race_inference_cache,
     ensure_race_inference_cache,
@@ -252,16 +254,80 @@ def test_ensure_race_inference_cache_db_hit(mocker: MockerFixture) -> None:
     )
 
 
+def test_rehydrate_inference_cache_for_run_rebuilds_candidates_when_observations_change(
+    mocker: MockerFixture,
+) -> None:
+    """観測オッズが変わったとき候補チケットを再生成すること."""
+    detail = _minimal_race_detail()
+    cached = _sample_cache(detail=detail).model_copy(
+        update={
+            "odds_observations": [
+                OddsObservation(
+                    horse_number=1,
+                    odds_value=3.0,
+                    minutes_before_start=30,
+                    source="history",
+                ),
+            ],
+        },
+    )
+    new_observations = [
+        OddsObservation(
+            horse_number=1,
+            odds_value=4.0,
+            minutes_before_start=25,
+            source="history",
+        ),
+    ]
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._apply_runtime_snapshot_odds",
+        return_value=(detail, 42, 25, new_observations),
+    )
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps.capture_entry_snapshot",
+        return_value=[detail.entries[0]],
+    )
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._runtime_minute_correction_profile",
+        return_value="balanced",
+    )
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._resolve_runtime_adjustments",
+        return_value=(1.0, 0.01, "t30"),
+    )
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._resolve_ui_prediction_mode",
+        return_value="realtime_first",
+    )
+    resolve_mock = mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._resolve_primary_candidate_tickets_for_payload",
+        return_value=([], None, None, False, RealtimeMlDiagnostics()),
+    )
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._apply_liquidity_hard_cap",
+        side_effect=lambda *, candidates, params: candidates,
+    )
+
+    result = _rehydrate_inference_cache_for_run(
+        cached,
+        detail=detail,
+        data_version="dv_new",
+        snapshot_at="2026-05-29T02:00:00Z",
+    )
+
+    resolve_mock.assert_called_once()
+    assert result.odds_observations == new_observations
+    assert result.applied_minutes_before == 25
+
+
 def test_rehydrate_inference_cache_for_run_updates_runtime_fields(mocker: MockerFixture) -> None:
     """キャッシュ hit 時の再計算で発走前分数と run メタが今回値に更新されること."""
-    from vanguard.services.prediction_race_inference import _rehydrate_inference_cache_for_run
-
     detail = _minimal_race_detail()
     cached = _sample_cache(detail=detail)
     updated_detail = detail.model_copy(update={"race_name": "更新後"})
     mocker.patch(
         "vanguard.services.prediction_race_inference.ps._apply_runtime_snapshot_odds",
-        return_value=(updated_detail, 42, 40),
+        return_value=(updated_detail, 42, 40, []),
     )
     mocker.patch(
         "vanguard.services.prediction_race_inference.ps.capture_entry_snapshot",
@@ -321,7 +387,7 @@ def test_build_race_inference_cache_returns_cache(mocker: MockerFixture) -> None
     detail = _minimal_race_detail()
     mocker.patch(
         "vanguard.services.prediction_race_inference.ps._apply_runtime_snapshot_odds",
-        return_value=(detail, 30, 30),
+        return_value=(detail, 30, 30, []),
     )
     mocker.patch("vanguard.services.prediction_race_inference.ps.capture_entry_snapshot", return_value=[])
     mocker.patch(

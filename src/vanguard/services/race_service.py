@@ -367,18 +367,21 @@ def _resolve_applied_minutes_before_from_history(
     return min(minutes_values)
 
 
-def get_race_pre_race_win_odds_for_prediction(race_id: str) -> tuple[dict[int, float], int | None]:
+def get_race_pre_race_win_odds_for_prediction(
+    race_id: str,
+) -> tuple[dict[int, float], int | None, list[RacePreRaceWinOddsRow]]:
     """予測実行時点の odds_win_history pre-race 最新単勝オッズを返す.
 
     data_kbn は中間 (1) と前日売最終 (2) のみ採用する。
     発走時刻が分かる場合は announcement_timestamp を発走時刻以前に限定する。
 
     Returns:
-        (馬番 -> オッズ, 参照オッズ時点の発走前分数)。データが無い場合は ({}, None)。
+        (馬番 -> オッズ, 参照オッズ時点の発走前分数, 採用した履歴行)。
+        データが無い場合は ({}, None, [])。
     """
     rows = fetch_race_pre_race_win_odds_from_history(race_id)
     if not rows:
-        return {}, None
+        return {}, None, []
     odds_by_horse: dict[int, float] = {}
     for row in rows:
         horse_number = int(row["horse_number"])
@@ -387,8 +390,9 @@ def get_race_pre_race_win_odds_for_prediction(race_id: str) -> tuple[dict[int, f
             continue
         odds_by_horse[horse_number] = odds_value
     if not odds_by_horse:
-        return {}, None
-    return odds_by_horse, _resolve_applied_minutes_before_from_history(rows, odds_by_horse=odds_by_horse)
+        return {}, None, []
+    applied = _resolve_applied_minutes_before_from_history(rows, odds_by_horse=odds_by_horse)
+    return odds_by_horse, applied, rows
 
 
 def _extract_snapshot_odds_by_minute(row: RaceEntryOddsAnomalyRow) -> dict[int, float]:

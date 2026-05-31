@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from threading import Lock
@@ -17,6 +18,7 @@ import pandas as pd
 import structlog
 
 from vanguard.analysis.meta_feature_derivation import meta_scores_from_pred_return
+from vanguard.models.odds_observation import OddsObservation
 from vanguard.models.race import RaceDetail
 from vanguard.services.meta_live_features import build_single_race_meta_frame
 
@@ -91,6 +93,8 @@ def invalidate_cache() -> None:
 def apply_meta_to_stage1_predictions(
     detail: RaceDetail,
     stage1_predictions: list[tuple[int, float]],
+    *,
+    odds_observations: Sequence[OddsObservation] | None = None,
 ) -> list[tuple[int, float]] | None:
     """Stage1 予測を Meta live モデルで調整する.
 
@@ -105,7 +109,11 @@ def apply_meta_to_stage1_predictions(
     if engine is None:
         return None
 
-    frame = build_single_race_meta_frame(detail, stage1_predictions)
+    frame = build_single_race_meta_frame(
+        detail,
+        stage1_predictions,
+        odds_observations=odds_observations,
+    )
     if frame is None or frame.empty:
         return None
 

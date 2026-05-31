@@ -78,7 +78,7 @@ def audit_race(
     detail = get_race_detail(race_id)
     if detail is None:
         return None
-    detail, _, applied_minutes = _apply_runtime_snapshot_odds(detail)
+    detail, _, applied_minutes, _observations = _apply_runtime_snapshot_odds(detail)
     odds_factor, slippage, bucket = _resolve_runtime_adjustments(
         applied_minutes_before=applied_minutes,
         base_slippage_rate=params.odds_slippage_rate,

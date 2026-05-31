@@ -647,7 +647,7 @@ def compute_source_divergence(race_id: str, *, params: PortfolioParams) -> Sourc
     if detail is None:
         return None
 
-    detail, _, applied_minutes = _apply_runtime_snapshot_odds(detail)
+    detail, _, applied_minutes, _observations = _apply_runtime_snapshot_odds(detail)
     profile = _runtime_minute_correction_profile()
     odds_factor, slippage, bucket = _resolve_runtime_adjustments(
         applied_minutes_before=applied_minutes,

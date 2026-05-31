@@ -26,6 +26,7 @@ from vanguard.models.race_inference_cache import RaceInferenceCache
 from vanguard.models.session import PlayRaceStance, SessionMode
 from vanguard.services import prediction_service as ps
 from vanguard.services.feature_quality import compute_race_feature_missing_rate
+from vanguard.services.odds_observation import odds_observations_equal
 from vanguard.services.user_budget_service import UserBudgetProfile, overlay_user_budget_on_params
 
 logger = structlog.get_logger()
@@ -39,7 +40,7 @@ def build_race_inference_cache(
     allow_fallback: bool,
 ) -> RaceInferenceCache:
     """ML/候補生成までを実行し推論キャッシュを返す (執行・Kelly は含めない)."""
-    detail, computed_minutes_before, applied_minutes_before = ps._apply_runtime_snapshot_odds(detail)
+    detail, computed_minutes_before, applied_minutes_before, odds_observations = ps._apply_runtime_snapshot_odds(detail)
     entry_snapshot = ps.capture_entry_snapshot(detail)
     params = ps._load_portfolio_params()
     fallback_used = False
@@ -72,6 +73,7 @@ def build_race_inference_cache(
             runtime_minute_bucket=runtime_minute_bucket,
             runtime_correction_profile=runtime_correction_profile,
             fallback_used=fallback_used,
+            odds_observations=odds_observations,
         )
     )
     candidate_tickets = ps._apply_liquidity_hard_cap(candidates=candidate_tickets, params=params)
@@ -89,6 +91,7 @@ def build_race_inference_cache(
         snapshot_at=snapshot_at,
         detail=detail,
         entry_snapshot=entry_snapshot,
+        odds_observations=odds_observations,
         candidate_tickets=candidate_tickets,
         source_path=str(source_path) if source_path is not None else None,
         bet_rating_win_probs=bet_rating_win_probs,
@@ -132,27 +135,62 @@ def _rehydrate_inference_cache_for_run(
     snapshot_at: str,
 ) -> RaceInferenceCache:
     """ML 候補は再利用し、発走前分数・オッズ・run メタは今回の予測実行時点で更新する."""
-    updated_detail, computed_minutes_before, applied_minutes_before = ps._apply_runtime_snapshot_odds(detail)
+    (
+        updated_detail,
+        computed_minutes_before,
+        applied_minutes_before,
+        odds_observations,
+    ) = ps._apply_runtime_snapshot_odds(detail)
     runtime_correction_profile = ps._runtime_minute_correction_profile()
     runtime_odds_factor, runtime_slippage_rate, runtime_minute_bucket = ps._resolve_runtime_adjustments(
         applied_minutes_before=applied_minutes_before,
         base_slippage_rate=cache.base_params.odds_slippage_rate,
         profile=runtime_correction_profile,
     )
-    return cache.model_copy(
-        update={
-            "detail": updated_detail,
-            "entry_snapshot": ps.capture_entry_snapshot(updated_detail),
-            "computed_minutes_before": computed_minutes_before,
-            "applied_minutes_before": applied_minutes_before,
-            "data_version": data_version,
-            "snapshot_at": snapshot_at,
-            "runtime_odds_factor": runtime_odds_factor,
-            "runtime_slippage_rate": runtime_slippage_rate,
-            "runtime_minute_bucket": runtime_minute_bucket,
-            "runtime_correction_profile": runtime_correction_profile,
-        }
-    )
+    updates: dict[str, object] = {
+        "detail": updated_detail,
+        "entry_snapshot": ps.capture_entry_snapshot(updated_detail),
+        "odds_observations": odds_observations,
+        "computed_minutes_before": computed_minutes_before,
+        "applied_minutes_before": applied_minutes_before,
+        "data_version": data_version,
+        "snapshot_at": snapshot_at,
+        "runtime_odds_factor": runtime_odds_factor,
+        "runtime_slippage_rate": runtime_slippage_rate,
+        "runtime_minute_bucket": runtime_minute_bucket,
+        "runtime_correction_profile": runtime_correction_profile,
+    }
+    if not odds_observations_equal(cache.odds_observations, odds_observations):
+        ui_prediction_mode = ps._resolve_ui_prediction_mode()
+        candidate_tickets, source_path, bet_rating_win_probs, fallback_used, realtime_ml_diagnostics = (
+            ps._resolve_primary_candidate_tickets_for_payload(
+                detail=updated_detail,
+                ui_prediction_mode=ui_prediction_mode,
+                params=cache.base_params,
+                runtime_odds_factor=runtime_odds_factor,
+                runtime_slippage_rate=runtime_slippage_rate,
+                runtime_minute_bucket=runtime_minute_bucket,
+                runtime_correction_profile=runtime_correction_profile,
+                fallback_used=cache.fallback_used,
+                odds_observations=odds_observations,
+            )
+        )
+        candidate_tickets = ps._apply_liquidity_hard_cap(candidates=candidate_tickets, params=cache.base_params)
+        updates.update(
+            {
+                "candidate_tickets": candidate_tickets,
+                "source_path": str(source_path) if source_path is not None else None,
+                "bet_rating_win_probs": bet_rating_win_probs,
+                "fallback_used": fallback_used,
+                "realtime_ml_diagnostics": realtime_ml_diagnostics,
+            }
+        )
+        logger.info(
+            "推論キャッシュ再水和: 観測オッズ変更のため候補チケットを再生成",
+            race_id=cache.race_id,
+            n_candidates=len(candidate_tickets),
+        )
+    return cache.model_copy(update=updates)
 
 
 def ensure_race_inference_cache(

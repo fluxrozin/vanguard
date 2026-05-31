@@ -29,10 +29,13 @@ def test_get_race_pre_race_win_odds_for_prediction_maps_rows(mocker: MockerFixtu
         return_value=rows,
     )
 
-    odds_by_horse, applied_minutes_before = race_service.get_race_pre_race_win_odds_for_prediction("202605310801")
+    odds_by_horse, applied_minutes_before, returned_rows = race_service.get_race_pre_race_win_odds_for_prediction(
+        "202605310801"
+    )
 
     assert odds_by_horse == {1: 6.2, 2: 4.7}
     assert applied_minutes_before == 30
+    assert returned_rows == rows
 
 
 def test_get_race_pre_race_win_odds_for_prediction_uses_zero_minutes_before_start(mocker: MockerFixture) -> None:
@@ -56,10 +59,13 @@ def test_get_race_pre_race_win_odds_for_prediction_uses_zero_minutes_before_star
         return_value=rows,
     )
 
-    odds_by_horse, applied_minutes_before = race_service.get_race_pre_race_win_odds_for_prediction("202605310801")
+    odds_by_horse, applied_minutes_before, returned_rows = race_service.get_race_pre_race_win_odds_for_prediction(
+        "202605310801"
+    )
 
     assert odds_by_horse == {1: 6.2, 2: 4.7}
     assert applied_minutes_before == 0
+    assert returned_rows == rows
 
 
 def test_get_race_pre_race_win_odds_for_prediction_returns_empty_when_no_rows(mocker: MockerFixture) -> None:
@@ -69,7 +75,10 @@ def test_get_race_pre_race_win_odds_for_prediction_returns_empty_when_no_rows(mo
         return_value=[],
     )
 
-    odds_by_horse, applied_minutes_before = race_service.get_race_pre_race_win_odds_for_prediction("202605310801")
+    odds_by_horse, applied_minutes_before, returned_rows = race_service.get_race_pre_race_win_odds_for_prediction(
+        "202605310801"
+    )
 
     assert odds_by_horse == {}
     assert applied_minutes_before is None
+    assert returned_rows == []

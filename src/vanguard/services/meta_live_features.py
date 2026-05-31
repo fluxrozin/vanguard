@@ -2,15 +2,21 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import pandas as pd
 
 from vanguard.analysis.meta_feature_derivation import append_meta_derived_features
+from vanguard.models.odds_observation import OddsObservation
 from vanguard.models.race import RaceDetail
+from vanguard.services.odds_observation import odds_by_horse_number
 
 
 def build_single_race_meta_frame(
     detail: RaceDetail,
     stage1_predictions: list[tuple[int, float]],
+    *,
+    odds_observations: Sequence[OddsObservation] | None = None,
 ) -> pd.DataFrame | None:
     """Stage1 出力とレース詳細から Meta 推論用 1 レース DataFrame を構築する.
 
@@ -24,8 +30,10 @@ def build_single_race_meta_frame(
     if not stage1_predictions:
         return None
 
+    observed_odds = odds_by_horse_number(odds_observations) if odds_observations else {}
     odds_by_hn = {
-        entry.horse_number: float(entry.odds) if entry.odds is not None and entry.odds > 0 else None
+        entry.horse_number: observed_odds.get(entry.horse_number)
+        or (float(entry.odds) if entry.odds is not None and entry.odds > 0 else None)
         for entry in detail.entries
     }
     pop_by_hn = {

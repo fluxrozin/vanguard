@@ -290,10 +290,12 @@ def test_apply_runtime_snapshot_odds_uses_pre_race_history_latest(monkeypatch) -
     monkeypatch.setattr(
         prediction_service,
         "get_race_pre_race_win_odds_for_prediction",
-        lambda _race_id: ({1: 6.2, 2: 4.7}, 36),
+        lambda _race_id: ({1: 6.2, 2: 4.7}, 36, []),
     )
 
-    updated, computed_minutes_before, applied_minutes_before = prediction_service._apply_runtime_snapshot_odds(detail)
+    updated, computed_minutes_before, applied_minutes_before, observations = (
+        prediction_service._apply_runtime_snapshot_odds(detail)
+    )
 
     assert computed_minutes_before == 58
     assert applied_minutes_before == 36
@@ -301,6 +303,8 @@ def test_apply_runtime_snapshot_odds_uses_pre_race_history_latest(monkeypatch) -
     assert updated.entries[1].odds == 4.7
     assert updated.entries[1].popularity == 1
     assert updated.entries[0].popularity == 2
+    assert len(observations) == 2
+    assert all(obs.source == "history" for obs in observations)
 
 
 def test_apply_runtime_snapshot_odds_falls_back_to_anomaly_when_history_empty(monkeypatch) -> None:
@@ -310,7 +314,7 @@ def test_apply_runtime_snapshot_odds_falls_back_to_anomaly_when_history_empty(mo
     monkeypatch.setattr(
         prediction_service,
         "get_race_pre_race_win_odds_for_prediction",
-        lambda _race_id: ({}, None),
+        lambda _race_id: ({}, None, []),
     )
     monkeypatch.setattr(
         prediction_service,
@@ -321,10 +325,13 @@ def test_apply_runtime_snapshot_odds_falls_back_to_anomaly_when_history_empty(mo
         },
     )
 
-    updated, computed_minutes_before, applied_minutes_before = prediction_service._apply_runtime_snapshot_odds(detail)
+    updated, computed_minutes_before, applied_minutes_before, observations = (
+        prediction_service._apply_runtime_snapshot_odds(detail)
+    )
 
     assert computed_minutes_before == 58
     assert applied_minutes_before == 60
+    assert all(obs.source == "anomaly_snapshot" for obs in observations)
     assert updated.entries[0].odds == 6.2
     assert updated.entries[1].odds == 4.7
 
@@ -335,7 +342,7 @@ def test_apply_runtime_snapshot_odds_returns_none_when_start_time_invalid(monkey
     monkeypatch.setattr(
         prediction_service,
         "get_race_pre_race_win_odds_for_prediction",
-        lambda _race_id: ({}, None),
+        lambda _race_id: ({}, None, []),
     )
     monkeypatch.setattr(
         prediction_service,
@@ -346,7 +353,9 @@ def test_apply_runtime_snapshot_odds_returns_none_when_start_time_invalid(monkey
         },
     )
 
-    _updated, computed_minutes_before, applied_minutes_before = prediction_service._apply_runtime_snapshot_odds(detail)
+    _updated, computed_minutes_before, applied_minutes_before, _observations = (
+        prediction_service._apply_runtime_snapshot_odds(detail)
+    )
 
     assert computed_minutes_before is None
     assert applied_minutes_before == 60
@@ -359,10 +368,12 @@ def test_apply_runtime_snapshot_odds_after_post_uses_history_not_computed(monkey
     monkeypatch.setattr(
         prediction_service,
         "get_race_pre_race_win_odds_for_prediction",
-        lambda _race_id: ({1: 6.2, 2: 4.7}, 30),
+        lambda _race_id: ({1: 6.2, 2: 4.7}, 30, []),
     )
 
-    _updated, computed_minutes_before, applied_minutes_before = prediction_service._apply_runtime_snapshot_odds(detail)
+    _updated, computed_minutes_before, applied_minutes_before, _observations = (
+        prediction_service._apply_runtime_snapshot_odds(detail)
+    )
 
     assert computed_minutes_before == -483
     assert applied_minutes_before == 30
