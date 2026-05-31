@@ -121,11 +121,13 @@
 
 ### 6.4 T-30（30 分前オッズ）前提と UI の整合
 
-**運用前提**: UI 予測では `race_entries.odds_anomaly` に記録された**分前スナップショット**を `prediction_service._apply_runtime_snapshot_odds` が出走馬の表示オッズへ適用する。実時間から発走までの分 `n` に最も近い利用可能キーを選び、`n` が算出不能なときは**カバレッジ優先で 30 分前近傍**を採用する（実装は `_resolve_target_snapshot_minute`）。DB の JSON では発走 30 分前に相当するキーが **`t6`** である。
+**運用前提**: UI 予測では `race_entries.odds_anomaly` に記録された**分前スナップショット**を `prediction_service._apply_runtime_snapshot_odds` が出走馬の表示オッズへ適用する。実時間から発走までの分 `n` に最も近い利用可能キーを選び、`n` が算出不能なときは**カバレッジ優先で 30 分前近傍**を採用する（実装は `_resolve_target_snapshot_minute`）。DB の JSON では発走 30 分前に相当するキーが **`t6`** である。履歴 `odds_win_history` が優先される経路・τ 可変への移行案・方式比較の正本は [`odds-time-pipeline-design.md`](odds-time-pipeline-design.md) とする。
+
+**合議（2026-05-31）**: 本番は **観測契約統一（C）→ 市場レイヤ τ 明示（D）** を採用する。週次・バックテストの t6 正本は当面維持し、本番は実行 τ でロジカル一貫性を優先する（同ドキュメント §2.1・§7）。
 
 **バックテスト側の正本**: Stage1 の特徴・`odds_t30` 結合は `data_loader` が **`odds_anomaly.snapshots.t6`** を読む。メタデータセット構築も `--odds-snapshot t6` を正とする（`strategy-and-roadmap.md` の再現コマンド参照）。
 
-**残差（厳密一致しない部分）**: UI は `_resolve_runtime_adjustments` により**分前バケット**（例: t30 / t60）でオッズ係数・スリッページ倍率を変え得る。オフライン `predictions.csv` は時系列 walk-forward の折ごと予測であり、**レース実行日の「今」の分前とは一致しない**。分前帯の影響まで寄せたい場合は `uv run task analysis:runtime-profile-replay`（設定は `docs/guide/strategy-and-roadmap.md` 等）で別途検証する。
+**残差（厳密一致しない部分）**: UI は `_resolve_runtime_adjustments` により**分前バケット**（例: t30 / t60）でオッズ係数・スリッページ倍率を変え得る。オフライン `predictions.csv` は時系列 walk-forward の折ごと予測であり、**レース実行日の「今」の分前とは一致しない**。分前帯の影響まで寄せたい場合は `uv run task analysis:runtime-profile-replay`（設定は `docs/guide/strategy-and-roadmap.md` 等）で別途検証する。層ごとのオッズ出所のずれと設計オプション（τ 固定復帰・観測統一・市場レイヤ・正規化）は同ドキュメント §2–§7 を参照する。
 
 ### 6.5 一連の全層再評価チェックリスト（T-30 前提・`single_race_opt` を含む）
 

@@ -242,6 +242,44 @@ Status: **実装済**（2026-05-29）。UI 正本は `webui-guide.md` §9.10.4�
 - **前方互換**: 新規保存分から `entry_snapshot` 必須。欠落時は保存処理を失敗させる（実装時にバリデーション追加）。
 - OpenAPI / `types:generate:api` は P1 実装 PR と同一バッチで更新する。
 
+#### 4.7.2 単一観測契約 — `OddsObservation`（Phase C・計画中）
+
+Status: **計画中**（合議 2026-05-31）。設計・ロードマップの正本は [`odds-time-pipeline-design.md`](odds-time-pipeline-design.md) §2.1・§5.1・§7 段階 1。
+
+##### 目的
+
+1 予測 run・1 出走馬につき、**採用した pre-race 単勝オッズ観測を高々 1 件**に固定し、`entry_snapshot` の `odds`・`applied_minutes_before`・EV / Meta live・ポートフォリオ候補が同一値を参照する（§2.1 定義 1–2）。
+
+##### 論理型（サーバー内部・将来 OpenAPI 化可）
+
+| フィールド               | 型                                  | 必須 | 説明                                                                         |
+| ------------------------ | ----------------------------------- | ---- | ---------------------------------------------------------------------------- |
+| `odds_value`             | `number`                            | Yes  | 単勝オッズ（倍率）                                                           |
+| `minutes_before_start`   | `integer`                           | Yes  | 発走前分数 τ（0 = 発走時点）                                                 |
+| `source`                 | `"history"` \| `"anomaly_snapshot"` | Yes  | `odds_win_history` 優先経路 / `odds_anomaly` 分前キー経路                    |
+| `data_kbn`               | `string` \| `null`                  | No   | `source=history` のときのみ（`1` 中間・`2` 前日売最終。購入判断は 1/2 のみ） |
+| `announcement_timestamp` | `string` \| `null`                  | No   | 監査用（JV 発表時刻が取れる場合）                                            |
+
+##### API 表面との対応（現行・C 完了まで）
+
+| 公開フィールド            | 役割                                                                  |
+| ------------------------- | --------------------------------------------------------------------- |
+| `applied_minutes_before`  | run 全体の τ（全馬同一キーで採用した分前。履歴欠損時は anomaly 分前） |
+| `entry_snapshot[].odds`   | 馬ごとの `odds_value`（適用後）                                       |
+| `computed_minutes_before` | **別概念** — 予測ボタン押下瞬間の発走まで残り（混同禁止）             |
+
+C 実装時: `_apply_runtime_snapshot_odds` の解決結果を `OddsObservation` として推論キャッシュに載せ、Meta live・`single_race_opt` 入力へ配線する。Stage1 DB 特徴は当面変更しない（同設計書 §2.1 定義 4）。
+
+##### データ取得境界
+
+- pre-race 履歴: `odds_win_history` で **`data_kbn IN ('1','2')`** のみ（確定・最終 4/5/3 等は購入判断に使わない）。
+- フォールバック: `race_entries.odds_anomaly` の分前スナップショット（[`docs_jvstable/operations/realtime.md`](../docs_jvstable/operations/realtime.md) の `snapshots` / `snapshot_minutes_before`）。
+
+##### 完了ゲート（C）
+
+- 同一 run で `PredictionSourceAudit` の参照オッズ表示と `entry_snapshot` オッズ列が一致する。
+- EV・`meta_live_features`・リアルタイム候補生成が **同一 `odds_value` 集合**を使う（§2.1 定義 2）。
+
 ### 4.8 `GET /api/races/{race_id}/prediction/snapshots`
 
 - 用途: **PRO** 向け — ディスクに保存済みの予測スナップショット一覧（`generated_at` 降順）。v3 `PredictionTimelinePanel` の履歴一覧用
@@ -694,7 +732,7 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 ### 7.1 設計原則
 
 1. `race_entries` 中心のレース単位結合で構成する
-2. 時点整合オッズは `race_entries.odds_anomaly.snapshots.t6` を一次ソースとする。UI 予測 API は分前別スナップショットを出走表オッズへ適用し、実運用で**発走約 30 分前（`t6`）**を主に使う前提とバックテストを揃える。Stage1→メタ→`single_race_opt` 実験まで**一連で再評価**する手順の正本は `docs/spec/optimization-design.md` の **§6.4–6.5** とする
+2. 時点整合オッズは `race_entries.odds_anomaly.snapshots.t6` を一次ソースとする。UI 予測 API は分前別スナップショットを出走表オッズへ適用し、実運用で**発走約 30 分前（`t6`）**を主に使う前提とバックテストを揃える。Stage1→メタ→`single_race_opt` 実験まで**一連で再評価**する手順の正本は `docs/spec/optimization-design.md` の **§6.4–6.5** とする。履歴優先経路・τ 可変・市場レイヤ設計の比較と判断材料は `docs/spec/odds-time-pipeline-design.md` を正本とする。**合議（2026-05-31）**: 本番は **C（観測統一）→ D（τ 明示市場レイヤ）** を採用（同ドキュメント §2.1）
 3. 学習/評価で未来情報混入を禁止する
 4. 実装コード（`data_loader.py` 等）を一次正本とする
 

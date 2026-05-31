@@ -422,6 +422,22 @@ OAuth 関連（Phase 5 以降）:
 
 切替手順・ロールバック・本番 smoke は **§5.9** を参照する。
 
+#### 5.0.0.4 週次（学習 t6）と本番 UI（実行 τ）の二系統
+
+**正本**: [`odds-time-pipeline-design.md`](../spec/odds-time-pipeline-design.md) §2.1・§7.1。合議（2026-05-31）: 本番は **観測統一（C）→ 市場レイヤ τ 明示（D）** を採用。週次 P0・バックテストの **t6 / `odds_t30` 正本は当面維持**する。
+
+| 系統                   | オッズ正本                                               | 用途                                                                              |
+| ---------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| **週次・バックテスト** | `odds_anomaly.snapshots.t6` / `odds_t30`                 | P0、`continue`、採用 TOML、Stage1 学習データ                                      |
+| **本番 UI 予測**       | 実行時の pre-race 観測（実 τ・`applied_minutes_before`） | オペ画面・EV・購入・`entry_snapshot`（C 完了後は内部 `OddsObservation` で一本化） |
+
+**運用ルール**:
+
+1. **P0 を止めない** — C/D の本番配線と週次パイプラインは並走する。新週 P0 は従来どおり t6 前提で実行する。
+2. **乖離は既知の残差** — 本番で 15 分前に予測した run と、週次 walk-forward の t6 行は **同一 BET を再現しない**（合議: ロジカル一貫性優先）。`analysis:audit-prediction-source-divergence` および週次メモに τ 差を記録する。
+3. **D 本番化のゲート** — Meta / ポートフォリオを τ 入力に切り替える前に、`runtime-profile-replay` 等で τ ストラットを確認する（同設計書 §7 段階 2–3）。
+4. **表示の正本** — 履歴再現は `entry_snapshot` + `applied_minutes_before`（`api-and-data-contract.md` §4.7.1–4.7.2）。`computed_minutes_before` は「いつ押したか」の補助であり、参照オッズの τ ではない。
+
 ### 5.0.1 全スタック再学習チェックリスト（R0〜R5・P4-3 / T3-1）
 
 **正本**: 本節。中長期トラックの背景・タスク ID は `docs/spec/future-work-track.md` §5 を参照する。

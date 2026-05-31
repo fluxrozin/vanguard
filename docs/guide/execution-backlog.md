@@ -17,6 +17,15 @@
 
 **マルチユーザー + 自動予測（2026-05-30 更新）**: **Phase 0 Gate 0 PASS** · **Phase 5 条件付き GO** · **PLAY owner 回帰 PASS**（[batch 1–6 §2](../analysis/evidence/data_wait_batch_1_to_6_20260530.md)）。**残**: 自動予測初回 `success` / t6 retry（**開催日**）· P17 Stage 5 **4b** 本番旧 API ログ（**w23 到達後**）。正本: [`multi-user-auto-predict-plan.md`](../../work/plan/multi-user-auto-predict-plan.md) · [`operations-guide.md`](operations-guide.md) §5.9–§5.10。
 
+**オッズ時点パイプライン（2026-05-31 合議）**: 設計正本 [`odds-time-pipeline-design.md`](../spec/odds-time-pipeline-design.md)。**段階 0 完了**（合議 §2.1）。**次キュー**:
+
+| ID    | 段階  | 内容                                                                                       | 完了条件（要約）                                                                        |
+| ----- | ----- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| OTP-C | **C** | 観測契約統一 — `OddsObservation` 配線（`prediction_service` → Meta live / ポートフォリオ） | 同一 run で表示オッズ = EV 計算オッズ（§2.1 定義 1–2）                                  |
+| OTP-D | **D** | 市場レイヤ — `minutes_before` / `odds(τ)` を Meta・ポートフォリオ正式入力                  | shadow + `runtime-profile-replay` で τ ストラット許容後、本番主系化（週次 t6 並走維持） |
+
+運用の二系統（週次 t6 vs 本番 τ）は [`operations-guide.md`](operations-guide.md) §5.0.0.4。API 契約は [`api-and-data-contract.md`](../spec/api-and-data-contract.md) §4.7.2。
+
 本書は実行順と完了条件の正本とする。背景方針は `docs/guide/strategy-and-roadmap.md`、運用手順の詳細は `docs/guide/operations-guide.md` を参照すること。**Layer1 純粋レーン**（Meta/Decision 境界・`layer1_pure`・禁止列 JSON・棚卸し手順）の正本は [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md)（補助: `scripts/dump_layer1_feature_inventory.py`（`uv run task analysis:dump-layer1-feature-inventory`、`--layer1-pure` で学習列に揃える）、既定禁止リスト・テンプレ `configs/layer1_pure/banned_feature_columns*.json`、参照 TOML `configs/backtest/layer1_pure_lane_reference.toml`、Decision 行スキーマ・v0 ビルド `src/vanguard/analysis/decision_contract.py` / `decision_dataset.py`（`uv run task analysis:build-decision-dataset-schema`、`scripts/build_decision_dataset.py --predictions-path ... --output-path ... [--join-odds-snapshot t6] [--include-v0-1-extras]`）、学習スタブ `decision_stub_train.py`（`uv run task analysis:train-decision-stub -- --dataset-path ... [--feature-set v0_1]`）・LightGBM `decision_train.py`（`uv run task analysis:train-decision-lgbm -- --dataset-path ... [--feature-set v0_1]`）・Shadow スコア `decision_scorer`（`uv run task analysis:score-decision-predictions -- --predictions-path ... --model-path ... --output-path ...`））。
 
 ### メインエンジニアリング軸（Layer1 / Decision）
