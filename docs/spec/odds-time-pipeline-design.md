@@ -335,18 +335,18 @@
 
 ## 6. 実装マップ（コード正本）
 
-| 領域                     | ファイル（起点）                                                                                                                                  |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 予測時オッズ適用         | `src/vanguard/services/prediction_service.py` — `_apply_runtime_snapshot_odds`, `_resolve_target_snapshot_minute`, `_resolve_runtime_adjustments` |
-| 履歴オッズ SQL           | `src/vanguard/repositories/race_repository.py` — `_SQL_RACE_PRE_RACE_WIN_ODDS_FROM_HISTORY`                                                       |
-| 分前スナップ抽出         | `src/vanguard/services/race_service.py` — `get_race_pre_race_win_odds_for_prediction`, `get_race_snapshot_odds_by_minute`                         |
-| 自動予測ゲート           | `src/vanguard/services/race_service.py` — `is_t6_odds_ready`                                                                                      |
-| Meta オフライン          | `src/vanguard/analysis/build_meta_dataset.py`, `data_loader.load_odds_t30_snapshot`                                                               |
-| Meta ライブ              | `src/vanguard/services/meta_live_features.py`                                                                                                     |
-| Decision 市場特徴        | `src/vanguard/analysis/decision_scorer.py`, `decision_contract.py`                                                                                |
-| Stage1 リアルタイム特徴  | `src/vanguard/services/realtime_features.py`, `inference_engine.predict_race`                                                                     |
-| **OTP-E 軌道特徴 (R&D)** | `odds_trajectory_features.py`, `odds_trajectory_eval.py`, `otp_e_trajectory_probe.py`, `otp_e_trajectory_ic_batch.py`                             |
-| 分前帯再現               | `scripts/evaluate_runtime_profile_replay.py`, `configs/runtime_correction/*.toml`                                                                 |
+| 領域                     | ファイル（起点）                                                                                                                                                                                                                                                                               |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 予測時オッズ適用         | `src/vanguard/services/prediction_service.py` — `_apply_runtime_snapshot_odds`, `_resolve_target_snapshot_minute`, `_resolve_runtime_adjustments`                                                                                                                                              |
+| 履歴オッズ SQL           | `src/vanguard/repositories/race_repository.py` — `_SQL_RACE_PRE_RACE_WIN_ODDS_FROM_HISTORY`                                                                                                                                                                                                    |
+| 分前スナップ抽出         | `src/vanguard/services/race_service.py` — `get_race_pre_race_win_odds_for_prediction`, `get_race_snapshot_odds_by_minute`                                                                                                                                                                      |
+| 自動予測ゲート           | `src/vanguard/services/race_service.py` — `is_t6_odds_ready`                                                                                                                                                                                                                                   |
+| Meta オフライン          | `src/vanguard/analysis/build_meta_dataset.py`, `data_loader.load_odds_t30_snapshot`                                                                                                                                                                                                            |
+| Meta ライブ              | `src/vanguard/services/meta_live_features.py`                                                                                                                                                                                                                                                  |
+| Decision 市場特徴        | `src/vanguard/analysis/decision_scorer.py`, `decision_contract.py`                                                                                                                                                                                                                             |
+| Stage1 リアルタイム特徴  | `src/vanguard/services/realtime_features.py`, `inference_engine.predict_race`                                                                                                                                                                                                                  |
+| **OTP-E 軌道特徴 (R&D)** | `odds_trajectory_features.py`, `odds_trajectory_eval.py`, `odds_trajectory_ablation.py`, `odds_trajectory_replay_strata.py`, `odds_trajectory_popularity_probe.py`, `otp_e_week_calendar.py` · CLI: `otp_e_trajectory_probe.py`, `otp_e_trajectory_ic_batch.py`, `otp_e_trajectory_sprint3.py` |
+| 分前帯再現               | `scripts/evaluate_runtime_profile_replay.py`, `configs/runtime_correction/*.toml`                                                                                                                                                                                                              |
 
 ---
 
@@ -378,21 +378,50 @@
 
 並走期間中の KPI 乖離は **既知の残差**としてダッシュボードまたは週次メモに記録する。D 本番化のゲートで τ 別誤差を確認する。
 
+### 7.2 段階 4（E）— Sprint 1〜3 実施記録（2026-06-01）
+
+**方針**: 本番 Stage1 / Meta / Decision には**配線しない**研究レーン。評価は w19–w21・サンプルレース **`202605240511`（オークス）** を共通にする。
+
+| Sprint | 内容                                                                         | task / スクリプト                      | 証跡                                                                                                                                                             |
+| ------ | ---------------------------------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1**  | τ 截止の軌道特徴コア・`odds_win_history` 系列 SQL・単レースプローブ          | `analysis:otp-e-trajectory-probe`      | [`otp_e_trajectory_sprint1_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint1_20260601.md)                                                              |
+| **2**  | 凍結週次 `predictions_meta_week` と JOIN・プール/週次 Spearman IC            | `analysis:otp-e-trajectory-ic-w19-w21` | [`otp_e_trajectory_sprint2_ic_w19_w21_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint2_ic_w19_w21_20260601.md) · `trajectory_sprint2_ic_w19_w21.json` |
+| **3**  | プロキシ ablation（ΔAUC ゲート 0.005）・D3 replay ストラット突合・人気列調査 | `analysis:otp-e-trajectory-sprint3`    | [`otp_e_trajectory_sprint3_w19_w21_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint3_w19_w21_20260601.md) · `trajectory_sprint3_w19_w21.json`          |
+
+**特徴列（§5.3）**: `odds_at_tau_now`, `drift_60_30`, `late_drift`, `popularity_shift`（後者は Sprint 2 時点未算出）。
+
+**既知の残差 R-τ-E1**: `late_drift` は発走 30 分以内告知が乏しい馬向けに、τ 截止後の**発走に最も近い 2 観測**で代用（`odds_trajectory_features.py`）。本番採用前に ADR で定義固定が必要。
+
+**Sprint 2 採数（プール 3043 行）**: IC — `odds_at_tau_now` **-0.29**, `drift_60_30` **-0.11**, `late_drift` **+0.075**, `popularity_shift` —。
+
+**Sprint 3 採数（プロキシ ablation・test=w21）**: best ΔAUC **`drift_60_30` ≈ +0.0003**（ゲート **未達**）· `adoption_recommendation` **`no_go_production`**。
+
+**Sprint 3 付帯**: `odds_win_history.popularity` 列はオークスで **8046 行**確認。`popularity_shift` 配線は未実施（Sprint 4 候補）。
+
+**中間成果物**: `artifacts/monitoring/otp_e/_sprint2_holdout_predictions.csv`（約 22MB・**.gitignore**）。Sprint 3 は `--regenerate-join` で再生成可。
+
+**品質・CI（同時期）**: `tests/conftest.py` の `_isolate_meta_live_models`（ユニットテストで Meta live モデルパスを空化・integration 除外）· `evaluate_runtime_profile_replay.py` の ruff format（CI 整合）。
+
+**任意の次手（Sprint 4）**: 人気配線後の IC/ablation 再実行 · 真 Stage1 walk-forward 1 列 ablation · R-τ-E1 ADR。
+
 ---
 
 ## 8. 関連文書・変更履歴
 
-| 文書                                                                                                        | 関係                                             |
-| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| [`optimization-design.md`](optimization-design.md) §6.4–6.5                                                 | T-30 前提・再評価チェックリスト                  |
-| [`layer1-decision-layer-spec.md`](layer1-decision-layer-spec.md)                                            | Decision v0.1 の `minutes_before` / log オッズ差 |
-| [`api-and-data-contract.md`](api-and-data-contract.md) §4.7.2                                               | `OddsObservation` API 契約（Phase C）            |
-| [`operations-guide.md`](../guide/operations-guide.md) §5.0.0.4                                              | 週次 t6 と本番 τ の二系統運用                    |
-| [`execution-backlog.md`](../guide/execution-backlog.md)                                                     | OTP-C / OTP-D 実行キュー・証跡索引               |
-| [`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md)                     | D3 ゲート・§7.1 既知の残差                       |
-| [`otp_ops_recommended_sequence_20260601.md`](../analysis/evidence/otp_ops_recommended_sequence_20260601.md) | 運用締め・P0 w22 保留・replay 更新               |
-| `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`                                      | P0 / Doctrine forward 週の DB 到達プローブ       |
-| [`docs_jvstable/operations/realtime.md`](../docs_jvstable/operations/realtime.md)                           | `snapshots` / `snapshot_minutes_before`          |
+| 文書                                                                                                                      | 関係                                             |
+| ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| [`optimization-design.md`](optimization-design.md) §6.4–6.5                                                               | T-30 前提・再評価チェックリスト                  |
+| [`layer1-decision-layer-spec.md`](layer1-decision-layer-spec.md)                                                          | Decision v0.1 の `minutes_before` / log オッズ差 |
+| [`api-and-data-contract.md`](api-and-data-contract.md) §4.7.2                                                             | `OddsObservation` API 契約（Phase C）            |
+| [`operations-guide.md`](../guide/operations-guide.md) §5.0.0.4                                                            | 週次 t6 と本番 τ の二系統運用                    |
+| [`execution-backlog.md`](../guide/execution-backlog.md)                                                                   | OTP-C / OTP-D 実行キュー・証跡索引               |
+| [`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md)                                   | D3 ゲート・§7.1 既知の残差                       |
+| [`otp_ops_recommended_sequence_20260601.md`](../analysis/evidence/otp_ops_recommended_sequence_20260601.md)               | 運用締め・P0 w22 保留・replay 更新               |
+| [`otp_e_trajectory_sprint1_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint1_20260601.md)                       | E Sprint 1 コア・プローブ                        |
+| [`otp_e_trajectory_sprint2_ic_w19_w21_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint2_ic_w19_w21_20260601.md) | E Sprint 2 IC（w19–21）                          |
+| [`otp_e_trajectory_sprint3_w19_w21_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint3_w19_w21_20260601.md)       | E Sprint 3 ablation・No-Go 判定                  |
+| `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`                                                    | P0 / Doctrine forward 週の DB 到達プローブ       |
+| [`docs_jvstable/operations/realtime.md`](../docs_jvstable/operations/realtime.md)                                         | `snapshots` / `snapshot_minutes_before`          |
 
 | 日付       | 変更                                                                                                                     |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------ |

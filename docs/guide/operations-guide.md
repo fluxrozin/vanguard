@@ -450,6 +450,19 @@ OAuth 関連（Phase 5 以降）:
 
 詳細: [`otp_ops_recommended_sequence_20260601.md`](../analysis/evidence/otp_ops_recommended_sequence_20260601.md)。
 
+#### 5.0.0.4.2 OTP-E 軌道特徴 R&D（2026-06-01）
+
+**正本**: [`odds-time-pipeline-design.md`](../spec/odds-time-pipeline-design.md) §5.3・§7.2。**本番配線は No-Go**（Sprint 3 まで完了）。
+
+| 用途                | コマンド                                                                                  |
+| ------------------- | ----------------------------------------------------------------------------------------- |
+| 単レースプローブ    | `uv run task analysis:otp-e-trajectory-probe -- <race_id> [--tau-minutes 29]`             |
+| w19–21 IC バッチ    | `uv run task analysis:otp-e-trajectory-ic-w19-w21`                                        |
+| Sprint 3 一括       | `uv run task analysis:otp-e-trajectory-sprint3`（holdout 無し: `--regenerate-join`）      |
+| τ replay（Post-D3） | `uv run task analysis:runtime-profile-replay`（成果物は `execution-backlog.md` 証跡索引） |
+
+証跡: Sprint 1–3 は `docs/analysis/evidence/otp_e_trajectory_sprint{1,2_ic_w19_w21,3_w19_w21}_20260601.md`。機械可読 JSON は `artifacts/monitoring/otp_e/trajectory_sprint{2_ic_w19_w21,3_w19_w21}.json`。
+
 ### 5.0.1 全スタック再学習チェックリスト（R0〜R5・P4-3 / T3-1）
 
 **正本**: 本節。中長期トラックの背景・タスク ID は `docs/spec/future-work-track.md` §5 を参照する。

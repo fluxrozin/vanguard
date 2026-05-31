@@ -34,7 +34,7 @@ uv run task analysis:otp-e-trajectory-probe -- 202605240511 --tau-minutes 29
 
 - `odds_at_tau_now` の負 IC は「低オッズほど勝ち」方向と整合（市場効率の素朴相関）。
 - `drift_60_30` / `late_drift` の符号は弱〜中程度。**採用ゲート未達**（Sprint 3 で ablation 継続）。
-- `popularity_shift` は `odds_win_history` に人気系列が無く未算出。
+- `popularity_shift` は Sprint 2 特徴計算に**未配線**（Sprint 3 で `odds_win_history.popularity` **列あり**を確認・オークス 8046 行）。
 
 ## 週次 IC（安定性の目安）
 

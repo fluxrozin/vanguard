@@ -1,6 +1,6 @@
 # OTP おすすめ順序 — 実行記録（2026-06-01）
 
-**正本**: 段階 3 完了後の運用締め + P0 `2026w22` + τ replay 更新。
+**正本**: 段階 3 完了後の運用締め + P0 `2026w22` + τ replay 更新 + **段階 4（E）Sprint 1〜3**。
 
 ## 1. 本番相当デプロイ（開発ホスト）
 
@@ -42,9 +42,21 @@ WEEK_LABEL=2026w22 TEST_END=2026-05-31 WEEK_PROBE_START=2026-05-25 WEEK_PROBE_EN
 
 **pooled 参考（w19–21）**: 全体 ROI ≈ 0.79、emr ≈ -20 円/100円ベット（§7.1 既知の残差 R-τ-4）。
 
-## 4. OTP 段階 4（E）
+## 4. OTP 段階 4（E）— 軌道特徴 R&D
 
-**Sprint 1 着手（2026-06-01）** — 研究コアのみ（本番非接触）。証跡: [`otp_e_trajectory_sprint1_20260601.md`](otp_e_trajectory_sprint1_20260601.md) · `uv run task analysis:otp-e-trajectory-probe`.
+**本番配線: No-Go**（Sprint 3 まで完了）。研究のみ・Stage1 / Meta 非接触。
+
+| Sprint                       | 状態     | 証跡                                                                                                 | 再現                                                       |
+| ---------------------------- | -------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **1** コア・プローブ         | **完了** | [`otp_e_trajectory_sprint1_20260601.md`](otp_e_trajectory_sprint1_20260601.md)                       | `uv run task analysis:otp-e-trajectory-probe -- <race_id>` |
+| **2** IC w19–21・オークス    | **完了** | [`otp_e_trajectory_sprint2_ic_w19_w21_20260601.md`](otp_e_trajectory_sprint2_ic_w19_w21_20260601.md) | `uv run task analysis:otp-e-trajectory-ic-w19-w21`         |
+| **3** ablation・replay・人気 | **完了** | [`otp_e_trajectory_sprint3_w19_w21_20260601.md`](otp_e_trajectory_sprint3_w19_w21_20260601.md)       | `uv run task analysis:otp-e-trajectory-sprint3`            |
+
+**採否サマリ**: プール IC は `odds_at_tau_now` 負・ドリフト弱。プロキシ ablation の best ΔAUC ≈ **+0.0003**（閾値 0.005 未達）· `adoption_recommendation` **`no_go_production`**。
+
+**任意（Sprint 4）**: `popularity_shift` 配線 · 真 Stage1 ablation · `late_drift` ADR（R-τ-E1）。
+
+設計正本 §7.2: [`odds-time-pipeline-design.md`](../../spec/odds-time-pipeline-design.md)。
 
 ## 完了判定
 
@@ -54,6 +66,8 @@ WEEK_LABEL=2026w22 TEST_END=2026-05-31 WEEK_PROBE_START=2026-05-25 WEEK_PROBE_EN
 | 1b  | 別ホスト本番同期                         | **完了**（NAS 同期）    |
 | 2   | `2026w22` P0 全鎖                        | **ブロック**（DB 0 行） |
 | 3   | τ replay 更新                            | **完了**（w19–21）      |
-| 4   | 段階 4 E Sprint 1                        | **完了**（研究コア）    |
+| 4a  | 段階 4 E Sprint 1                        | **完了**（研究コア）    |
+| 4b  | 段階 4 E Sprint 2（IC）                  | **完了**                |
+| 4c  | 段階 4 E Sprint 3（ablation）            | **完了**（本番 No-Go）  |
 
-**次トリガ**: w22 週の出走が DB に載った時点で §2 コマンドを実行し、replay を w22 含め再集計する。
+**次トリガ**: w22 週の出走が DB に載った時点で §2 コマンドを実行し、replay を w22 含め再集計する。段階 4 本番配線は**着手しない**（合議・Sprint 3 ゲート未達）。

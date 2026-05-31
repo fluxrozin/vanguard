@@ -1,6 +1,7 @@
 # OTP-E Sprint 3: プロキシ ablation・replay 突合・人気調査 (2026-06-01)
 
-**正本**: [`otp_e_trajectory_sprint2_ic_w19_w21_20260601.md`](otp_e_trajectory_sprint2_ic_w19_w21_20260601.md) · JSON: `artifacts/monitoring/otp_e/trajectory_sprint3_w19_w21.json`
+**正本**: [`otp_e_trajectory_sprint2_ic_w19_w21_20260601.md`](otp_e_trajectory_sprint2_ic_w19_w21_20260601.md) · JSON: `artifacts/monitoring/otp_e/trajectory_sprint3_w19_w21.json`  
+**索引**: [`odds-time-pipeline-design.md`](../../spec/odds-time-pipeline-design.md) §7.2 · [`execution-backlog.md`](../../guide/execution-backlog.md) OTP-E · [`otp_ops_recommended_sequence_20260601.md`](otp_ops_recommended_sequence_20260601.md) §4
 
 ## 設定
 

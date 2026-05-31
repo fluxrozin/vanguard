@@ -308,6 +308,22 @@
 | replay          | `runtime_profile_replay_tau_w19_w21_post_d3_20260601.json`（Post-D3 再掲）                                                                                            |
 | P0 w22          | **保留**（`forward_week_probe_latest.json` で `p0_ready=false`、2026-06-01 再プローブ）                                                                               |
 
+### 6.25 OTP-E: 段階 4 軌道特徴 Sprint 1〜3（2026-06-01）
+
+| 項目              | 内容                                                                                                                                                                                            |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| スコープ          | 段階 0–3 完了後の**研究レーン**（本番 Stage1 / Meta / Decision **非接触**）                                                                                                                     |
+| サンプル          | 週 **2026w19–w21** · レース **`202605240511`（オークス）** · τ は行ごと `applied_minutes_before`（オークス **29**）                                                                             |
+| Sprint 1          | `odds_trajectory_features.py` · 系列 SQL · `analysis:otp-e-trajectory-probe` — [`otp_e_trajectory_sprint1_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint1_20260601.md)              |
+| Sprint 2          | IC バッチ · `trajectory_sprint2_ic_w19_w21.json` — [`otp_e_trajectory_sprint2_ic_w19_w21_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint2_ic_w19_w21_20260601.md)                    |
+| Sprint 2 残差     | **R-τ-E1** — `late_drift` 発走 30 分以内告知不足時は発走近傍 2 点代用（`odds_trajectory_features.py`）                                                                                          |
+| Sprint 3          | プロキシ ablation（train w19+w20 / test w21）· replay ストラット · 人気列 — [`otp_e_trajectory_sprint3_w19_w21_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint3_w19_w21_20260601.md) |
+| 採数（IC プール） | `odds_at_tau_now` **-0.29** · `drift_60_30` **-0.11** · `late_drift` **+0.075**                                                                                                                 |
+| 採数（ablation）  | best ΔAUC **`drift_60_30` ≈ +0.0003**（ゲート 0.005 **未達**）· `adoption_recommendation` **`no_go_production`**                                                                                |
+| 本番配線          | **No-Go**（設計 [`odds-time-pipeline-design.md`](../spec/odds-time-pipeline-design.md) §7.2）                                                                                                   |
+| 中間 CSV          | `_sprint2_holdout_predictions.csv`（**.gitignore**）                                                                                                                                            |
+| 付帯              | ユニットテスト Meta live 隔離（`tests/conftest.py` `_isolate_meta_live_models`）· CI format（`evaluate_runtime_profile_replay.py`）                                                             |
+
 ### 6.22 P13 思想整合 UI のダッシュボード統合（2026-05-28）
 
 | 項目     | 内容                                                                                                                                                                                                 |

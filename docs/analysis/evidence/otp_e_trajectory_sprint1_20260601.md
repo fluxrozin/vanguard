@@ -1,6 +1,6 @@
 # OTP-E Sprint 1: 軌道特徴コア (2026-06-01)
 
-**正本**: [`odds-time-pipeline-design.md`](../../spec/odds-time-pipeline-design.md) 段階 4 (E) · [`execution-backlog.md`](../../guide/execution-backlog.md) OTP-E
+**正本**: [`odds-time-pipeline-design.md`](../../spec/odds-time-pipeline-design.md) §7.2 · [`execution-backlog.md`](../../guide/execution-backlog.md) OTP-E · 実装履歴 [`results-history.md`](../../history/results-history.md) §6.25
 
 **前提**: 別ホスト NAS 同期完了。段階 0–3 (C/D2/D3) は本番主系。E は **研究レーン**（本番 Stage1 / Meta 非接触）。
 
@@ -12,7 +12,7 @@
 | `odds_win_history` 時系列 SQL | **実装済** — `fetch_race_pre_race_win_odds_history_series`              |
 | 単体テスト                    | **実装済** — `tests/unit/analysis/test_odds_trajectory_features.py`     |
 | オフラインプローブ CLI        | **実装済** — `uv run task analysis:otp-e-trajectory-probe -- <race_id>` |
-| Stage1 ablation / 本番配線    | **未着手** (Sprint 2+)                                                  |
+| Stage1 ablation / 本番配線    | **見送り**（Sprint 3 で No-Go 確定）                                    |
 
 ## 特徴列 (設計 §5.3 準拠)
 
@@ -39,10 +39,10 @@ DB 未接続・履歴 0 行の場合は exit 1。カバレッジ (非 NaN 率) �
 
 → [`otp_e_trajectory_sprint2_ic_w19_w21_20260601.md`](otp_e_trajectory_sprint2_ic_w19_w21_20260601.md)（週 w19–21・サンプル `202605240511`）
 
-## Sprint 3 候補
+## Sprint 3（完了）
 
-1. Stage1 オフライン ablation (1 列ずつ) — 採用は別 ADR
-2. `runtime-profile-replay` との τ ストラット突合
+→ [`otp_e_trajectory_sprint3_w19_w21_20260601.md`](otp_e_trajectory_sprint3_w19_w21_20260601.md) · `analysis:otp-e-trajectory-sprint3`  
+**判定**: プロキシ ablation ゲート未達 · **本番配線 No-Go**
 
 ## 関連
 
