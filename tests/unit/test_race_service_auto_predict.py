@@ -57,3 +57,28 @@ def test_is_t6_odds_ready_meets_threshold(mocker: MockerFixture) -> None:
     ready, ratio = race_service.is_t6_odds_ready(race_id="r1", starter_count=4, coverage_ratio=0.8)
     assert ready is True
     assert ratio == 1.0
+
+
+def test_is_t6_odds_ready_falls_back_to_history(mocker: MockerFixture) -> None:
+    """odds_anomaly.t6 が無くても odds_win_history が閾値以上なら ready=True."""
+    mocker.patch(
+        "vanguard.services.race_service.fetch_race_entry_odds_anomaly",
+        return_value=[
+            {"odds_anomaly": {"snapshots": {}}},
+            {"odds_anomaly": {"snapshots": {}}},
+            {"odds_anomaly": {"snapshots": {}}},
+            {"odds_anomaly": {"snapshots": {}}},
+        ],
+    )
+    mocker.patch(
+        "vanguard.services.race_service.fetch_race_pre_race_win_odds_from_history",
+        return_value=[
+            {"horse_number": 1, "odds_value": 3.5, "announcement_timestamp": None, "minutes_before_start": 20},
+            {"horse_number": 2, "odds_value": 4.0, "announcement_timestamp": None, "minutes_before_start": 20},
+            {"horse_number": 3, "odds_value": 5.0, "announcement_timestamp": None, "minutes_before_start": 20},
+            {"horse_number": 4, "odds_value": 6.0, "announcement_timestamp": None, "minutes_before_start": 20},
+        ],
+    )
+    ready, ratio = race_service.is_t6_odds_ready(race_id="r1", starter_count=4, coverage_ratio=0.8)
+    assert ready is True
+    assert ratio == 1.0

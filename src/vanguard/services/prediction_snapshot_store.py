@@ -172,7 +172,7 @@ def auto_adopt_pro_prediction_on_bet(*, user_id: str, latest: LatestPredictionRe
 
 
 def resolve_default_pro_prediction_version(*, user_id: str, race_id: str) -> str | None:
-    """pv 省略時の表示対象版 (採用版 → なければ最新)."""
+    """pv 省略時の表示対象版 (採用版 → なければ最新の自動予測)."""
     adopted = read_pro_adopted_prediction(user_id=user_id, race_id=race_id)
     if (
         adopted is not None
@@ -184,8 +184,15 @@ def resolve_default_pro_prediction_version(*, user_id: str, race_id: str) -> str
         is not None
     ):
         return adopted.prediction_version
-    items = list_prediction_snapshots(user_id=user_id, race_id=race_id)
-    return items[0].prediction_version if items else None
+    for item in list_prediction_snapshots(user_id=user_id, race_id=race_id):
+        snapshot = read_prediction_snapshot(
+            user_id=user_id,
+            race_id=race_id,
+            prediction_version=item.prediction_version,
+        )
+        if snapshot is not None and snapshot.prediction_source == "auto":
+            return item.prediction_version
+    return None
 
 
 def safe_race_dir_name(race_id: str) -> str:
@@ -368,6 +375,7 @@ def snapshot_list_item_from_latest(
         purchase_status=purchase_status,
         total_recommended_bet=total_recommended_bet,
         ticket_count=ticket_count,
+        prediction_source=latest.prediction_source,
     )
 
 

@@ -2611,6 +2611,11 @@ export interface components {
        */
       ticket_count: number;
       /**
+       * Prediction Source
+       * @description 予測トリガ (manual=手動 / auto=自動予測)。旧スナップショットは null
+       */
+      prediction_source?: ("manual" | "auto") | null;
+      /**
        * Is Adopted
        * @description PRO のみ: 当該 run がレースの採用予測である
        * @default false

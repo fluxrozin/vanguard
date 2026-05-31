@@ -215,8 +215,16 @@ export function useV2RacePredict({
     const adoptedRow = predictionSnapshots.find((row) => row.is_adopted);
     return adoptedRow?.prediction_version ?? null;
   }, [predictionSnapshots]);
+  const latestAutoSnapshotVersion = useMemo(() => {
+    const autoRow = predictionSnapshots.find(
+      (row) => row.prediction_source === "auto",
+    );
+    return autoRow?.prediction_version ?? null;
+  }, [predictionSnapshots]);
   const defaultSnapshotVersion =
-    vessel === "pro" ? adoptedSnapshotVersion : latestSnapshotVersion;
+    vessel === "pro"
+      ? (adoptedSnapshotVersion ?? latestAutoSnapshotVersion)
+      : latestSnapshotVersion;
   const snapshotsSettled = snapshotsLoadedKey === snapshotScopeKey;
   const snapshotsEmpty = snapshotsSettled && predictionSnapshots.length === 0;
   const predictionCacheHit = (() => {

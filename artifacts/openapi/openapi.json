@@ -6037,6 +6037,22 @@
             "description": "推奨馬券点数 (BET 時 tickets のみ。NO_BET 時は 0)",
             "default": 0
           },
+          "prediction_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "manual",
+                  "auto"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prediction Source",
+            "description": "予測トリガ (manual=手動 / auto=自動予測)。旧スナップショットは null"
+          },
           "is_adopted": {
             "type": "boolean",
             "title": "Is Adopted",

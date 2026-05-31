@@ -411,6 +411,29 @@ def test_manual_adopt_and_default_version(mocker: MockerFixture, tmp_path: Path)
     assert adopted_rows[0].prediction_version == "pred_old1111"
 
 
+def test_resolve_default_prefers_latest_auto_without_adopted(mocker: MockerFixture, tmp_path: Path) -> None:
+    """未採用時は手動 run より自動予測 run を既定版とする."""
+    mocker.patch.object(settings_api, "prediction_snapshots_dir", tmp_path)
+    race_id = "202605010812"
+    write_prediction_snapshot(
+        user_id=TEST_USER_ID,
+        latest=_minimal_latest(
+            race_id=race_id,
+            prediction_version="pred_manual001",
+            generated_at="2026-05-10T14:00:00+09:00",
+        ).model_copy(update={"prediction_source": "manual"}),
+    )
+    write_prediction_snapshot(
+        user_id=TEST_USER_ID,
+        latest=_minimal_latest(
+            race_id=race_id,
+            prediction_version="pred_auto001",
+            generated_at="2026-05-10T13:00:00+09:00",
+        ).model_copy(update={"prediction_source": "auto"}),
+    )
+    assert resolve_default_pro_prediction_version(user_id=TEST_USER_ID, race_id=race_id) == "pred_auto001"
+
+
 def test_delete_adopted_snapshot_clears_adopted(mocker: MockerFixture, tmp_path: Path) -> None:
     """採用版削除時に adopted.json も消えること."""
     mocker.patch.object(settings_api, "prediction_snapshots_dir", tmp_path)

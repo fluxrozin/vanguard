@@ -585,6 +585,10 @@ class JobStatusResponse(BaseModel):
     error: ApiErrorDetail | None = None
 
 
+AdoptedPredictionSource = Literal["auto", "manual"]
+PredictionSource = Literal["manual", "auto"]
+
+
 class PredictionSnapshotListItem(BaseModel):
     """ディスク保存済み予測スナップショット一覧の1行."""
 
@@ -607,6 +611,10 @@ class PredictionSnapshotListItem(BaseModel):
     )
     total_recommended_bet: int = Field(default=0, ge=0, description="推奨投資合計 (円)")
     ticket_count: int = Field(default=0, ge=0, description="推奨馬券点数 (BET 時 tickets のみ。NO_BET 時は 0)")
+    prediction_source: PredictionSource | None = Field(
+        default=None,
+        description="予測トリガ (manual=手動 / auto=自動予測)。旧スナップショットは null",
+    )
     is_adopted: bool = Field(
         default=False,
         description="PRO のみ: 当該 run がレースの採用予測である",
@@ -615,10 +623,6 @@ class PredictionSnapshotListItem(BaseModel):
         default=None,
         description="購入推奨 (BET) run の評価結果 (的中/外れ)。払戻未確定時は null",
     )
-
-
-AdoptedPredictionSource = Literal["auto", "manual"]
-PredictionSource = Literal["manual", "auto"]
 
 
 class ProAdoptedPredictionResponse(BaseModel):

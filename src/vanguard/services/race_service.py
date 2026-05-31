@@ -424,10 +424,12 @@ def compute_minutes_before_start(*, race_date: datetime.date, start_time: str) -
     return int((start_at - now).total_seconds() // 60)
 
 
-def is_t6_odds_ready(*, race_id: str, starter_count: int, coverage_ratio: float) -> tuple[bool, float]:
-    """t6 オッズスナップショットのカバレッジが閾値以上か判定する."""
-    rows = fetch_race_entry_odds_anomaly(race_id)
-    expected = starter_count if starter_count > 0 else max(len(rows), 1)
+def _t6_coverage_from_odds_anomaly(
+    rows: Sequence[RaceEntryOddsAnomalyRow],
+    *,
+    expected: int,
+) -> tuple[float, int]:
+    """odds_anomaly.snapshots.t6 のカバレッジ比率を返す."""
     t6_count = 0
     for row in rows:
         odds_anomaly = row.get("odds_anomaly")
@@ -442,4 +444,29 @@ def is_t6_odds_ready(*, race_id: str, starter_count: int, coverage_ratio: float)
         if float(raw) > 0:
             t6_count += 1
     ratio = t6_count / expected if expected > 0 else 0.0
+    return ratio, t6_count
+
+
+def _pre_race_odds_coverage_from_history(*, race_id: str, expected: int) -> float:
+    """odds_win_history の pre-race 最新単勝オッズカバレッジ比率を返す."""
+    if expected <= 0:
+        return 0.0
+    rows = fetch_race_pre_race_win_odds_from_history(race_id)
+    covered = sum(1 for row in rows if float(row["odds_value"]) > 0)
+    return covered / expected
+
+
+def is_t6_odds_ready(*, race_id: str, starter_count: int, coverage_ratio: float) -> tuple[bool, float]:
+    """t6 オッズスナップショットのカバレッジが閾値以上か判定する.
+
+    odds_anomaly.t6 が未到着のときは odds_win_history の pre-race 最新値で代替判定する。
+    """
+    rows = fetch_race_entry_odds_anomaly(race_id)
+    expected = starter_count if starter_count > 0 else max(len(rows), 1)
+    anomaly_ratio, _ = _t6_coverage_from_odds_anomaly(rows, expected=expected)
+    if anomaly_ratio >= coverage_ratio:
+        return True, anomaly_ratio
+
+    history_ratio = _pre_race_odds_coverage_from_history(race_id=race_id, expected=expected)
+    ratio = max(anomaly_ratio, history_ratio)
     return ratio >= coverage_ratio, ratio
