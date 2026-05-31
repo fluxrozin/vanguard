@@ -19,10 +19,11 @@
 
 **オッズ時点パイプライン（2026-05-31 合議）**: 設計正本 [`odds-time-pipeline-design.md`](../spec/odds-time-pipeline-design.md)。**段階 0 完了**（合議 §2.1）。**次キュー**:
 
-| ID    | 段階  | 内容                                                                                       | 完了条件（要約）                                                                        |
-| ----- | ----- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| OTP-C | **C** | 観測契約統一 — `OddsObservation` 配線（`prediction_service` → Meta live / ポートフォリオ） | 同一 run で表示オッズ = EV 計算オッズ（§2.1 定義 1–2）                                  |
-| OTP-D | **D** | 市場レイヤ — `minutes_before` / `odds(τ)` を Meta・ポートフォリオ正式入力                  | shadow + `runtime-profile-replay` で τ ストラット許容後、本番主系化（週次 t6 並走維持） |
+| ID     | 段階         | 内容                                                                                       | 完了条件（要約）                                                                           |
+| ------ | ------------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| OTP-C  | **C**        | 観測契約統一 — `OddsObservation` 配線（`prediction_service` → Meta live / ポートフォリオ） | **完了**（2026-05-31）                                                                     |
+| OTP-D2 | **D 段階 2** | τ 特徴 — `append_meta_minutes_before_features`・メタ CSV・Meta live・replay ストラット     | **実装済**（2026-05-31）。ゲート: `runtime-profile-replay` で τ 別 KPI を確認後、段階 3 へ |
+| OTP-D3 | **D 段階 3** | Meta / Decision 再学習・本番主系化                                                         | shadow + 週次ゲート（未着手）                                                              |
 
 運用の二系統（週次 t6 vs 本番 τ）は [`operations-guide.md`](operations-guide.md) §5.0.0.4。API 契約は [`api-and-data-contract.md`](../spec/api-and-data-contract.md) §4.7.2。
 

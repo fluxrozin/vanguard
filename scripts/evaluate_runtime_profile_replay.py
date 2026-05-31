@@ -82,6 +82,21 @@ def _bucket_for_minutes(applied_minutes_before: int | None, profile: RuntimeProf
     return "default"
 
 
+def _applied_minutes_stratum(applied_minutes_before: int | None) -> str:
+    """τ ストラット用の粗い分前ビン (Phase D 評価)."""
+    if applied_minutes_before is None:
+        return "unknown"
+    if applied_minutes_before <= 0:
+        return "at_or_after_post"
+    if applied_minutes_before <= 15:
+        return "le_15"
+    if applied_minutes_before <= 30:
+        return "16_30"
+    if applied_minutes_before <= 45:
+        return "31_45"
+    return "gt_45"
+
+
 def _to_float(value: object, *, default: float) -> float:
     if isinstance(value, bool):
         return float(value)
@@ -216,6 +231,48 @@ def _select_bets(
     )
 
 
+def _mean_expected_minus_realized(bets: pd.DataFrame, *, fixed_bet_amount: int) -> float | None:
+    """期待リターンと実現リターンの差の平均 (円/100円ベット相当)."""
+    if bets.empty:
+        return None
+    bet_amount = int(max(1, fixed_bet_amount))
+    if "pred_return" in bets.columns and "raw_return" in bets.columns:
+        expected = pd.to_numeric(bets["pred_return"], errors="coerce")
+        realized = pd.to_numeric(bets["raw_return"], errors="coerce")
+        return float((expected - realized).mean() * bet_amount)
+    if "base_ev" in bets.columns and "raw_return" in bets.columns:
+        odds = pd.to_numeric(bets.get("odds_t30"), errors="coerce").fillna(0.0)
+        pred = pd.to_numeric(bets.get("pred_proba"), errors="coerce").fillna(0.0)
+        expected_return = pred * odds - 1.0
+        realized = pd.to_numeric(bets["raw_return"], errors="coerce")
+        return float((expected_return - realized).mean() * bet_amount)
+    return None
+
+
+def _metrics_by_stratum(
+    bets: pd.DataFrame,
+    *,
+    column: str,
+    label_fn: object,
+    fixed_bet_amount: int,
+) -> dict[str, dict[str, object]]:
+    """列値ごとに replay 指標を集計する."""
+    if bets.empty or column not in bets.columns:
+        return {}
+    out: dict[str, dict[str, object]] = {}
+    labels = bets[column].map(label_fn)
+    for label in sorted({str(v) for v in labels.dropna().unique()}):
+        mask = labels == label
+        subset = bets.loc[mask].copy()
+        metrics = _compute_metrics(subset, fixed_bet_amount=fixed_bet_amount)
+        payload: dict[str, object] = asdict(metrics)
+        emr = _mean_expected_minus_realized(subset, fixed_bet_amount=fixed_bet_amount)
+        if emr is not None:
+            payload["mean_expected_minus_realized_profit_jpy"] = emr
+        out[label] = payload
+    return out
+
+
 def _compute_metrics(bets: pd.DataFrame, *, fixed_bet_amount: int) -> ReplayMetrics:
     if bets.empty:
         return ReplayMetrics(
@@ -230,14 +287,22 @@ def _compute_metrics(bets: pd.DataFrame, *, fixed_bet_amount: int) -> ReplayMetr
             mean_runtime_slippage_scale=0.0,
             late_ratio=0.0,
         )
+    def _mean_col(name: str) -> float:
+        if name not in bets.columns:
+            return 0.0
+        return float(pd.to_numeric(bets[name], errors="coerce").fillna(0.0).mean())
+
     bet_amount = int(max(1, fixed_bet_amount))
     hits = (pd.to_numeric(bets["target_win"], errors="coerce").fillna(0).astype(int) == 1).astype(int)
     payout = hits * bet_amount * pd.to_numeric(bets["odds_runtime_adj"], errors="coerce").fillna(0.0)
     total_bet = int(len(bets) * bet_amount)
     total_return = int(payout.sum())
     n_hits = int(hits.sum())
-    minutes_col = "computed_minutes_before" if "computed_minutes_before" in bets.columns else "applied_minutes_before"
-    late_mask = pd.to_numeric(bets[minutes_col], errors="coerce").fillna(1e9) <= 0
+    late_mask = pd.Series(False, index=bets.index)
+    if "computed_minutes_before" in bets.columns:
+        late_mask = pd.to_numeric(bets["computed_minutes_before"], errors="coerce").fillna(1e9) <= 0
+    elif "applied_minutes_before" in bets.columns:
+        late_mask = pd.to_numeric(bets["applied_minutes_before"], errors="coerce").fillna(1e9) <= 0
     return ReplayMetrics(
         n_bets=len(bets),
         n_hits=n_hits,
@@ -246,10 +311,8 @@ def _compute_metrics(bets: pd.DataFrame, *, fixed_bet_amount: int) -> ReplayMetr
         total_return=total_return,
         total_profit=int(total_return - total_bet),
         roi_runtime=float(total_return / total_bet) if total_bet > 0 else 0.0,
-        mean_runtime_odds_factor=float(pd.to_numeric(bets["runtime_odds_factor"], errors="coerce").fillna(0.0).mean()),
-        mean_runtime_slippage_scale=float(
-            pd.to_numeric(bets["runtime_slippage_scale"], errors="coerce").fillna(0.0).mean()
-        ),
+        mean_runtime_odds_factor=_mean_col("runtime_odds_factor"),
+        mean_runtime_slippage_scale=_mean_col("runtime_slippage_scale"),
         late_ratio=float(late_mask.mean()) if len(bets) > 0 else 0.0,
     )
 
@@ -295,6 +358,12 @@ def _evaluate_week_profile(
     df["runtime_slippage_scale"] = slippage_scales
     df["runtime_bucket"] = buckets
     df["odds_runtime_adj"] = runtime_odds_adj
+    applied_strata: list[str] = []
+    for _, row in df.iterrows():
+        applied_minutes = _to_int(row.get("applied_minutes_before"), default=-999_999)
+        applied_minutes_opt = applied_minutes if applied_minutes > -999_000 else None
+        applied_strata.append(_applied_minutes_stratum(applied_minutes_opt))
+    df["applied_minutes_stratum"] = applied_strata
 
     bets = _select_bets(
         df,
@@ -310,13 +379,30 @@ def _evaluate_week_profile(
         if not bets.empty
         else {"t30": 0, "t60": 0, "default": 0}
     )
+    overall_payload = asdict(metrics)
+    emr_overall = _mean_expected_minus_realized(bets, fixed_bet_amount=fixed_bet_amount)
+    if emr_overall is not None:
+        overall_payload["mean_expected_minus_realized_profit_jpy"] = emr_overall
+
     return {
         "week_label": week_label,
         "profile_name": profile.name,
         "profile_path": str(profile.path),
         "base_slippage_rate": base_slippage,
-        "metrics": asdict(metrics),
+        "metrics": overall_payload,
         "runtime_bucket_counts_selected": bucket_counts,
+        "metrics_by_runtime_bucket": _metrics_by_stratum(
+            bets,
+            column="runtime_bucket",
+            label_fn=str,
+            fixed_bet_amount=fixed_bet_amount,
+        ),
+        "metrics_by_applied_minutes_stratum": _metrics_by_stratum(
+            bets,
+            column="applied_minutes_stratum",
+            label_fn=str,
+            fixed_bet_amount=fixed_bet_amount,
+        ),
     }
 
 

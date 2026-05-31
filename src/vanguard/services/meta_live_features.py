@@ -46,16 +46,23 @@ def build_single_race_meta_frame(
         odds_t30 = odds_by_hn.get(horse_number)
         if odds_t30 is None or odds_t30 <= 0:
             continue
-        rows.append(
-            {
-                "race_id": str(detail.race_id),
-                "horse_number": int(horse_number),
-                "race_date": detail.race_date.isoformat(),
-                "pred_proba": float(pred_proba),
-                "odds_t30": float(odds_t30),
-                "popularity": pop_by_hn.get(horse_number),
-            }
-        )
+        tau_minutes: int | float | None = None
+        if odds_observations:
+            for obs in odds_observations:
+                if obs.horse_number == horse_number:
+                    tau_minutes = obs.minutes_before_start
+                    break
+        row: dict[str, object] = {
+            "race_id": str(detail.race_id),
+            "horse_number": int(horse_number),
+            "race_date": detail.race_date.isoformat(),
+            "pred_proba": float(pred_proba),
+            "odds_t30": float(odds_t30),
+            "popularity": pop_by_hn.get(horse_number),
+        }
+        if tau_minutes is not None:
+            row["applied_minutes_before"] = int(tau_minutes)
+        rows.append(row)
 
     if not rows:
         return None

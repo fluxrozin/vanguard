@@ -8,6 +8,69 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+# 週次 t6 学習正本 (30 分前) からの τ オフセット基準。Phase D 市場レイヤの参照 τ*
+T30_REFERENCE_MINUTES = 30
+T30_BAND_MAX_MINUTES = 45
+T60_BAND_MAX_MINUTES = 75
+
+META_TAU_FEATURE_COLUMNS: tuple[str, ...] = (
+    "minutes_before_snapshot",
+    "minutes_before_log1p",
+    "tau_offset_from_t30_reference",
+    "runtime_minutes_is_t30_band",
+    "runtime_minutes_is_t60_band",
+)
+
+
+def _resolve_minutes_before_snapshot_series(frame: pd.DataFrame) -> pd.Series:
+    """applied / snapshot / 既存 minutes_before_snapshot から τ 列を解決する."""
+    if "minutes_before_snapshot" in frame.columns:
+        resolved = pd.to_numeric(frame["minutes_before_snapshot"], errors="coerce")
+    else:
+        resolved = pd.Series(np.nan, index=frame.index, dtype="float64")
+    if "applied_minutes_before" in frame.columns:
+        applied = pd.to_numeric(frame["applied_minutes_before"], errors="coerce")
+        resolved = resolved.fillna(applied)
+    if "snapshot_minutes_before" in frame.columns:
+        snapshot = pd.to_numeric(frame["snapshot_minutes_before"], errors="coerce")
+        resolved = resolved.fillna(snapshot)
+    return resolved
+
+
+def append_meta_minutes_before_features(
+    merged: pd.DataFrame,
+    *,
+    t30_reference_minutes: int = T30_REFERENCE_MINUTES,
+    t30_band_max_minutes: int = T30_BAND_MAX_MINUTES,
+    t60_band_max_minutes: int = T60_BAND_MAX_MINUTES,
+) -> pd.DataFrame:
+    """発走前分数 τ を Meta 市場レイヤの正式入力として派生列に付与する (Phase D 段階 2).
+
+    Args:
+        merged: ``pred_proba``・``odds_t30`` を含む DataFrame。任意で
+            ``applied_minutes_before`` / ``snapshot_minutes_before``。
+        t30_reference_minutes: 学習正本 τ* (既定 30 = t6 相当)。
+        t30_band_max_minutes: runtime 補正 t30 バケット上限 (``runtime_correction`` TOML と整合)。
+        t60_band_max_minutes: runtime 補正 t60 バケット上限。
+
+    Returns:
+        ``META_TAU_FEATURE_COLUMNS`` を付与したコピー。
+    """
+    out = merged.copy()
+    minutes = _resolve_minutes_before_snapshot_series(out)
+    fill_value = float(t30_reference_minutes)
+    minutes_filled = minutes.fillna(fill_value)
+    out["minutes_before_snapshot"] = minutes_filled.astype("float64")
+    out["minutes_before_log1p"] = np.log1p(minutes_filled.clip(lower=0.0))
+    out["tau_offset_from_t30_reference"] = minutes_filled - float(t30_reference_minutes)
+    out["runtime_minutes_is_t30_band"] = (
+        (minutes_filled > 0.0) & (minutes_filled <= float(t30_band_max_minutes))
+    ).astype(int)
+    out["runtime_minutes_is_t60_band"] = (
+        (minutes_filled > float(t30_band_max_minutes)) & (minutes_filled <= float(t60_band_max_minutes))
+    ).astype(int)
+    return out
+
 
 def append_meta_derived_features(merged: pd.DataFrame) -> pd.DataFrame:
     """pred_proba・odds_t30 を含む DataFrame にメタ派生列を付与する.
@@ -72,7 +135,7 @@ def append_meta_derived_features(merged: pd.DataFrame) -> pd.DataFrame:
         ).astype(int)
     else:
         out["loss_domain_odds5to10_pop4to6"] = 0
-    return out
+    return append_meta_minutes_before_features(out)
 
 
 def meta_scores_from_pred_return(pred_return: np.ndarray) -> np.ndarray:

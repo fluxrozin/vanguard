@@ -148,3 +148,40 @@ def test_evaluate_week_profile_replays_with_runtime_adjustments(tmp_path: Path) 
     assert int(metrics["n_hits"]) == 1
     assert float(metrics["roi_runtime"]) > 0.0
     assert abs(float(metrics["mean_runtime_odds_factor"]) - 0.95) < 1e-9
+
+
+def test_applied_minutes_stratum_bins() -> None:
+    """τ ストラットビンが設計どおりであること."""
+    module = _load_module(
+        "runtime_profile_replay_strata",
+        Path("scripts/evaluate_runtime_profile_replay.py"),
+    )
+    assert module._applied_minutes_stratum(30) == "16_30"
+    assert module._applied_minutes_stratum(10) == "le_15"
+    assert module._applied_minutes_stratum(0) == "at_or_after_post"
+    assert module._applied_minutes_stratum(None) == "unknown"
+
+
+def test_metrics_by_stratum_splits_bets() -> None:
+    """ストラット別に n_bets が分割集計されること."""
+    module = _load_module(
+        "runtime_profile_replay_strata_metrics",
+        Path("scripts/evaluate_runtime_profile_replay.py"),
+    )
+    bets = pd.DataFrame(
+        {
+            "runtime_bucket": ["t30", "t60"],
+            "target_win": [1, 0],
+            "odds_runtime_adj": [3.0, 5.0],
+            "pred_return": [0.2, 0.1],
+            "raw_return": [2.0, -1.0],
+        }
+    )
+    by_bucket = module._metrics_by_stratum(
+        bets,
+        column="runtime_bucket",
+        label_fn=str,
+        fixed_bet_amount=100,
+    )
+    assert by_bucket["t30"]["n_bets"] == 1
+    assert by_bucket["t60"]["n_bets"] == 1

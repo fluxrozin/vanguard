@@ -21,6 +21,7 @@ import structlog
 
 from vanguard.analysis.data_loader import build_backtest_dataframe, load_odds_snapshot
 from vanguard.analysis.features import build_features
+from vanguard.analysis.meta_feature_derivation import META_TAU_FEATURE_COLUMNS, append_meta_minutes_before_features
 from vanguard.analysis.profitability_runner import load_config
 
 logger = structlog.get_logger()
@@ -497,6 +498,7 @@ def build_meta_dataset(args: argparse.Namespace) -> tuple[pd.DataFrame, BuildSum
         merged["loss_domain_odds5to10_pop4to6"] = 0
 
     merged = _resolve_runtime_minutes_columns(merged)
+    merged = append_meta_minutes_before_features(merged)
 
     # 出力列は下記ホワイトリストのみ。profitability 出力に同梱されうる
     # ``db_pre_race_odds`` 等 (Decision/研究 export) は入らない。メタ拡張は
@@ -576,6 +578,7 @@ def build_meta_dataset(args: argparse.Namespace) -> tuple[pd.DataFrame, BuildSum
     if "odds_t30_source" in merged.columns:
         output_cols.append("odds_t30_source")
     output_cols = _extend_output_columns_with_runtime_minutes(output_cols, available_columns=set(merged.columns))
+    output_cols += [c for c in META_TAU_FEATURE_COLUMNS if c in merged.columns]
     output_cols = [c for c in output_cols if c in merged.columns]
 
     out_df = merged[output_cols].sort_values(["race_date", "race_id", "horse_number"]).reset_index(drop=True)
