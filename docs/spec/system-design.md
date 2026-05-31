@@ -202,19 +202,47 @@ Vanguard の執行・最適化・API は **JRA 発売 8 券種**を中心とす�
 - 分前バケット・オッズ帯補正の適用結果を表示可能とする
 - **M5 マイルストーン完了**（O5）の根拠と CLI/UI 境界は [`m1_m5_product_ops_milestone_closure_20260411.md`](../analysis/evidence/m1_m5_product_ops_milestone_closure_20260411.md) §6 と `webui-guide.md` §7.8 を正本とする
 
+**2026-05-29 追記**: 本番 API は **Google OAuth（Auth.js）+ HMAC `X-Vanguard-Auth`** で保護する。Cloudflare Access は廃止済（Tunnel のみ）。`secret` 未設定かつ bypass 無効時は **503 `AUTH_NOT_CONFIGURED`**（fail-closed）。詳細は [`webui-guide.md`](webui-guide.md) §7.9・[`operations-guide.md`](../guide/operations-guide.md) §5.9。
+
 ### 7.3 PRO / PLAY 2 vessel 器分離（P17・Plan §5.17）
 
-| 観点          | PRO mode（`session_mode=pro`）                                                                               | PLAY mode（`session_mode=play`）                          |
-| ------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
-| ストレージ    | `mvp_weekly`・`bankroll_log.jsonl`・予測 JSON `var/predictions/`・PRO 予算 override `var/portfolio_runtime/` | セッション JSON + 予測 JSON `var/play_mode/{session_id}/` |
-| 統計          | 採用ゲート・forward 正本                                                                                     | **本格統計に混入禁止**                                    |
-| 予測履歴 API  | §4.7–§4.9（グローバル race スコープ）                                                                        | §4.13 PLAY 読取（session + race スコープ）                |
-| 予測履歴 UI   | `PredictionTimelinePanel`（§9.10）                                                                           | 同上（PRO と同等）                                        |
-| ガードレール  | auto-halt・¼ Kelly・MILP 上限あり                                                                            | なし（残額のみ・セッション終了で消滅）                    |
-| UX 起動モデル | **既定 = 本格ホーム**。遊びは本格からの二次導線（§9.2.1）                                                    | 予算入力 + 確認必須。終了後は本格へ                       |
-| MILP          | 共有エンジン                                                                                                 | 同一エンジン・別予算器                                    |
+| 観点          | PRO mode（`session_mode=pro`）                                                                                                     | PLAY mode（`session_mode=play`）                          |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| ストレージ    | `mvp_weekly`・`bankroll_log.jsonl`・予測 JSON `var/predictions/{user_id}/`・PRO 予算 override `var/portfolio_runtime/`（per-user） | セッション JSON + 予測 JSON `var/play_mode/{session_id}/` |
+| 統計          | 採用ゲート・forward 正本                                                                                                           | **本格統計に混入禁止**                                    |
+| 予測履歴 API  | §4.7–§4.9（グローバル race スコープ）                                                                                              | §4.13 PLAY 読取（session + race スコープ）                |
+| 予測履歴 UI   | `PredictionTimelinePanel`（§9.10）                                                                                                 | 同上（PRO と同等）                                        |
+| ガードレール  | auto-halt・¼ Kelly・MILP 上限あり                                                                                                  | なし（残額のみ・セッション終了で消滅）                    |
+| UX 起動モデル | **既定 = 本格ホーム**。遊びは本格からの二次導線（§9.2.1）                                                                          | 予算入力 + 確認必須。終了後は本格へ                       |
+| MILP          | 共有エンジン                                                                                                                       | 同一エンジン・別予算器                                    |
 
 **禁止**: PLAY を「制約緩和 PRO」として実装しない。過渡期 `single_race_opt_monitoring` は `operations-guide.md` §5.2.0・Stage 4 で legacy スナップショット化。UI/API 正本: [`webui-guide.md`](webui-guide.md) §9 **Frozen**。
+
+### 7.4 認証・マルチユーザー・自動予測（2026-05-29 本番）
+
+| 領域          | 実装                                                                                          | 正本参照                                           |
+| ------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| アプリ DB     | `vanguard_app`（Alembic）— ユーザー台帳・日次支出・推論キャッシュ・自動予測・手動ロック       | `multi-user-auto-predict-design.md` §3             |
+| 認証フロー    | Auth.js（Google OAuth）→ `POST /api/internal/auth/upsert-on-login` → FastAPI `AuthMiddleware` | `webui-guide.md` §7.9                              |
+| ユーザー状態  | `pending` / `active` / `disabled` — admin 承認 UI（`/pro/admin/users`）                       | `operations-guide.md` §5.9                         |
+| per-user 予算 | `apply_execution_for_user` + `user_daily_spend` + 設定 UI mutation preview/commit             | `api-and-data-contract.md` §6.3                    |
+| 自動予測      | `scheduler/auto_predict.py` — 発走 30 分前〜5 分前リトライ・**標準戦術固定**・手動ロック尊重  | `operations-guide.md` §5.10                        |
+| PLAY 所有者   | session owner チェック + パスサニタイズ                                                       | `comprehensive_review_repo_head_20260529.md` R-004 |
+
+**LLM 補助予測**: ランタイム未実装。DB コメント等に言及があるのみ（将来 R&D）。
+
+### 7.5 オッズ観測契約（OTP Phase C / D · 2026-06-01）
+
+本番予測 run では **単一 `OddsObservation`**（値・τ・出所）を Meta live・ポートフォリオ・表示が共有する。週次 P0 / メタ学習は当面 **t6（T-30）** を維持し、本番は **実行 τ** でロジカル一貫性を優先する（二系統並走）。
+
+| 段階 | 状態（2026-06-01） | 備考                                                                  |
+| ---- | ------------------ | --------------------------------------------------------------------- |
+| C    | **本番配線済**     | `OddsObservation` · `prediction_service` → Meta live / ポートフォリオ |
+| D2   | **本番配線済**     | `minutes_before` 特徴 · Meta live · replay ストラット                 |
+| D3   | **開発ホスト完了** | τ 入り Meta 再学習 · Run `20260601-015515` · 別ホスト同期は運用側     |
+| E    | **研究 No-Go**     | 軌道特徴 Sprint 3 完了 · 本番 Stage1/Meta 配線見送り                  |
+
+正本: [`odds-time-pipeline-design.md`](odds-time-pipeline-design.md) · [`api-and-data-contract.md`](api-and-data-contract.md) §4.7.2 · 証跡: [`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md)
 
 ### 7.1 UI 予測フロー
 
@@ -271,42 +299,66 @@ sequenceDiagram
 
 ### 7.2 予測モード別の経路選択
 
+**v3 Web UI（2026-05-27 以降）**: PRO 1 レース画面は **標準 = `long_horizon`（週次 MILP）** がデフォルト。戦術（保守 / 分散 / 積極）は `pro_race_tactic` 経由で内部 `single_race_opt` + `TacticProfile`（`VANGUARD_TACTIC_PROFILE_V2=1` 既定 ON）に写像する。legacy UI の `long_horizon` / `single_race_opt` 同列ボタンおよび REST（`410 Gone`）は廃止済。詳細: [`webui-guide.md`](webui-guide.md) §9.4.5。
+
 ```mermaid
 flowchart TD
-    Start["POST /predict(mode)"] --> ModeCheck{予測モード?}
+    Start["POST /predict(mode, pro_race_tactic?)"] --> SessionCheck{session_mode?}
 
-    ModeCheck -->|long_horizon| LH["パイプライン経路"]
-    ModeCheck -->|single_race_opt| SRO["単レース最適化"]
+    SessionCheck -->|pro + tactic 未指定| LH["long_horizon / 週次 MILP"]
+    SessionCheck -->|pro + tactic 指定| Tactic["pro_race_tactic → TacticProfile + single_race_opt 相当"]
+    SessionCheck -->|play| PlayPath["PLAY 予算器 + long_horizon または all_in(gamble)"]
 
-    LH --> Pipeline["predictions_meta.csv から取得"]
+    LH --> SourceCheck{realtime_first?}
+    Tactic --> SourceCheck
+    PlayPath --> SourceCheck
+
+    SourceCheck -->|モデル配置済| RT["リアルタイム ML + Meta live（OddsObservation 共有）"]
+    SourceCheck -->|フォールバック| Pipeline["predictions_meta.csv"]
+
+    RT --> TicketBuild
     Pipeline --> TicketBuild
 
-    SRO --> ModelCheck{stage1_model.joblib<br/>存在する?}
-    ModelCheck -->|Yes| RT["リアルタイム ML"]
-    ModelCheck -->|No| Fallback["パイプライン経路へ<br/>フォールバック"]
-
-    RT --> Features["DB → 特徴量構築<br/>(realtime_features)"]
-    Features --> Predict["Stage1 推論<br/>(inference_engine)"]
-    Predict --> Calibrate["校正 + TE 適用"]
-    Calibrate --> TicketBuild
-
-    Fallback --> Pipeline
-
-    TicketBuild["券種別候補生成<br/>(_build_ticket_candidates)"]
-    TicketBuild --> CalibBundle{券種校正バンドル<br/>存在する?}
-    CalibBundle -->|Yes| Calibrated["学習済み校正器で<br/>確率・オッズ推定"]
-    CalibBundle -->|No| Linear["線形フォールバック"]
-
-    Calibrated --> Portfolio
-    Linear --> Portfolio
-
-    Portfolio["ポートフォリオ最適化<br/>(EV ゲート → 予算配分)"]
-    Portfolio --> Decision{EV ゲート通過?}
-    Decision -->|Yes| BET["BET: チケット発行"]
-    Decision -->|No| NOBET["NO_BET: 見送り理由を記録"]
+    TicketBuild["券種別候補 + ポートフォリオ + live_portfolio_gates"]
+    TicketBuild --> Decision{EV ゲート通過?}
+    Decision -->|Yes| BET["BET"]
+    Decision -->|No| NOBET["NO_BET"]
 
     BET --> Response["PredictionResponse"]
     NOBET --> Response
+```
+
+**legacy 参考（`/legacy/race/*` · API 410 前）**: 下記は過渡期の模式図として残す。`single_race_opt` REST は Stage 4 以降 **410 Gone**。
+
+```mermaid
+flowchart TD
+    LegacyStart["POST /predict(mode)"] --> ModeCheck{予測モード?}
+
+    ModeCheck -->|long_horizon| LH2["パイプライン経路"]
+    ModeCheck -->|single_race_opt| SRO["単レース最適化"]
+
+    LH2 --> Pipeline2["predictions_meta.csv から取得"]
+    Pipeline2 --> TicketBuild2
+
+    SRO --> ModelCheck{stage1_model.joblib<br/>存在する?}
+    ModelCheck -->|Yes| RT2["リアルタイム ML"]
+    ModelCheck -->|No| Fallback2["パイプライン経路へ<br/>フォールバック"]
+
+    RT2 --> Features2["DB → 特徴量構築"]
+    Features2 --> Predict2["Stage1 推論"]
+    Predict2 --> Calibrate2["校正 + TE 適用"]
+    Calibrate2 --> TicketBuild2
+
+    Fallback2 --> Pipeline2
+
+    TicketBuild2["券種別候補生成"]
+    TicketBuild2 --> Portfolio2["ポートフォリオ最適化"]
+    Portfolio2 --> Decision2{EV ゲート通過?}
+    Decision2 -->|Yes| BET2["BET"]
+    Decision2 -->|No| NOBET2["NO_BET"]
+
+    BET2 --> Response2["PredictionResponse"]
+    NOBET2 --> Response2
 ```
 
 ## 8. 変更管理
@@ -331,14 +383,18 @@ flowchart TD
 
 ### 9.1 実装モジュール対応表（要約）
 
-| 領域           | 実装                                               | 主要責務                         | 入出力                                  |
-| -------------- | -------------------------------------------------- | -------------------------------- | --------------------------------------- |
-| 第1段学習/推論 | `profitability_runner.py` / `inference_engine.py`  | 馬単位確率推定、推論バンドル整合 | race特徴 -> `pred_proba`                |
-| メタデータ構築 | `build_meta_dataset.py`                            | OOF + オッズ/文脈特徴を結合      | predictions + odds -> meta dataset      |
-| 第2段評価      | `meta_model_runner.py`                             | Huber 回帰メタモデル評価         | meta dataset -> `pred_return`           |
-| 第2段最適化    | `meta_model_optimizer.py`                          | モデル+執行トリガー同時探索      | config -> best params / `run_meta.json` |
-| 週次運用       | `run_weekly_pipeline.py`                           | 週次判定・監査・推奨更新         | run artifacts -> `mvp_weekly/*.json`    |
-| 券種配分       | `portfolio_optimizer.py` / `prediction_service.py` | 配分最適化、API執行連携          | params -> tickets / strategy summary    |
+| 領域           | 実装                                                    | 主要責務                          | 入出力                                  |
+| -------------- | ------------------------------------------------------- | --------------------------------- | --------------------------------------- |
+| 認証・ユーザー | `auth/` · `middleware/auth.py` · `app_db/`              | OAuth identity・per-user スコープ | session → user_id                       |
+| 自動予測       | `scheduler/auto_predict.py` · `auto_predict_service.py` | 発走前ポーリング・manual lock     | race_id → predict run                   |
+| 戦術 v2        | `tactic_profile.py` · `tactic_race_selector.py`         | PRO 戦術写像・選抜・賭け金        | pro_race_tactic → PortfolioParams       |
+| オッズ観測     | `odds_observation.py` · `services/odds_observation.py`  | 単一 OddsObservation 解決         | race → τ + odds                         |
+| 第1段学習/推論 | `profitability_runner.py` / `inference_engine.py`       | 馬単位確率推定、推論バンドル整合  | race特徴 -> `pred_proba`                |
+| メタデータ構築 | `build_meta_dataset.py`                                 | OOF + オッズ/文脈特徴を結合       | predictions + odds -> meta dataset      |
+| 第2段評価      | `meta_model_runner.py`                                  | Huber 回帰メタモデル評価          | meta dataset -> `pred_return`           |
+| 第2段最適化    | `meta_model_optimizer.py`                               | モデル+執行トリガー同時探索       | config -> best params / `run_meta.json` |
+| 週次運用       | `run_weekly_pipeline.py`                                | 週次判定・監査・推奨更新          | run artifacts -> `mvp_weekly/*.json`    |
+| 券種配分       | `portfolio_optimizer.py` / `prediction_service.py`      | 配分最適化、API執行連携           | params -> tickets / strategy summary    |
 
 ### 9.2 現行稼働モデル構成（固定）
 

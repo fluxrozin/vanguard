@@ -21,7 +21,7 @@
 - `docs/guide/strategy-and-roadmap.md`
 - `docs/guide/llm-comprehensive-review-prompts.md`（Cursor Agent 向け総合レビュー完成版プロンプト）
 
-### 2.2 spec（8 本）
+### 2.2 spec（12 本）
 
 - `docs/spec/system-design.md`
 - `docs/spec/api-and-data-contract.md`
@@ -30,8 +30,11 @@
 - `docs/spec/feature-selection-protocol.md`（特徴量選択プロトコル・P4-5 正本。§11 にリーク境界・前走データを統合）
 - `docs/spec/layer1-decision-layer-spec.md`（Layer1 / Decision 分離仕様）
 - `docs/spec/future-work-track.md`（中長期タスク分解・P4 正本。§8.6 に異種スタック診断ガイドを統合）
-- `docs/spec/webui-guide.md`
-- `docs/spec/performance-dashboard-design.md`（性能ダッシュボード詳細設計・Draft）
+- `docs/spec/webui-guide.md`（P17 v3.0 Stable — PRO/PLAY 正本 UI）
+- `docs/spec/performance-dashboard-design.md`（性能ダッシュボード — **Implemented** Perf-1〜4）
+- `docs/spec/odds-time-pipeline-design.md`（オッズ時点パイプライン C→D→E。段階 0–3 完了・E Sprint 3 No-Go）
+- `docs/spec/glossary.md`（8 券種順序・戦術用語・Doctrine 翻訳）
+- `docs/spec/portfolio-budget.md`（ポートフォリオ予算・Kelly 契約）
 
 ### 2.3 history（2 本）
 
@@ -42,7 +45,7 @@
 
 1. 直近作業: `docs/guide/execution-backlog.md`
 2. 運用手順: `docs/guide/operations-guide.md`
-3. 戦略判断: `docs/guide/strategy-and-roadmap.md`
+3. 戦略判断: `docs/guide/strategy-and-roadmap.md`（**現在地 2026-06-01**）
 4. 設計仕様: `docs/spec/system-design.md`
 5. Layer1/Decision: `docs/spec/layer1-decision-layer-spec.md`
 6. 契約仕様: `docs/spec/api-and-data-contract.md`
@@ -51,10 +54,13 @@
 9. 特徴選択: `docs/spec/feature-selection-protocol.md`（§11: リーク境界・前走データ）
 10. 中長期タスク: `docs/spec/future-work-track.md`（§8.6: 異種スタック診断）
 11. UI 仕様: `docs/spec/webui-guide.md`
-12. 履歴参照: `docs/history/results-history.md`
-13. 詳細証跡: `docs/analysis/evidence/`
-14. 当面の作業計画: `work/plan/doctrine-integration-plan.md`（思想体系統合計画書・12 週ロードマップ。完走後は `docs/history/` にアーカイブ）
-15. マルチユーザー + 自動予測: `work/plan/multi-user-auto-predict-plan.md`（Phase 0–5。運用正本は `operations-guide.md` §5.9–§5.10 · 証跡は `docs/analysis/evidence/multi_user_auto_predict_*_20260529.md`）
+12. オッズ時点パイプライン: `docs/spec/odds-time-pipeline-design.md`（C/D 本番配線済・E は研究 No-Go）
+13. 履歴参照: `docs/history/results-history.md`（§6.24 OTP-D3 · §6.25 OTP-E）
+14. 詳細証跡: `docs/analysis/evidence/`
+15. 当面の作業計画: `work/plan/doctrine-integration-plan.md`（思想体系統合・P17 Stage 4 リリース済・Stage 5 観察中）
+16. マルチユーザー + 自動予測: `work/plan/multi-user-auto-predict-plan.md`（Phase 0–5 **実装済**・Phase 5 条件付き GO — 自動予測初回実走は開催日保留）
+17. 戦術プリセット v2: `work/plan/tactic-preset-redesign-design.md`（`TacticProfile` 正本 · Gate 2 条件付き GO staging）
+18. 総合レビュー: `work/review/comprehensive_review_repo_head_20260529.md`（Major/Minor 0 件 · PASS）
 
 ## 4. 移行中ドキュメントの扱い
 
@@ -91,14 +97,14 @@ Vanguard 正本命名は **Stage1 / Meta / Portfolio** である。Doctrine 資�
 
 **Vol.VI 付録 C — 7 用語**（Plan §11.4 追補）:
 
-| Doctrine / 資金編       | Vanguard 正本                                                                         | 備考                                                             |
-| ----------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| 主軸（Sovereign Layer） | 1 レース比率（`kelly_fraction` × `kelly_max_bet_per_ticket`）                         | §3.0.4 資金統治                                                  |
-| 4 層スタック            | パラメータ・賭け金・券種配分・ガードレール                                            | [`optimization-design.md`](spec/optimization-design.md) §10.6    |
-| 乗数原理                | ガードレールは stake に乗算のみ                                                       | P7 auto-halt                                                     |
-| 本格モード / Pro Mode   | `session_mode=pro`                                                                    | P17 §9 Frozen                                                    |
-| 遊びモード / Play Mode  | `session_mode=play`・`var/play_mode/`（予測スナップショット・セッション状態）         | 本格統計混入禁止・PRO `var/predictions/` へ二重保存禁止          |
-| 影響プレビュー          | `POST .../mutation/preview` → `preview_hash`・書込 `var/portfolio_mutation_previews/` | [`api-and-data-contract.md`](spec/api-and-data-contract.md) §6.3 |
-| セッション宣言          | 本格運用を既定（暗黙宣言可）・遊びモードは予算入力で明示開始                          | [`webui-guide.md`](spec/webui-guide.md) §9.2・§9.2.1             |
+| Doctrine / 資金編       | Vanguard 正本                                                                              | 備考                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| 主軸（Sovereign Layer） | 1 レース比率（`kelly_fraction` × `kelly_max_bet_per_ticket`）                              | §3.0.4 資金統治                                                   |
+| 4 層スタック            | パラメータ・賭け金・券種配分・ガードレール                                                 | [`optimization-design.md`](spec/optimization-design.md) §10.6     |
+| 乗数原理                | ガードレールは stake に乗算のみ                                                            | P7 auto-halt                                                      |
+| 本格モード / Pro Mode   | `session_mode=pro`                                                                         | P17 §9 Frozen                                                     |
+| 遊びモード / Play Mode  | `session_mode=play`・`var/play_mode/{session_id}/`（予測スナップショット・セッション状態） | 本格統計混入禁止・PRO `var/predictions/{user_id}/` へ二重保存禁止 |
+| 影響プレビュー          | `POST .../mutation/preview` → `preview_hash`・書込 `var/portfolio_mutation_previews/`      | [`api-and-data-contract.md`](spec/api-and-data-contract.md) §6.3  |
+| セッション宣言          | 本格運用を既定（暗黙宣言可）・遊びモードは予算入力で明示開始                               | [`webui-guide.md`](spec/webui-guide.md) §9.2・§9.2.1              |
 
 詳細は `work/plan/doctrine-integration-plan.md` §11.4 を参照する。**8 券種正本順序・採用券種マトリクス・v2.7 用語**は [`spec/glossary.md`](spec/glossary.md) を正本とする。

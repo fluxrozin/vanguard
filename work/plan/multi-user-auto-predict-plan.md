@@ -17,21 +17,21 @@ Status: **Active**（Phase 0–5 実装済。Phase 5 は**条件付き GO** — 
 
 ### 0.2 関連正本
 
-| 文書                                                                             | 関係                                               |
-| -------------------------------------------------------------------------------- | -------------------------------------------------- |
-| [`multi-user-auto-predict-design.md`](./multi-user-auto-predict-design.md)       | 詳細設計（本書の下位）                             |
+| 文書                                                                             | 関係                                                               |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| [`multi-user-auto-predict-design.md`](./multi-user-auto-predict-design.md)       | 詳細設計（本書の下位）                                             |
 | [`docs/spec/webui-guide.md`](../../docs/spec/webui-guide.md)                     | UI 仕様（§7.9 CF Access 廃止・OAuth 正本 — **改訂済 2026-05-29**） |
-| [`docs/spec/api-and-data-contract.md`](../../docs/spec/api-and-data-contract.md) | API 契約（認証・user スコープ追補対象）            |
-| [`docs/spec/system-design.md`](../../docs/spec/system-design.md)                 | システム境界                                       |
-| [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)                 | 思想・不変条件（Layer1 / EV ゲート等は変更しない） |
+| [`docs/spec/api-and-data-contract.md`](../../docs/spec/api-and-data-contract.md) | API 契約（認証・user スコープ追補対象）                            |
+| [`docs/spec/system-design.md`](../../docs/spec/system-design.md)                 | システム境界                                                       |
+| [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)                 | 思想・不変条件（Layer1 / EV ゲート等は変更しない）                 |
 
 ---
 
 ## 1. 背景と課題
 
-### 1.1 現状
+### 1.1 実装前の課題（2026-05-28 起票時点）
 
-| 領域            | 現状                                                       |
+| 領域            | 課題                                                       |
 | --------------- | ---------------------------------------------------------- |
 | 認証            | Cloudflare Access（Tunnel 前段）。アプリ内ユーザー概念なし |
 | 予測トリガ      | 手動 `POST /api/races/{race_id}/predict` のみ              |
@@ -39,6 +39,21 @@ Status: **Active**（Phase 0–5 実装済。Phase 5 は**条件付き GO** — 
 | PLAY セッション | `var/play_mode/{session_id}/` — 所有者なし                 |
 | PRO 予算        | `budget_profile` + runtime override — **全員共通 1 本**    |
 | ジョブ状態      | メモリ `_jobs`（再起動で消失）                             |
+
+### 1.1.1 実装後の状態（2026-05-29 本番切替 · 2026-05-30 回帰確認）
+
+| 領域            | 現行実装                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------ |
+| 認証            | **Google OAuth（Auth.js）** + HMAC `X-Vanguard-Auth`。CF Access **廃止済**（Tunnel 維持）  |
+| ユーザー台帳    | `vanguard_app` DB（pending / active / disabled）· admin 承認 UI                            |
+| 予測トリガ      | 手動 + **自動予測スケジューラ**（発走 30 分前〜5 分前・標準戦術固定）                      |
+| PRO 予測履歴    | `var/predictions/{user_id}/{race_id}/` — per-user 分離                                     |
+| PLAY セッション | `var/play_mode/{session_id}/` — **owner チェック**（API + パスサニタイズ）                 |
+| PRO 予算        | per-user `budget_profile` + `user_daily_spend` + mutation preview/commit                   |
+| 推論キャッシュ  | `race_inference_cache`（app-db）· キャッシュキーに `session_mode` / `play_session_id` 含む |
+| ジョブ状態      | 非同期 predict job（メモリ）+ `auto_predict_runs`（app-db 監査）                           |
+
+**残タスク**: 自動予測の初回 `success` / t6 retry は**開催日**まで保留（[Phase 5 証跡](../../docs/analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md)）。
 
 ### 1.2 解決したいこと
 
@@ -279,12 +294,12 @@ Phase 0 ──→ Phase 1 ──→ Phase 2 ──→ Phase 3 ──→ Phase 4 
 
 ## 6. リスクと緩和
 
-| リスク                   | 影響                   | 緩和                                |
-| ------------------------ | ---------------------- | ----------------------------------- |
-| OAuth 設定ミス           | 全員ログイン不可       | Phase 5 まで CF Access 併用         |
-| 推論分割リファクタ       | 予測結果リグレッション | Phase 3 で既存単一 user テスト固定  |
-| t6 オッズ遅延            | 自動予測失敗           | リトライ + structlog アラート       |
-| 既存スナップショット移行 | 履歴消失               | 読取専用アーカイブ + 新パスのみ書込 |
+| リスク                   | 影響                   | 緩和                                      |
+| ------------------------ | ---------------------- | ----------------------------------------- |
+| OAuth 設定ミス           | 全員ログイン不可       | Phase 5 まで CF Access 併用               |
+| 推論分割リファクタ       | 予測結果リグレッション | Phase 3 で既存単一 user テスト固定        |
+| t6 オッズ遅延            | 自動予測失敗           | リトライ + structlog アラート             |
+| 既存スナップショット移行 | 履歴消失               | 読取専用アーカイブ + 新パスのみ書込       |
 | 二重ログイン UX          | Phase 1〜4             | Phase 5 で CF 削除（**2026-05-29 完了**） |
 
 **進捗サマリー（2026-05-30）**: [Gate 0 証跡](../../docs/analysis/evidence/multi_user_auto_predict_app_db_gate0_20260529.md) PASS · [Phase 5 証跡](../../docs/analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md) 条件付き GO · [PLAY owner 回帰](../../docs/analysis/evidence/data_wait_batch_1_to_6_20260530.md) §2 PASS。残: 自動予測 `success` / t6 retry（**開催日**）。
@@ -359,12 +374,13 @@ Phase 0 ──→ Phase 1 ──→ Phase 2 ──→ Phase 3 ──→ Phase 4 
 
 ## 10. 改訂履歴
 
-| 日付       | 版          | 内容                                                        |
-| ---------- | ----------- | ----------------------------------------------------------- |
-| 2026-05-28 | Draft       | 初版起票（会話合意を反映）                                  |
-| 2026-05-28 | Draft rev.1 | D10–D12 確定（admin 予算・Dev admin 限定・compose app-db）  |
-| 2026-05-28 | Draft rev.2 | D13–D14・design §6.4 / §7 追記参照                          |
-| 2026-05-28 | Draft rev.3 | D2 を **pending 自動作成 + admin 承認**（パターン B）に変更 |
-| 2026-05-28 | Draft rev.4 | **D15** — `/monitoring` は admin 専用                       |
-| 2026-05-28 | Draft rev.5 | **D16–D18** — 未決事項（O5–O7）を推奨どおり確定             |
-| 2026-05-29 | Active rev.1 | Phase 0 Gate 0 PASS · Phase 5 条件付き GO · 証跡 2 件・`app:verify-app-db` |
+| 日付       | 版           | 内容                                                                                               |
+| ---------- | ------------ | -------------------------------------------------------------------------------------------------- |
+| 2026-05-28 | Draft        | 初版起票（会話合意を反映）                                                                         |
+| 2026-05-28 | Draft rev.1  | D10–D12 確定（admin 予算・Dev admin 限定・compose app-db）                                         |
+| 2026-05-28 | Draft rev.2  | D13–D14・design §6.4 / §7 追記参照                                                                 |
+| 2026-05-28 | Draft rev.3  | D2 を **pending 自動作成 + admin 承認**（パターン B）に変更                                        |
+| 2026-05-28 | Draft rev.4  | **D15** — `/monitoring` は admin 専用                                                              |
+| 2026-05-28 | Draft rev.5  | **D16–D18** — 未決事項（O5–O7）を推奨どおり確定                                                    |
+| 2026-05-29 | Active rev.1 | Phase 0 Gate 0 PASS · Phase 5 条件付き GO · 証跡 2 件・`app:verify-app-db`                         |
+| 2026-05-30 | Active rev.2 | PLAY owner 回帰 PASS · [batch §2](../../docs/analysis/evidence/data_wait_batch_1_to_6_20260530.md) |

@@ -2,6 +2,20 @@
 
 本書は [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)（以下「Plan」）の §7 ロードマップを、依存関係・並走関係・Gate 配置を含めて視覚化したものである。日次の手順は [`doctrine-integration-runbook.md`](./doctrine-integration-runbook.md)、Gate 通過判定は [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) を参照する。
 
+**実績サマリー（2026-06-01）**: 以下 Gantt は **計画の参照図**である。実装は加速トラックで前倒し完了している箇所がある。
+
+| 項目                        | 計画上               | **実績**                                                                                                                     |
+| --------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| P17 Stage 0a–4              | A10 末（2026-08 頃） | **2026-05-27 リリース済** — [Stage 4 証跡](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md) |
+| P17 Stage 5 観察            | リリース後 1 週      | **2026-05-27 着手・継続中** — 本番旧 API 410 ログ・新 PRO 統計 1 週は **DB/カレンダー待ち**                                  |
+| 層 B（P3/P8/P14 等）        | W1 以降              | **2026-05-27〜28 完了** — checklist §0.1                                                                                     |
+| 戦術 v2                     | —                    | **2026-05-30 完了** — Gate 2 条件付き GO staging                                                                             |
+| マルチユーザー              | —                    | **2026-05-29 Phase 5 条件付き GO**                                                                                           |
+| OTP C/D3                    | —                    | **2026-06-01 本番配線（開発ホスト）** — E は No-Go                                                                           |
+| Gate 1 正式（層 A forward） | W4                   | **保留** — W1=w23 DB 0 行（2026-06-01 再プローブ）                                                                           |
+
+**進行中の真実の源**: [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) · 直近キュー [`execution-backlog.md`](../../docs/guide/execution-backlog.md)
+
 **トラック**: **加速 10 週（A1–A10）** を既定とする（Plan §4.7.6 / §7.5）。§1・§3A が加速の正本。§1.2・§3 は **標準 16 週**の参照用として残す。
 
 ## 1. 全体像（Gantt 図）
@@ -493,14 +507,14 @@ Optuna は本番マシン以外（オフライン）で走らせ、結果 TOML �
 
 W0（2026-05-25 キックオフ）から **実装・層 B は計画どおり先行**、**層 A forward と Gate 正式判定は DB 未到達で待機**している。
 
-| 領域               | 状態                                                                                  | 根拠                                                                                               |
-| ------------------ | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| **層 B 実装**      | P2/P3/P6/P10/P12/P13 Merge GO 済。P4 Firm bounded・P9 Phase 1–2・P5 v0.2 準備完了     | checklist §0.1 / §2                                                                                |
-| **本番 prod**      | **P1 ⅛ Kelly + P3 kl_filter** ON。race_type / decision threshold / Firm α は OFF または未記載 | `budget_profile_5000_180000.toml` + `best_portfolio_config.toml` — [P3 prod go](../../docs/analysis/evidence/doctrine_integration_P3_prod_go_20260527.md) |
-| **P17**            | Stage 4 リリース済（PR #6）。Stage 5: HTTP 410/200 PASS、新 PRO 統計 1 週は w23 待ち  | [Stage5 monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md) |
-| **Gate 正式**      | Gate 1–3 **延期**（`w1_ready: false`）。2026-05-27 部分合議 **P3 Prod GO 含む** | [Gate2 prep](../../docs/analysis/evidence/doctrine_integration_gate2_formal_prep_20260527.md) / [P3 prod go](../../docs/analysis/evidence/doctrine_integration_P3_prod_go_20260527.md) |
-| **未着手**         | P8 / P11 / P14                                                                        | コードなし                                                                                         |
-| **加速カレンダー** | A1=2026-06-01 起算。DB 到達前に層 B で消化可能な作業を継続                            | §3A                                                                                                |
+| 領域               | 状態                                                                                          | 根拠                                                                                                                                                                                   |
+| ------------------ | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **層 B 実装**      | P2/P3/P6/P10/P12/P13 Merge GO 済。P4 Firm bounded・P9 Phase 1–2・P5 v0.2 準備完了             | checklist §0.1 / §2                                                                                                                                                                    |
+| **本番 prod**      | **P1 ⅛ Kelly + P3 kl_filter** ON。race_type / decision threshold / Firm α は OFF または未記載 | `budget_profile_5000_180000.toml` + `best_portfolio_config.toml` — [P3 prod go](../../docs/analysis/evidence/doctrine_integration_P3_prod_go_20260527.md)                              |
+| **P17**            | Stage 4 リリース済（PR #6）。Stage 5: HTTP 410/200 PASS、新 PRO 統計 1 週は w23 待ち          | [Stage5 monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md)                                                                                     |
+| **Gate 正式**      | Gate 1–3 **延期**（`w1_ready: false`）。2026-05-27 部分合議 **P3 Prod GO 含む**               | [Gate2 prep](../../docs/analysis/evidence/doctrine_integration_gate2_formal_prep_20260527.md) / [P3 prod go](../../docs/analysis/evidence/doctrine_integration_P3_prod_go_20260527.md) |
+| **未着手**         | P8 / P11 / P14                                                                                | コードなし                                                                                                                                                                             |
+| **加速カレンダー** | A1=2026-06-01 起算。DB 到達前に層 B で消化可能な作業を継続                                    | §3A                                                                                                                                                                                    |
 
 **次のクリティカルパス**: (1) w23 DB 到達 → `run_doctrine_layer_a_weekly.sh` → Gate 1 セッション B (2) **P5 / P8 / P11 着手判定合議**（P3 Prod GO 充足済） (3) P17 Stage 5 統計 1 週蓄積
 

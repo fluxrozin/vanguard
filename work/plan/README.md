@@ -2,6 +2,10 @@
 
 本ディレクトリは [`work/materials/`](../materials/) 配下の Vanguard 思想書（Doctrine 全 5 巻 + 補巻 Vol.VI 資金編）を、現行 Vanguard システム（`docs/spec/` 正本仕様・`src/vanguard/` 実装・`frontend/` UI）へ段階的に統合するための計画文書群である。
 
+**直近の改訂（2026-06-01 OTP 運用締め）**: オッズ時点パイプライン **段階 C・D2・D3 完了**（本番 Meta live は τ 列入り）。**段階 E Sprint 3 完了・本番 No-Go**。P0 `2026w22` / Doctrine W1 `2026w23` は DB 0 行で保留。正本: [`odds-time-pipeline-design.md`](../../docs/spec/odds-time-pipeline-design.md) · [`execution-backlog.md`](../../docs/guide/execution-backlog.md) · 証跡: [`otp_ops_recommended_sequence_20260601.md`](../../docs/analysis/evidence/otp_ops_recommended_sequence_20260601.md)
+
+**直近改訂（2026-05-29 マルチユーザー本番切替）**: Phase 0 Gate 0 PASS · Phase 5 **条件付き GO**（CF Access 廃止・Google OAuth 正本）。総合レビュー PASS — [`comprehensive_review_repo_head_20260529.md`](../review/comprehensive_review_repo_head_20260529.md)。証跡: [`multi_user_auto_predict_phase5_cutover_20260529.md`](../../docs/analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md)
+
 **直近の改訂（2026-05-28 P13 UI ダッシュボード統合）**: P13 思想整合（`V2DoctrineAlignmentPanel`）を `/pro` および Dev `/dev/pro` に統合。専用ルート `/pro/doctrine` を廃止（旧 URL はリダイレクト）。証跡: [`doctrine_integration_P13_dashboard_integration_20260528.md`](../../docs/analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md) · [`webui-guide.md`](../../docs/spec/webui-guide.md) §9.12.7
 
 **直近改訂（2026-05-30 戦術プリセット再設計 v2 完了）**: [`tactic-preset-redesign-design.md`](./tactic-preset-redesign-design.md) **v2.1** — `TacticProfile` 正本 + 戦術選抜 + 賭け金ポリシー。**分散からカバー通過を切離**。Phase 1a–2c 完了・Gate 2 **条件付き GO（staging）**。計画: [`tactic-preset-redesign-plan.md`](./tactic-preset-redesign-plan.md) · 証跡: [`tactic_preset_redesign_oof_20260530.md`](../../docs/analysis/evidence/tactic_preset_redesign_oof_20260530.md)
@@ -25,16 +29,16 @@
 
 ## 1. 文書構成
 
-| #   | 文書                                                                       | 役割                                    | 主な利用者                      |
-| --- | -------------------------------------------------------------------------- | --------------------------------------- | ------------------------------- |
-| 1   | [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)           | 戦略文書（v2.6）                        | 全員（最初に読む）              |
-| 2   | [`doctrine-integration-runbook.md`](./doctrine-integration-runbook.md)     | 実施手順書                              | 実装担当（日次）                |
-| 3   | [`doctrine-integration-roadmap.md`](./doctrine-integration-roadmap.md)     | ロードマップ                            | PM / 運用責任者（週次）         |
-| 4   | [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) | チェックリスト（v2.6 で合議事項 21 件） | Gate 判定者・合議参加者（節目） |
-| 5   | [`multi-user-auto-predict-plan.md`](./multi-user-auto-predict-plan.md)     | マルチユーザー + 自動予測 実装計画      | 実装担当・運用責任者            |
-| 6   | [`multi-user-auto-predict-design.md`](./multi-user-auto-predict-design.md) | 同上 詳細設計                           | 実装担当                        |
-| 7   | [`tactic-preset-redesign-plan.md`](./tactic-preset-redesign-plan.md)       | 戦術プリセット再設計 実装計画（**完了** — Gate 2 条件付き GO）        | 実装担当・合議                  |
-| 8   | [`tactic-preset-redesign-design.md`](./tactic-preset-redesign-design.md)   | 同上 詳細設計（v2.1: `TacticProfile` + A–D パイプライン正本）           | 実装担当                        |
+| #   | 文書                                                                       | 役割                                                           | 主な利用者                      |
+| --- | -------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------- |
+| 1   | [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)           | 戦略文書（v2.6）                                               | 全員（最初に読む）              |
+| 2   | [`doctrine-integration-runbook.md`](./doctrine-integration-runbook.md)     | 実施手順書                                                     | 実装担当（日次）                |
+| 3   | [`doctrine-integration-roadmap.md`](./doctrine-integration-roadmap.md)     | ロードマップ                                                   | PM / 運用責任者（週次）         |
+| 4   | [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) | チェックリスト（v2.6 で合議事項 21 件）                        | Gate 判定者・合議参加者（節目） |
+| 5   | [`multi-user-auto-predict-plan.md`](./multi-user-auto-predict-plan.md)     | マルチユーザー + 自動予測 実装計画                             | 実装担当・運用責任者            |
+| 6   | [`multi-user-auto-predict-design.md`](./multi-user-auto-predict-design.md) | 同上 詳細設計                                                  | 実装担当                        |
+| 7   | [`tactic-preset-redesign-plan.md`](./tactic-preset-redesign-plan.md)       | 戦術プリセット再設計 実装計画（**完了** — Gate 2 条件付き GO） | 実装担当・合議                  |
+| 8   | [`tactic-preset-redesign-design.md`](./tactic-preset-redesign-design.md)   | 同上 詳細設計（v2.1: `TacticProfile` + A–D パイプライン正本）  | 実装担当                        |
 
 ## 2. 文書間の責務分担
 
@@ -86,4 +90,6 @@
 - P17 レガシー UI 運用・削除方針: [`doctrine_integration_P17_legacy_ui_ops_policy_20260527.md`](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)（本番は `/pro`・`/play`、レガシー UI コード削除は Stage 5 観察後）
 - P13 思想整合 UI 統合: [`doctrine_integration_P13_dashboard_integration_20260528.md`](../../docs/analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md)
 - P17 旧統計スナップショット: `artifacts/legacy_single_race/<yyyymmdd>/`（Stage 4 リリース時点で読み取り専用・Plan §5.17.6.3）
+- オッズ時点パイプライン: [`odds-time-pipeline-design.md`](../../docs/spec/odds-time-pipeline-design.md)（C/D3 本番 · E No-Go · 2026-06-01）
+- 総合レビュー: [`comprehensive_review_repo_head_20260529.md`](../review/comprehensive_review_repo_head_20260529.md)
 - 入力資料: [`work/materials/`](../materials/) 配下の Doctrine 全 5 巻 + 補巻 Vol.VI 資金編

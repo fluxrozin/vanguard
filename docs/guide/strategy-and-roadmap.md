@@ -3,7 +3,7 @@
 ## 目次
 
 - [戦略方針](#戦略方針)
-- [現在地（2026-04-28 更新）](#現在地2026-04-28-更新)
+- [現在地（2026-06-01 更新）](#現在地2026-06-01-更新)
 - [フェーズ計画](#フェーズ計画)
 - [優先度バックログ（P0〜P4）](#優先度バックログp0p4)
 - [採用ゲート](#採用ゲート)
@@ -36,24 +36,69 @@
 - 調教タイム系特徴量
 - 実ブローカ発注 API
 
-### Doctrine Integration 優先度（Plan §7.1・2026-05-26 同期）
+### Doctrine Integration 優先度（Plan §7.1 · 2026-06-01 同期）
 
-**正本**: [`work/plan/doctrine-integration-plan.md`](../../work/plan/doctrine-integration-plan.md)・[`doctrine-integration-checklist.md`](../../work/plan/doctrine-integration-checklist.md)。
+**正本**: [`work/plan/doctrine-integration-plan.md`](../../work/plan/doctrine-integration-plan.md) · [`doctrine-integration-checklist.md`](../../work/plan/doctrine-integration-checklist.md) · 直近キュー [`execution-backlog.md`](execution-backlog.md)
 
-| 優先 | Phase                         | 状態（加速 A\*）                    |
-| ---- | ----------------------------- | ----------------------------------- |
-| P0   | P1 ⅛ Kelly 本番・P7 auto-halt | 本番 ⅛ 反映済・Gate 1 層 A 待ち     |
-| P0   | P17 Web UI 全面新設計         | Stage 1 完了（PR #3）→ Stage 2 待ち |
-| P1   | P2–P4 Zone/KL/penalty         | 実装 merge GO・Shadow/Prod 段階     |
-| P2   | P5–P14 Decision/暗黙知/PL     | Gate 連動で段階着手                 |
+| 優先 | Phase / トラック              | 状態（2026-06-01）                                                                               |
+| ---- | ----------------------------- | ------------------------------------------------------------------------------------------------ |
+| P0   | 層 A forward（Gate 1 正式）   | **DB 待ち** — W1=`2026w23` / P0=`2026w22`（`forward_week_probe_latest.json` 0 行）               |
+| P0   | P17 Stage 5 観察              | **継続中** — Stage 4 リリース済（2026-05-27）· 新 PRO 統計 1 週・旧 API 410 ログはカレンダー待ち |
+| P0   | P1 ⅛ Kelly · P7 auto-halt     | **本番反映済** · Gate 1 正式は層 A 2 週 PASS 後                                                  |
+| P1   | 戦術 v2（`TacticProfile`）    | **実装完了**（2026-05-30）· Gate 2 条件付き GO staging · O5 観察中                               |
+| P1   | マルチユーザー + 自動予測     | **Phase 0–5 実装済** · Phase 5 条件付き GO · 自動予測初回 success は開催日保留                   |
+| P1   | OTP（オッズ時点パイプライン） | **C/D3 本番配線済** · **E Sprint 3 No-Go**（研究のみ）                                           |
+| P2   | P5 Decision 本番 threshold>0  | **Phase 5.D 延期** · Shadow 層 B 完走済                                                          |
+| P2   | Gate 2–4 正式                 | **下書き起票済** · forward 週到達後に合議                                                        |
 
 **Rollback 凍結（合議 #6・#7）**: 調教タイム系（暗黙知 iii・iv）は Doctrine 期間中導入しない。A2 棄却項目（`roi_proxy_weight` linear/sqrt 等）は P5-1 完了まで再挑戦禁止（`feature-selection-protocol.md` §6.1）。
 
 **中止条件（Plan §7.3）**: 3 Gate 連続不通過でロードマップ中止検討。P17 PLAY 統計混入は最重大ロールバック（`operations-guide.md` §5.8）。
 
-## 現在地（2026-04-28 更新）
+## 現在地（2026-06-01 更新）
 
-### サマリ
+### サマリ（2026-06-01）
+
+| 領域              | 状態                                                                                           | 正本                                                                                                         |
+| ----------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Web UI（P17）** | v3.0 Stable — `/pro`・`/play` 正本。旧 UI は `/legacy`。`single_race_opt` REST は **410 Gone** | [`webui-guide.md`](../spec/webui-guide.md)                                                                   |
+| **認証**          | Google OAuth（Auth.js）+ per-user 予算。CF Access **廃止済**（2026-05-29）                     | [`operations-guide.md`](operations-guide.md) §5.9                                                            |
+| **Doctrine 層 B** | P2/P3/P6/P8/P10/P12/P13/P14 等 **Merge GO 済** · P3 kl_filter **本番 ON**                      | [`doctrine-integration-checklist.md`](../../work/plan/doctrine-integration-checklist.md) §0.1                |
+| **Doctrine 層 A** | Gate 1 正式 **保留** — `2026w23` DB 0 行（2026-06-01 再プローブ）                              | [`execution-backlog.md`](execution-backlog.md)                                                               |
+| **戦術 v2**       | `TacticProfile` 正本 · `VANGUARD_TACTIC_PROFILE_V2=1` 既定 ON · 分散カバー OFF                 | [`tactic-preset-redesign-design.md`](../../work/plan/tactic-preset-redesign-design.md)                       |
+| **OTP**           | C/D3 **本番配線済**（開発ホスト Meta τ 入り）· E **本番 No-Go**                                | [`odds-time-pipeline-design.md`](../spec/odds-time-pipeline-design.md)                                       |
+| **品質**          | 総合レビュー **PASS**（Major/Minor 0 · 2026-05-29 · 1062 tests）                               | [`comprehensive_review_repo_head_20260529.md`](../../work/review/comprehensive_review_repo_head_20260529.md) |
+
+**日次オペ**: `uv run task analysis:probe-doctrine-forward-weeks` · `probe-p6-skip-races`（`forward_week_probe_latest.json` 正本）
+
+**DB 待ちキュー**: P0 `2026w22` · Doctrine W1 `2026w23` · P17 Stage 5 本番旧 API ログ · 自動予測初回 `success`（いずれも**開催日/カレンダー**依存）
+
+### 直近で確定した運用事実（2026-05-27 〜 2026-06-01）
+
+1. **P17 Stage 4 リリース**（2026-05-27）— `(operator)/` 昇格 · legacy 隔離 · 旧 API 410 · 旧統計 `artifacts/legacy_single_race/20260527/`
+2. **P13 ダッシュボード統合**（2026-05-28）— `V2DoctrineAlignmentPanel` を `/pro` / Dev `/dev/pro` へ統合（専用 `/pro/doctrine` 廃止）
+3. **性能ダッシュボード**（2026-05-28）— Perf-1〜4 実装 · Dev 正本 `/dev/pro`
+4. **マルチユーザー本番切替**（2026-05-29）— Phase 5 条件付き GO · per-user 予測 `var/predictions/{user_id}/`
+5. **戦術 v2 完了**（2026-05-30）— Gate 2 条件付き GO staging · OOF 証跡
+6. **OTP D3 運用締め**（2026-06-01）— Meta live τ 入り · 週次 t6 と本番 τ の二系統並走を文書化
+7. **OTP E Sprint 3**（2026-06-01）— 軌道特徴 R&D 完了 · **本番 Stage1/Meta 配線見送り**
+
+### 残タスク（戦略レベル · 2026-06-01）
+
+1. **層 A forward** — W1=`2026w23` 到達後 `run_doctrine_layer_a_weekly.sh` · Gate 1 正式合議
+2. **P17 Stage 5 完了** — 新 PRO 統計 1 週 · PLAY 混入ゼロ · 旧 API アクセスゼロ（運用ログ）
+3. **自動予測** — 初回 `success` / t6 retry（開催日）
+4. **Gate 2–4 正式** — forward 週 PASS 後 · 下書きは [`doctrine_integration_gate*_formal_draft_20260528.md`](../analysis/evidence/)
+5. **Layer1 / Decision 主軸** — 本番 `decision_score_threshold > 0` は **入れない**（Shadow 継続）
+
+### 履歴サマリ（2026-04-28 以前 · 詳細は下記節）
+
+- T2-8v2 / L2c 200 円維持 · M1–M5 マイルストーン完了 · 確定オッズ strict 再整合 · 枠連本番採用 — いずれも **現行本番設定の前提**として有効
+- `single_race_opt` — **P17 Stage 4 で REST/UI 廃止済**。legacy `/legacy/race/*` のみ参照用。監査ログ標準化（P2-6）は完了済
+
+---
+
+## 現在地（2026-04-28 更新 · 履歴参照）
 
 - **T2-8v2 / ポートフォリオ MILP（三連単・L2c）**（**2026-04-28**〜**29**）: 本番 `best_portfolio_config.toml` で**生** `w_trifecta=0.02` ・`w_quinella` 減算（主軸4:非主軸4 = **0.7:0.3** 維持）により券種別 `type_cap` を 100 円台化し、P44 正本 `p44_t2_8v2_l1l2_aligned_20260426_budget5k` を再実走。L2a 数値正本（[`p42`](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) §5.1.2 ）と CI 凍結 `tests/fixtures/t2_8_l2a/*.csv.gz` ・`task t2-8-l2a-gate-check-ci` を**同期**（診断: §9.4.2 歴史、正本: **(7)** ）。**L2c 円**（`show`/`wide` **各 200**・hard）は **2026-04-29** に**維持で合議確定**（[`p42`](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) §7.1a ・`future-work-track` §4.4.4 項7 ）。**次の定期作業**は L2a の四週目安再評価（`execution-backlog.md` T2-8v2）の枠での L2c 再検討（**任意**）
 - Stage1 は推論バンドル化と整合テストを完了している
@@ -68,7 +113,7 @@
 1. 週次実行は `period.test_end` と `week_label` の整合を事前検証する運用へ移行した
 2. `2026w13` 再実行で `latest_rollback_status=warn`、`recommended_action=shrink` を確認した
 3. `w01-w12` 再評価で `stop` 連鎖が解消した
-4. `single_race_opt` は監査ログ標準化と段階導入準備を完了した（**P2-6 完了**。**P2-7** の Step5 は週次・任意頻度の運用証跡であり、`execution-backlog.md` **P2-7.1** を正本とする）
+4. ~~`single_race_opt` は監査ログ標準化と段階導入準備を完了した~~ — **P17 Stage 4（2026-05-27）で REST 410・UI 廃止済**。P2-6 監査ログ標準化は完了。legacy `/legacy/race/*` のみ参照用（**P2-7 Step5** は週次・任意頻度の運用証跡 · `execution-backlog.md` **P2-7.1**）
 5. 確定オッズは `scripts/export_confirmed_odds_for_predictions.py`（`analysis:export-confirmed-odds-for-predictions`）で predictions キー全体をカバーし、`--strict` で欠損ゼロを検証する
 6. **2026w12 / w13** の週単体では戦略上の BET はあるが **的中がなく `roi_confirmed = 0`** となり、補正係数のポイント推定が **NaN** になる（実装上妥当。詳細は `operations-guide.md` §3.7）
 7. 単体レース実験の **期待対実現・連系決済**は `optimization-design.md` §6.3、`analysis:export-settlement-payouts-supplement`、および `analysis:single-race-opt-experiments` の `--with-settlement` / `--settlement-payouts-csv` に集約した
@@ -252,7 +297,11 @@
 2. 運用を継続する各**新週**で `recommended_action != stop` を維持する（`execution-backlog.md`「運用ポリシー」）
 3. `guardrail_reasons` と `no_bet_rate` を同時監査する
 
-### single_race_opt 段階導入
+### single_race_opt（**2026-05-27 以降は廃止 · 履歴参照**）
+
+**現行**: PRO 戦術は `pro_race_tactic` + `TacticProfile`（[`webui-guide.md`](../spec/webui-guide.md) §9.4.5）。`GET/PUT .../single-race-*` は **410 Gone**。
+
+以下は legacy 運用期の監査手順として残す。
 
 1. `selector_mode`、`objective_score`、`gate_reasons` を監査する
 2. `dynamic_blend_monitoring` の選定可否と重みを記録する
@@ -282,11 +331,13 @@
 
 ## 次担当への最短導線
 
-1. 本書 **「現在地」** と `execution-backlog.md` 冒頭 **「ロードマップ上の現在地」**で、**新週 P0** か **T2-8f 四週枠での L2a/L2c 再評価** か **H56+ ゲート付き局所探索**（Layer1 主軸）かを**確認**する（L2c 200 円は **2026-04-29** **維持確定**済み・[`p42`](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) §7.1a ）
-2. `docs/guide/execution-backlog.md` を開き、P0/P1 の未完項目から着手する
-3. `docs/guide/operations-guide.md` を開き、該当週の実行コマンドと停止条件を確認する
-4. 本書の `フェーズ計画` と `採用ゲート` を確認し、実施タスクの位置づけを明確化する
-5. 実行後は `artifacts/monitoring/mvp_weekly/` と `progress.json` を更新し、`execution-backlog.md` へ判定ログを転記する
+1. [`execution-backlog.md`](execution-backlog.md) 冒頭 **「今週の優先タスク」** — OTP / Doctrine DB 待ち / マルチユーザー残タスクを確認
+2. `forward_week_probe_latest.json` — `p0_ready` / `w1_ready` が true か（日次 `probe-doctrine-forward-weeks`）
+3. 本書 **「現在地（2026-06-01）」** — 層 A / P17 Stage 5 / 自動予測の待ち状態を把握
+4. [`operations-guide.md`](operations-guide.md) — 該当週の P0 / OTP デプロイ / OAuth 手順
+5. 実行後は `artifacts/monitoring/mvp_weekly/` と checklist / `execution-backlog.md` を更新
+
+**Layer1 主軸（研究）**: 新週 P0 到達後に P0-A。A2 前走 ON は **2026-04-29 打ち切り**（再開は合議のみ）。L2c 200 円は **2026-04-29 維持確定**（[`p42`](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) §7.1a）
 
 ### 正本同期ルール
 

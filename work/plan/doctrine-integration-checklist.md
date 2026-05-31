@@ -82,7 +82,9 @@
 
 **2026-05-30 データ到達待ちバッチ（優先 1–6）**: プローブ · PLAY owner · 戦術 v2 staging 観察開始 · P17 Stage 5 · B+-4 replay · 合議/sync — [batch](../../docs/analysis/evidence/data_wait_batch_1_to_6_20260530.md)
 
-## 1. Phase 進捗ダッシュボード
+**2026-06-01 OTP 運用締め + 再プローブ**: 段階 C/D3 本番配線（開発ホスト）· E Sprint 3 **No-Go** · NAS `meta_*` 同期 · forward 再プローブ（w22/w23 **0 行**）— [OTP ops](../../docs/analysis/evidence/otp_ops_recommended_sequence_20260601.md) / [D3 gate](../../docs/analysis/evidence/otp_d3_tau_phase_d_20260601.md) / [E Sprint 3](../../docs/analysis/evidence/otp_e_trajectory_sprint3_w19_w21_20260601.md) / [P0 再プローブ](../../docs/analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md)
+
+**2026-06-01 正本同期**: `docs/README.md` · `system-design.md` §7.4–§7.5 · `roadmap.md` 実績バナー · `work/plan/README.md`
 
 > **着手予定週**列は加速トラック（A*）を示す。括弧内は標準 16 週（W*）の旧値。
 
