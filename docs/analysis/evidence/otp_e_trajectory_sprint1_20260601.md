@@ -35,9 +35,13 @@ uv run task analysis:otp-e-trajectory-probe -- 202605010101 --tau-minutes 20 --o
 
 DB 未接続・履歴 0 行の場合は exit 1。カバレッジ (非 NaN 率) は structlog に出力する。
 
-## Sprint 2 候補 (未着手)
+## Sprint 2 (完了)
 
-1. walk-forward サンプルに軌道列を LEFT JOIN し、単変量 IC / 安定性を確認
+証跡: [`otp_e_trajectory_sprint2_20260601.md`](otp_e_trajectory_sprint2_20260601.md) · `analysis:otp-e-trajectory-sprint2-ic` · JSON `artifacts/monitoring/otp_e/trajectory_sprint2_ic_w19_w21.json`
+
+## Sprint 3 候補
+
+1. `--tau-minutes 20` で `late_drift` カバレッジ再評価
 2. Stage1 オフライン ablation (1 列ずつ) — 採用は別 ADR
 3. `runtime-profile-replay` との τ ストラット突合
 

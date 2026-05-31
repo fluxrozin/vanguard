@@ -24,7 +24,7 @@
 | OTP-C   | **C**        | 観測契約統一 — `OddsObservation` 配線（`prediction_service` → Meta live / ポートフォリオ） | **完了**（2026-05-31）                                                                                                                                                                                             |
 | OTP-D2  | **D 段階 2** | τ 特徴 — `append_meta_minutes_before_features`・メタ CSV・Meta live・replay ストラット     | **完了**（2026-05-31）。ゲート: replay・分単位集計で許容範囲と判定                                                                                                                                                 |
 | OTP-D3  | **D 段階 3** | Meta 再学習・本番主系化（Decision 層はスコープ外）                                         | **完了（開発ホスト）**（2026-06-01）— Run `.../20260601-015515/`・`artifacts/models/meta_*`。運用締め: [`otp_ops_recommended_sequence_20260601.md`](../analysis/evidence/otp_ops_recommended_sequence_20260601.md) |
-| OTP-E   | **E 段階 4** | 軌道特徴 R&D（τ 截止・オフライン ablation）                                                | **Sprint 1 完了** — [`otp_e_trajectory_sprint1_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint1_20260601.md) · `analysis:otp-e-trajectory-probe`                                                        |
+| OTP-E   | **E 段階 4** | 軌道特徴 R&D（τ 截止・オフライン ablation）                                                | **Sprint 2 完了** — w19-w21 IC [`otp_e_trajectory_sprint2_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint2_20260601.md) · `analysis:otp-e-trajectory-sprint2-ic`                                        |
 | OTP-OPS | **運用**     | 別ホスト同期・P0 w22・replay 再掲                                                          | **NAS 同期完了**（2026-06-01）。**未了**: `2026w22` P0（DB 0 行・`p0_ready=false`）                                                                                                                                |
 
 **証跡索引（OTP）**:
@@ -37,6 +37,7 @@
 | replay 粗ストラタ         | `artifacts/monitoring/mvp_weekly/runtime_profile_replay_tau_otp_d2_20260531.json`                           |
 | replay Post-D3            | `artifacts/monitoring/mvp_weekly/runtime_profile_replay_tau_w19_w21_post_d3_20260601.json`                  |
 | OTP-E Sprint 1            | [`otp_e_trajectory_sprint1_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint1_20260601.md)         |
+| OTP-E Sprint 2 (w19-w21)  | [`otp_e_trajectory_sprint2_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint2_20260601.md)         |
 | replay 分単位             | `artifacts/monitoring/mvp_weekly/runtime_profile_replay_tau_by_minute_20260531.json`                        |
 | 実装履歴                  | [`results-history.md`](../history/results-history.md) §6.24                                                 |
 

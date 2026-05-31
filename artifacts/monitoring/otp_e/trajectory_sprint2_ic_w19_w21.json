@@ -1,0 +1,84 @@
+{
+  "week_labels": [
+    "2026w19",
+    "2026w20",
+    "2026w21"
+  ],
+  "week_ranges": [
+    {
+      "week_label": "2026w19",
+      "iso_year": 2026,
+      "iso_week": 19,
+      "week_start": "2026-05-04",
+      "week_end": "2026-05-10"
+    },
+    {
+      "week_label": "2026w20",
+      "iso_year": 2026,
+      "iso_week": 20,
+      "week_start": "2026-05-11",
+      "week_end": "2026-05-17"
+    },
+    {
+      "week_label": "2026w21",
+      "iso_year": 2026,
+      "iso_week": 21,
+      "week_start": "2026-05-18",
+      "week_end": "2026-05-24"
+    }
+  ],
+  "combined_date_range": {
+    "start": "2026-05-04",
+    "end": "2026-05-24"
+  },
+  "tau_minutes": 30,
+  "n_prediction_rows": 3043,
+  "n_races_fetched": 216,
+  "n_trajectory_horses": 3048,
+  "trajectory_coverage": {
+    "odds_at_tau_now": 1.0,
+    "drift_60_30": 1.0,
+    "late_drift": 0.0,
+    "popularity_shift": 0.0,
+    "otp_e_n_snapshots": 1.0
+  },
+  "join_rate_odds_at_tau_now": 1.0,
+  "spearman_ic_vs_target_win": {
+    "odds_at_tau_now": -0.29122873941288413,
+    "drift_60_30": -0.10764134735220886,
+    "late_drift": null,
+    "popularity_shift": null
+  },
+  "per_week": [
+    {
+      "week_label": "2026w19",
+      "week_start": "2026-05-04",
+      "week_end": "2026-05-10",
+      "n_rows": 995,
+      "n_races": 72,
+      "join_rate_odds_at_tau_now": 1.0
+    },
+    {
+      "week_label": "2026w20",
+      "week_start": "2026-05-11",
+      "week_end": "2026-05-17",
+      "n_rows": 977,
+      "n_races": 72,
+      "join_rate_odds_at_tau_now": 1.0
+    },
+    {
+      "week_label": "2026w21",
+      "week_start": "2026-05-18",
+      "week_end": "2026-05-24",
+      "n_rows": 1071,
+      "n_races": 72,
+      "join_rate_odds_at_tau_now": 1.0
+    }
+  ],
+  "predictions_sources": [
+    "artifacts/monitoring/mvp_weekly/2026w19_predictions_meta_week.csv",
+    "artifacts/monitoring/mvp_weekly/2026w20_predictions_meta_week.csv",
+    "artifacts/monitoring/mvp_weekly/2026w21_predictions_meta_week.csv"
+  ],
+  "holdout_csv": "artifacts/monitoring/otp_e/_sprint2_holdout_predictions.csv"
+}
