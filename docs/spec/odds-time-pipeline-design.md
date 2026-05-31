@@ -345,7 +345,7 @@
 | Meta ライブ              | `src/vanguard/services/meta_live_features.py`                                                                                                     |
 | Decision 市場特徴        | `src/vanguard/analysis/decision_scorer.py`, `decision_contract.py`                                                                                |
 | Stage1 リアルタイム特徴  | `src/vanguard/services/realtime_features.py`, `inference_engine.predict_race`                                                                     |
-| **OTP-E 軌道特徴 (R&D)** | `odds_trajectory_features.py`, `odds_trajectory_eval.py`, `otp_e_trajectory_probe.py`, `otp_e_trajectory_ic_batch.py`                               |
+| **OTP-E 軌道特徴 (R&D)** | `odds_trajectory_features.py`, `odds_trajectory_eval.py`, `otp_e_trajectory_probe.py`, `otp_e_trajectory_ic_batch.py`                             |
 | 分前帯再現               | `scripts/evaluate_runtime_profile_replay.py`, `configs/runtime_correction/*.toml`                                                                 |
 
 ---
@@ -354,14 +354,14 @@
 
 §2.1 に基づく。**段階 0 は完了**。
 
-| 段階    | 方式  | 内容                                                                                  | 成果物                                                                                                                                                                | ゲート（完了条件）                                                          |
-| ------- | ----- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| **0**   | —     | 合議（§2.1）                                                                          | 本書 §2.1                                                                                                                                                             | **完了**（2026-05-31）                                                      |
-| **1**   | **C** | `OddsObservation` 契約。`_apply_runtime_snapshot_odds` の戻りを全消費経路で共有       | **実装済（2026-05-31）** — モデル型・キャッシュ・Meta/候補配線・再水和時候補再生成                                                                                    | §2.1 の定義 1–2 を満たす（同一 run で表示＝EV）                             |
-| **1.5** | —     | 週次との並走定義の文書化（本番 τ vs 学習 t6）                                         | `operations-guide` または本書 §7.1 追記                                                                                                                               | P0 停止なしで本番 C をリリース可能                                          |
-| **2**   | **D** | `minutes_before_snapshot` / 実行 `applied` を Meta live・ポートフォリオ特徴に正式投入 | **完了（2026-05-31）** — replay・分単位集計でゲート通過                                                                                                               | τ ストラットで `runtime-profile-replay` が許容範囲                          |
-| **3**   | **D** | Meta / Decision 再学習（本番主系化）                                                  | **実施済（2026-06-01）** — Run `.../20260601-015515/`・`artifacts/models/meta_*`（開発ホスト）・証跡 `docs/analysis/evidence/otp_d3_tau_phase_d_20260601.md`          | §7.1 既知の残差を週次メモに記録。別ホスト同期・週次 `continue` は従来ゲート |
-| **4**   | **E** | 軌道特徴（研究・任意）                                                                | **Sprint 2 完了（2026-06-01）** — w19–21 IC · オークス `202605240511` · [`otp_e_trajectory_sprint2_ic_w19_w21_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint2_ic_w19_w21_20260601.md) | Stage1 ablation・本番配線は No-Go（Sprint 3+）                              |
+| 段階    | 方式  | 内容                                                                                  | 成果物                                                                                                                                                                          | ゲート（完了条件）                                                          |
+| ------- | ----- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| **0**   | —     | 合議（§2.1）                                                                          | 本書 §2.1                                                                                                                                                                       | **完了**（2026-05-31）                                                      |
+| **1**   | **C** | `OddsObservation` 契約。`_apply_runtime_snapshot_odds` の戻りを全消費経路で共有       | **実装済（2026-05-31）** — モデル型・キャッシュ・Meta/候補配線・再水和時候補再生成                                                                                              | §2.1 の定義 1–2 を満たす（同一 run で表示＝EV）                             |
+| **1.5** | —     | 週次との並走定義の文書化（本番 τ vs 学習 t6）                                         | `operations-guide` または本書 §7.1 追記                                                                                                                                         | P0 停止なしで本番 C をリリース可能                                          |
+| **2**   | **D** | `minutes_before_snapshot` / 実行 `applied` を Meta live・ポートフォリオ特徴に正式投入 | **完了（2026-05-31）** — replay・分単位集計でゲート通過                                                                                                                         | τ ストラットで `runtime-profile-replay` が許容範囲                          |
+| **3**   | **D** | Meta / Decision 再学習（本番主系化）                                                  | **実施済（2026-06-01）** — Run `.../20260601-015515/`・`artifacts/models/meta_*`（開発ホスト）・証跡 `docs/analysis/evidence/otp_d3_tau_phase_d_20260601.md`                    | §7.1 既知の残差を週次メモに記録。別ホスト同期・週次 `continue` は従来ゲート |
+| **4**   | **E** | 軌道特徴（研究・任意）                                                                | **Sprint 3 完了（2026-06-01）** — プロキシ ablation No-Go · [`otp_e_trajectory_sprint3_w19_w21_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint3_w19_w21_20260601.md) | 本番配線見送り。`popularity` 配線・真 Stage1 ablation は任意                |
 
 **スコープ外（合議で見送り）**
 
@@ -394,12 +394,13 @@
 | `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`                                      | P0 / Doctrine forward 週の DB 到達プローブ       |
 | [`docs_jvstable/operations/realtime.md`](../docs_jvstable/operations/realtime.md)                           | `snapshots` / `snapshot_minutes_before`          |
 
-| 日付       | 変更                                                                                                       |
-| ---------- | ---------------------------------------------------------------------------------------------------------- |
-| 2026-05-31 | 初版（判断比較表・As-Is・フェーズ案）                                                                      |
-| 2026-05-31 | §2.4 実務的メリット・デメリット・合議チェックリストを追加                                                  |
-| 2026-05-31 | §2.1 合議決定（C→D 採用・B/F 不採用）、§7 ロードマップ確定、§7.1 追加                                      |
-| 2026-05-31 | 関連文書へ追記（`api-and-data-contract` §4.7.2、`operations-guide` §5.0.0.4、`execution-backlog` OTP-C/D） |
-| 2026-06-01 | 段階 3 実施（τ 入りメタ再学習・`artifacts/models` 更新）。既知の残差は `otp_d3_tau_phase_d_20260601.md`    |
-| 2026-06-01 | 段階 4 Sprint 1（軌道特徴コア・プローブ CLI）。証跡 `otp_e_trajectory_sprint1_20260601.md`                 |
-| 2026-06-01 | 段階 4 Sprint 2（w19–21 IC・オークス `202605240511`）。証跡 `otp_e_trajectory_sprint2_ic_w19_w21_20260601.md` |
+| 日付       | 変更                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------ |
+| 2026-05-31 | 初版（判断比較表・As-Is・フェーズ案）                                                                                    |
+| 2026-05-31 | §2.4 実務的メリット・デメリット・合議チェックリストを追加                                                                |
+| 2026-05-31 | §2.1 合議決定（C→D 採用・B/F 不採用）、§7 ロードマップ確定、§7.1 追加                                                    |
+| 2026-05-31 | 関連文書へ追記（`api-and-data-contract` §4.7.2、`operations-guide` §5.0.0.4、`execution-backlog` OTP-C/D）               |
+| 2026-06-01 | 段階 3 実施（τ 入りメタ再学習・`artifacts/models` 更新）。既知の残差は `otp_d3_tau_phase_d_20260601.md`                  |
+| 2026-06-01 | 段階 4 Sprint 1（軌道特徴コア・プローブ CLI）。証跡 `otp_e_trajectory_sprint1_20260601.md`                               |
+| 2026-06-01 | 段階 4 Sprint 2（w19–21 IC・オークス `202605240511`）。証跡 `otp_e_trajectory_sprint2_ic_w19_w21_20260601.md`            |
+| 2026-06-01 | 段階 4 Sprint 3（プロキシ ablation・replay 突合・人気調査）。本番 No-Go · `otp_e_trajectory_sprint3_w19_w21_20260601.md` |

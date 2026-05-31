@@ -1,0 +1,116 @@
+{
+  "generated_at": "2026-05-31T18:07:15.021727+00:00",
+  "sprint": 3,
+  "week_labels": [
+    "2026w19",
+    "2026w20",
+    "2026w21"
+  ],
+  "train_weeks": [
+    "2026w19",
+    "2026w20"
+  ],
+  "test_week": "2026w21",
+  "sample_race_id": "202605240511",
+  "holdout_csv": "artifacts/monitoring/otp_e/_sprint2_holdout_predictions.csv",
+  "proxy_ablation_note": "凍結 predictions + pred_proba へのロジスティック増分。本番 Stage1 walk-forward の再学習は含まない。",
+  "proxy_ablation": [
+    {
+      "feature": "odds_at_tau_now",
+      "auc_baseline": 0.8690257226782332,
+      "auc_augmented": 0.8656628325143438,
+      "delta_auc": -0.003362890163889354,
+      "n_train": 1972,
+      "n_test": 1071,
+      "coefficient": -1.1405691034690004
+    },
+    {
+      "feature": "drift_60_30",
+      "auc_baseline": 0.8690257226782332,
+      "auc_augmented": 0.8692865182419633,
+      "delta_auc": 0.000260795563730154,
+      "n_train": 1972,
+      "n_test": 1071,
+      "coefficient": -0.05543983628694723
+    },
+    {
+      "feature": "late_drift",
+      "auc_baseline": 0.8690257226782332,
+      "auc_augmented": 0.8684904054684712,
+      "delta_auc": -0.0005353172097619652,
+      "n_train": 1972,
+      "n_test": 1071,
+      "coefficient": 0.029151511390522068
+    },
+    {
+      "feature": "popularity_shift",
+      "auc_baseline": 0.8690257226782332,
+      "auc_augmented": NaN,
+      "delta_auc": NaN,
+      "n_train": 0,
+      "n_test": 0,
+      "coefficient": null
+    }
+  ],
+  "proxy_ablation_summary": {
+    "n_features_evaluated": 4,
+    "n_finite": 3,
+    "best_feature": "drift_60_30",
+    "best_delta_auc_test": 0.000260795563730154,
+    "adoption_proxy_threshold_delta_auc": 0.005,
+    "proxy_pass": false
+  },
+  "replay_strata_alignment": {
+    "emr_by_tau_stratum": {
+      "16_30": {
+        "n_rows": 1633.0,
+        "mean_emr_component": -0.09643293772074989,
+        "std_emr_component": 6.2603067175983576
+      },
+      "31_45": {
+        "n_rows": 1410.0,
+        "mean_emr_component": 0.018537346794863657,
+        "std_emr_component": 4.49144765930167
+      }
+    },
+    "feature_vs_emr_spearman": {
+      "odds_at_tau_now": -0.34424541977571066,
+      "drift_60_30": -0.2305006825129225,
+      "late_drift": 0.20392849425196713
+    },
+    "runtime_replay_reference_path": "artifacts/monitoring/mvp_weekly/runtime_profile_replay_tau_w19_w21_post_d3_20260601.json",
+    "runtime_replay_reference_present": true,
+    "runtime_replay_pooled_roi_note": "既存 replay JSON の pooled ROI は OTP-D3 証跡を参照。本関数は joined predictions 上の EMR 成分と τ ストラットを追加集計する。",
+    "reference_keys": [
+      "profile_summary",
+      "profiles",
+      "ranking_by_mean_roi_runtime",
+      "recommendation_policy",
+      "recommended_profile",
+      "results",
+      "week_labels"
+    ]
+  },
+  "popularity_probe": {
+    "race_id": "202605240511",
+    "odds_win_history_columns": [
+      "id",
+      "race_id",
+      "horse_number",
+      "odds_value",
+      "popularity",
+      "data_kbn",
+      "announcement_timestamp",
+      "race_date",
+      "jv_created_date",
+      "created_at",
+      "updated_at"
+    ],
+    "has_popularity_column": true,
+    "history_rows_with_popularity": 8046,
+    "race_entries_distinct_popularity": 18,
+    "popularity_shift_feasible": true,
+    "note": "race_entries.popularity は確定後スナップショットのみのため、時系列 popularity_shift には odds_win_history 等の列が必要"
+  },
+  "adoption_recommendation": "no_go_production"
+}

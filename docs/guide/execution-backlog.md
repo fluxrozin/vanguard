@@ -24,22 +24,23 @@
 | OTP-C   | **C**        | 観測契約統一 — `OddsObservation` 配線（`prediction_service` → Meta live / ポートフォリオ） | **完了**（2026-05-31）                                                                                                                                                                                             |
 | OTP-D2  | **D 段階 2** | τ 特徴 — `append_meta_minutes_before_features`・メタ CSV・Meta live・replay ストラット     | **完了**（2026-05-31）。ゲート: replay・分単位集計で許容範囲と判定                                                                                                                                                 |
 | OTP-D3  | **D 段階 3** | Meta 再学習・本番主系化（Decision 層はスコープ外）                                         | **完了（開発ホスト）**（2026-06-01）— Run `.../20260601-015515/`・`artifacts/models/meta_*`。運用締め: [`otp_ops_recommended_sequence_20260601.md`](../analysis/evidence/otp_ops_recommended_sequence_20260601.md) |
-| OTP-E   | **E 段階 4** | 軌道特徴 R&D（τ 截止・IC・オフライン ablation）                                             | **Sprint 2 完了** — [`otp_e_trajectory_sprint2_ic_w19_w21_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint2_ic_w19_w21_20260601.md) · `analysis:otp-e-trajectory-ic-w19-w21`（w19–21・`202605240511`） |
+| OTP-E   | **E 段階 4** | 軌道特徴 R&D                                                                               | **Sprint 3 完了・本番 No-Go** — [`otp_e_trajectory_sprint3_w19_w21_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint3_w19_w21_20260601.md) · `analysis:otp-e-trajectory-sprint3`                          |
 | OTP-OPS | **運用**     | 別ホスト同期・P0 w22・replay 再掲                                                          | **NAS 同期完了**（2026-06-01）。**未了**: `2026w22` P0（DB 0 行・`p0_ready=false`）                                                                                                                                |
 
 **証跡索引（OTP）**:
 
-| 用途                      | パス                                                                                                        |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| D3 ゲート・§7.1 残差      | [`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md)                     |
-| 運用締め・完了判定        | [`otp_ops_recommended_sequence_20260601.md`](../analysis/evidence/otp_ops_recommended_sequence_20260601.md) |
-| 週次メモ（残差 R-τ-1〜5） | `artifacts/monitoring/mvp_weekly/weekly_memo_otp_d3_known_residuals_20260601.md`                            |
-| replay 粗ストラタ         | `artifacts/monitoring/mvp_weekly/runtime_profile_replay_tau_otp_d2_20260531.json`                           |
-| replay Post-D3            | `artifacts/monitoring/mvp_weekly/runtime_profile_replay_tau_w19_w21_post_d3_20260601.json`                  |
-| OTP-E Sprint 1            | [`otp_e_trajectory_sprint1_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint1_20260601.md)         |
+| 用途                       | パス                                                                                                                                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D3 ゲート・§7.1 残差       | [`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md)                                                                                                     |
+| 運用締め・完了判定         | [`otp_ops_recommended_sequence_20260601.md`](../analysis/evidence/otp_ops_recommended_sequence_20260601.md)                                                                                 |
+| 週次メモ（残差 R-τ-1〜5）  | `artifacts/monitoring/mvp_weekly/weekly_memo_otp_d3_known_residuals_20260601.md`                                                                                                            |
+| replay 粗ストラタ          | `artifacts/monitoring/mvp_weekly/runtime_profile_replay_tau_otp_d2_20260531.json`                                                                                                           |
+| replay Post-D3             | `artifacts/monitoring/mvp_weekly/runtime_profile_replay_tau_w19_w21_post_d3_20260601.json`                                                                                                  |
+| OTP-E Sprint 1             | [`otp_e_trajectory_sprint1_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint1_20260601.md)                                                                                         |
 | OTP-E Sprint 2 (IC w19-21) | [`otp_e_trajectory_sprint2_ic_w19_w21_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint2_ic_w19_w21_20260601.md) · `artifacts/monitoring/otp_e/trajectory_sprint2_ic_w19_w21.json` |
-| replay 分単位             | `artifacts/monitoring/mvp_weekly/runtime_profile_replay_tau_by_minute_20260531.json`                        |
-| 実装履歴                  | [`results-history.md`](../history/results-history.md) §6.24                                                 |
+| OTP-E Sprint 3             | [`otp_e_trajectory_sprint3_w19_w21_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint3_w19_w21_20260601.md) · `artifacts/monitoring/otp_e/trajectory_sprint3_w19_w21.json`          |
+| replay 分単位              | `artifacts/monitoring/mvp_weekly/runtime_profile_replay_tau_by_minute_20260531.json`                                                                                                        |
+| 実装履歴                   | [`results-history.md`](../history/results-history.md) §6.24                                                                                                                                 |
 
 運用の二系統（週次 t6 vs 本番 τ）は [`operations-guide.md`](operations-guide.md) §5.0.0.4。API 契約は [`api-and-data-contract.md`](../spec/api-and-data-contract.md) §4.7.2。P0 / Doctrine データ待ちプローブ正本は `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`（`uv run task analysis:probe-doctrine-forward-weeks`）。
 
