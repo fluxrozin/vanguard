@@ -15,6 +15,7 @@ from vanguard.analysis.odds_trajectory_features import (
     compute_horse_odds_trajectory_features,
     compute_race_odds_trajectory_frame,
     points_from_snapshot_odds_by_minute,
+    resolve_tau_minutes,
     summarize_trajectory_coverage,
 )
 
@@ -30,6 +31,33 @@ def test_tau_excludes_leak_observations_closer_than_tau() -> None:
     assert row["otp_e_n_snapshots"] == 2
     assert row[ODDS_AT_TAU_NOW_COLUMN] == 8.0
     assert row[DRIFT_60_30_COLUMN] == (8.0 - 10.0) / 10.0
+
+
+def test_late_drift_with_tau_29() -> None:
+    """τ=29 のとき 29〜30 分ウィンドウで late_drift が算出されること."""
+    points: list[OddsTrajectoryPoint] = [
+        {"minutes_before": 60, "odds": 10.0},
+        {"minutes_before": 30, "odds": 8.0},
+        {"minutes_before": 29, "odds": 7.5},
+    ]
+    row = compute_horse_odds_trajectory_features(points, horse_number=5, tau_minutes=29)
+    assert row[LATE_DRIFT_COLUMN] == (7.5 - 8.0) / 8.0
+
+
+def test_late_drift_fallback_nearest_two_observations() -> None:
+    """30 分以内が無いとき発走近傍 2 観測で late_drift を代用すること."""
+    points: list[OddsTrajectoryPoint] = [
+        {"minutes_before": 120, "odds": 12.0},
+        {"minutes_before": 90, "odds": 11.0},
+        {"minutes_before": 45, "odds": 10.0},
+        {"minutes_before": 35, "odds": 9.0},
+    ]
+    row = compute_horse_odds_trajectory_features(points, horse_number=6, tau_minutes=30)
+    assert row[LATE_DRIFT_COLUMN] == (10.0 - 9.0) / 9.0
+
+
+def test_resolve_tau_rounds_applied() -> None:
+    assert resolve_tau_minutes(29.7) == 30
 
 
 def test_drift_60_30_and_late_drift() -> None:

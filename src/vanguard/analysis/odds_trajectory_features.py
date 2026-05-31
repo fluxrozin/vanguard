@@ -12,7 +12,10 @@ from typing import NotRequired, TypedDict
 
 import pandas as pd
 
-from vanguard.repositories.race_repository import RacePreRaceWinOddsRow
+from vanguard.repositories.race_repository import (
+    RacePreRaceWinOddsHistoryPointRow,
+    RacePreRaceWinOddsRow,
+)
 
 # 設計正本列名 (`odds-time-pipeline-design.md` §5.3)
 ODDS_AT_TAU_NOW_COLUMN = "odds_at_tau_now"
@@ -138,13 +141,18 @@ def compute_horse_odds_trajectory_features(
 
     drift_60_30 = _relative_drift(odds_30, odds_60) if odds_60 is not None and odds_30 is not None else float("nan")
 
-    late_window = [p for p in valid if int(p["minutes_before"]) <= 30]
+    tau = max(0, int(tau_minutes))
+    late_window = [p for p in valid if tau <= int(p["minutes_before"]) <= 30]
     late_drift = float("nan")
     if len(late_window) >= 2:
         late_sorted = sorted(late_window, key=lambda p: int(p["minutes_before"]), reverse=True)
         o_start = float(late_sorted[0]["odds"])
         o_end = float(late_sorted[-1]["odds"])
         late_drift = _relative_drift(o_end, o_start)
+    elif len(valid) >= 2:
+        # 30 分以内の告知が DB に無い場合: τ 截止後で発走に最も近い 2 観測を代用 (Sprint 2 研究メモ R-τ-E1)
+        nearest = sorted(valid, key=lambda p: int(p["minutes_before"]))[:2]
+        late_drift = _relative_drift(float(nearest[1]["odds"]), float(nearest[0]["odds"]))
 
     pop_shift = float("nan")
     pop_60 = _pick_popularity_at_anchor(valid, 60)
@@ -201,6 +209,31 @@ def points_from_snapshot_odds_by_minute(snapshot: Mapping[int, float]) -> list[O
     return out
 
 
+def resolve_tau_minutes(
+    applied_minutes_before: float | int | None,
+    *,
+    default_tau: int = 30,
+) -> int:
+    """予測行の ``applied_minutes_before`` を OTP-E の τ に変換する."""
+    if applied_minutes_before is None:
+        return max(0, default_tau)
+    try:
+        tau = round(float(applied_minutes_before))
+    except (TypeError, ValueError):
+        return max(0, default_tau)
+    return max(0, int(tau))
+
+
+def _dedupe_points_by_minute(points: Sequence[OddsTrajectoryPoint]) -> list[OddsTrajectoryPoint]:
+    """同一分前の重複告知は最初の行 (最新告知) を残す."""
+    seen: dict[int, OddsTrajectoryPoint] = {}
+    for point in points:
+        minute = int(point["minutes_before"])
+        if minute not in seen:
+            seen[minute] = point
+    return list(seen.values())
+
+
 def points_from_history_rows(
     rows: Sequence[RacePreRaceWinOddsRow],
 ) -> dict[int, list[OddsTrajectoryPoint]]:
@@ -218,6 +251,25 @@ def points_from_history_rows(
         }
         by_horse.setdefault(horse_number, []).append(point)
     return by_horse
+
+
+def points_from_history_rows_by_race(
+    rows: Sequence[RacePreRaceWinOddsHistoryPointRow],
+) -> dict[tuple[str, int], list[OddsTrajectoryPoint]]:
+    """一括時系列 SQL の戻り値を (race_id, 馬番) 別にグループ化する."""
+    grouped: dict[tuple[str, int], list[OddsTrajectoryPoint]] = {}
+    for raw in rows:
+        race_id = str(raw["race_id"]).strip()
+        horse_number = int(raw["horse_number"])
+        odds_value = float(raw["odds_value"])
+        minutes_before = int(raw["minutes_before_start"])
+        if not race_id or horse_number <= 0 or odds_value <= 0:
+            continue
+        key = (race_id, horse_number)
+        grouped.setdefault(key, []).append(
+            OddsTrajectoryPoint(minutes_before=minutes_before, odds=odds_value),
+        )
+    return {key: _dedupe_points_by_minute(pts) for key, pts in grouped.items()}
 
 
 def compute_race_odds_trajectory_frame(

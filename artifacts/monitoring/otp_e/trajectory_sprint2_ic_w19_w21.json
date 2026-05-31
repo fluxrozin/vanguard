@@ -1,4 +1,5 @@
 {
+  "generated_at": "2026-05-31T17:51:47.728723+00:00",
   "week_labels": [
     "2026w19",
     "2026w20",
@@ -9,72 +10,310 @@
       "week_label": "2026w19",
       "iso_year": 2026,
       "iso_week": 19,
-      "week_start": "2026-05-04",
+      "week_start": "2026-05-09",
       "week_end": "2026-05-10"
     },
     {
       "week_label": "2026w20",
       "iso_year": 2026,
       "iso_week": 20,
-      "week_start": "2026-05-11",
+      "week_start": "2026-05-16",
       "week_end": "2026-05-17"
     },
     {
       "week_label": "2026w21",
       "iso_year": 2026,
       "iso_week": 21,
-      "week_start": "2026-05-18",
+      "week_start": "2026-05-23",
       "week_end": "2026-05-24"
     }
   ],
   "combined_date_range": {
-    "start": "2026-05-04",
+    "start": "2026-05-09",
     "end": "2026-05-24"
   },
-  "tau_minutes": 30,
+  "default_tau_minutes": 30,
+  "tau_resolution": "per_row applied_minutes_before (fallback default_tau)",
+  "sample_race_id": "202605240511",
   "n_prediction_rows": 3043,
   "n_races_fetched": 216,
-  "n_trajectory_horses": 3048,
+  "n_trajectory_horses": 3043,
+  "n_history_rows": 441472,
   "trajectory_coverage": {
     "odds_at_tau_now": 1.0,
     "drift_60_30": 1.0,
-    "late_drift": 0.0,
+    "late_drift": 1.0,
     "popularity_shift": 0.0,
     "otp_e_n_snapshots": 1.0
   },
   "join_rate_odds_at_tau_now": 1.0,
   "spearman_ic_vs_target_win": {
-    "odds_at_tau_now": -0.29122873941288413,
+    "odds_at_tau_now": -0.2915900038183798,
     "drift_60_30": -0.10764134735220886,
-    "late_drift": null,
+    "late_drift": 0.07461078555654826,
     "popularity_shift": null
   },
   "per_week": [
     {
       "week_label": "2026w19",
-      "week_start": "2026-05-04",
+      "week_start": "2026-05-09",
       "week_end": "2026-05-10",
       "n_rows": 995,
       "n_races": 72,
-      "join_rate_odds_at_tau_now": 1.0
+      "join_rate_odds_at_tau_now": 1.0,
+      "spearman_ic_vs_target_win": {
+        "odds_at_tau_now": -0.26969995196083324,
+        "drift_60_30": -0.039301928976618966,
+        "late_drift": 0.08201655788318915,
+        "popularity_shift": null
+      }
     },
     {
       "week_label": "2026w20",
-      "week_start": "2026-05-11",
+      "week_start": "2026-05-16",
       "week_end": "2026-05-17",
       "n_rows": 977,
       "n_races": 72,
-      "join_rate_odds_at_tau_now": 1.0
+      "join_rate_odds_at_tau_now": 1.0,
+      "spearman_ic_vs_target_win": {
+        "odds_at_tau_now": -0.29252059122963364,
+        "drift_60_30": -0.11046654073860103,
+        "late_drift": 0.06796681462544826,
+        "popularity_shift": null
+      }
     },
     {
       "week_label": "2026w21",
-      "week_start": "2026-05-18",
+      "week_start": "2026-05-23",
       "week_end": "2026-05-24",
       "n_rows": 1071,
       "n_races": 72,
-      "join_rate_odds_at_tau_now": 1.0
+      "join_rate_odds_at_tau_now": 1.0,
+      "spearman_ic_vs_target_win": {
+        "odds_at_tau_now": -0.30891171415944013,
+        "drift_60_30": -0.16973751030765688,
+        "late_drift": 0.07268177019332663,
+        "popularity_shift": null
+      }
     }
   ],
+  "sample_race": {
+    "race_id": "202605240511",
+    "n_horses": 18,
+    "tau_minutes_values": [
+      29
+    ],
+    "trajectory_coverage": {
+      "odds_at_tau_now": 1.0,
+      "drift_60_30": 1.0,
+      "late_drift": 1.0,
+      "popularity_shift": 0.0,
+      "otp_e_n_snapshots": 1.0
+    },
+    "winner_horse_numbers": [
+      16
+    ],
+    "horses": [
+      {
+        "horse_number": 1,
+        "target_win": 0,
+        "pred_proba": 0.0057838802791557,
+        "otp_e_tau_minutes": 29,
+        "odds_at_tau_now": 314.2,
+        "drift_60_30": 0.05306122448979599,
+        "late_drift": -0.014640356460852853,
+        "popularity_shift": NaN,
+        "otp_e_n_snapshots": 438
+      },
+      {
+        "horse_number": 2,
+        "target_win": 0,
+        "pred_proba": 0.0047541979227025,
+        "otp_e_tau_minutes": 29,
+        "odds_at_tau_now": 95.8,
+        "drift_60_30": 0.061085972850678634,
+        "late_drift": -0.020876826722338204,
+        "popularity_shift": NaN,
+        "otp_e_n_snapshots": 438
+      },
+      {
+        "horse_number": 3,
+        "target_win": 0,
+        "pred_proba": 0.064629252952933,
+        "otp_e_tau_minutes": 29,
+        "odds_at_tau_now": 12.2,
+        "drift_60_30": -0.00819672131147538,
+        "late_drift": -0.00819672131147538,
+        "popularity_shift": NaN,
+        "otp_e_n_snapshots": 438
+      },
+      {
+        "horse_number": 4,
+        "target_win": 0,
+        "pred_proba": 0.0083554299008856,
+        "otp_e_tau_minutes": 29,
+        "odds_at_tau_now": 174.8,
+        "drift_60_30": 0.07648902821316607,
+        "late_drift": -0.017734553775743837,
+        "popularity_shift": NaN,
+        "otp_e_n_snapshots": 438
+      },
+      {
+        "horse_number": 5,
+        "target_win": 0,
+        "pred_proba": 0.0150913702380057,
+        "otp_e_tau_minutes": 29,
+        "odds_at_tau_now": 76.9,
+        "drift_60_30": 0.08142857142857148,
+        "late_drift": -0.015604681404421361,
+        "popularity_shift": NaN,
+        "otp_e_n_snapshots": 437
+      },
+      {
+        "horse_number": 6,
+        "target_win": 0,
+        "pred_proba": 0.0069257832059436,
+        "otp_e_tau_minutes": 29,
+        "odds_at_tau_now": 257.6,
+        "drift_60_30": 0.05206164098292378,
+        "late_drift": -0.019409937888198867,
+        "popularity_shift": NaN,
+        "otp_e_n_snapshots": 437
+      },
+      {
+        "horse_number": 7,
+        "target_win": 0,
+        "pred_proba": 0.0070379740186209,
+        "otp_e_tau_minutes": 29,
+        "odds_at_tau_now": 248.5,
+        "drift_60_30": 0.07262323943661972,
+        "late_drift": -0.019315895372233445,
+        "popularity_shift": NaN,
+        "otp_e_n_snapshots": 438
+      },
+      {
+        "horse_number": 8,
+        "target_win": 0,
+        "pred_proba": 0.0240236093996942,
+        "otp_e_tau_minutes": 29,
+        "odds_at_tau_now": 37.6,
+        "drift_60_30": 0.027700831024930747,
+        "late_drift": -0.013297872340425532,
+        "popularity_shift": NaN,
+        "otp_e_n_snapshots": 438
+      },
+      {
+        "horse_number": 9,
+        "target_win": 0,
+        "pred_proba": 0.0196786020354128,
+        "otp_e_tau_minutes": 29,
+        "odds_at_tau_now": 50.9,
+        "drift_60_30": 0.0224948875255624,
+        "late_drift": -0.017681728880157142,
+        "popularity_shift": NaN,
+        "otp_e_n_snapshots": 438
+      },
+      {
+        "horse_number": 10,
+        "target_win": 0,
+        "pred_proba": 0.2458016242016896,
+        "otp_e_tau_minutes": 29,
+        "odds_at_tau_now": 2.8,
+        "drift_60_30": -0.03448275862068969,
+        "late_drift": 0.0,
+        "popularity_shift": NaN,
+        "otp_e_n_snapshots": 438
+      },
+      {
+        "horse_number": 11,
+        "target_win": 0,
+        "pred_proba": 0.0053378733039272,
+        "otp_e_tau_minutes": 29,
+        "odds_at_tau_now": 131.3,
+        "drift_60_30": 0.06534325889164604,
+        "late_drift": -0.01904036557501904,
+        "popularity_shift": NaN,
+        "otp_e_n_snapshots": 437
+      },
+      {
+        "horse_number": 12,
+        "target_win": 0,
+        "pred_proba": 0.1569842233677913,
+        "otp_e_tau_minutes": 29,
+        "odds_at_tau_now": 6.3,
+        "drift_60_30": 0.0,
+        "late_drift": 0.01587301587301596,
+        "popularity_shift": NaN,
+        "otp_e_n_snapshots": 438
+      },
+      {
+        "horse_number": 13,
+        "target_win": 0,
+        "pred_proba": 0.0926675222315152,
+        "otp_e_tau_minutes": 29,
+        "odds_at_tau_now": 8.2,
+        "drift_60_30": 0.012499999999999956,
+        "late_drift": -0.01219512195121947,
+        "popularity_shift": NaN,
+        "otp_e_n_snapshots": 439
+      },
+      {
+        "horse_number": 14,
+        "target_win": 0,
+        "pred_proba": 0.0042514788130937,
+        "otp_e_tau_minutes": 29,
+        "odds_at_tau_now": 223.3,
+        "drift_60_30": 0.08477937530986626,
+        "late_drift": -0.020152261531571874,
+        "popularity_shift": NaN,
+        "otp_e_n_snapshots": 437
+      },
+      {
+        "horse_number": 15,
+        "target_win": 0,
+        "pred_proba": 0.0299649407662063,
+        "otp_e_tau_minutes": 29,
+        "odds_at_tau_now": 30.6,
+        "drift_60_30": 0.02730375426621163,
+        "late_drift": -0.016339869281045753,
+        "popularity_shift": NaN,
+        "otp_e_n_snapshots": 438
+      },
+      {
+        "horse_number": 16,
+        "target_win": 1,
+        "pred_proba": 0.0877181342217372,
+        "otp_e_tau_minutes": 29,
+        "odds_at_tau_now": 8.6,
+        "drift_60_30": 0.037037037037037125,
+        "late_drift": -0.023255813953488292,
+        "popularity_shift": NaN,
+        "otp_e_n_snapshots": 438
+      },
+      {
+        "horse_number": 17,
+        "target_win": 0,
+        "pred_proba": 0.0048217226766186,
+        "otp_e_tau_minutes": 29,
+        "odds_at_tau_now": 98.1,
+        "drift_60_30": 0.057142857142857176,
+        "late_drift": -0.01936799184505598,
+        "popularity_shift": NaN,
+        "otp_e_n_snapshots": 438
+      },
+      {
+        "horse_number": 18,
+        "target_win": 0,
+        "pred_proba": 0.2401761653018697,
+        "otp_e_tau_minutes": 29,
+        "odds_at_tau_now": 3.4,
+        "drift_60_30": -0.0277777777777778,
+        "late_drift": 0.02941176470588238,
+        "popularity_shift": NaN,
+        "otp_e_n_snapshots": 438
+      }
+    ]
+  },
   "predictions_sources": [
     "artifacts/monitoring/mvp_weekly/2026w19_predictions_meta_week.csv",
     "artifacts/monitoring/mvp_weekly/2026w20_predictions_meta_week.csv",

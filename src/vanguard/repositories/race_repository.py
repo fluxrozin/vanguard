@@ -372,6 +372,12 @@ class RacePreRaceWinOddsRow(TypedDict):
     minutes_before_start: int
 
 
+class RacePreRaceWinOddsHistoryPointRow(RacePreRaceWinOddsRow):
+    """馬 x レース x 告知時点の pre-race 単勝オッズ (時系列)."""
+
+    race_id: str
+
+
 _SQL_RACE_PRE_RACE_WIN_ODDS_FROM_HISTORY = """
 SELECT DISTINCT ON (owh.horse_number)
     owh.horse_number,
@@ -457,6 +463,51 @@ WHERE owh.race_id = %s
   AND owh.odds_value > 0
   AND owh.announcement_timestamp <= NOW()
 ORDER BY owh.horse_number, owh.announcement_timestamp DESC
+"""
+
+_SQL_RACE_PRE_RACE_WIN_ODDS_HISTORY_SERIES_BATCH = """
+SELECT
+    owh.race_id,
+    owh.horse_number,
+    owh.odds_value::float8 AS odds_value,
+    owh.announcement_timestamp,
+    GREATEST(
+        0,
+        FLOOR(
+            EXTRACT(
+                EPOCH FROM (
+                    ((r.race_date + r.start_time_value) AT TIME ZONE 'Asia/Tokyo')
+                    - owh.announcement_timestamp
+                )
+            ) / 60.0
+        )::int
+    ) AS minutes_before_start
+FROM odds_win_history owh
+JOIN races r ON r.race_id = owh.race_id
+WHERE owh.race_id = ANY(%s)
+  AND r.start_time_value IS NOT NULL
+  AND owh.data_kbn IN ('1', '2')
+  AND owh.odds_value > 0
+  AND owh.announcement_timestamp <= LEAST(
+      (r.race_date + r.start_time_value) AT TIME ZONE 'Asia/Tokyo',
+      NOW()
+  )
+ORDER BY owh.race_id, owh.horse_number, minutes_before_start DESC, owh.announcement_timestamp DESC
+"""
+
+_SQL_RACE_PRE_RACE_WIN_ODDS_HISTORY_SERIES_BATCH_NO_START = """
+SELECT
+    owh.race_id,
+    owh.horse_number,
+    owh.odds_value::float8 AS odds_value,
+    owh.announcement_timestamp,
+    0 AS minutes_before_start
+FROM odds_win_history owh
+WHERE owh.race_id = ANY(%s)
+  AND owh.data_kbn IN ('1', '2')
+  AND owh.odds_value > 0
+  AND owh.announcement_timestamp <= NOW()
+ORDER BY owh.race_id, owh.horse_number, owh.announcement_timestamp DESC
 """
 
 
@@ -835,6 +886,32 @@ def fetch_race_pre_race_win_odds_history_series(race_id: str) -> list[RacePreRac
             "odds_win_history 時系列取得に失敗 (無視して継続)",
             error=str(e),
             race_id=race_id,
+        )
+        return []
+
+
+def fetch_race_pre_race_win_odds_history_series_batch(
+    race_ids: Sequence[str],
+) -> list[RacePreRaceWinOddsHistoryPointRow]:
+    """複数レースの pre-race 単勝オッズ時系列を一括取得する (OTP-E バッチ研究用)."""
+    ids = [str(r).strip() for r in race_ids if str(r).strip()]
+    if not ids:
+        return []
+    try:
+        with get_connection() as conn, _dict_cursor(conn) as cur:
+            if not _has_table(conn, table_name="odds_win_history"):
+                return []
+            if not _has_column(conn, table_name="races", column_name="start_time_value"):
+                cur.execute(_SQL_RACE_PRE_RACE_WIN_ODDS_HISTORY_SERIES_BATCH_NO_START, (ids,))
+            else:
+                cur.execute(_SQL_RACE_PRE_RACE_WIN_ODDS_HISTORY_SERIES_BATCH, (ids,))
+            rows = cur.fetchall()
+            return [cast(RacePreRaceWinOddsHistoryPointRow, dict(row)) for row in rows]
+    except Exception as e:
+        logger.warning(
+            "odds_win_history 時系列一括取得に失敗 (無視して継続)",
+            error=str(e),
+            n_race_ids=len(ids),
         )
         return []
 

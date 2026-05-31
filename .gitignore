@@ -63,6 +63,9 @@ artifacts/monitoring/mvp_weekly/slices/
 # 層 B 一時ベンチ（`analyze_gate2_p3_layer_b_supplement.py` 等・正本は portfolio_sim_shadow/）
 artifacts/monitoring/mvp_weekly/*_gate2_bench_*
 
+# OTP-E Sprint 2 中間 JOIN（再現は `analysis:otp-e-trajectory-ic-w19-w21`・正本は JSON）
+artifacts/monitoring/otp_e/_sprint2_holdout_predictions.csv
+
 # P5 全 OOF batch（`run_p5_oof_full_batch.py` 再実行で再生成・正本は evidence の数値表）
 artifacts/decision_dataset/v0_2_p5_oof_full_*
 
