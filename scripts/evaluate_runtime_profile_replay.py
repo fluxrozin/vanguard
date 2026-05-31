@@ -287,6 +287,7 @@ def _compute_metrics(bets: pd.DataFrame, *, fixed_bet_amount: int) -> ReplayMetr
             mean_runtime_slippage_scale=0.0,
             late_ratio=0.0,
         )
+
     def _mean_col(name: str) -> float:
         if name not in bets.columns:
             return 0.0
