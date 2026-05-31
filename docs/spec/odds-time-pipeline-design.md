@@ -335,17 +335,18 @@
 
 ## 6. 実装マップ（コード正本）
 
-| 領域                    | ファイル（起点）                                                                                                                                  |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 予測時オッズ適用        | `src/vanguard/services/prediction_service.py` — `_apply_runtime_snapshot_odds`, `_resolve_target_snapshot_minute`, `_resolve_runtime_adjustments` |
-| 履歴オッズ SQL          | `src/vanguard/repositories/race_repository.py` — `_SQL_RACE_PRE_RACE_WIN_ODDS_FROM_HISTORY`                                                       |
-| 分前スナップ抽出        | `src/vanguard/services/race_service.py` — `get_race_pre_race_win_odds_for_prediction`, `get_race_snapshot_odds_by_minute`                         |
-| 自動予測ゲート          | `src/vanguard/services/race_service.py` — `is_t6_odds_ready`                                                                                      |
-| Meta オフライン         | `src/vanguard/analysis/build_meta_dataset.py`, `data_loader.load_odds_t30_snapshot`                                                               |
-| Meta ライブ             | `src/vanguard/services/meta_live_features.py`                                                                                                     |
-| Decision 市場特徴       | `src/vanguard/analysis/decision_scorer.py`, `decision_contract.py`                                                                                |
-| Stage1 リアルタイム特徴 | `src/vanguard/services/realtime_features.py`, `inference_engine.predict_race`                                                                     |
-| 分前帯再現              | `scripts/evaluate_runtime_profile_replay.py`, `configs/runtime_correction/*.toml`                                                                 |
+| 領域                     | ファイル（起点）                                                                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 予測時オッズ適用         | `src/vanguard/services/prediction_service.py` — `_apply_runtime_snapshot_odds`, `_resolve_target_snapshot_minute`, `_resolve_runtime_adjustments` |
+| 履歴オッズ SQL           | `src/vanguard/repositories/race_repository.py` — `_SQL_RACE_PRE_RACE_WIN_ODDS_FROM_HISTORY`                                                       |
+| 分前スナップ抽出         | `src/vanguard/services/race_service.py` — `get_race_pre_race_win_odds_for_prediction`, `get_race_snapshot_odds_by_minute`                         |
+| 自動予測ゲート           | `src/vanguard/services/race_service.py` — `is_t6_odds_ready`                                                                                      |
+| Meta オフライン          | `src/vanguard/analysis/build_meta_dataset.py`, `data_loader.load_odds_t30_snapshot`                                                               |
+| Meta ライブ              | `src/vanguard/services/meta_live_features.py`                                                                                                     |
+| Decision 市場特徴        | `src/vanguard/analysis/decision_scorer.py`, `decision_contract.py`                                                                                |
+| Stage1 リアルタイム特徴  | `src/vanguard/services/realtime_features.py`, `inference_engine.predict_race`                                                                     |
+| **OTP-E 軌道特徴 (R&D)** | `src/vanguard/analysis/odds_trajectory_features.py`, `scripts/otp_e_trajectory_probe.py`                                                          |
+| 分前帯再現               | `scripts/evaluate_runtime_profile_replay.py`, `configs/runtime_correction/*.toml`                                                                 |
 
 ---
 
@@ -353,14 +354,14 @@
 
 §2.1 に基づく。**段階 0 は完了**。
 
-| 段階    | 方式  | 内容                                                                                  | 成果物                                                                                                                                                       | ゲート（完了条件）                                                          |
-| ------- | ----- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| **0**   | —     | 合議（§2.1）                                                                          | 本書 §2.1                                                                                                                                                    | **完了**（2026-05-31）                                                      |
-| **1**   | **C** | `OddsObservation` 契約。`_apply_runtime_snapshot_odds` の戻りを全消費経路で共有       | **実装済（2026-05-31）** — モデル型・キャッシュ・Meta/候補配線・再水和時候補再生成                                                                           | §2.1 の定義 1–2 を満たす（同一 run で表示＝EV）                             |
-| **1.5** | —     | 週次との並走定義の文書化（本番 τ vs 学習 t6）                                         | `operations-guide` または本書 §7.1 追記                                                                                                                      | P0 停止なしで本番 C をリリース可能                                          |
-| **2**   | **D** | `minutes_before_snapshot` / 実行 `applied` を Meta live・ポートフォリオ特徴に正式投入 | **完了（2026-05-31）** — replay・分単位集計でゲート通過                                                                                                      | τ ストラットで `runtime-profile-replay` が許容範囲                          |
-| **3**   | **D** | Meta / Decision 再学習（本番主系化）                                                  | **実施済（2026-06-01）** — Run `.../20260601-015515/`・`artifacts/models/meta_*`（開発ホスト）・証跡 `docs/analysis/evidence/otp_d3_tau_phase_d_20260601.md` | §7.1 既知の残差を週次メモに記録。別ホスト同期・週次 `continue` は従来ゲート |
-| **4**   | **E** | 軌道特徴（研究・任意）                                                                | 証跡 `docs/analysis/evidence/`                                                                                                                               | Stage1 ablation・採用は別 ADR                                               |
+| 段階    | 方式  | 内容                                                                                  | 成果物                                                                                                                                                                | ゲート（完了条件）                                                          |
+| ------- | ----- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| **0**   | —     | 合議（§2.1）                                                                          | 本書 §2.1                                                                                                                                                             | **完了**（2026-05-31）                                                      |
+| **1**   | **C** | `OddsObservation` 契約。`_apply_runtime_snapshot_odds` の戻りを全消費経路で共有       | **実装済（2026-05-31）** — モデル型・キャッシュ・Meta/候補配線・再水和時候補再生成                                                                                    | §2.1 の定義 1–2 を満たす（同一 run で表示＝EV）                             |
+| **1.5** | —     | 週次との並走定義の文書化（本番 τ vs 学習 t6）                                         | `operations-guide` または本書 §7.1 追記                                                                                                                               | P0 停止なしで本番 C をリリース可能                                          |
+| **2**   | **D** | `minutes_before_snapshot` / 実行 `applied` を Meta live・ポートフォリオ特徴に正式投入 | **完了（2026-05-31）** — replay・分単位集計でゲート通過                                                                                                               | τ ストラットで `runtime-profile-replay` が許容範囲                          |
+| **3**   | **D** | Meta / Decision 再学習（本番主系化）                                                  | **実施済（2026-06-01）** — Run `.../20260601-015515/`・`artifacts/models/meta_*`（開発ホスト）・証跡 `docs/analysis/evidence/otp_d3_tau_phase_d_20260601.md`          | §7.1 既知の残差を週次メモに記録。別ホスト同期・週次 `continue` は従来ゲート |
+| **4**   | **E** | 軌道特徴（研究・任意）                                                                | **Sprint 1 着手（2026-06-01）** — `odds_trajectory_features.py` · [`otp_e_trajectory_sprint1_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint1_20260601.md) | Stage1 ablation・採用は別 ADR（Sprint 2+）                                  |
 
 **スコープ外（合議で見送り）**
 
@@ -400,3 +401,4 @@
 | 2026-05-31 | §2.1 合議決定（C→D 採用・B/F 不採用）、§7 ロードマップ確定、§7.1 追加                                      |
 | 2026-05-31 | 関連文書へ追記（`api-and-data-contract` §4.7.2、`operations-guide` §5.0.0.4、`execution-backlog` OTP-C/D） |
 | 2026-06-01 | 段階 3 実施（τ 入りメタ再学習・`artifacts/models` 更新）。既知の残差は `otp_d3_tau_phase_d_20260601.md`    |
+| 2026-06-01 | 段階 4 Sprint 1（軌道特徴コア・プローブ CLI）。証跡 `otp_e_trajectory_sprint1_20260601.md`                 |

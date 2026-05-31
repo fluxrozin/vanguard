@@ -416,6 +416,49 @@ WHERE owh.race_id = %s
 ORDER BY owh.horse_number, owh.announcement_timestamp DESC
 """
 
+_SQL_RACE_PRE_RACE_WIN_ODDS_HISTORY_SERIES = """
+SELECT
+    owh.horse_number,
+    owh.odds_value::float8 AS odds_value,
+    owh.announcement_timestamp,
+    GREATEST(
+        0,
+        FLOOR(
+            EXTRACT(
+                EPOCH FROM (
+                    ((r.race_date + r.start_time_value) AT TIME ZONE 'Asia/Tokyo')
+                    - owh.announcement_timestamp
+                )
+            ) / 60.0
+        )::int
+    ) AS minutes_before_start
+FROM odds_win_history owh
+JOIN races r ON r.race_id = owh.race_id
+WHERE owh.race_id = %s
+  AND r.start_time_value IS NOT NULL
+  AND owh.data_kbn IN ('1', '2')
+  AND owh.odds_value > 0
+  AND owh.announcement_timestamp <= LEAST(
+      (r.race_date + r.start_time_value) AT TIME ZONE 'Asia/Tokyo',
+      NOW()
+  )
+ORDER BY owh.horse_number, minutes_before_start DESC, owh.announcement_timestamp DESC
+"""
+
+_SQL_RACE_PRE_RACE_WIN_ODDS_HISTORY_SERIES_NO_START = """
+SELECT
+    owh.horse_number,
+    owh.odds_value::float8 AS odds_value,
+    owh.announcement_timestamp,
+    0 AS minutes_before_start
+FROM odds_win_history owh
+WHERE owh.race_id = %s
+  AND owh.data_kbn IN ('1', '2')
+  AND owh.odds_value > 0
+  AND owh.announcement_timestamp <= NOW()
+ORDER BY owh.horse_number, owh.announcement_timestamp DESC
+"""
+
 
 _SQL_RACE_ENTRIES_LEGACY = """
 SELECT
@@ -766,6 +809,30 @@ def fetch_race_pre_race_win_odds_from_history(race_id: str) -> list[RacePreRaceW
     except Exception as e:
         logger.warning(
             "odds_win_history の pre-race 単勝オッズ取得に失敗 (無視して継続)",
+            error=str(e),
+            race_id=race_id,
+        )
+        return []
+
+
+def fetch_race_pre_race_win_odds_history_series(race_id: str) -> list[RacePreRaceWinOddsRow]:
+    """odds_win_history から pre-race 単勝オッズの時系列 (馬 x 複数告知) を取得する.
+
+    OTP 段階 4 (軌道特徴) のオフライン研究用。``data_kbn IN ('1','2')`` のみ。
+    """
+    try:
+        with get_connection() as conn, _dict_cursor(conn) as cur:
+            if not _has_table(conn, table_name="odds_win_history"):
+                return []
+            if not _has_column(conn, table_name="races", column_name="start_time_value"):
+                cur.execute(_SQL_RACE_PRE_RACE_WIN_ODDS_HISTORY_SERIES_NO_START, (race_id,))
+            else:
+                cur.execute(_SQL_RACE_PRE_RACE_WIN_ODDS_HISTORY_SERIES, (race_id,))
+            rows = cur.fetchall()
+            return [cast(RacePreRaceWinOddsRow, dict(row)) for row in rows]
+    except Exception as e:
+        logger.warning(
+            "odds_win_history 時系列取得に失敗 (無視して継続)",
             error=str(e),
             race_id=race_id,
         )
