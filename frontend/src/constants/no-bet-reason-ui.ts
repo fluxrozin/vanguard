@@ -21,7 +21,7 @@ const NO_BET_REASON_UI: Record<string, NoBetReasonUiCopy> = {
   FEATURE_MISSING_SKIP: {
     headline: "分析は完了したが、データ欠損が多い",
     explanation:
-      "特徴量の欠損率が高く ML 出力の信頼性が低いため購入は見送る。参考情報として印・候補を表示する。",
+      "予測に必要なデータが不足しているため、今回は購入をおすすめしません。",
     tone: "caution",
   },
   EV_BELOW_THRESHOLD: {

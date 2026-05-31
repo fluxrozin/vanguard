@@ -2,7 +2,6 @@ import { PatInstructionPanel } from "@/components/pat-instruction-panel";
 import { Badge } from "@/components/ui/badge";
 import { BetStrengthStars } from "@/components/v2/bet-strength-stars";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
 import { getStrategyNameLabel } from "@/constants/prediction-source-labels";
 import { getBetTypeLabel } from "@/lib/bet-types";
 import {
@@ -19,10 +18,7 @@ import {
 } from "@/lib/format-utils";
 import { PredictionEvaluationPanel } from "@/components/prediction-evaluation-panel";
 import { PredictionConfidenceStars } from "@/components/v2/prediction-confidence-stars";
-import {
-  noBetReasonUiToneClass,
-  resolveNoBetReasonUi,
-} from "@/constants/no-bet-reason-ui";
+import { NoBetReasonPanel } from "@/components/v2/no-bet-reason-panel";
 import type {
   LatestPredictionResponse,
   PredictionEvaluationResponse,
@@ -78,26 +74,9 @@ function NoBetSection({
 }: {
   prediction: LatestPredictionResponse;
 }) {
-  const ui = resolveNoBetReasonUi(prediction.no_bet_reason_code);
   return (
-    <div
-      className={cn(
-        "space-y-3 rounded-md border p-3",
-        noBetReasonUiToneClass(ui.tone),
-      )}
-    >
-      <div>
-        <p className="font-semibold">{ui.headline}</p>
-        <p className="mt-1 text-xs leading-relaxed">{ui.explanation}</p>
-        {prediction.no_bet_reason && (
-          <p className="mt-2 text-xs opacity-90">{prediction.no_bet_reason}</p>
-        )}
-        {prediction.no_bet_reason_code && (
-          <span className="mt-1 block text-xs opacity-80">
-            ({prediction.no_bet_reason_label ?? prediction.no_bet_reason_code})
-          </span>
-        )}
-      </div>
+    <div className="space-y-3">
+      <NoBetReasonPanel prediction={prediction} />
       {prediction.no_bet_reason_code_by_bet_type && (
         <div className="space-y-1 rounded border border-amber-200 bg-amber-100/60 p-2 text-xs">
           <p className="font-medium">券種別見送り理由</p>
@@ -141,11 +120,6 @@ function NoBetSection({
             },
           )}
         </div>
-      )}
-      {prediction.no_bet_next_action && (
-        <p className="text-xs">
-          全体アクション: {prediction.no_bet_next_action}
-        </p>
       )}
       {prediction.reference_tickets &&
         prediction.reference_tickets.length > 0 && (

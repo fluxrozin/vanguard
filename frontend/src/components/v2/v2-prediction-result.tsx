@@ -8,13 +8,9 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { PatInstructionPanel } from "@/components/pat-instruction-panel";
-import { V2PlayPurchaseActions } from "@/components/v2/v2-play-purchase-panel";
-import { ReasonLabelBadge } from "@/components/v2/reason-label-badge";
 import { BetStrengthStars } from "@/components/v2/bet-strength-stars";
-import {
-  noBetReasonUiToneClass,
-  resolveNoBetReasonUi,
-} from "@/constants/no-bet-reason-ui";
+import { NoBetReasonPanel } from "@/components/v2/no-bet-reason-panel";
+import { V2PlayPurchaseActions } from "@/components/v2/v2-play-purchase-panel";
 import { resolveNoBetReasonLabel } from "@/constants/no-bet-labels";
 import { getBetTypeLabel } from "@/lib/bet-types";
 import {
@@ -23,7 +19,6 @@ import {
   type NoBetStatus,
 } from "@/lib/format-utils";
 import { V2PredictionEvaluationPanel } from "@/components/v2/v2-prediction-evaluation-panel";
-import { cn } from "@/lib/utils";
 import type {
   LatestPredictionResponse,
   PredictionEvaluationResponse,
@@ -62,42 +57,10 @@ export function V2PredictionResult({
   const ticketsToShow = isBet
     ? prediction.tickets
     : (prediction.reference_tickets ?? []);
-  const noBetUi = !isBet
-    ? resolveNoBetReasonUi(prediction.no_bet_reason_code)
-    : null;
-  const hasReferenceAnalysis = !isBet && ticketsToShow.length > 0;
 
   return (
     <div className="space-y-4">
-      {!isBet && noBetUi && (
-        <div
-          className={cn(
-            "space-y-2 rounded-md border p-3",
-            noBetReasonUiToneClass(noBetUi.tone),
-          )}
-        >
-          <p className="text-sm font-semibold">{noBetUi.headline}</p>
-          <p className="text-xs leading-relaxed">{noBetUi.explanation}</p>
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="text-xs font-medium opacity-80">理由コード</span>
-            <ReasonLabelBadge
-              label=""
-              code={prediction.no_bet_reason_code}
-              variant="outline"
-            />
-          </div>
-          {prediction.no_bet_next_action && (
-            <p className="text-xs opacity-90">
-              次にできること: {prediction.no_bet_next_action}
-            </p>
-          )}
-          {hasReferenceAnalysis && (
-            <p className="text-xs font-medium opacity-90">
-              購入は見送りだが、下記に分析結果(印・参考候補)を表示する。
-            </p>
-          )}
-        </div>
-      )}
+      {!isBet && <NoBetReasonPanel prediction={prediction} />}
 
       {showDevDiagnostics && betTypeEntries.length > 0 && (
         <Accordion type="single" collapsible className="rounded-md border px-3">
