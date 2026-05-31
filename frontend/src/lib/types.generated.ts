@@ -1709,6 +1709,18 @@ export interface components {
        */
       bet_recommendation_stars: number;
       /**
+       * Prediction Confidence Score
+       * @description 分析信頼度(100点満点・整数)。ML 成功・pred_proba gap・特徴量欠損率から算出。購入推奨度 (bet_recommendation_*) とは独立。見送り時も 0 以外になりうる
+       * @default 0
+       */
+      prediction_confidence_score: number;
+      /**
+       * Prediction Confidence Stars
+       * @description prediction_confidence_score を20点幅で量子化した表示用(0〜5)
+       * @default 0
+       */
+      prediction_confidence_stars: number;
+      /**
        * Single Race Preset
        * @description 単体レース最適化実行時の UI プリセット。long_horizon または旧データ時は null
        */
@@ -2446,6 +2458,18 @@ export interface components {
        * @default 0
        */
       bet_recommendation_stars: number;
+      /**
+       * Prediction Confidence Score
+       * @description 分析信頼度(100点満点・整数)。ML 成功・pred_proba gap・特徴量欠損率から算出。購入推奨度 (bet_recommendation_*) とは独立。見送り時も 0 以外になりうる
+       * @default 0
+       */
+      prediction_confidence_score: number;
+      /**
+       * Prediction Confidence Stars
+       * @description prediction_confidence_score を20点幅で量子化した表示用(0〜5)
+       * @default 0
+       */
+      prediction_confidence_stars: number;
       /**
        * Single Race Preset
        * @description 単体レース最適化実行時の UI プリセット。long_horizon または未送信時は null

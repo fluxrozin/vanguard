@@ -10,6 +10,12 @@ import { Badge } from "@/components/ui/badge";
 import { PatInstructionPanel } from "@/components/pat-instruction-panel";
 import { V2PlayPurchaseActions } from "@/components/v2/v2-play-purchase-panel";
 import { ReasonLabelBadge } from "@/components/v2/reason-label-badge";
+import { BetStrengthStars } from "@/components/v2/bet-strength-stars";
+import { PredictionConfidenceStars } from "@/components/v2/prediction-confidence-stars";
+import {
+  noBetReasonUiToneClass,
+  resolveNoBetReasonUi,
+} from "@/constants/no-bet-reason-ui";
 import { resolveNoBetReasonLabel } from "@/constants/no-bet-labels";
 import { getBetTypeLabel } from "@/lib/bet-types";
 import {
@@ -18,6 +24,7 @@ import {
   type NoBetStatus,
 } from "@/lib/format-utils";
 import { V2PredictionEvaluationPanel } from "@/components/v2/v2-prediction-evaluation-panel";
+import { cn } from "@/lib/utils";
 import type {
   LatestPredictionResponse,
   PredictionEvaluationResponse,
@@ -56,22 +63,50 @@ export function V2PredictionResult({
   const ticketsToShow = isBet
     ? prediction.tickets
     : (prediction.reference_tickets ?? []);
+  const noBetUi = !isBet
+    ? resolveNoBetReasonUi(prediction.no_bet_reason_code)
+    : null;
+  const hasReferenceAnalysis = !isBet && ticketsToShow.length > 0;
 
   return (
     <div className="space-y-4">
-      {!isBet && (
-        <div className="space-y-2">
-          <p className="text-muted-foreground text-xs font-medium">
-            見送り理由
-          </p>
-          <ReasonLabelBadge
-            label=""
-            code={prediction.no_bet_reason_code}
-            variant="outline"
-          />
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <PredictionConfidenceStars
+          score={prediction.prediction_confidence_score}
+          stars={prediction.prediction_confidence_stars}
+        />
+        <BetStrengthStars
+          score={prediction.bet_recommendation_score}
+          stars={prediction.bet_recommendation_stars}
+          decision={prediction.decision}
+        />
+      </div>
+
+      {!isBet && noBetUi && (
+        <div
+          className={cn(
+            "space-y-2 rounded-md border p-3",
+            noBetReasonUiToneClass(noBetUi.tone),
+          )}
+        >
+          <p className="text-sm font-semibold">{noBetUi.headline}</p>
+          <p className="text-xs leading-relaxed">{noBetUi.explanation}</p>
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <span className="text-xs font-medium opacity-80">理由コード</span>
+            <ReasonLabelBadge
+              label=""
+              code={prediction.no_bet_reason_code}
+              variant="outline"
+            />
+          </div>
           {prediction.no_bet_next_action && (
-            <p className="text-muted-foreground text-xs">
+            <p className="text-xs opacity-90">
               次にできること: {prediction.no_bet_next_action}
+            </p>
+          )}
+          {hasReferenceAnalysis && (
+            <p className="text-xs font-medium opacity-90">
+              購入は見送りだが、下記に分析結果(印・参考候補)を表示する。
             </p>
           )}
         </div>

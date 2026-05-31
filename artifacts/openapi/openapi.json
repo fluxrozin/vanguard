@@ -4013,6 +4013,22 @@
             "description": "bet_recommendation_score を20点幅で量子化した表示用の強さ(1〜5)。見送り等は0。API ではスコアと整合するようサーバーが設定する",
             "default": 0
           },
+          "prediction_confidence_score": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Prediction Confidence Score",
+            "description": "分析信頼度(100点満点・整数)。ML 成功・pred_proba gap・特徴量欠損率から算出。購入推奨度 (bet_recommendation_*) とは独立。見送り時も 0 以外になりうる",
+            "default": 0
+          },
+          "prediction_confidence_stars": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Prediction Confidence Stars",
+            "description": "prediction_confidence_score を20点幅で量子化した表示用(0〜5)",
+            "default": 0
+          },
           "single_race_preset": {
             "anyOf": [
               {
@@ -5662,6 +5678,22 @@
             "minimum": 0.0,
             "title": "Bet Recommendation Stars",
             "description": "bet_recommendation_score を20点幅で量子化した表示用の強さ(1〜5)。見送り等は0。API ではスコアと整合するようサーバーが設定する",
+            "default": 0
+          },
+          "prediction_confidence_score": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Prediction Confidence Score",
+            "description": "分析信頼度(100点満点・整数)。ML 成功・pred_proba gap・特徴量欠損率から算出。購入推奨度 (bet_recommendation_*) とは独立。見送り時も 0 以外になりうる",
+            "default": 0
+          },
+          "prediction_confidence_stars": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Prediction Confidence Stars",
+            "description": "prediction_confidence_score を20点幅で量子化した表示用(0〜5)",
             "default": 0
           },
           "single_race_preset": {

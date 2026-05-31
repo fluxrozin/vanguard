@@ -107,6 +107,10 @@ def test_live_portfolio_gate_returns_no_bet(mocker: MockerFixture) -> None:
     assert payload.no_bet_reason_code == "MIN_CONFIDENCE_GAP"
     assert payload.tickets == []
     assert payload.strategy_summary.strategy_name == "portfolio_opt_realtime"
+    assert payload.reference_tickets is not None
+    assert len(payload.reference_tickets) >= 1
+    assert payload.entry_marks is not None
+    assert payload.prediction_confidence_stars >= 1
 
 
 def test_portfolio_gates_skip_when_only_odds_implied_probs_available(mocker: MockerFixture) -> None:

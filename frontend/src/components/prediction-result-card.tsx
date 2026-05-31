@@ -1,6 +1,6 @@
-import { Star } from "lucide-react";
 import { PatInstructionPanel } from "@/components/pat-instruction-panel";
 import { Badge } from "@/components/ui/badge";
+import { BetStrengthStars } from "@/components/v2/bet-strength-stars";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { getStrategyNameLabel } from "@/constants/prediction-source-labels";
@@ -18,6 +18,11 @@ import {
   type NoBetStatus,
 } from "@/lib/format-utils";
 import { PredictionEvaluationPanel } from "@/components/prediction-evaluation-panel";
+import { PredictionConfidenceStars } from "@/components/v2/prediction-confidence-stars";
+import {
+  noBetReasonUiToneClass,
+  resolveNoBetReasonUi,
+} from "@/constants/no-bet-reason-ui";
 import type {
   LatestPredictionResponse,
   PredictionEvaluationResponse,
@@ -46,55 +51,6 @@ const OBJECTIVE_NAME_LABELS: Record<string, string> = {
   single_race_ev_max: "単体レース期待利益最大化",
 };
 
-function BetRecommendationStars({
-  score,
-  stars,
-  decision,
-}: {
-  score: number;
-  stars: number;
-  decision: LatestPredictionResponse["decision"];
-}) {
-  const filled =
-    decision === "BET" ? Math.max(0, Math.min(5, Math.round(stars))) : 0;
-  const displayScore =
-    decision === "BET" ? Math.max(0, Math.min(100, Math.round(score))) : 0;
-  const label =
-    decision === "BET"
-      ? `BET推奨総合 ${displayScore} 点満点中、星 ${filled} / 5（期待利益・MLまたはオッズ由来の勝率で着順シミュレーションした的中確率とばらつきから算出）`
-      : "BET推奨なし（見送り）";
-  return (
-    <div
-      className="flex flex-wrap items-center gap-2"
-      role="img"
-      aria-label={label}
-    >
-      <span className="text-muted-foreground text-xs font-medium whitespace-nowrap">
-        BET推奨度数
-      </span>
-      <div className="flex items-center gap-0.5">
-        {Array.from({ length: 5 }, (_, i) => (
-          <Star
-            key={i}
-            className={cn(
-              "h-4 w-4 shrink-0",
-              i < filled
-                ? "fill-amber-400 text-amber-500"
-                : "text-muted-foreground/35",
-            )}
-            aria-hidden
-          />
-        ))}
-      </div>
-      {decision === "BET" ? (
-        <span className="text-foreground text-sm font-bold tabular-nums">
-          ({displayScore}/100)
-        </span>
-      ) : null}
-    </div>
-  );
-}
-
 type PredictionTicketRow = LatestPredictionResponse["tickets"][number];
 
 /** 期待回収の超過分（円相当）= (期待値指数 - 1) × 推奨投資額（単体レース最適化の期待利益定義と同じ）。 */
@@ -122,12 +78,22 @@ function NoBetSection({
 }: {
   prediction: LatestPredictionResponse;
 }) {
+  const ui = resolveNoBetReasonUi(prediction.no_bet_reason_code);
   return (
-    <div className="space-y-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-amber-900">
+    <div
+      className={cn(
+        "space-y-3 rounded-md border p-3",
+        noBetReasonUiToneClass(ui.tone),
+      )}
+    >
       <div>
-        見送り理由: {prediction.no_bet_reason ?? "理由未設定"}
+        <p className="font-semibold">{ui.headline}</p>
+        <p className="mt-1 text-xs leading-relaxed">{ui.explanation}</p>
+        {prediction.no_bet_reason && (
+          <p className="mt-2 text-xs opacity-90">{prediction.no_bet_reason}</p>
+        )}
         {prediction.no_bet_reason_code && (
-          <span className="ml-2 text-xs opacity-80">
+          <span className="mt-1 block text-xs opacity-80">
             ({prediction.no_bet_reason_label ?? prediction.no_bet_reason_code})
           </span>
         )}
@@ -418,11 +384,17 @@ export function PredictionResultCard({
                 <Badge variant="destructive">発走超過</Badge>
               )}
           </CardTitle>
-          <BetRecommendationStars
-            score={prediction.bet_recommendation_score}
-            stars={prediction.bet_recommendation_stars}
-            decision={prediction.decision}
-          />
+          <div className="flex flex-col items-end gap-2">
+            <PredictionConfidenceStars
+              score={prediction.prediction_confidence_score}
+              stars={prediction.prediction_confidence_stars}
+            />
+            <BetStrengthStars
+              score={prediction.bet_recommendation_score}
+              stars={prediction.bet_recommendation_stars}
+              decision={prediction.decision}
+            />
+          </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">

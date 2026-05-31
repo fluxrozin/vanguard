@@ -60,18 +60,29 @@ ALL_BET_TYPES: tuple[BetType, ...] = (
 
 
 def _coerce_bet_recommendation_fields(data: dict[str, object]) -> dict[str, object]:
-    """旧 JSON に bet_recommendation_score が無い場合、星から近似スコアを補完する."""
-    if "bet_recommendation_score" in data:
-        return data
+    """旧 JSON に bet_recommendation_score / prediction_confidence が無い場合に補完する."""
     out = dict(data)
-    if out.get("decision") != "BET":
-        out["bet_recommendation_score"] = 0
-        return out
-    stars = out.get("bet_recommendation_stars")
-    if isinstance(stars, (int, float)) and 1 <= int(stars) <= 5:
-        out["bet_recommendation_score"] = int(stars) * 20
-    else:
-        out["bet_recommendation_score"] = 0
+    if "bet_recommendation_score" not in out:
+        if out.get("decision") != "BET":
+            out["bet_recommendation_score"] = 0
+        else:
+            stars = out.get("bet_recommendation_stars")
+            if isinstance(stars, (int, float)) and 1 <= int(stars) <= 5:
+                out["bet_recommendation_score"] = int(stars) * 20
+            else:
+                out["bet_recommendation_score"] = 0
+    if "prediction_confidence_score" not in out:
+        conf_stars = out.get("prediction_confidence_stars")
+        if isinstance(conf_stars, (int, float)) and 1 <= int(conf_stars) <= 5:
+            out["prediction_confidence_score"] = int(conf_stars) * 20
+        else:
+            out["prediction_confidence_score"] = 0
+    if "prediction_confidence_stars" not in out:
+        conf_score = out.get("prediction_confidence_score")
+        if isinstance(conf_score, (int, float)) and int(conf_score) > 0:
+            out["prediction_confidence_stars"] = min(5, max(1, (int(conf_score) + 19) // 20))
+        else:
+            out["prediction_confidence_stars"] = 0
     return out
 
 
@@ -497,6 +508,21 @@ class PredictionResultPayload(BaseModel):
             "見送り等は0。API ではスコアと整合するようサーバーが設定する"
         ),
     )
+    prediction_confidence_score: int = Field(
+        0,
+        ge=0,
+        le=100,
+        description=(
+            "分析信頼度(100点満点・整数)。ML 成功・pred_proba gap・特徴量欠損率から算出。"
+            "購入推奨度 (bet_recommendation_*) とは独立。見送り時も 0 以外になりうる"
+        ),
+    )
+    prediction_confidence_stars: int = Field(
+        0,
+        ge=0,
+        le=5,
+        description="prediction_confidence_score を20点幅で量子化した表示用(0〜5)",
+    )
     single_race_preset: SingleRacePresetKey | None = Field(
         default=None,
         description="単体レース最適化実行時の UI プリセット。long_horizon または未送信時は null",
@@ -689,6 +715,21 @@ class LatestPredictionResponse(BaseModel):
             "bet_recommendation_score を20点幅で量子化した表示用の強さ(1〜5)。"
             "見送り等は0。API ではスコアと整合するようサーバーが設定する"
         ),
+    )
+    prediction_confidence_score: int = Field(
+        0,
+        ge=0,
+        le=100,
+        description=(
+            "分析信頼度(100点満点・整数)。ML 成功・pred_proba gap・特徴量欠損率から算出。"
+            "購入推奨度 (bet_recommendation_*) とは独立。見送り時も 0 以外になりうる"
+        ),
+    )
+    prediction_confidence_stars: int = Field(
+        0,
+        ge=0,
+        le=5,
+        description="prediction_confidence_score を20点幅で量子化した表示用(0〜5)",
     )
     single_race_preset: SingleRacePresetKey | None = Field(
         default=None,

@@ -94,6 +94,7 @@ from vanguard.services.play_session_service import (
     require_play_session_for_user,
     write_play_prediction_snapshot,
 )
+from vanguard.services.prediction_confidence import compute_prediction_confidence
 from vanguard.services.prediction_race_inference import (
     apply_execution_for_user,
     ensure_race_inference_cache,
@@ -2253,6 +2254,8 @@ def _payload_to_latest_response(payload: PredictionResultPayload) -> LatestPredi
         strategy_summary=payload.strategy_summary,
         bet_recommendation_score=payload.bet_recommendation_score,
         bet_recommendation_stars=payload.bet_recommendation_stars,
+        prediction_confidence_score=payload.prediction_confidence_score,
+        prediction_confidence_stars=payload.prediction_confidence_stars,
         single_race_preset=payload.single_race_preset,
         single_race_applied_options=payload.single_race_applied_options,
         session_mode=payload.session_mode,
@@ -2328,6 +2331,216 @@ def _resolve_no_bet_strategy_name(*, source_path: Path | None, fallback_used: bo
     if fallback_used:
         return "portfolio_opt_fallback"
     return "portfolio_opt_pipeline"
+
+
+class _NoBetAnalysisBundle(NamedTuple):
+    executable_candidates: list[PredictionTicket]
+    reference_candidates: list[PredictionTicket]
+    entry_marks: dict[int, EntryMarkKind] | None
+    reference_tickets: list[PredictionTicket] | None
+    mark_basis: MarkBasis
+
+
+def _build_no_bet_analysis_from_candidates(
+    *,
+    candidate_tickets: list[PredictionTicket],
+    show_wide_enabled: bool,
+    ev_thresholds: dict[BetType, float],
+    budget_per_race: int,
+    race_id: str,
+    include_executable_in_reference: bool = False,
+) -> _NoBetAnalysisBundle:
+    """見送り時に参考候補・印を組み立てる."""
+    filtered = candidate_tickets if show_wide_enabled else [x for x in candidate_tickets if x.bet_type == "win"]
+    executable_candidates = [x for x in filtered if x.expected_return_index >= ev_thresholds[x.bet_type]]
+    reference_candidates = [x for x in filtered if x.expected_return_index < ev_thresholds[x.bet_type]]
+    if include_executable_in_reference and executable_candidates:
+        seen = {(t.horse_number, t.bet_type) for t in reference_candidates}
+        merged = list(reference_candidates)
+        for ticket in executable_candidates:
+            key = (ticket.horse_number, ticket.bet_type)
+            if key not in seen:
+                merged.append(ticket)
+                seen.add(key)
+        reference_candidates = sorted(
+            merged,
+            key=lambda x: (-x.expected_return_index, -x.confidence, x.horse_number),
+        )
+    elif not reference_candidates and filtered:
+        reference_candidates = sorted(
+            filtered,
+            key=lambda x: (-x.expected_return_index, -x.confidence, x.horse_number),
+        )
+    entry_marks = _build_entry_marks_from_candidates(
+        executable_candidates=executable_candidates,
+        reference_candidates=reference_candidates,
+    )
+    reference_tickets = _build_reference_tickets(
+        candidates=reference_candidates,
+        budget_per_race=budget_per_race,
+        race_id=race_id,
+    )
+    return _NoBetAnalysisBundle(
+        executable_candidates=executable_candidates,
+        reference_candidates=reference_candidates,
+        entry_marks=entry_marks,
+        reference_tickets=reference_tickets,
+        mark_basis="pre_budget_ev_win",
+    )
+
+
+def _no_bet_reason_maps_for_code(
+    reason_code: NoBetReasonCode,
+) -> tuple[
+    dict[BetType, NoBetReasonCode],
+    dict[BetType, str],
+    dict[BetType, str] | None,
+    dict[BetType, NoBetStatus],
+]:
+    code_by_bet_type = {bet_type: reason_code for bet_type in ALL_BET_TYPES}
+    return (
+        code_by_bet_type,
+        build_no_bet_reason_label_by_bet_type(code_by_bet_type),
+        build_no_bet_next_action_by_bet_type(code_by_bet_type),
+        build_no_bet_status_by_bet_type(code_by_bet_type),
+    )
+
+
+def _resolve_portfolio_gate_no_bet_detail(reason_code: NoBetReasonCode) -> str:
+    if reason_code == "MIN_CONFIDENCE_GAP":
+        return "1位と2位の勝率差が戦略閾値未満のため購入見送り(下記は分析参考)"
+    if reason_code == "FEATURE_MISSING_SKIP":
+        return "特徴量欠損率が戦略閾値を超過したため購入見送り(下記は分析参考)"
+    if reason_code == "EV_BELOW_THRESHOLD":
+        return "レース最大期待値が戦略閾値未満のため購入見送り(下記は分析参考)"
+    label = get_no_bet_reason_label(reason_code)
+    return f"{label}(下記は分析参考)" if label else "戦略ゲートにより購入見送り(下記は分析参考)"
+
+
+def _build_portfolio_gate_no_bet_payload(
+    *,
+    detail: RaceDetail,
+    data_version: str,
+    snapshot_at: str,
+    fallback_used: bool,
+    realtime_ml_diagnostics: RealtimeMlDiagnostics,
+    computed_minutes_before: int | None,
+    applied_minutes_before: int | None,
+    reason_code: NoBetReasonCode,
+    portfolio_gate_reasons: list[str],
+    candidate_tickets: list[PredictionTicket],
+    source_path: Path | None,
+    bet_rating_win_probs: dict[int, float] | None,
+    params: PortfolioParams,
+    strategy_mode: StrategyMode,
+    single_race_preset_for_response: SingleRacePresetKey | None,
+    single_race_applied_options: SingleRaceOptionPreset | None,
+    objective_name: str,
+    show_wide_enabled: bool,
+    grade_special_target: bool,
+    ev_thresholds: dict[BetType, float],
+    budget_per_race: int,
+    budget_per_day: int,
+    feature_missing_rate: float | None,
+    runtime_odds_factor: float,
+    runtime_slippage_rate: float | None,
+    runtime_minute_bucket: str,
+    runtime_correction_profile: dict[str, float] | None,
+) -> PredictionResultPayload:
+    """portfolio ゲート見送り — 参考候補・印・信頼度付き."""
+    analysis = _build_no_bet_analysis_from_candidates(
+        candidate_tickets=candidate_tickets,
+        show_wide_enabled=show_wide_enabled,
+        ev_thresholds=ev_thresholds,
+        budget_per_race=budget_per_race,
+        race_id=detail.race_id,
+        include_executable_in_reference=True,
+    )
+    gate_strategy_name = _resolve_no_bet_strategy_name(
+        source_path=source_path,
+        fallback_used=fallback_used,
+    )
+    reason_label = get_no_bet_reason_label(reason_code)
+    reason_maps = _no_bet_reason_maps_for_code(reason_code)
+    gate_win_probs = _resolve_portfolio_gate_win_probs(
+        detail=detail,
+        bet_rating_win_probs=bet_rating_win_probs,
+        source_path=source_path,
+    )
+    confidence = compute_prediction_confidence(
+        realtime_ml_diagnostics=realtime_ml_diagnostics,
+        win_probs_by_horse=gate_win_probs,
+        feature_missing_rate=feature_missing_rate,
+        params=params,
+        fallback_used=fallback_used,
+    )
+    win_probs, probability_source = _resolve_entry_metrics_win_probabilities(
+        detail,
+        bet_rating_win_probs=bet_rating_win_probs,
+        pipeline_used=source_path is not None,
+    )
+    entry_metrics_by_horse = _build_entry_metrics_by_horse(
+        detail=detail,
+        win_probabilities_by_horse=win_probs,
+        probability_source=probability_source,
+        params=params,
+        ev_threshold_win_eri=ev_thresholds["win"],
+        executable_candidates=analysis.executable_candidates,
+        reference_candidates=analysis.reference_candidates,
+        runtime_odds_factor=runtime_odds_factor,
+        runtime_slippage_rate=runtime_slippage_rate,
+        runtime_minute_bucket=runtime_minute_bucket,
+        runtime_correction_profile=runtime_correction_profile,
+    )
+    summary = PredictionStrategySummary(
+        strategy_name=gate_strategy_name,
+        strategy_mode=strategy_mode,
+        objective_name=objective_name,
+        objective_score=0.0,
+        n_tickets=0,
+        total_recommended_bet=0,
+        budget_per_race=budget_per_race,
+        budget_per_day=budget_per_day,
+        caution_message="本結果は参考情報であり、最終判断は利用者が行うこと",
+        source_path=str(source_path) if source_path is not None else None,
+        grade_special_target=grade_special_target,
+        grade_special_applied=False,
+        grade_special_reason=None,
+    )
+    return PredictionResultPayload(
+        race_id=detail.race_id,
+        prediction_version=f"pred_{uuid.uuid4().hex[:8]}",
+        generated_at=_now_iso(),
+        data_version=data_version,
+        snapshot_at=snapshot_at,
+        fallback_used=fallback_used,
+        realtime_ml_diagnostics=realtime_ml_diagnostics,
+        computed_minutes_before=computed_minutes_before,
+        applied_minutes_before=applied_minutes_before,
+        decision="NO_BET",
+        no_bet_reason_code=reason_code,
+        no_bet_reason_label=reason_label,
+        no_bet_next_action=get_no_bet_next_action(reason_code),
+        no_bet_reason_code_by_bet_type=reason_maps[0],
+        no_bet_reason_label_by_bet_type=reason_maps[1],
+        no_bet_next_action_by_bet_type=reason_maps[2],
+        no_bet_status_by_bet_type=reason_maps[3],
+        no_bet_reason=_resolve_portfolio_gate_no_bet_detail(reason_code)
+        if len(portfolio_gate_reasons) == 1
+        else f"{_resolve_portfolio_gate_no_bet_detail(reason_code)} ({','.join(portfolio_gate_reasons)})",
+        tickets=[],
+        reference_tickets=analysis.reference_tickets,
+        strategy_summary=summary,
+        bet_recommendation_score=0,
+        bet_recommendation_stars=0,
+        prediction_confidence_score=confidence.score,
+        prediction_confidence_stars=confidence.stars,
+        single_race_preset=single_race_preset_for_response,
+        single_race_applied_options=single_race_applied_options,
+        entry_marks=analysis.entry_marks,
+        mark_basis=analysis.mark_basis,
+        entry_metrics_by_horse=entry_metrics_by_horse,
+    )
 
 
 def _resolve_entry_metrics_win_probabilities(
@@ -3129,18 +3342,13 @@ def _build_prediction_payload_from_resolved_candidates(
     )
     if portfolio_gate_reasons:
         reason_code = resolve_no_bet_reason_code(gate_reasons=tuple(portfolio_gate_reasons))
-        gate_strategy_name = _resolve_no_bet_strategy_name(
-            source_path=source_path,
-            fallback_used=fallback_used,
-        )
         logger.info(
             "live portfolio NO_BET ゲートにより見送り",
             race_id=detail.race_id,
             gate_reasons=portfolio_gate_reasons,
             reason_code=reason_code,
-            strategy_name=gate_strategy_name,
         )
-        return _build_no_bet_payload(
+        return _build_portfolio_gate_no_bet_payload(
             detail=detail,
             data_version=data_version,
             snapshot_at=snapshot_at,
@@ -3149,14 +3357,25 @@ def _build_prediction_payload_from_resolved_candidates(
             computed_minutes_before=computed_minutes_before,
             applied_minutes_before=applied_minutes_before,
             reason_code=reason_code,
-            reason=get_no_bet_reason_label(reason_code) or ",".join(portfolio_gate_reasons),
+            portfolio_gate_reasons=portfolio_gate_reasons,
+            candidate_tickets=candidate_tickets,
+            source_path=source_path,
+            bet_rating_win_probs=bet_rating_win_probs,
+            params=params,
+            strategy_mode=strategy_mode,
+            single_race_preset_for_response=single_race_preset_for_response,
+            single_race_applied_options=single_race_applied_options,
+            objective_name=objective_name,
+            show_wide_enabled=show_wide_enabled,
+            grade_special_target=grade_special_target,
+            ev_thresholds=ev_thresholds,
             budget_per_race=budget_per_race,
             budget_per_day=budget_per_day,
-            strategy_mode=strategy_mode,
-            single_race_preset=single_race_preset_for_response,
-            single_race_applied_options=single_race_applied_options,
-            strategy_name=gate_strategy_name,
-            source_path=source_path,
+            feature_missing_rate=resolved_feature_rate,
+            runtime_odds_factor=runtime_odds_factor,
+            runtime_slippage_rate=runtime_slippage_rate,
+            runtime_minute_bucket=runtime_minute_bucket,
+            runtime_correction_profile=runtime_correction_profile,
         )
 
     if not show_wide_enabled:
@@ -3325,6 +3544,22 @@ def _build_prediction_payload_from_resolved_candidates(
         runtime_minute_bucket=runtime_minute_bucket,
         runtime_correction_profile=runtime_correction_profile,
     )
+    resolved_feature_rate = _resolve_portfolio_gate_feature_missing_rate(
+        race_id=detail.race_id,
+        feature_missing_rate=feature_missing_rate,
+        realtime_ml_diagnostics=realtime_ml_diagnostics,
+    )
+    confidence = compute_prediction_confidence(
+        realtime_ml_diagnostics=realtime_ml_diagnostics,
+        win_probs_by_horse=_resolve_portfolio_gate_win_probs(
+            detail=detail,
+            bet_rating_win_probs=bet_rating_win_probs,
+            source_path=source_path,
+        ),
+        feature_missing_rate=resolved_feature_rate,
+        params=params,
+        fallback_used=fallback_used,
+    )
     return PredictionResultPayload(
         race_id=detail.race_id,
         prediction_version=f"pred_{uuid.uuid4().hex[:8]}",
@@ -3349,6 +3584,8 @@ def _build_prediction_payload_from_resolved_candidates(
         strategy_summary=summary,
         bet_recommendation_score=bet_rating.score,
         bet_recommendation_stars=bet_rating.stars,
+        prediction_confidence_score=confidence.score,
+        prediction_confidence_stars=confidence.stars,
         single_race_preset=single_race_preset_for_response,
         single_race_applied_options=single_race_applied_options,
         entry_marks=entry_marks,
@@ -3620,6 +3857,13 @@ def _build_prediction_payload_odds_approximation_fallback(
         runtime_minute_bucket=runtime_minute_bucket,
         runtime_correction_profile=runtime_correction_profile,
     )
+    confidence = compute_prediction_confidence(
+        realtime_ml_diagnostics=realtime_ml_diagnostics,
+        win_probs_by_horse=win_probs,
+        feature_missing_rate=None,
+        params=params,
+        fallback_used=fallback_used,
+    )
     return PredictionResultPayload(
         race_id=detail.race_id,
         prediction_version=f"pred_{uuid.uuid4().hex[:8]}",
@@ -3644,6 +3888,8 @@ def _build_prediction_payload_odds_approximation_fallback(
         strategy_summary=summary,
         bet_recommendation_score=bet_rating.score,
         bet_recommendation_stars=bet_rating.stars,
+        prediction_confidence_score=confidence.score,
+        prediction_confidence_stars=confidence.stars,
         single_race_preset=single_race_preset_for_response,
         single_race_applied_options=single_race_applied_options,
         entry_marks=entry_marks,
@@ -4397,6 +4643,8 @@ def _build_no_bet_payload(
         strategy_summary=summary,
         bet_recommendation_score=0,
         bet_recommendation_stars=0,
+        prediction_confidence_score=0,
+        prediction_confidence_stars=0,
         single_race_preset=single_race_preset,
         single_race_applied_options=single_race_applied_options,
     )
