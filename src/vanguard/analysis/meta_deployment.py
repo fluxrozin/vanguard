@@ -47,14 +47,14 @@ def persist_meta_deployment_artifacts(
     target_dir.mkdir(parents=True, exist_ok=True)
 
     from vanguard.analysis.meta_model_runner import (
-        MetaModelConfig,
         _apply_feature_control,
         _attach_comment_embeddings,
         _build_feature_columns,
     )
 
-    if not isinstance(cfg, MetaModelConfig):
-        logger.warning("Meta デプロイ成果物をスキップ: 設定型が MetaModelConfig でない")
+    # 循環 import 経路では isinstance(MetaModelConfig) が偽になり得るため属性で判定する。
+    if not (hasattr(cfg, "data") and hasattr(cfg, "strategy") and hasattr(cfg, "model")):
+        logger.warning("Meta デプロイ成果物をスキップ: メタ学習設定オブジェクトでない")
         return None
 
     df = _attach_comment_embeddings(scoped_df.copy(), emb_cfg=cfg.text_embedding)

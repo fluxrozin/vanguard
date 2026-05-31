@@ -1,0 +1,596 @@
+{
+  "week_labels": [
+    "2026w19",
+    "2026w20",
+    "2026w21"
+  ],
+  "profile": "configs/runtime_correction/baseline.toml",
+  "fixed_bet_amount": 100,
+  "aggregation": "metrics_by_applied_minute",
+  "by_week": [
+    {
+      "week_label": "2026w19",
+      "profile_name": "baseline",
+      "trigger_mode": "race_top1",
+      "threshold": -0.6913088396024815,
+      "population_rows": 995,
+      "population_by_applied_minute": {
+        "28": 176,
+        "29": 116,
+        "30": 225,
+        "31": 292,
+        "32": 175,
+        "33": 11
+      },
+      "selected_bets": 59,
+      "metrics": {
+        "n_bets": 59,
+        "n_hits": 17,
+        "hit_rate": 0.288135593220339,
+        "total_bet": 5900,
+        "total_return": 4656,
+        "total_profit": -1244,
+        "roi_runtime": 0.7891525423728813,
+        "mean_runtime_odds_factor": 1.0,
+        "mean_runtime_slippage_scale": 1.0,
+        "late_ratio": 0.0,
+        "mean_expected_minus_realized_profit_jpy": -16.876983663259
+      },
+      "metrics_by_applied_minute": {
+        "28": {
+          "n_bets": 13,
+          "n_hits": 4,
+          "hit_rate": 0.3076923076923077,
+          "total_bet": 1300,
+          "total_return": 1154,
+          "total_profit": -146,
+          "roi_runtime": 0.8876923076923077,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": -16.734396334088323
+        },
+        "29": {
+          "n_bets": 3,
+          "n_hits": 0,
+          "hit_rate": 0.0,
+          "total_bet": 300,
+          "total_return": 0,
+          "total_profit": -300,
+          "roi_runtime": 0.0,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": 58.87786720066936
+        },
+        "30": {
+          "n_bets": 14,
+          "n_hits": 2,
+          "hit_rate": 0.14285714285714285,
+          "total_bet": 1400,
+          "total_return": 494,
+          "total_profit": -906,
+          "roi_runtime": 0.35285714285714287,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": 16.701955760290293
+        },
+        "31": {
+          "n_bets": 17,
+          "n_hits": 7,
+          "hit_rate": 0.4117647058823529,
+          "total_bet": 1700,
+          "total_return": 1474,
+          "total_profit": -226,
+          "roi_runtime": 0.8670588235294118,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": -30.478955978319078
+        },
+        "32": {
+          "n_bets": 11,
+          "n_hits": 4,
+          "hit_rate": 0.36363636363636365,
+          "total_bet": 1100,
+          "total_return": 1532,
+          "total_profit": 432,
+          "roi_runtime": 1.3927272727272728,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": -64.63114969782052
+        },
+        "33": {
+          "n_bets": 1,
+          "n_hits": 0,
+          "hit_rate": 0.0,
+          "total_bet": 100,
+          "total_return": 0,
+          "total_profit": -100,
+          "roi_runtime": 0.0,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": 40.42903227224546
+        }
+      },
+      "metrics_by_runtime_bucket": {
+        "t30": {
+          "n_bets": 59,
+          "n_hits": 17,
+          "hit_rate": 0.288135593220339,
+          "total_bet": 5900,
+          "total_return": 4656,
+          "total_profit": -1244,
+          "roi_runtime": 0.7891525423728813,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": -16.876983663259
+        }
+      },
+      "metrics_by_applied_minutes_stratum": {
+        "16_30": {
+          "n_bets": 30,
+          "n_hits": 6,
+          "hit_rate": 0.2,
+          "total_bet": 3000,
+          "total_return": 1649,
+          "total_profit": -1351,
+          "roi_runtime": 0.5496666666666666,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": 6.430460996764137
+        },
+        "31_45": {
+          "n_bets": 29,
+          "n_hits": 11,
+          "hit_rate": 0.3793103448275862,
+          "total_bet": 2900,
+          "total_return": 3007,
+          "total_profit": 107,
+          "roi_runtime": 1.036896551724138,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": -40.988133311558784
+        }
+      }
+    },
+    {
+      "week_label": "2026w20",
+      "profile_name": "baseline",
+      "trigger_mode": "race_top1",
+      "threshold": -0.6913088396024815,
+      "population_rows": 977,
+      "population_by_applied_minute": {
+        "28": 137,
+        "29": 229,
+        "30": 193,
+        "31": 228,
+        "32": 157,
+        "33": 33
+      },
+      "selected_bets": 61,
+      "metrics": {
+        "n_bets": 61,
+        "n_hits": 20,
+        "hit_rate": 0.32786885245901637,
+        "total_bet": 6100,
+        "total_return": 4927,
+        "total_profit": -1173,
+        "roi_runtime": 0.8077049180327869,
+        "mean_runtime_odds_factor": 1.0,
+        "mean_runtime_slippage_scale": 1.0,
+        "late_ratio": 0.0,
+        "mean_expected_minus_realized_profit_jpy": -22.834995217387014
+      },
+      "metrics_by_applied_minute": {
+        "28": {
+          "n_bets": 9,
+          "n_hits": 2,
+          "hit_rate": 0.2222222222222222,
+          "total_bet": 900,
+          "total_return": 417,
+          "total_profit": -483,
+          "roi_runtime": 0.4633333333333333,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": 5.862373158450987
+        },
+        "29": {
+          "n_bets": 12,
+          "n_hits": 7,
+          "hit_rate": 0.5833333333333334,
+          "total_bet": 1200,
+          "total_return": 1852,
+          "total_profit": 652,
+          "roi_runtime": 1.5433333333333332,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": -88.1673080048985
+        },
+        "30": {
+          "n_bets": 11,
+          "n_hits": 1,
+          "hit_rate": 0.09090909090909091,
+          "total_bet": 1100,
+          "total_return": 155,
+          "total_profit": -945,
+          "roi_runtime": 0.1409090909090909,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": 37.102838872952134
+        },
+        "31": {
+          "n_bets": 17,
+          "n_hits": 5,
+          "hit_rate": 0.29411764705882354,
+          "total_bet": 1700,
+          "total_return": 1377,
+          "total_profit": -323,
+          "roi_runtime": 0.81,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": -20.21653878074398
+        },
+        "32": {
+          "n_bets": 10,
+          "n_hits": 5,
+          "hit_rate": 0.5,
+          "total_bet": 1000,
+          "total_return": 1125,
+          "total_profit": 125,
+          "roi_runtime": 1.125,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": -57.11362441020442
+        },
+        "33": {
+          "n_bets": 2,
+          "n_hits": 0,
+          "hit_rate": 0.0,
+          "total_bet": 200,
+          "total_return": 0,
+          "total_profit": -200,
+          "roi_runtime": 0.0,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": 59.49890257216682
+        }
+      },
+      "metrics_by_runtime_bucket": {
+        "t30": {
+          "n_bets": 61,
+          "n_hits": 20,
+          "hit_rate": 0.32786885245901637,
+          "total_bet": 6100,
+          "total_return": 4927,
+          "total_profit": -1173,
+          "roi_runtime": 0.8077049180327869,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": -22.834995217387014
+        }
+      },
+      "metrics_by_applied_minutes_stratum": {
+        "16_30": {
+          "n_bets": 32,
+          "n_hits": 10,
+          "hit_rate": 0.3125,
+          "total_bet": 3200,
+          "total_return": 2425,
+          "total_profit": -775,
+          "roi_runtime": 0.7578125,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": -18.6598471884453
+        },
+        "31_45": {
+          "n_bets": 29,
+          "n_hits": 10,
+          "hit_rate": 0.3448275862068966,
+          "total_bet": 2900,
+          "total_return": 2502,
+          "total_profit": -398,
+          "roi_runtime": 0.8627586206896551,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": -27.442055111391667
+        }
+      }
+    },
+    {
+      "week_label": "2026w21",
+      "profile_name": "baseline",
+      "trigger_mode": "race_top1",
+      "threshold": -0.6913088396024815,
+      "population_rows": 1071,
+      "population_by_applied_minute": {
+        "27": 14,
+        "28": 186,
+        "29": 169,
+        "30": 188,
+        "31": 398,
+        "32": 100,
+        "33": 16
+      },
+      "selected_bets": 52,
+      "metrics": {
+        "n_bets": 52,
+        "n_hits": 17,
+        "hit_rate": 0.3269230769230769,
+        "total_bet": 5200,
+        "total_return": 3986,
+        "total_profit": -1214,
+        "roi_runtime": 0.7665384615384615,
+        "mean_runtime_odds_factor": 1.0,
+        "mean_runtime_slippage_scale": 1.0,
+        "late_ratio": 0.0,
+        "mean_expected_minus_realized_profit_jpy": -20.931772369038733
+      },
+      "metrics_by_applied_minute": {
+        "27": {
+          "n_bets": 1,
+          "n_hits": 0,
+          "hit_rate": 0.0,
+          "total_bet": 100,
+          "total_return": 0,
+          "total_profit": -100,
+          "roi_runtime": 0.0,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": 45.71939360992252
+        },
+        "28": {
+          "n_bets": 8,
+          "n_hits": 4,
+          "hit_rate": 0.5,
+          "total_bet": 800,
+          "total_return": 970,
+          "total_profit": 170,
+          "roi_runtime": 1.2125,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": -78.15988231833741
+        },
+        "29": {
+          "n_bets": 7,
+          "n_hits": 3,
+          "hit_rate": 0.42857142857142855,
+          "total_bet": 700,
+          "total_return": 669,
+          "total_profit": -31,
+          "roi_runtime": 0.9557142857142857,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": -25.70013828972157
+        },
+        "30": {
+          "n_bets": 6,
+          "n_hits": 1,
+          "hit_rate": 0.16666666666666666,
+          "total_bet": 600,
+          "total_return": 291,
+          "total_profit": -309,
+          "roi_runtime": 0.485,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": 5.742600310118882
+        },
+        "31": {
+          "n_bets": 23,
+          "n_hits": 6,
+          "hit_rate": 0.2608695652173913,
+          "total_bet": 2300,
+          "total_return": 1270,
+          "total_profit": -1030,
+          "roi_runtime": 0.5521739130434783,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": 2.273272044427682
+        },
+        "32": {
+          "n_bets": 6,
+          "n_hits": 2,
+          "hit_rate": 0.3333333333333333,
+          "total_bet": 600,
+          "total_return": 417,
+          "total_profit": -183,
+          "roi_runtime": 0.695,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": -27.511809971441277
+        },
+        "33": {
+          "n_bets": 1,
+          "n_hits": 1,
+          "hit_rate": 1.0,
+          "total_bet": 100,
+          "total_return": 368,
+          "total_profit": 268,
+          "roi_runtime": 3.68,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": -250.66152927908894
+        }
+      },
+      "metrics_by_runtime_bucket": {
+        "t30": {
+          "n_bets": 52,
+          "n_hits": 17,
+          "hit_rate": 0.3269230769230769,
+          "total_bet": 5200,
+          "total_return": 3986,
+          "total_profit": -1214,
+          "roi_runtime": 0.7665384615384615,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": -20.931772369038733
+        }
+      },
+      "metrics_by_applied_minutes_stratum": {
+        "16_30": {
+          "n_bets": 22,
+          "n_hits": 8,
+          "hit_rate": 0.36363636363636365,
+          "total_bet": 2200,
+          "total_return": 1930,
+          "total_profit": -270,
+          "roi_runtime": 0.8772727272727273,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": -32.954774141096124
+        },
+        "31_45": {
+          "n_bets": 30,
+          "n_hits": 9,
+          "hit_rate": 0.3,
+          "total_bet": 3000,
+          "total_return": 2056,
+          "total_profit": -944,
+          "roi_runtime": 0.6853333333333333,
+          "mean_runtime_odds_factor": 1.0,
+          "mean_runtime_slippage_scale": 1.0,
+          "late_ratio": 0.0,
+          "mean_expected_minus_realized_profit_jpy": -12.114904402863333
+        }
+      }
+    }
+  ],
+  "pooled": {
+    "selected_bets": 172,
+    "metrics": {
+      "n_bets": 172,
+      "n_hits": 54,
+      "hit_rate": 0.313953488372093,
+      "total_bet": 17200,
+      "total_return": 13570,
+      "total_profit": -3630,
+      "roi_runtime": 0.788953488372093,
+      "mean_runtime_odds_factor": 1.0,
+      "mean_runtime_slippage_scale": 1.0,
+      "late_ratio": 0.0,
+      "mean_expected_minus_realized_profit_jpy": -20.215865741761068
+    },
+    "metrics_by_applied_minute": {
+      "27": {
+        "n_bets": 1,
+        "n_hits": 0,
+        "hit_rate": 0.0,
+        "total_bet": 100,
+        "total_return": 0,
+        "total_profit": -100,
+        "roi_runtime": 0.0,
+        "mean_runtime_odds_factor": 1.0,
+        "mean_runtime_slippage_scale": 1.0,
+        "late_ratio": 0.0,
+        "mean_expected_minus_realized_profit_jpy": 45.71939360992252
+      },
+      "28": {
+        "n_bets": 30,
+        "n_hits": 10,
+        "hit_rate": 0.3333333333333333,
+        "total_bet": 3000,
+        "total_return": 2541,
+        "total_profit": -459,
+        "roi_runtime": 0.847,
+        "mean_runtime_odds_factor": 1.0,
+        "mean_runtime_slippage_scale": 1.0,
+        "late_ratio": 0.0,
+        "mean_expected_minus_realized_profit_jpy": -26.335495082126293
+      },
+      "29": {
+        "n_bets": 22,
+        "n_hits": 10,
+        "hit_rate": 0.45454545454545453,
+        "total_bet": 2200,
+        "total_return": 2522,
+        "total_profit": 322,
+        "roi_runtime": 1.1463636363636365,
+        "mean_runtime_odds_factor": 1.0,
+        "mean_runtime_slippage_scale": 1.0,
+        "late_ratio": 0.0,
+        "mean_expected_minus_realized_profit_jpy": -48.23977556749204
+      },
+      "30": {
+        "n_bets": 31,
+        "n_hits": 4,
+        "hit_rate": 0.12903225806451613,
+        "total_bet": 3100,
+        "total_return": 940,
+        "total_profit": -2160,
+        "roi_runtime": 0.3032258064516129,
+        "mean_runtime_odds_factor": 1.0,
+        "mean_runtime_slippage_scale": 1.0,
+        "late_ratio": 0.0,
+        "mean_expected_minus_realized_profit_jpy": 21.819813229266153
+      },
+      "31": {
+        "n_bets": 57,
+        "n_hits": 18,
+        "hit_rate": 0.3157894736842105,
+        "total_bet": 5700,
+        "total_return": 4122,
+        "total_profit": -1578,
+        "roi_runtime": 0.7231578947368421,
+        "mean_runtime_odds_factor": 1.0,
+        "mean_runtime_slippage_scale": 1.0,
+        "late_ratio": 0.0,
+        "mean_expected_minus_realized_profit_jpy": -14.202423752319918
+      },
+      "32": {
+        "n_bets": 27,
+        "n_hits": 11,
+        "hit_rate": 0.4074074074074074,
+        "total_bet": 2700,
+        "total_return": 3074,
+        "total_profit": 374,
+        "roi_runtime": 1.1385185185185185,
+        "mean_runtime_odds_factor": 1.0,
+        "mean_runtime_slippage_scale": 1.0,
+        "late_ratio": 0.0,
+        "mean_expected_minus_realized_profit_jpy": -53.598138911359904
+      },
+      "33": {
+        "n_bets": 4,
+        "n_hits": 1,
+        "hit_rate": 0.25,
+        "total_bet": 400,
+        "total_return": 368,
+        "total_profit": -32,
+        "roi_runtime": 0.92,
+        "mean_runtime_odds_factor": 1.0,
+        "mean_runtime_slippage_scale": 1.0,
+        "late_ratio": 0.0,
+        "mean_expected_minus_realized_profit_jpy": -22.80867296562746
+      }
+    },
+    "selected_bets_by_week": {
+      "2026w19": 59,
+      "2026w20": 61,
+      "2026w21": 52
+    }
+  }
+}

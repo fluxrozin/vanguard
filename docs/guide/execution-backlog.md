@@ -22,8 +22,8 @@
 | ID     | 段階         | 内容                                                                                       | 完了条件（要約）                                                                           |
 | ------ | ------------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
 | OTP-C  | **C**        | 観測契約統一 — `OddsObservation` 配線（`prediction_service` → Meta live / ポートフォリオ） | **完了**（2026-05-31）                                                                     |
-| OTP-D2 | **D 段階 2** | τ 特徴 — `append_meta_minutes_before_features`・メタ CSV・Meta live・replay ストラット     | **実装済**（2026-05-31）。ゲート: `runtime-profile-replay` で τ 別 KPI を確認後、段階 3 へ |
-| OTP-D3 | **D 段階 3** | Meta / Decision 再学習・本番主系化                                                         | shadow + 週次ゲート（未着手）                                                              |
+| OTP-D2 | **D 段階 2** | τ 特徴 — `append_meta_minutes_before_features`・メタ CSV・Meta live・replay ストラット     | **完了**（2026-05-31）。ゲート: replay・分単位集計で許容範囲と判定                          |
+| OTP-D3 | **D 段階 3** | Meta / Decision 再学習・本番主系化                                                         | **実施済（2026-06-01・開発ホスト）** — 証跡 [`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md)。§7.1 既知の残差 R-τ-1〜5 記録。別ホスト `artifacts/models` 同期は運用側 |
 
 運用の二系統（週次 t6 vs 本番 τ）は [`operations-guide.md`](operations-guide.md) §5.0.0.4。API 契約は [`api-and-data-contract.md`](../spec/api-and-data-contract.md) §4.7.2。
 

@@ -358,8 +358,8 @@
 | **0**   | —     | 合議（§2.1）                                                                          | 本書 §2.1                                                                                                   | **完了**（2026-05-31）                                                           |
 | **1**   | **C** | `OddsObservation` 契約。`_apply_runtime_snapshot_odds` の戻りを全消費経路で共有       | **実装済（2026-05-31）** — モデル型・キャッシュ・Meta/候補配線・再水和時候補再生成                          | §2.1 の定義 1–2 を満たす（同一 run で表示＝EV）                                  |
 | **1.5** | —     | 週次との並走定義の文書化（本番 τ vs 学習 t6）                                         | `operations-guide` または本書 §7.1 追記                                                                     | P0 停止なしで本番 C をリリース可能                                               |
-| **2**   | **D** | `minutes_before_snapshot` / 実行 `applied` を Meta live・ポートフォリオ特徴に正式投入 | **実装済（2026-05-31）** — `META_TAU_FEATURE_COLUMNS`・`build_meta_dataset`・Meta live・replay τ ストラット | τ ストラットで `runtime-profile-replay` が許容範囲（**再学習前は shadow 検証**） |
-| **3**   | **D** | Meta / Decision 再学習（本番主系化）                                                  | 新 feature_set・メタ Run・週次再評価計画                                                                    | 合議で定めた週次 `continue` ゲート（時期は別途）                                 |
+| **2**   | **D** | `minutes_before_snapshot` / 実行 `applied` を Meta live・ポートフォリオ特徴に正式投入 | **完了（2026-05-31）** — replay・分単位集計でゲート通過                                                      | τ ストラットで `runtime-profile-replay` が許容範囲                               |
+| **3**   | **D** | Meta / Decision 再学習（本番主系化）                                                  | **実施済（2026-06-01）** — Run `.../20260601-015515/`・`artifacts/models/meta_*`（開発ホスト）・証跡 `docs/analysis/evidence/otp_d3_tau_phase_d_20260601.md` | §7.1 既知の残差を週次メモに記録。別ホスト同期・週次 `continue` は従来ゲート       |
 | **4**   | **E** | 軌道特徴（研究・任意）                                                                | 証跡 `docs/analysis/evidence/`                                                                              | Stage1 ablation・採用は別 ADR                                                    |
 
 **スコープ外（合議で見送り）**
@@ -396,3 +396,4 @@
 | 2026-05-31 | §2.4 実務的メリット・デメリット・合議チェックリストを追加                                                  |
 | 2026-05-31 | §2.1 合議決定（C→D 採用・B/F 不採用）、§7 ロードマップ確定、§7.1 追加                                      |
 | 2026-05-31 | 関連文書へ追記（`api-and-data-contract` §4.7.2、`operations-guide` §5.0.0.4、`execution-backlog` OTP-C/D） |
+| 2026-06-01 | 段階 3 実施（τ 入りメタ再学習・`artifacts/models` 更新）。既知の残差は `otp_d3_tau_phase_d_20260601.md`      |

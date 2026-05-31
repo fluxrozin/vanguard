@@ -295,6 +295,16 @@
 | no-bet 監視  | `race_decision` は **BET=72**・**NO_BET=0**。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | 本番反映     | 本実行は **ローカル / 開発ホスト**で `artifacts/models` を c02 Run で更新済み。**別ホスト本番**では `operations-guide.md` **§5.1.3** に従い `stage1_*` 同期と API 再起動を**別途確認**すること。                                                                                                                                                                                                                                                                                                                                                   |
 
+### 6.24 OTP-D3: τ 入り Meta 本番主系化（2026-06-01）
+
+| 項目 | 内容 |
+| --- | --- |
+| ゲート | `runtime-profile-replay`（w19–w21）・分単位集計 — 許容範囲と判定（証跡 [`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md)） |
+| メタ CSV | 正本 `..._meta_dataset.csv` を τ 列付き版に更新（135570 行・バックアップ `..._pre_otp_d3_20260531.bak.csv`） |
+| メタ Run | `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260601-015515/`（`n_features=65`） |
+| 本番バンドル | `artifacts/models/meta_model.joblib` 等（開発ホスト）。**別ホスト本番**は `operations-guide.md` §5.1.3 |
+| §7.1 既知の残差 | R-τ-1〜5 を週次メモに記録（週次 t6 vs 本番 τ・t60 未観測・オフライン τ 定数・replay emr 差・P0 継続 t6） |
+
 ### 6.22 P13 思想整合 UI のダッシュボード統合（2026-05-28）
 
 | 項目     | 内容                                                                                                                                                                                                 |
