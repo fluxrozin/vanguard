@@ -17,14 +17,14 @@
 
 | 段 | 成果物 |
 | --- | --- |
-| R2 | `artifacts/meta_dataset/p44_c02_adoption/..._meta_dataset.csv`（τ 列 5 本・135570 行）。バックアップ: `..._pre_otp_d3_20260531.bak.csv` |
+| R2 | `artifacts/meta_dataset/p44_c02_adoption/..._meta_dataset.csv`（τ 列 5 本・135570 行・正本のみ。再生成は `build_meta_dataset`） |
 | R3 | `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260601-015515/`（`n_features=65`・前 Run `20260525-233600` は 60 前後） |
 | R5 | `artifacts/models/meta_model.joblib`・`meta_feature_columns.json`（65 列・τ 7 列名を含む）・`meta_feature_fill_values.json` |
 
 **コマンド（再現）**:
 
 ```bash
-# R2（済: tau_phase_d2 → 正本へ cp）
+# R2（正本 CSV を τ 列付きで再生成済）
 env -u DB_HOST -u DB_PORT -u DB_NAME -u DB_USER -u DB_PASSWORD \
   uv run task analysis:meta-model-run -- \
   --config configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml
