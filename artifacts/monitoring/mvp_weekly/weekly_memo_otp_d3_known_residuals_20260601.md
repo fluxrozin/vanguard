@@ -24,3 +24,10 @@
 
 - `runtime_profile_replay_tau_otp_d2_20260531.json`
 - `runtime_profile_replay_tau_by_minute_20260531.json`
+- `runtime_profile_replay_tau_w19_w21_post_d3_20260601.json`（2026-06-01 Post-D3 再掲）
+
+## 運用締め（2026-06-01）
+
+- 開発ホスト: `meta_*` 配置済・API `restart` 済・Meta live ロード smoke OK
+- **2026w22 P0**: DB 0 行のため保留（証跡: `docs/analysis/evidence/otp_ops_recommended_sequence_20260601.md`）
+- 別ホスト本番 `artifacts/models` 同期は未実施（要手動）

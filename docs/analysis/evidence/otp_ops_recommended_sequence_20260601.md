@@ -1,0 +1,57 @@
+# OTP おすすめ順序 — 実行記録（2026-06-01）
+
+**正本**: 段階 3 完了後の運用締め + P0 `2026w22` + τ replay 更新。
+
+## 1. 本番相当デプロイ（開発ホスト）
+
+| 項目 | 状態 |
+| --- | --- |
+| `artifacts/models/meta_model.joblib` | 配置済（OTP-D3 Run `20260601-015515`） |
+| `meta_feature_columns.json` | 65 列（τ 関連 7 列名） |
+| Meta live ロード smoke | **OK**（`meta_inference_engine._load_engine()`） |
+| `docker compose up -d api` + `restart api` | **実施済** |
+| `GET /health` | **200** |
+| 別ホスト本番 | **未実施**（SSH/同期は運用側。§5.1.3） |
+
+**注意**: API ログに `var/predictions` 書き込み Permission denied あり。予測スナップショット永続化のみ影響。Meta 推論バンドル読込は問題なし。
+
+## 2. P0-A `2026w22`
+
+| 項目 | 状態 |
+| --- | --- |
+| DB プローブ `2026-05-25..2026-05-31` | **0 行**（2026-06-01 再確認） |
+| `analysis:probe-doctrine-forward-weeks` | `p0_ready: false` |
+| 全鎖 `p0a_w21_full_chain.sh` | **未実行**（到達待ち） |
+
+**到達後コマンド**:
+
+```bash
+WEEK_LABEL=2026w22 TEST_END=2026-05-31 WEEK_PROBE_START=2026-05-25 WEEK_PROBE_END=2026-05-31 \
+  bash scripts/ops/p0a_w21_full_chain.sh
+```
+
+## 3. τ replay（Post-D3）
+
+| 成果物 | 内容 |
+| --- | --- |
+| `runtime_profile_replay_tau_w19_w21_post_d3_20260601.json` | w19–w21 baseline（D3 後・前回と同値） |
+| `runtime_profile_replay_tau_by_minute_20260531.json` | 分単位（既存） |
+| w18 | correction_summary **欠落**のためスキップ |
+
+**pooled 参考（w19–21）**: 全体 ROI ≈ 0.79、emr ≈ -20 円/100円ベット（§7.1 既知の残差 R-τ-4）。
+
+## 4. OTP 段階 4（E）
+
+**未着手**（研究・任意）。本バッチの完了定義外。
+
+## 完了判定
+
+| # | タスク | 完了 |
+| --- | --- | --- |
+| 1 | 開発ホスト `meta_*` + API 再起動 + smoke | **完了** |
+| 1b | 別ホスト本番同期 | **ブロック**（環境外） |
+| 2 | `2026w22` P0 全鎖 | **ブロック**（DB 0 行） |
+| 3 | τ replay 更新 | **完了**（w19–21） |
+| 4 | 段階 4 E | **スキップ**（任意） |
+
+**次トリガ**: w22 週の出走が DB に載った時点で §2 コマンドを実行し、replay を w22 含め再集計する。

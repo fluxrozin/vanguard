@@ -40,3 +40,11 @@ bash scripts/run_doctrine_layer_a_weekly.sh 2026w23
 | 2026w23  | **0**     | **保留**（Doctrine W1） |
 
 一括消化: [lane1_lane2 batch](doctrine_integration_lane1_lane2_batch_20260528.md) / [pre-data-wait batch](doctrine_integration_pre_data_wait_ops_batch_20260528c.md)（**2026-05-28T07:55 UTC** 再プローブ）。プローブ JSON に `p0_week` / `p0_ready` を追加済み。
+
+## 再プローブ（2026-06-01）
+
+| 週ラベル | DB 出走行（2026-05-25..05-31） | 実行 |
+| -------- | ------------------------------ | ---- |
+| 2026w22  | **0**                          | **保留**（P0-B.1）。OTP 運用締めバッチ後も未変 |
+
+参照: [`otp_ops_recommended_sequence_20260601.md`](otp_ops_recommended_sequence_20260601.md)
