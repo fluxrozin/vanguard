@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 
@@ -10,6 +12,7 @@ from vanguard.analysis.portfolio_simulator import PortfolioParams
 from vanguard.auth.context import DevBypassUser
 from vanguard.config import AppAuthSettings
 from vanguard.services import prediction_service
+from vanguard.services.meta_inference_engine import invalidate_cache as invalidate_meta_inference_cache
 
 TEST_USER_ID = DevBypassUser().user_id
 
@@ -42,6 +45,40 @@ def _reset_prediction_memory_cache() -> Iterator[None]:
     prediction_service.clear_prediction_cache()
     yield
     prediction_service.clear_prediction_cache()
+
+
+@pytest.fixture(autouse=True)
+def _isolate_meta_live_models(
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> Iterator[None]:
+    """開発ホストの Meta live 成果物があってもユニットテストを CI 同等にする.
+
+    ``meta_inference_engine`` のモデルディレクトリのみ空パスへ差し替える。
+    ``VANGUARD_MODELS_DIR`` 自体は触らない (Stage1 推論・integration 回帰と共有しない)。
+    実 Meta live を使うテストは環境変数 ``VANGUARD_TEST_USE_DEPLOYED_META_MODELS=1`` で隔離を無効化する。
+    """
+    if os.environ.get("VANGUARD_TEST_USE_DEPLOYED_META_MODELS") == "1":
+        yield
+        invalidate_meta_inference_cache()
+        return
+
+    fspath = getattr(request.node, "fspath", None)
+    if fspath is not None and "tests/integration" in str(fspath):
+        yield
+        invalidate_meta_inference_cache()
+        return
+
+    empty_models = tmp_path / "models_without_meta_live"
+    empty_models.mkdir()
+    monkeypatch.setattr(
+        "vanguard.services.meta_inference_engine._resolve_models_dir",
+        lambda: empty_models,
+    )
+    invalidate_meta_inference_cache()
+    yield
+    invalidate_meta_inference_cache()
 
 
 def patch_portfolio_params(monkeypatch: pytest.MonkeyPatch, params: PortfolioParams) -> None:
