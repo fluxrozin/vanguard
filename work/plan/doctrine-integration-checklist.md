@@ -22,7 +22,7 @@
 
 `src/vanguard/`・`configs/`・`frontend/`・`scripts/` を精査した結果である。Gate 正式判定は本書 §3 を正本とし、本節は**コードと prod TOML の現状**のみを記す。
 
-**層 A 共通ブロッカー**: `forward_week_probe_latest.json` で `w1_ready: false`（w23–w26 DB 0 行・**2026-05-28 再プローブ確認**）。`run_doctrine_layer_a_weekly.sh` は未到達のため未実行 — [forward probe](../../docs/analysis/evidence/doctrine_integration_gate1_forward_20260526.md) / [P0 data wait](../../docs/analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md)
+**層 A 共通ブロッカー**: `forward_week_probe_latest.json` で `w1_ready: false`・`p0_ready: false`（w22–w26 DB 0 行・**2026-06-01 再プローブ確認**）。`run_doctrine_layer_a_weekly.sh` は未到達のため未実行 — [P0 data wait](../../docs/analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md) · [OTP 運用締め](../../docs/analysis/evidence/otp_ops_recommended_sequence_20260601.md)
 
 | 区分             | Phase                 | コード                       | 本番 prod TOML                     | Shadow / 研究                                                                  | 備考                                                                                                                                                                                                                |
 | ---------------- | --------------------- | ---------------------------- | ---------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

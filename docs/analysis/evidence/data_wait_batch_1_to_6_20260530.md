@@ -4,6 +4,8 @@
 
 新週 DB 未到達（w22/w23 **0 行**）の状態で、[`execution-backlog.md`](../../guide/execution-backlog.md) 優先 1–6 を小項目含め一括実行した。
 
+**追記（2026-06-01）**: OTP 運用締め後に `probe-doctrine-forward-weeks` を再実行。**結果は変わらず**（`p0_ready=false`・`w1_ready=false`）。正本 JSON は `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`（リポジトリ更新済）。詳細: [`doctrine_integration_p0_w22_data_wait_20260526.md`](doctrine_integration_p0_w22_data_wait_20260526.md) §再プローブ（2026-06-01）· [`otp_ops_recommended_sequence_20260601.md`](otp_ops_recommended_sequence_20260601.md)。
+
 ---
 
 ## 1. 日次プローブ

@@ -435,8 +435,20 @@ OAuth 関連（Phase 5 以降）:
 
 1. **P0 を止めない** — C/D の本番配線と週次パイプラインは並走する。新週 P0 は従来どおり t6 前提で実行する。
 2. **乖離は既知の残差** — 本番で 15 分前に予測した run と、週次 walk-forward の t6 行は **同一 BET を再現しない**（合議: ロジカル一貫性優先）。`analysis:audit-prediction-source-divergence` および週次メモに τ 差を記録する。
-3. **D 本番化のゲート** — Meta / ポートフォリオを τ 入力に切り替える前に、`runtime-profile-replay` 等で τ ストラットを確認する（同設計書 §7 段階 2–3）。段階 3 実施後の **既知の残差** は [`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md) および `artifacts/monitoring/mvp_weekly/weekly_memo_otp_d3_known_residuals_20260601.md` を週次メモに追記する。
+3. **D 本番化** — 段階 2–3 は **2026-06-01 完了**（開発ホスト）。ゲート: `runtime-profile-replay`（w19–w21）・分単位集計（[`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md)）。**既知の残差（§7.1）** は同証跡および [`weekly_memo_otp_d3_known_residuals_20260601.md`](../../artifacts/monitoring/mvp_weekly/weekly_memo_otp_d3_known_residuals_20260601.md) を週次メモに追記する。
 4. **表示の正本** — 履歴再現は `entry_snapshot` + `applied_minutes_before`（`api-and-data-contract.md` §4.7.1–4.7.2）。`computed_minutes_before` は「いつ押したか」の補助であり、参照オッズの τ ではない。
+5. **P0 / Doctrine データ待ち** — `uv run task analysis:probe-doctrine-forward-weeks` → `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`。`summary.p0_ready` / `w1_ready` が true になるまで P0 w22・Doctrine W1 本実行は保留（[`doctrine_integration_p0_w22_data_wait_20260526.md`](../analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md)）。
+
+#### 5.0.0.4.1 OTP-D3 デプロイチェック（2026-06-01）
+
+| 手順                            | 開発ホスト                          | 別ホスト本番                            |
+| ------------------------------- | ----------------------------------- | --------------------------------------- |
+| `meta_model.joblib` 等 `meta_*` | `artifacts/models/` 配置済          | §5.1.3 に従い同期                       |
+| API キャッシュ破棄              | `docker compose restart api` 実施済 | 同左                                    |
+| Meta live smoke                 | `_load_engine()` OK・65 特徴        | 予測 1 件で `strategy_summary` 確認推奨 |
+| 週次 P0                         | **2026w22 は DB 0 行で未実行**      | 到達後 `p0a_w21_full_chain.sh`          |
+
+詳細: [`otp_ops_recommended_sequence_20260601.md`](../analysis/evidence/otp_ops_recommended_sequence_20260601.md)。
 
 ### 5.0.1 全スタック再学習チェックリスト（R0〜R5・P4-3 / T3-1）
 

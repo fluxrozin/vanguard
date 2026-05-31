@@ -123,7 +123,7 @@
 
 **運用前提**: UI 予測では `race_entries.odds_anomaly` に記録された**分前スナップショット**を `prediction_service._apply_runtime_snapshot_odds` が出走馬の表示オッズへ適用する。実時間から発走までの分 `n` に最も近い利用可能キーを選び、`n` が算出不能なときは**カバレッジ優先で 30 分前近傍**を採用する（実装は `_resolve_target_snapshot_minute`）。DB の JSON では発走 30 分前に相当するキーが **`t6`** である。履歴 `odds_win_history` が優先される経路・τ 可変への移行案・方式比較の正本は [`odds-time-pipeline-design.md`](odds-time-pipeline-design.md) とする。
 
-**合議（2026-05-31）**: 本番は **観測契約統一（C）→ 市場レイヤ τ 明示（D）** を採用する。週次・バックテストの t6 正本は当面維持し、本番は実行 τ でロジカル一貫性を優先する（同ドキュメント §2.1・§7）。
+**合議（2026-05-31）**: 本番は **観測契約統一（C）→ 市場レイヤ τ 明示（D）** を採用する。週次・バックテストの t6 正本は当面維持し、本番は実行 τ でロジカル一貫性を優先する（同ドキュメント §2.1・§7）。**段階 2–3 完了（2026-06-01）** — Meta live は τ 列入りモデル（`otp_d3_tau_phase_d_20260601.md`）。§7.1 既知の残差は週次メモに記録する。
 
 **バックテスト側の正本**: Stage1 の特徴・`odds_t30` 結合は `data_loader` が **`odds_anomaly.snapshots.t6`** を読む。メタデータセット構築も `--odds-snapshot t6` を正とする（`strategy-and-roadmap.md` の再現コマンド参照）。
 

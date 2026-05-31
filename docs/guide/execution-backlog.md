@@ -13,19 +13,32 @@
 
 ## 今週の優先タスク
 
-**Doctrine Integration（2026-05-30 更新）**: **優先 1–6 バッチ完了** — プローブ · PLAY owner 回帰 · 戦術 v2 staging 観察開始 · P17 Stage 5 監視 · B+-4 w10–w13 replay · 合議/sync — [batch 1–6](../analysis/evidence/data_wait_batch_1_to_6_20260530.md)。**DB 待ち**: P0 `2026w22` · Doctrine W1 `2026w23`（到達後に本実行）。日次: `probe-doctrine-forward-weeks` + `probe-p6-skip-races`（Docker 起動時 `monitor-p17-stage5`）。
+**Doctrine Integration（2026-06-01 更新）**: **優先 1–6 バッチ完了** — [batch 1–6](../analysis/evidence/data_wait_batch_1_to_6_20260530.md)（2026-05-30）· **2026-06-01 再プローブ** — [`doctrine_integration_p0_w22_data_wait_20260526.md`](../analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md) §再プローブ（2026-06-01）。**DB 待ち**: P0 `2026w22` · Doctrine W1 `2026w23`（`forward_week_probe_latest.json` で `p0_ready` / `w1_ready` が true になるまで保留）。日次: `probe-doctrine-forward-weeks` + `probe-p6-skip-races`。
 
 **マルチユーザー + 自動予測（2026-05-30 更新）**: **Phase 0 Gate 0 PASS** · **Phase 5 条件付き GO** · **PLAY owner 回帰 PASS**（[batch 1–6 §2](../analysis/evidence/data_wait_batch_1_to_6_20260530.md)）。**残**: 自動予測初回 `success` / t6 retry（**開催日**）· P17 Stage 5 **4b** 本番旧 API ログ（**w23 到達後**）。正本: [`multi-user-auto-predict-plan.md`](../../work/plan/multi-user-auto-predict-plan.md) · [`operations-guide.md`](operations-guide.md) §5.9–§5.10。
 
-**オッズ時点パイプライン（2026-05-31 合議）**: 設計正本 [`odds-time-pipeline-design.md`](../spec/odds-time-pipeline-design.md)。**段階 0 完了**（合議 §2.1）。**次キュー**:
+**オッズ時点パイプライン（2026-05-31 合議・2026-06-01 運用締め）**: 設計正本 [`odds-time-pipeline-design.md`](../spec/odds-time-pipeline-design.md)。**段階 0〜3（C・D2・D3）完了**。段階 4（E・軌道特徴）は任意・未着手。
 
-| ID     | 段階         | 内容                                                                                       | 完了条件（要約）                                                                           |
-| ------ | ------------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| OTP-C  | **C**        | 観測契約統一 — `OddsObservation` 配線（`prediction_service` → Meta live / ポートフォリオ） | **完了**（2026-05-31）                                                                     |
-| OTP-D2 | **D 段階 2** | τ 特徴 — `append_meta_minutes_before_features`・メタ CSV・Meta live・replay ストラット     | **完了**（2026-05-31）。ゲート: replay・分単位集計で許容範囲と判定                          |
-| OTP-D3 | **D 段階 3** | Meta / Decision 再学習・本番主系化                                                         | **実施済（2026-06-01・開発ホスト）** — 証跡 [`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md)。§7.1 既知の残差 R-τ-1〜5 記録。別ホスト `artifacts/models` 同期は運用側 |
+| ID      | 段階         | 内容                                                                                       | 完了条件（要約）                                                                                                                                                                                                   |
+| ------- | ------------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| OTP-C   | **C**        | 観測契約統一 — `OddsObservation` 配線（`prediction_service` → Meta live / ポートフォリオ） | **完了**（2026-05-31）                                                                                                                                                                                             |
+| OTP-D2  | **D 段階 2** | τ 特徴 — `append_meta_minutes_before_features`・メタ CSV・Meta live・replay ストラット     | **完了**（2026-05-31）。ゲート: replay・分単位集計で許容範囲と判定                                                                                                                                                 |
+| OTP-D3  | **D 段階 3** | Meta 再学習・本番主系化（Decision 層はスコープ外）                                         | **完了（開発ホスト）**（2026-06-01）— Run `.../20260601-015515/`・`artifacts/models/meta_*`。運用締め: [`otp_ops_recommended_sequence_20260601.md`](../analysis/evidence/otp_ops_recommended_sequence_20260601.md) |
+| OTP-OPS | **運用**     | 別ホスト同期・P0 w22・replay 再掲                                                          | **一部完了** — 開発ホスト API 再起動・Meta smoke OK。**未了**: 別ホスト `meta_*` 同期・`2026w22` P0（DB 0 行）                                                                                                     |
 
-運用の二系統（週次 t6 vs 本番 τ）は [`operations-guide.md`](operations-guide.md) §5.0.0.4。API 契約は [`api-and-data-contract.md`](../spec/api-and-data-contract.md) §4.7.2。
+**証跡索引（OTP）**:
+
+| 用途                      | パス                                                                                                        |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| D3 ゲート・§7.1 残差      | [`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md)                     |
+| 運用締め・完了判定        | [`otp_ops_recommended_sequence_20260601.md`](../analysis/evidence/otp_ops_recommended_sequence_20260601.md) |
+| 週次メモ（残差 R-τ-1〜5） | `artifacts/monitoring/mvp_weekly/weekly_memo_otp_d3_known_residuals_20260601.md`                            |
+| replay 粗ストラタ         | `artifacts/monitoring/mvp_weekly/runtime_profile_replay_tau_otp_d2_20260531.json`                           |
+| replay Post-D3            | `artifacts/monitoring/mvp_weekly/runtime_profile_replay_tau_w19_w21_post_d3_20260601.json`                  |
+| replay 分単位             | `artifacts/monitoring/mvp_weekly/runtime_profile_replay_tau_by_minute_20260531.json`                        |
+| 実装履歴                  | [`results-history.md`](../history/results-history.md) §6.24                                                 |
+
+運用の二系統（週次 t6 vs 本番 τ）は [`operations-guide.md`](operations-guide.md) §5.0.0.4。API 契約は [`api-and-data-contract.md`](../spec/api-and-data-contract.md) §4.7.2。P0 / Doctrine データ待ちプローブ正本は `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`（`uv run task analysis:probe-doctrine-forward-weeks`）。
 
 本書は実行順と完了条件の正本とする。背景方針は `docs/guide/strategy-and-roadmap.md`、運用手順の詳細は `docs/guide/operations-guide.md` を参照すること。**Layer1 純粋レーン**（Meta/Decision 境界・`layer1_pure`・禁止列 JSON・棚卸し手順）の正本は [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md)（補助: `scripts/dump_layer1_feature_inventory.py`（`uv run task analysis:dump-layer1-feature-inventory`、`--layer1-pure` で学習列に揃える）、既定禁止リスト・テンプレ `configs/layer1_pure/banned_feature_columns*.json`、参照 TOML `configs/backtest/layer1_pure_lane_reference.toml`、Decision 行スキーマ・v0 ビルド `src/vanguard/analysis/decision_contract.py` / `decision_dataset.py`（`uv run task analysis:build-decision-dataset-schema`、`scripts/build_decision_dataset.py --predictions-path ... --output-path ... [--join-odds-snapshot t6] [--include-v0-1-extras]`）、学習スタブ `decision_stub_train.py`（`uv run task analysis:train-decision-stub -- --dataset-path ... [--feature-set v0_1]`）・LightGBM `decision_train.py`（`uv run task analysis:train-decision-lgbm -- --dataset-path ... [--feature-set v0_1]`）・Shadow スコア `decision_scorer`（`uv run task analysis:score-decision-predictions -- --predictions-path ... --model-path ... --output-path ...`））。
 
@@ -458,12 +471,14 @@ bash scripts/run_doctrine_layer_a_weekly.sh YYYYwWW
 | 分離 | `uv run pytest tests/unit/test_play_session_isolation.py -v` を PASS                                                   |
 | 完了 | 1 週試用後 `P17_ux_review_<yyyymmdd>.md` を起票（運用責任者 1 名以上）                                                 |
 
-### データ到達待ち（2026-05-26 プローブ・再確認済）
+### データ到達待ち（2026-06-01 プローブ・正本 JSON 更新済）
 
-| キュー      | 週      | DB 出走行                                | 次アクション                                                                                                               |
-| ----------- | ------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| P0-B.1      | 2026w22 | **0 件**（2026-05-25〜05-31） — 実行保留 | 週末レース反映後 `p0a_w21_full_chain.sh`（[wait](../analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md)） |
-| Doctrine W1 | 2026w23 | **0 件**（2026-06-01〜06-07） — 実行保留 | `uv run task analysis:probe-doctrine-forward-weeks` → 到達後 `bash scripts/run_doctrine_layer_a_weekly.sh 2026w23`         |
+**機械可読正本**: `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`（`generated_at` 反映のためリポジトリにコミットすること）。
+
+| キュー      | 週      | DB 出走行                                | 次アクション                                                                                                                 |
+| ----------- | ------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| P0-B.1      | 2026w22 | **0 件**（2026-05-25〜05-31） — 実行保留 | `p0_ready=true` 後 `p0a_w21_full_chain.sh`（[wait](../analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md)） |
+| Doctrine W1 | 2026w23 | **0 件**（2026-06-01〜06-07） — 実行保留 | `w1_ready=true` 後 `bash scripts/run_doctrine_layer_a_weekly.sh 2026w23`                                                     |
 
 ### 関連 evidence（W0 完了分）
 
@@ -482,6 +497,7 @@ bash scripts/run_doctrine_layer_a_weekly.sh YYYYwWW
 - P17 Stage 3 kickoff: [doctrine_integration_P17_stage3_trial_kickoff_20260526.md](../analysis/evidence/doctrine_integration_P17_stage3_trial_kickoff_20260526.md)
 - P17 v3.0 ビジュアル方針: [doctrine_integration_P17_visual_design_policy_20260526.md](../analysis/evidence/doctrine_integration_P17_visual_design_policy_20260526.md)
 - P0/w23 データ待ち: [doctrine_integration_p0_w22_data_wait_20260526.md](../analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md)
+- OTP 運用締め（2026-06-01）: [otp_ops_recommended_sequence_20260601.md](../analysis/evidence/otp_ops_recommended_sequence_20260601.md) · OTP-D3: [otp_d3_tau_phase_d_20260601.md](../analysis/evidence/otp_d3_tau_phase_d_20260601.md)
 - P8 Phase 8.A–B: [distance_change_signed](../analysis/evidence/doctrine_integration_P8_distance_change_signed_20260527.md) / [kickoff prep](../analysis/evidence/doctrine_integration_P8_kickoff_prep_20260527.md)
 - P9 Phase 1 本学習: [phase1](../analysis/evidence/doctrine_integration_P9_phase1_20260527.md)
 - P14 PL ベンチ: [benchmark](../analysis/evidence/doctrine_integration_P14_pl_shadow_benchmark_20260527.md)

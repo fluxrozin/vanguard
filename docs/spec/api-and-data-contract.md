@@ -244,7 +244,7 @@ Status: **実装済**（2026-05-29）。UI 正本は `webui-guide.md` §9.10.4�
 
 #### 4.7.2 単一観測契約 — `OddsObservation`（Phase C・計画中）
 
-Status: **実装済（Phase C コア）**（2026-05-31）。設計・ロードマップの正本は [`odds-time-pipeline-design.md`](odds-time-pipeline-design.md) §2.1・§5.1・§7 段階 1。`RaceInferenceCache.odds_observations` に格納し、Meta live・リアルタイム/パイプライン候補・`entry_snapshot` が同一観測を参照する。
+Status: **実装済（Phase C コア）**（2026-05-31）。**Phase D（τ 市場レイヤ）** は段階 2–3 完了（2026-06-01）— Meta live は `artifacts/models/meta_*`（65 特徴・τ 派生列含む）を参照。設計・ロードマップの正本は [`odds-time-pipeline-design.md`](odds-time-pipeline-design.md) §2.1・§5.1・§7。`RaceInferenceCache.odds_observations` に格納し、Meta live・リアルタイム/パイプライン候補・`entry_snapshot` が同一観測を参照する。
 
 ##### 目的
 
