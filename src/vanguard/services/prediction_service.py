@@ -2294,6 +2294,42 @@ def _pipeline_win_probabilities_by_horse(detail: RaceDetail) -> dict[int, float]
     return {int(row.horse_number): float(row.pred_proba) / total_pred for row in race_rows.itertuples(index=False)}
 
 
+def _resolve_portfolio_gate_win_probs(
+    *,
+    detail: RaceDetail,
+    bet_rating_win_probs: dict[int, float] | None,
+    source_path: Path | None,
+) -> dict[int, float] | None:
+    """portfolio ゲート用 pred_proba。オッズ暗黙確率は batch sim 相当にならないため使わない。"""
+    if bet_rating_win_probs:
+        return bet_rating_win_probs
+    if source_path is not None:
+        return _pipeline_win_probabilities_by_horse(detail)
+    return None
+
+
+def _resolve_portfolio_gate_feature_missing_rate(
+    *,
+    race_id: str,
+    feature_missing_rate: float | None,
+    realtime_ml_diagnostics: RealtimeMlDiagnostics,
+) -> float | None:
+    """ML 推論成功時のみ特徴量欠損率ゲートを評価する。"""
+    if feature_missing_rate is not None:
+        return feature_missing_rate
+    if realtime_ml_diagnostics.attempted and realtime_ml_diagnostics.success:
+        return compute_race_feature_missing_rate(race_id)
+    return None
+
+
+def _resolve_no_bet_strategy_name(*, source_path: Path | None, fallback_used: bool) -> str:
+    if source_path is None:
+        return "portfolio_opt_realtime"
+    if fallback_used:
+        return "portfolio_opt_fallback"
+    return "portfolio_opt_pipeline"
+
+
 def _resolve_entry_metrics_win_probabilities(
     detail: RaceDetail,
     *,
@@ -3073,14 +3109,16 @@ def _build_prediction_payload_from_resolved_candidates(
     feature_missing_rate: float | None = None,
 ) -> PredictionResultPayload:
     """パイプラインまたはリアルタイムで得た候補から BET/NO_BET ペイロードを組み立てる."""
-    race_wp_for_gates = (
-        bet_rating_win_probs
-        if bet_rating_win_probs is not None
-        else _win_probabilities_by_horse_from_race_detail(detail)
+    race_wp_for_gates = _resolve_portfolio_gate_win_probs(
+        detail=detail,
+        bet_rating_win_probs=bet_rating_win_probs,
+        source_path=source_path,
     )
-    resolved_feature_rate = feature_missing_rate
-    if resolved_feature_rate is None and realtime_ml_diagnostics.attempted:
-        resolved_feature_rate = compute_race_feature_missing_rate(detail.race_id)
+    resolved_feature_rate = _resolve_portfolio_gate_feature_missing_rate(
+        race_id=detail.race_id,
+        feature_missing_rate=feature_missing_rate,
+        realtime_ml_diagnostics=realtime_ml_diagnostics,
+    )
     portfolio_gate_reasons = evaluate_live_race_portfolio_no_bet_gates(
         detail=detail,
         candidate_tickets=candidate_tickets,
@@ -3091,11 +3129,16 @@ def _build_prediction_payload_from_resolved_candidates(
     )
     if portfolio_gate_reasons:
         reason_code = resolve_no_bet_reason_code(gate_reasons=tuple(portfolio_gate_reasons))
+        gate_strategy_name = _resolve_no_bet_strategy_name(
+            source_path=source_path,
+            fallback_used=fallback_used,
+        )
         logger.info(
             "live portfolio NO_BET ゲートにより見送り",
             race_id=detail.race_id,
             gate_reasons=portfolio_gate_reasons,
             reason_code=reason_code,
+            strategy_name=gate_strategy_name,
         )
         return _build_no_bet_payload(
             detail=detail,
@@ -3112,6 +3155,8 @@ def _build_prediction_payload_from_resolved_candidates(
             strategy_mode=strategy_mode,
             single_race_preset=single_race_preset_for_response,
             single_race_applied_options=single_race_applied_options,
+            strategy_name=gate_strategy_name,
+            source_path=source_path,
         )
 
     if not show_wide_enabled:
@@ -3719,7 +3764,9 @@ def _build_prediction_payload(
     candidate_tickets = _apply_liquidity_hard_cap(candidates=candidate_tickets, params=params)
     circuit_open, fallback_telemetry = _register_fallback_event(fallback_used=fallback_used)
     feature_missing_rate = (
-        compute_race_feature_missing_rate(detail.race_id) if realtime_ml_diagnostics.attempted else None
+        compute_race_feature_missing_rate(detail.race_id)
+        if realtime_ml_diagnostics.attempted and realtime_ml_diagnostics.success
+        else None
     )
     if circuit_open:
         logger.warning(
@@ -4310,11 +4357,13 @@ def _build_no_bet_payload(
     strategy_mode: StrategyMode = "long_horizon",
     single_race_preset: SingleRacePresetKey | None = None,
     single_race_applied_options: SingleRaceOptionPreset | None = None,
+    strategy_name: str = "portfolio_opt_nobet",
+    source_path: Path | None = None,
 ) -> PredictionResultPayload:
     reason_code_by_bet_type: dict[BetType, NoBetReasonCode] = {bet_type: reason_code for bet_type in ALL_BET_TYPES}
     diag = realtime_ml_diagnostics if realtime_ml_diagnostics is not None else RealtimeMlDiagnostics()
     summary = PredictionStrategySummary(
-        strategy_name="portfolio_opt_nobet",
+        strategy_name=strategy_name,
         strategy_mode=strategy_mode,
         objective_name=_resolve_objective_name(strategy_mode=strategy_mode),
         n_tickets=0,
@@ -4322,7 +4371,7 @@ def _build_no_bet_payload(
         budget_per_race=budget_per_race,
         budget_per_day=budget_per_day,
         caution_message="本結果は参考情報であり、最終判断は利用者が行うこと",
-        source_path=None,
+        source_path=str(source_path) if source_path is not None else None,
     )
     return PredictionResultPayload(
         race_id=detail.race_id,

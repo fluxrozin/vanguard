@@ -77,7 +77,9 @@ def build_race_inference_cache(
     candidate_tickets = ps._apply_liquidity_hard_cap(candidates=candidate_tickets, params=params)
     circuit_open, fallback_telemetry = ps._register_fallback_event(fallback_used=fallback_used)
     feature_missing_rate = (
-        compute_race_feature_missing_rate(detail.race_id) if realtime_ml_diagnostics.attempted else None
+        compute_race_feature_missing_rate(detail.race_id)
+        if realtime_ml_diagnostics.attempted and realtime_ml_diagnostics.success
+        else None
     )
 
     return RaceInferenceCache(
