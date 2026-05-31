@@ -392,7 +392,7 @@ FROM odds_win_history owh
 JOIN races r ON r.race_id = owh.race_id
 WHERE owh.race_id = %s
   AND r.start_time_value IS NOT NULL
-  AND owh.data_kbn NOT IN ('4', '5', '0', '9')
+  AND owh.data_kbn IN ('1', '2')
   AND owh.odds_value > 0
   AND owh.announcement_timestamp <= LEAST(
       (r.race_date + r.start_time_value) AT TIME ZONE 'Asia/Tokyo',
@@ -410,7 +410,7 @@ SELECT DISTINCT ON (owh.horse_number)
     0 AS minutes_before_start
 FROM odds_win_history owh
 WHERE owh.race_id = %s
-  AND owh.data_kbn NOT IN ('4', '5', '0', '9')
+  AND owh.data_kbn IN ('1', '2')
   AND owh.odds_value > 0
   AND owh.announcement_timestamp <= NOW()
 ORDER BY owh.horse_number, owh.announcement_timestamp DESC
@@ -752,7 +752,7 @@ def fetch_race_result_top_places(race_id: str) -> list[ResultPlaceRow]:
 
 
 def fetch_race_pre_race_win_odds_from_history(race_id: str) -> list[RacePreRaceWinOddsRow]:
-    """odds_win_history から確定除外の最新 pre-race 単勝オッズを馬番別に取得する."""
+    """odds_win_history から data_kbn 1/2 の最新 pre-race 単勝オッズを馬番別に取得する."""
     try:
         with get_connection() as conn, _dict_cursor(conn) as cur:
             if not _has_table(conn, table_name="odds_win_history"):

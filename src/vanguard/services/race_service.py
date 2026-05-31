@@ -370,7 +370,7 @@ def _resolve_applied_minutes_before_from_history(
 def get_race_pre_race_win_odds_for_prediction(race_id: str) -> tuple[dict[int, float], int | None]:
     """予測実行時点の odds_win_history pre-race 最新単勝オッズを返す.
 
-    確定 (data_kbn 4/5)・削除 (0)・中止 (9) は除外する。
+    data_kbn は中間 (1) と前日売最終 (2) のみ採用する。
     発走時刻が分かる場合は announcement_timestamp を発走時刻以前に限定する。
 
     Returns:
