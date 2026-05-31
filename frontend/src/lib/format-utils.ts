@@ -310,6 +310,30 @@ export function formatMinutesBeforeStartWithJst(
   return jst ? `${rel}（${jst}）` : rel;
 }
 
+/** 監査表示用: 参照オッズの相対表記と JST 実日時（併記可能なときのみ） */
+export type AppliedOddsReferenceParts = {
+  relative: string;
+  jst: string | null;
+};
+
+/**
+ * 監査表示用: 参照オッズラベルを相対表記と JST に分解する。
+ * `appliedMinutesBefore` が null のときは null。
+ */
+export function getAppliedOddsReferenceParts(
+  schedule: RacePostSchedule | null | undefined,
+  appliedMinutesBefore: number | null | undefined,
+): AppliedOddsReferenceParts | null {
+  if (appliedMinutesBefore == null) return null;
+  const relative = `発走 ${appliedMinutesBefore} 分前 時点`;
+  if (!schedule) return { relative, jst: null };
+  const jst = formatOddsSnapshotJstFromRaceSchedule(
+    schedule,
+    appliedMinutesBefore,
+  );
+  return { relative, jst };
+}
+
 /**
  * 監査表示用: 参照オッズの相対表記に JST 実日時を括弧で併記する。
  * 例: `発走 2710 分前 時点（2026-05-29 18:29:00）`
@@ -318,14 +342,9 @@ export function formatAppliedOddsReferenceLabel(
   schedule: RacePostSchedule | null | undefined,
   appliedMinutesBefore: number | null | undefined,
 ): string {
-  if (appliedMinutesBefore == null) return "—";
-  const rel = `発走 ${appliedMinutesBefore} 分前 時点`;
-  if (!schedule) return rel;
-  const jst = formatOddsSnapshotJstFromRaceSchedule(
-    schedule,
-    appliedMinutesBefore,
-  );
-  return jst ? `${rel}（${jst}）` : rel;
+  const parts = getAppliedOddsReferenceParts(schedule, appliedMinutesBefore);
+  if (!parts) return "—";
+  return parts.jst ? `${parts.relative}（${parts.jst}）` : parts.relative;
 }
 
 /**

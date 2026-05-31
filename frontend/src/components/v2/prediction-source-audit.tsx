@@ -6,7 +6,7 @@ import {
   isCanonicalRealtimeStrategy,
 } from "@/constants/prediction-source-labels";
 import { getPredictionDecisionLabel } from "@/constants/prediction-decision-labels";
-import { formatAppliedOddsReferenceLabel, formatYen } from "@/lib/format-utils";
+import { getAppliedOddsReferenceParts, formatYen } from "@/lib/format-utils";
 import type { LatestPredictionResponse, RaceDetail } from "@/lib/types";
 import { VG_STATE_BADGE } from "@/lib/vg-state-badge";
 import { cn } from "@/lib/utils";
@@ -36,6 +36,28 @@ const VESSEL_ACCENT_BADGE: Record<"pro" | "play", string> = {
   pro: "border-vg-pro-accent/40 text-vg-pro-primary",
   play: "border-vg-play-accent/40 text-vg-play-accent",
 };
+
+function AppliedOddsReferenceLabel({
+  race,
+  appliedMinutesBefore,
+}: {
+  race: RaceDetail | null | undefined;
+  appliedMinutesBefore: number | null | undefined;
+}) {
+  const parts = getAppliedOddsReferenceParts(
+    race ?? undefined,
+    appliedMinutesBefore,
+  );
+  if (!parts) return "—";
+  return (
+    <>
+      {parts.relative}
+      {parts.jst ? (
+        <span className="hidden md:inline">（{parts.jst}）</span>
+      ) : null}
+    </>
+  );
+}
 
 export function PredictionSourceAudit({
   prediction,
@@ -81,19 +103,19 @@ export function PredictionSourceAudit({
         {isPastPostTime ? (
           <>
             参照オッズ:{" "}
-            {formatAppliedOddsReferenceLabel(
-              race ?? undefined,
-              prediction.applied_minutes_before,
-            )}
+            <AppliedOddsReferenceLabel
+              race={race}
+              appliedMinutesBefore={prediction.applied_minutes_before}
+            />
           </>
         ) : (
           <>
             発走まで: {formatMinutesOffset(prediction.computed_minutes_before)}{" "}
             / 参照オッズ:{" "}
-            {formatAppliedOddsReferenceLabel(
-              race ?? undefined,
-              prediction.applied_minutes_before,
-            )}
+            <AppliedOddsReferenceLabel
+              race={race}
+              appliedMinutesBefore={prediction.applied_minutes_before}
+            />
           </>
         )}
       </p>
