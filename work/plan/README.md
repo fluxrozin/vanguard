@@ -12,7 +12,7 @@
 
 **直近の改訂（2026-06-01 OTP 運用締め）**: オッズ時点パイプライン **段階 C・D2・D3 完了**（本番 Meta live は τ 列入り）。**段階 E Sprint 3 完了・本番 No-Go**。P0 `2026w22` / Doctrine W1 `2026w23` は DB 0 行で保留。正本: [`odds-time-pipeline-design.md`](../../docs/spec/odds-time-pipeline-design.md) · [`execution-backlog.md`](../../docs/guide/execution-backlog.md) · 証跡: [`otp_ops_recommended_sequence_20260601.md`](../../docs/analysis/evidence/otp_ops_recommended_sequence_20260601.md)
 
-**直近改訂（2026-05-29 マルチユーザー本番切替）**: Phase 0 Gate 0 PASS · Phase 5 **条件付き GO**（CF Access 廃止・Google OAuth 正本）。総合レビュー PASS — [`comprehensive_review_repo_head_20260529.md`](../review/comprehensive_review_repo_head_20260529.md)。証跡: [`multi_user_auto_predict_phase5_cutover_20260529.md`](../../docs/analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md)
+**直近改訂（2026-05-29 マルチユーザー本番切替）**: Phase 0 Gate 0 PASS · Phase 5 **条件付き GO**（CF Access 廃止・Google OAuth 正本）。総合レビュー PASS — [`comprehensive_review_repo_head_20260529.md`](../../docs/analysis/evidence/comprehensive_review_repo_head_20260529.md)。証跡: [`multi_user_auto_predict_phase5_cutover_20260529.md`](../../docs/analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md)
 
 **直近の改訂（2026-05-28 P13 UI ダッシュボード統合）**: P13 思想整合（`V2DoctrineAlignmentPanel`）を `/pro` および Dev `/dev/pro` に統合。専用ルート `/pro/doctrine` を廃止（旧 URL はリダイレクト）。証跡: [`doctrine_integration_P13_dashboard_integration_20260528.md`](../../docs/analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md) · [`webui-guide.md`](../../docs/spec/webui-guide.md) §9.12.7
 
@@ -101,5 +101,5 @@
 - P13 思想整合 UI 統合: [`doctrine_integration_P13_dashboard_integration_20260528.md`](../../docs/analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md)
 - P17 旧統計スナップショット: `artifacts/legacy_single_race/<yyyymmdd>/`（Stage 4 リリース時点で読み取り専用・Plan §5.17.6.3）
 - オッズ時点パイプライン: [`odds-time-pipeline-design.md`](../../docs/spec/odds-time-pipeline-design.md)（C/D3 本番 · E No-Go · 2026-06-01）
-- 総合レビュー: [`comprehensive_review_repo_head_20260529.md`](../review/comprehensive_review_repo_head_20260529.md)
+- 総合レビュー: [`comprehensive_review_repo_head_20260529.md`](../../docs/analysis/evidence/comprehensive_review_repo_head_20260529.md)
 - 入力資料: [`work/materials/`](../materials/) 配下の Doctrine 全 5 巻 + 補巻 Vol.VI 資金編

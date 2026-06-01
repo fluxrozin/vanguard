@@ -1,5 +1,7 @@
 # アーカイブログ統合版
 
+> **注記（2026-06-02）**: 本書は **2026-04-11 時点のスナップショット**である。それ以降の節目・週次 P0・Doctrine GO は [`execution-backlog.md`](../guide/execution-backlog.md) 冒頭と [`results-history.md`](results-history.md) **§6** を正本とする。**新規ログを本書へ追記しない。**
+
 本書は正本ドキュメントから分離した過去の実施ログ・転記統合セクションを 1 ファイルに集約したものである。日常の参照は各正本（`execution-backlog.md`、`strategy-and-roadmap.md`、`methodology-and-metrics.md`、`results-history.md`、`operations-guide.md`）を使うこと。
 
 ## 目次

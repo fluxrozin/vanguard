@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-01T16:13:49.869493+00:00",
+  "generated_at": "2026-06-01T21:25:33.219043+00:00",
   "data_kind": "forward_ops",
   "validation_period": {
     "start": "2026-02-07",
@@ -519,9 +519,617 @@
         "roi": 0.7632398452611219,
         "hit_rate": 0.04666666666666667,
         "sufficient_sample": true
+      },
+      {
+        "dimension": "venue",
+        "bucket": "中山",
+        "n_bets": 124,
+        "roi": 0.5635393671817512,
+        "hit_rate": 0.16129032258064516,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue",
+        "bucket": "京都",
+        "n_bets": 515,
+        "roi": 0.9244926829268293,
+        "hit_rate": 0.09514563106796116,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue",
+        "bucket": "小倉",
+        "n_bets": 98,
+        "roi": 0.5712903225806452,
+        "hit_rate": 0.21428571428571427,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue",
+        "bucket": "新潟",
+        "n_bets": 293,
+        "roi": 1.550033941450997,
+        "hit_rate": 0.11945392491467577,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue",
+        "bucket": "東京",
+        "n_bets": 530,
+        "roi": 0.7584725301798473,
+        "hit_rate": 0.11320754716981132,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue",
+        "bucket": "福島",
+        "n_bets": 160,
+        "roi": 0.23194366197183097,
+        "hit_rate": 0.05625,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue",
+        "bucket": "阪神",
+        "n_bets": 151,
+        "roi": 0.7656678082191781,
+        "hit_rate": 0.16556291390728478,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "distance_band",
+        "bucket": "1000m台",
+        "n_bets": 1460,
+        "roi": 0.9112976247409533,
+        "hit_rate": 0.1184931506849315,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "distance_band",
+        "bucket": "2000m台",
+        "n_bets": 375,
+        "roi": 0.6813150514178872,
+        "hit_rate": 0.10933333333333334,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "distance_band",
+        "bucket": "3000m以上",
+        "n_bets": 36,
+        "roi": 0.5131640625,
+        "hit_rate": 0.1388888888888889,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "中山 1200m",
+        "n_bets": 31,
+        "roi": 0.77446875,
+        "hit_rate": 0.22580645161290322,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "中山 1600m",
+        "n_bets": 16,
+        "roi": 0.4972857142857143,
+        "hit_rate": 0.125,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "中山 1800m",
+        "n_bets": 43,
+        "roi": 0.5458365019011406,
+        "hit_rate": 0.16279069767441862,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "中山 2000m",
+        "n_bets": 11,
+        "roi": 1.0007058823529411,
+        "hit_rate": 0.18181818181818182,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "中山 2200m",
+        "n_bets": 4,
+        "roi": 0.5432142857142858,
+        "hit_rate": 0.25,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "中山 2400m",
+        "n_bets": 2,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "中山 2500m",
+        "n_bets": 4,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "中山 2880m",
+        "n_bets": 7,
+        "roi": 0.4319811320754717,
+        "hit_rate": 0.14285714285714285,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "中山 3200m",
+        "n_bets": 4,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "中山 4260m",
+        "n_bets": 2,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "京都 1200m",
+        "n_bets": 74,
+        "roi": 1.1889273927392738,
+        "hit_rate": 0.12162162162162163,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "京都 1400m",
+        "n_bets": 109,
+        "roi": 0.14672240802675585,
+        "hit_rate": 0.05504587155963303,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "京都 1600m",
+        "n_bets": 53,
+        "roi": 3.863064133016627,
+        "hit_rate": 0.1320754716981132,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "京都 1800m",
+        "n_bets": 160,
+        "roi": 0.24285714285714285,
+        "hit_rate": 0.0875,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "京都 1900m",
+        "n_bets": 34,
+        "roi": 0.5564935064935065,
+        "hit_rate": 0.14705882352941177,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "京都 2000m",
+        "n_bets": 29,
+        "roi": 0.37613168724279833,
+        "hit_rate": 0.10344827586206896,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "京都 2200m",
+        "n_bets": 21,
+        "roi": 0.3772093023255814,
+        "hit_rate": 0.09523809523809523,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "京都 2400m",
+        "n_bets": 20,
+        "roi": 3.949333333333333,
+        "hit_rate": 0.05,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "京都 2910m",
+        "n_bets": 3,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "京都 3170m",
+        "n_bets": 10,
+        "roi": 0.765,
+        "hit_rate": 0.2,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "京都 3200m",
+        "n_bets": 2,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "小倉 1000m",
+        "n_bets": 8,
+        "roi": 0.9305714285714286,
+        "hit_rate": 0.375,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "小倉 1200m",
+        "n_bets": 25,
+        "roi": 0.36564705882352944,
+        "hit_rate": 0.16,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "小倉 1700m",
+        "n_bets": 21,
+        "roi": 0.40564864864864864,
+        "hit_rate": 0.19047619047619047,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "小倉 1800m",
+        "n_bets": 10,
+        "roi": 0.16551724137931034,
+        "hit_rate": 0.1,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "小倉 2000m",
+        "n_bets": 13,
+        "roi": 0.8735714285714286,
+        "hit_rate": 0.38461538461538464,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "小倉 2400m",
+        "n_bets": 1,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "小倉 2600m",
+        "n_bets": 2,
+        "roi": 1.7132,
+        "hit_rate": 0.5,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "小倉 2860m",
+        "n_bets": 15,
+        "roi": 0.8332307692307692,
+        "hit_rate": 0.13333333333333333,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "小倉 3390m",
+        "n_bets": 3,
+        "roi": 0.8876363636363637,
+        "hit_rate": 0.3333333333333333,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "新潟 1000m",
+        "n_bets": 23,
+        "roi": 7.008348623853211,
+        "hit_rate": 0.13043478260869565,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "新潟 1200m",
+        "n_bets": 64,
+        "roi": 1.0064761904761905,
+        "hit_rate": 0.125,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "新潟 1400m",
+        "n_bets": 19,
+        "roi": 0.146796875,
+        "hit_rate": 0.05263157894736842,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "新潟 1600m",
+        "n_bets": 6,
+        "roi": 2.2988372093023255,
+        "hit_rate": 0.5,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "新潟 1800m",
+        "n_bets": 106,
+        "roi": 1.578886283704572,
+        "hit_rate": 0.14150943396226415,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "新潟 2000m",
+        "n_bets": 17,
+        "roi": 0.6237837837837837,
+        "hit_rate": 0.17647058823529413,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "新潟 2200m",
+        "n_bets": 5,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "新潟 2400m",
+        "n_bets": 7,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "新潟 2890m",
+        "n_bets": 40,
+        "roi": 0.06213622291021672,
+        "hit_rate": 0.025,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "新潟 3290m",
+        "n_bets": 6,
+        "roi": 0.5817142857142857,
+        "hit_rate": 0.16666666666666666,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "東京 1300m",
+        "n_bets": 20,
+        "roi": 0.33597701149425285,
+        "hit_rate": 0.1,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "東京 1400m",
+        "n_bets": 151,
+        "roi": 0.6383244206773618,
+        "hit_rate": 0.152317880794702,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "東京 1600m",
+        "n_bets": 180,
+        "roi": 0.6441558441558441,
+        "hit_rate": 0.06111111111111111,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "東京 1800m",
+        "n_bets": 60,
+        "roi": 1.799214145383104,
+        "hit_rate": 0.16666666666666666,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "東京 2000m",
+        "n_bets": 30,
+        "roi": 0.5230927835051546,
+        "hit_rate": 0.13333333333333333,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "東京 2100m",
+        "n_bets": 42,
+        "roi": 0.26673854447439355,
+        "hit_rate": 0.07142857142857142,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "東京 2400m",
+        "n_bets": 35,
+        "roi": 0.5953781512605042,
+        "hit_rate": 0.14285714285714285,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "東京 2500m",
+        "n_bets": 4,
+        "roi": 8.365625,
+        "hit_rate": 0.25,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "東京 3000m",
+        "n_bets": 7,
+        "roi": 0.48325,
+        "hit_rate": 0.14285714285714285,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "東京 3400m",
+        "n_bets": 1,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "福島 1150m",
+        "n_bets": 22,
+        "roi": 0.17901098901098902,
+        "hit_rate": 0.045454545454545456,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "福島 1200m",
+        "n_bets": 45,
+        "roi": 0.2993305439330544,
+        "hit_rate": 0.06666666666666667,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "福島 1700m",
+        "n_bets": 46,
+        "roi": 0.346010101010101,
+        "hit_rate": 0.08695652173913043,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "福島 1800m",
+        "n_bets": 16,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "福島 2000m",
+        "n_bets": 22,
+        "roi": 0.1127027027027027,
+        "hit_rate": 0.045454545454545456,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "福島 2600m",
+        "n_bets": 9,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "阪神 1200m",
+        "n_bets": 18,
+        "roi": 0.5830582524271845,
+        "hit_rate": 0.16666666666666666,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "阪神 1400m",
+        "n_bets": 31,
+        "roi": 0.35323529411764704,
+        "hit_rate": 0.12903225806451613,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "阪神 1600m",
+        "n_bets": 18,
+        "roi": 0.8871597633136095,
+        "hit_rate": 0.2222222222222222,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "阪神 1800m",
+        "n_bets": 51,
+        "roi": 1.1453456221198157,
+        "hit_rate": 0.17647058823529413,
+        "sufficient_sample": true
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "阪神 2000m",
+        "n_bets": 18,
+        "roi": 0.623646408839779,
+        "hit_rate": 0.16666666666666666,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "阪神 2200m",
+        "n_bets": 3,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "阪神 2400m",
+        "n_bets": 8,
+        "roi": 0.72125,
+        "hit_rate": 0.25,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "阪神 2600m",
+        "n_bets": 2,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "阪神 2970m",
+        "n_bets": 1,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "阪神 3000m",
+        "n_bets": 1,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
       }
     ],
-    "interpretation": "券種「trio」で相対的に好調である。 ただしサンプル偏りに注意する。"
+    "interpretation": "競馬場×距離「京都 1600m」で相対的に好調である。 ただしサンプル偏りに注意する。"
   },
   "risk_analysis": {
     "available": true,
@@ -673,7 +1281,7 @@
   },
   "interpretation": {
     "model": "OOF 勝利 AUC は人気順ベースライン付近を上回る水準である。",
-    "conditional": "券種「trio」で相対的に好調である。 ただしサンプル偏りに注意する。",
+    "conditional": "競馬場×距離「京都 1600m」で相対的に好調である。 ただしサンプル偏りに注意する。",
     "risk": "日次連敗が 11 日ある。払戻の上位層への依存度が高い。shrink と券種上限の遵守を優先する。"
   },
   "pro_summary": {
@@ -685,7 +1293,7 @@
     "overall_verdict": "caution",
     "recommended_preset_label": "標準",
     "recommendation_comment": "回収またはドローダウンが想定を下回っている。shrink フェーズの遵守を優先する。",
-    "strong_condition_label": "券種「trio」で実運用が好調"
+    "strong_condition_label": "競馬場×距離「京都 1600m」で実運用が好調"
   },
   "preset_streak_reference": {
     "available": true,
@@ -731,7 +1339,7 @@
     ]
   },
   "layer_c": {
-    "generated_at": "2026-06-01T16:13:49.921567+00:00",
+    "generated_at": "2026-06-01T21:25:33.276019+00:00",
     "layer": "C",
     "t_preset": "2026-05-28",
     "note": "§4.27 係数 v1 凍結の正本窓。層 O (OOF MILP) は係数決定に使わない。",

@@ -1,0 +1,12 @@
+{
+  "week_label": "2026w22",
+  "variant_label": "shadow_kelly_full",
+  "status": "warn",
+  "triggered": [
+    "weekly_roi_below_0_7"
+  ],
+  "should_halt": false,
+  "staking_mode_resolved": "fractional_kelly",
+  "prior_bet_count": 1893,
+  "prior_weekly_roi": 0.0
+}

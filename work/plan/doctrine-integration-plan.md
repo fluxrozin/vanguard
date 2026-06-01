@@ -1944,7 +1944,7 @@ five_year_survival_rate_ana = 0.18
 - **症状**: `docs/spec/optimization-design.md`（467 行）・`docs/spec/layer1-decision-layer-spec.md`（141 行で改訂履歴 H1〜H32）の中に P0-B.1・T2-8v2・L2c・P42 等の社内コードネームが大量に登場し、相互参照で意味を確定する設計になっている。
 - **是正**:
   1. 「現在地ページ」を `docs/CURRENT_STATE.md` に集約（300 行以内）
-  2. 履歴 H1〜H32 等は `docs/history/hypothesis-log.md` に移動
+  2. 履歴 H1〜H32 等は [`a2_prev_research`](../docs/analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) および [`results-history.md`](../docs/history/results-history.md) §6 に集約
   3. spec 本文には「最新の事実」のみ書き、改訂履歴は git log と `docs/history/` に委譲
 - **進捗（2026-06-01）**: **未着手**（本ロードマップとは独立）。
 - **完了判定**: 別線で進める（本ロードマップとは独立）。Doctrine Vol.IV §05 の検証鎖の明示性に資する。
@@ -2125,7 +2125,7 @@ v2.6 / v2.7 / v2.8 追補の詳細改訂履歴は **§12** に集約する。各
 
 ### 11.3 results-history への要約とアーカイブ手順（W16 完了時）
 
-本書の Gate 1 / Gate 2 / Gate 3 / Gate 4 が確定したときは、`docs/history/results-history.md` §6 に日付付き小節を 1 段落追記する（`.cursor/rules/docs-maintenance.mdc` の節目記録ルールに従う）。
+本書の Gate 1 / Gate 2 / Gate 3 / Gate 4 が確定したときは、`docs/history/results-history.md` §6 に日付付き小節を 1 段落追記する（[`.cursor/rules/docs-sync.mdc`](../.cursor/rules/docs-sync.mdc) · [`docs/guide/docs-sync.md`](../docs/guide/docs-sync.md) §3 準拠）。
 
 16 週ロードマップが完走（または中止）した時点で、本書は次の手順で `docs/history/` 配下に格納する。
 

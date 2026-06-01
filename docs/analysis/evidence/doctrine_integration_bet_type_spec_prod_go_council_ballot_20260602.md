@@ -43,7 +43,7 @@
 | Prod GO 証跡  | [prod GO evidence](./doctrine_integration_bet_type_spec_prod_go_20260602.md)                                                                                                |
 | ロールバック  | `.env` で `VANGUARD_BET_TYPE_SPEC=0` またはキー削除 → `docker compose up -d api`（operations §4.3.5）                                                                       |
 
-**使用しない**: `docker compose -f docker-compose.yml -f docker-compose.staging-bet-type-spec.yml` を keiba-lab 本番運用の正としない。
+**本番の正**: NAS `.env` の `1 / 1` のみ（当時の `docker-compose.staging-bet-type-spec.yml` は検証用・**削除済**）。
 
 ---
 

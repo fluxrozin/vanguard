@@ -12,12 +12,22 @@
   - [6.20 週次 P0-A 2026w20 と continue 推奨（2026-05-22）](#620-週次-p0-a-2026w20-と-continue-推奨2026-05-22)
   - [6.21 週次 P0-A 2026w21 と continue 推奨（2026-05-25）](#621-週次-p0-a-2026w21-と-continue-推奨2026-05-25)
   - [6.22 P13 思想整合 UI のダッシュボード統合（2026-05-28）](#622-p13-思想整合-ui-のダッシュボード統合2026-05-28)
+  - [6.23 旧週次モニタリングの Dev ダッシュボード統合（2026-05-28）](#623-旧週次モニタリングの-dev-ダッシュボード統合2026-05-28)
+  - [6.24 OTP-D3: τ 入り Meta 本番主系化（2026-06-01）](#624-otp-d3-τ-入り-meta-本番主系化2026-06-01)
+  - [6.25 OTP-E: 段階 4 軌道特徴 Sprint 1〜3（2026-06-01）](#625-otp-e-段階-4-軌道特徴-sprint-132026-06-01)
+  - [6.26 週次 P0-A 2026w22 と shrink 推奨（2026-06-01）](#626-週次-p0-a-2026w22-と-shrink-推奨2026-06-01)
+  - [6.27 P17 Stage 4 ルート昇格リリース（2026-05-27）](#627-p17-stage-4-ルート昇格リリース2026-05-27)
+  - [6.28 C#25 BetTypeSpec 本番 GO（2026-06-02）](#628-c25-bettypespec-本番-go2026-06-02)
 
 ---
 
 ## 1. 目的
 
-本書は過去の主要結果と採否判断の履歴を集約する。現行仕様の正本は `docs/guide` と `docs/spec` を参照すること。**2026-03 以降の時系列要約は §6** を参照すること（**§6.15**: Layer1 純粋・前走 ON 研究 H1〜H18・P0 外。**§6.16**: T2-8v2 合議可決と MILP `type_cap` / 三連単 0 行の確定・**L2c 200 円維持の確定（2026-04-29）**。**§6.17**: 週次 P0-A **2026w17**（`test_end` 延長・メタ再構築・models 同期・**本番反映確認**）。**§6.18**: 週次 P0-A **2026w18**（`test_end` 2026-05-03 への延長・strict 確定オッズ再生成・`recommended_action=shrink`）。詳細数値・コマンドは `execution-backlog.md` および `docs/analysis/evidence` を正とする。
+本書は過去の主要結果と採否判断の履歴を集約する。現行仕様の正本は `docs/guide` と `docs/spec` を参照すること。**2026-03 以降の時系列要約は §6** を参照すること。
+
+**レイヤ分離**（[`docs-sync.md`](../guide/docs-sync.md) §1）: 週次 P0 の再現手順・数値は evidence `p0a_wNN_prep` が正本、§6 は要約のみ。直近キューは [`execution-backlog.md`](../guide/execution-backlog.md) 冒頭。
+
+**直近 §6**: §6.24 OTP-D3 · §6.25 OTP-E No-Go · §6.26 P0 w22 · §6.27 P17 Stage 4 · §6.28 C#25 prod GO（2026-06-02）。
 
 ## 2. 基準線履歴
 
@@ -295,46 +305,6 @@
 | no-bet 監視  | `race_decision` は **BET=72**・**NO_BET=0**。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | 本番反映     | 本実行は **ローカル / 開発ホスト**で `artifacts/models` を c02 Run で更新済み。**別ホスト本番**では `operations-guide.md` **§5.1.3** に従い `stage1_*` 同期と API 再起動を**別途確認**すること。                                                                                                                                                                                                                                                                                                                                                   |
 
-### 6.24 OTP-D3: τ 入り Meta 本番主系化（2026-06-01）
-
-| 項目            | 内容                                                                                                                                                                  |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ゲート          | `runtime-profile-replay`（w19–w21）・分単位集計 — 許容範囲と判定（証跡 [`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md)）      |
-| メタ CSV        | 正本 `..._meta_dataset.csv` を τ 列付き版に更新（135570 行）                                                                                                          |
-| メタ Run        | `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260601-015515/`（`n_features=65`）                                                      |
-| 本番バンドル    | `artifacts/models/meta_model.joblib` 等（開発ホスト）。**別ホスト本番**は `operations-guide.md` §5.1.3                                                                |
-| §7.1 既知の残差 | R-τ-1〜5 を週次メモに記録（[`weekly_memo_otp_d3_known_residuals_20260601.md`](../../artifacts/monitoring/mvp_weekly/weekly_memo_otp_d3_known_residuals_20260601.md)） |
-| 運用締め        | 開発ホスト `meta_*`・API restart・Meta smoke — [`otp_ops_recommended_sequence_20260601.md`](../analysis/evidence/otp_ops_recommended_sequence_20260601.md)            |
-| replay          | `runtime_profile_replay_tau_w19_w21_post_d3_20260601.json`（Post-D3 再掲）                                                                                            |
-| P0 w22          | **2026-06-01 完走** — [`p0a_w22_prep_20260601.md`](../analysis/evidence/p0a_w22_prep_20260601.md) · `mvp_weekly/2026w22.json`（`shrink`）                             |
-
-### 6.26 週次 P0-A **2026w22** と shrink 推奨（2026-06-01）
-
-| 項目         | 内容                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| データ到達   | DB で **2026-05-30〜05-31**（ISO 週内 2 開催日・48 レース・出走行 705）が利用可能。`[period].test_end = "2026-05-31"` に延長（c02・stepe・primary/shadow メタ TOML）。初回全鎖は TOML 未同期で Step 4 失敗→**再実行**で完走。                                                                                                                                                                                                                                                                                                  |
-| Stage1・メタ | 全鎖 [`scripts/ops/p0a_w21_full_chain.sh`](../../scripts/ops/p0a_w21_full_chain.sh)。c02 Run `artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003/20260601-184216/`（`decision=PASS`）。stepe Run `artifacts/backtest/unified_opt_p24_stepe_catboost_blend_w098_w13/20260601-200850/`。strict 確定オッズ `artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w22_test_end_20260531.csv`。`build_meta_dataset` は **`--partial-predictions-odds-fallback`**。メタ CSV **136275** 行。 |
-| P0-A 成果物  | `artifacts/monitoring/mvp_weekly/2026w22.json`（`operation_recommendation.action=shrink`・`rollback_reason=rollback_roi_streak_warn`）。primary メタ Run `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260601-221724/`。スナップショット `artifacts/monitoring/mvp_weekly/status_snapshots/20260601_p0b_2026w22_check_weekly_operation_status.json`（`overall_ok=false`・補正 NaN 週）。                                                                                                       |
-| 運用判定     | `recommended_action=shrink`（`stop` ではない）。`check-weekly-operation-status` は **`cf_drift_rate` NaN** で `overall_ok=false`。週次 `n_bets`（補正サマリ）は **2**（帯域 3.5–10・週内全外れで補正 NaN）。                                                                                                                                                                                                                                                                                                                   |
-| no-bet 監視  | `race_decision` は **BET=47**・**NO_BET=1**。乖離監査 `prediction_source_divergence_20260601_p0a_w22.json`（`warnings=[]`・`top_horse_match_rate=0.95`）。                                                                                                                                                                                                                                                                                                                                                                     |
-| 本番反映     | 本実行は **ローカル / 開発ホスト**で `artifacts/models` を c02 Run で更新済み。**別ホスト本番**では `operations-guide.md` **§5.1.3** に従い `stage1_*` 同期と API 再起動を**別途確認**すること。                                                                                                                                                                                                                                                                                                                               |
-
-### 6.25 OTP-E: 段階 4 軌道特徴 Sprint 1〜3（2026-06-01）
-
-| 項目              | 内容                                                                                                                                                                                            |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| スコープ          | 段階 0–3 完了後の**研究レーン**（本番 Stage1 / Meta / Decision **非接触**）                                                                                                                     |
-| サンプル          | 週 **2026w19–w21** · レース **`202605240511`（オークス）** · τ は行ごと `applied_minutes_before`（オークス **29**）                                                                             |
-| Sprint 1          | `odds_trajectory_features.py` · 系列 SQL · `analysis:otp-e-trajectory-probe` — [`otp_e_trajectory_sprint1_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint1_20260601.md)              |
-| Sprint 2          | IC バッチ · `trajectory_sprint2_ic_w19_w21.json` — [`otp_e_trajectory_sprint2_ic_w19_w21_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint2_ic_w19_w21_20260601.md)                    |
-| Sprint 2 残差     | **R-τ-E1** — `late_drift` 発走 30 分以内告知不足時は発走近傍 2 点代用（`odds_trajectory_features.py`）                                                                                          |
-| Sprint 3          | プロキシ ablation（train w19+w20 / test w21）· replay ストラット · 人気列 — [`otp_e_trajectory_sprint3_w19_w21_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint3_w19_w21_20260601.md) |
-| 採数（IC プール） | `odds_at_tau_now` **-0.29** · `drift_60_30` **-0.11** · `late_drift` **+0.075**                                                                                                                 |
-| 採数（ablation）  | best ΔAUC **`drift_60_30` ≈ +0.0003**（ゲート 0.005 **未達**）· `adoption_recommendation` **`no_go_production`**                                                                                |
-| 本番配線          | **No-Go**（設計 [`odds-time-pipeline-design.md`](../spec/odds-time-pipeline-design.md) §7.2）                                                                                                   |
-| 中間 CSV          | `_sprint2_holdout_predictions.csv`（**.gitignore**）                                                                                                                                            |
-| 付帯              | ユニットテスト Meta live 隔離（`tests/conftest.py` `_isolate_meta_live_models`）· CI format（`evaluate_runtime_profile_replay.py`）                                                             |
-
 ### 6.22 P13 思想整合 UI のダッシュボード統合（2026-05-28）
 
 | 項目     | 内容                                                                                                                                                                                                 |
@@ -354,3 +324,69 @@
 | 正本     | Dev **`/dev/pro`** 週次タブ（`V2DevDashboardOpsSection` 等）。`/legacy/monitoring` は共有コンポーネントの参照用                                                                                                              |
 | `/pro`   | 変更なし（簡易 KPI + 最新 1 週推奨要約 + 思想整合 + 性能要約）                                                                                                                                                               |
 | 証跡     | [`doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md`](../analysis/evidence/doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md) · [`webui-guide.md`](../spec/webui-guide.md) §9.12.8 |
+
+### 6.24 OTP-D3: τ 入り Meta 本番主系化（2026-06-01）
+
+| 項目            | 内容                                                                                                                                                                  |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ゲート          | `runtime-profile-replay`（w19–w21）・分単位集計 — 許容範囲と判定（証跡 [`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md)）      |
+| メタ CSV        | 正本 `..._meta_dataset.csv` を τ 列付き版に更新（135570 行）                                                                                                          |
+| メタ Run        | `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260601-015515/`（`n_features=65`）                                                      |
+| 本番バンドル    | `artifacts/models/meta_model.joblib` 等（開発ホスト）。**別ホスト本番**は `operations-guide.md` §5.1.3                                                                |
+| §7.1 既知の残差 | R-τ-1〜5 を週次メモに記録（[`weekly_memo_otp_d3_known_residuals_20260601.md`](../../artifacts/monitoring/mvp_weekly/weekly_memo_otp_d3_known_residuals_20260601.md)） |
+| 運用締め        | 開発ホスト `meta_*`・API restart・Meta smoke — [`otp_ops_recommended_sequence_20260601.md`](../analysis/evidence/otp_ops_recommended_sequence_20260601.md)            |
+| replay          | `runtime_profile_replay_tau_w19_w21_post_d3_20260601.json`（Post-D3 再掲）                                                                                            |
+
+### 6.25 OTP-E: 段階 4 軌道特徴 Sprint 1〜3（2026-06-01）
+
+| 項目              | 内容                                                                                                                                                                                            |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| スコープ          | 段階 0–3 完了後の**研究レーン**（本番 Stage1 / Meta / Decision **非接触**）                                                                                                                     |
+| サンプル          | 週 **2026w19–w21** · レース **`202605240511`（オークス）** · τ は行ごと `applied_minutes_before`（オークス **29**）                                                                             |
+| Sprint 1          | `odds_trajectory_features.py` · 系列 SQL · `analysis:otp-e-trajectory-probe` — [`otp_e_trajectory_sprint1_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint1_20260601.md)              |
+| Sprint 2          | IC バッチ · `trajectory_sprint2_ic_w19_w21.json` — [`otp_e_trajectory_sprint2_ic_w19_w21_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint2_ic_w19_w21_20260601.md)                    |
+| Sprint 2 残差     | **R-τ-E1** — `late_drift` 発走 30 分以内告知不足時は発走近傍 2 点代用（`odds_trajectory_features.py`）                                                                                          |
+| Sprint 3          | プロキシ ablation（train w19+w20 / test w21）· replay ストラット · 人気列 — [`otp_e_trajectory_sprint3_w19_w21_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint3_w19_w21_20260601.md) |
+| 採数（IC プール） | `odds_at_tau_now` **-0.29** · `drift_60_30` **-0.11** · `late_drift` **+0.075**                                                                                                                 |
+| 採数（ablation）  | best ΔAUC **`drift_60_30` ≈ +0.0003**（ゲート 0.005 **未達**）· `adoption_recommendation` **`no_go_production`**                                                                                |
+| 本番配線          | **No-Go**（設計 [`odds-time-pipeline-design.md`](../spec/odds-time-pipeline-design.md) §7.2）                                                                                                   |
+| 中間 CSV          | `_sprint2_holdout_predictions.csv`（**.gitignore**）                                                                                                                                            |
+| 付帯              | ユニットテスト Meta live 隔離（`tests/conftest.py` `_isolate_meta_live_models`）· CI format（`evaluate_runtime_profile_replay.py`）                                                             |
+
+### 6.26 週次 P0-A **2026w22** と shrink 推奨（2026-06-01）
+
+| 項目         | 内容                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| データ到達   | DB で **2026-05-30〜05-31**（ISO 週内 2 開催日・48 レース・出走行 705）が利用可能。`[period].test_end = "2026-05-31"` に延長（c02・stepe・primary/shadow メタ TOML）。初回全鎖は TOML 未同期で Step 4 失敗→**再実行**で完走。                                                                                                                                                                                                                                                                                                  |
+| Stage1・メタ | 全鎖 [`scripts/ops/p0a_w21_full_chain.sh`](../../scripts/ops/p0a_w21_full_chain.sh)。c02 Run `artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003/20260601-184216/`（`decision=PASS`）。stepe Run `artifacts/backtest/unified_opt_p24_stepe_catboost_blend_w098_w13/20260601-200850/`。strict 確定オッズ `artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w22_test_end_20260531.csv`。`build_meta_dataset` は **`--partial-predictions-odds-fallback`**。メタ CSV **136275** 行。 |
+| P0-A 成果物  | `artifacts/monitoring/mvp_weekly/2026w22.json`（`operation_recommendation.action=shrink`・`rollback_reason=rollback_roi_streak_warn`）。primary メタ Run `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260601-221724/`。スナップショット `artifacts/monitoring/mvp_weekly/status_snapshots/20260601_p0b_2026w22_check_weekly_operation_status.json`（`overall_ok=false`・補正 NaN 週）。                                                                                                       |
+| 運用判定     | `recommended_action=shrink`（`stop` ではない）。`check-weekly-operation-status` は **`cf_drift_rate` NaN** で `overall_ok=false`。週次 `n_bets`（補正サマリ）は **2**（帯域 3.5–10・週内全外れで補正 NaN）。                                                                                                                                                                                                                                                                                                                   |
+| no-bet 監視  | `race_decision` は **BET=47**・**NO_BET=1**。乖離監査 `prediction_source_divergence_20260601_p0a_w22.json`（`warnings=[]`・`top_horse_match_rate=0.95`）。                                                                                                                                                                                                                                                                                                                                                                     |
+| 本番反映     | 本実行は **ローカル / 開発ホスト**で `artifacts/models` を c02 Run で更新済み。**別ホスト本番**では `operations-guide.md` **§5.1.3** に従い `stage1_*` 同期と API 再起動を**別途確認**すること。                                                                                                                                                                                                                                                                                                                               |
+| 証跡         | [`p0a_w22_prep_20260601.md`](../analysis/evidence/p0a_w22_prep_20260601.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+
+### 6.27 P17 Stage 4 ルート昇格リリース（2026-05-27）
+
+| 項目             | 内容                                                                                                                                                           |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PR               | [#6](https://github.com/fluxrozin/vanguard/pull/6) @ `9711d3f`（`feat/p17-stage4-route-promotion`）                                                            |
+| 新 UI URL        | `/` → `/pro` · `/pro/*` · `/play/*`（`frontend/src/app/(operator)/`）                                                                                          |
+| 旧 UI 隔離       | `/legacy` · `/legacy/monitoring` · `/legacy/race/*`                                                                                                            |
+| 互換リダイレクト | `/v2/*` → `/pro` · 旧 `/monitoring`・`/race/:raceId` → `/legacy/*`（301）                                                                                      |
+| 旧 REST 廃止     | `GET/PUT /api/predictions/single-race-*` → **410 Gone**（`SINGLE_RACE_OPT_RETIRED`）。予測 POST 内 `single_race_opt` エンジンは**維持**                        |
+| スナップショット | `artifacts/legacy_single_race/20260527/`                                                                                                                       |
+| 文書             | [`webui-guide.md`](../spec/webui-guide.md) **Stable (v3.0)** に格上げ                                                                                          |
+| 運用方針         | 日常運用は **`/pro`・`/play` のみ**。レガシー UI ソース削除は **Stage 5 観察後**に別 PR                                                                        |
+| 証跡             | [`doctrine_integration_P17_stage4_release_20260527.md`](../analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md) · Stage 5 kickoff 同フォルダ |
+
+### 6.28 C#25 BetTypeSpec 本番 GO（2026-06-02）
+
+| 項目         | 内容                                                                                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 合議         | **C25-GO-1〜4 可決**（三者承認）· 採用経路 **案 C のみ**（`SPEC=1` + `BUDGET_NEUTRAL=1`）                                                                     |
+| 技術ゲート   | 層 B PASS · WSL 再現 · Docker smoke · 合議直前 verify PASS                                                                                                    |
+| NAS 反映     | DS1823xs `/volume1/docker/vanguard` · `verify_bet_type_spec_staging --require-enabled` **`all_pass=true`**                                                    |
+| 環境変数     | `VANGUARD_BET_TYPE_SPEC=1` · `VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1`（`BUDGET_NEUTRAL=0` 禁止 — C25-GO-3）                                                  |
+| 変更しない   | `best_portfolio_config.toml` · `budget_profile_5000_180000.toml` · Kelly / MILP / `ev_adj` 定義                                                               |
+| forward 監視 | **2026w23** 目視（C25-GO-2 waiver · DB 未到達時は forward 監視のみ）                                                                                          |
+| 証跡         | [`doctrine_integration_bet_type_spec_prod_go_20260602.md`](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) · checklist §C25 更新 |

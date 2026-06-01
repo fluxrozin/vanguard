@@ -379,12 +379,12 @@ Gate 1〜2（`zone_filter_enabled=False`）の間は、`doctrine_alignment.zone_
 
 **正本**: [`optimization-design.md`](../spec/optimization-design.md) §10.8.2–§10.8.3 · Plan §5.1.6 · **案 C 採用** — [議事録](../analysis/evidence/doctrine_integration_s10_25_bet_type_spec_option_c_council_minutes_20260602.md)
 
-| 段階       | 手順                                                                                                                            | 完了条件                                                                                                                                                                                   |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1. 実装    | `bet_type_spec.py` + `_compute_bet_amount(bet_type=...)` 配線                                                                   | 単体テスト PASS                                                                                                                                                                            |
-| 2. 層 B    | 層 B+ replay（フラグ ON vs OFF 比較）                                                                                           | ROI ±5% · DD 非悪化 — evidence 起票                                                                                                                                                        |
-| 3. staging | `SPEC=1` + `BUDGET_NEUTRAL=1` — [staging evidence](../analysis/evidence/doctrine_integration_bet_type_spec_staging_20260602.md) | env 反映 **完了** · PAT 1 週 **観察中**（w23 週次目視）                                                                                                                                    |
-| 4. prod GO | 三者合議                                                                                                                        | [pack](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_council_pack_20260602.md) · [evidence](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) |
+| 段階       | 手順                                                                                                                            | 完了条件                                                                                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. 実装    | `bet_type_spec.py` + `_compute_bet_amount(bet_type=...)` 配線                                                                   | 単体テスト PASS                                                                                                                                                      |
+| 2. 層 B    | 層 B+ replay（フラグ ON vs OFF 比較）                                                                                           | ROI ±5% · DD 非悪化 — evidence 起票                                                                                                                                  |
+| 3. staging | `SPEC=1` + `BUDGET_NEUTRAL=1` — [staging evidence](../analysis/evidence/doctrine_integration_bet_type_spec_staging_20260602.md) | env 反映 **完了** · PAT 1 週 **観察中**（w23 週次目視）                                                                                                              |
+| 4. prod GO | 三者合議 + NAS 反映                                                                                                             | [evidence](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) **C25-GO-1 完了**（2026-06-02 · verify PASS）· C25-GO-2 forward **w23 待ち** |
 
 **案 C（予算中立化）**: `VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1`（**SPEC=1 必須**）— レース合計を OFF 水準に再スケール。設計正本 [option C evidence](../analysis/evidence/doctrine_integration_bet_type_spec_option_c_budget_neutral_20260602.md) · §10.8.2.6。
 
@@ -396,14 +396,21 @@ env -u DB_HOST -u DB_PORT -u DB_NAME -u DB_USER -u DB_PASSWORD \
   --output-dir artifacts/portfolio_sim_shadow/bet_type_spec_layer_b_neutral_20260602
 ```
 
-**staging 起動（案 C）**:
+**案 C 有効化（Docker）**:
+
+| 環境     | 手順                                                                                                                                                                            |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NAS 本番 | `.env` に `SPEC=1` · `BUDGET_NEUTRAL=1` → `docker compose up -d --build api`（[prod GO evidence](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md)） |
+| WSL dev  | `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build api`（`dev.yml` が api に 1/1）                                                                   |
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.staging-bet-type-spec.yml up -d --build api
+# コンテナ内検証（イメージ再ビルド後 · Dockerfile.api に同梱）
+docker compose exec api uv run python scripts/verify_bet_type_spec_staging.py --require-enabled
+# または
 uv run task app:verify-bet-type-spec-staging
 ```
 
-WSL dev: `docker compose -f docker-compose.yml -f docker-compose.dev.yml`（`docker-compose.dev.yml` が api に 1/1 を注入）。検証スクリプトは **イメージ再ビルド後**に `exec api` で実行可能（`Dockerfile.api` に同梱）。未ビルド時はホストで `env VANGUARD_BET_TYPE_SPEC=1 ... uv run task app:verify-bet-type-spec-staging`。
+未ビルド時はホストで `env VANGUARD_BET_TYPE_SPEC=1 VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1 uv run task app:verify-bet-type-spec-staging`。
 
 **ロールバック**: `VANGUARD_BET_TYPE_SPEC=0` または env 削除 — Kelly のみに即復帰。`kelly_fraction` / prod TOML は変更しない。
 

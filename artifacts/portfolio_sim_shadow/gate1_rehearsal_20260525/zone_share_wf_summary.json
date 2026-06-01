@@ -114,31 +114,11 @@
         "C": 0.17152658662092624
       },
       "within_anchor": true
-    },
-    {
-      "stratum": "gap",
-      "week_label": "2026w09",
-      "zone_share": {
-        "A": 0.20218579234972678,
-        "B": 0.5964090554254489,
-        "C": 0.20140515222482436
-      },
-      "within_anchor": false
-    },
-    {
-      "stratum": "gap",
-      "week_label": "2026w14",
-      "zone_share": {
-        "A": 0.3240963855421687,
-        "B": 0.5975903614457831,
-        "C": 0.0783132530120482
-      },
-      "within_anchor": true
     }
   ],
   "summary": {
-    "n_weeks": 12,
-    "within_anchor_weeks": 8,
-    "outside_anchor_weeks": 4
+    "n_weeks": 10,
+    "within_anchor_weeks": 7,
+    "outside_anchor_weeks": 3
   }
 }

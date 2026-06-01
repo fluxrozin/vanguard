@@ -14,11 +14,12 @@
 
 ## 2. 正本ファイル一覧（evidence除外）
 
-### 2.1 guide（4 本）
+### 2.1 guide（5 本）
 
 - `docs/guide/execution-backlog.md`
 - `docs/guide/operations-guide.md`
 - `docs/guide/strategy-and-roadmap.md`
+- `docs/guide/docs-sync.md`（ドキュメント同期 — トリガー × 更新先の正本）
 - `docs/guide/llm-comprehensive-review-prompts.md`（Cursor Agent 向け総合レビュー完成版プロンプト）
 
 ### 2.2 spec（12 本）
@@ -45,22 +46,23 @@
 
 1. 直近作業: `docs/guide/execution-backlog.md`
 2. 運用手順: `docs/guide/operations-guide.md`
-3. 戦略判断: `docs/guide/strategy-and-roadmap.md`（**現在地 2026-06-01**）
-4. 設計仕様: `docs/spec/system-design.md`
-5. Layer1/Decision: `docs/spec/layer1-decision-layer-spec.md`
-6. 契約仕様: `docs/spec/api-and-data-contract.md`
-7. 戦略設計: `docs/spec/optimization-design.md`
-8. 手法規約: `docs/spec/methodology-and-metrics.md`
-9. 特徴選択: `docs/spec/feature-selection-protocol.md`（§11: リーク境界・前走データ）
-10. 中長期タスク: `docs/spec/future-work-track.md`（§8.6: 異種スタック診断）
-11. UI 仕様: `docs/spec/webui-guide.md`
-12. オッズ時点パイプライン: `docs/spec/odds-time-pipeline-design.md`（C/D 本番配線済・E は研究 No-Go）
-13. 履歴参照: `docs/history/results-history.md`（§6.24 OTP-D3 · §6.25 OTP-E）
-14. 詳細証跡: `docs/analysis/evidence/`
-15. 当面の作業計画: `work/plan/doctrine-integration-plan.md`（思想体系統合・P17 Stage 4 リリース済・Stage 5 観察中）
-16. マルチユーザー + 自動予測: `work/plan/multi-user-auto-predict-plan.md`（Phase 0–5 **実装済**・Phase 5 条件付き GO — 自動予測初回実走は開催日保留）
-17. 戦術プリセット v2: `work/plan/tactic-preset-redesign-design.md`（`TacticProfile` 正本 · Gate 2 条件付き GO staging）
-18. 総合レビュー: `work/review/comprehensive_review_repo_head_20260529.md`（Major/Minor 0 件 · PASS）
+3. 戦略判断: `docs/guide/strategy-and-roadmap.md`（**現在地 2026-06-02**）
+4. ドキュメント同期: `docs/guide/docs-sync.md`（正本更新トリガー一覧）
+5. 設計仕様: `docs/spec/system-design.md`
+6. Layer1/Decision: `docs/spec/layer1-decision-layer-spec.md`
+7. 契約仕様: `docs/spec/api-and-data-contract.md`
+8. 戦略設計: `docs/spec/optimization-design.md`
+9. 手法規約: `docs/spec/methodology-and-metrics.md`
+10. 特徴選択: `docs/spec/feature-selection-protocol.md`（§11: リーク境界・前走データ）
+11. 中長期タスク: `docs/spec/future-work-track.md`（§8.6: 異種スタック診断）
+12. UI 仕様: `docs/spec/webui-guide.md`
+13. オッズ時点パイプライン: `docs/spec/odds-time-pipeline-design.md`（C/D 本番配線済・E は研究 No-Go）
+14. 履歴参照: `docs/history/results-history.md`（§6.24 OTP-D3 · §6.28 C#25 prod GO）
+15. 詳細証跡: `docs/analysis/evidence/`
+16. 当面の作業計画: `work/plan/doctrine-integration-plan.md`（思想体系統合・P17 Stage 4 リリース済・Stage 5 観察中）
+17. マルチユーザー + 自動予測: `work/plan/multi-user-auto-predict-plan.md`（Phase 0–5 **実装済**・Phase 5 条件付き GO — 自動予測初回実走は開催日保留）
+18. 戦術プリセット v2: `work/plan/tactic-preset-redesign-design.md`（`TacticProfile` 正本 · Gate 2 条件付き GO staging）
+19. 総合レビュー: [`comprehensive_review_repo_head_20260529.md`](analysis/evidence/comprehensive_review_repo_head_20260529.md)（Major/Minor 0 件 · PASS）
 
 ## 4. 移行中ドキュメントの扱い
 
@@ -70,10 +72,11 @@
 
 ## 5. 更新ルール
 
-1. 正本を更新したら関連正本を同時更新する
-2. 証跡を追加したら `docs/analysis/evidence/` に配置する
-3. ファイル名は命名規約（かな・ローマ字禁止、日付付与禁止）に従う
-4. 変更後はリンク整合と文書同期を確認する
+正本を更新したときの**トリガー × 更新先**は [`docs/guide/docs-sync.md`](guide/docs-sync.md) を正本とする。エージェント向け要約は [`.cursor/rules/docs-sync.mdc`](../.cursor/rules/docs-sync.mdc)。
+
+1. 証跡を追加したら `docs/analysis/evidence/` に配置する
+2. ファイル名は命名規約（かな・ローマ字禁止、日付付与禁止）に従う
+3. 変更後は `uv run task docs:lint && uv run task docs:format:check` を実行する
 
 ## 6. `artifacts/` と Git
 

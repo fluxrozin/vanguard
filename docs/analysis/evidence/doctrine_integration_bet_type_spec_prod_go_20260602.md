@@ -10,7 +10,7 @@
 | 議事録          | [minutes](./doctrine_integration_bet_type_spec_prod_go_council_minutes_20260602.md)   |
 | 決議票          | [ballot](./doctrine_integration_bet_type_spec_prod_go_council_ballot_20260602.md)     |
 | 技術ゲート      | **充足**（層 B · WSL 再現 · Docker smoke · 合議直前 verify PASS）                     |
-| NAS `.env` 反映 | **合議可決済み · 未実施**（運用責任者が NAS で実施）                                  |
+| NAS `.env` 反映 | **完了**（2026-06-02 · DS1823xs `/volume1/docker/vanguard` · verify `all_pass=true`） |
 | 実週 w23 目視   | **forward 監視**（C25-GO-2 waiver · DB 未到達）                                       |
 
 ---
@@ -73,7 +73,7 @@ pooled: ROI +0.3% · DD 非悪化 · `gate.layer_b_pass=true`
 
 ---
 
-## NAS 実施手順（可決後 · 未実施）
+## NAS 実施手順（C25-GO-1 · 実施済）
 
 ```bash
 # NAS 上（keiba-lab.com）
@@ -95,14 +95,26 @@ docker compose exec api \
 
 ---
 
-## 実施記録（NAS 反映後に更新）
+## 実施記録（C25-GO-1）
 
-| 項目                | 値       |
-| ------------------- | -------- |
-| NAS `.env` 反映日時 | _未実施_ |
-| api 再起動          | _未実施_ |
-| コンテナ verify     | _未実施_ |
-| 実施者              | _—_      |
+| 項目                | 値                                                                |
+| ------------------- | ----------------------------------------------------------------- |
+| ホスト              | `deploy@DS1823xs:/volume1/docker/vanguard`                        |
+| NAS `.env` 反映日時 | **2026-06-02**（`VANGUARD_BET_TYPE_SPEC=1` · `BUDGET_NEUTRAL=1`） |
+| api 再起動          | `docker compose up -d --build api --wait`                         |
+| コンテナ verify     | **PASS** — `generated_at=2026-06-01T16:56:16Z` · `all_pass=true`  |
+| 実施者              | 運用（deploy）                                                    |
+
+### verify サマリ（NAS prod · `--require-enabled`）
+
+| check                       | passed | detail                                            |
+| --------------------------- | ------ | ------------------------------------------------- |
+| settings_api_bet_type_spec  | ✅     | `settings_api.bet_type_spec=True runtime=True`    |
+| settings_api_budget_neutral | ✅     | `settings_api.bet_type_spec_budget_neutral=True`  |
+| env_spec_raw                | ✅     | `VANGUARD_BET_TYPE_SPEC='1'`                      |
+| env_neutral_raw             | ✅     | `VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL='1'`       |
+| staging_flags_on            | ✅     | `spec_on=True neutral_on=True`                    |
+| race_neutral_smoke          | ✅     | `total_in=5000 total_out=5000 shape_changed=True` |
 
 ---
 

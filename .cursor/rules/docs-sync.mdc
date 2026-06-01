@@ -1,0 +1,44 @@
+---
+description: ドキュメント同期更新 — トリガー別の必須更新先（guide/spec/history/evidence）
+globs:
+  - "docs/**/*.md"
+  - "work/plan/**/*.md"
+  - "README.md"
+alwaysApply: false
+---
+
+# ドキュメント同期更新
+
+正本: [`docs/guide/docs-sync.md`](../../docs/guide/docs-sync.md)
+
+## レイヤ（1 行）
+
+- **guide** = 現在地/キュー · **spec** = 契約 · **history §6** = 節目要約 · **evidence** = 詳細
+- **`archived-logs.md` へ新規追記禁止**
+
+## 必須トリガー
+
+| トリガー | 必ず更新 |
+| -------- | -------- |
+| P0-A 週次完走 | `execution-backlog` · evidence `p0a_wNN_prep` · **`results-history` §6** |
+| 本番 TOML/portfolio/`.env` 採用 | 該当 spec · `operations-guide` · **`results-history` §6** |
+| Doctrine GO/Gate | checklist · evidence · **`results-history` §6** |
+| API 契約変更 | `api-and-data-contract` · OpenAPI export · frontend types |
+| 券種/指標/停止条件変更 | T3-5 — spec 横断（`docs-sync.md` §2） |
+| 総合レビュー完走（節目） | evidence `comprehensive_review_*` · checklist · **`results-history` §6** |
+
+## §6 追記ルール
+
+- 確定節目のみ · `### 6.N タイトル（YYYY-MM-DD）` + 表 + evidence リンク
+- 目次に `6.N` を追加 · backlog/evidence と長文二重化しない
+- 層 B+ / dry-run は §6 **不要**
+
+## 禁止・注意
+
+- **`archived-logs.md` へ新規追記禁止**
+- **層 B+ / dry-run → §6 不要** · **P0 完走 / GO → §6 + evidence 必須**
+- **guide に長文実験ログを書かない**（evidence / archived-logs へ）
+
+## 完了
+
+`uv run task docs:lint && uv run task docs:format:check`（docs 編集後）

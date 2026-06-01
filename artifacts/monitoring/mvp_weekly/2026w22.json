@@ -411,5 +411,23 @@
   "rollback_reason": "rollback_roi_streak_warn",
   "rollback_consecutive_roi_lt_1_weeks": 2,
   "rollback_consecutive_guardrail_weeks": 1,
-  "non_stop_recommendation_streak_weeks": 49
+  "non_stop_recommendation_streak_weeks": 49,
+  "staking_mode_shadow_diff": {
+    "available": true,
+    "reason": "ok",
+    "shadow_weekly_path": "artifacts/monitoring/mvp_weekly/2026w22_shadow_kelly_full.json",
+    "prod": {
+      "roi_proxy_corrected": 0.0,
+      "max_drawdown": -0.001001001001001001,
+      "n_bets": 2
+    },
+    "kelly_full": {
+      "roi_proxy_corrected": 0.5508206468478689,
+      "max_drawdown": -27160.540404989748,
+      "n_bets": 47
+    },
+    "roi_proxy_diff_pct": 0.0,
+    "max_drawdown_diff": -27160.539403988747,
+    "n_bets_diff_pct": 2250.0
+  }
 }

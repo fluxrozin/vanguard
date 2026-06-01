@@ -47,11 +47,11 @@
 
 ### 3.1 否決案
 
-| 案  | 内容                                                                 | 不採用理由                                                   |
-| --- | -------------------------------------------------------------------- | ------------------------------------------------------------ |
-| A   | w23 到達まで Prod GO 禁止                                            | 層 B 4w + WSL 再現で技術ゲート充足；P1/P3 前倒し GO 先例     |
-| B   | v1.1 のみ（NEUTRAL=0）で GO                                          | 層 B FAIL · 採用合議で否決済み                               |
-| C   | `docker-compose.staging-bet-type-spec.yml` を本番 compose に常時併用 | ファイル名は staging 専用；**GO 後は `.env` 明示**を正とする |
+| 案  | 内容                                                                 | 不採用理由                                                                                   |
+| --- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| A   | w23 到達まで Prod GO 禁止                                            | 層 B 4w + WSL 再現で技術ゲート充足；P1/P3 前倒し GO 先例                                     |
+| B   | v1.1 のみ（NEUTRAL=0）で GO                                          | 層 B FAIL · 採用合議で否決済み                                                               |
+| C   | `docker-compose.staging-bet-type-spec.yml` を本番 compose に常時併用 | ファイル名は staging 専用；**GO 後は `.env` 明示**を正とする（当時の compose は **削除済**） |
 
 ---
 
@@ -66,7 +66,7 @@
 | `configs/portfolio/*.toml`                           | **変更しない**                                                                |
 | `artifacts/portfolio_opt/best_portfolio_config.toml` | **変更しない**                                                                |
 
-**使用しない**: `docker compose -f docker-compose.yml -f docker-compose.staging-bet-type-spec.yml` を **keiba-lab 本番運用の正**にしない（検証用オーバーライドのまま）。
+**本番の正**: NAS `.env` の `1 / 1` のみ。当時の検証用 `docker-compose.staging-bet-type-spec.yml` は **削除済**（keiba-lab 本番運用の正にしない方針は維持）。
 
 ### 4.2 可決後手順（運用責任者）
 

@@ -66,7 +66,7 @@
 
 **2026-05-28 §10 #22 可決**: 層 B+ 採用・forward §A 代用禁止 — [minutes](../../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_minutes_20260528.md) / [ballot](../../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_ballot_20260528.md) / [改定案](./doctrine-integration-plan-amendment-4.7-layer-b-plus.md)
 
-**2026-06-02 C#25**: 案 B（v1.1）可決 · v1.1 層 B **FAIL** · **案 C 採用可決** · **Prod GO 合議可決** — [option C minutes](../../docs/analysis/evidence/doctrine_integration_s10_25_bet_type_spec_option_c_council_minutes_20260602.md) · [prod GO minutes](../../docs/analysis/evidence/doctrine_integration_bet_type_spec_prod_go_council_minutes_20260602.md) · NAS `.env` **未反映**
+**2026-06-02 C#25**: 案 B（v1.1）可決 · v1.1 層 B **FAIL** · **案 C 採用可決** · **Prod GO NAS 反映完了** — [option C minutes](../../docs/analysis/evidence/doctrine_integration_s10_25_bet_type_spec_option_c_council_minutes_20260602.md) · [prod GO evidence](../../docs/analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md)
 
 **2026-05-28 日次オペ 1–6**: forward プローブ（w22/w23 **0 行**）· P17 Stage 5 監視 ✅ · layer A dry-run w23 ✅ · **B+-4** w10–w13 再 replay ✅ · Gate 1 正式下書き起票 — [B+-4](../../docs/analysis/evidence/doctrine_integration_layer_b_plus_prod_post_p3_go_20260528.md) / [Gate1 draft](../../docs/analysis/evidence/doctrine_integration_gate1_formal_draft_20260528.md)
 
@@ -641,11 +641,11 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 - [x] 案 C 予算中立化設計 — [option C](../analysis/evidence/doctrine_integration_bet_type_spec_option_c_budget_neutral_20260602.md) · `apply_bet_type_spec_race_stake_profile`
 - [x] 層 B replay（案 C · NEUTRAL=1）— [PASS](../analysis/evidence/doctrine_integration_bet_type_spec_layer_b_option_c_20260602.md)
 - [x] **案 C 採用合議** — [minutes](../../docs/analysis/evidence/doctrine_integration_s10_25_bet_type_spec_option_c_council_minutes_20260602.md)（v1.1 のみ ON **否決**）
-- [x] staging env 反映 — [staging evidence](../../docs/analysis/evidence/doctrine_integration_bet_type_spec_staging_20260602.md) · `docker-compose.staging-bet-type-spec.yml`
+- [x] staging env 反映 — [staging evidence](../../docs/analysis/evidence/doctrine_integration_bet_type_spec_staging_20260602.md) · `.env` / `docker-compose.dev.yml`（当時の staging compose は Prod GO 後削除）
 - [x] WSL 技術 PAT（層 B 再現 + Docker verify）— `bet_type_spec_layer_b_wsl_pat_20260602`
 - [ ] staging PAT 1 週目視（**2026w23 forward** · DB 到達後）— §4.3.5
 - [x] prod GO 合議 — [minutes](../../docs/analysis/evidence/doctrine_integration_bet_type_spec_prod_go_council_minutes_20260602.md) · [ballot](../../docs/analysis/evidence/doctrine_integration_bet_type_spec_prod_go_council_ballot_20260602.md) · [evidence](../../docs/analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md)（**2026-06-02 可決**）
-- [ ] NAS prod `.env` 反映 + api 再起動 + コンテナ verify — C25-GO-1 可決後
+- [x] NAS prod `.env` 反映 + api 再起動 + コンテナ verify — [prod GO evidence](../../docs/analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md)（**2026-06-02** · verify `all_pass=true`）
 - [x] R#21 層 B ゲート — 案 C PASS
 
 ### 4.28 #24 **プリセット係数キャリブの基準点 T_preset（層 C）**（2026-05-28 可決）

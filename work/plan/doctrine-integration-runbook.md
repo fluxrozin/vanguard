@@ -1451,7 +1451,7 @@ npm --prefix frontend run types:generate:api
 
 1. Plan §7.2 の Gate 1〜4 の通過条件を [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) Gate 章で確認する。
 2. `docs/analysis/evidence/doctrine_integration_gate<n>_<yyyymmdd>.md` に Gate 判定証跡を起票する。
-3. `docs/history/results-history.md` §6 に節目記録を 1 段落追記する（`.cursor/rules/docs-maintenance.mdc` 準拠）。
+3. `docs/history/results-history.md` §6 に節目記録を 1 段落追記する（[`.cursor/rules/docs-sync.mdc`](../../.cursor/rules/docs-sync.mdc) · [`docs/guide/docs-sync.md`](../../docs/guide/docs-sync.md) §3 準拠）。
 4. 四半期合議の議事録（`docs/analysis/evidence/doctrine_council_<yyyymmdd>.md`）に Gate 判定結果を残す。
 
 ### 18.3 思想ロールバック発火時の共通アクション

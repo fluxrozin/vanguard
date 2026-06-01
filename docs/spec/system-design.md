@@ -224,14 +224,14 @@ DB キー・表示契約の詳細は [`api-and-data-contract.md`](api-and-data-c
 
 ### 7.4 認証・マルチユーザー・自動予測（2026-05-29 本番）
 
-| 領域          | 実装                                                                                          | 正本参照                                           |
-| ------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| アプリ DB     | `vanguard_app`（Alembic）— ユーザー台帳・日次支出・推論キャッシュ・自動予測・手動ロック       | `multi-user-auto-predict-design.md` §3             |
-| 認証フロー    | Auth.js（Google OAuth）→ `POST /api/internal/auth/upsert-on-login` → FastAPI `AuthMiddleware` | `webui-guide.md` §7.9                              |
-| ユーザー状態  | `pending` / `active` / `disabled` — admin 承認 UI（`/pro/admin/users`）                       | `operations-guide.md` §5.9                         |
-| per-user 予算 | `apply_execution_for_user` + `user_daily_spend` + 設定 UI mutation preview/commit             | `api-and-data-contract.md` §6.3                    |
-| 自動予測      | `scheduler/auto_predict.py` — 発走 30 分前〜5 分前リトライ・**標準戦術固定**・手動ロック尊重  | `operations-guide.md` §5.10                        |
-| PLAY 所有者   | session owner チェック + パスサニタイズ                                                       | `comprehensive_review_repo_head_20260529.md` R-004 |
+| 領域          | 実装                                                                                          | 正本参照                                                                                                              |
+| ------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| アプリ DB     | `vanguard_app`（Alembic）— ユーザー台帳・日次支出・推論キャッシュ・自動予測・手動ロック       | `multi-user-auto-predict-design.md` §3                                                                                |
+| 認証フロー    | Auth.js（Google OAuth）→ `POST /api/internal/auth/upsert-on-login` → FastAPI `AuthMiddleware` | `webui-guide.md` §7.9                                                                                                 |
+| ユーザー状態  | `pending` / `active` / `disabled` — admin 承認 UI（`/pro/admin/users`）                       | `operations-guide.md` §5.9                                                                                            |
+| per-user 予算 | `apply_execution_for_user` + `user_daily_spend` + 設定 UI mutation preview/commit             | `api-and-data-contract.md` §6.3                                                                                       |
+| 自動予測      | `scheduler/auto_predict.py` — 発走 30 分前〜5 分前リトライ・**標準戦術固定**・手動ロック尊重  | `operations-guide.md` §5.10                                                                                           |
+| PLAY 所有者   | session owner チェック + パスサニタイズ                                                       | [`comprehensive_review_repo_head_20260529.md`](../analysis/evidence/comprehensive_review_repo_head_20260529.md) R-004 |
 
 **LLM 補助予測**: ランタイム未実装。DB コメント等に言及があるのみ（将来 R&D）。
 
