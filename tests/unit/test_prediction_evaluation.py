@@ -62,27 +62,42 @@ def _ticket_exacta(*, first: int, second: int, stake: int = 100, race_id: str = 
 
 def test_evaluate_win_hit_and_miss() -> None:
     rows: list[PayoutRow] = [
-        {"race_id": "R1", "payout_type": "win", "horse_numbers": [3], "payout_amount": 450},
+        {
+            "race_id": "R1",
+            "payout_type": "win",
+            "horse_numbers": [3],
+            "payout_amount": 450,
+            "popularity": 3,
+        },
     ]
     tickets = [_ticket_win(hn=3, stake=200), _ticket_win(hn=5, stake=100)]
     ev = evaluate_prediction_tickets_only(tickets, rows)
     assert ev[0].is_hit is True
     assert ev[0].payout_amount_per_100 == 450
+    assert ev[0].payout_popularity == 3
     assert ev[0].return_jpy == (200 * 450) // 100
     assert ev[0].profit_jpy == ev[0].return_jpy - 200
     assert ev[1].is_hit is False
     assert ev[1].return_jpy == 0
     assert ev[1].profit_jpy == -100
+    assert ev[1].payout_popularity is None
 
 
 def test_evaluate_wide_unordered_match() -> None:
     rows: list[PayoutRow] = [
-        {"race_id": "R1", "payout_type": "wide", "horse_numbers": "5-2", "payout_amount": 1200},
+        {
+            "race_id": "R1",
+            "payout_type": "wide",
+            "horse_numbers": "5-2",
+            "payout_amount": 1200,
+            "popularity": 5,
+        },
     ]
     tickets = [_ticket_wide(a=2, b=5, stake=100)]
     ev = evaluate_prediction_tickets_only(tickets, rows)
     assert ev[0].is_hit is True
     assert ev[0].return_jpy == 1200
+    assert ev[0].payout_popularity == 5
 
 
 def test_evaluate_exacta_order_sensitive() -> None:

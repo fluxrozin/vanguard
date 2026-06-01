@@ -383,6 +383,11 @@ class EvaluatedTicketResult(BaseModel):
         ge=0,
         description="100 円あたり払戻金額(JRA 形式)。不的中時は 0",
     )
+    payout_popularity: int | None = Field(
+        default=None,
+        ge=1,
+        description="的中時の払戻行人気順位 (payouts.popularity。1=1番人気)。不的中・欠損時は null",
+    )
     return_jpy: int = Field(ge=0, description="払戻金合計(円・切り捨て)")
     profit_jpy: int = Field(description="損益(円)=払戻-投資")
 

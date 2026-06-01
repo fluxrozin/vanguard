@@ -94,7 +94,7 @@ export function PatInstructionListRow({
 }: {
   line: Pick<PatInstructionLine, "compact" | "label" | "betType">;
   trailingText: string;
-  /** 金額の直前に表示する補助文言（例: 払戻倍率1.2倍）。 */
+  /** 金額の直前に表示する補助文言（例: 2人気・払戻倍率5.5倍）。 */
   trailingAuxText?: string;
   isReference?: boolean;
   selectionPresentation?: "compact" | "responsive";

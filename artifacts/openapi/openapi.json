@@ -3465,6 +3465,19 @@
             "title": "Payout Amount Per 100",
             "description": "100 円あたり払戻金額(JRA 形式)。不的中時は 0"
           },
+          "payout_popularity": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payout Popularity",
+            "description": "的中時の払戻行人気順位 (payouts.popularity。1=1番人気)。不的中・欠損時は null"
+          },
           "return_jpy": {
             "type": "integer",
             "minimum": 0.0,

@@ -47,6 +47,32 @@ export function formatPayoutMultipleLabel(payoutAmountPer100: number): string {
   return `払戻倍率${(payoutAmountPer100 / 100).toFixed(1)}倍`;
 }
 
+/** payouts.popularity 由来の人気表記（例: 3人気）。欠損時は null。 */
+export function formatPayoutPopularityLabel(
+  popularity: number | null | undefined,
+): string | null {
+  if (
+    typeof popularity !== "number" ||
+    !Number.isFinite(popularity) ||
+    popularity <= 0
+  ) {
+    return null;
+  }
+  return `${popularity}人気`;
+}
+
+/** 的中馬券行: 人気 + 払戻倍率（例: 2人気・払戻倍率5.5倍）。人気欠損時は払戻倍率のみ。 */
+export function formatPayoutHitAuxLabel(
+  payoutAmountPer100: number,
+  popularity?: number | null,
+): string {
+  const multipleLabel = formatPayoutMultipleLabel(payoutAmountPer100);
+  const popularityLabel = formatPayoutPopularityLabel(popularity);
+  return popularityLabel
+    ? `${popularityLabel}・${multipleLabel}`
+    : multipleLabel;
+}
+
 export function formatTicketSelection(ticket: PredictionTicket): string {
   const extended = ticket as ExtendedPredictionTicket;
   const isPairBet =

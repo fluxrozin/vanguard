@@ -1,7 +1,7 @@
 """レース単位の払戻取得."""
 
 from collections.abc import Sequence
-from typing import Any, TypedDict, cast
+from typing import Any, NotRequired, TypedDict, cast
 
 import psycopg2.extensions
 import structlog
@@ -18,7 +18,8 @@ SELECT
     race_id,
     payout_type,
     horse_numbers,
-    payout_amount
+    payout_amount,
+    popularity
 FROM payouts
 WHERE race_id = %s
 """
@@ -28,7 +29,8 @@ SELECT
     race_id,
     payout_type,
     horse_numbers,
-    payout_amount
+    payout_amount,
+    popularity
 FROM payouts
 WHERE race_id = ANY(%s)
 ORDER BY race_id, payout_type, horse_numbers
@@ -42,6 +44,7 @@ class PayoutRow(TypedDict):
     payout_type: str
     horse_numbers: object
     payout_amount: int
+    popularity: NotRequired[int | None]
 
 
 def _coerce_payout_amount(raw: object) -> int:
@@ -49,6 +52,30 @@ def _coerce_payout_amount(raw: object) -> int:
     if raw is None:
         return 0
     return int(cast(Any, raw))
+
+
+def _coerce_popularity(raw: object) -> int | None:
+    """NULL や 0 以下を欠損として扱う."""
+    if raw is None:
+        return None
+    try:
+        value = int(cast(Any, raw))
+    except (TypeError, ValueError):
+        return None
+    return value if value > 0 else None
+
+
+def _row_to_payout_row(row: dict[str, object]) -> PayoutRow:
+    return cast(
+        PayoutRow,
+        {
+            "race_id": str(row["race_id"]),
+            "payout_type": str(row["payout_type"] or ""),
+            "horse_numbers": row["horse_numbers"],
+            "payout_amount": _coerce_payout_amount(row["payout_amount"]),
+            "popularity": _coerce_popularity(row.get("popularity")),
+        },
+    )
 
 
 _dict_cursor = dict_cursor
@@ -63,21 +90,7 @@ def fetch_payouts_for_race(race_id: str) -> list[PayoutRow]:
     except psycopg2.Error as e:
         logger.error("払戻の取得に失敗", error=str(e), race_id=race_id)
         raise QueryError(f"払戻の取得に失敗: {e}") from e
-    out: list[PayoutRow] = []
-    for r in rows:
-        row = dict(r)
-        out.append(
-            cast(
-                PayoutRow,
-                {
-                    "race_id": str(row["race_id"]),
-                    "payout_type": str(row["payout_type"] or ""),
-                    "horse_numbers": row["horse_numbers"],
-                    "payout_amount": _coerce_payout_amount(row["payout_amount"]),
-                },
-            )
-        )
-    return out
+    return [_row_to_payout_row(dict(r)) for r in rows]
 
 
 _SQL_RACE_IDS_WITH_PAYOUTS = """
@@ -109,21 +122,7 @@ def _fetch_payouts_for_races_chunk(race_ids: list[str]) -> list[PayoutRow]:
     except psycopg2.Error as e:
         logger.error("払戻の一括取得に失敗", error=str(e), n_race_ids=len(race_ids))
         raise QueryError(f"払戻の一括取得に失敗: {e}") from e
-    out: list[PayoutRow] = []
-    for r in rows:
-        row = dict(r)
-        out.append(
-            cast(
-                PayoutRow,
-                {
-                    "race_id": str(row["race_id"]),
-                    "payout_type": str(row["payout_type"] or ""),
-                    "horse_numbers": row["horse_numbers"],
-                    "payout_amount": _coerce_payout_amount(row["payout_amount"]),
-                },
-            )
-        )
-    return out
+    return [_row_to_payout_row(dict(r)) for r in rows]
 
 
 def fetch_payouts_for_races(race_ids: Sequence[str]) -> list[PayoutRow]:

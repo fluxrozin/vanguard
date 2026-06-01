@@ -2,7 +2,7 @@ import {
   PatInstructionListFooter,
   PatInstructionListRow,
 } from "@/components/pat-instruction-panel";
-import { formatPayoutMultipleLabel, formatYen } from "@/lib/format-utils";
+import { formatPayoutHitAuxLabel, formatYen } from "@/lib/format-utils";
 import { buildPatInstructionLines } from "@/lib/pat-instruction-lines";
 import type {
   LatestPredictionResponse,
@@ -117,8 +117,9 @@ export function PredictionEvaluationPanel({
                       key={row.ticket_index}
                       line={line}
                       selectionPresentation="compact"
-                      trailingAuxText={formatPayoutMultipleLabel(
+                      trailingAuxText={formatPayoutHitAuxLabel(
                         row.payout_amount_per_100,
+                        row.payout_popularity,
                       )}
                       trailingText={formatYen(row.return_jpy)}
                     />

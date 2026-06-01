@@ -55,6 +55,18 @@ def _parse_horse_numbers(raw: object) -> list[int]:
     return []
 
 
+def _row_popularity(row: PayoutRow) -> int | None:
+    """払戻行の人気順位。欠損・0 以下は None."""
+    raw = row.get("popularity")
+    if raw is None:
+        return None
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        return None
+    return value if value > 0 else None
+
+
 class _PayoutIndex:
     """1 レース分の払戻インデックス."""
 
@@ -67,34 +79,60 @@ class _PayoutIndex:
         self.exacta: dict[tuple[int, int], int] = defaultdict(int)
         self.trio: dict[tuple[int, int, int], int] = defaultdict(int)
         self.trifecta: dict[tuple[int, int, int], int] = defaultdict(int)
+        self.win_pop: dict[int, int] = {}
+        self.place_pop: dict[int, int] = {}
+        self.wide_pop: dict[tuple[int, int], int] = {}
+        self.quinella_pop: dict[tuple[int, int], int] = {}
+        self.quinella_bracket_pop: dict[tuple[int, int], int] = {}
+        self.exacta_pop: dict[tuple[int, int], int] = {}
+        self.trio_pop: dict[tuple[int, int, int], int] = {}
+        self.trifecta_pop: dict[tuple[int, int, int], int] = {}
 
         for row in rows:
             ptype = (row["payout_type"] or "").strip().lower()
             amt = int(row["payout_amount"] or 0)
+            pop = _row_popularity(row)
             parts = _parse_horse_numbers(row["horse_numbers"])
             if not parts:
                 continue
 
             if ptype == "win" and len(parts) >= 1:
                 self.win[parts[0]] += amt
+                if amt > 0 and pop is not None:
+                    self.win_pop[parts[0]] = pop
             elif ptype == "place" and len(parts) >= 1:
                 self.place[parts[0]] += amt
+                if amt > 0 and pop is not None:
+                    self.place_pop[parts[0]] = pop
             elif ptype == "wide" and len(parts) >= 2:
                 a, b = min(parts[0], parts[1]), max(parts[0], parts[1])
                 self.wide[(a, b)] += amt
+                if amt > 0 and pop is not None:
+                    self.wide_pop[(a, b)] = pop
             elif ptype == "quinella_bracket" and len(parts) >= 2:
                 a, b = min(parts[0], parts[1]), max(parts[0], parts[1])
                 self.quinella_bracket[(a, b)] += amt
+                if amt > 0 and pop is not None:
+                    self.quinella_bracket_pop[(a, b)] = pop
             elif ptype in _PAIR_UNORDERED_TYPES and len(parts) >= 2:
                 a, b = min(parts[0], parts[1]), max(parts[0], parts[1])
                 self.quinella[(a, b)] += amt
+                if amt > 0 and pop is not None:
+                    self.quinella_pop[(a, b)] = pop
             elif ptype in _PAIR_ORDERED_TYPES and len(parts) >= 2:
                 self.exacta[(parts[0], parts[1])] += amt
+                if amt > 0 and pop is not None:
+                    self.exacta_pop[(parts[0], parts[1])] = pop
             elif ptype in _TRIPLE_UNORDERED_TYPES and len(parts) >= 3:
                 s = sorted([parts[0], parts[1], parts[2]])
                 self.trio[(s[0], s[1], s[2])] += amt
+                if amt > 0 and pop is not None:
+                    self.trio_pop[(s[0], s[1], s[2])] = pop
             elif ptype in _TRIPLE_ORDERED_TYPES and len(parts) >= 3:
-                self.trifecta[(parts[0], parts[1], parts[2])] += amt
+                key = (parts[0], parts[1], parts[2])
+                self.trifecta[key] += amt
+                if amt > 0 and pop is not None:
+                    self.trifecta_pop[key] = pop
 
     def has_any_row(self) -> bool:
         return bool(
@@ -133,43 +171,60 @@ def evaluate_tickets_against_payouts(
     for i, t in enumerate(tickets):
         stake = int(t.recommended_bet_unit)
         payout_per_100 = 0
+        payout_popularity: int | None = None
         is_hit = False
 
         if t.bet_type == "win":
             payout_per_100 = int(index.win.get(t.horse_number, 0))
             is_hit = payout_per_100 > 0
+            if is_hit:
+                payout_popularity = index.win_pop.get(t.horse_number)
         elif t.bet_type == "show":
             payout_per_100 = int(index.place.get(t.horse_number, 0))
             is_hit = payout_per_100 > 0
+            if is_hit:
+                payout_popularity = index.place_pop.get(t.horse_number)
         elif t.bet_type == "wide":
             if t.horse_number_2 is not None:
                 a, b = min(t.horse_number, t.horse_number_2), max(t.horse_number, t.horse_number_2)
                 payout_per_100 = int(index.wide.get((a, b), 0))
                 is_hit = payout_per_100 > 0
+                if is_hit:
+                    payout_popularity = index.wide_pop.get((a, b))
         elif t.bet_type == "frame_quinella":
             if t.horse_number_2 is not None:
                 a, b = min(t.horse_number, t.horse_number_2), max(t.horse_number, t.horse_number_2)
                 payout_per_100 = int(index.quinella_bracket.get((a, b), 0))
                 is_hit = payout_per_100 > 0
+                if is_hit:
+                    payout_popularity = index.quinella_bracket_pop.get((a, b))
         elif t.bet_type == "quinella":
             if t.horse_number_2 is not None:
                 a, b = min(t.horse_number, t.horse_number_2), max(t.horse_number, t.horse_number_2)
                 payout_per_100 = int(index.quinella.get((a, b), 0))
                 is_hit = payout_per_100 > 0
+                if is_hit:
+                    payout_popularity = index.quinella_pop.get((a, b))
         elif t.bet_type == "exacta":
             if t.horse_number_2 is not None:
                 payout_per_100 = int(index.exacta.get((t.horse_number, t.horse_number_2), 0))
                 is_hit = payout_per_100 > 0
+                if is_hit:
+                    payout_popularity = index.exacta_pop.get((t.horse_number, t.horse_number_2))
         elif t.bet_type == "trio":
             if t.horse_number_2 is not None and t.horse_number_3 is not None:
                 s = sorted([t.horse_number, t.horse_number_2, t.horse_number_3])
                 payout_per_100 = int(index.trio.get((s[0], s[1], s[2]), 0))
                 is_hit = payout_per_100 > 0
+                if is_hit:
+                    payout_popularity = index.trio_pop.get((s[0], s[1], s[2]))
         elif t.bet_type == "trifecta":
             if t.horse_number_2 is not None and t.horse_number_3 is not None:
                 key = (t.horse_number, t.horse_number_2, t.horse_number_3)
                 payout_per_100 = int(index.trifecta.get(key, 0))
                 is_hit = payout_per_100 > 0
+                if is_hit:
+                    payout_popularity = index.trifecta_pop.get(key)
 
         ret = _stake_return_jpy(stake_jpy=stake, payout_per_100=payout_per_100) if is_hit else 0
         out.append(
@@ -182,6 +237,7 @@ def evaluate_tickets_against_payouts(
                 recommended_bet_unit=stake,
                 is_hit=is_hit,
                 payout_amount_per_100=payout_per_100 if is_hit else 0,
+                payout_popularity=payout_popularity if is_hit else None,
                 return_jpy=ret,
                 profit_jpy=ret - stake,
             )
