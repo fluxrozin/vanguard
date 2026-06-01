@@ -229,6 +229,13 @@ class ModelConfig(BaseModel):
                         "ablation 時のみ allow_prev_loss_one_hot_layer1=true を指定すること"
                     )
                     raise ValueError(msg)
+        if not self.layer1_pure and self.include_odds:
+            logger.warning(
+                "layer1_pure 未指定 (false) かつ include_odds=true — レガシー別枠レーンである。"
+                "新規 Walk-Forward は layer1_pure=true と layer1_banned_features_json を明示すること (I1)。",
+                include_odds=self.include_odds,
+                layer1_pure=self.layer1_pure,
+            )
         return self
 
     @model_validator(mode="after")

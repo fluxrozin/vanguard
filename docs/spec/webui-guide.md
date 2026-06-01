@@ -662,7 +662,7 @@ flowchart TD
 | 予測種別・参照時点        | 同上（`PredictionSourceAudit`）           | §3.2.1・`prediction-source-labels.ts`                                                       | 採用経路・内部略語                                             |
 | 券種別見送り理由          | **Dev `/dev/pro` のみ**（アコーディオン） | **券種別の見送り理由**（`no_bet_*_by_bet_type` ラベル）                                     | Operator `/pro`・`/play` では非表示。閾値数値・`NO_BET` 生表示 |
 | 運用の状態（旧 shrink）   | PRO / Dev ダッシュボード                  | **いまの運用の状態**等の平易ラベル（§9.12.9・`resolveShrinkPhaseLabel`）                    | `shrink` / `continue` 生値・乗数の生値                         |
-| auto-halt                 | PRO ダッシュボード                        | 発火トリガ名 + 復帰は合議のみ（operations-guide §4.3.4）                                    | —                                                              |
+| auto-halt                 | PRO ダッシュボード                        | 停止シグナル(監視) — 発火条件の参考表示。運用正本は「運用の指示」（operations-guide §4.2）  | —                                                              |
 | `realtime_ml_diagnostics` | 1 レース（失敗時のみ）                    | 既存 v2.x 同等                                                                              | —                                                              |
 | 予測履歴（Timeline）      | PRO/PLAY 1 レース                         | `PredictionTimelinePanel` — 実行日時・購入推奨/見送り・戦略・点数・金額（§9.10）            | `prediction_version` 生表示                                    |
 | 推奨馬券（PAT）           | PRO/PLAY 1 レース                         | `PatInstructionPanel` compact 表記（§9.9.6）                                                | 馬名付き 1 点 1 行                                             |
@@ -1890,7 +1890,7 @@ Plan §5.13（P13 週次レポート）の `doctrine_alignment` ブロックを�
 | 主文案                       | `frontend/src/constants/dashboard-ui-labels.ts` — `DASHBOARD_COPY` · `PRODUCTION_OPS_LABEL` · `DASHBOARD_SECTIONS` |
 | 性能要約判定                 | `frontend/src/constants/performance-summary-labels.ts`                                                             |
 | 的中率判定                   | `frontend/src/constants/hit-rate-context-labels.ts`                                                                |
-| 自動停止                     | `frontend/src/constants/auto-halt-labels.ts`                                                                       |
+| 停止シグナル(監視)           | `frontend/src/constants/auto-halt-labels.ts`                                                                       |
 | 週次 rollback / ガードレール | `frontend/src/constants/no-bet-labels.ts`（`ROLLBACK_REASON_LABELS` 等）                                           |
 | 運用の状態                   | `frontend/src/lib/v2-shrink.ts` · `frontend/src/lib/v2-weekly-monitoring-display.ts`                               |
 

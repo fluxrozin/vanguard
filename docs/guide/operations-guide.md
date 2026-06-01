@@ -312,12 +312,12 @@ uv run task analysis:check-weekly-operation-status -- \
    - `warn`: `rollback_roi_streak_warn` / `rollback_guardrail_streak_warn`（2 週連続）
    - `stop`: `rollback_guardrail_streak` または `rollback_roi_streak_and_guardrail_streak`（3 週連続）
    - `rollback_roi_streak` 単独は `warn` に留め、`operation_recommendation.action=shrink` で継続運用する
-4. **Doctrine auto-halt**（`src/vanguard/analysis/auto_halt.py`・Plan §5.7）:
-   - `consecutive_losses >= 20` → `staking_mode = halt`（合議による復帰のみ）
-   - `rolling_roi(window=50) < 0.85` → `halt`
-   - `rolling_drawdown(window=100) < -0.25` → `halt`
-   - `weekly_roi < 0.7` → `warn`（購入継続可・週次レポートで監視）
-   - **Vol.VI 付録 B 短窓 3 種**（連敗 5・ドローダウン 15% 等）は **Gate 2 まで見送り**（Plan §10 #16 合議 2026-05-25）。現行 4 トリガのみを本番正本とする — [trigger_diff](../analysis/evidence/doctrine_integration_P7_trigger_diff_20260525.md)
+4. **Doctrine auto-halt**（`src/vanguard/analysis/auto_halt.py`・Plan §5.7）— **監視専用**（2026-06-02 格下げ）:
+   - **出力のみ**: `run_weekly_pipeline.py` が `*_auto_halt_precheck.json`（`monitoring_only: true`）と週次 JSON `doctrine_alignment.auto_halt_*` を記録。**`staking_mode` は上書きしない**。
+   - **運用正本**: shrink / stop / continue は **`operation_recommendation`**（rollback 系・§4.2.1 項 1–3, 5–7）。auto-halt の `should_halt=true` は **参考信号**（P13 ダッシュボード・合議材料）。
+   - **非適用**: v2 ライブ予測 API — 下記 §4.2.2。
+   - トリガ定義（参考）: 連敗 20 · `rolling_roi(window=50) < 0.85` · `rolling_drawdown(window=100) < -0.25` → halt 相当信号 · `weekly_roi < 0.7` → warn 信号。
+   - **Vol.VI 付録 B 短窓 3 種**は **Gate 2 まで見送り** — [trigger_diff](../analysis/evidence/doctrine_integration_P7_trigger_diff_20260525.md)
 5. 見送り率:
    - `no_bet_rate >= 0.20` が 2 週連続で `warn`
    - `no_bet_rate >= 0.35` が 2 週連続で `stop`
@@ -329,12 +329,21 @@ uv run task analysis:check-weekly-operation-status -- \
 7. Phase2 開始条件（転記）:
    - 直近 8 週 `max_drawdown >= -0.05` を満たすこと
 
+#### 4.2.2 auto-halt とライブ予測の境界（2026-06-02）
+
+| 経路                         | auto-halt                                                | 人間が従う正本                                                          |
+| ---------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 週次 `run-weekly-pipeline`   | **監視 JSON のみ**（シミュレーション設定は TOML どおり） | `mvp_weekly/<week>.json` の `operation_recommendation`                  |
+| v2 PRO / PLAY ライブ予測 API | **非適用**                                               | 週次 JSON と [`webui-guide.md`](../spec/webui-guide.md) §9.4 の手動判断 |
+
+週次で `operation_recommendation.action=shrink` 等が出た場合、運用者は **PRO 設定 UI または賭け金判断**で従う。auto-halt の halt 信号は **自動で賭けを止めない**。PRO ダッシュボードの「停止シグナル(監視)」も同様に参考表示のみである（[`webui-guide.md`](../spec/webui-guide.md) §9.12）。
+
 ### 4.3 復旧条件
 
 - 自動解除は行わないこと
 - 原因、是正、再実行結果を記録したうえで再開判定すること
 - 再開時は `check-weekly-operation-status` の結果を保存すること
-- **auto-halt 発火後の復帰は四半期合議のみ**とする。個人判断での `staking_mode` 復帰は禁止する（Plan §5.7.2）
+- **auto-halt 監視信号**（`should_halt=true`）は四半期合議の参考とする。実際の停止・縮小は **`operation_recommendation`** に従う（Plan §5.7.2 の「staking_mode 復帰」は rollback 停止解除手順を指す）
 
 #### 4.3.1 bankroll 更新ルール（¼ Kelly 本番移行時・Plan §5.1.4）
 
@@ -427,17 +436,17 @@ uv run task app:verify-bet-type-spec-staging
 
 合議議事録: `docs/analysis/evidence/doctrine_integration_s10_council_minutes_20260525.md`
 
-#### 4.3.4 auto-halt 復帰手順（Plan §5.7.2）
+#### 4.3.4 auto-halt 監視信号と復帰手順（Plan §5.7.2 · 2026-06-02 監視専用化）
 
-`staking_mode = halt` または auto-halt 発火後の復帰は **四半期合議（運用・モデル・思想の三者）のみ** で行う。個人判断での TOML 復帰は禁止する。
+auto-halt の `should_halt=true` は **監視信号** である。実際の停止・縮小は **`operation_recommendation`**（rollback）に従う。監視信号が続く場合の復帰検討は **四半期合議（運用・モデル・思想の三者）** で行う。
 
 | 手順        | 内容                                                                                            |
 | ----------- | ----------------------------------------------------------------------------------------------- |
-| 1. 記録     | 発火週の `*_auto_halt_precheck.json` と週次レポートを保存する                                   |
-| 2. 原因分析 | 発火トリガ（4 halt / 1 warn）と当週 ROI・DD・連敗を突合する                                     |
+| 1. 記録     | 発火週の `*_auto_halt_precheck.json`（`monitoring_only: true`）と週次レポートを保存する         |
+| 2. 原因分析 | 発火トリガと当週 ROI・DD・連敗を突合。`operation_recommendation` との乖離があれば両方を記録する |
 | 3. 是正     | モデル drift・補正係数・Portfolio 設定のいずれかを特定し、是正案を文書化する                    |
-| 4. 合議     | 三者合議で「復帰可 / 継続 halt / 縮小運用」のいずれかを決議する                                 |
-| 5. 復帰実行 | 合議可決時のみ `staking_mode` を TOML で更新する（`fixed` または Shadow Kelly 再開）            |
+| 4. 合議     | 三者合議で「復帰可 / 継続停止 / 縮小運用」のいずれかを決議する                                  |
+| 5. 復帰実行 | 合議可決時のみ TOML または運用判断で反映する（`operation_recommendation` を正本とする）         |
 | 6. 証跡     | 決議と実行を `docs/analysis/evidence/doctrine_integration_P7_recovery_<yyyymmdd>.md` に起票する |
 
 **warn（`weekly_roi_below_0_7`）**: 購入継続可。週次レポートで監視し、2 週連続 warn で合議を招集する。

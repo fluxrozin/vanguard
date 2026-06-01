@@ -1,4 +1,8 @@
-"""連敗停止 auto-halt トリガ (Doctrine Vol.IV §01 / Plan §5.7)."""
+"""auto-halt トリガ — 監視専用 (Doctrine Vol.IV §01 / Plan §5.7).
+
+週次 ``*_auto_halt_precheck.json`` と ``doctrine_alignment.auto_halt_*`` の算出に使う。
+``staking_mode`` 上書きは行わない (運用正本は ``operation_recommendation`` · rollback)。
+"""
 
 from __future__ import annotations
 
@@ -227,11 +231,36 @@ def load_auto_halt_history_from_mvp_weekly(
     )
 
 
+def build_auto_halt_precheck_audit(
+    *,
+    week_label: str,
+    variant_label: str,
+    history: AutoHaltHistory,
+    staking_mode_for_simulation: str,
+) -> dict[str, object]:
+    """週次監視用 auto-halt 監査 JSON を構築する (シミュレーション設定は変更しない)."""
+    result = auto_halt_check(history)
+    return {
+        "week_label": week_label,
+        "variant_label": variant_label,
+        "monitoring_only": True,
+        "status": result.status,
+        "triggered": list(result.triggered),
+        "should_halt": result.should_halt,
+        "staking_mode_for_simulation": staking_mode_for_simulation,
+        "prior_bet_count": len(history.bet_wins),
+        "prior_weekly_roi": history.weekly_roi,
+    }
+
+
 def resolve_staking_mode_with_auto_halt(
     params: PortfolioParams,
     history: AutoHaltHistory,
 ) -> tuple[PortfolioParams, AutoHaltCheckResult]:
-    """auto-halt 判定に応じて staking_mode を上書きする."""
+    """auto-halt 判定に応じて staking_mode を上書きする (レガシー・研究用).
+
+    本番週次経路は 2026-06-02 以降 ``build_auto_halt_precheck_audit`` による監視専用。
+    """
     result = auto_halt_check(history)
     if result.should_halt:
         logger.warning("auto_halt_triggered", triggers=list(result.triggered))

@@ -17,7 +17,7 @@ from typing import cast
 import pandas as pd
 import structlog
 
-from vanguard.analysis.auto_halt import load_auto_halt_history_from_mvp_weekly, resolve_staking_mode_with_auto_halt
+from vanguard.analysis.auto_halt import build_auto_halt_precheck_audit, load_auto_halt_history_from_mvp_weekly
 from vanguard.analysis.performance_dashboard_builder import refresh_performance_dashboard_json
 from vanguard.analysis.portfolio_simulator import (
     compute_metrics_by_bet_type,
@@ -1177,15 +1177,21 @@ def _run_portfolio_audit(
         progress_path=progress_path,
         before_week_label=week_label,
     )
-    params, halt_result = resolve_staking_mode_with_auto_halt(params, halt_history)
-    if halt_result.status != "active":
-        logger.warning(
-            "auto_halt_precheck",
+    halt_precheck = build_auto_halt_precheck_audit(
+        week_label=week_label,
+        variant_label=variant_label,
+        history=halt_history,
+        staking_mode_for_simulation=params.staking_mode,
+    )
+    if halt_precheck["status"] != "active":
+        logger.info(
+            "auto_halt_monitoring",
             week_label=week_label,
-            status=halt_result.status,
-            triggered=list(halt_result.triggered),
-            staking_mode=params.staking_mode,
-            prior_bet_count=len(halt_history.bet_wins),
+            status=halt_precheck["status"],
+            triggered=halt_precheck["triggered"],
+            should_halt=halt_precheck["should_halt"],
+            staking_mode_for_simulation=params.staking_mode,
+            prior_bet_count=halt_precheck["prior_bet_count"],
         )
 
     from vanguard.analysis.bet_type_calibrator import load_calibrators
@@ -1248,20 +1254,7 @@ def _run_portfolio_audit(
     suffix = "" if variant_label == "primary" else f"_{variant_label}"
     halt_audit_path = output_dir / f"{week_label}{suffix}_auto_halt_precheck.json"
     halt_audit_path.write_text(
-        json.dumps(
-            {
-                "week_label": week_label,
-                "variant_label": variant_label,
-                "status": halt_result.status,
-                "triggered": list(halt_result.triggered),
-                "should_halt": halt_result.should_halt,
-                "staking_mode_resolved": params.staking_mode,
-                "prior_bet_count": len(halt_history.bet_wins),
-                "prior_weekly_roi": halt_history.weekly_roi,
-            },
-            ensure_ascii=False,
-            indent=2,
-        ),
+        json.dumps(halt_precheck, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
 

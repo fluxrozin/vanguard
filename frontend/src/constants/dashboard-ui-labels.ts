@@ -113,9 +113,9 @@ export const DASHBOARD_COPY = {
   correctedRoi: "回収率(ROI)（補正後）",
   maxDrawdown: "最大下落幅(Max DD)",
   weekLabel: "対象の週",
-  autoHalt: "自動停止",
+  autoHalt: "停止シグナル(監視)",
   autoHaltDescription:
-    "あらかじめ決めた条件で、購入を止めたり警告したりする仕組み。再開は定期的な合議でのみ行う。",
+    "あらかじめ決めた条件を満たしているかどうかの参考表示である。実際に購入を続けるか・金額を抑えるか・止めるかは、同じ画面の「運用の指示」に従う。",
   hitRateContext: "的中率の見方",
   hitRateContextTitle: "的中率の見方",
   hitRateContextProHint:

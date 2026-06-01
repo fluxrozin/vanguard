@@ -72,10 +72,10 @@ export const API_FIELD_LABELS: Record<string, string> = {
   cards: "サマリカード",
   rows: "週次明細",
 
-  // --- 自動停止・的中率 ---
+  // --- 停止シグナル(監視)・的中率 ---
   doctrine_alignment: "Doctrine 整合",
-  auto_halt_status: "自動停止の状態",
-  auto_halt_triggered: "自動停止の発火トリガ",
+  auto_halt_status: "停止シグナルの状態(監視)",
+  auto_halt_triggered: "停止シグナルの発火条件(監視)",
   hit_rate_context: "的中率コンテキスト",
   verdict: "判定",
   tactic_baseline_key: "戦術別基準キー",

@@ -52,12 +52,13 @@
 
 **現在地（2026-06-02）**: [`strategy-and-roadmap.md#現在地2026-06-02-更新`](strategy-and-roadmap.md#現在地2026-06-02-更新) を正本とする。
 
-| 領域                   | 正本                                                                                                                                                                                         | 備考                                                 |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Layer1 / Decision 契約 | [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md)                                                                                                                     | 禁止列 JSON · `layer1_pure` · Phase A `db_*` 同梱    |
-| A2 前走 ON 研究 H1–H72 | [`a2_prev_research`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) · [`a2_prev_scalars`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1 | **2026-04-29 打ち切り** · H73+ 着手禁止              |
-| Decision Shadow        | [`decision_layer_shadow_evaluation_20260424.md`](../analysis/evidence/decision_layer_shadow_evaluation_20260424.md) §8.6                                                                     | **本番 `decision_score_threshold > 0` は投入しない** |
-| ワークストリーム A     | [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md) §8.5 · [`feature-selection-protocol.md`](../spec/feature-selection-protocol.md) §10            | 新週 **P0-A を優先**                                 |
+| 領域                      | 正本                                                                                                                                                                                                                                            | 備考                                                 |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Layer1 / Decision 契約    | [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md)                                                                                                                                                                        | 禁止列 JSON · `layer1_pure` · Phase A `db_*` 同梱    |
+| **Layer1 純粋レーン移行** | 本番 c02 鎖（`include_odds=true`・`artifacts/models` 市場列あり）は spec §2 **別枠**。主軸 I1 へは **layer1_pure 鎖 WF → 採用ゲート → models 差替**を別 Phase で実施（新規 TOML は `layer1_pure=true` 必須 · `ModelConfig` ロード時 warn あり） | 合議・evidence 固定後に P0 鎖切替                    |
+| A2 前走 ON 研究 H1–H72    | [`a2_prev_research`](../analysis/evidence/a2_prev_research_hypotheses_and_h1_verify_20260424.md) · [`a2_prev_scalars`](../analysis/evidence/a2_prev_scalars_layer1_pure_r1_20260423.md) §8.1                                                    | **2026-04-29 打ち切り** · H73+ 着手禁止              |
+| Decision Shadow           | [`decision_layer_shadow_evaluation_20260424.md`](../analysis/evidence/decision_layer_shadow_evaluation_20260424.md) §8.6                                                                                                                        | **本番 `decision_score_threshold > 0` は投入しない** |
+| ワークストリーム A        | [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md) §8.5 · [`feature-selection-protocol.md`](../spec/feature-selection-protocol.md) §10                                                               | 新週 **P0-A を優先**                                 |
 
 **補助 CLI**: `uv run task analysis:dump-layer1-feature-inventory` · `analysis:build-decision-dataset-schema` · `analysis:train-decision-stub` / `analysis:train-decision-lgbm` · `analysis:score-decision-predictions`（詳細は spec · evidence 参照）。
 
@@ -218,7 +219,7 @@ uv run task analysis:check-weekly-operation-status -- \
 1. **本番週次** — `configs/portfolio/budget_profile_5000_180000.toml`（`staking_mode=fractional_kelly`・`kelly_fraction=0.125`）
 2. **Shadow Kelly** — `budget_profile_5000_180000_shadow_kelly_full.toml` + `--variant-label shadow_kelly_full`
 3. **P1 差分 JSON** — `scripts/run_shadow_kelly.sh` または `compare_shadow_kelly_week.py`
-4. **auto-halt / P13** — `YYYYwWW_auto_halt_precheck.json` と週次 JSON 内 `doctrine_alignment`
+4. **auto-halt / P13** — `YYYYwWW_auto_halt_precheck.json`（`monitoring_only: true`）と週次 JSON 内 `doctrine_alignment`。**運用正本は `operation_recommendation`**
 5. **zone_share**（W1–W2）— `uv run task analysis:summarize-doctrine-zone-share`（観測専用）
 
 **禁止**: 層 B replay で本番 `progress.json` を上書きしない（runbook §0.8.2）。

@@ -290,7 +290,11 @@ class ApiSettings(BaseSettings):
     tactic_profile_v2: bool = Field(
         default=True,
         alias="VANGUARD_TACTIC_PROFILE_V2",
-        description="1 のとき PRO 戦術プリセット v2 (TacticProfile 正本) を適用する。",
+        description=(
+            "1 のとき PRO 戦術プリセット v2 (TacticProfile 正本) を適用する。"
+            "既定 True は Gate 2 条件付き GO 後の意図的 ON (I6 例外)。"
+            "証跡: docs/analysis/evidence/tactic_preset_redesign_oof_20260530.md"
+        ),
     )
     bet_type_spec: bool = Field(
         default=False,
