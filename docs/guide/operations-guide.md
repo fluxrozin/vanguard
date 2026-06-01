@@ -379,12 +379,12 @@ Gate 1〜2（`zone_filter_enabled=False`）の間は、`doctrine_alignment.zone_
 
 **正本**: [`optimization-design.md`](../spec/optimization-design.md) §10.8.2–§10.8.3 · Plan §5.1.6 · **案 C 採用** — [議事録](../analysis/evidence/doctrine_integration_s10_25_bet_type_spec_option_c_council_minutes_20260602.md)
 
-| 段階       | 手順                                                          | 完了条件                                                   |
-| ---------- | ------------------------------------------------------------- | ---------------------------------------------------------- |
-| 1. 実装    | `bet_type_spec.py` + `_compute_bet_amount(bet_type=...)` 配線 | 単体テスト PASS                                            |
-| 2. 層 B    | 層 B+ replay（フラグ ON vs OFF 比較）                         | ROI ±5% · DD 非悪化 — evidence 起票                        |
-| 3. staging | `SPEC=1` + `BUDGET_NEUTRAL=1` — [staging evidence](../analysis/evidence/doctrine_integration_bet_type_spec_staging_20260602.md) | env 反映 **完了** · PAT 1 週 **観察中**（w23 週次目視） |
-| 4. prod GO | 三者合議                                                      | [pack](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_council_pack_20260602.md) · [evidence](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) |
+| 段階       | 手順                                                                                                                            | 完了条件                                                                                                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1. 実装    | `bet_type_spec.py` + `_compute_bet_amount(bet_type=...)` 配線                                                                   | 単体テスト PASS                                                                                                                                                                            |
+| 2. 層 B    | 層 B+ replay（フラグ ON vs OFF 比較）                                                                                           | ROI ±5% · DD 非悪化 — evidence 起票                                                                                                                                                        |
+| 3. staging | `SPEC=1` + `BUDGET_NEUTRAL=1` — [staging evidence](../analysis/evidence/doctrine_integration_bet_type_spec_staging_20260602.md) | env 反映 **完了** · PAT 1 週 **観察中**（w23 週次目視）                                                                                                                                    |
+| 4. prod GO | 三者合議                                                                                                                        | [pack](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_council_pack_20260602.md) · [evidence](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) |
 
 **案 C（予算中立化）**: `VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1`（**SPEC=1 必須**）— レース合計を OFF 水準に再スケール。設計正本 [option C evidence](../analysis/evidence/doctrine_integration_bet_type_spec_option_c_budget_neutral_20260602.md) · §10.8.2.6。
 

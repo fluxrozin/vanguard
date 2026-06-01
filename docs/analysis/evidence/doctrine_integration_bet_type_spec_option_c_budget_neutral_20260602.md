@@ -4,13 +4,13 @@
 
 ### 1.1 現行（案 B / v1.1）の構造
 
-| 段階 | 内容 | 倍率の関与 |
-| ---- | ---- | ---------- |
-| 候補生成 | `ev_adj = p_hit × odds_adj − 1` | **なし** |
-| 選抜 | MILP / 貪欲（目的関数に `ev_adj`） | **なし** |
-| 1 点金額 | Kelly / MILP の `y×100` | **なし**（OFF 水準） |
-| BetTypeSpec | `bet_amount × stake_unit_multiplier` | **あり** |
-| 上限 | `max_bet_per_race` 超過時に比例縮小 | 合計が膨らんだ後に切る |
+| 段階        | 内容                                 | 倍率の関与             |
+| ----------- | ------------------------------------ | ---------------------- |
+| 候補生成    | `ev_adj = p_hit × odds_adj − 1`      | **なし**               |
+| 選抜        | MILP / 貪欲（目的関数に `ev_adj`）   | **なし**               |
+| 1 点金額    | Kelly / MILP の `y×100`              | **なし**（OFF 水準）   |
+| BetTypeSpec | `bet_amount × stake_unit_multiplier` | **あり**               |
+| 上限        | `max_bet_per_race` 超過時に比例縮小  | 合計が膨らんだ後に切る |
 
 倍率は **「買うチケット集合」ではなく「円の配分形状」** だけを変える設計である（§10.8.2.1）。  
 しかし **レース合計購入額が OFF より大きくなりやすい** ため、層 B（v1 / v1.1）で **max_drawdown 悪化** が顕著であった。
@@ -33,12 +33,12 @@
 
 ## 2. 用語
 
-| 用語 | 定義 |
-| ---- | ---- |
-| **baseline stake** | BetTypeSpec **OFF** 相当の `bet_amount`（Kelly / MILP 直後） |
-| **shaped stake** | `apply_stake_unit_multiplier(baseline, bet_type)` 後（100 円丸め・ticket cap 適用後） |
-| **neutral stake** | shaped を **レース内で比例配分** し、`Σ neutral = Σ baseline` とした後の `bet_amount` |
-| **形状比** | 同一レース内で `neutral_i / neutral_j ∝ shaped_i / shaped_j`（shaped>0 のチケット間） |
+| 用語               | 定義                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| **baseline stake** | BetTypeSpec **OFF** 相当の `bet_amount`（Kelly / MILP 直後）                          |
+| **shaped stake**   | `apply_stake_unit_multiplier(baseline, bet_type)` 後（100 円丸め・ticket cap 適用後） |
+| **neutral stake**  | shaped を **レース内で比例配分** し、`Σ neutral = Σ baseline` とした後の `bet_amount` |
+| **形状比**         | 同一レース内で `neutral_i / neutral_j ∝ shaped_i / shaped_j`（shaped>0 のチケット間） |
 
 ---
 
@@ -80,11 +80,11 @@
 ④ grade_special / 日次 cap
 ```
 
-| フラグ | ② | ②-C |
-| ------ | --- | --- |
-| SPEC=0 | スキップ | スキップ |
-| SPEC=1, NEUTRAL=0 | multiplier のみ（現行 v1.1） | スキップ。`Σ > max_bet_per_race` 時は race cap 縮小 |
-| SPEC=1, NEUTRAL=1 | multiplier | **baseline 合計へ再スケール**（race cap は baseline 時点で既に満たしている前提） |
+| フラグ            | ②                            | ②-C                                                                              |
+| ----------------- | ---------------------------- | -------------------------------------------------------------------------------- |
+| SPEC=0            | スキップ                     | スキップ                                                                         |
+| SPEC=1, NEUTRAL=0 | multiplier のみ（現行 v1.1） | スキップ。`Σ > max_bet_per_race` 時は race cap 縮小                              |
+| SPEC=1, NEUTRAL=1 | multiplier                   | **baseline 合計へ再スケール**（race cap は baseline 時点で既に満たしている前提） |
 
 **順序変更禁止**: 中立化は **tactic_stake より前**。grade_special は **中立化より後**（重賞は別契約）。
 
@@ -92,19 +92,19 @@
 
 ## 5. 実装境界
 
-| コンポーネント | 責務 |
-| ------------ | ---- |
-| `bet_type_spec.py` | `is_bet_type_spec_budget_neutral_enabled()`, `apply_bet_type_spec_race_stake_profile()` |
-| `milp_selector.py` | MILP 解 / 貪欲フォールバックの直後に上記を 1 回呼ぶ |
-| `portfolio_simulator._select_tickets` | **per-type の spec 適用を削除**し、レース単位関数に集約 |
-| `prediction_service._compute_bet_amount` | **対象外**（単券・レース内他券種なし）。API は別 Phase |
+| コンポーネント                           | 責務                                                                                    |
+| ---------------------------------------- | --------------------------------------------------------------------------------------- |
+| `bet_type_spec.py`                       | `is_bet_type_spec_budget_neutral_enabled()`, `apply_bet_type_spec_race_stake_profile()` |
+| `milp_selector.py`                       | MILP 解 / 貪欲フォールバックの直後に上記を 1 回呼ぶ                                     |
+| `portfolio_simulator._select_tickets`    | **per-type の spec 適用を削除**し、レース単位関数に集約                                 |
+| `prediction_service._compute_bet_amount` | **対象外**（単券・レース内他券種なし）。API は別 Phase                                  |
 
 ### 5.1 環境変数
 
-| 変数 | 既定 | 説明 |
-| ---- | ---- | ---- |
-| `VANGUARD_BET_TYPE_SPEC` | `0` | 既存 |
-| `VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL` | `0` | `1` で案 C。SPEC=1 が必須 |
+| 変数                                    | 既定 | 説明                      |
+| --------------------------------------- | ---- | ------------------------- |
+| `VANGUARD_BET_TYPE_SPEC`                | `0`  | 既存                      |
+| `VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL` | `0`  | `1` で案 C。SPEC=1 が必須 |
 
 NEUTRAL=1 かつ SPEC=0 のときは **NEUTRAL を無視** し structlog で warning。
 
@@ -112,11 +112,11 @@ NEUTRAL=1 かつ SPEC=0 のときは **NEUTRAL を無視** し structlog で war
 
 ## 6. 層 B 再評価（案 C 用）
 
-| 比較軸 | OFF | ON（中立化なし） | ON + 案 C |
-| ------ | --- | ---------------- | --------- |
-| レース合計購入 | B | S（しばしば B より大） | **B** |
-| 券種間形状 | Kelly/MILP | multiplier 後 | multiplier 比を保持 |
-| DD 期待 | 基準 | 悪化しやすい | **基準に近づける想定** |
+| 比較軸         | OFF        | ON（中立化なし）       | ON + 案 C              |
+| -------------- | ---------- | ---------------------- | ---------------------- |
+| レース合計購入 | B          | S（しばしば B より大） | **B**                  |
+| 券種間形状     | Kelly/MILP | multiplier 後          | multiplier 比を保持    |
+| DD 期待        | 基準       | 悪化しやすい           | **基準に近づける想定** |
 
 **replay 手順**:
 
@@ -132,11 +132,11 @@ NEUTRAL=1 かつ SPEC=0 のときは **NEUTRAL を無視** し structlog で war
 
 ## 7. リスクとフォールバック
 
-| リスク | 緩和 |
-| ------ | ---- |
-| 100 円丸めで Σ neutral ≠ B | `_scale_bet_amounts_to_exact_cap` で cap=B に再配分 |
-| 極小 ticket が 0 円に落ちる | 0 円行は除外（現行と同様） |
-| shaped が ticket cap で均一化 | 形状情報が薄れる — 合議で cap 見直し |
+| リスク                           | 緩和                                                              |
+| -------------------------------- | ----------------------------------------------------------------- |
+| 100 円丸めで Σ neutral ≠ B       | `_scale_bet_amounts_to_exact_cap` で cap=B に再配分               |
+| 極小 ticket が 0 円に落ちる      | 0 円行は除外（現行と同様）                                        |
+| shaped が ticket cap で均一化    | 形状情報が薄れる — 合議で cap 見直し                              |
 | grade_special が中立化後に再膨張 | 仕様どおり ②-C の後に grade_special。層 B は prod TOML 既定で評価 |
 
 **ロールバック**: `BUDGET_NEUTRAL=0` のみ OFF → 現行 v1.1 後掛けに戻る。`BET_TYPE_SPEC=0` で全体 OFF。

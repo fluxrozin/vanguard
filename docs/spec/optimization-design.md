@@ -664,10 +664,10 @@ def apply_stake_unit_multiplier(
 
 配線先（実装時）:
 
-| 呼び出し元   | 関数                                                                   | 備考                  |
-| ------------ | ---------------------------------------------------------------------- | --------------------- |
-| 本番 API     | `prediction_service._compute_bet_amount(..., bet_type=...)`            | PAT `amount_jpy` の源 |
-| バックテスト | `portfolio_simulator._compute_kelly_bet_amount` 相当経路               | 層 B replay 正本      |
+| 呼び出し元    | 関数                                                        | 備考                  |
+| ------------- | ----------------------------------------------------------- | --------------------- |
+| 本番 API      | `prediction_service._compute_bet_amount(..., bet_type=...)` | PAT `amount_jpy` の源 |
+| バックテスト  | `portfolio_simulator._compute_kelly_bet_amount` 相当経路    | 層 B replay 正本      |
 | MILP / 貪欲後 | `apply_bet_type_spec_race_stake_profile`（2026-06-02 配線） | 層 B replay 正本      |
 
 **Kelly 優先契約**: multiplier は **形状**のみ。`base_jpy` が 0 または NO_BET のとき multiplier は呼ばない。
@@ -692,13 +692,13 @@ def apply_stake_unit_multiplier(
 
 **Status**: **層 B PASS**（2026-06-02）— 設計 [option C design](../analysis/evidence/doctrine_integration_bet_type_spec_option_c_budget_neutral_20260602.md) · 証跡 [option C layer B](../analysis/evidence/doctrine_integration_bet_type_spec_layer_b_option_c_20260602.md)。
 
-| 項目 | 内容 |
-| ---- | ---- |
-| 目的 | multiplier で券種間 **形状** を変えつつ、レース **Σbet を OFF 合計に固定** し DD 膨張を抑える |
-| API | `apply_bet_type_spec_race_stake_profile(tickets, ...)` |
-| 有効化 | `VANGUARD_BET_TYPE_SPEC=1` **かつ** `VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1` |
-| `ev_adj` | **変更しない**（選抜は従来どおり。円配分のみ後段で調整） |
-| 非目標 | API 単券 `amount_jpy` の横断中立化（Phase 2） |
+| 項目     | 内容                                                                                          |
+| -------- | --------------------------------------------------------------------------------------------- |
+| 目的     | multiplier で券種間 **形状** を変えつつ、レース **Σbet を OFF 合計に固定** し DD 膨張を抑える |
+| API      | `apply_bet_type_spec_race_stake_profile(tickets, ...)`                                        |
+| 有効化   | `VANGUARD_BET_TYPE_SPEC=1` **かつ** `VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1`                 |
+| `ev_adj` | **変更しない**（選抜は従来どおり。円配分のみ後段で調整）                                      |
+| 非目標   | API 単券 `amount_jpy` の横断中立化（Phase 2）                                                 |
 
 **中立化後の性質**: 同一レースで `Σ bet_amount_on = Σ bet_amount_off`。券種間比率は shaped stake に比例。的中・損失の **円建てスケール** は OFF と同オーダーだが、**券種配分が変わるため ROI は一致しない**。
 
@@ -706,11 +706,11 @@ def apply_stake_unit_multiplier(
 
 #### 10.8.3 検証・本番投入・ロールバック（C#25）
 
-| 段階    | ゲート                  | 条件                                                                             | 証跡命名                                                   |
-| ------- | ----------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| 単体    | —                       | `bet_type_spec.py` 8 券種 × 丸め/clamp                                           | `tests/unit/test_bet_type_spec.py`                         |
-| 層 B    | **必須**（Gate 1 不要） | 層 B+ replay で ROI ±5% 以内・`max_drawdown` 非悪化 vs baseline（フラグ OFF 比） | `doctrine_integration_bet_type_spec_layer_b_<yyyymmdd>.md` |
-| staging | 案 C 合議可決後         | `SPEC=1` + `BUDGET_NEUTRAL=1` を dev/staging で 1 週 PAT                           | compose / `.env` 証跡                                      |
+| 段階    | ゲート                  | 条件                                                                                                                                                 | 証跡命名                                                                               |
+| ------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| 単体    | —                       | `bet_type_spec.py` 8 券種 × 丸め/clamp                                                                                                               | `tests/unit/test_bet_type_spec.py`                                                     |
+| 層 B    | **必須**（Gate 1 不要） | 層 B+ replay で ROI ±5% 以内・`max_drawdown` 非悪化 vs baseline（フラグ OFF 比）                                                                     | `doctrine_integration_bet_type_spec_layer_b_<yyyymmdd>.md`                             |
+| staging | 案 C 合議可決後         | `SPEC=1` + `BUDGET_NEUTRAL=1` を dev/staging で 1 週 PAT                                                                                             | compose / `.env` 証跡                                                                  |
 | prod    | P1 系と同型             | 三者合議 + NAS `.env`（`SPEC=1` + `NEUTRAL=1`）— [GO pack](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_council_pack_20260602.md) | [prod GO](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) |
 
 **ロールバック**: `VANGUARD_BET_TYPE_SPEC=0`（または env 削除）で即時 OFF — Kelly 出力のみに復帰。TOML の `kelly_fraction` 等は触らない。
