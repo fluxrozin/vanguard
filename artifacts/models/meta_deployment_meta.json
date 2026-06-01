@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "run_name": "meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13",
+  "run_name": "meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13",
   "target_column": "target_return",
   "text_embedding_enabled": true,
-  "n_feature_columns": 65
+  "n_feature_columns": 63
 }

@@ -299,6 +299,9 @@ def _attach_comment_embeddings(df: pd.DataFrame, *, emb_cfg: TextEmbeddingConfig
         out["embedding_vector"] = None
         return out
     keyed = df.copy()
+    # 再結合時に merge が embedding_vector_x/y を生成しないよう既存列を除去する
+    if "embedding_vector" in keyed.columns:
+        keyed = keyed.drop(columns=["embedding_vector"])
     keyed["race_id"] = keyed["race_id"].astype(str)
     keyed["horse_number"] = pd.to_numeric(keyed["horse_number"], errors="coerce").astype("Int64")
     keyed = keyed.dropna(subset=["horse_number"]).copy()

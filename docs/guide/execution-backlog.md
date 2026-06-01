@@ -266,12 +266,17 @@
 
 ### P0-A 新週到達後トラック（最優先）
 
-- [ ] `confirmed_odds` / `meta_dataset` の対象週到達を確認する
-- [ ] 確定オッズを延長する場合: `predictions.csv`（または週次メタと同キー）に対し `analysis:export-confirmed-odds-for-predictions --strict` で `full_confirmed_odds_*.csv` を更新し、関連 TOML の `test_end` と整合させる
-- [ ] `analysis:run-weekly-pipeline` を実行する
-- [ ] `mvp_weekly/<week>.json` の `recommended_action` / `rollback_reason` を確認する
-- [ ] `race_decision.csv` と券種別 no-bet 理由の分布を確認する
-- [ ] Stage1/Meta 更新後または新週 P0 完了後: `analysis:audit-prediction-source-divergence` でリアルタイムとパイプライン CSV の乖離を記録する（`operations-guide.md` §5.0.0.2・§5.2.2）
+手順の**正本**は [`operations-guide.md`](operations-guide.md) **§3.1.1** である。本節はチェックリストと当週テンプレ（P0-B.1）を保持する。
+
+- [ ] **到達**: `confirmed_odds` / `meta_dataset` / DB に対象週データがあること（`p0_ready` または `load_race_entries`）
+- [ ] **整合（R1 前・必須）**: §3.1.1.1 の **4 TOML** の `[period].test_end` を対象 `week-label` の **ISO 週末日**に延長し、4 ファイルが **同一日付**であること（`grep test_end`）。**`TEST_END` 環境変数だけでは不十分**
+- [ ] **R1**: c02 / stepe `profitability_runner`
+- [ ] **R0**: `analysis:export-confirmed-odds-for-predictions --strict` で `full_confirmed_odds_p0a_<week>_test_end_*.csv` を更新
+- [ ] **R2**: `build_meta_dataset`（primary / shadow）
+- [ ] **R4**: `analysis:run-weekly-pipeline` を実行する
+- [ ] **判定**: `mvp_weekly/<week>.json` の `recommended_action` / `rollback_reason` を確認する
+- [ ] **監査**: `race_decision.csv` と券種別 no-bet 理由の分布を確認する
+- [ ] **事後**: Stage1/Meta 更新後: `analysis:audit-prediction-source-divergence` でリアルタイムとパイプライン CSV の乖離を記録する（`operations-guide.md` §5.0.0.2・§5.2.2）
 
 ### P0-B 新週待機中トラック（先行着手）
 
@@ -281,28 +286,42 @@
 
 #### P0-B.1 次週実行テンプレート（プレースホルダ）
 
-現在のプレースホルダ週は **2026w22** である（ISO: 2026-05-25〜05-31）。前週 **2026w21** の P0-A は **2026-05-25** 実施済み（証跡: `mvp_weekly/2026w21.json`・確定オッズ正本 `artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w21_test_end_20260524.csv`・[`results-history.md`](../history/results-history.md) §6.21）。
+現在のプレースホルダ週は **2026w22** である（ISO: 2026-05-25〜05-31 · 週末日 **`2026-05-31`**）。前週 **2026w21** の P0-A は **2026-05-25** 実施済み（証跡: `mvp_weekly/2026w21.json`・確定オッズ正本 `artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w21_test_end_20260524.csv`・[`results-history.md`](../history/results-history.md) §6.21）。
 
-| 項目                      | 値                                                                                                                                                                                                         |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `week-label`              | `2026w22`                                                                                                                                                                                                  |
-| primary `run-config-path` | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`                                                                                                                              |
-| shadow `run-config-path`  | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml`                                                                                                                   |
-| 確定オッズ（現行正本）    | 直近完了週: `artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w21_test_end_20260524.csv`（`test_end=2026-05-24`）。**次週**は `[period].test_end` 延長後 c02 `predictions.csv` に `--strict` 再 export |
+**プレースホルダ更新時**（次週へ進むたび）に **同時更新**すること: 下表 · P0-B.2 完了行（実施後）· `operations-guide.md` §3.1.1.3 の例 · 4 TOML の `[period].test_end`（Git コミット）。
+
+| 項目                      | 値                                                                                                                                                                                           |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `week-label`              | `2026w22`                                                                                                                                                                                    |
+| ISO 週                    | 2026-05-25 〜 **2026-05-31**（週末日 = `TEST_END`）                                                                                                                                          |
+| primary `run-config-path` | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`                                                                                                                |
+| shadow `run-config-path`  | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml`                                                                                                     |
+| 確定オッズ（現行正本）    | 全鎖完走後: `artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w22_test_end_20260531.csv`（`--strict`・`missing_keys=0`）。**R4 単体**では前週パスを `--confirmed-odds-source` に使わない |
+
+**`[period].test_end` 延長対象（4 TOML・R1 前に同一日付）** — 詳細は [`operations-guide.md`](operations-guide.md) §3.1.1.1:
+
+| #   | パス                                                                                                                    |
+| --- | ----------------------------------------------------------------------------------------------------------------------- |
+| 1   | `configs/backtest/p44_stage2_high_n_cell/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003.toml` |
+| 2   | `configs/backtest/unified_opt_p24_stepe_catboost_blend_w098_w13.toml`                                                   |
+| 3   | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`                                           |
+| 4   | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml`                                |
+
+**2026w22 向け `test_end`**: **`2026-05-31`**（4 ファイル一致）。環境変数 `TEST_END=2026-05-31` **だけ**では R1/R4 は旧端のまま動く — TOML 更新が必須（障害例: [`operations-guide.md`](operations-guide.md) §7.1）。
 
 ```bash
-# 次週到達後: test_end 延長 → 全鎖（p0a_w21_full_chain.sh を WEEK_LABEL=2026w22 等で流用可）
+# 全鎖（推奨）— 4 TOML を test_end=2026-05-31 に延長したうえで実行
 WEEK_LABEL=2026w22 TEST_END=2026-05-31 WEEK_PROBE_START=2026-05-25 WEEK_PROBE_END=2026-05-31 \
   bash scripts/ops/p0a_w21_full_chain.sh 2>&1 | tee logs/p0a_w22_$(date +%Y%m%d).log
 ```
 
 ```bash
-# 週次パイプラインのみ（R1/R2/strict export 完了後）
+# 週次パイプラインのみ（R1/R2/strict export 完了後・test_end 整合済み前提）
 uv run task analysis:run-weekly-pipeline -- \
   --week-label "2026w22" \
   --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
   --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" \
-  --confirmed-odds-source "artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w21_test_end_20260524.csv" \
+  --confirmed-odds-source "artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w22_test_end_20260531.csv" \
   --count-for-cg1
 
 # 週次ヘルスチェック → スナップショット保存（待機中・異常週も JSON 残す）
@@ -312,7 +331,8 @@ uv run task analysis:check-weekly-operation-status -- \
   --no-fail-on-check
 ```
 
-- **補助スクリプト（データ到達後）**: [`scripts/ops/p0a_w21_full_chain.sh`](../../scripts/ops/p0a_w21_full_chain.sh)（**推奨・全鎖**・`WEEK_LABEL` / `TEST_END` で週を差し替え可）、[`scripts/ops/p0a_w17_when_ready.sh`](../../scripts/ops/p0a_w17_when_ready.sh)（R4 のみ・`CONFIRMED_ODDS` 要設定）
+- **補助スクリプト（データ到達後）**: [`scripts/ops/p0a_w21_full_chain.sh`](../../scripts/ops/p0a_w21_full_chain.sh)（**推奨・全鎖** · `WEEK_LABEL` / `TEST_END` / プローブ日付で週を差し替え · **TOML 4 本の事前延長は手動**）· [`scripts/ops/p0a_w17_when_ready.sh`](../../scripts/ops/p0a_w17_when_ready.sh)（R4 のみ · `CONFIRMED_ODDS` 要設定）
+- **手順正本**: [`operations-guide.md`](operations-guide.md) §3.1.1（全鎖）· §3.2（R4 単体）· §7.1（`test_end` 不一致）
 
 #### P0-B.2 rollback / 推奨アクション記録（手動追記）
 
@@ -345,7 +365,7 @@ P0-A 実施記録（2026w14・2026w15）と 2026w14 運用フォロー記録は�
 
 #### M6 手続・ゲート
 
-- **P0-A の `[ ]`**: **新週データ到達後にのみ**実施するテンプレートである。未到達週にチェックを付けないのが正しい。
+- **P0-A の `[ ]`**: **新週データ到達後にのみ**実施するテンプレートである。未到達週にチェックを付けないのが正しい。手順正本は [`operations-guide.md`](operations-guide.md) §3.1.1
 - **新週到達**: 2026w16 は **2026-04-21**、**2026w17** は **2026-04-28**、**2026w18** は **2026-05-06**、**2026w19** は **2026-05-13**、**2026w20** は **2026-05-22**、**2026w21** は **2026-05-25** に P0-A 実施済み（`results-history` §6.17〜§6.21）。次 placeholder は **2026w22**（P0-B.1）
 - **T5-8**: ゲート記録手続と M3 位置づけを [`m6_followup_closure_20260410.md`](../analysis/evidence/m6_followup_closure_20260410.md) §1 に固定済み
 - **T3-5**: `strategy-and-roadmap.md` の正本同期ルール。P4-3 トラックの「未完了タスク」ではない

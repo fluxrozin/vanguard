@@ -110,7 +110,7 @@
 
 ### 直近で確定した運用事実
 
-1. 週次実行は `period.test_end` と `week_label` の整合を事前検証する運用へ移行した
+1. 週次実行は `period.test_end` と `week_label` の整合を **R1 前**に検証する運用とする（手順正本: [`operations-guide.md`](operations-guide.md) §3.1.1 · 障害: 同 §7.1）
 2. `2026w13` 再実行で `latest_rollback_status=warn`、`recommended_action=shrink` を確認した
 3. `w01-w12` 再評価で `stop` 連鎖が解消した
 4. ~~`single_race_opt` は監査ログ標準化と段階導入準備を完了した~~ — **P17 Stage 4（2026-05-27）で REST 410・UI 廃止済**。P2-6 監査ログ標準化は完了。legacy `/legacy/race/*` のみ参照用（**P2-7 Step5** は週次・任意頻度の運用証跡 · `execution-backlog.md` **P2-7.1**）
@@ -125,7 +125,7 @@
 
 直近キューの正本は `docs/guide/execution-backlog.md` とする。ここでは戦略レベルの抜けのみ列挙する。
 
-1. **新週到達後**: **P0 テンプレ**は `execution-backlog.md` P0-B.1 を正本とする。DB・メタ CSV に対象週が現れたあと、`confirmed_odds` の追記要否、週次パイプライン（必要なら `test_end` 延長鎖）、`recommended_action` / `rollback_reason` の確認
+1. **新週到達後**: **P0 テンプレ**は `execution-backlog.md` P0-B.1（当週パラメータ）· **手順正本**は [`operations-guide.md`](operations-guide.md) §3.1.1。DB・メタ CSV に対象週が現れたあと、**4 TOML `test_end` 延長** → 全鎖 → `recommended_action` / `rollback_reason` の確認
 2. **任意・仕様（記録済み）**: 補正係数 NaN 週は **補正対象外**・前週の暗黙適用禁止を既定とする（`execution-backlog.md` P0-B.3、`operations-guide.md` §3.7.1）
 3. **任意・監査（記録済み）**: ゲート付き shadow は **必要時のみ**（設定変更後・新週初回・調査時）。平常は軽量監査（`execution-backlog.md` P0-B.3）
 4. **P2/P3 の正本整理（2026-04-11）**: **P2-6 完了**。**P2-7** は Step5（運用証跡）のみ残す（`execution-backlog.md` **P2-7.1**）。**P3-4** は第2波バッチ完了・主系据え置き。**P3-5** の運用採用は **P3-6 まで完了**、単一モデル純化は任意。**P3-3** は **30+ 帯 `0.03` 維持でトラック完了**（`slippage-30plus-recalibration-20260330.md` §6）
@@ -334,7 +334,7 @@
 1. [`execution-backlog.md`](execution-backlog.md) 冒頭 **「今週の優先タスク」** — OTP / Doctrine DB 待ち / マルチユーザー残タスクを確認
 2. `forward_week_probe_latest.json` — `p0_ready` / `w1_ready` が true か（日次 `probe-doctrine-forward-weeks`）
 3. 本書 **「現在地（2026-06-01）」** — 層 A / P17 Stage 5 / 自動予測の待ち状態を把握
-4. [`operations-guide.md`](operations-guide.md) — 該当週の P0 / OTP デプロイ / OAuth 手順
+4. **新週 P0-A**: [`operations-guide.md`](operations-guide.md) **§3.1.1**（全鎖・4 TOML `test_end`）→ 当週パラメータは `execution-backlog.md` **P0-B.1**
 5. 実行後は `artifacts/monitoring/mvp_weekly/` と checklist / `execution-backlog.md` を更新
 
 **Layer1 主軸（研究）**: 新週 P0 到達後に P0-A。A2 前走 ON は **2026-04-29 打ち切り**（再開は合議のみ）。L2c 200 円は **2026-04-29 維持確定**（[`p42`](../analysis/evidence/p42_t2_8_v2_primary_bet_type_selection_l1_l2_20260426.md) §7.1a）
@@ -347,6 +347,7 @@
 2. 評価指標
 3. 停止条件
 4. フェーズ判定
+5. **新週 P0-A 完走**（4 TOML `[period].test_end` · strict 確定オッズ · `mvp_weekly/<week>.json` · 必要なら `results-history` §6）
 
 同時更新先:
 

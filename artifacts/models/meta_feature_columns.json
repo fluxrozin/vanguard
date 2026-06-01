@@ -39,8 +39,6 @@
   "sc_body_mention_ord",
   "sc_confidence",
   "sc_equipment_change",
-  "sc_fit_mention_ord",
-  "sc_gate_concern",
   "starter_count",
   "tau_offset_from_t30_reference",
   "tm_score",

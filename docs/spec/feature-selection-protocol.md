@@ -134,7 +134,7 @@
 - [ ] **`build_meta_dataset`**（またはプロジェクト標準のメタ入力生成）を、**上記 Stage1 出力**に合わせて実行し、メタ CSV のパスを固定した
 - [ ] **`meta_model_runner`**（必要なら **`meta_model_optimizer`**）を、採用する **メタ TOML** で実行し、**`run_meta.json`** または同等の要約を得た
 - [ ] メタ TOML の **`[data] input_path`**、**`[feature_control]`**（`drop_*`）が、**実在列**と矛盾しない（§7）
-- [ ] メタの **`[period].test_end`** と Stage1・確定オッズ・週次の **`week-label`** 整合を確認した（`operations-guide.md`・`export-confirmed-odds-for-predictions --strict`）
+- [ ] メタの **`[period].test_end`** と Stage1・確定オッズ・週次の **`week-label`** 整合を **R1 前**に確認した（4 TOML 同一日付 · [`operations-guide.md`](../guide/operations-guide.md) §3.1.1.1 · `export-confirmed-odds-for-predictions --strict`）
 - [ ] メタ入力に **オッズ・人気・インプライド等の市場由来列**を新設・変更する場合は [`meta_market_column_boundary_20260423.md`](../analysis/evidence/meta_market_column_boundary_20260423.md) を満たした（`layer1-decision-layer-spec.md` §3・`build_meta_dataset` の Split Odds 前提）
 
 #### E. 推論バンドル（本番コンテナ・API）
@@ -145,7 +145,7 @@
 
 #### F. 運用ゲート
 
-- [ ] **新週到達後**に本番レーンを進める場合は **`execution-backlog.md` P0-A**（`run-weekly-pipeline`、`mvp_weekly`、`recommended_action`）を確認した（同書「運用ポリシー」）
+- [ ] **新週到達後**に本番レーンを進める場合は **`operations-guide.md` §3.1.1**（全鎖）と **`execution-backlog.md` P0-A**（`run-weekly-pipeline`、`mvp_weekly`、`recommended_action`）を確認した（同書「運用ポリシー」）
 - [ ] 設定変更直後に **多週 shadow** や感度を回すかどうかを決め、実施した場合は出力パスを証跡に残した（§10・`operations-guide.md` §3.6）
 
 #### G. 文書・変更管理

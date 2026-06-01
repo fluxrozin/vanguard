@@ -5,6 +5,7 @@
 - [1. 文書の目的](#1-文書の目的)
 - [2. 適用範囲](#2-適用範囲)
 - [3. 週次標準運用](#3-週次標準運用)
+  - [3.1.1 新週 P0-A（全鎖・推奨）](#311-新週-p0-a全鎖推奨)
 - [4. 判定と停止](#4-判定と停止)
 - [5. リアルタイム推論運用](#5-リアルタイム推論運用)
 - [6. 変更管理](#6-変更管理)
@@ -14,7 +15,9 @@
 
 ## 1. 文書の目的
 
-本書は週次運用、停止判定、復旧手順の正本である。実行優先順位は `docs/guide/execution-backlog.md`、戦略方針は `docs/guide/strategy-and-roadmap.md` を参照すること。
+本書は週次運用、停止判定、復旧手順の**手順正本**である。実行優先順位と当週パラメータ（`week-label`・TOML パス・実施ログ）は `docs/guide/execution-backlog.md`、戦略方針は `docs/guide/strategy-and-roadmap.md` を参照すること。
+
+**新週の P0-A** は本書 **§3.1.1（全鎖）** を先に読む。**§3.2** は R1〜R3 済み・`test_end` 整合済みのときの R4 単体である。
 
 **運用ポリシー（ゲート）**:
 
@@ -32,23 +35,77 @@
 
 ## 3. 週次標準運用
 
-### 3.1 事前入力
+### 3.1 事前入力（共通）
 
-1. 対象週の `confirmed_odds` と `meta_dataset` が利用可能であること
+1. 対象週の `confirmed_odds` と `meta_dataset` が利用可能であること（**新週初回**は §3.1.1 の全鎖で生成する）
 2. `run-config-path` と `week-label` の整合が取れていること
 3. primary / shadow の設定ファイルを確定していること
-4. 新週でカレンダー端を延長する場合は、`analysis:export-confirmed-odds-for-predictions`（`--strict`）で確定オッズ CSV を更新し、`period.test_end` を同期すること（手順の正本は `execution-backlog.md` P0-A）
-5. 単体レース実験を連系まで決済付きで回す場合は、`analysis:export-settlement-payouts-supplement` で補助払戻 CSV を生成し `optimization-design.md` §6.3 に従うこと
+4. 単体レース実験を連系まで決済付きで回す場合は、`analysis:export-settlement-payouts-supplement` で補助払戻 CSV を生成し `optimization-design.md` §6.3 に従うこと
 
-### 3.2 標準実行
+**新週初回**の `period.test_end` 延長・確定オッズ strict export・Stage1 再実行の順序は **§3.1.1** を正本とする（`execution-backlog.md` P0-A / P0-B.1 は当週テンプレ）。
+
+### 3.1.1 新週 P0-A（全鎖・推奨）
+
+**適用**: ISO 週の DB 出走データ到達後、本番レーンをその週で初めて進めるとき。**R1→R4 の一連**を回す。
+
+**禁止（2026w22 初回失敗の教訓）**:
+
+- `WEEK_LABEL` / `TEST_END` **環境変数だけ**を新週に合わせ、下表 4 TOML の `[period].test_end` を更新しないまま全鎖を開始すること — `profitability_runner` と `run-weekly-pipeline` は **TOML 正本**を読む。Step 4 で `period.test_end が対象週を包含していない` となり、R1/R2 完了後に失敗しうる。
+- 全鎖実行中に 4 TOML の `test_end` を前週値へ戻すこと。
+
+#### 3.1.1.1 同期対象 TOML（4 ファイル）
+
+| 用途         | パス                                                                                                                    |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Stage1 c02   | `configs/backtest/p44_stage2_high_n_cell/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003.toml` |
+| Stage1 stepe | `configs/backtest/unified_opt_p24_stepe_catboost_blend_w098_w13.toml`                                                   |
+| Meta primary | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`                                           |
+| Meta shadow  | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml`                                |
+
+**整合条件**: 4 ファイルの `[period].test_end` は **同一日付**とし、対象 `week-label` の **ISO 週末日**（例: `2026w22` → `2026-05-31`）以上であること。`run_weekly_pipeline.py` が Step 4 入口で fail-fast 検証する（`system-design.md` §9.4 週次運用系）。
+
+#### 3.1.1.2 手順（順序固定）
+
+| #   | 段   | 内容                                                                                                            |
+| --- | ---- | --------------------------------------------------------------------------------------------------------------- |
+| 1   | 到達 | DB に対象 ISO 週の出走行があること（`load_race_entries` または `forward_week_probe_latest.json` の `p0_ready`） |
+| 2   | 整合 | **4 TOML** の `test_end` を週末日に延長（§3.1.1.1）。`grep test_end` で 4 行一致を確認してから R1 へ            |
+| 3   | R1   | c02 / stepe `profitability_runner`（Walk-Forward・`artifacts/models` 更新）                                     |
+| 4   | R0   | c02 `predictions.csv` に `--strict` で `full_confirmed_odds_p0a_<week>_test_end_<YYYYMMDD>.csv` を export       |
+| 5   | R2   | `build_meta_dataset` × 2（primary c02 / shadow stepe・同一 `confirmed_odds`）                                   |
+| 6   | R4   | `run-weekly-pipeline` + `check-weekly-operation-status`                                                         |
+| 7   | R5   | 別ホスト `artifacts/models` 同期・API 再起動（§5.1.3）                                                          |
+
+詳細チェック項目は `execution-backlog.md` **P0-A**・当週テンプレ **P0-B.1** を参照する。
+
+#### 3.1.1.3 推奨コマンド（全鎖ラッパー）
+
+当週の `WEEK_LABEL`・ISO 日付レンジ・`TEST_END`（= 週末日）は **`execution-backlog.md` P0-B.1** のプレースホルダ表を正本とする。
+
+```bash
+# 例: 2026w22（ISO 2026-05-25〜05-31）。TEST_END は 4 TOML を先に 2026-05-31 へ延長したうえで実行すること。
+WEEK_LABEL=2026w22 TEST_END=2026-05-31 WEEK_PROBE_START=2026-05-25 WEEK_PROBE_END=2026-05-31 \
+  bash scripts/ops/p0a_w21_full_chain.sh 2>&1 | tee "logs/p0a_${WEEK_LABEL}_$(date +%Y%m%d).log"
+```
+
+**注意**: ラッパーの `TEST_END` は確定オッズ CSV のファイル名とログ表示に使う。**R1/R4 のカレンダー端は TOML の `[period].test_end`** である。環境変数のみ更新して TOML を忘れると Step 4 で失敗する。
+
+R4 単体（§3.2）が必要なときは [`scripts/ops/p0a_w17_when_ready.sh`](../../scripts/ops/p0a_w17_when_ready.sh)（`CONFIRMED_ODDS` 要設定）を参照する。
+
+### 3.2 週次パイプライン単体（R4 のみ）
+
+**適用**: **R1〜R3 済み**かつ **§3.1.1.1 の 4 TOML `test_end` が対象週を包含**しているとき。新週初回は **§3.1.1 を先に完走**すること。
 
 ```bash
 uv run task analysis:run-weekly-pipeline -- \
   --week-label "<YYYYwWW>" \
   --run-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml" \
   --shadow-config-path "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml" \
+  --confirmed-odds-source "artifacts/confirmed_odds/full_confirmed_odds_p0a_<YYYYwWW>_test_end_<YYYYMMDD>.csv" \
   --count-for-cg1
 ```
+
+`--confirmed-odds-source` は **当週全鎖 Step 4 で生成した strict CSV** を指定する（前週パスのままにしない）。
 
 ### 3.3 shadow 複数週監査（推奨）
 
@@ -72,6 +129,8 @@ uv run task analysis:run-weekly-shadow-batch -- ...
 ### 3.5 WSL2 週次自動実行（正本）
 
 本環境は WSL2 + ローカル/LAN データ依存であるため、週次自動実行の正本は開発機 cron とする。**`execution-backlog.md` の運用ポリシー**では、ゲート必須は**新週到達後**である。cron は「新週データが揃った週の実行を忘れない」ための補助であり、**未到達週の空実行を必須とはしない**（スケジュールはデータ到達に合わせて調整してよい）。
+
+**重要**: `run_weekly_ops_wsl.sh` は **§3.2（R4 単体）** のみを実行する。**新週初回**は §3.1.1 の全鎖（R1→R4）を手動で完走し、4 TOML の `test_end` と strict 確定オッズを揃えてから cron を有効化すること。cron のみで新週を初めて回すと §7.1 と同型の `period.test_end` 失敗になりうる。
 
 初回セットアップ:
 
@@ -482,14 +541,14 @@ flowchart TD
 
 #### 5.0.1.2 段別チェックリスト
 
-| 段     | 内容                                                                                                                     | 主成果物                                                   | リーク・整合注意                                                                                            |
-| ------ | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **R0** | 前提: `[period].test_end`・`predictions.csv` のレースキー・確定オッズ CSV の版を固定                                     | 採用 TOML・パス一覧                                        | `uv run task analysis:export-confirmed-odds-for-predictions --strict`（`execution-backlog.md` P0-A と整合） |
-| **R1** | Stage1: `uv run python -m vanguard.analysis.profitability_runner --config <採用TOML>`（Walk-Forward・TE は fold 内のみ） | Run 内 `predictions.csv`、`artifacts/models` の `stage1_*` | オッズスナップショットは TOML 正本（例: t6）。B-1/B-2 の違いは `strategy-and-roadmap.md` トラック B・§5.1.4 |
-| **R2** | メタ入力: `build_meta_dataset`（R1 の `predictions.csv`・同一 `ModelConfig` 相当・`--confirmed-odds-source`）            | メタ CSV、`confirmed_missing=0`                            | R1 の `predictions` と**同一キー集合**                                                                      |
-| **R3** | メタ学習: `uv run task analysis:meta-model-run -- --config <meta TOML>`（必要なら optimizer）                            | `run_meta.json`、`predictions_meta.csv`                    | `[data] input_path` が R2 出力と一致                                                                        |
-| **R4** | 週次: `uv run task analysis:run-weekly-pipeline -- …`（校正再フィットを含む）                                            | `mvp_weekly/<week>.json` 等                                | primary / shadow の `run-config-path` を明示                                                                |
-| **R5** | デプロイ: `VANGUARD_MODELS_DIR` へ `stage1_*` および **`meta_*`** 同期・**API 再起動**またはキャッシュ破棄               | 稼働確認（§5.1.3 項 5）                                    | コンテナは `docker compose restart api`                                                                     |
+| 段     | 内容                                                                                                                                                        | 主成果物                                                   | リーク・整合注意                                                                                                                                                                                 |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **R0** | 前提: §3.1.1.1 の **4 TOML** で `[period].test_end` を同一日付（対象 `week-label` の週末日以上）に固定。`predictions.csv` キー・確定オッズ CSV の版を揃える | 採用 TOML 4 本・`full_confirmed_odds_p0a_*.csv`            | `grep test_end` で 4 ファイル一致を確認してから R1。`export-confirmed-odds-for-predictions --strict`（`execution-backlog.md` P0-A と整合）。**環境変数 `TEST_END` のみの更新は R0 を満たさない** |
+| **R1** | Stage1: `uv run python -m vanguard.analysis.profitability_runner --config <採用TOML>`（Walk-Forward・TE は fold 内のみ）                                    | Run 内 `predictions.csv`、`artifacts/models` の `stage1_*` | オッズスナップショットは TOML 正本（例: t6）。B-1/B-2 の違いは `strategy-and-roadmap.md` トラック B・§5.1.4                                                                                      |
+| **R2** | メタ入力: `build_meta_dataset`（R1 の `predictions.csv`・同一 `ModelConfig` 相当・`--confirmed-odds-source`）                                               | メタ CSV、`confirmed_missing=0`                            | R1 の `predictions` と**同一キー集合**                                                                                                                                                           |
+| **R3** | メタ学習: `uv run task analysis:meta-model-run -- --config <meta TOML>`（必要なら optimizer）                                                               | `run_meta.json`、`predictions_meta.csv`                    | `[data] input_path` が R2 出力と一致                                                                                                                                                             |
+| **R4** | 週次: `uv run task analysis:run-weekly-pipeline -- …`（校正再フィットを含む）                                                                               | `mvp_weekly/<week>.json` 等                                | primary / shadow の `run-config-path` を明示                                                                                                                                                     |
+| **R5** | デプロイ: `VANGUARD_MODELS_DIR` へ `stage1_*` および **`meta_*`** 同期・**API 再起動**またはキャッシュ破棄                                                  | 稼働確認（§5.1.3 項 5）                                    | コンテナは `docker compose restart api`                                                                                                                                                          |
 
 **注（Decision 監査用 CSV）**: メタ鎖 (R2) と**独立**に、R1 の `predictions.csv` から Decision v0 行列を `scripts/build_decision_dataset.py`（任意で `--join-odds-snapshot`）へ渡せる。列仕様・発走前分の監査列は `src/vanguard/analysis/decision_contract.py`（`minutes_before_snapshot` はスナップ採用行のみ値、未結合・`predictions.odds` フォールバック行は NaN）。学習スタブ `analysis:train-decision-stub` は既定で `race_id` 単位ホールドアウト（`--split-mode stratified_row` で行層化に切替）。背景は `docs/spec/layer1-decision-layer-spec.md` §2–§3 と `docs/analysis/evidence/layer1_decision_data_contract_outline_20260423.md`。
 
@@ -501,7 +560,7 @@ flowchart TD
 
 1. **失敗時の再開単位が段ごと**であり、途中まで成功した R のみ再実行する運用が多い。単一スクリプトに隠すとログと正本パスの追跡が逆に難しくなる。
 2. R1 は**長時間・DB 負荷**が大きく、R2/R3 と**引数セットが異なる**（`--skip-r1` 等を足すと CLI が肥大化しやすい）。
-3. 既存の **`uv run task`** エントリ（`meta-model-run`・`run-weekly-pipeline` 等）と **`execution-backlog.md`** で十分手がかりがある。
+3. 既存の **`uv run task`** エントリ（`meta-model-run`・`run-weekly-pipeline` 等）と **`execution-backlog.md` P0-B.1**（当週パラメータ）および **`operations-guide.md` §3.1.1**（手順正本）で十分手がかりがある。
 
 **将来**ラッパーを設ける場合の**引数設計案**（実装は未着手）:
 
@@ -918,3 +977,13 @@ docker compose exec api uv run python scripts/verify_app_db.py
 ## 7. 運用履歴・テンプレート・障害対応
 
 O1〜O5 運用履歴、週次記録テンプレート、完了判定（マイルストーン記録含む）、インシデント分類、リアルタイム推論トラブルシューティング（推論動作確認・予測品質監査・UI 予測モード・分前バケット補正）は [`archived-logs.md`](../history/archived-logs.md) に移動した。
+
+### 7.1 週次パイプライン: `period.test_end` 不一致
+
+| 項目     | 内容                                                                                                                                                                                                 |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **症状** | Step 4（`run-weekly-pipeline`）入口で `ValueError: run config の period.test_end が対象週を包含していない`                                                                                           |
+| **原因** | §3.1.1.1 の **4 TOML** の `[period].test_end` が対象 `week-label` の週末日未満。または `TEST_END` 環境変数だけ更新し TOML を未同期（2026-06-01 **2026w22** 初回 P0-A で R1/R2 完走後に Step 4 失敗） |
+| **対処** | 4 TOML を **同一の週末日**へ延長 → **R1 から全鎖を再実行**。R4 単体の再実行だけでは不十分（predictions / メタ CSV が旧 `test_end` のまま）                                                           |
+| **予防** | §3.1.1.2 項 2（R1 前の 4 TOML 一致確認）。手順正本は §3.1.1                                                                                                                                          |
+| **証跡** | `logs/p0a_<week>_*.log` の Step 行・`mvp_weekly/<week>.json`（完走時）                                                                                                                               |

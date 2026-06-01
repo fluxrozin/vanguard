@@ -494,8 +494,8 @@ R3（`meta_model_runner`）完了時に `persist_meta_deployment_artifacts` が 
 
 #### 週次運用系
 
-1. 入力週の整合確認（`period.test_end` と `week_label`）
-2. `run_weekly_pipeline.py` 実行
+1. 入力週の整合確認（§3.1.1.1 の **4 TOML** `period.test_end` ≥ 対象 `week_label` の週末日 — 手順: [`operations-guide.md`](../guide/operations-guide.md) §3.1.1）
+2. `run_weekly_pipeline.py` 実行（**新週初回**は R1→R4 全鎖のあと。R4 単体は R1〜R3 済み前提）
 3. `mvp_weekly/<week>.json` を更新
 4. `operation_recommendation` / `rollback_status` / `no_bet_rate` を監査
 

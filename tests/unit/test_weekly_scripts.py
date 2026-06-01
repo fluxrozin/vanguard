@@ -1038,6 +1038,69 @@ def test_run_weekly_pipeline_assert_week_data_exists_rejects_out_of_range_period
     assert "2026w13" in str(exc_info.value)
 
 
+def test_check_p0a_preflight_passes_when_configs_aligned(tmp_path: Path) -> None:
+    """4 TOML の test_end が一致し週末日以上なら ready=true となること."""
+    module = _load_module(
+        "check_p0a_preflight_for_test_pass",
+        Path("scripts/check_p0a_preflight.py"),
+    )
+    configs: list[tuple[str, Path]] = []
+    for label in ("stage1_c02", "stage1_stepe", "meta_primary", "meta_shadow"):
+        path = tmp_path / f"{label}.toml"
+        path.write_text('[period]\ntest_end = "2026-05-31"\n', encoding="utf-8")
+        configs.append((label, path))
+
+    payload = module.run_preflight(
+        week_label="2026w22",
+        expected_test_end="2026-05-31",
+        config_paths=tuple(configs),
+    )
+    assert payload["ready"] is True
+    assert payload["unified_test_end"] == "2026-05-31"
+
+
+def test_check_p0a_preflight_fails_when_test_end_before_week_end(tmp_path: Path) -> None:
+    """test_end が週末日未満なら ready=false となること."""
+    module = _load_module(
+        "check_p0a_preflight_for_test_fail_week",
+        Path("scripts/check_p0a_preflight.py"),
+    )
+    configs: list[tuple[str, Path]] = []
+    for label in ("stage1_c02", "stage1_stepe", "meta_primary", "meta_shadow"):
+        path = tmp_path / f"{label}.toml"
+        path.write_text('[period]\ntest_end = "2026-05-24"\n', encoding="utf-8")
+        configs.append((label, path))
+
+    payload = module.run_preflight(
+        week_label="2026w22",
+        expected_test_end="2026-05-24",
+        config_paths=tuple(configs),
+    )
+    assert payload["ready"] is False
+
+
+def test_check_p0a_preflight_fails_when_expected_test_end_mismatch(tmp_path: Path) -> None:
+    """TEST_END と TOML test_end が不一致なら ready=false となること."""
+    module = _load_module(
+        "check_p0a_preflight_for_test_fail_env",
+        Path("scripts/check_p0a_preflight.py"),
+    )
+    configs: list[tuple[str, Path]] = []
+    for label in ("stage1_c02", "stage1_stepe", "meta_primary", "meta_shadow"):
+        path = tmp_path / f"{label}.toml"
+        path.write_text('[period]\ntest_end = "2026-05-24"\n', encoding="utf-8")
+        configs.append((label, path))
+
+    payload = module.run_preflight(
+        week_label="2026w21",
+        expected_test_end="2026-05-31",
+        config_paths=tuple(configs),
+    )
+    assert payload["ready"] is False
+    checks = {item["name"]: item for item in payload["checks"]}  # type: ignore[index]
+    assert checks["expected_test_end_matches_toml"]["ok"] is False
+
+
 def test_run_weekly_pipeline_builds_shadow_comparison_report(tmp_path: Path, monkeypatch) -> None:
     """shadow 比較レポートを CSV/Markdown で生成できること."""
     module = _load_module(

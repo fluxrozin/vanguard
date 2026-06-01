@@ -1,0 +1,59 @@
+{
+  "ready": true,
+  "week_label": "2026w22",
+  "week_end": "2026-05-31",
+  "unified_test_end": "2026-05-31",
+  "expected_test_end": "2026-05-31",
+  "checks": [
+    {
+      "name": "config_exists:stage1_c02",
+      "ok": true,
+      "detail": "configs/backtest/p44_stage2_high_n_cell/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003.toml"
+    },
+    {
+      "name": "test_end_covers_week:stage1_c02",
+      "ok": true,
+      "detail": "test_end=2026-05-31 week_end=2026-05-31"
+    },
+    {
+      "name": "config_exists:stage1_stepe",
+      "ok": true,
+      "detail": "configs/backtest/unified_opt_p24_stepe_catboost_blend_w098_w13.toml"
+    },
+    {
+      "name": "test_end_covers_week:stage1_stepe",
+      "ok": true,
+      "detail": "test_end=2026-05-31 week_end=2026-05-31"
+    },
+    {
+      "name": "config_exists:meta_primary",
+      "ok": true,
+      "detail": "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml"
+    },
+    {
+      "name": "test_end_covers_week:meta_primary",
+      "ok": true,
+      "detail": "test_end=2026-05-31 week_end=2026-05-31"
+    },
+    {
+      "name": "config_exists:meta_shadow",
+      "ok": true,
+      "detail": "configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml"
+    },
+    {
+      "name": "test_end_covers_week:meta_shadow",
+      "ok": true,
+      "detail": "test_end=2026-05-31 week_end=2026-05-31"
+    },
+    {
+      "name": "test_end_all_configs_match",
+      "ok": true,
+      "detail": "unified=2026-05-31"
+    },
+    {
+      "name": "expected_test_end_matches_toml",
+      "ok": true,
+      "detail": "expected=2026-05-31 toml=2026-05-31"
+    }
+  ]
+}
