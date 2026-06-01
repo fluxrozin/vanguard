@@ -112,7 +112,7 @@ def test_budget_neutral_preserves_race_total(monkeypatch: pytest.MonkeyPatch) ->
 
 def test_budget_neutral_off_uses_race_cap_not_baseline(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("VANGUARD_BET_TYPE_SPEC", "1")
-    monkeypatch.delenv("VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL", raising=False)
+    monkeypatch.setenv("VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL", "0")
     tickets = pd.DataFrame({"bet_type": ["show"], "bet_amount": [4000]})
     out = apply_bet_type_spec_race_stake_profile(
         tickets,

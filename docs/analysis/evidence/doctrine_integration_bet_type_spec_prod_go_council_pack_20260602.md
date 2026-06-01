@@ -124,11 +124,12 @@ curl -s -o /dev/null -w '%{http_code}\n' "http://127.0.0.1:${VANGUARD_UI_PORT:-8
 
 ## 6. 合議後チェックリスト
 
-- [ ] C25-GO-1 可決 → NAS `.env` 反映 + api 再起動
+- [x] C25-GO-1〜4 可決 — [minutes](./doctrine_integration_bet_type_spec_prod_go_council_minutes_20260602.md) · [ballot](./doctrine_integration_bet_type_spec_prod_go_council_ballot_20260602.md)（**2026-06-02**）
+- [ ] NAS `.env` 反映 + api 再起動
 - [ ] `verify_bet_type_spec_staging.py --require-enabled` PASS（NAS コンテナ）
-- [ ] [prod GO evidence](./doctrine_integration_bet_type_spec_prod_go_20260602.md) に合議結果・実施日を記録
-- [ ] checklist §4.29 prod GO → [x]
-- [ ] execution-backlog C#25 prod GO → 完了
+- [x] [prod GO evidence](./doctrine_integration_bet_type_spec_prod_go_20260602.md) に合議結果・実施日を記録
+- [x] checklist §4.29 prod GO 合議 → [x]
+- [x] execution-backlog C#25 prod GO 合議 → 可決
 
 ---
 
