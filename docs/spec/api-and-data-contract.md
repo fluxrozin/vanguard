@@ -273,7 +273,7 @@ C 実装時: `_apply_runtime_snapshot_odds` の解決結果を `OddsObservation`
 ##### データ取得境界
 
 - pre-race 履歴: `odds_win_history` で **`data_kbn IN ('1','2')`** のみ（確定・最終 4/5/3 等は購入判断に使わない）。
-- フォールバック: `race_entries.odds_anomaly` の分前スナップショット（[`docs_jvstable/operations/realtime.md`](../docs_jvstable/operations/realtime.md) の `snapshots` / `snapshot_minutes_before`）。
+- フォールバック: `race_entries.odds_anomaly` の分前スナップショット（[`docs_jvstable/operations/realtime.md`](../../docs_jvstable/operations/realtime.md) の `snapshots` / `snapshot_minutes_before`）。
 
 ##### 完了ゲート（C）
 

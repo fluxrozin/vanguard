@@ -29,16 +29,18 @@
 
 ## 1. 文書構成
 
-| #   | 文書                                                                       | 役割                                                           | 主な利用者                      |
-| --- | -------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------- |
-| 1   | [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)           | 戦略文書（v2.6）                                               | 全員（最初に読む）              |
-| 2   | [`doctrine-integration-runbook.md`](./doctrine-integration-runbook.md)     | 実施手順書                                                     | 実装担当（日次）                |
-| 3   | [`doctrine-integration-roadmap.md`](./doctrine-integration-roadmap.md)     | ロードマップ                                                   | PM / 運用責任者（週次）         |
-| 4   | [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) | チェックリスト（v2.6 で合議事項 21 件）                        | Gate 判定者・合議参加者（節目） |
-| 5   | [`multi-user-auto-predict-plan.md`](./multi-user-auto-predict-plan.md)     | マルチユーザー + 自動予測 実装計画                             | 実装担当・運用責任者            |
-| 6   | [`multi-user-auto-predict-design.md`](./multi-user-auto-predict-design.md) | 同上 詳細設計                                                  | 実装担当                        |
-| 7   | [`tactic-preset-redesign-plan.md`](./tactic-preset-redesign-plan.md)       | 戦術プリセット再設計 実装計画（**完了** — Gate 2 条件付き GO） | 実装担当・合議                  |
-| 8   | [`tactic-preset-redesign-design.md`](./tactic-preset-redesign-design.md)   | 同上 詳細設計（v2.1: `TacticProfile` + A–D パイプライン正本）  | 実装担当                        |
+| #   | 文書                                                                                                                                                   | 役割                                                           | 主な利用者                      |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------- |
+| 1   | [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)                                                                                       | 戦略文書（**v2.8**）                                           | 全員（最初に読む）              |
+| 2   | [`doctrine-integration-runbook.md`](./doctrine-integration-runbook.md)                                                                                 | 実施手順書（Plan v2.8 同期）                                   | 実装担当（日次）                |
+| 3   | [`doctrine-integration-roadmap.md`](./doctrine-integration-roadmap.md)                                                                                 | ロードマップ                                                   | PM / 運用責任者（週次）         |
+| 4   | [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md)                                                                             | チェックリスト（**合議事項 24 件**）                           | Gate 判定者・合議参加者（節目） |
+| 5   | [`multi-user-auto-predict-plan.md`](./multi-user-auto-predict-plan.md)                                                                                 | マルチユーザー + 自動予測 実装計画                             | 実装担当・運用責任者            |
+| 6   | [`multi-user-auto-predict-design.md`](./multi-user-auto-predict-design.md)                                                                             | 同上 詳細設計                                                  | 実装担当                        |
+| 7   | [`tactic-preset-redesign-plan.md`](./tactic-preset-redesign-plan.md)                                                                                   | 戦術プリセット再設計 実装計画（**完了** — Gate 2 条件付き GO） | 実装担当・合議                  |
+| 8   | [`tactic-preset-redesign-design.md`](./tactic-preset-redesign-design.md)                                                                               | 同上 詳細設計（v2.1: `TacticProfile` + A–D パイプライン正本）  | 実装担当                        |
+| 9   | [`doctrine-integration-plan-amendment-4.7-layer-b-plus.md`](./doctrine-integration-plan-amendment-4.7-layer-b-plus.md)                                 | Plan §4.7 改定案（層 B+）                                      | 合議・Gate 判定者               |
+| 10  | [`doctrine-integration-plan-amendment-4.8-preset-calibration-reference.md`](./doctrine-integration-plan-amendment-4.8-preset-calibration-reference.md) | Plan §4.7 / §10 #24 改定案（層 C・`T_preset`）                 | 合議・Gate 判定者               |
 
 ## 2. 文書間の責務分担
 
@@ -75,7 +77,7 @@
 
 ## 5. アーカイブ条件
 
-16 週ロードマップが完走（または中止）したら、`plan.md` §11.3 のアーカイブ手順に従い、本ディレクトリの 5 文書を `docs/history/` 配下にまとめて移動する。`work/materials/` 配下の Doctrine 全 5 巻 + 補巻 Vol.VI 資金編は思想素材集として `work/materials/` に残す。**P17 は本期 Stage 0a〜Stage 5 まで完走する想定**であるが、新統計での採用ゲート PASS / FAIL 確定（n*bets ≥ 150 を満たすか）は Stage 5 観察 1 週では足りないため、次クォーター四半期合議に持ち越す。`docs/analysis/evidence/doctrine_integration_P17_next_quarter_handover*<yyyymmdd>.md` に引き継ぎ事項を起票し、次クォーター計画書から参照する。
+16 週ロードマップが完走（または中止）したら、`plan.md` §11.3 のアーカイブ手順に従い、本ディレクトリの **11 文書**（上表 1–10 + 本 README）を `docs/history/` 配下にまとめて移動する。`work/materials/` 配下の Doctrine 全 5 巻 + 補巻 Vol.VI 資金編は思想素材集として `work/materials/` に残す。**P17 は本期 Stage 0a〜Stage 5 まで完走する想定**であるが、新統計での採用ゲート PASS / FAIL 確定（n*bets ≥ 150 を満たすか）は Stage 5 観察 1 週では足りないため、次クォーター四半期合議に持ち越す。`docs/analysis/evidence/doctrine_integration_P17_next_quarter_handover*<yyyymmdd>.md` に引き継ぎ事項を起票し、次クォーター計画書から参照する。
 
 ## 6. 関連正本
 

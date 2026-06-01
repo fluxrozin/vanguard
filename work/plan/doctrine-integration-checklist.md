@@ -350,7 +350,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [ ] 通過の場合: 完走レポート作成、四半期合議で次クォーター計画策定、Plan §11.3 アーカイブ手順実行
 - [ ] 不通過の場合: 中止判断、未完了 Phase を `docs/history/` に「未到達」として記録
 
-## 4. 合議事項チェックリスト（Plan §10 22 件）
+## 4. 合議事項チェックリスト（Plan §10 24 件）
 
 各合議事項について、合議実施日・結論・正本反映先を記録する。**v2.6 追補**: Doctrine Vol.III §07 / Vol.IV §07 拡張 / Vol.VI §06–§08 拡張の同期に伴い #19（最大連敗事前開示 UI）・#20（裁量枠隔離）・#21（戦術プリセット切替タイミングの doctrine/実装乖離）を新規追加した。3 件いずれも本期は持ち越し判定であり、次クォーター四半期合議の議題として登録する。**2026-05-28 追補**: #22（層 B+ 強化・forward 代替禁止）を [改定案](./doctrine-integration-plan-amendment-4.7-layer-b-plus.md) に基づき起票。
 
@@ -559,7 +559,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] **Stage 0b 設計凍結合議**（W4 / A2 まで）: PRO/PLAY フロー・影響プレビュー UX・理由ラベル UI・shrink 表示・統計連続性方針を凍結 PR で承認 — 2026-05-26 可決 — [§9 Frozen](../../docs/spec/webui-guide.md#9-v30-draft--設計凍結p17-stage-0b) / [minutes](../../docs/analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)
 - [x] **W13 緊急合議**（Stage 2 遅延時のみ）— **発動条件不成立**（Stage 2 完了済）— 合議不要 — 同上
 - [x] **新統計採用ゲート評価**: Stage 5 観察 1 週のみでは n_bets ≥ 150 を満たさない可能性が高いため、Gate 4 通過判定では「P17 リリース完了 + 新統計 forward 観察体制確立」までを射程とし、新統計での採用ゲート PASS / FAIL 確定は次クォーター四半期合議に持ち越す — §3.4.1 / Plan §5.17.6.3 / `operations-guide.md` §5.2.0.2 項 5
-- [x] 器分離原則の確認: 別ストレージ（`artifacts/play_mode/<session_id>/`）・旧統計スナップショット（`artifacts/legacy_single_race/<yyyymmdd>/`）・本格モード統計への混入禁止・MILP エンジン共有 — [§9.2 vessel 分離](../../docs/spec/webui-guide.md#92-vessel-分離)
+- [x] 器分離原則の確認: 別ストレージ（`var/play_mode/<session_id>/`）・旧統計スナップショット（`artifacts/legacy_single_race/<yyyymmdd>/`）・本格モード統計への混入禁止・MILP エンジン共有 — [§9.2 vessel 分離](../../docs/spec/webui-guide.md#92-vessel-分離)
 - [x] 正本反映: `webui-guide.md` v3.0 Stable / `operations-guide.md` §5.2.0 / **`system-design.md` §5.1 器分離** — [§5.1](../../docs/spec/system-design.md#51-成果物契約)（2026-05-27）
 
 ### 4.19 #19 **最大連敗・最長低迷期間の事前開示 UI**（v2.6 同期・Vol.IV §07 拡張 心理吸収三装置 (b)）

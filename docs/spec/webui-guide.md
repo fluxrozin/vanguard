@@ -16,7 +16,7 @@
 | -------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
 | 予測モード切替       | §3.1 `long_horizon` ↔ `single_race_opt`                | **PRO / PLAY 2 vessel**（**本格運用が既定**・遊びモードは例外起動・途中切替は明示確認モーダル）          |
 | 1 レース運用 UI      | §3.1 `single_race_opt` 詳細設定                        | **PRO mode の 1 レース画面**（3 層 UX・内部数値は隠す）として再実装                                      |
-| 単レース統計         | §3.2 `single_race_opt_monitoring`（mvp_weekly に混入） | **PRO mode 統計のみ採用ゲート集計**・PLAY mode は `artifacts/play_mode/<session_id>/` に分離             |
+| 単レース統計         | §3.2 `single_race_opt_monitoring`（mvp_weekly に混入） | **PRO mode 統計のみ採用ゲート集計**・PLAY mode は `var/play_mode/{session_id}/` に分離                   |
 | Operator UX Doctrine | §3.4 Draft（理由ラベル・shrink フェーズ）              | 新 UI に統合実装（v3.0 で Stable 格上げ）                                                                |
 | パラメータ変更フロー | §3.x 即時変更を許容                                    | **Vol.VI §04 影響プレビュー 2 段階ガード**（preview → commit、hash 強制）                                |
 | `frontend/` 配置     | `frontend/src/app/legacy/`（旧 UI・参照のみ）          | Stage 4 完了: 新 UI は `frontend/src/app/(operator)/`（URL `/pro`・`/play`）。`/v2/*` は恒久リダイレクト |
@@ -46,7 +46,7 @@ P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で
 
 新設計仕様（v3.0）は P17 Stage 0a 画面棚卸し（W1–W2）と Stage 0b 設計凍結（W3–W4）で本書に統合する。本節 §1.1 はあくまで **凍結予告と新設計の射程**を運用者と実装者に共有するための過渡期の注記であり、新設計の正本仕様は §1.1 の追記ではなく、本書 v3.0（P17 Stage 0b で凍結 PR を起票）として表現する。
 
-### 1.1.4 v3.0 ビジュアル方針（2026-05-26 追記）
+### 1.1.5 v3.0 ビジュアル方針（2026-05-26 追記）
 
 機能凍結（§9.1–§9.7）に加え、**ビジュアル・レスポンシブ設計方針**を §9.8 に凍結追記した。ゼロベース設計・モバイルファースト・netkeiba 参考（視覚/UX のみ）を規範とする。正本 evidence: [`doctrine_integration_P17_visual_design_policy_20260526.md`](../analysis/evidence/doctrine_integration_P17_visual_design_policy_20260526.md)。
 

@@ -2,13 +2,13 @@
 
 ## 0. 文書の位置づけ
 
-| 項目 | 内容 |
-| --- | --- |
-| 対象正本 | [`doctrine-integration-plan.md`](./doctrine-integration-plan.md) §4.7 / §4.7.6 / §7.5 |
-| 関連 | [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) §0 / §2.2 / §3 |
-| 起票日 | 2026-05-28 |
-| ステータス | **§10 #22 案 A 可決・Plan/runbook 反映済**（2026-05-28） |
-| 合議 | [minutes](../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_minutes_20260528.md) / [ballot](../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_ballot_20260528.md) |
+| 項目       | 内容                                                                                                                                                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 対象正本   | [`doctrine-integration-plan.md`](./doctrine-integration-plan.md) §4.7 / §4.7.6 / §7.5                                                                                                                                     |
+| 関連       | [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) §0 / §2.2 / §3                                                                                                                                 |
+| 起票日     | 2026-05-28                                                                                                                                                                                                                |
+| ステータス | **§10 #22 案 A 可決・Plan/runbook 反映済**（2026-05-28）                                                                                                                                                                  |
+| 合議       | [minutes](../../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_minutes_20260528.md) / [ballot](../../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_ballot_20260528.md) |
 
 本改定案は、**カレンダー週待ちを過去週 replay で置き換える**提案を整理し、**採用しない理由と、代替として有効な強化策**を Plan 上に明文化するものである。
 
@@ -24,11 +24,11 @@
 
 ### 1.2 検討された短縮案と結果
 
-| 案 | 内容 | 結果 |
-| --- | --- | --- |
-| **超加速（10週→8週）** | Gate 1–3 を 2週→1週、P5 を 4週→2週 | Plan 未規定。P5 は **短縮不可**（§4.7.6）。`n_bets ≥ 150` 未達リスク |
-| **過去週を層 A 代用** | W1/W2 を w19/w20 に前倒し | **観測試行のみ**。各週 n_bets=**5** で gate 未達 → [revert](../../docs/analysis/evidence/doctrine_integration_forward_week_revert_20260525.md) |
-| **層 B PASS = Gate 正式** | rehearsal を正式判定に昇格 | §4.7.1 **混在禁止**・レジーム偏り・本番パイプライン未検証 |
+| 案                        | 内容                               | 結果                                                                                                                                           |
+| ------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **超加速（10週→8週）**    | Gate 1–3 を 2週→1週、P5 を 4週→2週 | Plan 未規定。P5 は **短縮不可**（§4.7.6）。`n_bets ≥ 150` 未達リスク                                                                           |
+| **過去週を層 A 代用**     | W1/W2 を w19/w20 に前倒し          | **観測試行のみ**。各週 n_bets=**5** で gate 未達 → [revert](../../docs/analysis/evidence/doctrine_integration_forward_week_revert_20260525.md) |
+| **層 B PASS = Gate 正式** | rehearsal を正式判定に昇格         | §4.7.1 **混在禁止**・レジーム偏り・本番パイプライン未検証                                                                                      |
 
 ### 1.3 改定の目的
 
@@ -40,13 +40,13 @@
 
 ## 2. 改定の結論（要約）
 
-| 区分 | 改定 |
-| --- | --- |
-| **層 A（forward 正式）** | **変更しない** — Gate 通過の正本。カレンダー新週必須 |
-| **層 B（既存）** | **変更しない** — 3 ストラタ replay。Gate 代替不可 |
-| **層 B+（新設）** | **追加** — 待機期・Gate 間の**補強 replay**。Gate §A 表には載せない |
-| **採用ゲート数値** | **変更しない** — §0.3 不変条件 |
-| **P5 Stage 3 / Gate 4** | **4 週短縮不可** — 維持 |
+| 区分                     | 改定                                                                |
+| ------------------------ | ------------------------------------------------------------------- |
+| **層 A（forward 正式）** | **変更しない** — Gate 通過の正本。カレンダー新週必須                |
+| **層 B（既存）**         | **変更しない** — 3 ストラタ replay。Gate 代替不可                   |
+| **層 B+（新設）**        | **追加** — 待機期・Gate 間の**補強 replay**。Gate §A 表には載せない |
+| **採用ゲート数値**       | **変更しない** — §0.3 不変条件                                      |
+| **P5 Stage 3 / Gate 4**  | **4 週短縮不可** — 維持                                             |
 
 **推奨**: 案 **A（層 B+ 採用・forward 代替禁止）** を §10 #22 として可決する。
 
@@ -56,43 +56,43 @@
 
 ### 3.1 役割一覧
 
-| 層 | 名称 | 週の取り方 | Gate 正式 | evidence 節 |
-| --- | --- | --- | --- | --- |
-| **A** | forward 正式判定 | 新週到達後・連続2週（G1–3）/ 4週（G4・P5） | **正本** | Gate evidence **§A** |
-| **B** | 複数時期リハーサル | 過去週・3 ストラタ（早期/中期/後期） | 代替不可 | Gate evidence **§B** |
-| **B+** | **待機期・Gate 間補強** | 過去週・**任意追加**（下記 §3.2） | 代替不可 | **`gate<n>_layer_b_plus_<date>.md`**（Gate 本編と分離） |
+| 層     | 名称                    | 週の取り方                                 | Gate 正式 | evidence 節                                             |
+| ------ | ----------------------- | ------------------------------------------ | --------- | ------------------------------------------------------- |
+| **A**  | forward 正式判定        | 新週到達後・連続2週（G1–3）/ 4週（G4・P5） | **正本**  | Gate evidence **§A**                                    |
+| **B**  | 複数時期リハーサル      | 過去週・3 ストラタ（早期/中期/後期）       | 代替不可  | Gate evidence **§B**                                    |
+| **B+** | **待機期・Gate 間補強** | 過去週・**任意追加**（下記 §3.2）          | 代替不可  | **`gate<n>_layer_b_plus_<date>.md`**（Gate 本編と分離） |
 
 ### 3.2 層 B+ で許可する活動
 
 DB / カレンダー待ち中、または Gate N の層 A 消化中に **追加実行してよい** replay（すべて `--no-sync-run-meta` / 分離 output）:
 
-| ID | 内容 | 典型コマンド / スクリプト | Gate への効力 |
-| --- | --- | --- | --- |
-| **B+-1** | 日次 forward プローブ | `uv run task analysis:probe-doctrine-forward-weeks` | 到達トリガのみ |
-| **B+-2** | 到達前 dry-run | `run_doctrine_layer_a_weekly.sh YYYYwWW --dry-run` | 手順検証 |
-| **B+-3** | 後期ストラタ追加 replay | w18–w21 等、`rerun-portfolio-audit-week` | §B 補足・合議資料 |
-| **B+-4** | 現行 prod TOML の過去週監査 | ⅛ Kelly + kl_filter 反映後の w10–w13 再 replay | **Prod GO 後の差分記録**（Gate §A ではない） |
-| **B+-5** | P5 disagreement / FNR 再集計 | `analysis:p5-*` 系 | 層 A 到達後の合議準備 |
-| **B+-6** | P17 Stage 5 HTTP 監視 | `scripts/monitor_p17_stage5.sh` | Gate 4 前提の運用確認 |
-| **B+-7** | Gate evidence 下書き | §B 完成・§A 空欄テンプレ | 合議短縮 |
+| ID       | 内容                         | 典型コマンド / スクリプト                           | Gate への効力                                |
+| -------- | ---------------------------- | --------------------------------------------------- | -------------------------------------------- |
+| **B+-1** | 日次 forward プローブ        | `uv run task analysis:probe-doctrine-forward-weeks` | 到達トリガのみ                               |
+| **B+-2** | 到達前 dry-run               | `run_doctrine_layer_a_weekly.sh YYYYwWW --dry-run`  | 手順検証                                     |
+| **B+-3** | 後期ストラタ追加 replay      | w18–w21 等、`rerun-portfolio-audit-week`            | §B 補足・合議資料                            |
+| **B+-4** | 現行 prod TOML の過去週監査  | ⅛ Kelly + kl_filter 反映後の w10–w13 再 replay      | **Prod GO 後の差分記録**（Gate §A ではない） |
+| **B+-5** | P5 disagreement / FNR 再集計 | `analysis:p5-*` 系                                  | 層 A 到達後の合議準備                        |
+| **B+-6** | P17 Stage 5 HTTP 監視        | `scripts/monitor_p17_stage5.sh`                     | Gate 4 前提の運用確認                        |
+| **B+-7** | Gate evidence 下書き         | §B 完成・§A 空欄テンプレ                            | 合議短縮                                     |
 
 ### 3.3 層 B+ で**禁止**する活動
 
-| 禁止 | 理由 |
-| --- | --- |
-| 過去週結果を Gate evidence **§A** に転記 | §4.7.1 混在禁止 |
-| `DOCTRINE_FORWARD_WEEKS` の Gate 正式用差し替え | w19/w20 試行で revert 済み |
-| 採用ゲート閾値の緩和（`n_bets` 等） | §0.3 不変条件 |
-| `progress.json` 本番正本の過去週上書き | runbook §0.8.2 |
-| 層 B+ PASS を **Prod GO** の唯一根拠にする | Prod GO は B 中期4週 + **A 2週**（§4.7.6） |
+| 禁止                                            | 理由                                       |
+| ----------------------------------------------- | ------------------------------------------ |
+| 過去週結果を Gate evidence **§A** に転記        | §4.7.1 混在禁止                            |
+| `DOCTRINE_FORWARD_WEEKS` の Gate 正式用差し替え | w19/w20 試行で revert 済み                 |
+| 採用ゲート閾値の緩和（`n_bets` 等）             | §0.3 不変条件                              |
+| `progress.json` 本番正本の過去週上書き          | runbook §0.8.2                             |
+| 層 B+ PASS を **Prod GO** の唯一根拠にする      | Prod GO は B 中期4週 + **A 2週**（§4.7.6） |
 
 ### 3.4 w19/w20 前倒し試行の位置づけ（改定）
 
-| 旧解釈 | 改定後 |
-| --- | --- |
-| 層 A forward の週マップ変更 | **層 B+ 観測 replay** に分類 |
-| Gate 1 セッション B の根拠 | **使用しない**（n_bets 未達のため） |
-| 証跡 | [amendment](../../docs/analysis/evidence/doctrine_integration_forward_week_amendment_20260525.md) を **B+-3 事例**として参照 |
+| 旧解釈                      | 改定後                                                                                                                       |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 層 A forward の週マップ変更 | **層 B+ 観測 replay** に分類                                                                                                 |
+| Gate 1 セッション B の根拠  | **使用しない**（n_bets 未達のため）                                                                                          |
+| 証跡                        | [amendment](../../docs/analysis/evidence/doctrine_integration_forward_week_amendment_20260525.md) を **B+-3 事例**として参照 |
 
 ---
 
@@ -118,9 +118,9 @@ DB / カレンダー待ち中、または Gate N の層 A 消化中に **追加�
 
 ### 4.3 §10 合議事項 #22（新規）
 
-| # | 論点 | 推奨 |
-| --- | --- | --- |
-| 22 | 層 B+ 強化トラック採用と forward 代替禁止の再確認 | **案 A 可決**: §4.7.1a を Plan に追記。過去週の Gate §A 代用は**禁止**を明文化 |
+| #   | 論点                                              | 推奨                                                                           |
+| --- | ------------------------------------------------- | ------------------------------------------------------------------------------ |
+| 22  | 層 B+ 強化トラック採用と forward 代替禁止の再確認 | **案 A 可決**: §4.7.1a を Plan に追記。過去週の Gate §A 代用は**禁止**を明文化 |
 
 ---
 
@@ -151,12 +151,12 @@ DB / カレンダー待ち中、または Gate N の層 A 消化中に **追加�
 
 ## 6. 合議バロット（§10 #22 案 A）
 
-| 選択肢 | 内容 |
-| --- | --- |
-| **A（推奨）** | 層 B+ を採用。forward（層 A）代替は**禁止**を Plan §4.7.1a に明文化。待機期は §0.8.4 ルーチンで品質確保 |
-| B | 層 B+ は採用せず現状維持（口頭規律のみ） |
-| C | 過去週を Gate §A 代用に**条件付き許可**（`n_bets ≥ 150` 週のみ）— **非推奨**（w19/w20 実績・混在リスク） |
-| D | 標準 16 週トラックへ降格 |
+| 選択肢        | 内容                                                                                                     |
+| ------------- | -------------------------------------------------------------------------------------------------------- |
+| **A（推奨）** | 層 B+ を採用。forward（層 A）代替は**禁止**を Plan §4.7.1a に明文化。待機期は §0.8.4 ルーチンで品質確保  |
+| B             | 層 B+ は採用せず現状維持（口頭規律のみ）                                                                 |
+| C             | 過去週を Gate §A 代用に**条件付き許可**（`n_bets ≥ 150` 週のみ）— **非推奨**（w19/w20 実績・混在リスク） |
+| D             | 標準 16 週トラックへ降格                                                                                 |
 
 **案 C を非推奨とする根拠**:
 
@@ -204,12 +204,12 @@ uv run task analysis:rerun-portfolio-audit-week -- \
 
 ## 8. タイムライン（改定後も不変）
 
-| マイルストーン | 最早 | 依存 |
-| --- | --- | --- |
-| P0 w22 全鎖 | w22 週末後 | `p0_ready` |
-| 層 A W1 本実行 | 2026w23 | `w1_ready` |
-| Gate 1 セッション B | w23 + w24 PASS | 層 A 2 週 |
-| Gate 4 / P5 D1-R1 | 層 A **4 週** PASS | 短縮不可 |
+| マイルストーン      | 最早               | 依存       |
+| ------------------- | ------------------ | ---------- |
+| P0 w22 全鎖         | w22 週末後         | `p0_ready` |
+| 層 A W1 本実行      | 2026w23            | `w1_ready` |
+| Gate 1 セッション B | w23 + w24 PASS     | 層 A 2 週  |
+| Gate 4 / P5 D1-R1   | 層 A **4 週** PASS | 短縮不可   |
 
 層 B+ 採用は**いずれの日付も前倒ししない**。合議準備時間と rollback リスク低減のみを狙う。
 
@@ -232,18 +232,18 @@ uv run task analysis:rerun-portfolio-audit-week -- \
 
 ## 10. 参照 evidence
 
-| テーマ | パス |
-| --- | --- |
-| w19/w20 前倒し | [amendment](../../docs/analysis/evidence/doctrine_integration_forward_week_amendment_20260525.md) / [revert](../../docs/analysis/evidence/doctrine_integration_forward_week_revert_20260525.md) |
-| レーン1・2 消化 | [lane batch](../../docs/analysis/evidence/doctrine_integration_lane1_lane2_batch_20260528.md) |
-| Gate 延期可決 | [pending closure minutes](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_minutes_20260528.md) |
-| P5 層 B gate 未達 | [adoption gate](../../docs/analysis/evidence/doctrine_integration_P5_stage2_adoption_gate_20260527.md) |
-| forward プローブ | `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json` |
+| テーマ            | パス                                                                                                                                                                                            |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| w19/w20 前倒し    | [amendment](../../docs/analysis/evidence/doctrine_integration_forward_week_amendment_20260525.md) / [revert](../../docs/analysis/evidence/doctrine_integration_forward_week_revert_20260525.md) |
+| レーン1・2 消化   | [lane batch](../../docs/analysis/evidence/doctrine_integration_lane1_lane2_batch_20260528.md)                                                                                                   |
+| Gate 延期可決     | [pending closure minutes](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_minutes_20260528.md)                                                                        |
+| P5 層 B gate 未達 | [adoption gate](../../docs/analysis/evidence/doctrine_integration_P5_stage2_adoption_gate_20260527.md)                                                                                          |
+| forward プローブ  | `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`                                                                                                                          |
 
 ---
 
 ## 11. 改訂履歴
 
-| 日付 | 内容 |
-| --- | --- |
+| 日付       | 内容                                            |
+| ---------- | ----------------------------------------------- |
 | 2026-05-28 | §10 #22 可決 — 本改定案を Plan / runbook に反映 |

@@ -6,7 +6,7 @@
 
 - 現行の T-30 / `t6` 前提の要約は [`optimization-design.md`](optimization-design.md) §6.4 を参照する。
 - UI 契約（`applied_minutes_before` 等）は [`api-and-data-contract.md`](api-and-data-contract.md) §4.7.1 および [`webui-guide.md`](webui-guide.md) §9.10.4 を参照する。
-- オッズ DB の `data_kbn` 定義は [`docs_jvstable/database/tables-odds.md`](../docs_jvstable/database/tables-odds.md) を参照する。
+- オッズ DB の `data_kbn` 定義は [`docs_jvstable/database/tables-odds.md`](../../docs_jvstable/database/tables-odds.md) を参照する。
 
 **2026-05 時点の実装メモ**: 予測用 `odds_win_history` は `data_kbn IN ('1','2')`（中間・前日売最終）のみ採用する。参照時点ラベルは `computed_minutes_before` への誤フォールバックを廃止し、履歴の `minutes_before_start` を正とする（`race_service` / `prediction_service`）。
 
@@ -421,7 +421,7 @@
 | [`otp_e_trajectory_sprint2_ic_w19_w21_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint2_ic_w19_w21_20260601.md) | E Sprint 2 IC（w19–21）                          |
 | [`otp_e_trajectory_sprint3_w19_w21_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint3_w19_w21_20260601.md)       | E Sprint 3 ablation・No-Go 判定                  |
 | `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`                                                    | P0 / Doctrine forward 週の DB 到達プローブ       |
-| [`docs_jvstable/operations/realtime.md`](../docs_jvstable/operations/realtime.md)                                         | `snapshots` / `snapshot_minutes_before`          |
+| [`docs_jvstable/operations/realtime.md`](../../docs_jvstable/operations/realtime.md)                                      | `snapshots` / `snapshot_minutes_before`          |
 
 | 日付       | 変更                                                                                                                     |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------ |

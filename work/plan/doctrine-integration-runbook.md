@@ -1,6 +1,6 @@
 # Vanguard Doctrine Integration — 実施手順書
 
-本書は [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)（以下「Plan」）の §5（採用導入策 P1〜P17）と §7（16 週ロードマップ・Gate 1〜4）を、コードと正本仕様に落とすための実施手順書である。Plan v2.3（2026-05-25 改訂）で **「Web UI 全面新設計」への方針転換**が確定し、§16 P16 は理由ラベル正本・API 配線確定（Stage 0–1）に縮小、§17 P17 は **Web UI 全面新設計**（PRO/PLAY 2 vessel + Operator UX Doctrine の UI 具現 + Vol.VI §04 影響プレビュー + 既存 `single_race_opt` 廃止 + `frontend/` 全画面の白紙再構築）へ拡大した。本期 16 週でリリースまで持っていく。
+本書は [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)（以下「Plan」）の §5（採用導入策 P1〜P17）と §7（16 週ロードマップ・Gate 1〜4）を、コードと正本仕様に落とすための実施手順書である。Plan **v2.8**（2026-06-01 時点）に同期する。**P17 Stage 0a–4 は 2026-05-27 完了済** — 正本 UI は `frontend/src/app/(operator)/`（URL `/pro`・`/play`）。**Stage 5 観察継続中**（本番旧 API 410 ログ・新 PRO 統計 1 週は DB/カレンダー待ち）。進行の真実の源は [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) §0.1 を参照する。
 
 - 各 Phase Pn には **前提条件 → 着手前確認 → 作業手順 → 完了チェック → 検証 → ロールバック** の 6 ブロックを揃える。
 - 完了チェック項目は GitHub Markdown のタスクリスト（`- [ ]`）として記述し、進行中の PR / Issue で逐次マークすること。
@@ -1237,10 +1237,10 @@ Stage 0–1 で起票した `no_bet_reason_code` / `no_bet_reason_label` のラ�
 ## 17. Phase P17 — Web UI 全面新設計（PRO/PLAY 2 vessel + Operator UX Doctrine の UI 具現）
 
 **Plan 参照**: §5.17 / §10 #14・#17・#18  
-**優先度**: 高（**Frontend 専属クリティカルパス**・本期 16 週でリリース）  
+**優先度**: 高（**Frontend 専属クリティカルパス** — **Stage 0a–4 完了済 2026-05-27**）  
 **担当レイヤ**: Spec + API + Frontend + バックエンド（統計分離）
 
-Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へスコープ拡大した。**既存 Web UI を全面凍結し、白紙再設計に踏み切る**。スコープには PRO/PLAY 2 vessel（Vol.VI §06–§08）・Operator UX Doctrine の UI 具現（Vol.V §06-a）・Vol.VI §04 影響プレビュー UI・既存 `single_race_opt` の廃止・既存 `frontend/` 全画面の白紙再構築を含む（Plan §5.17）。本期 16 週でリリースを目標とし、Gate 4 通過判定の前提に P17 リリース完了 + 新統計 forward 観察体制確立を含める。
+Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へスコープ拡大した。**Stage 4 リリース済**（2026-05-27）。正本 UI は `frontend/src/app/(operator)/`（URL `/pro`・`/play`）。旧 UI は `frontend/src/app/legacy/`（URL `/legacy/*`）。**Stage 5 観察継続中**。Gate 4 通過判定の前提に P17 リリース完了 + 新統計 forward 観察体制確立を含める。
 
 ### 17.1 前提・依存
 
@@ -1251,18 +1251,18 @@ Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へ�
 - 既存 UI 全面凍結の合意（バグ修正も最小限・新設計に集中、Plan §11.1 / `docs/spec/webui-guide.md` 注記）。
 - 既存 `single_race_opt` 廃止の合意と統計連続性方針（旧統計は `artifacts/legacy_single_race/` にスナップショット・新統計は新 PRO mode 起点でリセット、Plan §5.17.6.3）。
 
-### 17.2 着手前チェックリスト
+### 17.2 着手前チェックリスト（Stage 0a 着手時 — **2026-05-27 完了済**）
 
-- [ ] Plan §5.17 設計契約（PRO/PLAY の責務境界表）を理解した
-- [ ] Plan §5.17.0 過渡期タブー 4 件（統計混入・器の分離なし・モード宣言なし・数値開示の越境）を理解した
-- [ ] Plan §5.17.6.3 統計連続性方針（新統計起点リセット・旧統計スナップショット）を理解した
-- [ ] PLAY mode のデータが本格モード統計（採用ゲート ROI/DD/n_bets）に **絶対に混入しない** ことを単体テストで保証する設計を確認した
-- [ ] `artifacts/play_mode/<session_id>/` および `artifacts/legacy_single_race/<yyyymmdd>/` の新設ストレージレイアウトを合意した
-- [ ] セッション開始時の宣言フロー（PRO/PLAY 二択）の UX 原案を共有した
-- [ ] 途中切替が明示確認モーダル必須（衝動的切替の構造的防止）であることを合意した
-- [ ] 既存 `frontend/app/` を `frontend/app/legacy/` にリネームし、新 UI を `frontend/app/v2/` に並走実装する手順を合意した
-- [ ] Vol.VI §04 影響プレビュー必須開示 3 項目（1 レース上限変更額・過去 4 週再計算・採用ゲート関係）の算出方法を確認した
-- [ ] §0.6 3 制約 PASS セルフチェック完了（特に「質」: 統計混入による採用ゲート信頼性毀損を防げるか）
+- [x] Plan §5.17 設計契約（PRO/PLAY の責務境界表）を理解した
+- [x] Plan §5.17.0 過渡期タブー 4 件（統計混入・器の分離なし・モード宣言なし・数値開示の越境）を理解した
+- [x] Plan §5.17.6.3 統計連続性方針（新統計起点リセット・旧統計スナップショット）を理解した
+- [x] PLAY mode のデータが本格モード統計（採用ゲート ROI/DD/n_bets）に **絶対に混入しない** ことを単体テストで保証する設計を確認した
+- [x] `var/play_mode/<session_id>/` および `artifacts/legacy_single_race/<yyyymmdd>/` のストレージレイアウトを合意した
+- [x] **PRO を既定**とし PLAY は例外起動する UX（Plan §9.2.1）を合意した
+- [x] 途中切替が明示確認モーダル必須（衝動的切替の構造的防止）であることを合意した
+- [x] 新 UI を `frontend/src/app/(operator)/` に実装する手順を合意した（Stage 4 で `(operator)/` 昇格済）
+- [x] Vol.VI §04 影響プレビュー必須開示 3 項目（1 レース上限変更額・過去 4 週再計算・採用ゲート関係）の算出方法を確認した
+- [x] §0.6 3 制約 PASS セルフチェック完了（特に「質」: 統計混入による採用ゲート信頼性毀損を防げるか）
 
 ### 17.3 作業手順
 
@@ -1284,7 +1284,7 @@ Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へ�
 #### Stage 1 — バックエンド配線（W5–W8）
 
 1. `PortfolioParams`（または `SessionContext`）に `session_mode: Literal["pro", "play"]` を導入。既定は `"pro"`。
-2. PLAY mode 用ストレージ `artifacts/play_mode/<session_id>/` の新設と、本格モード集計（`mvp_weekly` / `bankroll_log.jsonl`）から `session_mode == "play"` を除外するフィルタを実装する。
+2. PLAY mode 用ストレージ `var/play_mode/<session_id>/` の新設と、本格モード集計（`mvp_weekly` / `bankroll_log.jsonl`）から `session_mode == "play"` を除外するフィルタを実装する。
 3. PLAY mode の予算変換ロジックを実装: ユーザー入力「今日の遊び予算」→「1 レース予算 = 残額 × 30%（上限）」の自動変換。残額が 1 レース上限を下回った場合は残額に張り付く挙動。
 4. **`POST /api/portfolio/mutation/preview` を新設**: 入力に変更後パラメータ、出力に必須開示 3 項目（1 レース上限変更額・過去 4 週再計算・採用ゲート関係）を返す。preview と commit を分離し、commit 側は preview 応答の hash を引数に取って 2 段階を強制する。
 5. 既存 `single_race_opt` 系 API に `Deprecation` ヘッダを追加し、廃止予告を OpenAPI に反映する。
@@ -1296,7 +1296,7 @@ Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へ�
 
 #### Stage 2 — フロントエンド実装（W9–W13）
 
-新 UI は `frontend/app/v2/` 配下に並走実装する。既存 `frontend/app/` は凍結し、バグ修正のみ最小限で受け入れる。
+新 UI は `frontend/src/app/(operator)/`（Stage 2 並走期は `frontend/src/app/v2/`）配下に実装する。旧 UI は `frontend/src/app/legacy/` に隔離する。
 
 1. **PRO ダッシュボード**（W9）: 週次サマリ・理由ラベル Badge・shrink フェーズインジケータ。数値は出さない（理由ラベルのみ）。
 2. **PRO 1 レース画面**（W10 前半）: 旧 `single_race_opt` の置換。3 層 UX（User / System / Output）に従い、System 層内部数値は隠す。
@@ -1357,7 +1357,7 @@ Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へ�
 
 - [x] `session_mode` フィールドが API 層に導入され、`pro_mode_stats_filter` と PLAY ストレージ隔離が稼働
 - [ ] 週次集計（`scripts/mvp_weekly_summary.py`）への PLAY 除外フィルタ配線（follow-up）
-- [x] `artifacts/play_mode/<session_id>/` の新設ストレージが稼働
+- [x] `var/play_mode/<session_id>/` の PLAY ランタイムストレージが稼働
 - [x] `POST /api/portfolio/mutation/preview` 新設、commit が preview の hash を引数に取り 2 段階を強制
 - [x] 既存 `single_race_opt` 系 API に `Deprecation` ヘッダ追加
 - [x] OpenAPI 同期完了（PR #3 マージ・`artifacts/openapi/openapi.json` 更新）
@@ -1367,15 +1367,15 @@ Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へ�
 
 #### Stage 2 (W9–W13)
 
-- [ ] `frontend/app/v2/` 配下に新 UI 全画面が並走実装される
-- [ ] PRO ダッシュボード（週次サマリ・理由ラベル Badge・shrink フェーズインジケータ）が動作
-- [ ] PRO 1 レース画面（旧 `single_race_opt` 置換）が動作
-- [ ] PLAY セッション宣言ダイアログが起動時に動作
-- [ ] PLAY mode 画面で 1 レース予算の数字が表示されない（残額のみ表示）
-- [ ] 途中切替に明示確認モーダルが挟まる（API レベルでも未確認 commit が拒否される）
-- [ ] 設定画面のパラメータ変更が「プレビュー → 確定」の 2 段階ガードで動作
-- [ ] 一時調整 UI で期限なしを許容しない（コードレベルで強制）
-- [ ] 監視画面で `mvp_weekly` と auto-halt 状態が表示される
+- [x] `frontend/src/app/(operator)/` 配下に新 UI 全画面が実装される（Stage 4 昇格済）
+- [x] PRO ダッシュボード（週次サマリ・理由ラベル Badge・shrink フェーズインジケータ）が動作
+- [x] PRO 1 レース画面（旧 `single_race_opt` 置換）が動作
+- [x] PLAY セッション宣言ダイアログが起動時に動作
+- [x] PLAY mode 画面で 1 レース予算の数字が表示されない（残額のみ表示）
+- [x] 途中切替に明示確認モーダルが挟まる（API レベルでも未確認 commit が拒否される）
+- [x] 設定画面のパラメータ変更が「プレビュー → 確定」の 2 段階ガードで動作
+- [x] 一時調整 UI で期限なしを許容しない（コードレベルで強制）
+- [x] 監視画面で `mvp_weekly` と auto-halt 状態が表示される
 - [x] Storybook で各コンポーネントが個別表示可能 — `@storybook/nextjs-vite` 10.4.1 + `ReasonLabelBadge` / `V2AutoHaltCard` / `ShrinkPhaseIndicator` stories（2026-05-27）
 - [ ] ESLint / Prettier / TypeScript すべて PASS
 
@@ -1430,7 +1430,7 @@ npm --prefix frontend run types:generate:api
 
 ### 17.6 ロールバック
 
-1. **PLAY mode のデータが本格モード統計に混入した場合**（最重大ロールバック条件、Plan §9.1.3）、`git mv frontend/app frontend/app/v2_emergency` && `git mv frontend/app/legacy frontend/app` で旧 UI に巻き戻す。`webui-guide.md` Status を Stable → Draft に降格。混入データは本格モード統計から削除し、`docs/analysis/evidence/doctrine_rollback_P17_<yyyymmdd>.md` に記録。
+1. **PLAY mode のデータが本格モード統計に混入した場合**（最重大ロールバック条件、Plan §9.1.3）、`frontend/src/app/(operator)/` を緊急隔離し `frontend/src/app/legacy/` を本番正本に戻す（詳細: [legacy UI 運用方針](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)）。`webui-guide.md` Status を Stable → Draft に降格。混入データは本格モード統計から削除し、`docs/analysis/evidence/doctrine_rollback_P17_<yyyymmdd>.md` に記録。
 2. UI 起因の誤発注・誤見送りが 2 週連続で発生した場合（Plan §9.1.3）、上記 1 と同じ巻き戻し手順を実施。バックエンドの `no_bet_reason_*` 出力は維持する（裏側の評価を継続するため）。
 3. PLAY mode セッションが本格モードの auto-halt（§7 P7）に誤って影響を与えた場合、`session_mode` フィルタの実装ミスとして緊急修正 PR を起票。
 4. **影響プレビュー UI を経由しないパラメータ変更が検出された場合**（バックエンドが 2 段階を強制できていない実装ミス）は緊急修正 PR を起票し、preview API が必須であることを e2e テストで保証してから再リリースする。

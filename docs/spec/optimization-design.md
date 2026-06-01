@@ -526,14 +526,14 @@ bankroll 更新: `operations-guide.md` §4.3.1。本番 TOML: `configs/portfolio
 
 PRO 1 レースの **4 戦術プリセット**（`conservative` / `standard` / `diversify` / `aggressive`）は、v2 では **`TacticProfile` 正本**（`tactic_profile.py`）が数値・券種・選抜器・賭け金を一括定義する。`_apply_pro_race_tactic_preset` が当該リクエストの `PortfolioParams` に写し、以下には触れない。
 
-| 不変要素            | 戦術プリセットとの関係                                         |
-| ------------------- | -------------------------------------------------------------- |
-| EV ゲート           | プリセット経由では変更不可（Optuna penalty で別軸）            |
-| ¼ Kelly             | 全プリセット共通 `kelly_fraction = 0.25`                       |
-| ガードレール        | ④ 層。プリセットは触れない                                     |
-| Layer1 純粋契約     | 予測実行時パラメータのみ。学習行列は不変                       |
-| ポートフォリオ MILP | **標準**（`pro_race_tactic=null`）= `long_horizon` MILP 正本   |
-| 単体レース最適化    | **保守 / 分散 / 積極** 指定時のみ `single_race_opt` に内部切替 |
+| 不変要素            | 戦術プリセットとの関係                                                                          |
+| ------------------- | ----------------------------------------------------------------------------------------------- |
+| EV ゲート           | プリセット経由では変更不可（Optuna penalty で別軸）                                             |
+| ¼ Kelly             | Doctrine 目標 `kelly_fraction = 0.25`（W4+・§10.1）。**現行本番**は半移行 `0.125`（P1 ⅛ Kelly） |
+| ガードレール        | ④ 層。プリセットは触れない                                                                      |
+| Layer1 純粋契約     | 予測実行時パラメータのみ。学習行列は不変                                                        |
+| ポートフォリオ MILP | **標準**（`pro_race_tactic=null`）= `long_horizon` MILP 正本                                    |
+| 単体レース最適化    | **保守 / 分散 / 積極** 指定時のみ `single_race_opt` に内部切替                                  |
 
 **v2 選抜器（2026-05-30）**: 保守・分散 = `greedy_marginal`、積極 = `milp`（失敗時 greedy フォールバック）。OOF BT（層 O）は `portfolio_params_for_preset_milp` が profile の `selector_mode` を写す。**分散のカバー通過は OFF**（多点数は §B 選抜のみ）。
 
