@@ -88,7 +88,7 @@ export function PatInstructionListRow({
   isReference = false,
   /**
    * compact: 全幅で compact 表記（的中馬券など）。
-   * responsive: モバイルは compact、PC は label から券種を除いた馬番説明。
+   * responsive: モバイルは compact のみ、PC は compact + label（券種除く）の馬番説明。
    */
   selectionPresentation = "responsive",
 }: {
@@ -100,16 +100,15 @@ export function PatInstructionListRow({
   selectionPresentation?: "compact" | "responsive";
 }) {
   const { compactText, descriptiveText } = resolvePatSelectionTexts(line);
-  const selectionClassName = cn(
-    "font-numeric leading-snug",
-    selectionPresentation === "compact"
-      ? "text-lg leading-none tracking-wide"
-      : "text-lg leading-none tracking-wide sm:text-xs sm:font-normal sm:tracking-normal",
+  const compactClassName = cn(
+    "font-numeric text-lg leading-none tracking-wide",
     isReference
       ? "text-muted-foreground/75 font-normal"
-      : selectionPresentation === "compact"
-        ? "text-foreground font-semibold"
-        : "text-foreground font-semibold sm:text-muted-foreground",
+      : "text-foreground font-semibold",
+  );
+  const descriptiveClassName = cn(
+    "font-numeric hidden text-xs leading-snug sm:inline",
+    isReference ? "text-muted-foreground/70" : "text-muted-foreground",
   );
 
   return (
@@ -123,18 +122,10 @@ export function PatInstructionListRow({
       >
         {getBetTypeLabel(line.betType)}
       </Badge>
-      {selectionPresentation === "compact" ? (
-        <span className={selectionClassName}>{compactText}</span>
-      ) : (
-        <>
-          <span className={cn(selectionClassName, "sm:hidden")}>
-            {compactText}
-          </span>
-          <span className={cn(selectionClassName, "hidden sm:inline")}>
-            {descriptiveText}
-          </span>
-        </>
-      )}
+      <span className={compactClassName}>{compactText}</span>
+      {selectionPresentation === "responsive" ? (
+        <span className={descriptiveClassName}>{descriptiveText}</span>
+      ) : null}
       <PatInstructionTrailing
         trailingAuxText={trailingAuxText}
         trailingText={trailingText}
