@@ -1486,7 +1486,7 @@ export interface components {
       payout_amount_per_100: number;
       /**
        * Payout Popularity
-       * @description 的中時の払戻行人気順位（payouts.popularity。1=1番人気）。不的中・欠損時は null
+       * @description 的中時の払戻行人気順位 (payouts.popularity。1=1番人気)。不的中・欠損時は null
        */
       payout_popularity?: number | null;
       /**
