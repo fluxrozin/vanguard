@@ -12,6 +12,29 @@ import {
 import type { LatestPredictionResponse, RaceDetail } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+/** PAT 行 label 先頭の券種表記を除き、馬番・式の説明部分のみ返す。 */
+function stripBetTypePrefixFromPatLabel(
+  label: string,
+  betType: PatInstructionLine["betType"],
+): string {
+  const prefix = getBetTypeLabel(betType);
+  if (label.startsWith(`${prefix} `)) {
+    return label.slice(prefix.length + 1).trim();
+  }
+  if (label.startsWith(prefix)) {
+    return label.slice(prefix.length).trim();
+  }
+  return label.trim();
+}
+
+function resolvePatSelectionTexts(
+  line: Pick<PatInstructionLine, "compact" | "label" | "betType">,
+): { compactText: string; descriptiveText: string } {
+  const stripped = stripBetTypePrefixFromPatLabel(line.label, line.betType);
+  const descriptiveText = stripped.length > 0 ? stripped : line.compact;
+  return { compactText: line.compact, descriptiveText };
+}
+
 /** 推奨馬券・的中馬券リストの1行（モバイル/デスクトップの表示を統一）。 */
 function PatInstructionTrailing({
   trailingAuxText,
@@ -63,16 +86,32 @@ export function PatInstructionListRow({
   trailingText,
   trailingAuxText,
   isReference = false,
-  /** false のとき馬番（compact）を表示しない（的中馬券向け）。 */
-  showSelection = true,
+  /**
+   * compact: 全幅で compact 表記（的中馬券など）。
+   * responsive: モバイルは compact、PC は label から券種を除いた馬番説明。
+   */
+  selectionPresentation = "responsive",
 }: {
   line: Pick<PatInstructionLine, "compact" | "label" | "betType">;
   trailingText: string;
   /** 金額の直前に表示する補助文言（例: 払戻倍率1.2倍）。 */
   trailingAuxText?: string;
   isReference?: boolean;
-  showSelection?: boolean;
+  selectionPresentation?: "compact" | "responsive";
 }) {
+  const { compactText, descriptiveText } = resolvePatSelectionTexts(line);
+  const selectionClassName = cn(
+    "font-numeric leading-snug",
+    selectionPresentation === "compact"
+      ? "text-lg leading-none tracking-wide"
+      : "text-lg leading-none tracking-wide sm:text-xs sm:font-normal sm:tracking-normal",
+    isReference
+      ? "text-muted-foreground/75 font-normal"
+      : selectionPresentation === "compact"
+        ? "text-foreground font-semibold"
+        : "text-foreground font-semibold sm:text-muted-foreground",
+  );
+
   return (
     <div className="flex items-center gap-3 px-3 py-2 sm:items-baseline sm:gap-2 sm:py-1.5">
       <Badge
@@ -84,18 +123,18 @@ export function PatInstructionListRow({
       >
         {getBetTypeLabel(line.betType)}
       </Badge>
-      {showSelection ? (
-        <span
-          className={cn(
-            "font-numeric text-lg leading-none tracking-wide",
-            isReference
-              ? "text-muted-foreground/75 font-normal"
-              : "text-foreground font-semibold",
-          )}
-        >
-          {line.compact}
-        </span>
-      ) : null}
+      {selectionPresentation === "compact" ? (
+        <span className={selectionClassName}>{compactText}</span>
+      ) : (
+        <>
+          <span className={cn(selectionClassName, "sm:hidden")}>
+            {compactText}
+          </span>
+          <span className={cn(selectionClassName, "hidden sm:inline")}>
+            {descriptiveText}
+          </span>
+        </>
+      )}
       <PatInstructionTrailing
         trailingAuxText={trailingAuxText}
         trailingText={trailingText}

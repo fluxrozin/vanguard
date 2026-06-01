@@ -152,7 +152,7 @@ export function V2PredictionEvaluationPanel({
                       <PatInstructionListRow
                         key={row.ticket_index}
                         line={line}
-                        showSelection={false}
+                        selectionPresentation="compact"
                         trailingAuxText={formatPayoutMultipleLabel(
                           row.payout_amount_per_100,
                         )}
