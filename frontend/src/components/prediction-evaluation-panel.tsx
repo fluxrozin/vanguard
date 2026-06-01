@@ -1,4 +1,7 @@
-import { getBetTypeLabel } from "@/lib/bet-types";
+import {
+  PatInstructionListFooter,
+  PatInstructionListRow,
+} from "@/components/pat-instruction-panel";
 import { formatPayoutMultipleLabel, formatYen } from "@/lib/format-utils";
 import { buildPatInstructionLines } from "@/lib/pat-instruction-lines";
 import type {
@@ -94,55 +97,38 @@ export function PredictionEvaluationPanel({
             </p>
           ) : null}
           {evaluation.tickets.some((t) => t.is_hit) ? (
-            <>
-              <div className="font-numeric space-y-2">
-                {[...evaluation.tickets]
-                  .filter((row) => row.is_hit)
-                  .sort((a, b) => a.ticket_index - b.ticket_index)
-                  .map((row) => {
-                    const ticket = prediction.tickets[row.ticket_index];
-                    const compact = (() => {
-                      if (!ticket) return `(#${row.ticket_index})`;
-                      const patLines = buildPatInstructionLines([ticket]);
-                      const c = patLines[0]?.compact?.trim();
-                      return c && c.length > 0
-                        ? c
-                        : String(ticket.horse_number);
-                    })();
-                    return (
-                      <div
-                        key={row.ticket_index}
-                        className="flex flex-wrap items-baseline gap-2 rounded border bg-white/70 px-2 py-1.5 dark:bg-slate-950/40"
-                      >
-                        <span className="text-foreground text-lg font-bold tracking-wide tabular-nums">
-                          {compact}
-                        </span>
-                        <span className="text-muted-foreground ml-auto inline-flex flex-wrap items-baseline justify-end gap-x-2 gap-y-0.5 text-right text-xs">
-                          <span>{getBetTypeLabel(row.bet_type)}</span>
-                          <span className="inline-flex shrink-0 items-baseline tabular-nums">
-                            <span>
-                              {formatPayoutMultipleLabel(
-                                row.payout_amount_per_100,
-                              )}
-                            </span>
-                            <span className="ml-4 text-sm font-semibold text-emerald-800 tabular-nums dark:text-emerald-400">
-                              {formatYen(row.return_jpy)}
-                            </span>
-                          </span>
-                        </span>
-                      </div>
-                    );
-                  })}
-              </div>
-              <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <span className="text-muted-foreground text-xs font-medium">
-                  合計払戻金額
-                </span>
-                <span className="text-foreground font-numeric text-sm font-semibold tabular-nums">
-                  {formatYen(evaluation.total_return_jpy)}
-                </span>
-              </div>
-            </>
+            <div className="list-edge divide-border font-numeric divide-y overflow-hidden rounded-md border">
+              {[...evaluation.tickets]
+                .filter((row) => row.is_hit)
+                .sort((a, b) => a.ticket_index - b.ticket_index)
+                .map((row) => {
+                  const ticket = prediction.tickets[row.ticket_index];
+                  const patLine = ticket
+                    ? buildPatInstructionLines([ticket])[0]
+                    : null;
+                  const line = patLine ?? {
+                    compact: `#${row.ticket_index}`,
+                    label: "",
+                    betType: row.bet_type,
+                  };
+
+                  return (
+                    <PatInstructionListRow
+                      key={row.ticket_index}
+                      line={line}
+                      showSelection={false}
+                      trailingAuxText={formatPayoutMultipleLabel(
+                        row.payout_amount_per_100,
+                      )}
+                      trailingText={formatYen(row.return_jpy)}
+                    />
+                  );
+                })}
+              <PatInstructionListFooter
+                label="合計払戻金額"
+                amountText={formatYen(evaluation.total_return_jpy)}
+              />
+            </div>
           ) : (
             <p className="text-muted-foreground text-xs">的中なし</p>
           )}

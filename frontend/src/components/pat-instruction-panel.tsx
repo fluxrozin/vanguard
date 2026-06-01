@@ -63,42 +63,39 @@ export function PatInstructionListRow({
   trailingText,
   trailingAuxText,
   isReference = false,
+  /** false のとき馬番（compact）を表示しない（的中馬券向け）。 */
+  showSelection = true,
 }: {
   line: Pick<PatInstructionLine, "compact" | "label" | "betType">;
   trailingText: string;
   /** 金額の直前に表示する補助文言（例: 払戻倍率1.2倍）。 */
   trailingAuxText?: string;
   isReference?: boolean;
+  showSelection?: boolean;
 }) {
   return (
     <div className="flex items-center gap-3 px-3 py-2 sm:items-baseline sm:gap-2 sm:py-1.5">
       <Badge
         variant="secondary"
         className={cn(
-          "shrink-0 px-2 py-0.5 text-[11px] font-medium tracking-normal sm:hidden",
+          "shrink-0 px-2 py-0.5 text-[11px] font-medium tracking-normal",
           isReference && "text-muted-foreground/80 bg-muted/50",
         )}
       >
         {getBetTypeLabel(line.betType)}
       </Badge>
-      <span
-        className={cn(
-          "font-numeric text-lg leading-none tracking-wide",
-          isReference
-            ? "text-muted-foreground/75 font-normal"
-            : "text-foreground font-semibold",
-        )}
-      >
-        {line.compact}
-      </span>
-      <span
-        className={cn(
-          "hidden text-xs sm:inline",
-          isReference ? "text-muted-foreground/70" : "text-muted-foreground",
-        )}
-      >
-        {line.label}
-      </span>
+      {showSelection ? (
+        <span
+          className={cn(
+            "font-numeric text-lg leading-none tracking-wide",
+            isReference
+              ? "text-muted-foreground/75 font-normal"
+              : "text-foreground font-semibold",
+          )}
+        >
+          {line.compact}
+        </span>
+      ) : null}
       <PatInstructionTrailing
         trailingAuxText={trailingAuxText}
         trailingText={trailingText}
