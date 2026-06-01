@@ -29,6 +29,7 @@ from vanguard.analysis.bet_type_calibrator import (
     predict_show_odds,
     predict_show_probability,
 )
+from vanguard.analysis.bet_type_spec import apply_bet_type_spec_if_enabled
 from vanguard.analysis.live_portfolio_gates import evaluate_live_race_portfolio_no_bet_gates
 from vanguard.analysis.milp_selector import select_tickets_milp_api
 from vanguard.analysis.plackett_luce import sample_plackett_luce_ranking
@@ -1068,16 +1069,28 @@ def _compute_kelly_bet_amount(p_hit: float, odds_adj: float, *, params: Portfoli
     return min(max(amount, 0), params.kelly_max_bet_per_ticket)
 
 
-def _compute_bet_amount(odds_adj: float, *, params: PortfolioParams, p_hit: float | None = None) -> int:
+def _compute_bet_amount(
+    odds_adj: float,
+    *,
+    params: PortfolioParams,
+    p_hit: float | None = None,
+    bet_type: BetType | None = None,
+) -> int:
     """購入額を算出する(portfolio_simulator と同一ロジック, 100円単位に丸め)."""
     if params.staking_mode == "halt":
         return 0
     if params.staking_mode == "fractional_kelly" and p_hit is not None:
-        return _compute_kelly_bet_amount(p_hit, odds_adj, params=params)
-    base = params.fixed_bet_amount
-    if odds_adj >= params.high_odds_threshold:
-        base = int(base * params.high_odds_decay)
-    return max(100, (base // 100) * 100)
+        base = _compute_kelly_bet_amount(p_hit, odds_adj, params=params)
+    else:
+        base = params.fixed_bet_amount
+        if odds_adj >= params.high_odds_threshold:
+            base = int(base * params.high_odds_decay)
+        base = max(100, (base // 100) * 100)
+    return apply_bet_type_spec_if_enabled(
+        base,
+        bet_type,
+        max_cap_jpy=params.kelly_max_bet_per_ticket,
+    )
 
 
 def _resolve_recommended_bet_unit(
@@ -1085,9 +1098,10 @@ def _resolve_recommended_bet_unit(
     *,
     params: PortfolioParams,
     p_hit: float | None = None,
+    bet_type: BetType | None = None,
 ) -> int | None:
     """執行可能な購入額を返す. 100 円未満は None (portfolio_simulator の bet_amount>0 除外に相当)."""
-    amount = _compute_bet_amount(odds_adj, params=params, p_hit=p_hit)
+    amount = _compute_bet_amount(odds_adj, params=params, p_hit=p_hit, bet_type=bet_type)
     if amount < _BET_UNIT_JPY:
         return None
     return amount
@@ -1907,7 +1921,7 @@ def _build_ticket_candidates(
         horse_number_2: int | None = None,
         horse_name_2: str | None = None,
     ) -> None:
-        bet_unit = _resolve_recommended_bet_unit(odds_adj, params=params, p_hit=p_hit)
+        bet_unit = _resolve_recommended_bet_unit(odds_adj, params=params, p_hit=p_hit, bet_type=bet_type)
         if bet_unit is None:
             return
         candidates.append(

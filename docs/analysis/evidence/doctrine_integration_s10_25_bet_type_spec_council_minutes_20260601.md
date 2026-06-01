@@ -82,14 +82,14 @@ Doctrine Vol.III §01 正本順序。複勝・ワイドを厚く、三連系を�
 
 ## 可決後アクション
 
-| 優先 | タスク                                                             | 状態     |
-| ---- | ------------------------------------------------------------------ | -------- |
-| 1    | Plan §5.1.6 · §10.2 反映                                           | **完了** |
-| 2    | `bet_type_spec.py` 実装 + `_compute_bet_amount(bet_type=...)` 配線 | 未着手   |
-| 3    | 層 B replay 証跡 `doctrine_integration_bet_type_spec_layer_b_*.md` | 未着手   |
-| 4    | `optimization-design.md` §10.8.2–§10.8.3 spec 正本化               | **完了** |
-| 5    | R#21 受容地図 · glossary · webui · operations 同期                 | **完了** |
-| 6    | `system-design.md` §5.3 · execution-backlog C#25 行                | **完了** |
+| 優先 | タスク                                                             | 状態                                                                                                    |
+| ---- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| 1    | Plan §5.1.6 · §10.2 反映                                           | **完了**                                                                                                |
+| 2    | `bet_type_spec.py` 実装 + `_compute_bet_amount(bet_type=...)` 配線 | **完了** (2026-06-02)                                                                                   |
+| 3    | 層 B replay 証跡 `doctrine_integration_bet_type_spec_layer_b_*.md` | **完了** (2026-06-02 · **FAIL** — [evidence](./doctrine_integration_bet_type_spec_layer_b_20260602.md)) |
+| 4    | `optimization-design.md` §10.8.2–§10.8.3 spec 正本化               | **完了**                                                                                                |
+| 5    | R#21 受容地図 · glossary · webui · operations 同期                 | **完了**                                                                                                |
+| 6    | `system-design.md` §5.3 · execution-backlog C#25 行                | **完了**                                                                                                |
 
 ---
 

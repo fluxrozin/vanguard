@@ -18,6 +18,7 @@ scripts/*
 !scripts/smoke_multi_user_cutover.py
 !scripts/export_app_data.py
 !scripts/verify_app_db.py
+!scripts/verify_bet_type_spec_staging.py
 artifacts
 var
 logs

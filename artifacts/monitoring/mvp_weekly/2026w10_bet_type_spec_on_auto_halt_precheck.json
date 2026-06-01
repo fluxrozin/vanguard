@@ -1,0 +1,13 @@
+{
+  "week_label": "2026w10",
+  "variant_label": "bet_type_spec_on",
+  "status": "halt",
+  "triggered": [
+    "rolling_50_roi_below_0_85",
+    "weekly_roi_below_0_7"
+  ],
+  "should_halt": true,
+  "staking_mode_resolved": "halt",
+  "prior_bet_count": 278,
+  "prior_weekly_roi": 0.0
+}

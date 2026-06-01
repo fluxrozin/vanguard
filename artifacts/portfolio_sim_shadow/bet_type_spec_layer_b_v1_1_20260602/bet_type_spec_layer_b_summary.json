@@ -1,0 +1,221 @@
+{
+  "generated_at": "2026-06-01T15:18:19.871056+00:00",
+  "week_labels": [
+    "2026w10",
+    "2026w11",
+    "2026w12",
+    "2026w13"
+  ],
+  "portfolio_config_path": "configs/portfolio/budget_profile_5000_180000.toml",
+  "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260601-221724/run_meta.json",
+  "roi_tolerance_relative": 0.05,
+  "weeks": {
+    "2026w10": {
+      "off": {
+        "week_label": "2026w10",
+        "variant": "off",
+        "bet_type_spec_enabled": false,
+        "n_bets": 52,
+        "total_bet": 90600,
+        "total_return": 48978,
+        "roi": 0.5405960264900662,
+        "roi_slippage_3pct": 0.5243708609271523,
+        "max_drawdown": -0.2515197422322095,
+        "mean_bet_amount": 1742.3076923076924,
+        "bets_csv_path": "artifacts/monitoring/mvp_weekly/2026w10_bet_type_spec_off_portfolio_bets.csv"
+      },
+      "on": {
+        "week_label": "2026w10",
+        "variant": "on",
+        "bet_type_spec_enabled": true,
+        "n_bets": 52,
+        "total_bet": 130200,
+        "total_return": 70997,
+        "roi": 0.5452918586789555,
+        "roi_slippage_3pct": 0.5289324116743471,
+        "max_drawdown": -0.4189044767395311,
+        "mean_bet_amount": 2503.846153846154,
+        "bets_csv_path": "artifacts/monitoring/mvp_weekly/2026w10_bet_type_spec_on_portfolio_bets.csv"
+      },
+      "evaluation": {
+        "roi_off": 0.5243708609271523,
+        "roi_on": 0.5289324116743471,
+        "roi_rel_delta": 0.008699092735872835,
+        "roi_pass": true,
+        "max_drawdown_off": -0.2515197422322095,
+        "max_drawdown_on": -0.4189044767395311,
+        "max_drawdown_delta": -0.16738473450732155,
+        "max_drawdown_pass": false,
+        "n_bets_off": 52,
+        "n_bets_on": 52,
+        "n_bets_delta": 0,
+        "mean_bet_amount_off": 1742.3076923076924,
+        "mean_bet_amount_on": 2503.846153846154,
+        "stake_profile_changed": true,
+        "week_pass": false
+      }
+    },
+    "2026w11": {
+      "off": {
+        "week_label": "2026w11",
+        "variant": "off",
+        "bet_type_spec_enabled": false,
+        "n_bets": 73,
+        "total_bet": 120800,
+        "total_return": 143934,
+        "roi": 1.1915066225165563,
+        "roi_slippage_3pct": 1.1557615894039734,
+        "max_drawdown": 0.0,
+        "mean_bet_amount": 1654.7945205479452,
+        "bets_csv_path": "artifacts/monitoring/mvp_weekly/2026w11_bet_type_spec_off_portfolio_bets.csv"
+      },
+      "on": {
+        "week_label": "2026w11",
+        "variant": "on",
+        "bet_type_spec_enabled": true,
+        "n_bets": 73,
+        "total_bet": 178200,
+        "total_return": 206086,
+        "roi": 1.1564870931537599,
+        "roi_slippage_3pct": 1.1217957351290684,
+        "max_drawdown": 0.0,
+        "mean_bet_amount": 2441.095890410959,
+        "bets_csv_path": "artifacts/monitoring/mvp_weekly/2026w11_bet_type_spec_on_portfolio_bets.csv"
+      },
+      "evaluation": {
+        "roi_off": 1.1557615894039734,
+        "roi_on": 1.1217957351290684,
+        "roi_rel_delta": -0.029388287849591247,
+        "roi_pass": true,
+        "max_drawdown_off": 0.0,
+        "max_drawdown_on": 0.0,
+        "max_drawdown_delta": 0.0,
+        "max_drawdown_pass": true,
+        "n_bets_off": 73,
+        "n_bets_on": 73,
+        "n_bets_delta": 0,
+        "mean_bet_amount_off": 1654.7945205479452,
+        "mean_bet_amount_on": 2441.095890410959,
+        "stake_profile_changed": true,
+        "week_pass": true
+      }
+    },
+    "2026w12": {
+      "off": {
+        "week_label": "2026w12",
+        "variant": "off",
+        "bet_type_spec_enabled": false,
+        "n_bets": 81,
+        "total_bet": 133000,
+        "total_return": 61069,
+        "roi": 0.4591654135338346,
+        "roi_slippage_3pct": 0.44538345864661655,
+        "max_drawdown": -0.6813897980237078,
+        "mean_bet_amount": 1641.9753086419753,
+        "bets_csv_path": "artifacts/monitoring/mvp_weekly/2026w12_bet_type_spec_off_portfolio_bets.csv"
+      },
+      "on": {
+        "week_label": "2026w12",
+        "variant": "on",
+        "bet_type_spec_enabled": true,
+        "n_bets": 81,
+        "total_bet": 182300,
+        "total_return": 97609,
+        "roi": 0.5354306088864509,
+        "roi_slippage_3pct": 0.5193691716950082,
+        "max_drawdown": -0.8333802024781347,
+        "mean_bet_amount": 2250.617283950617,
+        "bets_csv_path": "artifacts/monitoring/mvp_weekly/2026w12_bet_type_spec_on_portfolio_bets.csv"
+      },
+      "evaluation": {
+        "roi_off": 0.44538345864661655,
+        "roi_on": 0.5193691716950082,
+        "roi_rel_delta": 0.1661168856005822,
+        "roi_pass": true,
+        "max_drawdown_off": -0.6813897980237078,
+        "max_drawdown_on": -0.8333802024781347,
+        "max_drawdown_delta": -0.1519904044544269,
+        "max_drawdown_pass": false,
+        "n_bets_off": 81,
+        "n_bets_on": 81,
+        "n_bets_delta": 0,
+        "mean_bet_amount_off": 1641.9753086419753,
+        "mean_bet_amount_on": 2250.617283950617,
+        "stake_profile_changed": true,
+        "week_pass": false
+      }
+    },
+    "2026w13": {
+      "off": {
+        "week_label": "2026w13",
+        "variant": "off",
+        "bet_type_spec_enabled": false,
+        "n_bets": 71,
+        "total_bet": 116000,
+        "total_return": 102193,
+        "roi": 0.8809741379310345,
+        "roi_slippage_3pct": 0.8545431034482759,
+        "max_drawdown": -0.1725861265023768,
+        "mean_bet_amount": 1633.8028169014085,
+        "bets_csv_path": "artifacts/monitoring/mvp_weekly/2026w13_bet_type_spec_off_portfolio_bets.csv"
+      },
+      "on": {
+        "week_label": "2026w13",
+        "variant": "on",
+        "bet_type_spec_enabled": true,
+        "n_bets": 71,
+        "total_bet": 172000,
+        "total_return": 150039,
+        "roi": 0.8723197674418605,
+        "roi_slippage_3pct": 0.8461511627906977,
+        "max_drawdown": -0.24472473431423325,
+        "mean_bet_amount": 2422.5352112676055,
+        "bets_csv_path": "artifacts/monitoring/mvp_weekly/2026w13_bet_type_spec_on_portfolio_bets.csv"
+      },
+      "evaluation": {
+        "roi_off": 0.8545431034482759,
+        "roi_on": 0.8461511627906977,
+        "roi_rel_delta": -0.009820383107317596,
+        "roi_pass": true,
+        "max_drawdown_off": -0.1725861265023768,
+        "max_drawdown_on": -0.24472473431423325,
+        "max_drawdown_delta": -0.07213860781185644,
+        "max_drawdown_pass": false,
+        "n_bets_off": 71,
+        "n_bets_on": 71,
+        "n_bets_delta": 0,
+        "mean_bet_amount_off": 1633.8028169014085,
+        "mean_bet_amount_on": 2422.5352112676055,
+        "stake_profile_changed": true,
+        "week_pass": false
+      }
+    }
+  },
+  "pooled": {
+    "off": {
+      "n_bets": 277,
+      "total_bet": 460400,
+      "total_return": 356174,
+      "roi": 0.7736185925282363,
+      "mean_max_drawdown": -0.27637391668957356
+    },
+    "on": {
+      "n_bets": 277,
+      "total_bet": 662700,
+      "total_return": 524731,
+      "roi": 0.791807756149087,
+      "mean_max_drawdown": -0.37425235338297475
+    },
+    "roi_rel_delta": 0.023511797410927508,
+    "roi_pass": true,
+    "max_drawdown_pass": false,
+    "pass": false
+  },
+  "gate": {
+    "weeks_pass_count": 1,
+    "weeks_total": 4,
+    "all_weeks_pass": false,
+    "pooled_pass": false,
+    "layer_b_pass": false
+  }
+}

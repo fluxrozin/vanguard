@@ -42,7 +42,7 @@
 
 | 優先 | Phase / トラック              | 状態（2026-06-01）                                                                               |
 | ---- | ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| P0   | 層 A forward（Gate 1 正式）   | **DB 待ち** — W1=`2026w23` / P0=`2026w22`（`forward_week_probe_latest.json` 0 行）               |
+| P0   | 層 A forward（Gate 1 正式）   | **P0 w22 完走**（2026-06-01）· W1=`2026w23` **DB 待ち**（`w1_ready=false`）                      |
 | P0   | P17 Stage 5 観察              | **継続中** — Stage 4 リリース済（2026-05-27）· 新 PRO 統計 1 週・旧 API 410 ログはカレンダー待ち |
 | P0   | P1 ⅛ Kelly · P7 auto-halt     | **本番反映済** · Gate 1 正式は層 A 2 週 PASS 後                                                  |
 | P1   | 戦術 v2（`TacticProfile`）    | **実装完了**（2026-05-30）· Gate 2 条件付き GO staging · O5 観察中                               |
@@ -59,19 +59,19 @@
 
 ### サマリ（2026-06-01）
 
-| 領域              | 状態                                                                                           | 正本                                                                                                         |
-| ----------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| **Web UI（P17）** | v3.0 Stable — `/pro`・`/play` 正本。旧 UI は `/legacy`。`single_race_opt` REST は **410 Gone** | [`webui-guide.md`](../spec/webui-guide.md)                                                                   |
-| **認証**          | Google OAuth（Auth.js）+ per-user 予算。CF Access **廃止済**（2026-05-29）                     | [`operations-guide.md`](operations-guide.md) §5.9                                                            |
-| **Doctrine 層 B** | P2/P3/P6/P8/P10/P12/P13/P14 等 **Merge GO 済** · P3 kl_filter **本番 ON**                      | [`doctrine-integration-checklist.md`](../../work/plan/doctrine-integration-checklist.md) §0.1                |
-| **Doctrine 層 A** | Gate 1 正式 **保留** — `2026w23` DB 0 行（2026-06-01 再プローブ）                              | [`execution-backlog.md`](execution-backlog.md)                                                               |
-| **戦術 v2**       | `TacticProfile` 正本 · `VANGUARD_TACTIC_PROFILE_V2=1` 既定 ON · 分散カバー OFF                 | [`tactic-preset-redesign-design.md`](../../work/plan/tactic-preset-redesign-design.md)                       |
-| **OTP**           | C/D3 **本番配線済**（開発ホスト Meta τ 入り）· E **本番 No-Go**                                | [`odds-time-pipeline-design.md`](../spec/odds-time-pipeline-design.md)                                       |
-| **品質**          | 総合レビュー **PASS**（Major/Minor 0 · 2026-05-29 · 1062 tests）                               | [`comprehensive_review_repo_head_20260529.md`](../../work/review/comprehensive_review_repo_head_20260529.md) |
+| 領域              | 状態                                                                                           | 正本                                                                                                                         |
+| ----------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **Web UI（P17）** | v3.0 Stable — `/pro`・`/play` 正本。旧 UI は `/legacy`。`single_race_opt` REST は **410 Gone** | [`webui-guide.md`](../spec/webui-guide.md)                                                                                   |
+| **認証**          | Google OAuth（Auth.js）+ per-user 予算。CF Access **廃止済**（2026-05-29）                     | [`operations-guide.md`](operations-guide.md) §5.9                                                                            |
+| **Doctrine 層 B** | P2/P3/P6/P8/P10/P12/P13/P14 等 **Merge GO 済** · P3 kl_filter **本番 ON**                      | [`doctrine-integration-checklist.md`](../../work/plan/doctrine-integration-checklist.md) §0.1                                |
+| **Doctrine 層 A** | P0 **2026w22 完走** · Gate 1 正式 **保留** — `2026w23` DB 0 行（`w1_ready=false`）             | [`execution-backlog.md`](execution-backlog.md) · [`p0a_w22_prep_20260601.md`](../analysis/evidence/p0a_w22_prep_20260601.md) |
+| **戦術 v2**       | `TacticProfile` 正本 · `VANGUARD_TACTIC_PROFILE_V2=1` 既定 ON · 分散カバー OFF                 | [`tactic-preset-redesign-design.md`](../../work/plan/tactic-preset-redesign-design.md)                                       |
+| **OTP**           | C/D3 **本番配線済**（開発ホスト Meta τ 入り）· E **本番 No-Go**                                | [`odds-time-pipeline-design.md`](../spec/odds-time-pipeline-design.md)                                                       |
+| **品質**          | 総合レビュー **PASS**（Major/Minor 0 · 2026-05-29 · 1062 tests）                               | [`comprehensive_review_repo_head_20260529.md`](../../work/review/comprehensive_review_repo_head_20260529.md)                 |
 
 **日次オペ**: `uv run task analysis:probe-doctrine-forward-weeks` · `probe-p6-skip-races`（`forward_week_probe_latest.json` 正本）
 
-**DB 待ちキュー**: P0 `2026w22` · Doctrine W1 `2026w23` · P17 Stage 5 本番旧 API ログ · 自動予測初回 `success`（いずれも**開催日/カレンダー**依存）
+**DB 待ちキュー**: Doctrine W1 `2026w23` · P17 Stage 5 本番旧 API ログ · 自動予測初回 `success`（いずれも**開催日/カレンダー**依存）。P0 `2026w22` は **2026-06-01 完走**済み
 
 ### 直近で確定した運用事実（2026-05-27 〜 2026-06-01）
 

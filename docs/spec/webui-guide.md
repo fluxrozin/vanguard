@@ -1349,7 +1349,7 @@ Operator が PAT パネルから読み取るべき関係は次のとおりであ
 
 #### 9.9.6.2 BetTypeSpec — 券種別 1 点あたり相対比（C#25 · v2.8.1）
 
-Status: **Frozen supplement**（2026-06-01 — C#25 可決 · **実装待ち**）。
+Status: **Frozen supplement**（2026-06-02 — v1.1 案 B 可決 · **実装済** · 層 B v1/v1.1 とも **FAIL** · OFF 維持）。
 
 **正本**: [`optimization-design.md`](optimization-design.md) §10.8.2 · Plan §5.1.6 · [minutes](../analysis/evidence/doctrine_integration_s10_25_bet_type_spec_council_minutes_20260601.md)
 
@@ -1361,16 +1361,16 @@ Status: **Frozen supplement**（2026-06-01 — C#25 可決 · **実装待ち**�
 | 表示義務       | **multiplier 数値の UI 開示は不要** — Operator は 1 点金額・合計の整合のみ確認                |
 | 戦術プリセット | multiplier は **券種不変** — 保守/積極差は `TacticProfile`（`w_*` / `ticket_slot_jpy`）が担う |
 
-**v1 暫定 multiplier**（三連単 = 1.0 · 参考 — Operator 教育用。本番 UI 定数表示はしない）:
+**v1.1 multiplier 正本**（2026-06-02 合議 · 参考 — Operator 教育用。本番 UI 定数表示はしない）:
 
 | 券種   | `bet_type`       | multiplier |
 | ------ | ---------------- | ---------- |
-| 単勝   | `win`            | 2.5        |
-| 複勝   | `show`           | 3.0        |
-| 枠連   | `frame_quinella` | 2.0        |
-| 馬連   | `quinella`       | 2.0        |
-| ワイド | `wide`           | 3.0        |
-| 馬単   | `exacta`         | 2.5        |
+| 単勝   | `win`            | 1.5        |
+| 複勝   | `show`           | 1.75       |
+| 枠連   | `frame_quinella` | 1.25       |
+| 馬連   | `quinella`       | 1.25       |
+| ワイド | `wide`           | 1.75       |
+| 馬単   | `exacta`         | 1.5        |
 | 三連複 | `trio`           | 1.0        |
 | 三連単 | `trifecta`       | 1.0        |
 

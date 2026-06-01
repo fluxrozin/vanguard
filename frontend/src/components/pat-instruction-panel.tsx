@@ -122,10 +122,12 @@ export function PatInstructionListRow({
       >
         {getBetTypeLabel(line.betType)}
       </Badge>
-      <span className={compactClassName}>{compactText}</span>
-      {selectionPresentation === "responsive" ? (
-        <span className={descriptiveClassName}>{descriptiveText}</span>
-      ) : null}
+      <span className="inline-flex min-w-0 items-baseline gap-1.5 sm:gap-3">
+        <span className={compactClassName}>{compactText}</span>
+        {selectionPresentation === "responsive" ? (
+          <span className={descriptiveClassName}>{descriptiveText}</span>
+        ) : null}
+      </span>
       <PatInstructionTrailing
         trailingAuxText={trailingAuxText}
         trailingText={trailingText}

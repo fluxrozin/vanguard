@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-01T06:24:55.790579+00:00",
+  "generated_at": "2026-06-01T15:10:13.858215+00:00",
   "doctrine_forward_weeks": {
     "W1": "2026w23",
     "W2": "2026w24",
@@ -15,7 +15,7 @@
     "db_entry_rows": 705,
     "db_ready": true,
     "probe_error": null,
-    "prod_weekly_exists": false
+    "prod_weekly_exists": true
   },
   "weeks": [
     {

@@ -14,6 +14,7 @@ import pandas as pd
 import structlog
 from pydantic import BaseModel, Field, field_validator
 
+from vanguard.analysis.bet_type_spec import apply_bet_type_spec_race_stake_profile
 from vanguard.analysis.metrics_utils import compute_drawdown, compute_sharpe_ratio
 from vanguard.analysis.pandas_datetime import as_normalized_timestamp
 from vanguard.analysis.race_type import classify_race_type_from_df
@@ -1042,6 +1043,48 @@ def _scale_bet_amounts_to_cap(df: pd.DataFrame, *, cap: int) -> pd.DataFrame:
     return out[out["bet_amount"] > 0].copy()
 
 
+def _scale_bet_amounts_to_exact_cap(
+    df: pd.DataFrame,
+    *,
+    cap: int,
+    max_per_ticket: int | None = None,
+) -> pd.DataFrame:
+    """bet_amount 合計を cap に一致させる (100 円単位・比例スケール後に余剰を配分)."""
+    if df.empty:
+        return df
+    if cap <= 0:
+        return df.iloc[0:0].copy()
+
+    out = df.copy()
+    total = int(out["bet_amount"].sum())
+    if total == 0:
+        return out.iloc[0:0].copy()
+    if total == cap:
+        return out
+
+    scale = cap / total
+    scaled = np.floor(out["bet_amount"].astype(float) * scale / _BET_UNIT_JPY) * _BET_UNIT_JPY
+    out["bet_amount"] = scaled.astype(int).clip(lower=0)
+    out = out[out["bet_amount"] > 0].copy()
+    if out.empty:
+        return out
+
+    ticket_cap = max_per_ticket if max_per_ticket and max_per_ticket > 0 else None
+    remainder = cap - int(out["bet_amount"].sum())
+    while remainder >= _BET_UNIT_JPY:
+        eligible_idx = out.index[out["bet_amount"] < ticket_cap] if ticket_cap else out.index
+        if len(eligible_idx) == 0:
+            break
+        idx = out.loc[eligible_idx, "bet_amount"].idxmax()
+        out.loc[idx, "bet_amount"] = int(out.loc[idx, "bet_amount"]) + _BET_UNIT_JPY
+        remainder -= _BET_UNIT_JPY
+
+    current = int(out["bet_amount"].sum())
+    if current > cap:
+        return _scale_bet_amounts_to_cap(out, cap=cap)
+    return out[out["bet_amount"] > 0].copy()
+
+
 def _apply_grade_special_bet_sizing(selected: pd.DataFrame, *, params: PortfolioParams) -> pd.DataFrame:
     """重賞特例の賭け額調整を適用する."""
     if selected.empty:
@@ -1261,7 +1304,12 @@ def _select_tickets(race_candidates: pd.DataFrame, params: PortfolioParams) -> p
 
     if not selected_chunks:
         return race_candidates.iloc[0:0].copy()
-    return pd.concat(selected_chunks, ignore_index=True)
+    selected = pd.concat(selected_chunks, ignore_index=True)
+    return apply_bet_type_spec_race_stake_profile(
+        selected,
+        kelly_max_bet_per_ticket=params.kelly_max_bet_per_ticket,
+        max_bet_per_race=params.max_bet_per_race,
+    )
 
 
 def _settle_tickets(tickets: pd.DataFrame) -> pd.DataFrame:

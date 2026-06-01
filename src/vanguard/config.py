@@ -292,6 +292,16 @@ class ApiSettings(BaseSettings):
         alias="VANGUARD_TACTIC_PROFILE_V2",
         description="1 のとき PRO 戦術プリセット v2 (TacticProfile 正本) を適用する。",
     )
+    bet_type_spec: bool = Field(
+        default=False,
+        alias="VANGUARD_BET_TYPE_SPEC",
+        description="1 のとき BetTypeSpec (券種別相対1点掛け金 · C#25) を適用する。",
+    )
+    bet_type_spec_budget_neutral: bool = Field(
+        default=False,
+        alias="VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL",
+        description="1 のとき BetTypeSpec 適用後にレース合計を OFF 水準へ再スケールする (案 C · SPEC=1 必須)。",
+    )
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
 

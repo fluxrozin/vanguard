@@ -266,6 +266,37 @@ class TestMilpSelectorDataFrame:
         result = select_tickets_milp(candidates, params)
         assert result.empty
 
+    def test_milp_applies_bet_type_spec_when_enabled(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """MILP 経路でも VANGUARD_BET_TYPE_SPEC=1 のとき stake が変化すること."""
+        candidates = pd.DataFrame(
+            {
+                "race_id": ["R1"] * 2,
+                "race_date": ["2024-01-01"] * 2,
+                "horse_number": [1, 2],
+                "bet_type": ["win", "show"],
+                "ev_adj": [0.5, 0.4],
+                "p_hit": [0.3, 0.5],
+                "odds_adj": [5.0, 2.5],
+                "bet_amount": [100, 100],
+                "odds_raw": [5.5, 2.8],
+                "ev_threshold": [0.0, 0.0],
+            }
+        )
+        params = PortfolioParams(
+            max_bet_per_race=5000,
+            kelly_max_bet_per_ticket=5000,
+            w_win=0.5,
+            w_show=0.5,
+            max_tickets_per_race_per_type=2,
+        )
+        monkeypatch.setenv("VANGUARD_BET_TYPE_SPEC", "0")
+        off = select_tickets_milp(candidates, params)
+        monkeypatch.setenv("VANGUARD_BET_TYPE_SPEC", "1")
+        on = select_tickets_milp(candidates, params)
+        assert not off.empty
+        assert not on.empty
+        assert int(off["bet_amount"].sum()) != int(on["bet_amount"].sum())
+
     def test_milp_min_spend_jpy_by_bet_type_forces_minimum_on_type(self) -> None:
         """券別下限 (L2c) ありのとき、該当券種の合計購入が floor 円未満にならない (シミュレータ用 MILP)。"""
         candidates = pd.DataFrame(

@@ -377,14 +377,33 @@ Gate 1〜2（`zone_filter_enabled=False`）の間は、`doctrine_alignment.zone_
 
 #### 4.3.5 BetTypeSpec staging / 本番投入（Plan §5.1.6 · C#25）
 
-**正本**: [`optimization-design.md`](../spec/optimization-design.md) §10.8.2–§10.8.3 · Plan §5.1.6
+**正本**: [`optimization-design.md`](../spec/optimization-design.md) §10.8.2–§10.8.3 · Plan §5.1.6 · **案 C 採用** — [議事録](../analysis/evidence/doctrine_integration_s10_25_bet_type_spec_option_c_council_minutes_20260602.md)
 
 | 段階       | 手順                                                          | 完了条件                                                   |
 | ---------- | ------------------------------------------------------------- | ---------------------------------------------------------- |
 | 1. 実装    | `bet_type_spec.py` + `_compute_bet_amount(bet_type=...)` 配線 | 単体テスト PASS                                            |
 | 2. 層 B    | 層 B+ replay（フラグ ON vs OFF 比較）                         | ROI ±5% · DD 非悪化 — evidence 起票                        |
-| 3. staging | `.env` / compose に `VANGUARD_BET_TYPE_SPEC=1`                | dev/staging で 1 週 PAT 目視確認                           |
-| 4. prod GO | 三者合議                                                      | `doctrine_integration_bet_type_spec_prod_go_<yyyymmdd>.md` |
+| 3. staging | `SPEC=1` + `BUDGET_NEUTRAL=1` — [staging evidence](../analysis/evidence/doctrine_integration_bet_type_spec_staging_20260602.md) | env 反映 **完了** · PAT 1 週 **観察中**（w23 週次目視） |
+| 4. prod GO | 三者合議                                                      | [pack](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_council_pack_20260602.md) · [evidence](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) |
+
+**案 C（予算中立化）**: `VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1`（**SPEC=1 必須**）— レース合計を OFF 水準に再スケール。設計正本 [option C evidence](../analysis/evidence/doctrine_integration_bet_type_spec_option_c_budget_neutral_20260602.md) · §10.8.2.6。
+
+```bash
+# 層 B replay（案 C）
+env -u DB_HOST -u DB_PORT -u DB_NAME -u DB_USER -u DB_PASSWORD \
+  VANGUARD_BET_TYPE_SPEC=1 VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1 \
+  uv run task analysis:bet-type-spec-layer-b -- \
+  --output-dir artifacts/portfolio_sim_shadow/bet_type_spec_layer_b_neutral_20260602
+```
+
+**staging 起動（案 C）**:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.staging-bet-type-spec.yml up -d --build api
+uv run task app:verify-bet-type-spec-staging
+```
+
+WSL dev: `docker compose -f docker-compose.yml -f docker-compose.dev.yml`（`docker-compose.dev.yml` が api に 1/1 を注入）。検証スクリプトは **イメージ再ビルド後**に `exec api` で実行可能（`Dockerfile.api` に同梱）。未ビルド時はホストで `env VANGUARD_BET_TYPE_SPEC=1 ... uv run task app:verify-bet-type-spec-staging`。
 
 **ロールバック**: `VANGUARD_BET_TYPE_SPEC=0` または env 削除 — Kelly のみに即復帰。`kelly_fraction` / prod TOML は変更しない。
 
@@ -511,16 +530,16 @@ OAuth 関連（Phase 5 以降）:
 2. **乖離は既知の残差** — 本番で 15 分前に予測した run と、週次 walk-forward の t6 行は **同一 BET を再現しない**（合議: ロジカル一貫性優先）。`analysis:audit-prediction-source-divergence` および週次メモに τ 差を記録する。
 3. **D 本番化** — 段階 2–3 は **2026-06-01 完了**（開発ホスト）。ゲート: `runtime-profile-replay`（w19–w21）・分単位集計（[`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md)）。**既知の残差（§7.1）** は同証跡および [`weekly_memo_otp_d3_known_residuals_20260601.md`](../../artifacts/monitoring/mvp_weekly/weekly_memo_otp_d3_known_residuals_20260601.md) を週次メモに追記する。
 4. **表示の正本** — 履歴再現は `entry_snapshot` + `applied_minutes_before`（`api-and-data-contract.md` §4.7.1–4.7.2）。`computed_minutes_before` は「いつ押したか」の補助であり、参照オッズの τ ではない。
-5. **P0 / Doctrine データ待ち** — `uv run task analysis:probe-doctrine-forward-weeks` → `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`。`summary.p0_ready` / `w1_ready` が true になるまで P0 w22・Doctrine W1 本実行は保留（[`doctrine_integration_p0_w22_data_wait_20260526.md`](../analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md)）。
+5. **P0 / Doctrine データ待ち** — `uv run task analysis:probe-doctrine-forward-weeks` → `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`。**P0 w22 は 2026-06-01 完走**（[`p0a_w22_prep_20260601.md`](../analysis/evidence/p0a_w22_prep_20260601.md)）。Doctrine W1（`w1_ready`）が true になるまで層 A 週次は保留。
 
 #### 5.0.0.4.1 OTP-D3 デプロイチェック（2026-06-01）
 
-| 手順                            | 開発ホスト                          | 別ホスト本番                            |
-| ------------------------------- | ----------------------------------- | --------------------------------------- |
-| `meta_model.joblib` 等 `meta_*` | `artifacts/models/` 配置済          | §5.1.3 に従い同期                       |
-| API キャッシュ破棄              | `docker compose restart api` 実施済 | 同左                                    |
-| Meta live smoke                 | `_load_engine()` OK・65 特徴        | 予測 1 件で `strategy_summary` 確認推奨 |
-| 週次 P0                         | **2026w22 は DB 0 行で未実行**      | 到達後 `p0a_w21_full_chain.sh`          |
+| 手順                            | 開発ホスト                          | 別ホスト本番                                                                                                |
+| ------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `meta_model.joblib` 等 `meta_*` | `artifacts/models/` 配置済          | §5.1.3 に従い同期                                                                                           |
+| API キャッシュ破棄              | `docker compose restart api` 実施済 | 同左                                                                                                        |
+| Meta live smoke                 | `_load_engine()` OK・65 特徴        | 予測 1 件で `strategy_summary` 確認推奨                                                                     |
+| 週次 P0                         | **2026w22 完走**（2026-06-01）      | [`p0a_w22_prep_20260601.md`](../analysis/evidence/p0a_w22_prep_20260601.md) · 次は **2026w23**（DB 到達後） |
 
 詳細: [`otp_ops_recommended_sequence_20260601.md`](../analysis/evidence/otp_ops_recommended_sequence_20260601.md)。
 

@@ -4,6 +4,12 @@ services:
     ports:
       - "127.0.0.1:15433:5432"
 
+  api:
+    environment:
+      # WSL dev = staging レーン（案 C 採用合議 2026-06-02）。本番 NAS では staging オーバーライドを使う。
+      - VANGUARD_BET_TYPE_SPEC=1
+      - VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1
+
   frontend:
     environment:
       # ブラウザは 127.0.0.1:3000 で開く。AUTH_URL が keiba-lab.com のままだと

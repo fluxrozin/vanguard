@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING, Literal
 
 import structlog
 
+from vanguard.analysis.bet_type_spec import apply_bet_type_spec_race_stake_profile
 from vanguard.analysis.portfolio_simulator import ALL_BET_TYPES as _MILP_BET_TYPE_ORDER
 
 if TYPE_CHECKING:
@@ -44,6 +45,15 @@ def _cbc_time_limit_sec(params: PortfolioParams) -> int:
 
 def _any_milp_floor_configured(params: PortfolioParams) -> bool:
     return any(int(v) > 0 for v in params.milp_min_spend_jpy_by_bet_type.values())
+
+
+def _apply_bet_type_spec_to_milp_result(result: pd.DataFrame, params: PortfolioParams) -> pd.DataFrame:
+    """MILP 解の bet_amount に BetTypeSpec (+ 案 C 予算中立化) を適用する."""
+    return apply_bet_type_spec_race_stake_profile(
+        result,
+        kelly_max_bet_per_ticket=params.kelly_max_bet_per_ticket,
+        max_bet_per_race=params.max_bet_per_race,
+    )
 
 
 def select_tickets_milp(
@@ -198,7 +208,9 @@ def _solve_milp_dataframe(
     result = candidates.iloc[selected_indices].copy()
     result["bet_amount"] = [round(float(pulp.value(y[i]) or 0.0) * 100.0) for i in selected_indices]
     result = result[result["bet_amount"] > 0]
-    logger.info("MILP 最適化完了", n_selected=len(result), total_bet=int(result["bet_amount"].sum()))
+    result = _apply_bet_type_spec_to_milp_result(result, params)
+    if not result.empty:
+        logger.info("MILP 最適化完了", n_selected=len(result), total_bet=int(result["bet_amount"].sum()))
     return result
 
 

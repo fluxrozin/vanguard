@@ -67,6 +67,9 @@ services:
       # PRO 本番: リアルタイム ML 優先（operations-guide.md §5.0.0.1）
       - VANGUARD_UI_PREDICTION_MODE=realtime_first
       - VANGUARD_DEV_UI_ENABLED=${VANGUARD_DEV_UI_ENABLED:-0}
+      # C#25 BetTypeSpec（案 C）— 既定 OFF。staging は docker-compose.staging-bet-type-spec.yml または .env で 1
+      - VANGUARD_BET_TYPE_SPEC=${VANGUARD_BET_TYPE_SPEC:-0}
+      - VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=${VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL:-0}
       - VANGUARD_APP_DATABASE_URL=postgresql://${VANGUARD_APP_DB_USER:-vanguard_app}:${VANGUARD_APP_DB_PASSWORD}@app-db:5432/vanguard_app
       # structlog / uvicorn のログ行時刻を JST に揃える（Vector の ./logs/*.log は message のみ出力）
       - TZ=Asia/Tokyo

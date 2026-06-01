@@ -12,7 +12,7 @@
 | 戦術 v2                     | —                    | **2026-05-30 完了** — Gate 2 条件付き GO staging                                                                             |
 | マルチユーザー              | —                    | **2026-05-29 Phase 5 条件付き GO**                                                                                           |
 | OTP C/D3                    | —                    | **2026-06-01 本番配線（開発ホスト）** — E は No-Go                                                                           |
-| Gate 1 正式（層 A forward） | W4                   | **保留** — W1=w23 DB 0 行（2026-06-01 再プローブ）                                                                           |
+| Gate 1 正式（層 A forward） | W4                   | **保留** — P0 w22 完走（2026-06-01）· W1=w23 DB 0 行（`w1_ready=false`）                                                     |
 
 **進行中の真実の源**: [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) · 直近キュー [`execution-backlog.md`](../../docs/guide/execution-backlog.md)
 
