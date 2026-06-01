@@ -64,7 +64,9 @@
 
 **2026-05-28 レーン1・2 一括消化**: forward プローブ（**w22 `p0_ready` 同梱**）· W1 preflight ✅ · layer A **dry-run w23** ✅ · P17 Stage 5 監視 ✅ · **quality 全 PASS** · origin push — [batch](../../docs/analysis/evidence/doctrine_integration_lane1_lane2_batch_20260528.md)（P0 w22 / 層 A w23 **本実行は DB 0 行で保留**）
 
-**2026-05-28 §10 #22 合議可決**: 層 B+ 採用・forward §A 代用禁止 — [minutes](../../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_minutes_20260528.md) / [ballot](../../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_ballot_20260528.md) / [改定案](./doctrine-integration-plan-amendment-4.7-layer-b-plus.md)
+**2026-05-28 §10 #22 可決**: 層 B+ 採用・forward §A 代用禁止 — [minutes](../../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_minutes_20260528.md) / [ballot](../../docs/analysis/evidence/doctrine_integration_s10_22_layer_b_plus_council_ballot_20260528.md) / [改定案](./doctrine-integration-plan-amendment-4.7-layer-b-plus.md)
+
+**2026-06-01 C#25 spec 完了**: BetTypeSpec 正本化 — spec 転記完了 · 実装 + 層 B 待ち — [minutes](../../docs/analysis/evidence/doctrine_integration_s10_25_bet_type_spec_council_minutes_20260601.md) · Plan §5.1.6 · [`optimization-design.md`](../../docs/spec/optimization-design.md) §10.8.2
 
 **2026-05-28 日次オペ 1–6**: forward プローブ（w22/w23 **0 行**）· P17 Stage 5 監視 ✅ · layer A dry-run w23 ✅ · **B+-4** w10–w13 再 replay ✅ · Gate 1 正式下書き起票 — [B+-4](../../docs/analysis/evidence/doctrine_integration_layer_b_plus_prod_post_p3_go_20260528.md) / [Gate1 draft](../../docs/analysis/evidence/doctrine_integration_gate1_formal_draft_20260528.md)
 
@@ -619,6 +621,23 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 - [x] 層 C 集計（`race_date >= T_preset` · 戦術別 `n_bets`）— **初回実行** n_bets=0 · C-2/C-3 未達（想定内）— [evidence](../../docs/analysis/evidence/doctrine_integration_layer_c_aggregate_20260528.md) · `preset_layer_c.json`
 - [ ] §4.27 **v1 数値凍結**合議（C-2/C-3 充足後。制度は #24 可決済み）
 - [ ] 次クォーター: 四半期レビュー（層 A forward 併記・マトリクス改訂要否）
+
+### 4.29 #25 **BetTypeSpec 正本化（R#21 · Vol.III §08）**（2026-06-01 可決）
+
+券種別相対1点掛け金を `bet_type_spec.py` で正本化する（C#25）。
+
+- [x] 合議実施 — [minutes](../../docs/analysis/evidence/doctrine_integration_s10_25_bet_type_spec_council_minutes_20260601.md)（**2026-06-01**）
+- [x] 結論: **案 A 可決** — `bet_type_spec.py` 独立 · multiplier のみ · Kelly 優先 · v1 暫定表
+- [x] 結論: **案 B 否決** — `TacticProfile` 内包
+- [x] 結論: **案 C 否決** — §08 典型点数の定数化
+- [x] Plan §5.1.6 反映 · §10 C#25 → 可決済み節へ移動
+- [x] spec 転記 — `optimization-design.md` §10.8.2–§10.8.3
+- [x] spec 転記 — `webui-guide.md` §9.9.6.2 · `glossary.md` §5 · `system-design.md` §5.3
+- [x] 運用転記 — `operations-guide.md` §4.3.5
+- [ ] `bet_type_spec.py` 実装 + `_compute_bet_amount(bet_type=...)` 配線
+- [ ] 層 B replay 証跡 — `doctrine_integration_bet_type_spec_layer_b_*.md`
+- [ ] staging ON（`VANGUARD_BET_TYPE_SPEC=1`）— 層 B PASS 後
+- [ ] R#21 完全整合判定（実装 + 層 B 後）
 
 ### 4.28 #24 **プリセット係数キャリブの基準点 T_preset（層 C）**（2026-05-28 可決）
 

@@ -515,12 +515,12 @@ bankroll 更新: `operations-guide.md` §4.3.1。本番 TOML: `configs/portfolio
 
 ### 10.6 4 層スタック × コード参照（Vol.VI 付録 A）
 
-| 層             | モジュール / 設定                                                               |
-| -------------- | ------------------------------------------------------------------------------- |
-| ① パラメータ   | `portfolio_optimizer.py`・`artifacts/portfolio_opt/best_portfolio_config.toml`  |
-| ② 賭け金       | `portfolio_simulator._compute_kelly_bet_amount`・`PortfolioParams.staking_mode` |
-| ③ 券種配分     | `milp_selector`・`prediction_service._build_ticket_candidates`                  |
-| ④ ガードレール | `auto_halt.py`・週次 `rollback_status` / `recommended_action`                   |
+| 層             | モジュール / 設定                                                                                                                                  |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ① パラメータ   | `portfolio_optimizer.py`・`artifacts/portfolio_opt/best_portfolio_config.toml`                                                                     |
+| ② 賭け金       | `portfolio_simulator._compute_kelly_bet_amount`・`prediction_service._compute_bet_amount`・`bet_type_spec`（C#25）・`PortfolioParams.staking_mode` |
+| ③ 券種配分     | `milp_selector`・`prediction_service._build_ticket_candidates`                                                                                     |
+| ④ ガードレール | `auto_halt.py`・週次 `rollback_status` / `recommended_action`                                                                                      |
 
 ### 10.7 MILP 制約と戦術プリセットの分離原則（Plan §5.17.6.5・Vol.III §07）
 
@@ -561,3 +561,143 @@ uv run task analysis:build-preset-backtest-milp
 | **A** | Gate・採用ゲート               | カレンダー新週 forward — 層 C の**代替不可**（#22）                                                                                                  |
 
 層 C の数値凍結は C-2/C-3（本番 n_bets 閾値）充足後の合議とする（[S10-24 minutes](../analysis/evidence/doctrine_integration_s10_24_preset_layer_c_council_minutes_20260528.md)）。
+
+### 10.8 八券種の掛け金設計（Plan §5.1.5 / R#21 · Vol.III §08 · v2.8 同期）
+
+**2026-06-01 追記**: Doctrine Vol.III §08「八券種の掛け金設計」を正本化した。**「何を買うか」（Portfolio / EV ゲート）と「いくら・何点で買うか」（Stake + Kelly）は独立した問い**である。
+
+#### 10.8.1 核心恒等式とコード対応
+
+| Doctrine 概念（§08）         | Vanguard 具現                                                         | 優先順位                              |
+| ---------------------------- | --------------------------------------------------------------------- | ------------------------------------- |
+| 配分総額 = 点数 × 1 点あたり | MILP `stake`（券種合計）・`stake_per_combination`（組合せ単位）       | **Kelly 出力が doctrine 指針を上書**  |
+| 的中時回収密度               | `ticket_slot_jpy`・`kelly_max_bet_per_ticket`・PAT 手順行の 1 点金額  | 同上                                  |
+| 予算 × 倍率 × 点数           | オッズ確認 → EV ゲート → Kelly が 1 レース上限を決定                  | 順序固定                              |
+| EV 設計 vs 資金管理          | ③ 券種配分（MILP 選抜）⊥ ② 賭け金（`compute_fractional_kelly_stake`） | §10.6 4 層スタックと同型              |
+| 券種別少点厚張り／多点薄張り | `bet_type_spec`（§10.8.2）+ `TacticProfile` + `tactic_stake_policy`   | **C#25 可決**（spec 完了 · 実装待ち） |
+
+§08 の典型点数・1 点あたり感は **思想指針**として読み、コード定数にはしない（Plan §11.6）。
+
+#### 10.8.2 BetTypeSpec — 券種別相対1点掛け金（C#25 可決 · 2026-06-01）
+
+**Status**: **Spec 正本確定** · **実装未配線**（R#21 は実装 + 層 B PASS まで部分整合）。
+
+**合議**: 案 A 可決 — [minutes](../analysis/evidence/doctrine_integration_s10_25_bet_type_spec_council_minutes_20260601.md) · Plan §5.1.6
+
+Vol.III §08 の「複勝/ワイドは少点厚張り・三連系は多点薄張り」を **② 賭け金計算層** に機械可読化する横断正本である。`TacticProfile.bet_type_weights`（③ 券種予算配分）や MILP `w_*` とは **別名前空間** — 混同禁止。
+
+##### 10.8.2.1 責務と非責務
+
+| 区分         | 内容                                                         |
+| ------------ | ------------------------------------------------------------ |
+| **担う**     | 8 券種 × `stake_unit_multiplier`（**相対比のみ**）の正本化   |
+| **担う**     | Kelly / `fixed_bet_amount` 出力への形状付与（100 円丸め前）  |
+| **担わない** | 典型点数・点数帯の定数化（§08 思想指針 · Plan §11.6）        |
+| **担わない** | 戦術プリセット別 multiplier（C#23 — 券種本性は preset 不変） |
+| **担わない** | 「最大 N 券種」独立制約（§10.8.5）                           |
+| **担わない** | 絶対額の正本（Kelly / `fixed_bet_amount` が優先）            |
+
+##### 10.8.2.2 正本モジュールと API（設計契約）
+
+配置: `src/vanguard/analysis/bet_type_spec.py`（純粋関数・副作用なし）。
+
+```python
+from typing import Final
+
+BetTypeKey = str  # api-and-data-contract §5.3.1 の 8 値と一致
+
+STAKE_UNIT_MULTIPLIER_V1: Final[dict[BetTypeKey, float]] = {
+    "win": 2.5,
+    "show": 3.0,
+    "frame_quinella": 2.0,
+    "quinella": 2.0,
+    "wide": 3.0,
+    "exacta": 2.5,
+    "trio": 1.0,
+    "trifecta": 1.0,
+}
+
+MIN_STAKE_JPY: Final[int] = 100  # JRA 最小購入単位・既存 milp_min_spend と整合
+
+
+def stake_unit_multiplier(bet_type: BetTypeKey) -> float:
+    """v1 暫定正本。未知券種は ValueError（サイレント 1.0 禁止）。"""
+
+
+def apply_stake_unit_multiplier(
+    base_jpy: int,
+    bet_type: BetTypeKey,
+    *,
+    min_stake_jpy: int = MIN_STAKE_JPY,
+) -> int:
+    """base_jpy * multiplier を 100 円単位に丸め、min_stake_jpy 以上に clamp する。"""
+```
+
+**v1 暫定 multiplier 正本**（三連単 = 1.0 基準 · Doctrine §01 正本順序）:
+
+| `bet_type`       | 券種   | v1 multiplier | 志向（§08）    |
+| ---------------- | ------ | ------------- | -------------- |
+| `win`            | 単勝   | 2.5           | 中厚           |
+| `show`           | 複勝   | 3.0           | 少点厚張り     |
+| `frame_quinella` | 枠連   | 2.0           | 中             |
+| `quinella`       | 馬連   | 2.0           | 中             |
+| `wide`           | ワイド | 3.0           | 少点厚張り     |
+| `exacta`         | 馬単   | 2.5           | 中厚           |
+| `trio`           | 三連複 | 1.0           | 多点薄張り基準 |
+| `trifecta`       | 三連単 | 1.0           | 多点薄張り基準 |
+
+**改定**: v1 数値の変更は **四半期合議**または **層 B 再 replay 付き合議**のみ。Optuna 自動探索は本期禁止（Pattern 01 候補として将来合議）。
+
+##### 10.8.2.3 適用パイプライン（順序固定）
+
+フラグ `VANGUARD_BET_TYPE_SPEC=1`（**既定 OFF**）のときのみ multiplier を適用する。OFF 時は現行挙動（券種非依存 `fixed_bet_amount`）を維持 — 後方互換。
+
+```
+① Kelly / fixed → base_jpy = _compute_bet_amount(...)  # 絶対額の正本
+② [BetTypeSpec]  → unit_jpy = apply_stake_unit_multiplier(base_jpy, bet_type)  # フラグ ON 時のみ
+③ tactic_stake   → apply_tactic_stake_policy(..., B_disp cap)  # 順序変更禁止
+④ guardrail      → kelly_max_bet_per_ticket / auto_halt multiplier
+```
+
+配線先（実装時）:
+
+| 呼び出し元   | 関数                                                        | 備考                           |
+| ------------ | ----------------------------------------------------------- | ------------------------------ |
+| 本番 API     | `prediction_service._compute_bet_amount(..., bet_type=...)` | PAT `amount_jpy` の源          |
+| バックテスト | `portfolio_simulator._compute_kelly_bet_amount` 相当経路    | 層 B replay 正本               |
+| MILP 前処理  | 組合せ単位 stake へ **同一 multiplier** を乗算              | `stake_per_combination` と整合 |
+
+**Kelly 優先契約**: multiplier は **形状**のみ。`base_jpy` が 0 または NO_BET のとき multiplier は呼ばない。
+
+##### 10.8.2.4 他モジュールとの境界
+
+| モジュール                       | 軸                                 | BetTypeSpec との関係                   |
+| -------------------------------- | ---------------------------------- | -------------------------------------- |
+| `TacticProfile.bet_type_weights` | ③ 券種予算配分（何を買うか）       | **独立** — w\_\* は EV/MILP 側         |
+| `tactic_stake_policy`            | ② 後段 cap（B_disp）               | **後段** — multiplier 適用後に必ず通す |
+| `ticket_slot_jpy`                | 戦術別 1 点上限                    | **独立** — preset 差はここで表現       |
+| `milp_min_spend_jpy_by_bet_type` | 券種合計下限（show/wide 200 円等） | **下位 clamp** — multiplier 後も尊重   |
+| `bet_type_budget_caps`           | 券種別予算 cap                     | **独立** — ③ 層                        |
+
+##### 10.8.2.5 現行ギャップ（2026-06-01）
+
+`_compute_bet_amount`（`prediction_service.py`）は券種非依存の `fixed_bet_amount` のみを返す。C#25 可決後も **コード未配線** — 上記 API・パイプラインは設計正本であり、実装 + 層 B PASS 後に R#21 **完全整合**とする。
+
+#### 10.8.3 検証・本番投入・ロールバック（C#25）
+
+| 段階    | ゲート                  | 条件                                                                             | 証跡命名                                                   |
+| ------- | ----------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| 単体    | —                       | `bet_type_spec.py` 8 券種 × 丸め/clamp                                           | `tests/unit/test_bet_type_spec.py`                         |
+| 層 B    | **必須**（Gate 1 不要） | 層 B+ replay で ROI ±5% 以内・`max_drawdown` 非悪化 vs baseline（フラグ OFF 比） | `doctrine_integration_bet_type_spec_layer_b_<yyyymmdd>.md` |
+| staging | 層 B PASS 後            | `VANGUARD_BET_TYPE_SPEC=1` を dev/staging で 1 週観察                            | compose / `.env` 証跡                                      |
+| prod    | P1 系と同型             | 三者合議 + evidence 起票後に prod TOML / env 反映                                | `doctrine_integration_bet_type_spec_prod_go_<yyyymmdd>.md` |
+
+**ロールバック**: `VANGUARD_BET_TYPE_SPEC=0`（または env 削除）で即時 OFF — Kelly 出力のみに復帰。TOML の `kelly_fraction` 等は触らない。
+
+**採用ゲート**: 層 B では §10.1 の週次三定数（`roi_proxy_corrected` / `max_drawdown` / `n_bets`）に加え、**baseline 対比**で ROI 悪化 ≤5%・DD 非悪化を確認する。不通過時は multiplier 改定合議または OFF 維持。
+
+運用手順の正本: [`operations-guide.md`](../guide/operations-guide.md) §4.3.5。
+
+#### 10.8.4 券種数は副産物（§08 補論）
+
+「1 レース 2〜3 券種に絞れ」は**制約の誤配置**である。採用券種数は **EV ゲート × Kelly** の副産物とし、独立「最大 N 券種」ルールは**導入しない**（Plan §6.3 · [`glossary.md`](glossary.md)「券種数は副産物」）。

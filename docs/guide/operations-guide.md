@@ -375,6 +375,21 @@ Gate 1〜2（`zone_filter_enabled=False`）の間は、`doctrine_alignment.zone_
 
 **2026-05-25 決議**: anchor **現行維持** — [anchor 再合議 evidence](../analysis/evidence/doctrine_integration_P2_anchor_review_20260525.md)
 
+#### 4.3.5 BetTypeSpec staging / 本番投入（Plan §5.1.6 · C#25）
+
+**正本**: [`optimization-design.md`](../spec/optimization-design.md) §10.8.2–§10.8.3 · Plan §5.1.6
+
+| 段階       | 手順                                                          | 完了条件                                                   |
+| ---------- | ------------------------------------------------------------- | ---------------------------------------------------------- |
+| 1. 実装    | `bet_type_spec.py` + `_compute_bet_amount(bet_type=...)` 配線 | 単体テスト PASS                                            |
+| 2. 層 B    | 層 B+ replay（フラグ ON vs OFF 比較）                         | ROI ±5% · DD 非悪化 — evidence 起票                        |
+| 3. staging | `.env` / compose に `VANGUARD_BET_TYPE_SPEC=1`                | dev/staging で 1 週 PAT 目視確認                           |
+| 4. prod GO | 三者合議                                                      | `doctrine_integration_bet_type_spec_prod_go_<yyyymmdd>.md` |
+
+**ロールバック**: `VANGUARD_BET_TYPE_SPEC=0` または env 削除 — Kelly のみに即復帰。`kelly_fraction` / prod TOML は変更しない。
+
+**Gate 1（層 A）**: **不要** — C#25 は層 B で検証する。
+
 #### 4.3.3 Doctrine Integration Gate 中止規約（Plan §10 #9）
 
 | 項目        | 規則                                                                                        |

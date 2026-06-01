@@ -1325,6 +1325,57 @@ v3（`/v2/*`）および legacy の**推奨馬券・参考候補**は、場外 P
 
 legacy `PredictionResultCard` と v3 `V2PredictionResult` は同一 `PatInstructionPanel` を共有すること。
 
+#### 9.9.6.1 掛け金設計 — PAT 表示の読み方（Vol.III §08 · v2.8 同期）
+
+Status: **Frozen supplement**（2026-06-01 — Plan §5.1.5 / R#21 転記）。
+
+Operator が PAT パネルから読み取るべき関係は次のとおりである。
+
+| 表示要素                            | 意味                                                                | 正本データ源                                                                |
+| ----------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| 手順行ごとの 1 点金額（100 円単位） | その組合せへの **1 点あたり** 推奨投資額                            | `prediction.tickets[].amount_jpy` / MILP 後 stake + BetTypeSpec（§9.9.6.2） |
+| 行数（手順数）                      | **点数**（券種内の買い目数）                                        | PAT 行生成ロジック                                                          |
+| **合計購入金額（推奨投資の合計）**  | **配分総額 ≈ 点数 × 1 点あたり**（端数は 100 円丸め）               | 各行 amount の合計                                                          |
+| 券種間の 1 点差                     | 複勝/ワイドは厚め、三連系は薄めの**傾向**（§08 · v1 multiplier 表） | `bet_type_spec`（`VANGUARD_BET_TYPE_SPEC=1` 時）+ Kelly + 戦術束            |
+
+**規律**:
+
+- UI は §08 の典型点数（例: 馬連 5〜15 点）を**定数表示しない** — 実際の点数は MILP 出力が正本である。
+- 「回収密度」（的中時 1 点 × 倍率 ≧ 投資総額）は Kelly が自動化する。Operator は合計と 1 点金額の整合のみ確認する。
+- 戦術プリセット切替は **セッション開始時／週の区切りを推奨**（レース毎変更は許容 — Plan C#21 中間案）。
+- BetTypeSpec **OFF**（既定）時は券種間 1 点差は Kelly + 戦術束 + MILP の間接表現のみ — UI に multiplier 表は出さない。
+
+詳細: [`optimization-design.md`](optimization-design.md) §10.8。
+
+#### 9.9.6.2 BetTypeSpec — 券種別 1 点あたり相対比（C#25 · v2.8.1）
+
+Status: **Frozen supplement**（2026-06-01 — C#25 可決 · **実装待ち**）。
+
+**正本**: [`optimization-design.md`](optimization-design.md) §10.8.2 · Plan §5.1.6 · [minutes](../analysis/evidence/doctrine_integration_s10_25_bet_type_spec_council_minutes_20260601.md)
+
+| 項目           | 内容                                                                                          |
+| -------------- | --------------------------------------------------------------------------------------------- |
+| モジュール     | `src/vanguard/analysis/bet_type_spec.py`                                                      |
+| 有効化         | `VANGUARD_BET_TYPE_SPEC=1`（**既定 OFF** · 層 B PASS 後 staging）                             |
+| UI 影響        | PAT `amount_jpy` が券種別 multiplier 反映（フラグ ON 時のみ）                                 |
+| 表示義務       | **multiplier 数値の UI 開示は不要** — Operator は 1 点金額・合計の整合のみ確認                |
+| 戦術プリセット | multiplier は **券種不変** — 保守/積極差は `TacticProfile`（`w_*` / `ticket_slot_jpy`）が担う |
+
+**v1 暫定 multiplier**（三連単 = 1.0 · 参考 — Operator 教育用。本番 UI 定数表示はしない）:
+
+| 券種   | `bet_type`       | multiplier |
+| ------ | ---------------- | ---------- |
+| 単勝   | `win`            | 2.5        |
+| 複勝   | `show`           | 3.0        |
+| 枠連   | `frame_quinella` | 2.0        |
+| 馬連   | `quinella`       | 2.0        |
+| ワイド | `wide`           | 3.0        |
+| 馬単   | `exacta`         | 2.5        |
+| 三連複 | `trio`           | 1.0        |
+| 三連単 | `trifecta`       | 1.0        |
+
+**禁止**: §08 典型点数帯を UI ラベルやツールチップで**固定値**として表示すること（MILP 出力点数が正本）。
+
 #### 9.9.7 Badge 内の括弧（半角）
 
 **Status**: **Implemented**（2026-05-28）

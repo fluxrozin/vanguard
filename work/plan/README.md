@@ -2,6 +2,14 @@
 
 本ディレクトリは [`work/materials/`](../materials/) 配下の Vanguard 思想書（Doctrine 全 5 巻 + 補巻 Vol.VI 資金編）を、現行 Vanguard システム（`docs/spec/` 正本仕様・`src/vanguard/` 実装・`frontend/` UI）へ段階的に統合するための計画文書群である。
 
+**直近改訂（2026-06-01 C#25 spec 完了）**: **BetTypeSpec 正本化**（R#21 · 案 A 可決）— spec 転記完了（`optimization-design.md` §10.8.2–§10.8.3 · `webui-guide.md` §9.9.6.2 · `glossary.md` §5 · `operations-guide.md` §4.3.5）。**コード未配線**。証跡: [minutes](../../docs/analysis/evidence/doctrine_integration_s10_25_bet_type_spec_council_minutes_20260601.md) · Plan §5.1.6。
+
+**直近改訂（2026-06-01 C#25 可決）**: **BetTypeSpec 正本化**（R#21 · 案 A 可決）— `bet_type_spec.py` · 相対 multiplier · Kelly 優先 · 層 B 後 staging ON。証跡: [minutes](../../docs/analysis/evidence/doctrine_integration_s10_25_bet_type_spec_council_minutes_20260601.md) · Plan §5.1.6。**実装は未着手**。
+
+**直近改訂（2026-06-01 plan.md v2.8.1 レビュー反映）**: Vol.III §08 掛け金設計の spec 転記完了（`optimization-design.md` §10.8 · `webui-guide.md` §9.9.6.1）。R#21 は**部分整合**（券種別相対1点掛け金は **C#25 可決** · 実装待ち）。**R#/C# 番号体系**導入（R#21 ≠ C#21）。§7.0 実績表分離。正本: [`doctrine-integration-plan.md`](./doctrine-integration-plan.md) v2.8.1
+
+**直近改訂（2026-06-01 plan.md v2.8 / Vol.III §08 同期）**: Doctrine Vol.III **§08「八券種の掛け金設計」**を本書に同期。**§3.1 受容地図 #21**（八券種の掛け金設計・暗黙知）を新規追加。**§5.1.5** 新設（Kelly / MILP / TacticProfile との対応表）。**§6.3** に「1 レース 2〜3 券種に絞れ」誤読防止を追記。**§11.4** に掛け金設計 / 回収密度 / 券種数副産物 / EV-Stake 分離 4 用語を追加。**実装側コードは変更なし**（doctrine 後追い文書化）。
+
 **直近の改訂（2026-06-01 OTP 運用締め）**: オッズ時点パイプライン **段階 C・D2・D3 完了**（本番 Meta live は τ 列入り）。**段階 E Sprint 3 完了・本番 No-Go**。P0 `2026w22` / Doctrine W1 `2026w23` は DB 0 行で保留。正本: [`odds-time-pipeline-design.md`](../../docs/spec/odds-time-pipeline-design.md) · [`execution-backlog.md`](../../docs/guide/execution-backlog.md) · 証跡: [`otp_ops_recommended_sequence_20260601.md`](../../docs/analysis/evidence/otp_ops_recommended_sequence_20260601.md)
 
 **直近改訂（2026-05-29 マルチユーザー本番切替）**: Phase 0 Gate 0 PASS · Phase 5 **条件付き GO**（CF Access 廃止・Google OAuth 正本）。総合レビュー PASS — [`comprehensive_review_repo_head_20260529.md`](../review/comprehensive_review_repo_head_20260529.md)。証跡: [`multi_user_auto_predict_phase5_cutover_20260529.md`](../../docs/analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md)
@@ -31,7 +39,7 @@
 
 | #   | 文書                                                                                                                                                   | 役割                                                           | 主な利用者                      |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------- |
-| 1   | [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)                                                                                       | 戦略文書（**v2.8**）                                           | 全員（最初に読む）              |
+| 1   | [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)                                                                                       | 戦略文書（**v2.8.1**）                                         | 全員（最初に読む）              |
 | 2   | [`doctrine-integration-runbook.md`](./doctrine-integration-runbook.md)                                                                                 | 実施手順書（Plan v2.8 同期）                                   | 実装担当（日次）                |
 | 3   | [`doctrine-integration-roadmap.md`](./doctrine-integration-roadmap.md)                                                                                 | ロードマップ                                                   | PM / 運用責任者（週次）         |
 | 4   | [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md)                                                                             | チェックリスト（**合議事項 24 件**）                           | Gate 判定者・合議参加者（節目） |

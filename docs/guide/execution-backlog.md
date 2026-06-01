@@ -423,6 +423,21 @@ DB 待ち以外で着手可能だった follow-up を消化した。
 | Storybook 導入 + 3 コンポーネント stories | ✅   | [storybook](../analysis/evidence/doctrine_integration_P17_storybook_20260527.md)                                                                                                                                                                                                         |
 | P3 Prod GO（kl_filter 本番 ON）           | ✅   | [prod go](../analysis/evidence/doctrine_integration_P3_prod_go_20260527.md) / [minutes](../analysis/evidence/doctrine_integration_gate2_p3_council_minutes_20260527.md)                                                                                                                  |
 
+### C#25 BetTypeSpec — 実装キュー（2026-06-01 · spec 完了）
+
+**正本**: Plan §5.1.6 · [`optimization-design.md`](../spec/optimization-design.md) §10.8.2–§10.8.3 · checklist §4.29 · [minutes](../analysis/evidence/doctrine_integration_s10_25_bet_type_spec_council_minutes_20260601.md)
+
+| 段階    | 内容                                                              | 状態 | 完了条件                                                                                              |
+| ------- | ----------------------------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------- |
+| 合議    | C#25 案 A 可決                                                    | ✅   | [minutes](../analysis/evidence/doctrine_integration_s10_25_bet_type_spec_council_minutes_20260601.md) |
+| spec    | optimization / webui / glossary / system-design / operations 転記 | ✅   | 本節 + checklist §4.29                                                                                |
+| 実装    | `bet_type_spec.py` + `_compute_bet_amount(bet_type=...)`          | ⏳   | 単体テスト PASS                                                                                       |
+| 層 B    | replay（ON vs OFF）                                               | ⏳   | ROI ±5% · DD 非悪化 · `doctrine_integration_bet_type_spec_layer_b_*.md`                               |
+| staging | `VANGUARD_BET_TYPE_SPEC=1`                                        | ⏳   | [`operations-guide.md`](operations-guide.md) §4.3.5                                                   |
+| prod GO | 三者合議                                                          | ⏳   | `doctrine_integration_bet_type_spec_prod_go_*.md`                                                     |
+
+**Gate 1（層 A）不要**。R#21 完全整合は **実装 + 層 B PASS** 後。
+
 起動: `uv run task web:storybook`（port 6006）。ビルド: `uv run task web:storybook:build`。
 
 ### P4 ポートフォリオ最適化 — 改善バックログ（2026-05-28・未着手）

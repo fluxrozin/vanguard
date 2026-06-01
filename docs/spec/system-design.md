@@ -163,7 +163,11 @@ Vanguard の執行・最適化・API は **JRA 発売 8 券種**を中心とす�
 
 **WIN5（補遺・特別運用券種）**: 通常 8 券種に **含めない**。Doctrine Vol.III §01 末尾「補遺：特別運用券種」として位置づけ、現行実装も **WIN5 非対応**である。Vol.II §02 / Vol.V §03 の歴史的言及は維持する（Plan v2.7 合議方針）。
 
-**戦術プリセットとの関係**: PRO 4 戦術（保守・分散・積極）が各券種をどう扱うかは v2 正本 [`tactic_profile.py`](../../src/vanguard/services/tactic_profile.py) および [`webui-guide.md`](webui-guide.md) §9.4.5.2a 採用券種マトリクスを参照する。DB キー・表示契約の詳細は [`api-and-data-contract.md`](api-and-data-contract.md) §5.3.1。用語翻訳は [`glossary.md`](glossary.md) §3。
+**戦術プリセットとの関係**: PRO 4 戦術（保守・分散・積極）が各券種をどう扱うかは v2 正本 [`tactic_profile.py`](../../src/vanguard/services/tactic_profile.py) および [`webui-guide.md`](webui-guide.md) §9.4.5.2a 採用券種マトリクスを参照する。
+
+**BetTypeSpec（C#25 · 2026-06-01）**: 券種別 **1 点あたり相対掛け金比**の正本は [`bet_type_spec.py`](../../src/vanguard/analysis/bet_type_spec.py)（設計契約 · **実装待ち**）。Kelly / `fixed_bet_amount` が絶対額の正本であり、multiplier は形状のみ付与する。詳細: [`optimization-design.md`](optimization-design.md) §10.8.2 · Plan §5.1.6 · [minutes](../analysis/evidence/doctrine_integration_s10_25_bet_type_spec_council_minutes_20260601.md)。
+
+DB キー・表示契約の詳細は [`api-and-data-contract.md`](api-and-data-contract.md) §5.3.1。用語翻訳は [`glossary.md`](glossary.md) §3–§5。
 
 ## 6. 監視設計
 

@@ -41,11 +41,27 @@ API・DB キーの完全対応表は [`api-and-data-contract.md`](api-and-data-c
 
 ## 4. その他（Plan §11.4 抜粋）
 
-| Doctrine               | Vanguard 正本                                                                   | 備考                                  |
-| ---------------------- | ------------------------------------------------------------------------------- | ------------------------------------- |
-| rank_ratio             | `popularity / n_horses`                                                         | Layer1 禁止列。Portfolio 観測専用     |
-| 本格モード / Pro Mode  | `session_mode=pro`                                                              | [`webui-guide.md`](webui-guide.md) §9 |
-| 遊びモード / Play Mode | `session_mode=play`                                                             | `var/play_mode/{session_id}/`         |
-| 心理吸収三装置         | (a) `hit_rate_context` ／ (b) 最大連敗開示（延期）／ (c) 裁量枠隔離（構想のみ） | Plan §10 #19–#20                      |
+| Doctrine               | Vanguard 正本                                                                   | 備考                                                |
+| ---------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------- |
+| rank_ratio             | `popularity / n_horses`                                                         | Layer1 禁止列。Portfolio 観測専用                   |
+| 本格モード / Pro Mode  | `session_mode=pro`                                                              | [`webui-guide.md`](webui-guide.md) §9               |
+| 遊びモード / Play Mode | `session_mode=play`                                                             | `var/play_mode/{session_id}/`                       |
+| 心理吸収三装置         | (a) `hit_rate_context` ／ (b) 最大連敗開示（延期）／ (c) 裁量枠隔離（構想のみ） | Plan C#19–C#20                                      |
+| **券種数は副産物**     | EV ゲート × Kelly — **「最大 N 券種」独立ルールは導入しない**                   | Plan R#21 · §6.3 · `optimization-design.md` §10.8.4 |
+| **回収密度**           | 的中時 1 点 × 倍率 ≧ 投資総額 — Kelly が自動化、PAT で Operator 確認            | `webui-guide.md` §9.9.6.1                           |
+| **EV vs Stake 分離**   | Portfolio（何を買うか）⊥ Stake + Kelly（いくら賭けるか）                        | `optimization-design.md` §10.8                      |
+
+## 5. 掛け金設計 — BetTypeSpec（C#25 · v2.8.1）
+
+**v2.8.1 追記**（2026-06-01）: C#25 可決に伴い BetTypeSpec を spec 正本化した。
+
+| Doctrine / 英語           | Vanguard 正本                                          | 備考                                                                                |
+| ------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| **BetTypeSpec**           | `src/vanguard/analysis/bet_type_spec.py`               | 8 券種 × `stake_unit_multiplier`（相対比のみ）                                      |
+| **stake_unit_multiplier** | `STAKE_UNIT_MULTIPLIER_V1` · `stake_unit_multiplier()` | 三連単 = 1.0 基準。詳細: [`optimization-design.md`](optimization-design.md) §10.8.2 |
+| **1 点あたり相対比**      | `apply_stake_unit_multiplier(base_jpy, bet_type)`      | Kelly 出力 × multiplier → 100 円丸め                                                |
+| **券種別厚張り/薄張り**   | 複勝/ワイド 3.0 · 三連系 1.0（v1 暫定表）              | 典型点数は **定数化しない**（Plan §11.6）                                           |
+
+**フラグ**: `VANGUARD_BET_TYPE_SPEC=1`（既定 OFF · 層 B PASS 後 staging）。**R#21 完全整合**は実装 + 層 B 後。
 
 完全一覧は `work/plan/doctrine-integration-plan.md` §11.4 を参照する。
