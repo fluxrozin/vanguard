@@ -13,6 +13,7 @@ from vanguard.models.dev_inspection import (
 from vanguard.models.prediction import (
     LatestPredictionResponse,
     PredictionStrategySummary,
+    PredictionTicket,
     RealtimeMlDiagnostics,
 )
 from vanguard.services.dev_investigation_report import (
@@ -121,6 +122,98 @@ def test_render_investigation_markdown_includes_key_sections() -> None:
     assert "原因究明チェックリスト" in md
     assert "FEATURE_MISSING_SKIP" in md
     assert "13.6%" in md
+
+
+def test_render_investigation_markdown_includes_recommended_tickets() -> None:
+    """推奨馬券セクションに採用券・参考候補の表が含まれること."""
+    latest = _minimal_prediction().model_copy(
+        update={
+            "decision": "BET",
+            "tickets": [
+                PredictionTicket(
+                    race_id="202601010101",
+                    horse_number=10,
+                    horse_name="テスト10",
+                    bet_type="win",
+                    confidence=0.6,
+                    expected_return_index=1.25,
+                    recommended_bet_unit=500,
+                    reason="win EV",
+                ),
+                PredictionTicket(
+                    race_id="202601010101",
+                    horse_number=3,
+                    horse_name="テスト3",
+                    horse_number_2=7,
+                    horse_name_2="テスト7",
+                    bet_type="quinella",
+                    confidence=0.2,
+                    expected_return_index=1.1,
+                    recommended_bet_unit=300,
+                    reason="quinella EV",
+                ),
+            ],
+            "strategy_summary": PredictionStrategySummary(
+                strategy_name="portfolio_opt_realtime",
+                n_tickets=2,
+                total_recommended_bet=800,
+                budget_per_race=5000,
+                budget_per_day=180000,
+                caution_message="",
+            ),
+            "entry_marks": {10: "honmei", 7: "taikou"},
+        }
+    )
+    md = render_investigation_markdown(
+        race_id="202601010101",
+        inspection=_minimal_inspection(),
+        latest=latest,
+        params=PortfolioParams(),
+        env={},
+        bundle={"generated_at": "2026-06-02T12:00:00+00:00", "prediction": latest.model_dump(mode="json")},
+    )
+    assert "## 推奨馬券" in md
+    assert "### 採用券 (BET)" in md
+    assert "| 単勝 | 10番 テスト10 |" in md
+    assert "| 馬連 |" in md
+    assert "### 印 (entry_marks)" in md
+
+    no_bet = latest.model_copy(
+        update={
+            "decision": "NO_BET",
+            "tickets": [],
+            "reference_tickets": [
+                PredictionTicket(
+                    race_id="202601010101",
+                    horse_number=10,
+                    horse_name="テスト10",
+                    bet_type="win",
+                    confidence=0.6,
+                    expected_return_index=1.05,
+                    recommended_bet_unit=200,
+                    reason="ref win",
+                ),
+            ],
+            "strategy_summary": PredictionStrategySummary(
+                strategy_name="portfolio_opt_realtime",
+                n_tickets=0,
+                total_recommended_bet=0,
+                budget_per_race=5000,
+                budget_per_day=180000,
+                caution_message="",
+            ),
+        }
+    )
+    md_no_bet = render_investigation_markdown(
+        race_id="202601010101",
+        inspection=_minimal_inspection(),
+        latest=no_bet,
+        params=PortfolioParams(),
+        env={},
+        bundle={"generated_at": "2026-06-02T12:00:00+00:00", "prediction": no_bet.model_dump(mode="json")},
+    )
+    assert "### 参考候補 (分析・画面表示用)" in md_no_bet
+    assert "見送りのため採用券はない" in md_no_bet
 
 
 def test_attach_investigation_artifacts_sets_markdown() -> None:

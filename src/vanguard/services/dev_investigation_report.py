@@ -15,7 +15,18 @@ from vanguard.models.dev_inspection import (
     RaceDevInspectionResponse,
     SourceDivergenceDebug,
 )
-from vanguard.models.prediction import LatestPredictionResponse
+from vanguard.models.prediction import BetType, LatestPredictionResponse, PredictionTicket
+
+_BET_TYPE_LABELS: dict[BetType, str] = {
+    "win": "単勝",
+    "show": "複勝",
+    "wide": "ワイド",
+    "frame_quinella": "枠連",
+    "quinella": "馬連",
+    "exacta": "馬単",
+    "trio": "三連複",
+    "trifecta": "三連単",
+}
 
 
 def _pct(value: float | None) -> str:
@@ -122,6 +133,99 @@ def _source_divergence_section(sd: SourceDivergenceDebug | None) -> str:
             _json_block(sd.realtime_win_probs),
         ]
     )
+
+
+def _format_ticket_selection(ticket: PredictionTicket) -> str:
+    """券種に応じた組み合わせ表示 (画面の formatTicketSelection に準拠)."""
+    n1 = f"{ticket.horse_number}番 {ticket.horse_name}".strip()
+    bt = ticket.bet_type
+    n2 = ticket.horse_number_2
+    n3 = ticket.horse_number_3
+    name2 = (ticket.horse_name_2 or "").strip()
+    name3 = (ticket.horse_name_3 or "").strip()
+
+    if bt in ("trio", "trifecta") and n2 is not None and n3 is not None:
+        sep = " → " if bt == "trifecta" else " - "
+        parts = [n1, f"{n2}番 {name2}".strip(), f"{n3}番 {name3}".strip()]
+        return sep.join(parts)
+
+    if bt in ("wide", "quinella", "frame_quinella") and n2 is not None:
+        a_num, a_name = ticket.horse_number, ticket.horse_name
+        b_label = f"{n2}番 {name2}".strip() if bt != "frame_quinella" else f"{n2}枠 {name2}".strip()
+        if a_num <= n2:
+            return f"{a_num}番 {a_name} - {b_label}"
+        return f"{n2}番 {name2} - {a_num}番 {a_name}".strip()
+
+    if bt == "exacta" and n2 is not None:
+        return f"{n1} → {n2}番 {name2}".strip()
+
+    return n1
+
+
+def _tickets_markdown_table(tickets: list[PredictionTicket]) -> str:
+    if not tickets:
+        return "(なし)\n\n"
+    lines = [
+        "| # | 券種 | 組み合わせ | ERI | 推奨額(円) |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for idx, ticket in enumerate(tickets, start=1):
+        selection = _format_ticket_selection(ticket).replace("|", "\\|")
+        bet_label = _BET_TYPE_LABELS.get(ticket.bet_type, ticket.bet_type)
+        eri = f"{ticket.expected_return_index:.3f}"
+        lines.append(f"| {idx} | {bet_label} | {selection} | {eri} | {ticket.recommended_bet_unit:,} |")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _recommended_tickets_section(latest: LatestPredictionResponse | None) -> str:
+    if latest is None:
+        return "## 推奨馬券\n\n**予測なし**\n\n"
+
+    tickets = list(latest.tickets)
+    reference = list(latest.reference_tickets or [])
+    total_stake = sum(t.recommended_bet_unit for t in tickets)
+    ref_stake = sum(t.recommended_bet_unit for t in reference)
+
+    lines = [
+        "## 推奨馬券",
+        "",
+        f"- **decision**: `{latest.decision}`",
+        f"- **採用券 点数 / 合計**: {len(tickets)} 点 / {total_stake:,} 円",
+        f"- **参考候補 点数 / 合計**: {len(reference)} 点 / {ref_stake:,} 円",
+        "",
+    ]
+
+    if latest.decision == "BET":
+        lines.extend(["### 採用券 (BET)", "", _tickets_markdown_table(tickets)])
+        if reference:
+            lines.extend(
+                [
+                    "### 参考候補 (併記)",
+                    "",
+                    "採用に至らなかった候補がある場合の参考一覧である。",
+                    "",
+                    _tickets_markdown_table(reference),
+                ]
+            )
+    else:
+        lines.extend(
+            [
+                "### 採用券",
+                "",
+                "見送りのため採用券はない。",
+                "",
+                "### 参考候補 (分析・画面表示用)",
+                "",
+                _tickets_markdown_table(reference),
+            ]
+        )
+
+    if latest.entry_marks:
+        marks = ", ".join(f"{hn}={mark}" for hn, mark in sorted(latest.entry_marks.items()))
+        lines.extend(["### 印 (entry_marks)", "", marks, ""])
+
+    return "\n".join(lines)
 
 
 def _bet_rating_section(bd: BetRecommendationDecomposition | None) -> str:
@@ -276,6 +380,8 @@ def render_investigation_markdown(
         _json_block(env),
         "",
         _prediction_summary(latest),
+        "",
+        _recommended_tickets_section(latest),
         "",
         _inference_path_section(inspection.inference_path),
         _gate_table(inspection.gate_waterfall, title="ライブゲート"),
