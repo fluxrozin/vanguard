@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from vanguard.analysis.candidate_v3_tuning import score_candidate_experiment_metrics
 from vanguard.analysis.experimental_preset_candidate import (
     CANDIDATE_STANDARD_V1,
@@ -11,6 +13,7 @@ from vanguard.analysis.experimental_preset_candidate import (
     apply_candidate_standard_v2,
     apply_candidate_standard_v3,
     apply_candidate_tuning,
+    apply_ev_threshold_shift,
     resolve_candidate_max_tickets,
     resolve_candidate_v2_max_tickets,
     sync_candidate_from_budget,
@@ -40,7 +43,8 @@ def test_apply_candidate_standard_v3_kelly_linked_to_budget() -> None:
     out = apply_candidate_standard_v3(PortfolioParams())
     assert out.single_race_max_bet_per_race == 3000
     assert out.single_race_max_tickets_total == 8
-    assert out.single_race_gate_min_ticket_count == 5
+    assert out.single_race_gate_min_ticket_count == 4
+    assert out.single_race_min_total_expected_profit_jpy == 800.0
     assert out.kelly_max_bet_per_ticket == 375
     assert out.kelly_fraction == 0.2
 
@@ -98,6 +102,44 @@ def test_score_prunes_low_utilization() -> None:
         }
     )
     assert ok_util > low_util
+
+
+def test_apply_ev_threshold_shift_offsets_all_bet_types() -> None:
+    base = PortfolioParams()
+    shifted = apply_ev_threshold_shift(base, -0.03)
+    assert shifted.ev_threshold_win == base.ev_threshold_win - 0.03
+    assert shifted.ev_threshold_trifecta == base.ev_threshold_trifecta - 0.03
+
+
+def test_apply_candidate_tuning_min_expected_profit() -> None:
+    tuning = replace(CANDIDATE_V3_TUNING, min_total_expected_profit_jpy=500.0)
+    out = apply_candidate_tuning(PortfolioParams(), tuning, default_budget_jpy=3000)
+    assert out.single_race_min_total_expected_profit_jpy == 500.0
+
+
+def test_score_rebalance_prefers_more_races_and_shallower_dd() -> None:
+    from vanguard.analysis.candidate_v3_tuning import score_candidate_experiment_metrics
+
+    base = {
+        "available": True,
+        "roi": 1.012,
+        "mean_tickets_per_bet_race": 6.0,
+        "mean_budget_utilization": 0.80,
+        "pct_races_in_target_tickets": 0.75,
+    }
+    few_races = score_candidate_experiment_metrics(
+        {**base, "max_drawdown": -0.88, "n_races": 220},
+        total_oof_races=1000,
+        util_target=0.80,
+        rebalance=True,
+    )
+    more_races = score_candidate_experiment_metrics(
+        {**base, "max_drawdown": -0.75, "n_races": 380},
+        total_oof_races=1000,
+        util_target=0.80,
+        rebalance=True,
+    )
+    assert more_races > few_races
 
 
 def test_score_prefers_in_band_tickets() -> None:

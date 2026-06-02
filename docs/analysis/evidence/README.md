@@ -68,13 +68,13 @@ M3（馬連/馬単）の同期記録は、証跡ディレクトリ外の正本�
 
 ## 横断記録（標準プリセット置換候補実験）
 
-- **E-32**: 標準置換候補の OOF 比較（4 戦術 + 候補 v1/v2）— 2026-06-02 進行中（v3 チューニング設計は計画 §7）
+- **E-32**: 標準置換候補の OOF 比較（4 戦術 + 候補 v1/v2/v3）— 2026-06-02 v3 チューニング完了・**`v3_defaults` = トラック B 仮反映**・本番写像は未着手
   - 計画正本: `docs/analysis/evidence/candidate_standard_experiment_plan_20260602.md`
   - 実行: `docs/analysis/evidence/candidate_standard_experiment_runbook_20260602.md`
   - 前提（Phase 0A/0B）: `single_race_ticket_count_sweep_*` · `single_race_multi_ticket_stress_20260602.md`
   - 成果物: `artifacts/monitoring/preset_experiment_comparison_v2_*.json`
-  - v3 チューニング: `docs/analysis/evidence/candidate_v3_tune_20260602.md` · `preset_experiment_comparison_v3_20260602.json`
-  - コード: `src/vanguard/analysis/experimental_preset_candidate.py` · `preset_experiment_pipeline.py`
+  - v3 チューニング: `docs/analysis/evidence/candidate_v3_tune_20260602.md` · `candidate_v3_tune_three_tracks_20260602.json` · `preset_experiment_comparison_v3_20260602.json`
+  - コード: `src/vanguard/analysis/experimental_preset_candidate.py` · `candidate_v3_tuning.py` · `preset_experiment_pipeline.py`
 
 ## 運用ルール
 

@@ -29,7 +29,7 @@ Status: **進行中**（2026-06-02）
 | 実現 | ROI ≥ 現行標準 OOF、Max DD が採用ゲート内（`methodology-and-metrics`）          | v2 は ROI/DD **有望** |
 | 運用 | `experimental_preset_candidate.py` → 本番 `standard` 経路への写像設計が合意済み | 未実施                |
 
-**即本番 `standard` 差し替えは非推奨**（2026-06-02 時点）。v3 チューニング後に再判定する。
+**即本番 `standard` 差し替えは非推奨**（2026-06-02 時点）。v3 はチューニング・4 戦術再 BT 済み（`v3_defaults` = トラック B 仮反映）。本番写像は未着手。
 
 ---
 
@@ -82,9 +82,10 @@ flowchart LR
   - **v1**: 固定予算 3,000・固定 cap 10
   - **v2（正本）**: `slot=400`・`max_tickets=floor(B/400)`・正本予算 3,000
 
-### Phase 2 — v3 チューニングと本番写像（未着手）
+### Phase 2 — v3 チューニングと本番写像（チューニング完了・写像未着手）
 
-- チューニング対象・Optuna スキーマ: **本書 §7**
+- チューニング・3 トラック格子・`v3_defaults` 仮反映(B): [`candidate_v3_tune_20260602.md`](./candidate_v3_tune_20260602.md)
+- 4 戦術 + v3 @3k: `preset_experiment_comparison_v3_20260602.json`（購入 250・ROI 1.037・DD -0.72）
 - 標準経路への組み込み案（`TacticProfile` なし・`build_single_race_option_presets` 拡張等）
 - UI・`preset_backtest_milp.json` への反映は **Go 後**
 
@@ -304,10 +305,12 @@ objective_or_hit, ticket_count, concentration, profit_sum
 
 証跡: [`candidate_v3_tune_20260602.md`](./candidate_v3_tune_20260602.md)
 
-- **Optuna trial 15** → `CandidateTuningParams.v3_defaults()`（slot=300, gate=5, or_hit=480, kelly_fraction=0.18）
-- **4 戦術比較 @3k**: 平均 **6.04 点**、6〜10 点率 **78.7%**、ROI **1.012**、DD **-0.71**
-- **消化 0.85 寄せ後**: 平均消化 **~0.83**（`scale_single_race_selected_stakes_to_util_target`）— 証跡 [`candidate_v3_tune_20260602.md`](./candidate_v3_tune_20260602.md) §8
-- **未達/注意**: 購入レース数は v2 より少ない（ゲート・EV の影響）
+- **2 段階 Optuna**（util 0.85 スコア）→ 中間正本 or_hit=360 等（§9）
+- **3 トラック格子**（or_hit / gate4+利益 / EV shift）→ 購入最大化は **B: gate4 + profit≥800 + or480**
+- **`v3_defaults` 仮反映（B）** — 合議前
+- **4 戦術比較 @3k（B 反映後）**: 平均 **5.44 点**、消化 **0.82**、ROI **1.037**、DD **-0.72**、購入 **250**
+- **注意**: Max DD は比率定義で -1 未満もありうる（equity マイナス）。採用ゲート (-0.20/-0.30) とは別スケール
+- **未着手**: 本番 `standard` 写像
 
 ---
 

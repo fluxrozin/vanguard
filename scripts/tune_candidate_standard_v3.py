@@ -12,10 +12,17 @@ from typing import Any
 import structlog
 
 from vanguard.analysis.candidate_v3_tuning import (
+    count_oof_races,
+    grid_search_ev_offset_track,
+    grid_search_gate4_strict_track,
+    grid_search_or_hit_track,
     grid_search_tuning_specs,
     grid_search_tuning_specs_quick,
+    grid_search_tuning_specs_rebalance,
+    pick_best_tuning_result,
     run_candidate_tuning_metrics,
     run_optuna_two_stage,
+    run_three_track_grid,
     score_candidate_experiment_metrics,
     tuning_from_optuna_trial,
 )
@@ -48,7 +55,17 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--output-path", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument(
         "--mode",
-        choices=("grid", "optuna", "optuna-2stage", "baseline"),
+        choices=(
+            "grid",
+            "grid-rebalance",
+            "grid-tracks",
+            "grid-or-hit",
+            "grid-gate4",
+            "grid-ev",
+            "optuna",
+            "optuna-2stage",
+            "baseline",
+        ),
         default="grid",
     )
     parser.add_argument("--quick-grid", action="store_true", help="狭い格子 (スモーク)")
@@ -80,6 +97,8 @@ def _run_one(
     supplements: dict[str, Path] | None,
     max_races: int,
     normalize_budget: int | None,
+    total_oof_races: int = 0,
+    rebalance_score: bool = False,
 ) -> dict[str, object]:
     metrics = run_candidate_tuning_metrics(
         tuning=tuning,
@@ -89,7 +108,12 @@ def _run_one(
         max_races_per_window=max_races,
         normalize_budget_jpy=normalize_budget,
     )
-    score = score_candidate_experiment_metrics(metrics)
+    score = score_candidate_experiment_metrics(
+        metrics,
+        util_target=tuning.budget_util_target,
+        total_oof_races=total_oof_races,
+        rebalance=rebalance_score,
+    )
     return {
         "name": name,
         "score": score,
@@ -98,14 +122,36 @@ def _run_one(
     }
 
 
+def _track_specs(mode: str) -> list[tuple[str, CandidateTuningParams]]:
+    if mode == "grid-or-hit":
+        return grid_search_or_hit_track()
+    if mode == "grid-gate4":
+        return grid_search_gate4_strict_track()
+    if mode == "grid-ev":
+        return grid_search_ev_offset_track()
+    msg = f"unsupported track mode: {mode}"
+    raise ValueError(msg)
+
+
 def _run_grid(
     args: argparse.Namespace,
     windows: dict[str, Path],
     supplements: dict[str, Path] | None,
+    *,
+    rebalance: bool = False,
+    track_mode: str | None = None,
 ) -> list[dict[str, object]]:
-    specs = grid_search_tuning_specs_quick() if args.quick_grid else grid_search_tuning_specs()
+    if track_mode is not None:
+        specs = _track_specs(track_mode)
+    elif rebalance:
+        specs = grid_search_tuning_specs_rebalance()
+    elif args.quick_grid:
+        specs = grid_search_tuning_specs_quick()
+    else:
+        specs = grid_search_tuning_specs()
     base_params = load_params_from_toml(args.params_toml)
     norm = int(args.normalize_budget_jpy) if int(args.normalize_budget_jpy) > 0 else None
+    oof_races = count_oof_races(windows, max_races_per_window=int(args.max_races_per_window))
     results: list[dict[str, object]] = []
     for idx, (name, tuning) in enumerate(specs):
         logger.info("grid 試行", index=idx + 1, total=len(specs), name=name)
@@ -118,6 +164,8 @@ def _run_grid(
                 supplements=supplements,
                 max_races=int(args.max_races_per_window),
                 normalize_budget=norm,
+                total_oof_races=oof_races,
+                rebalance_score=rebalance,
             )
         )
     results.sort(key=lambda row: float(row["score"]), reverse=True)
@@ -221,6 +269,30 @@ def main() -> None:
 
     if args.mode == "grid":
         results = _run_grid(args, resolved, supplements)
+    elif args.mode == "grid-rebalance":
+        results = _run_grid(args, resolved, supplements, rebalance=True)
+    elif args.mode in ("grid-or-hit", "grid-gate4", "grid-ev"):
+        results = _run_grid(args, resolved, supplements, rebalance=True, track_mode=args.mode)
+    elif args.mode == "grid-tracks":
+        base_params = load_params_from_toml(args.params_toml)
+        norm = int(args.normalize_budget_jpy) if int(args.normalize_budget_jpy) > 0 else None
+        oof_races = count_oof_races(resolved, max_races_per_window=int(args.max_races_per_window))
+
+        def _run_one_tracks(name: str, tuning: CandidateTuningParams) -> dict[str, object]:
+            return _run_one(
+                name=name,
+                tuning=tuning,
+                base_params=base_params,
+                windows=resolved,
+                supplements=supplements,
+                max_races=int(args.max_races_per_window),
+                normalize_budget=norm,
+                total_oof_races=oof_races,
+                rebalance_score=True,
+            )
+
+        tracks_payload = run_three_track_grid(run_one_fn=_run_one_tracks)
+        results = [{"mode": "grid-tracks", "tracks": tracks_payload}]
     elif args.mode == "optuna":
         results = _run_optuna(args, resolved, supplements)
     elif args.mode == "optuna-2stage":
@@ -253,8 +325,32 @@ def main() -> None:
         "score_util_min": 0.72,
         "results": results,
     }
-    if results and args.mode in ("grid", "baseline", "optuna", "optuna-2stage"):
-        payload["best"] = results[0]
+    if args.mode == "grid-tracks" and results:
+        payload["oof_race_count"] = count_oof_races(
+            resolved,
+            max_races_per_window=int(args.max_races_per_window),
+        )
+        tracks = results[0].get("tracks", {})
+        if isinstance(tracks, dict):
+            payload["tracks"] = tracks
+            for key in ("or_hit", "gate4_strict", "ev_offset"):
+                block = tracks.get(key)
+                if isinstance(block, dict) and block.get("best"):
+                    payload[f"best_{key}"] = block["best"]
+    elif results and args.mode in (
+        "grid",
+        "grid-rebalance",
+        "grid-or-hit",
+        "grid-gate4",
+        "grid-ev",
+        "baseline",
+        "optuna",
+        "optuna-2stage",
+    ):
+        best = pick_best_tuning_result(results) if args.mode.startswith("grid-") else results[0]
+        payload["best"] = best if best is not None else results[0]
+    if args.mode in ("grid-rebalance", "grid-tracks", "grid-or-hit", "grid-gate4", "grid-ev", "optuna-2stage"):
+        payload["score_rebalance"] = True
 
     args.output_path.parent.mkdir(parents=True, exist_ok=True)
     args.output_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -118,8 +118,17 @@ uv run task analysis:build-preset-backtest-milp
 uv run task analysis:tune-candidate-v3-baseline
 uv run task analysis:tune-candidate-v3-grid-quick
 uv run task analysis:tune-candidate-v3-optuna
+uv run task analysis:tune-candidate-v3-optuna-2stage
+uv run task analysis:tune-candidate-v3-grid-rebalance
+uv run task analysis:tune-candidate-v3-grid-tracks
 uv run task analysis:build-preset-experiment-comparison-v3
 ```
+
+| タスク           | 出力 JSON                                                             |
+| ---------------- | --------------------------------------------------------------------- |
+| `grid-tracks`    | `artifacts/monitoring/candidate_v3_tune_three_tracks_20260602.json`   |
+| `grid-rebalance` | `artifacts/monitoring/candidate_v3_tune_grid_rebalance_20260602.json` |
+| `comparison-v3`  | `artifacts/monitoring/preset_experiment_comparison_v3_20260602.json`  |
 
 スモーク: 各コマンドに `--max-races-per-window 400` を付与する。
 

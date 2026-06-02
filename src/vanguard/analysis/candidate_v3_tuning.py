@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import asdict, fields, replace
 from typing import Any, Literal
 
@@ -25,6 +26,32 @@ BASELINE_V2_ROI_FLOOR = 0.82
 BASELINE_V2_DD_FLOOR = -2.8
 UTIL_TARGET = 0.85
 UTIL_MIN_FOR_SCORE = 0.72
+# rebalance 用: 購入率・ROI 維持・DD 浅化を構造 KPI と並べる
+ROI_SOFT_FLOOR = 1.0
+DD_SOFT_CAP = -0.80
+PURCHASE_RATE_SOFT_TARGET = 0.28
+
+
+def count_oof_races(
+    window_to_path: dict[Any, Any],
+    *,
+    max_races_per_window: int = 0,
+) -> int:
+    """OOF 予測 CSV のユニーク race_id 数 (2 窓合算)."""
+    from pathlib import Path
+
+    from vanguard.analysis.performance_dashboard_preset_backtest_milp import _load_oof_predictions
+
+    total = 0
+    for raw_path in window_to_path.values():
+        df = _load_oof_predictions(Path(raw_path))
+        if df.empty or "race_id" not in df.columns:
+            continue
+        n_unique = int(df["race_id"].nunique())
+        if max_races_per_window > 0:
+            n_unique = min(n_unique, int(max_races_per_window))
+        total += n_unique
+    return total
 
 
 def score_candidate_experiment_metrics(
@@ -34,21 +61,49 @@ def score_candidate_experiment_metrics(
     dd_floor: float = BASELINE_V2_DD_FLOOR,
     util_target: float = UTIL_TARGET,
     util_min: float = UTIL_MIN_FOR_SCORE,
+    total_oof_races: int = 0,
+    rebalance: bool = False,
 ) -> float:
     """Optuna/grid 最大化用。構造 KPI と ROI/DD・消化下限を併用する (util 寄せ ON 前提)."""
     if not metrics.get("available"):
         return -1e9
     roi = float(metrics.get("roi") or 0.0)
     dd = float(metrics.get("max_drawdown") or -1e9)
-    if roi < roi_floor or dd < dd_floor:
+    if rebalance:
+        if roi < ROI_SOFT_FLOOR or dd < dd_floor:
+            return -1e9 + roi * 80.0 + dd * 10.0
+    elif roi < roi_floor or dd < dd_floor:
         return -1e9 + roi * 50.0 + dd * 5.0
 
     mean_t = float(metrics.get("mean_tickets_per_bet_race") or 0.0)
     util = float(metrics.get("mean_budget_utilization") or 0.0)
     pct_target = float(metrics.get("pct_races_in_target_tickets") or 0.0)
+    n_races = int(metrics.get("n_races") or 0)
 
     if util < util_min:
         return -1e9 + util * 200.0 + roi * 20.0
+
+    if rebalance:
+        if mean_t < 5.0:
+            ticket_term = mean_t - 5.0
+        elif mean_t < float(CANDIDATE_TARGET_TICKETS_MIN):
+            ticket_term = (mean_t - 5.0) * 0.4
+        elif mean_t > CANDIDATE_TARGET_TICKETS_MAX:
+            ticket_term = float(CANDIDATE_TARGET_TICKETS_MAX) - mean_t
+        else:
+            ticket_term = 1.0
+        if total_oof_races > 0:
+            purchase_rate = float(n_races) / float(total_oof_races)
+            race_term = min(purchase_rate / PURCHASE_RATE_SOFT_TARGET, 1.2) * 50.0
+        else:
+            race_term = min(float(n_races) / 350.0, 1.0) * 40.0
+        dd_term = dd * 15.0
+        if dd < DD_SOFT_CAP:
+            dd_term += (dd - DD_SOFT_CAP) * 90.0
+        roi_term = (roi - 1.01) * 280.0
+        util_penalty = -abs(util - util_target) * 42.0
+        util_bonus = 8.0 if util >= util_target - 0.05 else 0.0
+        return ticket_term * 14.0 + util_penalty + util_bonus + pct_target * 55.0 + roi_term + dd_term + race_term
 
     if mean_t < CANDIDATE_TARGET_TICKETS_MIN:
         ticket_term = mean_t - float(CANDIDATE_TARGET_TICKETS_MIN)
@@ -117,6 +172,160 @@ def grid_search_tuning_specs() -> list[tuple[str, CandidateTuningParams]]:
     return specs
 
 
+def grid_search_tuning_specs_rebalance() -> list[tuple[str, CandidateTuningParams]]:
+    """購入レース増・DD 浅化・ROI 維持向けの格子 (v3 正本周辺)."""
+    base = CandidateTuningParams.v3_defaults()
+    specs: list[tuple[str, CandidateTuningParams]] = []
+    for gate in (3, 4):
+        for util_tgt in (0.78, 0.80, 0.82, 0.85):
+            for slot in (320, 340, 360):
+                for min_horses in (2, 3):
+                    name = f"g{gate}_u{int(util_tgt * 100)}_s{slot}_h{min_horses}"
+                    specs.append(
+                        (
+                            name,
+                            replace(
+                                base,
+                                ticket_slot_jpy=slot,
+                                min_tickets_gate=gate,
+                                min_distinct_horses=min_horses,
+                                budget_util_target=util_tgt,
+                                scale_stakes_to_util_target=True,
+                            ),
+                        )
+                    )
+    return specs
+
+
+def grid_search_or_hit_track() -> list[tuple[str, CandidateTuningParams]]:
+    """gate=5 固定・or_hit 主軸 (期待値寄り選抜・DD 浅化)."""
+    base = CandidateTuningParams.v3_defaults()
+    specs: list[tuple[str, CandidateTuningParams]] = []
+    for or_hit in (220.0, 240.0, 260.0, 280.0, 300.0, 320.0, 340.0, 360.0):
+        for util_tgt in (0.78, 0.80, 0.82, 0.85):
+            name = f"or{int(or_hit)}_u{int(util_tgt * 100)}"
+            specs.append(
+                (
+                    name,
+                    replace(
+                        base,
+                        min_tickets_gate=5,
+                        objective_or_hit_weight=or_hit,
+                        budget_util_target=util_tgt,
+                    ),
+                )
+            )
+    return specs
+
+
+def grid_search_gate4_strict_track() -> list[tuple[str, CandidateTuningParams]]:
+    """gate=4 + 期待利益フロア + or_hit 高め (購入増・ROI 維持)."""
+    base = replace(
+        CandidateTuningParams.v3_defaults(),
+        min_tickets_gate=4,
+        objective_or_hit_weight=440.0,
+    )
+    specs: list[tuple[str, CandidateTuningParams]] = []
+    for min_profit in (0.0, 200.0, 400.0, 800.0, 1200.0, 2000.0):
+        for or_hit in (360.0, 420.0, 480.0, 540.0):
+            for util_tgt in (0.78, 0.82):
+                name = f"p{int(min_profit)}_or{int(or_hit)}_u{int(util_tgt * 100)}"
+                specs.append(
+                    (
+                        name,
+                        replace(
+                            base,
+                            min_total_expected_profit_jpy=min_profit,
+                            objective_or_hit_weight=or_hit,
+                            budget_util_target=util_tgt,
+                        ),
+                    )
+                )
+    return specs
+
+
+def grid_search_ev_offset_track() -> list[tuple[str, CandidateTuningParams]]:
+    """gate=5・v3 正本周辺・週次 EV 一括オフセット緩和."""
+    base = CandidateTuningParams.v3_defaults()
+    specs: list[tuple[str, CandidateTuningParams]] = []
+    for ev_shift in (0.0, -0.01, -0.02, -0.03, -0.04, -0.05, -0.06):
+        for util_tgt in (0.78, 0.82, 0.85):
+            name = f"ev{ev_shift:+.2f}_u{int(util_tgt * 100)}".replace("+", "p").replace("-", "m")
+            specs.append(
+                (
+                    name,
+                    replace(
+                        base,
+                        ev_threshold_shift=ev_shift,
+                        budget_util_target=util_tgt,
+                    ),
+                )
+            )
+    return specs
+
+
+def pick_best_tuning_result(
+    results: list[dict[str, object]],
+    *,
+    roi_floor: float = ROI_SOFT_FLOOR,
+) -> dict[str, object] | None:
+    """ROI 下限を満たす試行のうち rebalance スコア最大を返す."""
+    ok = [
+        row
+        for row in results
+        if isinstance(row.get("metrics"), dict)
+        and row["metrics"].get("available")
+        and float(row["metrics"].get("roi") or 0.0) >= roi_floor
+    ]
+    if not ok:
+        return None
+    return max(ok, key=lambda row: float(row["score"]))
+
+
+def run_three_track_grid(
+    *,
+    run_one_fn: Callable[[str, CandidateTuningParams], dict[str, object]],
+) -> dict[str, object]:
+    """3 トラック格子を順に実行し、トラック別 best を返す."""
+    tracks: dict[str, object] = {}
+    for track_key, spec_fn in (
+        ("or_hit", grid_search_or_hit_track),
+        ("gate4_strict", grid_search_gate4_strict_track),
+        ("ev_offset", grid_search_ev_offset_track),
+    ):
+        specs = spec_fn()
+        rows: list[dict[str, object]] = []
+        for name, tuning in specs:
+            rows.append(run_one_fn(name, tuning))
+        rows.sort(key=lambda row: float(row["score"]), reverse=True)
+        best = pick_best_tuning_result(rows)
+        roi_ok = [
+            row
+            for row in rows
+            if isinstance(row.get("metrics"), dict)
+            and row["metrics"].get("available")
+            and float(row["metrics"].get("roi") or 0.0) >= ROI_SOFT_FLOOR
+        ]
+        best_n_races: dict[str, object] | None = None
+        if roi_ok:
+            best_n_races = max(
+                roi_ok,
+                key=lambda row: (
+                    int(row["metrics"]["n_races"]),
+                    float(row["metrics"]["max_drawdown"]),
+                    float(row["metrics"]["roi"]),
+                ),
+            )
+        tracks[track_key] = {
+            "n_specs": len(specs),
+            "best": best,
+            "best_by_n_races": best_n_races,
+            "best_roi_ok": best is not None,
+            "results": rows,
+        }
+    return tracks
+
+
 def grid_search_tuning_specs_quick() -> list[tuple[str, CandidateTuningParams]]:
     """スモーク用の狭い格子."""
     base = CandidateTuningParams.v3_defaults()
@@ -153,6 +362,8 @@ def tuning_from_optuna_trial(
         share_h = trial.suggest_float("max_share_per_horse", 0.36, 0.46, step=0.02)
         kelly_target = trial.suggest_int("target_tickets_for_kelly", 7, 9)
         kelly_frac = trial.suggest_float("kelly_fraction", 0.14, 0.24, step=0.02)
+        util_tgt = trial.suggest_float("budget_util_target", 0.76, 0.85, step=0.02)
+        min_horses = trial.suggest_int("min_distinct_horses", 2, 3)
     else:
         slot_lo = max(260, ref.ticket_slot_jpy - 30)
         slot_hi = min(340, ref.ticket_slot_jpy + 30)
@@ -162,8 +373,8 @@ def tuning_from_optuna_trial(
             max(3, ref.min_tickets_gate - 1),
             min(5, ref.min_tickets_gate + 1),
         )
-        or_lo = max(400.0, ref.objective_or_hit_weight - 80.0)
-        or_hi = min(540.0, ref.objective_or_hit_weight + 80.0)
+        or_lo = max(280.0, ref.objective_or_hit_weight - 80.0)
+        or_hi = min(520.0, ref.objective_or_hit_weight + 80.0)
         or_hit = trial.suggest_float("objective_or_hit_weight", or_lo, or_hi, step=20.0)
         ticket_w = trial.suggest_float(
             "objective_ticket_count_weight",
@@ -200,6 +411,14 @@ def tuning_from_optuna_trial(
             min(0.24, (ref.kelly_fraction or 0.18) + 0.04),
             step=0.02,
         )
+        util_lo = max(0.74, ref.budget_util_target - 0.06)
+        util_hi = min(0.86, ref.budget_util_target + 0.04)
+        util_tgt = trial.suggest_float("budget_util_target", util_lo, util_hi, step=0.02)
+        min_horses = trial.suggest_int(
+            "min_distinct_horses",
+            max(2, ref.min_distinct_horses - 1),
+            min(3, ref.min_distinct_horses),
+        )
 
     return replace(
         base,
@@ -213,8 +432,9 @@ def tuning_from_optuna_trial(
         target_tickets_for_kelly=kelly_target,
         kelly_max_mode="budget_div_target",
         kelly_fraction=kelly_frac,
-        budget_util_target=base.budget_util_target,
-        scale_stakes_to_util_target=base.scale_stakes_to_util_target,
+        min_distinct_horses=min_horses,
+        budget_util_target=util_tgt,
+        scale_stakes_to_util_target=True,
     )
 
 
@@ -241,6 +461,7 @@ def run_optuna_two_stage(
     import optuna
 
     norm = normalize_budget_jpy
+    oof_races = count_oof_races(window_to_path, max_races_per_window=max_races_per_window)
     wide_rows: list[dict[str, object]] = []
 
     def objective_wide(trial: optuna.Trial) -> float:
@@ -253,7 +474,12 @@ def run_optuna_two_stage(
             max_races_per_window=max_races_per_window,
             normalize_budget_jpy=norm,
         )
-        score = score_candidate_experiment_metrics(metrics)
+        score = score_candidate_experiment_metrics(
+            metrics,
+            util_target=tuning.budget_util_target,
+            total_oof_races=oof_races,
+            rebalance=True,
+        )
         trial.set_user_attr("metrics", dict(metrics))
         trial.set_user_attr("tuning", asdict(tuning))
         wide_rows.append({"trial": trial.number, "score": score, "phase": "wide", "metrics": dict(metrics)})
@@ -283,7 +509,12 @@ def run_optuna_two_stage(
             max_races_per_window=max_races_per_window,
             normalize_budget_jpy=norm,
         )
-        score = score_candidate_experiment_metrics(metrics)
+        score = score_candidate_experiment_metrics(
+            metrics,
+            util_target=tuning.budget_util_target,
+            total_oof_races=oof_races,
+            rebalance=True,
+        )
         trial.set_user_attr("metrics", dict(metrics))
         trial.set_user_attr("tuning", asdict(tuning))
         narrow_rows.append({"trial": trial.number, "score": score, "phase": "narrow", "metrics": dict(metrics)})
@@ -320,5 +551,7 @@ def run_optuna_two_stage(
         "best_tuning": final.user_attrs.get("tuning"),
         "best_metrics": final.user_attrs.get("metrics"),
         "anchor_after_wide": asdict(anchor),
+        "oof_race_count": oof_races,
+        "score_rebalance": True,
         "trials": wide_rows + narrow_rows,
     }

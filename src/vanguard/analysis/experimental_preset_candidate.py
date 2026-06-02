@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 from vanguard.analysis.portfolio_simulator import PortfolioParams
@@ -56,6 +56,8 @@ class CandidateTuningParams:
     target_tickets_for_kelly: int = 8
     budget_util_target: float = 0.0
     scale_stakes_to_util_target: bool = False
+    ev_threshold_shift: float = 0.0
+    min_total_expected_profit_jpy: float = 0.0
 
     @staticmethod
     def v2_defaults() -> CandidateTuningParams:
@@ -63,20 +65,49 @@ class CandidateTuningParams:
 
     @staticmethod
     def v3_defaults() -> CandidateTuningParams:
-        """v3 初期値。2段階 Optuna 広探索 trial 29 (2026-06-02, util 0.85 寄せ) を正本とする."""
+        """v3 初期値(仮): 3 トラック B — gate4 + 期待利益 800 + or_hit 480, util 0.82."""
         return CandidateTuningParams(
             ticket_slot_jpy=340,
-            min_tickets_gate=5,
+            min_tickets_gate=4,
             max_share_per_bet_type=0.38,
             max_share_per_horse=0.42,
-            objective_or_hit_weight=360.0,
+            min_total_expected_profit_jpy=800.0,
+            objective_or_hit_weight=480.0,
             objective_ticket_count_weight=0.42,
             objective_concentration_penalty_weight=0.24,
             kelly_max_mode="budget_div_target",
             target_tickets_for_kelly=8,
             kelly_fraction=0.2,
-            budget_util_target=CANDIDATE_BUDGET_UTIL_TARGET,
+            budget_util_target=0.82,
             scale_stakes_to_util_target=True,
+        )
+
+    @staticmethod
+    def v3_or_hit_track_best() -> CandidateTuningParams:
+        """3 トラック格子 or_hit 軸の最良 (ROI≥1): gate=5, or_hit=260, util=0.82."""
+        return replace(
+            CandidateTuningParams.v3_defaults(),
+            min_tickets_gate=5,
+            min_total_expected_profit_jpy=0.0,
+            objective_or_hit_weight=260.0,
+            budget_util_target=0.82,
+        )
+
+    @staticmethod
+    def v3_gate4_strict_track_best() -> CandidateTuningParams:
+        """3 トラック格子 gate4+利益フロアの購入最大化 (ROI≥1): v3_defaults と同一."""
+        return CandidateTuningParams.v3_defaults()
+
+    @staticmethod
+    def v3_ev_offset_track_best() -> CandidateTuningParams:
+        """3 トラック格子 EV 緩和: shift=-0.03, util=0.82 (gate5 比較用)."""
+        return replace(
+            CandidateTuningParams.v3_defaults(),
+            min_tickets_gate=5,
+            min_total_expected_profit_jpy=0.0,
+            objective_or_hit_weight=320.0,
+            ev_threshold_shift=-0.03,
+            budget_util_target=0.82,
         )
 
 
@@ -193,7 +224,7 @@ def _candidate_tuning_update(
         "single_race_max_tickets_per_bet_type": per_type,
         "single_race_max_share_per_bet_type": tuning.max_share_per_bet_type,
         "single_race_max_share_per_horse": tuning.max_share_per_horse,
-        "single_race_min_total_expected_profit_jpy": 0,
+        "single_race_min_total_expected_profit_jpy": tuning.min_total_expected_profit_jpy,
         "single_race_gate_min_ticket_count": tuning.min_tickets_gate,
         "single_race_gate_max_concentration_share": tuning.gate_max_concentration_share,
         "single_race_min_distinct_horses": tuning.min_distinct_horses,
@@ -214,6 +245,24 @@ def _candidate_tuning_update(
     }
 
 
+def apply_ev_threshold_shift(params: PortfolioParams, shift: float) -> PortfolioParams:
+    """全券種の EV 閾値オフセットを一括加算する (負値で緩和)."""
+    if abs(shift) < 1e-12:
+        return params
+    return params.model_copy(
+        update={
+            "ev_threshold_win": params.ev_threshold_win + shift,
+            "ev_threshold_show": params.ev_threshold_show + shift,
+            "ev_threshold_wide": params.ev_threshold_wide + shift,
+            "ev_threshold_frame_quinella": params.ev_threshold_frame_quinella + shift,
+            "ev_threshold_quinella": params.ev_threshold_quinella + shift,
+            "ev_threshold_exacta": params.ev_threshold_exacta + shift,
+            "ev_threshold_trio": params.ev_threshold_trio + shift,
+            "ev_threshold_trifecta": params.ev_threshold_trifecta + shift,
+        }
+    )
+
+
 def apply_candidate_tuning(
     params: PortfolioParams,
     tuning: CandidateTuningParams,
@@ -228,7 +277,8 @@ def apply_candidate_tuning(
         update["kelly_fraction"] = tuning.kelly_fraction
     if tuning.kelly_bankroll is not None:
         update["kelly_bankroll"] = tuning.kelly_bankroll
-    return params.model_copy(update=update)
+    merged = params.model_copy(update=update)
+    return apply_ev_threshold_shift(merged, tuning.ev_threshold_shift)
 
 
 def sync_candidate_from_budget(
