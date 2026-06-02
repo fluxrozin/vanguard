@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import csv
 import os
-from datetime import UTC, date, datetime
+from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
 
@@ -767,14 +767,19 @@ def build_race_inspection(
     bet_decomp = compute_bet_rating_decomposition(latest) if latest else None
     source_div = compute_source_divergence(race_id, params=params) if include_source_divergence else None
 
-    bundle = build_investigation_bundle(
-        race_id=race_id,
-        latest=latest,
-        data_quality=data_quality,
-        model_health=model_health,
-    )
+    latest_enriched = latest
+    if latest is not None and latest.dev_debug is None:
+        from vanguard.services.dev_debug_service import attach_prediction_dev_debug
 
-    return RaceDevInspectionResponse(
+        latest_enriched = attach_prediction_dev_debug(latest)
+
+    env: dict[str, object] = {
+        "VANGUARD_UI_PREDICTION_MODE": os.getenv("VANGUARD_UI_PREDICTION_MODE"),
+        "VANGUARD_DEV_UI_ENABLED": settings_api.dev_ui_enabled,
+        "VANGUARD_MODELS_DIR": os.getenv("VANGUARD_MODELS_DIR"),
+    }
+
+    inspection = RaceDevInspectionResponse(
         race_id=race_id,
         data_quality=data_quality,
         model_health=model_health,
@@ -783,30 +788,16 @@ def build_race_inspection(
         inference_path=inference_path,
         bet_rating_decomposition=bet_decomp,
         source_divergence=source_div,
-        investigation_bundle=bundle,
     )
 
+    from vanguard.services.dev_investigation_report import attach_investigation_artifacts
 
-def build_investigation_bundle(
-    *,
-    race_id: str,
-    latest: LatestPredictionResponse | None,
-    data_quality: PredictionDataQualityDebug,
-    model_health: PredictionModelHealthDebug,
-) -> dict[str, object]:
-    """調査用 JSON バンドル."""
-    return {
-        "generated_at": datetime.now(tz=UTC).isoformat(),
-        "race_id": race_id,
-        "data_quality": data_quality.model_dump(),
-        "model_health": model_health.model_dump(),
-        "prediction": latest.model_dump() if latest else None,
-        "env": {
-            "VANGUARD_UI_PREDICTION_MODE": os.getenv("VANGUARD_UI_PREDICTION_MODE"),
-            "VANGUARD_DEV_UI_ENABLED": settings_api.dev_ui_enabled,
-            "VANGUARD_MODELS_DIR": os.getenv("VANGUARD_MODELS_DIR"),
-        },
-    }
+    return attach_investigation_artifacts(
+        inspection=inspection,
+        latest=latest_enriched,
+        params=params,
+        env=env,
+    )
 
 
 def run_dev_dry_run_prediction(

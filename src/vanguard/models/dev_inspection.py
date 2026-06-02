@@ -101,6 +101,10 @@ class RaceDevInspectionResponse(BaseModel):
     bet_rating_decomposition: BetRecommendationDecomposition | None = None
     source_divergence: SourceDivergenceDebug | None = None
     investigation_bundle: dict[str, object] = Field(default_factory=dict)
+    investigation_markdown: str = Field(
+        default="",
+        description="Cursor 向けデバッグ Markdown (予測+監査の単一ファイル)",
+    )
 
 
 class DevRaceSummaryItem(BaseModel):

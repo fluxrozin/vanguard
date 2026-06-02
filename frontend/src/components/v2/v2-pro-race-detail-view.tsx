@@ -12,6 +12,7 @@ import {
 } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 
+import { DevDebugReportDownloadButton } from "@/components/v2/dev-debug-report-download";
 import { DevInternalMetricsPanel } from "@/components/v2/dev-internal-metrics-panel";
 import { DevRaceInspectionSection } from "@/components/v2/dev-race-inspection-section";
 import { ProRaceTacticField } from "@/components/v2/pro-race-tactic-field";
@@ -273,6 +274,13 @@ function V2ProRaceDetailViewContent({
 
           {showInternalMetrics ? (
             <div className="space-y-4 px-4 md:px-0">
+              <div className="bg-muted/30 flex flex-wrap items-center justify-between gap-3 rounded-md border px-3 py-2">
+                <p className="text-muted-foreground text-xs">
+                  予測結果と Dev 監査を1つの Markdown
+                  に集約してダウンロードする（Cursor 原因究明用）
+                </p>
+                <DevDebugReportDownloadButton raceId={raceId} />
+              </div>
               <DevRaceInspectionSection
                 raceId={raceId}
                 prediction={dryRunPreview ?? prediction}

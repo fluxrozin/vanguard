@@ -11,6 +11,7 @@ import {
   DevModelHealthPanel,
   DevSourceDivergencePanel,
 } from "@/components/v2/dev-inspection-subpanels";
+import { DevDebugReportDownloadButton } from "@/components/v2/dev-debug-report-download";
 import { DevSnapshotDiffPanel } from "@/components/v2/dev-snapshot-diff-panel";
 import { Button } from "@/components/ui/button";
 import {
@@ -112,7 +113,7 @@ export function DevRaceInspectionSection({
             データ品質・ゲート・推論経路・ソース乖離 (read-only / dry-run)
           </CardDescription>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-start gap-2">
           <Button
             type="button"
             size="sm"
@@ -122,6 +123,11 @@ export function DevRaceInspectionSection({
           >
             {loading ? "更新中…" : "監査を再取得"}
           </Button>
+          <DevDebugReportDownloadButton
+            raceId={raceId}
+            inspection={inspection}
+            disabled={loading}
+          />
           {inspection?.investigation_bundle ? (
             <Button
               type="button"
@@ -133,7 +139,7 @@ export function DevRaceInspectionSection({
                 )
               }
             >
-              調査バンドルをコピー
+              調査 JSON をコピー
             </Button>
           ) : null}
         </div>

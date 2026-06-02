@@ -76,6 +76,8 @@ export interface RaceDevInspectionResponse {
   bet_rating_decomposition?: BetRecommendationDecomposition | null;
   source_divergence?: SourceDivergenceDebug | null;
   investigation_bundle?: Record<string, unknown>;
+  /** Cursor 向けデバッグ Markdown (予測+監査の単一ファイル) */
+  investigation_markdown?: string;
 }
 
 export interface DevRaceSummaryItem {

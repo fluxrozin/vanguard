@@ -58,4 +58,6 @@ def test_dev_inspection_with_header(dev_client: TestClient, mocker: MockerFixtur
         headers={DEV_DEBUG_HEADER: "1"},
     )
     assert res.status_code == 200
-    assert res.json()["race_id"] == "202601010101"
+    body = res.json()
+    assert body["race_id"] == "202601010101"
+    assert "investigation_markdown" in body
