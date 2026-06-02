@@ -62,6 +62,19 @@
 
 **補助 CLI**: `uv run task analysis:dump-layer1-feature-inventory` · `analysis:build-decision-dataset-schema` · `analysis:train-decision-stub` / `analysis:train-decision-lgbm` · `analysis:score-decision-predictions`（詳細は spec · evidence 参照）。
 
+#### Layer1 純粋レーン移行計画（I1 · R-repo_head-001/002）
+
+本番 c02 鎖（`include_odds=true`・`artifacts/models/stage1_feature_columns.json` に市場列あり）は [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md) §2 **別枠**として当面維持する。主軸 I1（`layer1_pure`）への段階移行は **P0 鎖切替前に合議で evidence 固定**する。
+
+| 段階 | 内容                                                                                               | 完了条件                                                                    | 状態       |
+| ---- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------- |
+| L1-0 | 新規 WF TOML テンプレートに `layer1_pure=true` を必須化（省略 + `include_odds=true` footgun 防止） | doc / テンプレート grep · `ModelConfig` ロード時 warn 確認                  | **着手可** |
+| L1-1 | `layer1_pure=true` 鎖で Walk-Forward 完走 → 採用ゲート（I2）PASS                                   | evidence 1 枚 · banned JSON と feature columns 突合                         | 未着手     |
+| L1-2 | `artifacts/models` を L1-1 Run の `stage1_*` で差替 → P0-A 1 週 shadow 比較                        | `prediction_source_divergence` 監査 · Meta CSV 再生成                       | 未着手     |
+| L1-3 | 合議可決後、P0 本番鎖を c02 別枠から L1 鎖へ切替                                                   | `results-history` §6 · `operations-guide` §5.1.3 · 別ホスト `stage1_*` 同期 | 未着手     |
+
+**禁止**: L1-3 前に本番 `artifacts/models` を無断差替しない。**新規 TOML 生成時**は `layer1_pure=true` を省略しない（`profitability_runner` 入口 warn あり）。
+
 ### P0 以外の前進キュー（2026-04-29 消化済み）
 
 | 領域                    | 状態                                | 次トリガ                         |

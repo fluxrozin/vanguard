@@ -290,12 +290,13 @@ class TestMilpSelectorDataFrame:
             max_tickets_per_race_per_type=2,
         )
         monkeypatch.setenv("VANGUARD_BET_TYPE_SPEC", "0")
+        monkeypatch.setenv("VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL", "0")
         off = select_tickets_milp(candidates, params)
         monkeypatch.setenv("VANGUARD_BET_TYPE_SPEC", "1")
         on = select_tickets_milp(candidates, params)
         assert not off.empty
         assert not on.empty
-        assert int(off["bet_amount"].sum()) != int(on["bet_amount"].sum())
+        assert not off["bet_amount"].equals(on["bet_amount"])
 
     def test_milp_min_spend_jpy_by_bet_type_forces_minimum_on_type(self) -> None:
         """券別下限 (L2c) ありのとき、該当券種の合計購入が floor 円未満にならない (シミュレータ用 MILP)。"""

@@ -658,6 +658,32 @@ def clear_prediction_cache() -> None:
         _latest_predictions.clear()
 
 
+def reset_module_state_for_tests() -> None:
+    """pytest autouse 専用: モジュール級 mutable 状態を初期化する.
+
+    並列実行 (-n auto) でも同一 worker 内のテスト順序に依存しないよう、
+    予測 API・フォールバック回路・パイプライン CSV キャッシュ等を毎テスト前後でクリアする。
+    """
+    global _pipeline_predictions_cache
+    global _pipeline_predictions_cache_mtime_ns
+    global _pipeline_predictions_cache_path
+    global _fallback_consecutive_count
+    global _fallback_circuit_open
+
+    clear_prediction_cache()
+    invalidate_portfolio_params_cache()
+    with _store_lock:
+        _jobs.clear()
+    _daily_budget_usage_jpy.clear()
+    _grade_special_daily_budget_usage_jpy.clear()
+    _pipeline_predictions_cache = None
+    _pipeline_predictions_cache_path = None
+    _pipeline_predictions_cache_mtime_ns = None
+    _fallback_events.clear()
+    _fallback_consecutive_count = 0
+    _fallback_circuit_open = False
+
+
 def evict_prediction_cache_for_user(user_id: str) -> None:
     """メモリ上の PRO 予測キャッシュから指定ユーザーのエントリを除去する."""
     prefix = f"{user_id}:"

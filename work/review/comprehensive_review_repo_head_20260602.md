@@ -8,7 +8,7 @@
 | Git ref        | `5f39121ea09fef57d816ad24cab391a842a3423e`（作業ツリー clean）     |
 | 深度           | 深掘り                                                             |
 | モード         | read-only（コード・設定・コミット変更なし）                        |
-| 検証           | `uv run task quality` — **未実行**（§3.9 G に推奨コマンド列挙）   |
+| 検証           | `uv run task quality` — **2026-06-02 実行**（`httpx2` 追加・BetTypeSpec テスト隔離後 PASS） |
 | プロンプト正本 | `docs/guide/llm-comprehensive-review-prompts.md` §3                |
 
 ## A. エグゼクティブサマリー（5 行以内）
@@ -85,15 +85,15 @@
 
 - [ ] w23 DB 到達後 `WEEK_LABEL=2026w23 TEST_END=2026-06-07 bash scripts/ops/p0a_w21_full_chain.sh` を実行
 - [ ] C25-GO-2: `artifacts/monitoring/mvp_weekly/2026w23.json` + bets CSV で BetTypeSpec forward 目視
-- [ ] `system-design.md` L168 の BetTypeSpec 記述を C#25 GO 状態へ同期（`docs-sync.md` T3-5）
-- [ ] Layer1 純粋レーン移行計画（c02 鎖 → `layer1_pure`）を backlog に 1 行追記
-- [ ] ライブ auto_halt 配線の要否を operations-guide に明記（配線する場合は別 PR）
-- [ ] `uv run task quality` をローカル実行して HEAD の品質ゲートを確認（本レビューでは未実行）
-- [ ] 別ホスト本番で `artifacts/models` 同期（§6.26 記載の follow-up）
+- [x] `system-design.md` L168 の BetTypeSpec 記述を C#25 GO 状態へ同期 — **2026-06-02 確認済**（実装済・Prod GO）
+- [x] Layer1 純粋レーン移行計画を backlog に追記 — **`execution-backlog` L1-0〜L1-3**（2026-06-02）
+- [x] ライブ auto_halt — **意図的ライブ非配線**を `operations-guide` §4.2.2 に明記（2026-06-02）
+- [x] `uv run task quality` をローカル実行 — **2026-06-02 PASS**（`httpx2` · テスト隔離）
+- [ ] 別ホスト本番で `artifacts/models` 同期 — **WSL SSH 不可** · 手順 [`p0a_w22_nas_models_sync_attempt_20260602.md`](./p0a_w22_nas_models_sync_attempt_20260602.md)
 
-## G. 推奨検証コマンド（未実行）
+## G. 推奨検証コマンド
 
-本レビューは **read-only** のため以下は**実行していない**。
+**2026-06-02 follow-up バッチで実行済**（w23 到達待ち項目を除く）:
 
 ```bash
 # 品質ゲート（全体）

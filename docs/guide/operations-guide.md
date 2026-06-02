@@ -329,12 +329,14 @@ uv run task analysis:check-weekly-operation-status -- \
 7. Phase2 開始条件（転記）:
    - 直近 8 週 `max_drawdown >= -0.05` を満たすこと
 
-#### 4.2.2 auto-halt とライブ予測の境界（2026-06-02）
+#### 4.2.2 auto-halt とライブ予測の境界（2026-06-02 · **設計意図: ライブ非配線**）
+
+**設計判断（2026-06-02 確定）**: `resolve_staking_mode_with_auto_halt` は **週次シミュレーション専用**とする。v2 PRO / PLAY ライブ推論（`prediction_service.py`）へ **配線しない**のは意図的である。理由: (1) ライブ賭け金は UI・運用者判断が正本、(2) 週次 shrink/stop（`operation_recommendation`）との二重制御を避ける、(3) auto-halt は P13 合議・四半期レビュー向けの**参考信号**に限定する。総合レビュー R-repo_head-003 は **doc 明記でクローズ**（コード配線 PR は不要）。
 
 | 経路                         | auto-halt                                                | 人間が従う正本                                                          |
 | ---------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------- |
 | 週次 `run-weekly-pipeline`   | **監視 JSON のみ**（シミュレーション設定は TOML どおり） | `mvp_weekly/<week>.json` の `operation_recommendation`                  |
-| v2 PRO / PLAY ライブ予測 API | **非適用**                                               | 週次 JSON と [`webui-guide.md`](../spec/webui-guide.md) §9.4 の手動判断 |
+| v2 PRO / PLAY ライブ予測 API | **非適用（意図的）**                                     | 週次 JSON と [`webui-guide.md`](../spec/webui-guide.md) §9.4 の手動判断 |
 
 週次で `operation_recommendation.action=shrink` 等が出た場合、運用者は **PRO 設定 UI または賭け金判断**で従う。auto-halt の halt 信号は **自動で賭けを止めない**。PRO ダッシュボードの「停止シグナル(監視)」も同様に参考表示のみである（[`webui-guide.md`](../spec/webui-guide.md) §9.12）。
 

@@ -18,6 +18,7 @@
   - [6.26 週次 P0-A 2026w22 と shrink 推奨（2026-06-01）](#626-週次-p0-a-2026w22-と-shrink-推奨2026-06-01)
   - [6.27 P17 Stage 4 ルート昇格リリース（2026-05-27）](#627-p17-stage-4-ルート昇格リリース2026-05-27)
   - [6.28 C#25 BetTypeSpec 本番 GO（2026-06-02）](#628-c25-bettypespec-本番-go2026-06-02)
+  - [6.29 総合レビュー follow-up 消化（2026-06-02）](#629-総合レビュー-follow-up-消化2026-06-02)
 
 ---
 
@@ -27,7 +28,7 @@
 
 **レイヤ分離**（[`docs-sync.md`](../guide/docs-sync.md) §1）: 週次 P0 の再現手順・数値は evidence `p0a_wNN_prep` が正本、§6 は要約のみ。直近キューは [`execution-backlog.md`](../guide/execution-backlog.md) 冒頭。
 
-**直近 §6**: §6.24 OTP-D3 · §6.25 OTP-E No-Go · §6.26 P0 w22 · §6.27 P17 Stage 4 · §6.28 C#25 prod GO（2026-06-02）。
+**直近 §6**: §6.26 P0 w22 · §6.28 C#25 prod GO · §6.29 総合レビュー follow-up（2026-06-02）。
 
 ## 2. 基準線履歴
 
@@ -390,3 +391,15 @@
 | 変更しない   | `best_portfolio_config.toml` · `budget_profile_5000_180000.toml` · Kelly / MILP / `ev_adj` 定義                                                               |
 | forward 監視 | **2026w23** 目視（C25-GO-2 waiver · DB 未到達時は forward 監視のみ）                                                                                          |
 | 証跡         | [`doctrine_integration_bet_type_spec_prod_go_20260602.md`](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) · checklist §C25 更新 |
+
+### 6.29 総合レビュー follow-up 消化（2026-06-02）
+
+| 項目             | 内容                                                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| レビュー         | [`comprehensive_review_repo_head_20260602.md`](../analysis/evidence/comprehensive_review_repo_head_20260602.md) — **PASS with follow-ups**             |
+| 品質ゲート       | `uv run task quality` 実行 · `httpx2` 追加 · BetTypeSpec テスト隔離（`tests/conftest.py`）                                                             |
+| doc 追随         | R-repo_head-004 **解消済**（`system-design.md` L168 実装済）· R-repo_head-003 **doc クローズ**（`operations-guide` §4.2.2 意図的ライブ非配線）         |
+| Layer1 移行      | `execution-backlog` L1-0〜L1-3 計画追記（R-repo_head-001/002）                                                                                         |
+| forward プローブ | **2026-06-02** 再実行 — w23 **DB 0 行**（P0-A / C25-GO-2 **待機継続**）                                                                                |
+| NAS stage1 同期  | WSL から SSH **到達不可** — 手動手順 [`p0a_w22_nas_models_sync_attempt_20260602.md`](../analysis/evidence/p0a_w22_nas_models_sync_attempt_20260602.md) |
+| 残（DB 待ち）    | w23 P0-A 全鎖 · C25-GO-2 forward 目視 · Gate 1 層 A 本実行                                                                                             |

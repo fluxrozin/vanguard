@@ -11,10 +11,23 @@ import pytest
 from vanguard.analysis.portfolio_simulator import PortfolioParams
 from vanguard.auth.context import DevBypassUser
 from vanguard.config import AppAuthSettings
-from vanguard.services import prediction_service
+from vanguard.services import inference_engine, prediction_service
 from vanguard.services.meta_inference_engine import invalidate_cache as invalidate_meta_inference_cache
 
 TEST_USER_ID = DevBypassUser().user_id
+
+
+@pytest.fixture(autouse=True)
+def _disable_bet_type_spec_in_unit_tests(
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`.env` の BetTypeSpec 本番 ON が portfolio 単体テストに漏れないよう隔離する."""
+    fspath = getattr(request.node, "fspath", None)
+    if fspath is not None and "tests/integration" in str(fspath):
+        return
+    monkeypatch.setenv("VANGUARD_BET_TYPE_SPEC", "0")
+    monkeypatch.delenv("VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL", raising=False)
 
 
 @pytest.fixture(autouse=True)
@@ -32,19 +45,20 @@ def _enable_api_auth_bypass_in_tests(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
-def _reset_prediction_portfolio_params_cache() -> Iterator[None]:
-    """テスト間で prediction_service のポートフォリオ params キャッシュを共有しない."""
-    prediction_service.invalidate_portfolio_params_cache()
-    yield
-    prediction_service.invalidate_portfolio_params_cache()
+def _reset_prediction_service_module_state(
+    request: pytest.FixtureRequest,
+) -> Iterator[None]:
+    """prediction_service / inference_engine のモジュール級状態をテスト間で共有しない."""
+    fspath = getattr(request.node, "fspath", None)
+    if fspath is not None and "tests/integration" in str(fspath):
+        yield
+        return
 
-
-@pytest.fixture(autouse=True)
-def _reset_prediction_memory_cache() -> Iterator[None]:
-    """テスト間で prediction_service の PRO 予測メモリキャッシュを共有しない."""
-    prediction_service.clear_prediction_cache()
+    prediction_service.reset_module_state_for_tests()
+    inference_engine.invalidate_cache()
     yield
-    prediction_service.clear_prediction_cache()
+    prediction_service.reset_module_state_for_tests()
+    inference_engine.invalidate_cache()
 
 
 @pytest.fixture(autouse=True)
