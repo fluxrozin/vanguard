@@ -12,6 +12,7 @@ from vanguard.analysis.experimental_preset_candidate import (
     CandidateTuningParams,
     make_apply_candidate_resolver,
 )
+from vanguard.analysis.object_coercion import as_dict, as_float, as_int
 from vanguard.analysis.portfolio_simulator import PortfolioParams
 from vanguard.analysis.preset_experiment_pipeline import (
     ExperimentPresetRunSpec,
@@ -264,6 +265,10 @@ def grid_search_ev_offset_track() -> list[tuple[str, CandidateTuningParams]]:
     return specs
 
 
+def _row_metrics(row: dict[str, object]) -> dict[str, object]:
+    return as_dict(row.get("metrics"))
+
+
 def pick_best_tuning_result(
     results: list[dict[str, object]],
     *,
@@ -273,9 +278,7 @@ def pick_best_tuning_result(
     ok = [
         row
         for row in results
-        if isinstance(row.get("metrics"), dict)
-        and row["metrics"].get("available")
-        and float(row["metrics"].get("roi") or 0.0) >= roi_floor
+        if _row_metrics(row).get("available") and as_float(_row_metrics(row).get("roi")) >= roi_floor
     ]
     if not ok:
         return None
@@ -302,18 +305,16 @@ def run_three_track_grid(
         roi_ok = [
             row
             for row in rows
-            if isinstance(row.get("metrics"), dict)
-            and row["metrics"].get("available")
-            and float(row["metrics"].get("roi") or 0.0) >= ROI_SOFT_FLOOR
+            if _row_metrics(row).get("available") and as_float(_row_metrics(row).get("roi")) >= ROI_SOFT_FLOOR
         ]
         best_n_races: dict[str, object] | None = None
         if roi_ok:
             best_n_races = max(
                 roi_ok,
                 key=lambda row: (
-                    int(row["metrics"]["n_races"]),
-                    float(row["metrics"]["max_drawdown"]),
-                    float(row["metrics"]["roi"]),
+                    as_int(_row_metrics(row).get("n_races")),
+                    as_float(_row_metrics(row).get("max_drawdown")),
+                    as_float(_row_metrics(row).get("roi")),
                 ),
             )
         tracks[track_key] = {
@@ -529,7 +530,7 @@ def run_optuna_two_stage(
 
     best_wide = study_wide.best_trial
     best_narrow = study_narrow.best_trial
-    if float(best_narrow.value) >= float(best_wide.value):
+    if as_float(best_narrow.value) >= as_float(best_wide.value):
         final = best_narrow
         final_phase = "narrow"
     else:

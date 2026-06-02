@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from vanguard.analysis.experimental_preset_candidate import CandidatePresetKey
 from vanguard.analysis.performance_dashboard_preset_backtest import DEFAULT_OOF_WINDOWS, DEFAULT_PARAMS_TOML
 from vanguard.analysis.performance_dashboard_preset_backtest_milp import DEFAULT_SETTLEMENT_DIR
 from vanguard.analysis.preset_experiment_pipeline import (
@@ -82,8 +83,8 @@ def _parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def _parse_candidate_versions(raw: str) -> tuple[str, ...]:
-    mapping = {
+def _parse_candidate_versions(raw: str) -> tuple[CandidatePresetKey, ...]:
+    mapping: dict[str, CandidatePresetKey] = {
         "v1": "candidate_standard_v1",
         "v2": "candidate_standard_v2",
         "v3": "candidate_standard_v3",
@@ -95,7 +96,7 @@ def _parse_candidate_versions(raw: str) -> tuple[str, ...]:
         return ("candidate_standard_v1", "candidate_standard_v2")
     if "all" in tokens:
         return ("candidate_standard_v1", "candidate_standard_v2", "candidate_standard_v3")
-    out: list[str] = []
+    out: list[CandidatePresetKey] = []
     for token in tokens:
         if token not in mapping:
             msg = f"未知の candidate version: {token}"
@@ -122,7 +123,7 @@ def main() -> None:
         max_races_per_window=int(args.max_races_per_window),
         normalize_budget_jpy=args.normalize_budget_jpy,
         include_candidate=not args.exclude_candidate,
-        candidate_versions=_parse_candidate_versions(args.candidate_versions),  # type: ignore[arg-type]
+        candidate_versions=_parse_candidate_versions(args.candidate_versions),
     )
     print(  # noqa: T201
         f"wrote {args.output_path} ({len(artifact.get('presets', []))} presets, "

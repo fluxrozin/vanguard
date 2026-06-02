@@ -270,9 +270,13 @@ TACTIC_PROFILES: dict[ProTacticKey, TacticProfile] = {
 
 def get_tactic_profile(pro_race_tactic: ProRaceTactic) -> TacticProfile | None:
     """戦術 3 種のみ TacticProfile を返す。standard / gamble は None."""
-    if pro_race_tactic in ("standard", "gamble"):
-        return None
-    return TACTIC_PROFILES.get(pro_race_tactic)  # type: ignore[arg-type]
+    if pro_race_tactic == "conservative":
+        return TACTIC_PROFILES["conservative"]
+    if pro_race_tactic == "diversify":
+        return TACTIC_PROFILES["diversify"]
+    if pro_race_tactic == "aggressive":
+        return TACTIC_PROFILES["aggressive"]
+    return None
 
 
 def build_tactic_profile_snapshot(*, profile: TacticProfile, b_0: int) -> TacticProfileSnapshot:

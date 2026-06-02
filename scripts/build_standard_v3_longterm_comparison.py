@@ -5,12 +5,14 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from vanguard.analysis.object_coercion import as_dict, as_float, as_list
 from vanguard.analysis.performance_dashboard_preset_backtest import DEFAULT_OOF_WINDOWS, DEFAULT_PARAMS_TOML
 from vanguard.analysis.performance_dashboard_preset_backtest_milp import (
     DEFAULT_SETTLEMENT_DIR,
     resolve_settlement_supplements,
 )
 from vanguard.analysis.standard_v3_longterm_comparison import (
+    LongtermComparisonArtifact,
     LongtermRunConfig,
     build_standard_v3_longterm_artifact,
     save_standard_v3_longterm_artifact,
@@ -45,24 +47,26 @@ def _format_preset_row(m: dict[str, object]) -> str:
     if not m.get("available"):
         return f"| {m.get('key')} | — | — | — | — | — | — | — |"
     return (
-        f"| {m.get('label')} | {m.get('n_bet_races')} | {m.get('purchase_rate', 0):.3f} | "
-        f"{m.get('roi', 0):.4f} | {m.get('hit_rate', 0):.4f} | {m.get('max_drawdown', 0):.3f} | "
-        f"{m.get('mean_tickets_per_bet_race', 0):.2f} | {m.get('mean_budget_utilization', 0):.3f} | "
-        f"{m.get('sharpe_ratio', 0):.3f} |"
+        f"| {m.get('label')} | {m.get('n_bet_races')} | {as_float(m.get('purchase_rate')):.3f} | "
+        f"{as_float(m.get('roi')):.4f} | {as_float(m.get('hit_rate')):.4f} | "
+        f"{as_float(m.get('max_drawdown')):.3f} | "
+        f"{as_float(m.get('mean_tickets_per_bet_race')):.2f} | "
+        f"{as_float(m.get('mean_budget_utilization')):.3f} | "
+        f"{as_float(m.get('sharpe_ratio')):.3f} |"
     )
 
 
-def render_evidence_markdown(artifact: dict[str, object]) -> str:
+def render_evidence_markdown(artifact: LongtermComparisonArtifact) -> str:
     """JSON artifact から証跡 Markdown を生成する."""
-    presets = artifact.get("presets", [])
-    if not isinstance(presets, list) or len(presets) < 2:
+    presets = as_list(artifact.get("presets"))
+    if len(presets) < 2:
         return "# 標準 vs v3 長期比較\n\nデータ不足\n"
-    std_m = presets[0] if isinstance(presets[0], dict) else {}
-    v3_m = presets[1] if isinstance(presets[1], dict) else {}
-    comp = artifact.get("comparison", {})
-    delta = comp.get("delta_v3_minus_standard", {}) if isinstance(comp, dict) else {}
+    std_m = as_dict(presets[0]) if isinstance(presets[0], dict) else {}
+    v3_m = as_dict(presets[1]) if isinstance(presets[1], dict) else {}
+    comp = as_dict(artifact.get("comparison"))
+    delta = as_dict(comp.get("delta_v3_minus_standard"))
 
-    lines = [
+    lines: list[str] = [
         "# 現行標準 vs 候補 v3 長期 OOF 決済 BT 比較",
         "",
         f"- 生成: `{artifact.get('generated_at')}`",
@@ -70,7 +74,7 @@ def render_evidence_markdown(artifact: dict[str, object]) -> str:
         f"- 予算正規化: `{artifact.get('normalize_budget_jpy')}` 円/レース",
         f"- OOF レース数 (合計): `{artifact.get('oof_race_count_total')}` ({artifact.get('oof_race_counts')})",
         "",
-        artifact.get("note", ""),
+        str(artifact.get("note", "")),
         "",
         "## 合算 KPI",
         "",
@@ -84,7 +88,7 @@ def render_evidence_markdown(artifact: dict[str, object]) -> str:
         "| 指標 | 差分 |",
         "| --- | ---: |",
     ]
-    for key, val in sorted(delta.items()) if isinstance(delta, dict) else []:
+    for key, val in sorted(delta.items()):
         if isinstance(val, float):
             lines.append(f"| {key} | {val:.4f} |")
     lines.extend(
@@ -97,22 +101,22 @@ def render_evidence_markdown(artifact: dict[str, object]) -> str:
             "",
         ]
     )
-    by_window = artifact.get("by_window", {})
-    if isinstance(by_window, dict):
-        for wk, rows in by_window.items():
-            lines.append(f"### {wk}")
-            lines.append("")
-            lines.append("| key | n_bet_races | ROI | Max DD | 購入率 |")
-            lines.append("| --- | ---: | ---: | ---: | ---: |")
-            if isinstance(rows, list):
-                for row in rows:
-                    if isinstance(row, dict) and row.get("available"):
-                        lines.append(
-                            f"| {row.get('key')} | {row.get('n_bet_races')} | "
-                            f"{row.get('roi', 0):.4f} | {row.get('max_drawdown', 0):.3f} | "
-                            f"{row.get('purchase_rate', 0):.3f} |"
-                        )
-            lines.append("")
+    by_window = as_dict(artifact.get("by_window"))
+    for wk, rows_obj in by_window.items():
+        lines.append(f"### {wk}")
+        lines.append("")
+        lines.append("| key | n_bet_races | ROI | Max DD | 購入率 |")
+        lines.append("| --- | ---: | ---: | ---: | ---: |")
+        for row_obj in as_list(rows_obj):
+            if isinstance(row_obj, dict):
+                row = as_dict(row_obj)
+                if row.get("available"):
+                    lines.append(
+                        f"| {row.get('key')} | {row.get('n_bet_races')} | "
+                        f"{as_float(row.get('roi')):.4f} | {as_float(row.get('max_drawdown')):.3f} | "
+                        f"{as_float(row.get('purchase_rate')):.3f} |"
+                    )
+        lines.append("")
     lines.extend(
         [
             "## 詳細 JSON",
@@ -151,7 +155,7 @@ def main() -> None:
     print(f"wrote {args.output_path}")  # noqa: T201
     if not args.no_md:
         args.write_md.parent.mkdir(parents=True, exist_ok=True)
-        args.write_md.write_text(render_evidence_markdown(dict(artifact)), encoding="utf-8")
+        args.write_md.write_text(render_evidence_markdown(artifact), encoding="utf-8")
         print(f"wrote {args.write_md}")  # noqa: T201
 
 

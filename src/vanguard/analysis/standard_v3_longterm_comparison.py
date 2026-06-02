@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -10,11 +11,13 @@ from typing import TypedDict
 import pandas as pd
 import structlog
 
+from vanguard.analysis.bet_type_labels import bet_type_label_ja
 from vanguard.analysis.experimental_preset_candidate import (
     CANDIDATE_STANDARD_V1,
     CANDIDATE_STANDARD_V3,
 )
-from vanguard.analysis.metrics_utils import compute_sharpe_ratio
+from vanguard.analysis.metrics_utils import compute_drawdown, compute_sharpe_ratio
+from vanguard.analysis.object_coercion import as_dict, as_float, as_list
 from vanguard.analysis.performance_dashboard_preset_backtest import (
     DEFAULT_PARAMS_TOML,
     _preset_metrics_from_summary,
@@ -27,7 +30,6 @@ from vanguard.analysis.performance_dashboard_preset_backtest_milp import (
 from vanguard.analysis.portfolio_simulator import PortfolioParams, load_params_from_toml
 from vanguard.analysis.preset_experiment_pipeline import (
     ExperimentPresetRunSpec,
-    PresetExperimentMetrics,
     _apply_normalize_budget,
     _summarize_structure_metrics,
     build_experiment_preset_specs,
@@ -145,25 +147,104 @@ def _monthly_metrics(tickets: pd.DataFrame) -> list[dict[str, object]]:
     return sorted(rows, key=lambda r: str(r["month"]))
 
 
+def _bet_type_max_drawdown(grp: pd.DataFrame) -> float:
+    if grp.empty or "race_date" not in grp.columns or "profit" not in grp.columns:
+        return 0.0
+    daily = grp.groupby("race_date", observed=True)["profit"].sum().sort_index()
+    return compute_drawdown(daily, initial_capital=INITIAL_CAPITAL_JPY)
+
+
 def _bet_type_metrics(tickets: pd.DataFrame) -> list[dict[str, object]]:
     if tickets.empty or "bet_type" not in tickets.columns:
         return []
+    total_preset_profit = float(tickets["profit"].sum()) if "profit" in tickets.columns else 0.0
     rows: list[dict[str, object]] = []
     for bet_type, grp in tickets.groupby("bet_type", observed=True):
         summary = _summarize_simulation_tickets(grp)
         n = len(grp)
+        if "is_hit" in grp.columns:
+            n_hits = int(grp["is_hit"].sum())
+        else:
+            n_hits = int(summary.get("n_bets", 0) * summary["hit_rate"])
+        total_return = int(summary["total_return"])
+        total_bet = int(summary["total_bet"])
+        total_profit = int(summary["total_profit"])
+        recovery_rate_pct = float(summary["roi"] * 100.0)
+        profit_contribution_pct = (
+            float(100.0 * total_profit / total_preset_profit) if abs(total_preset_profit) > 1e-9 else 0.0
+        )
+        bt = str(bet_type)
         rows.append(
             {
-                "bet_type": str(bet_type),
+                "bet_type": bt,
+                "bet_type_ja": bet_type_label_ja(bt),
                 "n_bets": n,
+                "n_hits": n_hits,
                 "share_of_bets": float(n / len(tickets)) if len(tickets) > 0 else 0.0,
                 "roi": summary["roi"],
+                "recovery_rate_pct": recovery_rate_pct,
                 "hit_rate": summary["hit_rate"],
-                "total_profit": summary["total_profit"],
-                "total_bet": summary["total_bet"],
+                "total_profit": total_profit,
+                "total_bet": total_bet,
+                "total_return": total_return,
+                "avg_payout_per_hit_jpy": float(total_return / n_hits) if n_hits > 0 else 0.0,
+                "profit_contribution_pct": profit_contribution_pct,
+                "max_drawdown": _bet_type_max_drawdown(grp),
             }
         )
     return sorted(rows, key=lambda r: -int(r["n_bets"]))
+
+
+def comparison_by_bet_type(
+    standard: Mapping[str, object],
+    v3: Mapping[str, object],
+) -> list[dict[str, object]]:
+    """券種別 KPI の v3 - standard 差分表 (指南書 §5.1.6)."""
+    std_rows = as_list(standard.get("by_bet_type", []))
+    v3_rows = as_list(v3.get("by_bet_type", []))
+    std_map: dict[str, dict[str, object]] = {}
+    v3_map: dict[str, dict[str, object]] = {}
+    for r_obj in std_rows:
+        if not isinstance(r_obj, dict):
+            continue
+        row = as_dict(r_obj)
+        bet_type = row.get("bet_type")
+        if bet_type is not None:
+            std_map[str(bet_type)] = row
+    for r_obj in v3_rows:
+        if not isinstance(r_obj, dict):
+            continue
+        row = as_dict(r_obj)
+        bet_type = row.get("bet_type")
+        if bet_type is not None:
+            v3_map[str(bet_type)] = row
+    all_types = sorted(set(std_map) | set(v3_map))
+    out: list[dict[str, object]] = []
+    for bet_type in all_types:
+        s_row = std_map.get(bet_type, {})
+        v_row = v3_map.get(bet_type, {})
+        delta: dict[str, float | None] = {}
+        for key in ("roi", "hit_rate", "n_bets", "total_profit", "recovery_rate_pct", "profit_contribution_pct"):
+            s_val = s_row.get(key)
+            v_val = v_row.get(key)
+            if isinstance(s_val, (int, float)) and isinstance(v_val, (int, float)):
+                delta[key] = float(v_val) - float(s_val)
+            elif isinstance(v_val, (int, float)):
+                delta[key] = float(v_val)
+            elif isinstance(s_val, (int, float)):
+                delta[key] = -float(s_val)
+            else:
+                delta[key] = None
+        out.append(
+            {
+                "bet_type": bet_type,
+                "bet_type_ja": bet_type_label_ja(bet_type),
+                "standard": s_row,
+                "v3": v_row,
+                "delta_v3_minus_standard": delta,
+            }
+        )
+    return out
 
 
 def _daily_series_metrics(tickets: pd.DataFrame) -> dict[str, float]:
@@ -199,7 +280,7 @@ def build_extended_preset_metrics(
         target_tickets_min=target_tickets_min,
         target_tickets_max=target_tickets_max,
     )
-    base: PresetExperimentMetrics = _preset_metrics_from_summary(
+    base = _preset_metrics_from_summary(
         key=spec.key,
         label=spec.label,
         summary=summary,
@@ -259,8 +340,8 @@ def build_extended_preset_metrics(
 
 
 def _comparison_block(
-    standard: dict[str, object],
-    v3: dict[str, object],
+    standard: Mapping[str, object],
+    v3: Mapping[str, object],
 ) -> dict[str, object]:
     """v3 - standard の差分(主要 KPI)."""
     keys = (
@@ -286,14 +367,16 @@ def _comparison_block(
         v_val = v3.get(key)
         if isinstance(s_val, (int, float)) and isinstance(v_val, (int, float)):
             delta[key] = float(v_val) - float(s_val)
-    delta["roi_ratio"] = float(v3["roi"]) / float(standard["roi"]) if float(standard.get("roi") or 0) > 0 else None
+    std_roi = as_float(standard.get("roi"))
+    v3_roi = as_float(v3.get("roi"))
+    delta["roi_ratio"] = v3_roi / std_roi if std_roi > 0 else None
     return {
         "standard_key": standard.get("key"),
         "v3_key": v3.get("key"),
         "delta_v3_minus_standard": delta,
-        "winner_by_roi": "v3" if float(v3.get("roi") or 0) > float(standard.get("roi") or 0) else "standard",
+        "winner_by_roi": "v3" if v3_roi > std_roi else "standard",
         "winner_by_drawdown": "v3"
-        if float(v3.get("max_drawdown") or -1e9) > float(standard.get("max_drawdown") or -1e9)
+        if as_float(v3.get("max_drawdown"), -1e9) > as_float(standard.get("max_drawdown"), -1e9)
         else "standard",
     }
 
@@ -361,9 +444,10 @@ def build_standard_v3_longterm_artifact(
             max_drawdown=metrics.get("max_drawdown"),
         )
         if isinstance(metrics.get("by_window"), dict):
-            for wk, wm in metrics["by_window"].items():
+            by_window_metrics = as_dict(metrics.get("by_window"))
+            for wk, wm in by_window_metrics.items():
                 if isinstance(wm, dict):
-                    by_window_out.setdefault(str(wk), []).append(wm)
+                    by_window_out.setdefault(str(wk), []).append(as_dict(wm))
 
     std_m = presets_out[0]
     v3_m = presets_out[1]
@@ -385,7 +469,10 @@ def build_standard_v3_longterm_artifact(
         "target_tickets_max": cfg.target_tickets_max,
         "presets": presets_out,
         "by_window": by_window_out,
-        "comparison": _comparison_block(std_m, v3_m),
+        "comparison": {
+            **_comparison_block(std_m, v3_m),
+            "by_bet_type": comparison_by_bet_type(std_m, v3_m),
+        },
     }
 
 

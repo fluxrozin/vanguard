@@ -7,6 +7,7 @@ import json
 from dataclasses import asdict, dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
+from typing import cast
 
 import pandas as pd
 import structlog
@@ -28,7 +29,7 @@ from vanguard.analysis.single_race_optimizer import (
     scale_single_race_selected_stakes,
 )
 from vanguard.analysis.tactic_stake_policy import apply_tactic_stake_policy
-from vanguard.models.prediction import PredictionTicket
+from vanguard.models.prediction import BetType, PredictionTicket, ProRaceTactic
 from vanguard.repositories.payout_repository import PayoutRow
 from vanguard.services.prediction_service import _build_ticket_candidates, _ev_threshold_eri
 from vanguard.services.tactic_profile import apply_tactic_profile_to_portfolio_params, get_tactic_profile
@@ -411,7 +412,10 @@ def _parse_optional_float_grid(raw: str | None) -> list[float] | None:
 def _apply_pro_race_tactic_params(params: PortfolioParams, tactic: str | None) -> PortfolioParams:
     if tactic is None:
         return params
-    return apply_tactic_profile_to_portfolio_params(params=params, pro_race_tactic=tactic)  # type: ignore[arg-type]
+    return apply_tactic_profile_to_portfolio_params(
+        params=params,
+        pro_race_tactic=cast(ProRaceTactic, tactic),
+    )
 
 
 def _apply_single_race_budget_override(params: PortfolioParams, budget_jpy: int | None) -> PortfolioParams:
@@ -471,7 +475,7 @@ def _finalize_selected_tickets(
     *,
     selected: SingleRaceOptimizationResult,
     candidates: list[PredictionTicket],
-    ev_thresholds: dict[str, float],
+    ev_thresholds: dict[BetType, float],
     params: PortfolioParams,
     cover_pass: bool,
     pro_race_tactic: str | None,
@@ -484,7 +488,7 @@ def _finalize_selected_tickets(
         return final, stage1_ticket_count
 
     if pro_race_tactic is not None:
-        profile = get_tactic_profile(pro_race_tactic)  # type: ignore[arg-type]
+        profile = get_tactic_profile(cast(ProRaceTactic, pro_race_tactic))
         if profile is not None:
             staked = apply_tactic_stake_policy(
                 tickets=list(selected.tickets),

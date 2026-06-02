@@ -9,7 +9,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Literal, TypedDict
+from typing import Literal, TypedDict
 
 import pandas as pd
 import structlog
@@ -18,6 +18,7 @@ from vanguard.analysis.experimental_preset_candidate import (
     CANDIDATE_STANDARD_V1,
     CANDIDATE_STANDARD_V2,
     CANDIDATE_STANDARD_V3,
+    CANDIDATE_V2_SLOT_JPY,
     CANDIDATE_V3_TUNING,
     CandidatePresetKey,
     CandidateTuningParams,
@@ -50,6 +51,7 @@ from vanguard.analysis.performance_dashboard_preset_backtest_milp import (
 )
 from vanguard.analysis.portfolio_simulator import PortfolioParams, load_params_from_toml
 from vanguard.analysis.single_race_optimizer import (
+    SingleRaceOptimizationResult,
     build_single_race_result_from_tickets,
     optimize_single_race_tickets,
     resolve_single_race_budget,
@@ -183,6 +185,12 @@ def build_experiment_preset_specs(
     return specs
 
 
+def _pandas_float_stat(value: object) -> float:
+    if isinstance(value, (int, float)):
+        return float(value)
+    return 0.0
+
+
 def _summarize_structure_metrics(
     tickets: pd.DataFrame,
     *,
@@ -206,11 +214,11 @@ def _summarize_structure_metrics(
     util = (stakes / float(budget)).clip(upper=2.0)
     in_target = ticket_counts.between(target_tickets_min, target_tickets_max)
     return {
-        "mean_tickets_per_bet_race": float(ticket_counts.mean()),
-        "median_tickets_per_bet_race": float(ticket_counts.median()),
-        "mean_stake_per_bet_race_jpy": float(stakes.mean()),
-        "mean_budget_utilization": float(util.mean()),
-        "pct_races_in_target_tickets": float(in_target.mean()),
+        "mean_tickets_per_bet_race": _pandas_float_stat(ticket_counts.mean()),
+        "median_tickets_per_bet_race": _pandas_float_stat(ticket_counts.median()),
+        "mean_stake_per_bet_race_jpy": _pandas_float_stat(stakes.mean()),
+        "mean_budget_utilization": _pandas_float_stat(util.mean()),
+        "pct_races_in_target_tickets": _pandas_float_stat(in_target.mean()),
     }
 
 
@@ -219,7 +227,7 @@ def _select_for_experiment(
     executable: list[PredictionTicket],
     params: PortfolioParams,
     spec: ExperimentPresetRunSpec,
-) -> Any:
+) -> SingleRaceOptimizationResult:
     if spec.enforce_tactic_gates:
         return optimize_single_race_tickets(
             candidates=executable,
@@ -436,7 +444,7 @@ def build_preset_experiment_artifact(
         "predictions": {k: str(v) for k, v in resolved_windows.items()},
         "normalize_budget_jpy": normalize_budget_jpy,
         "candidate_versions": list(candidate_versions),
-        "candidate_v2_slot_jpy": CANDIDATE_STANDARD_V2.ticket_slot_jpy,
+        "candidate_v2_slot_jpy": int(CANDIDATE_STANDARD_V2.ticket_slot_jpy or CANDIDATE_V2_SLOT_JPY),
         "candidate": {
             "v2_key": CANDIDATE_STANDARD_V2.key,
             "race_budget_jpy_default": CANDIDATE_STANDARD_V2.race_budget_jpy,

@@ -7,7 +7,7 @@ import json
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import structlog
 
@@ -30,6 +30,7 @@ from vanguard.analysis.experimental_preset_candidate import (
     CANDIDATE_V3_TUNING,
     CandidateTuningParams,
 )
+from vanguard.analysis.object_coercion import as_dict
 from vanguard.analysis.performance_dashboard_preset_backtest import (
     DEFAULT_OOF_WINDOWS,
     DEFAULT_PARAMS_TOML,
@@ -330,13 +331,14 @@ def main() -> None:
             resolved,
             max_races_per_window=int(args.max_races_per_window),
         )
-        tracks = results[0].get("tracks", {})
-        if isinstance(tracks, dict):
+        tracks = as_dict(results[0].get("tracks"))
+        if tracks:
             payload["tracks"] = tracks
             for key in ("or_hit", "gate4_strict", "ev_offset"):
-                block = tracks.get(key)
-                if isinstance(block, dict) and block.get("best"):
-                    payload[f"best_{key}"] = block["best"]
+                block = as_dict(tracks.get(key))
+                best = block.get("best")
+                if best is not None:
+                    payload[f"best_{key}"] = best
     elif results and args.mode in (
         "grid",
         "grid-rebalance",
@@ -347,7 +349,10 @@ def main() -> None:
         "optuna",
         "optuna-2stage",
     ):
-        best = pick_best_tuning_result(results) if args.mode.startswith("grid-") else results[0]
+        if args.mode.startswith("grid-"):
+            best = pick_best_tuning_result(cast(list[dict[str, object]], results))
+        else:
+            best = results[0]
         payload["best"] = best if best is not None else results[0]
     if args.mode in ("grid-rebalance", "grid-tracks", "grid-or-hit", "grid-gate4", "grid-ev", "optuna-2stage"):
         payload["score_rebalance"] = True
