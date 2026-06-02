@@ -306,7 +306,8 @@ objective_or_hit, ticket_count, concentration, profit_sum
 
 - **Optuna trial 15** → `CandidateTuningParams.v3_defaults()`（slot=300, gate=5, or_hit=480, kelly_fraction=0.18）
 - **4 戦術比較 @3k**: 平均 **6.04 点**、6〜10 点率 **78.7%**、ROI **1.012**、DD **-0.71**
-- **未達**: 予算消化 ~0.60（目標 0.85）、購入レース数は v2 より少ない
+- **消化 0.85 寄せ後**: 平均消化 **~0.83**（`scale_single_race_selected_stakes_to_util_target`）— 証跡 [`candidate_v3_tune_20260602.md`](./candidate_v3_tune_20260602.md) §8
+- **未達/注意**: 購入レース数は v2 より少ない（ゲート・EV の影響）
 
 ---
 

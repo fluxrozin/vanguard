@@ -111,6 +111,67 @@ def scale_single_race_selected_stakes(
     return scaled
 
 
+def scale_single_race_selected_stakes_to_util_target(
+    tickets: list[PredictionTicket],
+    *,
+    params: PortfolioParams,
+    budget_cap: int,
+    util_target: float = 0.85,
+) -> list[PredictionTicket]:
+    """採用済みチケットの合計を ``budget_cap * util_target`` 付近まで拡大する.
+
+    ``scale_single_race_selected_stakes`` は ``budget_cap`` 満額を上限とするが、
+    ``kelly_max_bet_per_ticket`` と券種・馬シェアで頭打ちになりやすい。
+    候補標準の「消化 ~85%」は本関数で、目標投資額と 1 点あたり下限に合わせて Kelly 上限を
+    選抜後のみ一時緩和してから比例拡大する。
+    """
+    if not tickets or budget_cap <= 0:
+        return tickets
+    util = min(max(float(util_target), 0.0), 1.0)
+    if util <= 1e-9:
+        return scale_single_race_selected_stakes(tickets, params=params, budget_cap=budget_cap)
+
+    spend_target = int(int(budget_cap) * util)
+    spend_target = max(_BET_UNIT_JPY, spend_target // _BET_UNIT_JPY * _BET_UNIT_JPY)
+    spend_target = min(spend_target, budget_cap)
+    if spend_target <= 0:
+        return tickets
+
+    n_tickets = len(tickets)
+    per_ticket_floor = max(_BET_UNIT_JPY, (spend_target + n_tickets - 1) // n_tickets)
+    per_ticket_floor = ((per_ticket_floor + _BET_UNIT_JPY - 1) // _BET_UNIT_JPY) * _BET_UNIT_JPY
+    per_ticket_floor = min(per_ticket_floor, budget_cap)
+
+    share_floor = min(1.0, float(spend_target) / float(max(budget_cap, 1)) + 0.02)
+    relaxed_kelly = max(int(params.kelly_max_bet_per_ticket), per_ticket_floor)
+    relaxed = params.model_copy(
+        update={
+            "kelly_max_bet_per_ticket": relaxed_kelly,
+            "single_race_max_share_per_bet_type": max(
+                float(params.single_race_max_share_per_bet_type),
+                share_floor,
+            ),
+            "single_race_max_share_per_horse": max(
+                float(params.single_race_max_share_per_horse),
+                share_floor,
+            ),
+        }
+    )
+    scaled = scale_single_race_selected_stakes(
+        tickets,
+        params=relaxed,
+        budget_cap=spend_target,
+    )
+    current = sum(ticket.recommended_bet_unit for ticket in scaled)
+    if current < spend_target - _BET_UNIT_JPY and spend_target < budget_cap:
+        scaled = scale_single_race_selected_stakes(
+            scaled,
+            params=relaxed,
+            budget_cap=budget_cap,
+        )
+    return scaled
+
+
 def _ticket_hit_probability_proxy(ticket: PredictionTicket) -> float:
     """券の confidence を [ε, 1-ε] に収め、OR 積の数値安定性を確保する."""
     p = float(ticket.confidence)

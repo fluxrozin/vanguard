@@ -26,7 +26,7 @@ def test_resolve_candidate_v2_max_tickets_slides_with_budget() -> None:
 
 
 def test_resolve_candidate_v3_max_tickets_at_3000() -> None:
-    assert resolve_candidate_max_tickets(3000, tuning=CANDIDATE_V3_TUNING) == 10
+    assert resolve_candidate_max_tickets(3000, tuning=CANDIDATE_V3_TUNING) == 8
 
 
 def test_apply_candidate_standard_v2_default_budget_3000() -> None:
@@ -39,10 +39,10 @@ def test_apply_candidate_standard_v2_default_budget_3000() -> None:
 def test_apply_candidate_standard_v3_kelly_linked_to_budget() -> None:
     out = apply_candidate_standard_v3(PortfolioParams())
     assert out.single_race_max_bet_per_race == 3000
-    assert out.single_race_max_tickets_total == 10
+    assert out.single_race_max_tickets_total == 8
     assert out.single_race_gate_min_ticket_count == 5
     assert out.kelly_max_bet_per_ticket == 375
-    assert out.kelly_fraction == 0.18
+    assert out.kelly_fraction == 0.2
 
 
 def test_sync_candidate_v2_from_budget_after_normalize() -> None:
@@ -60,7 +60,7 @@ def test_sync_candidate_from_budget_v3_tuning() -> None:
         base.model_copy(update={"single_race_max_bet_per_race": 5000, "max_bet_per_race": 5000}),
         CANDIDATE_V3_TUNING,
     )
-    assert synced.single_race_max_tickets_total == 15
+    assert synced.single_race_max_tickets_total == 14
 
 
 def test_apply_candidate_standard_v1_fixed_cap() -> None:
@@ -72,6 +72,32 @@ def test_apply_candidate_standard_v1_fixed_cap() -> None:
 
 def test_v2_slot_metadata() -> None:
     assert CANDIDATE_STANDARD_V2.ticket_slot_jpy == 400
+
+
+def test_score_prunes_low_utilization() -> None:
+    from vanguard.analysis.candidate_v3_tuning import score_candidate_experiment_metrics
+
+    low_util = score_candidate_experiment_metrics(
+        {
+            "available": True,
+            "roi": 0.95,
+            "max_drawdown": -0.5,
+            "mean_tickets_per_bet_race": 7.0,
+            "mean_budget_utilization": 0.55,
+            "pct_races_in_target_tickets": 0.5,
+        }
+    )
+    ok_util = score_candidate_experiment_metrics(
+        {
+            "available": True,
+            "roi": 0.95,
+            "max_drawdown": -0.5,
+            "mean_tickets_per_bet_race": 7.0,
+            "mean_budget_utilization": 0.82,
+            "pct_races_in_target_tickets": 0.5,
+        }
+    )
+    assert ok_util > low_util
 
 
 def test_score_prefers_in_band_tickets() -> None:

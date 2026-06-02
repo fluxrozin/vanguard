@@ -54,6 +54,8 @@ class CandidateTuningParams:
     kelly_fraction: float | None = None
     kelly_bankroll: int | None = None
     target_tickets_for_kelly: int = 8
+    budget_util_target: float = 0.0
+    scale_stakes_to_util_target: bool = False
 
     @staticmethod
     def v2_defaults() -> CandidateTuningParams:
@@ -61,18 +63,20 @@ class CandidateTuningParams:
 
     @staticmethod
     def v3_defaults() -> CandidateTuningParams:
-        """v3 初期値。Optuna trial 15 (2026-06-02) を正本とする."""
+        """v3 初期値。2段階 Optuna 広探索 trial 29 (2026-06-02, util 0.85 寄せ) を正本とする."""
         return CandidateTuningParams(
-            ticket_slot_jpy=300,
+            ticket_slot_jpy=340,
             min_tickets_gate=5,
-            max_share_per_bet_type=0.36,
-            max_share_per_horse=0.40,
-            objective_or_hit_weight=480.0,
-            objective_ticket_count_weight=0.40,
-            objective_concentration_penalty_weight=0.28,
+            max_share_per_bet_type=0.38,
+            max_share_per_horse=0.42,
+            objective_or_hit_weight=360.0,
+            objective_ticket_count_weight=0.42,
+            objective_concentration_penalty_weight=0.24,
             kelly_max_mode="budget_div_target",
             target_tickets_for_kelly=8,
-            kelly_fraction=0.18,
+            kelly_fraction=0.2,
+            budget_util_target=CANDIDATE_BUDGET_UTIL_TARGET,
+            scale_stakes_to_util_target=True,
         )
 
 

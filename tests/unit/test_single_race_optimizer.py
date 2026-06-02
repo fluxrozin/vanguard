@@ -10,6 +10,7 @@ from vanguard.analysis.single_race_optimizer import (
     optimize_single_race_tickets,
     optimize_single_race_tickets_milp,
     scale_single_race_selected_stakes,
+    scale_single_race_selected_stakes_to_util_target,
 )
 from vanguard.models.prediction import BetType, PredictionTicket
 
@@ -210,6 +211,29 @@ def test_scale_single_race_selected_stakes_fills_budget_when_under_cap() -> None
     assert sum(t.recommended_bet_unit for t in scaled) <= 5000
     assert sum(t.recommended_bet_unit for t in scaled) > 1200
     assert scaled[0].recommended_bet_unit == scaled[1].recommended_bet_unit
+
+
+def test_scale_single_race_selected_stakes_to_util_target_reaches_85pct() -> None:
+    """6 枚・kelly 375 では満額 scale だけでは 85% に届かないが util scale では近づくこと."""
+    params = PortfolioParams(
+        single_race_max_share_per_bet_type=1.0,
+        single_race_max_share_per_horse=1.0,
+        kelly_max_bet_per_ticket=375,
+    )
+    tickets = [_ticket(horse_number=i, eri=1.1, bet=300) for i in range(1, 7)]
+    budget_cap = 3000
+    plain = scale_single_race_selected_stakes(tickets, params=params, budget_cap=budget_cap)
+    util_scaled = scale_single_race_selected_stakes_to_util_target(
+        tickets,
+        params=params,
+        budget_cap=budget_cap,
+        util_target=0.85,
+    )
+    plain_sum = sum(t.recommended_bet_unit for t in plain)
+    util_sum = sum(t.recommended_bet_unit for t in util_scaled)
+    assert util_sum > plain_sum
+    assert util_sum >= int(budget_cap * 0.85) - 200
+    assert util_sum <= budget_cap
 
 
 def test_scale_single_race_selected_stakes_respects_kelly_max_per_ticket() -> None:

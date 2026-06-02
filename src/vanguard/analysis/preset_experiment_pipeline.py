@@ -54,6 +54,7 @@ from vanguard.analysis.single_race_optimizer import (
     optimize_single_race_tickets,
     resolve_single_race_budget,
     scale_single_race_selected_stakes,
+    scale_single_race_selected_stakes_to_util_target,
 )
 from vanguard.models.prediction import PredictionTicket, ProRaceTactic
 from vanguard.repositories.payout_repository import PayoutRow
@@ -87,6 +88,8 @@ class PresetExperimentArtifact(TypedDict, total=False):
     params_toml: str
     predictions: dict[str, str]
     normalize_budget_jpy: int | None
+    candidate_versions: list[str]
+    candidate_v2_slot_jpy: int
     candidate: dict[str, int | float | str]
     presets: list[PresetExperimentMetrics]
 
@@ -263,7 +266,16 @@ def simulate_experiment_preset_on_dataframe(
         staked = list(selected.tickets)
         if spec.scale_stakes_to_budget:
             budget_cap = resolve_single_race_budget(params=params)
-            staked = scale_single_race_selected_stakes(staked, params=params, budget_cap=budget_cap)
+            tuning = spec.candidate_tuning
+            if tuning is not None and tuning.scale_stakes_to_util_target and tuning.budget_util_target > 0.0:
+                staked = scale_single_race_selected_stakes_to_util_target(
+                    staked,
+                    params=params,
+                    budget_cap=budget_cap,
+                    util_target=tuning.budget_util_target,
+                )
+            else:
+                staked = scale_single_race_selected_stakes(staked, params=params, budget_cap=budget_cap)
             selected = build_single_race_result_from_tickets(selected=staked, params=params)
         elif is_tactic_profile_v2_enabled() and spec.pro_race_tactic in ("conservative", "diversify", "aggressive"):
             staked = _apply_stake_policy_for_preset_backtest(

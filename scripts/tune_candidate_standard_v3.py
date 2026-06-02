@@ -15,6 +15,7 @@ from vanguard.analysis.candidate_v3_tuning import (
     grid_search_tuning_specs,
     grid_search_tuning_specs_quick,
     run_candidate_tuning_metrics,
+    run_optuna_two_stage,
     score_candidate_experiment_metrics,
     tuning_from_optuna_trial,
 )
@@ -45,9 +46,15 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--oof-2024", type=Path, default=DEFAULT_OOF_WINDOWS["2024_2025"])
     parser.add_argument("--settlement-dir", type=Path, default=DEFAULT_SETTLEMENT_DIR)
     parser.add_argument("--output-path", type=Path, default=DEFAULT_OUTPUT)
-    parser.add_argument("--mode", choices=("grid", "optuna", "baseline"), default="grid")
+    parser.add_argument(
+        "--mode",
+        choices=("grid", "optuna", "optuna-2stage", "baseline"),
+        default="grid",
+    )
     parser.add_argument("--quick-grid", action="store_true", help="狭い格子 (スモーク)")
-    parser.add_argument("--trials", type=int, default=40, help="Optuna 試行数")
+    parser.add_argument("--trials", type=int, default=40, help="Optuna 試行数 (単段)")
+    parser.add_argument("--trials-wide", type=int, default=80, help="2段階: 広探索 trial 数")
+    parser.add_argument("--trials-narrow", type=int, default=40, help="2段階: 狭探索 trial 数")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--max-races-per-window", type=int, default=0)
     parser.add_argument(
@@ -216,6 +223,21 @@ def main() -> None:
         results = _run_grid(args, resolved, supplements)
     elif args.mode == "optuna":
         results = _run_optuna(args, resolved, supplements)
+    elif args.mode == "optuna-2stage":
+        base_params = load_params_from_toml(args.params_toml)
+        norm = int(args.normalize_budget_jpy) if int(args.normalize_budget_jpy) > 0 else None
+        results = [
+            run_optuna_two_stage(
+                base_params=base_params,
+                window_to_path=resolved,
+                settlement_supplements=supplements,
+                max_races_per_window=int(args.max_races_per_window),
+                normalize_budget_jpy=norm,
+                trials_wide=int(args.trials_wide),
+                trials_narrow=int(args.trials_narrow),
+                seed=int(args.seed),
+            )
+        ]
     else:
         results = _run_baseline(args, resolved, supplements)
 
@@ -227,9 +249,11 @@ def main() -> None:
         "normalize_budget_jpy": int(args.normalize_budget_jpy),
         "params_toml": str(args.params_toml),
         "predictions": {k: str(v) for k, v in resolved.items()},
+        "score_util_target": 0.85,
+        "score_util_min": 0.72,
         "results": results,
     }
-    if args.mode in ("grid", "baseline") and results:
+    if results and args.mode in ("grid", "baseline", "optuna", "optuna-2stage"):
         payload["best"] = results[0]
 
     args.output_path.parent.mkdir(parents=True, exist_ok=True)
