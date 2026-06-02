@@ -178,6 +178,23 @@ def test_optuna_scalar_score_modes() -> None:
     ) == pytest.approx(20.0)
 
 
+def test_parse_optional_int_grid() -> None:
+    mod = _load_script_module()
+    assert mod._parse_optional_int_grid(None) is None
+    assert mod._parse_optional_int_grid("3,4,10") == [3, 4, 10]
+    with pytest.raises(ValueError, match="1 以上"):
+        mod._parse_optional_int_grid("0,3")
+
+
+def test_build_params_for_run_max_tickets() -> None:
+    mod = _load_script_module()
+    base = PortfolioParams(single_race_max_tickets_total=6, single_race_max_tickets_per_bet_type=4)
+    out = mod._build_params_for_run(base, max_tickets_total=10, ticket_count_weight=0.35, objective_or_hit_weight=None)
+    assert out.single_race_max_tickets_total == 10
+    assert out.single_race_max_tickets_per_bet_type == 4
+    assert out.single_race_objective_ticket_count_weight == 0.35
+
+
 def test_summarize_settlement_cohort_metrics() -> None:
     """決済列が揃うコホートで期待対実現の集計が付くこと."""
     mod = _load_script_module()

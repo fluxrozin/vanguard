@@ -11,6 +11,7 @@ from pathlib import Path
 import pandas as pd
 import structlog
 
+from vanguard.analysis.metrics_utils import compute_drawdown
 from vanguard.analysis.pandas_datetime import as_normalized_timestamp
 from vanguard.analysis.portfolio_simulator import PortfolioParams
 from vanguard.analysis.single_race_backtest_settlement import (
@@ -26,11 +27,77 @@ from vanguard.analysis.single_race_optimizer import (
     resolve_single_race_budget,
     scale_single_race_selected_stakes,
 )
+from vanguard.analysis.tactic_stake_policy import apply_tactic_stake_policy
 from vanguard.models.prediction import PredictionTicket
 from vanguard.repositories.payout_repository import PayoutRow
 from vanguard.services.prediction_service import _build_ticket_candidates, _ev_threshold_eri
+from vanguard.services.tactic_profile import apply_tactic_profile_to_portfolio_params, get_tactic_profile
 
 logger = structlog.get_logger()
+
+_EV_THRESHOLD_FIELD_NAMES: tuple[str, ...] = (
+    "ev_threshold_win",
+    "ev_threshold_show",
+    "ev_threshold_wide",
+    "ev_threshold_frame_quinella",
+    "ev_threshold_quinella",
+    "ev_threshold_exacta",
+    "ev_threshold_trio",
+    "ev_threshold_trifecta",
+)
+
+
+def _apply_ev_threshold_shift(params: PortfolioParams, shift: float) -> PortfolioParams:
+    """全券種 EV 閾値に同一シフトを加える (一時的な多点可視化用)."""
+    if abs(shift) < 1e-12:
+        return params
+    update = {name: max(0.0, float(getattr(params, name)) + shift) for name in _EV_THRESHOLD_FIELD_NAMES}
+    return params.model_copy(update=update)
+
+
+def apply_multi_ticket_stress_profile(
+    params: PortfolioParams,
+    *,
+    ev_threshold_shift: float = -0.05,
+    pair_topk: int = 10,
+    kelly_max_bet_per_ticket: int = 350,
+    enforce_tactic_gates: bool = True,
+) -> PortfolioParams:
+    """上限以外のレバーで多点化を一時的に引き出す (本番設定ではない).
+
+    - 候補プール拡大 (pair_topk)
+    - 通過候補増 (EV 閾値シフト)
+    - 1 点あたり Kelly 上限を下げ予算に載せやすくする
+    - 貪欲 + OR + 枚数ボーナス
+    - 任意で min_distinct / min_tickets ゲート追い込み
+    """
+    topk = max(3, int(pair_topk))
+    kelly_cap = max(100, int(kelly_max_bet_per_ticket))
+    shifted = _apply_ev_threshold_shift(params, ev_threshold_shift)
+    gate_min_tickets = 2 if enforce_tactic_gates else 0
+    return shifted.model_copy(
+        update={
+            "single_race_min_total_expected_profit_jpy": 0,
+            "single_race_gate_min_ticket_count": gate_min_tickets,
+            "single_race_gate_max_concentration_share": 0.95,
+            "single_race_max_share_per_bet_type": 0.50,
+            "single_race_max_share_per_horse": 0.45,
+            "single_race_max_tickets_per_bet_type": 10,
+            "single_race_min_expected_return_index": 1.0,
+            "single_race_objective_or_hit_weight": 600.0,
+            "single_race_objective_ticket_count_weight": 0.50,
+            "single_race_objective_profit_sum_weight": 0.25,
+            "single_race_objective_concentration_penalty_weight": 0.02,
+            "single_race_min_distinct_horses": 3 if enforce_tactic_gates else 1,
+            "single_race_max_distinct_horses": 8,
+            "kelly_max_bet_per_ticket": kelly_cap,
+            "wide_pair_topk": topk,
+            "quinella_pair_topk": topk,
+            "frame_quinella_pair_topk": topk,
+            "trio_topk": topk,
+            "trifecta_topk": min(8, topk),
+        }
+    )
 
 
 @dataclass(frozen=True)
@@ -54,6 +121,7 @@ class RaceResult:
     realized_n_hits: int | None = None
     realized_n_tickets: int | None = None
     settlement_skip_reason: str | None = None
+    race_date: str | None = None
 
 
 def _parse_args() -> argparse.Namespace:
@@ -206,6 +274,91 @@ def _parse_args() -> argparse.Namespace:
         default=5000.0,
         help="composite モード: ticket_hit_rate_settlement_cohort の係数",
     )
+    parser.add_argument(
+        "--max-tickets-total-grid",
+        default=None,
+        help=(
+            "single_race_max_tickets_total のグリッド(カンマ区切り整数、例: 3,4,6,8,10,15)。"
+            "未指定時は portfolio / 戦術プロファイルの値を1通りだけ使用する"
+        ),
+    )
+    parser.add_argument(
+        "--ticket-count-weight-grid",
+        default=None,
+        help=(
+            "single_race_objective_ticket_count_weight のグリッド(カンマ区切り、例: 0,0.35)。"
+            "未指定時は portfolio / 戦術の値を使用する"
+        ),
+    )
+    parser.add_argument(
+        "--pro-race-tactic",
+        default=None,
+        choices=("conservative", "diversify", "aggressive"),
+        help=(
+            "指定時は TacticProfile v2 を PortfolioParams に写し、"
+            "選抜後に apply_tactic_stake_policy を適用する(本番 PRO 戦術に近い)"
+        ),
+    )
+    parser.add_argument(
+        "--single-race-budget-jpy",
+        type=int,
+        default=None,
+        help="max_bet_per_race と single_race_max_bet_per_race を同額で上書きする(例: 1500)",
+    )
+    parser.add_argument(
+        "--dd-initial-capital-jpy",
+        type=int,
+        default=100_000,
+        help="決済 DD 集計の初期資本(日次 race_date 集計用)",
+    )
+    parser.add_argument(
+        "--multi-ticket-stress",
+        action="store_true",
+        help=(
+            "多点可視化用の一時プロファイルを適用する "
+            "(EV 緩和・pair_topk 拡大・Kelly 上限低下・or_hit+枚数ボーナス貪欲)。本番設定ではない"
+        ),
+    )
+    parser.add_argument(
+        "--ev-threshold-shift",
+        type=float,
+        default=None,
+        help="全券種 ev_threshold_* への加算(負で緩和)。--multi-ticket-stress 時の既定は -0.05",
+    )
+    parser.add_argument(
+        "--pair-topk",
+        type=int,
+        default=None,
+        help="wide/quinella/frame/trio の pair_topk を同値で上書き。stress 既定 10",
+    )
+    parser.add_argument(
+        "--kelly-max-bet-per-ticket",
+        type=int,
+        default=None,
+        help="1 点 Kelly 上限(円)。stress 既定 350",
+    )
+    parser.add_argument(
+        "--enforce-tactic-gates",
+        action="store_true",
+        default=None,
+        help="min_distinct_horses / min_tickets ゲート追い込みを選抜に有効化する",
+    )
+    parser.add_argument(
+        "--no-enforce-tactic-gates",
+        action="store_true",
+        help="--enforce-tactic-gates を明示的に無効化する",
+    )
+    parser.add_argument(
+        "--scale-stakes-to-budget",
+        action="store_true",
+        default=None,
+        help="選抜後に scale_single_race_selected_stakes で予算へ比例拡大する",
+    )
+    parser.add_argument(
+        "--no-scale-stakes-to-budget",
+        action="store_true",
+        help="--scale-stakes-to-budget を明示的に無効化する",
+    )
     return parser.parse_args()
 
 
@@ -228,6 +381,140 @@ def _parse_selector_modes(raw: str) -> list[str]:
         msg = "selector-modes が空である"
         raise ValueError(msg)
     return modes
+
+
+def _parse_optional_int_grid(raw: str | None) -> list[int] | None:
+    """None のときグリッドなし。指定時は正の整数列を返す."""
+    if raw is None or not str(raw).strip():
+        return None
+    values = [int(token.strip()) for token in str(raw).split(",") if token.strip()]
+    if not values:
+        msg = "max-tickets-total-grid が空である"
+        raise ValueError(msg)
+    for v in values:
+        if v < 1:
+            msg = f"max_tickets_total は 1 以上である必要がある: {v}"
+            raise ValueError(msg)
+    return values
+
+
+def _parse_optional_float_grid(raw: str | None) -> list[float] | None:
+    if raw is None or not str(raw).strip():
+        return None
+    values = [float(token.strip()) for token in str(raw).split(",") if token.strip()]
+    if not values:
+        msg = "ticket-count-weight-grid が空である"
+        raise ValueError(msg)
+    return values
+
+
+def _apply_pro_race_tactic_params(params: PortfolioParams, tactic: str | None) -> PortfolioParams:
+    if tactic is None:
+        return params
+    return apply_tactic_profile_to_portfolio_params(params=params, pro_race_tactic=tactic)  # type: ignore[arg-type]
+
+
+def _apply_single_race_budget_override(params: PortfolioParams, budget_jpy: int | None) -> PortfolioParams:
+    if budget_jpy is None or budget_jpy <= 0:
+        return params
+    cap = int(budget_jpy)
+    return params.model_copy(
+        update={
+            "max_bet_per_race": cap,
+            "single_race_max_bet_per_race": cap,
+        }
+    )
+
+
+def _build_params_for_run(
+    base: PortfolioParams,
+    *,
+    max_tickets_total: int | None,
+    ticket_count_weight: float | None,
+    objective_or_hit_weight: float | None,
+) -> PortfolioParams:
+    """グリッドセル用に PortfolioParams を組み立てる."""
+    update_fields: dict[str, int | float] = {}
+    if max_tickets_total is not None:
+        per_type = max(1, int(base.single_race_max_tickets_per_bet_type))
+        update_fields["single_race_max_tickets_total"] = int(max_tickets_total)
+        update_fields["single_race_max_tickets_per_bet_type"] = min(per_type, int(max_tickets_total))
+    if ticket_count_weight is not None:
+        update_fields["single_race_objective_ticket_count_weight"] = float(ticket_count_weight)
+    if objective_or_hit_weight is not None:
+        update_fields["single_race_objective_or_hit_weight"] = float(objective_or_hit_weight)
+    if not update_fields:
+        return base
+    return base.model_copy(update=update_fields)
+
+
+def _resolve_stress_cli_flags(args: argparse.Namespace) -> tuple[bool, bool]:
+    """--multi-ticket-stress 時の enforce / scale の既定を解決する."""
+    enforce: bool
+    if args.no_enforce_tactic_gates:
+        enforce = False
+    elif args.enforce_tactic_gates:
+        enforce = True
+    else:
+        enforce = bool(args.multi_ticket_stress)
+    scale: bool
+    if args.no_scale_stakes_to_budget:
+        scale = False
+    elif args.scale_stakes_to_budget:
+        scale = True
+    else:
+        scale = bool(args.multi_ticket_stress)
+    return enforce, scale
+
+
+def _finalize_selected_tickets(
+    *,
+    selected: SingleRaceOptimizationResult,
+    candidates: list[PredictionTicket],
+    ev_thresholds: dict[str, float],
+    params: PortfolioParams,
+    cover_pass: bool,
+    pro_race_tactic: str | None,
+    scale_stakes_to_budget: bool = False,
+) -> tuple[SingleRaceOptimizationResult, int | None]:
+    """選抜後の賭け金ポリシー(戦術 stake / カバー通過+scaling)を適用する."""
+    final: SingleRaceOptimizationResult = selected
+    stage1_ticket_count: int | None = None
+    if not selected.tickets:
+        return final, stage1_ticket_count
+
+    if pro_race_tactic is not None:
+        profile = get_tactic_profile(pro_race_tactic)  # type: ignore[arg-type]
+        if profile is not None:
+            staked = apply_tactic_stake_policy(
+                tickets=list(selected.tickets),
+                params=params,
+                profile=profile,
+            ).tickets
+            return build_single_race_result_from_tickets(selected=staked, params=params), stage1_ticket_count
+
+    if cover_pass:
+        stage1_ticket_count = int(selected.ticket_count)
+        merged = append_single_race_cover_pass(
+            primary=list(selected.tickets),
+            candidate_pool=candidates,
+            ev_thresholds=ev_thresholds,
+            params=params,
+        )
+        budget_cap = resolve_single_race_budget(params=params)
+        scaled = scale_single_race_selected_stakes(merged, params=params, budget_cap=budget_cap)
+        return build_single_race_result_from_tickets(selected=scaled, params=params), stage1_ticket_count
+
+    if scale_stakes_to_budget and selected.tickets:
+        budget_cap = resolve_single_race_budget(params=params)
+        scaled = scale_single_race_selected_stakes(
+            list(selected.tickets),
+            params=params,
+            budget_cap=budget_cap,
+        )
+        return build_single_race_result_from_tickets(selected=scaled, params=params), stage1_ticket_count
+
+    return final, stage1_ticket_count
 
 
 def _parse_optional_objective_or_hit_weights(raw: str | None, *, max_bound: float) -> list[float] | None:
@@ -308,14 +595,13 @@ def _optuna_scalar_score(
 
 
 def _load_params(path: Path) -> PortfolioParams:
+    """週次 TOML + 予算正本マージで PortfolioParams を読む (標準経路と整合)."""
+    from vanguard.analysis.portfolio_simulator import load_params_from_toml
+
     if not path.exists():
         logger.warning("portfolio 設定が存在しないためデフォルト値を使用", path=str(path))
         return PortfolioParams()
-    import tomllib
-
-    with path.open("rb") as f:
-        raw = tomllib.load(f)
-    return PortfolioParams.model_validate(raw)
+    return load_params_from_toml(path)
 
 
 def _apply_single_race_cover_override(params: PortfolioParams, override_raw: str | None) -> PortfolioParams:
@@ -446,10 +732,19 @@ def _select(
     candidates: list[PredictionTicket],
     params: PortfolioParams,
     selector_mode: str,
+    enforce_tactic_gates: bool = False,
 ) -> SingleRaceOptimizationResult:
     if selector_mode == "milp":
-        return optimize_single_race_tickets_milp(candidates=candidates, params=params)
-    return optimize_single_race_tickets(candidates=candidates, params=params)
+        return optimize_single_race_tickets_milp(
+            candidates=candidates,
+            params=params,
+            enforce_distinct_horse_limits=enforce_tactic_gates,
+        )
+    return optimize_single_race_tickets(
+        candidates=candidates,
+        params=params,
+        enforce_distinct_horse_limits=enforce_tactic_gates,
+    )
 
 
 def _run_single_matrix(
@@ -462,6 +757,9 @@ def _run_single_matrix(
     cover_pass: bool,
     with_settlement: bool,
     supplement_payout_rows: list[PayoutRow] | None,
+    pro_race_tactic: str | None = None,
+    enforce_tactic_gates: bool = False,
+    scale_stakes_to_budget: bool = False,
 ) -> list[RaceResult]:
     ev_thresholds = _ev_threshold_eri(params)
     results: list[RaceResult] = []
@@ -479,21 +777,25 @@ def _run_single_matrix(
             params=params,
         )
         executable = [ticket for ticket in candidates if ticket.expected_return_index >= ev_thresholds[ticket.bet_type]]
-        selected = _select(candidates=executable, params=params, selector_mode=selector_mode)
-        final: SingleRaceOptimizationResult = selected
-        stage1_ticket_count: int | None = None
-        if cover_pass and selected.tickets:
-            stage1_ticket_count = int(selected.ticket_count)
-            merged = append_single_race_cover_pass(
-                primary=list(selected.tickets),
-                candidate_pool=candidates,
-                ev_thresholds=ev_thresholds,
-                params=params,
-            )
-            budget_cap = resolve_single_race_budget(params=params)
-            scaled = scale_single_race_selected_stakes(merged, params=params, budget_cap=budget_cap)
-            final = build_single_race_result_from_tickets(selected=scaled, params=params)
+        selected = _select(
+            candidates=executable,
+            params=params,
+            selector_mode=selector_mode,
+            enforce_tactic_gates=enforce_tactic_gates,
+        )
+        final, stage1_ticket_count = _finalize_selected_tickets(
+            selected=selected,
+            candidates=candidates,
+            ev_thresholds=ev_thresholds,
+            params=params,
+            cover_pass=cover_pass,
+            pro_race_tactic=pro_race_tactic,
+            scale_stakes_to_budget=scale_stakes_to_budget,
+        )
         gate_reasons = ";".join(final.gate_reasons) if final.gate_reasons else None
+        race_date_val: str | None = None
+        if "race_date" in race_df.columns and not race_df["race_date"].isna().all():
+            race_date_val = str(race_df["race_date"].iloc[0])
         rs: tuple[int | None, int | None, int | None, int | None, int | None] = (None, None, None, None, None)
         settlement_skip: str | None = None
         if with_settlement:
@@ -530,12 +832,13 @@ def _run_single_matrix(
                 realized_n_hits=rs[3],
                 realized_n_tickets=rs[4],
                 settlement_skip_reason=settlement_skip,
+                race_date=race_date_val,
             )
         )
     return results
 
 
-def _summarize(rows: list[RaceResult]) -> dict[str, object]:
+def _summarize(rows: list[RaceResult], *, dd_initial_capital_jpy: int = 100_000) -> dict[str, object]:
     if not rows:
         return {
             "n_races": 0,
@@ -592,6 +895,25 @@ def _summarize(rows: list[RaceResult]) -> dict[str, object]:
             n_h = float(frame.loc[ok, "realized_n_hits"].sum())
             n_t = float(frame.loc[ok, "realized_n_tickets"].sum())
             summary["ticket_hit_rate_settlement_cohort"] = float(n_h / n_t) if n_t > 0 else 0.0
+            total_stake = float(frame.loc[ok, "realized_total_stake_jpy"].sum())
+            total_return = float(frame.loc[ok, "realized_total_return_jpy"].sum())
+            summary["total_realized_stake_jpy"] = int(total_stake)
+            summary["total_realized_return_jpy"] = int(total_return)
+            summary["total_realized_profit_jpy"] = int(frame.loc[ok, "realized_profit_jpy"].sum())
+            summary["roi_realized_settlement_cohort"] = float(total_return / total_stake) if total_stake > 0 else 0.0
+            if "race_date" in frame.columns and bool(frame.loc[ok, "race_date"].notna().any()):
+                daily = (
+                    frame.loc[ok, ["race_date", "realized_profit_jpy"]]
+                    .dropna()
+                    .groupby("race_date", as_index=False)["realized_profit_jpy"]
+                    .sum()
+                    .sort_values("race_date")
+                )
+                if not daily.empty:
+                    summary["max_drawdown_settlement_cohort"] = compute_drawdown(
+                        daily["realized_profit_jpy"],
+                        initial_capital=float(max(dd_initial_capital_jpy, 1)),
+                    )
         skips = frame[frame["settlement_skip_reason"].notna()]["settlement_skip_reason"]
         if not skips.empty:
             summary["settlement_skip_counts"] = {str(k): int(v) for k, v in skips.value_counts().items()}
@@ -623,6 +945,8 @@ def _run_or_hit_optuna_study(
     composite_w_expected: float,
     composite_w_realized: float,
     composite_w_hit: float,
+    pro_race_tactic: str | None,
+    dd_initial_capital_jpy: int,
 ) -> dict[str, object]:
     """objective_or_hit_weight を Optuna で探索する(lgbm・selector は固定)."""
     import optuna
@@ -642,8 +966,9 @@ def _run_or_hit_optuna_study(
             cover_pass=cover_pass,
             with_settlement=with_settlement,
             supplement_payout_rows=supplement_payout_rows,
+            pro_race_tactic=pro_race_tactic,
         )
-        summary = _summarize(race_rows)
+        summary = _summarize(race_rows, dd_initial_capital_jpy=dd_initial_capital_jpy)
         score = _optuna_scalar_score(
             summary,
             score_mode=score_mode,
@@ -689,9 +1014,57 @@ def main() -> None:
     modes = _parse_selector_modes(args.selector_modes)
     race_date_lte = _parse_optional_iso_date(args.race_date_lte)
     race_date_gte = _parse_optional_iso_date(args.race_date_gte)
-    params = _apply_single_race_cover_override(
-        _load_params(Path(args.portfolio_config_path)),
-        args.single_race_cover_pass_enabled,
+    params = _apply_single_race_budget_override(
+        _apply_pro_race_tactic_params(
+            _apply_single_race_cover_override(
+                _load_params(Path(args.portfolio_config_path)),
+                args.single_race_cover_pass_enabled,
+            ),
+            args.pro_race_tactic,
+        ),
+        args.single_race_budget_jpy,
+    )
+    enforce_tactic_gates, scale_stakes_to_budget = _resolve_stress_cli_flags(args)
+    if args.multi_ticket_stress:
+        ev_shift = -0.05 if args.ev_threshold_shift is None else float(args.ev_threshold_shift)
+        pair_topk = 10 if args.pair_topk is None else int(args.pair_topk)
+        kelly_cap = 350 if args.kelly_max_bet_per_ticket is None else int(args.kelly_max_bet_per_ticket)
+        params = apply_multi_ticket_stress_profile(
+            params,
+            ev_threshold_shift=ev_shift,
+            pair_topk=pair_topk,
+            kelly_max_bet_per_ticket=kelly_cap,
+            enforce_tactic_gates=enforce_tactic_gates,
+        )
+        logger.info(
+            "多点ストレスプロファイルを適用",
+            ev_threshold_shift=ev_shift,
+            pair_topk=pair_topk,
+            kelly_max_bet_per_ticket=kelly_cap,
+            enforce_tactic_gates=enforce_tactic_gates,
+            scale_stakes_to_budget=scale_stakes_to_budget,
+        )
+    elif args.ev_threshold_shift is not None:
+        params = _apply_ev_threshold_shift(params, float(args.ev_threshold_shift))
+    if args.pair_topk is not None and not args.multi_ticket_stress:
+        topk = max(3, int(args.pair_topk))
+        params = params.model_copy(
+            update={
+                "wide_pair_topk": topk,
+                "quinella_pair_topk": topk,
+                "frame_quinella_pair_topk": topk,
+                "trio_topk": topk,
+                "trifecta_topk": min(8, topk),
+            }
+        )
+    if args.kelly_max_bet_per_ticket is not None and not args.multi_ticket_stress:
+        params = params.model_copy(update={"kelly_max_bet_per_ticket": max(100, int(args.kelly_max_bet_per_ticket))})
+
+    max_tickets_grid = _parse_optional_int_grid(args.max_tickets_total_grid)
+    ticket_count_weight_grid = _parse_optional_float_grid(args.ticket_count_weight_grid)
+    max_tickets_list: list[int | None] = [int(x) for x in max_tickets_grid] if max_tickets_grid else [None]
+    ticket_count_weight_list: list[float | None] = (
+        [float(x) for x in ticket_count_weight_grid] if ticket_count_weight_grid else [None]
     )
 
     optuna_trials = int(args.or_hit_weight_optuna_trials)
@@ -750,6 +1123,8 @@ def main() -> None:
                 composite_w_expected=float(args.or_hit_optuna_composite_w_expected),
                 composite_w_realized=float(args.or_hit_optuna_composite_w_realized),
                 composite_w_hit=float(args.or_hit_optuna_composite_w_hit),
+                pro_race_tactic=args.pro_race_tactic,
+                dd_initial_capital_jpy=int(args.dd_initial_capital_jpy),
             )
             block["predictions_path"] = str(pred_path)
             optuna_blocks.append(block)
@@ -762,51 +1137,67 @@ def main() -> None:
             )
             continue
 
-        for or_w in or_hit_override_list:
-            params_run = (
-                params.model_copy(update={"single_race_objective_or_hit_weight": float(or_w)})
-                if or_w is not None
-                else params
-            )
-            for weight in weights:
-                for mode in modes:
-                    race_rows = _run_single_matrix(
-                        df=df,
-                        params=params_run,
-                        lgbm_weight=weight,
-                        selector_mode=mode,
-                        max_races=int(args.max_races),
-                        cover_pass=bool(args.cover_pass),
-                        with_settlement=bool(args.with_settlement),
-                        supplement_payout_rows=supplement_payout_rows,
+        for max_tickets in max_tickets_list:
+            for ticket_count_weight in ticket_count_weight_list:
+                for or_w in or_hit_override_list:
+                    params_run = _build_params_for_run(
+                        params,
+                        max_tickets_total=max_tickets,
+                        ticket_count_weight=ticket_count_weight,
+                        objective_or_hit_weight=float(or_w) if or_w is not None else None,
                     )
-                    summary = _summarize(race_rows)
-                    logger.info(
-                        "single_race_opt 実験結果",
-                        predictions=str(pred_path),
-                        lgbm_weight=weight,
-                        selector_mode=mode,
-                        objective_or_hit_weight=(
-                            float(or_w) if or_w is not None else float(params.single_race_objective_or_hit_weight)
-                        ),
-                        cover_pass=bool(args.cover_pass),
-                        single_race_cover_pass_enabled=params_run.single_race_cover_pass_enabled,
-                        summary=summary,
-                    )
-                    runs.append(
-                        {
-                            "predictions_path": str(pred_path),
-                            "lgbm_weight": weight,
-                            "selector_mode": mode,
-                            "objective_or_hit_weight": (
-                                float(or_w) if or_w is not None else float(params.single_race_objective_or_hit_weight)
-                            ),
-                            "objective_or_hit_weight_from_portfolio": or_w is None,
-                            "cover_pass": bool(args.cover_pass),
-                            "single_race_cover_pass_enabled": params_run.single_race_cover_pass_enabled,
-                            "summary": summary,
-                        }
-                    )
+                    for weight in weights:
+                        for mode in modes:
+                            race_rows = _run_single_matrix(
+                                df=df,
+                                params=params_run,
+                                lgbm_weight=weight,
+                                selector_mode=mode,
+                                max_races=int(args.max_races),
+                                cover_pass=bool(args.cover_pass),
+                                with_settlement=bool(args.with_settlement),
+                                supplement_payout_rows=supplement_payout_rows,
+                                pro_race_tactic=args.pro_race_tactic,
+                                enforce_tactic_gates=enforce_tactic_gates,
+                                scale_stakes_to_budget=scale_stakes_to_budget,
+                            )
+                            summary = _summarize(
+                                race_rows,
+                                dd_initial_capital_jpy=int(args.dd_initial_capital_jpy),
+                            )
+                            logger.info(
+                                "single_race_opt 実験結果",
+                                predictions=str(pred_path),
+                                lgbm_weight=weight,
+                                selector_mode=mode,
+                                max_tickets_total=params_run.single_race_max_tickets_total,
+                                ticket_count_weight=params_run.single_race_objective_ticket_count_weight,
+                                objective_or_hit_weight=params_run.single_race_objective_or_hit_weight,
+                                pro_race_tactic=args.pro_race_tactic,
+                                cover_pass=bool(args.cover_pass),
+                                single_race_cover_pass_enabled=params_run.single_race_cover_pass_enabled,
+                                summary=summary,
+                            )
+                            runs.append(
+                                {
+                                    "predictions_path": str(pred_path),
+                                    "lgbm_weight": weight,
+                                    "selector_mode": mode,
+                                    "max_tickets_total": int(params_run.single_race_max_tickets_total),
+                                    "max_tickets_per_bet_type": int(params_run.single_race_max_tickets_per_bet_type),
+                                    "ticket_count_weight": float(params_run.single_race_objective_ticket_count_weight),
+                                    "objective_or_hit_weight": float(params_run.single_race_objective_or_hit_weight),
+                                    "objective_or_hit_weight_from_portfolio": or_w is None,
+                                    "pro_race_tactic": args.pro_race_tactic,
+                                    "multi_ticket_stress": bool(args.multi_ticket_stress),
+                                    "enforce_tactic_gates": enforce_tactic_gates,
+                                    "scale_stakes_to_budget": scale_stakes_to_budget,
+                                    "single_race_budget_jpy": args.single_race_budget_jpy,
+                                    "cover_pass": bool(args.cover_pass),
+                                    "single_race_cover_pass_enabled": params_run.single_race_cover_pass_enabled,
+                                    "summary": summary,
+                                }
+                            )
 
     output_path = Path(args.output_json) if args.output_json else _default_output_path()
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -834,6 +1225,17 @@ def main() -> None:
         "cover_pass": bool(args.cover_pass),
         "with_settlement": bool(args.with_settlement),
         "settlement_payouts_csv": str(args.settlement_payouts_csv) if args.settlement_payouts_csv else None,
+        "max_tickets_total_grid": max_tickets_grid,
+        "ticket_count_weight_grid": ticket_count_weight_grid,
+        "pro_race_tactic": args.pro_race_tactic,
+        "multi_ticket_stress": bool(args.multi_ticket_stress),
+        "enforce_tactic_gates": enforce_tactic_gates,
+        "scale_stakes_to_budget": scale_stakes_to_budget,
+        "ev_threshold_shift": args.ev_threshold_shift,
+        "pair_topk": args.pair_topk,
+        "kelly_max_bet_per_ticket_override": args.kelly_max_bet_per_ticket,
+        "single_race_budget_jpy": args.single_race_budget_jpy,
+        "dd_initial_capital_jpy": int(args.dd_initial_capital_jpy),
         "runs": runs,
         "or_hit_optuna": optuna_blocks if optuna_blocks else None,
     }
