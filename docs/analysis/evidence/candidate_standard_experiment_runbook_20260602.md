@@ -132,6 +132,21 @@ uv run task analysis:build-preset-experiment-comparison-v3
 
 スモーク: 各コマンドに `--max-races-per-window 400` を付与する。
 
+### 6.1 標準 vs v3 長期比較（2 プリセットのみ）
+
+証跡: [`standard_v3_longterm_comparison_20260602.md`](./standard_v3_longterm_comparison_20260602.md)
+
+```bash
+uv run task analysis:build-standard-v3-longterm-comparison
+```
+
+| 出力                                                                 | 内容                            |
+| -------------------------------------------------------------------- | ------------------------------- |
+| `artifacts/monitoring/standard_v3_longterm_comparison_20260602.json` | 合算・窓別・月次・券種別・差分  |
+| `docs/analysis/evidence/standard_v3_longterm_comparison_20260602.md` | サマリ（`--write-md` で再生成） |
+
+4 戦術を含めない専用 BT。比較定義は証跡 §4 を参照すること。
+
 ---
 
 ## 7. トラブルシュート

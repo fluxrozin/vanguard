@@ -309,6 +309,7 @@ objective_or_hit, ticket_count, concentration, profit_sum
 - **3 トラック格子**（or_hit / gate4+利益 / EV shift）→ 購入最大化は **B: gate4 + profit≥800 + or480**
 - **`v3_defaults` 仮反映（B）** — 合議前
 - **4 戦術比較 @3k（B 反映後）**: 平均 **5.44 点**、消化 **0.82**、ROI **1.037**、DD **-0.72**、購入 **250**
+- **標準 vs v3 長期 BT**（2 窓・4198 レース）: 証跡 [`standard_v3_longterm_comparison_20260602.md`](./standard_v3_longterm_comparison_20260602.md) — v3 は合算 ROI/DD/Sharpe 優位、購入率 6%
 - **注意**: Max DD は比率定義で -1 未満もありうる（equity マイナス）。採用ゲート (-0.20/-0.30) とは別スケール
 - **未着手**: 本番 `standard` 写像
 

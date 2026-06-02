@@ -215,7 +215,27 @@ JSON: `artifacts/monitoring/candidate_v3_tune_three_tracks_20260602.json`
 
 代替プロファイル（コード正本・比較用）: `v3_or_hit_track_best()` / `v3_ev_offset_track_best()`
 
-## 13. 次
+## 13. 標準 vs v3 長期比較（2 窓・全 OOF）
+
+4 戦術混在ではなく **標準 + v3 のみ** の拡張 BT。
+
+```bash
+uv run task analysis:build-standard-v3-longterm-comparison
+```
+
+証跡: [`standard_v3_longterm_comparison_20260602.md`](./standard_v3_longterm_comparison_20260602.md)
+
+| 観点            | 標準          | v3（B 仮）        |
+| --------------- | ------------- | ----------------- |
+| 購入レース / 率 | 975 / 23%     | 250 / 6%          |
+| ROI / Max DD    | 0.890 / -1.34 | **1.037 / -0.72** |
+| Sharpe          | -1.52         | **0.45**          |
+
+窓別: 2023_2024 は標準 ROI 優位、2024_2025 は v3 が ROI・DD とも優位。
+
+JSON: `artifacts/monitoring/standard_v3_longterm_comparison_20260602.json`
+
+## 14. 次
 
 - 本番写像（`get_single_race_option_presets` / API）の設計と合議
 - プロファイル確定後の `v3_defaults` 正本化
