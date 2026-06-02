@@ -79,6 +79,12 @@ artifacts/portfolio_opt/**/*_nohup.log
 
 # monitoring バッチ実行ログ（再現は task / 手順）
 artifacts/monitoring/*_run.log
+artifacts/monitoring/**/*.log
+
+# backtest 実験実行ログ・スモーク JSON（正本は日付付き JSON + evidence MD）
+artifacts/backtest/**/*.log
+artifacts/backtest/*_run.log
+artifacts/backtest/*smoke*.json
 # Approach B 連系払戻 supplement（`analysis:build-preset-backtest-milp --export-settlement` で再生成）
 artifacts/monitoring/preset_backtest_milp_settlement/
 
