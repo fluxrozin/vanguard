@@ -26,6 +26,11 @@ P0A_CONFIG_PATHS: tuple[tuple[str, Path], ...] = (
     ),
 )
 
+P0A_L1_CONFIG_PATHS: tuple[tuple[str, Path], ...] = (
+    ("stage1_l1", Path("configs/backtest/layer1_pure_wf_l1_1_i2_w23_infer_20260602.toml")),
+    ("meta_primary_l1", Path("configs/backtest/meta_model_layer1_pure_l1_1_i2_production_w23_20260602.toml")),
+)
+
 
 @dataclass(frozen=True)
 class PreflightItem:
@@ -146,28 +151,52 @@ def run_preflight(
     return payload
 
 
+def _resolve_config_paths(profile: str) -> tuple[tuple[str, Path], ...]:
+    if profile == "l1":
+        return P0A_L1_CONFIG_PATHS
+    if profile == "c02":
+        return P0A_CONFIG_PATHS
+    msg = f"未知の profile: {profile} (c02 または l1)"
+    raise ValueError(msg)
+
+
 def _parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="P0-A preflight: 4 TOML test_end 整合")
+    parser = argparse.ArgumentParser(description="P0-A preflight: TOML test_end 整合")
     parser.add_argument("--week-label", required=True, help="対象 ISO 週ラベル, 例: 2026w22")
+    parser.add_argument(
+        "--profile",
+        choices=("c02", "l1"),
+        default="c02",
+        help="c02=従来 4 TOML · l1=layer1_pure stage1 + primary meta (2 TOML)",
+    )
     parser.add_argument(
         "--expected-test-end",
         default=None,
-        help="環境変数 TEST_END 相当。4 TOML test_end と一致必須。省略時は TOML 相互一致のみ",
+        help="環境変数 TEST_END 相当。TOML test_end と一致必須。省略時は TOML 相互一致のみ",
     )
     parser.add_argument(
         "--output-json",
         type=Path,
-        default=Path("artifacts/monitoring/mvp_weekly/p0a_preflight_latest.json"),
+        default=None,
+        help="省略時は profile に応じた既定パスへ書き出す",
     )
     return parser.parse_args()
 
 
 def main() -> None:
     args = _parse_args()
+    config_paths = _resolve_config_paths(args.profile)
+    output_json = args.output_json
+    if output_json is None:
+        if args.profile == "l1":
+            output_json = Path("artifacts/monitoring/mvp_weekly/p0a_l1_preflight_latest.json")
+        else:
+            output_json = Path("artifacts/monitoring/mvp_weekly/p0a_preflight_latest.json")
     payload = run_preflight(
         week_label=args.week_label,
         expected_test_end=args.expected_test_end,
-        output_json=args.output_json,
+        config_paths=config_paths,
+        output_json=output_json,
     )
     print(  # noqa: T201
         json.dumps(

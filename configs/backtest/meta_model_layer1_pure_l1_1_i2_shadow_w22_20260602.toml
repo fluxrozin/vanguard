@@ -1,0 +1,56 @@
+# L1-2 shadow: L1-1 I2 Run 由来メタ CSV で 2026w22 週次比較（c02 primary との差分記録用）。
+# 入力: build_meta_dataset(L1 predictions + w22 confirmed odds)
+# 本番 primary は触らない — variant_label=l1_1_i2 で週次成果物を分離する。
+
+[run]
+name = "meta_model_layer1_pure_l1_1_i2_shadow_w22_20260602"
+seed = 42
+
+[data]
+input_path = "artifacts/meta_dataset/layer1_l1_1_i2/l1_1_i2_meta_dataset_20260602.csv"
+target_column = "target_return"
+aux_target_column = "is_profitable_bet"
+odds_snapshot = "t6"
+
+[period]
+train_start = "2025-01-01"
+test_end = "2026-05-31"
+fold_size_days = 30
+min_train_days = 120
+
+[model]
+objective = "huber"
+metric = "l1"
+n_estimators = 1100
+learning_rate = 0.02408090008031352
+max_depth = 6
+num_leaves = 64
+min_child_samples = 190
+min_child_weight = 0.001
+subsample = 0.8102136661660047
+colsample_bytree = 0.8550700186358837
+reg_alpha = 45.08428821792252
+reg_lambda = 6.726854688798179
+early_stopping_rounds = 100
+
+[strategy]
+thresholds = [-0.6913088396024815]
+odds_slippage_rates = [0.03]
+max_bets_per_race = 1
+min_odds = 5.0
+max_odds = 43.0
+fixed_bet_amount = 100
+trigger_mode = "race_top1"
+trigger_topk = 1
+trigger_daily_top_ratio = 0.05
+
+[strategy.band_slippage_rates]
+"3.5-10" = 0.03
+"10-30" = 0.03
+"30+" = 0.03
+
+[operations]
+correction_factor_reference = 1.0
+
+[text_embedding]
+enabled = false

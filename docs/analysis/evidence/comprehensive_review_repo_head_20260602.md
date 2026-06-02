@@ -89,7 +89,7 @@
 - [x] Layer1 純粋レーン移行計画を backlog に追記 — **`execution-backlog` L1-0〜L1-3**（2026-06-02）
 - [x] ライブ auto_halt — **意図的ライブ非配線**を `operations-guide` §4.2.2 に明記（2026-06-02）
 - [x] `uv run task quality` をローカル実行 — **2026-06-02 PASS**（`httpx2` · テスト隔離）
-- [ ] 別ホスト本番で `artifacts/models` 同期 — **WSL SSH 不可** · 手順 [`p0a_w22_nas_models_sync_attempt_20260602.md`](./p0a_w22_nas_models_sync_attempt_20260602.md)
+- [x] 別ホスト本番で `artifacts/models` 同期 — **2026-06-02 完了**（[`p0a_w22_nas_models_sync_attempt_20260602.md`](./p0a_w22_nas_models_sync_attempt_20260602.md)）
 
 ## G. 推奨検証コマンド
 

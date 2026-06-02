@@ -1,0 +1,59 @@
+{
+  "generated_at": "2026-06-02T02:45:59.989904+00:00",
+  "layer": "B",
+  "p4_opt": "OPT-4",
+  "replay_id": "20260602",
+  "soft_config": "artifacts/portfolio_opt/firm_bounded_20260527/best_portfolio_config.toml",
+  "week_labels": [
+    "2026w10",
+    "2026w11",
+    "2026w12",
+    "2026w13"
+  ],
+  "candidates": [
+    {
+      "candidate_id": "trial_36",
+      "trial_number": 36,
+      "oof_score": 1.0559783547859958,
+      "portfolio_config_path": "artifacts/portfolio_opt/hard_20260528/audit_trial_36.toml",
+      "replay_status": "PASS",
+      "gate10_pass": false,
+      "mean_roi": 0.5128418943925014,
+      "worst_max_drawdown": -20900.0,
+      "n_bets_total": 341,
+      "soft_mean_roi": 1.3677261593097612,
+      "roi_delta": -0.8548842649172598,
+      "dd_delta": -14543.871982196866
+    },
+    {
+      "candidate_id": "trial_1",
+      "trial_number": 1,
+      "oof_score": 0.3889758192109854,
+      "portfolio_config_path": "artifacts/portfolio_opt/hard_20260528/audit_trial_1.toml",
+      "replay_status": "PASS",
+      "gate10_pass": true,
+      "mean_roi": 2.294864501966524,
+      "worst_max_drawdown": -14900.0,
+      "n_bets_total": 257,
+      "soft_mean_roi": 1.3677261593097612,
+      "roi_delta": 0.9271383426567628,
+      "dd_delta": -8543.871982196866
+    },
+    {
+      "candidate_id": "firm_bounded",
+      "trial_number": null,
+      "oof_score": null,
+      "portfolio_config_path": "artifacts/portfolio_opt/firm_bounded_20260527/best_portfolio_config.toml",
+      "replay_status": "PASS",
+      "gate10_pass": false,
+      "mean_roi": 1.3677261593097612,
+      "worst_max_drawdown": -6356.128017803135,
+      "n_bets_total": 544,
+      "soft_mean_roi": 1.3677261593097612,
+      "roi_delta": 0.0,
+      "dd_delta": 0.0
+    }
+  ],
+  "status": "PASS",
+  "prod_go": false
+}

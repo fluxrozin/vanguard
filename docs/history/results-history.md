@@ -28,7 +28,7 @@
 
 **レイヤ分離**（[`docs-sync.md`](../guide/docs-sync.md) §1）: 週次 P0 の再現手順・数値は evidence `p0a_wNN_prep` が正本、§6 は要約のみ。直近キューは [`execution-backlog.md`](../guide/execution-backlog.md) 冒頭。
 
-**直近 §6**: §6.26 P0 w22 · §6.28 C#25 prod GO · §6.29 総合レビュー follow-up（2026-06-02）。
+**直近 §6**: §6.30 L1-3 本番切替 · §6.26 P0 w22 · §6.28 C#25 prod GO（2026-06-02）。
 
 ## 2. 基準線履歴
 
@@ -363,7 +363,7 @@
 | P0-A 成果物  | `artifacts/monitoring/mvp_weekly/2026w22.json`（`operation_recommendation.action=shrink`・`rollback_reason=rollback_roi_streak_warn`）。primary メタ Run `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260601-221724/`。スナップショット `artifacts/monitoring/mvp_weekly/status_snapshots/20260601_p0b_2026w22_check_weekly_operation_status.json`（`overall_ok=false`・補正 NaN 週）。                                                                                                       |
 | 運用判定     | `recommended_action=shrink`（`stop` ではない）。`check-weekly-operation-status` は **`cf_drift_rate` NaN** で `overall_ok=false`。週次 `n_bets`（補正サマリ）は **2**（帯域 3.5–10・週内全外れで補正 NaN）。                                                                                                                                                                                                                                                                                                                   |
 | no-bet 監視  | `race_decision` は **BET=47**・**NO_BET=1**。乖離監査 `prediction_source_divergence_20260601_p0a_w22.json`（`warnings=[]`・`top_horse_match_rate=0.95`）。                                                                                                                                                                                                                                                                                                                                                                     |
-| 本番反映     | 本実行は **ローカル / 開発ホスト**で `artifacts/models` を c02 Run で更新済み。**別ホスト本番**では `operations-guide.md` **§5.1.3** に従い `stage1_*` 同期と API 再起動を**別途確認**すること。                                                                                                                                                                                                                                                                                                                               |
+| 本番反映     | 開発ホストで `artifacts/models` を c02 Run で更新済み。**NAS 本番**へ `stage1_*` 同期 + API 再起動 **完了**（2026-06-02 · [`p0a_w22_nas_models_sync_attempt_20260602.md`](../analysis/evidence/p0a_w22_nas_models_sync_attempt_20260602.md)）                                                                                                                                                                                                                                                                                  |
 | 証跡         | [`p0a_w22_prep_20260601.md`](../analysis/evidence/p0a_w22_prep_20260601.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 ### 6.27 P17 Stage 4 ルート昇格リリース（2026-05-27）
@@ -394,12 +394,26 @@
 
 ### 6.29 総合レビュー follow-up 消化（2026-06-02）
 
-| 項目             | 内容                                                                                                                                                   |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| レビュー         | [`comprehensive_review_repo_head_20260602.md`](../analysis/evidence/comprehensive_review_repo_head_20260602.md) — **PASS with follow-ups**             |
-| 品質ゲート       | `uv run task quality` 実行 · `httpx2` 追加 · BetTypeSpec テスト隔離（`tests/conftest.py`）                                                             |
-| doc 追随         | R-repo_head-004 **解消済**（`system-design.md` L168 実装済）· R-repo_head-003 **doc クローズ**（`operations-guide` §4.2.2 意図的ライブ非配線）         |
-| Layer1 移行      | `execution-backlog` L1-0〜L1-3 計画追記（R-repo_head-001/002）                                                                                         |
-| forward プローブ | **2026-06-02** 再実行 — w23 **DB 0 行**（P0-A / C25-GO-2 **待機継続**）                                                                                |
-| NAS stage1 同期  | WSL から SSH **到達不可** — 手動手順 [`p0a_w22_nas_models_sync_attempt_20260602.md`](../analysis/evidence/p0a_w22_nas_models_sync_attempt_20260602.md) |
-| 残（DB 待ち）    | w23 P0-A 全鎖 · C25-GO-2 forward 目視 · Gate 1 層 A 本実行                                                                                             |
+| 項目             | 内容                                                                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| レビュー         | [`comprehensive_review_repo_head_20260602.md`](../analysis/evidence/comprehensive_review_repo_head_20260602.md) — **PASS with follow-ups**            |
+| 品質ゲート       | `uv run task quality` 実行 · `httpx2` 追加 · BetTypeSpec テスト隔離（`tests/conftest.py`）                                                            |
+| doc 追随         | R-repo_head-004 **解消済**（`system-design.md` L168 実装済）· R-repo_head-003 **doc クローズ**（`operations-guide` §4.2.2 意図的ライブ非配線）        |
+| Layer1 移行      | `execution-backlog` L1-0〜L1-3 計画追記（R-repo_head-001/002）                                                                                        |
+| forward プローブ | **2026-06-02** 再実行 — w23 **DB 0 行**（P0-A / C25-GO-2 **待機継続**）                                                                               |
+| NAS stage1 同期  | **完了**（2026-06-02 · NAS 手動 · [`p0a_w22_nas_models_sync_attempt_20260602.md`](../analysis/evidence/p0a_w22_nas_models_sync_attempt_20260602.md)） |
+| 残（DB 待ち）    | w23 P0-A 全鎖 · C25-GO-2 forward 目視 · Gate 1 層 A 本実行                                                                                            |
+
+### 6.30 Layer1 純粋レーン本番切替 L1-3（2026-06-02）
+
+| 項目          | 内容                                                                                                |
+| ------------- | --------------------------------------------------------------------------------------------------- |
+| 合議          | **可決** — c02 別枠から L1-1 I2 鎖へ開発ホスト `artifacts/models` 切替                              |
+| Stage1        | `layer1_pure_wf_l1_1_i2_20260602/20260602-121724` · 59 列 · `log_odds` なし                         |
+| Meta          | `meta_model_layer1_pure_l1_1_i2_production_20260602/20260602-135829` · merge CSV 入力               |
+| バックアップ  | `artifacts/models_backup_c02_l1_3_pre_cutover_20260602/`                                            |
+| 乖離監査      | `prediction_source_divergence_20260602_l1_3_production.json`（`warnings=[]`）                       |
+| NAS 反映      | **完了**（2026-06-02 · L1 `stage1_*` + `meta_*`）                                                   |
+| API・スモーク | **完了**（2026-06-02 · `docker compose restart api` · 予測 1 件）                                   |
+| 手動残        | P0 TOML 鎖（w23 到達後）                                                                            |
+| 証跡          | [`layer1_pure_l1_3_cutover_20260602.md`](../analysis/evidence/layer1_pure_l1_3_cutover_20260602.md) |

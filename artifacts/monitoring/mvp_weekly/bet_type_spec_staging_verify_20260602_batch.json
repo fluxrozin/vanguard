@@ -1,0 +1,37 @@
+{
+  "generated_at": "2026-06-02T02:24:16.418354+00:00",
+  "require_enabled": true,
+  "all_pass": true,
+  "checks": [
+    {
+      "name": "settings_api_bet_type_spec",
+      "passed": true,
+      "detail": "settings_api.bet_type_spec=True runtime=True"
+    },
+    {
+      "name": "settings_api_budget_neutral",
+      "passed": true,
+      "detail": "settings_api.bet_type_spec_budget_neutral=True runtime=True"
+    },
+    {
+      "name": "env_spec_raw",
+      "passed": true,
+      "detail": "VANGUARD_BET_TYPE_SPEC='1'"
+    },
+    {
+      "name": "env_neutral_raw",
+      "passed": true,
+      "detail": "VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL='1'"
+    },
+    {
+      "name": "staging_flags_on",
+      "passed": true,
+      "detail": "spec_on=True neutral_on=True"
+    },
+    {
+      "name": "race_neutral_smoke",
+      "passed": true,
+      "detail": "total_in=5000 total_out=5000 shape_changed=True"
+    }
+  ]
+}

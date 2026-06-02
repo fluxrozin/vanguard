@@ -93,6 +93,12 @@ def main() -> None:
     race_day = pd.to_datetime(df["race_date"], errors="coerce").dt.date
     mask = (race_day >= week_start) & (race_day <= week_end)
     out = df.loc[mask].copy()
+    if out.empty:
+        msg = (
+            f"対象週 {args.week_label} ({week_start}..{week_end}) に該当行が 0 件。"
+            f" input={in_path} の race_date 範囲を確認すること。"
+        )
+        raise ValueError(msg)
     out = _ensure_runtime_minute_columns(out)
     out = ensure_decision_style_columns(out, enrich_from_db=not args.no_enrich_style_from_db)
     out.to_csv(out_path, index=False)

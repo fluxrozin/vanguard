@@ -1,0 +1,13 @@
+{
+  "week_label": "2026w11",
+  "variant_label": "p4_firm_20260602_trial_1_soft",
+  "monitoring_only": true,
+  "status": "halt",
+  "triggered": [
+    "rolling_50_roi_below_0_85"
+  ],
+  "should_halt": true,
+  "staking_mode_for_simulation": "fractional_kelly",
+  "prior_bet_count": 330,
+  "prior_weekly_roi": 0.95
+}

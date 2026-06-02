@@ -270,7 +270,18 @@ def build_meta_dataset(args: argparse.Namespace) -> tuple[pd.DataFrame, BuildSum
 
     start_date = str(pred_df["race_date"].min().date())
     end_date = str(pred_df["race_date"].max().date())
-    odds_snapshot_df = _load_snapshot_odds(start_date=start_date, end_date=end_date, snapshot_key=args.odds_snapshot)
+    if args.force_predictions_odds_fallback:
+        odds_snapshot_df = pd.DataFrame(
+            columns=["race_id", "horse_number", "odds_snapshot", "minutes_before_snapshot"],
+        )
+        t30_source_rows = 0
+    else:
+        odds_snapshot_df = _load_snapshot_odds(
+            start_date=start_date,
+            end_date=end_date,
+            snapshot_key=args.odds_snapshot,
+        )
+        t30_source_rows = len(odds_snapshot_df)
     odds_snapshot_df = odds_snapshot_df.copy()
     odds_snapshot_df["race_id"] = odds_snapshot_df["race_id"].astype(str)
     odds_snapshot_df["horse_number"] = pd.to_numeric(odds_snapshot_df["horse_number"], errors="coerce").astype("Int64")
@@ -299,7 +310,6 @@ def build_meta_dataset(args: argparse.Namespace) -> tuple[pd.DataFrame, BuildSum
         secondary_odds_df = None
 
     input_rows = len(pred_df)
-    t30_source_rows = len(odds_snapshot_df)
     partial_fallback_rows = 0
 
     if args.partial_predictions_odds_fallback:

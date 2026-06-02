@@ -93,6 +93,8 @@ Layer1 純粋レーンでは **確定後オッズを特徴に入れない**。La
 - `layer1_banned_features_json = "<path>"` … 禁止列リスト JSON（§5）へのパス。`layer1_pure=true` のとき **必須**。
 - `layer1_pure=true` のとき **`include_odds` は false 必須**（`ModelConfig` で検証する）。
 
+**新規 Walk-Forward TOML テンプレート**（L1-0 正本）: `configs/backtest/walk_forward_layer1_pure.template.toml` を複製して使うこと。**`layer1_pure` と `layer1_banned_features_json` の省略は禁止**である。省略 + `include_odds=true` の組み合わせは `ModelConfig` ロード時に **structlog warning** を出す（レガシー c02 別枠の footgun 防止）。参照実装: `configs/backtest/layer1_pure_lane_reference.toml`。
+
 ### 4.2 禁止リスト検証の位置
 
 検証対象は **`run_walk_forward` / `run_walk_forward_ranking` が学習に用いる `all_feature_cols`（静的 + Target Encoding 列名）** とする。`get_feature_columns` だけに掛けない理由は、TE 列や将来の動的列が学習行列に入るためである。ランキング経路でも `layer1_pure` と禁止 JSON を **`run_walk_forward` と同じ契約**で渡せる。**補足**: `run_walk_forward` 内の補助 LambdaRank（`ranking_aux_mode=blend`）は主分類器と**同一の** `all_feature_cols` で学習するため、単体の `run_walk_forward_ranking` を呼ばなくても純粋レーンと列集合は一致する。

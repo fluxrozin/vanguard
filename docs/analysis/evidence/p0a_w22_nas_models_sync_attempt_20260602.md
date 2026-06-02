@@ -34,11 +34,16 @@ ssh -p 15722 deploy@ssh.keiba-lab.com \
 ## 状態
 
 - **WSL 自動同期**: **ブロック**（SSH 到達不可）
-- **手動同期**: **未実施**（運用者待ち）
+- **手動同期**: **完了**（2026-06-02 · 運用者実施 · DS1823xs `/volume1/docker/vanguard/artifacts/models/` · §5.1.3）
 - **BetTypeSpec env**: **完了**（C25-GO-1 · [`doctrine_integration_bet_type_spec_prod_go_20260602.md`](./doctrine_integration_bet_type_spec_prod_go_20260602.md)）
 - **OTP meta\_\* 同期**: **完了**（2026-06-01 · [`otp_ops_recommended_sequence_20260601.md`](./otp_ops_recommended_sequence_20260601.md)）
 
+## 完了（2026-06-02）
+
+運用者により P0 w22 由来の `stage1_*`（および週次パイプライン出力分の校正等）を NAS 本番へ同期し、`operations-guide.md` §5.1.3 に従い API 再起動を実施した。WSL からの自動 rsync は引き続き不可である。
+
 ## 関連
 
+- **L1-3 NAS 反映**（2026-06-02 · L1 `stage1_*` + `meta_*`）— [`layer1_pure_l1_3_cutover_20260602.md`](./layer1_pure_l1_3_cutover_20260602.md)
 - 総合レビュー R-repo_head follow-up · [`comprehensive_review_repo_head_20260602.md`](./comprehensive_review_repo_head_20260602.md)
 - P0 証跡: [`p0a_w22_prep_20260601.md`](./p0a_w22_prep_20260601.md)

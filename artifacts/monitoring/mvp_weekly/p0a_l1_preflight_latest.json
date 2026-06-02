@@ -1,0 +1,39 @@
+{
+  "ready": true,
+  "week_label": "2026w23",
+  "week_end": "2026-06-07",
+  "unified_test_end": "2026-06-07",
+  "expected_test_end": "2026-06-07",
+  "checks": [
+    {
+      "name": "config_exists:stage1_l1",
+      "ok": true,
+      "detail": "configs/backtest/layer1_pure_wf_l1_1_i2_w23_infer_20260602.toml"
+    },
+    {
+      "name": "test_end_covers_week:stage1_l1",
+      "ok": true,
+      "detail": "test_end=2026-06-07 week_end=2026-06-07"
+    },
+    {
+      "name": "config_exists:meta_primary_l1",
+      "ok": true,
+      "detail": "configs/backtest/meta_model_layer1_pure_l1_1_i2_production_w23_20260602.toml"
+    },
+    {
+      "name": "test_end_covers_week:meta_primary_l1",
+      "ok": true,
+      "detail": "test_end=2026-06-07 week_end=2026-06-07"
+    },
+    {
+      "name": "test_end_all_configs_match",
+      "ok": true,
+      "detail": "unified=2026-06-07"
+    },
+    {
+      "name": "expected_test_end_matches_toml",
+      "ok": true,
+      "detail": "expected=2026-06-07 toml=2026-06-07"
+    }
+  ]
+}

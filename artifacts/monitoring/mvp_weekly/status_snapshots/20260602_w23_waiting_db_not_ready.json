@@ -1,0 +1,27 @@
+{
+  "snapshot_at": "2026-06-02T14:35:00+09:00",
+  "week_label": "2026w23",
+  "status": "waiting_db",
+  "reason": "指定週は mvp_weekly に未登録（P0-A 未実施）。forward probe で w23 区間 0 行。",
+  "probe_summary": {
+    "w1_ready": false,
+    "p0_ready": true,
+    "db_ready_count": 0,
+    "first_db_ready_week": null
+  },
+  "week_probe": {
+    "start": "2026-06-01",
+    "end": "2026-06-07",
+    "db_entry_rows": 0
+  },
+  "p0b_template": {
+    "test_end": "2026-06-07",
+    "c02_chain": "scripts/ops/p0a_w21_full_chain.sh",
+    "l1_chain": "scripts/ops/p0a_l1_w23_when_ready.sh",
+    "l1_preflight_ready": true
+  },
+  "check_weekly_operation_status": {
+    "attempted": true,
+    "error": "指定週が見つからない: 2026w23"
+  }
+}

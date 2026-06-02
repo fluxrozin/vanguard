@@ -68,7 +68,9 @@
 
 **2026-06-02 C#25**: 案 B（v1.1）可決 · v1.1 層 B **FAIL** · **案 C 採用可決** · **Prod GO NAS 反映完了** — [option C minutes](../../docs/analysis/evidence/doctrine_integration_s10_25_bet_type_spec_option_c_council_minutes_20260602.md) · [prod GO evidence](../../docs/analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md)
 
-**2026-06-02 総合レビュー follow-up**: [`comprehensive_review_repo_head_20260602.md`](../../docs/analysis/evidence/comprehensive_review_repo_head_20260602.md) — quality/doc/Layer1 計画/auto_halt 意図 doc 消化 · w23 / NAS stage1 同期は **DB / SSH 待ち** — [`results-history`](../../docs/history/results-history.md) §6.29 · [NAS sync attempt](../../docs/analysis/evidence/p0a_w22_nas_models_sync_attempt_20260602.md)
+**2026-06-02 即時実行可能タスク**: [executable batch](../../docs/analysis/evidence/immediate_tasks_executable_20260602.md) — 日次プローブ · w23 4 TOML 先行延長 · L1-1 WF（I2 FAIL）· PAT · P4-OPT · quality:backend PASS
+
+**2026-06-02 即時タスク一括（1–7）**: [batch 1–7](../../docs/analysis/evidence/immediate_tasks_batch_1_to_7_20260602.md) — 日次プローブ · L1-0 テンプレ · P17 4a · BetTypeSpec 技術 PAT · Gate 2–4 精査 · P4-OPT 監査再実行 · **`p0_ready=true`（w22 705 行）** · w23 は **0 行**継続
 
 **2026-05-28 日次オペ 1–6**: forward プローブ（w22/w23 **0 行**）· P17 Stage 5 監視 ✅ · layer A dry-run w23 ✅ · **B+-4** w10–w13 再 replay ✅ · Gate 1 正式下書き起票 — [B+-4](../../docs/analysis/evidence/doctrine_integration_layer_b_plus_prod_post_p3_go_20260528.md) / [Gate1 draft](../../docs/analysis/evidence/doctrine_integration_gate1_formal_draft_20260528.md)
 

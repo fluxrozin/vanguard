@@ -1038,6 +1038,18 @@ def test_run_weekly_pipeline_assert_week_data_exists_rejects_out_of_range_period
     assert "2026w13" in str(exc_info.value)
 
 
+def test_check_p0a_l1_profile_resolves_two_configs() -> None:
+    """L1 profile は stage1 + primary meta の 2 TOML を返すこと."""
+    module = _load_module(
+        "check_p0a_preflight_for_test_l1_profile",
+        Path("scripts/check_p0a_preflight.py"),
+    )
+    paths = module._resolve_config_paths("l1")
+    labels = [label for label, _ in paths]
+    assert labels == ["stage1_l1", "meta_primary_l1"]
+    assert len(paths) == 2
+
+
 def test_check_p0a_preflight_passes_when_configs_aligned(tmp_path: Path) -> None:
     """4 TOML の test_end が一致し週末日以上なら ready=true となること."""
     module = _load_module(

@@ -1,0 +1,10 @@
+{
+  "l1_run_dir": "artifacts/backtest/layer1_pure_wf_l1_1_i2_20260602/20260602-121724",
+  "n_features": 59,
+  "violations": [],
+  "market_cols_present": {
+    "log_odds": false,
+    "implied_prob": false,
+    "popularity": false
+  }
+}

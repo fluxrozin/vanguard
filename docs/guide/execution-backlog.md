@@ -13,7 +13,7 @@
 
 ## 今週の優先タスク
 
-**Doctrine Integration（2026-06-02 更新）**: **C#25 案 C** — [Prod GO](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) **NAS 反映完了**（C25-GO-1）· **層 B+ 準備完走**（[w22 shadow prep](../analysis/evidence/doctrine_integration_layer_b_plus_w22_shadow_prep_20260602.md)）· **C25-GO-2 / W1 本実行**は **`2026w23` DB 到達後**。
+**Doctrine Integration（2026-06-02 更新）**: **C#25 案 C** — [Prod GO](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) **NAS 反映完了**（C25-GO-1）· **層 B+ 準備完走**（[w22 shadow prep](../analysis/evidence/doctrine_integration_layer_b_plus_w22_shadow_prep_20260602.md)）· **C25-GO-2 / W1 本実行**は **`2026w23` DB 到達後**。**w23 4 TOML `test_end=2026-06-07` 先行延長済**（[executable batch](../analysis/evidence/immediate_tasks_executable_20260602.md) §2 · R1/R4 は未到達のため未実行）。
 
 **マルチユーザー + 自動予測（2026-05-30 更新）**: **Phase 0 Gate 0 PASS** · **Phase 5 条件付き GO** · **PLAY owner 回帰 PASS**（[batch 1–6 §2](../analysis/evidence/data_wait_batch_1_to_6_20260530.md)）。**残**: 自動予測初回 `success` / t6 retry（**開催日**）· P17 Stage 5 **4b** 本番旧 API ログ（**w23 到達後**）。正本: [`multi-user-auto-predict-plan.md`](../../work/plan/multi-user-auto-predict-plan.md) · [`operations-guide.md`](operations-guide.md) §5.9–§5.10。
 
@@ -66,12 +66,12 @@
 
 本番 c02 鎖（`include_odds=true`・`artifacts/models/stage1_feature_columns.json` に市場列あり）は [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md) §2 **別枠**として当面維持する。主軸 I1（`layer1_pure`）への段階移行は **P0 鎖切替前に合議で evidence 固定**する。
 
-| 段階 | 内容                                                                                               | 完了条件                                                                    | 状態       |
-| ---- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------- |
-| L1-0 | 新規 WF TOML テンプレートに `layer1_pure=true` を必須化（省略 + `include_odds=true` footgun 防止） | doc / テンプレート grep · `ModelConfig` ロード時 warn 確認                  | **着手可** |
-| L1-1 | `layer1_pure=true` 鎖で Walk-Forward 完走 → 採用ゲート（I2）PASS                                   | evidence 1 枚 · banned JSON と feature columns 突合                         | 未着手     |
-| L1-2 | `artifacts/models` を L1-1 Run の `stage1_*` で差替 → P0-A 1 週 shadow 比較                        | `prediction_source_divergence` 監査 · Meta CSV 再生成                       | 未着手     |
-| L1-3 | 合議可決後、P0 本番鎖を c02 別枠から L1 鎖へ切替                                                   | `results-history` §6 · `operations-guide` §5.1.3 · 別ホスト `stage1_*` 同期 | 未着手     |
+| 段階 | 内容                                                                                               | 完了条件                                                                    | 状態                                                                                                                                                                                                                      |
+| ---- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| L1-0 | 新規 WF TOML テンプレートに `layer1_pure=true` を必須化（省略 + `include_odds=true` footgun 防止） | doc / テンプレート grep · `ModelConfig` ロード時 warn 確認                  | ✅ **2026-06-02** — [`walk_forward_layer1_pure.template.toml`](../../configs/backtest/walk_forward_layer1_pure.template.toml) · spec §4.1 · [batch 1–7](../analysis/evidence/immediate_tasks_batch_1_to_7_20260602.md) §2 |
+| L1-1 | `layer1_pure=true` 鎖で Walk-Forward 完走 → 採用ゲート（I2）PASS                                   | evidence 1 枚 · banned JSON と feature columns 突合                         | ✅ **2026-06-02** — `layer1_pure_wf_l1_1_i2_20260602/20260602-121724` · roi=1.72 · I2 PASS · [evidence](../analysis/evidence/layer1_pure_wf_l1_1_20260602.md)（H16 派生 · テンプレ単体は I2 未達）                        |
+| L1-2 | `artifacts/models` を L1-1 Run の `stage1_*` で差替 → P0-A 1 週 shadow 比較                        | `prediction_source_divergence` 監査 · Meta CSV 再生成                       | ✅ **2026-06-02** — w22 shadow 完走 · divergence 記録 · [evidence](../analysis/evidence/layer1_pure_l1_2_shadow_w22_20260602.md) · `scripts/ops/l1_2_shadow_w22.sh`                                                       |
+| L1-3 | 合議可決後、P0 本番鎖を c02 別枠から L1 鎖へ切替                                                   | `results-history` §6 · `operations-guide` §5.1.3 · 別ホスト `stage1_*` 同期 | ✅ **2026-06-02** — 開発ホスト + NAS + API 再起動・スモーク · [evidence](../analysis/evidence/layer1_pure_l1_3_cutover_20260602.md) · **残**: P0 TOML 鎖（w23 到達後）                                                    |
 
 **禁止**: L1-3 前に本番 `artifacts/models` を無断差替しない。**新規 TOML 生成時**は `layer1_pure=true` を省略しない（`profitability_runner` 入口 warn あり）。
 
@@ -148,7 +148,7 @@
 | 3   | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml`                                           |
 | 4   | `configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml`                                |
 
-**2026w23 向け `test_end`**: **`2026-06-07`**（到達後に 4 ファイルを同一日付へ延長）。環境変数 `TEST_END` **だけ**では R1/R4 は旧端のまま動く — TOML 更新が必須（障害例: [`operations-guide.md`](operations-guide.md) §7.1）。
+**2026w23 向け `test_end`**: **`2026-06-07`**（**2026-06-02 先行延長済** · 4 ファイル同一日付確認済 · DB 到達後に R1/R4 実行可）。環境変数 `TEST_END` **だけ**では R1/R4 は旧端のまま動く — TOML 更新が必須（障害例: [`operations-guide.md`](operations-guide.md) §7.1）。
 
 ```bash
 # 全鎖（推奨）— 4 TOML を test_end=2026-06-07 に延長したうえで実行（w23 DB 到達後）
@@ -172,7 +172,7 @@ uv run task analysis:check-weekly-operation-status -- \
   --no-fail-on-check
 ```
 
-- **補助スクリプト（データ到達後）**: [`scripts/ops/p0a_w21_full_chain.sh`](../../scripts/ops/p0a_w21_full_chain.sh)（**推奨・全鎖** · `WEEK_LABEL` / `TEST_END` / プローブ日付で週を差し替え · **TOML 4 本の事前延長は手動**）· [`scripts/ops/p0a_w17_when_ready.sh`](../../scripts/ops/p0a_w17_when_ready.sh)（R4 のみ · `CONFIRMED_ODDS` 要設定）
+- **補助スクリプト（データ到達後）**: [`scripts/ops/p0a_w21_full_chain.sh`](../../scripts/ops/p0a_w21_full_chain.sh)（**c02 別枠・全鎖** · `WEEK_LABEL` / `TEST_END` / プローブ日付で週を差し替え · **TOML 4 本の事前延長は手動**）· [`scripts/ops/p0a_l1_w23_when_ready.sh`](../../scripts/ops/p0a_l1_w23_when_ready.sh)（**L1 本番鎖・全鎖** · L1-3 後の primary · preflight: `analysis:check-p0a-l1-preflight` · 証跡 [`l1_p0_w23_prep_20260602.md`](../analysis/evidence/l1_p0_w23_prep_20260602.md)）· [`scripts/ops/p0a_w17_when_ready.sh`](../../scripts/ops/p0a_w17_when_ready.sh)（R4 のみ · `CONFIRMED_ODDS` 要設定）
 - **手順正本**: [`operations-guide.md`](operations-guide.md) §3.1.1（全鎖）· §3.2（R4 単体）· §7.1（`test_end` 不一致）
 
 #### P0-B.2 rollback / 推奨アクション記録
@@ -279,7 +279,7 @@ DB 待ち以外で着手可能だった follow-up を消化した。
 
 起動: `uv run task web:storybook`（port 6006）。ビルド: `uv run task web:storybook:build`。
 
-### P4 ポートフォリオ最適化 — 改善バックログ（2026-05-28・未着手）
+### P4 ポートフォリオ最適化 — 改善バックログ（2026-05-28 · OPT-1〜4 完了 · 2026-06-02 監査再実行）
 
 層 B gate10 未達の根因整理: [methodology](../analysis/evidence/doctrine_integration_P4_portfolio_opt_methodology_20260528.md)。**本番 TOML 置換の前提にはしない**。
 
