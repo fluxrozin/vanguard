@@ -24,6 +24,8 @@ interface V2PredictionResultPanelProps {
   vessel?: "pro" | "play";
   /** Dev `/dev/pro` のみ: 券種別見送り理由等の診断表示 */
   showDevDiagnostics?: boolean;
+  /** Dev: 水平 padding を省略 */
+  compactPadding?: boolean;
   predictionQueryLoading?: boolean;
   playPurchase?: ComponentProps<typeof V2PredictionResult>["playPurchase"];
   predictionEvaluation?: PredictionEvaluationResponse | null;
@@ -39,6 +41,7 @@ export function V2PredictionResultPanel({
   race = null,
   vessel = "pro",
   showDevDiagnostics = false,
+  compactPadding = false,
   predictionQueryLoading = false,
   playPurchase,
   predictionEvaluation = null,
@@ -58,9 +61,16 @@ export function V2PredictionResultPanel({
     return null;
   }
 
+  const horizontalPad = compactPadding ? "px-0" : "px-4 md:px-0";
+
   return (
     <section aria-label="予測結果" className="space-y-4 text-sm">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 md:px-0">
+      <div
+        className={cn(
+          "flex flex-wrap items-center justify-between gap-x-3 gap-y-2",
+          horizontalPad,
+        )}
+      >
         <h3 className="text-base font-semibold">予測結果</h3>
         {prediction && (
           <PredictionConfidenceStars
@@ -74,7 +84,7 @@ export function V2PredictionResultPanel({
       {prediction && (
         <div
           className={cn(
-            "px-4 md:px-0",
+            horizontalPad,
             predictionQueryLoading &&
               "pointer-events-none opacity-60 transition-opacity",
           )}
@@ -92,13 +102,14 @@ export function V2PredictionResultPanel({
         <PredictionTimelinePanel
           {...timeline}
           showDevDiagnostics={showDevDiagnostics}
+          compactPadding={compactPadding}
         />
       )}
 
       {prediction && (
         <div
           className={cn(
-            "px-4 md:px-0",
+            horizontalPad,
             predictionQueryLoading &&
               "pointer-events-none opacity-60 transition-opacity",
           )}

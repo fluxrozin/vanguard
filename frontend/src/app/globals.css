@@ -176,7 +176,11 @@
    */
   .font-numeric {
     font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings:
+      "tnum" 1,
+      "lnum" 1,
+      "zero" 0;
   }
 
   /*

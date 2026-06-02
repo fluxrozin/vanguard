@@ -54,7 +54,14 @@ export function DevLayoutShell({
             !isRaceDetail && "shadow-sm",
           )}
         >
-          <div className="mx-auto w-full max-w-screen-xl space-y-2 px-4 py-3 md:px-8 md:py-4">
+          <div
+            className={cn(
+              "mx-auto w-full space-y-2 py-3 md:py-4",
+              isRaceDetail
+                ? "max-w-none px-2 sm:px-3"
+                : "max-w-screen-xl px-4 md:px-8",
+            )}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <Link
@@ -73,8 +80,10 @@ export function DevLayoutShell({
         </header>
         <main
           className={cn(
-            "mx-auto w-full max-w-screen-xl min-w-0 flex-1 px-0 md:px-8",
-            isRaceDetail ? "pb-12 md:pb-16" : "pt-4 pb-12 md:pt-6 md:pb-16",
+            "mx-auto w-full min-w-0 flex-1",
+            isRaceDetail
+              ? "max-w-none px-1 pb-12 sm:px-2 md:pb-16"
+              : "max-w-screen-xl px-2 pt-4 pb-12 md:px-4 md:pt-6 md:pb-16",
           )}
         >
           {children}

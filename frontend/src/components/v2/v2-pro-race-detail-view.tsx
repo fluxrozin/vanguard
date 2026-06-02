@@ -222,7 +222,8 @@ function V2ProRaceDetailViewContent({
     <V2RaceDetailLayout
       entryTableHeadingParenthetical={entryDisplay.headingParenthetical}
       entryTableFallbackNotice={entryDisplay.fallbackNotice}
-      singleColumn={showInternalMetrics}
+      singleColumn={false}
+      denseTwoColumn={showInternalMetrics}
       raceHeader={
         <V2RaceStickyHeader
           race={race}
@@ -231,6 +232,7 @@ function V2ProRaceDetailViewContent({
           nextRace={nextRace}
           buildSiblingHref={buildSiblingHref}
           isNextRace={isCurrentNextRace}
+          compactMargins={showInternalMetrics}
         />
       }
       entryTable={
@@ -266,6 +268,7 @@ function V2ProRaceDetailViewContent({
             race={race}
             vessel="pro"
             showDevDiagnostics={showInternalMetrics}
+            compactPadding={showInternalMetrics}
             predictionQueryLoading={predictionQueryLoading}
             predictionEvaluation={predictionEvaluation}
             predictionEvaluationLoading={predictionEvaluationLoading}
@@ -273,7 +276,7 @@ function V2ProRaceDetailViewContent({
           />
 
           {showInternalMetrics ? (
-            <div className="space-y-4 px-4 md:px-0">
+            <div className="space-y-4">
               <div className="bg-muted/30 flex flex-wrap items-center justify-between gap-3 rounded-md border px-3 py-2">
                 <p className="text-muted-foreground text-xs">
                   予測結果と Dev 監査を1つの Markdown
@@ -303,10 +306,7 @@ function V2ProRaceDetailViewContent({
           ) : null}
 
           {!readOnly ? (
-            <section
-              aria-label="予測実行"
-              className="space-y-3 px-4 text-sm md:px-0"
-            >
+            <section aria-label="予測実行" className="space-y-3 text-sm">
               <h3 className="text-base font-semibold">予測実行</h3>
               <ProRaceTacticField
                 value={displayedRaceTactic}

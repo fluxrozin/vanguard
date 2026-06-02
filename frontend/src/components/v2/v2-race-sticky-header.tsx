@@ -21,6 +21,8 @@ interface V2RaceStickyHeaderProps {
   buildSiblingHref: (raceId: string) => string;
   /** 当日の次走レースか（R バッジ operational 色用） */
   isNextRace?: boolean;
+  /** Dev: 左右マージンを最小化 */
+  compactMargins?: boolean;
   className?: string;
 }
 
@@ -37,6 +39,7 @@ export function V2RaceStickyHeader({
   nextRace,
   buildSiblingHref,
   isNextRace = false,
+  compactMargins = false,
   className,
 }: V2RaceStickyHeaderProps) {
   const isPlay = vessel === "play";
@@ -56,7 +59,12 @@ export function V2RaceStickyHeader({
         className,
       )}
     >
-      <div className="space-y-2 px-4 py-3 md:px-0">
+      <div
+        className={cn(
+          "space-y-2 py-3",
+          compactMargins ? "px-0" : "px-4 md:px-0",
+        )}
+      >
         <p
           className="text-muted-foreground truncate text-sm md:overflow-visible md:whitespace-normal"
           aria-label={metaAriaLabel}

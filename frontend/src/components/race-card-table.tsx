@@ -255,7 +255,7 @@ export function RaceCardTable({
             {
               id: "prediction_mark",
               header: () => (
-                <span className="inline-block w-full px-0 py-2 text-center font-mono text-xs leading-tight font-medium">
+                <span className="font-numeric inline-block w-full px-0 py-2 text-center text-xs leading-tight font-medium">
                   予想
                 </span>
               ),
@@ -266,7 +266,7 @@ export function RaceCardTable({
                 );
                 if (mark == null) {
                   return (
-                    <span className="text-muted-foreground font-mono text-sm tabular-nums">
+                    <span className="text-muted-foreground font-numeric text-sm">
                       {CELL_NUM_MISSING}
                     </span>
                   );
@@ -274,7 +274,7 @@ export function RaceCardTable({
                 return (
                   <span
                     className={cn(
-                      "font-mono tabular-nums",
+                      "font-numeric",
                       predictionMarkClassName(mark),
                     )}
                     aria-label={vanguardPredictionMarkAriaLabel(mark)}
@@ -294,14 +294,14 @@ export function RaceCardTable({
                 metricsByHorse.get(row.horse_number)?.win_eri ??
                 Number.NEGATIVE_INFINITY,
               header: () => (
-                <span className="inline-block px-1 py-2 text-right font-mono text-xs leading-tight font-medium">
+                <span className="font-numeric inline-block px-1 py-2 text-right text-xs leading-tight font-medium">
                   ERI
                   <br />
                   {sortIndicator("dev_eri")}
                 </span>
               ),
               cell: ({ row }: { row: { original: RaceEntry } }) => (
-                <span className="font-mono text-xs tabular-nums">
+                <span className="font-numeric text-xs">
                   {formatDevMetricValue(
                     metricsByHorse.get(row.original.horse_number)?.win_eri,
                   )}
@@ -314,14 +314,14 @@ export function RaceCardTable({
                 metricsByHorse.get(row.horse_number)?.win_probability ??
                 Number.NEGATIVE_INFINITY,
               header: () => (
-                <span className="inline-block px-1 py-2 text-right font-mono text-xs leading-tight font-medium">
+                <span className="font-numeric inline-block px-1 py-2 text-right text-xs leading-tight font-medium">
                   P(勝)
                   <br />
                   {sortIndicator("dev_p_win")}
                 </span>
               ),
               cell: ({ row }: { row: { original: RaceEntry } }) => (
-                <span className="font-mono text-xs tabular-nums">
+                <span className="font-numeric text-xs">
                   {formatDevMetricValue(
                     metricsByHorse.get(row.original.horse_number)
                       ?.win_probability,
@@ -335,14 +335,14 @@ export function RaceCardTable({
                 metricsByHorse.get(row.horse_number)?.ev ??
                 Number.NEGATIVE_INFINITY,
               header: () => (
-                <span className="inline-block px-1 py-2 text-right font-mono text-xs leading-tight font-medium">
+                <span className="font-numeric inline-block px-1 py-2 text-right text-xs leading-tight font-medium">
                   EV
                   <br />
                   {sortIndicator("dev_ev")}
                 </span>
               ),
               cell: ({ row }: { row: { original: RaceEntry } }) => (
-                <span className="font-mono text-xs tabular-nums">
+                <span className="font-numeric text-xs">
                   {formatDevMetricValue(
                     metricsByHorse.get(row.original.horse_number)?.ev,
                   )}
@@ -360,7 +360,7 @@ export function RaceCardTable({
                 return 0;
               },
               header: () => (
-                <span className="inline-block w-full px-0 py-2 text-center font-mono text-xs leading-tight font-medium">
+                <span className="font-numeric inline-block w-full px-0 py-2 text-center text-xs leading-tight font-medium">
                   閾値
                 </span>
               ),
@@ -371,7 +371,7 @@ export function RaceCardTable({
                 );
                 return (
                   <span
-                    className="font-mono text-xs tabular-nums"
+                    className="font-numeric text-xs"
                     aria-label={label.ariaLabel}
                   >
                     {label.text}
@@ -385,14 +385,14 @@ export function RaceCardTable({
                 metricsByHorse.get(row.horse_number)?.implied_probability ??
                 Number.NEGATIVE_INFINITY,
               header: () => (
-                <span className="inline-block px-1 py-2 text-right font-mono text-xs leading-tight font-medium">
+                <span className="font-numeric inline-block px-1 py-2 text-right text-xs leading-tight font-medium">
                   暗示
                   <br />
                   {sortIndicator("dev_implied")}
                 </span>
               ),
               cell: ({ row }: { row: { original: RaceEntry } }) => (
-                <span className="font-mono text-xs tabular-nums">
+                <span className="font-numeric text-xs">
                   {formatDevMetricValue(
                     metricsByHorse.get(row.original.horse_number)
                       ?.implied_probability,
@@ -406,7 +406,7 @@ export function RaceCardTable({
                 metricsByHorse.get(row.horse_number)?.model_edge ??
                 Number.NEGATIVE_INFINITY,
               header: () => (
-                <span className="inline-block px-1 py-2 text-right font-mono text-xs leading-tight font-medium">
+                <span className="font-numeric inline-block px-1 py-2 text-right text-xs leading-tight font-medium">
                   エッジ
                   <br />
                   {sortIndicator("dev_edge")}
@@ -425,7 +425,7 @@ export function RaceCardTable({
                         ? "bg-red-100/60"
                         : "";
                 return (
-                  <span className={cn("font-mono text-xs tabular-nums", heat)}>
+                  <span className={cn("font-numeric text-xs", heat)}>
                     {formatDevMetricValue(edge)}
                   </span>
                 );
@@ -437,14 +437,14 @@ export function RaceCardTable({
                 metricsByHorse.get(row.horse_number)?.win_probability_rank ??
                 Number.POSITIVE_INFINITY,
               header: () => (
-                <span className="inline-block w-full px-0 py-2 text-center font-mono text-xs leading-tight font-medium">
+                <span className="font-numeric inline-block w-full px-0 py-2 text-center text-xs leading-tight font-medium">
                   P順
                   <br />
                   {sortIndicator("dev_p_rank")}
                 </span>
               ),
               cell: ({ row }: { row: { original: RaceEntry } }) => (
-                <span className="font-mono text-xs tabular-nums">
+                <span className="font-numeric text-xs">
                   {formatDevRankValue(
                     metricsByHorse.get(row.original.horse_number)
                       ?.win_probability_rank,
@@ -459,14 +459,14 @@ export function RaceCardTable({
                 metricsByHorse.get(row.horse_number)?.win_eri_rank ??
                 Number.POSITIVE_INFINITY,
               header: () => (
-                <span className="inline-block w-full px-0 py-2 text-center font-mono text-xs leading-tight font-medium">
+                <span className="font-numeric inline-block w-full px-0 py-2 text-center text-xs leading-tight font-medium">
                   ERI順
                   <br />
                   {sortIndicator("dev_eri_rank")}
                 </span>
               ),
               cell: ({ row }: { row: { original: RaceEntry } }) => (
-                <span className="font-mono text-xs tabular-nums">
+                <span className="font-numeric text-xs">
                   {formatDevRankValue(
                     metricsByHorse.get(row.original.horse_number)?.win_eri_rank,
                   )}

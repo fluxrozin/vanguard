@@ -48,6 +48,8 @@ interface PredictionTimelinePanelProps {
   adoptError?: string | null;
   /** Dev `/dev/pro` のみ: 各行に予測日時・データ世代を表示 */
   showDevDiagnostics?: boolean;
+  /** Dev: 水平 padding を省略 */
+  compactPadding?: boolean;
 }
 
 function TimelineOptionLines({
@@ -246,6 +248,7 @@ export function PredictionTimelinePanel({
   adopting = false,
   adoptError = null,
   showDevDiagnostics = false,
+  compactPadding = false,
 }: PredictionTimelinePanelProps) {
   const [deleteSelectedOpen, setDeleteSelectedOpen] = useState(false);
   const [deleteAllOpen, setDeleteAllOpen] = useState(false);
@@ -322,7 +325,7 @@ export function PredictionTimelinePanel({
   const useDropdown = showBlankOption || items.length > 1;
 
   return (
-    <div className="space-y-2 px-4 md:px-0">
+    <div className={cn("space-y-2", compactPadding ? "px-0" : "px-4 md:px-0")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label
           htmlFor="prediction-timeline-select"
