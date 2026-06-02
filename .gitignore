@@ -50,6 +50,9 @@ artifacts/**/*.pkl
 artifacts/**/*.pickle
 artifacts/**/*.joblib
 
+# L1 切替前のローカル models スナップショット（正本は cutover evidence・手順から復元可）
+artifacts/models_backup_*/
+
 # Walk-Forward / profitability / meta / correction_factor のタイムスタンプ Run
 # （`<run.name>/<YYYYmmdd-HHMMSS>/`。再現は TOML + 手順。既存の追跡済み Run はそのまま）
 artifacts/**/20[0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9]/
