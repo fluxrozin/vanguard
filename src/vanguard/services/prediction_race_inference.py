@@ -16,6 +16,7 @@ from vanguard.models.prediction import (
     PredictionTicket,
     PredictRaceRequest,
     ProRaceTactic,
+    RealtimeMlDiagnostics,
     SingleRacePresetKey,
     StrategyMode,
     get_no_bet_next_action,
@@ -30,6 +31,16 @@ from vanguard.services.odds_observation import odds_observations_equal
 from vanguard.services.user_budget_service import UserBudgetProfile, overlay_user_budget_on_params
 
 logger = structlog.get_logger()
+
+
+def _feature_missing_rate_for_ml_diagnostics(
+    race_id: str,
+    realtime_ml_diagnostics: RealtimeMlDiagnostics,
+) -> float | None:
+    """ML 成功時のみリアルタイム特徴量欠損率を再計算する."""
+    if realtime_ml_diagnostics.attempted and realtime_ml_diagnostics.success:
+        return compute_race_feature_missing_rate(race_id)
+    return None
 
 
 def build_race_inference_cache(
@@ -78,10 +89,9 @@ def build_race_inference_cache(
     )
     candidate_tickets = ps._apply_liquidity_hard_cap(candidates=candidate_tickets, params=params)
     circuit_open, fallback_telemetry = ps._register_fallback_event(fallback_used=fallback_used)
-    feature_missing_rate = (
-        compute_race_feature_missing_rate(detail.race_id)
-        if realtime_ml_diagnostics.attempted and realtime_ml_diagnostics.success
-        else None
+    feature_missing_rate = _feature_missing_rate_for_ml_diagnostics(
+        detail.race_id,
+        realtime_ml_diagnostics,
     )
 
     return RaceInferenceCache(
@@ -190,6 +200,15 @@ def _rehydrate_inference_cache_for_run(
             race_id=cache.race_id,
             n_candidates=len(candidate_tickets),
         )
+
+    merged_diag = updates.get("realtime_ml_diagnostics", cache.realtime_ml_diagnostics)
+    if isinstance(merged_diag, RealtimeMlDiagnostics):
+        refreshed_rate = _feature_missing_rate_for_ml_diagnostics(cache.race_id, merged_diag)
+        if refreshed_rate is not None:
+            updates["feature_missing_rate"] = refreshed_rate
+        elif not (merged_diag.attempted and merged_diag.success):
+            updates["feature_missing_rate"] = None
+
     return cache.model_copy(update=updates)
 
 

@@ -115,6 +115,7 @@ def build_prediction_dev_debug(
     from vanguard.services.dev_inspection_service import (
         build_gate_waterfall,
         build_inference_path,
+        candidate_tickets_for_gate_preview,
         compute_bet_rating_decomposition,
         compute_data_quality,
         compute_model_health,
@@ -153,12 +154,17 @@ def build_prediction_dev_debug(
         entry_metrics_by_horse=dict(latest.entry_metrics_by_horse or {}),
         data_quality=data_quality,
         model_health=model_health,
-        gate_waterfall=build_gate_waterfall(latest, params),
+        gate_waterfall=build_gate_waterfall(
+            latest,
+            params,
+            feature_missing_rate=data_quality.feature_missing_rate,
+        ),
         batch_sim_gates=preview_batch_sim_gates(
             latest.race_id,
             params=params,
             win_probs=win_probs,
             feature_missing_rate=data_quality.feature_missing_rate,
+            candidate_tickets=candidate_tickets_for_gate_preview(latest),
         ),
         inference_path=build_inference_path(latest),
         bet_rating_decomposition=compute_bet_rating_decomposition(latest),

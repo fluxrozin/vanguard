@@ -357,6 +357,46 @@ def test_rehydrate_inference_cache_for_run_updates_runtime_fields(mocker: Mocker
     assert result.runtime_minute_bucket == "t30"
 
 
+def test_rehydrate_inference_cache_refreshes_feature_missing_rate(mocker: MockerFixture) -> None:
+    """キャッシュ hit 時も feature_missing_rate を再計算すること."""
+    detail = _minimal_race_detail()
+    cached = _sample_cache(detail=detail).model_copy(
+        update={
+            "feature_missing_rate": 0.50,
+            "realtime_ml_diagnostics": RealtimeMlDiagnostics(attempted=True, success=True),
+        },
+    )
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._apply_runtime_snapshot_odds",
+        return_value=(detail, 42, 40, cached.odds_observations),
+    )
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps.capture_entry_snapshot",
+        return_value=[detail.entries[0]],
+    )
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._runtime_minute_correction_profile",
+        return_value="balanced",
+    )
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._resolve_runtime_adjustments",
+        return_value=(1.0, 0.01, "t30"),
+    )
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.compute_race_feature_missing_rate",
+        return_value=0.136,
+    )
+
+    result = _rehydrate_inference_cache_for_run(
+        cached,
+        detail=detail,
+        data_version="dv_new",
+        snapshot_at="2026-05-29T02:00:00Z",
+    )
+
+    assert result.feature_missing_rate == 0.136
+
+
 def test_ensure_race_inference_cache_build_on_miss(mocker: MockerFixture) -> None:
     """DB miss 時に build + upsert すること."""
     detail = _minimal_race_detail()

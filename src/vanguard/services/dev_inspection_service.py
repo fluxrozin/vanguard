@@ -31,7 +31,10 @@ from vanguard.models.dev_inspection import (
     WeeklyNoBetRaceItem,
 )
 from vanguard.models.prediction import LatestPredictionResponse, PredictionTicket
-from vanguard.services.feature_quality import feature_missing_rate_from_frame
+from vanguard.services.feature_quality import (
+    compute_race_feature_missing_rate,
+    feature_missing_rate_from_frame,
+)
 from vanguard.services.inference_engine import _load_engine, _resolve_models_dir
 from vanguard.services.inference_engine import predict_race as ml_predict_race
 from vanguard.services.realtime_features import build_single_race_features
@@ -220,9 +223,20 @@ def _gate_items_from_tokens(tokens: list[str], *, source: GateWaterfallSource) -
     return items
 
 
+def candidate_tickets_for_gate_preview(latest: LatestPredictionResponse | None) -> list[PredictionTicket]:
+    """ゲートプレビュー用の候補チケット (採用券 → 参考券の順)."""
+    if latest is None:
+        return []
+    if latest.tickets:
+        return list(latest.tickets)
+    return list(latest.reference_tickets or [])
+
+
 def build_gate_waterfall(
     latest: LatestPredictionResponse | None,
     params: PortfolioParams,
+    *,
+    feature_missing_rate: float | None = None,
 ) -> list[GateWaterfallItem]:
     """ライブ予測結果からゲートウォーターフォールを組み立てる."""
     items: list[GateWaterfallItem] = []
@@ -329,9 +343,11 @@ def build_gate_waterfall(
             )
         )
 
-    feature_rate: float | None = None
-    if latest.dev_debug is not None and latest.dev_debug.data_quality is not None:
+    feature_rate = feature_missing_rate
+    if feature_rate is None and latest.dev_debug is not None and latest.dev_debug.data_quality is not None:
         feature_rate = latest.dev_debug.data_quality.feature_missing_rate
+    if feature_rate is None and latest.realtime_ml_diagnostics.attempted and latest.realtime_ml_diagnostics.success:
+        feature_rate = compute_race_feature_missing_rate(latest.race_id)
     missing_threshold = params.no_bet.skip_if_feature_missing_rate_gt
     if feature_rate is not None:
         missing_status: GateWaterfallStatus = "fail" if feature_rate > missing_threshold else "pass"
@@ -350,7 +366,7 @@ def build_gate_waterfall(
                 gate_id="skip_if_feature_missing_rate_gt",
                 label="特徴量欠損率",
                 status="not_evaluated",
-                detail="特徴量フレーム未取得",
+                detail="欠損率を算出できない",
                 source="live",
             )
         )
@@ -374,6 +390,7 @@ def preview_batch_sim_gates(
     params: PortfolioParams,
     win_probs: dict[int, float] | None,
     feature_missing_rate: float | None,
+    candidate_tickets: list[PredictionTicket] | None = None,
 ) -> list[GateWaterfallItem]:
     """portfolio_simulator._race_no_bet_reasons 相当の batch ゲートを評価する."""
     from vanguard.services.race_service import get_race_detail
@@ -428,7 +445,11 @@ def preview_batch_sim_gates(
         return []
 
     race_df = pd.DataFrame(rows)
-    race_candidates = pd.DataFrame()
+    preview_tickets = candidate_tickets or []
+    candidate_rows = [
+        {"ev_adj": float(ticket.expected_return_index), "bet_type": ticket.bet_type} for ticket in preview_tickets
+    ]
+    race_candidates = pd.DataFrame(candidate_rows) if candidate_rows else pd.DataFrame()
     reasons = _race_no_bet_reasons(race_df, race_candidates, params)
 
     all_gates = [
@@ -730,12 +751,17 @@ def build_race_inspection(
             if m.win_probability is not None
         }
 
-    gate_waterfall = build_gate_waterfall(latest, params)
+    gate_waterfall = build_gate_waterfall(
+        latest,
+        params,
+        feature_missing_rate=data_quality.feature_missing_rate,
+    )
     batch_sim_gates = preview_batch_sim_gates(
         race_id,
         params=params,
         win_probs=win_probs,
         feature_missing_rate=data_quality.feature_missing_rate,
+        candidate_tickets=candidate_tickets_for_gate_preview(latest),
     )
     inference_path = build_inference_path(latest)
     bet_decomp = compute_bet_rating_decomposition(latest) if latest else None
