@@ -50,6 +50,36 @@ const NO_BET_REASON_UI: Record<string, NoBetReasonUiCopy> = {
     explanation: "フォールバック異常が継続しているため予測を停止している。",
     tone: "caution",
   },
+  SINGLE_RACE_CONCENTRATION_GATE: {
+    headline: "分析は完了したが、券種間の配分が集中しすぎている",
+    explanation:
+      "単体レース最適化の集中度上限を超えたため購入は見送る。下記の印・参考候補は分析結果である。",
+    tone: "info",
+  },
+  SINGLE_RACE_PROFIT_GATE: {
+    headline: "分析は完了したが、期待利益が不足している",
+    explanation:
+      "単体レース最適化の期待利益条件を満たさないため購入は見送る。下記は参考候補である。",
+    tone: "neutral",
+  },
+  SINGLE_RACE_TICKET_GATE: {
+    headline: "分析は完了したが、券種数条件を満たさない",
+    explanation:
+      "単体レース最適化の券種数ゲートを満たさないため購入は見送る。下記は参考候補である。",
+    tone: "neutral",
+  },
+  SINGLE_RACE_P10_GATE: {
+    headline: "分析は完了したが、下位利益条件を満たさない",
+    explanation:
+      "単体レース最適化の下位利益ゲートを満たさないため購入は見送る。下記は参考候補である。",
+    tone: "neutral",
+  },
+  TACTIC_MIN_DISTINCT_HORSES: {
+    headline: "分析は完了したが、軸馬数が不足している",
+    explanation:
+      "戦術プリセットの軸馬数条件を満たさないため購入は見送る。下記は参考候補である。",
+    tone: "info",
+  },
 };
 
 const DEFAULT_NO_BET_UI: NoBetReasonUiCopy = {

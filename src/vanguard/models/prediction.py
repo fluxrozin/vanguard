@@ -190,6 +190,49 @@ def build_no_bet_next_action_by_bet_type(
     return out or None
 
 
+def build_ev_below_threshold_reason_code_by_bet_type() -> dict[BetType, NoBetReasonCode]:
+    """レース全体 EV 未達時の券種別理由コード (券種ごとの EV 閾値ラベル)."""
+    return {
+        "win": "WIN_EV_BELOW_THRESHOLD",
+        "show": "SHOW_EV_BELOW_THRESHOLD",
+        "wide": "WIDE_EV_BELOW_THRESHOLD",
+        "frame_quinella": "FRAME_QUINELLA_EV_BELOW_THRESHOLD",
+        "quinella": "QUINELLA_EV_BELOW_THRESHOLD",
+        "exacta": "EXACTA_EV_BELOW_THRESHOLD",
+        "trio": "TRIO_EV_BELOW_THRESHOLD",
+        "trifecta": "TRIFECTA_EV_BELOW_THRESHOLD",
+    }
+
+
+def build_no_bet_reason_maps(
+    reason_code: NoBetReasonCode,
+    *,
+    scoped_bet_types: tuple[BetType, ...] | None = None,
+) -> tuple[
+    dict[BetType, NoBetReasonCode],
+    dict[BetType, str],
+    dict[BetType, str] | None,
+    dict[BetType, NoBetStatus],
+]:
+    """レース見送りコードから券種別マップを構築する.
+
+    ``EV_BELOW_THRESHOLD`` のみ券種別 EV コードを付与する。
+    それ以外はレース理由を ``scoped_bet_types`` (未指定時は全券種) に揃える。
+    """
+    code_by_bet_type: dict[BetType, NoBetReasonCode]
+    if reason_code == "EV_BELOW_THRESHOLD":
+        code_by_bet_type = build_ev_below_threshold_reason_code_by_bet_type()
+    else:
+        bet_types = scoped_bet_types if scoped_bet_types else ALL_BET_TYPES
+        code_by_bet_type = {bet_type: reason_code for bet_type in bet_types}
+    return (
+        code_by_bet_type,
+        build_no_bet_reason_label_by_bet_type(code_by_bet_type),
+        build_no_bet_next_action_by_bet_type(code_by_bet_type),
+        build_no_bet_status_by_bet_type(code_by_bet_type),
+    )
+
+
 class ApiErrorDetail(BaseModel):
     """統一エラー形式."""
 

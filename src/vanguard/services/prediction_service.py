@@ -74,9 +74,7 @@ from vanguard.models.prediction import (
     SingleRaceOptionPresetsResponse,
     SingleRacePresetKey,
     StrategyMode,
-    build_no_bet_next_action_by_bet_type,
-    build_no_bet_reason_label_by_bet_type,
-    build_no_bet_status_by_bet_type,
+    build_no_bet_reason_maps,
     get_no_bet_next_action,
     get_no_bet_reason_label,
 )
@@ -2077,17 +2075,14 @@ def _build_ticket_candidates(
     return candidates
 
 
-def _build_ev_below_threshold_reason_codes() -> dict[BetType, NoBetReasonCode]:
-    return {
-        "win": "WIN_EV_BELOW_THRESHOLD",
-        "show": "SHOW_EV_BELOW_THRESHOLD",
-        "wide": "WIDE_EV_BELOW_THRESHOLD",
-        "frame_quinella": "FRAME_QUINELLA_EV_BELOW_THRESHOLD",
-        "quinella": "QUINELLA_EV_BELOW_THRESHOLD",
-        "exacta": "EXACTA_EV_BELOW_THRESHOLD",
-        "trio": "TRIO_EV_BELOW_THRESHOLD",
-        "trifecta": "TRIFECTA_EV_BELOW_THRESHOLD",
-    }
+def _scoped_bet_types_for_no_bet_maps(
+    executable_candidates: list[PredictionTicket],
+) -> tuple[BetType, ...] | None:
+    """EV 閾値を満たす候補が存在する券種 (表示順). 無ければ None."""
+    present = {candidate.bet_type for candidate in executable_candidates}
+    if not present:
+        return None
+    return tuple(bet_type for bet_type in ALL_BET_TYPES if bet_type in present)
 
 
 def resolve_pipeline_predictions_csv_path(
@@ -2466,13 +2461,7 @@ def _no_bet_reason_maps_for_code(
     dict[BetType, str] | None,
     dict[BetType, NoBetStatus],
 ]:
-    code_by_bet_type = {bet_type: reason_code for bet_type in ALL_BET_TYPES}
-    return (
-        code_by_bet_type,
-        build_no_bet_reason_label_by_bet_type(code_by_bet_type),
-        build_no_bet_next_action_by_bet_type(code_by_bet_type),
-        build_no_bet_status_by_bet_type(code_by_bet_type),
-    )
+    return build_no_bet_reason_maps(reason_code)
 
 
 def _resolve_portfolio_gate_no_bet_detail(reason_code: NoBetReasonCode) -> str:
@@ -2482,6 +2471,16 @@ def _resolve_portfolio_gate_no_bet_detail(reason_code: NoBetReasonCode) -> str:
         return "特徴量欠損率が戦略閾値を超過したため購入見送り(下記は分析参考)"
     if reason_code == "EV_BELOW_THRESHOLD":
         return "レース最大期待値が戦略閾値未満のため購入見送り(下記は分析参考)"
+    if reason_code == "SINGLE_RACE_CONCENTRATION_GATE":
+        return "単体レース最適化の集中度上限を超えたため購入見送り(下記は分析参考)"
+    if reason_code in {
+        "SINGLE_RACE_PROFIT_GATE",
+        "SINGLE_RACE_TICKET_GATE",
+        "SINGLE_RACE_P10_GATE",
+        "TACTIC_MIN_DISTINCT_HORSES",
+    }:
+        label = get_no_bet_reason_label(reason_code)
+        return f"単体レース最適化の条件未達のため購入見送り({label})(下記は分析参考)"
     label = get_no_bet_reason_label(reason_code)
     return f"{label}(下記は分析参考)" if label else "戦略ゲートにより購入見送り(下記は分析参考)"
 
@@ -3553,10 +3552,15 @@ def _build_prediction_payload_from_resolved_candidates(
         no_bet_reason_code = resolve_no_bet_reason_code(gate_reasons=tuple(gate_reasons or ()))
         no_bet_reason_label = get_no_bet_reason_label(no_bet_reason_code)
         no_bet_next_action = get_no_bet_next_action(no_bet_reason_code)
-        no_bet_reason_code_by_bet_type = _build_ev_below_threshold_reason_codes()
-        no_bet_reason_label_by_bet_type = build_no_bet_reason_label_by_bet_type(no_bet_reason_code_by_bet_type)
-        no_bet_next_action_by_bet_type = build_no_bet_next_action_by_bet_type(no_bet_reason_code_by_bet_type)
-        no_bet_status_by_bet_type = build_no_bet_status_by_bet_type(no_bet_reason_code_by_bet_type)
+        (
+            no_bet_reason_code_by_bet_type,
+            no_bet_reason_label_by_bet_type,
+            no_bet_next_action_by_bet_type,
+            no_bet_status_by_bet_type,
+        ) = build_no_bet_reason_maps(
+            no_bet_reason_code,
+            scoped_bet_types=_scoped_bet_types_for_no_bet_maps(executable_candidates),
+        )
         no_bet_reason = _resolve_ev_below_threshold_reason_text(
             strategy_mode=strategy_mode,
             objective_score=objective_score,
@@ -3872,10 +3876,15 @@ def _build_prediction_payload_odds_approximation_fallback(
         no_bet_reason_code = resolve_no_bet_reason_code(gate_reasons=tuple(gate_reasons or ()))
         no_bet_reason_label = get_no_bet_reason_label(no_bet_reason_code)
         no_bet_next_action = get_no_bet_next_action(no_bet_reason_code)
-        no_bet_reason_code_by_bet_type = _build_ev_below_threshold_reason_codes()
-        no_bet_reason_label_by_bet_type = build_no_bet_reason_label_by_bet_type(no_bet_reason_code_by_bet_type)
-        no_bet_next_action_by_bet_type = build_no_bet_next_action_by_bet_type(no_bet_reason_code_by_bet_type)
-        no_bet_status_by_bet_type = build_no_bet_status_by_bet_type(no_bet_reason_code_by_bet_type)
+        (
+            no_bet_reason_code_by_bet_type,
+            no_bet_reason_label_by_bet_type,
+            no_bet_next_action_by_bet_type,
+            no_bet_status_by_bet_type,
+        ) = build_no_bet_reason_maps(
+            no_bet_reason_code,
+            scoped_bet_types=_scoped_bet_types_for_no_bet_maps(executable_candidates),
+        )
         no_bet_reason = _resolve_ev_below_threshold_reason_text(
             strategy_mode=strategy_mode,
             objective_score=objective_score,
@@ -4687,7 +4696,12 @@ def _build_no_bet_payload(
     strategy_name: str = "portfolio_opt_nobet",
     source_path: Path | None = None,
 ) -> PredictionResultPayload:
-    reason_code_by_bet_type: dict[BetType, NoBetReasonCode] = {bet_type: reason_code for bet_type in ALL_BET_TYPES}
+    (
+        reason_code_by_bet_type,
+        reason_label_by_bet_type,
+        reason_next_action_by_bet_type,
+        reason_status_by_bet_type,
+    ) = build_no_bet_reason_maps(reason_code)
     diag = realtime_ml_diagnostics if realtime_ml_diagnostics is not None else RealtimeMlDiagnostics()
     summary = PredictionStrategySummary(
         strategy_name=strategy_name,
@@ -4715,9 +4729,9 @@ def _build_no_bet_payload(
         no_bet_reason_label=get_no_bet_reason_label(reason_code),
         no_bet_next_action=get_no_bet_next_action(reason_code),
         no_bet_reason_code_by_bet_type=reason_code_by_bet_type,
-        no_bet_reason_label_by_bet_type=build_no_bet_reason_label_by_bet_type(reason_code_by_bet_type),
-        no_bet_next_action_by_bet_type=build_no_bet_next_action_by_bet_type(reason_code_by_bet_type),
-        no_bet_status_by_bet_type=build_no_bet_status_by_bet_type(reason_code_by_bet_type),
+        no_bet_reason_label_by_bet_type=reason_label_by_bet_type,
+        no_bet_next_action_by_bet_type=reason_next_action_by_bet_type,
+        no_bet_status_by_bet_type=reason_status_by_bet_type,
         no_bet_reason=reason,
         tickets=[],
         reference_tickets=None,

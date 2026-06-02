@@ -905,6 +905,10 @@ def test_build_prediction_payload_single_race_mode_returns_no_bet_when_profit_to
     assert payload.no_bet_reason_label == "期待利益が不足しているため"
     assert payload.no_bet_reason is not None
     assert "期待利益しきい値未達" in payload.no_bet_reason
+    assert payload.no_bet_reason_code_by_bet_type is not None
+    assert all(code == "SINGLE_RACE_PROFIT_GATE" for code in payload.no_bet_reason_code_by_bet_type.values())
+    assert payload.no_bet_reason_label_by_bet_type is not None
+    assert all(label == "期待利益が不足しているため" for label in payload.no_bet_reason_label_by_bet_type.values())
     assert payload.strategy_summary.strategy_mode == "single_race_opt"
     assert payload.strategy_summary.objective_name == "single_race_ev_max"
 

@@ -13,7 +13,7 @@ interface NoBetReasonPanelProps {
   className?: string;
 }
 
-/** 見送り理由 — 理由コード → 見出し → 説明の順で表示する */
+/** 見送り理由 — ラベル → 見出し → 説明の順で表示する */
 export function NoBetReasonPanel({
   prediction,
   className,
@@ -29,7 +29,7 @@ export function NoBetReasonPanel({
       )}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium opacity-80">理由コード</span>
+        <span className="text-xs font-medium opacity-80">見送り理由</span>
         <ReasonLabelBadge
           label=""
           code={prediction.no_bet_reason_code}
