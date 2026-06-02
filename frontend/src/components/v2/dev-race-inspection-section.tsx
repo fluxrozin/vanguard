@@ -53,11 +53,13 @@ export function DevRaceInspectionSection({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const predictionVersion = prediction?.prediction_version ?? null;
+
   const reload = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchRaceDevInspection(raceId);
+      const data = await fetchRaceDevInspection(raceId, { predictionVersion });
       setInspection(data);
     } catch (e) {
       setError(e instanceof Error ? e.message : "監査の取得に失敗した");
@@ -65,11 +67,11 @@ export function DevRaceInspectionSection({
     } finally {
       setLoading(false);
     }
-  }, [raceId]);
+  }, [raceId, predictionVersion]);
 
   useEffect(() => {
     let cancelled = false;
-    void fetchRaceDevInspection(raceId)
+    void fetchRaceDevInspection(raceId, { predictionVersion })
       .then((data) => {
         if (!cancelled) {
           setInspection(data);
@@ -90,7 +92,7 @@ export function DevRaceInspectionSection({
     return () => {
       cancelled = true;
     };
-  }, [raceId]);
+  }, [raceId, predictionVersion]);
 
   const devDebug = prediction?.dev_debug;
   const dataQuality = inspection?.data_quality ?? devDebug?.data_quality;
@@ -125,6 +127,7 @@ export function DevRaceInspectionSection({
           </Button>
           <DevDebugReportDownloadButton
             raceId={raceId}
+            predictionVersion={predictionVersion}
             inspection={inspection}
             disabled={loading}
           />

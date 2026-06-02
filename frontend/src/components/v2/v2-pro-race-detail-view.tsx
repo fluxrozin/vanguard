@@ -279,7 +279,12 @@ function V2ProRaceDetailViewContent({
                   予測結果と Dev 監査を1つの Markdown
                   に集約してダウンロードする（Cursor 原因究明用）
                 </p>
-                <DevDebugReportDownloadButton raceId={raceId} />
+                <DevDebugReportDownloadButton
+                  raceId={raceId}
+                  predictionVersion={
+                    (dryRunPreview ?? prediction)?.prediction_version
+                  }
+                />
               </div>
               <DevRaceInspectionSection
                 raceId={raceId}

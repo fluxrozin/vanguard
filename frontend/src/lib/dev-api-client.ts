@@ -29,11 +29,21 @@ async function devFetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
+export interface FetchRaceDevInspectionOptions {
+  /** 未指定時は API が最新予測を採用する */
+  predictionVersion?: string | null;
+}
+
 export function fetchRaceDevInspection(
   raceId: string,
+  options?: FetchRaceDevInspectionOptions,
 ): Promise<RaceDevInspectionResponse> {
+  const version = options?.predictionVersion?.trim();
+  const query = version
+    ? `?prediction_version=${encodeURIComponent(version)}`
+    : "";
   return devFetchJson<RaceDevInspectionResponse>(
-    `/dev/races/${encodeURIComponent(raceId)}/inspection`,
+    `/dev/races/${encodeURIComponent(raceId)}/inspection${query}`,
   );
 }
 

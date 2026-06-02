@@ -2427,6 +2427,24 @@
               "type": "string",
               "title": "Race Id"
             }
+          },
+          {
+            "name": "prediction_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "調査対象の予測バージョン (未指定時は最新)",
+              "title": "Prediction Version"
+            },
+            "description": "調査対象の予測バージョン (未指定時は最新)"
           }
         ],
         "responses": {

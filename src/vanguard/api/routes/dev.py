@@ -16,6 +16,7 @@ from vanguard.models.dev_inspection import (
     RaceDevInspectionResponse,
     WeeklyNoBetDrilldownResponse,
 )
+from vanguard.models.prediction import LatestPredictionResponse
 from vanguard.services.dev_debug_service import DEV_DEBUG_HEADER, dev_debug_requested
 from vanguard.services.dev_inspection_service import (
     build_dev_race_summaries,
@@ -23,7 +24,7 @@ from vanguard.services.dev_inspection_service import (
     load_weekly_no_bet_drilldown,
     run_dev_dry_run_prediction,
 )
-from vanguard.services.prediction_service import get_latest_prediction
+from vanguard.services.prediction_service import get_latest_prediction, get_prediction_by_version
 
 router = APIRouter(prefix="/dev", tags=["dev"])
 
@@ -44,10 +45,30 @@ def get_race_dev_inspection(
     race_id: str,
     request: Request,
     user: Annotated[UserContext, Depends(get_current_user)],
+    prediction_version: Annotated[
+        str | None,
+        Query(description="調査対象の予測バージョン (未指定時は最新)"),
+    ] = None,
 ) -> RaceDevInspectionResponse:
     """レース単位の Dev 監査 (データ品質・ゲート・ソース乖離)."""
     _require_dev_ui(request)
-    latest = get_latest_prediction(user_id=user.user_id, race_id=race_id)
+    latest: LatestPredictionResponse | None
+    if prediction_version:
+        latest = get_prediction_by_version(
+            user_id=user.user_id,
+            race_id=race_id,
+            prediction_version=prediction_version,
+        )
+        if latest is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={
+                    "code": "PREDICTION_NOT_FOUND",
+                    "message": f"予測 {prediction_version} が見つからない",
+                },
+            )
+    else:
+        latest = get_latest_prediction(user_id=user.user_id, race_id=race_id)
     return build_race_inspection(race_id=race_id, latest=latest, include_source_divergence=True)
 
 

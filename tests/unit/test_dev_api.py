@@ -32,7 +32,7 @@ def test_dev_inspection_requires_header(dev_client: TestClient) -> None:
 
 
 def test_dev_inspection_with_header(dev_client: TestClient, mocker: MockerFixture) -> None:
-    mocker.patch(
+    latest_mock = mocker.patch(
         "vanguard.api.routes.dev.get_latest_prediction",
         return_value=None,
     )
@@ -61,3 +61,69 @@ def test_dev_inspection_with_header(dev_client: TestClient, mocker: MockerFixtur
     body = res.json()
     assert body["race_id"] == "202601010101"
     assert "investigation_markdown" in body
+    latest_mock.assert_called_once()
+
+
+def test_dev_inspection_with_prediction_version(dev_client: TestClient, mocker: MockerFixture) -> None:
+    from vanguard.models.prediction import (
+        LatestPredictionResponse,
+        PredictionStrategySummary,
+        RealtimeMlDiagnostics,
+    )
+
+    latest_mock = mocker.patch(
+        "vanguard.api.routes.dev.get_latest_prediction",
+        return_value=None,
+    )
+    by_version_mock = mocker.patch(
+        "vanguard.api.routes.dev.get_prediction_by_version",
+        return_value=LatestPredictionResponse(
+            race_id="202601010101",
+            prediction_version="pred_hist01",
+            generated_at="2026-06-02T00:00:00+00:00",
+            data_version="v1",
+            snapshot_at="2026-06-02T00:00:00+00:00",
+            fallback_used=False,
+            decision="NO_BET",
+            tickets=[],
+            realtime_ml_diagnostics=RealtimeMlDiagnostics(attempted=False, success=False),
+            strategy_summary=PredictionStrategySummary(
+                strategy_name="portfolio_opt_realtime",
+                n_tickets=0,
+                total_recommended_bet=0,
+                budget_per_race=5000,
+                budget_per_day=180000,
+                caution_message="",
+            ),
+        ),
+    )
+    build_mock = mocker.patch(
+        "vanguard.api.routes.dev.build_race_inspection",
+        return_value=RaceDevInspectionResponse(
+            race_id="202601010101",
+            data_quality=PredictionDataQualityDebug(),
+            model_health=PredictionModelHealthDebug(
+                models_dir="artifacts/models",
+                ui_prediction_mode="realtime_first",
+                stage1_model_available=True,
+                meta_model_live_available=False,
+                pipeline_predictions_available=False,
+                pipeline_race_row_available=False,
+                ranking_aux_enabled=False,
+            ),
+        ),
+    )
+
+    res = dev_client.get(
+        "/api/dev/races/202601010101/inspection?prediction_version=pred_hist01",
+        headers={DEV_DEBUG_HEADER: "1"},
+    )
+    assert res.status_code == 200
+    by_version_mock.assert_called_once_with(
+        user_id="u1",
+        race_id="202601010101",
+        prediction_version="pred_hist01",
+    )
+    latest_mock.assert_not_called()
+    build_mock.assert_called_once()
+    assert build_mock.call_args.kwargs["latest"].prediction_version == "pred_hist01"
