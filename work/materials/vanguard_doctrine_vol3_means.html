@@ -2392,7 +2392,6 @@ def hard_filter_negative_selection(horse_features) -> bool:
         </div>
       </section>
 
-
       <section id="stake-sizing">
         <div class="section-frame">
           <span class="sec-no">§ 08</span>
@@ -2403,14 +2402,19 @@ def hard_filter_negative_selection(horse_features) -> bool:
         </h2>
 
         <p class="lead">
-          券種を選ぶことと、その券種にいくら賭けるかは<strong>別の問いである</strong>。§01が「何を買うか」を記したとすれば、本節は「どう買うか」の残り半分を埋める。ベテランは券種ごとに<strong>点数 × 1点あたり金額</strong>のバランスを体得している。高ヒット率の券種は点数を絞って1点あたりを厚くし、低ヒット率の券種は1点あたりを薄くして点数を広げる──この非対称性は直感ではなく、長期的な回収安定性から導かれた<strong>掛け金設計の暗黙知</strong>である。
+          券種を選ぶことと、その券種にいくら賭けるかは<strong>別の問いである</strong>。§01が「何を買うか」を記したとすれば、本節は「どう買うか」の残り半分を埋める。ベテランは券種ごとに<strong
+            >点数 × 1点あたり金額</strong
+          >のバランスを体得している。高ヒット率の券種は点数を絞って1点あたりを厚くし、低ヒット率の券種は1点あたりを薄くして点数を広げる──この非対称性は直感ではなく、長期的な回収安定性から導かれた<strong>掛け金設計の暗黙知</strong>である。
         </p>
 
         <div class="callout ok">
           <div class="callout-label">核心原理 — 配分の恒等式</div>
           <p class="callout-body">
-            <strong>配分総額 = 点数 × 1点あたり金額</strong>。点数を増やせば1点あたりは自動的に下がる。これを意識するかどうかが、素人とベテランの最初の分岐点である。<br /><br />
-            素人は「なるべく多くの組合せをカバーしたい」という誘惑から点数を増やす。ベテランは「1点あたりが薄くなると、的中した時の回収が割に合わなくなる」という逆向きの論理から点数を絞る。<strong>点数管理とは、的中時の回収密度の管理である。</strong>
+            <strong>配分総額 = 点数 × 1点あたり金額</strong
+            >。点数を増やせば1点あたりは自動的に下がる。これを意識するかどうかが、素人とベテランの最初の分岐点である。<br /><br />
+            素人は「なるべく多くの組合せをカバーしたい」という誘惑から点数を増やす。ベテランは「1点あたりが薄くなると、的中した時の回収が割に合わなくなる」という逆向きの論理から点数を絞る。<strong
+              >点数管理とは、的中時の回収密度の管理である。</strong
+            >
           </p>
         </div>
 
@@ -2419,25 +2423,43 @@ def hard_filter_negative_selection(horse_features) -> bool:
         </h3>
 
         <p class="prose">
-          各券種の「典型的な点数」「1点あたりの金額感」「ベテランの考え」「陥りやすい失敗」を記す。数値は絶対値ではなく<em class="it">思想的指針</em>として読むこと。ケリー計算（Vol.IV §01）の出力がここに上書きされる場合は、そちらが優先される。
+          各券種の「典型的な点数」「1点あたりの金額感」「ベテランの考え」「陥りやすい失敗」を記す。数値は絶対値ではなく<em
+            class="it"
+            >思想的指針</em
+          >として読むこと。ケリー計算（Vol.IV
+          §01）の出力がここに上書きされる場合は、そちらが優先される。
         </p>
 
         <div class="grid-2">
-
           <div class="bet-card honmei">
             <div class="bet-num">i</div>
             <div class="bet-name-ja">単勝（WIN）</div>
             <div class="bet-name-en">Win — Picking the Winner</div>
             <div class="bet-attr">
-              <div><span class="label">点数目安</span> <strong>1–2 点</strong></div>
-              <div><span class="label">1点金額</span> <strong>高（配分の 30–50%/点）</strong></div>
+              <div>
+                <span class="label">点数目安</span> <strong>1–2 点</strong>
+              </div>
+              <div>
+                <span class="label">1点金額</span>
+                <strong>高（配分の 30–50%/点）</strong>
+              </div>
             </div>
-            <p style="font-size:13.5px;line-height:1.85;color:var(--paper-dim);font-family:'Shippori Mincho',serif;margin:14px 0 10px;">
+            <p
+              style="
+                font-size: 13.5px;
+                line-height: 1.85;
+                color: var(--paper-dim);
+                font-family: &quot;Shippori Mincho&quot;, serif;
+                margin: 14px 0 10px;
+              "
+            >
               単勝を買う理由は確信だけである。「この馬が1着になる」という確信があるから、1点に厚く集中させる。2–3頭への分散単勝は点数が増えた時点で<strong>すでに単勝ではない</strong>。ベテランは単勝を買うかどうかの判断に時間を使い、買うと決めたなら躊躇わず厚張りする。単勝の金額は「どれだけ信じているか」の表明である。
             </p>
-            <div class="callout" style="margin:10px 0 0;padding:14px 18px;">
+            <div class="callout" style="margin: 10px 0 0; padding: 14px 18px">
               <div class="callout-label">陥りやすい失敗</div>
-              <p class="callout-body" style="font-size:13px;">保険として少額で単勝を買う。的中しても薄すぎて回収感ゼロ、外れれば無駄。「念のため」の単勝は思想の放棄。</p>
+              <p class="callout-body" style="font-size: 13px">
+                保険として少額で単勝を買う。的中しても薄すぎて回収感ゼロ、外れれば無駄。「念のため」の単勝は思想の放棄。
+              </p>
             </div>
           </div>
 
@@ -2446,15 +2468,34 @@ def hard_filter_negative_selection(horse_features) -> bool:
             <div class="bet-name-ja">複勝（PLACE）</div>
             <div class="bet-name-en">Place — Top-3 Finish</div>
             <div class="bet-attr">
-              <div><span class="label">点数目安</span> <strong>1–2 点</strong></div>
-              <div><span class="label">1点金額</span> <strong>最高（配分の 40–70%/点）</strong></div>
+              <div>
+                <span class="label">点数目安</span> <strong>1–2 点</strong>
+              </div>
+              <div>
+                <span class="label">1点金額</span>
+                <strong>最高（配分の 40–70%/点）</strong>
+              </div>
             </div>
-            <p style="font-size:13.5px;line-height:1.85;color:var(--paper-dim);font-family:'Shippori Mincho',serif;margin:14px 0 10px;">
-              複勝は<strong>厚張りしてこそ機能する券種</strong>である。ヒット率が最も高い──だからこそ、1点あたりを最も厚くできる。倍率1.5–2.5倍の複勝を100円で買っても期待リターンは微小。Zone A の複勝厚張りを本書の中心戦略と位置づける理由は、ここにある。ベテランは複勝1点に配分の半分以上を乗せることを厭わない。
+            <p
+              style="
+                font-size: 13.5px;
+                line-height: 1.85;
+                color: var(--paper-dim);
+                font-family: &quot;Shippori Mincho&quot;, serif;
+                margin: 14px 0 10px;
+              "
+            >
+              複勝は<strong>厚張りしてこそ機能する券種</strong>である。ヒット率が最も高い──だからこそ、1点あたりを最も厚くできる。倍率1.5–2.5倍の複勝を100円で買っても期待リターンは微小。Zone
+              A
+              の複勝厚張りを本書の中心戦略と位置づける理由は、ここにある。ベテランは複勝1点に配分の半分以上を乗せることを厭わない。
             </p>
-            <div class="callout" style="margin:10px 0 0;padding:14px 18px;">
+            <div class="callout" style="margin: 10px 0 0; padding: 14px 18px">
               <div class="callout-label">陥りやすい失敗</div>
-              <p class="callout-body" style="font-size:13px;">複勝を100円で買う習慣。倍率2倍が的中しても200円。10回で7回当たっても累積で意味をなさない。<strong>複勝の旨みは厚張りにある。</strong></p>
+              <p class="callout-body" style="font-size: 13px">
+                複勝を100円で買う習慣。倍率2倍が的中しても200円。10回で7回当たっても累積で意味をなさない。<strong
+                  >複勝の旨みは厚張りにある。</strong
+                >
+              </p>
             </div>
           </div>
 
@@ -2463,15 +2504,31 @@ def hard_filter_negative_selection(horse_features) -> bool:
             <div class="bet-name-ja">枠連</div>
             <div class="bet-name-en">Bracket Quinella</div>
             <div class="bet-attr">
-              <div><span class="label">点数目安</span> <strong>1–2 点</strong></div>
-              <div><span class="label">1点金額</span> <strong>低〜中（馬連の補完として）</strong></div>
+              <div>
+                <span class="label">点数目安</span> <strong>1–2 点</strong>
+              </div>
+              <div>
+                <span class="label">1点金額</span>
+                <strong>低〜中（馬連の補完として）</strong>
+              </div>
             </div>
-            <p style="font-size:13.5px;line-height:1.85;color:var(--paper-dim);font-family:'Shippori Mincho',serif;margin:14px 0 10px;">
-              枠連は<strong>馬連の補完として使う場面限定の券種</strong>である。同枠に有力馬が複数いる（同枠異馬効果が期待できる）ときのみ、馬連の代わりまたは追加として少額で購入する。単独でポートフォリオの中核を担う性質ではないため、1点あたりは馬連より薄く設定する。配分上限（w_frame_max ≤ 0.20）は実運用ではさらに下回ることが多い。
+            <p
+              style="
+                font-size: 13.5px;
+                line-height: 1.85;
+                color: var(--paper-dim);
+                font-family: &quot;Shippori Mincho&quot;, serif;
+                margin: 14px 0 10px;
+              "
+            >
+              枠連は<strong>馬連の補完として使う場面限定の券種</strong>である。同枠に有力馬が複数いる（同枠異馬効果が期待できる）ときのみ、馬連の代わりまたは追加として少額で購入する。単独でポートフォリオの中核を担う性質ではないため、1点あたりは馬連より薄く設定する。配分上限（w_frame_max
+              ≤ 0.20）は実運用ではさらに下回ることが多い。
             </p>
-            <div class="callout" style="margin:10px 0 0;padding:14px 18px;">
+            <div class="callout" style="margin: 10px 0 0; padding: 14px 18px">
               <div class="callout-label">陥りやすい失敗</div>
-              <p class="callout-body" style="font-size:13px;">枠連厚張り。同枠の劣位馬に救われる「おまけ当たり」を期待して大きく張る。EV純度が馬連に劣る事実から目を背ける行為。</p>
+              <p class="callout-body" style="font-size: 13px">
+                枠連厚張り。同枠の劣位馬に救われる「おまけ当たり」を期待して大きく張る。EV純度が馬連に劣る事実から目を背ける行為。
+              </p>
             </div>
           </div>
 
@@ -2480,15 +2537,32 @@ def hard_filter_negative_selection(horse_features) -> bool:
             <div class="bet-name-ja">馬連</div>
             <div class="bet-name-en">Quinella — Top-2 Pair</div>
             <div class="bet-attr">
-              <div><span class="label">点数目安</span> <strong>3–6 点</strong></div>
-              <div><span class="label">1点金額</span> <strong>中（バランス型）</strong></div>
+              <div>
+                <span class="label">点数目安</span> <strong>3–6 点</strong>
+              </div>
+              <div>
+                <span class="label">1点金額</span>
+                <strong>中（バランス型）</strong>
+              </div>
             </div>
-            <p style="font-size:13.5px;line-height:1.85;color:var(--paper-dim);font-family:'Shippori Mincho',serif;margin:14px 0 10px;">
-              馬連は<strong>6点を超えたら旨みが落ちる</strong>とベテランは言う。軸1頭×相手4頭（4点）または軸2頭×相手3頭（6点）が現実的な上限。Plackett–Luce joint 確率が最も高い組合せに資金を集中させる。点数が増えるほど1点あたりが薄くなり、EV純度が高い券種の強みを自ら消してしまう。
+            <p
+              style="
+                font-size: 13.5px;
+                line-height: 1.85;
+                color: var(--paper-dim);
+                font-family: &quot;Shippori Mincho&quot;, serif;
+                margin: 14px 0 10px;
+              "
+            >
+              馬連は<strong>6点を超えたら旨みが落ちる</strong>とベテランは言う。軸1頭×相手4頭（4点）または軸2頭×相手3頭（6点）が現実的な上限。Plackett–Luce
+              joint
+              確率が最も高い組合せに資金を集中させる。点数が増えるほど1点あたりが薄くなり、EV純度が高い券種の強みを自ら消してしまう。
             </p>
-            <div class="callout" style="margin:10px 0 0;padding:14px 18px;">
+            <div class="callout" style="margin: 10px 0 0; padding: 14px 18px">
               <div class="callout-label">陥りやすい失敗</div>
-              <p class="callout-body" style="font-size:13px;">全通りながし（軸1頭×相手12頭=12点）。馬連の配当は一般に5–20倍帯、12点の薄張りでは的中しても痛みを癒せない。</p>
+              <p class="callout-body" style="font-size: 13px">
+                全通りながし（軸1頭×相手12頭=12点）。馬連の配当は一般に5–20倍帯、12点の薄張りでは的中しても痛みを癒せない。
+              </p>
             </div>
           </div>
 
@@ -2497,15 +2571,31 @@ def hard_filter_negative_selection(horse_features) -> bool:
             <div class="bet-name-ja">ワイド</div>
             <div class="bet-name-en">Quinella Place — Top-3 Pair</div>
             <div class="bet-attr">
-              <div><span class="label">点数目安</span> <strong>2–4 点</strong></div>
-              <div><span class="label">1点金額</span> <strong>中〜高（複勝の拡張として）</strong></div>
+              <div>
+                <span class="label">点数目安</span> <strong>2–4 点</strong>
+              </div>
+              <div>
+                <span class="label">1点金額</span>
+                <strong>中〜高（複勝の拡張として）</strong>
+              </div>
             </div>
-            <p style="font-size:13.5px;line-height:1.85;color:var(--paper-dim);font-family:'Shippori Mincho',serif;margin:14px 0 10px;">
+            <p
+              style="
+                font-size: 13.5px;
+                line-height: 1.85;
+                color: var(--paper-dim);
+                font-family: &quot;Shippori Mincho&quot;, serif;
+                margin: 14px 0 10px;
+              "
+            >
               ワイドは<strong>複勝の拡張版として設計する</strong>のがベテランの流儀。2–3点に絞り、1点あたりを厚くする。5点以上になると複数ヒット時に払戻が重なる喜びがある反面、外れ点の累積で採算が読みにくくなる。「面的カバーを広げる」ことと「1点あたりを薄くする」ことが同義だという意識を常に持つ。
             </p>
-            <div class="callout" style="margin:10px 0 0;padding:14px 18px;">
+            <div class="callout" style="margin: 10px 0 0; padding: 14px 18px">
               <div class="callout-label">陥りやすい失敗</div>
-              <p class="callout-body" style="font-size:13px;">ワイドBOX 5頭（10点）を100円で購入（1000円投資）。ヒットしても倍率1.5–3倍程度では、1点の的中で600円前後しか戻らない。</p>
+              <p class="callout-body" style="font-size: 13px">
+                ワイドBOX
+                5頭（10点）を100円で購入（1000円投資）。ヒットしても倍率1.5–3倍程度では、1点の的中で600円前後しか戻らない。
+              </p>
             </div>
           </div>
 
@@ -2514,15 +2604,30 @@ def hard_filter_negative_selection(horse_features) -> bool:
             <div class="bet-name-ja">馬単</div>
             <div class="bet-name-en">Exacta — Ordered Top-2</div>
             <div class="bet-attr">
-              <div><span class="label">点数目安</span> <strong>2–4 点</strong></div>
-              <div><span class="label">1点金額</span> <strong>中（馬連との比較で判断）</strong></div>
+              <div>
+                <span class="label">点数目安</span> <strong>2–4 点</strong>
+              </div>
+              <div>
+                <span class="label">1点金額</span>
+                <strong>中（馬連との比較で判断）</strong>
+              </div>
             </div>
-            <p style="font-size:13.5px;line-height:1.85;color:var(--paper-dim);font-family:'Shippori Mincho',serif;margin:14px 0 10px;">
+            <p
+              style="
+                font-size: 13.5px;
+                line-height: 1.85;
+                color: var(--paper-dim);
+                font-family: &quot;Shippori Mincho&quot;, serif;
+                margin: 14px 0 10px;
+              "
+            >
               ベテランは馬単を買う前に必ず<strong>馬連との配当比較</strong>を行う。馬単が馬連の1.7倍以上なら馬単に価値があり、1.3倍以下なら馬連の方が合理的。軸馬の1着確信度が突出して高いときのみ馬単を選ぶ。「マルチ（両方向流し）」は点数が倍になる分、馬連に近い性質に戻るため、ベテランは片方向を信じて一方向のみ購入することを好む。
             </p>
-            <div class="callout" style="margin:10px 0 0;padding:14px 18px;">
+            <div class="callout" style="margin: 10px 0 0; padding: 14px 18px">
               <div class="callout-label">陥りやすい失敗</div>
-              <p class="callout-body" style="font-size:13px;">馬単マルチの多用。AB・BAの両方向を全て買えば実質馬連と同じ点数で、配当は馬連に近い値に収束する。「念のためマルチ」は馬単の旨みを消す。</p>
+              <p class="callout-body" style="font-size: 13px">
+                馬単マルチの多用。AB・BAの両方向を全て買えば実質馬連と同じ点数で、配当は馬連に近い値に収束する。「念のためマルチ」は馬単の旨みを消す。
+              </p>
             </div>
           </div>
 
@@ -2531,15 +2636,32 @@ def hard_filter_negative_selection(horse_features) -> bool:
             <div class="bet-name-ja">三連複</div>
             <div class="bet-name-en">Trio — Top-3 Set</div>
             <div class="bet-attr">
-              <div><span class="label">点数目安</span> <strong>4–10 点（5頭BOXが上限目安）</strong></div>
-              <div><span class="label">1点金額</span> <strong>低〜中（100–300円/点）</strong></div>
+              <div>
+                <span class="label">点数目安</span>
+                <strong>4–10 点（5頭BOXが上限目安）</strong>
+              </div>
+              <div>
+                <span class="label">1点金額</span>
+                <strong>低〜中（100–300円/点）</strong>
+              </div>
             </div>
-            <p style="font-size:13.5px;line-height:1.85;color:var(--paper-dim);font-family:'Shippori Mincho',serif;margin:14px 0 10px;">
+            <p
+              style="
+                font-size: 13.5px;
+                line-height: 1.85;
+                color: var(--paper-dim);
+                font-family: &quot;Shippori Mincho&quot;, serif;
+                margin: 14px 0 10px;
+              "
+            >
               三連複はBOX点数の<strong>爆増と戦う券種</strong>である。4頭BOX=6点、5頭BOX=10点、6頭BOX=20点と急増する。ベテランは5頭BOX（10点）を現実的な上限の目安とし、超えそうなら軸を1頭に絞ってながし形式に戻す判断をする。1点あたり100–200円に抑え、三連複配当の600–3000円帯を狙う設計が安定的。
             </p>
-            <div class="callout" style="margin:10px 0 0;padding:14px 18px;">
+            <div class="callout" style="margin: 10px 0 0; padding: 14px 18px">
               <div class="callout-label">陥りやすい失敗</div>
-              <p class="callout-body" style="font-size:13px;">7–8頭BOX（35–56点）を100円で購入（3500–5600円）。点数管理の放棄であり、「全部カバーしたい」欲求から生まれる。EV が崩壊する典型例。</p>
+              <p class="callout-body" style="font-size: 13px">
+                7–8頭BOX（35–56点）を100円で購入（3500–5600円）。点数管理の放棄であり、「全部カバーしたい」欲求から生まれる。EV
+                が崩壊する典型例。
+              </p>
             </div>
           </div>
 
@@ -2548,31 +2670,51 @@ def hard_filter_negative_selection(horse_features) -> bool:
             <div class="bet-name-ja">三連単</div>
             <div class="bet-name-en">Trifecta — Ordered Top-3</div>
             <div class="bet-attr">
-              <div><span class="label">点数目安</span> <strong>10–30 点（30点超えで警戒）</strong></div>
-              <div><span class="label">1点金額</span> <strong>最低（100–200円/点 を原則）</strong></div>
+              <div>
+                <span class="label">点数目安</span>
+                <strong>10–30 点（30点超えで警戒）</strong>
+              </div>
+              <div>
+                <span class="label">1点金額</span>
+                <strong>最低（100–200円/点 を原則）</strong>
+              </div>
             </div>
-            <p style="font-size:13.5px;line-height:1.85;color:var(--paper-dim);font-family:'Shippori Mincho',serif;margin:14px 0 10px;">
-              三連単は<strong>「買い方」ではなく「点数管理」の券種</strong>。ながし・フォーメーション・ボックスのいずれも、点数が30を超えたら総額の警戒信号とベテランは判断する。設計の起点は「1点100円固定、何点まで許容できるか」の逆算。夢馬券としての性質を割り切り、1レースの上限を kelly_bankroll の 0.5% 以下に自動的に収める規律が必要。高配当の魅力と点数爆増への誘惑は表裏一体である。
+            <p
+              style="
+                font-size: 13.5px;
+                line-height: 1.85;
+                color: var(--paper-dim);
+                font-family: &quot;Shippori Mincho&quot;, serif;
+                margin: 14px 0 10px;
+              "
+            >
+              三連単は<strong>「買い方」ではなく「点数管理」の券種</strong>。ながし・フォーメーション・ボックスのいずれも、点数が30を超えたら総額の警戒信号とベテランは判断する。設計の起点は「1点100円固定、何点まで許容できるか」の逆算。夢馬券としての性質を割り切り、1レースの上限を
+              kelly_bankroll の 0.5%
+              以下に自動的に収める規律が必要。高配当の魅力と点数爆増への誘惑は表裏一体である。
             </p>
-            <div class="callout" style="margin:10px 0 0;padding:14px 18px;">
+            <div class="callout" style="margin: 10px 0 0; padding: 14px 18px">
               <div class="callout-label">陥りやすい失敗</div>
-              <p class="callout-body" style="font-size:13px;">フォーメーション 2×4×8 = 64点、1点100円 = 6400円。期待倍率が60倍以下ならEVは1を割る。絞り込みを諦めた三連単は、高配当の夢と引き換えにEVを確実に破壊する。</p>
+              <p class="callout-body" style="font-size: 13px">
+                フォーメーション 2×4×8 = 64点、1点100円 =
+                6400円。期待倍率が60倍以下ならEVは1を割る。絞り込みを諦めた三連単は、高配当の夢と引き換えにEVを確実に破壊する。
+              </p>
             </div>
           </div>
-
         </div>
 
         <h3 class="sub-h">
-          八券種の点数・金額マトリクス<em>Summary — Points vs. Per-Ticket Amount</em>
+          八券種の点数・金額マトリクス<em
+            >Summary — Points vs. Per-Ticket Amount</em
+          >
         </h3>
 
         <table>
           <thead>
             <tr>
-              <th style="width:9%">券種</th>
-              <th style="width:17%">典型点数</th>
-              <th style="width:18%">1点あたり感</th>
-              <th style="width:28%">ベテランの金額設計の核心</th>
+              <th style="width: 9%">券種</th>
+              <th style="width: 17%">典型点数</th>
+              <th style="width: 18%">1点あたり感</th>
+              <th style="width: 28%">ベテランの金額設計の核心</th>
               <th>点数超過のリスク</th>
             </tr>
           </thead>
@@ -2589,7 +2731,9 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td>1–2 点</td>
               <td>●●● 最高</td>
               <td>最高ヒット率 = 最大厚張りの根拠。100円複勝は思想の放棄。</td>
-              <td>3頭以上への分散は「どの馬を信じるか」の決断を先送りにした状態</td>
+              <td>
+                3頭以上への分散は「どの馬を信じるか」の決断を先送りにした状態
+              </td>
             </tr>
             <tr>
               <td><strong>枠連</strong></td>
@@ -2616,7 +2760,9 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td><strong>馬単</strong></td>
               <td>2–4 点</td>
               <td>●● 中</td>
-              <td>馬連との配当比較必須（1.7倍以上で馬単に価値）。片方向一本。</td>
+              <td>
+                馬連との配当比較必須（1.7倍以上で馬単に価値）。片方向一本。
+              </td>
               <td>マルチ多用は実質的に馬連化。馬単の旨みが消える</td>
             </tr>
             <tr>
@@ -2636,7 +2782,6 @@ def hard_filter_negative_selection(horse_features) -> bool:
           </tbody>
         </table>
 
-
         <h3 class="sub-h">
           券種種類数と制約の誤配置<em>The Wrong Axis of Control</em>
         </h3>
@@ -2648,12 +2793,15 @@ def hard_filter_negative_selection(horse_features) -> bool:
         <div class="callout gap">
           <div class="callout-label">反証 — 8券種はなぜ8つあるのか</div>
           <p class="callout-body">
-            §01 の本質は「<strong>券種は武器の選択ではない。問いの選択である。</strong>」だった。各券種は同じレース情報から引き出せる、<em>独立した問いかけ</em>である。<br /><br />
+            §01
+            の本質は「<strong>券種は武器の選択ではない。問いの選択である。</strong>」だった。各券種は同じレース情報から引き出せる、<em>独立した問いかけ</em>である。<br /><br />
             <strong>複勝</strong>は「この馬は3着以内に来るか」<br />
             <strong>馬連</strong>は「この2頭が1・2着を占めるか（順不問）」<br />
-            <strong>三連複</strong>は「この3頭が3着以内を占めるか（順不問）」<br />
+            <strong>三連複</strong
+            >は「この3頭が3着以内を占めるか（順不問）」<br />
             <strong>三連単</strong>は「この3頭がこの順で来るか」<br /><br />
-            同一レースにおいて複数の問いに「YES、かつ EV がある」という答えが独立に成立することは自然である。それぞれ異なる予測構造に対して賭けているのだから、同時購入は矛盾ではなく<strong>多面的な予測の表明</strong>である。
+            同一レースにおいて複数の問いに「YES、かつ EV
+            がある」という答えが独立に成立することは自然である。それぞれ異なる予測構造に対して賭けているのだから、同時購入は矛盾ではなく<strong>多面的な予測の表明</strong>である。
           </p>
         </div>
 
@@ -2662,7 +2810,8 @@ def hard_filter_negative_selection(horse_features) -> bool:
         </h3>
 
         <p class="prose">
-          「何種類まで」という制約を独立に設けることは、EV ゲートとケリー計算への不信任票である。この2つが正しく機能していれば、採用される券種数はレースのEV構造が自然に決める。
+          「何種類まで」という制約を独立に設けることは、EV
+          ゲートとケリー計算への不信任票である。この2つが正しく機能していれば、採用される券種数はレースのEV構造が自然に決める。
         </p>
 
         <div class="grid-2">
@@ -2670,20 +2819,28 @@ def hard_filter_negative_selection(horse_features) -> bool:
             <div class="card-label">正しい制御の軸</div>
             <div class="card-title">EV ゲート × ケリー計算</div>
             <div class="card-body">
-              各券種に<strong>独立に</strong> EV ゲートを適用する。閾値を超えた券種のみ採用し、ケリー計算で配分を決める。結果として採用される券種が1つなら1券種、5つなら5券種。その数はレースの EV 構造が決定する副産物であり、あらかじめ制約すべき変数ではない。
+              各券種に<strong>独立に</strong> EV
+              ゲートを適用する。閾値を超えた券種のみ採用し、ケリー計算で配分を決める。結果として採用される券種が1つなら1券種、5つなら5券種。その数はレースの
+              EV 構造が決定する副産物であり、あらかじめ制約すべき変数ではない。
             </div>
           </div>
           <div class="card">
             <div class="card-label">誤った制御の軸</div>
             <div class="card-title">「最大 N 種類まで」制約</div>
             <div class="card-body">
-              券種数の上限を独立ルールとして設けると、<strong>EV のある賭けを除外する</strong>ことになりうる。これは資金管理の問題（ケリー）や思想の問題（派閥規律）ではなく、EV の観点から合理的な選択を人為的に削る。EV ゲートへの二重管理であり、システムへの不信任を意味する。
+              券種数の上限を独立ルールとして設けると、<strong
+                >EV のある賭けを除外する</strong
+              >ことになりうる。これは資金管理の問題（ケリー）や思想の問題（派閥規律）ではなく、EV
+              の観点から合理的な選択を人為的に削る。EV
+              ゲートへの二重管理であり、システムへの不信任を意味する。
             </div>
           </div>
         </div>
 
         <h3 class="sub-h">
-          「絞りたい」直感の正体<em>What the Intuition Is Actually Detecting</em>
+          「絞りたい」直感の正体<em
+            >What the Intuition Is Actually Detecting</em
+          >
         </h3>
 
         <p class="prose">
@@ -2695,28 +2852,41 @@ def hard_filter_negative_selection(horse_features) -> bool:
             <div class="card-label">真の問題 01</div>
             <div class="card-title">同一馬への重複賭け</div>
             <div class="card-body">
-              単勝と複勝を同じ馬に買うことは、同じ問いに二度賭けているに等しい。払戻が相互依存し、期待値計算が複雑化する。これが応援馬券（単複セット）を<strong>Special Mode 限定</strong>と定義した理由であり、「券種を絞れ」ではなく「同一馬への重複を禁ずる」が正確な規律である。
+              単勝と複勝を同じ馬に買うことは、同じ問いに二度賭けているに等しい。払戻が相互依存し、期待値計算が複雑化する。これが応援馬券（単複セット）を<strong
+                >Special Mode 限定</strong
+              >と定義した理由であり、「券種を絞れ」ではなく「同一馬への重複を禁ずる」が正確な規律である。
             </div>
           </div>
           <div class="card">
             <div class="card-label">真の問題 02</div>
             <div class="card-title">派閥の矛盾</div>
             <div class="card-body">
-              Zone A で複勝を厚張り（本命党）しながら、同じレースで三連単を相応の配分で買う（穴党）のは、<strong>矛盾するシグナルを同一レースで発している</strong>状態である。これは券種数の問題ではなく、§07 の派閥規律とプリセット宣言の問題である。プリセットを宣言し、そのプリセットに合致する券種のみ採用すれば、矛盾は構造的に排除される。
+              Zone A
+              で複勝を厚張り（本命党）しながら、同じレースで三連単を相応の配分で買う（穴党）のは、<strong>矛盾するシグナルを同一レースで発している</strong>状態である。これは券種数の問題ではなく、§07
+              の派閥規律とプリセット宣言の問題である。プリセットを宣言し、そのプリセットに合致する券種のみ採用すれば、矛盾は構造的に排除される。
             </div>
           </div>
           <div class="card">
             <div class="card-label">真の問題 03</div>
             <div class="card-title">「念のため」の追加</div>
             <div class="card-body">
-              EV がないのに「念のため」で券種を追加する行為は、心理的規律の問題である（Vol.IV §07）。これを防ぐのは「何種類まで」ルールではなく、<strong>EV ゲートの厳格な適用</strong>だけである。「念のため」の賭けは EV が 1 を割る賭けであり、ゲートが機能すれば自然に除外される。
+              EV
+              がないのに「念のため」で券種を追加する行為は、心理的規律の問題である（Vol.IV
+              §07）。これを防ぐのは「何種類まで」ルールではなく、<strong
+                >EV ゲートの厳格な適用</strong
+              >だけである。「念のため」の賭けは EV が 1
+              を割る賭けであり、ゲートが機能すれば自然に除外される。
             </div>
           </div>
           <div class="card">
             <div class="card-label">真の問題 04（補）</div>
             <div class="card-title">説明可能性の低下</div>
             <div class="card-body">
-              多券種を同時購入すると「なぜ買ったか」の説明が複雑になる。これは §03 の四段論法が求める<strong>説明可能性</strong>の問題である。各券種の採用理由を「EV がある」「派閥に一致する」「Zone が対応する」と独立に説明できるなら、種類数は問題にならない。説明できないなら、それは券種数ではなく前段の予測に問題がある。
+              多券種を同時購入すると「なぜ買ったか」の説明が複雑になる。これは
+              §03
+              の四段論法が求める<strong>説明可能性</strong>の問題である。各券種の採用理由を「EV
+              がある」「派閥に一致する」「Zone
+              が対応する」と独立に説明できるなら、種類数は問題にならない。説明できないなら、それは券種数ではなく前段の予測に問題がある。
             </div>
           </div>
         </div>
@@ -2724,7 +2894,9 @@ def hard_filter_negative_selection(horse_features) -> bool:
         <div class="callout ok">
           <div class="callout-label">結論 — 券種数は副産物である</div>
           <p class="callout-body">
-            8券種の多様性は、<strong>レース横断的に</strong>活きる。G1少頭数レースでは複勝・ワイド中心になり、Zone B の中穴レースでは馬連・三連複が主役になり、Zone C の荒れ模様レースでは三連単少額が加わる。このように<strong>レースごとに異なる券種の組合せが呼ばれることこそが、8券種を設計した理由</strong>である。<br /><br />
+            8券種の多様性は、<strong>レース横断的に</strong>活きる。G1少頭数レースでは複勝・ワイド中心になり、Zone
+            B の中穴レースでは馬連・三連複が主役になり、Zone C
+            の荒れ模様レースでは三連単少額が加わる。このように<strong>レースごとに異なる券種の組合せが呼ばれることこそが、8券種を設計した理由</strong>である。<br /><br />
             1レース内での採用券種数を独立な制約として設けることは、この設計を無効化する。正しい問いは「何種類使うか」ではなく、<strong>「各券種のEVはあるか」「派閥と一致しているか」「同一馬への重複はないか」</strong>の三点である。これらが守られた上での採用券種数は、レースの構造が決める。それ以上でも以下でもない。
           </p>
         </div>
@@ -2737,7 +2909,6 @@ def hard_filter_negative_selection(horse_features) -> bool:
           <p class="epigraph-attr">— § 08 補論 ／ 制約の誤配置について</p>
         </div>
 
-
         <h3 class="sub-h">
           予算・倍率・点数の三角関係<em>Budget, Odds, and Combination Count</em>
         </h3>
@@ -2749,7 +2920,8 @@ def hard_filter_negative_selection(horse_features) -> bool:
         <div class="callout ok">
           <div class="callout-label">設計の起点となる式</div>
           <p class="callout-body">
-            <strong>的中時の1点回収額 = 1点あたり金額 × 払戻倍率</strong><br /><br />
+            <strong>的中時の1点回収額 = 1点あたり金額 × 払戻倍率</strong
+            ><br /><br />
             ベテランはこの額が「投資総額と対等以上になるか」を確認してから点数を決める。3000円を投資して的中時に1点300円しか戻らないなら、当たっても意味をなさない。<strong>点数を増やすことと的中時の回収密度を下げることは同義である。</strong>逆に倍率が高い券種では1点あたりを薄くしても成立する――三連単で150円/点を許容できるのは、倍率がその薄さを補って余りあるからである。
           </p>
         </div>
@@ -2759,17 +2931,19 @@ def hard_filter_negative_selection(horse_features) -> bool:
         </h3>
 
         <p class="prose">
-          3000円という予算は「点数管理が最もシビアに効く金額帯」である。多くのベテランは<strong>1点あたり最低300〜500円</strong>をラインに置く。3000 ÷ 300 = 10点、3000 ÷ 500 = 6点――この範囲が現実的な天井の感覚値であり、券種別の典型は次表の通りになる。
+          3000円という予算は「点数管理が最もシビアに効く金額帯」である。多くのベテランは<strong>1点あたり最低300〜500円</strong>をラインに置く。3000
+          ÷ 300 = 10点、3000 ÷ 500 =
+          6点――この範囲が現実的な天井の感覚値であり、券種別の典型は次表の通りになる。
         </p>
 
         <table>
           <thead>
             <tr>
-              <th style="width:10%">券種</th>
-              <th style="width:13%">典型点数</th>
-              <th style="width:14%">1点あたり</th>
-              <th style="width:15%">期待倍率目安</th>
-              <th style="width:20%">的中時1点の受取</th>
+              <th style="width: 10%">券種</th>
+              <th style="width: 13%">典型点数</th>
+              <th style="width: 14%">1点あたり</th>
+              <th style="width: 15%">期待倍率目安</th>
+              <th style="width: 20%">的中時1点の受取</th>
               <th>点数増加の代償</th>
             </tr>
           </thead>
@@ -2780,7 +2954,9 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td>1500–3000 円</td>
               <td>1.5–3 倍</td>
               <td>2250–9000 円</td>
-              <td>3点目以降は軸馬への確信が薄れている証拠。倍率の低さが許さない</td>
+              <td>
+                3点目以降は軸馬への確信が薄れている証拠。倍率の低さが許さない
+              </td>
             </tr>
             <tr>
               <td><strong>馬連</strong></td>
@@ -2829,11 +3005,14 @@ def hard_filter_negative_selection(horse_features) -> bool:
         </div>
 
         <h3 class="sub-h">
-          EV設計と資金管理は別問題である<em>EV Design and Stake Sizing Are Separate Problems</em>
+          EV設計と資金管理は別問題である<em
+            >EV Design and Stake Sizing Are Separate Problems</em
+          >
         </h3>
 
         <p class="prose">
-          「EV が最も高い組合せに全予算を1点で賭ければいいのでは」という発想は、EV設計と資金管理を一つのステップに折り畳んでいる。この二つは独立した問いであり、混ぜると両方が壊れる。
+          「EV
+          が最も高い組合せに全予算を1点で賭ければいいのでは」という発想は、EV設計と資金管理を一つのステップに折り畳んでいる。この二つは独立した問いであり、混ぜると両方が壊れる。
         </p>
 
         <div class="grid-2">
@@ -2841,14 +3020,18 @@ def hard_filter_negative_selection(horse_features) -> bool:
             <div class="card-label">EV 設計の問い</div>
             <div class="card-title">何を買うか</div>
             <div class="card-body">
-              各組合せの期待値（確率 × 倍率）を計算し、EV ゲートを通過した候補を選ぶ。答えは「買う組合せのリスト」であり、金額ではない。Vanguard では<strong>Portfolio 層</strong>がこれを担う。
+              各組合せの期待値（確率 × 倍率）を計算し、EV
+              ゲートを通過した候補を選ぶ。答えは「買う組合せのリスト」であり、金額ではない。Vanguard
+              では<strong>Portfolio 層</strong>がこれを担う。
             </div>
           </div>
           <div class="card">
             <div class="card-label">資金管理の問い</div>
             <div class="card-title">いくら賭けるか</div>
             <div class="card-body">
-              採用候補のそれぞれに対して、バンクロール全体に対する最適賭け比率を計算する。EV の大きさだけでなく<strong>分散（σ）</strong>も考慮する。Vanguard では<strong>Stake 層 ＋ ケリー計算</strong>がこれを担う。
+              採用候補のそれぞれに対して、バンクロール全体に対する最適賭け比率を計算する。EV
+              の大きさだけでなく<strong>分散（σ）</strong>も考慮する。Vanguard
+              では<strong>Stake 層 ＋ ケリー計算</strong>がこれを担う。
             </div>
           </div>
         </div>
@@ -2856,7 +3039,12 @@ def hard_filter_negative_selection(horse_features) -> bool:
         <div class="callout gap">
           <div class="callout-label">なぜ「高EV → 全額1点」が誤りか</div>
           <p class="callout-body">
-            EV とは「長期的に繰り返したときの平均回収率」である。1レースは1試行に過ぎない。10倍の馬連にEV 1.5があるとしても、そのレースで外れる確率は<strong>85%</strong>。「全額1点」を繰り返せば、連敗局面でバンクロールが急速に削れ、EV がプラスであるにもかかわらず破産に至る。これは数学的に証明されており、<strong>正の EV があっても過剰賭けは長期の資産成長率を下げる。</strong>
+            EV
+            とは「長期的に繰り返したときの平均回収率」である。1レースは1試行に過ぎない。10倍の馬連にEV
+            1.5があるとしても、そのレースで外れる確率は<strong>85%</strong>。「全額1点」を繰り返せば、連敗局面でバンクロールが急速に削れ、EV
+            がプラスであるにもかかわらず破産に至る。これは数学的に証明されており、<strong
+              >正の EV があっても過剰賭けは長期の資産成長率を下げる。</strong
+            >
           </p>
         </div>
 
@@ -2865,14 +3053,30 @@ def hard_filter_negative_selection(horse_features) -> bool:
         </h3>
 
         <p class="prose">
-          「正の EV の賭けに何割賭けるべきか」への数学的な答えがケリー基準である。EV の高さに応じて賭けるべきだが、それは「多く」ではなく「最適比率」である。
+          「正の EV
+          の賭けに何割賭けるべきか」への数学的な答えがケリー基準である。EV
+          の高さに応じて賭けるべきだが、それは「多く」ではなく「最適比率」である。
         </p>
 
         <div class="callout ok">
           <div class="callout-label">ケリー基準</div>
-          <p class="callout-body" style="font-family:'JetBrains Mono',monospace;font-size:13.5px;letter-spacing:0.03em;">
+          <p
+            class="callout-body"
+            style="
+              font-family: &quot;JetBrains Mono&quot;, monospace;
+              font-size: 13.5px;
+              letter-spacing: 0.03em;
+            "
+          >
             f* = ( b × p − q ) / b<br /><br />
-            <span style="font-family:'Shippori Mincho',serif;font-size:13.5px;letter-spacing:0;font-style:normal;">
+            <span
+              style="
+                font-family: &quot;Shippori Mincho&quot;, serif;
+                font-size: 13.5px;
+                letter-spacing: 0;
+                font-style: normal;
+              "
+            >
               b = 純利益倍率（払戻倍率 − 1）<br />
               p = 的中確率（モデル推定値）<br />
               q = 1 − p（外れ確率）<br />
@@ -2883,20 +3087,39 @@ def hard_filter_negative_selection(horse_features) -> bool:
 
         <div class="callout ok">
           <div class="callout-label">計算例 — 馬連 10 倍・的中確率 15%</div>
-          <p class="callout-body" style="font-family:'JetBrains Mono',monospace;font-size:13.5px;letter-spacing:0.03em;">
+          <p
+            class="callout-body"
+            style="
+              font-family: &quot;JetBrains Mono&quot;, monospace;
+              font-size: 13.5px;
+              letter-spacing: 0.03em;
+            "
+          >
             f* = ( 9 × 0.15 − 0.85 ) / 9<br />
-               = ( 1.35 − 0.85 ) / 9<br />
-               = 0.50 / 9  ≈  5.6% of bankroll<br /><br />
-            <span style="font-family:'Shippori Mincho',serif;font-size:13.5px;letter-spacing:0;font-style:normal;">
+            = ( 1.35 − 0.85 ) / 9<br />
+            = 0.50 / 9 ≈ 5.6% of bankroll<br /><br />
+            <span
+              style="
+                font-family: &quot;Shippori Mincho&quot;, serif;
+                font-size: 13.5px;
+                letter-spacing: 0;
+                font-style: normal;
+              "
+            >
               Vanguard の ¼ Kelly 適用 → 約 <strong>1.4%</strong><br />
-              バンクロール 10 万円なら → この 1 点への最適賭け金は <strong>1,400 円</strong><br />
+              バンクロール 10 万円なら → この 1 点への最適賭け金は
+              <strong>1,400 円</strong><br />
               2,500 円への積み増しはケリーを超えた過剰賭けである。
             </span>
           </p>
         </div>
 
         <p class="prose">
-          「EV が高いから厚く賭けたい」という直感はケリーも共有している。しかしケリーが示すのは「全額」ではなく「最適比率」という形である。<strong>EV の大きさと賭けるべき比率は比例するが、全額への収束は意味しない。</strong>
+          「EV
+          が高いから厚く賭けたい」という直感はケリーも共有している。しかしケリーが示すのは「全額」ではなく「最適比率」という形である。<strong
+            >EV
+            の大きさと賭けるべき比率は比例するが、全額への収束は意味しない。</strong
+          >
         </p>
 
         <div class="grid-2">
@@ -2904,14 +3127,17 @@ def hard_filter_negative_selection(horse_features) -> bool:
             <div class="card-label">ケリーが防ぐこと 01</div>
             <div class="card-title">連敗による破産</div>
             <div class="card-body">
-              EV がプラスでも外れ続ける局面は必ず来る。ケリー以上に賭け続けると、その局面でバンクロールが急減し回復不能になる。ケリー基準は「破産せずに長期成長を最大化する」唯一の比率として数学的に導出された規律である。
+              EV
+              がプラスでも外れ続ける局面は必ず来る。ケリー以上に賭け続けると、その局面でバンクロールが急減し回復不能になる。ケリー基準は「破産せずに長期成長を最大化する」唯一の比率として数学的に導出された規律である。
             </div>
           </div>
           <div class="card">
             <div class="card-label">ケリーが防ぐこと 02</div>
             <div class="card-title">モデル誤差の集中</div>
             <div class="card-body">
-              「EV が最高」という判断は確率推定に依存し、推定には誤差がある。1点に全額集中すると、モデルが外れたときのダメージが集中する。複数の EV 正の組合せに分散させることは、推定誤差に対するヘッジでもある。
+              「EV
+              が最高」という判断は確率推定に依存し、推定には誤差がある。1点に全額集中すると、モデルが外れたときのダメージが集中する。複数の
+              EV 正の組合せに分散させることは、推定誤差に対するヘッジでもある。
             </div>
           </div>
         </div>
@@ -2926,14 +3152,21 @@ def hard_filter_negative_selection(horse_features) -> bool:
         </div>
 
         <div class="callout gap">
-          <div class="callout-label">Vanguard との統合 — §07 プリセット・四段論法との接続</div>
+          <div class="callout-label">
+            Vanguard との統合 — §07 プリセット・四段論法との接続
+          </div>
           <p class="callout-body">
             本節の掛け金設計論は、Vanguard の二つの構造と直結する。<br /><br />
             <strong>① 戦術プリセットとの対応：</strong><br />
             保守プリセットは複勝・ワイドを主力とし、点数1–4点・1点あたり高。分散プリセットはワイド・馬連・三連複を主力とし、点数4–10点・1点あたり中低。積極プリセットは単勝・馬単を主力とし、点数1–4点・1点あたり高。各プリセットの「1点あたり感」は、払戻倍率と的中率の構造に整合して設計されている。<br /><br />
             <strong>② 四段論法の「券種→資金」分離：</strong><br />
-            §03 の四段論法が「券種（第三段）→資金（第四段）」を独立させた理由が、ここで明確になる。EV設計（何を買うか）は Portfolio 層、資金管理（いくら賭けるか）は Stake 層 ＋ ケリー計算が担う。この二段階を一つに折り畳むと「EVが最高だから全額1点」という誤りが生じる。順序は美学ではなく、正確に機能するための構造的要請である。<br /><br />
-            MILP 出力の <code>stake</code> および <code>stake_per_combination</code> フィールドはケリー計算（¼ Kelly）を根拠に自動設定される。本節の記述は、そのケリー計算が「なぜそのような金額を出力するか」の直観的な理解を補助するためのものである。
+            §03
+            の四段論法が「券種（第三段）→資金（第四段）」を独立させた理由が、ここで明確になる。EV設計（何を買うか）は
+            Portfolio 層、資金管理（いくら賭けるか）は Stake 層 ＋
+            ケリー計算が担う。この二段階を一つに折り畳むと「EVが最高だから全額1点」という誤りが生じる。順序は美学ではなく、正確に機能するための構造的要請である。<br /><br />
+            MILP 出力の <code>stake</code> および
+            <code>stake_per_combination</code> フィールドはケリー計算（¼
+            Kelly）を根拠に自動設定される。本節の記述は、そのケリー計算が「なぜそのような金額を出力するか」の直観的な理解を補助するためのものである。
           </p>
         </div>
 
@@ -2946,7 +3179,6 @@ def hard_filter_negative_selection(horse_features) -> bool:
           <em>それはケリーの仕事である。</em>
           <div class="quote-attr">— § 08 八券種の掛け金設計</div>
         </div>
-
       </section>
 
       <section id="coda">
@@ -3016,7 +3248,9 @@ def hard_filter_negative_selection(horse_features) -> bool:
             <div class="card-label">CARRY FORWARD 06</div>
             <div class="card-title">八券種の掛け金設計（§08）</div>
             <div class="card-body">
-              点数 × 1点あたり金額の券種別暗黙知は、Vol.IV §01 のケリー計算の直観的補助として機能する。<strong>複勝・ワイドは少点厚張り、三連複・三連単は多点薄張り</strong>という非対称設計は、各券種の的中率構造に根ざした規律であり、MILP の <code>stake_per_combination</code> 出力の解釈テーブルとなる。
+              点数 × 1点あたり金額の券種別暗黙知は、Vol.IV §01
+              のケリー計算の直観的補助として機能する。<strong>複勝・ワイドは少点厚張り、三連複・三連単は多点薄張り</strong>という非対称設計は、各券種の的中率構造に根ざした規律であり、MILP
+              の <code>stake_per_combination</code> 出力の解釈テーブルとなる。
             </div>
           </div>
         </div>
