@@ -6690,6 +6690,12 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Investigation Bundle"
+          },
+          "investigation_markdown": {
+            "type": "string",
+            "title": "Investigation Markdown",
+            "description": "Cursor 向けデバッグ Markdown (予測+監査の単一ファイル)",
+            "default": ""
           }
         },
         "type": "object",

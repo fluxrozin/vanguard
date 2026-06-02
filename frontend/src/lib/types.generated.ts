@@ -2914,6 +2914,12 @@ export interface components {
       investigation_bundle?: {
         [key: string]: unknown;
       };
+      /**
+       * Investigation Markdown
+       * @description Cursor 向けデバッグ Markdown (予測+監査の単一ファイル)
+       * @default
+       */
+      investigation_markdown: string;
     };
     /**
      * RaceEntry

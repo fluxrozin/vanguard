@@ -64,8 +64,8 @@
 
 ## 追記（2026-06-02 後続セッション）
 
-| タスク | 状態 |
-| --- | --- |
-| 日次プローブ + P17 4a | ✅（probe `w1_ready=false` → monitor **exit 2** は想定内） |
-| w23 週次ステータス | ✅ 待機 JSON — `status_snapshots/20260602_w23_waiting_db_not_ready.json`（`check-weekly-operation-status` は週未登録で不可） |
-| L1 P0 w23 先行準備 | ✅ — [`l1_p0_w23_prep_20260602.md`](./l1_p0_w23_prep_20260602.md) · `p0a_l1_w23_when_ready.sh` · L1 preflight **ready** |
+| タスク                | 状態                                                                                                                         |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 日次プローブ + P17 4a | ✅（probe `w1_ready=false` → monitor **exit 2** は想定内）                                                                   |
+| w23 週次ステータス    | ✅ 待機 JSON — `status_snapshots/20260602_w23_waiting_db_not_ready.json`（`check-weekly-operation-status` は週未登録で不可） |
+| L1 P0 w23 先行準備    | ✅ — [`l1_p0_w23_prep_20260602.md`](./l1_p0_w23_prep_20260602.md) · `p0a_l1_w23_when_ready.sh` · L1 preflight **ready**      |
