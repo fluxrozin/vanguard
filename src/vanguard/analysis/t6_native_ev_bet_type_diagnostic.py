@@ -10,7 +10,13 @@ from typing import TypedDict, cast
 import numpy as np
 import pandas as pd
 
-from vanguard.analysis.object_coercion import as_dict, as_float, as_list
+from vanguard.analysis.object_coercion import (
+    as_dict,
+    as_float,
+    as_list,
+    fmt_screening_effective,
+    screening_effective_from_inversion,
+)
 from vanguard.analysis.oof_odds_contract import PRE_RACE_ODDS_T6_COLUMN, SETTLEMENT_ODDS_COLUMN
 from vanguard.analysis.performance_dashboard_perf4 import _assign_odds_band
 from vanguard.analysis.performance_dashboard_preset_backtest import _summarize_simulation_tickets
@@ -502,6 +508,11 @@ def compute_top_percentile_funnel(
         threshold = float(work["_score"].quantile(quantile))
         rem = work[work["_score"] >= threshold]
         exc = work[work["_score"] < threshold]
+        rem_roi = _roi_summary(rem).get("roi")
+        exc_roi = _roi_summary(exc).get("roi")
+        excluded_beats_remaining = (
+            as_float(exc_roi) is not None and as_float(rem_roi) is not None and as_float(exc_roi) > as_float(rem_roi)
+        )
         overall.append(
             {
                 "stage": label,
@@ -509,13 +520,10 @@ def compute_top_percentile_funnel(
                 "threshold_value": threshold,
                 "n_remaining": len(rem),
                 "n_excluded": len(exc),
-                "remaining_roi": _roi_summary(rem).get("roi"),
-                "excluded_roi": _roi_summary(exc).get("roi"),
-                "excluded_beats_remaining": (
-                    as_float(_roi_summary(exc).get("roi")) is not None
-                    and as_float(_roi_summary(rem).get("roi")) is not None
-                    and as_float(_roi_summary(exc).get("roi")) > as_float(_roi_summary(rem).get("roi"))
-                ),
+                "remaining_roi": rem_roi,
+                "excluded_roi": exc_roi,
+                "excluded_beats_remaining": excluded_beats_remaining,
+                "screening_effective": screening_effective_from_inversion(excluded_beats_remaining),
             }
         )
         for bet_type in FOCUS_BET_TYPES:
@@ -808,13 +816,14 @@ def render_t6_native_ev_bet_type_diagnostic_markdown(artifact: J2BetTypeArtifact
     lines.extend(["", "## 5. top10/20/30/50 funnel (edge_ratio_raw)", ""])
     funnel = as_dict(artifact.get("top_percentile_funnel"))
     if funnel.get("available"):
-        lines.append("| stage | remaining ROI | excluded ROI | 逆転 |")
+        lines.append("| stage | remaining ROI | excluded ROI | 選別 |")
         lines.append("| --- | ---: | ---: | --- |")
         for row in as_list(funnel.get("overall")):
             item = as_dict(row)
             lines.append(
                 f"| {item.get('stage')} | {_pct(item.get('remaining_roi'))} | "
-                f"{_pct(item.get('excluded_roi'))} | {_fmt(item.get('excluded_beats_remaining'))} |"
+                f"{_pct(item.get('excluded_roi'))} | "
+                f"{fmt_screening_effective(item.get('screening_effective'))} |"
             )
 
     lines.extend(["", "## 6. 券種別見送り仮想回収", ""])

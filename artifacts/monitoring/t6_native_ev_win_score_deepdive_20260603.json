@@ -1,0 +1,3703 @@
+{
+  "generated_at": "2026-06-03T02:45:12.936865+00:00",
+  "approach": "t6_native_ev_win_score_deepdive",
+  "approach_version": "t6_native_ev_win_score_deepdive_v1",
+  "phase": "J3_1_win_score_deepdive",
+  "plan_ref": "work/plan/v31_phase_j3_bet_type_native_ev.md",
+  "hypotheses": {
+    "H1": "現行 score が市場過小評価馬を下位 decile に落としている",
+    "H2": "longshot / 中穴帯の払戻外れ値で D1 ROI が膨らんでいる",
+    "H3": "特定 race 条件・odds 帯・人気帯にだけ D1 高 ROI が集中している",
+    "H4": "win_ev_gap と win_longshot_distortion_score は逆方向 signal を拾っている",
+    "H5": "単勝では ratio 系より gap / distortion / rank gap 系を別設計すべき"
+  },
+  "win_ticket_count": 5517,
+  "by_score": {
+    "win_ev_gap": {
+      "available": true,
+      "score_id": "win_ev_gap",
+      "score_column": "score_win_ev_gap",
+      "higher_is_better": true,
+      "intentionally_sparse": false,
+      "priority": "primary",
+      "decile_summary": {
+        "by_decile": [
+          {
+            "decile": 1,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 1.016698172652804,
+            "hit_rate": 0.06352087114337568,
+            "avg_score": 0.022552024807761913,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 2,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 1.128102189781022,
+            "hit_rate": 0.09963768115942029,
+            "avg_score": 0.03432210866231401,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 3,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.7530450669914738,
+            "hit_rate": 0.09420289855072464,
+            "avg_score": 0.045413747255023965,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 4,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.9475469412477286,
+            "hit_rate": 0.11796733212341198,
+            "avg_score": 0.05677044536608821,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 5,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.8730350665054414,
+            "hit_rate": 0.1213768115942029,
+            "avg_score": 0.06944881884383883,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 6,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.7191656590084643,
+            "hit_rate": 0.1322463768115942,
+            "avg_score": 0.08423811035957333,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 7,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.7716878402903812,
+            "hit_rate": 0.17422867513611615,
+            "avg_score": 0.1039734910085782,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 8,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.7454710144927537,
+            "hit_rate": 0.18115942028985507,
+            "avg_score": 0.13007430598866226,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 9,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.8148550724637681,
+            "hit_rate": 0.23731884057971014,
+            "avg_score": 0.1682944756752616,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 10,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.8682971014492754,
+            "hit_rate": 0.2463768115942029,
+            "avg_score": 0.26209319737882303,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          }
+        ],
+        "d1": {
+          "available": true,
+          "n_bets": 551,
+          "roi": 1.016698172652804,
+          "hit_rate": 0.06352087114337568,
+          "total_profit": 2650.0
+        },
+        "d10": {
+          "available": true,
+          "n_bets": 552,
+          "roi": 0.8682971014492754,
+          "hit_rate": 0.2463768115942029,
+          "total_profit": -21810.0
+        },
+        "bottom_decile_anomaly_detected": true,
+        "bottom_decile_anomaly": {
+          "available": true,
+          "bottom_decile": 1,
+          "top_decile": 10,
+          "bottom_decile_roi": 1.016698172652804,
+          "top_decile_roi": 0.8682971014492754,
+          "bottom_exceeds_top": true,
+          "bottom_roi_above_100pct": true,
+          "anomaly_detected": true
+        }
+      },
+      "odds_band": {
+        "available": true,
+        "d1_by_odds_band": [
+          {
+            "odds_band": "10〜20",
+            "decile": 1,
+            "available": true,
+            "n_bets": 434,
+            "roi": 0.8418940609951846,
+            "hit_rate": 0.0576036866359447,
+            "total_profit": -19700.0
+          },
+          {
+            "odds_band": "20+",
+            "decile": 1,
+            "available": true,
+            "n_bets": 78,
+            "roi": 2.1375,
+            "hit_rate": 0.0641025641025641,
+            "total_profit": 26390.0
+          },
+          {
+            "odds_band": "3.0〜5.0",
+            "decile": 1,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          },
+          {
+            "odds_band": "5.0〜10",
+            "decile": 1,
+            "available": true,
+            "n_bets": 38,
+            "roi": 0.6471698113207547,
+            "hit_rate": 0.13157894736842105,
+            "total_profit": -3740.0
+          }
+        ],
+        "d10_by_odds_band": [
+          {
+            "odds_band": "10〜20",
+            "decile": 10,
+            "available": true,
+            "n_bets": 22,
+            "roi": 1.0636363636363637,
+            "hit_rate": 0.09090909090909091,
+            "total_profit": 420.0
+          },
+          {
+            "odds_band": "20+",
+            "decile": 10,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          },
+          {
+            "odds_band": "3.0〜5.0",
+            "decile": 10,
+            "available": true,
+            "n_bets": 245,
+            "roi": 0.7910204081632654,
+            "hit_rate": 0.24081632653061225,
+            "total_profit": -15360.0
+          },
+          {
+            "odds_band": "5.0〜10",
+            "decile": 10,
+            "available": true,
+            "n_bets": 119,
+            "roi": 1.2352941176470589,
+            "hit_rate": 0.20168067226890757,
+            "total_profit": 8400.0
+          },
+          {
+            "odds_band": "〜3.0",
+            "decile": 10,
+            "available": true,
+            "n_bets": 165,
+            "roi": 0.6975757575757576,
+            "hit_rate": 0.3090909090909091,
+            "total_profit": -14970.0
+          }
+        ],
+        "d1_longshot_popularity_share": 0.3647912885662432
+      },
+      "popularity": {
+        "available": true,
+        "d1_by_popularity_bucket": [
+          {
+            "popularity_bucket": "fav_1_3",
+            "available": true,
+            "n_bets": 33,
+            "roi": 0.4054945054945055,
+            "hit_rate": 0.06060606060606061,
+            "total_profit": -5410.0
+          },
+          {
+            "popularity_bucket": "mid_4_6",
+            "available": true,
+            "n_bets": 317,
+            "roi": 1.0737596471885336,
+            "hit_rate": 0.07886435331230283,
+            "total_profit": 6690.0
+          },
+          {
+            "popularity_bucket": "long_7_plus",
+            "available": true,
+            "n_bets": 201,
+            "roi": 1.0232597623089983,
+            "hit_rate": 0.03980099502487562,
+            "total_profit": 1370.0
+          }
+        ],
+        "d1_model_gt_market_longshot": {
+          "available": true,
+          "n_bets": 201,
+          "roi": 1.0232597623089983,
+          "hit_rate": 0.03980099502487562,
+          "total_profit": 1370.0
+        }
+      },
+      "model_market_grid": {
+        "available": true,
+        "cells": [
+          {
+            "model_prob_decile": 1,
+            "market_prob_decile": 1,
+            "available": true,
+            "n_bets": 197,
+            "roi": 1.2691910499139414,
+            "hit_rate": 0.050761421319796954,
+            "total_profit": 15640.0
+          },
+          {
+            "model_prob_decile": 1,
+            "market_prob_decile": 2,
+            "available": true,
+            "n_bets": 164,
+            "roi": 1.0627118644067797,
+            "hit_rate": 0.054878048780487805,
+            "total_profit": 2960.0
+          },
+          {
+            "model_prob_decile": 1,
+            "market_prob_decile": 3,
+            "available": true,
+            "n_bets": 12,
+            "roi": 0.55,
+            "hit_rate": 0.08333333333333333,
+            "total_profit": -1350.0
+          },
+          {
+            "model_prob_decile": 2,
+            "market_prob_decile": 2,
+            "available": true,
+            "n_bets": 16,
+            "roi": 1.3875,
+            "hit_rate": 0.125,
+            "total_profit": 1860.0
+          },
+          {
+            "model_prob_decile": 2,
+            "market_prob_decile": 3,
+            "available": true,
+            "n_bets": 91,
+            "roi": 0.5252873563218391,
+            "hit_rate": 0.054945054945054944,
+            "total_profit": -12390.0
+          },
+          {
+            "model_prob_decile": 2,
+            "market_prob_decile": 4,
+            "available": true,
+            "n_bets": 34,
+            "roi": 1.1010869565217392,
+            "hit_rate": 0.11764705882352941,
+            "total_profit": 930.0
+          },
+          {
+            "model_prob_decile": 3,
+            "market_prob_decile": 4,
+            "available": true,
+            "n_bets": 21,
+            "roi": 0.559322033898305,
+            "hit_rate": 0.09523809523809523,
+            "total_profit": -2600.0
+          },
+          {
+            "model_prob_decile": 3,
+            "market_prob_decile": 5,
+            "available": true,
+            "n_bets": 5,
+            "roi": 0.4818181818181818,
+            "hit_rate": 0.2,
+            "total_profit": -570.0
+          },
+          {
+            "model_prob_decile": 4,
+            "market_prob_decile": 6,
+            "available": true,
+            "n_bets": 2,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -600.0
+          },
+          {
+            "model_prob_decile": 4,
+            "market_prob_decile": 7,
+            "available": true,
+            "n_bets": 4,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -1200.0
+          },
+          {
+            "model_prob_decile": 5,
+            "market_prob_decile": 7,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          },
+          {
+            "model_prob_decile": 5,
+            "market_prob_decile": 8,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          },
+          {
+            "model_prob_decile": 6,
+            "market_prob_decile": 8,
+            "available": true,
+            "n_bets": 2,
+            "roi": 2.45,
+            "hit_rate": 0.5,
+            "total_profit": 870.0
+          },
+          {
+            "model_prob_decile": 8,
+            "market_prob_decile": 10,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          }
+        ],
+        "high_model_low_market_d1": {
+          "available": false,
+          "n_bets": 0,
+          "roi": null,
+          "hit_rate": null
+        }
+      },
+      "payout_contribution": {
+        "available": true,
+        "baseline_d1": {
+          "available": true,
+          "n_bets": 551,
+          "roi": 1.016698172652804,
+          "hit_rate": 0.06352087114337568,
+          "total_profit": 2650.0
+        },
+        "roi_excluding_top_hits": [
+          {
+            "exclude_top_n_hits": 1,
+            "available": true,
+            "n_bets": 550,
+            "roi": 0.9025252525252525,
+            "hit_rate": 0.06181818181818182,
+            "total_profit": -15440.0
+          },
+          {
+            "exclude_top_n_hits": 3,
+            "available": true,
+            "n_bets": 548,
+            "roi": 0.764512040557668,
+            "hit_rate": 0.058394160583941604,
+            "total_profit": -37160.0
+          },
+          {
+            "exclude_top_n_hits": 5,
+            "available": true,
+            "n_bets": 546,
+            "roi": 0.6683842239185751,
+            "hit_rate": 0.054945054945054944,
+            "total_profit": -52130.0
+          },
+          {
+            "exclude_top_n_hits": 10,
+            "available": true,
+            "n_bets": 541,
+            "roi": 0.46499678869621064,
+            "hit_rate": 0.04621072088724584,
+            "total_profit": -83300.0
+          }
+        ],
+        "top3_hit_profit_share_of_d1": 15.022641509433962
+      },
+      "race_clustering": {
+        "available": true,
+        "unique_races": 516,
+        "top10_race_profit_share": 32.320754716981135,
+        "top_races": [
+          {
+            "race_id": "202601251004",
+            "n_bets": 1,
+            "profit": 18090.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202601110802",
+            "n_bets": 1,
+            "profit": 11940.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202510190403",
+            "n_bets": 1,
+            "profit": 9780.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202511300510",
+            "n_bets": 2,
+            "profit": 7500.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202509070611",
+            "n_bets": 1,
+            "profit": 7170.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202604120603",
+            "n_bets": 1,
+            "profit": 7110.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202604190601",
+            "n_bets": 1,
+            "profit": 6510.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202511160504",
+            "n_bets": 1,
+            "profit": 6480.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202508240109",
+            "n_bets": 1,
+            "profit": 5910.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202603150906",
+            "n_bets": 1,
+            "profit": 5160.0,
+            "hits": 1
+          }
+        ]
+      },
+      "race_conditions": {
+        "available": true,
+        "d1_by_field_size": [
+          {
+            "field_size_bucket": "small_le12",
+            "available": true,
+            "n_bets": 105,
+            "roi": 1.3784565916398714,
+            "hit_rate": 0.047619047619047616,
+            "total_profit": 11770.0
+          },
+          {
+            "field_size_bucket": "mid_13_14",
+            "available": true,
+            "n_bets": 96,
+            "roi": 1.134642857142857,
+            "hit_rate": 0.08333333333333333,
+            "total_profit": 3770.0
+          },
+          {
+            "field_size_bucket": "mid_15_16",
+            "available": true,
+            "n_bets": 262,
+            "roi": 0.9199460916442048,
+            "hit_rate": 0.06870229007633588,
+            "total_profit": -5940.0
+          },
+          {
+            "field_size_bucket": "large_ge17",
+            "available": true,
+            "n_bets": 88,
+            "roi": 0.7263779527559056,
+            "hit_rate": 0.045454545454545456,
+            "total_profit": -6950.0
+          }
+        ],
+        "d1_by_window": [
+          {
+            "window": "eval_2025H2",
+            "available": true,
+            "n_bets": 265,
+            "roi": 0.9110682110682111,
+            "hit_rate": 0.06037735849056604,
+            "total_profit": -6910.0
+          },
+          {
+            "window": "eval_2026H1",
+            "available": true,
+            "n_bets": 286,
+            "roi": 1.1180246913580247,
+            "hit_rate": 0.06643356643356643,
+            "total_profit": 9560.0
+          }
+        ],
+        "note": "surface/distance/class は OOF プールに未同梱のため field_size / window のみ"
+      }
+    },
+    "win_longshot_distortion_score": {
+      "available": true,
+      "score_id": "win_longshot_distortion_score",
+      "score_column": "score_win_longshot_distortion_score",
+      "higher_is_better": true,
+      "intentionally_sparse": true,
+      "priority": "primary",
+      "decile_summary": {
+        "by_decile": [
+          {
+            "decile": 1,
+            "available": true,
+            "n_bets": 67,
+            "realized_roi": 1.804812834224599,
+            "hit_rate": 0.04477611940298507,
+            "avg_score": 0.015689826819760385,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 2,
+            "available": true,
+            "n_bets": 68,
+            "realized_roi": 0.5338235294117647,
+            "hit_rate": 0.029411764705882353,
+            "avg_score": 0.021532084358642435,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 3,
+            "available": true,
+            "n_bets": 68,
+            "realized_roi": 0.7661764705882353,
+            "hit_rate": 0.04411764705882353,
+            "avg_score": 0.02670515963982198,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 4,
+            "available": true,
+            "n_bets": 67,
+            "realized_roi": 0.43582089552238806,
+            "hit_rate": 0.014925373134328358,
+            "avg_score": 0.03144312168991396,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 5,
+            "available": true,
+            "n_bets": 68,
+            "realized_roi": 2.461764705882353,
+            "hit_rate": 0.1323529411764706,
+            "avg_score": 0.03603042011186591,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 6,
+            "available": true,
+            "n_bets": 68,
+            "realized_roi": 0.7647058823529411,
+            "hit_rate": 0.058823529411764705,
+            "avg_score": 0.04342801300738577,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 7,
+            "available": true,
+            "n_bets": 67,
+            "realized_roi": 1.5761194029850747,
+            "hit_rate": 0.07462686567164178,
+            "avg_score": 0.051105349833079954,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 8,
+            "available": true,
+            "n_bets": 68,
+            "realized_roi": 1.3955882352941176,
+            "hit_rate": 0.07352941176470588,
+            "avg_score": 0.062234352397778636,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 9,
+            "available": true,
+            "n_bets": 68,
+            "realized_roi": 0.8514705882352941,
+            "hit_rate": 0.04411764705882353,
+            "avg_score": 0.07653988555903452,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 10,
+            "available": true,
+            "n_bets": 68,
+            "realized_roi": 0.5235294117647059,
+            "hit_rate": 0.04411764705882353,
+            "avg_score": 0.13735979566179055,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          }
+        ],
+        "d1": {
+          "available": true,
+          "n_bets": 67,
+          "roi": 1.804812834224599,
+          "hit_rate": 0.04477611940298507,
+          "total_profit": 15050.0
+        },
+        "d10": {
+          "available": true,
+          "n_bets": 68,
+          "roi": 0.5235294117647059,
+          "hit_rate": 0.04411764705882353,
+          "total_profit": -9720.0
+        },
+        "bottom_decile_anomaly_detected": true,
+        "bottom_decile_anomaly": {
+          "available": true,
+          "bottom_decile": 1,
+          "top_decile": 10,
+          "bottom_decile_roi": 1.804812834224599,
+          "top_decile_roi": 0.5235294117647059,
+          "bottom_exceeds_top": true,
+          "bottom_roi_above_100pct": true,
+          "anomaly_detected": true
+        }
+      },
+      "odds_band": {
+        "available": true,
+        "d1_by_odds_band": [
+          {
+            "odds_band": "10〜20",
+            "decile": 1,
+            "available": true,
+            "n_bets": 44,
+            "roi": 0.26,
+            "hit_rate": 0.022727272727272728,
+            "total_profit": -8880.0
+          },
+          {
+            "odds_band": "20+",
+            "decile": 1,
+            "available": true,
+            "n_bets": 23,
+            "roi": 4.571641791044776,
+            "hit_rate": 0.08695652173913043,
+            "total_profit": 23930.0
+          }
+        ],
+        "d10_by_odds_band": [
+          {
+            "odds_band": "10〜20",
+            "decile": 10,
+            "available": true,
+            "n_bets": 56,
+            "roi": 0.36607142857142855,
+            "hit_rate": 0.03571428571428571,
+            "total_profit": -10650.0
+          },
+          {
+            "odds_band": "20+",
+            "decile": 10,
+            "available": true,
+            "n_bets": 10,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -3000.0
+          },
+          {
+            "odds_band": "5.0〜10",
+            "decile": 10,
+            "available": true,
+            "n_bets": 2,
+            "roi": 7.55,
+            "hit_rate": 0.5,
+            "total_profit": 3930.0
+          }
+        ],
+        "d1_longshot_popularity_share": 1.0
+      },
+      "popularity": {
+        "available": true,
+        "d1_by_popularity_bucket": [
+          {
+            "popularity_bucket": "fav_1_3",
+            "available": false,
+            "n_bets": 0,
+            "roi": null,
+            "hit_rate": null
+          },
+          {
+            "popularity_bucket": "mid_4_6",
+            "available": false,
+            "n_bets": 0,
+            "roi": null,
+            "hit_rate": null
+          },
+          {
+            "popularity_bucket": "long_7_plus",
+            "available": true,
+            "n_bets": 67,
+            "roi": 1.804812834224599,
+            "hit_rate": 0.04477611940298507,
+            "total_profit": 15050.0
+          }
+        ],
+        "d1_model_gt_market_longshot": {
+          "available": true,
+          "n_bets": 67,
+          "roi": 1.804812834224599,
+          "hit_rate": 0.04477611940298507,
+          "total_profit": 15050.0
+        }
+      },
+      "model_market_grid": {
+        "available": true,
+        "cells": [
+          {
+            "model_prob_decile": 1,
+            "market_prob_decile": 1,
+            "available": true,
+            "n_bets": 50,
+            "roi": 2.127083333333333,
+            "hit_rate": 0.04,
+            "total_profit": 16230.0
+          },
+          {
+            "model_prob_decile": 1,
+            "market_prob_decile": 2,
+            "available": true,
+            "n_bets": 16,
+            "roi": 0.78,
+            "hit_rate": 0.0625,
+            "total_profit": -880.0
+          },
+          {
+            "model_prob_decile": 1,
+            "market_prob_decile": 3,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          }
+        ],
+        "high_model_low_market_d1": {
+          "available": false,
+          "n_bets": 0,
+          "roi": null,
+          "hit_rate": null
+        }
+      },
+      "payout_contribution": {
+        "available": true,
+        "baseline_d1": {
+          "available": true,
+          "n_bets": 67,
+          "roi": 1.804812834224599,
+          "hit_rate": 0.04477611940298507,
+          "total_profit": 15050.0
+        },
+        "roi_excluding_top_hits": [
+          {
+            "exclude_top_n_hits": 1,
+            "available": true,
+            "n_bets": 66,
+            "roi": 0.8347826086956521,
+            "hit_rate": 0.030303030303030304,
+            "total_profit": -3040.0
+          },
+          {
+            "exclude_top_n_hits": 3,
+            "available": false,
+            "reason": "insufficient_hits"
+          },
+          {
+            "exclude_top_n_hits": 5,
+            "available": false,
+            "reason": "insufficient_hits"
+          },
+          {
+            "exclude_top_n_hits": 10,
+            "available": false,
+            "reason": "insufficient_hits"
+          }
+        ],
+        "top3_hit_profit_share_of_d1": 2.1827242524916945
+      },
+      "race_clustering": {
+        "available": true,
+        "unique_races": 65,
+        "top10_race_profit_share": 2.116279069767442,
+        "top_races": [
+          {
+            "race_id": "202601251004",
+            "n_bets": 1,
+            "profit": 18090.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202601110802",
+            "n_bets": 1,
+            "profit": 11940.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202603150709",
+            "n_bets": 2,
+            "profit": 2520.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202605100511",
+            "n_bets": 1,
+            "profit": -100.0,
+            "hits": 0
+          },
+          {
+            "race_id": "202601180610",
+            "n_bets": 1,
+            "profit": -100.0,
+            "hits": 0
+          },
+          {
+            "race_id": "202601120812",
+            "n_bets": 1,
+            "profit": -100.0,
+            "hits": 0
+          },
+          {
+            "race_id": "202603280703",
+            "n_bets": 1,
+            "profit": -100.0,
+            "hits": 0
+          },
+          {
+            "race_id": "202601251010",
+            "n_bets": 1,
+            "profit": -100.0,
+            "hits": 0
+          },
+          {
+            "race_id": "202603070910",
+            "n_bets": 1,
+            "profit": -100.0,
+            "hits": 0
+          },
+          {
+            "race_id": "202605230801",
+            "n_bets": 1,
+            "profit": -100.0,
+            "hits": 0
+          }
+        ]
+      },
+      "race_conditions": {
+        "available": true,
+        "d1_by_field_size": [
+          {
+            "field_size_bucket": "small_le12",
+            "available": true,
+            "n_bets": 8,
+            "roi": 7.6625,
+            "hit_rate": 0.125,
+            "total_profit": 15990.0
+          },
+          {
+            "field_size_bucket": "mid_13_14",
+            "available": true,
+            "n_bets": 12,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -3600.0
+          },
+          {
+            "field_size_bucket": "mid_15_16",
+            "available": true,
+            "n_bets": 37,
+            "roi": 1.5207920792079208,
+            "hit_rate": 0.05405405405405406,
+            "total_profit": 5260.0
+          },
+          {
+            "field_size_bucket": "large_ge17",
+            "available": true,
+            "n_bets": 10,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -2600.0
+          }
+        ],
+        "d1_by_window": [
+          {
+            "window": "eval_2025H2",
+            "available": true,
+            "n_bets": 36,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -10800.0
+          },
+          {
+            "window": "eval_2026H1",
+            "available": true,
+            "n_bets": 31,
+            "roi": 4.272151898734177,
+            "hit_rate": 0.0967741935483871,
+            "total_profit": 25850.0
+          }
+        ],
+        "note": "surface/distance/class は OOF プールに未同梱のため field_size / window のみ"
+      }
+    },
+    "win_ev_ratio": {
+      "available": true,
+      "score_id": "win_ev_ratio",
+      "score_column": "score_win_ev_ratio",
+      "higher_is_better": true,
+      "intentionally_sparse": false,
+      "priority": "primary",
+      "decile_summary": {
+        "by_decile": [
+          {
+            "decile": 1,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.7007073954983923,
+            "hit_rate": 0.15245009074410162,
+            "avg_score": 1.3169843882587817,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 2,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.9617753623188405,
+            "hit_rate": 0.16304347826086957,
+            "avg_score": 1.38717551026529,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 3,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.9329710144927537,
+            "hit_rate": 0.17391304347826086,
+            "avg_score": 1.452906623816206,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 4,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.9003629764065336,
+            "hit_rate": 0.1705989110707804,
+            "avg_score": 1.5227305511399212,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 5,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.9985507246376811,
+            "hit_rate": 0.15579710144927536,
+            "avg_score": 1.6003298276096174,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 6,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.7443840579710145,
+            "hit_rate": 0.1503623188405797,
+            "avg_score": 1.696505046473605,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 7,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.666606170598911,
+            "hit_rate": 0.11978221415607986,
+            "avg_score": 1.8127113991028712,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 8,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.8056159420289855,
+            "hit_rate": 0.13405797101449277,
+            "avg_score": 1.9802068779559026,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 9,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.9402173913043478,
+            "hit_rate": 0.125,
+            "avg_score": 2.242201139568657,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 10,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.9692028985507246,
+            "hit_rate": 0.12318840579710146,
+            "avg_score": 3.05297478431458,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          }
+        ],
+        "d1": {
+          "available": true,
+          "n_bets": 551,
+          "roi": 0.7007073954983923,
+          "hit_rate": 0.15245009074410162,
+          "total_profit": -46540.0
+        },
+        "d10": {
+          "available": true,
+          "n_bets": 552,
+          "roi": 0.9692028985507246,
+          "hit_rate": 0.12318840579710146,
+          "total_profit": -5100.0
+        },
+        "bottom_decile_anomaly_detected": false,
+        "bottom_decile_anomaly": {
+          "available": true,
+          "bottom_decile": 1,
+          "top_decile": 10,
+          "bottom_decile_roi": 0.7007073954983923,
+          "top_decile_roi": 0.9692028985507246,
+          "bottom_exceeds_top": false,
+          "bottom_roi_above_100pct": false,
+          "anomaly_detected": false
+        }
+      },
+      "odds_band": {
+        "available": true,
+        "d1_by_odds_band": [
+          {
+            "odds_band": "10〜20",
+            "decile": 1,
+            "available": true,
+            "n_bets": 128,
+            "roi": 0.7332317073170732,
+            "hit_rate": 0.0625,
+            "total_profit": -8750.0
+          },
+          {
+            "odds_band": "20+",
+            "decile": 1,
+            "available": true,
+            "n_bets": 5,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -1300.0
+          },
+          {
+            "odds_band": "3.0〜5.0",
+            "decile": 1,
+            "available": true,
+            "n_bets": 134,
+            "roi": 0.6232323232323232,
+            "hit_rate": 0.20149253731343283,
+            "total_profit": -14920.0
+          },
+          {
+            "odds_band": "5.0〜10",
+            "decile": 1,
+            "available": true,
+            "n_bets": 207,
+            "roi": 0.7592529711375212,
+            "hit_rate": 0.10628019323671498,
+            "total_profit": -14180.0
+          },
+          {
+            "odds_band": "〜3.0",
+            "decile": 1,
+            "available": true,
+            "n_bets": 77,
+            "roi": 0.6772925764192139,
+            "hit_rate": 0.35064935064935066,
+            "total_profit": -7390.0
+          }
+        ],
+        "d10_by_odds_band": [
+          {
+            "odds_band": "10〜20",
+            "decile": 10,
+            "available": true,
+            "n_bets": 228,
+            "roi": 0.7890350877192982,
+            "hit_rate": 0.07017543859649122,
+            "total_profit": -14430.0
+          },
+          {
+            "odds_band": "20+",
+            "decile": 10,
+            "available": true,
+            "n_bets": 64,
+            "roi": 1.121875,
+            "hit_rate": 0.046875,
+            "total_profit": 2340.0
+          },
+          {
+            "odds_band": "3.0〜5.0",
+            "decile": 10,
+            "available": true,
+            "n_bets": 63,
+            "roi": 0.7666666666666667,
+            "hit_rate": 0.20634920634920634,
+            "total_profit": -4410.0
+          },
+          {
+            "odds_band": "5.0〜10",
+            "decile": 10,
+            "available": true,
+            "n_bets": 195,
+            "roi": 1.205128205128205,
+            "hit_rate": 0.18461538461538463,
+            "total_profit": 12000.0
+          },
+          {
+            "odds_band": "〜3.0",
+            "decile": 10,
+            "available": true,
+            "n_bets": 2,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -600.0
+          }
+        ],
+        "d1_longshot_popularity_share": 0.06715063520871144
+      },
+      "popularity": {
+        "available": true,
+        "d1_by_popularity_bucket": [
+          {
+            "popularity_bucket": "fav_1_3",
+            "available": true,
+            "n_bets": 350,
+            "roi": 0.696646942800789,
+            "hit_rate": 0.19714285714285715,
+            "total_profit": -30760.0
+          },
+          {
+            "popularity_bucket": "mid_4_6",
+            "available": true,
+            "n_bets": 164,
+            "roi": 0.7421171171171171,
+            "hit_rate": 0.07926829268292683,
+            "total_profit": -11450.0
+          },
+          {
+            "popularity_bucket": "long_7_plus",
+            "available": true,
+            "n_bets": 37,
+            "roi": 0.5536082474226804,
+            "hit_rate": 0.05405405405405406,
+            "total_profit": -4330.0
+          }
+        ],
+        "d1_model_gt_market_longshot": {
+          "available": true,
+          "n_bets": 37,
+          "roi": 0.5536082474226804,
+          "hit_rate": 0.05405405405405406,
+          "total_profit": -4330.0
+        }
+      },
+      "model_market_grid": {
+        "available": true,
+        "cells": [
+          {
+            "model_prob_decile": 1,
+            "market_prob_decile": 1,
+            "available": true,
+            "n_bets": 24,
+            "roi": 1.0935483870967742,
+            "hit_rate": 0.041666666666666664,
+            "total_profit": 580.0
+          },
+          {
+            "model_prob_decile": 1,
+            "market_prob_decile": 2,
+            "available": true,
+            "n_bets": 40,
+            "roi": 0.312,
+            "hit_rate": 0.025,
+            "total_profit": -6880.0
+          },
+          {
+            "model_prob_decile": 1,
+            "market_prob_decile": 3,
+            "available": true,
+            "n_bets": 12,
+            "roi": 0.55,
+            "hit_rate": 0.08333333333333333,
+            "total_profit": -1350.0
+          },
+          {
+            "model_prob_decile": 2,
+            "market_prob_decile": 3,
+            "available": true,
+            "n_bets": 35,
+            "roi": 0.42258064516129035,
+            "hit_rate": 0.05714285714285714,
+            "total_profit": -5370.0
+          },
+          {
+            "model_prob_decile": 2,
+            "market_prob_decile": 4,
+            "available": true,
+            "n_bets": 23,
+            "roi": 1.7169491525423728,
+            "hit_rate": 0.17391304347826086,
+            "total_profit": 4230.0
+          },
+          {
+            "model_prob_decile": 3,
+            "market_prob_decile": 4,
+            "available": true,
+            "n_bets": 34,
+            "roi": 0.7193877551020408,
+            "hit_rate": 0.08823529411764706,
+            "total_profit": -2750.0
+          },
+          {
+            "model_prob_decile": 3,
+            "market_prob_decile": 5,
+            "available": true,
+            "n_bets": 26,
+            "roi": 1.0014285714285713,
+            "hit_rate": 0.11538461538461539,
+            "total_profit": 10.0
+          },
+          {
+            "model_prob_decile": 4,
+            "market_prob_decile": 5,
+            "available": true,
+            "n_bets": 26,
+            "roi": 0.9708333333333333,
+            "hit_rate": 0.15384615384615385,
+            "total_profit": -210.0
+          },
+          {
+            "model_prob_decile": 4,
+            "market_prob_decile": 6,
+            "available": true,
+            "n_bets": 32,
+            "roi": 0.8445652173913043,
+            "hit_rate": 0.0625,
+            "total_profit": -1430.0
+          },
+          {
+            "model_prob_decile": 4,
+            "market_prob_decile": 7,
+            "available": true,
+            "n_bets": 4,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -1200.0
+          },
+          {
+            "model_prob_decile": 5,
+            "market_prob_decile": 6,
+            "available": true,
+            "n_bets": 23,
+            "roi": 0.7835820895522388,
+            "hit_rate": 0.13043478260869565,
+            "total_profit": -1450.0
+          },
+          {
+            "model_prob_decile": 5,
+            "market_prob_decile": 7,
+            "available": true,
+            "n_bets": 28,
+            "roi": 0.5121951219512195,
+            "hit_rate": 0.07142857142857142,
+            "total_profit": -4000.0
+          },
+          {
+            "model_prob_decile": 5,
+            "market_prob_decile": 8,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          },
+          {
+            "model_prob_decile": 6,
+            "market_prob_decile": 7,
+            "available": true,
+            "n_bets": 31,
+            "roi": 0.3931034482758621,
+            "hit_rate": 0.0967741935483871,
+            "total_profit": -5280.0
+          },
+          {
+            "model_prob_decile": 6,
+            "market_prob_decile": 8,
+            "available": true,
+            "n_bets": 22,
+            "roi": 0.4484375,
+            "hit_rate": 0.13636363636363635,
+            "total_profit": -3530.0
+          },
+          {
+            "model_prob_decile": 7,
+            "market_prob_decile": 8,
+            "available": true,
+            "n_bets": 28,
+            "roi": 0.9573170731707317,
+            "hit_rate": 0.25,
+            "total_profit": -350.0
+          },
+          {
+            "model_prob_decile": 7,
+            "market_prob_decile": 9,
+            "available": true,
+            "n_bets": 21,
+            "roi": 0.6904761904761905,
+            "hit_rate": 0.19047619047619047,
+            "total_profit": -1950.0
+          },
+          {
+            "model_prob_decile": 8,
+            "market_prob_decile": 9,
+            "available": true,
+            "n_bets": 47,
+            "roi": 0.5575539568345323,
+            "hit_rate": 0.2127659574468085,
+            "total_profit": -6150.0
+          },
+          {
+            "model_prob_decile": 8,
+            "market_prob_decile": 10,
+            "available": true,
+            "n_bets": 5,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -1500.0
+          },
+          {
+            "model_prob_decile": 9,
+            "market_prob_decile": 9,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          },
+          {
+            "model_prob_decile": 9,
+            "market_prob_decile": 10,
+            "available": true,
+            "n_bets": 42,
+            "roi": 0.5975806451612903,
+            "hit_rate": 0.23809523809523808,
+            "total_profit": -4990.0
+          },
+          {
+            "model_prob_decile": 10,
+            "market_prob_decile": 10,
+            "available": true,
+            "n_bets": 46,
+            "roi": 0.8282608695652174,
+            "hit_rate": 0.45652173913043476,
+            "total_profit": -2370.0
+          }
+        ],
+        "high_model_low_market_d1": {
+          "available": false,
+          "n_bets": 0,
+          "roi": null,
+          "hit_rate": null
+        }
+      },
+      "payout_contribution": {
+        "available": true,
+        "baseline_d1": {
+          "available": true,
+          "n_bets": 551,
+          "roi": 0.7007073954983923,
+          "hit_rate": 0.15245009074410162,
+          "total_profit": -46540.0
+        },
+        "roi_excluding_top_hits": [
+          {
+            "exclude_top_n_hits": 1,
+            "available": true,
+            "n_bets": 550,
+            "roi": 0.6583762886597938,
+            "hit_rate": 0.1509090909090909,
+            "total_profit": -53020.0
+          },
+          {
+            "exclude_top_n_hits": 3,
+            "available": true,
+            "n_bets": 548,
+            "roi": 0.5906856403622252,
+            "hit_rate": 0.1478102189781022,
+            "total_profit": -63280.0
+          },
+          {
+            "exclude_top_n_hits": 5,
+            "available": true,
+            "n_bets": 546,
+            "roi": 0.541948051948052,
+            "hit_rate": 0.1446886446886447,
+            "total_profit": -70540.0
+          },
+          {
+            "exclude_top_n_hits": 10,
+            "available": true,
+            "n_bets": 541,
+            "roi": 0.4640655737704918,
+            "hit_rate": 0.1367837338262477,
+            "total_profit": -81730.0
+          }
+        ],
+        "top3_hit_profit_share_of_d1": -0.35969058874086807
+      },
+      "race_clustering": {
+        "available": true,
+        "unique_races": 493,
+        "top10_race_profit_share": -0.7303394929093253,
+        "top_races": [
+          {
+            "race_id": "202511160504",
+            "n_bets": 2,
+            "profit": 6180.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202507050306",
+            "n_bets": 1,
+            "profit": 5820.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202511010804",
+            "n_bets": 3,
+            "profit": 3840.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202512130607",
+            "n_bets": 1,
+            "profit": 3810.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202605100506",
+            "n_bets": 1,
+            "profit": 3450.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202603150709",
+            "n_bets": 2,
+            "profit": 2520.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202602140812",
+            "n_bets": 1,
+            "profit": 2190.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202603140703",
+            "n_bets": 1,
+            "profit": 2100.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202508100411",
+            "n_bets": 1,
+            "profit": 2070.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202508030702",
+            "n_bets": 1,
+            "profit": 2010.0,
+            "hits": 1
+          }
+        ]
+      },
+      "race_conditions": {
+        "available": true,
+        "d1_by_field_size": [
+          {
+            "field_size_bucket": "small_le12",
+            "available": true,
+            "n_bets": 144,
+            "roi": 0.64,
+            "hit_rate": 0.18055555555555555,
+            "total_profit": -15120.0
+          },
+          {
+            "field_size_bucket": "mid_13_14",
+            "available": true,
+            "n_bets": 115,
+            "roi": 0.7541033434650456,
+            "hit_rate": 0.14782608695652175,
+            "total_profit": -8090.0
+          },
+          {
+            "field_size_bucket": "mid_15_16",
+            "available": true,
+            "n_bets": 232,
+            "roi": 0.8360501567398119,
+            "hit_rate": 0.15948275862068967,
+            "total_profit": -10460.0
+          },
+          {
+            "field_size_bucket": "large_ge17",
+            "available": true,
+            "n_bets": 60,
+            "roi": 0.23392857142857143,
+            "hit_rate": 0.06666666666666667,
+            "total_profit": -12870.0
+          }
+        ],
+        "d1_by_window": [
+          {
+            "window": "eval_2025H2",
+            "available": true,
+            "n_bets": 286,
+            "roi": 0.7512165450121655,
+            "hit_rate": 0.15734265734265734,
+            "total_profit": -20450.0
+          },
+          {
+            "window": "eval_2026H1",
+            "available": true,
+            "n_bets": 265,
+            "roi": 0.6440654843110505,
+            "hit_rate": 0.1471698113207547,
+            "total_profit": -26090.0
+          }
+        ],
+        "note": "surface/distance/class は OOF プールに未同梱のため field_size / window のみ"
+      }
+    },
+    "win_logit_gap": {
+      "available": true,
+      "score_id": "win_logit_gap",
+      "score_column": "score_win_logit_gap",
+      "higher_is_better": true,
+      "intentionally_sparse": false,
+      "priority": "secondary",
+      "decile_summary": {
+        "by_decile": [
+          {
+            "decile": 1,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.8695568400770712,
+            "hit_rate": 0.10344827586206896,
+            "avg_score": 0.3204172879967952,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 2,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.9841596130592503,
+            "hit_rate": 0.1431159420289855,
+            "avg_score": 0.39492285283142686,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 3,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.842391304347826,
+            "hit_rate": 0.13405797101449277,
+            "avg_score": 0.4542558048468167,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 4,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 1.0257713248638838,
+            "hit_rate": 0.17604355716878403,
+            "avg_score": 0.5150974095615333,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 5,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.7088768115942029,
+            "hit_rate": 0.1322463768115942,
+            "avg_score": 0.5791888269781892,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 6,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.7878623188405797,
+            "hit_rate": 0.13768115942028986,
+            "avg_score": 0.6547810848755081,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 7,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.7560798548094374,
+            "hit_rate": 0.15789473684210525,
+            "avg_score": 0.7414482583422608,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 8,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.9492753623188406,
+            "hit_rate": 0.16304347826086957,
+            "avg_score": 0.852050604240899,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 9,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.8668478260869565,
+            "hit_rate": 0.16485507246376813,
+            "avg_score": 1.0214585949977237,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 10,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.8403985507246376,
+            "hit_rate": 0.15579710144927536,
+            "avg_score": 1.3963941841198606,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          }
+        ],
+        "d1": {
+          "available": true,
+          "n_bets": 551,
+          "roi": 0.8695568400770712,
+          "hit_rate": 0.10344827586206896,
+          "total_profit": -20310.0
+        },
+        "d10": {
+          "available": true,
+          "n_bets": 552,
+          "roi": 0.8403985507246376,
+          "hit_rate": 0.15579710144927536,
+          "total_profit": -26430.0
+        },
+        "bottom_decile_anomaly_detected": true,
+        "bottom_decile_anomaly": {
+          "available": true,
+          "bottom_decile": 1,
+          "top_decile": 10,
+          "bottom_decile_roi": 0.8695568400770712,
+          "top_decile_roi": 0.8403985507246376,
+          "bottom_exceeds_top": true,
+          "bottom_roi_above_100pct": false,
+          "anomaly_detected": true
+        }
+      },
+      "odds_band": {
+        "available": true,
+        "d1_by_odds_band": [
+          {
+            "odds_band": "10〜20",
+            "decile": 1,
+            "available": true,
+            "n_bets": 230,
+            "roi": 0.6485804416403785,
+            "hit_rate": 0.05217391304347826,
+            "total_profit": -22280.0
+          },
+          {
+            "odds_band": "20+",
+            "decile": 1,
+            "available": true,
+            "n_bets": 18,
+            "roi": 3.6634615384615383,
+            "hit_rate": 0.1111111111111111,
+            "total_profit": 13850.0
+          },
+          {
+            "odds_band": "3.0〜5.0",
+            "decile": 1,
+            "available": true,
+            "n_bets": 48,
+            "roi": 0.9297101449275362,
+            "hit_rate": 0.2916666666666667,
+            "total_profit": -970.0
+          },
+          {
+            "odds_band": "5.0〜10",
+            "decile": 1,
+            "available": true,
+            "n_bets": 254,
+            "roi": 0.8546575342465753,
+            "hit_rate": 0.1141732283464567,
+            "total_profit": -10610.0
+          },
+          {
+            "odds_band": "〜3.0",
+            "decile": 1,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          }
+        ],
+        "d10_by_odds_band": [
+          {
+            "odds_band": "10〜20",
+            "decile": 10,
+            "available": true,
+            "n_bets": 144,
+            "roi": 0.6854166666666667,
+            "hit_rate": 0.05555555555555555,
+            "total_profit": -13590.0
+          },
+          {
+            "odds_band": "20+",
+            "decile": 10,
+            "available": true,
+            "n_bets": 34,
+            "roi": 0.5941176470588235,
+            "hit_rate": 0.029411764705882353,
+            "total_profit": -4140.0
+          },
+          {
+            "odds_band": "3.0〜5.0",
+            "decile": 10,
+            "available": true,
+            "n_bets": 138,
+            "roi": 0.7884057971014493,
+            "hit_rate": 0.2246376811594203,
+            "total_profit": -8760.0
+          },
+          {
+            "odds_band": "5.0〜10",
+            "decile": 10,
+            "available": true,
+            "n_bets": 174,
+            "roi": 1.1586206896551725,
+            "hit_rate": 0.1781609195402299,
+            "total_profit": 8280.0
+          },
+          {
+            "odds_band": "〜3.0",
+            "decile": 10,
+            "available": true,
+            "n_bets": 62,
+            "roi": 0.5580645161290323,
+            "hit_rate": 0.24193548387096775,
+            "total_profit": -8220.0
+          }
+        ],
+        "d1_longshot_popularity_share": 0.12885662431941924
+      },
+      "popularity": {
+        "available": true,
+        "d1_by_popularity_bucket": [
+          {
+            "popularity_bucket": "fav_1_3",
+            "available": true,
+            "n_bets": 207,
+            "roi": 0.8436115843270868,
+            "hit_rate": 0.15458937198067632,
+            "total_profit": -9180.0
+          },
+          {
+            "popularity_bucket": "mid_4_6",
+            "available": true,
+            "n_bets": 273,
+            "roi": 0.804798962386511,
+            "hit_rate": 0.07692307692307693,
+            "total_profit": -15050.0
+          },
+          {
+            "popularity_bucket": "long_7_plus",
+            "available": true,
+            "n_bets": 71,
+            "roi": 1.1969849246231157,
+            "hit_rate": 0.056338028169014086,
+            "total_profit": 3920.0
+          }
+        ],
+        "d1_model_gt_market_longshot": {
+          "available": true,
+          "n_bets": 71,
+          "roi": 1.1969849246231157,
+          "hit_rate": 0.056338028169014086,
+          "total_profit": 3920.0
+        }
+      },
+      "model_market_grid": {
+        "available": true,
+        "cells": [
+          {
+            "model_prob_decile": 1,
+            "market_prob_decile": 1,
+            "available": true,
+            "n_bets": 58,
+            "roi": 1.575,
+            "hit_rate": 0.05172413793103448,
+            "total_profit": 9430.0
+          },
+          {
+            "model_prob_decile": 1,
+            "market_prob_decile": 2,
+            "available": true,
+            "n_bets": 79,
+            "roi": 0.604147465437788,
+            "hit_rate": 0.0379746835443038,
+            "total_profit": -8590.0
+          },
+          {
+            "model_prob_decile": 1,
+            "market_prob_decile": 3,
+            "available": true,
+            "n_bets": 12,
+            "roi": 0.55,
+            "hit_rate": 0.08333333333333333,
+            "total_profit": -1350.0
+          },
+          {
+            "model_prob_decile": 2,
+            "market_prob_decile": 3,
+            "available": true,
+            "n_bets": 67,
+            "roi": 0.5825396825396826,
+            "hit_rate": 0.05970149253731343,
+            "total_profit": -7890.0
+          },
+          {
+            "model_prob_decile": 2,
+            "market_prob_decile": 4,
+            "available": true,
+            "n_bets": 34,
+            "roi": 1.1010869565217392,
+            "hit_rate": 0.11764705882352941,
+            "total_profit": 930.0
+          },
+          {
+            "model_prob_decile": 3,
+            "market_prob_decile": 4,
+            "available": true,
+            "n_bets": 48,
+            "roi": 1.1421428571428571,
+            "hit_rate": 0.125,
+            "total_profit": 1990.0
+          },
+          {
+            "model_prob_decile": 3,
+            "market_prob_decile": 5,
+            "available": true,
+            "n_bets": 37,
+            "roi": 1.0941747572815534,
+            "hit_rate": 0.13513513513513514,
+            "total_profit": 970.0
+          },
+          {
+            "model_prob_decile": 4,
+            "market_prob_decile": 5,
+            "available": true,
+            "n_bets": 42,
+            "roi": 0.955,
+            "hit_rate": 0.14285714285714285,
+            "total_profit": -540.0
+          },
+          {
+            "model_prob_decile": 4,
+            "market_prob_decile": 6,
+            "available": true,
+            "n_bets": 34,
+            "roi": 0.9183673469387755,
+            "hit_rate": 0.08823529411764706,
+            "total_profit": -800.0
+          },
+          {
+            "model_prob_decile": 4,
+            "market_prob_decile": 7,
+            "available": true,
+            "n_bets": 4,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -1200.0
+          },
+          {
+            "model_prob_decile": 5,
+            "market_prob_decile": 6,
+            "available": true,
+            "n_bets": 28,
+            "roi": 0.6402439024390244,
+            "hit_rate": 0.10714285714285714,
+            "total_profit": -2950.0
+          },
+          {
+            "model_prob_decile": 5,
+            "market_prob_decile": 7,
+            "available": true,
+            "n_bets": 27,
+            "roi": 0.5316455696202531,
+            "hit_rate": 0.07407407407407407,
+            "total_profit": -3700.0
+          },
+          {
+            "model_prob_decile": 5,
+            "market_prob_decile": 8,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          },
+          {
+            "model_prob_decile": 6,
+            "market_prob_decile": 7,
+            "available": true,
+            "n_bets": 28,
+            "roi": 0.28076923076923077,
+            "hit_rate": 0.07142857142857142,
+            "total_profit": -5610.0
+          },
+          {
+            "model_prob_decile": 6,
+            "market_prob_decile": 8,
+            "available": true,
+            "n_bets": 15,
+            "roi": 0.6674418604651163,
+            "hit_rate": 0.2,
+            "total_profit": -1430.0
+          },
+          {
+            "model_prob_decile": 7,
+            "market_prob_decile": 8,
+            "available": true,
+            "n_bets": 15,
+            "roi": 1.058139534883721,
+            "hit_rate": 0.26666666666666666,
+            "total_profit": 250.0
+          },
+          {
+            "model_prob_decile": 7,
+            "market_prob_decile": 9,
+            "available": true,
+            "n_bets": 9,
+            "roi": 1.3111111111111111,
+            "hit_rate": 0.3333333333333333,
+            "total_profit": 840.0
+          },
+          {
+            "model_prob_decile": 8,
+            "market_prob_decile": 9,
+            "available": true,
+            "n_bets": 8,
+            "roi": 1.1772727272727272,
+            "hit_rate": 0.5,
+            "total_profit": 390.0
+          },
+          {
+            "model_prob_decile": 8,
+            "market_prob_decile": 10,
+            "available": true,
+            "n_bets": 3,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -900.0
+          },
+          {
+            "model_prob_decile": 9,
+            "market_prob_decile": 10,
+            "available": true,
+            "n_bets": 1,
+            "roi": 2.5,
+            "hit_rate": 1.0,
+            "total_profit": 450.0
+          },
+          {
+            "model_prob_decile": 10,
+            "market_prob_decile": 10,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          }
+        ],
+        "high_model_low_market_d1": {
+          "available": false,
+          "n_bets": 0,
+          "roi": null,
+          "hit_rate": null
+        }
+      },
+      "payout_contribution": {
+        "available": true,
+        "baseline_d1": {
+          "available": true,
+          "n_bets": 551,
+          "roi": 0.8695568400770712,
+          "hit_rate": 0.10344827586206896,
+          "total_profit": -20310.0
+        },
+        "roi_excluding_top_hits": [
+          {
+            "exclude_top_n_hits": 1,
+            "available": true,
+            "n_bets": 550,
+            "roi": 0.7924710424710425,
+            "hit_rate": 0.10181818181818182,
+            "total_profit": -32250.0
+          },
+          {
+            "exclude_top_n_hits": 3,
+            "available": true,
+            "n_bets": 548,
+            "roi": 0.7077519379844961,
+            "hit_rate": 0.09854014598540146,
+            "total_profit": -45240.0
+          },
+          {
+            "exclude_top_n_hits": 5,
+            "available": true,
+            "n_bets": 546,
+            "roi": 0.630544747081712,
+            "hit_rate": 0.09523809523809523,
+            "total_profit": -56970.0
+          },
+          {
+            "exclude_top_n_hits": 10,
+            "available": true,
+            "n_bets": 541,
+            "roi": 0.4960707269155206,
+            "hit_rate": 0.08687615526802218,
+            "total_profit": -76950.0
+          }
+        ],
+        "top3_hit_profit_share_of_d1": -1.2274741506646971
+      },
+      "race_clustering": {
+        "available": true,
+        "unique_races": 487,
+        "top10_race_profit_share": -2.7444608567208273,
+        "top_races": [
+          {
+            "race_id": "202601110802",
+            "n_bets": 1,
+            "profit": 11940.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202604190601",
+            "n_bets": 1,
+            "profit": 6510.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202511160504",
+            "n_bets": 2,
+            "profit": 6180.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202508240109",
+            "n_bets": 1,
+            "profit": 5910.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202507050306",
+            "n_bets": 1,
+            "profit": 5820.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202512140908",
+            "n_bets": 1,
+            "profit": 4770.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202511010804",
+            "n_bets": 3,
+            "profit": 3840.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202512130607",
+            "n_bets": 1,
+            "profit": 3810.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202603070604",
+            "n_bets": 1,
+            "profit": 3480.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202509270607",
+            "n_bets": 1,
+            "profit": 3480.0,
+            "hits": 1
+          }
+        ]
+      },
+      "race_conditions": {
+        "available": true,
+        "d1_by_field_size": [
+          {
+            "field_size_bucket": "small_le12",
+            "available": true,
+            "n_bets": 114,
+            "roi": 0.9027272727272727,
+            "hit_rate": 0.11403508771929824,
+            "total_profit": -3210.0
+          },
+          {
+            "field_size_bucket": "mid_13_14",
+            "available": true,
+            "n_bets": 113,
+            "roi": 0.9919504643962849,
+            "hit_rate": 0.09734513274336283,
+            "total_profit": -260.0
+          },
+          {
+            "field_size_bucket": "mid_15_16",
+            "available": true,
+            "n_bets": 261,
+            "roi": 0.9883081155433288,
+            "hit_rate": 0.12260536398467432,
+            "total_profit": -850.0
+          },
+          {
+            "field_size_bucket": "large_ge17",
+            "available": true,
+            "n_bets": 63,
+            "roi": 0.09661016949152543,
+            "hit_rate": 0.015873015873015872,
+            "total_profit": -15990.0
+          }
+        ],
+        "d1_by_window": [
+          {
+            "window": "eval_2025H2",
+            "available": true,
+            "n_bets": 268,
+            "roi": 0.7937662337662338,
+            "hit_rate": 0.09328358208955224,
+            "total_profit": -15880.0
+          },
+          {
+            "window": "eval_2026H1",
+            "available": true,
+            "n_bets": 283,
+            "roi": 0.943710292249047,
+            "hit_rate": 0.11307420494699646,
+            "total_profit": -4430.0
+          }
+        ],
+        "note": "surface/distance/class は OOF プールに未同梱のため field_size / window のみ"
+      }
+    },
+    "win_rank_gap": {
+      "available": true,
+      "score_id": "win_rank_gap",
+      "score_column": "score_win_rank_gap",
+      "higher_is_better": true,
+      "intentionally_sparse": false,
+      "priority": "secondary",
+      "decile_summary": {
+        "by_decile": [
+          {
+            "decile": 1,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.7194899817850637,
+            "hit_rate": 0.21052631578947367,
+            "avg_score": -0.19237749546279492,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 2,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.7663030303030303,
+            "hit_rate": 0.21920289855072464,
+            "avg_score": 0.0,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 3,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.708913308913309,
+            "hit_rate": 0.18297101449275363,
+            "avg_score": 0.0,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 4,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.6794887401095557,
+            "hit_rate": 0.16152450090744103,
+            "avg_score": 0.40834845735027225,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 5,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.8604368932038835,
+            "hit_rate": 0.1503623188405797,
+            "avg_score": 1.0,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 6,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.8758241758241758,
+            "hit_rate": 0.13768115942028986,
+            "avg_score": 1.0,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 7,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 1.0191722458916617,
+            "hit_rate": 0.132486388384755,
+            "avg_score": 1.7459165154264973,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 8,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.9695388349514563,
+            "hit_rate": 0.1213768115942029,
+            "avg_score": 2.0,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 9,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.9133049817739975,
+            "hit_rate": 0.08333333333333333,
+            "avg_score": 2.9927536231884058,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 10,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 1.1166464891041161,
+            "hit_rate": 0.06884057971014493,
+            "avg_score": 4.760869565217392,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          }
+        ],
+        "d1": {
+          "available": true,
+          "n_bets": 551,
+          "roi": 0.7194899817850637,
+          "hit_rate": 0.21052631578947367,
+          "total_profit": -46200.0
+        },
+        "d10": {
+          "available": true,
+          "n_bets": 552,
+          "roi": 1.1166464891041161,
+          "hit_rate": 0.06884057971014493,
+          "total_profit": 19270.0
+        },
+        "bottom_decile_anomaly_detected": false,
+        "bottom_decile_anomaly": {
+          "available": true,
+          "bottom_decile": 1,
+          "top_decile": 10,
+          "bottom_decile_roi": 0.7194899817850637,
+          "top_decile_roi": 1.1166464891041161,
+          "bottom_exceeds_top": false,
+          "bottom_roi_above_100pct": false,
+          "anomaly_detected": false
+        }
+      },
+      "odds_band": {
+        "available": true,
+        "d1_by_odds_band": [
+          {
+            "odds_band": "10〜20",
+            "decile": 1,
+            "available": true,
+            "n_bets": 25,
+            "roi": 0.56,
+            "hit_rate": 0.08,
+            "total_profit": -3300.0
+          },
+          {
+            "odds_band": "20+",
+            "decile": 1,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          },
+          {
+            "odds_band": "3.0〜5.0",
+            "decile": 1,
+            "available": true,
+            "n_bets": 239,
+            "roi": 0.6882845188284519,
+            "hit_rate": 0.20502092050209206,
+            "total_profit": -22350.0
+          },
+          {
+            "odds_band": "5.0〜10",
+            "decile": 1,
+            "available": true,
+            "n_bets": 157,
+            "roi": 0.7599571734475374,
+            "hit_rate": 0.12738853503184713,
+            "total_profit": -11210.0
+          },
+          {
+            "odds_band": "〜3.0",
+            "decile": 1,
+            "available": true,
+            "n_bets": 129,
+            "roi": 0.7651948051948052,
+            "hit_rate": 0.3488372093023256,
+            "total_profit": -9040.0
+          }
+        ],
+        "d10_by_odds_band": [
+          {
+            "odds_band": "10〜20",
+            "decile": 10,
+            "available": true,
+            "n_bets": 355,
+            "roi": 0.8423185673892554,
+            "hit_rate": 0.061971830985915494,
+            "total_profit": -16730.0
+          },
+          {
+            "odds_band": "20+",
+            "decile": 10,
+            "available": true,
+            "n_bets": 129,
+            "roi": 1.9286821705426356,
+            "hit_rate": 0.06201550387596899,
+            "total_profit": 35940.0
+          },
+          {
+            "odds_band": "5.0〜10",
+            "decile": 10,
+            "available": true,
+            "n_bets": 68,
+            "roi": 1.0029411764705882,
+            "hit_rate": 0.11764705882352941,
+            "total_profit": 60.0
+          }
+        ],
+        "d1_longshot_popularity_share": 0.0
+      },
+      "popularity": {
+        "available": true,
+        "d1_by_popularity_bucket": [
+          {
+            "popularity_bucket": "fav_1_3",
+            "available": true,
+            "n_bets": 515,
+            "roi": 0.7426900584795322,
+            "hit_rate": 0.22135922330097088,
+            "total_profit": -39600.0
+          },
+          {
+            "popularity_bucket": "mid_4_6",
+            "available": true,
+            "n_bets": 36,
+            "roi": 0.3888888888888889,
+            "hit_rate": 0.05555555555555555,
+            "total_profit": -6600.0
+          },
+          {
+            "popularity_bucket": "long_7_plus",
+            "available": false,
+            "n_bets": 0,
+            "roi": null,
+            "hit_rate": null
+          }
+        ],
+        "d1_model_gt_market_longshot": {
+          "available": false,
+          "n_bets": 0,
+          "roi": null,
+          "hit_rate": null
+        }
+      },
+      "model_market_grid": {
+        "available": true,
+        "cells": [
+          {
+            "model_prob_decile": 1,
+            "market_prob_decile": 1,
+            "available": true,
+            "n_bets": 4,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -1200.0
+          },
+          {
+            "model_prob_decile": 1,
+            "market_prob_decile": 2,
+            "available": true,
+            "n_bets": 2,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -600.0
+          },
+          {
+            "model_prob_decile": 1,
+            "market_prob_decile": 3,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          },
+          {
+            "model_prob_decile": 2,
+            "market_prob_decile": 1,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          },
+          {
+            "model_prob_decile": 2,
+            "market_prob_decile": 2,
+            "available": true,
+            "n_bets": 3,
+            "roi": 2.7666666666666666,
+            "hit_rate": 0.3333333333333333,
+            "total_profit": 1590.0
+          },
+          {
+            "model_prob_decile": 2,
+            "market_prob_decile": 3,
+            "available": true,
+            "n_bets": 5,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -1500.0
+          },
+          {
+            "model_prob_decile": 2,
+            "market_prob_decile": 4,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          },
+          {
+            "model_prob_decile": 3,
+            "market_prob_decile": 1,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          },
+          {
+            "model_prob_decile": 3,
+            "market_prob_decile": 3,
+            "available": true,
+            "n_bets": 3,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -900.0
+          },
+          {
+            "model_prob_decile": 3,
+            "market_prob_decile": 4,
+            "available": true,
+            "n_bets": 19,
+            "roi": 0.3,
+            "hit_rate": 0.05263157894736842,
+            "total_profit": -3990.0
+          },
+          {
+            "model_prob_decile": 3,
+            "market_prob_decile": 5,
+            "available": true,
+            "n_bets": 7,
+            "roi": 1.2176470588235293,
+            "hit_rate": 0.14285714285714285,
+            "total_profit": 370.0
+          },
+          {
+            "model_prob_decile": 4,
+            "market_prob_decile": 3,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          },
+          {
+            "model_prob_decile": 4,
+            "market_prob_decile": 4,
+            "available": true,
+            "n_bets": 3,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -900.0
+          },
+          {
+            "model_prob_decile": 4,
+            "market_prob_decile": 5,
+            "available": true,
+            "n_bets": 16,
+            "roi": 0.68125,
+            "hit_rate": 0.125,
+            "total_profit": -1530.0
+          },
+          {
+            "model_prob_decile": 4,
+            "market_prob_decile": 6,
+            "available": true,
+            "n_bets": 7,
+            "roi": 3.7,
+            "hit_rate": 0.2857142857142857,
+            "total_profit": 5670.0
+          },
+          {
+            "model_prob_decile": 4,
+            "market_prob_decile": 7,
+            "available": true,
+            "n_bets": 3,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -900.0
+          },
+          {
+            "model_prob_decile": 5,
+            "market_prob_decile": 4,
+            "available": true,
+            "n_bets": 2,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -600.0
+          },
+          {
+            "model_prob_decile": 5,
+            "market_prob_decile": 5,
+            "available": true,
+            "n_bets": 5,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -1500.0
+          },
+          {
+            "model_prob_decile": 5,
+            "market_prob_decile": 6,
+            "available": true,
+            "n_bets": 21,
+            "roi": 0.6190476190476191,
+            "hit_rate": 0.09523809523809523,
+            "total_profit": -2400.0
+          },
+          {
+            "model_prob_decile": 5,
+            "market_prob_decile": 7,
+            "available": true,
+            "n_bets": 9,
+            "roi": 0.6666666666666666,
+            "hit_rate": 0.1111111111111111,
+            "total_profit": -900.0
+          },
+          {
+            "model_prob_decile": 5,
+            "market_prob_decile": 8,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          },
+          {
+            "model_prob_decile": 6,
+            "market_prob_decile": 5,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          },
+          {
+            "model_prob_decile": 6,
+            "market_prob_decile": 6,
+            "available": true,
+            "n_bets": 11,
+            "roi": 0.4727272727272727,
+            "hit_rate": 0.09090909090909091,
+            "total_profit": -1740.0
+          },
+          {
+            "model_prob_decile": 6,
+            "market_prob_decile": 7,
+            "available": true,
+            "n_bets": 19,
+            "roi": 0.6631578947368421,
+            "hit_rate": 0.15789473684210525,
+            "total_profit": -1920.0
+          },
+          {
+            "model_prob_decile": 6,
+            "market_prob_decile": 8,
+            "available": true,
+            "n_bets": 7,
+            "roi": 0.7,
+            "hit_rate": 0.14285714285714285,
+            "total_profit": -630.0
+          },
+          {
+            "model_prob_decile": 7,
+            "market_prob_decile": 6,
+            "available": true,
+            "n_bets": 3,
+            "roi": 1.4333333333333333,
+            "hit_rate": 0.3333333333333333,
+            "total_profit": 390.0
+          },
+          {
+            "model_prob_decile": 7,
+            "market_prob_decile": 7,
+            "available": true,
+            "n_bets": 16,
+            "roi": 0.23125,
+            "hit_rate": 0.0625,
+            "total_profit": -3690.0
+          },
+          {
+            "model_prob_decile": 7,
+            "market_prob_decile": 8,
+            "available": true,
+            "n_bets": 30,
+            "roi": 0.67,
+            "hit_rate": 0.16666666666666666,
+            "total_profit": -2970.0
+          },
+          {
+            "model_prob_decile": 7,
+            "market_prob_decile": 9,
+            "available": true,
+            "n_bets": 7,
+            "roi": 1.3571428571428572,
+            "hit_rate": 0.2857142857142857,
+            "total_profit": 750.0
+          },
+          {
+            "model_prob_decile": 8,
+            "market_prob_decile": 5,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          },
+          {
+            "model_prob_decile": 8,
+            "market_prob_decile": 6,
+            "available": true,
+            "n_bets": 2,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -600.0
+          },
+          {
+            "model_prob_decile": 8,
+            "market_prob_decile": 7,
+            "available": true,
+            "n_bets": 9,
+            "roi": 0.4222222222222222,
+            "hit_rate": 0.1111111111111111,
+            "total_profit": -1560.0
+          },
+          {
+            "model_prob_decile": 8,
+            "market_prob_decile": 8,
+            "available": true,
+            "n_bets": 23,
+            "roi": 0.5652173913043478,
+            "hit_rate": 0.13043478260869565,
+            "total_profit": -3000.0
+          },
+          {
+            "model_prob_decile": 8,
+            "market_prob_decile": 9,
+            "available": true,
+            "n_bets": 40,
+            "roi": 0.8275,
+            "hit_rate": 0.275,
+            "total_profit": -2070.0
+          },
+          {
+            "model_prob_decile": 8,
+            "market_prob_decile": 10,
+            "available": true,
+            "n_bets": 2,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -600.0
+          },
+          {
+            "model_prob_decile": 9,
+            "market_prob_decile": 5,
+            "available": true,
+            "n_bets": 1,
+            "roi": 8.1,
+            "hit_rate": 1.0,
+            "total_profit": 2130.0
+          },
+          {
+            "model_prob_decile": 9,
+            "market_prob_decile": 7,
+            "available": true,
+            "n_bets": 5,
+            "roi": 1.5,
+            "hit_rate": 0.4,
+            "total_profit": 750.0
+          },
+          {
+            "model_prob_decile": 9,
+            "market_prob_decile": 8,
+            "available": true,
+            "n_bets": 18,
+            "roi": 0.6722222222222223,
+            "hit_rate": 0.2222222222222222,
+            "total_profit": -1770.0
+          },
+          {
+            "model_prob_decile": 9,
+            "market_prob_decile": 9,
+            "available": true,
+            "n_bets": 37,
+            "roi": 0.6513513513513514,
+            "hit_rate": 0.1891891891891892,
+            "total_profit": -3870.0
+          },
+          {
+            "model_prob_decile": 9,
+            "market_prob_decile": 10,
+            "available": true,
+            "n_bets": 30,
+            "roi": 0.4943181818181818,
+            "hit_rate": 0.2,
+            "total_profit": -4450.0
+          },
+          {
+            "model_prob_decile": 10,
+            "market_prob_decile": 8,
+            "available": true,
+            "n_bets": 6,
+            "roi": 0.8,
+            "hit_rate": 0.16666666666666666,
+            "total_profit": -360.0
+          },
+          {
+            "model_prob_decile": 10,
+            "market_prob_decile": 9,
+            "available": true,
+            "n_bets": 36,
+            "roi": 1.05,
+            "hit_rate": 0.3055555555555556,
+            "total_profit": 540.0
+          },
+          {
+            "model_prob_decile": 10,
+            "market_prob_decile": 10,
+            "available": true,
+            "n_bets": 132,
+            "roi": 0.7515151515151515,
+            "hit_rate": 0.3409090909090909,
+            "total_profit": -9840.0
+          }
+        ],
+        "high_model_low_market_d1": {
+          "available": false,
+          "n_bets": 0,
+          "roi": null,
+          "hit_rate": null
+        }
+      },
+      "payout_contribution": {
+        "available": true,
+        "baseline_d1": {
+          "available": true,
+          "n_bets": 551,
+          "roi": 0.7194899817850637,
+          "hit_rate": 0.21052631578947367,
+          "total_profit": -46200.0
+        },
+        "roi_excluding_top_hits": [
+          {
+            "exclude_top_n_hits": 1,
+            "available": true,
+            "n_bets": 550,
+            "roi": 0.6835766423357664,
+            "hit_rate": 0.20909090909090908,
+            "total_profit": -52020.0
+          },
+          {
+            "exclude_top_n_hits": 3,
+            "available": true,
+            "n_bets": 548,
+            "roi": 0.656043956043956,
+            "hit_rate": 0.2062043795620438,
+            "total_profit": -56340.0
+          },
+          {
+            "exclude_top_n_hits": 5,
+            "available": true,
+            "n_bets": 546,
+            "roi": 0.6323529411764706,
+            "hit_rate": 0.2032967032967033,
+            "total_profit": -60000.0
+          },
+          {
+            "exclude_top_n_hits": 10,
+            "available": true,
+            "n_bets": 541,
+            "roi": 0.5838589981447124,
+            "hit_rate": 0.19593345656192238,
+            "total_profit": -67290.0
+          }
+        ],
+        "top3_hit_profit_share_of_d1": -0.21948051948051947
+      },
+      "race_clustering": {
+        "available": true,
+        "unique_races": 472,
+        "top10_race_profit_share": -0.4422077922077922,
+        "top_races": [
+          {
+            "race_id": "202507050306",
+            "n_bets": 1,
+            "profit": 5820.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202508240107",
+            "n_bets": 1,
+            "profit": 2130.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202508020411",
+            "n_bets": 2,
+            "profit": 1890.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202512070711",
+            "n_bets": 1,
+            "profit": 1890.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202603070602",
+            "n_bets": 1,
+            "profit": 1770.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202605170501",
+            "n_bets": 1,
+            "profit": 1590.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202508230704",
+            "n_bets": 1,
+            "profit": 1380.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202508310712",
+            "n_bets": 1,
+            "profit": 1350.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202508090712",
+            "n_bets": 1,
+            "profit": 1350.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202508100401",
+            "n_bets": 1,
+            "profit": 1260.0,
+            "hits": 1
+          }
+        ]
+      },
+      "race_conditions": {
+        "available": true,
+        "d1_by_field_size": [
+          {
+            "field_size_bucket": "small_le12",
+            "available": true,
+            "n_bets": 188,
+            "roi": 0.7227758007117437,
+            "hit_rate": 0.25,
+            "total_profit": -15580.0
+          },
+          {
+            "field_size_bucket": "mid_13_14",
+            "available": true,
+            "n_bets": 132,
+            "roi": 0.9272727272727272,
+            "hit_rate": 0.22727272727272727,
+            "total_profit": -2880.0
+          },
+          {
+            "field_size_bucket": "mid_15_16",
+            "available": true,
+            "n_bets": 176,
+            "roi": 0.525,
+            "hit_rate": 0.1590909090909091,
+            "total_profit": -24890.0
+          },
+          {
+            "field_size_bucket": "large_ge17",
+            "available": true,
+            "n_bets": 55,
+            "roi": 0.8272727272727273,
+            "hit_rate": 0.2,
+            "total_profit": -2850.0
+          }
+        ],
+        "d1_by_window": [
+          {
+            "window": "eval_2025H2",
+            "available": true,
+            "n_bets": 507,
+            "roi": 0.7374588545095457,
+            "hit_rate": 0.22090729783037474,
+            "total_profit": -39880.0
+          },
+          {
+            "window": "eval_2026H1",
+            "available": true,
+            "n_bets": 44,
+            "roi": 0.50625,
+            "hit_rate": 0.09090909090909091,
+            "total_profit": -6320.0
+          }
+        ],
+        "note": "surface/distance/class は OOF プールに未同梱のため field_size / window のみ"
+      }
+    },
+    "win_favorite_overbet_penalty_score": {
+      "available": true,
+      "score_id": "win_favorite_overbet_penalty_score",
+      "score_column": "score_win_favorite_overbet_penalty_score",
+      "higher_is_better": true,
+      "intentionally_sparse": false,
+      "priority": "secondary",
+      "decile_summary": {
+        "by_decile": [
+          {
+            "decile": 1,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 1.0510971786833856,
+            "hit_rate": 0.06533575317604355,
+            "avg_score": 0.011432738372022197,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 2,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 1.0516363636363637,
+            "hit_rate": 0.08876811594202899,
+            "avg_score": 0.01780391228453754,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 3,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.8705454545454545,
+            "hit_rate": 0.08152173913043478,
+            "avg_score": 0.025068912583448767,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 4,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 1.1093235831809871,
+            "hit_rate": 0.11252268602540835,
+            "avg_score": 0.03502339652492534,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 5,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.812636695018226,
+            "hit_rate": 0.1213768115942029,
+            "avg_score": 0.04975142814507734,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 6,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.7432808716707022,
+            "hit_rate": 0.1358695652173913,
+            "avg_score": 0.06825791898097634,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 7,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.7104784978800727,
+            "hit_rate": 0.16878402903811252,
+            "avg_score": 0.08971397786640549,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 8,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.7844202898550725,
+            "hit_rate": 0.21014492753623187,
+            "avg_score": 0.11717654795676793,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 9,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.6938405797101449,
+            "hit_rate": 0.22282608695652173,
+            "avg_score": 0.15859722722883313,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          },
+          {
+            "decile": 10,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.8121376811594203,
+            "hit_rate": 0.2608695652173913,
+            "avg_score": 0.25763148391913654,
+            "avg_t6_odds": null,
+            "avg_settlement_odds": null
+          }
+        ],
+        "d1": {
+          "available": true,
+          "n_bets": 551,
+          "roi": 1.0510971786833856,
+          "hit_rate": 0.06533575317604355,
+          "total_profit": 8150.0
+        },
+        "d10": {
+          "available": true,
+          "n_bets": 552,
+          "roi": 0.8121376811594203,
+          "hit_rate": 0.2608695652173913,
+          "total_profit": -31110.0
+        },
+        "bottom_decile_anomaly_detected": true,
+        "bottom_decile_anomaly": {
+          "available": true,
+          "bottom_decile": 1,
+          "top_decile": 10,
+          "bottom_decile_roi": 1.0510971786833856,
+          "top_decile_roi": 0.8121376811594203,
+          "bottom_exceeds_top": true,
+          "bottom_roi_above_100pct": true,
+          "anomaly_detected": true
+        }
+      },
+      "odds_band": {
+        "available": true,
+        "d1_by_odds_band": [
+          {
+            "odds_band": "10〜20",
+            "decile": 1,
+            "available": true,
+            "n_bets": 440,
+            "roi": 0.8871653543307086,
+            "hit_rate": 0.06136363636363636,
+            "total_profit": -14330.0
+          },
+          {
+            "odds_band": "20+",
+            "decile": 1,
+            "available": true,
+            "n_bets": 80,
+            "roi": 2.0836134453781514,
+            "hit_rate": 0.0625,
+            "total_profit": 25790.0
+          },
+          {
+            "odds_band": "5.0〜10",
+            "decile": 1,
+            "available": true,
+            "n_bets": 31,
+            "roi": 0.6195402298850575,
+            "hit_rate": 0.12903225806451613,
+            "total_profit": -3310.0
+          }
+        ],
+        "d10_by_odds_band": [
+          {
+            "odds_band": "10〜20",
+            "decile": 10,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          },
+          {
+            "odds_band": "3.0〜5.0",
+            "decile": 10,
+            "available": true,
+            "n_bets": 271,
+            "roi": 0.7815498154981549,
+            "hit_rate": 0.23985239852398524,
+            "total_profit": -17760.0
+          },
+          {
+            "odds_band": "5.0〜10",
+            "decile": 10,
+            "available": true,
+            "n_bets": 98,
+            "roi": 1.0224489795918368,
+            "hit_rate": 0.19387755102040816,
+            "total_profit": 660.0
+          },
+          {
+            "odds_band": "〜3.0",
+            "decile": 10,
+            "available": true,
+            "n_bets": 182,
+            "roi": 0.7489010989010989,
+            "hit_rate": 0.32967032967032966,
+            "total_profit": -13710.0
+          }
+        ],
+        "d1_longshot_popularity_share": 0.38294010889292196
+      },
+      "popularity": {
+        "available": true,
+        "d1_by_popularity_bucket": [
+          {
+            "popularity_bucket": "fav_1_3",
+            "available": true,
+            "n_bets": 3,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -900.0
+          },
+          {
+            "popularity_bucket": "mid_4_6",
+            "available": true,
+            "n_bets": 337,
+            "roi": 1.1104446742502585,
+            "hit_rate": 0.0830860534124629,
+            "total_profit": 10680.0
+          },
+          {
+            "popularity_bucket": "long_7_plus",
+            "available": true,
+            "n_bets": 211,
+            "roi": 0.9736672051696285,
+            "hit_rate": 0.037914691943127965,
+            "total_profit": -1630.0
+          }
+        ],
+        "d1_model_gt_market_longshot": {
+          "available": true,
+          "n_bets": 211,
+          "roi": 0.9736672051696285,
+          "hit_rate": 0.037914691943127965,
+          "total_profit": -1630.0
+        }
+      },
+      "model_market_grid": {
+        "available": true,
+        "cells": [
+          {
+            "model_prob_decile": 1,
+            "market_prob_decile": 1,
+            "available": true,
+            "n_bets": 202,
+            "roi": 1.2,
+            "hit_rate": 0.04455445544554455,
+            "total_profit": 11920.0
+          },
+          {
+            "model_prob_decile": 1,
+            "market_prob_decile": 2,
+            "available": true,
+            "n_bets": 162,
+            "roi": 1.1474358974358974,
+            "hit_rate": 0.06172839506172839,
+            "total_profit": 6900.0
+          },
+          {
+            "model_prob_decile": 1,
+            "market_prob_decile": 3,
+            "available": true,
+            "n_bets": 10,
+            "roi": 0.6346153846153846,
+            "hit_rate": 0.1,
+            "total_profit": -950.0
+          },
+          {
+            "model_prob_decile": 2,
+            "market_prob_decile": 2,
+            "available": true,
+            "n_bets": 20,
+            "roi": 1.11,
+            "hit_rate": 0.1,
+            "total_profit": 660.0
+          },
+          {
+            "model_prob_decile": 2,
+            "market_prob_decile": 3,
+            "available": true,
+            "n_bets": 96,
+            "roi": 0.7304347826086957,
+            "hit_rate": 0.07291666666666667,
+            "total_profit": -7440.0
+          },
+          {
+            "model_prob_decile": 2,
+            "market_prob_decile": 4,
+            "available": true,
+            "n_bets": 31,
+            "roi": 1.1917647058823528,
+            "hit_rate": 0.12903225806451613,
+            "total_profit": 1630.0
+          },
+          {
+            "model_prob_decile": 3,
+            "market_prob_decile": 4,
+            "available": true,
+            "n_bets": 19,
+            "roi": 0.6226415094339622,
+            "hit_rate": 0.10526315789473684,
+            "total_profit": -2000.0
+          },
+          {
+            "model_prob_decile": 3,
+            "market_prob_decile": 5,
+            "available": true,
+            "n_bets": 7,
+            "roi": 0.2789473684210526,
+            "hit_rate": 0.14285714285714285,
+            "total_profit": -1370.0
+          },
+          {
+            "model_prob_decile": 4,
+            "market_prob_decile": 7,
+            "available": true,
+            "n_bets": 2,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -600.0
+          },
+          {
+            "model_prob_decile": 5,
+            "market_prob_decile": 7,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          },
+          {
+            "model_prob_decile": 5,
+            "market_prob_decile": 8,
+            "available": true,
+            "n_bets": 1,
+            "roi": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300.0
+          }
+        ],
+        "high_model_low_market_d1": {
+          "available": false,
+          "n_bets": 0,
+          "roi": null,
+          "hit_rate": null
+        }
+      },
+      "payout_contribution": {
+        "available": true,
+        "baseline_d1": {
+          "available": true,
+          "n_bets": 551,
+          "roi": 1.0510971786833856,
+          "hit_rate": 0.06533575317604355,
+          "total_profit": 8150.0
+        },
+        "roi_excluding_top_hits": [
+          {
+            "exclude_top_n_hits": 1,
+            "available": true,
+            "n_bets": 550,
+            "roi": 0.9375628140703518,
+            "hit_rate": 0.06363636363636363,
+            "total_profit": -9940.0
+          },
+          {
+            "exclude_top_n_hits": 3,
+            "available": true,
+            "n_bets": 548,
+            "roi": 0.8003783102143758,
+            "hit_rate": 0.060218978102189784,
+            "total_profit": -31660.0
+          },
+          {
+            "exclude_top_n_hits": 5,
+            "available": true,
+            "n_bets": 546,
+            "roi": 0.704873417721519,
+            "hit_rate": 0.056776556776556776,
+            "total_profit": -46630.0
+          },
+          {
+            "exclude_top_n_hits": 10,
+            "available": true,
+            "n_bets": 541,
+            "roi": 0.5028753993610223,
+            "hit_rate": 0.04805914972273567,
+            "total_profit": -77800.0
+          }
+        ],
+        "top3_hit_profit_share_of_d1": 4.884662576687116
+      },
+      "race_clustering": {
+        "available": true,
+        "unique_races": 520,
+        "top10_race_profit_share": 10.50920245398773,
+        "top_races": [
+          {
+            "race_id": "202601251004",
+            "n_bets": 1,
+            "profit": 18090.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202601110802",
+            "n_bets": 1,
+            "profit": 11940.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202510190403",
+            "n_bets": 1,
+            "profit": 9780.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202511300510",
+            "n_bets": 2,
+            "profit": 7500.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202509070611",
+            "n_bets": 1,
+            "profit": 7170.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202604120603",
+            "n_bets": 1,
+            "profit": 7110.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202604190601",
+            "n_bets": 1,
+            "profit": 6510.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202511160504",
+            "n_bets": 1,
+            "profit": 6480.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202508240109",
+            "n_bets": 1,
+            "profit": 5910.0,
+            "hits": 1
+          },
+          {
+            "race_id": "202603150906",
+            "n_bets": 1,
+            "profit": 5160.0,
+            "hits": 1
+          }
+        ]
+      },
+      "race_conditions": {
+        "available": true,
+        "d1_by_field_size": [
+          {
+            "field_size_bucket": "small_le12",
+            "available": true,
+            "n_bets": 98,
+            "roi": 1.468150684931507,
+            "hit_rate": 0.05102040816326531,
+            "total_profit": 13670.0
+          },
+          {
+            "field_size_bucket": "mid_13_14",
+            "available": true,
+            "n_bets": 93,
+            "roi": 1.0361623616236162,
+            "hit_rate": 0.06451612903225806,
+            "total_profit": 980.0
+          },
+          {
+            "field_size_bucket": "mid_15_16",
+            "available": true,
+            "n_bets": 274,
+            "roi": 0.9361892583120205,
+            "hit_rate": 0.06934306569343066,
+            "total_profit": -4990.0
+          },
+          {
+            "field_size_bucket": "large_ge17",
+            "available": true,
+            "n_bets": 86,
+            "roi": 0.9396,
+            "hit_rate": 0.06976744186046512,
+            "total_profit": -1510.0
+          }
+        ],
+        "d1_by_window": [
+          {
+            "window": "eval_2025H2",
+            "available": true,
+            "n_bets": 267,
+            "roi": 0.9369426751592357,
+            "hit_rate": 0.0599250936329588,
+            "total_profit": -4950.0
+          },
+          {
+            "window": "eval_2026H1",
+            "available": true,
+            "n_bets": 284,
+            "roi": 1.1617283950617283,
+            "hit_rate": 0.07042253521126761,
+            "total_profit": 13100.0
+          }
+        ],
+        "note": "surface/distance/class は OOF プールに未同梱のため field_size / window のみ"
+      }
+    }
+  },
+  "cross_score": {
+    "available": true,
+    "full_sample_correlation": 1.0,
+    "d1_overlap_n": 67,
+    "d1_gap_only": {
+      "available": true,
+      "n_bets": 551,
+      "roi": 1.016698172652804,
+      "hit_rate": 0.06352087114337568,
+      "total_profit": 2650.0
+    },
+    "d1_long_only": {
+      "available": true,
+      "n_bets": 67,
+      "roi": 1.804812834224599,
+      "hit_rate": 0.04477611940298507,
+      "total_profit": 15050.0
+    },
+    "d1_overlap": {
+      "available": true,
+      "n_bets": 67,
+      "roi": 0.0,
+      "hit_rate": 0.04477611940298507,
+      "total_profit": 15050.0
+    }
+  },
+  "hypothesis_judgment": {
+    "H1_market_undervalued_in_d1": {
+      "supported": false,
+      "note": "model decile 高 x market decile 低 の D1 ROI を確認"
+    },
+    "H2_longshot_payout_outlier": {
+      "supported": true,
+      "note": "D1 longshot シェア / top hit 除外後 ROI"
+    },
+    "H3_conditional_concentration": {
+      "supported": false,
+      "note": "odds 帯 / 人気帯 / field_size 別偏り"
+    },
+    "H4_gap_vs_longshot_divergence": {
+      "supported": false,
+      "note": "gap-longshot 相関が低い = 逆方向 signal の可能性"
+    },
+    "H5_ratio_vs_gap_redesign": {
+      "supported": true,
+      "note": "D1 ROI: gap/longshot > ratio なら ratio 単独設計は非優先"
+    }
+  },
+  "next_step_recommendation": {
+    "by_score": {
+      "win_ev_gap": "reject_outlier_driven",
+      "win_longshot_distortion_score": "reject_outlier_driven",
+      "win_ev_ratio": "hold_monitor",
+      "win_logit_gap": "hold_pending_structure",
+      "win_rank_gap": "hold_monitor",
+      "win_favorite_overbet_penalty_score": "reject_outlier_driven"
+    },
+    "primary_summary": {
+      "win_ev_gap": "reject_outlier_driven",
+      "win_longshot_distortion_score": "reject_outlier_driven",
+      "win_ev_ratio": "hold_monitor"
+    },
+    "note": "reject_outlier_driven / redesign_candidate / hold_monitor / hold_pending_structure"
+  },
+  "prohibition": [
+    "D6_t6 gate 設計",
+    "EV 帯閾値チューニング",
+    "券種構成確定",
+    "実購入ロジック変更",
+    "adoption 更新",
+    "freeze / shadow run / 本番投入"
+  ]
+}

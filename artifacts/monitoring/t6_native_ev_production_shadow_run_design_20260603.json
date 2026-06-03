@@ -1,0 +1,1181 @@
+{
+  "generated_at": "2026-06-03T03:53:05.881761+00:00",
+  "approach": "t6_native_ev_production_shadow_run_design",
+  "approach_version": "t6_native_ev_production_shadow_run_design_v2",
+  "phase": "L02_full_bt_shadow_run_design",
+  "plan_ref": "work/plan/v33_phase_l_shadow_run_design.md",
+  "disclaimer_ja": "本診断は adoption / 本番投入ではない。gate・券種構成・stake sizing・実購入ロジックは変更していない。",
+  "disclaimer_en": "This is not adoption. This is not production activation. This does not change gate, bet composition, stake sizing, or purchase logic.",
+  "phase_k_frozen_conclusion": {
+    "K1_wide_core_top3": "candidate_for_shadow_run",
+    "K2_combined_conservative": "candidate_for_shadow_run",
+    "K3_wide_core_top1": "sensitivity_only_monitor_only",
+    "K0_baseline": "monitor_only",
+    "adoption": "not_approved_roi_below_100pct",
+    "verdict_threshold_policy": "unchanged_no_post_hoc_tuning",
+    "next_phase": "Phase_L_production_like_shadow_run_design",
+    "next_phase_is_not": "purchase_logic_change"
+  },
+  "run_metadata": {
+    "run_mode": "full_bt",
+    "max_races_per_window": 0,
+    "n_tickets_in_frame": 37643,
+    "n_races_in_frame": 3183
+  },
+  "scenarios": {
+    "L0_baseline_shadow": {
+      "available": true,
+      "scenario_id": "L0_baseline_shadow",
+      "scenario_role": "baseline",
+      "bet_types": [
+        "exacta",
+        "quinella",
+        "wide",
+        "win"
+      ],
+      "ticket_roi": 0.8102540600667408,
+      "baseline_roi": null,
+      "roi_delta_vs_baseline": null,
+      "hit_rate": 0.1267433520176394,
+      "n_tickets": 37643,
+      "n_races": 3183,
+      "tickets_per_race": 11.82626453031731,
+      "race_mean_profit_rate": -0.17637236116205324,
+      "race_mean_recovery_rate": 0.8236276388379467,
+      "payout_sensitivity": {
+        "available": true,
+        "baseline_ticket_roi": 0.8102540600667408,
+        "exclude_top_1_roi": 0.8075018687929377,
+        "exclude_top_3_roi": 0.8022052934161579,
+        "max_payout_profit_share": -0.014477528643183087,
+        "top3_hit_profit_share": -0.04233516393327299,
+        "outlier_sensitive": false
+      },
+      "stake_utilization": {
+        "available": true,
+        "unit_per_ticket": 1,
+        "race_budget_units": 12,
+        "mean_stake_utilization": 0.8224683212901875,
+        "median_stake_utilization": 0.9166666666666666,
+        "races_over_budget": 1256
+      },
+      "drawdown": {
+        "available": true,
+        "n_races_ordered": 3183,
+        "cumulative_profit_units": -7182.5,
+        "max_drawdown": -0.19071540525462902,
+        "max_drawdown_units": -7179.1,
+        "max_losing_streak_races": 26,
+        "worst_rolling_roi": 0.46886035313001606
+      },
+      "rolling_roi": {
+        "available": true,
+        "by_window_size": {
+          "rolling_50_races": {
+            "available": true,
+            "window": 50,
+            "worst_rolling_roi": 0.46886035313001606,
+            "latest_rolling_roi": 0.6742372881355931
+          },
+          "rolling_100_races": {
+            "available": true,
+            "window": 100,
+            "worst_rolling_roi": 0.5476938174681059,
+            "latest_rolling_roi": 0.8342412451361868
+          },
+          "rolling_250_races": {
+            "available": true,
+            "window": 250,
+            "worst_rolling_roi": 0.6844141884629166,
+            "latest_rolling_roi": 0.8410083493898524
+          }
+        },
+        "worst_rolling_roi": 0.46886035313001606
+      },
+      "skipped_opportunity": {
+        "available": true,
+        "selected_roi": 0.8102540600667408,
+        "skipped_roi": null,
+        "selected_minus_skipped": null,
+        "n_selected": 37643,
+        "n_skipped": 0,
+        "note": "diagnostic only; high skipped_roi does not auto-reject scenario"
+      },
+      "bet_type_contribution": {
+        "available": true,
+        "by_bet_type": [
+          {
+            "bet_type": "exacta",
+            "profit_share": 0.22415078765822338,
+            "available": true,
+            "prototype_id": "bet_type_slice",
+            "variant_id": "exacta",
+            "bet_types": [
+              "exacta"
+            ],
+            "ticket_roi": 0.7263227210261108,
+            "hit_rate": 0.060765064319566686,
+            "n_tickets": 5908,
+            "n_races": 2741,
+            "tickets_per_race": 2.155417730755199,
+            "race_mean_profit_rate": -0.26119693088135265,
+            "race_mean_recovery_rate": 0.7388030691186472,
+            "payout_sensitivity": {
+              "available": true,
+              "baseline_ticket_roi": 0.7263227210261108,
+              "exclude_top_1_roi": 0.7095584445335319,
+              "exclude_top_3_roi": 0.6803093669435691,
+              "max_payout_profit_share": -0.061073334030756356,
+              "top3_hit_profit_share": -0.1675279840987551,
+              "outlier_sensitive": false
+            },
+            "score_selection": {
+              "available": false,
+              "note": "no_score_selection"
+            },
+            "verdict": "monitor_only"
+          },
+          {
+            "bet_type": "quinella",
+            "profit_share": 0.016855276301781668,
+            "available": true,
+            "prototype_id": "bet_type_slice",
+            "variant_id": "quinella",
+            "bet_types": [
+              "quinella"
+            ],
+            "ticket_roi": 0.9130624092888244,
+            "hit_rate": 0.20682148040638607,
+            "n_tickets": 1378,
+            "n_races": 1255,
+            "tickets_per_race": 1.0980079681274901,
+            "race_mean_profit_rate": -0.0897742363877822,
+            "race_mean_recovery_rate": 0.9102257636122177,
+            "payout_sensitivity": {
+              "available": true,
+              "baseline_ticket_roi": 0.9130624092888244,
+              "exclude_top_1_roi": 0.8942628903413217,
+              "exclude_top_3_roi": 0.8697454545454546,
+              "max_payout_profit_share": -0.21535893155258765,
+              "top3_hit_profit_share": -0.494991652754591,
+              "outlier_sensitive": false
+            },
+            "score_selection": {
+              "available": false,
+              "note": "no_score_selection"
+            },
+            "verdict": "monitor_only"
+          },
+          {
+            "bet_type": "wide",
+            "profit_share": 0.6533272052788812,
+            "available": true,
+            "prototype_id": "bet_type_slice",
+            "variant_id": "wide",
+            "bet_types": [
+              "wide"
+            ],
+            "ticket_roi": 0.812567945751036,
+            "hit_rate": 0.13353462157809984,
+            "n_tickets": 24840,
+            "n_races": 3149,
+            "tickets_per_race": 7.8882184820577965,
+            "race_mean_profit_rate": -0.16071514013383495,
+            "race_mean_recovery_rate": 0.8392848598661651,
+            "payout_sensitivity": {
+              "available": true,
+              "baseline_ticket_roi": 0.812567945751036,
+              "exclude_top_1_roi": 0.8084067760121635,
+              "exclude_top_3_roi": 0.8009432819753751,
+              "max_payout_profit_share": -0.022159690467815688,
+              "top3_hit_profit_share": -0.061892080082120784,
+              "outlier_sensitive": false
+            },
+            "score_selection": {
+              "available": false,
+              "note": "no_score_selection"
+            },
+            "verdict": "monitor_only"
+          },
+          {
+            "bet_type": "win",
+            "profit_share": 0.10566673076111374,
+            "available": true,
+            "prototype_id": "bet_type_slice",
+            "variant_id": "win",
+            "bet_types": [
+              "win"
+            ],
+            "ticket_roi": 0.8630584088008266,
+            "hit_rate": 0.1468189233278956,
+            "n_tickets": 5517,
+            "n_races": 2979,
+            "tickets_per_race": 1.851963746223565,
+            "race_mean_profit_rate": -0.15445435508879618,
+            "race_mean_recovery_rate": 0.8455456449112037,
+            "payout_sensitivity": {
+              "available": true,
+              "baseline_ticket_roi": 0.8630584088008266,
+              "exclude_top_1_roi": 0.8520364741641338,
+              "exclude_top_3_roi": 0.8358002918997811,
+              "max_payout_profit_share": -0.08028937907771515,
+              "top3_hit_profit_share": -0.19839332475256313,
+              "outlier_sensitive": false
+            },
+            "score_selection": {
+              "available": false,
+              "note": "no_score_selection"
+            },
+            "verdict": "monitor_only"
+          }
+        ],
+        "wide_profit_dominates": false
+      },
+      "by_window": {
+        "available": true,
+        "by_window": [
+          {
+            "window": "eval_2025H2",
+            "available": true,
+            "prototype_id": "L0_baseline_shadow",
+            "variant_id": "eval_2025H2",
+            "bet_types": [
+              "exacta",
+              "quinella",
+              "wide",
+              "win"
+            ],
+            "ticket_roi": 0.8111683616582762,
+            "hit_rate": 0.12627435146865854,
+            "n_tickets": 19814,
+            "n_races": 1727,
+            "tickets_per_race": 11.473074696004632,
+            "race_mean_profit_rate": -0.17098991421649093,
+            "race_mean_recovery_rate": 0.8290100857835091,
+            "payout_sensitivity": {
+              "available": true,
+              "baseline_ticket_roi": 0.8111683616582762,
+              "exclude_top_1_roi": 0.8059434711358145,
+              "exclude_top_3_roi": 0.7967998648306158,
+              "max_payout_profit_share": -0.027617488392066347,
+              "top3_hit_profit_share": -0.0759279637134652,
+              "outlier_sensitive": false
+            },
+            "score_selection": {
+              "available": false,
+              "note": "no_score_selection"
+            },
+            "verdict": "monitor_only"
+          },
+          {
+            "window": "eval_2026H1",
+            "available": true,
+            "prototype_id": "L0_baseline_shadow",
+            "variant_id": "eval_2026H1",
+            "bet_types": [
+              "exacta",
+              "quinella",
+              "wide",
+              "win"
+            ],
+            "ticket_roi": 0.8092363814144149,
+            "hit_rate": 0.12726456896068203,
+            "n_tickets": 17829,
+            "n_races": 1456,
+            "tickets_per_race": 12.245192307692308,
+            "race_mean_profit_rate": -0.18275662343882937,
+            "race_mean_recovery_rate": 0.8172433765611706,
+            "payout_sensitivity": {
+              "available": true,
+              "baseline_ticket_roi": 0.8092363814144149,
+              "exclude_top_1_roi": 0.8035446989356501,
+              "exclude_top_3_roi": 0.7941397728127586,
+              "max_payout_profit_share": -0.029778215869886642,
+              "top3_hit_profit_share": -0.07895515032035486,
+              "outlier_sensitive": false
+            },
+            "score_selection": {
+              "available": false,
+              "note": "no_score_selection"
+            },
+            "verdict": "monitor_only"
+          }
+        ],
+        "roi_spread_across_windows": 0.0019319802438613198
+      },
+      "diagnostic_note": "not_adoption_not_production_activation"
+    },
+    "L1_wide_core_top3_shadow": {
+      "available": true,
+      "scenario_id": "L1_wide_core_top3_shadow",
+      "scenario_role": "primary",
+      "bet_types": [
+        "wide"
+      ],
+      "ticket_roi": 0.8190337974123088,
+      "baseline_roi": 0.8102540600667408,
+      "roi_delta_vs_baseline": 0.008779737345567917,
+      "hit_rate": 0.12052453219390011,
+      "n_tickets": 6787,
+      "n_races": 2468,
+      "tickets_per_race": 2.75,
+      "race_mean_profit_rate": -0.17365613182063752,
+      "race_mean_recovery_rate": 0.8263438681793626,
+      "payout_sensitivity": {
+        "available": true,
+        "baseline_ticket_roi": 0.8190337974123088,
+        "exclude_top_1_roi": 0.8135308010234206,
+        "exclude_top_3_roi": 0.8056649276503592,
+        "max_payout_profit_share": -0.030256898192197908,
+        "top3_hit_profit_share": -0.07339948348511621,
+        "outlier_sensitive": false
+      },
+      "stake_utilization": {
+        "available": true,
+        "unit_per_ticket": 1,
+        "race_budget_units": 3,
+        "mean_stake_utilization": 0.9166666666666667,
+        "median_stake_utilization": 1.0,
+        "races_over_budget": 0
+      },
+      "drawdown": {
+        "available": true,
+        "n_races_ordered": 2468,
+        "cumulative_profit_units": -1207.3,
+        "max_drawdown": -0.17751583910416976,
+        "max_drawdown_units": -1204.8000000000002,
+        "max_losing_streak_races": 27,
+        "worst_rolling_roi": 0.17925925925925928
+      },
+      "rolling_roi": {
+        "available": true,
+        "by_window_size": {
+          "rolling_50_races": {
+            "available": true,
+            "window": 50,
+            "worst_rolling_roi": 0.17925925925925928,
+            "latest_rolling_roi": 0.5993006993006993
+          },
+          "rolling_100_races": {
+            "available": true,
+            "window": 100,
+            "worst_rolling_roi": 0.40625,
+            "latest_rolling_roi": 0.9306620209059234
+          },
+          "rolling_250_races": {
+            "available": true,
+            "window": 250,
+            "worst_rolling_roi": 0.6258297258297258,
+            "latest_rolling_roi": 0.8696202531645569
+          }
+        },
+        "worst_rolling_roi": 0.17925925925925928
+      },
+      "skipped_opportunity": {
+        "available": true,
+        "selected_roi": 0.8190337974123088,
+        "skipped_roi": 0.8094983428743597,
+        "selected_minus_skipped": 0.009535454537949017,
+        "n_selected": 6787,
+        "n_skipped": 4436,
+        "note": "diagnostic only; high skipped_roi does not auto-reject scenario"
+      },
+      "bet_type_contribution": {
+        "available": true,
+        "by_bet_type": [
+          {
+            "bet_type": "wide",
+            "profit_share": 1.0,
+            "available": true,
+            "prototype_id": "bet_type_slice",
+            "variant_id": "wide",
+            "bet_types": [
+              "wide"
+            ],
+            "ticket_roi": 0.8190337974123088,
+            "hit_rate": 0.12052453219390011,
+            "n_tickets": 6787,
+            "n_races": 2468,
+            "tickets_per_race": 2.75,
+            "race_mean_profit_rate": -0.17365613182063752,
+            "race_mean_recovery_rate": 0.8263438681793626,
+            "payout_sensitivity": {
+              "available": true,
+              "baseline_ticket_roi": 0.8190337974123088,
+              "exclude_top_1_roi": 0.8135308010234206,
+              "exclude_top_3_roi": 0.8056649276503592,
+              "max_payout_profit_share": -0.030256898192197908,
+              "top3_hit_profit_share": -0.07339948348511621,
+              "outlier_sensitive": false
+            },
+            "score_selection": {
+              "available": false,
+              "note": "no_score_selection"
+            },
+            "verdict": "monitor_only"
+          }
+        ],
+        "wide_profit_dominates": true
+      },
+      "by_window": {
+        "available": true,
+        "by_window": [
+          {
+            "window": "eval_2025H2",
+            "available": true,
+            "prototype_id": "L1_wide_core_top3_shadow",
+            "variant_id": "eval_2025H2",
+            "bet_types": [
+              "wide"
+            ],
+            "ticket_roi": 0.8036925175370226,
+            "hit_rate": 0.11762988908347928,
+            "n_tickets": 3426,
+            "n_races": 1276,
+            "tickets_per_race": 2.6849529780564265,
+            "race_mean_profit_rate": -0.17424429019256607,
+            "race_mean_recovery_rate": 0.8257557098074341,
+            "payout_sensitivity": {
+              "available": true,
+              "baseline_ticket_roi": 0.8036925175370226,
+              "exclude_top_1_roi": 0.7961212357470032,
+              "exclude_top_3_roi": 0.7816382252559727,
+              "max_payout_profit_share": -0.03826492629907191,
+              "top3_hit_profit_share": -0.11137029132959451,
+              "outlier_sensitive": false
+            },
+            "score_selection": {
+              "available": false,
+              "note": "no_score_selection"
+            },
+            "verdict": "monitor_only"
+          },
+          {
+            "window": "eval_2026H1",
+            "available": true,
+            "prototype_id": "L1_wide_core_top3_shadow",
+            "variant_id": "eval_2026H1",
+            "bet_types": [
+              "wide"
+            ],
+            "ticket_roi": 0.8346815065089933,
+            "hit_rate": 0.12347515620351086,
+            "n_tickets": 3361,
+            "n_races": 1192,
+            "tickets_per_race": 2.8196308724832213,
+            "race_mean_profit_rate": -0.17302652604666027,
+            "race_mean_recovery_rate": 0.8269734739533396,
+            "payout_sensitivity": {
+              "available": true,
+              "baseline_ticket_roi": 0.8346815065089933,
+              "exclude_top_1_roi": 0.8235685884691849,
+              "exclude_top_3_roi": 0.8089019295802665,
+              "max_payout_profit_share": -0.06690310170714114,
+              "top3_hit_profit_share": -0.15490502524645347,
+              "outlier_sensitive": false
+            },
+            "score_selection": {
+              "available": false,
+              "note": "no_score_selection"
+            },
+            "verdict": "monitor_only"
+          }
+        ],
+        "roi_spread_across_windows": 0.030988988971970666
+      },
+      "diagnostic_note": "not_adoption_not_production_activation"
+    },
+    "L2_combined_conservative_shadow": {
+      "available": true,
+      "scenario_id": "L2_combined_conservative_shadow",
+      "scenario_role": "primary",
+      "bet_types": [
+        "exacta",
+        "quinella",
+        "wide"
+      ],
+      "ticket_roi": 0.8201693320790217,
+      "baseline_roi": 0.8102540600667408,
+      "roi_delta_vs_baseline": 0.009915272012280818,
+      "hit_rate": 0.12448405253283303,
+      "n_tickets": 10660,
+      "n_races": 3175,
+      "tickets_per_race": 3.35748031496063,
+      "race_mean_profit_rate": -0.1772371895820715,
+      "race_mean_recovery_rate": 0.8227628104179286,
+      "payout_sensitivity": {
+        "available": true,
+        "baseline_ticket_roi": 0.8201693320790217,
+        "exclude_top_1_roi": 0.816539655659046,
+        "exclude_top_3_roi": 0.8095511433141996,
+        "max_payout_profit_share": -0.020087884494664157,
+        "top3_hit_profit_share": -0.058746599707051685,
+        "outlier_sensitive": false
+      },
+      "stake_utilization": {
+        "available": true,
+        "unit_per_ticket": 1,
+        "race_budget_units": 5,
+        "mean_stake_utilization": 0.6704251968503937,
+        "median_stake_utilization": 0.8,
+        "races_over_budget": 16
+      },
+      "drawdown": {
+        "available": true,
+        "n_races_ordered": 3175,
+        "cumulative_profit_units": -1903.1999999999998,
+        "max_drawdown": -0.17833958724202625,
+        "max_drawdown_units": -1901.1,
+        "max_losing_streak_races": 20,
+        "worst_rolling_roi": 0.21012658227848094
+      },
+      "rolling_roi": {
+        "available": true,
+        "by_window_size": {
+          "rolling_50_races": {
+            "available": true,
+            "window": 50,
+            "worst_rolling_roi": 0.21012658227848094,
+            "latest_rolling_roi": 0.5898936170212765
+          },
+          "rolling_100_races": {
+            "available": true,
+            "window": 100,
+            "worst_rolling_roi": 0.3768488745980707,
+            "latest_rolling_roi": 0.8509803921568628
+          },
+          "rolling_250_races": {
+            "available": true,
+            "window": 250,
+            "worst_rolling_roi": 0.5741778319123021,
+            "latest_rolling_roi": 0.8952218430034129
+          }
+        },
+        "worst_rolling_roi": 0.21012658227848094
+      },
+      "skipped_opportunity": {
+        "available": true,
+        "selected_roi": 0.8201693320790217,
+        "skipped_roi": 0.773669544561692,
+        "selected_minus_skipped": 0.04649978751732964,
+        "n_selected": 10660,
+        "n_skipped": 7371,
+        "note": "diagnostic only; high skipped_roi does not auto-reject scenario"
+      },
+      "bet_type_contribution": {
+        "available": true,
+        "by_bet_type": [
+          {
+            "bet_type": "exacta",
+            "profit_share": 0.30771779312268954,
+            "available": true,
+            "prototype_id": "bet_type_slice",
+            "variant_id": "exacta",
+            "bet_types": [
+              "exacta"
+            ],
+            "ticket_roi": 0.7773811025608679,
+            "hit_rate": 0.08906426155580609,
+            "n_tickets": 2661,
+            "n_races": 2661,
+            "tickets_per_race": 1.0,
+            "race_mean_profit_rate": -0.22499060503570087,
+            "race_mean_recovery_rate": 0.7750093949642992,
+            "payout_sensitivity": {
+              "available": true,
+              "baseline_ticket_roi": 0.7773811025608679,
+              "exclude_top_1_roi": 0.7627587077233721,
+              "exclude_top_3_roi": 0.7364738570346047,
+              "max_payout_profit_share": -0.06528021760072533,
+              "top3_hit_profit_share": -0.1824106080353601,
+              "outlier_sensitive": false
+            },
+            "score_selection": {
+              "available": false,
+              "note": "no_score_selection"
+            },
+            "verdict": "monitor_only"
+          },
+          {
+            "bet_type": "quinella",
+            "profit_share": 0.05084745762711865,
+            "available": true,
+            "prototype_id": "bet_type_slice",
+            "variant_id": "quinella",
+            "bet_types": [
+              "quinella"
+            ],
+            "ticket_roi": 0.9198019801980198,
+            "hit_rate": 0.22442244224422442,
+            "n_tickets": 1212,
+            "n_races": 1122,
+            "tickets_per_race": 1.0802139037433156,
+            "race_mean_profit_rate": -0.0834967320261438,
+            "race_mean_recovery_rate": 0.9165032679738562,
+            "payout_sensitivity": {
+              "available": true,
+              "baseline_ticket_roi": 0.9198019801980198,
+              "exclude_top_1_roi": 0.9062758051197357,
+              "exclude_top_3_roi": 0.890818858560794,
+              "max_payout_profit_share": -0.16769547325102882,
+              "top3_hit_profit_share": -0.35802469135802467,
+              "outlier_sensitive": false
+            },
+            "score_selection": {
+              "available": false,
+              "note": "no_score_selection"
+            },
+            "verdict": "monitor_only"
+          },
+          {
+            "bet_type": "wide",
+            "profit_share": 0.6414347492501918,
+            "available": true,
+            "prototype_id": "bet_type_slice",
+            "variant_id": "wide",
+            "bet_types": [
+              "wide"
+            ],
+            "ticket_roi": 0.8190337974123088,
+            "hit_rate": 0.12052453219390011,
+            "n_tickets": 6787,
+            "n_races": 2468,
+            "tickets_per_race": 2.75,
+            "race_mean_profit_rate": -0.17365613182063752,
+            "race_mean_recovery_rate": 0.8263438681793626,
+            "payout_sensitivity": {
+              "available": true,
+              "baseline_ticket_roi": 0.8190337974123088,
+              "exclude_top_1_roi": 0.8135308010234206,
+              "exclude_top_3_roi": 0.8056649276503592,
+              "max_payout_profit_share": -0.030256898192197908,
+              "top3_hit_profit_share": -0.07339948348511621,
+              "outlier_sensitive": false
+            },
+            "score_selection": {
+              "available": false,
+              "note": "no_score_selection"
+            },
+            "verdict": "monitor_only"
+          }
+        ],
+        "wide_profit_dominates": false
+      },
+      "by_window": {
+        "available": true,
+        "by_window": [
+          {
+            "window": "eval_2025H2",
+            "available": true,
+            "prototype_id": "L2_combined_conservative_shadow",
+            "variant_id": "eval_2025H2",
+            "bet_types": [
+              "exacta",
+              "quinella",
+              "wide"
+            ],
+            "ticket_roi": 0.8105924281374153,
+            "hit_rate": 0.12263820853743877,
+            "n_tickets": 5716,
+            "n_races": 1723,
+            "tickets_per_race": 3.317469529889727,
+            "race_mean_profit_rate": -0.18742391773442266,
+            "race_mean_recovery_rate": 0.8125760822655773,
+            "payout_sensitivity": {
+              "available": true,
+              "baseline_ticket_roi": 0.8105924281374153,
+              "exclude_top_1_roi": 0.804107988079238,
+              "exclude_top_3_roi": 0.7931490033319694,
+              "max_payout_profit_share": -0.03405410407477097,
+              "top3_hit_profit_share": -0.09152040470094698,
+              "outlier_sensitive": false
+            },
+            "score_selection": {
+              "available": false,
+              "note": "no_score_selection"
+            },
+            "verdict": "monitor_only"
+          },
+          {
+            "window": "eval_2026H1",
+            "available": true,
+            "prototype_id": "L2_combined_conservative_shadow",
+            "variant_id": "eval_2026H1",
+            "bet_types": [
+              "exacta",
+              "quinella",
+              "wide"
+            ],
+            "ticket_roi": 0.8312643833762015,
+            "hit_rate": 0.1266181229773463,
+            "n_tickets": 4944,
+            "n_races": 1452,
+            "tickets_per_race": 3.4049586776859506,
+            "race_mean_profit_rate": -0.16514921946740127,
+            "race_mean_recovery_rate": 0.8348507805325988,
+            "payout_sensitivity": {
+              "available": true,
+              "baseline_ticket_roi": 0.8312643833762015,
+              "exclude_top_1_roi": 0.8234310473224562,
+              "exclude_top_3_roi": 0.8099288858787673,
+              "max_payout_profit_share": -0.04621123992137671,
+              "top3_hit_profit_share": -0.1257571503068715,
+              "outlier_sensitive": false
+            },
+            "score_selection": {
+              "available": false,
+              "note": "no_score_selection"
+            },
+            "verdict": "monitor_only"
+          }
+        ],
+        "roi_spread_across_windows": 0.020671955238786177
+      },
+      "diagnostic_note": "not_adoption_not_production_activation"
+    },
+    "L3_wide_core_top1_sensitivity": {
+      "available": true,
+      "scenario_id": "L3_wide_core_top1_sensitivity",
+      "scenario_role": "sensitivity",
+      "bet_types": [
+        "wide"
+      ],
+      "ticket_roi": 0.8760475804271425,
+      "baseline_roi": 0.8102540600667408,
+      "roi_delta_vs_baseline": 0.06579352036040165,
+      "hit_rate": 0.13047001620745544,
+      "n_tickets": 2468,
+      "n_races": 2468,
+      "tickets_per_race": 1.0,
+      "race_mean_profit_rate": -0.12333873581847649,
+      "race_mean_recovery_rate": 0.8766612641815235,
+      "payout_sensitivity": {
+        "available": true,
+        "baseline_ticket_roi": 0.8760475804271425,
+        "exclude_top_1_roi": 0.8655713319810683,
+        "exclude_top_3_roi": 0.8462173501150358,
+        "max_payout_profit_share": -0.08407851690294438,
+        "top3_hit_profit_share": -0.23914940021810252,
+        "outlier_sensitive": false
+      },
+      "stake_utilization": {
+        "available": true,
+        "unit_per_ticket": 1,
+        "race_budget_units": 1,
+        "mean_stake_utilization": 1.0,
+        "median_stake_utilization": 1.0,
+        "races_over_budget": 0
+      },
+      "drawdown": {
+        "available": true,
+        "n_races_ordered": 2468,
+        "cumulative_profit_units": -304.39999999999986,
+        "max_drawdown": -0.1318881685575364,
+        "max_drawdown_units": -325.49999999999983,
+        "max_losing_streak_races": 38,
+        "worst_rolling_roi": 0.13599999999999995
+      },
+      "rolling_roi": {
+        "available": true,
+        "by_window_size": {
+          "rolling_50_races": {
+            "available": true,
+            "window": 50,
+            "worst_rolling_roi": 0.13599999999999995,
+            "latest_rolling_roi": 0.898
+          },
+          "rolling_100_races": {
+            "available": true,
+            "window": 100,
+            "worst_rolling_roi": 0.27599999999999997,
+            "latest_rolling_roi": 1.028
+          },
+          "rolling_250_races": {
+            "available": true,
+            "window": 250,
+            "worst_rolling_roi": 0.49839999999999995,
+            "latest_rolling_roi": 0.7516
+          }
+        },
+        "worst_rolling_roi": 0.13599999999999995
+      },
+      "skipped_opportunity": {
+        "available": true,
+        "selected_roi": 0.8760475804271425,
+        "skipped_roi": 0.7981072314443809,
+        "selected_minus_skipped": 0.07794034898276159,
+        "n_selected": 2468,
+        "n_skipped": 8755,
+        "note": "diagnostic only; high skipped_roi does not auto-reject scenario"
+      },
+      "bet_type_contribution": {
+        "available": true,
+        "by_bet_type": [
+          {
+            "bet_type": "wide",
+            "profit_share": 1.0,
+            "available": true,
+            "prototype_id": "bet_type_slice",
+            "variant_id": "wide",
+            "bet_types": [
+              "wide"
+            ],
+            "ticket_roi": 0.8760475804271425,
+            "hit_rate": 0.13047001620745544,
+            "n_tickets": 2468,
+            "n_races": 2468,
+            "tickets_per_race": 1.0,
+            "race_mean_profit_rate": -0.12333873581847649,
+            "race_mean_recovery_rate": 0.8766612641815235,
+            "payout_sensitivity": {
+              "available": true,
+              "baseline_ticket_roi": 0.8760475804271425,
+              "exclude_top_1_roi": 0.8655713319810683,
+              "exclude_top_3_roi": 0.8462173501150358,
+              "max_payout_profit_share": -0.08407851690294438,
+              "top3_hit_profit_share": -0.23914940021810252,
+              "outlier_sensitive": false
+            },
+            "score_selection": {
+              "available": false,
+              "note": "no_score_selection"
+            },
+            "verdict": "monitor_only"
+          }
+        ],
+        "wide_profit_dominates": true
+      },
+      "by_window": {
+        "available": true,
+        "by_window": [
+          {
+            "window": "eval_2025H2",
+            "available": true,
+            "prototype_id": "L3_wide_core_top1_sensitivity",
+            "variant_id": "eval_2025H2",
+            "bet_types": [
+              "wide"
+            ],
+            "ticket_roi": 0.8647935180345008,
+            "hit_rate": 0.13557993730407525,
+            "n_tickets": 1276,
+            "n_races": 1276,
+            "tickets_per_race": 1.0,
+            "race_mean_profit_rate": -0.13565830721003136,
+            "race_mean_recovery_rate": 0.8643416927899685,
+            "payout_sensitivity": {
+              "available": true,
+              "baseline_ticket_roi": 0.8647935180345008,
+              "exclude_top_1_roi": 0.8445200104629872,
+              "exclude_top_3_roi": 0.8070212208540739,
+              "max_payout_profit_share": -0.14904310844770927,
+              "top3_hit_profit_share": -0.4239319543785038,
+              "outlier_sensitive": false
+            },
+            "score_selection": {
+              "available": false,
+              "note": "no_score_selection"
+            },
+            "verdict": "monitor_only"
+          },
+          {
+            "window": "eval_2026H1",
+            "available": true,
+            "prototype_id": "L3_wide_core_top1_sensitivity",
+            "variant_id": "eval_2026H1",
+            "bet_types": [
+              "wide"
+            ],
+            "ticket_roi": 0.8881019036954088,
+            "hit_rate": 0.125,
+            "n_tickets": 1192,
+            "n_races": 1192,
+            "tickets_per_race": 1.0,
+            "race_mean_profit_rate": -0.1101510067114094,
+            "race_mean_recovery_rate": 0.8898489932885907,
+            "payout_sensitivity": {
+              "available": true,
+              "baseline_ticket_roi": 0.8881019036954088,
+              "exclude_top_1_roi": 0.8702717848136733,
+              "exclude_top_3_roi": 0.8382262138647207,
+              "max_payout_profit_share": -0.15836877658243684,
+              "top3_hit_profit_share": -0.44208156117087816,
+              "outlier_sensitive": false
+            },
+            "score_selection": {
+              "available": false,
+              "note": "no_score_selection"
+            },
+            "verdict": "monitor_only"
+          }
+        ],
+        "roi_spread_across_windows": 0.023308385660907982
+      },
+      "diagnostic_note": "not_adoption_not_production_activation"
+    }
+  },
+  "comparison_table": [
+    {
+      "scenario_id": "L0_baseline_shadow",
+      "scenario_role": "baseline",
+      "ticket_roi": 0.8102540600667408,
+      "baseline_roi": null,
+      "roi_delta_vs_baseline": null,
+      "race_mean_recovery_rate": 0.8236276388379467,
+      "race_mean_profit_rate": -0.17637236116205324,
+      "hit_rate": 0.1267433520176394,
+      "n_tickets": 37643,
+      "n_races": 3183,
+      "tickets_per_race": 11.82626453031731,
+      "mean_stake_utilization": 0.8224683212901875,
+      "max_drawdown": -0.19071540525462902,
+      "max_losing_streak_races": 26,
+      "worst_rolling_roi": 0.46886035313001606,
+      "rolling_50_races_roi": null,
+      "exclude_top_3_roi": 0.8022052934161579,
+      "selected_roi": 0.8102540600667408,
+      "skipped_roi": null,
+      "selected_minus_skipped": null
+    },
+    {
+      "scenario_id": "L1_wide_core_top3_shadow",
+      "scenario_role": "primary",
+      "ticket_roi": 0.8190337974123088,
+      "baseline_roi": 0.8102540600667408,
+      "roi_delta_vs_baseline": 0.008779737345567917,
+      "race_mean_recovery_rate": 0.8263438681793626,
+      "race_mean_profit_rate": -0.17365613182063752,
+      "hit_rate": 0.12052453219390011,
+      "n_tickets": 6787,
+      "n_races": 2468,
+      "tickets_per_race": 2.75,
+      "mean_stake_utilization": 0.9166666666666667,
+      "max_drawdown": -0.17751583910416976,
+      "max_losing_streak_races": 27,
+      "worst_rolling_roi": 0.17925925925925928,
+      "rolling_50_races_roi": null,
+      "exclude_top_3_roi": 0.8056649276503592,
+      "selected_roi": 0.8190337974123088,
+      "skipped_roi": 0.8094983428743597,
+      "selected_minus_skipped": 0.009535454537949017
+    },
+    {
+      "scenario_id": "L2_combined_conservative_shadow",
+      "scenario_role": "primary",
+      "ticket_roi": 0.8201693320790217,
+      "baseline_roi": 0.8102540600667408,
+      "roi_delta_vs_baseline": 0.009915272012280818,
+      "race_mean_recovery_rate": 0.8227628104179286,
+      "race_mean_profit_rate": -0.1772371895820715,
+      "hit_rate": 0.12448405253283303,
+      "n_tickets": 10660,
+      "n_races": 3175,
+      "tickets_per_race": 3.35748031496063,
+      "mean_stake_utilization": 0.6704251968503937,
+      "max_drawdown": -0.17833958724202625,
+      "max_losing_streak_races": 20,
+      "worst_rolling_roi": 0.21012658227848094,
+      "rolling_50_races_roi": null,
+      "exclude_top_3_roi": 0.8095511433141996,
+      "selected_roi": 0.8201693320790217,
+      "skipped_roi": 0.773669544561692,
+      "selected_minus_skipped": 0.04649978751732964
+    },
+    {
+      "scenario_id": "L3_wide_core_top1_sensitivity",
+      "scenario_role": "sensitivity",
+      "ticket_roi": 0.8760475804271425,
+      "baseline_roi": 0.8102540600667408,
+      "roi_delta_vs_baseline": 0.06579352036040165,
+      "race_mean_recovery_rate": 0.8766612641815235,
+      "race_mean_profit_rate": -0.12333873581847649,
+      "hit_rate": 0.13047001620745544,
+      "n_tickets": 2468,
+      "n_races": 2468,
+      "tickets_per_race": 1.0,
+      "mean_stake_utilization": 1.0,
+      "max_drawdown": -0.1318881685575364,
+      "max_losing_streak_races": 38,
+      "worst_rolling_roi": 0.13599999999999995,
+      "rolling_50_races_roi": null,
+      "exclude_top_3_roi": 0.8462173501150358,
+      "selected_roi": 0.8760475804271425,
+      "skipped_roi": 0.7981072314443809,
+      "selected_minus_skipped": 0.07794034898276159
+    }
+  ],
+  "prohibition": [
+    "adoption / production activation",
+    "gate 閾値変更",
+    "score / top-k 再探索",
+    "券種構成の本番変更",
+    "stake sizing 最適化",
+    "実購入ロジック変更"
+  ],
+  "l02_full_bt": {
+    "available": true,
+    "run_mode": "full_bt",
+    "max_races_per_window": 0,
+    "checks": [
+      {
+        "check_id": "full_bt_mode",
+        "passed": true,
+        "detail": {
+          "max_races_per_window": 0,
+          "n_tickets_in_frame": 37643
+        }
+      },
+      {
+        "check_id": "disclaimer_present",
+        "passed": true,
+        "detail": {
+          "en": true
+        }
+      },
+      {
+        "check_id": "no_adoption_verdict",
+        "passed": true,
+        "detail": {
+          "scanned_keys": [
+            "adoption_verdict",
+            "production_activation",
+            "shadow_verdict"
+          ]
+        }
+      },
+      {
+        "check_id": "schema_completeness",
+        "passed": true,
+        "detail": "ok"
+      },
+      {
+        "check_id": "k_slice_reproduction",
+        "passed": true,
+        "detail": [
+          {
+            "k_scenario": "K0_baseline",
+            "l_scenario": "L0_baseline_shadow",
+            "k_n_tickets": 37643,
+            "l_n_tickets": 37643,
+            "k_ticket_roi": 0.8102540600667408,
+            "l_ticket_roi": 0.8102540600667408,
+            "matched": true
+          },
+          {
+            "k_scenario": "K1_wide_core_top3",
+            "l_scenario": "L1_wide_core_top3_shadow",
+            "k_n_tickets": 6787,
+            "l_n_tickets": 6787,
+            "k_ticket_roi": 0.8190337974123088,
+            "l_ticket_roi": 0.8190337974123088,
+            "matched": true
+          },
+          {
+            "k_scenario": "K2_combined_conservative",
+            "l_scenario": "L2_combined_conservative_shadow",
+            "k_n_tickets": 10660,
+            "l_n_tickets": 10660,
+            "k_ticket_roi": 0.8201693320790217,
+            "l_ticket_roi": 0.8201693320790217,
+            "matched": true
+          },
+          {
+            "k_scenario": "K3_wide_core_top1",
+            "l_scenario": "L3_wide_core_top1_sensitivity",
+            "k_n_tickets": 2468,
+            "l_n_tickets": 2468,
+            "k_ticket_roi": 0.8760475804271425,
+            "l_ticket_roi": 0.8760475804271425,
+            "matched": true
+          }
+        ]
+      },
+      {
+        "check_id": "l1_roi_improvement_vs_l0",
+        "passed": true,
+        "detail": {
+          "roi_delta_vs_baseline": 0.008779737345567917
+        }
+      },
+      {
+        "check_id": "l2_roi_improvement_vs_l0",
+        "passed": true,
+        "detail": {
+          "roi_delta_vs_baseline": 0.009915272012280818
+        }
+      },
+      {
+        "check_id": "l1_drawdown_not_worse_than_l0",
+        "passed": true,
+        "detail": {
+          "l0_max_drawdown": -0.19071540525462902,
+          "l1_max_drawdown": -0.17751583910416976
+        }
+      },
+      {
+        "check_id": "l2_drawdown_not_worse_than_l0",
+        "passed": true,
+        "detail": {
+          "l0_max_drawdown": -0.19071540525462902,
+          "l2_max_drawdown": -0.17833958724202625
+        }
+      },
+      {
+        "check_id": "l2_wide_not_dominating",
+        "passed": true,
+        "detail": {
+          "wide_profit_share": 0.6414347492501918,
+          "max_allowed": 0.7
+        }
+      },
+      {
+        "check_id": "l1_skipped_not_inverted",
+        "passed": true,
+        "detail": {
+          "selected_minus_skipped": 0.009535454537949017
+        }
+      },
+      {
+        "check_id": "l2_skipped_not_inverted",
+        "passed": true,
+        "detail": {
+          "selected_minus_skipped": 0.04649978751732964
+        }
+      },
+      {
+        "check_id": "rolling_roi_no_extreme_collapse",
+        "passed": true,
+        "detail": {
+          "L1_wide_core_top3_shadow": {
+            "worst_rolling_roi": 0.17925925925925928,
+            "floor": 0.1,
+            "passed": true
+          },
+          "L2_combined_conservative_shadow": {
+            "worst_rolling_roi": 0.21012658227848094,
+            "floor": 0.1,
+            "passed": true
+          }
+        }
+      },
+      {
+        "check_id": "window_roi_spread_acceptable",
+        "passed": true,
+        "detail": {
+          "L1_wide_core_top3_shadow": {
+            "roi_spread_across_windows": 0.030988988971970666,
+            "max_allowed": 0.15
+          },
+          "L2_combined_conservative_shadow": {
+            "roi_spread_across_windows": 0.020671955238786177,
+            "max_allowed": 0.15
+          }
+        }
+      }
+    ],
+    "passed_count": 14,
+    "total_checks": 14,
+    "l02_complete": true,
+    "note": "diagnostic only; l02_complete does not mean adoption"
+  }
+}

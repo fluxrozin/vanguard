@@ -6,7 +6,7 @@ from typing import cast
 
 import pandas as pd
 
-from vanguard.analysis.object_coercion import as_list
+from vanguard.analysis.object_coercion import as_dict, as_list, fmt_screening_effective
 from vanguard.analysis.t6_native_ev_bet_type_diagnostic import (
     _monotonicity_from_deciles,
     _ticket_score_fields,
@@ -53,6 +53,58 @@ def test_top_percentile_funnel_has_four_stages() -> None:
     funnel = compute_top_percentile_funnel(_sample_tickets_df())
     assert funnel.get("available") is True
     assert len(as_list(funnel.get("overall"))) == 4
+
+
+def test_top_percentile_funnel_screening_effective_matches_roi_order() -> None:
+    """remaining ROI >= excluded ROI のとき screening_effective=True (選別 OK)."""
+    rows = [
+        {
+            "bet_type": "win",
+            "score_edge_ratio_raw": 0.1,
+            "bet_amount": 100,
+            "payout": 50,
+            "profit": -50,
+            "is_hit": 0,
+        },
+        {
+            "bet_type": "win",
+            "score_edge_ratio_raw": 0.2,
+            "bet_amount": 100,
+            "payout": 50,
+            "profit": -50,
+            "is_hit": 0,
+        },
+        {
+            "bet_type": "win",
+            "score_edge_ratio_raw": 0.3,
+            "bet_amount": 100,
+            "payout": 50,
+            "profit": -50,
+            "is_hit": 0,
+        },
+        {
+            "bet_type": "win",
+            "score_edge_ratio_raw": 0.9,
+            "bet_amount": 100,
+            "payout": 300,
+            "profit": 200,
+            "is_hit": 1,
+        },
+        {
+            "bet_type": "win",
+            "score_edge_ratio_raw": 0.95,
+            "bet_amount": 100,
+            "payout": 300,
+            "profit": 200,
+            "is_hit": 1,
+        },
+    ]
+    funnel = compute_top_percentile_funnel(pd.DataFrame(rows))
+    overall = as_list(funnel.get("overall"))
+    top50 = as_dict(overall[3])
+    assert top50.get("screening_effective") is True
+    assert top50.get("excluded_beats_remaining") is False
+    assert fmt_screening_effective(top50.get("screening_effective")) == "OK"
 
 
 def test_wide_structure_label() -> None:

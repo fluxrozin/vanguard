@@ -50,3 +50,19 @@ def as_str(value: object, default: str = "") -> str:
     if value is None:
         return default
     return str(value)
+
+
+def screening_effective_from_inversion(excluded_beats_remaining: object) -> bool | None:
+    """除外群 ROI > 残存群 ROI の inverted フラグから、スクリーニング有効性を返す."""
+    if not isinstance(excluded_beats_remaining, bool):
+        return None
+    return not excluded_beats_remaining
+
+
+def fmt_screening_effective(value: object) -> str:
+    """スクリーニング有効 (remaining >= excluded) を OK/NG で表示する."""
+    if value is None:
+        return "—"
+    if isinstance(value, bool):
+        return "OK" if value else "NG"
+    return str(value)

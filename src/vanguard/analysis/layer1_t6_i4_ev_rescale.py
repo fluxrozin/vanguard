@@ -26,7 +26,13 @@ from vanguard.analysis.layer1_t6_odds_drift import (
     apply_loo_expected_settlement_odds,
     assess_drift_leak_risk,
 )
-from vanguard.analysis.object_coercion import as_dict, as_float, as_list
+from vanguard.analysis.object_coercion import (
+    as_dict,
+    as_float,
+    as_list,
+    fmt_screening_effective,
+    screening_effective_from_inversion,
+)
 from vanguard.analysis.oof_odds_contract import PRE_RACE_ODDS_T6_COLUMN, SETTLEMENT_ODDS_COLUMN
 from vanguard.analysis.performance_dashboard_preset_backtest_milp import (
     DEFAULT_SETTLEMENT_DIR,
@@ -481,12 +487,12 @@ def render_layer1_t6_i4_ev_rescale_markdown(artifact: I4EvRescaleArtifact) -> st
         lines.append(
             f"- 弱EV除外: excluded={_pct_roi(weak.get('excluded_roi'))} "
             f"remaining={_pct_roi(weak.get('remaining_roi'))} "
-            f"逆転={_fmt(weak.get('excluded_beats_remaining'))}"
+            f"選別={fmt_screening_effective(screening_effective_from_inversion(weak.get('excluded_beats_remaining')))}"
         )
         lines.append(
             f"- gate: excluded={_pct_roi(gate.get('excluded_roi'))} "
             f"pass={_pct_roi(gate.get('pass_roi'))} "
-            f"逆転={_fmt(gate.get('excluded_beats_pass'))}"
+            f"選別={fmt_screening_effective(screening_effective_from_inversion(gate.get('excluded_beats_pass')))}"
         )
         lines.append(f"- 購入={_pct_roi(hi.get('purchased_roi'))} 見送り={_pct_roi(skip.get('skipped_roi'))}")
         lines.append("")

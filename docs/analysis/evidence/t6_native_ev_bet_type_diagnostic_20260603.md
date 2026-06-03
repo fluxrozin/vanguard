@@ -50,12 +50,12 @@
 
 ## 5. top10/20/30/50 funnel (edge_ratio_raw)
 
-| stage | remaining ROI | excluded ROI | 逆転 |
+| stage | remaining ROI | excluded ROI | 選別 |
 | ----- | ------------: | -----------: | ---- |
-| top10 |         79.3% |        81.2% | OK   |
-| top20 |         81.2% |        81.0% | NG   |
-| top30 |         83.0% |        80.2% | NG   |
-| top50 |         82.8% |        79.3% | NG   |
+| top10 |         79.3% |        81.2% | NG   |
+| top20 |         81.2% |        81.0% | OK   |
+| top30 |         83.0% |        80.2% | OK   |
+| top50 |         82.8% |        79.3% | OK   |
 
 ## 6. 券種別見送り仮想回収
 

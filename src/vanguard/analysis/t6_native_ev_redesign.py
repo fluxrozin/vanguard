@@ -17,7 +17,13 @@ from vanguard.analysis.layer1_t6_i3b_calibration import (
     apply_i3b_holdout_calibration,
 )
 from vanguard.analysis.layer1_t6_market_features import build_t6_market_features
-from vanguard.analysis.object_coercion import as_dict, as_float, as_list
+from vanguard.analysis.object_coercion import (
+    as_dict,
+    as_float,
+    as_list,
+    fmt_screening_effective,
+    screening_effective_from_inversion,
+)
 from vanguard.analysis.oof_odds_contract import PRE_RACE_ODDS_T6_COLUMN
 from vanguard.analysis.performance_dashboard_perf4 import _assign_odds_band
 from vanguard.analysis.performance_dashboard_preset_backtest import (
@@ -822,11 +828,13 @@ def render_t6_native_ev_redesign_markdown(artifact: EvRedesignArtifact) -> str:
         hi = as_dict(old.get("highlights"))
         weak = as_dict(hi.get("weak_ev_excluded_vs_remaining"))
         gate = as_dict(hi.get("gate_excluded_vs_pass"))
+        weak_screen = fmt_screening_effective(screening_effective_from_inversion(weak.get("excluded_beats_remaining")))
+        gate_screen = fmt_screening_effective(screening_effective_from_inversion(gate.get("excluded_beats_pass")))
         lines.extend(
             [
                 "### old D6 (I4 E0)",
-                f"- 弱EV除外 逆転: {_fmt(weak.get('excluded_beats_remaining'))}",
-                f"- gate 逆転: {_fmt(gate.get('excluded_beats_pass'))}",
+                f"- 弱EV除外 選別: {weak_screen}",
+                f"- gate 選別: {gate_screen}",
                 f"- 購入 ROI: {_pct(hi.get('purchased_roi'))}",
                 "",
             ]
