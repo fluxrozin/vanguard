@@ -6,7 +6,10 @@ import json
 from pathlib import Path
 from typing import cast
 
+import numpy as np
+import pandas as pd
 import pytest
+from pytest_mock import MockerFixture
 
 from vanguard.analysis.layer1_t6_i5_preset_backtest import (
     ADOPTED_CALIBRATION_METHOD,
@@ -37,9 +40,40 @@ def test_default_i5_oof_window_paths() -> None:
         assert paths[key].name == f"oof_predictions_{key}.csv"
 
 
-def test_freeze_i5_adopted_oof_writes_csv(tmp_path: Path) -> None:
-    """I5 OOF 凍結が eval 窓 CSV を生成すること."""
+def test_freeze_i5_adopted_oof_writes_csv(tmp_path: Path, mocker: MockerFixture) -> None:
+    """I5 OOF 凍結が eval 窓 CSV と manifest を生成すること. OOF 実体はモック."""
     root = tmp_path / "i5"
+    i3b_root = tmp_path / "i3b"
+
+    def _fake_write_i3b(
+        _pool: pd.DataFrame,
+        _proba: np.ndarray,
+        *,
+        source: str,
+        method_id: str,
+        output_root: Path = i3b_root,
+    ) -> dict[str, Path]:
+        out: dict[str, Path] = {}
+        for key in EVAL_WINDOWS:
+            path = output_root / source / method_id / f"oof_predictions_{key}.csv"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("race_id,horse_number,window\n1,1,eval\n", encoding="utf-8")
+            out[key] = path
+        return out
+
+    mocker.patch(
+        "vanguard.analysis.layer1_t6_i5_preset_backtest.load_i3_calibration_pool",
+        return_value=pd.DataFrame({"window": list(EVAL_WINDOWS), "pred_proba_raw": [0.5, 0.5]}),
+    )
+    mocker.patch(
+        "vanguard.analysis.layer1_t6_i5_preset_backtest.apply_i3b_holdout_calibration",
+        return_value=np.array([0.5, 0.5]),
+    )
+    mocker.patch(
+        "vanguard.analysis.layer1_t6_i5_preset_backtest.write_i3b_calibrated_oof_windows",
+        side_effect=_fake_write_i3b,
+    )
+
     paths = freeze_i5_adopted_oof(
         output_root=root,
         manifest_path=root / "baseline_t6_native_i5_metrics.json",
@@ -51,6 +85,9 @@ def test_freeze_i5_adopted_oof_writes_csv(tmp_path: Path) -> None:
         assert path.stat().st_size > 0
     manifest = root / "baseline_t6_native_i5_metrics.json"
     assert manifest.is_file()
+    manifest_doc = json.loads(manifest.read_text(encoding="utf-8"))
+    assert manifest_doc["pipeline"]["oof_source"] == ADOPTED_OOF_SOURCE
+    assert manifest_doc["pipeline"]["calibration_method"] == ADOPTED_CALIBRATION_METHOD
 
 
 def test_build_i5_preset_comparison(tmp_path: Path) -> None:
