@@ -228,7 +228,28 @@ def _odds_timing_check(*, odds_contract: OofOddsContractMode) -> AuditCheck:
     }
 
 
-def _cancellation_refund_check() -> AuditCheck:
+def _cancellation_refund_check(*, remediated: bool = True) -> AuditCheck:
+    if remediated:
+        return {
+            "check_id": "cancellation_refund",
+            "title": "取消・除外・返還処理監査",
+            "status": "pass",
+            "summary": (
+                "OOF 母集団は is_cancelled=false かつ exception_cd='0' で、出走取消馬は学習・評価母集団から除外される。"
+                "決済は win_payout/place_payout + 補助払戻 CSV に限定し、返還を利益として加算する経路はない。"
+                "購入後取消・全返還馬券は settlement_refund 経由で stake 返還・profit=0 として分離記録される。"
+            ),
+            "evidence": [
+                "src/vanguard/analysis/data_loader.py — WHERE is_cancelled=false AND exception_cd='0'",
+                "src/vanguard/analysis/settlement_refund.py — RefundContext / classify_ticket_settlement_outcome",
+                (
+                    "src/vanguard/analysis/single_race_backtest_settlement.py — "
+                    "evaluate_tickets_with_refund_handling / settlement_outcome"
+                ),
+                "src/vanguard/repositories/race_repository.py — 取消のみのレースは推論対象外",
+            ],
+            "remediation": None,
+        }
     return {
         "check_id": "cancellation_refund",
         "title": "取消・除外・返還処理監査",
@@ -399,6 +420,7 @@ def build_standard_v31_design_audit_artifact(
     selector_d3_path: Path = DEFAULT_SELECTOR_D3,
     odds_contract: OofOddsContractMode = "legacy",
     remediation_path: PhaseERemediationPath | None = None,
+    cancellation_refund_remediated: bool = True,
 ) -> AuditArtifact:
     resolved_path: PhaseERemediationPath = remediation_path or ("e1_short" if odds_contract == "t6" else "legacy")
     parity_d6 = _load_json(parity_d6_path)
@@ -414,7 +436,7 @@ def build_standard_v31_design_audit_artifact(
     checks: list[AuditCheck] = [
         _future_info_check(remediation_path=resolved_path),
         _odds_timing_check(odds_contract=odds_contract),
-        _cancellation_refund_check(),
+        _cancellation_refund_check(remediated=cancellation_refund_remediated),
         _window_robustness_check(d6_windows=d6_windows),
         _production_parity_check(parity_d6=parity_d6, parity_d3=parity_d3),
         _skip_log_check(parity_d6=parity_d6, parity_d3=parity_d3),

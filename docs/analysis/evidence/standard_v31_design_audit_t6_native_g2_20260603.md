@@ -1,18 +1,18 @@
 # v3.1 設計監査 (指南書 §10.1)
 
 Status: **正本**
-Generated: 2026-06-02
+Generated: 2026-06-03
 関連: [`standard_v3_adoption_assessment_20260602.md`](./standard_v3_adoption_assessment_20260602.md) · [`v31_production_mapping_task.md`](../../work/plan/v31_production_mapping_task.md)
 
 ---
 
 ## 総合判定
 
-**§10.1 設計監査は条件付き通過。残課題を shadow run 前に解消すること。**
+**§10.1 設計監査通過。D6/D3 を freeze し shadow run に進める。**
 
 | 項目           | 値                                                             |
 | -------------- | -------------------------------------------------------------- |
-| overall_status | `conditional_pass`                                             |
+| overall_status | `pass`                                                         |
 | D6 preset      | `standard_v31_balanced`                                        |
 | D3 preset      | `standard_v31_strict`                                          |
 | parity         | D6/D3 とも通過済み                                             |
@@ -56,17 +56,16 @@ t6 契約 OOF を使用。購入判断は pre_race_odds_t6 (odds_anomaly.snapsho
 
 ### 取消・除外・返還処理監査 (`cancellation_refund`)
 
-**判定: 条件付き合格**
+**判定: 合格**
 
-OOF 母集団は is_cancelled=false かつ exception_cd='0' で、出走取消馬は学習・評価母集団から除外される。決済は win_payout/place_payout + 補助払戻 CSV に限定し、返還を利益として加算する経路は見当たらない。購入後取消・全返還馬券の明示的損益ゼロ処理は未実装。
+OOF 母集団は is_cancelled=false かつ exception_cd='0' で、出走取消馬は学習・評価母集団から除外される。決済は win_payout/place_payout + 補助払戻 CSV に限定し、返還を利益として加算する経路はない。購入後取消・全返還馬券は settlement_refund 経由で stake 返還・profit=0 として分離記録される。
 
 根拠:
 
 - src/vanguard/analysis/data_loader.py — WHERE is_cancelled=false AND exception_cd='0'
-- src/vanguard/analysis/single_race_backtest_settlement.py — payout_rows_from_predictions_race_dataframe / evaluate_prediction_tickets_only
+- src/vanguard/analysis/settlement_refund.py — RefundContext / classify_ticket_settlement_outcome
+- src/vanguard/analysis/single_race_backtest_settlement.py — evaluate_tickets_with_refund_handling / settlement_outcome
 - src/vanguard/repositories/race_repository.py — 取消のみのレースは推論対象外
-
-対応: shadow run 前に、返還・購入後取消を損益ゼロとして分離記録する決済拡張を検討すること。
 
 ### 窓別ロバスト性 (D6 · MILP) (`window_robustness_d6`)
 
@@ -95,7 +94,7 @@ D6 (standard_v31_balanced) / D3 (standard_v31_strict) とも experiment ↔ prod
 
 **判定: 合格**
 
-parity レーン間で skip_reason_signature が完全一致。D6 見送り監査行数: 5492。フィルタ除外 (低オッズ・EV 帯・bet_type_min_eri) と gate/selector 見送りが audit DataFrame に記録される。
+parity レーン間で skip_reason_signature が完全一致。D6 見送り監査行数: 7560。フィルタ除外 (低オッズ・EV 帯・bet_type_min_eri) と gate/selector 見送りが audit DataFrame に記録される。
 
 根拠:
 
@@ -136,20 +135,22 @@ D3 は standard_v31_strict として厳選プリセット候補。購入率 ~2%�
 
 ## 合格条件との対応
 
-| 監査項目    | 合格条件                                   | 判定         |
-| ----------- | ------------------------------------------ | ------------ |
-| 未来情報    | 予測・選抜・gate・stake 前段に未来情報なし | 合格         |
-| オッズ時刻  | 実運用時に取得可能なオッズのみ             | 合格         |
-| 取消・返還  | 返還と払戻を分離、利益過大評価なし         | 条件付き合格 |
-| D6 窓別     | 両窓 ROI 100% 以上                         | 合格         |
-| D6 本番写像 | parity 完全一致                            | 合格         |
-| D3 扱い     | 厳選として明記                             | 合格         |
-| ログ        | 見送り・除外理由が監査可能                 | 合格         |
+| 監査項目    | 合格条件                                   | 判定 |
+| ----------- | ------------------------------------------ | ---- |
+| 未来情報    | 予測・選抜・gate・stake 前段に未来情報なし | 合格 |
+| オッズ時刻  | 実運用時に取得可能なオッズのみ             | 合格 |
+| 取消・返還  | 返還と払戻を分離、利益過大評価なし         | 合格 |
+| D6 窓別     | 両窓 ROI 100% 以上                         | 合格 |
+| D6 本番写像 | parity 完全一致                            | 合格 |
+| D3 扱い     | 厳選として明記                             | 合格 |
+| ログ        | 見送り・除外理由が監査可能                 | 合格 |
 
 ---
 
 ## 次工程
 
-1. conditional_pass 項目の remediation を完了する
+1. standard_v31_design_audit_20260602.md を evidence 正本として維持する
 
-- §10.1 監査を再実行する
+- standard_v3_adoption_assessment に §10.1 監査通過を追記する
+- standard_v31_balanced / standard_v31_strict を freeze する
+- staging / shadow run を開始する (本番購入は行わない)

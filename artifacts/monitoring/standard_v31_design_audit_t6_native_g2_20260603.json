@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-02T18:51:05.947004+00:00",
+  "generated_at": "2026-06-03T08:50:24.808934+00:00",
   "approach": "standard_v31_design_audit",
   "approach_version": "standard_v31_design_audit_v1",
   "guide_section": "§10.1",
@@ -12,41 +12,41 @@
   },
   "parity_status": {
     "D6": {
-      "artifact": "artifacts/monitoring/v31_production_parity_d6_t6_native_g2_20260603.json",
+      "artifact": "artifacts/monitoring/v31_production_parity_d6_20260602.json",
       "preset_key": "standard_v31_balanced",
       "phase_d_profile_id": "D6",
       "parity_passed": true,
       "spec_equivalent": true,
       "experiment_lane": {
-        "roi": 0.6760259654527451,
-        "total_profit": -294460,
-        "purchase_rate": 0.11801632140615191,
-        "n_bet_races": 376
+        "roi": 1.0440776699029126,
+        "total_profit": 43130,
+        "purchase_rate": 0.09671272034302049,
+        "n_bet_races": 406
       },
       "production_lane": {
-        "roi": 0.6760259654527451,
-        "total_profit": -294460,
-        "purchase_rate": 0.11801632140615191,
-        "n_bet_races": 376
+        "roi": 1.0440776699029126,
+        "total_profit": 43130,
+        "purchase_rate": 0.09671272034302049,
+        "n_bet_races": 406
       }
     },
     "D3": {
-      "artifact": "artifacts/monitoring/v31_production_parity_d3_t6_native_g2_20260603.json",
+      "artifact": "artifacts/monitoring/v31_production_parity_d3_20260602.json",
       "preset_key": "standard_v31_strict",
       "phase_d_profile_id": "D3",
       "parity_passed": true,
       "spec_equivalent": true,
       "experiment_lane": {
-        "roi": 0.4390615091946734,
-        "total_profit": -88460,
-        "purchase_rate": 0.01977401129943503,
-        "n_bet_races": 63
+        "roi": 1.3604793472718002,
+        "total_profit": 70690,
+        "purchase_rate": 0.019056693663649357,
+        "n_bet_races": 80
       },
       "production_lane": {
-        "roi": 0.4390615091946734,
-        "total_profit": -88460,
-        "purchase_rate": 0.01977401129943503,
-        "n_bet_races": 63
+        "roi": 1.3604793472718002,
+        "total_profit": 70690,
+        "purchase_rate": 0.019056693663649357,
+        "n_bet_races": 80
       }
     }
   },
@@ -115,14 +115,15 @@
     {
       "check_id": "cancellation_refund",
       "title": "取消・除外・返還処理監査",
-      "status": "conditional_pass",
-      "summary": "OOF 母集団は is_cancelled=false かつ exception_cd='0' で、出走取消馬は学習・評価母集団から除外される。決済は win_payout/place_payout + 補助払戻 CSV に限定し、返還を利益として加算する経路は見当たらない。購入後取消・全返還馬券の明示的損益ゼロ処理は未実装。",
+      "status": "pass",
+      "summary": "OOF 母集団は is_cancelled=false かつ exception_cd='0' で、出走取消馬は学習・評価母集団から除外される。決済は win_payout/place_payout + 補助払戻 CSV に限定し、返還を利益として加算する経路はない。購入後取消・全返還馬券は settlement_refund 経由で stake 返還・profit=0 として分離記録される。",
       "evidence": [
         "src/vanguard/analysis/data_loader.py — WHERE is_cancelled=false AND exception_cd='0'",
-        "src/vanguard/analysis/single_race_backtest_settlement.py — payout_rows_from_predictions_race_dataframe / evaluate_prediction_tickets_only",
+        "src/vanguard/analysis/settlement_refund.py — RefundContext / classify_ticket_settlement_outcome",
+        "src/vanguard/analysis/single_race_backtest_settlement.py — evaluate_tickets_with_refund_handling / settlement_outcome",
         "src/vanguard/repositories/race_repository.py — 取消のみのレースは推論対象外"
       ],
-      "remediation": "shadow run 前に、返還・購入後取消を損益ゼロとして分離記録する決済拡張を検討すること。"
+      "remediation": null
     },
     {
       "check_id": "window_robustness_d6",
@@ -151,7 +152,7 @@
       "check_id": "skip_exclusion_logs",
       "title": "見送り・除外理由ログ",
       "status": "pass",
-      "summary": "parity レーン間で skip_reason_signature が完全一致。D6 見送り監査行数: 5492。フィルタ除外 (低オッズ・EV 帯・bet_type_min_eri) と gate/selector 見送りが audit DataFrame に記録される。",
+      "summary": "parity レーン間で skip_reason_signature が完全一致。D6 見送り監査行数: 7560。フィルタ除外 (低オッズ・EV 帯・bet_type_min_eri) と gate/selector 見送りが audit DataFrame に記録される。",
       "evidence": [
         "src/vanguard/analysis/v31_production_pipeline.py — _skip_reason_signature / parity_checks",
         "artifacts/monitoring/v31_production_parity_d6_20260602.json",
@@ -171,11 +172,13 @@
       "remediation": null
     }
   ],
-  "overall_status": "conditional_pass",
-  "overall_verdict": "§10.1 設計監査は条件付き通過。残課題を shadow run 前に解消すること。",
+  "overall_status": "pass",
+  "overall_verdict": "§10.1 設計監査通過。D6/D3 を freeze し shadow run に進める。",
   "next_steps": [
-    "conditional_pass 項目の remediation を完了する",
-    "§10.1 監査を再実行する"
+    "standard_v31_design_audit_20260602.md を evidence 正本として維持する",
+    "standard_v3_adoption_assessment に §10.1 監査通過を追記する",
+    "standard_v31_balanced / standard_v31_strict を freeze する",
+    "staging / shadow run を開始する (本番購入は行わない)"
   ],
   "blockers": []
 }

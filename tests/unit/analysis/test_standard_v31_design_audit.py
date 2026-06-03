@@ -53,6 +53,19 @@ def test_t6_odds_contract_passes_timing_check() -> None:
     assert odds_check["status"] == "pass"
 
 
+def test_e1b_full_t6_audit_passes_when_cancellation_remediated() -> None:
+    """E1b-full + cancellation remediation 済みなら overall pass となること."""
+    artifact = build_standard_v31_design_audit_artifact(
+        odds_contract="t6",
+        remediation_path="e1b_full",
+        cancellation_refund_remediated=True,
+    )
+    cancel = next(row for row in artifact["checks"] if row["check_id"] == "cancellation_refund")
+    assert cancel["status"] == "pass"
+    assert artifact["overall_status"] == "pass"
+    assert "shadow run に進める" in artifact["overall_verdict"]
+
+
 def test_render_markdown_includes_verdict() -> None:
     artifact = build_standard_v31_design_audit_artifact()
     md = render_standard_v31_design_audit_markdown(artifact)

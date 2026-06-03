@@ -15,6 +15,7 @@ EntryMarkKind = Literal["honmei", "aite", "sankou"]
 MarkBasis = Literal["pre_budget_ev_win", "budget_tickets"]
 PredictionDecision = Literal["BET", "NO_BET", "ERROR"]
 RaceEvaluationOutcome = Literal["hit", "miss"]
+SettlementOutcome = Literal["settled", "full_refund", "race_cancelled", "horse_scratched"]
 StrategyMode = Literal["long_horizon", "single_race_opt"]
 ProRaceTactic = Literal["conservative", "standard", "diversify", "aggressive", "gamble"]
 SingleRacePresetKey = ProRaceTactic
@@ -433,6 +434,10 @@ class EvaluatedTicketResult(BaseModel):
     )
     return_jpy: int = Field(ge=0, description="払戻金合計(円・切り捨て)")
     profit_jpy: int = Field(description="損益(円)=払戻-投資")
+    settlement_outcome: SettlementOutcome = Field(
+        default="settled",
+        description="settled=通常決済。full_refund/race_cancelled/horse_scratched=返還・取消 (profit=0)",
+    )
 
 
 class PredictionEvaluationResponse(BaseModel):

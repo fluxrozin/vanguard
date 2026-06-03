@@ -115,6 +115,38 @@ def test_try_settle_wide_with_supplement_hit(tmp_path) -> None:
     assert summary.total_return_jpy == 888
 
 
+def test_try_settle_race_cancelled_zero_profit() -> None:
+    """レース取消時は stake 返還・profit=0 となること."""
+    df = pd.DataFrame(
+        {
+            "horse_number": [2],
+            "win_payout": [500],
+            "place_payout": [0],
+            "race_cancelled": [True],
+        }
+    )
+    tickets = [
+        PredictionTicket(
+            race_id="r1",
+            horse_number=2,
+            horse_name="b",
+            bet_type="win",
+            confidence=0.2,
+            expected_return_index=1.5,
+            recommended_bet_unit=100,
+            reason="test",
+        )
+    ]
+    summary, skip = try_settle_tickets_with_predictions_csv(race_id="r1", race_df=df, tickets=tickets)
+    assert skip is None
+    assert summary is not None
+    assert summary.total_stake_jpy == 100
+    assert summary.total_return_jpy == 100
+    assert summary.total_profit_jpy == 0
+    assert summary.n_race_cancelled == 1
+    assert summary.n_hits == 0
+
+
 def test_normalize_horse_numbers_for_settlement_csv() -> None:
     assert normalize_horse_numbers_for_settlement_csv(None) == ""
     assert normalize_horse_numbers_for_settlement_csv("3-5") == "3-5"

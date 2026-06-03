@@ -33,6 +33,7 @@ from vanguard.analysis.performance_dashboard_preset_backtest import (
 )
 from vanguard.analysis.portfolio_simulator import PortfolioParams, load_params_from_toml
 from vanguard.analysis.single_race_backtest_settlement import (
+    evaluate_tickets_with_refund_handling,
     load_payout_supplement_csv,
     normalize_horse_numbers_for_settlement_csv,
     payout_rows_from_predictions_race_dataframe,
@@ -50,7 +51,6 @@ from vanguard.analysis.single_race_optimizer import (
 from vanguard.analysis.tactic_stake_policy import apply_tactic_stake_policy
 from vanguard.models.prediction import BetType, PredictionTicket, ProRaceTactic
 from vanguard.repositories.payout_repository import PayoutRow, fetch_payouts_for_races
-from vanguard.services.prediction_evaluation_service import evaluate_prediction_tickets_only
 from vanguard.services.prediction_service import (
     _apply_pro_race_tactic_preset,
     _build_ticket_candidates,
@@ -322,7 +322,11 @@ def _ticket_rows_from_settled_race(
 
     base_rows = payout_rows_from_predictions_race_dataframe(race_id=race_id, race_df=race_df)
     extra = [row for row in (supplement_payout_rows or []) if str(row["race_id"]).strip() == race_id]
-    evaluated = evaluate_prediction_tickets_only(tickets, [*base_rows, *extra])
+    evaluated = evaluate_tickets_with_refund_handling(
+        race_df=race_df,
+        tickets=tickets,
+        payout_rows=[*base_rows, *extra],
+    )
     rows: list[dict[str, object]] = []
     for ticket, result in zip(tickets, evaluated, strict=True):
         rows.append(
@@ -334,6 +338,7 @@ def _ticket_rows_from_settled_race(
                 "profit": int(result.profit_jpy),
                 "is_hit": 1 if result.is_hit else 0,
                 "bet_type": ticket.bet_type,
+                "settlement_outcome": result.settlement_outcome,
             }
         )
     return rows

@@ -156,27 +156,50 @@ def build_layer1_feature_manifest_audit_artifact(
 
 
 def render_layer1_feature_manifest_audit_markdown(artifact: Layer1FeatureManifestAuditArtifact) -> str:
+    e1b_required = artifact["e1b_full_required"]
+    if e1b_required:
+        intro = "E1-short の `future_information=conditional_pass` 根拠を機械的に示す。"
+        status_heading = "## E1-short 根拠"
+        status_body = [artifact["e1_short_future_info_rationale"], ""]
+    else:
+        intro = (
+            "E1b-full: 全窓で `use_pre_race_odds_t6_for_layer1=true` かつ legacy odds 由来特徴量なし。"
+            "§10.1 future_information は G2 設計監査で合格。"
+        )
+        status_heading = "## E1b-full 状態"
+        status_body = [
+            "全 baseline 窓で `legacy_odds_derived_features_present=false`。",
+            "pred_proba 生成入力は pre-race t6 観測のみの前提。",
+            "正本: `docs/analysis/evidence/standard_v31_design_audit_t6_native_g2_20260603.md`",
+            "",
+        ]
+
     lines = [
         "# Layer1 feature manifest 監査",
         "",
-        "E1-short の `future_information=conditional_pass` 根拠を機械的に示す。",
+        intro,
         "",
-        "## E1-short 根拠",
+        status_heading,
         "",
-        artifact["e1_short_future_info_rationale"],
+        *status_body,
+        f"**E1b-full 必須**: `{e1b_required}`",
         "",
-        f"**E1b-full 必須**: `{artifact['e1b_full_required']}`",
-        "",
-        artifact["e1b_full_remediation"],
-        "",
-        "## 窓別 manifest",
-        "",
-        "| 窓 | include_odds | layer1_pure | odds 特徴量 | popularity 特徴量 | legacy odds 由来 |",
-        "| --- | --- | --- | --- | --- | --- |",
     ]
+    if e1b_required:
+        lines.extend([artifact["e1b_full_remediation"], ""])
+    lines.extend(
+        [
+            "",
+            "## 窓別 manifest",
+            "",
+            "| 窓 | include_odds | layer1_pure | t6 Layer1 | odds 特徴量 | popularity 特徴量 | legacy odds 由来 |",
+            "| --- | --- | --- | --- | --- | --- | --- |",
+        ]
+    )
     for row in artifact["windows"]:
         lines.append(
             f"| {row['window']} | {row['include_odds']} | {row['layer1_pure']} | "
+            f"{row['use_pre_race_odds_t6_for_layer1']} | "
             f"{row['uses_odds_features']} | {row['uses_popularity_features']} | "
             f"{row['legacy_odds_derived_features_present']} |"
         )

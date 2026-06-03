@@ -1,21 +1,21 @@
 # Layer1 feature manifest 監査
 
-E1-short の `future_information=conditional_pass` 根拠を機械的に示す。
+E1b-full: 全窓で `use_pre_race_odds_t6_for_layer1=true` かつ legacy odds 由来特徴量なし。§10.1 future_information は G2 設計監査で合格。
 
-## E1-short 根拠
+## E1b-full 状態
 
-E1-short: pred_proba は legacy Layer1 walk-forward のまま。baseline TOML で include_odds=true のため odds/popularity 系特徴量が Layer1 学習に含まれる。購入判断 odds のみ t6 化済みだが pred_proba 生成入力の未来情報リスクは残る。§10.1 future_information=conditional_pass。E1b-full (use_pre_race_odds_t6_for_layer1) が必要。
+全 baseline 窓で `legacy_odds_derived_features_present=false`。
+pred_proba 生成入力は pre-race t6 観測のみの前提。
+正本: `docs/analysis/evidence/standard_v31_design_audit_t6_native_g2_20260603.md`
 
 **E1b-full 必須**: `False`
 
-profitability_runner.ModelConfig.use_pre_race_odds_t6_for_layer1=true で walk-forward OOF を再生成し baseline_t6 を E1b-full 凍結する
-
 ## 窓別 manifest
 
-| 窓          | include_odds | layer1_pure | odds 特徴量 | popularity 特徴量 | legacy odds 由来 |
-| ----------- | ------------ | ----------- | ----------- | ----------------- | ---------------- |
-| eval_2025H2 | True         | False       | True        | True              | False            |
-| eval_2026H1 | True         | False       | True        | True              | False            |
+| 窓          | include_odds | layer1_pure | t6 Layer1 | odds 特徴量 | popularity 特徴量 | legacy odds 由来 |
+| ----------- | ------------ | ----------- | --------- | ----------- | ----------------- | ---------------- |
+| eval_2025H2 | True         | False       | True      | True        | True              | False            |
+| eval_2026H1 | True         | False       | True      | True        | True              | False            |
 
 ## odds / popularity 列
 

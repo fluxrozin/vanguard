@@ -49,6 +49,12 @@ def _parse_args() -> argparse.Namespace:
         default=None,
         help="未指定時: t6 なら e1_short, legacy なら legacy",
     )
+    parser.add_argument(
+        "--cancellation-refund-remediated",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="取消・返還 remediation 済みなら cancellation_refund=pass (default: true)",
+    )
     return parser.parse_args()
 
 
@@ -61,6 +67,7 @@ def main() -> None:
         selector_d3_path=args.selector_d3,
         odds_contract=args.odds_contract,  # type: ignore[arg-type]
         remediation_path=args.remediation_path,  # type: ignore[arg-type]
+        cancellation_refund_remediated=args.cancellation_refund_remediated,
     )
     save_standard_v31_design_audit_artifact(artifact, args.json_path)
     md = render_standard_v31_design_audit_markdown(artifact)

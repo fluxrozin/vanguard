@@ -9,7 +9,12 @@ from typing import Any, cast
 
 import pandas as pd
 
-from vanguard.models.prediction import BetType, PredictionTicket
+from vanguard.analysis.settlement_refund import (
+    build_full_refund_evaluated_result,
+    build_refund_context_from_race_df,
+    partition_tickets_by_refund,
+)
+from vanguard.models.prediction import BetType, EvaluatedTicketResult, PredictionTicket
 from vanguard.repositories.payout_repository import PayoutRow
 from vanguard.services.prediction_evaluation_service import evaluate_prediction_tickets_only
 
@@ -41,6 +46,9 @@ class SingleRaceSettlementSummary:
     total_profit_jpy: int
     n_hits: int
     n_tickets: int
+    n_full_refund: int = 0
+    n_race_cancelled: int = 0
+    n_horse_scratched: int = 0
 
 
 def _int_payout_cell(val: object) -> int:
@@ -153,6 +161,33 @@ def _race_supplement_rows(*, race_id: str, supplement: Sequence[PayoutRow] | Non
     return [row for row in supplement if str(row["race_id"]).strip() == str(race_id).strip()]
 
 
+def evaluate_tickets_with_refund_handling(
+    *,
+    race_df: pd.DataFrame,
+    tickets: list[PredictionTicket],
+    payout_rows: list[PayoutRow],
+) -> list[EvaluatedTicketResult]:
+    """返還・取消を損益ゼロとして分離したうえで、残りを通常決済する."""
+    ctx = build_refund_context_from_race_df(race_df)
+    refunded, normal = partition_tickets_by_refund(tickets, ctx)
+    results: list[EvaluatedTicketResult | None] = [None] * len(tickets)
+
+    for idx, ticket, outcome in refunded:
+        results[idx] = build_full_refund_evaluated_result(ticket, ticket_index=idx, outcome=outcome)
+
+    if normal:
+        normal_tickets = [ticket for _, ticket in normal]
+        evaluated = evaluate_prediction_tickets_only(normal_tickets, payout_rows)
+        for (orig_idx, _), result in zip(normal, evaluated, strict=True):
+            results[orig_idx] = result.model_copy(update={"ticket_index": orig_idx, "settlement_outcome": "settled"})
+
+    missing = [idx for idx, row in enumerate(results) if row is None]
+    if missing:
+        msg = f"settlement results incomplete for ticket indices: {missing}"
+        raise RuntimeError(msg)
+    return cast(list[EvaluatedTicketResult], [results[i] for i in range(len(tickets))])
+
+
 def try_settle_tickets_with_predictions_csv(
     *,
     race_id: str,
@@ -177,7 +212,11 @@ def try_settle_tickets_with_predictions_csv(
     if not tickets:
         return None, "skipped_empty_tickets"
 
-    needed_bt = _bet_types_in_tickets(tickets)
+    ctx = build_refund_context_from_race_df(race_df)
+    refunded, normal = partition_tickets_by_refund(tickets, ctx)
+    normal_tickets = [ticket for _, ticket in normal]
+
+    needed_bt = _bet_types_in_tickets(normal_tickets)
     cols = set(race_df.columns)
     if "win" in needed_bt and "win_payout" not in cols:
         return None, "skipped_missing_win_payout_column"
@@ -188,18 +227,27 @@ def try_settle_tickets_with_predictions_csv(
     extra = _race_supplement_rows(race_id=race_id, supplement=supplement_payout_rows)
     all_rows = [*base_rows, *extra]
 
-    if not all_rows:
-        return None, "skipped_no_payout_rows"
+    if normal_tickets:
+        if not all_rows:
+            return None, "skipped_no_payout_rows"
+        cov = _coverage_error_for_tickets(normal_tickets, all_rows)
+        if cov is not None:
+            return None, cov
+    elif not refunded:
+        return None, "skipped_empty_tickets"
 
-    cov = _coverage_error_for_tickets(tickets, all_rows)
-    if cov is not None:
-        return None, cov
-
-    evaluated = evaluate_prediction_tickets_only(tickets, all_rows)
+    evaluated = evaluate_tickets_with_refund_handling(
+        race_df=race_df,
+        tickets=tickets,
+        payout_rows=all_rows,
+    )
     total_stake = sum(int(t.recommended_bet_unit) for t in tickets)
     total_return = sum(e.return_jpy for e in evaluated)
     total_profit = sum(e.profit_jpy for e in evaluated)
     n_hits = sum(1 for e in evaluated if e.is_hit)
+    n_full_refund = sum(1 for e in evaluated if e.settlement_outcome == "full_refund")
+    n_race_cancelled = sum(1 for e in evaluated if e.settlement_outcome == "race_cancelled")
+    n_horse_scratched = sum(1 for e in evaluated if e.settlement_outcome == "horse_scratched")
     return (
         SingleRaceSettlementSummary(
             total_stake_jpy=total_stake,
@@ -207,6 +255,9 @@ def try_settle_tickets_with_predictions_csv(
             total_profit_jpy=total_profit,
             n_hits=n_hits,
             n_tickets=len(evaluated),
+            n_full_refund=n_full_refund,
+            n_race_cancelled=n_race_cancelled,
+            n_horse_scratched=n_horse_scratched,
         ),
         None,
     )

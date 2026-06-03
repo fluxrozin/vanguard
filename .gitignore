@@ -88,6 +88,9 @@ artifacts/backtest/*smoke*.json
 # Approach B 連系払戻 supplement（`analysis:build-preset-backtest-milp --export-settlement` で再生成）
 artifacts/monitoring/preset_backtest_milp_settlement/
 
+# Phase M shadow run 日次 artifact（pre-race/settlement JSON は日次バッチで再生成・rollup は monitoring に集約）
+artifacts/shadow_run/
+
 # P4-4: sc 単列 ablation 用の自動生成 TOML (manifest.csv は再生成で復元可なら同梱不要)
 configs/backtest/generated_p44_sc_ablation/*.toml
 configs/backtest/generated_ensemble_three_leg/*.toml
