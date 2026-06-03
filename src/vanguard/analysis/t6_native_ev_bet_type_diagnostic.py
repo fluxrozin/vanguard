@@ -184,7 +184,7 @@ def _pair_rank_score(
 
 
 def _wide_structure_label(
-    lookup: dict[tuple[str, int], dict[str, float | str]],
+    lookup: dict[tuple[str, int], dict[str, float | int | str]],
     race_id: str,
     horses: list[int],
 ) -> str:
@@ -207,7 +207,7 @@ def _ticket_score_fields(
     ticket: PredictionTicket,
     *,
     race_id: str,
-    lookup: dict[tuple[str, int], dict[str, float | str]],
+    lookup: dict[tuple[str, int], dict[str, float | int | str]],
 ) -> dict[str, float | str]:
     horses = _ticket_horse_numbers(ticket)
     fields: dict[str, float | str] = {

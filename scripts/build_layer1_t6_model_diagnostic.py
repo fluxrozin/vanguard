@@ -13,6 +13,7 @@ from vanguard.analysis.layer1_t6_model_diagnostic import (
     render_layer1_t6_model_diagnostic_markdown,
     save_layer1_t6_model_diagnostic_artifact,
 )
+from vanguard.analysis.object_coercion import as_dict
 from vanguard.analysis.oof_baseline_t6_native import DEFAULT_MANIFEST_PATH_LEGACY_ODDS
 
 
@@ -42,13 +43,10 @@ def main() -> None:
     md = render_layer1_t6_model_diagnostic_markdown(artifact)
     args.md_path.parent.mkdir(parents=True, exist_ok=True)
     args.md_path.write_text(md, encoding="utf-8")
-    delta = artifact.get("model_comparison", {})
-    if isinstance(delta, dict):
-        d = delta.get("delta", {})
-        print(f"wrote {args.json_path}")  # noqa: T201
-        print(f"wrote {args.md_path}")  # noqa: T201
-        if isinstance(d, dict):
-            print(f"win_auc_delta={d.get('win_auc')}")  # noqa: T201
+    d = as_dict(as_dict(artifact.get("model_comparison")).get("delta"))
+    print(f"wrote {args.json_path}")  # noqa: T201
+    print(f"wrote {args.md_path}")  # noqa: T201
+    print(f"win_auc_delta={d.get('win_auc')}")  # noqa: T201
 
 
 if __name__ == "__main__":

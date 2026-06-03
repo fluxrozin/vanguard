@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pandas as pd
 
+from vanguard.analysis.object_coercion import as_dict
 from vanguard.analysis.t6_native_ev_redesign import (
     _assign_score_decile,
     _monotonicity_from_deciles,
@@ -71,6 +72,6 @@ def test_prepare_ev_redesign_pool_columns() -> None:
 def test_horse_score_decile_diagnostics_shape() -> None:
     pool = prepare_ev_redesign_pool()
     diag = compute_horse_score_decile_diagnostics(pool)
-    raw = diag["by_probability_source"]["raw"]
-    assert "edge_ratio" in raw
-    assert "by_decile" in raw["edge_ratio"]
+    raw = as_dict(as_dict(diag.get("by_probability_source")).get("raw"))
+    edge_ratio = as_dict(raw.get("edge_ratio"))
+    assert "by_decile" in edge_ratio

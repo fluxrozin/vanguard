@@ -240,8 +240,7 @@ def build_t6_native_d6_gate_artifact(
     if phase == "g1_short":
         if all_passed:
             verdict = (
-                "G1-short: D6 は t6-native 窓で暫定ゲート通過。"
-                "G2-full (Layer1 OOF 再生成) まで adoption 更新不可。"
+                "G1-short: D6 は t6-native 窓で暫定ゲート通過。G2-full (Layer1 OOF 再生成) まで adoption 更新不可。"
             )
         else:
             verdict = "G1-short: D6 暫定ゲート未達。G2-full で pred_proba 層を t6 契約に作り直す。"
@@ -251,10 +250,7 @@ def build_t6_native_d6_gate_artifact(
             "legacy adoption とは別系列。§10.1 full pass 確認後に adoption 更新可否を判断。"
         )
     else:
-        verdict = (
-            "G2-full: D6 本判定未達。t6-native 前提の再探索へ進む "
-            "(D6 パラメータ再チューニングは分解分析後)。"
-        )
+        verdict = "G2-full: D6 本判定未達。t6-native 前提の再探索へ進む (D6 パラメータ再チューニングは分解分析後)。"
 
     artifact: T6NativeD6GateArtifact = {
         "generated_at": datetime.now(tz=UTC).isoformat(),

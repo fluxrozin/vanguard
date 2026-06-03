@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal, TypedDict, cast
@@ -190,7 +191,7 @@ def _roi_from_horse_rows(df: pd.DataFrame) -> dict[str, object]:
     }
 
 
-def _monotonicity_from_deciles(rows: list[dict[str, object]]) -> dict[str, object]:
+def _monotonicity_from_deciles(rows: Sequence[Mapping[str, object]]) -> dict[str, object]:
     ordered = sorted(rows, key=lambda row: int(row.get("decile", 0)))
     rois = [as_float(row.get("realized_roi")) for row in ordered if row.get("available")]
     valid_rois = [r for r in rois if r is not None]
@@ -247,7 +248,10 @@ def compute_horse_score_decile_diagnostics(pool: pd.DataFrame) -> dict[str, obje
     work = pool.copy()
     work["decile"] = _assign_score_decile(pd.to_numeric(work["edge_ratio_raw"], errors="coerce"))
     for keys, grp in work.groupby(["odds_band", "decile"], observed=True):
-        key_tuple = (str(keys[0]), int(as_float(keys[1], default=0) or 0)) if isinstance(keys, tuple) else (str(keys), 0)
+        if isinstance(keys, tuple):
+            key_tuple = (str(keys[0]), int(as_float(keys[1], default=0) or 0))
+        else:
+            key_tuple = (str(keys), 0)
         odds_band, decile = key_tuple
         summary = _roi_from_horse_rows(grp)
         if summary.get("available"):
@@ -354,8 +358,7 @@ def collect_ticket_score_diagnostics(
             )
             for ticket in candidates:
                 horse_scores = [
-                    score_lookup.get((str(race_id), horse), np.nan)
-                    for horse in _ticket_horse_numbers(ticket)
+                    score_lookup.get((str(race_id), horse), np.nan) for horse in _ticket_horse_numbers(ticket)
                 ]
                 if not horse_scores or not np.all(np.isfinite(horse_scores)):
                     continue
@@ -423,9 +426,7 @@ def collect_ticket_score_diagnostics(
         "by_bet_type_x_decile": by_bet_type_decile,
         "candidate_vs_purchased_proxy": {
             "all_candidates_roi": float(_summarize_simulation_tickets(tickets_df)["roi"]),
-            "top30_score_roi": float(
-                _summarize_simulation_tickets(tickets_df[tickets_df["score_decile"] >= 8])["roi"]
-            ),
+            "top30_score_roi": float(_summarize_simulation_tickets(tickets_df[tickets_df["score_decile"] >= 8])["roi"]),
             "bottom30_score_roi": float(
                 _summarize_simulation_tickets(tickets_df[tickets_df["score_decile"] <= 3])["roi"]
             ),
@@ -488,8 +489,7 @@ def collect_new_score_funnel(
             scored: list[tuple[PredictionTicket, float]] = []
             for ticket in candidates:
                 horse_scores = [
-                    score_lookup.get((str(race_id), horse), np.nan)
-                    for horse in _ticket_horse_numbers(ticket)
+                    score_lookup.get((str(race_id), horse), np.nan) for horse in _ticket_horse_numbers(ticket)
                 ]
                 if not horse_scores or not np.all(np.isfinite(horse_scores)):
                     continue
@@ -841,9 +841,7 @@ def render_t6_native_ev_redesign_markdown(artifact: EvRedesignArtifact) -> str:
             item = as_dict(stage)
             rem = as_dict(item.get("remaining_virtual"))
             exc = as_dict(item.get("excluded_virtual"))
-            lines.append(
-                f"| {item.get('stage')} | {_pct(rem.get('roi'))} | {_pct(exc.get('roi'))} |"
-            )
+            lines.append(f"| {item.get('stage')} | {_pct(rem.get('roi'))} | {_pct(exc.get('roi'))} |")
 
     adopt = as_dict(artifact.get("adoption"))
     lines.extend(

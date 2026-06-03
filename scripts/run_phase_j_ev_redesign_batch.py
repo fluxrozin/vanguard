@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from vanguard.analysis.object_coercion import as_dict, as_list
 from vanguard.analysis.t6_native_ev_redesign import (
     DEFAULT_JSON,
     DEFAULT_MD,
@@ -35,9 +36,8 @@ def main() -> None:
     args.md_path.write_text(md, encoding="utf-8")
     print(f"wrote {args.json_path}")  # noqa: T201
     print(f"wrote {args.md_path}")  # noqa: T201
-    adoption = artifact.get("adoption", {})
-    if isinstance(adoption, dict):
-        print(f"monotonic_candidates={len(adoption.get('monotonic_score_candidates', []))}")  # noqa: T201
+    adoption = as_dict(artifact.get("adoption"))
+    print(f"monotonic_candidates={len(as_list(adoption.get('monotonic_score_candidates')))}")  # noqa: T201
     print("Phase J t6-native EV redesign batch completed")  # noqa: T201
 
 

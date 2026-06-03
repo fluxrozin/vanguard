@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 import pandas as pd
 
+from vanguard.analysis.object_coercion import as_list
 from vanguard.analysis.t6_native_ev_bet_type_diagnostic import (
     _monotonicity_from_deciles,
     _ticket_score_fields,
@@ -42,39 +45,45 @@ def _sample_tickets_df() -> pd.DataFrame:
 def test_bet_type_decile_diagnostics_runs() -> None:
     diag = compute_bet_type_score_decile_diagnostics(_sample_tickets_df())
     assert diag.get("available") is True
-    by_score = diag["by_score_column"]
+    by_score = cast(dict[str, object], diag["by_score_column"])
     assert "edge_ratio_raw" in by_score
 
 
 def test_top_percentile_funnel_has_four_stages() -> None:
     funnel = compute_top_percentile_funnel(_sample_tickets_df())
     assert funnel.get("available") is True
-    assert len(funnel["overall"]) == 4
+    assert len(as_list(funnel.get("overall"))) == 4
 
 
 def test_wide_structure_label() -> None:
-    lookup = {
-        ("R1", 1): {"popularity": 1.0},
-        ("R1", 8): {"popularity": 8.0},
-    }
+    lookup = cast(
+        dict[tuple[str, int], dict[str, float | int | str]],
+        {
+            ("R1", 1): {"popularity": 1.0},
+            ("R1", 8): {"popularity": 8.0},
+        },
+    )
     label = _wide_structure_label(lookup, "R1", [1, 8])
     assert label == "fav+long"
 
 
 def test_ticket_score_fields_for_win() -> None:
-    lookup = {
-        ("R1", 3): {
-            "edge_ratio_raw": 1.2,
-            "edge_diff_raw": 0.05,
-            "logit_edge_raw": 0.1,
-            "edge_ratio_c8": 1.1,
-            "edge_ratio_blend": 1.15,
-            "model_prob_raw": 0.2,
-            "field_norm_market_prob_t6": 0.15,
-            "pre_race_odds_t6": 4.0,
-            "settlement_odds": 4.2,
-        }
-    }
+    lookup = cast(
+        dict[tuple[str, int], dict[str, float | int | str]],
+        {
+            ("R1", 3): {
+                "edge_ratio_raw": 1.2,
+                "edge_diff_raw": 0.05,
+                "logit_edge_raw": 0.1,
+                "edge_ratio_c8": 1.1,
+                "edge_ratio_blend": 1.15,
+                "model_prob_raw": 0.2,
+                "field_norm_market_prob_t6": 0.15,
+                "pre_race_odds_t6": 4.0,
+                "settlement_odds": 4.2,
+            }
+        },
+    )
     ticket = PredictionTicket(
         race_id="R1",
         horse_number=3,

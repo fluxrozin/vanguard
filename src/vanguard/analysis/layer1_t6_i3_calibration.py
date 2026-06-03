@@ -17,6 +17,7 @@ from sklearn.metrics import average_precision_score, brier_score_loss, log_loss,
 
 from vanguard.analysis.guide_backtest_metrics import compute_oof_ranking_metrics
 from vanguard.analysis.layer1_t6_i2_comparison import I2_STAGE_TO_MODE
+from vanguard.analysis.object_coercion import as_dict
 from vanguard.analysis.oof_baseline_t6_native import (
     DEFAULT_MANIFEST_PATH_FULL,
     DEFAULT_MANIFEST_PATH_I2_2,
@@ -143,8 +144,9 @@ def _wf_run_dir_by_window(manifest_path: Path) -> dict[str, Path]:
     for row in windows:
         if not isinstance(row, dict):
             continue
-        key = str(row.get("window_key", ""))
-        run_dir = row.get("wf_run_dir")
+        row_dict = as_dict(row)
+        key = str(row_dict.get("window_key", ""))
+        run_dir = row_dict.get("wf_run_dir")
         if key and isinstance(run_dir, str):
             out[key] = Path(run_dir)
     return out
@@ -321,7 +323,7 @@ def _compute_ece(y: pd.Series, p: pd.Series) -> float | None:
         {"bin": idx, "mean_pred": float(pred), "actual_rate": float(actual)}
         for idx, (actual, pred) in enumerate(zip(fraction_pos, mean_pred, strict=True), start=1)
     ]
-    ece_obj = _compute_ece_from_calibration_bins(bins)
+    ece_obj = _compute_ece_from_calibration_bins(cast(list[dict[str, object]], bins))
     val = ece_obj.get("ece")
     return float(val) if isinstance(val, (int, float)) else None
 
@@ -467,10 +469,8 @@ def write_calibrated_oof_windows(
 
 
 def _score_method(metrics: dict[str, object]) -> float:
-    ranking = metrics.get("ranking")
-    rank_dict = ranking if isinstance(ranking, dict) else {}
-    ev = metrics.get("ev_band")
-    ev_dict = ev if isinstance(ev, dict) else {}
+    rank_dict = as_dict(metrics.get("ranking"))
+    ev_dict = as_dict(metrics.get("ev_band"))
     ndcg = rank_dict.get("ndcg_at_3_mean")
     top1 = rank_dict.get("top1_win_rate")
     ece = metrics.get("ece")
@@ -568,7 +568,7 @@ def build_layer1_t6_i3_calibration_artifact(
 
     i2_0_rank = ranking_by_source.get("i2_0")
     best_i2_0 = i2_0_rank[0] if isinstance(i2_0_rank, list) and i2_0_rank else None
-    best_method = best_i2_0.get("method_id") if isinstance(best_i2_0, dict) else None
+    best_method = as_dict(best_i2_0).get("method_id") if isinstance(best_i2_0, dict) else None
 
     judgment: dict[str, object] = {
         "i2_3_skipped": True,
@@ -614,7 +614,7 @@ def save_layer1_t6_i3_calibration_artifact(artifact: I3CalibrationComparisonArti
 def _preset_roi(block: dict[str, object], key: str) -> str:
     preset = block.get(key)
     if isinstance(preset, dict):
-        return _fmt_pct(preset.get("roi"))
+        return _fmt_pct(as_dict(preset).get("roi"))
     return "—"
 
 
@@ -637,17 +637,18 @@ def render_layer1_t6_i3_calibration_markdown(artifact: I3CalibrationComparisonAr
         src = results.get(source) if isinstance(results, dict) else None
         if not isinstance(src, dict):
             continue
+        src_map = cast(dict[str, object], src)
         for method_id in I3_CALIBRATION_METHODS:
-            block = src.get(method_id)
+            block = src_map.get(method_id)
             if not isinstance(block, dict):
                 continue
-            metrics = block.get("metrics")
-            if not isinstance(metrics, dict):
+            block_dict = as_dict(block)
+            metrics_obj = block_dict.get("metrics")
+            if not isinstance(metrics_obj, dict):
                 continue
-            ranking = metrics.get("ranking")
-            rank = ranking if isinstance(ranking, dict) else {}
-            ev = metrics.get("ev_band")
-            ev_dict = ev if isinstance(ev, dict) else {}
+            metrics = as_dict(metrics_obj)
+            rank = as_dict(metrics.get("ranking"))
+            ev_dict = as_dict(metrics.get("ev_band"))
             mono = "OK" if ev_dict.get("realized_roi_monotonic") else "NG"
             lines.append(
                 f"| {method_id} | {_fmt(metrics.get('win_auc'))} | {_fmt(metrics.get('pr_auc'))} | "
@@ -677,9 +678,9 @@ def render_layer1_t6_i3_calibration_markdown(artifact: I3CalibrationComparisonAr
                 if not isinstance(block, dict):
                     continue
                 lines.append(
-                    f"| {source} | {method_id} | {_preset_roi(block, 'standard')} | "
-                    f"{_preset_roi(block, 'candidate_standard_v3')} | "
-                    f"{_preset_roi(block, 'v31_d3')} | {_preset_roi(block, 'v31_d6')} |"
+                    f"| {source} | {method_id} | {_preset_roi(as_dict(block), 'standard')} | "
+                    f"{_preset_roi(as_dict(block), 'candidate_standard_v3')} | "
+                    f"{_preset_roi(as_dict(block), 'v31_d3')} | {_preset_roi(as_dict(block), 'v31_d6')} |"
                 )
 
     lines.extend(["", "## 禁止 (継続)", ""])

@@ -28,6 +28,7 @@ from vanguard.analysis.implicit_knowledge_features import (
     REST_PATTERN_COLUMN,
     STYLE_CONSISTENCY_COLUMN,
 )
+from vanguard.analysis.layer1_t6_market_features import Layer1T6MarketStage
 from vanguard.analysis.loader_merged_column_sets import PREV_K_POSITION_PILOT_COLUMNS
 from vanguard.analysis.prev_loss_features import PREV_LOSS_COUNT_COLUMNS, PREV_LOSS_ONE_HOT_COLUMNS
 
@@ -488,7 +489,7 @@ def get_feature_columns(
     include_prev_time_delta: bool = False,
     include_form_peak_index: bool = False,
     layer1_pure: bool = False,
-    layer1_t6_market_stage: str = "i2_0",
+    layer1_t6_market_stage: Layer1T6MarketStage = "i2_0",
 ) -> list[str]:
     """モデルに使用する特徴量カラム名を返す.
 
@@ -612,7 +613,7 @@ def get_feature_columns(
     if layer1_t6_market_stage != "i2_0":
         from vanguard.analysis.layer1_t6_market_features import extra_columns_for_stage
 
-        cols = cols + list(extra_columns_for_stage(layer1_t6_market_stage))  # type: ignore[arg-type]
+        cols = cols + list(extra_columns_for_stage(layer1_t6_market_stage))
     if layer1_pure:
         cols = [c for c in cols if c not in LAYER1_PURE_CODE_EXCLUDED_FEATURES]
     return cols
@@ -1043,7 +1044,7 @@ def _bf_stage_flags_targets_validate(out: pd.DataFrame) -> pd.DataFrame:
 def build_features(
     df: pd.DataFrame,
     *,
-    layer1_t6_market_stage: str = "i2_0",
+    layer1_t6_market_stage: Layer1T6MarketStage = "i2_0",
 ) -> pd.DataFrame:
     """バックテスト DataFrame からモデル用の特徴量を生成する.
 
@@ -1059,7 +1060,7 @@ def build_features(
     out = df.copy()
     out = _bf_stage_normalize_through_structured(out)
     out = _bf_stage_odds_through_tm_zscore(out)
-    out = append_layer1_t6_market_features_by_stage(out, stage=layer1_t6_market_stage)  # type: ignore[arg-type]
+    out = append_layer1_t6_market_features_by_stage(out, stage=layer1_t6_market_stage)
     out = _bf_stage_burden_cross_synthetic_sire(out)
     out = _bf_stage_flags_targets_validate(out)
     return out

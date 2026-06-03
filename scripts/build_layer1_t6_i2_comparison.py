@@ -12,6 +12,7 @@ from vanguard.analysis.layer1_t6_i2_comparison import (
     render_layer1_t6_i2_comparison_markdown,
     save_layer1_t6_i2_comparison_artifact,
 )
+from vanguard.analysis.object_coercion import as_dict
 from vanguard.analysis.oof_baseline_t6_native import (
     DEFAULT_MANIFEST_PATH_FULL,
     DEFAULT_MANIFEST_PATH_I2_1,
@@ -41,12 +42,10 @@ def main() -> None:
     md = render_layer1_t6_i2_comparison_markdown(artifact)
     args.md_path.parent.mkdir(parents=True, exist_ok=True)
     args.md_path.write_text(md, encoding="utf-8")
-    perf = artifact.get("performance", {})
-    delta = perf.get("delta_candidate_minus_baseline", {}) if isinstance(perf, dict) else {}
+    delta = as_dict(as_dict(artifact.get("performance")).get("delta_candidate_minus_baseline"))
     print(f"wrote {args.json_path}")  # noqa: T201
     print(f"wrote {args.md_path}")  # noqa: T201
-    if isinstance(delta, dict):
-        print(f"win_auc_delta={delta.get('win_auc')}")  # noqa: T201
+    print(f"win_auc_delta={delta.get('win_auc')}")  # noqa: T201
 
 
 if __name__ == "__main__":

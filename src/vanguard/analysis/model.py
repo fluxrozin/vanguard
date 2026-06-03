@@ -39,6 +39,7 @@ from vanguard.analysis.features import (
     get_target_encoding_columns,
 )
 from vanguard.analysis.layer1_pure_guard import assert_layer1_training_columns_pure
+from vanguard.analysis.layer1_t6_market_features import Layer1T6MarketStage
 
 logger = structlog.get_logger()
 
@@ -2012,7 +2013,7 @@ def run_walk_forward(
     ensemble_diverse_ridge_c: float = 1.0,
     layer1_pure: bool = False,
     layer1_banned_features_json: Path | str | None = None,
-    layer1_t6_market_stage: str = "i2_0",
+    layer1_t6_market_stage: Layer1T6MarketStage = "i2_0",
     random_state: int = _RANDOM_STATE,
 ) -> WalkForwardResult:
     """Walk-Forward 検証を実行する(キャリブレーション補正付き).

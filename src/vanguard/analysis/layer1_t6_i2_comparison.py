@@ -281,7 +281,7 @@ def render_layer1_t6_i2_comparison_markdown(artifact: I2ComparisonArtifact) -> s
         f"- generated_at: `{artifact.get('generated_at', '')}`",
         f"- baseline: {artifact.get('baseline_label', '')}",
         f"- candidate: {artifact.get('candidate_label', '')}",
-        f"- added features: `{', '.join(as_list(artifact.get('added_features')))}`",
+        f"- added features: `{', '.join(str(x) for x in as_list(artifact.get('added_features')))}`",
         "",
         "## 1. モデル性能 (candidate - baseline)",
         "",

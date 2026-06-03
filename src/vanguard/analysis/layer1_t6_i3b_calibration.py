@@ -284,9 +284,10 @@ def build_layer1_t6_i3b_calibration_artifact(
                 output_path=raw_bt_path,
             )
             source_bt["c0_raw"] = raw_bt
-            d6 = raw_bt.get("v31_d6")
-            if isinstance(d6, dict) and isinstance(d6.get("roi"), (int, float)):
-                raw_d6_roi = float(d6["roi"])
+            d6_dict = as_dict(raw_bt.get("v31_d6"))
+            roi_val = d6_dict.get("roi")
+            if isinstance(roi_val, (int, float)):
+                raw_d6_roi = float(roi_val)
 
         for method_id in I3B_METHODS:
             proba = apply_i3b_holdout_calibration(pool, method_id)
@@ -307,9 +308,10 @@ def build_layer1_t6_i3b_calibration_artifact(
                 )
                 source_bt[method_id] = bt_summary
                 if method_id != "c0_raw":
-                    d6 = bt_summary.get("v31_d6")
-                    if isinstance(d6, dict) and isinstance(d6.get("roi"), (int, float)):
-                        d6_roi = float(d6["roi"])
+                    d6_dict = as_dict(bt_summary.get("v31_d6"))
+                    roi_val = d6_dict.get("roi")
+                    if isinstance(roi_val, (int, float)):
+                        d6_roi = float(roi_val)
 
             if source == primary_source and method_id != "c0_raw":
                 baseline_roi = raw_d6_roi if raw_d6_roi is not None else RAW_D6_ROI_BASELINE
@@ -360,10 +362,12 @@ def build_layer1_t6_i3b_calibration_artifact(
             "D6>=90% 未達なら I4 (odds drift / EV 再スケール) へ。"
         ),
     }
-    if isinstance(best, dict) and isinstance(best.get("d6_roi"), (int, float)):
-        roi = float(best["d6_roi"])
-        judgment["proceed_i5_if_d6_near_100"] = roi >= 0.95
-        judgment["proceed_i4_if_d6_below_90pct"] = roi < 0.90
+    if isinstance(best, dict):
+        d6_roi_val = best.get("d6_roi")
+        if isinstance(d6_roi_val, (int, float)):
+            roi = float(d6_roi_val)
+            judgment["proceed_i5_if_d6_near_100"] = roi >= 0.95
+            judgment["proceed_i4_if_d6_below_90pct"] = roi < 0.90
 
     adoption["primary"] = adopt_rows
     adoption["judgment"] = judgment

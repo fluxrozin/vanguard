@@ -278,11 +278,7 @@ def build_g1_vs_g2_delta(
         "g2_standard_roi_pct": std_g2 * 100.0 if std_g2 is not None else None,
         "interpretation": (
             "G2-full で D6 の legacy 時代の相対優位が消失し standard が相対1位になった。"
-            if d6_g1 is not None
-            and d6_g2 is not None
-            and std_g2 is not None
-            and d6_g1 > std_g2
-            and std_g2 > d6_g2
+            if d6_g1 is not None and d6_g2 is not None and std_g2 is not None and d6_g1 > std_g2 and std_g2 > d6_g2
             else "G1→G2 で preset 間の順位が入れ替わっている。"
         ),
     }

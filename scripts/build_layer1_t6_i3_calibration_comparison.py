@@ -12,6 +12,7 @@ from vanguard.analysis.layer1_t6_i3_calibration import (
     render_layer1_t6_i3_calibration_markdown,
     save_layer1_t6_i3_calibration_artifact,
 )
+from vanguard.analysis.object_coercion import as_dict
 
 
 def _parse_args() -> argparse.Namespace:
@@ -43,13 +44,12 @@ def main() -> None:
     args.md_path.write_text(md, encoding="utf-8")
     print(f"wrote {args.json_path}")  # noqa: T201
     print(f"wrote {args.md_path}")  # noqa: T201
-    ranking = artifact.get("ranking_by_source", {})
-    if isinstance(ranking, dict):
-        for source, rows in ranking.items():
-            if isinstance(rows, list) and rows:
-                top = rows[0]
-                if isinstance(top, dict):
-                    print(f"best_{source}={top.get('method_id')}")  # noqa: T201
+    ranking = as_dict(artifact.get("ranking_by_source"))
+    for source, rows in ranking.items():
+        row_list = rows if isinstance(rows, list) else []
+        if row_list:
+            top = as_dict(row_list[0])
+            print(f"best_{source}={top.get('method_id')}")  # noqa: T201
 
 
 if __name__ == "__main__":

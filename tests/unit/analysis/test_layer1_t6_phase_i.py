@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 import pandas as pd
 import pytest
 
@@ -56,10 +58,9 @@ def test_analyze_odds_drift_smoke() -> None:
     )
     result = analyze_odds_drift(df)
     assert result["available"] is True
-    reg = result["global_regression"]
-    assert isinstance(reg, dict)
+    reg = cast(dict[str, object], result["global_regression"])
     assert reg.get("slope") is not None
-    expected = estimate_expected_settlement_odds(df, global_fit=reg)  # type: ignore[arg-type]
+    expected = estimate_expected_settlement_odds(df, global_fit=reg)
     assert len(expected) == len(df)
 
 

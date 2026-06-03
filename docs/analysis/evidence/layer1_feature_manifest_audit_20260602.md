@@ -12,10 +12,10 @@ profitability_runner.ModelConfig.use_pre_race_odds_t6_for_layer1=true で walk-f
 
 ## 窓別 manifest
 
-| 窓 | include_odds | layer1_pure | odds 特徴量 | popularity 特徴量 | legacy odds 由来 |
-| --- | --- | --- | --- | --- | --- |
-| 2023_2024 | True | False | True | True | True |
-| 2024_2025 | True | False | True | True | True |
+| 窓        | include_odds | layer1_pure | odds 特徴量 | popularity 特徴量 | legacy odds 由来 |
+| --------- | ------------ | ----------- | ----------- | ----------------- | ---------------- |
+| 2023_2024 | True         | False       | True        | True              | True             |
+| 2024_2025 | True         | False       | True        | True              | True             |
 
 ## odds / popularity 列
 

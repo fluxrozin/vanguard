@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import cast
 
 import pandas as pd
 import pytest
 
+from vanguard.analysis.object_coercion import as_dict, as_list
 from vanguard.analysis.standard_v31_t6_native_failure_analysis import (
+    FailureAnalysisArtifact,
     build_g1_vs_g2_delta,
     classify_d6_failure,
     compute_odds_drift_analysis,
@@ -56,8 +59,8 @@ def test_compute_odds_drift_analysis_smoke(tmp_path: Path) -> None:
     df.to_csv(csv, index=False)
     result = compute_odds_drift_analysis(window_to_path={"eval_2025H2": csv})
     assert result["available"] is True
-    assert result["ratio_stats"]["n_rows"] == 3
-    assert len(result["band_migration_top"]) >= 1
+    assert as_dict(result.get("ratio_stats")).get("n_rows") == 3
+    assert len(as_list(result.get("band_migration_top"))) >= 1
 
 
 def test_classify_d6_failure_selector_when_skipped_beats_purchased() -> None:
@@ -119,6 +122,6 @@ def test_render_failure_analysis_markdown_contains_sections() -> None:
         },
         "next_step": {"action": "券種再設計"},
     }
-    md = render_failure_analysis_markdown(artifact)  # type: ignore[arg-type]
+    md = render_failure_analysis_markdown(cast(FailureAnalysisArtifact, artifact))
     assert "## 1. G1 vs G2 差分" in md
     assert "## 失敗要因分類" in md

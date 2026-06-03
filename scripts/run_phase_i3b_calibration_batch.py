@@ -12,6 +12,7 @@ from vanguard.analysis.layer1_t6_i3b_calibration import (
     render_layer1_t6_i3b_calibration_markdown,
     save_layer1_t6_i3b_calibration_artifact,
 )
+from vanguard.analysis.object_coercion import as_dict
 
 
 def _parse_args() -> argparse.Namespace:
@@ -31,11 +32,8 @@ def main() -> None:
     args.md_path.write_text(md, encoding="utf-8")
     print(f"wrote {args.json_path}")  # noqa: T201
     print(f"wrote {args.md_path}")  # noqa: T201
-    judgment = artifact.get("adoption", {})
-    if isinstance(judgment, dict):
-        j = judgment.get("judgment")
-        if isinstance(j, dict):
-            print(f"best_d6={j.get('best_method_by_d6')} roi={j.get('best_d6_roi')}")  # noqa: T201
+    j = as_dict(as_dict(artifact.get("adoption")).get("judgment"))
+    print(f"best_d6={j.get('best_method_by_d6')} roi={j.get('best_d6_roi')}")  # noqa: T201
     print("Phase I3b calibration batch completed")  # noqa: T201
 
 
