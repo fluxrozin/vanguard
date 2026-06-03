@@ -1,0 +1,324 @@
+{
+  "generated_at": "2026-06-03T10:34:47.308609+00:00",
+  "approach": "layer1_t6_n4_gate_decision",
+  "approach_version": "layer1_t6_n4_gate_decision_v1",
+  "analysis_phase": "N4",
+  "source_phase": "I5",
+  "input_oof": "frozen_i5",
+  "plan_ref": "work/plan/v35_phase_n_strategy_layer_remediation.md",
+  "references": {
+    "i5_json": "artifacts/monitoring/layer1_t6_i5_preset_backtest_20260603.json",
+    "n2_json": "artifacts/monitoring/layer1_t6_n2_basket_overlay_20260603.json",
+    "n3_json": "artifacts/monitoring/layer1_t6_n3_strategy_backtest_20260603.json"
+  },
+  "n2_fixed_conclusion": {
+    "l2_overlay_rejected_for_d6_remediation": true,
+    "p1_wide_top3_rejected_for_d6_remediation": true,
+    "win_only_sensitivity_only": true,
+    "phase_m_l2_slice_unchanged": true,
+    "n2_verdict": "overlay_insufficient_for_d6_gate",
+    "summary": "L2/P1 overlay is insufficient for D6 gate remediation. Do not promote L2/P1 overlay to production strategy. Win-only signal is real but sensitivity-only because gate proxy remains false."
+  },
+  "phase_n_summary": {
+    "N0": "consensus_fixed",
+    "N1": "funnel_inversion_detected",
+    "N2": "overlay_insufficient_for_d6_gate",
+    "N3": "win_focus_signal_found_but_gate_unmet",
+    "N4": "d6_gate_recheck_failed",
+    "closure": "phase_n_closed_ng"
+  },
+  "i5_d6_gate_recheck": {
+    "i5_gate_artifact_all_passed": false,
+    "n4_recheck_all_passed": false,
+    "gates_i5_artifact": [
+      {
+        "metric": "compliance_passed",
+        "minimum": "true",
+        "value": 1.0,
+        "passed": true,
+        "phase": "g2_full",
+        "comment": "t6 契約検証"
+      },
+      {
+        "metric": "D6 ROI (%)",
+        "minimum": ">= 100 (理想 >= 105)",
+        "value": 87.86026501462743,
+        "passed": false,
+        "phase": "g2_full",
+        "comment": "G2-full 本判定"
+      },
+      {
+        "metric": "D6 購入率 (%)",
+        "minimum": ">= 5",
+        "value": 37.005649717514125,
+        "passed": true,
+        "phase": "g2_full",
+        "comment": "G2-full 本判定"
+      },
+      {
+        "metric": "D6 窓別 ROI",
+        "minimum": "片窓 90% 未満なし",
+        "value": 83.0912087215567,
+        "passed": false,
+        "phase": "g2_full",
+        "comment": "eval_2025H2 / eval_2026H1"
+      },
+      {
+        "metric": "D6 Max DD vs v3 (%)",
+        "minimum": "v3 より悪化しない",
+        "value": -295.78233195775334,
+        "passed": true,
+        "phase": "g2_full",
+        "comment": "t6-native 窓内比較"
+      },
+      {
+        "metric": "D6 ROI 理想 (%)",
+        "minimum": ">= 105 (参考)",
+        "value": 87.86026501462743,
+        "passed": false,
+        "phase": "g2_full",
+        "comment": "参考指標。all_passed 判定には含めない"
+      },
+      {
+        "metric": "future_info_pass",
+        "minimum": "pass",
+        "value": 1.0,
+        "passed": true,
+        "phase": "g2_full",
+        "comment": "§10.1 Layer1 t6 契約"
+      }
+    ],
+    "gates_n4_recheck": [
+      {
+        "metric": "compliance_passed",
+        "minimum": "true",
+        "value": 1.0,
+        "passed": true,
+        "phase": "g2_full",
+        "comment": "t6 契約検証"
+      },
+      {
+        "metric": "D6 ROI (%)",
+        "minimum": ">= 100 (理想 >= 105)",
+        "value": 87.86026501462743,
+        "passed": false,
+        "phase": "g2_full",
+        "comment": "G2-full 本判定"
+      },
+      {
+        "metric": "D6 購入率 (%)",
+        "minimum": ">= 5",
+        "value": 37.005649717514125,
+        "passed": true,
+        "phase": "g2_full",
+        "comment": "G2-full 本判定"
+      },
+      {
+        "metric": "D6 窓別 ROI",
+        "minimum": "片窓 90% 未満なし",
+        "value": 83.0912087215567,
+        "passed": false,
+        "phase": "g2_full",
+        "comment": "eval_2025H2 / eval_2026H1"
+      },
+      {
+        "metric": "D6 Max DD vs v3 (%)",
+        "minimum": "v3 より悪化しない",
+        "value": -295.78233195775334,
+        "passed": true,
+        "phase": "g2_full",
+        "comment": "t6-native 窓内比較"
+      },
+      {
+        "metric": "D6 ROI 理想 (%)",
+        "minimum": ">= 105 (参考)",
+        "value": 87.86026501462743,
+        "passed": false,
+        "phase": "g2_full",
+        "comment": "参考指標。all_passed 判定には含めない"
+      }
+    ],
+    "unified_json": "artifacts/monitoring/standard_v3_unified_quad_t6_native_i5_20260603.json",
+    "compliance_json": "artifacts/monitoring/phase_i5_t6_native_compliance_20260603.json",
+    "note": "N4 formal D6 gate re-evaluation on frozen I5 unified BT"
+  },
+  "judgment_table": [
+    {
+      "target": "I5 current D6",
+      "status": "gate_ng",
+      "detail": "ROI 87.9% · window min 83.1% · gate all passed=False",
+      "metrics": {
+        "roi_pct": 87.86026501462743,
+        "window_min_roi_pct": 83.0912087215567,
+        "gate_all_passed": false
+      }
+    },
+    {
+      "target": "N3 win_focus",
+      "status": "sensitivity_only",
+      "detail": "ROI 100.3% (OK=True) · window min 89.7% (OK=False) · ROI >= 100% だが window min < 90% のため sensitivity only",
+      "metrics": {
+        "roi_pct": 100.32819383259913,
+        "roi_ok": true,
+        "window_min_roi_pct": 89.72791798107255,
+        "window_ok": false,
+        "purchase_rate_pct": 29.47269303201507,
+        "purchase_rate_ok": true,
+        "gate_proxy_all_passed": false,
+        "sensitivity_only": true,
+        "e5_candidate": false,
+        "reason": "ROI >= 100% だが window min < 90% のため sensitivity only"
+      }
+    },
+    {
+      "target": "N3 win+wide",
+      "status": "gate_ng",
+      "detail": "ROI 90.2% < 100% · window min 78.2%",
+      "metrics": {
+        "roi_pct": 90.17782236002189,
+        "window_min_roi_pct": 78.1855978712789,
+        "gate_proxy_all_passed": false
+      }
+    },
+    {
+      "target": "L2/P1 overlay",
+      "status": "excluded",
+      "detail": "N2/N3 固定除外 · L2 67.8% · P1 69.9% · skipped=99.5292564892213%",
+      "metrics": {
+        "l2_roi_pct": 67.78978388998034,
+        "p1_roi_pct": 69.86474301172227,
+        "phase_m_unchanged": true
+      }
+    },
+    {
+      "target": "4 preset portfolio",
+      "status": "no_pass_candidate",
+      "detail": "portfolio ROI 80.9% · N3 verdict=win_focus_signal_found_but_gate_unmet · pass candidate=False",
+      "metrics": {
+        "portfolio_roi_pct": 80.92752794261338,
+        "n3_verdict": "win_focus_signal_found_but_gate_unmet"
+      }
+    },
+    {
+      "target": "E5 reopen",
+      "status": "not_approved",
+      "detail": "D6 gate 未達 · N3 counterfactual に valid pass candidate なし",
+      "metrics": {}
+    },
+    {
+      "target": "adoption",
+      "status": "not_approved",
+      "detail": "Phase N 正式クローズ NG · freeze / 本番反映不可",
+      "metrics": {}
+    },
+    {
+      "target": "production activation",
+      "status": "not_approved",
+      "detail": "本番 TOML / portfolio / 購入ロジック変更なし",
+      "metrics": {}
+    }
+  ],
+  "n3_counterfactual_review": {
+    "n3_verdict": "win_focus_signal_found_but_gate_unmet",
+    "verdict_rationale": "win_focus ROI 100.3% >= 100% だが gate proxy False (window min 89.72791798107255% < 90.0% 等). 単独採用不可 · sensitivity only.",
+    "comparison": [
+      {
+        "scenario_key": "N3_i5_current_4preset",
+        "role": "baseline",
+        "d6_roi_pct": 87.86026501462743,
+        "window_min_roi_pct": 83.0912087215567,
+        "purchase_rate_pct": 37.005649717514125,
+        "portfolio_roi_pct": 80.92752794261338,
+        "gate_proxy_all_passed": false,
+        "sensitivity_only": false
+      },
+      {
+        "scenario_key": "N3_i5_d6_baseline_only",
+        "role": "d6_reference",
+        "d6_roi_pct": 87.86026501462743,
+        "window_min_roi_pct": 83.0912087215567,
+        "purchase_rate_pct": 37.005649717514125,
+        "portfolio_roi_pct": null,
+        "gate_proxy_all_passed": false,
+        "sensitivity_only": false
+      },
+      {
+        "scenario_key": "N3_i5_win_focus_sensitivity",
+        "role": "sensitivity",
+        "d6_roi_pct": 100.32819383259913,
+        "window_min_roi_pct": 89.72791798107255,
+        "purchase_rate_pct": 29.47269303201507,
+        "portfolio_roi_pct": null,
+        "gate_proxy_all_passed": null,
+        "sensitivity_only": true
+      },
+      {
+        "scenario_key": "N3_i5_win_plus_wide_sensitivity",
+        "role": "sensitivity",
+        "d6_roi_pct": 90.17782236002189,
+        "window_min_roi_pct": 78.1855978712789,
+        "purchase_rate_pct": 33.490269930947896,
+        "portfolio_roi_pct": null,
+        "gate_proxy_all_passed": null,
+        "sensitivity_only": true
+      },
+      {
+        "scenario_key": "N3_i5_no_l2_overlay",
+        "role": "n2_conclusion_fixed",
+        "d6_roi_pct": 87.86026501462743,
+        "window_min_roi_pct": null,
+        "purchase_rate_pct": null,
+        "portfolio_roi_pct": null,
+        "gate_proxy_all_passed": null,
+        "sensitivity_only": false
+      },
+      {
+        "scenario_key": "N3_i5_preset_rebalanced_counterfactual",
+        "role": "counterfactual_portfolio",
+        "d6_roi_pct": 90.17782236002189,
+        "window_min_roi_pct": null,
+        "purchase_rate_pct": null,
+        "portfolio_roi_pct": 81.46244233669707,
+        "gate_proxy_all_passed": false,
+        "sensitivity_only": false
+      }
+    ]
+  },
+  "n4_verdict": "d6_gate_recheck_failed",
+  "e5_reopen": "not_approved",
+  "adoption": "not_approved",
+  "production_activation": "not_approved",
+  "phase_n_closure": "phase_n_closed_ng",
+  "verdict_rationale": "I5 D6 gate re-check NG (ROI 87.9%, window min 83.1%). N3 verdict=win_focus_signal_found_but_gate_unmet. No valid E5 pass candidate.",
+  "conclusion_lines": [
+    "N4 verdict: d6_gate_recheck_failed",
+    "I5 D6 remains below the D6 adoption gate.",
+    "N3 counterfactuals did not produce a valid pass candidate.",
+    "Win-focus signal reached ROI >= 100% but failed the window-min criterion and remains sensitivity-only.",
+    "L2/P1 overlays remain rejected for D6 remediation.",
+    "E5 reopening is not approved.",
+    "No production TOML change.",
+    "No portfolio replacement.",
+    "No gate threshold adoption.",
+    "No selector adoption.",
+    "No bet composition production change.",
+    "No purchase logic change."
+  ],
+  "diagnostic_only": true,
+  "next_lanes": [
+    "P0 / Doctrine W1 (w23 DB 到達後)",
+    "新 selector 設計 / preset 再設計の上位方針検討",
+    "Phase M 日次 shadow 継続 (定義変更なし)"
+  ],
+  "prohibition": [
+    "本番 TOML 変更",
+    "portfolio 差替",
+    "gate 閾値採用",
+    "selector 採用",
+    "券種構成本番変更",
+    "実購入ロジック変更",
+    "adoption 判定",
+    "本番 shadow run 本番化",
+    "Phase M L2 slice 定義変更"
+  ]
+}

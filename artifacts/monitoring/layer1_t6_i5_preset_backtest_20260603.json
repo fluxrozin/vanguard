@@ -1,0 +1,314 @@
+{
+  "generated_at": "2026-06-03T09:41:00.925886+00:00",
+  "approach": "layer1_t6_i5_preset_backtest",
+  "approach_version": "layer1_t6_i5_preset_backtest_v1",
+  "phase": "I5_preset_backtest",
+  "pipeline": {
+    "oof_source": "i2_0",
+    "calibration_method": "c8_race_wise_popularity_band",
+    "calibration_protocol": "leave_one_eval_window_out (I3b)",
+    "label": "I2-0 t6 Layer1 baseline + I3b LOO c8 (race-wise + popularity-band calibration)",
+    "upstream_wf_manifest": "artifacts/baseline_t6_native/full/baseline_t6_native_full_metrics.json",
+    "i3b_oof_root": "artifacts/baseline_t6_native/i3b_calibrated"
+  },
+  "oof_paths": {
+    "eval_2025H2": "artifacts/baseline_t6_native/i5/oof_predictions_eval_2025H2.csv",
+    "eval_2026H1": "artifacts/baseline_t6_native/i5/oof_predictions_eval_2026H1.csv"
+  },
+  "layer1_metrics": {
+    "g2_raw": {
+      "win_auc": 0.7995536850614609,
+      "pr_auc": 0.25334070480091364,
+      "log_loss": 0.2250427554424992,
+      "brier_score": 0.06127371258564909,
+      "ece": 0.01534894259983175,
+      "ranking": {
+        "available": true,
+        "n_rows": 43767,
+        "n_races_scored": 3186,
+        "pr_auc_win": 0.25334070480091364,
+        "top1_win_rate": 0.290646578782172,
+        "top2_in_win_rate": 0.4830508474576271,
+        "top3_in_win_rate": 0.6139359698681732,
+        "ndcg_at_3_mean": 0.4772528901758608,
+        "ndcg_at_5_mean": 0.5465311306972367,
+        "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+      },
+      "race_wise_auc": {
+        "available": true,
+        "race_wise_auc_mean": 0.7904571459296175,
+        "n_races_scored": 3186,
+        "by_window": [
+          {
+            "window": "eval_2025H2",
+            "race_wise_auc_mean": 0.7875777236467085,
+            "n_races_scored": 1728
+          },
+          {
+            "window": "eval_2026H1",
+            "race_wise_auc_mean": 0.7938697945612132,
+            "n_races_scored": 1458
+          }
+        ],
+        "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+      },
+      "ev_band": {
+        "available": true,
+        "by_ev_band": [
+          {
+            "ev_band": "0.80未満",
+            "n_rows": 34587,
+            "mean_eri": 0.3382942639562241,
+            "mean_ev": -0.6617057360437759,
+            "realized_roi": 0.7051551160840779,
+            "win_rate": 0.05869257235377454
+          },
+          {
+            "ev_band": "0.80-1.00",
+            "n_rows": 3892,
+            "mean_eri": 0.8936704958753726,
+            "mean_ev": -0.10632950412462751,
+            "realized_roi": 0.7970195272353545,
+            "win_rate": 0.13386433710174717
+          },
+          {
+            "ev_band": "1.00-1.10",
+            "n_rows": 1283,
+            "mean_eri": 1.0479073780743626,
+            "mean_ev": 0.04790737807436256,
+            "realized_roi": 0.9091971940763834,
+            "win_rate": 0.13406079501169135
+          },
+          {
+            "ev_band": "1.10-1.25",
+            "n_rows": 1423,
+            "mean_eri": 1.1712549909015109,
+            "mean_ev": 0.17125499090151078,
+            "realized_roi": 0.9799718903724526,
+            "win_rate": 0.13843991567111735
+          },
+          {
+            "ev_band": "1.25以上",
+            "n_rows": 2582,
+            "mean_eri": 1.627228546002434,
+            "mean_ev": 0.6272285460024338,
+            "realized_roi": 0.752285050348567,
+            "win_rate": 0.10418280402788536
+          }
+        ],
+        "realized_roi_monotonic": false,
+        "realized_roi_inversions": 1,
+        "realized_roi_pairs": 4,
+        "predicted_ev_monotonic": true,
+        "predicted_ev_inversions": 0
+      }
+    },
+    "i5_calibrated": {
+      "win_auc": 0.8027942993885732,
+      "pr_auc": 0.2528176217391339,
+      "log_loss": 0.2212419413657112,
+      "brier_score": 0.061131829292925564,
+      "ece": 0.014791011910681176,
+      "ranking": {
+        "available": true,
+        "n_rows": 43767,
+        "n_races_scored": 3186,
+        "pr_auc_win": 0.2528176217391339,
+        "top1_win_rate": 0.28185812931575643,
+        "top2_in_win_rate": 0.4783427495291902,
+        "top3_in_win_rate": 0.6104833647206529,
+        "ndcg_at_3_mean": 0.4716666022902453,
+        "ndcg_at_5_mean": 0.5401612860486699,
+        "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+      },
+      "race_wise_auc": {
+        "available": true,
+        "race_wise_auc_mean": 0.7876784549350185,
+        "n_races_scored": 3186,
+        "by_window": [
+          {
+            "window": "eval_2025H2",
+            "race_wise_auc_mean": 0.7852370614229784,
+            "n_races_scored": 1728
+          },
+          {
+            "window": "eval_2026H1",
+            "race_wise_auc_mean": 0.7905719583566957,
+            "n_races_scored": 1458
+          }
+        ],
+        "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+      },
+      "ev_band": {
+        "available": true,
+        "by_ev_band": [
+          {
+            "ev_band": "0.80未満",
+            "n_rows": 30602,
+            "mean_eri": 0.370979208852567,
+            "mean_ev": -0.6290207911474329,
+            "realized_roi": 0.6982909613750735,
+            "win_rate": 0.056434219985621856
+          },
+          {
+            "ev_band": "0.80-1.00",
+            "n_rows": 4690,
+            "mean_eri": 0.8934284115452144,
+            "mean_ev": -0.10657158845478563,
+            "realized_roi": 0.7377185501066098,
+            "win_rate": 0.12601279317697228
+          },
+          {
+            "ev_band": "1.00-1.10",
+            "n_rows": 1745,
+            "mean_eri": 1.0474860491964326,
+            "mean_ev": 0.0474860491964326,
+            "realized_roi": 0.7446418338108882,
+            "win_rate": 0.11002865329512894
+          },
+          {
+            "ev_band": "1.10-1.25",
+            "n_rows": 2021,
+            "mean_eri": 1.1714399790371255,
+            "mean_ev": 0.17143997903712527,
+            "realized_roi": 0.8331024245423058,
+            "win_rate": 0.11232063334982682
+          },
+          {
+            "ev_band": "1.25以上",
+            "n_rows": 4709,
+            "mean_eri": 1.7138165987916942,
+            "mean_ev": 0.713816598791694,
+            "realized_roi": 0.8881928222552559,
+            "win_rate": 0.09598640900403482
+          }
+        ],
+        "realized_roi_monotonic": true,
+        "realized_roi_inversions": 0,
+        "realized_roi_pairs": 4,
+        "predicted_ev_monotonic": true,
+        "predicted_ev_inversions": 0
+      }
+    }
+  },
+  "preset_comparison": [
+    {
+      "key": "standard",
+      "label": "standard",
+      "i5_roi_pct": 58.78818047867469,
+      "g2_roi_pct": 74.75408680947012,
+      "delta_pt": -15.965906330795434
+    },
+    {
+      "key": "candidate_standard_v3",
+      "label": "v3",
+      "i5_roi_pct": 84.69915552427868,
+      "g2_roi_pct": 69.46534653465346,
+      "delta_pt": 15.233808989625217
+    },
+    {
+      "key": "v31_d3",
+      "label": "D3",
+      "i5_roi_pct": 88.78556490443071,
+      "g2_roi_pct": 47.670915411355736,
+      "delta_pt": 41.11464949307498
+    },
+    {
+      "key": "v31_d6",
+      "label": "D6",
+      "i5_roi_pct": 87.86026501462743,
+      "g2_roi_pct": 68.72766415500539,
+      "delta_pt": 19.132600859622045
+    }
+  ],
+  "g2_baseline_unified": "artifacts/monitoring/standard_v3_unified_quad_t6_native_g2_20260603.json",
+  "unified_json": "artifacts/monitoring/standard_v3_unified_quad_t6_native_i5_20260603.json",
+  "compliance_json": "artifacts/monitoring/phase_i5_t6_native_compliance_20260603.json",
+  "gate_json": "artifacts/monitoring/phase_i5_t6_native_d6_gate_20260603.json",
+  "gate": {
+    "generated_at": "2026-06-03T09:41:00.925756+00:00",
+    "approach": "layer1_t6_i5_preset_backtest",
+    "approach_version": "layer1_t6_i5_preset_backtest_v1",
+    "phase": "I5_preset_backtest",
+    "series_id": "t6_native_i5_v1",
+    "unified_json": "artifacts/monitoring/standard_v3_unified_quad_t6_native_i5_20260603.json",
+    "compliance_json": "artifacts/monitoring/phase_i5_t6_native_compliance_20260603.json",
+    "gates": [
+      {
+        "metric": "compliance_passed",
+        "minimum": "true",
+        "value": 1.0,
+        "passed": true,
+        "phase": "g2_full",
+        "comment": "t6 契約検証"
+      },
+      {
+        "metric": "D6 ROI (%)",
+        "minimum": ">= 100 (理想 >= 105)",
+        "value": 87.86026501462743,
+        "passed": false,
+        "phase": "g2_full",
+        "comment": "G2-full 本判定"
+      },
+      {
+        "metric": "D6 購入率 (%)",
+        "minimum": ">= 5",
+        "value": 37.005649717514125,
+        "passed": true,
+        "phase": "g2_full",
+        "comment": "G2-full 本判定"
+      },
+      {
+        "metric": "D6 窓別 ROI",
+        "minimum": "片窓 90% 未満なし",
+        "value": 83.0912087215567,
+        "passed": false,
+        "phase": "g2_full",
+        "comment": "eval_2025H2 / eval_2026H1"
+      },
+      {
+        "metric": "D6 Max DD vs v3 (%)",
+        "minimum": "v3 より悪化しない",
+        "value": -295.78233195775334,
+        "passed": true,
+        "phase": "g2_full",
+        "comment": "t6-native 窓内比較"
+      },
+      {
+        "metric": "D6 ROI 理想 (%)",
+        "minimum": ">= 105 (参考)",
+        "value": 87.86026501462743,
+        "passed": false,
+        "phase": "g2_full",
+        "comment": "参考指標。all_passed 判定には含めない"
+      },
+      {
+        "metric": "future_info_pass",
+        "minimum": "pass",
+        "value": 1.0,
+        "passed": true,
+        "phase": "g2_full",
+        "comment": "§10.1 Layer1 t6 契約"
+      }
+    ],
+    "all_passed": false,
+    "verdict": "I5: D6 ROI ゲート未達。Layer1+calibration 再設計だけでは D6 回復に不足。本番採用・freeze 禁止継続。D6_t6 gate / EV 帯の再探索は Phase I 禁止事項のまま。"
+  },
+  "judgment": {
+    "pipeline_adopted": "I2-0 t6 Layer1 baseline + I3b LOO c8 (race-wise + popularity-band calibration)",
+    "d6_roi_i5_pct": 87.86026501462743,
+    "d6_roi_g2_pct": 68.72766415500539,
+    "d6_delta_pt": 19.132600859622045,
+    "d6_gate_all_passed": false,
+    "ece_g2_raw": 0.01534894259983175,
+    "ece_i5_calibrated": 0.014791011910681176,
+    "proceed_e5_if_gate_pass": false,
+    "note": "I5 は I1-I4 採用パイプライン (I2-0 + I3b c8 LOO) の formal 4 preset BT。G2-full raw OOF との差分で calibration 効果を評価。"
+  },
+  "prohibition": [
+    "D6_t6 gate 再チューニング",
+    "EV 帯閾値再探索",
+    "券種調整",
+    "adoption / freeze / shadow run / 本番投入 (ゲート PASS + 合議前)"
+  ]
+}

@@ -1,9 +1,14 @@
 # Phase G: t6-native OOF evaluation
 
-Status: **G1-short 実行済み · G2-full 実装済み · WF 実行待ち**  
-Related: [`v31_phase_f_t6_history_remediation.md`](./v31_phase_f_t6_history_remediation.md) · [`v31_phase_e_pre_race_odds_remediation.md`](./v31_phase_e_pre_race_odds_remediation.md)
+Status: **G1-short 完了 · G2-full 完走 (2026-06-03) · D6 ROI ゲート未達 · §10.1 PASS → Phase I**  
+Related: [`v31_phase_f_t6_history_remediation.md`](./v31_phase_f_t6_history_remediation.md) · [`v31_phase_e_pre_race_odds_remediation.md`](./v31_phase_e_pre_race_odds_remediation.md) · [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.md)
 
-**2026-06-03**: G1-short 結果 — D6 ROI 87.0% (暫定ゲート未達)。**G2-full を先行** (Layer1 再生成のみ。D6 再チューニング禁止)。
+**2026-06-03 確定**:
+
+- G1-short: D6 ROI **87.0%**（暫定ゲート未達）→ G2-full へ進行。
+- G2-full: Layer1 t6 WF 再生成 + batch **完走**。
+- §10.1 設計監査: **PASS** — [`standard_v31_design_audit_t6_native_g2_20260603.md`](../../docs/analysis/evidence/standard_v31_design_audit_t6_native_g2_20260603.md)。
+- D6 本判定ゲート: **未達** — [`standard_v31_t6_native_failure_analysis_20260603.md`](../../docs/analysis/evidence/standard_v31_t6_native_failure_analysis_20260603.md) → **Phase I** へ。
 
 ---
 
@@ -141,9 +146,21 @@ uv run task analysis:run-phase-g-t6-native-g2-batch
 | Max DD | v3 以下 |
 
 **G2-full 通過** → t6-native full 条件付き候補 (legacy adoption とは別系列)。  
-**G2-full 未達** → t6-native 前提の再探索 (分解分析後)。
+**G2-full 未達** → t6-native 前提の再探索 (分解分析後) — **2026-06-03 確定: D6 ROI 未達 · §10.1 は PASS**。
 
-G2-full 通過まで freeze / shadow run / 本番投入判断は行わない。
+G2-full **D6 ROI ゲート通過まで** freeze / shadow run / 本番投入判断は行わない。  
+§10.1 PASS 後も **Phase J3→M の shadow 診断**は research レーンとして実施済み（adoption ではない）。
+
+---
+
+## G2-full 実行結果 (2026-06-03)
+
+| 項目 | 判定 | 正本 |
+| --- | --- | --- |
+| compliance | pass | `phase_g_t6_native_g2_compliance_20260603.json` |
+| §10.1 設計監査 | **pass** | [`standard_v31_design_audit_t6_native_g2_20260603.md`](../../docs/analysis/evidence/standard_v31_design_audit_t6_native_g2_20260603.md) |
+| D6 ROI ゲート | **未達** | `phase_g_t6_native_g2_d6_gate_20260603.json` · failure_analysis |
+| 次工程 | Phase I | [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.md) |
 
 ---
 
@@ -175,10 +192,12 @@ G2-full 通過まで freeze / shadow run / 本番投入判断は行わない。
 ## 最短ルート
 
 ```
-t6-native window 定義
-  → G1-short 同一窓 BT (4 preset)
-  → D6 暫定ゲート確認
-  → G2-full Layer1 OOF 再生成
-  → §10.1 full 再監査
-  → adoption 更新可否判断
+t6-native window 定義                    ✅
+  → G1-short 同一窓 BT (4 preset)        ✅
+  → D6 暫定ゲート確認                    ❌ (87.0%)
+  → G2-full Layer1 OOF 再生成            ✅
+  → §10.1 full 再監査                    ✅ PASS
+  → D6 本判定ゲート                      ❌
+  → Phase I (Layer1 再設計)              I0–I4 ✅ · I5 ⏳
+  → adoption 更新可否判断                E5 部分
 ```

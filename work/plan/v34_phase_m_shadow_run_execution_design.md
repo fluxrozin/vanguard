@@ -1,7 +1,7 @@
 # v34 Phase M: production-like shadow run execution design
 
-Status: **M0.4 完了 · Phase M 初回 shadow run evidence 固定済み**  
-Related: [`v33_phase_l_shadow_run_design.md`](./v33_phase_l_shadow_run_design.md) · [`t6_native_ev_phase_l_conclusion_20260603.md`](../../docs/analysis/evidence/t6_native_ev_phase_l_conclusion_20260603.md)
+Status: **M0.4–M1.1 完了 · M1 日次 shadow 観測継続中**  
+Related: [`v33_phase_l_shadow_run_design.md`](./v33_phase_l_shadow_run_design.md) · [`t6_native_ev_phase_l_conclusion_20260603.md`](../../docs/analysis/evidence/t6_native_ev_phase_l_conclusion_20260603.md) · 監査 [`plan_implementation_audit_20260603.md`](../review/plan_implementation_audit_20260603.md) AUD-16
 
 ---
 
@@ -107,6 +107,7 @@ shadow run は **レース前生成** と **レース後評価** を必ず分離
 | M0.4 | 初回 shadow run 診断実行 · evidence 固定 | ✅ **2026-06-03** — [`t6_native_ev_shadow_run_execution_20260603.md`](../../docs/analysis/evidence/t6_native_ev_shadow_run_execution_20260603.md) |
 | M1.0 | 日次観測ループ（pre-race → settlement → rollup） | ✅ **2026-06-03** |
 | M1.1 | 観測メトリクス横断 rollup | ✅ **2026-06-03** — `artifacts/monitoring/shadow_run/phase_m_observation_rollup_latest.json` |
+| M1.2 | **日次 shadow 観測継続**（運用） | 🟡 **進行中** — `scripts/run_phase_m_shadow_run_daily.sh` · `analysis:run-phase-m-shadow-run-daily-batch` |
 
 ### 実行コマンド
 

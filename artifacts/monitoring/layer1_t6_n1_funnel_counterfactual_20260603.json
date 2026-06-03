@@ -1,0 +1,494 @@
+{
+  "generated_at": "2026-06-03T10:00:33.501518+00:00",
+  "approach": "layer1_t6_n1_funnel_counterfactual",
+  "approach_version": "layer1_t6_n1_funnel_counterfactual_v1",
+  "analysis_phase": "N1",
+  "source_phase": "I5",
+  "input_oof": "frozen_i5",
+  "plan_ref": "work/plan/v35_phase_n_strategy_layer_remediation.md",
+  "oof_paths": {
+    "eval_2025H2": "artifacts/baseline_t6_native/i5/oof_predictions_eval_2025H2.csv",
+    "eval_2026H1": "artifacts/baseline_t6_native/i5/oof_predictions_eval_2026H1.csv"
+  },
+  "settlement_dir": "artifacts/monitoring/preset_backtest_milp_settlement/t6_native_i5",
+  "d6_gate_reference": {
+    "d6_roi_pct": 87.86026501462743,
+    "d6_window_min_roi_pct": 83.0912087215567,
+    "d6_gate_all_passed": false,
+    "source": "artifacts/monitoring/layer1_t6_i5_preset_backtest_20260603.json"
+  },
+  "funnel": {
+    "profile_id": "D6",
+    "stages": [
+      {
+        "stage": "all_candidates",
+        "n_remaining": 40579,
+        "n_excluded": 0,
+        "remaining_virtual": {
+          "available": true,
+          "n_bets": 40579,
+          "total_bet": 12114900,
+          "total_return": 9830340,
+          "total_profit": -2284560,
+          "recovery_rate_pct": 81.1425599881138,
+          "roi": 0.811425599881138,
+          "hit_rate": 0.11804135143793588
+        },
+        "excluded_virtual": {
+          "available": false,
+          "n_bets": 0,
+          "recovery_rate_pct": null,
+          "roi": null,
+          "total_profit": 0
+        }
+      },
+      {
+        "stage": "ev_threshold_pass",
+        "n_remaining": 36014,
+        "n_excluded": 4565,
+        "remaining_virtual": {
+          "available": true,
+          "n_bets": 36014,
+          "total_bet": 10804200,
+          "total_return": 8749290,
+          "total_profit": -2054910,
+          "recovery_rate_pct": 80.9804520464264,
+          "roi": 0.8098045204642639,
+          "hit_rate": 0.12164713722441273
+        },
+        "excluded_virtual": {
+          "available": true,
+          "n_bets": 4565,
+          "total_bet": 1310700,
+          "total_return": 1081050,
+          "total_profit": -229650,
+          "recovery_rate_pct": 82.47882810711833,
+          "roi": 0.8247882810711833,
+          "hit_rate": 0.0895947426067908
+        }
+      },
+      {
+        "stage": "after_low_odds_exclusion",
+        "n_remaining": 19564,
+        "n_excluded": 16450,
+        "remaining_virtual": {
+          "available": true,
+          "n_bets": 19564,
+          "total_bet": 5869200,
+          "total_return": 4711410,
+          "total_profit": -1157790,
+          "recovery_rate_pct": 80.27346145982418,
+          "roi": 0.8027346145982417,
+          "hit_rate": 0.06200163565732979
+        },
+        "excluded_virtual": {
+          "available": true,
+          "n_bets": 16450,
+          "total_bet": 4935000,
+          "total_return": 4037880,
+          "total_profit": -897120,
+          "recovery_rate_pct": 81.82127659574469,
+          "roi": 0.8182127659574469,
+          "hit_rate": 0.1925835866261398
+        }
+      },
+      {
+        "stage": "after_weak_ev_exclusion",
+        "n_remaining": 15906,
+        "n_excluded": 3658,
+        "remaining_virtual": {
+          "available": true,
+          "n_bets": 15906,
+          "total_bet": 4771800,
+          "total_return": 3920550,
+          "total_profit": -851250,
+          "recovery_rate_pct": 82.16081981642147,
+          "roi": 0.8216081981642147,
+          "hit_rate": 0.06506978498679744
+        },
+        "excluded_virtual": {
+          "available": true,
+          "n_bets": 3658,
+          "total_bet": 1097400,
+          "total_return": 790860,
+          "total_profit": -306540,
+          "recovery_rate_pct": 72.06670311645708,
+          "roi": 0.7206670311645708,
+          "hit_rate": 0.04866047020229634
+        }
+      },
+      {
+        "stage": "after_gate",
+        "n_remaining": 6032,
+        "n_excluded": 9874,
+        "remaining_virtual": {
+          "available": true,
+          "n_bets": 6032,
+          "total_bet": 1809600,
+          "total_return": 1575990,
+          "total_profit": -233610,
+          "recovery_rate_pct": 87.0905172413793,
+          "roi": 0.8709051724137931,
+          "hit_rate": 0.0666445623342175
+        },
+        "excluded_virtual": {
+          "available": true,
+          "n_bets": 9874,
+          "total_bet": 2962200,
+          "total_return": 2344560,
+          "total_profit": -617640,
+          "recovery_rate_pct": 79.149280939842,
+          "roi": 0.79149280939842,
+          "hit_rate": 0.06410775774762001
+        }
+      },
+      {
+        "stage": "selector_adopted",
+        "n_remaining": 6032,
+        "n_excluded": 9874,
+        "remaining_virtual": {
+          "available": true,
+          "n_bets": 6032,
+          "total_bet": 1809600,
+          "total_return": 1575990,
+          "total_profit": -233610,
+          "recovery_rate_pct": 87.0905172413793,
+          "roi": 0.8709051724137931,
+          "hit_rate": 0.0666445623342175
+        },
+        "excluded_virtual": {
+          "available": true,
+          "n_bets": 9874,
+          "total_bet": 2962200,
+          "total_return": 2344560,
+          "total_profit": -617640,
+          "recovery_rate_pct": 79.149280939842,
+          "roi": 0.79149280939842,
+          "hit_rate": 0.06410775774762001
+        }
+      },
+      {
+        "stage": "purchased",
+        "n_remaining": 6032,
+        "n_excluded": 0,
+        "remaining_virtual": {
+          "available": true,
+          "n_bets": 6032,
+          "total_bet": 2905500,
+          "total_return": 2552780,
+          "total_profit": -352720,
+          "recovery_rate_pct": 87.86026501462743,
+          "roi": 0.8786026501462743,
+          "hit_rate": 0.0666445623342175
+        },
+        "excluded_virtual": {
+          "available": false,
+          "n_bets": 0,
+          "recovery_rate_pct": null,
+          "roi": null,
+          "total_profit": 0
+        }
+      }
+    ],
+    "final_purchased_roi": {
+      "available": true,
+      "n_bets": 6032,
+      "total_bet": 2905500,
+      "total_return": 2552780,
+      "total_profit": -352720,
+      "recovery_rate_pct": 87.86026501462743,
+      "roi": 0.8786026501462743,
+      "hit_rate": 0.0666445623342175
+    }
+  },
+  "stage_rows": [
+    {
+      "stage_name": "all_candidates",
+      "passed_n": 40579,
+      "passed_stake": 12114900,
+      "passed_payout": 9830340,
+      "passed_roi_pct": 81.1425599881138,
+      "excluded_n": 0,
+      "excluded_stake": 0,
+      "excluded_payout": 0,
+      "excluded_roi_pct": 0.0,
+      "inversion_pt": -81.1425599881138,
+      "excluded_beats_passed": false
+    },
+    {
+      "stage_name": "ev_threshold_pass",
+      "passed_n": 36014,
+      "passed_stake": 10804200,
+      "passed_payout": 8749290,
+      "passed_roi_pct": 80.9804520464264,
+      "excluded_n": 4565,
+      "excluded_stake": 1310700,
+      "excluded_payout": 1081050,
+      "excluded_roi_pct": 82.47882810711833,
+      "inversion_pt": 1.498376060691939,
+      "excluded_beats_passed": true
+    },
+    {
+      "stage_name": "after_low_odds_exclusion",
+      "passed_n": 19564,
+      "passed_stake": 5869200,
+      "passed_payout": 4711410,
+      "passed_roi_pct": 80.27346145982418,
+      "excluded_n": 16450,
+      "excluded_stake": 4935000,
+      "excluded_payout": 4037880,
+      "excluded_roi_pct": 81.82127659574469,
+      "inversion_pt": 1.5478151359205157,
+      "excluded_beats_passed": true
+    },
+    {
+      "stage_name": "after_weak_ev_exclusion",
+      "passed_n": 15906,
+      "passed_stake": 4771800,
+      "passed_payout": 3920550,
+      "passed_roi_pct": 82.16081981642147,
+      "excluded_n": 3658,
+      "excluded_stake": 1097400,
+      "excluded_payout": 790860,
+      "excluded_roi_pct": 72.06670311645708,
+      "inversion_pt": -10.094116699964388,
+      "excluded_beats_passed": false
+    },
+    {
+      "stage_name": "after_gate",
+      "passed_n": 6032,
+      "passed_stake": 1809600,
+      "passed_payout": 1575990,
+      "passed_roi_pct": 87.0905172413793,
+      "excluded_n": 9874,
+      "excluded_stake": 2962200,
+      "excluded_payout": 2344560,
+      "excluded_roi_pct": 79.149280939842,
+      "inversion_pt": -7.941236301537302,
+      "excluded_beats_passed": false
+    },
+    {
+      "stage_name": "selector_adopted",
+      "passed_n": 6032,
+      "passed_stake": 1809600,
+      "passed_payout": 1575990,
+      "passed_roi_pct": 87.0905172413793,
+      "excluded_n": 9874,
+      "excluded_stake": 2962200,
+      "excluded_payout": 2344560,
+      "excluded_roi_pct": 79.149280939842,
+      "inversion_pt": -7.941236301537302,
+      "excluded_beats_passed": false
+    },
+    {
+      "stage_name": "purchased",
+      "passed_n": 6032,
+      "passed_stake": 2905500,
+      "passed_payout": 2552780,
+      "passed_roi_pct": 87.86026501462743,
+      "excluded_n": 0,
+      "excluded_stake": 0,
+      "excluded_payout": 0,
+      "excluded_roi_pct": 0.0,
+      "inversion_pt": -87.86026501462743,
+      "excluded_beats_passed": false
+    }
+  ],
+  "window_stage_rows": [
+    {
+      "window": "eval_2025H2",
+      "stage_name": "all_candidates",
+      "passed_roi_pct": 82.68354142281181,
+      "excluded_roi_pct": 0.0,
+      "inversion_pt": -82.68354142281181,
+      "passed_n": 20594,
+      "excluded_n": 0
+    },
+    {
+      "window": "eval_2026H1",
+      "stage_name": "all_candidates",
+      "passed_roi_pct": 79.55312976843236,
+      "excluded_roi_pct": 0.0,
+      "inversion_pt": -79.55312976843236,
+      "passed_n": 19985,
+      "excluded_n": 0
+    },
+    {
+      "window": "eval_2025H2",
+      "stage_name": "ev_threshold_pass",
+      "passed_roi_pct": 82.78162297672897,
+      "excluded_roi_pct": 81.84841453982985,
+      "inversion_pt": -0.9332084368991218,
+      "passed_n": 18349,
+      "excluded_n": 2245
+    },
+    {
+      "window": "eval_2026H1",
+      "stage_name": "ev_threshold_pass",
+      "passed_roi_pct": 79.10953863572036,
+      "excluded_roi_pct": 83.09244203553146,
+      "inversion_pt": 3.982903399811107,
+      "passed_n": 17665,
+      "excluded_n": 2320
+    },
+    {
+      "window": "eval_2025H2",
+      "stage_name": "after_low_odds_exclusion",
+      "passed_roi_pct": 82.36981053939331,
+      "excluded_roi_pct": 83.23935558112773,
+      "inversion_pt": 0.8695450417344119,
+      "passed_n": 9659,
+      "excluded_n": 8690
+    },
+    {
+      "window": "eval_2026H1",
+      "stage_name": "after_low_odds_exclusion",
+      "passed_roi_pct": 78.22917718324078,
+      "excluded_roi_pct": 80.2332474226804,
+      "inversion_pt": 2.0040702394396277,
+      "passed_n": 9905,
+      "excluded_n": 7760
+    },
+    {
+      "window": "eval_2025H2",
+      "stage_name": "after_weak_ev_exclusion",
+      "passed_roi_pct": 81.1996475327291,
+      "excluded_roi_pct": 87.79008746355686,
+      "inversion_pt": 6.590439930827756,
+      "passed_n": 7944,
+      "excluded_n": 1715
+    },
+    {
+      "window": "eval_2026H1",
+      "stage_name": "after_weak_ev_exclusion",
+      "passed_roi_pct": 83.11981914091938,
+      "excluded_roi_pct": 58.188368502316,
+      "inversion_pt": -24.931450638603373,
+      "passed_n": 7962,
+      "excluded_n": 1943
+    },
+    {
+      "window": "eval_2025H2",
+      "stage_name": "after_gate",
+      "passed_roi_pct": 81.38659320477502,
+      "excluded_roi_pct": 81.06906136412229,
+      "inversion_pt": -0.3175318406527339,
+      "passed_n": 3267,
+      "excluded_n": 4677
+    },
+    {
+      "window": "eval_2026H1",
+      "stage_name": "after_gate",
+      "passed_roi_pct": 93.83001808318264,
+      "excluded_roi_pct": 77.42158937848758,
+      "inversion_pt": -16.408428704695055,
+      "passed_n": 2765,
+      "excluded_n": 5197
+    },
+    {
+      "window": "eval_2025H2",
+      "stage_name": "selector_adopted",
+      "passed_roi_pct": 81.38659320477502,
+      "excluded_roi_pct": 81.06906136412229,
+      "inversion_pt": -0.3175318406527339,
+      "passed_n": 3267,
+      "excluded_n": 4677
+    },
+    {
+      "window": "eval_2026H1",
+      "stage_name": "selector_adopted",
+      "passed_roi_pct": 93.83001808318264,
+      "excluded_roi_pct": 77.42158937848758,
+      "inversion_pt": -16.408428704695055,
+      "passed_n": 2765,
+      "excluded_n": 5197
+    },
+    {
+      "window": "eval_2025H2",
+      "stage_name": "purchased",
+      "passed_roi_pct": 83.0912087215567,
+      "excluded_roi_pct": 0.0,
+      "inversion_pt": -83.0912087215567,
+      "passed_n": 3267,
+      "excluded_n": 0
+    },
+    {
+      "window": "eval_2026H1",
+      "stage_name": "purchased",
+      "passed_roi_pct": 93.52688657930412,
+      "excluded_roi_pct": 0.0,
+      "inversion_pt": -93.52688657930412,
+      "passed_n": 2765,
+      "excluded_n": 0
+    }
+  ],
+  "bet_type_purchased": [
+    {
+      "bet_type": "wide",
+      "n": 2489,
+      "stake_share": 0.41077267251763894,
+      "stake": 1193500,
+      "roi_pct": 87.98994553833263
+    },
+    {
+      "bet_type": "exacta",
+      "n": 1877,
+      "stake_share": 0.33030459473412493,
+      "stake": 959700,
+      "roi_pct": 77.0709596748984
+    },
+    {
+      "bet_type": "win",
+      "n": 1666,
+      "stake_share": 0.25892273274823613,
+      "stake": 752300,
+      "roi_pct": 101.41831716070718
+    }
+  ],
+  "purchase_rate": 0.37028894472361806,
+  "selector_inversion": {
+    "bought_roi_pct": 87.86026501462743,
+    "skipped_roi_pct": 0.0,
+    "inversion_pt": -87.86026501462743,
+    "skipped_beats_bought": false
+  },
+  "questions": [
+    {
+      "question_id": "Q1",
+      "question": "weak EV exclusion は、利益候補を落としていないか",
+      "answer": true,
+      "evidence": "aggregate: excluded ROI 72.06670311645708% vs passed 82.16081981642147% (inversion -10.094116699964388pt); window inversions at weak_ev: 1"
+    },
+    {
+      "question_id": "Q2",
+      "question": "gate は、通すべき候補より落とした候補のほうが高ROIになっていないか",
+      "answer": false,
+      "evidence": "after_gate: excluded ROI 79.149280939842% vs passed 87.0905172413793% (inversion -7.941236301537302pt)"
+    },
+    {
+      "question_id": "Q3",
+      "question": "selector は、購入候補より見送り候補のほうが高ROIになっていないか",
+      "answer": false,
+      "evidence": "purchased stage に skipped ticket 0 件 (I5 系列). gate-failed pool ROI 79.149280939842% vs purchased 87.86026501462743% (selector skip counterfactual 不可)."
+    },
+    {
+      "question_id": "Q4",
+      "question": "D6 の不振は bet_type 構成、特に wide 過多で説明できるか",
+      "answer": false,
+      "evidence": "wide stake_share 41.1% · wide ROI 87.98994553833263% (purchased stage bet_type breakdown on frozen I5 OOF)"
+    }
+  ],
+  "n1_verdict": "funnel_inversion_detected",
+  "diagnostic_only": true,
+  "next_step": "N2 I5 OOF + J3/K/L basket overlay offline backtest",
+  "prohibition": [
+    "本番 TOML 変更",
+    "portfolio 差替",
+    "gate 閾値採用",
+    "selector 採用",
+    "券種構成本番変更",
+    "実購入ロジック変更",
+    "adoption 判定",
+    "閾値 grid 最適化 (counterfactual diagnostic only)"
+  ]
+}

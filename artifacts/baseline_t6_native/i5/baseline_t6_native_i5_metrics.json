@@ -1,0 +1,24 @@
+{
+  "generated_at": "2026-06-03T09:38:39.599072+00:00",
+  "approach": "layer1_t6_i5_preset_backtest",
+  "approach_version": "layer1_t6_i5_preset_backtest_v1",
+  "phase": "I5_preset_backtest",
+  "series_id": "t6_native_i5_v1",
+  "pipeline": {
+    "oof_source": "i2_0",
+    "calibration_method": "c8_race_wise_popularity_band",
+    "calibration_protocol": "leave_one_eval_window_out (I3b)",
+    "label": "I2-0 t6 Layer1 baseline + I3b LOO c8 (race-wise + popularity-band calibration)",
+    "upstream_wf_manifest": "artifacts/baseline_t6_native/full/baseline_t6_native_full_metrics.json",
+    "i3b_oof_root": "artifacts/baseline_t6_native/i3b_calibrated"
+  },
+  "output_root": "artifacts/baseline_t6_native/i5",
+  "oof_paths": {
+    "eval_2025H2": "artifacts/baseline_t6_native/i5/oof_predictions_eval_2025H2.csv",
+    "eval_2026H1": "artifacts/baseline_t6_native/i5/oof_predictions_eval_2026H1.csv"
+  },
+  "eval_windows": [
+    "eval_2025H2",
+    "eval_2026H1"
+  ]
+}

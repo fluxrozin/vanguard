@@ -1,0 +1,664 @@
+{
+  "generated_at": "2026-06-03T10:31:09.610500+00:00",
+  "approach": "layer1_t6_n3_strategy_backtest",
+  "approach_version": "layer1_t6_n3_strategy_backtest_v1",
+  "analysis_phase": "N3",
+  "source_phase": "I5",
+  "input_oof": "frozen_i5",
+  "plan_ref": "work/plan/v35_phase_n_strategy_layer_remediation.md",
+  "n2_fixed_conclusion": {
+    "l2_overlay_rejected_for_d6_remediation": true,
+    "p1_wide_top3_rejected_for_d6_remediation": true,
+    "win_only_sensitivity_only": true,
+    "phase_m_l2_slice_unchanged": true,
+    "n2_verdict": "overlay_insufficient_for_d6_gate",
+    "summary": "L2/P1 overlay is insufficient for D6 gate remediation. Do not promote L2/P1 overlay to production strategy. Win-only signal is real but sensitivity-only because gate proxy remains false."
+  },
+  "n2_reference_json": "artifacts/monitoring/layer1_t6_n2_basket_overlay_20260603.json",
+  "i5_reference_json": "artifacts/monitoring/layer1_t6_i5_preset_backtest_20260603.json",
+  "unified_json": "artifacts/monitoring/standard_v3_unified_quad_t6_native_i5_20260603.json",
+  "d6_gate_reference": {
+    "d6_roi_pct": 87.86026501462743,
+    "d6_window_min_roi_pct": 83.0912087215567,
+    "d6_gate_all_passed": false,
+    "source": "artifacts/monitoring/layer1_t6_i5_preset_backtest_20260603.json"
+  },
+  "v3_reference": {
+    "max_drawdown_pct": -1348.3225108225108,
+    "roi_pct": 84.69915552427868,
+    "source": "artifacts/monitoring/standard_v3_unified_quad_t6_native_i5_20260603.json"
+  },
+  "scenarios": {
+    "N3_i5_current_4preset": {
+      "scenario_key": "N3_i5_current_4preset",
+      "role": "baseline",
+      "available": true,
+      "presets": [
+        {
+          "preset_key": "standard",
+          "label": "standard",
+          "available": true,
+          "roi_pct": 58.78818047867469,
+          "window_min_roi_pct": 56.6969296797623,
+          "window_rois_pct": [
+            60.73797614467102,
+            56.6969296797623
+          ],
+          "purchase_rate_pct": 40.96045197740113,
+          "max_drawdown_pct": -1309.8341836734694,
+          "n_bets": 1592,
+          "n_bet_races": 1305,
+          "total_bet": 2511100,
+          "total_return": 1476230,
+          "total_profit": -1034870,
+          "d6_gate_proxy_passed": null,
+          "gate_proxy": {
+            "ticket_roi_passed": null,
+            "window_roi_passed": null,
+            "purchase_rate_passed": null,
+            "max_dd_vs_v3_passed": null
+          }
+        },
+        {
+          "preset_key": "candidate_standard_v3",
+          "label": "v3",
+          "available": true,
+          "roi_pct": 84.69915552427868,
+          "window_min_roi_pct": 82.89411764705882,
+          "window_rois_pct": [
+            86.0262541976188,
+            82.89411764705882
+          ],
+          "purchase_rate_pct": 63.716258631512865,
+          "max_drawdown_pct": -1348.3225108225108,
+          "n_bets": 12826,
+          "n_bet_races": 2030,
+          "total_bet": 5115600,
+          "total_return": 4332870,
+          "total_profit": -782730,
+          "d6_gate_proxy_passed": null,
+          "gate_proxy": {
+            "ticket_roi_passed": null,
+            "window_roi_passed": null,
+            "purchase_rate_passed": null,
+            "max_dd_vs_v3_passed": null
+          }
+        },
+        {
+          "preset_key": "v31_d3",
+          "label": "D3",
+          "available": true,
+          "roi_pct": 88.78556490443071,
+          "window_min_roi_pct": 86.03060071285752,
+          "window_rois_pct": [
+            86.03060071285752,
+            92.28416869066018
+          ],
+          "purchase_rate_pct": 25.925925925925924,
+          "max_drawdown_pct": -215.41064027742536,
+          "n_bets": 4870,
+          "n_bet_races": 826,
+          "total_bet": 2056100,
+          "total_return": 1825520,
+          "total_profit": -230580,
+          "d6_gate_proxy_passed": null,
+          "gate_proxy": {
+            "ticket_roi_passed": null,
+            "window_roi_passed": null,
+            "purchase_rate_passed": null,
+            "max_dd_vs_v3_passed": null
+          }
+        },
+        {
+          "preset_key": "v31_d6",
+          "label": "D6",
+          "available": true,
+          "roi_pct": 87.86026501462743,
+          "window_min_roi_pct": 83.0912087215567,
+          "window_rois_pct": [
+            83.0912087215567,
+            93.52688657930412
+          ],
+          "purchase_rate_pct": 37.005649717514125,
+          "max_drawdown_pct": -295.78233195775334,
+          "n_bets": 6032,
+          "n_bet_races": 1179,
+          "total_bet": 2905500,
+          "total_return": 2552780,
+          "total_profit": -352720,
+          "d6_gate_proxy_passed": false,
+          "gate_proxy": {
+            "ticket_roi_passed": false,
+            "window_roi_passed": false,
+            "purchase_rate_passed": true,
+            "max_dd_vs_v3_passed": true
+          }
+        }
+      ],
+      "portfolio": {
+        "n_presets": 4,
+        "total_bet": 12588300.0,
+        "total_return": 10187400.0,
+        "total_profit": -2400900.0,
+        "portfolio_roi_pct": 80.92752794261338,
+        "preset_roi_spread_pt": 29.997384425756024,
+        "all_presets_positive_profit": false,
+        "note": "4 preset 合算 · adoption 判定ではない"
+      },
+      "d6_gate_all_passed": false,
+      "d6_gate": {
+        "generated_at": "2026-06-03T09:41:00.925756+00:00",
+        "approach": "layer1_t6_i5_preset_backtest",
+        "approach_version": "layer1_t6_i5_preset_backtest_v1",
+        "phase": "I5_preset_backtest",
+        "series_id": "t6_native_i5_v1",
+        "unified_json": "artifacts/monitoring/standard_v3_unified_quad_t6_native_i5_20260603.json",
+        "compliance_json": "artifacts/monitoring/phase_i5_t6_native_compliance_20260603.json",
+        "gates": [
+          {
+            "metric": "compliance_passed",
+            "minimum": "true",
+            "value": 1.0,
+            "passed": true,
+            "phase": "g2_full",
+            "comment": "t6 契約検証"
+          },
+          {
+            "metric": "D6 ROI (%)",
+            "minimum": ">= 100 (理想 >= 105)",
+            "value": 87.86026501462743,
+            "passed": false,
+            "phase": "g2_full",
+            "comment": "G2-full 本判定"
+          },
+          {
+            "metric": "D6 購入率 (%)",
+            "minimum": ">= 5",
+            "value": 37.005649717514125,
+            "passed": true,
+            "phase": "g2_full",
+            "comment": "G2-full 本判定"
+          },
+          {
+            "metric": "D6 窓別 ROI",
+            "minimum": "片窓 90% 未満なし",
+            "value": 83.0912087215567,
+            "passed": false,
+            "phase": "g2_full",
+            "comment": "eval_2025H2 / eval_2026H1"
+          },
+          {
+            "metric": "D6 Max DD vs v3 (%)",
+            "minimum": "v3 より悪化しない",
+            "value": -295.78233195775334,
+            "passed": true,
+            "phase": "g2_full",
+            "comment": "t6-native 窓内比較"
+          },
+          {
+            "metric": "D6 ROI 理想 (%)",
+            "minimum": ">= 105 (参考)",
+            "value": 87.86026501462743,
+            "passed": false,
+            "phase": "g2_full",
+            "comment": "参考指標。all_passed 判定には含めない"
+          },
+          {
+            "metric": "future_info_pass",
+            "minimum": "pass",
+            "value": 1.0,
+            "passed": true,
+            "phase": "g2_full",
+            "comment": "§10.1 Layer1 t6 契約"
+          }
+        ],
+        "all_passed": false,
+        "verdict": "I5: D6 ROI ゲート未達。Layer1+calibration 再設計だけでは D6 回復に不足。本番採用・freeze 禁止継続。D6_t6 gate / EV 帯の再探索は Phase I 禁止事項のまま。"
+      }
+    },
+    "N3_i5_d6_baseline_only": {
+      "scenario_key": "N3_i5_d6_baseline_only",
+      "role": "d6_reference",
+      "available": true,
+      "preset_key": "v31_d6",
+      "label": "D6",
+      "roi_pct": 87.86026501462743,
+      "window_min_roi_pct": 83.0912087215567,
+      "window_rois_pct": [
+        83.0912087215567,
+        93.52688657930412
+      ],
+      "purchase_rate_pct": 37.005649717514125,
+      "max_drawdown_pct": -295.78233195775334,
+      "n_bets": 6032,
+      "n_bet_races": 1179,
+      "total_bet": 2905500,
+      "total_return": 2552780,
+      "total_profit": -352720,
+      "d6_gate_proxy_passed": false,
+      "gate_proxy": {
+        "ticket_roi_passed": false,
+        "window_roi_passed": false,
+        "purchase_rate_passed": true,
+        "max_dd_vs_v3_passed": true
+      },
+      "funnel_ticket_roi_pct": 87.86026501462743,
+      "source": "I5 unified v31_d6 + N2 funnel purchased cross-check"
+    },
+    "N3_i5_win_focus_sensitivity": {
+      "scenario_key": "N3_i5_win_focus_sensitivity",
+      "role": "sensitivity",
+      "sensitivity_only": true,
+      "available": true,
+      "ticket_roi_pct": 100.32819383259913,
+      "window_min_roi_pct": 89.72791798107255,
+      "purchase_rate_race": 0.2947269303201507,
+      "max_drawdown_pct": -208.43373493975906,
+      "gate_proxy_all_passed": false,
+      "gate_proxy": {
+        "ticket_roi_pct": 100.32819383259913,
+        "ticket_roi_passed": true,
+        "window_min_roi_pct": 89.72791798107255,
+        "window_roi_passed": false,
+        "purchase_rate": 0.2947269303201507,
+        "purchase_rate_passed": true,
+        "max_drawdown_pct": -208.43373493975906,
+        "max_dd_vs_v3_passed": true,
+        "proxy_all_passed": false,
+        "note": "N2 gate proxy only; not adoption"
+      },
+      "exclude_top_3_roi_pct": 90.46347384683293,
+      "outlier_sensitive": false,
+      "skipped_roi_pct": null,
+      "overlap_pct_of_d6_baseline": 0.2519893899204244,
+      "n_tickets": 1520,
+      "bet_type_stake_share": [
+        {
+          "bet_type": "win",
+          "stake_share": 1.0,
+          "roi": 1.0032819383259912,
+          "n_tickets": 1520
+        }
+      ],
+      "v3_max_dd_pct_reference": -1348.3225108225108,
+      "diagnostic_note": "counterfactual only; not adoption"
+    },
+    "N3_i5_win_plus_wide_sensitivity": {
+      "scenario_key": "N3_i5_win_plus_wide_sensitivity",
+      "role": "sensitivity",
+      "sensitivity_only": true,
+      "available": true,
+      "ticket_roi_pct": 90.17782236002189,
+      "window_min_roi_pct": 78.1855978712789,
+      "purchase_rate_race": 0.33490269930947897,
+      "max_drawdown_pct": -1115.2317880794706,
+      "gate_proxy_all_passed": false,
+      "gate_proxy": {
+        "ticket_roi_pct": 90.17782236002189,
+        "ticket_roi_passed": false,
+        "window_min_roi_pct": 78.1855978712789,
+        "window_roi_passed": false,
+        "purchase_rate": 0.33490269930947897,
+        "purchase_rate_passed": true,
+        "max_drawdown_pct": -1115.2317880794706,
+        "max_dd_vs_v3_passed": true,
+        "proxy_all_passed": false,
+        "note": "N2 gate proxy only; not adoption"
+      },
+      "exclude_top_3_roi_pct": 83.87241033129507,
+      "outlier_sensitive": false,
+      "skipped_roi_pct": null,
+      "overlap_pct_of_d6_baseline": 0.6070954907161804,
+      "n_tickets": 3662,
+      "bet_type_stake_share": [
+        {
+          "bet_type": "wide",
+          "stake_share": 0.5849262697979246,
+          "roi": 0.8300653594771242,
+          "n_tickets": 2142
+        },
+        {
+          "bet_type": "win",
+          "stake_share": 0.4150737302020754,
+          "roi": 1.0032819383259912,
+          "n_tickets": 1520
+        }
+      ],
+      "v3_max_dd_pct_reference": -1348.3225108225108,
+      "diagnostic_note": "counterfactual only; not adoption"
+    },
+    "N3_i5_no_l2_overlay": {
+      "scenario_key": "N3_i5_no_l2_overlay",
+      "role": "n2_conclusion_fixed",
+      "available": true,
+      "l2_overlay_rejected": true,
+      "p1_overlay_rejected": true,
+      "reference_n2_verdict": "overlay_insufficient_for_d6_gate",
+      "d6_baseline_roi_pct": 87.86026501462743,
+      "l2_overlay_roi_pct": 67.78978388998034,
+      "p1_overlay_roi_pct": 69.86474301172227,
+      "l2_delta_vs_baseline_pt": -20.070481124647078,
+      "l2_skipped_roi_pct": 99.5292564892213,
+      "phase_m_l2_slice_unchanged": true,
+      "note": "L2/P1 excluded from N3 mainline; Phase M shadow-run definition unchanged"
+    },
+    "N3_i5_preset_rebalanced_counterfactual": {
+      "scenario_key": "N3_i5_preset_rebalanced_counterfactual",
+      "role": "counterfactual_portfolio",
+      "available": true,
+      "d6_counterfactual_bet_type_mix": "win+wide (after_gate universe)",
+      "d6_baseline_roi_pct": 87.86026501462743,
+      "d6_counterfactual_roi_pct": 90.17782236002189,
+      "delta_vs_d6_baseline_pt": 2.3175573453944622,
+      "portfolio_before": {
+        "n_presets": 4,
+        "total_bet": 12588300.0,
+        "total_return": 10187400.0,
+        "total_profit": -2400900.0,
+        "portfolio_roi_pct": 80.92752794261338,
+        "preset_roi_spread_pt": 29.997384425756024,
+        "all_presets_positive_profit": false,
+        "note": "4 preset 合算 · adoption 判定ではない"
+      },
+      "portfolio_after": {
+        "n_presets": 4,
+        "total_bet": 12588300.0,
+        "total_return": 10254736.628670435,
+        "total_profit": -2333563.371329564,
+        "portfolio_roi_pct": 81.46244233669707,
+        "preset_roi_spread_pt": 31.389641881347202,
+        "all_presets_positive_profit": false,
+        "note": "4 preset 合算 · adoption 判定ではない"
+      },
+      "presets_after_rebalance": [
+        {
+          "preset_key": "standard",
+          "label": "standard",
+          "available": true,
+          "roi_pct": 58.78818047867469,
+          "window_min_roi_pct": 56.6969296797623,
+          "window_rois_pct": [
+            60.73797614467102,
+            56.6969296797623
+          ],
+          "purchase_rate_pct": 40.96045197740113,
+          "max_drawdown_pct": -1309.8341836734694,
+          "n_bets": 1592,
+          "n_bet_races": 1305,
+          "total_bet": 2511100,
+          "total_return": 1476230,
+          "total_profit": -1034870,
+          "d6_gate_proxy_passed": null,
+          "gate_proxy": {
+            "ticket_roi_passed": null,
+            "window_roi_passed": null,
+            "purchase_rate_passed": null,
+            "max_dd_vs_v3_passed": null
+          }
+        },
+        {
+          "preset_key": "candidate_standard_v3",
+          "label": "v3",
+          "available": true,
+          "roi_pct": 84.69915552427868,
+          "window_min_roi_pct": 82.89411764705882,
+          "window_rois_pct": [
+            86.0262541976188,
+            82.89411764705882
+          ],
+          "purchase_rate_pct": 63.716258631512865,
+          "max_drawdown_pct": -1348.3225108225108,
+          "n_bets": 12826,
+          "n_bet_races": 2030,
+          "total_bet": 5115600,
+          "total_return": 4332870,
+          "total_profit": -782730,
+          "d6_gate_proxy_passed": null,
+          "gate_proxy": {
+            "ticket_roi_passed": null,
+            "window_roi_passed": null,
+            "purchase_rate_passed": null,
+            "max_dd_vs_v3_passed": null
+          }
+        },
+        {
+          "preset_key": "v31_d3",
+          "label": "D3",
+          "available": true,
+          "roi_pct": 88.78556490443071,
+          "window_min_roi_pct": 86.03060071285752,
+          "window_rois_pct": [
+            86.03060071285752,
+            92.28416869066018
+          ],
+          "purchase_rate_pct": 25.925925925925924,
+          "max_drawdown_pct": -215.41064027742536,
+          "n_bets": 4870,
+          "n_bet_races": 826,
+          "total_bet": 2056100,
+          "total_return": 1825520,
+          "total_profit": -230580,
+          "d6_gate_proxy_passed": null,
+          "gate_proxy": {
+            "ticket_roi_passed": null,
+            "window_roi_passed": null,
+            "purchase_rate_passed": null,
+            "max_dd_vs_v3_passed": null
+          }
+        },
+        {
+          "preset_key": "v31_d6",
+          "label": "D6",
+          "available": true,
+          "roi_pct": 90.17782236002189,
+          "window_min_roi_pct": 78.1855978712789,
+          "window_rois_pct": [
+            78.1855978712789,
+            104.73652331920049
+          ],
+          "purchase_rate_pct": 33.490269930947896,
+          "max_drawdown_pct": -295.78233195775334,
+          "n_bets": 6032,
+          "n_bet_races": 1179,
+          "total_bet": 2905500,
+          "total_return": 2620116.628670436,
+          "total_profit": -285383.37132956414,
+          "d6_gate_proxy_passed": false,
+          "gate_proxy": {
+            "ticket_roi_pct": 90.17782236002189,
+            "ticket_roi_passed": false,
+            "window_min_roi_pct": 78.1855978712789,
+            "window_roi_passed": false,
+            "purchase_rate": 0.33490269930947897,
+            "purchase_rate_passed": true,
+            "max_drawdown_pct": -1115.2317880794706,
+            "max_dd_vs_v3_passed": true,
+            "proxy_all_passed": false,
+            "note": "N2 gate proxy only; not adoption"
+          },
+          "counterfactual_source": "N3_i5_win_plus_wide_sensitivity"
+        }
+      ],
+      "gate_proxy_all_passed": false,
+      "note": "D6 slot only rebalanced; standard/v3/D3 unchanged · not adoption"
+    }
+  },
+  "comparison": [
+    {
+      "scenario_key": "N3_i5_current_4preset",
+      "role": "baseline",
+      "d6_roi_pct": 87.86026501462743,
+      "window_min_roi_pct": 83.0912087215567,
+      "purchase_rate_pct": 37.005649717514125,
+      "portfolio_roi_pct": 80.92752794261338,
+      "gate_proxy_all_passed": false,
+      "sensitivity_only": false
+    },
+    {
+      "scenario_key": "N3_i5_d6_baseline_only",
+      "role": "d6_reference",
+      "d6_roi_pct": 87.86026501462743,
+      "window_min_roi_pct": 83.0912087215567,
+      "purchase_rate_pct": 37.005649717514125,
+      "portfolio_roi_pct": null,
+      "gate_proxy_all_passed": false,
+      "sensitivity_only": false
+    },
+    {
+      "scenario_key": "N3_i5_win_focus_sensitivity",
+      "role": "sensitivity",
+      "d6_roi_pct": 100.32819383259913,
+      "window_min_roi_pct": 89.72791798107255,
+      "purchase_rate_pct": 29.47269303201507,
+      "portfolio_roi_pct": null,
+      "gate_proxy_all_passed": null,
+      "sensitivity_only": true
+    },
+    {
+      "scenario_key": "N3_i5_win_plus_wide_sensitivity",
+      "role": "sensitivity",
+      "d6_roi_pct": 90.17782236002189,
+      "window_min_roi_pct": 78.1855978712789,
+      "purchase_rate_pct": 33.490269930947896,
+      "portfolio_roi_pct": null,
+      "gate_proxy_all_passed": null,
+      "sensitivity_only": true
+    },
+    {
+      "scenario_key": "N3_i5_no_l2_overlay",
+      "role": "n2_conclusion_fixed",
+      "d6_roi_pct": 87.86026501462743,
+      "window_min_roi_pct": null,
+      "purchase_rate_pct": null,
+      "portfolio_roi_pct": null,
+      "gate_proxy_all_passed": null,
+      "sensitivity_only": false
+    },
+    {
+      "scenario_key": "N3_i5_preset_rebalanced_counterfactual",
+      "role": "counterfactual_portfolio",
+      "d6_roi_pct": 90.17782236002189,
+      "window_min_roi_pct": null,
+      "purchase_rate_pct": null,
+      "portfolio_roi_pct": 81.46244233669707,
+      "gate_proxy_all_passed": false,
+      "sensitivity_only": false
+    }
+  ],
+  "preset_snapshots": [
+    {
+      "preset_key": "standard",
+      "label": "standard",
+      "available": true,
+      "roi_pct": 58.78818047867469,
+      "window_min_roi_pct": 56.6969296797623,
+      "window_rois_pct": [
+        60.73797614467102,
+        56.6969296797623
+      ],
+      "purchase_rate_pct": 40.96045197740113,
+      "max_drawdown_pct": -1309.8341836734694,
+      "n_bets": 1592,
+      "n_bet_races": 1305,
+      "total_bet": 2511100,
+      "total_return": 1476230,
+      "total_profit": -1034870,
+      "d6_gate_proxy_passed": null,
+      "gate_proxy": {
+        "ticket_roi_passed": null,
+        "window_roi_passed": null,
+        "purchase_rate_passed": null,
+        "max_dd_vs_v3_passed": null
+      }
+    },
+    {
+      "preset_key": "candidate_standard_v3",
+      "label": "v3",
+      "available": true,
+      "roi_pct": 84.69915552427868,
+      "window_min_roi_pct": 82.89411764705882,
+      "window_rois_pct": [
+        86.0262541976188,
+        82.89411764705882
+      ],
+      "purchase_rate_pct": 63.716258631512865,
+      "max_drawdown_pct": -1348.3225108225108,
+      "n_bets": 12826,
+      "n_bet_races": 2030,
+      "total_bet": 5115600,
+      "total_return": 4332870,
+      "total_profit": -782730,
+      "d6_gate_proxy_passed": null,
+      "gate_proxy": {
+        "ticket_roi_passed": null,
+        "window_roi_passed": null,
+        "purchase_rate_passed": null,
+        "max_dd_vs_v3_passed": null
+      }
+    },
+    {
+      "preset_key": "v31_d3",
+      "label": "D3",
+      "available": true,
+      "roi_pct": 88.78556490443071,
+      "window_min_roi_pct": 86.03060071285752,
+      "window_rois_pct": [
+        86.03060071285752,
+        92.28416869066018
+      ],
+      "purchase_rate_pct": 25.925925925925924,
+      "max_drawdown_pct": -215.41064027742536,
+      "n_bets": 4870,
+      "n_bet_races": 826,
+      "total_bet": 2056100,
+      "total_return": 1825520,
+      "total_profit": -230580,
+      "d6_gate_proxy_passed": null,
+      "gate_proxy": {
+        "ticket_roi_passed": null,
+        "window_roi_passed": null,
+        "purchase_rate_passed": null,
+        "max_dd_vs_v3_passed": null
+      }
+    },
+    {
+      "preset_key": "v31_d6",
+      "label": "D6",
+      "available": true,
+      "roi_pct": 87.86026501462743,
+      "window_min_roi_pct": 83.0912087215567,
+      "window_rois_pct": [
+        83.0912087215567,
+        93.52688657930412
+      ],
+      "purchase_rate_pct": 37.005649717514125,
+      "max_drawdown_pct": -295.78233195775334,
+      "n_bets": 6032,
+      "n_bet_races": 1179,
+      "total_bet": 2905500,
+      "total_return": 2552780,
+      "total_profit": -352720,
+      "d6_gate_proxy_passed": false,
+      "gate_proxy": {
+        "ticket_roi_passed": false,
+        "window_roi_passed": false,
+        "purchase_rate_passed": true,
+        "max_dd_vs_v3_passed": true
+      }
+    }
+  ],
+  "n3_verdict": "win_focus_signal_found_but_gate_unmet",
+  "verdict_rationale": "win_focus ROI 100.3% >= 100% だが gate proxy False (window min 89.72791798107255% < 90.0% 等). 単独採用不可 · sensitivity only.",
+  "diagnostic_only": true,
+  "next_step": "N4 D6 gate re-evaluation → E5 可否",
+  "prohibition": [
+    "本番 TOML 変更",
+    "portfolio 差替",
+    "gate 閾値採用",
+    "selector 採用",
+    "券種構成本番変更",
+    "実購入ロジック変更",
+    "adoption 判定",
+    "Phase M L2 slice 定義変更"
+  ]
+}

@@ -1,7 +1,7 @@
 # Phase F: t6 履歴欠損 remediation
 
-Status: **F0 完了 (2026-06-03) · Branch B 本線**  
-Related: [`v31_phase_e_pre_race_odds_remediation.md`](./v31_phase_e_pre_race_odds_remediation.md) · [`phase_e_t6_db_blocker_20260603.json`](../../artifacts/monitoring/phase_e_t6_db_blocker_20260603.json)
+Status: **Branch B F-alt-1〜4 完了 (2026-06-03) · F-alt-5 部分（§10.1 PASS · D6 ROI 未達 → Phase I）**  
+Related: [`v31_phase_e_pre_race_odds_remediation.md`](./v31_phase_e_pre_race_odds_remediation.md) · [`v31_phase_g_t6_native_evaluation.md`](./v31_phase_g_t6_native_evaluation.md) · [`phase_e_t6_db_blocker_20260603.json`](../../artifacts/monitoring/phase_e_t6_db_blocker_20260603.json)
 
 ---
 
@@ -83,13 +83,13 @@ Phase E 公式 E1-short は **t6 履歴不足** で未成立した。
 
 #### 手順
 
-| Step | 内容 |
-| --- | --- |
-| F-alt-1 | t6-native 評価期間を確定（readiness JSON で週次 ≥ 95% を確認） |
-| F-alt-2 | legacy OOF から **t6 充足期間のみ** を切り出し、または Layer1 OOF を t6 期間で再生成 |
-| F-alt-3 | standard / v3 / v3.1 D3 / v3.1 D6 を **同一 t6-native 窓** で再 BT |
-| F-alt-4 | legacy 2 窓 BT との直接比較は **参考値** とし、採用判定は t6-native 窓内で行う |
-| F-alt-5 | E1-short 相当の契約検証 → D6 ゲート → E1b-full |
+| Step | 内容 | 状態 |
+| --- | --- | --- |
+| F-alt-1 | t6-native 評価期間を確定（readiness JSON で週次 ≥ 95% を確認） | ✅ [`phase_f_t6_native_window_readiness_20260603.json`](../../artifacts/monitoring/phase_f_t6_native_window_readiness_20260603.json) · `t6_native_window.py` |
+| F-alt-2 | t6-native OOF baseline 生成パイプライン | ✅ `oof_baseline_t6_native.py` · freeze CLI 群 |
+| F-alt-3 | standard / v3 / v3.1 D3 / v3.1 D6 を **同一 t6-native 窓** で再 BT | ✅ G1-short + G2-full batch |
+| F-alt-4 | legacy 2 窓 BT との直接比較は **参考値** とし、採用判定は t6-native 窓内で行う | ✅ failure_analysis / g1 vs g2 証跡 |
+| F-alt-5 | E1-short 相当の契約検証 → D6 ゲート → E1b-full | **部分** — 契約・§10.1 **PASS** · D6 ROI **未達** → [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.md) |
 
 **D6 だけ 2025 以降で見るのは不可。** 比較対象も同じ窓に揃える。
 
@@ -140,10 +140,11 @@ Phase E 公式 E1-short は **t6 履歴不足** で未成立した。
 
 ## 次アクション（Branch B）
 
-1. `phase_f_t6_native_window_readiness` を確認し、t6-native 評価期間を確定する
-2. t6-native OOF baseline 生成パイプラインを追加（legacy 2 窓の代替）
-3. 全戦略（standard / v3 / D3 / D6）を同一窓で再 BT
-4. E1-short 契約検証 → D6 ゲート → E1b-full へ
+1. ~~`phase_f_t6_native_window_readiness` を確認し、t6-native 評価期間を確定する~~ — **完了**
+2. ~~t6-native OOF baseline 生成パイプラインを追加~~ — **完了**
+3. ~~全戦略（standard / v3 / D3 / D6）を同一窓で再 BT~~ — **G1/G2 完走**
+4. ~~E1-short 契約検証 → E1b-full~~ — **§10.1 PASS · D6 未達**
+5. **Phase I I5** — 再設計 Layer1 OOF → 4 preset 再 BT（[`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.md)）
 
 ---
 
@@ -151,8 +152,10 @@ Phase E 公式 E1-short は **t6 履歴不足** で未成立した。
 
 | Phase | 状態 |
 | --- | --- |
-| E0–E2 実装 | 完了 |
-| 公式 E1-short | **未成立**（t6 履歴不足） |
-| E1b-full / adoption 更新 | **禁止**（変更なし） |
+| E0–E2 実装 | ✅ 完了 |
+| legacy 公式 E1-short | **未成立**（2023–2024 t6 履歴不足） |
+| t6-native E1b-full (E1c) | ✅ **2026-06-03** G2-full |
+| t6-native E3/E4 (§10.1) | ✅ **PASS** — [`standard_v31_design_audit_t6_native_g2_20260603.md`](../../docs/analysis/evidence/standard_v31_design_audit_t6_native_g2_20260603.md) |
+| E5 adoption 更新 | **部分** — D6 ROI 未達 · Phase I 継続 |
 
-Phase F 完了後、Phase E の freeze / batch を **t6-native 窓** で再実行する。
+Phase F Branch B の freeze / batch は **t6-native 窓で再実行済み**。採用判断は Phase I5 後に E5 へ戻す。

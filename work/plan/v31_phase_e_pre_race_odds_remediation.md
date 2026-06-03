@@ -1,9 +1,13 @@
 # Phase E: pre-race odds remediation
 
-Status: **着手 (E0/E1 実装済み · 公式 E1-short 未成立 · Phase F へ)**  
-Related: [`v31_phase_f_t6_history_remediation.md`](./v31_phase_f_t6_history_remediation.md) · [`standard_v31_design_audit_20260602.md`](../../docs/analysis/evidence/standard_v31_design_audit_20260602.md) (NG 正本) · [`v31_production_mapping_task.md`](./v31_production_mapping_task.md)
+Status: **t6-native 経路 E0–E4 完了 · E5 部分 · legacy E1-short は未成立のまま**  
+Related: [`v31_phase_f_t6_history_remediation.md`](./v31_phase_f_t6_history_remediation.md) · [`v31_phase_g_t6_native_evaluation.md`](./v31_phase_g_t6_native_evaluation.md) · [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.md) · [`standard_v31_design_audit_20260602.md`](../../docs/analysis/evidence/standard_v31_design_audit_20260602.md) (legacy NG 正本) · [`standard_v31_design_audit_t6_native_g2_20260603.md`](../../docs/analysis/evidence/standard_v31_design_audit_t6_native_g2_20260603.md) (t6-native §10.1 PASS) · [`v31_production_mapping_task.md`](./v31_production_mapping_task.md)
 
-**2026-06-03**: DB 接続後の freeze は t6 履歴不足で停止。F0 調査の結果 **Branch B（t6-native OOF 窓再設計）** が本線。詳細は Phase F 計画を参照。
+**2026-06-03 経緯**:
+
+1. legacy 2 窓（2023–2024）での公式 E1-short は **t6 履歴不足のため未成立** → Phase F Branch B へ（変更なし）。
+2. t6-native 窓（Phase F→G）で **E1b-full（E1c）完走** · **E3/E4（parity + §10.1）PASS** — 正本 [`standard_v31_design_audit_t6_native_g2_20260603.md`](../../docs/analysis/evidence/standard_v31_design_audit_t6_native_g2_20260603.md)。
+3. **D6 ROI ゲートは G2-full で未達** → Phase I（Layer1 再設計）へ。adoption 更新（E5）は **t6-native 系列の合議待ち**。
 
 ---
 
@@ -129,7 +133,14 @@ odds 時刻 pass・future_info conditional_pass・overall conditional_pass と�
 
 ## E5 — adoption_assessment 更新
 
-**E1b-full 通過後のみ** `standard_v3_adoption_assessment_20260602.md` に追記。
+**t6-native 系列の §10.1 PASS 後**に `standard_v3_adoption_assessment_*.md` へ追記する。
+
+| 系列 | E5 状態 | 備考 |
+| --- | --- | --- |
+| legacy 2 窓 | **対象外** | E1-short 未成立のため |
+| t6-native (G2-full) | **部分** | §10.1 PASS（2026-06-03）· D6 ROI 未達のため **条件付き Go には未更新** — 正本は [`standard_v3_adoption_assessment_20260602.md`](../../docs/analysis/evidence/standard_v3_adoption_assessment_20260602.md)（legacy 前提）のまま |
+
+Phase I5 完走後に t6-native 系列の adoption 追記を再評価する。
 
 ---
 
@@ -150,13 +161,15 @@ D6 が t6 で ROI 100% 未満 → v3.1 は条件付き Go から研究候補へ�
 
 ## 実装タスク
 
-| ID | 内容 | 状態 |
-| --- | --- | --- |
-| E0 | odds データ契約モジュール + BT ローダー | ✅ |
-| E1a | t6 OOF 再凍結 CLI (legacy pred + t6 merge) | ✅ |
-| E1b | Layer1 WF 用 `use_pre_race_odds_t6_for_layer1` | ✅ |
-| E1c | profitability 再実行 + OOF 再凍結 | DB 接続後 |
-| E2 | unified quad + parity + audit batch | ✅ (CLI) |
-| E3 | parity 再確認 | E1 後 |
-| E4 | §10.1 再監査 | E1 後 |
-| E5 | adoption 更新 | E4 通過後 |
+| ID | 内容 | legacy 2 窓 | t6-native 窓 (F→G) | 正本 |
+| --- | --- | --- | --- | --- |
+| E0 | odds データ契約モジュール + BT ローダー | ✅ | ✅ | `oof_odds_contract.py` |
+| E1a | t6 OOF 再凍結 CLI (legacy pred + t6 merge) | ✅ CLI | ✅ G1-short | `analysis:freeze-oof-baseline-t6` · `...-t6-native-g1` |
+| E1b | Layer1 WF 用 `use_pre_race_odds_t6_for_layer1` | ✅ | ✅ | `ModelConfig` |
+| E1c | Layer1 OOF 再生成 + 凍結 (E1b-full) | ⏳ 履歴不足 | ✅ **2026-06-03** | `analysis:freeze-oof-baseline-t6-native-g2` · `artifacts/baseline_t6_native/full/` |
+| E2 | unified quad + parity + audit batch | ✅ CLI | ✅ G1/G2 batch | `analysis:run-phase-e-t6-batch` · `...-g2-batch` |
+| E3 | parity 再確認 | ⏳ | ✅ | `v31_production_parity_d6_t6_native_g2_*.json` |
+| E4 | §10.1 再監査 | conditional (20260602) | ✅ **PASS** | [`standard_v31_design_audit_t6_native_g2_20260603.md`](../../docs/analysis/evidence/standard_v31_design_audit_t6_native_g2_20260603.md) |
+| E5 | adoption 更新 | 禁止 | **部分** | D6 ROI 未達 · Phase I 継続中 |
+
+**次工程**: [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.md) I5 → E5 再評価。

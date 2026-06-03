@@ -310,6 +310,8 @@ def _settle_tickets_virtual(
                 "implied_odds": _implied_odds(ticket),
                 "ev_band": assign_ev_band(float(ticket.expected_return_index)),
                 "odds_band": _assign_odds_band(_implied_odds(ticket)),
+                "ticket_key": format_ticket_key(ticket),
+                "race_ticket_key": format_race_ticket_key(race_id, ticket),
             }
         )
     return pd.DataFrame(enriched) if enriched else pd.DataFrame()
@@ -364,12 +366,148 @@ def _ticket_key(ticket: PredictionTicket) -> tuple[str, int, int, int]:
     )
 
 
+def format_ticket_key(ticket: PredictionTicket) -> str:
+    """PredictionTicket の D6 funnel / J3 突合用キー文字列."""
+    key = _ticket_key(ticket)
+    return f"{key[0]}|{key[1]}|{key[2]}|{key[3]}"
+
+
+def format_race_ticket_key(race_id: str, ticket: PredictionTicket) -> str:
+    """race 単位の ticket 突合用キー (N2 overlay マッチング)."""
+    return f"{race_id}|{format_ticket_key(ticket)}"
+
+
+def _build_n1_funnel_diagnostics(
+    *,
+    remaining_frames: dict[str, list[pd.DataFrame]],
+    excluded_frames: dict[str, list[pd.DataFrame]],
+) -> dict[str, object]:
+    """N1 向け funnel 拡張診断 (窓別 excluded · 券種別 purchased · レース購入率)."""
+    stage_rows: list[dict[str, object]] = []
+    window_stage_rows: list[dict[str, object]] = []
+
+    def _stage_metrics(summary: dict[str, object]) -> dict[str, object]:
+        return {
+            "n": as_int(summary.get("n_bets"), default=0),
+            "stake": as_int(summary.get("total_bet"), default=0),
+            "payout": as_int(summary.get("total_return"), default=0),
+            "roi_pct": as_float(summary.get("recovery_rate_pct")),
+        }
+
+    for stage in FUNNEL_STAGE_ORDER:
+        rem_all = pd.concat(remaining_frames[stage], ignore_index=True) if remaining_frames[stage] else pd.DataFrame()
+        exc_all = pd.concat(excluded_frames[stage], ignore_index=True) if excluded_frames[stage] else pd.DataFrame()
+        rem_summary = _roi_summary(rem_all)
+        exc_summary = _roi_summary(exc_all)
+        passed = _stage_metrics(rem_summary)
+        excluded = _stage_metrics(exc_summary)
+        passed_roi = as_float(passed["roi_pct"])
+        excluded_roi = as_float(excluded["roi_pct"])
+        inversion_pt = (excluded_roi - passed_roi) if passed_roi is not None and excluded_roi is not None else None
+        passed_n = as_int(passed["n"], default=0)
+        excluded_n = as_int(excluded["n"], default=0)
+        stage_rows.append(
+            {
+                "stage_name": stage,
+                "passed_n": passed_n,
+                "passed_stake": passed["stake"],
+                "passed_payout": passed["payout"],
+                "passed_roi_pct": passed_roi,
+                "excluded_n": excluded_n,
+                "excluded_stake": excluded["stake"],
+                "excluded_payout": excluded["payout"],
+                "excluded_roi_pct": excluded_roi,
+                "inversion_pt": inversion_pt,
+                "excluded_beats_passed": (
+                    inversion_pt is not None and inversion_pt > 0.0 and passed_n > 0 and excluded_n > 0
+                ),
+            }
+        )
+
+        windows: set[str] = set()
+        if not rem_all.empty and "window" in rem_all.columns:
+            windows.update(str(v) for v in rem_all["window"].unique())
+        if not exc_all.empty and "window" in exc_all.columns:
+            windows.update(str(v) for v in exc_all["window"].unique())
+        for wkey in sorted(windows):
+            rem_w = rem_all[rem_all["window"] == wkey] if not rem_all.empty else pd.DataFrame()
+            exc_w = exc_all[exc_all["window"] == wkey] if not exc_all.empty else pd.DataFrame()
+            w_passed = _stage_metrics(_roi_summary(rem_w))
+            w_excluded = _stage_metrics(_roi_summary(exc_w))
+            w_passed_roi = as_float(w_passed["roi_pct"])
+            w_excluded_roi = as_float(w_excluded["roi_pct"])
+            w_inversion = (
+                (w_excluded_roi - w_passed_roi) if w_passed_roi is not None and w_excluded_roi is not None else None
+            )
+            window_stage_rows.append(
+                {
+                    "window": wkey,
+                    "stage_name": stage,
+                    "passed_roi_pct": w_passed_roi,
+                    "excluded_roi_pct": w_excluded_roi,
+                    "inversion_pt": w_inversion,
+                    "passed_n": w_passed["n"],
+                    "excluded_n": w_excluded["n"],
+                }
+            )
+
+    purchased_rem = (
+        pd.concat(remaining_frames["purchased"], ignore_index=True) if remaining_frames["purchased"] else pd.DataFrame()
+    )
+    bet_type_rows: list[dict[str, object]] = []
+    total_stake = int(purchased_rem["bet_amount"].sum()) if not purchased_rem.empty else 0
+    if not purchased_rem.empty and "bet_type" in purchased_rem.columns:
+        for bet_type, grp in purchased_rem.groupby("bet_type", observed=True):
+            summary = _roi_summary(grp)
+            stake = int(grp["bet_amount"].sum())
+            bet_type_rows.append(
+                {
+                    "bet_type": str(bet_type),
+                    "n": as_int(summary.get("n_bets"), default=0),
+                    "stake_share": (stake / total_stake) if total_stake > 0 else 0.0,
+                    "stake": stake,
+                    "roi_pct": as_float(summary.get("recovery_rate_pct")),
+                }
+            )
+        bet_type_rows.sort(key=lambda row: -float(row.get("stake_share") or 0.0))
+
+    all_rem = (
+        pd.concat(remaining_frames["all_candidates"], ignore_index=True)
+        if remaining_frames["all_candidates"]
+        else pd.DataFrame()
+    )
+    total_races = int(all_rem["race_id"].nunique()) if not all_rem.empty and "race_id" in all_rem.columns else 0
+    purchased_races = (
+        int(purchased_rem["race_id"].nunique()) if not purchased_rem.empty and "race_id" in purchased_rem.columns else 0
+    )
+    purchase_rate = (purchased_races / total_races) if total_races > 0 else None
+
+    purchased_stage = next((row for row in stage_rows if row["stage_name"] == "purchased"), {})
+    selector_inversion = {
+        "bought_roi_pct": purchased_stage.get("passed_roi_pct"),
+        "skipped_roi_pct": purchased_stage.get("excluded_roi_pct"),
+        "inversion_pt": purchased_stage.get("inversion_pt"),
+        "skipped_beats_bought": bool(purchased_stage.get("excluded_beats_passed")),
+    }
+
+    return {
+        "stage_rows": stage_rows,
+        "window_stage_rows": window_stage_rows,
+        "bet_type_purchased": bet_type_rows,
+        "purchase_rate": purchase_rate,
+        "purchased_race_count": purchased_races,
+        "total_race_count": total_races,
+        "selector_inversion": selector_inversion,
+    }
+
+
 def collect_d6_funnel_analysis(
     *,
     window_to_path: dict[str, Path],
     settlement_supplements: dict[str, Path] | None,
     max_races_per_window: int = 0,
     normalize_budget_jpy: int | None = 3000,
+    include_n1_diagnostics: bool = False,
 ) -> dict[str, object]:
     """D6 プリセットの段階別 funnel (EV→低オッズ→弱EV→gate→selector→決済)."""
     profile = D6_PROFILE
@@ -516,12 +654,32 @@ def collect_d6_funnel_analysis(
                 )
 
     purchased_roi = stages[-1]["remaining_virtual"] if stages else {}
-    return {
+    result: dict[str, object] = {
         "profile_id": "D6",
         "stages": stages,
         "by_window": by_window,
         "final_purchased_roi": purchased_roi,
     }
+    if include_n1_diagnostics:
+        purchased_rem = (
+            pd.concat(remaining_frames["purchased"], ignore_index=True)
+            if remaining_frames["purchased"]
+            else pd.DataFrame()
+        )
+        after_gate_rem = (
+            pd.concat(remaining_frames["after_gate"], ignore_index=True)
+            if remaining_frames["after_gate"]
+            else pd.DataFrame()
+        )
+        result["n1_diagnostics"] = _build_n1_funnel_diagnostics(
+            remaining_frames=remaining_frames,
+            excluded_frames=excluded_frames,
+        )
+        result["n1_internal_frames"] = {
+            "purchased": purchased_rem,
+            "after_gate": after_gate_rem,
+        }
+    return result
 
 
 def compute_odds_drift_analysis(*, window_to_path: dict[str, Path]) -> dict[str, object]:

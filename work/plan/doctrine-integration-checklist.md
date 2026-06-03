@@ -18,25 +18,58 @@
 - [x] 加速トラックを Plan §7.5 / roadmap §1.1 に反映した
 - [x] Gate 1 合議で **層 A 2週短縮**を有効化した（Plan §4.7.6 条件 1〜4 の確認）— [セッション A 議事録](../../docs/analysis/evidence/doctrine_integration_gate1_council_minutes_20260525.md)（条件 3 は層 A 週次待ち）
 
-### 0.1 実装監査スナップショット（2026-05-27）
+### 0.1 実装監査スナップショット（2026-06-03）
 
-`src/vanguard/`・`configs/`・`frontend/`・`scripts/` を精査した結果である。Gate 正式判定は本書 §3 を正本とし、本節は**コードと prod TOML の現状**のみを記す。
+`src/vanguard/`・`configs/`・`frontend/`・`scripts/` を精査した結果である。Gate 正式判定は本書 §3 を正本とし、本節は**コードと prod TOML の現状**のみを記す。横断一覧は [`plan_implementation_audit_20260603.md`](../review/plan_implementation_audit_20260603.md) §5。
 
-**層 A 共通ブロッカー**: `forward_week_probe_latest.json` で `w1_ready: false`・`p0_ready: false`（w22–w26 DB 0 行・**2026-06-01 再プローブ確認**）。`run_doctrine_layer_a_weekly.sh` は未到達のため未実行 — [P0 data wait](../../docs/analysis/evidence/doctrine_integration_p0_w22_data_wait_20260526.md) · [OTP 運用締め](../../docs/analysis/evidence/otp_ops_recommended_sequence_20260601.md)
+**層 A 共通ブロッカー**: `forward_week_probe_latest.json` — **`p0_ready=true`（w22 705 行）** · **`w1_ready=false`（w23–w26 0 行・2026-06-02 プローブ）**。`run_doctrine_layer_a_weekly.sh 2026w23` は **DB 到達後**。正本: [`p0a_w23_prep`](../../docs/analysis/evidence/p0a_w23_prep_20260602.md) · [`layer B+ prep`](../../docs/analysis/evidence/doctrine_integration_layer_b_plus_w22_shadow_prep_20260602.md)
 
 | 区分             | Phase                 | コード                       | 本番 prod TOML                     | Shadow / 研究                                                                  | 備考                                                                                                                                                                                                                |
 | ---------------- | --------------------- | ---------------------------- | ---------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Merge GO 済      | P2, P6, P10, P12, P13 | ✅                           | filter **OFF**（既定）             | P6 race_type は Shadow TOML                                                    | Layer1 純粋契約維持                                                                                                                                                                                                 |
-| 本番 ON          | P1, P3                | ✅                           | P1: **⅛ Kelly**; P3: **kl_filter** | ¼ Kelly / P3 KL Shadow TOML 並走                                               | P3 Prod GO 2026-05-27 — [prod go](../../docs/analysis/evidence/doctrine_integration_P3_prod_go_20260527.md)                                                                                                         |
-| 準備のみ         | P5                    | v0.2 列・train hook          | `decision_score_threshold=0`       | **Stage2 層 B 完走**（replay 16/16 + FNR + disagreement + adoption gate 記録） | P3 Prod GO **充足済** — 本番 threshold>0 は **P5 合議待ち** — [stage2 sweep](../../docs/analysis/evidence/doctrine_integration_P5_stage2_shadow_sweep_20260527.md)                                                  |
+| Merge GO 済      | P2, P6, P10, P12, P13 | ✅                           | filter **OFF**（既定）             | P6 race_type は Shadow TOML                                                    | Layer1 純粋契約維持 · **P2 zone_filter 本番 ON は Gate 合議待ち**                                                                                                                                                   |
+| 本番 ON          | P1, P3, C#25          | ✅                           | P1: **⅛ Kelly**; P3: **kl_filter**; C#25: **BetTypeSpec 案 C** | ¼ Kelly Shadow TOML 並走                                               | P3 Prod GO 2026-05-27 · C#25 Prod GO 2026-06-02 — [prod go](../../docs/analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) · **C25-GO-2 forward 目視は w23 待ち**                            |
+| 準備のみ         | P5                    | v0.2 列・train hook          | `decision_score_threshold=0`       | **Stage2 層 B 完走**（replay 16/16 + FNR + disagreement + adoption gate 記録） | Phase 5.D **G4-P5-D1 延期** — 本番 threshold>0 は **Gate 4 + 層 A 4 週 PASS 後** — [stage3 minutes](../../docs/analysis/evidence/doctrine_integration_P5_stage3_council_minutes_20260528.md)                       |
 | 部分合議 proceed | P9                    | Phase 1–2 実装済             | 未本番                             | READ Shadow 発火 0（waiver）                                                   | Gate 3 部分合議 4 件可決（2026-05-27）                                                                                                                                                                              |
-| Optuna 層 B      | P4                    | `_doctrine_penalty` 実装     | **α=0.0 固定**                     | Firm bounded 候補                                                              | [bounded](../../docs/analysis/evidence/doctrine_integration_P4_firm_bounded_20260527.md)                                                                                                                            |
+| Optuna 層 B      | P4                    | `_doctrine_penalty` 実装     | **α=0.0 固定**                     | Firm bounded 候補                                                              | **Firm bounded 本番置換は層 A forward PASS 後** — [bounded](../../docs/analysis/evidence/doctrine_integration_P4_firm_bounded_20260527.md)                                                                        |
 | 完了             | P16                   | Stage 0–1                    | API ラベル・NO_BET コード          | —                                                                              | UI Stage 2+ は P17 へ移管                                                                                                                                                                                           |
-| Stage 4 完了     | P17                   | `(operator)/` + `/legacy`    | `/pro`・`/play` 正本               | Legacy API **410**（本番 smoke + ローカル monitor）                            | Stage 5 観察中 — [monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md) / [prod 410](../../docs/analysis/evidence/doctrine_integration_P17_prod_legacy_410_verify_20260527.md) |
-| 層 B 完了        | P8                    | Phase 8.A–D **全 10 特徴量** | —                                  | WF 7 + Decision ix                                                             | [8.D ix](../../docs/analysis/evidence/doctrine_integration_P8_odds_flow_signed_20260527.md) / [SHAP review](../../docs/analysis/evidence/doctrine_integration_P8_shap_gate3_review_20260527.md)                     |
-| 層 B 完了        | P14                   | PL Portfolio 接続 Shadow     | **`independent` 既定**             | PL Shadow 実装保持・**本番切替不可**（waiver 可決）                            | [PL connect](../../docs/analysis/evidence/doctrine_integration_P14_portfolio_pl_connect_20260527.md) / [minutes](../../docs/analysis/evidence/doctrine_integration_gate4_p14_council_minutes_20260527.md)           |
-| 部分実装         | P11                   | Pre-Off dataset + scorer     | —                                  | 骨格 + 配線（本番 Stage 3 待ち）                                               | [skeleton](../../docs/analysis/evidence/doctrine_integration_P11_pre_off_skeleton_20260527.md) / [connect](../../docs/analysis/evidence/doctrine_integration_P11_pre_off_connect_20260527.md)                       |
+| Stage 4 完了     | P17                   | `(operator)/` + `/legacy`    | `/pro`・`/play` 正本               | Legacy API **410**（ローカル monitor ✅）                                      | Stage 5 **進行中** — **4b 本番旧 API 410 ログ w23 待ち** · **legacy UI 削除 PR は Stage 5 後** — [monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md)                          |
+| 層 B 完了        | P8                    | Phase 8.A–D **全 10 特徴量** | —                                  | WF 7 + Decision ix                                                             | [8.D ix](../../docs/analysis/evidence/doctrine_integration_P8_odds_flow_signed_20260527.md)                                                                                                                        |
+| 層 B 完了        | P14                   | PL Portfolio 接続 Shadow     | **`independent` 既定**             | PL Shadow 実装保持・**本番切替不可**（waiver 可決）                            | [PL connect](../../docs/analysis/evidence/doctrine_integration_P14_portfolio_pl_connect_20260527.md)                                                                                                                 |
+| 部分実装         | P11                   | Pre-Off dataset + scorer     | —                                  | 骨格 + 配線（本番 Stage 3 待ち）                                               | [connect](../../docs/analysis/evidence/doctrine_integration_P11_pre_off_connect_20260527.md)                                                                                                                        |
 | 凍結             | P15                   | —                            | —                                  | —                                                                              | 着手しない                                                                                                                                                                                                          |
+
+### 0.2 未完了・本番未反映キュー（2026-06-03 · 監査正本）
+
+[`plan_implementation_audit_20260603.md`](../review/plan_implementation_audit_20260603.md) §5 から Plan 管轄分を転記。実装済み・本番未反映を `[ ]` で追跡する。
+
+#### Gate 正式（層 A · DB 待ち）
+
+- [ ] Gate 1–3: 層 A **連続2週** PASS（W1=`2026w23` 本実行後）
+- [ ] Gate 4: 層 A **連続4週** PASS（P5 Stage 3 本番の前提）
+
+#### 本番 TOML / prod 反映（コード済 · Gate または合議待ち）
+
+- [ ] P1: **¼ Kelly**（`kelly_fraction=0.25`）— Gate 1 正式後 · 現行 **⅛ Kelly** 維持
+- [ ] P2: **`zone_filter_enabled=true`** — Gate 合議
+- [ ] P4: **Firm bounded** 本番 `best_portfolio_config.toml` — 層 A forward PASS 後
+- [ ] P5: **`decision_score_threshold>0`**（overlay thr=0.05 予定）— Gate 4 + Shadow PASS · **現行 0 維持**
+- [ ] P6: **`race_type_filter` Prod GO** — Gate 2 + SKIP 週 Shadow
+
+#### P17 · 合議持ち越し
+
+- [ ] P17 Stage 5 **4b**: 本番環境で旧 API **410** ログ確認（w23 週次完走後）
+- [ ] P17 **legacy UI コード削除** PR（`frontend/src/app/legacy/`）— Stage 5 観察後
+- [ ] C#25 **C25-GO-2**: BetTypeSpec forward 週次目視（w23 P0-A 後）
+- [ ] §10 **#19**: 最大連敗事前開示 UI — **2026-09 GO/NO-GO** 合議
+
+#### 参照（Plan 外トラック · 同一監査）
+
+| ID | 項目 | 正本 |
+| --- | --- | --- |
+| MU-1 | 自動予測初回 `success` / t6 retry | [`multi-user-auto-predict-plan.md`](./multi-user-auto-predict-plan.md) |
+| TP-O5 | `VANGUARD_TACTIC_PROFILE_V2` env 削除 | [`tactic-preset-redesign-plan.md`](./tactic-preset-redesign-plan.md) §8 O5 |
+| V31-I5 | Phase I5 · 4 preset 再 BT | [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.md) |
+| V31-M1 | Phase M 日次 shadow 観測 | [`v34_phase_m_shadow_run_execution_design.md`](./v34_phase_m_shadow_run_execution_design.md) |
 
 **2026-05-27 部分合議（Gate 正式は延期）**: P6 SKIP waiver（案 D）· P4 Firm bounds（案 A+B）· P9 Brier（案 A）· P9 READ 閾値（案 A）· **P10 SHAP #8（案 B）** · **P3 Prod GO（G2-P3-1 可決）** — [P3 minutes](../../docs/analysis/evidence/doctrine_integration_gate2_p3_council_minutes_20260527.md) / [P10 minutes](../../docs/analysis/evidence/doctrine_integration_gate2_p10_council_minutes_20260527.md) / [Gate2 prep](../../docs/analysis/evidence/doctrine_integration_gate2_formal_prep_20260527.md)
 

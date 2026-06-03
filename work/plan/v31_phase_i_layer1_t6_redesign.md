@@ -1,5 +1,10 @@
 # Phase I: Layer1 t6 モデル再設計
 
+Status: **I0–I5 完了 · Phase I クローズ (2026-06-03) · Phase N へ分岐 (AUD-15/AUD-20)**  
+Related: [`v35_phase_n_strategy_layer_remediation.md`](./v35_phase_n_strategy_layer_remediation.md) · [`v31_phase_g_t6_native_evaluation.md`](./v31_phase_g_t6_native_evaluation.md) · [`standard_v31_t6_native_failure_analysis_20260603.md`](../../docs/analysis/evidence/standard_v31_t6_native_failure_analysis_20260603.md) · [`v31_phase_j3_bet_type_native_ev.md`](./v31_phase_j3_bet_type_native_ev.md)
+
+**2026-06-03**: G2-full で §10.1 は PASS だが D6 ROI ゲート未達。主因は Layer1 t6 モデル劣化と判定し、I1–I4 の診断・再設計パイプラインを完走した。**I5（4 preset 再 BT）が Phase I 完了条件**。
+
 ## 前提 (Phase H 確定)
 
 | 層 | 判定 |
@@ -9,7 +14,7 @@
 | D6 gate/selector | いきなり触らない |
 | D6_t6 再設計 | **保留** |
 
-正本: `docs/analysis/evidence/standard_v31_t6_native_failure_analysis_20260603.md`
+正本: [`standard_v31_t6_native_failure_analysis_20260603.md`](../../docs/analysis/evidence/standard_v31_t6_native_failure_analysis_20260603.md)
 
 ## 禁止 (継続)
 
@@ -20,14 +25,24 @@
 
 ## 工程
 
-| ID | 内容 | 成果物 |
-| --- | --- | --- |
-| I0 | Phase H 前提で D6_t6 保留 | 本計画 |
-| I1 | Layer1 診断 (legacy vs t6) | `docs/analysis/evidence/layer1_t6_model_diagnostic_20260603.md` |
-| I2 | t6 market 特徴量再設計 | `src/vanguard/analysis/layer1_t6_market_features.py` |
-| I3 | calibration 工程 | `src/vanguard/analysis/layer1_t6_calibration.py` |
-| I4 | odds drift 補正分析 | `src/vanguard/analysis/layer1_t6_odds_drift.py` |
-| I5 | 再設計 Layer1 OOF → 4 preset 再 BT | Phase I 完了後 |
+| ID | 内容 | 状態 | 成果物 |
+| --- | --- | --- | --- |
+| I0 | Phase H 前提で D6_t6 保留 | ✅ | 本計画 |
+| I1 | Layer1 診断 (legacy vs t6) | ✅ **2026-06-03** | [`layer1_t6_model_diagnostic_20260603.md`](../../docs/analysis/evidence/layer1_t6_model_diagnostic_20260603.md) · `layer1_t6_model_diagnostic.py` |
+| I1b | I1 派生比較 | ✅ **2026-06-03** | [`layer1_t6_i1b_comparison_20260603.md`](../../docs/analysis/evidence/layer1_t6_i1b_comparison_20260603.md) |
+| I2 | t6 market 特徴量再設計 | ✅ **2026-06-03** | `layer1_t6_market_features.py` · [`layer1_t6_i2_multi_20260603.md`](../../docs/analysis/evidence/layer1_t6_i2_multi_20260603.md) · [`layer1_t6_i2_i2_1_vs_i2_0_20260603.md`](../../docs/analysis/evidence/layer1_t6_i2_i2_1_vs_i2_0_20260603.md) · `artifacts/baseline_t6_native/i2_*` |
+| I3 | calibration 工程 | ✅ **2026-06-03** | `layer1_t6_calibration.py` · [`layer1_t6_i3_calibration_20260603.md`](../../docs/analysis/evidence/layer1_t6_i3_calibration_20260603.md) · [`layer1_t6_i3b_calibration_20260603.md`](../../docs/analysis/evidence/layer1_t6_i3b_calibration_20260603.md) |
+| I4 | odds drift 補正分析 | ✅ **2026-06-03** | `layer1_t6_odds_drift.py` · [`layer1_t6_i4_odds_drift_ev_rescale_20260603.md`](../../docs/analysis/evidence/layer1_t6_i4_odds_drift_ev_rescale_20260603.md) · `artifacts/baseline_t6_native/i4_ev_rescale/` |
+| I5 | 再設計 Layer1 OOF → 4 preset 再 BT | ✅ **2026-06-03** | [`layer1_t6_i5_preset_backtest_20260603.md`](../../docs/analysis/evidence/layer1_t6_i5_preset_backtest_20260603.md) · `layer1_t6_i5_preset_backtest.py` · D6 ROI **87.9%** (G2 +19.1pt) · **ゲート NG** |
+
+### I5 着手条件（未実装 · 監査 AUD-14/15）
+
+| 項目 | 内容 |
+| --- | --- |
+| 入力 | I2–I4 で選定した Layer1 特徴量 + calibration パイプライン |
+| 実行 | t6-native 窓で OOF 再凍結 → standard / v3 / D3 / D6 再 BT |
+| 合格 | D6 ROI ゲート再 PASS → Phase E **E5**（t6-native adoption）再開可 |
+| 禁止 | 本番 TOML 差替 · freeze · 本番 shadow run 本番化 |
 
 ## I1 診断観点
 
@@ -54,3 +69,12 @@ raw pred_proba → race-wise calibration → odds-band calibration → EV calibr
 
 - settlement/t6 中央値 1.27 (Phase H)
 - t6 → settlement 回帰・帯 migration 補正の可否を分析
+
+## 次工程（Phase N へ移行 · 2026-06-03 確定）
+
+Phase I は I5 完走で**クローズ**。D6 ゲート NG のため **Phase N（戦略層 remediation）** へ分岐する。
+
+1. **N0** ✅ — I5 合議 · Phase I クローズ: [`layer1_t6_n0_consensus_20260603.md`](../../docs/analysis/evidence/layer1_t6_n0_consensus_20260603.md)
+2. **N1–N4** ⏳ — funnel counterfactual → basket overlay → 統合 BT → D6 再判定: [`v35_phase_n_strategy_layer_remediation.md`](./v35_phase_n_strategy_layer_remediation.md)
+3. D6 ROI ゲート再 PASS 時のみ Phase E **E5**（t6-native adoption）再開可。
+4. 券種別 EV 診断（J3→M）は並行完走済み。**購入ロジック変更・本番採用は N4 PASS + 合議後**。

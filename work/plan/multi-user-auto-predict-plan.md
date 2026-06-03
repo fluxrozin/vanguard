@@ -1,6 +1,15 @@
 # マルチユーザー化 + PRO 自動予測 — 実装計画書
 
-Status: **Active**（Phase 0–5 実装済。Phase 5 は**条件付き GO** — 自動予測初回実走のみ開催日保留 — 2026-05-29）
+Status: **Active**（Phase 0–5 **コード実装済** · Phase 5 **条件付き GO** · **運用検証 1 件残** — 2026-06-03）
+
+## 未完了・本番未反映（2026-06-03）
+
+| ID | 項目 | 状態 | ブロッカー | 正本 |
+| --- | --- | --- | --- | --- |
+| MU-OPS-1 | 自動予測初回 `success` | ⏳ | **開催日**（JRA 開催） | `auto_predict_runs` 監査 |
+| MU-OPS-2 | t6 オッズ未到達時の retry 実走 | ⏳ | 同上 | [`auto_predict.py`](../../src/vanguard/scheduler/auto_predict.py) |
+
+監査 cross-ref: [`plan_implementation_audit_20260603.md`](../review/plan_implementation_audit_20260603.md) AUD-5 · [`execution-backlog.md`](../../docs/guide/execution-backlog.md) §未完了キュー。
 
 ## 0. 文書の目的・位置づけ
 

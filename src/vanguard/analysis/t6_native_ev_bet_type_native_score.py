@@ -22,7 +22,11 @@ from vanguard.analysis.oof_odds_contract import PRE_RACE_ODDS_T6_COLUMN
 from vanguard.analysis.performance_dashboard_perf4 import _assign_odds_band
 from vanguard.analysis.performance_dashboard_preset_backtest_milp import _build_runners_for_race
 from vanguard.analysis.single_race_backtest_settlement import load_payout_supplement_csv
-from vanguard.analysis.standard_v31_t6_native_failure_analysis import _implied_odds
+from vanguard.analysis.standard_v31_t6_native_failure_analysis import (
+    _implied_odds,
+    format_race_ticket_key,
+    format_ticket_key,
+)
 from vanguard.analysis.t6_native_ev_bet_type_diagnostic import (
     FOCUS_BET_TYPES,
     _build_horse_lookup,
@@ -440,6 +444,8 @@ def collect_j3_ticket_frame(
                         "implied_odds": implied,
                         "odds_band": _assign_odds_band(implied),
                         "wide_structure": structure,
+                        "ticket_key": format_ticket_key(ticket),
+                        "race_ticket_key": format_race_ticket_key(race_id_str, ticket),
                     }
                 )
 

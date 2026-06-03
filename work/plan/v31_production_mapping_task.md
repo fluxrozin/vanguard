@@ -136,21 +136,26 @@ uv run task analysis:build-v31-production-parity-d3
 
 ---
 
-## §10.1 設計監査 (2026-06-03)
+## §10.1 設計監査
 
-正本:
+### legacy 窓（2026-06-02 · 履歴正本）
 
-- `docs/analysis/evidence/standard_v31_design_audit_20260602.md`
+- [`standard_v31_design_audit_20260602.md`](../../docs/analysis/evidence/standard_v31_design_audit_20260602.md)
 - `artifacts/monitoring/standard_v31_design_audit_20260602.json`
 
-再生成:
+**判定: NG (オッズ時刻)** — OOF `odds` 列が確定寄りオッズ由来。  
+**次工程**: Phase E → F → G（t6-native 経路）— **完了済み**。
+
+### t6-native 窓（2026-06-03 · 現行正本）
+
+- [`standard_v31_design_audit_t6_native_g2_20260603.md`](../../docs/analysis/evidence/standard_v31_design_audit_t6_native_g2_20260603.md)
+- `artifacts/monitoring/standard_v31_design_audit_t6_native_g2_20260603.json`（生成元: G2 batch）
+
+**判定: PASS** — E1b-full 済み · pre_race_odds_t6 契約。  
+**ただし D6 ROI ゲート未達** — freeze / 本番採用は Phase I5 後に再評価（[`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.md)）。
+
+再生成（legacy 窓のみ）:
 
 ```bash
 uv run task analysis:build-standard-v31-design-audit
 ```
-
-**判定: NG (オッズ時刻)** — OOF `odds` 列が `race_entries.data_division='7'` 由来の確定寄りオッズであり、
-v3.1 低オッズ/EV 帯フィルタが購入判断前段で使用している。
-**freeze · shadow run は保留。** pre-race オッズ (t6) 置換 → 再 BT → 監査再実施が必要。
-
-次工程: [`v31_phase_e_pre_race_odds_remediation.md`](./v31_phase_e_pre_race_odds_remediation.md)
