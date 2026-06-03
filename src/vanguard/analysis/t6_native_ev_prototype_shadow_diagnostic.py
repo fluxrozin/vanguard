@@ -381,12 +381,11 @@ def build_k_shadow_diagnostic_artifact(
     max_races_per_window: int = 0,
     ticket_frame: pd.DataFrame | None = None,
 ) -> KShadowDiagnosticArtifact:
-    pool = prepare_ev_redesign_pool()
-    tickets = (
-        ticket_frame
-        if ticket_frame is not None
-        else collect_j3_ticket_frame(pool, max_races_per_window=max_races_per_window)
-    )
+    if ticket_frame is None:
+        pool = prepare_ev_redesign_pool()
+        tickets = collect_j3_ticket_frame(pool, max_races_per_window=max_races_per_window)
+    else:
+        tickets = ticket_frame
     scenarios, sensitivity, comparison = build_k_shadow_diagnostic(tickets)
     conclusion = _phase_k_conclusion(scenarios, sensitivity)
 

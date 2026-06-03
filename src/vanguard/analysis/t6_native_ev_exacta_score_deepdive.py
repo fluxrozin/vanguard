@@ -527,12 +527,11 @@ def build_j33_exacta_deepdive_artifact(
     max_races_per_window: int = 0,
     ticket_frame: pd.DataFrame | None = None,
 ) -> J33ExactaDeepdiveArtifact:
-    pool = prepare_ev_redesign_pool()
-    all_tickets = (
-        ticket_frame
-        if ticket_frame is not None
-        else collect_j3_ticket_frame(pool, max_races_per_window=max_races_per_window)
-    )
+    if ticket_frame is None:
+        pool = prepare_ev_redesign_pool()
+        all_tickets = collect_j3_ticket_frame(pool, max_races_per_window=max_races_per_window)
+    else:
+        all_tickets = ticket_frame
     exacta_df = prepare_exacta_deepdive_frame(pool, max_races_per_window=max_races_per_window, ticket_frame=all_tickets)
     baseline = summarize_ticket_and_race(exacta_df)
 

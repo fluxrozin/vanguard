@@ -648,12 +648,11 @@ def build_l_shadow_run_design_artifact(
     max_races_per_window: int = 0,
     ticket_frame: pd.DataFrame | None = None,
 ) -> LShadowRunDesignArtifact:
-    pool = prepare_ev_redesign_pool()
-    tickets = (
-        ticket_frame
-        if ticket_frame is not None
-        else collect_j3_ticket_frame(pool, max_races_per_window=max_races_per_window)
-    )
+    if ticket_frame is None:
+        pool = prepare_ev_redesign_pool()
+        tickets = collect_j3_ticket_frame(pool, max_races_per_window=max_races_per_window)
+    else:
+        tickets = ticket_frame
     scenarios, comparison = build_l_shadow_run_design(tickets)
     artifact_body: dict[str, object] = {
         "generated_at": datetime.now(tz=UTC).isoformat(),

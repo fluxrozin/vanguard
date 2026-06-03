@@ -666,12 +666,11 @@ def build_t6_native_ev_bet_type_diagnostic_artifact(
     max_races_per_window: int = 0,
     ticket_frame: pd.DataFrame | None = None,
 ) -> J2BetTypeArtifact:
-    pool = prepare_ev_redesign_pool()
-    tickets_df = (
-        ticket_frame
-        if ticket_frame is not None
-        else collect_j2_ticket_frame(pool, max_races_per_window=max_races_per_window)
-    )
+    if ticket_frame is None:
+        pool = prepare_ev_redesign_pool()
+        tickets_df = collect_j2_ticket_frame(pool, max_races_per_window=max_races_per_window)
+    else:
+        tickets_df = ticket_frame
 
     bet_type_decile = compute_bet_type_score_decile_diagnostics(tickets_df)
     win_dedicated = compute_win_dedicated_diagnostics(tickets_df)

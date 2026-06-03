@@ -558,12 +558,11 @@ def build_j32_wide_deepdive_artifact(
     ticket_frame: pd.DataFrame | None = None,
 ) -> J32WideDeepdiveArtifact:
     """J3.2 artifact を構築する."""
-    pool = prepare_ev_redesign_pool()
-    all_tickets = (
-        ticket_frame
-        if ticket_frame is not None
-        else collect_j3_ticket_frame(pool, max_races_per_window=max_races_per_window)
-    )
+    if ticket_frame is None:
+        pool = prepare_ev_redesign_pool()
+        all_tickets = collect_j3_ticket_frame(pool, max_races_per_window=max_races_per_window)
+    else:
+        all_tickets = ticket_frame
     wide_df = prepare_wide_deepdive_frame(pool, max_races_per_window=max_races_per_window, ticket_frame=all_tickets)
 
     baseline = summarize_ticket_and_race(wide_df)

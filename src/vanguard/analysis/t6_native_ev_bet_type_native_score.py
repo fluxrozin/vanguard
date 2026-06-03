@@ -697,12 +697,11 @@ def build_j3_native_score_artifact(
     ticket_frame: pd.DataFrame | None = None,
 ) -> J3NativeScoreArtifact:
     """J3.0 artifact を構築する."""
-    pool = prepare_ev_redesign_pool()
-    tickets_df = (
-        ticket_frame
-        if ticket_frame is not None
-        else collect_j3_ticket_frame(pool, max_races_per_window=max_races_per_window)
-    )
+    if ticket_frame is None:
+        pool = prepare_ev_redesign_pool()
+        tickets_df = collect_j3_ticket_frame(pool, max_races_per_window=max_races_per_window)
+    else:
+        tickets_df = ticket_frame
     bet_type_share = compute_bet_type_share(tickets_df)
     diagnostics = run_j3_native_score_diagnostics(tickets_df)
     framework_status = _evaluate_framework_status(diagnostics, bet_type_share)

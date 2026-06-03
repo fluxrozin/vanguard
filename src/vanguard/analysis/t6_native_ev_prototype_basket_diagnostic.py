@@ -411,12 +411,11 @@ def build_j35_prototype_basket_artifact(
     max_races_per_window: int = 0,
     ticket_frame: pd.DataFrame | None = None,
 ) -> J35PrototypeBasketArtifact:
-    pool = prepare_ev_redesign_pool()
-    tickets = (
-        ticket_frame
-        if ticket_frame is not None
-        else collect_j3_ticket_frame(pool, max_races_per_window=max_races_per_window)
-    )
+    if ticket_frame is None:
+        pool = prepare_ev_redesign_pool()
+        tickets = collect_j3_ticket_frame(pool, max_races_per_window=max_races_per_window)
+    else:
+        tickets = ticket_frame
     prototypes = build_prototype_slices(tickets)
     comparison_table = _flatten_comparison_table(prototypes)
     shadow_candidates, reject_prototypes = _summarize_shadow_candidates(comparison_table)

@@ -401,12 +401,11 @@ def build_l03_stability_review_artifact(
     l02_json_path: Path = DEFAULT_L02_JSON,
 ) -> L03StabilityReviewArtifact:
     """L0.2 正式証跡をレビューし L1/L2 安定性を整理する."""
-    pool = prepare_ev_redesign_pool()
-    tickets = (
-        ticket_frame
-        if ticket_frame is not None
-        else collect_j3_ticket_frame(pool, max_races_per_window=max_races_per_window)
-    )
+    if ticket_frame is None:
+        pool = prepare_ev_redesign_pool()
+        tickets = collect_j3_ticket_frame(pool, max_races_per_window=max_races_per_window)
+    else:
+        tickets = ticket_frame
     l02_artifact = build_l_shadow_run_design_artifact(
         max_races_per_window=max_races_per_window,
         ticket_frame=tickets,
