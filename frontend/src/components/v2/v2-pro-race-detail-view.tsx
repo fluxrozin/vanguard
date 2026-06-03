@@ -165,9 +165,15 @@ function V2ProRaceDetailViewContent({
       if (raceTacticOverride !== undefined) {
         return raceTacticOverride;
       }
-      return normalizeProRaceTacticForUi(prediction?.pro_race_tactic ?? null);
+      return normalizeProRaceTacticForUi(prediction?.pro_race_tactic ?? null, {
+        tacticProfileVersion: prediction?.tactic_profile_version ?? null,
+      });
     };
-  }, [raceTacticOverride, prediction?.pro_race_tactic]);
+  }, [
+    raceTacticOverride,
+    prediction?.pro_race_tactic,
+    prediction?.tactic_profile_version,
+  ]);
 
   const { prevRace, nextRace, buildSiblingHref, isCurrentNextRace } =
     useV2RaceSiblingNav({
@@ -182,8 +188,14 @@ function V2ProRaceDetailViewContent({
     if (raceTacticOverride !== undefined) {
       return raceTacticOverride;
     }
-    return normalizeProRaceTacticForUi(prediction?.pro_race_tactic ?? null);
-  }, [raceTacticOverride, prediction?.pro_race_tactic]);
+    return normalizeProRaceTacticForUi(prediction?.pro_race_tactic ?? null, {
+      tacticProfileVersion: prediction?.tactic_profile_version ?? null,
+    });
+  }, [
+    raceTacticOverride,
+    prediction?.pro_race_tactic,
+    prediction?.tactic_profile_version,
+  ]);
 
   const handleSelectPredictionVersion = useCallback(
     (predictionVersion: string | null) => {
@@ -313,6 +325,10 @@ function V2ProRaceDetailViewContent({
                 onChange={setRaceTacticOverride}
                 disabled={predicting}
                 tacticBudgetCaps={tacticBudgetCaps}
+                rawProRaceTactic={prediction?.pro_race_tactic ?? null}
+                tacticProfileVersion={
+                  prediction?.tactic_profile_version ?? null
+                }
               />
               <Button
                 type="button"

@@ -118,9 +118,11 @@ from vanguard.services.race_service import (
     get_race_snapshot_odds_by_minute,
 )
 from vanguard.services.tactic_profile import (
+    PRO_TACTIC_KEYS,
     apply_tactic_profile_to_portfolio_params,
     build_tactic_profile_snapshot,
     get_tactic_profile,
+    is_pro_tactic_profile_key,
     is_tactic_profile_v2_enabled,
     resolve_budget,
 )
@@ -316,7 +318,11 @@ def _blend_single_race_presets(
 
 
 def build_single_race_option_presets(*, params: PortfolioParams) -> SingleRaceOptionPresetsResponse:
-    """``PortfolioParams`` を基準に戦術プリセット各種の数値を組み立てる."""
+    """``PortfolioParams`` を基準に戦術プリセット各種の数値を組み立てる.
+
+    ``VANGUARD_TACTIC_PROFILE_V2=1`` 時の PRO 執行正本は ``TacticDelta`` 解決である。
+    本関数の出力は legacy UI / 参考表示・PLAY 勝負プリセット用途に限る。
+    """
     profile = _single_race_preset_profile()
     cover_extra_base = max(0, int(params.single_race_cover_pass_extra_budget_jpy))
     or_hit_w = max(0.0, float(params.single_race_objective_or_hit_weight))
@@ -388,12 +394,12 @@ def get_single_race_option_presets() -> SingleRaceOptionPresetsResponse:
 
 
 def get_pro_race_tactic_budget_caps(*, params: PortfolioParams | None = None) -> dict[str, int]:
-    """v2 PRO 戦術ごとの 1 レース予算上限 (設定上限を絶対天井とする)."""
+    """v3 PRO 戦術ごとの 1 レース予算上限 (設定上限を絶対天井とする)."""
     loaded = params or _load_portfolio_params()
     pro_ceiling = max(loaded.max_bet_per_race, 0)
     caps: dict[str, int] = {"standard": pro_ceiling}
     if is_tactic_profile_v2_enabled():
-        for tactic in ("conservative", "diversify", "aggressive"):
+        for tactic in PRO_TACTIC_KEYS:
             profile = get_tactic_profile(tactic)
             assert profile is not None
             caps[tactic] = min(
@@ -401,7 +407,7 @@ def get_pro_race_tactic_budget_caps(*, params: PortfolioParams | None = None) ->
                 pro_ceiling,
             )
         return caps
-    for tactic in ("conservative", "diversify", "aggressive"):
+    for tactic in PRO_TACTIC_KEYS:
         applied = _apply_pro_race_tactic_preset(params=loaded, pro_race_tactic=tactic)
         caps[tactic] = _resolve_live_race_budget_cap(
             params=applied,
@@ -521,12 +527,11 @@ def _effective_single_race_budget_cap(*, params: PortfolioParams, budget_overrid
     return cap
 
 
-def _uses_v2_pro_race_tactic(pro_race_tactic: ProRaceTactic | None) -> bool:
-    return (
-        is_tactic_profile_v2_enabled()
-        and pro_race_tactic is not None
-        and pro_race_tactic in ("conservative", "diversify", "aggressive")
-    )
+def _uses_tactic_profile_pro_race_tactic(pro_race_tactic: ProRaceTactic | None) -> bool:
+    return is_tactic_profile_v2_enabled() and pro_race_tactic is not None and pro_race_tactic in PRO_TACTIC_KEYS
+
+
+_uses_v2_pro_race_tactic = _uses_tactic_profile_pro_race_tactic
 
 
 def _resolve_finalize_budget_per_race(
@@ -1723,7 +1728,7 @@ def _resolve_single_race_selector_mode(
     params: PortfolioParams,
     pro_race_tactic: ProRaceTactic | None = None,
 ) -> str:
-    if is_tactic_profile_v2_enabled() and pro_race_tactic in ("conservative", "diversify", "aggressive"):
+    if is_tactic_profile_v2_enabled() and pro_race_tactic in PRO_TACTIC_KEYS:
         return str(params.single_race_selector_mode)
     raw = os.getenv(_SINGLE_RACE_SELECTOR_MODE_ENV_KEY)
     if raw:
@@ -1744,7 +1749,7 @@ def _select_tickets_by_strategy_mode(
 ) -> tuple[list[PredictionTicket], float | None, tuple[str, ...] | None]:
     if strategy_mode == "single_race_opt":
         selector_mode = _resolve_single_race_selector_mode(params=params, pro_race_tactic=pro_race_tactic)
-        if is_tactic_profile_v2_enabled() and pro_race_tactic in ("conservative", "diversify", "aggressive"):
+        if is_tactic_profile_v2_enabled() and pro_race_tactic in PRO_TACTIC_KEYS:
             from vanguard.analysis.bet_type_budget_caps import compute_effective_bet_type_caps_from_params
             from vanguard.analysis.tactic_race_selector import select_tactic_race_tickets
 
@@ -1764,7 +1769,7 @@ def _select_tickets_by_strategy_mode(
             )
             logger.info(
                 "single_race_opt 監査ログ",
-                tactic_profile_version="v2",
+                tactic_profile_version="v3",
                 selector_mode=selector_mode,
                 bet_type_effective_caps=effective_caps,
                 ticket_count=result.ticket_count,
@@ -2282,12 +2287,16 @@ def _attach_session_metadata(
     play_race_stance: PlayRaceStance | None = None,
 ) -> PredictionResultPayload:
     """PredictionResultPayload に session コンテキストを付与する."""
+    tactic_profile_version = None
+    if session_mode == "pro" and is_pro_tactic_profile_key(pro_race_tactic) and is_tactic_profile_v2_enabled():
+        tactic_profile_version = "v3"
     return payload.model_copy(
         update={
             "session_mode": session_mode,
             "play_session_id": play_session_id,
             "pro_race_tactic": pro_race_tactic,
             "play_race_stance": play_race_stance,
+            "tactic_profile_version": tactic_profile_version,
         }
     )
 
@@ -2326,6 +2335,7 @@ def _payload_to_latest_response(payload: PredictionResultPayload) -> LatestPredi
         play_session_id=payload.play_session_id,
         pro_race_tactic=payload.pro_race_tactic,
         play_race_stance=payload.play_race_stance,
+        tactic_profile_version=payload.tactic_profile_version,
         prediction_source=payload.prediction_source,
         entry_marks=payload.entry_marks,
         mark_basis=payload.mark_basis,

@@ -36,6 +36,7 @@ BACKTEST_PRESET_KEYS: tuple[tuple[str, str], ...] = (
     ("conservative", "保守"),
     ("diversified", "分散"),
     ("aggressive", "積極"),
+    ("gamble", "勝負"),
 )
 
 APPROACH_A_VERSION = "A"
@@ -57,6 +58,7 @@ DASHBOARD_PRESET_TO_TACTIC: dict[str, ProRaceTactic] = {
     "conservative": "conservative",
     "diversified": "diversify",
     "aggressive": "aggressive",
+    "gamble": "gamble",
 }
 
 

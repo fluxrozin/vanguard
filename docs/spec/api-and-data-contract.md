@@ -143,7 +143,9 @@
   - `session_mode` (`pro | play`, default `pro`) — 本格モード / 遊びモード。PLAY 時は `play_session_id` 必須
   - `play_session_id` (`string | null`, optional) — `session_mode=play` 時に必須。`POST /api/play/sessions` で発行
   - `play_race_stance` (`normal | all_in | null`, optional, default `normal`) — **PLAY のみ**。`normal`=残額 30% cap + `long_horizon` / `all_in`=残額フル cap + `single_race_opt`（内部 `gamble` プリセット）。`pro_race_tactic` との同時指定は不可
-- `pro_race_tactic` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — PRO 1 レース戦術（v3.0）。**PLAY では指定不可**。v2（`VANGUARD_TACTIC_PROFILE_V2=1`・既定 ON）では内部で `TacticProfile` 写像 + `tactic_race_selector` + `tactic_stake_policy` を適用し、分散のカバー通過は **OFF**
+- `pro_race_tactic` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — PRO 1 レース戦術（v3.0）。**PLAY では指定不可**。`VANGUARD_TACTIC_PROFILE_V2=1`（既定 ON）では内部で **`StandardRuntimeProfile` + `TacticDelta`** 写像 + `tactic_race_selector` + `tactic_stake_policy` を適用し、分散のカバー通過は **OFF**
+  - **breaking change（v3.0）**: キー `aggressive` は **新積極**（参戦機会最大化 · greedy）。v2 の MILP 積極実体は **`gamble`（勝負）** へ改称。UI と API は同一リリース必須（[`webui-guide.md`](webui-guide.md) §9.4.5.1）
+  - 新規予測の snapshot / ジョブ結果には `tactic_profile_version`（`v2` | `v3` | `null`）を付与。v2 保存 snapshot の `aggressive` は表示上「勝負（旧:積極）」として `gamble` に解決
   - `idempotency_key` (`string | null`) — **現行実装では未参照**
 - response: `202 Accepted`
   - `job_id` (`string`)
@@ -722,7 +724,7 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 
 - predict 系リクエスト / ジョブ結果 / スナップショットに付与（`PortfolioParams` ではなく API 層の `PredictRaceRequest` / `SessionContext` 相当）
 - `play` 時は `play_session_id` 必須。予測スナップショットは `VANGUARD_PLAY_MODE_DIR/{session_id}/predictions/` に隔離（本格 `var/predictions/` へは二重保存しない）
-- `pro_race_tactic` は PRO 1 レース戦術プリセット（`single_race_preset` への写し + 内部 `single_race_opt`）。v2 では `TacticProfile` 正本（`tactic_profile.py`）が数値を決定し、重賞特例を無効化して PRO 有効予算を cap とする（§9.4.5 / [`webui-guide.md`](webui-guide.md)）。ロールバック: `VANGUARD_TACTIC_PROFILE_V2=0`
+- `pro_race_tactic` は PRO 1 レース戦術プリセット（`single_race_preset` への写し + 内部 `single_race_opt`）。v3 では `StandardRuntimeProfile` + `TacticDelta` 正本（`tactic_profile.py`）が数値を決定し、重賞特例を無効化して PRO 有効予算を cap とする（§9.4.5 / [`webui-guide.md`](webui-guide.md)）。**`aggressive` breaking change** · **`gamble` = v2 積極** — 詳細は §4.5。ロールバック: `VANGUARD_TACTIC_PROFILE_V2=0`
 - 本格モード集計フィルタ: `src/vanguard/services/pro_mode_stats_filter.py`（週次 `scripts/mvp_weekly_summary.py` への配線は follow-up）
 
 **single_race_opt REST（Stage 4 以降）**: §4.11 および `single-race-ui-overrides` は **`410 Gone`**（`SINGLE_RACE_OPT_RETIRED`）。運用・削除方針は [legacy UI 運用証跡](../analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)。

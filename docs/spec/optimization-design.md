@@ -524,7 +524,7 @@ bankroll 更新: `operations-guide.md` §4.3.1。本番 TOML: `configs/portfolio
 
 ### 10.7 MILP 制約と戦術プリセットの分離原則（Plan §5.17.6.5・Vol.III §07）
 
-PRO 1 レースの **4 戦術プリセット**（`conservative` / `standard` / `diversify` / `aggressive`）は、v2 では **`TacticProfile` 正本**（`tactic_profile.py`）が数値・券種・選抜器・賭け金を一括定義する。`_apply_pro_race_tactic_preset` が当該リクエストの `PortfolioParams` に写し、以下には触れない。
+PRO 1 レースの **四戦術**（`conservative` / `diversify` / `aggressive` / `gamble`）は、v3 では **`StandardRuntimeProfile` + `TacticDelta` 正本**（`tactic_profile.py`）が数値・券種・選抜器・賭け金を解決する。`resolve_tactic_portfolio_params_for_snapshot` / `apply_tactic_delta` が当該リクエストの `PortfolioParams` に写し、以下には触れない。**標準**（`pro_race_tactic=null`）は Delta なしで `long_horizon` MILP 正本を維持する。
 
 | 不変要素            | 戦術プリセットとの関係                                                                          |
 | ------------------- | ----------------------------------------------------------------------------------------------- |
@@ -533,20 +533,22 @@ PRO 1 レースの **4 戦術プリセット**（`conservative` / `standard` / `
 | ガードレール        | ④ 層。プリセットは触れない                                                                      |
 | Layer1 純粋契約     | 予測実行時パラメータのみ。学習行列は不変                                                        |
 | ポートフォリオ MILP | **標準**（`pro_race_tactic=null`）= `long_horizon` MILP 正本                                    |
-| 単体レース最適化    | **保守 / 分散 / 積極** 指定時のみ `single_race_opt` に内部切替                                  |
+| 単体レース最適化    | **保守 / 分散 / 積極 / 勝負** 指定時のみ `single_race_opt` に内部切替                           |
 
-**v2 選抜器（2026-05-30）**: 保守・分散 = `greedy_marginal`、積極 = `milp`（失敗時 greedy フォールバック）。OOF BT（層 O）は `portfolio_params_for_preset_milp` が profile の `selector_mode` を写す。**分散のカバー通過は OFF**（多点数は §B 選抜のみ）。
+**v3 選抜器（2026-06-03 · O1）**: 保守・分散・**積極** = `greedy_marginal`、**勝負**（`gamble`）= `milp`（失敗時 greedy フォールバック）。OOF BT（層 O）は `portfolio_params_for_preset_milp` が Delta 解決後の `selector_mode` を写す。**分散のカバー通過は OFF**（多点数は §B 選抜のみ）。
+
+**v3 breaking change**: API/UI キー `aggressive` は **参戦機会最大化**（`max_participation` · greedy）。v2 の MILP 積極実体は **`gamble`（勝負）** へ改称。保存 snapshot の v2 `aggressive` は表示上「勝負（旧:積極）」として `gamble` に解決する。
 
 **禁止**: 戦術プリセット選択を Optuna 探索の自由パラメータとみなすこと。プリセットは制約条件のセットである（Plan §3.1 #19）。
 
-**TacticProfile v2（正本）**: `tactic_profile.py` · `tactic_race_selector.py` · `tactic_stake_policy.py` · `bet_type_budget_caps.py`。feature flag: `VANGUARD_TACTIC_PROFILE_V2`（**既定 ON**）。legacy は `tactical_policy.py` + `build_single_race_option_presets`。
+**StandardRuntimeProfile + TacticDelta v3（正本）**: `tactic_profile.py` · `tactic_race_selector.py` · `tactic_stake_policy.py` · `bet_type_budget_caps.py`。新予測は `tactic_profile_version=v3` を snapshot に付与。feature flag: `VANGUARD_TACTIC_PROFILE_V2`（**既定 ON** · Delta 経路の有効化）。legacy は `tactical_policy.py` + `build_single_race_option_presets`（参考表示 · PLAY 勝負のみ）。
 
 **OOF バックテスト再生成（2026-05-30）**:
 
 ```bash
 uv run task analysis:build-preset-backtest-milp
 # 出力: artifacts/monitoring/preset_backtest_milp.json
-# conservative/diversify=greedy_marginal, aggressive=milp（profile.selector_mode 写し）
+# conservative/diversify/aggressive=greedy_marginal, gamble=milp（Delta.selector_mode 写し · 4 キー）
 # legacy 全 MILP 比較: scripts/build_preset_backtest_milp.py --force-milp
 ```
 

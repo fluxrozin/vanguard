@@ -59,7 +59,7 @@
 | 期待値最大化 | 「積極」に帰属                    | **`gamble`（勝負）**                     | 同上                                |
 | PLAY 制約    | PLAY × 積極禁止                   | **PLAY × 勝負非表示**（PRO gamble のみ） | `webui-guide` §9.4                  |
 
-**O0**: 差分は本 evidence + design に固定。**plan.md 本文改訂は O1 着手時**に docs-sync で実施。
+| **O0**: 差分は本 evidence + design に固定。**plan.md 本文改訂は O1-e docs-sync で実施済**（2026-06-03）。
 
 ## 6. O1 着手ゲート
 

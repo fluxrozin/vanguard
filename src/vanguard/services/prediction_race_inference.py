@@ -28,6 +28,7 @@ from vanguard.models.session import PlayRaceStance, SessionMode
 from vanguard.services import prediction_service as ps
 from vanguard.services.feature_quality import compute_race_feature_missing_rate
 from vanguard.services.odds_observation import odds_observations_equal
+from vanguard.services.tactic_profile import is_pro_tactic_profile_key
 from vanguard.services.user_budget_service import UserBudgetProfile, overlay_user_budget_on_params
 
 logger = structlog.get_logger()
@@ -293,6 +294,10 @@ def apply_execution_for_user(
     prediction_source: PredictionSource = "manual",
 ) -> PredictionResultPayload:
     """推論キャッシュと per-user 予算から執行結果を組み立てる."""
+    if session_mode == "pro" and is_pro_tactic_profile_key(pro_race_tactic):
+        strategy_mode = "single_race_opt"
+        if single_race_preset is None and pro_race_tactic is not None:
+            single_race_preset = pro_race_tactic
     detail = cache.detail
     single_race_preset_for_response: SingleRacePresetKey | None = (
         single_race_preset if strategy_mode == "single_race_opt" else None

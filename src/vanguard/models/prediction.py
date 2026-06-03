@@ -18,6 +18,7 @@ RaceEvaluationOutcome = Literal["hit", "miss"]
 SettlementOutcome = Literal["settled", "full_refund", "race_cancelled", "horse_scratched"]
 StrategyMode = Literal["long_horizon", "single_race_opt"]
 ProRaceTactic = Literal["conservative", "standard", "diversify", "aggressive", "gamble"]
+TacticProfileVersion = Literal["v2", "v3"]
 SingleRacePresetKey = ProRaceTactic
 NoBetStatus = Literal["warn", "stop"]
 NoBetReasonCode = Literal[
@@ -290,7 +291,7 @@ class PredictRaceRequest(BaseModel):
     strategy_mode: StrategyMode = "long_horizon"
     pro_race_tactic: ProRaceTactic | None = Field(
         default=None,
-        description="PRO 1 レース戦術プリセット (v3.0)。指定時 single_race_preset に写し single_race_opt にする",
+        description="PRO 1 レース戦術 (conservative/diversify/aggressive/gamble)。指定時 single_race_opt",
     )
     single_race_overrides: SingleRaceOverrides | None = None
     single_race_preset: SingleRacePresetKey | None = Field(
@@ -587,6 +588,10 @@ class PredictionResultPayload(BaseModel):
     session_mode: SessionMode = Field(default="pro", description="本格モード (pro) または遊びモード (play)")
     play_session_id: str | None = Field(default=None, description="PLAY セッション ID (play 時のみ)")
     pro_race_tactic: ProRaceTactic | None = Field(default=None, description="PRO 1 レース戦術プリセット (v3.0)")
+    tactic_profile_version: TacticProfileVersion | None = Field(
+        default=None,
+        description="PRO 戦術 Delta 版 (v3 新規 / 旧 snapshot aggressive は v2 または null)",
+    )
     play_race_stance: PlayRaceStance | None = Field(
         default=None,
         description="PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal",
@@ -654,6 +659,10 @@ class PredictionSnapshotListItem(BaseModel):
     single_race_preset: SingleRacePresetKey | None = None
     session_mode: SessionMode = Field(default="pro", description="本格 (pro) または遊び (play)")
     pro_race_tactic: ProRaceTactic | None = Field(default=None, description="PRO 1 レース戦術プリセット")
+    tactic_profile_version: TacticProfileVersion | None = Field(
+        default=None,
+        description="PRO 戦術 Delta 版 (v3 新規 / 旧 snapshot aggressive は v2 または null)",
+    )
     play_race_stance: PlayRaceStance | None = Field(
         default=None,
         description="PLAY のみ: normal / all_in",
@@ -799,6 +808,10 @@ class LatestPredictionResponse(BaseModel):
     session_mode: SessionMode = Field(default="pro", description="本格モード (pro) または遊びモード (play)")
     play_session_id: str | None = Field(default=None, description="PLAY セッション ID (play 時のみ)")
     pro_race_tactic: ProRaceTactic | None = Field(default=None, description="PRO 1 レース戦術プリセット (v3.0)")
+    tactic_profile_version: TacticProfileVersion | None = Field(
+        default=None,
+        description="PRO 戦術 Delta 版 (v3 新規 / 旧 snapshot aggressive は v2 または null)",
+    )
     play_race_stance: PlayRaceStance | None = Field(
         default=None,
         description="PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal",

@@ -10,11 +10,14 @@ export const PRO_RACE_TACTIC_KEYS = [
 
 export type ProRaceTacticKey = (typeof PRO_RACE_TACTIC_KEYS)[number];
 
-/** v2 UI で選択可能な戦術（`null` = 正本どおり・戦術なし） */
+export type TacticProfileVersion = "v2" | "v3";
+
+/** v3 PRO UI で選択可能な戦術（`null` = 正本どおり・戦術なし） */
 export const PRO_RACE_TACTIC_UI_KEYS = [
   "conservative",
   "diversify",
   "aggressive",
+  "gamble",
 ] as const;
 
 export type ProRaceTacticUiKey = (typeof PRO_RACE_TACTIC_UI_KEYS)[number];
@@ -27,6 +30,8 @@ export const PRO_RACE_TACTIC_LABELS: Record<ProRaceTacticKey, string> = {
   gamble: "勝負",
 };
 
+export const LEGACY_V2_AGGRESSIVE_LABEL = "勝負（旧:積極）";
+
 export const PRO_RACE_TACTIC_UI_CHOICES: ReadonlyArray<{
   value: ProRaceTacticUiKey | null;
   label: string;
@@ -35,6 +40,7 @@ export const PRO_RACE_TACTIC_UI_CHOICES: ReadonlyArray<{
   { value: "conservative", label: "保守" },
   { value: "diversify", label: "分散" },
   { value: "aggressive", label: "積極" },
+  { value: "gamble", label: "勝負" },
 ];
 
 /** v3 PRO 戦術ボタン用ツールチップ（一般ユーザー向けの平易な説明） */
@@ -46,9 +52,20 @@ export const PRO_RACE_TACTIC_HINTS: Record<
   conservative: "予算と買い目を控えめに複勝・ワイドなど当たりやすい券種中心",
   diversify:
     "複数の馬・券種（ワイドや馬連など）に小さく分けて購入して当たりの幅を広げる",
-  aggressive:
-    "配当が見込める買い目を優先して単勝・馬単など高配当券種中心に購入",
+  aggressive: "参戦機会を広げる。単勝・馬連・ワイドなどで買い目の幅を確保する",
+  gamble: "期待値が見込める買い目を優先して単勝・馬単など高配当券種中心に購入",
 };
+
+export function getProRaceTacticUiChoices(options?: {
+  sessionMode?: "pro" | "play";
+}): typeof PRO_RACE_TACTIC_UI_CHOICES {
+  if (options?.sessionMode === "play") {
+    return PRO_RACE_TACTIC_UI_CHOICES.filter(
+      (choice) => choice.value !== "gamble",
+    );
+  }
+  return PRO_RACE_TACTIC_UI_CHOICES;
+}
 
 export function isProRaceTacticKey(value: string): value is ProRaceTacticKey {
   return (PRO_RACE_TACTIC_KEYS as readonly string[]).includes(value);
@@ -63,12 +80,51 @@ export function isProRaceTacticUiKey(
   );
 }
 
-/** UI ボタン用に正規化する（legacy `standard` / `gamble` は未選択扱い） */
+export function isLegacyV2AggressiveSnapshot(
+  proRaceTactic: ProRaceTacticKey | null | undefined,
+  tacticProfileVersion: TacticProfileVersion | null | undefined,
+): boolean {
+  return (
+    proRaceTactic === "aggressive" &&
+    (tacticProfileVersion === "v2" || tacticProfileVersion == null)
+  );
+}
+
+/** UI ボタン用に正規化する（legacy v2 `aggressive` は `gamble` 表示） */
 export function normalizeProRaceTacticForUi(
   value: ProRaceTacticKey | null | undefined,
+  options?: { tacticProfileVersion?: TacticProfileVersion | null },
 ): ProRaceTacticUiKey | null {
-  if (!isProRaceTacticUiKey(value)) {
+  if (value == null || value === "standard") {
     return null;
   }
-  return value;
+  if (
+    isLegacyV2AggressiveSnapshot(value, options?.tacticProfileVersion ?? null)
+  ) {
+    return "gamble";
+  }
+  if (isProRaceTacticUiKey(value)) {
+    return value;
+  }
+  return null;
+}
+
+export function resolveProRaceTacticDisplayLabel(
+  rawValue: ProRaceTacticKey | null | undefined,
+  uiValue: ProRaceTacticUiKey | null,
+  options?: { tacticProfileVersion?: TacticProfileVersion | null },
+): string {
+  if (uiValue == null) {
+    return "標準";
+  }
+  if (
+    uiValue === "gamble" &&
+    isLegacyV2AggressiveSnapshot(
+      rawValue ?? null,
+      options?.tacticProfileVersion ?? null,
+    )
+  ) {
+    return LEGACY_V2_AGGRESSIVE_LABEL;
+  }
+  return PRO_RACE_TACTIC_LABELS[uiValue];
 }

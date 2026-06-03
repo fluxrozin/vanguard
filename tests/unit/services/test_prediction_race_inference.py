@@ -210,6 +210,54 @@ def test_apply_execution_for_user_recomputes_tactic_budget_per_user(mocker: Mock
     assert captured[1].single_race_max_bet_per_race == 5000
 
 
+def test_apply_execution_for_user_coerces_single_race_opt_for_pro_tactic(mocker: MockerFixture) -> None:
+    """pro_race_tactic 指定時は strategy_mode=single_race_opt に矯正されること."""
+    mocker.patch("vanguard.services.prediction_race_inference.ps.is_tactic_profile_v2_enabled", return_value=True)
+    cache = _sample_cache()
+    captured: dict[str, str] = {}
+
+    def _fake_from_candidates(*, strategy_mode: str, **kwargs: object) -> PredictionResultPayload:
+        captured["strategy_mode"] = strategy_mode
+        return PredictionResultPayload(
+            race_id=cache.race_id,
+            prediction_version="pred_test01",
+            generated_at="2026-05-29T00:00:00Z",
+            data_version=cache.data_version,
+            snapshot_at=cache.snapshot_at,
+            fallback_used=False,
+            decision="NO_BET",
+            tickets=[],
+            strategy_summary=PredictionStrategySummary(
+                strategy_name="test",
+                n_tickets=0,
+                total_recommended_bet=0,
+                budget_per_race=5000,
+                budget_per_day=180_000,
+                caution_message="test",
+            ),
+        )
+
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._build_prediction_payload_from_resolved_candidates",
+        side_effect=_fake_from_candidates,
+    )
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._attach_session_metadata",
+        side_effect=lambda payload, **kwargs: payload,
+    )
+
+    apply_execution_for_user(
+        cache=cache,
+        user_budget=UserBudgetProfile(100_000, 5000, 180_000),
+        daily_spent_jpy=0,
+        allow_fallback=True,
+        strategy_mode="long_horizon",
+        session_mode="pro",
+        pro_race_tactic="gamble",
+    )
+    assert captured["strategy_mode"] == "single_race_opt"
+
+
 def test_ensure_race_inference_cache_db_hit(mocker: MockerFixture) -> None:
     """DB にキャッシュがある場合 build をスキップし run 時点の分数を再計算すること."""
     detail = _minimal_race_detail()

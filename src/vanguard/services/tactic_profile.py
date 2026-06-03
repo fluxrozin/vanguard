@@ -1,6 +1,7 @@
-"""PRO 戦術プリセット v2: TacticProfile 正本と PortfolioParams 写像.
+"""PRO 戦術プリセット: StandardRuntimeProfile + TacticDelta 正本.
 
-design v2 §3 / §2.4 に従い、保守・分散・積極 3 戦術の数値・券種・目的を 1 箇所に集約する。
+v2: ``TacticProfile`` 絶対定数 + 写像 (design v2 §3).
+v3 O1-a: 標準正本 + ``TacticDelta`` 解決 (design v3 §5).
 """
 
 from __future__ import annotations
@@ -16,16 +17,34 @@ _BET_UNIT_JPY = 100
 _EXCLUDED_EV_THRESHOLD_ADD = 5.0
 _AUXILIARY_EV_THRESHOLD_ADD = 0.05
 
-TacticObjectiveMode = Literal["min_drawdown", "max_hit_frequency", "max_expected_profit"]
+TacticObjectiveMode = Literal["min_drawdown", "max_hit_frequency", "max_expected_profit", "max_participation"]
 TacticSelectorMode = Literal["greedy_marginal", "milp"]
 TacticStakeScalingMode = Literal["none", "moderate"]
-TacticProfileVersion = Literal["v2"]
+TacticProfileVersion = Literal["v2", "v3"]
 
-ProTacticKey = Literal["conservative", "diversify", "aggressive"]
+ProTacticKey = Literal["conservative", "diversify", "aggressive", "gamble"]
+
+PRO_TACTIC_KEYS: tuple[ProTacticKey, ...] = ("conservative", "diversify", "aggressive", "gamble")
+
+# Delta が触ってはならない PortfolioParams フィールド (design §5.2 · 不変 4 要素根幹)
+_FORBIDDEN_DELTA_PORTFOLIO_FIELDS: frozenset[str] = frozenset(
+    {
+        "kelly_fraction",
+        "kelly_bankroll",
+        "kelly_max_bet_per_ticket",
+        "staking_mode",
+        "decision_score_threshold",
+        "decision_model_path",
+        "no_bet",
+        "grade_special",
+    }
+)
+
+StandardRuntimeProfile = PortfolioParams
 
 
 def is_tactic_profile_v2_enabled() -> bool:
-    """``VANGUARD_TACTIC_PROFILE_V2=1`` のとき v2 写像を有効化する."""
+    """``VANGUARD_TACTIC_PROFILE_V2=1`` のとき v2/v3 写像を有効化する."""
     raw = os.getenv("VANGUARD_TACTIC_PROFILE_V2")
     if raw is not None and raw.strip() != "":
         return raw.strip().lower() in {"1", "true", "yes", "on"}
@@ -46,8 +65,35 @@ class ObjectiveWeights:
 
 
 @dataclass(frozen=True)
+class TacticDelta:
+    """戦術 1 件分の差分束 (design v3 §5.2). O1-a では v2 プロファイルと同型."""
+
+    tactic: ProTacticKey
+    objective_mode: TacticObjectiveMode
+    budget_ratio: float
+    ticket_slot_jpy: int
+    max_tickets_ceiling: int
+    max_tickets_per_bet_type_ceiling: int
+    min_tickets_gate: int
+    min_distinct_horses: int
+    max_distinct_horses: int
+    max_share_per_bet_type: float
+    max_share_per_horse: float
+    max_single_ticket_ratio: float
+    min_eri_add: float
+    gate_max_concentration: float
+    stake_scaling_mode: TacticStakeScalingMode
+    cover_pass_enabled: bool
+    selector_mode: TacticSelectorMode
+    bet_type_weights: dict[BetType, float]
+    ev_threshold_add: dict[BetType, float]
+    objective_weights: ObjectiveWeights
+    min_total_expected_profit_jpy: int = 0
+
+
+@dataclass(frozen=True)
 class TacticProfile:
-    """PRO 戦術 1 件分の正本束 (design §5.2)."""
+    """PRO 戦術 1 件分の正本束 (design §5.2 · v2 互換)."""
 
     tactic: ProTacticKey
     objective_mode: TacticObjectiveMode
@@ -98,17 +144,41 @@ def resolve_budget(*, b_0: int, budget_ratio: float) -> int:
 
 def resolve_max_tickets(*, profile: TacticProfile, b_disp: int) -> int:
     """design §3.6: clamp(floor(B_disp / slot), min_tickets_gate, max_tickets_ceiling)."""
-    if b_disp <= 0 or profile.ticket_slot_jpy <= 0:
-        return max(profile.min_tickets_gate, 1)
-    derived = b_disp // profile.ticket_slot_jpy
-    return max(profile.min_tickets_gate, min(derived, profile.max_tickets_ceiling))
+    return resolve_max_tickets_from_delta(
+        delta=_tactic_delta_from_profile(profile),
+        b_disp=b_disp,
+    )
+
+
+def resolve_max_tickets_from_delta(*, delta: TacticDelta, b_disp: int) -> int:
+    """design §3.6 (Delta 版)."""
+    if b_disp <= 0 or delta.ticket_slot_jpy <= 0:
+        return max(delta.min_tickets_gate, 1)
+    derived = b_disp // delta.ticket_slot_jpy
+    return max(delta.min_tickets_gate, min(derived, delta.max_tickets_ceiling))
 
 
 def resolve_per_ticket_cap_jpy(*, profile: TacticProfile, b_disp: int) -> int:
     """1 点 cap = floor(B_disp * max_single_ticket_ratio)。"""
+    return resolve_per_ticket_cap_jpy_from_delta(
+        delta=_tactic_delta_from_profile(profile),
+        b_disp=b_disp,
+    )
+
+
+def resolve_per_ticket_cap_jpy_from_delta(*, delta: TacticDelta, b_disp: int) -> int:
+    """1 点 cap (Delta 版)."""
     if b_disp <= 0:
         return 0
-    return max(0, int(b_disp * profile.max_single_ticket_ratio))
+    return max(0, int(b_disp * delta.max_single_ticket_ratio))
+
+
+def extract_standard_surface(base: PortfolioParams) -> StandardRuntimeProfile:
+    """user ``B_0`` overlay 後の標準 single_race 正本 (design v3 §5.1)."""
+    b_0 = max(base.max_bet_per_race, 0)
+    if b_0 <= 0:
+        return base
+    return base.model_copy(update={"single_race_max_bet_per_race": b_0})
 
 
 def _selector_mode_to_portfolio(mode: TacticSelectorMode) -> Literal["greedy", "milp"]:
@@ -132,6 +202,32 @@ def _ev_add_from_levels(
         else:
             out[bt] = _EXCLUDED_EV_THRESHOLD_ADD
     return out
+
+
+def _tactic_delta_from_profile(profile: TacticProfile) -> TacticDelta:
+    return TacticDelta(
+        tactic=profile.tactic,
+        objective_mode=profile.objective_mode,
+        budget_ratio=profile.budget_ratio,
+        ticket_slot_jpy=profile.ticket_slot_jpy,
+        max_tickets_ceiling=profile.max_tickets_ceiling,
+        max_tickets_per_bet_type_ceiling=profile.max_tickets_per_bet_type_ceiling,
+        min_tickets_gate=profile.min_tickets_gate,
+        min_distinct_horses=profile.min_distinct_horses,
+        max_distinct_horses=profile.max_distinct_horses,
+        max_share_per_bet_type=profile.max_share_per_bet_type,
+        max_share_per_horse=profile.max_share_per_horse,
+        max_single_ticket_ratio=profile.max_single_ticket_ratio,
+        min_eri_add=profile.min_eri_add,
+        gate_max_concentration=profile.gate_max_concentration,
+        stake_scaling_mode=profile.stake_scaling_mode,
+        cover_pass_enabled=profile.cover_pass_enabled,
+        selector_mode=profile.selector_mode,
+        bet_type_weights=dict(profile.bet_type_weights),
+        ev_threshold_add=dict(profile.ev_threshold_add),
+        objective_weights=profile.objective_weights,
+        min_total_expected_profit_jpy=profile.min_total_expected_profit_jpy,
+    )
 
 
 _CONSERVATIVE = TacticProfile(
@@ -219,8 +315,8 @@ _DIVERSIFY = TacticProfile(
     ),
 )
 
-_AGGRESSIVE = TacticProfile(
-    tactic="aggressive",
+_AGGRESSIVE_V2_GAMBLE = TacticProfile(
+    tactic="gamble",
     objective_mode="max_expected_profit",
     budget_ratio=1.00,
     ticket_slot_jpy=333,
@@ -261,29 +357,111 @@ _AGGRESSIVE = TacticProfile(
     ),
 )
 
+_GAMBLE = _AGGRESSIVE_V2_GAMBLE
+
+_AGGRESSIVE = TacticProfile(
+    tactic="aggressive",
+    objective_mode="max_participation",
+    budget_ratio=1.00,
+    ticket_slot_jpy=250,
+    max_tickets_ceiling=20,
+    max_tickets_per_bet_type_ceiling=8,
+    min_tickets_gate=1,
+    min_distinct_horses=1,
+    max_distinct_horses=2,
+    max_share_per_bet_type=0.55,
+    max_share_per_horse=0.60,
+    max_single_ticket_ratio=0.35,
+    min_eri_add=0.0,
+    gate_max_concentration=0.65,
+    stake_scaling_mode="none",
+    cover_pass_enabled=False,
+    selector_mode="greedy_marginal",
+    bet_type_weights={
+        "win": 0.30,
+        "show": 0.00,
+        "wide": 0.35,
+        "frame_quinella": 0.00,
+        "quinella": 0.25,
+        "exacta": 0.00,
+        "trio": 0.00,
+        "trifecta": 0.00,
+    },
+    ev_threshold_add=_ev_add_from_levels(
+        primary=frozenset({"win"}),
+        adopt=frozenset({"quinella", "wide"}),
+        auxiliary=frozenset(),
+    ),
+    objective_weights=ObjectiveWeights(
+        profit_sum_weight=0.45,
+        or_hit_weight=0.35,
+        ticket_count_weight=0.55,
+        concentration_penalty_weight=0.12,
+        profit_p10_weight=0.00,
+    ),
+    min_total_expected_profit_jpy=0,
+)
+
 TACTIC_PROFILES: dict[ProTacticKey, TacticProfile] = {
     "conservative": _CONSERVATIVE,
     "diversify": _DIVERSIFY,
     "aggressive": _AGGRESSIVE,
+    "gamble": _GAMBLE,
+}
+
+TACTIC_DELTAS: dict[ProTacticKey, TacticDelta] = {
+    key: _tactic_delta_from_profile(profile) for key, profile in TACTIC_PROFILES.items()
 }
 
 
-def get_tactic_profile(pro_race_tactic: ProRaceTactic) -> TacticProfile | None:
-    """戦術 3 種のみ TacticProfile を返す。standard / gamble は None."""
-    if pro_race_tactic == "conservative":
-        return TACTIC_PROFILES["conservative"]
-    if pro_race_tactic == "diversify":
-        return TACTIC_PROFILES["diversify"]
-    if pro_race_tactic == "aggressive":
-        return TACTIC_PROFILES["aggressive"]
+def get_tactic_delta(pro_race_tactic: ProRaceTactic) -> TacticDelta | None:
+    """PRO 四戦術の TacticDelta を返す。standard は None."""
+    if pro_race_tactic in PRO_TACTIC_KEYS:
+        return TACTIC_DELTAS[pro_race_tactic]
     return None
+
+
+def get_tactic_profile(pro_race_tactic: ProRaceTactic) -> TacticProfile | None:
+    """PRO 四戦術の TacticProfile を返す。standard は None."""
+    if pro_race_tactic in PRO_TACTIC_KEYS:
+        return TACTIC_PROFILES[pro_race_tactic]
+    return None
+
+
+def is_pro_tactic_profile_key(pro_race_tactic: ProRaceTactic | None) -> bool:
+    """v3 Delta 正本の PRO 四戦術かどうか (standard / legacy preset 以外)."""
+    return pro_race_tactic is not None and pro_race_tactic in PRO_TACTIC_KEYS
+
+
+def resolve_legacy_pro_race_tactic(
+    pro_race_tactic: ProRaceTactic | None,
+    *,
+    legacy_v2_aggressive_snapshot: bool,
+) -> ProRaceTactic | None:
+    """v2 保存 snapshot の ``aggressive`` を ``gamble`` (勝負) へ解決する (design §3.3)."""
+    if legacy_v2_aggressive_snapshot and pro_race_tactic == "aggressive":
+        return "gamble"
+    return pro_race_tactic
+
+
+def resolve_pro_race_tactic_for_execution(
+    pro_race_tactic: ProRaceTactic | None,
+    *,
+    tactic_profile_version: TacticProfileVersion | None = None,
+) -> ProRaceTactic | None:
+    """実行解決: v2 snapshot の aggressive は gamble、v3 API の aggressive は新積極."""
+    if pro_race_tactic != "aggressive":
+        return pro_race_tactic
+    if tactic_profile_version == "v2":
+        return "gamble"
+    return "aggressive"
 
 
 def build_tactic_profile_snapshot(*, profile: TacticProfile, b_0: int) -> TacticProfileSnapshot:
     """監査用スナップショットを組み立てる."""
     b_disp = resolve_budget(b_0=b_0, budget_ratio=profile.budget_ratio)
     return TacticProfileSnapshot(
-        tactic_profile_version="v2",
+        tactic_profile_version="v3",
         tactic=profile.tactic,
         objective_mode=profile.objective_mode,
         budget_ratio=profile.budget_ratio,
@@ -313,17 +491,89 @@ def _portfolio_weight_fields(weights: dict[BetType, float]) -> dict[str, float]:
     }
 
 
-def _portfolio_ev_threshold_fields(base: PortfolioParams, adds: dict[BetType, float]) -> dict[str, float]:
+def _portfolio_ev_threshold_fields(standard: PortfolioParams, adds: dict[BetType, float]) -> dict[str, float]:
     return {
-        "ev_threshold_win": base.ev_threshold_win + adds["win"],
-        "ev_threshold_show": base.ev_threshold_show + adds["show"],
-        "ev_threshold_wide": base.ev_threshold_wide + adds["wide"],
-        "ev_threshold_frame_quinella": base.ev_threshold_frame_quinella + adds["frame_quinella"],
-        "ev_threshold_quinella": base.ev_threshold_quinella + adds["quinella"],
-        "ev_threshold_exacta": base.ev_threshold_exacta + adds["exacta"],
-        "ev_threshold_trio": base.ev_threshold_trio + adds["trio"],
-        "ev_threshold_trifecta": base.ev_threshold_trifecta + adds["trifecta"],
+        "ev_threshold_win": standard.ev_threshold_win + adds["win"],
+        "ev_threshold_show": standard.ev_threshold_show + adds["show"],
+        "ev_threshold_wide": standard.ev_threshold_wide + adds["wide"],
+        "ev_threshold_frame_quinella": standard.ev_threshold_frame_quinella + adds["frame_quinella"],
+        "ev_threshold_quinella": standard.ev_threshold_quinella + adds["quinella"],
+        "ev_threshold_exacta": standard.ev_threshold_exacta + adds["exacta"],
+        "ev_threshold_trio": standard.ev_threshold_trio + adds["trio"],
+        "ev_threshold_trifecta": standard.ev_threshold_trifecta + adds["trifecta"],
     }
+
+
+def apply_tactic_delta(*, standard: StandardRuntimeProfile, delta: TacticDelta) -> PortfolioParams:
+    """Standard + Delta を PortfolioParams に materialize する (design v3 §5.1)."""
+    b_0 = max(standard.max_bet_per_race, 0)
+    b_disp = resolve_budget(b_0=b_0, budget_ratio=delta.budget_ratio)
+    max_tickets = resolve_max_tickets_from_delta(delta=delta, b_disp=b_disp)
+    weights = delta.bet_type_weights
+    ow = delta.objective_weights
+    base_eri = max(0.0, float(standard.single_race_min_expected_return_index))
+
+    min_profit = delta.min_total_expected_profit_jpy
+    if min_profit > 0:
+        min_profit = max(min_profit, int(standard.single_race_min_total_expected_profit_jpy))
+
+    update: dict[str, float | int | bool | str] = {
+        "single_race_max_bet_per_race": b_disp if b_disp > 0 else _BET_UNIT_JPY,
+        "single_race_max_tickets_total": max_tickets,
+        "single_race_max_tickets_per_bet_type": min(
+            delta.max_tickets_per_bet_type_ceiling,
+            max_tickets,
+        ),
+        "single_race_min_expected_return_index": round(base_eri + delta.min_eri_add, 3),
+        "single_race_max_share_per_bet_type": delta.max_share_per_bet_type,
+        "single_race_max_share_per_horse": delta.max_share_per_horse,
+        "single_race_min_total_expected_profit_jpy": min_profit,
+        "single_race_gate_min_ticket_count": delta.min_tickets_gate,
+        "single_race_gate_max_concentration_share": delta.gate_max_concentration,
+        "single_race_min_distinct_horses": delta.min_distinct_horses,
+        "single_race_max_distinct_horses": delta.max_distinct_horses,
+        "single_race_stake_scaling_mode": delta.stake_scaling_mode,
+        "single_race_cover_pass_enabled": delta.cover_pass_enabled,
+        "single_race_cover_pass_extra_budget_jpy": 0,
+        "single_race_selector_mode": _selector_mode_to_portfolio(delta.selector_mode),
+        "single_race_objective_profit_sum_weight": ow.profit_sum_weight,
+        "single_race_objective_or_hit_weight": ow.or_hit_weight,
+        "single_race_objective_ticket_count_weight": ow.ticket_count_weight,
+        "single_race_objective_concentration_penalty_weight": ow.concentration_penalty_weight,
+        "single_race_objective_profit_p10_weight": ow.profit_p10_weight,
+        **_portfolio_weight_fields(weights),
+        **_portfolio_ev_threshold_fields(standard, delta.ev_threshold_add),
+    }
+    return standard.model_copy(update=update)
+
+
+def resolve_tactic_portfolio_params(
+    *,
+    params: PortfolioParams,
+    pro_race_tactic: ProRaceTactic | None,
+) -> PortfolioParams:
+    """標準 / 戦術 Delta 解決の統一入口 (design v3 §5.1)."""
+    if not is_tactic_profile_v2_enabled() or pro_race_tactic is None:
+        return params
+    delta = get_tactic_delta(pro_race_tactic)
+    if delta is None:
+        return params
+    standard = extract_standard_surface(params)
+    return apply_tactic_delta(standard=standard, delta=delta)
+
+
+def resolve_tactic_portfolio_params_for_snapshot(
+    *,
+    params: PortfolioParams,
+    pro_race_tactic: ProRaceTactic | None,
+    tactic_profile_version: TacticProfileVersion | None,
+) -> PortfolioParams:
+    """保存 snapshot 再生時の Delta 解決 (v2 aggressive → gamble)."""
+    execution_tactic = resolve_pro_race_tactic_for_execution(
+        pro_race_tactic,
+        tactic_profile_version=tactic_profile_version,
+    )
+    return resolve_tactic_portfolio_params(params=params, pro_race_tactic=execution_tactic)
 
 
 def apply_tactic_profile_to_portfolio_params(
@@ -331,47 +581,16 @@ def apply_tactic_profile_to_portfolio_params(
     params: PortfolioParams,
     pro_race_tactic: ProRaceTactic,
 ) -> PortfolioParams:
-    """TacticProfile を PortfolioParams に写す (design §2.4)."""
-    profile = get_tactic_profile(pro_race_tactic)
-    if profile is None:
+    """TacticProfile / TacticDelta を PortfolioParams に写す (design §2.4 · v3 §5)."""
+    if not is_tactic_profile_v2_enabled():
         return params
+    return resolve_tactic_portfolio_params(params=params, pro_race_tactic=pro_race_tactic)
 
-    b_0 = max(params.max_bet_per_race, 0)
-    b_disp = resolve_budget(b_0=b_0, budget_ratio=profile.budget_ratio)
-    max_tickets = resolve_max_tickets(profile=profile, b_disp=b_disp)
-    weights = profile.bet_type_weights
-    ow = profile.objective_weights
-    base_eri = max(0.0, float(params.single_race_min_expected_return_index))
 
-    min_profit = profile.min_total_expected_profit_jpy
-    if min_profit > 0:
-        min_profit = max(min_profit, int(params.single_race_min_total_expected_profit_jpy))
-
-    update: dict[str, float | int | bool | str] = {
-        "single_race_max_bet_per_race": b_disp if b_disp > 0 else _BET_UNIT_JPY,
-        "single_race_max_tickets_total": max_tickets,
-        "single_race_max_tickets_per_bet_type": min(
-            profile.max_tickets_per_bet_type_ceiling,
-            max_tickets,
-        ),
-        "single_race_min_expected_return_index": round(base_eri + profile.min_eri_add, 3),
-        "single_race_max_share_per_bet_type": profile.max_share_per_bet_type,
-        "single_race_max_share_per_horse": profile.max_share_per_horse,
-        "single_race_min_total_expected_profit_jpy": min_profit,
-        "single_race_gate_min_ticket_count": profile.min_tickets_gate,
-        "single_race_gate_max_concentration_share": profile.gate_max_concentration,
-        "single_race_min_distinct_horses": profile.min_distinct_horses,
-        "single_race_max_distinct_horses": profile.max_distinct_horses,
-        "single_race_stake_scaling_mode": profile.stake_scaling_mode,
-        "single_race_cover_pass_enabled": profile.cover_pass_enabled,
-        "single_race_cover_pass_extra_budget_jpy": 0,
-        "single_race_selector_mode": _selector_mode_to_portfolio(profile.selector_mode),
-        "single_race_objective_profit_sum_weight": ow.profit_sum_weight,
-        "single_race_objective_or_hit_weight": ow.or_hit_weight,
-        "single_race_objective_ticket_count_weight": ow.ticket_count_weight,
-        "single_race_objective_concentration_penalty_weight": ow.concentration_penalty_weight,
-        "single_race_objective_profit_p10_weight": ow.profit_p10_weight,
-        **_portfolio_weight_fields(weights),
-        **_portfolio_ev_threshold_fields(params, profile.ev_threshold_add),
-    }
-    return params.model_copy(update=update)
+def tactic_delta_forbidden_portfolio_fields_unchanged(
+    *,
+    standard: PortfolioParams,
+    resolved: PortfolioParams,
+) -> bool:
+    """Delta 適用後も禁止フィールドが standard と同一であることを検証する."""
+    return all(getattr(standard, field) == getattr(resolved, field) for field in _FORBIDDEN_DELTA_PORTFOLIO_FIELDS)

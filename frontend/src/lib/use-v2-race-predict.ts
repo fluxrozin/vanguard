@@ -887,9 +887,14 @@ export function useV2RacePredict({
       const resolvedTactic = resolveProRaceTacticRef.current?.();
       const accepted = await predictRace(raceId, {
         ...baseRequest,
-        ...(resolvedTactic !== undefined
-          ? { pro_race_tactic: resolvedTactic }
-          : {}),
+        ...(resolvedTactic
+          ? {
+              pro_race_tactic: resolvedTactic,
+              strategy_mode: "single_race_opt" as const,
+            }
+          : resolvedTactic === null
+            ? { strategy_mode: "long_horizon" as const }
+            : {}),
       });
       setPendingJob(accepted.job_id);
       await monitorPredictionJob(accepted.job_id, "new");

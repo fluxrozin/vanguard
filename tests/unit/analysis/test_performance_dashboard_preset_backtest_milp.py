@@ -20,7 +20,7 @@ from vanguard.models.prediction import PredictionTicket
 
 
 def test_portfolio_params_for_preset_milp_uses_per_tactic_selector(monkeypatch: pytest.MonkeyPatch) -> None:
-    """v2: conservative/diversify=greedy, aggressive=milp, standard=milp."""
+    """v3: conservative/diversify/aggressive=greedy, gamble=milp, standard=milp."""
     monkeypatch.setattr(
         "vanguard.analysis.performance_dashboard_preset_backtest_milp.is_tactic_profile_v2_enabled",
         lambda: True,
@@ -28,7 +28,8 @@ def test_portfolio_params_for_preset_milp_uses_per_tactic_selector(monkeypatch: 
     base = PortfolioParams(max_bet_per_race=2400, single_race_max_bet_per_race=2400)
     assert portfolio_params_for_preset_milp(base, "conservative").single_race_selector_mode == "greedy"
     assert portfolio_params_for_preset_milp(base, "diversified").single_race_selector_mode == "greedy"
-    assert portfolio_params_for_preset_milp(base, "aggressive").single_race_selector_mode == "milp"
+    assert portfolio_params_for_preset_milp(base, "aggressive").single_race_selector_mode == "greedy"
+    assert portfolio_params_for_preset_milp(base, "gamble").single_race_selector_mode == "milp"
     assert portfolio_params_for_preset_milp(base, "standard").single_race_selector_mode == "milp"
 
 
@@ -97,7 +98,7 @@ def test_run_and_save_preset_backtest_milp_uses_simulator(
         output_path=output_path,
     )
 
-    assert simulate_mock.call_count == 8
+    assert simulate_mock.call_count == 10
     assert output_path.exists()
     assert artifact["approach"] == "single_race_milp"
     assert all(preset["available"] for preset in artifact["presets"])

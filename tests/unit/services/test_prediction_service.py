@@ -7,7 +7,7 @@ import pytest
 from vanguard.analysis.portfolio_simulator import PortfolioParams
 from vanguard.models.prediction import BetType, PredictionTicket
 from vanguard.services import prediction_service as ps
-from vanguard.services.tactic_profile import apply_tactic_profile_to_portfolio_params
+from vanguard.services.tactic_profile import ProTacticKey, apply_tactic_profile_to_portfolio_params
 
 
 def test_apply_pro_race_tactic_preset_legacy_diversify_cover_on(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -58,6 +58,7 @@ def test_get_pro_race_tactic_budget_caps_v2(monkeypatch: pytest.MonkeyPatch) -> 
         "conservative": 3000,
         "diversify": 5000,
         "aggressive": 5000,
+        "gamble": 5000,
     }
 
 
@@ -179,3 +180,80 @@ def test_finalize_budget_uses_b_disp_without_cover_extra(monkeypatch: pytest.Mon
     )
     assert legacy_budget == 6000
     assert finalize_budget == 5000
+
+
+@pytest.mark.parametrize("tactic", ["conservative", "diversify", "aggressive", "gamble"])
+def test_select_tickets_by_strategy_mode_uses_tactic_selector_for_v3_pro_tactics(
+    monkeypatch: pytest.MonkeyPatch,
+    tactic: ProTacticKey,
+) -> None:
+    """O1-c: 四戦術は select_tactic_race_tickets 経路であること."""
+    monkeypatch.setattr(ps, "is_tactic_profile_v2_enabled", lambda: True)
+    params = apply_tactic_profile_to_portfolio_params(
+        params=PortfolioParams(max_bet_per_race=5000),
+        pro_race_tactic=tactic,
+    )
+    calls: list[str] = []
+
+    def _fake_select(**kwargs: object) -> object:
+        from vanguard.analysis.single_race_optimizer import SingleRaceOptimizationResult
+
+        calls.append(str(kwargs.get("pro_race_tactic")))
+        return SingleRaceOptimizationResult(
+            tickets=[],
+            ticket_count=0,
+            objective_score=0.0,
+            expected_profit_sum=0.0,
+            expected_profit_median=0.0,
+            expected_profit_p10=0.0,
+            concentration_share=0.0,
+            estimated_or_hit_probability=0.0,
+            gate_passed=False,
+            gate_reasons=("no_candidates",),
+        )
+
+    monkeypatch.setattr(
+        "vanguard.analysis.tactic_race_selector.select_tactic_race_tickets",
+        _fake_select,
+    )
+    ps._select_tickets_by_strategy_mode(
+        candidates=[_sample_ticket()],
+        params=params,
+        strategy_mode="single_race_opt",
+        pro_race_tactic=tactic,
+    )
+    assert calls == [tactic]
+
+
+def test_attach_session_metadata_sets_tactic_profile_version_v3(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(ps, "is_tactic_profile_v2_enabled", lambda: True)
+    from vanguard.models.prediction import PredictionResultPayload, PredictionStrategySummary
+
+    payload = PredictionResultPayload(
+        race_id="202601010101",
+        prediction_version="pred_test01",
+        generated_at="2026-01-01T00:00:00Z",
+        data_version="dv1",
+        snapshot_at="2026-01-01T00:00:00Z",
+        fallback_used=False,
+        decision="NO_BET",
+        tickets=[],
+        strategy_summary=PredictionStrategySummary(
+            strategy_name="test",
+            n_tickets=0,
+            total_recommended_bet=0,
+            budget_per_race=5000,
+            budget_per_day=180000,
+            caution_message="test",
+        ),
+    )
+    attached = ps._attach_session_metadata(
+        payload,
+        session_mode="pro",
+        play_session_id=None,
+        pro_race_tactic="gamble",
+    )
+    assert attached.tactic_profile_version == "v3"
+    assert attached.pro_race_tactic == "gamble"

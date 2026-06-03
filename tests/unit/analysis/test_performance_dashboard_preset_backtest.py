@@ -134,7 +134,7 @@ def test_run_and_save_preset_backtest_oof_uses_simulator(
         output_path=output_path,
     )
 
-    assert simulate_mock.call_count == 4
+    assert simulate_mock.call_count == 5
     assert output_path.exists()
     assert artifact["approach"] == "oof_replay"
     assert all(preset["available"] for preset in artifact["presets"])

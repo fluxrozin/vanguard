@@ -294,7 +294,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--pro-race-tactic",
         default=None,
-        choices=("conservative", "diversify", "aggressive"),
+        choices=("conservative", "diversify", "aggressive", "gamble"),
         help=(
             "指定時は TacticProfile v2 を PortfolioParams に写し、"
             "選抜後に apply_tactic_stake_policy を適用する(本番 PRO 戦術に近い)"

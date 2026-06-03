@@ -12,8 +12,11 @@ import {
 } from "@/components/ui/tooltip";
 import {
   PRO_RACE_TACTIC_HINTS,
-  PRO_RACE_TACTIC_UI_CHOICES,
+  getProRaceTacticUiChoices,
+  resolveProRaceTacticDisplayLabel,
+  type ProRaceTacticKey,
   type ProRaceTacticUiKey,
+  type TacticProfileVersion,
 } from "@/constants/pro-race-tactic";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +46,9 @@ interface ProRaceTacticFieldProps {
   onChange: (value: ProRaceTacticUiKey | null) => void;
   disabled?: boolean;
   tacticBudgetCaps?: ProRaceTacticBudgetCaps | null;
+  /** 旧 v2 snapshot の aggressive 表示用 */
+  rawProRaceTactic?: ProRaceTacticKey | null;
+  tacticProfileVersion?: TacticProfileVersion | null;
 }
 
 function formatTacticBudget(value: number | undefined): string | null {
@@ -68,10 +74,15 @@ export function ProRaceTacticField({
   onChange,
   disabled = false,
   tacticBudgetCaps = null,
+  rawProRaceTactic = null,
+  tacticProfileVersion = null,
 }: ProRaceTacticFieldProps) {
-  const selectedLabel =
-    PRO_RACE_TACTIC_UI_CHOICES.find((choice) => choice.value === value)
-      ?.label ?? "標準";
+  const choices = getProRaceTacticUiChoices({ sessionMode: "pro" });
+  const selectedLabel = resolveProRaceTacticDisplayLabel(
+    rawProRaceTactic,
+    value,
+    { tacticProfileVersion },
+  );
 
   return (
     <div className="space-y-2" data-testid="pro-race-tactic-field">
@@ -90,23 +101,33 @@ export function ProRaceTacticField({
             onChange(fromProRaceTacticSegmentValue(next));
           }}
           disabled={disabled}
+          className="h-auto flex-wrap gap-1"
         >
-          {PRO_RACE_TACTIC_UI_CHOICES.map((choice) => {
+          {choices.map((choice) => {
             const segmentValue = toProRaceTacticSegmentValue(choice.value);
             const hintKey = choice.value ?? "standard";
             const budgetLabel = formatTacticBudget(
               resolveTacticBudgetCap(choice.value, tacticBudgetCaps),
             );
+            const choiceLabel =
+              choice.value === value
+                ? resolveProRaceTacticDisplayLabel(
+                    rawProRaceTactic,
+                    choice.value,
+                    { tacticProfileVersion },
+                  )
+                : choice.label;
             return (
               <SegmentedControlItem
                 key={segmentValue}
                 value={segmentValue}
-                aria-label={choice.label}
+                aria-label={choiceLabel}
+                className="min-w-[4.5rem] flex-1 px-2 py-1.5 text-xs"
               >
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <span className="flex w-full flex-col items-center justify-center gap-0.5">
-                      <span>{choice.label}</span>
+                      <span>{choiceLabel}</span>
                       {budgetLabel && (
                         <span
                           className={cn(

@@ -23,6 +23,7 @@ export function mapLatestPredictionToSnapshotListItem(
     single_race_preset: latest.single_race_preset ?? null,
     session_mode: latest.session_mode ?? "pro",
     pro_race_tactic: latest.pro_race_tactic ?? null,
+    tactic_profile_version: latest.tactic_profile_version ?? null,
     play_race_stance: latest.play_race_stance ?? null,
     purchase_status: null,
     total_recommended_bet: totalRecommendedBet,

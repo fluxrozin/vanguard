@@ -64,7 +64,7 @@ class PortfolioBudgetSnapshot(BaseModel):
     runtime_override_path: str | None = Field(default=None, description="override ファイルパス")
     pro_race_tactic_budget_caps: dict[str, int] = Field(
         default_factory=dict,
-        description="v2 PRO 戦術ごとの 1 レース予算上限 (standard / conservative / diversify / aggressive)",
+        description="v3 PRO 戦術ごとの 1 レース予算上限 (standard / conservative / diversify / aggressive / gamble)",
     )
     dev_debug: PortfolioBudgetDevDebug | None = Field(
         default=None,

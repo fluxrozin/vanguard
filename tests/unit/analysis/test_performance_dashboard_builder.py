@@ -106,7 +106,9 @@ def test_build_performance_dashboard_aggregates_forward_ops(tmp_path: Path) -> N
     assert document["data_kind"] == "forward_ops"
     assert document["validation_period"]["n_bets"] == 2
     assert document["validation_period"]["n_races"] == 2
-    assert len(document["presets"]) == 4
+    assert len(document["presets"]) == 5
+    preset_keys = {row["key"] for row in document["presets"]}
+    assert preset_keys == {"standard", "conservative", "diversified", "aggressive", "gamble"}
     standard = next(row for row in document["presets"] if row["key"] == "standard")
     forward_ops = standard.get("forward_ops")
     assert isinstance(forward_ops, dict)

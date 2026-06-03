@@ -4143,6 +4143,22 @@
             "title": "Pro Race Tactic",
             "description": "PRO 1 レース戦術プリセット (v3.0)"
           },
+          "tactic_profile_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "v2",
+                  "v3"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tactic Profile Version",
+            "description": "PRO 戦術 Delta 版 (v3 新規 / 旧 snapshot aggressive は v2 または null)"
+          },
           "play_race_stance": {
             "anyOf": [
               {
@@ -4605,7 +4621,7 @@
             },
             "type": "object",
             "title": "Pro Race Tactic Budget Caps",
-            "description": "v2 PRO 戦術ごとの 1 レース予算上限 (standard / conservative / diversify / aggressive)"
+            "description": "v3 PRO 戦術ごとの 1 レース予算上限 (standard / conservative / diversify / aggressive / gamble)"
           },
           "dev_debug": {
             "anyOf": [
@@ -4973,7 +4989,7 @@
               }
             ],
             "title": "Pro Race Tactic",
-            "description": "PRO 1 レース戦術プリセット (v3.0)。指定時 single_race_preset に写し single_race_opt にする"
+            "description": "PRO 1 レース戦術 (conservative/diversify/aggressive/gamble)。指定時 single_race_opt"
           },
           "single_race_overrides": {
             "anyOf": [
@@ -5810,6 +5826,22 @@
             "title": "Pro Race Tactic",
             "description": "PRO 1 レース戦術プリセット (v3.0)"
           },
+          "tactic_profile_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "v2",
+                  "v3"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tactic Profile Version",
+            "description": "PRO 戦術 Delta 版 (v3 新規 / 旧 snapshot aggressive は v2 または null)"
+          },
           "play_race_stance": {
             "anyOf": [
               {
@@ -6032,6 +6064,22 @@
             ],
             "title": "Pro Race Tactic",
             "description": "PRO 1 レース戦術プリセット"
+          },
+          "tactic_profile_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "v2",
+                  "v3"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tactic Profile Version",
+            "description": "PRO 戦術 Delta 版 (v3 新規 / 旧 snapshot aggressive は v2 または null)"
           },
           "play_race_stance": {
             "anyOf": [

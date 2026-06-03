@@ -1,6 +1,7 @@
 # 戦術プリセット v3 — O1 実装・実験計画
 
-Status: **O1 計画レビュー PASS（2026-06-03）— 実装着手可**  
+Status: **O1 完了（O1-a〜e · 2026-06-03）** — O2 OOF 着手可 · 本番反映不可  
+実装証跡: [`tactic_preset_v3_o1_implementation_20260603.md`](../../docs/analysis/evidence/tactic_preset_v3_o1_implementation_20260603.md)  
 レビュー証跡: [`tactic_preset_v3_o1_plan_review_20260603.md`](../../docs/analysis/evidence/tactic_preset_v3_o1_plan_review_20260603.md)  
 前提: Phase O0 **設計凍結** · 合議 8/8 PASS — [`tactic_preset_v3_o0_consensus_20260603.md`](../../docs/analysis/evidence/tactic_preset_v3_o0_consensus_20260603.md)  
 O0 計画: [`tactic-preset-v3-design-plan.md`](./tactic-preset-v3-design-plan.md)  
@@ -97,7 +98,7 @@ O1-a  Delta 基盤 ──→ O1-b  gamble/積極 ──→ O1-c  selector 配線
 
 ## 4. Phase 詳細
 
-### Phase O1-a — StandardRuntimeProfile + TacticDelta 基盤
+### Phase O1-a — StandardRuntimeProfile + TacticDelta 基盤（**完了 · 2026-06-03**）
 
 **目的**: v2 `apply_tactic_profile_to_portfolio_params(base, tactic)` の「base 部分継承」を廃止し、**標準正本 + Delta** に一本化する。
 
@@ -135,7 +136,7 @@ else:
 
 ---
 
-### Phase O1-b — gamble リネーム + 新 aggressive + max_participation
+### Phase O1-b — gamble リネーム + 新 aggressive + max_participation（**完了 · 2026-06-03**）
 
 **目的**: Doctrine §07 の **積極/勝負分離**をコード正本に反映する。
 
@@ -188,7 +189,7 @@ else:
 
 ---
 
-### Phase O1-c — selector 配線（必須同梱）
+### Phase O1-c — selector 配線（必須同梱）（**完了 · 2026-06-03**）
 
 **目的**: design §6 — 四戦術は **`strategy_mode=single_race_opt` + `select_tactic_race_tickets`** を正本とする。
 
@@ -224,7 +225,7 @@ else:
 
 ---
 
-### Phase O1-d — Frontend / API 同時リリース
+### Phase O1-d — Frontend / API 同時リリース（**完了 · 2026-06-03**）
 
 **目的**: breaking `aggressive` 意味変更を **UI/API 同一デプロイ**で吸収する。
 
@@ -253,7 +254,7 @@ else:
 
 ---
 
-### Phase O1-e — O1 内検証 · docs 同期 · O2 準備
+### Phase O1-e — O1 内検証 · docs 同期 · O2 準備（**完了 · 2026-06-03**）
 
 **目的**: O2 OOF の入力を整え、R#19 差分を plan 本文に反映する。
 
@@ -351,7 +352,7 @@ O1 完了 = **O2 OOF 着手可**。本番反映は **不可**。
 
 | 実行日 | コミット | artifact | 結果 | 備考 |
 | --- | --- | --- | --- | --- |
-| — | — | — | — | O1-e 完了時に記入 |
+| 2026-06-03 | 5f8427d | `artifacts/monitoring/preset_backtest_milp.json` | **Gate O1 PASS** | smoke: 積極 n_races=3292 最大 · selector 4/4 · docs R#19 同期 |
 
 ---
 
@@ -425,4 +426,5 @@ v2 Gate 2 staging 判定は **v2 定義のまま有効**。v3 採用は **O2 別
 | 日付 | 内容 |
 | --- | --- |
 | 2026-06-03 | 初版 — O0 合議後 O1 実装・実験計画起票 |
-| 2026-06-03 | §11 計画レビュー PASS · 追補反映 · 着手条件完了 |
+| 2026-06-03 | O1-a 完了 — `extract_standard_surface` · `TacticDelta` · `apply_tactic_delta` · `resolve_tactic_portfolio_params` |
+| 2026-06-03 | O1-e 完了 — smoke BT · v2 baseline 退避 · docs R#19 同期 · Gate O1 PASS evidence |

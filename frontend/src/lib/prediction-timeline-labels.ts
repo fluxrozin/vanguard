@@ -2,6 +2,8 @@ import { playRaceStanceLabel } from "@/constants/play-race-stance";
 import {
   PRO_RACE_TACTIC_LABELS,
   isProRaceTacticKey,
+  isLegacyV2AggressiveSnapshot,
+  resolveProRaceTacticDisplayLabel,
   type ProRaceTacticKey,
 } from "@/constants/pro-race-tactic";
 import {
@@ -27,6 +29,19 @@ function strategyLabel(row: PredictionSnapshotListItem): string {
     return playRaceStanceLabel(row.play_race_stance ?? "normal");
   }
   if (row.pro_race_tactic && isProRaceTacticKey(row.pro_race_tactic)) {
+    const version = row.tactic_profile_version ?? null;
+    if (
+      isLegacyV2AggressiveSnapshot(
+        row.pro_race_tactic as ProRaceTacticKey,
+        version,
+      )
+    ) {
+      return resolveProRaceTacticDisplayLabel(
+        row.pro_race_tactic as ProRaceTacticKey,
+        "gamble",
+        { tacticProfileVersion: version },
+      );
+    }
     return PRO_RACE_TACTIC_LABELS[row.pro_race_tactic as ProRaceTacticKey];
   }
   if (row.strategy_mode === "single_race_opt") {

@@ -1767,6 +1767,11 @@ export interface components {
         | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
         | null;
       /**
+       * Tactic Profile Version
+       * @description PRO 戦術 Delta 版 (v3 新規 / 旧 snapshot aggressive は v2 または null)
+       */
+      tactic_profile_version?: ("v2" | "v3") | null;
+      /**
        * Play Race Stance
        * @description PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal
        */
@@ -1998,7 +2003,7 @@ export interface components {
       runtime_override_path?: string | null;
       /**
        * Pro Race Tactic Budget Caps
-       * @description v2 PRO 戦術ごとの 1 レース予算上限 (standard / conservative / diversify / aggressive)
+       * @description v3 PRO 戦術ごとの 1 レース予算上限 (standard / conservative / diversify / aggressive / gamble)
        */
       pro_race_tactic_budget_caps?: {
         [key: string]: number;
@@ -2168,7 +2173,7 @@ export interface components {
       strategy_mode: "long_horizon" | "single_race_opt";
       /**
        * Pro Race Tactic
-       * @description PRO 1 レース戦術プリセット (v3.0)。指定時 single_race_preset に写し single_race_opt にする
+       * @description PRO 1 レース戦術 (conservative/diversify/aggressive/gamble)。指定時 single_race_opt
        */
       pro_race_tactic?:
         | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
@@ -2517,6 +2522,11 @@ export interface components {
         | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
         | null;
       /**
+       * Tactic Profile Version
+       * @description PRO 戦術 Delta 版 (v3 新規 / 旧 snapshot aggressive は v2 または null)
+       */
+      tactic_profile_version?: ("v2" | "v3") | null;
+      /**
        * Play Race Stance
        * @description PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal
        */
@@ -2604,6 +2614,11 @@ export interface components {
       pro_race_tactic?:
         | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
         | null;
+      /**
+       * Tactic Profile Version
+       * @description PRO 戦術 Delta 版 (v3 新規 / 旧 snapshot aggressive は v2 または null)
+       */
+      tactic_profile_version?: ("v2" | "v3") | null;
       /**
        * Play Race Stance
        * @description PLAY のみ: normal / all_in

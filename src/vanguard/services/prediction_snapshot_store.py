@@ -371,6 +371,7 @@ def snapshot_list_item_from_latest(
         single_race_preset=latest.single_race_preset,
         session_mode=latest.session_mode,
         pro_race_tactic=latest.pro_race_tactic,
+        tactic_profile_version=latest.tactic_profile_version,
         play_race_stance=latest.play_race_stance,
         purchase_status=purchase_status,
         total_recommended_bet=total_recommended_bet,
