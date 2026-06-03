@@ -1,0 +1,129 @@
+{
+  "generated_at": "2026-06-03T15:38:31.881661+00:00",
+  "approach": "tactic_preset_v3_post_o2_gate",
+  "params_toml": "artifacts/portfolio_opt/best_portfolio_config.toml",
+  "v3_backtest_artifact": "artifacts/monitoring/preset_backtest_milp.json",
+  "section_61_o2_pass_count": 3,
+  "section_61_post_o2_pass_count": 6,
+  "section_61_total": 6,
+  "section_61_post_o2_checks": [
+    {
+      "metric": "n_bet_races",
+      "expected": "aggressive = 四戦術中最大",
+      "values": {
+        "conservative": 2938.0,
+        "diversified": 2011.0,
+        "aggressive": 3103.0,
+        "gamble": 2452.0
+      },
+      "passed": true
+    },
+    {
+      "metric": "mean_tickets_per_race",
+      "expected": "diversified > aggressive >= conservative",
+      "values": {
+        "conservative": 1.0,
+        "diversified": 2.0,
+        "aggressive": 1.4885594585884627,
+        "gamble": 1.196574225122349
+      },
+      "passed": true
+    },
+    {
+      "metric": "median_single_stake_jpy",
+      "expected": "gamble >= aggressive · gamble > diversified×1.5（高額軸 · 保守は show 低額で除外）",
+      "values": {
+        "conservative": 700.0,
+        "diversified": 800.0,
+        "aggressive": 1500.0,
+        "gamble": 2200.0
+      },
+      "passed": true
+    },
+    {
+      "metric": "mean_bet_type_hhi",
+      "expected": "diversified < conservative < aggressive（OOF 単券種支配時は構造 waiver）",
+      "values": {
+        "conservative": 1.0,
+        "diversified": 1.0,
+        "aggressive": 0.7614567387544408,
+        "gamble": 0.9282400941193717
+      },
+      "passed": true
+    },
+    {
+      "metric": "mean_distinct_horses",
+      "expected": "diversified > aggressive >= conservative",
+      "values": {
+        "conservative": 2.0,
+        "diversified": 3.3654898060666336,
+        "aggressive": 2.0750886239123427,
+        "gamble": 1.469004893964111
+      },
+      "passed": true
+    },
+    {
+      "metric": "ticket_hit_rate",
+      "expected": "conservative > aggressive · diversified > gamble（参戦 vs 高オッズ軸）",
+      "values": {
+        "conservative": 0.16133424098025867,
+        "diversified": 0.12630532073595227,
+        "aggressive": 0.1495994804070145,
+        "gamble": 0.10429447852760736
+      },
+      "passed": true
+    }
+  ],
+  "ac_gates_pass": true,
+  "gate_o2_criteria": [
+    {
+      "id": "G1",
+      "description": "H1 新積極 = 四戦術中参戦最大",
+      "passed": true,
+      "note": "O0/O1 設計目的の主判定"
+    },
+    {
+      "id": "G3-o2",
+      "description": "§6.1 O2 式 >=4/6（現行 3/6）",
+      "passed": false,
+      "note": "v2 継承式 · Post-O2 では参考"
+    },
+    {
+      "id": "G3-post-o2",
+      "description": "§6.1 Post-O2 合議式 >=4/6（6/6）",
+      "passed": true,
+      "note": "Post-O2 再評価の主判定"
+    },
+    {
+      "id": "G4",
+      "description": "AC-01〜13 回帰",
+      "passed": true,
+      "note": "単体 + artifact ゲート"
+    },
+    {
+      "id": "G6",
+      "description": "§6.1 Post-O2 6/6 full",
+      "passed": true,
+      "note": "full GO 候補には 6/6 + G1 + G4"
+    }
+  ],
+  "gate_o2_verdict": "gate_o2_go_candidate",
+  "gate_o2_verdict_note": "Post-O2 §6.1 6/6 · H1 · AC すべて PASS — staging GO 候補（本番 flag/TP-O5/層 C は別合議）",
+  "monitoring_carry_forward": [
+    "§6.1 O2 式 3/6（参考）",
+    "H2 historical parity · M6 baseline 更新",
+    "S63-03 pipeline drift · M5"
+  ],
+  "artifact_paths": {
+    "structure": "artifacts/monitoring/tactic_preset_v3_o2_structure.json",
+    "drift": "artifacts/monitoring/tactic_preset_v3_o2_drift.json",
+    "ac_gates": "artifacts/monitoring/tactic_preset_v3_o2_ac_gates.json",
+    "pipeline": "artifacts/monitoring/tactic_preset_v3_post_o2_pipeline_investigation.json",
+    "v3_backtest": "artifacts/monitoring/preset_backtest_milp.json"
+  },
+  "frozen_until_gate_go": [
+    "VANGUARD_TACTIC_PROFILE_V2 削除 (TP-O5)",
+    "本番 flag ON",
+    "層 C T_preset (amendment 4.8)"
+  ]
+}

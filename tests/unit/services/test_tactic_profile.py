@@ -118,11 +118,12 @@ def test_apply_aggressive_uses_greedy_max_participation() -> None:
     merged = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="aggressive")
     assert merged.single_race_max_tickets_total == 20
     assert merged.single_race_selector_mode == "greedy"
-    assert merged.w_win == pytest.approx(0.30)
-    assert merged.w_wide == pytest.approx(0.35)
-    assert merged.w_quinella == pytest.approx(0.25)
-    assert merged.single_race_objective_ticket_count_weight == pytest.approx(0.55)
-    assert merged.single_race_objective_or_hit_weight == pytest.approx(0.35)
+    assert merged.w_win == pytest.approx(0.22)
+    assert merged.w_wide == pytest.approx(0.30)
+    assert merged.w_quinella == pytest.approx(0.28)
+    assert merged.single_race_min_distinct_horses == 2
+    assert merged.single_race_objective_ticket_count_weight == pytest.approx(0.45)
+    assert merged.single_race_objective_or_hit_weight == pytest.approx(0.25)
 
 
 def test_gamble_differs_from_new_aggressive() -> None:

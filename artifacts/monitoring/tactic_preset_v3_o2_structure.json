@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-03T12:56:46.134624+00:00",
+  "generated_at": "2026-06-03T15:35:37.975517+00:00",
   "approach": "tactic_preset_v3_o2_structure",
   "params_toml": "artifacts/portfolio_opt/best_portfolio_config.toml",
   "v3_backtest_artifact": "artifacts/monitoring/preset_backtest_milp.json",
@@ -34,13 +34,13 @@
     "aggressive": {
       "preset_key": "aggressive",
       "label": "積極",
-      "n_bet_races": 3292,
-      "n_bets": 3543,
-      "mean_tickets_per_race": 1.0762454434993924,
-      "median_single_stake_jpy": 1700.0,
-      "mean_bet_type_hhi": 0.9632381824124603,
-      "mean_distinct_horses": 1.9237545565006076,
-      "ticket_hit_rate": 0.17583968388371438
+      "n_bet_races": 3103,
+      "n_bets": 4619,
+      "mean_tickets_per_race": 1.4885594585884627,
+      "median_single_stake_jpy": 1500.0,
+      "mean_bet_type_hhi": 0.7614567387544408,
+      "mean_distinct_horses": 2.0750886239123427,
+      "ticket_hit_rate": 0.1495994804070145
     },
     "gamble": {
       "preset_key": "gamble",
@@ -61,7 +61,7 @@
       "values": {
         "conservative": 2938.0,
         "diversified": 2011.0,
-        "aggressive": 3292.0,
+        "aggressive": 3103.0,
         "gamble": 2452.0
       },
       "passed": true
@@ -72,7 +72,7 @@
       "values": {
         "conservative": 1.0,
         "diversified": 2.0,
-        "aggressive": 1.0762454434993924,
+        "aggressive": 1.4885594585884627,
         "gamble": 1.196574225122349
       },
       "passed": true
@@ -83,7 +83,7 @@
       "values": {
         "conservative": 700.0,
         "diversified": 800.0,
-        "aggressive": 1700.0,
+        "aggressive": 1500.0,
         "gamble": 2200.0
       },
       "passed": false
@@ -94,7 +94,7 @@
       "values": {
         "conservative": 1.0,
         "diversified": 1.0,
-        "aggressive": 0.9632381824124603,
+        "aggressive": 0.7614567387544408,
         "gamble": 0.9282400941193717
       },
       "passed": false
@@ -105,10 +105,10 @@
       "values": {
         "conservative": 2.0,
         "diversified": 3.3654898060666336,
-        "aggressive": 1.9237545565006076,
+        "aggressive": 2.0750886239123427,
         "gamble": 1.469004893964111
       },
-      "passed": false
+      "passed": true
     },
     {
       "metric": "ticket_hit_rate",
@@ -116,13 +116,13 @@
       "values": {
         "conservative": 0.16133424098025867,
         "diversified": 0.12630532073595227,
-        "aggressive": 0.17583968388371438,
+        "aggressive": 0.1495994804070145,
         "gamble": 0.10429447852760736
       },
       "passed": false
     }
   ],
-  "section_61_pass_count": 2,
+  "section_61_pass_count": 3,
   "section_61_total": 6,
   "gamble_parity_checks": [
     {
@@ -158,6 +158,6 @@
     "H1_aggressive_max_n_bet_races": true,
     "H2_gamble_v2_aggressive_parity": false,
     "H3_conservative_diversify_unchanged_order": false,
-    "H4_section_61_improved_vs_v2": false
+    "H4_section_61_improved_vs_v2": true
   }
 }

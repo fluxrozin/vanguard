@@ -1,9 +1,11 @@
 # 戦術プリセット v3 — 設計計画（Phase O0）
 
-Status: **Phase O0 設計凍結 · O1 完了 · O2 完了（Gate O2 NO_GO 確定 · monitoring 継続）**  
+Status: **Phase O0–O2 · Post-O2 完了 · O3 合議確定（Gate O2 条件付き staging GO · 本番凍結継続）**  
 Doctrine 正本: [`work/materials/vanguard_doctrine_vol3_means.html`](../materials/vanguard_doctrine_vol3_means.html) §07（**四プリセット + 標準** · 積極/勝負 分離）  
 詳細設計: [`tactic-preset-v3-design.md`](./tactic-preset-v3-design.md)  
 O2 証跡: [`tactic_preset_v3_o2_oof_20260603.md`](../../docs/analysis/evidence/tactic_preset_v3_o2_oof_20260603.md)  
+Post-O2 証跡: [`tactic_preset_v3_post_o2_gate_20260603.md`](../../docs/analysis/evidence/tactic_preset_v3_post_o2_gate_20260603.md)  
+**O3 合議**: [`tactic_preset_v3_o3_council_minutes_20260603.md`](../../docs/analysis/evidence/tactic_preset_v3_o3_council_minutes_20260603.md)  
 前版: [`tactic-preset-redesign-plan.md`](./tactic-preset-redesign-plan.md) **v2.1 完了** · [`tactic-preset-redesign-design.md`](./tactic-preset-redesign-design.md)
 
 ---
@@ -155,6 +157,33 @@ O0 設計凍結（本書） ──→ O1 最小縦切り（Delta 解決 + select
 
 層 C（`T_preset`）との関係は [`doctrine-integration-plan-amendment-4.8-preset-calibration-reference.md`](./doctrine-integration-plan-amendment-4.8-preset-calibration-reference.md) を参照 — **Gate O2 GO まで凍結**。
 
+### Phase Post-O2 — §6.1 合議 · drift · Delta · Gate 再評価（**完了 · 2026-06-03**）
+
+| ID   | 内容                         | 状態 | 成果物 |
+| ---- | ---------------------------- | ---- | ------ |
+| P2-1 | §6.1 設計トレードオフ合議    | ✅   | [`tactic_preset_v3_post_o2_consensus_20260603.md`](../../docs/analysis/evidence/tactic_preset_v3_post_o2_consensus_20260603.md) · `tactic_preset_v3_post_o2_section61.py` |
+| P2-2 | pipeline drift 調査（M5）    | ✅   | [`tactic_preset_v3_post_o2_pipeline_20260603.md`](../../docs/analysis/evidence/tactic_preset_v3_post_o2_pipeline_20260603.md) · `tactic_preset_v3_post_o2_pipeline_investigation.json` |
+| P2-3 | 積極 Delta チューニング      | ✅   | `tactic_profile.py` `_AGGRESSIVE` |
+| P2-4 | Gate O2 再評価（OOF 再集計） | ✅   | [`tactic_preset_v3_post_o2_gate_20260603.md`](../../docs/analysis/evidence/tactic_preset_v3_post_o2_gate_20260603.md) |
+
+**Gate O2 再評価（Post-O2）**
+
+| 項目 | O2（2026-06-03 初回） | Post-O2 再評価 |
+| ---- | --------------------- | -------------- |
+| §6.1（v2 式） | 2/6 | **3/6**（参考） |
+| §6.1（Post-O2 合議式） | — | **6/6** |
+| 総合 | **NO_GO** | 機械: `go_candidate` |
+| **O3 合議（正式）** | — | **`条件付き staging GO`**（2026-06-03） |
+| 本番 flag / TP-O5 / 層 C | 凍結 | **凍結継続** |
+
+合議正本: [`tactic_preset_v3_o3_council_minutes_20260603.md`](../../docs/analysis/evidence/tactic_preset_v3_o3_council_minutes_20260603.md)
+
+**staging 環境（O3 確定）**: **ローカル dev（WSL2）** + **NAS** — 手順は議事録 §6.1–§6.2。本番トラフィックへの無断切替は含まない。
+
+**staging 観察（2026-06-04）**: **初回 smoke 完走**（ローカル dev + NAS · 機械 + 手動 `/pro`）— [`tactic_preset_v3_staging_observation_20260604.md`](../../docs/analysis/evidence/tactic_preset_v3_staging_observation_20260604.md) · **観察 1〜2 週継続** · 本番 GO 凍結 · CLI `uv run task app:smoke-tactic-preset-v3-staging`
+
+CLI: `uv run task analysis:build-tactic-preset-v3-post-o2-gate` · `analysis:build-tactic-preset-v3-post-o2-gate-full`
+
 ---
 
 ## 4. O0 合議チェックリスト
@@ -241,3 +270,5 @@ v2 の Gate 2 staging 判定は **v2 定義のまま有効**。v3 採用は **O2
 | 2026-06-03 | §4 合議チェックリスト確定 · evidence `tactic_preset_v3_o0_consensus_20260603.md`      |
 | 2026-06-03 | O1 完了 · O2 計画起票 |
 | 2026-06-03 | **O2 完了** — Gate O2 NO_GO 確定 · evidence [`tactic_preset_v3_o2_oof_20260603.md`](../../docs/analysis/evidence/tactic_preset_v3_o2_oof_20260603.md) |
+| 2026-06-03 | **Post-O2 完了** — §6.1 合議 · drift · Delta · Gate 再評価 `go_candidate` · evidence [`tactic_preset_v3_post_o2_gate_20260603.md`](../../docs/analysis/evidence/tactic_preset_v3_post_o2_gate_20260603.md) |
+| 2026-06-03 | **O3 合議** — Gate O2 **条件付き staging GO** 確定 · evidence [`tactic_preset_v3_o3_council_minutes_20260603.md`](../../docs/analysis/evidence/tactic_preset_v3_o3_council_minutes_20260603.md) |

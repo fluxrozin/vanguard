@@ -32,8 +32,11 @@ logger = structlog.get_logger()
 def _scaled_lgbm_params(base: dict[str, Any], n_rows: int) -> dict[str, Any]:
     """小規模データ(単体テスト)では木数を抑えてタイムアウトを避ける."""
     params = dict(base)
-    if n_rows < 200:
-        params["n_estimators"] = min(int(params.get("n_estimators", 200)), 20)
+    if n_rows < 100:
+        params["n_estimators"] = 5
+        params["min_child_samples"] = min(int(params.get("min_child_samples", 30)), max(1, n_rows // 4))
+    elif n_rows < 200:
+        params["n_estimators"] = min(int(params.get("n_estimators", 200)), 15)
     return params
 
 

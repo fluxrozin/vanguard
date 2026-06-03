@@ -197,7 +197,19 @@
 | `src/vanguard/analysis/tactic_preset_v3_o2_ac_gates.py`       | AC · §6.3 評価    |
 | `scripts/build_tactic_preset_v3_o2_ac_gates.py`               | O2-c CLI          |
 
-## 9. 改訂履歴
+## 9. Post-O2 フォローアップ（**完了 · 2026-06-03**）
+
+§7.4 推奨 1–3 を完走。Gate 再評価は **`gate_o2_go_candidate`**（§6.1 Post-O2 **6/6**）。
+
+| 証跡                                                                                                 | 内容                     |
+| ---------------------------------------------------------------------------------------------------- | ------------------------ |
+| [`tactic_preset_v3_post_o2_consensus_20260603.md`](./tactic_preset_v3_post_o2_consensus_20260603.md) | §6.1 合議 · Delta 方針   |
+| [`tactic_preset_v3_post_o2_pipeline_20260603.md`](./tactic_preset_v3_post_o2_pipeline_20260603.md)   | pipeline drift RC-01〜04 |
+| [`tactic_preset_v3_post_o2_gate_20260603.md`](./tactic_preset_v3_post_o2_gate_20260603.md)           | Gate O2 再評価正本       |
+
+§7.4 項目 4（TP-O5 / 層 C / 本番 flag）は **凍結継続**。
+
+## 10. 改訂履歴
 
 | 日付       | 内容                                         |
 | ---------- | -------------------------------------------- |
@@ -205,3 +217,4 @@
 | 2026-06-03 | O2-b — gamble 再 BT · pipeline drift 分解    |
 | 2026-06-03 | O2-c — AC 13/13 · §6.3 分母合議              |
 | 2026-06-03 | **O2-d — Gate O2 NO_GO 確定 · 合議引き渡し** |
+| 2026-06-03 | §9 Post-O2 完走 — 再評価 `go_candidate`      |

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-03T13:29:42.654324+00:00",
+  "generated_at": "2026-06-03T15:35:37.976016+00:00",
   "approach": "tactic_preset_v3_o2_drift",
   "params_toml": "artifacts/portfolio_opt/best_portfolio_config.toml",
   "v2_baseline_artifact": "artifacts/monitoring/preset_backtest_milp_v2_baseline_20260530.json",
@@ -70,18 +70,10 @@
     "key": "gamble",
     "label": "勝負",
     "available": true,
-    "roi": 0.9201702783468341,
-    "hit_rate": 0.10429447852760736,
-    "max_drawdown": -2.7420019389238974,
-    "monthly_positive_rate": 0.3125,
     "n_bets": 2934,
     "n_races": 2452,
-    "total_bet": 5320700,
-    "total_return": 4895950,
-    "total_profit": -424750,
-    "max_losing_streak_bets": 52,
-    "max_losing_streak_races": 53,
-    "longest_slump_days": 121
+    "hit_rate": 0.10429447852760736,
+    "roi": 0.9201702783468341
   },
   "gamble_rerun_checks": [
     {
@@ -183,7 +175,7 @@
     ],
     "artifact_meta_deltas": {
       "v2_generated_at": "2026-05-29T18:03:43.930940+00:00",
-      "v3_generated_at": "2026-06-03T12:36:10.221332+00:00",
+      "v3_generated_at": "2026-06-03T15:33:40.251725+00:00",
       "selector_by_preset_v2": {
         "standard": "milp",
         "conservative": "greedy",

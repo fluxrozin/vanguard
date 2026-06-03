@@ -1,6 +1,6 @@
 # 戦術プリセット v3 — 詳細設計（Phase O0）
 
-Status: **O0 設計凍結（2026-06-03）— 合議チェックリスト確定 · 実装未着手**  
+Status: **O0–O1 実装完了 · O2/Post-O2 検証完了（Gate O2 `go_candidate` · 本番凍結）**  
 合議 evidence: [`tactic_preset_v3_o0_consensus_20260603.md`](../../docs/analysis/evidence/tactic_preset_v3_o0_consensus_20260603.md)  
 計画: [`tactic-preset-v3-design-plan.md`](./tactic-preset-v3-design-plan.md)  
 Doctrine: [`work/materials/vanguard_doctrine_vol3_means.html`](../materials/vanguard_doctrine_vol3_means.html) §07  

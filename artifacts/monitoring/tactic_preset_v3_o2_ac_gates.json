@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-03T13:37:56.018655+00:00",
+  "generated_at": "2026-06-03T15:38:31.879926+00:00",
   "approach": "tactic_preset_v3_o2_ac_gates",
   "v3_backtest_artifact": "artifacts/monitoring/preset_backtest_milp.json",
   "v2_baseline_artifact": "artifacts/monitoring/preset_backtest_milp_v2_baseline_20260530.json",
@@ -118,7 +118,7 @@
   "section_63_checks": [
     {
       "criterion_id": "S63-01",
-      "description": "分散 n_bets ≥ 同期 standard × 70%（design §6.3 正本）",
+      "description": "分散 n_bets >= 同期 standard x 70% (design 6.3 正本)",
       "passed": true,
       "value": 2.2621,
       "threshold": ">= 0.7",
@@ -126,7 +126,7 @@
     },
     {
       "criterion_id": "S63-02",
-      "description": "分散 n_bets ≥ v2 baseline standard × 70%（drift 耐性参照）",
+      "description": "分散 n_bets >= v2 baseline standard x 70% (drift 耐性参照)",
       "passed": true,
       "value": 0.7458,
       "threshold": ">= 0.7",
@@ -134,7 +134,7 @@
     },
     {
       "criterion_id": "S63-03",
-      "description": "分散 n_bets ≥ v2 diversified × 70%（OOF NO_BET 異常監視）",
+      "description": "分散 n_bets >= v2 diversified x 70% (OOF NO_BET 異常監視)",
       "passed": false,
       "value": 0.658,
       "threshold": ">= 0.7",
@@ -142,15 +142,15 @@
     },
     {
       "criterion_id": "S63-04",
-      "description": "NO_GO 回避: 分散 1 点中央値 ≤ 積極（structure §6.1）",
+      "description": "NO_GO 回避: 分散 1 点中央値 <= 積極 (structure 6.1)",
       "passed": true,
       "value": 800.0,
-      "threshold": "<= aggressive median 1700.0",
+      "threshold": "<= aggressive median 1500.0",
       "denominator_note": "artifact C BET レース集約"
     },
     {
       "criterion_id": "S63-05",
-      "description": "w_* cap 接続（AC-02 単体 PASS を §6.3 代理）",
+      "description": "w_* cap 接続 (AC-02 単体 PASS を 6.3 代理)",
       "passed": true,
       "value": true,
       "threshold": "AC-02 PASS",
@@ -159,8 +159,8 @@
   ],
   "section_63_gate_pass": true,
   "section_63_denominator_consensus": {
-    "gate_metric": "S63-01 を Gate O2 §6.3 正本とする — 同期 artifact B の standard を分母。 v3 では standard drift により比率が膨らむが、分散 n_bets 絶対値は v2 比 −34% で監視継続。",
-    "drift_monitoring": "S63-02 / S63-03 を O2-b pipeline drift の補助指標とする。 S63-03 FAIL（65.8%）は diversified 単体の BT 減を示す。",
+    "gate_metric": "S63-01 を Gate O2 §6.3 正本とする — 同期 artifact B の standard を分母。 v3 では standard drift により比率が膨らむが、分散 n_bets 絶対値は v2 比 -34% で監視継続。",
+    "drift_monitoring": "S63-02 / S63-03 を O2-b pipeline drift の補助指標とする。 S63-03 FAIL (65.8%) は diversified 単体の BT 減を示す。",
     "oof_anomaly": "大幅 NO_BET 増の判定は S63-03 < 70% を monitoring アラートとし、 Gate 本体は S63-01 + AC 全 PASS で評価する。"
   },
   "pytest_command": "(uv run pytest tests/unit/analysis/test_tactic_race_selector.py::test_ac01_diversify_wide_only_multi_ticket_or_no_bet -q --tb=no ; uv run pytest tests/unit/analysis/test_tactic_race_selector.py::test_ac02_diversify_multi_bet_type_respects_type_cap tests/unit/analysis/test_bet_type_budget_caps.py::test_compute_effective_caps_diversify_uniform_ceiling -q --tb=no ; uv run pytest tests/unit/services/test_prediction_service.py::test_ac03_v2_diversify_skips_cover_append -q --tb=no ... 13 ac groups)",

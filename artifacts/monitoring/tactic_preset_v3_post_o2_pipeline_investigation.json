@@ -1,0 +1,163 @@
+{
+  "generated_at": "2026-06-03T15:38:31.881494+00:00",
+  "approach": "tactic_preset_v3_post_o2_pipeline",
+  "params_toml": "artifacts/portfolio_opt/best_portfolio_config.toml",
+  "v2_baseline_artifact": "artifacts/monitoring/preset_backtest_milp_v2_baseline_20260530.json",
+  "v3_backtest_artifact": "artifacts/monitoring/preset_backtest_milp.json",
+  "tactic_profile_v2_enabled": true,
+  "cross_preset_drift": [
+    {
+      "v2_key": "standard",
+      "v3_key": "standard",
+      "mapping_note": "同一キー · StandardRuntimeProfile 経路",
+      "v2_n_bets": 5393,
+      "v3_n_bets": 1778,
+      "n_bets_rel_delta_pct": -67.03133691822734,
+      "v2_hit_rate": 0.03541628036343408,
+      "v3_hit_rate": 0.05061867266591676,
+      "hit_rate_abs_delta": 0.01520239230248268,
+      "v2_roi": 0.8232521017345962,
+      "v3_roi": 0.836002169197397,
+      "roi_abs_delta": 0.01275006746280083
+    },
+    {
+      "v2_key": "conservative",
+      "v3_key": "conservative",
+      "mapping_note": "同一キー · greedy selector 維持",
+      "v2_n_bets": 3580,
+      "v3_n_bets": 2938,
+      "n_bets_rel_delta_pct": -17.932960893854748,
+      "v2_hit_rate": 0.11536312849162011,
+      "v3_hit_rate": 0.16133424098025867,
+      "hit_rate_abs_delta": 0.045971112488638555,
+      "v2_roi": 0.6881843575418994,
+      "v3_roi": 0.8376106194690266,
+      "roi_abs_delta": 0.14942626192712716
+    },
+    {
+      "v2_key": "diversified",
+      "v3_key": "diversified",
+      "mapping_note": "同一キー · greedy selector 維持",
+      "v2_n_bets": 6112,
+      "v3_n_bets": 4022,
+      "n_bets_rel_delta_pct": -34.19502617801047,
+      "v2_hit_rate": 0.09849476439790576,
+      "v3_hit_rate": 0.12630532073595227,
+      "hit_rate_abs_delta": 0.027810556338046508,
+      "v2_roi": 0.7603395030166684,
+      "v3_roi": 0.7672302337145699,
+      "roi_abs_delta": 0.00689073069790147
+    },
+    {
+      "v2_key": "aggressive",
+      "v3_key": "gamble",
+      "mapping_note": "v2 積極 → v3 勝負 (H2 対照臂)",
+      "v2_n_bets": 4658,
+      "v3_n_bets": 2934,
+      "n_bets_rel_delta_pct": -37.01159295835122,
+      "v2_hit_rate": 0.06655216831258051,
+      "v3_hit_rate": 0.10429447852760736,
+      "hit_rate_abs_delta": 0.037742310215026845,
+      "v2_roi": 0.7962844527892274,
+      "v3_roi": 0.9201702783468341,
+      "roi_abs_delta": 0.12388582555760663
+    }
+  ],
+  "standard_n_bets_rel_delta_pct": -67.03133691822734,
+  "standard_params_diff": [
+    {
+      "field": "single_race_max_bet_per_race",
+      "base_value": "3000",
+      "standard_surface_value": "5000",
+      "changed": true
+    },
+    {
+      "field": "single_race_max_tickets_total",
+      "base_value": "6",
+      "standard_surface_value": "6",
+      "changed": false
+    },
+    {
+      "field": "single_race_selector_mode",
+      "base_value": "greedy",
+      "standard_surface_value": "greedy",
+      "changed": false
+    },
+    {
+      "field": "single_race_min_expected_return_index",
+      "base_value": "1.03",
+      "standard_surface_value": "1.03",
+      "changed": false
+    },
+    {
+      "field": "single_race_gate_min_ticket_count",
+      "base_value": "1",
+      "standard_surface_value": "1",
+      "changed": false
+    },
+    {
+      "field": "single_race_objective_profit_sum_weight",
+      "base_value": "1",
+      "standard_surface_value": "1",
+      "changed": false
+    },
+    {
+      "field": "single_race_objective_ticket_count_weight",
+      "base_value": "0",
+      "standard_surface_value": "0",
+      "changed": false
+    },
+    {
+      "field": "max_bet_per_race",
+      "base_value": "5000",
+      "standard_surface_value": "5000",
+      "changed": false
+    }
+  ],
+  "root_causes": [
+    {
+      "id": "RC-01",
+      "severity": "primary",
+      "summary": "standard n_bets が v2 baseline 比で大幅減少（StandardRuntimeProfile + 現行 MILP 経路）",
+      "evidence": [
+        "standard n_bets rel_delta=-67.0%",
+        "v3 O1 以降: pro_race_tactic=null/standard は extract_standard_surface(base) を正本とする",
+        "v2 baseline (2026-05-29) は同一 OOF でも生成パイプライン・selector 解釈が異なる"
+      ]
+    },
+    {
+      "id": "RC-02",
+      "severity": "confirmed",
+      "summary": "pipeline_wide drift — 同一 tactic キーでも n_bets が historical と乖離",
+      "evidence": [
+        "conservative n_bets rel_delta=-17.9%",
+        "I5/Layer1 再設計とは独立 · preset BT パイプライン時点差が主因"
+      ]
+    },
+    {
+      "id": "RC-03",
+      "severity": "secondary",
+      "summary": "artifact 生成時刻差による baseline 比較の限界",
+      "evidence": [
+        "v2_generated_at=2026-05-29T18:03:43.930940+00:00",
+        "v3_generated_at=2026-06-03T15:33:40.251725+00:00",
+        "H2 historical parity は同一コード再 BT で params 同等性は維持（O2-b）"
+      ]
+    },
+    {
+      "id": "RC-04",
+      "severity": "secondary",
+      "summary": "v2 aggressive → v3 gamble + 新 aggressive への役割分離",
+      "evidence": [
+        "v2 selector aggressive=milp → v3 aggressive=greedy（参戦）",
+        "gamble は MILP 維持 · profile 写像は単体テストで同等"
+      ]
+    }
+  ],
+  "m5_s63_03_note": "S63-03 FAIL (v2 diversified / v3 diversified = 0.658) は pipeline_wide drift と整合。§6.3 Gate 正本は同期 v3 standard (S63-01)。",
+  "recommendations": [
+    "v2 baseline artifact を現行コードで再生成し historical 比較を更新する（M6）",
+    "standard preset の race-level 参戦率を OOF 上で v2 再 BT と突合する",
+    "Gate O2 §6.3 は S63-01（同期 artifact）を正本とし S63-03 は monitoring のみ"
+  ]
+}
