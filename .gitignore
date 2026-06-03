@@ -85,6 +85,9 @@ artifacts/monitoring/**/*.log
 artifacts/backtest/**/*.log
 artifacts/backtest/*_run.log
 artifacts/backtest/*smoke*.json
+
+# monitoring テスト出力 JSON（pytest が書き出す・正本は日付付き JSON + evidence MD）
+artifacts/monitoring/*_test.json
 # Approach B 連系払戻 supplement（`analysis:build-preset-backtest-milp --export-settlement` で再生成）
 artifacts/monitoring/preset_backtest_milp_settlement/
 

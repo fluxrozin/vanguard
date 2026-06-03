@@ -97,13 +97,13 @@ def test_build_n0_consensus_artifact_writes_json(tmp_path: Path) -> None:
     assert artifact["phase_n_steps"][1]["status"] == "pending"
 
 
-def test_render_markdown_contains_verdict() -> None:
+def test_render_markdown_contains_verdict(tmp_path: Path) -> None:
     """Markdown に合議判定が含まれること."""
     artifact = build_n0_consensus_artifact(
         i5_path=Path("artifacts/monitoring/layer1_t6_i5_preset_backtest_20260603.json"),
         failure_path=Path("artifacts/monitoring/standard_v31_t6_native_failure_analysis_20260603.json"),
         j35_path=Path("artifacts/monitoring/t6_native_ev_prototype_basket_diagnostic_20260603.json"),
-        json_path=Path("artifacts/monitoring/layer1_t6_n0_consensus_test.json"),
+        json_path=tmp_path / "layer1_t6_n0_consensus_test.json",
     )
     md = render_layer1_t6_n0_consensus_markdown(artifact)
     assert "Phase N0" in md

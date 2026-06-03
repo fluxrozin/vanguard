@@ -2035,7 +2035,8 @@ def hard_filter_negative_selection(horse_features) -> bool:
         <p class="prose">
           「標準」はシステム推奨のままであり戦術選択ではない。実質的な選択肢は<strong>保守・分散・積極・勝負の四プリセット</strong>である。四者は目的関数で差別化される
           ─
-          保守はドローダウン最小化、分散は的中頻度最大化、積極は参戦機会最大化、勝負は期待値最大化。いずれも EV
+          保守はドローダウン最小化、分散は的中頻度最大化、積極は参戦機会最大化、勝負は期待値最大化。いずれも
+          EV
           ゲートという共通の根拠を持ち、そこから先の「何を優先するか」だけが異なる。
         </p>
 
@@ -2077,13 +2078,15 @@ def hard_filter_negative_selection(horse_features) -> bool:
             <div class="card-subtitle">目的：参戦機会最大化</div>
             <div class="card-body">
               <strong>軸馬</strong>: EV 上位 1–2 頭。<br />
-              <strong>馬の性質</strong>: EV ベース（Zone A–B 全体、オッズ制約なし）。<br />
+              <strong>馬の性質</strong>: EV ベース（Zone A–B
+              全体、オッズ制約なし）。<br />
               <strong>主力券種</strong>: 単勝・馬連・ワイドのバランス型。<br />
               <strong>レース予算</strong>: 標準と同じ。<br />
               <strong>1 点あたり</strong>: 中（点数中）。<br />
               <strong>的中率</strong>: 中、当たり回収は中〜高。<br /><br />
-              <strong>適合</strong>:
-              「見送りを減らしたい」「EV ゲートを通ったレースには積極参戦したい」「高オッズ待ちせず幅広く賭けたい」。Zone A–B 全体を対象に EV 基準のみで参戦判断する束。
+              <strong>適合</strong>: 「見送りを減らしたい」「EV
+              ゲートを通ったレースには積極参戦したい」「高オッズ待ちせず幅広く賭けたい」。Zone
+              A–B 全体を対象に EV 基準のみで参戦判断する束。
             </div>
           </div>
           <div class="card">
@@ -2125,15 +2128,21 @@ def hard_filter_negative_selection(horse_features) -> bool:
             ─ ¼ Kelly・ガードレール・週次 MILP ─ に委ねる。<br /><br />
             <strong>1 頭依存の脆さ自体が気になる場合</strong> ─
             それは<strong>分散</strong>プリセット（EV 上位 3–4 頭 ×
-            ワイド・馬連・三連複）を選ぶ理由である。また<strong>積極</strong>プリセット（EV 上位 1–2 頭 × 単勝・馬連・ワイド）は、1 頭に絞らず Zone A–B 全体を対象に参戦機会を広げたい場面に対応する。四プリセットは「正解の違い」ではなく<strong>「何を優先するか」の宣言</strong>である。
+            ワイド・馬連・三連複）を選ぶ理由である。また<strong>積極</strong>プリセット（EV
+            上位 1–2 頭 × 単勝・馬連・ワイド）は、1 頭に絞らず Zone A–B
+            全体を対象に参戦機会を広げたい場面に対応する。四プリセットは「正解の違い」ではなく<strong>「何を優先するか」の宣言</strong>である。
           </p>
         </div>
 
         <div class="callout">
           <div class="callout-label">積極プリセットの定義</div>
           <p class="callout-body">
-            積極プリセットの「参戦機会最大化」は、<strong>EV ゲートを通過したレースには原則として参戦する</strong>という姿勢を意味する。Zone B
-            下位・高オッズを条件とする勝負プリセットと異なり、積極は<strong>Zone A–B 全体を対象とし、オッズ水準に追加制約を設けない</strong>。「高オッズ馬が現れるまで待つ」という見送り判断が生じないため、参戦レース数が四プリセット中もっとも多くなる。EV
+            積極プリセットの「参戦機会最大化」は、<strong
+              >EV ゲートを通過したレースには原則として参戦する</strong
+            >という姿勢を意味する。Zone B
+            下位・高オッズを条件とする勝負プリセットと異なり、積極は<strong
+              >Zone A–B 全体を対象とし、オッズ水準に追加制約を設けない</strong
+            >。「高オッズ馬が現れるまで待つ」という見送り判断が生じないため、参戦レース数が四プリセット中もっとも多くなる。EV
             ゲートという共通の入口を守りながら、その後の絞り込みを最小化する束である。
           </p>
         </div>
@@ -2221,8 +2230,8 @@ def hard_filter_negative_selection(horse_features) -> bool:
             <div class="card-title">Zone Doctrine との対応</div>
             <p class="card-body">
               保守は Zone A 中心、分散は Zone B 中位を厚く、積極は Zone A–B
-              全体を対象とし、勝負は Zone B
-              下位〜Zone C を許容。プリセットは<strong
+              全体を対象とし、勝負は Zone B 下位〜Zone C
+              を許容。プリセットは<strong
                 >Zone 配分の重み付けプロファイル</strong
               >である。Zone そのものを書き換えるものではない。
             </p>
@@ -2365,7 +2374,8 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td class="mono center">◎</td>
               <td class="mono center">△</td>
               <td>
-                分散での軸 × 相手流しに機能。積極のもう一つの主役（Zone A–B × 適度なオッズ）。保守は 1
+                分散での軸 × 相手流しに機能。積極のもう一つの主役（Zone A–B ×
+                適度なオッズ）。保守は 1
                 頭軸なので点数が少なく補助的。勝負では馬単が代替。
               </td>
             </tr>
@@ -2432,8 +2442,9 @@ def hard_filter_negative_selection(horse_features) -> bool:
           <div class="callout-label">CORE — 四プリセットの券種差別化</div>
           <p class="callout-body">
             保守は<strong>複勝・ワイド</strong>中心で的中条件を緩くする。分散は<strong>ワイド・馬連・三連複</strong>で面的カバーを広げる。積極は<strong>単勝・馬連・ワイド</strong>のバランス型で
-            Zone A–B 全体を対象に積極参戦する。勝負は<strong>単勝・馬単</strong>で
-            1 頭集中 × 高オッズを狙う。4
+            Zone A–B
+            全体を対象に積極参戦する。勝負は<strong>単勝・馬単</strong>で 1
+            頭集中 × 高オッズを狙う。4
             プリセットはそれぞれ<strong>全く異なる券種構成</strong>を持ち、目的の差が券種選択に直接反映されている。マトリクスは
             §01 8 券種役割表と §07 プリセット差別化を橋渡しする規律である。
           </p>
@@ -3296,7 +3307,9 @@ def hard_filter_negative_selection(horse_features) -> bool:
           </div>
           <div class="card">
             <div class="card-label">CARRY FORWARD 05</div>
-            <div class="card-title">戦術プリセット（保守・分散・積極・勝負）</div>
+            <div class="card-title">
+              戦術プリセット（保守・分散・積極・勝負）
+            </div>
             <div class="card-body">
               プリセットは制約条件の束として Vol.IV §07
               の心理規律と直結し、Vol.VI §06 のモード（器）と直交する。<strong
