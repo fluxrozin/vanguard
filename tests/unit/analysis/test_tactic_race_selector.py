@@ -157,6 +157,57 @@ def test_ac13_insufficient_distinct_horses_no_bet() -> None:
     assert "tactic_min_distinct_horses" in result.gate_reasons
 
 
+def test_ac08_conservative_profit_gate_no_bet() -> None:
+    """AC-08: min_total_expected_profit 未達は NO_BET (primary へ silent 縮退しない)."""
+    base = PortfolioParams(
+        max_bet_per_race=3000,
+        single_race_min_expected_return_index=1.03,
+    )
+    params = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="conservative")
+    params = params.model_copy(update={"single_race_min_total_expected_profit_jpy": 500})
+    candidates = [
+        _ticket(horse_number=1, eri=1.12, bet=400, bet_type="show", confidence=0.15),
+        _ticket(horse_number=2, eri=1.11, bet=400, bet_type="show", confidence=0.14),
+        _ticket(horse_number=3, eri=1.10, bet=400, bet_type="wide", confidence=0.13),
+    ]
+    result = select_tactic_race_tickets(
+        candidates=candidates,
+        params=params,
+        pro_race_tactic="conservative",
+    )
+    assert result.gate_passed is False
+    assert result.tickets == []
+    assert "min_total_expected_profit_jpy" in result.gate_reasons
+
+
+def test_ac09_gamble_milp_selects_feasible_tickets() -> None:
+    """AC-09: 勝負 (gamble) MILP 経路で feasible 候補から BET できる."""
+    base = PortfolioParams(max_bet_per_race=5000, single_race_min_expected_return_index=1.03)
+    params = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="gamble")
+    assert params.single_race_selector_mode == "milp"
+    candidates = [
+        _ticket(horse_number=1, eri=1.20, bet=500, bet_type="win", confidence=0.4),
+        PredictionTicket(
+            race_id="202601010101",
+            horse_number=5,
+            horse_name="H5",
+            bet_type="exacta",
+            horse_number_2=6,
+            confidence=0.12,
+            expected_return_index=1.15,
+            recommended_bet_unit=500,
+        ),
+    ]
+    result = select_tactic_race_tickets(
+        candidates=candidates,
+        params=params,
+        pro_race_tactic="gamble",
+    )
+    assert result.gate_passed is True
+    assert result.ticket_count >= 1
+    assert all(t.recommended_bet_unit >= 100 for t in result.tickets)
+
+
 def test_excluded_bet_type_win_not_selected_for_diversify() -> None:
     params = _diversify_params()
     candidates = [

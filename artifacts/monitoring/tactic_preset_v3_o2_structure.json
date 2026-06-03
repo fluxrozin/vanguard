@@ -1,0 +1,163 @@
+{
+  "generated_at": "2026-06-03T12:56:46.134624+00:00",
+  "approach": "tactic_preset_v3_o2_structure",
+  "params_toml": "artifacts/portfolio_opt/best_portfolio_config.toml",
+  "v3_backtest_artifact": "artifacts/monitoring/preset_backtest_milp.json",
+  "v2_baseline_artifact": "artifacts/monitoring/preset_backtest_milp_v2_baseline_20260530.json",
+  "windows": {
+    "2023_2024": "artifacts/baseline/oof_predictions_2023_2024.csv",
+    "2024_2025": "artifacts/baseline/oof_predictions_2024_2025.csv"
+  },
+  "structure_by_preset": {
+    "conservative": {
+      "preset_key": "conservative",
+      "label": "保守",
+      "n_bet_races": 2938,
+      "n_bets": 2938,
+      "mean_tickets_per_race": 1.0,
+      "median_single_stake_jpy": 700.0,
+      "mean_bet_type_hhi": 1.0,
+      "mean_distinct_horses": 2.0,
+      "ticket_hit_rate": 0.16133424098025867
+    },
+    "diversified": {
+      "preset_key": "diversified",
+      "label": "分散",
+      "n_bet_races": 2011,
+      "n_bets": 4022,
+      "mean_tickets_per_race": 2.0,
+      "median_single_stake_jpy": 800.0,
+      "mean_bet_type_hhi": 1.0,
+      "mean_distinct_horses": 3.3654898060666336,
+      "ticket_hit_rate": 0.12630532073595227
+    },
+    "aggressive": {
+      "preset_key": "aggressive",
+      "label": "積極",
+      "n_bet_races": 3292,
+      "n_bets": 3543,
+      "mean_tickets_per_race": 1.0762454434993924,
+      "median_single_stake_jpy": 1700.0,
+      "mean_bet_type_hhi": 0.9632381824124603,
+      "mean_distinct_horses": 1.9237545565006076,
+      "ticket_hit_rate": 0.17583968388371438
+    },
+    "gamble": {
+      "preset_key": "gamble",
+      "label": "勝負",
+      "n_bet_races": 2452,
+      "n_bets": 2934,
+      "mean_tickets_per_race": 1.196574225122349,
+      "median_single_stake_jpy": 2200.0,
+      "mean_bet_type_hhi": 0.9282400941193717,
+      "mean_distinct_horses": 1.469004893964111,
+      "ticket_hit_rate": 0.10429447852760736
+    }
+  },
+  "section_61_checks": [
+    {
+      "metric": "n_bet_races",
+      "expected": "aggressive = 四戦術中最大",
+      "values": {
+        "conservative": 2938.0,
+        "diversified": 2011.0,
+        "aggressive": 3292.0,
+        "gamble": 2452.0
+      },
+      "passed": true
+    },
+    {
+      "metric": "mean_tickets_per_race",
+      "expected": "diversified > aggressive >= conservative",
+      "values": {
+        "conservative": 1.0,
+        "diversified": 2.0,
+        "aggressive": 1.0762454434993924,
+        "gamble": 1.196574225122349
+      },
+      "passed": true
+    },
+    {
+      "metric": "median_single_stake_jpy",
+      "expected": "conservative > gamble >> diversified",
+      "values": {
+        "conservative": 700.0,
+        "diversified": 800.0,
+        "aggressive": 1700.0,
+        "gamble": 2200.0
+      },
+      "passed": false
+    },
+    {
+      "metric": "mean_bet_type_hhi",
+      "expected": "diversified < conservative < aggressive",
+      "values": {
+        "conservative": 1.0,
+        "diversified": 1.0,
+        "aggressive": 0.9632381824124603,
+        "gamble": 0.9282400941193717
+      },
+      "passed": false
+    },
+    {
+      "metric": "mean_distinct_horses",
+      "expected": "diversified > aggressive >= conservative",
+      "values": {
+        "conservative": 2.0,
+        "diversified": 3.3654898060666336,
+        "aggressive": 1.9237545565006076,
+        "gamble": 1.469004893964111
+      },
+      "passed": false
+    },
+    {
+      "metric": "ticket_hit_rate",
+      "expected": "diversified > conservative > aggressive",
+      "values": {
+        "conservative": 0.16133424098025867,
+        "diversified": 0.12630532073595227,
+        "aggressive": 0.17583968388371438,
+        "gamble": 0.10429447852760736
+      },
+      "passed": false
+    }
+  ],
+  "section_61_pass_count": 2,
+  "section_61_total": 6,
+  "gamble_parity_checks": [
+    {
+      "metric": "n_bets",
+      "v2_aggressive": 4658.0,
+      "v3_gamble": 2934.0,
+      "abs_delta": 1724.0,
+      "rel_delta_pct": 37.01159295835122,
+      "tolerance": "±15%",
+      "passed": false
+    },
+    {
+      "metric": "hit_rate",
+      "v2_aggressive": 0.06655216831258051,
+      "v3_gamble": 0.10429447852760736,
+      "abs_delta": 0.037742310215026845,
+      "rel_delta_pct": 56.710864832772586,
+      "tolerance": "±5pt",
+      "passed": true
+    },
+    {
+      "metric": "roi",
+      "v2_aggressive": 0.7962844527892274,
+      "v3_gamble": 0.9201702783468341,
+      "abs_delta": 0.12388582555760663,
+      "rel_delta_pct": 15.557986235152402,
+      "tolerance": "±5pt",
+      "passed": false
+    }
+  ],
+  "gamble_parity_pass": false,
+  "hypotheses": {
+    "H1_aggressive_max_n_bet_races": true,
+    "H2_gamble_v2_aggressive_parity": false,
+    "H3_conservative_diversify_unchanged_order": false,
+    "H4_section_61_improved_vs_v2": false
+  }
+}

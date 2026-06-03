@@ -7,7 +7,8 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal, TypedDict
@@ -43,6 +44,7 @@ from vanguard.analysis.single_race_optimizer import (
     SingleRaceOptimizationResult,
     append_single_race_cover_pass,
     build_single_race_result_from_tickets,
+    distinct_horse_numbers,
     optimize_single_race_tickets,
     optimize_single_race_tickets_milp,
     resolve_single_race_budget,
@@ -340,6 +342,127 @@ def _ticket_rows_from_settled_race(
                 "bet_type": ticket.bet_type,
                 "settlement_outcome": result.settlement_outcome,
             }
+        )
+    return rows
+
+
+@dataclass(frozen=True)
+class PresetRaceStructureRow:
+    """BET レース 1 件分の §6.1 構造指標."""
+
+    race_id: str
+    ticket_count: int
+    max_single_stake_jpy: int
+    bet_type_hhi: float
+    distinct_horses: int
+    ticket_hit_rate: float
+
+
+def compute_bet_type_hhi(tickets: Sequence[PredictionTicket]) -> float:
+    """券種別 stake シェアの HHI (1.0 = 単一券種)."""
+    if not tickets:
+        return 0.0
+    stakes_by_type: dict[str, float] = {}
+    total = 0.0
+    for ticket in tickets:
+        stake = float(ticket.recommended_bet_unit)
+        key = str(ticket.bet_type)
+        stakes_by_type[key] = stakes_by_type.get(key, 0.0) + stake
+        total += stake
+    if total <= 0.0:
+        return 0.0
+    return float(sum((value / total) ** 2 for value in stakes_by_type.values()))
+
+
+def _race_structure_row_from_tickets(
+    *,
+    race_id: str,
+    tickets: list[PredictionTicket],
+    hit_flags: list[bool],
+) -> PresetRaceStructureRow:
+    ticket_count = len(tickets)
+    max_single = max((int(t.recommended_bet_unit) for t in tickets), default=0)
+    hits = sum(1 for flag in hit_flags if flag)
+    hit_rate = float(hits / ticket_count) if ticket_count > 0 else 0.0
+    return PresetRaceStructureRow(
+        race_id=race_id,
+        ticket_count=ticket_count,
+        max_single_stake_jpy=max_single,
+        bet_type_hhi=compute_bet_type_hhi(tickets),
+        distinct_horses=len(distinct_horse_numbers(tickets)),
+        ticket_hit_rate=hit_rate,
+    )
+
+
+def collect_preset_race_structure_rows(
+    *,
+    df: pd.DataFrame,
+    params: PortfolioParams,
+    pro_race_tactic: ProRaceTactic,
+    supplement_payout_rows: list[PayoutRow] | None = None,
+    max_races: int = 0,
+) -> list[PresetRaceStructureRow]:
+    """1 プリセット分の BET レース構造指標を収集する (§6.1 用)."""
+    ev_thresholds = _ev_threshold_eri(params)
+    rows: list[PresetRaceStructureRow] = []
+    grouped = df.groupby("race_id", sort=False)
+    for idx, (race_id, race_df) in enumerate(grouped):
+        if max_races > 0 and idx >= max_races:
+            break
+        runners = _build_runners_for_race(race_df)
+        if not runners:
+            continue
+        candidates = _build_ticket_candidates(
+            race_id=str(race_id),
+            runners=runners,
+            reason_suffix="preset_backtest_milp_structure",
+            params=params,
+        )
+        executable = [ticket for ticket in candidates if ticket.expected_return_index >= ev_thresholds[ticket.bet_type]]
+        selected = _select_tickets_for_preset_backtest(
+            executable=executable,
+            params=params,
+            pro_race_tactic=pro_race_tactic,
+        )
+        if not selected.tickets:
+            continue
+        staked = _apply_stake_policy_for_preset_backtest(
+            tickets=list(selected.tickets),
+            params=params,
+            pro_race_tactic=pro_race_tactic,
+        )
+        selected = build_single_race_result_from_tickets(selected=staked, params=params)
+        final = _apply_cover_pass_if_enabled(
+            selected=selected,
+            candidates=candidates,
+            ev_thresholds=ev_thresholds,
+            params=params,
+            pro_race_tactic=pro_race_tactic,
+        )
+        if not final.tickets:
+            continue
+        settled, skip_reason = try_settle_tickets_with_predictions_csv(
+            race_id=str(race_id),
+            race_df=race_df,
+            tickets=list(final.tickets),
+            supplement_payout_rows=supplement_payout_rows,
+        )
+        if settled is None or skip_reason is not None:
+            continue
+        base_rows = payout_rows_from_predictions_race_dataframe(race_id=str(race_id), race_df=race_df)
+        extra = [row for row in (supplement_payout_rows or []) if str(row["race_id"]).strip() == str(race_id)]
+        evaluated = evaluate_tickets_with_refund_handling(
+            race_df=race_df,
+            tickets=list(final.tickets),
+            payout_rows=[*base_rows, *extra],
+        )
+        hit_flags = [result.is_hit for result in evaluated]
+        rows.append(
+            _race_structure_row_from_tickets(
+                race_id=str(race_id),
+                tickets=list(final.tickets),
+                hit_flags=hit_flags,
+            )
         )
     return rows
 

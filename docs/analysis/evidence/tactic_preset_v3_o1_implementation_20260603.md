@@ -19,18 +19,18 @@
 
 ## 2. Gate O1 判定
 
-| #   | 項目          | 判定     | 根拠                                                                    |
-| --- | ------------- | -------- | ----------------------------------------------------------------------- |
-| G1  | Delta 解決    | **PASS** | 4 戦術すべて `apply_tactic_delta` 経由 · 標準は Delta なし              |
-| G2  | gamble 移行   | **PASS** | v2 `_AGGRESSIVE` = v3 `_GAMBLE`（単体テスト同等）                       |
-| G3  | 新 aggressive | **PASS** | `max_participation` · greedy · smoke `n_races` 四戦術中最大（3292）     |
-| G4  | selector 同梱 | **PASS** | PRO 戦術 → `single_race_opt` + `select_tactic_race_tickets` × 4         |
-| G5  | UI/API 同時   | **PASS** | 5 表示 · OpenAPI · types 同期 · legacy 表示互換                         |
-| G6  | PLAY          | **PASS** | `gamble` 非表示（`getProRaceTacticUiChoices({ sessionMode: "play" })`） |
+| #   | 項目          | 判定     | 根拠                                                                                                                         |
+| --- | ------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| G1  | Delta 解決    | **PASS** | 4 戦術すべて `apply_tactic_delta` 経由 · 標準は Delta なし                                                                   |
+| G2  | gamble 移行   | **PASS** | v2 `_AGGRESSIVE` = v3 `_GAMBLE`（単体テスト同等）                                                                            |
+| G3  | 新 aggressive | **PASS** | `max_participation` · greedy · smoke `n_races` 四戦術中最大（3292）                                                          |
+| G4  | selector 同梱 | **PASS** | PRO 戦術 → `single_race_opt` + `select_tactic_race_tickets` × 4                                                              |
+| G5  | UI/API 同時   | **PASS** | 5 表示 · OpenAPI · types 同期 · legacy 表示互換                                                                              |
+| G6  | PLAY          | **PASS** | `gamble` 非表示（`getProRaceTacticUiChoices({ sessionMode: "play" })`）                                                      |
 | G7  | 品質          | **PASS** | O1 関連 pytest 44 件 · `quality:frontend` · docs lint/format。フル `quality` は HTML 整形（doctrine HTML · O1 非変更）で失敗 |
-| G8  | 禁止遵守      | **PASS** | v31 E5/D6 未着手 · 不変 4 要素 Delta 未触                               |
-| G9  | flag          | **PASS** | 本番 ON 操作なし · TP-O5 未実施                                         |
-| G10 | evidence      | **PASS** | 本書 · smoke artifact 記録                                              |
+| G8  | 禁止遵守      | **PASS** | v31 E5/D6 未着手 · 不変 4 要素 Delta 未触                                                                                    |
+| G9  | flag          | **PASS** | 本番 ON 操作なし · TP-O5 未実施                                                                                              |
+| G10 | evidence      | **PASS** | 本書 · smoke artifact 記録                                                                                                   |
 
 **Non-goal（O1 未達 — O2 へ）**: §6.1 6/6 PASS · 本番 staging GO · `VANGUARD_TACTIC_PROFILE_V2` 削除
 
@@ -124,11 +124,11 @@ v2 OOF §6.1 **3/6 未達**は O1 では解消しない。O2 で H4（積極分�
 
 ## 6. O0 §6 チェックリスト更新
 
-| #   | 項目                      | O1 後            |
-| --- | ------------------------- | ---------------- |
-| 1   | O1-PR1 実装（Delta 基盤） | **完了**         |
-| 2   | OpenAPI + frontend types  | **完了**（O1-d） |
-| 3   | OOF（O2）                 | **O2 着手可**    |
+| #   | 項目                      | O1 後                                                                                                            |
+| --- | ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 1   | O1-PR1 実装（Delta 基盤） | **完了**                                                                                                         |
+| 2   | OpenAPI + frontend types  | **完了**（O1-d）                                                                                                 |
+| 3   | OOF（O2）                 | **完了** — [`tactic_preset_v3_o2_oof_20260603.md`](./tactic_preset_v3_o2_oof_20260603.md) Gate O2 **NO_GO 確定** |
 
 ## 7. 実装正本（クイック参照）
 

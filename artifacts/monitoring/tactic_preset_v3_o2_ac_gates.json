@@ -1,0 +1,168 @@
+{
+  "generated_at": "2026-06-03T13:37:56.018655+00:00",
+  "approach": "tactic_preset_v3_o2_ac_gates",
+  "v3_backtest_artifact": "artifacts/monitoring/preset_backtest_milp.json",
+  "v2_baseline_artifact": "artifacts/monitoring/preset_backtest_milp_v2_baseline_20260530.json",
+  "structure_artifact": "artifacts/monitoring/tactic_preset_v3_o2_structure.json",
+  "ac_regression": [
+    {
+      "ac_id": "AC-01",
+      "test_nodeids": [
+        "tests/unit/analysis/test_tactic_race_selector.py::test_ac01_diversify_wide_only_multi_ticket_or_no_bet"
+      ],
+      "passed": true,
+      "note": "PASS"
+    },
+    {
+      "ac_id": "AC-02",
+      "test_nodeids": [
+        "tests/unit/analysis/test_tactic_race_selector.py::test_ac02_diversify_multi_bet_type_respects_type_cap",
+        "tests/unit/analysis/test_bet_type_budget_caps.py::test_compute_effective_caps_diversify_uniform_ceiling"
+      ],
+      "passed": true,
+      "note": "PASS"
+    },
+    {
+      "ac_id": "AC-03",
+      "test_nodeids": [
+        "tests/unit/services/test_prediction_service.py::test_ac03_v2_diversify_skips_cover_append"
+      ],
+      "passed": true,
+      "note": "PASS"
+    },
+    {
+      "ac_id": "AC-04",
+      "test_nodeids": [
+        "tests/unit/services/test_tactic_profile.py::test_apply_conservative_scales_budget_and_tickets"
+      ],
+      "passed": true,
+      "note": "PASS"
+    },
+    {
+      "ac_id": "AC-05",
+      "test_nodeids": [
+        "tests/unit/services/test_tactic_profile.py::test_apply_gamble_uses_milp_selector",
+        "tests/unit/analysis/test_bet_type_budget_caps.py::test_compute_effective_caps_aggressive_win_dominates"
+      ],
+      "passed": true,
+      "note": "PASS"
+    },
+    {
+      "ac_id": "AC-06",
+      "test_nodeids": [
+        "tests/unit/analysis/test_tactic_stake_policy.py::test_stake_policy_uses_b_disp_not_cover_extra"
+      ],
+      "passed": true,
+      "note": "PASS"
+    },
+    {
+      "ac_id": "AC-07",
+      "test_nodeids": [
+        "tests/unit/analysis/test_tactic_stake_policy.py::test_none_mode_caps_per_ticket_without_expansion"
+      ],
+      "passed": true,
+      "note": "PASS"
+    },
+    {
+      "ac_id": "AC-08",
+      "test_nodeids": [
+        "tests/unit/analysis/test_tactic_race_selector.py::test_ac08_conservative_profit_gate_no_bet"
+      ],
+      "passed": true,
+      "note": "PASS"
+    },
+    {
+      "ac_id": "AC-09",
+      "test_nodeids": [
+        "tests/unit/analysis/test_tactic_race_selector.py::test_ac09_gamble_milp_selects_feasible_tickets"
+      ],
+      "passed": true,
+      "note": "PASS"
+    },
+    {
+      "ac_id": "AC-10",
+      "test_nodeids": [
+        "tests/unit/services/test_tactic_profile.py::test_apply_conservative_b0_100_ac10"
+      ],
+      "passed": true,
+      "note": "PASS"
+    },
+    {
+      "ac_id": "AC-11",
+      "test_nodeids": [
+        "tests/unit/services/test_prediction_service.py::test_ac11_profile_overrides_legacy_cover_on"
+      ],
+      "passed": true,
+      "note": "PASS"
+    },
+    {
+      "ac_id": "AC-12",
+      "test_nodeids": [
+        "tests/unit/services/test_prediction_service.py::test_resolve_selector_mode_profile_over_env"
+      ],
+      "passed": true,
+      "note": "PASS"
+    },
+    {
+      "ac_id": "AC-13",
+      "test_nodeids": [
+        "tests/unit/analysis/test_tactic_race_selector.py::test_ac13_insufficient_distinct_horses_no_bet"
+      ],
+      "passed": true,
+      "note": "PASS"
+    }
+  ],
+  "ac_pass_count": 13,
+  "ac_total": 13,
+  "ac_all_pass": true,
+  "section_63_checks": [
+    {
+      "criterion_id": "S63-01",
+      "description": "分散 n_bets ≥ 同期 standard × 70%（design §6.3 正本）",
+      "passed": true,
+      "value": 2.2621,
+      "threshold": ">= 0.7",
+      "denominator_note": "v3 standard n_bets=1778"
+    },
+    {
+      "criterion_id": "S63-02",
+      "description": "分散 n_bets ≥ v2 baseline standard × 70%（drift 耐性参照）",
+      "passed": true,
+      "value": 0.7458,
+      "threshold": ">= 0.7",
+      "denominator_note": "v2 historical standard n_bets=5393"
+    },
+    {
+      "criterion_id": "S63-03",
+      "description": "分散 n_bets ≥ v2 diversified × 70%（OOF NO_BET 異常監視）",
+      "passed": false,
+      "value": 0.658,
+      "threshold": ">= 0.7",
+      "denominator_note": "v2 diversified n_bets=6112 · pipeline drift 指標"
+    },
+    {
+      "criterion_id": "S63-04",
+      "description": "NO_GO 回避: 分散 1 点中央値 ≤ 積極（structure §6.1）",
+      "passed": true,
+      "value": 800.0,
+      "threshold": "<= aggressive median 1700.0",
+      "denominator_note": "artifact C BET レース集約"
+    },
+    {
+      "criterion_id": "S63-05",
+      "description": "w_* cap 接続（AC-02 単体 PASS を §6.3 代理）",
+      "passed": true,
+      "value": true,
+      "threshold": "AC-02 PASS",
+      "denominator_note": "O2-c AC 回帰で確認"
+    }
+  ],
+  "section_63_gate_pass": true,
+  "section_63_denominator_consensus": {
+    "gate_metric": "S63-01 を Gate O2 §6.3 正本とする — 同期 artifact B の standard を分母。 v3 では standard drift により比率が膨らむが、分散 n_bets 絶対値は v2 比 −34% で監視継続。",
+    "drift_monitoring": "S63-02 / S63-03 を O2-b pipeline drift の補助指標とする。 S63-03 FAIL（65.8%）は diversified 単体の BT 減を示す。",
+    "oof_anomaly": "大幅 NO_BET 増の判定は S63-03 < 70% を monitoring アラートとし、 Gate 本体は S63-01 + AC 全 PASS で評価する。"
+  },
+  "pytest_command": "(uv run pytest tests/unit/analysis/test_tactic_race_selector.py::test_ac01_diversify_wide_only_multi_ticket_or_no_bet -q --tb=no ; uv run pytest tests/unit/analysis/test_tactic_race_selector.py::test_ac02_diversify_multi_bet_type_respects_type_cap tests/unit/analysis/test_bet_type_budget_caps.py::test_compute_effective_caps_diversify_uniform_ceiling -q --tb=no ; uv run pytest tests/unit/services/test_prediction_service.py::test_ac03_v2_diversify_skips_cover_append -q --tb=no ... 13 ac groups)",
+  "pytest_exit_code": 0
+}
