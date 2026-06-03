@@ -411,6 +411,12 @@
         gap: 22px;
         margin: 28px 0 36px;
       }
+      .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        margin: 28px 0 36px;
+      }
       .card {
         background: var(--ink-2);
         border: 1px solid var(--rule);
@@ -633,7 +639,8 @@
           grid-template-columns: 1fr;
         }
         .grid-2,
-        .grid-3 {
+        .grid-3,
+        .grid-4 {
           grid-template-columns: 1fr;
         }
       }
@@ -1931,7 +1938,7 @@ def hard_filter_negative_selection(horse_features) -> bool:
 
         <p class="lead">
           手段編の最後に、§01–§06
-          で展開した八券種・四段論法・レース別テンプレを、ユーザーが実際に選び取る形に束ねる装置を残す。<strong>戦術プリセットは「保守・標準・分散・積極」の四束</strong>であり、その実体は<strong>制約条件のセット</strong>である。ユーザーにパラメータを直接触らせる代わりに、思想として整合する制約条件の組み合わせから一つを選ばせる。UI
+          で展開した八券種・四段論法・レース別テンプレを、ユーザーが実際に選び取る形に束ねる装置を残す。<strong>戦術プリセットは「保守・標準・分散・積極・勝負」の五束</strong>であり、その実体は<strong>制約条件のセット</strong>である。ユーザーにパラメータを直接触らせる代わりに、思想として整合する制約条件の組み合わせから一つを選ばせる。UI
           の簡潔さと設計の堅牢さを同時に守るための束ね方を、本節で定義する。
         </p>
 
@@ -1969,11 +1976,12 @@ def hard_filter_negative_selection(horse_features) -> bool:
         <table>
           <thead>
             <tr>
-              <th style="width: 22%">変更する要素</th>
+              <th style="width: 20%">変更する要素</th>
               <th>保守</th>
               <th>標準</th>
               <th>分散</th>
               <th>積極</th>
+              <th>勝負</th>
             </tr>
           </thead>
           <tbody>
@@ -1983,12 +1991,14 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td>システム推奨</td>
               <td>標準と同じ</td>
               <td>標準と同じ</td>
+              <td>標準と同じ</td>
             </tr>
             <tr>
               <td><strong>軸馬の数</strong></td>
               <td>EV 上位 1 頭</td>
               <td>EV 上位 1–2 頭</td>
               <td>EV 上位 3–4 頭</td>
+              <td>EV 上位 1–2 頭</td>
               <td>EV 上位 1 頭</td>
             </tr>
             <tr>
@@ -1996,6 +2006,7 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td>本命寄り</td>
               <td>EV ベース</td>
               <td>問わない</td>
+              <td>EV ベース（Zone A–B 全体）</td>
               <td>高オッズ寄り（EV 判断の結果）</td>
             </tr>
             <tr>
@@ -2003,6 +2014,7 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td>複勝・ワイド</td>
               <td>主軸 0.7 ／ 非主軸 0.3</td>
               <td>ワイド・馬連・三連複</td>
+              <td>単勝・馬連・ワイド</td>
               <td>単勝・馬単</td>
             </tr>
             <tr>
@@ -2010,23 +2022,24 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td>厳しい（高）</td>
               <td>標準</td>
               <td>やや厳しい（高）</td>
+              <td>やや緩い（中）</td>
               <td>緩い（低）</td>
             </tr>
           </tbody>
         </table>
 
         <h3 class="sub-h">
-          三プリセットの軸<em>The Three Axes of Differentiation</em>
+          四プリセットの軸<em>The Four Axes of Differentiation</em>
         </h3>
 
         <p class="prose">
-          「標準」はシステム推奨のままであり戦術選択ではない。実質的な選択肢は<strong>保守・分散・積極の三プリセット</strong>である。三者は目的関数で差別化される
+          「標準」はシステム推奨のままであり戦術選択ではない。実質的な選択肢は<strong>保守・分散・積極・勝負の四プリセット</strong>である。四者は目的関数で差別化される
           ─
-          当初の素朴な定義では保守と分散が「的中率重視」で被り、積極の「穴馬指定」が
-          EV ゲートと衝突していた。整理し直す。
+          保守はドローダウン最小化、分散は的中頻度最大化、積極は参戦機会最大化、勝負は期待値最大化。いずれも EV
+          ゲートという共通の根拠を持ち、そこから先の「何を優先するか」だけが異なる。
         </p>
 
-        <div class="grid-3">
+        <div class="grid-4">
           <div class="card">
             <div class="card-label">PRESET 01 ／ CONSERVATIVE</div>
             <div class="card-title">保守</div>
@@ -2059,8 +2072,23 @@ def hard_filter_negative_selection(horse_features) -> bool:
             </div>
           </div>
           <div class="card">
-            <div class="card-label">PRESET 03 ／ AGGRESSIVE</div>
+            <div class="card-label">PRESET 03 ／ ACTIVE</div>
             <div class="card-title">積極</div>
+            <div class="card-subtitle">目的：参戦機会最大化</div>
+            <div class="card-body">
+              <strong>軸馬</strong>: EV 上位 1–2 頭。<br />
+              <strong>馬の性質</strong>: EV ベース（Zone A–B 全体、オッズ制約なし）。<br />
+              <strong>主力券種</strong>: 単勝・馬連・ワイドのバランス型。<br />
+              <strong>レース予算</strong>: 標準と同じ。<br />
+              <strong>1 点あたり</strong>: 中（点数中）。<br />
+              <strong>的中率</strong>: 中、当たり回収は中〜高。<br /><br />
+              <strong>適合</strong>:
+              「見送りを減らしたい」「EV ゲートを通ったレースには積極参戦したい」「高オッズ待ちせず幅広く賭けたい」。Zone A–B 全体を対象に EV 基準のみで参戦判断する束。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">PRESET 04 ／ AGGRESSIVE</div>
+            <div class="card-title">勝負</div>
             <div class="card-subtitle">目的：期待値最大化</div>
             <div class="card-body">
               <strong>軸馬</strong>: EV 上位 1 頭に集中。<br />
@@ -2079,7 +2107,7 @@ def hard_filter_negative_selection(horse_features) -> bool:
         <div class="callout gap">
           <div class="callout-label">1 頭軸の意味 — 集中と脆さの整理</div>
           <p class="callout-body">
-            保守・積極はいずれも「EV 上位 1
+            保守・勝負はいずれも「EV 上位 1
             頭」を<strong>芯</strong>に置くが、これは<strong
               >単勝 1 点に全額を乗せる</strong
             >ことではない。§02 のながし（軸固定 +
@@ -2092,23 +2120,32 @@ def hard_filter_negative_selection(horse_features) -> bool:
               >レース予算の縮小（標準の 50–70%）</strong
             >と<strong>緩い的中条件</strong>により、1
             レースあたりのダメージは限定される。保守が守るのは「毎レース必中」ではなく、<strong>連敗時のドローダウンと心理的継続性</strong>である。<br /><br />
-            <strong>積極</strong> ─
+            <strong>勝負</strong> ─
             単勝・馬単中心のため、軸が外れたレースは<strong>ほぼ全損</strong>になりうる。これは設計上の欠陥ではなく、<strong>期待値最大化のために集中リスク（σ）を明示的に引き受ける</strong>トレードオフである。大崩れの吸収はプリセットの外側
             ─ ¼ Kelly・ガードレール・週次 MILP ─ に委ねる。<br /><br />
             <strong>1 頭依存の脆さ自体が気になる場合</strong> ─
             それは<strong>分散</strong>プリセット（EV 上位 3–4 頭 ×
-            ワイド・馬連・三連複）を選ぶ理由である。三プリセットは「正解の違い」ではなく<strong>「何を優先するか」の宣言</strong>である。
+            ワイド・馬連・三連複）を選ぶ理由である。また<strong>積極</strong>プリセット（EV 上位 1–2 頭 × 単勝・馬連・ワイド）は、1 頭に絞らず Zone A–B 全体を対象に参戦機会を広げたい場面に対応する。四プリセットは「正解の違い」ではなく<strong>「何を優先するか」の宣言</strong>である。
           </p>
         </div>
 
         <div class="callout">
-          <div class="callout-label">積極プリセットの規律</div>
+          <div class="callout-label">積極プリセットの定義</div>
           <p class="callout-body">
-            積極プリセットの「高オッズ寄り」は<strong>ユーザーが穴馬を指定する</strong>ことではなく、<strong
+            積極プリセットの「参戦機会最大化」は、<strong>EV ゲートを通過したレースには原則として参戦する</strong>という姿勢を意味する。Zone B
+            下位・高オッズを条件とする勝負プリセットと異なり、積極は<strong>Zone A–B 全体を対象とし、オッズ水準に追加制約を設けない</strong>。「高オッズ馬が現れるまで待つ」という見送り判断が生じないため、参戦レース数が四プリセット中もっとも多くなる。EV
+            ゲートという共通の入口を守りながら、その後の絞り込みを最小化する束である。
+          </p>
+        </div>
+
+        <div class="callout">
+          <div class="callout-label">勝負プリセットの規律</div>
+          <p class="callout-body">
+            勝負プリセットの「高オッズ寄り」は<strong>ユーザーが穴馬を指定する</strong>ことではなく、<strong
               >システムの EV 判断の結果として高オッズ馬が選ばれる</strong
             >ことを意味する。EV
-            ゲートを通過しない馬は、積極プリセットでも採用しない。<strong
-              >積極は「穴党モード」ではなく、「EV ベースで Zone B 下位〜Zone C
+            ゲートを通過しない馬は、勝負プリセットでも採用しない。<strong
+              >勝負は「穴党モード」ではなく、「EV ベースで Zone B 下位〜Zone C
               を許容する束」</strong
             >である。Zone Doctrine（Vol.II
             §02）の階層化を、戦術選択の側から尊重する条文である。
@@ -2120,16 +2157,17 @@ def hard_filter_negative_selection(horse_features) -> bool:
         </h3>
 
         <p class="prose">
-          ユーザーが三プリセットを選ぶ際の判断軸は「<strong>何が良いか</strong>」ではなく「<strong>何を優先するか</strong>」である。次表は得失を一覧化する。
+          ユーザーが四プリセットを選ぶ際の判断軸は「<strong>何が良いか</strong>」ではなく「<strong>何を優先するか</strong>」である。次表は得失を一覧化する。
         </p>
 
         <table>
           <thead>
             <tr>
               <th style="width: 18%">指標</th>
-              <th style="width: 27%">保守</th>
-              <th style="width: 27%">分散</th>
-              <th>積極</th>
+              <th style="width: 20%">保守</th>
+              <th style="width: 20%">分散</th>
+              <th style="width: 20%">積極</th>
+              <th>勝負</th>
             </tr>
           </thead>
           <tbody>
@@ -2137,17 +2175,20 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td><strong>的中率</strong></td>
               <td class="mono center">中〜高</td>
               <td class="mono center">高</td>
+              <td class="mono center">中</td>
               <td class="mono center">低</td>
             </tr>
             <tr>
               <td><strong>最大回収</strong></td>
               <td class="mono center">中</td>
               <td class="mono center">中低</td>
+              <td class="mono center">中〜高</td>
               <td class="mono center">高</td>
             </tr>
             <tr>
               <td><strong>ドローダウン耐性</strong></td>
               <td class="mono center">高</td>
+              <td class="mono center">中</td>
               <td class="mono center">中</td>
               <td class="mono center">低</td>
             </tr>
@@ -2155,7 +2196,15 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td><strong>継続しやすさ</strong></td>
               <td class="mono center">高</td>
               <td class="mono center">中〜高</td>
+              <td class="mono center">中</td>
               <td class="mono center">低</td>
+            </tr>
+            <tr>
+              <td><strong>参戦レース数</strong></td>
+              <td class="mono center">中</td>
+              <td class="mono center">中〜高</td>
+              <td class="mono center">高</td>
+              <td class="mono center">低〜中</td>
             </tr>
           </tbody>
         </table>
@@ -2171,7 +2220,8 @@ def hard_filter_negative_selection(horse_features) -> bool:
             <div class="card-label">BIND 01 ／ Vol.II</div>
             <div class="card-title">Zone Doctrine との対応</div>
             <p class="card-body">
-              保守は Zone A 中心、分散は Zone B 中位を厚く、積極は Zone B
+              保守は Zone A 中心、分散は Zone B 中位を厚く、積極は Zone A–B
+              全体を対象とし、勝負は Zone B
               下位〜Zone C を許容。プリセットは<strong
                 >Zone 配分の重み付けプロファイル</strong
               >である。Zone そのものを書き換えるものではない。
@@ -2189,7 +2239,7 @@ def hard_filter_negative_selection(horse_features) -> bool:
             <div class="card-label">BIND 03 ／ Vol.VI</div>
             <div class="card-title">モード × プリセットの直交性</div>
             <p class="card-body">
-              本格モード／遊びモードは「器」、戦術プリセットは「束」。両者は直交するが、<strong>遊びモードでは積極プリセットを非表示にする</strong>（Vol.VI
+              本格モード／遊びモードは「器」、戦術プリセットは「束」。両者は直交するが、<strong>遊びモードでは勝負プリセットを非表示にする</strong>（Vol.VI
               §06）。器と束の組み合わせ規律は資金編で扱う。
             </p>
           </div>
@@ -2254,7 +2304,7 @@ def hard_filter_negative_selection(horse_features) -> bool:
 
         <p class="prose">
           §01 で定めた 8
-          券種を、各プリセット（保守・分散・積極）がどう扱うかを一覧で示す。「標準」はシステム推奨そのままのため除外する。<strong
+          券種を、各プリセット（保守・分散・積極・勝負）がどう扱うかを一覧で示す。「標準」はシステム推奨そのままのため除外する。<strong
             >◎ 中心 / ○ 採用 / △ 補助 / ✗ 不採用</strong
           >の 4
           段階で評価し、プリセットの目的の差が券種選択に直接反映されることを明示する。
@@ -2268,6 +2318,7 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <th style="width: 8%" class="center">保守</th>
               <th style="width: 8%" class="center">分散</th>
               <th style="width: 8%" class="center">積極</th>
+              <th style="width: 8%" class="center">勝負</th>
               <th>選択の理由</th>
             </tr>
           </thead>
@@ -2278,9 +2329,10 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td class="mono center">✗</td>
               <td class="mono center">✗</td>
               <td class="mono center">◎</td>
+              <td class="mono center">◎</td>
               <td>
-                積極の主役。1 頭集中 ×
-                高オッズ狙いに最適。保守・分散では複数頭カバーの恩恵がゼロのため不採用。
+                積極・勝負の主役。1 頭軸 ×
+                攻め系スタンスに最適。保守・分散では複数頭カバーの恩恵がゼロのため不採用。
               </td>
             </tr>
             <tr>
@@ -2289,8 +2341,9 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td class="mono center">◎</td>
               <td class="mono center">△</td>
               <td class="mono center">✗</td>
+              <td class="mono center">✗</td>
               <td>
-                保守の主役。的中条件最緩・低オッズ。分散では低回収のため補助。積極では旨みがない。
+                保守の主役。的中条件最緩・低オッズ。分散では低回収のため補助。積極・勝負では旨みがない。
               </td>
             </tr>
             <tr>
@@ -2298,6 +2351,7 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td>1・2 着 / 2 枠（順不問）</td>
               <td class="mono center">△</td>
               <td class="mono center">△</td>
+              <td class="mono center">✗</td>
               <td class="mono center">✗</td>
               <td>
                 全プリセットでレース条件依存が強く標準採用しにくい。同枠複数頭の場面に限り条件付き有効。
@@ -2307,11 +2361,12 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td><strong>馬連</strong></td>
               <td>1・2 着 / 2 頭（順不問）</td>
               <td class="mono center">△</td>
-              <td class="mono center">○</td>
+              <td class="mono center">◎</td>
+              <td class="mono center">◎</td>
               <td class="mono center">△</td>
               <td>
-                分散での軸 × 相手流しに機能。保守は 1
-                頭軸なので点数が少なく補助的。積極では馬単が代替。
+                分散での軸 × 相手流しに機能。積極のもう一つの主役（Zone A–B × 適度なオッズ）。保守は 1
+                頭軸なので点数が少なく補助的。勝負では馬単が代替。
               </td>
             </tr>
             <tr>
@@ -2319,10 +2374,11 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td>3 着以内 / 2 頭（順不問）</td>
               <td class="mono center">○</td>
               <td class="mono center">◎</td>
+              <td class="mono center">○</td>
               <td class="mono center">✗</td>
               <td>
                 複数頭カバーの面的買いに最適。保守でも 1
-                頭軸の安全出口として有効。積極には低オッズすぎる。
+                頭軸の安全出口として有効。積極ではバランス型の一翼として採用。勝負には低オッズすぎる。
               </td>
             </tr>
             <tr>
@@ -2330,9 +2386,10 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td>1・2 着 / 2 頭（着順あり）</td>
               <td class="mono center">✗</td>
               <td class="mono center">✗</td>
+              <td class="mono center">△</td>
               <td class="mono center">○</td>
               <td>
-                着順まで当てるため的中率は下がるがオッズが高い。積極の補助的主力。保守・分散には過剰リスク。
+                着順まで当てるため的中率は下がるがオッズが高い。勝負の補助的主力。積極では補助的に使用。保守・分散には過剰リスク。
               </td>
             </tr>
             <tr>
@@ -2341,8 +2398,9 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td class="mono center">✗</td>
               <td class="mono center">○</td>
               <td class="mono center">△</td>
+              <td class="mono center">△</td>
               <td>
-                3〜4 頭カバー時の網として分散に機能。積極では 1
+                3〜4 頭カバー時の網として分散に機能。積極・勝負では 1–2
                 頭集中の方針と相性が悪く補助的。保守には不要。
               </td>
             </tr>
@@ -2351,9 +2409,10 @@ def hard_filter_negative_selection(horse_features) -> bool:
               <td>3 着以内 / 3 頭（着順あり）</td>
               <td class="mono center">✗</td>
               <td class="mono center">✗</td>
+              <td class="mono center">✗</td>
               <td class="mono center">△</td>
               <td>
-                的中条件最難・最高オッズ。積極でも点数爆発のリスクが高く補助的。保守・分散には根本的に不整合。
+                的中条件最難・最高オッズ。勝負でも点数爆発のリスクが高く補助的。保守・分散・積極には根本的に不整合。
               </td>
             </tr>
           </tbody>
@@ -2370,10 +2429,11 @@ def hard_filter_negative_selection(horse_features) -> bool:
         </div>
 
         <div class="callout gap">
-          <div class="callout-label">CORE — 三プリセットの券種差別化</div>
+          <div class="callout-label">CORE — 四プリセットの券種差別化</div>
           <p class="callout-body">
-            保守は<strong>複勝・ワイド</strong>中心で的中条件を緩くする。分散は<strong>ワイド・馬連・三連複</strong>で面的カバーを広げる。積極は<strong>単勝・馬単</strong>で
-            1 頭集中 × 高オッズを狙う。3
+            保守は<strong>複勝・ワイド</strong>中心で的中条件を緩くする。分散は<strong>ワイド・馬連・三連複</strong>で面的カバーを広げる。積極は<strong>単勝・馬連・ワイド</strong>のバランス型で
+            Zone A–B 全体を対象に積極参戦する。勝負は<strong>単勝・馬単</strong>で
+            1 頭集中 × 高オッズを狙う。4
             プリセットはそれぞれ<strong>全く異なる券種構成</strong>を持ち、目的の差が券種選択に直接反映されている。マトリクスは
             §01 8 券種役割表と §07 プリセット差別化を橋渡しする規律である。
           </p>
@@ -3158,7 +3218,7 @@ def hard_filter_negative_selection(horse_features) -> bool:
           <p class="callout-body">
             本節の掛け金設計論は、Vanguard の二つの構造と直結する。<br /><br />
             <strong>① 戦術プリセットとの対応：</strong><br />
-            保守プリセットは複勝・ワイドを主力とし、点数1–4点・1点あたり高。分散プリセットはワイド・馬連・三連複を主力とし、点数4–10点・1点あたり中低。積極プリセットは単勝・馬単を主力とし、点数1–4点・1点あたり高。各プリセットの「1点あたり感」は、払戻倍率と的中率の構造に整合して設計されている。<br /><br />
+            保守プリセットは複勝・ワイドを主力とし、点数1–4点・1点あたり高。分散プリセットはワイド・馬連・三連複を主力とし、点数4–10点・1点あたり中低。積極プリセットは単勝・馬連・ワイドを主力とし、点数2–6点・1点あたり中。勝負プリセットは単勝・馬単を主力とし、点数1–4点・1点あたり高。各プリセットの「1点あたり感」は、払戻倍率と的中率の構造に整合して設計されている。<br /><br />
             <strong>② 四段論法の「券種→資金」分離：</strong><br />
             §03
             の四段論法が「券種（第三段）→資金（第四段）」を独立させた理由が、ここで明確になる。EV設計（何を買うか）は
@@ -3236,7 +3296,7 @@ def hard_filter_negative_selection(horse_features) -> bool:
           </div>
           <div class="card">
             <div class="card-label">CARRY FORWARD 05</div>
-            <div class="card-title">戦術プリセット（保守・分散・積極）</div>
+            <div class="card-title">戦術プリセット（保守・分散・積極・勝負）</div>
             <div class="card-body">
               プリセットは制約条件の束として Vol.IV §07
               の心理規律と直結し、Vol.VI §06 のモード（器）と直交する。<strong

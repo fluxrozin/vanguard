@@ -272,8 +272,8 @@ apply_execution_for_user(cache, user_budget, …)
 | O1 | `ticket_slot_jpy=200`（分散）の最終レビュー — 1 点 1250 円・25 点とのトレードオフ | **確定**（D13: 200 維持） |
 | O2 | Vol.III HTML の戦術表記更新 | 後追い（Out of scope） |
 | O3 | `max_share` と `w_*` の min 合成が分散で 0.35 に張り付く件 — 意図的か | **確定**（D14: 意図的） |
-| O4 | `GET /single-race-options` 410 時期 | P17 legacy 削除と連動 |
-| O5 | `VANGUARD_TACTIC_PROFILE_V2` 削除時期 | Gate 2 + 2 週間無障害後 |
+| O4 | `GET /single-race-options` 410 時期 | **完了**（P17 legacy 410 連動） |
+| O5 | `VANGUARD_TACTIC_PROFILE_V2` 削除時期 | **未着手** — Gate 2 + 2 週無障害後 · 現行 `config.py` に env **残存** · 監査 AUD-12 |
 
 ---
 
@@ -321,12 +321,27 @@ apply_execution_for_user(cache, user_budget, …)
 
 ---
 
+## 12. v3 後継（Phase O0 · 2026-06-03）
+
+Vol.III §07 改訂により **積極（参戦機会最大化）** と **勝負（期待値最大化）** を分離する。**v2 実装の `aggressive` は v3 では `gamble`（勝負）へ移行**し、`aggressive` キーは新積極用に再定義する。
+
+| 項目 | 正本 |
+| --- | --- |
+| v3 設計計画（O0） | [`tactic-preset-v3-design-plan.md`](./tactic-preset-v3-design-plan.md) |
+| v3 詳細設計 | [`tactic-preset-v3-design.md`](./tactic-preset-v3-design.md) |
+| Doctrine | [`work/materials/vanguard_doctrine_vol3_means.html`](../materials/vanguard_doctrine_vol3_means.html) §07 |
+
+**本書（v2）の Gate 2 staging は v2 定義のまま維持**。v3 採用は O2 合議後の別 GO とする。v2 コードは O1 着手まで変更しない。
+
+---
+
 ## 改訂履歴
 
 | 日付 | 内容 |
 | --- | --- |
 | 2026-05-30 | v1 起票 |
 | 2026-05-30 | **v2: design v2 同期。カバー切離・3 PR 構成** |
+| 2026-06-03 | §12 — v3 Phase O0 後継計画への参照（Vol.III §07 積極/勝負分離） |
 | 2026-05-30 | **v2.1: §0.2, D1–D12, Phase 1a–1c 詳細, §4.1 BT 修正, §5–11, AC-08–13** |
 | 2026-05-30 | **Phase 2 OOF 合議: D13–D16（O1/O3 確定、保守 profit=0、gate-aware selector）** |
 | 2026-05-30 | **Phase 2b 再 BT 完了 — Gate 2 保留（§6.1 3/6、DD 許容超）** |
