@@ -3506,6 +3506,18 @@
             "type": "integer",
             "title": "Profit Jpy",
             "description": "損益(円)=払戻-投資"
+          },
+          "settlement_outcome": {
+            "type": "string",
+            "enum": [
+              "settled",
+              "full_refund",
+              "race_cancelled",
+              "horse_scratched"
+            ],
+            "title": "Settlement Outcome",
+            "description": "settled=通常決済。full_refund/race_cancelled/horse_scratched=返還・取消 (profit=0)",
+            "default": "settled"
           }
         },
         "type": "object",

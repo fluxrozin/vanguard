@@ -1499,6 +1499,17 @@ export interface components {
        * @description 損益(円)=払戻-投資
        */
       profit_jpy: number;
+      /**
+       * Settlement Outcome
+       * @description settled=通常決済。full_refund/race_cancelled/horse_scratched=返還・取消 (profit=0)
+       * @default settled
+       * @enum {string}
+       */
+      settlement_outcome:
+        | "settled"
+        | "full_refund"
+        | "race_cancelled"
+        | "horse_scratched";
     };
     /**
      * EvaluationResultPlace

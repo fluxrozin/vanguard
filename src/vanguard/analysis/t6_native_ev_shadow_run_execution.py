@@ -688,7 +688,7 @@ def _settle_pre_race_artifact_tickets(
         "settlement_join_coverage_pct": round(join_coverage * 100.0, 2),
     }
     frame = pd.DataFrame(settled_rows) if settled_rows else pd.DataFrame()
-    return frame, cast(dict[str, object], join_stats)
+    return frame, join_stats
 
 
 def _settled_frames_by_scenario(
