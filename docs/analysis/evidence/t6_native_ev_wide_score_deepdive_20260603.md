@@ -83,7 +83,6 @@
   - top10: ticket ROI 83.3% (n=21026, races=3149) ↑
 - top30 funnel: remaining 88.7% · excluded 78.1% · screening_effective=`True`
 
-
 ## 8. 次工程
 
 - tier `core`: **keep_candidate**

@@ -7,22 +7,20 @@
 ## Disclaimer
 
 > This is not adoption. This is not production activation. This does not change gate, bet composition, stake sizing, or purchase logic.
-
 > 本診断は adoption / 本番投入ではない。gate・券種構成・stake sizing・実購入ロジックは変更していない。
 
 ## 1. Phase L frozen conclusion
 
-| 位置づけ | scenario | frozen verdict |
-| --- | --- | --- |
-| 基準 | `L0_baseline_shadow` | `monitor_only` |
-| 本線 | `L2_combined_conservative_shadow` | `primary_shadow_run_candidate` |
-| 比較 | `L1_wide_core_top3_shadow` | `keep_as_simple_shadow_baseline` |
-| 感度 | `L3_wide_core_top1_sensitivity` | `sensitivity_only_due_to_thin_coverage` |
+| 位置づけ | scenario                          | frozen verdict                          |
+| -------- | --------------------------------- | --------------------------------------- |
+| 基準     | `L0_baseline_shadow`              | `monitor_only`                          |
+| 本線     | `L2_combined_conservative_shadow` | `primary_shadow_run_candidate`          |
+| 比較     | `L1_wide_core_top3_shadow`        | `keep_as_simple_shadow_baseline`        |
+| 感度     | `L3_wide_core_top1_sensitivity`   | `sensitivity_only_due_to_thin_coverage` |
 
 ### primary_shadow_run_candidate の定義
 
 > Next-stage primary shadow-run candidate; NOT adoption, production activation, gate change, or purchase logic change
-
 > 次段階 shadow-run 主候補である。adoption / 本番投入 / gate 変更 / 購入ロジック変更を意味しない
 
 ## 2. L2 を primary とする理由
@@ -38,16 +36,13 @@
 
 L1_wide_core_top3 は構造が単純で比較しやすいため simple shadow baseline として維持する。ただし本線は L2_combined とする。
 
-
 ## 4. L3 sensitivity
 
 L3_top1 は ROI が高いが coverage が薄いため、主候補にはしない。
 
-
 ## 5. exacta top1 profit share 注記
 
 > Negative top1 exacta hit profit share indicates the top exacta hit does not explain positive scenario profit; exacta contribution is not judged as top-hit outlier driven.
-
 > top1 exacta hit profit share が負値であるため、L2 の改善は馬単の単発高配当ヒットに依存しているとは判定しない。
 
 - observed top1_hit_profit_share: `-0.06528021760072533`

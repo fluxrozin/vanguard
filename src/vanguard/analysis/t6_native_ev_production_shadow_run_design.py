@@ -200,9 +200,10 @@ def run_l02_full_bt_sanity_check(
     checks.append(_check_item("disclaimer_present", disclaimer_ok, {"en": bool(artifact.get("disclaimer_en"))}))
 
     forbidden = ("adoption_verdict", "production_activation", "shadow_verdict")
-    has_forbidden = any(
-        key in as_dict(scenarios.get(sid)) for sid in ALL_SCENARIOS for key in forbidden
-    ) or artifact.get("adoption") == "approved"
+    has_forbidden = (
+        any(key in as_dict(scenarios.get(sid)) for sid in ALL_SCENARIOS for key in forbidden)
+        or artifact.get("adoption") == "approved"
+    )
     checks.append(_check_item("no_adoption_verdict", not has_forbidden, {"scanned_keys": list(forbidden)}))
 
     schema_ok = True
@@ -712,17 +713,17 @@ def render_l_shadow_run_design_markdown(artifact: LShadowRunDesignArtifact) -> s
         lines.append(f"- run_mode: `{run_meta.get('run_mode')}` (n_tickets={run_meta.get('n_tickets_in_frame')})")
     lines.extend(
         [
-        "",
-        "## Disclaimer",
-        "",
-        f"> {artifact.get('disclaimer_en', DISCLAIMER_EN)}",
-        "",
-        f"> {artifact.get('disclaimer_ja', DISCLAIMER_JA)}",
-        "",
-        "## 1. 横断比較",
-        "",
-        "| scenario | role | ticket ROI | Δ L0 | race recovery | stake util | max DD | worst roll | skip Δ | t/race |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+            "",
+            "## Disclaimer",
+            "",
+            f"> {artifact.get('disclaimer_en', DISCLAIMER_EN)}",
+            f"> {artifact.get('disclaimer_ja', DISCLAIMER_JA)}",
+            "",
+            "## 1. 横断比較",
+            "",
+            "| scenario | role | ticket ROI | Δ L0 | race recovery | stake util | "
+            "max DD | worst roll | skip Δ | t/race |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
         ]
     )
     for row in as_list(artifact.get("comparison_table")):

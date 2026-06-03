@@ -25,9 +25,7 @@ def _minimal_l03_artifact() -> L03StabilityReviewArtifact:
 def test_phase_l_frozen_conclusion_structure() -> None:
     assert PHASE_L_FROZEN_CONCLUSION["adoption"] == "not_approved"
     table = cast(list[object], PHASE_L_FROZEN_CONCLUSION["scenario_table"])
-    primary = next(
-        row for row in table if cast(dict[str, str], row).get("placement") == "本線"
-    )
+    primary = next(row for row in table if cast(dict[str, str], row).get("placement") == "本線")
     assert cast(dict[str, str], primary).get("frozen_verdict") == "primary_shadow_run_candidate"
 
 
@@ -49,9 +47,7 @@ def test_build_l04_from_minimal_l03() -> None:
 
 
 def test_render_l04_markdown_includes_disclaimer_and_exacta_note() -> None:
-    artifact: L04PhaseLConclusionArtifact = build_l04_phase_l_conclusion_artifact(
-        l03_artifact=_minimal_l03_artifact()
-    )
+    artifact: L04PhaseLConclusionArtifact = build_l04_phase_l_conclusion_artifact(l03_artifact=_minimal_l03_artifact())
     md = render_l04_phase_l_conclusion_markdown(artifact)
     assert "not adoption" in md.lower() or "NOT adoption" in md
     assert "top1 exacta hit profit share" in md

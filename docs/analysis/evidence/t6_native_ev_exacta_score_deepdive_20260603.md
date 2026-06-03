@@ -117,7 +117,6 @@
   - top 5 excluded: ROI 65.8% (n=5903)
   - top 10 excluded: ROI 61.6% (n=5898)
 
-
 ## 6. 禁止 (継続)
 
 - D6_t6 gate 設計

@@ -17,18 +17,18 @@
 
 ## 3. 横断比較表
 
-| prototype | variant | bet_types | ticket ROI | race recovery | n | exclude top3 | verdict |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| P0_baseline_by_bet_type | win_baseline | win | 86.3% | 84.6% | 5517 | 83.6% | `monitor_only` |
-| P0_baseline_by_bet_type | wide_baseline | wide | 81.3% | 83.9% | 24840 | 80.1% | `reject_as_ev_main` |
-| P0_baseline_by_bet_type | exacta_baseline | exacta | 72.6% | 73.9% | 5908 | 68.0% | `hold_with_constraints` |
-| P0_baseline_by_bet_type | quinella_baseline | quinella | 91.3% | 91.0% | 1378 | 87.0% | `hold_due_to_sparse_sample` |
-| P1_wide_core_topk | top1 | wide | 87.6% | 87.7% | 2468 | 84.6% | `keep_candidate_with_topk_constraint` |
-| P1_wide_core_topk | top3 | wide | 81.9% | 82.6% | 6787 | 80.6% | `candidate_for_shadow_diagnostic` |
-| P1_wide_core_topk | top5 | wide | 81.9% | 82.8% | 9245 | 80.6% | `keep_candidate_with_topk_constraint` |
-| P2_exacta_constrained | top1_per_race | exacta | 77.7% | 77.5% | 2661 | 73.6% | `hold_with_constraints` |
-| P3_quinella_favfav_baseline | fav_fav_no_score_filter | quinella | 92.0% | 91.7% | 1212 | 89.1% | `hold_due_to_sparse_sample` |
-| P4_combined_conservative | wide_top3_quin_favfav_exacta_top1 | wide,quinella,exacta | 82.0% | 82.3% | 10660 | 81.0% | `candidate_for_shadow_diagnostic` |
+| prototype                   | variant                           | bet_types            | ticket ROI | race recovery | n     | exclude top3 | verdict                               |
+| --------------------------- | --------------------------------- | -------------------- | ---------- | ------------- | ----- | ------------ | ------------------------------------- |
+| P0_baseline_by_bet_type     | win_baseline                      | win                  | 86.3%      | 84.6%         | 5517  | 83.6%        | `monitor_only`                        |
+| P0_baseline_by_bet_type     | wide_baseline                     | wide                 | 81.3%      | 83.9%         | 24840 | 80.1%        | `reject_as_ev_main`                   |
+| P0_baseline_by_bet_type     | exacta_baseline                   | exacta               | 72.6%      | 73.9%         | 5908  | 68.0%        | `hold_with_constraints`               |
+| P0_baseline_by_bet_type     | quinella_baseline                 | quinella             | 91.3%      | 91.0%         | 1378  | 87.0%        | `hold_due_to_sparse_sample`           |
+| P1_wide_core_topk           | top1                              | wide                 | 87.6%      | 87.7%         | 2468  | 84.6%        | `keep_candidate_with_topk_constraint` |
+| P1_wide_core_topk           | top3                              | wide                 | 81.9%      | 82.6%         | 6787  | 80.6%        | `candidate_for_shadow_diagnostic`     |
+| P1_wide_core_topk           | top5                              | wide                 | 81.9%      | 82.8%         | 9245  | 80.6%        | `keep_candidate_with_topk_constraint` |
+| P2_exacta_constrained       | top1_per_race                     | exacta               | 77.7%      | 77.5%         | 2661  | 73.6%        | `hold_with_constraints`               |
+| P3_quinella_favfav_baseline | fav_fav_no_score_filter           | quinella             | 92.0%      | 91.7%         | 1212  | 89.1%        | `hold_due_to_sparse_sample`           |
+| P4_combined_conservative    | wide_top3_quin_favfav_exacta_top1 | wide,quinella,exacta | 82.0%      | 82.3%         | 10660 | 81.0%        | `candidate_for_shadow_diagnostic`     |
 
 ## 4. prototype 詳細
 
@@ -61,7 +61,6 @@
 
 - wide core top3 + quinella fav+fav + exacta constrained top1 (win 除外)
 - **wide_top3_quin_favfav_exacta_top1**: ROI 82.0% · race_mean_profit_rate -17.7% · n=10660 · max_payout_share -2.0% · `candidate_for_shadow_diagnostic`
-
 
 ## 5. 棄却 prototype
 

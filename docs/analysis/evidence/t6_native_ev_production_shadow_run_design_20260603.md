@@ -8,17 +8,16 @@
 ## Disclaimer
 
 > This is not adoption. This is not production activation. This does not change gate, bet composition, stake sizing, or purchase logic.
-
 > 本診断は adoption / 本番投入ではない。gate・券種構成・stake sizing・実購入ロジックは変更していない。
 
 ## 1. 横断比較
 
-| scenario | role | ticket ROI | Δ L0 | race recovery | stake util | max DD | worst roll | skip Δ | t/race |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| L0_baseline_shadow | baseline | 81.0% | — | 82.4% | 82.2% | -19.1% | 46.9% | — | 11.82626453031731 |
-| L1_wide_core_top3_shadow | primary | 81.9% | 0.9% | 82.6% | 91.7% | -17.8% | 17.9% | 1.0% | 2.75 |
-| L2_combined_conservative_shadow | primary | 82.0% | 1.0% | 82.3% | 67.0% | -17.8% | 21.0% | 4.6% | 3.35748031496063 |
-| L3_wide_core_top1_sensitivity | sensitivity | 87.6% | 6.6% | 87.7% | 100.0% | -13.2% | 13.6% | 7.8% | 1.0 |
+| scenario                        | role        | ticket ROI | Δ L0 | race recovery | stake util | max DD | worst roll | skip Δ | t/race            |
+| ------------------------------- | ----------- | ---------- | ---- | ------------- | ---------- | ------ | ---------- | ------ | ----------------- |
+| L0_baseline_shadow              | baseline    | 81.0%      | —    | 82.4%         | 82.2%      | -19.1% | 46.9%      | —      | 11.82626453031731 |
+| L1_wide_core_top3_shadow        | primary     | 81.9%      | 0.9% | 82.6%         | 91.7%      | -17.8% | 17.9%      | 1.0%   | 2.75              |
+| L2_combined_conservative_shadow | primary     | 82.0%      | 1.0% | 82.3%         | 67.0%      | -17.8% | 21.0%      | 4.6%   | 3.35748031496063  |
+| L3_wide_core_top1_sensitivity   | sensitivity | 87.6%      | 6.6% | 87.7%         | 100.0%     | -13.2% | 13.6%      | 7.8%   | 1.0               |
 
 ## 2. scenario 詳細
 
@@ -79,28 +78,27 @@
   - wide: profit share 100.0% · ROI 87.6%
 - window ROI spread: 2.3%
 
-
 ## 4. L0.2 full BT sanity check
 
 - l02_complete: `True` (14/14 checks)
 - note: diagnostic only; l02_complete does not mean adoption
 
-| check | passed | detail |
-| --- | --- | --- |
-| full_bt_mode | `True` | {"max_races_per_window": 0, "n_tickets_in_frame": 37643} |
-| disclaimer_present | `True` | {"en": true} |
-| no_adoption_verdict | `True` | {"scanned_keys": ["adoption_verdict", "production_activation", "shadow_verdict"]} |
-| schema_completeness | `True` | ok |
-| k_slice_reproduction | `True` | [{"k_scenario": "K0_baseline", "l_scenario": "L0_baseline_shadow", "k_n_tickets": 37643, "l_n_tickets": 37643, "k_tic... |
-| l1_roi_improvement_vs_l0 | `True` | {"roi_delta_vs_baseline": 0.008779737345567917} |
-| l2_roi_improvement_vs_l0 | `True` | {"roi_delta_vs_baseline": 0.009915272012280818} |
-| l1_drawdown_not_worse_than_l0 | `True` | {"l0_max_drawdown": -0.19071540525462902, "l1_max_drawdown": -0.17751583910416976} |
-| l2_drawdown_not_worse_than_l0 | `True` | {"l0_max_drawdown": -0.19071540525462902, "l2_max_drawdown": -0.17833958724202625} |
-| l2_wide_not_dominating | `True` | {"wide_profit_share": 0.6414347492501918, "max_allowed": 0.7} |
-| l1_skipped_not_inverted | `True` | {"selected_minus_skipped": 0.009535454537949017} |
-| l2_skipped_not_inverted | `True` | {"selected_minus_skipped": 0.04649978751732964} |
+| check                           | passed | detail                                                                                                                   |
+| ------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------ |
+| full_bt_mode                    | `True` | {"max_races_per_window": 0, "n_tickets_in_frame": 37643}                                                                 |
+| disclaimer_present              | `True` | {"en": true}                                                                                                             |
+| no_adoption_verdict             | `True` | {"scanned_keys": ["adoption_verdict", "production_activation", "shadow_verdict"]}                                        |
+| schema_completeness             | `True` | ok                                                                                                                       |
+| k_slice_reproduction            | `True` | [{"k_scenario": "K0_baseline", "l_scenario": "L0_baseline_shadow", "k_n_tickets": 37643, "l_n_tickets": 37643, "k_tic... |
+| l1_roi_improvement_vs_l0        | `True` | {"roi_delta_vs_baseline": 0.008779737345567917}                                                                          |
+| l2_roi_improvement_vs_l0        | `True` | {"roi_delta_vs_baseline": 0.009915272012280818}                                                                          |
+| l1_drawdown_not_worse_than_l0   | `True` | {"l0_max_drawdown": -0.19071540525462902, "l1_max_drawdown": -0.17751583910416976}                                       |
+| l2_drawdown_not_worse_than_l0   | `True` | {"l0_max_drawdown": -0.19071540525462902, "l2_max_drawdown": -0.17833958724202625}                                       |
+| l2_wide_not_dominating          | `True` | {"wide_profit_share": 0.6414347492501918, "max_allowed": 0.7}                                                            |
+| l1_skipped_not_inverted         | `True` | {"selected_minus_skipped": 0.009535454537949017}                                                                         |
+| l2_skipped_not_inverted         | `True` | {"selected_minus_skipped": 0.04649978751732964}                                                                          |
 | rolling_roi_no_extreme_collapse | `True` | {"L1_wide_core_top3_shadow": {"worst_rolling_roi": 0.17925925925925928, "floor": 0.1, "passed": true}, "L2_combined_c... |
-| window_roi_spread_acceptable | `True` | {"L1_wide_core_top3_shadow": {"roi_spread_across_windows": 0.030988988971970666, "max_allowed": 0.15}, "L2_combined_c... |
+| window_roi_spread_acceptable    | `True` | {"L1_wide_core_top3_shadow": {"roi_spread_across_windows": 0.030988988971970666, "max_allowed": 0.15}, "L2_combined_c... |
 
 ## 5. 禁止 (継続)
 

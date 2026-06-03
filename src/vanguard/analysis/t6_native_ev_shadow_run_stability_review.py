@@ -495,7 +495,6 @@ def render_l03_stability_review_markdown(artifact: L03StabilityReviewArtifact) -
         "## Disclaimer",
         "",
         f"> {artifact.get('disclaimer_en', DISCLAIMER_EN)}",
-        "",
         f"> {artifact.get('disclaimer_ja', DISCLAIMER_JA)}",
         "",
         "## 1. Scenario 位置づけ (L0.3 固定)",
@@ -519,8 +518,7 @@ def render_l03_stability_review_markdown(artifact: L03StabilityReviewArtifact) -
             f"{fmt(item.get('L2_combined_conservative'))} | {item.get('note')} |"
         )
     interp = as_dict(cmp_block.get("interpretation"))
-    lines.extend(["", f"- L1: {interp.get('L1')}", f"- L2: {interp.get('L2')}", f"- note: {interp.get('note')}", ""])
-
+    lines.extend(["", f"- L1: {interp.get('L1')}", f"- L2: {interp.get('L2')}", f"- note: {interp.get('note')}"])
     breakdown = as_dict(artifact.get("bet_type_share_breakdown"))
     lines.extend(["", "## 3. L2 bet-type share (ticket / stake / profit / payout)", ""])
     if breakdown.get("available"):
@@ -643,7 +641,6 @@ def render_l04_phase_l_conclusion_markdown(artifact: L04PhaseLConclusionArtifact
         "## Disclaimer",
         "",
         f"> {artifact.get('disclaimer_en', DISCLAIMER_EN)}",
-        "",
         f"> {artifact.get('disclaimer_ja', DISCLAIMER_JA)}",
         "",
         "## 1. Phase L frozen conclusion",
@@ -653,9 +650,7 @@ def render_l04_phase_l_conclusion_markdown(artifact: L04PhaseLConclusionArtifact
     ]
     for row in as_list(frozen.get("scenario_table")):
         item = as_dict(row)
-        lines.append(
-            f"| {item.get('placement')} | `{item.get('scenario')}` | `{item.get('frozen_verdict')}` |"
-        )
+        lines.append(f"| {item.get('placement')} | `{item.get('scenario')}` | `{item.get('frozen_verdict')}` |")
 
     lines.extend(
         [
@@ -663,7 +658,6 @@ def render_l04_phase_l_conclusion_markdown(artifact: L04PhaseLConclusionArtifact
             "### primary_shadow_run_candidate の定義",
             "",
             f"> {frozen.get('primary_shadow_run_candidate_definition')}",
-            "",
             f"> {frozen.get('primary_shadow_run_candidate_definition_ja')}",
             "",
             "## 2. L2 を primary とする理由",
@@ -671,8 +665,8 @@ def render_l04_phase_l_conclusion_markdown(artifact: L04PhaseLConclusionArtifact
         ]
     )
     lines.extend([f"- {item}" for item in as_list(frozen.get("l2_primary_rationale"))])
-    lines.extend(["", "## 3. L1 comparator", "", str(frozen.get("l1_comparator_rationale")), ""])
-    lines.extend(["", "## 4. L3 sensitivity", "", str(frozen.get("l3_sensitivity_rationale")), ""])
+    lines.extend(["", "## 3. L1 comparator", "", str(frozen.get("l1_comparator_rationale"))])
+    lines.extend(["", "## 4. L3 sensitivity", "", str(frozen.get("l3_sensitivity_rationale"))])
 
     lines.extend(
         [
@@ -680,7 +674,6 @@ def render_l04_phase_l_conclusion_markdown(artifact: L04PhaseLConclusionArtifact
             "## 5. exacta top1 profit share 注記",
             "",
             f"> {frozen.get('exacta_top1_profit_share_note_en')}",
-            "",
             f"> {frozen.get('exacta_top1_profit_share_note_ja')}",
             "",
             f"- observed top1_hit_profit_share: `{frozen.get('exacta_top1_hit_profit_share')}`",

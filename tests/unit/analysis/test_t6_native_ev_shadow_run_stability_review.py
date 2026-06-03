@@ -102,7 +102,11 @@ def test_l1_l2_comparison_axes() -> None:
         "skipped_opportunity": {"selected_minus_skipped": 0.046},
         "tickets_per_race": 3.35,
     }
-    result = _build_l1_l2_comparison(l1, l2, l0)
+    result = _build_l1_l2_comparison(
+        cast(dict[str, object], l1),
+        cast(dict[str, object], l2),
+        cast(dict[str, object], l0),
+    )
     assert result.get("available") is True
     assert len(cast(list[object], result.get("comparison_axes"))) == 6
 

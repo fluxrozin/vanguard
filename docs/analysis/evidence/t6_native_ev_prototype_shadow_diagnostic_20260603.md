@@ -22,15 +22,15 @@
 
 ## 2. 横断比較
 
-| scenario | ticket ROI | Δ baseline | race recovery | gap | exclude top3 | tickets/race | verdict |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| K0_baseline | 81.0% | — | 82.4% | 1.3% | 80.2% | 11.82626453031731 | `monitor_only` |
-| K0_non_win_baseline | 80.1% | — | 81.8% | 1.7% | 79.2% | 10.092994030788564 | `monitor_only` |
-| K1_wide_core_top3 | 81.9% | 0.6% | 82.6% | 0.7% | 80.6% | 2.75 | `candidate_for_shadow_run` |
-| K2_combined_conservative | 82.0% | 1.9% | 82.3% | 0.3% | 81.0% | 3.35748031496063 | `candidate_for_shadow_run` |
-| K3_wide_core_top1 | 87.6% | 6.3% | 87.7% | 0.1% | 84.6% | 1.0 | `monitor_only` |
-| K3_wide_core_top5 | 81.9% | 0.6% | 82.8% | 0.9% | 80.6% | 3.7459481361426255 | `monitor_only` |
-| K3_combined_top1_wide | 84.3% | 4.2% | 84.1% | 0.2% | 82.6% | 1.9971653543307086 | `monitor_only` |
+| scenario                 | ticket ROI | Δ baseline | race recovery | gap  | exclude top3 | tickets/race       | verdict                    |
+| ------------------------ | ---------- | ---------- | ------------- | ---- | ------------ | ------------------ | -------------------------- |
+| K0_baseline              | 81.0%      | —          | 82.4%         | 1.3% | 80.2%        | 11.82626453031731  | `monitor_only`             |
+| K0_non_win_baseline      | 80.1%      | —          | 81.8%         | 1.7% | 79.2%        | 10.092994030788564 | `monitor_only`             |
+| K1_wide_core_top3        | 81.9%      | 0.6%       | 82.6%         | 0.7% | 80.6%        | 2.75               | `candidate_for_shadow_run` |
+| K2_combined_conservative | 82.0%      | 1.9%       | 82.3%         | 0.3% | 81.0%        | 3.35748031496063   | `candidate_for_shadow_run` |
+| K3_wide_core_top1        | 87.6%      | 6.3%       | 87.7%         | 0.1% | 84.6%        | 1.0                | `monitor_only`             |
+| K3_wide_core_top5        | 81.9%      | 0.6%       | 82.8%         | 0.9% | 80.6%        | 3.7459481361426255 | `monitor_only`             |
+| K3_combined_top1_wide    | 84.3%      | 4.2%       | 84.1%         | 0.2% | 82.6%        | 1.9971653543307086 | `monitor_only`             |
 
 ## 3. primary scenario 詳細
 
@@ -74,7 +74,6 @@
   - exacta: profit share 30.8% · ROI 77.7%
   - quinella: profit share 5.1% · ROI 92.0%
   - wide: profit share 64.1% · ROI 81.9%
-
 
 ## 4. sensitivity (K3)
 

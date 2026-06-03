@@ -150,7 +150,7 @@ def test_l02_sanity_check_on_synthetic_artifact() -> None:
     artifact = build_l_shadow_run_design_artifact(ticket_frame=frame, max_races_per_window=0)
     l02 = cast(dict[str, object], artifact.get("l02_full_bt"))
     assert l02.get("available") is True
-    assert l02.get("total_checks", 0) >= 10
+    assert cast(int, l02.get("total_checks", 0)) >= 10
     checks = cast(list[object], l02.get("checks"))
     check_ids = {cast(dict[str, object], c).get("check_id") for c in checks}
     assert "schema_completeness" in check_ids

@@ -101,7 +101,7 @@ def test_flatten_comparison_table() -> None:
     prototypes = build_prototype_slices(_synthetic_ticket_frame())
     table = _flatten_comparison_table(prototypes)
     assert len(table) >= 5
-    assert all("verdict" in cast(dict[str, object], row) for row in table)
+    assert all("verdict" in row for row in table)
 
 
 def test_p4_combined_excludes_win() -> None:

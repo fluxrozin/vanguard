@@ -583,7 +583,7 @@ def build_j32_wide_deepdive_artifact(
 
     next_by_score = {sid: _wide_next_step(as_dict(by_score.get(sid)), tier_verdicts) for sid in WIDE_ALL_SCORES}
 
-    wide_verdict = {
+    wide_verdict: dict[str, object] = {
         "all_wide": "reject_as_ev_main",
         "core_tier": "keep_candidate_with_topk_constraint",
         "insurance_tier": "monitor_only",

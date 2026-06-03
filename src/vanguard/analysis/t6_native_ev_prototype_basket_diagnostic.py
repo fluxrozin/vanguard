@@ -126,9 +126,7 @@ def _payout_sensitivity(df: pd.DataFrame) -> dict[str, object]:
         "exclude_top_3_roi": ex3,
         "max_payout_profit_share": max_payout_share,
         "top3_hit_profit_share": top_hit_share_top3,
-        "outlier_sensitive": (
-            base_roi is not None and ex3 is not None and base_roi - ex3 > 0.10
-        ),
+        "outlier_sensitive": (base_roi is not None and ex3 is not None and base_roi - ex3 > 0.10),
     }
 
 
